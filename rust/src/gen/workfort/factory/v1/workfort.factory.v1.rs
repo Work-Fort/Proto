@@ -9,8 +9,14 @@
 //    Route, below /api/v1                             Permission, on
 //    POST /namespaces                                 registry:admin, Factory
 //         CreateNamespaceRequest -> 201 Namespace
+//    GET  /namespaces                                 see "Finding resources"
+//         ?page_size=&page_token= -> ListNamespacesResponse
 //    POST /namespaces/{namespace_id}/repositories     registry:admin, namespace
 //         CreateImageRepositoryRequest -> 201 ImageRepository
+//    GET  /namespaces/{namespace_id}/repositories     see "Finding resources"
+//         ?page_size=&page_token= -> ListImageRepositoriesResponse
+//    GET  /repositories/{image_repo_id}               registry:read, repository
+//         -> ImageRepository, also without any image
 //    GET  /repositories/{image_repo_id}/images        registry:read, repository
 //         ?page_size=&page_token= -> ListImagesResponse
 //    GET  /repositories/{image_repo_id}/images/{digest}
@@ -41,9 +47,22 @@
 //      includes neither.
 //    - A caller without registry:read on a resource gets the same 404 as for one
 //      that doesn't exist. A caller who may read it but not do this gets 403. A
-//      route on the Factory itself answers 403.
+//      route that needs a permission on the Factory itself answers 403.
 //    - Access in another service, such as reading a Git repository, gives none
 //      here.
+//
+// Finding resources. Both lists are open to every authenticated caller and hold
+// only what that caller may see.
+//    - GET /namespaces has each namespace that the caller has registry:read on, or
+//      that has a repository the caller has registry:read on. In the second case
+//      the entry has only factory_id, namespace_id and slug, to navigate by.
+//      Nothing says that other namespaces exist; a caller who may see none gets
+//      200 with an empty list.
+//    - GET /namespaces/{namespace_id}/repositories has each repository of the
+//      namespace that the caller has registry:read on. With registry:read on the
+//      namespace the answer is 200, also with an empty list. Without it, a caller
+//      who can read none of its repositories gets the same 404 NAMESPACE_NOT_FOUND
+//      as for a namespace that doesn't exist.
 //
 // Identity. factory_id, namespace_id and image_repo_id are opaque, assigned by
 // Factory, never change and are never used again, not even after a deletion.
@@ -76,12 +95,30 @@
 // it. A blob can be shared by repositories. It stays as long as anything retained
 // in any repository refers to it, whoever may see that repository.
 //
-// Order of changes. Factory puts changes of pins, tags and tag policies in one
-// order with manifest deletions and the sweep. When a pin is created or moved,
+// Order of changes. Factory puts these changes, in all repositories, in one order
+// with each other and with garbage collection: manifest pushes, finished blob
+// uploads, blob mounts from another repository, deletions of manifests and blobs,
+// and changes of tags, tag policies and pins. When a pin is created or moved,
 // Factory checks in the same step that the whole graph is there; if a part is
 // missing the answer is 409 MANIFEST_INCOMPLETE, or 404 MANIFEST_NOT_FOUND if it
-// is the manifest itself. So a pin that was answered with success never points to
-// something that a sweep is removing.
+// is the manifest itself.
+//
+// Write barrier. Garbage collection holds back all of these changes from before
+// it starts to mark until the sweep has ended; for a dry run, until the marking
+// has ended.
+//    - Before it marks, Factory finishes or undoes every change that has begun. A
+//      finished one counts for the marking; an undone one isn't answered with
+//      success.
+//    - A change that arrives later waits, or is refused without any effect: 409
+//      GC_IN_PROGRESS here, 503 under /v2/. A refused create doesn't use up its
+//      idempotency_key.
+//    - A change that waited is checked only after the sweep, against what is left.
+//      A pin on a manifest that was swept is 404 MANIFEST_NOT_FOUND, and a push of
+//      a manifest whose layer was swept gets the OCI code MANIFEST_BLOB_UNKNOWN.
+//    - If a run is cut off, its marks are void: a sweep never goes on with the
+//      marks of an earlier run.
+// So a pin or push that was answered with success never refers to something that
+// a sweep then removes. Reads and pulls go on meanwhile.
 //
 // Replacing a deployed image. Create the ROLLBACK pin on the digest that runs now
 // first, and only when that has succeeded move the DEPLOYED pin to the new
@@ -100,7 +137,12 @@
 //
 // Paging. page_size is 1 to 200; missing or 0 means 50 and a larger one means
 // 200. page_token is the next_page_token of the previous page, bound to the
-// caller and the repository; any other is 400.
+// caller, the route and its path; any other is 400. It gives no access: every page
+// is authorized again, with the grants of that moment. What the caller may no
+// longer see is missing from the next page, and if the list itself is no longer
+// readable that page is the 404 of its route. Entries are filtered before they are
+// divided into pages, so neither a short page nor next_page_token hints at hidden
+// ones.
 
 /// Namespace groups image repositories.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -116,11 +158,26 @@ pub struct Namespace {
     pub slug: ::prost::alloc::string::String,
     /// ID of the project whose directory roles also give access. Missing: only
     /// explicit grants on the namespace or its repositories do. It never means
-    /// public.
+    /// public. If created_at is missing too, the caller may not know.
     #[prost(string, optional, tag="4")]
     pub project_id: ::core::option::Option<::prost::alloc::string::String>,
+    /// Missing only in a ListNamespacesResponse, for a caller who may read a
+    /// repository in the namespace but not the namespace itself. project_id is then
+    /// left out as well, whether there is one or not.
     #[prost(message, optional, tag="5")]
     pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// ListNamespacesResponse is one page of the namespaces that the caller may see,
+/// by slug.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListNamespacesResponse {
+    #[prost(string, tag="1")]
+    pub factory_id: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="2")]
+    pub namespaces: ::prost::alloc::vec::Vec<Namespace>,
+    /// Empty on the last page.
+    #[prost(string, tag="3")]
+    pub next_page_token: ::prost::alloc::string::String,
 }
 /// CreateNamespaceRequest creates a namespace. A taken slug is 409
 /// ALREADY_EXISTS.
@@ -154,6 +211,18 @@ pub struct ImageRepository {
     pub full_name: ::prost::alloc::string::String,
     #[prost(message, optional, tag="6")]
     pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// ListImageRepositoriesResponse is one page of the repositories of a namespace
+/// that the caller may read, by name.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListImageRepositoriesResponse {
+    #[prost(string, tag="1")]
+    pub factory_id: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="2")]
+    pub repositories: ::prost::alloc::vec::Vec<ImageRepository>,
+    /// Empty on the last page.
+    #[prost(string, tag="3")]
+    pub next_page_token: ::prost::alloc::string::String,
 }
 /// CreateImageRepositoryRequest creates an image repository in the namespace of
 /// the path. A taken name is 409 ALREADY_EXISTS. A push never creates one.
@@ -425,7 +494,8 @@ pub struct UpdateTagPolicyRequest {
     pub expected_revision: i64,
 }
 /// RunGCRequest starts garbage collection of the whole Factory and waits for it.
-/// While one runs, another is 409 GC_IN_PROGRESS.
+/// While one runs, another is 409 GC_IN_PROGRESS, and changes wait or are refused;
+/// see "Write barrier" at the top of this file.
 ///
 /// Factory marks everything reachable from tags, protected or not, and pins in all
 /// repositories, and what unfinished uploads need. The rest is unreferenced. If it
@@ -469,7 +539,8 @@ pub struct RunGcResponse {
     /// Tags that a tag policy makes immutable.
     #[prost(int64, tag="12")]
     pub protected_tags: i64,
-    /// How long pushes and other changes had to wait, in milliseconds.
+    /// How long the write barrier held back changes, in milliseconds: from before
+    /// the marking to the end of the sweep, or of the marking for a dry run.
     #[prost(int64, tag="13")]
     pub writes_paused_ms: i64,
 }
@@ -577,7 +648,8 @@ pub enum FactoryErrorCode {
     /// 403: the caller lacks the permission on a resource it may read, or on the
     /// Factory.
     PermissionDenied = 4,
-    /// 404: no such namespace, or the caller may not read it.
+    /// 404: no such namespace, or the caller may not read it. When its repositories
+    /// are listed: nor any repository in it.
     NamespaceNotFound = 5,
     /// 404: no such image repository, or the caller may not read it.
     RepositoryNotFound = 6,
@@ -594,7 +666,8 @@ pub enum FactoryErrorCode {
     StaleRevision = 11,
     /// 409: the manifest is there, but a child manifest or blob it needs is not.
     ManifestIncomplete = 12,
-    /// 409: garbage collection already runs.
+    /// 409: garbage collection runs. For another run, or a change that doesn't wait
+    /// for its end. Nothing was changed: try again later.
     GcInProgress = 13,
     /// 500: a fault in Factory.
     Internal = 14,

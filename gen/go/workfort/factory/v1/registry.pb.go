@@ -148,7 +148,8 @@ const (
 	// 403: the caller lacks the permission on a resource it may read, or on the
 	// Factory.
 	FactoryErrorCode_FACTORY_ERROR_CODE_PERMISSION_DENIED FactoryErrorCode = 4
-	// 404: no such namespace, or the caller may not read it.
+	// 404: no such namespace, or the caller may not read it. When its repositories
+	// are listed: nor any repository in it.
 	FactoryErrorCode_FACTORY_ERROR_CODE_NAMESPACE_NOT_FOUND FactoryErrorCode = 5
 	// 404: no such image repository, or the caller may not read it.
 	FactoryErrorCode_FACTORY_ERROR_CODE_REPOSITORY_NOT_FOUND FactoryErrorCode = 6
@@ -165,7 +166,8 @@ const (
 	FactoryErrorCode_FACTORY_ERROR_CODE_STALE_REVISION FactoryErrorCode = 11
 	// 409: the manifest is there, but a child manifest or blob it needs is not.
 	FactoryErrorCode_FACTORY_ERROR_CODE_MANIFEST_INCOMPLETE FactoryErrorCode = 12
-	// 409: garbage collection already runs.
+	// 409: garbage collection runs. For another run, or a change that doesn't wait
+	// for its end. Nothing was changed: try again later.
 	FactoryErrorCode_FACTORY_ERROR_CODE_GC_IN_PROGRESS FactoryErrorCode = 13
 	// 500: a fault in Factory.
 	FactoryErrorCode_FACTORY_ERROR_CODE_INTERNAL FactoryErrorCode = 14
@@ -252,8 +254,11 @@ type Namespace struct {
 	Slug string `protobuf:"bytes,3,opt,name=slug,proto3" json:"slug,omitempty"`
 	// ID of the project whose directory roles also give access. Missing: only
 	// explicit grants on the namespace or its repositories do. It never means
-	// public.
-	ProjectId     *string                `protobuf:"bytes,4,opt,name=project_id,json=projectId,proto3,oneof" json:"project_id,omitempty"`
+	// public. If created_at is missing too, the caller may not know.
+	ProjectId *string `protobuf:"bytes,4,opt,name=project_id,json=projectId,proto3,oneof" json:"project_id,omitempty"`
+	// Missing only in a ListNamespacesResponse, for a caller who may read a
+	// repository in the namespace but not the namespace itself. project_id is then
+	// left out as well, whether there is one or not.
 	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -324,6 +329,69 @@ func (x *Namespace) GetCreatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+// ListNamespacesResponse is one page of the namespaces that the caller may see,
+// by slug.
+type ListNamespacesResponse struct {
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	FactoryId  string                 `protobuf:"bytes,1,opt,name=factory_id,json=factoryId,proto3" json:"factory_id,omitempty"`
+	Namespaces []*Namespace           `protobuf:"bytes,2,rep,name=namespaces,proto3" json:"namespaces,omitempty"`
+	// Empty on the last page.
+	NextPageToken string `protobuf:"bytes,3,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListNamespacesResponse) Reset() {
+	*x = ListNamespacesResponse{}
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListNamespacesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListNamespacesResponse) ProtoMessage() {}
+
+func (x *ListNamespacesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListNamespacesResponse.ProtoReflect.Descriptor instead.
+func (*ListNamespacesResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *ListNamespacesResponse) GetFactoryId() string {
+	if x != nil {
+		return x.FactoryId
+	}
+	return ""
+}
+
+func (x *ListNamespacesResponse) GetNamespaces() []*Namespace {
+	if x != nil {
+		return x.Namespaces
+	}
+	return nil
+}
+
+func (x *ListNamespacesResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
 // CreateNamespaceRequest creates a namespace. A taken slug is 409
 // ALREADY_EXISTS.
 type CreateNamespaceRequest struct {
@@ -340,7 +408,7 @@ type CreateNamespaceRequest struct {
 
 func (x *CreateNamespaceRequest) Reset() {
 	*x = CreateNamespaceRequest{}
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[1]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -352,7 +420,7 @@ func (x *CreateNamespaceRequest) String() string {
 func (*CreateNamespaceRequest) ProtoMessage() {}
 
 func (x *CreateNamespaceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[1]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -365,7 +433,7 @@ func (x *CreateNamespaceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateNamespaceRequest.ProtoReflect.Descriptor instead.
 func (*CreateNamespaceRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{1}
+	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *CreateNamespaceRequest) GetIdempotencyKey() string {
@@ -407,7 +475,7 @@ type ImageRepository struct {
 
 func (x *ImageRepository) Reset() {
 	*x = ImageRepository{}
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[2]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -419,7 +487,7 @@ func (x *ImageRepository) String() string {
 func (*ImageRepository) ProtoMessage() {}
 
 func (x *ImageRepository) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[2]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -432,7 +500,7 @@ func (x *ImageRepository) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImageRepository.ProtoReflect.Descriptor instead.
 func (*ImageRepository) Descriptor() ([]byte, []int) {
-	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{2}
+	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *ImageRepository) GetFactoryId() string {
@@ -477,6 +545,69 @@ func (x *ImageRepository) GetCreatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+// ListImageRepositoriesResponse is one page of the repositories of a namespace
+// that the caller may read, by name.
+type ListImageRepositoriesResponse struct {
+	state        protoimpl.MessageState `protogen:"open.v1"`
+	FactoryId    string                 `protobuf:"bytes,1,opt,name=factory_id,json=factoryId,proto3" json:"factory_id,omitempty"`
+	Repositories []*ImageRepository     `protobuf:"bytes,2,rep,name=repositories,proto3" json:"repositories,omitempty"`
+	// Empty on the last page.
+	NextPageToken string `protobuf:"bytes,3,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListImageRepositoriesResponse) Reset() {
+	*x = ListImageRepositoriesResponse{}
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListImageRepositoriesResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListImageRepositoriesResponse) ProtoMessage() {}
+
+func (x *ListImageRepositoriesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListImageRepositoriesResponse.ProtoReflect.Descriptor instead.
+func (*ListImageRepositoriesResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *ListImageRepositoriesResponse) GetFactoryId() string {
+	if x != nil {
+		return x.FactoryId
+	}
+	return ""
+}
+
+func (x *ListImageRepositoriesResponse) GetRepositories() []*ImageRepository {
+	if x != nil {
+		return x.Repositories
+	}
+	return nil
+}
+
+func (x *ListImageRepositoriesResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
 // CreateImageRepositoryRequest creates an image repository in the namespace of
 // the path. A taken name is 409 ALREADY_EXISTS. A push never creates one.
 type CreateImageRepositoryRequest struct {
@@ -492,7 +623,7 @@ type CreateImageRepositoryRequest struct {
 
 func (x *CreateImageRepositoryRequest) Reset() {
 	*x = CreateImageRepositoryRequest{}
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[3]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -504,7 +635,7 @@ func (x *CreateImageRepositoryRequest) String() string {
 func (*CreateImageRepositoryRequest) ProtoMessage() {}
 
 func (x *CreateImageRepositoryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[3]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -517,7 +648,7 @@ func (x *CreateImageRepositoryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateImageRepositoryRequest.ProtoReflect.Descriptor instead.
 func (*CreateImageRepositoryRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{3}
+	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *CreateImageRepositoryRequest) GetIdempotencyKey() string {
@@ -553,7 +684,7 @@ type ImageTag struct {
 
 func (x *ImageTag) Reset() {
 	*x = ImageTag{}
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[4]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -565,7 +696,7 @@ func (x *ImageTag) String() string {
 func (*ImageTag) ProtoMessage() {}
 
 func (x *ImageTag) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[4]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -578,7 +709,7 @@ func (x *ImageTag) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImageTag.ProtoReflect.Descriptor instead.
 func (*ImageTag) Descriptor() ([]byte, []int) {
-	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{4}
+	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *ImageTag) GetName() string {
@@ -636,7 +767,7 @@ type ImagePlatform struct {
 
 func (x *ImagePlatform) Reset() {
 	*x = ImagePlatform{}
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[5]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -648,7 +779,7 @@ func (x *ImagePlatform) String() string {
 func (*ImagePlatform) ProtoMessage() {}
 
 func (x *ImagePlatform) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[5]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -661,7 +792,7 @@ func (x *ImagePlatform) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImagePlatform.ProtoReflect.Descriptor instead.
 func (*ImagePlatform) Descriptor() ([]byte, []int) {
-	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{5}
+	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *ImagePlatform) GetDigest() string {
@@ -727,7 +858,7 @@ type UntrustedClientMetadata struct {
 
 func (x *UntrustedClientMetadata) Reset() {
 	*x = UntrustedClientMetadata{}
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[6]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -739,7 +870,7 @@ func (x *UntrustedClientMetadata) String() string {
 func (*UntrustedClientMetadata) ProtoMessage() {}
 
 func (x *UntrustedClientMetadata) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[6]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -752,7 +883,7 @@ func (x *UntrustedClientMetadata) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UntrustedClientMetadata.ProtoReflect.Descriptor instead.
 func (*UntrustedClientMetadata) Descriptor() ([]byte, []int) {
-	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{6}
+	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *UntrustedClientMetadata) GetAnnotations() map[string]string {
@@ -819,7 +950,7 @@ type ImageManifest struct {
 
 func (x *ImageManifest) Reset() {
 	*x = ImageManifest{}
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[7]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -831,7 +962,7 @@ func (x *ImageManifest) String() string {
 func (*ImageManifest) ProtoMessage() {}
 
 func (x *ImageManifest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[7]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -844,7 +975,7 @@ func (x *ImageManifest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImageManifest.ProtoReflect.Descriptor instead.
 func (*ImageManifest) Descriptor() ([]byte, []int) {
-	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{7}
+	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ImageManifest) GetFactoryId() string {
@@ -964,7 +1095,7 @@ type ListImagesResponse struct {
 
 func (x *ListImagesResponse) Reset() {
 	*x = ListImagesResponse{}
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[8]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -976,7 +1107,7 @@ func (x *ListImagesResponse) String() string {
 func (*ListImagesResponse) ProtoMessage() {}
 
 func (x *ListImagesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[8]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -989,7 +1120,7 @@ func (x *ListImagesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListImagesResponse.ProtoReflect.Descriptor instead.
 func (*ListImagesResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{8}
+	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ListImagesResponse) GetFactoryId() string {
@@ -1045,7 +1176,7 @@ type ImagePin struct {
 
 func (x *ImagePin) Reset() {
 	*x = ImagePin{}
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[9]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1057,7 +1188,7 @@ func (x *ImagePin) String() string {
 func (*ImagePin) ProtoMessage() {}
 
 func (x *ImagePin) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[9]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1070,7 +1201,7 @@ func (x *ImagePin) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ImagePin.ProtoReflect.Descriptor instead.
 func (*ImagePin) Descriptor() ([]byte, []int) {
-	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{9}
+	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ImagePin) GetFactoryId() string {
@@ -1163,7 +1294,7 @@ type ListPinsResponse struct {
 
 func (x *ListPinsResponse) Reset() {
 	*x = ListPinsResponse{}
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[10]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1175,7 +1306,7 @@ func (x *ListPinsResponse) String() string {
 func (*ListPinsResponse) ProtoMessage() {}
 
 func (x *ListPinsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[10]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1188,7 +1319,7 @@ func (x *ListPinsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPinsResponse.ProtoReflect.Descriptor instead.
 func (*ListPinsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{10}
+	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ListPinsResponse) GetFactoryId() string {
@@ -1232,7 +1363,7 @@ type CreatePinRequest struct {
 
 func (x *CreatePinRequest) Reset() {
 	*x = CreatePinRequest{}
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[11]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1244,7 +1375,7 @@ func (x *CreatePinRequest) String() string {
 func (*CreatePinRequest) ProtoMessage() {}
 
 func (x *CreatePinRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[11]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1257,7 +1388,7 @@ func (x *CreatePinRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreatePinRequest.ProtoReflect.Descriptor instead.
 func (*CreatePinRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{11}
+	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *CreatePinRequest) GetIdempotencyKey() string {
@@ -1313,7 +1444,7 @@ type UpdatePinRequest struct {
 
 func (x *UpdatePinRequest) Reset() {
 	*x = UpdatePinRequest{}
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[12]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1325,7 +1456,7 @@ func (x *UpdatePinRequest) String() string {
 func (*UpdatePinRequest) ProtoMessage() {}
 
 func (x *UpdatePinRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[12]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1338,7 +1469,7 @@ func (x *UpdatePinRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdatePinRequest.ProtoReflect.Descriptor instead.
 func (*UpdatePinRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{12}
+	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *UpdatePinRequest) GetDigest() string {
@@ -1381,7 +1512,7 @@ type DeletePinRequest struct {
 
 func (x *DeletePinRequest) Reset() {
 	*x = DeletePinRequest{}
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[13]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1393,7 +1524,7 @@ func (x *DeletePinRequest) String() string {
 func (*DeletePinRequest) ProtoMessage() {}
 
 func (x *DeletePinRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[13]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1406,7 +1537,7 @@ func (x *DeletePinRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeletePinRequest.ProtoReflect.Descriptor instead.
 func (*DeletePinRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{13}
+	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *DeletePinRequest) GetExpectedRevision() int64 {
@@ -1431,7 +1562,7 @@ type DeletePinResponse struct {
 
 func (x *DeletePinResponse) Reset() {
 	*x = DeletePinResponse{}
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[14]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1443,7 +1574,7 @@ func (x *DeletePinResponse) String() string {
 func (*DeletePinResponse) ProtoMessage() {}
 
 func (x *DeletePinResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[14]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1456,7 +1587,7 @@ func (x *DeletePinResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeletePinResponse.ProtoReflect.Descriptor instead.
 func (*DeletePinResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{14}
+	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *DeletePinResponse) GetFactoryId() string {
@@ -1507,7 +1638,7 @@ type TagPolicy struct {
 
 func (x *TagPolicy) Reset() {
 	*x = TagPolicy{}
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[15]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1519,7 +1650,7 @@ func (x *TagPolicy) String() string {
 func (*TagPolicy) ProtoMessage() {}
 
 func (x *TagPolicy) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[15]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1532,7 +1663,7 @@ func (x *TagPolicy) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TagPolicy.ProtoReflect.Descriptor instead.
 func (*TagPolicy) Descriptor() ([]byte, []int) {
-	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{15}
+	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *TagPolicy) GetFactoryId() string {
@@ -1592,7 +1723,7 @@ type UpdateTagPolicyRequest struct {
 
 func (x *UpdateTagPolicyRequest) Reset() {
 	*x = UpdateTagPolicyRequest{}
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[16]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1604,7 +1735,7 @@ func (x *UpdateTagPolicyRequest) String() string {
 func (*UpdateTagPolicyRequest) ProtoMessage() {}
 
 func (x *UpdateTagPolicyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[16]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1617,7 +1748,7 @@ func (x *UpdateTagPolicyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateTagPolicyRequest.ProtoReflect.Descriptor instead.
 func (*UpdateTagPolicyRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{16}
+	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *UpdateTagPolicyRequest) GetImmutablePatterns() []string {
@@ -1635,7 +1766,8 @@ func (x *UpdateTagPolicyRequest) GetExpectedRevision() int64 {
 }
 
 // RunGCRequest starts garbage collection of the whole Factory and waits for it.
-// While one runs, another is 409 GC_IN_PROGRESS.
+// While one runs, another is 409 GC_IN_PROGRESS, and changes wait or are refused;
+// see "Write barrier" at the top of this file.
 //
 // Factory marks everything reachable from tags, protected or not, and pins in all
 // repositories, and what unfinished uploads need. The rest is unreferenced. If it
@@ -1651,7 +1783,7 @@ type RunGCRequest struct {
 
 func (x *RunGCRequest) Reset() {
 	*x = RunGCRequest{}
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[17]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1663,7 +1795,7 @@ func (x *RunGCRequest) String() string {
 func (*RunGCRequest) ProtoMessage() {}
 
 func (x *RunGCRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[17]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1676,7 +1808,7 @@ func (x *RunGCRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunGCRequest.ProtoReflect.Descriptor instead.
 func (*RunGCRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{17}
+	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *RunGCRequest) GetMode() GCMode {
@@ -1706,7 +1838,8 @@ type RunGCResponse struct {
 	PinnedDigests int64 `protobuf:"varint,11,opt,name=pinned_digests,json=pinnedDigests,proto3" json:"pinned_digests,omitempty"`
 	// Tags that a tag policy makes immutable.
 	ProtectedTags int64 `protobuf:"varint,12,opt,name=protected_tags,json=protectedTags,proto3" json:"protected_tags,omitempty"`
-	// How long pushes and other changes had to wait, in milliseconds.
+	// How long the write barrier held back changes, in milliseconds: from before
+	// the marking to the end of the sweep, or of the marking for a dry run.
 	WritesPausedMs int64 `protobuf:"varint,13,opt,name=writes_paused_ms,json=writesPausedMs,proto3" json:"writes_paused_ms,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
@@ -1714,7 +1847,7 @@ type RunGCResponse struct {
 
 func (x *RunGCResponse) Reset() {
 	*x = RunGCResponse{}
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[18]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1726,7 +1859,7 @@ func (x *RunGCResponse) String() string {
 func (*RunGCResponse) ProtoMessage() {}
 
 func (x *RunGCResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[18]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1739,7 +1872,7 @@ func (x *RunGCResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunGCResponse.ProtoReflect.Descriptor instead.
 func (*RunGCResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{18}
+	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *RunGCResponse) GetFactoryId() string {
@@ -1852,7 +1985,7 @@ type FactoryError struct {
 
 func (x *FactoryError) Reset() {
 	*x = FactoryError{}
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[19]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1864,7 +1997,7 @@ func (x *FactoryError) String() string {
 func (*FactoryError) ProtoMessage() {}
 
 func (x *FactoryError) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_factory_v1_registry_proto_msgTypes[19]
+	mi := &file_workfort_factory_v1_registry_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1877,7 +2010,7 @@ func (x *FactoryError) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FactoryError.ProtoReflect.Descriptor instead.
 func (*FactoryError) Descriptor() ([]byte, []int) {
-	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{19}
+	return file_workfort_factory_v1_registry_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *FactoryError) GetCode() FactoryErrorCode {
@@ -1922,7 +2055,14 @@ const file_workfort_factory_v1_registry_proto_rawDesc = "" +
 	"project_id\x18\x04 \x01(\tH\x00R\tprojectId\x88\x01\x01\x129\n" +
 	"\n" +
 	"created_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAtB\r\n" +
-	"\v_project_id\"\x88\x01\n" +
+	"\v_project_id\"\x9f\x01\n" +
+	"\x16ListNamespacesResponse\x12\x1d\n" +
+	"\n" +
+	"factory_id\x18\x01 \x01(\tR\tfactoryId\x12>\n" +
+	"\n" +
+	"namespaces\x18\x02 \x03(\v2\x1e.workfort.factory.v1.NamespaceR\n" +
+	"namespaces\x12&\n" +
+	"\x0fnext_page_token\x18\x03 \x01(\tR\rnextPageToken\"\x88\x01\n" +
 	"\x16CreateNamespaceRequest\x12'\n" +
 	"\x0fidempotency_key\x18\x01 \x01(\tR\x0eidempotencyKey\x12\x12\n" +
 	"\x04slug\x18\x02 \x01(\tR\x04slug\x12\"\n" +
@@ -1937,7 +2077,12 @@ const file_workfort_factory_v1_registry_proto_rawDesc = "" +
 	"\x04name\x18\x04 \x01(\tR\x04name\x12\x1b\n" +
 	"\tfull_name\x18\x05 \x01(\tR\bfullName\x129\n" +
 	"\n" +
-	"created_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"[\n" +
+	"created_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"\xb0\x01\n" +
+	"\x1dListImageRepositoriesResponse\x12\x1d\n" +
+	"\n" +
+	"factory_id\x18\x01 \x01(\tR\tfactoryId\x12H\n" +
+	"\frepositories\x18\x02 \x03(\v2$.workfort.factory.v1.ImageRepositoryR\frepositories\x12&\n" +
+	"\x0fnext_page_token\x18\x03 \x01(\tR\rnextPageToken\"[\n" +
 	"\x1cCreateImageRepositoryRequest\x12'\n" +
 	"\x0fidempotency_key\x18\x01 \x01(\tR\x0eidempotencyKey\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\"\xaf\x01\n" +
@@ -2112,62 +2257,66 @@ func file_workfort_factory_v1_registry_proto_rawDescGZIP() []byte {
 }
 
 var file_workfort_factory_v1_registry_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_workfort_factory_v1_registry_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
+var file_workfort_factory_v1_registry_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
 var file_workfort_factory_v1_registry_proto_goTypes = []any{
-	(ImagePinKind)(0),                    // 0: workfort.factory.v1.ImagePinKind
-	(GCMode)(0),                          // 1: workfort.factory.v1.GCMode
-	(FactoryErrorCode)(0),                // 2: workfort.factory.v1.FactoryErrorCode
-	(*Namespace)(nil),                    // 3: workfort.factory.v1.Namespace
-	(*CreateNamespaceRequest)(nil),       // 4: workfort.factory.v1.CreateNamespaceRequest
-	(*ImageRepository)(nil),              // 5: workfort.factory.v1.ImageRepository
-	(*CreateImageRepositoryRequest)(nil), // 6: workfort.factory.v1.CreateImageRepositoryRequest
-	(*ImageTag)(nil),                     // 7: workfort.factory.v1.ImageTag
-	(*ImagePlatform)(nil),                // 8: workfort.factory.v1.ImagePlatform
-	(*UntrustedClientMetadata)(nil),      // 9: workfort.factory.v1.UntrustedClientMetadata
-	(*ImageManifest)(nil),                // 10: workfort.factory.v1.ImageManifest
-	(*ListImagesResponse)(nil),           // 11: workfort.factory.v1.ListImagesResponse
-	(*ImagePin)(nil),                     // 12: workfort.factory.v1.ImagePin
-	(*ListPinsResponse)(nil),             // 13: workfort.factory.v1.ListPinsResponse
-	(*CreatePinRequest)(nil),             // 14: workfort.factory.v1.CreatePinRequest
-	(*UpdatePinRequest)(nil),             // 15: workfort.factory.v1.UpdatePinRequest
-	(*DeletePinRequest)(nil),             // 16: workfort.factory.v1.DeletePinRequest
-	(*DeletePinResponse)(nil),            // 17: workfort.factory.v1.DeletePinResponse
-	(*TagPolicy)(nil),                    // 18: workfort.factory.v1.TagPolicy
-	(*UpdateTagPolicyRequest)(nil),       // 19: workfort.factory.v1.UpdateTagPolicyRequest
-	(*RunGCRequest)(nil),                 // 20: workfort.factory.v1.RunGCRequest
-	(*RunGCResponse)(nil),                // 21: workfort.factory.v1.RunGCResponse
-	(*FactoryError)(nil),                 // 22: workfort.factory.v1.FactoryError
-	nil,                                  // 23: workfort.factory.v1.UntrustedClientMetadata.AnnotationsEntry
-	nil,                                  // 24: workfort.factory.v1.UntrustedClientMetadata.LabelsEntry
-	(*timestamppb.Timestamp)(nil),        // 25: google.protobuf.Timestamp
+	(ImagePinKind)(0),                     // 0: workfort.factory.v1.ImagePinKind
+	(GCMode)(0),                           // 1: workfort.factory.v1.GCMode
+	(FactoryErrorCode)(0),                 // 2: workfort.factory.v1.FactoryErrorCode
+	(*Namespace)(nil),                     // 3: workfort.factory.v1.Namespace
+	(*ListNamespacesResponse)(nil),        // 4: workfort.factory.v1.ListNamespacesResponse
+	(*CreateNamespaceRequest)(nil),        // 5: workfort.factory.v1.CreateNamespaceRequest
+	(*ImageRepository)(nil),               // 6: workfort.factory.v1.ImageRepository
+	(*ListImageRepositoriesResponse)(nil), // 7: workfort.factory.v1.ListImageRepositoriesResponse
+	(*CreateImageRepositoryRequest)(nil),  // 8: workfort.factory.v1.CreateImageRepositoryRequest
+	(*ImageTag)(nil),                      // 9: workfort.factory.v1.ImageTag
+	(*ImagePlatform)(nil),                 // 10: workfort.factory.v1.ImagePlatform
+	(*UntrustedClientMetadata)(nil),       // 11: workfort.factory.v1.UntrustedClientMetadata
+	(*ImageManifest)(nil),                 // 12: workfort.factory.v1.ImageManifest
+	(*ListImagesResponse)(nil),            // 13: workfort.factory.v1.ListImagesResponse
+	(*ImagePin)(nil),                      // 14: workfort.factory.v1.ImagePin
+	(*ListPinsResponse)(nil),              // 15: workfort.factory.v1.ListPinsResponse
+	(*CreatePinRequest)(nil),              // 16: workfort.factory.v1.CreatePinRequest
+	(*UpdatePinRequest)(nil),              // 17: workfort.factory.v1.UpdatePinRequest
+	(*DeletePinRequest)(nil),              // 18: workfort.factory.v1.DeletePinRequest
+	(*DeletePinResponse)(nil),             // 19: workfort.factory.v1.DeletePinResponse
+	(*TagPolicy)(nil),                     // 20: workfort.factory.v1.TagPolicy
+	(*UpdateTagPolicyRequest)(nil),        // 21: workfort.factory.v1.UpdateTagPolicyRequest
+	(*RunGCRequest)(nil),                  // 22: workfort.factory.v1.RunGCRequest
+	(*RunGCResponse)(nil),                 // 23: workfort.factory.v1.RunGCResponse
+	(*FactoryError)(nil),                  // 24: workfort.factory.v1.FactoryError
+	nil,                                   // 25: workfort.factory.v1.UntrustedClientMetadata.AnnotationsEntry
+	nil,                                   // 26: workfort.factory.v1.UntrustedClientMetadata.LabelsEntry
+	(*timestamppb.Timestamp)(nil),         // 27: google.protobuf.Timestamp
 }
 var file_workfort_factory_v1_registry_proto_depIdxs = []int32{
-	25, // 0: workfort.factory.v1.Namespace.created_at:type_name -> google.protobuf.Timestamp
-	25, // 1: workfort.factory.v1.ImageRepository.created_at:type_name -> google.protobuf.Timestamp
-	25, // 2: workfort.factory.v1.ImageTag.updated_at:type_name -> google.protobuf.Timestamp
-	23, // 3: workfort.factory.v1.UntrustedClientMetadata.annotations:type_name -> workfort.factory.v1.UntrustedClientMetadata.AnnotationsEntry
-	24, // 4: workfort.factory.v1.UntrustedClientMetadata.labels:type_name -> workfort.factory.v1.UntrustedClientMetadata.LabelsEntry
-	25, // 5: workfort.factory.v1.ImageManifest.pushed_at:type_name -> google.protobuf.Timestamp
-	7,  // 6: workfort.factory.v1.ImageManifest.tags:type_name -> workfort.factory.v1.ImageTag
-	8,  // 7: workfort.factory.v1.ImageManifest.platforms:type_name -> workfort.factory.v1.ImagePlatform
-	12, // 8: workfort.factory.v1.ImageManifest.pins:type_name -> workfort.factory.v1.ImagePin
-	9,  // 9: workfort.factory.v1.ImageManifest.client_metadata:type_name -> workfort.factory.v1.UntrustedClientMetadata
-	10, // 10: workfort.factory.v1.ListImagesResponse.images:type_name -> workfort.factory.v1.ImageManifest
-	0,  // 11: workfort.factory.v1.ImagePin.kind:type_name -> workfort.factory.v1.ImagePinKind
-	25, // 12: workfort.factory.v1.ImagePin.created_at:type_name -> google.protobuf.Timestamp
-	25, // 13: workfort.factory.v1.ImagePin.updated_at:type_name -> google.protobuf.Timestamp
-	12, // 14: workfort.factory.v1.ListPinsResponse.pins:type_name -> workfort.factory.v1.ImagePin
-	0,  // 15: workfort.factory.v1.CreatePinRequest.kind:type_name -> workfort.factory.v1.ImagePinKind
-	0,  // 16: workfort.factory.v1.UpdatePinRequest.kind:type_name -> workfort.factory.v1.ImagePinKind
-	25, // 17: workfort.factory.v1.TagPolicy.updated_at:type_name -> google.protobuf.Timestamp
-	1,  // 18: workfort.factory.v1.RunGCRequest.mode:type_name -> workfort.factory.v1.GCMode
-	1,  // 19: workfort.factory.v1.RunGCResponse.mode:type_name -> workfort.factory.v1.GCMode
-	2,  // 20: workfort.factory.v1.FactoryError.code:type_name -> workfort.factory.v1.FactoryErrorCode
-	21, // [21:21] is the sub-list for method output_type
-	21, // [21:21] is the sub-list for method input_type
-	21, // [21:21] is the sub-list for extension type_name
-	21, // [21:21] is the sub-list for extension extendee
-	0,  // [0:21] is the sub-list for field type_name
+	27, // 0: workfort.factory.v1.Namespace.created_at:type_name -> google.protobuf.Timestamp
+	3,  // 1: workfort.factory.v1.ListNamespacesResponse.namespaces:type_name -> workfort.factory.v1.Namespace
+	27, // 2: workfort.factory.v1.ImageRepository.created_at:type_name -> google.protobuf.Timestamp
+	6,  // 3: workfort.factory.v1.ListImageRepositoriesResponse.repositories:type_name -> workfort.factory.v1.ImageRepository
+	27, // 4: workfort.factory.v1.ImageTag.updated_at:type_name -> google.protobuf.Timestamp
+	25, // 5: workfort.factory.v1.UntrustedClientMetadata.annotations:type_name -> workfort.factory.v1.UntrustedClientMetadata.AnnotationsEntry
+	26, // 6: workfort.factory.v1.UntrustedClientMetadata.labels:type_name -> workfort.factory.v1.UntrustedClientMetadata.LabelsEntry
+	27, // 7: workfort.factory.v1.ImageManifest.pushed_at:type_name -> google.protobuf.Timestamp
+	9,  // 8: workfort.factory.v1.ImageManifest.tags:type_name -> workfort.factory.v1.ImageTag
+	10, // 9: workfort.factory.v1.ImageManifest.platforms:type_name -> workfort.factory.v1.ImagePlatform
+	14, // 10: workfort.factory.v1.ImageManifest.pins:type_name -> workfort.factory.v1.ImagePin
+	11, // 11: workfort.factory.v1.ImageManifest.client_metadata:type_name -> workfort.factory.v1.UntrustedClientMetadata
+	12, // 12: workfort.factory.v1.ListImagesResponse.images:type_name -> workfort.factory.v1.ImageManifest
+	0,  // 13: workfort.factory.v1.ImagePin.kind:type_name -> workfort.factory.v1.ImagePinKind
+	27, // 14: workfort.factory.v1.ImagePin.created_at:type_name -> google.protobuf.Timestamp
+	27, // 15: workfort.factory.v1.ImagePin.updated_at:type_name -> google.protobuf.Timestamp
+	14, // 16: workfort.factory.v1.ListPinsResponse.pins:type_name -> workfort.factory.v1.ImagePin
+	0,  // 17: workfort.factory.v1.CreatePinRequest.kind:type_name -> workfort.factory.v1.ImagePinKind
+	0,  // 18: workfort.factory.v1.UpdatePinRequest.kind:type_name -> workfort.factory.v1.ImagePinKind
+	27, // 19: workfort.factory.v1.TagPolicy.updated_at:type_name -> google.protobuf.Timestamp
+	1,  // 20: workfort.factory.v1.RunGCRequest.mode:type_name -> workfort.factory.v1.GCMode
+	1,  // 21: workfort.factory.v1.RunGCResponse.mode:type_name -> workfort.factory.v1.GCMode
+	2,  // 22: workfort.factory.v1.FactoryError.code:type_name -> workfort.factory.v1.FactoryErrorCode
+	23, // [23:23] is the sub-list for method output_type
+	23, // [23:23] is the sub-list for method input_type
+	23, // [23:23] is the sub-list for extension type_name
+	23, // [23:23] is the sub-list for extension extendee
+	0,  // [0:23] is the sub-list for field type_name
 }
 
 func init() { file_workfort_factory_v1_registry_proto_init() }
@@ -2176,15 +2325,15 @@ func file_workfort_factory_v1_registry_proto_init() {
 		return
 	}
 	file_workfort_factory_v1_registry_proto_msgTypes[0].OneofWrappers = []any{}
-	file_workfort_factory_v1_registry_proto_msgTypes[1].OneofWrappers = []any{}
-	file_workfort_factory_v1_registry_proto_msgTypes[6].OneofWrappers = []any{}
+	file_workfort_factory_v1_registry_proto_msgTypes[2].OneofWrappers = []any{}
+	file_workfort_factory_v1_registry_proto_msgTypes[8].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_factory_v1_registry_proto_rawDesc), len(file_workfort_factory_v1_registry_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   22,
+			NumMessages:   24,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"slices"
 	"strconv"
+	"strings"
 	"testing"
 
 	"google.golang.org/protobuf/proto"
@@ -24,6 +25,20 @@ type factoryPinStep struct {
 	Revision         string   `json:"revision"`
 	Error            string   `json:"error"`
 	Kept             []string `json:"kept"`
+}
+
+type factoryCall struct {
+	Grants    []string        `json:"grants"`
+	PageSize  int             `json:"page_size"`
+	PageToken string          `json:"page_token"`
+	Status    int             `json:"status"`
+	Type      string          `json:"type"`
+	Body      json.RawMessage `json:"body"`
+}
+
+type factoryOutcome struct {
+	Status int    `json:"status"`
+	Error  string `json:"error"`
 }
 
 type factoryVectors struct {
@@ -61,6 +76,29 @@ type factoryVectors struct {
 		UnreferencedManifests []string            `json:"unreferenced_manifests"`
 		UnreferencedBlobs     []string            `json:"unreferenced_blobs"`
 	} `json:"gc"`
+	Discovery struct {
+		Namespaces   []json.RawMessage `json:"namespaces"`
+		Repositories []json.RawMessage `json:"repositories"`
+		Sequences    []struct {
+			ID     string        `json:"id"`
+			Route  string        `json:"route"`
+			Target string        `json:"target"`
+			Calls  []factoryCall `json:"calls"`
+		} `json:"sequences"`
+	} `json:"discovery"`
+	GCBarrier struct {
+		References map[string][]string `json:"references"`
+		Stored     []string            `json:"stored"`
+		Pinned     []string            `json:"pinned"`
+		Changes    []struct {
+			ID       string           `json:"id"`
+			Arrives  string           `json:"arrives"`
+			Route    string           `json:"route"`
+			Needs    []string         `json:"needs"`
+			Outcomes []factoryOutcome `json:"outcomes"`
+			Kept     []string         `json:"kept"`
+		} `json:"changes"`
+	} `json:"gc_barrier"`
 }
 
 func loadFactoryVectors(t *testing.T) factoryVectors {
@@ -73,7 +111,8 @@ func loadFactoryVectors(t *testing.T) factoryVectors {
 	if err := json.Unmarshal(raw, &v); err != nil {
 		t.Fatal(err)
 	}
-	if len(v.Messages) == 0 || len(v.Requests) == 0 || len(v.Errors) == 0 || len(v.PinSequences) == 0 || len(v.GC.Repositories) == 0 {
+	if len(v.Messages) == 0 || len(v.Requests) == 0 || len(v.Errors) == 0 || len(v.PinSequences) == 0 || len(v.GC.Repositories) == 0 ||
+		len(v.Discovery.Sequences) == 0 || len(v.GCBarrier.Changes) == 0 {
 		t.Fatal("missing vectors")
 	}
 	return v
@@ -315,26 +354,172 @@ func TestFactoryPinSequences(t *testing.T) {
 	}
 }
 
-// TestFactoryGCReachability computes what is unreferenced from the graph.
-func TestFactoryGCReachability(t *testing.T) {
-	gc := loadFactoryVectors(t).GC
+// factoryPage cuts the page after a position from what is visible, and says
+// whether more follows.
+func factoryPage[T any](visible []T, key func(T) string, after string, size int) ([]T, bool) {
+	slices.SortFunc(visible, func(a, b T) int { return strings.Compare(key(a), key(b)) })
+	visible = slices.DeleteFunc(visible, func(v T) bool { return key(v) <= after })
+	if size > 0 && len(visible) > size {
+		return visible[:size], true
+	}
+	return visible, false
+}
+
+// TestFactoryDiscovery computes each answer from the grants at the time of the
+// call. Hidden and missing resources must give the same answer.
+func TestFactoryDiscovery(t *testing.T) {
+	d := loadFactoryVectors(t).Discovery
+	var namespaces []*factoryv1.Namespace
+	for _, raw := range d.Namespaces {
+		namespaces = append(namespaces, decodeStrict(t, "workfort.factory.v1.Namespace", raw).(*factoryv1.Namespace))
+	}
+	var repos []*factoryv1.ImageRepository
+	for _, raw := range d.Repositories {
+		repos = append(repos, decodeStrict(t, "workfort.factory.v1.ImageRepository", raw).(*factoryv1.ImageRepository))
+	}
+	const factoryID = "fac_01"
+	for _, seq := range d.Sequences {
+		t.Run(seq.ID, func(t *testing.T) {
+			positions := map[string]string{"": ""} // of each page_token
+			for i, call := range seq.Calls {
+				got := decodeStrict(t, call.Type, call.Body)
+				checkBinary(t, got)
+				readsNamespace := func(id string) bool { return slices.Contains(call.Grants, "namespace:"+id) }
+				readable := slices.DeleteFunc(slices.Clone(repos), func(r *factoryv1.ImageRepository) bool {
+					return !readsNamespace(r.NamespaceId) && !slices.Contains(call.Grants, "repository:"+r.ImageRepoId)
+				})
+				after, known := positions[call.PageToken]
+				if !known {
+					t.Fatalf("call %d: page_token %q isn't from an earlier page", i, call.PageToken)
+				}
+				var want proto.Message
+				var next, last string
+				more, status := false, 200
+				switch seq.Route {
+				case "GET /api/v1/namespaces":
+					var visible []*factoryv1.Namespace
+					for _, n := range namespaces {
+						if readsNamespace(n.NamespaceId) {
+							visible = append(visible, n)
+						} else if slices.ContainsFunc(readable, func(r *factoryv1.ImageRepository) bool { return r.NamespaceId == n.NamespaceId }) {
+							visible = append(visible, &factoryv1.Namespace{FactoryId: n.FactoryId, NamespaceId: n.NamespaceId, Slug: n.Slug})
+						}
+					}
+					visible, more = factoryPage(visible, (*factoryv1.Namespace).GetSlug, after, call.PageSize)
+					if list, ok := got.(*factoryv1.ListNamespacesResponse); ok {
+						next = list.NextPageToken
+					}
+					if more {
+						last = visible[len(visible)-1].Slug
+					}
+					want = &factoryv1.ListNamespacesResponse{FactoryId: factoryID, Namespaces: visible, NextPageToken: next}
+				case "GET /api/v1/namespaces/{namespace_id}/repositories":
+					visible := slices.DeleteFunc(readable, func(r *factoryv1.ImageRepository) bool { return r.NamespaceId != seq.Target })
+					if len(visible) == 0 && !readsNamespace(seq.Target) {
+						status = 404
+						want = &factoryv1.FactoryError{Code: factoryv1.FactoryErrorCode_FACTORY_ERROR_CODE_NAMESPACE_NOT_FOUND, Message: "No such namespace."}
+						break
+					}
+					visible, more = factoryPage(visible, (*factoryv1.ImageRepository).GetName, after, call.PageSize)
+					if list, ok := got.(*factoryv1.ListImageRepositoriesResponse); ok {
+						next = list.NextPageToken
+					}
+					if more {
+						last = visible[len(visible)-1].Name
+					}
+					want = &factoryv1.ListImageRepositoriesResponse{FactoryId: factoryID, Repositories: visible, NextPageToken: next}
+				case "GET /api/v1/repositories/{image_repo_id}":
+					if at := slices.IndexFunc(readable, func(r *factoryv1.ImageRepository) bool { return r.ImageRepoId == seq.Target }); at >= 0 {
+						want = readable[at]
+					} else {
+						status = 404
+						want = &factoryv1.FactoryError{Code: factoryv1.FactoryErrorCode_FACTORY_ERROR_CODE_REPOSITORY_NOT_FOUND, Message: "No such image repository."}
+					}
+				default:
+					t.Fatalf("no model for %s", seq.Route)
+				}
+				if call.Status != status || !proto.Equal(got, want) {
+					t.Errorf("call %d: %d %v, want %d %v", i, call.Status, got, status, want)
+				}
+				if (next != "") != more {
+					t.Errorf("call %d: next_page_token %q, more follows: %t", i, next, more)
+				}
+				if more {
+					positions[next] = last
+				}
+			}
+		})
+	}
+}
+
+// factoryReach returns everything reachable from the roots.
+func factoryReach(references map[string][]string, roots []string) map[string]bool {
 	reached := map[string]bool{}
 	var mark func(string)
 	mark = func(n string) {
 		if !reached[n] {
 			reached[n] = true
-			for _, child := range gc.References[n] {
+			for _, child := range references[n] {
 				mark(child)
 			}
 		}
 	}
-	var manifests []string
+	for _, root := range roots {
+		mark(root)
+	}
+	return reached
+}
+
+// TestFactoryGCBarrier checks that a change is only answered with success if
+// what it refers to outlives the sweep.
+func TestFactoryGCBarrier(t *testing.T) {
+	gc := loadFactoryVectors(t).GCBarrier
+	for _, c := range gc.Changes {
+		t.Run(c.ID, func(t *testing.T) {
+			before := c.Arrives == "before_mark"
+			roots := slices.Clone(gc.Pinned)
+			if before {
+				roots = append(roots, c.Needs...)
+			}
+			reached := factoryReach(gc.References, roots)
+			kept := slices.DeleteFunc(slices.Clone(gc.Stored), func(n string) bool { return !reached[n] })
+			if !slices.Equal(kept, c.Kept) {
+				t.Errorf("kept %v, want %v", c.Kept, kept)
+			}
+			complete := !slices.ContainsFunc(c.Needs, func(n string) bool { return !reached[n] })
+			outcomes := c.Outcomes
+			if !before {
+				refused := factoryOutcome{Status: 503}
+				if strings.Contains(c.Route, " /api/v1/") {
+					refused = factoryOutcome{409, factoryv1.FactoryErrorCode_FACTORY_ERROR_CODE_GC_IN_PROGRESS.String()}
+				}
+				if len(outcomes) != 2 || outcomes[0] != refused {
+					t.Fatalf("outcomes %v, want %v or the answer after waiting", outcomes, refused)
+				}
+				outcomes = outcomes[1:]
+			}
+			if len(outcomes) != 1 {
+				t.Fatalf("outcomes %v, want one", outcomes)
+			}
+			if success := outcomes[0].Status == 200 || outcomes[0].Status == 201; success != complete {
+				t.Errorf("answer %v, but everything it needs is kept: %t", outcomes[0], complete)
+			}
+			if code, ok := factoryv1.FactoryErrorCode_value[outcomes[0].Error]; ok && factoryStatus[factoryv1.FactoryErrorCode(code)] != outcomes[0].Status {
+				t.Errorf("%s with status %d", outcomes[0].Error, outcomes[0].Status)
+			}
+		})
+	}
+}
+
+// TestFactoryGCReachability computes what is unreferenced from the graph.
+func TestFactoryGCReachability(t *testing.T) {
+	gc := loadFactoryVectors(t).GC
+	var manifests, roots []string
 	for _, r := range gc.Repositories {
 		manifests = append(manifests, r.Manifests...)
-		for _, root := range slices.Concat(r.Pinned, r.Tagged) {
-			mark(root)
-		}
+		roots = slices.Concat(roots, r.Pinned, r.Tagged)
 	}
+	reached := factoryReach(gc.References, roots)
 	isReached := func(n string) bool { return reached[n] }
 	if got := slices.DeleteFunc(manifests, isReached); !slices.Equal(got, gc.UnreferencedManifests) {
 		t.Errorf("unreferenced manifests %v, want %v", got, gc.UnreferencedManifests)

@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/factory/v1/registry.proto.
  */
 export const file_workfort_factory_v1_registry: GenFile = /*@__PURE__*/
-  fileDesc("CiJ3b3JrZm9ydC9mYWN0b3J5L3YxL3JlZ2lzdHJ5LnByb3RvEhN3b3JrZm9ydC5mYWN0b3J5LnYxIpsBCglOYW1lc3BhY2USEgoKZmFjdG9yeV9pZBgBIAEoCRIUCgxuYW1lc3BhY2VfaWQYAiABKAkSDAoEc2x1ZxgDIAEoCRIXCgpwcm9qZWN0X2lkGAQgASgJSACIAQESLgoKY3JlYXRlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCDQoLX3Byb2plY3RfaWQiZwoWQ3JlYXRlTmFtZXNwYWNlUmVxdWVzdBIXCg9pZGVtcG90ZW5jeV9rZXkYASABKAkSDAoEc2x1ZxgCIAEoCRIXCgpwcm9qZWN0X2lkGAMgASgJSACIAQFCDQoLX3Byb2plY3RfaWQiowEKD0ltYWdlUmVwb3NpdG9yeRISCgpmYWN0b3J5X2lkGAEgASgJEhUKDWltYWdlX3JlcG9faWQYAiABKAkSFAoMbmFtZXNwYWNlX2lkGAMgASgJEgwKBG5hbWUYBCABKAkSEQoJZnVsbF9uYW1lGAUgASgJEi4KCmNyZWF0ZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIkUKHENyZWF0ZUltYWdlUmVwb3NpdG9yeVJlcXVlc3QSFwoPaWRlbXBvdGVuY3lfa2V5GAEgASgJEgwKBG5hbWUYAiABKAkigAEKCEltYWdlVGFnEgwKBG5hbWUYASABKAkSEAoIcHVsbF9yZWYYAiABKAkSEQoJcHJvdGVjdGVkGAMgASgIEi4KCnVwZGF0ZWRfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCXB1c2hlZF9ieRgFIAEoCSJ6Cg1JbWFnZVBsYXRmb3JtEg4KBmRpZ2VzdBgBIAEoCRIKCgJvcxgCIAEoCRIUCgxhcmNoaXRlY3R1cmUYAyABKAkSDwoHdmFyaWFudBgEIAEoCRISCgpzaXplX2J5dGVzGAUgASgDEhIKCm1lZGlhX3R5cGUYBiABKAkijAMKF1VudHJ1c3RlZENsaWVudE1ldGFkYXRhElIKC2Fubm90YXRpb25zGAEgAygLMj0ud29ya2ZvcnQuZmFjdG9yeS52MS5VbnRydXN0ZWRDbGllbnRNZXRhZGF0YS5Bbm5vdGF0aW9uc0VudHJ5EkgKBmxhYmVscxgCIAMoCzI4Lndvcmtmb3J0LmZhY3RvcnkudjEuVW50cnVzdGVkQ2xpZW50TWV0YWRhdGEuTGFiZWxzRW50cnkSHgoRaW1wb3J0X3NvdXJjZV9yZWYYAyABKAlIAIgBARIhChRpbXBvcnRfc291cmNlX2RpZ2VzdBgEIAEoCUgBiAEBGjIKEEFubm90YXRpb25zRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ARotCgtMYWJlbHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBQhQKEl9pbXBvcnRfc291cmNlX3JlZkIXChVfaW1wb3J0X3NvdXJjZV9kaWdlc3QixwMKDUltYWdlTWFuaWZlc3QSEgoKZmFjdG9yeV9pZBgBIAEoCRIVCg1pbWFnZV9yZXBvX2lkGAIgASgJEhQKDG5hbWVzcGFjZV9pZBgDIAEoCRIRCglmdWxsX25hbWUYBCABKAkSDgoGZGlnZXN0GAUgASgJEhIKCm1lZGlhX3R5cGUYBiABKAkSEgoKc2l6ZV9ieXRlcxgHIAEoAxItCglwdXNoZWRfYXQYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhEKCXB1c2hlZF9ieRgJIAEoCRIQCghwdWxsX3JlZhgKIAEoCRIrCgR0YWdzGAsgAygLMh0ud29ya2ZvcnQuZmFjdG9yeS52MS5JbWFnZVRhZxI1CglwbGF0Zm9ybXMYDCADKAsyIi53b3JrZm9ydC5mYWN0b3J5LnYxLkltYWdlUGxhdGZvcm0SKwoEcGlucxgNIAMoCzIdLndvcmtmb3J0LmZhY3RvcnkudjEuSW1hZ2VQaW4SRQoPY2xpZW50X21ldGFkYXRhGA4gASgLMiwud29ya2ZvcnQuZmFjdG9yeS52MS5VbnRydXN0ZWRDbGllbnRNZXRhZGF0YSKOAQoSTGlzdEltYWdlc1Jlc3BvbnNlEhIKCmZhY3RvcnlfaWQYASABKAkSMgoGaW1hZ2VzGAIgAygLMiIud29ya2ZvcnQuZmFjdG9yeS52MS5JbWFnZU1hbmlmZXN0EhcKD3JlZ2lzdHJ5X29yaWdpbhgDIAEoCRIXCg9uZXh0X3BhZ2VfdG9rZW4YBCABKAkisgIKCEltYWdlUGluEhIKCmZhY3RvcnlfaWQYASABKAkSFAoMbmFtZXNwYWNlX2lkGAIgASgJEhUKDWltYWdlX3JlcG9faWQYAyABKAkSEAoIcGluX25hbWUYBCABKAkSDgoGZGlnZXN0GAUgASgJEi8KBGtpbmQYBiABKA4yIS53b3JrZm9ydC5mYWN0b3J5LnYxLkltYWdlUGluS2luZBIMCgRub3RlGAcgASgJEhAKCHJldmlzaW9uGAggASgDEi4KCmNyZWF0ZWRfYXQYCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhIKCnVwZGF0ZWRfYnkYCyABKAkibAoQTGlzdFBpbnNSZXNwb25zZRISCgpmYWN0b3J5X2lkGAEgASgJEisKBHBpbnMYAiADKAsyHS53b3JrZm9ydC5mYWN0b3J5LnYxLkltYWdlUGluEhcKD25leHRfcGFnZV90b2tlbhgDIAEoCSKMAQoQQ3JlYXRlUGluUmVxdWVzdBIXCg9pZGVtcG90ZW5jeV9rZXkYASABKAkSEAoIcGluX25hbWUYAiABKAkSDgoGZGlnZXN0GAMgASgJEi8KBGtpbmQYBCABKA4yIS53b3JrZm9ydC5mYWN0b3J5LnYxLkltYWdlUGluS2luZBIMCgRub3RlGAUgASgJInwKEFVwZGF0ZVBpblJlcXVlc3QSDgoGZGlnZXN0GAEgASgJEi8KBGtpbmQYAiABKA4yIS53b3JrZm9ydC5mYWN0b3J5LnYxLkltYWdlUGluS2luZBIMCgRub3RlGAMgASgJEhkKEWV4cGVjdGVkX3JldmlzaW9uGAQgASgDIi0KEERlbGV0ZVBpblJlcXVlc3QSGQoRZXhwZWN0ZWRfcmV2aXNpb24YASABKAMiagoRRGVsZXRlUGluUmVzcG9uc2USEgoKZmFjdG9yeV9pZBgBIAEoCRIVCg1pbWFnZV9yZXBvX2lkGAIgASgJEhAKCHBpbl9uYW1lGAMgASgJEhgKEGRlbGV0ZWRfcmV2aXNpb24YBCABKAMiqgEKCVRhZ1BvbGljeRISCgpmYWN0b3J5X2lkGAEgASgJEhQKDG5hbWVzcGFjZV9pZBgCIAEoCRIVCg1pbWFnZV9yZXBvX2lkGAMgASgJEhoKEmltbXV0YWJsZV9wYXR0ZXJucxgEIAMoCRIQCghyZXZpc2lvbhgFIAEoAxIuCgp1cGRhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJPChZVcGRhdGVUYWdQb2xpY3lSZXF1ZXN0EhoKEmltbXV0YWJsZV9wYXR0ZXJucxgBIAMoCRIZChFleHBlY3RlZF9yZXZpc2lvbhgCIAEoAyI5CgxSdW5HQ1JlcXVlc3QSKQoEbW9kZRgBIAEoDjIbLndvcmtmb3J0LmZhY3RvcnkudjEuR0NNb2RlIogDCg1SdW5HQ1Jlc3BvbnNlEhIKCmZhY3RvcnlfaWQYASABKAkSKQoEbW9kZRgCIAEoDjIbLndvcmtmb3J0LmZhY3RvcnkudjEuR0NNb2RlEh4KFnVucmVmZXJlbmNlZF9tYW5pZmVzdHMYAyABKAMSIwobdW5yZWZlcmVuY2VkX21hbmlmZXN0X2J5dGVzGAQgASgDEhoKEnVucmVmZXJlbmNlZF9ibG9icxgFIAEoAxIfChd1bnJlZmVyZW5jZWRfYmxvYl9ieXRlcxgGIAEoAxIZChFkZWxldGVkX21hbmlmZXN0cxgHIAEoAxIeChZkZWxldGVkX21hbmlmZXN0X2J5dGVzGAggASgDEhUKDWRlbGV0ZWRfYmxvYnMYCSABKAMSGgoSZGVsZXRlZF9ibG9iX2J5dGVzGAogASgDEhYKDnBpbm5lZF9kaWdlc3RzGAsgASgDEhYKDnByb3RlY3RlZF90YWdzGAwgASgDEhgKEHdyaXRlc19wYXVzZWRfbXMYDSABKAMifQoMRmFjdG9yeUVycm9yEjMKBGNvZGUYASABKA4yJS53b3JrZm9ydC5mYWN0b3J5LnYxLkZhY3RvcnlFcnJvckNvZGUSDwoHbWVzc2FnZRgCIAEoCRINCgVmaWVsZBgDIAEoCRIYChBjdXJyZW50X3JldmlzaW9uGAQgASgDKoQBCgxJbWFnZVBpbktpbmQSHgoaSU1BR0VfUElOX0tJTkRfVU5TUEVDSUZJRUQQABIbChdJTUFHRV9QSU5fS0lORF9ERVBMT1lFRBABEhsKF0lNQUdFX1BJTl9LSU5EX1JPTExCQUNLEAISGgoWSU1BR0VfUElOX0tJTkRfUkVMRUFTRRADKkkKBkdDTW9kZRIXChNHQ19NT0RFX1VOU1BFQ0lGSUVEEAASEwoPR0NfTU9ERV9EUllfUlVOEAESEQoNR0NfTU9ERV9TV0VFUBACKpYFChBGYWN0b3J5RXJyb3JDb2RlEiIKHkZBQ1RPUllfRVJST1JfQ09ERV9VTlNQRUNJRklFRBAAEicKI0ZBQ1RPUllfRVJST1JfQ09ERV9JTlZBTElEX0FSR1VNRU5UEAESJgoiRkFDVE9SWV9FUlJPUl9DT0RFX0lOVkFMSURfR0NfTU9ERRACEiYKIkZBQ1RPUllfRVJST1JfQ09ERV9VTkFVVEhFTlRJQ0FURUQQAxIoCiRGQUNUT1JZX0VSUk9SX0NPREVfUEVSTUlTU0lPTl9ERU5JRUQQBBIqCiZGQUNUT1JZX0VSUk9SX0NPREVfTkFNRVNQQUNFX05PVF9GT1VORBAFEisKJ0ZBQ1RPUllfRVJST1JfQ09ERV9SRVBPU0lUT1JZX05PVF9GT1VORBAGEikKJUZBQ1RPUllfRVJST1JfQ09ERV9NQU5JRkVTVF9OT1RfRk9VTkQQBxIkCiBGQUNUT1JZX0VSUk9SX0NPREVfUElOX05PVF9GT1VORBAIEiUKIUZBQ1RPUllfRVJST1JfQ09ERV9BTFJFQURZX0VYSVNUUxAJEisKJ0ZBQ1RPUllfRVJST1JfQ09ERV9JREVNUE9URU5DWV9DT05GTElDVBAKEiUKIUZBQ1RPUllfRVJST1JfQ09ERV9TVEFMRV9SRVZJU0lPThALEioKJkZBQ1RPUllfRVJST1JfQ09ERV9NQU5JRkVTVF9JTkNPTVBMRVRFEAwSJQohRkFDVE9SWV9FUlJPUl9DT0RFX0dDX0lOX1BST0dSRVNTEA0SHwobRkFDVE9SWV9FUlJPUl9DT0RFX0lOVEVSTkFMEA4SIgoeRkFDVE9SWV9FUlJPUl9DT0RFX1VOQVZBSUxBQkxFEA9CQVo/Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2ZhY3RvcnkvdjE7ZmFjdG9yeXYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("CiJ3b3JrZm9ydC9mYWN0b3J5L3YxL3JlZ2lzdHJ5LnByb3RvEhN3b3JrZm9ydC5mYWN0b3J5LnYxIpsBCglOYW1lc3BhY2USEgoKZmFjdG9yeV9pZBgBIAEoCRIUCgxuYW1lc3BhY2VfaWQYAiABKAkSDAoEc2x1ZxgDIAEoCRIXCgpwcm9qZWN0X2lkGAQgASgJSACIAQESLgoKY3JlYXRlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCDQoLX3Byb2plY3RfaWQieQoWTGlzdE5hbWVzcGFjZXNSZXNwb25zZRISCgpmYWN0b3J5X2lkGAEgASgJEjIKCm5hbWVzcGFjZXMYAiADKAsyHi53b3JrZm9ydC5mYWN0b3J5LnYxLk5hbWVzcGFjZRIXCg9uZXh0X3BhZ2VfdG9rZW4YAyABKAkiZwoWQ3JlYXRlTmFtZXNwYWNlUmVxdWVzdBIXCg9pZGVtcG90ZW5jeV9rZXkYASABKAkSDAoEc2x1ZxgCIAEoCRIXCgpwcm9qZWN0X2lkGAMgASgJSACIAQFCDQoLX3Byb2plY3RfaWQiowEKD0ltYWdlUmVwb3NpdG9yeRISCgpmYWN0b3J5X2lkGAEgASgJEhUKDWltYWdlX3JlcG9faWQYAiABKAkSFAoMbmFtZXNwYWNlX2lkGAMgASgJEgwKBG5hbWUYBCABKAkSEQoJZnVsbF9uYW1lGAUgASgJEi4KCmNyZWF0ZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIogBCh1MaXN0SW1hZ2VSZXBvc2l0b3JpZXNSZXNwb25zZRISCgpmYWN0b3J5X2lkGAEgASgJEjoKDHJlcG9zaXRvcmllcxgCIAMoCzIkLndvcmtmb3J0LmZhY3RvcnkudjEuSW1hZ2VSZXBvc2l0b3J5EhcKD25leHRfcGFnZV90b2tlbhgDIAEoCSJFChxDcmVhdGVJbWFnZVJlcG9zaXRvcnlSZXF1ZXN0EhcKD2lkZW1wb3RlbmN5X2tleRgBIAEoCRIMCgRuYW1lGAIgASgJIoABCghJbWFnZVRhZxIMCgRuYW1lGAEgASgJEhAKCHB1bGxfcmVmGAIgASgJEhEKCXByb3RlY3RlZBgDIAEoCBIuCgp1cGRhdGVkX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIRCglwdXNoZWRfYnkYBSABKAkiegoNSW1hZ2VQbGF0Zm9ybRIOCgZkaWdlc3QYASABKAkSCgoCb3MYAiABKAkSFAoMYXJjaGl0ZWN0dXJlGAMgASgJEg8KB3ZhcmlhbnQYBCABKAkSEgoKc2l6ZV9ieXRlcxgFIAEoAxISCgptZWRpYV90eXBlGAYgASgJIowDChdVbnRydXN0ZWRDbGllbnRNZXRhZGF0YRJSCgthbm5vdGF0aW9ucxgBIAMoCzI9Lndvcmtmb3J0LmZhY3RvcnkudjEuVW50cnVzdGVkQ2xpZW50TWV0YWRhdGEuQW5ub3RhdGlvbnNFbnRyeRJICgZsYWJlbHMYAiADKAsyOC53b3JrZm9ydC5mYWN0b3J5LnYxLlVudHJ1c3RlZENsaWVudE1ldGFkYXRhLkxhYmVsc0VudHJ5Eh4KEWltcG9ydF9zb3VyY2VfcmVmGAMgASgJSACIAQESIQoUaW1wb3J0X3NvdXJjZV9kaWdlc3QYBCABKAlIAYgBARoyChBBbm5vdGF0aW9uc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIUChJfaW1wb3J0X3NvdXJjZV9yZWZCFwoVX2ltcG9ydF9zb3VyY2VfZGlnZXN0IscDCg1JbWFnZU1hbmlmZXN0EhIKCmZhY3RvcnlfaWQYASABKAkSFQoNaW1hZ2VfcmVwb19pZBgCIAEoCRIUCgxuYW1lc3BhY2VfaWQYAyABKAkSEQoJZnVsbF9uYW1lGAQgASgJEg4KBmRpZ2VzdBgFIAEoCRISCgptZWRpYV90eXBlGAYgASgJEhIKCnNpemVfYnl0ZXMYByABKAMSLQoJcHVzaGVkX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIRCglwdXNoZWRfYnkYCSABKAkSEAoIcHVsbF9yZWYYCiABKAkSKwoEdGFncxgLIAMoCzIdLndvcmtmb3J0LmZhY3RvcnkudjEuSW1hZ2VUYWcSNQoJcGxhdGZvcm1zGAwgAygLMiIud29ya2ZvcnQuZmFjdG9yeS52MS5JbWFnZVBsYXRmb3JtEisKBHBpbnMYDSADKAsyHS53b3JrZm9ydC5mYWN0b3J5LnYxLkltYWdlUGluEkUKD2NsaWVudF9tZXRhZGF0YRgOIAEoCzIsLndvcmtmb3J0LmZhY3RvcnkudjEuVW50cnVzdGVkQ2xpZW50TWV0YWRhdGEijgEKEkxpc3RJbWFnZXNSZXNwb25zZRISCgpmYWN0b3J5X2lkGAEgASgJEjIKBmltYWdlcxgCIAMoCzIiLndvcmtmb3J0LmZhY3RvcnkudjEuSW1hZ2VNYW5pZmVzdBIXCg9yZWdpc3RyeV9vcmlnaW4YAyABKAkSFwoPbmV4dF9wYWdlX3Rva2VuGAQgASgJIrICCghJbWFnZVBpbhISCgpmYWN0b3J5X2lkGAEgASgJEhQKDG5hbWVzcGFjZV9pZBgCIAEoCRIVCg1pbWFnZV9yZXBvX2lkGAMgASgJEhAKCHBpbl9uYW1lGAQgASgJEg4KBmRpZ2VzdBgFIAEoCRIvCgRraW5kGAYgASgOMiEud29ya2ZvcnQuZmFjdG9yeS52MS5JbWFnZVBpbktpbmQSDAoEbm90ZRgHIAEoCRIQCghyZXZpc2lvbhgIIAEoAxIuCgpjcmVhdGVkX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgp1cGRhdGVkX2F0GAogASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBISCgp1cGRhdGVkX2J5GAsgASgJImwKEExpc3RQaW5zUmVzcG9uc2USEgoKZmFjdG9yeV9pZBgBIAEoCRIrCgRwaW5zGAIgAygLMh0ud29ya2ZvcnQuZmFjdG9yeS52MS5JbWFnZVBpbhIXCg9uZXh0X3BhZ2VfdG9rZW4YAyABKAkijAEKEENyZWF0ZVBpblJlcXVlc3QSFwoPaWRlbXBvdGVuY3lfa2V5GAEgASgJEhAKCHBpbl9uYW1lGAIgASgJEg4KBmRpZ2VzdBgDIAEoCRIvCgRraW5kGAQgASgOMiEud29ya2ZvcnQuZmFjdG9yeS52MS5JbWFnZVBpbktpbmQSDAoEbm90ZRgFIAEoCSJ8ChBVcGRhdGVQaW5SZXF1ZXN0Eg4KBmRpZ2VzdBgBIAEoCRIvCgRraW5kGAIgASgOMiEud29ya2ZvcnQuZmFjdG9yeS52MS5JbWFnZVBpbktpbmQSDAoEbm90ZRgDIAEoCRIZChFleHBlY3RlZF9yZXZpc2lvbhgEIAEoAyItChBEZWxldGVQaW5SZXF1ZXN0EhkKEWV4cGVjdGVkX3JldmlzaW9uGAEgASgDImoKEURlbGV0ZVBpblJlc3BvbnNlEhIKCmZhY3RvcnlfaWQYASABKAkSFQoNaW1hZ2VfcmVwb19pZBgCIAEoCRIQCghwaW5fbmFtZRgDIAEoCRIYChBkZWxldGVkX3JldmlzaW9uGAQgASgDIqoBCglUYWdQb2xpY3kSEgoKZmFjdG9yeV9pZBgBIAEoCRIUCgxuYW1lc3BhY2VfaWQYAiABKAkSFQoNaW1hZ2VfcmVwb19pZBgDIAEoCRIaChJpbW11dGFibGVfcGF0dGVybnMYBCADKAkSEAoIcmV2aXNpb24YBSABKAMSLgoKdXBkYXRlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiTwoWVXBkYXRlVGFnUG9saWN5UmVxdWVzdBIaChJpbW11dGFibGVfcGF0dGVybnMYASADKAkSGQoRZXhwZWN0ZWRfcmV2aXNpb24YAiABKAMiOQoMUnVuR0NSZXF1ZXN0EikKBG1vZGUYASABKA4yGy53b3JrZm9ydC5mYWN0b3J5LnYxLkdDTW9kZSKIAwoNUnVuR0NSZXNwb25zZRISCgpmYWN0b3J5X2lkGAEgASgJEikKBG1vZGUYAiABKA4yGy53b3JrZm9ydC5mYWN0b3J5LnYxLkdDTW9kZRIeChZ1bnJlZmVyZW5jZWRfbWFuaWZlc3RzGAMgASgDEiMKG3VucmVmZXJlbmNlZF9tYW5pZmVzdF9ieXRlcxgEIAEoAxIaChJ1bnJlZmVyZW5jZWRfYmxvYnMYBSABKAMSHwoXdW5yZWZlcmVuY2VkX2Jsb2JfYnl0ZXMYBiABKAMSGQoRZGVsZXRlZF9tYW5pZmVzdHMYByABKAMSHgoWZGVsZXRlZF9tYW5pZmVzdF9ieXRlcxgIIAEoAxIVCg1kZWxldGVkX2Jsb2JzGAkgASgDEhoKEmRlbGV0ZWRfYmxvYl9ieXRlcxgKIAEoAxIWCg5waW5uZWRfZGlnZXN0cxgLIAEoAxIWCg5wcm90ZWN0ZWRfdGFncxgMIAEoAxIYChB3cml0ZXNfcGF1c2VkX21zGA0gASgDIn0KDEZhY3RvcnlFcnJvchIzCgRjb2RlGAEgASgOMiUud29ya2ZvcnQuZmFjdG9yeS52MS5GYWN0b3J5RXJyb3JDb2RlEg8KB21lc3NhZ2UYAiABKAkSDQoFZmllbGQYAyABKAkSGAoQY3VycmVudF9yZXZpc2lvbhgEIAEoAyqEAQoMSW1hZ2VQaW5LaW5kEh4KGklNQUdFX1BJTl9LSU5EX1VOU1BFQ0lGSUVEEAASGwoXSU1BR0VfUElOX0tJTkRfREVQTE9ZRUQQARIbChdJTUFHRV9QSU5fS0lORF9ST0xMQkFDSxACEhoKFklNQUdFX1BJTl9LSU5EX1JFTEVBU0UQAypJCgZHQ01vZGUSFwoTR0NfTU9ERV9VTlNQRUNJRklFRBAAEhMKD0dDX01PREVfRFJZX1JVThABEhEKDUdDX01PREVfU1dFRVAQAiqWBQoQRmFjdG9yeUVycm9yQ29kZRIiCh5GQUNUT1JZX0VSUk9SX0NPREVfVU5TUEVDSUZJRUQQABInCiNGQUNUT1JZX0VSUk9SX0NPREVfSU5WQUxJRF9BUkdVTUVOVBABEiYKIkZBQ1RPUllfRVJST1JfQ09ERV9JTlZBTElEX0dDX01PREUQAhImCiJGQUNUT1JZX0VSUk9SX0NPREVfVU5BVVRIRU5USUNBVEVEEAMSKAokRkFDVE9SWV9FUlJPUl9DT0RFX1BFUk1JU1NJT05fREVOSUVEEAQSKgomRkFDVE9SWV9FUlJPUl9DT0RFX05BTUVTUEFDRV9OT1RfRk9VTkQQBRIrCidGQUNUT1JZX0VSUk9SX0NPREVfUkVQT1NJVE9SWV9OT1RfRk9VTkQQBhIpCiVGQUNUT1JZX0VSUk9SX0NPREVfTUFOSUZFU1RfTk9UX0ZPVU5EEAcSJAogRkFDVE9SWV9FUlJPUl9DT0RFX1BJTl9OT1RfRk9VTkQQCBIlCiFGQUNUT1JZX0VSUk9SX0NPREVfQUxSRUFEWV9FWElTVFMQCRIrCidGQUNUT1JZX0VSUk9SX0NPREVfSURFTVBPVEVOQ1lfQ09ORkxJQ1QQChIlCiFGQUNUT1JZX0VSUk9SX0NPREVfU1RBTEVfUkVWSVNJT04QCxIqCiZGQUNUT1JZX0VSUk9SX0NPREVfTUFOSUZFU1RfSU5DT01QTEVURRAMEiUKIUZBQ1RPUllfRVJST1JfQ09ERV9HQ19JTl9QUk9HUkVTUxANEh8KG0ZBQ1RPUllfRVJST1JfQ09ERV9JTlRFUk5BTBAOEiIKHkZBQ1RPUllfRVJST1JfQ09ERV9VTkFWQUlMQUJMRRAPQkFaP2dpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9mYWN0b3J5L3YxO2ZhY3Rvcnl2MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
 
 /**
  * Namespace groups image repositories.
@@ -43,13 +43,17 @@ export type Namespace = Message<"workfort.factory.v1.Namespace"> & {
   /**
    * ID of the project whose directory roles also give access. Missing: only
    * explicit grants on the namespace or its repositories do. It never means
-   * public.
+   * public. If created_at is missing too, the caller may not know.
    *
    * @generated from field: optional string project_id = 4;
    */
   projectId?: string | undefined;
 
   /**
+   * Missing only in a ListNamespacesResponse, for a caller who may read a
+   * repository in the namespace but not the namespace itself. project_id is then
+   * left out as well, whether there is one or not.
+   *
    * @generated from field: google.protobuf.Timestamp created_at = 5;
    */
   createdAt?: Timestamp | undefined;
@@ -61,6 +65,38 @@ export type Namespace = Message<"workfort.factory.v1.Namespace"> & {
  */
 export const NamespaceSchema: GenMessage<Namespace> = /*@__PURE__*/
   messageDesc(file_workfort_factory_v1_registry, 0);
+
+/**
+ * ListNamespacesResponse is one page of the namespaces that the caller may see,
+ * by slug.
+ *
+ * @generated from message workfort.factory.v1.ListNamespacesResponse
+ */
+export type ListNamespacesResponse = Message<"workfort.factory.v1.ListNamespacesResponse"> & {
+  /**
+   * @generated from field: string factory_id = 1;
+   */
+  factoryId: string;
+
+  /**
+   * @generated from field: repeated workfort.factory.v1.Namespace namespaces = 2;
+   */
+  namespaces: Namespace[];
+
+  /**
+   * Empty on the last page.
+   *
+   * @generated from field: string next_page_token = 3;
+   */
+  nextPageToken: string;
+};
+
+/**
+ * Describes the message workfort.factory.v1.ListNamespacesResponse.
+ * Use `create(ListNamespacesResponseSchema)` to create a new message.
+ */
+export const ListNamespacesResponseSchema: GenMessage<ListNamespacesResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_factory_v1_registry, 1);
 
 /**
  * CreateNamespaceRequest creates a namespace. A taken slug is 409
@@ -96,7 +132,7 @@ export type CreateNamespaceRequest = Message<"workfort.factory.v1.CreateNamespac
  * Use `create(CreateNamespaceRequestSchema)` to create a new message.
  */
 export const CreateNamespaceRequestSchema: GenMessage<CreateNamespaceRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_factory_v1_registry, 1);
+  messageDesc(file_workfort_factory_v1_registry, 2);
 
 /**
  * ImageRepository holds the images of one name. It is no Git repository, and
@@ -145,7 +181,39 @@ export type ImageRepository = Message<"workfort.factory.v1.ImageRepository"> & {
  * Use `create(ImageRepositorySchema)` to create a new message.
  */
 export const ImageRepositorySchema: GenMessage<ImageRepository> = /*@__PURE__*/
-  messageDesc(file_workfort_factory_v1_registry, 2);
+  messageDesc(file_workfort_factory_v1_registry, 3);
+
+/**
+ * ListImageRepositoriesResponse is one page of the repositories of a namespace
+ * that the caller may read, by name.
+ *
+ * @generated from message workfort.factory.v1.ListImageRepositoriesResponse
+ */
+export type ListImageRepositoriesResponse = Message<"workfort.factory.v1.ListImageRepositoriesResponse"> & {
+  /**
+   * @generated from field: string factory_id = 1;
+   */
+  factoryId: string;
+
+  /**
+   * @generated from field: repeated workfort.factory.v1.ImageRepository repositories = 2;
+   */
+  repositories: ImageRepository[];
+
+  /**
+   * Empty on the last page.
+   *
+   * @generated from field: string next_page_token = 3;
+   */
+  nextPageToken: string;
+};
+
+/**
+ * Describes the message workfort.factory.v1.ListImageRepositoriesResponse.
+ * Use `create(ListImageRepositoriesResponseSchema)` to create a new message.
+ */
+export const ListImageRepositoriesResponseSchema: GenMessage<ListImageRepositoriesResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_factory_v1_registry, 4);
 
 /**
  * CreateImageRepositoryRequest creates an image repository in the namespace of
@@ -175,7 +243,7 @@ export type CreateImageRepositoryRequest = Message<"workfort.factory.v1.CreateIm
  * Use `create(CreateImageRepositoryRequestSchema)` to create a new message.
  */
 export const CreateImageRepositoryRequestSchema: GenMessage<CreateImageRepositoryRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_factory_v1_registry, 3);
+  messageDesc(file_workfort_factory_v1_registry, 5);
 
 /**
  * ImageTag is a tag that points to a manifest.
@@ -223,7 +291,7 @@ export type ImageTag = Message<"workfort.factory.v1.ImageTag"> & {
  * Use `create(ImageTagSchema)` to create a new message.
  */
 export const ImageTagSchema: GenMessage<ImageTag> = /*@__PURE__*/
-  messageDesc(file_workfort_factory_v1_registry, 4);
+  messageDesc(file_workfort_factory_v1_registry, 6);
 
 /**
  * ImagePlatform is one child manifest of an index, or the platform of a single
@@ -276,7 +344,7 @@ export type ImagePlatform = Message<"workfort.factory.v1.ImagePlatform"> & {
  * Use `create(ImagePlatformSchema)` to create a new message.
  */
 export const ImagePlatformSchema: GenMessage<ImagePlatform> = /*@__PURE__*/
-  messageDesc(file_workfort_factory_v1_registry, 5);
+  messageDesc(file_workfort_factory_v1_registry, 7);
 
 /**
  * UntrustedClientMetadata is what the client that pushed the image wrote about
@@ -322,7 +390,7 @@ export type UntrustedClientMetadata = Message<"workfort.factory.v1.UntrustedClie
  * Use `create(UntrustedClientMetadataSchema)` to create a new message.
  */
 export const UntrustedClientMetadataSchema: GenMessage<UntrustedClientMetadata> = /*@__PURE__*/
-  messageDesc(file_workfort_factory_v1_registry, 6);
+  messageDesc(file_workfort_factory_v1_registry, 8);
 
 /**
  * ImageManifest is one manifest or index in a repository.
@@ -428,7 +496,7 @@ export type ImageManifest = Message<"workfort.factory.v1.ImageManifest"> & {
  * Use `create(ImageManifestSchema)` to create a new message.
  */
 export const ImageManifestSchema: GenMessage<ImageManifest> = /*@__PURE__*/
-  messageDesc(file_workfort_factory_v1_registry, 7);
+  messageDesc(file_workfort_factory_v1_registry, 9);
 
 /**
  * ListImagesResponse is one page of the manifests in a repository, the last
@@ -470,7 +538,7 @@ export type ListImagesResponse = Message<"workfort.factory.v1.ListImagesResponse
  * Use `create(ListImagesResponseSchema)` to create a new message.
  */
 export const ListImagesResponseSchema: GenMessage<ListImagesResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_factory_v1_registry, 8);
+  messageDesc(file_workfort_factory_v1_registry, 10);
 
 /**
  * ImagePin keeps one digest, and everything reachable from it, until the pin is
@@ -548,7 +616,7 @@ export type ImagePin = Message<"workfort.factory.v1.ImagePin"> & {
  * Use `create(ImagePinSchema)` to create a new message.
  */
 export const ImagePinSchema: GenMessage<ImagePin> = /*@__PURE__*/
-  messageDesc(file_workfort_factory_v1_registry, 9);
+  messageDesc(file_workfort_factory_v1_registry, 11);
 
 /**
  * ListPinsResponse is one page of the active pins of a repository, by pin_name.
@@ -579,7 +647,7 @@ export type ListPinsResponse = Message<"workfort.factory.v1.ListPinsResponse"> &
  * Use `create(ListPinsResponseSchema)` to create a new message.
  */
 export const ListPinsResponseSchema: GenMessage<ListPinsResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_factory_v1_registry, 10);
+  messageDesc(file_workfort_factory_v1_registry, 12);
 
 /**
  * CreatePinRequest creates a pin. If pin_name exists the answer is 409
@@ -628,7 +696,7 @@ export type CreatePinRequest = Message<"workfort.factory.v1.CreatePinRequest"> &
  * Use `create(CreatePinRequestSchema)` to create a new message.
  */
 export const CreatePinRequestSchema: GenMessage<CreatePinRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_factory_v1_registry, 11);
+  messageDesc(file_workfort_factory_v1_registry, 13);
 
 /**
  * UpdatePinRequest replaces digest, kind and note of the pin in the path as a
@@ -671,7 +739,7 @@ export type UpdatePinRequest = Message<"workfort.factory.v1.UpdatePinRequest"> &
  * Use `create(UpdatePinRequestSchema)` to create a new message.
  */
 export const UpdatePinRequestSchema: GenMessage<UpdatePinRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_factory_v1_registry, 12);
+  messageDesc(file_workfort_factory_v1_registry, 14);
 
 /**
  * DeletePinRequest deletes the pin in the path. It is a POST with a body because
@@ -693,7 +761,7 @@ export type DeletePinRequest = Message<"workfort.factory.v1.DeletePinRequest"> &
  * Use `create(DeletePinRequestSchema)` to create a new message.
  */
 export const DeletePinRequestSchema: GenMessage<DeletePinRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_factory_v1_registry, 13);
+  messageDesc(file_workfort_factory_v1_registry, 15);
 
 /**
  * DeletePinResponse says which pin was deleted. The image stays until garbage
@@ -730,7 +798,7 @@ export type DeletePinResponse = Message<"workfort.factory.v1.DeletePinResponse">
  * Use `create(DeletePinResponseSchema)` to create a new message.
  */
 export const DeletePinResponseSchema: GenMessage<DeletePinResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_factory_v1_registry, 14);
+  messageDesc(file_workfort_factory_v1_registry, 16);
 
 /**
  * TagPolicy says which tags of a repository can't change.
@@ -782,7 +850,7 @@ export type TagPolicy = Message<"workfort.factory.v1.TagPolicy"> & {
  * Use `create(TagPolicySchema)` to create a new message.
  */
 export const TagPolicySchema: GenMessage<TagPolicy> = /*@__PURE__*/
-  messageDesc(file_workfort_factory_v1_registry, 15);
+  messageDesc(file_workfort_factory_v1_registry, 17);
 
 /**
  * UpdateTagPolicyRequest replaces the patterns as a whole. It applies to
@@ -812,11 +880,12 @@ export type UpdateTagPolicyRequest = Message<"workfort.factory.v1.UpdateTagPolic
  * Use `create(UpdateTagPolicyRequestSchema)` to create a new message.
  */
 export const UpdateTagPolicyRequestSchema: GenMessage<UpdateTagPolicyRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_factory_v1_registry, 16);
+  messageDesc(file_workfort_factory_v1_registry, 18);
 
 /**
  * RunGCRequest starts garbage collection of the whole Factory and waits for it.
- * While one runs, another is 409 GC_IN_PROGRESS.
+ * While one runs, another is 409 GC_IN_PROGRESS, and changes wait or are refused;
+ * see "Write barrier" at the top of this file.
  *
  * Factory marks everything reachable from tags, protected or not, and pins in all
  * repositories, and what unfinished uploads need. The rest is unreferenced. If it
@@ -839,7 +908,7 @@ export type RunGCRequest = Message<"workfort.factory.v1.RunGCRequest"> & {
  * Use `create(RunGCRequestSchema)` to create a new message.
  */
 export const RunGCRequestSchema: GenMessage<RunGCRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_factory_v1_registry, 17);
+  messageDesc(file_workfort_factory_v1_registry, 19);
 
 /**
  * RunGCResponse is the result. It has only totals of the whole Factory, no names.
@@ -918,7 +987,8 @@ export type RunGCResponse = Message<"workfort.factory.v1.RunGCResponse"> & {
   protectedTags: bigint;
 
   /**
-   * How long pushes and other changes had to wait, in milliseconds.
+   * How long the write barrier held back changes, in milliseconds: from before
+   * the marking to the end of the sweep, or of the marking for a dry run.
    *
    * @generated from field: int64 writes_paused_ms = 13;
    */
@@ -930,7 +1000,7 @@ export type RunGCResponse = Message<"workfort.factory.v1.RunGCResponse"> & {
  * Use `create(RunGCResponseSchema)` to create a new message.
  */
 export const RunGCResponseSchema: GenMessage<RunGCResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_factory_v1_registry, 18);
+  messageDesc(file_workfort_factory_v1_registry, 20);
 
 /**
  * FactoryError is the body of a refused or failed call.
@@ -973,7 +1043,7 @@ export type FactoryError = Message<"workfort.factory.v1.FactoryError"> & {
  * Use `create(FactoryErrorSchema)` to create a new message.
  */
 export const FactoryErrorSchema: GenMessage<FactoryError> = /*@__PURE__*/
-  messageDesc(file_workfort_factory_v1_registry, 19);
+  messageDesc(file_workfort_factory_v1_registry, 21);
 
 /**
  * ImagePinKind says why an image is kept. Every kind protects in the same way.
@@ -1093,7 +1163,8 @@ export enum FactoryErrorCode {
   PERMISSION_DENIED = 4,
 
   /**
-   * 404: no such namespace, or the caller may not read it.
+   * 404: no such namespace, or the caller may not read it. When its repositories
+   * are listed: nor any repository in it.
    *
    * @generated from enum value: FACTORY_ERROR_CODE_NAMESPACE_NOT_FOUND = 5;
    */
@@ -1150,7 +1221,8 @@ export enum FactoryErrorCode {
   MANIFEST_INCOMPLETE = 12,
 
   /**
-   * 409: garbage collection already runs.
+   * 409: garbage collection runs. For another run, or a change that doesn't wait
+   * for its end. Nothing was changed: try again later.
    *
    * @generated from enum value: FACTORY_ERROR_CODE_GC_IN_PROGRESS = 13;
    */

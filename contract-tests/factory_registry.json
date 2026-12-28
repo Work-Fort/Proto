@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Contract vectors for Factory's control API. See proto/workfort/factory/v1/registry.proto. `messages` are answers. `requests` are bodies with the route, the permission it needs and the status if nothing else is wrong; `error` is the FactoryErrorCode of a refusal. `errors` has each FactoryErrorCode with its HTTP status. `pin_sequences` are calls in order on a new repository with these manifests and no tags; `revision` is that of the answered pin and `kept` lists the manifests after a sweep. `gc` is a graph of the whole Factory with what a mark phase finds unreferenced.",
+  "description": "Contract vectors for Factory's control API. See proto/workfort/factory/v1/registry.proto. `messages` are answers. `requests` are bodies with the route, the permission it needs and the status if nothing else is wrong; `error` is the FactoryErrorCode of a refusal. `errors` has each FactoryErrorCode with its HTTP status. `pin_sequences` are calls in order on a new repository with these manifests and no tags; `revision` is that of the answered pin and `kept` lists the manifests after a sweep. `gc` is a graph of the whole Factory with what a mark phase finds unreferenced. `discovery` has all namespaces and repositories of a Factory and calls on them: `grants` are the caller's registry:read grants at the moment of each call, and a `page_token` is the `next_page_token` of the call before. `gc_barrier` is a graph and changes that arrive before or during a sweep. `needs` is what a change refers to, `outcomes` are the answers Factory may give and `kept` is what is left after the sweep. A 200 or 201 is only allowed if everything in `needs` is kept.",
   "messages": [
     {
       "id": "namespace",
@@ -976,6 +976,773 @@
     "unreferenced_blobs": [
       "config-old",
       "layer-old"
+    ]
+  },
+  "discovery": {
+    "namespaces": [
+      {
+        "factory_id": "fac_01",
+        "namespace_id": "ns_01",
+        "slug": "library",
+        "created_at": "2026-12-28T01:00:00Z"
+      },
+      {
+        "factory_id": "fac_01",
+        "namespace_id": "ns_02",
+        "slug": "workfort",
+        "project_id": "prj_1",
+        "created_at": "2026-12-28T01:00:00Z"
+      },
+      {
+        "factory_id": "fac_01",
+        "namespace_id": "ns_03",
+        "slug": "payments",
+        "project_id": "prj_2",
+        "created_at": "2026-12-28T01:00:00Z"
+      },
+      {
+        "factory_id": "fac_01",
+        "namespace_id": "ns_04",
+        "slug": "sandbox",
+        "created_at": "2026-12-28T01:00:00Z"
+      }
+    ],
+    "repositories": [
+      {
+        "factory_id": "fac_01",
+        "image_repo_id": "repo_01",
+        "namespace_id": "ns_01",
+        "name": "valkey",
+        "full_name": "library/valkey",
+        "created_at": "2026-12-28T01:00:00Z"
+      },
+      {
+        "factory_id": "fac_01",
+        "image_repo_id": "repo_02",
+        "namespace_id": "ns_02",
+        "name": "nexus",
+        "full_name": "workfort/nexus",
+        "created_at": "2026-12-28T01:00:00Z"
+      },
+      {
+        "factory_id": "fac_01",
+        "image_repo_id": "repo_03",
+        "namespace_id": "ns_02",
+        "name": "flow",
+        "full_name": "workfort/flow",
+        "created_at": "2026-12-28T01:00:00Z"
+      },
+      {
+        "factory_id": "fac_01",
+        "image_repo_id": "repo_04",
+        "namespace_id": "ns_03",
+        "name": "api",
+        "full_name": "payments/api",
+        "created_at": "2026-12-28T01:00:00Z"
+      }
+    ],
+    "sequences": [
+      {
+        "id": "namespaces-mixed",
+        "title": "A readable namespace in full, one with only a readable repository without project_id and created_at, and no word of the others",
+        "route": "GET /api/v1/namespaces",
+        "calls": [
+          {
+            "grants": [
+              "namespace:ns_01",
+              "repository:repo_02"
+            ],
+            "status": 200,
+            "type": "workfort.factory.v1.ListNamespacesResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "namespaces": [
+                {
+                  "factory_id": "fac_01",
+                  "namespace_id": "ns_01",
+                  "slug": "library",
+                  "created_at": "2026-12-28T01:00:00Z"
+                },
+                {
+                  "factory_id": "fac_01",
+                  "namespace_id": "ns_02",
+                  "slug": "workfort"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "namespaces-none",
+        "title": "No grants: an empty list, no error",
+        "route": "GET /api/v1/namespaces",
+        "calls": [
+          {
+            "grants": [],
+            "status": 200,
+            "type": "workfort.factory.v1.ListNamespacesResponse",
+            "body": {
+              "factory_id": "fac_01"
+            }
+          }
+        ]
+      },
+      {
+        "id": "namespaces-filtered-before-paging",
+        "title": "Hidden namespaces between two visible ones leave no short or empty page",
+        "route": "GET /api/v1/namespaces",
+        "calls": [
+          {
+            "grants": [
+              "namespace:ns_01",
+              "namespace:ns_02"
+            ],
+            "page_size": 1,
+            "status": 200,
+            "type": "workfort.factory.v1.ListNamespacesResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "namespaces": [
+                {
+                  "factory_id": "fac_01",
+                  "namespace_id": "ns_01",
+                  "slug": "library",
+                  "created_at": "2026-12-28T01:00:00Z"
+                }
+              ],
+              "next_page_token": "t1"
+            }
+          },
+          {
+            "grants": [
+              "namespace:ns_01",
+              "namespace:ns_02"
+            ],
+            "page_size": 1,
+            "page_token": "t1",
+            "status": 200,
+            "type": "workfort.factory.v1.ListNamespacesResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "namespaces": [
+                {
+                  "factory_id": "fac_01",
+                  "namespace_id": "ns_02",
+                  "slug": "workfort",
+                  "project_id": "prj_1",
+                  "created_at": "2026-12-28T01:00:00Z"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "namespaces-revoked-between-pages",
+        "title": "The second page has the grants of its own moment: ns_03 is gone and ns_02 is only there to navigate",
+        "route": "GET /api/v1/namespaces",
+        "calls": [
+          {
+            "grants": [
+              "namespace:ns_01",
+              "namespace:ns_02",
+              "namespace:ns_03",
+              "namespace:ns_04"
+            ],
+            "page_size": 1,
+            "status": 200,
+            "type": "workfort.factory.v1.ListNamespacesResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "namespaces": [
+                {
+                  "factory_id": "fac_01",
+                  "namespace_id": "ns_01",
+                  "slug": "library",
+                  "created_at": "2026-12-28T01:00:00Z"
+                }
+              ],
+              "next_page_token": "t1"
+            }
+          },
+          {
+            "grants": [
+              "namespace:ns_01",
+              "namespace:ns_04",
+              "repository:repo_03"
+            ],
+            "page_size": 1,
+            "page_token": "t1",
+            "status": 200,
+            "type": "workfort.factory.v1.ListNamespacesResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "namespaces": [
+                {
+                  "factory_id": "fac_01",
+                  "namespace_id": "ns_04",
+                  "slug": "sandbox",
+                  "created_at": "2026-12-28T01:00:00Z"
+                }
+              ],
+              "next_page_token": "t2"
+            }
+          },
+          {
+            "grants": [
+              "namespace:ns_01",
+              "namespace:ns_04",
+              "repository:repo_03"
+            ],
+            "page_size": 1,
+            "page_token": "t2",
+            "status": 200,
+            "type": "workfort.factory.v1.ListNamespacesResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "namespaces": [
+                {
+                  "factory_id": "fac_01",
+                  "namespace_id": "ns_02",
+                  "slug": "workfort"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "repositories-mixed",
+        "title": "A grant on one repository doesn't show its sibling",
+        "route": "GET /api/v1/namespaces/{namespace_id}/repositories",
+        "target": "ns_02",
+        "calls": [
+          {
+            "grants": [
+              "repository:repo_02"
+            ],
+            "status": 200,
+            "type": "workfort.factory.v1.ListImageRepositoriesResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "repositories": [
+                {
+                  "factory_id": "fac_01",
+                  "image_repo_id": "repo_02",
+                  "namespace_id": "ns_02",
+                  "name": "nexus",
+                  "full_name": "workfort/nexus",
+                  "created_at": "2026-12-28T01:00:00Z"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "repositories-authorized-empty",
+        "title": "Readable namespace without repositories",
+        "route": "GET /api/v1/namespaces/{namespace_id}/repositories",
+        "target": "ns_04",
+        "calls": [
+          {
+            "grants": [
+              "namespace:ns_04"
+            ],
+            "status": 200,
+            "type": "workfort.factory.v1.ListImageRepositoriesResponse",
+            "body": {
+              "factory_id": "fac_01"
+            }
+          }
+        ]
+      },
+      {
+        "id": "repositories-inaccessible",
+        "title": "No grant on the namespace or a repository in it: as if it didn't exist",
+        "route": "GET /api/v1/namespaces/{namespace_id}/repositories",
+        "target": "ns_03",
+        "calls": [
+          {
+            "grants": [
+              "namespace:ns_01",
+              "repository:repo_02"
+            ],
+            "status": 404,
+            "type": "workfort.factory.v1.FactoryError",
+            "body": {
+              "code": "FACTORY_ERROR_CODE_NAMESPACE_NOT_FOUND",
+              "message": "No such namespace."
+            }
+          }
+        ]
+      },
+      {
+        "id": "repositories-missing-namespace",
+        "title": "The same answer for a namespace that doesn't exist",
+        "route": "GET /api/v1/namespaces/{namespace_id}/repositories",
+        "target": "ns_99",
+        "calls": [
+          {
+            "grants": [
+              "namespace:ns_01",
+              "repository:repo_02"
+            ],
+            "status": 404,
+            "type": "workfort.factory.v1.FactoryError",
+            "body": {
+              "code": "FACTORY_ERROR_CODE_NAMESPACE_NOT_FOUND",
+              "message": "No such namespace."
+            }
+          }
+        ]
+      },
+      {
+        "id": "repositories-all-revoked-between-pages",
+        "title": "A page_token gives no access",
+        "route": "GET /api/v1/namespaces/{namespace_id}/repositories",
+        "target": "ns_02",
+        "calls": [
+          {
+            "grants": [
+              "namespace:ns_02"
+            ],
+            "page_size": 1,
+            "status": 200,
+            "type": "workfort.factory.v1.ListImageRepositoriesResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "repositories": [
+                {
+                  "factory_id": "fac_01",
+                  "image_repo_id": "repo_03",
+                  "namespace_id": "ns_02",
+                  "name": "flow",
+                  "full_name": "workfort/flow",
+                  "created_at": "2026-12-28T01:00:00Z"
+                }
+              ],
+              "next_page_token": "t1"
+            }
+          },
+          {
+            "grants": [],
+            "page_size": 1,
+            "page_token": "t1",
+            "status": 404,
+            "type": "workfort.factory.v1.FactoryError",
+            "body": {
+              "code": "FACTORY_ERROR_CODE_NAMESPACE_NOT_FOUND",
+              "message": "No such namespace."
+            }
+          }
+        ]
+      },
+      {
+        "id": "repositories-one-revoked-between-pages",
+        "title": "The rest of the list is no longer readable, but one repository still is",
+        "route": "GET /api/v1/namespaces/{namespace_id}/repositories",
+        "target": "ns_02",
+        "calls": [
+          {
+            "grants": [
+              "repository:repo_02",
+              "repository:repo_03"
+            ],
+            "page_size": 1,
+            "status": 200,
+            "type": "workfort.factory.v1.ListImageRepositoriesResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "repositories": [
+                {
+                  "factory_id": "fac_01",
+                  "image_repo_id": "repo_03",
+                  "namespace_id": "ns_02",
+                  "name": "flow",
+                  "full_name": "workfort/flow",
+                  "created_at": "2026-12-28T01:00:00Z"
+                }
+              ],
+              "next_page_token": "t1"
+            }
+          },
+          {
+            "grants": [
+              "repository:repo_03"
+            ],
+            "page_size": 1,
+            "page_token": "t1",
+            "status": 200,
+            "type": "workfort.factory.v1.ListImageRepositoriesResponse",
+            "body": {
+              "factory_id": "fac_01"
+            }
+          }
+        ]
+      },
+      {
+        "id": "repository-by-id",
+        "title": "Found by its ID, also without any image",
+        "route": "GET /api/v1/repositories/{image_repo_id}",
+        "target": "repo_01",
+        "calls": [
+          {
+            "grants": [
+              "repository:repo_01"
+            ],
+            "status": 200,
+            "type": "workfort.factory.v1.ImageRepository",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "namespace_id": "ns_01",
+              "name": "valkey",
+              "full_name": "library/valkey",
+              "created_at": "2026-12-28T01:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "id": "repository-inaccessible",
+        "title": "A grant on another repository says nothing about this one",
+        "route": "GET /api/v1/repositories/{image_repo_id}",
+        "target": "repo_04",
+        "calls": [
+          {
+            "grants": [
+              "repository:repo_01"
+            ],
+            "status": 404,
+            "type": "workfort.factory.v1.FactoryError",
+            "body": {
+              "code": "FACTORY_ERROR_CODE_REPOSITORY_NOT_FOUND",
+              "message": "No such image repository."
+            }
+          }
+        ]
+      },
+      {
+        "id": "repository-missing",
+        "title": "The same answer for a repository that doesn't exist",
+        "route": "GET /api/v1/repositories/{image_repo_id}",
+        "target": "repo_99",
+        "calls": [
+          {
+            "grants": [
+              "repository:repo_01"
+            ],
+            "status": 404,
+            "type": "workfort.factory.v1.FactoryError",
+            "body": {
+              "code": "FACTORY_ERROR_CODE_REPOSITORY_NOT_FOUND",
+              "message": "No such image repository."
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "gc_barrier": {
+    "title": "From before the marking to the end of the sweep every change waits or is refused",
+    "references": {
+      "app": [
+        "layer-app"
+      ],
+      "old": [
+        "layer-old"
+      ]
+    },
+    "stored": [
+      "app",
+      "layer-app",
+      "old",
+      "layer-old"
+    ],
+    "pinned": [
+      "app"
+    ],
+    "changes": [
+      {
+        "id": "pin-in-flight",
+        "title": "Begun before the marking: Factory finishes it first, so the marking sees it",
+        "arrives": "before_mark",
+        "route": "POST /api/v1/repositories/{image_repo_id}/pins",
+        "needs": [
+          "old"
+        ],
+        "outcomes": [
+          {
+            "status": 201
+          }
+        ],
+        "kept": [
+          "app",
+          "layer-app",
+          "old",
+          "layer-old"
+        ]
+      },
+      {
+        "id": "pin-while-marking",
+        "title": "Never a success for a graph that the sweep then removes",
+        "arrives": "marking",
+        "route": "POST /api/v1/repositories/{image_repo_id}/pins",
+        "needs": [
+          "old"
+        ],
+        "outcomes": [
+          {
+            "status": 409,
+            "error": "FACTORY_ERROR_CODE_GC_IN_PROGRESS"
+          },
+          {
+            "status": 404,
+            "error": "FACTORY_ERROR_CODE_MANIFEST_NOT_FOUND"
+          }
+        ],
+        "kept": [
+          "app",
+          "layer-app"
+        ]
+      },
+      {
+        "id": "pin-while-sweeping",
+        "title": "The same during the sweep",
+        "arrives": "sweeping",
+        "route": "POST /api/v1/repositories/{image_repo_id}/pins",
+        "needs": [
+          "old"
+        ],
+        "outcomes": [
+          {
+            "status": 409,
+            "error": "FACTORY_ERROR_CODE_GC_IN_PROGRESS"
+          },
+          {
+            "status": 404,
+            "error": "FACTORY_ERROR_CODE_MANIFEST_NOT_FOUND"
+          }
+        ],
+        "kept": [
+          "app",
+          "layer-app"
+        ]
+      },
+      {
+        "id": "pin-kept-image",
+        "title": "A pin on an image that stays",
+        "arrives": "marking",
+        "route": "POST /api/v1/repositories/{image_repo_id}/pins",
+        "needs": [
+          "app"
+        ],
+        "outcomes": [
+          {
+            "status": 409,
+            "error": "FACTORY_ERROR_CODE_GC_IN_PROGRESS"
+          },
+          {
+            "status": 201
+          }
+        ],
+        "kept": [
+          "app",
+          "layer-app"
+        ]
+      },
+      {
+        "id": "pin-move",
+        "title": "Moving a pin",
+        "arrives": "marking",
+        "route": "PUT /api/v1/repositories/{image_repo_id}/pins/{pin_name}",
+        "needs": [
+          "old"
+        ],
+        "outcomes": [
+          {
+            "status": 409,
+            "error": "FACTORY_ERROR_CODE_GC_IN_PROGRESS"
+          },
+          {
+            "status": 404,
+            "error": "FACTORY_ERROR_CODE_MANIFEST_NOT_FOUND"
+          }
+        ],
+        "kept": [
+          "app",
+          "layer-app"
+        ]
+      },
+      {
+        "id": "pin-delete",
+        "title": "Deleting a pin",
+        "arrives": "marking",
+        "route": "POST /api/v1/repositories/{image_repo_id}/pins/{pin_name}/delete",
+        "needs": [],
+        "outcomes": [
+          {
+            "status": 409,
+            "error": "FACTORY_ERROR_CODE_GC_IN_PROGRESS"
+          },
+          {
+            "status": 200
+          }
+        ],
+        "kept": [
+          "app",
+          "layer-app"
+        ]
+      },
+      {
+        "id": "tag-policy",
+        "title": "Changing the tag policy",
+        "arrives": "marking",
+        "route": "PUT /api/v1/repositories/{image_repo_id}/tag-policy",
+        "needs": [],
+        "outcomes": [
+          {
+            "status": 409,
+            "error": "FACTORY_ERROR_CODE_GC_IN_PROGRESS"
+          },
+          {
+            "status": 200
+          }
+        ],
+        "kept": [
+          "app",
+          "layer-app"
+        ]
+      },
+      {
+        "id": "publish-swept-layer",
+        "title": "A manifest or tag push whose layer was unreferenced",
+        "arrives": "marking",
+        "route": "PUT /v2/{name}/manifests/{reference}",
+        "needs": [
+          "layer-old"
+        ],
+        "outcomes": [
+          {
+            "status": 503
+          },
+          {
+            "status": 404,
+            "error": "MANIFEST_BLOB_UNKNOWN"
+          }
+        ],
+        "kept": [
+          "app",
+          "layer-app"
+        ]
+      },
+      {
+        "id": "publish-kept-layer",
+        "title": "A manifest or tag push whose layer stays",
+        "arrives": "sweeping",
+        "route": "PUT /v2/{name}/manifests/{reference}",
+        "needs": [
+          "layer-app"
+        ],
+        "outcomes": [
+          {
+            "status": 503
+          },
+          {
+            "status": 201
+          }
+        ],
+        "kept": [
+          "app",
+          "layer-app"
+        ]
+      },
+      {
+        "id": "upload-finish",
+        "title": "Finishing a blob upload",
+        "arrives": "marking",
+        "route": "PUT /v2/{name}/blobs/uploads/{reference}",
+        "needs": [],
+        "outcomes": [
+          {
+            "status": 503
+          },
+          {
+            "status": 201
+          }
+        ],
+        "kept": [
+          "app",
+          "layer-app"
+        ]
+      },
+      {
+        "id": "mount-swept-layer",
+        "title": "Mounting an unreferenced blob: 202 starts an ordinary upload instead",
+        "arrives": "marking",
+        "route": "POST /v2/{name}/blobs/uploads/",
+        "needs": [
+          "layer-old"
+        ],
+        "outcomes": [
+          {
+            "status": 503
+          },
+          {
+            "status": 202
+          }
+        ],
+        "kept": [
+          "app",
+          "layer-app"
+        ]
+      },
+      {
+        "id": "manifest-delete",
+        "title": "Deleting a manifest that the sweep removes",
+        "arrives": "marking",
+        "route": "DELETE /v2/{name}/manifests/{reference}",
+        "needs": [
+          "old"
+        ],
+        "outcomes": [
+          {
+            "status": 503
+          },
+          {
+            "status": 404,
+            "error": "MANIFEST_UNKNOWN"
+          }
+        ],
+        "kept": [
+          "app",
+          "layer-app"
+        ]
+      },
+      {
+        "id": "blob-delete",
+        "title": "Deleting a blob that the sweep removes",
+        "arrives": "sweeping",
+        "route": "DELETE /v2/{name}/blobs/{digest}",
+        "needs": [
+          "layer-old"
+        ],
+        "outcomes": [
+          {
+            "status": 503
+          },
+          {
+            "status": 404,
+            "error": "BLOB_UNKNOWN"
+          }
+        ],
+        "kept": [
+          "app",
+          "layer-app"
+        ]
+      }
     ]
   }
 }
