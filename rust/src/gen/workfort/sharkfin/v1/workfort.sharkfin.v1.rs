@@ -3491,6 +3491,195 @@ pub struct ListSharkfinPolicyRevisionsResponse {
     #[prost(message, repeated, tag="1")]
     pub revisions: ::prost::alloc::vec::Vec<SharkfinPolicyRevision>,
 }
+// Wake-only push for mobile devices. A push says only that there may be
+// something new. The device then reads it from its Fort with the user's own
+// session. The push relay's side is in workfort/pushrelay/v1/relay.proto.
+//
+// REST (Sharkfin), all with the user's authentication:
+//    GET    /api/v1/push/sender-info          -> GetPushSenderInfoResponse
+//    POST   /api/v1/me/push-registrations     RegisterPushEndpointRequest
+//                                             -> PushRegistrationMetadata
+//    GET    /api/v1/me/push-registrations     -> ListPushRegistrationsResponse
+//    DELETE /api/v1/me/push-registrations/{registration_id}
+//    GET    /api/v1/me/notifications?surface=mobile&since=<cursor>&limit=<n>
+//                                             -> GetNotificationsResponse
+//
+// Every caller sees and removes only their own registrations.
+//
+// No answer, log or UI ever shows a wake token, a UnifiedPush endpoint or the
+// private sender key. No provider token (FCM, APNs) and no device credential of
+// the relay is ever sent to a Fort.
+
+/// GetPushSenderInfoResponse is the answer of GET /api/v1/push/sender-info: the
+/// key that this Fort signs its wakes with. Scope binds it to the registration it
+/// creates at the relay (CreateRegistrationRequest). A Fort that changes its key
+/// needs new registrations.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetPushSenderInfoResponse {
+    /// Key of the RFC 9449 DPoP proofs. It is used for nothing else.
+    #[prost(message, optional, tag="1")]
+    pub sender_public_key_jwk: ::core::option::Option<super::super::common::v1::Ed25519PublicJwk>,
+    /// The key's RFC 7638 SHA-256 thumbprint, base64url without padding ("jkt").
+    #[prost(string, tag="2")]
+    pub sender_key_id: ::prost::alloc::string::String,
+    /// Origin of the official relay as configured on the Fort, for example
+    /// "<https://push.example.com".> Absent when the relay is disabled. It is only
+    /// information: Scope doesn't send a provider token to an origin because a Fort
+    /// names it.
+    #[prost(string, optional, tag="3")]
+    pub relay_origin: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// RegisterPushEndpointRequest is the body of POST /api/v1/me/push-registrations.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RegisterPushEndpointRequest {
+    /// Exactly one is required; without one the request is a 400.
+    #[prost(oneof="register_push_endpoint_request::Transport", tags="1, 2")]
+    pub transport: ::core::option::Option<register_push_endpoint_request::Transport>,
+}
+/// Nested message and enum types in `RegisterPushEndpointRequest`.
+pub mod register_push_endpoint_request {
+    /// Exactly one is required; without one the request is a 400.
+    #[derive(Clone, PartialEq, Eq, Hash, ::prost::Oneof)]
+    pub enum Transport {
+        #[prost(message, tag="1")]
+        Relay(super::RelayPushRegistration),
+        #[prost(message, tag="2")]
+        Unifiedpush(super::UnifiedPushRegistration),
+    }
+}
+/// RelayPushRegistration hands the Fort a grant to wake one device through the
+/// relay, as CreateRegistrationResponse returned it. It has no relay URL: the
+/// Fort always uses the one it is configured with.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RelayPushRegistration {
+    /// Random, chosen by the relay. Also the route hint in a wake. Not a secret.
+    #[prost(string, tag="1")]
+    pub registration_id: ::prost::alloc::string::String,
+    /// Generation of the registration. Starts at 1.
+    #[prost(uint32, tag="2")]
+    pub generation: u32,
+    /// Secret: allows only waking this registration, and only together with a proof
+    /// of the Fort's sender key.
+    #[prost(string, tag="3")]
+    pub wake_token: ::prost::alloc::string::String,
+    /// The Fort sends no wakes with the grant from then on.
+    #[prost(message, optional, tag="4")]
+    pub expires_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Name that the user sees in the list, for example "Pixel 9".
+    #[prost(string, optional, tag="5")]
+    pub device_label: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// UnifiedPushRegistration is a UnifiedPush endpoint. It is never sent to the
+/// relay.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UnifiedPushRegistration {
+    /// Secret: whoever has the URL can push to the device. Public HTTPS only.
+    /// Sharkfin refuses private and loopback addresses, also after resolving the
+    /// name, and follows no redirects.
+    #[prost(string, tag="1")]
+    pub endpoint_url: ::prost::alloc::string::String,
+    /// As in RelayPushRegistration.
+    #[prost(string, optional, tag="2")]
+    pub device_label: ::core::option::Option<::prost::alloc::string::String>,
+}
+/// PushRegistrationMetadata is what Sharkfin shows of a registration. It never
+/// has the wake token or the endpoint URL.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PushRegistrationMetadata {
+    /// For UnifiedPush an ID that Sharkfin chose.
+    #[prost(string, tag="1")]
+    pub registration_id: ::prost::alloc::string::String,
+    /// Left out for UnifiedPush.
+    #[prost(uint32, tag="2")]
+    pub generation: u32,
+    #[prost(enumeration="PushTransport", tag="3")]
+    pub transport: i32,
+    /// Absent when the device gave none.
+    #[prost(string, optional, tag="4")]
+    pub device_label: ::core::option::Option<::prost::alloc::string::String>,
+    #[prost(message, optional, tag="5")]
+    pub created_at: ::core::option::Option<::pbjson_types::Timestamp>,
+    /// Unset when the registration doesn't expire (UnifiedPush).
+    #[prost(message, optional, tag="6")]
+    pub expires_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// ListPushRegistrationsResponse is the answer of
+/// GET /api/v1/me/push-registrations.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListPushRegistrationsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub registrations: ::prost::alloc::vec::Vec<PushRegistrationMetadata>,
+}
+/// GetNotificationsResponse is the answer of GET /api/v1/me/notifications: one
+/// page, for a device that was woken and has only seconds. Sent with
+/// Cache-Control: no-store.
+///
+/// `since` is the same cursor as in /notifications/subscribe?since=<id>, and the
+/// same mobile filter and policy apply, so a device keeps one cursor for both. It
+/// stores next_cursor only after it has durably handled the whole page, and not
+/// past a notification that it still has to deliver (Scope's ReplayCursorHold).
+/// It never moves the cursor back, except for resync_required.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct GetNotificationsResponse {
+    /// Oldest first, with an id above `since` and at most next_cursor.
+    #[prost(message, repeated, tag="1")]
+    pub notifications: ::prost::alloc::vec::Vec<super::super::common::v1::Notification>,
+    /// What the user has dismissed elsewhere: everything up to and including
+    /// up_to_id in that channel. A cutoff, not an event: up_to_id says nothing
+    /// about the cursor and can be below `since` or above next_cursor.
+    #[prost(message, repeated, tag="2")]
+    pub dismissals: ::prost::alloc::vec::Vec<super::super::common::v1::NotificationDismissed>,
+    /// ID of the last message that was looked at, also if the filter dropped it: a
+    /// page without notifications can still move the cursor. Never past a message
+    /// that should be in the list and isn't. Equal to `since` when nothing is new.
+    #[prost(int64, tag="3")]
+    pub next_cursor: i64,
+    /// There may be more after next_cursor: ask again. Also with an empty list.
+    #[prost(bool, tag="4")]
+    pub has_more: bool,
+    /// The Fort can't continue from `since`, so notifications may be missing. The
+    /// device drops its cursor, continues with next_cursor, which can be lower, and
+    /// reads its state again when it is opened.
+    #[prost(bool, tag="5")]
+    pub resync_required: bool,
+    /// The list of dismissals is cut off. A channel that isn't in it is unknown;
+    /// that it is left out never undoes an earlier dismissal, with or without this
+    /// flag.
+    #[prost(bool, tag="6")]
+    pub dismissals_truncated: bool,
+}
+/// PushTransport is how a wake reaches the device.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum PushTransport {
+    Unspecified = 0,
+    /// Through the official push relay (FCM, APNs).
+    Relay = 1,
+    /// Directly to the device's UnifiedPush endpoint.
+    Unifiedpush = 2,
+}
+impl PushTransport {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "PUSH_TRANSPORT_UNSPECIFIED",
+            Self::Relay => "PUSH_TRANSPORT_RELAY",
+            Self::Unifiedpush => "PUSH_TRANSPORT_UNIFIEDPUSH",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "PUSH_TRANSPORT_UNSPECIFIED" => Some(Self::Unspecified),
+            "PUSH_TRANSPORT_RELAY" => Some(Self::Relay),
+            "PUSH_TRANSPORT_UNIFIEDPUSH" => Some(Self::Unifiedpush),
+            _ => None,
+        }
+    }
+}
 // The frames of Sharkfin's WebSockets (source: Sharkfin
 // pkg/daemon/ws_handler.go, hub.go, presence_handler.go and
 // presence_notifier.go). Each frame is one JSON text message with the shape of

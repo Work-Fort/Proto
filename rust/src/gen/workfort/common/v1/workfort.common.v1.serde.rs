@@ -1153,6 +1153,135 @@ impl<'de> serde::Deserialize<'de> for DelegatedPreviewContext {
         deserializer.deserialize_struct("workfort.common.v1.DelegatedPreviewContext", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for Ed25519PublicJwk {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.kty.is_empty() {
+            len += 1;
+        }
+        if !self.crv.is_empty() {
+            len += 1;
+        }
+        if !self.x.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.common.v1.Ed25519PublicJwk", len)?;
+        if !self.kty.is_empty() {
+            struct_ser.serialize_field("kty", &self.kty)?;
+        }
+        if !self.crv.is_empty() {
+            struct_ser.serialize_field("crv", &self.crv)?;
+        }
+        if !self.x.is_empty() {
+            struct_ser.serialize_field("x", &self.x)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for Ed25519PublicJwk {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "kty",
+            "crv",
+            "x",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Kty,
+            Crv,
+            X,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "kty" => Ok(GeneratedField::Kty),
+                            "crv" => Ok(GeneratedField::Crv),
+                            "x" => Ok(GeneratedField::X),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = Ed25519PublicJwk;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.common.v1.Ed25519PublicJwk")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<Ed25519PublicJwk, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut kty__ = None;
+                let mut crv__ = None;
+                let mut x__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Kty => {
+                            if kty__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("kty"));
+                            }
+                            kty__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Crv => {
+                            if crv__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("crv"));
+                            }
+                            crv__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::X => {
+                            if x__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("x"));
+                            }
+                            x__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(Ed25519PublicJwk {
+                    kty: kty__.unwrap_or_default(),
+                    crv: crv__.unwrap_or_default(),
+                    x: x__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.common.v1.Ed25519PublicJwk", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for EffectiveAudience {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>

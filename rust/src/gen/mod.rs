@@ -84,6 +84,13 @@ pub mod workfort {
             // @@protoc_insertion_point(workfort.policy.v1)
         }
     }
+    pub mod pushrelay {
+        // @@protoc_insertion_point(attribute:workfort.pushrelay.v1)
+        pub mod v1 {
+            include!("workfort/pushrelay/v1/workfort.pushrelay.v1.rs");
+            // @@protoc_insertion_point(workfort.pushrelay.v1)
+        }
+    }
     pub mod pylon {
         // @@protoc_insertion_point(attribute:workfort.pylon.v1)
         pub mod v1 {
