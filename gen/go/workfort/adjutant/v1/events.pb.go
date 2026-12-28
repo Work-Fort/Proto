@@ -140,7 +140,16 @@ type TurnFinished struct {
 	// belong in `tokens`.
 	Usage      *structpb.Struct       `protobuf:"bytes,14,opt,name=usage,proto3" json:"usage,omitempty"`
 	FinishedAt *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=finished_at,json=finishedAt,proto3" json:"finished_at,omitempty"`
-	Labels     map[string]string      `protobuf:"bytes,16,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Open attribution labels. For Flow workers these include, when known,
+	// `work_item`, `flow_instance`, `flow_worker_run` (the ID of the dispatch
+	// attempt that ran this turn), and `flow_team_id` and `flow_project_id` (the
+	// immutable owning team and project IDs captured at dispatch). They are
+	// attribution only, never permission grants. Non-Flow sessions omit them,
+	// and dimensions unknown for older runs remain unset rather than backfilled
+	// from current ownership. A run can span several turns. Deduplicate deliveries
+	// by authenticated source + `webhook-id`. `turn_id` is optional correlation
+	// only, not a unique event key. Never deduplicate by `flow_worker_run`.
+	Labels map[string]string `protobuf:"bytes,16,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Schemaless escape hatch.
 	Metadata        *structpb.Struct `protobuf:"bytes,17,opt,name=metadata,proto3" json:"metadata,omitempty"`
 	HarnessVersion  string           `protobuf:"bytes,18,opt,name=harness_version,json=harnessVersion,proto3" json:"harness_version,omitempty"`
@@ -360,8 +369,18 @@ type AgentStateChanged struct {
 	ProfileRevision uint32 `protobuf:"varint,14,opt,name=profile_revision,json=profileRevision,proto3" json:"profile_revision,omitempty"`
 	AwaitingSignIn  bool   `protobuf:"varint,15,opt,name=awaiting_sign_in,json=awaitingSignIn,proto3" json:"awaiting_sign_in,omitempty"`
 	// Redacted boot error; never carries secrets.
-	BootError string            `protobuf:"bytes,16,opt,name=boot_error,json=bootError,proto3" json:"boot_error,omitempty"`
-	Labels    map[string]string `protobuf:"bytes,17,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	BootError string `protobuf:"bytes,16,opt,name=boot_error,json=bootError,proto3" json:"boot_error,omitempty"`
+	// Open attribution labels. For Flow workers these include, when known,
+	// `work_item`, `flow_instance`, `flow_worker_run` (the ID of the dispatch
+	// attempt this runner serves), and `flow_team_id` and `flow_project_id` (the
+	// immutable owning team and project IDs captured at dispatch). They are
+	// attribution only, never permission grants. Non-Flow sessions omit them,
+	// and dimensions unknown for older runs remain unset rather than backfilled
+	// from current ownership. A run can emit several state changes.
+	// Deduplicate deliveries by authenticated source + `webhook-id`. `turn_id` is
+	// optional correlation only, not a unique event key. Never deduplicate by
+	// `flow_worker_run`.
+	Labels map[string]string `protobuf:"bytes,17,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Schemaless escape hatch.
 	Metadata        *structpb.Struct `protobuf:"bytes,18,opt,name=metadata,proto3" json:"metadata,omitempty"`
 	AdjutantVersion string           `protobuf:"bytes,19,opt,name=adjutant_version,json=adjutantVersion,proto3" json:"adjutant_version,omitempty"`
