@@ -44,6 +44,7 @@ export * from "./gen/workfort/flow/v1/publication_pb.js";
 export * from "./gen/workfort/flow/v1/project_provisioning_pb.js";
 export * from "./gen/workfort/allot/v1/quota_pb.js";
 export * from "./gen/workfort/allot/v1/hub_api_pb.js";
+export * from "./gen/workfort/allot/v1/usage_report_pb.js";
 export * from "./gen/workfort/arcade/v1/save_pb.js";
 export * from "./gen/workfort/arcade/v1/player_pb.js";
 export * from "./gen/workfort/arcade/v1/runtime_pb.js";
