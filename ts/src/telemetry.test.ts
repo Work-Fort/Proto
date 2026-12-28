@@ -72,3 +72,32 @@ describe("usage telemetry and update notices (public entry)", () => {
     sample(proto.PatchUpdateNoticesResponseSchema, "pylon/v1/patch_update_notices_response");
   });
 });
+
+interface ConsentVector {
+  id: string;
+  before: JsonValue;
+  body: JsonValue;
+  outcome: string;
+  consent_version: number;
+}
+
+const consent = JSON.parse(
+  readFileSync(new URL("../../contract-tests/telemetry_consent.json", import.meta.url), "utf8"),
+) as { requests: ConsentVector[] };
+
+describe("telemetry consent vectors", () => {
+  it.each(consent.requests)("$id", ({ before, body, outcome, consent_version }) => {
+    const stored = fromJson(proto.TelemetrySettingsSchema, before);
+    const req = fromJson(proto.PatchTelemetrySettingsRequestSchema, body);
+    // Version 0 is written, so it can't pass for a missing one.
+    expect(proto.toWireJson(proto.PatchTelemetrySettingsRequestSchema, req)).toEqual(body);
+    if (outcome === "refused") expect(consent_version).toBe(stored.consentVersion);
+    if (req.enabled && !req.consentVersion) expect(outcome).toBe("refused");
+  });
+
+  it("refuses version 0 while telemetry is off", () => {
+    const zero = consent.requests.find((v) => v.id === "off-zero")!;
+    const req = fromJson(proto.PatchTelemetrySettingsRequestSchema, zero.body);
+    expect([req.enabled, req.consentVersion, zero.outcome]).toEqual([true, 0, "refused"]);
+  });
+});

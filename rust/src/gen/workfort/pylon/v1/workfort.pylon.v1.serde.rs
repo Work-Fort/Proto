@@ -1270,7 +1270,7 @@ impl serde::Serialize for CanonicalService {
         let variant = match self {
             Self::Unspecified => "CANONICAL_SERVICE_UNSPECIFIED",
             Self::Adjutant => "CANONICAL_SERVICE_ADJUTANT",
-            Self::Allot => "CANONICAL_SERVICE_ALLOT",
+            Self::SupplyDepot => "CANONICAL_SERVICE_SUPPLY_DEPOT",
             Self::Armory => "CANONICAL_SERVICE_ARMORY",
             Self::Combine => "CANONICAL_SERVICE_COMBINE",
             Self::Factory => "CANONICAL_SERVICE_FACTORY",
@@ -1291,7 +1291,7 @@ impl<'de> serde::Deserialize<'de> for CanonicalService {
         const FIELDS: &[&str] = &[
             "CANONICAL_SERVICE_UNSPECIFIED",
             "CANONICAL_SERVICE_ADJUTANT",
-            "CANONICAL_SERVICE_ALLOT",
+            "CANONICAL_SERVICE_SUPPLY_DEPOT",
             "CANONICAL_SERVICE_ARMORY",
             "CANONICAL_SERVICE_COMBINE",
             "CANONICAL_SERVICE_FACTORY",
@@ -1341,7 +1341,7 @@ impl<'de> serde::Deserialize<'de> for CanonicalService {
                 match value {
                     "CANONICAL_SERVICE_UNSPECIFIED" => Ok(CanonicalService::Unspecified),
                     "CANONICAL_SERVICE_ADJUTANT" => Ok(CanonicalService::Adjutant),
-                    "CANONICAL_SERVICE_ALLOT" => Ok(CanonicalService::Allot),
+                    "CANONICAL_SERVICE_SUPPLY_DEPOT" => Ok(CanonicalService::SupplyDepot),
                     "CANONICAL_SERVICE_ARMORY" => Ok(CanonicalService::Armory),
                     "CANONICAL_SERVICE_COMBINE" => Ok(CanonicalService::Combine),
                     "CANONICAL_SERVICE_FACTORY" => Ok(CanonicalService::Factory),

@@ -97,3 +97,27 @@ fn update_notices() {
     assert_eq!(req.update_notices_enabled, Some(true));
     sample::<PatchUpdateNoticesResponse>("pylon/v1/patch_update_notices_response");
 }
+
+/// The vectors of contract-tests/telemetry_consent.json.
+#[test]
+fn consent() {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../contract-tests/telemetry_consent.json");
+    let doc: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
+    let mut zero_while_off = false;
+    for v in doc["requests"].as_array().unwrap() {
+        let stored: TelemetrySettings = from_wire_json(&v["before"].to_string()).unwrap();
+        let req: PatchTelemetrySettingsRequest = from_wire_json(&v["body"].to_string()).unwrap();
+        // Version 0 is written, so it can't pass for a missing one.
+        let back: Value = serde_json::from_str(&to_wire_json(&req).unwrap()).unwrap();
+        assert_eq!(back, v["body"], "{}", v["id"]);
+        let refused = v["outcome"] == "refused";
+        if refused {
+            assert_eq!(v["consent_version"], stored.consent_version, "{}", v["id"]);
+        }
+        if req.enabled == Some(true) && req.consent_version.unwrap_or(0) == 0 {
+            assert!(refused, "{}", v["id"]);
+            zero_while_off |= !stored.enabled && req.consent_version == Some(0);
+        }
+    }
+    assert!(zero_while_off);
+}

@@ -30,16 +30,16 @@ const (
 type CanonicalService int32
 
 const (
-	CanonicalService_CANONICAL_SERVICE_UNSPECIFIED CanonicalService = 0
-	CanonicalService_CANONICAL_SERVICE_ADJUTANT    CanonicalService = 1
-	CanonicalService_CANONICAL_SERVICE_ALLOT       CanonicalService = 2
-	CanonicalService_CANONICAL_SERVICE_ARMORY      CanonicalService = 3
-	CanonicalService_CANONICAL_SERVICE_COMBINE     CanonicalService = 4
-	CanonicalService_CANONICAL_SERVICE_FACTORY     CanonicalService = 5
-	CanonicalService_CANONICAL_SERVICE_FLOW        CanonicalService = 6
-	CanonicalService_CANONICAL_SERVICE_HIVE        CanonicalService = 7
-	CanonicalService_CANONICAL_SERVICE_NEXUS       CanonicalService = 8
-	CanonicalService_CANONICAL_SERVICE_SHARKFIN    CanonicalService = 9
+	CanonicalService_CANONICAL_SERVICE_UNSPECIFIED  CanonicalService = 0
+	CanonicalService_CANONICAL_SERVICE_ADJUTANT     CanonicalService = 1
+	CanonicalService_CANONICAL_SERVICE_SUPPLY_DEPOT CanonicalService = 2
+	CanonicalService_CANONICAL_SERVICE_ARMORY       CanonicalService = 3
+	CanonicalService_CANONICAL_SERVICE_COMBINE      CanonicalService = 4
+	CanonicalService_CANONICAL_SERVICE_FACTORY      CanonicalService = 5
+	CanonicalService_CANONICAL_SERVICE_FLOW         CanonicalService = 6
+	CanonicalService_CANONICAL_SERVICE_HIVE         CanonicalService = 7
+	CanonicalService_CANONICAL_SERVICE_NEXUS        CanonicalService = 8
+	CanonicalService_CANONICAL_SERVICE_SHARKFIN     CanonicalService = 9
 )
 
 // Enum value maps for CanonicalService.
@@ -47,7 +47,7 @@ var (
 	CanonicalService_name = map[int32]string{
 		0: "CANONICAL_SERVICE_UNSPECIFIED",
 		1: "CANONICAL_SERVICE_ADJUTANT",
-		2: "CANONICAL_SERVICE_ALLOT",
+		2: "CANONICAL_SERVICE_SUPPLY_DEPOT",
 		3: "CANONICAL_SERVICE_ARMORY",
 		4: "CANONICAL_SERVICE_COMBINE",
 		5: "CANONICAL_SERVICE_FACTORY",
@@ -57,16 +57,16 @@ var (
 		9: "CANONICAL_SERVICE_SHARKFIN",
 	}
 	CanonicalService_value = map[string]int32{
-		"CANONICAL_SERVICE_UNSPECIFIED": 0,
-		"CANONICAL_SERVICE_ADJUTANT":    1,
-		"CANONICAL_SERVICE_ALLOT":       2,
-		"CANONICAL_SERVICE_ARMORY":      3,
-		"CANONICAL_SERVICE_COMBINE":     4,
-		"CANONICAL_SERVICE_FACTORY":     5,
-		"CANONICAL_SERVICE_FLOW":        6,
-		"CANONICAL_SERVICE_HIVE":        7,
-		"CANONICAL_SERVICE_NEXUS":       8,
-		"CANONICAL_SERVICE_SHARKFIN":    9,
+		"CANONICAL_SERVICE_UNSPECIFIED":  0,
+		"CANONICAL_SERVICE_ADJUTANT":     1,
+		"CANONICAL_SERVICE_SUPPLY_DEPOT": 2,
+		"CANONICAL_SERVICE_ARMORY":       3,
+		"CANONICAL_SERVICE_COMBINE":      4,
+		"CANONICAL_SERVICE_FACTORY":      5,
+		"CANONICAL_SERVICE_FLOW":         6,
+		"CANONICAL_SERVICE_HIVE":         7,
+		"CANONICAL_SERVICE_NEXUS":        8,
+		"CANONICAL_SERVICE_SHARKFIN":     9,
 	}
 )
 
@@ -104,7 +104,9 @@ func (CanonicalService) EnumDescriptor() ([]byte, []int) {
 // An optional field is left out when its value isn't available, for example
 // because the service isn't connected, refuses the read or fails. Pylon never
 // writes ZERO or UNSPECIFIED instead, and a reader never takes a missing field
-// for zero.
+// for zero. The optional enums must be unset, not set to UNSPECIFIED: a set
+// optional field is written even when its value is 0. So a producer's
+// UNSPECIFIED isn't copied into the report.
 type TelemetryReport struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Version of this message's meaning. 1 for the fields here.
@@ -471,9 +473,13 @@ type PatchTelemetrySettingsRequest struct {
 	// at the top of this file. Repeating what is stored changes nothing.
 	Enabled *bool `protobuf:"varint,1,opt,name=enabled,proto3,oneof" json:"enabled,omitempty"`
 	// Version of the consent text that the admin saw. Required with enabled true,
-	// refused otherwise. Must be TelemetrySettings.available_consent_version, or
-	// the stored consent_version. Agreeing to a newer version while on keeps the
-	// install ID and sets a new consented_at.
+	// refused otherwise. Always positive: 0 is refused, also while telemetry is
+	// off and the stored version is 0.
+	//
+	// While off, only TelemetrySettings.available_consent_version turns telemetry
+	// on. While on, that version agrees to the newer text (see "Consent" at the
+	// top of this file), and the stored consent_version changes nothing. Any other
+	// version is refused. contract-tests/telemetry_consent.json has the cases.
 	ConsentVersion *uint32 `protobuf:"varint,2,opt,name=consent_version,json=consentVersion,proto3,oneof" json:"consent_version,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
@@ -616,11 +622,11 @@ const file_workfort_pylon_v1_telemetry_proto_rawDesc = "" +
 	"\b_enabledB\x12\n" +
 	"\x10_consent_version\"b\n" +
 	"\x1ePatchTelemetrySettingsResponse\x12@\n" +
-	"\bsettings\x18\x01 \x01(\v2$.workfort.pylon.v1.TelemetrySettingsR\bsettings*\xc3\x02\n" +
+	"\bsettings\x18\x01 \x01(\v2$.workfort.pylon.v1.TelemetrySettingsR\bsettings*\xca\x02\n" +
 	"\x10CanonicalService\x12!\n" +
 	"\x1dCANONICAL_SERVICE_UNSPECIFIED\x10\x00\x12\x1e\n" +
-	"\x1aCANONICAL_SERVICE_ADJUTANT\x10\x01\x12\x1b\n" +
-	"\x17CANONICAL_SERVICE_ALLOT\x10\x02\x12\x1c\n" +
+	"\x1aCANONICAL_SERVICE_ADJUTANT\x10\x01\x12\"\n" +
+	"\x1eCANONICAL_SERVICE_SUPPLY_DEPOT\x10\x02\x12\x1c\n" +
 	"\x18CANONICAL_SERVICE_ARMORY\x10\x03\x12\x1d\n" +
 	"\x19CANONICAL_SERVICE_COMBINE\x10\x04\x12\x1d\n" +
 	"\x19CANONICAL_SERVICE_FACTORY\x10\x05\x12\x1a\n" +

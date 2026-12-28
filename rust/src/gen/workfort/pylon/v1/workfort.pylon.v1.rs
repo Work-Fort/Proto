@@ -2960,7 +2960,9 @@ pub struct RoutePrivateAddresses {
 /// An optional field is left out when its value isn't available, for example
 /// because the service isn't connected, refuses the read or fails. Pylon never
 /// writes ZERO or UNSPECIFIED instead, and a reader never takes a missing field
-/// for zero.
+/// for zero. The optional enums must be unset, not set to UNSPECIFIED: a set
+/// optional field is written even when its value is 0. So a producer's
+/// UNSPECIFIED isn't copied into the report.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct TelemetryReport {
     /// Version of this message's meaning. 1 for the fields here.
@@ -3064,9 +3066,13 @@ pub struct PatchTelemetrySettingsRequest {
     #[prost(bool, optional, tag="1")]
     pub enabled: ::core::option::Option<bool>,
     /// Version of the consent text that the admin saw. Required with enabled true,
-    /// refused otherwise. Must be TelemetrySettings.available_consent_version, or
-    /// the stored consent_version. Agreeing to a newer version while on keeps the
-    /// install ID and sets a new consented_at.
+    /// refused otherwise. Always positive: 0 is refused, also while telemetry is
+    /// off and the stored version is 0.
+    ///
+    /// While off, only TelemetrySettings.available_consent_version turns telemetry
+    /// on. While on, that version agrees to the newer text (see "Consent" at the
+    /// top of this file), and the stored consent_version changes nothing. Any other
+    /// version is refused. contract-tests/telemetry_consent.json has the cases.
     #[prost(uint32, optional, tag="2")]
     pub consent_version: ::core::option::Option<u32>,
 }
@@ -3104,12 +3110,31 @@ pub struct PatchTelemetrySettingsResponse {
 // agreed to until an admin agrees to the newer one. Pylon checks the consent
 // again right before it sends.
 //
+// Agreeing to a newer version while telemetry is on keeps the install ID, sets
+// a new consented_at, which restarts the activity window, and discards reports
+// that are still queued under the older version.
+//
 // Activity
 // --------
 // The activity ranges cover the half-open UTC window
 // [max(consented_at, report_end - 7 days), report_end), the same one for every
 // service. report_end is when Pylon puts the report together. configured_agents
 // and connected_services are the state at that time.
+//
+// Receivers
+// ---------
+// A receiver refuses a report unless all of this holds:
+//
+//    - Keys are the exact snake_case names of TelemetryReport, each at most
+//      once. Unknown keys and null are refused.
+//    - Enums are written as names that the receiver knows, never as numbers and
+//      never as UNSPECIFIED.
+//    - connected_services is sorted by enum number, without duplicates.
+//    - pylon_version, and bundle_version if present, are release versions such as
+//      "v1.2.3" or "v1.2.3-rc.1": 1 to 64 ASCII letters, digits, "." and "-". No
+//      build metadata ("+..."), path or hostname.
+//
+// A missing optional field is valid and means unavailable, not ZERO.
 
 /// CanonicalService is a public WorkFort service. The list is closed, so a
 /// report can't carry the name of a custom or private service: Pylon leaves out
@@ -3120,7 +3145,7 @@ pub struct PatchTelemetrySettingsResponse {
 pub enum CanonicalService {
     Unspecified = 0,
     Adjutant = 1,
-    Allot = 2,
+    SupplyDepot = 2,
     Armory = 3,
     Combine = 4,
     Factory = 5,
@@ -3138,7 +3163,7 @@ impl CanonicalService {
         match self {
             Self::Unspecified => "CANONICAL_SERVICE_UNSPECIFIED",
             Self::Adjutant => "CANONICAL_SERVICE_ADJUTANT",
-            Self::Allot => "CANONICAL_SERVICE_ALLOT",
+            Self::SupplyDepot => "CANONICAL_SERVICE_SUPPLY_DEPOT",
             Self::Armory => "CANONICAL_SERVICE_ARMORY",
             Self::Combine => "CANONICAL_SERVICE_COMBINE",
             Self::Factory => "CANONICAL_SERVICE_FACTORY",
@@ -3153,7 +3178,7 @@ impl CanonicalService {
         match value {
             "CANONICAL_SERVICE_UNSPECIFIED" => Some(Self::Unspecified),
             "CANONICAL_SERVICE_ADJUTANT" => Some(Self::Adjutant),
-            "CANONICAL_SERVICE_ALLOT" => Some(Self::Allot),
+            "CANONICAL_SERVICE_SUPPLY_DEPOT" => Some(Self::SupplyDepot),
             "CANONICAL_SERVICE_ARMORY" => Some(Self::Armory),
             "CANONICAL_SERVICE_COMBINE" => Some(Self::Combine),
             "CANONICAL_SERVICE_FACTORY" => Some(Self::Factory),

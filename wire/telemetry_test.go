@@ -3,6 +3,7 @@ package wire_test
 import (
 	"encoding/json"
 	"fmt"
+	"os"
 	"slices"
 	"strings"
 	"testing"
@@ -294,5 +295,73 @@ func TestTelemetryIsoWeek(t *testing.T) {
 	year, week := s.LastSentAt.AsTime().ISOWeek()
 	if want := fmt.Sprintf("%04d-W%02d", year, week); s.LastSentReport.IsoWeek != want {
 		t.Errorf("got %s, want %s", s.LastSentReport.IsoWeek, want)
+	}
+}
+
+// consentOutcome applies the rules of PatchTelemetrySettingsRequest to what is
+// stored, and returns the outcome and the stored consent version afterwards.
+func consentOutcome(s *pylonv1.TelemetrySettings, r *pylonv1.PatchTelemetrySettingsRequest) (string, uint32) {
+	version := r.GetConsentVersion()
+	switch {
+	case r.Enabled == nil && r.ConsentVersion == nil:
+		return "unchanged", s.ConsentVersion
+	case !r.GetEnabled():
+		if r.Enabled == nil || r.ConsentVersion != nil {
+			return "refused", s.ConsentVersion
+		}
+		if !s.Enabled {
+			return "unchanged", s.ConsentVersion
+		}
+		return "off", 0
+	case version == 0:
+		return "refused", s.ConsentVersion
+	case s.Enabled && version == s.ConsentVersion:
+		return "unchanged", s.ConsentVersion
+	case version != s.AvailableConsentVersion:
+		return "refused", s.ConsentVersion
+	case s.Enabled:
+		return "renewed", version
+	}
+	return "on", version
+}
+
+// Consent is always to a positive version: 0 never matches the stored version
+// of telemetry that is off.
+func TestTelemetryConsent(t *testing.T) {
+	raw, err := os.ReadFile("../contract-tests/telemetry_consent.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var doc struct {
+		Requests []struct {
+			ID             string          `json:"id"`
+			Before         json.RawMessage `json:"before"`
+			Body           json.RawMessage `json:"body"`
+			Outcome        string          `json:"outcome"`
+			ConsentVersion uint32          `json:"consent_version"`
+		} `json:"requests"`
+	}
+	if err := json.Unmarshal(raw, &doc); err != nil {
+		t.Fatal(err)
+	}
+	zeroRefused := 0
+	for _, v := range doc.Requests {
+		t.Run(v.ID, func(t *testing.T) {
+			before := decodeStrict(t, "workfort.pylon.v1.TelemetrySettings", v.Before).(*pylonv1.TelemetrySettings)
+			req := decodeStrict(t, "workfort.pylon.v1.PatchTelemetrySettingsRequest", v.Body).(*pylonv1.PatchTelemetrySettingsRequest)
+			outcome, version := consentOutcome(before, req)
+			if outcome != v.Outcome || version != v.ConsentVersion {
+				t.Errorf("got %s with version %d, want %s with version %d", outcome, version, v.Outcome, v.ConsentVersion)
+			}
+			if v.Outcome == "refused" && v.ConsentVersion != before.ConsentVersion {
+				t.Error("a refused request changes the stored version")
+			}
+			if req.GetEnabled() && req.ConsentVersion != nil && *req.ConsentVersion == 0 && v.Outcome == "refused" {
+				zeroRefused++
+			}
+		})
+	}
+	if zeroRefused != 2 {
+		t.Errorf("%d vectors refuse version 0, want one while off and one while on", zeroRefused)
 	}
 }
