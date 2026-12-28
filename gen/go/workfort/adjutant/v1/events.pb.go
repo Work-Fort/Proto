@@ -146,8 +146,9 @@ type TurnFinished struct {
 	// immutable owning team and project IDs captured at dispatch). They are
 	// attribution only, never permission grants. Non-Flow sessions omit them,
 	// and dimensions unknown for older runs remain unset rather than backfilled
-	// from current ownership. A run can span several turns: deduplicate by the
-	// `webhook-id` header or `turn_id`, never by `flow_worker_run`.
+	// from current ownership. A run can span several turns. Deduplicate deliveries
+	// by authenticated source + `webhook-id`. `turn_id` is optional correlation
+	// only, not a unique event key. Never deduplicate by `flow_worker_run`.
 	Labels map[string]string `protobuf:"bytes,16,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Schemaless escape hatch.
 	Metadata        *structpb.Struct `protobuf:"bytes,17,opt,name=metadata,proto3" json:"metadata,omitempty"`
@@ -375,8 +376,10 @@ type AgentStateChanged struct {
 	// immutable owning team and project IDs captured at dispatch). They are
 	// attribution only, never permission grants. Non-Flow sessions omit them,
 	// and dimensions unknown for older runs remain unset rather than backfilled
-	// from current ownership. A run can emit several state changes: deduplicate
-	// by the `webhook-id` header, never by `flow_worker_run`.
+	// from current ownership. A run can emit several state changes.
+	// Deduplicate deliveries by authenticated source + `webhook-id`. `turn_id` is
+	// optional correlation only, not a unique event key. Never deduplicate by
+	// `flow_worker_run`.
 	Labels map[string]string `protobuf:"bytes,17,rep,name=labels,proto3" json:"labels,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Schemaless escape hatch.
 	Metadata        *structpb.Struct `protobuf:"bytes,18,opt,name=metadata,proto3" json:"metadata,omitempty"`

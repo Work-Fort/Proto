@@ -165,9 +165,9 @@ pub struct DrainBackgroundTask {
 // remain unset rather than backfilled from current ownership.
 //
 // One run can span several turns and emit many events, so `flow_worker_run`
-// identifies attribution, never deduplication. Deduplicate webhook deliveries
-// by event ID (the `webhook-id` header) and turns by turn or response ID
-// (`turn_id`).
+// identifies attribution, never deduplication. Deduplicate deliveries by
+// authenticated source + `webhook-id`. `turn_id` is optional correlation only,
+// not a unique event key. Never deduplicate by `flow_worker_run`.
 
 /// TokenCounts are the typed common token counts of one turn. Every count is
 /// optional so an unreported count stays absent and is distinct from 0;
@@ -242,8 +242,9 @@ pub struct TurnFinished {
     /// immutable owning team and project IDs captured at dispatch). They are
     /// attribution only, never permission grants. Non-Flow sessions omit them,
     /// and dimensions unknown for older runs remain unset rather than backfilled
-    /// from current ownership. A run can span several turns: deduplicate by the
-    /// `webhook-id` header or `turn_id`, never by `flow_worker_run`.
+    /// from current ownership. A run can span several turns. Deduplicate deliveries
+    /// by authenticated source + `webhook-id`. `turn_id` is optional correlation
+    /// only, not a unique event key. Never deduplicate by `flow_worker_run`.
     #[prost(map="string, string", tag="16")]
     pub labels: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
     /// Schemaless escape hatch.
@@ -313,8 +314,10 @@ pub struct AgentStateChanged {
     /// immutable owning team and project IDs captured at dispatch). They are
     /// attribution only, never permission grants. Non-Flow sessions omit them,
     /// and dimensions unknown for older runs remain unset rather than backfilled
-    /// from current ownership. A run can emit several state changes: deduplicate
-    /// by the `webhook-id` header, never by `flow_worker_run`.
+    /// from current ownership. A run can emit several state changes.
+    /// Deduplicate deliveries by authenticated source + `webhook-id`. `turn_id` is
+    /// optional correlation only, not a unique event key. Never deduplicate by
+    /// `flow_worker_run`.
     #[prost(map="string, string", tag="17")]
     pub labels: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
     /// Schemaless escape hatch.
