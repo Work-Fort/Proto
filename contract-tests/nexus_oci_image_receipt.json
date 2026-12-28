@@ -1,0 +1,1149 @@
+{
+  "version": 1,
+  "description": "Contract vectors for the receipt of the sink type \"oci-image\" and the resolved source commit. See OciImageSinkReceipt in proto/workfort/nexus/v1/job.proto. `expected` is what a reader recorded when it dispatched the job. `jobs` are workfort.nexus.v1.Job; `verified` says whether the job has a verified receipt for `expected`. `finished` are workfort.nexus.v1.JobFinished, which never proves a receipt by itself.",
+  "expected": {
+    "job_id": "job_51",
+    "attempt": 2,
+    "resolved_source_commit": "0123456789abcdef0123456789abcdef01234567",
+    "registry_id": "reg_main",
+    "namespace_id": "ns_7",
+    "image_repo_id": "imgrepo_12",
+    "output_key": "image"
+  },
+  "jobs": [
+    {
+      "id": "oci-image",
+      "title": "An image index, published from the expected commit",
+      "verified": true,
+      "body": {
+        "id": "job_51",
+        "owner": "flow",
+        "attempt": 2,
+        "state": "done",
+        "spec": {
+          "owner": "flow",
+          "build": {
+            "profile": "image",
+            "url": "https://git.example.com/sample.git",
+            "ref": "main"
+          },
+          "output_sink": {
+            "type": "oci-image",
+            "output_names": [
+              "image"
+            ],
+            "target": "reg_main/ns_7/imgrepo_12"
+          }
+        },
+        "sink_receipt": {
+          "type": "oci-image",
+          "ref": "pub_9",
+          "digest": "3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c",
+          "oci_image": {
+            "registry_id": "reg_main",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "output_key": "image",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "manifest_digest": "sha256:3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c"
+          }
+        },
+        "resolved_source_commit": "0123456789abcdef0123456789abcdef01234567"
+      }
+    },
+    {
+      "id": "oci-image-single-manifest",
+      "title": "The root may be a single manifest",
+      "verified": true,
+      "body": {
+        "id": "job_51",
+        "owner": "flow",
+        "attempt": 2,
+        "state": "done",
+        "spec": {
+          "owner": "flow",
+          "build": {
+            "profile": "image",
+            "url": "https://git.example.com/sample.git",
+            "ref": "main"
+          },
+          "output_sink": {
+            "type": "oci-image",
+            "output_names": [
+              "image"
+            ],
+            "target": "reg_main/ns_7/imgrepo_12"
+          }
+        },
+        "sink_receipt": {
+          "type": "oci-image",
+          "ref": "pub_9",
+          "digest": "3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c",
+          "oci_image": {
+            "registry_id": "reg_main",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "output_key": "image",
+            "media_type": "application/vnd.oci.image.manifest.v1+json",
+            "manifest_digest": "sha256:3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c"
+          }
+        },
+        "resolved_source_commit": "0123456789abcdef0123456789abcdef01234567"
+      }
+    },
+    {
+      "id": "stale-attempt",
+      "title": "A complete receipt of attempt 1 doesn't count for attempt 2",
+      "verified": false,
+      "body": {
+        "id": "job_51",
+        "owner": "flow",
+        "attempt": 1,
+        "state": "done",
+        "spec": {
+          "owner": "flow",
+          "build": {
+            "profile": "image",
+            "url": "https://git.example.com/sample.git",
+            "ref": "main"
+          },
+          "output_sink": {
+            "type": "oci-image",
+            "output_names": [
+              "image"
+            ],
+            "target": "reg_main/ns_7/imgrepo_12"
+          }
+        },
+        "sink_receipt": {
+          "type": "oci-image",
+          "ref": "pub_9",
+          "digest": "3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c",
+          "oci_image": {
+            "registry_id": "reg_main",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "output_key": "image",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "manifest_digest": "sha256:3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c"
+          }
+        },
+        "resolved_source_commit": "0123456789abcdef0123456789abcdef01234567"
+      }
+    },
+    {
+      "id": "requeued",
+      "title": "Requeued: Nexus cleared the receipt and the commit",
+      "verified": false,
+      "body": {
+        "id": "job_51",
+        "owner": "flow",
+        "attempt": 3,
+        "state": "pending",
+        "spec": {
+          "owner": "flow",
+          "build": {
+            "profile": "image",
+            "url": "https://git.example.com/sample.git",
+            "ref": "main"
+          },
+          "output_sink": {
+            "type": "oci-image",
+            "output_names": [
+              "image"
+            ],
+            "target": "reg_main/ns_7/imgrepo_12"
+          }
+        }
+      }
+    },
+    {
+      "id": "retry",
+      "title": "A retry of the job inherits neither the receipt nor the commit",
+      "verified": false,
+      "body": {
+        "id": "job_52",
+        "owner": "flow",
+        "attempt": 1,
+        "state": "pending",
+        "spec": {
+          "owner": "flow",
+          "build": {
+            "profile": "image",
+            "url": "https://git.example.com/sample.git",
+            "ref": "main"
+          },
+          "output_sink": {
+            "type": "oci-image",
+            "output_names": [
+              "image"
+            ],
+            "target": "reg_main/ns_7/imgrepo_12"
+          }
+        },
+        "retry_of": "job_51"
+      }
+    },
+    {
+      "id": "other-job",
+      "title": "The receipt of another job",
+      "verified": false,
+      "body": {
+        "id": "job_50",
+        "owner": "flow",
+        "attempt": 2,
+        "state": "done",
+        "spec": {
+          "owner": "flow",
+          "build": {
+            "profile": "image",
+            "url": "https://git.example.com/sample.git",
+            "ref": "main"
+          },
+          "output_sink": {
+            "type": "oci-image",
+            "output_names": [
+              "image"
+            ],
+            "target": "reg_main/ns_7/imgrepo_12"
+          }
+        },
+        "sink_receipt": {
+          "type": "oci-image",
+          "ref": "pub_9",
+          "digest": "3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c",
+          "oci_image": {
+            "registry_id": "reg_main",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "output_key": "image",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "manifest_digest": "sha256:3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c"
+          }
+        },
+        "resolved_source_commit": "0123456789abcdef0123456789abcdef01234567"
+      }
+    },
+    {
+      "id": "not-done",
+      "title": "A receipt on a job that isn't done",
+      "verified": false,
+      "body": {
+        "id": "job_51",
+        "owner": "flow",
+        "attempt": 2,
+        "state": "running",
+        "spec": {
+          "owner": "flow",
+          "build": {
+            "profile": "image",
+            "url": "https://git.example.com/sample.git",
+            "ref": "main"
+          },
+          "output_sink": {
+            "type": "oci-image",
+            "output_names": [
+              "image"
+            ],
+            "target": "reg_main/ns_7/imgrepo_12"
+          }
+        },
+        "sink_receipt": {
+          "type": "oci-image",
+          "ref": "pub_9",
+          "digest": "3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c",
+          "oci_image": {
+            "registry_id": "reg_main",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "output_key": "image",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "manifest_digest": "sha256:3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c"
+          }
+        },
+        "resolved_source_commit": "0123456789abcdef0123456789abcdef01234567"
+      }
+    },
+    {
+      "id": "mismatched-digest",
+      "title": "manifest_digest and digest name different content",
+      "verified": false,
+      "body": {
+        "id": "job_51",
+        "owner": "flow",
+        "attempt": 2,
+        "state": "done",
+        "spec": {
+          "owner": "flow",
+          "build": {
+            "profile": "image",
+            "url": "https://git.example.com/sample.git",
+            "ref": "main"
+          },
+          "output_sink": {
+            "type": "oci-image",
+            "output_names": [
+              "image"
+            ],
+            "target": "reg_main/ns_7/imgrepo_12"
+          }
+        },
+        "sink_receipt": {
+          "type": "oci-image",
+          "ref": "pub_9",
+          "digest": "e9dd148437d3168d0b5f618cf00d8eaad83ddd88784f9de652dd693b4e9c8a33",
+          "oci_image": {
+            "registry_id": "reg_main",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "output_key": "image",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "manifest_digest": "sha256:3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c"
+          }
+        },
+        "resolved_source_commit": "0123456789abcdef0123456789abcdef01234567"
+      }
+    },
+    {
+      "id": "digest-with-prefix",
+      "title": "digest never has the sha256: prefix",
+      "verified": false,
+      "body": {
+        "id": "job_51",
+        "owner": "flow",
+        "attempt": 2,
+        "state": "done",
+        "spec": {
+          "owner": "flow",
+          "build": {
+            "profile": "image",
+            "url": "https://git.example.com/sample.git",
+            "ref": "main"
+          },
+          "output_sink": {
+            "type": "oci-image",
+            "output_names": [
+              "image"
+            ],
+            "target": "reg_main/ns_7/imgrepo_12"
+          }
+        },
+        "sink_receipt": {
+          "type": "oci-image",
+          "ref": "pub_9",
+          "digest": "sha256:3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c",
+          "oci_image": {
+            "registry_id": "reg_main",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "output_key": "image",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "manifest_digest": "sha256:3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c"
+          }
+        },
+        "resolved_source_commit": "0123456789abcdef0123456789abcdef01234567"
+      }
+    },
+    {
+      "id": "digest-uppercase",
+      "title": "Digests are lowercase, even if both agree",
+      "verified": false,
+      "body": {
+        "id": "job_51",
+        "owner": "flow",
+        "attempt": 2,
+        "state": "done",
+        "spec": {
+          "owner": "flow",
+          "build": {
+            "profile": "image",
+            "url": "https://git.example.com/sample.git",
+            "ref": "main"
+          },
+          "output_sink": {
+            "type": "oci-image",
+            "output_names": [
+              "image"
+            ],
+            "target": "reg_main/ns_7/imgrepo_12"
+          }
+        },
+        "sink_receipt": {
+          "type": "oci-image",
+          "ref": "pub_9",
+          "digest": "3379B654E3EF4365B418D251B581A30367C0D9ED1D02DBBF4BD7DBE256BBEF9C",
+          "oci_image": {
+            "registry_id": "reg_main",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "output_key": "image",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "manifest_digest": "sha256:3379B654E3EF4365B418D251B581A30367C0D9ED1D02DBBF4BD7DBE256BBEF9C"
+          }
+        },
+        "resolved_source_commit": "0123456789abcdef0123456789abcdef01234567"
+      }
+    },
+    {
+      "id": "manifest-digest-without-prefix",
+      "title": "manifest_digest always has the sha256: prefix",
+      "verified": false,
+      "body": {
+        "id": "job_51",
+        "owner": "flow",
+        "attempt": 2,
+        "state": "done",
+        "spec": {
+          "owner": "flow",
+          "build": {
+            "profile": "image",
+            "url": "https://git.example.com/sample.git",
+            "ref": "main"
+          },
+          "output_sink": {
+            "type": "oci-image",
+            "output_names": [
+              "image"
+            ],
+            "target": "reg_main/ns_7/imgrepo_12"
+          }
+        },
+        "sink_receipt": {
+          "type": "oci-image",
+          "ref": "pub_9",
+          "digest": "3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c",
+          "oci_image": {
+            "registry_id": "reg_main",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "output_key": "image",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "manifest_digest": "3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c"
+          }
+        },
+        "resolved_source_commit": "0123456789abcdef0123456789abcdef01234567"
+      }
+    },
+    {
+      "id": "missing-digest",
+      "title": "No digest",
+      "verified": false,
+      "body": {
+        "id": "job_51",
+        "owner": "flow",
+        "attempt": 2,
+        "state": "done",
+        "spec": {
+          "owner": "flow",
+          "build": {
+            "profile": "image",
+            "url": "https://git.example.com/sample.git",
+            "ref": "main"
+          },
+          "output_sink": {
+            "type": "oci-image",
+            "output_names": [
+              "image"
+            ],
+            "target": "reg_main/ns_7/imgrepo_12"
+          }
+        },
+        "sink_receipt": {
+          "type": "oci-image",
+          "ref": "pub_9",
+          "oci_image": {
+            "registry_id": "reg_main",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "output_key": "image",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "manifest_digest": "sha256:3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c"
+          }
+        },
+        "resolved_source_commit": "0123456789abcdef0123456789abcdef01234567"
+      }
+    },
+    {
+      "id": "missing-manifest-digest",
+      "title": "No manifest_digest",
+      "verified": false,
+      "body": {
+        "id": "job_51",
+        "owner": "flow",
+        "attempt": 2,
+        "state": "done",
+        "spec": {
+          "owner": "flow",
+          "build": {
+            "profile": "image",
+            "url": "https://git.example.com/sample.git",
+            "ref": "main"
+          },
+          "output_sink": {
+            "type": "oci-image",
+            "output_names": [
+              "image"
+            ],
+            "target": "reg_main/ns_7/imgrepo_12"
+          }
+        },
+        "sink_receipt": {
+          "type": "oci-image",
+          "ref": "pub_9",
+          "digest": "3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c",
+          "oci_image": {
+            "registry_id": "reg_main",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "output_key": "image",
+            "media_type": "application/vnd.oci.image.index.v1+json"
+          }
+        },
+        "resolved_source_commit": "0123456789abcdef0123456789abcdef01234567"
+      }
+    },
+    {
+      "id": "missing-oci-image",
+      "title": "The typed receipt is missing; ref and digest don't replace it",
+      "verified": false,
+      "body": {
+        "id": "job_51",
+        "owner": "flow",
+        "attempt": 2,
+        "state": "done",
+        "spec": {
+          "owner": "flow",
+          "build": {
+            "profile": "image",
+            "url": "https://git.example.com/sample.git",
+            "ref": "main"
+          },
+          "output_sink": {
+            "type": "oci-image",
+            "output_names": [
+              "image"
+            ],
+            "target": "reg_main/ns_7/imgrepo_12"
+          }
+        },
+        "sink_receipt": {
+          "type": "oci-image",
+          "ref": "pub_9",
+          "digest": "3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c"
+        },
+        "resolved_source_commit": "0123456789abcdef0123456789abcdef01234567"
+      }
+    },
+    {
+      "id": "missing-receipt",
+      "title": "No receipt",
+      "verified": false,
+      "body": {
+        "id": "job_51",
+        "owner": "flow",
+        "attempt": 2,
+        "state": "done",
+        "spec": {
+          "owner": "flow",
+          "build": {
+            "profile": "image",
+            "url": "https://git.example.com/sample.git",
+            "ref": "main"
+          },
+          "output_sink": {
+            "type": "oci-image",
+            "output_names": [
+              "image"
+            ],
+            "target": "reg_main/ns_7/imgrepo_12"
+          }
+        },
+        "resolved_source_commit": "0123456789abcdef0123456789abcdef01234567"
+      }
+    },
+    {
+      "id": "other-sink-type",
+      "title": "oci_image under another sink type",
+      "verified": false,
+      "body": {
+        "id": "job_51",
+        "owner": "flow",
+        "attempt": 2,
+        "state": "done",
+        "spec": {
+          "owner": "flow",
+          "build": {
+            "profile": "image",
+            "url": "https://git.example.com/sample.git",
+            "ref": "main"
+          },
+          "output_sink": {
+            "type": "oci-image",
+            "output_names": [
+              "image"
+            ],
+            "target": "reg_main/ns_7/imgrepo_12"
+          }
+        },
+        "sink_receipt": {
+          "type": "blob-store",
+          "ref": "pub_9",
+          "digest": "3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c",
+          "oci_image": {
+            "registry_id": "reg_main",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "output_key": "image",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "manifest_digest": "sha256:3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c"
+          }
+        },
+        "resolved_source_commit": "0123456789abcdef0123456789abcdef01234567"
+      }
+    },
+    {
+      "id": "missing-commit",
+      "title": "The commit is unknown; spec.build.ref doesn't replace it",
+      "verified": false,
+      "body": {
+        "id": "job_51",
+        "owner": "flow",
+        "attempt": 2,
+        "state": "done",
+        "spec": {
+          "owner": "flow",
+          "build": {
+            "profile": "image",
+            "url": "https://git.example.com/sample.git",
+            "ref": "main"
+          },
+          "output_sink": {
+            "type": "oci-image",
+            "output_names": [
+              "image"
+            ],
+            "target": "reg_main/ns_7/imgrepo_12"
+          }
+        },
+        "sink_receipt": {
+          "type": "oci-image",
+          "ref": "pub_9",
+          "digest": "3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c",
+          "oci_image": {
+            "registry_id": "reg_main",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "output_key": "image",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "manifest_digest": "sha256:3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c"
+          }
+        }
+      }
+    },
+    {
+      "id": "other-commit",
+      "title": "Built from another commit",
+      "verified": false,
+      "body": {
+        "id": "job_51",
+        "owner": "flow",
+        "attempt": 2,
+        "state": "done",
+        "spec": {
+          "owner": "flow",
+          "build": {
+            "profile": "image",
+            "url": "https://git.example.com/sample.git",
+            "ref": "main"
+          },
+          "output_sink": {
+            "type": "oci-image",
+            "output_names": [
+              "image"
+            ],
+            "target": "reg_main/ns_7/imgrepo_12"
+          }
+        },
+        "sink_receipt": {
+          "type": "oci-image",
+          "ref": "pub_9",
+          "digest": "3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c",
+          "oci_image": {
+            "registry_id": "reg_main",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "output_key": "image",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "manifest_digest": "sha256:3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c"
+          }
+        },
+        "resolved_source_commit": "89abcdef0123456789abcdef0123456789abcdef"
+      }
+    },
+    {
+      "id": "short-commit",
+      "title": "An abbreviated commit",
+      "verified": false,
+      "body": {
+        "id": "job_51",
+        "owner": "flow",
+        "attempt": 2,
+        "state": "done",
+        "spec": {
+          "owner": "flow",
+          "build": {
+            "profile": "image",
+            "url": "https://git.example.com/sample.git",
+            "ref": "main"
+          },
+          "output_sink": {
+            "type": "oci-image",
+            "output_names": [
+              "image"
+            ],
+            "target": "reg_main/ns_7/imgrepo_12"
+          }
+        },
+        "sink_receipt": {
+          "type": "oci-image",
+          "ref": "pub_9",
+          "digest": "3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c",
+          "oci_image": {
+            "registry_id": "reg_main",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "output_key": "image",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "manifest_digest": "sha256:3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c"
+          }
+        },
+        "resolved_source_commit": "0123456789ab"
+      }
+    },
+    {
+      "id": "other-registry",
+      "title": "Another registry",
+      "verified": false,
+      "body": {
+        "id": "job_51",
+        "owner": "flow",
+        "attempt": 2,
+        "state": "done",
+        "spec": {
+          "owner": "flow",
+          "build": {
+            "profile": "image",
+            "url": "https://git.example.com/sample.git",
+            "ref": "main"
+          },
+          "output_sink": {
+            "type": "oci-image",
+            "output_names": [
+              "image"
+            ],
+            "target": "reg_main/ns_7/imgrepo_12"
+          }
+        },
+        "sink_receipt": {
+          "type": "oci-image",
+          "ref": "pub_9",
+          "digest": "3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c",
+          "oci_image": {
+            "registry_id": "reg_other",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "output_key": "image",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "manifest_digest": "sha256:3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c"
+          }
+        },
+        "resolved_source_commit": "0123456789abcdef0123456789abcdef01234567"
+      }
+    },
+    {
+      "id": "other-namespace",
+      "title": "Another namespace",
+      "verified": false,
+      "body": {
+        "id": "job_51",
+        "owner": "flow",
+        "attempt": 2,
+        "state": "done",
+        "spec": {
+          "owner": "flow",
+          "build": {
+            "profile": "image",
+            "url": "https://git.example.com/sample.git",
+            "ref": "main"
+          },
+          "output_sink": {
+            "type": "oci-image",
+            "output_names": [
+              "image"
+            ],
+            "target": "reg_main/ns_7/imgrepo_12"
+          }
+        },
+        "sink_receipt": {
+          "type": "oci-image",
+          "ref": "pub_9",
+          "digest": "3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c",
+          "oci_image": {
+            "registry_id": "reg_main",
+            "namespace_id": "ns_8",
+            "image_repo_id": "imgrepo_12",
+            "output_key": "image",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "manifest_digest": "sha256:3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c"
+          }
+        },
+        "resolved_source_commit": "0123456789abcdef0123456789abcdef01234567"
+      }
+    },
+    {
+      "id": "other-image-repo",
+      "title": "Another image repository",
+      "verified": false,
+      "body": {
+        "id": "job_51",
+        "owner": "flow",
+        "attempt": 2,
+        "state": "done",
+        "spec": {
+          "owner": "flow",
+          "build": {
+            "profile": "image",
+            "url": "https://git.example.com/sample.git",
+            "ref": "main"
+          },
+          "output_sink": {
+            "type": "oci-image",
+            "output_names": [
+              "image"
+            ],
+            "target": "reg_main/ns_7/imgrepo_12"
+          }
+        },
+        "sink_receipt": {
+          "type": "oci-image",
+          "ref": "pub_9",
+          "digest": "3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c",
+          "oci_image": {
+            "registry_id": "reg_main",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_13",
+            "output_key": "image",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "manifest_digest": "sha256:3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c"
+          }
+        },
+        "resolved_source_commit": "0123456789abcdef0123456789abcdef01234567"
+      }
+    },
+    {
+      "id": "other-output",
+      "title": "Another output",
+      "verified": false,
+      "body": {
+        "id": "job_51",
+        "owner": "flow",
+        "attempt": 2,
+        "state": "done",
+        "spec": {
+          "owner": "flow",
+          "build": {
+            "profile": "image",
+            "url": "https://git.example.com/sample.git",
+            "ref": "main"
+          },
+          "output_sink": {
+            "type": "oci-image",
+            "output_names": [
+              "image"
+            ],
+            "target": "reg_main/ns_7/imgrepo_12"
+          }
+        },
+        "sink_receipt": {
+          "type": "oci-image",
+          "ref": "pub_9",
+          "digest": "3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c",
+          "oci_image": {
+            "registry_id": "reg_main",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "output_key": "image-debug",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "manifest_digest": "sha256:3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c"
+          }
+        },
+        "resolved_source_commit": "0123456789abcdef0123456789abcdef01234567"
+      }
+    },
+    {
+      "id": "missing-registry-id",
+      "title": "No registry_id",
+      "verified": false,
+      "body": {
+        "id": "job_51",
+        "owner": "flow",
+        "attempt": 2,
+        "state": "done",
+        "spec": {
+          "owner": "flow",
+          "build": {
+            "profile": "image",
+            "url": "https://git.example.com/sample.git",
+            "ref": "main"
+          },
+          "output_sink": {
+            "type": "oci-image",
+            "output_names": [
+              "image"
+            ],
+            "target": "reg_main/ns_7/imgrepo_12"
+          }
+        },
+        "sink_receipt": {
+          "type": "oci-image",
+          "ref": "pub_9",
+          "digest": "3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c",
+          "oci_image": {
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "output_key": "image",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "manifest_digest": "sha256:3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c"
+          }
+        },
+        "resolved_source_commit": "0123456789abcdef0123456789abcdef01234567"
+      }
+    },
+    {
+      "id": "missing-namespace-id",
+      "title": "No namespace_id",
+      "verified": false,
+      "body": {
+        "id": "job_51",
+        "owner": "flow",
+        "attempt": 2,
+        "state": "done",
+        "spec": {
+          "owner": "flow",
+          "build": {
+            "profile": "image",
+            "url": "https://git.example.com/sample.git",
+            "ref": "main"
+          },
+          "output_sink": {
+            "type": "oci-image",
+            "output_names": [
+              "image"
+            ],
+            "target": "reg_main/ns_7/imgrepo_12"
+          }
+        },
+        "sink_receipt": {
+          "type": "oci-image",
+          "ref": "pub_9",
+          "digest": "3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c",
+          "oci_image": {
+            "registry_id": "reg_main",
+            "image_repo_id": "imgrepo_12",
+            "output_key": "image",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "manifest_digest": "sha256:3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c"
+          }
+        },
+        "resolved_source_commit": "0123456789abcdef0123456789abcdef01234567"
+      }
+    },
+    {
+      "id": "missing-image-repo-id",
+      "title": "No image_repo_id",
+      "verified": false,
+      "body": {
+        "id": "job_51",
+        "owner": "flow",
+        "attempt": 2,
+        "state": "done",
+        "spec": {
+          "owner": "flow",
+          "build": {
+            "profile": "image",
+            "url": "https://git.example.com/sample.git",
+            "ref": "main"
+          },
+          "output_sink": {
+            "type": "oci-image",
+            "output_names": [
+              "image"
+            ],
+            "target": "reg_main/ns_7/imgrepo_12"
+          }
+        },
+        "sink_receipt": {
+          "type": "oci-image",
+          "ref": "pub_9",
+          "digest": "3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c",
+          "oci_image": {
+            "registry_id": "reg_main",
+            "namespace_id": "ns_7",
+            "output_key": "image",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "manifest_digest": "sha256:3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c"
+          }
+        },
+        "resolved_source_commit": "0123456789abcdef0123456789abcdef01234567"
+      }
+    },
+    {
+      "id": "missing-output-key",
+      "title": "No output_key",
+      "verified": false,
+      "body": {
+        "id": "job_51",
+        "owner": "flow",
+        "attempt": 2,
+        "state": "done",
+        "spec": {
+          "owner": "flow",
+          "build": {
+            "profile": "image",
+            "url": "https://git.example.com/sample.git",
+            "ref": "main"
+          },
+          "output_sink": {
+            "type": "oci-image",
+            "output_names": [
+              "image"
+            ],
+            "target": "reg_main/ns_7/imgrepo_12"
+          }
+        },
+        "sink_receipt": {
+          "type": "oci-image",
+          "ref": "pub_9",
+          "digest": "3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c",
+          "oci_image": {
+            "registry_id": "reg_main",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "manifest_digest": "sha256:3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c"
+          }
+        },
+        "resolved_source_commit": "0123456789abcdef0123456789abcdef01234567"
+      }
+    },
+    {
+      "id": "missing-media-type",
+      "title": "No media_type",
+      "verified": false,
+      "body": {
+        "id": "job_51",
+        "owner": "flow",
+        "attempt": 2,
+        "state": "done",
+        "spec": {
+          "owner": "flow",
+          "build": {
+            "profile": "image",
+            "url": "https://git.example.com/sample.git",
+            "ref": "main"
+          },
+          "output_sink": {
+            "type": "oci-image",
+            "output_names": [
+              "image"
+            ],
+            "target": "reg_main/ns_7/imgrepo_12"
+          }
+        },
+        "sink_receipt": {
+          "type": "oci-image",
+          "ref": "pub_9",
+          "digest": "3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c",
+          "oci_image": {
+            "registry_id": "reg_main",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "output_key": "image",
+            "manifest_digest": "sha256:3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c"
+          }
+        },
+        "resolved_source_commit": "0123456789abcdef0123456789abcdef01234567"
+      }
+    },
+    {
+      "id": "web-bundle",
+      "title": "Other sinks are unchanged: no oci_image, so no verified image",
+      "verified": false,
+      "body": {
+        "id": "job_51",
+        "owner": "flow",
+        "attempt": 2,
+        "state": "done",
+        "spec": {
+          "owner": "flow",
+          "build": {
+            "profile": "image",
+            "url": "https://git.example.com/sample.git",
+            "ref": "main"
+          },
+          "output_sink": {
+            "type": "web-bundle",
+            "output_names": [
+              "web"
+            ],
+            "target": "app_1"
+          }
+        },
+        "sink_receipt": {
+          "type": "web-bundle",
+          "ref": "upl_1",
+          "digest": "2c95bc53bc445de1f6e95f2c12b2a83ee7a2e5c5c93e8fe5fcc891756b194264"
+        },
+        "resolved_source_commit": "0123456789abcdef0123456789abcdef01234567"
+      }
+    }
+  ],
+  "finished": [
+    {
+      "id": "oci-image",
+      "title": "The event carries the same receipt, but no attempt and no commit",
+      "body": {
+        "job_id": "job_51",
+        "owner": "flow",
+        "state": "done",
+        "sink_receipt": {
+          "type": "oci-image",
+          "ref": "pub_9",
+          "digest": "3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c",
+          "oci_image": {
+            "registry_id": "reg_main",
+            "namespace_id": "ns_7",
+            "image_repo_id": "imgrepo_12",
+            "output_key": "image",
+            "media_type": "application/vnd.oci.image.index.v1+json",
+            "manifest_digest": "sha256:3379b654e3ef4365b418d251b581a30367c0d9ed1d02dbbf4bd7dbe256bbef9c"
+          }
+        }
+      }
+    },
+    {
+      "id": "web-bundle",
+      "title": "Written as before",
+      "body": {
+        "job_id": "job_51",
+        "owner": "flow",
+        "state": "done",
+        "sink_receipt": {
+          "type": "web-bundle",
+          "ref": "upl_1",
+          "digest": "2c95bc53bc445de1f6e95f2c12b2a83ee7a2e5c5c93e8fe5fcc891756b194264"
+        }
+      }
+    }
+  ]
+}

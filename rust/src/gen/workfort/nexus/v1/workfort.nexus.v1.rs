@@ -1043,9 +1043,72 @@ pub struct OutputSinkReceipt {
     #[prost(string, tag="2")]
     pub r#ref: ::prost::alloc::string::String,
     /// Lowercase hex SHA-256 digest of the uploaded outputs, as computed by the
-    /// sink type.
+    /// sink type. For "oci-image" it is the digest of the accepted top-level OCI
+    /// manifest or index, without the "sha256:" prefix, and never the hash of the
+    /// layout directory or archive.
     #[prost(string, tag="3")]
     pub digest: ::prost::alloc::string::String,
+    /// Set by the sink type "oci-image" and by no other.
+    #[prost(message, optional, tag="4")]
+    pub oci_image: ::core::option::Option<OciImageSinkReceipt>,
+}
+/// OciImageSinkReceipt says which image the sink type "oci-image" published, and
+/// where.
+///
+/// Publishing. The Nexus daemon publishes, outside the build and with its own
+/// identity. The job declares one output, an OCI image layout, and one root (a
+/// manifest or an index) is published from it. The target comes from
+/// JobOutputSink.target and must be one that the authenticated submitter is
+/// authorized for; the job's `owner` alone never authorizes one. The build gets
+/// neither the target nor credentials, so it can't choose another destination or
+/// start a publication. Before Nexus records the receipt, it confirms with the
+/// registry that the authorized repository holds exactly this digest. If it
+/// can't, the upload fails and there is no receipt.
+///
+/// Verifying. Read Job from Nexus over an authenticated connection; JobFinished
+/// has no attempt and no source commit, so it is only a hint to do that. The
+/// receipt is verified only if all of this holds:
+///    - Job.id and Job.attempt are the job and attempt that the reader expects;
+///    - Job.state is "done";
+///    - Job.resolved_source_commit is a full commit ID, and the expected one;
+///    - OutputSinkReceipt.type is "oci-image" and `oci_image` is set;
+///    - registry_id, namespace_id, image_repo_id and output_key are set, and equal
+///      the ones that the reader recorded when it dispatched the job;
+///    - media_type is set;
+///    - OutputSinkReceipt.digest is 64 lowercase hex digits, and manifest_digest
+///      is "sha256:" followed by exactly that digest.
+/// Anything missing or different means that there is no verified receipt. Readers
+/// never fill a gap from `ref`, Job.run, Job.spec or an earlier attempt.
+///
+/// Meaning. A verified receipt attests what the daemon published for a job that
+/// ran from the resolved source commit. It doesn't say that the image is
+/// reproducible or safe.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct OciImageSinkReceipt {
+    /// Stable ID of the registry instance, from the configuration of Nexus. Never
+    /// a URL or a host name.
+    #[prost(string, tag="1")]
+    pub registry_id: ::prost::alloc::string::String,
+    /// Stable ID of the namespace in that registry. Not its name, which can change.
+    #[prost(string, tag="2")]
+    pub namespace_id: ::prost::alloc::string::String,
+    /// Stable ID of the image repository in that namespace. Not its name, which can
+    /// change.
+    #[prost(string, tag="3")]
+    pub image_repo_id: ::prost::alloc::string::String,
+    /// Name of the job output that held the image layout: the only entry of
+    /// JobOutputSink.output_names.
+    #[prost(string, tag="4")]
+    pub output_key: ::prost::alloc::string::String,
+    /// Media type of the published root, for example
+    /// "application/vnd.oci.image.index.v1+json" or
+    /// "application/vnd.oci.image.manifest.v1+json".
+    #[prost(string, tag="5")]
+    pub media_type: ::prost::alloc::string::String,
+    /// Digest of the published root, "sha256:" and 64 lowercase hex digits. Always
+    /// "sha256:" followed by OutputSinkReceipt.digest.
+    #[prost(string, tag="6")]
+    pub manifest_digest: ::prost::alloc::string::String,
 }
 /// JobOutputSink says where Nexus uploads a job's outputs once its last step
 /// succeeds. Nexus uploads with its own identity, so build scripts never see
@@ -2694,13 +2757,23 @@ pub struct Job {
     /// The job another machine holds a lease for: {machine, job}.
     #[prost(message, optional, tag="26")]
     pub lease_for: ::core::option::Option<::pbjson_types::Struct>,
-    /// Only in state "done", after an upload to output_sink.
+    /// Only in state "done", after an upload to output_sink. Belongs to the current
+    /// `attempt`: Nexus clears it when the job is requeued, and neither a later
+    /// attempt nor a retry (retry_of) inherits it.
     #[prost(message, optional, tag="27")]
     pub sink_receipt: ::core::option::Option<OutputSinkReceipt>,
     /// One record for each attempt, step and sandbox generation of a job with
     /// spec.isolation. Empty: there is no evidence, so nothing was verified.
     #[prost(message, repeated, tag="28")]
     pub isolation_evidence: ::prost::alloc::vec::Vec<IsolationEvidence>,
+    /// Commit that Nexus's own fetch of the job's source resolved and checked out
+    /// in the current `attempt`: the full ID in lowercase hex (40 digits, or 64 in
+    /// a SHA-256 repository). Never copied from the request, whose spec.build.ref
+    /// may be a branch. Empty: no source was fetched in this attempt, or not yet,
+    /// so the commit is unknown. Nexus clears it when the job is requeued, and
+    /// neither a later attempt nor a retry (retry_of) inherits it.
+    #[prost(string, tag="29")]
+    pub resolved_source_commit: ::prost::alloc::string::String,
 }
 /// JobDependency is one job of start_after.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

@@ -785,13 +785,22 @@ type Job struct {
 	PausePending *structpb.Struct `protobuf:"bytes,25,opt,name=pause_pending,json=pausePending,proto3" json:"pause_pending,omitempty"`
 	// The job another machine holds a lease for: {machine, job}.
 	LeaseFor *structpb.Struct `protobuf:"bytes,26,opt,name=lease_for,json=leaseFor,proto3" json:"lease_for,omitempty"`
-	// Only in state "done", after an upload to output_sink.
+	// Only in state "done", after an upload to output_sink. Belongs to the current
+	// `attempt`: Nexus clears it when the job is requeued, and neither a later
+	// attempt nor a retry (retry_of) inherits it.
 	SinkReceipt *OutputSinkReceipt `protobuf:"bytes,27,opt,name=sink_receipt,json=sinkReceipt,proto3" json:"sink_receipt,omitempty"`
 	// One record for each attempt, step and sandbox generation of a job with
 	// spec.isolation. Empty: there is no evidence, so nothing was verified.
 	IsolationEvidence []*IsolationEvidence `protobuf:"bytes,28,rep,name=isolation_evidence,json=isolationEvidence,proto3" json:"isolation_evidence,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// Commit that Nexus's own fetch of the job's source resolved and checked out
+	// in the current `attempt`: the full ID in lowercase hex (40 digits, or 64 in
+	// a SHA-256 repository). Never copied from the request, whose spec.build.ref
+	// may be a branch. Empty: no source was fetched in this attempt, or not yet,
+	// so the commit is unknown. Nexus clears it when the job is requeued, and
+	// neither a later attempt nor a retry (retry_of) inherits it.
+	ResolvedSourceCommit string `protobuf:"bytes,29,opt,name=resolved_source_commit,json=resolvedSourceCommit,proto3" json:"resolved_source_commit,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *Job) Reset() {
@@ -1020,6 +1029,13 @@ func (x *Job) GetIsolationEvidence() []*IsolationEvidence {
 	return nil
 }
 
+func (x *Job) GetResolvedSourceCommit() string {
+	if x != nil {
+		return x.ResolvedSourceCommit
+	}
+	return ""
+}
+
 // JobDependency is one job of start_after.
 type JobDependency struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1229,7 +1245,7 @@ const file_workfort_nexus_v1_job_api_proto_rawDesc = "" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x1a\n" +
 	"\boperator\x18\x02 \x01(\tR\boperator\x12\x14\n" +
 	"\x05value\x18\x03 \x01(\tR\x05value\x12\x16\n" +
-	"\x06effect\x18\x04 \x01(\tR\x06effect\"\xeb\b\n" +
+	"\x06effect\x18\x04 \x01(\tR\x06effect\"\xa1\t\n" +
 	"\x03Job\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05owner\x18\x02 \x01(\tR\x05owner\x12\x1a\n" +
@@ -1264,7 +1280,8 @@ const file_workfort_nexus_v1_job_api_proto_rawDesc = "" +
 	"\rpause_pending\x18\x19 \x01(\v2\x17.google.protobuf.StructR\fpausePending\x124\n" +
 	"\tlease_for\x18\x1a \x01(\v2\x17.google.protobuf.StructR\bleaseFor\x12G\n" +
 	"\fsink_receipt\x18\x1b \x01(\v2$.workfort.nexus.v1.OutputSinkReceiptR\vsinkReceipt\x12S\n" +
-	"\x12isolation_evidence\x18\x1c \x03(\v2$.workfort.nexus.v1.IsolationEvidenceR\x11isolationEvidence\"M\n" +
+	"\x12isolation_evidence\x18\x1c \x03(\v2$.workfort.nexus.v1.IsolationEvidenceR\x11isolationEvidence\x124\n" +
+	"\x16resolved_source_commit\x18\x1d \x01(\tR\x14resolvedSourceCommit\"M\n" +
 	"\rJobDependency\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05state\x18\x02 \x01(\tR\x05state\x12\x16\n" +

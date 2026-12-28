@@ -26003,6 +26003,9 @@ impl serde::Serialize for Job {
         if !self.isolation_evidence.is_empty() {
             len += 1;
         }
+        if !self.resolved_source_commit.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.Job", len)?;
         if !self.id.is_empty() {
             struct_ser.serialize_field("id", &self.id)?;
@@ -26088,6 +26091,9 @@ impl serde::Serialize for Job {
         if !self.isolation_evidence.is_empty() {
             struct_ser.serialize_field("isolation_evidence", &self.isolation_evidence)?;
         }
+        if !self.resolved_source_commit.is_empty() {
+            struct_ser.serialize_field("resolved_source_commit", &self.resolved_source_commit)?;
+        }
         struct_ser.end()
     }
 }
@@ -26140,6 +26146,8 @@ impl<'de> serde::Deserialize<'de> for Job {
             "sinkReceipt",
             "isolation_evidence",
             "isolationEvidence",
+            "resolved_source_commit",
+            "resolvedSourceCommit",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -26172,6 +26180,7 @@ impl<'de> serde::Deserialize<'de> for Job {
             LeaseFor,
             SinkReceipt,
             IsolationEvidence,
+            ResolvedSourceCommit,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -26222,6 +26231,7 @@ impl<'de> serde::Deserialize<'de> for Job {
                             "leaseFor" | "lease_for" => Ok(GeneratedField::LeaseFor),
                             "sinkReceipt" | "sink_receipt" => Ok(GeneratedField::SinkReceipt),
                             "isolationEvidence" | "isolation_evidence" => Ok(GeneratedField::IsolationEvidence),
+                            "resolvedSourceCommit" | "resolved_source_commit" => Ok(GeneratedField::ResolvedSourceCommit),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -26269,6 +26279,7 @@ impl<'de> serde::Deserialize<'de> for Job {
                 let mut lease_for__ = None;
                 let mut sink_receipt__ = None;
                 let mut isolation_evidence__ = None;
+                let mut resolved_source_commit__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Id => {
@@ -26445,6 +26456,12 @@ impl<'de> serde::Deserialize<'de> for Job {
                             }
                             isolation_evidence__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::ResolvedSourceCommit => {
+                            if resolved_source_commit__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("resolvedSourceCommit"));
+                            }
+                            resolved_source_commit__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -26479,6 +26496,7 @@ impl<'de> serde::Deserialize<'de> for Job {
                     lease_for: lease_for__,
                     sink_receipt: sink_receipt__,
                     isolation_evidence: isolation_evidence__.unwrap_or_default(),
+                    resolved_source_commit: resolved_source_commit__.unwrap_or_default(),
                 })
             }
         }
@@ -50732,6 +50750,192 @@ impl<'de> serde::Deserialize<'de> for OciArtifactUpload {
         deserializer.deserialize_struct("workfort.nexus.v1.OciArtifactUpload", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for OciImageSinkReceipt {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.registry_id.is_empty() {
+            len += 1;
+        }
+        if !self.namespace_id.is_empty() {
+            len += 1;
+        }
+        if !self.image_repo_id.is_empty() {
+            len += 1;
+        }
+        if !self.output_key.is_empty() {
+            len += 1;
+        }
+        if !self.media_type.is_empty() {
+            len += 1;
+        }
+        if !self.manifest_digest.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.OciImageSinkReceipt", len)?;
+        if !self.registry_id.is_empty() {
+            struct_ser.serialize_field("registry_id", &self.registry_id)?;
+        }
+        if !self.namespace_id.is_empty() {
+            struct_ser.serialize_field("namespace_id", &self.namespace_id)?;
+        }
+        if !self.image_repo_id.is_empty() {
+            struct_ser.serialize_field("image_repo_id", &self.image_repo_id)?;
+        }
+        if !self.output_key.is_empty() {
+            struct_ser.serialize_field("output_key", &self.output_key)?;
+        }
+        if !self.media_type.is_empty() {
+            struct_ser.serialize_field("media_type", &self.media_type)?;
+        }
+        if !self.manifest_digest.is_empty() {
+            struct_ser.serialize_field("manifest_digest", &self.manifest_digest)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for OciImageSinkReceipt {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "registry_id",
+            "registryId",
+            "namespace_id",
+            "namespaceId",
+            "image_repo_id",
+            "imageRepoId",
+            "output_key",
+            "outputKey",
+            "media_type",
+            "mediaType",
+            "manifest_digest",
+            "manifestDigest",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            RegistryId,
+            NamespaceId,
+            ImageRepoId,
+            OutputKey,
+            MediaType,
+            ManifestDigest,
+            __SkipField__,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "registryId" | "registry_id" => Ok(GeneratedField::RegistryId),
+                            "namespaceId" | "namespace_id" => Ok(GeneratedField::NamespaceId),
+                            "imageRepoId" | "image_repo_id" => Ok(GeneratedField::ImageRepoId),
+                            "outputKey" | "output_key" => Ok(GeneratedField::OutputKey),
+                            "mediaType" | "media_type" => Ok(GeneratedField::MediaType),
+                            "manifestDigest" | "manifest_digest" => Ok(GeneratedField::ManifestDigest),
+                            _ => Ok(GeneratedField::__SkipField__),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = OciImageSinkReceipt;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct workfort.nexus.v1.OciImageSinkReceipt")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<OciImageSinkReceipt, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut registry_id__ = None;
+                let mut namespace_id__ = None;
+                let mut image_repo_id__ = None;
+                let mut output_key__ = None;
+                let mut media_type__ = None;
+                let mut manifest_digest__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::RegistryId => {
+                            if registry_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("registryId"));
+                            }
+                            registry_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::NamespaceId => {
+                            if namespace_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("namespaceId"));
+                            }
+                            namespace_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ImageRepoId => {
+                            if image_repo_id__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("imageRepoId"));
+                            }
+                            image_repo_id__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::OutputKey => {
+                            if output_key__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("outputKey"));
+                            }
+                            output_key__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::MediaType => {
+                            if media_type__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("mediaType"));
+                            }
+                            media_type__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::ManifestDigest => {
+                            if manifest_digest__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("manifestDigest"));
+                            }
+                            manifest_digest__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::__SkipField__ => {
+                            let _ = map_.next_value::<serde::de::IgnoredAny>()?;
+                        }
+                    }
+                }
+                Ok(OciImageSinkReceipt {
+                    registry_id: registry_id__.unwrap_or_default(),
+                    namespace_id: namespace_id__.unwrap_or_default(),
+                    image_repo_id: image_repo_id__.unwrap_or_default(),
+                    output_key: output_key__.unwrap_or_default(),
+                    media_type: media_type__.unwrap_or_default(),
+                    manifest_digest: manifest_digest__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("workfort.nexus.v1.OciImageSinkReceipt", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for OutputSinkReceipt {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -50749,6 +50953,9 @@ impl serde::Serialize for OutputSinkReceipt {
         if !self.digest.is_empty() {
             len += 1;
         }
+        if self.oci_image.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.OutputSinkReceipt", len)?;
         if !self.r#type.is_empty() {
             struct_ser.serialize_field("type", &self.r#type)?;
@@ -50758,6 +50965,9 @@ impl serde::Serialize for OutputSinkReceipt {
         }
         if !self.digest.is_empty() {
             struct_ser.serialize_field("digest", &self.digest)?;
+        }
+        if let Some(v) = self.oci_image.as_ref() {
+            struct_ser.serialize_field("oci_image", v)?;
         }
         struct_ser.end()
     }
@@ -50772,6 +50982,8 @@ impl<'de> serde::Deserialize<'de> for OutputSinkReceipt {
             "type",
             "ref",
             "digest",
+            "oci_image",
+            "ociImage",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -50779,6 +50991,7 @@ impl<'de> serde::Deserialize<'de> for OutputSinkReceipt {
             Type,
             Ref,
             Digest,
+            OciImage,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -50804,6 +51017,7 @@ impl<'de> serde::Deserialize<'de> for OutputSinkReceipt {
                             "type" => Ok(GeneratedField::Type),
                             "ref" => Ok(GeneratedField::Ref),
                             "digest" => Ok(GeneratedField::Digest),
+                            "ociImage" | "oci_image" => Ok(GeneratedField::OciImage),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -50826,6 +51040,7 @@ impl<'de> serde::Deserialize<'de> for OutputSinkReceipt {
                 let mut r#type__ = None;
                 let mut r#ref__ = None;
                 let mut digest__ = None;
+                let mut oci_image__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Type => {
@@ -50846,6 +51061,12 @@ impl<'de> serde::Deserialize<'de> for OutputSinkReceipt {
                             }
                             digest__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::OciImage => {
+                            if oci_image__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ociImage"));
+                            }
+                            oci_image__ = map_.next_value()?;
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -50855,6 +51076,7 @@ impl<'de> serde::Deserialize<'de> for OutputSinkReceipt {
                     r#type: r#type__.unwrap_or_default(),
                     r#ref: r#ref__.unwrap_or_default(),
                     digest: digest__.unwrap_or_default(),
+                    oci_image: oci_image__,
                 })
             }
         }
