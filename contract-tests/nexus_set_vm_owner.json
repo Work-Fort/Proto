@@ -1,0 +1,321 @@
+{
+  "version": 1,
+  "description": "Contract vectors for PUT /v1/vms/{id}/owner. See SetVmOwnerRequest in proto/workfort/nexus/v1/vm_api.proto. `requests` are SetVmOwnerRequest bodies for a VM with this `current_owner` (empty: none) and `state`, sent by an operator; `status` is the HTTP status, with quota and attachments in order. `written` is the body when it is written again, if that differs. In `transfers`, `after` is the workfort.nexus.v1.Vm in the answer to `request` for the Vm `before`: only its owner differs.",
+  "requests": [
+    {
+      "id": "transfer",
+      "title": "From one owner to another",
+      "current_owner": "user:operator",
+      "state": "stopped",
+      "status": 200,
+      "body": {
+        "owner": "agent:lead-a",
+        "expected_owner": "user:operator"
+      }
+    },
+    {
+      "id": "unowned-source",
+      "title": "An explicit empty expected_owner matches a VM without an owner, and stays on the wire",
+      "current_owner": "",
+      "state": "stopped",
+      "status": 200,
+      "body": {
+        "owner": "agent:lead-a",
+        "expected_owner": ""
+      }
+    },
+    {
+      "id": "missing-expected-owner",
+      "title": "Absent is refused",
+      "current_owner": "user:operator",
+      "state": "stopped",
+      "status": 400,
+      "body": {
+        "owner": "agent:lead-a"
+      }
+    },
+    {
+      "id": "missing-expected-owner-unowned",
+      "title": "Absent is not the same as empty, also when the VM has no owner",
+      "current_owner": "",
+      "state": "stopped",
+      "status": 400,
+      "body": {
+        "owner": "agent:lead-a"
+      }
+    },
+    {
+      "id": "null-expected-owner",
+      "title": "null means absent",
+      "current_owner": "",
+      "state": "stopped",
+      "status": 400,
+      "body": {
+        "owner": "agent:lead-a",
+        "expected_owner": null
+      },
+      "written": {
+        "owner": "agent:lead-a"
+      }
+    },
+    {
+      "id": "missing-owner",
+      "title": "The new owner is required",
+      "current_owner": "user:operator",
+      "state": "stopped",
+      "status": 400,
+      "body": {
+        "expected_owner": "user:operator"
+      }
+    },
+    {
+      "id": "empty-owner",
+      "title": "A transfer never removes the owner",
+      "current_owner": "user:operator",
+      "state": "stopped",
+      "status": 400,
+      "body": {
+        "owner": "",
+        "expected_owner": "user:operator"
+      },
+      "written": {
+        "expected_owner": "user:operator"
+      }
+    },
+    {
+      "id": "wildcard-owner",
+      "title": "Everyone is not a principal",
+      "current_owner": "user:operator",
+      "state": "stopped",
+      "status": 400,
+      "body": {
+        "owner": "*",
+        "expected_owner": "user:operator"
+      }
+    },
+    {
+      "id": "group-owner",
+      "title": "A group is not a concrete principal",
+      "current_owner": "user:operator",
+      "state": "stopped",
+      "status": 400,
+      "body": {
+        "owner": "group:operators",
+        "expected_owner": "user:operator"
+      }
+    },
+    {
+      "id": "stale-expected-owner",
+      "title": "Somebody else changed the owner first",
+      "current_owner": "agent:lead-b",
+      "state": "stopped",
+      "status": 409,
+      "body": {
+        "owner": "agent:lead-a",
+        "expected_owner": "user:operator"
+      }
+    },
+    {
+      "id": "stale-expected-unowned",
+      "title": "An empty expected_owner is not a wildcard",
+      "current_owner": "user:operator",
+      "state": "stopped",
+      "status": 409,
+      "body": {
+        "owner": "agent:lead-a",
+        "expected_owner": ""
+      }
+    },
+    {
+      "id": "retry-after-success",
+      "title": "After a lost answer the old expected_owner no longer matches: read the VM again",
+      "current_owner": "agent:lead-a",
+      "state": "stopped",
+      "status": 409,
+      "body": {
+        "owner": "agent:lead-a",
+        "expected_owner": "user:operator"
+      }
+    },
+    {
+      "id": "running",
+      "title": "The VM must be stopped",
+      "current_owner": "user:operator",
+      "state": "running",
+      "status": 409,
+      "body": {
+        "owner": "agent:lead-a",
+        "expected_owner": "user:operator"
+      }
+    }
+  ],
+  "transfers": [
+    {
+      "id": "transfer",
+      "title": "Only the owner changes",
+      "before": {
+        "id": "vm_1",
+        "node_id": "node-a",
+        "owner": "user:operator",
+        "name": "lead-a",
+        "tags": [
+          "agent",
+          "team-a"
+        ],
+        "state": "stopped",
+        "image": "registry.example.com/agent:1",
+        "runs_as": "agent:lead-a",
+        "stop_hold": true,
+        "secrets": [
+          {
+            "name": "token",
+            "mode": 256,
+            "uid": 1000,
+            "gid": 1000
+          }
+        ],
+        "labels": {
+          "team": "a"
+        },
+        "shares": [
+          "auth/account-a"
+        ],
+        "share_mounts": [
+          {
+            "entry": "auth/account-a",
+            "container_path": "/auth",
+            "writable": true
+          }
+        ],
+        "created_at": "2026-12-01T00:00:00Z",
+        "stopped_at": "2026-12-02T00:00:00Z",
+        "project_id": "prj_1"
+      },
+      "request": {
+        "owner": "agent:lead-a",
+        "expected_owner": "user:operator"
+      },
+      "after": {
+        "id": "vm_1",
+        "node_id": "node-a",
+        "owner": "agent:lead-a",
+        "name": "lead-a",
+        "tags": [
+          "agent",
+          "team-a"
+        ],
+        "state": "stopped",
+        "image": "registry.example.com/agent:1",
+        "runs_as": "agent:lead-a",
+        "stop_hold": true,
+        "secrets": [
+          {
+            "name": "token",
+            "mode": 256,
+            "uid": 1000,
+            "gid": 1000
+          }
+        ],
+        "labels": {
+          "team": "a"
+        },
+        "shares": [
+          "auth/account-a"
+        ],
+        "share_mounts": [
+          {
+            "entry": "auth/account-a",
+            "container_path": "/auth",
+            "writable": true
+          }
+        ],
+        "created_at": "2026-12-01T00:00:00Z",
+        "stopped_at": "2026-12-02T00:00:00Z",
+        "project_id": "prj_1"
+      }
+    },
+    {
+      "id": "unowned-source",
+      "title": "The VM had no owner",
+      "before": {
+        "id": "vm_1",
+        "node_id": "node-a",
+        "name": "lead-a",
+        "tags": [
+          "agent",
+          "team-a"
+        ],
+        "state": "stopped",
+        "image": "registry.example.com/agent:1",
+        "runs_as": "agent:lead-a",
+        "stop_hold": true,
+        "secrets": [
+          {
+            "name": "token",
+            "mode": 256,
+            "uid": 1000,
+            "gid": 1000
+          }
+        ],
+        "labels": {
+          "team": "a"
+        },
+        "shares": [
+          "auth/account-a"
+        ],
+        "share_mounts": [
+          {
+            "entry": "auth/account-a",
+            "container_path": "/auth",
+            "writable": true
+          }
+        ],
+        "created_at": "2026-12-01T00:00:00Z",
+        "stopped_at": "2026-12-02T00:00:00Z",
+        "project_id": "prj_1"
+      },
+      "request": {
+        "owner": "agent:lead-a",
+        "expected_owner": ""
+      },
+      "after": {
+        "id": "vm_1",
+        "node_id": "node-a",
+        "owner": "agent:lead-a",
+        "name": "lead-a",
+        "tags": [
+          "agent",
+          "team-a"
+        ],
+        "state": "stopped",
+        "image": "registry.example.com/agent:1",
+        "runs_as": "agent:lead-a",
+        "stop_hold": true,
+        "secrets": [
+          {
+            "name": "token",
+            "mode": 256,
+            "uid": 1000,
+            "gid": 1000
+          }
+        ],
+        "labels": {
+          "team": "a"
+        },
+        "shares": [
+          "auth/account-a"
+        ],
+        "share_mounts": [
+          {
+            "entry": "auth/account-a",
+            "container_path": "/auth",
+            "writable": true
+          }
+        ],
+        "created_at": "2026-12-01T00:00:00Z",
+        "stopped_at": "2026-12-02T00:00:00Z",
+        "project_id": "prj_1"
+      }
+    }
+  ]
+}

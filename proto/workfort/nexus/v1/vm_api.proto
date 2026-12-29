@@ -275,6 +275,47 @@ message SetVmImageRequest {
   string allow_root_reason = 3;
 }
 
+// SetVmOwnerRequest is the body of PUT /v1/vms/{id}/owner; the answer is the Vm.
+// It corrects the owner of an existing workload. It does not clean a VM for
+// reuse by another tenant.
+//
+// Only the owner changes. The VM keeps its ID, tags, secrets bindings and
+// placement. The call never transfers attached drives, edits tags or shares, or
+// grants rights; a caller that wants those makes separate calls.
+//
+// Rules for Nexus. A refused transfer changes nothing:
+//
+//   - Operators only: the caller needs node:admin. Forwarding by a peer adds no
+//     rights; the original caller's rights decide.
+//   - The node that is authoritative for the VM locks it, loads it again by its
+//     immutable ID, and only then checks expected_owner and the state.
+//   - Stopped only: a VM that is running or in a transitional state, or that is
+//     being migrated, is refused with 409.
+//   - Quota: the VM's charged resources are reserved against the limits of the
+//     new owner, never the caller's, serialized with creates and other transfers.
+//     Too much is refused before anything changes. A retry never charges twice.
+//   - Attachments: the new owner must be able to use every attachment that the
+//     VM keeps, under its actual binding. A secret bound to the VM stays bound,
+//     without giving the new owner administration of the raw drive. An attachment
+//     that can't be resolved or is incompatible, and a restricted share the new
+//     owner may not attach, are refused, even when host-share-start-check is
+//     "warn". Narrow the shares first, while the VM is stopped.
+//   - Audit: the actor, the immutable VM ID, and the old and new owner.
+//   - Propagation: queueing the change for the cluster (syncVM), or logging that
+//     it failed, doesn't mean that other nodes have it. Until they do, Nexus
+//     fences actions that rely on the old owner.
+message SetVmOwnerRequest {
+  // Required: the new owner, one concrete principal. Empty, "*" and "group:..."
+  // are refused with 400.
+  string owner = 1;
+  // Required: the owner that the caller believes the VM has now. Set it to "" for
+  // a VM without an owner; optional, so that "" is sent and differs from absent.
+  // Absent (or null) is refused with 400, never read as "" or as "any owner". A
+  // value other than the stored owner is refused with 409; read the VM again
+  // before another try, also after a lost answer.
+  optional string expected_owner = 2;
+}
+
 // PatchVmEnvRequest is the body of PATCH /v1/vms/{id}/env. Other variables are
 // kept.
 message PatchVmEnvRequest {

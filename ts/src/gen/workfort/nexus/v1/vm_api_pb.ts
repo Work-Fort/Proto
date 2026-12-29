@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/nexus/v1/vm_api.proto.
  */
 export const file_workfort_nexus_v1_vm_api: GenFile = /*@__PURE__*/
-  fileDesc("Ch53b3JrZm9ydC9uZXh1cy92MS92bV9hcGkucHJvdG8SEXdvcmtmb3J0Lm5leHVzLnYxIuwICg9DcmVhdGVWbVJlcXVlc3QSDQoFb3duZXIYASABKAkSDAoEbmFtZRgCIAEoCRIMCgR0YWdzGAMgAygJEj4KBmxhYmVscxgEIAMoCzIuLndvcmtmb3J0Lm5leHVzLnYxLkNyZWF0ZVZtUmVxdWVzdC5MYWJlbHNFbnRyeRIMCgR1c2VyGAUgASgJEhcKD2FkZGl0aW9uYWxfZ2lkcxgGIAMoDRISCgphbGxvd19yb290GAcgASgIEhkKEWFsbG93X3Jvb3RfcmVhc29uGAggASgJEg0KBWltYWdlGAkgASgJEg8KB3J1bnRpbWUYCiABKAkSEgoKbmV0d29ya19pZBgLIAEoCRIlCgNkbnMYDCABKAsyGC53b3JrZm9ydC5uZXh1cy52MS5WbURucxIRCglyb290X3NpemUYDSABKAkSDQoFY29yZXMYDiABKAUSEgoKbWVtb3J5X21pYhgPIAEoBRISCgptZW1vcnlfZ2liGBAgASgFEhgKEGlkbGVfdGltZW91dF9zZWMYESABKAUSGAoQbWF4X2R1cmF0aW9uX3NlYxgSIAEoBRIXCg9zdG9wcGVkX3R0bF9zZWMYEyABKAUSFgoOc3RvcF9ncmFjZV9zZWMYFCABKAUSDwoHcnVuc19hcxgVIAEoCRIWCg5yZXN0YXJ0X3BvbGljeRgWIAEoCRIYChByZXN0YXJ0X3N0cmF0ZWd5GBcgASgJEhkKEXJlc3RhcnRfbWF4X3RyaWVzGBggASgFEjYKDGhlYWx0aF9jaGVjaxgZIAEoCzIgLndvcmtmb3J0Lm5leHVzLnYxLlZtSGVhbHRoQ2hlY2sSDQoFc2hlbGwYGiABKAkSDAoEaW5pdBgbIAEoCBIZChFuZXN0ZWRfY29udGFpbmVycxgcIAEoCBIQCgh0ZW1wbGF0ZRgdIAEoCRI4CgNlbnYYHiADKAsyKy53b3JrZm9ydC5uZXh1cy52MS5DcmVhdGVWbVJlcXVlc3QuRW52RW50cnkSDgoGc2hhcmVzGB8gAygJEhEKCXByaW5jaXBhbBggIAEoCRI/Cg5yZW1vdGVfZGV2aWNlcxghIAMoCzInLndvcmtmb3J0Lm5leHVzLnYxLlJlbW90ZURldmljZVNlbGVjdG9yEjUKDHNlY3JldF9maWxlcxgiIAMoCzIfLndvcmtmb3J0Lm5leHVzLnYxLlZtU2VjcmV0RmlsZRIfChdzZWNyZXRfZmlsZXNfb25fcmVzdGFydBgjIAEoCRISCgpwcm9qZWN0X2lkGCQgASgJEjAKCWVuZHBvaW50cxglIAMoCzIdLndvcmtmb3J0Lm5leHVzLnYxLlZtRW5kcG9pbnQSFwoPaWRlbXBvdGVuY3lfa2V5GCYgASgJGi0KC0xhYmVsc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEaKgoIRW52RW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASIoCgVWbURucxIPCgdzZXJ2ZXJzGAEgAygJEg4KBnNlYXJjaBgCIAMoCSJZCgxWbVNlY3JldEZpbGUSDAoEbmFtZRgBIAEoCRITCgtjb250ZW50X2I2NBgCIAEoCRIMCgRtb2RlGAMgASgNEgsKA3VpZBgEIAEoDRILCgNnaWQYBSABKA0iRAoMVm1TZWNyZXRJbmZvEgwKBG5hbWUYASABKAkSDAoEbW9kZRgCIAEoDRILCgN1aWQYAyABKA0SCwoDZ2lkGAQgASgNIpsCCg1WbUhlYWx0aENoZWNrEjIKBGh0dHAYASABKAsyJC53b3JrZm9ydC5uZXh1cy52MS5WbUh0dHBIZWFsdGhDaGVjaxIPCgdjb21tYW5kGAIgAygJEhoKEmZhaWx1cmVfZXhpdF9jb2RlcxgDIAMoBRIUCgxpbnRlcnZhbF9zZWMYBCABKAUSEwoLdGltZW91dF9zZWMYBSABKAUSGAoQc3RhcnRfcGVyaW9kX3NlYxgGIAEoBRIZChFmYWlsdXJlX3RocmVzaG9sZBgHIAEoBRIdChV0aW1lb3V0X3RocmVzaG9sZF9zZWMYCCABKAUSFAoMbWF4X3Jlc3RhcnRzGAkgASgFEhQKDG9ic2VydmVfb25seRgKIAEoCCIvChFWbUh0dHBIZWFsdGhDaGVjaxIMCgRwb3J0GAEgASgFEgwKBHBhdGgYAiABKAkifwoIVm1IZWFsdGgSDQoFc3RhdGUYASABKAkSEAoIcmVzdGFydHMYAiABKAUSDwoHZ2F2ZV91cBgDIAEoCBIUCgxsYXN0X2ZhaWx1cmUYBCABKAkSFwoPbGFzdF9mYWlsdXJlX2F0GAUgASgJEhIKCmxhc3RfZXJyb3IYBiABKAkizgwKAlZtEgoKAmlkGAEgASgJEg8KB25vZGVfaWQYAiABKAkSDQoFb3duZXIYAyABKAkSDAoEbmFtZRgEIAEoCRIMCgR0YWdzGAUgAygJEg0KBXN0YXRlGAYgASgJEg0KBWltYWdlGAcgASgJEg8KB3J1bnRpbWUYCCABKAkSCgoCaXAYCSABKAkSDwoHZ2F0ZXdheRgKIAEoCRISCgpuZXR3b3JrX2lkGAsgASgJEiUKA2RucxgMIAEoCzIYLndvcmtmb3J0Lm5leHVzLnYxLlZtRG5zEhEKCXJvb3Rfc2l6ZRgNIAEoCRINCgVjb3JlcxgOIAEoBRISCgptZW1vcnlfbWliGA8gASgFEhIKCm1lbW9yeV9naWIYECABKAUSGAoQaWRsZV90aW1lb3V0X3NlYxgRIAEoBRIYChBtYXhfZHVyYXRpb25fc2VjGBIgASgFEhcKD3N0b3BwZWRfdHRsX3NlYxgTIAEoBRIWCg5zdG9wX2dyYWNlX3NlYxgUIAEoBRIPCgdydW5zX2FzGBUgASgJEhAKCGRyYWluaW5nGBYgASgIEhYKDmRyYWluX2RlYWRsaW5lGBcgASgJEhEKCXN0b3BfaG9sZBgYIAEoCBIMCgRoZWxkGBkgASgIEhcKD2hvbGRfZ2VuZXJhdGlvbhgaIAEoDRIPCgdob2xkX2lkGBsgASgJEhMKC2hvbGRfcmVhc29uGBwgASgJEg8KB2hlbGRfYnkYHSABKAkSJwoEaG9sZBgeIAEoCzIZLndvcmtmb3J0Lm5leHVzLnYxLlZtSG9sZBIOCgZwYXVzZWQYHyABKAgSGwoObGFzdF9leGl0X2NvZGUYICABKAVIAIgBARITCgtleGl0X3JlYXNvbhghIAEoCRITCgtleGl0X2RldGFpbBgiIAEoCRIWCg5yZXN0YXJ0X3BvbGljeRgjIAEoCRIYChByZXN0YXJ0X3N0cmF0ZWd5GCQgASgJEhkKEXJlc3RhcnRfbWF4X3RyaWVzGCUgASgFEhUKDXJlc3RhcnRfdHJpZXMYJiABKAUSFwoPcmVzdGFydF9nYXZlX3VwGCcgASgIEjYKDGhlYWx0aF9jaGVjaxgoIAEoCzIgLndvcmtmb3J0Lm5leHVzLnYxLlZtSGVhbHRoQ2hlY2sSKwoGaGVhbHRoGCkgASgLMhsud29ya2ZvcnQubmV4dXMudjEuVm1IZWFsdGgSDQoFc2hlbGwYKiABKAkSDAoEaW5pdBgrIAEoCBIZChFuZXN0ZWRfY29udGFpbmVycxgsIAEoCBIrCgNlbnYYLSADKAsyHi53b3JrZm9ydC5uZXh1cy52MS5WbS5FbnZFbnRyeRIwCgdzZWNyZXRzGC4gAygLMh8ud29ya2ZvcnQubmV4dXMudjEuVm1TZWNyZXRJbmZvEjEKBmxhYmVscxgvIAMoCzIhLndvcmtmb3J0Lm5leHVzLnYxLlZtLkxhYmVsc0VudHJ5Eg4KBnNoYXJlcxgwIAMoCRI1CgxzaGFyZV9tb3VudHMYMSADKAsyHy53b3JrZm9ydC5uZXh1cy52MS5WbVNoYXJlTW91bnQSDAoEdXNlchgyIAEoCRIXCg9hZGRpdGlvbmFsX2dpZHMYMyADKA0SEgoKYWxsb3dfcm9vdBg0IAEoCBIZChFhbGxvd19yb290X3JlYXNvbhg1IAEoCRITCgt0ZW1wbGF0ZV9pZBg2IAEoCRIXCg9zY3JpcHRfb3ZlcnJpZGUYNyABKAkSEgoKY3JlYXRlZF9hdBg4IAEoCRISCgpzdGFydGVkX2F0GDkgASgJEhIKCnN0b3BwZWRfYXQYOiABKAkSNwoOcmVtb3RlX2RldmljZXMYOyADKAsyHy53b3JrZm9ydC5uZXh1cy52MS5SZW1vdGVEZXZpY2USEgoKcHJvamVjdF9pZBg8IAEoCRIwCgllbmRwb2ludHMYPSADKAsyHS53b3JrZm9ydC5uZXh1cy52MS5WbUVuZHBvaW50GioKCEVudkVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIRCg9fbGFzdF9leGl0X2NvZGUiRwoMVm1TaGFyZU1vdW50Eg0KBWVudHJ5GAEgASgJEhYKDmNvbnRhaW5lcl9wYXRoGAIgASgJEhAKCHdyaXRhYmxlGAMgASgIImgKDlN0YXJ0Vm1SZXF1ZXN0EjUKDHNlY3JldF9maWxlcxgBIAMoCzIfLndvcmtmb3J0Lm5leHVzLnYxLlZtU2VjcmV0RmlsZRIfChdzZWNyZXRfZmlsZXNfb25fcmVzdGFydBgCIAEoCSJTCg1TdG9wVm1SZXF1ZXN0EhYKCWdyYWNlX3NlYxgBIAEoBUgAiAEBEg0KBWFzeW5jGAIgASgIEg0KBWZvcmNlGAMgASgIQgwKCl9ncmFjZV9zZWMiHAoNRXhlY1ZtUmVxdWVzdBILCgNjbWQYASADKAkiVgoORXhlY1ZtUmVzcG9uc2USFgoJZXhpdF9jb2RlGAEgASgFSACIAQESDgoGc3Rkb3V0GAIgASgJEg4KBnN0ZGVychgDIAEoCUIMCgpfZXhpdF9jb2RlImUKEVNldFZtSW1hZ2VSZXF1ZXN0Eg0KBWltYWdlGAEgASgJEhcKCmFsbG93X3Jvb3QYAiABKAhIAIgBARIZChFhbGxvd19yb290X3JlYXNvbhgDIAEoCUINCgtfYWxsb3dfcm9vdCKKAQoRUGF0Y2hWbUVudlJlcXVlc3QSOgoDc2V0GAEgAygLMi0ud29ya2ZvcnQubmV4dXMudjEuUGF0Y2hWbUVudlJlcXVlc3QuU2V0RW50cnkSDQoFdW5zZXQYAiADKAkaKgoIU2V0RW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASIzChRQYXRjaFZtU2hhcmVzUmVxdWVzdBILCgNhZGQYASADKAkSDgoGcmVtb3ZlGAIgAygJIiMKEVZtT3BlcmF0aW9uU3RhdHVzEg4KBnN0YXR1cxgBIAEoCSIwCgtWbUhlYXJ0YmVhdBIKCgJpZBgBIAEoCRIVCg1sYXN0X2FjdGl2aXR5GAIgASgJIkMKFFJlbW90ZURldmljZVNlbGVjdG9yEgwKBGtpbmQYASABKAkSDQoFb3duZXIYAiABKAkSDgoGc2VyaWFsGAMgASgJIq8BCgxSZW1vdGVEZXZpY2USCgoCaWQYASABKAkSDAoEa2luZBgCIAEoCRIOCgZzZXJpYWwYAyABKAkSDQoFbGFiZWwYBCABKAkSDQoFb3duZXIYBSABKAkSFAoMY29ubmVjdGVkX2F0GAYgASgJEjMKBWxlYXNlGAcgASgLMiQud29ya2ZvcnQubmV4dXMudjEuUmVtb3RlRGV2aWNlTGVhc2USDAoEYnVzeRgIIAEoCCJEChBSZW1vdGVEZXZpY2VMaXN0EjAKB2RldmljZXMYASADKAsyHy53b3JrZm9ydC5uZXh1cy52MS5SZW1vdGVEZXZpY2Ui+AEKEVJlbW90ZURldmljZUxlYXNlEhAKCGxlYXNlX2lkGAEgASgJEhEKCWRldmljZV9pZBgCIAEoCRIOCgZsZXNzZWUYAyABKAkSDQoFdm1faWQYBCABKAkSDgoGam9iX2lkGAUgASgJEhEKCWxlYXNlZF9hdBgGIAEoCRISCgpleHBpcmVzX2F0GAcgASgJEhAKCGVuZHBvaW50GAggASgJEg8KB2xlbnRfYnkYCSABKAkSRQoRbGFzdF9zdHJlYW1fY2xvc2UYCiABKAsyKi53b3JrZm9ydC5uZXh1cy52MS5SZW1vdGVEZXZpY2VTdHJlYW1DbG9zZSJKChdSZW1vdGVEZXZpY2VTdHJlYW1DbG9zZRIOCgZyZWFzb24YASABKAkSDAoEc2lkZRgCIAEoCRIRCgljbG9zZWRfYXQYAyABKAkiXgoYTGVhc2VSZW1vdGVEZXZpY2VSZXF1ZXN0Eg0KBXZtX2lkGAEgASgJEg4KBmpvYl9pZBgCIAEoCRIPCgd0dGxfc2VjGAMgASgFEhIKCmV4cGlyZXNfYXQYBCABKAkiVwoeRXh0ZW5kUmVtb3RlRGV2aWNlTGVhc2VSZXF1ZXN0EhAKCGxlYXNlX2lkGAEgASgJEg8KB3R0bF9zZWMYAiABKAUSEgoKZXhwaXJlc19hdBgDIAEoCSJ6ChJDcmVhdGVEcml2ZVJlcXVlc3QSDQoFb3duZXIYASABKAkSDAoEbmFtZRgCIAEoCRIMCgRzaXplGAMgASgJEhIKCm1vdW50X3BhdGgYBCABKAkSDAoEdGFncxgFIAMoCRIXCg9pZGVtcG90ZW5jeV9rZXkYBiABKAkiiQEKEUNsb25lRHJpdmVSZXF1ZXN0EhkKEXNvdXJjZV92b2x1bWVfcmVmGAEgASgJEgwKBG5hbWUYAiABKAkSEgoKbW91bnRfcGF0aBgDIAEoCRIVCg1zbmFwc2hvdF9uYW1lGAQgASgJEhIKCmFsbG93X2xpdmUYBSABKAgSDAoEdGFncxgGIAMoCSI2ChJBdHRhY2hEcml2ZVJlcXVlc3QSDQoFdm1faWQYASABKAkSEQoJcmVhZF9vbmx5GAIgASgIIqMDCgVEcml2ZRIKCgJpZBgBIAEoCRIPCgdub2RlX2lkGAIgASgJEg0KBW93bmVyGAMgASgJEgwKBHRhZ3MYBCADKAkSDAoEbmFtZRgFIAEoCRISCgpzaXplX2J5dGVzGAYgASgDEhIKCm1vdW50X3BhdGgYByABKAkSDQoFdm1faWQYCCABKAkSEQoJcmVhZF9vbmx5GAkgASgIEjcKC2F0dGFjaG1lbnRzGAogAygLMiIud29ya2ZvcnQubmV4dXMudjEuRHJpdmVBdHRhY2htZW50EhIKCmNyZWF0ZWRfYXQYCyABKAkSDAoEdGllchgMIAEoCRIPCgdwaW5faG90GA0gASgIEhcKD3RpZXJfdXBkYXRlZF9hdBgOIAEoCRIWCg5zbmFwc2hvdF9jb3VudBgPIAEoBRIcChRzbmFwc2hvdF9zcGFjZV9ieXRlcxgQIAEoAxIbChNzbmFwc2hvdF9zcGFjZV9mdWxsGBEgASgIEhkKEXNvdXJjZV92b2x1bWVfcmVmGBIgASgJEhUKDXNuYXBzaG90X25hbWUYEyABKAkiMwoPRHJpdmVBdHRhY2htZW50Eg0KBXZtX2lkGAEgASgJEhEKCXJlYWRfb25seRgCIAEoCCJCChJMaXN0SW1hZ2VzUmVzcG9uc2USLAoGaW1hZ2VzGAEgAygLMhwud29ya2ZvcnQubmV4dXMudjEuTm9kZUltYWdlIkwKCU5vZGVJbWFnZRILCgNyZWYYASABKAkSCgoCaWQYAiABKAkSEgoKc2l6ZV9ieXRlcxgDIAEoAxISCgpjcmVhdGVkX2F0GAQgASgJImIKEUxpc3RQZWVyc1Jlc3BvbnNlEgwKBHNlbGYYASABKAkSEwoLYWxsb3dfd3JpdGUYAiABKAgSKgoFcGVlcnMYAyADKAsyGy53b3JrZm9ydC5uZXh1cy52MS5Ob2RlUGVlciLZAgoITm9kZVBlZXISDAoEbmFtZRgBIAEoCRIPCgdkZWZhdWx0GAIgASgIEgwKBGhlYWQYAyABKAgSNwoGbGFiZWxzGAQgAygLMicud29ya2ZvcnQubmV4dXMudjEuTm9kZVBlZXIuTGFiZWxzRW50cnkSDgoGaGVhbHRoGAUgASgJEg8KB21hY2hpbmUYBiABKAkSDQoFcXVldWUYByABKAkSDwoHdmVyc2lvbhgIIAEoCRILCgNqb2IYCSABKAkSDwoHcGVuZGluZxgKIAEoBRIUCgxyZXNlcnZlZF9mb3IYCyABKAkSDgoGYnVpbGRzGAwgASgFEjMKBm1lbW9yeRgNIAEoCzIjLndvcmtmb3J0Lm5leHVzLnYxLk5vZGVNZW1vcnlDbGFpbXMaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKAAgoQTm9kZU1lbW9yeUNsYWltcxIUCgxjYXBhY2l0eV9naWIYASABKAESFAoMcmVzZXJ2ZWRfZ2liGAIgASgBEhIKCnVzYWJsZV9naWIYAyABKAESDAoEbWFpbhgEIAEoCRIQCghtYWluX2dpYhgFIAEoARIOCgZidWlsZHMYBiABKAUSEgoKYnVpbGRzX2dpYhgHIAEoARIQCghrZXB0X2dpYhgIIAEoARISCgp3b3Jrc3BhY2VzGAkgASgFEhAKCGZyZWVfZ2liGAogASgBEhcKD21vZGVsc19wb29sX2dpYhgLIAEoARIXCg9idWlsZHNfcG9vbF9naWIYDCABKAEiOAoVUmVwbGF5V2ViaG9va1Jlc3BvbnNlEg8KB3dlYmhvb2sYASABKAkSDgoGcXVldWVkGAIgASgFQj1aO2dpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9uZXh1cy92MTtuZXh1c3YxYgZwcm90bzM", [file_workfort_nexus_v1_vm]);
+  fileDesc("Ch53b3JrZm9ydC9uZXh1cy92MS92bV9hcGkucHJvdG8SEXdvcmtmb3J0Lm5leHVzLnYxIuwICg9DcmVhdGVWbVJlcXVlc3QSDQoFb3duZXIYASABKAkSDAoEbmFtZRgCIAEoCRIMCgR0YWdzGAMgAygJEj4KBmxhYmVscxgEIAMoCzIuLndvcmtmb3J0Lm5leHVzLnYxLkNyZWF0ZVZtUmVxdWVzdC5MYWJlbHNFbnRyeRIMCgR1c2VyGAUgASgJEhcKD2FkZGl0aW9uYWxfZ2lkcxgGIAMoDRISCgphbGxvd19yb290GAcgASgIEhkKEWFsbG93X3Jvb3RfcmVhc29uGAggASgJEg0KBWltYWdlGAkgASgJEg8KB3J1bnRpbWUYCiABKAkSEgoKbmV0d29ya19pZBgLIAEoCRIlCgNkbnMYDCABKAsyGC53b3JrZm9ydC5uZXh1cy52MS5WbURucxIRCglyb290X3NpemUYDSABKAkSDQoFY29yZXMYDiABKAUSEgoKbWVtb3J5X21pYhgPIAEoBRISCgptZW1vcnlfZ2liGBAgASgFEhgKEGlkbGVfdGltZW91dF9zZWMYESABKAUSGAoQbWF4X2R1cmF0aW9uX3NlYxgSIAEoBRIXCg9zdG9wcGVkX3R0bF9zZWMYEyABKAUSFgoOc3RvcF9ncmFjZV9zZWMYFCABKAUSDwoHcnVuc19hcxgVIAEoCRIWCg5yZXN0YXJ0X3BvbGljeRgWIAEoCRIYChByZXN0YXJ0X3N0cmF0ZWd5GBcgASgJEhkKEXJlc3RhcnRfbWF4X3RyaWVzGBggASgFEjYKDGhlYWx0aF9jaGVjaxgZIAEoCzIgLndvcmtmb3J0Lm5leHVzLnYxLlZtSGVhbHRoQ2hlY2sSDQoFc2hlbGwYGiABKAkSDAoEaW5pdBgbIAEoCBIZChFuZXN0ZWRfY29udGFpbmVycxgcIAEoCBIQCgh0ZW1wbGF0ZRgdIAEoCRI4CgNlbnYYHiADKAsyKy53b3JrZm9ydC5uZXh1cy52MS5DcmVhdGVWbVJlcXVlc3QuRW52RW50cnkSDgoGc2hhcmVzGB8gAygJEhEKCXByaW5jaXBhbBggIAEoCRI/Cg5yZW1vdGVfZGV2aWNlcxghIAMoCzInLndvcmtmb3J0Lm5leHVzLnYxLlJlbW90ZURldmljZVNlbGVjdG9yEjUKDHNlY3JldF9maWxlcxgiIAMoCzIfLndvcmtmb3J0Lm5leHVzLnYxLlZtU2VjcmV0RmlsZRIfChdzZWNyZXRfZmlsZXNfb25fcmVzdGFydBgjIAEoCRISCgpwcm9qZWN0X2lkGCQgASgJEjAKCWVuZHBvaW50cxglIAMoCzIdLndvcmtmb3J0Lm5leHVzLnYxLlZtRW5kcG9pbnQSFwoPaWRlbXBvdGVuY3lfa2V5GCYgASgJGi0KC0xhYmVsc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEaKgoIRW52RW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASIoCgVWbURucxIPCgdzZXJ2ZXJzGAEgAygJEg4KBnNlYXJjaBgCIAMoCSJZCgxWbVNlY3JldEZpbGUSDAoEbmFtZRgBIAEoCRITCgtjb250ZW50X2I2NBgCIAEoCRIMCgRtb2RlGAMgASgNEgsKA3VpZBgEIAEoDRILCgNnaWQYBSABKA0iRAoMVm1TZWNyZXRJbmZvEgwKBG5hbWUYASABKAkSDAoEbW9kZRgCIAEoDRILCgN1aWQYAyABKA0SCwoDZ2lkGAQgASgNIpsCCg1WbUhlYWx0aENoZWNrEjIKBGh0dHAYASABKAsyJC53b3JrZm9ydC5uZXh1cy52MS5WbUh0dHBIZWFsdGhDaGVjaxIPCgdjb21tYW5kGAIgAygJEhoKEmZhaWx1cmVfZXhpdF9jb2RlcxgDIAMoBRIUCgxpbnRlcnZhbF9zZWMYBCABKAUSEwoLdGltZW91dF9zZWMYBSABKAUSGAoQc3RhcnRfcGVyaW9kX3NlYxgGIAEoBRIZChFmYWlsdXJlX3RocmVzaG9sZBgHIAEoBRIdChV0aW1lb3V0X3RocmVzaG9sZF9zZWMYCCABKAUSFAoMbWF4X3Jlc3RhcnRzGAkgASgFEhQKDG9ic2VydmVfb25seRgKIAEoCCIvChFWbUh0dHBIZWFsdGhDaGVjaxIMCgRwb3J0GAEgASgFEgwKBHBhdGgYAiABKAkifwoIVm1IZWFsdGgSDQoFc3RhdGUYASABKAkSEAoIcmVzdGFydHMYAiABKAUSDwoHZ2F2ZV91cBgDIAEoCBIUCgxsYXN0X2ZhaWx1cmUYBCABKAkSFwoPbGFzdF9mYWlsdXJlX2F0GAUgASgJEhIKCmxhc3RfZXJyb3IYBiABKAkizgwKAlZtEgoKAmlkGAEgASgJEg8KB25vZGVfaWQYAiABKAkSDQoFb3duZXIYAyABKAkSDAoEbmFtZRgEIAEoCRIMCgR0YWdzGAUgAygJEg0KBXN0YXRlGAYgASgJEg0KBWltYWdlGAcgASgJEg8KB3J1bnRpbWUYCCABKAkSCgoCaXAYCSABKAkSDwoHZ2F0ZXdheRgKIAEoCRISCgpuZXR3b3JrX2lkGAsgASgJEiUKA2RucxgMIAEoCzIYLndvcmtmb3J0Lm5leHVzLnYxLlZtRG5zEhEKCXJvb3Rfc2l6ZRgNIAEoCRINCgVjb3JlcxgOIAEoBRISCgptZW1vcnlfbWliGA8gASgFEhIKCm1lbW9yeV9naWIYECABKAUSGAoQaWRsZV90aW1lb3V0X3NlYxgRIAEoBRIYChBtYXhfZHVyYXRpb25fc2VjGBIgASgFEhcKD3N0b3BwZWRfdHRsX3NlYxgTIAEoBRIWCg5zdG9wX2dyYWNlX3NlYxgUIAEoBRIPCgdydW5zX2FzGBUgASgJEhAKCGRyYWluaW5nGBYgASgIEhYKDmRyYWluX2RlYWRsaW5lGBcgASgJEhEKCXN0b3BfaG9sZBgYIAEoCBIMCgRoZWxkGBkgASgIEhcKD2hvbGRfZ2VuZXJhdGlvbhgaIAEoDRIPCgdob2xkX2lkGBsgASgJEhMKC2hvbGRfcmVhc29uGBwgASgJEg8KB2hlbGRfYnkYHSABKAkSJwoEaG9sZBgeIAEoCzIZLndvcmtmb3J0Lm5leHVzLnYxLlZtSG9sZBIOCgZwYXVzZWQYHyABKAgSGwoObGFzdF9leGl0X2NvZGUYICABKAVIAIgBARITCgtleGl0X3JlYXNvbhghIAEoCRITCgtleGl0X2RldGFpbBgiIAEoCRIWCg5yZXN0YXJ0X3BvbGljeRgjIAEoCRIYChByZXN0YXJ0X3N0cmF0ZWd5GCQgASgJEhkKEXJlc3RhcnRfbWF4X3RyaWVzGCUgASgFEhUKDXJlc3RhcnRfdHJpZXMYJiABKAUSFwoPcmVzdGFydF9nYXZlX3VwGCcgASgIEjYKDGhlYWx0aF9jaGVjaxgoIAEoCzIgLndvcmtmb3J0Lm5leHVzLnYxLlZtSGVhbHRoQ2hlY2sSKwoGaGVhbHRoGCkgASgLMhsud29ya2ZvcnQubmV4dXMudjEuVm1IZWFsdGgSDQoFc2hlbGwYKiABKAkSDAoEaW5pdBgrIAEoCBIZChFuZXN0ZWRfY29udGFpbmVycxgsIAEoCBIrCgNlbnYYLSADKAsyHi53b3JrZm9ydC5uZXh1cy52MS5WbS5FbnZFbnRyeRIwCgdzZWNyZXRzGC4gAygLMh8ud29ya2ZvcnQubmV4dXMudjEuVm1TZWNyZXRJbmZvEjEKBmxhYmVscxgvIAMoCzIhLndvcmtmb3J0Lm5leHVzLnYxLlZtLkxhYmVsc0VudHJ5Eg4KBnNoYXJlcxgwIAMoCRI1CgxzaGFyZV9tb3VudHMYMSADKAsyHy53b3JrZm9ydC5uZXh1cy52MS5WbVNoYXJlTW91bnQSDAoEdXNlchgyIAEoCRIXCg9hZGRpdGlvbmFsX2dpZHMYMyADKA0SEgoKYWxsb3dfcm9vdBg0IAEoCBIZChFhbGxvd19yb290X3JlYXNvbhg1IAEoCRITCgt0ZW1wbGF0ZV9pZBg2IAEoCRIXCg9zY3JpcHRfb3ZlcnJpZGUYNyABKAkSEgoKY3JlYXRlZF9hdBg4IAEoCRISCgpzdGFydGVkX2F0GDkgASgJEhIKCnN0b3BwZWRfYXQYOiABKAkSNwoOcmVtb3RlX2RldmljZXMYOyADKAsyHy53b3JrZm9ydC5uZXh1cy52MS5SZW1vdGVEZXZpY2USEgoKcHJvamVjdF9pZBg8IAEoCRIwCgllbmRwb2ludHMYPSADKAsyHS53b3JrZm9ydC5uZXh1cy52MS5WbUVuZHBvaW50GioKCEVudkVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIRCg9fbGFzdF9leGl0X2NvZGUiRwoMVm1TaGFyZU1vdW50Eg0KBWVudHJ5GAEgASgJEhYKDmNvbnRhaW5lcl9wYXRoGAIgASgJEhAKCHdyaXRhYmxlGAMgASgIImgKDlN0YXJ0Vm1SZXF1ZXN0EjUKDHNlY3JldF9maWxlcxgBIAMoCzIfLndvcmtmb3J0Lm5leHVzLnYxLlZtU2VjcmV0RmlsZRIfChdzZWNyZXRfZmlsZXNfb25fcmVzdGFydBgCIAEoCSJTCg1TdG9wVm1SZXF1ZXN0EhYKCWdyYWNlX3NlYxgBIAEoBUgAiAEBEg0KBWFzeW5jGAIgASgIEg0KBWZvcmNlGAMgASgIQgwKCl9ncmFjZV9zZWMiHAoNRXhlY1ZtUmVxdWVzdBILCgNjbWQYASADKAkiVgoORXhlY1ZtUmVzcG9uc2USFgoJZXhpdF9jb2RlGAEgASgFSACIAQESDgoGc3Rkb3V0GAIgASgJEg4KBnN0ZGVychgDIAEoCUIMCgpfZXhpdF9jb2RlImUKEVNldFZtSW1hZ2VSZXF1ZXN0Eg0KBWltYWdlGAEgASgJEhcKCmFsbG93X3Jvb3QYAiABKAhIAIgBARIZChFhbGxvd19yb290X3JlYXNvbhgDIAEoCUINCgtfYWxsb3dfcm9vdCJSChFTZXRWbU93bmVyUmVxdWVzdBINCgVvd25lchgBIAEoCRIbCg5leHBlY3RlZF9vd25lchgCIAEoCUgAiAEBQhEKD19leHBlY3RlZF9vd25lciKKAQoRUGF0Y2hWbUVudlJlcXVlc3QSOgoDc2V0GAEgAygLMi0ud29ya2ZvcnQubmV4dXMudjEuUGF0Y2hWbUVudlJlcXVlc3QuU2V0RW50cnkSDQoFdW5zZXQYAiADKAkaKgoIU2V0RW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASIzChRQYXRjaFZtU2hhcmVzUmVxdWVzdBILCgNhZGQYASADKAkSDgoGcmVtb3ZlGAIgAygJIiMKEVZtT3BlcmF0aW9uU3RhdHVzEg4KBnN0YXR1cxgBIAEoCSIwCgtWbUhlYXJ0YmVhdBIKCgJpZBgBIAEoCRIVCg1sYXN0X2FjdGl2aXR5GAIgASgJIkMKFFJlbW90ZURldmljZVNlbGVjdG9yEgwKBGtpbmQYASABKAkSDQoFb3duZXIYAiABKAkSDgoGc2VyaWFsGAMgASgJIq8BCgxSZW1vdGVEZXZpY2USCgoCaWQYASABKAkSDAoEa2luZBgCIAEoCRIOCgZzZXJpYWwYAyABKAkSDQoFbGFiZWwYBCABKAkSDQoFb3duZXIYBSABKAkSFAoMY29ubmVjdGVkX2F0GAYgASgJEjMKBWxlYXNlGAcgASgLMiQud29ya2ZvcnQubmV4dXMudjEuUmVtb3RlRGV2aWNlTGVhc2USDAoEYnVzeRgIIAEoCCJEChBSZW1vdGVEZXZpY2VMaXN0EjAKB2RldmljZXMYASADKAsyHy53b3JrZm9ydC5uZXh1cy52MS5SZW1vdGVEZXZpY2Ui+AEKEVJlbW90ZURldmljZUxlYXNlEhAKCGxlYXNlX2lkGAEgASgJEhEKCWRldmljZV9pZBgCIAEoCRIOCgZsZXNzZWUYAyABKAkSDQoFdm1faWQYBCABKAkSDgoGam9iX2lkGAUgASgJEhEKCWxlYXNlZF9hdBgGIAEoCRISCgpleHBpcmVzX2F0GAcgASgJEhAKCGVuZHBvaW50GAggASgJEg8KB2xlbnRfYnkYCSABKAkSRQoRbGFzdF9zdHJlYW1fY2xvc2UYCiABKAsyKi53b3JrZm9ydC5uZXh1cy52MS5SZW1vdGVEZXZpY2VTdHJlYW1DbG9zZSJKChdSZW1vdGVEZXZpY2VTdHJlYW1DbG9zZRIOCgZyZWFzb24YASABKAkSDAoEc2lkZRgCIAEoCRIRCgljbG9zZWRfYXQYAyABKAkiXgoYTGVhc2VSZW1vdGVEZXZpY2VSZXF1ZXN0Eg0KBXZtX2lkGAEgASgJEg4KBmpvYl9pZBgCIAEoCRIPCgd0dGxfc2VjGAMgASgFEhIKCmV4cGlyZXNfYXQYBCABKAkiVwoeRXh0ZW5kUmVtb3RlRGV2aWNlTGVhc2VSZXF1ZXN0EhAKCGxlYXNlX2lkGAEgASgJEg8KB3R0bF9zZWMYAiABKAUSEgoKZXhwaXJlc19hdBgDIAEoCSJ6ChJDcmVhdGVEcml2ZVJlcXVlc3QSDQoFb3duZXIYASABKAkSDAoEbmFtZRgCIAEoCRIMCgRzaXplGAMgASgJEhIKCm1vdW50X3BhdGgYBCABKAkSDAoEdGFncxgFIAMoCRIXCg9pZGVtcG90ZW5jeV9rZXkYBiABKAkiiQEKEUNsb25lRHJpdmVSZXF1ZXN0EhkKEXNvdXJjZV92b2x1bWVfcmVmGAEgASgJEgwKBG5hbWUYAiABKAkSEgoKbW91bnRfcGF0aBgDIAEoCRIVCg1zbmFwc2hvdF9uYW1lGAQgASgJEhIKCmFsbG93X2xpdmUYBSABKAgSDAoEdGFncxgGIAMoCSI2ChJBdHRhY2hEcml2ZVJlcXVlc3QSDQoFdm1faWQYASABKAkSEQoJcmVhZF9vbmx5GAIgASgIIqMDCgVEcml2ZRIKCgJpZBgBIAEoCRIPCgdub2RlX2lkGAIgASgJEg0KBW93bmVyGAMgASgJEgwKBHRhZ3MYBCADKAkSDAoEbmFtZRgFIAEoCRISCgpzaXplX2J5dGVzGAYgASgDEhIKCm1vdW50X3BhdGgYByABKAkSDQoFdm1faWQYCCABKAkSEQoJcmVhZF9vbmx5GAkgASgIEjcKC2F0dGFjaG1lbnRzGAogAygLMiIud29ya2ZvcnQubmV4dXMudjEuRHJpdmVBdHRhY2htZW50EhIKCmNyZWF0ZWRfYXQYCyABKAkSDAoEdGllchgMIAEoCRIPCgdwaW5faG90GA0gASgIEhcKD3RpZXJfdXBkYXRlZF9hdBgOIAEoCRIWCg5zbmFwc2hvdF9jb3VudBgPIAEoBRIcChRzbmFwc2hvdF9zcGFjZV9ieXRlcxgQIAEoAxIbChNzbmFwc2hvdF9zcGFjZV9mdWxsGBEgASgIEhkKEXNvdXJjZV92b2x1bWVfcmVmGBIgASgJEhUKDXNuYXBzaG90X25hbWUYEyABKAkiMwoPRHJpdmVBdHRhY2htZW50Eg0KBXZtX2lkGAEgASgJEhEKCXJlYWRfb25seRgCIAEoCCJCChJMaXN0SW1hZ2VzUmVzcG9uc2USLAoGaW1hZ2VzGAEgAygLMhwud29ya2ZvcnQubmV4dXMudjEuTm9kZUltYWdlIkwKCU5vZGVJbWFnZRILCgNyZWYYASABKAkSCgoCaWQYAiABKAkSEgoKc2l6ZV9ieXRlcxgDIAEoAxISCgpjcmVhdGVkX2F0GAQgASgJImIKEUxpc3RQZWVyc1Jlc3BvbnNlEgwKBHNlbGYYASABKAkSEwoLYWxsb3dfd3JpdGUYAiABKAgSKgoFcGVlcnMYAyADKAsyGy53b3JrZm9ydC5uZXh1cy52MS5Ob2RlUGVlciLZAgoITm9kZVBlZXISDAoEbmFtZRgBIAEoCRIPCgdkZWZhdWx0GAIgASgIEgwKBGhlYWQYAyABKAgSNwoGbGFiZWxzGAQgAygLMicud29ya2ZvcnQubmV4dXMudjEuTm9kZVBlZXIuTGFiZWxzRW50cnkSDgoGaGVhbHRoGAUgASgJEg8KB21hY2hpbmUYBiABKAkSDQoFcXVldWUYByABKAkSDwoHdmVyc2lvbhgIIAEoCRILCgNqb2IYCSABKAkSDwoHcGVuZGluZxgKIAEoBRIUCgxyZXNlcnZlZF9mb3IYCyABKAkSDgoGYnVpbGRzGAwgASgFEjMKBm1lbW9yeRgNIAEoCzIjLndvcmtmb3J0Lm5leHVzLnYxLk5vZGVNZW1vcnlDbGFpbXMaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASKAAgoQTm9kZU1lbW9yeUNsYWltcxIUCgxjYXBhY2l0eV9naWIYASABKAESFAoMcmVzZXJ2ZWRfZ2liGAIgASgBEhIKCnVzYWJsZV9naWIYAyABKAESDAoEbWFpbhgEIAEoCRIQCghtYWluX2dpYhgFIAEoARIOCgZidWlsZHMYBiABKAUSEgoKYnVpbGRzX2dpYhgHIAEoARIQCghrZXB0X2dpYhgIIAEoARISCgp3b3Jrc3BhY2VzGAkgASgFEhAKCGZyZWVfZ2liGAogASgBEhcKD21vZGVsc19wb29sX2dpYhgLIAEoARIXCg9idWlsZHNfcG9vbF9naWIYDCABKAEiOAoVUmVwbGF5V2ViaG9va1Jlc3BvbnNlEg8KB3dlYmhvb2sYASABKAkSDgoGcXVldWVkGAIgASgFQj1aO2dpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9uZXh1cy92MTtuZXh1c3YxYgZwcm90bzM", [file_workfort_nexus_v1_vm]);
 
 /**
  * CreateVmRequest is the body of POST /v1/vms.
@@ -1040,6 +1040,67 @@ export const SetVmImageRequestSchema: GenMessage<SetVmImageRequest> = /*@__PURE_
   messageDesc(file_workfort_nexus_v1_vm_api, 13);
 
 /**
+ * SetVmOwnerRequest is the body of PUT /v1/vms/{id}/owner; the answer is the Vm.
+ * It corrects the owner of an existing workload. It does not clean a VM for
+ * reuse by another tenant.
+ *
+ * Only the owner changes. The VM keeps its ID, tags, secrets bindings and
+ * placement. The call never transfers attached drives, edits tags or shares, or
+ * grants rights; a caller that wants those makes separate calls.
+ *
+ * Rules for Nexus. A refused transfer changes nothing:
+ *
+ *   - Operators only: the caller needs node:admin. Forwarding by a peer adds no
+ *     rights; the original caller's rights decide.
+ *   - The node that is authoritative for the VM locks it, loads it again by its
+ *     immutable ID, and only then checks expected_owner and the state.
+ *   - Stopped only: a VM that is running or in a transitional state, or that is
+ *     being migrated, is refused with 409.
+ *   - Quota: the VM's charged resources are reserved against the limits of the
+ *     new owner, never the caller's, serialized with creates and other transfers.
+ *     Too much is refused before anything changes. A retry never charges twice.
+ *   - Attachments: the new owner must be able to use every attachment that the
+ *     VM keeps, under its actual binding. A secret bound to the VM stays bound,
+ *     without giving the new owner administration of the raw drive. An attachment
+ *     that can't be resolved or is incompatible, and a restricted share the new
+ *     owner may not attach, are refused, even when host-share-start-check is
+ *     "warn". Narrow the shares first, while the VM is stopped.
+ *   - Audit: the actor, the immutable VM ID, and the old and new owner.
+ *   - Propagation: queueing the change for the cluster (syncVM), or logging that
+ *     it failed, doesn't mean that other nodes have it. Until they do, Nexus
+ *     fences actions that rely on the old owner.
+ *
+ * @generated from message workfort.nexus.v1.SetVmOwnerRequest
+ */
+export type SetVmOwnerRequest = Message<"workfort.nexus.v1.SetVmOwnerRequest"> & {
+  /**
+   * Required: the new owner, one concrete principal. Empty, "*" and "group:..."
+   * are refused with 400.
+   *
+   * @generated from field: string owner = 1;
+   */
+  owner: string;
+
+  /**
+   * Required: the owner that the caller believes the VM has now. Set it to "" for
+   * a VM without an owner; optional, so that "" is sent and differs from absent.
+   * Absent (or null) is refused with 400, never read as "" or as "any owner". A
+   * value other than the stored owner is refused with 409; read the VM again
+   * before another try, also after a lost answer.
+   *
+   * @generated from field: optional string expected_owner = 2;
+   */
+  expectedOwner?: string | undefined;
+};
+
+/**
+ * Describes the message workfort.nexus.v1.SetVmOwnerRequest.
+ * Use `create(SetVmOwnerRequestSchema)` to create a new message.
+ */
+export const SetVmOwnerRequestSchema: GenMessage<SetVmOwnerRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_nexus_v1_vm_api, 14);
+
+/**
  * PatchVmEnvRequest is the body of PATCH /v1/vms/{id}/env. Other variables are
  * kept.
  *
@@ -1062,7 +1123,7 @@ export type PatchVmEnvRequest = Message<"workfort.nexus.v1.PatchVmEnvRequest"> &
  * Use `create(PatchVmEnvRequestSchema)` to create a new message.
  */
 export const PatchVmEnvRequestSchema: GenMessage<PatchVmEnvRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_vm_api, 14);
+  messageDesc(file_workfort_nexus_v1_vm_api, 15);
 
 /**
  * PatchVmSharesRequest is the body of PATCH /v1/vms/{id}/shares. Other shares
@@ -1087,7 +1148,7 @@ export type PatchVmSharesRequest = Message<"workfort.nexus.v1.PatchVmSharesReque
  * Use `create(PatchVmSharesRequestSchema)` to create a new message.
  */
 export const PatchVmSharesRequestSchema: GenMessage<PatchVmSharesRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_vm_api, 15);
+  messageDesc(file_workfort_nexus_v1_vm_api, 16);
 
 /**
  * VmOperationStatus is the answer of VM calls that return no VM.
@@ -1106,7 +1167,7 @@ export type VmOperationStatus = Message<"workfort.nexus.v1.VmOperationStatus"> &
  * Use `create(VmOperationStatusSchema)` to create a new message.
  */
 export const VmOperationStatusSchema: GenMessage<VmOperationStatus> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_vm_api, 16);
+  messageDesc(file_workfort_nexus_v1_vm_api, 17);
 
 /**
  * VmHeartbeat is the answer of POST /v1/vms/{id}/heartbeat.
@@ -1130,7 +1191,7 @@ export type VmHeartbeat = Message<"workfort.nexus.v1.VmHeartbeat"> & {
  * Use `create(VmHeartbeatSchema)` to create a new message.
  */
 export const VmHeartbeatSchema: GenMessage<VmHeartbeat> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_vm_api, 17);
+  messageDesc(file_workfort_nexus_v1_vm_api, 18);
 
 /**
  * RemoteDeviceSelector asks for a device bridged from a client machine.
@@ -1165,7 +1226,7 @@ export type RemoteDeviceSelector = Message<"workfort.nexus.v1.RemoteDeviceSelect
  * Use `create(RemoteDeviceSelectorSchema)` to create a new message.
  */
 export const RemoteDeviceSelectorSchema: GenMessage<RemoteDeviceSelector> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_vm_api, 18);
+  messageDesc(file_workfort_nexus_v1_vm_api, 19);
 
 /**
  * RemoteDevice is a bridged device. It is connected to one node of the Nexus
@@ -1230,7 +1291,7 @@ export type RemoteDevice = Message<"workfort.nexus.v1.RemoteDevice"> & {
  * Use `create(RemoteDeviceSchema)` to create a new message.
  */
 export const RemoteDeviceSchema: GenMessage<RemoteDevice> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_vm_api, 19);
+  messageDesc(file_workfort_nexus_v1_vm_api, 20);
 
 /**
  * RemoteDeviceList is the answer of GET /v1/remote-devices: the connected
@@ -1268,7 +1329,7 @@ export type RemoteDeviceList = Message<"workfort.nexus.v1.RemoteDeviceList"> & {
  * Use `create(RemoteDeviceListSchema)` to create a new message.
  */
 export const RemoteDeviceListSchema: GenMessage<RemoteDeviceList> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_vm_api, 20);
+  messageDesc(file_workfort_nexus_v1_vm_api, 21);
 
 /**
  * RemoteDeviceLease is the use of a device by one VM or job. It is the answer
@@ -1396,7 +1457,7 @@ export type RemoteDeviceLease = Message<"workfort.nexus.v1.RemoteDeviceLease"> &
  * Use `create(RemoteDeviceLeaseSchema)` to create a new message.
  */
 export const RemoteDeviceLeaseSchema: GenMessage<RemoteDeviceLease> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_vm_api, 21);
+  messageDesc(file_workfort_nexus_v1_vm_api, 22);
 
 /**
  * RemoteDeviceStreamClose is why a connection to a leased device ended.
@@ -1431,7 +1492,7 @@ export type RemoteDeviceStreamClose = Message<"workfort.nexus.v1.RemoteDeviceStr
  * Use `create(RemoteDeviceStreamCloseSchema)` to create a new message.
  */
 export const RemoteDeviceStreamCloseSchema: GenMessage<RemoteDeviceStreamClose> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_vm_api, 22);
+  messageDesc(file_workfort_nexus_v1_vm_api, 23);
 
 /**
  * LeaseRemoteDeviceRequest is the body of POST /v1/remote-devices/{id}/lease.
@@ -1476,7 +1537,7 @@ export type LeaseRemoteDeviceRequest = Message<"workfort.nexus.v1.LeaseRemoteDev
  * Use `create(LeaseRemoteDeviceRequestSchema)` to create a new message.
  */
 export const LeaseRemoteDeviceRequestSchema: GenMessage<LeaseRemoteDeviceRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_vm_api, 23);
+  messageDesc(file_workfort_nexus_v1_vm_api, 24);
 
 /**
  * ExtendRemoteDeviceLeaseRequest is the body of PATCH
@@ -1517,7 +1578,7 @@ export type ExtendRemoteDeviceLeaseRequest = Message<"workfort.nexus.v1.ExtendRe
  * Use `create(ExtendRemoteDeviceLeaseRequestSchema)` to create a new message.
  */
 export const ExtendRemoteDeviceLeaseRequestSchema: GenMessage<ExtendRemoteDeviceLeaseRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_vm_api, 24);
+  messageDesc(file_workfort_nexus_v1_vm_api, 25);
 
 /**
  * CreateDriveRequest is the body of POST /v1/drives.
@@ -1568,7 +1629,7 @@ export type CreateDriveRequest = Message<"workfort.nexus.v1.CreateDriveRequest">
  * Use `create(CreateDriveRequestSchema)` to create a new message.
  */
 export const CreateDriveRequestSchema: GenMessage<CreateDriveRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_vm_api, 25);
+  messageDesc(file_workfort_nexus_v1_vm_api, 26);
 
 /**
  * CloneDriveRequest is the body of POST /v1/drives/clone.
@@ -1620,7 +1681,7 @@ export type CloneDriveRequest = Message<"workfort.nexus.v1.CloneDriveRequest"> &
  * Use `create(CloneDriveRequestSchema)` to create a new message.
  */
 export const CloneDriveRequestSchema: GenMessage<CloneDriveRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_vm_api, 26);
+  messageDesc(file_workfort_nexus_v1_vm_api, 27);
 
 /**
  * AttachDriveRequest is the body of POST /v1/drives/{id}/attach. Detach takes
@@ -1645,7 +1706,7 @@ export type AttachDriveRequest = Message<"workfort.nexus.v1.AttachDriveRequest">
  * Use `create(AttachDriveRequestSchema)` to create a new message.
  */
 export const AttachDriveRequestSchema: GenMessage<AttachDriveRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_vm_api, 27);
+  messageDesc(file_workfort_nexus_v1_vm_api, 28);
 
 /**
  * Drive is the answer of the drive calls.
@@ -1762,7 +1823,7 @@ export type Drive = Message<"workfort.nexus.v1.Drive"> & {
  * Use `create(DriveSchema)` to create a new message.
  */
 export const DriveSchema: GenMessage<Drive> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_vm_api, 28);
+  messageDesc(file_workfort_nexus_v1_vm_api, 29);
 
 /**
  * DriveAttachment is a VM a drive is attached to.
@@ -1786,7 +1847,7 @@ export type DriveAttachment = Message<"workfort.nexus.v1.DriveAttachment"> & {
  * Use `create(DriveAttachmentSchema)` to create a new message.
  */
 export const DriveAttachmentSchema: GenMessage<DriveAttachment> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_vm_api, 29);
+  messageDesc(file_workfort_nexus_v1_vm_api, 30);
 
 /**
  * ListImagesResponse is the answer of GET /v1/images.
@@ -1805,7 +1866,7 @@ export type ListImagesResponse = Message<"workfort.nexus.v1.ListImagesResponse">
  * Use `create(ListImagesResponseSchema)` to create a new message.
  */
 export const ListImagesResponseSchema: GenMessage<ListImagesResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_vm_api, 30);
+  messageDesc(file_workfort_nexus_v1_vm_api, 31);
 
 /**
  * NodeImage is an image a node has.
@@ -1839,7 +1900,7 @@ export type NodeImage = Message<"workfort.nexus.v1.NodeImage"> & {
  * Use `create(NodeImageSchema)` to create a new message.
  */
 export const NodeImageSchema: GenMessage<NodeImage> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_vm_api, 31);
+  messageDesc(file_workfort_nexus_v1_vm_api, 32);
 
 /**
  * ListPeersResponse is the answer of GET /v1/peers.
@@ -1870,7 +1931,7 @@ export type ListPeersResponse = Message<"workfort.nexus.v1.ListPeersResponse"> &
  * Use `create(ListPeersResponseSchema)` to create a new message.
  */
 export const ListPeersResponseSchema: GenMessage<ListPeersResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_vm_api, 32);
+  messageDesc(file_workfort_nexus_v1_vm_api, 33);
 
 /**
  * NodePeer is another node and what its queue does.
@@ -1959,7 +2020,7 @@ export type NodePeer = Message<"workfort.nexus.v1.NodePeer"> & {
  * Use `create(NodePeerSchema)` to create a new message.
  */
 export const NodePeerSchema: GenMessage<NodePeer> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_vm_api, 33);
+  messageDesc(file_workfort_nexus_v1_vm_api, 34);
 
 /**
  * NodeMemoryClaims is how a node's memory is claimed by jobs, in GiB.
@@ -2039,7 +2100,7 @@ export type NodeMemoryClaims = Message<"workfort.nexus.v1.NodeMemoryClaims"> & {
  * Use `create(NodeMemoryClaimsSchema)` to create a new message.
  */
 export const NodeMemoryClaimsSchema: GenMessage<NodeMemoryClaims> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_vm_api, 34);
+  messageDesc(file_workfort_nexus_v1_vm_api, 35);
 
 /**
  * ReplayWebhookResponse is the answer (202) of POST
@@ -2068,5 +2129,5 @@ export type ReplayWebhookResponse = Message<"workfort.nexus.v1.ReplayWebhookResp
  * Use `create(ReplayWebhookResponseSchema)` to create a new message.
  */
 export const ReplayWebhookResponseSchema: GenMessage<ReplayWebhookResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_nexus_v1_vm_api, 35);
+  messageDesc(file_workfort_nexus_v1_vm_api, 36);
 
