@@ -22,6 +22,61 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// AgentAccessState says whether an agent may act. See "Agent access" at the top.
+type AgentAccessState int32
+
+const (
+	// Unknown, or left out by an older Hive. Denies: never treat it as active, and
+	// never fall back to service auth.
+	AgentAccessState_AGENT_ACCESS_STATE_UNSPECIFIED AgentAccessState = 0
+	// Explicitly authorized for access.
+	AgentAccessState_AGENT_ACCESS_STATE_ACTIVE AgentAccessState = 1
+	// Explicitly quarantined or disabled. Only an authorized
+	// SetAgentAccessRequest ends it, never switching the agent on.
+	AgentAccessState_AGENT_ACCESS_STATE_DISABLED AgentAccessState = 2
+)
+
+// Enum value maps for AgentAccessState.
+var (
+	AgentAccessState_name = map[int32]string{
+		0: "AGENT_ACCESS_STATE_UNSPECIFIED",
+		1: "AGENT_ACCESS_STATE_ACTIVE",
+		2: "AGENT_ACCESS_STATE_DISABLED",
+	}
+	AgentAccessState_value = map[string]int32{
+		"AGENT_ACCESS_STATE_UNSPECIFIED": 0,
+		"AGENT_ACCESS_STATE_ACTIVE":      1,
+		"AGENT_ACCESS_STATE_DISABLED":    2,
+	}
+)
+
+func (x AgentAccessState) Enum() *AgentAccessState {
+	p := new(AgentAccessState)
+	*p = x
+	return p
+}
+
+func (x AgentAccessState) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AgentAccessState) Descriptor() protoreflect.EnumDescriptor {
+	return file_workfort_hive_v1_agent_api_proto_enumTypes[0].Descriptor()
+}
+
+func (AgentAccessState) Type() protoreflect.EnumType {
+	return &file_workfort_hive_v1_agent_api_proto_enumTypes[0]
+}
+
+func (x AgentAccessState) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use AgentAccessState.Descriptor instead.
+func (AgentAccessState) EnumDescriptor() ([]byte, []int) {
+	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{0}
+}
+
 // AgentRecord is the answer of GET /v1/agents/{id}, GET /v1/agents/me and
 // POST /v1/agents/claim, and an entry of GET /v1/agents.
 type AgentRecord struct {
@@ -48,7 +103,10 @@ type AgentRecord struct {
 	// Absent when Hive is too old to switch agents.
 	Switch *AgentSwitchState `protobuf:"bytes,16,opt,name=switch,json=Switch,proto3" json:"switch,omitempty"`
 	// Only sent by GET /v1/agents/{id}.
-	Roles         []*AgentRoleAssignment `protobuf:"bytes,17,rep,name=roles,proto3" json:"roles,omitempty"`
+	Roles []*AgentRoleAssignment `protobuf:"bytes,17,rep,name=roles,proto3" json:"roles,omitempty"`
+	// Whether the agent may act; independent of switch and of the lease. Missing
+	// from an older Hive, which means unknown and not active.
+	AccessState   AgentAccessState `protobuf:"varint,18,opt,name=access_state,json=accessState,proto3,enum=workfort.hive.v1.AgentAccessState" json:"access_state,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -202,7 +260,15 @@ func (x *AgentRecord) GetRoles() []*AgentRoleAssignment {
 	return nil
 }
 
-// AgentSwitchState says whether an agent is switched on.
+func (x *AgentRecord) GetAccessState() AgentAccessState {
+	if x != nil {
+		return x.AccessState
+	}
+	return AgentAccessState_AGENT_ACCESS_STATE_UNSPECIFIED
+}
+
+// AgentSwitchState says whether an agent is switched on. It says nothing about
+// access: see AgentAccessState.
 type AgentSwitchState struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Wanted state; leave the agent alone while it is false.
@@ -291,6 +357,144 @@ func (x *AgentSwitchState) GetChangedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+// SetAgentAccessRequest is the body of PUT /v1/agents/{id}/access. Enabling and
+// disabling both need explicit authorization. See "Agent access" at the top.
+type SetAgentAccessRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required: AGENT_ACCESS_STATE_ACTIVE or AGENT_ACCESS_STATE_DISABLED. Hive
+	// refuses a missing, unspecified or unknown value with 400 and changes
+	// nothing. The Go and TypeScript wire helpers read an unknown name as
+	// unspecified and keep an unknown number, so check for the two allowed values.
+	AccessState AgentAccessState `protobuf:"varint,1,opt,name=access_state,json=accessState,proto3,enum=workfort.hive.v1.AgentAccessState" json:"access_state,omitempty"`
+	// Optional reason of the operator, recorded in the audit log.
+	Reason        string `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetAgentAccessRequest) Reset() {
+	*x = SetAgentAccessRequest{}
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetAgentAccessRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetAgentAccessRequest) ProtoMessage() {}
+
+func (x *SetAgentAccessRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetAgentAccessRequest.ProtoReflect.Descriptor instead.
+func (*SetAgentAccessRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *SetAgentAccessRequest) GetAccessState() AgentAccessState {
+	if x != nil {
+		return x.AccessState
+	}
+	return AgentAccessState_AGENT_ACCESS_STATE_UNSPECIFIED
+}
+
+func (x *SetAgentAccessRequest) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+// SetAgentAccessResponse is its answer: the access state after the change.
+type SetAgentAccessResponse struct {
+	state       protoimpl.MessageState `protogen:"open.v1"`
+	AgentId     string                 `protobuf:"bytes,1,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
+	AccessState AgentAccessState       `protobuf:"varint,2,opt,name=access_state,json=accessState,proto3,enum=workfort.hive.v1.AgentAccessState" json:"access_state,omitempty"`
+	Reason      string                 `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
+	// Who made the change, from the authenticated request context. Never taken
+	// from the caller's body.
+	ChangedBy     string                 `protobuf:"bytes,4,opt,name=changed_by,json=changedBy,proto3" json:"changed_by,omitempty"`
+	ChangedAt     *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=changed_at,json=changedAt,proto3" json:"changed_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetAgentAccessResponse) Reset() {
+	*x = SetAgentAccessResponse{}
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetAgentAccessResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetAgentAccessResponse) ProtoMessage() {}
+
+func (x *SetAgentAccessResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetAgentAccessResponse.ProtoReflect.Descriptor instead.
+func (*SetAgentAccessResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *SetAgentAccessResponse) GetAgentId() string {
+	if x != nil {
+		return x.AgentId
+	}
+	return ""
+}
+
+func (x *SetAgentAccessResponse) GetAccessState() AgentAccessState {
+	if x != nil {
+		return x.AccessState
+	}
+	return AgentAccessState_AGENT_ACCESS_STATE_UNSPECIFIED
+}
+
+func (x *SetAgentAccessResponse) GetReason() string {
+	if x != nil {
+		return x.Reason
+	}
+	return ""
+}
+
+func (x *SetAgentAccessResponse) GetChangedBy() string {
+	if x != nil {
+		return x.ChangedBy
+	}
+	return ""
+}
+
+func (x *SetAgentAccessResponse) GetChangedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ChangedAt
+	}
+	return nil
+}
+
 // AgentRoleAssignment links an agent to a role.
 type AgentRoleAssignment struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -303,7 +507,7 @@ type AgentRoleAssignment struct {
 
 func (x *AgentRoleAssignment) Reset() {
 	*x = AgentRoleAssignment{}
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[2]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -315,7 +519,7 @@ func (x *AgentRoleAssignment) String() string {
 func (*AgentRoleAssignment) ProtoMessage() {}
 
 func (x *AgentRoleAssignment) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[2]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -328,7 +532,7 @@ func (x *AgentRoleAssignment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentRoleAssignment.ProtoReflect.Descriptor instead.
 func (*AgentRoleAssignment) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{2}
+	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *AgentRoleAssignment) GetAgentId() string {
@@ -363,7 +567,7 @@ type ListAgentsResponse struct {
 
 func (x *ListAgentsResponse) Reset() {
 	*x = ListAgentsResponse{}
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[3]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -375,7 +579,7 @@ func (x *ListAgentsResponse) String() string {
 func (*ListAgentsResponse) ProtoMessage() {}
 
 func (x *ListAgentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[3]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -388,7 +592,7 @@ func (x *ListAgentsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAgentsResponse.ProtoReflect.Descriptor instead.
 func (*ListAgentsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{3}
+	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *ListAgentsResponse) GetAgents() []*AgentRecord {
@@ -422,7 +626,7 @@ type RoleRecord struct {
 
 func (x *RoleRecord) Reset() {
 	*x = RoleRecord{}
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[4]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -434,7 +638,7 @@ func (x *RoleRecord) String() string {
 func (*RoleRecord) ProtoMessage() {}
 
 func (x *RoleRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[4]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -447,7 +651,7 @@ func (x *RoleRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RoleRecord.ProtoReflect.Descriptor instead.
 func (*RoleRecord) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{4}
+	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *RoleRecord) GetId() string {
@@ -540,7 +744,7 @@ type ClaimAgentRequest struct {
 
 func (x *ClaimAgentRequest) Reset() {
 	*x = ClaimAgentRequest{}
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[5]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -552,7 +756,7 @@ func (x *ClaimAgentRequest) String() string {
 func (*ClaimAgentRequest) ProtoMessage() {}
 
 func (x *ClaimAgentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[5]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -565,7 +769,7 @@ func (x *ClaimAgentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ClaimAgentRequest.ProtoReflect.Descriptor instead.
 func (*ClaimAgentRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{5}
+	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *ClaimAgentRequest) GetRole() string {
@@ -607,7 +811,7 @@ type ReleaseAgentRequest struct {
 
 func (x *ReleaseAgentRequest) Reset() {
 	*x = ReleaseAgentRequest{}
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[6]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -619,7 +823,7 @@ func (x *ReleaseAgentRequest) String() string {
 func (*ReleaseAgentRequest) ProtoMessage() {}
 
 func (x *ReleaseAgentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[6]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -632,7 +836,7 @@ func (x *ReleaseAgentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReleaseAgentRequest.ProtoReflect.Descriptor instead.
 func (*ReleaseAgentRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{6}
+	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *ReleaseAgentRequest) GetWorkflowId() string {
@@ -655,7 +859,7 @@ type RenewAgentLeaseRequest struct {
 
 func (x *RenewAgentLeaseRequest) Reset() {
 	*x = RenewAgentLeaseRequest{}
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[7]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -667,7 +871,7 @@ func (x *RenewAgentLeaseRequest) String() string {
 func (*RenewAgentLeaseRequest) ProtoMessage() {}
 
 func (x *RenewAgentLeaseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[7]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -680,7 +884,7 @@ func (x *RenewAgentLeaseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RenewAgentLeaseRequest.ProtoReflect.Descriptor instead.
 func (*RenewAgentLeaseRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{7}
+	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *RenewAgentLeaseRequest) GetWorkflowId() string {
@@ -716,7 +920,7 @@ type ReportAppliedProfileRequest struct {
 
 func (x *ReportAppliedProfileRequest) Reset() {
 	*x = ReportAppliedProfileRequest{}
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[8]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -728,7 +932,7 @@ func (x *ReportAppliedProfileRequest) String() string {
 func (*ReportAppliedProfileRequest) ProtoMessage() {}
 
 func (x *ReportAppliedProfileRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[8]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -741,7 +945,7 @@ func (x *ReportAppliedProfileRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReportAppliedProfileRequest.ProtoReflect.Descriptor instead.
 func (*ReportAppliedProfileRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{8}
+	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *ReportAppliedProfileRequest) GetAppliedProfileRevision() uint32 {
@@ -797,7 +1001,7 @@ type AppliedProfileStatus struct {
 
 func (x *AppliedProfileStatus) Reset() {
 	*x = AppliedProfileStatus{}
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[9]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -809,7 +1013,7 @@ func (x *AppliedProfileStatus) String() string {
 func (*AppliedProfileStatus) ProtoMessage() {}
 
 func (x *AppliedProfileStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[9]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -822,7 +1026,7 @@ func (x *AppliedProfileStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AppliedProfileStatus.ProtoReflect.Descriptor instead.
 func (*AppliedProfileStatus) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{9}
+	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *AppliedProfileStatus) GetAgentId() string {
@@ -899,7 +1103,7 @@ type PutHandoffRequest struct {
 
 func (x *PutHandoffRequest) Reset() {
 	*x = PutHandoffRequest{}
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[10]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -911,7 +1115,7 @@ func (x *PutHandoffRequest) String() string {
 func (*PutHandoffRequest) ProtoMessage() {}
 
 func (x *PutHandoffRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[10]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -924,7 +1128,7 @@ func (x *PutHandoffRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PutHandoffRequest.ProtoReflect.Descriptor instead.
 func (*PutHandoffRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{10}
+	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *PutHandoffRequest) GetContent() string {
@@ -961,7 +1165,7 @@ type AgentHandoff struct {
 
 func (x *AgentHandoff) Reset() {
 	*x = AgentHandoff{}
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[11]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -973,7 +1177,7 @@ func (x *AgentHandoff) String() string {
 func (*AgentHandoff) ProtoMessage() {}
 
 func (x *AgentHandoff) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[11]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -986,7 +1190,7 @@ func (x *AgentHandoff) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AgentHandoff.ProtoReflect.Descriptor instead.
 func (*AgentHandoff) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{11}
+	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *AgentHandoff) GetAgentId() string {
@@ -1020,7 +1224,8 @@ func (x *AgentHandoff) GetNoteVersion() string {
 // PrincipalDirectory is the answer of GET /v1/directory/principals.
 type PrincipalDirectory struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Opaque version of this list; also the ETag header.
+	// Opaque version of this list; also the ETag header. Every change of an
+	// agent_access_state changes it.
 	Etag string `protobuf:"bytes,1,opt,name=etag,proto3" json:"etag,omitempty"`
 	// Users first, then agents, each ordered by username.
 	Principals    []*DirectoryPrincipal `protobuf:"bytes,2,rep,name=principals,proto3" json:"principals,omitempty"`
@@ -1030,7 +1235,7 @@ type PrincipalDirectory struct {
 
 func (x *PrincipalDirectory) Reset() {
 	*x = PrincipalDirectory{}
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[12]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1042,7 +1247,7 @@ func (x *PrincipalDirectory) String() string {
 func (*PrincipalDirectory) ProtoMessage() {}
 
 func (x *PrincipalDirectory) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[12]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1055,7 +1260,7 @@ func (x *PrincipalDirectory) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PrincipalDirectory.ProtoReflect.Descriptor instead.
 func (*PrincipalDirectory) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{12}
+	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *PrincipalDirectory) GetEtag() string {
@@ -1085,15 +1290,22 @@ type DirectoryPrincipal struct {
 	// Sorted slugs of its teams.
 	Teams []string `protobuf:"bytes,5,rep,name=teams,proto3" json:"teams,omitempty"`
 	// Primary team; agents only.
-	TeamId        string `protobuf:"bytes,6,opt,name=team_id,json=teamId,proto3" json:"team_id,omitempty"`
-	IsLead        bool   `protobuf:"varint,7,opt,name=is_lead,json=isLead,proto3" json:"is_lead,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	TeamId string `protobuf:"bytes,6,opt,name=team_id,json=teamId,proto3" json:"team_id,omitempty"`
+	IsLead bool   `protobuf:"varint,7,opt,name=is_lead,json=isLead,proto3" json:"is_lead,omitempty"`
+	// Whether the agent named by principal may act. Agents only: a user leaves it
+	// out, which says nothing about the user. For an agent only an explicit
+	// AGENT_ACCESS_STATE_ACTIVE in a fresh directory allows; everything else,
+	// also a missing principal, denies and is no fallback to service auth. The
+	// field doesn't widen who is listed: Hive doesn't add disabled agents to a
+	// caller's directory just to show their state.
+	AgentAccessState AgentAccessState `protobuf:"varint,8,opt,name=agent_access_state,json=agentAccessState,proto3,enum=workfort.hive.v1.AgentAccessState" json:"agent_access_state,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *DirectoryPrincipal) Reset() {
 	*x = DirectoryPrincipal{}
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[13]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1105,7 +1317,7 @@ func (x *DirectoryPrincipal) String() string {
 func (*DirectoryPrincipal) ProtoMessage() {}
 
 func (x *DirectoryPrincipal) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[13]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1118,7 +1330,7 @@ func (x *DirectoryPrincipal) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DirectoryPrincipal.ProtoReflect.Descriptor instead.
 func (*DirectoryPrincipal) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{13}
+	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *DirectoryPrincipal) GetKind() string {
@@ -1170,6 +1382,13 @@ func (x *DirectoryPrincipal) GetIsLead() bool {
 	return false
 }
 
+func (x *DirectoryPrincipal) GetAgentAccessState() AgentAccessState {
+	if x != nil {
+		return x.AgentAccessState
+	}
+	return AgentAccessState_AGENT_ACCESS_STATE_UNSPECIFIED
+}
+
 // CreateApiKeyRequest is the body of POST /v1/api-keys.
 type CreateApiKeyRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1187,7 +1406,7 @@ type CreateApiKeyRequest struct {
 
 func (x *CreateApiKeyRequest) Reset() {
 	*x = CreateApiKeyRequest{}
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[14]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1199,7 +1418,7 @@ func (x *CreateApiKeyRequest) String() string {
 func (*CreateApiKeyRequest) ProtoMessage() {}
 
 func (x *CreateApiKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[14]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1212,7 +1431,7 @@ func (x *CreateApiKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateApiKeyRequest.ProtoReflect.Descriptor instead.
 func (*CreateApiKeyRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{14}
+	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *CreateApiKeyRequest) GetName() string {
@@ -1269,7 +1488,7 @@ type ApiKey struct {
 
 func (x *ApiKey) Reset() {
 	*x = ApiKey{}
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[15]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1281,7 +1500,7 @@ func (x *ApiKey) String() string {
 func (*ApiKey) ProtoMessage() {}
 
 func (x *ApiKey) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[15]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1294,7 +1513,7 @@ func (x *ApiKey) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApiKey.ProtoReflect.Descriptor instead.
 func (*ApiKey) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{15}
+	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *ApiKey) GetId() string {
@@ -1380,7 +1599,7 @@ type CreateApiKeyResponse struct {
 
 func (x *CreateApiKeyResponse) Reset() {
 	*x = CreateApiKeyResponse{}
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[16]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1392,7 +1611,7 @@ func (x *CreateApiKeyResponse) String() string {
 func (*CreateApiKeyResponse) ProtoMessage() {}
 
 func (x *CreateApiKeyResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[16]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1405,7 +1624,7 @@ func (x *CreateApiKeyResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateApiKeyResponse.ProtoReflect.Descriptor instead.
 func (*CreateApiKeyResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{16}
+	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *CreateApiKeyResponse) GetId() string {
@@ -1489,7 +1708,7 @@ type ListApiKeysResponse struct {
 
 func (x *ListApiKeysResponse) Reset() {
 	*x = ListApiKeysResponse{}
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[17]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1501,7 +1720,7 @@ func (x *ListApiKeysResponse) String() string {
 func (*ListApiKeysResponse) ProtoMessage() {}
 
 func (x *ListApiKeysResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[17]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1514,7 +1733,7 @@ func (x *ListApiKeysResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListApiKeysResponse.ProtoReflect.Descriptor instead.
 func (*ListApiKeysResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{17}
+	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *ListApiKeysResponse) GetKeys() []*ApiKey {
@@ -1539,7 +1758,7 @@ type CheckAuthzRequest struct {
 
 func (x *CheckAuthzRequest) Reset() {
 	*x = CheckAuthzRequest{}
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[18]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1551,7 +1770,7 @@ func (x *CheckAuthzRequest) String() string {
 func (*CheckAuthzRequest) ProtoMessage() {}
 
 func (x *CheckAuthzRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[18]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1564,7 +1783,7 @@ func (x *CheckAuthzRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckAuthzRequest.ProtoReflect.Descriptor instead.
 func (*CheckAuthzRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{18}
+	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *CheckAuthzRequest) GetCapability() string {
@@ -1605,7 +1824,7 @@ type AuthzResource struct {
 
 func (x *AuthzResource) Reset() {
 	*x = AuthzResource{}
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[19]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1617,7 +1836,7 @@ func (x *AuthzResource) String() string {
 func (*AuthzResource) ProtoMessage() {}
 
 func (x *AuthzResource) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[19]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1630,7 +1849,7 @@ func (x *AuthzResource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthzResource.ProtoReflect.Descriptor instead.
 func (*AuthzResource) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{19}
+	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *AuthzResource) GetType() string {
@@ -1680,7 +1899,7 @@ type CheckAuthzResponse struct {
 
 func (x *CheckAuthzResponse) Reset() {
 	*x = CheckAuthzResponse{}
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[20]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1692,7 +1911,7 @@ func (x *CheckAuthzResponse) String() string {
 func (*CheckAuthzResponse) ProtoMessage() {}
 
 func (x *CheckAuthzResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[20]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1705,7 +1924,7 @@ func (x *CheckAuthzResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckAuthzResponse.ProtoReflect.Descriptor instead.
 func (*CheckAuthzResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{20}
+	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *CheckAuthzResponse) GetAllowed() bool {
@@ -1726,7 +1945,7 @@ var File_workfort_hive_v1_agent_api_proto protoreflect.FileDescriptor
 
 const file_workfort_hive_v1_agent_api_proto_rawDesc = "" +
 	"\n" +
-	" workfort/hive/v1/agent_api.proto\x12\x10workfort.hive.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x9b\x05\n" +
+	" workfort/hive/v1/agent_api.proto\x12\x10workfort.hive.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe2\x05\n" +
 	"\vAgentRecord\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02ID\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04Name\x12\x17\n" +
@@ -1747,7 +1966,8 @@ const file_workfort_hive_v1_agent_api_proto_rawDesc = "" +
 	"\n" +
 	"updated_at\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\tUpdatedAt\x12:\n" +
 	"\x06switch\x18\x10 \x01(\v2\".workfort.hive.v1.AgentSwitchStateR\x06Switch\x12;\n" +
-	"\x05roles\x18\x11 \x03(\v2%.workfort.hive.v1.AgentRoleAssignmentR\x05roles\"\xc2\x01\n" +
+	"\x05roles\x18\x11 \x03(\v2%.workfort.hive.v1.AgentRoleAssignmentR\x05roles\x12E\n" +
+	"\faccess_state\x18\x12 \x01(\x0e2\".workfort.hive.v1.AgentAccessStateR\vaccessState\"\xc2\x01\n" +
 	"\x10AgentSwitchState\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12\x12\n" +
 	"\x04step\x18\x02 \x01(\tR\x04step\x12\x10\n" +
@@ -1756,7 +1976,18 @@ const file_workfort_hive_v1_agent_api_proto_rawDesc = "" +
 	"\n" +
 	"changed_by\x18\x05 \x01(\tR\tchangedBy\x129\n" +
 	"\n" +
-	"changed_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tchangedAt\"e\n" +
+	"changed_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tchangedAt\"v\n" +
+	"\x15SetAgentAccessRequest\x12E\n" +
+	"\faccess_state\x18\x01 \x01(\x0e2\".workfort.hive.v1.AgentAccessStateR\vaccessState\x12\x16\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\"\xec\x01\n" +
+	"\x16SetAgentAccessResponse\x12\x19\n" +
+	"\bagent_id\x18\x01 \x01(\tR\aagentId\x12E\n" +
+	"\faccess_state\x18\x02 \x01(\x0e2\".workfort.hive.v1.AgentAccessStateR\vaccessState\x12\x16\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason\x12\x1d\n" +
+	"\n" +
+	"changed_by\x18\x04 \x01(\tR\tchangedBy\x129\n" +
+	"\n" +
+	"changed_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tchangedAt\"e\n" +
 	"\x13AgentRoleAssignment\x12\x19\n" +
 	"\bagent_id\x18\x01 \x01(\tR\aAgentID\x12\x17\n" +
 	"\arole_id\x18\x02 \x01(\tR\x06RoleID\x12\x1a\n" +
@@ -1823,7 +2054,7 @@ const file_workfort_hive_v1_agent_api_proto_rawDesc = "" +
 	"\x04etag\x18\x01 \x01(\tR\x04etag\x12D\n" +
 	"\n" +
 	"principals\x18\x02 \x03(\v2$.workfort.hive.v1.DirectoryPrincipalR\n" +
-	"principals\"\xcd\x01\n" +
+	"principals\"\x9f\x02\n" +
 	"\x12DirectoryPrincipal\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x1c\n" +
 	"\tprincipal\x18\x02 \x01(\tR\tprincipal\x12\x1a\n" +
@@ -1831,7 +2062,8 @@ const file_workfort_hive_v1_agent_api_proto_rawDesc = "" +
 	"\fdisplay_name\x18\x04 \x01(\tR\vdisplayName\x12\x14\n" +
 	"\x05teams\x18\x05 \x03(\tR\x05teams\x12\x17\n" +
 	"\ateam_id\x18\x06 \x01(\tR\x06teamId\x12\x17\n" +
-	"\ais_lead\x18\a \x01(\bR\x06isLead\"\xb4\x01\n" +
+	"\ais_lead\x18\a \x01(\bR\x06isLead\x12P\n" +
+	"\x12agent_access_state\x18\b \x01(\x0e2\".workfort.hive.v1.AgentAccessStateR\x10agentAccessState\"\xb4\x01\n" +
 	"\x13CreateApiKeyRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1c\n" +
 	"\tprincipal\x18\x02 \x01(\tR\tprincipal\x12\x16\n" +
@@ -1887,7 +2119,11 @@ const file_workfort_hive_v1_agent_api_proto_rawDesc = "" +
 	"\x04team\x18\x05 \x01(\tR\x04team\"F\n" +
 	"\x12CheckAuthzResponse\x12\x18\n" +
 	"\aallowed\x18\x01 \x01(\bR\aallowed\x12\x16\n" +
-	"\x06reason\x18\x02 \x01(\tR\x06reasonB;Z9github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1b\x06proto3"
+	"\x06reason\x18\x02 \x01(\tR\x06reason*v\n" +
+	"\x10AgentAccessState\x12\"\n" +
+	"\x1eAGENT_ACCESS_STATE_UNSPECIFIED\x10\x00\x12\x1d\n" +
+	"\x19AGENT_ACCESS_STATE_ACTIVE\x10\x01\x12\x1f\n" +
+	"\x1bAGENT_ACCESS_STATE_DISABLED\x10\x02B;Z9github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1b\x06proto3"
 
 var (
 	file_workfort_hive_v1_agent_api_proto_rawDescOnce sync.Once
@@ -1901,60 +2137,69 @@ func file_workfort_hive_v1_agent_api_proto_rawDescGZIP() []byte {
 	return file_workfort_hive_v1_agent_api_proto_rawDescData
 }
 
-var file_workfort_hive_v1_agent_api_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
+var file_workfort_hive_v1_agent_api_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
+var file_workfort_hive_v1_agent_api_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
 var file_workfort_hive_v1_agent_api_proto_goTypes = []any{
-	(*AgentRecord)(nil),                 // 0: workfort.hive.v1.AgentRecord
-	(*AgentSwitchState)(nil),            // 1: workfort.hive.v1.AgentSwitchState
-	(*AgentRoleAssignment)(nil),         // 2: workfort.hive.v1.AgentRoleAssignment
-	(*ListAgentsResponse)(nil),          // 3: workfort.hive.v1.ListAgentsResponse
-	(*RoleRecord)(nil),                  // 4: workfort.hive.v1.RoleRecord
-	(*ClaimAgentRequest)(nil),           // 5: workfort.hive.v1.ClaimAgentRequest
-	(*ReleaseAgentRequest)(nil),         // 6: workfort.hive.v1.ReleaseAgentRequest
-	(*RenewAgentLeaseRequest)(nil),      // 7: workfort.hive.v1.RenewAgentLeaseRequest
-	(*ReportAppliedProfileRequest)(nil), // 8: workfort.hive.v1.ReportAppliedProfileRequest
-	(*AppliedProfileStatus)(nil),        // 9: workfort.hive.v1.AppliedProfileStatus
-	(*PutHandoffRequest)(nil),           // 10: workfort.hive.v1.PutHandoffRequest
-	(*AgentHandoff)(nil),                // 11: workfort.hive.v1.AgentHandoff
-	(*PrincipalDirectory)(nil),          // 12: workfort.hive.v1.PrincipalDirectory
-	(*DirectoryPrincipal)(nil),          // 13: workfort.hive.v1.DirectoryPrincipal
-	(*CreateApiKeyRequest)(nil),         // 14: workfort.hive.v1.CreateApiKeyRequest
-	(*ApiKey)(nil),                      // 15: workfort.hive.v1.ApiKey
-	(*CreateApiKeyResponse)(nil),        // 16: workfort.hive.v1.CreateApiKeyResponse
-	(*ListApiKeysResponse)(nil),         // 17: workfort.hive.v1.ListApiKeysResponse
-	(*CheckAuthzRequest)(nil),           // 18: workfort.hive.v1.CheckAuthzRequest
-	(*AuthzResource)(nil),               // 19: workfort.hive.v1.AuthzResource
-	(*CheckAuthzResponse)(nil),          // 20: workfort.hive.v1.CheckAuthzResponse
-	(*timestamppb.Timestamp)(nil),       // 21: google.protobuf.Timestamp
+	(AgentAccessState)(0),               // 0: workfort.hive.v1.AgentAccessState
+	(*AgentRecord)(nil),                 // 1: workfort.hive.v1.AgentRecord
+	(*AgentSwitchState)(nil),            // 2: workfort.hive.v1.AgentSwitchState
+	(*SetAgentAccessRequest)(nil),       // 3: workfort.hive.v1.SetAgentAccessRequest
+	(*SetAgentAccessResponse)(nil),      // 4: workfort.hive.v1.SetAgentAccessResponse
+	(*AgentRoleAssignment)(nil),         // 5: workfort.hive.v1.AgentRoleAssignment
+	(*ListAgentsResponse)(nil),          // 6: workfort.hive.v1.ListAgentsResponse
+	(*RoleRecord)(nil),                  // 7: workfort.hive.v1.RoleRecord
+	(*ClaimAgentRequest)(nil),           // 8: workfort.hive.v1.ClaimAgentRequest
+	(*ReleaseAgentRequest)(nil),         // 9: workfort.hive.v1.ReleaseAgentRequest
+	(*RenewAgentLeaseRequest)(nil),      // 10: workfort.hive.v1.RenewAgentLeaseRequest
+	(*ReportAppliedProfileRequest)(nil), // 11: workfort.hive.v1.ReportAppliedProfileRequest
+	(*AppliedProfileStatus)(nil),        // 12: workfort.hive.v1.AppliedProfileStatus
+	(*PutHandoffRequest)(nil),           // 13: workfort.hive.v1.PutHandoffRequest
+	(*AgentHandoff)(nil),                // 14: workfort.hive.v1.AgentHandoff
+	(*PrincipalDirectory)(nil),          // 15: workfort.hive.v1.PrincipalDirectory
+	(*DirectoryPrincipal)(nil),          // 16: workfort.hive.v1.DirectoryPrincipal
+	(*CreateApiKeyRequest)(nil),         // 17: workfort.hive.v1.CreateApiKeyRequest
+	(*ApiKey)(nil),                      // 18: workfort.hive.v1.ApiKey
+	(*CreateApiKeyResponse)(nil),        // 19: workfort.hive.v1.CreateApiKeyResponse
+	(*ListApiKeysResponse)(nil),         // 20: workfort.hive.v1.ListApiKeysResponse
+	(*CheckAuthzRequest)(nil),           // 21: workfort.hive.v1.CheckAuthzRequest
+	(*AuthzResource)(nil),               // 22: workfort.hive.v1.AuthzResource
+	(*CheckAuthzResponse)(nil),          // 23: workfort.hive.v1.CheckAuthzResponse
+	(*timestamppb.Timestamp)(nil),       // 24: google.protobuf.Timestamp
 }
 var file_workfort_hive_v1_agent_api_proto_depIdxs = []int32{
-	21, // 0: workfort.hive.v1.AgentRecord.lease_expires_at:type_name -> google.protobuf.Timestamp
-	21, // 1: workfort.hive.v1.AgentRecord.created_at:type_name -> google.protobuf.Timestamp
-	21, // 2: workfort.hive.v1.AgentRecord.updated_at:type_name -> google.protobuf.Timestamp
-	1,  // 3: workfort.hive.v1.AgentRecord.switch:type_name -> workfort.hive.v1.AgentSwitchState
-	2,  // 4: workfort.hive.v1.AgentRecord.roles:type_name -> workfort.hive.v1.AgentRoleAssignment
-	21, // 5: workfort.hive.v1.AgentSwitchState.changed_at:type_name -> google.protobuf.Timestamp
-	0,  // 6: workfort.hive.v1.ListAgentsResponse.agents:type_name -> workfort.hive.v1.AgentRecord
-	21, // 7: workfort.hive.v1.RoleRecord.created_at:type_name -> google.protobuf.Timestamp
-	21, // 8: workfort.hive.v1.RoleRecord.updated_at:type_name -> google.protobuf.Timestamp
-	21, // 9: workfort.hive.v1.AppliedProfileStatus.applied_at:type_name -> google.protobuf.Timestamp
-	21, // 10: workfort.hive.v1.AgentHandoff.updated_at:type_name -> google.protobuf.Timestamp
-	13, // 11: workfort.hive.v1.PrincipalDirectory.principals:type_name -> workfort.hive.v1.DirectoryPrincipal
-	21, // 12: workfort.hive.v1.CreateApiKeyRequest.expires_at:type_name -> google.protobuf.Timestamp
-	21, // 13: workfort.hive.v1.ApiKey.expires_at:type_name -> google.protobuf.Timestamp
-	21, // 14: workfort.hive.v1.ApiKey.revoked_at:type_name -> google.protobuf.Timestamp
-	21, // 15: workfort.hive.v1.ApiKey.last_used_at:type_name -> google.protobuf.Timestamp
-	21, // 16: workfort.hive.v1.ApiKey.created_at:type_name -> google.protobuf.Timestamp
-	21, // 17: workfort.hive.v1.CreateApiKeyResponse.expires_at:type_name -> google.protobuf.Timestamp
-	21, // 18: workfort.hive.v1.CreateApiKeyResponse.revoked_at:type_name -> google.protobuf.Timestamp
-	21, // 19: workfort.hive.v1.CreateApiKeyResponse.last_used_at:type_name -> google.protobuf.Timestamp
-	21, // 20: workfort.hive.v1.CreateApiKeyResponse.created_at:type_name -> google.protobuf.Timestamp
-	15, // 21: workfort.hive.v1.ListApiKeysResponse.keys:type_name -> workfort.hive.v1.ApiKey
-	19, // 22: workfort.hive.v1.CheckAuthzRequest.resource:type_name -> workfort.hive.v1.AuthzResource
-	23, // [23:23] is the sub-list for method output_type
-	23, // [23:23] is the sub-list for method input_type
-	23, // [23:23] is the sub-list for extension type_name
-	23, // [23:23] is the sub-list for extension extendee
-	0,  // [0:23] is the sub-list for field type_name
+	24, // 0: workfort.hive.v1.AgentRecord.lease_expires_at:type_name -> google.protobuf.Timestamp
+	24, // 1: workfort.hive.v1.AgentRecord.created_at:type_name -> google.protobuf.Timestamp
+	24, // 2: workfort.hive.v1.AgentRecord.updated_at:type_name -> google.protobuf.Timestamp
+	2,  // 3: workfort.hive.v1.AgentRecord.switch:type_name -> workfort.hive.v1.AgentSwitchState
+	5,  // 4: workfort.hive.v1.AgentRecord.roles:type_name -> workfort.hive.v1.AgentRoleAssignment
+	0,  // 5: workfort.hive.v1.AgentRecord.access_state:type_name -> workfort.hive.v1.AgentAccessState
+	24, // 6: workfort.hive.v1.AgentSwitchState.changed_at:type_name -> google.protobuf.Timestamp
+	0,  // 7: workfort.hive.v1.SetAgentAccessRequest.access_state:type_name -> workfort.hive.v1.AgentAccessState
+	0,  // 8: workfort.hive.v1.SetAgentAccessResponse.access_state:type_name -> workfort.hive.v1.AgentAccessState
+	24, // 9: workfort.hive.v1.SetAgentAccessResponse.changed_at:type_name -> google.protobuf.Timestamp
+	1,  // 10: workfort.hive.v1.ListAgentsResponse.agents:type_name -> workfort.hive.v1.AgentRecord
+	24, // 11: workfort.hive.v1.RoleRecord.created_at:type_name -> google.protobuf.Timestamp
+	24, // 12: workfort.hive.v1.RoleRecord.updated_at:type_name -> google.protobuf.Timestamp
+	24, // 13: workfort.hive.v1.AppliedProfileStatus.applied_at:type_name -> google.protobuf.Timestamp
+	24, // 14: workfort.hive.v1.AgentHandoff.updated_at:type_name -> google.protobuf.Timestamp
+	16, // 15: workfort.hive.v1.PrincipalDirectory.principals:type_name -> workfort.hive.v1.DirectoryPrincipal
+	0,  // 16: workfort.hive.v1.DirectoryPrincipal.agent_access_state:type_name -> workfort.hive.v1.AgentAccessState
+	24, // 17: workfort.hive.v1.CreateApiKeyRequest.expires_at:type_name -> google.protobuf.Timestamp
+	24, // 18: workfort.hive.v1.ApiKey.expires_at:type_name -> google.protobuf.Timestamp
+	24, // 19: workfort.hive.v1.ApiKey.revoked_at:type_name -> google.protobuf.Timestamp
+	24, // 20: workfort.hive.v1.ApiKey.last_used_at:type_name -> google.protobuf.Timestamp
+	24, // 21: workfort.hive.v1.ApiKey.created_at:type_name -> google.protobuf.Timestamp
+	24, // 22: workfort.hive.v1.CreateApiKeyResponse.expires_at:type_name -> google.protobuf.Timestamp
+	24, // 23: workfort.hive.v1.CreateApiKeyResponse.revoked_at:type_name -> google.protobuf.Timestamp
+	24, // 24: workfort.hive.v1.CreateApiKeyResponse.last_used_at:type_name -> google.protobuf.Timestamp
+	24, // 25: workfort.hive.v1.CreateApiKeyResponse.created_at:type_name -> google.protobuf.Timestamp
+	18, // 26: workfort.hive.v1.ListApiKeysResponse.keys:type_name -> workfort.hive.v1.ApiKey
+	22, // 27: workfort.hive.v1.CheckAuthzRequest.resource:type_name -> workfort.hive.v1.AuthzResource
+	28, // [28:28] is the sub-list for method output_type
+	28, // [28:28] is the sub-list for method input_type
+	28, // [28:28] is the sub-list for extension type_name
+	28, // [28:28] is the sub-list for extension extendee
+	0,  // [0:28] is the sub-list for field type_name
 }
 
 func init() { file_workfort_hive_v1_agent_api_proto_init() }
@@ -1962,19 +2207,20 @@ func file_workfort_hive_v1_agent_api_proto_init() {
 	if File_workfort_hive_v1_agent_api_proto != nil {
 		return
 	}
-	file_workfort_hive_v1_agent_api_proto_msgTypes[8].OneofWrappers = []any{}
+	file_workfort_hive_v1_agent_api_proto_msgTypes[10].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_hive_v1_agent_api_proto_rawDesc), len(file_workfort_hive_v1_agent_api_proto_rawDesc)),
-			NumEnums:      0,
-			NumMessages:   21,
+			NumEnums:      1,
+			NumMessages:   23,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
 		GoTypes:           file_workfort_hive_v1_agent_api_proto_goTypes,
 		DependencyIndexes: file_workfort_hive_v1_agent_api_proto_depIdxs,
+		EnumInfos:         file_workfort_hive_v1_agent_api_proto_enumTypes,
 		MessageInfos:      file_workfort_hive_v1_agent_api_proto_msgTypes,
 	}.Build()
 	File_workfort_hive_v1_agent_api_proto = out.File

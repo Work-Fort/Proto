@@ -2,8 +2,8 @@
 // @generated from file workfort/hive/v1/agent_api.proto (package workfort.hive.v1, syntax proto3)
 /* eslint-disable */
 
-import type { GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
-import { fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
+import type { GenEnum, GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
+import { enumDesc, fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import type { Message } from "@bufbuild/protobuf";
@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/hive/v1/agent_api.proto.
  */
 export const file_workfort_hive_v1_agent_api: GenFile = /*@__PURE__*/
-  fileDesc("CiB3b3JrZm9ydC9oaXZlL3YxL2FnZW50X2FwaS5wcm90bxIQd29ya2ZvcnQuaGl2ZS52MSKUBQoLQWdlbnRSZWNvcmQSDgoCaWQYASABKAlSAklEEhIKBG5hbWUYAiABKAlSBE5hbWUSFwoHdGVhbV9pZBgDIAEoCVIGVGVhbUlEEhQKBW1vZGVsGAQgASgJUgVNb2RlbBIYCgdydW50aW1lGAUgASgJUgdSdW50aW1lEhcKB2xlYWRfaWQYBiABKAlSBkxlYWRJRBIeCgtuZXh1c192bV9pZBgHIAEoCVIJTmV4dXNWTUlEEhkKCHRvb2xfc2V0GAggASgJUgdUb29sU2V0EhgKB3Byb2plY3QYCSABKAlSB1Byb2plY3QSIwoNYXNzaWduZWRfcm9sZRgKIAEoCVIMQXNzaWduZWRSb2xlEicKD2N1cnJlbnRfcHJvamVjdBgLIAEoCVIOQ3VycmVudFByb2plY3QSLgoTY3VycmVudF93b3JrZmxvd19pZBgMIAEoCVIRQ3VycmVudFdvcmtmbG93SUQSRAoQbGVhc2VfZXhwaXJlc19hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSDkxlYXNlRXhwaXJlc0F0EjkKCmNyZWF0ZWRfYXQYDiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUglDcmVhdGVkQXQSOQoKdXBkYXRlZF9hdBgPIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCVVwZGF0ZWRBdBI6CgZzd2l0Y2gYECABKAsyIi53b3JrZm9ydC5oaXZlLnYxLkFnZW50U3dpdGNoU3RhdGVSBlN3aXRjaBI0CgVyb2xlcxgRIAMoCzIlLndvcmtmb3J0LmhpdmUudjEuQWdlbnRSb2xlQXNzaWdubWVudCKRAQoQQWdlbnRTd2l0Y2hTdGF0ZRIPCgdlbmFibGVkGAEgASgIEgwKBHN0ZXAYAiABKAkSCwoDbm93GAMgASgIEg0KBWVycm9yGAQgASgJEhIKCmNoYW5nZWRfYnkYBSABKAkSLgoKY2hhbmdlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiZQoTQWdlbnRSb2xlQXNzaWdubWVudBIZCghhZ2VudF9pZBgBIAEoCVIHQWdlbnRJRBIXCgdyb2xlX2lkGAIgASgJUgZSb2xlSUQSGgoIcHJpb3JpdHkYAyABKAVSCFByaW9yaXR5IkMKEkxpc3RBZ2VudHNSZXNwb25zZRItCgZhZ2VudHMYASADKAsyHS53b3JrZm9ydC5oaXZlLnYxLkFnZW50UmVjb3JkIrkCCgpSb2xlUmVjb3JkEg4KAmlkGAEgASgJUgJJRBISCgRuYW1lGAIgASgJUgROYW1lEhsKCXBhcmVudF9pZBgDIAEoCVIIUGFyZW50SUQSDwoHYnVpbHRpbhgEIAEoCBIXCg9idWlsdGluX3ZlcnNpb24YBSABKAUSFQoNb3duZXJfdGVhbV9pZBgGIAEoCRIMCgRsb2NrGAcgASgJEg4KBmxvY2tlZBgIIAEoCBIVCg1sb2NrZWRfcmVhc29uGAkgASgJEjkKCmNyZWF0ZWRfYXQYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUglDcmVhdGVkQXQSOQoKdXBkYXRlZF9hdBgLIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCVVwZGF0ZWRBdCJiChFDbGFpbUFnZW50UmVxdWVzdBIMCgRyb2xlGAEgASgJEg8KB3Byb2plY3QYAiABKAkSEwoLd29ya2Zsb3dfaWQYAyABKAkSGQoRbGVhc2VfdHRsX3NlY29uZHMYBCABKAUiKgoTUmVsZWFzZUFnZW50UmVxdWVzdBITCgt3b3JrZmxvd19pZBgBIAEoCSJIChZSZW5ld0FnZW50TGVhc2VSZXF1ZXN0EhMKC3dvcmtmbG93X2lkGAEgASgJEhkKEWxlYXNlX3R0bF9zZWNvbmRzGAIgASgFIqQBChtSZXBvcnRBcHBsaWVkUHJvZmlsZVJlcXVlc3QSJQoYYXBwbGllZF9wcm9maWxlX3JldmlzaW9uGAEgASgNSACIAQESDwoHcnVudGltZRgCIAEoCRIPCgdoYXJuZXNzGAMgASgJEg0KBW1vZGVsGAQgASgJEhAKCHJ1bnRpbWVzGAUgAygJQhsKGV9hcHBsaWVkX3Byb2ZpbGVfcmV2aXNpb24i7gEKFEFwcGxpZWRQcm9maWxlU3RhdHVzEhAKCGFnZW50X2lkGAEgASgJEiAKGGFwcGxpZWRfcHJvZmlsZV9yZXZpc2lvbhgCIAEoDRIXCg9hcHBsaWVkX3J1bnRpbWUYAyABKAkSFwoPYXBwbGllZF9oYXJuZXNzGAQgASgJEhUKDWFwcGxpZWRfbW9kZWwYBSABKAkSLgoKYXBwbGllZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASGAoQcHJvZmlsZV9yZXZpc2lvbhgHIAEoDRIPCgdpbl9zeW5jGAggASgIIjkKEVB1dEhhbmRvZmZSZXF1ZXN0Eg8KB2NvbnRlbnQYASABKAkSEwoLY29udGV4dF9yZWYYAiABKAkidwoMQWdlbnRIYW5kb2ZmEhAKCGFnZW50X2lkGAEgASgJEg8KB2NvbnRlbnQYAiABKAkSLgoKdXBkYXRlZF9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFAoMbm90ZV92ZXJzaW9uGAQgASgJIlwKElByaW5jaXBhbERpcmVjdG9yeRIMCgRldGFnGAEgASgJEjgKCnByaW5jaXBhbHMYAiADKAsyJC53b3JrZm9ydC5oaXZlLnYxLkRpcmVjdG9yeVByaW5jaXBhbCKOAQoSRGlyZWN0b3J5UHJpbmNpcGFsEgwKBGtpbmQYASABKAkSEQoJcHJpbmNpcGFsGAIgASgJEhAKCHVzZXJuYW1lGAMgASgJEhQKDGRpc3BsYXlfbmFtZRgEIAEoCRINCgV0ZWFtcxgFIAMoCRIPCgd0ZWFtX2lkGAYgASgJEg8KB2lzX2xlYWQYByABKAgihwEKE0NyZWF0ZUFwaUtleVJlcXVlc3QSDAoEbmFtZRgBIAEoCRIRCglwcmluY2lwYWwYAiABKAkSDgoGc2NvcGVzGAMgAygJEi4KCmV4cGlyZXNfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg8KB3J1bnRpbWUYBSABKAkimwIKBkFwaUtleRIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhEKCXByaW5jaXBhbBgDIAEoCRISCgprZXlfcHJlZml4GAQgASgJEg4KBnNjb3BlcxgFIAMoCRIuCgpleHBpcmVzX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpyZXZva2VkX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCgxsYXN0X3VzZWRfYXQYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmNyZWF0ZWRfYXQYCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIrYCChRDcmVhdGVBcGlLZXlSZXNwb25zZRIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhEKCXByaW5jaXBhbBgDIAEoCRISCgprZXlfcHJlZml4GAQgASgJEg4KBnNjb3BlcxgFIAMoCRIuCgpleHBpcmVzX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpyZXZva2VkX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCgxsYXN0X3VzZWRfYXQYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmNyZWF0ZWRfYXQYCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEgsKA2tleRgKIAEoCSI9ChNMaXN0QXBpS2V5c1Jlc3BvbnNlEiYKBGtleXMYASADKAsyGC53b3JrZm9ydC5oaXZlLnYxLkFwaUtleSJtChFDaGVja0F1dGh6UmVxdWVzdBISCgpjYXBhYmlsaXR5GAEgASgJEhEKCXByaW5jaXBhbBgCIAEoCRIxCghyZXNvdXJjZRgDIAEoCzIfLndvcmtmb3J0LmhpdmUudjEuQXV0aHpSZXNvdXJjZSJYCg1BdXRoelJlc291cmNlEgwKBHR5cGUYASABKAkSDAoEa2luZBgCIAEoCRIOCgZzZXJpYWwYAyABKAkSDQoFb3duZXIYBCABKAkSDAoEdGVhbRgFIAEoCSI1ChJDaGVja0F1dGh6UmVzcG9uc2USDwoHYWxsb3dlZBgBIAEoCBIOCgZyZWFzb24YAiABKAlCO1o5Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2hpdmUvdjE7aGl2ZXYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("CiB3b3JrZm9ydC9oaXZlL3YxL2FnZW50X2FwaS5wcm90bxIQd29ya2ZvcnQuaGl2ZS52MSLOBQoLQWdlbnRSZWNvcmQSDgoCaWQYASABKAlSAklEEhIKBG5hbWUYAiABKAlSBE5hbWUSFwoHdGVhbV9pZBgDIAEoCVIGVGVhbUlEEhQKBW1vZGVsGAQgASgJUgVNb2RlbBIYCgdydW50aW1lGAUgASgJUgdSdW50aW1lEhcKB2xlYWRfaWQYBiABKAlSBkxlYWRJRBIeCgtuZXh1c192bV9pZBgHIAEoCVIJTmV4dXNWTUlEEhkKCHRvb2xfc2V0GAggASgJUgdUb29sU2V0EhgKB3Byb2plY3QYCSABKAlSB1Byb2plY3QSIwoNYXNzaWduZWRfcm9sZRgKIAEoCVIMQXNzaWduZWRSb2xlEicKD2N1cnJlbnRfcHJvamVjdBgLIAEoCVIOQ3VycmVudFByb2plY3QSLgoTY3VycmVudF93b3JrZmxvd19pZBgMIAEoCVIRQ3VycmVudFdvcmtmbG93SUQSRAoQbGVhc2VfZXhwaXJlc19hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSDkxlYXNlRXhwaXJlc0F0EjkKCmNyZWF0ZWRfYXQYDiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUglDcmVhdGVkQXQSOQoKdXBkYXRlZF9hdBgPIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCVVwZGF0ZWRBdBI6CgZzd2l0Y2gYECABKAsyIi53b3JrZm9ydC5oaXZlLnYxLkFnZW50U3dpdGNoU3RhdGVSBlN3aXRjaBI0CgVyb2xlcxgRIAMoCzIlLndvcmtmb3J0LmhpdmUudjEuQWdlbnRSb2xlQXNzaWdubWVudBI4CgxhY2Nlc3Nfc3RhdGUYEiABKA4yIi53b3JrZm9ydC5oaXZlLnYxLkFnZW50QWNjZXNzU3RhdGUikQEKEEFnZW50U3dpdGNoU3RhdGUSDwoHZW5hYmxlZBgBIAEoCBIMCgRzdGVwGAIgASgJEgsKA25vdxgDIAEoCBINCgVlcnJvchgEIAEoCRISCgpjaGFuZ2VkX2J5GAUgASgJEi4KCmNoYW5nZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wImEKFVNldEFnZW50QWNjZXNzUmVxdWVzdBI4CgxhY2Nlc3Nfc3RhdGUYASABKA4yIi53b3JrZm9ydC5oaXZlLnYxLkFnZW50QWNjZXNzU3RhdGUSDgoGcmVhc29uGAIgASgJIrgBChZTZXRBZ2VudEFjY2Vzc1Jlc3BvbnNlEhAKCGFnZW50X2lkGAEgASgJEjgKDGFjY2Vzc19zdGF0ZRgCIAEoDjIiLndvcmtmb3J0LmhpdmUudjEuQWdlbnRBY2Nlc3NTdGF0ZRIOCgZyZWFzb24YAyABKAkSEgoKY2hhbmdlZF9ieRgEIAEoCRIuCgpjaGFuZ2VkX2F0GAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJlChNBZ2VudFJvbGVBc3NpZ25tZW50EhkKCGFnZW50X2lkGAEgASgJUgdBZ2VudElEEhcKB3JvbGVfaWQYAiABKAlSBlJvbGVJRBIaCghwcmlvcml0eRgDIAEoBVIIUHJpb3JpdHkiQwoSTGlzdEFnZW50c1Jlc3BvbnNlEi0KBmFnZW50cxgBIAMoCzIdLndvcmtmb3J0LmhpdmUudjEuQWdlbnRSZWNvcmQiuQIKClJvbGVSZWNvcmQSDgoCaWQYASABKAlSAklEEhIKBG5hbWUYAiABKAlSBE5hbWUSGwoJcGFyZW50X2lkGAMgASgJUghQYXJlbnRJRBIPCgdidWlsdGluGAQgASgIEhcKD2J1aWx0aW5fdmVyc2lvbhgFIAEoBRIVCg1vd25lcl90ZWFtX2lkGAYgASgJEgwKBGxvY2sYByABKAkSDgoGbG9ja2VkGAggASgIEhUKDWxvY2tlZF9yZWFzb24YCSABKAkSOQoKY3JlYXRlZF9hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCUNyZWF0ZWRBdBI5Cgp1cGRhdGVkX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIJVXBkYXRlZEF0ImIKEUNsYWltQWdlbnRSZXF1ZXN0EgwKBHJvbGUYASABKAkSDwoHcHJvamVjdBgCIAEoCRITCgt3b3JrZmxvd19pZBgDIAEoCRIZChFsZWFzZV90dGxfc2Vjb25kcxgEIAEoBSIqChNSZWxlYXNlQWdlbnRSZXF1ZXN0EhMKC3dvcmtmbG93X2lkGAEgASgJIkgKFlJlbmV3QWdlbnRMZWFzZVJlcXVlc3QSEwoLd29ya2Zsb3dfaWQYASABKAkSGQoRbGVhc2VfdHRsX3NlY29uZHMYAiABKAUipAEKG1JlcG9ydEFwcGxpZWRQcm9maWxlUmVxdWVzdBIlChhhcHBsaWVkX3Byb2ZpbGVfcmV2aXNpb24YASABKA1IAIgBARIPCgdydW50aW1lGAIgASgJEg8KB2hhcm5lc3MYAyABKAkSDQoFbW9kZWwYBCABKAkSEAoIcnVudGltZXMYBSADKAlCGwoZX2FwcGxpZWRfcHJvZmlsZV9yZXZpc2lvbiLuAQoUQXBwbGllZFByb2ZpbGVTdGF0dXMSEAoIYWdlbnRfaWQYASABKAkSIAoYYXBwbGllZF9wcm9maWxlX3JldmlzaW9uGAIgASgNEhcKD2FwcGxpZWRfcnVudGltZRgDIAEoCRIXCg9hcHBsaWVkX2hhcm5lc3MYBCABKAkSFQoNYXBwbGllZF9tb2RlbBgFIAEoCRIuCgphcHBsaWVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIYChBwcm9maWxlX3JldmlzaW9uGAcgASgNEg8KB2luX3N5bmMYCCABKAgiOQoRUHV0SGFuZG9mZlJlcXVlc3QSDwoHY29udGVudBgBIAEoCRITCgtjb250ZXh0X3JlZhgCIAEoCSJ3CgxBZ2VudEhhbmRvZmYSEAoIYWdlbnRfaWQYASABKAkSDwoHY29udGVudBgCIAEoCRIuCgp1cGRhdGVkX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIUCgxub3RlX3ZlcnNpb24YBCABKAkiXAoSUHJpbmNpcGFsRGlyZWN0b3J5EgwKBGV0YWcYASABKAkSOAoKcHJpbmNpcGFscxgCIAMoCzIkLndvcmtmb3J0LmhpdmUudjEuRGlyZWN0b3J5UHJpbmNpcGFsIs4BChJEaXJlY3RvcnlQcmluY2lwYWwSDAoEa2luZBgBIAEoCRIRCglwcmluY2lwYWwYAiABKAkSEAoIdXNlcm5hbWUYAyABKAkSFAoMZGlzcGxheV9uYW1lGAQgASgJEg0KBXRlYW1zGAUgAygJEg8KB3RlYW1faWQYBiABKAkSDwoHaXNfbGVhZBgHIAEoCBI+ChJhZ2VudF9hY2Nlc3Nfc3RhdGUYCCABKA4yIi53b3JrZm9ydC5oaXZlLnYxLkFnZW50QWNjZXNzU3RhdGUihwEKE0NyZWF0ZUFwaUtleVJlcXVlc3QSDAoEbmFtZRgBIAEoCRIRCglwcmluY2lwYWwYAiABKAkSDgoGc2NvcGVzGAMgAygJEi4KCmV4cGlyZXNfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg8KB3J1bnRpbWUYBSABKAkimwIKBkFwaUtleRIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhEKCXByaW5jaXBhbBgDIAEoCRISCgprZXlfcHJlZml4GAQgASgJEg4KBnNjb3BlcxgFIAMoCRIuCgpleHBpcmVzX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpyZXZva2VkX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCgxsYXN0X3VzZWRfYXQYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmNyZWF0ZWRfYXQYCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIrYCChRDcmVhdGVBcGlLZXlSZXNwb25zZRIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhEKCXByaW5jaXBhbBgDIAEoCRISCgprZXlfcHJlZml4GAQgASgJEg4KBnNjb3BlcxgFIAMoCRIuCgpleHBpcmVzX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpyZXZva2VkX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCgxsYXN0X3VzZWRfYXQYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmNyZWF0ZWRfYXQYCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEgsKA2tleRgKIAEoCSI9ChNMaXN0QXBpS2V5c1Jlc3BvbnNlEiYKBGtleXMYASADKAsyGC53b3JrZm9ydC5oaXZlLnYxLkFwaUtleSJtChFDaGVja0F1dGh6UmVxdWVzdBISCgpjYXBhYmlsaXR5GAEgASgJEhEKCXByaW5jaXBhbBgCIAEoCRIxCghyZXNvdXJjZRgDIAEoCzIfLndvcmtmb3J0LmhpdmUudjEuQXV0aHpSZXNvdXJjZSJYCg1BdXRoelJlc291cmNlEgwKBHR5cGUYASABKAkSDAoEa2luZBgCIAEoCRIOCgZzZXJpYWwYAyABKAkSDQoFb3duZXIYBCABKAkSDAoEdGVhbRgFIAEoCSI1ChJDaGVja0F1dGh6UmVzcG9uc2USDwoHYWxsb3dlZBgBIAEoCBIOCgZyZWFzb24YAiABKAkqdgoQQWdlbnRBY2Nlc3NTdGF0ZRIiCh5BR0VOVF9BQ0NFU1NfU1RBVEVfVU5TUEVDSUZJRUQQABIdChlBR0VOVF9BQ0NFU1NfU1RBVEVfQUNUSVZFEAESHwobQUdFTlRfQUNDRVNTX1NUQVRFX0RJU0FCTEVEEAJCO1o5Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2hpdmUvdjE7aGl2ZXYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * AgentRecord is the answer of GET /v1/agents/{id}, GET /v1/agents/me and
@@ -117,6 +117,14 @@ export type AgentRecord = Message<"workfort.hive.v1.AgentRecord"> & {
    * @generated from field: repeated workfort.hive.v1.AgentRoleAssignment roles = 17;
    */
   roles: AgentRoleAssignment[];
+
+  /**
+   * Whether the agent may act; independent of switch and of the lease. Missing
+   * from an older Hive, which means unknown and not active.
+   *
+   * @generated from field: workfort.hive.v1.AgentAccessState access_state = 18;
+   */
+  accessState: AgentAccessState;
 };
 
 /**
@@ -127,7 +135,8 @@ export const AgentRecordSchema: GenMessage<AgentRecord> = /*@__PURE__*/
   messageDesc(file_workfort_hive_v1_agent_api, 0);
 
 /**
- * AgentSwitchState says whether an agent is switched on.
+ * AgentSwitchState says whether an agent is switched on. It says nothing about
+ * access: see AgentAccessState.
  *
  * @generated from message workfort.hive.v1.AgentSwitchState
  */
@@ -178,6 +187,80 @@ export const AgentSwitchStateSchema: GenMessage<AgentSwitchState> = /*@__PURE__*
   messageDesc(file_workfort_hive_v1_agent_api, 1);
 
 /**
+ * SetAgentAccessRequest is the body of PUT /v1/agents/{id}/access. Enabling and
+ * disabling both need explicit authorization. See "Agent access" at the top.
+ *
+ * @generated from message workfort.hive.v1.SetAgentAccessRequest
+ */
+export type SetAgentAccessRequest = Message<"workfort.hive.v1.SetAgentAccessRequest"> & {
+  /**
+   * Required: AGENT_ACCESS_STATE_ACTIVE or AGENT_ACCESS_STATE_DISABLED. Hive
+   * refuses a missing, unspecified or unknown value with 400 and changes
+   * nothing. The Go and TypeScript wire helpers read an unknown name as
+   * unspecified and keep an unknown number, so check for the two allowed values.
+   *
+   * @generated from field: workfort.hive.v1.AgentAccessState access_state = 1;
+   */
+  accessState: AgentAccessState;
+
+  /**
+   * Optional reason of the operator, recorded in the audit log.
+   *
+   * @generated from field: string reason = 2;
+   */
+  reason: string;
+};
+
+/**
+ * Describes the message workfort.hive.v1.SetAgentAccessRequest.
+ * Use `create(SetAgentAccessRequestSchema)` to create a new message.
+ */
+export const SetAgentAccessRequestSchema: GenMessage<SetAgentAccessRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_hive_v1_agent_api, 2);
+
+/**
+ * SetAgentAccessResponse is its answer: the access state after the change.
+ *
+ * @generated from message workfort.hive.v1.SetAgentAccessResponse
+ */
+export type SetAgentAccessResponse = Message<"workfort.hive.v1.SetAgentAccessResponse"> & {
+  /**
+   * @generated from field: string agent_id = 1;
+   */
+  agentId: string;
+
+  /**
+   * @generated from field: workfort.hive.v1.AgentAccessState access_state = 2;
+   */
+  accessState: AgentAccessState;
+
+  /**
+   * @generated from field: string reason = 3;
+   */
+  reason: string;
+
+  /**
+   * Who made the change, from the authenticated request context. Never taken
+   * from the caller's body.
+   *
+   * @generated from field: string changed_by = 4;
+   */
+  changedBy: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp changed_at = 5;
+   */
+  changedAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message workfort.hive.v1.SetAgentAccessResponse.
+ * Use `create(SetAgentAccessResponseSchema)` to create a new message.
+ */
+export const SetAgentAccessResponseSchema: GenMessage<SetAgentAccessResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_hive_v1_agent_api, 3);
+
+/**
  * AgentRoleAssignment links an agent to a role.
  *
  * @generated from message workfort.hive.v1.AgentRoleAssignment
@@ -204,7 +287,7 @@ export type AgentRoleAssignment = Message<"workfort.hive.v1.AgentRoleAssignment"
  * Use `create(AgentRoleAssignmentSchema)` to create a new message.
  */
 export const AgentRoleAssignmentSchema: GenMessage<AgentRoleAssignment> = /*@__PURE__*/
-  messageDesc(file_workfort_hive_v1_agent_api, 2);
+  messageDesc(file_workfort_hive_v1_agent_api, 4);
 
 /**
  * ListAgentsResponse is the typed answer of GET /v1/agents. Hive sends a bare
@@ -224,7 +307,7 @@ export type ListAgentsResponse = Message<"workfort.hive.v1.ListAgentsResponse"> 
  * Use `create(ListAgentsResponseSchema)` to create a new message.
  */
 export const ListAgentsResponseSchema: GenMessage<ListAgentsResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_hive_v1_agent_api, 3);
+  messageDesc(file_workfort_hive_v1_agent_api, 5);
 
 /**
  * RoleRecord is the answer of GET /v1/roles/{id}.
@@ -301,7 +384,7 @@ export type RoleRecord = Message<"workfort.hive.v1.RoleRecord"> & {
  * Use `create(RoleRecordSchema)` to create a new message.
  */
 export const RoleRecordSchema: GenMessage<RoleRecord> = /*@__PURE__*/
-  messageDesc(file_workfort_hive_v1_agent_api, 4);
+  messageDesc(file_workfort_hive_v1_agent_api, 6);
 
 /**
  * ClaimAgentRequest is the body of POST /v1/agents/claim. 409: no free agent.
@@ -335,7 +418,7 @@ export type ClaimAgentRequest = Message<"workfort.hive.v1.ClaimAgentRequest"> & 
  * Use `create(ClaimAgentRequestSchema)` to create a new message.
  */
 export const ClaimAgentRequestSchema: GenMessage<ClaimAgentRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_hive_v1_agent_api, 5);
+  messageDesc(file_workfort_hive_v1_agent_api, 7);
 
 /**
  * ReleaseAgentRequest is the body of POST /v1/agents/{id}/release (204). 409:
@@ -355,7 +438,7 @@ export type ReleaseAgentRequest = Message<"workfort.hive.v1.ReleaseAgentRequest"
  * Use `create(ReleaseAgentRequestSchema)` to create a new message.
  */
 export const ReleaseAgentRequestSchema: GenMessage<ReleaseAgentRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_hive_v1_agent_api, 6);
+  messageDesc(file_workfort_hive_v1_agent_api, 8);
 
 /**
  * RenewAgentLeaseRequest is the body of POST /v1/agents/{id}/renew (204). 409:
@@ -382,7 +465,7 @@ export type RenewAgentLeaseRequest = Message<"workfort.hive.v1.RenewAgentLeaseRe
  * Use `create(RenewAgentLeaseRequestSchema)` to create a new message.
  */
 export const RenewAgentLeaseRequestSchema: GenMessage<RenewAgentLeaseRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_hive_v1_agent_api, 7);
+  messageDesc(file_workfort_hive_v1_agent_api, 9);
 
 /**
  * ReportAppliedProfileRequest is the body of PUT
@@ -428,7 +511,7 @@ export type ReportAppliedProfileRequest = Message<"workfort.hive.v1.ReportApplie
  * Use `create(ReportAppliedProfileRequestSchema)` to create a new message.
  */
 export const ReportAppliedProfileRequestSchema: GenMessage<ReportAppliedProfileRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_hive_v1_agent_api, 8);
+  messageDesc(file_workfort_hive_v1_agent_api, 10);
 
 /**
  * AppliedProfileStatus is its answer.
@@ -484,7 +567,7 @@ export type AppliedProfileStatus = Message<"workfort.hive.v1.AppliedProfileStatu
  * Use `create(AppliedProfileStatusSchema)` to create a new message.
  */
 export const AppliedProfileStatusSchema: GenMessage<AppliedProfileStatus> = /*@__PURE__*/
-  messageDesc(file_workfort_hive_v1_agent_api, 9);
+  messageDesc(file_workfort_hive_v1_agent_api, 11);
 
 /**
  * PutHandoffRequest is the body of PUT /v1/agents/{me,id}/handoff. See "Handoff
@@ -517,7 +600,7 @@ export type PutHandoffRequest = Message<"workfort.hive.v1.PutHandoffRequest"> & 
  * Use `create(PutHandoffRequestSchema)` to create a new message.
  */
 export const PutHandoffRequestSchema: GenMessage<PutHandoffRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_hive_v1_agent_api, 10);
+  messageDesc(file_workfort_hive_v1_agent_api, 12);
 
 /**
  * AgentHandoff is the note an agent keeps across a restart: the answer of GET
@@ -559,7 +642,7 @@ export type AgentHandoff = Message<"workfort.hive.v1.AgentHandoff"> & {
  * Use `create(AgentHandoffSchema)` to create a new message.
  */
 export const AgentHandoffSchema: GenMessage<AgentHandoff> = /*@__PURE__*/
-  messageDesc(file_workfort_hive_v1_agent_api, 11);
+  messageDesc(file_workfort_hive_v1_agent_api, 13);
 
 /**
  * PrincipalDirectory is the answer of GET /v1/directory/principals.
@@ -568,7 +651,8 @@ export const AgentHandoffSchema: GenMessage<AgentHandoff> = /*@__PURE__*/
  */
 export type PrincipalDirectory = Message<"workfort.hive.v1.PrincipalDirectory"> & {
   /**
-   * Opaque version of this list; also the ETag header.
+   * Opaque version of this list; also the ETag header. Every change of an
+   * agent_access_state changes it.
    *
    * @generated from field: string etag = 1;
    */
@@ -587,7 +671,7 @@ export type PrincipalDirectory = Message<"workfort.hive.v1.PrincipalDirectory"> 
  * Use `create(PrincipalDirectorySchema)` to create a new message.
  */
 export const PrincipalDirectorySchema: GenMessage<PrincipalDirectory> = /*@__PURE__*/
-  messageDesc(file_workfort_hive_v1_agent_api, 12);
+  messageDesc(file_workfort_hive_v1_agent_api, 14);
 
 /**
  * DirectoryPrincipal is a person or an agent.
@@ -639,6 +723,18 @@ export type DirectoryPrincipal = Message<"workfort.hive.v1.DirectoryPrincipal"> 
    * @generated from field: bool is_lead = 7;
    */
   isLead: boolean;
+
+  /**
+   * Whether the agent named by principal may act. Agents only: a user leaves it
+   * out, which says nothing about the user. For an agent only an explicit
+   * AGENT_ACCESS_STATE_ACTIVE in a fresh directory allows; everything else,
+   * also a missing principal, denies and is no fallback to service auth. The
+   * field doesn't widen who is listed: Hive doesn't add disabled agents to a
+   * caller's directory just to show their state.
+   *
+   * @generated from field: workfort.hive.v1.AgentAccessState agent_access_state = 8;
+   */
+  agentAccessState: AgentAccessState;
 };
 
 /**
@@ -646,7 +742,7 @@ export type DirectoryPrincipal = Message<"workfort.hive.v1.DirectoryPrincipal"> 
  * Use `create(DirectoryPrincipalSchema)` to create a new message.
  */
 export const DirectoryPrincipalSchema: GenMessage<DirectoryPrincipal> = /*@__PURE__*/
-  messageDesc(file_workfort_hive_v1_agent_api, 13);
+  messageDesc(file_workfort_hive_v1_agent_api, 15);
 
 /**
  * CreateApiKeyRequest is the body of POST /v1/api-keys.
@@ -691,7 +787,7 @@ export type CreateApiKeyRequest = Message<"workfort.hive.v1.CreateApiKeyRequest"
  * Use `create(CreateApiKeyRequestSchema)` to create a new message.
  */
 export const CreateApiKeyRequestSchema: GenMessage<CreateApiKeyRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_hive_v1_agent_api, 14);
+  messageDesc(file_workfort_hive_v1_agent_api, 16);
 
 /**
  * ApiKey describes a key. It never holds the key itself.
@@ -752,7 +848,7 @@ export type ApiKey = Message<"workfort.hive.v1.ApiKey"> & {
  * Use `create(ApiKeySchema)` to create a new message.
  */
 export const ApiKeySchema: GenMessage<ApiKey> = /*@__PURE__*/
-  messageDesc(file_workfort_hive_v1_agent_api, 15);
+  messageDesc(file_workfort_hive_v1_agent_api, 17);
 
 /**
  * CreateApiKeyResponse is an ApiKey (same field numbers) with the key itself.
@@ -818,7 +914,7 @@ export type CreateApiKeyResponse = Message<"workfort.hive.v1.CreateApiKeyRespons
  * Use `create(CreateApiKeyResponseSchema)` to create a new message.
  */
 export const CreateApiKeyResponseSchema: GenMessage<CreateApiKeyResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_hive_v1_agent_api, 16);
+  messageDesc(file_workfort_hive_v1_agent_api, 18);
 
 /**
  * ListApiKeysResponse is the typed answer of GET /v1/api-keys. Hive sends a
@@ -838,7 +934,7 @@ export type ListApiKeysResponse = Message<"workfort.hive.v1.ListApiKeysResponse"
  * Use `create(ListApiKeysResponseSchema)` to create a new message.
  */
 export const ListApiKeysResponseSchema: GenMessage<ListApiKeysResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_hive_v1_agent_api, 17);
+  messageDesc(file_workfort_hive_v1_agent_api, 19);
 
 /**
  * CheckAuthzRequest is the body of POST /v1/authz/check.
@@ -873,7 +969,7 @@ export type CheckAuthzRequest = Message<"workfort.hive.v1.CheckAuthzRequest"> & 
  * Use `create(CheckAuthzRequestSchema)` to create a new message.
  */
 export const CheckAuthzRequestSchema: GenMessage<CheckAuthzRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_hive_v1_agent_api, 18);
+  messageDesc(file_workfort_hive_v1_agent_api, 20);
 
 /**
  * AuthzResource is what a capability is used on.
@@ -918,7 +1014,7 @@ export type AuthzResource = Message<"workfort.hive.v1.AuthzResource"> & {
  * Use `create(AuthzResourceSchema)` to create a new message.
  */
 export const AuthzResourceSchema: GenMessage<AuthzResource> = /*@__PURE__*/
-  messageDesc(file_workfort_hive_v1_agent_api, 19);
+  messageDesc(file_workfort_hive_v1_agent_api, 21);
 
 /**
  * CheckAuthzResponse is its answer; a denial is 200 with allowed false.
@@ -944,5 +1040,41 @@ export type CheckAuthzResponse = Message<"workfort.hive.v1.CheckAuthzResponse"> 
  * Use `create(CheckAuthzResponseSchema)` to create a new message.
  */
 export const CheckAuthzResponseSchema: GenMessage<CheckAuthzResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_hive_v1_agent_api, 20);
+  messageDesc(file_workfort_hive_v1_agent_api, 22);
+
+/**
+ * AgentAccessState says whether an agent may act. See "Agent access" at the top.
+ *
+ * @generated from enum workfort.hive.v1.AgentAccessState
+ */
+export enum AgentAccessState {
+  /**
+   * Unknown, or left out by an older Hive. Denies: never treat it as active, and
+   * never fall back to service auth.
+   *
+   * @generated from enum value: AGENT_ACCESS_STATE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Explicitly authorized for access.
+   *
+   * @generated from enum value: AGENT_ACCESS_STATE_ACTIVE = 1;
+   */
+  ACTIVE = 1,
+
+  /**
+   * Explicitly quarantined or disabled. Only an authorized
+   * SetAgentAccessRequest ends it, never switching the agent on.
+   *
+   * @generated from enum value: AGENT_ACCESS_STATE_DISABLED = 2;
+   */
+  DISABLED = 2,
+}
+
+/**
+ * Describes the enum workfort.hive.v1.AgentAccessState.
+ */
+export const AgentAccessStateSchema: GenEnum<AgentAccessState> = /*@__PURE__*/
+  enumDesc(file_workfort_hive_v1_agent_api, 0);
 

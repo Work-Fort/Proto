@@ -176,6 +176,14 @@ Some hand-written readers would misread the generated form without an error:
   off the protected notes before the first verified write. After all writers send
   `context_ref`, a runtime setting in Hive's database makes it required. The rules are in
   [`agent_api.proto`](../proto/workfort/hive/v1/agent_api.proto), "Handoff notes".
+- **Agent access.** Hive adopts `agent_access_state`, `access_state` and
+  `PUT /v1/agents/{id}/access` first. A missing state means unknown, so a consumer
+  that enforces it denies every agent of an older Hive: turn enforcement on only
+  after Hive sends the states. Hive must not mark agents that are already
+  quarantined as active when it adds them. Hive must refuse a write that is
+  neither active nor disabled: the Go and TypeScript wire helpers read an unknown
+  name as unspecified and keep an unknown number. The rules are in
+  [`agent_api.proto`](../proto/workfort/hive/v1/agent_api.proto), "Agent access".
 
 ## Inventory
 
@@ -520,6 +528,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/v1/agents/{id}` | `AgentRecord` |
 | PUT | `/v1/agents/{id}` | `UpdateAgentRequest` → `AgentRecord` |
 | DELETE | `/v1/agents/{id}` | None: no JSON body |
+| PUT | `/v1/agents/{id}/access` | `SetAgentAccessRequest` → `SetAgentAccessResponse` |
 | GET | `/v1/agents/{id}/handoff` | `AgentHandoff` |
 | PUT | `/v1/agents/{id}/handoff` | `PutHandoffRequest` → `AgentHandoff` |
 | DELETE | `/v1/agents/{id}/handoff` | None: no JSON body; `If-Match` with the `note_version` |

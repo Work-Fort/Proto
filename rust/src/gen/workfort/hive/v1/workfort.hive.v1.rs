@@ -461,72 +461,6 @@ pub struct AgentProvisioningChanged {
     #[prost(message, optional, tag="14")]
     pub metadata: ::core::option::Option<::pbjson_types::Struct>,
 }
-// Hive's agent REST API as other services call it: agent records, pool leases,
-// the runner's reports, principals, API keys and permission checks.
-//
-// Hive's agent, role and document bodies use PascalCase keys ("TeamID"). Their
-// fields carry that key as json_name, so readers accept both it and
-// the snake_case name. The wire helpers always write snake_case.
-//
-// Handoff notes. An agent leaves one note for its next session, which may run
-// on another host. Hive makes sure that a note written with permissions the
-// agent has since lost reaches no later session:
-//
-//    GET    /v1/agents/{me,id}/handoff   -> AgentHandoff; 404: no note
-//    PUT    /v1/agents/{me,id}/handoff   PutHandoffRequest -> AgentHandoff
-//    DELETE /v1/agents/{me,id}/handoff   If-Match: "<note_version>" -> 204
-//
-// Two opaque values, never used for each other:
-//
-//    - The writer proof, ProvisioningResponse.handoff_context_ref, says which
-//      session writes. Hive binds it to the agent, the source session and the
-//      agent's authorization generation before the session's history is built.
-//      It goes back only in PutHandoffRequest.context_ref. No note, stored or
-//      returned, holds it.
-//    - The note version, AgentHandoff.note_version, says which committed write a
-//      note is. The next session reads and deletes a note with it, without the
-//      proof of the session that wrote it.
-//
-// PUT. Hive checks the proof and saves the note in one step, serialized with
-// permission changes:
-//
-//    - A stale proof is refused with 409 Conflict or 412 Precondition Failed, and
-//      nothing is saved. Both are final: discard the text. Never send it again
-//      with a newer proof, because it comes from history built with the old
-//      permissions.
-//    - A write without a proof never replaces a verified note, which is one
-//      written with a valid proof. Once Hive requires the proof, every write
-//      without one is refused in the same way.
-//
-// DELETE. If-Match holds the exact note_version the caller read, as one strong
-// entity tag. The version never goes in the query string, and the writer proof
-// is not accepted in its place. Hive checks the version and the caller's current
-// permissions in one step with the delete:
-//
-//    - 412 Precondition Failed: the note is another one by now, also when the same
-//      session wrote both. Nothing is deleted.
-//    - Without If-Match a verified note is never deleted. `*`, a weak tag or a list
-//      is not an exact version and deletes nothing either.
-//    - A caller that doesn't know the version leaves the note alone. It doesn't
-//      read a newer version just to delete that: Hive itself invalidates the notes
-//      of revoked permissions.
-//
-// Rollout, with old and new versions side by side:
-//
-//    - The first Hive that knows these fields already withholds every unverified
-//      note, from GET and from provisioning. Notes from before are never marked
-//      as verified with today's permissions.
-//    - Hive refuses writes of older clients or keeps them apart from verified
-//      notes. While servers are mixed, older readers and writers are kept off the
-//      protected notes before the first verified write is accepted, so an older
-//      Hive can't serve a withheld note.
-//    - Until its client is updated, an agent can therefore start without its last
-//      note. This temporary loss is expected.
-//    - Once all writers send the proof, a runtime setting in Hive's database makes
-//      it required. It is never a command-line flag.
-//
-// Cases: contract-tests/hive_handoff_context.json.
-
 /// AgentRecord is the answer of GET /v1/agents/{id}, GET /v1/agents/me and
 /// POST /v1/agents/claim, and an entry of GET /v1/agents.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -571,8 +505,13 @@ pub struct AgentRecord {
     /// Only sent by GET /v1/agents/{id}.
     #[prost(message, repeated, tag="17")]
     pub roles: ::prost::alloc::vec::Vec<AgentRoleAssignment>,
+    /// Whether the agent may act; independent of switch and of the lease. Missing
+    /// from an older Hive, which means unknown and not active.
+    #[prost(enumeration="AgentAccessState", tag="18")]
+    pub access_state: i32,
 }
-/// AgentSwitchState says whether an agent is switched on.
+/// AgentSwitchState says whether an agent is switched on. It says nothing about
+/// access: see AgentAccessState.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct AgentSwitchState {
     /// Wanted state; leave the agent alone while it is false.
@@ -590,6 +529,36 @@ pub struct AgentSwitchState {
     #[prost(string, tag="5")]
     pub changed_by: ::prost::alloc::string::String,
     #[prost(message, optional, tag="6")]
+    pub changed_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// SetAgentAccessRequest is the body of PUT /v1/agents/{id}/access. Enabling and
+/// disabling both need explicit authorization. See "Agent access" at the top.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetAgentAccessRequest {
+    /// Required: AGENT_ACCESS_STATE_ACTIVE or AGENT_ACCESS_STATE_DISABLED. Hive
+    /// refuses a missing, unspecified or unknown value with 400 and changes
+    /// nothing. The Go and TypeScript wire helpers read an unknown name as
+    /// unspecified and keep an unknown number, so check for the two allowed values.
+    #[prost(enumeration="AgentAccessState", tag="1")]
+    pub access_state: i32,
+    /// Optional reason of the operator, recorded in the audit log.
+    #[prost(string, tag="2")]
+    pub reason: ::prost::alloc::string::String,
+}
+/// SetAgentAccessResponse is its answer: the access state after the change.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SetAgentAccessResponse {
+    #[prost(string, tag="1")]
+    pub agent_id: ::prost::alloc::string::String,
+    #[prost(enumeration="AgentAccessState", tag="2")]
+    pub access_state: i32,
+    #[prost(string, tag="3")]
+    pub reason: ::prost::alloc::string::String,
+    /// Who made the change, from the authenticated request context. Never taken
+    /// from the caller's body.
+    #[prost(string, tag="4")]
+    pub changed_by: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="5")]
     pub changed_at: ::core::option::Option<::pbjson_types::Timestamp>,
 }
 /// AgentRoleAssignment links an agent to a role.
@@ -745,7 +714,8 @@ pub struct AgentHandoff {
 /// PrincipalDirectory is the answer of GET /v1/directory/principals.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct PrincipalDirectory {
-    /// Opaque version of this list; also the ETag header.
+    /// Opaque version of this list; also the ETag header. Every change of an
+    /// agent_access_state changes it.
     #[prost(string, tag="1")]
     pub etag: ::prost::alloc::string::String,
     /// Users first, then agents, each ordered by username.
@@ -774,6 +744,14 @@ pub struct DirectoryPrincipal {
     pub team_id: ::prost::alloc::string::String,
     #[prost(bool, tag="7")]
     pub is_lead: bool,
+    /// Whether the agent named by principal may act. Agents only: a user leaves it
+    /// out, which says nothing about the user. For an agent only an explicit
+    /// AGENT_ACCESS_STATE_ACTIVE in a fresh directory allows; everything else,
+    /// also a missing principal, denies and is no fallback to service auth. The
+    /// field doesn't widen who is listed: Hive doesn't add disabled agents to a
+    /// caller's directory just to show their state.
+    #[prost(enumeration="AgentAccessState", tag="8")]
+    pub agent_access_state: i32,
 }
 /// CreateApiKeyRequest is the body of POST /v1/api-keys.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -885,6 +863,130 @@ pub struct CheckAuthzResponse {
     /// Open reason (for example "owner", "granted_agent", "not_granted").
     #[prost(string, tag="2")]
     pub reason: ::prost::alloc::string::String,
+}
+// Hive's agent REST API as other services call it: agent records, pool leases,
+// the runner's reports, principals, API keys and permission checks.
+//
+// Hive's agent, role and document bodies use PascalCase keys ("TeamID"). Their
+// fields carry that key as json_name, so readers accept both it and
+// the snake_case name. The wire helpers always write snake_case.
+//
+// Handoff notes. An agent leaves one note for its next session, which may run
+// on another host. Hive makes sure that a note written with permissions the
+// agent has since lost reaches no later session:
+//
+//    GET    /v1/agents/{me,id}/handoff   -> AgentHandoff; 404: no note
+//    PUT    /v1/agents/{me,id}/handoff   PutHandoffRequest -> AgentHandoff
+//    DELETE /v1/agents/{me,id}/handoff   If-Match: "<note_version>" -> 204
+//
+// Two opaque values, never used for each other:
+//
+//    - The writer proof, ProvisioningResponse.handoff_context_ref, says which
+//      session writes. Hive binds it to the agent, the source session and the
+//      agent's authorization generation before the session's history is built.
+//      It goes back only in PutHandoffRequest.context_ref. No note, stored or
+//      returned, holds it.
+//    - The note version, AgentHandoff.note_version, says which committed write a
+//      note is. The next session reads and deletes a note with it, without the
+//      proof of the session that wrote it.
+//
+// PUT. Hive checks the proof and saves the note in one step, serialized with
+// permission changes:
+//
+//    - A stale proof is refused with 409 Conflict or 412 Precondition Failed, and
+//      nothing is saved. Both are final: discard the text. Never send it again
+//      with a newer proof, because it comes from history built with the old
+//      permissions.
+//    - A write without a proof never replaces a verified note, which is one
+//      written with a valid proof. Once Hive requires the proof, every write
+//      without one is refused in the same way.
+//
+// DELETE. If-Match holds the exact note_version the caller read, as one strong
+// entity tag. The version never goes in the query string, and the writer proof
+// is not accepted in its place. Hive checks the version and the caller's current
+// permissions in one step with the delete:
+//
+//    - 412 Precondition Failed: the note is another one by now, also when the same
+//      session wrote both. Nothing is deleted.
+//    - Without If-Match a verified note is never deleted. `*`, a weak tag or a list
+//      is not an exact version and deletes nothing either.
+//    - A caller that doesn't know the version leaves the note alone. It doesn't
+//      read a newer version just to delete that: Hive itself invalidates the notes
+//      of revoked permissions.
+//
+// Rollout, with old and new versions side by side:
+//
+//    - The first Hive that knows these fields already withholds every unverified
+//      note, from GET and from provisioning. Notes from before are never marked
+//      as verified with today's permissions.
+//    - Hive refuses writes of older clients or keeps them apart from verified
+//      notes. While servers are mixed, older readers and writers are kept off the
+//      protected notes before the first verified write is accepted, so an older
+//      Hive can't serve a withheld note.
+//    - Until its client is updated, an agent can therefore start without its last
+//      note. This temporary loss is expected.
+//    - Once all writers send the proof, a runtime setting in Hive's database makes
+//      it required. It is never a command-line flag.
+//
+// Cases: contract-tests/hive_handoff_context.json.
+//
+// Agent access. Whether an agent may act at all is its own setting, separate
+// from its switch:
+//
+//    PUT /v1/agents/{id}/access   SetAgentAccessRequest -> SetAgentAccessResponse
+//
+//    - Access doesn't follow AgentSwitchState, sleep, lease or scheduling, and
+//      is never inferred from them. Switching an agent off doesn't revoke its
+//      access. Switching it on never clears a disabled access.
+//    - Both changes, active to disabled and disabled to active, need explicit
+//      authorization. Hive audits each with the actor from the authenticated
+//      request context.
+//    - Disabling advances the agent's authorization generation (authz_generation)
+//      and invalidates its stored handoff notes and writer proofs, all in one
+//      step with the change. Enabling again never restores them.
+//    - Readers fail closed. Only an explicit AGENT_ACCESS_STATE_ACTIVE in a fresh
+//      directory from Hive passes the access check of an agent. Disabled,
+//      unspecified, unknown and missing states and a missing principal all deny.
+//      None of them is a reason to try the caller as a service instead.
+//    - Rollout: an agent that is already quarantined is never silently marked
+//      active. It stays denied until an authorized caller enables it.
+//
+// Cases: contract-tests/hive_directory_access_state.json.
+
+/// AgentAccessState says whether an agent may act. See "Agent access" at the top.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum AgentAccessState {
+    /// Unknown, or left out by an older Hive. Denies: never treat it as active, and
+    /// never fall back to service auth.
+    Unspecified = 0,
+    /// Explicitly authorized for access.
+    Active = 1,
+    /// Explicitly quarantined or disabled. Only an authorized
+    /// SetAgentAccessRequest ends it, never switching the agent on.
+    Disabled = 2,
+}
+impl AgentAccessState {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "AGENT_ACCESS_STATE_UNSPECIFIED",
+            Self::Active => "AGENT_ACCESS_STATE_ACTIVE",
+            Self::Disabled => "AGENT_ACCESS_STATE_DISABLED",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "AGENT_ACCESS_STATE_UNSPECIFIED" => Some(Self::Unspecified),
+            "AGENT_ACCESS_STATE_ACTIVE" => Some(Self::Active),
+            "AGENT_ACCESS_STATE_DISABLED" => Some(Self::Disabled),
+            _ => None,
+        }
+    }
 }
 // Creating and changing agents, switching them on and off, and their roles and
 // permissions, and the list of permissions (source: Hive internal/daemon/rest_types.go, rest_huma.go and
