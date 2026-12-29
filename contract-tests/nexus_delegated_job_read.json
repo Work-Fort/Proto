@@ -1,0 +1,886 @@
+{
+  "version": 1,
+  "description": "Contract vectors for the project of a job and for delegated job reads. See proto/workfort/nexus/v1/job_api.proto (\"Project of a job\") and delegated_job_read.proto. `messages` are bodies of the named type that are written back unchanged. In `calls`, a service reads for a work item: it sends `body` to POST /v1/delegated/jobs/{path_id}/{route}. The jobs that Nexus has are `job-with-project` and `job-legacy` of `messages`. `refused` names the first part of the request that the checks of the context refuse, in the order of the documentation, or is empty if they pass; `actor` is the pair of issuer and subject. Whether the viewer may read the job comes on top and isn't in the vectors. `unknown_names` are bodies for the route read with an enum name that isn't defined: a decoder refuses them, or reads the field as unspecified, which is refused for `refused`. `links` are DelegatedJobArtifactLinkResponse bodies; `bytes` is the size, and `complete` says whether the caller may use the answer. `numeric_bytes` has bytes as a JSON number, which is read but never written.",
+  "messages": [
+    {
+      "id": "submit-with-project",
+      "title": "The project has its own field; owner, labels and principal are something else",
+      "type": "workfort.nexus.v1.SubmitJobRequest",
+      "body": {
+        "id": "job-4821",
+        "owner": "user:sam",
+        "steps": [
+          {
+            "tool": "report",
+            "args": [
+              "--all"
+            ]
+          }
+        ],
+        "labels": {
+          "hive_project_id": "prj_c0a8e5d4-6f21-4b7e-8d13-5a9b7c3e2f40"
+        },
+        "principal": "agt_3b9d2f60-1a7c-4e85-b2d4-9c0e7f518a26",
+        "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11"
+      }
+    },
+    {
+      "id": "submit-without-project",
+      "title": "A job without a project is still valid",
+      "type": "workfort.nexus.v1.SubmitJobRequest",
+      "body": {
+        "id": "job-9",
+        "owner": "user:sam",
+        "steps": [
+          {
+            "tool": "report"
+          }
+        ]
+      }
+    },
+    {
+      "id": "job-with-project",
+      "title": "The verified project of a job",
+      "type": "workfort.nexus.v1.Job",
+      "body": {
+        "id": "job-4821",
+        "owner": "user:sam",
+        "attempt": 2,
+        "state": "done",
+        "submitted_at": "2026-12-29T00:10:00Z",
+        "spec": {
+          "id": "job-4821",
+          "owner": "user:sam",
+          "steps": [
+            {
+              "tool": "report",
+              "args": [
+                "--all"
+              ]
+            }
+          ],
+          "labels": {
+            "hive_project_id": "prj_c0a8e5d4-6f21-4b7e-8d13-5a9b7c3e2f40"
+          },
+          "principal": "agt_3b9d2f60-1a7c-4e85-b2d4-9c0e7f518a26",
+          "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11"
+        },
+        "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11"
+      }
+    },
+    {
+      "id": "job-legacy",
+      "title": "No verified project, whatever owner and labels say",
+      "type": "workfort.nexus.v1.Job",
+      "body": {
+        "id": "job-1200",
+        "owner": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+        "attempt": 1,
+        "state": "done",
+        "spec": {
+          "id": "job-1200",
+          "owner": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+          "labels": {
+            "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11"
+          }
+        }
+      }
+    },
+    {
+      "id": "context-human",
+      "title": "A person, by the issuer and subject of their OIDC token",
+      "type": "workfort.nexus.v1.DelegatedJobReadContext",
+      "body": {
+        "acting_kind": "ACTING_PRINCIPAL_KIND_HUMAN",
+        "actor_issuer": "https://id.example.invalid/realms/fort",
+        "actor_subject": "8f14e45f-ceea-467f-a8d1-0c6b5e2f7a90",
+        "operation": "DELEGATED_JOB_READ_OPERATION_READ_JOB",
+        "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+        "work_item_id": "wi_5e0c91aa",
+        "instance_id": "ins_20b7d3f8",
+        "job_id": "job-4821",
+        "attempt": 2
+      }
+    },
+    {
+      "id": "context-agent",
+      "title": "An agent, by the fixed issuer and its Hive agent ID",
+      "type": "workfort.nexus.v1.DelegatedJobReadContext",
+      "body": {
+        "acting_kind": "ACTING_PRINCIPAL_KIND_AGENT",
+        "actor_issuer": "urn:workfort:hive:agents",
+        "actor_subject": "agt_3b9d2f60-1a7c-4e85-b2d4-9c0e7f518a26",
+        "operation": "DELEGATED_JOB_READ_OPERATION_READ_JOB",
+        "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+        "work_item_id": "wi_5e0c91aa",
+        "instance_id": "ins_20b7d3f8",
+        "job_id": "job-4821",
+        "attempt": 2
+      }
+    }
+  ],
+  "calls": [
+    {
+      "id": "read-human",
+      "title": "A person reads the job",
+      "route": "read",
+      "path_id": "job-4821",
+      "type": "workfort.nexus.v1.DelegatedJobReadRequest",
+      "body": {
+        "context": {
+          "acting_kind": "ACTING_PRINCIPAL_KIND_HUMAN",
+          "actor_issuer": "https://id.example.invalid/realms/fort",
+          "actor_subject": "8f14e45f-ceea-467f-a8d1-0c6b5e2f7a90",
+          "operation": "DELEGATED_JOB_READ_OPERATION_READ_JOB",
+          "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+          "work_item_id": "wi_5e0c91aa",
+          "instance_id": "ins_20b7d3f8",
+          "job_id": "job-4821",
+          "attempt": 2
+        }
+      },
+      "refused": ""
+    },
+    {
+      "id": "read-agent",
+      "title": "An agent reads the job",
+      "route": "read",
+      "path_id": "job-4821",
+      "type": "workfort.nexus.v1.DelegatedJobReadRequest",
+      "body": {
+        "context": {
+          "acting_kind": "ACTING_PRINCIPAL_KIND_AGENT",
+          "actor_issuer": "urn:workfort:hive:agents",
+          "actor_subject": "agt_3b9d2f60-1a7c-4e85-b2d4-9c0e7f518a26",
+          "operation": "DELEGATED_JOB_READ_OPERATION_READ_JOB",
+          "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+          "work_item_id": "wi_5e0c91aa",
+          "instance_id": "ins_20b7d3f8",
+          "job_id": "job-4821",
+          "attempt": 2
+        }
+      },
+      "refused": ""
+    },
+    {
+      "id": "log",
+      "title": "The end of the log of one step",
+      "route": "log",
+      "path_id": "job-4821",
+      "type": "workfort.nexus.v1.DelegatedJobLogRequest",
+      "body": {
+        "context": {
+          "acting_kind": "ACTING_PRINCIPAL_KIND_HUMAN",
+          "actor_issuer": "https://id.example.invalid/realms/fort",
+          "actor_subject": "8f14e45f-ceea-467f-a8d1-0c6b5e2f7a90",
+          "operation": "DELEGATED_JOB_READ_OPERATION_READ_LOG",
+          "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+          "work_item_id": "wi_5e0c91aa",
+          "instance_id": "ins_20b7d3f8",
+          "job_id": "job-4821",
+          "attempt": 2
+        },
+        "step": "1",
+        "tail": 200
+      },
+      "refused": ""
+    },
+    {
+      "id": "log-whole",
+      "title": "No tail: the whole log, up to the limit of Nexus",
+      "route": "log",
+      "path_id": "job-4821",
+      "type": "workfort.nexus.v1.DelegatedJobLogRequest",
+      "body": {
+        "context": {
+          "acting_kind": "ACTING_PRINCIPAL_KIND_AGENT",
+          "actor_issuer": "urn:workfort:hive:agents",
+          "actor_subject": "agt_3b9d2f60-1a7c-4e85-b2d4-9c0e7f518a26",
+          "operation": "DELEGATED_JOB_READ_OPERATION_READ_LOG",
+          "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+          "work_item_id": "wi_5e0c91aa",
+          "instance_id": "ins_20b7d3f8",
+          "job_id": "job-4821",
+          "attempt": 2
+        },
+        "step": "1"
+      },
+      "refused": ""
+    },
+    {
+      "id": "artifact",
+      "title": "A link to one artifact",
+      "route": "artifact",
+      "path_id": "job-4821",
+      "type": "workfort.nexus.v1.DelegatedJobArtifactLinkRequest",
+      "body": {
+        "context": {
+          "acting_kind": "ACTING_PRINCIPAL_KIND_HUMAN",
+          "actor_issuer": "https://id.example.invalid/realms/fort",
+          "actor_subject": "8f14e45f-ceea-467f-a8d1-0c6b5e2f7a90",
+          "operation": "DELEGATED_JOB_READ_OPERATION_GET_ARTIFACT_LINK",
+          "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+          "work_item_id": "wi_5e0c91aa",
+          "instance_id": "ins_20b7d3f8",
+          "job_id": "job-4821",
+          "attempt": 2
+        },
+        "name": "report.tar.zst"
+      },
+      "refused": ""
+    },
+    {
+      "id": "no-context",
+      "title": "No context",
+      "route": "read",
+      "path_id": "job-4821",
+      "type": "workfort.nexus.v1.DelegatedJobReadRequest",
+      "body": {},
+      "refused": "context"
+    },
+    {
+      "id": "kind-unset",
+      "title": "acting_kind is unset",
+      "route": "read",
+      "path_id": "job-4821",
+      "type": "workfort.nexus.v1.DelegatedJobReadRequest",
+      "body": {
+        "context": {
+          "actor_issuer": "https://id.example.invalid/realms/fort",
+          "actor_subject": "8f14e45f-ceea-467f-a8d1-0c6b5e2f7a90",
+          "operation": "DELEGATED_JOB_READ_OPERATION_READ_JOB",
+          "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+          "work_item_id": "wi_5e0c91aa",
+          "instance_id": "ins_20b7d3f8",
+          "job_id": "job-4821",
+          "attempt": 2
+        }
+      },
+      "refused": "acting_kind"
+    },
+    {
+      "id": "kind-unknown-number",
+      "title": "acting_kind is a number that isn't defined",
+      "route": "read",
+      "path_id": "job-4821",
+      "type": "workfort.nexus.v1.DelegatedJobReadRequest",
+      "body": {
+        "context": {
+          "acting_kind": 99,
+          "actor_issuer": "https://id.example.invalid/realms/fort",
+          "actor_subject": "8f14e45f-ceea-467f-a8d1-0c6b5e2f7a90",
+          "operation": "DELEGATED_JOB_READ_OPERATION_READ_JOB",
+          "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+          "work_item_id": "wi_5e0c91aa",
+          "instance_id": "ins_20b7d3f8",
+          "job_id": "job-4821",
+          "attempt": 2
+        }
+      },
+      "refused": "acting_kind"
+    },
+    {
+      "id": "agent-with-oidc-issuer",
+      "title": "An agent never has an OIDC issuer",
+      "route": "read",
+      "path_id": "job-4821",
+      "type": "workfort.nexus.v1.DelegatedJobReadRequest",
+      "body": {
+        "context": {
+          "acting_kind": "ACTING_PRINCIPAL_KIND_AGENT",
+          "actor_issuer": "https://id.example.invalid/realms/fort",
+          "actor_subject": "agt_3b9d2f60-1a7c-4e85-b2d4-9c0e7f518a26",
+          "operation": "DELEGATED_JOB_READ_OPERATION_READ_JOB",
+          "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+          "work_item_id": "wi_5e0c91aa",
+          "instance_id": "ins_20b7d3f8",
+          "job_id": "job-4821",
+          "attempt": 2
+        }
+      },
+      "refused": "actor"
+    },
+    {
+      "id": "human-with-agent-issuer",
+      "title": "A person never has the issuer of agents",
+      "route": "read",
+      "path_id": "job-4821",
+      "type": "workfort.nexus.v1.DelegatedJobReadRequest",
+      "body": {
+        "context": {
+          "acting_kind": "ACTING_PRINCIPAL_KIND_HUMAN",
+          "actor_issuer": "urn:workfort:hive:agents",
+          "actor_subject": "8f14e45f-ceea-467f-a8d1-0c6b5e2f7a90",
+          "operation": "DELEGATED_JOB_READ_OPERATION_READ_JOB",
+          "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+          "work_item_id": "wi_5e0c91aa",
+          "instance_id": "ins_20b7d3f8",
+          "job_id": "job-4821",
+          "attempt": 2
+        }
+      },
+      "refused": "actor"
+    },
+    {
+      "id": "no-issuer",
+      "title": "actor_issuer is empty",
+      "route": "read",
+      "path_id": "job-4821",
+      "type": "workfort.nexus.v1.DelegatedJobReadRequest",
+      "body": {
+        "context": {
+          "acting_kind": "ACTING_PRINCIPAL_KIND_HUMAN",
+          "actor_subject": "8f14e45f-ceea-467f-a8d1-0c6b5e2f7a90",
+          "operation": "DELEGATED_JOB_READ_OPERATION_READ_JOB",
+          "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+          "work_item_id": "wi_5e0c91aa",
+          "instance_id": "ins_20b7d3f8",
+          "job_id": "job-4821",
+          "attempt": 2
+        }
+      },
+      "refused": "actor"
+    },
+    {
+      "id": "no-subject",
+      "title": "actor_subject is empty",
+      "route": "read",
+      "path_id": "job-4821",
+      "type": "workfort.nexus.v1.DelegatedJobReadRequest",
+      "body": {
+        "context": {
+          "acting_kind": "ACTING_PRINCIPAL_KIND_HUMAN",
+          "actor_issuer": "https://id.example.invalid/realms/fort",
+          "operation": "DELEGATED_JOB_READ_OPERATION_READ_JOB",
+          "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+          "work_item_id": "wi_5e0c91aa",
+          "instance_id": "ins_20b7d3f8",
+          "job_id": "job-4821",
+          "attempt": 2
+        }
+      },
+      "refused": "actor"
+    },
+    {
+      "id": "operation-unset",
+      "title": "operation is unset",
+      "route": "read",
+      "path_id": "job-4821",
+      "type": "workfort.nexus.v1.DelegatedJobReadRequest",
+      "body": {
+        "context": {
+          "acting_kind": "ACTING_PRINCIPAL_KIND_HUMAN",
+          "actor_issuer": "https://id.example.invalid/realms/fort",
+          "actor_subject": "8f14e45f-ceea-467f-a8d1-0c6b5e2f7a90",
+          "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+          "work_item_id": "wi_5e0c91aa",
+          "instance_id": "ins_20b7d3f8",
+          "job_id": "job-4821",
+          "attempt": 2
+        }
+      },
+      "refused": "operation"
+    },
+    {
+      "id": "operation-unknown-number",
+      "title": "operation is a number that isn't defined",
+      "route": "read",
+      "path_id": "job-4821",
+      "type": "workfort.nexus.v1.DelegatedJobReadRequest",
+      "body": {
+        "context": {
+          "acting_kind": "ACTING_PRINCIPAL_KIND_HUMAN",
+          "actor_issuer": "https://id.example.invalid/realms/fort",
+          "actor_subject": "8f14e45f-ceea-467f-a8d1-0c6b5e2f7a90",
+          "operation": 99,
+          "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+          "work_item_id": "wi_5e0c91aa",
+          "instance_id": "ins_20b7d3f8",
+          "job_id": "job-4821",
+          "attempt": 2
+        }
+      },
+      "refused": "operation"
+    },
+    {
+      "id": "operation-of-log-on-read",
+      "title": "The operation is that of another route",
+      "route": "read",
+      "path_id": "job-4821",
+      "type": "workfort.nexus.v1.DelegatedJobReadRequest",
+      "body": {
+        "context": {
+          "acting_kind": "ACTING_PRINCIPAL_KIND_HUMAN",
+          "actor_issuer": "https://id.example.invalid/realms/fort",
+          "actor_subject": "8f14e45f-ceea-467f-a8d1-0c6b5e2f7a90",
+          "operation": "DELEGATED_JOB_READ_OPERATION_READ_LOG",
+          "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+          "work_item_id": "wi_5e0c91aa",
+          "instance_id": "ins_20b7d3f8",
+          "job_id": "job-4821",
+          "attempt": 2
+        }
+      },
+      "refused": "operation"
+    },
+    {
+      "id": "operation-of-read-on-log",
+      "title": "The operation is that of another route",
+      "route": "log",
+      "path_id": "job-4821",
+      "type": "workfort.nexus.v1.DelegatedJobLogRequest",
+      "body": {
+        "context": {
+          "acting_kind": "ACTING_PRINCIPAL_KIND_HUMAN",
+          "actor_issuer": "https://id.example.invalid/realms/fort",
+          "actor_subject": "8f14e45f-ceea-467f-a8d1-0c6b5e2f7a90",
+          "operation": "DELEGATED_JOB_READ_OPERATION_READ_JOB",
+          "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+          "work_item_id": "wi_5e0c91aa",
+          "instance_id": "ins_20b7d3f8",
+          "job_id": "job-4821",
+          "attempt": 2
+        },
+        "step": "1"
+      },
+      "refused": "operation"
+    },
+    {
+      "id": "operation-of-read-on-artifact",
+      "title": "The operation is that of another route",
+      "route": "artifact",
+      "path_id": "job-4821",
+      "type": "workfort.nexus.v1.DelegatedJobArtifactLinkRequest",
+      "body": {
+        "context": {
+          "acting_kind": "ACTING_PRINCIPAL_KIND_HUMAN",
+          "actor_issuer": "https://id.example.invalid/realms/fort",
+          "actor_subject": "8f14e45f-ceea-467f-a8d1-0c6b5e2f7a90",
+          "operation": "DELEGATED_JOB_READ_OPERATION_READ_JOB",
+          "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+          "work_item_id": "wi_5e0c91aa",
+          "instance_id": "ins_20b7d3f8",
+          "job_id": "job-4821",
+          "attempt": 2
+        },
+        "name": "report.tar.zst"
+      },
+      "refused": "operation"
+    },
+    {
+      "id": "no-job-id",
+      "title": "job_id is empty",
+      "route": "read",
+      "path_id": "job-4821",
+      "type": "workfort.nexus.v1.DelegatedJobReadRequest",
+      "body": {
+        "context": {
+          "acting_kind": "ACTING_PRINCIPAL_KIND_HUMAN",
+          "actor_issuer": "https://id.example.invalid/realms/fort",
+          "actor_subject": "8f14e45f-ceea-467f-a8d1-0c6b5e2f7a90",
+          "operation": "DELEGATED_JOB_READ_OPERATION_READ_JOB",
+          "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+          "work_item_id": "wi_5e0c91aa",
+          "instance_id": "ins_20b7d3f8",
+          "attempt": 2
+        }
+      },
+      "refused": "job_id"
+    },
+    {
+      "id": "path-of-another-job",
+      "title": "job_id isn't the ID in the path",
+      "route": "read",
+      "path_id": "job-4822",
+      "type": "workfort.nexus.v1.DelegatedJobReadRequest",
+      "body": {
+        "context": {
+          "acting_kind": "ACTING_PRINCIPAL_KIND_HUMAN",
+          "actor_issuer": "https://id.example.invalid/realms/fort",
+          "actor_subject": "8f14e45f-ceea-467f-a8d1-0c6b5e2f7a90",
+          "operation": "DELEGATED_JOB_READ_OPERATION_READ_JOB",
+          "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+          "work_item_id": "wi_5e0c91aa",
+          "instance_id": "ins_20b7d3f8",
+          "job_id": "job-4821",
+          "attempt": 2
+        }
+      },
+      "refused": "job_id"
+    },
+    {
+      "id": "no-project",
+      "title": "hive_project_id is empty",
+      "route": "read",
+      "path_id": "job-4821",
+      "type": "workfort.nexus.v1.DelegatedJobReadRequest",
+      "body": {
+        "context": {
+          "acting_kind": "ACTING_PRINCIPAL_KIND_HUMAN",
+          "actor_issuer": "https://id.example.invalid/realms/fort",
+          "actor_subject": "8f14e45f-ceea-467f-a8d1-0c6b5e2f7a90",
+          "operation": "DELEGATED_JOB_READ_OPERATION_READ_JOB",
+          "work_item_id": "wi_5e0c91aa",
+          "instance_id": "ins_20b7d3f8",
+          "job_id": "job-4821",
+          "attempt": 2
+        }
+      },
+      "refused": "hive_project_id"
+    },
+    {
+      "id": "project-after-move",
+      "title": "The project that the instance moved to, not the original one",
+      "route": "read",
+      "path_id": "job-4821",
+      "type": "workfort.nexus.v1.DelegatedJobReadRequest",
+      "body": {
+        "context": {
+          "acting_kind": "ACTING_PRINCIPAL_KIND_HUMAN",
+          "actor_issuer": "https://id.example.invalid/realms/fort",
+          "actor_subject": "8f14e45f-ceea-467f-a8d1-0c6b5e2f7a90",
+          "operation": "DELEGATED_JOB_READ_OPERATION_READ_JOB",
+          "hive_project_id": "prj_c0a8e5d4-6f21-4b7e-8d13-5a9b7c3e2f40",
+          "work_item_id": "wi_5e0c91aa",
+          "instance_id": "ins_20b7d3f8",
+          "job_id": "job-4821",
+          "attempt": 2
+        }
+      },
+      "refused": "hive_project_id"
+    },
+    {
+      "id": "legacy-job",
+      "title": "The job has no verified project",
+      "route": "read",
+      "path_id": "job-1200",
+      "type": "workfort.nexus.v1.DelegatedJobReadRequest",
+      "body": {
+        "context": {
+          "acting_kind": "ACTING_PRINCIPAL_KIND_HUMAN",
+          "actor_issuer": "https://id.example.invalid/realms/fort",
+          "actor_subject": "8f14e45f-ceea-467f-a8d1-0c6b5e2f7a90",
+          "operation": "DELEGATED_JOB_READ_OPERATION_READ_JOB",
+          "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+          "work_item_id": "wi_5e0c91aa",
+          "instance_id": "ins_20b7d3f8",
+          "job_id": "job-1200",
+          "attempt": 1
+        }
+      },
+      "refused": "hive_project_id"
+    },
+    {
+      "id": "no-work-item",
+      "title": "work_item_id is empty in a read for a work item",
+      "route": "read",
+      "path_id": "job-4821",
+      "type": "workfort.nexus.v1.DelegatedJobReadRequest",
+      "body": {
+        "context": {
+          "acting_kind": "ACTING_PRINCIPAL_KIND_HUMAN",
+          "actor_issuer": "https://id.example.invalid/realms/fort",
+          "actor_subject": "8f14e45f-ceea-467f-a8d1-0c6b5e2f7a90",
+          "operation": "DELEGATED_JOB_READ_OPERATION_READ_JOB",
+          "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+          "instance_id": "ins_20b7d3f8",
+          "job_id": "job-4821",
+          "attempt": 2
+        }
+      },
+      "refused": "work_item_id"
+    },
+    {
+      "id": "no-instance",
+      "title": "instance_id is empty in a read for a work item",
+      "route": "read",
+      "path_id": "job-4821",
+      "type": "workfort.nexus.v1.DelegatedJobReadRequest",
+      "body": {
+        "context": {
+          "acting_kind": "ACTING_PRINCIPAL_KIND_HUMAN",
+          "actor_issuer": "https://id.example.invalid/realms/fort",
+          "actor_subject": "8f14e45f-ceea-467f-a8d1-0c6b5e2f7a90",
+          "operation": "DELEGATED_JOB_READ_OPERATION_READ_JOB",
+          "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+          "work_item_id": "wi_5e0c91aa",
+          "job_id": "job-4821",
+          "attempt": 2
+        }
+      },
+      "refused": "instance_id"
+    },
+    {
+      "id": "no-attempt",
+      "title": "attempt is unset",
+      "route": "read",
+      "path_id": "job-4821",
+      "type": "workfort.nexus.v1.DelegatedJobReadRequest",
+      "body": {
+        "context": {
+          "acting_kind": "ACTING_PRINCIPAL_KIND_HUMAN",
+          "actor_issuer": "https://id.example.invalid/realms/fort",
+          "actor_subject": "8f14e45f-ceea-467f-a8d1-0c6b5e2f7a90",
+          "operation": "DELEGATED_JOB_READ_OPERATION_READ_JOB",
+          "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+          "work_item_id": "wi_5e0c91aa",
+          "instance_id": "ins_20b7d3f8",
+          "job_id": "job-4821"
+        }
+      },
+      "refused": "attempt"
+    },
+    {
+      "id": "negative-attempt",
+      "title": "attempt is below 1",
+      "route": "read",
+      "path_id": "job-4821",
+      "type": "workfort.nexus.v1.DelegatedJobReadRequest",
+      "body": {
+        "context": {
+          "acting_kind": "ACTING_PRINCIPAL_KIND_HUMAN",
+          "actor_issuer": "https://id.example.invalid/realms/fort",
+          "actor_subject": "8f14e45f-ceea-467f-a8d1-0c6b5e2f7a90",
+          "operation": "DELEGATED_JOB_READ_OPERATION_READ_JOB",
+          "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+          "work_item_id": "wi_5e0c91aa",
+          "instance_id": "ins_20b7d3f8",
+          "job_id": "job-4821",
+          "attempt": -1
+        }
+      },
+      "refused": "attempt"
+    },
+    {
+      "id": "attempt-before-requeue",
+      "title": "The job was requeued since",
+      "route": "read",
+      "path_id": "job-4821",
+      "type": "workfort.nexus.v1.DelegatedJobReadRequest",
+      "body": {
+        "context": {
+          "acting_kind": "ACTING_PRINCIPAL_KIND_HUMAN",
+          "actor_issuer": "https://id.example.invalid/realms/fort",
+          "actor_subject": "8f14e45f-ceea-467f-a8d1-0c6b5e2f7a90",
+          "operation": "DELEGATED_JOB_READ_OPERATION_READ_JOB",
+          "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+          "work_item_id": "wi_5e0c91aa",
+          "instance_id": "ins_20b7d3f8",
+          "job_id": "job-4821",
+          "attempt": 1
+        }
+      },
+      "refused": "attempt"
+    },
+    {
+      "id": "attempt-ahead",
+      "title": "There is no such attempt yet",
+      "route": "read",
+      "path_id": "job-4821",
+      "type": "workfort.nexus.v1.DelegatedJobReadRequest",
+      "body": {
+        "context": {
+          "acting_kind": "ACTING_PRINCIPAL_KIND_HUMAN",
+          "actor_issuer": "https://id.example.invalid/realms/fort",
+          "actor_subject": "8f14e45f-ceea-467f-a8d1-0c6b5e2f7a90",
+          "operation": "DELEGATED_JOB_READ_OPERATION_READ_JOB",
+          "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+          "work_item_id": "wi_5e0c91aa",
+          "instance_id": "ins_20b7d3f8",
+          "job_id": "job-4821",
+          "attempt": 3
+        }
+      },
+      "refused": "attempt"
+    },
+    {
+      "id": "log-negative-tail",
+      "title": "tail is negative",
+      "route": "log",
+      "path_id": "job-4821",
+      "type": "workfort.nexus.v1.DelegatedJobLogRequest",
+      "body": {
+        "context": {
+          "acting_kind": "ACTING_PRINCIPAL_KIND_HUMAN",
+          "actor_issuer": "https://id.example.invalid/realms/fort",
+          "actor_subject": "8f14e45f-ceea-467f-a8d1-0c6b5e2f7a90",
+          "operation": "DELEGATED_JOB_READ_OPERATION_READ_LOG",
+          "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+          "work_item_id": "wi_5e0c91aa",
+          "instance_id": "ins_20b7d3f8",
+          "job_id": "job-4821",
+          "attempt": 2
+        },
+        "step": "1",
+        "tail": -1
+      },
+      "refused": "tail"
+    },
+    {
+      "id": "log-no-step",
+      "title": "step is empty",
+      "route": "log",
+      "path_id": "job-4821",
+      "type": "workfort.nexus.v1.DelegatedJobLogRequest",
+      "body": {
+        "context": {
+          "acting_kind": "ACTING_PRINCIPAL_KIND_HUMAN",
+          "actor_issuer": "https://id.example.invalid/realms/fort",
+          "actor_subject": "8f14e45f-ceea-467f-a8d1-0c6b5e2f7a90",
+          "operation": "DELEGATED_JOB_READ_OPERATION_READ_LOG",
+          "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+          "work_item_id": "wi_5e0c91aa",
+          "instance_id": "ins_20b7d3f8",
+          "job_id": "job-4821",
+          "attempt": 2
+        }
+      },
+      "refused": "step"
+    },
+    {
+      "id": "artifact-no-name",
+      "title": "name is empty",
+      "route": "artifact",
+      "path_id": "job-4821",
+      "type": "workfort.nexus.v1.DelegatedJobArtifactLinkRequest",
+      "body": {
+        "context": {
+          "acting_kind": "ACTING_PRINCIPAL_KIND_HUMAN",
+          "actor_issuer": "https://id.example.invalid/realms/fort",
+          "actor_subject": "8f14e45f-ceea-467f-a8d1-0c6b5e2f7a90",
+          "operation": "DELEGATED_JOB_READ_OPERATION_GET_ARTIFACT_LINK",
+          "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+          "work_item_id": "wi_5e0c91aa",
+          "instance_id": "ins_20b7d3f8",
+          "job_id": "job-4821",
+          "attempt": 2
+        }
+      },
+      "refused": "name"
+    }
+  ],
+  "unknown_names": [
+    {
+      "id": "kind-unknown-name",
+      "title": "acting_kind is a name that isn't defined",
+      "refused": "acting_kind",
+      "body": {
+        "context": {
+          "acting_kind": "ACTING_PRINCIPAL_KIND_SERVICE",
+          "actor_issuer": "https://id.example.invalid/realms/fort",
+          "actor_subject": "8f14e45f-ceea-467f-a8d1-0c6b5e2f7a90",
+          "operation": "DELEGATED_JOB_READ_OPERATION_READ_JOB",
+          "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+          "work_item_id": "wi_5e0c91aa",
+          "instance_id": "ins_20b7d3f8",
+          "job_id": "job-4821",
+          "attempt": 2
+        }
+      }
+    },
+    {
+      "id": "operation-unknown-name",
+      "title": "operation is a name that isn't defined",
+      "refused": "operation",
+      "body": {
+        "context": {
+          "acting_kind": "ACTING_PRINCIPAL_KIND_HUMAN",
+          "actor_issuer": "https://id.example.invalid/realms/fort",
+          "actor_subject": "8f14e45f-ceea-467f-a8d1-0c6b5e2f7a90",
+          "operation": "DELEGATED_JOB_READ_OPERATION_CANCEL",
+          "hive_project_id": "prj_7d1e4c52-0b8f-4c57-9a34-2f6f1f0c9b11",
+          "work_item_id": "wi_5e0c91aa",
+          "instance_id": "ins_20b7d3f8",
+          "job_id": "job-4821",
+          "attempt": 2
+        }
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "link",
+      "title": "bytes is a JSON string and stays exact above 2^53",
+      "bytes": "9007199254740993",
+      "complete": true,
+      "body": {
+        "name": "report.tar.zst",
+        "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        "bytes": "9007199254740993",
+        "url": "https://storage.example.invalid/artifacts/report.tar.zst?signature=example",
+        "expires_at": "2026-12-29T00:25:00Z"
+      }
+    },
+    {
+      "id": "link-empty-artifact",
+      "title": "An empty artifact: bytes is left out",
+      "bytes": "0",
+      "complete": true,
+      "body": {
+        "name": "report.tar.zst",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "url": "https://storage.example.invalid/artifacts/report.tar.zst?signature=example",
+        "expires_at": "2026-12-29T00:25:00Z"
+      }
+    },
+    {
+      "id": "link-without-name",
+      "title": "No name: the caller refuses the answer",
+      "bytes": "9007199254740993",
+      "complete": false,
+      "body": {
+        "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        "bytes": "9007199254740993",
+        "url": "https://storage.example.invalid/artifacts/report.tar.zst?signature=example",
+        "expires_at": "2026-12-29T00:25:00Z"
+      }
+    },
+    {
+      "id": "link-without-sha256",
+      "title": "No sha256: the caller refuses the answer",
+      "bytes": "9007199254740993",
+      "complete": false,
+      "body": {
+        "name": "report.tar.zst",
+        "bytes": "9007199254740993",
+        "url": "https://storage.example.invalid/artifacts/report.tar.zst?signature=example",
+        "expires_at": "2026-12-29T00:25:00Z"
+      }
+    },
+    {
+      "id": "link-without-url",
+      "title": "No url: the caller refuses the answer",
+      "bytes": "9007199254740993",
+      "complete": false,
+      "body": {
+        "name": "report.tar.zst",
+        "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        "bytes": "9007199254740993",
+        "expires_at": "2026-12-29T00:25:00Z"
+      }
+    },
+    {
+      "id": "link-without-expires-at",
+      "title": "No expires_at: the caller refuses the answer",
+      "bytes": "9007199254740993",
+      "complete": false,
+      "body": {
+        "name": "report.tar.zst",
+        "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        "bytes": "9007199254740993",
+        "url": "https://storage.example.invalid/artifacts/report.tar.zst?signature=example"
+      }
+    }
+  ],
+  "numeric_bytes": {
+    "title": "Decoders also accept a JSON number",
+    "bytes": "1048576",
+    "body": {
+      "name": "report.tar.zst",
+      "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+      "bytes": 1048576,
+      "url": "https://storage.example.invalid/artifacts/report.tar.zst?signature=example",
+      "expires_at": "2026-12-29T00:25:00Z"
+    }
+  }
+}

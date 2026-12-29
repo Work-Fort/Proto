@@ -153,6 +153,34 @@ Some hand-written readers would misread the generated form without an error:
   The hub must accept both forms first (Allot wi_ea2a801e).
 - **Nexus jobs.** Nexus refuses a job with a top-level key it does not know, so it
   must adopt a new field before a caller sends it.
+- **Project of a job.** Nexus adopts `hive_project_id` first, with the grants to
+  bind a job to a project. An older Nexus refuses a job that has it (400 or 422)
+  and never drops it silently; the caller doesn't send the job again without it.
+  Before a caller turns it on, it needs a protected, audited mapping to the Hive
+  project of each of its projects, never one inferred from equal names or IDs,
+  `owner` or `labels`. Jobs without a verified project stay readable only for their
+  submitter and administrators. The rules are in
+  [`job_api.proto`](../proto/workfort/nexus/v1/job_api.proto), "Project of a job".
+- **Delegated job reads.** Nexus serves `/v1/delegated/jobs/{id}/read`, `.../log` and
+  `.../artifact` first; Flow turns job details on only when its Nexus has them. The
+  rules are in
+  [`delegated_job_read.proto`](../proto/workfort/nexus/v1/delegated_job_read.proto):
+  - Nexus authenticates the caller (for example `service-flow` by mTLS), which needs
+    an explicit permission that neither `*` nor `node:admin` implies. Nexus then
+    decides with the same evaluator as for a direct read what the viewer may see
+    now, and audits both.
+  - The call does the read. Flow never asks for a yes or no and then reads the job
+    under its own rights.
+  - Nexus refuses an operation of another route, a `job_id` other than the one in
+    the path, a project other than the job's original one (also after the instance
+    moved), and an `attempt` that isn't the current one.
+  - Flow checks by its own record that the job belongs to the work item, and
+    refuses the read if it can't keep a restriction of the viewer's credential.
+  - An artifact is only ever a short-lived signed link to the storage. Nobody logs
+    or stores the link or puts it in a `Job`, and each new one is authorized again.
+    Without such a link the call fails: neither Nexus nor Flow streams the file.
+  - A 403, 404, 405 or any other error is final for the viewer. There is no fallback
+    to `/v1/jobs/{id}` or the other routes without a context.
 - **Combine's policy, keys and network settings.** Combine refuses unknown fields in
   rules, `POST /api/v1/api-keys` and `PUT /api/v1/network`. The wire helpers ignore
   them, so a misspelled `branches`, `expires_at` or `ca_bundle` would widen a rule,
@@ -202,6 +230,7 @@ exists here and at least one side still uses a hand-written struct.
 | Flow → Nexus | VMs, drives, heartbeat, webhook replay | `nexus/v1/vm_api.proto` | Defined |
 | Flow → Nexus | VM events, VM holds | `VmEvent`, `HoldVmRequest` | Holds typed; `VmEvent` defined |
 | Flow → Nexus | jobs: submit, get, cancel (`/v1/jobs`) | `SubmitJobRequest`, `Job` (`nexus/v1/job_api.proto`), `IsolationRequirement`, `IsolationEvidence` (`nexus/v1/job_isolation.proto`) | Defined; `run` stays an open map |
+| Flow → Nexus | one job read for a person or an agent: the job, a step's log, a link to an artifact (`/v1/delegated/jobs/{id}/...`) | `nexus/v1/delegated_job_read.proto` | Defined; new here |
 | Flow → Sharkfin | messages, channels, register, webhooks, reactions, question cards, attachments | `sharkfin/v1/rest_api.proto` | Defined |
 | Flow → Sharkfin | wake events | `WakeEvent` | Typed |
 | Flow → Combine | issues, comments, pull requests, publishing, CI, upstream pull requests | `combine/v1/repo_api.proto` | Defined |
@@ -282,7 +311,7 @@ services' calls and the calls of web UIs and CLIs are listed together. Flow's
 `/v1/items/{id}/jobs` routes, its rule-run retry route and `/v1/instances/{id}/events`,
 Sharkfin's `/api/v1/custom-media`, `/api/v1/admin/custom-media`, `/api/v1/admin/external-identities/deactivate` and `.../reactions/custom/{custom_emoji_id}` routes,
 Hive's `/v1/documents/{id}/attachments` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`
-and `/v1/peer/remote-devices/...` routes, are newer: their types were added here first.
+and `/v1/peer/remote-devices/...` and `/v1/delegated/jobs/{id}/...` routes, are newer: their types were added here first.
 
 `A` → `B` is the request and the answer; a single type is the only JSON body. "Typed"
 only means that the type exists here, not that the service uses it. Query parameters
@@ -814,6 +843,9 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | DELETE | `/v1/config/tools/{name}` | `DeleteNamedConfigResponse` |
 | POST | `/v1/daemon/restart` | `RestartNexusDaemonResponse` |
 | POST | `/v1/daemon/stop` | `StopNexusDaemonResponse` |
+| POST | `/v1/delegated/jobs/{id}/artifact` | `DelegatedJobArtifactLinkRequest` → `DelegatedJobArtifactLinkResponse` |
+| POST | `/v1/delegated/jobs/{id}/log` | `DelegatedJobLogRequest`; the answer is not JSON (`text/plain`, header `X-Output-Truncated`) |
+| POST | `/v1/delegated/jobs/{id}/read` | `DelegatedJobReadRequest` → `Job` |
 | GET | `/v1/devices` | bare array of `HostDevice` |
 | POST | `/v1/devices` | `CreateHostDeviceRequest` → `HostDevice` |
 | GET | `/v1/devices/{id}` | `HostDevice` |
