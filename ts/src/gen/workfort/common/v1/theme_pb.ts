@@ -32,7 +32,7 @@ export const file_workfort_common_v1_theme: GenFile = /*@__PURE__*/
  *   - Pylon keeps numbers in knobs digit by digit. Here they are doubles, so
  *     large integers lose digits, and a number out of range is refused.
  *   - Pylon keeps the order of keys, and a key that is there twice. Here the
- *     order is lost, and Go and Rust refuse a second theme, skin or knobs.
+ *     order is lost, and Go refuses a second theme, skin or knobs.
  *   - Pylon accepts strings that aren't valid UTF-8. Here they are refused.
  *
  * @generated from message workfort.common.v1.ThemePayload

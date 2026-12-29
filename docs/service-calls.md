@@ -123,7 +123,7 @@ message of the entries.
 The `PUT` bodies for a VM's tags and shares are `ListValue` fields too, and its
 environment is a `google.protobuf.Struct`: Nexus requires the key, also when empty.
 Fields where `null` has its own meaning, such as `ui_config`, are
-`google.protobuf.Value`. The Rust types read a `null` there as a missing field.
+`google.protobuf.Value`.
 
 ### Keys named after data
 

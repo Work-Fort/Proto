@@ -27,8 +27,7 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1
 // Both sides decode these messages in JSON and refuse unknown fields and unknown
 // enum names at every level (Go: DiscardUnknown: false), unlike most WorkFort
 // APIs. The `wire` helpers of this repo ignore unknown fields, so don't decode
-// with them here. The generated Rust types always ignore them: a Rust reader has
-// to check the field names itself. The member parses raw_job just as strictly.
+// with them here. The member parses raw_job just as strictly.
 // A field or enum value added later, also to a message used here, therefore needs
 // a receiver that is known to have it, or a new route.
 //

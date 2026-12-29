@@ -26,8 +26,8 @@ import (
 
 const (
 	// webBundleDigest is the known digest of the sample bundle, also quoted in
-	// web_bundle.proto and checked by the TypeScript and Rust tests. It must
-	// never change.
+	// web_bundle.proto and checked by the TypeScript tests. It must never
+	// change.
 	webBundleDigest = "0b84c0e90dccc32642f2638cfa41ba5107ccf4ba9a813545dda6809ca6bf1ef7"
 
 	bundleProject = "prj_moose"

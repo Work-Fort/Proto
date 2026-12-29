@@ -42,7 +42,7 @@ jobs:
           default_bump: false
           release_branches: ^master$
           tag_prefix: v
-          path_filter: proto,gen,wire,ts,rust,go.mod,go.sum,buf.yaml,buf.gen.yaml
+          path_filter: proto,gen,wire,ts,go.mod,go.sum,buf.yaml,buf.gen.yaml
       - name: Set up Node and pnpm
         if: steps.tag.outputs.new_tag != ''
         uses: jdx/mise-action@v5

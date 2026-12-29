@@ -53,11 +53,10 @@ registry and exports these types.
 
 ## What wi_313de8cb removes for this package
 
-- `proto/workfort/arcade/` and its generated Go, TypeScript and Rust code.
+- `proto/workfort/arcade/` and its generated Go and TypeScript code.
 - `samples/arcade/` and its rows in `samples/README.md`. `samples/combine/v1/app_state/`
   has the generic versions.
-- `wire/arcade_test.go`, `ts/src/arcade.test.ts` and `rust/tests/arcade.rs`,
-  and the use of `arcadeSamples` in `wire/samples_test.go`.
+- `wire/arcade_test.go` and `ts/src/arcade.test.ts`, and the use of `arcadeSamples` in `wire/samples_test.go`.
 - The three `arcade` exports in `ts/src/index.ts`, and the mentions in
   `README.md` and `ts/README.md`.
 - The 76 `arcade` entries in `domain-neutrality.conf` (71 `decl`, 2 `file`,

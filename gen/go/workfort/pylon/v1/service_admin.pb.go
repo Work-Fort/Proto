@@ -383,8 +383,7 @@ type ProbeServiceResponse struct {
 	// The manifest the service answered with. Missing when there was none that
 	// could be read. Pylon leaves out its status and metadata, and writes
 	// "ws_paths": null when the service named none. The Go and TypeScript
-	// bindings read that as empty; the Rust bindings refuse it, so a Rust reader
-	// removes the null first.
+	// bindings read that as empty.
 	Manifest *v1.ServiceManifest `protobuf:"bytes,5,opt,name=manifest,proto3" json:"manifest,omitempty"`
 	// Why the probe failed, in plain language. Missing when it didn't.
 	Error         *string `protobuf:"bytes,6,opt,name=error,proto3,oneof" json:"error,omitempty"`

@@ -248,8 +248,7 @@ export type ProbeServiceResponse = Message<"workfort.pylon.v1.ProbeServiceRespon
    * The manifest the service answered with. Missing when there was none that
    * could be read. Pylon leaves out its status and metadata, and writes
    * "ws_paths": null when the service named none. The Go and TypeScript
-   * bindings read that as empty; the Rust bindings refuse it, so a Rust reader
-   * removes the null first.
+   * bindings read that as empty.
    *
    * @generated from field: workfort.common.v1.ServiceManifest manifest = 5;
    */
