@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/scope/v1/microfrontend_verification.proto.
  */
 export const file_workfort_scope_v1_microfrontend_verification: GenFile = /*@__PURE__*/
-  fileDesc("CjJ3b3JrZm9ydC9zY29wZS92MS9taWNyb2Zyb250ZW5kX3ZlcmlmaWNhdGlvbi5wcm90bxIRd29ya2ZvcnQuc2NvcGUudjEiwgIKIE1pY3JvZnJvbnRlbmRWZXJpZmljYXRpb25SZXF1ZXN0EhYKDnNjaGVtYV92ZXJzaW9uGAEgASgNEjwKA3J1bhgCIAEoCzIvLndvcmtmb3J0LnNjb3BlLnYxLk1pY3JvZnJvbnRlbmRWZXJpZmljYXRpb25SdW4SRwoGdGFyZ2V0GAMgASgLMjIud29ya2ZvcnQuc2NvcGUudjEuTWljcm9mcm9udGVuZFZlcmlmaWNhdGlvblRhcmdldEgAiAEBEjgKB3N1YmplY3QYBCABKAsyJy53b3JrZm9ydC5zY29wZS52MS5NaWNyb2Zyb250ZW5kU3ViamVjdBI6Cgh2ZXJpZmllchgFIAEoCzIoLndvcmtmb3J0LnNjb3BlLnYxLk1pY3JvZnJvbnRlbmRWZXJpZmllckIJCgdfdGFyZ2V0IkIKHE1pY3JvZnJvbnRlbmRWZXJpZmljYXRpb25SdW4SDgoGcnVuX2lkGAEgASgJEhIKCmF0dGVtcHRfaWQYAiABKAkiTQofTWljcm9mcm9udGVuZFZlcmlmaWNhdGlvblRhcmdldBIMCgRraW5kGAEgASgJEgoKAmlkGAIgASgJEhAKCHJldmlzaW9uGAMgASgNIvABChRNaWNyb2Zyb250ZW5kU3ViamVjdBI2CgVpbWFnZRgBIAEoCzIlLndvcmtmb3J0LnNjb3BlLnYxLk1pY3JvZnJvbnRlbmRJbWFnZUgAEhcKDWJ1bmRsZV9kaWdlc3QYAiABKAlIABIXCg9tYW5pZmVzdF9kaWdlc3QYAyABKAkSHAoPam91cm5leXNfZGlnZXN0GAQgASgJSAGIAQESHAoPZml4dHVyZXNfZGlnZXN0GAUgASgJSAKIAQFCCgoIYXJ0aWZhY3RCEgoQX2pvdXJuZXlzX2RpZ2VzdEISChBfZml4dHVyZXNfZGlnZXN0InQKEk1pY3JvZnJvbnRlbmRJbWFnZRIZCgxpbmRleF9kaWdlc3QYASABKAlIAIgBARIgChhwbGF0Zm9ybV9tYW5pZmVzdF9kaWdlc3QYAiABKAkSEAoIcGxhdGZvcm0YAyABKAlCDwoNX2luZGV4X2RpZ2VzdCLnAQoVTWljcm9mcm9udGVuZFZlcmlmaWVyEhUKDXNoZWxsX3ZlcnNpb24YASABKAkSFAoMc2hlbGxfZGlnZXN0GAIgASgJEjYKDXNoZWxsX2NoYW5uZWwYAyABKA4yHy53b3JrZm9ydC5zY29wZS52MS5TaGVsbENoYW5uZWwSFQoNc3VpdGVfdmVyc2lvbhgEIAEoCRIUCgxzdWl0ZV9kaWdlc3QYBSABKAkSIgoVdmVyaWZpZXJfaW1hZ2VfZGlnZXN0GAYgASgJSACIAQFCGAoWX3ZlcmlmaWVyX2ltYWdlX2RpZ2VzdCKzBgofTWljcm9mcm9udGVuZFZlcmlmaWNhdGlvblJlcG9ydBIWCg5zY2hlbWFfdmVyc2lvbhgBIAEoDRI8CgNydW4YAiABKAsyLy53b3JrZm9ydC5zY29wZS52MS5NaWNyb2Zyb250ZW5kVmVyaWZpY2F0aW9uUnVuEkcKBnRhcmdldBgDIAEoCzIyLndvcmtmb3J0LnNjb3BlLnYxLk1pY3JvZnJvbnRlbmRWZXJpZmljYXRpb25UYXJnZXRIAIgBARI4CgdzdWJqZWN0GAQgASgLMicud29ya2ZvcnQuc2NvcGUudjEuTWljcm9mcm9udGVuZFN1YmplY3QSOgoIdmVyaWZpZXIYBSABKAsyKC53b3JrZm9ydC5zY29wZS52MS5NaWNyb2Zyb250ZW5kVmVyaWZpZXISPwoLZW52aXJvbm1lbnQYBiABKAsyKi53b3JrZm9ydC5zY29wZS52MS5WZXJpZmljYXRpb25FbnZpcm9ubWVudBI3CgdvdXRjb21lGAcgASgOMiYud29ya2ZvcnQuc2NvcGUudjEuVmVyaWZpY2F0aW9uT3V0Y29tZRJFCg9tYW5kYXRvcnlfY2FzZXMYCCADKAsyLC53b3JrZm9ydC5zY29wZS52MS5NYW5kYXRvcnlWZXJpZmljYXRpb25DYXNlEjIKBWNhc2VzGAkgAygLMiMud29ya2ZvcnQuc2NvcGUudjEuVmVyaWZpY2F0aW9uQ2FzZRJIChBtaXNzaW5nX2NvdmVyYWdlGAogAygLMi4ud29ya2ZvcnQuc2NvcGUudjEuTWlzc2luZ1ZlcmlmaWNhdGlvbkNvdmVyYWdlEjwKD3NoYXJlZF9wYWNrYWdlcxgLIAMoCzIjLndvcmtmb3J0LnNjb3BlLnYxLlNoYXJlZFBhY2thZ2VVc2USOAoIZmluZGluZ3MYDCADKAsyJi53b3JrZm9ydC5zY29wZS52MS5WZXJpZmljYXRpb25GaW5kaW5nEjkKCGV2aWRlbmNlGA0gAygLMicud29ya2ZvcnQuc2NvcGUudjEuVmVyaWZpY2F0aW9uRXZpZGVuY2VCCQoHX3RhcmdldCKpAQoXVmVyaWZpY2F0aW9uRW52aXJvbm1lbnQSFAoMYnJvd3Nlcl9uYW1lGAEgASgJEhcKD2Jyb3dzZXJfdmVyc2lvbhgCIAEoCRIuCgpzdGFydGVkX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIvCgtmaW5pc2hlZF9hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiUwoZTWFuZGF0b3J5VmVyaWZpY2F0aW9uQ2FzZRIPCgdjYXNlX2lkGAEgASgJEg0KBWNoZWNrGAIgASgJEhYKDmV2aWRlbmNlX2tpbmRzGAMgAygJIrQCChBWZXJpZmljYXRpb25DYXNlEgoKAmlkGAEgASgJEg0KBWNoZWNrGAIgASgJEjkKBm9yaWdpbhgDIAEoDjIpLndvcmtmb3J0LnNjb3BlLnYxLlZlcmlmaWNhdGlvbkNhc2VPcmlnaW4SOQoGc3RhdHVzGAQgASgOMikud29ya2ZvcnQuc2NvcGUudjEuVmVyaWZpY2F0aW9uQ2FzZVN0YXR1cxIWCg52aWV3cG9ydF93aWR0aBgFIAEoDRIXCg92aWV3cG9ydF9oZWlnaHQYBiABKA0SQAoMY29sb3Jfc2NoZW1lGAcgASgOMioud29ya2ZvcnQuc2NvcGUudjEuVmVyaWZpY2F0aW9uQ29sb3JTY2hlbWUSEgoFcm91dGUYCCABKAlIAIgBAUIICgZfcm91dGUiqAEKG01pc3NpbmdWZXJpZmljYXRpb25Db3ZlcmFnZRINCgVjaGVjaxgBIAEoCRIUCgdjYXNlX2lkGAIgASgJSACIAQESOAoGcmVhc29uGAMgASgOMigud29ya2ZvcnQuc2NvcGUudjEuTWlzc2luZ0NvdmVyYWdlUmVhc29uEhMKBmRldGFpbBgEIAEoCUgBiAEBQgoKCF9jYXNlX2lkQgkKB19kZXRhaWwifgoQU2hhcmVkUGFja2FnZVVzZRIMCgRuYW1lGAEgASgJEhYKCXJlcXVlc3RlZBgCIAEoCUgAiAEBEjYKBmxvYWRlZBgDIAMoCzImLndvcmtmb3J0LnNjb3BlLnYxLkxvYWRlZFNoYXJlZFBhY2thZ2VCDAoKX3JlcXVlc3RlZCJiChNMb2FkZWRTaGFyZWRQYWNrYWdlEg8KB3ZlcnNpb24YASABKAkSOgoIcHJvdmlkZXIYAiABKA4yKC53b3JrZm9ydC5zY29wZS52MS5TaGFyZWRQYWNrYWdlUHJvdmlkZXIi5wEKE1ZlcmlmaWNhdGlvbkZpbmRpbmcSOAoEa2luZBgBIAEoDjIqLndvcmtmb3J0LnNjb3BlLnYxLlZlcmlmaWNhdGlvbkZpbmRpbmdLaW5kEgwKBGNvZGUYAiABKAkSDwoHbWVzc2FnZRgDIAEoCRIUCgdjYXNlX2lkGAQgASgJSACIAQESFQoIc2VsZWN0b3IYBSABKAlIAYgBARINCgV0cmllcxgGIAEoDRIMCgRzZWVuGAcgASgNEhQKDGV2aWRlbmNlX2lkcxgIIAMoCUIKCghfY2FzZV9pZEILCglfc2VsZWN0b3IikAEKFFZlcmlmaWNhdGlvbkV2aWRlbmNlEgoKAmlkGAEgASgJEgwKBGtpbmQYAiABKAkSFAoHY2FzZV9pZBgDIAEoCUgAiAEBEjwKBm9iamVjdBgEIAEoCzIsLndvcmtmb3J0LnNjb3BlLnYxLlZlcmlmaWNhdGlvblN0b3JhZ2VPYmplY3RCCgoIX2Nhc2VfaWQibwoZVmVyaWZpY2F0aW9uU3RvcmFnZU9iamVjdBINCgVzdG9yZRgBIAEoCRILCgNrZXkYAiABKAkSDgoGZGlnZXN0GAMgASgJEhIKCnNpemVfYnl0ZXMYBCABKAQSEgoKbWVkaWFfdHlwZRgFIAEoCSpkCgxTaGVsbENoYW5uZWwSHQoZU0hFTExfQ0hBTk5FTF9VTlNQRUNJRklFRBAAEhgKFFNIRUxMX0NIQU5ORUxfU1RBQkxFEAESGwoXU0hFTExfQ0hBTk5FTF9DQU5ESURBVEUQAiqkAQoTVmVyaWZpY2F0aW9uT3V0Y29tZRIkCiBWRVJJRklDQVRJT05fT1VUQ09NRV9VTlNQRUNJRklFRBAAEh8KG1ZFUklGSUNBVElPTl9PVVRDT01FX1BBU1NFRBABEh8KG1ZFUklGSUNBVElPTl9PVVRDT01FX0ZBSUxFRBACEiUKIVZFUklGSUNBVElPTl9PVVRDT01FX0lOQ09OQ0xVU0lWRRADKowBChZWZXJpZmljYXRpb25DYXNlT3JpZ2luEigKJFZFUklGSUNBVElPTl9DQVNFX09SSUdJTl9VTlNQRUNJRklFRBAAEiIKHlZFUklGSUNBVElPTl9DQVNFX09SSUdJTl9TVUlURRABEiQKIFZFUklGSUNBVElPTl9DQVNFX09SSUdJTl9KT1VSTkVZEAIqtwEKFlZlcmlmaWNhdGlvbkNhc2VTdGF0dXMSKAokVkVSSUZJQ0FUSU9OX0NBU0VfU1RBVFVTX1VOU1BFQ0lGSUVEEAASIwofVkVSSUZJQ0FUSU9OX0NBU0VfU1RBVFVTX1BBU1NFRBABEiMKH1ZFUklGSUNBVElPTl9DQVNFX1NUQVRVU19GQUlMRUQQAhIpCiVWRVJJRklDQVRJT05fQ0FTRV9TVEFUVVNfSU5DT05DTFVTSVZFEAMqjQEKF1ZlcmlmaWNhdGlvbkNvbG9yU2NoZW1lEikKJVZFUklGSUNBVElPTl9DT0xPUl9TQ0hFTUVfVU5TUEVDSUZJRUQQABIjCh9WRVJJRklDQVRJT05fQ09MT1JfU0NIRU1FX0xJR0hUEAESIgoeVkVSSUZJQ0FUSU9OX0NPTE9SX1NDSEVNRV9EQVJLEAIqnQIKFU1pc3NpbmdDb3ZlcmFnZVJlYXNvbhInCiNNSVNTSU5HX0NPVkVSQUdFX1JFQVNPTl9VTlNQRUNJRklFRBAAEi4KKk1JU1NJTkdfQ09WRVJBR0VfUkVBU09OX1NPVVJDRV9VTkFWQUlMQUJMRRABEigKJE1JU1NJTkdfQ09WRVJBR0VfUkVBU09OX05PVF9ERUNMQVJFRBACEi8KK01JU1NJTkdfQ09WRVJBR0VfUkVBU09OX0ZJWFRVUkVfVU5BVkFJTEFCTEUQAxIpCiVNSVNTSU5HX0NPVkVSQUdFX1JFQVNPTl9SVU5ORVJfRkFJTEVEEAQSJQohTUlTU0lOR19DT1ZFUkFHRV9SRUFTT05fVElNRURfT1VUEAUqhAEKFVNoYXJlZFBhY2thZ2VQcm92aWRlchInCiNTSEFSRURfUEFDS0FHRV9QUk9WSURFUl9VTlNQRUNJRklFRBAAEiEKHVNIQVJFRF9QQUNLQUdFX1BST1ZJREVSX1NIRUxMEAESHwobU0hBUkVEX1BBQ0tBR0VfUFJPVklERVJfQVBQEAIqigIKF1ZlcmlmaWNhdGlvbkZpbmRpbmdLaW5kEikKJVZFUklGSUNBVElPTl9GSU5ESU5HX0tJTkRfVU5TUEVDSUZJRUQQABIwCixWRVJJRklDQVRJT05fRklORElOR19LSU5EX1JFUEVBVEFCTEVfRkFJTFVSRRABEi8KK1ZFUklGSUNBVElPTl9GSU5ESU5HX0tJTkRfVklTVUFMX1NVR0dFU1RJT04QAhItCilWRVJJRklDQVRJT05fRklORElOR19LSU5EX1ZFUlNJT05fV0FSTklORxADEjIKLlZFUklGSUNBVElPTl9GSU5ESU5HX0tJTkRfQ09NUE9ORU5UX0RJQUdOT1NUSUMQBEI9WjtnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvc2NvcGUvdjE7c2NvcGV2MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("CjJ3b3JrZm9ydC9zY29wZS92MS9taWNyb2Zyb250ZW5kX3ZlcmlmaWNhdGlvbi5wcm90bxIRd29ya2ZvcnQuc2NvcGUudjEiwgIKIE1pY3JvZnJvbnRlbmRWZXJpZmljYXRpb25SZXF1ZXN0EhYKDnNjaGVtYV92ZXJzaW9uGAEgASgNEjwKA3J1bhgCIAEoCzIvLndvcmtmb3J0LnNjb3BlLnYxLk1pY3JvZnJvbnRlbmRWZXJpZmljYXRpb25SdW4SRwoGdGFyZ2V0GAMgASgLMjIud29ya2ZvcnQuc2NvcGUudjEuTWljcm9mcm9udGVuZFZlcmlmaWNhdGlvblRhcmdldEgAiAEBEjgKB3N1YmplY3QYBCABKAsyJy53b3JrZm9ydC5zY29wZS52MS5NaWNyb2Zyb250ZW5kU3ViamVjdBI6Cgh2ZXJpZmllchgFIAEoCzIoLndvcmtmb3J0LnNjb3BlLnYxLk1pY3JvZnJvbnRlbmRWZXJpZmllckIJCgdfdGFyZ2V0IkIKHE1pY3JvZnJvbnRlbmRWZXJpZmljYXRpb25SdW4SDgoGcnVuX2lkGAEgASgJEhIKCmF0dGVtcHRfaWQYAiABKAkiTQofTWljcm9mcm9udGVuZFZlcmlmaWNhdGlvblRhcmdldBIMCgRraW5kGAEgASgJEgoKAmlkGAIgASgJEhAKCHJldmlzaW9uGAMgASgNIvABChRNaWNyb2Zyb250ZW5kU3ViamVjdBI2CgVpbWFnZRgBIAEoCzIlLndvcmtmb3J0LnNjb3BlLnYxLk1pY3JvZnJvbnRlbmRJbWFnZUgAEhcKDWJ1bmRsZV9kaWdlc3QYAiABKAlIABIXCg9tYW5pZmVzdF9kaWdlc3QYAyABKAkSHAoPam91cm5leXNfZGlnZXN0GAQgASgJSAGIAQESHAoPZml4dHVyZXNfZGlnZXN0GAUgASgJSAKIAQFCCgoIYXJ0aWZhY3RCEgoQX2pvdXJuZXlzX2RpZ2VzdEISChBfZml4dHVyZXNfZGlnZXN0InQKEk1pY3JvZnJvbnRlbmRJbWFnZRIZCgxpbmRleF9kaWdlc3QYASABKAlIAIgBARIgChhwbGF0Zm9ybV9tYW5pZmVzdF9kaWdlc3QYAiABKAkSEAoIcGxhdGZvcm0YAyABKAlCDwoNX2luZGV4X2RpZ2VzdCLnAQoVTWljcm9mcm9udGVuZFZlcmlmaWVyEhUKDXNoZWxsX3ZlcnNpb24YASABKAkSFAoMc2hlbGxfZGlnZXN0GAIgASgJEjYKDXNoZWxsX2NoYW5uZWwYAyABKA4yHy53b3JrZm9ydC5zY29wZS52MS5TaGVsbENoYW5uZWwSFQoNc3VpdGVfdmVyc2lvbhgEIAEoCRIUCgxzdWl0ZV9kaWdlc3QYBSABKAkSIgoVdmVyaWZpZXJfaW1hZ2VfZGlnZXN0GAYgASgJSACIAQFCGAoWX3ZlcmlmaWVyX2ltYWdlX2RpZ2VzdCLFAQoeTWljcm9mcm9udGVuZFZlcmlmaWNhdGlvblN1aXRlEhYKDnNjaGVtYV92ZXJzaW9uGAEgASgNEhUKDXN1aXRlX3ZlcnNpb24YAiABKAkSFAoMc3VpdGVfZGlnZXN0GAMgASgJEkUKD21hbmRhdG9yeV9jYXNlcxgEIAMoCzIsLndvcmtmb3J0LnNjb3BlLnYxLk1hbmRhdG9yeVZlcmlmaWNhdGlvbkNhc2USFwoPc2hhcmVkX3BhY2thZ2VzGAUgAygJIrMGCh9NaWNyb2Zyb250ZW5kVmVyaWZpY2F0aW9uUmVwb3J0EhYKDnNjaGVtYV92ZXJzaW9uGAEgASgNEjwKA3J1bhgCIAEoCzIvLndvcmtmb3J0LnNjb3BlLnYxLk1pY3JvZnJvbnRlbmRWZXJpZmljYXRpb25SdW4SRwoGdGFyZ2V0GAMgASgLMjIud29ya2ZvcnQuc2NvcGUudjEuTWljcm9mcm9udGVuZFZlcmlmaWNhdGlvblRhcmdldEgAiAEBEjgKB3N1YmplY3QYBCABKAsyJy53b3JrZm9ydC5zY29wZS52MS5NaWNyb2Zyb250ZW5kU3ViamVjdBI6Cgh2ZXJpZmllchgFIAEoCzIoLndvcmtmb3J0LnNjb3BlLnYxLk1pY3JvZnJvbnRlbmRWZXJpZmllchI/CgtlbnZpcm9ubWVudBgGIAEoCzIqLndvcmtmb3J0LnNjb3BlLnYxLlZlcmlmaWNhdGlvbkVudmlyb25tZW50EjcKB291dGNvbWUYByABKA4yJi53b3JrZm9ydC5zY29wZS52MS5WZXJpZmljYXRpb25PdXRjb21lEkUKD21hbmRhdG9yeV9jYXNlcxgIIAMoCzIsLndvcmtmb3J0LnNjb3BlLnYxLk1hbmRhdG9yeVZlcmlmaWNhdGlvbkNhc2USMgoFY2FzZXMYCSADKAsyIy53b3JrZm9ydC5zY29wZS52MS5WZXJpZmljYXRpb25DYXNlEkgKEG1pc3NpbmdfY292ZXJhZ2UYCiADKAsyLi53b3JrZm9ydC5zY29wZS52MS5NaXNzaW5nVmVyaWZpY2F0aW9uQ292ZXJhZ2USPAoPc2hhcmVkX3BhY2thZ2VzGAsgAygLMiMud29ya2ZvcnQuc2NvcGUudjEuU2hhcmVkUGFja2FnZVVzZRI4CghmaW5kaW5ncxgMIAMoCzImLndvcmtmb3J0LnNjb3BlLnYxLlZlcmlmaWNhdGlvbkZpbmRpbmcSOQoIZXZpZGVuY2UYDSADKAsyJy53b3JrZm9ydC5zY29wZS52MS5WZXJpZmljYXRpb25FdmlkZW5jZUIJCgdfdGFyZ2V0IqkBChdWZXJpZmljYXRpb25FbnZpcm9ubWVudBIUCgxicm93c2VyX25hbWUYASABKAkSFwoPYnJvd3Nlcl92ZXJzaW9uGAIgASgJEi4KCnN0YXJ0ZWRfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KC2ZpbmlzaGVkX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJTChlNYW5kYXRvcnlWZXJpZmljYXRpb25DYXNlEg8KB2Nhc2VfaWQYASABKAkSDQoFY2hlY2sYAiABKAkSFgoOZXZpZGVuY2Vfa2luZHMYAyADKAkitAIKEFZlcmlmaWNhdGlvbkNhc2USCgoCaWQYASABKAkSDQoFY2hlY2sYAiABKAkSOQoGb3JpZ2luGAMgASgOMikud29ya2ZvcnQuc2NvcGUudjEuVmVyaWZpY2F0aW9uQ2FzZU9yaWdpbhI5CgZzdGF0dXMYBCABKA4yKS53b3JrZm9ydC5zY29wZS52MS5WZXJpZmljYXRpb25DYXNlU3RhdHVzEhYKDnZpZXdwb3J0X3dpZHRoGAUgASgNEhcKD3ZpZXdwb3J0X2hlaWdodBgGIAEoDRJACgxjb2xvcl9zY2hlbWUYByABKA4yKi53b3JrZm9ydC5zY29wZS52MS5WZXJpZmljYXRpb25Db2xvclNjaGVtZRISCgVyb3V0ZRgIIAEoCUgAiAEBQggKBl9yb3V0ZSKoAQobTWlzc2luZ1ZlcmlmaWNhdGlvbkNvdmVyYWdlEg0KBWNoZWNrGAEgASgJEhQKB2Nhc2VfaWQYAiABKAlIAIgBARI4CgZyZWFzb24YAyABKA4yKC53b3JrZm9ydC5zY29wZS52MS5NaXNzaW5nQ292ZXJhZ2VSZWFzb24SEwoGZGV0YWlsGAQgASgJSAGIAQFCCgoIX2Nhc2VfaWRCCQoHX2RldGFpbCJ+ChBTaGFyZWRQYWNrYWdlVXNlEgwKBG5hbWUYASABKAkSFgoJcmVxdWVzdGVkGAIgASgJSACIAQESNgoGbG9hZGVkGAMgAygLMiYud29ya2ZvcnQuc2NvcGUudjEuTG9hZGVkU2hhcmVkUGFja2FnZUIMCgpfcmVxdWVzdGVkImIKE0xvYWRlZFNoYXJlZFBhY2thZ2USDwoHdmVyc2lvbhgBIAEoCRI6Cghwcm92aWRlchgCIAEoDjIoLndvcmtmb3J0LnNjb3BlLnYxLlNoYXJlZFBhY2thZ2VQcm92aWRlciLnAQoTVmVyaWZpY2F0aW9uRmluZGluZxI4CgRraW5kGAEgASgOMioud29ya2ZvcnQuc2NvcGUudjEuVmVyaWZpY2F0aW9uRmluZGluZ0tpbmQSDAoEY29kZRgCIAEoCRIPCgdtZXNzYWdlGAMgASgJEhQKB2Nhc2VfaWQYBCABKAlIAIgBARIVCghzZWxlY3RvchgFIAEoCUgBiAEBEg0KBXRyaWVzGAYgASgNEgwKBHNlZW4YByABKA0SFAoMZXZpZGVuY2VfaWRzGAggAygJQgoKCF9jYXNlX2lkQgsKCV9zZWxlY3RvciKQAQoUVmVyaWZpY2F0aW9uRXZpZGVuY2USCgoCaWQYASABKAkSDAoEa2luZBgCIAEoCRIUCgdjYXNlX2lkGAMgASgJSACIAQESPAoGb2JqZWN0GAQgASgLMiwud29ya2ZvcnQuc2NvcGUudjEuVmVyaWZpY2F0aW9uU3RvcmFnZU9iamVjdEIKCghfY2FzZV9pZCJvChlWZXJpZmljYXRpb25TdG9yYWdlT2JqZWN0Eg0KBXN0b3JlGAEgASgJEgsKA2tleRgCIAEoCRIOCgZkaWdlc3QYAyABKAkSEgoKc2l6ZV9ieXRlcxgEIAEoBBISCgptZWRpYV90eXBlGAUgASgJKmQKDFNoZWxsQ2hhbm5lbBIdChlTSEVMTF9DSEFOTkVMX1VOU1BFQ0lGSUVEEAASGAoUU0hFTExfQ0hBTk5FTF9TVEFCTEUQARIbChdTSEVMTF9DSEFOTkVMX0NBTkRJREFURRACKqQBChNWZXJpZmljYXRpb25PdXRjb21lEiQKIFZFUklGSUNBVElPTl9PVVRDT01FX1VOU1BFQ0lGSUVEEAASHwobVkVSSUZJQ0FUSU9OX09VVENPTUVfUEFTU0VEEAESHwobVkVSSUZJQ0FUSU9OX09VVENPTUVfRkFJTEVEEAISJQohVkVSSUZJQ0FUSU9OX09VVENPTUVfSU5DT05DTFVTSVZFEAMqjAEKFlZlcmlmaWNhdGlvbkNhc2VPcmlnaW4SKAokVkVSSUZJQ0FUSU9OX0NBU0VfT1JJR0lOX1VOU1BFQ0lGSUVEEAASIgoeVkVSSUZJQ0FUSU9OX0NBU0VfT1JJR0lOX1NVSVRFEAESJAogVkVSSUZJQ0FUSU9OX0NBU0VfT1JJR0lOX0pPVVJORVkQAiq3AQoWVmVyaWZpY2F0aW9uQ2FzZVN0YXR1cxIoCiRWRVJJRklDQVRJT05fQ0FTRV9TVEFUVVNfVU5TUEVDSUZJRUQQABIjCh9WRVJJRklDQVRJT05fQ0FTRV9TVEFUVVNfUEFTU0VEEAESIwofVkVSSUZJQ0FUSU9OX0NBU0VfU1RBVFVTX0ZBSUxFRBACEikKJVZFUklGSUNBVElPTl9DQVNFX1NUQVRVU19JTkNPTkNMVVNJVkUQAyqNAQoXVmVyaWZpY2F0aW9uQ29sb3JTY2hlbWUSKQolVkVSSUZJQ0FUSU9OX0NPTE9SX1NDSEVNRV9VTlNQRUNJRklFRBAAEiMKH1ZFUklGSUNBVElPTl9DT0xPUl9TQ0hFTUVfTElHSFQQARIiCh5WRVJJRklDQVRJT05fQ09MT1JfU0NIRU1FX0RBUksQAiqdAgoVTWlzc2luZ0NvdmVyYWdlUmVhc29uEicKI01JU1NJTkdfQ09WRVJBR0VfUkVBU09OX1VOU1BFQ0lGSUVEEAASLgoqTUlTU0lOR19DT1ZFUkFHRV9SRUFTT05fU09VUkNFX1VOQVZBSUxBQkxFEAESKAokTUlTU0lOR19DT1ZFUkFHRV9SRUFTT05fTk9UX0RFQ0xBUkVEEAISLworTUlTU0lOR19DT1ZFUkFHRV9SRUFTT05fRklYVFVSRV9VTkFWQUlMQUJMRRADEikKJU1JU1NJTkdfQ09WRVJBR0VfUkVBU09OX1JVTk5FUl9GQUlMRUQQBBIlCiFNSVNTSU5HX0NPVkVSQUdFX1JFQVNPTl9USU1FRF9PVVQQBSqEAQoVU2hhcmVkUGFja2FnZVByb3ZpZGVyEicKI1NIQVJFRF9QQUNLQUdFX1BST1ZJREVSX1VOU1BFQ0lGSUVEEAASIQodU0hBUkVEX1BBQ0tBR0VfUFJPVklERVJfU0hFTEwQARIfChtTSEFSRURfUEFDS0FHRV9QUk9WSURFUl9BUFAQAiqKAgoXVmVyaWZpY2F0aW9uRmluZGluZ0tpbmQSKQolVkVSSUZJQ0FUSU9OX0ZJTkRJTkdfS0lORF9VTlNQRUNJRklFRBAAEjAKLFZFUklGSUNBVElPTl9GSU5ESU5HX0tJTkRfUkVQRUFUQUJMRV9GQUlMVVJFEAESLworVkVSSUZJQ0FUSU9OX0ZJTkRJTkdfS0lORF9WSVNVQUxfU1VHR0VTVElPThACEi0KKVZFUklGSUNBVElPTl9GSU5ESU5HX0tJTkRfVkVSU0lPTl9XQVJOSU5HEAMSMgouVkVSSUZJQ0FUSU9OX0ZJTkRJTkdfS0lORF9DT01QT05FTlRfRElBR05PU1RJQxAEQj1aO2dpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9zY29wZS92MTtzY29wZXYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * MicrofrontendVerificationRequest asks the verifier for one attempt. It has no
@@ -289,6 +289,65 @@ export const MicrofrontendVerifierSchema: GenMessage<MicrofrontendVerifier> = /*
   messageDesc(file_workfort_scope_v1_microfrontend_verification, 5);
 
 /**
+ * MicrofrontendVerificationSuite is what one version of the mandatory suite demands.
+ * Scope publishes it with the suite. The coordinator and every other receiver of
+ * reports keep one for each suite that they trust, in their own configuration, and
+ * find it by verifier.suite_digest. It never comes with a report, a request or an
+ * app, and a report of a suite that the receiver doesn't have is refused.
+ *
+ * @generated from message workfort.scope.v1.MicrofrontendVerificationSuite
+ */
+export type MicrofrontendVerificationSuite = Message<"workfort.scope.v1.MicrofrontendVerificationSuite"> & {
+  /**
+   * Always 1. Refuse any other.
+   *
+   * @generated from field: uint32 schema_version = 1;
+   */
+  schemaVersion: number;
+
+  /**
+   * Required. As MicrofrontendVerifier.suite_version, a label.
+   *
+   * @generated from field: string suite_version = 2;
+   */
+  suiteVersion: string;
+
+  /**
+   * Required. As MicrofrontendVerifier.suite_digest.
+   *
+   * @generated from field: string suite_digest = 3;
+   */
+  suiteDigest: string;
+
+  /**
+   * Required. Case IDs are unique, and so are the evidence_kinds of a case. For
+   * schema_version 1, each of these checks is among them: "mount", "unmount",
+   * "navigate_away_and_back", "deep_link", "keyboard_focus", "live_theme_switch",
+   * "console_errors", "network_errors", "horizontal_overflow", "overlay_stacking"
+   * and "shared_packages".
+   *
+   * @generated from field: repeated workfort.scope.v1.MandatoryVerificationCase mandatory_cases = 4;
+   */
+  mandatoryCases: MandatoryVerificationCase[];
+
+  /**
+   * Required. Unique names of the packages that every run has to measure, as
+   * SharedPackageUse.name. For schema_version 1, "@voidable/ui" and
+   * "@voidable/theme" are among them.
+   *
+   * @generated from field: repeated string shared_packages = 5;
+   */
+  sharedPackages: string[];
+};
+
+/**
+ * Describes the message workfort.scope.v1.MicrofrontendVerificationSuite.
+ * Use `create(MicrofrontendVerificationSuiteSchema)` to create a new message.
+ */
+export const MicrofrontendVerificationSuiteSchema: GenMessage<MicrofrontendVerificationSuite> = /*@__PURE__*/
+  messageDesc(file_workfort_scope_v1_microfrontend_verification, 6);
+
+/**
  * MicrofrontendVerificationReport is the result of one attempt. See the rules at the
  * top of this file.
  *
@@ -346,7 +405,8 @@ export type MicrofrontendVerificationReport = Message<"workfort.scope.v1.Microfr
 
   /**
    * Required, not empty. What the pinned suite demands, whether or not it ran. It
-   * comes from the suite and never from the artifact.
+   * comes from the suite and never from the artifact. Receivers compare it with the
+   * suite that they trust.
    *
    * @generated from field: repeated workfort.scope.v1.MandatoryVerificationCase mandatory_cases = 8;
    */
@@ -367,7 +427,9 @@ export type MicrofrontendVerificationReport = Message<"workfort.scope.v1.Microfr
   missingCoverage: MissingVerificationCoverage[];
 
   /**
-   * The packages that the shell and the app share.
+   * The packages that the shell and the app share, one entry for each that was
+   * measured. A package that couldn't be measured has no entry; one that the suite
+   * lists is then missing, and the report can't pass.
    *
    * @generated from field: repeated workfort.scope.v1.SharedPackageUse shared_packages = 11;
    */
@@ -389,7 +451,7 @@ export type MicrofrontendVerificationReport = Message<"workfort.scope.v1.Microfr
  * Use `create(MicrofrontendVerificationReportSchema)` to create a new message.
  */
 export const MicrofrontendVerificationReportSchema: GenMessage<MicrofrontendVerificationReport> = /*@__PURE__*/
-  messageDesc(file_workfort_scope_v1_microfrontend_verification, 6);
+  messageDesc(file_workfort_scope_v1_microfrontend_verification, 7);
 
 /**
  * VerificationEnvironment is where and when an attempt ran.
@@ -431,7 +493,7 @@ export type VerificationEnvironment = Message<"workfort.scope.v1.VerificationEnv
  * Use `create(VerificationEnvironmentSchema)` to create a new message.
  */
 export const VerificationEnvironmentSchema: GenMessage<VerificationEnvironment> = /*@__PURE__*/
-  messageDesc(file_workfort_scope_v1_microfrontend_verification, 7);
+  messageDesc(file_workfort_scope_v1_microfrontend_verification, 8);
 
 /**
  * MandatoryVerificationCase is a case that the suite demands.
@@ -467,7 +529,7 @@ export type MandatoryVerificationCase = Message<"workfort.scope.v1.MandatoryVeri
  * Use `create(MandatoryVerificationCaseSchema)` to create a new message.
  */
 export const MandatoryVerificationCaseSchema: GenMessage<MandatoryVerificationCase> = /*@__PURE__*/
-  messageDesc(file_workfort_scope_v1_microfrontend_verification, 8);
+  messageDesc(file_workfort_scope_v1_microfrontend_verification, 9);
 
 /**
  * VerificationCase is one check in one set of conditions, that ran.
@@ -535,7 +597,7 @@ export type VerificationCase = Message<"workfort.scope.v1.VerificationCase"> & {
  * Use `create(VerificationCaseSchema)` to create a new message.
  */
 export const VerificationCaseSchema: GenMessage<VerificationCase> = /*@__PURE__*/
-  messageDesc(file_workfort_scope_v1_microfrontend_verification, 9);
+  messageDesc(file_workfort_scope_v1_microfrontend_verification, 10);
 
 /**
  * MissingVerificationCoverage is something that wasn't tested.
@@ -577,7 +639,7 @@ export type MissingVerificationCoverage = Message<"workfort.scope.v1.MissingVeri
  * Use `create(MissingVerificationCoverageSchema)` to create a new message.
  */
 export const MissingVerificationCoverageSchema: GenMessage<MissingVerificationCoverage> = /*@__PURE__*/
-  messageDesc(file_workfort_scope_v1_microfrontend_verification, 10);
+  messageDesc(file_workfort_scope_v1_microfrontend_verification, 11);
 
 /**
  * SharedPackageUse is one shared package, as asked for and as loaded.
@@ -602,8 +664,10 @@ export type SharedPackageUse = Message<"workfort.scope.v1.SharedPackageUse"> & {
   requested?: string | undefined;
 
   /**
-   * What the page really loaded, one entry per copy. Empty if it loaded none. More
-   * than one is a failure, also with equal versions.
+   * What the page really loaded, one entry per copy. Empty, or absent in JSON, if
+   * the verifier looked and the page loaded none, which is no failure. Never leave
+   * it empty because the measurement is missing: leave out the whole
+   * SharedPackageUse. More than one copy is a failure, also with equal versions.
    *
    * @generated from field: repeated workfort.scope.v1.LoadedSharedPackage loaded = 3;
    */
@@ -615,7 +679,7 @@ export type SharedPackageUse = Message<"workfort.scope.v1.SharedPackageUse"> & {
  * Use `create(SharedPackageUseSchema)` to create a new message.
  */
 export const SharedPackageUseSchema: GenMessage<SharedPackageUse> = /*@__PURE__*/
-  messageDesc(file_workfort_scope_v1_microfrontend_verification, 11);
+  messageDesc(file_workfort_scope_v1_microfrontend_verification, 12);
 
 /**
  * LoadedSharedPackage is one copy of a shared package in the page.
@@ -641,7 +705,7 @@ export type LoadedSharedPackage = Message<"workfort.scope.v1.LoadedSharedPackage
  * Use `create(LoadedSharedPackageSchema)` to create a new message.
  */
 export const LoadedSharedPackageSchema: GenMessage<LoadedSharedPackage> = /*@__PURE__*/
-  messageDesc(file_workfort_scope_v1_microfrontend_verification, 12);
+  messageDesc(file_workfort_scope_v1_microfrontend_verification, 13);
 
 /**
  * VerificationFinding is one thing that the verifier noticed.
@@ -710,7 +774,7 @@ export type VerificationFinding = Message<"workfort.scope.v1.VerificationFinding
  * Use `create(VerificationFindingSchema)` to create a new message.
  */
 export const VerificationFindingSchema: GenMessage<VerificationFinding> = /*@__PURE__*/
-  messageDesc(file_workfort_scope_v1_microfrontend_verification, 13);
+  messageDesc(file_workfort_scope_v1_microfrontend_verification, 14);
 
 /**
  * VerificationEvidence is a file, such as a screenshot, in private storage. The
@@ -756,7 +820,7 @@ export type VerificationEvidence = Message<"workfort.scope.v1.VerificationEviden
  * Use `create(VerificationEvidenceSchema)` to create a new message.
  */
 export const VerificationEvidenceSchema: GenMessage<VerificationEvidence> = /*@__PURE__*/
-  messageDesc(file_workfort_scope_v1_microfrontend_verification, 14);
+  messageDesc(file_workfort_scope_v1_microfrontend_verification, 15);
 
 /**
  * VerificationStorageObject names one immutable object in storage.
@@ -806,7 +870,7 @@ export type VerificationStorageObject = Message<"workfort.scope.v1.VerificationS
  * Use `create(VerificationStorageObjectSchema)` to create a new message.
  */
 export const VerificationStorageObjectSchema: GenMessage<VerificationStorageObject> = /*@__PURE__*/
-  messageDesc(file_workfort_scope_v1_microfrontend_verification, 15);
+  messageDesc(file_workfort_scope_v1_microfrontend_verification, 16);
 
 /**
  * ShellChannel is why a shell was used.

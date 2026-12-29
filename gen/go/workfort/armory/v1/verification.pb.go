@@ -37,9 +37,9 @@ type IngestVerificationRequest struct {
 	ReportType string `protobuf:"bytes,5,opt,name=report_type,proto3" json:"report_type,omitempty"`
 	// "sha256:" and the lowercase hex SHA-256 of the bytes in report.
 	ReportDigest string `protobuf:"bytes,6,opt,name=report_digest,proto3" json:"report_digest,omitempty"`
-	// The report exactly as the verifier wrote it: ProtoJSON, at most 1 MiB. In JSON
-	// this is base64, and the digest is of the decoded bytes. Never encode it again,
-	// or a retry is a conflict.
+	// The report exactly as the verifier wrote it: ProtoJSON in UTF-8, at most 1 MiB
+	// (1048576 bytes). In JSON this is base64; the limit and the digest are of the
+	// decoded bytes. Never encode it again, or a retry is a conflict.
 	Report        []byte `protobuf:"bytes,7,opt,name=report,proto3" json:"report,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

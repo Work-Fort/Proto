@@ -61,9 +61,9 @@ export type IngestVerificationRequest = Message<"workfort.armory.v1.IngestVerifi
   reportDigest: string;
 
   /**
-   * The report exactly as the verifier wrote it: ProtoJSON, at most 1 MiB. In JSON
-   * this is base64, and the digest is of the decoded bytes. Never encode it again,
-   * or a retry is a conflict.
+   * The report exactly as the verifier wrote it: ProtoJSON in UTF-8, at most 1 MiB
+   * (1048576 bytes). In JSON this is base64; the limit and the digest are of the
+   * decoded bytes. Never encode it again, or a retry is a conflict.
    *
    * @generated from field: bytes report = 7;
    */

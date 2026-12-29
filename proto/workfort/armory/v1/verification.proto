@@ -21,15 +21,19 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armory
 // Checks, in this order. Nothing is stored unless all of them pass:
 //
 //   401, 403  the credential.
-//   422       "invalid_request": a field is missing, or report_digest isn't the
-//             digest of the bytes in report.
+//   422       "invalid_request": a field is missing, report has more than 1 MiB
+//             (1048576 bytes, decoded), or report_digest isn't the digest of the
+//             bytes in report.
 //   200, 409  there is a record for (run_id, attempt_id). If every field of the
 //             request equals the one that made the record, the answer is that record
 //             with 200, also when the submission has changed since. Otherwise it is
 //             409 "conflicting_retry", and the record stays as it is.
 //   422       "unsupported_report": Armory doesn't know report_type.
-//   422       "invalid_report": the report breaks a rule of its type, an outcome
-//             that doesn't follow from its content included.
+//   422       "invalid_report": the bytes aren't strict UTF-8 (never replace a
+//             wrong byte or skip a byte order mark) or aren't JSON of the type; or
+//             the report breaks a rule of its type. That includes an outcome that
+//             doesn't follow from its content, and a suite that Armory doesn't trust
+//             or whose mandatory cases aren't those in the report.
 //   422       "binding_mismatch": run, attempt, submission or revision in the report
 //             isn't the one in the request, or the report has none. The target's
 //             kind must be "armory.submission".
@@ -73,9 +77,9 @@ message IngestVerificationRequest {
   string report_type = 5 [json_name = "report_type"];
   // "sha256:" and the lowercase hex SHA-256 of the bytes in report.
   string report_digest = 6 [json_name = "report_digest"];
-  // The report exactly as the verifier wrote it: ProtoJSON, at most 1 MiB. In JSON
-  // this is base64, and the digest is of the decoded bytes. Never encode it again,
-  // or a retry is a conflict.
+  // The report exactly as the verifier wrote it: ProtoJSON in UTF-8, at most 1 MiB
+  // (1048576 bytes). In JSON this is base64; the limit and the digest are of the
+  // decoded bytes. Never encode it again, or a retry is a conflict.
   bytes report = 7;
 }
 

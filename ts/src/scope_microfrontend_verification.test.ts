@@ -21,6 +21,9 @@ interface Step {
   id: string;
   submission?: Submission;
   report_text: string;
+  /** Changes to the bytes of the text. */
+  report_insert?: { after: string; hex: string };
+  report_size?: number;
   request: JsonObject;
   status: number;
   code?: string;
@@ -29,6 +32,7 @@ interface Step {
 interface Vectors {
   file_sets: { id: string; files: File[]; digest: string | null }[];
   requests: { id: string; body: JsonValue }[];
+  suites: { id: string; valid: boolean; suite: JsonValue }[];
   base_report: JsonValue;
   reports: {
     id: string;
@@ -85,6 +89,15 @@ function parseReport(json: JsonValue): proto.MicrofrontendVerificationReport | u
   }
 }
 
+/** Reads the bytes of a report. Wrong UTF-8 and a byte order mark are errors, never replaced or skipped. */
+function parseReportBytes(bytes: Uint8Array): proto.MicrofrontendVerificationReport | undefined {
+  try {
+    return parseReport(JSON.parse(new TextDecoder("utf-8", { fatal: true, ignoreBOM: true }).decode(bytes)) as JsonValue);
+  } catch {
+    return undefined;
+  }
+}
+
 const suiteChecks = [
   "mount",
   "unmount",
@@ -127,6 +140,32 @@ const nanos = (t: { seconds: bigint; nanos: number } | undefined) =>
   t === undefined ? undefined : t.seconds * 1_000_000_000n + BigInt(t.nanos);
 const unique = (ids: string[]) => ids.every((id) => id !== "") && new Set(ids).size === ids.length;
 
+/** The check and the sorted kinds of evidence of each case, sorted by ID; undefined if incomplete or not unique. */
+function mandatoryById(cases: proto.MandatoryVerificationCase[]): string | undefined {
+  const ok =
+    unique(cases.map((m) => m.caseId)) &&
+    cases.every((m) => m.check !== "" && m.evidenceKinds.length > 0 && unique(m.evidenceKinds));
+  const lines = cases.map((m) => JSON.stringify([m.caseId, m.check, ...[...m.evidenceKinds].sort()]));
+  return ok ? lines.sort().join("\n") : undefined;
+}
+
+const validSuite = (s: proto.MicrofrontendVerificationSuite) =>
+  s.schemaVersion === 1 &&
+  s.suiteVersion !== "" &&
+  isDigest(s.suiteDigest) &&
+  mandatoryById(s.mandatoryCases) !== undefined &&
+  suiteChecks.every((check) => s.mandatoryCases.some((m) => m.check === check)) &&
+  unique(s.sharedPackages) &&
+  ["@voidable/ui", "@voidable/theme"].every((name) => s.sharedPackages.includes(name));
+
+/** The suites that the receivers here trust, by digest. */
+const trustedSuites = new Map(
+  vectors.suites
+    .filter((v) => v.valid)
+    .map(({ suite }) => fromJson(proto.MicrofrontendVerificationSuiteSchema, suite))
+    .map((s) => [s.suiteDigest, s]),
+);
+
 /**
  * The outcome that follows from a report ("Outcome"); undefined if the report
  * breaks a rule of "Validity" other than the last.
@@ -137,6 +176,9 @@ function reportOutcome(r: proto.MicrofrontendVerificationReport | undefined): pr
   const finished = nanos(r.environment?.finishedAt);
   if (!r.environment?.browserName || !r.environment.browserVersion) return undefined;
   if (started === undefined || finished === undefined || finished < started) return undefined;
+
+  const suite = trustedSuites.get(r.verifier?.suiteDigest ?? "");
+  if (!suite || mandatoryById(r.mandatoryCases) !== mandatoryById(suite.mandatoryCases)) return undefined;
 
   const cases = new Map(r.cases.map((c) => [c.id, c]));
   const evidence = new Set(r.evidence.map((e) => e.id));
@@ -150,8 +192,9 @@ function reportOutcome(r: proto.MicrofrontendVerificationReport | undefined): pr
     unique(r.cases.map((c) => c.id)) &&
     r.cases.every((c) => c.check !== "" && c.origin !== 0 && c.status !== 0) &&
     r.missingCoverage.every((m) => m.check !== "" && m.reason !== 0 && !cases.has(m.caseId ?? "")) &&
-    (r.cases.some((c) => c.check === "source") || gaps("source").length > 0) &&
+    (r.cases.some((c) => c.check === "source" && !isJourney(c)) || gaps("source").length > 0) &&
     (r.cases.some(isJourney) || gaps("journeys").length > 0) &&
+    (r.subject?.journeysDigest !== undefined || !r.cases.some(isJourney)) &&
     gaps("journeys").every(
       (m) => (m.reason === proto.MissingCoverageReason.NOT_DECLARED) === (r.subject?.journeysDigest === undefined),
     ) &&
@@ -177,19 +220,12 @@ function reportOutcome(r: proto.MicrofrontendVerificationReport | undefined): pr
     ) &&
     failures.every((f) => f.caseId !== undefined && f.tries >= 2 && f.seen === f.tries) &&
     r.cases.every((c) => failed.includes(c) === failures.some((f) => f.caseId === c.id)) &&
-    unique(r.mandatoryCases.map((m) => m.caseId)) &&
-    r.mandatoryCases.every((m) => {
+    suite.mandatoryCases.every((m) => {
       const c = cases.get(m.caseId);
-      return (
-        m.check !== "" &&
-        m.evidenceKinds.length > 0 &&
-        m.evidenceKinds.every((k) => k !== "") &&
-        (c
-          ? c.check === m.check && c.origin === proto.VerificationCaseOrigin.SUITE
-          : r.missingCoverage.some((x) => x.caseId === m.caseId))
-      );
+      return c
+        ? c.check === m.check && c.origin === proto.VerificationCaseOrigin.SUITE
+        : r.missingCoverage.some((x) => x.caseId === m.caseId);
     }) &&
-    suiteChecks.every((check) => r.mandatoryCases.some((m) => m.check === check)) &&
     unique(r.sharedPackages.map((p) => p.name)) &&
     r.sharedPackages.every(
       (p) =>
@@ -199,10 +235,11 @@ function reportOutcome(r: proto.MicrofrontendVerificationReport | undefined): pr
   if (!valid) return undefined;
 
   if (failed.length > 0) return proto.VerificationOutcome.FAILED;
-  const widths = r.mandatoryCases.map((m) => cases.get(m.caseId)?.viewportWidth);
+  const widths = suite.mandatoryCases.map((m) => cases.get(m.caseId)?.viewportWidth);
   const complete =
     r.cases.every((c) => c.status === proto.VerificationCaseStatus.PASSED) &&
-    r.mandatoryCases.every(
+    suite.sharedPackages.every((name) => r.sharedPackages.some((p) => p.name === name)) &&
+    suite.mandatoryCases.every(
       (m) =>
         cases.has(m.caseId) &&
         m.evidenceKinds.every((k) => r.evidence.some((e) => e.caseId === m.caseId && e.kind === k)),
@@ -236,6 +273,24 @@ function changed(changes: Vectors["reports"][number]["changes"]): JsonValue {
   return doc;
 }
 
+const maxReportBytes = 1024 * 1024;
+
+/** The bytes that a step hands in. */
+function reportBytes(step: Step): Buffer {
+  const text = vectors.report_texts[step.report_text];
+  if (text === undefined) throw new Error(`${step.id}: no report ${step.report_text}`);
+  let bytes = Buffer.from(text);
+  if (step.report_insert) {
+    const after = Buffer.from(step.report_insert.after);
+    const at = bytes.indexOf(after);
+    if (at < 0 || bytes.lastIndexOf(after) !== at) throw new Error(`${step.id}: bad report_insert`);
+    const end = at + after.length;
+    bytes = Buffer.concat([bytes.subarray(0, end), Buffer.from(step.report_insert.hex, "hex"), bytes.subarray(end)]);
+  }
+  if (step.report_size) bytes = Buffer.concat([bytes, Buffer.alloc(step.report_size - bytes.length, " ")]);
+  return bytes;
+}
+
 /** Armory's side of verification.proto, without the credential. */
 class Ingest {
   readonly submissions = new Map(vectors.ingest.submissions.map((s) => [s.id, s]));
@@ -243,7 +298,9 @@ class Ingest {
 
   post(q: proto.IngestVerificationRequest): { status: number; code?: string; record?: JsonObject } {
     const complete = q.submissionId && q.expectedRevision && q.runId && q.attemptId && q.reportType && q.report.length;
-    if (!complete || q.reportDigest !== digestOf(q.report)) return { status: 422, code: "invalid_request" };
+    if (!complete || q.report.length > maxReportBytes || q.reportDigest !== digestOf(q.report)) {
+      return { status: 422, code: "invalid_request" };
+    }
     const key = JSON.stringify([q.runId, q.attemptId]);
     const first = this.stored.get(key);
     if (first) {
@@ -252,7 +309,7 @@ class Ingest {
         : { status: 409, code: "conflicting_retry" };
     }
     if (q.reportType !== reportSchema.typeName) return { status: 422, code: "unsupported_report" };
-    const r = parseReport(JSON.parse(new TextDecoder().decode(q.report)) as JsonValue);
+    const r = parseReportBytes(q.report);
     if (!r || !validReport(r)) return { status: 422, code: "invalid_report" };
     if (
       r.run?.runId !== q.runId ||
@@ -300,6 +357,13 @@ describe("microfrontend verification vectors", () => {
     expect(msg.schemaVersion === 1 && validRun(msg) && validSubject(msg.subject) && validVerifier(msg.verifier)).toBe(true);
   });
 
+  it.each(vectors.suites)("suite $id", ({ valid, suite }) => {
+    const schema = proto.MicrofrontendVerificationSuiteSchema;
+    const msg = fromBinary(schema, toBinary(schema, fromJson(schema, suite)));
+    expect(proto.toWireJson(schema, msg)).toEqual(suite);
+    expect(validSuite(msg)).toBe(valid);
+  });
+
   it.each(vectors.reports)("report $id", ({ valid, outcome, changes }) => {
     const body = changed(changes);
     const report = parseReport(body);
@@ -319,9 +383,7 @@ describe("microfrontend verification vectors", () => {
         armory.submissions.set(step.submission.id, step.submission);
         continue;
       }
-      const text = vectors.report_texts[step.report_text];
-      if (text === undefined) throw new Error(`${step.id}: no report ${step.report_text}`);
-      const body = { ...step.request, report: Buffer.from(text).toString("base64") };
+      const body = { ...step.request, report: reportBytes(step).toString("base64") };
       const answer = armory.post(fromJson(proto.IngestVerificationRequestSchema, body));
       expect({ step: step.id, status: answer.status, code: answer.code }).toEqual({
         step: step.id,

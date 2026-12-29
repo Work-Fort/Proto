@@ -416,6 +416,11 @@ cases in [`scope_microfrontend_verification.json`](../contract-tests/scope_micro
 - **Fail closed.** The receiver works the outcome out again and refuses a report that
   claims another. A mandatory case or its evidence that is missing is never a pass, and
   what wasn't tested, such as the source of an image, is always said.
+- **The trusted suite is the measure.** Flow and Armory each keep the
+  `MicrofrontendVerificationSuite` of every suite digest that they trust, as Scope
+  published it. They compare a report's mandatory cases with it, never with the report's
+  own list, and a listed shared package without a measurement is never a pass. A measured
+  package that the page didn't load is there with nothing in `loaded`.
 - **Findings.** Only a repeatable failure fails a case. Visual suggestions, version
   warnings and component diagnostics are kept apart from it.
 - **One revision, one attempt.** A result counts only for the revision it names. An

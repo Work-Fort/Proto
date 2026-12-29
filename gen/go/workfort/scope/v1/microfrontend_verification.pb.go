@@ -953,6 +953,98 @@ func (x *MicrofrontendVerifier) GetVerifierImageDigest() string {
 	return ""
 }
 
+// MicrofrontendVerificationSuite is what one version of the mandatory suite demands.
+// Scope publishes it with the suite. The coordinator and every other receiver of
+// reports keep one for each suite that they trust, in their own configuration, and
+// find it by verifier.suite_digest. It never comes with a report, a request or an
+// app, and a report of a suite that the receiver doesn't have is refused.
+type MicrofrontendVerificationSuite struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Always 1. Refuse any other.
+	SchemaVersion uint32 `protobuf:"varint,1,opt,name=schema_version,json=schemaVersion,proto3" json:"schema_version,omitempty"`
+	// Required. As MicrofrontendVerifier.suite_version, a label.
+	SuiteVersion string `protobuf:"bytes,2,opt,name=suite_version,json=suiteVersion,proto3" json:"suite_version,omitempty"`
+	// Required. As MicrofrontendVerifier.suite_digest.
+	SuiteDigest string `protobuf:"bytes,3,opt,name=suite_digest,json=suiteDigest,proto3" json:"suite_digest,omitempty"`
+	// Required. Case IDs are unique, and so are the evidence_kinds of a case. For
+	// schema_version 1, each of these checks is among them: "mount", "unmount",
+	// "navigate_away_and_back", "deep_link", "keyboard_focus", "live_theme_switch",
+	// "console_errors", "network_errors", "horizontal_overflow", "overlay_stacking"
+	// and "shared_packages".
+	MandatoryCases []*MandatoryVerificationCase `protobuf:"bytes,4,rep,name=mandatory_cases,json=mandatoryCases,proto3" json:"mandatory_cases,omitempty"`
+	// Required. Unique names of the packages that every run has to measure, as
+	// SharedPackageUse.name. For schema_version 1, "@voidable/ui" and
+	// "@voidable/theme" are among them.
+	SharedPackages []string `protobuf:"bytes,5,rep,name=shared_packages,json=sharedPackages,proto3" json:"shared_packages,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *MicrofrontendVerificationSuite) Reset() {
+	*x = MicrofrontendVerificationSuite{}
+	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MicrofrontendVerificationSuite) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MicrofrontendVerificationSuite) ProtoMessage() {}
+
+func (x *MicrofrontendVerificationSuite) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MicrofrontendVerificationSuite.ProtoReflect.Descriptor instead.
+func (*MicrofrontendVerificationSuite) Descriptor() ([]byte, []int) {
+	return file_workfort_scope_v1_microfrontend_verification_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *MicrofrontendVerificationSuite) GetSchemaVersion() uint32 {
+	if x != nil {
+		return x.SchemaVersion
+	}
+	return 0
+}
+
+func (x *MicrofrontendVerificationSuite) GetSuiteVersion() string {
+	if x != nil {
+		return x.SuiteVersion
+	}
+	return ""
+}
+
+func (x *MicrofrontendVerificationSuite) GetSuiteDigest() string {
+	if x != nil {
+		return x.SuiteDigest
+	}
+	return ""
+}
+
+func (x *MicrofrontendVerificationSuite) GetMandatoryCases() []*MandatoryVerificationCase {
+	if x != nil {
+		return x.MandatoryCases
+	}
+	return nil
+}
+
+func (x *MicrofrontendVerificationSuite) GetSharedPackages() []string {
+	if x != nil {
+		return x.SharedPackages
+	}
+	return nil
+}
+
 // MicrofrontendVerificationReport is the result of one attempt. See the rules at the
 // top of this file.
 type MicrofrontendVerificationReport struct {
@@ -972,13 +1064,16 @@ type MicrofrontendVerificationReport struct {
 	// Required. See "Outcome".
 	Outcome VerificationOutcome `protobuf:"varint,7,opt,name=outcome,proto3,enum=workfort.scope.v1.VerificationOutcome" json:"outcome,omitempty"`
 	// Required, not empty. What the pinned suite demands, whether or not it ran. It
-	// comes from the suite and never from the artifact.
+	// comes from the suite and never from the artifact. Receivers compare it with the
+	// suite that they trust.
 	MandatoryCases []*MandatoryVerificationCase `protobuf:"bytes,8,rep,name=mandatory_cases,json=mandatoryCases,proto3" json:"mandatory_cases,omitempty"`
 	// Every case that ran.
 	Cases []*VerificationCase `protobuf:"bytes,9,rep,name=cases,proto3" json:"cases,omitempty"`
 	// Everything that should have been tested, or could have been, and wasn't.
 	MissingCoverage []*MissingVerificationCoverage `protobuf:"bytes,10,rep,name=missing_coverage,json=missingCoverage,proto3" json:"missing_coverage,omitempty"`
-	// The packages that the shell and the app share.
+	// The packages that the shell and the app share, one entry for each that was
+	// measured. A package that couldn't be measured has no entry; one that the suite
+	// lists is then missing, and the report can't pass.
 	SharedPackages []*SharedPackageUse     `protobuf:"bytes,11,rep,name=shared_packages,json=sharedPackages,proto3" json:"shared_packages,omitempty"`
 	Findings       []*VerificationFinding  `protobuf:"bytes,12,rep,name=findings,proto3" json:"findings,omitempty"`
 	Evidence       []*VerificationEvidence `protobuf:"bytes,13,rep,name=evidence,proto3" json:"evidence,omitempty"`
@@ -988,7 +1083,7 @@ type MicrofrontendVerificationReport struct {
 
 func (x *MicrofrontendVerificationReport) Reset() {
 	*x = MicrofrontendVerificationReport{}
-	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[6]
+	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1000,7 +1095,7 @@ func (x *MicrofrontendVerificationReport) String() string {
 func (*MicrofrontendVerificationReport) ProtoMessage() {}
 
 func (x *MicrofrontendVerificationReport) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[6]
+	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1013,7 +1108,7 @@ func (x *MicrofrontendVerificationReport) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MicrofrontendVerificationReport.ProtoReflect.Descriptor instead.
 func (*MicrofrontendVerificationReport) Descriptor() ([]byte, []int) {
-	return file_workfort_scope_v1_microfrontend_verification_proto_rawDescGZIP(), []int{6}
+	return file_workfort_scope_v1_microfrontend_verification_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *MicrofrontendVerificationReport) GetSchemaVersion() uint32 {
@@ -1124,7 +1219,7 @@ type VerificationEnvironment struct {
 
 func (x *VerificationEnvironment) Reset() {
 	*x = VerificationEnvironment{}
-	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[7]
+	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1136,7 +1231,7 @@ func (x *VerificationEnvironment) String() string {
 func (*VerificationEnvironment) ProtoMessage() {}
 
 func (x *VerificationEnvironment) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[7]
+	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1149,7 +1244,7 @@ func (x *VerificationEnvironment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerificationEnvironment.ProtoReflect.Descriptor instead.
 func (*VerificationEnvironment) Descriptor() ([]byte, []int) {
-	return file_workfort_scope_v1_microfrontend_verification_proto_rawDescGZIP(), []int{7}
+	return file_workfort_scope_v1_microfrontend_verification_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *VerificationEnvironment) GetBrowserName() string {
@@ -1196,7 +1291,7 @@ type MandatoryVerificationCase struct {
 
 func (x *MandatoryVerificationCase) Reset() {
 	*x = MandatoryVerificationCase{}
-	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[8]
+	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1208,7 +1303,7 @@ func (x *MandatoryVerificationCase) String() string {
 func (*MandatoryVerificationCase) ProtoMessage() {}
 
 func (x *MandatoryVerificationCase) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[8]
+	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1221,7 +1316,7 @@ func (x *MandatoryVerificationCase) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MandatoryVerificationCase.ProtoReflect.Descriptor instead.
 func (*MandatoryVerificationCase) Descriptor() ([]byte, []int) {
-	return file_workfort_scope_v1_microfrontend_verification_proto_rawDescGZIP(), []int{8}
+	return file_workfort_scope_v1_microfrontend_verification_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *MandatoryVerificationCase) GetCaseId() string {
@@ -1270,7 +1365,7 @@ type VerificationCase struct {
 
 func (x *VerificationCase) Reset() {
 	*x = VerificationCase{}
-	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[9]
+	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1282,7 +1377,7 @@ func (x *VerificationCase) String() string {
 func (*VerificationCase) ProtoMessage() {}
 
 func (x *VerificationCase) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[9]
+	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1295,7 +1390,7 @@ func (x *VerificationCase) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerificationCase.ProtoReflect.Descriptor instead.
 func (*VerificationCase) Descriptor() ([]byte, []int) {
-	return file_workfort_scope_v1_microfrontend_verification_proto_rawDescGZIP(), []int{9}
+	return file_workfort_scope_v1_microfrontend_verification_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *VerificationCase) GetId() string {
@@ -1371,7 +1466,7 @@ type MissingVerificationCoverage struct {
 
 func (x *MissingVerificationCoverage) Reset() {
 	*x = MissingVerificationCoverage{}
-	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[10]
+	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1383,7 +1478,7 @@ func (x *MissingVerificationCoverage) String() string {
 func (*MissingVerificationCoverage) ProtoMessage() {}
 
 func (x *MissingVerificationCoverage) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[10]
+	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1396,7 +1491,7 @@ func (x *MissingVerificationCoverage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MissingVerificationCoverage.ProtoReflect.Descriptor instead.
 func (*MissingVerificationCoverage) Descriptor() ([]byte, []int) {
-	return file_workfort_scope_v1_microfrontend_verification_proto_rawDescGZIP(), []int{10}
+	return file_workfort_scope_v1_microfrontend_verification_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *MissingVerificationCoverage) GetCheck() string {
@@ -1436,8 +1531,10 @@ type SharedPackageUse struct {
 	// The version or range that the app asks for, such as "~0.72.2". Absent if
 	// unknown.
 	Requested *string `protobuf:"bytes,2,opt,name=requested,proto3,oneof" json:"requested,omitempty"`
-	// What the page really loaded, one entry per copy. Empty if it loaded none. More
-	// than one is a failure, also with equal versions.
+	// What the page really loaded, one entry per copy. Empty, or absent in JSON, if
+	// the verifier looked and the page loaded none, which is no failure. Never leave
+	// it empty because the measurement is missing: leave out the whole
+	// SharedPackageUse. More than one copy is a failure, also with equal versions.
 	Loaded        []*LoadedSharedPackage `protobuf:"bytes,3,rep,name=loaded,proto3" json:"loaded,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1445,7 +1542,7 @@ type SharedPackageUse struct {
 
 func (x *SharedPackageUse) Reset() {
 	*x = SharedPackageUse{}
-	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[11]
+	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1457,7 +1554,7 @@ func (x *SharedPackageUse) String() string {
 func (*SharedPackageUse) ProtoMessage() {}
 
 func (x *SharedPackageUse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[11]
+	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1470,7 +1567,7 @@ func (x *SharedPackageUse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SharedPackageUse.ProtoReflect.Descriptor instead.
 func (*SharedPackageUse) Descriptor() ([]byte, []int) {
-	return file_workfort_scope_v1_microfrontend_verification_proto_rawDescGZIP(), []int{11}
+	return file_workfort_scope_v1_microfrontend_verification_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *SharedPackageUse) GetName() string {
@@ -1506,7 +1603,7 @@ type LoadedSharedPackage struct {
 
 func (x *LoadedSharedPackage) Reset() {
 	*x = LoadedSharedPackage{}
-	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[12]
+	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1518,7 +1615,7 @@ func (x *LoadedSharedPackage) String() string {
 func (*LoadedSharedPackage) ProtoMessage() {}
 
 func (x *LoadedSharedPackage) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[12]
+	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1531,7 +1628,7 @@ func (x *LoadedSharedPackage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LoadedSharedPackage.ProtoReflect.Descriptor instead.
 func (*LoadedSharedPackage) Descriptor() ([]byte, []int) {
-	return file_workfort_scope_v1_microfrontend_verification_proto_rawDescGZIP(), []int{12}
+	return file_workfort_scope_v1_microfrontend_verification_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *LoadedSharedPackage) GetVersion() string {
@@ -1573,7 +1670,7 @@ type VerificationFinding struct {
 
 func (x *VerificationFinding) Reset() {
 	*x = VerificationFinding{}
-	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[13]
+	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1585,7 +1682,7 @@ func (x *VerificationFinding) String() string {
 func (*VerificationFinding) ProtoMessage() {}
 
 func (x *VerificationFinding) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[13]
+	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1598,7 +1695,7 @@ func (x *VerificationFinding) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerificationFinding.ProtoReflect.Descriptor instead.
 func (*VerificationFinding) Descriptor() ([]byte, []int) {
-	return file_workfort_scope_v1_microfrontend_verification_proto_rawDescGZIP(), []int{13}
+	return file_workfort_scope_v1_microfrontend_verification_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *VerificationFinding) GetKind() VerificationFindingKind {
@@ -1678,7 +1775,7 @@ type VerificationEvidence struct {
 
 func (x *VerificationEvidence) Reset() {
 	*x = VerificationEvidence{}
-	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[14]
+	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1690,7 +1787,7 @@ func (x *VerificationEvidence) String() string {
 func (*VerificationEvidence) ProtoMessage() {}
 
 func (x *VerificationEvidence) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[14]
+	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1703,7 +1800,7 @@ func (x *VerificationEvidence) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerificationEvidence.ProtoReflect.Descriptor instead.
 func (*VerificationEvidence) Descriptor() ([]byte, []int) {
-	return file_workfort_scope_v1_microfrontend_verification_proto_rawDescGZIP(), []int{14}
+	return file_workfort_scope_v1_microfrontend_verification_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *VerificationEvidence) GetId() string {
@@ -1754,7 +1851,7 @@ type VerificationStorageObject struct {
 
 func (x *VerificationStorageObject) Reset() {
 	*x = VerificationStorageObject{}
-	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[15]
+	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1766,7 +1863,7 @@ func (x *VerificationStorageObject) String() string {
 func (*VerificationStorageObject) ProtoMessage() {}
 
 func (x *VerificationStorageObject) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[15]
+	mi := &file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1779,7 +1876,7 @@ func (x *VerificationStorageObject) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerificationStorageObject.ProtoReflect.Descriptor instead.
 func (*VerificationStorageObject) Descriptor() ([]byte, []int) {
-	return file_workfort_scope_v1_microfrontend_verification_proto_rawDescGZIP(), []int{15}
+	return file_workfort_scope_v1_microfrontend_verification_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *VerificationStorageObject) GetStore() string {
@@ -1859,7 +1956,13 @@ const file_workfort_scope_v1_microfrontend_verification_proto_rawDesc = "" +
 	"\rsuite_version\x18\x04 \x01(\tR\fsuiteVersion\x12!\n" +
 	"\fsuite_digest\x18\x05 \x01(\tR\vsuiteDigest\x127\n" +
 	"\x15verifier_image_digest\x18\x06 \x01(\tH\x00R\x13verifierImageDigest\x88\x01\x01B\x18\n" +
-	"\x16_verifier_image_digest\"\xc4\a\n" +
+	"\x16_verifier_image_digest\"\x8f\x02\n" +
+	"\x1eMicrofrontendVerificationSuite\x12%\n" +
+	"\x0eschema_version\x18\x01 \x01(\rR\rschemaVersion\x12#\n" +
+	"\rsuite_version\x18\x02 \x01(\tR\fsuiteVersion\x12!\n" +
+	"\fsuite_digest\x18\x03 \x01(\tR\vsuiteDigest\x12U\n" +
+	"\x0fmandatory_cases\x18\x04 \x03(\v2,.workfort.scope.v1.MandatoryVerificationCaseR\x0emandatoryCases\x12'\n" +
+	"\x0fshared_packages\x18\x05 \x03(\tR\x0esharedPackages\"\xc4\a\n" +
 	"\x1fMicrofrontendVerificationReport\x12%\n" +
 	"\x0eschema_version\x18\x01 \x01(\rR\rschemaVersion\x12A\n" +
 	"\x03run\x18\x02 \x01(\v2/.workfort.scope.v1.MicrofrontendVerificationRunR\x03run\x12O\n" +
@@ -1994,7 +2097,7 @@ func file_workfort_scope_v1_microfrontend_verification_proto_rawDescGZIP() []byt
 }
 
 var file_workfort_scope_v1_microfrontend_verification_proto_enumTypes = make([]protoimpl.EnumInfo, 8)
-var file_workfort_scope_v1_microfrontend_verification_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
+var file_workfort_scope_v1_microfrontend_verification_proto_msgTypes = make([]protoimpl.MessageInfo, 17)
 var file_workfort_scope_v1_microfrontend_verification_proto_goTypes = []any{
 	(ShellChannel)(0),                        // 0: workfort.scope.v1.ShellChannel
 	(VerificationOutcome)(0),                 // 1: workfort.scope.v1.VerificationOutcome
@@ -2010,17 +2113,18 @@ var file_workfort_scope_v1_microfrontend_verification_proto_goTypes = []any{
 	(*MicrofrontendSubject)(nil),             // 11: workfort.scope.v1.MicrofrontendSubject
 	(*MicrofrontendImage)(nil),               // 12: workfort.scope.v1.MicrofrontendImage
 	(*MicrofrontendVerifier)(nil),            // 13: workfort.scope.v1.MicrofrontendVerifier
-	(*MicrofrontendVerificationReport)(nil),  // 14: workfort.scope.v1.MicrofrontendVerificationReport
-	(*VerificationEnvironment)(nil),          // 15: workfort.scope.v1.VerificationEnvironment
-	(*MandatoryVerificationCase)(nil),        // 16: workfort.scope.v1.MandatoryVerificationCase
-	(*VerificationCase)(nil),                 // 17: workfort.scope.v1.VerificationCase
-	(*MissingVerificationCoverage)(nil),      // 18: workfort.scope.v1.MissingVerificationCoverage
-	(*SharedPackageUse)(nil),                 // 19: workfort.scope.v1.SharedPackageUse
-	(*LoadedSharedPackage)(nil),              // 20: workfort.scope.v1.LoadedSharedPackage
-	(*VerificationFinding)(nil),              // 21: workfort.scope.v1.VerificationFinding
-	(*VerificationEvidence)(nil),             // 22: workfort.scope.v1.VerificationEvidence
-	(*VerificationStorageObject)(nil),        // 23: workfort.scope.v1.VerificationStorageObject
-	(*timestamppb.Timestamp)(nil),            // 24: google.protobuf.Timestamp
+	(*MicrofrontendVerificationSuite)(nil),   // 14: workfort.scope.v1.MicrofrontendVerificationSuite
+	(*MicrofrontendVerificationReport)(nil),  // 15: workfort.scope.v1.MicrofrontendVerificationReport
+	(*VerificationEnvironment)(nil),          // 16: workfort.scope.v1.VerificationEnvironment
+	(*MandatoryVerificationCase)(nil),        // 17: workfort.scope.v1.MandatoryVerificationCase
+	(*VerificationCase)(nil),                 // 18: workfort.scope.v1.VerificationCase
+	(*MissingVerificationCoverage)(nil),      // 19: workfort.scope.v1.MissingVerificationCoverage
+	(*SharedPackageUse)(nil),                 // 20: workfort.scope.v1.SharedPackageUse
+	(*LoadedSharedPackage)(nil),              // 21: workfort.scope.v1.LoadedSharedPackage
+	(*VerificationFinding)(nil),              // 22: workfort.scope.v1.VerificationFinding
+	(*VerificationEvidence)(nil),             // 23: workfort.scope.v1.VerificationEvidence
+	(*VerificationStorageObject)(nil),        // 24: workfort.scope.v1.VerificationStorageObject
+	(*timestamppb.Timestamp)(nil),            // 25: google.protobuf.Timestamp
 }
 var file_workfort_scope_v1_microfrontend_verification_proto_depIdxs = []int32{
 	9,  // 0: workfort.scope.v1.MicrofrontendVerificationRequest.run:type_name -> workfort.scope.v1.MicrofrontendVerificationRun
@@ -2029,33 +2133,34 @@ var file_workfort_scope_v1_microfrontend_verification_proto_depIdxs = []int32{
 	13, // 3: workfort.scope.v1.MicrofrontendVerificationRequest.verifier:type_name -> workfort.scope.v1.MicrofrontendVerifier
 	12, // 4: workfort.scope.v1.MicrofrontendSubject.image:type_name -> workfort.scope.v1.MicrofrontendImage
 	0,  // 5: workfort.scope.v1.MicrofrontendVerifier.shell_channel:type_name -> workfort.scope.v1.ShellChannel
-	9,  // 6: workfort.scope.v1.MicrofrontendVerificationReport.run:type_name -> workfort.scope.v1.MicrofrontendVerificationRun
-	10, // 7: workfort.scope.v1.MicrofrontendVerificationReport.target:type_name -> workfort.scope.v1.MicrofrontendVerificationTarget
-	11, // 8: workfort.scope.v1.MicrofrontendVerificationReport.subject:type_name -> workfort.scope.v1.MicrofrontendSubject
-	13, // 9: workfort.scope.v1.MicrofrontendVerificationReport.verifier:type_name -> workfort.scope.v1.MicrofrontendVerifier
-	15, // 10: workfort.scope.v1.MicrofrontendVerificationReport.environment:type_name -> workfort.scope.v1.VerificationEnvironment
-	1,  // 11: workfort.scope.v1.MicrofrontendVerificationReport.outcome:type_name -> workfort.scope.v1.VerificationOutcome
-	16, // 12: workfort.scope.v1.MicrofrontendVerificationReport.mandatory_cases:type_name -> workfort.scope.v1.MandatoryVerificationCase
-	17, // 13: workfort.scope.v1.MicrofrontendVerificationReport.cases:type_name -> workfort.scope.v1.VerificationCase
-	18, // 14: workfort.scope.v1.MicrofrontendVerificationReport.missing_coverage:type_name -> workfort.scope.v1.MissingVerificationCoverage
-	19, // 15: workfort.scope.v1.MicrofrontendVerificationReport.shared_packages:type_name -> workfort.scope.v1.SharedPackageUse
-	21, // 16: workfort.scope.v1.MicrofrontendVerificationReport.findings:type_name -> workfort.scope.v1.VerificationFinding
-	22, // 17: workfort.scope.v1.MicrofrontendVerificationReport.evidence:type_name -> workfort.scope.v1.VerificationEvidence
-	24, // 18: workfort.scope.v1.VerificationEnvironment.started_at:type_name -> google.protobuf.Timestamp
-	24, // 19: workfort.scope.v1.VerificationEnvironment.finished_at:type_name -> google.protobuf.Timestamp
-	2,  // 20: workfort.scope.v1.VerificationCase.origin:type_name -> workfort.scope.v1.VerificationCaseOrigin
-	3,  // 21: workfort.scope.v1.VerificationCase.status:type_name -> workfort.scope.v1.VerificationCaseStatus
-	4,  // 22: workfort.scope.v1.VerificationCase.color_scheme:type_name -> workfort.scope.v1.VerificationColorScheme
-	5,  // 23: workfort.scope.v1.MissingVerificationCoverage.reason:type_name -> workfort.scope.v1.MissingCoverageReason
-	20, // 24: workfort.scope.v1.SharedPackageUse.loaded:type_name -> workfort.scope.v1.LoadedSharedPackage
-	6,  // 25: workfort.scope.v1.LoadedSharedPackage.provider:type_name -> workfort.scope.v1.SharedPackageProvider
-	7,  // 26: workfort.scope.v1.VerificationFinding.kind:type_name -> workfort.scope.v1.VerificationFindingKind
-	23, // 27: workfort.scope.v1.VerificationEvidence.object:type_name -> workfort.scope.v1.VerificationStorageObject
-	28, // [28:28] is the sub-list for method output_type
-	28, // [28:28] is the sub-list for method input_type
-	28, // [28:28] is the sub-list for extension type_name
-	28, // [28:28] is the sub-list for extension extendee
-	0,  // [0:28] is the sub-list for field type_name
+	17, // 6: workfort.scope.v1.MicrofrontendVerificationSuite.mandatory_cases:type_name -> workfort.scope.v1.MandatoryVerificationCase
+	9,  // 7: workfort.scope.v1.MicrofrontendVerificationReport.run:type_name -> workfort.scope.v1.MicrofrontendVerificationRun
+	10, // 8: workfort.scope.v1.MicrofrontendVerificationReport.target:type_name -> workfort.scope.v1.MicrofrontendVerificationTarget
+	11, // 9: workfort.scope.v1.MicrofrontendVerificationReport.subject:type_name -> workfort.scope.v1.MicrofrontendSubject
+	13, // 10: workfort.scope.v1.MicrofrontendVerificationReport.verifier:type_name -> workfort.scope.v1.MicrofrontendVerifier
+	16, // 11: workfort.scope.v1.MicrofrontendVerificationReport.environment:type_name -> workfort.scope.v1.VerificationEnvironment
+	1,  // 12: workfort.scope.v1.MicrofrontendVerificationReport.outcome:type_name -> workfort.scope.v1.VerificationOutcome
+	17, // 13: workfort.scope.v1.MicrofrontendVerificationReport.mandatory_cases:type_name -> workfort.scope.v1.MandatoryVerificationCase
+	18, // 14: workfort.scope.v1.MicrofrontendVerificationReport.cases:type_name -> workfort.scope.v1.VerificationCase
+	19, // 15: workfort.scope.v1.MicrofrontendVerificationReport.missing_coverage:type_name -> workfort.scope.v1.MissingVerificationCoverage
+	20, // 16: workfort.scope.v1.MicrofrontendVerificationReport.shared_packages:type_name -> workfort.scope.v1.SharedPackageUse
+	22, // 17: workfort.scope.v1.MicrofrontendVerificationReport.findings:type_name -> workfort.scope.v1.VerificationFinding
+	23, // 18: workfort.scope.v1.MicrofrontendVerificationReport.evidence:type_name -> workfort.scope.v1.VerificationEvidence
+	25, // 19: workfort.scope.v1.VerificationEnvironment.started_at:type_name -> google.protobuf.Timestamp
+	25, // 20: workfort.scope.v1.VerificationEnvironment.finished_at:type_name -> google.protobuf.Timestamp
+	2,  // 21: workfort.scope.v1.VerificationCase.origin:type_name -> workfort.scope.v1.VerificationCaseOrigin
+	3,  // 22: workfort.scope.v1.VerificationCase.status:type_name -> workfort.scope.v1.VerificationCaseStatus
+	4,  // 23: workfort.scope.v1.VerificationCase.color_scheme:type_name -> workfort.scope.v1.VerificationColorScheme
+	5,  // 24: workfort.scope.v1.MissingVerificationCoverage.reason:type_name -> workfort.scope.v1.MissingCoverageReason
+	21, // 25: workfort.scope.v1.SharedPackageUse.loaded:type_name -> workfort.scope.v1.LoadedSharedPackage
+	6,  // 26: workfort.scope.v1.LoadedSharedPackage.provider:type_name -> workfort.scope.v1.SharedPackageProvider
+	7,  // 27: workfort.scope.v1.VerificationFinding.kind:type_name -> workfort.scope.v1.VerificationFindingKind
+	24, // 28: workfort.scope.v1.VerificationEvidence.object:type_name -> workfort.scope.v1.VerificationStorageObject
+	29, // [29:29] is the sub-list for method output_type
+	29, // [29:29] is the sub-list for method input_type
+	29, // [29:29] is the sub-list for extension type_name
+	29, // [29:29] is the sub-list for extension extendee
+	0,  // [0:29] is the sub-list for field type_name
 }
 
 func init() { file_workfort_scope_v1_microfrontend_verification_proto_init() }
@@ -2070,19 +2175,19 @@ func file_workfort_scope_v1_microfrontend_verification_proto_init() {
 	}
 	file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[4].OneofWrappers = []any{}
 	file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[5].OneofWrappers = []any{}
-	file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[6].OneofWrappers = []any{}
-	file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[9].OneofWrappers = []any{}
+	file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[7].OneofWrappers = []any{}
 	file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[10].OneofWrappers = []any{}
 	file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[11].OneofWrappers = []any{}
-	file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[13].OneofWrappers = []any{}
+	file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[12].OneofWrappers = []any{}
 	file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[14].OneofWrappers = []any{}
+	file_workfort_scope_v1_microfrontend_verification_proto_msgTypes[15].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_scope_v1_microfrontend_verification_proto_rawDesc), len(file_workfort_scope_v1_microfrontend_verification_proto_rawDesc)),
 			NumEnums:      8,
-			NumMessages:   16,
+			NumMessages:   17,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
