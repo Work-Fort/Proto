@@ -1,0 +1,105 @@
+syntax = "proto3";
+
+package workfort.armory.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armoryv1";
+
+// Verification results for submissions, handed in by the service that coordinated
+// the run:
+//
+//   POST /api/v1/verifications  IngestVerificationRequest -> IngestVerificationResponse
+//
+// Only a machine credential with the scope for this route is accepted. The session
+// of a publisher or an admin never is, and the credential is never in the job that
+// runs the app. A publisher can't state a result: neither CatalogApp nor the
+// submission requests have a field for one, and none may be added.
+//
+// The report belongs to another service, so it is here only as a type, a digest and
+// its exact bytes. Armory reads it with the type that `report_type` names, and
+// follows the rules in that type's file.
+//
+// Checks, in this order. Nothing is stored unless all of them pass:
+//
+//   401, 403  the credential.
+//   422       "invalid_request": a field is missing, or report_digest isn't the
+//             digest of the bytes in report.
+//   200, 409  there is a record for (run_id, attempt_id). If every field of the
+//             request equals the one that made the record, the answer is that record
+//             with 200, also when the submission has changed since. Otherwise it is
+//             409 "conflicting_retry", and the record stays as it is.
+//   422       "unsupported_report": Armory doesn't know report_type.
+//   422       "invalid_report": the report breaks a rule of its type, an outcome
+//             that doesn't follow from its content included.
+//   422       "binding_mismatch": run, attempt, submission or revision in the report
+//             isn't the one in the request, or the report has none. The target's
+//             kind must be "armory.submission".
+//   404       there is no such submission.
+//   409       "stale_revision": expected_revision isn't the latest revision.
+//   409       "submission_closed": the submission is rejected or withdrawn. An
+//             approved one takes results, so that published apps can be tested again.
+//   422       "subject_mismatch": the image or manifest that was tested isn't that
+//             of the revision. The digest in CatalogContainer.image must be the
+//             report's index digest or, if it has none, its platform manifest
+//             digest. The manifest digest must be that of the app as Armory stored
+//             it for the revision, byte for byte.
+//   201       the new record.
+//
+// The check of the revision and the write are one transaction. Records never change
+// and never replace each other: a rerun has another attempt_id and gets a record of
+// its own.
+//
+// A record approves nothing. It counts only for its own revision, so an edit of the
+// submission leaves the new revision without results, and ApproveSubmissionRequest
+// still names the exact revision. What is missing or unknown is never a pass. The
+// report and its evidence are only for the owner and admins; catalog.json has none
+// of it.
+//
+// Errors are a workfort.common.v1.Problem with the codes above.
+//
+// Cases: contract-tests/scope_microfrontend_verification.json.
+
+// IngestVerificationRequest hands in the report of one attempt. All fields are
+// required.
+message IngestVerificationRequest {
+  // Submission.id.
+  string submission_id = 1 [json_name = "submission_id"];
+  // The revision that was tested, from 1.
+  uint32 expected_revision = 2 [json_name = "expected_revision"];
+  // Opaque IDs of the run and of the attempt at the coordinating service.
+  string run_id = 3 [json_name = "run_id"];
+  string attempt_id = 4 [json_name = "attempt_id"];
+  // Full name of the report's message type:
+  // "workfort.scope.v1.MicrofrontendVerificationReport".
+  string report_type = 5 [json_name = "report_type"];
+  // "sha256:" and the lowercase hex SHA-256 of the bytes in report.
+  string report_digest = 6 [json_name = "report_digest"];
+  // The report exactly as the verifier wrote it: ProtoJSON, at most 1 MiB. In JSON
+  // this is base64, and the digest is of the decoded bytes. Never encode it again,
+  // or a retry is a conflict.
+  bytes report = 7;
+}
+
+// VerificationRecord is a result that Armory stored.
+message VerificationRecord {
+  string id = 1;
+  string submission_id = 2 [json_name = "submission_id"];
+  // The only revision that it counts for.
+  uint32 revision = 3;
+  string run_id = 4 [json_name = "run_id"];
+  string attempt_id = 5 [json_name = "attempt_id"];
+  string report_type = 6 [json_name = "report_type"];
+  string report_digest = 7 [json_name = "report_digest"];
+  // "passed", "failed" or "inconclusive", as Armory worked it out from the report.
+  // An open value: only exactly "passed" is a pass.
+  string outcome = 8;
+  // "stable" or "candidate": the shell it was tested in. An open value: only
+  // "stable" says something about the Scope that customers have.
+  string shell_channel = 9 [json_name = "shell_channel"];
+  // When it was stored.
+  string created_at = 10 [json_name = "created_at"];
+}
+
+// IngestVerificationResponse is the record of the attempt, new or as it was.
+message IngestVerificationResponse {
+  VerificationRecord verification = 1;
+}
