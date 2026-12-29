@@ -322,6 +322,8 @@ exists here and at least one side still uses a hand-written struct.
 | Scope → Sharkfin | `/api/v1/auth/session` | `CreateSessionResponse`, `GetSessionResponse` | Defined |
 | Scope → Armory | `GET /catalog.json` | `Catalog` (`armory/v1/catalog.proto`) | Defined; new here |
 | Clients → Armory | public read API (`/api/v1/apps`, `/api/v1/categories`), session (`/api/v1/me`), submissions (`/api/v1/submissions`), icon upload (`/api/v1/icons`), administration (`/api/v1/admin/...`), `/health` | `armory/v1/api.proto` | Defined; new here |
+| Flow → Scope's verifier, and back | one attempt to verify a microfrontend: the request goes into an offline job without credentials, the report comes out as a file | `MicrofrontendVerificationRequest`, `MicrofrontendVerificationReport` (`scope/v1/microfrontend_verification.proto`) | Defined; new here |
+| Flow → Armory | `POST /api/v1/verifications`: the report for one submission revision | `IngestVerificationRequest`, `IngestVerificationResponse` (`armory/v1/verification.proto`) | Defined; new here |
 | Clients → Factory | container registry control API: namespaces, image repositories, images, pins, tag policy, garbage collection (`/api/v1/...`); `/v2/` is standard OCI and needs no type here | `factory/v1/registry.proto` | Defined; new here |
 | Clients → Starport | hosted apps: installations, revisions, rollouts, database backup and restore, one-shot jobs, operations (`/api/v1/projects/{project_id}/installations...`); requests are read strictly | `starport/v1/starport.proto` | Defined; new here |
 | Scope → Sharkfin | mobile push: sender key (`/api/v1/push/sender-info`), registrations (`/api/v1/me/push-registrations`), one-shot notifications (`/api/v1/me/notifications`) | `sharkfin/v1/push_api.proto` | Defined; new here |
@@ -397,6 +399,36 @@ packaged into its own build. The rules, all in
   over unsaved edits.
 - **Nothing else breaks.** With a missing manifest, an offline Pylon or an incompatible
   bundle, sign-in, local bootstrap, recovery and all other apps keep working.
+
+### Microfrontend verification
+
+Scope's verifier tests an app in the production shell before it is published. The rules
+are in [`microfrontend_verification.proto`](../proto/workfort/scope/v1/microfrontend_verification.proto)
+and [`armory/v1/verification.proto`](../proto/workfort/armory/v1/verification.proto), with
+cases in [`scope_microfrontend_verification.json`](../contract-tests/scope_microfrontend_verification.json):
+
+- **Who owns what.** Scope owns the verifier and the report, Flow coordinates runs, and
+  Armory decides about publication. `armory.v1` doesn't import the report: the ingest
+  request has its type name, its digest and its exact bytes.
+- **Digests, not versions.** The report names what was measured: the image's index and
+  the platform manifest that ran, the manifest, the shell, the suite, and the journeys
+  and fixtures inside the artifact.
+- **Fail closed.** The receiver works the outcome out again and refuses a report that
+  claims another. A mandatory case or its evidence that is missing is never a pass, and
+  what wasn't tested, such as the source of an image, is always said.
+- **The trusted suite is the measure.** Flow and Armory each keep the
+  `MicrofrontendVerificationSuite` of every suite digest that they trust, as Scope
+  published it. They compare a report's mandatory cases with it, never with the report's
+  own list, and a listed shared package without a measurement is never a pass. A measured
+  package that the page didn't load is there with nothing in `loaded`.
+- **Findings.** Only a repeatable failure fails a case. Visual suggestions, version
+  warnings and component diagnostics are kept apart from it.
+- **One revision, one attempt.** A result counts only for the revision it names. An
+  identical retry gives the same record, a different one is `409`, a late result for an
+  older revision is `409`, and a rerun adds a record.
+- **Evidence.** The report names objects in private storage, never content or a URL.
+  The service that has the report issues short-lived signed links after an access check.
+- **No authority.** A pass doesn't approve a submission or change what Scope trusts.
 
 ### Mobile push from Flow
 

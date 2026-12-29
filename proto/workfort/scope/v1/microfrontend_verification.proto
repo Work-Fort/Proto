@@ -1,0 +1,466 @@
+syntax = "proto3";
+
+package workfort.scope.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/scope/v1;scopev1";
+
+// Verification of a microfrontend in the shell that Scope ships: what to test
+// (MicrofrontendVerificationRequest) and what was found
+// (MicrofrontendVerificationReport). Scope owns the verifier, its mandatory suite
+// and both types. Flow coordinates runs and binds results to what was tested.
+//
+// A report is a test result, not a permission. It never changes which pages Scope
+// trusts, and gives no session, service API or desktop command to an app.
+//
+// Trust
+// -----
+// The candidate is untrusted code. It runs offline, against synthetic services,
+// without credentials: none for WorkFort, for storage or for handing in the report.
+// The trusted collector runs outside the candidate's page and writes the report.
+// It measures subject, verifier and every result itself, and never copies them from
+// the request or from anything the candidate says about itself. Text that can come from the
+// candidate (a finding's message, a coverage gap's detail, a selector, a route) is
+// untrusted: show it as plain text and never act on it.
+//
+// There is no signature in the report. A receiver takes one only from the
+// authenticated service that coordinated the run, never from the app's publisher.
+//
+// Digests
+// -------
+// Every digest is "sha256:" and 64 lowercase hex digits (^sha256:[0-9a-f]{64}$).
+// Digests identify; versions and names beside them are labels and prove nothing.
+//
+// The digest of a set of files is the SHA-256 of one line per file, sorted by the
+// bytes of the path:
+//
+//   <64 lowercase hex SHA-256 of the content> SP SP <path> LF
+//
+// A path is relative, in UTF-8, with "/" between segments. No segment is empty, "."
+// or "..", and there is no "\" and no control character. Two equal paths, a link
+// that leaves the set or an empty set have no digest: nothing is verified.
+//
+// Format of a report
+// ------------------
+// A report is written once, as snake_case ProtoJSON in UTF-8. Its digest is that of
+// those exact bytes, which are stored and passed on unchanged and never encoded
+// again. Readers refuse a report with an unknown field, an enum value that isn't
+// defined, also as a number, or another schema_version. The `wire` helpers of this
+// repo ignore unknown fields, so don't read reports with them.
+//
+// Runs
+// ----
+// (run_id, attempt_id) identifies a report, and an attempt has at most one. A rerun
+// is a new attempt with a report of its own. It never replaces an earlier one.
+//
+// Validity
+// --------
+// A receiver makes these checks itself and refuses a report that fails one:
+//
+//   1. Every field marked "Required" is set, and every digest has the form above.
+//   2. verifier.suite_digest is that of a suite that the receiver trusts, and
+//      mandatory_cases equals the one of that MicrofrontendVerificationSuite: the
+//      same case IDs, each with the same check and the same evidence_kinds. Only the
+//      order may differ. The report's own list is never the measure: a case that is
+//      dropped from it is refused, also if another case has the same check.
+//   3. IDs of cases and of evidence are unique, and every case_id and evidence_id
+//      that is referred to exists; a case_id in missing_coverage is the exception
+//      and must not be that of a case that ran.
+//   4. Every mandatory case is either in cases, with the same check and
+//      origin SUITE, or in missing_coverage.
+//   5. A case is FAILED exactly if a REPEATABLE_FAILURE names it. Other kinds of
+//      findings never change a status.
+//   6. Whether the app's source was checked is always said: there is a case with the
+//      check "source" and origin SUITE, or missing_coverage has that check. A
+//      JOURNEY never counts as the check of the source. For an image without its
+//      source the reason is SOURCE_UNAVAILABLE. In the same way, there is a case with
+//      origin JOURNEY, or missing_coverage has the check "journeys", which is
+//      NOT_DECLARED exactly if the subject has no journeys_digest. Without a
+//      journeys_digest there is no case with origin JOURNEY: nothing says what ran.
+//   7. If a shared package was loaded more than once, a case with the check
+//      "shared_packages" is FAILED.
+//   8. outcome is the one that follows from the rest, as below.
+//
+// Outcome
+// -------
+// The first that applies:
+//
+//   FAILED        a case is FAILED, whatever its origin.
+//   INCONCLUSIVE  a case is INCONCLUSIVE; or a mandatory case didn't run, or lacks a
+//                 kind of evidence that it needs; or no mandatory case ran at a
+//                 viewport_width of 390, or none at 1440; or a package that the
+//                 trusted suite lists isn't in shared_packages, whatever the status
+//                 of the "shared_packages" case; or missing_coverage has an entry
+//                 other than "source" with SOURCE_UNAVAILABLE and "journeys" with
+//                 NOT_DECLARED.
+//   PASSED        otherwise.
+//
+// So a blank page, a fixture that isn't there or a runner that stopped is never a
+// pass, and an author can add cases but not take any away. A pass always goes with
+// its missing_coverage: show both.
+//
+// Cases: contract-tests/scope_microfrontend_verification.json.
+
+// MicrofrontendVerificationRequest asks the verifier for one attempt. It has no
+// credential and no address, and nothing of it is evidence: the coordinator accepts
+// the report only if run, target, subject and verifier in it equal the request.
+message MicrofrontendVerificationRequest {
+  // Always 1. Refuse any other.
+  uint32 schema_version = 1;
+  // Required.
+  MicrofrontendVerificationRun run = 2;
+  // What the result is for. Absent for a private draft that isn't submitted
+  // anywhere.
+  optional MicrofrontendVerificationTarget target = 3;
+  // Required. The verifier runs nothing if what it got has other digests.
+  MicrofrontendSubject subject = 4;
+  // Required. The verifier runs nothing if it isn't this one.
+  MicrofrontendVerifier verifier = 5;
+}
+
+// MicrofrontendVerificationRun is one attempt of one run in Flow.
+message MicrofrontendVerificationRun {
+  // Required. Opaque ID of the run.
+  string run_id = 1;
+  // Required. Opaque ID of the attempt: one per start, never reused.
+  string attempt_id = 2;
+}
+
+// MicrofrontendVerificationTarget is the exact revision, in the service that
+// decides about it, that a result is for. It counts for no other revision.
+message MicrofrontendVerificationTarget {
+  // Required. Open lowercase kind, such as "armory.submission".
+  string kind = 1;
+  // Required. Opaque ID in that service.
+  string id = 2;
+  // Required, from 1.
+  uint32 revision = 3;
+}
+
+// MicrofrontendSubject is what was tested. All of it is immutable.
+message MicrofrontendSubject {
+  // Required. A running service at a URL is no subject: it can change.
+  oneof artifact {
+    // A container image.
+    MicrofrontendImage image = 1;
+    // Digest of the set of files of a local build, for a check before there is an
+    // image.
+    string bundle_digest = 2;
+  }
+  // Required. Digest of the exact bytes of the app's manifest that the verifier was
+  // given. With a target, the service that has the target says which bytes those are.
+  string manifest_digest = 3;
+  // Digest of the exact bytes of the declarative journeys in the artifact. Absent
+  // if it has none.
+  optional string journeys_digest = 4;
+  // Digest of the set of synthetic fixtures in the artifact, with paths relative to
+  // its fixture directory. Absent if it has none.
+  optional string fixtures_digest = 5;
+}
+
+// MicrofrontendImage is a container image and the platform of it that ran.
+message MicrofrontendImage {
+  // Digest of the multi-platform index. Required if the app is published by the
+  // digest of an index; absent for an image of a single platform without one.
+  optional string index_digest = 1;
+  // Required. Digest of the manifest of the platform that ran. With index_digest,
+  // the verifier checked that the index lists it for that platform.
+  string platform_manifest_digest = 2;
+  // Required. Such as "linux/amd64" or "linux/arm64/v8". Nothing is said about other
+  // platforms of the index.
+  string platform = 3;
+}
+
+// ShellChannel is why a shell was used.
+enum ShellChannel {
+  // Unknown. Counts for no decision.
+  SHELL_CHANNEL_UNSPECIFIED = 0;
+  // The shell that customers have.
+  SHELL_CHANNEL_STABLE = 1;
+  // A proposed shell, for example with newer shared packages. A failure only here is
+  // a regression of that shell to look at, and no reason to remove a working app.
+  SHELL_CHANNEL_CANDIDATE = 2;
+}
+
+// MicrofrontendVerifier is what the subject was tested with. Nothing in it comes
+// from the artifact.
+message MicrofrontendVerifier {
+  // Required. Scope version of the shell, as a label.
+  string shell_version = 1;
+  // Required. Digest of the set of files of the built production shell.
+  string shell_digest = 2;
+  // Required.
+  ShellChannel shell_channel = 3;
+  // Required. Version of the mandatory suite, as a label.
+  string suite_version = 4;
+  // Required. Digest of the set of files of the mandatory suite.
+  string suite_digest = 5;
+  // Digest of the platform manifest of the verifier's own image. Absent if it
+  // didn't run from one.
+  optional string verifier_image_digest = 6;
+}
+
+// MicrofrontendVerificationSuite is what one version of the mandatory suite demands.
+// Scope publishes it with the suite. The coordinator and every other receiver of
+// reports keep one for each suite that they trust, in their own configuration, and
+// find it by verifier.suite_digest. It never comes with a report, a request or an
+// app, and a report of a suite that the receiver doesn't have is refused.
+message MicrofrontendVerificationSuite {
+  // Always 1. Refuse any other.
+  uint32 schema_version = 1;
+  // Required. As MicrofrontendVerifier.suite_version, a label.
+  string suite_version = 2;
+  // Required. As MicrofrontendVerifier.suite_digest.
+  string suite_digest = 3;
+  // Required. Case IDs are unique, and so are the evidence_kinds of a case. For
+  // schema_version 1, each of these checks is among them: "mount", "unmount",
+  // "navigate_away_and_back", "deep_link", "keyboard_focus", "live_theme_switch",
+  // "console_errors", "network_errors", "horizontal_overflow", "overlay_stacking"
+  // and "shared_packages".
+  repeated MandatoryVerificationCase mandatory_cases = 4;
+  // Required. Unique names of the packages that every run has to measure, as
+  // SharedPackageUse.name. For schema_version 1, "@voidable/ui" and
+  // "@voidable/theme" are among them.
+  repeated string shared_packages = 5;
+}
+
+// VerificationOutcome is the result of a whole report.
+enum VerificationOutcome {
+  // Never in a valid report, and never a pass.
+  VERIFICATION_OUTCOME_UNSPECIFIED = 0;
+  VERIFICATION_OUTCOME_PASSED = 1;
+  VERIFICATION_OUTCOME_FAILED = 2;
+  // Not enough ran to tell. Not a pass.
+  VERIFICATION_OUTCOME_INCONCLUSIVE = 3;
+}
+
+// MicrofrontendVerificationReport is the result of one attempt. See the rules at the
+// top of this file.
+message MicrofrontendVerificationReport {
+  // Always 1. Refuse any other.
+  uint32 schema_version = 1;
+  // Required.
+  MicrofrontendVerificationRun run = 2;
+  // As in the request.
+  optional MicrofrontendVerificationTarget target = 3;
+  // Required. What was tested, as measured.
+  MicrofrontendSubject subject = 4;
+  // Required. What it was tested with, as measured.
+  MicrofrontendVerifier verifier = 5;
+  // Required.
+  VerificationEnvironment environment = 6;
+  // Required. See "Outcome".
+  VerificationOutcome outcome = 7;
+  // Required, not empty. What the pinned suite demands, whether or not it ran. It
+  // comes from the suite and never from the artifact. Receivers compare it with the
+  // suite that they trust.
+  repeated MandatoryVerificationCase mandatory_cases = 8;
+  // Every case that ran.
+  repeated VerificationCase cases = 9;
+  // Everything that should have been tested, or could have been, and wasn't.
+  repeated MissingVerificationCoverage missing_coverage = 10;
+  // The packages that the shell and the app share, one entry for each that was
+  // measured. A package that couldn't be measured has no entry; one that the suite
+  // lists is then missing, and the report can't pass.
+  repeated SharedPackageUse shared_packages = 11;
+  repeated VerificationFinding findings = 12;
+  repeated VerificationEvidence evidence = 13;
+}
+
+// VerificationEnvironment is where and when an attempt ran.
+message VerificationEnvironment {
+  // Required. Such as "chromium".
+  string browser_name = 1;
+  // Required. The exact version.
+  string browser_version = 2;
+  // Required.
+  google.protobuf.Timestamp started_at = 3;
+  // Required, not before started_at.
+  google.protobuf.Timestamp finished_at = 4;
+}
+
+// MandatoryVerificationCase is a case that the suite demands.
+message MandatoryVerificationCase {
+  // Required. The VerificationCase.id that it must have.
+  string case_id = 1;
+  // Required. As VerificationCase.check.
+  string check = 2;
+  // Required, not empty. The VerificationEvidence.kind values without which the case
+  // doesn't count, one piece of each at least.
+  repeated string evidence_kinds = 3;
+}
+
+// VerificationCaseOrigin is who wrote a case.
+enum VerificationCaseOrigin {
+  // Refuse the report.
+  VERIFICATION_CASE_ORIGIN_UNSPECIFIED = 0;
+  // The verifier's suite, outside the artifact.
+  VERIFICATION_CASE_ORIGIN_SUITE = 1;
+  // A declarative journey in the artifact. Never satisfies a mandatory case.
+  VERIFICATION_CASE_ORIGIN_JOURNEY = 2;
+}
+
+// VerificationCaseStatus is the result of one case.
+enum VerificationCaseStatus {
+  // Refuse the report.
+  VERIFICATION_CASE_STATUS_UNSPECIFIED = 0;
+  VERIFICATION_CASE_STATUS_PASSED = 1;
+  // It failed every time it was tried.
+  VERIFICATION_CASE_STATUS_FAILED = 2;
+  // It ran but gave no clear answer, for example because it failed only sometimes.
+  VERIFICATION_CASE_STATUS_INCONCLUSIVE = 3;
+}
+
+// VerificationColorScheme is the theme at the start of a case.
+enum VerificationColorScheme {
+  // Not known, or it doesn't matter for the case.
+  VERIFICATION_COLOR_SCHEME_UNSPECIFIED = 0;
+  VERIFICATION_COLOR_SCHEME_LIGHT = 1;
+  VERIFICATION_COLOR_SCHEME_DARK = 2;
+}
+
+// VerificationCase is one check in one set of conditions, that ran.
+message VerificationCase {
+  // Required. Unique in the report and the same in every run of the same suite or
+  // journeys, such as "phone-dark/live_theme_switch".
+  string id = 1;
+  // Required. Open lowercase key, such as "deep_link". See "Validity" for the
+  // mandatory ones; "source" is a check of the app's source code.
+  string check = 2;
+  // Required.
+  VerificationCaseOrigin origin = 3;
+  // Required.
+  VerificationCaseStatus status = 4;
+  // Size of the page in CSS pixels. 0 for a case without a page.
+  uint32 viewport_width = 5;
+  uint32 viewport_height = 6;
+  VerificationColorScheme color_scheme = 7;
+  // Path in the app where the case started, such as "/grants". Untrusted text.
+  optional string route = 8;
+}
+
+// MissingCoverageReason is why something wasn't tested.
+enum MissingCoverageReason {
+  // Refuse the report.
+  MISSING_COVERAGE_REASON_UNSPECIFIED = 0;
+  // The subject has no source code to check.
+  MISSING_COVERAGE_REASON_SOURCE_UNAVAILABLE = 1;
+  // The artifact declares nothing for it, such as no journeys.
+  MISSING_COVERAGE_REASON_NOT_DECLARED = 2;
+  // A fixture is missing or can't be used.
+  MISSING_COVERAGE_REASON_FIXTURE_UNAVAILABLE = 3;
+  // The verifier failed, or something before the case did.
+  MISSING_COVERAGE_REASON_RUNNER_FAILED = 4;
+  // The time for the attempt ran out.
+  MISSING_COVERAGE_REASON_TIMED_OUT = 5;
+}
+
+// MissingVerificationCoverage is something that wasn't tested.
+message MissingVerificationCoverage {
+  // Required. As VerificationCase.check, or "journeys" for all of them.
+  string check = 1;
+  // The case that didn't run. Required for a mandatory case.
+  optional string case_id = 2;
+  // Required.
+  MissingCoverageReason reason = 3;
+  // More about it. Untrusted text.
+  optional string detail = 4;
+}
+
+// SharedPackageUse is one shared package, as asked for and as loaded.
+message SharedPackageUse {
+  // Required, unique in the report. Such as "@voidable/ui", "@voidable/theme" or
+  // "solid-js".
+  string name = 1;
+  // The version or range that the app asks for, such as "~0.72.2". Absent if
+  // unknown.
+  optional string requested = 2;
+  // What the page really loaded, one entry per copy. Empty, or absent in JSON, if
+  // the verifier looked and the page loaded none, which is no failure. Never leave
+  // it empty because the measurement is missing: leave out the whole
+  // SharedPackageUse. More than one copy is a failure, also with equal versions.
+  repeated LoadedSharedPackage loaded = 3;
+}
+
+// SharedPackageProvider is who a loaded copy came from.
+enum SharedPackageProvider {
+  // Unknown.
+  SHARED_PACKAGE_PROVIDER_UNSPECIFIED = 0;
+  SHARED_PACKAGE_PROVIDER_SHELL = 1;
+  // The app brought its own.
+  SHARED_PACKAGE_PROVIDER_APP = 2;
+}
+
+// LoadedSharedPackage is one copy of a shared package in the page.
+message LoadedSharedPackage {
+  // Required. The exact version that ran, never the one asked for.
+  string version = 1;
+  SharedPackageProvider provider = 2;
+}
+
+// VerificationFindingKind separates what must be fixed from what is only worth
+// knowing.
+enum VerificationFindingKind {
+  // Refuse the report.
+  VERIFICATION_FINDING_KIND_UNSPECIFIED = 0;
+  // Something is wrong, each time it was tried. The only kind that fails a case.
+  VERIFICATION_FINDING_KIND_REPEATABLE_FAILURE = 1;
+  // A visual difference or idea for a person to look at.
+  VERIFICATION_FINDING_KIND_VISUAL_SUGGESTION = 2;
+  // The app asks for another version of a shared package than the one that ran.
+  VERIFICATION_FINDING_KIND_VERSION_WARNING = 3;
+  // A development warning of a UI component about how the app uses it.
+  VERIFICATION_FINDING_KIND_COMPONENT_DIAGNOSTIC = 4;
+}
+
+// VerificationFinding is one thing that the verifier noticed.
+message VerificationFinding {
+  // Required.
+  VerificationFindingKind kind = 1;
+  // Required. Open lowercase code for programs, such as "horizontal_overflow".
+  string code = 2;
+  // Required. Readable explanation. Untrusted text.
+  string message = 3;
+  // The case it was seen in. Required for REPEATABLE_FAILURE.
+  optional string case_id = 4;
+  // CSS selector of the element. Untrusted text.
+  optional string selector = 5;
+  // How often the verifier tried, and in how many of those it saw this. Both are
+  // required for REPEATABLE_FAILURE, where they are equal and at least 2.
+  uint32 tries = 6;
+  uint32 seen = 7;
+  // VerificationEvidence.id values.
+  repeated string evidence_ids = 8;
+}
+
+// VerificationEvidence is a file, such as a screenshot, in private storage. The
+// report never has its content, and never a URL: a signed link expires, and the
+// report doesn't change. Whoever may see the report gets a short-lived signed link
+// to the storage itself from the service that has the report, which checks access
+// each time it issues one and never passes the bytes on.
+message VerificationEvidence {
+  // Required. Unique in the report.
+  string id = 1;
+  // Required. Open lowercase kind, such as "screenshot", "trace" or "log".
+  string kind = 2;
+  // The case it belongs to. Without one it counts for no mandatory case.
+  optional string case_id = 3;
+  // Required.
+  VerificationStorageObject object = 4;
+}
+
+// VerificationStorageObject names one immutable object in storage.
+message VerificationStorageObject {
+  // Required. Name of a store in the receiver's own configuration, never a URL, host
+  // or bucket address. A receiver refuses one that it doesn't know.
+  string store = 1;
+  // Required. Key in that store: relative, in the form of a path in "Digests".
+  string key = 2;
+  // Required. Digest of the content.
+  string digest = 3;
+  // Required, at least 1: empty evidence is none. A JSON string.
+  uint64 size_bytes = 4;
+  // Required. Such as "image/png".
+  string media_type = 5;
+}
