@@ -293,8 +293,10 @@ exists here and at least one side still uses a hand-written struct.
 | Clients → Factory | container registry control API: namespaces, image repositories, images, pins, tag policy, garbage collection (`/api/v1/...`); `/v2/` is standard OCI and needs no type here | `factory/v1/registry.proto` | Defined; new here |
 | Clients → Starport | hosted apps: installations, revisions, rollouts, database backup and restore, one-shot jobs, operations (`/api/v1/projects/{project_id}/installations...`); requests are read strictly | `starport/v1/starport.proto` | Defined; new here |
 | Scope → Sharkfin | mobile push: sender key (`/api/v1/push/sender-info`), registrations (`/api/v1/me/push-registrations`), one-shot notifications (`/api/v1/me/notifications`) | `sharkfin/v1/push_api.proto` | Defined; new here |
+| Scope → Flow | mobile push: sender key (`/v1/push/sender-info`), registrations (`/v1/me/push-registrations`), one-shot notifications (`/v1/me/notifications`); see [Mobile push from Flow](#mobile-push-from-flow) | `flow/v1/push_api.proto` | Defined; new here |
 | Scope → push relay | enrollment, token rotation, registrations, revocation (`/v1/enrollments`, `/v1/token-rotations`, `/v1/registrations`, `/v1/device/revoke`) | `pushrelay/v1/relay.proto` | Defined; new here |
 | Sharkfin → push relay | wake (`POST /v1/wake`), with DPoP | `WakeRequest` (`pushrelay/v1/relay.proto`) | Defined; new here |
+| Flow → push relay | wake (`POST /v1/wake`), with DPoP and Flow's own sender key | `WakeRequest` (`pushrelay/v1/relay.proto`) | Defined; new here |
 | Push relay → Scope | device payloads through FCM or APNs | `ChallengeEnvelope`, `WakeEnvelope` (`pushrelay/v1/relay.proto`) | Defined; new here |
 | Clients → Combine | verified build receipts of a repository: verify, list, get (`/api/v1/repos/{repo}/build-receipts...`) | `combine/v1/build_receipt.proto` | Defined; new here |
 | Allot clients → Allot hub | ingest, status, budget, health | `IngestRequest` / `IngestResponse`, `AccountReport`, `CheckBudgetResponse`, `HubHealthResponse` (`allot/v1/hub_api.proto`) | Defined |
@@ -303,12 +305,42 @@ exists here and at least one side still uses a hand-written struct.
 
 Git over HTTP, log text and artifact files are not JSON and need no type.
 
+### Mobile push from Flow
+
+Flow and Sharkfin each wake mobile devices through the push relay, with contracts of
+the same form in their own packages. The rules for Flow, all in
+[`push_api.proto`](../proto/workfort/flow/v1/push_api.proto), with cases in
+[`flow_push_api.json`](../contract-tests/flow_push_api.json):
+
+- **Independent sender.** Flow has its own Ed25519 key for its DPoP proofs, its own
+  registrations and its own replay cursor, never shared with Sharkfin, and wakes
+  devices also when Sharkfin is down. A device enrolls at the relay once, and creates
+  a separate grant, bound to one sender key and with its own opaque route, for each
+  Fort, account and service.
+- **Zero-content wakes.** The device gets only `{"v":1,"route":"<opaque>"}`: no
+  approval data and no authority.
+- **Coalesced wakes.** Flow wakes because of the recipient's stored notifications, not
+  because of a WebSocket callback. Wakes can be merged, repeated, late or lost, so one
+  covers **all** pending requests: the device reads `GET /v1/me/notifications` until
+  `has_more` is false, and also when the app is resumed.
+- **Authenticated pull.** Flow checks again at the time of the request what the caller
+  may see and what is still pending. Requests that were decided or have expired are
+  left out, and `dismissals` takes them off devices that already show them. Approving
+  and rejecting stay as they are, with an `ApprovalSignature` where the gate requires
+  one.
+- **One cursor for WebSocket and push.** `since` and the notification IDs are those of
+  `GET /v1/notifications/subscribe?since=<id>`, so the device shows what comes over
+  both only once.
+- **Secrets.** `wake_token` and `endpoint_url` are marked `debug_redact` and are in no
+  answer, log or UI.
+
 ## Endpoints per service
 
 Every registered route, read from the source on 2026-12-24: combine b8279bf, flow
 b448145, hive 315d49a, nexus 267bcbc, pylon 76b6938, sharkfin d7fc007. Other
 services' calls and the calls of web UIs and CLIs are listed together. Flow's
-`/v1/items/{id}/jobs` routes, its rule-run retry route and `/v1/instances/{id}/events`,
+`/v1/items/{id}/jobs` routes, its rule-run retry route, `/v1/instances/{id}/events` and
+its mobile push routes (`/v1/push/sender-info`, `/v1/me/push-registrations...`, `/v1/me/notifications`),
 Sharkfin's `/api/v1/custom-media`, `/api/v1/admin/custom-media`, `/api/v1/admin/external-identities/deactivate` and `.../reactions/custom/{custom_emoji_id}` routes,
 Hive's `/v1/documents/{id}/attachments` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`
 and `/v1/peer/remote-devices/...` and `/v1/delegated/jobs/{id}/...` routes, are newer: their types were added here first.
@@ -425,8 +457,12 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | POST | `/v1/keys` | `CreateFlowApiKeyRequest` → `CreateFlowApiKeyResponse` |
 | DELETE | `/v1/keys/{id}` | None: no JSON body |
 | GET | `/v1/me/action-summary` | `ActionSummary` |
+| GET | `/v1/me/notifications` | `GetNotificationsResponse` (query `surface=mobile`, `since`, `limit`; `Cache-Control: no-store`) |
 | GET | `/v1/me/preferences` | `GetMyPreferencesResponse` |
 | PATCH | `/v1/me/preferences` | `UpdateMyPreferencesRequest` → `UpdateMyPreferencesResponse` |
+| GET | `/v1/me/push-registrations` | `ListPushRegistrationsResponse` |
+| POST | `/v1/me/push-registrations` | `RegisterPushEndpointRequest` → `PushRegistrationMetadata` |
+| DELETE | `/v1/me/push-registrations/{registration_id}` | None: no JSON body (`204`) |
 | GET | `/v1/milestones` | bare array of `Milestone` |
 | POST | `/v1/milestones` | `CreateMilestoneRequest` → `Milestone` |
 | POST | `/v1/milestones/reorder` | `ReorderMilestonesRequest` → bare array of `Milestone` |
@@ -474,6 +510,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | POST | `/v1/projects/{id}/bot/rotate-key` | `ProjectBotKeyResponse` |
 | GET | `/v1/projects/{id}/instances` | bare array of `WorkflowInstance` |
 | GET | `/v1/projects/{id}/work-items` | bare array of `WorkItem` |
+| GET | `/v1/push/sender-info` | `GetPushSenderInfoResponse` |
 | POST | `/v1/refs` | `ResolveRefsRequest` → `ResolveRefsResponse` |
 | POST | `/v1/runtime/_diag/start` | None: only for Flow's own end-to-end tests |
 | POST | `/v1/runtime/_diag/stop` | None: only for Flow's own end-to-end tests |

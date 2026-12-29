@@ -46,6 +46,7 @@ export * from "./gen/workfort/flow/v1/access_pb.js";
 export * from "./gen/workfort/flow/v1/publication_pb.js";
 export * from "./gen/workfort/flow/v1/project_provisioning_pb.js";
 export * from "./gen/workfort/flow/v1/usage_api_pb.js";
+export * from "./gen/workfort/flow/v1/push_api_pb.js";
 export * from "./gen/workfort/allot/v1/quota_pb.js";
 export * from "./gen/workfort/allot/v1/hub_api_pb.js";
 export * from "./gen/workfort/allot/v1/usage_report_pb.js";
@@ -213,3 +214,42 @@ export {
   type ListImagesResponse as FactoryListImagesResponse,
   ListImagesResponseSchema as FactoryListImagesResponseSchema,
 } from "./gen/workfort/factory/v1/registry_pb.js";
+
+// Sharkfin and Flow are separate push senders with contracts of the same form.
+// The plain names stay Sharkfin's; Flow's have a prefix here.
+export {
+  PushTransport,
+  PushTransportSchema,
+  type GetPushSenderInfoResponse,
+  GetPushSenderInfoResponseSchema,
+  type RegisterPushEndpointRequest,
+  RegisterPushEndpointRequestSchema,
+  type RelayPushRegistration,
+  RelayPushRegistrationSchema,
+  type UnifiedPushRegistration,
+  UnifiedPushRegistrationSchema,
+  type PushRegistrationMetadata,
+  PushRegistrationMetadataSchema,
+  type ListPushRegistrationsResponse,
+  ListPushRegistrationsResponseSchema,
+  type GetNotificationsResponse,
+  GetNotificationsResponseSchema,
+} from "./gen/workfort/sharkfin/v1/push_api_pb.js";
+export {
+  PushTransport as FlowPushTransport,
+  PushTransportSchema as FlowPushTransportSchema,
+  type GetPushSenderInfoResponse as FlowGetPushSenderInfoResponse,
+  GetPushSenderInfoResponseSchema as FlowGetPushSenderInfoResponseSchema,
+  type RegisterPushEndpointRequest as FlowRegisterPushEndpointRequest,
+  RegisterPushEndpointRequestSchema as FlowRegisterPushEndpointRequestSchema,
+  type RelayPushRegistration as FlowRelayPushRegistration,
+  RelayPushRegistrationSchema as FlowRelayPushRegistrationSchema,
+  type UnifiedPushRegistration as FlowUnifiedPushRegistration,
+  UnifiedPushRegistrationSchema as FlowUnifiedPushRegistrationSchema,
+  type PushRegistrationMetadata as FlowPushRegistrationMetadata,
+  PushRegistrationMetadataSchema as FlowPushRegistrationMetadataSchema,
+  type ListPushRegistrationsResponse as FlowListPushRegistrationsResponse,
+  ListPushRegistrationsResponseSchema as FlowListPushRegistrationsResponseSchema,
+  type GetNotificationsResponse as FlowGetNotificationsResponse,
+  GetNotificationsResponseSchema as FlowGetNotificationsResponseSchema,
+} from "./gen/workfort/flow/v1/push_api_pb.js";

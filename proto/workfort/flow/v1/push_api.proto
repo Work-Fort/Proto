@@ -1,0 +1,204 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/jwk.proto";
+import "workfort/common/v1/notification.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// Wake-only push for mobile devices. A push says only that there may be
+// something new, for example a request that waits for the user's approval. The
+// device then reads it from Flow with the user's own session. The push relay's
+// side is in workfort/pushrelay/v1/relay.proto.
+//
+// REST (Flow), all with the user's authentication:
+//   GET    /v1/push/sender-info          -> GetPushSenderInfoResponse
+//   POST   /v1/me/push-registrations     RegisterPushEndpointRequest
+//                                        -> PushRegistrationMetadata
+//   GET    /v1/me/push-registrations     -> ListPushRegistrationsResponse
+//   DELETE /v1/me/push-registrations/{registration_id}
+//                                        -> 204
+//   GET    /v1/me/notifications?surface=mobile&since=<cursor>&limit=<n>
+//                                        -> GetNotificationsResponse
+//
+// Every caller sees and removes only their own registrations.
+//
+// Independent sender. Flow wakes devices itself and depends on no other service
+// of the Fort for it. It has its own Ed25519 sender key, its own registrations
+// and its own replay cursor, and shares none of them, also not with Sharkfin,
+// whose contract (workfort/sharkfin/v1/push_api.proto) has the same form. A
+// device enrolls at the relay once, and then creates a separate grant, with its
+// own opaque route, for each Fort, account and service. A grant is bound to the
+// sender key it was created for, so no other service can use it.
+//
+// Zero-content wakes. The device gets only {"v":1,"route":"<opaque>"}
+// (workfort.pushrelay.v1.WakeEnvelope). A wake has no approval data and gives
+// no authority: it is no credential, no evidence that a request exists and
+// never a decision.
+//
+// Coalesced wakes. Flow wakes a device because of the recipient's stored
+// notifications, never because of a WebSocket callback, so a wake is still
+// due after a restart. Wakes can be merged, repeated, late or lost. One wake
+// therefore stands for all pending requests and not only for the last one: the
+// device reads pages until has_more is false. It also reads them when the app
+// is resumed, without any wake.
+//
+// Decisions stay where they are: approve and reject as in item_decision.proto,
+// with an ApprovalSignature where the gate requires one. Nothing here approves
+// anything.
+//
+// No answer, log or UI ever shows a wake token, a UnifiedPush endpoint or the
+// private sender key. No provider token (FCM, APNs) and no device credential of
+// the relay is ever sent to Flow.
+
+// GetPushSenderInfoResponse is the answer of GET /v1/push/sender-info: the key
+// that Flow signs its wakes with. Scope binds it to the registration it creates
+// at the relay (workfort.pushrelay.v1.CreateRegistrationRequest). When Flow
+// changes its key, it needs new registrations.
+message GetPushSenderInfoResponse {
+  // Key of the RFC 9449 DPoP proofs. It is used for nothing else, and it is
+  // Flow's own: never the key of another service of the Fort.
+  workfort.common.v1.Ed25519PublicJwk sender_public_key_jwk = 1;
+  // The key's RFC 7638 SHA-256 thumbprint, base64url without padding ("jkt").
+  string sender_key_id = 2;
+  // Origin of the official relay as configured in Flow, for example
+  // "https://push.example.com". Absent when the relay is disabled. It is only
+  // information: Scope doesn't send a provider token to an origin because a Fort
+  // names it.
+  optional string relay_origin = 3;
+}
+
+// PushTransport is how a wake reaches the device.
+enum PushTransport {
+  PUSH_TRANSPORT_UNSPECIFIED = 0;
+  // Through the official push relay (FCM, APNs).
+  PUSH_TRANSPORT_RELAY = 1;
+  // Directly to the device's UnifiedPush endpoint.
+  PUSH_TRANSPORT_UNIFIEDPUSH = 2;
+}
+
+// RegisterPushEndpointRequest is the body of POST /v1/me/push-registrations.
+message RegisterPushEndpointRequest {
+  // Exactly one is required; without one the request is a 400.
+  oneof transport {
+    RelayPushRegistration relay = 1;
+    UnifiedPushRegistration unifiedpush = 2;
+  }
+}
+
+// RelayPushRegistration hands Flow a grant to wake one device through the
+// relay, as workfort.pushrelay.v1.CreateRegistrationResponse returned it. The
+// grant was created for Flow's sender key; one for another service doesn't work.
+// It has no relay URL: Flow always uses the one it is configured with.
+message RelayPushRegistration {
+  // Random, chosen by the relay. Also the route hint in a wake: the device maps
+  // it to the Fort, the account and Flow. Not a secret.
+  string registration_id = 1;
+  // Generation of the registration. Always 1 in v1: a new grant has a new
+  // registration_id. Flow still compares both before it acts on the result of a
+  // wake.
+  uint32 generation = 2;
+  // Secret: allows only waking this registration, and only together with a proof
+  // of Flow's sender key.
+  string wake_token = 3 [debug_redact = true];
+  // Flow sends no wakes with the grant from then on.
+  google.protobuf.Timestamp expires_at = 4;
+  // Name that the user sees in the list, for example "Pixel 9".
+  optional string device_label = 5;
+}
+
+// UnifiedPushRegistration is a UnifiedPush endpoint. It is never sent to the
+// relay.
+message UnifiedPushRegistration {
+  // Secret: whoever has the URL can push to the device. Public HTTPS only. Flow
+  // refuses private and loopback addresses, also after resolving the name, and
+  // follows no redirects.
+  string endpoint_url = 1 [debug_redact = true];
+  // As in RelayPushRegistration.
+  optional string device_label = 2;
+}
+
+// PushRegistrationMetadata is what Flow shows of a registration. It never has
+// the wake token or the endpoint URL.
+message PushRegistrationMetadata {
+  // For UnifiedPush an ID that Flow chose.
+  string registration_id = 1;
+  // Left out for UnifiedPush.
+  uint32 generation = 2;
+  PushTransport transport = 3;
+  // Absent when the device gave none.
+  optional string device_label = 4;
+  google.protobuf.Timestamp created_at = 5;
+  // Unset when the registration doesn't expire (UnifiedPush).
+  google.protobuf.Timestamp expires_at = 6;
+}
+
+// ListPushRegistrationsResponse is the answer of GET /v1/me/push-registrations.
+message ListPushRegistrationsResponse {
+  repeated PushRegistrationMetadata registrations = 1;
+}
+
+// GetNotificationsResponse is the answer of GET /v1/me/notifications: one page,
+// for a device that was woken and has only seconds. Sent with
+// Cache-Control: no-store.
+//
+// `since` is the same cursor as in GET /v1/notifications/subscribe?since=<id>
+// (notification_stream.proto), and the IDs are the same, so a device keeps one
+// cursor for both and shows what comes over both only once. It is Flow's cursor:
+// IDs and cursors of another service mean nothing here.
+//
+// Flow checks at the time of the request, and not when it sent the wake, whether
+// the caller may still see each notification and whether its request is still
+// pending for them. One that was decided, has expired or is no longer theirs to
+// decide isn't in `notifications`, and `dismissals` takes it off a device that
+// already shows it.
+//
+// The device stores next_cursor only after it has durably handled the whole
+// page, and not past a notification that it still has to deliver (Scope's
+// ReplayCursorHold). It never moves the cursor back, except for resync_required,
+// and never because of dismissals or dismissals_truncated. Asking again with the
+// same `since` is always safe.
+message GetNotificationsResponse {
+  // Oldest first, with an id of at most next_cursor. Every id is above `since`,
+  // except with resync_required: then the page starts where Flow can continue,
+  // and its ids can be below `since`. Notification.channel is the ID of the work
+  // item.
+  repeated workfort.common.v1.Notification notifications = 1;
+  // What is resolved, has expired or was dismissed elsewhere: everything up to
+  // and including up_to_id in that channel, which is one work item, so it never
+  // hides a pending request of another item. A cutoff, not an event: up_to_id
+  // says nothing about the cursor and can be below `since` or above next_cursor.
+  // A notification with a higher id in the same channel is a new request and
+  // stays.
+  repeated workfort.common.v1.NotificationDismissed dismissals = 2;
+  // ID of the last entry that was looked at, also if it was filtered out or is a
+  // dismissal: a page without notifications can still move the cursor. Never
+  // past a pending request that should be in the list and isn't. Equal to
+  // `since` when nothing is new. A JSON string in ProtoJSON, left out when 0.
+  int64 next_cursor = 3;
+  // There may be more after next_cursor: ask again. Also with an empty list.
+  bool has_more = 4;
+  // Flow can't continue from `since`, for example after it was restored from a
+  // backup. Notifications may be missing, and IDs that the device knows may now
+  // belong to other notifications. The device then starts a new replay epoch for
+  // Flow in this Fort and account; other services keep theirs:
+  //   - It does so only if account and session are still the active ones, and
+  //     epoch and cursor are still the ones it asked with. Otherwise it drops
+  //     the whole answer, so that a late reset can't undo newer progress.
+  //   - It ignores everything that still arrives from WebSockets and requests of
+  //     the old epoch.
+  //   - It forgets which IDs it has seen and the dismissal cutoffs of the old
+  //     epoch, so that they don't suppress reused IDs, and takes the cutoffs in
+  //     `dismissals`.
+  //   - It continues with next_cursor, which can be lower than `since`. It
+  //     stores the reset together with the durable handling of the page, under
+  //     the same rules as any next_cursor (ReplayCursorHold).
+  // It reads its state again when it is opened.
+  bool resync_required = 5;
+  // The list of dismissals is cut off. A channel that isn't in it is unknown;
+  // that it is left out never undoes an earlier dismissal, with or without this
+  // flag. The flag alone resets nothing: only resync_required does.
+  bool dismissals_truncated = 6;
+}
