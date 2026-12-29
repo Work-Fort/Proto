@@ -181,6 +181,35 @@ Some hand-written readers would misread the generated form without an error:
     Without such a link the call fails: neither Nexus nor Flow streams the file.
   - A 403, 404, 405 or any other error is final for the viewer. There is no fallback
     to `/v1/jobs/{id}` or the other routes without a context.
+- **Owner of a VM.** Nexus serves `PUT /v1/vms/{id}/owner` first, on every node that
+  can be authoritative for a VM; then the `nexus` CLI and other callers use it. An
+  older Nexus has no such route: the call fails and nothing changes. Never delete
+  and create the VM again instead, because its secrets are bound to its ID. The
+  rules are on `SetVmOwnerRequest` in
+  [`vm_api.proto`](../proto/workfort/nexus/v1/vm_api.proto), the cases in
+  [`nexus_set_vm_owner.json`](../contract-tests/nexus_set_vm_owner.json):
+  - `expected_owner` is always sent, as `""` for a VM without an owner. Nexus checks
+    presence, not emptiness: absent is a 400, another owner than the stored one a
+    409. A hand-written writer must not drop the empty string (`omitempty`).
+  - `owner` is one concrete principal, never empty, `*` or `group:...` (400).
+  - The VM must be stopped. Running, a transitional state or a migration at the same
+    time is a 409. This corrects the owner of an existing workload; it doesn't clean
+    a VM for another tenant.
+  - The caller needs `node:admin`, and forwarding by a peer adds no rights. The
+    authoritative node locks the VM and loads it again by its immutable ID.
+  - Before anything changes, Nexus reserves the VM's charged resources against the
+    new owner's quota, not the caller's, serialized with creates and transfers. A
+    retry never charges twice.
+  - Before anything changes, Nexus also checks that the new owner can use every
+    attachment the VM keeps, under its actual binding. Secrets bound to the VM stay,
+    without administration of the raw drive. Unresolved or incompatible attachments
+    and restricted shares the new owner may not attach are refused, even when
+    `host-share-start-check` is `warn`: narrow the shares first, while stopped.
+  - The VM keeps its ID, tags, secrets bindings and placement. Attached drives keep
+    their owner, and nobody gets new rights.
+  - Nexus audits the actor, the VM ID and the old and new owner. A queued or failed
+    `syncVM` doesn't mean the cluster has the change; Nexus fences actions of the old
+    owner until it does.
 - **Combine's policy, keys and network settings.** Combine refuses unknown fields in
   rules, `POST /api/v1/api-keys` and `PUT /api/v1/network`. The wire helpers ignore
   them, so a misspelled `branches`, `expires_at` or `ca_bundle` would widen a rule,
@@ -1059,6 +1088,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | POST | `/v1/vms/{id}/interrupt` | `HoldVmRequest` → `Vm` |
 | GET | `/v1/vms/{id}/logs` | None: not JSON: logs, files, archives, streams, web assets |
 | POST | `/v1/vms/{id}/migrate` | `MigrateVmRequest` → `MigratedWorkload` |
+| PUT | `/v1/vms/{id}/owner` | `SetVmOwnerRequest` → `Vm` |
 | POST | `/v1/vms/{id}/pause` | `Vm` |
 | PUT | `/v1/vms/{id}/resources` | `SetVmResourcesRequest` → `Vm` |
 | PUT | `/v1/vms/{id}/restart-policy` | `SetVmRestartPolicyRequest` → `Vm` |
