@@ -219,6 +219,9 @@ const (
 	retainTTL      = sharkfinv1.AttachmentRetentionMode_ATTACHMENT_RETENTION_MODE_TTL
 )
 
+// maxTTLSeconds is 100 years of 365 days. As a time.Duration it doesn't overflow.
+const maxTTLSeconds = 100 * 365 * 24 * 60 * 60
+
 type prunePreview struct {
 	caller    string
 	scope     *sharkfinv1.AttachmentStorageScope
@@ -230,6 +233,7 @@ type prunePreview struct {
 type pruneRun struct {
 	token    string
 	scope    *sharkfinv1.AttachmentStorageScope
+	channels []string // of the removed attachments
 	response *sharkfinv1.ExecuteAttachmentPruneResponse
 }
 
@@ -312,7 +316,7 @@ func byAge(a, b *pruneAttachment) int {
 }
 
 func (s *pruneServer) list(c *pruneCaller, q *sharkfinv1.ListAttachmentStorageRequest) (proto.Message, sharkfinv1.AttachmentStorageErrorCode) {
-	if q.PageSize < 0 || slices.Contains(q.MediaKinds, 0) {
+	if q.PageSize < 0 || !knownKinds(q.MediaKinds) {
 		return nil, pruneInvalid
 	}
 	if q.ChannelUuid != "" && !slices.Contains(c.Read, q.ChannelUuid) {
@@ -366,6 +370,16 @@ func (s *pruneServer) list(c *pruneCaller, q *sharkfinv1.ListAttachmentStorageRe
 	return out, 0
 }
 
+// knownEnum reports whether v is a value that this build knows, other than
+// UNSPECIFIED. Decoding keeps unknown numbers.
+func knownEnum(v protoreflect.Enum) bool {
+	return v.Number() != 0 && v.Descriptor().Values().ByNumber(v.Number()) != nil
+}
+
+func knownKinds(kinds []sharkfinv1.AttachmentMediaKind) bool {
+	return !slices.ContainsFunc(kinds, func(k sharkfinv1.AttachmentMediaKind) bool { return !knownEnum(k) })
+}
+
 func validScope(s *sharkfinv1.AttachmentStorageScope) bool {
 	return s.GetKind() == scopeFort && s.GetChannelUuid() == "" || s.GetKind() == scopeChannel && s.GetChannelUuid() != ""
 }
@@ -392,7 +406,7 @@ func (s *pruneServer) revisions(set []*pruneAttachment) map[string][2]int64 {
 
 func (s *pruneServer) preview(name string, q *sharkfinv1.PreviewAttachmentPruneRequest) (proto.Message, sharkfinv1.AttachmentStorageErrorCode) {
 	c, f := s.callers[name], q.GetFilter()
-	if !validScope(q.Scope) || f.GetMinSizeBytes() < 0 || slices.Contains(f.GetMediaKinds(), 0) {
+	if !validScope(q.Scope) || f.GetMinSizeBytes() < 0 || !knownKinds(f.GetMediaKinds()) {
 		return nil, pruneInvalid
 	}
 	if code := mayPrune(c, q.Scope); code != 0 {
@@ -453,12 +467,16 @@ func (s *pruneServer) execute(name string, q *sharkfinv1.ExecuteAttachmentPruneR
 		return nil, pruneUnconfirmed
 	}
 	c, key := s.callers[name], [2]string{name, q.IdempotencyKey}
+	noAccess := func(channel string) bool { return !c.mayClean(channel) }
 	if run, ok := s.runs[key]; ok {
+		if run.token != q.PreviewToken {
+			return nil, pruneKeyConflict
+		}
 		if code := mayPrune(c, run.scope); code != 0 {
 			return nil, code
 		}
-		if run.token != q.PreviewToken {
-			return nil, pruneKeyConflict
+		if slices.ContainsFunc(run.channels, noAccess) {
+			return nil, pruneStale
 		}
 		out := proto.Clone(run.response).(*sharkfinv1.ExecuteAttachmentPruneResponse)
 		if !c.SeeReferenceEffects {
@@ -473,16 +491,16 @@ func (s *pruneServer) execute(name string, q *sharkfinv1.ExecuteAttachmentPruneR
 	if code := mayPrune(c, p.scope); code != 0 {
 		return nil, code
 	}
-	if !s.now.Before(p.expires) || !maps.Equal(p.revisions, s.revisions(p.set)) ||
-		slices.ContainsFunc(p.set, func(a *pruneAttachment) bool {
-			return a.removal != nil || a.protected() || !c.mayClean(a.channel)
-		}) {
+	channels := slices.Sorted(maps.Keys(p.revisions))
+	if slices.ContainsFunc(channels, noAccess) ||
+		!s.now.Before(p.expires) || !maps.Equal(p.revisions, s.revisions(p.set)) ||
+		slices.ContainsFunc(p.set, func(a *pruneAttachment) bool { return a.removal != nil || a.protected() }) {
 		return nil, pruneStale
 	}
 	out := &sharkfinv1.ExecuteAttachmentPruneResponse{RemovedCount: int64(len(p.set)),
 		EstimatedReclaimableBytes: s.estimate(c, p.set), RemovedAt: timestamppb.New(s.now)}
 	s.remove(p.set, sharkfinv1.AttachmentRemovalReason_ATTACHMENT_REMOVAL_REASON_PRUNE)
-	s.runs[key] = pruneRun{q.PreviewToken, p.scope, out}
+	s.runs[key] = pruneRun{q.PreviewToken, p.scope, channels, out}
 	return out, 0
 }
 
@@ -505,6 +523,14 @@ func (s *pruneServer) effective(channel string) *sharkfinv1.EffectiveAttachmentR
 	return &sharkfinv1.EffectiveAttachmentRetention{Mode: p.Mode, TtlSeconds: p.TtlSeconds, Source: p.Scope.Kind}
 }
 
+// fortPolicy is sent with the policy of a channel.
+func (s *pruneServer) fortPolicy(channel string) *sharkfinv1.AttachmentRetentionPolicy {
+	if channel == "" {
+		return nil
+	}
+	return s.policy("")
+}
+
 func mayAdminister(c *pruneCaller, s *sharkfinv1.AttachmentStorageScope) sharkfinv1.AttachmentStorageErrorCode {
 	switch {
 	case !c.PolicyAdmin:
@@ -523,13 +549,14 @@ func (s *pruneServer) getPolicy(c *pruneCaller, q *sharkfinv1.GetAttachmentReten
 	if code := mayAdminister(c, scope); code != 0 {
 		return nil, code
 	}
-	return &sharkfinv1.GetAttachmentRetentionPolicyResponse{Policy: s.policy(q.ChannelUuid), Effective: s.effective(q.ChannelUuid)}, 0
+	return &sharkfinv1.GetAttachmentRetentionPolicyResponse{Policy: s.policy(q.ChannelUuid), Effective: s.effective(q.ChannelUuid), FortPolicy: s.fortPolicy(q.ChannelUuid)}, 0
 }
 
 func (s *pruneServer) updatePolicy(c *pruneCaller, q *sharkfinv1.UpdateAttachmentRetentionPolicyRequest) (proto.Message, sharkfinv1.AttachmentStorageErrorCode) {
-	if !validScope(q.Scope) || q.Mode == 0 || q.ExpectedRevision == nil ||
+	if !validScope(q.Scope) || !knownEnum(q.Mode) || q.ExpectedRevision == nil ||
 		(q.Mode == retainInherit && q.Scope.Kind == scopeFort) ||
-		(q.Mode == retainTTL && q.TtlSeconds <= 0) || (q.Mode != retainTTL && q.TtlSeconds != 0) {
+		(q.Mode == retainInherit) != (q.ExpectedFortRevision != nil) ||
+		(q.Mode == retainTTL && (q.TtlSeconds <= 0 || q.TtlSeconds > maxTTLSeconds)) || (q.Mode != retainTTL && q.TtlSeconds != 0) {
 		return nil, pruneInvalid
 	}
 	if code := mayAdminister(c, q.Scope); code != 0 {
@@ -537,12 +564,13 @@ func (s *pruneServer) updatePolicy(c *pruneCaller, q *sharkfinv1.UpdateAttachmen
 	}
 	channel := q.Scope.ChannelUuid
 	revision := s.policy(channel).GetRevision()
-	if *q.ExpectedRevision != revision {
+	if *q.ExpectedRevision != revision ||
+		(q.ExpectedFortRevision != nil && *q.ExpectedFortRevision != s.policy("").GetRevision()) {
 		return nil, pruneRevision
 	}
 	s.policies[channel] = &sharkfinv1.AttachmentRetentionPolicy{Scope: q.Scope, Mode: q.Mode, TtlSeconds: q.TtlSeconds,
 		Revision: proto.Int64(revision + 1), UpdatedAt: timestamppb.New(s.now)}
-	return &sharkfinv1.UpdateAttachmentRetentionPolicyResponse{Policy: s.policy(channel), Effective: s.effective(channel)}, 0
+	return &sharkfinv1.UpdateAttachmentRetentionPolicyResponse{Policy: s.policy(channel), Effective: s.effective(channel), FortPolicy: s.fortPolicy(channel)}, 0
 }
 
 // retention runs the policies and returns the IDs that it removed.

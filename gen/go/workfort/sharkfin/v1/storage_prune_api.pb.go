@@ -225,7 +225,7 @@ const (
 	AttachmentStorageErrorCode_ATTACHMENT_STORAGE_ERROR_CODE_PREVIEW_STALE AttachmentStorageErrorCode = 5
 	// 409. The idempotency key was used for another preview.
 	AttachmentStorageErrorCode_ATTACHMENT_STORAGE_ERROR_CODE_IDEMPOTENCY_CONFLICT AttachmentStorageErrorCode = 6
-	// 409. The policy has changed: read it again.
+	// 409. The policy, or with INHERIT the Fort's, has changed: read it again.
 	AttachmentStorageErrorCode_ATTACHMENT_STORAGE_ERROR_CODE_REVISION_CONFLICT AttachmentStorageErrorCode = 7
 )
 
@@ -286,6 +286,7 @@ type ListAttachmentStorageRequest struct {
 	// Only this channel, by UUID. Empty: every channel that the caller can read.
 	ChannelUuid string `protobuf:"bytes,1,opt,name=channel_uuid,json=channelUuid,proto3" json:"channel_uuid,omitempty"`
 	// Only these kinds; a channel without any isn't listed. Empty: every kind.
+	// UNSPECIFIED and unknown values are refused, also next to known ones.
 	MediaKinds []AttachmentMediaKind `protobuf:"varint,2,rep,packed,name=media_kinds,json=mediaKinds,proto3,enum=workfort.sharkfin.v1.AttachmentMediaKind" json:"media_kinds,omitempty"`
 	// Maximum channels to return; 0 means the server default. The server caps it
 	// and may return fewer. A negative value is refused.
@@ -677,7 +678,8 @@ type AttachmentPruneFilter struct {
 	OlderThan *timestamppb.Timestamp `protobuf:"bytes,1,opt,name=older_than,json=olderThan,proto3" json:"older_than,omitempty"`
 	// Of at least this size: size_bytes >= min_size_bytes. Negative is refused.
 	MinSizeBytes int64 `protobuf:"varint,2,opt,name=min_size_bytes,json=minSizeBytes,proto3" json:"min_size_bytes,omitempty"`
-	// Of one of these kinds. UNSPECIFIED is refused.
+	// Of one of these kinds. UNSPECIFIED and unknown values are refused, also next
+	// to known ones.
 	MediaKinds    []AttachmentMediaKind `protobuf:"varint,3,rep,packed,name=media_kinds,json=mediaKinds,proto3,enum=workfort.sharkfin.v1.AttachmentMediaKind" json:"media_kinds,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -914,8 +916,12 @@ func (x *PreviewAttachmentPruneResponse) GetExpiresAt() *timestamppb.Timestamp {
 // it. With another preview_token it is IDEMPOTENCY_CONFLICT. A refused or failed
 // call doesn't use the key up. Sharkfin keeps results for at least 24 hours.
 //
-// A repeat needs the permission to clean up the scope, as the first call did, and
-// leaves estimated_reclaimable_bytes out if the caller no longer may see it.
+// Sharkfin records the channels of the removed attachments with the result. A
+// repeat is refused like a first call when the caller has lost access to the
+// scope (PERMISSION_DENIED or NOT_FOUND) or to any of those channels
+// (PREVIEW_STALE): it never gives a part of the count, and never runs the prune
+// again. The result stays recorded, for when access is back. When the caller only
+// lost the permission to see estimated_reclaimable_bytes, just that is left out.
 type ExecuteAttachmentPruneRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required.
@@ -1052,7 +1058,7 @@ type AttachmentRetentionPolicy struct {
 	state protoimpl.MessageState  `protogen:"open.v1"`
 	Scope *AttachmentStorageScope `protobuf:"bytes,1,opt,name=scope,proto3" json:"scope,omitempty"`
 	Mode  AttachmentRetentionMode `protobuf:"varint,2,opt,name=mode,proto3,enum=workfort.sharkfin.v1.AttachmentRetentionMode" json:"mode,omitempty"`
-	// Above 0 with TTL, unset otherwise.
+	// 1 to 3153600000 with TTL, unset otherwise.
 	TtlSeconds int64 `protobuf:"varint,3,opt,name=ttl_seconds,json=ttlSeconds,proto3" json:"ttl_seconds,omitempty"`
 	// Goes up by one with each write of this scope, also back to the default.
 	// Always sent, also when 0.
@@ -1251,9 +1257,13 @@ func (x *GetAttachmentRetentionPolicyRequest) GetChannelUuid() string {
 }
 
 type GetAttachmentRetentionPolicyResponse struct {
-	state         protoimpl.MessageState        `protogen:"open.v1"`
-	Policy        *AttachmentRetentionPolicy    `protobuf:"bytes,1,opt,name=policy,proto3" json:"policy,omitempty"`
-	Effective     *EffectiveAttachmentRetention `protobuf:"bytes,2,opt,name=effective,proto3" json:"effective,omitempty"`
+	state     protoimpl.MessageState        `protogen:"open.v1"`
+	Policy    *AttachmentRetentionPolicy    `protobuf:"bytes,1,opt,name=policy,proto3" json:"policy,omitempty"`
+	Effective *EffectiveAttachmentRetention `protobuf:"bytes,2,opt,name=effective,proto3" json:"effective,omitempty"`
+	// The Fort's policy, read together with `policy`. Always sent for a channel,
+	// also when the channel's own policy wins, to show what INHERIT would do.
+	// Absent for the Fort, where `policy` is it.
+	FortPolicy    *AttachmentRetentionPolicy `protobuf:"bytes,3,opt,name=fort_policy,json=fortPolicy,proto3" json:"fort_policy,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1302,6 +1312,13 @@ func (x *GetAttachmentRetentionPolicyResponse) GetEffective() *EffectiveAttachme
 	return nil
 }
 
+func (x *GetAttachmentRetentionPolicyResponse) GetFortPolicy() *AttachmentRetentionPolicy {
+	if x != nil {
+		return x.FortPolicy
+	}
+	return nil
+}
+
 // UpdateAttachmentRetentionPolicyRequest replaces the policy of one scope.
 type UpdateAttachmentRetentionPolicyRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1309,14 +1326,20 @@ type UpdateAttachmentRetentionPolicyRequest struct {
 	Scope *AttachmentStorageScope `protobuf:"bytes,1,opt,name=scope,proto3" json:"scope,omitempty"`
 	// Required.
 	Mode AttachmentRetentionMode `protobuf:"varint,2,opt,name=mode,proto3,enum=workfort.sharkfin.v1.AttachmentRetentionMode" json:"mode,omitempty"`
-	// Required above 0 with TTL, refused otherwise. Sharkfin may refuse a value
-	// that is too short with INVALID_REQUEST.
+	// Required with TTL, 1 to 3153600000; refused otherwise. Sharkfin may refuse a
+	// value that is too short with INVALID_REQUEST.
 	TtlSeconds int64 `protobuf:"varint,3,opt,name=ttl_seconds,json=ttlSeconds,proto3" json:"ttl_seconds,omitempty"`
 	// Required, also when 0: the revision that the caller has read. When it isn't
 	// the current one, the write is refused with REVISION_CONFLICT.
 	ExpectedRevision *int64 `protobuf:"varint,4,opt,name=expected_revision,json=expectedRevision,proto3,oneof" json:"expected_revision,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Required with INHERIT, also when 0, and refused otherwise: the revision of
+	// the Fort's policy (fort_policy) that the caller has read. INHERIT puts that
+	// policy in force, so nobody turns on a TTL that they haven't seen. Both
+	// revisions are compared in the transaction that writes. When either isn't the
+	// current one, nothing changes and the answer is REVISION_CONFLICT.
+	ExpectedFortRevision *int64 `protobuf:"varint,5,opt,name=expected_fort_revision,json=expectedFortRevision,proto3,oneof" json:"expected_fort_revision,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *UpdateAttachmentRetentionPolicyRequest) Reset() {
@@ -1377,10 +1400,19 @@ func (x *UpdateAttachmentRetentionPolicyRequest) GetExpectedRevision() int64 {
 	return 0
 }
 
+func (x *UpdateAttachmentRetentionPolicyRequest) GetExpectedFortRevision() int64 {
+	if x != nil && x.ExpectedFortRevision != nil {
+		return *x.ExpectedFortRevision
+	}
+	return 0
+}
+
 type UpdateAttachmentRetentionPolicyResponse struct {
-	state         protoimpl.MessageState        `protogen:"open.v1"`
-	Policy        *AttachmentRetentionPolicy    `protobuf:"bytes,1,opt,name=policy,proto3" json:"policy,omitempty"`
-	Effective     *EffectiveAttachmentRetention `protobuf:"bytes,2,opt,name=effective,proto3" json:"effective,omitempty"`
+	state     protoimpl.MessageState        `protogen:"open.v1"`
+	Policy    *AttachmentRetentionPolicy    `protobuf:"bytes,1,opt,name=policy,proto3" json:"policy,omitempty"`
+	Effective *EffectiveAttachmentRetention `protobuf:"bytes,2,opt,name=effective,proto3" json:"effective,omitempty"`
+	// As in GetAttachmentRetentionPolicyResponse.
+	FortPolicy    *AttachmentRetentionPolicy `protobuf:"bytes,3,opt,name=fort_policy,json=fortPolicy,proto3" json:"fort_policy,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1425,6 +1457,13 @@ func (x *UpdateAttachmentRetentionPolicyResponse) GetPolicy() *AttachmentRetenti
 func (x *UpdateAttachmentRetentionPolicyResponse) GetEffective() *EffectiveAttachmentRetention {
 	if x != nil {
 		return x.Effective
+	}
+	return nil
+}
+
+func (x *UpdateAttachmentRetentionPolicyResponse) GetFortPolicy() *AttachmentRetentionPolicy {
+	if x != nil {
+		return x.FortPolicy
 	}
 	return nil
 }
@@ -1570,20 +1609,26 @@ const file_workfort_sharkfin_v1_storage_prune_api_proto_rawDesc = "" +
 	"#GetAttachmentRetentionPolicyRequest\x12O\n" +
 	"\n" +
 	"scope_kind\x18\x01 \x01(\x0e20.workfort.sharkfin.v1.AttachmentStorageScopeKindR\tscopeKind\x12!\n" +
-	"\fchannel_uuid\x18\x02 \x01(\tR\vchannelUuid\"\xc1\x01\n" +
+	"\fchannel_uuid\x18\x02 \x01(\tR\vchannelUuid\"\x93\x02\n" +
 	"$GetAttachmentRetentionPolicyResponse\x12G\n" +
 	"\x06policy\x18\x01 \x01(\v2/.workfort.sharkfin.v1.AttachmentRetentionPolicyR\x06policy\x12P\n" +
-	"\teffective\x18\x02 \x01(\v22.workfort.sharkfin.v1.EffectiveAttachmentRetentionR\teffective\"\x98\x02\n" +
+	"\teffective\x18\x02 \x01(\v22.workfort.sharkfin.v1.EffectiveAttachmentRetentionR\teffective\x12P\n" +
+	"\vfort_policy\x18\x03 \x01(\v2/.workfort.sharkfin.v1.AttachmentRetentionPolicyR\n" +
+	"fortPolicy\"\xee\x02\n" +
 	"&UpdateAttachmentRetentionPolicyRequest\x12B\n" +
 	"\x05scope\x18\x01 \x01(\v2,.workfort.sharkfin.v1.AttachmentStorageScopeR\x05scope\x12A\n" +
 	"\x04mode\x18\x02 \x01(\x0e2-.workfort.sharkfin.v1.AttachmentRetentionModeR\x04mode\x12\x1f\n" +
 	"\vttl_seconds\x18\x03 \x01(\x03R\n" +
 	"ttlSeconds\x120\n" +
-	"\x11expected_revision\x18\x04 \x01(\x03H\x00R\x10expectedRevision\x88\x01\x01B\x14\n" +
-	"\x12_expected_revision\"\xc4\x01\n" +
+	"\x11expected_revision\x18\x04 \x01(\x03H\x00R\x10expectedRevision\x88\x01\x01\x129\n" +
+	"\x16expected_fort_revision\x18\x05 \x01(\x03H\x01R\x14expectedFortRevision\x88\x01\x01B\x14\n" +
+	"\x12_expected_revisionB\x19\n" +
+	"\x17_expected_fort_revision\"\x96\x02\n" +
 	"'UpdateAttachmentRetentionPolicyResponse\x12G\n" +
 	"\x06policy\x18\x01 \x01(\v2/.workfort.sharkfin.v1.AttachmentRetentionPolicyR\x06policy\x12P\n" +
-	"\teffective\x18\x02 \x01(\v22.workfort.sharkfin.v1.EffectiveAttachmentRetentionR\teffective\"x\n" +
+	"\teffective\x18\x02 \x01(\v22.workfort.sharkfin.v1.EffectiveAttachmentRetentionR\teffective\x12P\n" +
+	"\vfort_policy\x18\x03 \x01(\v2/.workfort.sharkfin.v1.AttachmentRetentionPolicyR\n" +
+	"fortPolicy\"x\n" +
 	"\x16AttachmentStorageError\x12D\n" +
 	"\x04code\x18\x01 \x01(\x0e20.workfort.sharkfin.v1.AttachmentStorageErrorCodeR\x04code\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage*\x87\x02\n" +
@@ -1678,16 +1723,18 @@ var file_workfort_sharkfin_v1_storage_prune_api_proto_depIdxs = []int32{
 	1,  // 22: workfort.sharkfin.v1.GetAttachmentRetentionPolicyRequest.scope_kind:type_name -> workfort.sharkfin.v1.AttachmentStorageScopeKind
 	14, // 23: workfort.sharkfin.v1.GetAttachmentRetentionPolicyResponse.policy:type_name -> workfort.sharkfin.v1.AttachmentRetentionPolicy
 	15, // 24: workfort.sharkfin.v1.GetAttachmentRetentionPolicyResponse.effective:type_name -> workfort.sharkfin.v1.EffectiveAttachmentRetention
-	8,  // 25: workfort.sharkfin.v1.UpdateAttachmentRetentionPolicyRequest.scope:type_name -> workfort.sharkfin.v1.AttachmentStorageScope
-	2,  // 26: workfort.sharkfin.v1.UpdateAttachmentRetentionPolicyRequest.mode:type_name -> workfort.sharkfin.v1.AttachmentRetentionMode
-	14, // 27: workfort.sharkfin.v1.UpdateAttachmentRetentionPolicyResponse.policy:type_name -> workfort.sharkfin.v1.AttachmentRetentionPolicy
-	15, // 28: workfort.sharkfin.v1.UpdateAttachmentRetentionPolicyResponse.effective:type_name -> workfort.sharkfin.v1.EffectiveAttachmentRetention
-	3,  // 29: workfort.sharkfin.v1.AttachmentStorageError.code:type_name -> workfort.sharkfin.v1.AttachmentStorageErrorCode
-	30, // [30:30] is the sub-list for method output_type
-	30, // [30:30] is the sub-list for method input_type
-	30, // [30:30] is the sub-list for extension type_name
-	30, // [30:30] is the sub-list for extension extendee
-	0,  // [0:30] is the sub-list for field type_name
+	14, // 25: workfort.sharkfin.v1.GetAttachmentRetentionPolicyResponse.fort_policy:type_name -> workfort.sharkfin.v1.AttachmentRetentionPolicy
+	8,  // 26: workfort.sharkfin.v1.UpdateAttachmentRetentionPolicyRequest.scope:type_name -> workfort.sharkfin.v1.AttachmentStorageScope
+	2,  // 27: workfort.sharkfin.v1.UpdateAttachmentRetentionPolicyRequest.mode:type_name -> workfort.sharkfin.v1.AttachmentRetentionMode
+	14, // 28: workfort.sharkfin.v1.UpdateAttachmentRetentionPolicyResponse.policy:type_name -> workfort.sharkfin.v1.AttachmentRetentionPolicy
+	15, // 29: workfort.sharkfin.v1.UpdateAttachmentRetentionPolicyResponse.effective:type_name -> workfort.sharkfin.v1.EffectiveAttachmentRetention
+	14, // 30: workfort.sharkfin.v1.UpdateAttachmentRetentionPolicyResponse.fort_policy:type_name -> workfort.sharkfin.v1.AttachmentRetentionPolicy
+	3,  // 31: workfort.sharkfin.v1.AttachmentStorageError.code:type_name -> workfort.sharkfin.v1.AttachmentStorageErrorCode
+	32, // [32:32] is the sub-list for method output_type
+	32, // [32:32] is the sub-list for method input_type
+	32, // [32:32] is the sub-list for extension type_name
+	32, // [32:32] is the sub-list for extension extendee
+	0,  // [0:32] is the sub-list for field type_name
 }
 
 func init() { file_workfort_sharkfin_v1_storage_prune_api_proto_init() }

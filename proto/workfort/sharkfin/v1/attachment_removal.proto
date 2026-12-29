@@ -14,11 +14,14 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 // `removal` is set exactly on removed attachments. A removed attachment keeps
 // its id, filename, content_type, size_bytes, width, height and duration_ms, as
 // a record of what was there. Its url and url_expires_at are empty and inline is
-// false, so that readers that don't know `removal` don't try to show it. Readers
-// show "[attachment removed]" in its place, and offer no preview, download or
+// false. Readers that don't know `removal` can still offer a download, so the
+// server enforces the removal and never relies on what a UI hides. Readers show "[attachment removed]" in its place, and offer no preview, download or
 // share for it, whatever else is set.
 //
-// No call makes a new way to the file:
+// No call or event makes a new way to the file, also not where Sharkfin signs
+// URLs again for messages that it sends or that a client already has. Access to
+// the message is checked first: who can't read it gets the same answer as for an
+// attachment that isn't removed, and doesn't learn of the removal.
 //   POST /api/v1/attachments/urls and the WebSocket's attachment_urls leave the
 //     ID out of `urls`, and still answer for the others.
 //   GET /api/v1/attachments/{id} answers with status "removed" and `removal`,

@@ -29,7 +29,10 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 // plain text. Requests are read strictly: an unknown field, query parameter or
 // enum value is refused with INVALID_REQUEST. A filter that an older server
 // ignored would remove more than was asked for. Enums are their full value names,
-// also in query parameters.
+// also in query parameters. ProtoJSON readers also take numbers, and keep those
+// that they don't know, so decoding strictly isn't enough: Sharkfin checks that
+// every enum value in a request, each one in a list too, is one that it knows and
+// isn't UNSPECIFIED.
 //
 // Who sees what
 // -------------
@@ -69,18 +72,25 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 // apply to the attachments' channels, and the exact set of attachments. It is
 // opaque and expires.
 //
-// Execute works on exactly that set, in one transaction:
-//   1. The caller's permissions are checked again.
-//   2. If the caller already used the idempotency key, see
-//      ExecuteAttachmentPruneRequest.
-//   3. The preview is stale when it is expired, unknown or another caller's; when
-//      a policy revision in it has changed; or when an attachment of the set is
-//      no longer a candidate, is now protected, or is in a channel that the
-//      caller may no longer read or clean up. The whole call is then refused with
-//      PREVIEW_STALE and removes nothing. Attachments that match only now are
-//      never added, and don't make the preview stale.
-//   4. The tombstones, the durable work to collect files without references, and
-//      the recorded answer are committed together, or none of them is.
+// Execute works on exactly that set, in one transaction. The first check that
+// fails decides the answer:
+//   1. The caller has used the idempotency key with another token:
+//      IDEMPOTENCY_CONFLICT, whatever that token is.
+//   2. The token is unknown or another caller's: PREVIEW_STALE, the same for
+//      both, whatever its scope. A token that Sharkfin has forgotten is unknown.
+//   3. The caller may no longer clean up the scope: PERMISSION_DENIED or
+//      NOT_FOUND, as for a new preview of it, also when the preview is stale.
+//   4. The caller may no longer read or clean up the channel of any attachment in
+//      the set: PREVIEW_STALE.
+//   5. The caller has used the key with this token: the recorded answer, see
+//      ExecuteAttachmentPruneRequest. Nothing below is checked.
+//   6. The preview has expired, a policy revision in it has changed, or an
+//      attachment of the set is no longer a candidate or is now protected:
+//      PREVIEW_STALE.
+// A refused call removes nothing. Attachments that match only now are never
+// added, and don't make the preview stale. The tombstones, the durable work to
+// collect files without references, and the recorded answer are committed
+// together, or none of them is.
 // Creating a public link and executing a prune lock the same attachment, on
 // Postgres and SQLite alike, so one comes first: either the link exists and the
 // preview is stale, or the attachment is removed and the link is refused.
@@ -98,8 +108,14 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 // A run removes attachments with attached_at < now - ttl_seconds, in bounded
 // batches that go through the same preview and recheck: the same protections, the
 // same transaction, and a batch whose policy revision has changed is dropped. It
-// acts for Sharkfin and not for a caller, so the Fort's policy also covers
-// channels that whoever set it can't read.
+// acts for Sharkfin and not for a caller, so the Fort's policy reaches every
+// channel that inherits it, DMs and channels that whoever set it can't read
+// included. A Fort-wide prune doesn't. UIs say so before someone sets a TTL for
+// the Fort.
+//
+// ttl_seconds is at most 3153600000 (100 years of 365 days). That many
+// nanoseconds fit in an int64; with a larger number the instant could wrap into
+// the future, and every attachment would be old enough.
 //
 // Cases: contract-tests/sharkfin_storage_prune.json.
 
@@ -126,6 +142,7 @@ message ListAttachmentStorageRequest {
   // Only this channel, by UUID. Empty: every channel that the caller can read.
   string channel_uuid = 1;
   // Only these kinds; a channel without any isn't listed. Empty: every kind.
+  // UNSPECIFIED and unknown values are refused, also next to known ones.
   repeated AttachmentMediaKind media_kinds = 2;
   // Maximum channels to return; 0 means the server default. The server caps it
   // and may return fewer. A negative value is refused.
@@ -210,7 +227,8 @@ message AttachmentPruneFilter {
   google.protobuf.Timestamp older_than = 1;
   // Of at least this size: size_bytes >= min_size_bytes. Negative is refused.
   int64 min_size_bytes = 2;
-  // Of one of these kinds. UNSPECIFIED is refused.
+  // Of one of these kinds. UNSPECIFIED and unknown values are refused, also next
+  // to known ones.
   repeated AttachmentMediaKind media_kinds = 3;
 }
 
@@ -258,8 +276,12 @@ message PreviewAttachmentPruneResponse {
 // it. With another preview_token it is IDEMPOTENCY_CONFLICT. A refused or failed
 // call doesn't use the key up. Sharkfin keeps results for at least 24 hours.
 //
-// A repeat needs the permission to clean up the scope, as the first call did, and
-// leaves estimated_reclaimable_bytes out if the caller no longer may see it.
+// Sharkfin records the channels of the removed attachments with the result. A
+// repeat is refused like a first call when the caller has lost access to the
+// scope (PERMISSION_DENIED or NOT_FOUND) or to any of those channels
+// (PREVIEW_STALE): it never gives a part of the count, and never runs the prune
+// again. The result stays recorded, for when access is back. When the caller only
+// lost the permission to see estimated_reclaimable_bytes, just that is left out.
 message ExecuteAttachmentPruneRequest {
   // Required.
   string preview_token = 1;
@@ -300,7 +322,7 @@ enum AttachmentRetentionMode {
 message AttachmentRetentionPolicy {
   AttachmentStorageScope scope = 1;
   AttachmentRetentionMode mode = 2;
-  // Above 0 with TTL, unset otherwise.
+  // 1 to 3153600000 with TTL, unset otherwise.
   int64 ttl_seconds = 3;
   // Goes up by one with each write of this scope, also back to the default.
   // Always sent, also when 0.
@@ -333,6 +355,10 @@ message GetAttachmentRetentionPolicyRequest {
 message GetAttachmentRetentionPolicyResponse {
   AttachmentRetentionPolicy policy = 1;
   EffectiveAttachmentRetention effective = 2;
+  // The Fort's policy, read together with `policy`. Always sent for a channel,
+  // also when the channel's own policy wins, to show what INHERIT would do.
+  // Absent for the Fort, where `policy` is it.
+  AttachmentRetentionPolicy fort_policy = 3;
 }
 
 // UpdateAttachmentRetentionPolicyRequest replaces the policy of one scope.
@@ -341,17 +367,25 @@ message UpdateAttachmentRetentionPolicyRequest {
   AttachmentStorageScope scope = 1;
   // Required.
   AttachmentRetentionMode mode = 2;
-  // Required above 0 with TTL, refused otherwise. Sharkfin may refuse a value
-  // that is too short with INVALID_REQUEST.
+  // Required with TTL, 1 to 3153600000; refused otherwise. Sharkfin may refuse a
+  // value that is too short with INVALID_REQUEST.
   int64 ttl_seconds = 3;
   // Required, also when 0: the revision that the caller has read. When it isn't
   // the current one, the write is refused with REVISION_CONFLICT.
   optional int64 expected_revision = 4;
+  // Required with INHERIT, also when 0, and refused otherwise: the revision of
+  // the Fort's policy (fort_policy) that the caller has read. INHERIT puts that
+  // policy in force, so nobody turns on a TTL that they haven't seen. Both
+  // revisions are compared in the transaction that writes. When either isn't the
+  // current one, nothing changes and the answer is REVISION_CONFLICT.
+  optional int64 expected_fort_revision = 5;
 }
 
 message UpdateAttachmentRetentionPolicyResponse {
   AttachmentRetentionPolicy policy = 1;
   EffectiveAttachmentRetention effective = 2;
+  // As in GetAttachmentRetentionPolicyResponse.
+  AttachmentRetentionPolicy fort_policy = 3;
 }
 
 // AttachmentStorageErrorCode says why a call was refused.
@@ -373,7 +407,7 @@ enum AttachmentStorageErrorCode {
   ATTACHMENT_STORAGE_ERROR_CODE_PREVIEW_STALE = 5;
   // 409. The idempotency key was used for another preview.
   ATTACHMENT_STORAGE_ERROR_CODE_IDEMPOTENCY_CONFLICT = 6;
-  // 409. The policy has changed: read it again.
+  // 409. The policy, or with INHERIT the Fort's, has changed: read it again.
   ATTACHMENT_STORAGE_ERROR_CODE_REVISION_CONFLICT = 7;
 }
 

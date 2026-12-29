@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Contract vectors for attachment storage, prunes, retention and tombstones in Sharkfin. See proto/workfort/sharkfin/v1/storage_prune_api.proto and attachment_removal.proto. `statuses` has the HTTP status of each error code. A server refuses each of `refused_bodies` with INVALID_REQUEST when it reads the request. In `tombstones`, `valid` is whether `body` keeps the rules for removed attachments; `attachments` are the IDs in order and `removed` those with a removal. Each of `scenarios` runs its `steps` in order, once for each of its `stores`, always starting from the store and `callers` as given here: a scenario with two stores needs the same answers from both. The two stores differ only in a DM message that uses the file f1 as well, on a pinned and shared attachment. `file` is the stored file of an attachment. A caller has the channels that they may `read` and `clean` up, and the permissions to clean up Fort-wide, to learn the effect of references from channels that they can't read, and to administer policies. A step has the `response` or the `error` code of its call. Other steps: `share` tries to make a public link, `protect` changes protections, `post` adds a message, `advance` sets the time, `permissions` changes a caller, `collect` runs the collector and names the files that it deletes, and `retention` runs the policies and names the attachments that they remove. Tokens are opaque; here a preview that has a set gets preview-1, preview-2 and so on, and expires after 15 minutes, a page token is after:<last channel_uuid>, and a signed URL is https://files.example/<id> and works for an hour. `max_attachments` is the most that one prune may remove; without it there is no limit.",
+  "description": "Contract vectors for attachment storage, prunes, retention and tombstones in Sharkfin. See proto/workfort/sharkfin/v1/storage_prune_api.proto and attachment_removal.proto. `statuses` has the HTTP status of each error code. A server refuses each of `refused_bodies` with INVALID_REQUEST when it reads the request. A number that is no known enum value is not among them, since readers may decode it: the scenario unknown-enum-numbers has those. In `tombstones`, `valid` is whether `body` keeps the rules for removed attachments; `attachments` are the IDs in order and `removed` those with a removal. Each of `scenarios` runs its `steps` in order, once for each of its `stores`, always starting from the store and `callers` as given here: a scenario with two stores needs the same answers from both. The two stores differ only in a DM message that uses the file f1 as well, on a pinned and shared attachment. `file` is the stored file of an attachment. A caller has the channels that they may `read` and `clean` up, and the permissions to clean up Fort-wide, to learn the effect of references from channels that they can't read, and to administer policies. A step has the `response` or the `error` code of its call. Other steps: `share` tries to make a public link, `protect` changes protections, `post` adds a message, `advance` sets the time, `permissions` changes a caller, `collect` runs the collector and names the files that it deletes, and `retention` runs the policies and names the attachments that they remove. Tokens are opaque; here a preview that has a set gets preview-1, preview-2 and so on, and expires after 15 minutes, a page token is after:<last channel_uuid>, and a signed URL is https://files.example/<id> and works for an hour. `max_attachments` is the most that one prune may remove; without it there is no limit.",
   "statuses": {
     "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST": 400,
     "ATTACHMENT_STORAGE_ERROR_CODE_CONFIRMATION_REQUIRED": 400,
@@ -1374,6 +1374,248 @@
       ]
     },
     {
+      "id": "unknown-enum-numbers",
+      "title": "Enum numbers that nobody knows decode, and are refused when the request is checked, also next to known values",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "list",
+          "caller": "admin",
+          "request": {
+            "media_kinds": [
+              "ATTACHMENT_MEDIA_KIND_IMAGE",
+              99
+            ]
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "list",
+          "caller": "admin",
+          "request": {
+            "media_kinds": [
+              99
+            ]
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "filter": {
+              "media_kinds": [
+                "ATTACHMENT_MEDIA_KIND_IMAGE",
+                99
+              ]
+            }
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "filter": {
+              "media_kinds": [
+                99,
+                "ATTACHMENT_MEDIA_KIND_IMAGE"
+              ]
+            }
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "filter": {
+              "media_kinds": [
+                99
+              ]
+            }
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "filter": {
+              "media_kinds": [
+                "ATTACHMENT_MEDIA_KIND_IMAGE",
+                -1
+              ]
+            }
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "filter": {
+              "media_kinds": [
+                "ATTACHMENT_MEDIA_KIND_IMAGE",
+                "ATTACHMENT_MEDIA_KIND_UNSPECIFIED"
+              ]
+            }
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": 99
+            }
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": 99,
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            }
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "get_policy",
+          "caller": "admin",
+          "request": {
+            "scope_kind": 99
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "get_policy",
+          "caller": "admin",
+          "request": {
+            "scope_kind": 99,
+            "channel_uuid": "11111111-1111-4111-8111-111111111111"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": 99
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+            "expected_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "mode": 99,
+            "expected_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": 99,
+            "expected_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": 99,
+            "expected_revision": "0",
+            "expected_fort_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": 99,
+            "ttl_seconds": "86400",
+            "expected_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "get_policy",
+          "caller": "admin",
+          "request": {
+            "scope_kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+            "channel_uuid": "11111111-1111-4111-8111-111111111111"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+                "channel_uuid": "11111111-1111-4111-8111-111111111111"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_INHERIT",
+              "revision": "0"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "revision": "0"
+            }
+          }
+        }
+      ]
+    },
+    {
       "id": "preview-restricted",
       "title": "Without the permission for reference effects every answer is the same with and without a hidden reference, up to the executed prune",
       "now": "2026-12-29T06:00:00Z",
@@ -1659,6 +1901,13 @@
             "effective": {
               "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
               "source": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "revision": "0"
             }
           }
         },
@@ -2847,6 +3096,443 @@
       ]
     },
     {
+      "id": "repeat-fort-access",
+      "title": "A repeat for the Fort needs access to every channel that it touched, and gives no part of the count",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            },
+            "matching_count": "4",
+            "estimated_reclaimable_bytes": "1270",
+            "preview_token": "preview-1",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "response": {
+            "removed_count": "4",
+            "estimated_reclaimable_bytes": "1270",
+            "removed_at": "2026-12-29T06:00:00Z"
+          }
+        },
+        {
+          "op": "permissions",
+          "caller": "admin",
+          "set": {
+            "read": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222"
+            ]
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PREVIEW_STALE"
+        },
+        {
+          "op": "permissions",
+          "caller": "admin",
+          "set": {
+            "read": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222",
+              "33333333-3333-4333-8333-333333333333"
+            ],
+            "clean": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222"
+            ]
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PREVIEW_STALE"
+        },
+        {
+          "op": "permissions",
+          "caller": "admin",
+          "set": {
+            "read": [],
+            "clean": []
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PREVIEW_STALE"
+        },
+        {
+          "op": "permissions",
+          "caller": "admin",
+          "set": {
+            "read": [
+              "11111111-1111-4111-8111-111111111111",
+              "33333333-3333-4333-8333-333333333333"
+            ],
+            "clean": [
+              "11111111-1111-4111-8111-111111111111",
+              "33333333-3333-4333-8333-333333333333"
+            ]
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "response": {
+            "removed_count": "4",
+            "estimated_reclaimable_bytes": "1270",
+            "removed_at": "2026-12-29T06:00:00Z"
+          }
+        },
+        {
+          "op": "permissions",
+          "caller": "admin",
+          "set": {
+            "see_reference_effects": false
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "response": {
+            "removed_count": "4",
+            "removed_at": "2026-12-29T06:00:00Z"
+          }
+        },
+        {
+          "op": "permissions",
+          "caller": "admin",
+          "set": {
+            "read": [
+              "11111111-1111-4111-8111-111111111111"
+            ]
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PREVIEW_STALE"
+        },
+        {
+          "op": "permissions",
+          "caller": "admin",
+          "set": {
+            "clean_fort": false
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PERMISSION_DENIED"
+        },
+        {
+          "op": "permissions",
+          "caller": "admin",
+          "set": {
+            "read": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222",
+              "33333333-3333-4333-8333-333333333333"
+            ],
+            "clean": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222",
+              "33333333-3333-4333-8333-333333333333"
+            ],
+            "clean_fort": true,
+            "see_reference_effects": true
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "response": {
+            "removed_count": "4",
+            "estimated_reclaimable_bytes": "1270",
+            "removed_at": "2026-12-29T06:00:00Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "refusal-order",
+      "title": "The first check that fails decides: key, token, scope, then the set",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            },
+            "matching_count": "3",
+            "estimated_reclaimable_bytes": "1200",
+            "preview_token": "preview-1",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            },
+            "matching_count": "4",
+            "estimated_reclaimable_bytes": "1270",
+            "preview_token": "preview-2",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "response": {
+            "removed_count": "3",
+            "estimated_reclaimable_bytes": "1200",
+            "removed_at": "2026-12-29T06:00:00Z"
+          }
+        },
+        {
+          "op": "permissions",
+          "caller": "admin",
+          "set": {
+            "read": [
+              "22222222-2222-4222-8222-222222222222",
+              "33333333-3333-4333-8333-333333333333"
+            ],
+            "clean": [
+              "22222222-2222-4222-8222-222222222222",
+              "33333333-3333-4333-8333-333333333333"
+            ]
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-2",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_IDEMPOTENCY_CONFLICT"
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-9",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_IDEMPOTENCY_CONFLICT"
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k2"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_NOT_FOUND"
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-9",
+            "confirm": true,
+            "idempotency_key": "k2"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PREVIEW_STALE"
+        },
+        {
+          "op": "execute",
+          "caller": "member",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k2"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PREVIEW_STALE"
+        },
+        {
+          "op": "execute",
+          "caller": "member",
+          "request": {
+            "preview_token": "preview-9",
+            "confirm": true,
+            "idempotency_key": "k2"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PREVIEW_STALE"
+        },
+        {
+          "op": "advance",
+          "now": "2026-12-29T07:00:00Z"
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k2"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_NOT_FOUND"
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-2",
+            "confirm": true,
+            "idempotency_key": "k2"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PREVIEW_STALE"
+        },
+        {
+          "op": "permissions",
+          "caller": "admin",
+          "set": {
+            "read": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222",
+              "33333333-3333-4333-8333-333333333333"
+            ]
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k2"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PERMISSION_DENIED"
+        },
+        {
+          "op": "permissions",
+          "caller": "admin",
+          "set": {
+            "clean_fort": false
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-2",
+            "confirm": true,
+            "idempotency_key": "k2"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PERMISSION_DENIED"
+        }
+      ]
+    },
+    {
       "id": "refused-keeps-key",
       "title": "A refused call does not use the key up",
       "now": "2026-12-29T06:00:00Z",
@@ -3508,6 +4194,13 @@
             "effective": {
               "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
               "source": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "revision": "0"
             }
           }
         },
@@ -3876,6 +4569,13 @@
             "effective": {
               "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
               "source": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "revision": "0"
             }
           }
         },
@@ -3939,6 +4639,15 @@
               "mode": "ATTACHMENT_RETENTION_MODE_TTL",
               "ttl_seconds": "25920000",
               "source": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "25920000",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
             }
           }
         },
@@ -3966,6 +4675,15 @@
             "effective": {
               "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
               "source": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "25920000",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
             }
           }
         },
@@ -3996,6 +4714,15 @@
               "mode": "ATTACHMENT_RETENTION_MODE_TTL",
               "ttl_seconds": "86400",
               "source": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "25920000",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
             }
           }
         },
@@ -4008,7 +4735,8 @@
               "channel_uuid": "11111111-1111-4111-8111-111111111111"
             },
             "mode": "ATTACHMENT_RETENTION_MODE_INHERIT",
-            "expected_revision": "1"
+            "expected_revision": "1",
+            "expected_fort_revision": "1"
           },
           "response": {
             "policy": {
@@ -4024,6 +4752,15 @@
               "mode": "ATTACHMENT_RETENTION_MODE_TTL",
               "ttl_seconds": "25920000",
               "source": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "25920000",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
             }
           }
         },
@@ -4087,6 +4824,336 @@
               "mode": "ATTACHMENT_RETENTION_MODE_TTL",
               "ttl_seconds": "86400",
               "source": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "revision": "2",
+              "updated_at": "2026-12-29T06:00:00Z"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "policy-inherit",
+      "title": "Switching a channel to INHERIT needs the revision of the Fort policy that it puts in force",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+            "expected_revision": "0"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+                "channel_uuid": "11111111-1111-4111-8111-111111111111"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "revision": "0"
+            }
+          }
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_INHERIT",
+            "expected_revision": "1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "get_policy",
+          "caller": "admin",
+          "request": {
+            "scope_kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+            "channel_uuid": "11111111-1111-4111-8111-111111111111"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+                "channel_uuid": "11111111-1111-4111-8111-111111111111"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "revision": "0"
+            }
+          }
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+            "ttl_seconds": "86400",
+            "expected_revision": "0"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "86400",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "86400",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            }
+          }
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_INHERIT",
+            "expected_revision": "1",
+            "expected_fort_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_REVISION_CONFLICT"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_INHERIT",
+            "expected_revision": "0",
+            "expected_fort_revision": "1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_REVISION_CONFLICT"
+        },
+        {
+          "op": "get_policy",
+          "caller": "admin",
+          "request": {
+            "scope_kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+            "channel_uuid": "11111111-1111-4111-8111-111111111111"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+                "channel_uuid": "11111111-1111-4111-8111-111111111111"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "86400",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            }
+          }
+        },
+        {
+          "op": "retention",
+          "removed": [
+            "a5",
+            "a6"
+          ]
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_INHERIT",
+            "expected_revision": "1",
+            "expected_fort_revision": "1"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+                "channel_uuid": "11111111-1111-4111-8111-111111111111"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_INHERIT",
+              "revision": "2",
+              "updated_at": "2026-12-29T06:00:00Z"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "86400",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "86400",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            }
+          }
+        },
+        {
+          "op": "retention",
+          "removed": [
+            "a1",
+            "a2",
+            "a3",
+            "a4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "policy-inherit-zero",
+      "title": "A Fort policy that was never set has revision 0, which is sent and expected as such",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+            "expected_revision": "0"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+                "channel_uuid": "11111111-1111-4111-8111-111111111111"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "revision": "0"
+            }
+          }
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_INHERIT",
+            "expected_revision": "1",
+            "expected_fort_revision": "1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_REVISION_CONFLICT"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_INHERIT",
+            "expected_revision": "1",
+            "expected_fort_revision": "0"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+                "channel_uuid": "11111111-1111-4111-8111-111111111111"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_INHERIT",
+              "revision": "2",
+              "updated_at": "2026-12-29T06:00:00Z"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "revision": "0"
             }
           }
         }
@@ -4193,6 +5260,48 @@
               "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
             },
             "mode": "ATTACHMENT_RETENTION_MODE_DISABLED"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+            "expected_revision": "0",
+            "expected_fort_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+            "ttl_seconds": "86400",
+            "expected_revision": "0",
+            "expected_fort_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+            "expected_revision": "0",
+            "expected_fort_revision": "0"
           },
           "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
         },
@@ -4442,6 +5551,15 @@
             "effective": {
               "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
               "source": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "25920000",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
             }
           }
         },
@@ -4472,6 +5590,15 @@
               "mode": "ATTACHMENT_RETENTION_MODE_TTL",
               "ttl_seconds": "86400",
               "source": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "25920000",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
             }
           }
         },
@@ -4480,6 +5607,188 @@
           "removed": [
             "a5",
             "a6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "retention-maximum",
+      "title": "The longest TTL removes nothing recent; one second more is refused",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+            "ttl_seconds": "3153600001",
+            "expected_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+            "ttl_seconds": "9223372036",
+            "expected_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+            "ttl_seconds": "9223372037",
+            "expected_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+            "ttl_seconds": "9223372036854775807",
+            "expected_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+            "ttl_seconds": "3153600001",
+            "expected_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "retention",
+          "removed": []
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+            "ttl_seconds": "3153600000",
+            "expected_revision": "0"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "3153600000",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "3153600000",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            }
+          }
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+            "ttl_seconds": "3153600000",
+            "expected_revision": "0"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+                "channel_uuid": "11111111-1111-4111-8111-111111111111"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "3153600000",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "3153600000",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "3153600000",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            }
+          }
+        },
+        {
+          "op": "post",
+          "message": {
+            "id": "106",
+            "seq": "3",
+            "channel_uuid": "11111111-1111-4111-8111-111111111111",
+            "body": "Two from long ago",
+            "attachments": [
+              {
+                "id": "a8",
+                "filename": "a8.png",
+                "content_type": "image/png",
+                "media_kind": "ATTACHMENT_MEDIA_KIND_IMAGE",
+                "file": "f10",
+                "size_bytes": "10",
+                "attached_at": "1927-01-23T06:00:00Z"
+              },
+              {
+                "id": "a9",
+                "filename": "a9.png",
+                "content_type": "image/png",
+                "media_kind": "ATTACHMENT_MEDIA_KIND_IMAGE",
+                "file": "f11",
+                "size_bytes": "10",
+                "attached_at": "1927-01-23T05:59:59Z"
+              }
+            ]
+          }
+        },
+        {
+          "op": "retention",
+          "removed": [
+            "a9"
           ]
         }
       ]

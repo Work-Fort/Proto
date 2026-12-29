@@ -137,6 +137,12 @@ interface Policy {
 const isProtected = (a: StoredAttachment) => !!(a.pinned || a.held || a.shared);
 const byAge = (a: StoredAttachment, b: StoredAttachment) =>
   ms(a.attached_at) - ms(b.attached_at) || (a.id < b.id ? -1 : 1);
+/** Known to this build and not UNSPECIFIED. Decoding keeps unknown numbers. */
+const knownEnum = (schema: { values: { number: number }[] }, n: number) =>
+  n !== 0 && schema.values.some((v) => v.number === n);
+const knownKinds = (kinds: number[]) => kinds.every((k) => knownEnum(proto.AttachmentMediaKindSchema, k));
+/** 100 years of 365 days. */
+const maxTtlSeconds = 100n * 365n * 24n * 60n * 60n;
 const validScope = (s?: Scope): s is Scope =>
   (s?.kind === ScopeKind.FORT && !s.channelUuid) || (s?.kind === ScopeKind.CHANNEL && !!s.channelUuid);
 const scopeJson = (s: { kind: number; channelUuid: string }) =>
@@ -152,7 +158,7 @@ class Server {
     string,
     { caller: string; scope: Scope; set: Placed[]; revisions: string; expires: number }
   >();
-  private runs = new Map<string, { token: string; scope: Scope; response: JsonObject }>();
+  private runs = new Map<string, { token: string; scope: Scope; channels: string[]; response: JsonObject }>();
   private policies = new Map<string, Policy>();
   private unswept = new Set<string>();
   readonly attachments: Placed[] = [];
@@ -199,7 +205,7 @@ class Server {
 
   list(name: string, q: proto.ListAttachmentStorageRequest): JsonObject {
     const c = this.callers[name];
-    refuseIf(q.pageSize < 0 || q.mediaKinds.includes(0), Code.INVALID_REQUEST);
+    refuseIf(q.pageSize < 0 || !knownKinds(q.mediaKinds), Code.INVALID_REQUEST);
     refuseIf(q.channelUuid !== "" && !c.read.includes(q.channelUuid), Code.NOT_FOUND);
     const sums = (set: Placed[]) => {
       const sorted = [...set].sort(byAge);
@@ -267,7 +273,7 @@ class Server {
     const { scope, filter: f } = q;
     const kinds = [...new Set(f?.mediaKinds)].sort((a, b) => a - b);
     const minSize = f?.minSizeBytes ?? 0n;
-    if (!validScope(scope) || minSize < 0n || kinds.includes(0)) throw new Refusal(Code.INVALID_REQUEST);
+    if (!validScope(scope) || minSize < 0n || !knownKinds(kinds)) throw new Refusal(Code.INVALID_REQUEST);
     this.checkPrune(c, scope);
     const matching = this.attachments.filter(
       (a) =>
@@ -312,20 +318,24 @@ class Server {
     refuseIf(!q.previewToken || keyBytes < 1 || keyBytes > 255, Code.INVALID_REQUEST);
     refuseIf(!q.confirm, Code.CONFIRMATION_REQUIRED);
     const key = JSON.stringify([name, q.idempotencyKey]);
+    const noAccess = (channel: string) => !this.mayClean(c, channel);
     const run = this.runs.get(key);
     if (run) {
-      this.checkPrune(c, run.scope);
       refuseIf(run.token !== q.previewToken, Code.IDEMPOTENCY_CONFLICT);
+      this.checkPrune(c, run.scope);
+      refuseIf(run.channels.some(noAccess), Code.PREVIEW_STALE);
       const { estimated_reclaimable_bytes, ...rest } = run.response;
       return c.see_reference_effects && estimated_reclaimable_bytes !== undefined ? run.response : rest;
     }
     const p = this.previews.get(q.previewToken);
     if (!p || p.caller !== name) throw new Refusal(Code.PREVIEW_STALE);
     this.checkPrune(c, p.scope);
+    const channels = [...new Set(p.set.map((a) => a.channel))];
     refuseIf(
-      this.now >= p.expires ||
+      channels.some(noAccess) ||
+        this.now >= p.expires ||
         p.revisions !== this.revisions(p.set) ||
-        p.set.some((a) => a.removal || isProtected(a) || !this.mayClean(c, a.channel)),
+        p.set.some((a) => a.removal || isProtected(a)),
       Code.PREVIEW_STALE,
     );
     const response = wire({
@@ -334,7 +344,7 @@ class Server {
       removed_at: stamp(this.now),
     });
     this.remove(p.set, "PRUNE");
-    this.runs.set(key, { token: q.previewToken, scope: p.scope, response });
+    this.runs.set(key, { token: q.previewToken, scope: p.scope, channels, response });
     return response;
   }
 
@@ -350,21 +360,25 @@ class Server {
   }
 
   private policyAnswer(channel: string): JsonObject {
-    const p = this.policy(channel);
     const e = this.effective(channel);
     const rule = (r: { mode: number; ttl: bigint }) => ({
       mode: enumName(proto.AttachmentRetentionModeSchema, r.mode),
       ttl_seconds: r.ttl ? String(r.ttl) : undefined,
     });
-    return {
-      policy: wire({
-        scope: scopeJson({ kind: channel ? ScopeKind.CHANNEL : ScopeKind.FORT, channelUuid: channel }),
+    const stored = (of: string) => {
+      const p = this.policy(of);
+      return wire({
+        scope: scopeJson({ kind: of ? ScopeKind.CHANNEL : ScopeKind.FORT, channelUuid: of }),
         ...rule(p),
         revision: String(p.revision),
         updated_at: p.updatedAt,
-      }),
-      effective: wire({ ...rule(e), source: enumName(proto.AttachmentStorageScopeKindSchema, e.source) }),
+      });
     };
+    return wire({
+      policy: stored(channel),
+      effective: wire({ ...rule(e), source: enumName(proto.AttachmentStorageScopeKindSchema, e.source) }),
+      fort_policy: channel ? stored("") : undefined,
+    });
   }
 
   private checkPolicy(c: Caller, channel: string) {
@@ -381,16 +395,21 @@ class Server {
   updatePolicy(name: string, q: proto.UpdateAttachmentRetentionPolicyRequest): JsonObject {
     if (
       !validScope(q.scope) ||
-      q.mode === Mode.UNSPECIFIED ||
+      !knownEnum(proto.AttachmentRetentionModeSchema, q.mode) ||
       q.expectedRevision === undefined ||
       (q.mode === Mode.INHERIT && q.scope.kind === ScopeKind.FORT) ||
-      (q.mode === Mode.TTL ? q.ttlSeconds <= 0n : q.ttlSeconds !== 0n)
+      (q.mode === Mode.INHERIT) !== (q.expectedFortRevision !== undefined) ||
+      (q.mode === Mode.TTL ? q.ttlSeconds <= 0n || q.ttlSeconds > maxTtlSeconds : q.ttlSeconds !== 0n)
     )
       throw new Refusal(Code.INVALID_REQUEST);
     const channel = q.scope.channelUuid;
     this.checkPolicy(this.callers[name], channel);
     const { revision } = this.policy(channel);
-    refuseIf(q.expectedRevision !== BigInt(revision), Code.REVISION_CONFLICT);
+    refuseIf(
+      q.expectedRevision !== BigInt(revision) ||
+        (q.expectedFortRevision !== undefined && q.expectedFortRevision !== BigInt(this.policy("").revision)),
+      Code.REVISION_CONFLICT,
+    );
     this.policies.set(channel, { mode: q.mode, ttl: q.ttlSeconds, revision: revision + 1, updatedAt: stamp(this.now) });
     return this.policyAnswer(channel);
   }

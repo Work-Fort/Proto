@@ -17,7 +17,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 //   DELETE /api/v1/attachments/{id}/share  no bodies; revokes the link
 //
 // A removed attachment (attachment_removal.proto) has no link, and POST is
-// refused with 410. An active link keeps an attachment from being pruned; POST
+// refused with 410 and GET answers with active and can_share false. Both check
+// first that the caller can read the message, and refuse those who can't as they
+// would without the removal. An active link keeps an attachment from being pruned; POST
 // and a prune are serialized (storage_prune_api.proto).
 //
 // Other errors are plain text. The link itself, GET /s/{token}, answers with

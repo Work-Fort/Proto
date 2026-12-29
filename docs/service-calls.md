@@ -419,19 +419,26 @@ with cases in
 - **The scope is always explicit.** A prune names the Fort or a channel by UUID. Leaving it
   out is an error. For the Fort it covers the channels that the caller can read and clean up.
 - **Requests are read strictly.** An unknown filter is refused, never ignored: ignoring it
-  would remove more.
+  would remove more. ProtoJSON decoders keep unknown enum numbers, so the server checks
+  every enum value itself.
 - **Preview, then execute.** The preview's token stands for the exact set of attachments.
   Executing needs `confirm` and an idempotency key, checks permissions and protections
   again, and removes the whole set or, with `409`, nothing. It never adds to the set.
+  Repeating it returns the recorded result only while the caller can still read and clean
+  up every channel that it touched.
 - **Protected attachments stay.** Pinned, held and publicly shared attachments are excluded
   and counted. Another message with the same file protects only the file.
 - **Reclaimable bytes need two permissions,** as in [Storage usage](#storage-usage). They
   are an estimate, and never quota credit.
 - **Removed attachments stay as tombstones.** `removal` marks them in place, in history,
-  cards, events and webhooks. They get no URL, preview or public link. Signed URLs given
+  cards, events and webhooks. The server gives them no URL, preview or public link, and
+  checks access to the message before it says that something was removed. Signed URLs given
   out before can work until they expire.
 - **Retention is off by default.** The Fort and each channel have a policy (`INHERIT`,
-  `DISABLED` or `TTL`), written with `expected_revision`.
+  `DISABLED` or `TTL`, up to 100 years), written with `expected_revision`. Switching a
+  channel to `INHERIT` also needs `expected_fort_revision`, since it puts the Fort's policy
+  in force; reading a channel's policy returns the Fort's too. The Fort's policy reaches
+  every channel that inherits it, including DMs that the admin can't read.
 
 ### Shared UI from Pylon
 
