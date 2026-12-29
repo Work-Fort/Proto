@@ -1023,7 +1023,8 @@ export type FactoryError = Message<"workfort.factory.v1.FactoryError"> & {
 
   /**
    * With INVALID_ARGUMENT and INVALID_GC_MODE: the request field, such as
-   * "expected_revision".
+   * "expected_revision". With STALE_REVISION on the routes of retention.proto: the
+   * field that is stale.
    *
    * @generated from field: string field = 3;
    */
@@ -1031,7 +1032,7 @@ export type FactoryError = Message<"workfort.factory.v1.FactoryError"> & {
 
   /**
    * With STALE_REVISION only: the current revision, for a caller who may also
-   * read it.
+   * read it. Missing if what is stale has no revision, such as a preview.
    *
    * @generated from field: int64 current_revision = 4;
    */

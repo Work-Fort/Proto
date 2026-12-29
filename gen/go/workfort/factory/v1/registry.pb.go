@@ -1974,10 +1974,11 @@ type FactoryError struct {
 	// for a 404 never tells "doesn't exist" from "not yours".
 	Message string `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
 	// With INVALID_ARGUMENT and INVALID_GC_MODE: the request field, such as
-	// "expected_revision".
+	// "expected_revision". With STALE_REVISION on the routes of retention.proto: the
+	// field that is stale.
 	Field string `protobuf:"bytes,3,opt,name=field,proto3" json:"field,omitempty"`
 	// With STALE_REVISION only: the current revision, for a caller who may also
-	// read it.
+	// read it. Missing if what is stale has no revision, such as a preview.
 	CurrentRevision int64 `protobuf:"varint,4,opt,name=current_revision,json=currentRevision,proto3" json:"current_revision,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache

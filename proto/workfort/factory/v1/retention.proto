@@ -1,0 +1,352 @@
+syntax = "proto3";
+
+package workfort.factory.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/factory/v1;factoryv1";
+
+// Retention of tags and manifests that nothing protects, and what the content of
+// a repository uses. Part of Factory's control API: access, identity, revisions,
+// the write barrier, errors and paging are as in registry.proto, unless this file
+// says otherwise.
+//
+//   Route, below /api/v1                             Permission, on
+//   GET  /retention-policy                           registry:read, Factory
+//        -> FortRetentionPolicy
+//   PUT  /retention-policy                           registry:admin, Factory
+//        UpdateFortRetentionPolicyRequest -> 200 FortRetentionPolicy
+//   GET  /repositories/{image_repo_id}/retention-policy
+//        -> RetentionPolicy                          registry:read, repository
+//   PUT  /repositories/{image_repo_id}/retention-policy
+//        UpdateRetentionPolicyRequest -> 200 RetentionPolicy
+//                                                    registry:admin, repository
+//   GET  /repositories/{image_repo_id}/storage       registry:read, repository
+//        -> RepositoryStorage
+//   POST /repositories/{image_repo_id}/retention/preview
+//        PreviewRetentionRequest -> 200 PreviewRetentionResponse
+//                                                    registry:admin, repository
+//   POST /repositories/{image_repo_id}/retention/apply
+//        ApplyRetentionRequest -> 200 ApplyRetentionResponse
+//                                                    registry:admin, repository
+//
+// A permission on the repository can come from a grant on the repository, on its
+// namespace or on the Factory, as "Access" in registry.proto says. registry:gc
+// gives none of these: a caller with only that can't read a policy, preview or
+// apply.
+//
+// What qualifies. A tag is a candidate if no criterion of the RetentionRule keeps
+// it. A manifest is a candidate if nothing that stays in the repository needs it
+// once the candidate tags are gone. Whatever the rule says, these never are:
+//   - everything that an active pin or an immutable tag protects, and every tag
+//     that points to it;
+//   - manifests that a kept tag or manifest refers to, and referrers of a kept
+//     manifest;
+//   - what unfinished uploads need, and what is still in the grace period of
+//     garbage collection.
+//
+// Manual and automatic. An automatic run happens only while the effective rule
+// has enabled set, and deletes by the same rules what a preview at that moment
+// would list. A preview and its apply are manual, and also work while enabled is
+// false.
+//
+// What is deleted. Only tags and manifests of the one repository. Blobs that
+// nothing refers to afterwards wait for garbage collection; no run is started. So
+// the space in use may not shrink at once, or at all if other content shares the
+// blobs.
+//
+// Effects across repositories. Whether a blob becomes free depends on every
+// repository, also on those that the caller can't see. estimated_reclaimable_bytes,
+// queued_gc_blobs and queued_gc_blob_bytes are therefore sent only to a caller
+// with registry:admin on the repository, inherited or not, who also has
+// registry:admin or registry:gc on the Factory. Factory decides this from the grants at the time of each answer,
+// before it looks at any reference. For everyone else the fields are always
+// missing, never 0, whether another repository shares content or not, and nothing
+// else in the answer or in an error hints at it.
+//
+// Missing and 0. An optional count that is missing is unknown or withheld; "0" is
+// a known 0. Never show a missing one as 0. Counts that aren't optional are always
+// known: read a missing one as 0.
+
+// RetentionPolicySource says where the rule of a repository comes from.
+enum RetentionPolicySource {
+  // Not a source. Refused with 400, like any value Factory doesn't know.
+  RETENTION_POLICY_SOURCE_UNSPECIFIED = 0;
+  // The Fort default, also when that changes later.
+  RETENTION_POLICY_SOURCE_DEFAULT = 1;
+  // A rule of its own. One with enabled false turns automatic runs off here,
+  // whatever the Fort default says.
+  RETENTION_POLICY_SOURCE_CUSTOM = 2;
+}
+
+// RetentionRule says which tags are kept. It has two criteria, and a tag that
+// either of them keeps is kept.
+//
+// Times are compared in full, with all fractions of a second that Factory stores,
+// and never rounded. Every updated_at and cutoff here is sent with that precision.
+//
+// If both are 0 there is no criterion. That never means that everything is
+// deleted: such a rule can only be saved with enabled false, as "not configured".
+// With enabled true it is 400 INVALID_ARGUMENT, and so is a preview of it, whatever
+// enabled says.
+message RetentionRule {
+  // Whether Factory deletes by this rule automatically. It says nothing about
+  // manual previews and applies.
+  bool enabled = 1;
+  // Keeps this many of the newest tags. All tags of the repository count, also
+  // protected ones, by updated_at with the latest first and, only if that is
+  // equal, by tag in ascending byte order. Tags of unknown age come last. 0 turns this criterion
+  // off; it doesn't mean "keep all". A negative one is 400.
+  int32 keep_last_tags = 2;
+  // Keeps tags that were last pointed to a manifest less than this many days of 24
+  // hours ago, and tags of unknown age. 0 turns this criterion off; it doesn't
+  // mean "keep all". At most 36500, so that the cutoff can always be represented;
+  // a larger or negative one is 400, never cut down or wrapped around.
+  int32 max_age_days = 3;
+}
+
+// FortRetentionPolicy is the default for all repositories without a rule of their
+// own.
+message FortRetentionPolicy {
+  string factory_id = 1;
+  // Always there. Until it is first set: enabled false and no criteria.
+  RetentionRule rule = 2;
+  // Above 0 and only goes up. 1 if the policy was never set.
+  int64 revision = 3;
+  // When the policy last changed. Missing if it was never set.
+  google.protobuf.Timestamp updated_at = 4;
+}
+
+// UpdateFortRetentionPolicyRequest replaces the default rule as a whole. It
+// applies at once to every repository that uses the default.
+message UpdateFortRetentionPolicyRequest {
+  // Required, also to turn everything off: {} is a rule, a missing one is 400.
+  RetentionRule rule = 1;
+  // Required, above 0.
+  int64 expected_revision = 2;
+}
+
+// RetentionPolicy is the retention policy of one repository.
+message RetentionPolicy {
+  string factory_id = 1;
+  string image_repo_id = 2;
+  RetentionPolicySource source = 3;
+  // Set exactly if source is CUSTOM. A change to DEFAULT drops it.
+  RetentionRule custom_rule = 4;
+  // The rule that counts now: custom_rule or fort_default. Always there.
+  RetentionRule effective_rule = 5;
+  // The present Fort default, whichever source is chosen. Always there.
+  RetentionRule fort_default = 6;
+  // Of the choice for this repository. Above 0 and only goes up, also when source
+  // goes back to DEFAULT. 1 if it was never set. A change of the Fort default
+  // doesn't change it.
+  int64 revision = 7;
+  // FortRetentionPolicy.revision of fort_default.
+  int64 fort_default_revision = 8;
+  // When the choice for this repository last changed. Missing if it was never set.
+  google.protobuf.Timestamp updated_at = 9;
+}
+
+// UpdateRetentionPolicyRequest replaces the choice for the repository as a whole.
+//
+// If one of the two revisions isn't the current one the answer is 409
+// STALE_REVISION and nothing changes. FactoryError.field then names the request
+// field, expected_revision if both are stale, and current_revision is the current
+// value for that field.
+message UpdateRetentionPolicyRequest {
+  // Required.
+  RetentionPolicySource source = 1;
+  // Required if source is CUSTOM; {} is a rule. With DEFAULT it is 400.
+  RetentionRule rule = 2;
+  // Required, above 0: RetentionPolicy.revision.
+  int64 expected_revision = 3;
+  // Required, above 0, if source is DEFAULT: the
+  // RetentionPolicy.fort_default_revision that the choice is based on. So a Fort
+  // default that changed in the meantime never takes effect unseen. With CUSTOM it
+  // is 400.
+  int64 expected_fort_default_revision = 4;
+}
+
+// RepositoryStorage says what the content of one repository uses. Each count of
+// bytes has every manifest and blob of the repository once. The counts can
+// overlap and leave things out, such as unfinished uploads: never add them up,
+// subtract them or show them as parts of a whole. None is negative.
+//
+// They are made only from this repository. Except estimated_reclaimable_bytes,
+// none depends on another one.
+message RepositoryStorage {
+  string factory_id = 1;
+  string image_repo_id = 2;
+  google.protobuf.Timestamp as_of = 3;
+  // What counts toward the quota of the repository, unfinished uploads included.
+  // Falls only when Factory's own accounting has changed, never because a cleanup
+  // was requested.
+  optional int64 live_bytes = 4;
+  // Reachable from active pins.
+  optional int64 pinned_bytes = 5;
+  // Reachable from immutable tags. Can overlap with pinned_bytes.
+  optional int64 immutable_tag_bytes = 6;
+  // Reachable from other tags, but neither from a pin nor from an immutable tag.
+  optional int64 unpinned_bytes = 7;
+  // Not reachable from any tag or pin of this repository.
+  optional int64 unreferenced_bytes = 8;
+  // About how many bytes would become free if the effective rule were applied and
+  // garbage collection ran after that. An estimate, not a promise. Withheld as
+  // "Effects across repositories" says. Also missing if the rule has no criterion.
+  optional int64 estimated_reclaimable_bytes = 9;
+  // Different digests with an active pin.
+  optional int64 pinned_digests = 10;
+  // Tags that the tag policy makes immutable.
+  optional int64 protected_tags = 11;
+  RetentionPolicy retention_policy = 12;
+}
+
+// PreviewRetentionRequest lists what a rule would delete now. It deletes nothing.
+//
+// The first page makes one snapshot that never changes: the rule, both policy
+// revisions, the cutoff, the candidates and the expiry. All pages are of that
+// snapshot, also if the repository changes meanwhile. Access is checked again for
+// every page. A page_token is bound to the snapshot; after expires_at it is 409
+// STALE_REVISION with page_token as the field and without current_revision.
+message PreviewRetentionRequest {
+  // Missing: the saved effective rule, for a preview that can be applied. Set: a
+  // rule that isn't saved, to look at only; {} is a rule. A rule without a
+  // criterion is 400 with this field, also if it is the saved one. For a further
+  // page, repeat what the first request had; anything else is 400.
+  RetentionRule candidate_rule = 1;
+  // Tags and manifests together, as in "Paging" in registry.proto.
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+// RetentionTagCandidate is a tag that would be deleted.
+message RetentionTagCandidate {
+  string tag = 1;
+  // What it points to in the snapshot. That manifest is only deleted if it is a
+  // candidate too.
+  string digest = 2;
+  // As in ImageTag. Missing if Factory doesn't know it. Such a tag is a candidate
+  // only under a rule without max_age_days.
+  google.protobuf.Timestamp updated_at = 3;
+}
+
+// RetentionManifestCandidate is a manifest or index that would be deleted.
+message RetentionManifestCandidate {
+  string digest = 1;
+  string media_type = 2;
+  // Bytes of the manifest itself, without its config and layers. Not the same as
+  // ImageManifest.size_bytes.
+  int64 size_bytes = 3;
+}
+
+// PreviewRetentionResponse is one page of a snapshot. Everything except tags,
+// manifests and next_page_token is the same on every page, but
+// estimated_reclaimable_bytes goes missing if the caller loses the right to it.
+//
+// The pages have all tags first and then all manifests; one page can have the end
+// of the tags and the start of the manifests.
+message PreviewRetentionResponse {
+  string factory_id = 1;
+  string image_repo_id = 2;
+  // When the snapshot was made.
+  google.protobuf.Timestamp as_of = 3;
+  // as_of minus max_age_days. A tag with an updated_at after it is kept, one with
+  // exactly this time isn't. Missing if max_age_days is 0.
+  google.protobuf.Timestamp cutoff = 4;
+  // From this time on, page_token and preview_token are refused.
+  google.protobuf.Timestamp expires_at = 5;
+  // The rule of the snapshot: candidate_rule, or the saved effective rule.
+  RetentionRule effective_rule = 6;
+  // Of the whole snapshot, not of this page.
+  int64 total_tags = 7;
+  int64 total_manifests = 8;
+  // Sum of RetentionManifestCandidate.size_bytes over the whole snapshot.
+  int64 manifest_bytes = 9;
+  // About how many bytes would become free if the whole snapshot were deleted and
+  // garbage collection ran after that. An estimate, not a promise. Withheld as
+  // "Effects across repositories" says.
+  optional int64 estimated_reclaimable_bytes = 10;
+  // By updated_at with the oldest first, unknown ones before all others, and then
+  // by tag in ascending byte order.
+  repeated RetentionTagCandidate tags = 11;
+  // By digest in ascending byte order.
+  repeated RetentionManifestCandidate manifests = 12;
+  // Empty on the last page.
+  string next_page_token = 13;
+  // For ApplyRetentionRequest. Opaque and bound to the repository, the caller and
+  // the whole snapshot, so it covers all pages, read or not. Always empty if the
+  // request had a candidate_rule, also one that equals the saved rule, or if
+  // nothing qualifies.
+  string preview_token = 14;
+}
+
+// ApplyRetentionRequest deletes the tags and manifests of a whole preview
+// snapshot, on all of its pages, and never anything else.
+//
+// Factory checks in this order:
+//   1. The caller's access, with the grants of now: 403, or 404 for a caller who
+//      may not read the repository. Also before a recorded outcome is repeated or
+//      a conflict is told.
+//   2. The fields: 400.
+//   3. The idempotency_key, as in "Creating" in registry.proto. If an apply with
+//      this key succeeded, the same request gets the recorded outcome and nothing
+//      is deleted again, also after expires_at. Another request is 409
+//      IDEMPOTENCY_CONFLICT. The fields for effects across repositories follow the
+//      grants of now, not those of the first answer. A refused apply doesn't use up
+//      its key.
+//   4. The preview: 409 STALE_REVISION, with preview_token as the field and without
+//      current_revision, if it has expired or no longer holds. It no longer holds if
+//      - either policy revision has changed;
+//      - a candidate tag that is still there has another digest or updated_at than
+//        in the snapshot, also if it was moved away and back; or
+//      - a candidate that is still there doesn't qualify any more. Factory decides
+//        this anew, by everything in "What qualifies", with the rule and the cutoff
+//        of the snapshot and with the tags, pins, tag policy, referrers and uploads
+//        of now. So a tag that is among the newest keep_last_tags now, because a
+//        newer one was deleted, is a reason to refuse.
+// One such candidate refuses the whole apply, and a refused apply deletes nothing.
+// Make a new preview and let a person decide again; never repeat it with a new
+// token unseen. The last check and the deletion are one step in the order of
+// changes in registry.proto, so an apply can also be 409 GC_IN_PROGRESS.
+//
+// Only a candidate that is gone from the repository is skipped, and is no reason to
+// refuse. What qualifies now but wasn't in the snapshot stays.
+message ApplyRetentionRequest {
+  // Required. One that Factory didn't issue to this caller for this repository is
+  // 400.
+  string preview_token = 1;
+  // Required: true, as the explicit confirmation. false or missing is 400.
+  bool confirm = 2;
+  // Required, at most 128 characters.
+  string idempotency_key = 3;
+}
+
+// ApplyRetentionResponse says what was deleted. Of the preview's candidates, each
+// was either deleted or skipped.
+message ApplyRetentionResponse {
+  string factory_id = 1;
+  string image_repo_id = 2;
+  int64 deleted_tags = 3;
+  int64 deleted_manifests = 4;
+  // Bytes of the deleted manifests themselves, as in
+  // RetentionManifestCandidate.size_bytes.
+  int64 deleted_manifest_bytes = 5;
+  // Candidate tags that were already gone from this repository.
+  int64 skipped_tags_total = 6;
+  // The first of them in ascending byte order, at most 100.
+  repeated string skipped_tags = 7;
+  // Whether skipped_tags leaves some out.
+  bool skipped_tags_truncated = 8;
+  // Candidate manifests that were already gone from this repository.
+  int64 skipped_manifests_total = 9;
+  // The digests of the first of them in ascending byte order, at most 100.
+  repeated string skipped_manifests = 10;
+  // Whether skipped_manifests leaves some out.
+  bool skipped_manifests_truncated = 11;
+  // Blobs that nothing in any repository refers to any more because of this apply,
+  // and that now wait for garbage collection. Withheld as "Effects across
+  // repositories" says, also when a recorded outcome is repeated.
+  optional int64 queued_gc_blobs = 12;
+  // Their bytes, not yet freed. Withheld in the same way.
+  optional int64 queued_gc_blob_bytes = 13;
+}

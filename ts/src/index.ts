@@ -204,6 +204,7 @@ export * from "./gen/workfort/armory/v1/catalog_pb.js";
 export * from "./gen/workfort/armory/v1/api_pb.js";
 export * from "./gen/workfort/armory/v1/verification_pb.js";
 export * from "./gen/workfort/factory/v1/registry_pb.js";
+export * from "./gen/workfort/factory/v1/retention_pb.js";
 export * from "./gen/workfort/starport/v1/starport_pb.js";
 export * from "./gen/workfort/starport/v1/upstream_tls_pb.js";
 export * from "./gen/workfort/pushrelay/v1/relay_pb.js";
