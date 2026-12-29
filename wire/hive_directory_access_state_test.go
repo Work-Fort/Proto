@@ -130,6 +130,19 @@ func TestAccessDirectories(t *testing.T) {
 	}
 }
 
+// A state added later reaches an older binary reader as a number.
+func TestAccessUnknownStateInBinary(t *testing.T) {
+	d := readAccess[*hivev1.PrincipalDirectory](t, loadAccessVectors(t).Directories[0].Body)
+	p := d.GetPrincipals()[0]
+	if !agentAllowed(d, p.GetPrincipal()) {
+		t.Fatalf("%s is not allowed before the change", p.GetPrincipal())
+	}
+	p.AgentAccessState = 99
+	if agentAllowed(binaryTrip(t, d), p.GetPrincipal()) {
+		t.Error("an unknown state is allowed")
+	}
+}
+
 func TestAccessRecords(t *testing.T) {
 	for _, v := range loadAccessVectors(t).Records {
 		t.Run(v.ID, func(t *testing.T) {

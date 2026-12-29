@@ -203,7 +203,6 @@ message UpdateWorkflowTemplateRequest {
   // Replaces all hooks. Elements are IntegrationHook.
   google.protobuf.ListValue integration_hooks = 7;
   // An object replaces it and null removes it. A Value and not a Struct,
-  // because a null Struct reads as missing. The Rust bindings read null as
-  // missing for a Value too.
+  // because a null Struct reads as missing.
   google.protobuf.Value ui_config = 8;
 }

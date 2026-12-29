@@ -1033,8 +1033,7 @@ type UpdateWorkflowTemplateRequest struct {
 	// Replaces all hooks. Elements are IntegrationHook.
 	IntegrationHooks *structpb.ListValue `protobuf:"bytes,7,opt,name=integration_hooks,json=integrationHooks,proto3" json:"integration_hooks,omitempty"`
 	// An object replaces it and null removes it. A Value and not a Struct,
-	// because a null Struct reads as missing. The Rust bindings read null as
-	// missing for a Value too.
+	// because a null Struct reads as missing.
 	UiConfig      *structpb.Value `protobuf:"bytes,8,opt,name=ui_config,json=uiConfig,proto3" json:"ui_config,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

@@ -138,7 +138,7 @@ describe("fromWireJson", () => {
     expect(msg.attempt).toBe(3);
   });
 
-  it("accepts timestamps with a +00:00 offset (as emitted by Rust)", () => {
+  it("accepts timestamps with a +00:00 offset", () => {
     const msg = fromWireJson(ScheduleFiredSchema, { fired_at: "2026-12-17T08:30:00+00:00" });
     expect(toWireJson(ScheduleFiredSchema, msg)).toEqual({ fired_at: "2026-12-17T08:30:00Z" });
   });

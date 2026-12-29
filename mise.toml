@@ -3,22 +3,18 @@ go = "1.26.0"
 node = "22"
 npm = "11.13.0"
 pnpm = "10.34.10"
-rust = "1.92.0"
 "aqua:bufbuild/buf" = "1.76.0"
 "go:google.golang.org/protobuf/cmd/protoc-gen-go" = "1.36.12"
-"cargo:protoc-gen-prost" = "0.5.0"
-"cargo:protoc-gen-prost-serde" = "0.4.0"
-"cargo:protoc-gen-prost-crate" = "0.5.0"
 
 [tasks.install]
 description = "Install TypeScript dependencies (provides protoc-gen-es)"
 run = "pnpm --dir ts install --frozen-lockfile"
 
 [tasks.generate]
-description = "Regenerate Go, TypeScript and Rust bindings from proto/"
+description = "Regenerate Go and TypeScript bindings from proto/"
 depends = ["install"]
 run = [
-  "rm -rf gen/go ts/src/gen rust/src/gen",
+  "rm -rf gen/go ts/src/gen",
   "buf generate",
   "gofmt -w gen/go",
 ]
@@ -29,11 +25,11 @@ depends = ["generate"]
 run = """
 #!/usr/bin/env bash
 set -euo pipefail
-if ! git diff --exit-code -- gen ts/src/gen rust/src/gen; then
+if ! git diff --exit-code -- gen ts/src/gen; then
   echo "generated code drift: run 'mise run generate' and commit the result" >&2
   exit 1
 fi
-untracked=$(git ls-files --others --exclude-standard -- gen ts/src/gen rust/src/gen)
+untracked=$(git ls-files --others --exclude-standard -- gen ts/src/gen)
 if [ -n "$untracked" ]; then
   echo "untracked generated files:" >&2
   echo "$untracked" >&2
@@ -56,12 +52,9 @@ run = [
   "mise run check:ts-pack",
 ]
 
-[tasks."test:rust"]
-run = "cargo test --manifest-path rust/Cargo.toml"
-
 [tasks.test]
-description = "Run Go, TypeScript and Rust tests"
-depends = ["test:go", "test:ts", "test:rust"]
+description = "Run Go and TypeScript tests"
+depends = ["test:go", "test:ts"]
 
 [tasks.ci]
 description = "Run lint, drift check and all tests"

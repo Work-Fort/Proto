@@ -43,7 +43,7 @@ Always encode and decode through these helpers rather than Protobuf-ES's default
 
 ## Links
 
-- Source, schemas and Go/Rust bindings: https://github.com/Work-Fort/Proto
+- Source, schemas and Go bindings: https://github.com/Work-Fort/Proto
 - Issues: https://github.com/Work-Fort/Proto/issues
 
 ## License

@@ -165,7 +165,7 @@ vector has:
 `if_none_match` is the `If-None-Match` header of a call. All
 IDs, hosts and tokens are made up.
 
-The tests here check that every body is exactly the type it names, in Go,
-TypeScript and Rust, that each error code has its documented status, and that no
+The tests here check that every body is exactly the type it names, in Go
+and TypeScript, that each error code has its documented status, and that no
 required case is missing. They can't check what a service does: each service
 runs the vectors that name it against its own implementation.

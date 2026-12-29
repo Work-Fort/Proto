@@ -194,6 +194,27 @@ func TestDelegatedJobReadUnknownNames(t *testing.T) {
 	}
 }
 
+// An enum value added later reaches an older binary reader as a number.
+func TestDelegatedJobReadUnknownNumbersInBinary(t *testing.T) {
+	v := loadDelegatedReadVectors(t)
+	jobs := delegatedJobs(t, v)
+	call := v.Calls[0]
+	for _, tc := range []struct {
+		want   string
+		change func(*nexusv1.DelegatedJobReadContext)
+	}{
+		{"", func(*nexusv1.DelegatedJobReadContext) {}},
+		{"acting_kind", func(c *nexusv1.DelegatedJobReadContext) { c.ActingKind = 99 }},
+		{"operation", func(c *nexusv1.DelegatedJobReadContext) { c.Operation = 99 }},
+	} {
+		req := decodeStrict(t, call.Type, call.Body).(*nexusv1.DelegatedJobReadRequest)
+		tc.change(req.Context)
+		if got := refusedContext(binaryTrip(t, req).Context, call.Route, call.PathID, jobs); got != tc.want {
+			t.Errorf("refused %q, want %q", got, tc.want)
+		}
+	}
+}
+
 func TestDelegatedJobReadLinks(t *testing.T) {
 	v := loadDelegatedReadVectors(t)
 	for _, l := range v.Links {

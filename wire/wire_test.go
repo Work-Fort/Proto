@@ -87,7 +87,7 @@ func TestUnmarshalIgnoresUnknownAndAcceptsCamelCase(t *testing.T) {
 }
 
 func TestUnmarshalAcceptsOffsetTimestamps(t *testing.T) {
-	// The Rust bindings (pbjson-types) write Timestamps with "+00:00".
+	// Some RFC 3339 writers use "+00:00" instead of "Z".
 	var got flowv1.ScheduleFired
 	if err := wire.Unmarshal([]byte(`{"fired_at":"2026-12-17T08:30:00+00:00"}`), &got); err != nil {
 		t.Fatal(err)

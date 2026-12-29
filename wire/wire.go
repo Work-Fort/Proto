@@ -2,8 +2,8 @@
 // deterministic snake_case ProtoJSON, and wraps them in Standard Webhooks
 // envelopes.
 //
-// Every WorkFort service must use these helpers (or the TypeScript and Rust
-// equivalents) so all languages agree on the JSON shape:
+// Every WorkFort service must use these helpers (or the TypeScript
+// equivalents) so both languages agree on the JSON shape:
 //
 //   - field names are the proto names (snake_case), never lowerCamelCase;
 //   - unknown fields are ignored on decode, so producers can add fields

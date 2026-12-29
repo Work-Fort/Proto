@@ -639,8 +639,7 @@ export type UpdateWorkflowTemplateRequest = Message<"workfort.flow.v1.UpdateWork
 
   /**
    * An object replaces it and null removes it. A Value and not a Struct,
-   * because a null Struct reads as missing. The Rust bindings read null as
-   * missing for a Value too.
+   * because a null Struct reads as missing.
    *
    * @generated from field: google.protobuf.Value ui_config = 8;
    */

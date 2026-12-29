@@ -74,17 +74,3 @@ jobs:
         run: .mise/tasks/check/ts-pack
       - name: Install the tarball into a fresh pnpm consumer
         run: .mise/tasks/check/ts-consumer
-
-  rust:
-    name: Rust
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: jdx/mise-action@v5
-        with:
-          install_args: rust
-          cache: true
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: rust
-      - run: cargo test --manifest-path rust/Cargo.toml --locked
