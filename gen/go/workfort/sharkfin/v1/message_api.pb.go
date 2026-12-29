@@ -1182,16 +1182,18 @@ type AttachmentDetails struct {
 	DurationMs  *int64                 `protobuf:"varint,7,opt,name=duration_ms,json=durationMs,proto3,oneof" json:"duration_ms,omitempty"`
 	// Shown in the message.
 	Inline bool `protobuf:"varint,8,opt,name=inline,proto3" json:"inline,omitempty"`
-	// Signed and short-lived.
+	// Signed and short-lived. Empty when removed.
 	Url string `protobuf:"bytes,9,opt,name=url,proto3" json:"url,omitempty"`
 	// RFC 3339 text, UTC.
 	UrlExpiresAt string `protobuf:"bytes,10,opt,name=url_expires_at,json=urlExpiresAt,proto3" json:"url_expires_at,omitempty"`
-	// "pending" (uploaded, on no message yet; only its uploader may read it) or
-	// "attached".
+	// "pending" (uploaded, on no message yet; only its uploader may read it),
+	// "attached" or "removed" (`removal` is set).
 	Status string `protobuf:"bytes,11,opt,name=status,proto3" json:"status,omitempty"`
 	// Name and UUID of the channel. Empty while pending.
-	Channel       string `protobuf:"bytes,12,opt,name=channel,proto3" json:"channel,omitempty"`
-	ChannelUuid   string `protobuf:"bytes,13,opt,name=channel_uuid,json=channelUuid,proto3" json:"channel_uuid,omitempty"`
+	Channel     string `protobuf:"bytes,12,opt,name=channel,proto3" json:"channel,omitempty"`
+	ChannelUuid string `protobuf:"bytes,13,opt,name=channel_uuid,json=channelUuid,proto3" json:"channel_uuid,omitempty"`
+	// As in Attachment.
+	Removal       *AttachmentRemoval `protobuf:"bytes,14,opt,name=removal,proto3" json:"removal,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1317,11 +1319,18 @@ func (x *AttachmentDetails) GetChannelUuid() string {
 	return ""
 }
 
+func (x *AttachmentDetails) GetRemoval() *AttachmentRemoval {
+	if x != nil {
+		return x.Removal
+	}
+	return nil
+}
+
 var File_workfort_sharkfin_v1_message_api_proto protoreflect.FileDescriptor
 
 const file_workfort_sharkfin_v1_message_api_proto_rawDesc = "" +
 	"\n" +
-	"&workfort/sharkfin/v1/message_api.proto\x12\x14workfort.sharkfin.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a'workfort/sharkfin/v1/custom_media.proto\x1a#workfort/sharkfin/v1/rest_api.proto\"\xff\x06\n" +
+	"&workfort/sharkfin/v1/message_api.proto\x12\x14workfort.sharkfin.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a-workfort/sharkfin/v1/attachment_removal.proto\x1a'workfort/sharkfin/v1/custom_media.proto\x1a#workfort/sharkfin/v1/rest_api.proto\"\xff\x06\n" +
 	"\x0eChannelMessage\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x10\n" +
 	"\x03seq\x18\x02 \x01(\x03R\x03seq\x12\x18\n" +
@@ -1443,7 +1452,7 @@ const file_workfort_sharkfin_v1_message_api_proto_rawDesc = "" +
 	"\x0fchecklist_state\x18\v \x03(\v2(.workfort.sharkfin.v1.ChecklistItemStateR\x0echecklistState\x12\x19\n" +
 	"\breply_id\x18\f \x01(\x03R\areplyId\x12\x1b\n" +
 	"\treply_seq\x18\r \x01(\x03R\breplySeq\x12@\n" +
-	"\bresponse\x18\x0e \x01(\v2$.workfort.sharkfin.v1.QuestionAnswerR\bresponse\"\xa9\x03\n" +
+	"\bresponse\x18\x0e \x01(\v2$.workfort.sharkfin.v1.QuestionAnswerR\bresponse\"\xec\x03\n" +
 	"\x11AttachmentDetails\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1a\n" +
 	"\bfilename\x18\x02 \x01(\tR\bfilename\x12!\n" +
@@ -1460,7 +1469,8 @@ const file_workfort_sharkfin_v1_message_api_proto_rawDesc = "" +
 	" \x01(\tR\furlExpiresAt\x12\x16\n" +
 	"\x06status\x18\v \x01(\tR\x06status\x12\x18\n" +
 	"\achannel\x18\f \x01(\tR\achannel\x12!\n" +
-	"\fchannel_uuid\x18\r \x01(\tR\vchannelUuidB\b\n" +
+	"\fchannel_uuid\x18\r \x01(\tR\vchannelUuid\x12A\n" +
+	"\aremoval\x18\x0e \x01(\v2'.workfort.sharkfin.v1.AttachmentRemovalR\aremovalB\b\n" +
 	"\x06_widthB\t\n" +
 	"\a_heightB\x0e\n" +
 	"\f_duration_msBCZAgithub.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1b\x06proto3"
@@ -1499,6 +1509,7 @@ var file_workfort_sharkfin_v1_message_api_proto_goTypes = []any{
 	(*CustomMediaRef)(nil),              // 17: workfort.sharkfin.v1.CustomMediaRef
 	(*structpb.Struct)(nil),             // 18: google.protobuf.Struct
 	(*timestamppb.Timestamp)(nil),       // 19: google.protobuf.Timestamp
+	(*AttachmentRemoval)(nil),           // 20: workfort.sharkfin.v1.AttachmentRemoval
 }
 var file_workfort_sharkfin_v1_message_api_proto_depIdxs = []int32{
 	13, // 0: workfort.sharkfin.v1.ChannelMessage.reactions:type_name -> workfort.sharkfin.v1.ReactionGroup
@@ -1517,11 +1528,12 @@ var file_workfort_sharkfin_v1_message_api_proto_depIdxs = []int32{
 	18, // 13: workfort.sharkfin.v1.ToggleChecklistItemRequest.sender_metadata:type_name -> google.protobuf.Struct
 	9,  // 14: workfort.sharkfin.v1.ToggleChecklistItemResponse.checklist_state:type_name -> workfort.sharkfin.v1.ChecklistItemState
 	14, // 15: workfort.sharkfin.v1.ToggleChecklistItemResponse.response:type_name -> workfort.sharkfin.v1.QuestionAnswer
-	16, // [16:16] is the sub-list for method output_type
-	16, // [16:16] is the sub-list for method input_type
-	16, // [16:16] is the sub-list for extension type_name
-	16, // [16:16] is the sub-list for extension extendee
-	0,  // [0:16] is the sub-list for field type_name
+	20, // 16: workfort.sharkfin.v1.AttachmentDetails.removal:type_name -> workfort.sharkfin.v1.AttachmentRemoval
+	17, // [17:17] is the sub-list for method output_type
+	17, // [17:17] is the sub-list for method input_type
+	17, // [17:17] is the sub-list for extension type_name
+	17, // [17:17] is the sub-list for extension extendee
+	0,  // [0:17] is the sub-list for field type_name
 }
 
 func init() { file_workfort_sharkfin_v1_message_api_proto_init() }
@@ -1529,6 +1541,7 @@ func file_workfort_sharkfin_v1_message_api_proto_init() {
 	if File_workfort_sharkfin_v1_message_api_proto != nil {
 		return
 	}
+	file_workfort_sharkfin_v1_attachment_removal_proto_init()
 	file_workfort_sharkfin_v1_custom_media_proto_init()
 	file_workfort_sharkfin_v1_rest_api_proto_init()
 	file_workfort_sharkfin_v1_message_api_proto_msgTypes[0].OneofWrappers = []any{}

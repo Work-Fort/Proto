@@ -133,6 +133,8 @@ export * from "./gen/workfort/sharkfin/v1/agent_hold_pb.js";
 export * from "./gen/workfort/sharkfin/v1/me_api_pb.js";
 export * from "./gen/workfort/sharkfin/v1/health_pb.js";
 export * from "./gen/workfort/sharkfin/v1/attachment_share_pb.js";
+export * from "./gen/workfort/sharkfin/v1/attachment_removal_pb.js";
+export * from "./gen/workfort/sharkfin/v1/storage_prune_api_pb.js";
 export * from "./gen/workfort/sharkfin/v1/message_stats_pb.js";
 export * from "./gen/workfort/sharkfin/v1/channel_provisioning_pb.js";
 export * from "./gen/workfort/sharkfin/v1/usage_api_pb.js";

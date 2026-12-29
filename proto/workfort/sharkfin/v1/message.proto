@@ -6,6 +6,7 @@ import "google/protobuf/struct.proto";
 import "google/protobuf/timestamp.proto";
 import "workfort/common/v1/refs.proto";
 import "workfort/common/v1/webhook.proto";
+import "workfort/sharkfin/v1/attachment_removal.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
 
@@ -25,6 +26,8 @@ message AttachmentBrief {
   optional int32 height = 6;
   // Audio/video duration in milliseconds. JSON string in ProtoJSON.
   optional int64 duration_ms = 7;
+  // Present when the attachment was removed; see attachment_removal.proto.
+  AttachmentRemoval removal = 8;
 }
 
 // MessagePosted is the `message.posted` event.

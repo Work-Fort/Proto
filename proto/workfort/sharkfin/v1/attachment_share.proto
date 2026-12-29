@@ -16,6 +16,10 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 //                                          409 with AttachmentShareExistsError
 //   DELETE /api/v1/attachments/{id}/share  no bodies; revokes the link
 //
+// A removed attachment (attachment_removal.proto) has no link, and POST is
+// refused with 410. An active link keeps an attachment from being pruned; POST
+// and a prune are serialized (storage_prune_api.proto).
+//
 // Other errors are plain text. The link itself, GET /s/{token}, answers with
 // the file.
 

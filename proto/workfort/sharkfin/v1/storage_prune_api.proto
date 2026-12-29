@@ -1,0 +1,385 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// What attachments use, removing them safely, and how long they are kept. The
+// Fort-wide usage of every service is workfort.common.v1.StorageUsage; the types
+// here are Sharkfin's own detail and are never added to it.
+//
+// REST (Sharkfin), snake_case ProtoJSON, Cache-Control: private, no-store:
+//   GET  /api/v1/storage/attachments      query ListAttachmentStorageRequest
+//                                         -> ListAttachmentStorageResponse
+//   POST /api/v1/storage/attachments/prune/preview
+//                                         PreviewAttachmentPruneRequest
+//                                         -> PreviewAttachmentPruneResponse
+//   POST /api/v1/storage/attachments/prune
+//                                         ExecuteAttachmentPruneRequest
+//                                         -> ExecuteAttachmentPruneResponse
+//   GET  /api/v1/admin/storage/retention  query
+//                                         GetAttachmentRetentionPolicyRequest
+//                                         -> GetAttachmentRetentionPolicyResponse
+//   PUT  /api/v1/admin/storage/retention  UpdateAttachmentRetentionPolicyRequest
+//                                         -> UpdateAttachmentRetentionPolicyResponse
+//
+// Refusals are AttachmentStorageError, except 401 (not signed in), which is
+// plain text. Requests are read strictly: an unknown field, query parameter or
+// enum value is refused with INVALID_REQUEST. A filter that an older server
+// ignored would remove more than was asked for. Enums are their full value names,
+// also in query parameters.
+//
+// Who sees what
+// -------------
+// Channels here include DMs. Sharkfin leaves out every channel that the caller
+// can't read before it groups, counts, sorts, limits or pages. Nothing shows that
+// something was left out: no row, count, flag, error or empty page. A channel
+// that the caller can't read is NOT_FOUND, like one that doesn't exist.
+//
+// Messages in different channels can share one stored file. That a file is also
+// used in a channel that the caller can't read is a hidden reference. It changes
+// only estimated_reclaimable_bytes, and that count is sent only to a caller who
+// may clean up everything in the scope and who also has the permission to learn
+// the effect of references from channels that they can't read. Sharkfin decides
+// this from permissions alone, before it looks at any reference. For everyone
+// else the count is absent, whether or not there is a hidden reference. Hidden
+// references never change matching_count, excluded_count, an error, or whether a
+// preview is stale, and preview tokens show nothing about them.
+//
+// What a prune removes
+// --------------------
+// A prune removes attachments from messages: each becomes a tombstone
+// (attachment_removal.proto). Whether the stored file can go too is a separate
+// question, answered by the references that are left.
+//
+// Only attachments on a message are candidates. Pending uploads never are, and
+// removed ones aren't again. Protected attachments are excluded:
+//   - pinned: the attachment or its message is pinned;
+//   - held: a retention hold covers it;
+//   - shared: it has an active public link (attachment_share.proto).
+// Another message using the same file doesn't protect an attachment; it only
+// keeps the file.
+//
+// Preview, then execute
+// ---------------------
+// A preview changes nothing. Its token stands for the caller, the Fort, the
+// scope, the normalized filter, the revisions of the retention policies that
+// apply to the attachments' channels, and the exact set of attachments. It is
+// opaque and expires.
+//
+// Execute works on exactly that set, in one transaction:
+//   1. The caller's permissions are checked again.
+//   2. If the caller already used the idempotency key, see
+//      ExecuteAttachmentPruneRequest.
+//   3. The preview is stale when it is expired, unknown or another caller's; when
+//      a policy revision in it has changed; or when an attachment of the set is
+//      no longer a candidate, is now protected, or is in a channel that the
+//      caller may no longer read or clean up. The whole call is then refused with
+//      PREVIEW_STALE and removes nothing. Attachments that match only now are
+//      never added, and don't make the preview stale.
+//   4. The tombstones, the durable work to collect files without references, and
+//      the recorded answer are committed together, or none of them is.
+// Creating a public link and executing a prune lock the same attachment, on
+// Postgres and SQLite alike, so one comes first: either the link exists and the
+// preview is stale, or the attachment is removed and the link is refused.
+//
+// The collector checks references again, in the transaction that commits it to
+// deleting a file: one that is used again by then is kept.
+//
+// Counts of removed attachments are facts; estimated bytes are a guess and never
+// a promise of quota. The quota changes only when StorageTotals.live_bytes does.
+//
+// Retention
+// ---------
+// Nothing is removed automatically unless a policy with mode TTL applies. The
+// Fort has one policy, and each channel can have its own, which wins over it.
+// A run removes attachments with attached_at < now - ttl_seconds, in bounded
+// batches that go through the same preview and recheck: the same protections, the
+// same transaction, and a batch whose policy revision has changed is dropped. It
+// acts for Sharkfin and not for a caller, so the Fort's policy also covers
+// channels that whoever set it can't read.
+//
+// Cases: contract-tests/sharkfin_storage_prune.json.
+
+// AttachmentMediaKind groups attachments by what they are. Sharkfin decides it
+// from the content type and, when that says too little (such as
+// application/octet-stream), the filename. Each attachment has exactly one.
+// Readers treat a value they don't know as OTHER.
+enum AttachmentMediaKind {
+  ATTACHMENT_MEDIA_KIND_UNSPECIFIED = 0;
+  ATTACHMENT_MEDIA_KIND_IMAGE = 1;
+  ATTACHMENT_MEDIA_KIND_VIDEO = 2;
+  ATTACHMENT_MEDIA_KIND_AUDIO = 3;
+  // PDF, text, office documents.
+  ATTACHMENT_MEDIA_KIND_DOCUMENT = 4;
+  // Archives and app packages: .zip, .tar.gz, .apk. Not office documents, though
+  // some are ZIP files.
+  ATTACHMENT_MEDIA_KIND_ARCHIVE = 5;
+  // Everything else.
+  ATTACHMENT_MEDIA_KIND_OTHER = 6;
+}
+
+// ListAttachmentStorageRequest is the query of GET /api/v1/storage/attachments.
+message ListAttachmentStorageRequest {
+  // Only this channel, by UUID. Empty: every channel that the caller can read.
+  string channel_uuid = 1;
+  // Only these kinds; a channel without any isn't listed. Empty: every kind.
+  repeated AttachmentMediaKind media_kinds = 2;
+  // Maximum channels to return; 0 means the server default. The server caps it
+  // and may return fewer. A negative value is refused.
+  int32 page_size = 3;
+  // next_page_token of the previous page, with the same other parameters. Empty
+  // for the first page. Opaque. Refused with INVALID_REQUEST when it is unknown
+  // or expired: start again at the first page.
+  string page_token = 4;
+}
+
+// ListAttachmentStorageResponse is one page of channels with attachments.
+message ListAttachmentStorageResponse {
+  // Largest live_bytes first, then by channel_uuid. Never add rows up: channels
+  // can share files.
+  repeated ChannelAttachmentStorage channels = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+// ChannelAttachmentStorage is what the attachments of one channel use. It counts
+// what the request selected: attachments on messages, without pending uploads and
+// removed ones.
+message ChannelAttachmentStorage {
+  // Required. Stable ID. The name can change.
+  string channel_uuid = 1;
+  // Name to show.
+  string channel = 2;
+  // "channel" or "dm".
+  string channel_type = 3;
+  // At least 1.
+  int64 attachment_count = 4;
+  // Always sent, also when 0. Stored bytes of the distinct files, each once, also
+  // when another channel uses them too. It doesn't say that a file is shared.
+  // Less than the sum of media_kinds when kinds share a file.
+  optional int64 live_bytes = 5;
+  // When the oldest and newest of them were attached. Required.
+  google.protobuf.Timestamp oldest_attached_at = 6;
+  google.protobuf.Timestamp newest_attached_at = 7;
+  // Largest live_bytes first, then by number of the kind. Only kinds that the
+  // channel has.
+  repeated AttachmentKindStorage media_kinds = 8;
+  // The caller may preview and run a prune of this channel.
+  bool can_prune = 9;
+}
+
+// AttachmentKindStorage is one kind in a channel, counted as the channel is.
+message AttachmentKindStorage {
+  AttachmentMediaKind media_kind = 1;
+  int64 attachment_count = 2;
+  optional int64 live_bytes = 3;
+  google.protobuf.Timestamp oldest_attached_at = 4;
+  google.protobuf.Timestamp newest_attached_at = 5;
+}
+
+// AttachmentStorageScopeKind says how wide a scope is. There is no default.
+enum AttachmentStorageScopeKind {
+  // Refused.
+  ATTACHMENT_STORAGE_SCOPE_KIND_UNSPECIFIED = 0;
+  // The Fort. For a prune: every channel that the caller can read and clean up,
+  // which needs the permission to clean up Fort-wide. The answer doesn't say
+  // that channels were left out. For a policy: the Fort's policy.
+  ATTACHMENT_STORAGE_SCOPE_KIND_FORT = 1;
+  // One channel.
+  ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL = 2;
+}
+
+// AttachmentStorageScope is what a prune or policy is about. It is always
+// explicit: leaving the channel out never means the Fort, and is refused with
+// INVALID_REQUEST.
+message AttachmentStorageScope {
+  // Required.
+  AttachmentStorageScopeKind kind = 1;
+  // Channel UUID, not its name. Required with CHANNEL, refused with FORT.
+  string channel_uuid = 2;
+}
+
+// AttachmentPruneFilter selects attachments in the scope. All conditions must
+// hold; one that is unset selects everything.
+message AttachmentPruneFilter {
+  // Attached before this instant: attached_at < older_than. One attached exactly
+  // then stays.
+  google.protobuf.Timestamp older_than = 1;
+  // Of at least this size: size_bytes >= min_size_bytes. Negative is refused.
+  int64 min_size_bytes = 2;
+  // Of one of these kinds. UNSPECIFIED is refused.
+  repeated AttachmentMediaKind media_kinds = 3;
+}
+
+// PreviewAttachmentPruneRequest asks what a prune would remove.
+message PreviewAttachmentPruneRequest {
+  // Required.
+  AttachmentStorageScope scope = 1;
+  // Absent: every attachment in the scope.
+  AttachmentPruneFilter filter = 2;
+}
+
+// PreviewAttachmentPruneResponse is what executing it would remove.
+message PreviewAttachmentPruneResponse {
+  // As requested.
+  AttachmentStorageScope scope = 1;
+  // Normalized, as the token has it: media_kinds sorted by number, each once.
+  // Absent when it selects everything. UIs show this one when they ask people to
+  // confirm.
+  AttachmentPruneFilter filter = 2;
+  // Attachments that executing would remove: the set of the token. Without the
+  // excluded ones.
+  int64 matching_count = 3;
+  // Attachments that match the filter but are pinned, held or shared, each once.
+  // References from elsewhere to the same file never count here.
+  int64 excluded_count = 4;
+  // Stored bytes of the distinct files that would have no reference left. An
+  // estimate, not a promise of freed bytes or quota. Sent, also when 0, only to
+  // callers with both permissions of "Who sees what"; absent for all others. May
+  // also be absent when it is unknown, but never because of a hidden reference.
+  optional int64 estimated_reclaimable_bytes = 5;
+  // More attachments match than one prune may remove. The set is then the oldest
+  // ones, by attached_at and ID. Preview again after executing.
+  bool limited = 6;
+  // For ExecuteAttachmentPruneRequest. Empty when matching_count is 0.
+  string preview_token = 7;
+  // When the token stops working. Absent without a token.
+  google.protobuf.Timestamp expires_at = 8;
+}
+
+// ExecuteAttachmentPruneRequest removes the attachments of a preview.
+//
+// An idempotency key belongs to the caller. With the same preview_token, a repeat
+// answers with the recorded result and removes nothing more, also after the
+// preview has expired; a repeat that arrives while the first call runs waits for
+// it. With another preview_token it is IDEMPOTENCY_CONFLICT. A refused or failed
+// call doesn't use the key up. Sharkfin keeps results for at least 24 hours.
+//
+// A repeat needs the permission to clean up the scope, as the first call did, and
+// leaves estimated_reclaimable_bytes out if the caller no longer may see it.
+message ExecuteAttachmentPruneRequest {
+  // Required.
+  string preview_token = 1;
+  // Required to be true: a person or their agent has agreed to the preview.
+  // Otherwise CONFIRMATION_REQUIRED.
+  bool confirm = 2;
+  // Required. 1 to 255 bytes.
+  string idempotency_key = 3;
+}
+
+// ExecuteAttachmentPruneResponse is what was removed.
+message ExecuteAttachmentPruneResponse {
+  // Attachments that are tombstones now: always the preview's matching_count.
+  int64 removed_count = 1;
+  // As in the preview, estimated again in the transaction. Says nothing about
+  // the quota, which may change later or not at all.
+  optional int64 estimated_reclaimable_bytes = 2;
+  // removed_at of the tombstones.
+  google.protobuf.Timestamp removed_at = 3;
+}
+
+// AttachmentRetentionMode says what a policy does.
+enum AttachmentRetentionMode {
+  // Refused in a write. Readers show a value they don't know as unknown, and
+  // never as DISABLED.
+  ATTACHMENT_RETENTION_MODE_UNSPECIFIED = 0;
+  // The Fort's policy applies. Refused for the Fort itself.
+  ATTACHMENT_RETENTION_MODE_INHERIT = 1;
+  // Nothing is removed automatically, also when the Fort has a TTL.
+  ATTACHMENT_RETENTION_MODE_DISABLED = 2;
+  // Attachments are removed after ttl_seconds.
+  ATTACHMENT_RETENTION_MODE_TTL = 3;
+}
+
+// AttachmentRetentionPolicy is the stored policy of the Fort or a channel. One
+// that was never set is DISABLED for the Fort and INHERIT for a channel, with
+// revision 0.
+message AttachmentRetentionPolicy {
+  AttachmentStorageScope scope = 1;
+  AttachmentRetentionMode mode = 2;
+  // Above 0 with TTL, unset otherwise.
+  int64 ttl_seconds = 3;
+  // Goes up by one with each write of this scope, also back to the default.
+  // Always sent, also when 0.
+  optional int64 revision = 4;
+  // Absent when it was never set.
+  google.protobuf.Timestamp updated_at = 5;
+}
+
+// EffectiveAttachmentRetention is what happens in a scope once INHERIT is
+// resolved.
+message EffectiveAttachmentRetention {
+  // DISABLED or TTL.
+  AttachmentRetentionMode mode = 1;
+  // Only with TTL.
+  int64 ttl_seconds = 2;
+  // Whose policy it is.
+  AttachmentStorageScopeKind source = 3;
+}
+
+// GetAttachmentRetentionPolicyRequest is the query of GET
+// /api/v1/admin/storage/retention. The fields are those of
+// AttachmentStorageScope. Reading and writing policies are for super-admins and
+// policy admins.
+message GetAttachmentRetentionPolicyRequest {
+  // Required.
+  AttachmentStorageScopeKind scope_kind = 1;
+  string channel_uuid = 2;
+}
+
+message GetAttachmentRetentionPolicyResponse {
+  AttachmentRetentionPolicy policy = 1;
+  EffectiveAttachmentRetention effective = 2;
+}
+
+// UpdateAttachmentRetentionPolicyRequest replaces the policy of one scope.
+message UpdateAttachmentRetentionPolicyRequest {
+  // Required.
+  AttachmentStorageScope scope = 1;
+  // Required.
+  AttachmentRetentionMode mode = 2;
+  // Required above 0 with TTL, refused otherwise. Sharkfin may refuse a value
+  // that is too short with INVALID_REQUEST.
+  int64 ttl_seconds = 3;
+  // Required, also when 0: the revision that the caller has read. When it isn't
+  // the current one, the write is refused with REVISION_CONFLICT.
+  optional int64 expected_revision = 4;
+}
+
+message UpdateAttachmentRetentionPolicyResponse {
+  AttachmentRetentionPolicy policy = 1;
+  EffectiveAttachmentRetention effective = 2;
+}
+
+// AttachmentStorageErrorCode says why a call was refused.
+enum AttachmentStorageErrorCode {
+  // Readers treat a value they don't know as a refusal.
+  ATTACHMENT_STORAGE_ERROR_CODE_UNSPECIFIED = 0;
+  // 400. The request breaks a rule of its fields, has no explicit scope, or has
+  // something that Sharkfin doesn't know.
+  ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST = 1;
+  // 400. confirm isn't true.
+  ATTACHMENT_STORAGE_ERROR_CODE_CONFIRMATION_REQUIRED = 2;
+  // 403. The caller can read the channel, or asks about the Fort, but lacks the
+  // permission.
+  ATTACHMENT_STORAGE_ERROR_CODE_PERMISSION_DENIED = 3;
+  // 404. No such channel, or the caller can't read it.
+  ATTACHMENT_STORAGE_ERROR_CODE_NOT_FOUND = 4;
+  // 409. Nothing was removed: make a new preview and ask again. One code for
+  // every cause, so that it doesn't say which.
+  ATTACHMENT_STORAGE_ERROR_CODE_PREVIEW_STALE = 5;
+  // 409. The idempotency key was used for another preview.
+  ATTACHMENT_STORAGE_ERROR_CODE_IDEMPOTENCY_CONFLICT = 6;
+  // 409. The policy has changed: read it again.
+  ATTACHMENT_STORAGE_ERROR_CODE_REVISION_CONFLICT = 7;
+}
+
+// AttachmentStorageError is the JSON body of a refusal.
+message AttachmentStorageError {
+  AttachmentStorageErrorCode code = 1;
+  // For people. Never says anything about what the caller can't see.
+  string message = 2;
+}

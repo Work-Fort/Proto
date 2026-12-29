@@ -2004,9 +2004,12 @@ type Attachment struct {
 	DurationMs  *int64                 `protobuf:"varint,7,opt,name=duration_ms,json=durationMs,proto3,oneof" json:"duration_ms,omitempty"`
 	// Shown in the message.
 	Inline bool `protobuf:"varint,8,opt,name=inline,proto3" json:"inline,omitempty"`
-	// Signed and short-lived.
-	Url           string `protobuf:"bytes,9,opt,name=url,proto3" json:"url,omitempty"`
-	UrlExpiresAt  string `protobuf:"bytes,10,opt,name=url_expires_at,json=urlExpiresAt,proto3" json:"url_expires_at,omitempty"`
+	// Signed and short-lived. Empty when removed.
+	Url          string `protobuf:"bytes,9,opt,name=url,proto3" json:"url,omitempty"`
+	UrlExpiresAt string `protobuf:"bytes,10,opt,name=url_expires_at,json=urlExpiresAt,proto3" json:"url_expires_at,omitempty"`
+	// Present when the attachment was removed; see attachment_removal.proto. It
+	// keeps its place among the attachments of the message.
+	Removal       *AttachmentRemoval `protobuf:"bytes,11,opt,name=removal,proto3" json:"removal,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2111,6 +2114,13 @@ func (x *Attachment) GetUrlExpiresAt() string {
 	return ""
 }
 
+func (x *Attachment) GetRemoval() *AttachmentRemoval {
+	if x != nil {
+		return x.Removal
+	}
+	return nil
+}
+
 // CreateAttachmentUrlsRequest is the body of POST /api/v1/attachments/urls.
 type CreateAttachmentUrlsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -2177,7 +2187,7 @@ func (x *CreateAttachmentUrlsRequest) GetProxy() bool {
 // CreateAttachmentUrlsResponse is its answer.
 type CreateAttachmentUrlsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// By attachment ID.
+	// By attachment ID. Removed attachments are left out.
 	Urls          map[string]*AttachmentUrl `protobuf:"bytes,1,rep,name=urls,proto3" json:"urls,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2490,7 +2500,7 @@ var File_workfort_sharkfin_v1_rest_api_proto protoreflect.FileDescriptor
 
 const file_workfort_sharkfin_v1_rest_api_proto_rawDesc = "" +
 	"\n" +
-	"#workfort/sharkfin/v1/rest_api.proto\x12\x14workfort.sharkfin.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\"workfort/sharkfin/v1/channel.proto\x1a'workfort/sharkfin/v1/custom_media.proto\"\x8f\x04\n" +
+	"#workfort/sharkfin/v1/rest_api.proto\x12\x14workfort.sharkfin.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a-workfort/sharkfin/v1/attachment_removal.proto\x1a\"workfort/sharkfin/v1/channel.proto\x1a'workfort/sharkfin/v1/custom_media.proto\"\x8f\x04\n" +
 	"\x12SendMessageRequest\x12\x12\n" +
 	"\x04body\x18\x01 \x01(\tR\x04body\x123\n" +
 	"\bmetadata\x18\x02 \x01(\v2\x17.google.protobuf.StructR\bmetadata\x12 \n" +
@@ -2677,7 +2687,7 @@ const file_workfort_sharkfin_v1_rest_api_proto_rawDesc = "" +
 	"\x18UploadAttachmentResponse\x12@\n" +
 	"\n" +
 	"attachment\x18\x01 \x01(\v2 .workfort.sharkfin.v1.AttachmentR\n" +
-	"attachment\"\xcd\x02\n" +
+	"attachment\"\x90\x03\n" +
 	"\n" +
 	"Attachment\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1a\n" +
@@ -2692,7 +2702,8 @@ const file_workfort_sharkfin_v1_rest_api_proto_rawDesc = "" +
 	"\x06inline\x18\b \x01(\bR\x06inline\x12\x10\n" +
 	"\x03url\x18\t \x01(\tR\x03url\x12$\n" +
 	"\x0eurl_expires_at\x18\n" +
-	" \x01(\tR\furlExpiresAtB\b\n" +
+	" \x01(\tR\furlExpiresAt\x12A\n" +
+	"\aremoval\x18\v \x01(\v2'.workfort.sharkfin.v1.AttachmentRemovalR\aremovalB\b\n" +
 	"\x06_widthB\t\n" +
 	"\a_heightB\x0e\n" +
 	"\f_duration_ms\"g\n" +
@@ -2784,6 +2795,7 @@ var file_workfort_sharkfin_v1_rest_api_proto_goTypes = []any{
 	(*CustomMediaRef)(nil),               // 34: workfort.sharkfin.v1.CustomMediaRef
 	(*ChannelTeam)(nil),                  // 35: workfort.sharkfin.v1.ChannelTeam
 	(*timestamppb.Timestamp)(nil),        // 36: google.protobuf.Timestamp
+	(*AttachmentRemoval)(nil),            // 37: workfort.sharkfin.v1.AttachmentRemoval
 }
 var file_workfort_sharkfin_v1_rest_api_proto_depIdxs = []int32{
 	30, // 0: workfort.sharkfin.v1.SendMessageRequest.metadata:type_name -> google.protobuf.Struct
@@ -2808,15 +2820,16 @@ var file_workfort_sharkfin_v1_rest_api_proto_depIdxs = []int32{
 	19, // 19: workfort.sharkfin.v1.ResolveQuestionResponse.response:type_name -> workfort.sharkfin.v1.QuestionAnswer
 	36, // 20: workfort.sharkfin.v1.QuestionAnswer.responded_at:type_name -> google.protobuf.Timestamp
 	22, // 21: workfort.sharkfin.v1.UploadAttachmentResponse.attachment:type_name -> workfort.sharkfin.v1.Attachment
-	29, // 22: workfort.sharkfin.v1.CreateAttachmentUrlsResponse.urls:type_name -> workfort.sharkfin.v1.CreateAttachmentUrlsResponse.UrlsEntry
-	26, // 23: workfort.sharkfin.v1.CreateSessionResponse.identity:type_name -> workfort.sharkfin.v1.SessionIdentity
-	26, // 24: workfort.sharkfin.v1.GetSessionResponse.identity:type_name -> workfort.sharkfin.v1.SessionIdentity
-	25, // 25: workfort.sharkfin.v1.CreateAttachmentUrlsResponse.UrlsEntry.value:type_name -> workfort.sharkfin.v1.AttachmentUrl
-	26, // [26:26] is the sub-list for method output_type
-	26, // [26:26] is the sub-list for method input_type
-	26, // [26:26] is the sub-list for extension type_name
-	26, // [26:26] is the sub-list for extension extendee
-	0,  // [0:26] is the sub-list for field type_name
+	37, // 22: workfort.sharkfin.v1.Attachment.removal:type_name -> workfort.sharkfin.v1.AttachmentRemoval
+	29, // 23: workfort.sharkfin.v1.CreateAttachmentUrlsResponse.urls:type_name -> workfort.sharkfin.v1.CreateAttachmentUrlsResponse.UrlsEntry
+	26, // 24: workfort.sharkfin.v1.CreateSessionResponse.identity:type_name -> workfort.sharkfin.v1.SessionIdentity
+	26, // 25: workfort.sharkfin.v1.GetSessionResponse.identity:type_name -> workfort.sharkfin.v1.SessionIdentity
+	25, // 26: workfort.sharkfin.v1.CreateAttachmentUrlsResponse.UrlsEntry.value:type_name -> workfort.sharkfin.v1.AttachmentUrl
+	27, // [27:27] is the sub-list for method output_type
+	27, // [27:27] is the sub-list for method input_type
+	27, // [27:27] is the sub-list for extension type_name
+	27, // [27:27] is the sub-list for extension extendee
+	0,  // [0:27] is the sub-list for field type_name
 }
 
 func init() { file_workfort_sharkfin_v1_rest_api_proto_init() }
@@ -2824,6 +2837,7 @@ func file_workfort_sharkfin_v1_rest_api_proto_init() {
 	if File_workfort_sharkfin_v1_rest_api_proto != nil {
 		return
 	}
+	file_workfort_sharkfin_v1_attachment_removal_proto_init()
 	file_workfort_sharkfin_v1_channel_proto_init()
 	file_workfort_sharkfin_v1_custom_media_proto_init()
 	file_workfort_sharkfin_v1_rest_api_proto_msgTypes[0].OneofWrappers = []any{}
