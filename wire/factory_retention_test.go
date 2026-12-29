@@ -3,6 +3,7 @@ package wire_test
 import (
 	"cmp"
 	"encoding/json"
+	"maps"
 	"os"
 	"reflect"
 	"slices"
@@ -24,6 +25,7 @@ const (
 	retentionDefault  = factoryv1.RetentionPolicySource_RETENTION_POLICY_SOURCE_DEFAULT
 	retentionCustom   = factoryv1.RetentionPolicySource_RETENTION_POLICY_SOURCE_CUSTOM
 	retentionSkipsMax = 100
+	retentionDaysMax  = 36500
 )
 
 type retentionCall struct {
@@ -34,6 +36,28 @@ type retentionCall struct {
 	Status  int                 `json:"status"`
 	Type    string              `json:"type"`
 	Body    json.RawMessage     `json:"body"`
+	// Only in applies.
+	TagsLeft []string `json:"tags_left"`
+}
+
+// retentionSnapshot is what a preview_token stands for, with all tags that the
+// repository had.
+type retentionSnapshot struct {
+	Rule                json.RawMessage   `json:"rule"`
+	Cutoff              *time.Time        `json:"cutoff"`
+	RepositoryTags      []json.RawMessage `json:"repository_tags"`
+	ExpiresAt           time.Time         `json:"expires_at"`
+	Revision            string            `json:"revision"`
+	FortDefaultRevision string            `json:"fort_default_revision"`
+	Tags                []json.RawMessage `json:"tags"`
+	Manifests           []json.RawMessage `json:"manifests"`
+	QueuedGCBlobs       int64             `json:"queued_gc_blobs,string"`
+	QueuedGCBlobBytes   int64             `json:"queued_gc_blob_bytes,string"`
+}
+
+type retentionSequence struct {
+	ID    string          `json:"id"`
+	Calls []retentionCall `json:"calls"`
 }
 
 type retentionVectors struct {
@@ -75,20 +99,10 @@ type retentionVectors struct {
 		SavedRule json.RawMessage `json:"saved_rule"`
 		Calls     []retentionCall `json:"calls"`
 	} `json:"previews"`
-	Applies struct {
-		Snapshot struct {
-			ExpiresAt           time.Time         `json:"expires_at"`
-			Revision            string            `json:"revision"`
-			FortDefaultRevision string            `json:"fort_default_revision"`
-			Tags                []json.RawMessage `json:"tags"`
-			Manifests           []json.RawMessage `json:"manifests"`
-			QueuedGCBlobs       int64             `json:"queued_gc_blobs,string"`
-			QueuedGCBlobBytes   int64             `json:"queued_gc_blob_bytes,string"`
-		} `json:"snapshot"`
-		Sequences []struct {
-			ID    string          `json:"id"`
-			Calls []retentionCall `json:"calls"`
-		} `json:"sequences"`
+	Applies []struct {
+		ID        string              `json:"id"`
+		Snapshot  retentionSnapshot   `json:"snapshot"`
+		Sequences []retentionSequence `json:"sequences"`
 	} `json:"applies"`
 	HiddenReferences struct {
 		ManifestBytes int64             `json:"manifest_bytes,string"`
@@ -112,7 +126,7 @@ func loadRetentionVectors(t *testing.T) retentionVectors {
 		t.Fatal(err)
 	}
 	if len(v.Messages) == 0 || len(v.Requests) == 0 || len(v.Selections) == 0 || len(v.PolicySequences) == 0 ||
-		len(v.Previews) == 0 || len(v.Applies.Sequences) == 0 || len(v.HiddenReferences.Scenarios) < 2 {
+		len(v.Previews) == 0 || len(v.Applies) == 0 || len(v.HiddenReferences.Scenarios) < 2 {
 		t.Fatal("missing vectors")
 	}
 	return v
@@ -141,7 +155,7 @@ func hasCriterion(r *factoryv1.RetentionRule) bool {
 
 // savedRuleOK says whether a rule can be saved.
 func savedRuleOK(r *factoryv1.RetentionRule) bool {
-	return r != nil && r.KeepLastTags >= 0 && r.MaxAgeDays >= 0 && (!r.Enabled || hasCriterion(r))
+	return r != nil && r.KeepLastTags >= 0 && r.MaxAgeDays >= 0 && r.MaxAgeDays <= retentionDaysMax && (!r.Enabled || hasCriterion(r))
 }
 
 // previewRuleOK says whether a rule can be previewed.
@@ -295,6 +309,50 @@ func TestRetentionUnknownSource(t *testing.T) {
 	}
 }
 
+// compareAge compares two times in full. An unknown one is the oldest.
+func compareAge(a, b *timestamppb.Timestamp) int {
+	if a == nil || b == nil {
+		return cmp.Compare(btoi(a != nil), btoi(b != nil))
+	}
+	return a.AsTime().Compare(b.AsTime())
+}
+
+func btoi(b bool) int {
+	if b {
+		return 1
+	}
+	return 0
+}
+
+// oldestFirst is the order of candidates in a preview.
+func oldestFirst(a, b *factoryv1.RetentionTagCandidate) int {
+	return cmp.Or(compareAge(a.UpdatedAt, b.UpdatedAt), cmp.Compare(a.Tag, b.Tag))
+}
+
+// retentionSelect gives the tags that a rule doesn't keep, in list order. tags are
+// all tags of the repository; cutoff is nil without an age criterion.
+func retentionSelect(rule *factoryv1.RetentionRule, cutoff *time.Time, tags []*factoryv1.RetentionTagCandidate, protected func(*factoryv1.RetentionTagCandidate) bool) []*factoryv1.RetentionTagCandidate {
+	newest := slices.Clone(tags)
+	slices.SortFunc(newest, func(a, b *factoryv1.RetentionTagCandidate) int {
+		return cmp.Or(compareAge(b.UpdatedAt, a.UpdatedAt), cmp.Compare(a.Tag, b.Tag))
+	})
+	newest = newest[:min(len(newest), int(rule.KeepLastTags))]
+	out := slices.DeleteFunc(slices.Clone(tags), func(c *factoryv1.RetentionTagCandidate) bool {
+		young := cutoff != nil && (c.UpdatedAt == nil || c.UpdatedAt.AsTime().After(*cutoff))
+		return young || slices.Contains(newest, c) || protected(c)
+	})
+	slices.SortFunc(out, oldestFirst)
+	return out
+}
+
+func tagNames(tags []*factoryv1.RetentionTagCandidate) []string {
+	names := []string{}
+	for _, c := range tags {
+		names = append(names, c.Tag)
+	}
+	return names
+}
+
 // TestRetentionSelections computes the candidate tags from the rule.
 func TestRetentionSelections(t *testing.T) {
 	for _, v := range loadRetentionVectors(t).Selections {
@@ -303,29 +361,19 @@ func TestRetentionSelections(t *testing.T) {
 			if !previewRuleOK(rule) {
 				t.Fatal("the rule can't be previewed")
 			}
-			tags := retentionDecodeAll[*factoryv1.RetentionTagCandidate](t, v.Tags)
-			age := func(c *factoryv1.RetentionTagCandidate) int64 { return c.GetUpdatedAt().GetSeconds() } // 0 if unknown
-			byName := func(a, b *factoryv1.RetentionTagCandidate) int { return cmp.Compare(a.Tag, b.Tag) }
-			newest := slices.Clone(tags)
-			slices.SortFunc(newest, func(a, b *factoryv1.RetentionTagCandidate) int {
-				return cmp.Or(cmp.Compare(age(b), age(a)), byName(a, b))
-			})
-			newest = newest[:min(len(newest), int(rule.KeepLastTags))]
-			cutoff := v.AsOf.Add(-time.Duration(rule.MaxAgeDays) * 24 * time.Hour)
-			if (v.Cutoff != nil) != (rule.MaxAgeDays > 0) || v.Cutoff != nil && !v.Cutoff.Equal(cutoff) {
+			var cutoff *time.Time
+			if rule.MaxAgeDays > 0 {
+				// Days of 24 hours in UTC. Unlike a time.Duration this can't overflow.
+				at := v.AsOf.UTC().AddDate(0, 0, -int(rule.MaxAgeDays))
+				cutoff = &at
+			}
+			if (v.Cutoff != nil) != (cutoff != nil) || cutoff != nil && (!v.Cutoff.Equal(*cutoff) || timestamppb.New(*cutoff).CheckValid() != nil) {
 				t.Errorf("cutoff %v, want %v", v.Cutoff, cutoff)
 			}
-			tags = slices.DeleteFunc(tags, func(c *factoryv1.RetentionTagCandidate) bool {
-				young := rule.MaxAgeDays > 0 && (c.UpdatedAt == nil || c.UpdatedAt.AsTime().After(cutoff))
-				return young || slices.Contains(newest, c) || slices.Contains(v.Protected, c.Digest)
-			})
-			slices.SortFunc(tags, func(a, b *factoryv1.RetentionTagCandidate) int {
-				return cmp.Or(cmp.Compare(age(a), age(b)), byName(a, b))
-			})
-			got := []string{}
-			for _, c := range tags {
-				got = append(got, c.Tag)
-			}
+			tags := retentionDecodeAll[*factoryv1.RetentionTagCandidate](t, v.Tags)
+			got := tagNames(retentionSelect(rule, cutoff, tags, func(c *factoryv1.RetentionTagCandidate) bool {
+				return slices.Contains(v.Protected, c.Digest)
+			}))
 			if !slices.Equal(got, v.Candidates) {
 				t.Errorf("candidates %v, want %v", got, v.Candidates)
 			}
@@ -461,33 +509,50 @@ func TestRetentionPreviews(t *testing.T) {
 			if next != "" || int64(len(tags)) != first.TotalTags || int64(len(manifests)) != first.TotalManifests || size != first.ManifestBytes {
 				t.Errorf("pages have %d tags and %d manifests of %d bytes, totals are %v", len(tags), len(manifests), size, first)
 			}
-			if !slices.IsSortedFunc(tags, func(a, b *factoryv1.RetentionTagCandidate) int {
-				return cmp.Or(a.UpdatedAt.AsTime().Compare(b.UpdatedAt.AsTime()), cmp.Compare(a.Tag, b.Tag))
-			}) || !slices.IsSortedFunc(manifests, func(a, b *factoryv1.RetentionManifestCandidate) int { return cmp.Compare(a.Digest, b.Digest) }) {
+			if !slices.IsSortedFunc(tags, oldestFirst) || !slices.IsSortedFunc(manifests, func(a, b *factoryv1.RetentionManifestCandidate) int { return cmp.Compare(a.Digest, b.Digest) }) {
 				t.Error("candidates are out of order")
 			}
 		})
 	}
 }
 
+// mayOnRepository says whether a caller has registry:read or registry:admin on the
+// repository, from a grant on it, its namespace or the Factory.
+func mayOnRepository(grants []string, permission string) bool {
+	return slices.ContainsFunc([]string{"repository", "namespace", "factory"}, func(scope string) bool {
+		return slices.Contains(grants, scope+":registry:admin") || slices.Contains(grants, scope+":registry:"+permission)
+	})
+}
+
 // seesEffects says whether a caller may learn the effect of other repositories.
 func seesEffects(grants []string) bool {
-	return slices.Contains(grants, "factory:registry:admin") ||
-		slices.Contains(grants, "repository:registry:admin") && slices.Contains(grants, "factory:registry:gc")
+	return mayOnRepository(grants, "admin") &&
+		(slices.Contains(grants, "factory:registry:admin") || slices.Contains(grants, "factory:registry:gc"))
 }
 
 // TestRetentionApplies runs applies against a small model of the checks, in the
 // order that ApplyRetentionRequest gives.
 func TestRetentionApplies(t *testing.T) {
-	v := loadRetentionVectors(t).Applies
-	snap := v.Snapshot
+	for _, v := range loadRetentionVectors(t).Applies {
+		t.Run(v.ID, func(t *testing.T) { testRetentionApplies(t, v.Snapshot, v.Sequences) })
+	}
+}
+
+func testRetentionApplies(t *testing.T, snap retentionSnapshot, sequences []retentionSequence) {
+	rule := retentionDecode[*factoryv1.RetentionRule](t, snap.Rule)
+	all := retentionDecodeAll[*factoryv1.RetentionTagCandidate](t, snap.RepositoryTags)
 	tags := retentionDecodeAll[*factoryv1.RetentionTagCandidate](t, snap.Tags)
 	manifests := retentionDecodeAll[*factoryv1.RetentionManifestCandidate](t, snap.Manifests)
-	for _, seq := range v.Sequences {
+	unprotected := func(*factoryv1.RetentionTagCandidate) bool { return false }
+	if got, want := tagNames(retentionSelect(rule, snap.Cutoff, all, unprotected)), tagNames(tags); !slices.Equal(got, want) {
+		t.Fatalf("the snapshot has candidates %v, the rule gives %v", want, got)
+	}
+	for _, seq := range sequences {
 		t.Run(seq.ID, func(t *testing.T) {
-			present, gone, held := map[string]string{}, map[string]bool{}, map[string]bool{}
-			for _, c := range tags {
-				present[c.Tag] = c.Digest
+			present := map[string]*factoryv1.RetentionTagCandidate{}
+			gone, held := map[string]bool{}, map[string]bool{}
+			for _, c := range all {
+				present[c.Tag] = c
 			}
 			policyChanged := false
 			type outcome struct {
@@ -497,8 +562,8 @@ func TestRetentionApplies(t *testing.T) {
 			recorded := map[string]outcome{}
 
 			apply := func(c retentionCall, r *factoryv1.ApplyRetentionRequest) (*factoryv1.ApplyRetentionResponse, factoryv1.FactoryErrorCode) {
-				if !slices.Contains(c.Grants, "repository:registry:admin") {
-					if slices.Contains(c.Grants, "repository:registry:read") {
+				if !mayOnRepository(c.Grants, "admin") {
+					if mayOnRepository(c.Grants, "read") {
 						return nil, factoryv1.FactoryErrorCode_FACTORY_ERROR_CODE_PERMISSION_DENIED
 					}
 					return nil, factoryv1.FactoryErrorCode_FACTORY_ERROR_CODE_REPOSITORY_NOT_FOUND
@@ -519,9 +584,18 @@ func TestRetentionApplies(t *testing.T) {
 					FactoryId: "fac_01", ImageRepoId: "repo_01",
 					QueuedGcBlobs: &snap.QueuedGCBlobs, QueuedGcBlobBytes: &snap.QueuedGCBlobBytes,
 				}
+				// By the rule and cutoff of the snapshot, but the tags of now.
+				eligible := tagNames(retentionSelect(rule, snap.Cutoff, slices.Collect(maps.Values(present)),
+					func(c *factoryv1.RetentionTagCandidate) bool { return held[c.Tag] }))
+				needed := maps.Clone(held)
+				for _, now := range present {
+					if !slices.ContainsFunc(tags, func(c *factoryv1.RetentionTagCandidate) bool { return c.Tag == now.Tag }) {
+						needed[now.Digest] = true
+					}
+				}
 				for _, cand := range tags {
-					switch digest, ok := present[cand.Tag]; {
-					case held[cand.Tag] || ok && digest != cand.Digest:
+					switch now, ok := present[cand.Tag]; {
+					case ok && (!proto.Equal(now, cand) || !slices.Contains(eligible, cand.Tag)):
 						return nil, retentionStale
 					case !ok:
 						out.SkippedTags = append(out.SkippedTags, cand.Tag)
@@ -532,7 +606,7 @@ func TestRetentionApplies(t *testing.T) {
 				}
 				for _, cand := range manifests {
 					switch {
-					case held[cand.Digest]:
+					case !gone[cand.Digest] && needed[cand.Digest]:
 						return nil, retentionStale
 					case gone[cand.Digest]:
 						out.SkippedManifests = append(out.SkippedManifests, cand.Digest)
@@ -562,10 +636,15 @@ func TestRetentionApplies(t *testing.T) {
 							policyChanged = policyChanged || value != snap.FortDefaultRevision
 						case "tag":
 							delete(present, value)
-							if change["digest"] != "" {
-								present[value] = change["digest"]
+							if change["digest"] == "" {
+								break
 							}
-						case "digest":
+							at, err := time.Parse(time.RFC3339Nano, change["updated_at"])
+							if err != nil {
+								t.Fatal(err)
+							}
+							present[value] = &factoryv1.RetentionTagCandidate{Tag: value, Digest: change["digest"], UpdatedAt: timestamppb.New(at)}
+						case "digest", "updated_at":
 						case "delete_manifest":
 							gone[value] = true
 						case "protect_tag", "need_manifest":
@@ -576,6 +655,9 @@ func TestRetentionApplies(t *testing.T) {
 					}
 				}
 				body, code := apply(c, retentionDecode[*factoryv1.ApplyRetentionRequest](t, c.Request))
+				if left := slices.Sorted(maps.Keys(present)); !slices.Equal(left, c.TagsLeft) {
+					t.Errorf("call %d leaves tags %v, want %v", i, left, c.TagsLeft)
+				}
 				got := decodeStrict(t, c.Type, c.Body)
 				checkBinary(t, got)
 				if code != 0 {

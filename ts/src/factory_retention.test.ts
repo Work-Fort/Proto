@@ -34,7 +34,12 @@ const vectors = JSON.parse(
   requests: Vector[];
   policy_sequences: { id: string; steps: Step[] }[];
   previews: { id: string; calls: Call[] }[];
-  applies: { sequences: { id: string; calls: Call[] }[] };
+  selections: { id: string; rule: JsonValue; tags: JsonValue[] }[];
+  applies: {
+    id: string;
+    snapshot: { rule: JsonValue; repository_tags: JsonValue[]; tags: JsonValue[]; manifests: JsonValue[] };
+    sequences: { id: string; calls: Call[] }[];
+  }[];
   hidden_references: { scenarios: { id: string; answers: Call[] }[] };
 };
 
@@ -46,10 +51,11 @@ function check(type: string, body: JsonValue) {
 
 const message = (id: string) => vectors.messages.find((v) => v.id === id)!.body;
 
-// Whether the caller may learn the effect of other repositories.
+// Whether the caller may learn the effect of other repositories. A grant on the
+// namespace or the Factory covers the repository.
 const seesEffects = (grants: string[]) =>
-  grants.includes("factory:registry:admin") ||
-  (grants.includes("repository:registry:admin") && grants.includes("factory:registry:gc"));
+  ["repository", "namespace", "factory"].some((scope) => grants.includes(`${scope}:registry:admin`)) &&
+  ["admin", "gc"].some((permission) => grants.includes(`factory:registry:${permission}`));
 
 const gated = ["estimated_reclaimable_bytes", "queued_gc_blobs", "queued_gc_blob_bytes"];
 const hasGated = (body: JsonValue) => gated.some((field) => field in (body as object));
@@ -77,7 +83,21 @@ describe("factory retention vectors", () => {
     }
   });
 
-  it.each(vectors.applies.sequences)("apply $id", ({ calls }) => {
+  // Also that fractions of a second survive.
+  it.each(vectors.selections)("selection $id", ({ rule, tags }) => {
+    check(proto.RetentionRuleSchema.typeName, rule);
+    for (const tag of tags) check(proto.RetentionTagCandidateSchema.typeName, tag);
+  });
+
+  it.each(vectors.applies)("apply snapshot $id", ({ snapshot }) => {
+    check(proto.RetentionRuleSchema.typeName, snapshot.rule);
+    for (const tag of [...snapshot.repository_tags, ...snapshot.tags]) {
+      check(proto.RetentionTagCandidateSchema.typeName, tag);
+    }
+    for (const manifest of snapshot.manifests) check(proto.RetentionManifestCandidateSchema.typeName, manifest);
+  });
+
+  it.each(vectors.applies.flatMap((group) => group.sequences))("apply $id", ({ calls }) => {
     for (const { grants, request, status, type, body } of calls) {
       check(proto.ApplyRetentionRequestSchema.typeName, request);
       check(type, body);

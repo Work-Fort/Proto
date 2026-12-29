@@ -79,6 +79,9 @@ func (RetentionPolicySource) EnumDescriptor() ([]byte, []int) {
 // RetentionRule says which tags are kept. It has two criteria, and a tag that
 // either of them keeps is kept.
 //
+// Times are compared in full, with all fractions of a second that Factory stores,
+// and never rounded. Every updated_at and cutoff here is sent with that precision.
+//
 // If both are 0 there is no criterion. That never means that everything is
 // deleted: such a rule can only be saved with enabled false, as "not configured".
 // With enabled true it is 400 INVALID_ARGUMENT, and so is a preview of it, whatever
@@ -89,13 +92,14 @@ type RetentionRule struct {
 	// manual previews and applies.
 	Enabled bool `protobuf:"varint,1,opt,name=enabled,proto3" json:"enabled,omitempty"`
 	// Keeps this many of the newest tags. All tags of the repository count, also
-	// protected ones, by updated_at with the latest first and then by tag in
-	// ascending byte order. Tags of unknown age come last. 0 turns this criterion
+	// protected ones, by updated_at with the latest first and, only if that is
+	// equal, by tag in ascending byte order. Tags of unknown age come last. 0 turns this criterion
 	// off; it doesn't mean "keep all". A negative one is 400.
 	KeepLastTags int32 `protobuf:"varint,2,opt,name=keep_last_tags,json=keepLastTags,proto3" json:"keep_last_tags,omitempty"`
 	// Keeps tags that were last pointed to a manifest less than this many days of 24
 	// hours ago, and tags of unknown age. 0 turns this criterion off; it doesn't
-	// mean "keep all". A negative one is 400.
+	// mean "keep all". At most 36500, so that the cutoff can always be represented;
+	// a larger or negative one is 400, never cut down or wrapped around.
 	MaxAgeDays    int32 `protobuf:"varint,3,opt,name=max_age_days,json=maxAgeDays,proto3" json:"max_age_days,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1007,7 +1011,8 @@ func (x *PreviewRetentionResponse) GetPreviewToken() string {
 //
 // Factory checks in this order:
 //  1. The caller's access, with the grants of now: 403, or 404 for a caller who
-//     may no longer read the repository.
+//     may not read the repository. Also before a recorded outcome is repeated or
+//     a conflict is told.
 //  2. The fields: 400.
 //  3. The idempotency_key, as in "Creating" in registry.proto. If an apply with
 //     this key succeeded, the same request gets the recorded outcome and nothing
@@ -1017,17 +1022,22 @@ func (x *PreviewRetentionResponse) GetPreviewToken() string {
 //     its key.
 //  4. The preview: 409 STALE_REVISION, with preview_token as the field and without
 //     current_revision, if it has expired or no longer holds. It no longer holds if
-//     either policy revision has changed, a candidate tag points to another
-//     manifest, or a candidate is now protected or needed, such as by a new pin,
-//     immutable tag, other tag, referrer or upload.
+//     - either policy revision has changed;
+//     - a candidate tag that is still there has another digest or updated_at than
+//     in the snapshot, also if it was moved away and back; or
+//     - a candidate that is still there doesn't qualify any more. Factory decides
+//     this anew, by everything in "What qualifies", with the rule and the cutoff
+//     of the snapshot and with the tags, pins, tag policy, referrers and uploads
+//     of now. So a tag that is among the newest keep_last_tags now, because a
+//     newer one was deleted, is a reason to refuse.
 //
-// A refused apply deletes nothing. Make a new preview and let a person decide
-// again; never repeat it with a new token unseen. The last check and the deletion
-// are one step in the order of changes in registry.proto, so an apply can also be
-// 409 GC_IN_PROGRESS.
+// One such candidate refuses the whole apply, and a refused apply deletes nothing.
+// Make a new preview and let a person decide again; never repeat it with a new
+// token unseen. The last check and the deletion are one step in the order of
+// changes in registry.proto, so an apply can also be 409 GC_IN_PROGRESS.
 //
-// A candidate that is already gone from the repository is no reason to refuse: it
-// is skipped.
+// Only a candidate that is gone from the repository is skipped, and is no reason to
+// refuse. What qualifies now but wasn't in the snapshot stays.
 type ApplyRetentionRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. One that Factory didn't issue to this caller for this repository is
