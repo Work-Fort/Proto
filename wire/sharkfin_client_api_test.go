@@ -146,7 +146,7 @@ func TestSharkfinClientBodies(t *testing.T) {
 		{`{` + target + `,"channel_uuid":"u","summary":"s","response":` + answer + `,"note_message_id":7,"note_seq":8}`, &sharkfinv1.AnswerQuestionResponse{}, ""},
 		{`{` + target + `,"item_id":"A","checked":false,"sender_metadata":{"a":"b"}}`, &sharkfinv1.ToggleChecklistItemRequest{}, ""},
 		{`{` + target + `,"channel_uuid":"u","item_id":"A","checked":true,"changed":true,"done":1,"total":2,"completed":true,"checklist_state":[` + item + `],"reply_id":7,"reply_seq":8,"response":` + answer + `}`, &sharkfinv1.ToggleChecklistItemResponse{}, ""},
-		{`{` + file + `,"status":"attached","channel":"c","channel_uuid":"u"}`, &sharkfinv1.AttachmentDetails{}, ""},
+		{`{` + file + `,"status":"attached","channel":"c","channel_uuid":"u"}`, &sharkfinv1.AttachmentDetails{}, "removal"},
 		{`{"channel":"c","question":"q","options":[{"id":"A","label":"l","image":"i","media":"m"}],"multi":true,"checklist":true,"other":true,"for":["f"],"attachment_ids":["a"],"media":"m","other_label":"o","sender_metadata":{"a":"b"},"reply_to":["r"]}`, &sharkfinv1.AskQuestionRequest{}, ""},
 		{`{"id":1,"seq":2,"channel":"c","unreadable_mentions":["m"],` + images + `}`, &sharkfinv1.SendMessageResponse{}, "sent_at body metadata attachments unresolved_mentions"},
 		{`{"format":"legacy"}`, &sharkfinv1.UpdateWebhookRequest{}, ""},

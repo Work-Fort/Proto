@@ -1,0 +1,52 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// The tombstone of an attachment that was removed from its message by a cleanup
+// (storage_prune_api.proto). The message stays: its text, seq and the order of
+// its attachments don't change, and the removed one keeps its place in the list
+// wherever attachments are sent (history, cards, WebSocket events, webhooks).
+//
+// `removal` is set exactly on removed attachments. A removed attachment keeps
+// its id, filename, content_type, size_bytes, width, height and duration_ms, as
+// a record of what was there. Its url and url_expires_at are empty and inline is
+// false. Readers that don't know `removal` can still offer a download, so the
+// server enforces the removal and never relies on what a UI hides. Readers show "[attachment removed]" in its place, and offer no preview, download or
+// share for it, whatever else is set.
+//
+// No call or event makes a new way to the file, also not where Sharkfin signs
+// URLs again for messages that it sends or that a client already has. Access to
+// the message is checked first: who can't read it gets the same answer as for an
+// attachment that isn't removed, and doesn't learn of the removal.
+//   POST /api/v1/attachments/urls and the WebSocket's attachment_urls leave the
+//     ID out of `urls`, and still answer for the others.
+//   GET /api/v1/attachments/{id} answers with status "removed" and `removal`,
+//     to those who may read the message.
+//   POST /api/v1/attachments/{id}/share is refused with 410; GET says active
+//     false and can_share false.
+//   A removed attachment can't be put on a message or card again.
+//
+// Signed URLs that were given out before the removal go straight to the storage
+// and can work until they expire. Removing doesn't recall them, and UIs don't say
+// that it does.
+
+// AttachmentRemovalReason says what removed an attachment. Readers treat a value
+// they don't know as UNSPECIFIED: removed, for an unknown reason.
+enum AttachmentRemovalReason {
+  ATTACHMENT_REMOVAL_REASON_UNSPECIFIED = 0;
+  // Someone ran a cleanup.
+  ATTACHMENT_REMOVAL_REASON_PRUNE = 1;
+  // The retention policy.
+  ATTACHMENT_REMOVAL_REASON_RETENTION = 2;
+}
+
+// AttachmentRemoval marks a removed attachment. It is removed when this is
+// present, also when both fields are unset.
+message AttachmentRemoval {
+  google.protobuf.Timestamp removed_at = 1;
+  AttachmentRemovalReason reason = 2;
+}

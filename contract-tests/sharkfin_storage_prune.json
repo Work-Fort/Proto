@@ -1,0 +1,5797 @@
+{
+  "version": 1,
+  "description": "Contract vectors for attachment storage, prunes, retention and tombstones in Sharkfin. See proto/workfort/sharkfin/v1/storage_prune_api.proto and attachment_removal.proto. `statuses` has the HTTP status of each error code. A server refuses each of `refused_bodies` with INVALID_REQUEST when it reads the request. A number that is no known enum value is not among them, since readers may decode it: the scenario unknown-enum-numbers has those. In `tombstones`, `valid` is whether `body` keeps the rules for removed attachments; `attachments` are the IDs in order and `removed` those with a removal. Each of `scenarios` runs its `steps` in order, once for each of its `stores`, always starting from the store and `callers` as given here: a scenario with two stores needs the same answers from both. The two stores differ only in a DM message that uses the file f1 as well, on a pinned and shared attachment. `file` is the stored file of an attachment. A caller has the channels that they may `read` and `clean` up, and the permissions to clean up Fort-wide, to learn the effect of references from channels that they can't read, and to administer policies. A step has the `response` or the `error` code of its call. Other steps: `share` tries to make a public link, `protect` changes protections, `post` adds a message, `advance` sets the time, `permissions` changes a caller, `collect` runs the collector and names the files that it deletes, and `retention` runs the policies and names the attachments that they remove. Tokens are opaque; here a preview that has a set gets preview-1, preview-2 and so on, and expires after 15 minutes, a page token is after:<last channel_uuid>, and a signed URL is https://files.example/<id> and works for an hour. `max_attachments` is the most that one prune may remove; without it there is no limit.",
+  "statuses": {
+    "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST": 400,
+    "ATTACHMENT_STORAGE_ERROR_CODE_CONFIRMATION_REQUIRED": 400,
+    "ATTACHMENT_STORAGE_ERROR_CODE_PERMISSION_DENIED": 403,
+    "ATTACHMENT_STORAGE_ERROR_CODE_NOT_FOUND": 404,
+    "ATTACHMENT_STORAGE_ERROR_CODE_PREVIEW_STALE": 409,
+    "ATTACHMENT_STORAGE_ERROR_CODE_IDEMPOTENCY_CONFLICT": 409,
+    "ATTACHMENT_STORAGE_ERROR_CODE_REVISION_CONFLICT": 409
+  },
+  "refused_bodies": [
+    {
+      "id": "unknown-filter",
+      "title": "A filter that the reader does not know",
+      "type": "workfort.sharkfin.v1.PreviewAttachmentPruneRequest",
+      "body": {
+        "scope": {
+          "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+        },
+        "filter": {
+          "uploaded_by": "u-1"
+        }
+      }
+    },
+    {
+      "id": "unknown-kind",
+      "title": "A kind that the reader does not know",
+      "type": "workfort.sharkfin.v1.PreviewAttachmentPruneRequest",
+      "body": {
+        "scope": {
+          "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+        },
+        "filter": {
+          "media_kinds": [
+            "ATTACHMENT_MEDIA_KIND_FUTURE"
+          ]
+        }
+      }
+    },
+    {
+      "id": "unknown-scope",
+      "title": "A scope that the reader does not know",
+      "type": "workfort.sharkfin.v1.PreviewAttachmentPruneRequest",
+      "body": {
+        "scope": {
+          "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FUTURE"
+        }
+      }
+    },
+    {
+      "id": "channel-name",
+      "title": "The channel by name",
+      "type": "workfort.sharkfin.v1.PreviewAttachmentPruneRequest",
+      "body": {
+        "scope": {
+          "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+          "channel": "general"
+        }
+      }
+    },
+    {
+      "id": "execute-scope",
+      "title": "Execute takes no scope of its own",
+      "type": "workfort.sharkfin.v1.ExecuteAttachmentPruneRequest",
+      "body": {
+        "preview_token": "preview-1",
+        "confirm": true,
+        "idempotency_key": "k1",
+        "scope": {
+          "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+        }
+      }
+    },
+    {
+      "id": "unknown-mode",
+      "title": "A mode that the reader does not know",
+      "type": "workfort.sharkfin.v1.UpdateAttachmentRetentionPolicyRequest",
+      "body": {
+        "scope": {
+          "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+        },
+        "mode": "ATTACHMENT_RETENTION_MODE_FUTURE",
+        "expected_revision": "0"
+      }
+    }
+  ],
+  "tombstones": [
+    {
+      "id": "history",
+      "title": "A removed attachment between two others",
+      "type": "workfort.sharkfin.v1.ChannelMessage",
+      "valid": true,
+      "attachments": [
+        "a1",
+        "a2",
+        "a3"
+      ],
+      "removed": [
+        "a2"
+      ],
+      "body": {
+        "id": "101",
+        "seq": "1",
+        "channel": "general",
+        "body": "Trailer and notes",
+        "attachments": [
+          {
+            "id": "a1",
+            "filename": "trailer.mp4",
+            "content_type": "video/mp4",
+            "size_bytes": "1000",
+            "inline": true,
+            "url": "https://files.example/a1",
+            "url_expires_at": "2026-12-29T07:00:00Z"
+          },
+          {
+            "id": "a2",
+            "filename": "notes.pdf",
+            "content_type": "application/pdf",
+            "size_bytes": "200",
+            "removal": {
+              "removed_at": "2026-12-29T06:00:00Z",
+              "reason": "ATTACHMENT_REMOVAL_REASON_PRUNE"
+            }
+          },
+          {
+            "id": "a3",
+            "filename": "cover.png",
+            "content_type": "image/png",
+            "size_bytes": "50",
+            "inline": true,
+            "url": "https://files.example/a3",
+            "url_expires_at": "2026-12-29T07:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "event",
+      "title": "message.new",
+      "type": "workfort.sharkfin.v1.NewMessage",
+      "valid": true,
+      "attachments": [
+        "a1",
+        "a2"
+      ],
+      "removed": [
+        "a1"
+      ],
+      "body": {
+        "id": "101",
+        "seq": "1",
+        "channel": "general",
+        "channel_uuid": "11111111-1111-4111-8111-111111111111",
+        "body": "Trailer and notes",
+        "attachments": [
+          {
+            "id": "a1",
+            "filename": "trailer.mp4",
+            "content_type": "video/mp4",
+            "size_bytes": "1000",
+            "removal": {
+              "removed_at": "2026-12-29T06:00:00Z",
+              "reason": "ATTACHMENT_REMOVAL_REASON_PRUNE"
+            }
+          },
+          {
+            "id": "a2",
+            "filename": "notes.pdf",
+            "content_type": "application/pdf",
+            "size_bytes": "200",
+            "url": "https://files.example/a2",
+            "url_expires_at": "2026-12-29T07:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "card",
+      "title": "Files of a card",
+      "type": "workfort.sharkfin.v1.CardRevision",
+      "valid": true,
+      "attachments": [
+        "a3"
+      ],
+      "removed": [
+        "a3"
+      ],
+      "body": {
+        "message_id": "101",
+        "seq": "1",
+        "channel": "general",
+        "revision": 1,
+        "attachments": [
+          {
+            "id": "a3",
+            "filename": "cover.png",
+            "content_type": "image/png",
+            "size_bytes": "50",
+            "removal": {
+              "removed_at": "2026-12-29T06:00:00Z",
+              "reason": "ATTACHMENT_REMOVAL_REASON_PRUNE"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "webhook",
+      "title": "message.posted has briefs",
+      "type": "workfort.sharkfin.v1.MessagePosted",
+      "valid": true,
+      "attachments": [
+        "a1",
+        "a2"
+      ],
+      "removed": [
+        "a2"
+      ],
+      "body": {
+        "message_id": "101",
+        "seq": "1",
+        "channel": "general",
+        "body": "Trailer and notes",
+        "attachments": [
+          {
+            "id": "a1",
+            "filename": "trailer.mp4",
+            "content_type": "video/mp4",
+            "size_bytes": "1000"
+          },
+          {
+            "id": "a2",
+            "filename": "notes.pdf",
+            "content_type": "application/pdf",
+            "size_bytes": "200",
+            "removal": {
+              "removed_at": "2026-12-29T06:00:00Z",
+              "reason": "ATTACHMENT_REMOVAL_REASON_PRUNE"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "details",
+      "title": "A removed attachment on its own",
+      "type": "workfort.sharkfin.v1.AttachmentDetails",
+      "valid": true,
+      "attachments": [
+        "a2"
+      ],
+      "removed": [
+        "a2"
+      ],
+      "body": {
+        "id": "a2",
+        "filename": "notes.pdf",
+        "content_type": "application/pdf",
+        "size_bytes": "200",
+        "removal": {
+          "removed_at": "2026-12-29T06:00:00Z",
+          "reason": "ATTACHMENT_REMOVAL_REASON_PRUNE"
+        },
+        "status": "removed",
+        "channel": "general",
+        "channel_uuid": "11111111-1111-4111-8111-111111111111"
+      }
+    },
+    {
+      "id": "video-metadata",
+      "title": "Size on screen and duration stay",
+      "type": "workfort.sharkfin.v1.Attachment",
+      "valid": true,
+      "attachments": [
+        "a1"
+      ],
+      "removed": [
+        "a1"
+      ],
+      "body": {
+        "id": "a1",
+        "filename": "trailer.mp4",
+        "content_type": "video/mp4",
+        "size_bytes": "1000",
+        "removal": {
+          "removed_at": "2026-12-29T06:00:00Z",
+          "reason": "ATTACHMENT_REMOVAL_REASON_PRUNE"
+        },
+        "width": 1920,
+        "height": 1080,
+        "duration_ms": "9000"
+      }
+    },
+    {
+      "id": "empty-removal",
+      "title": "Present without a time or reason is still removed",
+      "type": "workfort.sharkfin.v1.Attachment",
+      "valid": true,
+      "attachments": [
+        "a1"
+      ],
+      "removed": [
+        "a1"
+      ],
+      "body": {
+        "id": "a1",
+        "filename": "trailer.mp4",
+        "content_type": "video/mp4",
+        "size_bytes": "1000",
+        "removal": {}
+      }
+    },
+    {
+      "id": "url",
+      "title": "A removed attachment with a URL",
+      "type": "workfort.sharkfin.v1.Attachment",
+      "valid": false,
+      "attachments": [
+        "a1"
+      ],
+      "removed": [
+        "a1"
+      ],
+      "body": {
+        "id": "a1",
+        "filename": "trailer.mp4",
+        "content_type": "video/mp4",
+        "size_bytes": "1000",
+        "removal": {
+          "removed_at": "2026-12-29T06:00:00Z",
+          "reason": "ATTACHMENT_REMOVAL_REASON_PRUNE"
+        },
+        "url": "https://files.example/a1"
+      }
+    },
+    {
+      "id": "url-expiry",
+      "title": "A removed attachment with the expiry of a URL",
+      "type": "workfort.sharkfin.v1.Attachment",
+      "valid": false,
+      "attachments": [
+        "a1"
+      ],
+      "removed": [
+        "a1"
+      ],
+      "body": {
+        "id": "a1",
+        "filename": "trailer.mp4",
+        "content_type": "video/mp4",
+        "size_bytes": "1000",
+        "removal": {
+          "removed_at": "2026-12-29T06:00:00Z",
+          "reason": "ATTACHMENT_REMOVAL_REASON_PRUNE"
+        },
+        "url_expires_at": "2026-12-29T07:00:00Z"
+      }
+    },
+    {
+      "id": "inline",
+      "title": "A removed attachment that says to show it",
+      "type": "workfort.sharkfin.v1.ChannelMessage",
+      "valid": false,
+      "attachments": [
+        "a1"
+      ],
+      "removed": [
+        "a1"
+      ],
+      "body": {
+        "id": "101",
+        "attachments": [
+          {
+            "id": "a1",
+            "filename": "trailer.mp4",
+            "content_type": "video/mp4",
+            "size_bytes": "1000",
+            "removal": {
+              "removed_at": "2026-12-29T06:00:00Z",
+              "reason": "ATTACHMENT_REMOVAL_REASON_PRUNE"
+            },
+            "inline": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "status-attached",
+      "title": "Status and removal disagree",
+      "type": "workfort.sharkfin.v1.AttachmentDetails",
+      "valid": false,
+      "attachments": [
+        "a2"
+      ],
+      "removed": [
+        "a2"
+      ],
+      "body": {
+        "id": "a2",
+        "filename": "notes.pdf",
+        "content_type": "application/pdf",
+        "size_bytes": "200",
+        "removal": {
+          "removed_at": "2026-12-29T06:00:00Z",
+          "reason": "ATTACHMENT_REMOVAL_REASON_PRUNE"
+        },
+        "status": "attached"
+      }
+    },
+    {
+      "id": "status-removed",
+      "title": "Status removed without removal",
+      "type": "workfort.sharkfin.v1.AttachmentDetails",
+      "valid": false,
+      "attachments": [
+        "a2"
+      ],
+      "removed": [],
+      "body": {
+        "id": "a2",
+        "filename": "notes.pdf",
+        "content_type": "application/pdf",
+        "size_bytes": "200",
+        "status": "removed"
+      }
+    }
+  ],
+  "callers": {
+    "admin": {
+      "read": [
+        "11111111-1111-4111-8111-111111111111",
+        "22222222-2222-4222-8222-222222222222",
+        "33333333-3333-4333-8333-333333333333"
+      ],
+      "clean": [
+        "11111111-1111-4111-8111-111111111111",
+        "22222222-2222-4222-8222-222222222222",
+        "33333333-3333-4333-8333-333333333333"
+      ],
+      "clean_fort": true,
+      "see_reference_effects": true,
+      "policy_admin": true
+    },
+    "maintainer": {
+      "read": [
+        "11111111-1111-4111-8111-111111111111",
+        "22222222-2222-4222-8222-222222222222"
+      ],
+      "clean": [
+        "11111111-1111-4111-8111-111111111111",
+        "22222222-2222-4222-8222-222222222222"
+      ],
+      "clean_fort": true,
+      "see_reference_effects": false,
+      "policy_admin": false
+    },
+    "cleaner": {
+      "read": [
+        "11111111-1111-4111-8111-111111111111",
+        "22222222-2222-4222-8222-222222222222"
+      ],
+      "clean": [
+        "11111111-1111-4111-8111-111111111111"
+      ],
+      "clean_fort": false,
+      "see_reference_effects": true,
+      "policy_admin": false
+    },
+    "member": {
+      "read": [
+        "11111111-1111-4111-8111-111111111111"
+      ],
+      "clean": [],
+      "clean_fort": false,
+      "see_reference_effects": false,
+      "policy_admin": false
+    }
+  },
+  "stores": {
+    "base": {
+      "channels": [
+        {
+          "uuid": "11111111-1111-4111-8111-111111111111",
+          "name": "general",
+          "type": "channel"
+        },
+        {
+          "uuid": "22222222-2222-4222-8222-222222222222",
+          "name": "media",
+          "type": "channel"
+        },
+        {
+          "uuid": "33333333-3333-4333-8333-333333333333",
+          "name": "dm-1",
+          "type": "dm"
+        }
+      ],
+      "messages": [
+        {
+          "id": "101",
+          "seq": "1",
+          "channel_uuid": "11111111-1111-4111-8111-111111111111",
+          "body": "Trailer and notes",
+          "attachments": [
+            {
+              "id": "a1",
+              "filename": "trailer.mp4",
+              "content_type": "video/mp4",
+              "media_kind": "ATTACHMENT_MEDIA_KIND_VIDEO",
+              "file": "f1",
+              "size_bytes": "1000",
+              "attached_at": "2026-01-01T00:00:00Z"
+            },
+            {
+              "id": "a2",
+              "filename": "notes.pdf",
+              "content_type": "application/pdf",
+              "media_kind": "ATTACHMENT_MEDIA_KIND_DOCUMENT",
+              "file": "f2",
+              "size_bytes": "200",
+              "attached_at": "2026-01-01T00:00:00Z"
+            },
+            {
+              "id": "a3",
+              "filename": "cover.png",
+              "content_type": "image/png",
+              "media_kind": "ATTACHMENT_MEDIA_KIND_IMAGE",
+              "file": "f3",
+              "size_bytes": "50",
+              "attached_at": "2026-01-01T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "102",
+          "seq": "2",
+          "channel_uuid": "11111111-1111-4111-8111-111111111111",
+          "body": "New build",
+          "attachments": [
+            {
+              "id": "a4",
+              "filename": "app.apk",
+              "content_type": "application/octet-stream",
+              "media_kind": "ATTACHMENT_MEDIA_KIND_ARCHIVE",
+              "file": "f4",
+              "size_bytes": "3000",
+              "attached_at": "2026-06-01T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "103",
+          "seq": "1",
+          "channel_uuid": "22222222-2222-4222-8222-222222222222",
+          "body": "Cover again",
+          "attachments": [
+            {
+              "id": "a5",
+              "filename": "cover.png",
+              "content_type": "image/png",
+              "media_kind": "ATTACHMENT_MEDIA_KIND_IMAGE",
+              "file": "f3",
+              "size_bytes": "50",
+              "attached_at": "2026-06-01T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "104",
+          "seq": "1",
+          "channel_uuid": "33333333-3333-4333-8333-333333333333",
+          "body": "For you",
+          "attachments": [
+            {
+              "id": "a6",
+              "filename": "photo.jpg",
+              "content_type": "image/jpeg",
+              "media_kind": "ATTACHMENT_MEDIA_KIND_IMAGE",
+              "file": "f6",
+              "size_bytes": "70",
+              "attached_at": "2026-01-01T00:00:00Z"
+            }
+          ]
+        }
+      ],
+      "pending": [
+        {
+          "id": "p1",
+          "file": "f8",
+          "size_bytes": "500",
+          "channel_uuid": "11111111-1111-4111-8111-111111111111"
+        }
+      ]
+    },
+    "hidden_reference": {
+      "channels": [
+        {
+          "uuid": "11111111-1111-4111-8111-111111111111",
+          "name": "general",
+          "type": "channel"
+        },
+        {
+          "uuid": "22222222-2222-4222-8222-222222222222",
+          "name": "media",
+          "type": "channel"
+        },
+        {
+          "uuid": "33333333-3333-4333-8333-333333333333",
+          "name": "dm-1",
+          "type": "dm"
+        }
+      ],
+      "messages": [
+        {
+          "id": "101",
+          "seq": "1",
+          "channel_uuid": "11111111-1111-4111-8111-111111111111",
+          "body": "Trailer and notes",
+          "attachments": [
+            {
+              "id": "a1",
+              "filename": "trailer.mp4",
+              "content_type": "video/mp4",
+              "media_kind": "ATTACHMENT_MEDIA_KIND_VIDEO",
+              "file": "f1",
+              "size_bytes": "1000",
+              "attached_at": "2026-01-01T00:00:00Z"
+            },
+            {
+              "id": "a2",
+              "filename": "notes.pdf",
+              "content_type": "application/pdf",
+              "media_kind": "ATTACHMENT_MEDIA_KIND_DOCUMENT",
+              "file": "f2",
+              "size_bytes": "200",
+              "attached_at": "2026-01-01T00:00:00Z"
+            },
+            {
+              "id": "a3",
+              "filename": "cover.png",
+              "content_type": "image/png",
+              "media_kind": "ATTACHMENT_MEDIA_KIND_IMAGE",
+              "file": "f3",
+              "size_bytes": "50",
+              "attached_at": "2026-01-01T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "102",
+          "seq": "2",
+          "channel_uuid": "11111111-1111-4111-8111-111111111111",
+          "body": "New build",
+          "attachments": [
+            {
+              "id": "a4",
+              "filename": "app.apk",
+              "content_type": "application/octet-stream",
+              "media_kind": "ATTACHMENT_MEDIA_KIND_ARCHIVE",
+              "file": "f4",
+              "size_bytes": "3000",
+              "attached_at": "2026-06-01T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "103",
+          "seq": "1",
+          "channel_uuid": "22222222-2222-4222-8222-222222222222",
+          "body": "Cover again",
+          "attachments": [
+            {
+              "id": "a5",
+              "filename": "cover.png",
+              "content_type": "image/png",
+              "media_kind": "ATTACHMENT_MEDIA_KIND_IMAGE",
+              "file": "f3",
+              "size_bytes": "50",
+              "attached_at": "2026-06-01T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "104",
+          "seq": "1",
+          "channel_uuid": "33333333-3333-4333-8333-333333333333",
+          "body": "For you",
+          "attachments": [
+            {
+              "id": "a6",
+              "filename": "photo.jpg",
+              "content_type": "image/jpeg",
+              "media_kind": "ATTACHMENT_MEDIA_KIND_IMAGE",
+              "file": "f6",
+              "size_bytes": "70",
+              "attached_at": "2026-01-01T00:00:00Z"
+            }
+          ]
+        },
+        {
+          "id": "105",
+          "seq": "2",
+          "channel_uuid": "33333333-3333-4333-8333-333333333333",
+          "body": "Keep this",
+          "attachments": [
+            {
+              "id": "a7",
+              "filename": "trailer.mp4",
+              "content_type": "video/mp4",
+              "media_kind": "ATTACHMENT_MEDIA_KIND_VIDEO",
+              "file": "f1",
+              "size_bytes": "1000",
+              "attached_at": "2026-01-01T00:00:00Z",
+              "pinned": true,
+              "shared": true
+            }
+          ]
+        }
+      ],
+      "pending": [
+        {
+          "id": "p1",
+          "file": "f8",
+          "size_bytes": "500",
+          "channel_uuid": "11111111-1111-4111-8111-111111111111"
+        }
+      ]
+    }
+  },
+  "scenarios": [
+    {
+      "id": "list-restricted",
+      "title": "Unreadable channels are left out before counting and paging, without a sign; pending uploads never count",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base",
+        "hidden_reference"
+      ],
+      "steps": [
+        {
+          "op": "list",
+          "caller": "maintainer",
+          "request": {},
+          "response": {
+            "channels": [
+              {
+                "channel_uuid": "11111111-1111-4111-8111-111111111111",
+                "channel": "general",
+                "channel_type": "channel",
+                "attachment_count": "4",
+                "live_bytes": "4250",
+                "oldest_attached_at": "2026-01-01T00:00:00Z",
+                "newest_attached_at": "2026-06-01T00:00:00Z",
+                "media_kinds": [
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_ARCHIVE",
+                    "attachment_count": "1",
+                    "live_bytes": "3000",
+                    "oldest_attached_at": "2026-06-01T00:00:00Z",
+                    "newest_attached_at": "2026-06-01T00:00:00Z"
+                  },
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_VIDEO",
+                    "attachment_count": "1",
+                    "live_bytes": "1000",
+                    "oldest_attached_at": "2026-01-01T00:00:00Z",
+                    "newest_attached_at": "2026-01-01T00:00:00Z"
+                  },
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_DOCUMENT",
+                    "attachment_count": "1",
+                    "live_bytes": "200",
+                    "oldest_attached_at": "2026-01-01T00:00:00Z",
+                    "newest_attached_at": "2026-01-01T00:00:00Z"
+                  },
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_IMAGE",
+                    "attachment_count": "1",
+                    "live_bytes": "50",
+                    "oldest_attached_at": "2026-01-01T00:00:00Z",
+                    "newest_attached_at": "2026-01-01T00:00:00Z"
+                  }
+                ],
+                "can_prune": true
+              },
+              {
+                "channel_uuid": "22222222-2222-4222-8222-222222222222",
+                "channel": "media",
+                "channel_type": "channel",
+                "attachment_count": "1",
+                "live_bytes": "50",
+                "oldest_attached_at": "2026-06-01T00:00:00Z",
+                "newest_attached_at": "2026-06-01T00:00:00Z",
+                "media_kinds": [
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_IMAGE",
+                    "attachment_count": "1",
+                    "live_bytes": "50",
+                    "oldest_attached_at": "2026-06-01T00:00:00Z",
+                    "newest_attached_at": "2026-06-01T00:00:00Z"
+                  }
+                ],
+                "can_prune": true
+              }
+            ]
+          }
+        },
+        {
+          "op": "list",
+          "caller": "maintainer",
+          "request": {
+            "page_size": 2
+          },
+          "response": {
+            "channels": [
+              {
+                "channel_uuid": "11111111-1111-4111-8111-111111111111",
+                "channel": "general",
+                "channel_type": "channel",
+                "attachment_count": "4",
+                "live_bytes": "4250",
+                "oldest_attached_at": "2026-01-01T00:00:00Z",
+                "newest_attached_at": "2026-06-01T00:00:00Z",
+                "media_kinds": [
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_ARCHIVE",
+                    "attachment_count": "1",
+                    "live_bytes": "3000",
+                    "oldest_attached_at": "2026-06-01T00:00:00Z",
+                    "newest_attached_at": "2026-06-01T00:00:00Z"
+                  },
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_VIDEO",
+                    "attachment_count": "1",
+                    "live_bytes": "1000",
+                    "oldest_attached_at": "2026-01-01T00:00:00Z",
+                    "newest_attached_at": "2026-01-01T00:00:00Z"
+                  },
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_DOCUMENT",
+                    "attachment_count": "1",
+                    "live_bytes": "200",
+                    "oldest_attached_at": "2026-01-01T00:00:00Z",
+                    "newest_attached_at": "2026-01-01T00:00:00Z"
+                  },
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_IMAGE",
+                    "attachment_count": "1",
+                    "live_bytes": "50",
+                    "oldest_attached_at": "2026-01-01T00:00:00Z",
+                    "newest_attached_at": "2026-01-01T00:00:00Z"
+                  }
+                ],
+                "can_prune": true
+              },
+              {
+                "channel_uuid": "22222222-2222-4222-8222-222222222222",
+                "channel": "media",
+                "channel_type": "channel",
+                "attachment_count": "1",
+                "live_bytes": "50",
+                "oldest_attached_at": "2026-06-01T00:00:00Z",
+                "newest_attached_at": "2026-06-01T00:00:00Z",
+                "media_kinds": [
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_IMAGE",
+                    "attachment_count": "1",
+                    "live_bytes": "50",
+                    "oldest_attached_at": "2026-06-01T00:00:00Z",
+                    "newest_attached_at": "2026-06-01T00:00:00Z"
+                  }
+                ],
+                "can_prune": true
+              }
+            ]
+          }
+        },
+        {
+          "op": "list",
+          "caller": "maintainer",
+          "request": {
+            "page_size": 1
+          },
+          "response": {
+            "channels": [
+              {
+                "channel_uuid": "11111111-1111-4111-8111-111111111111",
+                "channel": "general",
+                "channel_type": "channel",
+                "attachment_count": "4",
+                "live_bytes": "4250",
+                "oldest_attached_at": "2026-01-01T00:00:00Z",
+                "newest_attached_at": "2026-06-01T00:00:00Z",
+                "media_kinds": [
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_ARCHIVE",
+                    "attachment_count": "1",
+                    "live_bytes": "3000",
+                    "oldest_attached_at": "2026-06-01T00:00:00Z",
+                    "newest_attached_at": "2026-06-01T00:00:00Z"
+                  },
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_VIDEO",
+                    "attachment_count": "1",
+                    "live_bytes": "1000",
+                    "oldest_attached_at": "2026-01-01T00:00:00Z",
+                    "newest_attached_at": "2026-01-01T00:00:00Z"
+                  },
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_DOCUMENT",
+                    "attachment_count": "1",
+                    "live_bytes": "200",
+                    "oldest_attached_at": "2026-01-01T00:00:00Z",
+                    "newest_attached_at": "2026-01-01T00:00:00Z"
+                  },
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_IMAGE",
+                    "attachment_count": "1",
+                    "live_bytes": "50",
+                    "oldest_attached_at": "2026-01-01T00:00:00Z",
+                    "newest_attached_at": "2026-01-01T00:00:00Z"
+                  }
+                ],
+                "can_prune": true
+              }
+            ],
+            "next_page_token": "after:11111111-1111-4111-8111-111111111111"
+          }
+        },
+        {
+          "op": "list",
+          "caller": "maintainer",
+          "request": {
+            "page_size": 1,
+            "page_token": "after:11111111-1111-4111-8111-111111111111"
+          },
+          "response": {
+            "channels": [
+              {
+                "channel_uuid": "22222222-2222-4222-8222-222222222222",
+                "channel": "media",
+                "channel_type": "channel",
+                "attachment_count": "1",
+                "live_bytes": "50",
+                "oldest_attached_at": "2026-06-01T00:00:00Z",
+                "newest_attached_at": "2026-06-01T00:00:00Z",
+                "media_kinds": [
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_IMAGE",
+                    "attachment_count": "1",
+                    "live_bytes": "50",
+                    "oldest_attached_at": "2026-06-01T00:00:00Z",
+                    "newest_attached_at": "2026-06-01T00:00:00Z"
+                  }
+                ],
+                "can_prune": true
+              }
+            ]
+          }
+        },
+        {
+          "op": "list",
+          "caller": "maintainer",
+          "request": {
+            "channel_uuid": "33333333-3333-4333-8333-333333333333"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_NOT_FOUND"
+        },
+        {
+          "op": "list",
+          "caller": "maintainer",
+          "request": {
+            "channel_uuid": "none"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_NOT_FOUND"
+        },
+        {
+          "op": "list",
+          "caller": "maintainer",
+          "request": {
+            "media_kinds": [
+              "ATTACHMENT_MEDIA_KIND_AUDIO"
+            ]
+          },
+          "response": {}
+        },
+        {
+          "op": "list",
+          "caller": "member",
+          "request": {},
+          "response": {
+            "channels": [
+              {
+                "channel_uuid": "11111111-1111-4111-8111-111111111111",
+                "channel": "general",
+                "channel_type": "channel",
+                "attachment_count": "4",
+                "live_bytes": "4250",
+                "oldest_attached_at": "2026-01-01T00:00:00Z",
+                "newest_attached_at": "2026-06-01T00:00:00Z",
+                "media_kinds": [
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_ARCHIVE",
+                    "attachment_count": "1",
+                    "live_bytes": "3000",
+                    "oldest_attached_at": "2026-06-01T00:00:00Z",
+                    "newest_attached_at": "2026-06-01T00:00:00Z"
+                  },
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_VIDEO",
+                    "attachment_count": "1",
+                    "live_bytes": "1000",
+                    "oldest_attached_at": "2026-01-01T00:00:00Z",
+                    "newest_attached_at": "2026-01-01T00:00:00Z"
+                  },
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_DOCUMENT",
+                    "attachment_count": "1",
+                    "live_bytes": "200",
+                    "oldest_attached_at": "2026-01-01T00:00:00Z",
+                    "newest_attached_at": "2026-01-01T00:00:00Z"
+                  },
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_IMAGE",
+                    "attachment_count": "1",
+                    "live_bytes": "50",
+                    "oldest_attached_at": "2026-01-01T00:00:00Z",
+                    "newest_attached_at": "2026-01-01T00:00:00Z"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "list",
+          "caller": "cleaner",
+          "request": {
+            "channel_uuid": "22222222-2222-4222-8222-222222222222"
+          },
+          "response": {
+            "channels": [
+              {
+                "channel_uuid": "22222222-2222-4222-8222-222222222222",
+                "channel": "media",
+                "channel_type": "channel",
+                "attachment_count": "1",
+                "live_bytes": "50",
+                "oldest_attached_at": "2026-06-01T00:00:00Z",
+                "newest_attached_at": "2026-06-01T00:00:00Z",
+                "media_kinds": [
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_IMAGE",
+                    "attachment_count": "1",
+                    "live_bytes": "50",
+                    "oldest_attached_at": "2026-06-01T00:00:00Z",
+                    "newest_attached_at": "2026-06-01T00:00:00Z"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "list-full",
+      "title": "A caller who can read the DM sees it",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "list",
+          "caller": "admin",
+          "request": {},
+          "response": {
+            "channels": [
+              {
+                "channel_uuid": "11111111-1111-4111-8111-111111111111",
+                "channel": "general",
+                "channel_type": "channel",
+                "attachment_count": "4",
+                "live_bytes": "4250",
+                "oldest_attached_at": "2026-01-01T00:00:00Z",
+                "newest_attached_at": "2026-06-01T00:00:00Z",
+                "media_kinds": [
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_ARCHIVE",
+                    "attachment_count": "1",
+                    "live_bytes": "3000",
+                    "oldest_attached_at": "2026-06-01T00:00:00Z",
+                    "newest_attached_at": "2026-06-01T00:00:00Z"
+                  },
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_VIDEO",
+                    "attachment_count": "1",
+                    "live_bytes": "1000",
+                    "oldest_attached_at": "2026-01-01T00:00:00Z",
+                    "newest_attached_at": "2026-01-01T00:00:00Z"
+                  },
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_DOCUMENT",
+                    "attachment_count": "1",
+                    "live_bytes": "200",
+                    "oldest_attached_at": "2026-01-01T00:00:00Z",
+                    "newest_attached_at": "2026-01-01T00:00:00Z"
+                  },
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_IMAGE",
+                    "attachment_count": "1",
+                    "live_bytes": "50",
+                    "oldest_attached_at": "2026-01-01T00:00:00Z",
+                    "newest_attached_at": "2026-01-01T00:00:00Z"
+                  }
+                ],
+                "can_prune": true
+              },
+              {
+                "channel_uuid": "33333333-3333-4333-8333-333333333333",
+                "channel": "dm-1",
+                "channel_type": "dm",
+                "attachment_count": "1",
+                "live_bytes": "70",
+                "oldest_attached_at": "2026-01-01T00:00:00Z",
+                "newest_attached_at": "2026-01-01T00:00:00Z",
+                "media_kinds": [
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_IMAGE",
+                    "attachment_count": "1",
+                    "live_bytes": "70",
+                    "oldest_attached_at": "2026-01-01T00:00:00Z",
+                    "newest_attached_at": "2026-01-01T00:00:00Z"
+                  }
+                ],
+                "can_prune": true
+              },
+              {
+                "channel_uuid": "22222222-2222-4222-8222-222222222222",
+                "channel": "media",
+                "channel_type": "channel",
+                "attachment_count": "1",
+                "live_bytes": "50",
+                "oldest_attached_at": "2026-06-01T00:00:00Z",
+                "newest_attached_at": "2026-06-01T00:00:00Z",
+                "media_kinds": [
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_IMAGE",
+                    "attachment_count": "1",
+                    "live_bytes": "50",
+                    "oldest_attached_at": "2026-06-01T00:00:00Z",
+                    "newest_attached_at": "2026-06-01T00:00:00Z"
+                  }
+                ],
+                "can_prune": true
+              }
+            ]
+          }
+        },
+        {
+          "op": "list",
+          "caller": "admin",
+          "request": {
+            "media_kinds": [
+              "ATTACHMENT_MEDIA_KIND_IMAGE"
+            ]
+          },
+          "response": {
+            "channels": [
+              {
+                "channel_uuid": "33333333-3333-4333-8333-333333333333",
+                "channel": "dm-1",
+                "channel_type": "dm",
+                "attachment_count": "1",
+                "live_bytes": "70",
+                "oldest_attached_at": "2026-01-01T00:00:00Z",
+                "newest_attached_at": "2026-01-01T00:00:00Z",
+                "media_kinds": [
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_IMAGE",
+                    "attachment_count": "1",
+                    "live_bytes": "70",
+                    "oldest_attached_at": "2026-01-01T00:00:00Z",
+                    "newest_attached_at": "2026-01-01T00:00:00Z"
+                  }
+                ],
+                "can_prune": true
+              },
+              {
+                "channel_uuid": "11111111-1111-4111-8111-111111111111",
+                "channel": "general",
+                "channel_type": "channel",
+                "attachment_count": "1",
+                "live_bytes": "50",
+                "oldest_attached_at": "2026-01-01T00:00:00Z",
+                "newest_attached_at": "2026-01-01T00:00:00Z",
+                "media_kinds": [
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_IMAGE",
+                    "attachment_count": "1",
+                    "live_bytes": "50",
+                    "oldest_attached_at": "2026-01-01T00:00:00Z",
+                    "newest_attached_at": "2026-01-01T00:00:00Z"
+                  }
+                ],
+                "can_prune": true
+              },
+              {
+                "channel_uuid": "22222222-2222-4222-8222-222222222222",
+                "channel": "media",
+                "channel_type": "channel",
+                "attachment_count": "1",
+                "live_bytes": "50",
+                "oldest_attached_at": "2026-06-01T00:00:00Z",
+                "newest_attached_at": "2026-06-01T00:00:00Z",
+                "media_kinds": [
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_IMAGE",
+                    "attachment_count": "1",
+                    "live_bytes": "50",
+                    "oldest_attached_at": "2026-06-01T00:00:00Z",
+                    "newest_attached_at": "2026-06-01T00:00:00Z"
+                  }
+                ],
+                "can_prune": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "list-full-hidden",
+      "title": "The same caller with the other store",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "hidden_reference"
+      ],
+      "steps": [
+        {
+          "op": "list",
+          "caller": "admin",
+          "request": {},
+          "response": {
+            "channels": [
+              {
+                "channel_uuid": "11111111-1111-4111-8111-111111111111",
+                "channel": "general",
+                "channel_type": "channel",
+                "attachment_count": "4",
+                "live_bytes": "4250",
+                "oldest_attached_at": "2026-01-01T00:00:00Z",
+                "newest_attached_at": "2026-06-01T00:00:00Z",
+                "media_kinds": [
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_ARCHIVE",
+                    "attachment_count": "1",
+                    "live_bytes": "3000",
+                    "oldest_attached_at": "2026-06-01T00:00:00Z",
+                    "newest_attached_at": "2026-06-01T00:00:00Z"
+                  },
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_VIDEO",
+                    "attachment_count": "1",
+                    "live_bytes": "1000",
+                    "oldest_attached_at": "2026-01-01T00:00:00Z",
+                    "newest_attached_at": "2026-01-01T00:00:00Z"
+                  },
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_DOCUMENT",
+                    "attachment_count": "1",
+                    "live_bytes": "200",
+                    "oldest_attached_at": "2026-01-01T00:00:00Z",
+                    "newest_attached_at": "2026-01-01T00:00:00Z"
+                  },
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_IMAGE",
+                    "attachment_count": "1",
+                    "live_bytes": "50",
+                    "oldest_attached_at": "2026-01-01T00:00:00Z",
+                    "newest_attached_at": "2026-01-01T00:00:00Z"
+                  }
+                ],
+                "can_prune": true
+              },
+              {
+                "channel_uuid": "33333333-3333-4333-8333-333333333333",
+                "channel": "dm-1",
+                "channel_type": "dm",
+                "attachment_count": "2",
+                "live_bytes": "1070",
+                "oldest_attached_at": "2026-01-01T00:00:00Z",
+                "newest_attached_at": "2026-01-01T00:00:00Z",
+                "media_kinds": [
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_VIDEO",
+                    "attachment_count": "1",
+                    "live_bytes": "1000",
+                    "oldest_attached_at": "2026-01-01T00:00:00Z",
+                    "newest_attached_at": "2026-01-01T00:00:00Z"
+                  },
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_IMAGE",
+                    "attachment_count": "1",
+                    "live_bytes": "70",
+                    "oldest_attached_at": "2026-01-01T00:00:00Z",
+                    "newest_attached_at": "2026-01-01T00:00:00Z"
+                  }
+                ],
+                "can_prune": true
+              },
+              {
+                "channel_uuid": "22222222-2222-4222-8222-222222222222",
+                "channel": "media",
+                "channel_type": "channel",
+                "attachment_count": "1",
+                "live_bytes": "50",
+                "oldest_attached_at": "2026-06-01T00:00:00Z",
+                "newest_attached_at": "2026-06-01T00:00:00Z",
+                "media_kinds": [
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_IMAGE",
+                    "attachment_count": "1",
+                    "live_bytes": "50",
+                    "oldest_attached_at": "2026-06-01T00:00:00Z",
+                    "newest_attached_at": "2026-06-01T00:00:00Z"
+                  }
+                ],
+                "can_prune": true
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "list-invalid",
+      "title": "Bad queries",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "list",
+          "caller": "admin",
+          "request": {
+            "page_size": -1
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "list",
+          "caller": "admin",
+          "request": {
+            "media_kinds": [
+              "ATTACHMENT_MEDIA_KIND_UNSPECIFIED"
+            ]
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "list",
+          "caller": "admin",
+          "request": {
+            "page_token": "bogus"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        }
+      ]
+    },
+    {
+      "id": "unknown-enum-numbers",
+      "title": "Enum numbers that nobody knows decode, and are refused when the request is checked, also next to known values",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "list",
+          "caller": "admin",
+          "request": {
+            "media_kinds": [
+              "ATTACHMENT_MEDIA_KIND_IMAGE",
+              99
+            ]
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "list",
+          "caller": "admin",
+          "request": {
+            "media_kinds": [
+              99
+            ]
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "filter": {
+              "media_kinds": [
+                "ATTACHMENT_MEDIA_KIND_IMAGE",
+                99
+              ]
+            }
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "filter": {
+              "media_kinds": [
+                99,
+                "ATTACHMENT_MEDIA_KIND_IMAGE"
+              ]
+            }
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "filter": {
+              "media_kinds": [
+                99
+              ]
+            }
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "filter": {
+              "media_kinds": [
+                "ATTACHMENT_MEDIA_KIND_IMAGE",
+                -1
+              ]
+            }
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "filter": {
+              "media_kinds": [
+                "ATTACHMENT_MEDIA_KIND_IMAGE",
+                "ATTACHMENT_MEDIA_KIND_UNSPECIFIED"
+              ]
+            }
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": 99
+            }
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": 99,
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            }
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "get_policy",
+          "caller": "admin",
+          "request": {
+            "scope_kind": 99
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "get_policy",
+          "caller": "admin",
+          "request": {
+            "scope_kind": 99,
+            "channel_uuid": "11111111-1111-4111-8111-111111111111"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": 99
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+            "expected_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "mode": 99,
+            "expected_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": 99,
+            "expected_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": 99,
+            "expected_revision": "0",
+            "expected_fort_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": 99,
+            "ttl_seconds": "86400",
+            "expected_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "get_policy",
+          "caller": "admin",
+          "request": {
+            "scope_kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+            "channel_uuid": "11111111-1111-4111-8111-111111111111"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+                "channel_uuid": "11111111-1111-4111-8111-111111111111"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_INHERIT",
+              "revision": "0"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "revision": "0"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "preview-restricted",
+      "title": "Without the permission for reference effects every answer is the same with and without a hidden reference, up to the executed prune",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base",
+        "hidden_reference"
+      ],
+      "steps": [
+        {
+          "op": "preview",
+          "caller": "maintainer",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            },
+            "matching_count": "3",
+            "preview_token": "preview-1",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "preview",
+          "caller": "maintainer",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            },
+            "matching_count": "3",
+            "preview_token": "preview-2",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "preview",
+          "caller": "maintainer",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "matching_count": "5",
+            "preview_token": "preview-3",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "preview",
+          "caller": "maintainer",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "33333333-3333-4333-8333-333333333333"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            }
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_NOT_FOUND"
+        },
+        {
+          "op": "preview",
+          "caller": "maintainer",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "22222222-2222-4222-8222-222222222222"
+            },
+            "filter": {
+              "media_kinds": [
+                "ATTACHMENT_MEDIA_KIND_VIDEO"
+              ]
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "22222222-2222-4222-8222-222222222222"
+            },
+            "filter": {
+              "media_kinds": [
+                "ATTACHMENT_MEDIA_KIND_VIDEO"
+              ]
+            }
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "maintainer",
+          "request": {
+            "preview_token": "preview-2",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "response": {
+            "removed_count": "3",
+            "removed_at": "2026-12-29T06:00:00Z"
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "maintainer",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k2"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PREVIEW_STALE"
+        },
+        {
+          "op": "messages",
+          "caller": "maintainer",
+          "request": {
+            "channel": "general"
+          },
+          "response": {
+            "channel": "general",
+            "messages": [
+              {
+                "id": "101",
+                "seq": "1",
+                "body": "Trailer and notes",
+                "attachments": [
+                  {
+                    "id": "a1",
+                    "filename": "trailer.mp4",
+                    "content_type": "video/mp4",
+                    "size_bytes": "1000",
+                    "removal": {
+                      "removed_at": "2026-12-29T06:00:00Z",
+                      "reason": "ATTACHMENT_REMOVAL_REASON_PRUNE"
+                    }
+                  },
+                  {
+                    "id": "a2",
+                    "filename": "notes.pdf",
+                    "content_type": "application/pdf",
+                    "size_bytes": "200",
+                    "removal": {
+                      "removed_at": "2026-12-29T06:00:00Z",
+                      "reason": "ATTACHMENT_REMOVAL_REASON_PRUNE"
+                    }
+                  },
+                  {
+                    "id": "a3",
+                    "filename": "cover.png",
+                    "content_type": "image/png",
+                    "size_bytes": "50",
+                    "removal": {
+                      "removed_at": "2026-12-29T06:00:00Z",
+                      "reason": "ATTACHMENT_REMOVAL_REASON_PRUNE"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "102",
+                "seq": "2",
+                "body": "New build",
+                "attachments": [
+                  {
+                    "id": "a4",
+                    "filename": "app.apk",
+                    "content_type": "application/octet-stream",
+                    "size_bytes": "3000",
+                    "url": "https://files.example/a4",
+                    "url_expires_at": "2026-12-29T07:00:00Z"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "hidden-changes-dont-stale",
+      "title": "A new hidden reference or protection after the preview changes nothing for a restricted caller",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "preview",
+          "caller": "maintainer",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            },
+            "matching_count": "3",
+            "preview_token": "preview-1",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "post",
+          "message": {
+            "id": "106",
+            "seq": "3",
+            "channel_uuid": "33333333-3333-4333-8333-333333333333",
+            "body": "Mine too",
+            "attachments": [
+              {
+                "id": "a8",
+                "filename": "trailer.mp4",
+                "content_type": "video/mp4",
+                "media_kind": "ATTACHMENT_MEDIA_KIND_VIDEO",
+                "file": "f1",
+                "size_bytes": "1000",
+                "attached_at": "2026-12-29T06:00:00Z",
+                "pinned": true
+              }
+            ]
+          }
+        },
+        {
+          "op": "protect",
+          "attachment": "a6",
+          "set": {
+            "held": true
+          }
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "33333333-3333-4333-8333-333333333333"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+            "expected_revision": "0"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+                "channel_uuid": "33333333-3333-4333-8333-333333333333"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "revision": "0"
+            }
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "maintainer",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "response": {
+            "removed_count": "3",
+            "removed_at": "2026-12-29T06:00:00Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "estimate-unshared",
+      "title": "With both permissions the estimate has only files without another reference",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            },
+            "matching_count": "3",
+            "estimated_reclaimable_bytes": "1200",
+            "preview_token": "preview-1",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "preview",
+          "caller": "cleaner",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            },
+            "matching_count": "3",
+            "estimated_reclaimable_bytes": "1200",
+            "preview_token": "preview-2",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            },
+            "matching_count": "4",
+            "estimated_reclaimable_bytes": "1270",
+            "preview_token": "preview-3",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "estimate-shared",
+      "title": "The other reference keeps the file; its protection counts only for those who can read it",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "hidden_reference"
+      ],
+      "steps": [
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            },
+            "matching_count": "3",
+            "estimated_reclaimable_bytes": "200",
+            "preview_token": "preview-1",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "preview",
+          "caller": "cleaner",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            },
+            "matching_count": "3",
+            "estimated_reclaimable_bytes": "200",
+            "preview_token": "preview-2",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            },
+            "matching_count": "4",
+            "excluded_count": "1",
+            "estimated_reclaimable_bytes": "270",
+            "preview_token": "preview-3",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "estimate-zero",
+      "title": "A known zero is sent; a removed attachment can free nothing",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "22222222-2222-4222-8222-222222222222"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "22222222-2222-4222-8222-222222222222"
+            },
+            "matching_count": "1",
+            "estimated_reclaimable_bytes": "0",
+            "preview_token": "preview-1",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "response": {
+            "removed_count": "1",
+            "estimated_reclaimable_bytes": "0",
+            "removed_at": "2026-12-29T06:00:00Z"
+          }
+        },
+        {
+          "op": "collect",
+          "deleted": []
+        }
+      ]
+    },
+    {
+      "id": "filters",
+      "title": "older_than is exclusive, min_size_bytes inclusive, kinds are normalized",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "22222222-2222-4222-8222-222222222222"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "22222222-2222-4222-8222-222222222222"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            },
+            "estimated_reclaimable_bytes": "0"
+          }
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "22222222-2222-4222-8222-222222222222"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00.000000001Z"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "22222222-2222-4222-8222-222222222222"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00.000000001Z"
+            },
+            "matching_count": "1",
+            "estimated_reclaimable_bytes": "0",
+            "preview_token": "preview-1",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "min_size_bytes": "200"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "min_size_bytes": "200"
+            },
+            "matching_count": "3",
+            "estimated_reclaimable_bytes": "4200",
+            "preview_token": "preview-2",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "min_size_bytes": "201"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "min_size_bytes": "201"
+            },
+            "matching_count": "2",
+            "estimated_reclaimable_bytes": "4000",
+            "preview_token": "preview-3",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "media_kinds": [
+                "ATTACHMENT_MEDIA_KIND_ARCHIVE",
+                "ATTACHMENT_MEDIA_KIND_VIDEO",
+                "ATTACHMENT_MEDIA_KIND_ARCHIVE"
+              ]
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "media_kinds": [
+                "ATTACHMENT_MEDIA_KIND_VIDEO",
+                "ATTACHMENT_MEDIA_KIND_ARCHIVE"
+              ]
+            },
+            "matching_count": "2",
+            "estimated_reclaimable_bytes": "4000",
+            "preview_token": "preview-4",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {}
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "matching_count": "4",
+            "estimated_reclaimable_bytes": "4200",
+            "preview_token": "preview-5",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "scope-required",
+      "title": "No scope never means the Fort",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {},
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            }
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {}
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            }
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL"
+            }
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            }
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "filter": {
+              "min_size_bytes": "-1"
+            }
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "filter": {
+              "media_kinds": [
+                "ATTACHMENT_MEDIA_KIND_UNSPECIFIED"
+              ]
+            }
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        }
+      ]
+    },
+    {
+      "id": "permissions",
+      "title": "Reading is not cleaning up, and a channel is not the Fort",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "preview",
+          "caller": "member",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            }
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PERMISSION_DENIED"
+        },
+        {
+          "op": "preview",
+          "caller": "member",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            }
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PERMISSION_DENIED"
+        },
+        {
+          "op": "preview",
+          "caller": "cleaner",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            }
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PERMISSION_DENIED"
+        },
+        {
+          "op": "preview",
+          "caller": "cleaner",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "22222222-2222-4222-8222-222222222222"
+            }
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PERMISSION_DENIED"
+        },
+        {
+          "op": "preview",
+          "caller": "cleaner",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "33333333-3333-4333-8333-333333333333"
+            }
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_NOT_FOUND"
+        }
+      ]
+    },
+    {
+      "id": "protected",
+      "title": "Pinned, held and shared attachments are excluded, each once",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "protect",
+          "attachment": "a1",
+          "set": {
+            "pinned": true,
+            "shared": true
+          }
+        },
+        {
+          "op": "protect",
+          "attachment": "a2",
+          "set": {
+            "held": true
+          }
+        },
+        {
+          "op": "share",
+          "attachment": "a3",
+          "refused": false
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "matching_count": "1",
+            "excluded_count": "3",
+            "estimated_reclaimable_bytes": "3000",
+            "preview_token": "preview-1",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "response": {
+            "removed_count": "1",
+            "estimated_reclaimable_bytes": "3000",
+            "removed_at": "2026-12-29T06:00:00Z"
+          }
+        },
+        {
+          "op": "messages",
+          "caller": "admin",
+          "request": {
+            "channel": "general"
+          },
+          "response": {
+            "channel": "general",
+            "messages": [
+              {
+                "id": "101",
+                "seq": "1",
+                "body": "Trailer and notes",
+                "attachments": [
+                  {
+                    "id": "a1",
+                    "filename": "trailer.mp4",
+                    "content_type": "video/mp4",
+                    "size_bytes": "1000",
+                    "inline": true,
+                    "url": "https://files.example/a1",
+                    "url_expires_at": "2026-12-29T07:00:00Z"
+                  },
+                  {
+                    "id": "a2",
+                    "filename": "notes.pdf",
+                    "content_type": "application/pdf",
+                    "size_bytes": "200",
+                    "url": "https://files.example/a2",
+                    "url_expires_at": "2026-12-29T07:00:00Z"
+                  },
+                  {
+                    "id": "a3",
+                    "filename": "cover.png",
+                    "content_type": "image/png",
+                    "size_bytes": "50",
+                    "inline": true,
+                    "url": "https://files.example/a3",
+                    "url_expires_at": "2026-12-29T07:00:00Z"
+                  }
+                ]
+              },
+              {
+                "id": "102",
+                "seq": "2",
+                "body": "New build",
+                "attachments": [
+                  {
+                    "id": "a4",
+                    "filename": "app.apk",
+                    "content_type": "application/octet-stream",
+                    "size_bytes": "3000",
+                    "removal": {
+                      "removed_at": "2026-12-29T06:00:00Z",
+                      "reason": "ATTACHMENT_REMOVAL_REASON_PRUNE"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "limited",
+      "title": "A set that is too large has the oldest",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "max_attachments": 2,
+      "steps": [
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "matching_count": "2",
+            "estimated_reclaimable_bytes": "1200",
+            "limited": true,
+            "preview_token": "preview-1",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "response": {
+            "removed_count": "2",
+            "estimated_reclaimable_bytes": "1200",
+            "removed_at": "2026-12-29T06:00:00Z"
+          }
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "matching_count": "2",
+            "estimated_reclaimable_bytes": "3000",
+            "preview_token": "preview-2",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "tombstones",
+      "title": "Text, order and seq stay; no new way to the file",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "media_kinds": [
+                "ATTACHMENT_MEDIA_KIND_DOCUMENT",
+                "ATTACHMENT_MEDIA_KIND_ARCHIVE"
+              ]
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "media_kinds": [
+                "ATTACHMENT_MEDIA_KIND_DOCUMENT",
+                "ATTACHMENT_MEDIA_KIND_ARCHIVE"
+              ]
+            },
+            "matching_count": "2",
+            "estimated_reclaimable_bytes": "3200",
+            "preview_token": "preview-1",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "response": {
+            "removed_count": "2",
+            "estimated_reclaimable_bytes": "3200",
+            "removed_at": "2026-12-29T06:00:00Z"
+          }
+        },
+        {
+          "op": "messages",
+          "caller": "member",
+          "request": {
+            "channel": "general"
+          },
+          "response": {
+            "channel": "general",
+            "messages": [
+              {
+                "id": "101",
+                "seq": "1",
+                "body": "Trailer and notes",
+                "attachments": [
+                  {
+                    "id": "a1",
+                    "filename": "trailer.mp4",
+                    "content_type": "video/mp4",
+                    "size_bytes": "1000",
+                    "inline": true,
+                    "url": "https://files.example/a1",
+                    "url_expires_at": "2026-12-29T07:00:00Z"
+                  },
+                  {
+                    "id": "a2",
+                    "filename": "notes.pdf",
+                    "content_type": "application/pdf",
+                    "size_bytes": "200",
+                    "removal": {
+                      "removed_at": "2026-12-29T06:00:00Z",
+                      "reason": "ATTACHMENT_REMOVAL_REASON_PRUNE"
+                    }
+                  },
+                  {
+                    "id": "a3",
+                    "filename": "cover.png",
+                    "content_type": "image/png",
+                    "size_bytes": "50",
+                    "inline": true,
+                    "url": "https://files.example/a3",
+                    "url_expires_at": "2026-12-29T07:00:00Z"
+                  }
+                ]
+              },
+              {
+                "id": "102",
+                "seq": "2",
+                "body": "New build",
+                "attachments": [
+                  {
+                    "id": "a4",
+                    "filename": "app.apk",
+                    "content_type": "application/octet-stream",
+                    "size_bytes": "3000",
+                    "removal": {
+                      "removed_at": "2026-12-29T06:00:00Z",
+                      "reason": "ATTACHMENT_REMOVAL_REASON_PRUNE"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "urls",
+          "caller": "member",
+          "request": {
+            "ids": [
+              "a1",
+              "a2",
+              "a3",
+              "a4"
+            ]
+          },
+          "response": {
+            "urls": {
+              "a1": {
+                "url": "https://files.example/a1",
+                "url_expires_at": "2026-12-29T07:00:00Z"
+              },
+              "a3": {
+                "url": "https://files.example/a3",
+                "url_expires_at": "2026-12-29T07:00:00Z"
+              }
+            }
+          }
+        },
+        {
+          "op": "urls",
+          "caller": "member",
+          "request": {
+            "ids": [
+              "a2"
+            ]
+          },
+          "response": {}
+        },
+        {
+          "op": "details",
+          "caller": "member",
+          "attachment": "a2",
+          "response": {
+            "id": "a2",
+            "filename": "notes.pdf",
+            "content_type": "application/pdf",
+            "size_bytes": "200",
+            "removal": {
+              "removed_at": "2026-12-29T06:00:00Z",
+              "reason": "ATTACHMENT_REMOVAL_REASON_PRUNE"
+            },
+            "status": "removed",
+            "channel": "general",
+            "channel_uuid": "11111111-1111-4111-8111-111111111111"
+          }
+        },
+        {
+          "op": "share",
+          "attachment": "a2",
+          "refused": true
+        },
+        {
+          "op": "list",
+          "caller": "member",
+          "request": {},
+          "response": {
+            "channels": [
+              {
+                "channel_uuid": "11111111-1111-4111-8111-111111111111",
+                "channel": "general",
+                "channel_type": "channel",
+                "attachment_count": "2",
+                "live_bytes": "1050",
+                "oldest_attached_at": "2026-01-01T00:00:00Z",
+                "newest_attached_at": "2026-01-01T00:00:00Z",
+                "media_kinds": [
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_VIDEO",
+                    "attachment_count": "1",
+                    "live_bytes": "1000",
+                    "oldest_attached_at": "2026-01-01T00:00:00Z",
+                    "newest_attached_at": "2026-01-01T00:00:00Z"
+                  },
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_IMAGE",
+                    "attachment_count": "1",
+                    "live_bytes": "50",
+                    "oldest_attached_at": "2026-01-01T00:00:00Z",
+                    "newest_attached_at": "2026-01-01T00:00:00Z"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "collect",
+          "deleted": [
+            "f2",
+            "f4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "repeat",
+      "title": "The same key and preview give the recorded result; another preview conflicts",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "media_kinds": [
+                "ATTACHMENT_MEDIA_KIND_VIDEO"
+              ]
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "media_kinds": [
+                "ATTACHMENT_MEDIA_KIND_VIDEO"
+              ]
+            },
+            "matching_count": "1",
+            "estimated_reclaimable_bytes": "1000",
+            "preview_token": "preview-1",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "media_kinds": [
+                "ATTACHMENT_MEDIA_KIND_DOCUMENT"
+              ]
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "media_kinds": [
+                "ATTACHMENT_MEDIA_KIND_DOCUMENT"
+              ]
+            },
+            "matching_count": "1",
+            "estimated_reclaimable_bytes": "200",
+            "preview_token": "preview-2",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "response": {
+            "removed_count": "1",
+            "estimated_reclaimable_bytes": "1000",
+            "removed_at": "2026-12-29T06:00:00Z"
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "response": {
+            "removed_count": "1",
+            "estimated_reclaimable_bytes": "1000",
+            "removed_at": "2026-12-29T06:00:00Z"
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-2",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_IDEMPOTENCY_CONFLICT"
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k2"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PREVIEW_STALE"
+        },
+        {
+          "op": "post",
+          "message": {
+            "id": "106",
+            "seq": "3",
+            "channel_uuid": "11111111-1111-4111-8111-111111111111",
+            "body": "Old one",
+            "attachments": [
+              {
+                "id": "a9",
+                "filename": "old.mp4",
+                "content_type": "video/mp4",
+                "media_kind": "ATTACHMENT_MEDIA_KIND_VIDEO",
+                "file": "f9",
+                "size_bytes": "900",
+                "attached_at": "2026-01-01T00:00:00Z"
+              }
+            ]
+          }
+        },
+        {
+          "op": "advance",
+          "now": "2026-12-29T07:00:00Z"
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "response": {
+            "removed_count": "1",
+            "estimated_reclaimable_bytes": "1000",
+            "removed_at": "2026-12-29T06:00:00Z"
+          }
+        },
+        {
+          "op": "permissions",
+          "caller": "admin",
+          "set": {
+            "see_reference_effects": false
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "response": {
+            "removed_count": "1",
+            "removed_at": "2026-12-29T06:00:00Z"
+          }
+        },
+        {
+          "op": "permissions",
+          "caller": "admin",
+          "set": {
+            "clean": [
+              "22222222-2222-4222-8222-222222222222",
+              "33333333-3333-4333-8333-333333333333"
+            ]
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PERMISSION_DENIED"
+        },
+        {
+          "op": "permissions",
+          "caller": "admin",
+          "set": {
+            "read": [
+              "22222222-2222-4222-8222-222222222222",
+              "33333333-3333-4333-8333-333333333333"
+            ]
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_NOT_FOUND"
+        }
+      ]
+    },
+    {
+      "id": "repeat-fort-access",
+      "title": "A repeat for the Fort needs access to every channel that it touched, and gives no part of the count",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            },
+            "matching_count": "4",
+            "estimated_reclaimable_bytes": "1270",
+            "preview_token": "preview-1",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "response": {
+            "removed_count": "4",
+            "estimated_reclaimable_bytes": "1270",
+            "removed_at": "2026-12-29T06:00:00Z"
+          }
+        },
+        {
+          "op": "permissions",
+          "caller": "admin",
+          "set": {
+            "read": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222"
+            ]
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PREVIEW_STALE"
+        },
+        {
+          "op": "permissions",
+          "caller": "admin",
+          "set": {
+            "read": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222",
+              "33333333-3333-4333-8333-333333333333"
+            ],
+            "clean": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222"
+            ]
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PREVIEW_STALE"
+        },
+        {
+          "op": "permissions",
+          "caller": "admin",
+          "set": {
+            "read": [],
+            "clean": []
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PREVIEW_STALE"
+        },
+        {
+          "op": "permissions",
+          "caller": "admin",
+          "set": {
+            "read": [
+              "11111111-1111-4111-8111-111111111111",
+              "33333333-3333-4333-8333-333333333333"
+            ],
+            "clean": [
+              "11111111-1111-4111-8111-111111111111",
+              "33333333-3333-4333-8333-333333333333"
+            ]
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "response": {
+            "removed_count": "4",
+            "estimated_reclaimable_bytes": "1270",
+            "removed_at": "2026-12-29T06:00:00Z"
+          }
+        },
+        {
+          "op": "permissions",
+          "caller": "admin",
+          "set": {
+            "see_reference_effects": false
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "response": {
+            "removed_count": "4",
+            "removed_at": "2026-12-29T06:00:00Z"
+          }
+        },
+        {
+          "op": "permissions",
+          "caller": "admin",
+          "set": {
+            "read": [
+              "11111111-1111-4111-8111-111111111111"
+            ]
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PREVIEW_STALE"
+        },
+        {
+          "op": "permissions",
+          "caller": "admin",
+          "set": {
+            "clean_fort": false
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PERMISSION_DENIED"
+        },
+        {
+          "op": "permissions",
+          "caller": "admin",
+          "set": {
+            "read": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222",
+              "33333333-3333-4333-8333-333333333333"
+            ],
+            "clean": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222",
+              "33333333-3333-4333-8333-333333333333"
+            ],
+            "clean_fort": true,
+            "see_reference_effects": true
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "response": {
+            "removed_count": "4",
+            "estimated_reclaimable_bytes": "1270",
+            "removed_at": "2026-12-29T06:00:00Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "refusal-order",
+      "title": "The first check that fails decides: key, token, scope, then the set",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            },
+            "matching_count": "3",
+            "estimated_reclaimable_bytes": "1200",
+            "preview_token": "preview-1",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            },
+            "matching_count": "4",
+            "estimated_reclaimable_bytes": "1270",
+            "preview_token": "preview-2",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "response": {
+            "removed_count": "3",
+            "estimated_reclaimable_bytes": "1200",
+            "removed_at": "2026-12-29T06:00:00Z"
+          }
+        },
+        {
+          "op": "permissions",
+          "caller": "admin",
+          "set": {
+            "read": [
+              "22222222-2222-4222-8222-222222222222",
+              "33333333-3333-4333-8333-333333333333"
+            ],
+            "clean": [
+              "22222222-2222-4222-8222-222222222222",
+              "33333333-3333-4333-8333-333333333333"
+            ]
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-2",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_IDEMPOTENCY_CONFLICT"
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-9",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_IDEMPOTENCY_CONFLICT"
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k2"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_NOT_FOUND"
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-9",
+            "confirm": true,
+            "idempotency_key": "k2"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PREVIEW_STALE"
+        },
+        {
+          "op": "execute",
+          "caller": "member",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k2"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PREVIEW_STALE"
+        },
+        {
+          "op": "execute",
+          "caller": "member",
+          "request": {
+            "preview_token": "preview-9",
+            "confirm": true,
+            "idempotency_key": "k2"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PREVIEW_STALE"
+        },
+        {
+          "op": "advance",
+          "now": "2026-12-29T07:00:00Z"
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k2"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_NOT_FOUND"
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-2",
+            "confirm": true,
+            "idempotency_key": "k2"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PREVIEW_STALE"
+        },
+        {
+          "op": "permissions",
+          "caller": "admin",
+          "set": {
+            "read": [
+              "11111111-1111-4111-8111-111111111111",
+              "22222222-2222-4222-8222-222222222222",
+              "33333333-3333-4333-8333-333333333333"
+            ]
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k2"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PERMISSION_DENIED"
+        },
+        {
+          "op": "permissions",
+          "caller": "admin",
+          "set": {
+            "clean_fort": false
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-2",
+            "confirm": true,
+            "idempotency_key": "k2"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PERMISSION_DENIED"
+        }
+      ]
+    },
+    {
+      "id": "refused-keeps-key",
+      "title": "A refused call does not use the key up",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "media_kinds": [
+                "ATTACHMENT_MEDIA_KIND_VIDEO"
+              ]
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "media_kinds": [
+                "ATTACHMENT_MEDIA_KIND_VIDEO"
+              ]
+            },
+            "matching_count": "1",
+            "estimated_reclaimable_bytes": "1000",
+            "preview_token": "preview-1",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "protect",
+          "attachment": "a1",
+          "set": {
+            "held": true
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PREVIEW_STALE"
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "media_kinds": [
+                "ATTACHMENT_MEDIA_KIND_DOCUMENT"
+              ]
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "media_kinds": [
+                "ATTACHMENT_MEDIA_KIND_DOCUMENT"
+              ]
+            },
+            "matching_count": "1",
+            "estimated_reclaimable_bytes": "200",
+            "preview_token": "preview-2",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-2",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "response": {
+            "removed_count": "1",
+            "estimated_reclaimable_bytes": "200",
+            "removed_at": "2026-12-29T06:00:00Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "confirmation",
+      "title": "Confirmation, token and key are required",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            },
+            "matching_count": "3",
+            "estimated_reclaimable_bytes": "1200",
+            "preview_token": "preview-1",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "idempotency_key": "k1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_CONFIRMATION_REQUIRED"
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-9",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PREVIEW_STALE"
+        },
+        {
+          "op": "execute",
+          "caller": "maintainer",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PREVIEW_STALE"
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+          },
+          "response": {
+            "removed_count": "3",
+            "estimated_reclaimable_bytes": "1200",
+            "removed_at": "2026-12-29T06:00:00Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "expired",
+      "title": "A preview expires",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            },
+            "matching_count": "3",
+            "estimated_reclaimable_bytes": "1200",
+            "preview_token": "preview-1",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "advance",
+          "now": "2026-12-29T06:15:00Z"
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PREVIEW_STALE"
+        }
+      ]
+    },
+    {
+      "id": "never-expands",
+      "title": "What matches only now is not removed and does not make the preview stale",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "protect",
+          "attachment": "a2",
+          "set": {
+            "pinned": true
+          }
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            },
+            "matching_count": "2",
+            "excluded_count": "1",
+            "estimated_reclaimable_bytes": "1000",
+            "preview_token": "preview-1",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "protect",
+          "attachment": "a2",
+          "set": {
+            "pinned": false
+          }
+        },
+        {
+          "op": "post",
+          "message": {
+            "id": "106",
+            "seq": "3",
+            "channel_uuid": "11111111-1111-4111-8111-111111111111",
+            "body": "Old one",
+            "attachments": [
+              {
+                "id": "a9",
+                "filename": "old.mp4",
+                "content_type": "video/mp4",
+                "media_kind": "ATTACHMENT_MEDIA_KIND_VIDEO",
+                "file": "f9",
+                "size_bytes": "900",
+                "attached_at": "2026-01-01T00:00:00Z"
+              }
+            ]
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "response": {
+            "removed_count": "2",
+            "estimated_reclaimable_bytes": "1000",
+            "removed_at": "2026-12-29T06:00:00Z"
+          }
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            },
+            "matching_count": "2",
+            "estimated_reclaimable_bytes": "1100",
+            "preview_token": "preview-2",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "all-or-nothing",
+      "title": "One attachment protected since the preview refuses the whole prune",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            },
+            "matching_count": "3",
+            "estimated_reclaimable_bytes": "1200",
+            "preview_token": "preview-1",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "protect",
+          "attachment": "a3",
+          "set": {
+            "pinned": true
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PREVIEW_STALE"
+        },
+        {
+          "op": "list",
+          "caller": "admin",
+          "request": {
+            "channel_uuid": "11111111-1111-4111-8111-111111111111"
+          },
+          "response": {
+            "channels": [
+              {
+                "channel_uuid": "11111111-1111-4111-8111-111111111111",
+                "channel": "general",
+                "channel_type": "channel",
+                "attachment_count": "4",
+                "live_bytes": "4250",
+                "oldest_attached_at": "2026-01-01T00:00:00Z",
+                "newest_attached_at": "2026-06-01T00:00:00Z",
+                "media_kinds": [
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_ARCHIVE",
+                    "attachment_count": "1",
+                    "live_bytes": "3000",
+                    "oldest_attached_at": "2026-06-01T00:00:00Z",
+                    "newest_attached_at": "2026-06-01T00:00:00Z"
+                  },
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_VIDEO",
+                    "attachment_count": "1",
+                    "live_bytes": "1000",
+                    "oldest_attached_at": "2026-01-01T00:00:00Z",
+                    "newest_attached_at": "2026-01-01T00:00:00Z"
+                  },
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_DOCUMENT",
+                    "attachment_count": "1",
+                    "live_bytes": "200",
+                    "oldest_attached_at": "2026-01-01T00:00:00Z",
+                    "newest_attached_at": "2026-01-01T00:00:00Z"
+                  },
+                  {
+                    "media_kind": "ATTACHMENT_MEDIA_KIND_IMAGE",
+                    "attachment_count": "1",
+                    "live_bytes": "50",
+                    "oldest_attached_at": "2026-01-01T00:00:00Z",
+                    "newest_attached_at": "2026-01-01T00:00:00Z"
+                  }
+                ],
+                "can_prune": true
+              }
+            ]
+          }
+        },
+        {
+          "op": "collect",
+          "deleted": []
+        }
+      ]
+    },
+    {
+      "id": "permission-lost",
+      "title": "Permissions are checked again",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            },
+            "matching_count": "3",
+            "estimated_reclaimable_bytes": "1200",
+            "preview_token": "preview-1",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            },
+            "matching_count": "4",
+            "estimated_reclaimable_bytes": "1270",
+            "preview_token": "preview-2",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "permissions",
+          "caller": "admin",
+          "set": {
+            "clean": [
+              "22222222-2222-4222-8222-222222222222",
+              "33333333-3333-4333-8333-333333333333"
+            ]
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PERMISSION_DENIED"
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-2",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PREVIEW_STALE"
+        },
+        {
+          "op": "permissions",
+          "caller": "admin",
+          "set": {
+            "read": [
+              "22222222-2222-4222-8222-222222222222",
+              "33333333-3333-4333-8333-333333333333"
+            ]
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_NOT_FOUND"
+        },
+        {
+          "op": "permissions",
+          "caller": "admin",
+          "set": {
+            "clean_fort": false
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-2",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PERMISSION_DENIED"
+        }
+      ]
+    },
+    {
+      "id": "policy-changed",
+      "title": "A changed policy of a channel in the set makes the preview stale",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            },
+            "matching_count": "3",
+            "estimated_reclaimable_bytes": "1200",
+            "preview_token": "preview-1",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+            "expected_revision": "0"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+                "channel_uuid": "11111111-1111-4111-8111-111111111111"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "revision": "0"
+            }
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PREVIEW_STALE"
+        },
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            },
+            "matching_count": "3",
+            "estimated_reclaimable_bytes": "1200",
+            "preview_token": "preview-2",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+            "ttl_seconds": "25920000",
+            "expected_revision": "0"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "25920000",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "25920000",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            }
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-2",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PREVIEW_STALE"
+        }
+      ]
+    },
+    {
+      "id": "share-first",
+      "title": "A link made before the prune makes the preview stale",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            },
+            "matching_count": "3",
+            "estimated_reclaimable_bytes": "1200",
+            "preview_token": "preview-1",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "share",
+          "attachment": "a1",
+          "refused": false
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PREVIEW_STALE"
+        },
+        {
+          "op": "messages",
+          "caller": "admin",
+          "request": {
+            "channel": "general"
+          },
+          "response": {
+            "channel": "general",
+            "messages": [
+              {
+                "id": "101",
+                "seq": "1",
+                "body": "Trailer and notes",
+                "attachments": [
+                  {
+                    "id": "a1",
+                    "filename": "trailer.mp4",
+                    "content_type": "video/mp4",
+                    "size_bytes": "1000",
+                    "inline": true,
+                    "url": "https://files.example/a1",
+                    "url_expires_at": "2026-12-29T07:00:00Z"
+                  },
+                  {
+                    "id": "a2",
+                    "filename": "notes.pdf",
+                    "content_type": "application/pdf",
+                    "size_bytes": "200",
+                    "url": "https://files.example/a2",
+                    "url_expires_at": "2026-12-29T07:00:00Z"
+                  },
+                  {
+                    "id": "a3",
+                    "filename": "cover.png",
+                    "content_type": "image/png",
+                    "size_bytes": "50",
+                    "inline": true,
+                    "url": "https://files.example/a3",
+                    "url_expires_at": "2026-12-29T07:00:00Z"
+                  }
+                ]
+              },
+              {
+                "id": "102",
+                "seq": "2",
+                "body": "New build",
+                "attachments": [
+                  {
+                    "id": "a4",
+                    "filename": "app.apk",
+                    "content_type": "application/octet-stream",
+                    "size_bytes": "3000",
+                    "url": "https://files.example/a4",
+                    "url_expires_at": "2026-12-29T07:00:00Z"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "prune-first",
+      "title": "After the prune no link can be made",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            },
+            "matching_count": "3",
+            "estimated_reclaimable_bytes": "1200",
+            "preview_token": "preview-1",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "response": {
+            "removed_count": "3",
+            "estimated_reclaimable_bytes": "1200",
+            "removed_at": "2026-12-29T06:00:00Z"
+          }
+        },
+        {
+          "op": "share",
+          "attachment": "a1",
+          "refused": true
+        }
+      ]
+    },
+    {
+      "id": "collect-rechecks",
+      "title": "A file that is used again before it is collected is kept",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "preview",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            }
+          },
+          "response": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "filter": {
+              "older_than": "2026-06-01T00:00:00Z"
+            },
+            "matching_count": "3",
+            "estimated_reclaimable_bytes": "1200",
+            "preview_token": "preview-1",
+            "expires_at": "2026-12-29T06:15:00Z"
+          }
+        },
+        {
+          "op": "execute",
+          "caller": "admin",
+          "request": {
+            "preview_token": "preview-1",
+            "confirm": true,
+            "idempotency_key": "k1"
+          },
+          "response": {
+            "removed_count": "3",
+            "estimated_reclaimable_bytes": "1200",
+            "removed_at": "2026-12-29T06:00:00Z"
+          }
+        },
+        {
+          "op": "post",
+          "message": {
+            "id": "106",
+            "seq": "3",
+            "channel_uuid": "11111111-1111-4111-8111-111111111111",
+            "body": "Trailer again",
+            "attachments": [
+              {
+                "id": "a8",
+                "filename": "trailer.mp4",
+                "content_type": "video/mp4",
+                "media_kind": "ATTACHMENT_MEDIA_KIND_VIDEO",
+                "file": "f1",
+                "size_bytes": "1000",
+                "attached_at": "2026-12-29T06:00:00Z"
+              }
+            ]
+          }
+        },
+        {
+          "op": "collect",
+          "deleted": [
+            "f2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "policy-revisions",
+      "title": "Defaults, writes with expected_revision, and going back",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "get_policy",
+          "caller": "admin",
+          "request": {
+            "scope_kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "revision": "0"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            }
+          }
+        },
+        {
+          "op": "get_policy",
+          "caller": "admin",
+          "request": {
+            "scope_kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+            "channel_uuid": "11111111-1111-4111-8111-111111111111"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+                "channel_uuid": "11111111-1111-4111-8111-111111111111"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_INHERIT",
+              "revision": "0"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "revision": "0"
+            }
+          }
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+            "ttl_seconds": "25920000",
+            "expected_revision": "0"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "25920000",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "25920000",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            }
+          }
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+            "expected_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_REVISION_CONFLICT"
+        },
+        {
+          "op": "get_policy",
+          "caller": "admin",
+          "request": {
+            "scope_kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+            "channel_uuid": "11111111-1111-4111-8111-111111111111"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+                "channel_uuid": "11111111-1111-4111-8111-111111111111"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_INHERIT",
+              "revision": "0"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "25920000",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "25920000",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            }
+          }
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+            "expected_revision": "0"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+                "channel_uuid": "11111111-1111-4111-8111-111111111111"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "25920000",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            }
+          }
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "22222222-2222-4222-8222-222222222222"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+            "ttl_seconds": "86400",
+            "expected_revision": "0"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+                "channel_uuid": "22222222-2222-4222-8222-222222222222"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "86400",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "86400",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "25920000",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            }
+          }
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_INHERIT",
+            "expected_revision": "1",
+            "expected_fort_revision": "1"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+                "channel_uuid": "11111111-1111-4111-8111-111111111111"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_INHERIT",
+              "revision": "2",
+              "updated_at": "2026-12-29T06:00:00Z"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "25920000",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "25920000",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            }
+          }
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+            "expected_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_REVISION_CONFLICT"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+            "expected_revision": "1"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "revision": "2",
+              "updated_at": "2026-12-29T06:00:00Z"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            }
+          }
+        },
+        {
+          "op": "get_policy",
+          "caller": "admin",
+          "request": {
+            "scope_kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+            "channel_uuid": "22222222-2222-4222-8222-222222222222"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+                "channel_uuid": "22222222-2222-4222-8222-222222222222"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "86400",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "86400",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "revision": "2",
+              "updated_at": "2026-12-29T06:00:00Z"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "policy-inherit",
+      "title": "Switching a channel to INHERIT needs the revision of the Fort policy that it puts in force",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+            "expected_revision": "0"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+                "channel_uuid": "11111111-1111-4111-8111-111111111111"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "revision": "0"
+            }
+          }
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_INHERIT",
+            "expected_revision": "1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "get_policy",
+          "caller": "admin",
+          "request": {
+            "scope_kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+            "channel_uuid": "11111111-1111-4111-8111-111111111111"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+                "channel_uuid": "11111111-1111-4111-8111-111111111111"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "revision": "0"
+            }
+          }
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+            "ttl_seconds": "86400",
+            "expected_revision": "0"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "86400",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "86400",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            }
+          }
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_INHERIT",
+            "expected_revision": "1",
+            "expected_fort_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_REVISION_CONFLICT"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_INHERIT",
+            "expected_revision": "0",
+            "expected_fort_revision": "1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_REVISION_CONFLICT"
+        },
+        {
+          "op": "get_policy",
+          "caller": "admin",
+          "request": {
+            "scope_kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+            "channel_uuid": "11111111-1111-4111-8111-111111111111"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+                "channel_uuid": "11111111-1111-4111-8111-111111111111"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "86400",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            }
+          }
+        },
+        {
+          "op": "retention",
+          "removed": [
+            "a5",
+            "a6"
+          ]
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_INHERIT",
+            "expected_revision": "1",
+            "expected_fort_revision": "1"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+                "channel_uuid": "11111111-1111-4111-8111-111111111111"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_INHERIT",
+              "revision": "2",
+              "updated_at": "2026-12-29T06:00:00Z"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "86400",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "86400",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            }
+          }
+        },
+        {
+          "op": "retention",
+          "removed": [
+            "a1",
+            "a2",
+            "a3",
+            "a4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "policy-inherit-zero",
+      "title": "A Fort policy that was never set has revision 0, which is sent and expected as such",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+            "expected_revision": "0"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+                "channel_uuid": "11111111-1111-4111-8111-111111111111"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "revision": "0"
+            }
+          }
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_INHERIT",
+            "expected_revision": "1",
+            "expected_fort_revision": "1"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_REVISION_CONFLICT"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_INHERIT",
+            "expected_revision": "1",
+            "expected_fort_revision": "0"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+                "channel_uuid": "11111111-1111-4111-8111-111111111111"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_INHERIT",
+              "revision": "2",
+              "updated_at": "2026-12-29T06:00:00Z"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "revision": "0"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "policy-invalid",
+      "title": "Bad policy requests",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "get_policy",
+          "caller": "admin",
+          "request": {},
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "get_policy",
+          "caller": "admin",
+          "request": {
+            "channel_uuid": "11111111-1111-4111-8111-111111111111"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+            "expected_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "expected_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_INHERIT",
+            "expected_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+            "expected_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+            "ttl_seconds": "-1",
+            "expected_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+            "ttl_seconds": "86400",
+            "expected_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_DISABLED"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+            "expected_revision": "0",
+            "expected_fort_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+            "ttl_seconds": "86400",
+            "expected_revision": "0",
+            "expected_fort_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+            "expected_revision": "0",
+            "expected_fort_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "none"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+            "expected_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_NOT_FOUND"
+        },
+        {
+          "op": "update_policy",
+          "caller": "maintainer",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+            "expected_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PERMISSION_DENIED"
+        },
+        {
+          "op": "get_policy",
+          "caller": "maintainer",
+          "request": {
+            "scope_kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+            "channel_uuid": "33333333-3333-4333-8333-333333333333"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PERMISSION_DENIED"
+        },
+        {
+          "op": "get_policy",
+          "caller": "maintainer",
+          "request": {
+            "scope_kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+            "channel_uuid": "none"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_PERMISSION_DENIED"
+        }
+      ]
+    },
+    {
+      "id": "retention-off",
+      "title": "Nothing is removed by default",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "retention",
+          "removed": []
+        }
+      ]
+    },
+    {
+      "id": "retention-run",
+      "title": "The policy removes what is older, in every channel that inherits, and respects protections",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+            "ttl_seconds": "25920000",
+            "expected_revision": "0"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "25920000",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "25920000",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            }
+          }
+        },
+        {
+          "op": "protect",
+          "attachment": "a1",
+          "set": {
+            "held": true
+          }
+        },
+        {
+          "op": "retention",
+          "removed": [
+            "a2",
+            "a3",
+            "a6"
+          ]
+        },
+        {
+          "op": "messages",
+          "caller": "admin",
+          "request": {
+            "channel": "general"
+          },
+          "response": {
+            "channel": "general",
+            "messages": [
+              {
+                "id": "101",
+                "seq": "1",
+                "body": "Trailer and notes",
+                "attachments": [
+                  {
+                    "id": "a1",
+                    "filename": "trailer.mp4",
+                    "content_type": "video/mp4",
+                    "size_bytes": "1000",
+                    "inline": true,
+                    "url": "https://files.example/a1",
+                    "url_expires_at": "2026-12-29T07:00:00Z"
+                  },
+                  {
+                    "id": "a2",
+                    "filename": "notes.pdf",
+                    "content_type": "application/pdf",
+                    "size_bytes": "200",
+                    "removal": {
+                      "removed_at": "2026-12-29T06:00:00Z",
+                      "reason": "ATTACHMENT_REMOVAL_REASON_RETENTION"
+                    }
+                  },
+                  {
+                    "id": "a3",
+                    "filename": "cover.png",
+                    "content_type": "image/png",
+                    "size_bytes": "50",
+                    "removal": {
+                      "removed_at": "2026-12-29T06:00:00Z",
+                      "reason": "ATTACHMENT_REMOVAL_REASON_RETENTION"
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "102",
+                "seq": "2",
+                "body": "New build",
+                "attachments": [
+                  {
+                    "id": "a4",
+                    "filename": "app.apk",
+                    "content_type": "application/octet-stream",
+                    "size_bytes": "3000",
+                    "url": "https://files.example/a4",
+                    "url_expires_at": "2026-12-29T07:00:00Z"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "op": "retention",
+          "removed": []
+        },
+        {
+          "op": "collect",
+          "deleted": [
+            "f2",
+            "f6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "retention-channel",
+      "title": "A channel wins over the Fort, both ways",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+            "ttl_seconds": "25920000",
+            "expected_revision": "0"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "25920000",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "25920000",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            }
+          }
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+            "expected_revision": "0"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+                "channel_uuid": "11111111-1111-4111-8111-111111111111"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_DISABLED",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "25920000",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            }
+          }
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "22222222-2222-4222-8222-222222222222"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+            "ttl_seconds": "86400",
+            "expected_revision": "0"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+                "channel_uuid": "22222222-2222-4222-8222-222222222222"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "86400",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "86400",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "25920000",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            }
+          }
+        },
+        {
+          "op": "retention",
+          "removed": [
+            "a5",
+            "a6"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "retention-maximum",
+      "title": "The longest TTL removes nothing recent; one second more is refused",
+      "now": "2026-12-29T06:00:00Z",
+      "stores": [
+        "base"
+      ],
+      "steps": [
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+            "ttl_seconds": "3153600001",
+            "expected_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+            "ttl_seconds": "9223372036",
+            "expected_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+            "ttl_seconds": "9223372037",
+            "expected_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+            "ttl_seconds": "9223372036854775807",
+            "expected_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+            "ttl_seconds": "3153600001",
+            "expected_revision": "0"
+          },
+          "error": "ATTACHMENT_STORAGE_ERROR_CODE_INVALID_REQUEST"
+        },
+        {
+          "op": "retention",
+          "removed": []
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+            "ttl_seconds": "3153600000",
+            "expected_revision": "0"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "3153600000",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "3153600000",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+            }
+          }
+        },
+        {
+          "op": "update_policy",
+          "caller": "admin",
+          "request": {
+            "scope": {
+              "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+              "channel_uuid": "11111111-1111-4111-8111-111111111111"
+            },
+            "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+            "ttl_seconds": "3153600000",
+            "expected_revision": "0"
+          },
+          "response": {
+            "policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL",
+                "channel_uuid": "11111111-1111-4111-8111-111111111111"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "3153600000",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            },
+            "effective": {
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "3153600000",
+              "source": "ATTACHMENT_STORAGE_SCOPE_KIND_CHANNEL"
+            },
+            "fort_policy": {
+              "scope": {
+                "kind": "ATTACHMENT_STORAGE_SCOPE_KIND_FORT"
+              },
+              "mode": "ATTACHMENT_RETENTION_MODE_TTL",
+              "ttl_seconds": "3153600000",
+              "revision": "1",
+              "updated_at": "2026-12-29T06:00:00Z"
+            }
+          }
+        },
+        {
+          "op": "post",
+          "message": {
+            "id": "106",
+            "seq": "3",
+            "channel_uuid": "11111111-1111-4111-8111-111111111111",
+            "body": "Two from long ago",
+            "attachments": [
+              {
+                "id": "a8",
+                "filename": "a8.png",
+                "content_type": "image/png",
+                "media_kind": "ATTACHMENT_MEDIA_KIND_IMAGE",
+                "file": "f10",
+                "size_bytes": "10",
+                "attached_at": "1927-01-23T06:00:00Z"
+              },
+              {
+                "id": "a9",
+                "filename": "a9.png",
+                "content_type": "image/png",
+                "media_kind": "ATTACHMENT_MEDIA_KIND_IMAGE",
+                "file": "f11",
+                "size_bytes": "10",
+                "attached_at": "1927-01-23T05:59:59Z"
+              }
+            ]
+          }
+        },
+        {
+          "op": "retention",
+          "removed": [
+            "a9"
+          ]
+        }
+      ]
+    }
+  ]
+}

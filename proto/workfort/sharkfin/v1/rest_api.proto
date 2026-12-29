@@ -4,6 +4,7 @@ package workfort.sharkfin.v1;
 
 import "google/protobuf/struct.proto";
 import "google/protobuf/timestamp.proto";
+import "workfort/sharkfin/v1/attachment_removal.proto";
 import "workfort/sharkfin/v1/channel.proto";
 import "workfort/sharkfin/v1/custom_media.proto";
 
@@ -318,9 +319,12 @@ message Attachment {
   optional int64 duration_ms = 7;
   // Shown in the message.
   bool inline = 8;
-  // Signed and short-lived.
+  // Signed and short-lived. Empty when removed.
   string url = 9;
   string url_expires_at = 10;
+  // Present when the attachment was removed; see attachment_removal.proto. It
+  // keeps its place among the attachments of the message.
+  AttachmentRemoval removal = 11;
 }
 
 // CreateAttachmentUrlsRequest is the body of POST /api/v1/attachments/urls.
@@ -334,7 +338,7 @@ message CreateAttachmentUrlsRequest {
 
 // CreateAttachmentUrlsResponse is its answer.
 message CreateAttachmentUrlsResponse {
-  // By attachment ID.
+  // By attachment ID. Removed attachments are left out.
   map<string, AttachmentUrl> urls = 1;
 }
 

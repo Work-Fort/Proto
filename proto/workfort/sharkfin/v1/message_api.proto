@@ -4,6 +4,7 @@ package workfort.sharkfin.v1;
 
 import "google/protobuf/struct.proto";
 import "google/protobuf/timestamp.proto";
+import "workfort/sharkfin/v1/attachment_removal.proto";
 import "workfort/sharkfin/v1/custom_media.proto";
 import "workfort/sharkfin/v1/rest_api.proto";
 
@@ -233,14 +234,16 @@ message AttachmentDetails {
   optional int64 duration_ms = 7;
   // Shown in the message.
   bool inline = 8;
-  // Signed and short-lived.
+  // Signed and short-lived. Empty when removed.
   string url = 9;
   // RFC 3339 text, UTC.
   string url_expires_at = 10;
-  // "pending" (uploaded, on no message yet; only its uploader may read it) or
-  // "attached".
+  // "pending" (uploaded, on no message yet; only its uploader may read it),
+  // "attached" or "removed" (`removal` is set).
   string status = 11;
   // Name and UUID of the channel. Empty while pending.
   string channel = 12;
   string channel_uuid = 13;
+  // As in Attachment.
+  AttachmentRemoval removal = 14;
 }

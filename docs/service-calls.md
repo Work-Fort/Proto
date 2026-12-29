@@ -292,6 +292,7 @@ exists here and at least one side still uses a hand-written struct.
 | Scope → any service | slash-command manifest at `commands_path` (Nexus and Hive: `GET /v1/commands`) and the Markdown answers of its endpoints, with an optional `summary` of meters | `SlashCommandManifest`, `SlashCommandAnswer` (`common/v1/command.proto`) | Defined; `summary` is new here |
 | Scope → any service | completions of a slash command's argument (`GET <completions_endpoint>?q=<query>&limit=<n>`), as the viewer | `SlashCommandCompletionsResponse` (`common/v1/command.proto`) | Defined; new here |
 | Scope → Sharkfin, Factory, Nexus, Flow, Combine, Starport | storage usage (`GET /v1/storage/usage`), as the viewer; see [Storage usage](#storage-usage) | `GetStorageUsageRequest` (query), `StorageUsage` (`common/v1/storage_usage.proto`) | Defined; new here |
+| Clients → Sharkfin | attachment storage: use per channel and kind, preview and run a prune (`/api/v1/storage/attachments...`), retention policy (`/api/v1/admin/storage/retention`); see [Attachment storage in Sharkfin](#attachment-storage-in-sharkfin) | `sharkfin/v1/storage_prune_api.proto`, `sharkfin/v1/attachment_removal.proto` | Defined; new here |
 | Any service → Pylon → Scope | ID prefixes and icon: `GET /ui/health`, then `GET /api/services` | `entity_prefixes` and `icon` of `ServiceManifest` (`common/v1/service.proto`) and `ServiceEntry` (`pylon/v1/service.proto`) | Defined; new here |
 | Flow → Pylon | registered ceremony origins, read live from `GET /api/services` | `ServiceList.ceremony_origins` (`pylon/v1/ceremony_origin.proto`) | Defined; new here |
 | Scope, delivery services → Flow | hardware-key ceremonies (`/v1/ceremonies`) | `flow/v1/ceremony.proto` | Defined; new here |
@@ -403,6 +404,42 @@ routes are under `/api/v1`. The rules, all in
   out would show that another, perhaps private, bucket has it. So rows are never added
   up; `visible_live_bytes`, when sent, has each object once.
 
+### Attachment storage in Sharkfin
+
+Sharkfin shows what attachments use, removes them without touching the messages, and
+can do so by a policy. This is Sharkfin's own detail; its `StorageUsage` stays as it is.
+The rules, all in
+[`storage_prune_api.proto`](../proto/workfort/sharkfin/v1/storage_prune_api.proto) and
+[`attachment_removal.proto`](../proto/workfort/sharkfin/v1/attachment_removal.proto),
+with cases in
+[`sharkfin_storage_prune.json`](../contract-tests/sharkfin_storage_prune.json):
+
+- **Access comes first.** Channels and DMs that the caller can't read are left out before
+  anything is grouped, counted or paged, and nothing shows it.
+- **The scope is always explicit.** A prune names the Fort or a channel by UUID. Leaving it
+  out is an error. For the Fort it covers the channels that the caller can read and clean up.
+- **Requests are read strictly.** An unknown filter is refused, never ignored: ignoring it
+  would remove more. ProtoJSON decoders keep unknown enum numbers, so the server checks
+  every enum value itself.
+- **Preview, then execute.** The preview's token stands for the exact set of attachments.
+  Executing needs `confirm` and an idempotency key, checks permissions and protections
+  again, and removes the whole set or, with `409`, nothing. It never adds to the set.
+  Repeating it returns the recorded result only while the caller can still read and clean
+  up every channel that it touched.
+- **Protected attachments stay.** Pinned, held and publicly shared attachments are excluded
+  and counted. Another message with the same file protects only the file.
+- **Reclaimable bytes need two permissions,** as in [Storage usage](#storage-usage). They
+  are an estimate, and never quota credit.
+- **Removed attachments stay as tombstones.** `removal` marks them in place, in history,
+  cards, events and webhooks. The server gives them no URL, preview or public link, and
+  checks access to the message before it says that something was removed. Signed URLs given
+  out before can work until they expire.
+- **Retention is off by default.** The Fort and each channel have a policy (`INHERIT`,
+  `DISABLED` or `TTL`, up to 100 years), written with `expected_revision`. Switching a
+  channel to `INHERIT` also needs `expected_fort_revision`, since it puts the Fort's policy
+  in force; reading a channel's policy returns the Fort's too. The Fort's policy reaches
+  every channel that inherits it, including DMs that the admin can't read.
+
 ### Shared UI from Pylon
 
 Pylon delivers the shared WorkFort UI, first the access editor, as one bundle
@@ -502,6 +539,7 @@ services' calls and the calls of web UIs and CLIs are listed together. Flow's
 its mobile push routes (`/v1/push/sender-info`, `/v1/me/push-registrations...`, `/v1/me/notifications`),
 Sharkfin's `/api/v1/custom-media`, `/api/v1/admin/custom-media`, `/api/v1/admin/external-identities/deactivate` and `.../reactions/custom/{custom_emoji_id}` routes,
 the `/v1/storage/usage` route of Flow, Nexus, Combine and Sharkfin,
+Sharkfin's `/api/v1/storage/attachments...` and `/api/v1/admin/storage/retention` routes,
 Hive's `/v1/documents/{id}/attachments` routes, Pylon's `/api/shared-ui/...` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`
 and `/v1/peer/remote-devices/...` and `/v1/delegated/jobs/{id}/...` routes, are newer: their types were added here first.
 
@@ -517,9 +555,9 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | Hive | 212 | 179 | 33 | 0 |
 | Nexus | 266 | 211 | 55 | 0 |
 | Combine | 139 | 126 | 13 | 0 |
-| Sharkfin | 123 | 97 | 26 | 0 |
+| Sharkfin | 128 | 102 | 26 | 0 |
 | Pylon | 61 | 47 | 14 | 0 |
-| **All** | 975 | 804 | 171 | 0 |
+| **All** | 980 | 809 | 171 | 0 |
 
 ### Flow
 
@@ -1451,6 +1489,8 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/api/v1/admin/seq-map` | `MessageSeqMap` |
 | GET | `/api/v1/admin/settings` | `GetServerSettingsResponse` |
 | PUT | `/api/v1/admin/settings` | `SetServerSettingRequest` → `SetServerSettingResponse` |
+| GET | `/api/v1/admin/storage/retention` | `GetAttachmentRetentionPolicyResponse` (query `GetAttachmentRetentionPolicyRequest`) |
+| PUT | `/api/v1/admin/storage/retention` | `UpdateAttachmentRetentionPolicyRequest` → `UpdateAttachmentRetentionPolicyResponse` |
 | GET | `/api/v1/agent-holds` | `ActiveHoldResponse` (Flow's type) |
 | POST | `/api/v1/agent-holds` | `HoldMessageSenderRequest` → `Hold` (Flow's type) |
 | POST | `/api/v1/agent-holds/{id}/release` | `ReleaseMessageSenderHoldRequest` → `Hold`, or `409` with `HoldConflict` (Flow's types) |
@@ -1537,6 +1577,9 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/api/v1/presence` | `ListUserPresenceResponse` |
 | GET | `/api/v1/presence/{target}` | `UserPresence` |
 | GET | `/api/v1/stats/messages` | `GetMessageStatsResponse` |
+| GET | `/api/v1/storage/attachments` | `ListAttachmentStorageResponse` (query `ListAttachmentStorageRequest`) |
+| POST | `/api/v1/storage/attachments/prune` | `ExecuteAttachmentPruneRequest` → `ExecuteAttachmentPruneResponse` |
+| POST | `/api/v1/storage/attachments/prune/preview` | `PreviewAttachmentPruneRequest` → `PreviewAttachmentPruneResponse` |
 | GET | `/api/v1/wake/events` | `WakeEvent` |
 | GET | `/api/v1/watches` | bare array of `ChannelWatch` |
 | GET | `/api/v1/webhooks` | bare array of `MessageWebhook` |
