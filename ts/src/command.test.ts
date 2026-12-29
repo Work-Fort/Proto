@@ -4,6 +4,7 @@ import { expect, it } from "vitest";
 
 import {
   SlashCommandAnswerSchema,
+  SlashCommandCompletionsResponseSchema,
   SlashCommandManifestSchema,
   fromWireJson,
   toWireJson,
@@ -17,6 +18,8 @@ const cases: [DescMessage, string][] = [
   [SlashCommandManifestSchema, "slash_command_manifest_all_fields.json"],
   [SlashCommandAnswerSchema, "slash_command_answer.json"],
   [SlashCommandAnswerSchema, "slash_command_answer_empty.json"],
+  [SlashCommandAnswerSchema, "slash_command_answer_summary.json"],
+  [SlashCommandCompletionsResponseSchema, "slash_command_completions.json"],
 ];
 
 it.each(cases)("round-trips a slash-command sample: %s %s", (schema, name) => {

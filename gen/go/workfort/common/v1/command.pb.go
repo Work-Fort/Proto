@@ -9,6 +9,7 @@ package commonv1
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -106,9 +107,24 @@ type SlashCommand struct {
 	// a "navigate" action is never shareable.
 	Shareable *bool `protobuf:"varint,7,opt,name=shareable,proto3,oneof" json:"shareable,omitempty"`
 	// What the command does. Required.
-	Action        *SlashCommandAction `protobuf:"bytes,8,opt,name=action,proto3" json:"action,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Action *SlashCommandAction `protobuf:"bytes,8,opt,name=action,proto3" json:"action,omitempty"`
+	// Where the service completes the argument while the user types: a path
+	// relative to the service's base URL, with the path rules of
+	// SlashCommandAction.endpoint, but without a query, fragment or "{arg}".
+	// Absent means no completions. Readers skip a command with an invalid value.
+	//
+	// GET <completions_endpoint>?q=<query>&limit=<n> answers a
+	// SlashCommandCompletionsResponse. q is what the user typed, at most 256
+	// bytes of UTF-8; limit is 1 to 15. The request is authenticated as the
+	// viewer, and the service answers only what that caller may see. Readers
+	// never reuse a result for another account or Fort.
+	//
+	// When the user runs a "navigate" command that has this field without
+	// selecting a suggestion, readers ask the same endpoint and take the first
+	// item. Without one they open nothing: they never guess a route.
+	CompletionsEndpoint *string `protobuf:"bytes,9,opt,name=completions_endpoint,json=completionsEndpoint,proto3,oneof" json:"completions_endpoint,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *SlashCommand) Reset() {
@@ -195,6 +211,13 @@ func (x *SlashCommand) GetAction() *SlashCommandAction {
 		return x.Action
 	}
 	return nil
+}
+
+func (x *SlashCommand) GetCompletionsEndpoint() string {
+	if x != nil && x.CompletionsEndpoint != nil {
+		return *x.CompletionsEndpoint
+	}
+	return ""
 }
 
 // SlashCommandAction is what a SlashCommand does.
@@ -298,8 +321,154 @@ func (x *SlashCommandAction) GetEmptyRoute() string {
 	return ""
 }
 
+// SlashCommandCompletionsResponse is the body a completions_endpoint answers.
+type SlashCommandCompletionsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Best match first, and an exact match the caller may see before all others.
+	// At most 15, and never more than limit; readers ignore the rest. Absent
+	// means none.
+	Items         []*SlashCommandCompletion `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SlashCommandCompletionsResponse) Reset() {
+	*x = SlashCommandCompletionsResponse{}
+	mi := &file_workfort_common_v1_command_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SlashCommandCompletionsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SlashCommandCompletionsResponse) ProtoMessage() {}
+
+func (x *SlashCommandCompletionsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_common_v1_command_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SlashCommandCompletionsResponse.ProtoReflect.Descriptor instead.
+func (*SlashCommandCompletionsResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_common_v1_command_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *SlashCommandCompletionsResponse) GetItems() []*SlashCommandCompletion {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+// SlashCommandCompletion is one suggestion for a command's argument. All text
+// is plain text, never Markdown or HTML.
+type SlashCommandCompletion struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The complete value to insert as the argument (for example "docs#12" for
+	// pull request 12 of the repository docs). Opaque to readers, and not the
+	// text to show. Required: readers skip an item without it.
+	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// Text to show. When empty, readers show id.
+	Label string `protobuf:"bytes,2,opt,name=label,proto3" json:"label,omitempty"`
+	// Second line. Empty when there is nothing to show.
+	Subtitle string `protobuf:"bytes,3,opt,name=subtitle,proto3" json:"subtitle,omitempty"`
+	// Short status (for example "Open"). Empty when there is none.
+	Badge string `protobuf:"bytes,4,opt,name=badge,proto3" json:"badge,omitempty"`
+	// Open tone of badge (for example "neutral", "info", "success", "warning",
+	// "danger"). Readers treat an unknown one as "neutral".
+	Tone string `protobuf:"bytes,5,opt,name=tone,proto3" json:"tone,omitempty"`
+	// Path to open for this item, relative to the declaring service's
+	// ServiceManifest.route, with the path rules of SlashCommandAction. "{arg}"
+	// has no meaning here. When empty, the command's action runs with id as the
+	// argument. Readers skip an item with an unsafe route.
+	Route         string `protobuf:"bytes,6,opt,name=route,proto3" json:"route,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SlashCommandCompletion) Reset() {
+	*x = SlashCommandCompletion{}
+	mi := &file_workfort_common_v1_command_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SlashCommandCompletion) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SlashCommandCompletion) ProtoMessage() {}
+
+func (x *SlashCommandCompletion) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_common_v1_command_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SlashCommandCompletion.ProtoReflect.Descriptor instead.
+func (*SlashCommandCompletion) Descriptor() ([]byte, []int) {
+	return file_workfort_common_v1_command_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *SlashCommandCompletion) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *SlashCommandCompletion) GetLabel() string {
+	if x != nil {
+		return x.Label
+	}
+	return ""
+}
+
+func (x *SlashCommandCompletion) GetSubtitle() string {
+	if x != nil {
+		return x.Subtitle
+	}
+	return ""
+}
+
+func (x *SlashCommandCompletion) GetBadge() string {
+	if x != nil {
+		return x.Badge
+	}
+	return ""
+}
+
+func (x *SlashCommandCompletion) GetTone() string {
+	if x != nil {
+		return x.Tone
+	}
+	return ""
+}
+
+func (x *SlashCommandCompletion) GetRoute() string {
+	if x != nil {
+		return x.Route
+	}
+	return ""
+}
+
 // SlashCommandAnswer is the body a "markdown" action's endpoint answers. At
-// most 32 KiB of JSON.
+// most 32 KiB of JSON, summary included.
 type SlashCommandAnswer struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Title of the output, at most 120 characters. When empty, readers use the
@@ -311,14 +480,20 @@ type SlashCommandAnswer struct {
 	// Whether the user may share this output. Absent means true, so write false
 	// explicitly. Output is shareable only if SlashCommand.shareable allows it
 	// too.
-	Shareable     *bool `protobuf:"varint,3,opt,name=shareable,proto3,oneof" json:"shareable,omitempty"`
+	Shareable *bool `protobuf:"varint,3,opt,name=shareable,proto3,oneof" json:"shareable,omitempty"`
+	// The same output as meters, for readers that can draw them. body stays
+	// required and says the same in Markdown. Readers show only body when the
+	// summary is absent, has no groups, or any part of it is invalid. A generated
+	// reader refuses the whole answer when a value in summary has the wrong JSON
+	// type; it then decodes the answer again without summary.
+	Summary       *SlashCommandSummary `protobuf:"bytes,4,opt,name=summary,proto3" json:"summary,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SlashCommandAnswer) Reset() {
 	*x = SlashCommandAnswer{}
-	mi := &file_workfort_common_v1_command_proto_msgTypes[3]
+	mi := &file_workfort_common_v1_command_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -330,7 +505,7 @@ func (x *SlashCommandAnswer) String() string {
 func (*SlashCommandAnswer) ProtoMessage() {}
 
 func (x *SlashCommandAnswer) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_common_v1_command_proto_msgTypes[3]
+	mi := &file_workfort_common_v1_command_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -343,7 +518,7 @@ func (x *SlashCommandAnswer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SlashCommandAnswer.ProtoReflect.Descriptor instead.
 func (*SlashCommandAnswer) Descriptor() ([]byte, []int) {
-	return file_workfort_common_v1_command_proto_rawDescGZIP(), []int{3}
+	return file_workfort_common_v1_command_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *SlashCommandAnswer) GetTitle() string {
@@ -367,14 +542,255 @@ func (x *SlashCommandAnswer) GetShareable() bool {
 	return false
 }
 
+func (x *SlashCommandAnswer) GetSummary() *SlashCommandSummary {
+	if x != nil {
+		return x.Summary
+	}
+	return nil
+}
+
+// SlashCommandSummary is a set of meters. The service supplies every value and
+// text; readers calculate nothing but the time left until resets_at. All text
+// is plain text, never Markdown or HTML.
+type SlashCommandSummary struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// In display order.
+	Groups []*SlashCommandGroup `protobuf:"bytes,1,rep,name=groups,proto3" json:"groups,omitempty"`
+	// When the service read the values. Absent when unknown.
+	ObservedAt *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=observed_at,json=observedAt,proto3" json:"observed_at,omitempty"`
+	// Path of the page with the details, relative to the declaring service's
+	// ServiceManifest.route, with the path rules of SlashCommandAction. "{arg}"
+	// has no meaning here. Empty when there is none.
+	Route         string `protobuf:"bytes,3,opt,name=route,proto3" json:"route,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SlashCommandSummary) Reset() {
+	*x = SlashCommandSummary{}
+	mi := &file_workfort_common_v1_command_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SlashCommandSummary) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SlashCommandSummary) ProtoMessage() {}
+
+func (x *SlashCommandSummary) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_common_v1_command_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SlashCommandSummary.ProtoReflect.Descriptor instead.
+func (*SlashCommandSummary) Descriptor() ([]byte, []int) {
+	return file_workfort_common_v1_command_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *SlashCommandSummary) GetGroups() []*SlashCommandGroup {
+	if x != nil {
+		return x.Groups
+	}
+	return nil
+}
+
+func (x *SlashCommandSummary) GetObservedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ObservedAt
+	}
+	return nil
+}
+
+func (x *SlashCommandSummary) GetRoute() string {
+	if x != nil {
+		return x.Route
+	}
+	return ""
+}
+
+// SlashCommandGroup is a titled group of meters.
+type SlashCommandGroup struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Title string                 `protobuf:"bytes,1,opt,name=title,proto3" json:"title,omitempty"`
+	// Second line. Empty when there is nothing to show.
+	Subtitle string `protobuf:"bytes,2,opt,name=subtitle,proto3" json:"subtitle,omitempty"`
+	// Whether the values are older than they should be.
+	Stale bool `protobuf:"varint,3,opt,name=stale,proto3" json:"stale,omitempty"`
+	// In display order.
+	Meters        []*SlashCommandMeter `protobuf:"bytes,4,rep,name=meters,proto3" json:"meters,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SlashCommandGroup) Reset() {
+	*x = SlashCommandGroup{}
+	mi := &file_workfort_common_v1_command_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SlashCommandGroup) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SlashCommandGroup) ProtoMessage() {}
+
+func (x *SlashCommandGroup) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_common_v1_command_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SlashCommandGroup.ProtoReflect.Descriptor instead.
+func (*SlashCommandGroup) Descriptor() ([]byte, []int) {
+	return file_workfort_common_v1_command_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *SlashCommandGroup) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *SlashCommandGroup) GetSubtitle() string {
+	if x != nil {
+		return x.Subtitle
+	}
+	return ""
+}
+
+func (x *SlashCommandGroup) GetStale() bool {
+	if x != nil {
+		return x.Stale
+	}
+	return false
+}
+
+func (x *SlashCommandGroup) GetMeters() []*SlashCommandMeter {
+	if x != nil {
+		return x.Meters
+	}
+	return nil
+}
+
+// SlashCommandMeter is one bar with its text.
+type SlashCommandMeter struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Label string                 `protobuf:"bytes,1,opt,name=label,proto3" json:"label,omitempty"`
+	// How full the bar is: a finite number from 0 to 100. Absent means unknown,
+	// which is not 0: readers draw no bar.
+	Percent *float64 `protobuf:"fixed64,2,opt,name=percent,proto3,oneof" json:"percent,omitempty"`
+	// Where to mark a target on the bar: a finite number from 0 to 100. Absent
+	// means no mark.
+	TargetPercent *float64 `protobuf:"fixed64,3,opt,name=target_percent,json=targetPercent,proto3,oneof" json:"target_percent,omitempty"`
+	// Text beside the bar (for example "12 of 40 used"). Empty when there is
+	// nothing to show.
+	Detail string `protobuf:"bytes,4,opt,name=detail,proto3" json:"detail,omitempty"`
+	// Open tone (for example "neutral", "info", "success", "warning", "danger").
+	// Readers treat an unknown one as "neutral".
+	Tone string `protobuf:"bytes,5,opt,name=tone,proto3" json:"tone,omitempty"`
+	// When the meter starts again from 0. Absent when it doesn't or is unknown.
+	ResetsAt      *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=resets_at,json=resetsAt,proto3" json:"resets_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SlashCommandMeter) Reset() {
+	*x = SlashCommandMeter{}
+	mi := &file_workfort_common_v1_command_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SlashCommandMeter) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SlashCommandMeter) ProtoMessage() {}
+
+func (x *SlashCommandMeter) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_common_v1_command_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SlashCommandMeter.ProtoReflect.Descriptor instead.
+func (*SlashCommandMeter) Descriptor() ([]byte, []int) {
+	return file_workfort_common_v1_command_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *SlashCommandMeter) GetLabel() string {
+	if x != nil {
+		return x.Label
+	}
+	return ""
+}
+
+func (x *SlashCommandMeter) GetPercent() float64 {
+	if x != nil && x.Percent != nil {
+		return *x.Percent
+	}
+	return 0
+}
+
+func (x *SlashCommandMeter) GetTargetPercent() float64 {
+	if x != nil && x.TargetPercent != nil {
+		return *x.TargetPercent
+	}
+	return 0
+}
+
+func (x *SlashCommandMeter) GetDetail() string {
+	if x != nil {
+		return x.Detail
+	}
+	return ""
+}
+
+func (x *SlashCommandMeter) GetTone() string {
+	if x != nil {
+		return x.Tone
+	}
+	return ""
+}
+
+func (x *SlashCommandMeter) GetResetsAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ResetsAt
+	}
+	return nil
+}
+
 var File_workfort_common_v1_command_proto protoreflect.FileDescriptor
 
 const file_workfort_common_v1_command_proto_rawDesc = "" +
 	"\n" +
-	" workfort/common/v1/command.proto\x12\x12workfort.common.v1\"n\n" +
+	" workfort/common/v1/command.proto\x12\x12workfort.common.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"n\n" +
 	"\x14SlashCommandManifest\x12\x18\n" +
 	"\aversion\x18\x01 \x01(\x05R\aversion\x12<\n" +
-	"\bcommands\x18\x02 \x03(\v2 .workfort.common.v1.SlashCommandR\bcommands\"\xb1\x02\n" +
+	"\bcommands\x18\x02 \x03(\v2 .workfort.common.v1.SlashCommandR\bcommands\"\x82\x03\n" +
 	"\fSlashCommand\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x18\n" +
 	"\aaliases\x18\x02 \x03(\tR\aaliases\x12 \n" +
@@ -383,9 +799,11 @@ const file_workfort_common_v1_command_proto_rawDesc = "" +
 	"\x0farg_placeholder\x18\x05 \x01(\tR\x0eargPlaceholder\x12!\n" +
 	"\frequires_arg\x18\x06 \x01(\bR\vrequiresArg\x12!\n" +
 	"\tshareable\x18\a \x01(\bH\x00R\tshareable\x88\x01\x01\x12>\n" +
-	"\x06action\x18\b \x01(\v2&.workfort.common.v1.SlashCommandActionR\x06actionB\f\n" +
+	"\x06action\x18\b \x01(\v2&.workfort.common.v1.SlashCommandActionR\x06action\x126\n" +
+	"\x14completions_endpoint\x18\t \x01(\tH\x01R\x13completionsEndpoint\x88\x01\x01B\f\n" +
 	"\n" +
-	"_shareable\"\xa5\x01\n" +
+	"_shareableB\x17\n" +
+	"\x15_completions_endpoint\"\xa5\x01\n" +
 	"\x12SlashCommandAction\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x1a\n" +
 	"\bendpoint\x18\x02 \x01(\tR\bendpoint\x12\x12\n" +
@@ -393,14 +811,44 @@ const file_workfort_common_v1_command_proto_rawDesc = "" +
 	"\x05title\x18\x04 \x01(\tR\x05title\x12\x14\n" +
 	"\x05route\x18\x05 \x01(\tR\x05route\x12\x1f\n" +
 	"\vempty_route\x18\x06 \x01(\tR\n" +
-	"emptyRoute\"}\n" +
+	"emptyRoute\"c\n" +
+	"\x1fSlashCommandCompletionsResponse\x12@\n" +
+	"\x05items\x18\x01 \x03(\v2*.workfort.common.v1.SlashCommandCompletionR\x05items\"\x9a\x01\n" +
+	"\x16SlashCommandCompletion\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
+	"\x05label\x18\x02 \x01(\tR\x05label\x12\x1a\n" +
+	"\bsubtitle\x18\x03 \x01(\tR\bsubtitle\x12\x14\n" +
+	"\x05badge\x18\x04 \x01(\tR\x05badge\x12\x12\n" +
+	"\x04tone\x18\x05 \x01(\tR\x04tone\x12\x14\n" +
+	"\x05route\x18\x06 \x01(\tR\x05route\"\xc0\x01\n" +
 	"\x12SlashCommandAnswer\x12\x14\n" +
 	"\x05title\x18\x01 \x01(\tR\x05title\x12\x17\n" +
 	"\x04body\x18\x02 \x01(\tH\x00R\x04body\x88\x01\x01\x12!\n" +
-	"\tshareable\x18\x03 \x01(\bH\x01R\tshareable\x88\x01\x01B\a\n" +
+	"\tshareable\x18\x03 \x01(\bH\x01R\tshareable\x88\x01\x01\x12A\n" +
+	"\asummary\x18\x04 \x01(\v2'.workfort.common.v1.SlashCommandSummaryR\asummaryB\a\n" +
 	"\x05_bodyB\f\n" +
 	"\n" +
-	"_shareableB?Z=github.com/Work-Fort/Proto/gen/go/workfort/common/v1;commonv1b\x06proto3"
+	"_shareable\"\xa7\x01\n" +
+	"\x13SlashCommandSummary\x12=\n" +
+	"\x06groups\x18\x01 \x03(\v2%.workfort.common.v1.SlashCommandGroupR\x06groups\x12;\n" +
+	"\vobserved_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"observedAt\x12\x14\n" +
+	"\x05route\x18\x03 \x01(\tR\x05route\"\x9a\x01\n" +
+	"\x11SlashCommandGroup\x12\x14\n" +
+	"\x05title\x18\x01 \x01(\tR\x05title\x12\x1a\n" +
+	"\bsubtitle\x18\x02 \x01(\tR\bsubtitle\x12\x14\n" +
+	"\x05stale\x18\x03 \x01(\bR\x05stale\x12=\n" +
+	"\x06meters\x18\x04 \x03(\v2%.workfort.common.v1.SlashCommandMeterR\x06meters\"\xf8\x01\n" +
+	"\x11SlashCommandMeter\x12\x14\n" +
+	"\x05label\x18\x01 \x01(\tR\x05label\x12\x1d\n" +
+	"\apercent\x18\x02 \x01(\x01H\x00R\apercent\x88\x01\x01\x12*\n" +
+	"\x0etarget_percent\x18\x03 \x01(\x01H\x01R\rtargetPercent\x88\x01\x01\x12\x16\n" +
+	"\x06detail\x18\x04 \x01(\tR\x06detail\x12\x12\n" +
+	"\x04tone\x18\x05 \x01(\tR\x04tone\x127\n" +
+	"\tresets_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\bresetsAtB\n" +
+	"\n" +
+	"\b_percentB\x11\n" +
+	"\x0f_target_percentB?Z=github.com/Work-Fort/Proto/gen/go/workfort/common/v1;commonv1b\x06proto3"
 
 var (
 	file_workfort_common_v1_command_proto_rawDescOnce sync.Once
@@ -414,21 +862,33 @@ func file_workfort_common_v1_command_proto_rawDescGZIP() []byte {
 	return file_workfort_common_v1_command_proto_rawDescData
 }
 
-var file_workfort_common_v1_command_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_workfort_common_v1_command_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_workfort_common_v1_command_proto_goTypes = []any{
-	(*SlashCommandManifest)(nil), // 0: workfort.common.v1.SlashCommandManifest
-	(*SlashCommand)(nil),         // 1: workfort.common.v1.SlashCommand
-	(*SlashCommandAction)(nil),   // 2: workfort.common.v1.SlashCommandAction
-	(*SlashCommandAnswer)(nil),   // 3: workfort.common.v1.SlashCommandAnswer
+	(*SlashCommandManifest)(nil),            // 0: workfort.common.v1.SlashCommandManifest
+	(*SlashCommand)(nil),                    // 1: workfort.common.v1.SlashCommand
+	(*SlashCommandAction)(nil),              // 2: workfort.common.v1.SlashCommandAction
+	(*SlashCommandCompletionsResponse)(nil), // 3: workfort.common.v1.SlashCommandCompletionsResponse
+	(*SlashCommandCompletion)(nil),          // 4: workfort.common.v1.SlashCommandCompletion
+	(*SlashCommandAnswer)(nil),              // 5: workfort.common.v1.SlashCommandAnswer
+	(*SlashCommandSummary)(nil),             // 6: workfort.common.v1.SlashCommandSummary
+	(*SlashCommandGroup)(nil),               // 7: workfort.common.v1.SlashCommandGroup
+	(*SlashCommandMeter)(nil),               // 8: workfort.common.v1.SlashCommandMeter
+	(*timestamppb.Timestamp)(nil),           // 9: google.protobuf.Timestamp
 }
 var file_workfort_common_v1_command_proto_depIdxs = []int32{
 	1, // 0: workfort.common.v1.SlashCommandManifest.commands:type_name -> workfort.common.v1.SlashCommand
 	2, // 1: workfort.common.v1.SlashCommand.action:type_name -> workfort.common.v1.SlashCommandAction
-	2, // [2:2] is the sub-list for method output_type
-	2, // [2:2] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	4, // 2: workfort.common.v1.SlashCommandCompletionsResponse.items:type_name -> workfort.common.v1.SlashCommandCompletion
+	6, // 3: workfort.common.v1.SlashCommandAnswer.summary:type_name -> workfort.common.v1.SlashCommandSummary
+	7, // 4: workfort.common.v1.SlashCommandSummary.groups:type_name -> workfort.common.v1.SlashCommandGroup
+	9, // 5: workfort.common.v1.SlashCommandSummary.observed_at:type_name -> google.protobuf.Timestamp
+	8, // 6: workfort.common.v1.SlashCommandGroup.meters:type_name -> workfort.common.v1.SlashCommandMeter
+	9, // 7: workfort.common.v1.SlashCommandMeter.resets_at:type_name -> google.protobuf.Timestamp
+	8, // [8:8] is the sub-list for method output_type
+	8, // [8:8] is the sub-list for method input_type
+	8, // [8:8] is the sub-list for extension type_name
+	8, // [8:8] is the sub-list for extension extendee
+	0, // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_workfort_common_v1_command_proto_init() }
@@ -437,14 +897,15 @@ func file_workfort_common_v1_command_proto_init() {
 		return
 	}
 	file_workfort_common_v1_command_proto_msgTypes[1].OneofWrappers = []any{}
-	file_workfort_common_v1_command_proto_msgTypes[3].OneofWrappers = []any{}
+	file_workfort_common_v1_command_proto_msgTypes[5].OneofWrappers = []any{}
+	file_workfort_common_v1_command_proto_msgTypes[8].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_common_v1_command_proto_rawDesc), len(file_workfort_common_v1_command_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   4,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

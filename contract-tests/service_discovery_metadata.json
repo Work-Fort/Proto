@@ -1,0 +1,461 @@
+{
+  "version": 1,
+  "description": "Contract vectors for entity_prefixes and icon. See ServiceManifest in proto/workfort/common/v1/service.proto and ServiceEntry in proto/workfort/pylon/v1/service.proto. In `propagation`, `entry` has the two fields as Pylon writes them in the ServiceEntry for a service that answers `manifest`; `project_id` is set for a service hosted for a project. In `icons`, `valid` is whether Pylon keeps the value and `shown` the icon of a consumer that knows only `known_icons` (`grid` is the generic one). In `lookups`, `service` is the one a consumer asks about `ref` when Pylon lists `services`; null means no lookup.",
+  "known_icons": [
+    "git-branch",
+    "list"
+  ],
+  "propagation": [
+    {
+      "id": "both",
+      "title": "Copied as they are",
+      "manifest": {
+        "name": "flow",
+        "entity_prefixes": [
+          "wi_",
+          "stp_",
+          "trn_",
+          "ins_"
+        ],
+        "icon": "list"
+      },
+      "entry": {
+        "entity_prefixes": [
+          "wi_",
+          "stp_",
+          "trn_",
+          "ins_"
+        ],
+        "icon": "list"
+      }
+    },
+    {
+      "id": "neither",
+      "title": "A service from before the fields",
+      "manifest": {
+        "name": "flow",
+        "commands_path": "/v1/commands"
+      },
+      "entry": {}
+    },
+    {
+      "id": "malformed-prefixes",
+      "title": "Only the malformed prefixes are dropped",
+      "manifest": {
+        "name": "flow",
+        "entity_prefixes": [
+          "wi_",
+          "",
+          "_",
+          "wi",
+          "Wi_",
+          "1wi_",
+          "w-i_",
+          "wi__",
+          "a_b_",
+          " wi_",
+          "wi_\n",
+          "é_",
+          "*"
+        ]
+      },
+      "entry": {
+        "entity_prefixes": [
+          "wi_"
+        ]
+      }
+    },
+    {
+      "id": "prefix-length",
+      "title": "32 characters at most, the underscore included",
+      "manifest": {
+        "name": "flow",
+        "entity_prefixes": [
+          "a_",
+          "abbbbbbbbbbbbbbbbbbbbbbbbbbbbbb_",
+          "babbbbbbbbbbbbbbbbbbbbbbbbbbbbbb_"
+        ]
+      },
+      "entry": {
+        "entity_prefixes": [
+          "a_",
+          "abbbbbbbbbbbbbbbbbbbbbbbbbbbbbb_"
+        ]
+      }
+    },
+    {
+      "id": "duplicates",
+      "title": "The first of equal prefixes stays",
+      "manifest": {
+        "name": "hive",
+        "entity_prefixes": [
+          "doc_",
+          "mi_",
+          "doc_"
+        ]
+      },
+      "entry": {
+        "entity_prefixes": [
+          "doc_",
+          "mi_"
+        ]
+      }
+    },
+    {
+      "id": "too-many",
+      "title": "The first 32 valid distinct prefixes stay",
+      "manifest": {
+        "name": "flow",
+        "entity_prefixes": [
+          "BAD_",
+          "p1_",
+          "p1_",
+          "p2_",
+          "p3_",
+          "p4_",
+          "p5_",
+          "p6_",
+          "p7_",
+          "p8_",
+          "p9_",
+          "p10_",
+          "p11_",
+          "p12_",
+          "p13_",
+          "p14_",
+          "p15_",
+          "p16_",
+          "p17_",
+          "p18_",
+          "p19_",
+          "p20_",
+          "p21_",
+          "p22_",
+          "p23_",
+          "p24_",
+          "p25_",
+          "p26_",
+          "p27_",
+          "p28_",
+          "p29_",
+          "p30_",
+          "p31_",
+          "p32_",
+          "p33_",
+          "p34_"
+        ]
+      },
+      "entry": {
+        "entity_prefixes": [
+          "p1_",
+          "p2_",
+          "p3_",
+          "p4_",
+          "p5_",
+          "p6_",
+          "p7_",
+          "p8_",
+          "p9_",
+          "p10_",
+          "p11_",
+          "p12_",
+          "p13_",
+          "p14_",
+          "p15_",
+          "p16_",
+          "p17_",
+          "p18_",
+          "p19_",
+          "p20_",
+          "p21_",
+          "p22_",
+          "p23_",
+          "p24_",
+          "p25_",
+          "p26_",
+          "p27_",
+          "p28_",
+          "p29_",
+          "p30_",
+          "p31_",
+          "p32_"
+        ]
+      }
+    },
+    {
+      "id": "malformed-icon",
+      "title": "An invalid icon goes, the prefixes stay",
+      "manifest": {
+        "name": "flow",
+        "entity_prefixes": [
+          "wi_"
+        ],
+        "icon": "<svg/>"
+      },
+      "entry": {
+        "entity_prefixes": [
+          "wi_"
+        ]
+      }
+    },
+    {
+      "id": "project-hosted",
+      "title": "A service of a project claims no prefix, but has its icon",
+      "project_id": "prj_wiki",
+      "manifest": {
+        "name": "wiki",
+        "entity_prefixes": [
+          "wi_",
+          "wiki_"
+        ],
+        "icon": "list"
+      },
+      "entry": {
+        "icon": "list"
+      }
+    }
+  ],
+  "icons": [
+    {
+      "icon": "git-branch",
+      "valid": true,
+      "shown": "git-branch"
+    },
+    {
+      "icon": "rocket-2",
+      "valid": true,
+      "shown": "grid"
+    },
+    {
+      "icon": "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+      "valid": true,
+      "shown": "grid"
+    },
+    {
+      "icon": "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+      "valid": false,
+      "shown": "grid"
+    },
+    {
+      "icon": "",
+      "valid": false,
+      "shown": "grid"
+    },
+    {
+      "icon": "List",
+      "valid": false,
+      "shown": "grid"
+    },
+    {
+      "icon": "-list",
+      "valid": false,
+      "shown": "grid"
+    },
+    {
+      "icon": "list\n",
+      "valid": false,
+      "shown": "grid"
+    },
+    {
+      "icon": "/ui/icon.svg",
+      "valid": false,
+      "shown": "grid"
+    },
+    {
+      "icon": "https://example.invalid/icon.svg",
+      "valid": false,
+      "shown": "grid"
+    },
+    {
+      "icon": "<svg onload=alert(1)>",
+      "valid": false,
+      "shown": "grid"
+    }
+  ],
+  "lookups": [
+    {
+      "id": "one-claim",
+      "ref": "wi_1a2b",
+      "services": [
+        {
+          "name": "flow",
+          "entity_prefixes": [
+            "wi_",
+            "ins_"
+          ],
+          "connected": true
+        },
+        {
+          "name": "hive",
+          "entity_prefixes": [
+            "doc_"
+          ],
+          "connected": true
+        }
+      ],
+      "service": "flow"
+    },
+    {
+      "id": "no-claim",
+      "ref": "zz_1",
+      "services": [
+        {
+          "name": "flow",
+          "entity_prefixes": [
+            "wi_",
+            "ins_"
+          ],
+          "connected": true
+        }
+      ],
+      "service": null
+    },
+    {
+      "id": "no-prefix",
+      "ref": "readme",
+      "services": [
+        {
+          "name": "flow",
+          "entity_prefixes": [
+            "wi_",
+            "ins_"
+          ],
+          "connected": true
+        }
+      ],
+      "service": null
+    },
+    {
+      "id": "whole-prefix-only",
+      "title": "A prefix matches up to the underscore",
+      "ref": "wiki_1",
+      "services": [
+        {
+          "name": "flow",
+          "entity_prefixes": [
+            "wi_",
+            "ins_"
+          ],
+          "connected": true
+        }
+      ],
+      "service": null
+    },
+    {
+      "id": "conflict",
+      "ref": "doc_1",
+      "services": [
+        {
+          "name": "hive",
+          "entity_prefixes": [
+            "doc_"
+          ],
+          "connected": true
+        },
+        {
+          "name": "docs",
+          "connected": true,
+          "entity_prefixes": [
+            "doc_"
+          ]
+        }
+      ],
+      "service": null
+    },
+    {
+      "id": "conflict-disconnected",
+      "title": "A disconnected service still claims its prefix",
+      "ref": "doc_1",
+      "services": [
+        {
+          "name": "hive",
+          "entity_prefixes": [
+            "doc_"
+          ],
+          "connected": true
+        },
+        {
+          "name": "docs",
+          "entity_prefixes": [
+            "doc_"
+          ]
+        }
+      ],
+      "service": null
+    },
+    {
+      "id": "conflict-elsewhere",
+      "title": "A conflict affects only its own prefix",
+      "ref": "ins_1",
+      "services": [
+        {
+          "name": "flow",
+          "entity_prefixes": [
+            "wi_",
+            "ins_"
+          ],
+          "connected": true
+        },
+        {
+          "name": "tasks",
+          "connected": true,
+          "entity_prefixes": [
+            "wi_"
+          ]
+        }
+      ],
+      "service": "flow"
+    },
+    {
+      "id": "conflict-gone",
+      "title": "After a discovery change the remaining service is asked",
+      "ref": "doc_1",
+      "services": [
+        {
+          "name": "hive",
+          "entity_prefixes": [
+            "doc_"
+          ],
+          "connected": true
+        }
+      ],
+      "service": "hive"
+    },
+    {
+      "id": "hosted-claim",
+      "title": "A claim of a project's service counts for nothing, should one get through",
+      "ref": "wi_1",
+      "services": [
+        {
+          "name": "flow",
+          "entity_prefixes": [
+            "wi_",
+            "ins_"
+          ],
+          "connected": true
+        },
+        {
+          "name": "wiki",
+          "connected": true,
+          "project_id": "prj_wiki",
+          "entity_prefixes": [
+            "wi_"
+          ]
+        }
+      ],
+      "service": "flow"
+    },
+    {
+      "id": "old-pylon",
+      "title": "A Pylon that doesn't know the field",
+      "ref": "wi_1",
+      "services": [
+        {
+          "name": "flow",
+          "connected": true
+        }
+      ],
+      "service": null
+    }
+  ]
+}

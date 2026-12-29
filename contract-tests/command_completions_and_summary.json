@@ -1,0 +1,1005 @@
+{
+  "version": 1,
+  "description": "Contract vectors for slash-command completions and answer summaries. See proto/workfort/common/v1/command.proto. `paths` are checked as `completions_endpoint` and as `route` of a completion or summary. `requests` are queries (`q` repeated `repeat` times) that a reader may send or not. In `manifests`, `kept` are the commands a reader offers and `completing` those with completions. In `completions`, `shown` are the ids offered, `tones` their tones as shown, and `opens` the route opened when the user runs the navigate command `/prs/{arg}` with `q` without selecting a suggestion (null: none). In `answers`, `shows` is `summary`, `markdown` (only the body) or `nothing` (answer refused), and `tones` are the meters' tones as shown. `written` is the message when it is written again, if that differs.",
+  "paths": [
+    {
+      "path": "/v1/completions/prs",
+      "completions_endpoint": true,
+      "route": true
+    },
+    {
+      "path": "/",
+      "completions_endpoint": true,
+      "route": true
+    },
+    {
+      "path": "/prs/docs%2312",
+      "completions_endpoint": true,
+      "route": true
+    },
+    {
+      "path": "/prs?state=open#latest",
+      "completions_endpoint": false,
+      "route": true
+    },
+    {
+      "path": "/v1/completions/{arg}",
+      "completions_endpoint": false,
+      "route": false
+    },
+    {
+      "path": "v1/completions",
+      "completions_endpoint": false,
+      "route": false
+    },
+    {
+      "path": "https://example.invalid/x",
+      "completions_endpoint": false,
+      "route": false
+    },
+    {
+      "path": "//example.invalid/x",
+      "completions_endpoint": false,
+      "route": false
+    },
+    {
+      "path": "/a//b",
+      "completions_endpoint": false,
+      "route": false
+    },
+    {
+      "path": "/a/../b",
+      "completions_endpoint": false,
+      "route": false
+    },
+    {
+      "path": "/a/./b",
+      "completions_endpoint": false,
+      "route": false
+    },
+    {
+      "path": "/..",
+      "completions_endpoint": false,
+      "route": false
+    },
+    {
+      "path": "/a\\b",
+      "completions_endpoint": false,
+      "route": false
+    },
+    {
+      "path": "/a/%2e%2e/b",
+      "completions_endpoint": false,
+      "route": false
+    },
+    {
+      "path": "/a/%2E./b",
+      "completions_endpoint": false,
+      "route": false
+    },
+    {
+      "path": "/a/..%2Fb",
+      "completions_endpoint": false,
+      "route": false
+    },
+    {
+      "path": "/a%5Cb",
+      "completions_endpoint": false,
+      "route": false
+    },
+    {
+      "path": "/a/%zz",
+      "completions_endpoint": false,
+      "route": false
+    },
+    {
+      "path": "javascript:alert(1)",
+      "completions_endpoint": false,
+      "route": false
+    }
+  ],
+  "requests": [
+    {
+      "id": "empty",
+      "q": "",
+      "repeat": 1,
+      "limit": 15,
+      "accepted": true
+    },
+    {
+      "id": "longest",
+      "q": "a",
+      "repeat": 256,
+      "limit": 1,
+      "accepted": true
+    },
+    {
+      "id": "too-long",
+      "q": "a",
+      "repeat": 257,
+      "limit": 15,
+      "accepted": false
+    },
+    {
+      "id": "longest-multibyte",
+      "q": "é",
+      "repeat": 128,
+      "limit": 15,
+      "accepted": true
+    },
+    {
+      "id": "bytes-not-characters",
+      "q": "é",
+      "repeat": 129,
+      "limit": 15,
+      "accepted": false
+    },
+    {
+      "id": "no-limit",
+      "q": "a",
+      "repeat": 1,
+      "limit": 0,
+      "accepted": false
+    },
+    {
+      "id": "limit-too-high",
+      "q": "a",
+      "repeat": 1,
+      "limit": 16,
+      "accepted": false
+    }
+  ],
+  "manifests": [
+    {
+      "id": "completions",
+      "manifest": {
+        "version": 1,
+        "commands": [
+          {
+            "name": "pr",
+            "description": "Open a pull request",
+            "action": {
+              "kind": "navigate",
+              "route": "/prs/{arg}",
+              "empty_route": "/prs"
+            },
+            "completions_endpoint": "/v1/completions/prs"
+          }
+        ]
+      },
+      "kept": [
+        "pr"
+      ],
+      "completing": [
+        "pr"
+      ]
+    },
+    {
+      "id": "before-the-field",
+      "title": "A command without the field works as before",
+      "manifest": {
+        "version": 1,
+        "commands": [
+          {
+            "name": "pr",
+            "description": "Open a pull request",
+            "action": {
+              "kind": "navigate",
+              "route": "/prs/{arg}",
+              "empty_route": "/prs"
+            }
+          }
+        ]
+      },
+      "kept": [
+        "pr"
+      ],
+      "completing": []
+    },
+    {
+      "id": "one-invalid",
+      "title": "Only the command with the invalid path is skipped",
+      "manifest": {
+        "version": 1,
+        "commands": [
+          {
+            "name": "bad",
+            "description": "Open a pull request",
+            "action": {
+              "kind": "navigate",
+              "route": "/prs/{arg}",
+              "empty_route": "/prs"
+            },
+            "completions_endpoint": "//example.invalid/x"
+          },
+          {
+            "name": "empty",
+            "description": "Open a pull request",
+            "action": {
+              "kind": "navigate",
+              "route": "/prs/{arg}",
+              "empty_route": "/prs"
+            },
+            "completions_endpoint": ""
+          },
+          {
+            "name": "pr",
+            "description": "Open a pull request",
+            "action": {
+              "kind": "navigate",
+              "route": "/prs/{arg}",
+              "empty_route": "/prs"
+            },
+            "completions_endpoint": "/v1/completions/prs"
+          },
+          {
+            "name": "repo",
+            "description": "Open a pull request",
+            "action": {
+              "kind": "navigate",
+              "route": "/prs/{arg}",
+              "empty_route": "/prs"
+            }
+          }
+        ]
+      },
+      "kept": [
+        "pr",
+        "repo"
+      ],
+      "completing": [
+        "pr"
+      ]
+    }
+  ],
+  "completions": [
+    {
+      "id": "exact-first",
+      "title": "The exact match is first, so it is what opens",
+      "q": "docs#1",
+      "response": {
+        "items": [
+          {
+            "id": "docs#1",
+            "label": "Fix a link",
+            "subtitle": "docs",
+            "badge": "Open",
+            "tone": "success",
+            "route": "/docs/1"
+          },
+          {
+            "id": "docs#12",
+            "label": "Add a page",
+            "tone": "neutral"
+          }
+        ]
+      },
+      "shown": [
+        "docs#1",
+        "docs#12"
+      ],
+      "opens": "/docs/1",
+      "tones": [
+        "success",
+        "neutral"
+      ]
+    },
+    {
+      "id": "opaque-id",
+      "title": "Without a route the command's action gets the id, not the label or q",
+      "q": "add a page",
+      "response": {
+        "items": [
+          {
+            "id": "docs#12",
+            "label": "Add a page"
+          }
+        ]
+      },
+      "shown": [
+        "docs#12"
+      ],
+      "opens": "/prs/docs%2312",
+      "tones": [
+        "neutral"
+      ]
+    },
+    {
+      "id": "no-result",
+      "title": "Nothing found: nothing opens",
+      "q": "docs#99",
+      "response": {
+        "items": []
+      },
+      "shown": [],
+      "opens": null,
+      "tones": [],
+      "written": {}
+    },
+    {
+      "id": "not-visible",
+      "title": "An item the caller may not see looks like one that doesn't exist",
+      "q": "private#1",
+      "response": {},
+      "shown": [],
+      "opens": null,
+      "tones": []
+    },
+    {
+      "id": "unsafe-routes",
+      "title": "Items with an unsafe route are skipped",
+      "q": "x",
+      "response": {
+        "items": [
+          {
+            "id": "a",
+            "route": "https://example.invalid/x"
+          },
+          {
+            "id": "b",
+            "route": "/../admin"
+          },
+          {
+            "id": "c",
+            "route": "/c"
+          }
+        ]
+      },
+      "shown": [
+        "c"
+      ],
+      "opens": "/c",
+      "tones": [
+        "neutral"
+      ]
+    },
+    {
+      "id": "only-unsafe",
+      "title": "A skipped item doesn't fall back to the command's route",
+      "q": "x",
+      "response": {
+        "items": [
+          {
+            "id": "a",
+            "route": "//example.invalid/x"
+          }
+        ]
+      },
+      "shown": [],
+      "opens": null,
+      "tones": []
+    },
+    {
+      "id": "no-id",
+      "title": "Items without an id are skipped",
+      "q": "x",
+      "response": {
+        "items": [
+          {
+            "label": "Nothing to insert"
+          },
+          {
+            "id": "b"
+          }
+        ]
+      },
+      "shown": [
+        "b"
+      ],
+      "opens": "/prs/b",
+      "tones": [
+        "neutral"
+      ]
+    },
+    {
+      "id": "unknown-tone",
+      "title": "An unknown tone is neutral",
+      "q": "x",
+      "response": {
+        "items": [
+          {
+            "id": "a",
+            "badge": "New",
+            "tone": "sparkling"
+          },
+          {
+            "id": "b",
+            "badge": "Late",
+            "tone": "danger"
+          }
+        ]
+      },
+      "shown": [
+        "a",
+        "b"
+      ],
+      "opens": "/prs/a",
+      "tones": [
+        "neutral",
+        "danger"
+      ]
+    },
+    {
+      "id": "too-many",
+      "title": "Readers ignore items after the 15th",
+      "q": "x",
+      "response": {
+        "items": [
+          {
+            "id": "i1"
+          },
+          {
+            "id": "i2"
+          },
+          {
+            "id": "i3"
+          },
+          {
+            "id": "i4"
+          },
+          {
+            "id": "i5"
+          },
+          {
+            "id": "i6"
+          },
+          {
+            "id": "i7"
+          },
+          {
+            "id": "i8"
+          },
+          {
+            "id": "i9"
+          },
+          {
+            "id": "i10"
+          },
+          {
+            "id": "i11"
+          },
+          {
+            "id": "i12"
+          },
+          {
+            "id": "i13"
+          },
+          {
+            "id": "i14"
+          },
+          {
+            "id": "i15"
+          },
+          {
+            "id": "i16"
+          },
+          {
+            "id": "i17"
+          }
+        ]
+      },
+      "shown": [
+        "i1",
+        "i2",
+        "i3",
+        "i4",
+        "i5",
+        "i6",
+        "i7",
+        "i8",
+        "i9",
+        "i10",
+        "i11",
+        "i12",
+        "i13",
+        "i14",
+        "i15"
+      ],
+      "opens": "/prs/i1",
+      "tones": [
+        "neutral",
+        "neutral",
+        "neutral",
+        "neutral",
+        "neutral",
+        "neutral",
+        "neutral",
+        "neutral",
+        "neutral",
+        "neutral",
+        "neutral",
+        "neutral",
+        "neutral",
+        "neutral",
+        "neutral"
+      ]
+    },
+    {
+      "id": "newer-writer",
+      "title": "Fields added later are ignored",
+      "q": "x",
+      "response": {
+        "items": [
+          {
+            "id": "a",
+            "future": {
+              "x": 1
+            }
+          }
+        ]
+      },
+      "shown": [
+        "a"
+      ],
+      "opens": "/prs/a",
+      "tones": [
+        "neutral"
+      ],
+      "written": {
+        "items": [
+          {
+            "id": "a"
+          }
+        ]
+      }
+    }
+  ],
+  "answers": [
+    {
+      "id": "full",
+      "answer": {
+        "title": "Usage",
+        "body": "**Weekly:** 42.5%",
+        "summary": {
+          "groups": [
+            {
+              "title": "Team plan",
+              "subtitle": "Shared",
+              "stale": true,
+              "meters": [
+                {
+                  "label": "Weekly",
+                  "percent": 42.5,
+                  "target_percent": 60,
+                  "detail": "17 of 40 used",
+                  "tone": "success",
+                  "resets_at": "2027-01-04T00:00:00Z"
+                }
+              ]
+            }
+          ],
+          "observed_at": "2026-12-29T02:00:00Z",
+          "route": "/usage?range=week#plan"
+        }
+      },
+      "shows": "summary",
+      "tones": [
+        "success"
+      ]
+    },
+    {
+      "id": "no-summary",
+      "title": "An answer from before the field",
+      "answer": {
+        "title": "Usage",
+        "body": "**Weekly:** 42.5%"
+      },
+      "shows": "markdown"
+    },
+    {
+      "id": "zero",
+      "title": "An explicit 0 stays on the wire",
+      "answer": {
+        "title": "Usage",
+        "body": "**Weekly:** 42.5%",
+        "summary": {
+          "groups": [
+            {
+              "title": "Plan",
+              "meters": [
+                {
+                  "label": "Weekly",
+                  "percent": 0,
+                  "target_percent": 0
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "shows": "summary",
+      "tones": [
+        "neutral"
+      ]
+    },
+    {
+      "id": "absent-percent",
+      "title": "An absent percent is not 0",
+      "answer": {
+        "title": "Usage",
+        "body": "**Weekly:** 42.5%",
+        "summary": {
+          "groups": [
+            {
+              "title": "Plan",
+              "meters": [
+                {
+                  "label": "Weekly",
+                  "detail": "No limit"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "shows": "summary",
+      "tones": [
+        "neutral"
+      ]
+    },
+    {
+      "id": "bounds",
+      "title": "100 is allowed; an unknown tone is neutral",
+      "answer": {
+        "title": "Usage",
+        "body": "**Weekly:** 42.5%",
+        "summary": {
+          "groups": [
+            {
+              "title": "Plan",
+              "meters": [
+                {
+                  "label": "Weekly",
+                  "percent": 100,
+                  "target_percent": 100,
+                  "tone": "sparkling"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "shows": "summary",
+      "tones": [
+        "neutral"
+      ]
+    },
+    {
+      "id": "above-100",
+      "answer": {
+        "title": "Usage",
+        "body": "**Weekly:** 42.5%",
+        "summary": {
+          "groups": [
+            {
+              "title": "Plan",
+              "meters": [
+                {
+                  "label": "Weekly",
+                  "percent": 100.5
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "shows": "markdown"
+    },
+    {
+      "id": "negative",
+      "answer": {
+        "title": "Usage",
+        "body": "**Weekly:** 42.5%",
+        "summary": {
+          "groups": [
+            {
+              "title": "Plan",
+              "meters": [
+                {
+                  "label": "Weekly",
+                  "percent": -0.1
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "shows": "markdown"
+    },
+    {
+      "id": "target-out-of-range",
+      "answer": {
+        "title": "Usage",
+        "body": "**Weekly:** 42.5%",
+        "summary": {
+          "groups": [
+            {
+              "title": "Plan",
+              "meters": [
+                {
+                  "label": "Weekly",
+                  "percent": 10,
+                  "target_percent": 101
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "shows": "markdown"
+    },
+    {
+      "id": "nan",
+      "title": "ProtoJSON can carry it; readers don't accept it",
+      "answer": {
+        "title": "Usage",
+        "body": "**Weekly:** 42.5%",
+        "summary": {
+          "groups": [
+            {
+              "title": "Plan",
+              "meters": [
+                {
+                  "label": "Weekly",
+                  "percent": "NaN"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "shows": "markdown"
+    },
+    {
+      "id": "infinity",
+      "answer": {
+        "title": "Usage",
+        "body": "**Weekly:** 42.5%",
+        "summary": {
+          "groups": [
+            {
+              "title": "Plan",
+              "meters": [
+                {
+                  "label": "Weekly",
+                  "percent": 10,
+                  "target_percent": "Infinity"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "shows": "markdown"
+    },
+    {
+      "id": "one-bad-meter",
+      "title": "One invalid meter makes the whole summary invalid",
+      "answer": {
+        "title": "Usage",
+        "body": "**Weekly:** 42.5%",
+        "summary": {
+          "groups": [
+            {
+              "title": "Good",
+              "meters": [
+                {
+                  "label": "Weekly",
+                  "percent": 42.5,
+                  "target_percent": 60,
+                  "detail": "17 of 40 used",
+                  "tone": "success",
+                  "resets_at": "2027-01-04T00:00:00Z"
+                }
+              ]
+            },
+            {
+              "title": "Bad",
+              "meters": [
+                {
+                  "label": "x",
+                  "percent": 200
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "shows": "markdown"
+    },
+    {
+      "id": "unsafe-route",
+      "answer": {
+        "title": "Usage",
+        "body": "**Weekly:** 42.5%",
+        "summary": {
+          "groups": [
+            {
+              "title": "Plan",
+              "meters": [
+                {
+                  "label": "Weekly",
+                  "percent": 1
+                }
+              ]
+            }
+          ],
+          "route": "https://example.invalid/x"
+        }
+      },
+      "shows": "markdown"
+    },
+    {
+      "id": "no-groups",
+      "answer": {
+        "title": "Usage",
+        "body": "**Weekly:** 42.5%",
+        "summary": {
+          "observed_at": "2026-12-29T02:00:00Z"
+        }
+      },
+      "shows": "markdown"
+    },
+    {
+      "id": "percent-wrong-type",
+      "title": "The answer decodes only without its summary",
+      "answer": {
+        "title": "Usage",
+        "body": "**Weekly:** 42.5%",
+        "summary": {
+          "groups": [
+            {
+              "title": "Plan",
+              "meters": [
+                {
+                  "label": "Weekly",
+                  "percent": "high"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "shows": "markdown",
+      "written": {
+        "title": "Usage",
+        "body": "**Weekly:** 42.5%"
+      }
+    },
+    {
+      "id": "bad-timestamp",
+      "answer": {
+        "title": "Usage",
+        "body": "**Weekly:** 42.5%",
+        "summary": {
+          "groups": [
+            {
+              "title": "Plan",
+              "meters": [
+                {
+                  "label": "Weekly",
+                  "percent": 1,
+                  "resets_at": "tomorrow"
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "shows": "markdown",
+      "written": {
+        "title": "Usage",
+        "body": "**Weekly:** 42.5%"
+      }
+    },
+    {
+      "id": "summary-wrong-type",
+      "answer": {
+        "title": "Usage",
+        "body": "**Weekly:** 42.5%",
+        "summary": "42.5%"
+      },
+      "shows": "markdown",
+      "written": {
+        "title": "Usage",
+        "body": "**Weekly:** 42.5%"
+      }
+    },
+    {
+      "id": "no-body",
+      "title": "A summary doesn't replace the body",
+      "answer": {
+        "title": "Usage",
+        "summary": {
+          "groups": [
+            {
+              "title": "Team plan",
+              "subtitle": "Shared",
+              "stale": true,
+              "meters": [
+                {
+                  "label": "Weekly",
+                  "percent": 42.5,
+                  "target_percent": 60,
+                  "detail": "17 of 40 used",
+                  "tone": "success",
+                  "resets_at": "2027-01-04T00:00:00Z"
+                }
+              ]
+            }
+          ],
+          "observed_at": "2026-12-29T02:00:00Z",
+          "route": "/usage?range=week#plan"
+        }
+      },
+      "shows": "nothing"
+    },
+    {
+      "id": "empty-body",
+      "answer": {
+        "title": "Usage",
+        "body": "",
+        "summary": {
+          "groups": [
+            {
+              "title": "Plan",
+              "meters": [
+                {
+                  "label": "Weekly",
+                  "percent": 5
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "shows": "summary",
+      "tones": [
+        "neutral"
+      ]
+    },
+    {
+      "id": "newer-writer",
+      "title": "Fields added later are ignored",
+      "answer": {
+        "title": "Usage",
+        "body": "**Weekly:** 42.5%",
+        "summary": {
+          "groups": [
+            {
+              "title": "Plan",
+              "meters": [
+                {
+                  "label": "Weekly",
+                  "percent": 5
+                }
+              ]
+            }
+          ],
+          "future": true
+        }
+      },
+      "shows": "summary",
+      "tones": [
+        "neutral"
+      ],
+      "written": {
+        "title": "Usage",
+        "body": "**Weekly:** 42.5%",
+        "summary": {
+          "groups": [
+            {
+              "title": "Plan",
+              "meters": [
+                {
+                  "label": "Weekly",
+                  "percent": 5
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -62,6 +62,19 @@ message ServiceEntry {
   // Omitted otherwise: a client that gets no route_id can't open the service.
   // Never set for a fort-wide service (no project_id).
   optional string route_id = 20;
+  // Prefixes of the entity IDs the service resolves (for example "wi_"), from
+  // the service's workfort.common.v1.ServiceManifest.entity_prefixes. Pylon
+  // drops values that don't match ^[a-z][a-z0-9]{0,30}_$ and duplicates, and
+  // keeps the first 32 of the rest. Only for fort-wide services: Pylon drops
+  // every prefix of a service with a project_id. Two entries may claim the same
+  // prefix; consumers then skip the lookup, also when one of the entries is not
+  // connected. Omitted when empty.
+  repeated string entity_prefixes = 21;
+  // Symbolic key of the service's icon, from the service's
+  // workfort.common.v1.ServiceManifest.icon. Pylon drops a value that doesn't
+  // match ^[a-z][a-z0-9-]{0,31}$, with a warning in its log. Consumers show a
+  // generic grid icon when it is absent or not a key they know.
+  string icon = 22;
 }
 
 // ServiceList is the body of `GET /api/services`. Pylon returns only entries

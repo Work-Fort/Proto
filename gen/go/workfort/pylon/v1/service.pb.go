@@ -77,7 +77,20 @@ type ServiceEntry struct {
 	// never by the service, and only when the caller may launch the service now.
 	// Omitted otherwise: a client that gets no route_id can't open the service.
 	// Never set for a fort-wide service (no project_id).
-	RouteId       *string `protobuf:"bytes,20,opt,name=route_id,json=routeId,proto3,oneof" json:"route_id,omitempty"`
+	RouteId *string `protobuf:"bytes,20,opt,name=route_id,json=routeId,proto3,oneof" json:"route_id,omitempty"`
+	// Prefixes of the entity IDs the service resolves (for example "wi_"), from
+	// the service's workfort.common.v1.ServiceManifest.entity_prefixes. Pylon
+	// drops values that don't match ^[a-z][a-z0-9]{0,30}_$ and duplicates, and
+	// keeps the first 32 of the rest. Only for fort-wide services: Pylon drops
+	// every prefix of a service with a project_id. Two entries may claim the same
+	// prefix; consumers then skip the lookup, also when one of the entries is not
+	// connected. Omitted when empty.
+	EntityPrefixes []string `protobuf:"bytes,21,rep,name=entity_prefixes,json=entityPrefixes,proto3" json:"entity_prefixes,omitempty"`
+	// Symbolic key of the service's icon, from the service's
+	// workfort.common.v1.ServiceManifest.icon. Pylon drops a value that doesn't
+	// match ^[a-z][a-z0-9-]{0,31}$, with a warning in its log. Consumers show a
+	// generic grid icon when it is absent or not a key they know.
+	Icon          string `protobuf:"bytes,22,opt,name=icon,proto3" json:"icon,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -248,6 +261,20 @@ func (x *ServiceEntry) GetProjectId() string {
 func (x *ServiceEntry) GetRouteId() string {
 	if x != nil && x.RouteId != nil {
 		return *x.RouteId
+	}
+	return ""
+}
+
+func (x *ServiceEntry) GetEntityPrefixes() []string {
+	if x != nil {
+		return x.EntityPrefixes
+	}
+	return nil
+}
+
+func (x *ServiceEntry) GetIcon() string {
+	if x != nil {
+		return x.Icon
 	}
 	return ""
 }
@@ -639,7 +666,7 @@ var File_workfort_pylon_v1_service_proto protoreflect.FileDescriptor
 
 const file_workfort_pylon_v1_service_proto_rawDesc = "" +
 	"\n" +
-	"\x1fworkfort/pylon/v1/service.proto\x12\x11workfort.pylon.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a workfort/common/v1/webhook.proto\x1a'workfort/pylon/v1/ceremony_origin.proto\"\x83\b\n" +
+	"\x1fworkfort/pylon/v1/service.proto\x12\x11workfort.pylon.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a workfort/common/v1/webhook.proto\x1a'workfort/pylon/v1/ceremony_origin.proto\"\xc0\b\n" +
 	"\fServiceEntry\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05label\x18\x02 \x01(\tR\x05label\x12\x14\n" +
@@ -664,7 +691,9 @@ const file_workfort_pylon_v1_service_proto_rawDesc = "" +
 	"\x15capability_base_paths\x18\x12 \x03(\v28.workfort.pylon.v1.ServiceEntry.CapabilityBasePathsEntryR\x13capabilityBasePaths\x12\"\n" +
 	"\n" +
 	"project_id\x18\x13 \x01(\tH\x04R\tprojectId\x88\x01\x01\x12\x1e\n" +
-	"\broute_id\x18\x14 \x01(\tH\x05R\arouteId\x88\x01\x01\x1aE\n" +
+	"\broute_id\x18\x14 \x01(\tH\x05R\arouteId\x88\x01\x01\x12'\n" +
+	"\x0fentity_prefixes\x18\x15 \x03(\tR\x0eentityPrefixes\x12\x12\n" +
+	"\x04icon\x18\x16 \x01(\tR\x04icon\x1aE\n" +
 	"\x17NotificationSoundsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aF\n" +

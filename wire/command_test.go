@@ -2,8 +2,10 @@ package wire_test
 
 import (
 	"testing"
+	"time"
 
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/timestamppb"
 
 	commonv1 "github.com/Work-Fort/Proto/gen/go/workfort/common/v1"
 	"github.com/Work-Fort/Proto/wire"
@@ -35,7 +37,8 @@ func commandSamples() map[string]proto.Message {
 				{
 					Name: "board", Aliases: []string{"b", "kanban"}, Description: "Open a board",
 					Usage: "/board [project]", ArgPlaceholder: "project",
-					Action: &commonv1.SlashCommandAction{Kind: "navigate", Route: "/boards/{arg}", EmptyRoute: "/boards"},
+					Action:              &commonv1.SlashCommandAction{Kind: "navigate", Route: "/boards/{arg}", EmptyRoute: "/boards"},
+					CompletionsEndpoint: proto.String("/v1/completions/boards"),
 				},
 				{
 					Name: "note", Description: "Show a note", ArgPlaceholder: "id", RequiresArg: true, Shareable: proto.Bool(false),
@@ -52,6 +55,30 @@ func commandSamples() map[string]proto.Message {
 			Body: proto.String("**Node:** `local`\n\n- **Governance:** schedulable\n- **Consensus:** standalone\n" +
 				"\n### Queue\n\n- **Running:** 0\n- **Queued:** 0\n- **Paused:** 0\n- **State:** active\n"),
 			Shareable: proto.Bool(true),
+		},
+		"common/v1/slash_command_answer_summary.json": &commonv1.SlashCommandAnswer{
+			Title: "Usage", Body: proto.String("**Weekly:** 42.5% (17 of 40 used)\n\n**Daily:** 0%\n"), Shareable: proto.Bool(false),
+			Summary: &commonv1.SlashCommandSummary{
+				Groups: []*commonv1.SlashCommandGroup{{
+					Title: "Team plan", Subtitle: "Shared", Stale: true,
+					Meters: []*commonv1.SlashCommandMeter{
+						{
+							Label: "Weekly", Percent: proto.Float64(42.5), TargetPercent: proto.Float64(60),
+							Detail: "17 of 40 used", Tone: "success",
+							ResetsAt: timestamppb.New(time.Date(2027, 1, 4, 0, 0, 0, 0, time.UTC)),
+						},
+						{Label: "Daily", Percent: proto.Float64(0)},
+					},
+				}},
+				ObservedAt: timestamppb.New(time.Date(2026, 12, 29, 2, 0, 0, 0, time.UTC)),
+				Route:      "/usage",
+			},
+		},
+		"common/v1/slash_command_completions.json": &commonv1.SlashCommandCompletionsResponse{
+			Items: []*commonv1.SlashCommandCompletion{
+				{Id: "docs#1", Label: "Fix a link", Subtitle: "docs", Badge: "Open", Tone: "success", Route: "/docs/1"},
+				{Id: "docs#12", Label: "Add a page"},
+			},
 		},
 		"common/v1/slash_command_answer_empty.json": &commonv1.SlashCommandAnswer{
 			Body: proto.String(""), Shareable: proto.Bool(false),

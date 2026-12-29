@@ -16,6 +16,8 @@ that have no generated bindings (Scope's Android parser tests,
 | `common/v1/slash_command_manifest_all_fields.json` | `workfort.common.v1.SlashCommandManifest` (every field and both kinds of action) |
 | `common/v1/slash_command_answer.json` | `workfort.common.v1.SlashCommandAnswer` (Nexus `GET /v1/commands/cluster`) |
 | `common/v1/slash_command_answer_empty.json` | `workfort.common.v1.SlashCommandAnswer` (empty body, not shareable: both keys stay) |
+| `common/v1/slash_command_answer_summary.json` | `workfort.common.v1.SlashCommandAnswer` with a `summary` (every field, and a meter at `0`, which stays) |
+| `common/v1/slash_command_completions.json` | `workfort.common.v1.SlashCommandCompletionsResponse` (`GET <completions_endpoint>?q=<query>&limit=<n>`: the exact match first) |
 | `common/v1/theme_payload.json` | `workfort.common.v1.ThemePayload` (`GET /api/theme`, `GET` and `PUT /api/admin/theme`) |
 | `policy/v1/capabilities.json` | `workfort.policy.v1.ListCapabilitiesResponse` (`GET <base>/capabilities`) |
 | `policy/v1/capabilities_bundles_unsupported.json` | `workfort.policy.v1.ListCapabilitiesResponse` with `bundles_supported: false`: the service refuses shared bundles |

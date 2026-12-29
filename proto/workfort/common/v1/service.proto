@@ -53,4 +53,18 @@ message ServiceManifest {
   // URL, without a trailing slash: no scheme, host, "..", "//", "\\", query
   // or fragment. Omitted from ProtoJSON when empty.
   map<string, string> capability_base_paths = 16;
+  // Prefixes of the entity IDs this service resolves (for example "wi_"), so
+  // the shell knows which service to ask about an ID. At most 32 distinct
+  // values, each matching ^[a-z][a-z0-9]{0,30}_$.
+  //
+  // Only trusted fort-wide services may claim a prefix, never a service hosted
+  // for a project. Consumers look an ID up only within the active Fort and
+  // account, forget what they know when discovery changes, and skip the lookup
+  // when more than one service claims the prefix, also when one of those is
+  // disconnected. Omitted from ProtoJSON when empty.
+  repeated string entity_prefixes = 17;
+  // Symbolic key of the service's icon (for example "git-branch"), matching
+  // ^[a-z][a-z0-9-]{0,31}$. Never markup or a URL. Consumers show a generic
+  // grid icon when it is absent, invalid or not a key they know.
+  string icon = 18;
 }

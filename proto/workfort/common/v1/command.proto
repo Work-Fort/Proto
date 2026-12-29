@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package workfort.common.v1;
 
+import "google/protobuf/timestamp.proto";
+
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/common/v1;commonv1";
 
 // SlashCommandManifest is the body a service answers at the path it advertises
@@ -42,6 +44,21 @@ message SlashCommand {
   optional bool shareable = 7;
   // What the command does. Required.
   SlashCommandAction action = 8;
+  // Where the service completes the argument while the user types: a path
+  // relative to the service's base URL, with the path rules of
+  // SlashCommandAction.endpoint, but without a query, fragment or "{arg}".
+  // Absent means no completions. Readers skip a command with an invalid value.
+  //
+  // GET <completions_endpoint>?q=<query>&limit=<n> answers a
+  // SlashCommandCompletionsResponse. q is what the user typed, at most 256
+  // bytes of UTF-8; limit is 1 to 15. The request is authenticated as the
+  // viewer, and the service answers only what that caller may see. Readers
+  // never reuse a result for another account or Fort.
+  //
+  // When the user runs a "navigate" command that has this field without
+  // selecting a suggestion, readers ask the same endpoint and take the first
+  // item. Without one they open nothing: they never guess a route.
+  optional string completions_endpoint = 9;
 }
 
 // SlashCommandAction is what a SlashCommand does.
@@ -70,8 +87,39 @@ message SlashCommandAction {
   string empty_route = 6;
 }
 
+// SlashCommandCompletionsResponse is the body a completions_endpoint answers.
+message SlashCommandCompletionsResponse {
+  // Best match first, and an exact match the caller may see before all others.
+  // At most 15, and never more than limit; readers ignore the rest. Absent
+  // means none.
+  repeated SlashCommandCompletion items = 1;
+}
+
+// SlashCommandCompletion is one suggestion for a command's argument. All text
+// is plain text, never Markdown or HTML.
+message SlashCommandCompletion {
+  // The complete value to insert as the argument (for example "docs#12" for
+  // pull request 12 of the repository docs). Opaque to readers, and not the
+  // text to show. Required: readers skip an item without it.
+  string id = 1;
+  // Text to show. When empty, readers show id.
+  string label = 2;
+  // Second line. Empty when there is nothing to show.
+  string subtitle = 3;
+  // Short status (for example "Open"). Empty when there is none.
+  string badge = 4;
+  // Open tone of badge (for example "neutral", "info", "success", "warning",
+  // "danger"). Readers treat an unknown one as "neutral".
+  string tone = 5;
+  // Path to open for this item, relative to the declaring service's
+  // ServiceManifest.route, with the path rules of SlashCommandAction. "{arg}"
+  // has no meaning here. When empty, the command's action runs with id as the
+  // argument. Readers skip an item with an unsafe route.
+  string route = 6;
+}
+
 // SlashCommandAnswer is the body a "markdown" action's endpoint answers. At
-// most 32 KiB of JSON.
+// most 32 KiB of JSON, summary included.
 message SlashCommandAnswer {
   // Title of the output, at most 120 characters. When empty, readers use the
   // action's title.
@@ -83,4 +131,54 @@ message SlashCommandAnswer {
   // explicitly. Output is shareable only if SlashCommand.shareable allows it
   // too.
   optional bool shareable = 3;
+  // The same output as meters, for readers that can draw them. body stays
+  // required and says the same in Markdown. Readers show only body when the
+  // summary is absent, has no groups, or any part of it is invalid. A generated
+  // reader refuses the whole answer when a value in summary has the wrong JSON
+  // type; it then decodes the answer again without summary.
+  SlashCommandSummary summary = 4;
+}
+
+// SlashCommandSummary is a set of meters. The service supplies every value and
+// text; readers calculate nothing but the time left until resets_at. All text
+// is plain text, never Markdown or HTML.
+message SlashCommandSummary {
+  // In display order.
+  repeated SlashCommandGroup groups = 1;
+  // When the service read the values. Absent when unknown.
+  google.protobuf.Timestamp observed_at = 2;
+  // Path of the page with the details, relative to the declaring service's
+  // ServiceManifest.route, with the path rules of SlashCommandAction. "{arg}"
+  // has no meaning here. Empty when there is none.
+  string route = 3;
+}
+
+// SlashCommandGroup is a titled group of meters.
+message SlashCommandGroup {
+  string title = 1;
+  // Second line. Empty when there is nothing to show.
+  string subtitle = 2;
+  // Whether the values are older than they should be.
+  bool stale = 3;
+  // In display order.
+  repeated SlashCommandMeter meters = 4;
+}
+
+// SlashCommandMeter is one bar with its text.
+message SlashCommandMeter {
+  string label = 1;
+  // How full the bar is: a finite number from 0 to 100. Absent means unknown,
+  // which is not 0: readers draw no bar.
+  optional double percent = 2;
+  // Where to mark a target on the bar: a finite number from 0 to 100. Absent
+  // means no mark.
+  optional double target_percent = 3;
+  // Text beside the bar (for example "12 of 40 used"). Empty when there is
+  // nothing to show.
+  string detail = 4;
+  // Open tone (for example "neutral", "info", "success", "warning", "danger").
+  // Readers treat an unknown one as "neutral".
+  string tone = 5;
+  // When the meter starts again from 0. Absent when it doesn't or is unknown.
+  google.protobuf.Timestamp resets_at = 6;
 }

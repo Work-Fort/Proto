@@ -11,7 +11,7 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file workfort/common/v1/service.proto.
  */
 export const file_workfort_common_v1_service: GenFile = /*@__PURE__*/
-  fileDesc("CiB3b3JrZm9ydC9jb21tb24vdjEvc2VydmljZS5wcm90bxISd29ya2ZvcnQuY29tbW9uLnYxIr8FCg9TZXJ2aWNlTWFuaWZlc3QSDAoEbmFtZRgBIAEoCRINCgVsYWJlbBgCIAEoCRINCgVyb3V0ZRgDIAEoCRISCgpzZXR1cF9tb2RlGAQgASgIEhIKCmFkbWluX29ubHkYBSABKAgSDwoHZGlzcGxheRgGIAEoCRIQCgh3c19wYXRocxgHIAMoCRIeChFub3RpZmljYXRpb25fcGF0aBgIIAEoCUgAiAEBEhQKB3ZlcnNpb24YCSABKAlIAYgBARIUCgd1aV9oYXNoGAogASgJSAKIAQESEwoGc3RhdHVzGAsgASgJSAOIAQESKQoIbWV0YWRhdGEYDCABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0EhoKDWNvbW1hbmRzX3BhdGgYDSABKAlIBIgBARJYChNub3RpZmljYXRpb25fc291bmRzGA4gAygLMjsud29ya2ZvcnQuY29tbW9uLnYxLlNlcnZpY2VNYW5pZmVzdC5Ob3RpZmljYXRpb25Tb3VuZHNFbnRyeRIUCgxjYXBhYmlsaXRpZXMYDyADKAkSWwoVY2FwYWJpbGl0eV9iYXNlX3BhdGhzGBAgAygLMjwud29ya2ZvcnQuY29tbW9uLnYxLlNlcnZpY2VNYW5pZmVzdC5DYXBhYmlsaXR5QmFzZVBhdGhzRW50cnkaOQoXTm90aWZpY2F0aW9uU291bmRzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ARo6ChhDYXBhYmlsaXR5QmFzZVBhdGhzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIUChJfbm90aWZpY2F0aW9uX3BhdGhCCgoIX3ZlcnNpb25CCgoIX3VpX2hhc2hCCQoHX3N0YXR1c0IQCg5fY29tbWFuZHNfcGF0aEI/Wj1naXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvY29tbW9uL3YxO2NvbW1vbnYxYgZwcm90bzM", [file_google_protobuf_struct]);
+  fileDesc("CiB3b3JrZm9ydC9jb21tb24vdjEvc2VydmljZS5wcm90bxISd29ya2ZvcnQuY29tbW9uLnYxIuYFCg9TZXJ2aWNlTWFuaWZlc3QSDAoEbmFtZRgBIAEoCRINCgVsYWJlbBgCIAEoCRINCgVyb3V0ZRgDIAEoCRISCgpzZXR1cF9tb2RlGAQgASgIEhIKCmFkbWluX29ubHkYBSABKAgSDwoHZGlzcGxheRgGIAEoCRIQCgh3c19wYXRocxgHIAMoCRIeChFub3RpZmljYXRpb25fcGF0aBgIIAEoCUgAiAEBEhQKB3ZlcnNpb24YCSABKAlIAYgBARIUCgd1aV9oYXNoGAogASgJSAKIAQESEwoGc3RhdHVzGAsgASgJSAOIAQESKQoIbWV0YWRhdGEYDCABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0EhoKDWNvbW1hbmRzX3BhdGgYDSABKAlIBIgBARJYChNub3RpZmljYXRpb25fc291bmRzGA4gAygLMjsud29ya2ZvcnQuY29tbW9uLnYxLlNlcnZpY2VNYW5pZmVzdC5Ob3RpZmljYXRpb25Tb3VuZHNFbnRyeRIUCgxjYXBhYmlsaXRpZXMYDyADKAkSWwoVY2FwYWJpbGl0eV9iYXNlX3BhdGhzGBAgAygLMjwud29ya2ZvcnQuY29tbW9uLnYxLlNlcnZpY2VNYW5pZmVzdC5DYXBhYmlsaXR5QmFzZVBhdGhzRW50cnkSFwoPZW50aXR5X3ByZWZpeGVzGBEgAygJEgwKBGljb24YEiABKAkaOQoXTm90aWZpY2F0aW9uU291bmRzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ARo6ChhDYXBhYmlsaXR5QmFzZVBhdGhzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIUChJfbm90aWZpY2F0aW9uX3BhdGhCCgoIX3ZlcnNpb25CCgoIX3VpX2hhc2hCCQoHX3N0YXR1c0IQCg5fY29tbWFuZHNfcGF0aEI/Wj1naXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvY29tbW9uL3YxO2NvbW1vbnYxYgZwcm90bzM", [file_google_protobuf_struct]);
 
 /**
  * ServiceManifest is the body of a service's `GET /ui/health` response.
@@ -134,6 +134,30 @@ export type ServiceManifest = Message<"workfort.common.v1.ServiceManifest"> & {
    * @generated from field: map<string, string> capability_base_paths = 16;
    */
   capabilityBasePaths: { [key: string]: string };
+
+  /**
+   * Prefixes of the entity IDs this service resolves (for example "wi_"), so
+   * the shell knows which service to ask about an ID. At most 32 distinct
+   * values, each matching ^[a-z][a-z0-9]{0,30}_$.
+   *
+   * Only trusted fort-wide services may claim a prefix, never a service hosted
+   * for a project. Consumers look an ID up only within the active Fort and
+   * account, forget what they know when discovery changes, and skip the lookup
+   * when more than one service claims the prefix, also when one of those is
+   * disconnected. Omitted from ProtoJSON when empty.
+   *
+   * @generated from field: repeated string entity_prefixes = 17;
+   */
+  entityPrefixes: string[];
+
+  /**
+   * Symbolic key of the service's icon (for example "git-branch"), matching
+   * ^[a-z][a-z0-9-]{0,31}$. Never markup or a URL. Consumers show a generic
+   * grid icon when it is absent, invalid or not a key they know.
+   *
+   * @generated from field: string icon = 18;
+   */
+  icon: string;
 };
 
 /**
