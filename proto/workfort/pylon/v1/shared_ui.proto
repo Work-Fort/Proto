@@ -1,0 +1,118 @@
+syntax = "proto3";
+
+package workfort.pylon.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1";
+
+// Shared UI: the WorkFort UI that Pylon delivers to Scope, so that every
+// service uses the same surfaces (first: access editing) at the version of the
+// Fort. Bodies are snake_case ProtoJSON.
+//
+// Pylon serves only the one bundle packaged into its own build. There is no
+// setting, API or project input that adds a bundle, a file or a remote URL.
+// Services keep validating and enforcing their own policies: the bundle gives
+// no authority.
+//
+// Routes
+// ------
+//   GET /api/shared-ui/manifest                    SharedUIManifest
+//   GET /api/shared-ui/builds/{build_id}/{path...} the bytes of one file
+//
+// Both need the caller's sign-in, like GET /api/services; Scope's proxy adds
+// it to the browser's requests, also for lazy chunks. A request without a
+// valid sign-in gets 401 with AdminError. Both are refused on the host names of
+// hosted apps and for local apps (Pylon's RefuseAppHosts and RefuseLocalApps).
+//
+// The manifest has Cache-Control: no-store. It is 404 when this Pylon has no
+// bundle; a Pylon from before these routes answers 404 too.
+//
+// A file has Cache-Control: private, max-age=31536000, immutable and
+// X-Content-Type-Options: nosniff. The answer is 404 unless build_id is exactly
+// the build this Pylon has and path is exactly a file in it. So a superseded
+// build is 404 after an upgrade or a rollback, never answered with a file of
+// another build. ".." is never resolved, and there is no fallback to an index
+// page.
+//
+// Checks before loading
+// ---------------------
+// Scope makes all these checks before it fetches or runs any code of the
+// bundle, and loads nothing when one fails:
+//
+//   1. The manifest follows every rule given on the fields below. One broken
+//      rule makes the whole manifest invalid; nothing is corrected or skipped.
+//   2. For @voidable/ui and for @voidable/theme, each on its own:
+//
+//          compatibleSince <= built_with <= loaded
+//
+//      in Semantic Versioning 2.0.0 precedence. built_with is the manifest's
+//      value, loaded the version Scope has really loaded, and compatibleSince
+//      the oldest version the loaded one is still compatible with, as Voidable
+//      declares it. Without a trustworthy compatibleSince, built_with and
+//      loaded must be the same string. An unknown or malformed version,
+//      compatibleSince included, is incompatible.
+//   3. The module has an interface version to use: the highest one that is in
+//      supported_shell_interface_versions, that Scope supports as well, and
+//      that is at least the module's min_shell_interface_version. Without one,
+//      that module isn't loaded; other modules can be.
+//
+// The entry script runs only when its bytes match entry_integrity.
+//
+// Sessions
+// --------
+// Scope pins one compatible build_id per Fort session and loads everything
+// from it, lazy chunks included. Switching Forts clears the pin. When the
+// manifest later names another build, newer or older, or a chunk of the pinned
+// build is 404, Scope may offer a reload but never reloads by itself over
+// unsaved edits, and never mixes files of two builds.
+//
+// A missing manifest (404), an offline Pylon or an invalid or incompatible
+// bundle only makes the shared surfaces unavailable. Sign-in, local bootstrap,
+// recovery and all other apps keep working.
+//
+// Cases: contract-tests/pylon_shared_ui_manifest.json.
+
+// SharedUIManifest is the answer to GET /api/shared-ui/manifest: the one build
+// this Pylon has.
+message SharedUIManifest {
+  // Required. SHA-256 content digest of the built files, paths and contents, as
+  // 64 lowercase hex characters (^[0-9a-f]{64}$). Immutable: other files always
+  // have another build_id. Readers compare it and never compute it.
+  string build_id = 1;
+  // Required. Always "/api/shared-ui/builds/" + build_id + "/": a path on this
+  // Pylon, never a URL or another host.
+  string asset_base_path = 2;
+  // Required. Entry script, relative to asset_base_path, such as
+  // "remoteEntry.js". One or more segments joined by "/", each of
+  // ASCII letters, digits, ".", "_" and "-" and not starting with ".". So there
+  // is no leading "/", scheme, host, "..", "\", query or percent-encoding.
+  string entry_path = 3;
+  // Required. Subresource Integrity value of the entry script: "sha256-" and
+  // the standard base64 of its SHA-256, with padding. Exactly one hash.
+  string entry_integrity = 4;
+  // Required, not empty, each at least 1. Versions of the interface between
+  // Scope and the bundle that this bundle works with; at first [1]. The order
+  // means nothing.
+  repeated uint32 supported_shell_interface_versions = 5;
+  // Required. Exact version of @voidable/ui the bundle was built with, such as
+  // "0.56.2": Semantic Versioning 2.0.0, without "v" and never a range.
+  string built_with_voidable_ui = 6;
+  // Required. Exact version of @voidable/theme the bundle was built with, in
+  // the same form.
+  string built_with_voidable_theme = 7;
+  // Shared surfaces in this bundle, each key once. Readers ignore a key they
+  // don't know.
+  repeated SharedUIModule modules = 8;
+}
+
+// SharedUIModule is one shared surface of the bundle.
+message SharedUIModule {
+  // Required. Names the surface, such as "access". Unique in the manifest.
+  string key = 1;
+  // Required. Name of the module's export in the bundle, such as "./access":
+  // "./" and then segments as in entry_path. Looked up in the loaded entry
+  // script; never a URL and never fetched.
+  string export_path = 2;
+  // Required, at least 1. Lowest interface version the surface works with; 1
+  // for "access" at first. See "Checks before loading".
+  uint32 min_shell_interface_version = 3;
+}

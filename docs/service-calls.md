@@ -288,6 +288,7 @@ exists here and at least one side still uses a hand-written struct.
 | Adjutant → Hive | catalog accounts, sign-ins | `account_api.proto` | Defined |
 | Scope → Pylon | services, discovery, health | `ServiceList`, `DiscoveryResponse` | Typed |
 | Scope → Pylon | usage telemetry and update notice settings (`/api/admin/telemetry`, `/api/admin/update-notices`) | `pylon/v1/telemetry.proto`, `pylon/v1/update_notices.proto` | Defined; new here |
+| Scope → Pylon | shared WorkFort UI: `GET /api/shared-ui/manifest`, then the files under `/api/shared-ui/builds/{build_id}/` | `SharedUIManifest` (`pylon/v1/shared_ui.proto`); the files are not JSON | Defined; new here |
 | Scope → any service | slash-command manifest at `commands_path` (Nexus and Hive: `GET /v1/commands`) and the Markdown answers of its endpoints, with an optional `summary` of meters | `SlashCommandManifest`, `SlashCommandAnswer` (`common/v1/command.proto`) | Defined; `summary` is new here |
 | Scope → any service | completions of a slash command's argument (`GET <completions_endpoint>?q=<query>&limit=<n>`), as the viewer | `SlashCommandCompletionsResponse` (`common/v1/command.proto`) | Defined; new here |
 | Any service → Pylon → Scope | ID prefixes and icon: `GET /ui/health`, then `GET /api/services` | `entity_prefixes` and `icon` of `ServiceManifest` (`common/v1/service.proto`) and `ServiceEntry` (`pylon/v1/service.proto`) | Defined; new here |
@@ -366,6 +367,37 @@ before.
 Cases: `contract-tests/service_discovery_metadata.json` and
 `contract-tests/command_completions_and_summary.json`.
 
+### Shared UI from Pylon
+
+Pylon delivers the shared WorkFort UI, first the access editor, as one bundle
+packaged into its own build. The rules, all in
+[`shared_ui.proto`](../proto/workfort/pylon/v1/shared_ui.proto), with cases in
+[`pylon_shared_ui_manifest.json`](../contract-tests/pylon_shared_ui_manifest.json):
+
+- **No remotes.** Nothing a project, service or operator supplies adds a bundle or a
+  URL. `asset_base_path` is always `/api/shared-ui/builds/{build_id}/` on the same
+  Pylon, `entry_path` stays inside it, and `export_path` names an export, not a URL.
+- **Signed-in routes.** Both routes need the caller's sign-in and are refused on the
+  host names of hosted apps and for local apps. The manifest is `no-store`, and `404`
+  when there is no bundle. Files are `private, max-age=31536000, immutable` with
+  `nosniff`.
+- **Strict builds.** An unknown or superseded `build_id` is `404`, after an upgrade as
+  after a rollback. Pylon never answers with a file of another build, resolves no `..`
+  and has no fallback page.
+- **Checks before any code.** Before it fetches or runs code of the bundle, Scope checks
+  the whole manifest, the interface version and the versions it has really loaded. For
+  `@voidable/ui` and `@voidable/theme`, each on its own, it requires
+  `compatibleSince <= built_with <= loaded`, or the exact same version while there is no
+  trustworthy lower bound. Unknown and malformed versions are incompatible.
+- **Interface version.** Scope uses the highest version that both sides support and that
+  is at least the module's `min_shell_interface_version`. Without one, it doesn't load
+  that module.
+- **One build per session.** Scope pins one compatible `build_id` per Fort session, lazy
+  chunks included, and clears it when the user switches Forts. It never reloads by itself
+  over unsaved edits.
+- **Nothing else breaks.** With a missing manifest, an offline Pylon or an incompatible
+  bundle, sign-in, local bootstrap, recovery and all other apps keep working.
+
 ### Mobile push from Flow
 
 Flow and Sharkfin each wake mobile devices through the push relay, with contracts of
@@ -403,7 +435,7 @@ services' calls and the calls of web UIs and CLIs are listed together. Flow's
 `/v1/items/{id}/jobs` routes, its rule-run retry route, `/v1/instances/{id}/events` and
 its mobile push routes (`/v1/push/sender-info`, `/v1/me/push-registrations...`, `/v1/me/notifications`),
 Sharkfin's `/api/v1/custom-media`, `/api/v1/admin/custom-media`, `/api/v1/admin/external-identities/deactivate` and `.../reactions/custom/{custom_emoji_id}` routes,
-Hive's `/v1/documents/{id}/attachments` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`
+Hive's `/v1/documents/{id}/attachments` routes, Pylon's `/api/shared-ui/...` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`
 and `/v1/peer/remote-devices/...` and `/v1/delegated/jobs/{id}/...` routes, are newer: their types were added here first.
 
 `A` → `B` is the request and the answer; a single type is the only JSON body. "Typed"
@@ -419,8 +451,8 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | Nexus | 265 | 210 | 55 | 0 |
 | Combine | 138 | 125 | 13 | 0 |
 | Sharkfin | 122 | 96 | 26 | 0 |
-| Pylon | 59 | 46 | 13 | 0 |
-| **All** | 969 | 799 | 170 | 0 |
+| Pylon | 61 | 47 | 14 | 0 |
+| **All** | 971 | 800 | 171 | 0 |
 
 ### Flow
 
@@ -1509,6 +1541,8 @@ answers of the route, network policy, endpoint and certificate settings APIs und
 | POST | `/api/arcade/launch` | `CreateGameLaunchRequest` → `CreateGameLaunchResponse` |
 | GET | `/api/discovery` | `DiscoveryResponse` |
 | GET | `/api/services` | `ServiceList` |
+| GET | `/api/shared-ui/builds/{build_id}/{path...}` | None: web assets |
+| GET | `/api/shared-ui/manifest` | `SharedUIManifest` |
 | GET | `/api/theme` | `ThemePayload`, for readers only: Pylon stores any JSON object |
 | GET | `/metrics` | None: Prometheus text |
 | any | `/oauth2/authorize` | None: defined by OAuth 2.0 and OpenID Connect |
