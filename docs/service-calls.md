@@ -288,7 +288,9 @@ exists here and at least one side still uses a hand-written struct.
 | Adjutant → Hive | catalog accounts, sign-ins | `account_api.proto` | Defined |
 | Scope → Pylon | services, discovery, health | `ServiceList`, `DiscoveryResponse` | Typed |
 | Scope → Pylon | usage telemetry and update notice settings (`/api/admin/telemetry`, `/api/admin/update-notices`) | `pylon/v1/telemetry.proto`, `pylon/v1/update_notices.proto` | Defined; new here |
-| Scope → any service | slash-command manifest at `commands_path` (Nexus and Hive: `GET /v1/commands`) and the Markdown answers of its endpoints | `SlashCommandManifest`, `SlashCommandAnswer` (`common/v1/command.proto`) | Defined |
+| Scope → any service | slash-command manifest at `commands_path` (Nexus and Hive: `GET /v1/commands`) and the Markdown answers of its endpoints, with an optional `summary` of meters | `SlashCommandManifest`, `SlashCommandAnswer` (`common/v1/command.proto`) | Defined; `summary` is new here |
+| Scope → any service | completions of a slash command's argument (`GET <completions_endpoint>?q=<query>&limit=<n>`), as the viewer | `SlashCommandCompletionsResponse` (`common/v1/command.proto`) | Defined; new here |
+| Any service → Pylon → Scope | ID prefixes and icon: `GET /ui/health`, then `GET /api/services` | `entity_prefixes` and `icon` of `ServiceManifest` (`common/v1/service.proto`) and `ServiceEntry` (`pylon/v1/service.proto`) | Defined; new here |
 | Flow → Pylon | registered ceremony origins, read live from `GET /api/services` | `ServiceList.ceremony_origins` (`pylon/v1/ceremony_origin.proto`) | Defined; new here |
 | Scope, delivery services → Flow | hardware-key ceremonies (`/v1/ceremonies`) | `flow/v1/ceremony.proto` | Defined; new here |
 | Scope → certificate issuers | certificate renewal with hardware keys, by the operator directly (`/v1/certificate-renewals`) | `issuer/v1/certificate_renewal.proto` | Defined; new here |
@@ -333,6 +335,36 @@ exists here and at least one side still uses a hand-written struct.
 | Anvil, Voidable | none found | | |
 
 Git over HTTP, log text and artifact files are not JSON and need no type.
+
+### Discovery metadata and slash commands
+
+All of it is additive: `SlashCommandManifest.version` stays 1, readers from
+before the fields ignore them, and commands and services without them work as
+before.
+
+- **ID prefixes.** A fort-wide service lists the prefixes it resolves in
+  `ServiceManifest.entity_prefixes`. Pylon checks the syntax, drops duplicates,
+  keeps at most 32 and drops all prefixes of a project's service. Scope asks the
+  one service that claims a prefix, within the active Fort and account. When two
+  claim it, Scope asks neither, also while one of them is disconnected. It
+  forgets its answers when discovery changes.
+- **Icon.** `ServiceManifest.icon` is a key such as `git-branch`, never markup or
+  a URL. Pylon drops an invalid key with a warning; Scope shows a generic grid
+  for a key it doesn't know.
+- **Completions.** The service answers as the signed-in viewer and only with what
+  that viewer may see, the exact match first, at most 15 items. `id` is what gets
+  inserted, `label` what is shown. Running a `navigate` command without selecting
+  a suggestion takes the first item from the same endpoint; without one, nothing
+  opens. Results are never reused for another account or Fort.
+- **Meters.** `SlashCommandAnswer.summary` repeats the Markdown `body` as groups
+  of meters. The body stays required, the 32 KiB limit covers both, and the
+  sharing rules don't change. The service computes every value and text. Percent
+  values are finite and from 0 to 100, and an explicit `0` differs from an absent
+  value. A summary with anything invalid is ignored, and the reader shows the
+  Markdown.
+
+Cases: `contract-tests/service_discovery_metadata.json` and
+`contract-tests/command_completions_and_summary.json`.
 
 ### Mobile push from Flow
 

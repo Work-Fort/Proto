@@ -70,8 +70,22 @@ type ServiceManifest struct {
 	// URL, without a trailing slash: no scheme, host, "..", "//", "\\", query
 	// or fragment. Omitted from ProtoJSON when empty.
 	CapabilityBasePaths map[string]string `protobuf:"bytes,16,rep,name=capability_base_paths,json=capabilityBasePaths,proto3" json:"capability_base_paths,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// Prefixes of the entity IDs this service resolves (for example "wi_"), so
+	// the shell knows which service to ask about an ID. At most 32 distinct
+	// values, each matching ^[a-z][a-z0-9]{0,30}_$.
+	//
+	// Only trusted fort-wide services may claim a prefix, never a service hosted
+	// for a project. Consumers look an ID up only within the active Fort and
+	// account, forget what they know when discovery changes, and skip the lookup
+	// when more than one service claims the prefix, also when one of those is
+	// disconnected. Omitted from ProtoJSON when empty.
+	EntityPrefixes []string `protobuf:"bytes,17,rep,name=entity_prefixes,json=entityPrefixes,proto3" json:"entity_prefixes,omitempty"`
+	// Symbolic key of the service's icon (for example "git-branch"), matching
+	// ^[a-z][a-z0-9-]{0,31}$. Never markup or a URL. Consumers show a generic
+	// grid icon when it is absent, invalid or not a key they know.
+	Icon          string `protobuf:"bytes,18,opt,name=icon,proto3" json:"icon,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ServiceManifest) Reset() {
@@ -216,11 +230,25 @@ func (x *ServiceManifest) GetCapabilityBasePaths() map[string]string {
 	return nil
 }
 
+func (x *ServiceManifest) GetEntityPrefixes() []string {
+	if x != nil {
+		return x.EntityPrefixes
+	}
+	return nil
+}
+
+func (x *ServiceManifest) GetIcon() string {
+	if x != nil {
+		return x.Icon
+	}
+	return ""
+}
+
 var File_workfort_common_v1_service_proto protoreflect.FileDescriptor
 
 const file_workfort_common_v1_service_proto_rawDesc = "" +
 	"\n" +
-	" workfort/common/v1/service.proto\x12\x12workfort.common.v1\x1a\x1cgoogle/protobuf/struct.proto\"\x8d\a\n" +
+	" workfort/common/v1/service.proto\x12\x12workfort.common.v1\x1a\x1cgoogle/protobuf/struct.proto\"\xca\a\n" +
 	"\x0fServiceManifest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05label\x18\x02 \x01(\tR\x05label\x12\x14\n" +
@@ -240,7 +268,9 @@ const file_workfort_common_v1_service_proto_rawDesc = "" +
 	"\rcommands_path\x18\r \x01(\tH\x04R\fcommandsPath\x88\x01\x01\x12l\n" +
 	"\x13notification_sounds\x18\x0e \x03(\v2;.workfort.common.v1.ServiceManifest.NotificationSoundsEntryR\x12notificationSounds\x12\"\n" +
 	"\fcapabilities\x18\x0f \x03(\tR\fcapabilities\x12p\n" +
-	"\x15capability_base_paths\x18\x10 \x03(\v2<.workfort.common.v1.ServiceManifest.CapabilityBasePathsEntryR\x13capabilityBasePaths\x1aE\n" +
+	"\x15capability_base_paths\x18\x10 \x03(\v2<.workfort.common.v1.ServiceManifest.CapabilityBasePathsEntryR\x13capabilityBasePaths\x12'\n" +
+	"\x0fentity_prefixes\x18\x11 \x03(\tR\x0eentityPrefixes\x12\x12\n" +
+	"\x04icon\x18\x12 \x01(\tR\x04icon\x1aE\n" +
 	"\x17NotificationSoundsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aF\n" +

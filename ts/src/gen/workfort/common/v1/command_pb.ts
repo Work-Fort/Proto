@@ -4,13 +4,15 @@
 
 import type { GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
+import type { Timestamp } from "@bufbuild/protobuf/wkt";
+import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file workfort/common/v1/command.proto.
  */
 export const file_workfort_common_v1_command: GenFile = /*@__PURE__*/
-  fileDesc("CiB3b3JrZm9ydC9jb21tb24vdjEvY29tbWFuZC5wcm90bxISd29ya2ZvcnQuY29tbW9uLnYxIlsKFFNsYXNoQ29tbWFuZE1hbmlmZXN0Eg8KB3ZlcnNpb24YASABKAUSMgoIY29tbWFuZHMYAiADKAsyIC53b3JrZm9ydC5jb21tb24udjEuU2xhc2hDb21tYW5kIt4BCgxTbGFzaENvbW1hbmQSDAoEbmFtZRgBIAEoCRIPCgdhbGlhc2VzGAIgAygJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEg0KBXVzYWdlGAQgASgJEhcKD2FyZ19wbGFjZWhvbGRlchgFIAEoCRIUCgxyZXF1aXJlc19hcmcYBiABKAgSFgoJc2hhcmVhYmxlGAcgASgISACIAQESNgoGYWN0aW9uGAggASgLMiYud29ya2ZvcnQuY29tbW9uLnYxLlNsYXNoQ29tbWFuZEFjdGlvbkIMCgpfc2hhcmVhYmxlInUKElNsYXNoQ29tbWFuZEFjdGlvbhIMCgRraW5kGAEgASgJEhAKCGVuZHBvaW50GAIgASgJEgwKBGJvZHkYAyABKAkSDQoFdGl0bGUYBCABKAkSDQoFcm91dGUYBSABKAkSEwoLZW1wdHlfcm91dGUYBiABKAkiZQoSU2xhc2hDb21tYW5kQW5zd2VyEg0KBXRpdGxlGAEgASgJEhEKBGJvZHkYAiABKAlIAIgBARIWCglzaGFyZWFibGUYAyABKAhIAYgBAUIHCgVfYm9keUIMCgpfc2hhcmVhYmxlQj9aPWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9jb21tb24vdjE7Y29tbW9udjFiBnByb3RvMw");
+  fileDesc("CiB3b3JrZm9ydC9jb21tb24vdjEvY29tbWFuZC5wcm90bxISd29ya2ZvcnQuY29tbW9uLnYxIlsKFFNsYXNoQ29tbWFuZE1hbmlmZXN0Eg8KB3ZlcnNpb24YASABKAUSMgoIY29tbWFuZHMYAiADKAsyIC53b3JrZm9ydC5jb21tb24udjEuU2xhc2hDb21tYW5kIpoCCgxTbGFzaENvbW1hbmQSDAoEbmFtZRgBIAEoCRIPCgdhbGlhc2VzGAIgAygJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEg0KBXVzYWdlGAQgASgJEhcKD2FyZ19wbGFjZWhvbGRlchgFIAEoCRIUCgxyZXF1aXJlc19hcmcYBiABKAgSFgoJc2hhcmVhYmxlGAcgASgISACIAQESNgoGYWN0aW9uGAggASgLMiYud29ya2ZvcnQuY29tbW9uLnYxLlNsYXNoQ29tbWFuZEFjdGlvbhIhChRjb21wbGV0aW9uc19lbmRwb2ludBgJIAEoCUgBiAEBQgwKCl9zaGFyZWFibGVCFwoVX2NvbXBsZXRpb25zX2VuZHBvaW50InUKElNsYXNoQ29tbWFuZEFjdGlvbhIMCgRraW5kGAEgASgJEhAKCGVuZHBvaW50GAIgASgJEgwKBGJvZHkYAyABKAkSDQoFdGl0bGUYBCABKAkSDQoFcm91dGUYBSABKAkSEwoLZW1wdHlfcm91dGUYBiABKAkiXAofU2xhc2hDb21tYW5kQ29tcGxldGlvbnNSZXNwb25zZRI5CgVpdGVtcxgBIAMoCzIqLndvcmtmb3J0LmNvbW1vbi52MS5TbGFzaENvbW1hbmRDb21wbGV0aW9uInEKFlNsYXNoQ29tbWFuZENvbXBsZXRpb24SCgoCaWQYASABKAkSDQoFbGFiZWwYAiABKAkSEAoIc3VidGl0bGUYAyABKAkSDQoFYmFkZ2UYBCABKAkSDAoEdG9uZRgFIAEoCRINCgVyb3V0ZRgGIAEoCSKfAQoSU2xhc2hDb21tYW5kQW5zd2VyEg0KBXRpdGxlGAEgASgJEhEKBGJvZHkYAiABKAlIAIgBARIWCglzaGFyZWFibGUYAyABKAhIAYgBARI4CgdzdW1tYXJ5GAQgASgLMicud29ya2ZvcnQuY29tbW9uLnYxLlNsYXNoQ29tbWFuZFN1bW1hcnlCBwoFX2JvZHlCDAoKX3NoYXJlYWJsZSKMAQoTU2xhc2hDb21tYW5kU3VtbWFyeRI1CgZncm91cHMYASADKAsyJS53b3JrZm9ydC5jb21tb24udjEuU2xhc2hDb21tYW5kR3JvdXASLwoLb2JzZXJ2ZWRfYXQYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEg0KBXJvdXRlGAMgASgJInoKEVNsYXNoQ29tbWFuZEdyb3VwEg0KBXRpdGxlGAEgASgJEhAKCHN1YnRpdGxlGAIgASgJEg0KBXN0YWxlGAMgASgIEjUKBm1ldGVycxgEIAMoCzIlLndvcmtmb3J0LmNvbW1vbi52MS5TbGFzaENvbW1hbmRNZXRlciLBAQoRU2xhc2hDb21tYW5kTWV0ZXISDQoFbGFiZWwYASABKAkSFAoHcGVyY2VudBgCIAEoAUgAiAEBEhsKDnRhcmdldF9wZXJjZW50GAMgASgBSAGIAQESDgoGZGV0YWlsGAQgASgJEgwKBHRvbmUYBSABKAkSLQoJcmVzZXRzX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIKCghfcGVyY2VudEIRCg9fdGFyZ2V0X3BlcmNlbnRCP1o9Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2NvbW1vbi92MTtjb21tb252MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
 
 /**
  * SlashCommandManifest is the body a service answers at the path it advertises
@@ -113,6 +115,26 @@ export type SlashCommand = Message<"workfort.common.v1.SlashCommand"> & {
    * @generated from field: workfort.common.v1.SlashCommandAction action = 8;
    */
   action?: SlashCommandAction | undefined;
+
+  /**
+   * Where the service completes the argument while the user types: a path
+   * relative to the service's base URL, with the path rules of
+   * SlashCommandAction.endpoint, but without a query, fragment or "{arg}".
+   * Absent means no completions. Readers skip a command with an invalid value.
+   *
+   * GET <completions_endpoint>?q=<query>&limit=<n> answers a
+   * SlashCommandCompletionsResponse. q is what the user typed, at most 256
+   * bytes of UTF-8; limit is 1 to 15. The request is authenticated as the
+   * viewer, and the service answers only what that caller may see. Readers
+   * never reuse a result for another account or Fort.
+   *
+   * When the user runs a "navigate" command that has this field without
+   * selecting a suggestion, readers ask the same endpoint and take the first
+   * item. Without one they open nothing: they never guess a route.
+   *
+   * @generated from field: optional string completions_endpoint = 9;
+   */
+  completionsEndpoint?: string | undefined;
 };
 
 /**
@@ -189,8 +211,94 @@ export const SlashCommandActionSchema: GenMessage<SlashCommandAction> = /*@__PUR
   messageDesc(file_workfort_common_v1_command, 2);
 
 /**
+ * SlashCommandCompletionsResponse is the body a completions_endpoint answers.
+ *
+ * @generated from message workfort.common.v1.SlashCommandCompletionsResponse
+ */
+export type SlashCommandCompletionsResponse = Message<"workfort.common.v1.SlashCommandCompletionsResponse"> & {
+  /**
+   * Best match first, and an exact match the caller may see before all others.
+   * At most 15, and never more than limit; readers ignore the rest. Absent
+   * means none.
+   *
+   * @generated from field: repeated workfort.common.v1.SlashCommandCompletion items = 1;
+   */
+  items: SlashCommandCompletion[];
+};
+
+/**
+ * Describes the message workfort.common.v1.SlashCommandCompletionsResponse.
+ * Use `create(SlashCommandCompletionsResponseSchema)` to create a new message.
+ */
+export const SlashCommandCompletionsResponseSchema: GenMessage<SlashCommandCompletionsResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_common_v1_command, 3);
+
+/**
+ * SlashCommandCompletion is one suggestion for a command's argument. All text
+ * is plain text, never Markdown or HTML.
+ *
+ * @generated from message workfort.common.v1.SlashCommandCompletion
+ */
+export type SlashCommandCompletion = Message<"workfort.common.v1.SlashCommandCompletion"> & {
+  /**
+   * The complete value to insert as the argument (for example "docs#12" for
+   * pull request 12 of the repository docs). Opaque to readers, and not the
+   * text to show. Required: readers skip an item without it.
+   *
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * Text to show. When empty, readers show id.
+   *
+   * @generated from field: string label = 2;
+   */
+  label: string;
+
+  /**
+   * Second line. Empty when there is nothing to show.
+   *
+   * @generated from field: string subtitle = 3;
+   */
+  subtitle: string;
+
+  /**
+   * Short status (for example "Open"). Empty when there is none.
+   *
+   * @generated from field: string badge = 4;
+   */
+  badge: string;
+
+  /**
+   * Open tone of badge (for example "neutral", "info", "success", "warning",
+   * "danger"). Readers treat an unknown one as "neutral".
+   *
+   * @generated from field: string tone = 5;
+   */
+  tone: string;
+
+  /**
+   * Path to open for this item, relative to the declaring service's
+   * ServiceManifest.route, with the path rules of SlashCommandAction. "{arg}"
+   * has no meaning here. When empty, the command's action runs with id as the
+   * argument. Readers skip an item with an unsafe route.
+   *
+   * @generated from field: string route = 6;
+   */
+  route: string;
+};
+
+/**
+ * Describes the message workfort.common.v1.SlashCommandCompletion.
+ * Use `create(SlashCommandCompletionSchema)` to create a new message.
+ */
+export const SlashCommandCompletionSchema: GenMessage<SlashCommandCompletion> = /*@__PURE__*/
+  messageDesc(file_workfort_common_v1_command, 4);
+
+/**
  * SlashCommandAnswer is the body a "markdown" action's endpoint answers. At
- * most 32 KiB of JSON.
+ * most 32 KiB of JSON, summary included.
  *
  * @generated from message workfort.common.v1.SlashCommandAnswer
  */
@@ -219,6 +327,17 @@ export type SlashCommandAnswer = Message<"workfort.common.v1.SlashCommandAnswer"
    * @generated from field: optional bool shareable = 3;
    */
   shareable?: boolean | undefined;
+
+  /**
+   * The same output as meters, for readers that can draw them. body stays
+   * required and says the same in Markdown. Readers show only body when the
+   * summary is absent, has no groups, or any part of it is invalid. A generated
+   * reader refuses the whole answer when a value in summary has the wrong JSON
+   * type; it then decodes the answer again without summary.
+   *
+   * @generated from field: workfort.common.v1.SlashCommandSummary summary = 4;
+   */
+  summary?: SlashCommandSummary | undefined;
 };
 
 /**
@@ -226,5 +345,142 @@ export type SlashCommandAnswer = Message<"workfort.common.v1.SlashCommandAnswer"
  * Use `create(SlashCommandAnswerSchema)` to create a new message.
  */
 export const SlashCommandAnswerSchema: GenMessage<SlashCommandAnswer> = /*@__PURE__*/
-  messageDesc(file_workfort_common_v1_command, 3);
+  messageDesc(file_workfort_common_v1_command, 5);
+
+/**
+ * SlashCommandSummary is a set of meters. The service supplies every value and
+ * text; readers calculate nothing but the time left until resets_at. All text
+ * is plain text, never Markdown or HTML.
+ *
+ * @generated from message workfort.common.v1.SlashCommandSummary
+ */
+export type SlashCommandSummary = Message<"workfort.common.v1.SlashCommandSummary"> & {
+  /**
+   * In display order.
+   *
+   * @generated from field: repeated workfort.common.v1.SlashCommandGroup groups = 1;
+   */
+  groups: SlashCommandGroup[];
+
+  /**
+   * When the service read the values. Absent when unknown.
+   *
+   * @generated from field: google.protobuf.Timestamp observed_at = 2;
+   */
+  observedAt?: Timestamp | undefined;
+
+  /**
+   * Path of the page with the details, relative to the declaring service's
+   * ServiceManifest.route, with the path rules of SlashCommandAction. "{arg}"
+   * has no meaning here. Empty when there is none.
+   *
+   * @generated from field: string route = 3;
+   */
+  route: string;
+};
+
+/**
+ * Describes the message workfort.common.v1.SlashCommandSummary.
+ * Use `create(SlashCommandSummarySchema)` to create a new message.
+ */
+export const SlashCommandSummarySchema: GenMessage<SlashCommandSummary> = /*@__PURE__*/
+  messageDesc(file_workfort_common_v1_command, 6);
+
+/**
+ * SlashCommandGroup is a titled group of meters.
+ *
+ * @generated from message workfort.common.v1.SlashCommandGroup
+ */
+export type SlashCommandGroup = Message<"workfort.common.v1.SlashCommandGroup"> & {
+  /**
+   * @generated from field: string title = 1;
+   */
+  title: string;
+
+  /**
+   * Second line. Empty when there is nothing to show.
+   *
+   * @generated from field: string subtitle = 2;
+   */
+  subtitle: string;
+
+  /**
+   * Whether the values are older than they should be.
+   *
+   * @generated from field: bool stale = 3;
+   */
+  stale: boolean;
+
+  /**
+   * In display order.
+   *
+   * @generated from field: repeated workfort.common.v1.SlashCommandMeter meters = 4;
+   */
+  meters: SlashCommandMeter[];
+};
+
+/**
+ * Describes the message workfort.common.v1.SlashCommandGroup.
+ * Use `create(SlashCommandGroupSchema)` to create a new message.
+ */
+export const SlashCommandGroupSchema: GenMessage<SlashCommandGroup> = /*@__PURE__*/
+  messageDesc(file_workfort_common_v1_command, 7);
+
+/**
+ * SlashCommandMeter is one bar with its text.
+ *
+ * @generated from message workfort.common.v1.SlashCommandMeter
+ */
+export type SlashCommandMeter = Message<"workfort.common.v1.SlashCommandMeter"> & {
+  /**
+   * @generated from field: string label = 1;
+   */
+  label: string;
+
+  /**
+   * How full the bar is: a finite number from 0 to 100. Absent means unknown,
+   * which is not 0: readers draw no bar.
+   *
+   * @generated from field: optional double percent = 2;
+   */
+  percent?: number | undefined;
+
+  /**
+   * Where to mark a target on the bar: a finite number from 0 to 100. Absent
+   * means no mark.
+   *
+   * @generated from field: optional double target_percent = 3;
+   */
+  targetPercent?: number | undefined;
+
+  /**
+   * Text beside the bar (for example "12 of 40 used"). Empty when there is
+   * nothing to show.
+   *
+   * @generated from field: string detail = 4;
+   */
+  detail: string;
+
+  /**
+   * Open tone (for example "neutral", "info", "success", "warning", "danger").
+   * Readers treat an unknown one as "neutral".
+   *
+   * @generated from field: string tone = 5;
+   */
+  tone: string;
+
+  /**
+   * When the meter starts again from 0. Absent when it doesn't or is unknown.
+   *
+   * @generated from field: google.protobuf.Timestamp resets_at = 6;
+   */
+  resetsAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message workfort.common.v1.SlashCommandMeter.
+ * Use `create(SlashCommandMeterSchema)` to create a new message.
+ */
+export const SlashCommandMeterSchema: GenMessage<SlashCommandMeter> = /*@__PURE__*/
+  messageDesc(file_workfort_common_v1_command, 8);
 
