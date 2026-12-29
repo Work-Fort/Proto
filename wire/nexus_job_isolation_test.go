@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"os"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -21,9 +22,15 @@ type isolationVectors struct {
 		Body     json.RawMessage `json:"body"`
 	} `json:"requests"`
 	Jobs []struct {
-		ID   string          `json:"id"`
-		Body json.RawMessage `json:"body"`
+		ID                   string          `json:"id"`
+		QualifiedImageDigest string          `json:"qualified_image_digest"`
+		Body                 json.RawMessage `json:"body"`
 	} `json:"jobs"`
+	ImageDigests []struct {
+		ID    string `json:"id"`
+		Value string `json:"value"`
+		Valid bool   `json:"valid"`
+	} `json:"image_digests"`
 }
 
 func loadIsolationVectors(t *testing.T) isolationVectors {
@@ -36,7 +43,7 @@ func loadIsolationVectors(t *testing.T) isolationVectors {
 	if err := json.Unmarshal(raw, &v); err != nil {
 		t.Fatal(err)
 	}
-	if len(v.Requests) == 0 || len(v.Jobs) == 0 {
+	if len(v.Requests) == 0 || len(v.Jobs) == 0 || len(v.ImageDigests) == 0 {
 		t.Fatal("no vectors")
 	}
 	return v
@@ -177,5 +184,55 @@ func TestObservedStringListPresence(t *testing.T) {
 	checkBinary(t, no)
 	if proto.Equal(unset, no) {
 		t.Error("KVM observed to be inactive is the same as not observed")
+	}
+}
+
+var imageDigest = regexp.MustCompile(`^sha256:[0-9a-f]{64}$`)
+
+// qualifiedImageDigest returns the digest that qualifies the output of a step if
+// nothing else says which sandbox generation produced it, or "" if none does.
+func qualifiedImageDigest(job *nexusv1.Job, step string) string {
+	var current []*nexusv1.IsolationEvidence
+	for _, e := range job.IsolationEvidence {
+		if e.JobId == job.Id && e.Attempt == job.Attempt && e.Step == step {
+			current = append(current, e)
+		}
+	}
+	if len(current) != 1 || !imageDigest.MatchString(current[0].ResolvedImageDigest) {
+		return ""
+	}
+	return current[0].ResolvedImageDigest
+}
+
+func TestJobIsolationImageDigest(t *testing.T) {
+	f := (&nexusv1.IsolationEvidence{}).ProtoReflect().Descriptor().Fields().ByName("resolved_image_digest")
+	if f == nil || f.Number() != 26 || f.Kind() != protoreflect.StringKind {
+		t.Fatalf("resolved_image_digest is %v", f)
+	}
+	vectors := loadIsolationVectors(t)
+	for _, v := range vectors.Jobs {
+		job := decodeStrict(t, "workfort.nexus.v1.Job", v.Body).(*nexusv1.Job)
+		if got := qualifiedImageDigest(job, "s1"); got != v.QualifiedImageDigest {
+			t.Errorf("%s: digest %q qualifies, want %q", v.ID, got, v.QualifiedImageDigest)
+		}
+	}
+	for _, v := range vectors.ImageDigests {
+		if got := imageDigest.MatchString(v.Value); got != v.Valid {
+			t.Errorf("%s: valid is %v, want %v", v.ID, got, v.Valid)
+		}
+	}
+	// Unknown is written as no key, and read the same with or without one.
+	b, err := wire.Marshal(&nexusv1.IsolationEvidence{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(b), "resolved_image_digest") {
+		t.Errorf("an unknown digest is written: %s", b)
+	}
+	for _, body := range []string{`{}`, `{"resolved_image_digest":""}`, `{"resolved_image_digest":null}`} {
+		var e nexusv1.IsolationEvidence
+		if err := wire.Unmarshal([]byte(body), &e); err != nil || e.ResolvedImageDigest != "" {
+			t.Errorf("%s: digest %q, error %v", body, e.ResolvedImageDigest, err)
+		}
 	}
 }

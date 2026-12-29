@@ -26396,6 +26396,9 @@ impl serde::Serialize for IsolationEvidence {
         if !self.channel_detail.is_empty() {
             len += 1;
         }
+        if !self.resolved_image_digest.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("workfort.nexus.v1.IsolationEvidence", len)?;
         if !self.job_id.is_empty() {
             struct_ser.serialize_field("job_id", &self.job_id)?;
@@ -26480,6 +26483,9 @@ impl serde::Serialize for IsolationEvidence {
         if !self.channel_detail.is_empty() {
             struct_ser.serialize_field("channel_detail", &self.channel_detail)?;
         }
+        if !self.resolved_image_digest.is_empty() {
+            struct_ser.serialize_field("resolved_image_digest", &self.resolved_image_digest)?;
+        }
         struct_ser.end()
     }
 }
@@ -26538,6 +26544,8 @@ impl<'de> serde::Deserialize<'de> for IsolationEvidence {
             "enforcedInferenceEndpoint",
             "channel_detail",
             "channelDetail",
+            "resolved_image_digest",
+            "resolvedImageDigest",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -26567,6 +26575,7 @@ impl<'de> serde::Deserialize<'de> for IsolationEvidence {
             CleanupDetail,
             EnforcedInferenceEndpoint,
             ChannelDetail,
+            ResolvedImageDigest,
             __SkipField__,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -26614,6 +26623,7 @@ impl<'de> serde::Deserialize<'de> for IsolationEvidence {
                             "cleanupDetail" | "cleanup_detail" => Ok(GeneratedField::CleanupDetail),
                             "enforcedInferenceEndpoint" | "enforced_inference_endpoint" => Ok(GeneratedField::EnforcedInferenceEndpoint),
                             "channelDetail" | "channel_detail" => Ok(GeneratedField::ChannelDetail),
+                            "resolvedImageDigest" | "resolved_image_digest" => Ok(GeneratedField::ResolvedImageDigest),
                             _ => Ok(GeneratedField::__SkipField__),
                         }
                     }
@@ -26658,6 +26668,7 @@ impl<'de> serde::Deserialize<'de> for IsolationEvidence {
                 let mut cleanup_detail__ = None;
                 let mut enforced_inference_endpoint__ = None;
                 let mut channel_detail__ = None;
+                let mut resolved_image_digest__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::JobId => {
@@ -26812,6 +26823,12 @@ impl<'de> serde::Deserialize<'de> for IsolationEvidence {
                             }
                             channel_detail__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::ResolvedImageDigest => {
+                            if resolved_image_digest__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("resolvedImageDigest"));
+                            }
+                            resolved_image_digest__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::__SkipField__ => {
                             let _ = map_.next_value::<serde::de::IgnoredAny>()?;
                         }
@@ -26843,6 +26860,7 @@ impl<'de> serde::Deserialize<'de> for IsolationEvidence {
                     cleanup_detail: cleanup_detail__.unwrap_or_default(),
                     enforced_inference_endpoint: enforced_inference_endpoint__.unwrap_or_default(),
                     channel_detail: channel_detail__.unwrap_or_default(),
+                    resolved_image_digest: resolved_image_digest__.unwrap_or_default(),
                 })
             }
         }

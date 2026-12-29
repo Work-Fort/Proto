@@ -80,3 +80,43 @@ fn not_observed_is_not_empty() {
     assert_eq!(routes(r#"{"guest_routes":{"values":[]}}"#), Some(empty));
     assert_eq!(routes(r#"{"guest_routes":null}"#), None);
 }
+
+fn is_image_digest(value: &str) -> bool {
+    value.strip_prefix("sha256:").is_some_and(|hex| {
+        hex.len() == 64 && hex.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
+    })
+}
+
+/// The digest that qualifies a step's output if nothing else says which sandbox
+/// generation produced it.
+fn qualified_image_digest<'a>(job: &'a Job, step: &str) -> Option<&'a str> {
+    let mut current = job
+        .isolation_evidence
+        .iter()
+        .filter(|e| e.job_id == job.id && e.attempt == job.attempt && e.step == step);
+    match (current.next(), current.next()) {
+        (Some(e), None) => {
+            Some(e.resolved_image_digest.as_str()).filter(|digest| is_image_digest(digest))
+        }
+        _ => None,
+    }
+}
+
+#[test]
+fn image_digests() {
+    for v in vectors("jobs") {
+        let job: Job = check(&v["body"]);
+        let want = v["qualified_image_digest"].as_str();
+        assert_eq!(qualified_image_digest(&job, "s1"), want, "{}", v["id"]);
+    }
+    for v in vectors("image_digests") {
+        let value = v["value"].as_str().unwrap();
+        assert_eq!(Value::from(is_image_digest(value)), v["valid"], "{}", v["id"]);
+    }
+    // Unknown is written as no key, and read the same with or without one.
+    for body in ["{}", r#"{"resolved_image_digest":""}"#] {
+        let e: IsolationEvidence = from_wire_json(body).unwrap();
+        assert_eq!(e.resolved_image_digest, "");
+        assert!(!to_wire_json(&e).unwrap().contains("resolved_image_digest"));
+    }
+}
