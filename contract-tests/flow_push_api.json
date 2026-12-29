@@ -1,0 +1,820 @@
+{
+  "version": 1,
+  "description": "Contract vectors for Flow as a wake-only push sender and its one-shot mobile notifications. See proto/workfort/flow/v1/push_api.proto and proto/workfort/pushrelay/v1/relay.proto. The relay's own cases and Sharkfin's are in push_relay.json.",
+  "vectors": [
+    {
+      "id": "sender-info",
+      "title": "Flow shows its own sender key and its relay",
+      "services": [
+        "scope",
+        "flow"
+      ],
+      "given": [],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "scope (mia's session)",
+          "route": "GET /v1/push/sender-info",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.GetPushSenderInfoResponse",
+            "response": {
+              "sender_public_key_jwk": {
+                "kty": "OKP",
+                "crv": "Ed25519",
+                "x": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo"
+              },
+              "sender_key_id": "kPrK_qmxVWaYVA9wwBF6Iuo3vVzz7TxHCTwXBygrS4k",
+              "relay_origin": "https://push.example.com"
+            },
+            "effects": [
+              "The key is Flow's own. Sharkfin of the same Fort shows another one."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "sender-info-relay-disabled",
+      "title": "Without a relay the origin is left out",
+      "services": [
+        "scope",
+        "flow"
+      ],
+      "given": [],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "scope (mia's session)",
+          "route": "GET /v1/push/sender-info",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.GetPushSenderInfoResponse",
+            "response": {
+              "sender_public_key_jwk": {
+                "kty": "OKP",
+                "crv": "Ed25519",
+                "x": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo"
+              },
+              "sender_key_id": "kPrK_qmxVWaYVA9wwBF6Iuo3vVzz7TxHCTwXBygrS4k"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "registration-relay",
+      "title": "A device that is already enrolled creates a separate grant for Flow",
+      "services": [
+        "scope",
+        "push-relay",
+        "flow"
+      ],
+      "given": [
+        "Device dev_1 is enrolled and has the grant reg_sharkfin_1 for Sharkfin of the same Fort."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "scope (device credential)",
+          "route": "POST /v1/registrations",
+          "request_type": "workfort.pushrelay.v1.CreateRegistrationRequest",
+          "request": {
+            "sender_public_key_jwk": {
+              "kty": "OKP",
+              "crv": "Ed25519",
+              "x": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo"
+            },
+            "ttl_seconds": 2592000
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.pushrelay.v1.CreateRegistrationResponse",
+            "response": {
+              "registration_id": "reg_flow_1",
+              "generation": 1,
+              "wake_token": "test-wake-token-flow-1",
+              "expires_at": "2027-01-28T09:00:00Z"
+            },
+            "effects": [
+              "The grant is bound to Flow's sender key. The device doesn't enroll again.",
+              "The grant reg_sharkfin_1 stays as it is.",
+              "Scope maps route reg_flow_1 to this Fort, mia's account and Flow."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "scope (mia's session)",
+          "route": "POST /v1/me/push-registrations",
+          "request_type": "workfort.flow.v1.RegisterPushEndpointRequest",
+          "request": {
+            "relay": {
+              "registration_id": "reg_flow_1",
+              "generation": 1,
+              "wake_token": "test-wake-token-flow-1",
+              "expires_at": "2027-01-28T09:00:00Z",
+              "device_label": "Pixel 9"
+            }
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.flow.v1.PushRegistrationMetadata",
+            "response": {
+              "registration_id": "reg_flow_1",
+              "generation": 1,
+              "transport": "PUSH_TRANSPORT_RELAY",
+              "device_label": "Pixel 9",
+              "created_at": "2026-12-29T09:00:01Z",
+              "expires_at": "2027-01-28T09:00:00Z"
+            },
+            "effects": [
+              "The answer doesn't have the wake token."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "registration-unifiedpush",
+      "title": "A UnifiedPush endpoint goes to Flow only and is never shown",
+      "services": [
+        "scope",
+        "flow"
+      ],
+      "given": [],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "scope (mia's session)",
+          "route": "POST /v1/me/push-registrations",
+          "request_type": "workfort.flow.v1.RegisterPushEndpointRequest",
+          "request": {
+            "unifiedpush": {
+              "endpoint_url": "https://unifiedpush.example.com/test-endpoint-1",
+              "device_label": "Tablet"
+            }
+          },
+          "expect": {
+            "http_status": 201,
+            "response_type": "workfort.flow.v1.PushRegistrationMetadata",
+            "response": {
+              "registration_id": "up_1",
+              "transport": "PUSH_TRANSPORT_UNIFIEDPUSH",
+              "device_label": "Tablet",
+              "created_at": "2026-12-29T09:00:02Z"
+            },
+            "effects": [
+              "The answer doesn't have the endpoint URL.",
+              "The relay isn't involved."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "registration-no-transport",
+      "title": "A registration without a transport is refused",
+      "services": [
+        "scope",
+        "flow"
+      ],
+      "given": [],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "scope (mia's session)",
+          "route": "POST /v1/me/push-registrations",
+          "request_type": "workfort.flow.v1.RegisterPushEndpointRequest",
+          "request": {},
+          "expect": {
+            "http_status": 400,
+            "effects": [
+              "Nothing is stored."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "registration-list",
+      "title": "The list has metadata only, and only the caller's own",
+      "services": [
+        "scope",
+        "flow"
+      ],
+      "given": [
+        "Mia registered reg_flow_1 and up_1."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "scope (mia's session)",
+          "route": "GET /v1/me/push-registrations",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.ListPushRegistrationsResponse",
+            "response": {
+              "registrations": [
+                {
+                  "registration_id": "reg_flow_1",
+                  "generation": 1,
+                  "transport": "PUSH_TRANSPORT_RELAY",
+                  "device_label": "Pixel 9",
+                  "created_at": "2026-12-29T09:00:01Z",
+                  "expires_at": "2027-01-28T09:00:00Z"
+                },
+                {
+                  "registration_id": "up_1",
+                  "transport": "PUSH_TRANSPORT_UNIFIEDPUSH",
+                  "device_label": "Tablet",
+                  "created_at": "2026-12-29T09:00:02Z"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "scope (ben's session)",
+          "route": "GET /v1/me/push-registrations",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.ListPushRegistrationsResponse",
+            "response": {},
+            "effects": [
+              "Nobody sees the registrations of somebody else."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "registration-delete",
+      "title": "Removing Flow's registration leaves Sharkfin's alone",
+      "services": [
+        "scope",
+        "flow"
+      ],
+      "given": [
+        "The phone has reg_flow_1 for Flow and reg_sharkfin_1 for Sharkfin of the same Fort."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "scope (mia's session)",
+          "route": "DELETE /v1/me/push-registrations/reg_flow_1",
+          "expect": {
+            "http_status": 204,
+            "effects": [
+              "Flow sends no more wakes with reg_flow_1.",
+              "Sharkfin still wakes the device with reg_sharkfin_1."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "coalesced-wake",
+      "title": "One wake covers all pending requests",
+      "services": [
+        "scope",
+        "push-relay",
+        "flow"
+      ],
+      "given": [
+        "Three requests, 101 to 103, wait for mia's approval. Sharkfin is down."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "flow (Authorization: DPoP test-wake-token-flow-1, DPoP: fresh proof of Flow's key, Idempotency-Key: wake-1)",
+          "route": "POST /v1/wake",
+          "request_type": "workfort.pushrelay.v1.WakeRequest",
+          "request": {
+            "urgency": "WAKE_URGENCY_HIGH"
+          },
+          "expect": {
+            "http_status": 202,
+            "effects": [
+              "One wake for all three requests."
+            ]
+          }
+        },
+        {
+          "kind": "message",
+          "from": "push-relay (FCM data message)",
+          "message_type": "workfort.pushrelay.v1.WakeEnvelope",
+          "message": {
+            "v": 1,
+            "route": "reg_flow_1"
+          },
+          "effects": [
+            "The wake doesn't say what waits or how much."
+          ]
+        },
+        {
+          "kind": "call",
+          "caller": "scope (mia's session)",
+          "route": "GET /v1/me/notifications?surface=mobile&since=100&limit=2",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.GetNotificationsResponse",
+            "response": {
+              "notifications": [
+                {
+                  "id": "101",
+                  "channel": "wi_a",
+                  "title": "Install the update on node-1",
+                  "body": "Waiting for your approval · Approve",
+                  "urgency": "active",
+                  "route": "/flow/work-items/wi_a?project_id=prj_1",
+                  "sent_at": "2026-12-29T09:00:00Z",
+                  "metadata": {
+                    "action": "approval",
+                    "instance_id": "ins_1",
+                    "project_id": "prj_1",
+                    "step_id": "stp_approve",
+                    "work_item_id": "wi_a"
+                  }
+                },
+                {
+                  "id": "102",
+                  "channel": "wi_b",
+                  "title": "Restart the database",
+                  "body": "Waiting for your approval · Approve",
+                  "urgency": "active",
+                  "route": "/flow/work-items/wi_b?project_id=prj_1",
+                  "sent_at": "2026-12-29T09:00:00Z",
+                  "metadata": {
+                    "action": "approval",
+                    "instance_id": "ins_1",
+                    "project_id": "prj_1",
+                    "step_id": "stp_approve",
+                    "work_item_id": "wi_b"
+                  }
+                }
+              ],
+              "next_cursor": "102",
+              "has_more": true
+            },
+            "effects": [
+              "Cache-Control: no-store",
+              "Scope stores 102 only after it has durably handled 101 and 102, and asks again."
+            ]
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "scope (mia's session)",
+          "route": "GET /v1/me/notifications?surface=mobile&since=102&limit=2",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.GetNotificationsResponse",
+            "response": {
+              "notifications": [
+                {
+                  "id": "103",
+                  "channel": "wi_c",
+                  "title": "Rotate the backup key",
+                  "body": "Waiting for your approval · Approve",
+                  "urgency": "active",
+                  "route": "/flow/work-items/wi_c?project_id=prj_1",
+                  "sent_at": "2026-12-29T09:00:00Z",
+                  "metadata": {
+                    "action": "approval",
+                    "instance_id": "ins_1",
+                    "project_id": "prj_1",
+                    "step_id": "stp_approve",
+                    "work_item_id": "wi_c"
+                  }
+                }
+              ],
+              "next_cursor": "103"
+            },
+            "effects": [
+              "Cache-Control: no-store",
+              "Mia sees all three requests, not only the last one."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "wake-after-decision",
+      "title": "A request that was decided before the pull isn't shown",
+      "services": [
+        "scope",
+        "flow"
+      ],
+      "given": [
+        "Request 104 of wi_a woke mia's phone."
+      ],
+      "steps": [
+        {
+          "kind": "event",
+          "description": "Mia approves wi_a on her desktop while the wake is under way.",
+          "effects": [
+            "Flow stores a dismissal, 105."
+          ]
+        },
+        {
+          "kind": "call",
+          "caller": "scope (mia's session)",
+          "route": "GET /v1/me/notifications?surface=mobile&since=103&limit=50",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.GetNotificationsResponse",
+            "response": {
+              "dismissals": [
+                {
+                  "type": "dismiss",
+                  "channel": "wi_a",
+                  "up_to_id": "104"
+                }
+              ],
+              "next_cursor": "105"
+            },
+            "effects": [
+              "Cache-Control: no-store",
+              "The wake shows nothing. The cursor moves past the dismissal."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-longer-eligible",
+      "title": "Flow checks at the pull whether the caller may still decide",
+      "services": [
+        "scope",
+        "flow"
+      ],
+      "given": [
+        "Request 106 waits for the approvers. Mia was one of them."
+      ],
+      "steps": [
+        {
+          "kind": "event",
+          "description": "Mia loses the approver role after the wake was sent.",
+          "effects": []
+        },
+        {
+          "kind": "call",
+          "caller": "scope (mia's session)",
+          "route": "GET /v1/me/notifications?surface=mobile&since=105&limit=50",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.GetNotificationsResponse",
+            "response": {
+              "next_cursor": "106"
+            },
+            "effects": [
+              "Cache-Control: no-store",
+              "Request 106 isn't in the list, and nothing tells mia about it."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "dismissal-one-item",
+      "title": "A dismissal never hides a pending request of another item",
+      "services": [
+        "scope",
+        "flow"
+      ],
+      "given": [
+        "Request 108 of wi_a expired, and wi_a then asked again."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "scope (mia's session)",
+          "route": "GET /v1/me/notifications?surface=mobile&since=106&limit=50",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.GetNotificationsResponse",
+            "response": {
+              "notifications": [
+                {
+                  "id": "107",
+                  "channel": "wi_b",
+                  "title": "Restart the database",
+                  "body": "Waiting for your approval · Approve",
+                  "urgency": "active",
+                  "route": "/flow/work-items/wi_b?project_id=prj_1",
+                  "sent_at": "2026-12-29T09:00:00Z",
+                  "metadata": {
+                    "action": "approval",
+                    "instance_id": "ins_1",
+                    "project_id": "prj_1",
+                    "step_id": "stp_approve",
+                    "work_item_id": "wi_b"
+                  }
+                },
+                {
+                  "id": "109",
+                  "channel": "wi_a",
+                  "title": "Install the update on node-1",
+                  "body": "Waiting for your approval · Approve",
+                  "urgency": "active",
+                  "route": "/flow/work-items/wi_a?project_id=prj_1",
+                  "sent_at": "2026-12-29T09:00:00Z",
+                  "metadata": {
+                    "action": "approval",
+                    "instance_id": "ins_1",
+                    "project_id": "prj_1",
+                    "step_id": "stp_approve",
+                    "work_item_id": "wi_a"
+                  }
+                }
+              ],
+              "dismissals": [
+                {
+                  "type": "dismiss",
+                  "channel": "wi_a",
+                  "up_to_id": "108"
+                }
+              ],
+              "next_cursor": "109"
+            },
+            "effects": [
+              "Cache-Control: no-store",
+              "107 stays, although it is below 108: it is another item.",
+              "109 stays: it is a new request of wi_a after the cutoff."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "websocket-and-push",
+      "title": "What comes over WebSocket and push is shown once",
+      "services": [
+        "scope",
+        "flow"
+      ],
+      "given": [],
+      "steps": [
+        {
+          "kind": "event",
+          "description": "The WebSocket GET /v1/notifications/subscribe?since=109 delivers notification 110, and a wake arrives for it too.",
+          "effects": [
+            "Scope shows 110."
+          ]
+        },
+        {
+          "kind": "call",
+          "caller": "scope (mia's session)",
+          "route": "GET /v1/me/notifications?surface=mobile&since=109&limit=50",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.GetNotificationsResponse",
+            "response": {
+              "notifications": [
+                {
+                  "id": "110",
+                  "channel": "wi_c",
+                  "title": "Rotate the backup key",
+                  "body": "Waiting for your approval · Approve",
+                  "urgency": "active",
+                  "route": "/flow/work-items/wi_c?project_id=prj_1",
+                  "sent_at": "2026-12-29T09:00:00Z",
+                  "metadata": {
+                    "action": "approval",
+                    "instance_id": "ins_1",
+                    "project_id": "prj_1",
+                    "step_id": "stp_approve",
+                    "work_item_id": "wi_c"
+                  }
+                }
+              ],
+              "next_cursor": "110"
+            },
+            "effects": [
+              "Cache-Control: no-store",
+              "Same ID 110 in the same cursor space: Scope doesn't show it again."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "notifications-none",
+      "title": "Nothing new keeps the cursor",
+      "services": [
+        "scope",
+        "flow"
+      ],
+      "given": [],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "scope (mia's session)",
+          "route": "GET /v1/me/notifications?surface=mobile&since=110&limit=50",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.GetNotificationsResponse",
+            "response": {
+              "next_cursor": "110"
+            },
+            "effects": [
+              "Cache-Control: no-store"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "notifications-first",
+      "title": "Cursor 0 is left out",
+      "services": [
+        "scope",
+        "flow"
+      ],
+      "given": [],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "scope (mia's session)",
+          "route": "GET /v1/me/notifications?surface=mobile&since=0&limit=50",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.GetNotificationsResponse",
+            "response": {},
+            "effects": [
+              "Cache-Control: no-store"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "notifications-all-filtered",
+      "title": "A page without notifications can still move the cursor and go on",
+      "services": [
+        "scope",
+        "flow"
+      ],
+      "given": [],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "scope (mia's session)",
+          "route": "GET /v1/me/notifications?surface=mobile&since=200&limit=50",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.GetNotificationsResponse",
+            "response": {
+              "next_cursor": "250",
+              "has_more": true
+            },
+            "effects": [
+              "Cache-Control: no-store"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "notifications-large-cursor",
+      "title": "A cursor above 2^53 keeps every digit",
+      "services": [
+        "scope",
+        "flow"
+      ],
+      "given": [],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "scope (mia's session)",
+          "route": "GET /v1/me/notifications?surface=mobile&since=9007199254740992&limit=50",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.GetNotificationsResponse",
+            "response": {
+              "next_cursor": "9007199254740993"
+            },
+            "effects": [
+              "Cache-Control: no-store"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "notifications-dismissals-truncated",
+      "title": "An item left out of a cut-off list isn't reset",
+      "services": [
+        "scope",
+        "flow"
+      ],
+      "given": [],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "scope (mia's session)",
+          "route": "GET /v1/me/notifications?surface=mobile&since=250&limit=50",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.GetNotificationsResponse",
+            "response": {
+              "dismissals": [
+                {
+                  "type": "dismiss",
+                  "channel": "wi_a",
+                  "up_to_id": "249"
+                }
+              ],
+              "next_cursor": "251",
+              "dismissals_truncated": true
+            },
+            "effects": [
+              "Cache-Control: no-store",
+              "Scope keeps what it knows about the other items and resets nothing."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "notifications-resync",
+      "title": "A cursor that can't be continued is said so",
+      "services": [
+        "scope",
+        "flow"
+      ],
+      "given": [
+        "Flow was restored from a backup and has no notification 9000."
+      ],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "scope (mia's session)",
+          "route": "GET /v1/me/notifications?surface=mobile&since=9000&limit=50",
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.flow.v1.GetNotificationsResponse",
+            "response": {
+              "notifications": [
+                {
+                  "id": "301",
+                  "channel": "wi_a",
+                  "title": "Install the update on node-1",
+                  "body": "Waiting for your approval · Approve",
+                  "urgency": "active",
+                  "route": "/flow/work-items/wi_a?project_id=prj_1",
+                  "sent_at": "2026-12-29T09:00:00Z",
+                  "metadata": {
+                    "action": "approval",
+                    "instance_id": "ins_1",
+                    "project_id": "prj_1",
+                    "step_id": "stp_approve",
+                    "work_item_id": "wi_a"
+                  }
+                }
+              ],
+              "dismissals": [
+                {
+                  "type": "dismiss",
+                  "channel": "wi_b",
+                  "up_to_id": "290"
+                }
+              ],
+              "next_cursor": "301",
+              "resync_required": true
+            },
+            "effects": [
+              "Cache-Control: no-store",
+              "Scope starts a new replay epoch for Flow and continues with 301, which is below 9000.",
+              "Sharkfin's cursor and epoch for the same Fort stay."
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "notifications-session-expired",
+      "title": "A device without a valid session gets nothing",
+      "services": [
+        "scope",
+        "flow"
+      ],
+      "given": [],
+      "steps": [
+        {
+          "kind": "call",
+          "caller": "scope (expired session)",
+          "route": "GET /v1/me/notifications?surface=mobile&since=301&limit=50",
+          "expect": {
+            "http_status": 401,
+            "effects": [
+              "Scope refreshes its token once and asks again. A wake is no credential."
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
