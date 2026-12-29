@@ -291,6 +291,7 @@ exists here and at least one side still uses a hand-written struct.
 | Scope → Pylon | shared WorkFort UI: `GET /api/shared-ui/manifest`, then the files under `/api/shared-ui/builds/{build_id}/` | `SharedUIManifest` (`pylon/v1/shared_ui.proto`); the files are not JSON | Defined; new here |
 | Scope → any service | slash-command manifest at `commands_path` (Nexus and Hive: `GET /v1/commands`) and the Markdown answers of its endpoints, with an optional `summary` of meters | `SlashCommandManifest`, `SlashCommandAnswer` (`common/v1/command.proto`) | Defined; `summary` is new here |
 | Scope → any service | completions of a slash command's argument (`GET <completions_endpoint>?q=<query>&limit=<n>`), as the viewer | `SlashCommandCompletionsResponse` (`common/v1/command.proto`) | Defined; new here |
+| Scope → Sharkfin, Factory, Nexus, Flow, Combine, Starport | storage usage (`GET /v1/storage/usage`), as the viewer; see [Storage usage](#storage-usage) | `GetStorageUsageRequest` (query), `StorageUsage` (`common/v1/storage_usage.proto`) | Defined; new here |
 | Any service → Pylon → Scope | ID prefixes and icon: `GET /ui/health`, then `GET /api/services` | `entity_prefixes` and `icon` of `ServiceManifest` (`common/v1/service.proto`) and `ServiceEntry` (`pylon/v1/service.proto`) | Defined; new here |
 | Flow → Pylon | registered ceremony origins, read live from `GET /api/services` | `ServiceList.ceremony_origins` (`pylon/v1/ceremony_origin.proto`) | Defined; new here |
 | Scope, delivery services → Flow | hardware-key ceremonies (`/v1/ceremonies`) | `flow/v1/ceremony.proto` | Defined; new here |
@@ -368,6 +369,39 @@ before.
 
 Cases: `contract-tests/service_discovery_metadata.json` and
 `contract-tests/command_completions_and_summary.json`.
+
+### Storage usage
+
+Every service that stores objects answers `GET /v1/storage/usage`, and Scope adds the
+answers up for the Fort. The path is the same everywhere, also on services whose other
+routes are under `/api/v1`. The rules, all in
+[`storage_usage.proto`](../proto/workfort/common/v1/storage_usage.proto), with cases in
+[`storage_usage.json`](../contract-tests/storage_usage.json):
+
+- **Four separate counts.** `live_bytes` counts toward the quota.
+  `estimated_reclaimable_bytes` is the part of it that cleanup could probably make
+  unreferenced. `pending_gc_bytes` is no longer live but not freed yet, and
+  `locked_backup_bytes` stays until its retention ends. They are never added together,
+  and removing a reference to a shared object can free nothing.
+- **One owner.** A service reports only what it owns, each object once in `fort_totals`:
+  Nexus reports a job artifact that Flow links to, and Flow only its own attachments.
+- **Incomplete, never zero.** An absent count is unknown, and `0` is sent. A service that
+  is unreachable, too old for the route or invalid makes the Fort's sums incomplete, and
+  Scope names it.
+- **Each sum on its own.** A service can know its live bytes and not its backups, in an
+  answer that isn't `incomplete`. The Fort's live sum is then complete and its backup sum
+  isn't. Sums can be more than an `int64` holds: add in a wider type or check for overflow.
+- **Totals don't depend on the viewer.** `fort_totals` is for quota and billing, and goes
+  only to callers who may read Fort-wide totals; others get `fort_totals_withheld`.
+- **Drill-downs do.** `buckets` and `visible_live_bytes` are made only from what the
+  caller may see, and nothing shows that a bucket was left out. `visible_live_bytes` may be
+  absent, also in a complete answer with rows.
+- **Reclaimable bytes per bucket need two permissions.** The caller may clean the bucket up,
+  and may learn the effect of references from buckets that they can't read. Otherwise the
+  count is absent, whether or not there is such a reference.
+- **Rows can overlap.** Buckets that share an object each count it, because leaving it
+  out would show that another, perhaps private, bucket has it. So rows are never added
+  up; `visible_live_bytes`, when sent, has each object once.
 
 ### Shared UI from Pylon
 
@@ -467,6 +501,7 @@ services' calls and the calls of web UIs and CLIs are listed together. Flow's
 `/v1/items/{id}/jobs` routes, its rule-run retry route, `/v1/instances/{id}/events` and
 its mobile push routes (`/v1/push/sender-info`, `/v1/me/push-registrations...`, `/v1/me/notifications`),
 Sharkfin's `/api/v1/custom-media`, `/api/v1/admin/custom-media`, `/api/v1/admin/external-identities/deactivate` and `.../reactions/custom/{custom_emoji_id}` routes,
+the `/v1/storage/usage` route of Flow, Nexus, Combine and Sharkfin,
 Hive's `/v1/documents/{id}/attachments` routes, Pylon's `/api/shared-ui/...` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`
 and `/v1/peer/remote-devices/...` and `/v1/delegated/jobs/{id}/...` routes, are newer: their types were added here first.
 
@@ -478,13 +513,13 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 
 | Service | Routes | Typed | No type needed | Missing |
 | --- | --- | --- | --- | --- |
-| Flow | 173 | 143 | 30 | 0 |
+| Flow | 174 | 144 | 30 | 0 |
 | Hive | 212 | 179 | 33 | 0 |
-| Nexus | 265 | 210 | 55 | 0 |
-| Combine | 138 | 125 | 13 | 0 |
-| Sharkfin | 122 | 96 | 26 | 0 |
+| Nexus | 266 | 211 | 55 | 0 |
+| Combine | 139 | 126 | 13 | 0 |
+| Sharkfin | 123 | 97 | 26 | 0 |
 | Pylon | 61 | 47 | 14 | 0 |
-| **All** | 971 | 800 | 171 | 0 |
+| **All** | 975 | 804 | 171 | 0 |
 
 ### Flow
 
@@ -648,6 +683,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/v1/schedules/{id}` | `Schedule` |
 | PATCH | `/v1/schedules/{id}` | `ScheduleRequest` → `Schedule` |
 | DELETE | `/v1/schedules/{id}` | None: no JSON body |
+| GET | `/v1/storage/usage` | `StorageUsage` |
 | GET | `/v1/templates` | bare array of `WorkflowTemplate` |
 | POST | `/v1/templates` | `CreateWorkflowTemplateRequest` → `WorkflowTemplateDetail` |
 | POST | `/v1/templates/seed` | bare array of `WorkflowTemplate` |
@@ -1145,6 +1181,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | POST | `/v1/storage/nfs/mount` | `MountNfsRequest` → `ListNfsMountsResponse` |
 | POST | `/v1/storage/nfs/unmount` | `UnmountNfsRequest` → `UnmountNfsResponse` |
 | any | `/v1/storage/receive` | None: between nodes of one Nexus cluster, so the same service |
+| GET | `/v1/storage/usage` | `StorageUsage` |
 | GET | `/v1/templates` | bare array of `ProvisioningTemplate` |
 | POST | `/v1/templates` | `CreateProvisioningTemplateRequest` → `ProvisioningTemplate` |
 | GET | `/v1/templates/{ref}` | `ProvisioningTemplate` |
@@ -1362,6 +1399,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/ui/` | None: web assets |
 | GET | `/ui/health` | `ServiceManifest` |
 | GET | `/v1/health` | `CombineHealth` |
+| GET | `/v1/storage/usage` | `StorageUsage` |
 | any | `/{repo}/...` | None: git and Git LFS protocols |
 | POST | `/api/v1/import-sources` | `CreateImportSourceRequest` → `CreateImportSourceResponse` |
 | DELETE | `/api/v1/import-sources/{import_ref}` | `DeleteImportSourceResponse` |
@@ -1526,6 +1564,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | any | `/ui/` | None: web assets |
 | GET | `/ui/health` | `ServiceManifest` |
 | GET | `/v1/health` | `SharkfinHealth` |
+| GET | `/v1/storage/usage` | `StorageUsage` |
 | GET | `/ws` | `SocketFrame`; [`socket.proto`](../proto/workfort/sharkfin/v1/socket.proto) lists the type of each `d` (WebSocket frames) |
 | POST | `/api/v1/provisioning/channels/preview` | `PreviewChannelProvisioningRequest` → `PreviewChannelProvisioningResponse` |
 | POST | `/api/v1/provisioning/channels` | `ProvisionChannelRequest` → `ProvisionChannelResponse` |

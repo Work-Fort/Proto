@@ -1,0 +1,188 @@
+syntax = "proto3";
+
+package workfort.common.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/common/v1;commonv1";
+
+// Storage usage: how much a service stores, and in what. Every service that
+// stores objects serves the same read-only route, and Scope adds the answers up
+// for the Fort. Bodies are snake_case ProtoJSON.
+//
+//   GET /v1/storage/usage   GetStorageUsageRequest (query) -> StorageUsage
+//
+// The path is the same on every service, also on those whose other routes are
+// under /api/v1. The call needs the caller's sign-in and never changes
+// anything. Answers have Cache-Control: private, no-store.
+//
+// One owner
+// ---------
+// A service reports only objects that it is the authoritative storage owner of.
+// It leaves out objects that it only refers to: Nexus reports a job artifact
+// and Flow, which links to it, doesn't. So each object is in the fort_totals of
+// exactly one service, and there once, however many references it has.
+//
+// Bytes are the stored size of distinct objects, not the sum over references.
+// Removing one reference to a shared object can free nothing.
+//
+// Unknown is not zero
+// -------------------
+// Every byte count has presence. An absent count is unknown; 0 is sent, and only
+// when the service knows that it is 0. Readers never show an absent count as 0.
+//
+// Who sees what
+// -------------
+// fort_totals doesn't depend on who asks. It is sent only to callers with the
+// service's permission to read Fort-wide storage totals, and is what quota and
+// billing use. That permission includes the sum of what the caller can't see
+// in detail, but no names.
+//
+// Everything else is made only from buckets that the caller may read: the
+// service filters before it adds up, sorts and pages. It gives no sign of a
+// bucket that was left out: no row, placeholder, count, incomplete_reason or
+// empty page. The two are never derived from each other.
+//
+// A bucket's estimated_reclaimable_bytes depends on references from other
+// buckets, so it could give away a hidden one. It is sent only to a caller who
+// may clean the bucket up and who also has the service's permission to learn
+// the effect of references from buckets that they can't read. The service
+// decides this from the caller's permissions alone, before it looks at any
+// reference: for everyone else the count is absent whether or not a hidden
+// reference exists.
+//
+// Adding up
+// ---------
+// The Fort's figures are the sums of each count of fort_totals over the
+// services, and each of the four sums is complete or incomplete on its own. A
+// service makes a sum incomplete when
+//   - it is unreachable, answers with an error (404 from an older version
+//     included) or sends an invalid body;
+//   - it withholds its totals from the caller;
+//   - its answer is `incomplete`; or
+//   - that count is absent, also in an answer that isn't `incomplete`.
+// So the live sum can be complete while the backup sum isn't. Scope names the
+// services that make a sum incomplete, never puts 0 in their place, and never
+// shows the sum of the known counts as the Fort's whole figure. A sum without
+// any known count is unknown. Scope may also treat an old as_of as stale.
+//
+// A sum can be more than an int64 holds, even when each count is valid. Add in
+// a wider type or check for overflow; a sum never wraps around.
+//
+// Cases: contract-tests/storage_usage.json.
+
+// StorageIncompleteReason says why counts are missing or may be wrong. Readers
+// treat a value they don't know as UNSPECIFIED.
+enum StorageIncompleteReason {
+  // Not incomplete or, when `incomplete` is true, no known reason.
+  STORAGE_INCOMPLETE_REASON_UNSPECIFIED = 0;
+  // The first count hasn't finished yet.
+  STORAGE_INCOMPLETE_REASON_COUNTING = 1;
+  // The counts are older than the service means them to be.
+  STORAGE_INCOMPLETE_REASON_STALE = 2;
+  // Part of the storage couldn't be read.
+  STORAGE_INCOMPLETE_REASON_STORAGE_UNAVAILABLE = 3;
+  // The service can't measure part of what it stores.
+  STORAGE_INCOMPLETE_REASON_NOT_MEASURED = 4;
+}
+
+// GetStorageUsageRequest is the query of GET /v1/storage/usage. It selects only
+// buckets: fort_totals and visible_live_bytes are the same with any query.
+message GetStorageUsageRequest {
+  // Only buckets of this kind. Empty means every kind.
+  string bucket_kind = 1;
+  // Maximum buckets to return; 0 means the server default. The server caps it
+  // and may return fewer. A negative value is refused with 400.
+  int32 page_size = 2;
+  // next_page_token of the previous page, with the same bucket_kind. Empty for
+  // the first page. Opaque. Refused with 400 when it is unknown or expired:
+  // start again at the first page.
+  string page_token = 3;
+}
+
+// StorageUsage is what one service stores, and one page of its buckets.
+// Readers treat a body that breaks a "Required" or "Never" rule as no answer.
+message StorageUsage {
+  // Required. Name of the service that owns the storage, as in its
+  // ServiceManifest, such as "nexus".
+  string service = 1;
+  // Required. When the counts were true; the oldest time if they differ. It is
+  // not the time of the answer.
+  google.protobuf.Timestamp as_of = 2;
+  // Whether a count in this answer is missing or may be wrong. Counts that may
+  // be absent in a complete answer, as their fields say, don't make it true by
+  // being absent; false therefore doesn't mean that every count is known.
+  // Counts that are there are still shown, marked as incomplete. For a caller
+  // without fort_totals it is judged only by the buckets that the caller may
+  // read.
+  bool incomplete = 3;
+  // Never set when `incomplete` is false.
+  StorageIncompleteReason incomplete_reason = 4;
+  // Authoritative totals of the service. Absent when the caller may not read
+  // them (fort_totals_withheld) or when they are unknown (incomplete).
+  StorageTotals fort_totals = 5;
+  // True when the caller may not read fort_totals. Never true together with
+  // fort_totals.
+  bool fort_totals_withheld = 6;
+  // Live bytes of the distinct objects in all buckets that the caller may read,
+  // on all pages and of every kind, each object once. Depends on the caller:
+  // never use it for quota or billing.
+  //
+  // May be absent in a complete answer, also when there are buckets and when
+  // fort_totals.live_bytes is known: a service may not have this sum. It is then
+  // unknown, and readers show none; they don't add rows up or use fort_totals
+  // instead. Its absence never depends on buckets that were left out.
+  optional int64 visible_live_bytes = 7;
+  // Buckets that the caller may read, largest live_bytes first, unknown ones
+  // last, then by kind and id. Each kind and id once.
+  //
+  // Buckets can share objects, so their counts can overlap. Never add rows up:
+  // the only sums are visible_live_bytes, when sent, and fort_totals.
+  repeated StorageBucket buckets = 8;
+  // Empty on the last page.
+  string next_page_token = 9;
+}
+
+// StorageTotals are four separate counts. Readers never add them together or
+// show one as another. None is negative.
+message StorageTotals {
+  // Bytes in use now, which count toward the quota. Absent only when
+  // StorageUsage.incomplete is true. Falls only when the service's own
+  // accounting has changed, never because a cleanup was requested.
+  optional int64 live_bytes = 1;
+  // The part of live_bytes that cleanup could probably make unreferenced, by the
+  // service's current rules for references, pins and holds. An estimate, not a
+  // promise of freed bytes, and still in live_bytes. Never more than it. May be
+  // absent in a complete answer.
+  optional int64 estimated_reclaimable_bytes = 2;
+  // Bytes of unreferenced objects that wait for garbage collection. No longer
+  // in live_bytes, but not physically freed. May be absent in a complete answer.
+  optional int64 pending_gc_bytes = 3;
+  // Bytes in backups that can't be deleted before their retention ends. Not in
+  // live_bytes, and not changed by cleanup. May be absent in a complete answer,
+  // for example when backups are made outside the service.
+  optional int64 locked_backup_bytes = 4;
+}
+
+// StorageBucket is what one resource of the service uses.
+message StorageBucket {
+  // Required. Open lowercase kind of resource, such as "channel", "repo" or
+  // "project". Readers show a kind they don't know as it is.
+  string kind = 1;
+  // Required. The service's ID of the resource. Opaque.
+  string id = 2;
+  // Name to show, as plain text. Empty if there is none: show the ID.
+  string name = 3;
+  // Live bytes of the distinct objects that the resource refers to, each once,
+  // also when another bucket refers to them too. Never says that an object is
+  // shared, because the other bucket may be hidden from the caller. Absent only
+  // when StorageUsage.incomplete is true.
+  optional int64 live_bytes = 4;
+  // The part of live_bytes that cleaning up this resource alone could probably
+  // make unreferenced; objects still referred to from anywhere else don't count.
+  // Never more than live_bytes. Sent only to callers who may clean the resource
+  // up and may also learn the effect of references from buckets that they can't
+  // read; see "Who sees what". Never absent because a hidden reference exists.
+  // May be absent in a complete answer.
+  optional int64 estimated_reclaimable_bytes = 5;
+}
