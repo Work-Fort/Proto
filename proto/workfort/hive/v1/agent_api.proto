@@ -71,6 +71,41 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
 //     it required. It is never a command-line flag.
 //
 // Cases: contract-tests/hive_handoff_context.json.
+//
+// Agent access. Whether an agent may act at all is its own setting, separate
+// from its switch:
+//
+//   PUT /v1/agents/{id}/access   SetAgentAccessRequest -> SetAgentAccessResponse
+//
+//   - Access doesn't follow AgentSwitchState, sleep, lease or scheduling, and
+//     is never inferred from them. Switching an agent off doesn't revoke its
+//     access. Switching it on never clears a disabled access.
+//   - Both changes, active to disabled and disabled to active, need explicit
+//     authorization. Hive audits each with the actor from the authenticated
+//     request context.
+//   - Disabling advances the agent's authorization generation (authz_generation)
+//     and invalidates its stored handoff notes and writer proofs, all in one
+//     step with the change. Enabling again never restores them.
+//   - Readers fail closed. Only an explicit AGENT_ACCESS_STATE_ACTIVE in a fresh
+//     directory from Hive passes the access check of an agent. Disabled,
+//     unspecified, unknown and missing states and a missing principal all deny.
+//     None of them is a reason to try the caller as a service instead.
+//   - Rollout: an agent that is already quarantined is never silently marked
+//     active. It stays denied until an authorized caller enables it.
+//
+// Cases: contract-tests/hive_directory_access_state.json.
+
+// AgentAccessState says whether an agent may act. See "Agent access" at the top.
+enum AgentAccessState {
+  // Unknown, or left out by an older Hive. Denies: never treat it as active, and
+  // never fall back to service auth.
+  AGENT_ACCESS_STATE_UNSPECIFIED = 0;
+  // Explicitly authorized for access.
+  AGENT_ACCESS_STATE_ACTIVE = 1;
+  // Explicitly quarantined or disabled. Only an authorized
+  // SetAgentAccessRequest ends it, never switching the agent on.
+  AGENT_ACCESS_STATE_DISABLED = 2;
+}
 
 // AgentRecord is the answer of GET /v1/agents/{id}, GET /v1/agents/me and
 // POST /v1/agents/claim, and an entry of GET /v1/agents.
@@ -98,9 +133,13 @@ message AgentRecord {
   AgentSwitchState switch = 16 [json_name = "Switch"];
   // Only sent by GET /v1/agents/{id}.
   repeated AgentRoleAssignment roles = 17;
+  // Whether the agent may act; independent of switch and of the lease. Missing
+  // from an older Hive, which means unknown and not active.
+  AgentAccessState access_state = 18;
 }
 
-// AgentSwitchState says whether an agent is switched on.
+// AgentSwitchState says whether an agent is switched on. It says nothing about
+// access: see AgentAccessState.
 message AgentSwitchState {
   // Wanted state; leave the agent alone while it is false.
   bool enabled = 1;
@@ -112,6 +151,29 @@ message AgentSwitchState {
   string error = 4;
   string changed_by = 5;
   google.protobuf.Timestamp changed_at = 6;
+}
+
+// SetAgentAccessRequest is the body of PUT /v1/agents/{id}/access. Enabling and
+// disabling both need explicit authorization. See "Agent access" at the top.
+message SetAgentAccessRequest {
+  // Required: AGENT_ACCESS_STATE_ACTIVE or AGENT_ACCESS_STATE_DISABLED. Hive
+  // refuses a missing, unspecified or unknown value with 400 and changes
+  // nothing. The Go and TypeScript wire helpers read an unknown name as
+  // unspecified and keep an unknown number, so check for the two allowed values.
+  AgentAccessState access_state = 1;
+  // Optional reason of the operator, recorded in the audit log.
+  string reason = 2;
+}
+
+// SetAgentAccessResponse is its answer: the access state after the change.
+message SetAgentAccessResponse {
+  string agent_id = 1;
+  AgentAccessState access_state = 2;
+  string reason = 3;
+  // Who made the change, from the authenticated request context. Never taken
+  // from the caller's body.
+  string changed_by = 4;
+  google.protobuf.Timestamp changed_at = 5;
 }
 
 // AgentRoleAssignment links an agent to a role.
@@ -225,7 +287,8 @@ message AgentHandoff {
 
 // PrincipalDirectory is the answer of GET /v1/directory/principals.
 message PrincipalDirectory {
-  // Opaque version of this list; also the ETag header.
+  // Opaque version of this list; also the ETag header. Every change of an
+  // agent_access_state changes it.
   string etag = 1;
   // Users first, then agents, each ordered by username.
   repeated DirectoryPrincipal principals = 2;
@@ -245,6 +308,13 @@ message DirectoryPrincipal {
   // Primary team; agents only.
   string team_id = 6;
   bool is_lead = 7;
+  // Whether the agent named by principal may act. Agents only: a user leaves it
+  // out, which says nothing about the user. For an agent only an explicit
+  // AGENT_ACCESS_STATE_ACTIVE in a fresh directory allows; everything else,
+  // also a missing principal, denies and is no fallback to service auth. The
+  // field doesn't widen who is listed: Hive doesn't add disabled agents to a
+  // caller's directory just to show their state.
+  AgentAccessState agent_access_state = 8;
 }
 
 // CreateApiKeyRequest is the body of POST /v1/api-keys.
