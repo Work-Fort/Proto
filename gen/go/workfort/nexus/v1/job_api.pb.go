@@ -80,7 +80,11 @@ type SubmitJobRequest struct {
 	// Isolation that the job must have. Absent: the job runs as before, without
 	// this guarantee. Send it only to a Nexus that says it enforces the profile:
 	// see "Mixed versions" in job_isolation.proto.
-	Isolation     *IsolationRequirement `protobuf:"bytes,25,opt,name=isolation,proto3,oneof" json:"isolation,omitempty"`
+	Isolation *IsolationRequirement `protobuf:"bytes,25,opt,name=isolation,proto3,oneof" json:"isolation,omitempty"`
+	// Hive project that the job belongs to: the canonical, immutable Hive project
+	// ID ("prj_..."). It decides who may read the job, so Nexus stores it only
+	// after it verified it. See "Project of a job" above.
+	HiveProjectId string `protobuf:"bytes,26,opt,name=hive_project_id,json=hiveProjectId,proto3" json:"hive_project_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -288,6 +292,13 @@ func (x *SubmitJobRequest) GetIsolation() *IsolationRequirement {
 		return x.Isolation
 	}
 	return nil
+}
+
+func (x *SubmitJobRequest) GetHiveProjectId() string {
+	if x != nil {
+		return x.HiveProjectId
+	}
+	return ""
 }
 
 // JobStep is one run of an allowed tool.
@@ -802,8 +813,14 @@ type Job struct {
 	// so the commit is unknown. Nexus clears it when the job is requeued, and
 	// neither a later attempt nor a retry (retry_of) inherits it.
 	ResolvedSourceCommit string `protobuf:"bytes,29,opt,name=resolved_source_commit,json=resolvedSourceCommit,proto3" json:"resolved_source_commit,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// Hive project that Nexus verified when the job was submitted ("prj_..."), and
+	// never changed since. Read-only, and the same in GET /v1/jobs/{id} and in
+	// POST /v1/delegated/jobs/{id}/read. Empty: the job has no verified project,
+	// and only its submitter and administrators may read it. Use this field and not
+	// spec.hive_project_id. See "Project of a job" above.
+	HiveProjectId string `protobuf:"bytes,30,opt,name=hive_project_id,json=hiveProjectId,proto3" json:"hive_project_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Job) Reset() {
@@ -1039,6 +1056,13 @@ func (x *Job) GetResolvedSourceCommit() string {
 	return ""
 }
 
+func (x *Job) GetHiveProjectId() string {
+	if x != nil {
+		return x.HiveProjectId
+	}
+	return ""
+}
+
 // JobDependency is one job of start_after.
 type JobDependency struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1167,7 +1191,7 @@ var File_workfort_nexus_v1_job_api_proto protoreflect.FileDescriptor
 
 const file_workfort_nexus_v1_job_api_proto_rawDesc = "" +
 	"\n" +
-	"\x1fworkfort/nexus/v1/job_api.proto\x12\x11workfort.nexus.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1bworkfort/nexus/v1/job.proto\x1a%workfort/nexus/v1/job_isolation.proto\x1a\x1eworkfort/nexus/v1/vm_api.proto\"\xaa\t\n" +
+	"\x1fworkfort/nexus/v1/job_api.proto\x12\x11workfort.nexus.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1bworkfort/nexus/v1/job.proto\x1a%workfort/nexus/v1/job_isolation.proto\x1a\x1eworkfort/nexus/v1/vm_api.proto\"\xd2\t\n" +
 	"\x10SubmitJobRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05owner\x18\x02 \x01(\tR\x05owner\x12\x1a\n" +
@@ -1199,7 +1223,8 @@ const file_workfort_nexus_v1_job_api_proto_rawDesc = "" +
 	"\vtolerations\x18\x16 \x03(\v2\x16.google.protobuf.ValueR\vtolerations\x12\x1c\n" +
 	"\tprincipal\x18\x17 \x01(\tR\tprincipal\x12N\n" +
 	"\x0eremote_devices\x18\x18 \x03(\v2'.workfort.nexus.v1.RemoteDeviceSelectorR\rremoteDevices\x12J\n" +
-	"\tisolation\x18\x19 \x01(\v2'.workfort.nexus.v1.IsolationRequirementH\x02R\tisolation\x88\x01\x01\x1a9\n" +
+	"\tisolation\x18\x19 \x01(\v2'.workfort.nexus.v1.IsolationRequirementH\x02R\tisolation\x88\x01\x01\x12&\n" +
+	"\x0fhive_project_id\x18\x1a \x01(\tR\rhiveProjectId\x1a9\n" +
 	"\vLabelsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x0f\n" +
@@ -1248,7 +1273,7 @@ const file_workfort_nexus_v1_job_api_proto_rawDesc = "" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x1a\n" +
 	"\boperator\x18\x02 \x01(\tR\boperator\x12\x14\n" +
 	"\x05value\x18\x03 \x01(\tR\x05value\x12\x16\n" +
-	"\x06effect\x18\x04 \x01(\tR\x06effect\"\xa1\t\n" +
+	"\x06effect\x18\x04 \x01(\tR\x06effect\"\xc9\t\n" +
 	"\x03Job\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05owner\x18\x02 \x01(\tR\x05owner\x12\x1a\n" +
@@ -1284,7 +1309,8 @@ const file_workfort_nexus_v1_job_api_proto_rawDesc = "" +
 	"\tlease_for\x18\x1a \x01(\v2\x17.google.protobuf.StructR\bleaseFor\x12G\n" +
 	"\fsink_receipt\x18\x1b \x01(\v2$.workfort.nexus.v1.OutputSinkReceiptR\vsinkReceipt\x12S\n" +
 	"\x12isolation_evidence\x18\x1c \x03(\v2$.workfort.nexus.v1.IsolationEvidenceR\x11isolationEvidence\x124\n" +
-	"\x16resolved_source_commit\x18\x1d \x01(\tR\x14resolvedSourceCommit\"M\n" +
+	"\x16resolved_source_commit\x18\x1d \x01(\tR\x14resolvedSourceCommit\x12&\n" +
+	"\x0fhive_project_id\x18\x1e \x01(\tR\rhiveProjectId\"M\n" +
 	"\rJobDependency\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05state\x18\x02 \x01(\tR\x05state\x12\x16\n" +

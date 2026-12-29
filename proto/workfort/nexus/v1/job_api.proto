@@ -15,6 +15,36 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1
 //
 // Nexus refuses a job with a top-level key it does not know. It must adopt a new
 // field as a reader before any caller sends it.
+//
+// Reading a job for somebody else has routes of its own: see
+// delegated_job_read.proto.
+//
+// Project of a job
+// ----------------
+// hive_project_id is the canonical ID of a project in Hive. It is not the ID that
+// another service (for example Flow) has for its own project, and it has nothing
+// to do with `owner`, `labels` or `principal`, which are free-form or name an
+// agent. Neither a caller nor Nexus infers it from one of those, or from two IDs
+// or names being equal.
+//
+// Nexus accepts it only from a caller that may bind a job to that project:
+//
+//   - A caller that submits for itself needs a grant to submit jobs that is
+//     scoped to this project.
+//   - A trusted service that submits for others (for example service-flow) needs
+//     an explicit grant to assert projects. It takes the ID only from a
+//     protected, audited mapping. If it finds no mapping, or can't look it up, it
+//     doesn't submit the job without a project instead.
+//
+// Otherwise Nexus refuses the job. It never drops the field and runs the job
+// without a project. An older Nexus refuses the job too (400 or 422), because
+// hive_project_id is a top-level key it doesn't know. The caller doesn't send the
+// job again without it.
+//
+// The project never changes: not when the job is requeued, and not when the
+// workflow instance it ran for moves to another project. A job without a verified
+// project, such as every job from before this field, stays readable only for its
+// submitter and administrators. Nexus doesn't add a project later.
 
 // SubmitJobRequest is the body of POST /v1/jobs. Job.spec returns it with the
 // defaults filled in.
@@ -76,6 +106,10 @@ message SubmitJobRequest {
   // this guarantee. Send it only to a Nexus that says it enforces the profile:
   // see "Mixed versions" in job_isolation.proto.
   optional IsolationRequirement isolation = 25;
+  // Hive project that the job belongs to: the canonical, immutable Hive project
+  // ID ("prj_..."). It decides who may read the job, so Nexus stores it only
+  // after it verified it. See "Project of a job" above.
+  string hive_project_id = 26;
 }
 
 // JobStep is one run of an allowed tool.
@@ -209,6 +243,12 @@ message Job {
   // so the commit is unknown. Nexus clears it when the job is requeued, and
   // neither a later attempt nor a retry (retry_of) inherits it.
   string resolved_source_commit = 29;
+  // Hive project that Nexus verified when the job was submitted ("prj_..."), and
+  // never changed since. Read-only, and the same in GET /v1/jobs/{id} and in
+  // POST /v1/delegated/jobs/{id}/read. Empty: the job has no verified project,
+  // and only its submitter and administrators may read it. Use this field and not
+  // spec.hive_project_id. See "Project of a job" above.
+  string hive_project_id = 30;
 }
 
 // JobDependency is one job of start_after.

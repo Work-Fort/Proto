@@ -154,6 +154,10 @@ pub struct SlashCommandAnswer {
 //    WorkflowActionContext      later actions of a work item (publish a branch,
 //                               open or update a pull request, merge)
 //
+// A service can define a narrower context for its own calls that none of these
+// fit, by the same rules (for example DelegatedJobReadContext of
+// workfort.nexus.v1, for reading one job).
+//
 // A context says who is acting. It is a claim, never a proof and never a
 // permission. The receiving service, on every call, retries and resumes
 // included:

@@ -2541,6 +2541,36 @@ pub struct ReplayWebhookResponse {
 //
 // Nexus refuses a job with a top-level key it does not know. It must adopt a new
 // field as a reader before any caller sends it.
+//
+// Reading a job for somebody else has routes of its own: see
+// delegated_job_read.proto.
+//
+// Project of a job
+// ----------------
+// hive_project_id is the canonical ID of a project in Hive. It is not the ID that
+// another service (for example Flow) has for its own project, and it has nothing
+// to do with `owner`, `labels` or `principal`, which are free-form or name an
+// agent. Neither a caller nor Nexus infers it from one of those, or from two IDs
+// or names being equal.
+//
+// Nexus accepts it only from a caller that may bind a job to that project:
+//
+//    - A caller that submits for itself needs a grant to submit jobs that is
+//      scoped to this project.
+//    - A trusted service that submits for others (for example service-flow) needs
+//      an explicit grant to assert projects. It takes the ID only from a
+//      protected, audited mapping. If it finds no mapping, or can't look it up, it
+//      doesn't submit the job without a project instead.
+//
+// Otherwise Nexus refuses the job. It never drops the field and runs the job
+// without a project. An older Nexus refuses the job too (400 or 422), because
+// hive_project_id is a top-level key it doesn't know. The caller doesn't send the
+// job again without it.
+//
+// The project never changes: not when the job is requeued, and not when the
+// workflow instance it ran for moves to another project. A job without a verified
+// project, such as every job from before this field, stays readable only for its
+// submitter and administrators. Nexus doesn't add a project later.
 
 /// SubmitJobRequest is the body of POST /v1/jobs. Job.spec returns it with the
 /// defaults filled in.
@@ -2628,6 +2658,11 @@ pub struct SubmitJobRequest {
     /// see "Mixed versions" in job_isolation.proto.
     #[prost(message, optional, tag="25")]
     pub isolation: ::core::option::Option<IsolationRequirement>,
+    /// Hive project that the job belongs to: the canonical, immutable Hive project
+    /// ID ("prj_..."). It decides who may read the job, so Nexus stores it only
+    /// after it verified it. See "Project of a job" above.
+    #[prost(string, tag="26")]
+    pub hive_project_id: ::prost::alloc::string::String,
 }
 /// JobStep is one run of an allowed tool.
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -2816,6 +2851,13 @@ pub struct Job {
     /// neither a later attempt nor a retry (retry_of) inherits it.
     #[prost(string, tag="29")]
     pub resolved_source_commit: ::prost::alloc::string::String,
+    /// Hive project that Nexus verified when the job was submitted ("prj_..."), and
+    /// never changed since. Read-only, and the same in GET /v1/jobs/{id} and in
+    /// POST /v1/delegated/jobs/{id}/read. Empty: the job has no verified project,
+    /// and only its submitter and administrators may read it. Use this field and not
+    /// spec.hive_project_id. See "Project of a job" above.
+    #[prost(string, tag="30")]
+    pub hive_project_id: ::prost::alloc::string::String,
 }
 /// JobDependency is one job of start_after.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -5937,6 +5979,227 @@ pub struct CloudPoolAwsBatchConfig {
     pub assign_public_ip: bool,
     #[prost(map="string, string", tag="7")]
     pub tags: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+}
+/// DelegatedJobReadContext names who reads, and exactly what. It is a claim, never
+/// a proof and never a permission.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DelegatedJobReadContext {
+    /// Required. A person or an agent; UNSPECIFIED is refused.
+    #[prost(enumeration="super::super::common::v1::ActingPrincipalKind", tag="1")]
+    pub acting_kind: i32,
+    /// Required. For a person the exact verified "iss" of their OIDC token; for an
+    /// agent always "urn:workfort:hive:agents".
+    #[prost(string, tag="2")]
+    pub actor_issuer: ::prost::alloc::string::String,
+    /// Required. For a person the exact verified "sub" of the same token; for an
+    /// agent the exact Hive agent ID.
+    #[prost(string, tag="3")]
+    pub actor_subject: ::prost::alloc::string::String,
+    /// Required. Must be the operation of the called route.
+    #[prost(enumeration="DelegatedJobReadOperation", tag="4")]
+    pub operation: i32,
+    /// Required. Hive project ("prj_...") that the job was submitted with. Must equal
+    /// Job.hive_project_id. If the workflow instance moved to another project since,
+    /// this is still the original one, never the new one.
+    #[prost(string, tag="5")]
+    pub hive_project_id: ::prost::alloc::string::String,
+    /// Work item and workflow instance that the viewer reads the job through, for
+    /// the audit log. Both are required when a service such as Flow reads for a work
+    /// item.
+    #[prost(string, tag="6")]
+    pub work_item_id: ::prost::alloc::string::String,
+    #[prost(string, tag="7")]
+    pub instance_id: ::prost::alloc::string::String,
+    /// Required. Must equal {id} of the path.
+    #[prost(string, tag="8")]
+    pub job_id: ::prost::alloc::string::String,
+    /// Required, at least 1. Must equal the current Job.attempt; otherwise the call
+    /// is refused, so a requeue can't silently switch the viewer to another attempt.
+    #[prost(int32, tag="9")]
+    pub attempt: i32,
+}
+/// DelegatedJobReadRequest is the body of POST /v1/delegated/jobs/{id}/read. The
+/// answer is the Job exactly as a direct GET /v1/jobs/{id} returns it to this
+/// viewer, with the same parts hidden.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DelegatedJobReadRequest {
+    /// Required, with READ_JOB.
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<DelegatedJobReadContext>,
+}
+/// DelegatedJobLogRequest is the body of POST /v1/delegated/jobs/{id}/log. The
+/// answer is the log as text/plain. The header X-Output-Truncated says that it
+/// isn't the whole log.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DelegatedJobLogRequest {
+    /// Required, with READ_LOG.
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<DelegatedJobReadContext>,
+    /// Required. As {step} in GET /v1/jobs/{id}/steps/{step}/log: a step's name, its
+    /// number from 1, or "last".
+    #[prost(string, tag="2")]
+    pub step: ::prost::alloc::string::String,
+    /// Only the last N lines. 0: not a tail. Nexus's own limits apply to both, as in
+    /// that route. Negative is refused.
+    #[prost(int32, tag="3")]
+    pub tail: i32,
+}
+/// DelegatedJobArtifactLinkRequest is the body of
+/// POST /v1/delegated/jobs/{id}/artifact.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DelegatedJobArtifactLinkRequest {
+    /// Required, with GET_ARTIFACT_LINK.
+    #[prost(message, optional, tag="1")]
+    pub context: ::core::option::Option<DelegatedJobReadContext>,
+    /// Required. Exact ArtifactRef.name of one artifact of this attempt.
+    #[prost(string, tag="2")]
+    pub name: ::prost::alloc::string::String,
+}
+/// DelegatedJobArtifactLinkResponse is a short-lived link to one artifact, straight
+/// to the storage that has it. The bytes never pass through Nexus or the calling
+/// service. If the storage can't give such a link, the call fails with a Problem:
+/// neither service streams the file instead.
+///
+/// Whoever has the URL can download the artifact until expires_at, also more than
+/// once and also after losing access to the job. So it is treated like a
+/// credential: never logged, never stored (for example in the history of a work
+/// item) and never part of a Job. After it expires, the caller asks again, and
+/// Nexus checks everything again.
+///
+/// All fields but `bytes` are always there. A caller refuses an answer without one
+/// of them.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DelegatedJobArtifactLinkResponse {
+    /// The requested name.
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// Lowercase hex SHA-256 digest of the artifact, as in ArtifactRef. The reader
+    /// compares it with what it downloaded.
+    #[prost(string, tag="2")]
+    pub sha256: ::prost::alloc::string::String,
+    /// Size in bytes. A JSON string in ProtoJSON; decoders accept a number too. An
+    /// empty artifact has 0, which ProtoJSON leaves out.
+    #[prost(int64, tag="3")]
+    pub bytes: i64,
+    /// Signed URL of the storage.
+    #[prost(string, tag="4")]
+    pub url: ::prost::alloc::string::String,
+    /// When the URL stops working.
+    #[prost(message, optional, tag="5")]
+    pub expires_at: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+// Reading one job for somebody else: a service (for example Flow) shows a person
+// or an agent a job, its log or an artifact. The rules of
+// workfort/common/v1/delegation.proto apply, with the context below.
+//
+//    POST /v1/delegated/jobs/{id}/read      DelegatedJobReadRequest -> Job
+//    POST /v1/delegated/jobs/{id}/log       DelegatedJobLogRequest -> text/plain,
+//                                           no type; header X-Output-Truncated
+//    POST /v1/delegated/jobs/{id}/artifact  DelegatedJobArtifactLinkRequest
+//                                           -> DelegatedJobArtifactLinkResponse
+//
+// Errors are a workfort.common.v1.Problem.
+//
+// The call is the read
+// --------------------
+// Nexus checks the viewer and answers with the data in the same call. There is no
+// call that only says yes or no, and the calling service never follows a check
+// with a GET under its own rights: that would lose what is hidden from the viewer
+// and could return another attempt.
+//
+// What Nexus checks, on every call, retries and link refreshes included:
+//
+//    1. The immediate caller, by its own credential (for example service-flow by
+//       its mTLS client certificate). Nothing in the body names it.
+//    2. That this caller has the explicit permission to delegate job reads. "*",
+//       "node:admin" or another broad right never implies it.
+//    3. The context: every required field is set, acting_kind and operation have a
+//       known value, operation is the one of the called route, and job_id equals
+//       {id} of the path. An enum may arrive as an unknown number or, with the
+//       Go and TypeScript `wire` helpers, as an unknown name that reads as
+//       UNSPECIFIED. Both are refused.
+//    4. The acting principal: kind and issuer go together as
+//       WorkflowActionContext documents, compared exactly.
+//    5. That hive_project_id equals Job.hive_project_id of the stored job. Nexus
+//       authorizes with the stored value, never with the one in the request.
+//    6. What the viewer may read now. There is one evaluator, the same as for a
+//       direct GET /v1/jobs/{id}: who submitted the job (immutable), its original
+//       project, the current leads of the owning team from Hive's TeamDirectory
+//       (lead_agent_ids, fetched fresh with a conditional request), a read-only
+//       job grant for the owning team or the whole fort, and that the principal is
+//       not quarantined. The caller's own rights never count. If Nexus can't find
+//       out, it refuses.
+//    7. That attempt is the current Job.attempt.
+//
+// If a check fails, or can't be done, the call is refused and returns nothing of
+// the job. A viewer who may not read the job learns no more than from a direct
+// GET, so the answer doesn't tell them about its project or attempt.
+//
+// Nexus records both the calling service and the acting principal in its audit
+// log, also for refused calls.
+//
+// What the calling service checks
+// -------------------------------
+//    - The job belongs to the work item that the viewer opened, by its own record
+//      and not by a label or a name. A job ID from a client can be of another item.
+//      work_item_id and instance_id are its claim, for the audit log. Nexus grants
+//      nothing because of them.
+//    - The restrictions of the viewer's credential, for example the scopes of a
+//      key. This context can't carry them, so if the service can't keep one across
+//      the call, it refuses the read and doesn't call.
+//    - The actor comes only from the credential that the service verified, never
+//      from a header or field that the client sent.
+//
+// No fallback
+// -----------
+// An older Nexus doesn't have these routes and answers 404 or 405, or 403 from its
+// policy. The caller takes that, any other error and every refusal as final for
+// the viewer: it shows no details. It never falls back to a route without a
+// context, and never sends the read again with another kind, issuer or project.
+//
+// A job without a verified project has no value for hive_project_id, so it can't
+// be read here. It stays readable for its submitter and administrators by the
+// direct routes.
+//
+// The evidence of jobs with isolation (job_isolation.proto) isn't part of this:
+// these routes neither change it nor show a viewer more of it than a direct GET.
+
+/// DelegatedJobReadOperation says what is read. Each route takes exactly one.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum DelegatedJobReadOperation {
+    /// Refused.
+    Unspecified = 0,
+    /// POST /v1/delegated/jobs/{id}/read
+    ReadJob = 1,
+    /// POST /v1/delegated/jobs/{id}/log
+    ReadLog = 2,
+    /// POST /v1/delegated/jobs/{id}/artifact
+    GetArtifactLink = 3,
+}
+impl DelegatedJobReadOperation {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "DELEGATED_JOB_READ_OPERATION_UNSPECIFIED",
+            Self::ReadJob => "DELEGATED_JOB_READ_OPERATION_READ_JOB",
+            Self::ReadLog => "DELEGATED_JOB_READ_OPERATION_READ_LOG",
+            Self::GetArtifactLink => "DELEGATED_JOB_READ_OPERATION_GET_ARTIFACT_LINK",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "DELEGATED_JOB_READ_OPERATION_UNSPECIFIED" => Some(Self::Unspecified),
+            "DELEGATED_JOB_READ_OPERATION_READ_JOB" => Some(Self::ReadJob),
+            "DELEGATED_JOB_READ_OPERATION_READ_LOG" => Some(Self::ReadLog),
+            "DELEGATED_JOB_READ_OPERATION_GET_ARTIFACT_LINK" => Some(Self::GetArtifactLink),
+            _ => None,
+        }
+    }
 }
 // Host devices: devices of the node that a VM can use (source: Nexus
 // internal/infra/httpapi/handler.go). Devices bridged from client machines are
