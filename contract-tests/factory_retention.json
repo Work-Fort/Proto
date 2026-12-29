@@ -1,0 +1,3095 @@
+{
+  "version": 1,
+  "description": "Contract vectors for retention in Factory's control API. See proto/workfort/factory/v1/retention.proto. `messages` are answers. `requests` are bodies with the route and the status if nothing else is wrong; `field` is FactoryError.field of a refusal. `selections` give the candidate tags of a rule in list order; `protected` lists manifests that a pin or an immutable tag protects. `policy_sequences` are changes in order, on a Factory and a repository whose policies were never set; `policy` is the policy of the repository afterwards, without updated_at. `previews` are calls on a repository with the saved rule and the same candidates; `at` is the time of the call. `applies` has one preview snapshot, with token pvw_1, and sequences of calls that each start right after it was made: `before` lists what changes in the repository before the call, where a `tag` without a digest was deleted. `hidden_references` is one manifest with its blobs and what other repositories refer to; callers without the right to effects across repositories get the same answers in every scenario. `grants` are the caller's permissions at the time of the call.",
+  "messages": [
+    {
+      "id": "fort-policy-never-set",
+      "title": "Never set: off, without criteria, revision 1",
+      "type": "workfort.factory.v1.FortRetentionPolicy",
+      "body": {
+        "factory_id": "fac_01",
+        "rule": {},
+        "revision": "1"
+      }
+    },
+    {
+      "id": "fort-policy",
+      "title": "Fort default with both criteria",
+      "type": "workfort.factory.v1.FortRetentionPolicy",
+      "body": {
+        "factory_id": "fac_01",
+        "rule": {
+          "enabled": true,
+          "keep_last_tags": 10,
+          "max_age_days": 30
+        },
+        "revision": "4",
+        "updated_at": "2026-12-28T01:00:00Z"
+      }
+    },
+    {
+      "id": "policy-never-set",
+      "title": "A repository that inherits the Fort default",
+      "type": "workfort.factory.v1.RetentionPolicy",
+      "body": {
+        "factory_id": "fac_01",
+        "image_repo_id": "repo_01",
+        "source": "RETENTION_POLICY_SOURCE_DEFAULT",
+        "effective_rule": {},
+        "fort_default": {},
+        "revision": "1",
+        "fort_default_revision": "1"
+      }
+    },
+    {
+      "id": "policy-custom",
+      "title": "A rule of its own",
+      "type": "workfort.factory.v1.RetentionPolicy",
+      "body": {
+        "factory_id": "fac_01",
+        "image_repo_id": "repo_01",
+        "source": "RETENTION_POLICY_SOURCE_CUSTOM",
+        "custom_rule": {
+          "enabled": true,
+          "keep_last_tags": 5
+        },
+        "effective_rule": {
+          "enabled": true,
+          "keep_last_tags": 5
+        },
+        "fort_default": {
+          "enabled": true,
+          "keep_last_tags": 10,
+          "max_age_days": 30
+        },
+        "revision": "2",
+        "fort_default_revision": "4",
+        "updated_at": "2026-12-28T01:00:00Z"
+      }
+    },
+    {
+      "id": "policy-custom-off",
+      "title": "Explicitly off, which isn't the same as inheriting",
+      "type": "workfort.factory.v1.RetentionPolicy",
+      "body": {
+        "factory_id": "fac_01",
+        "image_repo_id": "repo_01",
+        "source": "RETENTION_POLICY_SOURCE_CUSTOM",
+        "custom_rule": {},
+        "effective_rule": {},
+        "fort_default": {
+          "enabled": true,
+          "keep_last_tags": 10,
+          "max_age_days": 30
+        },
+        "revision": "3",
+        "fort_default_revision": "4",
+        "updated_at": "2026-12-28T01:00:00Z"
+      }
+    },
+    {
+      "id": "policy-back-to-default",
+      "title": "Back to the Fort default: the revision goes on",
+      "type": "workfort.factory.v1.RetentionPolicy",
+      "body": {
+        "factory_id": "fac_01",
+        "image_repo_id": "repo_01",
+        "source": "RETENTION_POLICY_SOURCE_DEFAULT",
+        "effective_rule": {
+          "enabled": true,
+          "keep_last_tags": 10,
+          "max_age_days": 30
+        },
+        "fort_default": {
+          "enabled": true,
+          "keep_last_tags": 10,
+          "max_age_days": 30
+        },
+        "revision": "9007199254740993",
+        "fort_default_revision": "4",
+        "updated_at": "2026-12-28T01:00:00Z"
+      }
+    },
+    {
+      "id": "storage-known-zero",
+      "title": "An empty repository: every count is known to be 0",
+      "type": "workfort.factory.v1.RepositoryStorage",
+      "body": {
+        "factory_id": "fac_01",
+        "image_repo_id": "repo_01",
+        "as_of": "2026-12-28T01:00:00Z",
+        "live_bytes": "0",
+        "pinned_bytes": "0",
+        "immutable_tag_bytes": "0",
+        "unpinned_bytes": "0",
+        "unreferenced_bytes": "0",
+        "estimated_reclaimable_bytes": "0",
+        "pinned_digests": "0",
+        "protected_tags": "0",
+        "retention_policy": {
+          "factory_id": "fac_01",
+          "image_repo_id": "repo_01",
+          "source": "RETENTION_POLICY_SOURCE_DEFAULT",
+          "effective_rule": {},
+          "fort_default": {},
+          "revision": "1",
+          "fort_default_revision": "1"
+        }
+      }
+    },
+    {
+      "id": "storage-unknown",
+      "title": "No count is known: none is sent, and none is 0",
+      "type": "workfort.factory.v1.RepositoryStorage",
+      "body": {
+        "factory_id": "fac_01",
+        "image_repo_id": "repo_01",
+        "as_of": "2026-12-28T01:00:00Z",
+        "retention_policy": {
+          "factory_id": "fac_01",
+          "image_repo_id": "repo_01",
+          "source": "RETENTION_POLICY_SOURCE_DEFAULT",
+          "effective_rule": {},
+          "fort_default": {},
+          "revision": "1",
+          "fort_default_revision": "1"
+        }
+      }
+    },
+    {
+      "id": "preview-nothing",
+      "title": "Nothing qualifies: no preview_token",
+      "type": "workfort.factory.v1.PreviewRetentionResponse",
+      "body": {
+        "factory_id": "fac_01",
+        "image_repo_id": "repo_01",
+        "as_of": "2026-12-28T00:00:00Z",
+        "cutoff": "2026-11-28T00:00:00Z",
+        "expires_at": "2026-12-28T00:15:00Z",
+        "effective_rule": {
+          "keep_last_tags": 1,
+          "max_age_days": 30
+        }
+      }
+    },
+    {
+      "id": "preview-unknown-age",
+      "title": "Only keep_last_tags: no cutoff, and a tag of unknown age qualifies",
+      "type": "workfort.factory.v1.PreviewRetentionResponse",
+      "body": {
+        "factory_id": "fac_01",
+        "image_repo_id": "repo_01",
+        "as_of": "2026-12-28T00:00:00Z",
+        "expires_at": "2026-12-28T00:15:00Z",
+        "effective_rule": {
+          "keep_last_tags": 1
+        },
+        "total_tags": "1",
+        "tags": [
+          {
+            "tag": "legacy",
+            "digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+          }
+        ],
+        "preview_token": "pvw_legacy"
+      }
+    },
+    {
+      "id": "apply-truncated",
+      "title": "101 tags were already gone: the first 100 are listed",
+      "type": "workfort.factory.v1.ApplyRetentionResponse",
+      "body": {
+        "factory_id": "fac_01",
+        "image_repo_id": "repo_01",
+        "deleted_tags": "3",
+        "skipped_tags_total": "101",
+        "skipped_tags": [
+          "build-000",
+          "build-001",
+          "build-002",
+          "build-003",
+          "build-004",
+          "build-005",
+          "build-006",
+          "build-007",
+          "build-008",
+          "build-009",
+          "build-010",
+          "build-011",
+          "build-012",
+          "build-013",
+          "build-014",
+          "build-015",
+          "build-016",
+          "build-017",
+          "build-018",
+          "build-019",
+          "build-020",
+          "build-021",
+          "build-022",
+          "build-023",
+          "build-024",
+          "build-025",
+          "build-026",
+          "build-027",
+          "build-028",
+          "build-029",
+          "build-030",
+          "build-031",
+          "build-032",
+          "build-033",
+          "build-034",
+          "build-035",
+          "build-036",
+          "build-037",
+          "build-038",
+          "build-039",
+          "build-040",
+          "build-041",
+          "build-042",
+          "build-043",
+          "build-044",
+          "build-045",
+          "build-046",
+          "build-047",
+          "build-048",
+          "build-049",
+          "build-050",
+          "build-051",
+          "build-052",
+          "build-053",
+          "build-054",
+          "build-055",
+          "build-056",
+          "build-057",
+          "build-058",
+          "build-059",
+          "build-060",
+          "build-061",
+          "build-062",
+          "build-063",
+          "build-064",
+          "build-065",
+          "build-066",
+          "build-067",
+          "build-068",
+          "build-069",
+          "build-070",
+          "build-071",
+          "build-072",
+          "build-073",
+          "build-074",
+          "build-075",
+          "build-076",
+          "build-077",
+          "build-078",
+          "build-079",
+          "build-080",
+          "build-081",
+          "build-082",
+          "build-083",
+          "build-084",
+          "build-085",
+          "build-086",
+          "build-087",
+          "build-088",
+          "build-089",
+          "build-090",
+          "build-091",
+          "build-092",
+          "build-093",
+          "build-094",
+          "build-095",
+          "build-096",
+          "build-097",
+          "build-098",
+          "build-099"
+        ],
+        "skipped_tags_truncated": true,
+        "skipped_manifests_total": "1",
+        "skipped_manifests": [
+          "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        ]
+      }
+    },
+    {
+      "id": "apply-exactly-100",
+      "title": "100 fit: nothing is left out",
+      "type": "workfort.factory.v1.ApplyRetentionResponse",
+      "body": {
+        "factory_id": "fac_01",
+        "image_repo_id": "repo_01",
+        "skipped_tags_total": "100",
+        "skipped_tags": [
+          "build-000",
+          "build-001",
+          "build-002",
+          "build-003",
+          "build-004",
+          "build-005",
+          "build-006",
+          "build-007",
+          "build-008",
+          "build-009",
+          "build-010",
+          "build-011",
+          "build-012",
+          "build-013",
+          "build-014",
+          "build-015",
+          "build-016",
+          "build-017",
+          "build-018",
+          "build-019",
+          "build-020",
+          "build-021",
+          "build-022",
+          "build-023",
+          "build-024",
+          "build-025",
+          "build-026",
+          "build-027",
+          "build-028",
+          "build-029",
+          "build-030",
+          "build-031",
+          "build-032",
+          "build-033",
+          "build-034",
+          "build-035",
+          "build-036",
+          "build-037",
+          "build-038",
+          "build-039",
+          "build-040",
+          "build-041",
+          "build-042",
+          "build-043",
+          "build-044",
+          "build-045",
+          "build-046",
+          "build-047",
+          "build-048",
+          "build-049",
+          "build-050",
+          "build-051",
+          "build-052",
+          "build-053",
+          "build-054",
+          "build-055",
+          "build-056",
+          "build-057",
+          "build-058",
+          "build-059",
+          "build-060",
+          "build-061",
+          "build-062",
+          "build-063",
+          "build-064",
+          "build-065",
+          "build-066",
+          "build-067",
+          "build-068",
+          "build-069",
+          "build-070",
+          "build-071",
+          "build-072",
+          "build-073",
+          "build-074",
+          "build-075",
+          "build-076",
+          "build-077",
+          "build-078",
+          "build-079",
+          "build-080",
+          "build-081",
+          "build-082",
+          "build-083",
+          "build-084",
+          "build-085",
+          "build-086",
+          "build-087",
+          "build-088",
+          "build-089",
+          "build-090",
+          "build-091",
+          "build-092",
+          "build-093",
+          "build-094",
+          "build-095",
+          "build-096",
+          "build-097",
+          "build-098",
+          "build-099"
+        ]
+      }
+    },
+    {
+      "id": "apply-known-zero",
+      "title": "Tags without manifests of their own: known to queue nothing",
+      "type": "workfort.factory.v1.ApplyRetentionResponse",
+      "body": {
+        "factory_id": "fac_01",
+        "image_repo_id": "repo_01",
+        "deleted_tags": "2",
+        "queued_gc_blobs": "0",
+        "queued_gc_blob_bytes": "0"
+      }
+    }
+  ],
+  "requests": [
+    {
+      "id": "fort-set",
+      "route": "PUT /api/v1/retention-policy",
+      "type": "workfort.factory.v1.UpdateFortRetentionPolicyRequest",
+      "body": {
+        "rule": {
+          "enabled": true,
+          "keep_last_tags": 10,
+          "max_age_days": 30
+        },
+        "expected_revision": "1"
+      },
+      "status": 200
+    },
+    {
+      "id": "fort-off",
+      "route": "PUT /api/v1/retention-policy",
+      "type": "workfort.factory.v1.UpdateFortRetentionPolicyRequest",
+      "body": {
+        "rule": {},
+        "expected_revision": "4"
+      },
+      "status": 200
+    },
+    {
+      "id": "fort-no-rule",
+      "route": "PUT /api/v1/retention-policy",
+      "type": "workfort.factory.v1.UpdateFortRetentionPolicyRequest",
+      "body": {
+        "expected_revision": "4"
+      },
+      "status": 400,
+      "error": "FACTORY_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "rule"
+    },
+    {
+      "id": "fort-enabled-without-criterion",
+      "route": "PUT /api/v1/retention-policy",
+      "type": "workfort.factory.v1.UpdateFortRetentionPolicyRequest",
+      "body": {
+        "rule": {
+          "enabled": true
+        },
+        "expected_revision": "4"
+      },
+      "status": 400,
+      "error": "FACTORY_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "rule"
+    },
+    {
+      "id": "fort-negative-count",
+      "route": "PUT /api/v1/retention-policy",
+      "type": "workfort.factory.v1.UpdateFortRetentionPolicyRequest",
+      "body": {
+        "rule": {
+          "keep_last_tags": -1
+        },
+        "expected_revision": "4"
+      },
+      "status": 400,
+      "error": "FACTORY_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "rule"
+    },
+    {
+      "id": "fort-negative-age",
+      "route": "PUT /api/v1/retention-policy",
+      "type": "workfort.factory.v1.UpdateFortRetentionPolicyRequest",
+      "body": {
+        "rule": {
+          "keep_last_tags": 1,
+          "max_age_days": -1
+        },
+        "expected_revision": "4"
+      },
+      "status": 400,
+      "error": "FACTORY_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "rule"
+    },
+    {
+      "id": "fort-no-revision",
+      "route": "PUT /api/v1/retention-policy",
+      "type": "workfort.factory.v1.UpdateFortRetentionPolicyRequest",
+      "body": {
+        "rule": {}
+      },
+      "status": 400,
+      "error": "FACTORY_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "expected_revision"
+    },
+    {
+      "id": "policy-custom",
+      "route": "PUT /api/v1/repositories/{image_repo_id}/retention-policy",
+      "type": "workfort.factory.v1.UpdateRetentionPolicyRequest",
+      "body": {
+        "source": "RETENTION_POLICY_SOURCE_CUSTOM",
+        "rule": {
+          "enabled": true,
+          "max_age_days": 30
+        },
+        "expected_revision": "1"
+      },
+      "status": 200
+    },
+    {
+      "id": "policy-custom-off",
+      "route": "PUT /api/v1/repositories/{image_repo_id}/retention-policy",
+      "type": "workfort.factory.v1.UpdateRetentionPolicyRequest",
+      "body": {
+        "source": "RETENTION_POLICY_SOURCE_CUSTOM",
+        "rule": {},
+        "expected_revision": "1"
+      },
+      "status": 200
+    },
+    {
+      "id": "policy-default",
+      "route": "PUT /api/v1/repositories/{image_repo_id}/retention-policy",
+      "type": "workfort.factory.v1.UpdateRetentionPolicyRequest",
+      "body": {
+        "source": "RETENTION_POLICY_SOURCE_DEFAULT",
+        "expected_revision": "2",
+        "expected_fort_default_revision": "4"
+      },
+      "status": 200
+    },
+    {
+      "id": "policy-no-source",
+      "route": "PUT /api/v1/repositories/{image_repo_id}/retention-policy",
+      "type": "workfort.factory.v1.UpdateRetentionPolicyRequest",
+      "body": {
+        "expected_revision": "2"
+      },
+      "status": 400,
+      "error": "FACTORY_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "source"
+    },
+    {
+      "id": "policy-custom-no-rule",
+      "route": "PUT /api/v1/repositories/{image_repo_id}/retention-policy",
+      "type": "workfort.factory.v1.UpdateRetentionPolicyRequest",
+      "body": {
+        "source": "RETENTION_POLICY_SOURCE_CUSTOM",
+        "expected_revision": "2"
+      },
+      "status": 400,
+      "error": "FACTORY_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "rule"
+    },
+    {
+      "id": "policy-custom-without-criterion",
+      "route": "PUT /api/v1/repositories/{image_repo_id}/retention-policy",
+      "type": "workfort.factory.v1.UpdateRetentionPolicyRequest",
+      "body": {
+        "source": "RETENTION_POLICY_SOURCE_CUSTOM",
+        "rule": {
+          "enabled": true
+        },
+        "expected_revision": "2"
+      },
+      "status": 400,
+      "error": "FACTORY_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "rule"
+    },
+    {
+      "id": "policy-default-with-rule",
+      "route": "PUT /api/v1/repositories/{image_repo_id}/retention-policy",
+      "type": "workfort.factory.v1.UpdateRetentionPolicyRequest",
+      "body": {
+        "source": "RETENTION_POLICY_SOURCE_DEFAULT",
+        "rule": {},
+        "expected_revision": "2",
+        "expected_fort_default_revision": "4"
+      },
+      "status": 400,
+      "error": "FACTORY_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "rule"
+    },
+    {
+      "id": "policy-no-revision",
+      "route": "PUT /api/v1/repositories/{image_repo_id}/retention-policy",
+      "type": "workfort.factory.v1.UpdateRetentionPolicyRequest",
+      "body": {
+        "source": "RETENTION_POLICY_SOURCE_CUSTOM",
+        "rule": {}
+      },
+      "status": 400,
+      "error": "FACTORY_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "expected_revision"
+    },
+    {
+      "id": "policy-default-no-fort-revision",
+      "route": "PUT /api/v1/repositories/{image_repo_id}/retention-policy",
+      "type": "workfort.factory.v1.UpdateRetentionPolicyRequest",
+      "body": {
+        "source": "RETENTION_POLICY_SOURCE_DEFAULT",
+        "expected_revision": "2"
+      },
+      "status": 400,
+      "error": "FACTORY_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "expected_fort_default_revision"
+    },
+    {
+      "id": "policy-custom-with-fort-revision",
+      "route": "PUT /api/v1/repositories/{image_repo_id}/retention-policy",
+      "type": "workfort.factory.v1.UpdateRetentionPolicyRequest",
+      "body": {
+        "source": "RETENTION_POLICY_SOURCE_CUSTOM",
+        "rule": {},
+        "expected_revision": "2",
+        "expected_fort_default_revision": "4"
+      },
+      "status": 400,
+      "error": "FACTORY_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "expected_fort_default_revision"
+    },
+    {
+      "id": "preview-saved",
+      "route": "POST /api/v1/repositories/{image_repo_id}/retention/preview",
+      "type": "workfort.factory.v1.PreviewRetentionRequest",
+      "body": {},
+      "status": 200
+    },
+    {
+      "id": "preview-unsaved",
+      "route": "POST /api/v1/repositories/{image_repo_id}/retention/preview",
+      "type": "workfort.factory.v1.PreviewRetentionRequest",
+      "body": {
+        "candidate_rule": {
+          "keep_last_tags": 5
+        },
+        "page_size": 100
+      },
+      "status": 200
+    },
+    {
+      "id": "preview-without-criterion",
+      "route": "POST /api/v1/repositories/{image_repo_id}/retention/preview",
+      "type": "workfort.factory.v1.PreviewRetentionRequest",
+      "body": {
+        "candidate_rule": {}
+      },
+      "status": 400,
+      "error": "FACTORY_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "candidate_rule"
+    },
+    {
+      "id": "preview-enabled-without-criterion",
+      "route": "POST /api/v1/repositories/{image_repo_id}/retention/preview",
+      "type": "workfort.factory.v1.PreviewRetentionRequest",
+      "body": {
+        "candidate_rule": {
+          "enabled": true
+        }
+      },
+      "status": 400,
+      "error": "FACTORY_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "candidate_rule"
+    },
+    {
+      "id": "apply",
+      "route": "POST /api/v1/repositories/{image_repo_id}/retention/apply",
+      "type": "workfort.factory.v1.ApplyRetentionRequest",
+      "body": {
+        "preview_token": "pvw_1",
+        "confirm": true,
+        "idempotency_key": "k1"
+      },
+      "status": 200
+    },
+    {
+      "id": "apply-no-token",
+      "route": "POST /api/v1/repositories/{image_repo_id}/retention/apply",
+      "type": "workfort.factory.v1.ApplyRetentionRequest",
+      "body": {
+        "confirm": true,
+        "idempotency_key": "k1"
+      },
+      "status": 400,
+      "error": "FACTORY_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "preview_token"
+    },
+    {
+      "id": "apply-not-confirmed",
+      "route": "POST /api/v1/repositories/{image_repo_id}/retention/apply",
+      "type": "workfort.factory.v1.ApplyRetentionRequest",
+      "body": {
+        "preview_token": "pvw_1",
+        "idempotency_key": "k1"
+      },
+      "status": 400,
+      "error": "FACTORY_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "confirm"
+    },
+    {
+      "id": "apply-no-key",
+      "route": "POST /api/v1/repositories/{image_repo_id}/retention/apply",
+      "type": "workfort.factory.v1.ApplyRetentionRequest",
+      "body": {
+        "preview_token": "pvw_1",
+        "confirm": true
+      },
+      "status": 400,
+      "error": "FACTORY_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "idempotency_key"
+    },
+    {
+      "id": "apply-long-key",
+      "route": "POST /api/v1/repositories/{image_repo_id}/retention/apply",
+      "type": "workfort.factory.v1.ApplyRetentionRequest",
+      "body": {
+        "preview_token": "pvw_1",
+        "confirm": true,
+        "idempotency_key": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk"
+      },
+      "status": 400,
+      "error": "FACTORY_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "idempotency_key"
+    }
+  ],
+  "selections": [
+    {
+      "id": "age",
+      "title": "Exactly max_age_days old is too old; unknown age is kept",
+      "as_of": "2026-12-28T00:00:00Z",
+      "rule": {
+        "max_age_days": 30
+      },
+      "tags": [
+        {
+          "tag": "legacy",
+          "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        {
+          "tag": "old-b",
+          "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "updated_at": "2026-10-01T00:00:00Z"
+        },
+        {
+          "tag": "old-a",
+          "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "updated_at": "2026-10-01T00:00:00Z"
+        },
+        {
+          "tag": "edge",
+          "digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "updated_at": "2026-11-28T00:00:00Z"
+        },
+        {
+          "tag": "young",
+          "digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "updated_at": "2026-11-28T00:00:01Z"
+        },
+        {
+          "tag": "new",
+          "digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "updated_at": "2026-12-27T00:00:00Z"
+        }
+      ],
+      "protected": [],
+      "candidates": [
+        "old-a",
+        "old-b",
+        "edge"
+      ],
+      "cutoff": "2026-11-28T00:00:00Z"
+    },
+    {
+      "id": "count",
+      "title": "Without an age criterion, a tag of unknown age counts as the oldest",
+      "as_of": "2026-12-28T00:00:00Z",
+      "rule": {
+        "keep_last_tags": 2
+      },
+      "tags": [
+        {
+          "tag": "legacy",
+          "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        {
+          "tag": "old-b",
+          "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "updated_at": "2026-10-01T00:00:00Z"
+        },
+        {
+          "tag": "old-a",
+          "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "updated_at": "2026-10-01T00:00:00Z"
+        },
+        {
+          "tag": "edge",
+          "digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "updated_at": "2026-11-28T00:00:00Z"
+        },
+        {
+          "tag": "young",
+          "digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "updated_at": "2026-11-28T00:00:01Z"
+        },
+        {
+          "tag": "new",
+          "digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "updated_at": "2026-12-27T00:00:00Z"
+        }
+      ],
+      "protected": [],
+      "candidates": [
+        "legacy",
+        "old-a",
+        "old-b",
+        "edge"
+      ]
+    },
+    {
+      "id": "count-tie",
+      "title": "At the same time, the lower tag is the newer one",
+      "as_of": "2026-12-28T00:00:00Z",
+      "rule": {
+        "keep_last_tags": 4
+      },
+      "tags": [
+        {
+          "tag": "legacy",
+          "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        {
+          "tag": "old-b",
+          "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "updated_at": "2026-10-01T00:00:00Z"
+        },
+        {
+          "tag": "old-a",
+          "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "updated_at": "2026-10-01T00:00:00Z"
+        },
+        {
+          "tag": "edge",
+          "digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "updated_at": "2026-11-28T00:00:00Z"
+        },
+        {
+          "tag": "young",
+          "digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "updated_at": "2026-11-28T00:00:01Z"
+        },
+        {
+          "tag": "new",
+          "digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "updated_at": "2026-12-27T00:00:00Z"
+        }
+      ],
+      "protected": [],
+      "candidates": [
+        "legacy",
+        "old-b"
+      ]
+    },
+    {
+      "id": "both",
+      "title": "Kept if either criterion keeps it",
+      "as_of": "2026-12-28T00:00:00Z",
+      "rule": {
+        "keep_last_tags": 4,
+        "max_age_days": 30
+      },
+      "tags": [
+        {
+          "tag": "legacy",
+          "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        {
+          "tag": "old-b",
+          "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "updated_at": "2026-10-01T00:00:00Z"
+        },
+        {
+          "tag": "old-a",
+          "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "updated_at": "2026-10-01T00:00:00Z"
+        },
+        {
+          "tag": "edge",
+          "digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "updated_at": "2026-11-28T00:00:00Z"
+        },
+        {
+          "tag": "young",
+          "digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "updated_at": "2026-11-28T00:00:01Z"
+        },
+        {
+          "tag": "new",
+          "digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "updated_at": "2026-12-27T00:00:00Z"
+        }
+      ],
+      "protected": [],
+      "candidates": [
+        "old-b"
+      ],
+      "cutoff": "2026-11-28T00:00:00Z"
+    },
+    {
+      "id": "protected",
+      "title": "Protected tags count as newest tags but are never candidates",
+      "as_of": "2026-12-28T00:00:00Z",
+      "rule": {
+        "keep_last_tags": 2
+      },
+      "tags": [
+        {
+          "tag": "legacy",
+          "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        {
+          "tag": "old-b",
+          "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "updated_at": "2026-10-01T00:00:00Z"
+        },
+        {
+          "tag": "old-a",
+          "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "updated_at": "2026-10-01T00:00:00Z"
+        },
+        {
+          "tag": "edge",
+          "digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "updated_at": "2026-11-28T00:00:00Z"
+        },
+        {
+          "tag": "young",
+          "digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "updated_at": "2026-11-28T00:00:01Z"
+        },
+        {
+          "tag": "new",
+          "digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "updated_at": "2026-12-27T00:00:00Z"
+        }
+      ],
+      "protected": [
+        "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+        "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+        "sha256:6666666666666666666666666666666666666666666666666666666666666666"
+      ],
+      "candidates": [
+        "legacy",
+        "old-b"
+      ]
+    },
+    {
+      "id": "count-above-total",
+      "title": "More than there are: nothing qualifies",
+      "as_of": "2026-12-28T00:00:00Z",
+      "rule": {
+        "enabled": true,
+        "keep_last_tags": 100
+      },
+      "tags": [
+        {
+          "tag": "legacy",
+          "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        },
+        {
+          "tag": "old-b",
+          "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "updated_at": "2026-10-01T00:00:00Z"
+        },
+        {
+          "tag": "old-a",
+          "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "updated_at": "2026-10-01T00:00:00Z"
+        },
+        {
+          "tag": "edge",
+          "digest": "sha256:4444444444444444444444444444444444444444444444444444444444444444",
+          "updated_at": "2026-11-28T00:00:00Z"
+        },
+        {
+          "tag": "young",
+          "digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+          "updated_at": "2026-11-28T00:00:01Z"
+        },
+        {
+          "tag": "new",
+          "digest": "sha256:6666666666666666666666666666666666666666666666666666666666666666",
+          "updated_at": "2026-12-27T00:00:00Z"
+        }
+      ],
+      "protected": [],
+      "candidates": []
+    }
+  ],
+  "policy_sequences": [
+    {
+      "id": "inheritance-race",
+      "title": "The Fort default changes between reading it and inheriting it",
+      "steps": [
+        {
+          "op": "update_repository",
+          "body": {
+            "source": "RETENTION_POLICY_SOURCE_CUSTOM",
+            "rule": {
+              "keep_last_tags": 5
+            },
+            "expected_revision": "1"
+          },
+          "status": 200,
+          "policy": {
+            "factory_id": "fac_01",
+            "image_repo_id": "repo_01",
+            "source": "RETENTION_POLICY_SOURCE_CUSTOM",
+            "custom_rule": {
+              "keep_last_tags": 5
+            },
+            "effective_rule": {
+              "keep_last_tags": 5
+            },
+            "fort_default": {},
+            "revision": "2",
+            "fort_default_revision": "1"
+          }
+        },
+        {
+          "op": "update_fort",
+          "body": {
+            "rule": {
+              "enabled": true,
+              "keep_last_tags": 1
+            },
+            "expected_revision": "1"
+          },
+          "status": 200,
+          "policy": {
+            "factory_id": "fac_01",
+            "image_repo_id": "repo_01",
+            "source": "RETENTION_POLICY_SOURCE_CUSTOM",
+            "custom_rule": {
+              "keep_last_tags": 5
+            },
+            "effective_rule": {
+              "keep_last_tags": 5
+            },
+            "fort_default": {
+              "enabled": true,
+              "keep_last_tags": 1
+            },
+            "revision": "2",
+            "fort_default_revision": "2"
+          }
+        },
+        {
+          "op": "update_repository",
+          "body": {
+            "source": "RETENTION_POLICY_SOURCE_DEFAULT",
+            "expected_revision": "2",
+            "expected_fort_default_revision": "1"
+          },
+          "status": 409,
+          "error": {
+            "code": "FACTORY_ERROR_CODE_STALE_REVISION",
+            "message": "The Fort default has changed.",
+            "field": "expected_fort_default_revision",
+            "current_revision": "2"
+          },
+          "policy": {
+            "factory_id": "fac_01",
+            "image_repo_id": "repo_01",
+            "source": "RETENTION_POLICY_SOURCE_CUSTOM",
+            "custom_rule": {
+              "keep_last_tags": 5
+            },
+            "effective_rule": {
+              "keep_last_tags": 5
+            },
+            "fort_default": {
+              "enabled": true,
+              "keep_last_tags": 1
+            },
+            "revision": "2",
+            "fort_default_revision": "2"
+          }
+        },
+        {
+          "op": "update_repository",
+          "body": {
+            "source": "RETENTION_POLICY_SOURCE_DEFAULT",
+            "expected_revision": "2",
+            "expected_fort_default_revision": "2"
+          },
+          "status": 200,
+          "policy": {
+            "factory_id": "fac_01",
+            "image_repo_id": "repo_01",
+            "source": "RETENTION_POLICY_SOURCE_DEFAULT",
+            "effective_rule": {
+              "enabled": true,
+              "keep_last_tags": 1
+            },
+            "fort_default": {
+              "enabled": true,
+              "keep_last_tags": 1
+            },
+            "revision": "3",
+            "fort_default_revision": "2"
+          }
+        }
+      ]
+    },
+    {
+      "id": "revision-never-resets",
+      "title": "The revision goes on after a return to DEFAULT, so an old request never matches",
+      "steps": [
+        {
+          "op": "update_repository",
+          "body": {
+            "source": "RETENTION_POLICY_SOURCE_CUSTOM",
+            "rule": {},
+            "expected_revision": "1"
+          },
+          "status": 200,
+          "policy": {
+            "factory_id": "fac_01",
+            "image_repo_id": "repo_01",
+            "source": "RETENTION_POLICY_SOURCE_CUSTOM",
+            "custom_rule": {},
+            "effective_rule": {},
+            "fort_default": {},
+            "revision": "2",
+            "fort_default_revision": "1"
+          }
+        },
+        {
+          "op": "update_repository",
+          "body": {
+            "source": "RETENTION_POLICY_SOURCE_DEFAULT",
+            "expected_revision": "2",
+            "expected_fort_default_revision": "1"
+          },
+          "status": 200,
+          "policy": {
+            "factory_id": "fac_01",
+            "image_repo_id": "repo_01",
+            "source": "RETENTION_POLICY_SOURCE_DEFAULT",
+            "effective_rule": {},
+            "fort_default": {},
+            "revision": "3",
+            "fort_default_revision": "1"
+          }
+        },
+        {
+          "op": "update_repository",
+          "body": {
+            "source": "RETENTION_POLICY_SOURCE_CUSTOM",
+            "rule": {
+              "enabled": true,
+              "keep_last_tags": 1
+            },
+            "expected_revision": "1"
+          },
+          "status": 409,
+          "error": {
+            "code": "FACTORY_ERROR_CODE_STALE_REVISION",
+            "message": "The policy has changed.",
+            "field": "expected_revision",
+            "current_revision": "3"
+          },
+          "policy": {
+            "factory_id": "fac_01",
+            "image_repo_id": "repo_01",
+            "source": "RETENTION_POLICY_SOURCE_DEFAULT",
+            "effective_rule": {},
+            "fort_default": {},
+            "revision": "3",
+            "fort_default_revision": "1"
+          }
+        },
+        {
+          "op": "update_fort",
+          "body": {
+            "rule": {
+              "enabled": true,
+              "keep_last_tags": 1
+            },
+            "expected_revision": "1"
+          },
+          "status": 200,
+          "policy": {
+            "factory_id": "fac_01",
+            "image_repo_id": "repo_01",
+            "source": "RETENTION_POLICY_SOURCE_DEFAULT",
+            "effective_rule": {
+              "enabled": true,
+              "keep_last_tags": 1
+            },
+            "fort_default": {
+              "enabled": true,
+              "keep_last_tags": 1
+            },
+            "revision": "3",
+            "fort_default_revision": "2"
+          }
+        },
+        {
+          "op": "update_repository",
+          "body": {
+            "source": "RETENTION_POLICY_SOURCE_DEFAULT",
+            "expected_revision": "2",
+            "expected_fort_default_revision": "1"
+          },
+          "status": 409,
+          "error": {
+            "code": "FACTORY_ERROR_CODE_STALE_REVISION",
+            "message": "The policy has changed.",
+            "field": "expected_revision",
+            "current_revision": "3"
+          },
+          "policy": {
+            "factory_id": "fac_01",
+            "image_repo_id": "repo_01",
+            "source": "RETENTION_POLICY_SOURCE_DEFAULT",
+            "effective_rule": {
+              "enabled": true,
+              "keep_last_tags": 1
+            },
+            "fort_default": {
+              "enabled": true,
+              "keep_last_tags": 1
+            },
+            "revision": "3",
+            "fort_default_revision": "2"
+          }
+        }
+      ]
+    }
+  ],
+  "previews": [
+    {
+      "id": "saved",
+      "title": "Pages of one snapshot: tags first, then manifests, one token for all",
+      "saved_rule": {
+        "keep_last_tags": 1,
+        "max_age_days": 30
+      },
+      "calls": [
+        {
+          "at": "2026-12-28T00:00:00Z",
+          "request": {
+            "page_size": 2
+          },
+          "status": 200,
+          "type": "workfort.factory.v1.PreviewRetentionResponse",
+          "body": {
+            "factory_id": "fac_01",
+            "image_repo_id": "repo_01",
+            "as_of": "2026-12-28T00:00:00Z",
+            "cutoff": "2026-11-28T00:00:00Z",
+            "expires_at": "2026-12-28T00:15:00Z",
+            "effective_rule": {
+              "keep_last_tags": 1,
+              "max_age_days": 30
+            },
+            "total_tags": "3",
+            "total_manifests": "2",
+            "manifest_bytes": "2048",
+            "tags": [
+              {
+                "tag": "b1",
+                "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                "updated_at": "2026-10-01T00:00:00Z"
+              },
+              {
+                "tag": "b2",
+                "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+                "updated_at": "2026-10-02T00:00:00Z"
+              }
+            ],
+            "next_page_token": "pg_1",
+            "preview_token": "pvw_1"
+          }
+        },
+        {
+          "at": "2026-12-28T00:05:00Z",
+          "request": {
+            "page_size": 2,
+            "page_token": "pg_1"
+          },
+          "status": 200,
+          "type": "workfort.factory.v1.PreviewRetentionResponse",
+          "body": {
+            "factory_id": "fac_01",
+            "image_repo_id": "repo_01",
+            "as_of": "2026-12-28T00:00:00Z",
+            "cutoff": "2026-11-28T00:00:00Z",
+            "expires_at": "2026-12-28T00:15:00Z",
+            "effective_rule": {
+              "keep_last_tags": 1,
+              "max_age_days": 30
+            },
+            "total_tags": "3",
+            "total_manifests": "2",
+            "manifest_bytes": "2048",
+            "tags": [
+              {
+                "tag": "b3",
+                "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+                "updated_at": "2026-10-03T00:00:00Z"
+              }
+            ],
+            "manifests": [
+              {
+                "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                "media_type": "application/vnd.oci.image.manifest.v1+json",
+                "size_bytes": "1024"
+              }
+            ],
+            "next_page_token": "pg_2",
+            "preview_token": "pvw_1"
+          }
+        },
+        {
+          "at": "2026-12-28T00:14:59Z",
+          "request": {
+            "page_size": 2,
+            "page_token": "pg_2"
+          },
+          "status": 200,
+          "type": "workfort.factory.v1.PreviewRetentionResponse",
+          "body": {
+            "factory_id": "fac_01",
+            "image_repo_id": "repo_01",
+            "as_of": "2026-12-28T00:00:00Z",
+            "cutoff": "2026-11-28T00:00:00Z",
+            "expires_at": "2026-12-28T00:15:00Z",
+            "effective_rule": {
+              "keep_last_tags": 1,
+              "max_age_days": 30
+            },
+            "total_tags": "3",
+            "total_manifests": "2",
+            "manifest_bytes": "2048",
+            "manifests": [
+              {
+                "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+                "media_type": "application/vnd.oci.image.manifest.v1+json",
+                "size_bytes": "1024"
+              }
+            ],
+            "preview_token": "pvw_1"
+          }
+        },
+        {
+          "at": "2026-12-28T00:15:00Z",
+          "request": {
+            "page_size": 2,
+            "page_token": "pg_2"
+          },
+          "status": 409,
+          "type": "workfort.factory.v1.FactoryError",
+          "body": {
+            "code": "FACTORY_ERROR_CODE_STALE_REVISION",
+            "message": "The preview has expired.",
+            "field": "page_token"
+          }
+        }
+      ]
+    },
+    {
+      "id": "unsaved",
+      "title": "A rule that isn't saved never gets a preview_token, also if it equals the saved one",
+      "saved_rule": {
+        "keep_last_tags": 1,
+        "max_age_days": 30
+      },
+      "calls": [
+        {
+          "at": "2026-12-28T00:00:00Z",
+          "request": {
+            "candidate_rule": {
+              "keep_last_tags": 1,
+              "max_age_days": 30
+            },
+            "page_size": 3
+          },
+          "status": 200,
+          "type": "workfort.factory.v1.PreviewRetentionResponse",
+          "body": {
+            "factory_id": "fac_01",
+            "image_repo_id": "repo_01",
+            "as_of": "2026-12-28T00:00:00Z",
+            "cutoff": "2026-11-28T00:00:00Z",
+            "expires_at": "2026-12-28T00:15:00Z",
+            "effective_rule": {
+              "keep_last_tags": 1,
+              "max_age_days": 30
+            },
+            "total_tags": "3",
+            "total_manifests": "2",
+            "manifest_bytes": "2048",
+            "tags": [
+              {
+                "tag": "b1",
+                "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                "updated_at": "2026-10-01T00:00:00Z"
+              },
+              {
+                "tag": "b2",
+                "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+                "updated_at": "2026-10-02T00:00:00Z"
+              },
+              {
+                "tag": "b3",
+                "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+                "updated_at": "2026-10-03T00:00:00Z"
+              }
+            ],
+            "next_page_token": "pg_1"
+          }
+        },
+        {
+          "at": "2026-12-28T00:01:00Z",
+          "request": {
+            "page_size": 3,
+            "page_token": "pg_1"
+          },
+          "status": 400,
+          "type": "workfort.factory.v1.FactoryError",
+          "body": {
+            "code": "FACTORY_ERROR_CODE_INVALID_ARGUMENT",
+            "message": "Repeat the rule of the first page.",
+            "field": "candidate_rule"
+          }
+        },
+        {
+          "at": "2026-12-28T00:01:00Z",
+          "request": {
+            "candidate_rule": {
+              "keep_last_tags": 1,
+              "max_age_days": 30
+            },
+            "page_size": 3,
+            "page_token": "pg_1"
+          },
+          "status": 200,
+          "type": "workfort.factory.v1.PreviewRetentionResponse",
+          "body": {
+            "factory_id": "fac_01",
+            "image_repo_id": "repo_01",
+            "as_of": "2026-12-28T00:00:00Z",
+            "cutoff": "2026-11-28T00:00:00Z",
+            "expires_at": "2026-12-28T00:15:00Z",
+            "effective_rule": {
+              "keep_last_tags": 1,
+              "max_age_days": 30
+            },
+            "total_tags": "3",
+            "total_manifests": "2",
+            "manifest_bytes": "2048",
+            "manifests": [
+              {
+                "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                "media_type": "application/vnd.oci.image.manifest.v1+json",
+                "size_bytes": "1024"
+              },
+              {
+                "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+                "media_type": "application/vnd.oci.image.manifest.v1+json",
+                "size_bytes": "1024"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "saved-without-criterion",
+      "title": "The saved rule has no criterion: there is nothing to preview",
+      "saved_rule": {},
+      "calls": [
+        {
+          "at": "2026-12-28T00:00:00Z",
+          "request": {},
+          "status": 400,
+          "type": "workfort.factory.v1.FactoryError",
+          "body": {
+            "code": "FACTORY_ERROR_CODE_INVALID_ARGUMENT",
+            "message": "The rule has no criterion.",
+            "field": "candidate_rule"
+          }
+        }
+      ]
+    }
+  ],
+  "applies": {
+    "snapshot": {
+      "expires_at": "2026-12-28T00:15:00Z",
+      "revision": "2",
+      "fort_default_revision": "4",
+      "tags": [
+        {
+          "tag": "b1",
+          "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "updated_at": "2026-10-01T00:00:00Z"
+        },
+        {
+          "tag": "b2",
+          "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "updated_at": "2026-10-02T00:00:00Z"
+        },
+        {
+          "tag": "b3",
+          "digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "updated_at": "2026-10-03T00:00:00Z"
+        }
+      ],
+      "manifests": [
+        {
+          "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "media_type": "application/vnd.oci.image.manifest.v1+json",
+          "size_bytes": "1024"
+        },
+        {
+          "digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "media_type": "application/vnd.oci.image.manifest.v1+json",
+          "size_bytes": "1024"
+        }
+      ],
+      "queued_gc_blobs": "2",
+      "queued_gc_blob_bytes": "4096"
+    },
+    "sequences": [
+      {
+        "id": "replay",
+        "title": "The same request gets the recorded outcome, also after the expiry; another one conflicts",
+        "calls": [
+          {
+            "at": "2026-12-28T00:10:00Z",
+            "grants": [
+              "repository:registry:admin",
+              "factory:registry:gc"
+            ],
+            "request": {
+              "preview_token": "pvw_1",
+              "confirm": true,
+              "idempotency_key": "k1"
+            },
+            "status": 200,
+            "type": "workfort.factory.v1.ApplyRetentionResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "deleted_tags": "3",
+              "deleted_manifests": "2",
+              "deleted_manifest_bytes": "2048",
+              "queued_gc_blobs": "2",
+              "queued_gc_blob_bytes": "4096"
+            }
+          },
+          {
+            "at": "2026-12-29T00:00:00Z",
+            "grants": [
+              "repository:registry:admin",
+              "factory:registry:gc"
+            ],
+            "request": {
+              "preview_token": "pvw_1",
+              "confirm": true,
+              "idempotency_key": "k1"
+            },
+            "status": 200,
+            "type": "workfort.factory.v1.ApplyRetentionResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "deleted_tags": "3",
+              "deleted_manifests": "2",
+              "deleted_manifest_bytes": "2048",
+              "queued_gc_blobs": "2",
+              "queued_gc_blob_bytes": "4096"
+            }
+          },
+          {
+            "at": "2026-12-29T00:00:00Z",
+            "grants": [
+              "repository:registry:admin",
+              "factory:registry:gc"
+            ],
+            "request": {
+              "preview_token": "pvw_2",
+              "confirm": true,
+              "idempotency_key": "k1"
+            },
+            "status": 409,
+            "type": "workfort.factory.v1.FactoryError",
+            "body": {
+              "code": "FACTORY_ERROR_CODE_IDEMPOTENCY_CONFLICT",
+              "message": "The key was used for another request."
+            }
+          }
+        ]
+      },
+      {
+        "id": "replay-access",
+        "title": "Every repeat is authorized with the grants of now, also for the gated counts",
+        "calls": [
+          {
+            "at": "2026-12-28T00:10:00Z",
+            "grants": [
+              "repository:registry:admin",
+              "factory:registry:gc"
+            ],
+            "request": {
+              "preview_token": "pvw_1",
+              "confirm": true,
+              "idempotency_key": "k1"
+            },
+            "status": 200,
+            "type": "workfort.factory.v1.ApplyRetentionResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "deleted_tags": "3",
+              "deleted_manifests": "2",
+              "deleted_manifest_bytes": "2048",
+              "queued_gc_blobs": "2",
+              "queued_gc_blob_bytes": "4096"
+            }
+          },
+          {
+            "at": "2026-12-28T00:10:00Z",
+            "grants": [
+              "repository:registry:admin"
+            ],
+            "request": {
+              "preview_token": "pvw_1",
+              "confirm": true,
+              "idempotency_key": "k1"
+            },
+            "status": 200,
+            "type": "workfort.factory.v1.ApplyRetentionResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "deleted_tags": "3",
+              "deleted_manifests": "2",
+              "deleted_manifest_bytes": "2048"
+            }
+          },
+          {
+            "at": "2026-12-28T00:10:00Z",
+            "grants": [
+              "repository:registry:read"
+            ],
+            "request": {
+              "preview_token": "pvw_1",
+              "confirm": true,
+              "idempotency_key": "k1"
+            },
+            "status": 403,
+            "type": "workfort.factory.v1.FactoryError",
+            "body": {
+              "code": "FACTORY_ERROR_CODE_PERMISSION_DENIED",
+              "message": "Not allowed."
+            }
+          },
+          {
+            "at": "2026-12-28T00:10:00Z",
+            "grants": [],
+            "request": {
+              "preview_token": "pvw_1",
+              "confirm": true,
+              "idempotency_key": "k1"
+            },
+            "status": 404,
+            "type": "workfort.factory.v1.FactoryError",
+            "body": {
+              "code": "FACTORY_ERROR_CODE_REPOSITORY_NOT_FOUND",
+              "message": "No such repository."
+            }
+          },
+          {
+            "at": "2026-12-28T00:10:00Z",
+            "grants": [
+              "factory:registry:gc"
+            ],
+            "request": {
+              "preview_token": "pvw_1",
+              "confirm": true,
+              "idempotency_key": "k1"
+            },
+            "status": 404,
+            "type": "workfort.factory.v1.FactoryError",
+            "body": {
+              "code": "FACTORY_ERROR_CODE_REPOSITORY_NOT_FOUND",
+              "message": "No such repository."
+            }
+          },
+          {
+            "at": "2026-12-28T00:10:00Z",
+            "grants": [
+              "repository:registry:admin",
+              "factory:registry:gc"
+            ],
+            "request": {
+              "preview_token": "pvw_1",
+              "confirm": true,
+              "idempotency_key": "k1"
+            },
+            "status": 200,
+            "type": "workfort.factory.v1.ApplyRetentionResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "deleted_tags": "3",
+              "deleted_manifests": "2",
+              "deleted_manifest_bytes": "2048",
+              "queued_gc_blobs": "2",
+              "queued_gc_blob_bytes": "4096"
+            }
+          }
+        ]
+      },
+      {
+        "id": "expired",
+        "title": "Refused from expires_at on, and the key isn't used up",
+        "calls": [
+          {
+            "at": "2026-12-28T00:15:00Z",
+            "grants": [
+              "repository:registry:admin"
+            ],
+            "request": {
+              "preview_token": "pvw_1",
+              "confirm": true,
+              "idempotency_key": "k1"
+            },
+            "status": 409,
+            "type": "workfort.factory.v1.FactoryError",
+            "body": {
+              "code": "FACTORY_ERROR_CODE_STALE_REVISION",
+              "message": "The preview no longer holds. Make a new one.",
+              "field": "preview_token"
+            }
+          },
+          {
+            "at": "2026-12-29T00:00:00Z",
+            "grants": [
+              "repository:registry:admin"
+            ],
+            "request": {
+              "preview_token": "pvw_1",
+              "confirm": true,
+              "idempotency_key": "k1"
+            },
+            "status": 409,
+            "type": "workfort.factory.v1.FactoryError",
+            "body": {
+              "code": "FACTORY_ERROR_CODE_STALE_REVISION",
+              "message": "The preview no longer holds. Make a new one.",
+              "field": "preview_token"
+            }
+          }
+        ]
+      },
+      {
+        "id": "just-in-time",
+        "title": "Accepted until just before expires_at",
+        "calls": [
+          {
+            "at": "2026-12-28T00:14:59Z",
+            "grants": [
+              "repository:registry:admin"
+            ],
+            "request": {
+              "preview_token": "pvw_1",
+              "confirm": true,
+              "idempotency_key": "k1"
+            },
+            "status": 200,
+            "type": "workfort.factory.v1.ApplyRetentionResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "deleted_tags": "3",
+              "deleted_manifests": "2",
+              "deleted_manifest_bytes": "2048"
+            }
+          }
+        ]
+      },
+      {
+        "id": "policy-changed",
+        "title": "The policy of the repository has changed",
+        "calls": [
+          {
+            "at": "2026-12-28T00:10:00Z",
+            "grants": [
+              "repository:registry:admin"
+            ],
+            "before": [
+              {
+                "revision": "3"
+              }
+            ],
+            "request": {
+              "preview_token": "pvw_1",
+              "confirm": true,
+              "idempotency_key": "k1"
+            },
+            "status": 409,
+            "type": "workfort.factory.v1.FactoryError",
+            "body": {
+              "code": "FACTORY_ERROR_CODE_STALE_REVISION",
+              "message": "The preview no longer holds. Make a new one.",
+              "field": "preview_token"
+            }
+          }
+        ]
+      },
+      {
+        "id": "fort-default-changed",
+        "title": "The Fort default has changed",
+        "calls": [
+          {
+            "at": "2026-12-28T00:10:00Z",
+            "grants": [
+              "repository:registry:admin"
+            ],
+            "before": [
+              {
+                "fort_default_revision": "5"
+              }
+            ],
+            "request": {
+              "preview_token": "pvw_1",
+              "confirm": true,
+              "idempotency_key": "k1"
+            },
+            "status": 409,
+            "type": "workfort.factory.v1.FactoryError",
+            "body": {
+              "code": "FACTORY_ERROR_CODE_STALE_REVISION",
+              "message": "The preview no longer holds. Make a new one.",
+              "field": "preview_token"
+            }
+          }
+        ]
+      },
+      {
+        "id": "retagged",
+        "title": "A candidate tag points to another manifest",
+        "calls": [
+          {
+            "at": "2026-12-28T00:10:00Z",
+            "grants": [
+              "repository:registry:admin"
+            ],
+            "before": [
+              {
+                "tag": "b2",
+                "digest": "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+              }
+            ],
+            "request": {
+              "preview_token": "pvw_1",
+              "confirm": true,
+              "idempotency_key": "k1"
+            },
+            "status": 409,
+            "type": "workfort.factory.v1.FactoryError",
+            "body": {
+              "code": "FACTORY_ERROR_CODE_STALE_REVISION",
+              "message": "The preview no longer holds. Make a new one.",
+              "field": "preview_token"
+            }
+          }
+        ]
+      },
+      {
+        "id": "protected-tag",
+        "title": "A candidate tag is protected now",
+        "calls": [
+          {
+            "at": "2026-12-28T00:10:00Z",
+            "grants": [
+              "repository:registry:admin"
+            ],
+            "before": [
+              {
+                "protect_tag": "b1"
+              }
+            ],
+            "request": {
+              "preview_token": "pvw_1",
+              "confirm": true,
+              "idempotency_key": "k1"
+            },
+            "status": 409,
+            "type": "workfort.factory.v1.FactoryError",
+            "body": {
+              "code": "FACTORY_ERROR_CODE_STALE_REVISION",
+              "message": "The preview no longer holds. Make a new one.",
+              "field": "preview_token"
+            }
+          }
+        ]
+      },
+      {
+        "id": "needed-manifest",
+        "title": "A new pin, tag, referrer or upload needs a candidate manifest",
+        "calls": [
+          {
+            "at": "2026-12-28T00:10:00Z",
+            "grants": [
+              "repository:registry:admin"
+            ],
+            "before": [
+              {
+                "need_manifest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+              }
+            ],
+            "request": {
+              "preview_token": "pvw_1",
+              "confirm": true,
+              "idempotency_key": "k1"
+            },
+            "status": 409,
+            "type": "workfort.factory.v1.FactoryError",
+            "body": {
+              "code": "FACTORY_ERROR_CODE_STALE_REVISION",
+              "message": "The preview no longer holds. Make a new one.",
+              "field": "preview_token"
+            }
+          }
+        ]
+      },
+      {
+        "id": "already-gone",
+        "title": "What is gone is skipped, and new content is never added",
+        "calls": [
+          {
+            "at": "2026-12-28T00:10:00Z",
+            "grants": [
+              "repository:registry:admin"
+            ],
+            "before": [
+              {
+                "tag": "b3"
+              },
+              {
+                "delete_manifest": "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+              },
+              {
+                "tag": "b4",
+                "digest": "sha256:8888888888888888888888888888888888888888888888888888888888888888"
+              }
+            ],
+            "request": {
+              "preview_token": "pvw_1",
+              "confirm": true,
+              "idempotency_key": "k1"
+            },
+            "status": 200,
+            "type": "workfort.factory.v1.ApplyRetentionResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "deleted_tags": "2",
+              "deleted_manifests": "1",
+              "deleted_manifest_bytes": "1024",
+              "skipped_tags_total": "1",
+              "skipped_tags": [
+                "b3"
+              ],
+              "skipped_manifests_total": "1",
+              "skipped_manifests": [
+                "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "refused-then-applied",
+        "title": "A refused apply records nothing under its key",
+        "calls": [
+          {
+            "at": "2026-12-28T00:10:00Z",
+            "grants": [
+              "repository:registry:read"
+            ],
+            "request": {
+              "preview_token": "pvw_1",
+              "confirm": true,
+              "idempotency_key": "k1"
+            },
+            "status": 403,
+            "type": "workfort.factory.v1.FactoryError",
+            "body": {
+              "code": "FACTORY_ERROR_CODE_PERMISSION_DENIED",
+              "message": "Not allowed."
+            }
+          },
+          {
+            "at": "2026-12-28T00:10:00Z",
+            "grants": [
+              "repository:registry:admin"
+            ],
+            "request": {
+              "preview_token": "pvw_1",
+              "confirm": true,
+              "idempotency_key": "k1"
+            },
+            "status": 200,
+            "type": "workfort.factory.v1.ApplyRetentionResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "deleted_tags": "3",
+              "deleted_manifests": "2",
+              "deleted_manifest_bytes": "2048"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "hidden_references": {
+    "manifest_bytes": "1024",
+    "blobs": {
+      "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": "4096",
+      "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb": "4096"
+    },
+    "scenarios": [
+      {
+        "id": "without-hidden-reference",
+        "title": "Only this repository refers to the blobs",
+        "referenced_elsewhere": [],
+        "answers": [
+          {
+            "grants": [
+              "repository:registry:read"
+            ],
+            "type": "workfort.factory.v1.RepositoryStorage",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "as_of": "2026-12-28T01:00:00Z",
+              "live_bytes": "9216",
+              "pinned_bytes": "0",
+              "immutable_tag_bytes": "0",
+              "unpinned_bytes": "9216",
+              "unreferenced_bytes": "0",
+              "pinned_digests": "0",
+              "protected_tags": "0",
+              "retention_policy": {
+                "factory_id": "fac_01",
+                "image_repo_id": "repo_01",
+                "source": "RETENTION_POLICY_SOURCE_CUSTOM",
+                "custom_rule": {
+                  "keep_last_tags": 1,
+                  "max_age_days": 30
+                },
+                "effective_rule": {
+                  "keep_last_tags": 1,
+                  "max_age_days": 30
+                },
+                "fort_default": {},
+                "revision": "2",
+                "fort_default_revision": "1",
+                "updated_at": "2026-12-28T01:00:00Z"
+              }
+            }
+          },
+          {
+            "grants": [
+              "repository:registry:read",
+              "factory:registry:gc"
+            ],
+            "type": "workfort.factory.v1.RepositoryStorage",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "as_of": "2026-12-28T01:00:00Z",
+              "live_bytes": "9216",
+              "pinned_bytes": "0",
+              "immutable_tag_bytes": "0",
+              "unpinned_bytes": "9216",
+              "unreferenced_bytes": "0",
+              "pinned_digests": "0",
+              "protected_tags": "0",
+              "retention_policy": {
+                "factory_id": "fac_01",
+                "image_repo_id": "repo_01",
+                "source": "RETENTION_POLICY_SOURCE_CUSTOM",
+                "custom_rule": {
+                  "keep_last_tags": 1,
+                  "max_age_days": 30
+                },
+                "effective_rule": {
+                  "keep_last_tags": 1,
+                  "max_age_days": 30
+                },
+                "fort_default": {},
+                "revision": "2",
+                "fort_default_revision": "1",
+                "updated_at": "2026-12-28T01:00:00Z"
+              }
+            }
+          },
+          {
+            "grants": [
+              "repository:registry:admin"
+            ],
+            "type": "workfort.factory.v1.RepositoryStorage",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "as_of": "2026-12-28T01:00:00Z",
+              "live_bytes": "9216",
+              "pinned_bytes": "0",
+              "immutable_tag_bytes": "0",
+              "unpinned_bytes": "9216",
+              "unreferenced_bytes": "0",
+              "pinned_digests": "0",
+              "protected_tags": "0",
+              "retention_policy": {
+                "factory_id": "fac_01",
+                "image_repo_id": "repo_01",
+                "source": "RETENTION_POLICY_SOURCE_CUSTOM",
+                "custom_rule": {
+                  "keep_last_tags": 1,
+                  "max_age_days": 30
+                },
+                "effective_rule": {
+                  "keep_last_tags": 1,
+                  "max_age_days": 30
+                },
+                "fort_default": {},
+                "revision": "2",
+                "fort_default_revision": "1",
+                "updated_at": "2026-12-28T01:00:00Z"
+              }
+            }
+          },
+          {
+            "grants": [
+              "repository:registry:admin",
+              "factory:registry:gc"
+            ],
+            "type": "workfort.factory.v1.RepositoryStorage",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "as_of": "2026-12-28T01:00:00Z",
+              "live_bytes": "9216",
+              "pinned_bytes": "0",
+              "immutable_tag_bytes": "0",
+              "unpinned_bytes": "9216",
+              "unreferenced_bytes": "0",
+              "estimated_reclaimable_bytes": "9216",
+              "pinned_digests": "0",
+              "protected_tags": "0",
+              "retention_policy": {
+                "factory_id": "fac_01",
+                "image_repo_id": "repo_01",
+                "source": "RETENTION_POLICY_SOURCE_CUSTOM",
+                "custom_rule": {
+                  "keep_last_tags": 1,
+                  "max_age_days": 30
+                },
+                "effective_rule": {
+                  "keep_last_tags": 1,
+                  "max_age_days": 30
+                },
+                "fort_default": {},
+                "revision": "2",
+                "fort_default_revision": "1",
+                "updated_at": "2026-12-28T01:00:00Z"
+              }
+            }
+          },
+          {
+            "grants": [
+              "factory:registry:admin"
+            ],
+            "type": "workfort.factory.v1.RepositoryStorage",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "as_of": "2026-12-28T01:00:00Z",
+              "live_bytes": "9216",
+              "pinned_bytes": "0",
+              "immutable_tag_bytes": "0",
+              "unpinned_bytes": "9216",
+              "unreferenced_bytes": "0",
+              "estimated_reclaimable_bytes": "9216",
+              "pinned_digests": "0",
+              "protected_tags": "0",
+              "retention_policy": {
+                "factory_id": "fac_01",
+                "image_repo_id": "repo_01",
+                "source": "RETENTION_POLICY_SOURCE_CUSTOM",
+                "custom_rule": {
+                  "keep_last_tags": 1,
+                  "max_age_days": 30
+                },
+                "effective_rule": {
+                  "keep_last_tags": 1,
+                  "max_age_days": 30
+                },
+                "fort_default": {},
+                "revision": "2",
+                "fort_default_revision": "1",
+                "updated_at": "2026-12-28T01:00:00Z"
+              }
+            }
+          },
+          {
+            "grants": [
+              "repository:registry:admin"
+            ],
+            "type": "workfort.factory.v1.PreviewRetentionResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "as_of": "2026-12-28T00:00:00Z",
+              "cutoff": "2026-11-28T00:00:00Z",
+              "expires_at": "2026-12-28T00:15:00Z",
+              "effective_rule": {
+                "keep_last_tags": 1,
+                "max_age_days": 30
+              },
+              "total_tags": "1",
+              "total_manifests": "1",
+              "manifest_bytes": "1024",
+              "tags": [
+                {
+                  "tag": "b1",
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "updated_at": "2026-10-01T00:00:00Z"
+                }
+              ],
+              "manifests": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "media_type": "application/vnd.oci.image.manifest.v1+json",
+                  "size_bytes": "1024"
+                }
+              ],
+              "preview_token": "pvw_h"
+            }
+          },
+          {
+            "grants": [
+              "repository:registry:admin"
+            ],
+            "type": "workfort.factory.v1.ApplyRetentionResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "deleted_tags": "1",
+              "deleted_manifests": "1",
+              "deleted_manifest_bytes": "1024"
+            }
+          },
+          {
+            "grants": [
+              "repository:registry:admin",
+              "factory:registry:gc"
+            ],
+            "type": "workfort.factory.v1.PreviewRetentionResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "as_of": "2026-12-28T00:00:00Z",
+              "cutoff": "2026-11-28T00:00:00Z",
+              "expires_at": "2026-12-28T00:15:00Z",
+              "effective_rule": {
+                "keep_last_tags": 1,
+                "max_age_days": 30
+              },
+              "total_tags": "1",
+              "total_manifests": "1",
+              "manifest_bytes": "1024",
+              "estimated_reclaimable_bytes": "9216",
+              "tags": [
+                {
+                  "tag": "b1",
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "updated_at": "2026-10-01T00:00:00Z"
+                }
+              ],
+              "manifests": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "media_type": "application/vnd.oci.image.manifest.v1+json",
+                  "size_bytes": "1024"
+                }
+              ],
+              "preview_token": "pvw_h"
+            }
+          },
+          {
+            "grants": [
+              "repository:registry:admin",
+              "factory:registry:gc"
+            ],
+            "type": "workfort.factory.v1.ApplyRetentionResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "deleted_tags": "1",
+              "deleted_manifests": "1",
+              "deleted_manifest_bytes": "1024",
+              "queued_gc_blobs": "2",
+              "queued_gc_blob_bytes": "8192"
+            }
+          },
+          {
+            "grants": [
+              "factory:registry:admin"
+            ],
+            "type": "workfort.factory.v1.PreviewRetentionResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "as_of": "2026-12-28T00:00:00Z",
+              "cutoff": "2026-11-28T00:00:00Z",
+              "expires_at": "2026-12-28T00:15:00Z",
+              "effective_rule": {
+                "keep_last_tags": 1,
+                "max_age_days": 30
+              },
+              "total_tags": "1",
+              "total_manifests": "1",
+              "manifest_bytes": "1024",
+              "estimated_reclaimable_bytes": "9216",
+              "tags": [
+                {
+                  "tag": "b1",
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "updated_at": "2026-10-01T00:00:00Z"
+                }
+              ],
+              "manifests": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "media_type": "application/vnd.oci.image.manifest.v1+json",
+                  "size_bytes": "1024"
+                }
+              ],
+              "preview_token": "pvw_h"
+            }
+          },
+          {
+            "grants": [
+              "factory:registry:admin"
+            ],
+            "type": "workfort.factory.v1.ApplyRetentionResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "deleted_tags": "1",
+              "deleted_manifests": "1",
+              "deleted_manifest_bytes": "1024",
+              "queued_gc_blobs": "2",
+              "queued_gc_blob_bytes": "8192"
+            }
+          }
+        ]
+      },
+      {
+        "id": "with-hidden-reference",
+        "title": "A repository that the caller can't see refers to one of them",
+        "referenced_elsewhere": [
+          "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        ],
+        "answers": [
+          {
+            "grants": [
+              "repository:registry:read"
+            ],
+            "type": "workfort.factory.v1.RepositoryStorage",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "as_of": "2026-12-28T01:00:00Z",
+              "live_bytes": "9216",
+              "pinned_bytes": "0",
+              "immutable_tag_bytes": "0",
+              "unpinned_bytes": "9216",
+              "unreferenced_bytes": "0",
+              "pinned_digests": "0",
+              "protected_tags": "0",
+              "retention_policy": {
+                "factory_id": "fac_01",
+                "image_repo_id": "repo_01",
+                "source": "RETENTION_POLICY_SOURCE_CUSTOM",
+                "custom_rule": {
+                  "keep_last_tags": 1,
+                  "max_age_days": 30
+                },
+                "effective_rule": {
+                  "keep_last_tags": 1,
+                  "max_age_days": 30
+                },
+                "fort_default": {},
+                "revision": "2",
+                "fort_default_revision": "1",
+                "updated_at": "2026-12-28T01:00:00Z"
+              }
+            }
+          },
+          {
+            "grants": [
+              "repository:registry:read",
+              "factory:registry:gc"
+            ],
+            "type": "workfort.factory.v1.RepositoryStorage",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "as_of": "2026-12-28T01:00:00Z",
+              "live_bytes": "9216",
+              "pinned_bytes": "0",
+              "immutable_tag_bytes": "0",
+              "unpinned_bytes": "9216",
+              "unreferenced_bytes": "0",
+              "pinned_digests": "0",
+              "protected_tags": "0",
+              "retention_policy": {
+                "factory_id": "fac_01",
+                "image_repo_id": "repo_01",
+                "source": "RETENTION_POLICY_SOURCE_CUSTOM",
+                "custom_rule": {
+                  "keep_last_tags": 1,
+                  "max_age_days": 30
+                },
+                "effective_rule": {
+                  "keep_last_tags": 1,
+                  "max_age_days": 30
+                },
+                "fort_default": {},
+                "revision": "2",
+                "fort_default_revision": "1",
+                "updated_at": "2026-12-28T01:00:00Z"
+              }
+            }
+          },
+          {
+            "grants": [
+              "repository:registry:admin"
+            ],
+            "type": "workfort.factory.v1.RepositoryStorage",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "as_of": "2026-12-28T01:00:00Z",
+              "live_bytes": "9216",
+              "pinned_bytes": "0",
+              "immutable_tag_bytes": "0",
+              "unpinned_bytes": "9216",
+              "unreferenced_bytes": "0",
+              "pinned_digests": "0",
+              "protected_tags": "0",
+              "retention_policy": {
+                "factory_id": "fac_01",
+                "image_repo_id": "repo_01",
+                "source": "RETENTION_POLICY_SOURCE_CUSTOM",
+                "custom_rule": {
+                  "keep_last_tags": 1,
+                  "max_age_days": 30
+                },
+                "effective_rule": {
+                  "keep_last_tags": 1,
+                  "max_age_days": 30
+                },
+                "fort_default": {},
+                "revision": "2",
+                "fort_default_revision": "1",
+                "updated_at": "2026-12-28T01:00:00Z"
+              }
+            }
+          },
+          {
+            "grants": [
+              "repository:registry:admin",
+              "factory:registry:gc"
+            ],
+            "type": "workfort.factory.v1.RepositoryStorage",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "as_of": "2026-12-28T01:00:00Z",
+              "live_bytes": "9216",
+              "pinned_bytes": "0",
+              "immutable_tag_bytes": "0",
+              "unpinned_bytes": "9216",
+              "unreferenced_bytes": "0",
+              "estimated_reclaimable_bytes": "5120",
+              "pinned_digests": "0",
+              "protected_tags": "0",
+              "retention_policy": {
+                "factory_id": "fac_01",
+                "image_repo_id": "repo_01",
+                "source": "RETENTION_POLICY_SOURCE_CUSTOM",
+                "custom_rule": {
+                  "keep_last_tags": 1,
+                  "max_age_days": 30
+                },
+                "effective_rule": {
+                  "keep_last_tags": 1,
+                  "max_age_days": 30
+                },
+                "fort_default": {},
+                "revision": "2",
+                "fort_default_revision": "1",
+                "updated_at": "2026-12-28T01:00:00Z"
+              }
+            }
+          },
+          {
+            "grants": [
+              "factory:registry:admin"
+            ],
+            "type": "workfort.factory.v1.RepositoryStorage",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "as_of": "2026-12-28T01:00:00Z",
+              "live_bytes": "9216",
+              "pinned_bytes": "0",
+              "immutable_tag_bytes": "0",
+              "unpinned_bytes": "9216",
+              "unreferenced_bytes": "0",
+              "estimated_reclaimable_bytes": "5120",
+              "pinned_digests": "0",
+              "protected_tags": "0",
+              "retention_policy": {
+                "factory_id": "fac_01",
+                "image_repo_id": "repo_01",
+                "source": "RETENTION_POLICY_SOURCE_CUSTOM",
+                "custom_rule": {
+                  "keep_last_tags": 1,
+                  "max_age_days": 30
+                },
+                "effective_rule": {
+                  "keep_last_tags": 1,
+                  "max_age_days": 30
+                },
+                "fort_default": {},
+                "revision": "2",
+                "fort_default_revision": "1",
+                "updated_at": "2026-12-28T01:00:00Z"
+              }
+            }
+          },
+          {
+            "grants": [
+              "repository:registry:admin"
+            ],
+            "type": "workfort.factory.v1.PreviewRetentionResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "as_of": "2026-12-28T00:00:00Z",
+              "cutoff": "2026-11-28T00:00:00Z",
+              "expires_at": "2026-12-28T00:15:00Z",
+              "effective_rule": {
+                "keep_last_tags": 1,
+                "max_age_days": 30
+              },
+              "total_tags": "1",
+              "total_manifests": "1",
+              "manifest_bytes": "1024",
+              "tags": [
+                {
+                  "tag": "b1",
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "updated_at": "2026-10-01T00:00:00Z"
+                }
+              ],
+              "manifests": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "media_type": "application/vnd.oci.image.manifest.v1+json",
+                  "size_bytes": "1024"
+                }
+              ],
+              "preview_token": "pvw_h"
+            }
+          },
+          {
+            "grants": [
+              "repository:registry:admin"
+            ],
+            "type": "workfort.factory.v1.ApplyRetentionResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "deleted_tags": "1",
+              "deleted_manifests": "1",
+              "deleted_manifest_bytes": "1024"
+            }
+          },
+          {
+            "grants": [
+              "repository:registry:admin",
+              "factory:registry:gc"
+            ],
+            "type": "workfort.factory.v1.PreviewRetentionResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "as_of": "2026-12-28T00:00:00Z",
+              "cutoff": "2026-11-28T00:00:00Z",
+              "expires_at": "2026-12-28T00:15:00Z",
+              "effective_rule": {
+                "keep_last_tags": 1,
+                "max_age_days": 30
+              },
+              "total_tags": "1",
+              "total_manifests": "1",
+              "manifest_bytes": "1024",
+              "estimated_reclaimable_bytes": "5120",
+              "tags": [
+                {
+                  "tag": "b1",
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "updated_at": "2026-10-01T00:00:00Z"
+                }
+              ],
+              "manifests": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "media_type": "application/vnd.oci.image.manifest.v1+json",
+                  "size_bytes": "1024"
+                }
+              ],
+              "preview_token": "pvw_h"
+            }
+          },
+          {
+            "grants": [
+              "repository:registry:admin",
+              "factory:registry:gc"
+            ],
+            "type": "workfort.factory.v1.ApplyRetentionResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "deleted_tags": "1",
+              "deleted_manifests": "1",
+              "deleted_manifest_bytes": "1024",
+              "queued_gc_blobs": "1",
+              "queued_gc_blob_bytes": "4096"
+            }
+          },
+          {
+            "grants": [
+              "factory:registry:admin"
+            ],
+            "type": "workfort.factory.v1.PreviewRetentionResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "as_of": "2026-12-28T00:00:00Z",
+              "cutoff": "2026-11-28T00:00:00Z",
+              "expires_at": "2026-12-28T00:15:00Z",
+              "effective_rule": {
+                "keep_last_tags": 1,
+                "max_age_days": 30
+              },
+              "total_tags": "1",
+              "total_manifests": "1",
+              "manifest_bytes": "1024",
+              "estimated_reclaimable_bytes": "5120",
+              "tags": [
+                {
+                  "tag": "b1",
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "updated_at": "2026-10-01T00:00:00Z"
+                }
+              ],
+              "manifests": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "media_type": "application/vnd.oci.image.manifest.v1+json",
+                  "size_bytes": "1024"
+                }
+              ],
+              "preview_token": "pvw_h"
+            }
+          },
+          {
+            "grants": [
+              "factory:registry:admin"
+            ],
+            "type": "workfort.factory.v1.ApplyRetentionResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "deleted_tags": "1",
+              "deleted_manifests": "1",
+              "deleted_manifest_bytes": "1024",
+              "queued_gc_blobs": "1",
+              "queued_gc_blob_bytes": "4096"
+            }
+          }
+        ]
+      },
+      {
+        "id": "all-hidden",
+        "title": "Another repository refers to every blob: a known 0, for those who may know",
+        "referenced_elsewhere": [
+          "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        ],
+        "answers": [
+          {
+            "grants": [
+              "repository:registry:read"
+            ],
+            "type": "workfort.factory.v1.RepositoryStorage",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "as_of": "2026-12-28T01:00:00Z",
+              "live_bytes": "9216",
+              "pinned_bytes": "0",
+              "immutable_tag_bytes": "0",
+              "unpinned_bytes": "9216",
+              "unreferenced_bytes": "0",
+              "pinned_digests": "0",
+              "protected_tags": "0",
+              "retention_policy": {
+                "factory_id": "fac_01",
+                "image_repo_id": "repo_01",
+                "source": "RETENTION_POLICY_SOURCE_CUSTOM",
+                "custom_rule": {
+                  "keep_last_tags": 1,
+                  "max_age_days": 30
+                },
+                "effective_rule": {
+                  "keep_last_tags": 1,
+                  "max_age_days": 30
+                },
+                "fort_default": {},
+                "revision": "2",
+                "fort_default_revision": "1",
+                "updated_at": "2026-12-28T01:00:00Z"
+              }
+            }
+          },
+          {
+            "grants": [
+              "repository:registry:read",
+              "factory:registry:gc"
+            ],
+            "type": "workfort.factory.v1.RepositoryStorage",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "as_of": "2026-12-28T01:00:00Z",
+              "live_bytes": "9216",
+              "pinned_bytes": "0",
+              "immutable_tag_bytes": "0",
+              "unpinned_bytes": "9216",
+              "unreferenced_bytes": "0",
+              "pinned_digests": "0",
+              "protected_tags": "0",
+              "retention_policy": {
+                "factory_id": "fac_01",
+                "image_repo_id": "repo_01",
+                "source": "RETENTION_POLICY_SOURCE_CUSTOM",
+                "custom_rule": {
+                  "keep_last_tags": 1,
+                  "max_age_days": 30
+                },
+                "effective_rule": {
+                  "keep_last_tags": 1,
+                  "max_age_days": 30
+                },
+                "fort_default": {},
+                "revision": "2",
+                "fort_default_revision": "1",
+                "updated_at": "2026-12-28T01:00:00Z"
+              }
+            }
+          },
+          {
+            "grants": [
+              "repository:registry:admin"
+            ],
+            "type": "workfort.factory.v1.RepositoryStorage",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "as_of": "2026-12-28T01:00:00Z",
+              "live_bytes": "9216",
+              "pinned_bytes": "0",
+              "immutable_tag_bytes": "0",
+              "unpinned_bytes": "9216",
+              "unreferenced_bytes": "0",
+              "pinned_digests": "0",
+              "protected_tags": "0",
+              "retention_policy": {
+                "factory_id": "fac_01",
+                "image_repo_id": "repo_01",
+                "source": "RETENTION_POLICY_SOURCE_CUSTOM",
+                "custom_rule": {
+                  "keep_last_tags": 1,
+                  "max_age_days": 30
+                },
+                "effective_rule": {
+                  "keep_last_tags": 1,
+                  "max_age_days": 30
+                },
+                "fort_default": {},
+                "revision": "2",
+                "fort_default_revision": "1",
+                "updated_at": "2026-12-28T01:00:00Z"
+              }
+            }
+          },
+          {
+            "grants": [
+              "repository:registry:admin",
+              "factory:registry:gc"
+            ],
+            "type": "workfort.factory.v1.RepositoryStorage",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "as_of": "2026-12-28T01:00:00Z",
+              "live_bytes": "9216",
+              "pinned_bytes": "0",
+              "immutable_tag_bytes": "0",
+              "unpinned_bytes": "9216",
+              "unreferenced_bytes": "0",
+              "estimated_reclaimable_bytes": "1024",
+              "pinned_digests": "0",
+              "protected_tags": "0",
+              "retention_policy": {
+                "factory_id": "fac_01",
+                "image_repo_id": "repo_01",
+                "source": "RETENTION_POLICY_SOURCE_CUSTOM",
+                "custom_rule": {
+                  "keep_last_tags": 1,
+                  "max_age_days": 30
+                },
+                "effective_rule": {
+                  "keep_last_tags": 1,
+                  "max_age_days": 30
+                },
+                "fort_default": {},
+                "revision": "2",
+                "fort_default_revision": "1",
+                "updated_at": "2026-12-28T01:00:00Z"
+              }
+            }
+          },
+          {
+            "grants": [
+              "factory:registry:admin"
+            ],
+            "type": "workfort.factory.v1.RepositoryStorage",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "as_of": "2026-12-28T01:00:00Z",
+              "live_bytes": "9216",
+              "pinned_bytes": "0",
+              "immutable_tag_bytes": "0",
+              "unpinned_bytes": "9216",
+              "unreferenced_bytes": "0",
+              "estimated_reclaimable_bytes": "1024",
+              "pinned_digests": "0",
+              "protected_tags": "0",
+              "retention_policy": {
+                "factory_id": "fac_01",
+                "image_repo_id": "repo_01",
+                "source": "RETENTION_POLICY_SOURCE_CUSTOM",
+                "custom_rule": {
+                  "keep_last_tags": 1,
+                  "max_age_days": 30
+                },
+                "effective_rule": {
+                  "keep_last_tags": 1,
+                  "max_age_days": 30
+                },
+                "fort_default": {},
+                "revision": "2",
+                "fort_default_revision": "1",
+                "updated_at": "2026-12-28T01:00:00Z"
+              }
+            }
+          },
+          {
+            "grants": [
+              "repository:registry:admin"
+            ],
+            "type": "workfort.factory.v1.PreviewRetentionResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "as_of": "2026-12-28T00:00:00Z",
+              "cutoff": "2026-11-28T00:00:00Z",
+              "expires_at": "2026-12-28T00:15:00Z",
+              "effective_rule": {
+                "keep_last_tags": 1,
+                "max_age_days": 30
+              },
+              "total_tags": "1",
+              "total_manifests": "1",
+              "manifest_bytes": "1024",
+              "tags": [
+                {
+                  "tag": "b1",
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "updated_at": "2026-10-01T00:00:00Z"
+                }
+              ],
+              "manifests": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "media_type": "application/vnd.oci.image.manifest.v1+json",
+                  "size_bytes": "1024"
+                }
+              ],
+              "preview_token": "pvw_h"
+            }
+          },
+          {
+            "grants": [
+              "repository:registry:admin"
+            ],
+            "type": "workfort.factory.v1.ApplyRetentionResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "deleted_tags": "1",
+              "deleted_manifests": "1",
+              "deleted_manifest_bytes": "1024"
+            }
+          },
+          {
+            "grants": [
+              "repository:registry:admin",
+              "factory:registry:gc"
+            ],
+            "type": "workfort.factory.v1.PreviewRetentionResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "as_of": "2026-12-28T00:00:00Z",
+              "cutoff": "2026-11-28T00:00:00Z",
+              "expires_at": "2026-12-28T00:15:00Z",
+              "effective_rule": {
+                "keep_last_tags": 1,
+                "max_age_days": 30
+              },
+              "total_tags": "1",
+              "total_manifests": "1",
+              "manifest_bytes": "1024",
+              "estimated_reclaimable_bytes": "1024",
+              "tags": [
+                {
+                  "tag": "b1",
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "updated_at": "2026-10-01T00:00:00Z"
+                }
+              ],
+              "manifests": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "media_type": "application/vnd.oci.image.manifest.v1+json",
+                  "size_bytes": "1024"
+                }
+              ],
+              "preview_token": "pvw_h"
+            }
+          },
+          {
+            "grants": [
+              "repository:registry:admin",
+              "factory:registry:gc"
+            ],
+            "type": "workfort.factory.v1.ApplyRetentionResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "deleted_tags": "1",
+              "deleted_manifests": "1",
+              "deleted_manifest_bytes": "1024",
+              "queued_gc_blobs": "0",
+              "queued_gc_blob_bytes": "0"
+            }
+          },
+          {
+            "grants": [
+              "factory:registry:admin"
+            ],
+            "type": "workfort.factory.v1.PreviewRetentionResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "as_of": "2026-12-28T00:00:00Z",
+              "cutoff": "2026-11-28T00:00:00Z",
+              "expires_at": "2026-12-28T00:15:00Z",
+              "effective_rule": {
+                "keep_last_tags": 1,
+                "max_age_days": 30
+              },
+              "total_tags": "1",
+              "total_manifests": "1",
+              "manifest_bytes": "1024",
+              "estimated_reclaimable_bytes": "1024",
+              "tags": [
+                {
+                  "tag": "b1",
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "updated_at": "2026-10-01T00:00:00Z"
+                }
+              ],
+              "manifests": [
+                {
+                  "digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+                  "media_type": "application/vnd.oci.image.manifest.v1+json",
+                  "size_bytes": "1024"
+                }
+              ],
+              "preview_token": "pvw_h"
+            }
+          },
+          {
+            "grants": [
+              "factory:registry:admin"
+            ],
+            "type": "workfort.factory.v1.ApplyRetentionResponse",
+            "body": {
+              "factory_id": "fac_01",
+              "image_repo_id": "repo_01",
+              "deleted_tags": "1",
+              "deleted_manifests": "1",
+              "deleted_manifest_bytes": "1024",
+              "queued_gc_blobs": "0",
+              "queued_gc_blob_bytes": "0"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
