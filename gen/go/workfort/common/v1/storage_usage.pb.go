@@ -162,10 +162,12 @@ type StorageUsage struct {
 	// Required. When the counts were true; the oldest time if they differ. It is
 	// not the time of the answer.
 	AsOf *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=as_of,json=asOf,proto3" json:"as_of,omitempty"`
-	// Whether a count in this answer is missing or may be wrong, except for one
-	// that StorageTotals allows to be absent. Counts that are there are still
-	// shown, marked as incomplete. For a caller without fort_totals it is judged
-	// only by the buckets that the caller may read.
+	// Whether a count in this answer is missing or may be wrong. Counts that may
+	// be absent in a complete answer, as their fields say, don't make it true by
+	// being absent; false therefore doesn't mean that every count is known.
+	// Counts that are there are still shown, marked as incomplete. For a caller
+	// without fort_totals it is judged only by the buckets that the caller may
+	// read.
 	Incomplete bool `protobuf:"varint,3,opt,name=incomplete,proto3" json:"incomplete,omitempty"`
 	// Never set when `incomplete` is false.
 	IncompleteReason StorageIncompleteReason `protobuf:"varint,4,opt,name=incomplete_reason,json=incompleteReason,proto3,enum=workfort.common.v1.StorageIncompleteReason" json:"incomplete_reason,omitempty"`
@@ -178,12 +180,17 @@ type StorageUsage struct {
 	// Live bytes of the distinct objects in all buckets that the caller may read,
 	// on all pages and of every kind, each object once. Depends on the caller:
 	// never use it for quota or billing.
+	//
+	// May be absent in a complete answer, also when there are buckets and when
+	// fort_totals.live_bytes is known: a service may not have this sum. It is then
+	// unknown, and readers show none; they don't add rows up or use fort_totals
+	// instead. Its absence never depends on buckets that were left out.
 	VisibleLiveBytes *int64 `protobuf:"varint,7,opt,name=visible_live_bytes,json=visibleLiveBytes,proto3,oneof" json:"visible_live_bytes,omitempty"`
 	// Buckets that the caller may read, largest live_bytes first, unknown ones
 	// last, then by kind and id. Each kind and id once.
 	//
 	// Buckets can share objects, so their counts can overlap. Never add rows up:
-	// the sums are visible_live_bytes and fort_totals.
+	// the only sums are visible_live_bytes, when sent, and fort_totals.
 	Buckets []*StorageBucket `protobuf:"bytes,8,rep,name=buckets,proto3" json:"buckets,omitempty"`
 	// Empty on the last page.
 	NextPageToken string `protobuf:"bytes,9,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
@@ -384,8 +391,9 @@ type StorageBucket struct {
 	// The part of live_bytes that cleaning up this resource alone could probably
 	// make unreferenced; objects still referred to from anywhere else don't count.
 	// Never more than live_bytes. Sent only to callers who may clean the resource
-	// up, since it can show that something else refers to its objects. May be
-	// absent in a complete answer.
+	// up and may also learn the effect of references from buckets that they can't
+	// read; see "Who sees what". Never absent because a hidden reference exists.
+	// May be absent in a complete answer.
 	EstimatedReclaimableBytes *int64 `protobuf:"varint,5,opt,name=estimated_reclaimable_bytes,json=estimatedReclaimableBytes,proto3,oneof" json:"estimated_reclaimable_bytes,omitempty"`
 	unknownFields             protoimpl.UnknownFields
 	sizeCache                 protoimpl.SizeCache

@@ -3,9 +3,9 @@ package wire_test
 import (
 	"cmp"
 	"encoding/json"
+	"math/big"
 	"os"
 	"slices"
-	"strconv"
 	"testing"
 	"time"
 
@@ -19,9 +19,10 @@ import (
 const storageUsageType = "workfort.common.v1.StorageUsage"
 
 type storageCaller struct {
-	ReadTotals bool     `json:"read_totals"`
-	Read       []string `json:"read"`
-	Clean      []string `json:"clean"`
+	ReadTotals          bool     `json:"read_totals"`
+	SeeReferenceEffects bool     `json:"see_reference_effects"`
+	Read                []string `json:"read"`
+	Clean               []string `json:"clean"`
 }
 
 type storageStore struct {
@@ -46,9 +47,10 @@ type storageVectors struct {
 		Body  json.RawMessage `json:"body"`
 	} `json:"reports"`
 	Views struct {
-		Store storageStore `json:"store"`
-		Cases []struct {
+		Stores map[string]storageStore `json:"stores"`
+		Cases  []struct {
 			ID     string          `json:"id"`
+			Stores []string        `json:"stores"`
 			Caller storageCaller   `json:"caller"`
 			Body   json.RawMessage `json:"body"`
 		} `json:"cases"`
@@ -59,8 +61,7 @@ type storageVectors struct {
 			Service string           `json:"service"`
 			Body    *json.RawMessage `json:"body"`
 		} `json:"answers"`
-		LiveBytes          *string  `json:"live_bytes"`
-		IncompleteServices []string `json:"incomplete_services"`
+		Sums map[string]storageSum `json:"sums"`
 	} `json:"rollups"`
 }
 
@@ -147,7 +148,8 @@ func storageView(s storageStore, c storageCaller) *commonv1.StorageUsage {
 			}
 		}
 		row := &commonv1.StorageBucket{Kind: b.Kind, Id: b.ID, Name: b.Name, LiveBytes: &used}
-		if slices.Contains(c.Clean, b.ID) {
+		// Only permissions decide: never whether another bucket has a reference.
+		if c.SeeReferenceEffects && slices.Contains(c.Clean, b.ID) {
 			row.EstimatedReclaimableBytes = &reclaimable
 		}
 		u.Buckets = append(u.Buckets, row)
@@ -178,50 +180,81 @@ func TestStorageUsageViews(t *testing.T) {
 			if !validStorageUsage(want) {
 				t.Error("invalid body")
 			}
-			if got := storageView(views.Store, v.Caller); !proto.Equal(got, want) {
-				t.Errorf("got %v\nwant %v", got, want)
+			if len(v.Stores) == 0 {
+				t.Fatal("no stores")
+			}
+			for _, name := range v.Stores {
+				store, ok := views.Stores[name]
+				if !ok {
+					t.Fatalf("no store %q", name)
+				}
+				if got := storageView(store, v.Caller); !proto.Equal(got, want) {
+					t.Errorf("store %s: got %v\nwant %v", name, got, want)
+				}
 			}
 		})
 	}
+}
+
+// storageMetrics are the counts of StorageTotals, each with a sum of its own.
+var storageMetrics = map[string]func(*commonv1.StorageTotals) *int64{
+	"live_bytes":                  func(s *commonv1.StorageTotals) *int64 { return s.LiveBytes },
+	"estimated_reclaimable_bytes": func(s *commonv1.StorageTotals) *int64 { return s.EstimatedReclaimableBytes },
+	"pending_gc_bytes":            func(s *commonv1.StorageTotals) *int64 { return s.PendingGcBytes },
+	"locked_backup_bytes":         func(s *commonv1.StorageTotals) *int64 { return s.LockedBackupBytes },
 }
 
 func TestStorageUsageRollups(t *testing.T) {
 	for _, v := range loadStorageVectors(t).Rollups {
 		t.Run(v.ID, func(t *testing.T) {
-			var sum *int64
-			incomplete := []string{}
-			for _, a := range v.Answers {
-				u := &commonv1.StorageUsage{}
-				if a.Body != nil {
-					u = decodeStrict(t, storageUsageType, *a.Body).(*commonv1.StorageUsage)
-				}
-				ok := validStorageUsage(u) && u.GetService() == a.Service
-				if ok && u.GetFortTotals() != nil && u.GetFortTotals().LiveBytes != nil {
-					sum = proto.Int64(u.GetFortTotals().GetLiveBytes() + deref(sum))
-				}
-				if !ok || u.GetIncomplete() || u.GetFortTotalsWithheld() {
-					incomplete = append(incomplete, a.Service)
-				}
+			if len(v.Sums) != len(storageMetrics) {
+				t.Errorf("%d sums, want %d", len(v.Sums), len(storageMetrics))
 			}
-			var got string
-			if sum != nil {
-				got = strconv.FormatInt(*sum, 10)
-			}
-			if (sum == nil) != (v.LiveBytes == nil) || (sum != nil && got != *v.LiveBytes) {
-				t.Errorf("live bytes %q, want %v", got, v.LiveBytes)
-			}
-			if !slices.Equal(incomplete, v.IncompleteServices) {
-				t.Errorf("incomplete %v, want %v", incomplete, v.IncompleteServices)
+			for metric, count := range storageMetrics {
+				var sum *big.Int // the sum of valid counts can be above int64
+				incomplete := []string{}
+				for _, a := range v.Answers {
+					u := &commonv1.StorageUsage{}
+					if a.Body != nil {
+						u = decodeStrict(t, storageUsageType, *a.Body).(*commonv1.StorageUsage)
+					}
+					var n *int64
+					if validStorageUsage(u) && u.GetService() == a.Service && u.GetFortTotals() != nil {
+						n = count(u.GetFortTotals())
+					}
+					if n != nil {
+						if sum == nil {
+							sum = new(big.Int)
+						}
+						sum.Add(sum, big.NewInt(*n))
+					}
+					if n == nil || u.GetIncomplete() {
+						incomplete = append(incomplete, a.Service)
+					}
+				}
+				want := v.Sums[metric]
+				if (sum == nil) != (want.Bytes == nil) || (sum != nil && sum.String() != *want.Bytes) {
+					t.Errorf("%s: sum %v, want %v", metric, sum, want)
+				}
+				if !slices.Equal(incomplete, want.IncompleteServices) {
+					t.Errorf("%s: incomplete %v, want %v", metric, incomplete, want.IncompleteServices)
+				}
 			}
 		})
 	}
 }
 
-func deref(n *int64) int64 {
-	if n == nil {
-		return 0
+// storageSum is the Fort's sum of one count.
+type storageSum struct {
+	Bytes              *string  `json:"bytes"`
+	IncompleteServices []string `json:"incomplete_services"`
+}
+
+func (s storageSum) String() string {
+	if s.Bytes == nil {
+		return "unknown"
 	}
-	return *n
+	return *s.Bytes
 }
 
 // A reason from a newer service must not make its report unreadable.

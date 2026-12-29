@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Contract vectors for GET /v1/storage/usage. See proto/workfort/common/v1/storage_usage.proto. In `reports`, `valid` is whether a reader accepts `body`. In `views`, `body` is the answer to `caller` when the service owns `store`: `buckets` of an object are the IDs that refer to it, `read` and `clean` the IDs that the caller may read and clean up, and `read_totals` the permission for Fort-wide totals; without pins or holds, cleaning a bucket up drops all its references. This service doesn't know its reclaimable and backup totals. In `rollups`, `answers` has the body of each expected service, null when there was none; `live_bytes` is the Fort's sum (null: unknown) and `incomplete_services` the services Scope names.",
+  "description": "Contract vectors for GET /v1/storage/usage. See proto/workfort/common/v1/storage_usage.proto. In `reports`, `valid` is whether a reader accepts `body`. In `views`, `body` is the answer to `caller` from a service that owns any one of the case's `stores`: a case with two stores needs the same answer from both. `buckets` of an object are the IDs that refer to it, `read` and `clean` the IDs that the caller may read and clean up, `read_totals` the permission for Fort-wide totals and `see_reference_effects` the permission to learn the effect of references from buckets that the caller can't read; without pins or holds, cleaning a bucket up drops all its references. The stores differ only in whether r2 also refers to the object of 40 bytes. This service doesn't know its reclaimable and backup totals. In `rollups`, `answers` has the body of each expected service, null when there was none; `sums` has, for each count, the Fort's sum of the known counts in `bytes` (null: unknown; it can be above int64) and in `incomplete_services` the services Scope names as missing from it.",
   "reports": [
     {
       "id": "complete",
@@ -154,6 +154,42 @@
             "kind": "repo",
             "id": "p1",
             "live_bytes": "1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "visible-live-unknown",
+      "title": "visible_live_bytes may be unknown in a complete answer with rows",
+      "valid": true,
+      "body": {
+        "service": "nexus",
+        "as_of": "2026-12-29T04:00:00Z",
+        "fort_totals": {
+          "live_bytes": "10"
+        },
+        "buckets": [
+          {
+            "kind": "project",
+            "id": "p1",
+            "live_bytes": "7"
+          }
+        ]
+      }
+    },
+    {
+      "id": "visible-live-unknown-withheld",
+      "title": "The same without the permission for totals",
+      "valid": true,
+      "body": {
+        "service": "nexus",
+        "as_of": "2026-12-29T04:00:00Z",
+        "fort_totals_withheld": true,
+        "buckets": [
+          {
+            "kind": "project",
+            "id": "p1",
+            "live_bytes": "7"
           }
         ]
       }
@@ -387,66 +423,126 @@
     }
   ],
   "views": {
-    "store": {
-      "as_of": "2026-12-29T04:00:00Z",
-      "service": "factory",
-      "pending_gc_bytes": 15,
-      "buckets": [
-        {
-          "kind": "repo",
-          "id": "r1",
-          "name": "web"
-        },
-        {
-          "kind": "repo",
-          "id": "r2",
-          "name": "secret-project"
-        },
-        {
-          "kind": "repo",
-          "id": "r3",
-          "name": "tools"
-        }
-      ],
-      "objects": [
-        {
-          "bytes": 100,
-          "buckets": [
-            "r1"
-          ]
-        },
-        {
-          "bytes": 40,
-          "buckets": [
-            "r1",
-            "r2"
-          ]
-        },
-        {
-          "bytes": 500,
-          "buckets": [
-            "r2"
-          ]
-        },
-        {
-          "bytes": 30,
-          "buckets": [
-            "r1",
-            "r3"
-          ]
-        },
-        {
-          "bytes": 20,
-          "buckets": [
-            "r3"
-          ]
-        }
-      ]
+    "stores": {
+      "shared": {
+        "as_of": "2026-12-29T04:00:00Z",
+        "service": "factory",
+        "pending_gc_bytes": 15,
+        "buckets": [
+          {
+            "kind": "repo",
+            "id": "r1",
+            "name": "web"
+          },
+          {
+            "kind": "repo",
+            "id": "r2",
+            "name": "secret-project"
+          },
+          {
+            "kind": "repo",
+            "id": "r3",
+            "name": "tools"
+          }
+        ],
+        "objects": [
+          {
+            "bytes": 100,
+            "buckets": [
+              "r1"
+            ]
+          },
+          {
+            "bytes": 40,
+            "buckets": [
+              "r1",
+              "r2"
+            ]
+          },
+          {
+            "bytes": 500,
+            "buckets": [
+              "r2"
+            ]
+          },
+          {
+            "bytes": 30,
+            "buckets": [
+              "r1",
+              "r3"
+            ]
+          },
+          {
+            "bytes": 20,
+            "buckets": [
+              "r3"
+            ]
+          }
+        ]
+      },
+      "unshared": {
+        "as_of": "2026-12-29T04:00:00Z",
+        "service": "factory",
+        "pending_gc_bytes": 15,
+        "buckets": [
+          {
+            "kind": "repo",
+            "id": "r1",
+            "name": "web"
+          },
+          {
+            "kind": "repo",
+            "id": "r2",
+            "name": "secret-project"
+          },
+          {
+            "kind": "repo",
+            "id": "r3",
+            "name": "tools"
+          }
+        ],
+        "objects": [
+          {
+            "bytes": 100,
+            "buckets": [
+              "r1"
+            ]
+          },
+          {
+            "bytes": 40,
+            "buckets": [
+              "r1"
+            ]
+          },
+          {
+            "bytes": 500,
+            "buckets": [
+              "r2"
+            ]
+          },
+          {
+            "bytes": 30,
+            "buckets": [
+              "r1",
+              "r3"
+            ]
+          },
+          {
+            "bytes": 20,
+            "buckets": [
+              "r3"
+            ]
+          }
+        ]
+      }
     },
     "cases": [
       {
         "id": "admin",
         "title": "Totals and every bucket; rows overlap, the sums don't",
+        "stores": [
+          "shared"
+        ],
         "caller": {
           "read_totals": true,
           "read": [
@@ -456,7 +552,8 @@
           ],
           "clean": [
             "r2"
-          ]
+          ],
+          "see_reference_effects": true
         },
         "body": {
           "service": "factory",
@@ -492,10 +589,15 @@
       {
         "id": "billing",
         "title": "Totals without access to any bucket: the same totals",
+        "stores": [
+          "shared",
+          "unshared"
+        ],
         "caller": {
           "read_totals": true,
           "read": [],
-          "clean": []
+          "clean": [],
+          "see_reference_effects": false
         },
         "body": {
           "service": "factory",
@@ -510,13 +612,18 @@
       {
         "id": "member",
         "title": "A private repo leaves no trace, also where it shares an object",
+        "stores": [
+          "shared",
+          "unshared"
+        ],
         "caller": {
           "read_totals": false,
           "read": [
             "r1",
             "r3"
           ],
-          "clean": []
+          "clean": [],
+          "see_reference_effects": false
         },
         "body": {
           "service": "factory",
@@ -541,7 +648,11 @@
       },
       {
         "id": "maintainer",
-        "title": "Shared objects aren't reclaimable",
+        "title": "Cleanup permission alone gives no estimate, with or without a hidden reference",
+        "stores": [
+          "shared",
+          "unshared"
+        ],
         "caller": {
           "read_totals": false,
           "read": [
@@ -549,7 +660,39 @@
           ],
           "clean": [
             "r1"
+          ],
+          "see_reference_effects": false
+        },
+        "body": {
+          "service": "factory",
+          "as_of": "2026-12-29T04:00:00Z",
+          "fort_totals_withheld": true,
+          "visible_live_bytes": "170",
+          "buckets": [
+            {
+              "kind": "repo",
+              "id": "r1",
+              "name": "web",
+              "live_bytes": "170"
+            }
           ]
+        }
+      },
+      {
+        "id": "operator-shared",
+        "title": "With both permissions: the shared objects aren't reclaimable",
+        "stores": [
+          "shared"
+        ],
+        "caller": {
+          "read_totals": false,
+          "read": [
+            "r1"
+          ],
+          "clean": [
+            "r1"
+          ],
+          "see_reference_effects": true
         },
         "body": {
           "service": "factory",
@@ -568,12 +711,49 @@
         }
       },
       {
+        "id": "operator-unshared",
+        "title": "The same caller without the reference from r2",
+        "stores": [
+          "unshared"
+        ],
+        "caller": {
+          "read_totals": false,
+          "read": [
+            "r1"
+          ],
+          "clean": [
+            "r1"
+          ],
+          "see_reference_effects": true
+        },
+        "body": {
+          "service": "factory",
+          "as_of": "2026-12-29T04:00:00Z",
+          "fort_totals_withheld": true,
+          "visible_live_bytes": "170",
+          "buckets": [
+            {
+              "kind": "repo",
+              "id": "r1",
+              "name": "web",
+              "live_bytes": "170",
+              "estimated_reclaimable_bytes": "140"
+            }
+          ]
+        }
+      },
+      {
         "id": "guest",
         "title": "Nothing to see is a known zero of what is visible",
+        "stores": [
+          "shared",
+          "unshared"
+        ],
         "caller": {
           "read_totals": false,
           "read": [],
-          "clean": []
+          "clean": [],
+          "see_reference_effects": false
         },
         "body": {
           "service": "factory",
@@ -612,8 +792,30 @@
           }
         }
       ],
-      "live_bytes": "210",
-      "incomplete_services": []
+      "sums": {
+        "live_bytes": {
+          "bytes": "210",
+          "incomplete_services": []
+        },
+        "estimated_reclaimable_bytes": {
+          "bytes": null,
+          "incomplete_services": [
+            "flow",
+            "nexus"
+          ]
+        },
+        "pending_gc_bytes": {
+          "bytes": "1",
+          "incomplete_services": []
+        },
+        "locked_backup_bytes": {
+          "bytes": null,
+          "incomplete_services": [
+            "flow",
+            "nexus"
+          ]
+        }
+      }
     },
     {
       "id": "unreachable",
@@ -635,10 +837,34 @@
           "body": null
         }
       ],
-      "live_bytes": "10",
-      "incomplete_services": [
-        "nexus"
-      ]
+      "sums": {
+        "live_bytes": {
+          "bytes": "10",
+          "incomplete_services": [
+            "nexus"
+          ]
+        },
+        "estimated_reclaimable_bytes": {
+          "bytes": null,
+          "incomplete_services": [
+            "flow",
+            "nexus"
+          ]
+        },
+        "pending_gc_bytes": {
+          "bytes": "1",
+          "incomplete_services": [
+            "nexus"
+          ]
+        },
+        "locked_backup_bytes": {
+          "bytes": null,
+          "incomplete_services": [
+            "flow",
+            "nexus"
+          ]
+        }
+      }
     },
     {
       "id": "incomplete",
@@ -668,10 +894,34 @@
           }
         }
       ],
-      "live_bytes": "160",
-      "incomplete_services": [
-        "nexus"
-      ]
+      "sums": {
+        "live_bytes": {
+          "bytes": "160",
+          "incomplete_services": [
+            "nexus"
+          ]
+        },
+        "estimated_reclaimable_bytes": {
+          "bytes": null,
+          "incomplete_services": [
+            "flow",
+            "nexus"
+          ]
+        },
+        "pending_gc_bytes": {
+          "bytes": "1",
+          "incomplete_services": [
+            "nexus"
+          ]
+        },
+        "locked_backup_bytes": {
+          "bytes": null,
+          "incomplete_services": [
+            "flow",
+            "nexus"
+          ]
+        }
+      }
     },
     {
       "id": "withheld",
@@ -698,10 +948,34 @@
           }
         }
       ],
-      "live_bytes": "10",
-      "incomplete_services": [
-        "nexus"
-      ]
+      "sums": {
+        "live_bytes": {
+          "bytes": "10",
+          "incomplete_services": [
+            "nexus"
+          ]
+        },
+        "estimated_reclaimable_bytes": {
+          "bytes": null,
+          "incomplete_services": [
+            "flow",
+            "nexus"
+          ]
+        },
+        "pending_gc_bytes": {
+          "bytes": "1",
+          "incomplete_services": [
+            "nexus"
+          ]
+        },
+        "locked_backup_bytes": {
+          "bytes": null,
+          "incomplete_services": [
+            "flow",
+            "nexus"
+          ]
+        }
+      }
     },
     {
       "id": "invalid",
@@ -729,10 +1003,34 @@
           }
         }
       ],
-      "live_bytes": "10",
-      "incomplete_services": [
-        "nexus"
-      ]
+      "sums": {
+        "live_bytes": {
+          "bytes": "10",
+          "incomplete_services": [
+            "nexus"
+          ]
+        },
+        "estimated_reclaimable_bytes": {
+          "bytes": null,
+          "incomplete_services": [
+            "flow",
+            "nexus"
+          ]
+        },
+        "pending_gc_bytes": {
+          "bytes": "1",
+          "incomplete_services": [
+            "nexus"
+          ]
+        },
+        "locked_backup_bytes": {
+          "bytes": null,
+          "incomplete_services": [
+            "flow",
+            "nexus"
+          ]
+        }
+      }
     },
     {
       "id": "wrong-service",
@@ -760,10 +1058,34 @@
           }
         }
       ],
-      "live_bytes": "10",
-      "incomplete_services": [
-        "nexus"
-      ]
+      "sums": {
+        "live_bytes": {
+          "bytes": "10",
+          "incomplete_services": [
+            "nexus"
+          ]
+        },
+        "estimated_reclaimable_bytes": {
+          "bytes": null,
+          "incomplete_services": [
+            "flow",
+            "nexus"
+          ]
+        },
+        "pending_gc_bytes": {
+          "bytes": "1",
+          "incomplete_services": [
+            "nexus"
+          ]
+        },
+        "locked_backup_bytes": {
+          "bytes": null,
+          "incomplete_services": [
+            "flow",
+            "nexus"
+          ]
+        }
+      }
     },
     {
       "id": "nothing-known",
@@ -778,11 +1100,36 @@
           "body": null
         }
       ],
-      "live_bytes": null,
-      "incomplete_services": [
-        "flow",
-        "nexus"
-      ]
+      "sums": {
+        "live_bytes": {
+          "bytes": null,
+          "incomplete_services": [
+            "flow",
+            "nexus"
+          ]
+        },
+        "estimated_reclaimable_bytes": {
+          "bytes": null,
+          "incomplete_services": [
+            "flow",
+            "nexus"
+          ]
+        },
+        "pending_gc_bytes": {
+          "bytes": null,
+          "incomplete_services": [
+            "flow",
+            "nexus"
+          ]
+        },
+        "locked_backup_bytes": {
+          "bytes": null,
+          "incomplete_services": [
+            "flow",
+            "nexus"
+          ]
+        }
+      }
     },
     {
       "id": "zero",
@@ -799,8 +1146,133 @@
           }
         }
       ],
-      "live_bytes": "0",
-      "incomplete_services": []
+      "sums": {
+        "live_bytes": {
+          "bytes": "0",
+          "incomplete_services": []
+        },
+        "estimated_reclaimable_bytes": {
+          "bytes": null,
+          "incomplete_services": [
+            "flow"
+          ]
+        },
+        "pending_gc_bytes": {
+          "bytes": null,
+          "incomplete_services": [
+            "flow"
+          ]
+        },
+        "locked_backup_bytes": {
+          "bytes": null,
+          "incomplete_services": [
+            "flow"
+          ]
+        }
+      }
+    },
+    {
+      "id": "mixed-known-absent",
+      "title": "The live sum is complete; the others lack the services that don't know them",
+      "answers": [
+        {
+          "service": "flow",
+          "body": {
+            "service": "flow",
+            "as_of": "2026-12-29T04:00:00Z",
+            "fort_totals": {
+              "live_bytes": "10",
+              "pending_gc_bytes": "1"
+            }
+          }
+        },
+        {
+          "service": "nexus",
+          "body": {
+            "service": "nexus",
+            "as_of": "2026-12-29T04:00:00Z",
+            "fort_totals": {
+              "live_bytes": "200",
+              "estimated_reclaimable_bytes": "50",
+              "locked_backup_bytes": "0"
+            }
+          }
+        }
+      ],
+      "sums": {
+        "live_bytes": {
+          "bytes": "210",
+          "incomplete_services": []
+        },
+        "estimated_reclaimable_bytes": {
+          "bytes": "50",
+          "incomplete_services": [
+            "flow"
+          ]
+        },
+        "pending_gc_bytes": {
+          "bytes": "1",
+          "incomplete_services": [
+            "nexus"
+          ]
+        },
+        "locked_backup_bytes": {
+          "bytes": "0",
+          "incomplete_services": [
+            "flow"
+          ]
+        }
+      }
+    },
+    {
+      "id": "above-int64",
+      "title": "Valid counts whose sum is above int64 never wrap around",
+      "answers": [
+        {
+          "service": "flow",
+          "body": {
+            "service": "flow",
+            "as_of": "2026-12-29T04:00:00Z",
+            "fort_totals": {
+              "live_bytes": "9223372036854775807",
+              "estimated_reclaimable_bytes": "9223372036854775807",
+              "pending_gc_bytes": "9223372036854775807",
+              "locked_backup_bytes": "9223372036854775807"
+            }
+          }
+        },
+        {
+          "service": "nexus",
+          "body": {
+            "service": "nexus",
+            "as_of": "2026-12-29T04:00:00Z",
+            "fort_totals": {
+              "live_bytes": "9223372036854775807",
+              "estimated_reclaimable_bytes": "1",
+              "pending_gc_bytes": "0",
+              "locked_backup_bytes": "9223372036854775807"
+            }
+          }
+        }
+      ],
+      "sums": {
+        "live_bytes": {
+          "bytes": "18446744073709551614",
+          "incomplete_services": []
+        },
+        "estimated_reclaimable_bytes": {
+          "bytes": "9223372036854775808",
+          "incomplete_services": []
+        },
+        "pending_gc_bytes": {
+          "bytes": "9223372036854775807",
+          "incomplete_services": []
+        },
+        "locked_backup_bytes": {
+          "bytes": "18446744073709551614",
+          "incomplete_services": []
+        }
+      }
     }
   ]
 }

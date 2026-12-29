@@ -386,15 +386,22 @@ routes are under `/api/v1`. The rules, all in
 - **One owner.** A service reports only what it owns, each object once in `fort_totals`:
   Nexus reports a job artifact that Flow links to, and Flow only its own attachments.
 - **Incomplete, never zero.** An absent count is unknown, and `0` is sent. A service that
-  is unreachable, too old for the route or invalid makes the Fort's sum incomplete, and
+  is unreachable, too old for the route or invalid makes the Fort's sums incomplete, and
   Scope names it.
+- **Each sum on its own.** A service can know its live bytes and not its backups, in an
+  answer that isn't `incomplete`. The Fort's live sum is then complete and its backup sum
+  isn't. Sums can be more than an `int64` holds: add in a wider type or check for overflow.
 - **Totals don't depend on the viewer.** `fort_totals` is for quota and billing, and goes
   only to callers who may read Fort-wide totals; others get `fort_totals_withheld`.
 - **Drill-downs do.** `buckets` and `visible_live_bytes` are made only from what the
-  caller may see, and nothing shows that a bucket was left out.
+  caller may see, and nothing shows that a bucket was left out. `visible_live_bytes` may be
+  absent, also in a complete answer with rows.
+- **Reclaimable bytes per bucket need two permissions.** The caller may clean the bucket up,
+  and may learn the effect of references from buckets that they can't read. Otherwise the
+  count is absent, whether or not there is such a reference.
 - **Rows can overlap.** Buckets that share an object each count it, because leaving it
   out would show that another, perhaps private, bucket has it. So rows are never added
-  up; `visible_live_bytes` has each object once.
+  up; `visible_live_bytes`, when sent, has each object once.
 
 ### Shared UI from Pylon
 

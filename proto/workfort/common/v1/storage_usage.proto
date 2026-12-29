@@ -43,14 +43,31 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/common/v1;common
 // bucket that was left out: no row, placeholder, count, incomplete_reason or
 // empty page. The two are never derived from each other.
 //
+// A bucket's estimated_reclaimable_bytes depends on references from other
+// buckets, so it could give away a hidden one. It is sent only to a caller who
+// may clean the bucket up and who also has the service's permission to learn
+// the effect of references from buckets that they can't read. The service
+// decides this from the caller's permissions alone, before it looks at any
+// reference: for everyone else the count is absent whether or not a hidden
+// reference exists.
+//
 // Adding up
 // ---------
 // The Fort's figures are the sums of each count of fort_totals over the
-// services. A service that is unreachable, answers with an error (404 from an
-// older version included) or sends an invalid body is incomplete, and so is one
-// that withholds its totals from the caller. A sum that lacks a service, or has
-// one that is incomplete, is itself incomplete: Scope names the services and
-// never puts 0 in their place. Scope may also treat an old as_of as stale.
+// services, and each of the four sums is complete or incomplete on its own. A
+// service makes a sum incomplete when
+//   - it is unreachable, answers with an error (404 from an older version
+//     included) or sends an invalid body;
+//   - it withholds its totals from the caller;
+//   - its answer is `incomplete`; or
+//   - that count is absent, also in an answer that isn't `incomplete`.
+// So the live sum can be complete while the backup sum isn't. Scope names the
+// services that make a sum incomplete, never puts 0 in their place, and never
+// shows the sum of the known counts as the Fort's whole figure. A sum without
+// any known count is unknown. Scope may also treat an old as_of as stale.
+//
+// A sum can be more than an int64 holds, even when each count is valid. Add in
+// a wider type or check for overflow; a sum never wraps around.
 //
 // Cases: contract-tests/storage_usage.json.
 
@@ -92,10 +109,12 @@ message StorageUsage {
   // Required. When the counts were true; the oldest time if they differ. It is
   // not the time of the answer.
   google.protobuf.Timestamp as_of = 2;
-  // Whether a count in this answer is missing or may be wrong, except for one
-  // that StorageTotals allows to be absent. Counts that are there are still
-  // shown, marked as incomplete. For a caller without fort_totals it is judged
-  // only by the buckets that the caller may read.
+  // Whether a count in this answer is missing or may be wrong. Counts that may
+  // be absent in a complete answer, as their fields say, don't make it true by
+  // being absent; false therefore doesn't mean that every count is known.
+  // Counts that are there are still shown, marked as incomplete. For a caller
+  // without fort_totals it is judged only by the buckets that the caller may
+  // read.
   bool incomplete = 3;
   // Never set when `incomplete` is false.
   StorageIncompleteReason incomplete_reason = 4;
@@ -108,12 +127,17 @@ message StorageUsage {
   // Live bytes of the distinct objects in all buckets that the caller may read,
   // on all pages and of every kind, each object once. Depends on the caller:
   // never use it for quota or billing.
+  //
+  // May be absent in a complete answer, also when there are buckets and when
+  // fort_totals.live_bytes is known: a service may not have this sum. It is then
+  // unknown, and readers show none; they don't add rows up or use fort_totals
+  // instead. Its absence never depends on buckets that were left out.
   optional int64 visible_live_bytes = 7;
   // Buckets that the caller may read, largest live_bytes first, unknown ones
   // last, then by kind and id. Each kind and id once.
   //
   // Buckets can share objects, so their counts can overlap. Never add rows up:
-  // the sums are visible_live_bytes and fort_totals.
+  // the only sums are visible_live_bytes, when sent, and fort_totals.
   repeated StorageBucket buckets = 8;
   // Empty on the last page.
   string next_page_token = 9;
@@ -157,7 +181,8 @@ message StorageBucket {
   // The part of live_bytes that cleaning up this resource alone could probably
   // make unreferenced; objects still referred to from anywhere else don't count.
   // Never more than live_bytes. Sent only to callers who may clean the resource
-  // up, since it can show that something else refers to its objects. May be
-  // absent in a complete answer.
+  // up and may also learn the effect of references from buckets that they can't
+  // read; see "Who sees what". Never absent because a hidden reference exists.
+  // May be absent in a complete answer.
   optional int64 estimated_reclaimable_bytes = 5;
 }
