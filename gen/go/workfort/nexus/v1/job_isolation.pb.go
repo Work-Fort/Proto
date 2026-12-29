@@ -373,6 +373,11 @@ func (x *ObservedStringList) GetValues() []string {
 //
 // What was requested and configured is not proof: only the observed fields say
 // what ran. An absent or empty observed field means "not observed".
+//
+// The authenticated `GET /v1/jobs/{id}` is authoritative; the `job.finished`
+// event carries no evidence. For a caller who isn't an admin, Nexus omits host
+// details: effective_exports, kernel_identity and the *_detail fields. To that
+// caller an omitted field is unknown, never an observed empty list.
 type IsolationEvidence struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// What the record is bound to.
@@ -424,8 +429,22 @@ type IsolationEvidence struct {
 	EnforcedInferenceEndpoint string `protobuf:"bytes,24,opt,name=enforced_inference_endpoint,json=enforcedInferenceEndpoint,proto3" json:"enforced_inference_endpoint,omitempty"`
 	// More about the channel, for people, sanitized; don't parse it.
 	ChannelDetail string `protobuf:"bytes,25,opt,name=channel_detail,json=channelDetail,proto3" json:"channel_detail,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// Digest of the platform-specific OCI manifest that was actually used to start
+	// exactly this sandbox (job_id, attempt, step, sandbox_generation), verified by
+	// the host: "sha256:" and 64 lowercase hex digits
+	// (^sha256:[0-9a-f]{64}$). Never copied from a mutable tag, and never the
+	// digest of a multi-platform index, an image config ID or an output image. If
+	// the request pins a multi-platform index, Nexus verifies that the selected
+	// platform manifest belongs to that index and records the manifest's digest
+	// here.
+	//
+	// Empty or missing: unknown, which never qualifies an output for certification,
+	// whatever verification_result says. Only the record of the current Job.attempt
+	// and of the step and sandbox generation that produced an output can qualify
+	// that output. If it is ambiguous which generation that was, nothing qualifies.
+	ResolvedImageDigest string `protobuf:"bytes,26,opt,name=resolved_image_digest,json=resolvedImageDigest,proto3" json:"resolved_image_digest,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *IsolationEvidence) Reset() {
@@ -633,6 +652,13 @@ func (x *IsolationEvidence) GetChannelDetail() string {
 	return ""
 }
 
+func (x *IsolationEvidence) GetResolvedImageDigest() string {
+	if x != nil {
+		return x.ResolvedImageDigest
+	}
+	return ""
+}
+
 var File_workfort_nexus_v1_job_isolation_proto protoreflect.FileDescriptor
 
 const file_workfort_nexus_v1_job_isolation_proto_rawDesc = "" +
@@ -643,7 +669,7 @@ const file_workfort_nexus_v1_job_isolation_proto_rawDesc = "" +
 	"\frequired_vmm\x18\x02 \x01(\tR\vrequiredVmm\x12-\n" +
 	"\x12inference_endpoint\x18\x03 \x01(\tR\x11inferenceEndpoint\",\n" +
 	"\x12ObservedStringList\x12\x16\n" +
-	"\x06values\x18\x01 \x03(\tR\x06values\"\xad\n" +
+	"\x06values\x18\x01 \x03(\tR\x06values\"\xe1\n" +
 	"\n" +
 	"\x11IsolationEvidence\x12\x15\n" +
 	"\x06job_id\x18\x01 \x01(\tR\x05jobId\x12\x18\n" +
@@ -674,7 +700,8 @@ const file_workfort_nexus_v1_job_isolation_proto_rawDesc = "" +
 	"cleanup_at\x18\x16 \x01(\tR\tcleanupAt\x12%\n" +
 	"\x0ecleanup_detail\x18\x17 \x01(\tR\rcleanupDetail\x12>\n" +
 	"\x1benforced_inference_endpoint\x18\x18 \x01(\tR\x19enforcedInferenceEndpoint\x12%\n" +
-	"\x0echannel_detail\x18\x19 \x01(\tR\rchannelDetailB\x10\n" +
+	"\x0echannel_detail\x18\x19 \x01(\tR\rchannelDetail\x122\n" +
+	"\x15resolved_image_digest\x18\x1a \x01(\tR\x13resolvedImageDigestB\x10\n" +
 	"\x0e_kvm_vm_activeB\x12\n" +
 	"\x10_kvm_vcpu_active*\x7f\n" +
 	"\x10IsolationProfile\x12!\n" +

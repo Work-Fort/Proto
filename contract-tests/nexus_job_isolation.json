@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Contract vectors for job isolation. See proto/workfort/nexus/v1/job_isolation.proto. `requests` are bodies of POST /v1/jobs (workfort.nexus.v1.SubmitJobRequest); `accepted` says whether a Nexus that enforces both profiles takes the isolation. `jobs` are workfort.nexus.v1.Job. In an observed list, `{}` is observed and empty; a missing key is not observed.",
+  "description": "Contract vectors for job isolation. See proto/workfort/nexus/v1/job_isolation.proto. `requests` are bodies of POST /v1/jobs (workfort.nexus.v1.SubmitJobRequest); `accepted` says whether a Nexus that enforces both profiles takes the isolation. `jobs` are workfort.nexus.v1.Job. In an observed list, `{}` is observed and empty; a missing key is not observed. `qualified_image_digest` is the resolved_image_digest that qualifies the output of step s1 when nothing else says which sandbox generation produced it; without the key, none does. `image_digests` says which values of resolved_image_digest are well formed.",
   "requests": [
     {
       "id": "omitted",
@@ -533,6 +533,395 @@
           }
         ]
       }
+    },
+    {
+      "id": "image-digest",
+      "title": "The host verified which image started the sandbox",
+      "qualified_image_digest": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "body": {
+        "id": "job-1",
+        "owner": "agent:a1",
+        "attempt": 1,
+        "state": "done",
+        "spec": {
+          "owner": "agent:a1",
+          "steps": [
+            {
+              "tool": "eval",
+              "args": [
+                "--suite",
+                "a"
+              ]
+            }
+          ],
+          "isolation": {
+            "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+            "required_vmm": "qemu"
+          }
+        },
+        "isolation_evidence": [
+          {
+            "job_id": "job-1",
+            "attempt": 1,
+            "step": "s1",
+            "sandbox_generation": "g1",
+            "requested_profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+            "requested_vmm": "qemu",
+            "configured_runtime": "kata-runtime-rs",
+            "configured_vmm": "qemu",
+            "actual_runtime": "kata-runtime-rs",
+            "actual_vmm": "qemu",
+            "kvm_vm_active": true,
+            "kvm_vcpu_active": true,
+            "kernel_identity": "6.12.0-guest",
+            "guest_interfaces": {
+              "values": [
+                "lo"
+              ]
+            },
+            "guest_routes": {},
+            "effective_exports": {
+              "values": [
+                "/ rw ephemeral"
+              ]
+            },
+            "channel_mode": "ISOLATION_CHANNEL_MODE_NONE",
+            "verified_at": "2026-12-28T10:00:05Z",
+            "verification_result": "ISOLATION_VERIFICATION_RESULT_PASSED",
+            "cleanup_status": "ISOLATION_CLEANUP_STATUS_VERIFIED",
+            "cleanup_at": "2026-12-28T10:05:00Z",
+            "resolved_image_digest": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          }
+        ]
+      }
+    },
+    {
+      "id": "image-digest-retry",
+      "title": "Each attempt has its own image digest; only the one of the current attempt qualifies",
+      "qualified_image_digest": "sha256:fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210",
+      "body": {
+        "id": "job-1",
+        "owner": "agent:a1",
+        "attempt": 2,
+        "state": "done",
+        "spec": {
+          "owner": "agent:a1",
+          "steps": [
+            {
+              "tool": "eval",
+              "args": [
+                "--suite",
+                "a"
+              ]
+            }
+          ],
+          "isolation": {
+            "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+            "required_vmm": "qemu"
+          }
+        },
+        "isolation_evidence": [
+          {
+            "job_id": "job-1",
+            "attempt": 1,
+            "step": "s1",
+            "sandbox_generation": "g1",
+            "requested_profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+            "requested_vmm": "qemu",
+            "configured_runtime": "kata-runtime-rs",
+            "configured_vmm": "qemu",
+            "actual_runtime": "kata-runtime-rs",
+            "actual_vmm": "qemu",
+            "kvm_vm_active": true,
+            "kvm_vcpu_active": true,
+            "kernel_identity": "6.12.0-guest",
+            "guest_interfaces": {
+              "values": [
+                "lo"
+              ]
+            },
+            "guest_routes": {},
+            "effective_exports": {
+              "values": [
+                "/ rw ephemeral"
+              ]
+            },
+            "channel_mode": "ISOLATION_CHANNEL_MODE_NONE",
+            "verified_at": "2026-12-28T10:00:05Z",
+            "verification_result": "ISOLATION_VERIFICATION_RESULT_PASSED",
+            "cleanup_status": "ISOLATION_CLEANUP_STATUS_VERIFIED",
+            "cleanup_at": "2026-12-28T10:05:00Z",
+            "resolved_image_digest": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          },
+          {
+            "job_id": "job-1",
+            "attempt": 2,
+            "step": "s1",
+            "sandbox_generation": "g2",
+            "requested_profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+            "requested_vmm": "qemu",
+            "configured_runtime": "kata-runtime-rs",
+            "configured_vmm": "qemu",
+            "actual_runtime": "kata-runtime-rs",
+            "actual_vmm": "qemu",
+            "kvm_vm_active": true,
+            "kvm_vcpu_active": true,
+            "kernel_identity": "6.12.0-guest",
+            "guest_interfaces": {
+              "values": [
+                "lo"
+              ]
+            },
+            "guest_routes": {},
+            "effective_exports": {
+              "values": [
+                "/ rw ephemeral"
+              ]
+            },
+            "channel_mode": "ISOLATION_CHANNEL_MODE_NONE",
+            "verified_at": "2026-12-28T10:00:05Z",
+            "verification_result": "ISOLATION_VERIFICATION_RESULT_PASSED",
+            "cleanup_status": "ISOLATION_CLEANUP_STATUS_VERIFIED",
+            "cleanup_at": "2026-12-28T10:05:00Z",
+            "resolved_image_digest": "sha256:fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210"
+          }
+        ]
+      }
+    },
+    {
+      "id": "image-digest-retry-unknown",
+      "title": "The digest of an earlier attempt never stands in for an unknown one",
+      "body": {
+        "id": "job-1",
+        "owner": "agent:a1",
+        "attempt": 2,
+        "state": "done",
+        "spec": {
+          "owner": "agent:a1",
+          "steps": [
+            {
+              "tool": "eval",
+              "args": [
+                "--suite",
+                "a"
+              ]
+            }
+          ],
+          "isolation": {
+            "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+            "required_vmm": "qemu"
+          }
+        },
+        "isolation_evidence": [
+          {
+            "job_id": "job-1",
+            "attempt": 1,
+            "step": "s1",
+            "sandbox_generation": "g1",
+            "requested_profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+            "requested_vmm": "qemu",
+            "configured_runtime": "kata-runtime-rs",
+            "configured_vmm": "qemu",
+            "actual_runtime": "kata-runtime-rs",
+            "actual_vmm": "qemu",
+            "kvm_vm_active": true,
+            "kvm_vcpu_active": true,
+            "kernel_identity": "6.12.0-guest",
+            "guest_interfaces": {
+              "values": [
+                "lo"
+              ]
+            },
+            "guest_routes": {},
+            "effective_exports": {
+              "values": [
+                "/ rw ephemeral"
+              ]
+            },
+            "channel_mode": "ISOLATION_CHANNEL_MODE_NONE",
+            "verified_at": "2026-12-28T10:00:05Z",
+            "verification_result": "ISOLATION_VERIFICATION_RESULT_PASSED",
+            "cleanup_status": "ISOLATION_CLEANUP_STATUS_VERIFIED",
+            "cleanup_at": "2026-12-28T10:05:00Z",
+            "resolved_image_digest": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          },
+          {
+            "job_id": "job-1",
+            "attempt": 2,
+            "step": "s1",
+            "sandbox_generation": "g2",
+            "requested_profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+            "requested_vmm": "qemu",
+            "configured_runtime": "kata-runtime-rs",
+            "configured_vmm": "qemu",
+            "actual_runtime": "kata-runtime-rs",
+            "actual_vmm": "qemu",
+            "kvm_vm_active": true,
+            "kvm_vcpu_active": true,
+            "kernel_identity": "6.12.0-guest",
+            "guest_interfaces": {
+              "values": [
+                "lo"
+              ]
+            },
+            "guest_routes": {},
+            "effective_exports": {
+              "values": [
+                "/ rw ephemeral"
+              ]
+            },
+            "channel_mode": "ISOLATION_CHANNEL_MODE_NONE",
+            "verified_at": "2026-12-28T10:00:05Z",
+            "verification_result": "ISOLATION_VERIFICATION_RESULT_PASSED",
+            "cleanup_status": "ISOLATION_CLEANUP_STATUS_VERIFIED",
+            "cleanup_at": "2026-12-28T10:05:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "image-digest-two-generations",
+      "title": "Two sandbox generations of a step in one attempt with distinct digests: it is ambiguous which one produced the output, so neither qualifies",
+      "body": {
+        "id": "job-1",
+        "owner": "agent:a1",
+        "attempt": 1,
+        "state": "done",
+        "spec": {
+          "owner": "agent:a1",
+          "steps": [
+            {
+              "tool": "eval",
+              "args": [
+                "--suite",
+                "a"
+              ]
+            }
+          ],
+          "isolation": {
+            "profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+            "required_vmm": "qemu"
+          }
+        },
+        "isolation_evidence": [
+          {
+            "job_id": "job-1",
+            "attempt": 1,
+            "step": "s1",
+            "sandbox_generation": "g1",
+            "requested_profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+            "requested_vmm": "qemu",
+            "configured_runtime": "kata-runtime-rs",
+            "configured_vmm": "qemu",
+            "actual_runtime": "kata-runtime-rs",
+            "actual_vmm": "qemu",
+            "kvm_vm_active": true,
+            "kvm_vcpu_active": true,
+            "kernel_identity": "6.12.0-guest",
+            "guest_interfaces": {
+              "values": [
+                "lo"
+              ]
+            },
+            "guest_routes": {},
+            "effective_exports": {
+              "values": [
+                "/ rw ephemeral"
+              ]
+            },
+            "channel_mode": "ISOLATION_CHANNEL_MODE_NONE",
+            "verified_at": "2026-12-28T10:00:05Z",
+            "verification_result": "ISOLATION_VERIFICATION_RESULT_PASSED",
+            "cleanup_status": "ISOLATION_CLEANUP_STATUS_VERIFIED",
+            "cleanup_at": "2026-12-28T10:05:00Z",
+            "resolved_image_digest": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+          },
+          {
+            "job_id": "job-1",
+            "attempt": 1,
+            "step": "s1",
+            "sandbox_generation": "g2",
+            "requested_profile": "ISOLATION_PROFILE_KATA_OFFLINE",
+            "requested_vmm": "qemu",
+            "configured_runtime": "kata-runtime-rs",
+            "configured_vmm": "qemu",
+            "actual_runtime": "kata-runtime-rs",
+            "actual_vmm": "qemu",
+            "kvm_vm_active": true,
+            "kvm_vcpu_active": true,
+            "kernel_identity": "6.12.0-guest",
+            "guest_interfaces": {
+              "values": [
+                "lo"
+              ]
+            },
+            "guest_routes": {},
+            "effective_exports": {
+              "values": [
+                "/ rw ephemeral"
+              ]
+            },
+            "channel_mode": "ISOLATION_CHANNEL_MODE_NONE",
+            "verified_at": "2026-12-28T10:00:05Z",
+            "verification_result": "ISOLATION_VERIFICATION_RESULT_PASSED",
+            "cleanup_status": "ISOLATION_CLEANUP_STATUS_VERIFIED",
+            "cleanup_at": "2026-12-28T10:05:00Z",
+            "resolved_image_digest": "sha256:fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210"
+          }
+        ]
+      }
+    }
+  ],
+  "image_digests": [
+    {
+      "id": "valid",
+      "value": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "valid": true
+    },
+    {
+      "id": "empty",
+      "value": "",
+      "valid": false
+    },
+    {
+      "id": "tag",
+      "value": "registry.example/eval:latest",
+      "valid": false
+    },
+    {
+      "id": "reference",
+      "value": "registry.example/eval@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "valid": false
+    },
+    {
+      "id": "no-algorithm",
+      "value": "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "valid": false
+    },
+    {
+      "id": "uppercase",
+      "value": "sha256:0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF0123456789ABCDEF",
+      "valid": false
+    },
+    {
+      "id": "short",
+      "value": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcde",
+      "valid": false
+    },
+    {
+      "id": "long",
+      "value": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0",
+      "valid": false
+    },
+    {
+      "id": "trailing-newline",
+      "value": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\n",
+      "valid": false
+    },
+    {
+      "id": "sha512",
+      "value": "sha512:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+      "valid": false
     }
   ]
 }

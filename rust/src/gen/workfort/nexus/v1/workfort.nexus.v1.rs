@@ -1170,6 +1170,11 @@ pub struct ObservedStringList {
 ///
 /// What was requested and configured is not proof: only the observed fields say
 /// what ran. An absent or empty observed field means "not observed".
+///
+/// The authenticated `GET /v1/jobs/{id}` is authoritative; the `job.finished`
+/// event carries no evidence. For a caller who isn't an admin, Nexus omits host
+/// details: effective_exports, kernel_identity and the *_detail fields. To that
+/// caller an omitted field is unknown, never an observed empty list.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct IsolationEvidence {
     /// What the record is bound to.
@@ -1246,6 +1251,21 @@ pub struct IsolationEvidence {
     /// More about the channel, for people, sanitized; don't parse it.
     #[prost(string, tag="25")]
     pub channel_detail: ::prost::alloc::string::String,
+    /// Digest of the platform-specific OCI manifest that was actually used to start
+    /// exactly this sandbox (job_id, attempt, step, sandbox_generation), verified by
+    /// the host: "sha256:" and 64 lowercase hex digits
+    /// (^sha256:\[0-9a-f\]{64}$). Never copied from a mutable tag, and never the
+    /// digest of a multi-platform index, an image config ID or an output image. If
+    /// the request pins a multi-platform index, Nexus verifies that the selected
+    /// platform manifest belongs to that index and records the manifest's digest
+    /// here.
+    ///
+    /// Empty or missing: unknown, which never qualifies an output for certification,
+    /// whatever verification_result says. Only the record of the current Job.attempt
+    /// and of the step and sandbox generation that produced an output can qualify
+    /// that output. If it is ambiguous which generation that was, nothing qualifies.
+    #[prost(string, tag="26")]
+    pub resolved_image_digest: ::prost::alloc::string::String,
 }
 // Isolation that a job requires (SubmitJobRequest.isolation) and what Nexus
 // observed while it ran (Job.isolation_evidence).
@@ -2782,7 +2802,10 @@ pub struct Job {
     #[prost(message, optional, tag="27")]
     pub sink_receipt: ::core::option::Option<OutputSinkReceipt>,
     /// One record for each attempt, step and sandbox generation of a job with
-    /// spec.isolation. Empty: there is no evidence, so nothing was verified.
+    /// spec.isolation. Empty: there is no evidence, so nothing was verified. The
+    /// records of all attempts stay for audit, but only those of the current
+    /// `attempt` can qualify its output; see
+    /// IsolationEvidence.resolved_image_digest.
     #[prost(message, repeated, tag="28")]
     pub isolation_evidence: ::prost::alloc::vec::Vec<IsolationEvidence>,
     /// Commit that Nexus's own fetch of the job's source resolved and checked out

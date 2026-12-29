@@ -640,7 +640,10 @@ export type Job = Message<"workfort.nexus.v1.Job"> & {
 
   /**
    * One record for each attempt, step and sandbox generation of a job with
-   * spec.isolation. Empty: there is no evidence, so nothing was verified.
+   * spec.isolation. Empty: there is no evidence, so nothing was verified. The
+   * records of all attempts stay for audit, but only those of the current
+   * `attempt` can qualify its output; see
+   * IsolationEvidence.resolved_image_digest.
    *
    * @generated from field: repeated workfort.nexus.v1.IsolationEvidence isolation_evidence = 28;
    */

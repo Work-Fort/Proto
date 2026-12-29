@@ -790,7 +790,10 @@ type Job struct {
 	// attempt nor a retry (retry_of) inherits it.
 	SinkReceipt *OutputSinkReceipt `protobuf:"bytes,27,opt,name=sink_receipt,json=sinkReceipt,proto3" json:"sink_receipt,omitempty"`
 	// One record for each attempt, step and sandbox generation of a job with
-	// spec.isolation. Empty: there is no evidence, so nothing was verified.
+	// spec.isolation. Empty: there is no evidence, so nothing was verified. The
+	// records of all attempts stay for audit, but only those of the current
+	// `attempt` can qualify its output; see
+	// IsolationEvidence.resolved_image_digest.
 	IsolationEvidence []*IsolationEvidence `protobuf:"bytes,28,rep,name=isolation_evidence,json=isolationEvidence,proto3" json:"isolation_evidence,omitempty"`
 	// Commit that Nexus's own fetch of the job's source resolved and checked out
 	// in the current `attempt`: the full ID in lowercase hex (40 digits, or 64 in

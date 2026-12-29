@@ -102,6 +102,11 @@ message ObservedStringList {
 //
 // What was requested and configured is not proof: only the observed fields say
 // what ran. An absent or empty observed field means "not observed".
+//
+// The authenticated `GET /v1/jobs/{id}` is authoritative; the `job.finished`
+// event carries no evidence. For a caller who isn't an admin, Nexus omits host
+// details: effective_exports, kernel_identity and the *_detail fields. To that
+// caller an omitted field is unknown, never an observed empty list.
 message IsolationEvidence {
   // What the record is bound to.
   string job_id = 1;
@@ -158,4 +163,19 @@ message IsolationEvidence {
   string enforced_inference_endpoint = 24;
   // More about the channel, for people, sanitized; don't parse it.
   string channel_detail = 25;
+
+  // Digest of the platform-specific OCI manifest that was actually used to start
+  // exactly this sandbox (job_id, attempt, step, sandbox_generation), verified by
+  // the host: "sha256:" and 64 lowercase hex digits
+  // (^sha256:[0-9a-f]{64}$). Never copied from a mutable tag, and never the
+  // digest of a multi-platform index, an image config ID or an output image. If
+  // the request pins a multi-platform index, Nexus verifies that the selected
+  // platform manifest belongs to that index and records the manifest's digest
+  // here.
+  //
+  // Empty or missing: unknown, which never qualifies an output for certification,
+  // whatever verification_result says. Only the record of the current Job.attempt
+  // and of the step and sandbox generation that produced an output can qualify
+  // that output. If it is ambiguous which generation that was, nothing qualifies.
+  string resolved_image_digest = 26;
 }
