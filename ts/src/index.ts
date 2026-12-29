@@ -154,6 +154,7 @@ export * from "./gen/workfort/pylon/v1/policy_admin_pb.js";
 export * from "./gen/workfort/pylon/v1/endpoint_admin_pb.js";
 export * from "./gen/workfort/pylon/v1/admin_error_pb.js";
 export * from "./gen/workfort/pylon/v1/health_pb.js";
+export * from "./gen/workfort/pylon/v1/shared_ui_pb.js";
 export * from "./gen/workfort/nexus/v1/admin_api_pb.js";
 export * from "./gen/workfort/nexus/v1/cloud_pb.js";
 export * from "./gen/workfort/nexus/v1/cluster_api_pb.js";
