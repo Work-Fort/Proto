@@ -27,7 +27,7 @@ type deliveryRelease struct {
 	ReleaseID   string `json:"release_id"`
 	AppID       string `json:"app_id"`
 	EntryDigest string `json:"entry_digest"`
-	SourceIndex string `json:"source_index"`
+	SourceIndex string `json:"source_index"` // empty if the source image has none
 	DelistedAt  string `json:"delisted_at"`
 	Platforms   []deliveryPlatform
 }
@@ -57,9 +57,11 @@ type deliveryVectors struct {
 		Works        bool
 	}
 	Answers []struct {
-		ID, At string
-		Follow bool
-		Body   json.RawMessage
+		ID, At  string
+		Pinned  string `json:"pinned_release_id"`
+		Follow  bool
+		Refresh string
+		Body    json.RawMessage
 	}
 	Texts []struct {
 		ID, Text string
@@ -126,10 +128,18 @@ func (p deliveryPlatform) objects(t *testing.T) []*armoryv1.SignedArtifactObject
 	return out
 }
 
+// sourceIndexDigest is empty without a source index, never the digest of no bytes.
+func (r deliveryRelease) sourceIndexDigest() string {
+	if r.SourceIndex == "" {
+		return ""
+	}
+	return sha256Digest([]byte(r.SourceIndex))
+}
+
 // binding is what the public catalog has about a release.
 func (r deliveryRelease) binding(t *testing.T) *armoryv1.ReleaseArtifactBinding {
 	t.Helper()
-	b := &armoryv1.ReleaseArtifactBinding{ReleaseId: r.ReleaseID, SourceIndexDigest: sha256Digest([]byte(r.SourceIndex))}
+	b := &armoryv1.ReleaseArtifactBinding{ReleaseId: r.ReleaseID, SourceIndexDigest: r.sourceIndexDigest()}
 	for _, p := range r.Platforms {
 		objects := p.objects(t)
 		x := &armoryv1.ReleaseArtifactPlatform{
@@ -153,8 +163,14 @@ func deliver(t *testing.T, releases []deliveryRelease, c deliveryCall) (int, str
 	t.Helper()
 	var req armoryv1.CreateDeliveryLinksRequest
 	err := protojson.Unmarshal(c.Request, &req) // refuses unknown keys
+	// The key is what counts, so look at the JSON: ProtoJSON reads "" and null as absent.
+	var raw map[string]json.RawMessage
+	if err := json.Unmarshal(c.Request, &raw); err != nil {
+		t.Fatal(err)
+	}
+	_, named := raw["release_id"]
 	missing := req.GetMissingDigests()
-	if err != nil || c.Query != "" || req.GetReleaseId() != "" && req.GetReleaseId() != c.ReleaseID ||
+	if err != nil || c.Query != "" || named && req.GetReleaseId() != c.ReleaseID ||
 		!sha256DigestRE.MatchString(req.GetEntryDigest()) || !ociPlatformRE.MatchString(req.GetPlatform()) ||
 		slices.ContainsFunc(missing, func(d string) bool { return !sha256DigestRE.MatchString(d) }) ||
 		len(slices.Compact(slices.Sorted(slices.Values(missing)))) != len(missing) {
@@ -183,10 +199,14 @@ func deliver(t *testing.T, releases []deliveryRelease, c deliveryCall) (int, str
 			return 422, "digest_not_in_release", nil
 		}
 	}
-	return 200, "", &armoryv1.CreateDeliveryLinksResponse{
+	resp := &armoryv1.CreateDeliveryLinksResponse{
 		ReleaseId: r.ReleaseID, EntryDigest: r.EntryDigest, Platform: req.GetPlatform(), PlatformManifestDigest: manifest,
-		SourceIndexDigest: proto.String(sha256Digest([]byte(r.SourceIndex))), Objects: objects,
+		Objects: objects,
 	}
+	if d := r.sourceIndexDigest(); d != "" {
+		resp.SourceIndexDigest = proto.String(d)
+	}
+	return 200, "", resp
 }
 
 // hasLink finds a presigned link, or the part of one that is the secret.
@@ -288,6 +308,7 @@ func TestArmoryReleaseArtifactsInCatalog(t *testing.T) {
 		t.Fatal("not one app for each release")
 	}
 	seen := map[string]bool{}
+	withoutIndex := false
 	for i, app := range catalog.GetApps() {
 		r, b := v.Releases[i], app.GetReleaseArtifacts()
 		if app.GetId() != r.AppID || !proto.Equal(b, r.binding(t)) {
@@ -297,7 +318,15 @@ func TestArmoryReleaseArtifactsInCatalog(t *testing.T) {
 			t.Errorf("%s: platforms aren't sorted", app.GetId())
 		}
 		// The digests are of different documents.
-		digests := []string{app.GetEntryDigest(), b.GetSourceIndexDigest()}
+		digests := []string{app.GetEntryDigest()}
+		if r.SourceIndex == "" {
+			withoutIndex = true
+			if b.GetSourceIndexDigest() != "" || len(b.GetPlatforms()) != 1 {
+				t.Errorf("%s: a single manifest has source index %q", app.GetId(), b.GetSourceIndexDigest())
+			}
+		} else {
+			digests = append(digests, b.GetSourceIndexDigest())
+		}
 		for _, p := range b.GetPlatforms() {
 			if !slices.Contains(app.GetContainer().GetPlatforms(), p.GetPlatform()) {
 				t.Errorf("%s isn't for %s", app.GetId(), p.GetPlatform())
@@ -318,6 +347,9 @@ func TestArmoryReleaseArtifactsInCatalog(t *testing.T) {
 				t.Errorf("%s: entry digest %s, want %s", app.GetId(), got, app.GetEntryDigest())
 			}
 		}
+	}
+	if !withoutIndex {
+		t.Error("no release without a source index")
 	}
 }
 
@@ -372,14 +404,19 @@ func TestArmoryReleaseArtifactsRefusedInManifest(t *testing.T) {
 // What the installer checks before it follows a link.
 func TestArmoryReleaseDeliveryAnswers(t *testing.T) {
 	v := loadDeliveryVectors(t)
-	r := v.Releases[0]
-	binding := r.binding(t)
-	pin := binding.GetPlatforms()[0]
 	for _, x := range v.Answers {
+		i := slices.IndexFunc(v.Releases, func(r deliveryRelease) bool { return r.ReleaseID == x.Pinned })
+		if i < 0 {
+			t.Fatalf("%s: no release %s", x.ID, x.Pinned)
+		}
+		r := v.Releases[i]
+		binding := r.binding(t)
+		pin := binding.GetPlatforms()[0]
 		m := deliveryResponse(t, x.Body)
 		ttl := deliveryTime(t, m.GetExpiresAt()).Sub(deliveryTime(t, x.At))
 		follow := m.GetReleaseId() == binding.GetReleaseId() && m.GetEntryDigest() == r.EntryDigest && m.GetPlatform() == pin.GetPlatform() &&
-			m.GetPlatformManifestDigest() == pin.GetPlatformManifestDigest() && ttl <= time.Duration(v.MaxTTLSeconds)*time.Second && len(m.GetObjects()) > 0
+			m.GetPlatformManifestDigest() == pin.GetPlatformManifestDigest() &&
+			ttl > 0 && ttl <= time.Duration(v.MaxTTLSeconds)*time.Second && len(m.GetObjects()) > 0
 		for _, o := range m.GetObjects() {
 			switch o.GetRole() {
 			case armoryv1.ArtifactObjectRole_ARTIFACT_OBJECT_ROLE_MANIFEST:
@@ -394,6 +431,34 @@ func TestArmoryReleaseDeliveryAnswers(t *testing.T) {
 		}
 		if follow != x.Follow {
 			t.Errorf("%s: follow %t, want %t", x.ID, follow, x.Follow)
+		}
+		if (ttl <= 0) != (x.Refresh != "") {
+			t.Errorf("%s: links for %s and refresh %q", x.ID, ttl, x.Refresh)
+		}
+		if x.Refresh == "" {
+			continue
+		}
+		// The next call is for the same pin, with only the objects that are still missing.
+		i = slices.IndexFunc(v.Calls, func(c deliveryCall) bool { return c.ID == x.Refresh })
+		if i < 0 || v.Calls[i].Status != 200 || v.Calls[i].At != x.At || v.Calls[i].ReleaseID != x.Pinned {
+			t.Fatalf("%s: no refresh %s", x.ID, x.Refresh)
+		}
+		var req armoryv1.CreateDeliveryLinksRequest
+		if err := protojson.Unmarshal(v.Calls[i].Request, &req); err != nil {
+			t.Fatal(err)
+		}
+		if req.GetEntryDigest() != r.EntryDigest || req.GetPlatform() != pin.GetPlatform() {
+			t.Errorf("%s: the refresh is for another pin", x.ID)
+		}
+		if n := len(req.GetMissingDigests()); n == 0 || n >= len(m.GetObjects()) {
+			t.Errorf("%s: the refresh asks for %d of %d objects", x.ID, n, len(m.GetObjects()))
+		}
+		var got []string
+		for _, o := range deliveryResponse(t, v.Calls[i].Body).GetObjects() {
+			got = append(got, o.GetDigest())
+		}
+		if !slices.Equal(slices.Sorted(slices.Values(got)), slices.Sorted(slices.Values(req.GetMissingDigests()))) {
+			t.Errorf("%s: the refresh has %v", x.ID, got)
 		}
 	}
 }

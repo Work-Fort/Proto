@@ -15,7 +15,8 @@ interface Release {
   release_id: string;
   app_id: string;
   entry_digest: string;
-  source_index: string;
+  /** Absent if the source image has no index. */
+  source_index?: string;
   delisted_at?: string;
   platforms: Platform[];
 }
@@ -35,7 +36,14 @@ interface Vectors {
   inputs: { id: string; app: JsonObject; status: number; code?: string }[];
   calls: Call[];
   links: { id: string; call: string; at: string; works: boolean }[];
-  answers: { id: string; at: string; follow: boolean; body: JsonObject }[];
+  answers: {
+    id: string;
+    at: string;
+    pinned_release_id: string;
+    follow: boolean;
+    refresh?: string;
+    body: JsonObject;
+  }[];
   texts: { id: string; text: string; has_link: boolean }[];
 }
 interface Descriptor {
@@ -89,11 +97,14 @@ function objectsOf({ manifest, config }: Platform): proto.SignedArtifactObject[]
     );
 }
 
+/** Undefined without a source index, never the digest of no bytes. */
+const sourceIndexDigestOf = ({ source_index: index }: Release) => (index ? digestOf(index) : undefined);
+
 /** What the public catalog has about a release. */
 function bindingOf(release: Release): JsonObject {
   return {
     release_id: release.release_id,
-    source_index_digest: digestOf(release.source_index),
+    source_index_digest: sourceIndexDigestOf(release) ?? "",
     platforms: release.platforms.map((platform) => {
       const objects = objectsOf(platform);
       const [manifest, config] = objects;
@@ -122,7 +133,9 @@ function deliver(call: Call): Answer {
     return invalid;
   }
   const { releaseId, entryDigest: entry, platform, missingDigests: missing } = request;
-  if (call.query || (releaseId && releaseId !== call.release_id)) return invalid;
+  // The key is what counts, so look at the JSON: ProtoJSON reads "" and null as absent.
+  const named = Object.hasOwn(call.request, "release_id");
+  if (call.query || (named && releaseId !== call.release_id)) return invalid;
   if (!digestRE.test(entry) || !platformRE.test(platform)) return invalid;
   if (!missing.every((digest) => digestRE.test(digest)) || new Set(missing).size !== missing.length) return invalid;
   const release = vectors.releases.find((r) => r.release_id === call.release_id);
@@ -141,7 +154,7 @@ function deliver(call: Call): Answer {
     entryDigest: release.entry_digest,
     platform,
     platformManifestDigest: all[0]!.digest,
-    sourceIndexDigest: digestOf(release.source_index),
+    sourceIndexDigest: sourceIndexDigestOf(release),
     objects,
   });
   return { status: 200, response };
@@ -205,9 +218,17 @@ describe("release artifact delivery", () => {
       const names = platforms.map((p) => p.platform);
       expect(names).toEqual([...names].sort());
       expect(app.container!.platforms).toEqual(expect.arrayContaining(names));
-      digests.push(app.entryDigest!, app.releaseArtifacts!.sourceIndexDigest);
+      const sourceIndexDigest = app.releaseArtifacts!.sourceIndexDigest;
+      digests.push(app.entryDigest!);
+      if (release.source_index) {
+        digests.push(sourceIndexDigest);
+      } else {
+        expect(sourceIndexDigest).toBe("");
+        expect(platforms).toHaveLength(1);
+      }
       digests.push(...platforms.flatMap((p) => [p.platformManifestDigest, p.configDigest]));
     });
+    expect(vectors.releases.some((release) => !release.source_index)).toBe(true);
     for (const digest of digests) expect(digest).toMatch(digestRE);
     expect(new Set(digests).size).toBe(digests.length); // digests of different documents
   });
@@ -243,11 +264,12 @@ describe("release artifact delivery", () => {
     expect(() => fromJson(proto.CreateSubmissionRequestSchema, { app })).not.toThrow();
   });
 
-  it.each(vectors.answers)("what the installer checks: $id", ({ at, follow, body }) => {
-    const release = vectors.releases[0]!;
+  it.each(vectors.answers)("what the installer checks: $id", ({ at, pinned_release_id, follow, refresh, body }) => {
+    const release = vectors.releases.find((r) => r.release_id === pinned_release_id)!;
     const binding = fromJson(proto.ReleaseArtifactBindingSchema, bindingOf(release));
     const pin = binding.platforms[0]!;
     const got = readResponse(body);
+    const remaining = secondsBetween(at, got.expiresAt);
     const objectOK = ({ role, digest, url }: proto.SignedArtifactObject) =>
       url.startsWith("https://") &&
       ((role === Role.MANIFEST && digest === pin.platformManifestDigest) ||
@@ -258,10 +280,22 @@ describe("release artifact delivery", () => {
         got.entryDigest === release.entry_digest &&
         got.platform === pin.platform &&
         got.platformManifestDigest === pin.platformManifestDigest &&
-        secondsBetween(at, got.expiresAt) <= vectors.max_ttl_seconds &&
+        remaining > 0 &&
+        remaining <= vectors.max_ttl_seconds &&
         got.objects.length > 0 &&
         got.objects.every(objectOK),
     ).toBe(follow);
+    expect(refresh !== undefined).toBe(remaining <= 0);
+    if (refresh === undefined) return;
+    // The next call is for the same pin, with only the objects that are still missing.
+    const call = vectors.calls.find(({ id }) => id === refresh)!;
+    expect(call).toMatchObject({ at, release_id: pinned_release_id, status: 200 });
+    const request = fromJson(proto.CreateDeliveryLinksRequestSchema, call.request);
+    expect(request).toMatchObject({ entryDigest: release.entry_digest, platform: pin.platform });
+    expect(request.missingDigests).not.toHaveLength(0);
+    expect(request.missingDigests.length).toBeLessThan(got.objects.length);
+    const digests = readResponse(call.body).objects.map(({ digest }) => digest);
+    expect(digests.sort()).toEqual([...request.missingDigests].sort());
   });
 
   it.each(vectors.texts)("a link in $id", ({ text, has_link }) => {

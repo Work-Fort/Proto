@@ -20,7 +20,7 @@ export const file_workfort_armory_v1_delivery: GenFile = /*@__PURE__*/
 export type CreateDeliveryLinksRequest = Message<"workfort.armory.v1.CreateDeliveryLinksRequest"> & {
   /**
    * ReleaseArtifactBinding.release_id. It is in the path. The body can leave it out; if
-   * it has it, it must be the same.
+   * it has the key, the value must be the same: an empty one or null is refused.
    *
    * @generated from field: string release_id = 1 [json_name = "release_id"];
    */
@@ -97,7 +97,8 @@ export type CreateDeliveryLinksResponse = Message<"workfort.armory.v1.CreateDeli
   platformManifestDigest: string;
 
   /**
-   * ReleaseArtifactBinding.source_index_digest, for information. Never compare it with
+   * ReleaseArtifactBinding.source_index_digest, for information. Absent if the source
+   * image has no index, never the digest of no bytes. Never compare it with
    * platform_manifest_digest: it is the digest of another document.
    *
    * @generated from field: optional string source_index_digest = 5 [json_name = "source_index_digest"];

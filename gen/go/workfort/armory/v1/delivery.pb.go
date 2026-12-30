@@ -81,7 +81,7 @@ func (ArtifactObjectRole) EnumDescriptor() ([]byte, []int) {
 type CreateDeliveryLinksRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// ReleaseArtifactBinding.release_id. It is in the path. The body can leave it out; if
-	// it has it, it must be the same.
+	// it has the key, the value must be the same: an empty one or null is refused.
 	ReleaseId string `protobuf:"bytes,1,opt,name=release_id,proto3" json:"release_id,omitempty"`
 	// Required, also for a refresh: CatalogApp.entry_digest of the catalog entry that the
 	// caller pinned, "sha256:<64 lowercase hex characters>". Without it, or with another
@@ -169,7 +169,8 @@ type CreateDeliveryLinksResponse struct {
 	// objects. The caller compares it with the one that it pinned before it follows any
 	// link.
 	PlatformManifestDigest string `protobuf:"bytes,4,opt,name=platform_manifest_digest,proto3" json:"platform_manifest_digest,omitempty"`
-	// ReleaseArtifactBinding.source_index_digest, for information. Never compare it with
+	// ReleaseArtifactBinding.source_index_digest, for information. Absent if the source
+	// image has no index, never the digest of no bytes. Never compare it with
 	// platform_manifest_digest: it is the digest of another document.
 	SourceIndexDigest *string `protobuf:"bytes,5,opt,name=source_index_digest,proto3,oneof" json:"source_index_digest,omitempty"`
 	// When the links stop working, for all of them: an RFC 3339 UTC time, at most 300

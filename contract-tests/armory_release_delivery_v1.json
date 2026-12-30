@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Contract vectors for the delivery of release artifacts. See proto/workfort/armory/v1/delivery.proto and CatalogApp.release_artifacts in catalog.proto. `releases` is what Armory has: `source_index`, `manifest` and `config` are the exact bytes as UTF-8, so their digests and sizes can be computed, and the layers are in the manifests. `catalog` is the public catalog before the delisting, and `inputs` are apps in a CreateSubmissionRequest with the answer: the key counts, not its value. `calls` are requests at the time `at` to POST /api/v1/releases/{release_id}/delivery-links with the status and the body; a refusal is a Problem, of which `status` and `code` count. `links` says whether the links of a call work at a time. `answers` are answers to the call `full`, and `follow` is whether an installer that pinned the catalog may follow their links. `texts` are stored operations, logs and errors: one with `has_link` is a leak. URLs, signatures and layers are examples.",
+  "description": "Contract vectors for the delivery of release artifacts. See proto/workfort/armory/v1/delivery.proto and CatalogApp.release_artifacts in catalog.proto. `releases` is what Armory has: `source_index`, `manifest` and `config` are the exact bytes as UTF-8, so their digests and sizes can be computed, and the layers are in the manifests. A release without `source_index` has a source image without an index, so there is no digest of one: never the digest of no bytes. `catalog` is the public catalog before the delisting, and `inputs` are apps in a CreateSubmissionRequest with the answer: the key counts, not its value. `calls` are requests at the time `at` to POST /api/v1/releases/{release_id}/delivery-links with the status and the body; a refusal is a Problem, of which `status` and `code` count. `links` says whether the links of a call work at a time. `answers` are what an installer that pinned `pinned_release_id` in the catalog has at the time `at`, and `follow` is whether it may follow the links. If they have expired, `refresh` is its next call: for the same release, with only the objects that are still missing. `texts` are stored operations, logs and errors: one with `has_link` is a leak. URLs, signatures and layers are examples.",
   "max_ttl_seconds": 300,
   "releases": [
     {
@@ -32,6 +32,18 @@
           "platform": "linux/amd64",
           "manifest": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:41fc38aec55da62858818370f5d57933f0bede27bce0e8586c2ac1601965b74e\",\"size\":225},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar+gzip\",\"digest\":\"sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07\",\"size\":3402752},{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar+gzip\",\"digest\":\"sha256:42f5361808dd2a22aa916bf7400d36ccb64959cf9cd9f8f8c5092421da065114\",\"size\":2048}]}",
           "config": "{\"architecture\":\"amd64\",\"os\":\"linux\",\"rootfs\":{\"type\":\"layers\",\"diff_ids\":[\"sha256:10211094ad2835597d353ccfbcf1d5bce4d97fd15bc6a208dfde6d773424891f\",\"sha256:9baeb322a56de83b52d3969bfac625cfa8cd442dd21491c14c328407dea1980d\"]}}"
+        }
+      ]
+    },
+    {
+      "release_id": "rel_single_1",
+      "app_id": "single-app",
+      "entry_digest": "sha256:47c1bd2d4f865c5728cf34709eea10a65039dacfd7f4ca3dd236daad27b0f728",
+      "platforms": [
+        {
+          "platform": "linux/amd64",
+          "manifest": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:8b5586283c7eb4cc8c4bb5693c8aeed443b3b4b8093de2b46bdf1727312139c5\",\"size\":225},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar+gzip\",\"digest\":\"sha256:02df162538fabbca79eb0f880a3ac82ae6c7ef67ebe2b62a7e2ae146e1803f57\",\"size\":1048576},{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar+gzip\",\"digest\":\"sha256:cb21d61b94768181fe6a0091fcacf2e0ba6ca4f13170342a5aefe8fe170c7746\",\"size\":4096}]}",
+          "config": "{\"architecture\":\"amd64\",\"os\":\"linux\",\"rootfs\":{\"type\":\"layers\",\"diff_ids\":[\"sha256:a1b9fa321692a752474638e22b6ef52f64ecc50f90dcce50d69608661c9967f8\",\"sha256:77508891331087610d5dd7aff84b14c6b500313245bfa0514f10567ea81fba55\"]}}"
         }
       ]
     }
@@ -181,6 +193,46 @@
               "config_digest": "sha256:41fc38aec55da62858818370f5d57933f0bede27bce0e8586c2ac1601965b74e",
               "config_size_bytes": "225",
               "total_size_bytes": "3405585"
+            }
+          ]
+        }
+      },
+      {
+        "id": "single-app",
+        "name": "single-app",
+        "label": "Single App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org"
+        },
+        "license": "Apache-2.0",
+        "commands": [],
+        "container": {
+          "image": "ghcr.io/example-org/single-app:0.1.0@sha256:69ab57b6bb896d501f893a9a14cbebcae239664330620e457a8f91074451b827",
+          "platforms": [
+            "linux/amd64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [],
+          "env": []
+        },
+        "entry_digest": "sha256:47c1bd2d4f865c5728cf34709eea10a65039dacfd7f4ca3dd236daad27b0f728",
+        "release_artifacts": {
+          "release_id": "rel_single_1",
+          "source_index_digest": "",
+          "platforms": [
+            {
+              "platform": "linux/amd64",
+              "platform_manifest_digest": "sha256:69ab57b6bb896d501f893a9a14cbebcae239664330620e457a8f91074451b827",
+              "manifest_media_type": "application/vnd.oci.image.manifest.v1+json",
+              "manifest_size_bytes": "560",
+              "config_digest": "sha256:8b5586283c7eb4cc8c4bb5693c8aeed443b3b4b8093de2b46bdf1727312139c5",
+              "config_size_bytes": "225",
+              "total_size_bytes": "1053457"
             }
           ]
         }
@@ -533,6 +585,45 @@
       }
     },
     {
+      "id": "refresh-at-expiry",
+      "title": "At expires_at the links have expired: the objects that are still missing, for the same release",
+      "at": "2026-12-30T12:05:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "missing_digests": [
+          "sha256:fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167",
+          "sha256:7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c"
+        ]
+      },
+      "status": 200,
+      "body": {
+        "release_id": "rel_example_1",
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "platform_manifest_digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+        "source_index_digest": "sha256:e2910bdf53fd30409ce3a8c20a576e62f6b276e0d9348dee762735758d077c6a",
+        "expires_at": "2026-12-30T12:10:00Z",
+        "objects": [
+          {
+            "digest": "sha256:fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "10485760",
+            "url": "https://storage.example.com/blobs/sha256/fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167?X-Amz-Expires=300&X-Amz-Signature=example-3"
+          },
+          {
+            "digest": "sha256:7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "32",
+            "url": "https://storage.example.com/blobs/sha256/7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c?X-Amz-Expires=300&X-Amz-Signature=example-3"
+          }
+        ]
+      }
+    },
+    {
       "id": "refresh",
       "title": "After the links expired: only the object that is still missing, for the same release",
       "at": "2026-12-30T12:05:30Z",
@@ -559,6 +650,84 @@
             "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
             "size_bytes": "10485760",
             "url": "https://storage.example.com/blobs/sha256/fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167?X-Amz-Expires=300&X-Amz-Signature=example-2"
+          }
+        ]
+      }
+    },
+    {
+      "id": "no-source-index",
+      "title": "The source image has no index, so the answer has no source_index_digest",
+      "at": "2026-12-30T12:00:00Z",
+      "release_id": "rel_single_1",
+      "request": {
+        "entry_digest": "sha256:47c1bd2d4f865c5728cf34709eea10a65039dacfd7f4ca3dd236daad27b0f728",
+        "platform": "linux/amd64"
+      },
+      "status": 200,
+      "body": {
+        "release_id": "rel_single_1",
+        "entry_digest": "sha256:47c1bd2d4f865c5728cf34709eea10a65039dacfd7f4ca3dd236daad27b0f728",
+        "platform": "linux/amd64",
+        "platform_manifest_digest": "sha256:69ab57b6bb896d501f893a9a14cbebcae239664330620e457a8f91074451b827",
+        "expires_at": "2026-12-30T12:05:00Z",
+        "objects": [
+          {
+            "digest": "sha256:69ab57b6bb896d501f893a9a14cbebcae239664330620e457a8f91074451b827",
+            "role": "ARTIFACT_OBJECT_ROLE_MANIFEST",
+            "media_type": "application/vnd.oci.image.manifest.v1+json",
+            "size_bytes": "560",
+            "url": "https://storage.example.com/blobs/sha256/69ab57b6bb896d501f893a9a14cbebcae239664330620e457a8f91074451b827?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:8b5586283c7eb4cc8c4bb5693c8aeed443b3b4b8093de2b46bdf1727312139c5",
+            "role": "ARTIFACT_OBJECT_ROLE_CONFIG",
+            "media_type": "application/vnd.oci.image.config.v1+json",
+            "size_bytes": "225",
+            "url": "https://storage.example.com/blobs/sha256/8b5586283c7eb4cc8c4bb5693c8aeed443b3b4b8093de2b46bdf1727312139c5?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:02df162538fabbca79eb0f880a3ac82ae6c7ef67ebe2b62a7e2ae146e1803f57",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "1048576",
+            "url": "https://storage.example.com/blobs/sha256/02df162538fabbca79eb0f880a3ac82ae6c7ef67ebe2b62a7e2ae146e1803f57?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:cb21d61b94768181fe6a0091fcacf2e0ba6ca4f13170342a5aefe8fe170c7746",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "4096",
+            "url": "https://storage.example.com/blobs/sha256/cb21d61b94768181fe6a0091fcacf2e0ba6ca4f13170342a5aefe8fe170c7746?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "no-source-index-refresh",
+      "title": "The same in a refresh",
+      "at": "2026-12-30T12:05:30Z",
+      "release_id": "rel_single_1",
+      "request": {
+        "entry_digest": "sha256:47c1bd2d4f865c5728cf34709eea10a65039dacfd7f4ca3dd236daad27b0f728",
+        "platform": "linux/amd64",
+        "missing_digests": [
+          "sha256:cb21d61b94768181fe6a0091fcacf2e0ba6ca4f13170342a5aefe8fe170c7746"
+        ]
+      },
+      "status": 200,
+      "body": {
+        "release_id": "rel_single_1",
+        "entry_digest": "sha256:47c1bd2d4f865c5728cf34709eea10a65039dacfd7f4ca3dd236daad27b0f728",
+        "platform": "linux/amd64",
+        "platform_manifest_digest": "sha256:69ab57b6bb896d501f893a9a14cbebcae239664330620e457a8f91074451b827",
+        "expires_at": "2026-12-30T12:10:30Z",
+        "objects": [
+          {
+            "digest": "sha256:cb21d61b94768181fe6a0091fcacf2e0ba6ca4f13170342a5aefe8fe170c7746",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "4096",
+            "url": "https://storage.example.com/blobs/sha256/cb21d61b94768181fe6a0091fcacf2e0ba6ca4f13170342a5aefe8fe170c7746?X-Amz-Expires=300&X-Amz-Signature=example-2"
           }
         ]
       }
@@ -1172,6 +1341,42 @@
       }
     },
     {
+      "id": "release-id-empty",
+      "title": "An empty release in the body is not the one in the path",
+      "at": "2026-12-30T12:06:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "release_id": ""
+      },
+      "status": 422,
+      "body": {
+        "title": "Unprocessable Entity",
+        "status": 422,
+        "detail": "release_id is not the one in the path",
+        "code": "invalid_request"
+      }
+    },
+    {
+      "id": "release-id-null",
+      "title": "Null is not the same as leaving it out",
+      "at": "2026-12-30T12:06:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "release_id": null
+      },
+      "status": 422,
+      "body": {
+        "title": "Unprocessable Entity",
+        "status": 422,
+        "detail": "release_id is not the one in the path",
+        "code": "invalid_request"
+      }
+    },
+    {
       "id": "release-unknown",
       "title": "No such release",
       "at": "2026-12-30T12:06:00Z",
@@ -1220,6 +1425,7 @@
       "id": "right",
       "title": "The answer to the call \"full\"",
       "at": "2026-12-30T12:00:00Z",
+      "pinned_release_id": "rel_example_1",
       "follow": true,
       "body": {
         "release_id": "rel_example_1",
@@ -1269,50 +1475,44 @@
     },
     {
       "id": "no-source-index",
-      "title": "source_index_digest is optional",
+      "title": "A release without a source index: the answer to the call \"no-source-index\"",
       "at": "2026-12-30T12:00:00Z",
+      "pinned_release_id": "rel_single_1",
       "follow": true,
       "body": {
-        "release_id": "rel_example_1",
-        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "release_id": "rel_single_1",
+        "entry_digest": "sha256:47c1bd2d4f865c5728cf34709eea10a65039dacfd7f4ca3dd236daad27b0f728",
         "platform": "linux/amd64",
-        "platform_manifest_digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+        "platform_manifest_digest": "sha256:69ab57b6bb896d501f893a9a14cbebcae239664330620e457a8f91074451b827",
         "expires_at": "2026-12-30T12:05:00Z",
         "objects": [
           {
-            "digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+            "digest": "sha256:69ab57b6bb896d501f893a9a14cbebcae239664330620e457a8f91074451b827",
             "role": "ARTIFACT_OBJECT_ROLE_MANIFEST",
             "media_type": "application/vnd.oci.image.manifest.v1+json",
-            "size_bytes": "1111",
-            "url": "https://storage.example.com/blobs/sha256/9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1?X-Amz-Expires=300&X-Amz-Signature=example-1"
+            "size_bytes": "560",
+            "url": "https://storage.example.com/blobs/sha256/69ab57b6bb896d501f893a9a14cbebcae239664330620e457a8f91074451b827?X-Amz-Expires=300&X-Amz-Signature=example-1"
           },
           {
-            "digest": "sha256:bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575",
+            "digest": "sha256:8b5586283c7eb4cc8c4bb5693c8aeed443b3b4b8093de2b46bdf1727312139c5",
             "role": "ARTIFACT_OBJECT_ROLE_CONFIG",
             "media_type": "application/vnd.oci.image.config.v1+json",
-            "size_bytes": "373",
-            "url": "https://storage.example.com/blobs/sha256/bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575?X-Amz-Expires=300&X-Amz-Signature=example-1"
+            "size_bytes": "225",
+            "url": "https://storage.example.com/blobs/sha256/8b5586283c7eb4cc8c4bb5693c8aeed443b3b4b8093de2b46bdf1727312139c5?X-Amz-Expires=300&X-Amz-Signature=example-1"
           },
           {
-            "digest": "sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07",
+            "digest": "sha256:02df162538fabbca79eb0f880a3ac82ae6c7ef67ebe2b62a7e2ae146e1803f57",
             "role": "ARTIFACT_OBJECT_ROLE_LAYER",
             "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
-            "size_bytes": "3402752",
-            "url": "https://storage.example.com/blobs/sha256/641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07?X-Amz-Expires=300&X-Amz-Signature=example-1"
+            "size_bytes": "1048576",
+            "url": "https://storage.example.com/blobs/sha256/02df162538fabbca79eb0f880a3ac82ae6c7ef67ebe2b62a7e2ae146e1803f57?X-Amz-Expires=300&X-Amz-Signature=example-1"
           },
           {
-            "digest": "sha256:fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167",
+            "digest": "sha256:cb21d61b94768181fe6a0091fcacf2e0ba6ca4f13170342a5aefe8fe170c7746",
             "role": "ARTIFACT_OBJECT_ROLE_LAYER",
             "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
-            "size_bytes": "10485760",
-            "url": "https://storage.example.com/blobs/sha256/fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167?X-Amz-Expires=300&X-Amz-Signature=example-1"
-          },
-          {
-            "digest": "sha256:7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c",
-            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
-            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
-            "size_bytes": "32",
-            "url": "https://storage.example.com/blobs/sha256/7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c?X-Amz-Expires=300&X-Amz-Signature=example-1"
+            "size_bytes": "4096",
+            "url": "https://storage.example.com/blobs/sha256/cb21d61b94768181fe6a0091fcacf2e0ba6ca4f13170342a5aefe8fe170c7746?X-Amz-Expires=300&X-Amz-Signature=example-1"
           }
         ]
       }
@@ -1321,6 +1521,7 @@
       "id": "other-manifest",
       "title": "Another platform manifest than the pinned one",
       "at": "2026-12-30T12:00:00Z",
+      "pinned_release_id": "rel_example_1",
       "follow": false,
       "body": {
         "release_id": "rel_example_1",
@@ -1372,6 +1573,7 @@
       "id": "index-as-manifest",
       "title": "The source index in place of the platform manifest",
       "at": "2026-12-30T12:00:00Z",
+      "pinned_release_id": "rel_example_1",
       "follow": false,
       "body": {
         "release_id": "rel_example_1",
@@ -1423,6 +1625,7 @@
       "id": "other-entry",
       "title": "Another entry digest",
       "at": "2026-12-30T12:00:00Z",
+      "pinned_release_id": "rel_example_1",
       "follow": false,
       "body": {
         "release_id": "rel_example_1",
@@ -1474,6 +1677,7 @@
       "id": "other-release",
       "title": "Another release",
       "at": "2026-12-30T12:00:00Z",
+      "pinned_release_id": "rel_example_1",
       "follow": false,
       "body": {
         "release_id": "rel_minimal_1",
@@ -1525,6 +1729,7 @@
       "id": "other-platform",
       "title": "Another platform",
       "at": "2026-12-30T12:00:00Z",
+      "pinned_release_id": "rel_example_1",
       "follow": false,
       "body": {
         "release_id": "rel_example_1",
@@ -1576,6 +1781,7 @@
       "id": "too-long",
       "title": "Links for more than 300 seconds",
       "at": "2026-12-30T12:00:00Z",
+      "pinned_release_id": "rel_example_1",
       "follow": false,
       "body": {
         "release_id": "rel_example_1",
@@ -1624,9 +1830,168 @@
       }
     },
     {
+      "id": "last-second",
+      "title": "One second before expires_at",
+      "at": "2026-12-30T12:04:59Z",
+      "pinned_release_id": "rel_example_1",
+      "follow": true,
+      "body": {
+        "release_id": "rel_example_1",
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "platform_manifest_digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+        "source_index_digest": "sha256:e2910bdf53fd30409ce3a8c20a576e62f6b276e0d9348dee762735758d077c6a",
+        "expires_at": "2026-12-30T12:05:00Z",
+        "objects": [
+          {
+            "digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+            "role": "ARTIFACT_OBJECT_ROLE_MANIFEST",
+            "media_type": "application/vnd.oci.image.manifest.v1+json",
+            "size_bytes": "1111",
+            "url": "https://storage.example.com/blobs/sha256/9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575",
+            "role": "ARTIFACT_OBJECT_ROLE_CONFIG",
+            "media_type": "application/vnd.oci.image.config.v1+json",
+            "size_bytes": "373",
+            "url": "https://storage.example.com/blobs/sha256/bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "3402752",
+            "url": "https://storage.example.com/blobs/sha256/641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "10485760",
+            "url": "https://storage.example.com/blobs/sha256/fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "32",
+            "url": "https://storage.example.com/blobs/sha256/7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "at-expiry",
+      "title": "Exactly at expires_at",
+      "at": "2026-12-30T12:05:00Z",
+      "pinned_release_id": "rel_example_1",
+      "follow": false,
+      "refresh": "refresh-at-expiry",
+      "body": {
+        "release_id": "rel_example_1",
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "platform_manifest_digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+        "source_index_digest": "sha256:e2910bdf53fd30409ce3a8c20a576e62f6b276e0d9348dee762735758d077c6a",
+        "expires_at": "2026-12-30T12:05:00Z",
+        "objects": [
+          {
+            "digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+            "role": "ARTIFACT_OBJECT_ROLE_MANIFEST",
+            "media_type": "application/vnd.oci.image.manifest.v1+json",
+            "size_bytes": "1111",
+            "url": "https://storage.example.com/blobs/sha256/9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575",
+            "role": "ARTIFACT_OBJECT_ROLE_CONFIG",
+            "media_type": "application/vnd.oci.image.config.v1+json",
+            "size_bytes": "373",
+            "url": "https://storage.example.com/blobs/sha256/bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "3402752",
+            "url": "https://storage.example.com/blobs/sha256/641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "10485760",
+            "url": "https://storage.example.com/blobs/sha256/fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "32",
+            "url": "https://storage.example.com/blobs/sha256/7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "past-expiry",
+      "title": "After expires_at",
+      "at": "2026-12-30T12:05:30Z",
+      "pinned_release_id": "rel_example_1",
+      "follow": false,
+      "refresh": "refresh",
+      "body": {
+        "release_id": "rel_example_1",
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "platform_manifest_digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+        "source_index_digest": "sha256:e2910bdf53fd30409ce3a8c20a576e62f6b276e0d9348dee762735758d077c6a",
+        "expires_at": "2026-12-30T12:05:00Z",
+        "objects": [
+          {
+            "digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+            "role": "ARTIFACT_OBJECT_ROLE_MANIFEST",
+            "media_type": "application/vnd.oci.image.manifest.v1+json",
+            "size_bytes": "1111",
+            "url": "https://storage.example.com/blobs/sha256/9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575",
+            "role": "ARTIFACT_OBJECT_ROLE_CONFIG",
+            "media_type": "application/vnd.oci.image.config.v1+json",
+            "size_bytes": "373",
+            "url": "https://storage.example.com/blobs/sha256/bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "3402752",
+            "url": "https://storage.example.com/blobs/sha256/641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "10485760",
+            "url": "https://storage.example.com/blobs/sha256/fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "32",
+            "url": "https://storage.example.com/blobs/sha256/7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          }
+        ]
+      }
+    },
+    {
       "id": "no-objects",
       "title": "No objects",
       "at": "2026-12-30T12:00:00Z",
+      "pinned_release_id": "rel_example_1",
       "follow": false,
       "body": {
         "release_id": "rel_example_1",
@@ -1642,6 +2007,7 @@
       "id": "role-unknown",
       "title": "An object without a role",
       "at": "2026-12-30T12:00:00Z",
+      "pinned_release_id": "rel_example_1",
       "follow": false,
       "body": {
         "release_id": "rel_example_1",
@@ -1693,6 +2059,7 @@
       "id": "not-https",
       "title": "A link that is not https",
       "at": "2026-12-30T12:00:00Z",
+      "pinned_release_id": "rel_example_1",
       "follow": false,
       "body": {
         "release_id": "rel_example_1",
@@ -1744,6 +2111,7 @@
       "id": "not-asked",
       "title": "An object that is not in the pinned release",
       "at": "2026-12-30T12:00:00Z",
+      "pinned_release_id": "rel_example_1",
       "follow": false,
       "body": {
         "release_id": "rel_example_1",

@@ -50,9 +50,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armory
 // Checks, in this order:
 //
 //   422  "invalid_request": there is a query, a field that Armory doesn't know or a
-//        release_id in the body that isn't the one in the path; or entry_digest,
-//        platform or a digest is missing or doesn't have its form; or missing_digests
-//        has a digest twice.
+//        release_id in the body that isn't the one in the path, also an empty one or
+//        null; or entry_digest, platform or a digest is missing or doesn't have its
+//        form; or missing_digests has a digest twice.
 //   404  "not_found": there is no such published release, or it has no artifacts.
 //   409  "release_unavailable": the release isn't eligible now. A delisted one never is.
 //   409  "entry_digest_mismatch": entry_digest isn't the one bound to this release.
@@ -90,8 +90,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armory
 //   1. Before it follows any link: release_id, entry_digest and platform are what it
 //      sent, and platform_manifest_digest is the one that it pinned from
 //      CatalogApp.release_artifacts. A manifest or config in objects is the pinned one,
-//      every role is known, every url is https, and expires_at is at most 300 seconds
-//      away. Otherwise it follows none.
+//      every role is known, every url is https, and expires_at is in the future, at
+//      most 300 seconds away. Otherwise it follows none. At expires_at exactly, the
+//      links have expired.
 //   2. For each download: the size and the SHA-256 of the bytes are those of the object.
 //   3. The manifest names exactly this config and these layers, and the config is for
 //      the platform.
@@ -101,7 +102,7 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armory
 // CreateDeliveryLinksRequest asks for links to the objects of one release and platform.
 message CreateDeliveryLinksRequest {
   // ReleaseArtifactBinding.release_id. It is in the path. The body can leave it out; if
-  // it has it, it must be the same.
+  // it has the key, the value must be the same: an empty one or null is refused.
   string release_id = 1 [json_name = "release_id"];
   // Required, also for a refresh: CatalogApp.entry_digest of the catalog entry that the
   // caller pinned, "sha256:<64 lowercase hex characters>". Without it, or with another
@@ -128,7 +129,8 @@ message CreateDeliveryLinksResponse {
   // objects. The caller compares it with the one that it pinned before it follows any
   // link.
   string platform_manifest_digest = 4 [json_name = "platform_manifest_digest"];
-  // ReleaseArtifactBinding.source_index_digest, for information. Never compare it with
+  // ReleaseArtifactBinding.source_index_digest, for information. Absent if the source
+  // image has no index, never the digest of no bytes. Never compare it with
   // platform_manifest_digest: it is the digest of another document.
   optional string source_index_digest = 5 [json_name = "source_index_digest"];
   // When the links stop working, for all of them: an RFC 3339 UTC time, at most 300
