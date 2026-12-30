@@ -2,6 +2,9 @@ package wire_test
 
 import (
 	"cmp"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/base64"
 	"encoding/json"
 	"maps"
 	"net/url"
@@ -15,6 +18,7 @@ import (
 	"time"
 
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/descriptorpb"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	sharkfinv1 "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1"
@@ -47,15 +51,18 @@ type wakeChannelState struct {
 }
 
 type wakePolicy struct {
-	Active  bool     `json:"active"`
-	Callers []string `json:"callers"`
-	Targets []string `json:"targets"`
+	Active      bool     `json:"active"`
+	Callers     []string `json:"callers"`
+	Targets     []string `json:"targets"`
+	Subscribers []string `json:"subscribers"`
 }
 
 type wakeOptIn struct {
 	Channel   string    `json:"channel"`
 	Identity  string    `json:"identity"`
 	CreatedAt time.Time `json:"created_at"`
+	// generation is never used twice: opting out and in again makes a new one.
+	generation int
 }
 
 type wakeChange struct {
@@ -84,6 +91,34 @@ type wakeAudit struct {
 	On       bool   `json:"on"`
 }
 
+type wakeEventWant struct {
+	Event          string `json:"event"`
+	TargetID       string `json:"target_id"`
+	ResolvedHandle string `json:"resolved_handle"`
+}
+
+type wakeProofOf struct {
+	Subscriber string `json:"subscriber"`
+	TargetID   string `json:"target_id"`
+	MessageID  int64  `json:"message_id,string"`
+}
+
+type wakeCheckStep struct {
+	Do          string          `json:"do"`
+	Change      wakeChange      `json:"change"`
+	Post        wakePost        `json:"post"`
+	Events      []wakeEventWant `json:"events"`
+	MessageID   int64           `json:"message_id,string"`
+	Unavailable bool            `json:"unavailable"`
+	Caller      string          `json:"caller"`
+	Method      string          `json:"method"`
+	Path        string          `json:"path"`
+	Request     json.RawMessage `json:"request"`
+	ProofOf     *wakeProofOf    `json:"proof_of"`
+	Status      int             `json:"status"`
+	Body        json.RawMessage `json:"body"`
+}
+
 type wakeFrame struct {
 	ID       string          `json:"id"`
 	Event    string          `json:"event"`
@@ -106,19 +141,16 @@ type wakeStep struct {
 
 type wakeVectors struct {
 	CacheControl string          `json:"cache_control"`
+	CheckCache   string          `json:"check_cache_control"`
 	Now          time.Time       `json:"now"`
 	Frames       []wakeFrame     `json:"frames"`
 	State        json.RawMessage `json:"state"`
 	Posts        []struct {
-		ID     string      `json:"id"`
-		Change wakeChange  `json:"change"`
-		OptIns []wakeOptIn `json:"opt_ins"`
-		Post   wakePost    `json:"post"`
-		Events []struct {
-			Event          string `json:"event"`
-			TargetID       string `json:"target_id"`
-			ResolvedHandle string `json:"resolved_handle"`
-		} `json:"events"`
+		ID     string          `json:"id"`
+		Change wakeChange      `json:"change"`
+		OptIns []wakeOptIn     `json:"opt_ins"`
+		Post   wakePost        `json:"post"`
+		Events []wakeEventWant `json:"events"`
 	} `json:"posts"`
 	Deduplication []struct {
 		ID     string      `json:"id"`
@@ -138,6 +170,11 @@ type wakeVectors struct {
 		OptIns []wakeOptIn `json:"opt_ins"`
 		Steps  []wakeStep  `json:"steps"`
 	} `json:"opt_in_scenarios"`
+	CheckTarget []struct {
+		ID     string          `json:"id"`
+		OptIns []wakeOptIn     `json:"opt_ins"`
+		Steps  []wakeCheckStep `json:"steps"`
+	} `json:"check_target"`
 }
 
 func loadWakeVectors(t *testing.T) *wakeVectors {
@@ -150,7 +187,8 @@ func loadWakeVectors(t *testing.T) *wakeVectors {
 	if err := json.Unmarshal(raw, v); err != nil {
 		t.Fatal(err)
 	}
-	if len(v.Frames) == 0 || len(v.Posts) == 0 || len(v.Deduplication) == 0 || len(v.Live) == 0 || len(v.Scenarios) == 0 {
+	if len(v.Frames) == 0 || len(v.Posts) == 0 || len(v.Deduplication) == 0 || len(v.Live) == 0 ||
+		len(v.Scenarios) == 0 || len(v.CheckTarget) == 0 {
 		t.Fatal("a group of vectors is empty")
 	}
 	return v
@@ -164,16 +202,38 @@ type wakeServer struct {
 	Policy     wakePolicy                  `json:"policy"`
 	OptIns     []wakeOptIn                 `json:"opt_ins"`
 	now        time.Time
+	// Stored, like the state above: the key of the proofs, the last generation of
+	// an opt-in, and the generation by which a message woke a target.
+	key        []byte
+	generation int
+	deliveries map[wakeDelivery]int
+}
+
+type wakeDelivery struct {
+	message int64
+	target  string
 }
 
 func (v *wakeVectors) server(t *testing.T, optIns []wakeOptIn) *wakeServer {
 	t.Helper()
-	s := &wakeServer{now: v.Now}
+	s := &wakeServer{now: v.Now, key: []byte("synthetic key"), deliveries: map[wakeDelivery]int{}}
 	if err := json.Unmarshal(v.State, s); err != nil {
 		t.Fatal(err)
 	}
 	s.OptIns = slices.Clone(optIns)
+	for i := range s.OptIns {
+		s.generation++
+		s.OptIns[i].generation = s.generation
+	}
 	return s
+}
+
+// restart returns a new server with what s has stored.
+func (s *wakeServer) restart() *wakeServer {
+	return &wakeServer{
+		Identities: maps.Clone(s.Identities), Channels: maps.Clone(s.Channels), Policy: s.Policy, OptIns: slices.Clone(s.OptIns),
+		now: s.now, key: slices.Clone(s.key), generation: s.generation, deliveries: maps.Clone(s.deliveries),
+	}
 }
 
 func (s *wakeServer) apply(t *testing.T, c wakeChange) {
@@ -255,6 +315,77 @@ func (s *wakeServer) events(p wakePost) []*sharkfinv1.WakeEvent {
 	return events
 }
 
+// proof is the target_proof of an offline_channel_message for one subscriber. The
+// real format is Sharkfin's.
+func (s *wakeServer) proof(t *testing.T, subscriber string, r *sharkfinv1.CheckWakeTargetRequest, generation int) string {
+	t.Helper()
+	bound, err := json.Marshal([]any{
+		subscriber, wakeChannel, r.GetChannelUuid(), r.GetTargetId(), r.GetTarget(), r.GetMessageId(), generation,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	mac := hmac.New(sha256.New, s.key)
+	mac.Write(bound)
+	return base64.RawURLEncoding.EncodeToString(mac.Sum(nil))
+}
+
+// send records what a post wakes and returns the events for each subscriber.
+func (s *wakeServer) send(t *testing.T, p wakePost) map[string][]*sharkfinv1.WakeEvent {
+	t.Helper()
+	sent := map[string][]*sharkfinv1.WakeEvent{}
+	for _, e := range s.events(p) {
+		generation := 0
+		if e.GetEvent() == wakeChannel {
+			generation = s.OptIns[s.optIn(p.Channel, e.GetTargetId())].generation
+			s.deliveries[wakeDelivery{p.MessageID, e.GetTargetId()}] = generation
+		}
+		for _, subscriber := range s.Policy.Subscribers {
+			own := proto.CloneOf(e)
+			if e.GetEvent() == wakeChannel {
+				own.TargetProof = s.proof(t, subscriber, checkRequest(e), generation)
+			}
+			sent[subscriber] = append(sent[subscriber], own)
+		}
+	}
+	return sent
+}
+
+// checkRequest is what a subscriber sends before it acts on e.
+func checkRequest(e *sharkfinv1.WakeEvent) *sharkfinv1.CheckWakeTargetRequest {
+	return &sharkfinv1.CheckWakeTargetRequest{
+		ChannelUuid: e.GetChannelUuid(), TargetId: e.GetTargetId(), Target: e.GetTarget(), MessageId: e.GetMessageId(),
+		TargetProof: e.GetTargetProof(),
+	}
+}
+
+// checkTarget answers POST /api/v1/wake/check-target.
+func (s *wakeServer) checkTarget(t *testing.T, caller string, body []byte, unavailable bool) (int, *sharkfinv1.CheckWakeTargetResponse) {
+	t.Helper()
+	if _, signedIn := s.Identities[caller]; !signedIn {
+		return 401, nil
+	}
+	if !slices.Contains(s.Policy.Subscribers, caller) {
+		return 403, nil
+	}
+	r := &sharkfinv1.CheckWakeTargetRequest{}
+	if wire.Unmarshal(body, r) != nil || r.GetChannelUuid() == "" || r.GetTargetId() == "" || r.GetTarget() == "" || r.GetMessageId() <= 0 {
+		return 400, nil
+	}
+	if unavailable {
+		return 503, nil
+	}
+	generation, delivered := s.deliveries[wakeDelivery{r.GetMessageId(), r.GetTargetId()}]
+	optIn := s.optIn(r.GetChannelUuid(), r.GetTargetId())
+	eligible := delivered && optIn >= 0 && s.OptIns[optIn].generation == generation &&
+		hmac.Equal([]byte(r.GetTargetProof()), []byte(s.proof(t, caller, r, generation))) &&
+		s.Identities[r.GetTargetId()].Username == r.GetTarget() &&
+		s.eligible(r.GetTargetId(), r.GetChannelUuid()) &&
+		!s.Channels[r.GetChannelUuid()].Archived &&
+		s.Policy.Active && (len(s.Policy.Targets) == 0 || slices.Contains(s.Policy.Targets, r.GetTargetId()))
+	return 200, &sharkfinv1.CheckWakeTargetResponse{Eligible: &eligible}
+}
+
 // acceptWakeFrame is what a subscriber checks before it acts on a frame. It
 // returns nil for one that it drops or ignores.
 func acceptWakeFrame(event string, data []byte) *sharkfinv1.WakeEvent {
@@ -271,7 +402,7 @@ func acceptWakeFrame(event string, data []byte) *sharkfinv1.WakeEvent {
 	if e.GetEvent() != event || e.GetMessageId() <= 0 || e.GetSeq() <= 0 ||
 		e.GetTarget() == "" || e.GetTargetId() == "" || e.GetChannelUuid() == "" ||
 		e.GetTargetType() != "agent" || e.GetFromType() != "user" || e.GetChannelType() != "channel" ||
-		e.GetResolvedHandle() != "" || e.GetBody() != "" || isWorkerName(e.GetTarget()) {
+		e.GetResolvedHandle() != "" || e.GetBody() != "" || e.GetTargetProof() == "" || isWorkerName(e.GetTarget()) {
 		return nil
 	}
 	return e
@@ -298,27 +429,121 @@ func TestChannelWakePosts(t *testing.T) {
 		t.Run(c.ID, func(t *testing.T) {
 			s := v.server(t, c.OptIns)
 			s.apply(t, c.Change)
-			events := s.events(c.Post)
-			if len(events) != len(c.Events) {
-				t.Fatalf("sends %v, want %v", events, c.Events)
-			}
-			for i, e := range events {
-				want := c.Events[i]
-				if e.GetEvent() != want.Event || e.GetTargetId() != want.TargetID || e.GetResolvedHandle() != want.ResolvedHandle {
-					t.Errorf("sends %v, want %v", e, want)
-				}
-				if (e.GetBody() == "") != (want.Event == wakeChannel) {
-					t.Errorf("%s with the body %q", want.Event, e.GetBody())
-				}
-				raw, err := wire.Marshal(e)
-				if err != nil {
-					t.Fatal(err)
-				}
-				if acceptWakeFrame(e.GetEvent(), raw) == nil {
-					t.Errorf("a subscriber drops %s", raw)
+			checkSent(t, s.send(t, c.Post)["id-flow"], c.Events)
+		})
+	}
+}
+
+// checkSent compares the events that one subscriber gets for a post.
+func checkSent(t *testing.T, events []*sharkfinv1.WakeEvent, wants []wakeEventWant) {
+	t.Helper()
+	if len(events) != len(wants) {
+		t.Fatalf("sends %v, want %v", events, wants)
+	}
+	for i, e := range events {
+		want := wants[i]
+		if e.GetEvent() != want.Event || e.GetTargetId() != want.TargetID || e.GetResolvedHandle() != want.ResolvedHandle {
+			t.Errorf("sends %v, want %v", e, want)
+		}
+		if (e.GetBody() == "") != (want.Event == wakeChannel) {
+			t.Errorf("%s with the body %q", want.Event, e.GetBody())
+		}
+		raw, err := wire.Marshal(e)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(string(raw), `"target_proof"`) != (want.Event == wakeChannel) {
+			t.Errorf("only %s has a proof: %s", wakeChannel, raw)
+		}
+		if acceptWakeFrame(e.GetEvent(), raw) == nil {
+			t.Errorf("a subscriber drops %s", raw)
+		}
+	}
+}
+
+// withProof sets target_proof in a request to the one that was sent.
+func (o wakeProofOf) withProof(t *testing.T, request json.RawMessage, sent map[string][]*sharkfinv1.WakeEvent) json.RawMessage {
+	t.Helper()
+	i := slices.IndexFunc(sent[o.Subscriber], func(e *sharkfinv1.WakeEvent) bool {
+		return e.GetTargetId() == o.TargetID && e.GetMessageId() == o.MessageID && e.GetTargetProof() != ""
+	})
+	if i < 0 {
+		t.Fatalf("no proof was sent for %v", o)
+	}
+	fields := map[string]any{}
+	if err := json.Unmarshal(request, &fields); err != nil {
+		t.Fatal(err)
+	}
+	fields["target_proof"] = sent[o.Subscriber][i].GetTargetProof()
+	raw, err := json.Marshal(fields)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return raw
+}
+
+func TestCheckWakeTarget(t *testing.T) {
+	v := loadWakeVectors(t)
+	if v.CheckCache != "no-store" {
+		t.Errorf("Cache-Control %q", v.CheckCache)
+	}
+	for _, c := range v.CheckTarget {
+		t.Run(c.ID, func(t *testing.T) {
+			s := v.server(t, c.OptIns)
+			sent := map[string][]*sharkfinv1.WakeEvent{}
+			for i, step := range c.Steps {
+				s.apply(t, step.Change)
+				switch step.Do {
+				case "post":
+					events := s.send(t, step.Post)
+					for _, subscriber := range s.Policy.Subscribers {
+						checkSent(t, events[subscriber], step.Events)
+						sent[subscriber] = append(sent[subscriber], events[subscriber]...)
+					}
+				case "request":
+					if status, _, _ := s.serve(t, step.Caller, step.Method, step.Path); status != step.Status {
+						t.Fatalf("step %d: status %d, want %d", i+1, status, step.Status)
+					}
+				case "prune":
+					maps.DeleteFunc(s.deliveries, func(d wakeDelivery, _ int) bool { return d.message == step.MessageID })
+				case "restart":
+					s = s.restart()
+				case "check":
+					request := step.Request
+					if step.ProofOf != nil {
+						request = step.ProofOf.withProof(t, request, sent)
+					}
+					before := s.restart()
+					status, res := s.checkTarget(t, step.Caller, request, step.Unavailable)
+					if status != step.Status || (res != nil) != (step.Body != nil) {
+						t.Fatalf("step %d: answers %d %v, want %d %s", i+1, status, res, step.Status, step.Body)
+					}
+					if !reflect.DeepEqual(before, s) {
+						t.Errorf("step %d: the check changed something", i+1)
+					}
+					if res != nil {
+						checkBinary(t, res)
+						checkWire(t, res, step.Body)
+					}
+				default:
+					t.Fatalf("step %d: unknown %q", i+1, step.Do)
 				}
 			}
 		})
+	}
+}
+
+// Only an explicit true is a yes, and false is always written.
+func TestCheckWakeTargetResponse(t *testing.T) {
+	for _, eligible := range []bool{true, false} {
+		checkWire(t, &sharkfinv1.CheckWakeTargetResponse{Eligible: &eligible}, json.RawMessage(`{"eligible":`+strconv.FormatBool(eligible)+`}`))
+	}
+	missing := &sharkfinv1.CheckWakeTargetResponse{}
+	if err := wire.Unmarshal([]byte(`{}`), missing); err != nil {
+		t.Fatal(err)
+	}
+	if missing.Eligible != nil || missing.GetEligible() {
+		t.Errorf("a missing eligible reads as %v", missing)
 	}
 }
 
@@ -392,7 +617,8 @@ func (s *wakeServer) turnOn(actor, channel, id string) (wakeOptIn, *wakeAudit) {
 	if i := s.optIn(channel, id); i >= 0 {
 		return s.OptIns[i], nil
 	}
-	o := wakeOptIn{channel, id, s.now}
+	s.generation++
+	o := wakeOptIn{channel, id, s.now, s.generation}
 	s.OptIns = append(s.OptIns, o)
 	return o, &wakeAudit{actor, channel, id, true}
 }
@@ -596,7 +822,15 @@ func TestChannelWakeOptIns(t *testing.T) {
 
 func TestChannelWakeFields(t *testing.T) {
 	checkFieldNames(t, &sharkfinv1.WakeEvent{}, "event", "target", "target_id", "target_type", "resolved_handle", "from",
-		"from_type", "channel", "channel_uuid", "channel_type", "seq", "message_id", "body", "sent_at")
+		"from_type", "channel", "channel_uuid", "channel_type", "seq", "message_id", "body", "sent_at", "target_proof")
+	checkFieldNames(t, &sharkfinv1.CheckWakeTargetRequest{}, "channel_uuid", "target_id", "target", "message_id", "target_proof")
+	checkFieldNames(t, &sharkfinv1.CheckWakeTargetResponse{}, "eligible")
+	for _, m := range []proto.Message{&sharkfinv1.WakeEvent{}, &sharkfinv1.CheckWakeTargetRequest{}} {
+		f := m.ProtoReflect().Descriptor().Fields().ByName("target_proof")
+		if !f.Options().(*descriptorpb.FieldOptions).GetDebugRedact() {
+			t.Errorf("%s isn't marked debug_redact", f.FullName())
+		}
+	}
 	checkFieldNames(t, &sharkfinv1.WakeChannel{}, "channel_uuid", "channel", "archived", "created_at")
 	checkFieldNames(t, &sharkfinv1.WakeAgent{}, "identity_id", "username", "eligible", "created_at")
 	for _, m := range []proto.Message{&sharkfinv1.ListWakeChannelsRequest{}, &sharkfinv1.ListWakeAgentsRequest{}} {

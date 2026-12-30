@@ -13,6 +13,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 //     id: <message_id>:<target>
 //     event: <WakeEvent.event>
 //     data: <WakeEvent as JSON, on one line>
+//   POST /api/v1/wake/check-target
+//     CheckWakeTargetRequest -> CheckWakeTargetResponse, snake_case ProtoJSON,
+//     see "Checking the target before a start"
 //
 // Events
 // ------
@@ -65,6 +68,57 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 // that from Sharkfin with its own rights and its own cursor. A subscriber never
 // passes text on to it.
 //
+// Checking the target before a start
+// ----------------------------------
+// An event can be late: since the post, the target may have been renamed, its old
+// username taken by another identity, or its opt-in removed. So before a
+// subscriber starts anything for an offline_channel_message, it asks Sharkfin with
+// POST /api/v1/wake/check-target whether the event still holds, and asks again
+// before each deferred start or retry. offline_mention has no such check.
+//
+// Every offline_channel_message has a target_proof, which Sharkfin makes for each
+// subscriber on its own. It is opaque: its format is Sharkfin's and can change. It
+// is bound to
+//   - the identity of the subscriber that the event was sent to,
+//   - the event name offline_channel_message,
+//   - channel_uuid, target_id, target and message_id, exactly as in the event,
+//   - the opt-in as it was at the time of the post. Opting out and in again makes
+//     another opt-in, even for the same channel and agent.
+// It stays valid when Sharkfin restarts. The key behind it is stored protected and
+// is never in settings reads, logs or exports.
+//
+// `eligible` is true only when all of this holds now:
+//   - The proof is valid for the caller and for the four values in the request.
+//   - Sharkfin still has its record that this message woke this target, and the
+//     opt-in that the record and the proof belong to still exists.
+//   - The current username of target_id is exactly `target`.
+//   - The target is an active, internal identity of the type "agent" and not an
+//     ephemeral worker.
+//   - The channel isn't archived, and the target can read it.
+//   - The policy lets the target be woken.
+// Whether the target is online doesn't matter.
+//
+// Everything else is the same 200 with `eligible` false: a missing, unreadable or
+// foreign proof, a changed value, an unknown channel, identity or message, a
+// record that was pruned, an opt-out, also with a new opt-in after it, and a
+// condition above that doesn't hold. The answer never has a reason, another name
+// or anything about the identity or the channel.
+//
+// A check changes nothing. It can be repeated, doesn't use up the record by which
+// the target gets the message, and gives nobody the right to read the message or
+// the channel.
+//
+// Other answers are plain text. In this order:
+//   401  not signed in
+//   403  the caller may not subscribe to the wake stream now
+//   400  the body isn't a CheckWakeTargetRequest, or channel_uuid, target_id or
+//        target is empty, or message_id isn't above 0
+//   503  Sharkfin can't tell at the moment
+// Every answer, also a refusal, has Cache-Control: no-store.
+//
+// For the subscriber only a 200 with an explicit `eligible` true is a yes. Any
+// other answer, no answer, and one without `eligible` mean that it starts nothing.
+//
 // Cases: contract-tests/sharkfin_channel_wake_v1.json.
 
 // WakeEvent is the JSON of one `data:` line of the wake stream.
@@ -76,6 +130,7 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 //   - message_id and seq are above 0; target, target_id and channel_uuid are set.
 //   - target_type is "agent", from_type is "user" and channel_type is "channel".
 //   - resolved_handle and body are absent or empty.
+//   - target_proof is set.
 message WakeEvent {
   // Open event name: "offline_mention" or "offline_channel_message".
   string event = 1;
@@ -105,4 +160,32 @@ message WakeEvent {
   string body = 13;
   // Send time as sent by Sharkfin (RFC 3339 text).
   string sent_at = 14;
+  // Opaque proof of this event for this subscriber, for
+  // CheckWakeTargetRequest.target_proof. Always set for offline_channel_message:
+  // without it a subscriber starts nothing. Left out for offline_mention, where a
+  // subscriber ignores it. Never log it or put it in a notice.
+  string target_proof = 15 [debug_redact = true];
+}
+
+// CheckWakeTargetRequest is the body of POST /api/v1/wake/check-target. All values
+// are those of one offline_channel_message, unchanged.
+message CheckWakeTargetRequest {
+  // Required.
+  string channel_uuid = 1;
+  // Required.
+  string target_id = 2;
+  // Username of the target in the event. Required, and compared exactly.
+  string target = 3;
+  // Required, above 0. int64: a string in ProtoJSON, and a JSON number is read too.
+  int64 message_id = 4;
+  // WakeEvent.target_proof. An empty or missing one is a bad proof (`eligible`
+  // false), not a 400. Never log it or put it in a notice.
+  string target_proof = 5 [debug_redact = true];
+}
+
+// CheckWakeTargetResponse is its answer, and has nothing but `eligible`.
+message CheckWakeTargetResponse {
+  // The event still holds, so the subscriber may start the target. Always present
+  // in ProtoJSON, also when false. Missing means no.
+  optional bool eligible = 1;
 }

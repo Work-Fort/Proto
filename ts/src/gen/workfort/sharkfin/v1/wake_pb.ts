@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/sharkfin/v1/wake.proto.
  */
 export const file_workfort_sharkfin_v1_wake: GenFile = /*@__PURE__*/
-  fileDesc("Ch93b3JrZm9ydC9zaGFya2Zpbi92MS93YWtlLnByb3RvEhR3b3JrZm9ydC5zaGFya2Zpbi52MSKiAgoJV2FrZUV2ZW50Eg0KBWV2ZW50GAEgASgJEg4KBnRhcmdldBgCIAEoCRIRCgl0YXJnZXRfaWQYAyABKAkSEwoLdGFyZ2V0X3R5cGUYBCABKAkSHAoPcmVzb2x2ZWRfaGFuZGxlGAUgASgJSACIAQESDAoEZnJvbRgGIAEoCRIRCglmcm9tX3R5cGUYByABKAkSDwoHY2hhbm5lbBgIIAEoCRIUCgxjaGFubmVsX3V1aWQYCSABKAkSFAoMY2hhbm5lbF90eXBlGAogASgJEgsKA3NlcRgLIAEoAxISCgptZXNzYWdlX2lkGAwgASgDEgwKBGJvZHkYDSABKAkSDwoHc2VudF9hdBgOIAEoCUISChBfcmVzb2x2ZWRfaGFuZGxlQkNaQWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9zaGFya2Zpbi92MTtzaGFya2ZpbnYxYgZwcm90bzM");
+  fileDesc("Ch93b3JrZm9ydC9zaGFya2Zpbi92MS93YWtlLnByb3RvEhR3b3JrZm9ydC5zaGFya2Zpbi52MSK9AgoJV2FrZUV2ZW50Eg0KBWV2ZW50GAEgASgJEg4KBnRhcmdldBgCIAEoCRIRCgl0YXJnZXRfaWQYAyABKAkSEwoLdGFyZ2V0X3R5cGUYBCABKAkSHAoPcmVzb2x2ZWRfaGFuZGxlGAUgASgJSACIAQESDAoEZnJvbRgGIAEoCRIRCglmcm9tX3R5cGUYByABKAkSDwoHY2hhbm5lbBgIIAEoCRIUCgxjaGFubmVsX3V1aWQYCSABKAkSFAoMY2hhbm5lbF90eXBlGAogASgJEgsKA3NlcRgLIAEoAxISCgptZXNzYWdlX2lkGAwgASgDEgwKBGJvZHkYDSABKAkSDwoHc2VudF9hdBgOIAEoCRIZCgx0YXJnZXRfcHJvb2YYDyABKAlCA4ABAUISChBfcmVzb2x2ZWRfaGFuZGxlIoABChZDaGVja1dha2VUYXJnZXRSZXF1ZXN0EhQKDGNoYW5uZWxfdXVpZBgBIAEoCRIRCgl0YXJnZXRfaWQYAiABKAkSDgoGdGFyZ2V0GAMgASgJEhIKCm1lc3NhZ2VfaWQYBCABKAMSGQoMdGFyZ2V0X3Byb29mGAUgASgJQgOAAQEiPQoXQ2hlY2tXYWtlVGFyZ2V0UmVzcG9uc2USFQoIZWxpZ2libGUYASABKAhIAIgBAUILCglfZWxpZ2libGVCQ1pBZ2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L3NoYXJrZmluL3YxO3NoYXJrZmludjFiBnByb3RvMw");
 
 /**
  * WakeEvent is the JSON of one `data:` line of the wake stream.
@@ -22,6 +22,7 @@ export const file_workfort_sharkfin_v1_wake: GenFile = /*@__PURE__*/
  *   - message_id and seq are above 0; target, target_id and channel_uuid are set.
  *   - target_type is "agent", from_type is "user" and channel_type is "channel".
  *   - resolved_handle and body are absent or empty.
+ *   - target_proof is set.
  *
  * @generated from message workfort.sharkfin.v1.WakeEvent
  */
@@ -119,6 +120,16 @@ export type WakeEvent = Message<"workfort.sharkfin.v1.WakeEvent"> & {
    * @generated from field: string sent_at = 14;
    */
   sentAt: string;
+
+  /**
+   * Opaque proof of this event for this subscriber, for
+   * CheckWakeTargetRequest.target_proof. Always set for offline_channel_message:
+   * without it a subscriber starts nothing. Left out for offline_mention, where a
+   * subscriber ignores it. Never log it or put it in a notice.
+   *
+   * @generated from field: string target_proof = 15;
+   */
+  targetProof: string;
 };
 
 /**
@@ -127,4 +138,77 @@ export type WakeEvent = Message<"workfort.sharkfin.v1.WakeEvent"> & {
  */
 export const WakeEventSchema: GenMessage<WakeEvent> = /*@__PURE__*/
   messageDesc(file_workfort_sharkfin_v1_wake, 0);
+
+/**
+ * CheckWakeTargetRequest is the body of POST /api/v1/wake/check-target. All values
+ * are those of one offline_channel_message, unchanged.
+ *
+ * @generated from message workfort.sharkfin.v1.CheckWakeTargetRequest
+ */
+export type CheckWakeTargetRequest = Message<"workfort.sharkfin.v1.CheckWakeTargetRequest"> & {
+  /**
+   * Required.
+   *
+   * @generated from field: string channel_uuid = 1;
+   */
+  channelUuid: string;
+
+  /**
+   * Required.
+   *
+   * @generated from field: string target_id = 2;
+   */
+  targetId: string;
+
+  /**
+   * Username of the target in the event. Required, and compared exactly.
+   *
+   * @generated from field: string target = 3;
+   */
+  target: string;
+
+  /**
+   * Required, above 0. int64: a string in ProtoJSON, and a JSON number is read too.
+   *
+   * @generated from field: int64 message_id = 4;
+   */
+  messageId: bigint;
+
+  /**
+   * WakeEvent.target_proof. An empty or missing one is a bad proof (`eligible`
+   * false), not a 400. Never log it or put it in a notice.
+   *
+   * @generated from field: string target_proof = 5;
+   */
+  targetProof: string;
+};
+
+/**
+ * Describes the message workfort.sharkfin.v1.CheckWakeTargetRequest.
+ * Use `create(CheckWakeTargetRequestSchema)` to create a new message.
+ */
+export const CheckWakeTargetRequestSchema: GenMessage<CheckWakeTargetRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_sharkfin_v1_wake, 1);
+
+/**
+ * CheckWakeTargetResponse is its answer, and has nothing but `eligible`.
+ *
+ * @generated from message workfort.sharkfin.v1.CheckWakeTargetResponse
+ */
+export type CheckWakeTargetResponse = Message<"workfort.sharkfin.v1.CheckWakeTargetResponse"> & {
+  /**
+   * The event still holds, so the subscriber may start the target. Always present
+   * in ProtoJSON, also when false. Missing means no.
+   *
+   * @generated from field: optional bool eligible = 1;
+   */
+  eligible?: boolean | undefined;
+};
+
+/**
+ * Describes the message workfort.sharkfin.v1.CheckWakeTargetResponse.
+ * Use `create(CheckWakeTargetResponseSchema)` to create a new message.
+ */
+export const CheckWakeTargetResponseSchema: GenMessage<CheckWakeTargetResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_sharkfin_v1_wake, 2);
 

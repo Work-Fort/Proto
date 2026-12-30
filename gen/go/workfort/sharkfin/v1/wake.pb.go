@@ -30,6 +30,7 @@ const (
 //   - message_id and seq are above 0; target, target_id and channel_uuid are set.
 //   - target_type is "agent", from_type is "user" and channel_type is "channel".
 //   - resolved_handle and body are absent or empty.
+//   - target_proof is set.
 type WakeEvent struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Open event name: "offline_mention" or "offline_channel_message".
@@ -59,7 +60,12 @@ type WakeEvent struct {
 	// channel.
 	Body string `protobuf:"bytes,13,opt,name=body,proto3" json:"body,omitempty"`
 	// Send time as sent by Sharkfin (RFC 3339 text).
-	SentAt        string `protobuf:"bytes,14,opt,name=sent_at,json=sentAt,proto3" json:"sent_at,omitempty"`
+	SentAt string `protobuf:"bytes,14,opt,name=sent_at,json=sentAt,proto3" json:"sent_at,omitempty"`
+	// Opaque proof of this event for this subscriber, for
+	// CheckWakeTargetRequest.target_proof. Always set for offline_channel_message:
+	// without it a subscriber starts nothing. Left out for offline_mention, where a
+	// subscriber ignores it. Never log it or put it in a notice.
+	TargetProof   string `protobuf:"bytes,15,opt,name=target_proof,json=targetProof,proto3" json:"target_proof,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -192,11 +198,149 @@ func (x *WakeEvent) GetSentAt() string {
 	return ""
 }
 
+func (x *WakeEvent) GetTargetProof() string {
+	if x != nil {
+		return x.TargetProof
+	}
+	return ""
+}
+
+// CheckWakeTargetRequest is the body of POST /api/v1/wake/check-target. All values
+// are those of one offline_channel_message, unchanged.
+type CheckWakeTargetRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required.
+	ChannelUuid string `protobuf:"bytes,1,opt,name=channel_uuid,json=channelUuid,proto3" json:"channel_uuid,omitempty"`
+	// Required.
+	TargetId string `protobuf:"bytes,2,opt,name=target_id,json=targetId,proto3" json:"target_id,omitempty"`
+	// Username of the target in the event. Required, and compared exactly.
+	Target string `protobuf:"bytes,3,opt,name=target,proto3" json:"target,omitempty"`
+	// Required, above 0. int64: a string in ProtoJSON, and a JSON number is read too.
+	MessageId int64 `protobuf:"varint,4,opt,name=message_id,json=messageId,proto3" json:"message_id,omitempty"`
+	// WakeEvent.target_proof. An empty or missing one is a bad proof (`eligible`
+	// false), not a 400. Never log it or put it in a notice.
+	TargetProof   string `protobuf:"bytes,5,opt,name=target_proof,json=targetProof,proto3" json:"target_proof,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CheckWakeTargetRequest) Reset() {
+	*x = CheckWakeTargetRequest{}
+	mi := &file_workfort_sharkfin_v1_wake_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CheckWakeTargetRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CheckWakeTargetRequest) ProtoMessage() {}
+
+func (x *CheckWakeTargetRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_sharkfin_v1_wake_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CheckWakeTargetRequest.ProtoReflect.Descriptor instead.
+func (*CheckWakeTargetRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_sharkfin_v1_wake_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *CheckWakeTargetRequest) GetChannelUuid() string {
+	if x != nil {
+		return x.ChannelUuid
+	}
+	return ""
+}
+
+func (x *CheckWakeTargetRequest) GetTargetId() string {
+	if x != nil {
+		return x.TargetId
+	}
+	return ""
+}
+
+func (x *CheckWakeTargetRequest) GetTarget() string {
+	if x != nil {
+		return x.Target
+	}
+	return ""
+}
+
+func (x *CheckWakeTargetRequest) GetMessageId() int64 {
+	if x != nil {
+		return x.MessageId
+	}
+	return 0
+}
+
+func (x *CheckWakeTargetRequest) GetTargetProof() string {
+	if x != nil {
+		return x.TargetProof
+	}
+	return ""
+}
+
+// CheckWakeTargetResponse is its answer, and has nothing but `eligible`.
+type CheckWakeTargetResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The event still holds, so the subscriber may start the target. Always present
+	// in ProtoJSON, also when false. Missing means no.
+	Eligible      *bool `protobuf:"varint,1,opt,name=eligible,proto3,oneof" json:"eligible,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CheckWakeTargetResponse) Reset() {
+	*x = CheckWakeTargetResponse{}
+	mi := &file_workfort_sharkfin_v1_wake_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CheckWakeTargetResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CheckWakeTargetResponse) ProtoMessage() {}
+
+func (x *CheckWakeTargetResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_sharkfin_v1_wake_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CheckWakeTargetResponse.ProtoReflect.Descriptor instead.
+func (*CheckWakeTargetResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_sharkfin_v1_wake_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *CheckWakeTargetResponse) GetEligible() bool {
+	if x != nil && x.Eligible != nil {
+		return *x.Eligible
+	}
+	return false
+}
+
 var File_workfort_sharkfin_v1_wake_proto protoreflect.FileDescriptor
 
 const file_workfort_sharkfin_v1_wake_proto_rawDesc = "" +
 	"\n" +
-	"\x1fworkfort/sharkfin/v1/wake.proto\x12\x14workfort.sharkfin.v1\"\xa8\x03\n" +
+	"\x1fworkfort/sharkfin/v1/wake.proto\x12\x14workfort.sharkfin.v1\"\xd0\x03\n" +
 	"\tWakeEvent\x12\x14\n" +
 	"\x05event\x18\x01 \x01(\tR\x05event\x12\x16\n" +
 	"\x06target\x18\x02 \x01(\tR\x06target\x12\x1b\n" +
@@ -214,8 +358,19 @@ const file_workfort_sharkfin_v1_wake_proto_rawDesc = "" +
 	"\n" +
 	"message_id\x18\f \x01(\x03R\tmessageId\x12\x12\n" +
 	"\x04body\x18\r \x01(\tR\x04body\x12\x17\n" +
-	"\asent_at\x18\x0e \x01(\tR\x06sentAtB\x12\n" +
-	"\x10_resolved_handleBCZAgithub.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1b\x06proto3"
+	"\asent_at\x18\x0e \x01(\tR\x06sentAt\x12&\n" +
+	"\ftarget_proof\x18\x0f \x01(\tB\x03\x80\x01\x01R\vtargetProofB\x12\n" +
+	"\x10_resolved_handle\"\xb7\x01\n" +
+	"\x16CheckWakeTargetRequest\x12!\n" +
+	"\fchannel_uuid\x18\x01 \x01(\tR\vchannelUuid\x12\x1b\n" +
+	"\ttarget_id\x18\x02 \x01(\tR\btargetId\x12\x16\n" +
+	"\x06target\x18\x03 \x01(\tR\x06target\x12\x1d\n" +
+	"\n" +
+	"message_id\x18\x04 \x01(\x03R\tmessageId\x12&\n" +
+	"\ftarget_proof\x18\x05 \x01(\tB\x03\x80\x01\x01R\vtargetProof\"G\n" +
+	"\x17CheckWakeTargetResponse\x12\x1f\n" +
+	"\beligible\x18\x01 \x01(\bH\x00R\beligible\x88\x01\x01B\v\n" +
+	"\t_eligibleBCZAgithub.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1b\x06proto3"
 
 var (
 	file_workfort_sharkfin_v1_wake_proto_rawDescOnce sync.Once
@@ -229,9 +384,11 @@ func file_workfort_sharkfin_v1_wake_proto_rawDescGZIP() []byte {
 	return file_workfort_sharkfin_v1_wake_proto_rawDescData
 }
 
-var file_workfort_sharkfin_v1_wake_proto_msgTypes = make([]protoimpl.MessageInfo, 1)
+var file_workfort_sharkfin_v1_wake_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
 var file_workfort_sharkfin_v1_wake_proto_goTypes = []any{
-	(*WakeEvent)(nil), // 0: workfort.sharkfin.v1.WakeEvent
+	(*WakeEvent)(nil),               // 0: workfort.sharkfin.v1.WakeEvent
+	(*CheckWakeTargetRequest)(nil),  // 1: workfort.sharkfin.v1.CheckWakeTargetRequest
+	(*CheckWakeTargetResponse)(nil), // 2: workfort.sharkfin.v1.CheckWakeTargetResponse
 }
 var file_workfort_sharkfin_v1_wake_proto_depIdxs = []int32{
 	0, // [0:0] is the sub-list for method output_type
@@ -247,13 +404,14 @@ func file_workfort_sharkfin_v1_wake_proto_init() {
 		return
 	}
 	file_workfort_sharkfin_v1_wake_proto_msgTypes[0].OneofWrappers = []any{}
+	file_workfort_sharkfin_v1_wake_proto_msgTypes[2].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_sharkfin_v1_wake_proto_rawDesc), len(file_workfort_sharkfin_v1_wake_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   1,
+			NumMessages:   3,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

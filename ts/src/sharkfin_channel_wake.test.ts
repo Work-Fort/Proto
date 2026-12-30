@@ -1,5 +1,6 @@
 import { create, fromBinary, toBinary, type DescMessage, type JsonValue, type MessageShape } from "@bufbuild/protobuf";
 import { timestampFromDate } from "@bufbuild/protobuf/wkt";
+import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -30,11 +31,14 @@ interface Policy {
   active: boolean;
   callers: string[];
   targets: string[];
+  subscribers: string[];
 }
 interface OptIn {
   channel: string;
   identity: string;
   created_at: string;
+  /** Never used twice: opting out and in again makes a new one. */
+  generation?: number;
 }
 interface Change {
   identities?: Record<string, Partial<Identity>>;
@@ -67,11 +71,32 @@ interface Step {
   more?: boolean;
   audit?: Audit;
 }
+interface SentEvent {
+  event: string;
+  target_id: string;
+  resolved_handle?: string;
+}
+type CheckStep = { change?: Change } & (
+  | { do: "post"; post: Post; events: SentEvent[] }
+  | { do: "request"; caller: string; method: string; path: string; status: number }
+  | { do: "prune"; message_id: string }
+  | { do: "restart" }
+  | {
+      do: "check";
+      caller: string;
+      unavailable?: boolean;
+      request: JsonValue;
+      proof_of?: { subscriber: string; target_id: string; message_id: string };
+      status: number;
+      body?: JsonValue;
+    }
+);
 
 const vectors = JSON.parse(
   readFileSync(new URL("../../contract-tests/sharkfin_channel_wake_v1.json", import.meta.url), "utf8"),
 ) as {
   cache_control: string;
+  check_cache_control: string;
   now: string;
   frames: { id: string; event: string; data: JsonValue; accepted: boolean }[];
   state: { identities: Record<string, Identity>; channels: Record<string, Channel>; policy: Policy };
@@ -80,11 +105,12 @@ const vectors = JSON.parse(
     change?: Change;
     opt_ins: OptIn[];
     post: Post;
-    events: { event: string; target_id: string; resolved_handle?: string }[];
+    events: SentEvent[];
   }[];
   deduplication: { id: string; frames: { event: string; data: JsonValue; started: boolean }[] }[];
   live: { id: string; steps: { do: string; message_id?: string; received?: boolean }[] }[];
   opt_in_scenarios: { id: string; opt_ins: OptIn[]; steps: Step[] }[];
+  check_target: { id: string; opt_ins: OptIn[]; steps: CheckStep[] }[];
 };
 
 const isWorkerName = (username: string) => /^(worker-wi-|local-worker-)/.test(username);
@@ -114,6 +140,7 @@ function accept(event: string, data: JsonValue): proto.WakeEvent | undefined {
     e.channelType === "channel" &&
     !e.resolvedHandle &&
     e.body === "" &&
+    e.targetProof !== "" &&
     !isWorkerName(e.target);
   return ok ? e : undefined;
 }
@@ -130,13 +157,91 @@ function answer<Desc extends DescMessage>(schema: Desc, message: MessageShape<De
   return { status: 200, body: proto.toWireJson(schema, message), ...rest };
 }
 
+/** What a subscriber sends before it acts on an event. */
+const checkRequest = ({ channelUuid, targetId, target, messageId, targetProof }: proto.WakeEvent) =>
+  create(proto.CheckWakeTargetRequestSchema, { channelUuid, targetId, target, messageId, targetProof });
+
 /** A small model of the rules in wake.proto and wake_channel_api.proto. */
 class Server {
-  private readonly state = structuredClone(vectors.state);
+  private state = structuredClone(vectors.state);
   optIns: OptIn[];
+  // Stored, like the state: the key of the proofs, the last generation of an
+  // opt-in, and the generation by which a message woke a target.
+  private key = "synthetic key";
+  private generation = 0;
+  private deliveries = new Map<string, number>();
 
   constructor(optIns: OptIn[]) {
-    this.optIns = structuredClone(optIns);
+    this.optIns = optIns.map((o) => ({ ...o, generation: ++this.generation }));
+  }
+
+  /** A new server with what this one has stored. */
+  restart(): Server {
+    const next = new Server([]);
+    next.state = structuredClone(this.state);
+    next.optIns = structuredClone(this.optIns);
+    next.key = this.key;
+    next.generation = this.generation;
+    next.deliveries = new Map(this.deliveries);
+    return next;
+  }
+
+  get subscribers() {
+    return this.state.policy.subscribers;
+  }
+
+  prune(messageId: string) {
+    for (const key of this.deliveries.keys()) if (key.startsWith(`${messageId} `)) this.deliveries.delete(key);
+  }
+
+  /** The target_proof for one subscriber. The real format is Sharkfin's. */
+  private proof(subscriber: string, r: proto.CheckWakeTargetRequest, generation: number) {
+    const bound = [subscriber, CHANNEL, r.channelUuid, r.targetId, r.target, String(r.messageId), generation];
+    return createHmac("sha256", this.key).update(JSON.stringify(bound)).digest("base64url");
+  }
+
+  private optIn(channel: string, identity: string) {
+    return this.optIns.find((o) => o.channel === channel && o.identity === identity);
+  }
+
+  /** Records what a post wakes and returns the events for each subscriber. */
+  send(post: Post): Map<string, proto.WakeEvent[]> {
+    const sent = new Map<string, proto.WakeEvent[]>(this.subscribers.map((s) => [s, []]));
+    for (const e of this.events(post)) {
+      const generation = e.event === CHANNEL ? this.optIn(post.channel, e.targetId)!.generation! : 0;
+      if (e.event === CHANNEL) this.deliveries.set(`${e.messageId} ${e.targetId}`, generation);
+      for (const [subscriber, events] of sent) {
+        const targetProof = e.event === CHANNEL ? this.proof(subscriber, checkRequest(e), generation) : "";
+        events.push(create(proto.WakeEventSchema, { ...e, targetProof }));
+      }
+    }
+    return sent;
+  }
+
+  /** Answers POST /api/v1/wake/check-target. */
+  checkTarget(caller: string, body: JsonValue, unavailable: boolean): Answer {
+    const { identities, channels, policy } = this.state;
+    if (!identities[caller]) return { status: 401 };
+    if (!policy.subscribers.includes(caller)) return { status: 403 };
+    let r: proto.CheckWakeTargetRequest;
+    try {
+      r = proto.fromWireJson(proto.CheckWakeTargetRequestSchema, body);
+    } catch {
+      return { status: 400 };
+    }
+    if (!r.channelUuid || !r.targetId || !r.target || r.messageId <= 0n) return { status: 400 };
+    if (unavailable) return { status: 503 };
+    const generation = this.deliveries.get(`${r.messageId} ${r.targetId}`);
+    const eligible =
+      generation !== undefined &&
+      this.optIn(r.channelUuid, r.targetId)?.generation === generation &&
+      r.targetProof === this.proof(caller, r, generation) &&
+      identities[r.targetId]?.username === r.target &&
+      this.eligible(r.targetId, r.channelUuid) &&
+      channels[r.channelUuid]?.archived === false &&
+      policy.active &&
+      (policy.targets.length === 0 || policy.targets.includes(r.targetId));
+    return answer(proto.CheckWakeTargetResponseSchema, create(proto.CheckWakeTargetResponseSchema, { eligible }));
   }
 
   apply({ identities = {}, channels = {}, policy = {} }: Change = {}) {
@@ -199,9 +304,9 @@ class Server {
   }
 
   private turnOn(actor: string, channel: string, identity: string): [OptIn, Audit?] {
-    const old = this.optIns.find((o) => o.channel === channel && o.identity === identity);
+    const old = this.optIn(channel, identity);
     if (old) return [old];
-    const optIn = { channel, identity, created_at: vectors.now };
+    const optIn = { channel, identity, created_at: vectors.now, generation: ++this.generation };
     this.optIns.push(optIn);
     return [optIn, { actor, channel, identity, on: true }];
   }
@@ -305,6 +410,29 @@ class Server {
   }
 }
 
+/** Compares the events that one subscriber gets for a post. */
+function expectSent(sent: proto.WakeEvent[] = [], post: Post, events: SentEvent[]) {
+  expect(
+    sent.map((e) => ({
+      event: e.event,
+      target_id: e.targetId,
+      ...(e.resolvedHandle ? { resolved_handle: e.resolvedHandle } : {}),
+    })),
+  ).toEqual(events);
+  for (const e of sent) {
+    expect(e.body).toBe(e.event === CHANNEL ? "" : post.body);
+    const data = proto.toWireJson(proto.WakeEventSchema, e);
+    if (e.event === CHANNEL) {
+      expect(data).not.toHaveProperty("body");
+      expect(data).not.toHaveProperty("resolved_handle");
+      expect(data).toHaveProperty("target_proof");
+    } else {
+      expect(data).not.toHaveProperty("target_proof");
+    }
+    expect(accept(e.event, data)).toEqual(e);
+  }
+}
+
 describe("wake stream", () => {
   it.each(vectors.frames)("frame $id", ({ event, data, accepted }) => {
     const e = accept(event, data);
@@ -315,23 +443,7 @@ describe("wake stream", () => {
   it.each(vectors.posts)("post $id", ({ change, opt_ins, post, events }) => {
     const server = new Server(opt_ins);
     server.apply(change);
-    const sent = server.events(post);
-    expect(
-      sent.map((e) => ({
-        event: e.event,
-        target_id: e.targetId,
-        ...(e.resolvedHandle ? { resolved_handle: e.resolvedHandle } : {}),
-      })),
-    ).toEqual(events);
-    for (const e of sent) {
-      expect(e.body).toBe(e.event === CHANNEL ? "" : post.body);
-      const data = proto.toWireJson(proto.WakeEventSchema, e);
-      if (e.event === CHANNEL) {
-        expect(data).not.toHaveProperty("body");
-        expect(data).not.toHaveProperty("resolved_handle");
-      }
-      expect(accept(e.event, data)).toEqual(e);
-    }
+    expectSent(server.send(post).get("id-flow"), post, events);
   });
 
   it.each(vectors.deduplication)("deduplication $id", ({ frames }) => {
@@ -375,5 +487,63 @@ describe("wake opt-ins", () => {
       if (!audit) expect(server.optIns, why).toEqual(before);
       if (next) cursor = next;
     });
+  });
+});
+
+describe("wake target check", () => {
+  it("is never cached", () => expect(vectors.check_cache_control).toBe("no-store"));
+
+  it.each(vectors.check_target)("$id", ({ opt_ins, steps }) => {
+    let server = new Server(opt_ins);
+    const sent: { subscriber: string; e: proto.WakeEvent }[] = [];
+    steps.forEach((step, i) => {
+      const why = `step ${i + 1}`;
+      server.apply(step.change);
+      switch (step.do) {
+        case "post":
+          for (const [subscriber, events] of server.send(step.post)) {
+            expectSent(events, step.post, step.events);
+            sent.push(...events.map((e) => ({ subscriber, e })));
+          }
+          break;
+        case "request":
+          expect(server.serve(step.caller, step.method, step.path).status, why).toBe(step.status);
+          break;
+        case "prune":
+          server.prune(step.message_id);
+          break;
+        case "restart":
+          server = server.restart();
+          break;
+        case "check": {
+          let request = step.request;
+          const of = step.proof_of;
+          if (of) {
+            const proof = sent.find(
+              ({ subscriber, e }) =>
+                subscriber === of.subscriber && e.targetId === of.target_id && String(e.messageId) === of.message_id,
+            )?.e.targetProof;
+            expect(proof, why).toBeTruthy();
+            request = { ...(request as Record<string, JsonValue>), target_proof: proof! };
+          }
+          const before = server.restart();
+          const { status, body } = server.checkTarget(step.caller, request, step.unavailable ?? false);
+          expect(status, why).toBe(step.status);
+          expect(body, why).toEqual(step.body);
+          expect(server, why).toEqual(before);
+          break;
+        }
+        default:
+          throw new Error(`${why}: unknown step`);
+      }
+    });
+  });
+
+  it("writes false, and a missing eligible is no yes", () => {
+    const schema = proto.CheckWakeTargetResponseSchema;
+    for (const eligible of [true, false]) {
+      expect(proto.toWireJson(schema, create(schema, { eligible }))).toEqual({ eligible });
+    }
+    expect(proto.fromWireJson(schema, {}).eligible).toBeUndefined();
   });
 });
