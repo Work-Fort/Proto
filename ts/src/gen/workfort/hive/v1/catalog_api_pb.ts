@@ -529,7 +529,8 @@ export const UpdateModelPresetRequestSchema: GenMessage<UpdateModelPresetRequest
   messageDesc(file_workfort_hive_v1_catalog_api, 9);
 
 /**
- * SignInSettings is the answer of GET /v1/catalog/sign-in-settings.
+ * SignInSettings is the answer of GET /v1/catalog/sign-in-settings. Both keepers
+ * are the current KeeperSettings (keeper_settings.proto).
  *
  * @generated from message workfort.hive.v1.SignInSettings
  */
