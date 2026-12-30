@@ -103,6 +103,8 @@ function parse(route: string) {
     const n = /^-?\d+$/.test(q[name] ?? "0") ? BigInt(q[name] ?? "0") : -1n;
     return n < 0n || n > max ? refuse("invalid_request") : n;
   };
+  // Both keys are refused even when empty: the message can't tell that any more.
+  if ("path" in q && "path_bytes" in q) refuse("invalid_request");
   const encoded = q.path_bytes ?? "";
   const pathBytes = Buffer.from(encoded, "base64url");
   if (pathBytes.toString("base64url") !== encoded) refuse("invalid_request");
@@ -110,7 +112,6 @@ function parse(route: string) {
   if (
     !sha.test(commitSha) ||
     !q.repo_id ||
-    (q.path && encoded) ||
     path.length > 4096 ||
     path.includes("\0") ||
     (path !== "" && path.split("/").some((name) => ["", ".", ".."].includes(name)))

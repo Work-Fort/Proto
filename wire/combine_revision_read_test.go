@@ -196,13 +196,21 @@ func parseRead(t *testing.T, route string) proto.Message {
 		}
 		return &combinev1.ResolveRevisionRequest{Repo: m[1], Ref: q.Get("ref")}
 	}
-	pathBytes, decodeErr := base64.RawURLEncoding.Strict().DecodeString(q.Get("path_bytes"))
+	// Both keys are refused even when empty: the message can't tell that any more.
+	if q.Has("path") && q.Has("path_bytes") {
+		return nil
+	}
+	// The decoder skips newlines, so only the same text again is exact.
+	pathBytes, decodeErr := base64.RawURLEncoding.DecodeString(q.Get("path_bytes"))
+	if decodeErr != nil || base64.RawURLEncoding.EncodeToString(pathBytes) != q.Get("path_bytes") {
+		return nil
+	}
 	path := []byte(q.Get("path"))
 	if len(path) == 0 {
 		path = pathBytes
 	}
-	if decodeErr != nil || !fullSha.MatchString(m[3]) || q.Get("repo_id") == "" ||
-		q.Get("path") != "" && len(pathBytes) > 0 || len(path) > 4096 || bytes.IndexByte(path, 0) >= 0 {
+	if !fullSha.MatchString(m[3]) || q.Get("repo_id") == "" ||
+		len(path) > 4096 || bytes.IndexByte(path, 0) >= 0 {
 		return nil
 	}
 	if len(path) > 0 {

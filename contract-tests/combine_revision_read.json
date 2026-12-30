@@ -2574,6 +2574,88 @@
       ]
     },
     {
+      "id": "path-and-path-bytes-by-presence",
+      "calls": [
+        {
+          "route": "GET /api/v1/repos/app/revisions/044005971c8b880429ec10f5ed87a73f3e4b713a/file?repo_id=repo_1&path=&path_bytes=UkVBRE1FLm1k",
+          "state": "initial",
+          "caller": "alice",
+          "grants": ["repo:read:app"],
+          "status": 400,
+          "type": "workfort.combine.v1.ApiError",
+          "body": {"error": "invalid request", "code": "invalid_request"}
+        },
+        {
+          "route": "GET /api/v1/repos/app/revisions/044005971c8b880429ec10f5ed87a73f3e4b713a/file?repo_id=repo_1&path=README.md&path_bytes=",
+          "state": "initial",
+          "caller": "alice",
+          "grants": ["repo:read:app"],
+          "status": 400,
+          "type": "workfort.combine.v1.ApiError",
+          "body": {"error": "invalid request", "code": "invalid_request"}
+        },
+        {
+          "route": "GET /api/v1/repos/app/revisions/044005971c8b880429ec10f5ed87a73f3e4b713a/tree?repo_id=repo_1&path=&path_bytes=ZG9jcw",
+          "state": "initial",
+          "caller": "alice",
+          "grants": ["repo:read:app"],
+          "status": 400,
+          "type": "workfort.combine.v1.ApiError",
+          "body": {"error": "invalid request", "code": "invalid_request"}
+        },
+        {
+          "route": "GET /api/v1/repos/app/revisions/044005971c8b880429ec10f5ed87a73f3e4b713a/tree?repo_id=repo_1&path=docs&path_bytes=",
+          "state": "initial",
+          "caller": "alice",
+          "grants": ["repo:read:app"],
+          "status": 400,
+          "type": "workfort.combine.v1.ApiError",
+          "body": {"error": "invalid request", "code": "invalid_request"}
+        },
+        {
+          "route": "GET /api/v1/repos/app/revisions/044005971c8b880429ec10f5ed87a73f3e4b713a/tree?repo_id=repo_1&path=&path_bytes=",
+          "state": "initial",
+          "caller": "alice",
+          "grants": ["repo:read:app"],
+          "status": 400,
+          "type": "workfort.combine.v1.ApiError",
+          "body": {"error": "invalid request", "code": "invalid_request"}
+        }
+      ]
+    },
+    {
+      "id": "path-bytes-exact-base64url",
+      "calls": [
+        {
+          "route": "GET /api/v1/repos/app/revisions/044005971c8b880429ec10f5ed87a73f3e4b713a/file?repo_id=repo_1&path_bytes=UkVB%0ARE1FLm1k",
+          "state": "initial",
+          "caller": "alice",
+          "grants": ["repo:read:app"],
+          "status": 400,
+          "type": "workfort.combine.v1.ApiError",
+          "body": {"error": "invalid request", "code": "invalid_request"}
+        },
+        {
+          "route": "GET /api/v1/repos/app/revisions/044005971c8b880429ec10f5ed87a73f3e4b713a/file?repo_id=repo_1&path_bytes=UkVB%0DRE1FLm1k",
+          "state": "initial",
+          "caller": "alice",
+          "grants": ["repo:read:app"],
+          "status": 400,
+          "type": "workfort.combine.v1.ApiError",
+          "body": {"error": "invalid request", "code": "invalid_request"}
+        },
+        {
+          "route": "GET /api/v1/repos/app/revisions/044005971c8b880429ec10f5ed87a73f3e4b713a/tree?repo_id=repo_1&path_bytes=ZG9j%0Acw",
+          "state": "initial",
+          "caller": "alice",
+          "grants": ["repo:read:app"],
+          "status": 400,
+          "type": "workfort.combine.v1.ApiError",
+          "body": {"error": "invalid request", "code": "invalid_request"}
+        }
+      ]
+    },
+    {
       "id": "bad-paths",
       "calls": [
         {
