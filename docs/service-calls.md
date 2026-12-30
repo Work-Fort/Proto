@@ -391,6 +391,7 @@ exists here and at least one side still uses a hand-written struct.
 | Mail providers → Uplink | signed webhooks: inbound mail (`POST /v1/webhooks/inbound/{connection_id}`), and delivery, bounce and complaint events (`POST /v1/webhooks/delivery/{connection_id}`) | None: the bodies are the provider's own. The rules are in `uplink/v1/events.proto` | No type needed |
 | Uplink → Hive | principals with `agent_access_state`, teams, shared bundles | `PrincipalDirectory`, `TeamDirectory` (Hive), `ListBundlesResponse` (`policy/v1/policy.proto`) | Defined |
 | Clients → Replicator | read-only status of 3D printers: list (`GET /v1/printers`) and status of one (`GET /v1/printers/{printer_id}/status`); see [Printer status in Replicator](#printer-status-in-replicator) | `ListPrintersRequest` (query), `ListPrintersResponse`, `PrinterStatusResponse` (`replicator/v1/status.proto`) | Defined; new here |
+| Clients → Replicator | stored files: list, upload, read and delete (`/v1/artifacts`, `/v1/artifacts/{artifact_id}`), and short-lived links to download them directly from the storage (`POST /v1/artifacts/{artifact_id}/download-link`); see [Stored files in Replicator](#stored-files-in-replicator) | `ListArtifactsRequest` (query), `ListArtifactsResponse`, `ArtifactResponse`, `CreateDownloadLinkRequest`, `DownloadLinkResponse` (`replicator/v1/artifact.proto`); the upload is multipart | Defined; new here |
 | Scope → Sharkfin | mobile push: sender key (`/api/v1/push/sender-info`), registrations (`/api/v1/me/push-registrations`), one-shot notifications (`/api/v1/me/notifications`) | `sharkfin/v1/push_api.proto` | Defined; new here |
 | Scope → Flow | mobile push: sender key (`/v1/push/sender-info`), registrations (`/v1/me/push-registrations`), one-shot notifications (`/v1/me/notifications`); see [Mobile push from Flow](#mobile-push-from-flow) | `flow/v1/push_api.proto` | Defined; new here |
 | Scope → push relay | enrollment, token rotation, registrations, revocation (`/v1/enrollments`, `/v1/token-rotations`, `/v1/registrations`, `/v1/device/revoke`) | `pushrelay/v1/relay.proto` | Defined; new here |
@@ -872,6 +873,60 @@ Replicator isn't running in a Fort yet, so its routes are here and not in the co
 | --- | --- | --- |
 | GET | `/v1/printers` | `ListPrintersRequest` (query) → `ListPrintersResponse` |
 | GET | `/v1/printers/{printer_id}/status` | `GetPrinterStatusRequest` (path) → `PrinterStatusResponse` |
+
+### Stored files in Replicator
+
+Models, G-code, saved timelapses and stored snapshots. These routes aren't in the counts of
+[Endpoints per service](#endpoints-per-service) either. The rules are in
+[`artifact.proto`](../proto/workfort/replicator/v1/artifact.proto), with cases in
+[`replicator_artifact_v1.json`](../contract-tests/replicator_artifact_v1.json):
+
+- **Bytes come directly from the storage.** No route answers with a file or redirects to one,
+  and downloads never pass through Pylon, Scope or another gateway.
+- **Access is checked for every link.** A new link is a new request, refused when the caller has
+  lost the permission. A link that was already issued works until it expires, any number of
+  times, for whoever has it: never log it or put it in a message.
+- **A link is for one immutable object/version, reusable until expiry.** Its signature covers the
+  method (`GET`), the disposition, the expiry and an immutable identifier of the object, a
+  content-addressed key or a version, which binds the digest.
+- **The entire URL is a secret.** It has the signed query fields that the storage provider
+  requires, also `X-Amz-Security-Token`, but only as part of a complete provider-presigned
+  request. It never has a bearer token, session, API key or secret key of its own, or a parameter
+  forwarded from the caller.
+- **`attachment` is the default, and `inline` is only for verified, inert media.** Replicator
+  chooses the media type after checking the bytes, and never trusts the client's MIME type, the
+  filename or the kind. Only `image/jpeg`, `image/png` and `video/mp4` can be inline; any other
+  request for it is a `400` before anything is signed. A 3D preview fetches the bytes of an
+  attachment link.
+- **An upload needs its own permission** (`403`), and one for the printer that it names (the same
+  `404` as an unknown printer). It has exactly one `kind`, at most one `printer_id`, not empty,
+  and one `file` as the last part. A part that is there twice is a `400`.
+- **What the caller may not read doesn't show.** The list is filtered before it is cut into
+  pages, and such an artifact is the same `404` as an unknown one.
+- **Live camera frames aren't here.** They have a separate route and permission, and are never
+  mixed with stored snapshots.
+- **Storage usage has no type of its own.** Replicator serves `GET /v1/storage/usage` with
+  `StorageUsage` (`common/v1/storage_usage.proto`), like every service.
+
+| Method | Path | Type |
+| --- | --- | --- |
+| GET | `/v1/artifacts` | `ListArtifactsRequest` (query) → `ListArtifactsResponse` |
+| POST | `/v1/artifacts` | multipart/form-data → `ArtifactResponse` |
+| GET | `/v1/artifacts/{artifact_id}` | `GetArtifactRequest` (path) → `ArtifactResponse` |
+| DELETE | `/v1/artifacts/{artifact_id}` | `DeleteArtifactRequest` (path) → 204, no body |
+| POST | `/v1/artifacts/{artifact_id}/download-link` | `CreateDownloadLinkRequest` → `DownloadLinkResponse` |
+| GET | `/v1/storage/usage` | `GetStorageUsageRequest` (query) → `StorageUsage` |
+
+Replicator's own answers have `Cache-Control: private, no-store`. The storage's answer to a link is
+apart from them and must have these headers. A storage that can't guarantee all of them for
+`inline` gets attachment links only:
+
+| Header of the storage | `attachment` | `inline` |
+| --- | --- | --- |
+| `Content-Type` | `content_type` of the link | the same, one of the three types above |
+| `Content-Disposition` | `attachment`, with the filename escaped | `inline`, with the filename escaped |
+| `Cache-Control` | `private, no-store` | `private, no-store` |
+| `X-Content-Type-Options` | `nosniff` when the storage can | `nosniff`, required |
 
 ## Endpoints per service
 
