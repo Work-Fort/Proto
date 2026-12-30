@@ -881,7 +881,8 @@ the same form in their own packages. The rules for Flow, all in
 ### Runtime settings of Flow
 
 Flow keeps its operational toggles in its database: auto switch, the wake controller and
-whether it advertises its notification path. The rules are in
+whether it advertises its notification path. The defaults of workers on Nexus and Flow's
+connections to Nexus are there too. The rules are in
 [`runtime_settings.proto`](../proto/workfort/flow/v1/runtime_settings.proto), with cases in
 [`flow_runtime_settings_v1.json`](../contract-tests/flow_runtime_settings_v1.json):
 
@@ -913,6 +914,39 @@ whether it advertises its notification path. The rules are in
   hold rules, and never twice for the same wakes.
 - **Not here.** The projects of worker resources stay in `/v1/worker-resources`, and there
   are no forge credentials.
+
+For workers and jobs on Nexus:
+
+- **Imported once.** A Flow that was seeded before these settings existed stores their flags
+  at the first start that knows them, as the next revision, with a durable mark of their own.
+  After that an empty value stays empty.
+- **Presence of lists.** Each list has a message of its own in a `PATCH`. Left out, the list
+  is unchanged; present, it is replaced as a whole, and `{}` clears it. `""` clears a string.
+  So a client that knows only the first settings leaves these as they are.
+- **Trusted Nexus destinations.** Every Nexus URL (`nexus_urls`, `default_nexus_jobs_url`,
+  `scoped_nexus_jobs_urls[].url`) is an explicit trusted `http` or `https` origin. Flow
+  refuses (`422`) userinfo, a path, a query or a fragment, and follows no redirect to another
+  origin. It sends its Nexus credentials only to the origins in these settings, so
+  `settings:write` is the right to say where they go.
+- **No secrets or host paths.** Neither the settings, the answers, the audit events nor
+  `apply_error` have secrets, tokens or paths on the host, and a `422` never repeats the
+  refused value. Webhook secrets, the jobs token and TLS files stay in the operator's files
+  and environment. A subscription is only its ID (`wh_...`), which the secret is bound to.
+- **Default and scoped job destinations.** `default_nexus_jobs_url` takes the jobs of every
+  project and never comes from a position in a list. If it is empty, a job that names no URL
+  is refused. A URL in `scoped_nexus_jobs_urls` takes only jobs of the `prj_...` and
+  `ins_...` IDs in its `scopes`, of which it needs at least one. Reordering never widens
+  access.
+- **Worker resources stay authoritative.** `nexus_worker_shares` assigns nothing. Flow checks
+  the shares that workers would really get, after the overrides of instances and routing,
+  against the owners in `/v1/worker-resources`, in the `PATCH` (`422`) and at every start of a
+  worker.
+- **Pinned runs and references.** Runs and Nexus jobs stay with the node URL and the webhook
+  subscription they started with, also while Flow reconciles. Flow refuses (`422`, `in_use`)
+  to remove a URL, a scope or a subscription that an active run or the config of an instance
+  still refers to, even if another URL remains.
+- **Local workers.** `--worker-runtime=local` needs none of these settings, and changing them
+  never switches the runtime or touches local workers.
 
 ### Mail in Uplink
 

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Contract vectors for Flow's runtime settings; the rules are in proto/workfort/flow/v1/runtime_settings.proto. All names and values are synthetic. `modes`: `value` as auto_switch of RuntimeSettings; `number` is what a reader with the wire helpers gets, `written` what it writes again (null: left out), and `patch_ok` whether Flow takes the value in a PATCH. `snapshots`: `body` is a GetRuntimeSettingsResponse and `state` what a client shows: `none`, `applied` or `pending`. `sequences` run in order on one empty database. `start` is a start of Flow with the old `flags`; `ok` false: it stops. `reload` is a try of Flow to apply the saved settings. `reload_error`: applying fails in this step, with that summary; otherwise it succeeds. `wake`: Flow accepts the wake `id` for `agent`. `ack`: its agent acknowledges it. `expire`: its time is over. `hold` and `release`: a hold on `agent` begins and ends. `connect`: `agent` opens its wake stream. `late`: the PATCH has stored its change but not applied it yet, and `answer` is that of a GET at that time; `apply` is its try for `revision`, which comes only now. `answer` is the body of the PATCH, or of a GET after the step; a refused PATCH has none and changes nothing. `code` is Problem.code. `audit` is what the step records; without it nothing is recorded. `running` is the number of loops of each kind after the step, and `started` the agents that Flow started so far, once per start. updated_at is 08:00 for the seed and 09:00 for changes. `access`: `rules` are the policy rules that match the caller. `grants`: the answer when a caller with these global capabilities changes the policy from `before` to `after`.",
+  "description": "Contract vectors for Flow's runtime settings; the rules are in proto/workfort/flow/v1/runtime_settings.proto. All names and values are synthetic. `modes`: `value` as auto_switch of RuntimeSettings; `number` is what a reader with the wire helpers gets, `written` what it writes again (null: left out), and `patch_ok` whether Flow takes the value in a PATCH. `snapshots`: `body` is a GetRuntimeSettingsResponse and `state` what a client shows: `none`, `applied` or `pending`. `sequences` run in order on one empty database. `start` is a start of Flow with the old `flags`; `ok` false: it stops. `reload` is a try of Flow to apply the saved settings. `reload_error`: applying fails in this step, with that summary; otherwise it succeeds. `wake`: Flow accepts the wake `id` for `agent`. `ack`: its agent acknowledges it. `expire`: its time is over. `hold` and `release`: a hold on `agent` begins and ends. `connect`: `agent` opens its wake stream. `late`: the PATCH has stored its change but not applied it yet, and `answer` is that of a GET at that time; `apply` is its try for `revision`, which comes only now. `answer` is the body of the PATCH, or of a GET after the step; a refused PATCH has none and changes nothing. `code` is Problem.code. `audit` is what the step records; without it nothing is recorded. `running` is the number of loops of each kind after the step, and `started` the agents that Flow started so far, once per start. updated_at is 08:00 for the seed and 09:00 for changes. `access`: `rules` are the policy rules that match the caller. `grants`: the answer when a caller with these global capabilities changes the policy from `before` to `after`. `urls`: `value` as each of the settings with a Nexus URL; `stored` is what Flow stores, null: refused (422). `patches`: `body`, with the right expected_revision added, on settings that are all empty. A Nexus setting that isn't in `flags` is empty there. More steps: `start` with `without_nexus` is a Flow that doesn't know the settings for Nexus yet. `submit`: a job of `instance` in `project` that names `url`, or none; `goes_to` is the Nexus that gets it, null: refused. `refer`: an active run or job, or the config of `instance` in `project`, refers to `node`, `jobs_url` or `subscription` under `id`, until `unrefer`. `resource`: `owners` of the share `name` in /v1/worker-resources. `instance`: an instance whose workers get the default shares, unless it has `shares`, or is `routed` and has `routing_shares`; again: its config changes.",
   "modes": [
     {
       "id": "off",
@@ -144,6 +144,688 @@
         "initialized": true,
         "updated_at": "2026-12-30T08:00:00Z"
       }
+    },
+    {
+      "id": "nexus",
+      "state": "applied",
+      "body": {
+        "settings": {
+          "auto_switch": "AUTO_SWITCH_MODE_OFF",
+          "wake_controller": true,
+          "nexus_vm_image": "registry.example/worker:v1",
+          "nexus_network": "workers",
+          "nexus_worker_shares": [
+            "auth-main",
+            "cache/go"
+          ],
+          "nexus_urls": [
+            "https://nexus-a.example:8377",
+            "https://nexus-b.example:8377"
+          ],
+          "default_nexus_jobs_url": "https://nexus-a.example:8377",
+          "scoped_nexus_jobs_urls": [
+            {
+              "url": "https://nexus-b.example:8377",
+              "scopes": [
+                "prj_1",
+                "ins_9"
+              ]
+            },
+            {
+              "url": "https://nexus-c.example:8377",
+              "scopes": [
+                "prj_2"
+              ]
+            }
+          ],
+          "nexus_webhook_subscriptions": [
+            {
+              "subscription_id": "wh_a"
+            },
+            {
+              "subscription_id": "wh_b"
+            }
+          ]
+        },
+        "saved_revision": "2",
+        "applied_revision": "2",
+        "initialized": true,
+        "updated_at": "2026-12-30T09:00:00Z",
+        "updated_by": "alice"
+      }
+    }
+  ],
+  "urls": [
+    {
+      "id": "https",
+      "value": "https://nexus-a.example:8377",
+      "stored": "https://nexus-a.example:8377"
+    },
+    {
+      "id": "http",
+      "value": "http://nexus:8377",
+      "stored": "http://nexus:8377"
+    },
+    {
+      "id": "no_port",
+      "value": "https://nexus.example",
+      "stored": "https://nexus.example"
+    },
+    {
+      "id": "trailing_slash",
+      "value": "https://nexus-a.example:8377/",
+      "stored": "https://nexus-a.example:8377"
+    },
+    {
+      "id": "uppercase",
+      "value": "HTTPS://Nexus-A.Example:8377",
+      "stored": "https://nexus-a.example:8377"
+    },
+    {
+      "id": "default_port_https",
+      "value": "https://nexus.example:443",
+      "stored": "https://nexus.example"
+    },
+    {
+      "id": "default_port_http",
+      "value": "http://nexus.example:80/",
+      "stored": "http://nexus.example"
+    },
+    {
+      "id": "other_default_port",
+      "value": "http://nexus.example:443",
+      "stored": "http://nexus.example:443"
+    },
+    {
+      "id": "ipv4",
+      "value": "http://192.0.2.1:8377",
+      "stored": "http://192.0.2.1:8377"
+    },
+    {
+      "id": "ipv6",
+      "value": "http://[2001:DB8::1]:8377",
+      "stored": "http://[2001:db8::1]:8377"
+    },
+    {
+      "id": "user_and_password",
+      "value": "https://flow:example@nexus.example",
+      "stored": null
+    },
+    {
+      "id": "user",
+      "value": "https://flow@nexus.example",
+      "stored": null
+    },
+    {
+      "id": "empty_userinfo",
+      "value": "https://@nexus.example",
+      "stored": null
+    },
+    {
+      "id": "query",
+      "value": "https://nexus.example?token=example",
+      "stored": null
+    },
+    {
+      "id": "empty_query",
+      "value": "https://nexus.example/?",
+      "stored": null
+    },
+    {
+      "id": "fragment",
+      "value": "https://nexus.example#a",
+      "stored": null
+    },
+    {
+      "id": "path",
+      "value": "https://nexus.example/api",
+      "stored": null
+    },
+    {
+      "id": "two_slashes",
+      "value": "https://nexus.example//",
+      "stored": null
+    },
+    {
+      "id": "backslash",
+      "value": "https://nexus.example\\@other.example",
+      "stored": null
+    },
+    {
+      "id": "scope_suffix",
+      "value": "https://nexus-b.example:8377=prj_1",
+      "stored": null
+    },
+    {
+      "id": "no_scheme",
+      "value": "nexus.example:8377",
+      "stored": null
+    },
+    {
+      "id": "other_scheme",
+      "value": "ftp://nexus.example",
+      "stored": null
+    },
+    {
+      "id": "file",
+      "value": "file:///etc/nexus",
+      "stored": null
+    },
+    {
+      "id": "no_host",
+      "value": "https://",
+      "stored": null
+    },
+    {
+      "id": "port_only",
+      "value": "https://:8377",
+      "stored": null
+    },
+    {
+      "id": "port_zero",
+      "value": "https://nexus.example:0",
+      "stored": null
+    },
+    {
+      "id": "port_too_large",
+      "value": "https://nexus.example:65536",
+      "stored": null
+    },
+    {
+      "id": "empty_port",
+      "value": "https://nexus.example:",
+      "stored": null
+    },
+    {
+      "id": "space",
+      "value": " https://nexus.example",
+      "stored": null
+    },
+    {
+      "id": "newline",
+      "value": "https://nexus.example\n",
+      "stored": null
+    },
+    {
+      "id": "list",
+      "value": "https://nexus-a.example:8377,https://nexus-b.example:8377",
+      "stored": null
+    },
+    {
+      "id": "glob",
+      "value": "https://*.example",
+      "stored": null
+    },
+    {
+      "id": "not_ascii",
+      "value": "https://nexus.exämple",
+      "stored": null
+    }
+  ],
+  "patches": [
+    {
+      "id": "image_digest",
+      "body": {
+        "nexus_vm_image": "registry.example:5000/team/worker@sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "status": 200
+    },
+    {
+      "id": "image_url",
+      "body": {
+        "nexus_vm_image": "https://registry.example/worker:v1"
+      },
+      "status": 422
+    },
+    {
+      "id": "image_credentials",
+      "body": {
+        "nexus_vm_image": "flow:example@registry.example/worker:v1"
+      },
+      "status": 422
+    },
+    {
+      "id": "image_path",
+      "body": {
+        "nexus_vm_image": "/var/lib/images/worker"
+      },
+      "status": 422
+    },
+    {
+      "id": "image_space",
+      "body": {
+        "nexus_vm_image": "worker v1"
+      },
+      "status": 422
+    },
+    {
+      "id": "network_id",
+      "body": {
+        "nexus_network": "net_1"
+      },
+      "status": 200
+    },
+    {
+      "id": "network_path",
+      "body": {
+        "nexus_network": "/run/netns/workers"
+      },
+      "status": 422
+    },
+    {
+      "id": "network_space",
+      "body": {
+        "nexus_network": " "
+      },
+      "status": 422
+    },
+    {
+      "id": "share_subpath",
+      "body": {
+        "nexus_worker_shares": {
+          "shares": [
+            "media/clips/a"
+          ]
+        }
+      },
+      "status": 200
+    },
+    {
+      "id": "share_host_path",
+      "body": {
+        "nexus_worker_shares": {
+          "shares": [
+            "/srv/media"
+          ]
+        }
+      },
+      "status": 422
+    },
+    {
+      "id": "share_parent",
+      "body": {
+        "nexus_worker_shares": {
+          "shares": [
+            "media/../other"
+          ]
+        }
+      },
+      "status": 422
+    },
+    {
+      "id": "share_empty",
+      "body": {
+        "nexus_worker_shares": {
+          "shares": [
+            ""
+          ]
+        }
+      },
+      "status": 422
+    },
+    {
+      "id": "share_twice",
+      "body": {
+        "nexus_worker_shares": {
+          "shares": [
+            "media",
+            "media"
+          ]
+        }
+      },
+      "status": 422
+    },
+    {
+      "id": "share_list_without_message",
+      "body": {
+        "nexus_worker_shares": [
+          "media"
+        ]
+      },
+      "status": 422
+    },
+    {
+      "id": "node_empty",
+      "body": {
+        "nexus_urls": {
+          "urls": [
+            ""
+          ]
+        }
+      },
+      "status": 422
+    },
+    {
+      "id": "node_twice",
+      "body": {
+        "nexus_urls": {
+          "urls": [
+            "https://nexus-a.example:8377",
+            "https://nexus-a.example:8377/"
+          ]
+        }
+      },
+      "status": 422
+    },
+    {
+      "id": "scopes",
+      "body": {
+        "scoped_nexus_jobs_urls": {
+          "destinations": [
+            {
+              "url": "https://nexus-b.example:8377",
+              "scopes": [
+                "prj_1",
+                "ins_1"
+              ]
+            }
+          ]
+        }
+      },
+      "status": 200
+    },
+    {
+      "id": "scopes_empty",
+      "body": {
+        "scoped_nexus_jobs_urls": {
+          "destinations": [
+            {
+              "url": "https://nexus-b.example:8377",
+              "scopes": []
+            }
+          ]
+        }
+      },
+      "status": 422
+    },
+    {
+      "id": "scopes_missing",
+      "body": {
+        "scoped_nexus_jobs_urls": {
+          "destinations": [
+            {
+              "url": "https://nexus-b.example:8377"
+            }
+          ]
+        }
+      },
+      "status": 422
+    },
+    {
+      "id": "scope_glob",
+      "body": {
+        "scoped_nexus_jobs_urls": {
+          "destinations": [
+            {
+              "url": "https://nexus-b.example:8377",
+              "scopes": [
+                "*"
+              ]
+            }
+          ]
+        }
+      },
+      "status": 422
+    },
+    {
+      "id": "scope_prefix_glob",
+      "body": {
+        "scoped_nexus_jobs_urls": {
+          "destinations": [
+            {
+              "url": "https://nexus-b.example:8377",
+              "scopes": [
+                "prj_*"
+              ]
+            }
+          ]
+        }
+      },
+      "status": 422
+    },
+    {
+      "id": "scope_name",
+      "body": {
+        "scoped_nexus_jobs_urls": {
+          "destinations": [
+            {
+              "url": "https://nexus-b.example:8377",
+              "scopes": [
+                "flow"
+              ]
+            }
+          ]
+        }
+      },
+      "status": 422
+    },
+    {
+      "id": "scope_prefix_only",
+      "body": {
+        "scoped_nexus_jobs_urls": {
+          "destinations": [
+            {
+              "url": "https://nexus-b.example:8377",
+              "scopes": [
+                "prj_"
+              ]
+            }
+          ]
+        }
+      },
+      "status": 422
+    },
+    {
+      "id": "scope_empty",
+      "body": {
+        "scoped_nexus_jobs_urls": {
+          "destinations": [
+            {
+              "url": "https://nexus-b.example:8377",
+              "scopes": [
+                "prj_1",
+                ""
+              ]
+            }
+          ]
+        }
+      },
+      "status": 422
+    },
+    {
+      "id": "scope_other_kind",
+      "body": {
+        "scoped_nexus_jobs_urls": {
+          "destinations": [
+            {
+              "url": "https://nexus-b.example:8377",
+              "scopes": [
+                "wi_1"
+              ]
+            }
+          ]
+        }
+      },
+      "status": 422
+    },
+    {
+      "id": "scope_twice",
+      "body": {
+        "scoped_nexus_jobs_urls": {
+          "destinations": [
+            {
+              "url": "https://nexus-b.example:8377",
+              "scopes": [
+                "prj_1",
+                "prj_1"
+              ]
+            }
+          ]
+        }
+      },
+      "status": 422
+    },
+    {
+      "id": "destination_twice",
+      "body": {
+        "scoped_nexus_jobs_urls": {
+          "destinations": [
+            {
+              "url": "https://nexus-b.example:8377",
+              "scopes": [
+                "prj_1"
+              ]
+            },
+            {
+              "url": "https://nexus-b.example:8377/",
+              "scopes": [
+                "prj_2"
+              ]
+            }
+          ]
+        }
+      },
+      "status": 422
+    },
+    {
+      "id": "destination_without_url",
+      "body": {
+        "scoped_nexus_jobs_urls": {
+          "destinations": [
+            {
+              "scopes": [
+                "prj_1"
+              ]
+            }
+          ]
+        }
+      },
+      "status": 422
+    },
+    {
+      "id": "default_as_list",
+      "body": {
+        "default_nexus_jobs_url": [
+          "https://nexus-a.example:8377"
+        ]
+      },
+      "status": 422
+    },
+    {
+      "id": "subscription",
+      "body": {
+        "nexus_webhook_subscriptions": {
+          "subscriptions": [
+            {
+              "subscription_id": "wh_a1"
+            }
+          ]
+        }
+      },
+      "status": 200
+    },
+    {
+      "id": "subscription_empty",
+      "body": {
+        "nexus_webhook_subscriptions": {
+          "subscriptions": [
+            {}
+          ]
+        }
+      },
+      "status": 422
+    },
+    {
+      "id": "subscription_prefix_only",
+      "body": {
+        "nexus_webhook_subscriptions": {
+          "subscriptions": [
+            {
+              "subscription_id": "wh_"
+            }
+          ]
+        }
+      },
+      "status": 422
+    },
+    {
+      "id": "subscription_other_kind",
+      "body": {
+        "nexus_webhook_subscriptions": {
+          "subscriptions": [
+            {
+              "subscription_id": "prj_1"
+            }
+          ]
+        }
+      },
+      "status": 422
+    },
+    {
+      "id": "subscription_twice",
+      "body": {
+        "nexus_webhook_subscriptions": {
+          "subscriptions": [
+            {
+              "subscription_id": "wh_a"
+            },
+            {
+              "subscription_id": "wh_a"
+            }
+          ]
+        }
+      },
+      "status": 422
+    },
+    {
+      "id": "subscription_secret_file",
+      "body": {
+        "nexus_webhook_subscriptions": {
+          "subscriptions": [
+            {
+              "subscription_id": "wh_a=secret-file"
+            }
+          ]
+        }
+      },
+      "status": 422
+    },
+    {
+      "id": "subscription_with_secret",
+      "body": {
+        "nexus_webhook_subscriptions": {
+          "subscriptions": [
+            {
+              "subscription_id": "wh_a",
+              "secret": "example"
+            }
+          ]
+        }
+      },
+      "status": 422
+    },
+    {
+      "id": "jobs_token_file",
+      "body": {
+        "nexus_jobs_token_file": "example"
+      },
+      "status": 422
+    },
+    {
+      "id": "webhook_secret",
+      "body": {
+        "nexus_webhook_secret": "example"
+      },
+      "status": 422
+    },
+    {
+      "id": "worker_resource_projects",
+      "body": {
+        "worker_resource_projects": {
+          "media": "prj_1"
+        }
+      },
+      "status": 422
     }
   ],
   "sequences": [
@@ -2025,6 +2707,4563 @@
             "auto_switch": 0,
             "wake_controller": 1
           }
+        }
+      ]
+    },
+    {
+      "id": "older_client_keeps_nexus",
+      "title": "A client that knows only the first settings leaves those for Nexus as they are",
+      "steps": [
+        {
+          "do": "start",
+          "flags": {
+            "auto_switch": "AUTO_SWITCH_MODE_OFF",
+            "wake_controller": true,
+            "nexus_vm_image": "registry.example/worker:v1",
+            "nexus_network": "workers",
+            "nexus_worker_shares": [
+              "auth-main",
+              "cache/go"
+            ],
+            "nexus_urls": [
+              "https://nexus-a.example:8377",
+              "https://nexus-b.example:8377"
+            ],
+            "default_nexus_jobs_url": "https://nexus-a.example:8377",
+            "scoped_nexus_jobs_urls": [
+              {
+                "url": "https://nexus-b.example:8377",
+                "scopes": [
+                  "prj_1",
+                  "ins_9"
+                ]
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "scopes": [
+                  "prj_2"
+                ]
+              }
+            ],
+            "nexus_webhook_subscriptions": [
+              {
+                "subscription_id": "wh_a"
+              },
+              {
+                "subscription_id": "wh_b"
+              }
+            ]
+          },
+          "ok": true,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "1",
+            "applied_revision": "1",
+            "initialized": true,
+            "updated_at": "2026-12-30T08:00:00Z"
+          }
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "1",
+            "wake_controller": false
+          },
+          "status": 200,
+          "audit": {
+            "actor": "alice",
+            "revision": "2",
+            "changes": [
+              {
+                "setting": "wake_controller",
+                "from": true,
+                "to": false
+              }
+            ]
+          },
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "2",
+            "applied_revision": "2",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "2",
+            "auto_switch": "AUTO_SWITCH_MODE_ON"
+          },
+          "status": 200,
+          "audit": {
+            "actor": "alice",
+            "revision": "3",
+            "changes": [
+              {
+                "setting": "auto_switch",
+                "from": "AUTO_SWITCH_MODE_OFF",
+                "to": "AUTO_SWITCH_MODE_ON"
+              }
+            ]
+          },
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_ON",
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "3",
+            "applied_revision": "3",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nexus_null_is_omitted",
+      "title": "null is the same as left out, also for a list",
+      "steps": [
+        {
+          "do": "start",
+          "flags": {
+            "auto_switch": "AUTO_SWITCH_MODE_OFF",
+            "wake_controller": true,
+            "nexus_vm_image": "registry.example/worker:v1",
+            "nexus_network": "workers",
+            "nexus_worker_shares": [
+              "auth-main",
+              "cache/go"
+            ],
+            "nexus_urls": [
+              "https://nexus-a.example:8377",
+              "https://nexus-b.example:8377"
+            ],
+            "default_nexus_jobs_url": "https://nexus-a.example:8377",
+            "scoped_nexus_jobs_urls": [
+              {
+                "url": "https://nexus-b.example:8377",
+                "scopes": [
+                  "prj_1",
+                  "ins_9"
+                ]
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "scopes": [
+                  "prj_2"
+                ]
+              }
+            ],
+            "nexus_webhook_subscriptions": [
+              {
+                "subscription_id": "wh_a"
+              },
+              {
+                "subscription_id": "wh_b"
+              }
+            ]
+          },
+          "ok": true,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "1",
+            "applied_revision": "1",
+            "initialized": true,
+            "updated_at": "2026-12-30T08:00:00Z"
+          }
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "1",
+            "nexus_network": "other",
+            "nexus_vm_image": null,
+            "default_nexus_jobs_url": null,
+            "nexus_worker_shares": null,
+            "nexus_urls": null,
+            "scoped_nexus_jobs_urls": null,
+            "nexus_webhook_subscriptions": null
+          },
+          "status": 200,
+          "audit": {
+            "actor": "alice",
+            "revision": "2",
+            "changes": [
+              {
+                "setting": "nexus_network",
+                "from": "workers",
+                "to": "other"
+              }
+            ]
+          },
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "other",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "2",
+            "applied_revision": "2",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nexus_clear",
+      "title": "\"\" and {} clear, one setting at a time, and nothing is seeded again",
+      "steps": [
+        {
+          "do": "start",
+          "flags": {
+            "auto_switch": "AUTO_SWITCH_MODE_OFF",
+            "wake_controller": true,
+            "nexus_vm_image": "registry.example/worker:v1",
+            "nexus_network": "workers",
+            "nexus_worker_shares": [
+              "auth-main",
+              "cache/go"
+            ],
+            "nexus_urls": [
+              "https://nexus-a.example:8377",
+              "https://nexus-b.example:8377"
+            ],
+            "default_nexus_jobs_url": "https://nexus-a.example:8377",
+            "scoped_nexus_jobs_urls": [
+              {
+                "url": "https://nexus-b.example:8377",
+                "scopes": [
+                  "prj_1",
+                  "ins_9"
+                ]
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "scopes": [
+                  "prj_2"
+                ]
+              }
+            ],
+            "nexus_webhook_subscriptions": [
+              {
+                "subscription_id": "wh_a"
+              },
+              {
+                "subscription_id": "wh_b"
+              }
+            ]
+          },
+          "ok": true,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "1",
+            "applied_revision": "1",
+            "initialized": true,
+            "updated_at": "2026-12-30T08:00:00Z"
+          }
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "1",
+            "nexus_vm_image": ""
+          },
+          "status": 200,
+          "audit": {
+            "actor": "alice",
+            "revision": "2",
+            "changes": [
+              {
+                "setting": "nexus_vm_image",
+                "from": "registry.example/worker:v1",
+                "to": ""
+              }
+            ]
+          },
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "2",
+            "applied_revision": "2",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "2",
+            "nexus_network": ""
+          },
+          "status": 200,
+          "audit": {
+            "actor": "alice",
+            "revision": "3",
+            "changes": [
+              {
+                "setting": "nexus_network",
+                "from": "workers",
+                "to": ""
+              }
+            ]
+          },
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "3",
+            "applied_revision": "3",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "3",
+            "nexus_worker_shares": {}
+          },
+          "status": 200,
+          "audit": {
+            "actor": "alice",
+            "revision": "4",
+            "changes": [
+              {
+                "setting": "nexus_worker_shares",
+                "from": [
+                  "auth-main",
+                  "cache/go"
+                ],
+                "to": []
+              }
+            ]
+          },
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "4",
+            "applied_revision": "4",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "4",
+            "nexus_urls": {}
+          },
+          "status": 200,
+          "audit": {
+            "actor": "alice",
+            "revision": "5",
+            "changes": [
+              {
+                "setting": "nexus_urls",
+                "from": [
+                  "https://nexus-a.example:8377",
+                  "https://nexus-b.example:8377"
+                ],
+                "to": []
+              }
+            ]
+          },
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "5",
+            "applied_revision": "5",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "5",
+            "default_nexus_jobs_url": ""
+          },
+          "status": 200,
+          "audit": {
+            "actor": "alice",
+            "revision": "6",
+            "changes": [
+              {
+                "setting": "default_nexus_jobs_url",
+                "from": "https://nexus-a.example:8377",
+                "to": ""
+              }
+            ]
+          },
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "6",
+            "applied_revision": "6",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "6",
+            "scoped_nexus_jobs_urls": {}
+          },
+          "status": 200,
+          "audit": {
+            "actor": "alice",
+            "revision": "7",
+            "changes": [
+              {
+                "setting": "scoped_nexus_jobs_urls",
+                "from": [
+                  {
+                    "url": "https://nexus-b.example:8377",
+                    "scopes": [
+                      "prj_1",
+                      "ins_9"
+                    ]
+                  },
+                  {
+                    "url": "https://nexus-c.example:8377",
+                    "scopes": [
+                      "prj_2"
+                    ]
+                  }
+                ],
+                "to": []
+              }
+            ]
+          },
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "7",
+            "applied_revision": "7",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "7",
+            "nexus_webhook_subscriptions": {}
+          },
+          "status": 200,
+          "audit": {
+            "actor": "alice",
+            "revision": "8",
+            "changes": [
+              {
+                "setting": "nexus_webhook_subscriptions",
+                "from": [
+                  {
+                    "subscription_id": "wh_a"
+                  },
+                  {
+                    "subscription_id": "wh_b"
+                  }
+                ],
+                "to": []
+              }
+            ]
+          },
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true
+            },
+            "saved_revision": "8",
+            "applied_revision": "8",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        },
+        {
+          "do": "start",
+          "flags": {
+            "auto_switch": "AUTO_SWITCH_MODE_OFF",
+            "wake_controller": true,
+            "nexus_vm_image": "registry.example/worker:v1",
+            "nexus_network": "workers",
+            "nexus_worker_shares": [
+              "auth-main",
+              "cache/go"
+            ],
+            "nexus_urls": [
+              "https://nexus-a.example:8377",
+              "https://nexus-b.example:8377"
+            ],
+            "default_nexus_jobs_url": "https://nexus-a.example:8377",
+            "scoped_nexus_jobs_urls": [
+              {
+                "url": "https://nexus-b.example:8377",
+                "scopes": [
+                  "prj_1",
+                  "ins_9"
+                ]
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "scopes": [
+                  "prj_2"
+                ]
+              }
+            ],
+            "nexus_webhook_subscriptions": [
+              {
+                "subscription_id": "wh_a"
+              },
+              {
+                "subscription_id": "wh_b"
+              }
+            ]
+          },
+          "ok": true,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true
+            },
+            "saved_revision": "8",
+            "applied_revision": "8",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nexus_clear_empty_list",
+      "title": "A list message with an empty list clears too, and clearing again changes nothing",
+      "steps": [
+        {
+          "do": "start",
+          "flags": {
+            "auto_switch": "AUTO_SWITCH_MODE_OFF",
+            "wake_controller": true,
+            "nexus_vm_image": "registry.example/worker:v1",
+            "nexus_network": "workers",
+            "nexus_worker_shares": [
+              "auth-main",
+              "cache/go"
+            ],
+            "nexus_urls": [
+              "https://nexus-a.example:8377",
+              "https://nexus-b.example:8377"
+            ],
+            "default_nexus_jobs_url": "https://nexus-a.example:8377",
+            "scoped_nexus_jobs_urls": [
+              {
+                "url": "https://nexus-b.example:8377",
+                "scopes": [
+                  "prj_1",
+                  "ins_9"
+                ]
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "scopes": [
+                  "prj_2"
+                ]
+              }
+            ],
+            "nexus_webhook_subscriptions": [
+              {
+                "subscription_id": "wh_a"
+              },
+              {
+                "subscription_id": "wh_b"
+              }
+            ]
+          },
+          "ok": true,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "1",
+            "applied_revision": "1",
+            "initialized": true,
+            "updated_at": "2026-12-30T08:00:00Z"
+          }
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "1",
+            "nexus_urls": {
+              "urls": []
+            }
+          },
+          "status": 200,
+          "audit": {
+            "actor": "alice",
+            "revision": "2",
+            "changes": [
+              {
+                "setting": "nexus_urls",
+                "from": [
+                  "https://nexus-a.example:8377",
+                  "https://nexus-b.example:8377"
+                ],
+                "to": []
+              }
+            ]
+          },
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "2",
+            "applied_revision": "2",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "2",
+            "nexus_urls": {},
+            "nexus_vm_image": "registry.example/worker:v1"
+          },
+          "status": 200,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "2",
+            "applied_revision": "2",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nexus_replace_lists",
+      "title": "A list is replaced as a whole",
+      "steps": [
+        {
+          "do": "start",
+          "flags": {
+            "auto_switch": "AUTO_SWITCH_MODE_OFF",
+            "wake_controller": true,
+            "nexus_vm_image": "registry.example/worker:v1",
+            "nexus_network": "workers",
+            "nexus_worker_shares": [
+              "auth-main",
+              "cache/go"
+            ],
+            "nexus_urls": [
+              "https://nexus-a.example:8377",
+              "https://nexus-b.example:8377"
+            ],
+            "default_nexus_jobs_url": "https://nexus-a.example:8377",
+            "scoped_nexus_jobs_urls": [
+              {
+                "url": "https://nexus-b.example:8377",
+                "scopes": [
+                  "prj_1",
+                  "ins_9"
+                ]
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "scopes": [
+                  "prj_2"
+                ]
+              }
+            ],
+            "nexus_webhook_subscriptions": [
+              {
+                "subscription_id": "wh_a"
+              },
+              {
+                "subscription_id": "wh_b"
+              }
+            ]
+          },
+          "ok": true,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "1",
+            "applied_revision": "1",
+            "initialized": true,
+            "updated_at": "2026-12-30T08:00:00Z"
+          }
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "1",
+            "nexus_worker_shares": {
+              "shares": [
+                "cache/go"
+              ]
+            },
+            "nexus_urls": {
+              "urls": [
+                "https://nexus-c.example:8377"
+              ]
+            },
+            "scoped_nexus_jobs_urls": {
+              "destinations": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "ins_9"
+                  ]
+                }
+              ]
+            },
+            "nexus_webhook_subscriptions": {
+              "subscriptions": [
+                {
+                  "subscription_id": "wh_b"
+                },
+                {
+                  "subscription_id": "wh_c"
+                }
+              ]
+            }
+          },
+          "status": 200,
+          "audit": {
+            "actor": "alice",
+            "revision": "2",
+            "changes": [
+              {
+                "setting": "nexus_worker_shares",
+                "from": [
+                  "auth-main",
+                  "cache/go"
+                ],
+                "to": [
+                  "cache/go"
+                ]
+              },
+              {
+                "setting": "nexus_urls",
+                "from": [
+                  "https://nexus-a.example:8377",
+                  "https://nexus-b.example:8377"
+                ],
+                "to": [
+                  "https://nexus-c.example:8377"
+                ]
+              },
+              {
+                "setting": "scoped_nexus_jobs_urls",
+                "from": [
+                  {
+                    "url": "https://nexus-b.example:8377",
+                    "scopes": [
+                      "prj_1",
+                      "ins_9"
+                    ]
+                  },
+                  {
+                    "url": "https://nexus-c.example:8377",
+                    "scopes": [
+                      "prj_2"
+                    ]
+                  }
+                ],
+                "to": [
+                  {
+                    "url": "https://nexus-b.example:8377",
+                    "scopes": [
+                      "ins_9"
+                    ]
+                  }
+                ]
+              },
+              {
+                "setting": "nexus_webhook_subscriptions",
+                "from": [
+                  {
+                    "subscription_id": "wh_a"
+                  },
+                  {
+                    "subscription_id": "wh_b"
+                  }
+                ],
+                "to": [
+                  {
+                    "subscription_id": "wh_b"
+                  },
+                  {
+                    "subscription_id": "wh_c"
+                  }
+                ]
+              }
+            ]
+          },
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-c.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "ins_9"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_b"
+                },
+                {
+                  "subscription_id": "wh_c"
+                }
+              ]
+            },
+            "saved_revision": "2",
+            "applied_revision": "2",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nexus_import_after_upgrade",
+      "title": "A database seeded by a Flow without the settings for Nexus gets them once, as the next revision",
+      "steps": [
+        {
+          "do": "start",
+          "flags": {
+            "auto_switch": "AUTO_SWITCH_MODE_ON",
+            "wake_controller": true,
+            "nexus_vm_image": "registry.example/worker:v1",
+            "nexus_network": "workers",
+            "nexus_worker_shares": [
+              "auth-main",
+              "cache/go"
+            ],
+            "nexus_urls": [
+              "https://nexus-a.example:8377",
+              "https://nexus-b.example:8377"
+            ],
+            "default_nexus_jobs_url": "https://nexus-a.example:8377",
+            "scoped_nexus_jobs_urls": [
+              {
+                "url": "https://nexus-b.example:8377",
+                "scopes": [
+                  "prj_1",
+                  "ins_9"
+                ]
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "scopes": [
+                  "prj_2"
+                ]
+              }
+            ],
+            "nexus_webhook_subscriptions": [
+              {
+                "subscription_id": "wh_a"
+              },
+              {
+                "subscription_id": "wh_b"
+              }
+            ]
+          },
+          "ok": true,
+          "without_nexus": true,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_ON",
+              "wake_controller": true
+            },
+            "saved_revision": "1",
+            "applied_revision": "1",
+            "initialized": true,
+            "updated_at": "2026-12-30T08:00:00Z"
+          }
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "1",
+            "wake_controller": false
+          },
+          "status": 200,
+          "audit": {
+            "actor": "alice",
+            "revision": "2",
+            "changes": [
+              {
+                "setting": "wake_controller",
+                "from": true,
+                "to": false
+              }
+            ]
+          },
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_ON"
+            },
+            "saved_revision": "2",
+            "applied_revision": "2",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        },
+        {
+          "do": "start",
+          "flags": {
+            "auto_switch": "AUTO_SWITCH_MODE_OFF",
+            "wake_controller": true,
+            "nexus_vm_image": "registry.example/worker:v1",
+            "nexus_network": "workers",
+            "nexus_worker_shares": [
+              "auth-main",
+              "cache/go"
+            ],
+            "nexus_urls": [
+              "https://nexus-a.example:8377",
+              "https://nexus-b.example:8377"
+            ],
+            "default_nexus_jobs_url": "https://nexus-a.example:8377",
+            "scoped_nexus_jobs_urls": [
+              {
+                "url": "https://nexus-b.example:8377",
+                "scopes": [
+                  "prj_1",
+                  "ins_9"
+                ]
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "scopes": [
+                  "prj_2"
+                ]
+              }
+            ],
+            "nexus_webhook_subscriptions": [
+              {
+                "subscription_id": "wh_a"
+              },
+              {
+                "subscription_id": "wh_b"
+              }
+            ]
+          },
+          "ok": true,
+          "answer": {
+            "settings": {
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ],
+              "auto_switch": "AUTO_SWITCH_MODE_ON"
+            },
+            "saved_revision": "3",
+            "applied_revision": "3",
+            "initialized": true,
+            "updated_at": "2026-12-30T08:00:00Z"
+          }
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "3",
+            "nexus_urls": {}
+          },
+          "status": 200,
+          "audit": {
+            "actor": "alice",
+            "revision": "4",
+            "changes": [
+              {
+                "setting": "nexus_urls",
+                "from": [
+                  "https://nexus-a.example:8377",
+                  "https://nexus-b.example:8377"
+                ],
+                "to": []
+              }
+            ]
+          },
+          "answer": {
+            "settings": {
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ],
+              "auto_switch": "AUTO_SWITCH_MODE_ON"
+            },
+            "saved_revision": "4",
+            "applied_revision": "4",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        },
+        {
+          "do": "start",
+          "flags": {
+            "auto_switch": "AUTO_SWITCH_MODE_OFF",
+            "wake_controller": true,
+            "nexus_vm_image": "registry.example/worker:v1",
+            "nexus_network": "workers",
+            "nexus_worker_shares": [
+              "auth-main",
+              "cache/go"
+            ],
+            "nexus_urls": [
+              "https://nexus-a.example:8377",
+              "https://nexus-b.example:8377"
+            ],
+            "default_nexus_jobs_url": "https://nexus-a.example:8377",
+            "scoped_nexus_jobs_urls": [
+              {
+                "url": "https://nexus-b.example:8377",
+                "scopes": [
+                  "prj_1",
+                  "ins_9"
+                ]
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "scopes": [
+                  "prj_2"
+                ]
+              }
+            ],
+            "nexus_webhook_subscriptions": [
+              {
+                "subscription_id": "wh_a"
+              },
+              {
+                "subscription_id": "wh_b"
+              }
+            ]
+          },
+          "ok": true,
+          "answer": {
+            "settings": {
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ],
+              "auto_switch": "AUTO_SWITCH_MODE_ON"
+            },
+            "saved_revision": "4",
+            "applied_revision": "4",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nexus_import_of_nothing",
+      "title": "The import happens once also when there is nothing to import",
+      "steps": [
+        {
+          "do": "start",
+          "flags": {
+            "auto_switch": "AUTO_SWITCH_MODE_ON",
+            "wake_controller": true
+          },
+          "ok": true,
+          "without_nexus": true,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_ON",
+              "wake_controller": true
+            },
+            "saved_revision": "1",
+            "applied_revision": "1",
+            "initialized": true,
+            "updated_at": "2026-12-30T08:00:00Z"
+          }
+        },
+        {
+          "do": "start",
+          "flags": {
+            "auto_switch": "AUTO_SWITCH_MODE_ON",
+            "wake_controller": true
+          },
+          "ok": true,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_ON",
+              "wake_controller": true
+            },
+            "saved_revision": "2",
+            "applied_revision": "2",
+            "initialized": true,
+            "updated_at": "2026-12-30T08:00:00Z"
+          }
+        },
+        {
+          "do": "start",
+          "flags": {
+            "auto_switch": "AUTO_SWITCH_MODE_OFF",
+            "wake_controller": true,
+            "nexus_vm_image": "registry.example/worker:v1",
+            "nexus_network": "workers",
+            "nexus_worker_shares": [
+              "auth-main",
+              "cache/go"
+            ],
+            "nexus_urls": [
+              "https://nexus-a.example:8377",
+              "https://nexus-b.example:8377"
+            ],
+            "default_nexus_jobs_url": "https://nexus-a.example:8377",
+            "scoped_nexus_jobs_urls": [
+              {
+                "url": "https://nexus-b.example:8377",
+                "scopes": [
+                  "prj_1",
+                  "ins_9"
+                ]
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "scopes": [
+                  "prj_2"
+                ]
+              }
+            ],
+            "nexus_webhook_subscriptions": [
+              {
+                "subscription_id": "wh_a"
+              },
+              {
+                "subscription_id": "wh_b"
+              }
+            ]
+          },
+          "ok": true,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_ON",
+              "wake_controller": true
+            },
+            "saved_revision": "2",
+            "applied_revision": "2",
+            "initialized": true,
+            "updated_at": "2026-12-30T08:00:00Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "local_workers",
+      "title": "Without any setting for Nexus Flow applies its settings, and later ones for Nexus nodes change no other setting",
+      "steps": [
+        {
+          "do": "start",
+          "flags": {
+            "wake_controller": true
+          },
+          "ok": true,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true
+            },
+            "saved_revision": "1",
+            "applied_revision": "1",
+            "initialized": true,
+            "updated_at": "2026-12-30T08:00:00Z"
+          }
+        },
+        {
+          "do": "submit",
+          "instance": "ins_1",
+          "project": "prj_1",
+          "goes_to": null
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "1",
+            "nexus_urls": {
+              "urls": [
+                "https://nexus-a.example:8377"
+              ]
+            }
+          },
+          "status": 200,
+          "audit": {
+            "actor": "alice",
+            "revision": "2",
+            "changes": [
+              {
+                "setting": "nexus_urls",
+                "from": [],
+                "to": [
+                  "https://nexus-a.example:8377"
+                ]
+              }
+            ]
+          },
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_urls": [
+                "https://nexus-a.example:8377"
+              ]
+            },
+            "saved_revision": "2",
+            "applied_revision": "2",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "2",
+            "nexus_urls": {}
+          },
+          "status": 200,
+          "audit": {
+            "actor": "alice",
+            "revision": "3",
+            "changes": [
+              {
+                "setting": "nexus_urls",
+                "from": [
+                  "https://nexus-a.example:8377"
+                ],
+                "to": []
+              }
+            ]
+          },
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true
+            },
+            "saved_revision": "3",
+            "applied_revision": "3",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        }
+      ]
+    },
+    {
+      "id": "job_destinations",
+      "title": "Only the default is open to all; a scoped URL takes only the jobs of its scopes that name it",
+      "steps": [
+        {
+          "do": "start",
+          "flags": {
+            "auto_switch": "AUTO_SWITCH_MODE_OFF",
+            "wake_controller": true,
+            "nexus_vm_image": "registry.example/worker:v1",
+            "nexus_network": "workers",
+            "nexus_worker_shares": [
+              "auth-main",
+              "cache/go"
+            ],
+            "nexus_urls": [
+              "https://nexus-a.example:8377",
+              "https://nexus-b.example:8377"
+            ],
+            "default_nexus_jobs_url": "https://nexus-a.example:8377",
+            "scoped_nexus_jobs_urls": [
+              {
+                "url": "https://nexus-b.example:8377",
+                "scopes": [
+                  "prj_1",
+                  "ins_9"
+                ]
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "scopes": [
+                  "prj_2"
+                ]
+              }
+            ],
+            "nexus_webhook_subscriptions": [
+              {
+                "subscription_id": "wh_a"
+              },
+              {
+                "subscription_id": "wh_b"
+              }
+            ]
+          },
+          "ok": true,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "1",
+            "applied_revision": "1",
+            "initialized": true,
+            "updated_at": "2026-12-30T08:00:00Z"
+          }
+        },
+        {
+          "do": "submit",
+          "instance": "ins_1",
+          "project": "prj_1",
+          "goes_to": "https://nexus-a.example:8377"
+        },
+        {
+          "do": "submit",
+          "instance": "ins_1",
+          "project": "prj_1",
+          "url": "https://nexus-b.example:8377",
+          "goes_to": "https://nexus-b.example:8377"
+        },
+        {
+          "do": "submit",
+          "instance": "ins_1",
+          "project": "prj_1",
+          "url": "https://nexus-c.example:8377",
+          "goes_to": null
+        },
+        {
+          "do": "submit",
+          "instance": "ins_9",
+          "project": "prj_9",
+          "url": "https://nexus-b.example:8377",
+          "goes_to": "https://nexus-b.example:8377"
+        },
+        {
+          "do": "submit",
+          "instance": "ins_8",
+          "project": "prj_9",
+          "url": "https://nexus-b.example:8377",
+          "goes_to": null
+        },
+        {
+          "do": "submit",
+          "instance": "ins_2",
+          "project": "prj_2",
+          "url": "https://nexus-c.example:8377",
+          "goes_to": "https://nexus-c.example:8377"
+        },
+        {
+          "do": "submit",
+          "instance": "ins_1",
+          "project": "prj_1",
+          "url": "https://nexus-d.example:8377",
+          "goes_to": null
+        }
+      ]
+    },
+    {
+      "id": "job_destinations_reordered",
+      "title": "Reordering changes nobody's access and makes nothing the default",
+      "steps": [
+        {
+          "do": "start",
+          "flags": {
+            "auto_switch": "AUTO_SWITCH_MODE_OFF",
+            "wake_controller": true,
+            "nexus_vm_image": "registry.example/worker:v1",
+            "nexus_network": "workers",
+            "nexus_worker_shares": [
+              "auth-main",
+              "cache/go"
+            ],
+            "nexus_urls": [
+              "https://nexus-a.example:8377",
+              "https://nexus-b.example:8377"
+            ],
+            "default_nexus_jobs_url": "https://nexus-a.example:8377",
+            "scoped_nexus_jobs_urls": [
+              {
+                "url": "https://nexus-b.example:8377",
+                "scopes": [
+                  "prj_1",
+                  "ins_9"
+                ]
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "scopes": [
+                  "prj_2"
+                ]
+              }
+            ],
+            "nexus_webhook_subscriptions": [
+              {
+                "subscription_id": "wh_a"
+              },
+              {
+                "subscription_id": "wh_b"
+              }
+            ]
+          },
+          "ok": true,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "1",
+            "applied_revision": "1",
+            "initialized": true,
+            "updated_at": "2026-12-30T08:00:00Z"
+          }
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "1",
+            "scoped_nexus_jobs_urls": {
+              "destinations": [
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                },
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "ins_9",
+                    "prj_1"
+                  ]
+                }
+              ]
+            }
+          },
+          "status": 200,
+          "audit": {
+            "actor": "alice",
+            "revision": "2",
+            "changes": [
+              {
+                "setting": "scoped_nexus_jobs_urls",
+                "from": [
+                  {
+                    "url": "https://nexus-b.example:8377",
+                    "scopes": [
+                      "prj_1",
+                      "ins_9"
+                    ]
+                  },
+                  {
+                    "url": "https://nexus-c.example:8377",
+                    "scopes": [
+                      "prj_2"
+                    ]
+                  }
+                ],
+                "to": [
+                  {
+                    "url": "https://nexus-c.example:8377",
+                    "scopes": [
+                      "prj_2"
+                    ]
+                  },
+                  {
+                    "url": "https://nexus-b.example:8377",
+                    "scopes": [
+                      "ins_9",
+                      "prj_1"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                },
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "ins_9",
+                    "prj_1"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "2",
+            "applied_revision": "2",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        },
+        {
+          "do": "submit",
+          "instance": "ins_1",
+          "project": "prj_1",
+          "goes_to": "https://nexus-a.example:8377"
+        },
+        {
+          "do": "submit",
+          "instance": "ins_1",
+          "project": "prj_1",
+          "url": "https://nexus-b.example:8377",
+          "goes_to": "https://nexus-b.example:8377"
+        },
+        {
+          "do": "submit",
+          "instance": "ins_1",
+          "project": "prj_1",
+          "url": "https://nexus-c.example:8377",
+          "goes_to": null
+        },
+        {
+          "do": "submit",
+          "instance": "ins_2",
+          "project": "prj_2",
+          "url": "https://nexus-b.example:8377",
+          "goes_to": null
+        }
+      ]
+    },
+    {
+      "id": "no_default_destination",
+      "title": "Without a default, no scoped URL and no worker node takes its place",
+      "steps": [
+        {
+          "do": "start",
+          "flags": {
+            "auto_switch": "AUTO_SWITCH_MODE_OFF",
+            "wake_controller": true,
+            "nexus_vm_image": "registry.example/worker:v1",
+            "nexus_network": "workers",
+            "nexus_worker_shares": [
+              "auth-main",
+              "cache/go"
+            ],
+            "nexus_urls": [
+              "https://nexus-a.example:8377",
+              "https://nexus-b.example:8377"
+            ],
+            "default_nexus_jobs_url": "https://nexus-a.example:8377",
+            "scoped_nexus_jobs_urls": [
+              {
+                "url": "https://nexus-b.example:8377",
+                "scopes": [
+                  "prj_1",
+                  "ins_9"
+                ]
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "scopes": [
+                  "prj_2"
+                ]
+              }
+            ],
+            "nexus_webhook_subscriptions": [
+              {
+                "subscription_id": "wh_a"
+              },
+              {
+                "subscription_id": "wh_b"
+              }
+            ]
+          },
+          "ok": true,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "1",
+            "applied_revision": "1",
+            "initialized": true,
+            "updated_at": "2026-12-30T08:00:00Z"
+          }
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "1",
+            "default_nexus_jobs_url": ""
+          },
+          "status": 200,
+          "audit": {
+            "actor": "alice",
+            "revision": "2",
+            "changes": [
+              {
+                "setting": "default_nexus_jobs_url",
+                "from": "https://nexus-a.example:8377",
+                "to": ""
+              }
+            ]
+          },
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "2",
+            "applied_revision": "2",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        },
+        {
+          "do": "submit",
+          "instance": "ins_1",
+          "project": "prj_1",
+          "goes_to": null
+        },
+        {
+          "do": "submit",
+          "instance": "ins_1",
+          "project": "prj_1",
+          "url": "https://nexus-a.example:8377",
+          "goes_to": null
+        },
+        {
+          "do": "submit",
+          "instance": "ins_1",
+          "project": "prj_1",
+          "url": "https://nexus-b.example:8377",
+          "goes_to": "https://nexus-b.example:8377"
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "2",
+            "scoped_nexus_jobs_urls": {
+              "destinations": [
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ]
+            }
+          },
+          "status": 200,
+          "audit": {
+            "actor": "alice",
+            "revision": "3",
+            "changes": [
+              {
+                "setting": "scoped_nexus_jobs_urls",
+                "from": [
+                  {
+                    "url": "https://nexus-b.example:8377",
+                    "scopes": [
+                      "prj_1",
+                      "ins_9"
+                    ]
+                  },
+                  {
+                    "url": "https://nexus-c.example:8377",
+                    "scopes": [
+                      "prj_2"
+                    ]
+                  }
+                ],
+                "to": [
+                  {
+                    "url": "https://nexus-c.example:8377",
+                    "scopes": [
+                      "prj_2"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "3",
+            "applied_revision": "3",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        },
+        {
+          "do": "submit",
+          "instance": "ins_2",
+          "project": "prj_2",
+          "goes_to": null
+        }
+      ]
+    },
+    {
+      "id": "default_not_scoped",
+      "title": "A URL can't be the default and scoped",
+      "steps": [
+        {
+          "do": "start",
+          "flags": {
+            "auto_switch": "AUTO_SWITCH_MODE_OFF",
+            "wake_controller": true,
+            "nexus_vm_image": "registry.example/worker:v1",
+            "nexus_network": "workers",
+            "nexus_worker_shares": [
+              "auth-main",
+              "cache/go"
+            ],
+            "nexus_urls": [
+              "https://nexus-a.example:8377",
+              "https://nexus-b.example:8377"
+            ],
+            "default_nexus_jobs_url": "https://nexus-a.example:8377",
+            "scoped_nexus_jobs_urls": [
+              {
+                "url": "https://nexus-b.example:8377",
+                "scopes": [
+                  "prj_1",
+                  "ins_9"
+                ]
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "scopes": [
+                  "prj_2"
+                ]
+              }
+            ],
+            "nexus_webhook_subscriptions": [
+              {
+                "subscription_id": "wh_a"
+              },
+              {
+                "subscription_id": "wh_b"
+              }
+            ]
+          },
+          "ok": true,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "1",
+            "applied_revision": "1",
+            "initialized": true,
+            "updated_at": "2026-12-30T08:00:00Z"
+          }
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "1",
+            "default_nexus_jobs_url": "https://nexus-b.example:8377"
+          },
+          "status": 422
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "1",
+            "scoped_nexus_jobs_urls": {
+              "destinations": [
+                {
+                  "url": "https://nexus-a.example:8377",
+                  "scopes": [
+                    "prj_1"
+                  ]
+                }
+              ]
+            }
+          },
+          "status": 422
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "1",
+            "default_nexus_jobs_url": "https://nexus-b.example:8377",
+            "scoped_nexus_jobs_urls": {
+              "destinations": [
+                {
+                  "url": "https://nexus-a.example:8377",
+                  "scopes": [
+                    "prj_1"
+                  ]
+                }
+              ]
+            }
+          },
+          "status": 200,
+          "audit": {
+            "actor": "alice",
+            "revision": "2",
+            "changes": [
+              {
+                "setting": "default_nexus_jobs_url",
+                "from": "https://nexus-a.example:8377",
+                "to": "https://nexus-b.example:8377"
+              },
+              {
+                "setting": "scoped_nexus_jobs_urls",
+                "from": [
+                  {
+                    "url": "https://nexus-b.example:8377",
+                    "scopes": [
+                      "prj_1",
+                      "ins_9"
+                    ]
+                  },
+                  {
+                    "url": "https://nexus-c.example:8377",
+                    "scopes": [
+                      "prj_2"
+                    ]
+                  }
+                ],
+                "to": [
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "scopes": [
+                      "prj_1"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-b.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-a.example:8377",
+                  "scopes": [
+                    "prj_1"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "2",
+            "applied_revision": "2",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        }
+      ]
+    },
+    {
+      "id": "referenced_node",
+      "title": "A node stays while an active run or a config refers to it, even if another remains",
+      "steps": [
+        {
+          "do": "start",
+          "flags": {
+            "auto_switch": "AUTO_SWITCH_MODE_OFF",
+            "wake_controller": true,
+            "nexus_vm_image": "registry.example/worker:v1",
+            "nexus_network": "workers",
+            "nexus_worker_shares": [
+              "auth-main",
+              "cache/go"
+            ],
+            "nexus_urls": [
+              "https://nexus-a.example:8377",
+              "https://nexus-b.example:8377"
+            ],
+            "default_nexus_jobs_url": "https://nexus-a.example:8377",
+            "scoped_nexus_jobs_urls": [
+              {
+                "url": "https://nexus-b.example:8377",
+                "scopes": [
+                  "prj_1",
+                  "ins_9"
+                ]
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "scopes": [
+                  "prj_2"
+                ]
+              }
+            ],
+            "nexus_webhook_subscriptions": [
+              {
+                "subscription_id": "wh_a"
+              },
+              {
+                "subscription_id": "wh_b"
+              }
+            ]
+          },
+          "ok": true,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "1",
+            "applied_revision": "1",
+            "initialized": true,
+            "updated_at": "2026-12-30T08:00:00Z"
+          }
+        },
+        {
+          "do": "refer",
+          "id": "run_1",
+          "instance": "ins_1",
+          "project": "prj_1",
+          "node": "https://nexus-b.example:8377"
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "1",
+            "nexus_urls": {
+              "urls": [
+                "https://nexus-a.example:8377"
+              ]
+            }
+          },
+          "status": 422,
+          "code": "in_use"
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "1",
+            "nexus_urls": {}
+          },
+          "status": 422,
+          "code": "in_use"
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "1",
+            "nexus_urls": {
+              "urls": [
+                "https://nexus-b.example:8377"
+              ]
+            }
+          },
+          "status": 200,
+          "audit": {
+            "actor": "alice",
+            "revision": "2",
+            "changes": [
+              {
+                "setting": "nexus_urls",
+                "from": [
+                  "https://nexus-a.example:8377",
+                  "https://nexus-b.example:8377"
+                ],
+                "to": [
+                  "https://nexus-b.example:8377"
+                ]
+              }
+            ]
+          },
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "2",
+            "applied_revision": "2",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        },
+        {
+          "do": "refer",
+          "id": "config_2",
+          "instance": "ins_2",
+          "project": "prj_2",
+          "node": "https://nexus-b.example:8377"
+        },
+        {
+          "do": "unrefer",
+          "id": "run_1"
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "2",
+            "nexus_urls": {
+              "urls": [
+                "https://nexus-a.example:8377"
+              ]
+            }
+          },
+          "status": 422,
+          "code": "in_use"
+        },
+        {
+          "do": "unrefer",
+          "id": "config_2"
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "2",
+            "nexus_urls": {
+              "urls": [
+                "https://nexus-a.example:8377"
+              ]
+            }
+          },
+          "status": 200,
+          "audit": {
+            "actor": "alice",
+            "revision": "3",
+            "changes": [
+              {
+                "setting": "nexus_urls",
+                "from": [
+                  "https://nexus-b.example:8377"
+                ],
+                "to": [
+                  "https://nexus-a.example:8377"
+                ]
+              }
+            ]
+          },
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "3",
+            "applied_revision": "3",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        }
+      ]
+    },
+    {
+      "id": "referenced_destination",
+      "title": "A job stays with its URL when the default changes, and the URL stays open to it",
+      "steps": [
+        {
+          "do": "start",
+          "flags": {
+            "auto_switch": "AUTO_SWITCH_MODE_OFF",
+            "wake_controller": true,
+            "nexus_vm_image": "registry.example/worker:v1",
+            "nexus_network": "workers",
+            "nexus_worker_shares": [
+              "auth-main",
+              "cache/go"
+            ],
+            "nexus_urls": [
+              "https://nexus-a.example:8377",
+              "https://nexus-b.example:8377"
+            ],
+            "default_nexus_jobs_url": "https://nexus-a.example:8377",
+            "scoped_nexus_jobs_urls": [
+              {
+                "url": "https://nexus-b.example:8377",
+                "scopes": [
+                  "prj_1",
+                  "ins_9"
+                ]
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "scopes": [
+                  "prj_2"
+                ]
+              }
+            ],
+            "nexus_webhook_subscriptions": [
+              {
+                "subscription_id": "wh_a"
+              },
+              {
+                "subscription_id": "wh_b"
+              }
+            ]
+          },
+          "ok": true,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "1",
+            "applied_revision": "1",
+            "initialized": true,
+            "updated_at": "2026-12-30T08:00:00Z"
+          }
+        },
+        {
+          "do": "refer",
+          "id": "job_1",
+          "instance": "ins_1",
+          "project": "prj_1",
+          "jobs_url": "https://nexus-a.example:8377"
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "1",
+            "default_nexus_jobs_url": ""
+          },
+          "status": 422,
+          "code": "in_use"
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "1",
+            "default_nexus_jobs_url": "https://nexus-d.example:8377"
+          },
+          "status": 422,
+          "code": "in_use"
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "1",
+            "default_nexus_jobs_url": "https://nexus-b.example:8377",
+            "scoped_nexus_jobs_urls": {
+              "destinations": [
+                {
+                  "url": "https://nexus-a.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ]
+            }
+          },
+          "status": 422,
+          "code": "in_use"
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "1",
+            "default_nexus_jobs_url": "https://nexus-b.example:8377",
+            "scoped_nexus_jobs_urls": {
+              "destinations": [
+                {
+                  "url": "https://nexus-a.example:8377",
+                  "scopes": [
+                    "ins_1"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ]
+            }
+          },
+          "status": 200,
+          "audit": {
+            "actor": "alice",
+            "revision": "2",
+            "changes": [
+              {
+                "setting": "default_nexus_jobs_url",
+                "from": "https://nexus-a.example:8377",
+                "to": "https://nexus-b.example:8377"
+              },
+              {
+                "setting": "scoped_nexus_jobs_urls",
+                "from": [
+                  {
+                    "url": "https://nexus-b.example:8377",
+                    "scopes": [
+                      "prj_1",
+                      "ins_9"
+                    ]
+                  },
+                  {
+                    "url": "https://nexus-c.example:8377",
+                    "scopes": [
+                      "prj_2"
+                    ]
+                  }
+                ],
+                "to": [
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "scopes": [
+                      "ins_1"
+                    ]
+                  },
+                  {
+                    "url": "https://nexus-c.example:8377",
+                    "scopes": [
+                      "prj_2"
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-b.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-a.example:8377",
+                  "scopes": [
+                    "ins_1"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "2",
+            "applied_revision": "2",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "2",
+            "scoped_nexus_jobs_urls": {
+              "destinations": [
+                {
+                  "url": "https://nexus-a.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ]
+            }
+          },
+          "status": 422,
+          "code": "in_use"
+        },
+        {
+          "do": "unrefer",
+          "id": "job_1"
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "2",
+            "scoped_nexus_jobs_urls": {}
+          },
+          "status": 200,
+          "audit": {
+            "actor": "alice",
+            "revision": "3",
+            "changes": [
+              {
+                "setting": "scoped_nexus_jobs_urls",
+                "from": [
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "scopes": [
+                      "ins_1"
+                    ]
+                  },
+                  {
+                    "url": "https://nexus-c.example:8377",
+                    "scopes": [
+                      "prj_2"
+                    ]
+                  }
+                ],
+                "to": []
+              }
+            ]
+          },
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-b.example:8377",
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "3",
+            "applied_revision": "3",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        }
+      ]
+    },
+    {
+      "id": "referenced_subscription",
+      "title": "A subscription stays while a job reports to it",
+      "steps": [
+        {
+          "do": "start",
+          "flags": {
+            "auto_switch": "AUTO_SWITCH_MODE_OFF",
+            "wake_controller": true,
+            "nexus_vm_image": "registry.example/worker:v1",
+            "nexus_network": "workers",
+            "nexus_worker_shares": [
+              "auth-main",
+              "cache/go"
+            ],
+            "nexus_urls": [
+              "https://nexus-a.example:8377",
+              "https://nexus-b.example:8377"
+            ],
+            "default_nexus_jobs_url": "https://nexus-a.example:8377",
+            "scoped_nexus_jobs_urls": [
+              {
+                "url": "https://nexus-b.example:8377",
+                "scopes": [
+                  "prj_1",
+                  "ins_9"
+                ]
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "scopes": [
+                  "prj_2"
+                ]
+              }
+            ],
+            "nexus_webhook_subscriptions": [
+              {
+                "subscription_id": "wh_a"
+              },
+              {
+                "subscription_id": "wh_b"
+              }
+            ]
+          },
+          "ok": true,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "1",
+            "applied_revision": "1",
+            "initialized": true,
+            "updated_at": "2026-12-30T08:00:00Z"
+          }
+        },
+        {
+          "do": "refer",
+          "id": "job_1",
+          "instance": "ins_1",
+          "project": "prj_1",
+          "subscription": "wh_b"
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "1",
+            "nexus_webhook_subscriptions": {
+              "subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                }
+              ]
+            }
+          },
+          "status": 422,
+          "code": "in_use"
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "1",
+            "nexus_webhook_subscriptions": {
+              "subscriptions": [
+                {
+                  "subscription_id": "wh_c"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            }
+          },
+          "status": 200,
+          "audit": {
+            "actor": "alice",
+            "revision": "2",
+            "changes": [
+              {
+                "setting": "nexus_webhook_subscriptions",
+                "from": [
+                  {
+                    "subscription_id": "wh_a"
+                  },
+                  {
+                    "subscription_id": "wh_b"
+                  }
+                ],
+                "to": [
+                  {
+                    "subscription_id": "wh_c"
+                  },
+                  {
+                    "subscription_id": "wh_b"
+                  }
+                ]
+              }
+            ]
+          },
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_c"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "2",
+            "applied_revision": "2",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        },
+        {
+          "do": "unrefer",
+          "id": "job_1"
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "2",
+            "nexus_webhook_subscriptions": {
+              "subscriptions": [
+                {
+                  "subscription_id": "wh_c"
+                }
+              ]
+            }
+          },
+          "status": 200,
+          "audit": {
+            "actor": "alice",
+            "revision": "3",
+            "changes": [
+              {
+                "setting": "nexus_webhook_subscriptions",
+                "from": [
+                  {
+                    "subscription_id": "wh_c"
+                  },
+                  {
+                    "subscription_id": "wh_b"
+                  }
+                ],
+                "to": [
+                  {
+                    "subscription_id": "wh_c"
+                  }
+                ]
+              }
+            ]
+          },
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_c"
+                }
+              ]
+            },
+            "saved_revision": "3",
+            "applied_revision": "3",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        }
+      ]
+    },
+    {
+      "id": "reference_and_other_setting",
+      "title": "A reference that is already broken doesn't stand in the way of another setting",
+      "steps": [
+        {
+          "do": "start",
+          "flags": {
+            "auto_switch": "AUTO_SWITCH_MODE_OFF",
+            "wake_controller": true,
+            "nexus_vm_image": "registry.example/worker:v1",
+            "nexus_network": "workers",
+            "nexus_worker_shares": [
+              "auth-main",
+              "cache/go"
+            ],
+            "nexus_urls": [
+              "https://nexus-a.example:8377",
+              "https://nexus-b.example:8377"
+            ],
+            "default_nexus_jobs_url": "https://nexus-a.example:8377",
+            "scoped_nexus_jobs_urls": [
+              {
+                "url": "https://nexus-b.example:8377",
+                "scopes": [
+                  "prj_1",
+                  "ins_9"
+                ]
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "scopes": [
+                  "prj_2"
+                ]
+              }
+            ],
+            "nexus_webhook_subscriptions": [
+              {
+                "subscription_id": "wh_a"
+              },
+              {
+                "subscription_id": "wh_b"
+              }
+            ]
+          },
+          "ok": true,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "1",
+            "applied_revision": "1",
+            "initialized": true,
+            "updated_at": "2026-12-30T08:00:00Z"
+          }
+        },
+        {
+          "do": "refer",
+          "id": "config_1",
+          "instance": "ins_1",
+          "project": "prj_1",
+          "node": "https://nexus-c.example:8377"
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "1",
+            "wake_controller": false
+          },
+          "status": 200,
+          "audit": {
+            "actor": "alice",
+            "revision": "2",
+            "changes": [
+              {
+                "setting": "wake_controller",
+                "from": true,
+                "to": false
+              }
+            ]
+          },
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "2",
+            "applied_revision": "2",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "2",
+            "nexus_urls": {
+              "urls": [
+                "https://nexus-b.example:8377",
+                "https://nexus-a.example:8377"
+              ]
+            }
+          },
+          "status": 200,
+          "audit": {
+            "actor": "alice",
+            "revision": "3",
+            "changes": [
+              {
+                "setting": "nexus_urls",
+                "from": [
+                  "https://nexus-a.example:8377",
+                  "https://nexus-b.example:8377"
+                ],
+                "to": [
+                  "https://nexus-b.example:8377",
+                  "https://nexus-a.example:8377"
+                ]
+              }
+            ]
+          },
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-b.example:8377",
+                "https://nexus-a.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "3",
+            "applied_revision": "3",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        }
+      ]
+    },
+    {
+      "id": "subscription_without_secret",
+      "title": "A subscription without a secret is saved, but not applied",
+      "steps": [
+        {
+          "do": "start",
+          "flags": {
+            "auto_switch": "AUTO_SWITCH_MODE_OFF",
+            "wake_controller": true,
+            "nexus_vm_image": "registry.example/worker:v1",
+            "nexus_network": "workers",
+            "nexus_worker_shares": [
+              "auth-main",
+              "cache/go"
+            ],
+            "nexus_urls": [
+              "https://nexus-a.example:8377",
+              "https://nexus-b.example:8377"
+            ],
+            "default_nexus_jobs_url": "https://nexus-a.example:8377",
+            "scoped_nexus_jobs_urls": [
+              {
+                "url": "https://nexus-b.example:8377",
+                "scopes": [
+                  "prj_1",
+                  "ins_9"
+                ]
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "scopes": [
+                  "prj_2"
+                ]
+              }
+            ],
+            "nexus_webhook_subscriptions": [
+              {
+                "subscription_id": "wh_a"
+              },
+              {
+                "subscription_id": "wh_b"
+              }
+            ]
+          },
+          "ok": true,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "1",
+            "applied_revision": "1",
+            "initialized": true,
+            "updated_at": "2026-12-30T08:00:00Z"
+          }
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "1",
+            "nexus_webhook_subscriptions": {
+              "subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_c"
+                }
+              ]
+            }
+          },
+          "status": 200,
+          "audit": {
+            "actor": "alice",
+            "revision": "2",
+            "changes": [
+              {
+                "setting": "nexus_webhook_subscriptions",
+                "from": [
+                  {
+                    "subscription_id": "wh_a"
+                  },
+                  {
+                    "subscription_id": "wh_b"
+                  }
+                ],
+                "to": [
+                  {
+                    "subscription_id": "wh_a"
+                  },
+                  {
+                    "subscription_id": "wh_c"
+                  }
+                ]
+              }
+            ]
+          },
+          "reload_error": "nexus_webhook_subscriptions: there is no secret for wh_c",
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_c"
+                }
+              ]
+            },
+            "saved_revision": "2",
+            "applied_revision": "1",
+            "apply_error": "nexus_webhook_subscriptions: there is no secret for wh_c",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        },
+        {
+          "do": "reload",
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_c"
+                }
+              ]
+            },
+            "saved_revision": "2",
+            "applied_revision": "2",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        }
+      ]
+    },
+    {
+      "id": "worker_shares",
+      "title": "Default shares are checked against the owners of worker resources and the overrides of instances",
+      "steps": [
+        {
+          "do": "start",
+          "flags": {
+            "auto_switch": "AUTO_SWITCH_MODE_OFF",
+            "wake_controller": true,
+            "nexus_vm_image": "registry.example/worker:v1",
+            "nexus_network": "workers",
+            "nexus_worker_shares": [
+              "auth-main",
+              "cache/go"
+            ],
+            "nexus_urls": [
+              "https://nexus-a.example:8377",
+              "https://nexus-b.example:8377"
+            ],
+            "default_nexus_jobs_url": "https://nexus-a.example:8377",
+            "scoped_nexus_jobs_urls": [
+              {
+                "url": "https://nexus-b.example:8377",
+                "scopes": [
+                  "prj_1",
+                  "ins_9"
+                ]
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "scopes": [
+                  "prj_2"
+                ]
+              }
+            ],
+            "nexus_webhook_subscriptions": [
+              {
+                "subscription_id": "wh_a"
+              },
+              {
+                "subscription_id": "wh_b"
+              }
+            ]
+          },
+          "ok": true,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "1",
+            "applied_revision": "1",
+            "initialized": true,
+            "updated_at": "2026-12-30T08:00:00Z"
+          }
+        },
+        {
+          "do": "instance",
+          "instance": "ins_1",
+          "project": "prj_1"
+        },
+        {
+          "do": "resource",
+          "name": "media",
+          "owners": [
+            "prj_2"
+          ]
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "1",
+            "nexus_worker_shares": {
+              "shares": [
+                "auth-main",
+                "media"
+              ]
+            }
+          },
+          "status": 422
+        },
+        {
+          "do": "resource",
+          "name": "media",
+          "owners": [
+            "prj_2",
+            "ins_1"
+          ]
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "1",
+            "nexus_worker_shares": {
+              "shares": [
+                "auth-main",
+                "media"
+              ]
+            }
+          },
+          "status": 200,
+          "audit": {
+            "actor": "alice",
+            "revision": "2",
+            "changes": [
+              {
+                "setting": "nexus_worker_shares",
+                "from": [
+                  "auth-main",
+                  "cache/go"
+                ],
+                "to": [
+                  "auth-main",
+                  "media"
+                ]
+              }
+            ]
+          },
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true,
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "media"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "2",
+            "applied_revision": "2",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        },
+        {
+          "do": "instance",
+          "instance": "ins_3",
+          "project": "prj_3"
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "2",
+            "wake_controller": false
+          },
+          "status": 200,
+          "audit": {
+            "actor": "alice",
+            "revision": "3",
+            "changes": [
+              {
+                "setting": "wake_controller",
+                "from": true,
+                "to": false
+              }
+            ]
+          },
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "media"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "3",
+            "applied_revision": "3",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "3",
+            "nexus_worker_shares": {
+              "shares": [
+                "media"
+              ]
+            }
+          },
+          "status": 422
+        },
+        {
+          "do": "instance",
+          "instance": "ins_3",
+          "project": "prj_3",
+          "shares": []
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "3",
+            "nexus_worker_shares": {
+              "shares": [
+                "media"
+              ]
+            }
+          },
+          "status": 200,
+          "audit": {
+            "actor": "alice",
+            "revision": "4",
+            "changes": [
+              {
+                "setting": "nexus_worker_shares",
+                "from": [
+                  "auth-main",
+                  "media"
+                ],
+                "to": [
+                  "media"
+                ]
+              }
+            ]
+          },
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "media"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "4",
+            "applied_revision": "4",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        },
+        {
+          "do": "instance",
+          "instance": "ins_4",
+          "project": "prj_3",
+          "routing_shares": [
+            "auth-main"
+          ]
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "4",
+            "nexus_worker_shares": {
+              "shares": [
+                "media",
+                "auth-main"
+              ]
+            }
+          },
+          "status": 422
+        },
+        {
+          "do": "instance",
+          "instance": "ins_4",
+          "project": "prj_3",
+          "routed": true,
+          "routing_shares": [
+            "auth-main"
+          ]
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "4",
+            "nexus_worker_shares": {
+              "shares": [
+                "media",
+                "auth-main"
+              ]
+            }
+          },
+          "status": 200,
+          "audit": {
+            "actor": "alice",
+            "revision": "5",
+            "changes": [
+              {
+                "setting": "nexus_worker_shares",
+                "from": [
+                  "media"
+                ],
+                "to": [
+                  "media",
+                  "auth-main"
+                ]
+              }
+            ]
+          },
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "media",
+                "auth-main"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "5",
+            "applied_revision": "5",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          }
+        },
+        {
+          "do": "resource",
+          "name": "auth-main",
+          "owners": []
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "5",
+            "nexus_worker_shares": {
+              "shares": [
+                "auth-main"
+              ]
+            }
+          },
+          "status": 422
         }
       ]
     }

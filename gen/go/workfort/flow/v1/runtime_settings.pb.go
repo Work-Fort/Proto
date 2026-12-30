@@ -97,6 +97,28 @@ type RuntimeSettings struct {
 	// (workfort.common.v1.ServiceManifest.notification_path, GET /ui/health), so
 	// that clients subscribe to it.
 	AdvertiseNotificationPath bool `protobuf:"varint,3,opt,name=advertise_notification_path,json=advertiseNotificationPath,proto3" json:"advertise_notification_path,omitempty"`
+	// OCI image of the workers that Flow starts on Nexus, unless the instance or
+	// its routing names another. An image reference without credentials, not a URL
+	// or a path. Empty: there is no default, and a worker without an image of its
+	// own doesn't start.
+	NexusVmImage string `protobuf:"bytes,4,opt,name=nexus_vm_image,json=nexusVmImage,proto3" json:"nexus_vm_image,omitempty"`
+	// Nexus virtual network, by ID or name, of those workers, unless the instance
+	// names another. Empty: the default bridge of the node.
+	NexusNetwork string `protobuf:"bytes,5,opt,name=nexus_network,json=nexusNetwork,proto3" json:"nexus_network,omitempty"`
+	// Nexus host shares of those workers, unless the instance has its own; see
+	// "Worker shares" above. Names of shares, <share> or <share>/<subpath>, never a
+	// path on the host. Each once.
+	NexusWorkerShares []string `protobuf:"bytes,6,rep,name=nexus_worker_shares,json=nexusWorkerShares,proto3" json:"nexus_worker_shares,omitempty"`
+	// Nexus nodes that Flow starts workers on; see "Nexus destinations" above. Each
+	// once. Empty: Flow starts none on Nexus.
+	NexusUrls []string `protobuf:"bytes,7,rep,name=nexus_urls,json=nexusUrls,proto3" json:"nexus_urls,omitempty"`
+	// The Nexus that takes the jobs of every project; see "Nexus destinations"
+	// above. Empty: there is no default.
+	DefaultNexusJobsUrl string `protobuf:"bytes,8,opt,name=default_nexus_jobs_url,json=defaultNexusJobsUrl,proto3" json:"default_nexus_jobs_url,omitempty"`
+	// Further Nexus servers for the jobs of some projects or instances only.
+	ScopedNexusJobsUrls []*NexusJobDestination `protobuf:"bytes,9,rep,name=scoped_nexus_jobs_urls,json=scopedNexusJobsUrls,proto3" json:"scoped_nexus_jobs_urls,omitempty"`
+	// Flow's webhook subscriptions, usually one for each Nexus.
+	NexusWebhookSubscriptions []*NexusWebhookSubscription `protobuf:"bytes,10,rep,name=nexus_webhook_subscriptions,json=nexusWebhookSubscriptions,proto3" json:"nexus_webhook_subscriptions,omitempty"`
 	unknownFields             protoimpl.UnknownFields
 	sizeCache                 protoimpl.SizeCache
 }
@@ -152,6 +174,160 @@ func (x *RuntimeSettings) GetAdvertiseNotificationPath() bool {
 	return false
 }
 
+func (x *RuntimeSettings) GetNexusVmImage() string {
+	if x != nil {
+		return x.NexusVmImage
+	}
+	return ""
+}
+
+func (x *RuntimeSettings) GetNexusNetwork() string {
+	if x != nil {
+		return x.NexusNetwork
+	}
+	return ""
+}
+
+func (x *RuntimeSettings) GetNexusWorkerShares() []string {
+	if x != nil {
+		return x.NexusWorkerShares
+	}
+	return nil
+}
+
+func (x *RuntimeSettings) GetNexusUrls() []string {
+	if x != nil {
+		return x.NexusUrls
+	}
+	return nil
+}
+
+func (x *RuntimeSettings) GetDefaultNexusJobsUrl() string {
+	if x != nil {
+		return x.DefaultNexusJobsUrl
+	}
+	return ""
+}
+
+func (x *RuntimeSettings) GetScopedNexusJobsUrls() []*NexusJobDestination {
+	if x != nil {
+		return x.ScopedNexusJobsUrls
+	}
+	return nil
+}
+
+func (x *RuntimeSettings) GetNexusWebhookSubscriptions() []*NexusWebhookSubscription {
+	if x != nil {
+		return x.NexusWebhookSubscriptions
+	}
+	return nil
+}
+
+// NexusJobDestination is a Nexus that takes the jobs of its scopes only.
+type NexusJobDestination struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required. An origin; see "Nexus destinations" above.
+	Url string `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
+	// Required, at least one, each once: IDs of projects (prj_...) or instances
+	// (ins_...). Their order means nothing.
+	Scopes        []string `protobuf:"bytes,2,rep,name=scopes,proto3" json:"scopes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NexusJobDestination) Reset() {
+	*x = NexusJobDestination{}
+	mi := &file_workfort_flow_v1_runtime_settings_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NexusJobDestination) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NexusJobDestination) ProtoMessage() {}
+
+func (x *NexusJobDestination) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_flow_v1_runtime_settings_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NexusJobDestination.ProtoReflect.Descriptor instead.
+func (*NexusJobDestination) Descriptor() ([]byte, []int) {
+	return file_workfort_flow_v1_runtime_settings_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *NexusJobDestination) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+func (x *NexusJobDestination) GetScopes() []string {
+	if x != nil {
+		return x.Scopes
+	}
+	return nil
+}
+
+// NexusWebhookSubscription is a webhook subscription in Nexus that Flow accepts
+// events of. Its secret is never here: the operator's secret file or environment
+// has it, bound to this ID. While there is none for an ID, the settings aren't
+// applied and apply_error says so.
+type NexusWebhookSubscription struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required: wh_..., each once in the list. Not a secret.
+	SubscriptionId string `protobuf:"bytes,1,opt,name=subscription_id,json=subscriptionId,proto3" json:"subscription_id,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *NexusWebhookSubscription) Reset() {
+	*x = NexusWebhookSubscription{}
+	mi := &file_workfort_flow_v1_runtime_settings_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NexusWebhookSubscription) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NexusWebhookSubscription) ProtoMessage() {}
+
+func (x *NexusWebhookSubscription) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_flow_v1_runtime_settings_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NexusWebhookSubscription.ProtoReflect.Descriptor instead.
+func (*NexusWebhookSubscription) Descriptor() ([]byte, []int) {
+	return file_workfort_flow_v1_runtime_settings_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *NexusWebhookSubscription) GetSubscriptionId() string {
+	if x != nil {
+		return x.SubscriptionId
+	}
+	return ""
+}
+
 // GetRuntimeSettingsResponse is the answer of GET and PATCH
 // /v1/settings/runtime: the saved settings, and how far they are applied. The
 // revisions are JSON strings in ProtoJSON; readers accept numbers.
@@ -159,8 +335,9 @@ type GetRuntimeSettingsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The saved settings, also while they aren't applied.
 	Settings *RuntimeSettings `protobuf:"bytes,1,opt,name=settings,proto3" json:"settings,omitempty"`
-	// Revision of settings. The seed is 1, and every change adds 1. It never goes
-	// back, also not over a restart.
+	// Revision of settings. The seed is 1, and every change adds 1, as does the
+	// later import of the settings for Nexus. It never goes back, also not over a
+	// restart.
 	SavedRevision uint64 `protobuf:"varint,2,opt,name=saved_revision,json=savedRevision,proto3" json:"saved_revision,omitempty"`
 	// The last revision that this run of Flow applied in full; never above
 	// saved_revision, and never going back during the run. 0, and left out, if it
@@ -170,7 +347,7 @@ type GetRuntimeSettingsResponse struct {
 	// Why saved_revision isn't applied. Set exactly while applied_revision is
 	// behind; if Flow is still applying it, this says so. A short summary, safe to
 	// show to those with settings:read: it names settings and what is missing,
-	// never a secret, a path on the host or the raw error of another system.
+	// never a secret, a URL, a path on the host or the raw error of another system.
 	ApplyError string `protobuf:"bytes,4,opt,name=apply_error,json=applyError,proto3" json:"apply_error,omitempty"`
 	// The seed is done. Flow seeds before it serves this route, so this is true.
 	// If it is missing, there are no settings and no revision yet, and every PATCH
@@ -178,7 +355,7 @@ type GetRuntimeSettingsResponse struct {
 	Initialized bool `protobuf:"varint,5,opt,name=initialized,proto3" json:"initialized,omitempty"`
 	// When saved_revision was stored.
 	UpdatedAt *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	// Principal that stored saved_revision. Empty for the seed.
+	// Principal that stored saved_revision. Empty for the seed and the import.
 	UpdatedBy     string `protobuf:"bytes,7,opt,name=updated_by,json=updatedBy,proto3" json:"updated_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -186,7 +363,7 @@ type GetRuntimeSettingsResponse struct {
 
 func (x *GetRuntimeSettingsResponse) Reset() {
 	*x = GetRuntimeSettingsResponse{}
-	mi := &file_workfort_flow_v1_runtime_settings_proto_msgTypes[1]
+	mi := &file_workfort_flow_v1_runtime_settings_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -198,7 +375,7 @@ func (x *GetRuntimeSettingsResponse) String() string {
 func (*GetRuntimeSettingsResponse) ProtoMessage() {}
 
 func (x *GetRuntimeSettingsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_flow_v1_runtime_settings_proto_msgTypes[1]
+	mi := &file_workfort_flow_v1_runtime_settings_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -211,7 +388,7 @@ func (x *GetRuntimeSettingsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRuntimeSettingsResponse.ProtoReflect.Descriptor instead.
 func (*GetRuntimeSettingsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_flow_v1_runtime_settings_proto_rawDescGZIP(), []int{1}
+	return file_workfort_flow_v1_runtime_settings_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *GetRuntimeSettingsResponse) GetSettings() *RuntimeSettings {
@@ -265,7 +442,12 @@ func (x *GetRuntimeSettingsResponse) GetUpdatedBy() string {
 
 // PatchRuntimeSettingsRequest is the body of PATCH /v1/settings/runtime. A
 // setting that is left out, or null, is unchanged. One that is present is set,
-// also to false or AUTO_SWITCH_MODE_OFF.
+// also to false, AUTO_SWITCH_MODE_OFF or "".
+//
+// A list is in a message of its own, so that leaving it out differs from clearing
+// it: without the message the list is unchanged; with it, the list becomes exactly
+// what the message has, and {} clears it. There is no way to add or remove one
+// entry: expected_revision makes sure that the caller has seen the whole list.
 type PatchRuntimeSettingsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required: the saved_revision that the caller read. Never 0, so 0 is the same
@@ -278,13 +460,27 @@ type PatchRuntimeSettingsRequest struct {
 	WakeController *bool `protobuf:"varint,3,opt,name=wake_controller,json=wakeController,proto3,oneof" json:"wake_controller,omitempty"`
 	// See RuntimeSettings.advertise_notification_path.
 	AdvertiseNotificationPath *bool `protobuf:"varint,4,opt,name=advertise_notification_path,json=advertiseNotificationPath,proto3,oneof" json:"advertise_notification_path,omitempty"`
+	// See RuntimeSettings.nexus_vm_image. "" clears it.
+	NexusVmImage *string `protobuf:"bytes,5,opt,name=nexus_vm_image,json=nexusVmImage,proto3,oneof" json:"nexus_vm_image,omitempty"`
+	// See RuntimeSettings.nexus_network. "" clears it.
+	NexusNetwork *string `protobuf:"bytes,6,opt,name=nexus_network,json=nexusNetwork,proto3,oneof" json:"nexus_network,omitempty"`
+	// See RuntimeSettings.nexus_worker_shares.
+	NexusWorkerShares *NexusWorkerSharesPatch `protobuf:"bytes,7,opt,name=nexus_worker_shares,json=nexusWorkerShares,proto3" json:"nexus_worker_shares,omitempty"`
+	// See RuntimeSettings.nexus_urls.
+	NexusUrls *NexusWorkerNodesPatch `protobuf:"bytes,8,opt,name=nexus_urls,json=nexusUrls,proto3" json:"nexus_urls,omitempty"`
+	// See RuntimeSettings.default_nexus_jobs_url. "" clears it.
+	DefaultNexusJobsUrl *string `protobuf:"bytes,9,opt,name=default_nexus_jobs_url,json=defaultNexusJobsUrl,proto3,oneof" json:"default_nexus_jobs_url,omitempty"`
+	// See RuntimeSettings.scoped_nexus_jobs_urls.
+	ScopedNexusJobsUrls *NexusJobDestinationsPatch `protobuf:"bytes,10,opt,name=scoped_nexus_jobs_urls,json=scopedNexusJobsUrls,proto3" json:"scoped_nexus_jobs_urls,omitempty"`
+	// See RuntimeSettings.nexus_webhook_subscriptions.
+	NexusWebhookSubscriptions *NexusWebhookSubscriptionsPatch `protobuf:"bytes,11,opt,name=nexus_webhook_subscriptions,json=nexusWebhookSubscriptions,proto3" json:"nexus_webhook_subscriptions,omitempty"`
 	unknownFields             protoimpl.UnknownFields
 	sizeCache                 protoimpl.SizeCache
 }
 
 func (x *PatchRuntimeSettingsRequest) Reset() {
 	*x = PatchRuntimeSettingsRequest{}
-	mi := &file_workfort_flow_v1_runtime_settings_proto_msgTypes[2]
+	mi := &file_workfort_flow_v1_runtime_settings_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -296,7 +492,7 @@ func (x *PatchRuntimeSettingsRequest) String() string {
 func (*PatchRuntimeSettingsRequest) ProtoMessage() {}
 
 func (x *PatchRuntimeSettingsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_flow_v1_runtime_settings_proto_msgTypes[2]
+	mi := &file_workfort_flow_v1_runtime_settings_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -309,7 +505,7 @@ func (x *PatchRuntimeSettingsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PatchRuntimeSettingsRequest.ProtoReflect.Descriptor instead.
 func (*PatchRuntimeSettingsRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_flow_v1_runtime_settings_proto_rawDescGZIP(), []int{2}
+	return file_workfort_flow_v1_runtime_settings_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *PatchRuntimeSettingsRequest) GetExpectedRevision() uint64 {
@@ -340,16 +536,264 @@ func (x *PatchRuntimeSettingsRequest) GetAdvertiseNotificationPath() bool {
 	return false
 }
 
+func (x *PatchRuntimeSettingsRequest) GetNexusVmImage() string {
+	if x != nil && x.NexusVmImage != nil {
+		return *x.NexusVmImage
+	}
+	return ""
+}
+
+func (x *PatchRuntimeSettingsRequest) GetNexusNetwork() string {
+	if x != nil && x.NexusNetwork != nil {
+		return *x.NexusNetwork
+	}
+	return ""
+}
+
+func (x *PatchRuntimeSettingsRequest) GetNexusWorkerShares() *NexusWorkerSharesPatch {
+	if x != nil {
+		return x.NexusWorkerShares
+	}
+	return nil
+}
+
+func (x *PatchRuntimeSettingsRequest) GetNexusUrls() *NexusWorkerNodesPatch {
+	if x != nil {
+		return x.NexusUrls
+	}
+	return nil
+}
+
+func (x *PatchRuntimeSettingsRequest) GetDefaultNexusJobsUrl() string {
+	if x != nil && x.DefaultNexusJobsUrl != nil {
+		return *x.DefaultNexusJobsUrl
+	}
+	return ""
+}
+
+func (x *PatchRuntimeSettingsRequest) GetScopedNexusJobsUrls() *NexusJobDestinationsPatch {
+	if x != nil {
+		return x.ScopedNexusJobsUrls
+	}
+	return nil
+}
+
+func (x *PatchRuntimeSettingsRequest) GetNexusWebhookSubscriptions() *NexusWebhookSubscriptionsPatch {
+	if x != nil {
+		return x.NexusWebhookSubscriptions
+	}
+	return nil
+}
+
+// NexusWorkerSharesPatch replaces RuntimeSettings.nexus_worker_shares.
+type NexusWorkerSharesPatch struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The whole new list. Empty: no default shares.
+	Shares        []string `protobuf:"bytes,1,rep,name=shares,proto3" json:"shares,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NexusWorkerSharesPatch) Reset() {
+	*x = NexusWorkerSharesPatch{}
+	mi := &file_workfort_flow_v1_runtime_settings_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NexusWorkerSharesPatch) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NexusWorkerSharesPatch) ProtoMessage() {}
+
+func (x *NexusWorkerSharesPatch) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_flow_v1_runtime_settings_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NexusWorkerSharesPatch.ProtoReflect.Descriptor instead.
+func (*NexusWorkerSharesPatch) Descriptor() ([]byte, []int) {
+	return file_workfort_flow_v1_runtime_settings_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *NexusWorkerSharesPatch) GetShares() []string {
+	if x != nil {
+		return x.Shares
+	}
+	return nil
+}
+
+// NexusWorkerNodesPatch replaces RuntimeSettings.nexus_urls.
+type NexusWorkerNodesPatch struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The whole new list. Empty: no nodes.
+	Urls          []string `protobuf:"bytes,1,rep,name=urls,proto3" json:"urls,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NexusWorkerNodesPatch) Reset() {
+	*x = NexusWorkerNodesPatch{}
+	mi := &file_workfort_flow_v1_runtime_settings_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NexusWorkerNodesPatch) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NexusWorkerNodesPatch) ProtoMessage() {}
+
+func (x *NexusWorkerNodesPatch) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_flow_v1_runtime_settings_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NexusWorkerNodesPatch.ProtoReflect.Descriptor instead.
+func (*NexusWorkerNodesPatch) Descriptor() ([]byte, []int) {
+	return file_workfort_flow_v1_runtime_settings_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *NexusWorkerNodesPatch) GetUrls() []string {
+	if x != nil {
+		return x.Urls
+	}
+	return nil
+}
+
+// NexusJobDestinationsPatch replaces RuntimeSettings.scoped_nexus_jobs_urls.
+type NexusJobDestinationsPatch struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The whole new list. Empty: no scoped destinations.
+	Destinations  []*NexusJobDestination `protobuf:"bytes,1,rep,name=destinations,proto3" json:"destinations,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NexusJobDestinationsPatch) Reset() {
+	*x = NexusJobDestinationsPatch{}
+	mi := &file_workfort_flow_v1_runtime_settings_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NexusJobDestinationsPatch) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NexusJobDestinationsPatch) ProtoMessage() {}
+
+func (x *NexusJobDestinationsPatch) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_flow_v1_runtime_settings_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NexusJobDestinationsPatch.ProtoReflect.Descriptor instead.
+func (*NexusJobDestinationsPatch) Descriptor() ([]byte, []int) {
+	return file_workfort_flow_v1_runtime_settings_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *NexusJobDestinationsPatch) GetDestinations() []*NexusJobDestination {
+	if x != nil {
+		return x.Destinations
+	}
+	return nil
+}
+
+// NexusWebhookSubscriptionsPatch replaces
+// RuntimeSettings.nexus_webhook_subscriptions.
+type NexusWebhookSubscriptionsPatch struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The whole new list. Empty: no subscriptions.
+	Subscriptions []*NexusWebhookSubscription `protobuf:"bytes,1,rep,name=subscriptions,proto3" json:"subscriptions,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *NexusWebhookSubscriptionsPatch) Reset() {
+	*x = NexusWebhookSubscriptionsPatch{}
+	mi := &file_workfort_flow_v1_runtime_settings_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NexusWebhookSubscriptionsPatch) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NexusWebhookSubscriptionsPatch) ProtoMessage() {}
+
+func (x *NexusWebhookSubscriptionsPatch) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_flow_v1_runtime_settings_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NexusWebhookSubscriptionsPatch.ProtoReflect.Descriptor instead.
+func (*NexusWebhookSubscriptionsPatch) Descriptor() ([]byte, []int) {
+	return file_workfort_flow_v1_runtime_settings_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *NexusWebhookSubscriptionsPatch) GetSubscriptions() []*NexusWebhookSubscription {
+	if x != nil {
+		return x.Subscriptions
+	}
+	return nil
+}
+
 var File_workfort_flow_v1_runtime_settings_proto protoreflect.FileDescriptor
 
 const file_workfort_flow_v1_runtime_settings_proto_rawDesc = "" +
 	"\n" +
-	"'workfort/flow/v1/runtime_settings.proto\x12\x10workfort.flow.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xbd\x01\n" +
+	"'workfort/flow/v1/runtime_settings.proto\x12\x10workfort.flow.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd4\x04\n" +
 	"\x0fRuntimeSettings\x12A\n" +
 	"\vauto_switch\x18\x01 \x01(\x0e2 .workfort.flow.v1.AutoSwitchModeR\n" +
 	"autoSwitch\x12'\n" +
 	"\x0fwake_controller\x18\x02 \x01(\bR\x0ewakeController\x12>\n" +
-	"\x1badvertise_notification_path\x18\x03 \x01(\bR\x19advertiseNotificationPath\"\xca\x02\n" +
+	"\x1badvertise_notification_path\x18\x03 \x01(\bR\x19advertiseNotificationPath\x12$\n" +
+	"\x0enexus_vm_image\x18\x04 \x01(\tR\fnexusVmImage\x12#\n" +
+	"\rnexus_network\x18\x05 \x01(\tR\fnexusNetwork\x12.\n" +
+	"\x13nexus_worker_shares\x18\x06 \x03(\tR\x11nexusWorkerShares\x12\x1d\n" +
+	"\n" +
+	"nexus_urls\x18\a \x03(\tR\tnexusUrls\x123\n" +
+	"\x16default_nexus_jobs_url\x18\b \x01(\tR\x13defaultNexusJobsUrl\x12Z\n" +
+	"\x16scoped_nexus_jobs_urls\x18\t \x03(\v2%.workfort.flow.v1.NexusJobDestinationR\x13scopedNexusJobsUrls\x12j\n" +
+	"\x1bnexus_webhook_subscriptions\x18\n" +
+	" \x03(\v2*.workfort.flow.v1.NexusWebhookSubscriptionR\x19nexusWebhookSubscriptions\"?\n" +
+	"\x13NexusJobDestination\x12\x10\n" +
+	"\x03url\x18\x01 \x01(\tR\x03url\x12\x16\n" +
+	"\x06scopes\x18\x02 \x03(\tR\x06scopes\"C\n" +
+	"\x18NexusWebhookSubscription\x12'\n" +
+	"\x0fsubscription_id\x18\x01 \x01(\tR\x0esubscriptionId\"\xca\x02\n" +
 	"\x1aGetRuntimeSettingsResponse\x12=\n" +
 	"\bsettings\x18\x01 \x01(\v2!.workfort.flow.v1.RuntimeSettingsR\bsettings\x12%\n" +
 	"\x0esaved_revision\x18\x02 \x01(\x04R\rsavedRevision\x12)\n" +
@@ -360,16 +804,36 @@ const file_workfort_flow_v1_runtime_settings_proto_rawDesc = "" +
 	"\n" +
 	"updated_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12\x1d\n" +
 	"\n" +
-	"updated_by\x18\a \x01(\tR\tupdatedBy\"\xc9\x02\n" +
+	"updated_by\x18\a \x01(\tR\tupdatedBy\"\x8e\a\n" +
 	"\x1bPatchRuntimeSettingsRequest\x12+\n" +
 	"\x11expected_revision\x18\x01 \x01(\x04R\x10expectedRevision\x12F\n" +
 	"\vauto_switch\x18\x02 \x01(\x0e2 .workfort.flow.v1.AutoSwitchModeH\x00R\n" +
 	"autoSwitch\x88\x01\x01\x12,\n" +
 	"\x0fwake_controller\x18\x03 \x01(\bH\x01R\x0ewakeController\x88\x01\x01\x12C\n" +
-	"\x1badvertise_notification_path\x18\x04 \x01(\bH\x02R\x19advertiseNotificationPath\x88\x01\x01B\x0e\n" +
+	"\x1badvertise_notification_path\x18\x04 \x01(\bH\x02R\x19advertiseNotificationPath\x88\x01\x01\x12)\n" +
+	"\x0enexus_vm_image\x18\x05 \x01(\tH\x03R\fnexusVmImage\x88\x01\x01\x12(\n" +
+	"\rnexus_network\x18\x06 \x01(\tH\x04R\fnexusNetwork\x88\x01\x01\x12X\n" +
+	"\x13nexus_worker_shares\x18\a \x01(\v2(.workfort.flow.v1.NexusWorkerSharesPatchR\x11nexusWorkerShares\x12F\n" +
+	"\n" +
+	"nexus_urls\x18\b \x01(\v2'.workfort.flow.v1.NexusWorkerNodesPatchR\tnexusUrls\x128\n" +
+	"\x16default_nexus_jobs_url\x18\t \x01(\tH\x05R\x13defaultNexusJobsUrl\x88\x01\x01\x12`\n" +
+	"\x16scoped_nexus_jobs_urls\x18\n" +
+	" \x01(\v2+.workfort.flow.v1.NexusJobDestinationsPatchR\x13scopedNexusJobsUrls\x12p\n" +
+	"\x1bnexus_webhook_subscriptions\x18\v \x01(\v20.workfort.flow.v1.NexusWebhookSubscriptionsPatchR\x19nexusWebhookSubscriptionsB\x0e\n" +
 	"\f_auto_switchB\x12\n" +
 	"\x10_wake_controllerB\x1e\n" +
-	"\x1c_advertise_notification_path*\x83\x01\n" +
+	"\x1c_advertise_notification_pathB\x11\n" +
+	"\x0f_nexus_vm_imageB\x10\n" +
+	"\x0e_nexus_networkB\x19\n" +
+	"\x17_default_nexus_jobs_url\"0\n" +
+	"\x16NexusWorkerSharesPatch\x12\x16\n" +
+	"\x06shares\x18\x01 \x03(\tR\x06shares\"+\n" +
+	"\x15NexusWorkerNodesPatch\x12\x12\n" +
+	"\x04urls\x18\x01 \x03(\tR\x04urls\"f\n" +
+	"\x19NexusJobDestinationsPatch\x12I\n" +
+	"\fdestinations\x18\x01 \x03(\v2%.workfort.flow.v1.NexusJobDestinationR\fdestinations\"r\n" +
+	"\x1eNexusWebhookSubscriptionsPatch\x12P\n" +
+	"\rsubscriptions\x18\x01 \x03(\v2*.workfort.flow.v1.NexusWebhookSubscriptionR\rsubscriptions*\x83\x01\n" +
 	"\x0eAutoSwitchMode\x12 \n" +
 	"\x1cAUTO_SWITCH_MODE_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14AUTO_SWITCH_MODE_OFF\x10\x01\x12\x1c\n" +
@@ -389,24 +853,38 @@ func file_workfort_flow_v1_runtime_settings_proto_rawDescGZIP() []byte {
 }
 
 var file_workfort_flow_v1_runtime_settings_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_workfort_flow_v1_runtime_settings_proto_msgTypes = make([]protoimpl.MessageInfo, 3)
+var file_workfort_flow_v1_runtime_settings_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_workfort_flow_v1_runtime_settings_proto_goTypes = []any{
-	(AutoSwitchMode)(0),                 // 0: workfort.flow.v1.AutoSwitchMode
-	(*RuntimeSettings)(nil),             // 1: workfort.flow.v1.RuntimeSettings
-	(*GetRuntimeSettingsResponse)(nil),  // 2: workfort.flow.v1.GetRuntimeSettingsResponse
-	(*PatchRuntimeSettingsRequest)(nil), // 3: workfort.flow.v1.PatchRuntimeSettingsRequest
-	(*timestamppb.Timestamp)(nil),       // 4: google.protobuf.Timestamp
+	(AutoSwitchMode)(0),                    // 0: workfort.flow.v1.AutoSwitchMode
+	(*RuntimeSettings)(nil),                // 1: workfort.flow.v1.RuntimeSettings
+	(*NexusJobDestination)(nil),            // 2: workfort.flow.v1.NexusJobDestination
+	(*NexusWebhookSubscription)(nil),       // 3: workfort.flow.v1.NexusWebhookSubscription
+	(*GetRuntimeSettingsResponse)(nil),     // 4: workfort.flow.v1.GetRuntimeSettingsResponse
+	(*PatchRuntimeSettingsRequest)(nil),    // 5: workfort.flow.v1.PatchRuntimeSettingsRequest
+	(*NexusWorkerSharesPatch)(nil),         // 6: workfort.flow.v1.NexusWorkerSharesPatch
+	(*NexusWorkerNodesPatch)(nil),          // 7: workfort.flow.v1.NexusWorkerNodesPatch
+	(*NexusJobDestinationsPatch)(nil),      // 8: workfort.flow.v1.NexusJobDestinationsPatch
+	(*NexusWebhookSubscriptionsPatch)(nil), // 9: workfort.flow.v1.NexusWebhookSubscriptionsPatch
+	(*timestamppb.Timestamp)(nil),          // 10: google.protobuf.Timestamp
 }
 var file_workfort_flow_v1_runtime_settings_proto_depIdxs = []int32{
-	0, // 0: workfort.flow.v1.RuntimeSettings.auto_switch:type_name -> workfort.flow.v1.AutoSwitchMode
-	1, // 1: workfort.flow.v1.GetRuntimeSettingsResponse.settings:type_name -> workfort.flow.v1.RuntimeSettings
-	4, // 2: workfort.flow.v1.GetRuntimeSettingsResponse.updated_at:type_name -> google.protobuf.Timestamp
-	0, // 3: workfort.flow.v1.PatchRuntimeSettingsRequest.auto_switch:type_name -> workfort.flow.v1.AutoSwitchMode
-	4, // [4:4] is the sub-list for method output_type
-	4, // [4:4] is the sub-list for method input_type
-	4, // [4:4] is the sub-list for extension type_name
-	4, // [4:4] is the sub-list for extension extendee
-	0, // [0:4] is the sub-list for field type_name
+	0,  // 0: workfort.flow.v1.RuntimeSettings.auto_switch:type_name -> workfort.flow.v1.AutoSwitchMode
+	2,  // 1: workfort.flow.v1.RuntimeSettings.scoped_nexus_jobs_urls:type_name -> workfort.flow.v1.NexusJobDestination
+	3,  // 2: workfort.flow.v1.RuntimeSettings.nexus_webhook_subscriptions:type_name -> workfort.flow.v1.NexusWebhookSubscription
+	1,  // 3: workfort.flow.v1.GetRuntimeSettingsResponse.settings:type_name -> workfort.flow.v1.RuntimeSettings
+	10, // 4: workfort.flow.v1.GetRuntimeSettingsResponse.updated_at:type_name -> google.protobuf.Timestamp
+	0,  // 5: workfort.flow.v1.PatchRuntimeSettingsRequest.auto_switch:type_name -> workfort.flow.v1.AutoSwitchMode
+	6,  // 6: workfort.flow.v1.PatchRuntimeSettingsRequest.nexus_worker_shares:type_name -> workfort.flow.v1.NexusWorkerSharesPatch
+	7,  // 7: workfort.flow.v1.PatchRuntimeSettingsRequest.nexus_urls:type_name -> workfort.flow.v1.NexusWorkerNodesPatch
+	8,  // 8: workfort.flow.v1.PatchRuntimeSettingsRequest.scoped_nexus_jobs_urls:type_name -> workfort.flow.v1.NexusJobDestinationsPatch
+	9,  // 9: workfort.flow.v1.PatchRuntimeSettingsRequest.nexus_webhook_subscriptions:type_name -> workfort.flow.v1.NexusWebhookSubscriptionsPatch
+	2,  // 10: workfort.flow.v1.NexusJobDestinationsPatch.destinations:type_name -> workfort.flow.v1.NexusJobDestination
+	3,  // 11: workfort.flow.v1.NexusWebhookSubscriptionsPatch.subscriptions:type_name -> workfort.flow.v1.NexusWebhookSubscription
+	12, // [12:12] is the sub-list for method output_type
+	12, // [12:12] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_workfort_flow_v1_runtime_settings_proto_init() }
@@ -414,14 +892,14 @@ func file_workfort_flow_v1_runtime_settings_proto_init() {
 	if File_workfort_flow_v1_runtime_settings_proto != nil {
 		return
 	}
-	file_workfort_flow_v1_runtime_settings_proto_msgTypes[2].OneofWrappers = []any{}
+	file_workfort_flow_v1_runtime_settings_proto_msgTypes[4].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_flow_v1_runtime_settings_proto_rawDesc), len(file_workfort_flow_v1_runtime_settings_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   3,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
