@@ -9,6 +9,7 @@ export * from "./gen/workfort/common/v1/notification_pb.js";
 export * from "./gen/workfort/common/v1/theme_pb.js";
 export * from "./gen/workfort/common/v1/problem_pb.js";
 export * from "./gen/workfort/common/v1/delegation_pb.js";
+export * from "./gen/workfort/common/v1/delegation_opt_in_pb.js";
 export * from "./gen/workfort/common/v1/merge_policy_pb.js";
 export * from "./gen/workfort/common/v1/provisioning_pb.js";
 export * from "./gen/workfort/common/v1/usage_bucket_pb.js";

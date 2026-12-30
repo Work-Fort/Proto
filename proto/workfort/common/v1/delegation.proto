@@ -29,7 +29,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/common/v1;common
 //      trusted.
 //   3. Checks that the caller holds an explicit permission to delegate this
 //      operation in this scope. A wildcard, an administrator role or a shared
-//      bundle doesn't give it.
+//      bundle doesn't give it. The permission names the team. An administrator
+//      gives it by hand, or opts in to grants for new teams: see
+//      delegation_opt_in.proto.
 //   4. Checks that the target project belongs to the team of the context. This
 //      applies when the call names a project that exists. A call that creates one
 //      checks its parent, the team.
@@ -48,6 +50,12 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/common/v1;common
 // or project_id refreshes the directory once. If it is still missing, the answer
 // is UNAVAILABLE (503) and the caller tries again. It is not DELEGATION_DENIED,
 // and membership is never assumed.
+//
+// This is only for a caller that has some permission, issued grant or enabled
+// opt-in for the operation. One that has none is refused with DELEGATION_DENIED
+// before the directory is read or refreshed, so it can't find out which teams
+// exist. Hive has the teams itself, so there a team_id it doesn't know is
+// DELEGATION_DENIED too. The order of the checks is in delegation_opt_in.proto.
 //
 // It refuses with DELEGATION_DENIED (403) when any check fails or, except for
 // that case, can't be done, and with INVALID_CONTEXT (400) when a required field is empty or the

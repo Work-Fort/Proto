@@ -7,6 +7,34 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
 // Hive's team directory: GET /v1/directory/teams (source: Hive
 // internal/daemon/rest_teams.go, teamDirectoryResponse). Read by Combine and
 // Sharkfin.
+//
+// Routes. Both need the same right to read teams (team:read):
+//   GET /v1/directory/teams                             -> TeamDirectory
+//   GET /v1/directory/teams/history-checkpoint?seq=<k>  -> TeamCreationCheckpoint
+//
+// Creation history
+//
+// Hive numbers teams in the order they are created and chains the numbers with
+// hashes, so that a reader can tell whether a team was created after a point it
+// remembers, and whether the history up to that point is still the same. The
+// first use is workfort/common/v1/delegation_opt_in.proto.
+//
+//   H_0 = sha256("workfort-hive-team-history-v1:" + directory_epoch + ":0")
+//   H_n = sha256(H_(n-1) + ":" + n + ":" + team ID)
+//
+// Each H is written as 64 lowercase hex digits, and goes into the next one in
+// that form. Numbers are decimal without leading zeros, "+" joins the UTF-8 text,
+// and nothing is added at the end.
+//
+// The transaction that inserts a team holds the lock on Hive's directory row, takes
+// the next number and saves n and H_n on the team for good. A deleted team keeps
+// both, and its number is never used again. Deleting a team changes neither the
+// watermark nor the digest.
+//
+// While a Hive still numbers its existing teams, it leaves out all of these
+// fields. It never sends some of them, or for some teams only.
+//
+// Trust only these answers of Hive, never what a request says about them.
 
 // TeamDirectory is the body of GET /v1/directory/teams. The same value is
 // sent in the ETag header; the call answers 304 with no body when
@@ -31,6 +59,41 @@ message TeamDirectory {
   // When present, readers check that it matches the number of teams. Not
   // required by readers until Hive announces that it sends it.
   optional int32 team_count = 3;
+  // Fields 4 to 6 are all there or all missing, as from an older Hive. A reader
+  // that needs them fails closed when one is missing or empty. A change of any of
+  // them changes the etag, which itself says nothing about order.
+  //
+  // Opaque ID of the database that the history belongs to: 128 random bits as
+  // hex. Compare for equality only.
+  optional string directory_epoch = 4;
+  // Number of the last team ever created, deleted ones included. 0 is valid: no
+  // team was ever created. A JSON string in ProtoJSON.
+  optional uint64 team_creation_watermark = 5;
+  // H of team_creation_watermark.
+  optional string team_creation_digest = 6;
+}
+
+// TeamCreationCheckpoint is the body of
+// GET /v1/directory/teams/history-checkpoint?seq=<k>: the history digest at one
+// number, also when that team was deleted. All fields come from one snapshot of
+// the database (REPEATABLE READ), so a reader can match them with a
+// TeamDirectory that it read before.
+//
+// 400 when seq is missing or not a number, 404 when it is higher than the
+// watermark, and 503 while Hive still numbers its teams. An older Hive also
+// answers 404.
+message TeamCreationCheckpoint {
+  // As in TeamDirectory. An answer with an empty epoch or digest proves nothing.
+  string directory_epoch = 1;
+  // As in TeamDirectory. A JSON string in ProtoJSON, and left out when 0: here a
+  // missing number is 0, because the digests are always there.
+  uint64 team_creation_watermark = 2;
+  // The number asked for. Left out when 0, as above.
+  uint64 seq = 3;
+  // H of seq. For 0 it is H_0.
+  string history_digest = 4;
+  // H of team_creation_watermark, as in TeamDirectory.
+  string team_creation_digest = 5;
 }
 
 // DirectoryTeam is one live team of the directory.
@@ -50,6 +113,12 @@ message DirectoryTeam {
   // of ProtoJSON when empty. A Hive that doesn't send projects yet looks the
   // same, so readers must take a missing list as "owns no projects".
   repeated DirectoryProject projects = 6;
+  // Number of this team in the creation history, from 1 up to
+  // TeamDirectory.team_creation_watermark. Never changes. 0 or missing proves
+  // nothing. A JSON string in ProtoJSON.
+  uint64 created_seq = 7;
+  // H of created_seq. Never changes.
+  string creation_history_digest = 8;
 }
 
 // DirectoryProject is one project owned by a team.
