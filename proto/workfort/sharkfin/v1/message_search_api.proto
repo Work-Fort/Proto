@@ -22,12 +22,12 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 //
 // Which text is searched
 // ----------------------
-// Only `body` of the ChannelMessage that this caller would get from
-// GET /api/v1/messages/{id} now: its Markdown source, with everything redacted in
-// it that is redacted for them. Nothing else matches, neither metadata, names of
-// attachments, answers and reactions nor names of users and channels. An edited
-// message matches by its new body only. A deleted or redacted message is never a
-// result.
+// Only `body` of the ChannelMessage that this caller would get now from
+// GET /api/v1/channels/{channel}/messages/{seq}: its Markdown source, with
+// everything redacted in it that is redacted for them. Nothing else matches,
+// neither metadata, names of attachments, answers and reactions nor names of users
+// and channels. An edited message matches by its new body only. A deleted or
+// redacted message is never a result.
 //
 // An index may only preselect. Text that is in the index but not, or no longer, in
 // that body gives no result and is in no snippet.
