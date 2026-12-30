@@ -306,6 +306,7 @@ exists here and at least one side still uses a hand-written struct.
 | Scope → any service | completions of a slash command's argument (`GET <completions_endpoint>?q=<query>&limit=<n>`), as the viewer | `SlashCommandCompletionsResponse` (`common/v1/command.proto`) | Defined; new here |
 | Scope → Sharkfin, Factory, Nexus, Flow, Combine, Starport | storage usage (`GET /v1/storage/usage`), as the viewer; see [Storage usage](#storage-usage) | `GetStorageUsageRequest` (query), `StorageUsage` (`common/v1/storage_usage.proto`) | Defined; new here |
 | Clients → Sharkfin | attachment storage: use per channel and kind, preview and run a prune (`/api/v1/storage/attachments...`), retention policy (`/api/v1/admin/storage/retention`); see [Attachment storage in Sharkfin](#attachment-storage-in-sharkfin) | `sharkfin/v1/storage_prune_api.proto`, `sharkfin/v1/attachment_removal.proto` | Defined; new here |
+| Clients → Sharkfin | the open question and checklist cards that wait for the caller (`GET /api/v1/me/decisions`), and the `decisions.changed` event of `/ws`; see [Decisions inbox in Sharkfin](#decisions-inbox-in-sharkfin) | `sharkfin/v1/decisions_api.proto`, `DecisionsChangedEvent` (`sharkfin/v1/socket.proto`) | Defined; new here |
 | Any service → Pylon → Scope | ID prefixes and icon: `GET /ui/health`, then `GET /api/services` | `entity_prefixes` and `icon` of `ServiceManifest` (`common/v1/service.proto`) and `ServiceEntry` (`pylon/v1/service.proto`) | Defined; new here |
 | Flow → Pylon | registered ceremony origins, read live from `GET /api/services` | `ServiceList.ceremony_origins` (`pylon/v1/ceremony_origin.proto`) | Defined; new here |
 | Scope, delivery services → Flow | hardware-key ceremonies (`/v1/ceremonies`) | `flow/v1/ceremony.proto` | Defined; new here |
@@ -484,6 +485,30 @@ cases in
 - **Only `200` with `allowed` true is a yes.** An error, no answer or an older Sharkfin's
   `404` is a no. The answer is never cached, and lets nobody fetch the file. Sharkfin
   records every decision in its audit log.
+
+### Decisions inbox in Sharkfin
+
+`GET /api/v1/me/decisions` lists the open question and checklist cards that wait for the
+caller. The rules are in
+[`decisions_api.proto`](../proto/workfort/sharkfin/v1/decisions_api.proto), with cases in
+[`sharkfin_decisions.json`](../contract-tests/sharkfin_decisions.json):
+
+- **Only the caller's own list.** No parameter names another user. The answer is
+  `Cache-Control: private, no-store`, and listing marks nothing as read.
+- **Two scopes.** `for_me` (the default) has the cards that name the caller, in every channel
+  and DM they can read, joined or not. `untargeted` has the cards that name nobody, in the
+  channels they joined; only people can answer those. An unknown scope, a limit below 0 or
+  above 200 and a cursor of another caller or scope are `400`.
+- **`open_count` is always about `for_me`,** whatever the scope, limit or page.
+- **Any response closes a card for everyone:** an answer, a silent resolution or a withdrawal.
+  A checklist also needs an unticked item to be open.
+- **Cards belong to identities, not to names.** A rename keeps them. A name that can't be
+  resolved is nobody, and never makes a card untargeted.
+- **Access comes first.** Policy, membership and archiving are applied as they are now, before
+  counting and paging, on every page. Pages are oldest first by `(sent_at, id)`.
+- **`decisions.changed` carries nothing.** It goes to every session of each affected user,
+  also when they aren't a member of the channel or have just lost access to it. The client reads the
+  list again, and also does so after every connect and reconnect.
 
 ### Shared UI from Pylon
 
@@ -1763,6 +1788,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/api/v1/handles/{slug}` | `Handle` |
 | POST | `/api/v1/handles/{slug}/claim` | `HandleHolderChange` |
 | POST | `/api/v1/handles/{slug}/release` | `HandleHolderChange` |
+| GET | `/api/v1/me/decisions` | `ListMyDecisionsResponse` (query `ListMyDecisionsRequest`) |
 | GET | `/api/v1/me/metadata` | `MyMetadataResponse` |
 | PUT | `/api/v1/me/metadata` | `PublishedMetadata` → `MyMetadataResponse` |
 | PATCH | `/api/v1/me/metadata` | `google.protobuf.Struct` (a merge patch of `PublishedMetadata`: null removes a key) → `MyMetadataResponse` |
