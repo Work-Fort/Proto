@@ -109,13 +109,14 @@ type RuntimeSettings struct {
 	// "Worker shares" above. Names of shares, <share> or <share>/<subpath>, never a
 	// path on the host. Each once.
 	NexusWorkerShares []string `protobuf:"bytes,6,rep,name=nexus_worker_shares,json=nexusWorkerShares,proto3" json:"nexus_worker_shares,omitempty"`
-	// Nexus nodes that Flow starts workers on; see "Nexus destinations" above. Each
-	// once. Empty: Flow starts none on Nexus.
+	// Nexus nodes that Flow starts workers on, each approved for workers; see "Nexus
+	// destinations" above. Each once. Empty: Flow starts none on Nexus.
 	NexusUrls []string `protobuf:"bytes,7,rep,name=nexus_urls,json=nexusUrls,proto3" json:"nexus_urls,omitempty"`
-	// The Nexus that takes the jobs of every project; see "Nexus destinations"
-	// above. Empty: there is no default.
+	// The Nexus that takes the jobs of every project, approved for jobs; see "Nexus
+	// destinations" above. Empty: there is no default.
 	DefaultNexusJobsUrl string `protobuf:"bytes,8,opt,name=default_nexus_jobs_url,json=defaultNexusJobsUrl,proto3" json:"default_nexus_jobs_url,omitempty"`
-	// Further Nexus servers for the jobs of some projects or instances only.
+	// Further Nexus servers, approved for jobs, for the jobs of some projects or
+	// instances only.
 	ScopedNexusJobsUrls []*NexusJobDestination `protobuf:"bytes,9,rep,name=scoped_nexus_jobs_urls,json=scopedNexusJobsUrls,proto3" json:"scoped_nexus_jobs_urls,omitempty"`
 	// Flow's webhook subscriptions, usually one for each Nexus.
 	NexusWebhookSubscriptions []*NexusWebhookSubscription `protobuf:"bytes,10,rep,name=nexus_webhook_subscriptions,json=nexusWebhookSubscriptions,proto3" json:"nexus_webhook_subscriptions,omitempty"`

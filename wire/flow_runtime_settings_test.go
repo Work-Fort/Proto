@@ -2,8 +2,10 @@ package wire_test
 
 import (
 	"bytes"
+	"cmp"
 	"encoding/json"
 	"math"
+	"net/netip"
 	"os"
 	"reflect"
 	"regexp"
@@ -64,6 +66,15 @@ type flowSettingsStep struct {
 	Shares        *[]string `json:"shares"`
 	Routed        bool      `json:"routed"`
 	RoutingShares *[]string `json:"routing_shares"`
+
+	Credentials         map[string][]string `json:"credentials"`
+	ConfigDirURLs       []string            `json:"config_dir_urls"`
+	DaemonRoutingShares *[]string           `json:"daemon_routing_shares"`
+	Unlimited           bool                `json:"unlimited"`
+	Origins             json.RawMessage     `json:"origins"`
+	Purpose             string              `json:"purpose"`
+	Sends               []string            `json:"sends"`
+	Asks                []string            `json:"asks"`
 }
 
 type flowSettingsRule struct {
@@ -112,6 +123,12 @@ type flowSettingsVectors struct {
 		Rules  []flowSettingsRule `json:"rules"`
 		Status int                `json:"status"`
 	} `json:"access"`
+	OriginAccess []struct {
+		ID     string             `json:"id"`
+		Method string             `json:"method"`
+		Rules  []flowSettingsRule `json:"rules"`
+		Status int                `json:"status"`
+	} `json:"origin_access"`
 	Grants []struct {
 		ID                 string             `json:"id"`
 		CallerCapabilities []string           `json:"caller_capabilities"`
@@ -145,7 +162,10 @@ func validFlowMode(m flowv1.AutoSwitchMode) bool {
 }
 
 var (
-	flowNexusOrigin = regexp.MustCompile(`^([hH][tT][tT][pP][sS]?)://([A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*|\[[0-9A-Fa-f:.]+\])(?::([1-9][0-9]{0,4}))?/?$`)
+	flowNexusOrigin = regexp.MustCompile(`^([hH][tT][tT][pP][sS]?)://(\[[0-9A-Fa-f:.]+\]|[A-Za-z0-9._-]+)(?::([1-9][0-9]{0,4}))?/?$`)
+	flowNexusHost   = regexp.MustCompile(`^[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9_])?(?:\.[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9_])?)*$`)
+	flowNumericHost = regexp.MustCompile(`(?:^|\.)(?:[0-9]+|0x[0-9a-f]*)$`)
+	flowFolder      = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,127}$`)
 	flowNexusImage  = regexp.MustCompile(`^[A-Za-z0-9]+(?:[._:/-]+[A-Za-z0-9]+)*(?:@sha256:[0-9a-f]{64})?$`)
 	flowNexusName   = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*$`)
 	flowNexusShare  = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]*(?:/[A-Za-z0-9_][A-Za-z0-9._-]*)*$`)
@@ -153,14 +173,28 @@ var (
 	flowNexusHook   = regexp.MustCompile(`^wh_[A-Za-z0-9_-]+$`)
 )
 
+// canonicalNexusHost returns the form of a lowercase host that Flow stores.
+func canonicalNexusHost(host string) (string, bool) {
+	if literal, ok := strings.CutPrefix(host, "["); ok {
+		ip, err := netip.ParseAddr(strings.TrimSuffix(literal, "]"))
+		return "[" + ip.String() + "]", err == nil && ip.Is6() && !ip.Is4In6()
+	}
+	if flowNumericHost.MatchString(host) {
+		ip, err := netip.ParseAddr(host)
+		return host, err == nil && ip.Is4()
+	}
+	return host, len(host) <= 253 && flowNexusHost.MatchString(host)
+}
+
 // canonicalNexusURL returns the form of an origin that Flow stores.
 func canonicalNexusURL(value string) (string, bool) {
 	m := flowNexusOrigin.FindStringSubmatch(value)
 	if m == nil {
 		return "", false
 	}
-	scheme, host, port := strings.ToLower(m[1]), strings.ToLower(m[2]), m[3]
-	if n, _ := strconv.Atoi(port); n > 65535 {
+	scheme, port := strings.ToLower(m[1]), m[3]
+	host, ok := canonicalNexusHost(strings.ToLower(m[2]))
+	if n, _ := strconv.Atoi(port); !ok || n > 65535 {
 		return "", false
 	}
 	if port == "" || port == map[string]string{"http": "80", "https": "443"}[scheme] {
@@ -270,11 +304,18 @@ type flowSettingsServer struct {
 	instances   map[string]flowSettingsStep // by instance
 	owners      map[string][]string         // by share, only those with a record
 	references  map[string]flowSettingsStep // by id
+	trusted     []*flowv1.TrustedNexusOrigin
+	trustedRev  uint64
+	trustedAt   time.Time
+	trustedBy   string
 	// Of this run of Flow.
 	applied    uint64
 	connected  map[string]bool
 	applyError string
 	running    map[string]int
+	uses       map[flowv1.NexusPurpose][]flowv1.NexusCredential
+	routing    *[]string // --nexus-routing-shares
+	approveAll bool      // for the tests of single values
 	// Over all runs.
 	started []string
 }
@@ -284,14 +325,34 @@ type flowSettingsWake struct {
 	started   bool
 }
 
-func (s *flowSettingsServer) start(t *testing.T, flags json.RawMessage, withoutNexus bool, reloadError string) bool {
+func (s *flowSettingsServer) start(t *testing.T, step flowSettingsStep) bool {
+	flags, withoutNexus, reloadError := step.Flags, step.WithoutNexus, step.ReloadError
 	seed := &flowv1.RuntimeSettings{}
 	if err := protojson.Unmarshal(flags, seed); err != nil {
 		t.Fatal(err)
 	}
+	if len(seed.NexusUrls) == 0 {
+		seed.NexusUrls = step.ConfigDirURLs
+	}
 	if withoutNexus {
 		copyNexusSettings(seed, &flowv1.RuntimeSettings{})
 	}
+	uses := map[flowv1.NexusPurpose][]flowv1.NexusCredential{
+		flowv1.NexusPurpose_NEXUS_PURPOSE_WORKERS: {flowv1.NexusCredential_NEXUS_CREDENTIAL_WORKER_KEY},
+		flowv1.NexusPurpose_NEXUS_PURPOSE_JOBS:    {flowv1.NexusCredential_NEXUS_CREDENTIAL_JOBS_KEY},
+	}
+	for name, credentials := range step.Credentials {
+		purpose := flowv1.NexusPurpose(flowv1.NexusPurpose_value[name])
+		if uses[purpose] == nil {
+			t.Fatalf("no credentials are given for %q", name)
+		}
+		uses[purpose] = nil
+		for _, c := range credentials {
+			uses[purpose] = append(uses[purpose], flowv1.NexusCredential(flowv1.NexusCredential_value[c]))
+		}
+	}
+	uses[flowv1.NexusPurpose_NEXUS_PURPOSE_WEBHOOK_REPLAY] = uses[flowv1.NexusPurpose_NEXUS_PURPOSE_JOBS]
+	importsNexus := !s.nexusSeeded && !withoutNexus
 	if !s.initialized {
 		if seed.AutoSwitch == flowv1.AutoSwitchMode_AUTO_SWITCH_MODE_UNSPECIFIED {
 			seed.AutoSwitch = flowv1.AutoSwitchMode_AUTO_SWITCH_MODE_OFF
@@ -315,9 +376,205 @@ func (s *flowSettingsServer) start(t *testing.T, flags json.RawMessage, withoutN
 		s.settings, s.history[s.revision], s.nexusSeeded = next, next, true
 		s.updatedAt, s.updatedBy = time.Date(2026, 12, 30, 8, 0, 0, 0, time.UTC), ""
 	}
+	s.uses, s.routing = uses, step.DaemonRoutingShares
+	if importsNexus {
+		s.seedTrusted()
+	}
 	s.applied, s.running = 0, map[string]int{"auto_switch": 0, "wake_controller": 0}
 	s.connected = map[string]bool{}
 	s.apply(s.revision, reloadError)
+	return true
+}
+
+// seedTrusted approves the servers of the first import, for what they are used for
+// there. A node gets no approval that would give it the credential for jobs.
+func (s *flowSettingsServer) seedTrusted() {
+	for _, url := range s.settings.NexusUrls {
+		s.approve(url, flowv1.NexusPurpose_NEXUS_PURPOSE_WORKERS)
+	}
+	for _, url := range jobURLs(s.settings) {
+		s.approve(url, flowv1.NexusPurpose_NEXUS_PURPOSE_JOBS)
+		s.approve(url, flowv1.NexusPurpose_NEXUS_PURPOSE_WEBHOOK_REPLAY)
+	}
+	sortTrusted(s.trusted)
+	s.trustedRev, s.trustedAt = 1, time.Date(2026, 12, 30, 8, 0, 0, 0, time.UTC)
+}
+
+func (s *flowSettingsServer) approve(url string, purpose flowv1.NexusPurpose) {
+	for _, c := range s.uses[purpose] {
+		s.trusted = append(s.trusted, &flowv1.TrustedNexusOrigin{Url: url, Credential: c, Purpose: purpose})
+	}
+}
+
+func sortTrusted(origins []*flowv1.TrustedNexusOrigin) {
+	slices.SortFunc(origins, func(a, b *flowv1.TrustedNexusOrigin) int {
+		return cmp.Or(cmp.Compare(a.Url, b.Url), cmp.Compare(a.Purpose, b.Purpose), cmp.Compare(a.Credential, b.Credential))
+	})
+}
+
+func hasTrusted(origins []*flowv1.TrustedNexusOrigin, o *flowv1.TrustedNexusOrigin) bool {
+	return slices.ContainsFunc(origins, func(have *flowv1.TrustedNexusOrigin) bool { return proto.Equal(have, o) })
+}
+
+// jobURLs returns the job destinations, the default first.
+func jobURLs(s *flowv1.RuntimeSettings) []string {
+	var out []string
+	if s.DefaultNexusJobsUrl != "" {
+		out = append(out, s.DefaultNexusJobsUrl)
+	}
+	for _, d := range s.ScopedNexusJobsUrls {
+		out = append(out, d.Url)
+	}
+	return out
+}
+
+// mayContact reports whether url is approved for the purpose with everything that
+// Flow would send.
+func (s *flowSettingsServer) mayContact(url string, purpose flowv1.NexusPurpose) bool {
+	return s.approveAll || !slices.ContainsFunc(s.uses[purpose], func(c flowv1.NexusCredential) bool {
+		return !hasTrusted(s.trusted, &flowv1.TrustedNexusOrigin{Url: url, Credential: c, Purpose: purpose})
+	})
+}
+
+// untrusted returns the settings with a server that isn't approved for its use.
+func (s *flowSettingsServer) untrusted(settings *flowv1.RuntimeSettings) []string {
+	var scoped []string
+	for _, d := range settings.ScopedNexusJobsUrls {
+		scoped = append(scoped, d.Url)
+	}
+	var out []string
+	check := func(setting string, purpose flowv1.NexusPurpose, urls []string) {
+		if slices.ContainsFunc(urls, func(url string) bool { return url != "" && !s.mayContact(url, purpose) }) {
+			out = append(out, setting)
+		}
+	}
+	check("nexus_urls", flowv1.NexusPurpose_NEXUS_PURPOSE_WORKERS, settings.NexusUrls)
+	check("default_nexus_jobs_url", flowv1.NexusPurpose_NEXUS_PURPOSE_JOBS, []string{settings.DefaultNexusJobsUrl})
+	check("scoped_nexus_jobs_urls", flowv1.NexusPurpose_NEXUS_PURPOSE_JOBS, scoped)
+	return out
+}
+
+// needs reports whether an approval is for a credential in use, and for a server in
+// the settings or of something that is referred to.
+func (s *flowSettingsServer) needs(o *flowv1.TrustedNexusOrigin) bool {
+	var urls []string
+	switch o.Purpose {
+	case flowv1.NexusPurpose_NEXUS_PURPOSE_WORKERS:
+		urls = slices.Clone(s.settings.NexusUrls)
+		for _, ref := range s.references {
+			urls = append(urls, ref.Node)
+		}
+	case flowv1.NexusPurpose_NEXUS_PURPOSE_JOBS:
+		urls = jobURLs(s.settings)
+		for _, ref := range s.references {
+			urls = append(urls, ref.JobsURL)
+		}
+	}
+	return slices.Contains(s.uses[o.Purpose], o.Credential) && slices.Contains(urls, o.Url)
+}
+
+// patchTrusted is patch for the trusted origins.
+func (s *flowSettingsServer) patchTrusted(body json.RawMessage) (int, string, *flowSettingsAudit) {
+	req := &flowv1.PatchTrustedNexusOriginsRequest{}
+	if err := protojson.Unmarshal(body, req); err != nil {
+		return 422, "", nil
+	}
+	for _, o := range slices.Concat(req.Add, req.Remove) {
+		url, ok := canonicalNexusURL(o.Url)
+		if !ok || o.Credential <= 0 || flowv1.NexusCredential_name[int32(o.Credential)] == "" ||
+			o.Purpose <= 0 || flowv1.NexusPurpose_name[int32(o.Purpose)] == "" {
+			return 422, "", nil
+		}
+		o.Url = url
+	}
+	if slices.ContainsFunc(req.Add, func(o *flowv1.TrustedNexusOrigin) bool { return hasTrusted(req.Remove, o) }) {
+		return 422, "", nil
+	}
+	if req.ExpectedRevision == 0 || req.ExpectedRevision != s.trustedRev {
+		return 409, "stale_revision", nil
+	}
+	var next []*flowv1.TrustedNexusOrigin
+	for _, o := range s.trusted {
+		if !hasTrusted(req.Remove, o) {
+			next = append(next, o)
+		} else if s.needs(o) {
+			return 422, "in_use", nil
+		}
+	}
+	changed := len(next) != len(s.trusted)
+	for _, o := range req.Add {
+		if !hasTrusted(next, o) {
+			next, changed = append(next, o), true
+		}
+	}
+	var audit *flowSettingsAudit
+	if changed {
+		sortTrusted(next)
+		was := trustedJSON(s.trusted)
+		s.trusted = next
+		s.trustedRev++
+		s.trustedAt, s.trustedBy = time.Date(2026, 12, 30, 9, 0, 0, 0, time.UTC), "root"
+		audit = &flowSettingsAudit{"root", protojsonUint(s.trustedRev), []flowSettingsChange{{"trusted_nexus_origins", was, trustedJSON(next)}}}
+	}
+	s.apply(s.revision, "")
+	return 200, "", audit
+}
+
+// trustedJSON is the list in an audit event.
+func trustedJSON(origins []*flowv1.TrustedNexusOrigin) any {
+	raw, err := protojson.MarshalOptions{UseProtoNames: true, EmitUnpopulated: true}.Marshal(&flowv1.GetTrustedNexusOriginsResponse{Origins: origins})
+	if err != nil {
+		panic(err)
+	}
+	var out map[string]any
+	if err := json.Unmarshal(raw, &out); err != nil {
+		panic(err)
+	}
+	return out["origins"]
+}
+
+func (s *flowSettingsServer) getTrusted() *flowv1.GetTrustedNexusOriginsResponse {
+	out := &flowv1.GetTrustedNexusOriginsResponse{
+		Origins: s.trusted, Revision: s.trustedRev, UpdatedAt: timestamppb.New(s.trustedAt), UpdatedBy: s.trustedBy,
+	}
+	for purpose := flowv1.NexusPurpose_NEXUS_PURPOSE_WORKERS; purpose <= flowv1.NexusPurpose_NEXUS_PURPOSE_WEBHOOK_REPLAY; purpose++ {
+		out.CredentialsInUse = append(out.CredentialsInUse, &flowv1.NexusCredentialUse{Purpose: purpose, Credentials: s.uses[purpose]})
+	}
+	return out
+}
+
+// contact returns what Flow sends to url for the purpose: nil if it sends nothing.
+func (s *flowSettingsServer) contact(url, purpose string) []string {
+	p := flowv1.NexusPurpose(flowv1.NexusPurpose_value[purpose])
+	if !s.mayContact(url, p) {
+		return nil
+	}
+	var out []string
+	for _, c := range s.uses[p] {
+		out = append(out, c.String())
+	}
+	return out
+}
+
+// replay returns whom Flow asks for missed webhook events.
+func (s *flowSettingsServer) replay() []string {
+	var out []string
+	for _, url := range slices.Concat(jobURLs(s.settings), s.settings.NexusUrls) {
+		if !slices.Contains(out, url) && s.mayContact(url, flowv1.NexusPurpose_NEXUS_PURPOSE_WEBHOOK_REPLAY) {
+			out = append(out, url)
+		}
+	}
+	return out
+}
+
+// admit records a new reference, unless the settings lack what it refers to.
+func (s *flowSettingsServer) admit(ref flowSettingsStep) bool {
+	if ref.Node != "" && !(slices.Contains(s.settings.NexusUrls, ref.Node) && s.mayContact(ref.Node, flowv1.NexusPurpose_NEXUS_PURPOSE_WORKERS)) ||
+		ref.JobsURL != "" && !(takesJobs(s.settings, ref.JobsURL, ref.Project, ref.Instance) && s.mayContact(ref.JobsURL, flowv1.NexusPurpose_NEXUS_PURPOSE_JOBS)) ||
+		ref.Subscription != "" && !hasSubscription(s.settings, ref.Subscription) {
+		return false
+	}
+	s.references[ref.ID] = ref
 	return true
 }
 
@@ -328,6 +585,9 @@ func (s *flowSettingsServer) apply(revision uint64, reloadError string) {
 		return
 	}
 	settings := s.history[revision]
+	if bad := s.untrusted(settings); reloadError == "" && len(bad) > 0 {
+		reloadError = bad[0] + " has a server that is not approved for the credentials in use"
+	}
 	if s.applyError = reloadError; reloadError != "" {
 		return
 	}
@@ -368,7 +628,7 @@ func (s *flowSettingsServer) jobDestination(job flowSettingsStep) *string {
 	if url == "" {
 		url = s.settings.DefaultNexusJobsUrl
 	}
-	if !takesJobs(s.settings, url, job.Project, job.Instance) {
+	if !takesJobs(s.settings, url, job.Project, job.Instance) || !s.mayContact(url, flowv1.NexusPurpose_NEXUS_PURPOSE_JOBS) {
 		return nil
 	}
 	return &url
@@ -395,22 +655,52 @@ func (s *flowSettingsServer) takesAway(next *flowv1.RuntimeSettings) bool {
 	return false
 }
 
+// baseShares returns the shares of the instance's workers with these defaults, and
+// whether they are the defaults.
+func (s *flowSettingsServer) baseShares(inst flowSettingsStep, defaults []string) ([]string, bool) {
+	switch {
+	case inst.Routed && inst.RoutingShares != nil:
+		return *inst.RoutingShares, false
+	case inst.Routed && s.routing != nil:
+		return *s.routing, false
+	case inst.Shares != nil:
+		return *inst.Shares, false
+	}
+	return defaults, true
+}
+
+// mayUse reports whether workers of the instance may use the share. Without a
+// record, only the shares that Flow gives out by default are open.
+func (s *flowSettingsServer) mayUse(inst flowSettingsStep, share string, defaults []string) bool {
+	records := []string{share}
+	if parent, folder, ok := strings.Cut(share, "/"); ok && flowFolder.MatchString(folder) {
+		records = append(records, parent+"/*")
+	}
+	recorded := false
+	for _, name := range records {
+		owners, ok := s.owners[name]
+		if slices.Contains(owners, inst.Instance) || slices.Contains(owners, inst.Project) {
+			return true
+		}
+		recorded = recorded || ok
+	}
+	return inst.Unlimited || !recorded && (slices.Contains(defaults, share) || s.routing != nil && slices.Contains(*s.routing, share))
+}
+
 // sharesAllowed reports whether every instance that gets the default shares may
 // use them.
-func (s *flowSettingsServer) sharesAllowed(shares []string) bool {
+func (s *flowSettingsServer) sharesAllowed(defaults []string) bool {
 	for _, inst := range s.instances {
-		if inst.Shares != nil || inst.Routed && inst.RoutingShares != nil {
-			continue
-		}
-		for _, share := range shares {
-			name, _, _ := strings.Cut(share, "/")
-			owners, recorded := s.owners[name]
-			if recorded && !slices.Contains(owners, inst.Instance) && !slices.Contains(owners, inst.Project) {
-				return false
-			}
+		if _, usesDefaults := s.baseShares(inst, defaults); usesDefaults && !s.mayLaunch(inst, defaults) {
+			return false
 		}
 	}
 	return true
+}
+
+func (s *flowSettingsServer) mayLaunch(inst flowSettingsStep, defaults []string) bool {
+	shares, _ := s.baseShares(inst, defaults)
+	return !slices.ContainsFunc(shares, func(share string) bool { return !s.mayUse(inst, share, defaults) })
 }
 
 // patch returns the status, the code of a 422 if it has one, and the audit event.
@@ -457,6 +747,12 @@ func (s *flowSettingsServer) patch(body json.RawMessage, late bool, reloadError 
 	if !checkFlowSettings(next) {
 		return 422, "", nil
 	}
+	was, will := flowSettingsJSON(s.settings), flowSettingsJSON(next)
+	for _, name := range s.untrusted(next) {
+		if !reflect.DeepEqual(was[name], will[name]) {
+			return 422, "untrusted_origin", nil
+		}
+	}
 	if !slices.Equal(next.NexusWorkerShares, s.settings.NexusWorkerShares) && !s.sharesAllowed(next.NexusWorkerShares) {
 		return 422, "", nil
 	}
@@ -473,7 +769,6 @@ func (s *flowSettingsServer) patch(body json.RawMessage, late bool, reloadError 
 	if next.AdvertiseNotificationPath != s.settings.AdvertiseNotificationPath {
 		changes = append(changes, flowSettingsChange{"advertise_notification_path", s.settings.AdvertiseNotificationPath, next.AdvertiseNotificationPath})
 	}
-	was, will := flowSettingsJSON(s.settings), flowSettingsJSON(next)
 	for _, name := range flowNexusSettings {
 		if !reflect.DeepEqual(was[name], will[name]) {
 			changes = append(changes, flowSettingsChange{name, was[name], will[name]})
@@ -588,11 +883,11 @@ func TestFlowRuntimeSettingsSequences(t *testing.T) {
 		t.Run(v.ID, func(t *testing.T) {
 			s := &flowSettingsServer{}
 			for i, step := range v.Steps {
-				before := s.get()
+				before, beforeTrusted := s.get(), s.getTrusted()
 				var audit *flowSettingsAudit
 				switch step.Do {
 				case "start":
-					if ok := s.start(t, step.Flags, step.WithoutNexus, step.ReloadError); ok != step.OK {
+					if ok := s.start(t, step); ok != step.OK {
 						t.Fatalf("step %d: start is %v", i, ok)
 					}
 				case "patch":
@@ -607,6 +902,32 @@ func TestFlowRuntimeSettingsSequences(t *testing.T) {
 					}
 					if status != 200 && !proto.Equal(before, s.get()) {
 						t.Errorf("step %d: a refused PATCH changed the settings", i)
+					}
+				case "trust":
+					var status int
+					var code string
+					status, code, audit = s.patchTrusted(step.Body)
+					if status != step.Status || code != step.Code || (status == 200) != (step.Origins != nil) {
+						t.Fatalf("step %d: status is %d with code %q, want %d with %q", i, status, code, step.Status, step.Code)
+					}
+					if status != 200 && (!proto.Equal(before, s.get()) || !proto.Equal(beforeTrusted, s.getTrusted())) {
+						t.Errorf("step %d: a refused PATCH changed something", i)
+					}
+				case "contact":
+					if got := s.contact(step.URL, step.Purpose); !slices.Equal(got, step.Sends) {
+						t.Errorf("step %d: sends %v, want %v", i, got, step.Sends)
+					}
+				case "replay":
+					if got := s.replay(); !slices.Equal(got, step.Asks) {
+						t.Errorf("step %d: asks %v, want %v", i, got, step.Asks)
+					}
+				case "admit":
+					if ok := s.admit(step); ok != step.OK {
+						t.Errorf("step %d: admitted is %v", i, ok)
+					}
+				case "launch":
+					if ok := s.mayLaunch(s.instances[step.Instance], s.settings.NexusWorkerShares); ok != step.OK {
+						t.Errorf("step %d: launched is %v", i, ok)
 					}
 				case "reload":
 					s.apply(s.revision, step.ReloadError)
@@ -653,6 +974,13 @@ func TestFlowRuntimeSettingsSequences(t *testing.T) {
 						t.Errorf("step %d:\n got %v\nwant %v", i, s.get(), want)
 					}
 				}
+				if step.Origins != nil {
+					want := decodeStrict(t, "workfort.flow.v1.GetTrustedNexusOriginsResponse", step.Origins)
+					checkBinary(t, want)
+					if got := s.getTrusted(); !proto.Equal(got, want) {
+						t.Errorf("step %d:\n got %v\nwant %v", i, got, want)
+					}
+				}
 				if step.Running != nil && !reflect.DeepEqual(s.running, step.Running) {
 					t.Errorf("step %d: running is %v, want %v", i, s.running, step.Running)
 				}
@@ -674,8 +1002,8 @@ func TestFlowRuntimeSettingsURLs(t *testing.T) {
 					Destinations: []*flowv1.NexusJobDestination{{Url: v.Value, Scopes: []string{"prj_1"}}},
 				}},
 			} {
-				s := &flowSettingsServer{}
-				s.start(t, json.RawMessage(`{}`), false, "")
+				s := &flowSettingsServer{approveAll: true}
+				s.start(t, flowSettingsStep{Flags: json.RawMessage(`{}`)})
 				patch.ExpectedRevision = 1
 				body, err := wire.Marshal(patch)
 				if err != nil {
@@ -703,8 +1031,8 @@ func TestFlowRuntimeSettingsURLs(t *testing.T) {
 func TestFlowRuntimeSettingsPatches(t *testing.T) {
 	for _, v := range loadFlowSettingsVectors(t).Patches {
 		t.Run(v.ID, func(t *testing.T) {
-			s := &flowSettingsServer{}
-			s.start(t, json.RawMessage(`{}`), false, "")
+			s := &flowSettingsServer{approveAll: true}
+			s.start(t, flowSettingsStep{Flags: json.RawMessage(`{}`)})
 			v.Body["expected_revision"] = json.RawMessage(`"1"`)
 			body, err := json.Marshal(v.Body)
 			if err != nil {
@@ -734,6 +1062,19 @@ func TestFlowRuntimeSettingsHaveNoSecrets(t *testing.T) {
 	}
 	check((&flowv1.GetRuntimeSettingsResponse{}).ProtoReflect().Descriptor())
 	check((&flowv1.PatchRuntimeSettingsRequest{}).ProtoReflect().Descriptor())
+	// These say which kind of credential, as an enum, and nothing more about it.
+	for _, m := range []proto.Message{&flowv1.GetTrustedNexusOriginsResponse{}, &flowv1.PatchTrustedNexusOriginsRequest{}} {
+		fields := m.ProtoReflect().Descriptor().Fields()
+		for i := range fields.Len() {
+			if f := fields.Get(i); f.Message() != nil {
+				for j := range f.Message().Fields().Len() {
+					if in := f.Message().Fields().Get(j); suspect.MatchString(string(in.Name())) && in.Kind() != protoreflect.EnumKind {
+						t.Errorf("%s", in.FullName())
+					}
+				}
+			}
+		}
+	}
 	if n := (&flowv1.NexusWebhookSubscription{}).ProtoReflect().Descriptor().Fields().Len(); n != 1 {
 		t.Errorf("a subscription has %d fields, want only its ID", n)
 	}
@@ -818,6 +1159,27 @@ func TestFlowRuntimeSettingsAccess(t *testing.T) {
 			for _, right := range need[v.Method] {
 				if !slices.ContainsFunc(v.Rules, func(r flowSettingsRule) bool { return r.gives(right) }) {
 					status = 403
+				}
+			}
+			if status != v.Status {
+				t.Errorf("status is %d, want %d", status, v.Status)
+			}
+		})
+	}
+}
+
+func TestFlowTrustedNexusOriginsAccess(t *testing.T) {
+	// Any one of these is enough.
+	need := map[string][]string{"GET": {"settings:read", "policy:super_admin"}, "PATCH": {"policy:super_admin"}}
+	for _, v := range loadFlowSettingsVectors(t).OriginAccess {
+		t.Run(v.ID, func(t *testing.T) {
+			if need[v.Method] == nil {
+				t.Fatalf("unknown method %q", v.Method)
+			}
+			status := 403
+			for _, right := range need[v.Method] {
+				if slices.ContainsFunc(v.Rules, func(r flowSettingsRule) bool { return r.gives(right) }) {
+					status = 200
 				}
 			}
 			if status != v.Status {

@@ -1,6 +1,7 @@
 import {
   clone,
   create,
+  enumFromJson,
   equals,
   fromBinary,
   fromJson,
@@ -14,6 +15,7 @@ import {
 } from "@bufbuild/protobuf";
 import { timestampFromDate } from "@bufbuild/protobuf/wkt";
 import { readFileSync } from "node:fs";
+import { isIPv4, isIPv6 } from "node:net";
 import { describe, expect, it } from "vitest";
 
 import * as proto from "./index.js";
@@ -25,7 +27,8 @@ interface Audit {
 }
 interface Step {
   do: "start" | "patch" | "get" | "reload" | "apply" | "wake" | "ack" | "expire" | "hold" | "release" | "connect"
-    | "submit" | "instance" | "resource" | "refer" | "unrefer";
+    | "submit" | "instance" | "resource" | "refer" | "unrefer"
+    | "trust" | "contact" | "replay" | "admit" | "launch";
   flags?: JsonValue;
   ok?: boolean;
   id?: string;
@@ -53,6 +56,14 @@ interface Step {
   shares?: string[];
   routed?: boolean;
   routing_shares?: string[];
+  credentials?: Record<string, string[]>;
+  config_dir_urls?: string[];
+  daemon_routing_shares?: string[];
+  unlimited?: boolean;
+  origins?: JsonValue;
+  purpose?: string;
+  sends?: string[];
+  asks?: string[];
 }
 interface Rule {
   principals?: string[];
@@ -74,10 +85,11 @@ const vectors = JSON.parse(
   patches: { id: string; body: JsonObject; status: number }[];
   sequences: { id: string; steps: Step[] }[];
   access: { id: string; method: string; caller: string; rules: Rule[]; status: number }[];
+  origin_access: { id: string; method: string; rules: Rule[]; status: number }[];
   grants: { id: string; caller_capabilities: string[]; before: Policy; after: Policy; status: number }[];
 };
 
-const { AutoSwitchMode } = proto;
+const { AutoSwitchMode, NexusCredential, NexusPurpose } = proto;
 const validMode = (m: proto.AutoSwitchMode) => m >= AutoSwitchMode.OFF && m <= AutoSwitchMode.ON;
 
 /** Reads a body strictly and checks what is written after a binary trip. */
@@ -99,21 +111,38 @@ function checkSnapshot(body: JsonValue): proto.GetRuntimeSettingsResponse {
   return m;
 }
 
-const origin =
-  /^([hH][tT][tT][pP][sS]?):\/\/([A-Za-z0-9_-]+(?:\.[A-Za-z0-9_-]+)*|\[[0-9A-Fa-f:.]+\])(?::([1-9][0-9]{0,4}))?\/?$/;
+const origin = /^([hH][tT][tT][pP][sS]?):\/\/(\[[0-9A-Fa-f:.]+\]|[A-Za-z0-9._-]+)(?::([1-9][0-9]{0,4}))?\/?$/;
+const hostName = /^[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9_])?(?:\.[a-z0-9_](?:[a-z0-9_-]{0,61}[a-z0-9_])?)*$/;
+const numericHost = /(?:^|\.)(?:[0-9]+|0x[0-9a-f]*)$/;
+const folderName = /^[a-z0-9][a-z0-9._-]{0,127}$/;
 const image = /^[A-Za-z0-9]+(?:[._:/-]+[A-Za-z0-9]+)*(?:@sha256:[0-9a-f]{64})?$/;
 const networkName = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const shareName = /^[A-Za-z0-9][A-Za-z0-9._-]*(?:\/[A-Za-z0-9_][A-Za-z0-9._-]*)*$/;
 const scopeId = /^(?:prj|ins)_[A-Za-z0-9_-]+$/;
 const subscriptionId = /^wh_[A-Za-z0-9_-]+$/;
 
+/** The form of a lowercase host that Flow stores; undefined if it is refused. */
+function canonicalHost(host: string): string | undefined {
+  if (host.startsWith("[")) {
+    const ip = host.slice(1, -1);
+    if (!isIPv6(ip)) return undefined;
+    // The URL parser writes IPv6 addresses as RFC 5952 does.
+    const canonical = new URL(`http://[${ip}]`).hostname;
+    return /^\[::ffff:[0-9a-f]+:[0-9a-f]+\]$/.test(canonical) ? undefined : canonical;
+  }
+  const valid = numericHost.test(host) ? isIPv4(host) : host.length <= 253 && hostName.test(host);
+  return valid ? host : undefined;
+}
+
 /** The form of an origin that Flow stores; undefined if the URL is refused. */
 function canonicalUrl(value: string): string | undefined {
   const m = origin.exec(value);
   if (!m || Number(m[3] ?? 0) > 65535) return undefined;
+  const host = canonicalHost(m[2]!.toLowerCase());
+  if (host === undefined) return undefined;
   const scheme = m[1]!.toLowerCase();
   const port = m[3] === undefined || m[3] === (scheme === "http" ? "80" : "443") ? "" : `:${m[3]}`;
-  return `${scheme}://${m[2]!.toLowerCase()}${port}`;
+  return `${scheme}://${host}${port}`;
 }
 
 const eachOnce = (values: string[], valid: RegExp) =>
@@ -160,8 +189,24 @@ const nexusPart = (from: proto.RuntimeSettings) => {
   };
 };
 
-/** A reference for the rules of runtime_settings.proto. */
+/** The job destinations, the default first. */
+const jobUrls = (s: proto.RuntimeSettings) => [
+  ...(s.defaultNexusJobsUrl ? [s.defaultNexusJobsUrl] : []),
+  ...s.scopedNexusJobsUrls.map((d) => d.url),
+];
+
+const originKey = (o: proto.TrustedNexusOrigin) => `${o.url} ${o.purpose} ${o.credential}`;
+
+/** A reference for the rules of runtime_settings.proto and nexus_origins.proto. */
 class Server {
+  private trusted: proto.TrustedNexusOrigin[] = [];
+  private trustedRevision = 0n;
+  private trustedAt = "";
+  private trustedBy = "";
+  /** What this run sends for each purpose. */
+  private uses = new Map<proto.NexusPurpose, proto.NexusCredential[]>();
+  /** --nexus-routing-shares */
+  private routing?: string[];
   private settings?: proto.RuntimeSettings;
   private revision = 0n;
   private updatedAt = "";
@@ -180,8 +225,14 @@ class Server {
   running: Record<string, number> = {};
   started: string[] = [];
 
-  start(flags: JsonValue, withoutNexus: boolean, reloadError: string): boolean {
-    const seed = fromJson(proto.RuntimeSettingsSchema, flags);
+  /** approveAll is for the tests of single values. */
+  constructor(private readonly approveAll = false) {}
+
+  start(step: Omit<Step, "do">): boolean {
+    const withoutNexus = step.without_nexus ?? false;
+    const seed = fromJson(proto.RuntimeSettingsSchema, step.flags!);
+    if (seed.nexusUrls.length === 0) seed.nexusUrls = [...(step.config_dir_urls ?? [])];
+    const importsNexus = !this.nexusSeeded && !withoutNexus;
     if (withoutNexus) Object.assign(seed, nexusPart(create(proto.RuntimeSettingsSchema)));
     if (!this.settings) {
       if (seed.autoSwitch === AutoSwitchMode.UNSPECIFIED) seed.autoSwitch = AutoSwitchMode.OFF;
@@ -200,10 +251,159 @@ class Server {
       this.updatedBy = "";
       this.nexusSeeded = true;
     }
+    const use = (purpose: string, otherwise: string) =>
+      (step.credentials?.[purpose] ?? [otherwise]).map((c) => enumFromJson(proto.NexusCredentialSchema, c));
+    const jobs = use("NEXUS_PURPOSE_JOBS", "NEXUS_CREDENTIAL_JOBS_KEY");
+    this.uses = new Map([
+      [NexusPurpose.WORKERS, use("NEXUS_PURPOSE_WORKERS", "NEXUS_CREDENTIAL_WORKER_KEY")],
+      [NexusPurpose.JOBS, jobs],
+      [NexusPurpose.WEBHOOK_REPLAY, jobs],
+    ]);
+    this.routing = step.daemon_routing_shares;
+    if (importsNexus) this.seedTrusted();
     this.applied = 0n;
     this.running = { auto_switch: 0, wake_controller: 0 };
     this.connected.clear();
-    this.apply(this.revision, reloadError);
+    this.apply(this.revision, step.reload_error ?? "");
+    return true;
+  }
+
+  /**
+   * Approves the servers of the first import, for what they are used for there. A
+   * node gets no approval that would give it the credential for jobs.
+   */
+  private seedTrusted(): void {
+    const approve = (url: string, purpose: proto.NexusPurpose) =>
+      this.uses
+        .get(purpose)!
+        .forEach((credential) =>
+          this.trusted.push(create(proto.TrustedNexusOriginSchema, { url, credential, purpose })),
+        );
+    this.settings!.nexusUrls.forEach((url) => approve(url, NexusPurpose.WORKERS));
+    for (const url of jobUrls(this.settings!)) {
+      approve(url, NexusPurpose.JOBS);
+      approve(url, NexusPurpose.WEBHOOK_REPLAY);
+    }
+    this.sortTrusted();
+    this.trustedRevision = 1n;
+    this.trustedAt = "2026-12-30T08:00:00Z";
+  }
+
+  private sortTrusted(): void {
+    this.trusted.sort((a, b) =>
+      a.url !== b.url ? (a.url < b.url ? -1 : 1) : a.purpose - b.purpose || a.credential - b.credential,
+    );
+  }
+
+  /** Whether url is approved for the purpose with everything that Flow would send. */
+  private mayContact(url: string, purpose: proto.NexusPurpose): boolean {
+    return (
+      this.approveAll ||
+      this.uses
+        .get(purpose)!
+        .every((c) => this.trusted.some((o) => o.url === url && o.credential === c && o.purpose === purpose))
+    );
+  }
+
+  /** The settings with a server that isn't approved for its use. */
+  private untrusted(s: proto.RuntimeSettings): string[] {
+    const uses: [string, proto.NexusPurpose, string[]][] = [
+      ["nexus_urls", NexusPurpose.WORKERS, s.nexusUrls],
+      ["default_nexus_jobs_url", NexusPurpose.JOBS, s.defaultNexusJobsUrl ? [s.defaultNexusJobsUrl] : []],
+      ["scoped_nexus_jobs_urls", NexusPurpose.JOBS, s.scopedNexusJobsUrls.map((d) => d.url)],
+    ];
+    return uses.filter(([, purpose, urls]) => !urls.every((u) => this.mayContact(u, purpose))).map(([name]) => name);
+  }
+
+  /** Whether an approval is for a credential in use, and for a server in the settings or of a reference. */
+  private needs(o: proto.TrustedNexusOrigin): boolean {
+    const refs = [...this.references.values()];
+    let urls: (string | undefined)[] = [];
+    if (o.purpose === NexusPurpose.WORKERS) urls = [...this.settings!.nexusUrls, ...refs.map((r) => r.node)];
+    if (o.purpose === NexusPurpose.JOBS) urls = [...jobUrls(this.settings!), ...refs.map((r) => r.jobs_url)];
+    return this.uses.get(o.purpose)!.includes(o.credential) && urls.includes(o.url);
+  }
+
+  patchTrusted(body: JsonValue): { status: number; code?: string; audit?: Audit } {
+    let req: proto.PatchTrustedNexusOriginsRequest;
+    try {
+      req = fromJson(proto.PatchTrustedNexusOriginsRequestSchema, body);
+    } catch {
+      return { status: 422 };
+    }
+    for (const o of [...req.add, ...req.remove]) {
+      const url = canonicalUrl(o.url);
+      if (!url || !o.credential || !NexusCredential[o.credential] || !o.purpose || !NexusPurpose[o.purpose]) {
+        return { status: 422 };
+      }
+      o.url = url;
+    }
+    const remove = new Set(req.remove.map(originKey));
+    if (req.add.some((o) => remove.has(originKey(o)))) return { status: 422 };
+    if (req.expectedRevision === 0n || req.expectedRevision !== this.trustedRevision) {
+      return { status: 409, code: "stale_revision" };
+    }
+    if (this.trusted.some((o) => remove.has(originKey(o)) && this.needs(o))) return { status: 422, code: "in_use" };
+    const old = this.trusted;
+    const next = old.filter((o) => !remove.has(originKey(o)));
+    let changed = next.length !== old.length;
+    for (const o of req.add) {
+      if (next.some((have) => originKey(have) === originKey(o))) continue;
+      next.push(o);
+      changed = true;
+    }
+    let audit: Audit | undefined;
+    if (changed) {
+      const list = () => this.trusted.map((o) => proto.toWireJson(proto.TrustedNexusOriginSchema, o));
+      const from = list();
+      this.trusted = next;
+      this.sortTrusted();
+      this.trustedRevision++;
+      this.trustedAt = "2026-12-30T09:00:00Z";
+      this.trustedBy = "root";
+      audit = {
+        actor: "root",
+        revision: String(this.trustedRevision),
+        changes: [{ setting: "trusted_nexus_origins", from, to: list() }],
+      };
+    }
+    this.apply(this.revision, "");
+    return { status: 200, audit };
+  }
+
+  getTrusted(): proto.GetTrustedNexusOriginsResponse {
+    return create(proto.GetTrustedNexusOriginsResponseSchema, {
+      origins: this.trusted,
+      revision: this.trustedRevision,
+      credentialsInUse: [...this.uses].map(([purpose, credentials]) => ({ purpose, credentials })),
+      updatedAt: this.trustedAt ? timestampFromDate(new Date(this.trustedAt)) : undefined,
+      updatedBy: this.trustedBy,
+    });
+  }
+
+  /** What Flow sends to url for the purpose: undefined if it sends nothing. */
+  contact({ url, purpose }: Step): string[] | undefined {
+    const p = enumFromJson(proto.NexusPurposeSchema, purpose!);
+    if (!this.mayContact(url!, p)) return undefined;
+    return this.uses.get(p)!.map((c) => `NEXUS_CREDENTIAL_${NexusCredential[c]}`);
+  }
+
+  /** Whom Flow asks for missed webhook events. */
+  replay(): string[] {
+    const urls = new Set([...jobUrls(this.settings!), ...this.settings!.nexusUrls]);
+    return [...urls].filter((url) => this.mayContact(url, NexusPurpose.WEBHOOK_REPLAY));
+  }
+
+  /** Records a new reference, unless the settings lack what it refers to. */
+  admit(ref: Step): boolean {
+    const s = this.settings!;
+    const { node, jobs_url: jobs, subscription } = ref;
+    if (node && !(s.nexusUrls.includes(node) && this.mayContact(node, NexusPurpose.WORKERS))) return false;
+    if (jobs && !(takesJobs(s, jobs, ref.project!, ref.instance!) && this.mayContact(jobs, NexusPurpose.JOBS))) {
+      return false;
+    }
+    if (subscription && !s.nexusWebhookSubscriptions.some((h) => h.subscriptionId === subscription)) return false;
+    this.references.set(ref.id!, ref);
     return true;
   }
 
@@ -215,8 +415,10 @@ class Server {
   apply(revision: bigint, reloadError: string): void {
     if (revision !== this.revision || revision === this.applied) return;
     const settings = this.history.get(revision)!;
-    this.applyError = reloadError;
-    if (reloadError) return;
+    const [untrusted] = this.untrusted(settings);
+    this.applyError =
+      reloadError || (untrusted ? `${untrusted} has a server that is not approved for the credentials in use` : "");
+    if (this.applyError) return;
     const wanted: Record<string, boolean> = {
       auto_switch: settings.autoSwitch !== AutoSwitchMode.OFF,
       wake_controller: settings.wakeController,
@@ -280,7 +482,7 @@ class Server {
   /** Where a new job goes; null if it is refused. */
   jobDestination({ url, project, instance }: Step): string | null {
     const to = url ?? this.settings!.defaultNexusJobsUrl;
-    return takesJobs(this.settings!, to, project!, instance!) ? to : null;
+    return takesJobs(this.settings!, to, project!, instance!) && this.mayContact(to, NexusPurpose.JOBS) ? to : null;
   }
 
   /** Whether next lacks something that is referred to and that the settings have now. */
@@ -296,16 +498,35 @@ class Server {
     });
   }
 
+  /** The shares of the instance's workers, unless they are the defaults. */
+  private ownShares(i: Step): string[] | undefined {
+    return (i.routed ? (i.routing_shares ?? this.routing) : undefined) ?? i.shares;
+  }
+
+  /**
+   * Whether workers of the instance may use the share. Without a record, only the
+   * shares that Flow gives out by default are open.
+   */
+  private mayUse(i: Step, share: string, defaults: string[]): boolean {
+    const slash = share.indexOf("/");
+    const names = [share];
+    if (slash >= 0 && folderName.test(share.slice(slash + 1))) names.push(`${share.slice(0, slash)}/*`);
+    const records = names.map((n) => this.owners.get(n)).filter((owners) => owners !== undefined);
+    if (i.unlimited || records.some((owners) => owners.includes(i.instance!) || owners.includes(i.project!))) return true;
+    return records.length === 0 && (defaults.includes(share) || (this.routing?.includes(share) ?? false));
+  }
+
   /** Whether every instance that gets the default shares may use them. */
-  private sharesAllowed(shares: string[]): boolean {
+  private sharesAllowed(defaults: string[]): boolean {
     return [...this.instances.values()]
-      .filter((i) => !i.shares && !(i.routed && i.routing_shares))
-      .every((i) =>
-        shares.every((share) => {
-          const owners = this.owners.get(share.split("/")[0]!);
-          return !owners || owners.includes(i.instance!) || owners.includes(i.project!);
-        }),
-      );
+      .filter((i) => !this.ownShares(i))
+      .every((i) => defaults.every((share) => this.mayUse(i, share, defaults)));
+  }
+
+  mayLaunch(instance: string): boolean {
+    const i = this.instances.get(instance)!;
+    const defaults = this.settings!.nexusWorkerShares;
+    return (this.ownShares(i) ?? defaults).every((share) => this.mayUse(i, share, defaults));
   }
 
   patch(body: JsonValue, late: boolean, reloadError: string): { status: number; code?: string; audit?: Audit } {
@@ -333,15 +554,18 @@ class Server {
     if (req.nexusWebhookSubscriptions) next.nexusWebhookSubscriptions = req.nexusWebhookSubscriptions.subscriptions;
     if (!checkSettings(next)) return { status: 422 };
     const same = (a: JsonValue, b: JsonValue) => JSON.stringify(a) === JSON.stringify(b);
+    // Every setting, also the empty ones.
+    const all = (s: proto.RuntimeSettings) =>
+      toJson(proto.RuntimeSettingsSchema, s, { alwaysEmitImplicit: true, useProtoFieldName: true }) as JsonObject;
+    const [was, will] = [all(old), all(next)];
+    if (this.untrusted(next).some((name) => !same(was[name]!, will[name]!))) {
+      return { status: 422, code: "untrusted_origin" };
+    }
     if (!same(old.nexusWorkerShares, next.nexusWorkerShares) && !this.sharesAllowed(next.nexusWorkerShares)) {
       return { status: 422 };
     }
     if (this.takesAway(next)) return { status: 422, code: "in_use" };
 
-    // Every setting, also the empty ones.
-    const all = (s: proto.RuntimeSettings) =>
-      toJson(proto.RuntimeSettingsSchema, s, { alwaysEmitImplicit: true, useProtoFieldName: true }) as JsonObject;
-    const [was, will] = [all(old), all(next)];
     const nexusChanges = proto.RuntimeSettingsSchema.fields
       .filter((f) => f.number > 3)
       .map((f) => ({ setting: f.name, from: was[f.name]!, to: will[f.name]! }))
@@ -412,12 +636,14 @@ describe("flow runtime settings", () => {
   it.each(vectors.sequences)("sequence $id", ({ steps }) => {
     const server = new Server();
     const schema = proto.GetRuntimeSettingsResponseSchema;
+    const trustedSchema = proto.GetTrustedNexusOriginsResponseSchema;
     for (const step of steps) {
       const before = server.get();
+      const beforeTrusted = server.getTrusted();
       let audit: Audit | undefined;
       switch (step.do) {
         case "start":
-          expect(server.start(step.flags!, step.without_nexus ?? false, step.reload_error ?? "")).toBe(step.ok);
+          expect(server.start(step)).toBe(step.ok);
           break;
         case "patch": {
           const done = server.patch(step.body!, step.late ?? false, step.reload_error ?? "");
@@ -428,6 +654,30 @@ describe("flow runtime settings", () => {
           if (done.status !== 200) expect(equals(schema, before, server.get())).toBe(true);
           break;
         }
+        case "trust": {
+          const done = server.patchTrusted(step.body!);
+          audit = done.audit;
+          expect(done.status).toBe(step.status);
+          expect(step.code).toBe(done.code);
+          expect(step.origins !== undefined).toBe(done.status === 200);
+          if (done.status !== 200) {
+            expect(equals(schema, before, server.get())).toBe(true);
+            expect(equals(trustedSchema, beforeTrusted, server.getTrusted())).toBe(true);
+          }
+          break;
+        }
+        case "contact":
+          expect(server.contact(step)).toEqual(step.sends);
+          break;
+        case "replay":
+          expect(server.replay()).toEqual(step.asks);
+          break;
+        case "admit":
+          expect(server.admit(step)).toBe(step.ok);
+          break;
+        case "launch":
+          expect(server.mayLaunch(step.instance!)).toBe(step.ok);
+          break;
         case "reload":
           server.reload(step.reload_error ?? "");
           break;
@@ -473,14 +723,18 @@ describe("flow runtime settings", () => {
         checkSnapshot(step.answer);
         expect(proto.toWireJson(schema, server.get())).toEqual(step.answer);
       }
+      if (step.origins !== undefined) {
+        expect(proto.toWireJson(trustedSchema, server.getTrusted())).toEqual(step.origins);
+        check(trustedSchema, step.origins);
+      }
       if (step.running) expect(server.running).toEqual(step.running);
       if (step.started) expect(server.started).toEqual(step.started);
     }
   });
 
   const emptyServer = () => {
-    const server = new Server();
-    expect(server.start({}, false, "")).toBe(true);
+    const server = new Server(true);
+    expect(server.start({ flags: {} })).toBe(true);
     return server;
   };
 
@@ -508,6 +762,12 @@ describe("flow runtime settings", () => {
     const all = [...names(proto.GetRuntimeSettingsResponseSchema), ...names(proto.PatchRuntimeSettingsRequestSchema)];
     const suspect = /secret|token|password|credential|key|cert|file|path/;
     expect(new Set(all.filter((n) => suspect.test(n)))).toEqual(new Set(["advertise_notification_path"]));
+    // This says which kind of credential, as an enum, and nothing more about it.
+    expect(proto.TrustedNexusOriginSchema.fields.map((f) => [f.name, f.fieldKind])).toEqual([
+      ["url", "scalar"],
+      ["credential", "enum"],
+      ["purpose", "enum"],
+    ]);
     expect(proto.NexusWebhookSubscriptionSchema.fields.map((f) => f.name)).toEqual(["subscription_id"]);
   });
 
@@ -571,6 +831,15 @@ describe("flow runtime settings", () => {
     expect(["person", "service"]).toContain(caller);
     const allowed = need.every((right) => rules.some((r) => gives(r, right)));
     expect(allowed ? 200 : 403).toBe(status);
+  });
+
+  it.each(vectors.origin_access)("origin access $id", ({ method, rules, status }) => {
+    // Any one of these is enough.
+    const need = ({ GET: ["settings:read", "policy:super_admin"], PATCH: ["policy:super_admin"] } as Record<string, string[]>)[
+      method
+    ]!;
+    expect(need).toBeDefined();
+    expect(need.some((right) => rules.some((r) => gives(r, right))) ? 200 : 403).toBe(status);
   });
 
   it.each(vectors.grants)("grant $id", ({ caller_capabilities, before, after, status }) => {

@@ -74,23 +74,24 @@ export type RuntimeSettings = Message<"workfort.flow.v1.RuntimeSettings"> & {
   nexusWorkerShares: string[];
 
   /**
-   * Nexus nodes that Flow starts workers on; see "Nexus destinations" above. Each
-   * once. Empty: Flow starts none on Nexus.
+   * Nexus nodes that Flow starts workers on, each approved for workers; see "Nexus
+   * destinations" above. Each once. Empty: Flow starts none on Nexus.
    *
    * @generated from field: repeated string nexus_urls = 7;
    */
   nexusUrls: string[];
 
   /**
-   * The Nexus that takes the jobs of every project; see "Nexus destinations"
-   * above. Empty: there is no default.
+   * The Nexus that takes the jobs of every project, approved for jobs; see "Nexus
+   * destinations" above. Empty: there is no default.
    *
    * @generated from field: string default_nexus_jobs_url = 8;
    */
   defaultNexusJobsUrl: string;
 
   /**
-   * Further Nexus servers for the jobs of some projects or instances only.
+   * Further Nexus servers, approved for jobs, for the jobs of some projects or
+   * instances only.
    *
    * @generated from field: repeated workfort.flow.v1.NexusJobDestination scoped_nexus_jobs_urls = 9;
    */

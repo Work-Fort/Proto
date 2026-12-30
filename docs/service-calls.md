@@ -363,6 +363,7 @@ exists here and at least one side still uses a hand-written struct.
 | Flow → Hive | model issues, team directory | `ListModelIssuesResponse`, `TeamDirectory` | Defined; Flow still decodes by hand |
 | Clients → Hive | the caller's device grants (`GET /v1/me/devices/grants`), environment of runtimes (`/v1/runtime-env...`), default keepers (`/v1/settings/keepers`) | `user_settings_api.proto`, `runtime_env.proto`, `keeper_settings.proto` | Defined; new here |
 | Clients → Flow | runtime settings (`GET` and `PATCH /v1/settings/runtime`); see [Runtime settings of Flow](#runtime-settings-of-flow) | `flow/v1/runtime_settings.proto` | Defined; new here |
+| Clients → Flow | Nexus servers trusted with credentials (`GET` and `PATCH /v1/settings/nexus-origins`); see [Runtime settings of Flow](#runtime-settings-of-flow) | `flow/v1/nexus_origins.proto` | Defined; new here |
 | Flow → Hive | runtime images | `runtime_image.proto` | Typed |
 | Flow → Nexus | VMs, drives, heartbeat, webhook replay | `nexus/v1/vm_api.proto` | Defined |
 | Flow, Hive → Nexus | node status (`GET /v1/node/status`), before a create with `device_classes` | `NodeStatus.supports_vm_device_classes` (`nexus/v1/node_api.proto`) | Defined; not called yet. Nexus binds the route as a typed service call when the first service uses it |
@@ -919,15 +920,23 @@ For workers and jobs on Nexus:
 
 - **Imported once.** A Flow that was seeded before these settings existed stores their flags
   at the first start that knows them, as the next revision, with a durable mark of their own.
-  After that an empty value stays empty.
+  Without URLs in the flags it takes the servers of an explicit `--nexus-config-dir`. After
+  that an empty value stays empty, and servers are never looked up again. One bad value stops
+  that start and stores nothing.
 - **Presence of lists.** Each list has a message of its own in a `PATCH`. Left out, the list
   is unchanged; present, it is replaced as a whole, and `{}` clears it. `""` clears a string.
   So a client that knows only the first settings leaves these as they are.
 - **Trusted Nexus destinations.** Every Nexus URL (`nexus_urls`, `default_nexus_jobs_url`,
   `scoped_nexus_jobs_urls[].url`) is an explicit trusted `http` or `https` origin. Flow
-  refuses (`422`) userinfo, a path, a query or a fragment, and follows no redirect to another
-  origin. It sends its Nexus credentials only to the origins in these settings, so
-  `settings:write` is the right to say where they go.
+  refuses (`422`) userinfo, a path, a query, a fragment or a host that is neither a valid name
+  nor a real IP address, and follows no redirect to another origin.
+- **Only `policy:super_admin` trusts a server.** It approves an origin for one credential and
+  one purpose (workers, jobs or webhook replays) with `PATCH /v1/settings/nexus-origins`; the
+  rules are in [`nexus_origins.proto`](../proto/workfort/flow/v1/nexus_origins.proto).
+  `settings:write` only chooses among approved servers, else `422` (`untrusted_origin`). Flow
+  checks before every use, also for a credential it falls back to and for replays, and sends
+  nothing if one of the credentials isn't approved. The first approvals come once from the
+  operator's configuration; no flag adds one later.
 - **No secrets or host paths.** Neither the settings, the answers, the audit events nor
   `apply_error` have secrets, tokens or paths on the host, and a `422` never repeats the
   refused value. Webhook secrets, the jobs token and TLS files stay in the operator's files
@@ -938,13 +947,16 @@ For workers and jobs on Nexus:
   `ins_...` IDs in its `scopes`, of which it needs at least one. Reordering never widens
   access.
 - **Worker resources stay authoritative.** `nexus_worker_shares` assigns nothing. Flow checks
-  the shares that workers would really get, after the overrides of instances and routing,
-  against the owners in `/v1/worker-resources`, in the `PATCH` (`422`) and at every start of a
-  worker.
+  the shares that workers would really get, after the overrides of instances and routing
+  (also `--nexus-routing-shares`), against the owners in `/v1/worker-resources`, in the
+  `PATCH` (`422`), when they change and at every start of a worker. For `<parent>/<folder>` the
+  records with that name and with `<parent>/*` count, and an owner in either is enough; one for
+  the bare parent doesn't count. A record without owners allows nobody.
 - **Pinned runs and references.** Runs and Nexus jobs stay with the node URL and the webhook
   subscription they started with, also while Flow reconciles. Flow refuses (`422`, `in_use`)
-  to remove a URL, a scope or a subscription that an active run or the config of an instance
-  still refers to, even if another URL remains.
+  to remove a URL, a scope, a subscription or an approval that an active run or the config of
+  an instance still refers to, even if another URL remains. That check is serialized with new
+  runs, jobs and configs, so neither can overtake the other.
 - **Local workers.** `--worker-runtime=local` needs none of these settings, and changing them
   never switches the runtime or touches local workers.
 
@@ -1187,8 +1199,8 @@ Every registered route, read from the source on 2026-12-24: combine b8279bf, flo
 b448145, hive 315d49a, nexus 267bcbc, pylon 76b6938, sharkfin d7fc007. Other
 services' calls and the calls of web UIs and CLIs are listed together. Flow's
 `/v1/items/{id}/jobs` routes, its rule-run retry route, `/v1/instances/{id}/events`,
-`/v1/instances/{id}/peer-intake...` and `/v1/instances/{id}/peer-intakes...`, `/v1/settings/runtime` and
-its mobile push routes (`/v1/push/sender-info`, `/v1/me/push-registrations...`, `/v1/me/notifications`),
+`/v1/instances/{id}/peer-intake...` and `/v1/instances/{id}/peer-intakes...`, `/v1/settings/runtime`,
+`/v1/settings/nexus-origins` and its mobile push routes (`/v1/push/sender-info`, `/v1/me/push-registrations...`, `/v1/me/notifications`),
 Sharkfin's `/api/v1/custom-media`, `/api/v1/admin/custom-media`, `/api/v1/admin/external-identities/deactivate` and `.../reactions/custom/{custom_emoji_id}` routes and its `/api/v1/attachments/{id}/check-access` route,
 the `/v1/storage/usage` route of Flow, Nexus, Combine and Sharkfin,
 Sharkfin's `/api/v1/storage/attachments...` and `/api/v1/admin/storage/retention` routes,
@@ -1379,6 +1391,8 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/v1/schedules/{id}` | `Schedule` |
 | PATCH | `/v1/schedules/{id}` | `ScheduleRequest` → `Schedule` |
 | DELETE | `/v1/schedules/{id}` | None: no JSON body |
+| GET | `/v1/settings/nexus-origins` | `GetTrustedNexusOriginsResponse` |
+| PATCH | `/v1/settings/nexus-origins` | `PatchTrustedNexusOriginsRequest` → `GetTrustedNexusOriginsResponse`, or `Problem` (409, 422) |
 | GET | `/v1/settings/runtime` | `GetRuntimeSettingsResponse` |
 | PATCH | `/v1/settings/runtime` | `PatchRuntimeSettingsRequest` → `GetRuntimeSettingsResponse`, or `Problem` (409, 422) |
 | GET | `/v1/storage/usage` | `StorageUsage` |
