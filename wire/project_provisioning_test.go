@@ -237,12 +237,15 @@ func TestProvisioningEnums(t *testing.T) {
 }
 
 // TestProvisioningSecrets checks that the only secrets are the known inputs, that
-// they are marked, and that no answer and nothing in Flow has one.
+// they are marked, and that nothing in Flow and only one answer has one: the first
+// answer of a keyed VM create that asked for an exec token. That a replay leaves it
+// out is checked in TestExecTokenReplays.
 func TestProvisioningSecrets(t *testing.T) {
 	want := []string{
 		"workfort.combine.v1.CreateForgeGrantRequest.token",
 		"workfort.combine.v1.CreateImportSourceRequest.token",
 		"workfort.hive.v1.SignAgentEnrollmentCSRRequest.enrollment_token",
+		"workfort.nexus.v1.CreateVmResponse.exec_token",
 		"workfort.nexus.v1.EnrollDriveCredentialRequest.enrollment_token",
 	}
 	var got []string

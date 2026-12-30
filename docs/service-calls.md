@@ -456,6 +456,7 @@ exists here and at least one side still uses a hand-written struct.
 | Hive → Flow | lease of a worker attempt, before a certificate is signed (`GET /v1/worker-attempts/{attempt_id}/lease`) | `WorkerAttemptLease` (`flow/v1/worker_lease.proto`) | Defined; new here |
 | Clients → Hive | whether an agent is in the worker pool (`/v1/agents/{agent_id}/worker-pool-eligibility`) | `WorkerPoolEligibility` (`hive/v1/worker_enrollment.proto`) | Defined; new here |
 | Clients → Nexus | run a command in a VM with binary stdin, stdout and stderr (`GET /v1/vms/{id}/exec/stream`, WebSocket); see [Exec stream in Nexus](#exec-stream-in-nexus) | `ExecStreamClientMessage`, `ExecStreamServerMessage` (`nexus/v1/vm_api.proto`) | Defined; new here |
+| Flow and other clients → Nexus | exec tokens for one VM: mint with a keyed create or `POST /v1/vms/{id}/exec-tokens`, revoke one or all (`DELETE`); see [Exec tokens in Nexus](#exec-tokens-in-nexus) | `CreateExecTokenRequest`, `ExecTokenGrant` (`nexus/v1/vm_api.proto`), `CreateVmResponse.exec_token` (`nexus/v1/keyed_create_api.proto`) | Defined; new here |
 | Scope → Nexus | remote devices: list, lend (`POST /v1/remote-devices/{id}/lease`), extend (`PATCH`, new) | `RemoteDeviceList`, `LeaseRemoteDeviceRequest`, `ExtendRemoteDeviceLeaseRequest`, `RemoteDeviceLease` (`nexus/v1/vm_api.proto`) | Defined |
 | Scope ↔ Nexus | `GET /v1/remote-devices/connect` WebSocket control frames | `RegisterRemoteDevicesFrame`, `RemoteDevicesRegisteredFrame`, `RemoteDeviceLeaseUpdatedFrame`, `RemoteDeviceStreamOpenFrame`, `RemoteDeviceStreamReadyFrame`, `RemoteDeviceStreamCloseFrame`, `RemoteDeviceTunnelErrorFrame` (`nexus/v1/remote_device_tunnel.proto`) | Defined; an ended lease is `"lease": null` today and left out by the wire helpers |
 | Nexus ↔ Nexus (nodes of one cluster) | remote devices of another node: local query, lease, attach to a VM or job that is being created, VM resolution, bridges, lease confirmation (reserved or committed) and end, stream handshake; ownership of devices, recorded by quorum: claim, renew, release, lease projection, cutover coverage (`/v1/peer/remote-devices/...`) | `nexus/v1/remote_device_peer.proto` | Defined; new here |
@@ -669,7 +670,8 @@ bytes in both directions. The rules are in
 
 - **The POST calls don't change.** `POST /v1/vms/{id}/exec` and `POST /v1/vms/{id}/exec/stream`
   (server-sent events with text) stay as they are.
-- **`vm:exec` on this VM, before the upgrade.** The right to read the VM or its console isn't
+- **`vm:exec` on this VM, before the upgrade,** by the caller's own rights or by an
+  [exec token](#exec-tokens-in-nexus) of the VM. The right to read the VM or its console isn't
   enough, and browser origins that Nexus doesn't trust are refused.
 - **One Protobuf message per WebSocket binary message,** in the binary encoding, so the JSON
   wire helpers don't apply. WebSocket may split a message into frames; the reader puts them
@@ -712,6 +714,66 @@ bytes in both directions. The rules are in
 - **Error codes:** `invalid_argument`, `not_found`, `failed_precondition`,
   `input_limit_exceeded`, `message_too_large`, `protocol_error` and `internal`. A reader treats
   any other code as `internal`, never as success.
+
+### Exec tokens in Nexus
+
+An exec token is a short-lived credential that allows exec in one VM and nothing else. The rules
+are in [`vm_api.proto`](../proto/workfort/nexus/v1/vm_api.proto), "Exec tokens", and
+[`keyed_create_api.proto`](../proto/workfort/nexus/v1/keyed_create_api.proto), "Exec token", with
+cases in [`nexus_exec_tokens.json`](../contract-tests/nexus_exec_tokens.json):
+
+| Call | Body | Answer |
+|---|---|---|
+| `POST /v1/keyed/vms` | `CreateVmRequest` with `exec_token`, optional `exec_token_ttl_sec` | 201 `CreateVmResponse`, with `exec_token` only the first time |
+| `POST /v1/vms/{id}/exec-tokens` | `CreateExecTokenRequest` | 201 `ExecTokenGrant` |
+| `DELETE /v1/vms/{id}/exec-tokens/{token_id}` | none | 204, revokes one |
+| `DELETE /v1/vms/{id}/exec-tokens` | none | 204, revokes all of the VM |
+
+- **`{id}` is the immutable VM ID** on the `exec-tokens` routes, never a name.
+- **An unkeyed create mints nothing.** `POST /v1/vms` still answers a bare `Vm`, which never has a
+  token, and refuses `exec_token` and `exec_token_ttl_sec` with 400. Its caller mints with the ID
+  of the new VM.
+- **A replay has no token.** A replay of a keyed create is a 201 too, with the same VM and revision,
+  and never mints again. `exec_token` and the presence and value of `exec_token_ttl_sec` are part of
+  the stored request, so a replay that differs in them is an `IDEMPOTENCY_CONFLICT`. The token is
+  never part of it.
+- **No token, no exec.** A caller that asked for a token and got none, from a replay or an older
+  Nexus, never uses other rights instead, such as those of the runner it is in. After a lost answer
+  it revokes all tokens of the VM and mints a new one.
+- **TTL.** A TTL that is present must be greater than 0, and `exec_token_ttl_sec` needs `exec_token`
+  true; otherwise 400. The fields are `optional int32`, so a 0 stays different from an absent one.
+  Absent means up to the VM's deadline, or the default in Nexus's database for a VM without a limit.
+- **The lifetime starts at the mint,** also before the VM's first start, and no token outlives the
+  VM's deadline: a longer TTL is cut, and `expires_at` says what applies. For a running VM the
+  deadline is the start of this run plus the effective `max_duration_sec`; if it has passed, the mint
+  is a 409. For a VM that isn't running it is the mint plus the effective `max_duration_sec`, and
+  the start doesn't move `expires_at`.
+- **Only the creator mints.** It must be the authenticated creator of the VM, have `vm:launch` and
+  `vm:exec` with a scope that covers the VM and its present owner, and not be the identity that runs
+  in the VM (`runs_as`). `vm:launch` alone can't delegate `vm:exec`. Another launcher with the same
+  owner or project isn't the creator and is refused. A create checks its caller the same way before
+  any side effect, so a refused one makes no VM.
+- **Only the creator revokes,** one or all, under the same rules but without `vm:exec`: it may still
+  revoke after it lost that right, as long as it has `vm:launch` for the VM. Revoking is idempotent.
+  Revoking all is serialized with minting and ends every token minted before.
+- **Only the three exec routes** of exactly that VM: `POST /v1/vms/{id}/exec`,
+  `POST /v1/vms/{id}/exec/stream` and `GET /v1/vms/{id}/exec/stream`. No heartbeat, console, MCP or
+  token management, and no reading, stopping or deleting of the VM.
+- **`Authorization: Bearer <token>` only,** also in the WebSocket upgrade request, never in a URL. The
+  prefix `nxe_` is reserved for exec tokens, and Nexus looks for it before any other way to
+  authenticate.
+- **401 or 403, before the upgrade.** 401: the token is unknown, malformed, expired, revoked or has
+  ended. 403: it is valid, but for another VM or another call. Nexus never falls back to other rights
+  of the caller, the connection or the forwarding node, and a peer that gets a forwarded call applies
+  the same limits. Repeating a refused call with the same token doesn't help.
+- **One run of the VM.** A token ends for good when it expires or is revoked, when the VM is deleted
+  or gets another owner, and when the VM's process exits: a stop, or a crash, also when the VM then
+  restarts automatically. A restart of only the daemon keeps a valid token if the same run survived
+  it. Every node refuses an ended token, its open exec streams are closed, and no restart brings it
+  back.
+- **Secret.** Nexus stores only a hash. The token is in the answer that minted it, never in
+  `GET /v1/vms`, `GET /v1/vms/{id}`, a replay, a log or an audit payload. Nexus accepts only tokens it
+  minted itself, never a credential of another service.
 
 ### Message search in Sharkfin
 
@@ -1483,7 +1545,7 @@ its `/api/v1/me/wake-channels...` and `/api/v1/channels/{channel}/wake-agents...
 its `/api/v1/channels/{channel}/messages/{seq}/references` route, its `.../card-function-calls` and `/api/v1/card-function-calls/{call_id}/respond` routes,
 the `.../policy/setup-grants/...` routes of Flow, Hive, Combine and Sharkfin,
 Hive's `/v1/directory/teams/history-checkpoint`, `/v1/authz/invalidations/stream`, `/v1/documents/{id}/attachments`, `/v1/me/devices/grants`, `/v1/runtime-env...` and `/v1/settings/keepers` routes, Pylon's `/api/shared-ui/...` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`,
-`GET /v1/vms/{id}/exec/stream`, `/v1/config/exec` and the `/v1/peer/remote-devices/...` and `/v1/delegated/jobs/{id}/...` routes, are newer: their types were added here first.
+`GET /v1/vms/{id}/exec/stream`, `/v1/vms/{id}/exec-tokens...`, `/v1/config/exec` and the `/v1/peer/remote-devices/...` and `/v1/delegated/jobs/{id}/...` routes, are newer: their types were added here first.
 
 `A` → `B` is the request and the answer; a single type is the only JSON body. "Typed"
 only means that the type exists here, not that the service uses it. Query parameters
@@ -1495,11 +1557,11 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | --- | --- | --- | --- | --- |
 | Flow | 182 | 152 | 30 | 0 |
 | Hive | 219 | 186 | 33 | 0 |
-| Nexus | 269 | 214 | 55 | 0 |
+| Nexus | 272 | 215 | 57 | 0 |
 | Combine | 145 | 132 | 13 | 0 |
 | Sharkfin | 140 | 114 | 26 | 0 |
 | Pylon | 61 | 47 | 14 | 0 |
-| **All** | 1016 | 845 | 171 | 0 |
+| **All** | 1019 | 846 | 173 | 0 |
 
 ### Flow
 
@@ -2224,6 +2286,9 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | POST | `/v1/vms/{id}/exec` | `ExecVmRequest` → `ExecVmResponse` |
 | GET | `/v1/vms/{id}/exec/stream` | `ExecStreamClientMessage`, `ExecStreamServerMessage` (WebSocket binary messages, Protobuf binary encoding) |
 | POST | `/v1/vms/{id}/exec/stream` | None: not JSON: logs, files, archives, streams, web assets |
+| POST | `/v1/vms/{id}/exec-tokens` | `CreateExecTokenRequest` → `ExecTokenGrant` |
+| DELETE | `/v1/vms/{id}/exec-tokens` | None: no JSON body |
+| DELETE | `/v1/vms/{id}/exec-tokens/{token_id}` | None: no JSON body |
 | POST | `/v1/vms/{id}/export` | None: not JSON: logs, files, archives, streams, web assets |
 | PUT | `/v1/vms/{id}/health-check` | `SetVmHealthCheckRequest` → `Vm` |
 | POST | `/v1/vms/{id}/heartbeat` | `VmHeartbeat` |

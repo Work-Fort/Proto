@@ -78,6 +78,15 @@ message CreateVmRequest {
   // it only to a node whose own NodeStatus.supports_vm_device_classes is true
   // (node_api.proto), and never send the create again without it.
   repeated string device_classes = 39;
+  // Mint an exec token for the new VM, returned once in
+  // CreateVmResponse.exec_token; see "Exec tokens" below. Only on POST
+  // /v1/keyed/vms: POST /v1/vms refuses it with 400, since its answer is a bare Vm.
+  // Needs vm:launch and vm:exec, checked before anything is created.
+  bool exec_token = 40;
+  // Lifetime of that token in seconds, as CreateExecTokenRequest.ttl_sec. Refused
+  // with 400 when present without exec_token true, when present and not greater
+  // than 0, and on POST /v1/vms.
+  optional int32 exec_token_ttl_sec = 41;
 }
 
 // VmDns is a VM's DNS configuration.
@@ -159,7 +168,8 @@ message VmHealth {
   string last_error = 6;
 }
 
-// Vm is the answer of POST /v1/vms and GET /v1/vms/{id}.
+// Vm is the answer of POST /v1/vms and GET /v1/vms/{id}. It never has an exec
+// token or anything about one.
 message Vm {
   string id = 1;
   string node_id = 2;
@@ -315,8 +325,9 @@ message ExecVmResponse {
 // /v1/vms/{id}/exec (ExecVmRequest) and POST /v1/vms/{id}/exec/stream
 // (server-sent events with text) are other calls and stay as they are.
 //
-// Before the upgrade, Nexus checks that the caller has vm:exec on this VM; the
-// right to read the VM or its console isn't enough. It refuses browser origins
+// Before the upgrade, Nexus checks that the caller has vm:exec on this VM, by its
+// own rights or by an exec token of this VM ("Exec tokens" below); the right to
+// read the VM or its console isn't enough. It refuses browser origins
 // that it doesn't trust. A refusal before the upgrade is an HTTP error.
 //
 // Framing: each WebSocket binary message is exactly one Protobuf message in the
@@ -436,6 +447,96 @@ message ExecStreamError {
   string code = 1;
   // For people; programs use code.
   string message = 2;
+}
+
+// Exec tokens: short-lived credentials that allow exec in one VM and nothing else.
+//
+//   POST   /v1/vms/{id}/exec-tokens
+//          CreateExecTokenRequest -> ExecTokenGrant (201)
+//   DELETE /v1/vms/{id}/exec-tokens/{token_id}   revokes one (204, no body)
+//   DELETE /v1/vms/{id}/exec-tokens              revokes all of the VM (204, no body)
+//
+// {id} is the immutable VM ID on these routes, never a name. POST /v1/keyed/vms can
+// also mint a token while it creates the VM (keyed_create_api.proto). POST /v1/vms
+// can't: it refuses CreateVmRequest.exec_token and exec_token_ttl_sec, and its
+// caller uses the POST above with the ID of the new VM.
+//
+// What a token allows: vm:exec, for exactly the VM ID it was minted for, on
+//   POST /v1/vms/{id}/exec
+//   POST /v1/vms/{id}/exec/stream
+//   GET  /v1/vms/{id}/exec/stream
+// also when a node forwards the call to the peer that has the VM. Nothing else: no
+// other VM, no heartbeat, console or MCP, no minting or revoking of tokens, and no
+// reading, stopping or deleting of the VM.
+//
+// How it is sent: only as "Authorization: Bearer <token>", also in the WebSocket
+// upgrade request. Never in a URL: Nexus doesn't read a token from there. Every
+// token starts with "nxe_", which is reserved for exec tokens. Nexus looks for that
+// prefix before any other way to authenticate, and then decides by the token alone:
+//   401  the token is unknown, malformed, expired, revoked or has ended
+//   403  the token is valid, but for another VM or for none of the calls above
+// Both come before the upgrade and before anything runs. There is no fallback to
+// other rights of the caller, of the connection or of the node that forwards the
+// call. A node that forwards it passes on that the call was made with this exec
+// token, so the peer applies the same limits.
+//
+// Who may mint: the authenticated creator of the VM, and nobody else, also not
+// another caller with vm:launch and vm:exec for the same owner or project. It needs
+// both vm:launch and vm:exec with a scope that covers this VM and its present owner,
+// and it must not be the identity that runs in the VM (runs_as). vm:launch alone
+// can't delegate vm:exec. A keyed create checks the same before any side effect,
+// with the caller as the creator: a refused create makes no VM.
+//
+// Who may revoke, one or all: the same creator under the same rules, but without
+// vm:exec. So a creator that lost vm:exec can still revoke while it has vm:launch
+// for the VM.
+//
+// Lifetime: it starts when the token is minted, also when the VM hasn't started yet.
+// A token never outlives the VM's deadline, and a longer ttl_sec is cut to it:
+//   - running VM: the start of this run plus the effective max_duration_sec. If that
+//     has already passed, the mint is refused with 409 and there is no token.
+//   - VM that isn't running: the time of the mint plus the effective
+//     max_duration_sec. The start doesn't move expires_at.
+// The effective max_duration_sec is Vm.max_duration_sec, after the policy's limits.
+// expires_at never changes; minting again gives another token under the same rules.
+//
+// End: a token is for one run of the VM, the present one or, if the VM isn't
+// running, the next. It ends for good when it expires or is revoked, when the VM is
+// deleted or gets another owner, and when the VM's process exits for any reason: a
+// stop, or a crash, also when the VM is then restarted automatically. A restart of
+// only the daemon keeps a valid token if the same run survived it, and otherwise
+// ends it. Nexus refuses an ended token on every node of the cluster and closes the
+// exec streams that were opened with it. No restart brings one back.
+//
+// Revoking is idempotent: a token that has ended, or that the VM never had, is a 204
+// too, and a token of another VM is left alone. Revoking all is serialized with
+// minting: it ends every token minted before it. So a caller that lost the answer
+// of a mint, and with it the token's ID, revokes all and mints again.
+//
+// Secrecy: Nexus stores only a hash. The token is in the answer that minted it and
+// nowhere else: not in GET /v1/vms, GET /v1/vms/{id}, a replay, a log or an audit
+// payload. Nexus accepts only tokens that it minted itself, never a credential that
+// another service issued for this.
+
+// CreateExecTokenRequest is the body of POST /v1/vms/{id}/exec-tokens. Each call
+// mints another token; the ones before it stay valid.
+message CreateExecTokenRequest {
+  // Lifetime in seconds. Present and not greater than 0 is refused with 400. Absent
+  // means up to the VM's deadline ("Lifetime" above), or for a VM without a limit
+  // the default that Nexus has in its database.
+  optional int32 ttl_sec = 1;
+}
+
+// ExecTokenGrant is a new exec token. It is the only answer that has the token.
+message ExecTokenGrant {
+  // ID of the token, to revoke it. Not a secret.
+  string id = 1;
+  // The immutable ID of the only VM it is for.
+  string vm_id = 2;
+  // SECRET: the token. Starts with "nxe_". Never log or store it.
+  string token = 3 [debug_redact = true];
+  // RFC 3339, UTC. Always present, and never moved.
+  string expires_at = 4;
 }
 
 // SetVmImageRequest is the body of PUT /v1/vms/{id}/image.

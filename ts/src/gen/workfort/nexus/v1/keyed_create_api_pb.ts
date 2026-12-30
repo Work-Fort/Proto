@@ -4,7 +4,7 @@
 
 import type { GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
-import type { Drive, Vm } from "./vm_api_pb.js";
+import type { Drive, ExecTokenGrant, Vm } from "./vm_api_pb.js";
 import { file_workfort_nexus_v1_vm_api } from "./vm_api_pb.js";
 import type { Message } from "@bufbuild/protobuf";
 
@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/nexus/v1/keyed_create_api.proto.
  */
 export const file_workfort_nexus_v1_keyed_create_api: GenFile = /*@__PURE__*/
-  fileDesc("Cih3b3JrZm9ydC9uZXh1cy92MS9rZXllZF9jcmVhdGVfYXBpLnByb3RvEhF3b3JrZm9ydC5uZXh1cy52MSJQChNDcmVhdGVEcml2ZVJlc3BvbnNlEicKBWRyaXZlGAEgASgLMhgud29ya2ZvcnQubmV4dXMudjEuRHJpdmUSEAoIcmV2aXNpb24YAiABKAMiRwoQQ3JlYXRlVm1SZXNwb25zZRIhCgJ2bRgBIAEoCzIVLndvcmtmb3J0Lm5leHVzLnYxLlZtEhAKCHJldmlzaW9uGAIgASgDIocBCh1Db25kaXRpb25hbERlbGV0ZURyaXZlUmVxdWVzdBIXCg9pZGVtcG90ZW5jeV9rZXkYASABKAkSEAoIZHJpdmVfaWQYAiABKAkSIAoYZXhwZWN0ZWRfaWRlbXBvdGVuY3lfa2V5GAMgASgJEhkKEWV4cGVjdGVkX3JldmlzaW9uGAQgASgDIksKHkNvbmRpdGlvbmFsRGVsZXRlRHJpdmVSZXNwb25zZRIQCghkcml2ZV9pZBgBIAEoCRIXCg9hbHJlYWR5X3JlbW92ZWQYAiABKAgigQEKGkNvbmRpdGlvbmFsRGVsZXRlVm1SZXF1ZXN0EhcKD2lkZW1wb3RlbmN5X2tleRgBIAEoCRINCgV2bV9pZBgCIAEoCRIgChhleHBlY3RlZF9pZGVtcG90ZW5jeV9rZXkYAyABKAkSGQoRZXhwZWN0ZWRfcmV2aXNpb24YBCABKAMiRQobQ29uZGl0aW9uYWxEZWxldGVWbVJlc3BvbnNlEg0KBXZtX2lkGAEgASgJEhcKD2FscmVhZHlfcmVtb3ZlZBgCIAEoCEI9WjtnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvbmV4dXMvdjE7bmV4dXN2MWIGcHJvdG8z", [file_workfort_nexus_v1_vm_api]);
+  fileDesc("Cih3b3JrZm9ydC9uZXh1cy92MS9rZXllZF9jcmVhdGVfYXBpLnByb3RvEhF3b3JrZm9ydC5uZXh1cy52MSJQChNDcmVhdGVEcml2ZVJlc3BvbnNlEicKBWRyaXZlGAEgASgLMhgud29ya2ZvcnQubmV4dXMudjEuRHJpdmUSEAoIcmV2aXNpb24YAiABKAMigwEKEENyZWF0ZVZtUmVzcG9uc2USIQoCdm0YASABKAsyFS53b3JrZm9ydC5uZXh1cy52MS5WbRIQCghyZXZpc2lvbhgCIAEoAxI6CgpleGVjX3Rva2VuGAMgASgLMiEud29ya2ZvcnQubmV4dXMudjEuRXhlY1Rva2VuR3JhbnRCA4ABASKHAQodQ29uZGl0aW9uYWxEZWxldGVEcml2ZVJlcXVlc3QSFwoPaWRlbXBvdGVuY3lfa2V5GAEgASgJEhAKCGRyaXZlX2lkGAIgASgJEiAKGGV4cGVjdGVkX2lkZW1wb3RlbmN5X2tleRgDIAEoCRIZChFleHBlY3RlZF9yZXZpc2lvbhgEIAEoAyJLCh5Db25kaXRpb25hbERlbGV0ZURyaXZlUmVzcG9uc2USEAoIZHJpdmVfaWQYASABKAkSFwoPYWxyZWFkeV9yZW1vdmVkGAIgASgIIoEBChpDb25kaXRpb25hbERlbGV0ZVZtUmVxdWVzdBIXCg9pZGVtcG90ZW5jeV9rZXkYASABKAkSDQoFdm1faWQYAiABKAkSIAoYZXhwZWN0ZWRfaWRlbXBvdGVuY3lfa2V5GAMgASgJEhkKEWV4cGVjdGVkX3JldmlzaW9uGAQgASgDIkUKG0NvbmRpdGlvbmFsRGVsZXRlVm1SZXNwb25zZRINCgV2bV9pZBgBIAEoCRIXCg9hbHJlYWR5X3JlbW92ZWQYAiABKAhCPVo7Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L25leHVzL3YxO25leHVzdjFiBnByb3RvMw", [file_workfort_nexus_v1_vm_api]);
 
 /**
  * CreateDriveResponse is the answer of POST /v1/keyed/drives.
@@ -57,6 +57,14 @@ export type CreateVmResponse = Message<"workfort.nexus.v1.CreateVmResponse"> & {
    * @generated from field: int64 revision = 2;
    */
   revision: bigint;
+
+  /**
+   * Only in the first answer to a request with CreateVmRequest.exec_token; absent in
+   * every replay. Has a SECRET: never log or store it.
+   *
+   * @generated from field: workfort.nexus.v1.ExecTokenGrant exec_token = 3;
+   */
+  execToken?: ExecTokenGrant | undefined;
 };
 
 /**

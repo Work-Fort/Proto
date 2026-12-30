@@ -80,7 +80,10 @@ type CreateVmResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Vm    *Vm                    `protobuf:"bytes,1,opt,name=vm,proto3" json:"vm,omitempty"`
 	// Revision from the creation, also in a replay. A JSON string in ProtoJSON.
-	Revision      int64 `protobuf:"varint,2,opt,name=revision,proto3" json:"revision,omitempty"`
+	Revision int64 `protobuf:"varint,2,opt,name=revision,proto3" json:"revision,omitempty"`
+	// Only in the first answer to a request with CreateVmRequest.exec_token; absent in
+	// every replay. Has a SECRET: never log or store it.
+	ExecToken     *ExecTokenGrant `protobuf:"bytes,3,opt,name=exec_token,json=execToken,proto3" json:"exec_token,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -127,6 +130,13 @@ func (x *CreateVmResponse) GetRevision() int64 {
 		return x.Revision
 	}
 	return 0
+}
+
+func (x *CreateVmResponse) GetExecToken() *ExecTokenGrant {
+	if x != nil {
+		return x.ExecToken
+	}
+	return nil
 }
 
 // ConditionalDeleteDriveRequest removes a drive if it was never used or changed.
@@ -396,10 +406,12 @@ const file_workfort_nexus_v1_keyed_create_api_proto_rawDesc = "" +
 	"(workfort/nexus/v1/keyed_create_api.proto\x12\x11workfort.nexus.v1\x1a\x1eworkfort/nexus/v1/vm_api.proto\"a\n" +
 	"\x13CreateDriveResponse\x12.\n" +
 	"\x05drive\x18\x01 \x01(\v2\x18.workfort.nexus.v1.DriveR\x05drive\x12\x1a\n" +
-	"\brevision\x18\x02 \x01(\x03R\brevision\"U\n" +
+	"\brevision\x18\x02 \x01(\x03R\brevision\"\x9c\x01\n" +
 	"\x10CreateVmResponse\x12%\n" +
 	"\x02vm\x18\x01 \x01(\v2\x15.workfort.nexus.v1.VmR\x02vm\x12\x1a\n" +
-	"\brevision\x18\x02 \x01(\x03R\brevision\"\xca\x01\n" +
+	"\brevision\x18\x02 \x01(\x03R\brevision\x12E\n" +
+	"\n" +
+	"exec_token\x18\x03 \x01(\v2!.workfort.nexus.v1.ExecTokenGrantB\x03\x80\x01\x01R\texecToken\"\xca\x01\n" +
 	"\x1dConditionalDeleteDriveRequest\x12'\n" +
 	"\x0fidempotency_key\x18\x01 \x01(\tR\x0eidempotencyKey\x12\x19\n" +
 	"\bdrive_id\x18\x02 \x01(\tR\adriveId\x128\n" +
@@ -439,15 +451,17 @@ var file_workfort_nexus_v1_keyed_create_api_proto_goTypes = []any{
 	(*ConditionalDeleteVmResponse)(nil),    // 5: workfort.nexus.v1.ConditionalDeleteVmResponse
 	(*Drive)(nil),                          // 6: workfort.nexus.v1.Drive
 	(*Vm)(nil),                             // 7: workfort.nexus.v1.Vm
+	(*ExecTokenGrant)(nil),                 // 8: workfort.nexus.v1.ExecTokenGrant
 }
 var file_workfort_nexus_v1_keyed_create_api_proto_depIdxs = []int32{
 	6, // 0: workfort.nexus.v1.CreateDriveResponse.drive:type_name -> workfort.nexus.v1.Drive
 	7, // 1: workfort.nexus.v1.CreateVmResponse.vm:type_name -> workfort.nexus.v1.Vm
-	2, // [2:2] is the sub-list for method output_type
-	2, // [2:2] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	8, // 2: workfort.nexus.v1.CreateVmResponse.exec_token:type_name -> workfort.nexus.v1.ExecTokenGrant
+	3, // [3:3] is the sub-list for method output_type
+	3, // [3:3] is the sub-list for method input_type
+	3, // [3:3] is the sub-list for extension type_name
+	3, // [3:3] is the sub-list for extension extendee
+	0, // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_workfort_nexus_v1_keyed_create_api_proto_init() }
