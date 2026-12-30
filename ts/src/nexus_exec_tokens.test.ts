@@ -47,6 +47,43 @@ interface Route {
   answer_type?: string;
   answer?: JsonObject;
 }
+interface Deadline {
+  id: string;
+  max_duration_sec: number | null;
+  started_at_sec: number | null;
+  mint_at_sec: number;
+  body: JsonObject;
+  status: number;
+  expires_at_sec?: number;
+  first_start_at_sec?: number;
+}
+interface AuthorityVm {
+  creator: string;
+  owner: string;
+  runs_as: string;
+}
+interface Caller {
+  id: string;
+  authenticated: boolean;
+  /** The owners whose VMs each right covers. */
+  rights: Record<string, string[]>;
+}
+interface Authority {
+  id: string;
+  vm?: AuthorityVm;
+  caller: Caller;
+  mint: boolean;
+  revoke_one: boolean;
+  revoke_all: boolean;
+}
+interface Presented {
+  id: string;
+  method: string;
+  path: string;
+  authorization?: string;
+  other_rights?: boolean;
+  status: number;
+}
 interface Step {
   mint?: string;
   revoke?: string;
@@ -62,7 +99,11 @@ const vectors = JSON.parse(
   replays: Replay[];
   mints: Mint[];
   routes: Route[];
-  authority: { id: string; rights: string[]; mint: boolean; revoke: boolean }[];
+  deadlines: Deadline[];
+  authority_vm: AuthorityVm;
+  authority: Authority[];
+  tokens: Record<string, { vm_id: string; state: string }>;
+  presented: Presented[];
   scope: { method: string; path: string; allowed: boolean }[];
   sequences: { id: string; steps: Step[]; active: string[] }[];
   absent_fields: { id: string; type: string; body: JsonObject }[];
@@ -90,13 +131,42 @@ function mint({ ttlSec }: proto.CreateExecTokenRequest, remaining: number | null
   return { status: 201, lifetime: Math.min(ttlSec, remaining ?? Infinity) };
 }
 
+/** Status and end of a new token on the time line of its VM. */
+function mintOnTimeLine({ ttlSec }: proto.CreateExecTokenRequest, d: Deadline) {
+  const deadline = d.max_duration_sec === null ? undefined : (d.started_at_sec ?? d.mint_at_sec) + d.max_duration_sec;
+  if (deadline !== undefined && deadline <= d.mint_at_sec) return { status: 409, expires: undefined };
+  if (ttlSec === undefined) return { status: 201, expires: deadline ?? d.mint_at_sec + vectors.default_ttl_sec };
+  return { status: 201, expires: Math.min(d.mint_at_sec + ttlSec, deadline ?? Infinity) };
+}
+
+/** Only the creator, never the identity that runs in the VM, with each right on the VM's owner. */
+function mayManage(vm: AuthorityVm, caller: Caller, ...rights: string[]) {
+  if (!caller.authenticated || caller.id !== vm.creator || caller.id === vm.runs_as) return false;
+  return rights.every((right) => caller.rights[right]?.includes(vm.owner) ?? false);
+}
+
+/** Status of a call. An exec token decides alone; only a call without one may use other rights. */
+function present({ method, path, authorization = "", other_rights }: Omit<Presented, "id" | "status">) {
+  const ok = method === "GET" ? 101 : 200;
+  const token = authorization.replace(/^Bearer /, "");
+  if (!token.startsWith("nxe_")) return other_rights ? ok : 401;
+  const known = vectors.tokens[token];
+  if (known?.state !== "active") return 401;
+  const vm = `/v1/vms/${known.vm_id}`;
+  return [`POST ${vm}/exec`, `POST ${vm}/exec/stream`, `GET ${vm}/exec/stream`].includes(`${method} ${path}`) ? ok : 403;
+}
+
+/** Every exit of the VM's process ends the tokens of that run. */
+const ENDS = ["stop", "crash", "daemon_restart_run_lost", "delete", "owner_changed"];
+const KEEPS = ["start", "auto_restart", "daemon_restart"];
+
 function activeAfter(steps: Step[]) {
   let active: string[] = [];
   for (const step of steps) {
     if (step.mint) active.push(step.mint);
     else if (step.revoke) active = active.filter((id) => id !== step.revoke);
-    else if (step.revoke_all || ["stop", "delete", "owner_changed"].includes(step.event ?? "")) active = [];
-    else expect(["start", "daemon_restart"]).toContain(step.event);
+    else if (step.revoke_all || ENDS.includes(step.event ?? "")) active = [];
+    else expect(KEEPS).toContain(step.event);
   }
   return active;
 }
@@ -161,10 +231,32 @@ describe("exec token vectors", () => {
     expect(route.request ?? route.answer).toBeUndefined();
   });
 
-  it.each(vectors.authority)("authority $id", ({ rights, mint: mayMint, revoke }) => {
-    const launch = rights.includes("vm:launch");
-    expect(mayMint).toBe(launch && rights.includes("vm:exec"));
-    expect(revoke).toBe(launch);
+  it.each(vectors.deadlines)("deadline $id", (d) => {
+    const got = mintOnTimeLine(read(proto.CreateExecTokenRequestSchema, d.body), d);
+    expect(got).toEqual({ status: d.status, expires: d.expires_at_sec });
+    if (d.first_start_at_sec !== undefined && d.max_duration_sec !== null) {
+      expect(d.expires_at_sec).toBeLessThan(d.first_start_at_sec + d.max_duration_sec);
+    }
+  });
+
+  it.each(vectors.authority)("authority $id", ({ vm = vectors.authority_vm, caller, ...may }) => {
+    expect(may.mint).toBe(mayManage(vm, caller, "vm:launch", "vm:exec"));
+    expect(may.revoke_one).toBe(mayManage(vm, caller, "vm:launch"));
+    expect(may.revoke_all).toBe(may.revoke_one);
+  });
+
+  it.each(vectors.presented)("presented $id", ({ status, ...call }) => {
+    expect(present(call)).toBe(status);
+  });
+
+  it("reserves the prefix nxe_", () => {
+    const tokens = Object.keys(vectors.tokens);
+    for (const { path, answer } of vectors.creates) {
+      const grant = path === KEYED && answer ? read(proto.CreateVmResponseSchema, answer).execToken : undefined;
+      if (grant) tokens.push(grant.token);
+    }
+    for (const { answer } of vectors.routes) if (answer) tokens.push(read(proto.ExecTokenGrantSchema, answer).token);
+    for (const token of tokens) expect(token).toMatch(/^nxe_/);
   });
 
   it("allows only the three exec routes of the VM", () => {
@@ -174,6 +266,10 @@ describe("exec token vectors", () => {
       "POST /v1/vms/vm-1/exec",
       "POST /v1/vms/vm-1/exec/stream",
     ]);
+    for (const { method, path, allowed: ok } of vectors.scope) {
+      const status = present({ method, path, authorization: "Bearer nxe_example-valid", other_rights: true });
+      expect(status).toBe(ok ? (method === "GET" ? 101 : 200) : 403);
+    }
   });
 
   it.each(vectors.sequences)("sequence $id", ({ steps, active }) => {

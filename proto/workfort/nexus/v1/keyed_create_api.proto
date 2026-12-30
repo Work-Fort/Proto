@@ -32,8 +32,10 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1
 //
 // Exec token. With CreateVmRequest.exec_token, the call that creates the VM also
 // mints an exec token for it ("Exec tokens" in vm_api.proto):
-//   - The caller needs vm:launch and vm:exec. Without both it is refused before any
-//     side effect, and there is no VM.
+//   - The caller, who becomes the creator, needs vm:launch and vm:exec and must
+//     satisfy the owner and runs_as rules. Otherwise it is refused before any side
+//     effect, and there is no VM.
+//   - The token's lifetime starts at this call, not at the VM's first start.
 //   - Only the first answer has CreateVmResponse.exec_token. A replay is a 201 too,
 //     with the same VM and revision and without the token. It never mints another.
 //   - exec_token, and the presence and value of exec_token_ttl_sec, are part of the

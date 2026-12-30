@@ -467,26 +467,46 @@ message ExecStreamError {
 //   GET  /v1/vms/{id}/exec/stream
 // also when a node forwards the call to the peer that has the VM. Nothing else: no
 // other VM, no heartbeat, console or MCP, no minting or revoking of tokens, and no
-// reading, stopping or deleting of the VM. A call with a token that is invalid,
-// expired, revoked or for something else is refused. It never falls back to other
-// rights of the caller, of the connection or of the node that forwards it.
+// reading, stopping or deleting of the VM.
 //
-// Who may mint: the authenticated caller needs both vm:launch and vm:exec on the
-// VM, within the scope of its credential, and must satisfy the owner and runs_as
-// rules. vm:launch alone can't delegate vm:exec. That holds for the create too,
-// and is checked before any side effect: a refused create makes no VM.
+// How it is sent: only as "Authorization: Bearer <token>", also in the WebSocket
+// upgrade request. Never in a URL: Nexus doesn't read a token from there. Every
+// token starts with "nxe_", which is reserved for exec tokens. Nexus looks for that
+// prefix before any other way to authenticate, and then decides by the token alone:
+//   401  the token is unknown, malformed, expired, revoked or has ended
+//   403  the token is valid, but for another VM or for none of the calls above
+// Both come before the upgrade and before anything runs. There is no fallback to
+// other rights of the caller, of the connection or of the node that forwards the
+// call. A node that forwards it passes on that the call was made with this exec
+// token, so the peer applies the same limits.
 //
-// Who may revoke: the caller that may mint, and still the creator within its scope
-// after it lost vm:exec. Losing a right never keeps a caller from revoking.
+// Who may mint: the authenticated creator of the VM, and nobody else, also not
+// another caller with vm:launch and vm:exec for the same owner or project. It needs
+// both vm:launch and vm:exec with a scope that covers this VM and its present owner,
+// and it must not be the identity that runs in the VM (runs_as). vm:launch alone
+// can't delegate vm:exec. A keyed create checks the same before any side effect,
+// with the caller as the creator: a refused create makes no VM.
 //
-// Lifetime: a token never outlives the deadline that max_duration_sec sets for the
-// VM. A longer ttl_sec is cut to that deadline, also when a token is issued again;
-// expires_at is what counts.
+// Who may revoke, one or all: the same creator under the same rules, but without
+// vm:exec. So a creator that lost vm:exec can still revoke while it has vm:launch
+// for the VM.
 //
-// End: a token ends for good when it expires or is revoked, or when the VM is
-// stopped, is deleted or gets another owner. Nexus then refuses it on every node of
-// the cluster and closes the exec streams that were opened with it. It doesn't come
-// back when the VM or the daemon starts again.
+// Lifetime: it starts when the token is minted, also when the VM hasn't started yet.
+// A token never outlives the VM's deadline, and a longer ttl_sec is cut to it:
+//   - running VM: the start of this run plus the effective max_duration_sec. If that
+//     has already passed, the mint is refused with 409 and there is no token.
+//   - VM that isn't running: the time of the mint plus the effective
+//     max_duration_sec. The start doesn't move expires_at.
+// The effective max_duration_sec is Vm.max_duration_sec, after the policy's limits.
+// expires_at never changes; minting again gives another token under the same rules.
+//
+// End: a token is for one run of the VM, the present one or, if the VM isn't
+// running, the next. It ends for good when it expires or is revoked, when the VM is
+// deleted or gets another owner, and when the VM's process exits for any reason: a
+// stop, or a crash, also when the VM is then restarted automatically. A restart of
+// only the daemon keeps a valid token if the same run survived it, and otherwise
+// ends it. Nexus refuses an ended token on every node of the cluster and closes the
+// exec streams that were opened with it. No restart brings one back.
 //
 // Revoking is idempotent: a token that has ended, or that the VM never had, is a 204
 // too, and a token of another VM is left alone. Revoking all is serialized with
@@ -502,8 +522,8 @@ message ExecStreamError {
 // mints another token; the ones before it stay valid.
 message CreateExecTokenRequest {
   // Lifetime in seconds. Present and not greater than 0 is refused with 400. Absent
-  // means the rest of the VM's lifetime (max_duration_sec), or for a VM without a
-  // limit the default that Nexus has in its database.
+  // means up to the VM's deadline ("Lifetime" above), or for a VM without a limit
+  // the default that Nexus has in its database.
   optional int32 ttl_sec = 1;
 }
 
@@ -513,9 +533,9 @@ message ExecTokenGrant {
   string id = 1;
   // The immutable ID of the only VM it is for.
   string vm_id = 2;
-  // SECRET: the token. Never log or store it.
+  // SECRET: the token. Starts with "nxe_". Never log or store it.
   string token = 3 [debug_redact = true];
-  // RFC 3339, UTC. Always present.
+  // RFC 3339, UTC. Always present, and never moved.
   string expires_at = 4;
 }
 

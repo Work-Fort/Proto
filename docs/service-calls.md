@@ -719,21 +719,35 @@ cases in [`nexus_exec_tokens.json`](../contract-tests/nexus_exec_tokens.json):
   it revokes all tokens of the VM and mints a new one.
 - **TTL.** A TTL that is present must be greater than 0, and `exec_token_ttl_sec` needs `exec_token`
   true; otherwise 400. The fields are `optional int32`, so a 0 stays different from an absent one.
-  Absent means the rest of the VM's lifetime (`max_duration_sec`), or the default in Nexus's database
-  for a VM without a limit. No token outlives the VM's deadline, also not one that is issued again:
-  a longer TTL is cut, and `expires_at` says what applies.
-- **`vm:launch` alone can't delegate `vm:exec`.** Minting needs both on the VM, within the scope of
-  the caller's credential, and the owner and `runs_as` rules. A create checks that before any side
-  effect, so a refused one makes no VM.
-- **Revoking stays possible.** The creator may revoke within its scope also after it lost `vm:exec`.
-  Revoking is idempotent. Revoking all is serialized with minting and ends every token minted before.
+  Absent means up to the VM's deadline, or the default in Nexus's database for a VM without a limit.
+- **The lifetime starts at the mint,** also before the VM's first start, and no token outlives the
+  VM's deadline: a longer TTL is cut, and `expires_at` says what applies. For a running VM the
+  deadline is the start of this run plus the effective `max_duration_sec`; if it has passed, the mint
+  is a 409. For a VM that isn't running it is the mint plus the effective `max_duration_sec`, and
+  the start doesn't move `expires_at`.
+- **Only the creator mints.** It must be the authenticated creator of the VM, have `vm:launch` and
+  `vm:exec` with a scope that covers the VM and its present owner, and not be the identity that runs
+  in the VM (`runs_as`). `vm:launch` alone can't delegate `vm:exec`. Another launcher with the same
+  owner or project isn't the creator and is refused. A create checks its caller the same way before
+  any side effect, so a refused one makes no VM.
+- **Only the creator revokes,** one or all, under the same rules but without `vm:exec`: it may still
+  revoke after it lost that right, as long as it has `vm:launch` for the VM. Revoking is idempotent.
+  Revoking all is serialized with minting and ends every token minted before.
 - **Only the three exec routes** of exactly that VM: `POST /v1/vms/{id}/exec`,
-  `POST /v1/vms/{id}/exec/stream` and `GET /v1/vms/{id}/exec/stream`, also when a node forwards the
-  call to a peer. No heartbeat, console, MCP or token management, and no reading, stopping or deleting
-  of the VM. An invalid token is refused, without a fallback to other rights.
-- **It ends for good** when it expires or is revoked, or when the VM is stopped, is deleted or gets
-  another owner. Every node then refuses it, its open exec streams are closed, and no restart
-  brings it back.
+  `POST /v1/vms/{id}/exec/stream` and `GET /v1/vms/{id}/exec/stream`. No heartbeat, console, MCP or
+  token management, and no reading, stopping or deleting of the VM.
+- **`Authorization: Bearer <token>` only,** also in the WebSocket upgrade request, never in a URL. The
+  prefix `nxe_` is reserved for exec tokens, and Nexus looks for it before any other way to
+  authenticate.
+- **401 or 403, before the upgrade.** 401: the token is unknown, malformed, expired, revoked or has
+  ended. 403: it is valid, but for another VM or another call. Nexus never falls back to other rights
+  of the caller, the connection or the forwarding node, and a peer that gets a forwarded call applies
+  the same limits. Repeating a refused call with the same token doesn't help.
+- **One run of the VM.** A token ends for good when it expires or is revoked, when the VM is deleted
+  or gets another owner, and when the VM's process exits: a stop, or a crash, also when the VM then
+  restarts automatically. A restart of only the daemon keeps a valid token if the same run survived
+  it. Every node refuses an ended token, its open exec streams are closed, and no restart brings it
+  back.
 - **Secret.** Nexus stores only a hash. The token is in the answer that minted it, never in
   `GET /v1/vms`, `GET /v1/vms/{id}`, a replay, a log or an audit payload. Nexus accepts only tokens it
   minted itself, never a credential of another service.

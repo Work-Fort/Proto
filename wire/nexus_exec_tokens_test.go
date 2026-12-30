@@ -6,6 +6,7 @@ import (
 	"os"
 	"regexp"
 	"slices"
+	"strings"
 	"testing"
 
 	"google.golang.org/protobuf/encoding/protojson"
@@ -17,6 +18,24 @@ import (
 	nexusv1 "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1"
 	"github.com/Work-Fort/Proto/wire"
 )
+
+type execTokenVM struct {
+	Creator string `json:"creator"`
+	Owner   string `json:"owner"`
+	RunsAs  string `json:"runs_as"`
+}
+
+type execTokenCaller struct {
+	ID            string `json:"id"`
+	Authenticated bool   `json:"authenticated"`
+	// The owners whose VMs each right covers.
+	Rights map[string][]string `json:"rights"`
+}
+
+type execTokenState struct {
+	VMID  string `json:"vm_id"`
+	State string `json:"state"`
+}
 
 type execTokenVectors struct {
 	DefaultTTLSec int32 `json:"default_ttl_sec"`
@@ -53,12 +72,34 @@ type execTokenVectors struct {
 		AnswerType  string          `json:"answer_type"`
 		Answer      json.RawMessage `json:"answer"`
 	} `json:"routes"`
-	Authority []struct {
-		ID     string   `json:"id"`
-		Rights []string `json:"rights"`
-		Mint   bool     `json:"mint"`
-		Revoke bool     `json:"revoke"`
+	Deadlines []struct {
+		ID              string          `json:"id"`
+		MaxDurationSec  *int32          `json:"max_duration_sec"`
+		StartedAtSec    *int32          `json:"started_at_sec"`
+		MintAtSec       int32           `json:"mint_at_sec"`
+		Body            json.RawMessage `json:"body"`
+		Status          int             `json:"status"`
+		ExpiresAtSec    int32           `json:"expires_at_sec"`
+		FirstStartAtSec *int32          `json:"first_start_at_sec"`
+	} `json:"deadlines"`
+	AuthorityVM execTokenVM `json:"authority_vm"`
+	Authority   []struct {
+		ID        string          `json:"id"`
+		VM        *execTokenVM    `json:"vm"`
+		Caller    execTokenCaller `json:"caller"`
+		Mint      bool            `json:"mint"`
+		RevokeOne bool            `json:"revoke_one"`
+		RevokeAll bool            `json:"revoke_all"`
 	} `json:"authority"`
+	Tokens    map[string]execTokenState `json:"tokens"`
+	Presented []struct {
+		ID            string `json:"id"`
+		Method        string `json:"method"`
+		Path          string `json:"path"`
+		Authorization string `json:"authorization"`
+		OtherRights   bool   `json:"other_rights"`
+		Status        int    `json:"status"`
+	} `json:"presented"`
 	Scope []struct {
 		Method  string `json:"method"`
 		Path    string `json:"path"`
@@ -92,7 +133,7 @@ func loadExecTokenVectors(t *testing.T) execTokenVectors {
 		t.Fatal(err)
 	}
 	if v.DefaultTTLSec == 0 || len(v.Creates) == 0 || len(v.Replays) == 0 || len(v.Mints) == 0 || len(v.Routes) == 0 ||
-		len(v.Authority) == 0 || len(v.Scope) == 0 || len(v.Sequences) == 0 || len(v.AbsentFields) == 0 {
+		len(v.Deadlines) == 0 || len(v.Authority) == 0 || len(v.Tokens) == 0 || len(v.Presented) == 0 || len(v.Scope) == 0 || len(v.Sequences) == 0 || len(v.AbsentFields) == 0 {
 		t.Fatal("no vectors")
 	}
 	return v
@@ -268,22 +309,155 @@ func TestExecTokenRoutes(t *testing.T) {
 	}
 }
 
+// TestExecTokenDeadlines checks that a lifetime starts at the mint, ends at the
+// VM's deadline at the latest, and isn't moved by the first start.
+func TestExecTokenDeadlines(t *testing.T) {
+	v := loadExecTokenVectors(t)
+	for _, d := range v.Deadlines {
+		t.Run(d.ID, func(t *testing.T) {
+			req := &nexusv1.CreateExecTokenRequest{}
+			readExecToken(t, req, d.Body, nil)
+			ttl := v.DefaultTTLSec
+			if req.TtlSec != nil {
+				ttl = *req.TtlSec
+			}
+			status, expires := http.StatusCreated, d.MintAtSec+ttl
+			if d.MaxDurationSec != nil {
+				from := d.MintAtSec
+				if d.StartedAtSec != nil {
+					from = *d.StartedAtSec
+				}
+				deadline := from + *d.MaxDurationSec
+				if req.TtlSec == nil || expires > deadline {
+					expires = deadline
+				}
+				if deadline <= d.MintAtSec {
+					status, expires = http.StatusConflict, 0
+				}
+			}
+			if status != d.Status || expires != d.ExpiresAtSec {
+				t.Errorf("status %d, expires at %d; want %d, %d", status, expires, d.Status, d.ExpiresAtSec)
+			}
+			if d.FirstStartAtSec != nil && d.MaxDurationSec != nil && d.ExpiresAtSec >= *d.FirstStartAtSec+*d.MaxDurationSec {
+				t.Error("the first start extended the token")
+			}
+		})
+	}
+}
+
+// mayManageExecTokens is the rule for the creator in vm_api.proto; minting needs
+// vm:launch and vm:exec, revoking only vm:launch.
+func mayManageExecTokens(vm execTokenVM, c execTokenCaller, rights ...string) bool {
+	if !c.Authenticated || c.ID != vm.Creator || c.ID == vm.RunsAs {
+		return false
+	}
+	for _, r := range rights {
+		if !slices.Contains(c.Rights[r], vm.Owner) {
+			return false
+		}
+	}
+	return true
+}
+
 func TestExecTokenAuthority(t *testing.T) {
-	for _, v := range loadExecTokenVectors(t).Authority {
-		launch, exec := slices.Contains(v.Rights, "vm:launch"), slices.Contains(v.Rights, "vm:exec")
-		if v.Mint != (launch && exec) || v.Revoke != launch {
-			t.Errorf("%s: mint %v, revoke %v", v.ID, v.Mint, v.Revoke)
+	vectors := loadExecTokenVectors(t)
+	for _, v := range vectors.Authority {
+		t.Run(v.ID, func(t *testing.T) {
+			vm := vectors.AuthorityVM
+			if v.VM != nil {
+				vm = *v.VM
+			}
+			if want := mayManageExecTokens(vm, v.Caller, "vm:launch", "vm:exec"); v.Mint != want {
+				t.Errorf("mint %v, want %v", v.Mint, want)
+			}
+			want := mayManageExecTokens(vm, v.Caller, "vm:launch")
+			if v.RevokeOne != want || v.RevokeAll != want {
+				t.Errorf("revoke one %v, all %v; want %v", v.RevokeOne, v.RevokeAll, want)
+			}
+		})
+	}
+}
+
+// presentExecToken is the status of a call, as vm_api.proto documents it. An exec
+// token decides alone; only a call without one may use other rights.
+func presentExecToken(tokens map[string]execTokenState, method, path, authorization string, otherRights bool) int {
+	ok := http.StatusOK
+	if method == http.MethodGet {
+		ok = http.StatusSwitchingProtocols
+	}
+	token, _ := strings.CutPrefix(authorization, "Bearer ")
+	if !strings.HasPrefix(token, "nxe_") {
+		if otherRights {
+			return ok
+		}
+		return http.StatusUnauthorized
+	}
+	known := tokens[token]
+	if known.State != "active" {
+		return http.StatusUnauthorized
+	}
+	vm := "/v1/vms/" + known.VMID
+	switch method + " " + path {
+	case "POST " + vm + "/exec", "POST " + vm + "/exec/stream", "GET " + vm + "/exec/stream":
+		return ok
+	}
+	return http.StatusForbidden
+}
+
+func TestExecTokenPresented(t *testing.T) {
+	vectors := loadExecTokenVectors(t)
+	for _, v := range vectors.Presented {
+		t.Run(v.ID, func(t *testing.T) {
+			if got := presentExecToken(vectors.Tokens, v.Method, v.Path, v.Authorization, v.OtherRights); got != v.Status {
+				t.Errorf("status %d, want %d", got, v.Status)
+			}
+		})
+	}
+}
+
+// TestExecTokenPrefix checks that every token in the vectors has the reserved
+// prefix.
+func TestExecTokenPrefix(t *testing.T) {
+	v := loadExecTokenVectors(t)
+	var tokens []string
+	for token := range v.Tokens {
+		tokens = append(tokens, token)
+	}
+	for _, c := range v.Creates {
+		if c.Path == "/v1/keyed/vms" && c.Answer != nil {
+			m := &nexusv1.CreateVmResponse{}
+			readExecToken(t, m, c.Answer, nil)
+			if m.ExecToken != nil {
+				tokens = append(tokens, m.ExecToken.GetToken())
+			}
+		}
+	}
+	for _, r := range v.Routes {
+		if r.Answer != nil {
+			m := &nexusv1.ExecTokenGrant{}
+			readExecToken(t, m, r.Answer, nil)
+			tokens = append(tokens, m.GetToken())
+		}
+	}
+	for _, token := range tokens {
+		if !strings.HasPrefix(token, "nxe_") {
+			t.Errorf("%q has no nxe_ prefix", token)
 		}
 	}
 }
 
 func TestExecTokenScope(t *testing.T) {
 	routes := []string{"POST /v1/vms/vm-1/exec", "POST /v1/vms/vm-1/exec/stream", "GET /v1/vms/vm-1/exec/stream"}
+	vectors := loadExecTokenVectors(t)
 	allowed := 0
-	for _, v := range loadExecTokenVectors(t).Scope {
+	for _, v := range vectors.Scope {
 		call := v.Method + " " + v.Path
 		if v.Allowed != slices.Contains(routes, call) {
 			t.Errorf("%s: allowed %v", call, v.Allowed)
+		}
+		status := presentExecToken(vectors.Tokens, v.Method, v.Path, "Bearer nxe_example-valid", true)
+		if v.Allowed == (status == http.StatusForbidden) {
+			t.Errorf("%s: allowed %v, status %d", call, v.Allowed, status)
 		}
 		if v.Allowed {
 			allowed++
@@ -295,6 +469,9 @@ func TestExecTokenScope(t *testing.T) {
 }
 
 func TestExecTokenSequences(t *testing.T) {
+	// Every exit of the VM's process ends the tokens of that run.
+	ends := []string{"stop", "crash", "daemon_restart_run_lost", "delete", "owner_changed"}
+	keeps := []string{"start", "auto_restart", "daemon_restart"}
 	for _, v := range loadExecTokenVectors(t).Sequences {
 		t.Run(v.ID, func(t *testing.T) {
 			active := []string{}
@@ -304,9 +481,9 @@ func TestExecTokenSequences(t *testing.T) {
 					active = append(active, s.Mint)
 				case s.Revoke != "":
 					active = slices.DeleteFunc(active, func(id string) bool { return id == s.Revoke })
-				case s.RevokeAll, s.Event == "stop", s.Event == "delete", s.Event == "owner_changed":
+				case s.RevokeAll, slices.Contains(ends, s.Event):
 					active = []string{}
-				case s.Event == "start", s.Event == "daemon_restart":
+				case slices.Contains(keeps, s.Event):
 				default:
 					t.Fatalf("unexpected step %+v", s)
 				}

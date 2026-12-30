@@ -2399,8 +2399,8 @@ func (x *ExecStreamError) GetMessage() string {
 type CreateExecTokenRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Lifetime in seconds. Present and not greater than 0 is refused with 400. Absent
-	// means the rest of the VM's lifetime (max_duration_sec), or for a VM without a
-	// limit the default that Nexus has in its database.
+	// means up to the VM's deadline ("Lifetime" above), or for a VM without a limit
+	// the default that Nexus has in its database.
 	TtlSec        *int32 `protobuf:"varint,1,opt,name=ttl_sec,json=ttlSec,proto3,oneof" json:"ttl_sec,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2450,9 +2450,9 @@ type ExecTokenGrant struct {
 	Id string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	// The immutable ID of the only VM it is for.
 	VmId string `protobuf:"bytes,2,opt,name=vm_id,json=vmId,proto3" json:"vm_id,omitempty"`
-	// SECRET: the token. Never log or store it.
+	// SECRET: the token. Starts with "nxe_". Never log or store it.
 	Token string `protobuf:"bytes,3,opt,name=token,proto3" json:"token,omitempty"`
-	// RFC 3339, UTC. Always present.
+	// RFC 3339, UTC. Always present, and never moved.
 	ExpiresAt     string `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

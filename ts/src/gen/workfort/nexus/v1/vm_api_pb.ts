@@ -1399,8 +1399,8 @@ export const ExecStreamErrorSchema: GenMessage<ExecStreamError> = /*@__PURE__*/
 export type CreateExecTokenRequest = Message<"workfort.nexus.v1.CreateExecTokenRequest"> & {
   /**
    * Lifetime in seconds. Present and not greater than 0 is refused with 400. Absent
-   * means the rest of the VM's lifetime (max_duration_sec), or for a VM without a
-   * limit the default that Nexus has in its database.
+   * means up to the VM's deadline ("Lifetime" above), or for a VM without a limit
+   * the default that Nexus has in its database.
    *
    * @generated from field: optional int32 ttl_sec = 1;
    */
@@ -1435,14 +1435,14 @@ export type ExecTokenGrant = Message<"workfort.nexus.v1.ExecTokenGrant"> & {
   vmId: string;
 
   /**
-   * SECRET: the token. Never log or store it.
+   * SECRET: the token. Starts with "nxe_". Never log or store it.
    *
    * @generated from field: string token = 3;
    */
   token: string;
 
   /**
-   * RFC 3339, UTC. Always present.
+   * RFC 3339, UTC. Always present, and never moved.
    *
    * @generated from field: string expires_at = 4;
    */
