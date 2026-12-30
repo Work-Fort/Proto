@@ -274,6 +274,7 @@ function changed(changes: Vectors["reports"][number]["changes"]): JsonValue {
 }
 
 const maxReportBytes = 1024 * 1024;
+const maxEnvelopeBytes = 4 * 1024 * 1024;
 
 /** The bytes that a step hands in. */
 function reportBytes(step: Step): Buffer {
@@ -291,10 +292,59 @@ function reportBytes(step: Step): Buffer {
   return bytes;
 }
 
+/** The request with its bound evidence in the order of the IDs, which is how retries are compared. */
+const byEvidenceId = (q: proto.IngestVerificationRequest): proto.IngestVerificationRequest => ({
+  ...q,
+  boundEvidence: [...q.boundEvidence].sort((a, b) => Buffer.compare(Buffer.from(a.evidenceId), Buffer.from(b.evidenceId))),
+});
+
+/** Whether the entry is exactly what the report has for the evidence. */
+const binds = (b: proto.BoundVerificationEvidence, e: proto.VerificationEvidence) =>
+  b.evidenceId === e.id &&
+  b.store === e.object?.store &&
+  b.key === e.object.key &&
+  b.digest === e.object.digest &&
+  b.sizeBytes === e.object.sizeBytes &&
+  b.mediaType === e.object.mediaType;
+
+/** Whether there is exactly one entry for each piece of evidence, and nothing else. */
+function bindsAll(bound: proto.BoundVerificationEvidence[], evidence: proto.VerificationEvidence[]): boolean {
+  const byId = new Map(bound.map((b) => [b.evidenceId, b]));
+  return (
+    byId.size === bound.length &&
+    bound.length === evidence.length &&
+    evidence.every((e) => {
+      const b = byId.get(e.id);
+      return b !== undefined && binds(b, e);
+    })
+  );
+}
+
 /** Armory's side of verification.proto, without the credential. */
 class Ingest {
-  readonly submissions = new Map(vectors.ingest.submissions.map((s) => [s.id, s]));
+  readonly submissions: Map<string, Submission>;
   readonly stored = new Map<string, { request: proto.IngestVerificationRequest; record: JsonObject }>();
+
+  constructor(submissions: Submission[]) {
+    this.submissions = new Map(submissions.map((s) => [s.id, s]));
+  }
+
+  /** The answer to an HTTP body. */
+  receive(body: Buffer): { status: number; code?: string } {
+    if (body.length > maxEnvelopeBytes) return { status: 413, code: "too_large" };
+    const q = fromJson(proto.IngestVerificationRequestSchema, JSON.parse(body.toString()) as JsonValue);
+    const { status, code } = this.post(q);
+    return { status, code };
+  }
+
+  /** The object that a link to the evidence is signed for, for somebody who may read the record. */
+  link(runId: string, attemptId: string, evidenceId: string): { status: number; code?: string; object?: JsonValue } {
+    const request = this.stored.get(JSON.stringify([runId, attemptId]))?.request;
+    const e = request && parseReportBytes(request.report)?.evidence.find((other) => other.id === evidenceId);
+    if (!request || !e?.object) return { status: 404, code: "not_found" };
+    if (!request.boundEvidence.some((b) => binds(b, e))) return { status: 409, code: "evidence_unavailable" };
+    return { status: 200, object: proto.toWireJson(proto.VerificationStorageObjectSchema, e.object) as JsonValue };
+  }
 
   post(q: proto.IngestVerificationRequest): { status: number; code?: string; record?: JsonObject } {
     const complete = q.submissionId && q.expectedRevision && q.runId && q.attemptId && q.reportType && q.report.length;
@@ -304,7 +354,7 @@ class Ingest {
     const key = JSON.stringify([q.runId, q.attemptId]);
     const first = this.stored.get(key);
     if (first) {
-      return equals(proto.IngestVerificationRequestSchema, first.request, q)
+      return equals(proto.IngestVerificationRequestSchema, byEvidenceId(first.request), byEvidenceId(q))
         ? { status: 200, record: first.record }
         : { status: 409, code: "conflicting_retry" };
     }
@@ -319,6 +369,9 @@ class Ingest {
       r.target.revision !== q.expectedRevision
     ) {
       return { status: 422, code: "binding_mismatch" };
+    }
+    if (q.boundEvidence.length > 0 && !bindsAll(q.boundEvidence, r.evidence)) {
+      return { status: 422, code: "evidence_mismatch" };
     }
     const s = this.submissions.get(q.submissionId);
     if (!s) return { status: 404 };
@@ -344,6 +397,97 @@ class Ingest {
     return { status: 201, record };
   }
 }
+
+interface BoundVectors {
+  limits: { report: number; envelope: number };
+  report_texts: Record<string, string>;
+  submissions: Submission[];
+  steps: BoundStep[];
+}
+interface BoundStep {
+  id: string;
+  submission?: Submission;
+  link?: { run_id: string; attempt_id: string; evidence_id: string };
+  object?: JsonValue;
+  report_text: string;
+  report_attempt?: string;
+  repeat?: { count: number; after: string; report: string; bound_evidence: JsonObject };
+  report_size?: number;
+  min_body_size?: number;
+  body_size?: number;
+  request: JsonObject & { attempt_id: string; bound_evidence?: JsonObject[] };
+  status: number;
+  code?: string;
+}
+
+const boundVectors = JSON.parse(
+  readFileSync(new URL("../../contract-tests/armory_verification_bound_evidence_v1.json", import.meta.url), "utf8"),
+) as BoundVectors;
+
+const padded = (b: Buffer, size: number | undefined) =>
+  size === undefined ? b : Buffer.concat([b, Buffer.alloc(size - b.length, " ")]);
+
+/** The HTTP body of a step. */
+function boundBody(step: BoundStep): Buffer {
+  let text = boundVectors.report_texts[step.report_text];
+  if (text === undefined) throw new Error(`${step.id}: no report ${step.report_text}`);
+  text = text.replaceAll("{attempt_id}", step.report_attempt ?? step.request.attempt_id);
+  const request: JsonObject = { ...step.request };
+  if (step.repeat) {
+    const { count, after, report, bound_evidence } = step.repeat;
+    const parts = text.split(after);
+    if (parts.length !== 2) throw new Error(`${step.id}: bad repeat`);
+    const numbers = Array.from({ length: count }, (_, n) => String(n));
+    text = parts[0] + after + numbers.map((n) => report.replaceAll("{n}", n)).join("") + parts[1];
+    const item = JSON.stringify(bound_evidence);
+    request.bound_evidence = [
+      ...(step.request.bound_evidence ?? []),
+      ...numbers.map((n) => JSON.parse(item.replaceAll("{n}", n)) as JsonObject),
+    ];
+  }
+  request.report = padded(Buffer.from(text), step.report_size).toString("base64");
+  const body = Buffer.from(JSON.stringify(request));
+  if (body.length < (step.min_body_size ?? 0)) throw new Error(`${step.id}: the body has only ${body.length} bytes`);
+  return padded(body, step.body_size);
+}
+
+describe("bound evidence vectors", () => {
+  it("has the limits of the contract", () => {
+    expect(boundVectors.limits).toEqual({ report: maxReportBytes, envelope: maxEnvelopeBytes });
+  });
+
+  it("ingest and links", () => {
+    const armory = new Ingest(boundVectors.submissions);
+    let created = 0;
+    for (const step of boundVectors.steps) {
+      if (step.submission) {
+        armory.submissions.set(step.submission.id, step.submission);
+        continue;
+      }
+      const { link } = step;
+      const answer: { status: number; code?: string; object?: JsonValue } = link
+        ? armory.link(link.run_id, link.attempt_id, link.evidence_id)
+        : armory.receive(boundBody(step));
+      expect({ step: step.id, status: answer.status, code: answer.code, object: answer.object }).toEqual({
+        step: step.id,
+        status: step.status,
+        code: step.code,
+        object: step.object,
+      });
+      if (answer.status === 201) created++;
+    }
+    expect(created).toBeGreaterThan(0);
+    expect(armory.stored.size).toBe(created);
+  });
+
+  it("round trip", () => {
+    const schema = proto.IngestVerificationRequestSchema;
+    const step = boundVectors.steps.find((s) => s.id === "bound");
+    if (!step) throw new Error("no step");
+    const body = JSON.parse(boundBody(step).toString()) as JsonValue;
+    expect(proto.toWireJson(schema, fromBinary(schema, toBinary(schema, fromJson(schema, body))))).toEqual(body);
+  });
+});
 
 describe("microfrontend verification vectors", () => {
   it.each(vectors.file_sets)("file set $id", ({ files, digest }) => {
@@ -376,7 +520,7 @@ describe("microfrontend verification vectors", () => {
   });
 
   it("ingest", () => {
-    const armory = new Ingest();
+    const armory = new Ingest(vectors.ingest.submissions);
     let created = 0;
     for (const step of vectors.ingest.steps) {
       if (step.submission) {

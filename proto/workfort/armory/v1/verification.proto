@@ -22,13 +22,15 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armory
 // Checks, in this order. Nothing is stored unless all of them pass:
 //
 //   401, 403  the credential.
+//   413       "too_large": the body is over the limit in "Size limits".
 //   422       "invalid_request": a field is missing, report has more than 1 MiB
 //             (1048576 bytes, decoded), or report_digest isn't the digest of the
 //             bytes in report.
 //   200, 409  there is a record for (run_id, attempt_id). If every field of the
 //             request equals the one that made the record, the answer is that record
 //             with 200, also when the submission has changed since. Otherwise it is
-//             409 "conflicting_retry", and the record stays as it is.
+//             409 "conflicting_retry", and the record stays as it is. The order of
+//             bound_evidence doesn't count, see "Bound evidence".
 //   422       "unsupported_report": Armory doesn't know report_type.
 //   422       "invalid_report": the bytes aren't strict UTF-8 (never replace a
 //             wrong byte or skip a byte order mark) or aren't JSON of the type; or
@@ -38,6 +40,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armory
 //   422       "binding_mismatch": run, attempt, submission or revision in the report
 //             isn't the one in the request, or the report has none. The target's
 //             kind must be "armory.submission".
+//   422       "evidence_mismatch": bound_evidence isn't empty and isn't exactly the
+//             evidence in the report, see "Bound evidence".
 //   404       there is no such submission.
 //   409       "stale_revision": expected_revision isn't the latest revision.
 //   409       "submission_closed": the submission is rejected or withdrawn. An
@@ -49,7 +53,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armory
 //             it for the revision, byte for byte.
 //   201       the new record.
 //
-// The check of the revision and the write are one transaction. Records never change
+// The check of the revision and the write of the record with its bound evidence are
+// one transaction. Records never change
 // and never replace each other: a rerun has another attempt_id and gets a record of
 // its own.
 //
@@ -61,6 +66,48 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armory
 // shells: no text from the report, no ID or storage key and no evidence.
 //
 // Errors are a workfort.common.v1.Problem with the codes above.
+//
+// Bound evidence
+// --------------
+// The report only claims where its evidence is. In bound_evidence the coordinator says
+// what it checked itself:
+//
+//   - For each piece of evidence it reads the immutable object at the place in storage
+//     that was agreed for this run and attempt, and works out digest, size_bytes and
+//     media_type from the object. It never copies them from the report or takes them
+//     from code of the app. It never changes the report's bytes either.
+//   - It is all or nothing. If the coordinator can't confirm every object just as the
+//     report has it, it sends no bound_evidence.
+//   - Absent and empty are the same: the record is unbound. That is a valid result, and
+//     every link to its evidence is 409 "evidence_unavailable".
+//   - Otherwise there is exactly one entry for each piece of evidence in the report,
+//     matched by evidence_id, in any order. store, key, digest, size_bytes and
+//     media_type are all exactly those in the report. An ID that is there twice, one
+//     that isn't in the report, one that is missing or any other value is 422
+//     "evidence_mismatch", and nothing is stored.
+//   - A retry is compared by evidence_id, in any order. The same entries are the same
+//     request: 200. Any change is 409 "conflicting_retry", also entries for a record
+//     that is unbound, none for one that is bound, or an ID that is there twice. Bound
+//     evidence is never added to a record later. Only a new attempt gets its own.
+//
+// Rollout: a receiver that doesn't know bound_evidence refuses the request, because it
+// has an unknown field. So Armory is updated before the coordinator sends the field. A
+// caller never repeats a refused request without its bound_evidence: the record would
+// be unbound for good.
+//
+// Size limits
+// -----------
+// There are two, and neither follows from the other:
+//
+//   - The report has at most 1 MiB (1048576 bytes), decoded. More is 422
+//     "invalid_request".
+//   - The envelope, which is the whole HTTP body with the report in base64, has at most
+//     4 MiB (4194304 bytes). More is 413 "too_large". Armory counts the bytes that
+//     arrive, whatever Content-Length says, and stops reading at the limit.
+//
+// A report of 1 MiB is 1398104 bytes in base64. Its bound evidence, as JSON without
+// extra white space or escapes, is smaller than the decoded report, which has the same
+// values. So every valid report fits with all its evidence.
 //
 // Reading results
 // ---------------
@@ -111,12 +158,12 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armory
 //     same ID in another report is never used.
 //   - A key in a report doesn't prove that the object belongs to the attempt. Armory
 //     signs only with a binding from the trusted coordinator, which checked the
-//     immutable object itself. The binding is for the record's own run_id and
+//     immutable object itself: the entry in IngestVerificationRequest.bound_evidence
+//     that was stored with this record. The binding is for the record's own run_id and
 //     attempt_id and for this evidence_id, and its store, key, digest, size_bytes and
-//     media_type are all exactly those in the report. If there is no such binding, or
-//     anything in it differs, the answer is 409 "evidence_unavailable".
-//   - This file doesn't define yet how the coordinator hands over its bindings. Until
-//     Armory has them, the answer for all evidence is that 409.
+//     media_type are all exactly those in the report. Armory compares them again for
+//     each link. If there is no such binding, or anything in it differs, the answer is
+//     409 "evidence_unavailable".
 //   - The link is a GET of that one object, directly at the storage, for 5 minutes.
 //     Armory never passes the bytes on.
 //   - The link is a secret: Armory neither stores nor logs it. Clients ask for one when
@@ -130,11 +177,12 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armory
 // times, and among equal ones the one whose id is greatest by its bytes. Lists have
 // the latest first.
 //
-// Cases: contract-tests/scope_microfrontend_verification.json (handing in) and
-// contract-tests/armory_verification_read_v1.json (reading).
+// Cases: contract-tests/scope_microfrontend_verification.json (handing in),
+// contract-tests/armory_verification_bound_evidence_v1.json (bound evidence and size
+// limits) and contract-tests/armory_verification_read_v1.json (reading).
 
-// IngestVerificationRequest hands in the report of one attempt. All fields are
-// required.
+// IngestVerificationRequest hands in the report of one attempt. All fields but
+// bound_evidence are required.
 message IngestVerificationRequest {
   // Submission.id.
   string submission_id = 1 [json_name = "submission_id"];
@@ -152,6 +200,27 @@ message IngestVerificationRequest {
   // (1048576 bytes). In JSON this is base64; the limit and the digest are of the
   // decoded bytes. Never encode it again, or a retry is a conflict.
   bytes report = 7;
+  // The evidence that the coordinator checked itself: all of the report's or none. See
+  // "Bound evidence".
+  repeated BoundVerificationEvidence bound_evidence = 8 [json_name = "bound_evidence"];
+}
+
+// BoundVerificationEvidence is one immutable object that the coordinator found in
+// storage and measured itself, for one piece of evidence of the attempt. All fields are
+// required.
+message BoundVerificationEvidence {
+  // ID of the evidence in the report. Unique in the request.
+  string evidence_id = 1 [json_name = "evidence_id"];
+  // Name of the store in Armory's configuration, never a URL, host or bucket address.
+  string store = 2;
+  // Key in that store.
+  string key = 3;
+  // "sha256:" and the lowercase hex SHA-256 of the content, as measured.
+  string digest = 4;
+  // As measured, at least 1. A JSON string.
+  uint64 size_bytes = 5 [json_name = "size_bytes"];
+  // As verified from the content, such as "image/png".
+  string media_type = 6 [json_name = "media_type"];
 }
 
 // VerificationRecord is a result that Armory stored.
