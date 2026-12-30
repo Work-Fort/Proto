@@ -1,0 +1,228 @@
+syntax = "proto3";
+
+package workfort.replicator.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/replicator/v1;replicatorv1";
+
+// Status of 3D printers, read-only. This file has no physical control, no write,
+// and nothing of cameras, stored files or artifacts. Those are separate contracts
+// with separate permissions, and no such field belongs here.
+//
+// REST (Replicator), snake_case ProtoJSON, Cache-Control: private, no-store:
+//   GET /v1/printers                      query ListPrintersRequest
+//                                         -> ListPrintersResponse
+//   GET /v1/printers/{printer_id}/status  GetPrinterStatusRequest (path)
+//                                         -> PrinterStatusResponse
+//
+// Permission
+// ----------
+// Both calls need the permission to read status, which is given per printer. It
+// gives nothing else: no camera, no artifacts and no control. Those permissions
+// don't include this one either.
+//
+// The list has only the printers whose status the caller may read, and nothing
+// shows that others were left out. The status of a printer that doesn't exist and
+// of one that the caller may not read is the same 404.
+//
+// No answer, error or log line for the caller has a credential, an access code, a
+// serial number, or the host name, IP or MAC address of a printer.
+//
+// Link and freshness
+// ------------------
+// `link` is Replicator's connection to the printer. `freshness` says whether the
+// observation, which is every field of PrinterStatus from `observed_at` on, can be
+// taken as current:
+//
+//   link.phase      observation  freshness             state
+//   UP              current      FRESH                 as observed, never OFFLINE
+//   UP              too old      STALE                 as last observed
+//   UP              none yet     UNAVAILABLE           UNSPECIFIED
+//   CONNECTING      earlier one  STALE                 OFFLINE
+//   CONNECTING      none         UNAVAILABLE           OFFLINE
+//   DOWN            earlier one  STALE                 OFFLINE
+//   DOWN            none         UNAVAILABLE           OFFLINE
+//
+// A disconnect MUST set link.phase to LINK_PHASE_DOWN, and freshness to
+// OBSERVATION_FRESHNESS_STALE when there is an earlier observation, or to
+// OBSERVATION_FRESHNESS_UNAVAILABLE when there is none. Replicator never answers
+// FRESH while the link isn't up. After a reconnect only an observation made on the
+// new connection is fresh: a FRESH one has `observed_at` at or after `link.since`.
+//
+// A STALE status keeps the last observed values and their `observed_at`, except
+// `state`, which is OFFLINE while the link isn't up. An UNAVAILABLE one has no
+// `observed_at`, sub-status, temperatures, progress or exception codes.
+//
+// The bed
+// -------
+// Nothing here says that the bed is clear. PRINTER_STATE_COMPLETED, and the
+// Elegoo sub-status 2077 behind it, mean that the print completed: the part may
+// still be on the bed. PRINTER_STATE_IDLE doesn't say it either. Never start a
+// print because of a status.
+//
+// Unknown values
+// --------------
+// A reader treats an enum value that it doesn't know like UNSPECIFIED: not known.
+// Only LINK_PHASE_UP together with OBSERVATION_FRESHNESS_FRESH means current; an
+// unknown phase or freshness never does. An absent number is not known, and never 0.
+//
+// Cases: contract-tests/replicator_status_v1.json.
+
+// PrinterDriver is the kind of adapter that Replicator uses for a printer.
+enum PrinterDriver {
+  PRINTER_DRIVER_UNSPECIFIED = 0;
+  // Elegoo Centauri Carbon 2.
+  PRINTER_DRIVER_ELEGOO_CC2 = 1;
+  // Simulated, for tests. There is no physical printer behind it.
+  PRINTER_DRIVER_FAKE = 2;
+}
+
+// LinkPhase is the phase of Replicator's connection to a printer.
+enum LinkPhase {
+  // Never sent.
+  LINK_PHASE_UNSPECIFIED = 0;
+  // Being set up, for the first time or again. Not usable yet.
+  LINK_PHASE_CONNECTING = 1;
+  LINK_PHASE_UP = 2;
+  LINK_PHASE_DOWN = 3;
+}
+
+// LinkState is Replicator's connection to a printer.
+message LinkState {
+  LinkPhase phase = 1;
+  // Why the link isn't up: an open code that matches ^[a-z][a-z0-9_]{0,63}$, for
+  // example "timeout", "connection_refused" or "auth_failed". Never the text of an
+  // error, which can contain an address. Empty when the link is up or the reason
+  // is not known.
+  string reason = 2;
+  // When the link entered this phase, by Replicator's clock. Always sent.
+  google.protobuf.Timestamp since = 3;
+}
+
+// ObservationFreshness says whether an observation can be taken as current.
+enum ObservationFreshness {
+  // Never sent.
+  OBSERVATION_FRESHNESS_UNSPECIFIED = 0;
+  // Current when Replicator answered. Only while the link is up.
+  OBSERVATION_FRESHNESS_FRESH = 1;
+  // From earlier: the link isn't up, or the printer hasn't reported for too long.
+  OBSERVATION_FRESHNESS_STALE = 2;
+  // There is no observation.
+  OBSERVATION_FRESHNESS_UNAVAILABLE = 3;
+}
+
+// PrinterState is what a printer does, in terms that all drivers share.
+enum PrinterState {
+  // Not known: nothing was observed yet, or the printer reported something that
+  // the driver has no state for.
+  PRINTER_STATE_UNSPECIFIED = 0;
+  // No print is running. Doesn't mean that the bed is clear.
+  PRINTER_STATE_IDLE = 1;
+  // Heating, homing, leveling or the like, before a print.
+  PRINTER_STATE_PREPARING = 2;
+  PRINTER_STATE_PRINTING = 3;
+  PRINTER_STATE_PAUSED = 4;
+  // The print completed. NEVER means that the bed is clear.
+  PRINTER_STATE_COMPLETED = 5;
+  // The print was stopped before its end.
+  PRINTER_STATE_STOPPED = 6;
+  PRINTER_STATE_ERROR = 7;
+  // Replicator's link to the printer isn't up, so what it does is not known. A
+  // print may still be running.
+  PRINTER_STATE_OFFLINE = 8;
+}
+
+// TemperatureReading is one sensor, in degrees Celsius. Values are finite.
+message TemperatureReading {
+  // Absent: not reported.
+  optional double current_c = 1;
+  // 0: the heater is off. Absent: not reported, or the sensor has no heater.
+  optional double target_c = 2;
+}
+
+// PrintProgress is the progress of a print as the printer reports it. Absent
+// numbers are not reported; none is negative.
+message PrintProgress {
+  // Name of the print for people, without a path or URL. Empty when not known.
+  string job_name = 1;
+  // 0 to 100. 100 doesn't mean that the print completed: see `state`.
+  optional int32 percent = 2;
+  optional int32 current_layer = 3;
+  optional int32 total_layers = 4;
+  // JSON strings in ProtoJSON, as every int64.
+  optional int64 elapsed_seconds = 5;
+  optional int64 remaining_seconds = 6;
+}
+
+// PrinterSummary is a printer in the list. It has no observation: read the status
+// of the printer for that.
+message PrinterSummary {
+  // Replicator's own ID. Opaque, and never made from a serial number or address.
+  string printer_id = 1;
+  // Name that an administrator gave the printer.
+  string display_name = 2;
+  PrinterDriver driver = 3;
+  LinkState link = 4;
+}
+
+// PrinterStatus is a printer with its last observation. The table at the top of
+// the file says which combinations of link, freshness and state exist.
+message PrinterStatus {
+  string printer_id = 1;
+  string display_name = 2;
+  PrinterDriver driver = 3;
+  // Always sent.
+  LinkState link = 4;
+  ObservationFreshness freshness = 5;
+  // When Replicator received the observation, by its own clock. Absent exactly
+  // when freshness is UNAVAILABLE.
+  google.protobuf.Timestamp observed_at = 6;
+  PrinterState state = 7;
+  // The driver's own code behind `state`, for diagnosis: its meaning depends on
+  // `driver`. For PRINTER_DRIVER_ELEGOO_CC2, 2077 means that the print completed,
+  // NEVER that the bed is clear. While `state` is OFFLINE this is still the last
+  // observed code.
+  optional int32 sub_status = 8;
+  // Each absent when the printer has no such sensor or didn't report it.
+  TemperatureReading bed_temp = 9;
+  TemperatureReading nozzle_temp = 10;
+  TemperatureReading chamber_temp = 11;
+  // Absent when the printer reports no print. After a print it may stay until the
+  // printer drops it.
+  PrintProgress progress = 12;
+  // The driver's own codes of the problems that the printer reports, in its order.
+  // Empty means that it reports none, but only when freshness is FRESH.
+  repeated int32 exception_codes = 13;
+}
+
+// ListPrintersRequest holds the query parameters of GET /v1/printers, named as
+// the fields.
+message ListPrintersRequest {
+  // Default (absent or 0) 50, at most 200. A negative or larger number is refused
+  // with 400.
+  int32 page_size = 1;
+  // next_page_token of the page before. Opaque and bound to the caller; one that
+  // Replicator can't read or gave to someone else is refused with 400. Empty: the
+  // first page.
+  string page_token = 2;
+}
+
+// ListPrintersResponse is one page of the printers whose status the caller may
+// read, ordered by printer_id.
+message ListPrintersResponse {
+  repeated PrinterSummary printers = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+// GetPrinterStatusRequest names the printer in the path of
+// GET /v1/printers/{printer_id}/status. There is no body.
+message GetPrinterStatusRequest {
+  string printer_id = 1;
+}
+
+message PrinterStatusResponse {
+  // Always sent.
+  PrinterStatus status = 1;
+}
