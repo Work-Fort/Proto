@@ -1101,12 +1101,14 @@ type StarportErrorCode int32
 
 const (
 	StarportErrorCode_STARPORT_ERROR_CODE_UNSPECIFIED StarportErrorCode = 0
-	// 400: a value is missing, unknown or breaks a rule; `field` names it.
+	// 400: a value is missing, unknown or breaks a rule; `field` names it. Also in
+	// Operation.error: what a catalog has isn't what an entry in artifact_imports says.
 	StarportErrorCode_STARPORT_ERROR_CODE_INVALID_ARGUMENT StarportErrorCode = 1
 	// 401: no valid identity.
 	StarportErrorCode_STARPORT_ERROR_CODE_UNAUTHENTICATED StarportErrorCode = 2
 	// 403: the caller lacks a permission on something it may read, or the
-	// installation lacks an approval; then `field` names what for.
+	// installation lacks an approval or may not import something; then `field` names
+	// what for.
 	StarportErrorCode_STARPORT_ERROR_CODE_PERMISSION_DENIED StarportErrorCode = 3
 	// 404: it doesn't exist, or the caller may not read it. The answer is the same.
 	StarportErrorCode_STARPORT_ERROR_CODE_NOT_FOUND StarportErrorCode = 4
@@ -2110,15 +2112,18 @@ func (x *IngressIntent) GetRequireProtectedUpstreamHop() bool {
 	return false
 }
 
-// CatalogSourceRef says which catalog entry a revision was made from. For display:
-// it gives no access and changes nothing about how the revision is installed.
+// CatalogSourceRef says which catalog entry a revision was made from. It is only
+// for display and provenance: it gives no access and changes nothing about how the
+// revision is installed. Its presence alone MUST NEVER make Starport fetch an image
+// or push one to Factory; only a CatalogArtifactImportIntent does that.
 type CatalogSourceRef struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	CatalogId string                 `protobuf:"bytes,1,opt,name=catalog_id,json=catalogId,proto3" json:"catalog_id,omitempty"`
 	EntryId   string                 `protobuf:"bytes,2,opt,name=entry_id,json=entryId,proto3" json:"entry_id,omitempty"`
 	// Version of the entry, as the catalog writes it.
 	EntryVersion string `protobuf:"bytes,3,opt,name=entry_version,json=entryVersion,proto3" json:"entry_version,omitempty"`
-	// Digest of the entry, such as "sha256:" and 64 characters.
+	// Digest of the entry, such as "sha256:" and 64 characters. It is not a signature
+	// of the catalog: by itself it proves nothing about who published the entry.
 	EntryDigest   string `protobuf:"bytes,4,opt,name=entry_digest,json=entryDigest,proto3" json:"entry_digest,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2182,6 +2187,127 @@ func (x *CatalogSourceRef) GetEntryDigest() string {
 	return ""
 }
 
+// CatalogArtifactImportIntent asks Starport to copy one image, for one platform,
+// from a published release in an Armory catalog to a repository in Factory. See
+// "Imports" at the top of this file. It has no field for an address: a download URL
+// or delivery link in it is an unknown field, and an ID that is one is 400 too.
+type CatalogArtifactImportIntent struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required: opaque ID of an Armory catalog that the project is enrolled for. Where
+	// that catalog is comes from Starport's own configuration.
+	CatalogId string `protobuf:"bytes,1,opt,name=catalog_id,json=catalogId,proto3" json:"catalog_id,omitempty"`
+	// Required: ID of the app in the catalog.
+	EntryId string `protobuf:"bytes,2,opt,name=entry_id,json=entryId,proto3" json:"entry_id,omitempty"`
+	// Required: ID of the published release in Armory. It is immutable, never a
+	// version, a channel or "latest".
+	ReleaseId string `protobuf:"bytes,3,opt,name=release_id,json=releaseId,proto3" json:"release_id,omitempty"`
+	// Required: "sha256:" and 64 lowercase hex characters. Binds the import to the
+	// entry that the caller saw. It is not a signature of the catalog.
+	EntryDigest string `protobuf:"bytes,4,opt,name=entry_digest,json=entryDigest,proto3" json:"entry_digest,omitempty"`
+	// Required: OCI platform as os/architecture or os/architecture/variant, such as
+	// "linux/amd64" or "linux/arm64". The config of the image must be for it; its
+	// variant is only compared if there is one here.
+	Platform string `protobuf:"bytes,5,opt,name=platform,proto3" json:"platform,omitempty"`
+	// Required: "sha256:" and 64 lowercase hex characters. Digest of the image
+	// manifest for the platform, never of an index.
+	PlatformManifestDigest string `protobuf:"bytes,6,opt,name=platform_manifest_digest,json=platformManifestDigest,proto3" json:"platform_manifest_digest,omitempty"`
+	// Required: image_repo_id of the repository in Factory that the image goes to.
+	TargetImageRepoId string `protobuf:"bytes,7,opt,name=target_image_repo_id,json=targetImageRepoId,proto3" json:"target_image_repo_id,omitempty"`
+	// Digest of the index that lists the manifest, in the same form. Only for
+	// provenance: it is never imported, pinned or run in place of
+	// platform_manifest_digest, and the same digest as that one is 400. Empty if it
+	// isn't known.
+	SourceIndexDigest string `protobuf:"bytes,8,opt,name=source_index_digest,json=sourceIndexDigest,proto3" json:"source_index_digest,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *CatalogArtifactImportIntent) Reset() {
+	*x = CatalogArtifactImportIntent{}
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CatalogArtifactImportIntent) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CatalogArtifactImportIntent) ProtoMessage() {}
+
+func (x *CatalogArtifactImportIntent) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CatalogArtifactImportIntent.ProtoReflect.Descriptor instead.
+func (*CatalogArtifactImportIntent) Descriptor() ([]byte, []int) {
+	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *CatalogArtifactImportIntent) GetCatalogId() string {
+	if x != nil {
+		return x.CatalogId
+	}
+	return ""
+}
+
+func (x *CatalogArtifactImportIntent) GetEntryId() string {
+	if x != nil {
+		return x.EntryId
+	}
+	return ""
+}
+
+func (x *CatalogArtifactImportIntent) GetReleaseId() string {
+	if x != nil {
+		return x.ReleaseId
+	}
+	return ""
+}
+
+func (x *CatalogArtifactImportIntent) GetEntryDigest() string {
+	if x != nil {
+		return x.EntryDigest
+	}
+	return ""
+}
+
+func (x *CatalogArtifactImportIntent) GetPlatform() string {
+	if x != nil {
+		return x.Platform
+	}
+	return ""
+}
+
+func (x *CatalogArtifactImportIntent) GetPlatformManifestDigest() string {
+	if x != nil {
+		return x.PlatformManifestDigest
+	}
+	return ""
+}
+
+func (x *CatalogArtifactImportIntent) GetTargetImageRepoId() string {
+	if x != nil {
+		return x.TargetImageRepoId
+	}
+	return ""
+}
+
+func (x *CatalogArtifactImportIntent) GetSourceIndexDigest() string {
+	if x != nil {
+		return x.SourceIndexDigest
+	}
+	return ""
+}
+
 // ReleaseSpec is the desired release in a request. ReleaseRevision has the same
 // fields with the same numbers.
 type ReleaseSpec struct {
@@ -2208,7 +2334,7 @@ type ReleaseSpec struct {
 
 func (x *ReleaseSpec) Reset() {
 	*x = ReleaseSpec{}
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[11]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2220,7 +2346,7 @@ func (x *ReleaseSpec) String() string {
 func (*ReleaseSpec) ProtoMessage() {}
 
 func (x *ReleaseSpec) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[11]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2233,7 +2359,7 @@ func (x *ReleaseSpec) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReleaseSpec.ProtoReflect.Descriptor instead.
 func (*ReleaseSpec) Descriptor() ([]byte, []int) {
-	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{11}
+	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ReleaseSpec) GetComponents() []*ComponentSpec {
@@ -2312,7 +2438,7 @@ type ReleaseRevision struct {
 
 func (x *ReleaseRevision) Reset() {
 	*x = ReleaseRevision{}
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[12]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2324,7 +2450,7 @@ func (x *ReleaseRevision) String() string {
 func (*ReleaseRevision) ProtoMessage() {}
 
 func (x *ReleaseRevision) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[12]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2337,7 +2463,7 @@ func (x *ReleaseRevision) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReleaseRevision.ProtoReflect.Descriptor instead.
 func (*ReleaseRevision) Descriptor() ([]byte, []int) {
-	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{12}
+	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ReleaseRevision) GetComponents() []*ComponentSpec {
@@ -2444,7 +2570,7 @@ type ListReleaseRevisionsResponse struct {
 
 func (x *ListReleaseRevisionsResponse) Reset() {
 	*x = ListReleaseRevisionsResponse{}
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[13]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2456,7 +2582,7 @@ func (x *ListReleaseRevisionsResponse) String() string {
 func (*ListReleaseRevisionsResponse) ProtoMessage() {}
 
 func (x *ListReleaseRevisionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[13]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2469,7 +2595,7 @@ func (x *ListReleaseRevisionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListReleaseRevisionsResponse.ProtoReflect.Descriptor instead.
 func (*ListReleaseRevisionsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{13}
+	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ListReleaseRevisionsResponse) GetRevisions() []*ReleaseRevision {
@@ -2528,7 +2654,7 @@ type Installation struct {
 
 func (x *Installation) Reset() {
 	*x = Installation{}
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[14]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2540,7 +2666,7 @@ func (x *Installation) String() string {
 func (*Installation) ProtoMessage() {}
 
 func (x *Installation) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[14]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2553,7 +2679,7 @@ func (x *Installation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Installation.ProtoReflect.Descriptor instead.
 func (*Installation) Descriptor() ([]byte, []int) {
-	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{14}
+	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *Installation) GetInstallationId() string {
@@ -2703,7 +2829,7 @@ type ListInstallationsResponse struct {
 
 func (x *ListInstallationsResponse) Reset() {
 	*x = ListInstallationsResponse{}
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[15]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2715,7 +2841,7 @@ func (x *ListInstallationsResponse) String() string {
 func (*ListInstallationsResponse) ProtoMessage() {}
 
 func (x *ListInstallationsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[15]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2728,7 +2854,7 @@ func (x *ListInstallationsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListInstallationsResponse.ProtoReflect.Descriptor instead.
 func (*ListInstallationsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{15}
+	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *ListInstallationsResponse) GetInstallations() []*Installation {
@@ -2782,7 +2908,7 @@ type ManagedDatabase struct {
 
 func (x *ManagedDatabase) Reset() {
 	*x = ManagedDatabase{}
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[16]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2794,7 +2920,7 @@ func (x *ManagedDatabase) String() string {
 func (*ManagedDatabase) ProtoMessage() {}
 
 func (x *ManagedDatabase) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[16]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2807,7 +2933,7 @@ func (x *ManagedDatabase) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ManagedDatabase.ProtoReflect.Descriptor instead.
 func (*ManagedDatabase) Descriptor() ([]byte, []int) {
-	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{16}
+	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *ManagedDatabase) GetDatabaseId() string {
@@ -2948,7 +3074,7 @@ type DatabaseBackup struct {
 
 func (x *DatabaseBackup) Reset() {
 	*x = DatabaseBackup{}
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[17]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2960,7 +3086,7 @@ func (x *DatabaseBackup) String() string {
 func (*DatabaseBackup) ProtoMessage() {}
 
 func (x *DatabaseBackup) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[17]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2973,7 +3099,7 @@ func (x *DatabaseBackup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DatabaseBackup.ProtoReflect.Descriptor instead.
 func (*DatabaseBackup) Descriptor() ([]byte, []int) {
-	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{17}
+	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *DatabaseBackup) GetBackupId() string {
@@ -3079,7 +3205,7 @@ type ListDatabaseBackupsResponse struct {
 
 func (x *ListDatabaseBackupsResponse) Reset() {
 	*x = ListDatabaseBackupsResponse{}
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[18]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3091,7 +3217,7 @@ func (x *ListDatabaseBackupsResponse) String() string {
 func (*ListDatabaseBackupsResponse) ProtoMessage() {}
 
 func (x *ListDatabaseBackupsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[18]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3104,7 +3230,7 @@ func (x *ListDatabaseBackupsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDatabaseBackupsResponse.ProtoReflect.Descriptor instead.
 func (*ListDatabaseBackupsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{18}
+	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *ListDatabaseBackupsResponse) GetBackups() []*DatabaseBackup {
@@ -3176,7 +3302,7 @@ type IngressBinding struct {
 
 func (x *IngressBinding) Reset() {
 	*x = IngressBinding{}
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[19]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3188,7 +3314,7 @@ func (x *IngressBinding) String() string {
 func (*IngressBinding) ProtoMessage() {}
 
 func (x *IngressBinding) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[19]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3201,7 +3327,7 @@ func (x *IngressBinding) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IngressBinding.ProtoReflect.Descriptor instead.
 func (*IngressBinding) Descriptor() ([]byte, []int) {
-	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{19}
+	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *IngressBinding) GetIngressSlot() string {
@@ -3351,7 +3477,7 @@ type MigrationBinding struct {
 
 func (x *MigrationBinding) Reset() {
 	*x = MigrationBinding{}
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[20]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3363,7 +3489,7 @@ func (x *MigrationBinding) String() string {
 func (*MigrationBinding) ProtoMessage() {}
 
 func (x *MigrationBinding) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[20]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3376,7 +3502,7 @@ func (x *MigrationBinding) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MigrationBinding.ProtoReflect.Descriptor instead.
 func (*MigrationBinding) Descriptor() ([]byte, []int) {
-	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{20}
+	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *MigrationBinding) GetRolloutOperationId() string {
@@ -3432,7 +3558,7 @@ type OneShotJobRun struct {
 
 func (x *OneShotJobRun) Reset() {
 	*x = OneShotJobRun{}
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[21]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3444,7 +3570,7 @@ func (x *OneShotJobRun) String() string {
 func (*OneShotJobRun) ProtoMessage() {}
 
 func (x *OneShotJobRun) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[21]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3457,7 +3583,7 @@ func (x *OneShotJobRun) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OneShotJobRun.ProtoReflect.Descriptor instead.
 func (*OneShotJobRun) Descriptor() ([]byte, []int) {
-	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{21}
+	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *OneShotJobRun) GetJobRunId() string {
@@ -3577,7 +3703,7 @@ type ListOneShotJobRunsResponse struct {
 
 func (x *ListOneShotJobRunsResponse) Reset() {
 	*x = ListOneShotJobRunsResponse{}
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[22]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3589,7 +3715,7 @@ func (x *ListOneShotJobRunsResponse) String() string {
 func (*ListOneShotJobRunsResponse) ProtoMessage() {}
 
 func (x *ListOneShotJobRunsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[22]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3602,7 +3728,7 @@ func (x *ListOneShotJobRunsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOneShotJobRunsResponse.ProtoReflect.Descriptor instead.
 func (*ListOneShotJobRunsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{22}
+	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *ListOneShotJobRunsResponse) GetJobRuns() []*OneShotJobRun {
@@ -3654,7 +3780,7 @@ type Operation struct {
 
 func (x *Operation) Reset() {
 	*x = Operation{}
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[23]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3666,7 +3792,7 @@ func (x *Operation) String() string {
 func (*Operation) ProtoMessage() {}
 
 func (x *Operation) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[23]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3679,7 +3805,7 @@ func (x *Operation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Operation.ProtoReflect.Descriptor instead.
 func (*Operation) Descriptor() ([]byte, []int) {
-	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{23}
+	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *Operation) GetOperationId() string {
@@ -3799,7 +3925,7 @@ type ListOperationsResponse struct {
 
 func (x *ListOperationsResponse) Reset() {
 	*x = ListOperationsResponse{}
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[24]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3811,7 +3937,7 @@ func (x *ListOperationsResponse) String() string {
 func (*ListOperationsResponse) ProtoMessage() {}
 
 func (x *ListOperationsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[24]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3824,7 +3950,7 @@ func (x *ListOperationsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListOperationsResponse.ProtoReflect.Descriptor instead.
 func (*ListOperationsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{24}
+	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *ListOperationsResponse) GetOperations() []*Operation {
@@ -3858,7 +3984,7 @@ type ComponentStatus struct {
 
 func (x *ComponentStatus) Reset() {
 	*x = ComponentStatus{}
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[25]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3870,7 +3996,7 @@ func (x *ComponentStatus) String() string {
 func (*ComponentStatus) ProtoMessage() {}
 
 func (x *ComponentStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[25]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3883,7 +4009,7 @@ func (x *ComponentStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ComponentStatus.ProtoReflect.Descriptor instead.
 func (*ComponentStatus) Descriptor() ([]byte, []int) {
-	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{25}
+	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *ComponentStatus) GetName() string {
@@ -3943,7 +4069,7 @@ type PinStatus struct {
 
 func (x *PinStatus) Reset() {
 	*x = PinStatus{}
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[26]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3955,7 +4081,7 @@ func (x *PinStatus) String() string {
 func (*PinStatus) ProtoMessage() {}
 
 func (x *PinStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[26]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3968,7 +4094,7 @@ func (x *PinStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PinStatus.ProtoReflect.Descriptor instead.
 func (*PinStatus) Descriptor() ([]byte, []int) {
-	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{26}
+	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *PinStatus) GetSubject() ImagePinSubject {
@@ -4052,7 +4178,7 @@ type InstallationStatus struct {
 
 func (x *InstallationStatus) Reset() {
 	*x = InstallationStatus{}
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[27]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4064,7 +4190,7 @@ func (x *InstallationStatus) String() string {
 func (*InstallationStatus) ProtoMessage() {}
 
 func (x *InstallationStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[27]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4077,7 +4203,7 @@ func (x *InstallationStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use InstallationStatus.ProtoReflect.Descriptor instead.
 func (*InstallationStatus) Descriptor() ([]byte, []int) {
-	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{27}
+	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *InstallationStatus) GetInstallationId() string {
@@ -4175,14 +4301,18 @@ type CreateInstallationRequest struct {
 	// Required.
 	DisplayName string `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
 	// Required.
-	Release       *ReleaseSpec `protobuf:"bytes,4,opt,name=release,proto3" json:"release,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Release *ReleaseSpec `protobuf:"bytes,4,opt,name=release,proto3" json:"release,omitempty"`
+	// Images to copy from a catalog to Factory first; see "Imports" at the top of this
+	// file. Empty: nothing is downloaded or pushed, whatever release.catalog_source
+	// says.
+	ArtifactImports []*CatalogArtifactImportIntent `protobuf:"bytes,5,rep,name=artifact_imports,json=artifactImports,proto3" json:"artifact_imports,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *CreateInstallationRequest) Reset() {
 	*x = CreateInstallationRequest{}
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[28]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4194,7 +4324,7 @@ func (x *CreateInstallationRequest) String() string {
 func (*CreateInstallationRequest) ProtoMessage() {}
 
 func (x *CreateInstallationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[28]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4207,7 +4337,7 @@ func (x *CreateInstallationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateInstallationRequest.ProtoReflect.Descriptor instead.
 func (*CreateInstallationRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{28}
+	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *CreateInstallationRequest) GetIdempotencyKey() string {
@@ -4238,6 +4368,13 @@ func (x *CreateInstallationRequest) GetRelease() *ReleaseSpec {
 	return nil
 }
 
+func (x *CreateInstallationRequest) GetArtifactImports() []*CatalogArtifactImportIntent {
+	if x != nil {
+		return x.ArtifactImports
+	}
+	return nil
+}
+
 // RolloutRequest makes a new revision and moves the installation to it. A failed
 // rollout leaves the active revision as it is.
 type RolloutRequest struct {
@@ -4247,14 +4384,18 @@ type RolloutRequest struct {
 	// Required, above 0.
 	ExpectedGeneration int64 `protobuf:"varint,2,opt,name=expected_generation,json=expectedGeneration,proto3" json:"expected_generation,omitempty"`
 	// Required: the whole release. Nothing is taken over from the active one.
-	Release       *ReleaseSpec `protobuf:"bytes,3,opt,name=release,proto3" json:"release,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Release *ReleaseSpec `protobuf:"bytes,3,opt,name=release,proto3" json:"release,omitempty"`
+	// Images to copy from a catalog to Factory first; see "Imports" at the top of this
+	// file. Empty: nothing is downloaded or pushed, whatever release.catalog_source
+	// says.
+	ArtifactImports []*CatalogArtifactImportIntent `protobuf:"bytes,4,rep,name=artifact_imports,json=artifactImports,proto3" json:"artifact_imports,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *RolloutRequest) Reset() {
 	*x = RolloutRequest{}
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[29]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4266,7 +4407,7 @@ func (x *RolloutRequest) String() string {
 func (*RolloutRequest) ProtoMessage() {}
 
 func (x *RolloutRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[29]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4279,7 +4420,7 @@ func (x *RolloutRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RolloutRequest.ProtoReflect.Descriptor instead.
 func (*RolloutRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{29}
+	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *RolloutRequest) GetIdempotencyKey() string {
@@ -4299,6 +4440,13 @@ func (x *RolloutRequest) GetExpectedGeneration() int64 {
 func (x *RolloutRequest) GetRelease() *ReleaseSpec {
 	if x != nil {
 		return x.Release
+	}
+	return nil
+}
+
+func (x *RolloutRequest) GetArtifactImports() []*CatalogArtifactImportIntent {
+	if x != nil {
+		return x.ArtifactImports
 	}
 	return nil
 }
@@ -4323,7 +4471,7 @@ type RollbackRequest struct {
 
 func (x *RollbackRequest) Reset() {
 	*x = RollbackRequest{}
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[30]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4335,7 +4483,7 @@ func (x *RollbackRequest) String() string {
 func (*RollbackRequest) ProtoMessage() {}
 
 func (x *RollbackRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[30]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4348,7 +4496,7 @@ func (x *RollbackRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RollbackRequest.ProtoReflect.Descriptor instead.
 func (*RollbackRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{30}
+	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *RollbackRequest) GetIdempotencyKey() string {
@@ -4386,7 +4534,7 @@ type StopInstallationRequest struct {
 
 func (x *StopInstallationRequest) Reset() {
 	*x = StopInstallationRequest{}
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[31]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4398,7 +4546,7 @@ func (x *StopInstallationRequest) String() string {
 func (*StopInstallationRequest) ProtoMessage() {}
 
 func (x *StopInstallationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[31]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4411,7 +4559,7 @@ func (x *StopInstallationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StopInstallationRequest.ProtoReflect.Descriptor instead.
 func (*StopInstallationRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{31}
+	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *StopInstallationRequest) GetIdempotencyKey() string {
@@ -4441,7 +4589,7 @@ type StartInstallationRequest struct {
 
 func (x *StartInstallationRequest) Reset() {
 	*x = StartInstallationRequest{}
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[32]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4453,7 +4601,7 @@ func (x *StartInstallationRequest) String() string {
 func (*StartInstallationRequest) ProtoMessage() {}
 
 func (x *StartInstallationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[32]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4466,7 +4614,7 @@ func (x *StartInstallationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StartInstallationRequest.ProtoReflect.Descriptor instead.
 func (*StartInstallationRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{32}
+	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *StartInstallationRequest) GetIdempotencyKey() string {
@@ -4499,7 +4647,7 @@ type UninstallInstallationRequest struct {
 
 func (x *UninstallInstallationRequest) Reset() {
 	*x = UninstallInstallationRequest{}
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[33]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4511,7 +4659,7 @@ func (x *UninstallInstallationRequest) String() string {
 func (*UninstallInstallationRequest) ProtoMessage() {}
 
 func (x *UninstallInstallationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[33]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4524,7 +4672,7 @@ func (x *UninstallInstallationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UninstallInstallationRequest.ProtoReflect.Descriptor instead.
 func (*UninstallInstallationRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{33}
+	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *UninstallInstallationRequest) GetIdempotencyKey() string {
@@ -4554,7 +4702,7 @@ type CreateDatabaseBackupRequest struct {
 
 func (x *CreateDatabaseBackupRequest) Reset() {
 	*x = CreateDatabaseBackupRequest{}
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[34]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4566,7 +4714,7 @@ func (x *CreateDatabaseBackupRequest) String() string {
 func (*CreateDatabaseBackupRequest) ProtoMessage() {}
 
 func (x *CreateDatabaseBackupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[34]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4579,7 +4727,7 @@ func (x *CreateDatabaseBackupRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateDatabaseBackupRequest.ProtoReflect.Descriptor instead.
 func (*CreateDatabaseBackupRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{34}
+	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *CreateDatabaseBackupRequest) GetIdempotencyKey() string {
@@ -4625,7 +4773,7 @@ type RestoreDatabaseRequest struct {
 
 func (x *RestoreDatabaseRequest) Reset() {
 	*x = RestoreDatabaseRequest{}
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[35]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4637,7 +4785,7 @@ func (x *RestoreDatabaseRequest) String() string {
 func (*RestoreDatabaseRequest) ProtoMessage() {}
 
 func (x *RestoreDatabaseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[35]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4650,7 +4798,7 @@ func (x *RestoreDatabaseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RestoreDatabaseRequest.ProtoReflect.Descriptor instead.
 func (*RestoreDatabaseRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{35}
+	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *RestoreDatabaseRequest) GetIdempotencyKey() string {
@@ -4708,7 +4856,7 @@ type RotateDatabaseCredentialsRequest struct {
 
 func (x *RotateDatabaseCredentialsRequest) Reset() {
 	*x = RotateDatabaseCredentialsRequest{}
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[36]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4720,7 +4868,7 @@ func (x *RotateDatabaseCredentialsRequest) String() string {
 func (*RotateDatabaseCredentialsRequest) ProtoMessage() {}
 
 func (x *RotateDatabaseCredentialsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[36]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4733,7 +4881,7 @@ func (x *RotateDatabaseCredentialsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RotateDatabaseCredentialsRequest.ProtoReflect.Descriptor instead.
 func (*RotateDatabaseCredentialsRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{36}
+	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *RotateDatabaseCredentialsRequest) GetIdempotencyKey() string {
@@ -4777,7 +4925,7 @@ type RunOneShotJobRequest struct {
 
 func (x *RunOneShotJobRequest) Reset() {
 	*x = RunOneShotJobRequest{}
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[37]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4789,7 +4937,7 @@ func (x *RunOneShotJobRequest) String() string {
 func (*RunOneShotJobRequest) ProtoMessage() {}
 
 func (x *RunOneShotJobRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[37]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4802,7 +4950,7 @@ func (x *RunOneShotJobRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RunOneShotJobRequest.ProtoReflect.Descriptor instead.
 func (*RunOneShotJobRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{37}
+	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *RunOneShotJobRequest) GetIdempotencyKey() string {
@@ -4839,11 +4987,11 @@ type StarportError struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Code  StarportErrorCode      `protobuf:"varint,1,opt,name=code,proto3,enum=workfort.starport.v1.StarportErrorCode" json:"code,omitempty"`
 	// Plain-language explanation; the text may change. Never holds a secret, a
-	// cookie or output of a container, and for a 404 never tells "doesn't exist"
+	// cookie, a delivery link or output of a container, and for a 404 never tells "doesn't exist"
 	// from "not yours".
 	Message string `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
-	// With INVALID_ARGUMENT, and with PERMISSION_DENIED for a missing approval: the
-	// request field, such as "release.components[0].image.digest".
+	// With INVALID_ARGUMENT, and with PERMISSION_DENIED for a missing approval or an
+	// import that isn't allowed: the request field, such as "release.components[0].image.digest".
 	Field string `protobuf:"bytes,3,opt,name=field,proto3" json:"field,omitempty"`
 	// With STALE_GENERATION only: the current generation.
 	CurrentGeneration int64 `protobuf:"varint,4,opt,name=current_generation,json=currentGeneration,proto3" json:"current_generation,omitempty"`
@@ -4856,7 +5004,7 @@ type StarportError struct {
 
 func (x *StarportError) Reset() {
 	*x = StarportError{}
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[38]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4868,7 +5016,7 @@ func (x *StarportError) String() string {
 func (*StarportError) ProtoMessage() {}
 
 func (x *StarportError) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_starport_v1_starport_proto_msgTypes[38]
+	mi := &file_workfort_starport_v1_starport_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4881,7 +5029,7 @@ func (x *StarportError) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use StarportError.ProtoReflect.Descriptor instead.
 func (*StarportError) Descriptor() ([]byte, []int) {
-	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{38}
+	return file_workfort_starport_v1_starport_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *StarportError) GetCode() StarportErrorCode {
@@ -5007,7 +5155,18 @@ const file_workfort_starport_v1_starport_proto_rawDesc = "" +
 	"catalog_id\x18\x01 \x01(\tR\tcatalogId\x12\x19\n" +
 	"\bentry_id\x18\x02 \x01(\tR\aentryId\x12#\n" +
 	"\rentry_version\x18\x03 \x01(\tR\fentryVersion\x12!\n" +
-	"\fentry_digest\x18\x04 \x01(\tR\ventryDigest\"\x82\x04\n" +
+	"\fentry_digest\x18\x04 \x01(\tR\ventryDigest\"\xd0\x02\n" +
+	"\x1bCatalogArtifactImportIntent\x12\x1d\n" +
+	"\n" +
+	"catalog_id\x18\x01 \x01(\tR\tcatalogId\x12\x19\n" +
+	"\bentry_id\x18\x02 \x01(\tR\aentryId\x12\x1d\n" +
+	"\n" +
+	"release_id\x18\x03 \x01(\tR\treleaseId\x12!\n" +
+	"\fentry_digest\x18\x04 \x01(\tR\ventryDigest\x12\x1a\n" +
+	"\bplatform\x18\x05 \x01(\tR\bplatform\x128\n" +
+	"\x18platform_manifest_digest\x18\x06 \x01(\tR\x16platformManifestDigest\x12/\n" +
+	"\x14target_image_repo_id\x18\a \x01(\tR\x11targetImageRepoId\x12.\n" +
+	"\x13source_index_digest\x18\b \x01(\tR\x11sourceIndexDigest\"\x82\x04\n" +
 	"\vReleaseSpec\x12C\n" +
 	"\n" +
 	"components\x18\x01 \x03(\v2#.workfort.starport.v1.ComponentSpecR\n" +
@@ -5244,16 +5403,18 @@ const file_workfort_starport_v1_starport_proto_rawDesc = "" +
 	" \x03(\v2\x1f.workfort.starport.v1.PinStatusR\x04pins\x120\n" +
 	"\x14current_operation_id\x18\v \x01(\tR\x12currentOperationId\x12;\n" +
 	"\vobserved_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"observedAt\"\xb8\x01\n" +
+	"observedAt\"\x96\x02\n" +
 	"\x19CreateInstallationRequest\x12'\n" +
 	"\x0fidempotency_key\x18\x01 \x01(\tR\x0eidempotencyKey\x12\x12\n" +
 	"\x04slug\x18\x02 \x01(\tR\x04slug\x12!\n" +
 	"\fdisplay_name\x18\x03 \x01(\tR\vdisplayName\x12;\n" +
-	"\arelease\x18\x04 \x01(\v2!.workfort.starport.v1.ReleaseSpecR\arelease\"\xa7\x01\n" +
+	"\arelease\x18\x04 \x01(\v2!.workfort.starport.v1.ReleaseSpecR\arelease\x12\\\n" +
+	"\x10artifact_imports\x18\x05 \x03(\v21.workfort.starport.v1.CatalogArtifactImportIntentR\x0fartifactImports\"\x85\x02\n" +
 	"\x0eRolloutRequest\x12'\n" +
 	"\x0fidempotency_key\x18\x01 \x01(\tR\x0eidempotencyKey\x12/\n" +
 	"\x13expected_generation\x18\x02 \x01(\x03R\x12expectedGeneration\x12;\n" +
-	"\arelease\x18\x03 \x01(\v2!.workfort.starport.v1.ReleaseSpecR\arelease\"\x8c\x01\n" +
+	"\arelease\x18\x03 \x01(\v2!.workfort.starport.v1.ReleaseSpecR\arelease\x12\\\n" +
+	"\x10artifact_imports\x18\x04 \x03(\v21.workfort.starport.v1.CatalogArtifactImportIntentR\x0fartifactImports\"\x8c\x01\n" +
 	"\x0fRollbackRequest\x12'\n" +
 	"\x0fidempotency_key\x18\x01 \x01(\tR\x0eidempotencyKey\x12/\n" +
 	"\x13expected_generation\x18\x02 \x01(\x03R\x12expectedGeneration\x12\x1f\n" +
@@ -5440,7 +5601,7 @@ func file_workfort_starport_v1_starport_proto_rawDescGZIP() []byte {
 }
 
 var file_workfort_starport_v1_starport_proto_enumTypes = make([]protoimpl.EnumInfo, 19)
-var file_workfort_starport_v1_starport_proto_msgTypes = make([]protoimpl.MessageInfo, 41)
+var file_workfort_starport_v1_starport_proto_msgTypes = make([]protoimpl.MessageInfo, 42)
 var file_workfort_starport_v1_starport_proto_goTypes = []any{
 	(ComponentRole)(0),                       // 0: workfort.starport.v1.ComponentRole
 	(PortProtocol)(0),                        // 1: workfort.starport.v1.PortProtocol
@@ -5472,38 +5633,39 @@ var file_workfort_starport_v1_starport_proto_goTypes = []any{
 	(*OneShotJobSpec)(nil),                   // 27: workfort.starport.v1.OneShotJobSpec
 	(*IngressIntent)(nil),                    // 28: workfort.starport.v1.IngressIntent
 	(*CatalogSourceRef)(nil),                 // 29: workfort.starport.v1.CatalogSourceRef
-	(*ReleaseSpec)(nil),                      // 30: workfort.starport.v1.ReleaseSpec
-	(*ReleaseRevision)(nil),                  // 31: workfort.starport.v1.ReleaseRevision
-	(*ListReleaseRevisionsResponse)(nil),     // 32: workfort.starport.v1.ListReleaseRevisionsResponse
-	(*Installation)(nil),                     // 33: workfort.starport.v1.Installation
-	(*ListInstallationsResponse)(nil),        // 34: workfort.starport.v1.ListInstallationsResponse
-	(*ManagedDatabase)(nil),                  // 35: workfort.starport.v1.ManagedDatabase
-	(*DatabaseBackup)(nil),                   // 36: workfort.starport.v1.DatabaseBackup
-	(*ListDatabaseBackupsResponse)(nil),      // 37: workfort.starport.v1.ListDatabaseBackupsResponse
-	(*IngressBinding)(nil),                   // 38: workfort.starport.v1.IngressBinding
-	(*MigrationBinding)(nil),                 // 39: workfort.starport.v1.MigrationBinding
-	(*OneShotJobRun)(nil),                    // 40: workfort.starport.v1.OneShotJobRun
-	(*ListOneShotJobRunsResponse)(nil),       // 41: workfort.starport.v1.ListOneShotJobRunsResponse
-	(*Operation)(nil),                        // 42: workfort.starport.v1.Operation
-	(*ListOperationsResponse)(nil),           // 43: workfort.starport.v1.ListOperationsResponse
-	(*ComponentStatus)(nil),                  // 44: workfort.starport.v1.ComponentStatus
-	(*PinStatus)(nil),                        // 45: workfort.starport.v1.PinStatus
-	(*InstallationStatus)(nil),               // 46: workfort.starport.v1.InstallationStatus
-	(*CreateInstallationRequest)(nil),        // 47: workfort.starport.v1.CreateInstallationRequest
-	(*RolloutRequest)(nil),                   // 48: workfort.starport.v1.RolloutRequest
-	(*RollbackRequest)(nil),                  // 49: workfort.starport.v1.RollbackRequest
-	(*StopInstallationRequest)(nil),          // 50: workfort.starport.v1.StopInstallationRequest
-	(*StartInstallationRequest)(nil),         // 51: workfort.starport.v1.StartInstallationRequest
-	(*UninstallInstallationRequest)(nil),     // 52: workfort.starport.v1.UninstallInstallationRequest
-	(*CreateDatabaseBackupRequest)(nil),      // 53: workfort.starport.v1.CreateDatabaseBackupRequest
-	(*RestoreDatabaseRequest)(nil),           // 54: workfort.starport.v1.RestoreDatabaseRequest
-	(*RotateDatabaseCredentialsRequest)(nil), // 55: workfort.starport.v1.RotateDatabaseCredentialsRequest
-	(*RunOneShotJobRequest)(nil),             // 56: workfort.starport.v1.RunOneShotJobRequest
-	(*StarportError)(nil),                    // 57: workfort.starport.v1.StarportError
-	nil,                                      // 58: workfort.starport.v1.ComponentSpec.EnvEntry
-	nil,                                      // 59: workfort.starport.v1.OneShotJobSpec.EnvEntry
-	(*timestamppb.Timestamp)(nil),            // 60: google.protobuf.Timestamp
-	(*v1.ActorRef)(nil),                      // 61: workfort.common.v1.ActorRef
+	(*CatalogArtifactImportIntent)(nil),      // 30: workfort.starport.v1.CatalogArtifactImportIntent
+	(*ReleaseSpec)(nil),                      // 31: workfort.starport.v1.ReleaseSpec
+	(*ReleaseRevision)(nil),                  // 32: workfort.starport.v1.ReleaseRevision
+	(*ListReleaseRevisionsResponse)(nil),     // 33: workfort.starport.v1.ListReleaseRevisionsResponse
+	(*Installation)(nil),                     // 34: workfort.starport.v1.Installation
+	(*ListInstallationsResponse)(nil),        // 35: workfort.starport.v1.ListInstallationsResponse
+	(*ManagedDatabase)(nil),                  // 36: workfort.starport.v1.ManagedDatabase
+	(*DatabaseBackup)(nil),                   // 37: workfort.starport.v1.DatabaseBackup
+	(*ListDatabaseBackupsResponse)(nil),      // 38: workfort.starport.v1.ListDatabaseBackupsResponse
+	(*IngressBinding)(nil),                   // 39: workfort.starport.v1.IngressBinding
+	(*MigrationBinding)(nil),                 // 40: workfort.starport.v1.MigrationBinding
+	(*OneShotJobRun)(nil),                    // 41: workfort.starport.v1.OneShotJobRun
+	(*ListOneShotJobRunsResponse)(nil),       // 42: workfort.starport.v1.ListOneShotJobRunsResponse
+	(*Operation)(nil),                        // 43: workfort.starport.v1.Operation
+	(*ListOperationsResponse)(nil),           // 44: workfort.starport.v1.ListOperationsResponse
+	(*ComponentStatus)(nil),                  // 45: workfort.starport.v1.ComponentStatus
+	(*PinStatus)(nil),                        // 46: workfort.starport.v1.PinStatus
+	(*InstallationStatus)(nil),               // 47: workfort.starport.v1.InstallationStatus
+	(*CreateInstallationRequest)(nil),        // 48: workfort.starport.v1.CreateInstallationRequest
+	(*RolloutRequest)(nil),                   // 49: workfort.starport.v1.RolloutRequest
+	(*RollbackRequest)(nil),                  // 50: workfort.starport.v1.RollbackRequest
+	(*StopInstallationRequest)(nil),          // 51: workfort.starport.v1.StopInstallationRequest
+	(*StartInstallationRequest)(nil),         // 52: workfort.starport.v1.StartInstallationRequest
+	(*UninstallInstallationRequest)(nil),     // 53: workfort.starport.v1.UninstallInstallationRequest
+	(*CreateDatabaseBackupRequest)(nil),      // 54: workfort.starport.v1.CreateDatabaseBackupRequest
+	(*RestoreDatabaseRequest)(nil),           // 55: workfort.starport.v1.RestoreDatabaseRequest
+	(*RotateDatabaseCredentialsRequest)(nil), // 56: workfort.starport.v1.RotateDatabaseCredentialsRequest
+	(*RunOneShotJobRequest)(nil),             // 57: workfort.starport.v1.RunOneShotJobRequest
+	(*StarportError)(nil),                    // 58: workfort.starport.v1.StarportError
+	nil,                                      // 59: workfort.starport.v1.ComponentSpec.EnvEntry
+	nil,                                      // 60: workfort.starport.v1.OneShotJobSpec.EnvEntry
+	(*timestamppb.Timestamp)(nil),            // 61: google.protobuf.Timestamp
+	(*v1.ActorRef)(nil),                      // 62: workfort.common.v1.ActorRef
 }
 var file_workfort_starport_v1_starport_proto_depIdxs = []int32{
 	1,  // 0: workfort.starport.v1.ComponentPort.protocol:type_name -> workfort.starport.v1.PortProtocol
@@ -5512,7 +5674,7 @@ var file_workfort_starport_v1_starport_proto_depIdxs = []int32{
 	22, // 3: workfort.starport.v1.ComponentSpec.ports:type_name -> workfort.starport.v1.ComponentPort
 	23, // 4: workfort.starport.v1.ComponentSpec.readiness:type_name -> workfort.starport.v1.ReadinessProbe
 	21, // 5: workfort.starport.v1.ComponentSpec.resources:type_name -> workfort.starport.v1.ResourceLimits
-	58, // 6: workfort.starport.v1.ComponentSpec.env:type_name -> workfort.starport.v1.ComponentSpec.EnvEntry
+	59, // 6: workfort.starport.v1.ComponentSpec.env:type_name -> workfort.starport.v1.ComponentSpec.EnvEntry
 	20, // 7: workfort.starport.v1.ComponentSpec.secret_files:type_name -> workfort.starport.v1.SecretFileRef
 	19, // 8: workfort.starport.v1.DatabaseRevisionSpec.image:type_name -> workfort.starport.v1.ImageRef
 	21, // 9: workfort.starport.v1.DatabaseRevisionSpec.resources:type_name -> workfort.starport.v1.ResourceLimits
@@ -5520,7 +5682,7 @@ var file_workfort_starport_v1_starport_proto_depIdxs = []int32{
 	2,  // 11: workfort.starport.v1.DatabaseRevisionSpec.retention_policy:type_name -> workfort.starport.v1.DatabaseRetentionPolicy
 	19, // 12: workfort.starport.v1.OneShotJobSpec.image:type_name -> workfort.starport.v1.ImageRef
 	21, // 13: workfort.starport.v1.OneShotJobSpec.resources:type_name -> workfort.starport.v1.ResourceLimits
-	59, // 14: workfort.starport.v1.OneShotJobSpec.env:type_name -> workfort.starport.v1.OneShotJobSpec.EnvEntry
+	60, // 14: workfort.starport.v1.OneShotJobSpec.env:type_name -> workfort.starport.v1.OneShotJobSpec.EnvEntry
 	20, // 15: workfort.starport.v1.OneShotJobSpec.secret_files:type_name -> workfort.starport.v1.SecretFileRef
 	3,  // 16: workfort.starport.v1.IngressIntent.visibility:type_name -> workfort.starport.v1.ExposureVisibility
 	24, // 17: workfort.starport.v1.ReleaseSpec.components:type_name -> workfort.starport.v1.ComponentSpec
@@ -5535,73 +5697,75 @@ var file_workfort_starport_v1_starport_proto_depIdxs = []int32{
 	27, // 26: workfort.starport.v1.ReleaseRevision.pre_switch_job:type_name -> workfort.starport.v1.OneShotJobSpec
 	4,  // 27: workfort.starport.v1.ReleaseRevision.migration_compatibility:type_name -> workfort.starport.v1.MigrationCompatibility
 	29, // 28: workfort.starport.v1.ReleaseRevision.catalog_source:type_name -> workfort.starport.v1.CatalogSourceRef
-	60, // 29: workfort.starport.v1.ReleaseRevision.created_at:type_name -> google.protobuf.Timestamp
-	61, // 30: workfort.starport.v1.ReleaseRevision.created_by:type_name -> workfort.common.v1.ActorRef
-	31, // 31: workfort.starport.v1.ListReleaseRevisionsResponse.revisions:type_name -> workfort.starport.v1.ReleaseRevision
+	61, // 29: workfort.starport.v1.ReleaseRevision.created_at:type_name -> google.protobuf.Timestamp
+	62, // 30: workfort.starport.v1.ReleaseRevision.created_by:type_name -> workfort.common.v1.ActorRef
+	32, // 31: workfort.starport.v1.ListReleaseRevisionsResponse.revisions:type_name -> workfort.starport.v1.ReleaseRevision
 	5,  // 32: workfort.starport.v1.Installation.lifecycle_state:type_name -> workfort.starport.v1.InstallationLifecycleState
 	6,  // 33: workfort.starport.v1.Installation.desired_state:type_name -> workfort.starport.v1.InstallationDesiredState
-	35, // 34: workfort.starport.v1.Installation.managed_database:type_name -> workfort.starport.v1.ManagedDatabase
-	38, // 35: workfort.starport.v1.Installation.ingress:type_name -> workfort.starport.v1.IngressBinding
-	60, // 36: workfort.starport.v1.Installation.uninstalled_at:type_name -> google.protobuf.Timestamp
-	60, // 37: workfort.starport.v1.Installation.created_at:type_name -> google.protobuf.Timestamp
-	60, // 38: workfort.starport.v1.Installation.updated_at:type_name -> google.protobuf.Timestamp
-	61, // 39: workfort.starport.v1.Installation.created_by:type_name -> workfort.common.v1.ActorRef
-	61, // 40: workfort.starport.v1.Installation.updated_by:type_name -> workfort.common.v1.ActorRef
-	33, // 41: workfort.starport.v1.ListInstallationsResponse.installations:type_name -> workfort.starport.v1.Installation
+	36, // 34: workfort.starport.v1.Installation.managed_database:type_name -> workfort.starport.v1.ManagedDatabase
+	39, // 35: workfort.starport.v1.Installation.ingress:type_name -> workfort.starport.v1.IngressBinding
+	61, // 36: workfort.starport.v1.Installation.uninstalled_at:type_name -> google.protobuf.Timestamp
+	61, // 37: workfort.starport.v1.Installation.created_at:type_name -> google.protobuf.Timestamp
+	61, // 38: workfort.starport.v1.Installation.updated_at:type_name -> google.protobuf.Timestamp
+	62, // 39: workfort.starport.v1.Installation.created_by:type_name -> workfort.common.v1.ActorRef
+	62, // 40: workfort.starport.v1.Installation.updated_by:type_name -> workfort.common.v1.ActorRef
+	34, // 41: workfort.starport.v1.ListInstallationsResponse.installations:type_name -> workfort.starport.v1.Installation
 	7,  // 42: workfort.starport.v1.ManagedDatabase.state:type_name -> workfort.starport.v1.DatabaseState
 	19, // 43: workfort.starport.v1.ManagedDatabase.image:type_name -> workfort.starport.v1.ImageRef
 	21, // 44: workfort.starport.v1.ManagedDatabase.resources:type_name -> workfort.starport.v1.ResourceLimits
 	25, // 45: workfort.starport.v1.ManagedDatabase.backup_policy:type_name -> workfort.starport.v1.DatabaseBackupPolicy
 	2,  // 46: workfort.starport.v1.ManagedDatabase.retention_policy:type_name -> workfort.starport.v1.DatabaseRetentionPolicy
-	60, // 47: workfort.starport.v1.ManagedDatabase.last_backup_at:type_name -> google.protobuf.Timestamp
+	61, // 47: workfort.starport.v1.ManagedDatabase.last_backup_at:type_name -> google.protobuf.Timestamp
 	8,  // 48: workfort.starport.v1.DatabaseBackup.state:type_name -> workfort.starport.v1.DatabaseBackupState
-	60, // 49: workfort.starport.v1.DatabaseBackup.created_at:type_name -> google.protobuf.Timestamp
-	60, // 50: workfort.starport.v1.DatabaseBackup.completed_at:type_name -> google.protobuf.Timestamp
-	36, // 51: workfort.starport.v1.ListDatabaseBackupsResponse.backups:type_name -> workfort.starport.v1.DatabaseBackup
+	61, // 49: workfort.starport.v1.DatabaseBackup.created_at:type_name -> google.protobuf.Timestamp
+	61, // 50: workfort.starport.v1.DatabaseBackup.completed_at:type_name -> google.protobuf.Timestamp
+	37, // 51: workfort.starport.v1.ListDatabaseBackupsResponse.backups:type_name -> workfort.starport.v1.DatabaseBackup
 	3,  // 52: workfort.starport.v1.IngressBinding.visibility:type_name -> workfort.starport.v1.ExposureVisibility
 	9,  // 53: workfort.starport.v1.IngressBinding.state:type_name -> workfort.starport.v1.IngressBindingState
-	60, // 54: workfort.starport.v1.IngressBinding.verified_at:type_name -> google.protobuf.Timestamp
+	61, // 54: workfort.starport.v1.IngressBinding.verified_at:type_name -> google.protobuf.Timestamp
 	10, // 55: workfort.starport.v1.OneShotJobRun.purpose:type_name -> workfort.starport.v1.OneShotJobPurpose
-	39, // 56: workfort.starport.v1.OneShotJobRun.migration:type_name -> workfort.starport.v1.MigrationBinding
+	40, // 56: workfort.starport.v1.OneShotJobRun.migration:type_name -> workfort.starport.v1.MigrationBinding
 	27, // 57: workfort.starport.v1.OneShotJobRun.spec:type_name -> workfort.starport.v1.OneShotJobSpec
 	11, // 58: workfort.starport.v1.OneShotJobRun.state:type_name -> workfort.starport.v1.OneShotJobState
-	57, // 59: workfort.starport.v1.OneShotJobRun.error:type_name -> workfort.starport.v1.StarportError
-	60, // 60: workfort.starport.v1.OneShotJobRun.created_at:type_name -> google.protobuf.Timestamp
-	60, // 61: workfort.starport.v1.OneShotJobRun.started_at:type_name -> google.protobuf.Timestamp
-	60, // 62: workfort.starport.v1.OneShotJobRun.finished_at:type_name -> google.protobuf.Timestamp
-	61, // 63: workfort.starport.v1.OneShotJobRun.created_by:type_name -> workfort.common.v1.ActorRef
-	40, // 64: workfort.starport.v1.ListOneShotJobRunsResponse.job_runs:type_name -> workfort.starport.v1.OneShotJobRun
+	58, // 59: workfort.starport.v1.OneShotJobRun.error:type_name -> workfort.starport.v1.StarportError
+	61, // 60: workfort.starport.v1.OneShotJobRun.created_at:type_name -> google.protobuf.Timestamp
+	61, // 61: workfort.starport.v1.OneShotJobRun.started_at:type_name -> google.protobuf.Timestamp
+	61, // 62: workfort.starport.v1.OneShotJobRun.finished_at:type_name -> google.protobuf.Timestamp
+	62, // 63: workfort.starport.v1.OneShotJobRun.created_by:type_name -> workfort.common.v1.ActorRef
+	41, // 64: workfort.starport.v1.ListOneShotJobRunsResponse.job_runs:type_name -> workfort.starport.v1.OneShotJobRun
 	12, // 65: workfort.starport.v1.Operation.kind:type_name -> workfort.starport.v1.OperationKind
 	13, // 66: workfort.starport.v1.Operation.state:type_name -> workfort.starport.v1.OperationState
-	57, // 67: workfort.starport.v1.Operation.error:type_name -> workfort.starport.v1.StarportError
-	60, // 68: workfort.starport.v1.Operation.created_at:type_name -> google.protobuf.Timestamp
-	60, // 69: workfort.starport.v1.Operation.updated_at:type_name -> google.protobuf.Timestamp
-	60, // 70: workfort.starport.v1.Operation.finished_at:type_name -> google.protobuf.Timestamp
-	61, // 71: workfort.starport.v1.Operation.created_by:type_name -> workfort.common.v1.ActorRef
-	42, // 72: workfort.starport.v1.ListOperationsResponse.operations:type_name -> workfort.starport.v1.Operation
+	58, // 67: workfort.starport.v1.Operation.error:type_name -> workfort.starport.v1.StarportError
+	61, // 68: workfort.starport.v1.Operation.created_at:type_name -> google.protobuf.Timestamp
+	61, // 69: workfort.starport.v1.Operation.updated_at:type_name -> google.protobuf.Timestamp
+	61, // 70: workfort.starport.v1.Operation.finished_at:type_name -> google.protobuf.Timestamp
+	62, // 71: workfort.starport.v1.Operation.created_by:type_name -> workfort.common.v1.ActorRef
+	43, // 72: workfort.starport.v1.ListOperationsResponse.operations:type_name -> workfort.starport.v1.Operation
 	14, // 73: workfort.starport.v1.ComponentStatus.health:type_name -> workfort.starport.v1.ComponentHealth
 	16, // 74: workfort.starport.v1.PinStatus.subject:type_name -> workfort.starport.v1.ImagePinSubject
 	15, // 75: workfort.starport.v1.PinStatus.purpose:type_name -> workfort.starport.v1.ImagePinPurpose
 	19, // 76: workfort.starport.v1.PinStatus.image:type_name -> workfort.starport.v1.ImageRef
 	17, // 77: workfort.starport.v1.PinStatus.state:type_name -> workfort.starport.v1.ImagePinState
-	60, // 78: workfort.starport.v1.PinStatus.keep_until:type_name -> google.protobuf.Timestamp
+	61, // 78: workfort.starport.v1.PinStatus.keep_until:type_name -> google.protobuf.Timestamp
 	5,  // 79: workfort.starport.v1.InstallationStatus.lifecycle_state:type_name -> workfort.starport.v1.InstallationLifecycleState
 	6,  // 80: workfort.starport.v1.InstallationStatus.desired_state:type_name -> workfort.starport.v1.InstallationDesiredState
-	44, // 81: workfort.starport.v1.InstallationStatus.components:type_name -> workfort.starport.v1.ComponentStatus
-	35, // 82: workfort.starport.v1.InstallationStatus.database:type_name -> workfort.starport.v1.ManagedDatabase
-	38, // 83: workfort.starport.v1.InstallationStatus.ingress:type_name -> workfort.starport.v1.IngressBinding
-	45, // 84: workfort.starport.v1.InstallationStatus.pins:type_name -> workfort.starport.v1.PinStatus
-	60, // 85: workfort.starport.v1.InstallationStatus.observed_at:type_name -> google.protobuf.Timestamp
-	30, // 86: workfort.starport.v1.CreateInstallationRequest.release:type_name -> workfort.starport.v1.ReleaseSpec
-	30, // 87: workfort.starport.v1.RolloutRequest.release:type_name -> workfort.starport.v1.ReleaseSpec
-	10, // 88: workfort.starport.v1.RunOneShotJobRequest.purpose:type_name -> workfort.starport.v1.OneShotJobPurpose
-	27, // 89: workfort.starport.v1.RunOneShotJobRequest.job:type_name -> workfort.starport.v1.OneShotJobSpec
-	18, // 90: workfort.starport.v1.StarportError.code:type_name -> workfort.starport.v1.StarportErrorCode
-	91, // [91:91] is the sub-list for method output_type
-	91, // [91:91] is the sub-list for method input_type
-	91, // [91:91] is the sub-list for extension type_name
-	91, // [91:91] is the sub-list for extension extendee
-	0,  // [0:91] is the sub-list for field type_name
+	45, // 81: workfort.starport.v1.InstallationStatus.components:type_name -> workfort.starport.v1.ComponentStatus
+	36, // 82: workfort.starport.v1.InstallationStatus.database:type_name -> workfort.starport.v1.ManagedDatabase
+	39, // 83: workfort.starport.v1.InstallationStatus.ingress:type_name -> workfort.starport.v1.IngressBinding
+	46, // 84: workfort.starport.v1.InstallationStatus.pins:type_name -> workfort.starport.v1.PinStatus
+	61, // 85: workfort.starport.v1.InstallationStatus.observed_at:type_name -> google.protobuf.Timestamp
+	31, // 86: workfort.starport.v1.CreateInstallationRequest.release:type_name -> workfort.starport.v1.ReleaseSpec
+	30, // 87: workfort.starport.v1.CreateInstallationRequest.artifact_imports:type_name -> workfort.starport.v1.CatalogArtifactImportIntent
+	31, // 88: workfort.starport.v1.RolloutRequest.release:type_name -> workfort.starport.v1.ReleaseSpec
+	30, // 89: workfort.starport.v1.RolloutRequest.artifact_imports:type_name -> workfort.starport.v1.CatalogArtifactImportIntent
+	10, // 90: workfort.starport.v1.RunOneShotJobRequest.purpose:type_name -> workfort.starport.v1.OneShotJobPurpose
+	27, // 91: workfort.starport.v1.RunOneShotJobRequest.job:type_name -> workfort.starport.v1.OneShotJobSpec
+	18, // 92: workfort.starport.v1.StarportError.code:type_name -> workfort.starport.v1.StarportErrorCode
+	93, // [93:93] is the sub-list for method output_type
+	93, // [93:93] is the sub-list for method input_type
+	93, // [93:93] is the sub-list for extension type_name
+	93, // [93:93] is the sub-list for extension extendee
+	0,  // [0:93] is the sub-list for field type_name
 }
 
 func init() { file_workfort_starport_v1_starport_proto_init() }
@@ -5609,14 +5773,14 @@ func file_workfort_starport_v1_starport_proto_init() {
 	if File_workfort_starport_v1_starport_proto != nil {
 		return
 	}
-	file_workfort_starport_v1_starport_proto_msgTypes[21].OneofWrappers = []any{}
+	file_workfort_starport_v1_starport_proto_msgTypes[22].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_starport_v1_starport_proto_rawDesc), len(file_workfort_starport_v1_starport_proto_rawDesc)),
 			NumEnums:      19,
-			NumMessages:   41,
+			NumMessages:   42,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

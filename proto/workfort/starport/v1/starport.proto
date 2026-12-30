@@ -72,9 +72,10 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/starport/v1;star
 //
 // Order of checks. For every request, a replay included:
 //   1. Who the caller is and what they may do, now, and whether what the request
-//      runs is still approved (see "Approvals"): 401, 403 or 404. If that can't
-//      be determined the answer is 503 UNAVAILABLE and nothing happens. 503 is
-//      never the answer to a caller who is known to lack a permission.
+//      runs is still approved (see "Approvals") and what it imports is allowed
+//      (see "Imports"): 401, 403 or 404. If that can't be determined the answer is
+//      503 UNAVAILABLE and nothing happens. 503 is never the answer to a caller who
+//      is known to lack a permission.
 //   2. The idempotency_key.
 //   3. Whether the installation is uninstalled: 409 INSTALLATION_UNINSTALLED.
 //   4. expected_generation, and then everything else.
@@ -130,6 +131,43 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/starport/v1;star
 // from a request, and it never falls back to an administrator's access. Images
 // run with the entrypoint they define: v0.1 has no field for a command or
 // arguments.
+//
+// Imports. Starport copies an image from an Armory catalog to Factory only for an
+// entry in artifact_imports of a CreateInstallationRequest or RolloutRequest.
+//   - Without entries it MUST NOT ask Armory for anything to download or push
+//     anything to Factory, also if the release has a catalog_source: a
+//     CatalogSourceRef alone is only for display. The images must then be in
+//     Factory already. No other request imports anything.
+//   - Every entry MUST be authorized before Starport asks Armory for a delivery
+//     link, downloads anything or pushes anything to Factory: the caller may make
+//     the request, the project is enrolled for the catalog, and writing to
+//     target_image_repo_id in Factory is allowed. Otherwise the answer is 403
+//     PERMISSION_DENIED, `field` names catalog_id or target_image_repo_id of the
+//     entry, and nothing is stored or transferred for any entry. A repository that
+//     doesn't exist gets the same answer as one that may not be written to.
+//   - (target_image_repo_id, platform_manifest_digest) of every entry MUST be the
+//     (factory_repository_id, digest) of the image of a component of the release in
+//     the same request. Otherwise the answer is 400 and `field` names the entry,
+//     such as "artifact_imports[0]". An entry never changes the release.
+//   - Starport asks Armory, in batches, for delivery links to the objects that
+//     Factory doesn't have. When links expire it asks again only for the objects
+//     that remain, of the same release_id: it never moves to another release. A
+//     delivery link is a secret that lives briefly. It is never in a request, an
+//     operation, a revision, a log or an error, and Starport never stores one.
+//   - Before it uploads anything Starport checks that the release has the
+//     entry_digest, that the manifest has platform_manifest_digest and is the
+//     manifest of one image, that the config is for the platform, and that the
+//     config and every layer have the size and digest in the manifest. Then it
+//     uploads the missing blobs, and after them the manifest with its original
+//     bytes.
+//   - Only when the images of all entries are in Factory does Starport set the
+//     pins (see "Pins"), and only after that does it start anything of the
+//     revision.
+//   - If a check fails, nothing of that image is uploaded, pinned or started. The
+//     operation is FAILED with INVALID_ARGUMENT, and `field` names what in the entry
+//     doesn't fit: entry_digest, platform or, for everything else,
+//     platform_manifest_digest. Starport never tries another platform, digest or
+//     source instead.
 //
 // Pins. Each image in use has a Factory pin for its component (or the database, or
 // the job) and purpose, with a name that stays the same from revision to
@@ -465,15 +503,50 @@ enum MigrationCompatibility {
   MIGRATION_COMPATIBILITY_MAJOR_DB_UPGRADE = 3;
 }
 
-// CatalogSourceRef says which catalog entry a revision was made from. For display:
-// it gives no access and changes nothing about how the revision is installed.
+// CatalogSourceRef says which catalog entry a revision was made from. It is only
+// for display and provenance: it gives no access and changes nothing about how the
+// revision is installed. Its presence alone MUST NEVER make Starport fetch an image
+// or push one to Factory; only a CatalogArtifactImportIntent does that.
 message CatalogSourceRef {
   string catalog_id = 1;
   string entry_id = 2;
   // Version of the entry, as the catalog writes it.
   string entry_version = 3;
-  // Digest of the entry, such as "sha256:" and 64 characters.
+  // Digest of the entry, such as "sha256:" and 64 characters. It is not a signature
+  // of the catalog: by itself it proves nothing about who published the entry.
   string entry_digest = 4;
+}
+
+// CatalogArtifactImportIntent asks Starport to copy one image, for one platform,
+// from a published release in an Armory catalog to a repository in Factory. See
+// "Imports" at the top of this file. It has no field for an address: a download URL
+// or delivery link in it is an unknown field, and an ID that is one is 400 too.
+message CatalogArtifactImportIntent {
+  // Required: opaque ID of an Armory catalog that the project is enrolled for. Where
+  // that catalog is comes from Starport's own configuration.
+  string catalog_id = 1;
+  // Required: ID of the app in the catalog.
+  string entry_id = 2;
+  // Required: ID of the published release in Armory. It is immutable, never a
+  // version, a channel or "latest".
+  string release_id = 3;
+  // Required: "sha256:" and 64 lowercase hex characters. Binds the import to the
+  // entry that the caller saw. It is not a signature of the catalog.
+  string entry_digest = 4;
+  // Required: OCI platform as os/architecture or os/architecture/variant, such as
+  // "linux/amd64" or "linux/arm64". The config of the image must be for it; its
+  // variant is only compared if there is one here.
+  string platform = 5;
+  // Required: "sha256:" and 64 lowercase hex characters. Digest of the image
+  // manifest for the platform, never of an index.
+  string platform_manifest_digest = 6;
+  // Required: image_repo_id of the repository in Factory that the image goes to.
+  string target_image_repo_id = 7;
+  // Digest of the index that lists the manifest, in the same form. Only for
+  // provenance: it is never imported, pinned or run in place of
+  // platform_manifest_digest, and the same digest as that one is 400. Empty if it
+  // isn't known.
+  string source_index_digest = 8;
 }
 
 // ReleaseSpec is the desired release in a request. ReleaseRevision has the same
@@ -988,6 +1061,10 @@ message CreateInstallationRequest {
   string display_name = 3;
   // Required.
   ReleaseSpec release = 4;
+  // Images to copy from a catalog to Factory first; see "Imports" at the top of this
+  // file. Empty: nothing is downloaded or pushed, whatever release.catalog_source
+  // says.
+  repeated CatalogArtifactImportIntent artifact_imports = 5;
 }
 
 // RolloutRequest makes a new revision and moves the installation to it. A failed
@@ -999,6 +1076,10 @@ message RolloutRequest {
   int64 expected_generation = 2;
   // Required: the whole release. Nothing is taken over from the active one.
   ReleaseSpec release = 3;
+  // Images to copy from a catalog to Factory first; see "Imports" at the top of this
+  // file. Empty: nothing is downloaded or pushed, whatever release.catalog_source
+  // says.
+  repeated CatalogArtifactImportIntent artifact_imports = 4;
 }
 
 // RollbackRequest moves the installation back to an earlier revision. It never
@@ -1110,12 +1191,14 @@ message RunOneShotJobRequest {
 // Treat a code you don't know by its HTTP status.
 enum StarportErrorCode {
   STARPORT_ERROR_CODE_UNSPECIFIED = 0;
-  // 400: a value is missing, unknown or breaks a rule; `field` names it.
+  // 400: a value is missing, unknown or breaks a rule; `field` names it. Also in
+  // Operation.error: what a catalog has isn't what an entry in artifact_imports says.
   STARPORT_ERROR_CODE_INVALID_ARGUMENT = 1;
   // 401: no valid identity.
   STARPORT_ERROR_CODE_UNAUTHENTICATED = 2;
   // 403: the caller lacks a permission on something it may read, or the
-  // installation lacks an approval; then `field` names what for.
+  // installation lacks an approval or may not import something; then `field` names
+  // what for.
   STARPORT_ERROR_CODE_PERMISSION_DENIED = 3;
   // 404: it doesn't exist, or the caller may not read it. The answer is the same.
   STARPORT_ERROR_CODE_NOT_FOUND = 4;
@@ -1161,11 +1244,11 @@ enum StarportErrorCode {
 message StarportError {
   StarportErrorCode code = 1;
   // Plain-language explanation; the text may change. Never holds a secret, a
-  // cookie or output of a container, and for a 404 never tells "doesn't exist"
+  // cookie, a delivery link or output of a container, and for a 404 never tells "doesn't exist"
   // from "not yours".
   string message = 2;
-  // With INVALID_ARGUMENT, and with PERMISSION_DENIED for a missing approval: the
-  // request field, such as "release.components[0].image.digest".
+  // With INVALID_ARGUMENT, and with PERMISSION_DENIED for a missing approval or an
+  // import that isn't allowed: the request field, such as "release.components[0].image.digest".
   string field = 3;
   // With STALE_GENERATION only: the current generation.
   int64 current_generation = 4;

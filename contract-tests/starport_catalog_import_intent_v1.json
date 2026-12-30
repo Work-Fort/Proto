@@ -1,0 +1,1792 @@
+{
+  "version": 1,
+  "description": "Contract vectors for importing images from an Armory catalog with Starport. See \"Imports\" in proto/workfort/starport/v1/starport.proto. `authority` is what the caller and the project may do unless a refusal changes members of it. `requests` are accepted bodies; `transfers` are the images Starport copies because of them, empty if it asks Armory for nothing and pushes nothing. `refusals` are the request `base` after `changes` (the member at `path` set to `value`, or removed if there is none) or with another `authority`; nothing is stored or transferred for them. `refused_bodies` are `base` with a field that a strict reader doesn't know. `transfers` are the first import of `base` after `changes`: `catalog` is what Armory has, with the bytes that it delivers for each digest, `factory` the objects that the repository has already, `links_expire_after` the number of downloads after which the links of one batch no longer work (missing: they don't expire), and `calls` what Starport does, in order. `links` asks for delivery links to objects of a release. `state` and `error` are those of the operation right after. The manifests, configs and layers are small texts with real digests. All values are made up.",
+  "authority": {
+    "grants": [
+      "starport:read",
+      "starport:write"
+    ],
+    "enrolled_catalogs": [
+      "cat_1"
+    ],
+    "writable_repositories": [
+      "repo_web",
+      "repo_api"
+    ]
+  },
+  "requests": [
+    {
+      "id": "create-source-only",
+      "title": "A catalog_source alone transfers nothing",
+      "route": "POST /api/v1/projects/{project_id}/installations",
+      "permission": "starport:write",
+      "type": "workfort.starport.v1.CreateInstallationRequest",
+      "body": {
+        "idempotency_key": "k1",
+        "slug": "wiki",
+        "display_name": "Wiki",
+        "release": {
+          "components": [
+            {
+              "name": "web",
+              "role": "COMPONENT_ROLE_FRONT",
+              "image": {
+                "factory_repository_id": "repo_web",
+                "digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867"
+              },
+              "ports": [
+                {
+                  "name": "http",
+                  "port": 8080,
+                  "protocol": "PORT_PROTOCOL_HTTP",
+                  "publishable": true
+                }
+              ],
+              "readiness": {
+                "port_name": "http"
+              },
+              "resources": {
+                "cores": 1,
+                "memory_mib": 256
+              }
+            }
+          ],
+          "catalog_source": {
+            "catalog_id": "cat_1",
+            "entry_id": "wiki",
+            "entry_version": "1.2.0",
+            "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+          }
+        }
+      },
+      "status": 202,
+      "transfers": []
+    },
+    {
+      "id": "create-plain",
+      "title": "No catalog at all",
+      "route": "POST /api/v1/projects/{project_id}/installations",
+      "permission": "starport:write",
+      "type": "workfort.starport.v1.CreateInstallationRequest",
+      "body": {
+        "idempotency_key": "k1",
+        "slug": "wiki",
+        "display_name": "Wiki",
+        "release": {
+          "components": [
+            {
+              "name": "web",
+              "role": "COMPONENT_ROLE_FRONT",
+              "image": {
+                "factory_repository_id": "repo_web",
+                "digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867"
+              },
+              "ports": [
+                {
+                  "name": "http",
+                  "port": 8080,
+                  "protocol": "PORT_PROTOCOL_HTTP",
+                  "publishable": true
+                }
+              ],
+              "readiness": {
+                "port_name": "http"
+              },
+              "resources": {
+                "cores": 1,
+                "memory_mib": 256
+              }
+            }
+          ]
+        }
+      },
+      "status": 202,
+      "transfers": []
+    },
+    {
+      "id": "create-import",
+      "title": "The image of the component is imported",
+      "route": "POST /api/v1/projects/{project_id}/installations",
+      "permission": "starport:write",
+      "type": "workfort.starport.v1.CreateInstallationRequest",
+      "body": {
+        "idempotency_key": "k1",
+        "slug": "wiki",
+        "display_name": "Wiki",
+        "release": {
+          "components": [
+            {
+              "name": "web",
+              "role": "COMPONENT_ROLE_FRONT",
+              "image": {
+                "factory_repository_id": "repo_web",
+                "digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867"
+              },
+              "ports": [
+                {
+                  "name": "http",
+                  "port": 8080,
+                  "protocol": "PORT_PROTOCOL_HTTP",
+                  "publishable": true
+                }
+              ],
+              "readiness": {
+                "port_name": "http"
+              },
+              "resources": {
+                "cores": 1,
+                "memory_mib": 256
+              }
+            }
+          ],
+          "catalog_source": {
+            "catalog_id": "cat_1",
+            "entry_id": "wiki",
+            "entry_version": "1.2.0",
+            "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+          }
+        },
+        "artifact_imports": [
+          {
+            "catalog_id": "cat_1",
+            "entry_id": "wiki",
+            "release_id": "rel_1",
+            "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "platform": "linux/amd64",
+            "platform_manifest_digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+            "target_image_repo_id": "repo_web"
+          }
+        ]
+      },
+      "status": 202,
+      "transfers": [
+        {
+          "catalog_id": "cat_1",
+          "entry_id": "wiki",
+          "release_id": "rel_1",
+          "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "platform": "linux/amd64",
+          "platform_manifest_digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+          "target_image_repo_id": "repo_web"
+        }
+      ]
+    },
+    {
+      "id": "create-import-no-source",
+      "title": "An import doesn't need a catalog_source",
+      "route": "POST /api/v1/projects/{project_id}/installations",
+      "permission": "starport:write",
+      "type": "workfort.starport.v1.CreateInstallationRequest",
+      "body": {
+        "idempotency_key": "k1",
+        "slug": "wiki",
+        "display_name": "Wiki",
+        "release": {
+          "components": [
+            {
+              "name": "web",
+              "role": "COMPONENT_ROLE_FRONT",
+              "image": {
+                "factory_repository_id": "repo_web",
+                "digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867"
+              },
+              "ports": [
+                {
+                  "name": "http",
+                  "port": 8080,
+                  "protocol": "PORT_PROTOCOL_HTTP",
+                  "publishable": true
+                }
+              ],
+              "readiness": {
+                "port_name": "http"
+              },
+              "resources": {
+                "cores": 1,
+                "memory_mib": 256
+              }
+            }
+          ]
+        },
+        "artifact_imports": [
+          {
+            "catalog_id": "cat_1",
+            "entry_id": "wiki",
+            "release_id": "rel_1",
+            "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "platform": "linux/amd64",
+            "platform_manifest_digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+            "target_image_repo_id": "repo_web"
+          }
+        ]
+      },
+      "status": 202,
+      "transfers": [
+        {
+          "catalog_id": "cat_1",
+          "entry_id": "wiki",
+          "release_id": "rel_1",
+          "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "platform": "linux/amd64",
+          "platform_manifest_digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+          "target_image_repo_id": "repo_web"
+        }
+      ]
+    },
+    {
+      "id": "create-import-index",
+      "title": "The index is recorded apart from the manifest",
+      "route": "POST /api/v1/projects/{project_id}/installations",
+      "permission": "starport:write",
+      "type": "workfort.starport.v1.CreateInstallationRequest",
+      "body": {
+        "idempotency_key": "k1",
+        "slug": "wiki",
+        "display_name": "Wiki",
+        "release": {
+          "components": [
+            {
+              "name": "web",
+              "role": "COMPONENT_ROLE_FRONT",
+              "image": {
+                "factory_repository_id": "repo_web",
+                "digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867"
+              },
+              "ports": [
+                {
+                  "name": "http",
+                  "port": 8080,
+                  "protocol": "PORT_PROTOCOL_HTTP",
+                  "publishable": true
+                }
+              ],
+              "readiness": {
+                "port_name": "http"
+              },
+              "resources": {
+                "cores": 1,
+                "memory_mib": 256
+              }
+            }
+          ],
+          "catalog_source": {
+            "catalog_id": "cat_1",
+            "entry_id": "wiki",
+            "entry_version": "1.2.0",
+            "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+          }
+        },
+        "artifact_imports": [
+          {
+            "catalog_id": "cat_1",
+            "entry_id": "wiki",
+            "release_id": "rel_1",
+            "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "platform": "linux/amd64",
+            "platform_manifest_digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+            "target_image_repo_id": "repo_web",
+            "source_index_digest": "sha256:e29d3f42cccc5c258f181be532f916abef4b232de167fb3bf7c49e9fb276d8a3"
+          }
+        ]
+      },
+      "status": 202,
+      "transfers": [
+        {
+          "catalog_id": "cat_1",
+          "entry_id": "wiki",
+          "release_id": "rel_1",
+          "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "platform": "linux/amd64",
+          "platform_manifest_digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+          "target_image_repo_id": "repo_web"
+        }
+      ]
+    },
+    {
+      "id": "create-import-arm64",
+      "title": "Another platform",
+      "route": "POST /api/v1/projects/{project_id}/installations",
+      "permission": "starport:write",
+      "type": "workfort.starport.v1.CreateInstallationRequest",
+      "body": {
+        "idempotency_key": "k1",
+        "slug": "wiki",
+        "display_name": "Wiki",
+        "release": {
+          "components": [
+            {
+              "name": "web",
+              "role": "COMPONENT_ROLE_FRONT",
+              "image": {
+                "factory_repository_id": "repo_web",
+                "digest": "sha256:57b99d7c264a72fafc959bcfb355edd363b533fa8ba16d11df2c4a611e1663d4"
+              },
+              "ports": [
+                {
+                  "name": "http",
+                  "port": 8080,
+                  "protocol": "PORT_PROTOCOL_HTTP",
+                  "publishable": true
+                }
+              ],
+              "readiness": {
+                "port_name": "http"
+              },
+              "resources": {
+                "cores": 1,
+                "memory_mib": 256
+              }
+            }
+          ],
+          "catalog_source": {
+            "catalog_id": "cat_1",
+            "entry_id": "wiki",
+            "entry_version": "1.2.0",
+            "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+          }
+        },
+        "artifact_imports": [
+          {
+            "catalog_id": "cat_1",
+            "entry_id": "wiki",
+            "release_id": "rel_1",
+            "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "platform": "linux/arm64",
+            "platform_manifest_digest": "sha256:57b99d7c264a72fafc959bcfb355edd363b533fa8ba16d11df2c4a611e1663d4",
+            "target_image_repo_id": "repo_web"
+          }
+        ]
+      },
+      "status": 202,
+      "transfers": [
+        {
+          "catalog_id": "cat_1",
+          "entry_id": "wiki",
+          "release_id": "rel_1",
+          "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "platform": "linux/arm64",
+          "platform_manifest_digest": "sha256:57b99d7c264a72fafc959bcfb355edd363b533fa8ba16d11df2c4a611e1663d4",
+          "target_image_repo_id": "repo_web"
+        }
+      ]
+    },
+    {
+      "id": "rollout-source-only",
+      "title": "A catalog_source alone transfers nothing",
+      "route": "POST /api/v1/projects/{project_id}/installations/{installation_id}/rollouts",
+      "permission": "starport:write",
+      "type": "workfort.starport.v1.RolloutRequest",
+      "body": {
+        "idempotency_key": "k1",
+        "expected_generation": "1",
+        "release": {
+          "components": [
+            {
+              "name": "web",
+              "role": "COMPONENT_ROLE_FRONT",
+              "image": {
+                "factory_repository_id": "repo_web",
+                "digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867"
+              },
+              "ports": [
+                {
+                  "name": "http",
+                  "port": 8080,
+                  "protocol": "PORT_PROTOCOL_HTTP",
+                  "publishable": true
+                }
+              ],
+              "readiness": {
+                "port_name": "http"
+              },
+              "resources": {
+                "cores": 1,
+                "memory_mib": 256
+              }
+            }
+          ],
+          "catalog_source": {
+            "catalog_id": "cat_1",
+            "entry_id": "wiki",
+            "entry_version": "1.2.0",
+            "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+          }
+        }
+      },
+      "status": 202,
+      "transfers": []
+    },
+    {
+      "id": "rollout-import",
+      "title": "Two components, each with its own import",
+      "route": "POST /api/v1/projects/{project_id}/installations/{installation_id}/rollouts",
+      "permission": "starport:write",
+      "type": "workfort.starport.v1.RolloutRequest",
+      "body": {
+        "idempotency_key": "k1",
+        "expected_generation": "1",
+        "release": {
+          "components": [
+            {
+              "name": "web",
+              "role": "COMPONENT_ROLE_FRONT",
+              "image": {
+                "factory_repository_id": "repo_web",
+                "digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867"
+              },
+              "ports": [
+                {
+                  "name": "http",
+                  "port": 8080,
+                  "protocol": "PORT_PROTOCOL_HTTP",
+                  "publishable": true
+                }
+              ],
+              "readiness": {
+                "port_name": "http"
+              },
+              "resources": {
+                "cores": 1,
+                "memory_mib": 256
+              }
+            },
+            {
+              "name": "api",
+              "role": "COMPONENT_ROLE_BACKEND",
+              "image": {
+                "factory_repository_id": "repo_api",
+                "digest": "sha256:dd1ba26c79fe7e70224697c2f78f19624a5727255a9f69f47bc1e7d8593a10b6"
+              },
+              "resources": {
+                "cores": 1,
+                "memory_mib": 256
+              }
+            }
+          ],
+          "catalog_source": {
+            "catalog_id": "cat_1",
+            "entry_id": "wiki",
+            "entry_version": "1.2.0",
+            "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+          }
+        },
+        "artifact_imports": [
+          {
+            "catalog_id": "cat_1",
+            "entry_id": "wiki",
+            "release_id": "rel_1",
+            "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "platform": "linux/amd64",
+            "platform_manifest_digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+            "target_image_repo_id": "repo_web"
+          },
+          {
+            "catalog_id": "cat_1",
+            "entry_id": "wiki",
+            "release_id": "rel_1",
+            "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "platform": "linux/amd64",
+            "platform_manifest_digest": "sha256:dd1ba26c79fe7e70224697c2f78f19624a5727255a9f69f47bc1e7d8593a10b6",
+            "target_image_repo_id": "repo_api"
+          }
+        ]
+      },
+      "status": 202,
+      "transfers": [
+        {
+          "catalog_id": "cat_1",
+          "entry_id": "wiki",
+          "release_id": "rel_1",
+          "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "platform": "linux/amd64",
+          "platform_manifest_digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+          "target_image_repo_id": "repo_web"
+        },
+        {
+          "catalog_id": "cat_1",
+          "entry_id": "wiki",
+          "release_id": "rel_1",
+          "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "platform": "linux/amd64",
+          "platform_manifest_digest": "sha256:dd1ba26c79fe7e70224697c2f78f19624a5727255a9f69f47bc1e7d8593a10b6",
+          "target_image_repo_id": "repo_api"
+        }
+      ]
+    },
+    {
+      "id": "rollout-import-one",
+      "title": "A component without an import must be in Factory already",
+      "route": "POST /api/v1/projects/{project_id}/installations/{installation_id}/rollouts",
+      "permission": "starport:write",
+      "type": "workfort.starport.v1.RolloutRequest",
+      "body": {
+        "idempotency_key": "k1",
+        "expected_generation": "1",
+        "release": {
+          "components": [
+            {
+              "name": "web",
+              "role": "COMPONENT_ROLE_FRONT",
+              "image": {
+                "factory_repository_id": "repo_web",
+                "digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867"
+              },
+              "ports": [
+                {
+                  "name": "http",
+                  "port": 8080,
+                  "protocol": "PORT_PROTOCOL_HTTP",
+                  "publishable": true
+                }
+              ],
+              "readiness": {
+                "port_name": "http"
+              },
+              "resources": {
+                "cores": 1,
+                "memory_mib": 256
+              }
+            },
+            {
+              "name": "api",
+              "role": "COMPONENT_ROLE_BACKEND",
+              "image": {
+                "factory_repository_id": "repo_api",
+                "digest": "sha256:dd1ba26c79fe7e70224697c2f78f19624a5727255a9f69f47bc1e7d8593a10b6"
+              },
+              "resources": {
+                "cores": 1,
+                "memory_mib": 256
+              }
+            }
+          ],
+          "catalog_source": {
+            "catalog_id": "cat_1",
+            "entry_id": "wiki",
+            "entry_version": "1.2.0",
+            "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
+          }
+        },
+        "artifact_imports": [
+          {
+            "catalog_id": "cat_1",
+            "entry_id": "wiki",
+            "release_id": "rel_1",
+            "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+            "platform": "linux/amd64",
+            "platform_manifest_digest": "sha256:dd1ba26c79fe7e70224697c2f78f19624a5727255a9f69f47bc1e7d8593a10b6",
+            "target_image_repo_id": "repo_api"
+          }
+        ]
+      },
+      "status": 202,
+      "transfers": [
+        {
+          "catalog_id": "cat_1",
+          "entry_id": "wiki",
+          "release_id": "rel_1",
+          "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+          "platform": "linux/amd64",
+          "platform_manifest_digest": "sha256:dd1ba26c79fe7e70224697c2f78f19624a5727255a9f69f47bc1e7d8593a10b6",
+          "target_image_repo_id": "repo_api"
+        }
+      ]
+    }
+  ],
+  "refusals": [
+    {
+      "id": "no-catalog-id",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "catalog_id"
+          ]
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].catalog_id"
+    },
+    {
+      "id": "no-entry-id",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "entry_id"
+          ]
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].entry_id"
+    },
+    {
+      "id": "no-release-id",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "release_id"
+          ]
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].release_id"
+    },
+    {
+      "id": "no-entry-digest",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "entry_digest"
+          ]
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].entry_digest"
+    },
+    {
+      "id": "no-platform",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "platform"
+          ]
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].platform"
+    },
+    {
+      "id": "no-platform-manifest-digest",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "platform_manifest_digest"
+          ]
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].platform_manifest_digest"
+    },
+    {
+      "id": "no-target-image-repo-id",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "target_image_repo_id"
+          ]
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].target_image_repo_id"
+    },
+    {
+      "id": "tag-entry-digest",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "entry_digest"
+          ],
+          "value": "latest"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].entry_digest"
+    },
+    {
+      "id": "tag-platform-manifest-digest",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "platform_manifest_digest"
+          ],
+          "value": "latest"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].platform_manifest_digest"
+    },
+    {
+      "id": "bare-hex-entry-digest",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "entry_digest"
+          ],
+          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].entry_digest"
+    },
+    {
+      "id": "bare-hex-platform-manifest-digest",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "platform_manifest_digest"
+          ],
+          "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].platform_manifest_digest"
+    },
+    {
+      "id": "uppercase-entry-digest",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "entry_digest"
+          ],
+          "value": "sha256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].entry_digest"
+    },
+    {
+      "id": "uppercase-platform-manifest-digest",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "platform_manifest_digest"
+          ],
+          "value": "sha256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].platform_manifest_digest"
+    },
+    {
+      "id": "short-entry-digest",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "entry_digest"
+          ],
+          "value": "sha256:abc"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].entry_digest"
+    },
+    {
+      "id": "short-platform-manifest-digest",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "platform_manifest_digest"
+          ],
+          "value": "sha256:abc"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].platform_manifest_digest"
+    },
+    {
+      "id": "other-algorithm-entry-digest",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "entry_digest"
+          ],
+          "value": "sha512:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].entry_digest"
+    },
+    {
+      "id": "other-algorithm-platform-manifest-digest",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "platform_manifest_digest"
+          ],
+          "value": "sha512:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].platform_manifest_digest"
+    },
+    {
+      "id": "bad-index-digest",
+      "base": "create-import-index",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "source_index_digest"
+          ],
+          "value": "latest"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].source_index_digest"
+    },
+    {
+      "id": "index-digest-is-manifest-digest",
+      "base": "create-import-index",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "source_index_digest"
+          ],
+          "value": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].source_index_digest"
+    },
+    {
+      "id": "platform-no-architecture",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "platform"
+          ],
+          "value": "linux"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].platform"
+    },
+    {
+      "id": "platform-empty-architecture",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "platform"
+          ],
+          "value": "linux/"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].platform"
+    },
+    {
+      "id": "platform-uppercase",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "platform"
+          ],
+          "value": "Linux/AMD64"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].platform"
+    },
+    {
+      "id": "platform-too-long",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "platform"
+          ],
+          "value": "linux/arm64/v8/x"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].platform"
+    },
+    {
+      "id": "url-as-catalog-id",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "catalog_id"
+          ],
+          "value": "https://downloads.example.com/image"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].catalog_id"
+    },
+    {
+      "id": "url-as-entry-id",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "entry_id"
+          ],
+          "value": "https://downloads.example.com/image"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].entry_id"
+    },
+    {
+      "id": "url-as-release-id",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "release_id"
+          ],
+          "value": "https://downloads.example.com/image"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].release_id"
+    },
+    {
+      "id": "digest-not-in-release",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "platform_manifest_digest"
+          ],
+          "value": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0]"
+    },
+    {
+      "id": "repository-not-in-release",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "target_image_repo_id"
+          ],
+          "value": "repo_api"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0]"
+    },
+    {
+      "id": "release-has-other-digest",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "release",
+            "components",
+            0,
+            "image",
+            "digest"
+          ],
+          "value": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0]"
+    },
+    {
+      "id": "rollout-pair-of-two-components",
+      "base": "rollout-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            1,
+            "target_image_repo_id"
+          ],
+          "value": "repo_web"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[1]"
+    },
+    {
+      "id": "index-digest-in-place-of-manifest",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "platform_manifest_digest"
+          ],
+          "value": "sha256:e29d3f42cccc5c258f181be532f916abef4b232de167fb3bf7c49e9fb276d8a3"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0]"
+    },
+    {
+      "id": "repository-not-writable",
+      "base": "create-import",
+      "status": 403,
+      "error": "STARPORT_ERROR_CODE_PERMISSION_DENIED",
+      "field": "artifact_imports[0].target_image_repo_id",
+      "authority": {
+        "writable_repositories": [
+          "repo_api"
+        ]
+      }
+    },
+    {
+      "id": "second-repository-not-writable",
+      "base": "rollout-import",
+      "status": 403,
+      "error": "STARPORT_ERROR_CODE_PERMISSION_DENIED",
+      "field": "artifact_imports[1].target_image_repo_id",
+      "authority": {
+        "writable_repositories": [
+          "repo_web"
+        ]
+      }
+    },
+    {
+      "id": "repository-unknown",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "target_image_repo_id"
+          ],
+          "value": "repo_gone"
+        },
+        {
+          "path": [
+            "release",
+            "components",
+            0,
+            "image",
+            "factory_repository_id"
+          ],
+          "value": "repo_gone"
+        }
+      ],
+      "status": 403,
+      "error": "STARPORT_ERROR_CODE_PERMISSION_DENIED",
+      "field": "artifact_imports[0].target_image_repo_id"
+    },
+    {
+      "id": "project-not-enrolled",
+      "base": "create-import",
+      "status": 403,
+      "error": "STARPORT_ERROR_CODE_PERMISSION_DENIED",
+      "field": "artifact_imports[0].catalog_id",
+      "authority": {
+        "enrolled_catalogs": []
+      }
+    },
+    {
+      "id": "caller-may-only-read",
+      "base": "create-import",
+      "status": 403,
+      "error": "STARPORT_ERROR_CODE_PERMISSION_DENIED",
+      "authority": {
+        "grants": [
+          "starport:read"
+        ]
+      }
+    },
+    {
+      "id": "not-writable-before-mismatch",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "target_image_repo_id"
+          ],
+          "value": "repo_other"
+        }
+      ],
+      "status": 403,
+      "error": "STARPORT_ERROR_CODE_PERMISSION_DENIED",
+      "field": "artifact_imports[0].target_image_repo_id"
+    },
+    {
+      "id": "authority-unavailable",
+      "base": "create-import",
+      "status": 503,
+      "error": "STARPORT_ERROR_CODE_UNAVAILABLE",
+      "authority": {
+        "unavailable": true
+      }
+    }
+  ],
+  "refused_bodies": [
+    {
+      "id": "download_url-in-create-import",
+      "base": "create-import",
+      "path": [
+        "artifact_imports",
+        0,
+        "download_url"
+      ],
+      "value": "https://downloads.example.com/image"
+    },
+    {
+      "id": "delivery_link-in-create-import",
+      "base": "create-import",
+      "path": [
+        "artifact_imports",
+        0,
+        "delivery_link"
+      ],
+      "value": "https://downloads.example.com/image"
+    },
+    {
+      "id": "presigned_url-in-create-import",
+      "base": "create-import",
+      "path": [
+        "artifact_imports",
+        0,
+        "presigned_url"
+      ],
+      "value": "https://downloads.example.com/image"
+    },
+    {
+      "id": "source_url-in-create-import",
+      "base": "create-import",
+      "path": [
+        "artifact_imports",
+        0,
+        "source_url"
+      ],
+      "value": "https://downloads.example.com/image"
+    },
+    {
+      "id": "download_url-in-rollout-import",
+      "base": "rollout-import",
+      "path": [
+        "artifact_imports",
+        0,
+        "download_url"
+      ],
+      "value": "https://downloads.example.com/image"
+    },
+    {
+      "id": "delivery_link-in-rollout-import",
+      "base": "rollout-import",
+      "path": [
+        "artifact_imports",
+        0,
+        "delivery_link"
+      ],
+      "value": "https://downloads.example.com/image"
+    },
+    {
+      "id": "presigned_url-in-rollout-import",
+      "base": "rollout-import",
+      "path": [
+        "artifact_imports",
+        0,
+        "presigned_url"
+      ],
+      "value": "https://downloads.example.com/image"
+    },
+    {
+      "id": "source_url-in-rollout-import",
+      "base": "rollout-import",
+      "path": [
+        "artifact_imports",
+        0,
+        "source_url"
+      ],
+      "value": "https://downloads.example.com/image"
+    },
+    {
+      "id": "download_url-in-create-source-only",
+      "base": "create-source-only",
+      "path": [
+        "release",
+        "catalog_source",
+        "download_url"
+      ],
+      "value": "https://downloads.example.com/image"
+    },
+    {
+      "id": "delivery_link-in-create-source-only",
+      "base": "create-source-only",
+      "path": [
+        "release",
+        "catalog_source",
+        "delivery_link"
+      ],
+      "value": "https://downloads.example.com/image"
+    },
+    {
+      "id": "presigned_url-in-create-source-only",
+      "base": "create-source-only",
+      "path": [
+        "release",
+        "catalog_source",
+        "presigned_url"
+      ],
+      "value": "https://downloads.example.com/image"
+    },
+    {
+      "id": "source_url-in-create-source-only",
+      "base": "create-source-only",
+      "path": [
+        "release",
+        "catalog_source",
+        "source_url"
+      ],
+      "value": "https://downloads.example.com/image"
+    },
+    {
+      "id": "download_url-in-create-source-only",
+      "base": "create-source-only",
+      "path": [
+        "download_url"
+      ],
+      "value": "https://downloads.example.com/image"
+    },
+    {
+      "id": "delivery_link-in-create-source-only",
+      "base": "create-source-only",
+      "path": [
+        "delivery_link"
+      ],
+      "value": "https://downloads.example.com/image"
+    },
+    {
+      "id": "presigned_url-in-create-source-only",
+      "base": "create-source-only",
+      "path": [
+        "presigned_url"
+      ],
+      "value": "https://downloads.example.com/image"
+    },
+    {
+      "id": "source_url-in-create-source-only",
+      "base": "create-source-only",
+      "path": [
+        "source_url"
+      ],
+      "value": "https://downloads.example.com/image"
+    }
+  ],
+  "transfers": [
+    {
+      "id": "all-missing",
+      "title": "Everything is checked before the first upload; the manifest goes last",
+      "base": "create-import",
+      "catalog": {
+        "release_id": "rel_1",
+        "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "objects": {
+          "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf\",\"size\":37},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190\",\"size\":11},{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345\",\"size\":11}]}",
+          "sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf": "{\"architecture\":\"amd64\",\"os\":\"linux\"}",
+          "sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190": "web layer 1",
+          "sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345": "web layer 2"
+        }
+      },
+      "factory": {},
+      "calls": [
+        "links rel_1 sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+        "download sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+        "links rel_1 sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf,sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190,sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
+        "download sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf",
+        "download sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190",
+        "download sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
+        "upload blob repo_web sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf",
+        "upload blob repo_web sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190",
+        "upload blob repo_web sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
+        "upload manifest repo_web sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+        "pin repo_web sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867"
+      ],
+      "state": "OPERATION_STATE_RUNNING"
+    },
+    {
+      "id": "layer-in-factory",
+      "title": "Only what is missing is asked for",
+      "base": "create-import",
+      "catalog": {
+        "release_id": "rel_1",
+        "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "objects": {
+          "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf\",\"size\":37},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190\",\"size\":11},{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345\",\"size\":11}]}",
+          "sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf": "{\"architecture\":\"amd64\",\"os\":\"linux\"}",
+          "sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190": "web layer 1",
+          "sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345": "web layer 2"
+        }
+      },
+      "factory": {
+        "sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190": "web layer 1"
+      },
+      "calls": [
+        "links rel_1 sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+        "download sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+        "links rel_1 sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf,sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
+        "download sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf",
+        "download sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
+        "upload blob repo_web sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf",
+        "upload blob repo_web sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
+        "upload manifest repo_web sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+        "pin repo_web sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867"
+      ],
+      "state": "OPERATION_STATE_RUNNING"
+    },
+    {
+      "id": "all-in-factory",
+      "title": "Nothing is asked for or uploaded",
+      "base": "create-import",
+      "catalog": {
+        "release_id": "rel_1",
+        "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "objects": {
+          "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf\",\"size\":37},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190\",\"size\":11},{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345\",\"size\":11}]}",
+          "sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf": "{\"architecture\":\"amd64\",\"os\":\"linux\"}",
+          "sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190": "web layer 1",
+          "sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345": "web layer 2"
+        }
+      },
+      "factory": {
+        "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf\",\"size\":37},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190\",\"size\":11},{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345\",\"size\":11}]}",
+        "sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf": "{\"architecture\":\"amd64\",\"os\":\"linux\"}",
+        "sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190": "web layer 1",
+        "sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345": "web layer 2"
+      },
+      "calls": [
+        "pin repo_web sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867"
+      ],
+      "state": "OPERATION_STATE_RUNNING"
+    },
+    {
+      "id": "links-expire",
+      "title": "New links only for what remains, of the same release",
+      "base": "create-import",
+      "catalog": {
+        "release_id": "rel_1",
+        "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "objects": {
+          "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf\",\"size\":37},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190\",\"size\":11},{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345\",\"size\":11}]}",
+          "sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf": "{\"architecture\":\"amd64\",\"os\":\"linux\"}",
+          "sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190": "web layer 1",
+          "sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345": "web layer 2"
+        }
+      },
+      "links_expire_after": 1,
+      "factory": {},
+      "calls": [
+        "links rel_1 sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+        "download sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+        "links rel_1 sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf,sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190,sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
+        "download sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf",
+        "links rel_1 sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190,sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
+        "download sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190",
+        "links rel_1 sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
+        "download sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
+        "upload blob repo_web sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf",
+        "upload blob repo_web sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190",
+        "upload blob repo_web sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
+        "upload manifest repo_web sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+        "pin repo_web sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867"
+      ],
+      "state": "OPERATION_STATE_RUNNING"
+    },
+    {
+      "id": "variant-not-asked-for",
+      "title": "linux/arm64 also fits a config with a variant",
+      "base": "create-import-arm64",
+      "catalog": {
+        "release_id": "rel_1",
+        "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "objects": {
+          "sha256:57b99d7c264a72fafc959bcfb355edd363b533fa8ba16d11df2c4a611e1663d4": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:b39868e3a2d80dff6e7e4180739e5301737354b50ce6db414e985229305970b2\",\"size\":52},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:edbbceef63b14190d2dca7f98e0d0dfa1afd3ffa8d53b6e4ade7f80845025057\",\"size\":11}]}",
+          "sha256:b39868e3a2d80dff6e7e4180739e5301737354b50ce6db414e985229305970b2": "{\"architecture\":\"arm64\",\"os\":\"linux\",\"variant\":\"v8\"}",
+          "sha256:edbbceef63b14190d2dca7f98e0d0dfa1afd3ffa8d53b6e4ade7f80845025057": "arm layer 1"
+        }
+      },
+      "factory": {},
+      "calls": [
+        "links rel_1 sha256:57b99d7c264a72fafc959bcfb355edd363b533fa8ba16d11df2c4a611e1663d4",
+        "download sha256:57b99d7c264a72fafc959bcfb355edd363b533fa8ba16d11df2c4a611e1663d4",
+        "links rel_1 sha256:b39868e3a2d80dff6e7e4180739e5301737354b50ce6db414e985229305970b2,sha256:edbbceef63b14190d2dca7f98e0d0dfa1afd3ffa8d53b6e4ade7f80845025057",
+        "download sha256:b39868e3a2d80dff6e7e4180739e5301737354b50ce6db414e985229305970b2",
+        "download sha256:edbbceef63b14190d2dca7f98e0d0dfa1afd3ffa8d53b6e4ade7f80845025057",
+        "upload blob repo_web sha256:b39868e3a2d80dff6e7e4180739e5301737354b50ce6db414e985229305970b2",
+        "upload blob repo_web sha256:edbbceef63b14190d2dca7f98e0d0dfa1afd3ffa8d53b6e4ade7f80845025057",
+        "upload manifest repo_web sha256:57b99d7c264a72fafc959bcfb355edd363b533fa8ba16d11df2c4a611e1663d4",
+        "pin repo_web sha256:57b99d7c264a72fafc959bcfb355edd363b533fa8ba16d11df2c4a611e1663d4"
+      ],
+      "state": "OPERATION_STATE_RUNNING"
+    },
+    {
+      "id": "other-entry-digest",
+      "title": "The release has another entry",
+      "base": "create-import",
+      "catalog": {
+        "release_id": "rel_1",
+        "entry_digest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+        "objects": {
+          "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf\",\"size\":37},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190\",\"size\":11},{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345\",\"size\":11}]}",
+          "sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf": "{\"architecture\":\"amd64\",\"os\":\"linux\"}",
+          "sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190": "web layer 1",
+          "sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345": "web layer 2"
+        }
+      },
+      "factory": {},
+      "calls": [],
+      "state": "OPERATION_STATE_FAILED",
+      "error": {
+        "code": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+        "field": "artifact_imports[0].entry_digest"
+      }
+    },
+    {
+      "id": "other-manifest",
+      "title": "The catalog delivers other bytes for the manifest",
+      "base": "create-import",
+      "catalog": {
+        "release_id": "rel_1",
+        "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "objects": {
+          "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf\",\"size\":37},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:866ce749aae6963c036ff9198ed8d924db5e08e1ddcb199909ac2700bd375c97\",\"size\":11}]}",
+          "sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf": "{\"architecture\":\"amd64\",\"os\":\"linux\"}",
+          "sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190": "web layer 1",
+          "sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345": "web layer 2"
+        }
+      },
+      "factory": {},
+      "calls": [
+        "links rel_1 sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+        "download sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867"
+      ],
+      "state": "OPERATION_STATE_FAILED",
+      "error": {
+        "code": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+        "field": "artifact_imports[0].platform_manifest_digest"
+      }
+    },
+    {
+      "id": "index-in-place-of-manifest",
+      "title": "An index is never resolved to a manifest",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "platform_manifest_digest"
+          ],
+          "value": "sha256:e29d3f42cccc5c258f181be532f916abef4b232de167fb3bf7c49e9fb276d8a3"
+        },
+        {
+          "path": [
+            "release",
+            "components",
+            0,
+            "image",
+            "digest"
+          ],
+          "value": "sha256:e29d3f42cccc5c258f181be532f916abef4b232de167fb3bf7c49e9fb276d8a3"
+        }
+      ],
+      "catalog": {
+        "release_id": "rel_1",
+        "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "objects": {
+          "sha256:e29d3f42cccc5c258f181be532f916abef4b232de167fb3bf7c49e9fb276d8a3": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.index.v1+json\",\"manifests\":[{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867\",\"size\":542,\"platform\":{\"os\":\"linux\",\"architecture\":\"amd64\"}}]}",
+          "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf\",\"size\":37},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190\",\"size\":11},{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345\",\"size\":11}]}"
+        }
+      },
+      "factory": {},
+      "calls": [
+        "links rel_1 sha256:e29d3f42cccc5c258f181be532f916abef4b232de167fb3bf7c49e9fb276d8a3",
+        "download sha256:e29d3f42cccc5c258f181be532f916abef4b232de167fb3bf7c49e9fb276d8a3"
+      ],
+      "state": "OPERATION_STATE_FAILED",
+      "error": {
+        "code": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+        "field": "artifact_imports[0].platform_manifest_digest"
+      }
+    },
+    {
+      "id": "other-platform",
+      "title": "The config is for linux/amd64",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "platform"
+          ],
+          "value": "linux/arm64"
+        }
+      ],
+      "catalog": {
+        "release_id": "rel_1",
+        "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "objects": {
+          "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf\",\"size\":37},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190\",\"size\":11},{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345\",\"size\":11}]}",
+          "sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf": "{\"architecture\":\"amd64\",\"os\":\"linux\"}",
+          "sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190": "web layer 1",
+          "sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345": "web layer 2"
+        }
+      },
+      "factory": {},
+      "calls": [
+        "links rel_1 sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+        "download sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+        "links rel_1 sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf,sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190,sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
+        "download sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf",
+        "download sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190",
+        "download sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345"
+      ],
+      "state": "OPERATION_STATE_FAILED",
+      "error": {
+        "code": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+        "field": "artifact_imports[0].platform"
+      }
+    },
+    {
+      "id": "other-variant",
+      "title": "The config is for v8",
+      "base": "create-import-arm64",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "platform"
+          ],
+          "value": "linux/arm64/v7"
+        }
+      ],
+      "catalog": {
+        "release_id": "rel_1",
+        "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "objects": {
+          "sha256:57b99d7c264a72fafc959bcfb355edd363b533fa8ba16d11df2c4a611e1663d4": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:b39868e3a2d80dff6e7e4180739e5301737354b50ce6db414e985229305970b2\",\"size\":52},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:edbbceef63b14190d2dca7f98e0d0dfa1afd3ffa8d53b6e4ade7f80845025057\",\"size\":11}]}",
+          "sha256:b39868e3a2d80dff6e7e4180739e5301737354b50ce6db414e985229305970b2": "{\"architecture\":\"arm64\",\"os\":\"linux\",\"variant\":\"v8\"}",
+          "sha256:edbbceef63b14190d2dca7f98e0d0dfa1afd3ffa8d53b6e4ade7f80845025057": "arm layer 1"
+        }
+      },
+      "factory": {},
+      "calls": [
+        "links rel_1 sha256:57b99d7c264a72fafc959bcfb355edd363b533fa8ba16d11df2c4a611e1663d4",
+        "download sha256:57b99d7c264a72fafc959bcfb355edd363b533fa8ba16d11df2c4a611e1663d4",
+        "links rel_1 sha256:b39868e3a2d80dff6e7e4180739e5301737354b50ce6db414e985229305970b2,sha256:edbbceef63b14190d2dca7f98e0d0dfa1afd3ffa8d53b6e4ade7f80845025057",
+        "download sha256:b39868e3a2d80dff6e7e4180739e5301737354b50ce6db414e985229305970b2",
+        "download sha256:edbbceef63b14190d2dca7f98e0d0dfa1afd3ffa8d53b6e4ade7f80845025057"
+      ],
+      "state": "OPERATION_STATE_FAILED",
+      "error": {
+        "code": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+        "field": "artifact_imports[0].platform"
+      }
+    },
+    {
+      "id": "other-config",
+      "title": "The catalog delivers other bytes for the config",
+      "base": "create-import",
+      "catalog": {
+        "release_id": "rel_1",
+        "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "objects": {
+          "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf\",\"size\":37},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190\",\"size\":11},{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345\",\"size\":11}]}",
+          "sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf": "{\"architecture\":\"arm64\",\"os\":\"linux\",\"variant\":\"v8\"}",
+          "sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190": "web layer 1",
+          "sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345": "web layer 2"
+        }
+      },
+      "factory": {},
+      "calls": [
+        "links rel_1 sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+        "download sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+        "links rel_1 sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf,sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190,sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
+        "download sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf",
+        "download sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190",
+        "download sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345"
+      ],
+      "state": "OPERATION_STATE_FAILED",
+      "error": {
+        "code": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+        "field": "artifact_imports[0].platform_manifest_digest"
+      }
+    },
+    {
+      "id": "other-layer",
+      "title": "The catalog delivers other bytes for a layer",
+      "base": "create-import",
+      "catalog": {
+        "release_id": "rel_1",
+        "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "objects": {
+          "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf\",\"size\":37},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190\",\"size\":11},{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345\",\"size\":11}]}",
+          "sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf": "{\"architecture\":\"amd64\",\"os\":\"linux\"}",
+          "sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190": "web layer 1",
+          "sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345": "web layer X"
+        }
+      },
+      "factory": {},
+      "calls": [
+        "links rel_1 sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+        "download sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+        "links rel_1 sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf,sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190,sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
+        "download sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf",
+        "download sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190",
+        "download sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345"
+      ],
+      "state": "OPERATION_STATE_FAILED",
+      "error": {
+        "code": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+        "field": "artifact_imports[0].platform_manifest_digest"
+      }
+    },
+    {
+      "id": "other-size",
+      "title": "A layer has the digest but not the size in the manifest",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "platform_manifest_digest"
+          ],
+          "value": "sha256:57963cb66d8764f08cabf5d275841a1571f29b967553321f128e727ef7cd57a8"
+        },
+        {
+          "path": [
+            "release",
+            "components",
+            0,
+            "image",
+            "digest"
+          ],
+          "value": "sha256:57963cb66d8764f08cabf5d275841a1571f29b967553321f128e727ef7cd57a8"
+        }
+      ],
+      "catalog": {
+        "release_id": "rel_1",
+        "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "objects": {
+          "sha256:57963cb66d8764f08cabf5d275841a1571f29b967553321f128e727ef7cd57a8": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf\",\"size\":37},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190\",\"size\":11},{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345\",\"size\":5}]}",
+          "sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf": "{\"architecture\":\"amd64\",\"os\":\"linux\"}",
+          "sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190": "web layer 1",
+          "sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345": "web layer 2"
+        }
+      },
+      "factory": {},
+      "calls": [
+        "links rel_1 sha256:57963cb66d8764f08cabf5d275841a1571f29b967553321f128e727ef7cd57a8",
+        "download sha256:57963cb66d8764f08cabf5d275841a1571f29b967553321f128e727ef7cd57a8",
+        "links rel_1 sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf,sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190,sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
+        "download sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf",
+        "download sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190",
+        "download sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345"
+      ],
+      "state": "OPERATION_STATE_FAILED",
+      "error": {
+        "code": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+        "field": "artifact_imports[0].platform_manifest_digest"
+      }
+    }
+  ]
+}
