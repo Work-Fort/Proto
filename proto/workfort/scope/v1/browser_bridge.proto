@@ -54,6 +54,14 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/scope/v1;scopev1
 // Actions run one at a time, in the order received. Scope answers
 // get_capabilities and cancel at once, also while an action runs.
 //
+// Only so many actions can wait. Scope chooses a finite budget, by number, by
+// bytes or both, with room for at least one request of the largest size. An action
+// that doesn't fit gets BROWSER_ERROR_CODE_QUEUE_FULL at once, with not_executed
+// true. That is the end of this request only: the session goes on, and the running
+// action and all that wait stay as they are. get_capabilities and cancel take no
+// room and are never refused for it, and Stop works as always. The budget doesn't
+// limit how long the user's grant lasts.
+//
 // While the stream is up, every request gets exactly one terminal response: any
 // result, or an error. Only a screenshot can have responses before it, the chunks
 // that don't complete the picture. Nothing for a request follows its terminal
@@ -95,6 +103,15 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/scope/v1;scopev1
 // and which files. An origin is scheme, host and port, for example
 // "https://shop.example" or "https://shop.example:8443": lowercase, without the
 // default port of the scheme, and never with a path.
+//
+// An iframe can have another origin than its page, and the approval of a page never
+// covers the iframes in it. An action needs approval for the origin of the page;
+// only `navigate` needs it for the origin that it goes to instead. An action on an
+// element also needs it for the origin of the document that the element is in. That
+// is the origin which the browser itself enforces for the document, never one that
+// the page or the client states. An opaque origin, such as that of a sandboxed
+// iframe or a data: document, and one that Scope can't verify are never approved:
+// BROWSER_ERROR_CODE_ORIGIN_APPROVAL_REQUIRED.
 //
 // Placing orders unattended is a separate authorization of the user. No
 // capability here includes it or says that it was given. An instruction to stop at
@@ -200,6 +217,11 @@ enum BrowserImageFormat {
 // BrowserScreenshotAction takes a picture of the visible part of the page, never
 // of the browser's own interface or of the desktop. Scope scales the picture down
 // until it is within all three bounds. Answer: `screenshot`, in one or more chunks.
+//
+// The picture never shows an iframe whose origin isn't approved, or anything inside
+// that iframe. Scope leaves it out, for example by covering its area. When Scope
+// can't be sure of that for this very picture, it takes none and refuses with
+// BROWSER_ERROR_CODE_ORIGIN_APPROVAL_REQUIRED.
 message BrowserScreenshotAction {
   BrowserImageFormat format = 1;
   // Most pixels, at most 8192 each. 0: 8192. A greater number is refused with
@@ -259,14 +281,26 @@ message BrowserScrollAction {
 }
 
 // BrowserUploadApprovedFileAction puts a file that the user approved into a file
-// field of the page. Answer: `action_ok`.
+// field. Answer: `action_ok`.
+//
+// The approval of a file names the origins that may get it. What counts is the
+// document that the field is in, not the page around it: a file approved only for a
+// shop never goes into another company's iframe on the page of that shop, even when
+// the user approved both origins for browsing.
+//
+// Right before it attaches the file, Scope checks again that the element is still in
+// the same document, that the origins of the page and of that document are approved,
+// and that the file is approved for the origin of that document. Nothing can come
+// between these checks and attaching: if the document is replaced, the file isn't
+// attached. A refusal never touches the page.
 message BrowserUploadApprovedFileAction {
   // BrowserSnapshotNode.element_ref of the file field. Required.
   string element_ref = 1;
   // Scope's opaque ID of the approved file. Never a path or a file name, and
   // nothing is read from it. Required. An ID that Scope doesn't know, or whose
   // approval has ended, is BROWSER_ERROR_CODE_FILE_NOT_APPROVED. A file approved
-  // for other origins than the page's is BROWSER_ERROR_CODE_FILE_ORIGIN_MISMATCH.
+  // only for other origins than that of the document with the field is
+  // BROWSER_ERROR_CODE_FILE_ORIGIN_MISMATCH.
   string file_id = 2;
 }
 
@@ -277,7 +311,8 @@ message BrowserWaitAction {
   oneof until {
     // This much time is over. More than 0.
     uint32 duration_ms = 1;
-    // The page shows this text. Not empty.
+    // The page shows this text. Not empty. Text in an iframe whose origin isn't
+    // approved doesn't count.
     string visible_text = 2;
   }
 }
@@ -315,8 +350,8 @@ message BrowserSnapshot {
   string target_origin = 1;
   // Title of the page.
   string title = 2;
-  // Parents before their children, otherwise in the order of the page. Frames of
-  // an origin that isn't approved have no nodes here.
+  // Parents before their children, otherwise in the order of the page. Iframes
+  // whose origin isn't approved have no nodes here.
   repeated BrowserSnapshotNode nodes = 3;
   // Nodes were left out at the end, because the answer has to fit in one frame.
   bool truncated = 4;
@@ -324,9 +359,12 @@ message BrowserSnapshot {
 
 // BrowserSnapshotNode is one element.
 message BrowserSnapshotNode {
-  // Opaque ID for the actions, made by Scope and unique in the session. An action
-  // on an element that is gone is refused with BROWSER_ERROR_CODE_INVALID_REQUEST
-  // and never goes to another element.
+  // Opaque ID for the actions, made by Scope and unique in the session. Scope binds
+  // it to this element in this document of this page or iframe. The element is gone
+  // when it is removed, and when its page or iframe loads another document, also
+  // from the same origin or while the action waits. An action on an element that is
+  // gone is refused with BROWSER_ERROR_CODE_INVALID_REQUEST and never goes to
+  // another element.
   string element_ref = 1;
   // element_ref of the parent. Empty: at the top.
   string parent_ref = 2;
@@ -402,15 +440,17 @@ enum BrowserErrorCode {
   BROWSER_ERROR_CODE_UNSPECIFIED = 0;
   // The request has another generation than this session.
   BROWSER_ERROR_CODE_STALE_SESSION_GENERATION = 1;
-  // The page has an origin that the user didn't approve, or `navigate` goes to
-  // one. Only the user can approve it, in Scope.
+  // The page or the document with the element has an origin that isn't approved,
+  // `navigate` goes to one, or a screenshot can't leave one out. Only the user can
+  // approve an origin, in Scope, and nobody an opaque one.
   BROWSER_ERROR_CODE_ORIGIN_APPROVAL_REQUIRED = 2;
   // The action tried to open another tab or window. Scope blocked that, and the
   // session stays on its tab.
   BROWSER_ERROR_CODE_POPUP_BLOCKED = 3;
   // The user didn't approve this file.
   BROWSER_ERROR_CODE_FILE_NOT_APPROVED = 4;
-  // The user approved this file, but not for the origin of the page.
+  // The user approved this file, but not for the origin of the document that has the
+  // file field.
   BROWSER_ERROR_CODE_FILE_ORIGIN_MISMATCH = 5;
   // Ended by `cancel` or by the user's Stop.
   BROWSER_ERROR_CODE_CANCELLED = 6;
@@ -424,6 +464,9 @@ enum BrowserErrorCode {
   BROWSER_ERROR_CODE_INVALID_REQUEST = 10;
   // A frame was over the limit.
   BROWSER_ERROR_CODE_FRAME_TOO_LARGE = 11;
+  // Too many actions wait already. Always with not_executed. Only this request
+  // ended. Its request_id is used: a later attempt is a new request.
+  BROWSER_ERROR_CODE_QUEUE_FULL = 12;
 }
 
 // BrowserBridgeError is a request that failed, or the end of the session.

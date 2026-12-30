@@ -613,6 +613,12 @@ A user lends one browser tab to an agent. The rules are in
   the request was still waiting, was interrupted or had already completed.
 - **Effects not known.** After an interrupted action or a lost answer, nobody sends the
   action again automatically.
+- **Bounded queue.** Actions run one at a time, and Scope chooses how many may wait. One
+  more gets `QUEUE_FULL` and never touches the page. The accepted ones stay, and `cancel`
+  and Stop still work.
+- **Iframes have their own origin.** The user's approval of a page doesn't cover them. A
+  file goes only into a document whose own origin the file is approved for, checked right
+  before attaching. Screenshots leave out iframes that aren't approved, or are refused.
 - **Orders.** Placing orders unattended is a separate authorization. Guidance to stop at
   the cart doesn't block a payment.
 

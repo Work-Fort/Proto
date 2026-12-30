@@ -6,6 +6,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"net/url"
 	"os"
 	"regexp"
@@ -42,12 +43,19 @@ const (
 	bridgeDenied    = scopev1.BrowserErrorCode_BROWSER_ERROR_CODE_CAPABILITY_DENIED
 	bridgeInvalid   = scopev1.BrowserErrorCode_BROWSER_ERROR_CODE_INVALID_REQUEST
 	bridgeTooLarge  = scopev1.BrowserErrorCode_BROWSER_ERROR_CODE_FRAME_TOO_LARGE
+	bridgeQueueFull = scopev1.BrowserErrorCode_BROWSER_ERROR_CODE_QUEUE_FULL
 )
 
 type bridgeBody struct {
 	ID        string          `json:"id"`
 	Body      json.RawMessage `json:"body"`
 	BinaryHex string          `json:"binary_hex"`
+}
+
+// bridgeDocument is what an iframe has loaded.
+type bridgeDocument struct {
+	Origin   string   `json:"origin"`
+	Elements []string `json:"elements"`
 }
 
 type bridgeVectors struct {
@@ -84,22 +92,38 @@ type bridgeVectors struct {
 		PictureHex    string            `json:"picture_hex"`
 	} `json:"screenshots"`
 	Sessions []struct {
-		ID              string              `json:"id"`
-		Capabilities    []string            `json:"capabilities"`
-		ApprovedOrigins []string            `json:"approved_origins"`
-		Files           map[string][]string `json:"files"`
-		PageOrigin      string              `json:"page_origin"`
+		ID              string                    `json:"id"`
+		Capabilities    []string                  `json:"capabilities"`
+		ApprovedOrigins []string                  `json:"approved_origins"`
+		Files           map[string][]string       `json:"files"`
+		MaxWaiting      int                       `json:"max_waiting"`
+		PageOrigin      string                    `json:"page_origin"`
+		Elements        []string                  `json:"elements"`
+		Iframes         map[string]bridgeDocument `json:"iframes"`
 		Steps           []struct {
-			Op                string            `json:"op"`
-			SessionGeneration uint64            `json:"session_generation,string"`
-			Request           json.RawMessage   `json:"request"`
-			Error             string            `json:"error"`
-			PageOrigin        string            `json:"page_origin"`
-			Sends             []json.RawMessage `json:"sends"`
+			Op                string              `json:"op"`
+			SessionGeneration uint64              `json:"session_generation,string"`
+			Request           json.RawMessage     `json:"request"`
+			Error             string              `json:"error"`
+			PageOrigin        string              `json:"page_origin"`
+			Iframe            string              `json:"iframe"`
+			Origin            string              `json:"origin"`
+			ApprovedOrigins   []string            `json:"approved_origins"`
+			Files             map[string][]string `json:"files"`
+			Sends             []json.RawMessage   `json:"sends"`
 		} `json:"steps"`
 		Executed []string `json:"executed"`
 		Open     bool     `json:"open"`
 	} `json:"sessions"`
+	ScreenshotIframes []struct {
+		ID              string         `json:"id"`
+		PageOrigin      string         `json:"page_origin"`
+		ApprovedOrigins []string       `json:"approved_origins"`
+		CanIsolate      bool           `json:"can_isolate"`
+		Iframes         []bridgeIframe `json:"iframes"`
+		Shows           []string       `json:"shows"`
+		Code            string         `json:"code"`
+	} `json:"screenshot_iframes"`
 	UnknownValues []struct {
 		ID        string          `json:"id"`
 		Type      string          `json:"type"`
@@ -126,7 +150,7 @@ func loadBridgeVectors(t *testing.T) bridgeVectors {
 	for name, n := range map[string]int{
 		"requests": len(v.Requests), "responses": len(v.Responses), "hellos": len(v.Hellos),
 		"request_checks": len(v.RequestChecks), "framing": len(v.Framing), "screenshots": len(v.Screenshots),
-		"sessions": len(v.Sessions), "unknown_values": len(v.UnknownValues), "fields": len(v.Fields), "enums": len(v.Enums),
+		"sessions": len(v.Sessions), "screenshot_iframes": len(v.ScreenshotIframes), "unknown_values": len(v.UnknownValues), "fields": len(v.Fields), "enums": len(v.Enums),
 	} {
 		if n == 0 {
 			t.Fatalf("no vectors in %s", name)
@@ -501,7 +525,10 @@ type bridgeScope struct {
 	capabilities []scopev1.BrowserCapability
 	approved     []string
 	files        map[string][]string
+	maxWaiting   int
 	page         string
+	elements     []string
+	iframes      map[string]bridgeDocument
 
 	open       bool
 	generation uint64
@@ -571,6 +598,8 @@ func (s *bridgeScope) request(r *scopev1.BrowserBridgeRequest) {
 		s.send(id, &scopev1.BrowserBridgeResponse{Result: &scopev1.BrowserBridgeResponse_CancelResult{
 			CancelResult: &scopev1.BrowserCancelResult{TargetRequestId: target, Outcome: s.cancel(target)},
 		}})
+	case len(s.waiting) >= s.maxWaiting:
+		s.fail(id, bridgeQueueFull, true)
 	default:
 		s.waiting = append(s.waiting, r)
 	}
@@ -595,29 +624,81 @@ func (s *bridgeScope) cancel(target string) scopev1.BrowserCancelOutcome {
 	return scopev1.BrowserCancelOutcome_BROWSER_CANCEL_OUTCOME_NOT_FOUND
 }
 
+// bridgeApproved is whether the user approved an origin. Opaque and unverified
+// ones never are.
+func bridgeApproved(approved []string, origin string) bool {
+	return origin != "" && bridgeOriginOf(origin) == origin && slices.Contains(approved, origin)
+}
+
+func bridgeElementRef(r *scopev1.BrowserBridgeRequest) string {
+	switch a := r.GetAction().(type) {
+	case *scopev1.BrowserBridgeRequest_Click:
+		return a.Click.GetElementRef()
+	case *scopev1.BrowserBridgeRequest_Type:
+		return a.Type.GetElementRef()
+	case *scopev1.BrowserBridgeRequest_Select:
+		return a.Select.GetElementRef()
+	case *scopev1.BrowserBridgeRequest_Scroll:
+		return a.Scroll.GetElementRef()
+	case *scopev1.BrowserBridgeRequest_UploadApprovedFile:
+		return a.UploadApprovedFile.GetElementRef()
+	}
+	return ""
+}
+
+// originOfElement is the origin of the document that has the element now.
+func (s *bridgeScope) originOfElement(ref string) (origin string, found bool) {
+	if slices.Contains(s.elements, ref) {
+		return s.page, true
+	}
+	for _, d := range s.iframes {
+		if slices.Contains(d.Elements, ref) {
+			return d.Origin, true
+		}
+	}
+	return "", false
+}
+
+// refusal is what Scope checks right before an action touches the page.
+func (s *bridgeScope) refusal(r *scopev1.BrowserBridgeRequest) scopev1.BrowserErrorCode {
+	if !slices.Contains(s.capabilities, bridgeCapability(r)) {
+		return bridgeDenied
+	}
+	origin := s.page
+	if n := r.GetNavigate(); n != nil {
+		origin = bridgeOriginOf(n.GetUrl())
+	}
+	if !bridgeApproved(s.approved, origin) {
+		return bridgeOrigin
+	}
+	if ref := bridgeElementRef(r); ref != "" {
+		var found bool
+		if origin, found = s.originOfElement(ref); !found {
+			return bridgeInvalid
+		}
+		if !bridgeApproved(s.approved, origin) {
+			return bridgeOrigin
+		}
+	}
+	if upload := r.GetUploadApprovedFile(); upload != nil {
+		origins, known := s.files[upload.GetFileId()]
+		if !known {
+			return bridgeNoFile
+		}
+		if !slices.Contains(origins, origin) {
+			return bridgeFileOther
+		}
+	}
+	return 0
+}
+
 func (s *bridgeScope) start() {
 	if !s.open || s.running != nil || len(s.waiting) == 0 {
 		return
 	}
 	r := s.waiting[0]
 	s.waiting = s.waiting[1:]
-	origin := s.page
-	if n := r.GetNavigate(); n != nil {
-		origin = bridgeOriginOf(n.GetUrl())
-	}
-	var code scopev1.BrowserErrorCode
-	upload := r.GetUploadApprovedFile()
-	switch files, known := s.files[upload.GetFileId()]; {
-	case !slices.Contains(s.capabilities, bridgeCapability(r)):
-		code = bridgeDenied
-	case !slices.Contains(s.approved, origin):
-		code = bridgeOrigin
-	case upload != nil && !known:
-		code = bridgeNoFile
-	case upload != nil && !slices.Contains(files, origin):
-		code = bridgeFileOther
-	}
-	if code != 0 {
+	if code := s.refusal(r); code != 0 {
 		s.fail(r.GetRequestId(), code, true)
 		return
 	}
@@ -627,7 +708,7 @@ func (s *bridgeScope) start() {
 
 func (s *bridgeScope) complete(code scopev1.BrowserErrorCode, page string) {
 	if page != "" {
-		s.page = page
+		s.page, s.elements, s.iframes = page, nil, nil
 	}
 	if s.running == nil {
 		return
@@ -649,7 +730,10 @@ func (s *bridgeScope) complete(code scopev1.BrowserErrorCode, page string) {
 func TestScopeBrowserBridgeSessions(t *testing.T) {
 	for _, c := range loadBridgeVectors(t).Sessions {
 		t.Run(c.ID, func(t *testing.T) {
-			s := &bridgeScope{approved: c.ApprovedOrigins, files: c.Files, page: c.PageOrigin, executed: []string{}}
+			s := &bridgeScope{approved: c.ApprovedOrigins, files: c.Files, maxWaiting: c.MaxWaiting, page: c.PageOrigin, executed: []string{}}
+			if c.MaxWaiting < 1 {
+				t.Fatal("at least one action can wait")
+			}
 			for _, name := range c.Capabilities {
 				n, ok := scopev1.BrowserCapability_value[name]
 				if !ok {
@@ -667,12 +751,20 @@ func TestScopeBrowserBridgeSessions(t *testing.T) {
 					}
 					s.open, s.generation = true, step.SessionGeneration
 					s.used, s.ended = map[string]bool{}, map[string]bool{}
+					s.elements, s.iframes = c.Elements, maps.Clone(c.Iframes)
 				case "request":
 					s.request(decodeStrict(t, "workfort.scope.v1.BrowserBridgeRequest", step.Request).(*scopev1.BrowserBridgeRequest))
 				case "start":
 					s.start()
 				case "complete":
 					s.complete(bridgeCode(t, step.Error), step.PageOrigin)
+				case "load_iframe":
+					if _, ok := s.iframes[step.Iframe]; !ok {
+						t.Fatalf("no iframe %q", step.Iframe)
+					}
+					s.iframes[step.Iframe] = bridgeDocument{Origin: step.Origin}
+				case "set_approvals":
+					s.approved, s.files = step.ApprovedOrigins, step.Files
 				case "stop":
 					s.end(bridgeCancelled, true)
 				case "close_target":
@@ -702,6 +794,40 @@ func TestScopeBrowserBridgeSessions(t *testing.T) {
 			}
 			if !slices.Equal(s.executed, c.Executed) || s.open != c.Open {
 				t.Errorf("executed %v, open %v; want %v, %v", s.executed, s.open, c.Executed, c.Open)
+			}
+		})
+	}
+}
+
+type bridgeIframe struct {
+	ID     string `json:"id"`
+	Origin string `json:"origin"`
+	Inside string `json:"inside"`
+}
+
+// bridgeScreenshotShows are the iframes in a screenshot, or why there is none. An
+// iframe comes after the one around it.
+func bridgeScreenshotShows(page string, approved []string, iframes []bridgeIframe, canIsolate bool) ([]string, scopev1.BrowserErrorCode) {
+	if !bridgeApproved(approved, page) {
+		return []string{}, bridgeOrigin
+	}
+	shows := []string{}
+	for _, f := range iframes {
+		if bridgeApproved(approved, f.Origin) && (f.Inside == "" || slices.Contains(shows, f.Inside)) {
+			shows = append(shows, f.ID)
+		} else if !canIsolate {
+			return []string{}, bridgeOrigin
+		}
+	}
+	return shows, 0
+}
+
+func TestScopeBrowserBridgeScreenshotIframes(t *testing.T) {
+	for _, c := range loadBridgeVectors(t).ScreenshotIframes {
+		t.Run(c.ID, func(t *testing.T) {
+			shows, code := bridgeScreenshotShows(c.PageOrigin, c.ApprovedOrigins, c.Iframes, c.CanIsolate)
+			if want := bridgeCode(t, c.Code); !slices.Equal(shows, c.Shows) || code != want {
+				t.Errorf("shows %v, code %v; want %v, %v", shows, code, c.Shows, want)
 			}
 		})
 	}
@@ -747,7 +873,7 @@ func TestScopeBrowserBridgeFields(t *testing.T) {
 	file := scopev1.File_workfort_scope_v1_browser_bridge_proto
 	v := loadBridgeVectors(t)
 	forbidden := regexp.MustCompile(v.ForbiddenNames)
-	for _, name := range []string{"cdp_method", "host_path", "path", "tab_id", "window_id", "target_id", "params"} {
+	for _, name := range []string{"cdp_method", "host_path", "path", "tab_id", "window_id", "target_id", "frame_id", "document_id", "params"} {
 		if !forbidden.MatchString(name) {
 			t.Errorf("%s isn't forbidden", name)
 		}
@@ -766,6 +892,10 @@ func TestScopeBrowserBridgeFields(t *testing.T) {
 		for j := range m.Fields().Len() {
 			f := m.Fields().Get(j)
 			check(string(f.Name()))
+			// The client never says which origin something has.
+			if strings.HasSuffix(string(m.Name()), "Action") && strings.Contains(string(f.Name()), "origin") {
+				t.Errorf("%s.%s must not be in the contract", m.Name(), f.Name())
+			}
 			got = append(got, fmt.Sprintf("%s=%d", f.Name(), f.Number()))
 		}
 		if !slices.Equal(got, v.Fields[string(m.Name())]) || m.Messages().Len()+m.Enums().Len() != 0 {

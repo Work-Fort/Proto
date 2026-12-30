@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Contract vectors for proto/workfort/scope/v1/browser_bridge.proto, which has the rules. All IDs and origins are synthetic. `requests` and `responses` don't change on the wire, as ProtoJSON or binary. `terminal` says whether a response ends its request, and `effects` what the client then knows about the page: completed, none (never touched), unknown, or pending for a chunk that doesn't end the picture. `hellos` are accepted or not; `limits` are the ones in force after it. `request_checks` give the error code of a request in session 7, null when Scope queues it. `framing` feeds `reads` to a reader with the protocol's limit for that `frame`: `messages` are what it returns before `error`, and `incomplete` means that the stream ended inside a frame. Splitting the same bytes in any other way gives the same result. `screenshots` apply the chunks of one request; `dropped` ends in an error. `sessions` run steps against Scope: `open` starts a stream, `request` receives a request, `start` runs the next waiting action if none runs, `complete` is the page finishing the running action (with `error` when it failed, and `page_origin` when the page has changed), and `stop`, `close_target` and `disconnect` end the session. `sends` are the responses of a step, without their messages for people. `executed` are the requests that touched the page, in order, and `open` says whether a session is open at the end. `unknown_values` come from a newer peer. `fields` and `enums` are everything in the file; `forbidden_names` match no name in it.",
+  "description": "Contract vectors for proto/workfort/scope/v1/browser_bridge.proto, which has the rules. All IDs and origins are synthetic. `requests` and `responses` don't change on the wire, as ProtoJSON or binary. `terminal` says whether a response ends its request, and `effects` what the client then knows about the page: completed, none (never touched), unknown, or pending for a chunk that doesn't end the picture. `hellos` are accepted or not; `limits` are the ones in force after it. `request_checks` give the error code of a request in session 7, null when Scope queues it. `framing` feeds `reads` to a reader with the protocol's limit for that `frame`: `messages` are what it returns before `error`, and `incomplete` means that the stream ended inside a frame. Splitting the same bytes in any other way gives the same result. `screenshots` apply the chunks of one request; `dropped` ends in an error. `sessions` run steps against Scope: `open` starts a stream, `request` receives a request, `start` runs the next waiting action if none runs, `complete` is the page finishing the running action (with `error` when it failed, and `page_origin` when the page has changed), and `stop`, `close_target` and `disconnect` end the session. In a session, `max_waiting` is Scope's budget for waiting actions, `files` has the origins that each file is approved for, `elements` are the elements in the page's own document and `iframes` the documents in it with their elements. `page_origin` in `complete` and the step `load_iframe` load another document, so the elements of the old one are gone. `set_approvals` replaces what the user approved. The origin \"null\" is opaque, and an empty one couldn't be verified. `sends` are the responses of a step, without their messages for people. `executed` are the requests that touched the page, in order, and `open` says whether a session is open at the end. `screenshot_iframes` say which iframes a screenshot `shows`, or the `code` that refuses it with not_executed; `can_isolate` is whether Scope can leave an iframe out, and `inside` the iframe around another one. `unknown_values` come from a newer peer. `fields` and `enums` are everything in the file; `forbidden_names` match no name in it.",
   "limits": {
     "hello_frame": 16384,
     "request_frame": 262144,
@@ -506,6 +506,21 @@
       "terminal": true,
       "effects": "none",
       "binary_hex": "0a03722d3510077211080a120b466f722070656f706c652e1801"
+    },
+    {
+      "id": "error, queue_full",
+      "body": {
+        "request_id": "r-5",
+        "session_generation": "7",
+        "error": {
+          "code": "BROWSER_ERROR_CODE_QUEUE_FULL",
+          "not_executed": true,
+          "message": "For people."
+        }
+      },
+      "terminal": true,
+      "effects": "none",
+      "binary_hex": "0a03722d3510077211080c120b466f722070656f706c652e1801"
     },
     {
       "id": "error of the session, frame_too_large",
@@ -1748,11 +1763,17 @@
         "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
         "BROWSER_CAPABILITY_WAIT"
       ],
+      "max_waiting": 8,
       "approved_origins": [
         "https://shop.example"
       ],
       "files": {},
       "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
       "steps": [
         {
           "op": "open",
@@ -1830,11 +1851,17 @@
         "BROWSER_CAPABILITY_CLICK",
         "BROWSER_CAPABILITY_WAIT"
       ],
+      "max_waiting": 8,
       "approved_origins": [
         "https://shop.example"
       ],
       "files": {},
       "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
       "steps": [
         {
           "op": "open",
@@ -1907,11 +1934,17 @@
         "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
         "BROWSER_CAPABILITY_WAIT"
       ],
+      "max_waiting": 8,
       "approved_origins": [
         "https://shop.example"
       ],
       "files": {},
       "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
       "steps": [
         {
           "op": "open",
@@ -2007,11 +2040,17 @@
         "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
         "BROWSER_CAPABILITY_WAIT"
       ],
+      "max_waiting": 8,
       "approved_origins": [
         "https://shop.example"
       ],
       "files": {},
       "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
       "steps": [
         {
           "op": "open",
@@ -2111,11 +2150,17 @@
         "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
         "BROWSER_CAPABILITY_WAIT"
       ],
+      "max_waiting": 8,
       "approved_origins": [
         "https://shop.example"
       ],
       "files": {},
       "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
       "steps": [
         {
           "op": "open",
@@ -2188,11 +2233,17 @@
         "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
         "BROWSER_CAPABILITY_WAIT"
       ],
+      "max_waiting": 8,
       "approved_origins": [
         "https://shop.example"
       ],
       "files": {},
       "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
       "steps": [
         {
           "op": "open",
@@ -2264,11 +2315,17 @@
         "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
         "BROWSER_CAPABILITY_WAIT"
       ],
+      "max_waiting": 8,
       "approved_origins": [
         "https://shop.example"
       ],
       "files": {},
       "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
       "steps": [
         {
           "op": "open",
@@ -2355,11 +2412,17 @@
         "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
         "BROWSER_CAPABILITY_WAIT"
       ],
+      "max_waiting": 8,
       "approved_origins": [
         "https://shop.example"
       ],
       "files": {},
       "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
       "steps": [
         {
           "op": "open",
@@ -2421,11 +2484,17 @@
         "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
         "BROWSER_CAPABILITY_WAIT"
       ],
+      "max_waiting": 8,
       "approved_origins": [
         "https://shop.example"
       ],
       "files": {},
       "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
       "steps": [
         {
           "op": "open",
@@ -2509,11 +2578,17 @@
         "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
         "BROWSER_CAPABILITY_WAIT"
       ],
+      "max_waiting": 8,
       "approved_origins": [
         "https://shop.example"
       ],
       "files": {},
       "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
       "steps": [
         {
           "op": "open",
@@ -2581,11 +2656,17 @@
         "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
         "BROWSER_CAPABILITY_WAIT"
       ],
+      "max_waiting": 8,
       "approved_origins": [
         "https://shop.example"
       ],
       "files": {},
       "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
       "steps": [
         {
           "op": "open",
@@ -2658,11 +2739,17 @@
         "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
         "BROWSER_CAPABILITY_WAIT"
       ],
+      "max_waiting": 8,
       "approved_origins": [
         "https://shop.example"
       ],
       "files": {},
       "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
       "steps": [
         {
           "op": "open",
@@ -2779,11 +2866,17 @@
         "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
         "BROWSER_CAPABILITY_WAIT"
       ],
+      "max_waiting": 8,
       "approved_origins": [
         "https://shop.example"
       ],
       "files": {},
       "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
       "steps": [
         {
           "op": "open",
@@ -2851,11 +2944,17 @@
         "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
         "BROWSER_CAPABILITY_WAIT"
       ],
+      "max_waiting": 8,
       "approved_origins": [
         "https://shop.example"
       ],
       "files": {},
       "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
       "steps": [
         {
           "op": "open",
@@ -2971,11 +3070,17 @@
         "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
         "BROWSER_CAPABILITY_WAIT"
       ],
+      "max_waiting": 8,
       "approved_origins": [
         "https://shop.example"
       ],
       "files": {},
       "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
       "steps": [
         {
           "op": "open",
@@ -3010,11 +3115,17 @@
         "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
         "BROWSER_CAPABILITY_WAIT"
       ],
+      "max_waiting": 8,
       "approved_origins": [
         "https://shop.example"
       ],
       "files": {},
       "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
       "steps": [
         {
           "op": "open",
@@ -3077,11 +3188,17 @@
         "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
         "BROWSER_CAPABILITY_WAIT"
       ],
+      "max_waiting": 8,
       "approved_origins": [
         "https://shop.example"
       ],
       "files": {},
       "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
       "steps": [
         {
           "op": "open",
@@ -3203,11 +3320,17 @@
         "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
         "BROWSER_CAPABILITY_WAIT"
       ],
+      "max_waiting": 8,
       "approved_origins": [
         "https://shop.example"
       ],
       "files": {},
       "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
       "steps": [
         {
           "op": "open",
@@ -3282,11 +3405,17 @@
         "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
         "BROWSER_CAPABILITY_WAIT"
       ],
+      "max_waiting": 8,
       "approved_origins": [
         "https://shop.example"
       ],
       "files": {},
       "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
       "steps": [
         {
           "op": "open",
@@ -3348,11 +3477,17 @@
         "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
         "BROWSER_CAPABILITY_WAIT"
       ],
+      "max_waiting": 8,
       "approved_origins": [
         "https://shop.example"
       ],
       "files": {},
       "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
       "steps": [
         {
           "op": "open",
@@ -3393,11 +3528,17 @@
         "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
         "BROWSER_CAPABILITY_WAIT"
       ],
+      "max_waiting": 8,
       "approved_origins": [
         "https://shop.example"
       ],
       "files": {},
       "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
       "steps": [
         {
           "op": "open",
@@ -3450,11 +3591,17 @@
         "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
         "BROWSER_CAPABILITY_WAIT"
       ],
+      "max_waiting": 8,
       "approved_origins": [
         "https://shop.example"
       ],
       "files": {},
       "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
       "steps": [
         {
           "op": "open",
@@ -3488,11 +3635,17 @@
       "capabilities": [
         "BROWSER_CAPABILITY_WAIT"
       ],
+      "max_waiting": 8,
       "approved_origins": [
         "https://shop.example"
       ],
       "files": {},
       "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
       "steps": [
         {
           "op": "open",
@@ -3591,11 +3744,17 @@
         "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
         "BROWSER_CAPABILITY_WAIT"
       ],
+      "max_waiting": 8,
       "approved_origins": [
         "https://shop.example"
       ],
       "files": {},
       "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
       "steps": [
         {
           "op": "open",
@@ -3744,11 +3903,17 @@
         "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
         "BROWSER_CAPABILITY_WAIT"
       ],
+      "max_waiting": 8,
       "approved_origins": [
         "https://shop.example"
       ],
       "files": {},
       "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
       "steps": [
         {
           "op": "open",
@@ -3802,11 +3967,17 @@
         "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
         "BROWSER_CAPABILITY_WAIT"
       ],
+      "max_waiting": 8,
       "approved_origins": [
         "https://shop.example"
       ],
       "files": {},
       "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
       "steps": [
         {
           "op": "open",
@@ -3933,11 +4104,17 @@
         "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
         "BROWSER_CAPABILITY_WAIT"
       ],
+      "max_waiting": 8,
       "approved_origins": [
         "https://shop.example"
       ],
       "files": {},
       "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
       "steps": [
         {
           "op": "open",
@@ -4019,11 +4196,17 @@
         "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
         "BROWSER_CAPABILITY_WAIT"
       ],
+      "max_waiting": 8,
       "approved_origins": [
         "https://shop.example"
       ],
       "files": {},
       "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
       "steps": [
         {
           "op": "open",
@@ -4081,6 +4264,7 @@
         "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
         "BROWSER_CAPABILITY_WAIT"
       ],
+      "max_waiting": 8,
       "approved_origins": [
         "https://shop.example"
       ],
@@ -4093,6 +4277,11 @@
         ]
       },
       "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
       "steps": [
         {
           "op": "open",
@@ -4207,6 +4396,1800 @@
         "d"
       ],
       "open": true
+    },
+    {
+      "id": "a file for the page's origin never goes into an iframe of another origin",
+      "capabilities": [
+        "BROWSER_CAPABILITY_SNAPSHOT",
+        "BROWSER_CAPABILITY_SCREENSHOT",
+        "BROWSER_CAPABILITY_NAVIGATE",
+        "BROWSER_CAPABILITY_CLICK",
+        "BROWSER_CAPABILITY_TYPE",
+        "BROWSER_CAPABILITY_SELECT",
+        "BROWSER_CAPABILITY_SCROLL",
+        "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
+        "BROWSER_CAPABILITY_WAIT"
+      ],
+      "max_waiting": 8,
+      "approved_origins": [
+        "https://shop.example",
+        "https://supplier.example"
+      ],
+      "files": {
+        "bf_shop": [
+          "https://shop.example"
+        ]
+      },
+      "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {
+        "parts": {
+          "origin": "https://supplier.example",
+          "elements": [
+            "e20",
+            "e21"
+          ]
+        }
+      },
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "upload_approved_file": {
+              "element_ref": "e20",
+              "file_id": "bf_shop"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_FILE_ORIGIN_MISMATCH",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "upload_approved_file": {
+              "element_ref": "e9",
+              "file_id": "bf_shop"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "complete",
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "action_ok": {
+                "target_origin": "https://shop.example"
+              }
+            }
+          ]
+        }
+      ],
+      "executed": [
+        "b"
+      ],
+      "open": true
+    },
+    {
+      "id": "a file for the iframe's origin goes into the iframe, not into the page",
+      "capabilities": [
+        "BROWSER_CAPABILITY_SNAPSHOT",
+        "BROWSER_CAPABILITY_SCREENSHOT",
+        "BROWSER_CAPABILITY_NAVIGATE",
+        "BROWSER_CAPABILITY_CLICK",
+        "BROWSER_CAPABILITY_TYPE",
+        "BROWSER_CAPABILITY_SELECT",
+        "BROWSER_CAPABILITY_SCROLL",
+        "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
+        "BROWSER_CAPABILITY_WAIT"
+      ],
+      "max_waiting": 8,
+      "approved_origins": [
+        "https://shop.example",
+        "https://supplier.example"
+      ],
+      "files": {
+        "bf_parts": [
+          "https://supplier.example"
+        ]
+      },
+      "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {
+        "parts": {
+          "origin": "https://supplier.example",
+          "elements": [
+            "e20",
+            "e21"
+          ]
+        }
+      },
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "upload_approved_file": {
+              "element_ref": "e20",
+              "file_id": "bf_parts"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "complete",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "action_ok": {
+                "target_origin": "https://shop.example"
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "upload_approved_file": {
+              "element_ref": "e9",
+              "file_id": "bf_parts"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_FILE_ORIGIN_MISMATCH",
+                "not_executed": true
+              }
+            }
+          ]
+        }
+      ],
+      "executed": [
+        "a"
+      ],
+      "open": true
+    },
+    {
+      "id": "a file approval is no approval to browse the iframe",
+      "capabilities": [
+        "BROWSER_CAPABILITY_SNAPSHOT",
+        "BROWSER_CAPABILITY_SCREENSHOT",
+        "BROWSER_CAPABILITY_NAVIGATE",
+        "BROWSER_CAPABILITY_CLICK",
+        "BROWSER_CAPABILITY_TYPE",
+        "BROWSER_CAPABILITY_SELECT",
+        "BROWSER_CAPABILITY_SCROLL",
+        "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
+        "BROWSER_CAPABILITY_WAIT"
+      ],
+      "max_waiting": 8,
+      "approved_origins": [
+        "https://shop.example"
+      ],
+      "files": {
+        "bf_parts": [
+          "https://supplier.example"
+        ]
+      },
+      "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {
+        "parts": {
+          "origin": "https://supplier.example",
+          "elements": [
+            "e20",
+            "e21"
+          ]
+        }
+      },
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "upload_approved_file": {
+              "element_ref": "e20",
+              "file_id": "bf_parts"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_ORIGIN_APPROVAL_REQUIRED",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "click": {
+              "element_ref": "e21"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_ORIGIN_APPROVAL_REQUIRED",
+                "not_executed": true
+              }
+            }
+          ]
+        }
+      ],
+      "executed": [],
+      "open": true
+    },
+    {
+      "id": "the page around an approved iframe needs approval too",
+      "capabilities": [
+        "BROWSER_CAPABILITY_SNAPSHOT",
+        "BROWSER_CAPABILITY_SCREENSHOT",
+        "BROWSER_CAPABILITY_NAVIGATE",
+        "BROWSER_CAPABILITY_CLICK",
+        "BROWSER_CAPABILITY_TYPE",
+        "BROWSER_CAPABILITY_SELECT",
+        "BROWSER_CAPABILITY_SCROLL",
+        "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
+        "BROWSER_CAPABILITY_WAIT"
+      ],
+      "max_waiting": 8,
+      "approved_origins": [
+        "https://supplier.example"
+      ],
+      "files": {
+        "bf_parts": [
+          "https://supplier.example"
+        ]
+      },
+      "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {
+        "parts": {
+          "origin": "https://supplier.example",
+          "elements": [
+            "e20",
+            "e21"
+          ]
+        }
+      },
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "upload_approved_file": {
+              "element_ref": "e20",
+              "file_id": "bf_parts"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_ORIGIN_APPROVAL_REQUIRED",
+                "not_executed": true
+              }
+            }
+          ]
+        }
+      ],
+      "executed": [],
+      "open": true
+    },
+    {
+      "id": "the iframe loads a document of another origin while the upload waits",
+      "capabilities": [
+        "BROWSER_CAPABILITY_SNAPSHOT",
+        "BROWSER_CAPABILITY_SCREENSHOT",
+        "BROWSER_CAPABILITY_NAVIGATE",
+        "BROWSER_CAPABILITY_CLICK",
+        "BROWSER_CAPABILITY_TYPE",
+        "BROWSER_CAPABILITY_SELECT",
+        "BROWSER_CAPABILITY_SCROLL",
+        "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
+        "BROWSER_CAPABILITY_WAIT"
+      ],
+      "max_waiting": 8,
+      "approved_origins": [
+        "https://shop.example",
+        "https://supplier.example"
+      ],
+      "files": {
+        "bf_both": [
+          "https://shop.example",
+          "https://supplier.example"
+        ]
+      },
+      "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {
+        "parts": {
+          "origin": "https://supplier.example",
+          "elements": [
+            "e20",
+            "e21"
+          ]
+        }
+      },
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "click": {
+              "element_ref": "e12"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "upload_approved_file": {
+              "element_ref": "e20",
+              "file_id": "bf_both"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "load_iframe",
+          "iframe": "parts",
+          "origin": "https://shop.example",
+          "sends": []
+        },
+        {
+          "op": "complete",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "action_ok": {
+                "target_origin": "https://shop.example"
+              }
+            }
+          ]
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_INVALID_REQUEST",
+                "not_executed": true
+              }
+            }
+          ]
+        }
+      ],
+      "executed": [
+        "a"
+      ],
+      "open": true
+    },
+    {
+      "id": "the iframe loads a document of the same origin while the upload waits",
+      "capabilities": [
+        "BROWSER_CAPABILITY_SNAPSHOT",
+        "BROWSER_CAPABILITY_SCREENSHOT",
+        "BROWSER_CAPABILITY_NAVIGATE",
+        "BROWSER_CAPABILITY_CLICK",
+        "BROWSER_CAPABILITY_TYPE",
+        "BROWSER_CAPABILITY_SELECT",
+        "BROWSER_CAPABILITY_SCROLL",
+        "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
+        "BROWSER_CAPABILITY_WAIT"
+      ],
+      "max_waiting": 8,
+      "approved_origins": [
+        "https://shop.example",
+        "https://supplier.example"
+      ],
+      "files": {
+        "bf_both": [
+          "https://shop.example",
+          "https://supplier.example"
+        ]
+      },
+      "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {
+        "parts": {
+          "origin": "https://supplier.example",
+          "elements": [
+            "e20",
+            "e21"
+          ]
+        }
+      },
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "click": {
+              "element_ref": "e12"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "upload_approved_file": {
+              "element_ref": "e20",
+              "file_id": "bf_both"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "load_iframe",
+          "iframe": "parts",
+          "origin": "https://supplier.example",
+          "sends": []
+        },
+        {
+          "op": "complete",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "action_ok": {
+                "target_origin": "https://shop.example"
+              }
+            }
+          ]
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_INVALID_REQUEST",
+                "not_executed": true
+              }
+            }
+          ]
+        }
+      ],
+      "executed": [
+        "a"
+      ],
+      "open": true
+    },
+    {
+      "id": "the page loads another document while the uploads wait",
+      "capabilities": [
+        "BROWSER_CAPABILITY_SNAPSHOT",
+        "BROWSER_CAPABILITY_SCREENSHOT",
+        "BROWSER_CAPABILITY_NAVIGATE",
+        "BROWSER_CAPABILITY_CLICK",
+        "BROWSER_CAPABILITY_TYPE",
+        "BROWSER_CAPABILITY_SELECT",
+        "BROWSER_CAPABILITY_SCROLL",
+        "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
+        "BROWSER_CAPABILITY_WAIT"
+      ],
+      "max_waiting": 8,
+      "approved_origins": [
+        "https://shop.example",
+        "https://supplier.example"
+      ],
+      "files": {
+        "bf_both": [
+          "https://shop.example",
+          "https://supplier.example"
+        ]
+      },
+      "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {
+        "parts": {
+          "origin": "https://supplier.example",
+          "elements": [
+            "e20",
+            "e21"
+          ]
+        }
+      },
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "click": {
+              "element_ref": "e12"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "upload_approved_file": {
+              "element_ref": "e9",
+              "file_id": "bf_both"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "c",
+            "session_generation": "7",
+            "upload_approved_file": {
+              "element_ref": "e20",
+              "file_id": "bf_both"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "complete",
+          "page_origin": "https://supplier.example",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "action_ok": {
+                "target_origin": "https://supplier.example"
+              }
+            }
+          ]
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_INVALID_REQUEST",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "c",
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_INVALID_REQUEST",
+                "not_executed": true
+              }
+            }
+          ]
+        }
+      ],
+      "executed": [
+        "a"
+      ],
+      "open": true
+    },
+    {
+      "id": "approvals end while the uploads wait",
+      "capabilities": [
+        "BROWSER_CAPABILITY_SNAPSHOT",
+        "BROWSER_CAPABILITY_SCREENSHOT",
+        "BROWSER_CAPABILITY_NAVIGATE",
+        "BROWSER_CAPABILITY_CLICK",
+        "BROWSER_CAPABILITY_TYPE",
+        "BROWSER_CAPABILITY_SELECT",
+        "BROWSER_CAPABILITY_SCROLL",
+        "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
+        "BROWSER_CAPABILITY_WAIT"
+      ],
+      "max_waiting": 8,
+      "approved_origins": [
+        "https://shop.example",
+        "https://supplier.example"
+      ],
+      "files": {
+        "bf_parts": [
+          "https://supplier.example"
+        ]
+      },
+      "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {
+        "parts": {
+          "origin": "https://supplier.example",
+          "elements": [
+            "e20",
+            "e21"
+          ]
+        }
+      },
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "click": {
+              "element_ref": "e12"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "upload_approved_file": {
+              "element_ref": "e20",
+              "file_id": "bf_parts"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "c",
+            "session_generation": "7",
+            "upload_approved_file": {
+              "element_ref": "e20",
+              "file_id": "bf_parts"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "d",
+            "session_generation": "7",
+            "upload_approved_file": {
+              "element_ref": "e20",
+              "file_id": "bf_parts"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "set_approvals",
+          "approved_origins": [
+            "https://shop.example"
+          ],
+          "files": {
+            "bf_parts": [
+              "https://supplier.example"
+            ]
+          },
+          "sends": []
+        },
+        {
+          "op": "complete",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "action_ok": {
+                "target_origin": "https://shop.example"
+              }
+            }
+          ]
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_ORIGIN_APPROVAL_REQUIRED",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "set_approvals",
+          "approved_origins": [
+            "https://shop.example",
+            "https://supplier.example"
+          ],
+          "files": {},
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "c",
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_FILE_NOT_APPROVED",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "set_approvals",
+          "approved_origins": [
+            "https://shop.example",
+            "https://supplier.example"
+          ],
+          "files": {
+            "bf_parts": [
+              "https://shop.example"
+            ]
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "d",
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_FILE_ORIGIN_MISMATCH",
+                "not_executed": true
+              }
+            }
+          ]
+        }
+      ],
+      "executed": [
+        "a"
+      ],
+      "open": true
+    },
+    {
+      "id": "opaque and unverified origins can't be approved",
+      "capabilities": [
+        "BROWSER_CAPABILITY_SNAPSHOT",
+        "BROWSER_CAPABILITY_SCREENSHOT",
+        "BROWSER_CAPABILITY_NAVIGATE",
+        "BROWSER_CAPABILITY_CLICK",
+        "BROWSER_CAPABILITY_TYPE",
+        "BROWSER_CAPABILITY_SELECT",
+        "BROWSER_CAPABILITY_SCROLL",
+        "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
+        "BROWSER_CAPABILITY_WAIT"
+      ],
+      "max_waiting": 8,
+      "approved_origins": [
+        "https://shop.example",
+        "null",
+        ""
+      ],
+      "files": {
+        "bf_any": [
+          "https://shop.example",
+          "null",
+          ""
+        ]
+      },
+      "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {
+        "sandboxed": {
+          "origin": "null",
+          "elements": [
+            "e30"
+          ]
+        },
+        "unverified": {
+          "origin": "",
+          "elements": [
+            "e31"
+          ]
+        }
+      },
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "upload_approved_file": {
+              "element_ref": "e30",
+              "file_id": "bf_any"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_ORIGIN_APPROVAL_REQUIRED",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "upload_approved_file": {
+              "element_ref": "e31",
+              "file_id": "bf_any"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_ORIGIN_APPROVAL_REQUIRED",
+                "not_executed": true
+              }
+            }
+          ]
+        }
+      ],
+      "executed": [],
+      "open": true
+    },
+    {
+      "id": "an element that was never there",
+      "capabilities": [
+        "BROWSER_CAPABILITY_SNAPSHOT",
+        "BROWSER_CAPABILITY_SCREENSHOT",
+        "BROWSER_CAPABILITY_NAVIGATE",
+        "BROWSER_CAPABILITY_CLICK",
+        "BROWSER_CAPABILITY_TYPE",
+        "BROWSER_CAPABILITY_SELECT",
+        "BROWSER_CAPABILITY_SCROLL",
+        "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
+        "BROWSER_CAPABILITY_WAIT"
+      ],
+      "max_waiting": 8,
+      "approved_origins": [
+        "https://shop.example",
+        "https://supplier.example"
+      ],
+      "files": {
+        "bf_shop": [
+          "https://shop.example"
+        ]
+      },
+      "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {
+        "parts": {
+          "origin": "https://supplier.example",
+          "elements": [
+            "e20",
+            "e21"
+          ]
+        }
+      },
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "upload_approved_file": {
+              "element_ref": "e99",
+              "file_id": "bf_shop"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_INVALID_REQUEST",
+                "not_executed": true
+              }
+            }
+          ]
+        }
+      ],
+      "executed": [],
+      "open": true
+    },
+    {
+      "id": "queue full: only the new action is refused, and cancel makes room",
+      "capabilities": [
+        "BROWSER_CAPABILITY_SNAPSHOT",
+        "BROWSER_CAPABILITY_SCREENSHOT",
+        "BROWSER_CAPABILITY_NAVIGATE",
+        "BROWSER_CAPABILITY_CLICK",
+        "BROWSER_CAPABILITY_TYPE",
+        "BROWSER_CAPABILITY_SELECT",
+        "BROWSER_CAPABILITY_SCROLL",
+        "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
+        "BROWSER_CAPABILITY_WAIT"
+      ],
+      "max_waiting": 1,
+      "approved_origins": [
+        "https://shop.example",
+        "https://supplier.example"
+      ],
+      "files": {},
+      "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "wait": {
+              "duration_ms": 600000
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "click": {
+              "element_ref": "e12"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "c",
+            "session_generation": "7",
+            "click": {
+              "element_ref": "e12"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "c",
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_QUEUE_FULL",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "d",
+            "session_generation": "7",
+            "get_capabilities": {}
+          },
+          "sends": [
+            {
+              "request_id": "d",
+              "session_generation": "7",
+              "capabilities": {
+                "capabilities": [
+                  "BROWSER_CAPABILITY_SNAPSHOT",
+                  "BROWSER_CAPABILITY_SCREENSHOT",
+                  "BROWSER_CAPABILITY_NAVIGATE",
+                  "BROWSER_CAPABILITY_CLICK",
+                  "BROWSER_CAPABILITY_TYPE",
+                  "BROWSER_CAPABILITY_SELECT",
+                  "BROWSER_CAPABILITY_SCROLL",
+                  "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
+                  "BROWSER_CAPABILITY_WAIT"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "e",
+            "session_generation": "7",
+            "cancel": {
+              "target_request_id": "b"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_CANCELLED",
+                "not_executed": true
+              }
+            },
+            {
+              "request_id": "e",
+              "session_generation": "7",
+              "cancel_result": {
+                "target_request_id": "b",
+                "outcome": "BROWSER_CANCEL_OUTCOME_CANCELLED_BEFORE_EXECUTION"
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "f",
+            "session_generation": "7",
+            "cancel": {
+              "target_request_id": "c"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "f",
+              "session_generation": "7",
+              "cancel_result": {
+                "target_request_id": "c",
+                "outcome": "BROWSER_CANCEL_OUTCOME_ALREADY_COMPLETED"
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "g",
+            "session_generation": "7",
+            "click": {
+              "element_ref": "e12"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "complete",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "action_ok": {
+                "target_origin": "https://shop.example"
+              }
+            }
+          ]
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "complete",
+          "sends": [
+            {
+              "request_id": "g",
+              "session_generation": "7",
+              "action_ok": {
+                "target_origin": "https://shop.example"
+              }
+            }
+          ]
+        }
+      ],
+      "executed": [
+        "a",
+        "g"
+      ],
+      "open": true
+    },
+    {
+      "id": "queue full: the accepted actions run",
+      "capabilities": [
+        "BROWSER_CAPABILITY_SNAPSHOT",
+        "BROWSER_CAPABILITY_SCREENSHOT",
+        "BROWSER_CAPABILITY_NAVIGATE",
+        "BROWSER_CAPABILITY_CLICK",
+        "BROWSER_CAPABILITY_TYPE",
+        "BROWSER_CAPABILITY_SELECT",
+        "BROWSER_CAPABILITY_SCROLL",
+        "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
+        "BROWSER_CAPABILITY_WAIT"
+      ],
+      "max_waiting": 1,
+      "approved_origins": [
+        "https://shop.example",
+        "https://supplier.example"
+      ],
+      "files": {},
+      "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "wait": {
+              "duration_ms": 600000
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "click": {
+              "element_ref": "e12"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "c",
+            "session_generation": "7",
+            "click": {
+              "element_ref": "e12"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "c",
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_QUEUE_FULL",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "complete",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "action_ok": {
+                "target_origin": "https://shop.example"
+              }
+            }
+          ]
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "complete",
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "action_ok": {
+                "target_origin": "https://shop.example"
+              }
+            }
+          ]
+        },
+        {
+          "op": "start",
+          "sends": []
+        }
+      ],
+      "executed": [
+        "a",
+        "b"
+      ],
+      "open": true
+    },
+    {
+      "id": "queue full: cancel the running action",
+      "capabilities": [
+        "BROWSER_CAPABILITY_SNAPSHOT",
+        "BROWSER_CAPABILITY_SCREENSHOT",
+        "BROWSER_CAPABILITY_NAVIGATE",
+        "BROWSER_CAPABILITY_CLICK",
+        "BROWSER_CAPABILITY_TYPE",
+        "BROWSER_CAPABILITY_SELECT",
+        "BROWSER_CAPABILITY_SCROLL",
+        "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
+        "BROWSER_CAPABILITY_WAIT"
+      ],
+      "max_waiting": 1,
+      "approved_origins": [
+        "https://shop.example",
+        "https://supplier.example"
+      ],
+      "files": {},
+      "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "wait": {
+              "duration_ms": 600000
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "click": {
+              "element_ref": "e12"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "c",
+            "session_generation": "7",
+            "click": {
+              "element_ref": "e12"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "c",
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_QUEUE_FULL",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "d",
+            "session_generation": "7",
+            "cancel": {
+              "target_request_id": "a"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_CANCELLED"
+              }
+            },
+            {
+              "request_id": "d",
+              "session_generation": "7",
+              "cancel_result": {
+                "target_request_id": "a",
+                "outcome": "BROWSER_CANCEL_OUTCOME_CANCELLED_IN_FLIGHT"
+              }
+            }
+          ]
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "complete",
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "action_ok": {
+                "target_origin": "https://shop.example"
+              }
+            }
+          ]
+        }
+      ],
+      "executed": [
+        "a",
+        "b"
+      ],
+      "open": true
+    },
+    {
+      "id": "queue full: stop",
+      "capabilities": [
+        "BROWSER_CAPABILITY_SNAPSHOT",
+        "BROWSER_CAPABILITY_SCREENSHOT",
+        "BROWSER_CAPABILITY_NAVIGATE",
+        "BROWSER_CAPABILITY_CLICK",
+        "BROWSER_CAPABILITY_TYPE",
+        "BROWSER_CAPABILITY_SELECT",
+        "BROWSER_CAPABILITY_SCROLL",
+        "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
+        "BROWSER_CAPABILITY_WAIT"
+      ],
+      "max_waiting": 1,
+      "approved_origins": [
+        "https://shop.example",
+        "https://supplier.example"
+      ],
+      "files": {},
+      "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "wait": {
+              "duration_ms": 600000
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "click": {
+              "element_ref": "e12"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "c",
+            "session_generation": "7",
+            "click": {
+              "element_ref": "e12"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "c",
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_QUEUE_FULL",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "stop",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_CANCELLED"
+              }
+            },
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_CANCELLED",
+                "not_executed": true
+              }
+            },
+            {
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_CANCELLED"
+              }
+            }
+          ]
+        }
+      ],
+      "executed": [
+        "a"
+      ],
+      "open": false
+    }
+  ],
+  "screenshot_iframes": [
+    {
+      "id": "approved iframes are shown",
+      "page_origin": "https://shop.example",
+      "approved_origins": [
+        "https://shop.example",
+        "https://supplier.example"
+      ],
+      "can_isolate": true,
+      "iframes": [
+        {
+          "id": "parts",
+          "origin": "https://supplier.example"
+        }
+      ],
+      "shows": [
+        "parts"
+      ],
+      "code": null
+    },
+    {
+      "id": "nothing to leave out",
+      "page_origin": "https://shop.example",
+      "approved_origins": [
+        "https://shop.example",
+        "https://supplier.example"
+      ],
+      "can_isolate": false,
+      "iframes": [
+        {
+          "id": "parts",
+          "origin": "https://supplier.example"
+        }
+      ],
+      "shows": [
+        "parts"
+      ],
+      "code": null
+    },
+    {
+      "id": "an iframe that isn't approved is left out",
+      "page_origin": "https://shop.example",
+      "approved_origins": [
+        "https://shop.example",
+        "https://supplier.example"
+      ],
+      "can_isolate": true,
+      "iframes": [
+        {
+          "id": "parts",
+          "origin": "https://supplier.example"
+        },
+        {
+          "id": "ad",
+          "origin": "https://pay.example"
+        }
+      ],
+      "shows": [
+        "parts"
+      ],
+      "code": null
+    },
+    {
+      "id": "refused when it can't be left out",
+      "page_origin": "https://shop.example",
+      "approved_origins": [
+        "https://shop.example",
+        "https://supplier.example"
+      ],
+      "can_isolate": false,
+      "iframes": [
+        {
+          "id": "parts",
+          "origin": "https://supplier.example"
+        },
+        {
+          "id": "ad",
+          "origin": "https://pay.example"
+        }
+      ],
+      "shows": [],
+      "code": "BROWSER_ERROR_CODE_ORIGIN_APPROVAL_REQUIRED"
+    },
+    {
+      "id": "opaque and unverified origins are left out",
+      "page_origin": "https://shop.example",
+      "approved_origins": [
+        "https://shop.example",
+        "https://supplier.example"
+      ],
+      "can_isolate": true,
+      "iframes": [
+        {
+          "id": "sandboxed",
+          "origin": "null"
+        },
+        {
+          "id": "unverified",
+          "origin": ""
+        }
+      ],
+      "shows": [],
+      "code": null
+    },
+    {
+      "id": "an opaque origin that can't be left out",
+      "page_origin": "https://shop.example",
+      "approved_origins": [
+        "https://shop.example",
+        "https://supplier.example"
+      ],
+      "can_isolate": false,
+      "iframes": [
+        {
+          "id": "sandboxed",
+          "origin": "null"
+        }
+      ],
+      "shows": [],
+      "code": "BROWSER_ERROR_CODE_ORIGIN_APPROVAL_REQUIRED"
+    },
+    {
+      "id": "an approved iframe inside one that isn't",
+      "page_origin": "https://shop.example",
+      "approved_origins": [
+        "https://shop.example",
+        "https://supplier.example"
+      ],
+      "can_isolate": true,
+      "iframes": [
+        {
+          "id": "ad",
+          "origin": "https://pay.example"
+        },
+        {
+          "id": "parts",
+          "origin": "https://supplier.example",
+          "inside": "ad"
+        }
+      ],
+      "shows": [],
+      "code": null
+    },
+    {
+      "id": "an iframe that isn't approved inside an approved one",
+      "page_origin": "https://shop.example",
+      "approved_origins": [
+        "https://shop.example",
+        "https://supplier.example"
+      ],
+      "can_isolate": true,
+      "iframes": [
+        {
+          "id": "parts",
+          "origin": "https://supplier.example"
+        },
+        {
+          "id": "ad",
+          "origin": "https://pay.example",
+          "inside": "parts"
+        }
+      ],
+      "shows": [
+        "parts"
+      ],
+      "code": null
     }
   ],
   "unknown_values": [
@@ -4464,8 +6447,9 @@
       "BROWSER_ERROR_CODE_CAPABILITY_DENIED=8",
       "BROWSER_ERROR_CODE_TIMEOUT=9",
       "BROWSER_ERROR_CODE_INVALID_REQUEST=10",
-      "BROWSER_ERROR_CODE_FRAME_TOO_LARGE=11"
+      "BROWSER_ERROR_CODE_FRAME_TOO_LARGE=11",
+      "BROWSER_ERROR_CODE_QUEUE_FULL=12"
     ]
   },
-  "forbidden_names": "(^|_)(cdp|devtools|debugger|command|method|params|script|javascript|expression|path|paths|filename|file_name|directory|tab|tab_id|window|window_id|target|target_id|context_id|frame_id)($|_id$)"
+  "forbidden_names": "(^|_)(cdp|devtools|debugger|command|method|params|script|javascript|expression|path|paths|filename|file_name|directory|tab|tab_id|window|window_id|target|target_id|context_id|frame|iframe|document)($|_id$)"
 }

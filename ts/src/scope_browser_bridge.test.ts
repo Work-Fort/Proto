@@ -4,12 +4,28 @@ import { describe, expect, it } from "vitest";
 
 import * as proto from "./index.js";
 
+/** What an iframe has loaded. */
+interface Document {
+  origin: string;
+  elements: string[];
+}
+
+interface Iframe {
+  id: string;
+  origin: string;
+  inside?: string;
+}
+
 interface Step {
   op: string;
   session_generation?: string;
   request?: JsonValue;
   error?: string;
   page_origin?: string;
+  iframe?: string;
+  origin?: string;
+  approved_origins?: string[];
+  files?: Record<string, string[]>;
   sends: JsonValue[];
 }
 
@@ -42,10 +58,22 @@ const vectors = JSON.parse(
     capabilities: string[];
     approved_origins: string[];
     files: Record<string, string[]>;
+    max_waiting: number;
     page_origin: string;
+    elements: string[];
+    iframes: Record<string, Document>;
     steps: Step[];
     executed: string[];
     open: boolean;
+  }[];
+  screenshot_iframes: {
+    id: string;
+    page_origin: string;
+    approved_origins: string[];
+    can_isolate: boolean;
+    iframes: Iframe[];
+    shows: string[];
+    code: string | null;
   }[];
   unknown_values: {
     id: string;
@@ -342,6 +370,23 @@ const capabilityOf: Partial<Record<string, proto.BrowserCapability>> = {
   wait: BrowserCapability.WAIT,
 };
 
+/** Whether the user approved an origin. Opaque and unverified ones never are. */
+const isApproved = (approved: string[], origin: string | undefined): origin is string =>
+  origin !== undefined && originOf(origin) === origin && approved.includes(origin);
+
+function elementRefOf({ action }: Request): string {
+  switch (action.case) {
+    case "click":
+    case "type":
+    case "select":
+    case "scroll":
+    case "uploadApprovedFile":
+      return action.value.elementRef;
+    default:
+      return "";
+  }
+}
+
 type Request = proto.BrowserBridgeRequest;
 type Result = proto.BrowserBridgeResponse["result"];
 
@@ -355,15 +400,33 @@ class ScopeSession {
   private ids = new Map<string, "action" | "ended" | "immediate">();
   private waiting: Request[] = [];
   private running: Request | undefined;
+  private elements: string[] = [];
+  private iframes = new Map<string, Document>();
 
   constructor(
     private readonly capabilities: proto.BrowserCapability[],
-    private readonly approved: string[],
-    private readonly files: Record<string, string[]>,
+    private readonly maxWaiting: number,
+    private approved: string[],
+    private files: Record<string, string[]>,
     private page: string,
-  ) {}
+  ) {
+    expect(maxWaiting).toBeGreaterThan(0);
+  }
 
-  connect(generation: bigint): void {
+  setApprovals(approved: string[], files: Record<string, string[]>): void {
+    this.approved = approved;
+    this.files = files;
+  }
+
+  /** Another document: the elements of the old one are gone. */
+  loadIframe(name: string, origin: string): void {
+    expect(this.iframes.has(name)).toBe(true);
+    this.iframes.set(name, { origin, elements: [] });
+  }
+
+  connect(generation: bigint, elements: string[], iframes: Record<string, Document>): void {
+    this.elements = elements;
+    this.iframes = new Map(Object.entries(iframes));
     expect(generation > this.generation).toBe(true);
     this.open = true;
     this.generation = generation;
@@ -412,6 +475,8 @@ class ScopeSession {
       const outcome = this.cancel(targetRequestId);
       const value = create(proto.BrowserCancelResultSchema, { targetRequestId, outcome });
       this.send(id, { case: "cancelResult", value });
+    } else if (this.waiting.length >= this.maxWaiting) {
+      this.fail(id, BrowserErrorCode.QUEUE_FULL, true);
     } else {
       this.waiting.push(r);
     }
@@ -427,11 +492,25 @@ class ScopeSession {
     return inFlight ? BrowserCancelOutcome.CANCELLED_IN_FLIGHT : BrowserCancelOutcome.CANCELLED_BEFORE_EXECUTION;
   }
 
-  private refusal({ action }: Request): proto.BrowserErrorCode | undefined {
+  /** Origin of the document that has the element now. */
+  private originOfElement(ref: string): string | undefined {
+    if (this.elements.includes(ref)) return this.page;
+    return [...this.iframes.values()].find((d) => d.elements.includes(ref))?.origin;
+  }
+
+  /** What Scope checks right before an action touches the page. */
+  private refusal(r: Request): proto.BrowserErrorCode | undefined {
+    const { action } = r;
     const needed = capabilityOf[action.case ?? ""];
     if (needed === undefined || !this.capabilities.includes(needed)) return BrowserErrorCode.CAPABILITY_DENIED;
-    const origin = action.case === "navigate" ? originOf(action.value.url) : this.page;
-    if (origin === undefined || !this.approved.includes(origin)) return BrowserErrorCode.ORIGIN_APPROVAL_REQUIRED;
+    let origin = action.case === "navigate" ? originOf(action.value.url) : this.page;
+    if (!isApproved(this.approved, origin)) return BrowserErrorCode.ORIGIN_APPROVAL_REQUIRED;
+    const ref = elementRefOf(r);
+    if (ref !== "") {
+      origin = this.originOfElement(ref);
+      if (origin === undefined) return BrowserErrorCode.INVALID_REQUEST;
+      if (!isApproved(this.approved, origin)) return BrowserErrorCode.ORIGIN_APPROVAL_REQUIRED;
+    }
     if (action.case !== "uploadApprovedFile") return undefined;
     const origins = this.files[action.value.fileId];
     if (!origins) return BrowserErrorCode.FILE_NOT_APPROVED;
@@ -452,7 +531,11 @@ class ScopeSession {
   }
 
   complete(error: proto.BrowserErrorCode | undefined, page: string | undefined): void {
-    this.page = page ?? this.page;
+    if (page !== undefined) {
+      this.page = page;
+      this.elements = [];
+      this.iframes.clear();
+    }
     if (!this.running) return;
     const id = this.running.requestId;
     this.running = undefined;
@@ -469,13 +552,13 @@ class ScopeSession {
 describe("browser bridge sessions", () => {
   it.each(vectors.sessions)("$id", (c) => {
     const { capabilities } = fromJson(proto.BrowserCapabilitiesSchema, { capabilities: c.capabilities });
-    const scope = new ScopeSession(capabilities, c.approved_origins, c.files, c.page_origin);
+    const scope = new ScopeSession(capabilities, c.max_waiting, c.approved_origins, c.files, c.page_origin);
     const terminal: string[] = [];
     for (const step of c.steps) {
       scope.sent = [];
       switch (step.op) {
         case "open":
-          scope.connect(BigInt(step.session_generation ?? 0));
+          scope.connect(BigInt(step.session_generation ?? 0), c.elements, c.iframes);
           break;
         case "request":
           scope.request(fromJson(requestSchema, step.request ?? null));
@@ -485,6 +568,12 @@ describe("browser bridge sessions", () => {
           break;
         case "complete":
           scope.complete(codeOf(step.error), step.page_origin);
+          break;
+        case "load_iframe":
+          scope.loadIframe(step.iframe ?? "", step.origin ?? "");
+          break;
+        case "set_approvals":
+          scope.setApprovals(step.approved_origins ?? [], step.files ?? {});
           break;
         case "stop":
           scope.end(BrowserErrorCode.CANCELLED, true);
@@ -507,6 +596,25 @@ describe("browser bridge sessions", () => {
   });
 });
 
+/** The iframes in a screenshot, or why there is none. An iframe comes after the one around it. */
+function screenshotShows(page: string, approved: string[], iframes: Iframe[], canIsolate: boolean) {
+  const refused = { shows: [], code: BrowserErrorCode.ORIGIN_APPROVAL_REQUIRED };
+  if (!isApproved(approved, page)) return refused;
+  const shows: string[] = [];
+  for (const { id, origin, inside } of iframes) {
+    if (isApproved(approved, origin) && (inside === undefined || shows.includes(inside))) shows.push(id);
+    else if (!canIsolate) return refused;
+  }
+  return { shows, code: undefined };
+}
+
+describe("iframes in browser bridge screenshots", () => {
+  it.each(vectors.screenshot_iframes)("$id", (c) => {
+    const got = screenshotShows(c.page_origin, c.approved_origins, c.iframes, c.can_isolate);
+    expect(got).toEqual({ shows: c.shows, code: codeOf(c.code) });
+  });
+});
+
 // No debugger command, path of the user's machine or other tab gets in unnoticed.
 it("has only the known names in browser_bridge.proto", () => {
   const file = proto.file_workfort_scope_v1_browser_bridge;
@@ -525,4 +633,7 @@ it("has only the known names in browser_bridge.proto", () => {
     ...file.enums.flatMap((e) => e.values.map((v) => v.name.toLowerCase())),
   ];
   expect(names.filter((n) => forbidden.test(n))).toEqual([]);
+  // The client never says which origin something has.
+  const actions = file.messages.filter((m) => m.name.endsWith("Action"));
+  expect(actions.flatMap((m) => m.fields.map((f) => f.name)).filter((n) => n.includes("origin"))).toEqual([]);
 });

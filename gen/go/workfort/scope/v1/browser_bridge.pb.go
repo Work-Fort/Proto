@@ -216,15 +216,17 @@ const (
 	BrowserErrorCode_BROWSER_ERROR_CODE_UNSPECIFIED BrowserErrorCode = 0
 	// The request has another generation than this session.
 	BrowserErrorCode_BROWSER_ERROR_CODE_STALE_SESSION_GENERATION BrowserErrorCode = 1
-	// The page has an origin that the user didn't approve, or `navigate` goes to
-	// one. Only the user can approve it, in Scope.
+	// The page or the document with the element has an origin that isn't approved,
+	// `navigate` goes to one, or a screenshot can't leave one out. Only the user can
+	// approve an origin, in Scope, and nobody an opaque one.
 	BrowserErrorCode_BROWSER_ERROR_CODE_ORIGIN_APPROVAL_REQUIRED BrowserErrorCode = 2
 	// The action tried to open another tab or window. Scope blocked that, and the
 	// session stays on its tab.
 	BrowserErrorCode_BROWSER_ERROR_CODE_POPUP_BLOCKED BrowserErrorCode = 3
 	// The user didn't approve this file.
 	BrowserErrorCode_BROWSER_ERROR_CODE_FILE_NOT_APPROVED BrowserErrorCode = 4
-	// The user approved this file, but not for the origin of the page.
+	// The user approved this file, but not for the origin of the document that has the
+	// file field.
 	BrowserErrorCode_BROWSER_ERROR_CODE_FILE_ORIGIN_MISMATCH BrowserErrorCode = 5
 	// Ended by `cancel` or by the user's Stop.
 	BrowserErrorCode_BROWSER_ERROR_CODE_CANCELLED BrowserErrorCode = 6
@@ -238,6 +240,9 @@ const (
 	BrowserErrorCode_BROWSER_ERROR_CODE_INVALID_REQUEST BrowserErrorCode = 10
 	// A frame was over the limit.
 	BrowserErrorCode_BROWSER_ERROR_CODE_FRAME_TOO_LARGE BrowserErrorCode = 11
+	// Too many actions wait already. Always with not_executed. Only this request
+	// ended. Its request_id is used: a later attempt is a new request.
+	BrowserErrorCode_BROWSER_ERROR_CODE_QUEUE_FULL BrowserErrorCode = 12
 )
 
 // Enum value maps for BrowserErrorCode.
@@ -255,6 +260,7 @@ var (
 		9:  "BROWSER_ERROR_CODE_TIMEOUT",
 		10: "BROWSER_ERROR_CODE_INVALID_REQUEST",
 		11: "BROWSER_ERROR_CODE_FRAME_TOO_LARGE",
+		12: "BROWSER_ERROR_CODE_QUEUE_FULL",
 	}
 	BrowserErrorCode_value = map[string]int32{
 		"BROWSER_ERROR_CODE_UNSPECIFIED":              0,
@@ -269,6 +275,7 @@ var (
 		"BROWSER_ERROR_CODE_TIMEOUT":                  9,
 		"BROWSER_ERROR_CODE_INVALID_REQUEST":          10,
 		"BROWSER_ERROR_CODE_FRAME_TOO_LARGE":          11,
+		"BROWSER_ERROR_CODE_QUEUE_FULL":               12,
 	}
 )
 
@@ -779,6 +786,11 @@ func (*BrowserSnapshotAction) Descriptor() ([]byte, []int) {
 // BrowserScreenshotAction takes a picture of the visible part of the page, never
 // of the browser's own interface or of the desktop. Scope scales the picture down
 // until it is within all three bounds. Answer: `screenshot`, in one or more chunks.
+//
+// The picture never shows an iframe whose origin isn't approved, or anything inside
+// that iframe. Scope leaves it out, for example by covering its area. When Scope
+// can't be sure of that for this very picture, it takes none and refuses with
+// BROWSER_ERROR_CODE_ORIGIN_APPROVAL_REQUIRED.
 type BrowserScreenshotAction struct {
 	state  protoimpl.MessageState `protogen:"open.v1"`
 	Format BrowserImageFormat     `protobuf:"varint,1,opt,name=format,proto3,enum=workfort.scope.v1.BrowserImageFormat" json:"format,omitempty"`
@@ -1141,7 +1153,18 @@ func (x *BrowserScrollAction) GetDeltaY() int32 {
 }
 
 // BrowserUploadApprovedFileAction puts a file that the user approved into a file
-// field of the page. Answer: `action_ok`.
+// field. Answer: `action_ok`.
+//
+// The approval of a file names the origins that may get it. What counts is the
+// document that the field is in, not the page around it: a file approved only for a
+// shop never goes into another company's iframe on the page of that shop, even when
+// the user approved both origins for browsing.
+//
+// Right before it attaches the file, Scope checks again that the element is still in
+// the same document, that the origins of the page and of that document are approved,
+// and that the file is approved for the origin of that document. Nothing can come
+// between these checks and attaching: if the document is replaced, the file isn't
+// attached. A refusal never touches the page.
 type BrowserUploadApprovedFileAction struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// BrowserSnapshotNode.element_ref of the file field. Required.
@@ -1149,7 +1172,8 @@ type BrowserUploadApprovedFileAction struct {
 	// Scope's opaque ID of the approved file. Never a path or a file name, and
 	// nothing is read from it. Required. An ID that Scope doesn't know, or whose
 	// approval has ended, is BROWSER_ERROR_CODE_FILE_NOT_APPROVED. A file approved
-	// for other origins than the page's is BROWSER_ERROR_CODE_FILE_ORIGIN_MISMATCH.
+	// only for other origins than that of the document with the field is
+	// BROWSER_ERROR_CODE_FILE_ORIGIN_MISMATCH.
 	FileId        string `protobuf:"bytes,2,opt,name=file_id,json=fileId,proto3" json:"file_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1279,7 +1303,8 @@ type BrowserWaitAction_DurationMs struct {
 }
 
 type BrowserWaitAction_VisibleText struct {
-	// The page shows this text. Not empty.
+	// The page shows this text. Not empty. Text in an iframe whose origin isn't
+	// approved doesn't count.
 	VisibleText string `protobuf:"bytes,2,opt,name=visible_text,json=visibleText,proto3,oneof"`
 }
 
@@ -1511,8 +1536,8 @@ type BrowserSnapshot struct {
 	TargetOrigin string `protobuf:"bytes,1,opt,name=target_origin,json=targetOrigin,proto3" json:"target_origin,omitempty"`
 	// Title of the page.
 	Title string `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
-	// Parents before their children, otherwise in the order of the page. Frames of
-	// an origin that isn't approved have no nodes here.
+	// Parents before their children, otherwise in the order of the page. Iframes
+	// whose origin isn't approved have no nodes here.
 	Nodes []*BrowserSnapshotNode `protobuf:"bytes,3,rep,name=nodes,proto3" json:"nodes,omitempty"`
 	// Nodes were left out at the end, because the answer has to fit in one frame.
 	Truncated     bool `protobuf:"varint,4,opt,name=truncated,proto3" json:"truncated,omitempty"`
@@ -1581,9 +1606,12 @@ func (x *BrowserSnapshot) GetTruncated() bool {
 // BrowserSnapshotNode is one element.
 type BrowserSnapshotNode struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Opaque ID for the actions, made by Scope and unique in the session. An action
-	// on an element that is gone is refused with BROWSER_ERROR_CODE_INVALID_REQUEST
-	// and never goes to another element.
+	// Opaque ID for the actions, made by Scope and unique in the session. Scope binds
+	// it to this element in this document of this page or iframe. The element is gone
+	// when it is removed, and when its page or iframe loads another document, also
+	// from the same origin or while the action waits. An action on an element that is
+	// gone is refused with BROWSER_ERROR_CODE_INVALID_REQUEST and never goes to
+	// another element.
 	ElementRef string `protobuf:"bytes,1,opt,name=element_ref,json=elementRef,proto3" json:"element_ref,omitempty"`
 	// element_ref of the parent. Empty: at the top.
 	ParentRef string `protobuf:"bytes,2,opt,name=parent_ref,json=parentRef,proto3" json:"parent_ref,omitempty"`
@@ -2078,7 +2106,7 @@ const file_workfort_scope_v1_browser_bridge_proto_rawDesc = "" +
 	"1BROWSER_CANCEL_OUTCOME_CANCELLED_BEFORE_EXECUTION\x10\x01\x12.\n" +
 	"*BROWSER_CANCEL_OUTCOME_CANCELLED_IN_FLIGHT\x10\x02\x12,\n" +
 	"(BROWSER_CANCEL_OUTCOME_ALREADY_COMPLETED\x10\x03\x12$\n" +
-	" BROWSER_CANCEL_OUTCOME_NOT_FOUND\x10\x04*\xf7\x03\n" +
+	" BROWSER_CANCEL_OUTCOME_NOT_FOUND\x10\x04*\x9a\x04\n" +
 	"\x10BrowserErrorCode\x12\"\n" +
 	"\x1eBROWSER_ERROR_CODE_UNSPECIFIED\x10\x00\x12/\n" +
 	"+BROWSER_ERROR_CODE_STALE_SESSION_GENERATION\x10\x01\x12/\n" +
@@ -2092,7 +2120,8 @@ const file_workfort_scope_v1_browser_bridge_proto_rawDesc = "" +
 	"\x1aBROWSER_ERROR_CODE_TIMEOUT\x10\t\x12&\n" +
 	"\"BROWSER_ERROR_CODE_INVALID_REQUEST\x10\n" +
 	"\x12&\n" +
-	"\"BROWSER_ERROR_CODE_FRAME_TOO_LARGE\x10\vB=Z;github.com/Work-Fort/Proto/gen/go/workfort/scope/v1;scopev1b\x06proto3"
+	"\"BROWSER_ERROR_CODE_FRAME_TOO_LARGE\x10\v\x12!\n" +
+	"\x1dBROWSER_ERROR_CODE_QUEUE_FULL\x10\fB=Z;github.com/Work-Fort/Proto/gen/go/workfort/scope/v1;scopev1b\x06proto3"
 
 var (
 	file_workfort_scope_v1_browser_bridge_proto_rawDescOnce sync.Once
