@@ -9,6 +9,7 @@ package nexusv1
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -898,8 +899,9 @@ func (*PeerRemoteDeviceTarget_Job) isPeerRemoteDeviceTarget_Target() {}
 //     the lease.
 //   - The same request_id with the same inputs returns the original lease while it is
 //     active, with its current expiry.
-//   - Only the first request sets the duration. ttl_sec is not a bound input: a repeat
-//     never extends or shortens the lease, whatever ttl_sec it has.
+//   - Only the first request sets the duration. ttl_sec, expires_at and until_revoked
+//     are no bound inputs: a repeat never extends or shortens the lease, whatever it
+//     has there.
 //   - With other inputs it is 409 REQUEST_ID_CONFLICT.
 //   - Once the lease was released or has expired, or its reservation was cancelled,
 //     it is 409 REQUEST_ID_CONFLICT too. It never gets another lease.
@@ -930,13 +932,19 @@ type PeerAttachRemoteDeviceRequest struct {
 	TargetNodeId string `protobuf:"bytes,7,opt,name=target_node_id,json=targetNodeId,proto3" json:"target_node_id,omitempty"`
 	// Required. The target that Node B has prepared.
 	Target *PeerRemoteDeviceTarget `protobuf:"bytes,8,opt,name=target,proto3" json:"target,omitempty"`
-	// Lease duration in seconds; 0 leaves it to Node A. At most 7 days, as for
-	// LeaseRemoteDeviceRequest; a negative or larger one is 400 VALIDATION. Only the
-	// first request with a request_id sets it.
+	// Lease duration in seconds. Set at most one of ttl_sec, expires_at and
+	// until_revoked, from the RemoteDeviceSelector; see "Duration". 0 is the same as
+	// absent: Node A's finite default, never forever. A negative one, or one whose
+	// deadline is no valid time, is 400 VALIDATION. Only the first request with a
+	// request_id sets the duration.
 	TtlSec int64 `protobuf:"varint,9,opt,name=ttl_sec,json=ttlSec,proto3" json:"ttl_sec,omitempty"`
 	// Required. Stable ID of this one device attachment within the VM run or job
 	// attempt; another device of the same target has another one.
-	RequestId     string `protobuf:"bytes,10,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	RequestId string `protobuf:"bytes,10,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	// Absolute deadline.
+	ExpiresAt *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	// Lease without a deadline.
+	UntilRevoked  bool `protobuf:"varint,12,opt,name=until_revoked,json=untilRevoked,proto3" json:"until_revoked,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1041,6 +1049,20 @@ func (x *PeerAttachRemoteDeviceRequest) GetRequestId() string {
 	return ""
 }
 
+func (x *PeerAttachRemoteDeviceRequest) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
+func (x *PeerAttachRemoteDeviceRequest) GetUntilRevoked() bool {
+	if x != nil {
+		return x.UntilRevoked
+	}
+	return false
+}
+
 // Answer of POST /v1/peer/remote-devices/{id}/attach. Sent only once Node A has
 // committed the lease, so it proves the commit to Node B; see "Commit and activation"
 // above for when it is lost.
@@ -1052,7 +1074,9 @@ type PeerAttachRemoteDeviceResponse struct {
 	// Listener address on Node B, as Node B answered it to the bridge create.
 	Endpoint string `protobuf:"bytes,4,opt,name=endpoint,proto3" json:"endpoint,omitempty"`
 	// RFC 3339 UTC.
-	ExpiresAt     string `protobuf:"bytes,5,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	ExpiresAt string `protobuf:"bytes,5,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	// The lease has no deadline; expires_at is then empty. See "Duration".
+	UntilRevoked  bool `protobuf:"varint,6,opt,name=until_revoked,json=untilRevoked,proto3" json:"until_revoked,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1120,6 +1144,13 @@ func (x *PeerAttachRemoteDeviceResponse) GetExpiresAt() string {
 		return x.ExpiresAt
 	}
 	return ""
+}
+
+func (x *PeerAttachRemoteDeviceResponse) GetUntilRevoked() bool {
+	if x != nil {
+		return x.UntilRevoked
+	}
+	return false
 }
 
 // Body of POST /v1/peer/remote-devices/{id}/lease (Ingress C -> Device A).
@@ -1203,7 +1234,8 @@ func (x *PeerLeaseRemoteDeviceRequest) GetExpectedRegistrationEpoch() uint64 {
 // Body of PATCH /v1/peer/remote-devices/{id}/lease (Ingress C -> Device A).
 // Both expected_lease_id and expected_lease_generation are required (from the
 // pre-mutation local query) and compared atomically at Node A; mismatch returns
-// 409 STALE_GENERATION with no retry against a replacement lease.
+// 409 STALE_GENERATION with no retry against a replacement lease. A request without
+// a duration is 400 VALIDATION and changes nothing; see "Duration".
 type PeerExtendRemoteDeviceLeaseRequest struct {
 	state                   protoimpl.MessageState          `protogen:"open.v1"`
 	Caller                  *PeerCallerIdentity             `protobuf:"bytes,1,opt,name=caller,proto3" json:"caller,omitempty"`
@@ -1405,7 +1437,10 @@ type CreateRemoteDevicePeerBridgeRequest struct {
 	RegistrationEpoch uint64 `protobuf:"varint,13,opt,name=registration_epoch,json=registrationEpoch,proto3" json:"registration_epoch,omitempty"`
 	// VM run or job attempt of a lease made with /{id}/attach. Set either this or
 	// vm_id and vm_instance_id, never both (400 VALIDATION); see "Lease target".
-	Target        *PeerRemoteDeviceTarget `protobuf:"bytes,14,opt,name=target,proto3" json:"target,omitempty"`
+	Target *PeerRemoteDeviceTarget `protobuf:"bytes,14,opt,name=target,proto3" json:"target,omitempty"`
+	// The lease has no deadline, so Node B arms no expiry timer; expires_at is then
+	// empty. See "Duration".
+	UntilRevoked  bool `protobuf:"varint,15,opt,name=until_revoked,json=untilRevoked,proto3" json:"until_revoked,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1538,6 +1573,13 @@ func (x *CreateRemoteDevicePeerBridgeRequest) GetTarget() *PeerRemoteDeviceTarge
 	return nil
 }
 
+func (x *CreateRemoteDevicePeerBridgeRequest) GetUntilRevoked() bool {
+	if x != nil {
+		return x.UntilRevoked
+	}
+	return false
+}
+
 // Answer of POST /v1/peer/remote-devices/bridges. For a job target vm_id,
 // vm_instance_id and vm_owner are empty.
 type CreateRemoteDevicePeerBridgeResponse struct {
@@ -1555,8 +1597,10 @@ type CreateRemoteDevicePeerBridgeResponse struct {
 	ExpiresAt string `protobuf:"bytes,7,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
 	// Registration epoch of the request.
 	RegistrationEpoch uint64 `protobuf:"varint,8,opt,name=registration_epoch,json=registrationEpoch,proto3" json:"registration_epoch,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// The lease has no deadline; expires_at is then empty. See "Duration".
+	UntilRevoked  bool `protobuf:"varint,9,opt,name=until_revoked,json=untilRevoked,proto3" json:"until_revoked,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CreateRemoteDevicePeerBridgeResponse) Reset() {
@@ -1645,12 +1689,19 @@ func (x *CreateRemoteDevicePeerBridgeResponse) GetRegistrationEpoch() uint64 {
 	return 0
 }
 
+func (x *CreateRemoteDevicePeerBridgeResponse) GetUntilRevoked() bool {
+	if x != nil {
+		return x.UntilRevoked
+	}
+	return false
+}
+
 // Body of PATCH /v1/peer/remote-devices/bridges/{lease_id} (Node A -> Node B).
 // Pinned to stored device_node_id; Node B rechecks live VM authorization for
 // caller, for a job the authorization of the job, and verifies (registration_epoch,
-// lease_generation, vm_id, vm_instance_id) atomically. Only extends a committed
-// lease: it is no proof of the commit and activates nothing; see "Commit and
-// activation" above.
+// lease_generation, vm_id, vm_instance_id) atomically. Only changes the duration of a
+// committed lease, to a deadline or to until_revoked: it is no proof of the commit
+// and activates nothing; see "Commit and activation" above.
 type UpdateRemoteDevicePeerBridgeRequest struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
 	LeaseGeneration uint64                 `protobuf:"varint,1,opt,name=lease_generation,json=leaseGeneration,proto3" json:"lease_generation,omitempty"`
@@ -1664,7 +1715,10 @@ type UpdateRemoteDevicePeerBridgeRequest struct {
 	RegistrationEpoch uint64 `protobuf:"varint,6,opt,name=registration_epoch,json=registrationEpoch,proto3" json:"registration_epoch,omitempty"`
 	// VM run or job attempt of a lease made with /{id}/attach. Set either this or
 	// vm_id and vm_instance_id, never both (400 VALIDATION); see "Lease target".
-	Target        *PeerRemoteDeviceTarget `protobuf:"bytes,7,opt,name=target,proto3" json:"target,omitempty"`
+	Target *PeerRemoteDeviceTarget `protobuf:"bytes,7,opt,name=target,proto3" json:"target,omitempty"`
+	// The lease has no deadline from now on: Node B disarms its expiry timer.
+	// expires_at is then empty. See "Duration".
+	UntilRevoked  bool `protobuf:"varint,8,opt,name=until_revoked,json=untilRevoked,proto3" json:"until_revoked,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1748,6 +1802,13 @@ func (x *UpdateRemoteDevicePeerBridgeRequest) GetTarget() *PeerRemoteDeviceTarge
 	return nil
 }
 
+func (x *UpdateRemoteDevicePeerBridgeRequest) GetUntilRevoked() bool {
+	if x != nil {
+		return x.UntilRevoked
+	}
+	return false
+}
+
 // Answer of PATCH /v1/peer/remote-devices/bridges/{lease_id}.
 type UpdateRemoteDevicePeerBridgeResponse struct {
 	state           protoimpl.MessageState `protogen:"open.v1"`
@@ -1757,8 +1818,10 @@ type UpdateRemoteDevicePeerBridgeResponse struct {
 	ExpiresAt       string                 `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
 	// Registration epoch of the request.
 	RegistrationEpoch uint64 `protobuf:"varint,5,opt,name=registration_epoch,json=registrationEpoch,proto3" json:"registration_epoch,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// The lease has no deadline; expires_at is then empty. See "Duration".
+	UntilRevoked  bool `protobuf:"varint,6,opt,name=until_revoked,json=untilRevoked,proto3" json:"until_revoked,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *UpdateRemoteDevicePeerBridgeResponse) Reset() {
@@ -1824,6 +1887,13 @@ func (x *UpdateRemoteDevicePeerBridgeResponse) GetRegistrationEpoch() uint64 {
 		return x.RegistrationEpoch
 	}
 	return 0
+}
+
+func (x *UpdateRemoteDevicePeerBridgeResponse) GetUntilRevoked() bool {
+	if x != nil {
+		return x.UntilRevoked
+	}
+	return false
 }
 
 // Body of DELETE /v1/peer/remote-devices/bridges/{lease_id} (Node A -> Node B).
@@ -2039,7 +2109,7 @@ type ConfirmRemoteDevicePeerLeaseResponse struct {
 	// True only for that exact unexpired reservation, pending or active. Node B
 	// binds only when it is true. It does not say that the lease is committed.
 	Active bool `protobuf:"varint,1,opt,name=active,proto3" json:"active,omitempty"`
-	// RFC 3339 UTC expiry of the reservation.
+	// RFC 3339 UTC expiry of the reservation; empty when until_revoked is true.
 	ExpiresAt string `protobuf:"bytes,2,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
 	// Why active is false.
 	Error *RemoteDevicePeerError `protobuf:"bytes,3,opt,name=error,proto3" json:"error,omitempty"`
@@ -2049,7 +2119,9 @@ type ConfirmRemoteDevicePeerLeaseResponse struct {
 	// ended nor expired; active is then true as well. False while the reservation is
 	// pending. Node B activates an attach target only on this or the 200 of
 	// /{id}/attach.
-	Committed     bool `protobuf:"varint,5,opt,name=committed,proto3" json:"committed,omitempty"`
+	Committed bool `protobuf:"varint,5,opt,name=committed,proto3" json:"committed,omitempty"`
+	// The lease has no deadline; expires_at is then empty. See "Duration".
+	UntilRevoked  bool `protobuf:"varint,6,opt,name=until_revoked,json=untilRevoked,proto3" json:"until_revoked,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2115,6 +2187,13 @@ func (x *ConfirmRemoteDevicePeerLeaseResponse) GetRegistrationEpoch() uint64 {
 func (x *ConfirmRemoteDevicePeerLeaseResponse) GetCommitted() bool {
 	if x != nil {
 		return x.Committed
+	}
+	return false
+}
+
+func (x *ConfirmRemoteDevicePeerLeaseResponse) GetUntilRevoked() bool {
+	if x != nil {
+		return x.UntilRevoked
 	}
 	return false
 }
@@ -3324,7 +3403,7 @@ var File_workfort_nexus_v1_remote_device_peer_proto protoreflect.FileDescriptor
 
 const file_workfort_nexus_v1_remote_device_peer_proto_rawDesc = "" +
 	"\n" +
-	"*workfort/nexus/v1/remote_device_peer.proto\x12\x11workfort.nexus.v1\x1a\x1eworkfort/nexus/v1/vm_api.proto\"\xc0\x02\n" +
+	"*workfort/nexus/v1/remote_device_peer.proto\x12\x11workfort.nexus.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1eworkfort/nexus/v1/vm_api.proto\"\xc0\x02\n" +
 	"\x15RemoteDevicePeerError\x12@\n" +
 	"\x04code\x18\x01 \x01(\x0e2,.workfort.nexus.v1.RemoteDevicePeerErrorCodeR\x04code\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12\x1b\n" +
@@ -3375,7 +3454,7 @@ const file_workfort_nexus_v1_remote_device_peer_proto_rawDesc = "" +
 	"\x16PeerRemoteDeviceTarget\x127\n" +
 	"\x02vm\x18\x01 \x01(\v2%.workfort.nexus.v1.PeerAttachVMTargetH\x00R\x02vm\x12:\n" +
 	"\x03job\x18\x02 \x01(\v2&.workfort.nexus.v1.PeerAttachJobTargetH\x00R\x03jobB\b\n" +
-	"\x06target\"\xdf\x03\n" +
+	"\x06target\"\xbf\x04\n" +
 	"\x1dPeerAttachRemoteDeviceRequest\x12=\n" +
 	"\x06caller\x18\x01 \x01(\v2%.workfort.nexus.v1.PeerCallerIdentityR\x06caller\x12)\n" +
 	"\x10worker_principal\x18\x02 \x01(\tR\x0fworkerPrincipal\x12%\n" +
@@ -3388,14 +3467,18 @@ const file_workfort_nexus_v1_remote_device_peer_proto_rawDesc = "" +
 	"\attl_sec\x18\t \x01(\x03R\x06ttlSec\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\n" +
-	" \x01(\tR\trequestId\"\xbe\x01\n" +
+	" \x01(\tR\trequestId\x129\n" +
+	"\n" +
+	"expires_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12#\n" +
+	"\runtil_revoked\x18\f \x01(\bR\funtilRevoked\"\xe3\x01\n" +
 	"\x1ePeerAttachRemoteDeviceResponse\x12\x19\n" +
 	"\blease_id\x18\x01 \x01(\tR\aleaseId\x12)\n" +
 	"\x10lease_generation\x18\x02 \x01(\x04R\x0fleaseGeneration\x12\x1b\n" +
 	"\tdevice_id\x18\x03 \x01(\tR\bdeviceId\x12\x1a\n" +
 	"\bendpoint\x18\x04 \x01(\tR\bendpoint\x12\x1d\n" +
 	"\n" +
-	"expires_at\x18\x05 \x01(\tR\texpiresAt\"\x93\x02\n" +
+	"expires_at\x18\x05 \x01(\tR\texpiresAt\x12#\n" +
+	"\runtil_revoked\x18\x06 \x01(\bR\funtilRevoked\"\x93\x02\n" +
 	"\x1cPeerLeaseRemoteDeviceRequest\x12=\n" +
 	"\x06caller\x18\x01 \x01(\v2%.workfort.nexus.v1.PeerCallerIdentityR\x06caller\x12E\n" +
 	"\arequest\x18\x02 \x01(\v2+.workfort.nexus.v1.LeaseRemoteDeviceRequestR\arequest\x12-\n" +
@@ -3412,7 +3495,7 @@ const file_workfort_nexus_v1_remote_device_peer_proto_rawDesc = "" +
 	"\blease_id\x18\x02 \x01(\tR\aleaseId\x12)\n" +
 	"\x10lease_generation\x18\x03 \x01(\x04R\x0fleaseGeneration\x12\x16\n" +
 	"\x06reason\x18\x04 \x01(\tR\x06reason\x12>\n" +
-	"\x1bexpected_registration_epoch\x18\x05 \x01(\x04R\x19expectedRegistrationEpoch\"\xc5\x04\n" +
+	"\x1bexpected_registration_epoch\x18\x05 \x01(\x04R\x19expectedRegistrationEpoch\"\xea\x04\n" +
 	"#CreateRemoteDevicePeerBridgeRequest\x12\x19\n" +
 	"\blease_id\x18\x01 \x01(\tR\aleaseId\x12)\n" +
 	"\x10lease_generation\x18\x02 \x01(\x04R\x0fleaseGeneration\x12\x1b\n" +
@@ -3430,7 +3513,8 @@ const file_workfort_nexus_v1_remote_device_peer_proto_rawDesc = "" +
 	"expires_at\x18\v \x01(\tR\texpiresAt\x12=\n" +
 	"\x06caller\x18\f \x01(\v2%.workfort.nexus.v1.PeerCallerIdentityR\x06caller\x12-\n" +
 	"\x12registration_epoch\x18\r \x01(\x04R\x11registrationEpoch\x12A\n" +
-	"\x06target\x18\x0e \x01(\v2).workfort.nexus.v1.PeerRemoteDeviceTargetR\x06target\"\xac\x02\n" +
+	"\x06target\x18\x0e \x01(\v2).workfort.nexus.v1.PeerRemoteDeviceTargetR\x06target\x12#\n" +
+	"\runtil_revoked\x18\x0f \x01(\bR\funtilRevoked\"\xd1\x02\n" +
 	"$CreateRemoteDevicePeerBridgeResponse\x12\x19\n" +
 	"\blease_id\x18\x01 \x01(\tR\aleaseId\x12)\n" +
 	"\x10lease_generation\x18\x02 \x01(\x04R\x0fleaseGeneration\x12\x13\n" +
@@ -3440,7 +3524,8 @@ const file_workfort_nexus_v1_remote_device_peer_proto_rawDesc = "" +
 	"\bendpoint\x18\x06 \x01(\tR\bendpoint\x12\x1d\n" +
 	"\n" +
 	"expires_at\x18\a \x01(\tR\texpiresAt\x12-\n" +
-	"\x12registration_epoch\x18\b \x01(\x04R\x11registrationEpoch\"\xdb\x02\n" +
+	"\x12registration_epoch\x18\b \x01(\x04R\x11registrationEpoch\x12#\n" +
+	"\runtil_revoked\x18\t \x01(\bR\funtilRevoked\"\x80\x03\n" +
 	"#UpdateRemoteDevicePeerBridgeRequest\x12)\n" +
 	"\x10lease_generation\x18\x01 \x01(\x04R\x0fleaseGeneration\x12\x13\n" +
 	"\x05vm_id\x18\x02 \x01(\tR\x04vmId\x12$\n" +
@@ -3449,14 +3534,16 @@ const file_workfort_nexus_v1_remote_device_peer_proto_rawDesc = "" +
 	"expires_at\x18\x04 \x01(\tR\texpiresAt\x12=\n" +
 	"\x06caller\x18\x05 \x01(\v2%.workfort.nexus.v1.PeerCallerIdentityR\x06caller\x12-\n" +
 	"\x12registration_epoch\x18\x06 \x01(\x04R\x11registrationEpoch\x12A\n" +
-	"\x06target\x18\a \x01(\v2).workfort.nexus.v1.PeerRemoteDeviceTargetR\x06target\"\xe0\x01\n" +
+	"\x06target\x18\a \x01(\v2).workfort.nexus.v1.PeerRemoteDeviceTargetR\x06target\x12#\n" +
+	"\runtil_revoked\x18\b \x01(\bR\funtilRevoked\"\x85\x02\n" +
 	"$UpdateRemoteDevicePeerBridgeResponse\x12\x19\n" +
 	"\blease_id\x18\x01 \x01(\tR\aleaseId\x12)\n" +
 	"\x10lease_generation\x18\x02 \x01(\x04R\x0fleaseGeneration\x12$\n" +
 	"\x0evm_instance_id\x18\x03 \x01(\tR\fvmInstanceId\x12\x1d\n" +
 	"\n" +
 	"expires_at\x18\x04 \x01(\tR\texpiresAt\x12-\n" +
-	"\x12registration_epoch\x18\x05 \x01(\x04R\x11registrationEpoch\"\x95\x02\n" +
+	"\x12registration_epoch\x18\x05 \x01(\x04R\x11registrationEpoch\x12#\n" +
+	"\runtil_revoked\x18\x06 \x01(\bR\funtilRevoked\"\x95\x02\n" +
 	"#DeleteRemoteDevicePeerBridgeRequest\x12)\n" +
 	"\x10lease_generation\x18\x01 \x01(\x04R\x0fleaseGeneration\x12\x13\n" +
 	"\x05vm_id\x18\x02 \x01(\tR\x04vmId\x12$\n" +
@@ -3473,14 +3560,15 @@ const file_workfort_nexus_v1_remote_device_peer_proto_rawDesc = "" +
 	"vm_node_id\x18\x05 \x01(\tR\bvmNodeId\x12!\n" +
 	"\fbridge_token\x18\x06 \x01(\tR\vbridgeToken\x12-\n" +
 	"\x12registration_epoch\x18\a \x01(\x04R\x11registrationEpoch\x12A\n" +
-	"\x06target\x18\b \x01(\v2).workfort.nexus.v1.PeerRemoteDeviceTargetR\x06target\"\xea\x01\n" +
+	"\x06target\x18\b \x01(\v2).workfort.nexus.v1.PeerRemoteDeviceTargetR\x06target\"\x8f\x02\n" +
 	"$ConfirmRemoteDevicePeerLeaseResponse\x12\x16\n" +
 	"\x06active\x18\x01 \x01(\bR\x06active\x12\x1d\n" +
 	"\n" +
 	"expires_at\x18\x02 \x01(\tR\texpiresAt\x12>\n" +
 	"\x05error\x18\x03 \x01(\v2(.workfort.nexus.v1.RemoteDevicePeerErrorR\x05error\x12-\n" +
 	"\x12registration_epoch\x18\x04 \x01(\x04R\x11registrationEpoch\x12\x1c\n" +
-	"\tcommitted\x18\x05 \x01(\bR\tcommitted\"\xbc\x02\n" +
+	"\tcommitted\x18\x05 \x01(\bR\tcommitted\x12#\n" +
+	"\runtil_revoked\x18\x06 \x01(\bR\funtilRevoked\"\xbc\x02\n" +
 	"'NotifyRemoteDevicePeerLeaseEndedRequest\x12)\n" +
 	"\x10lease_generation\x18\x01 \x01(\x04R\x0fleaseGeneration\x12\x13\n" +
 	"\x05vm_id\x18\x02 \x01(\tR\x04vmId\x12$\n" +
@@ -3659,9 +3747,10 @@ var file_workfort_nexus_v1_remote_device_peer_proto_goTypes = []any{
 	(*RecordRemoteDeviceCoverageRequest)(nil),       // 35: workfort.nexus.v1.RecordRemoteDeviceCoverageRequest
 	(*RecordRemoteDeviceCoverageResponse)(nil),      // 36: workfort.nexus.v1.RecordRemoteDeviceCoverageResponse
 	(*RemoteDevice)(nil),                            // 37: workfort.nexus.v1.RemoteDevice
-	(*LeaseRemoteDeviceRequest)(nil),                // 38: workfort.nexus.v1.LeaseRemoteDeviceRequest
-	(*ExtendRemoteDeviceLeaseRequest)(nil),          // 39: workfort.nexus.v1.ExtendRemoteDeviceLeaseRequest
-	(*RemoteDeviceLease)(nil),                       // 40: workfort.nexus.v1.RemoteDeviceLease
+	(*timestamppb.Timestamp)(nil),                   // 38: google.protobuf.Timestamp
+	(*LeaseRemoteDeviceRequest)(nil),                // 39: workfort.nexus.v1.LeaseRemoteDeviceRequest
+	(*ExtendRemoteDeviceLeaseRequest)(nil),          // 40: workfort.nexus.v1.ExtendRemoteDeviceLeaseRequest
+	(*RemoteDeviceLease)(nil),                       // 41: workfort.nexus.v1.RemoteDeviceLease
 }
 var file_workfort_nexus_v1_remote_device_peer_proto_depIdxs = []int32{
 	0,  // 0: workfort.nexus.v1.RemoteDevicePeerError.code:type_name -> workfort.nexus.v1.RemoteDevicePeerErrorCode
@@ -3673,26 +3762,27 @@ var file_workfort_nexus_v1_remote_device_peer_proto_depIdxs = []int32{
 	9,  // 6: workfort.nexus.v1.PeerRemoteDeviceTarget.job:type_name -> workfort.nexus.v1.PeerAttachJobTarget
 	2,  // 7: workfort.nexus.v1.PeerAttachRemoteDeviceRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
 	10, // 8: workfort.nexus.v1.PeerAttachRemoteDeviceRequest.target:type_name -> workfort.nexus.v1.PeerRemoteDeviceTarget
-	2,  // 9: workfort.nexus.v1.PeerLeaseRemoteDeviceRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
-	38, // 10: workfort.nexus.v1.PeerLeaseRemoteDeviceRequest.request:type_name -> workfort.nexus.v1.LeaseRemoteDeviceRequest
-	2,  // 11: workfort.nexus.v1.PeerExtendRemoteDeviceLeaseRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
-	39, // 12: workfort.nexus.v1.PeerExtendRemoteDeviceLeaseRequest.request:type_name -> workfort.nexus.v1.ExtendRemoteDeviceLeaseRequest
-	2,  // 13: workfort.nexus.v1.PeerUnleaseRemoteDeviceRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
-	2,  // 14: workfort.nexus.v1.CreateRemoteDevicePeerBridgeRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
-	10, // 15: workfort.nexus.v1.CreateRemoteDevicePeerBridgeRequest.target:type_name -> workfort.nexus.v1.PeerRemoteDeviceTarget
-	2,  // 16: workfort.nexus.v1.UpdateRemoteDevicePeerBridgeRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
-	10, // 17: workfort.nexus.v1.UpdateRemoteDevicePeerBridgeRequest.target:type_name -> workfort.nexus.v1.PeerRemoteDeviceTarget
-	10, // 18: workfort.nexus.v1.DeleteRemoteDevicePeerBridgeRequest.target:type_name -> workfort.nexus.v1.PeerRemoteDeviceTarget
-	10, // 19: workfort.nexus.v1.ConfirmRemoteDevicePeerLeaseRequest.target:type_name -> workfort.nexus.v1.PeerRemoteDeviceTarget
-	1,  // 20: workfort.nexus.v1.ConfirmRemoteDevicePeerLeaseResponse.error:type_name -> workfort.nexus.v1.RemoteDevicePeerError
-	10, // 21: workfort.nexus.v1.NotifyRemoteDevicePeerLeaseEndedRequest.target:type_name -> workfort.nexus.v1.PeerRemoteDeviceTarget
-	1,  // 22: workfort.nexus.v1.RemoteDevicePeerStreamOpenResponse.error:type_name -> workfort.nexus.v1.RemoteDevicePeerError
-	40, // 23: workfort.nexus.v1.SyncRemoteDeviceLeaseProjectionRequest.lease:type_name -> workfort.nexus.v1.RemoteDeviceLease
-	24, // [24:24] is the sub-list for method output_type
-	24, // [24:24] is the sub-list for method input_type
-	24, // [24:24] is the sub-list for extension type_name
-	24, // [24:24] is the sub-list for extension extendee
-	0,  // [0:24] is the sub-list for field type_name
+	38, // 9: workfort.nexus.v1.PeerAttachRemoteDeviceRequest.expires_at:type_name -> google.protobuf.Timestamp
+	2,  // 10: workfort.nexus.v1.PeerLeaseRemoteDeviceRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
+	39, // 11: workfort.nexus.v1.PeerLeaseRemoteDeviceRequest.request:type_name -> workfort.nexus.v1.LeaseRemoteDeviceRequest
+	2,  // 12: workfort.nexus.v1.PeerExtendRemoteDeviceLeaseRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
+	40, // 13: workfort.nexus.v1.PeerExtendRemoteDeviceLeaseRequest.request:type_name -> workfort.nexus.v1.ExtendRemoteDeviceLeaseRequest
+	2,  // 14: workfort.nexus.v1.PeerUnleaseRemoteDeviceRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
+	2,  // 15: workfort.nexus.v1.CreateRemoteDevicePeerBridgeRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
+	10, // 16: workfort.nexus.v1.CreateRemoteDevicePeerBridgeRequest.target:type_name -> workfort.nexus.v1.PeerRemoteDeviceTarget
+	2,  // 17: workfort.nexus.v1.UpdateRemoteDevicePeerBridgeRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
+	10, // 18: workfort.nexus.v1.UpdateRemoteDevicePeerBridgeRequest.target:type_name -> workfort.nexus.v1.PeerRemoteDeviceTarget
+	10, // 19: workfort.nexus.v1.DeleteRemoteDevicePeerBridgeRequest.target:type_name -> workfort.nexus.v1.PeerRemoteDeviceTarget
+	10, // 20: workfort.nexus.v1.ConfirmRemoteDevicePeerLeaseRequest.target:type_name -> workfort.nexus.v1.PeerRemoteDeviceTarget
+	1,  // 21: workfort.nexus.v1.ConfirmRemoteDevicePeerLeaseResponse.error:type_name -> workfort.nexus.v1.RemoteDevicePeerError
+	10, // 22: workfort.nexus.v1.NotifyRemoteDevicePeerLeaseEndedRequest.target:type_name -> workfort.nexus.v1.PeerRemoteDeviceTarget
+	1,  // 23: workfort.nexus.v1.RemoteDevicePeerStreamOpenResponse.error:type_name -> workfort.nexus.v1.RemoteDevicePeerError
+	41, // 24: workfort.nexus.v1.SyncRemoteDeviceLeaseProjectionRequest.lease:type_name -> workfort.nexus.v1.RemoteDeviceLease
+	25, // [25:25] is the sub-list for method output_type
+	25, // [25:25] is the sub-list for method input_type
+	25, // [25:25] is the sub-list for extension type_name
+	25, // [25:25] is the sub-list for extension extendee
+	0,  // [0:25] is the sub-list for field type_name
 }
 
 func init() { file_workfort_nexus_v1_remote_device_peer_proto_init() }

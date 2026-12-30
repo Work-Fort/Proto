@@ -24,6 +24,7 @@ describe("remote device endpoint snapshot", () => {
     expect(vmInstanceId).toBe("run-1");
     expect(revision).toBe(2n);
     expect(endpoints.map((e) => e.endpoint)).toEqual(["10.0.0.1:5555", "10.0.0.1:5556"]);
+    expect(endpoints.map((e) => e.untilRevoked)).toEqual([false, true]);
     expect(endpoints[1]?.expiresAt).toBe("");
   });
 

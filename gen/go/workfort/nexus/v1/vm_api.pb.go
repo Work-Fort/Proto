@@ -9,6 +9,7 @@ package nexusv1
 import (
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -2043,7 +2044,8 @@ func (x *VmHeartbeat) GetLastActivity() string {
 	return ""
 }
 
-// RemoteDeviceSelector asks for a device bridged from a client machine.
+// RemoteDeviceSelector asks for a device bridged from a client machine. The last
+// three fields say how long; see "Duration" at RemoteDeviceLease.
 type RemoteDeviceSelector struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// For example "adb".
@@ -2051,7 +2053,13 @@ type RemoteDeviceSelector struct {
 	// Empty matches any owner.
 	Owner string `protobuf:"bytes,2,opt,name=owner,proto3" json:"owner,omitempty"`
 	// Empty takes any free device.
-	Serial        string `protobuf:"bytes,3,opt,name=serial,proto3" json:"serial,omitempty"`
+	Serial string `protobuf:"bytes,3,opt,name=serial,proto3" json:"serial,omitempty"`
+	// Set at most one of until_revoked, ttl_sec and expires_at.
+	UntilRevoked bool `protobuf:"varint,4,opt,name=until_revoked,json=untilRevoked,proto3" json:"until_revoked,omitempty"`
+	// Seconds from when the lease is made. 0 is the same as absent, never forever.
+	TtlSec int32 `protobuf:"varint,5,opt,name=ttl_sec,json=ttlSec,proto3" json:"ttl_sec,omitempty"`
+	// Absolute deadline, also for more seconds than an int32 holds.
+	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2105,6 +2113,27 @@ func (x *RemoteDeviceSelector) GetSerial() string {
 		return x.Serial
 	}
 	return ""
+}
+
+func (x *RemoteDeviceSelector) GetUntilRevoked() bool {
+	if x != nil {
+		return x.UntilRevoked
+	}
+	return false
+}
+
+func (x *RemoteDeviceSelector) GetTtlSec() int32 {
+	if x != nil {
+		return x.TtlSec
+	}
+	return 0
+}
+
+func (x *RemoteDeviceSelector) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
 }
 
 // RemoteDevice is a bridged device. It is connected to one node of the Nexus
@@ -2321,6 +2350,41 @@ func (x *RemoteDeviceList) GetDevices() []*RemoteDevice {
 // firewall rule by itself when the lease expires or the VM stops, crashes or is
 // deleted, also when it cannot reach the device's node.
 //
+// Duration. A caller gives at most one of three; two or more are a 400, and so are a
+// negative ttl_sec, one that its type can't hold, and a deadline that is not in the
+// future or not a time:
+//   - ttl_sec: seconds from now.
+//   - expires_at: an absolute deadline. Use it for any duration that ttl_sec can't
+//     hold. The contract sets no maximum.
+//   - until_revoked true: no deadline. Only this explicit choice makes a lease that
+//     doesn't expire.
+//
+// ttl_sec 0, until_revoked false and an empty expires_at are the same as absent, and
+// none of them ever means forever. With none of the three:
+//   - A new lease gets Nexus's own finite default. An older sender knows no
+//     until_revoked, so its request reads like that and is never permanent.
+//   - A PATCH is a 400 and leaves the lease as it is, with a deadline or without one.
+//     A PATCH must say the new duration: the default is only for new leases, so it
+//     neither shortens an until_revoked lease nor extends one that is about to expire.
+//
+// In what Nexus reports, a lease has either expires_at, or until_revoked true and no
+// expires_at. A reader takes both or neither as an unknown duration, never as a
+// permanent one. So a client that asked for until_revoked and gets no until_revoked
+// back, from an older Nexus, has a finite lease.
+//
+// Consent and session. until_revoked only says how long the lender's consent lasts:
+// time doesn't end it. The lease is still one session, and it ends for good, whatever
+// its duration, when
+//   - it is ended or revoked (DELETE), or the authorization for it is lost;
+//   - the VM's run stops, crashes or is deleted, or the job ends;
+//   - the device is unregistered or the client's tunnel is disconnected.
+//
+// While the transport between the nodes or to the client is silent or down, no
+// stream opens and the open ones end; that is no revocation, and coming back is no
+// new consent. A lease that has ended never comes back, and until_revoked is no
+// standing grant: the next VM run, job or tunnel needs a new lease. A client that
+// remembers the lender's choice for longer keeps that by itself, apart from the lease.
+//
 // Each lease has its own internal generation. A PATCH or DELETE applies only to
 // the lease and generation that Nexus found when it took the call. When that
 // lease was since revoked or has expired, a delayed PATCH or DELETE, or a
@@ -2339,24 +2403,31 @@ func (x *RemoteDeviceList) GetDevices() []*RemoteDevice {
 //	     state cannot be read or changed (no quorum, or this node is behind);
 //	     before the cutover, also when any peer could not be asked
 type RemoteDeviceLease struct {
-	state     protoimpl.MessageState `protogen:"open.v1"`
-	LeaseId   string                 `protobuf:"bytes,1,opt,name=lease_id,json=leaseId,proto3" json:"lease_id,omitempty"`
-	DeviceId  string                 `protobuf:"bytes,2,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
-	Lessee    string                 `protobuf:"bytes,3,opt,name=lessee,proto3" json:"lessee,omitempty"`
-	VmId      string                 `protobuf:"bytes,4,opt,name=vm_id,json=vmId,proto3" json:"vm_id,omitempty"`
-	JobId     string                 `protobuf:"bytes,5,opt,name=job_id,json=jobId,proto3" json:"job_id,omitempty"`
-	LeasedAt  string                 `protobuf:"bytes,6,opt,name=leased_at,json=leasedAt,proto3" json:"leased_at,omitempty"`
-	ExpiresAt string                 `protobuf:"bytes,7,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	LeaseId  string                 `protobuf:"bytes,1,opt,name=lease_id,json=leaseId,proto3" json:"lease_id,omitempty"`
+	DeviceId string                 `protobuf:"bytes,2,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
+	// The verified principal that uses the device: the one that the leased VM or job
+	// runs as. When the owner lent the device it is the recipient, never the lender.
+	// When Nexus can't resolve it, it makes no lease.
+	Lessee   string `protobuf:"bytes,3,opt,name=lessee,proto3" json:"lessee,omitempty"`
+	VmId     string `protobuf:"bytes,4,opt,name=vm_id,json=vmId,proto3" json:"vm_id,omitempty"`
+	JobId    string `protobuf:"bytes,5,opt,name=job_id,json=jobId,proto3" json:"job_id,omitempty"`
+	LeasedAt string `protobuf:"bytes,6,opt,name=leased_at,json=leasedAt,proto3" json:"leased_at,omitempty"`
+	// RFC 3339, UTC. Left out when until_revoked is true.
+	ExpiresAt string `protobuf:"bytes,7,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
 	// Address the VM connects to, "<gateway>:<port>" on the CNI gateway of the
 	// node that runs the VM or job, also when the device is connected to another node.
 	Endpoint string `protobuf:"bytes,8,opt,name=endpoint,proto3" json:"endpoint,omitempty"`
-	// The device's owner when the owner lent it; empty otherwise.
+	// The device's owner when the owner lent it to somebody else; empty otherwise, also
+	// when the owner is the lessee. So it never equals lessee.
 	LentBy string `protobuf:"bytes,9,opt,name=lent_by,json=lentBy,proto3" json:"lent_by,omitempty"`
 	// Most recent stream close on this lease; absent again once a later stream
 	// is ready.
 	LastStreamClose *RemoteDeviceStreamClose `protobuf:"bytes,10,opt,name=last_stream_close,json=lastStreamClose,proto3" json:"last_stream_close,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// The lease has no deadline; see "Duration" and "Consent and session" above.
+	UntilRevoked  bool `protobuf:"varint,11,opt,name=until_revoked,json=untilRevoked,proto3" json:"until_revoked,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *RemoteDeviceLease) Reset() {
@@ -2459,6 +2530,13 @@ func (x *RemoteDeviceLease) GetLastStreamClose() *RemoteDeviceStreamClose {
 	return nil
 }
 
+func (x *RemoteDeviceLease) GetUntilRevoked() bool {
+	if x != nil {
+		return x.UntilRevoked
+	}
+	return false
+}
+
 // RemoteDeviceStreamClose is why a connection to a leased device ended.
 type RemoteDeviceStreamClose struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -2533,10 +2611,13 @@ type LeaseRemoteDeviceRequest struct {
 	VmId string `protobuf:"bytes,1,opt,name=vm_id,json=vmId,proto3" json:"vm_id,omitempty"`
 	// The lease ends when this job ends.
 	JobId string `protobuf:"bytes,2,opt,name=job_id,json=jobId,proto3" json:"job_id,omitempty"`
-	// Give ttl_sec or expires_at, not both; at most 7 days.
+	// Set at most one of ttl_sec, expires_at and until_revoked (400 otherwise); see
+	// "Duration" at RemoteDeviceLease. 0 is the same as absent, never forever.
 	TtlSec int32 `protobuf:"varint,3,opt,name=ttl_sec,json=ttlSec,proto3" json:"ttl_sec,omitempty"`
-	// RFC 3339.
-	ExpiresAt     string `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	// RFC 3339. Absolute deadline, also for more seconds than ttl_sec holds.
+	ExpiresAt string `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	// Lend without a deadline, until the lease is revoked or its session ends.
+	UntilRevoked  bool `protobuf:"varint,5,opt,name=until_revoked,json=untilRevoked,proto3" json:"until_revoked,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2599,8 +2680,18 @@ func (x *LeaseRemoteDeviceRequest) GetExpiresAt() string {
 	return ""
 }
 
+func (x *LeaseRemoteDeviceRequest) GetUntilRevoked() bool {
+	if x != nil {
+		return x.UntilRevoked
+	}
+	return false
+}
+
 // ExtendRemoteDeviceLeaseRequest is the body of PATCH
-// /v1/remote-devices/{id}/lease. It sets a new expiry. The caller's
+// /v1/remote-devices/{id}/lease. It must set exactly one of ttl_sec, expires_at and
+// until_revoked; none, or only zero values, is a 400 that changes nothing. It
+// replaces the duration, in either direction: a
+// deadline ends until_revoked, and until_revoked removes the deadline. The caller's
 // authorization for the live VM is checked again, and the lease, its generation
 // and the run of the VM are compared in one step with the change: when any of
 // them is no longer current the call fails with 409 and changes no lease. See
@@ -2610,10 +2701,13 @@ type ExtendRemoteDeviceLeaseRequest struct {
 	// Optional; 409 when it no longer names the device's lease. Without it the
 	// call extends the lease that is current when Nexus takes the call.
 	LeaseId string `protobuf:"bytes,1,opt,name=lease_id,json=leaseId,proto3" json:"lease_id,omitempty"`
-	// Give ttl_sec or expires_at, not both; at most 7 days.
+	// Set exactly one of ttl_sec, expires_at and until_revoked (400 otherwise); see
+	// "Duration" at RemoteDeviceLease. 0 is the same as absent, never forever.
 	TtlSec int32 `protobuf:"varint,2,opt,name=ttl_sec,json=ttlSec,proto3" json:"ttl_sec,omitempty"`
-	// RFC 3339.
-	ExpiresAt     string `protobuf:"bytes,3,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	// RFC 3339. Absolute deadline, also for more seconds than ttl_sec holds.
+	ExpiresAt string `protobuf:"bytes,3,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	// The lease has no deadline from now on.
+	UntilRevoked  bool `protobuf:"varint,4,opt,name=until_revoked,json=untilRevoked,proto3" json:"until_revoked,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2667,6 +2761,13 @@ func (x *ExtendRemoteDeviceLeaseRequest) GetExpiresAt() string {
 		return x.ExpiresAt
 	}
 	return ""
+}
+
+func (x *ExtendRemoteDeviceLeaseRequest) GetUntilRevoked() bool {
+	if x != nil {
+		return x.UntilRevoked
+	}
+	return false
 }
 
 // CreateDriveRequest is the body of POST /v1/drives.
@@ -3682,7 +3783,7 @@ var File_workfort_nexus_v1_vm_api_proto protoreflect.FileDescriptor
 
 const file_workfort_nexus_v1_vm_api_proto_rawDesc = "" +
 	"\n" +
-	"\x1eworkfort/nexus/v1/vm_api.proto\x12\x11workfort.nexus.v1\x1a\x1aworkfort/nexus/v1/vm.proto\"\xb4\f\n" +
+	"\x1eworkfort/nexus/v1/vm_api.proto\x12\x11workfort.nexus.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1aworkfort/nexus/v1/vm.proto\"\xb4\f\n" +
 	"\x0fCreateVmRequest\x12\x14\n" +
 	"\x05owner\x18\x01 \x01(\tR\x05owner\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
@@ -3899,11 +4000,15 @@ const file_workfort_nexus_v1_vm_api_proto_rawDesc = "" +
 	"\x06status\x18\x01 \x01(\tR\x06status\"B\n" +
 	"\vVmHeartbeat\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12#\n" +
-	"\rlast_activity\x18\x02 \x01(\tR\flastActivity\"X\n" +
+	"\rlast_activity\x18\x02 \x01(\tR\flastActivity\"\xd1\x01\n" +
 	"\x14RemoteDeviceSelector\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x14\n" +
 	"\x05owner\x18\x02 \x01(\tR\x05owner\x12\x16\n" +
-	"\x06serial\x18\x03 \x01(\tR\x06serial\"\xe9\x01\n" +
+	"\x06serial\x18\x03 \x01(\tR\x06serial\x12#\n" +
+	"\runtil_revoked\x18\x04 \x01(\bR\funtilRevoked\x12\x17\n" +
+	"\attl_sec\x18\x05 \x01(\x05R\x06ttlSec\x129\n" +
+	"\n" +
+	"expires_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"\xe9\x01\n" +
 	"\fRemoteDevice\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04kind\x18\x02 \x01(\tR\x04kind\x12\x16\n" +
@@ -3914,7 +4019,7 @@ const file_workfort_nexus_v1_vm_api_proto_rawDesc = "" +
 	"\x05lease\x18\a \x01(\v2$.workfort.nexus.v1.RemoteDeviceLeaseR\x05lease\x12\x12\n" +
 	"\x04busy\x18\b \x01(\bR\x04busy\"M\n" +
 	"\x10RemoteDeviceList\x129\n" +
-	"\adevices\x18\x01 \x03(\v2\x1f.workfort.nexus.v1.RemoteDeviceR\adevices\"\xd8\x02\n" +
+	"\adevices\x18\x01 \x03(\v2\x1f.workfort.nexus.v1.RemoteDeviceR\adevices\"\xfd\x02\n" +
 	"\x11RemoteDeviceLease\x12\x19\n" +
 	"\blease_id\x18\x01 \x01(\tR\aleaseId\x12\x1b\n" +
 	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\x12\x16\n" +
@@ -3927,22 +4032,25 @@ const file_workfort_nexus_v1_vm_api_proto_rawDesc = "" +
 	"\bendpoint\x18\b \x01(\tR\bendpoint\x12\x17\n" +
 	"\alent_by\x18\t \x01(\tR\x06lentBy\x12V\n" +
 	"\x11last_stream_close\x18\n" +
-	" \x01(\v2*.workfort.nexus.v1.RemoteDeviceStreamCloseR\x0flastStreamClose\"b\n" +
+	" \x01(\v2*.workfort.nexus.v1.RemoteDeviceStreamCloseR\x0flastStreamClose\x12#\n" +
+	"\runtil_revoked\x18\v \x01(\bR\funtilRevoked\"b\n" +
 	"\x17RemoteDeviceStreamClose\x12\x16\n" +
 	"\x06reason\x18\x01 \x01(\tR\x06reason\x12\x12\n" +
 	"\x04side\x18\x02 \x01(\tR\x04side\x12\x1b\n" +
-	"\tclosed_at\x18\x03 \x01(\tR\bclosedAt\"~\n" +
+	"\tclosed_at\x18\x03 \x01(\tR\bclosedAt\"\xa3\x01\n" +
 	"\x18LeaseRemoteDeviceRequest\x12\x13\n" +
 	"\x05vm_id\x18\x01 \x01(\tR\x04vmId\x12\x15\n" +
 	"\x06job_id\x18\x02 \x01(\tR\x05jobId\x12\x17\n" +
 	"\attl_sec\x18\x03 \x01(\x05R\x06ttlSec\x12\x1d\n" +
 	"\n" +
-	"expires_at\x18\x04 \x01(\tR\texpiresAt\"s\n" +
+	"expires_at\x18\x04 \x01(\tR\texpiresAt\x12#\n" +
+	"\runtil_revoked\x18\x05 \x01(\bR\funtilRevoked\"\x98\x01\n" +
 	"\x1eExtendRemoteDeviceLeaseRequest\x12\x19\n" +
 	"\blease_id\x18\x01 \x01(\tR\aleaseId\x12\x17\n" +
 	"\attl_sec\x18\x02 \x01(\x05R\x06ttlSec\x12\x1d\n" +
 	"\n" +
-	"expires_at\x18\x03 \x01(\tR\texpiresAt\"\xae\x01\n" +
+	"expires_at\x18\x03 \x01(\tR\texpiresAt\x12#\n" +
+	"\runtil_revoked\x18\x04 \x01(\bR\funtilRevoked\"\xae\x01\n" +
 	"\x12CreateDriveRequest\x12\x14\n" +
 	"\x05owner\x18\x01 \x01(\tR\x05owner\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x12\n" +
@@ -4104,6 +4212,7 @@ var file_workfort_nexus_v1_vm_api_proto_goTypes = []any{
 	nil,                                    // 42: workfort.nexus.v1.NodePeer.LabelsEntry
 	(*VmEndpoint)(nil),                     // 43: workfort.nexus.v1.VmEndpoint
 	(*VmHold)(nil),                         // 44: workfort.nexus.v1.VmHold
+	(*timestamppb.Timestamp)(nil),          // 45: google.protobuf.Timestamp
 }
 var file_workfort_nexus_v1_vm_api_proto_depIdxs = []int32{
 	37, // 0: workfort.nexus.v1.CreateVmRequest.labels:type_name -> workfort.nexus.v1.CreateVmRequest.LabelsEntry
@@ -4126,19 +4235,20 @@ var file_workfort_nexus_v1_vm_api_proto_depIdxs = []int32{
 	43, // 17: workfort.nexus.v1.Vm.endpoints:type_name -> workfort.nexus.v1.VmEndpoint
 	2,  // 18: workfort.nexus.v1.StartVmRequest.secret_files:type_name -> workfort.nexus.v1.VmSecretFile
 	41, // 19: workfort.nexus.v1.PatchVmEnvRequest.set:type_name -> workfort.nexus.v1.PatchVmEnvRequest.SetEntry
-	22, // 20: workfort.nexus.v1.RemoteDevice.lease:type_name -> workfort.nexus.v1.RemoteDeviceLease
-	20, // 21: workfort.nexus.v1.RemoteDeviceList.devices:type_name -> workfort.nexus.v1.RemoteDevice
-	23, // 22: workfort.nexus.v1.RemoteDeviceLease.last_stream_close:type_name -> workfort.nexus.v1.RemoteDeviceStreamClose
-	30, // 23: workfort.nexus.v1.Drive.attachments:type_name -> workfort.nexus.v1.DriveAttachment
-	32, // 24: workfort.nexus.v1.ListImagesResponse.images:type_name -> workfort.nexus.v1.NodeImage
-	34, // 25: workfort.nexus.v1.ListPeersResponse.peers:type_name -> workfort.nexus.v1.NodePeer
-	42, // 26: workfort.nexus.v1.NodePeer.labels:type_name -> workfort.nexus.v1.NodePeer.LabelsEntry
-	35, // 27: workfort.nexus.v1.NodePeer.memory:type_name -> workfort.nexus.v1.NodeMemoryClaims
-	28, // [28:28] is the sub-list for method output_type
-	28, // [28:28] is the sub-list for method input_type
-	28, // [28:28] is the sub-list for extension type_name
-	28, // [28:28] is the sub-list for extension extendee
-	0,  // [0:28] is the sub-list for field type_name
+	45, // 20: workfort.nexus.v1.RemoteDeviceSelector.expires_at:type_name -> google.protobuf.Timestamp
+	22, // 21: workfort.nexus.v1.RemoteDevice.lease:type_name -> workfort.nexus.v1.RemoteDeviceLease
+	20, // 22: workfort.nexus.v1.RemoteDeviceList.devices:type_name -> workfort.nexus.v1.RemoteDevice
+	23, // 23: workfort.nexus.v1.RemoteDeviceLease.last_stream_close:type_name -> workfort.nexus.v1.RemoteDeviceStreamClose
+	30, // 24: workfort.nexus.v1.Drive.attachments:type_name -> workfort.nexus.v1.DriveAttachment
+	32, // 25: workfort.nexus.v1.ListImagesResponse.images:type_name -> workfort.nexus.v1.NodeImage
+	34, // 26: workfort.nexus.v1.ListPeersResponse.peers:type_name -> workfort.nexus.v1.NodePeer
+	42, // 27: workfort.nexus.v1.NodePeer.labels:type_name -> workfort.nexus.v1.NodePeer.LabelsEntry
+	35, // 28: workfort.nexus.v1.NodePeer.memory:type_name -> workfort.nexus.v1.NodeMemoryClaims
+	29, // [29:29] is the sub-list for method output_type
+	29, // [29:29] is the sub-list for method input_type
+	29, // [29:29] is the sub-list for extension type_name
+	29, // [29:29] is the sub-list for extension extendee
+	0,  // [0:29] is the sub-list for field type_name
 }
 
 func init() { file_workfort_nexus_v1_vm_api_proto_init() }

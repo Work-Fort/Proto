@@ -42,14 +42,20 @@ message RemoteDeviceEndpointSnapshot {
 }
 
 // RemoteDeviceEndpoint describes one committed remote-device lease reachable
-// from inside the VM. Contains no keys, tokens, owner identities, or raw
-// device serials.
+// from inside the VM. Contains no keys, tokens, owner or recipient identities, or
+// raw device serials: the verified recipient of a lease goes only to the device's
+// client (RemoteDeviceStreamOpenFrame), never into this file.
 message RemoteDeviceEndpoint {
   string lease_id = 1;
   // Lowercase device kind, for example "adb".
   string kind = 2;
   // Literal "<gateway>:<port>" on this VM's CNI gateway.
   string endpoint = 3;
-  // RFC 3339 UTC lease expiry timestamp; empty when unbounded.
+  // RFC 3339 UTC lease expiry timestamp; left out when until_revoked is true.
   string expires_at = 4;
+  // The lease has no deadline. It still ends with its session, and the endpoint
+  // then leaves the snapshot. With neither this nor expires_at, from an older
+  // Nexus, the duration is unknown: use the endpoint while it is listed and never
+  // assume that it stays.
+  bool until_revoked = 5;
 }

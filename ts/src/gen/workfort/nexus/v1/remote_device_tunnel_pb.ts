@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/nexus/v1/remote_device_tunnel.proto.
  */
 export const file_workfort_nexus_v1_remote_device_tunnel: GenFile = /*@__PURE__*/
-  fileDesc("Cix3b3JrZm9ydC9uZXh1cy92MS9yZW1vdGVfZGV2aWNlX3R1bm5lbC5wcm90bxIRd29ya2ZvcnQubmV4dXMudjEiaAoaUmVnaXN0ZXJSZW1vdGVEZXZpY2VzRnJhbWUSDAoEdHlwZRgBIAEoCRI8CgdkZXZpY2VzGAIgAygLMisud29ya2ZvcnQubmV4dXMudjEuUmVtb3RlRGV2aWNlUmVnaXN0cmF0aW9uImcKGFJlbW90ZURldmljZVJlZ2lzdHJhdGlvbhIMCgRraW5kGAEgASgJEg4KBnNlcmlhbBgCIAEoCRINCgVsYWJlbBgDIAEoCRIQCghsb2NhbF9pZBgEIAEoCRIMCgRidXN5GAUgASgIImgKHFJlbW90ZURldmljZXNSZWdpc3RlcmVkRnJhbWUSDAoEdHlwZRgBIAEoCRI6CgdkZXZpY2VzGAIgAygLMikud29ya2ZvcnQubmV4dXMudjEuUmVnaXN0ZXJlZFJlbW90ZURldmljZSJUChZSZWdpc3RlcmVkUmVtb3RlRGV2aWNlEgoKAmlkGAEgASgJEgwKBGtpbmQYAiABKAkSDgoGc2VyaWFsGAMgASgJEhAKCGxvY2FsX2lkGAQgASgJInUKHVJlbW90ZURldmljZUxlYXNlVXBkYXRlZEZyYW1lEgwKBHR5cGUYASABKAkSEQoJZGV2aWNlX2lkGAIgASgJEjMKBWxlYXNlGAMgASgLMiQud29ya2ZvcnQubmV4dXMudjEuUmVtb3RlRGV2aWNlTGVhc2UiUQobUmVtb3RlRGV2aWNlU3RyZWFtT3BlbkZyYW1lEgwKBHR5cGUYASABKAkSEQoJc3RyZWFtX2lkGAIgASgNEhEKCWRldmljZV9pZBgDIAEoCSI/ChxSZW1vdGVEZXZpY2VTdHJlYW1SZWFkeUZyYW1lEgwKBHR5cGUYASABKAkSEQoJc3RyZWFtX2lkGAIgASgNIk8KHFJlbW90ZURldmljZVN0cmVhbUNsb3NlRnJhbWUSDAoEdHlwZRgBIAEoCRIRCglzdHJlYW1faWQYAiABKA0SDgoGcmVhc29uGAMgASgJIksKHFJlbW90ZURldmljZVR1bm5lbEVycm9yRnJhbWUSDAoEdHlwZRgBIAEoCRIMCgRjb2RlGAIgASgJEg8KB21lc3NhZ2UYAyABKAlCPVo7Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L25leHVzL3YxO25leHVzdjFiBnByb3RvMw", [file_workfort_nexus_v1_vm_api]);
+  fileDesc("Cix3b3JrZm9ydC9uZXh1cy92MS9yZW1vdGVfZGV2aWNlX3R1bm5lbC5wcm90bxIRd29ya2ZvcnQubmV4dXMudjEiaAoaUmVnaXN0ZXJSZW1vdGVEZXZpY2VzRnJhbWUSDAoEdHlwZRgBIAEoCRI8CgdkZXZpY2VzGAIgAygLMisud29ya2ZvcnQubmV4dXMudjEuUmVtb3RlRGV2aWNlUmVnaXN0cmF0aW9uImcKGFJlbW90ZURldmljZVJlZ2lzdHJhdGlvbhIMCgRraW5kGAEgASgJEg4KBnNlcmlhbBgCIAEoCRINCgVsYWJlbBgDIAEoCRIQCghsb2NhbF9pZBgEIAEoCRIMCgRidXN5GAUgASgIImgKHFJlbW90ZURldmljZXNSZWdpc3RlcmVkRnJhbWUSDAoEdHlwZRgBIAEoCRI6CgdkZXZpY2VzGAIgAygLMikud29ya2ZvcnQubmV4dXMudjEuUmVnaXN0ZXJlZFJlbW90ZURldmljZSJUChZSZWdpc3RlcmVkUmVtb3RlRGV2aWNlEgoKAmlkGAEgASgJEgwKBGtpbmQYAiABKAkSDgoGc2VyaWFsGAMgASgJEhAKCGxvY2FsX2lkGAQgASgJIo8BCh1SZW1vdGVEZXZpY2VMZWFzZVVwZGF0ZWRGcmFtZRIMCgR0eXBlGAEgASgJEhEKCWRldmljZV9pZBgCIAEoCRIzCgVsZWFzZRgDIAEoCzIkLndvcmtmb3J0Lm5leHVzLnYxLlJlbW90ZURldmljZUxlYXNlEhgKEGxlYXNlX2dlbmVyYXRpb24YBCABKAQingEKG1JlbW90ZURldmljZVN0cmVhbU9wZW5GcmFtZRIMCgR0eXBlGAEgASgJEhEKCXN0cmVhbV9pZBgCIAEoDRIRCglkZXZpY2VfaWQYAyABKAkSEAoIbGVhc2VfaWQYBCABKAkSGAoQbGVhc2VfZ2VuZXJhdGlvbhgFIAEoBBIMCgRraW5kGAYgASgJEhEKCXJlY2lwaWVudBgHIAEoCSI/ChxSZW1vdGVEZXZpY2VTdHJlYW1SZWFkeUZyYW1lEgwKBHR5cGUYASABKAkSEQoJc3RyZWFtX2lkGAIgASgNIk8KHFJlbW90ZURldmljZVN0cmVhbUNsb3NlRnJhbWUSDAoEdHlwZRgBIAEoCRIRCglzdHJlYW1faWQYAiABKA0SDgoGcmVhc29uGAMgASgJIksKHFJlbW90ZURldmljZVR1bm5lbEVycm9yRnJhbWUSDAoEdHlwZRgBIAEoCRIMCgRjb2RlGAIgASgJEg8KB21lc3NhZ2UYAyABKAlCPVo7Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L25leHVzL3YxO25leHVzdjFiBnByb3RvMw", [file_workfort_nexus_v1_vm_api]);
 
 /**
  * RegisterRemoteDevicesFrame is the full set of devices attached to the
@@ -169,7 +169,7 @@ export const RegisteredRemoteDeviceSchema: GenMessage<RegisteredRemoteDevice> = 
 
 /**
  * RemoteDeviceLeaseUpdatedFrame says that a device's lease was granted or
- * changed, or that it ended.
+ * changed, or that it ended. The client takes it by the rules at "Lease fence" above.
  *
  * @generated from message workfort.nexus.v1.RemoteDeviceLeaseUpdatedFrame
  */
@@ -189,10 +189,22 @@ export type RemoteDeviceLeaseUpdatedFrame = Message<"workfort.nexus.v1.RemoteDev
   /**
    * Absent when the lease ended. Nexus's hand-written frame has null there; the
    * wire helpers leave the key out. A reader must take both as ended.
+   * Otherwise its device_id is the device_id above.
    *
    * @generated from field: workfort.nexus.v1.RemoteDeviceLease lease = 3;
    */
   lease?: RemoteDeviceLease | undefined;
+
+  /**
+   * Generation of the lease; without a lease, of the one that ended. From Nexus's own
+   * record. Strictly increasing over the leases of a device; a lease keeps its own
+   * when its duration changes. Never 0; absent only from an older Nexus. A JSON string
+   * in ProtoJSON ("7"). It is only here and not in RemoteDeviceLease, so the public
+   * REST API doesn't show it.
+   *
+   * @generated from field: uint64 lease_generation = 4;
+   */
+  leaseGeneration: bigint;
 };
 
 /**
@@ -204,7 +216,8 @@ export const RemoteDeviceLeaseUpdatedFrameSchema: GenMessage<RemoteDeviceLeaseUp
 
 /**
  * RemoteDeviceStreamOpenFrame says that a connection arrived at the device's
- * lease endpoint. The client answers "stream_ready" or "stream_close".
+ * lease endpoint. The client checks the binding, see "Stream binding" above, and
+ * answers "stream_ready" or "stream_close".
  *
  * @generated from message workfort.nexus.v1.RemoteDeviceStreamOpenFrame
  */
@@ -225,6 +238,40 @@ export type RemoteDeviceStreamOpenFrame = Message<"workfort.nexus.v1.RemoteDevic
    * @generated from field: string device_id = 3;
    */
   deviceId: string;
+
+  /**
+   * The lease that the stream belongs to, as in RemoteDeviceLease.lease_id.
+   *
+   * @generated from field: string lease_id = 4;
+   */
+  leaseId: string;
+
+  /**
+   * Generation of that lease, as in RemoteDeviceLeaseUpdatedFrame.lease_generation.
+   * Never 0. A JSON string in ProtoJSON ("7").
+   *
+   * @generated from field: uint64 lease_generation = 5;
+   */
+  leaseGeneration: bigint;
+
+  /**
+   * Kind of the device, as registered.
+   *
+   * @generated from field: string kind = 6;
+   */
+  kind: string;
+
+  /**
+   * Verified target recipient: the principal that the leased VM or job runs as, from
+   * Nexus's own record of the target. On an owner-lend it is who the device is lent
+   * to, NEVER the lender, so Nexus must not take it from the caller of the lease
+   * request. It is NEVER something that the guest asserted. When Nexus can't resolve
+   * it, there is no lease: Nexus never puts another owner or the caller in its place.
+   * Equal to RemoteDeviceLease.lessee.
+   *
+   * @generated from field: string recipient = 7;
+   */
+  recipient: string;
 };
 
 /**

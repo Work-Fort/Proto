@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package workfort.nexus.v1;
 
+import "google/protobuf/timestamp.proto";
 import "workfort/nexus/v1/vm.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
@@ -341,7 +342,8 @@ message VmHeartbeat {
   string last_activity = 2;
 }
 
-// RemoteDeviceSelector asks for a device bridged from a client machine.
+// RemoteDeviceSelector asks for a device bridged from a client machine. The last
+// three fields say how long; see "Duration" at RemoteDeviceLease.
 message RemoteDeviceSelector {
   // For example "adb".
   string kind = 1;
@@ -349,6 +351,12 @@ message RemoteDeviceSelector {
   string owner = 2;
   // Empty takes any free device.
   string serial = 3;
+  // Set at most one of until_revoked, ttl_sec and expires_at.
+  bool until_revoked = 4;
+  // Seconds from when the lease is made. 0 is the same as absent, never forever.
+  int32 ttl_sec = 5;
+  // Absolute deadline, also for more seconds than an int32 holds.
+  google.protobuf.Timestamp expires_at = 6;
 }
 
 // RemoteDevice is a bridged device. It is connected to one node of the Nexus
@@ -436,6 +444,39 @@ message RemoteDeviceList {
 // firewall rule by itself when the lease expires or the VM stops, crashes or is
 // deleted, also when it cannot reach the device's node.
 //
+// Duration. A caller gives at most one of three; two or more are a 400, and so are a
+// negative ttl_sec, one that its type can't hold, and a deadline that is not in the
+// future or not a time:
+//   - ttl_sec: seconds from now.
+//   - expires_at: an absolute deadline. Use it for any duration that ttl_sec can't
+//     hold. The contract sets no maximum.
+//   - until_revoked true: no deadline. Only this explicit choice makes a lease that
+//     doesn't expire.
+// ttl_sec 0, until_revoked false and an empty expires_at are the same as absent, and
+// none of them ever means forever. With none of the three:
+//   - A new lease gets Nexus's own finite default. An older sender knows no
+//     until_revoked, so its request reads like that and is never permanent.
+//   - A PATCH is a 400 and leaves the lease as it is, with a deadline or without one.
+//     A PATCH must say the new duration: the default is only for new leases, so it
+//     neither shortens an until_revoked lease nor extends one that is about to expire.
+//
+// In what Nexus reports, a lease has either expires_at, or until_revoked true and no
+// expires_at. A reader takes both or neither as an unknown duration, never as a
+// permanent one. So a client that asked for until_revoked and gets no until_revoked
+// back, from an older Nexus, has a finite lease.
+//
+// Consent and session. until_revoked only says how long the lender's consent lasts:
+// time doesn't end it. The lease is still one session, and it ends for good, whatever
+// its duration, when
+//   - it is ended or revoked (DELETE), or the authorization for it is lost;
+//   - the VM's run stops, crashes or is deleted, or the job ends;
+//   - the device is unregistered or the client's tunnel is disconnected.
+// While the transport between the nodes or to the client is silent or down, no
+// stream opens and the open ones end; that is no revocation, and coming back is no
+// new consent. A lease that has ended never comes back, and until_revoked is no
+// standing grant: the next VM run, job or tunnel needs a new lease. A client that
+// remembers the lender's choice for longer keeps that by itself, apart from the lease.
+//
 // Each lease has its own internal generation. A PATCH or DELETE applies only to
 // the lease and generation that Nexus found when it took the call. When that
 // lease was since revoked or has expired, a delayed PATCH or DELETE, or a
@@ -455,19 +496,26 @@ message RemoteDeviceList {
 message RemoteDeviceLease {
   string lease_id = 1;
   string device_id = 2;
+  // The verified principal that uses the device: the one that the leased VM or job
+  // runs as. When the owner lent the device it is the recipient, never the lender.
+  // When Nexus can't resolve it, it makes no lease.
   string lessee = 3;
   string vm_id = 4;
   string job_id = 5;
   string leased_at = 6;
+  // RFC 3339, UTC. Left out when until_revoked is true.
   string expires_at = 7;
   // Address the VM connects to, "<gateway>:<port>" on the CNI gateway of the
   // node that runs the VM or job, also when the device is connected to another node.
   string endpoint = 8;
-  // The device's owner when the owner lent it; empty otherwise.
+  // The device's owner when the owner lent it to somebody else; empty otherwise, also
+  // when the owner is the lessee. So it never equals lessee.
   string lent_by = 9;
   // Most recent stream close on this lease; absent again once a later stream
   // is ready.
   RemoteDeviceStreamClose last_stream_close = 10;
+  // The lease has no deadline; see "Duration" and "Consent and session" above.
+  bool until_revoked = 11;
 }
 
 // RemoteDeviceStreamClose is why a connection to a leased device ended.
@@ -489,14 +537,20 @@ message LeaseRemoteDeviceRequest {
   string vm_id = 1;
   // The lease ends when this job ends.
   string job_id = 2;
-  // Give ttl_sec or expires_at, not both; at most 7 days.
+  // Set at most one of ttl_sec, expires_at and until_revoked (400 otherwise); see
+  // "Duration" at RemoteDeviceLease. 0 is the same as absent, never forever.
   int32 ttl_sec = 3;
-  // RFC 3339.
+  // RFC 3339. Absolute deadline, also for more seconds than ttl_sec holds.
   string expires_at = 4;
+  // Lend without a deadline, until the lease is revoked or its session ends.
+  bool until_revoked = 5;
 }
 
 // ExtendRemoteDeviceLeaseRequest is the body of PATCH
-// /v1/remote-devices/{id}/lease. It sets a new expiry. The caller's
+// /v1/remote-devices/{id}/lease. It must set exactly one of ttl_sec, expires_at and
+// until_revoked; none, or only zero values, is a 400 that changes nothing. It
+// replaces the duration, in either direction: a
+// deadline ends until_revoked, and until_revoked removes the deadline. The caller's
 // authorization for the live VM is checked again, and the lease, its generation
 // and the run of the VM are compared in one step with the change: when any of
 // them is no longer current the call fails with 409 and changes no lease. See
@@ -505,10 +559,13 @@ message ExtendRemoteDeviceLeaseRequest {
   // Optional; 409 when it no longer names the device's lease. Without it the
   // call extends the lease that is current when Nexus takes the call.
   string lease_id = 1;
-  // Give ttl_sec or expires_at, not both; at most 7 days.
+  // Set exactly one of ttl_sec, expires_at and until_revoked (400 otherwise); see
+  // "Duration" at RemoteDeviceLease. 0 is the same as absent, never forever.
   int32 ttl_sec = 2;
-  // RFC 3339.
+  // RFC 3339. Absolute deadline, also for more seconds than ttl_sec holds.
   string expires_at = 3;
+  // The lease has no deadline from now on.
+  bool until_revoked = 4;
 }
 
 // CreateDriveRequest is the body of POST /v1/drives.

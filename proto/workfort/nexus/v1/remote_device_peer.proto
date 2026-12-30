@@ -2,6 +2,7 @@ syntax = "proto3";
 
 package workfort.nexus.v1;
 
+import "google/protobuf/timestamp.proto";
 import "workfort/nexus/v1/vm_api.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
@@ -174,6 +175,37 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1
 // does not know reads as no kind and is refused in the same way. Wherever this file
 // says that a request's vm_id and vm_instance_id are compared, stored or fenced, the
 // same holds for target.
+//
+// Duration. The rules at RemoteDeviceLease (vm_api.proto) hold between the nodes too.
+// A lease has a deadline or until_revoked, never both:
+//   - The requests for a new lease, POST /{id}/lease and /{id}/attach, set at most one
+//     of ttl_sec, expires_at and until_revoked. More is 400 VALIDATION. None is Node
+//     A's finite default, also from an older node; it is never permanent.
+//   - PATCH /{id}/lease sets exactly one of them. None, or only zero values, is 400
+//     VALIDATION, as is more than one. C refuses it without a call to A; A checks it
+//     again, whatever C did, and then changes nothing and sends B nothing. No node
+//     fills in a default.
+//   - Every other body with until_revoked states the duration of a lease and has
+//     exactly one of expires_at and until_revoked; the answer of /confirm only when
+//     active is true. Both or neither is 400 VALIDATION in a request. In an answer it
+//     is a failure: the receiver doesn't bind, commit or activate, and cleans up as
+//     after any failed step.
+//   - An older node ignores until_revoked and doesn't return it. When A asked for it
+//     and B's answer lacks it, A never assumes that B has the lease without a
+//     deadline. A failed create is torn down. A failed PATCH fails the caller's call
+//     and leaves the lease its former duration.
+//   - With until_revoked no timer ends the lease, on A or B. Everything else that
+//     ends one still does, see "Teardown", and /stream still needs A for each stream.
+//     Where this file says that something lasts until a lease expires, it then lasts
+//     until the lease ends.
+// B's own reservation of a target that it prepares stays short-lived, whatever the
+// duration of the lease.
+//
+// Authorization changes. A consumes Hive's feed of authorization changes
+// (AuthzInvalidationEvent, GET /v1/authz/invalidations/stream) for the leases of its
+// devices, by the consumer rules there. When a recheck denies a lease, A closes its
+// streams at once, ends it and tears down the bridge as below. A device whose bridge
+// is not yet proven gone stays taken, but no stream of it opens.
 //
 // Bridge setup, where the target is the live VM of a hot-lend, or the prepared VM
 // run or job attempt of an attach:
@@ -435,8 +467,9 @@ message PeerRemoteDeviceTarget {
 //     the lease.
 //   - The same request_id with the same inputs returns the original lease while it is
 //     active, with its current expiry.
-//   - Only the first request sets the duration. ttl_sec is not a bound input: a repeat
-//     never extends or shortens the lease, whatever ttl_sec it has.
+//   - Only the first request sets the duration. ttl_sec, expires_at and until_revoked
+//     are no bound inputs: a repeat never extends or shortens the lease, whatever it
+//     has there.
 //   - With other inputs it is 409 REQUEST_ID_CONFLICT.
 //   - Once the lease was released or has expired, or its reservation was cancelled,
 //     it is 409 REQUEST_ID_CONFLICT too. It never gets another lease.
@@ -465,13 +498,19 @@ message PeerAttachRemoteDeviceRequest {
   string target_node_id = 7;
   // Required. The target that Node B has prepared.
   PeerRemoteDeviceTarget target = 8;
-  // Lease duration in seconds; 0 leaves it to Node A. At most 7 days, as for
-  // LeaseRemoteDeviceRequest; a negative or larger one is 400 VALIDATION. Only the
-  // first request with a request_id sets it.
+  // Lease duration in seconds. Set at most one of ttl_sec, expires_at and
+  // until_revoked, from the RemoteDeviceSelector; see "Duration". 0 is the same as
+  // absent: Node A's finite default, never forever. A negative one, or one whose
+  // deadline is no valid time, is 400 VALIDATION. Only the first request with a
+  // request_id sets the duration.
   int64 ttl_sec = 9;
   // Required. Stable ID of this one device attachment within the VM run or job
   // attempt; another device of the same target has another one.
   string request_id = 10;
+  // Absolute deadline.
+  google.protobuf.Timestamp expires_at = 11;
+  // Lease without a deadline.
+  bool until_revoked = 12;
 }
 
 // Answer of POST /v1/peer/remote-devices/{id}/attach. Sent only once Node A has
@@ -485,6 +524,8 @@ message PeerAttachRemoteDeviceResponse {
   string endpoint = 4;
   // RFC 3339 UTC.
   string expires_at = 5;
+  // The lease has no deadline; expires_at is then empty. See "Duration".
+  bool until_revoked = 6;
 }
 
 // Body of POST /v1/peer/remote-devices/{id}/lease (Ingress C -> Device A).
@@ -507,7 +548,8 @@ message PeerLeaseRemoteDeviceRequest {
 // Body of PATCH /v1/peer/remote-devices/{id}/lease (Ingress C -> Device A).
 // Both expected_lease_id and expected_lease_generation are required (from the
 // pre-mutation local query) and compared atomically at Node A; mismatch returns
-// 409 STALE_GENERATION with no retry against a replacement lease.
+// 409 STALE_GENERATION with no retry against a replacement lease. A request without
+// a duration is 400 VALIDATION and changes nothing; see "Duration".
 message PeerExtendRemoteDeviceLeaseRequest {
   PeerCallerIdentity caller = 1;
   ExtendRemoteDeviceLeaseRequest request = 2;
@@ -573,6 +615,9 @@ message CreateRemoteDevicePeerBridgeRequest {
   // VM run or job attempt of a lease made with /{id}/attach. Set either this or
   // vm_id and vm_instance_id, never both (400 VALIDATION); see "Lease target".
   PeerRemoteDeviceTarget target = 14;
+  // The lease has no deadline, so Node B arms no expiry timer; expires_at is then
+  // empty. See "Duration".
+  bool until_revoked = 15;
 }
 
 // Answer of POST /v1/peer/remote-devices/bridges. For a job target vm_id,
@@ -591,14 +636,16 @@ message CreateRemoteDevicePeerBridgeResponse {
   string expires_at = 7;
   // Registration epoch of the request.
   uint64 registration_epoch = 8;
+  // The lease has no deadline; expires_at is then empty. See "Duration".
+  bool until_revoked = 9;
 }
 
 // Body of PATCH /v1/peer/remote-devices/bridges/{lease_id} (Node A -> Node B).
 // Pinned to stored device_node_id; Node B rechecks live VM authorization for
 // caller, for a job the authorization of the job, and verifies (registration_epoch,
-// lease_generation, vm_id, vm_instance_id) atomically. Only extends a committed
-// lease: it is no proof of the commit and activates nothing; see "Commit and
-// activation" above.
+// lease_generation, vm_id, vm_instance_id) atomically. Only changes the duration of a
+// committed lease, to a deadline or to until_revoked: it is no proof of the commit
+// and activates nothing; see "Commit and activation" above.
 message UpdateRemoteDevicePeerBridgeRequest {
   uint64 lease_generation = 1;
   string vm_id = 2;
@@ -612,6 +659,9 @@ message UpdateRemoteDevicePeerBridgeRequest {
   // VM run or job attempt of a lease made with /{id}/attach. Set either this or
   // vm_id and vm_instance_id, never both (400 VALIDATION); see "Lease target".
   PeerRemoteDeviceTarget target = 7;
+  // The lease has no deadline from now on: Node B disarms its expiry timer.
+  // expires_at is then empty. See "Duration".
+  bool until_revoked = 8;
 }
 
 // Answer of PATCH /v1/peer/remote-devices/bridges/{lease_id}.
@@ -622,6 +672,8 @@ message UpdateRemoteDevicePeerBridgeResponse {
   string expires_at = 4;
   // Registration epoch of the request.
   uint64 registration_epoch = 5;
+  // The lease has no deadline; expires_at is then empty. See "Duration".
+  bool until_revoked = 6;
 }
 
 // Body of DELETE /v1/peer/remote-devices/bridges/{lease_id} (Node A -> Node B).
@@ -672,7 +724,7 @@ message ConfirmRemoteDevicePeerLeaseResponse {
   // True only for that exact unexpired reservation, pending or active. Node B
   // binds only when it is true. It does not say that the lease is committed.
   bool active = 1;
-  // RFC 3339 UTC expiry of the reservation.
+  // RFC 3339 UTC expiry of the reservation; empty when until_revoked is true.
   string expires_at = 2;
   // Why active is false.
   RemoteDevicePeerError error = 3;
@@ -683,6 +735,8 @@ message ConfirmRemoteDevicePeerLeaseResponse {
   // pending. Node B activates an attach target only on this or the 200 of
   // /{id}/attach.
   bool committed = 5;
+  // The lease has no deadline; expires_at is then empty. See "Duration".
+  bool until_revoked = 6;
 }
 
 // Body of DELETE /v1/peer/remote-devices/leases/{lease_id} (Node B -> Node A

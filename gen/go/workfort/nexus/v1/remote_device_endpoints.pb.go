@@ -113,8 +113,9 @@ func (x *RemoteDeviceEndpointSnapshot) GetEndpoints() []*RemoteDeviceEndpoint {
 }
 
 // RemoteDeviceEndpoint describes one committed remote-device lease reachable
-// from inside the VM. Contains no keys, tokens, owner identities, or raw
-// device serials.
+// from inside the VM. Contains no keys, tokens, owner or recipient identities, or
+// raw device serials: the verified recipient of a lease goes only to the device's
+// client (RemoteDeviceStreamOpenFrame), never into this file.
 type RemoteDeviceEndpoint struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	LeaseId string                 `protobuf:"bytes,1,opt,name=lease_id,json=leaseId,proto3" json:"lease_id,omitempty"`
@@ -122,8 +123,13 @@ type RemoteDeviceEndpoint struct {
 	Kind string `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"`
 	// Literal "<gateway>:<port>" on this VM's CNI gateway.
 	Endpoint string `protobuf:"bytes,3,opt,name=endpoint,proto3" json:"endpoint,omitempty"`
-	// RFC 3339 UTC lease expiry timestamp; empty when unbounded.
-	ExpiresAt     string `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	// RFC 3339 UTC lease expiry timestamp; left out when until_revoked is true.
+	ExpiresAt string `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	// The lease has no deadline. It still ends with its session, and the endpoint
+	// then leaves the snapshot. With neither this nor expires_at, from an older
+	// Nexus, the duration is unknown: use the endpoint while it is listed and never
+	// assume that it stays.
+	UntilRevoked  bool `protobuf:"varint,5,opt,name=until_revoked,json=untilRevoked,proto3" json:"until_revoked,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -186,6 +192,13 @@ func (x *RemoteDeviceEndpoint) GetExpiresAt() string {
 	return ""
 }
 
+func (x *RemoteDeviceEndpoint) GetUntilRevoked() bool {
+	if x != nil {
+		return x.UntilRevoked
+	}
+	return false
+}
+
 var File_workfort_nexus_v1_remote_device_endpoints_proto protoreflect.FileDescriptor
 
 const file_workfort_nexus_v1_remote_device_endpoints_proto_rawDesc = "" +
@@ -194,13 +207,14 @@ const file_workfort_nexus_v1_remote_device_endpoints_proto_rawDesc = "" +
 	"\x1cRemoteDeviceEndpointSnapshot\x12$\n" +
 	"\x0evm_instance_id\x18\x01 \x01(\tR\fvmInstanceId\x12\x1a\n" +
 	"\brevision\x18\x02 \x01(\x04R\brevision\x12E\n" +
-	"\tendpoints\x18\x03 \x03(\v2'.workfort.nexus.v1.RemoteDeviceEndpointR\tendpoints\"\x80\x01\n" +
+	"\tendpoints\x18\x03 \x03(\v2'.workfort.nexus.v1.RemoteDeviceEndpointR\tendpoints\"\xa5\x01\n" +
 	"\x14RemoteDeviceEndpoint\x12\x19\n" +
 	"\blease_id\x18\x01 \x01(\tR\aleaseId\x12\x12\n" +
 	"\x04kind\x18\x02 \x01(\tR\x04kind\x12\x1a\n" +
 	"\bendpoint\x18\x03 \x01(\tR\bendpoint\x12\x1d\n" +
 	"\n" +
-	"expires_at\x18\x04 \x01(\tR\texpiresAtB=Z;github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1b\x06proto3"
+	"expires_at\x18\x04 \x01(\tR\texpiresAt\x12#\n" +
+	"\runtil_revoked\x18\x05 \x01(\bR\funtilRevokedB=Z;github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1b\x06proto3"
 
 var (
 	file_workfort_nexus_v1_remote_device_endpoints_proto_rawDescOnce sync.Once

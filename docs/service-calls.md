@@ -241,6 +241,32 @@ Some hand-written readers would misread the generated form without an error:
 - **Remote device tunnel.** Scope refuses a `registered` frame without `devices`, which
   Nexus sends as `[]` when no device is left. The wire helpers leave the empty list
   out, so Scope must accept a missing `devices` before Nexus switches.
+- **Duration of a device lease.** `until_revoked` is the only way to a lease without a
+  deadline; `ttl_sec` 0 is the same as absent. A new lease without any duration gets Nexus's
+  finite default, as before. A `PATCH` without one stays a `400` that changes nothing, also
+  between nodes. An older Nexus ignores `until_revoked` and makes a finite lease, so a client
+  shows what the answer says, not what it asked for. Between nodes, a bridge answer without
+  the `until_revoked` that was asked for is a failure. The rules are in
+  [`vm_api.proto`](../proto/workfort/nexus/v1/vm_api.proto), "Duration", with cases in
+  [`nexus_remote_device_lease.json`](../contract-tests/nexus_remote_device_lease.json).
+- **Binding of device streams.** Nexus sends `lease_generation` in every `lease_updated`,
+  also when a lease ended, and `lease_id`, `lease_generation`, `kind` and `recipient` in
+  `stream_open`, before Scope offers any new kind of device: Scope refuses a
+  new kind without them, and accepts their absence only for kinds from before. `recipient` is
+  the verified recipient, never the lender or what the guest says. The generation of
+  `lease_updated` is the fence: Scope ignores a lower one, never takes a generation from
+  `stream_open`, and never brings back a lease that ended, was replaced or lost its device.
+  Nexus switches both frames in the same release, since after either of them Scope no longer
+  accepts an unbound stream on that connection. The rules are in
+  [`remote_device_tunnel.proto`](../proto/workfort/nexus/v1/remote_device_tunnel.proto).
+- **Owner-lend check and authorization changes.** Hive adopts `owner_lend` and
+  `/v1/authz/invalidations/stream` first. Nexus accepts an owner-lend only with the reason
+  `owner_lend`, so an older Hive that ignores the field allows none. Nexus never repeats a
+  denied standing check with `owner_lend`. Without the feed Nexus counts as disconnected
+  from it, so leases that depend on it stay suspended. The rules are in
+  [`agent_api.proto`](../proto/workfort/hive/v1/agent_api.proto), "Owner-lend check", and
+  [`authz_invalidation.proto`](../proto/workfort/hive/v1/authz_invalidation.proto), with
+  cases in [`hive_authz_invalidation.json`](../contract-tests/hive_authz_invalidation.json).
 - **Handoff notes.** Hive adopts `context_ref` and `note_version` first, then
   Adjutant and the `hive` CLI. From its first version with the fields, Hive withholds
   every note it can't verify, so agents with an older client can start without their
@@ -300,7 +326,8 @@ exists here and at least one side still uses a hand-written struct.
 | Hive → Nexus | VMs, exec, drives, images, peers | `nexus/v1/vm_api.proto` | Defined |
 | Hive → Adjutant | `adjutant drain --status --json`, run through Nexus exec | `DrainStatus` (`adjutant/v1/drain.proto`) | Defined |
 | Agents → Adjutant | `websearch` and `websearch --providers`, run as a command | `WebSearchResponse`, `WebSearchProviders` (`adjutant/v1/web_search.proto`) | Defined |
-| Nexus → Hive | permission check | `CheckAuthzRequest` / `CheckAuthzResponse` | Defined |
+| Nexus → Hive | permission check, also of the recipient when an owner lends a device (`owner_lend`) | `CheckAuthzRequest` / `CheckAuthzResponse` | Defined |
+| Nexus → Hive | feed of authorization changes (`GET /v1/authz/invalidations/stream`, server-sent events) | `StreamAuthzInvalidationsRequest`, `AuthzInvalidationEvent` (`hive/v1/authz_invalidation.proto`) | Defined; new here |
 | Nexus → Pylon | VM lifecycle webhooks (`vm.created`, `vm.started`, `vm.stopped`, `vm.deleted`, `vm.moved`) | `VmEvent` with `VmEndpoint` (`nexus/v1/vm.proto`) | Defined; not sent yet |
 | Nexus → Combine | web bundle upload | `web_bundle.proto` | Typed |
 | Pylon → Combine | web bundles, app state | `web_bundle.proto`, `app_state.proto` | Typed |
@@ -857,7 +884,7 @@ its mobile push routes (`/v1/push/sender-info`, `/v1/me/push-registrations...`, 
 Sharkfin's `/api/v1/custom-media`, `/api/v1/admin/custom-media`, `/api/v1/admin/external-identities/deactivate` and `.../reactions/custom/{custom_emoji_id}` routes and its `/api/v1/attachments/{id}/check-access` route,
 the `/v1/storage/usage` route of Flow, Nexus, Combine and Sharkfin,
 Sharkfin's `/api/v1/storage/attachments...` and `/api/v1/admin/storage/retention` routes,
-Hive's `/v1/documents/{id}/attachments`, `/v1/me/devices/grants`, `/v1/runtime-env...` and `/v1/settings/keepers` routes, Pylon's `/api/shared-ui/...` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`
+Hive's `/v1/authz/invalidations/stream`, `/v1/documents/{id}/attachments`, `/v1/me/devices/grants`, `/v1/runtime-env...` and `/v1/settings/keepers` routes, Pylon's `/api/shared-ui/...` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`
 and `/v1/peer/remote-devices/...` and `/v1/delegated/jobs/{id}/...` routes, are newer: their types were added here first.
 
 `A` → `B` is the request and the answer; a single type is the only JSON body. "Typed"
@@ -1149,6 +1176,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/v1/api-keys/{id}` | `ApiKey` |
 | DELETE | `/v1/api-keys/{id}` | None: no JSON body |
 | POST | `/v1/authz/check` | `CheckAuthzRequest` → `CheckAuthzResponse` |
+| GET | `/v1/authz/invalidations/stream` | `StreamAuthzInvalidationsRequest` (query); the data of each server-sent event is an `AuthzInvalidationEvent` |
 | POST | `/v1/auto-switch` | `StartAutoSwitchRequest` → `StartAutoSwitchResponse` |
 | GET | `/v1/auto-switch/agents` | `ListAutoSwitchAgentsResponse` |
 | GET | `/v1/base-prompts` | bare array of `BasePrompt` |
