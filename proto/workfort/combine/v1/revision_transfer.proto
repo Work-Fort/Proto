@@ -67,6 +67,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combi
 //     ACTIVE. In every other case it is 404 OFFER_NOT_FOUND, whatever the reason.
 //     The answer has Content-Type application/x-git-bundle, bundle_size_bytes as
 //     Content-Length and the quoted bundle_sha256 as ETag.
+//   - No answer on any route gives the peer_principal the idempotency_key, also not
+//     when it has revision_transfer:offer as well.
 //
 // Offering. Combine takes source_fort_id from its own identity and source_repo_id
 // from the path. peer_principal must be the identity that Combine's configuration
@@ -86,8 +88,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combi
 //   1. Checks the caller's access and the fields of the request.
 //   2. Reads the bundle, no further than its size limit, and compares its SHA-256
 //      with expected_bundle_sha256.
-//   3. Looks for an earlier import by key and offer, see "Replays". One of the same
-//      revision by another offer is only found after step 6.
+//   3. Looks for an earlier import, first by key and then by offer, see "Replays".
+//      One of the same revision by another offer is only found after step 6.
 //   4. Finds source_fort_id among the peers in its own configuration, which has the
 //      address and the target's own credential there. Without one it is
 //      PEER_UNCONFIGURED.
@@ -133,8 +135,11 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combi
 //
 // Replays. An idempotency_key counts per caller and repository. The same key with
 // the same request gives the original offer, in its current status, or the original
-// receipt, with 200. The same key with another request is 409 CONFLICT. A refused or
-// failed call doesn't use up its key.
+// receipt, with 200. The same key with another request is 409 CONFLICT. Every call
+// that succeeds binds its key to its request and result, also an import that only
+// found the receipt that was there. The key is checked before the offer, so another
+// one can't get past it. A refused or failed call doesn't use up its key. The
+// caller's access in this Fort is checked again on every replay, before the key.
 //   There is at most one import for (target_repo_id, source_fort_id, source_repo_id,
 // peer_principal, base_sha, head_sha), also when calls run at the same time or
 // Combine stops halfway: without a receipt there is no import, and trying again
@@ -150,10 +155,15 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combi
 // visible and approves nothing. It copies the objects into the working repository
 // and creates target_branch at head_sha. It never moves a branch: one that exists
 // at another commit is CONFLICT. The default branch and every protected branch are
-// TRUNK_FORBIDDEN, whatever else the caller may do. It opens no pull request, merges
-// nothing and publishes nothing to an upstream. It doesn't ask the source.
+// TRUNK_FORBIDDEN, whatever else the caller may do. It doesn't ask the source.
+//   Visibility is all it gives. Neither promoting nor a replay of it starts CI, runs a
+// hook, sends a webhook or other event that starts work, syncs a mirror, opens a pull
+// request, merges anything or pushes to an upstream, also when the repository is set
+// up to do that for a new branch. Running checks on the revision takes a separate
+// local action, with its own authorization in the target Fort.
 //   An import is promoted at most once. The same branch again gives the same answer;
-// another one is ALREADY_PROMOTED.
+// another one is ALREADY_PROMOTED. A replay needs revision_transfer:promote at that
+// time, like the first call.
 //
 // Paging. page_size is 1 to 200; missing or 0 means 50 and a larger one means 200.
 // page_token is the next_page_token of the previous page, bound to the caller and
@@ -232,8 +242,8 @@ message RevisionOffer {
   google.protobuf.Timestamp expires_at = 17;
   // Set once the offer is revoked.
   google.protobuf.Timestamp revoked_at = 18;
-  // Only for a caller with revision_transfer:offer on the repository; the peer never
-  // sees it.
+  // Only for a caller with revision_transfer:offer on the repository who isn't
+  // peer_principal: the peer never sees it, whatever else it may do.
   string idempotency_key = 19;
 }
 

@@ -410,8 +410,8 @@ type RevisionOffer struct {
 	ExpiresAt   *timestamppb.Timestamp `protobuf:"bytes,17,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
 	// Set once the offer is revoked.
 	RevokedAt *timestamppb.Timestamp `protobuf:"bytes,18,opt,name=revoked_at,json=revokedAt,proto3" json:"revoked_at,omitempty"`
-	// Only for a caller with revision_transfer:offer on the repository; the peer never
-	// sees it.
+	// Only for a caller with revision_transfer:offer on the repository who isn't
+	// peer_principal: the peer never sees it, whatever else it may do.
 	IdempotencyKey string `protobuf:"bytes,19,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache

@@ -362,7 +362,7 @@ func (m *transferModel) createOffer(c transferCall, r *combinev1.CreateRevisionO
 		if !proto.Equal(old.request, r) {
 			return 0, nil, refuseTransfer("CONFLICT")
 		}
-		return 200, m.offer(old.id, c.Now), nil
+		return 200, m.offerFor(c, old.id), nil
 	}
 	expires := c.Now.Add(time.Duration(m.world.OfferLifetimeSeconds.Default) * time.Second)
 	if r.ExpiresAt != nil {
@@ -391,7 +391,7 @@ func (m *transferModel) createOffer(c transferCall, r *combinev1.CreateRevisionO
 	m.offers = append(m.offers, o)
 	m.bundles[o.OfferId] = c.Export
 	m.replays[key] = transferReplay{r, o.OfferId}
-	return 201, m.offer(o.OfferId, c.Now), nil
+	return 201, m.offerFor(c, o.OfferId), nil
 }
 
 // offer is a copy of an offer with its status at that time, or nil.
@@ -412,17 +412,24 @@ func (m *transferModel) offer(id string, now time.Time) *combinev1.RevisionOffer
 	return o
 }
 
+// offerFor is an offer as the caller may see it: never with the idempotency key for
+// its peer, whatever the grants.
+func (m *transferModel) offerFor(c transferCall, id string) *combinev1.RevisionOffer {
+	o := m.offer(id, c.Now)
+	if o != nil && c.Caller == o.PeerPrincipal {
+		o.IdempotencyKey = ""
+	}
+	return o
+}
+
 // readOffer is GET /revision-offers/{offer_id}; peer says that the caller is the
 // one the offer is for.
 func (m *transferModel) readOffer(c transferCall) (o *combinev1.RevisionOffer, peer bool, err error) {
-	o = m.offer(c.OfferID, c.Now)
+	o = m.offerFor(c, c.OfferID)
 	peer = o != nil && c.Caller == o.PeerPrincipal && slices.Contains(c.Grants, "revision_transfer:fetch")
 	offerer := o != nil && c.can("revision_transfer:offer", o.SourceRepoId)
 	if !peer && !offerer {
 		return nil, false, refuseTransfer("OFFER_NOT_FOUND")
-	}
-	if !offerer {
-		o.IdempotencyKey = ""
 	}
 	return o, peer, nil
 }
@@ -472,14 +479,21 @@ func (m *transferModel) importRevision(c transferCall, r *combinev1.ImportRevisi
 	}
 
 	key := "import " + c.Caller + " " + repo.ID + " " + r.IdempotencyKey
-	old, replay := m.replays[key]
+	if old, ok := m.replays[key]; ok {
+		if !proto.Equal(old.request, r) {
+			return 0, nil, &transferRefusal{code: "CONFLICT", existing: old.id}
+		}
+		i, err := m.imported(old.id, repo.ID)
+		return 200, i, err
+	}
 	for _, i := range m.imports {
-		if i.TargetRepoId != repo.ID || !(replay && i.ImportId == old.id || i.SourceFortId == r.SourceFortId && i.OfferId == r.OfferId) {
+		if i.TargetRepoId != repo.ID || i.SourceFortId != r.SourceFortId || i.OfferId != r.OfferId {
 			continue
 		}
-		if replay && !proto.Equal(old.request, r) || i.BundleSha256 != r.ExpectedBundleSha256 || i.HeadSha != r.ExpectedHeadSha {
+		if i.BundleSha256 != r.ExpectedBundleSha256 || i.HeadSha != r.ExpectedHeadSha {
 			return 0, nil, &transferRefusal{code: "CONFLICT", existing: i.ImportId}
 		}
+		m.replays[key] = transferReplay{r, i.ImportId}
 		return 200, i, nil
 	}
 
@@ -548,10 +562,10 @@ func (m *transferModel) importRevision(c transferCall, r *combinev1.ImportRevisi
 	return 201, i, nil
 }
 
-// imported finds an import of the repository in the path.
-func (m *transferModel) imported(c transferCall, repoID string) (*combinev1.RevisionImportReceipt, error) {
+// imported finds an import of a repository.
+func (m *transferModel) imported(id, repoID string) (*combinev1.RevisionImportReceipt, error) {
 	for _, i := range m.imports {
-		if i.ImportId == c.ImportID && i.TargetRepoId == repoID {
+		if i.ImportId == id && i.TargetRepoId == repoID {
 			return i, nil
 		}
 	}
@@ -566,7 +580,7 @@ func (m *transferModel) promote(c transferCall, r *combinev1.PromoteRevisionImpo
 	if f := transferRequestField(r); f != "" {
 		return 0, nil, refuseTransfer("INVALID_REQUEST", f)
 	}
-	i, err := m.imported(c, repo.ID)
+	i, err := m.imported(c.ImportID, repo.ID)
 	if err != nil {
 		return 0, nil, err
 	}
@@ -623,7 +637,7 @@ func (m *transferModel) answer(t *testing.T, c transferCall) (status int, body p
 				delete(m.bundles, c.OfferID)
 			}
 		}
-		return 200, &combinev1.RevokeRevisionOfferResponse{Offer: m.offer(c.OfferID, c.Now)}, "", nil
+		return 200, &combinev1.RevokeRevisionOfferResponse{Offer: m.offerFor(c, c.OfferID)}, "", nil
 	case "POST /repos/{repo}/revision-imports":
 		status, body, err = m.importRevision(c, decodeStrict(t, "workfort.combine.v1.ImportRevisionRequest", c.Request).(*combinev1.ImportRevisionRequest))
 	case "POST /repos/{repo}/revision-imports/{import_id}/promote":
@@ -634,7 +648,7 @@ func (m *transferModel) answer(t *testing.T, c transferCall) (status int, body p
 			return 0, nil, "", refuseTransfer("REPOSITORY_NOT_FOUND")
 		}
 		if strings.HasSuffix(path, "{import_id}") {
-			i, err := m.imported(c, repoID)
+			i, err := m.imported(c.ImportID, repoID)
 			return 200, i, "", err
 		}
 		list := &combinev1.ListRevisionImportsResponse{}

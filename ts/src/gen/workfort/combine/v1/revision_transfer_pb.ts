@@ -196,8 +196,8 @@ export type RevisionOffer = Message<"workfort.combine.v1.RevisionOffer"> & {
   revokedAt?: Timestamp | undefined;
 
   /**
-   * Only for a caller with revision_transfer:offer on the repository; the peer never
-   * sees it.
+   * Only for a caller with revision_transfer:offer on the repository who isn't
+   * peer_principal: the peer never sees it, whatever else it may do.
    *
    * @generated from field: string idempotency_key = 19;
    */

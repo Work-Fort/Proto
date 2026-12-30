@@ -1,5 +1,6 @@
 import { fromBinary, fromJson, toBinary, type DescMessage, type JsonObject, type JsonValue } from "@bufbuild/protobuf";
 import { readFileSync } from "node:fs";
+import { isDeepStrictEqual } from "node:util";
 import { describe, expect, it } from "vitest";
 
 import * as proto from "./index.js";
@@ -221,7 +222,15 @@ describe("revision transfer vectors", () => {
         expect(refused).toBeUndefined();
         expect(c.grants).toContain(`revision_transfer:offer:${c.body!.source_repo_id}`);
         expect(world.source.peers[request.target_fort_id]).toBe(request.peer_principal);
-        expect(c.body).toMatchObject({ ...c.request, source_fort_id: world.source.fort_id });
+        const { idempotency_key, ...bound } = c.request!;
+        expect(c.body).toMatchObject({ ...bound, source_fort_id: world.source.fort_id });
+        // The peer never sees the key, also not of its own offer.
+        const seen = c.caller === request.peer_principal ? undefined : idempotency_key;
+        expect(c.body!.idempotency_key).toBe(seen);
+      } else if (is(c, "POST", "/revoke") && c.status === 200) {
+        const offer = c.body!.offer as JsonObject;
+        expect(c.grants).toContain(`revision_transfer:offer:${offer.source_repo_id}`);
+        expect("idempotency_key" in offer).toBe(c.caller !== offer.peer_principal);
       } else if (c.route.startsWith("GET /api/v1/revision-offers/") && c.status === 200) {
         const offer = history(s).find((o) => o.status === 201 && o.body?.offer_id === c.offer_id)!.body!;
         const peer = c.caller === offer.peer_principal && c.grants.includes("revision_transfer:fetch");
@@ -231,7 +240,7 @@ describe("revision transfer vectors", () => {
           expect(world.bundles[c.bytes].sha256).toBe(offer.bundle_sha256);
         } else {
           expect(peer || offerer).toBe(true);
-          expect("idempotency_key" in c.body!).toBe(offerer);
+          expect("idempotency_key" in c.body!).toBe(c.caller !== offer.peer_principal);
           expect(pick(c.body!)).toEqual(pick(offer));
         }
       }
@@ -274,6 +283,29 @@ describe("revision transfer vectors", () => {
       expect(repo.reachable[ref]).toContain(offer.base_sha);
       expect(receipt.status).toBe("REVISION_IMPORT_STATUS_QUARANTINED");
     });
+  });
+
+  it.each(sequences)("sequence $id: a key stays bound to its import", (s) => {
+    const bound = new Map<string, { request: JsonObject; id: JsonValue }>();
+    for (const c of history(s)) {
+      if (!is(c, "POST", "/revision-imports")) continue;
+      const repo = world.target.repositories[c.repo!];
+      // Access and the digest of the upload come before the key.
+      if (!c.caller || !c.grants.includes(`revision_transfer:import:${repo.id}`)) continue;
+      if (world.bundles[c.upload!].sha256 !== c.request!.expected_bundle_sha256) continue;
+      const name = JSON.stringify([c.caller, repo.id, c.request!.idempotency_key]);
+      const first = bound.get(name);
+      if (!first) {
+        // Also a 200, which found the import by its offer.
+        if (c.status < 400) bound.set(name, { request: c.request!, id: c.body!.import_id });
+        continue;
+      }
+      if (isDeepStrictEqual(c.request, first.request)) {
+        expect([c.status, c.body!.import_id]).toEqual([200, first.id]);
+      } else {
+        expect([c.status, refusal(c), c.body!.existing_import_id]).toEqual([409, "CONFLICT", first.id]);
+      }
+    }
   });
 
   const structural = Object.entries(world.bundles).flatMap(([name, b]) => {
