@@ -371,7 +371,7 @@ exists here and at least one side still uses a hand-written struct.
 | Flow → Nexus | one job read for a person or an agent: the job, a step's log, a link to an artifact (`/v1/delegated/jobs/{id}/...`) | `nexus/v1/delegated_job_read.proto` | Defined; new here |
 | Flow → Sharkfin | messages, channels, register, webhooks, reactions, question cards, attachments | `sharkfin/v1/rest_api.proto` | Defined |
 | Flow → Sharkfin | whether a person may read an attachment, before Flow copies it for them (`POST /api/v1/attachments/{id}/check-access`); see [Attachment access checks in Sharkfin](#attachment-access-checks-in-sharkfin) | `sharkfin/v1/attachment_access.proto` | Defined; new here |
-| Flow → Sharkfin | wake events | `WakeEvent` | Typed |
+| Flow → Sharkfin | wake events (`GET /api/v1/wake/events`): `offline_mention`, and `offline_channel_message`, which is new here; see [Channel wakes in Sharkfin](#channel-wakes-in-sharkfin) | `WakeEvent` (`sharkfin/v1/wake.proto`) | Typed |
 | Flow → Combine | issues, comments, pull requests, publishing, CI, upstream pull requests | `combine/v1/repo_api.proto` | Defined |
 | Flow → Combine | API keys of local workers (`/api/v1/api-keys`) | `combine/v1/key_api.proto` | Defined |
 | Flow → Combine | upstream events, web bundles | `UpstreamEventPage`, `web_bundle.proto` | Typed |
@@ -408,6 +408,7 @@ exists here and at least one side still uses a hand-written struct.
 | Clients → Sharkfin | attachment storage: use per channel and kind, preview and run a prune (`/api/v1/storage/attachments...`), retention policy (`/api/v1/admin/storage/retention`); see [Attachment storage in Sharkfin](#attachment-storage-in-sharkfin) | `sharkfin/v1/storage_prune_api.proto`, `sharkfin/v1/attachment_removal.proto` | Defined; new here |
 | Clients → Sharkfin | the open question and checklist cards that wait for the caller (`GET /api/v1/me/decisions`), and the `decisions.changed` event of `/ws`; see [Decisions inbox in Sharkfin](#decisions-inbox-in-sharkfin) | `sharkfin/v1/decisions_api.proto`, `DecisionsChangedEvent` (`sharkfin/v1/socket.proto`) | Defined; new here |
 | Clients → Sharkfin | the caller's own order of sub-channels in the sidebar (`GET /api/v1/me/sidebar-order`, `PUT /api/v1/me/sidebar-order/{parent_channel_id}`); see [Sidebar order in Sharkfin](#sidebar-order-in-sharkfin) | `sharkfin/v1/sidebar_order_api.proto` | Defined; new here |
+| Clients, agents → Sharkfin | which agents a post in a channel wakes (`/api/v1/me/wake-channels...`, `/api/v1/channels/{channel}/wake-agents...`); see [Channel wakes in Sharkfin](#channel-wakes-in-sharkfin) | `sharkfin/v1/wake_channel_api.proto` | Defined; new here |
 | Any service → Pylon → Scope | ID prefixes and icon: `GET /ui/health`, then `GET /api/services` | `entity_prefixes` and `icon` of `ServiceManifest` (`common/v1/service.proto`) and `ServiceEntry` (`pylon/v1/service.proto`) | Defined; new here |
 | Flow → Pylon | registered ceremony origins, read live from `GET /api/services` | `ServiceList.ceremony_origins` (`pylon/v1/ceremony_origin.proto`) | Defined; new here |
 | Scope, delivery services → Flow | hardware-key ceremonies (`/v1/ceremonies`) | `flow/v1/ceremony.proto` | Defined; new here |
@@ -634,6 +635,38 @@ in [`sharkfin_sidebar_order.json`](../contract-tests/sharkfin_sidebar_order.json
 - **Hidden channels stay hidden.** Reads leave them out without a sign. A write that lists
   anything but a visible direct child gets the same `400`, and one for a parent that isn't
   visible the same `404`, whatever the reason.
+
+### Channel wakes in Sharkfin
+
+A person's post in a channel can start agents that are offline, if they are opted in for
+that channel. The rules are in [`wake.proto`](../proto/workfort/sharkfin/v1/wake.proto) (the
+stream) and [`wake_channel_api.proto`](../proto/workfort/sharkfin/v1/wake_channel_api.proto)
+(the opt-ins), with cases in
+[`sharkfin_channel_wake_v1.json`](../contract-tests/sharkfin_channel_wake_v1.json):
+
+- **A second event on the same stream.** `offline_channel_message` is a `WakeEvent` like
+  `offline_mention`, which stays as it is. `body` and `resolved_handle` are always empty:
+  subscribers don't get the text. A frame that breaks the rules is dropped.
+- **Only people cause it.** The sender is an active, internal person whom the policy lets
+  trigger wakes. Posts of agents, services and external accounts never do, so agents can't
+  wake each other in a loop. DMs and archived channels don't count, and without an active
+  policy nothing is sent.
+- **Only agents are woken.** The target is an active, internal agent that is offline, opted
+  in, able to read the channel and allowed by the policy. It is never an ephemeral worker: a
+  post must not run a past job again.
+- **One start per `(message_id, target_id)`,** across both events. A mention wins. The
+  username is only for routing.
+- **Live only.** Events that a subscriber misses while it is away aren't sent again, and the
+  SSE id is no cursor. An event starts the agent and doesn't deliver the message: the agent
+  reads that from Sharkfin with its own rights and cursor.
+- **Opt-ins are off by default** and belong to a channel UUID and an identity ID. They are
+  separate from watches, and `PUT` and `DELETE` are idempotent.
+- **An agent opts itself in** for channels that it can read. It can always opt out by UUID,
+  also after it has lost access.
+- **An operator** needs to read the channel and to hold `sharkfin:policy:delegate`
+  (`manage_roles`). They can remove agents that are no longer eligible without giving them
+  access. Lists are filtered before paging.
+- **Every change is in the audit log,** with who made it.
 
 ### Shared UI from Pylon
 
@@ -1032,6 +1065,7 @@ its mobile push routes (`/v1/push/sender-info`, `/v1/me/push-registrations...`, 
 Sharkfin's `/api/v1/custom-media`, `/api/v1/admin/custom-media`, `/api/v1/admin/external-identities/deactivate` and `.../reactions/custom/{custom_emoji_id}` routes and its `/api/v1/attachments/{id}/check-access` route,
 the `/v1/storage/usage` route of Flow, Nexus, Combine and Sharkfin,
 Sharkfin's `/api/v1/storage/attachments...` and `/api/v1/admin/storage/retention` routes,
+its `/api/v1/me/wake-channels...` and `/api/v1/channels/{channel}/wake-agents...` routes,
 Hive's `/v1/authz/invalidations/stream`, `/v1/documents/{id}/attachments`, `/v1/me/devices/grants`, `/v1/runtime-env...` and `/v1/settings/keepers` routes, Pylon's `/api/shared-ui/...` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`
 and `/v1/peer/remote-devices/...` and `/v1/delegated/jobs/{id}/...` routes, are newer: their types were added here first.
 
@@ -2048,6 +2082,9 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/api/v1/channels/{channel}/read-cursors` | `ListReadCursorsResponse` |
 | PUT | `/api/v1/channels/{channel}/star` | `SetChannelStarRequest` → `ChannelStar` |
 | POST | `/api/v1/channels/{channel}/unarchive` | `ArchiveChannelResponse` |
+| GET | `/api/v1/channels/{channel}/wake-agents` | `ListWakeAgentsResponse` (query `ListWakeAgentsRequest`) |
+| PUT | `/api/v1/channels/{channel}/wake-agents/{username}` | `WakeAgent` |
+| DELETE | `/api/v1/channels/{channel}/wake-agents/{username}` | None: no JSON body |
 | GET | `/api/v1/custom-media` | `ListCustomMediaResponse` (query `ListCustomMediaRequest`) |
 | POST | `/api/v1/custom-media` | `UploadCustomMediaRequest` (parts of `multipart/form-data`, with the file last) → `CustomMediaAsset` |
 | PATCH | `/api/v1/custom-media/{id}` | `UpdateCustomMediaRequest` → `CustomMediaAsset` |
@@ -2069,6 +2106,9 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/api/v1/me/sidebar-order` | `GetSidebarOrderResponse` |
 | PUT | `/api/v1/me/sidebar-order/{parent_channel_id}` | `SetSidebarOrderRequest` → `SidebarOrder` |
 | PUT | `/api/v1/me/state` | `SetPresenceStateRequest` → `UserPresence` |
+| GET | `/api/v1/me/wake-channels` | `ListWakeChannelsResponse` (query `ListWakeChannelsRequest`) |
+| PUT | `/api/v1/me/wake-channels/{channel}` | `WakeChannel` |
+| DELETE | `/api/v1/me/wake-channels/{channel}` | None: no JSON body |
 | GET | `/api/v1/media/config` | `MediaConfig` |
 | POST | `/api/v1/messages/{id}/a2ui-checklist` | `ToggleChecklistItemRequest` → `ToggleChecklistItemResponse` |
 | POST | `/api/v1/messages/{id}/a2ui-resolve` | `ResolveQuestionRequest` |

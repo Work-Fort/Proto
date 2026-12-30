@@ -13,29 +13,36 @@ export const file_workfort_sharkfin_v1_wake: GenFile = /*@__PURE__*/
   fileDesc("Ch93b3JrZm9ydC9zaGFya2Zpbi92MS93YWtlLnByb3RvEhR3b3JrZm9ydC5zaGFya2Zpbi52MSKiAgoJV2FrZUV2ZW50Eg0KBWV2ZW50GAEgASgJEg4KBnRhcmdldBgCIAEoCRIRCgl0YXJnZXRfaWQYAyABKAkSEwoLdGFyZ2V0X3R5cGUYBCABKAkSHAoPcmVzb2x2ZWRfaGFuZGxlGAUgASgJSACIAQESDAoEZnJvbRgGIAEoCRIRCglmcm9tX3R5cGUYByABKAkSDwoHY2hhbm5lbBgIIAEoCRIUCgxjaGFubmVsX3V1aWQYCSABKAkSFAoMY2hhbm5lbF90eXBlGAogASgJEgsKA3NlcRgLIAEoAxISCgptZXNzYWdlX2lkGAwgASgDEgwKBGJvZHkYDSABKAkSDwoHc2VudF9hdBgOIAEoCUISChBfcmVzb2x2ZWRfaGFuZGxlQkNaQWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9zaGFya2Zpbi92MTtzaGFya2ZpbnYxYgZwcm90bzM");
 
 /**
- * WakeEvent is the JSON of one `data:` line of Sharkfin's wake stream, the
- * server-sent events of GET /api/v1/wake/events (source: Sharkfin
- * pkg/daemon/wake_stream.go, WakeEvent). Read by Flow's wake controller.
- * The SSE framing itself (event/id lines) is not modelled.
+ * WakeEvent is the JSON of one `data:` line of the wake stream.
+ *
+ * For offline_channel_message a subscriber drops the frame unless all of this
+ * holds. It doesn't repair one, and doesn't treat it as an offline_mention:
+ *   - event is the name in the `event:` line. That is also checked when only one
+ *     of the two is offline_channel_message.
+ *   - message_id and seq are above 0; target, target_id and channel_uuid are set.
+ *   - target_type is "agent", from_type is "user" and channel_type is "channel".
+ *   - resolved_handle and body are absent or empty.
  *
  * @generated from message workfort.sharkfin.v1.WakeEvent
  */
 export type WakeEvent = Message<"workfort.sharkfin.v1.WakeEvent"> & {
   /**
-   * Open event name (for example "offline_mention").
+   * Open event name: "offline_mention" or "offline_channel_message".
    *
    * @generated from field: string event = 1;
    */
   event: string;
 
   /**
-   * Mentioned username.
+   * Username of the target when the message was posted. For routing only.
    *
    * @generated from field: string target = 2;
    */
   target: string;
 
   /**
+   * Stable identity ID of the target. Stays the same when it is renamed.
+   *
    * @generated from field: string target_id = 3;
    */
   targetId: string;
@@ -49,6 +56,7 @@ export type WakeEvent = Message<"workfort.sharkfin.v1.WakeEvent"> & {
 
   /**
    * Handle the mention went through; missing when it was a direct mention.
+   * Never set for offline_channel_message.
    *
    * @generated from field: optional string resolved_handle = 5;
    */
@@ -97,6 +105,10 @@ export type WakeEvent = Message<"workfort.sharkfin.v1.WakeEvent"> & {
   messageId: bigint;
 
   /**
+   * Text of the message, for offline_mention. Always empty for
+   * offline_channel_message: subscribers don't need to see what is written in a
+   * channel.
+   *
    * @generated from field: string body = 13;
    */
   body: string;

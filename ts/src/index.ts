@@ -126,6 +126,7 @@ export * from "./gen/workfort/sharkfin/v1/handle_pb.js";
 export * from "./gen/workfort/sharkfin/v1/a2ui_pb.js";
 export * from "./gen/workfort/sharkfin/v1/card_pb.js";
 export * from "./gen/workfort/sharkfin/v1/wake_pb.js";
+export * from "./gen/workfort/sharkfin/v1/wake_channel_api_pb.js";
 export * from "./gen/workfort/sharkfin/v1/rest_api_pb.js";
 export * from "./gen/workfort/sharkfin/v1/channel_api_pb.js";
 export * from "./gen/workfort/sharkfin/v1/message_api_pb.js";
