@@ -2222,14 +2222,20 @@ func (x *SenderIdentity) GetRevision() int64 {
 // With uplink:provider:manage it lists every identity, also those that can't be
 // used now.
 //
-// Without it, it is the lookup for choosing a draft's sender in one mailbox:
+// Without it, it is the lookup for choosing the sender of a draft or of an
+// AgentSendAuthorization in one mailbox:
 //   - mailbox_id is required; without it the answer is permission_denied.
 //   - The caller needs the right to read that mailbox (read_sensitive for a
-//     sensitive one), and uplink:mailbox:draft or uplink:mailbox:send for it. An
-//     agent needs what it needs to draft there: the assignment, direct grants and
-//     a fresh ACTIVE. Otherwise the answer is not_found, the same as for a mailbox
-//     that doesn't exist. uplink:mailbox:approve_send doesn't count: a reviewer
-//     sees the resolved sender in the draft.
+//     sensitive one), and uplink:mailbox:draft or uplink:mailbox:send for it. In an
+//     AGENT mailbox, a direct uplink:mailbox:authorize_send in a call of kind "user"
+//     is enough instead of these two; in a HUMAN one, or one of a class that Uplink
+//     doesn't know, it doesn't count. An agent needs what it needs to draft there:
+//     the assignment, direct grants and a fresh ACTIVE. Otherwise the answer is
+//     not_found, the same as for a mailbox that doesn't exist.
+//     uplink:mailbox:approve_send doesn't count: a reviewer sees the resolved sender
+//     in the draft.
+//   - It gives no other right: who may look up senders by authorize_send still can't
+//     see, write, send or approve drafts, or manage the mailbox or its senders.
 //   - It lists only identities of that mailbox that are verified and enabled now.
 //     The others are left out before the pages are made, so no page, count or token
 //     shows that there are more.

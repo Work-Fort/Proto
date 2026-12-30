@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Contract vectors for workfort.uplink.v1; the rules are in proto/workfort/uplink/v1. All IDs, addresses and hashes are synthetic. `messages` are bodies that don't change on the wire. `refused_bodies` have a field or enum name that the request doesn't have: a strict reader refuses them. `enum_requests` can be decoded, but only the `valid` ones pass the check of enum values. `absent_fields` must never be in these messages. `domain_proofs` say which directions are proven. `domain_updates` and `mailbox_updates` apply a PATCH: `after` (without a new updated_at) or the `error` code. `send_choices` are requests that let an agent send: only the `valid` ones say in full who may get mail and how much may be sent. `canonical` has the addresses as Uplink stores them, where the request has another case. `authorization` has the state (Hive's directory and bundles, Uplink's policy and mailboxes) and cases: `op` is read (deliveries, search, links, submissions), draft, see_draft, send (a user's draft), approve (any other draft), manage, authorize_send (decide what an agent may send), or an event kind. `sender_lookups` are calls of GET /v1/sender-identities in that state, in this order: `ids` is the page, `next_page` says that it has a next_page_token, and `token_of` sends the token of an earlier lookup. `deliveries` are `valid` when they keep the rules for Bcc, body_blocks and links. `isolation` has the deliveries of one message; `hidden` must not be anywhere in each. `drafts` run steps against one draft: `draft` and `submission` are the state after a step, `error` the code of a refusal, which changes nothing. `get` reads the draft, `delete` deletes it, `put` is a PUT to storage, `revoke` takes a right from a caller, `identity` changes the sender identity. Two drafts of a scenario have the same snapshot_hash exactly when their content is the same. `submissions` give the aggregate state of the recipients, and `retry` the ones that may be tried again. `recipient_events` apply one event of a provider. In `drafts`, `submit_authorized` is an agent that sends under one of the `authorizations`, which `authorize`, `update_authorization` and `revoke_authorization` change (`authorization` is its state after the step); `used` is what was sent before, `usage` checks what is counted now, and `dispatch` with `directory_stale` has no fresh directory. In a `dispatch` the provider takes the message for `accepted` (absent: for all), and for the others its answer is unknown. `reconcile` is what it says later: it took the message for `accepted` and not for `not_taken`.",
+  "description": "Contract vectors for workfort.uplink.v1; the rules are in proto/workfort/uplink/v1. All IDs, addresses and hashes are synthetic. `messages` are bodies that don't change on the wire. `refused_bodies` have a field or enum name that the request doesn't have: a strict reader refuses them. `enum_requests` can be decoded, but only the `valid` ones pass the check of enum values. `absent_fields` must never be in these messages. `domain_proofs` say which directions are proven. `domain_updates` and `mailbox_updates` apply a PATCH: `after` (without a new updated_at) or the `error` code. `send_choices` are requests that let an agent send: only the `valid` ones say in full who may get mail and how much may be sent. `canonical` has the addresses as Uplink stores them, where the request has another case. `authorization` has the state (Hive's directory and bundles, Uplink's policy and mailboxes) and cases: `op` is read (deliveries, search, links, submissions), draft, see_draft, send (a user's draft), approve (any other draft), manage, authorize_send (decide what an agent may send), or an event kind. `sender_lookups` are calls of GET /v1/sender-identities in that state, in this order: `ids` is the page, `next_page` says that it has a next_page_token, `token_of` sends the token of an earlier lookup, and `revoked` are permissions that the caller has lost before this call. `deliveries` are `valid` when they keep the rules for Bcc, body_blocks and links. `isolation` has the deliveries of one message; `hidden` must not be anywhere in each. `drafts` run steps against one draft: `draft` and `submission` are the state after a step, `error` the code of a refusal, which changes nothing. `get` reads the draft, `delete` deletes it, `put` is a PUT to storage, `revoke` takes a right from a caller, `identity` changes the sender identity. Two drafts of a scenario have the same snapshot_hash exactly when their content is the same. `submissions` give the aggregate state of the recipients, and `retry` the ones that may be tried again. `recipient_events` apply one event of a provider. In `drafts`, `submit_authorized` is an agent that sends under one of the `authorizations`, which `authorize`, `update_authorization` and `revoke_authorization` change (`authorization` is its state after the step); `used` is what was sent before, `usage` checks what is counted now, and `dispatch` with `directory_stale` has no fresh directory. In a `dispatch` the provider takes the message for `accepted` (absent: for all), and for the others its answer is unknown. `reconcile` is what it says later: it took the message for `accepted` and not for `not_taken`.",
   "messages": [
     {
       "id": "providers",
@@ -3141,6 +3141,16 @@
         },
         {
           "kind": "user",
+          "principal": "sub_ivy",
+          "username": "ivy"
+        },
+        {
+          "kind": "user",
+          "principal": "sub_jan",
+          "username": "jan"
+        },
+        {
+          "kind": "user",
           "principal": "same_id",
           "username": "fay"
         },
@@ -3180,6 +3190,12 @@
           "kind": "agent",
           "principal": "agt_star",
           "username": "star",
+          "agent_access_state": "AGENT_ACCESS_STATE_ACTIVE"
+        },
+        {
+          "kind": "agent",
+          "principal": "agt_kit",
+          "username": "kit",
           "agent_access_state": "AGENT_ACCESS_STATE_ACTIVE"
         },
         {
@@ -3240,6 +3256,13 @@
         "revision": "1"
       },
       {
+        "id": "mbx_kit",
+        "name": "mbx_kit",
+        "mailbox_class": "MAILBOX_CLASS_AGENT",
+        "assigned_agent_id": "agt_kit",
+        "revision": "1"
+      },
+      {
         "id": "mbx_same",
         "name": "mbx_same",
         "mailbox_class": "MAILBOX_CLASS_AGENT",
@@ -3259,6 +3282,12 @@
           "name": "books",
           "members": [
             "user:sub_cat"
+          ]
+        },
+        {
+          "name": "deciders",
+          "members": [
+            "user:sub_jan"
           ]
         }
       ],
@@ -3777,6 +3806,130 @@
               "permission": "uplink:mailbox:send",
               "scope": {
                 "mailbox": "mbx_team"
+              }
+            }
+          ]
+        },
+        {
+          "id": "ivy-decides",
+          "principals": [
+            "user:sub_ivy"
+          ],
+          "grants": [
+            {
+              "permission": "uplink:mailbox:read",
+              "scope": {
+                "mailbox": "mbx_dev"
+              }
+            },
+            {
+              "permission": "uplink:mailbox:authorize_send",
+              "scope": {
+                "mailbox": "mbx_dev"
+              }
+            },
+            {
+              "permission": "uplink:mailbox:read",
+              "scope": {
+                "mailbox": "mbx_team"
+              }
+            },
+            {
+              "permission": "uplink:mailbox:authorize_send",
+              "scope": {
+                "mailbox": "mbx_team"
+              }
+            },
+            {
+              "permission": "uplink:mailbox:read",
+              "scope": {
+                "mailbox": "mbx_new"
+              }
+            },
+            {
+              "permission": "uplink:mailbox:authorize_send",
+              "scope": {
+                "mailbox": "mbx_new"
+              }
+            },
+            {
+              "permission": "uplink:mailbox:read",
+              "scope": {
+                "mailbox": "mbx_kit"
+              }
+            },
+            {
+              "permission": "uplink:mailbox:authorize_send",
+              "scope": {
+                "mailbox": "mbx_same"
+              }
+            }
+          ]
+        },
+        {
+          "id": "jan-reads",
+          "principals": [
+            "user:sub_jan"
+          ],
+          "grants": [
+            {
+              "permission": "uplink:mailbox:read",
+              "scope": {
+                "mailbox": "mbx_dev"
+              }
+            }
+          ]
+        },
+        {
+          "id": "group-decides",
+          "principals": [
+            "group:deciders"
+          ],
+          "grants": [
+            {
+              "permission": "uplink:mailbox:authorize_send",
+              "scope": {
+                "mailbox": "mbx_dev"
+              }
+            }
+          ]
+        },
+        {
+          "id": "kit",
+          "principals": [
+            "agent:agt_kit"
+          ],
+          "grants": [
+            {
+              "permission": "uplink:mailbox:read",
+              "scope": {
+                "mailbox": "mbx_kit"
+              }
+            },
+            {
+              "permission": "uplink:mailbox:authorize_send",
+              "scope": {
+                "mailbox": "mbx_kit"
+              }
+            }
+          ]
+        },
+        {
+          "id": "service",
+          "principals": [
+            "service:svc_mail"
+          ],
+          "grants": [
+            {
+              "permission": "uplink:mailbox:read",
+              "scope": {
+                "mailbox": "mbx_dev"
+              }
+            },
+            {
+              "permission": "uplink:mailbox:authorize_send",
+              "scope": {
+                "mailbox": "mbx_dev"
               }
             }
           ]
@@ -4707,6 +4860,72 @@
         "op": "authorize_send",
         "mailbox_id": "mbx_dev",
         "allowed": false
+      },
+      {
+        "id": "authorizer-authorizes",
+        "title": "Reading and deciding what the agent may send, and nothing else",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_ivy"
+        },
+        "op": "authorize_send",
+        "mailbox_id": "mbx_dev",
+        "allowed": true
+      },
+      {
+        "id": "authorizer-draft",
+        "title": "It gives no right to draft",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_ivy"
+        },
+        "op": "draft",
+        "mailbox_id": "mbx_dev",
+        "allowed": false
+      },
+      {
+        "id": "authorizer-see-draft",
+        "title": "Nor to see drafts",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_ivy"
+        },
+        "op": "see_draft",
+        "mailbox_id": "mbx_dev",
+        "allowed": false
+      },
+      {
+        "id": "authorizer-send",
+        "title": "Nor to send",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_ivy"
+        },
+        "op": "send",
+        "mailbox_id": "mbx_dev",
+        "allowed": false
+      },
+      {
+        "id": "authorizer-approve",
+        "title": "Nor to approve",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_ivy"
+        },
+        "op": "approve",
+        "mailbox_id": "mbx_dev",
+        "allowed": false
+      },
+      {
+        "id": "authorizer-manage",
+        "title": "Nor to configure the mailbox",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_ivy"
+        },
+        "op": "manage",
+        "mailbox_id": "mbx_dev",
+        "allowed": false
       }
     ],
     "sender_identities": [
@@ -4780,6 +4999,24 @@
         "verified": true,
         "enabled": false,
         "revision": "1"
+      },
+      {
+        "id": "snd_dev_2",
+        "domain_id": "dom_1",
+        "address": "dev-2@example.com",
+        "mailbox_id": "mbx_dev",
+        "verified": true,
+        "enabled": true,
+        "revision": "1"
+      },
+      {
+        "id": "snd_kit",
+        "domain_id": "dom_1",
+        "address": "kit@example.com",
+        "mailbox_id": "mbx_kit",
+        "verified": true,
+        "enabled": true,
+        "revision": "1"
       }
     ],
     "sender_lookups": [
@@ -4842,7 +5079,8 @@
           "mailbox_id": "mbx_dev"
         },
         "ids": [
-          "snd_dev"
+          "snd_dev",
+          "snd_dev_2"
         ]
       },
       {
@@ -5016,7 +5254,9 @@
           "snd_books",
           "snd_team_2",
           "snd_team_3",
-          "snd_dev_off"
+          "snd_dev_off",
+          "snd_dev_2",
+          "snd_kit"
         ]
       },
       {
@@ -5045,7 +5285,8 @@
         },
         "ids": [
           "snd_dev",
-          "snd_dev_off"
+          "snd_dev_off",
+          "snd_dev_2"
         ]
       },
       {
@@ -5154,6 +5395,195 @@
         },
         "error": "invalid_request",
         "token_of": "admin-page-1"
+      },
+      {
+        "id": "authorizer",
+        "title": "A person who decides what the agent may send, without the draft and send rights",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_ivy"
+        },
+        "request": {
+          "mailbox_id": "mbx_dev"
+        },
+        "ids": [
+          "snd_dev",
+          "snd_dev_2"
+        ]
+      },
+      {
+        "id": "authorizer-other-agent-mailbox",
+        "title": "Not of another agent's mailbox that they only read",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_ivy"
+        },
+        "request": {
+          "mailbox_id": "mbx_kit"
+        },
+        "error": "not_found"
+      },
+      {
+        "id": "authorizer-human-mailbox",
+        "title": "Nor of a HUMAN mailbox, also with the grant for it",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_ivy"
+        },
+        "request": {
+          "mailbox_id": "mbx_team"
+        },
+        "error": "not_found"
+      },
+      {
+        "id": "authorizer-unknown-class",
+        "title": "Nor of a mailbox whose class isn't known",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_ivy"
+        },
+        "request": {
+          "mailbox_id": "mbx_new"
+        },
+        "error": "not_found"
+      },
+      {
+        "id": "authorizer-without-read",
+        "title": "Nor without the right to read it",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_ivy"
+        },
+        "request": {
+          "mailbox_id": "mbx_same"
+        },
+        "error": "not_found"
+      },
+      {
+        "id": "authorizer-unscoped",
+        "title": "Nor without a mailbox",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_ivy"
+        },
+        "request": {},
+        "error": "permission_denied"
+      },
+      {
+        "id": "authorizer-group",
+        "title": "The authorize_send right from a group isn't a direct grant",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_jan"
+        },
+        "request": {
+          "mailbox_id": "mbx_dev"
+        },
+        "error": "not_found"
+      },
+      {
+        "id": "authorizer-agent",
+        "title": "The assigned agent with authorize_send and without the draft right",
+        "caller": {
+          "kind": "agent",
+          "principal": "agt_kit"
+        },
+        "request": {
+          "mailbox_id": "mbx_kit"
+        },
+        "error": "not_found"
+      },
+      {
+        "id": "authorizer-service",
+        "title": "A service with the grants",
+        "caller": {
+          "kind": "service",
+          "principal": "svc_mail"
+        },
+        "request": {
+          "mailbox_id": "mbx_dev"
+        },
+        "error": "not_found"
+      },
+      {
+        "id": "authorizer-page-1",
+        "title": "A page of the person who decides; the unusable one is left out before",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_ivy"
+        },
+        "request": {
+          "mailbox_id": "mbx_dev",
+          "page_size": 1
+        },
+        "ids": [
+          "snd_dev"
+        ],
+        "next_page": true
+      },
+      {
+        "id": "authorizer-page-2",
+        "title": "The rest",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_ivy"
+        },
+        "request": {
+          "mailbox_id": "mbx_dev",
+          "page_size": 1
+        },
+        "ids": [
+          "snd_dev_2"
+        ],
+        "token_of": "authorizer-page-1"
+      },
+      {
+        "id": "authorizer-page-caller",
+        "title": "Their token is of no use to another caller",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_ann"
+        },
+        "request": {
+          "mailbox_id": "mbx_dev",
+          "page_size": 1
+        },
+        "error": "invalid_request",
+        "token_of": "authorizer-page-1"
+      },
+      {
+        "id": "authorizer-page-revoked",
+        "title": "authorize_send was revoked after the first page",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_ivy"
+        },
+        "request": {
+          "mailbox_id": "mbx_dev",
+          "page_size": 1
+        },
+        "error": "not_found",
+        "token_of": "authorizer-page-1",
+        "revoked": [
+          "uplink:mailbox:authorize_send"
+        ]
+      },
+      {
+        "id": "authorizer-page-read-revoked",
+        "title": "The right to read was revoked after the first page",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_ivy"
+        },
+        "request": {
+          "mailbox_id": "mbx_dev",
+          "page_size": 1
+        },
+        "error": "not_found",
+        "token_of": "authorizer-page-1",
+        "revoked": [
+          "uplink:mailbox:read"
+        ]
       }
     ]
   },

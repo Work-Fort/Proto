@@ -31,6 +31,8 @@ type uplinkCase struct {
 	Allowed        bool   `json:"allowed"`
 	DirectoryStale bool   `json:"directory_stale"`
 	BundlesStale   bool   `json:"bundles_stale"`
+	// Permissions that the caller has lost.
+	Revoked []string `json:"revoked"`
 }
 
 type uplinkSenderLookup struct {
@@ -546,6 +548,9 @@ func uplinkNames(granted, permission string, privileged bool) bool {
 }
 
 func (p *uplinkPolicy) granted(permission string) bool {
+	if slices.Contains(p.c.Revoked, permission) {
+		return false
+	}
 	if p.c.Caller.Kind == "agent" {
 		return p.mailbox.MailboxClass == uplinkv1.MailboxClass_MAILBOX_CLASS_AGENT &&
 			p.mailbox.AssignedAgentId == p.c.Caller.Principal &&
@@ -672,7 +677,8 @@ func uplinkSenders(p uplinkPolicy, mailboxes map[string]*uplinkv1.Mailbox, all [
 		if p.mailbox = mailboxes[r.MailboxId]; p.mailbox == nil {
 			return nil, nil, "not_found"
 		}
-		if !p.allowed("read") || !p.granted(uplinkDraft) && !p.granted(uplinkSend) {
+		authorizes := p.allowed("authorize_send") && p.mailbox.MailboxClass == uplinkv1.MailboxClass_MAILBOX_CLASS_AGENT
+		if !p.allowed("read") || !p.granted(uplinkDraft) && !p.granted(uplinkSend) && !authorizes {
 			return nil, nil, "not_found"
 		}
 	}
