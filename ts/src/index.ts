@@ -48,6 +48,7 @@ export * from "./gen/workfort/flow/v1/publication_pb.js";
 export * from "./gen/workfort/flow/v1/project_provisioning_pb.js";
 export * from "./gen/workfort/flow/v1/usage_api_pb.js";
 export * from "./gen/workfort/flow/v1/push_api_pb.js";
+export * from "./gen/workfort/flow/v1/peer_intake_pb.js";
 export * from "./gen/workfort/allot/v1/quota_pb.js";
 export * from "./gen/workfort/allot/v1/hub_api_pb.js";
 export * from "./gen/workfort/allot/v1/usage_report_pb.js";
