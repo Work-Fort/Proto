@@ -103,6 +103,13 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/starport/v1;star
 // generation, a fingerprint of the request and the Operation in one transaction,
 // before it does anything. A refused request doesn't use up its key.
 //
+// The fingerprint covers artifact_imports, with every field of every entry. So the
+// same key with another release_id or platform, or with an entry more or less, is
+// 409 IDEMPOTENCY_CONFLICT and transfers nothing. A delivery link is never part of
+// the fingerprint: it is not in the request, and Starport may have got new ones
+// since. The same request gives the original Operation then too, and starts no
+// other transfer.
+//
 // Uninstalled. UNINSTALLED is final: the installation and everything below it can
 // be read, but every new POST is 409 INSTALLATION_UNINSTALLED, whatever generation
 // it names. A replay of an earlier request still gives its original Operation to a
@@ -149,6 +156,17 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/starport/v1;star
 //     (factory_repository_id, digest) of the image of a component of the release in
 //     the same request. Otherwise the answer is 400 and `field` names the entry,
 //     such as "artifact_imports[0]". An entry never changes the release.
+//   - No two entries may have the same (target_image_repo_id,
+//     platform_manifest_digest), whether they differ in something else, such as
+//     release_id or platform, or are identical. Otherwise the answer is 400 and
+//     `field` names the later entry, such as "artifact_imports[1]". One entry is
+//     enough for all components with that image.
+//   - If the release has a catalog_source, the catalog_id, entry_id and entry_digest
+//     of every entry MUST be the same as there; one that is empty there doesn't
+//     match. Otherwise the answer is 400 and `field` names the one in the entry that
+//     differs, such as "artifact_imports[0].entry_id".
+//   - Starport checks all entries before the first transfer: if one is refused,
+//     nothing is stored or transferred for any of them.
 //   - Starport asks Armory, in batches, for delivery links to the objects that
 //     Factory doesn't have. When links expire it asks again only for the objects
 //     that remain, of the same release_id: it never moves to another release. A
@@ -540,7 +558,8 @@ message CatalogArtifactImportIntent {
   // Required: "sha256:" and 64 lowercase hex characters. Digest of the image
   // manifest for the platform, never of an index.
   string platform_manifest_digest = 6;
-  // Required: image_repo_id of the repository in Factory that the image goes to.
+  // Required: image_repo_id of the repository in Factory that the image goes to. It
+  // is the same ID as ImageRef.factory_repository_id, under Factory's own name.
   string target_image_repo_id = 7;
   // Digest of the index that lists the manifest, in the same form. Only for
   // provenance: it is never imported, pinned or run in place of

@@ -35,6 +35,17 @@ interface Refusal {
   field?: string;
 }
 
+interface Call {
+  changes?: Change[];
+  authority?: Partial<Authority>;
+  delivery_links?: string[];
+  status: number;
+  operation_id?: string;
+  error?: string;
+  field?: string;
+  transfers: number;
+}
+
 interface Transfer {
   id: string;
   base: string;
@@ -53,11 +64,18 @@ const vectors = JSON.parse(
   authority: Authority;
   requests: Request[];
   refusals: Refusal[];
+  replays: { id: string; base: string; calls: Call[] }[];
   refused_bodies: ({ id: string; base: string } & Change)[];
   transfers: Transfer[];
 };
 
 const Code = proto.StarportErrorCode;
+
+const statuses: Partial<Record<proto.StarportErrorCode, number>> = {
+  [Code.INVALID_ARGUMENT]: 400,
+  [Code.PERMISSION_DENIED]: 403,
+  [Code.IDEMPOTENCY_CONFLICT]: 409,
+};
 
 const schemaOf = (type: string) =>
   type === "workfort.starport.v1.RolloutRequest" ? proto.RolloutRequestSchema : proto.CreateInstallationRequestSchema;
@@ -88,20 +106,29 @@ const isDigest = (s: string) => /^sha256:[0-9a-f]{64}$/.test(s);
 const isId = (s: string) => s !== "" && !s.includes("://");
 const isPlatform = (s: string) => /^[a-z0-9]+\/[a-z0-9_]+(\/[a-z0-9.]+)?$/.test(s);
 
-/** Applies "Imports" of starport.proto: who may do what comes before the values. */
-function refused(
-  { release, artifactImports }: proto.CreateInstallationRequest | proto.RolloutRequest,
-  authority: Authority,
-): { code: proto.StarportErrorCode; field?: string } | undefined {
+type ImportRequest = proto.CreateInstallationRequest | proto.RolloutRequest;
+type Check = { code: proto.StarportErrorCode; field?: string } | undefined;
+
+/** Whether the caller and the project may do all of the request. */
+function denied({ artifactImports }: ImportRequest, authority: Authority): Check {
   if (authority.unavailable) return { code: Code.UNAVAILABLE };
   if (!authority.grants.includes("starport:write")) return { code: Code.PERMISSION_DENIED };
   for (const [i, { catalogId, targetImageRepoId }] of artifactImports.entries()) {
-    const denied = (field: string) => ({ code: Code.PERMISSION_DENIED, field: `artifact_imports[${i}].${field}` });
-    if (isId(catalogId) && !authority.enrolled_catalogs.includes(catalogId)) return denied("catalog_id");
+    const deny = (field: string) => ({ code: Code.PERMISSION_DENIED, field: `artifact_imports[${i}].${field}` });
+    if (isId(catalogId) && !authority.enrolled_catalogs.includes(catalogId)) return deny("catalog_id");
     if (targetImageRepoId !== "" && !authority.writable_repositories.includes(targetImageRepoId)) {
-      return denied("target_image_repo_id");
+      return deny("target_image_repo_id");
     }
   }
+  return undefined;
+}
+
+/** Applies "Imports" of starport.proto: who may do what comes before the values. */
+function refused(request: ImportRequest, authority: Authority): Check {
+  const access = denied(request, authority);
+  if (access) return access;
+  const { release, artifactImports } = request;
+  const source = release!.catalogSource;
   for (const [i, m] of artifactImports.entries()) {
     const rules: [boolean, string][] = [
       [isId(m.catalogId), ".catalog_id"],
@@ -123,6 +150,19 @@ function refused(
         ),
         "",
       ],
+      [
+        !artifactImports
+          .slice(0, i)
+          .some(
+            (other) =>
+              other.targetImageRepoId === m.targetImageRepoId &&
+              other.platformManifestDigest === m.platformManifestDigest,
+          ),
+        "",
+      ],
+      [!source || m.catalogId === source.catalogId, ".catalog_id"],
+      [!source || m.entryId === source.entryId, ".entry_id"],
+      [!source || m.entryDigest === source.entryDigest, ".entry_digest"],
     ];
     const broken = rules.find(([ok]) => !ok);
     if (broken) return { code: Code.INVALID_ARGUMENT, field: `artifact_imports[${i}]${broken[1]}` };
@@ -196,6 +236,39 @@ describe("starport catalog import intent vectors", () => {
     const { type, body } = patched(base, changes);
     const { code } = fromJson(proto.StarportErrorSchema, { code: error });
     expect(refused(decode(type, body), { ...vectors.authority, ...authority })).toEqual({ code, field });
+  });
+
+  it.each(vectors.replays)("replay $id", ({ base, calls }) => {
+    // All calls have the same key, so there is at most one operation.
+    let stored: { fingerprint: string; operation_id: string } | undefined;
+    const refuse = ({ code, field }: NonNullable<Check>) => ({
+      status: statuses[code],
+      error: `STARPORT_ERROR_CODE_${Code[code]}`,
+      ...(field === undefined ? {} : { field }),
+      transfers: 0,
+    });
+    const call = ({ changes, authority: override, delivery_links = [] }: Call) => {
+      const { type, body } = patched(base, changes);
+      const request = decode(type, body);
+      const authority = { ...vectors.authority, ...override };
+      const access = denied(request, authority);
+      if (access) return refuse(access);
+      const canonical = Buffer.from(toBinary(schemaOf(type), request));
+      for (const link of delivery_links) expect(canonical.includes(link)).toBe(false);
+      const fingerprint = createHash("sha256").update(canonical).digest("hex");
+      if (stored) {
+        if (stored.fingerprint !== fingerprint) return refuse({ code: Code.IDEMPOTENCY_CONFLICT });
+        return { status: 202, operation_id: stored.operation_id, transfers: 0 };
+      }
+      const invalid = refused(request, authority);
+      if (invalid) return refuse(invalid);
+      stored = { fingerprint, operation_id: "spo_1" };
+      return { status: 202, operation_id: "spo_1", transfers: request.artifactImports.length };
+    };
+    for (const c of calls) {
+      const { changes, authority, delivery_links, ...answer } = c;
+      expect(call(c)).toEqual(answer);
+    }
   });
 
   it.each(vectors.refused_bodies)("refused body $id", ({ base, path, value }) => {

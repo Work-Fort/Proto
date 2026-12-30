@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Contract vectors for importing images from an Armory catalog with Starport. See \"Imports\" in proto/workfort/starport/v1/starport.proto. `authority` is what the caller and the project may do unless a refusal changes members of it. `requests` are accepted bodies; `transfers` are the images Starport copies because of them, empty if it asks Armory for nothing and pushes nothing. `refusals` are the request `base` after `changes` (the member at `path` set to `value`, or removed if there is none) or with another `authority`; nothing is stored or transferred for them. `refused_bodies` are `base` with a field that a strict reader doesn't know. `transfers` are the first import of `base` after `changes`: `catalog` is what Armory has, with the bytes that it delivers for each digest, `factory` the objects that the repository has already, `links_expire_after` the number of downloads after which the links of one batch no longer work (missing: they don't expire), and `calls` what Starport does, in order. `links` asks for delivery links to objects of a release. `state` and `error` are those of the operation right after. The manifests, configs and layers are small texts with real digests. All values are made up.",
+  "description": "Contract vectors for importing images from an Armory catalog with Starport. See \"Imports\" in proto/workfort/starport/v1/starport.proto. `authority` is what the caller and the project may do unless a refusal changes members of it. `requests` are accepted bodies; `transfers` are the images Starport copies because of them, empty if it asks Armory for nothing and pushes nothing. `refusals` are the request `base` after `changes` (the member at `path` set to `value`, or removed if there is none) or with another `authority`; nothing is stored or transferred for them. `refused_bodies` are `base` with a field that a strict reader doesn't know. `replays` are calls of one caller to one route, in order, each with the request `base` after `changes`, so all with the same idempotency_key: `delivery_links` are the links that Starport holds when the call comes in, and `transfers` is the number of images whose import the call starts. `transfers` are the first import of `base` after `changes`: `catalog` is what Armory has, with the bytes that it delivers for each digest, `factory` the objects that the repository has already, `links_expire_after` the number of downloads after which the links of one batch no longer work (missing: they don't expire), and `calls` what Starport does, in order. `links` asks for delivery links to objects of a release. `state` and `error` are those of the operation right after. The manifests, configs and layers are small texts with real digests. All values are made up.",
   "authority": {
     "grants": [
       "starport:read",
@@ -1213,6 +1213,925 @@
       "authority": {
         "unavailable": true
       }
+    },
+    {
+      "id": "create-duplicate-identical",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports"
+          ],
+          "value": [
+            {
+              "catalog_id": "cat_1",
+              "entry_id": "wiki",
+              "release_id": "rel_1",
+              "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "platform": "linux/amd64",
+              "platform_manifest_digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+              "target_image_repo_id": "repo_web"
+            },
+            {
+              "catalog_id": "cat_1",
+              "entry_id": "wiki",
+              "release_id": "rel_1",
+              "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "platform": "linux/amd64",
+              "platform_manifest_digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+              "target_image_repo_id": "repo_web"
+            }
+          ]
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[1]"
+    },
+    {
+      "id": "create-duplicate-other-release",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports"
+          ],
+          "value": [
+            {
+              "catalog_id": "cat_1",
+              "entry_id": "wiki",
+              "release_id": "rel_1",
+              "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "platform": "linux/amd64",
+              "platform_manifest_digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+              "target_image_repo_id": "repo_web"
+            },
+            {
+              "catalog_id": "cat_1",
+              "entry_id": "wiki",
+              "release_id": "rel_2",
+              "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "platform": "linux/amd64",
+              "platform_manifest_digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+              "target_image_repo_id": "repo_web"
+            }
+          ]
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[1]"
+    },
+    {
+      "id": "create-duplicate-other-platform",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports"
+          ],
+          "value": [
+            {
+              "catalog_id": "cat_1",
+              "entry_id": "wiki",
+              "release_id": "rel_1",
+              "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "platform": "linux/amd64",
+              "platform_manifest_digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+              "target_image_repo_id": "repo_web"
+            },
+            {
+              "catalog_id": "cat_1",
+              "entry_id": "wiki",
+              "release_id": "rel_1",
+              "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "platform": "linux/arm64",
+              "platform_manifest_digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+              "target_image_repo_id": "repo_web"
+            }
+          ]
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[1]"
+    },
+    {
+      "id": "create-catalog-id-not-in-source",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "catalog_id"
+          ],
+          "value": "cat_2"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].catalog_id",
+      "authority": {
+        "enrolled_catalogs": [
+          "cat_1",
+          "cat_2"
+        ]
+      }
+    },
+    {
+      "id": "create-source-has-other-catalog-id",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "release",
+            "catalog_source",
+            "catalog_id"
+          ],
+          "value": "cat_2"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].catalog_id"
+    },
+    {
+      "id": "create-entry-id-not-in-source",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "entry_id"
+          ],
+          "value": "blog"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].entry_id"
+    },
+    {
+      "id": "create-source-has-other-entry-id",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "release",
+            "catalog_source",
+            "entry_id"
+          ],
+          "value": "blog"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].entry_id"
+    },
+    {
+      "id": "create-entry-digest-not-in-source",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            0,
+            "entry_digest"
+          ],
+          "value": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].entry_digest"
+    },
+    {
+      "id": "create-source-has-other-entry-digest",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "release",
+            "catalog_source",
+            "entry_digest"
+          ],
+          "value": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].entry_digest"
+    },
+    {
+      "id": "create-source-has-no-entry-digest",
+      "base": "create-import",
+      "changes": [
+        {
+          "path": [
+            "release",
+            "catalog_source",
+            "entry_digest"
+          ]
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].entry_digest"
+    },
+    {
+      "id": "rollout-duplicate-identical",
+      "base": "rollout-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports"
+          ],
+          "value": [
+            {
+              "catalog_id": "cat_1",
+              "entry_id": "wiki",
+              "release_id": "rel_1",
+              "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "platform": "linux/amd64",
+              "platform_manifest_digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+              "target_image_repo_id": "repo_web"
+            },
+            {
+              "catalog_id": "cat_1",
+              "entry_id": "wiki",
+              "release_id": "rel_1",
+              "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "platform": "linux/amd64",
+              "platform_manifest_digest": "sha256:dd1ba26c79fe7e70224697c2f78f19624a5727255a9f69f47bc1e7d8593a10b6",
+              "target_image_repo_id": "repo_api"
+            },
+            {
+              "catalog_id": "cat_1",
+              "entry_id": "wiki",
+              "release_id": "rel_1",
+              "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "platform": "linux/amd64",
+              "platform_manifest_digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+              "target_image_repo_id": "repo_web"
+            }
+          ]
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[2]"
+    },
+    {
+      "id": "rollout-duplicate-other-release",
+      "base": "rollout-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports"
+          ],
+          "value": [
+            {
+              "catalog_id": "cat_1",
+              "entry_id": "wiki",
+              "release_id": "rel_1",
+              "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "platform": "linux/amd64",
+              "platform_manifest_digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+              "target_image_repo_id": "repo_web"
+            },
+            {
+              "catalog_id": "cat_1",
+              "entry_id": "wiki",
+              "release_id": "rel_1",
+              "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "platform": "linux/amd64",
+              "platform_manifest_digest": "sha256:dd1ba26c79fe7e70224697c2f78f19624a5727255a9f69f47bc1e7d8593a10b6",
+              "target_image_repo_id": "repo_api"
+            },
+            {
+              "catalog_id": "cat_1",
+              "entry_id": "wiki",
+              "release_id": "rel_2",
+              "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "platform": "linux/amd64",
+              "platform_manifest_digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+              "target_image_repo_id": "repo_web"
+            }
+          ]
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[2]"
+    },
+    {
+      "id": "rollout-duplicate-other-platform",
+      "base": "rollout-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports"
+          ],
+          "value": [
+            {
+              "catalog_id": "cat_1",
+              "entry_id": "wiki",
+              "release_id": "rel_1",
+              "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "platform": "linux/amd64",
+              "platform_manifest_digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+              "target_image_repo_id": "repo_web"
+            },
+            {
+              "catalog_id": "cat_1",
+              "entry_id": "wiki",
+              "release_id": "rel_1",
+              "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "platform": "linux/amd64",
+              "platform_manifest_digest": "sha256:dd1ba26c79fe7e70224697c2f78f19624a5727255a9f69f47bc1e7d8593a10b6",
+              "target_image_repo_id": "repo_api"
+            },
+            {
+              "catalog_id": "cat_1",
+              "entry_id": "wiki",
+              "release_id": "rel_1",
+              "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+              "platform": "linux/arm64",
+              "platform_manifest_digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+              "target_image_repo_id": "repo_web"
+            }
+          ]
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[2]"
+    },
+    {
+      "id": "rollout-catalog-id-not-in-source",
+      "base": "rollout-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            1,
+            "catalog_id"
+          ],
+          "value": "cat_2"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[1].catalog_id",
+      "authority": {
+        "enrolled_catalogs": [
+          "cat_1",
+          "cat_2"
+        ]
+      }
+    },
+    {
+      "id": "rollout-source-has-other-catalog-id",
+      "base": "rollout-import",
+      "changes": [
+        {
+          "path": [
+            "release",
+            "catalog_source",
+            "catalog_id"
+          ],
+          "value": "cat_2"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].catalog_id"
+    },
+    {
+      "id": "rollout-entry-id-not-in-source",
+      "base": "rollout-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            1,
+            "entry_id"
+          ],
+          "value": "blog"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[1].entry_id"
+    },
+    {
+      "id": "rollout-source-has-other-entry-id",
+      "base": "rollout-import",
+      "changes": [
+        {
+          "path": [
+            "release",
+            "catalog_source",
+            "entry_id"
+          ],
+          "value": "blog"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].entry_id"
+    },
+    {
+      "id": "rollout-entry-digest-not-in-source",
+      "base": "rollout-import",
+      "changes": [
+        {
+          "path": [
+            "artifact_imports",
+            1,
+            "entry_digest"
+          ],
+          "value": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[1].entry_digest"
+    },
+    {
+      "id": "rollout-source-has-other-entry-digest",
+      "base": "rollout-import",
+      "changes": [
+        {
+          "path": [
+            "release",
+            "catalog_source",
+            "entry_digest"
+          ],
+          "value": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].entry_digest"
+    },
+    {
+      "id": "rollout-source-has-no-entry-digest",
+      "base": "rollout-import",
+      "changes": [
+        {
+          "path": [
+            "release",
+            "catalog_source",
+            "entry_digest"
+          ]
+        }
+      ],
+      "status": 400,
+      "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+      "field": "artifact_imports[0].entry_digest"
+    }
+  ],
+  "replays": [
+    {
+      "id": "create-same-imports",
+      "title": "The same request gives the original operation, also after Starport got new delivery links",
+      "base": "create-import",
+      "calls": [
+        {
+          "status": 202,
+          "operation_id": "spo_1",
+          "transfers": 1
+        },
+        {
+          "delivery_links": [
+            "https://downloads.example.com/image?link=1"
+          ],
+          "status": 202,
+          "operation_id": "spo_1",
+          "transfers": 0
+        },
+        {
+          "delivery_links": [
+            "https://downloads.example.com/image?link=2"
+          ],
+          "status": 202,
+          "operation_id": "spo_1",
+          "transfers": 0
+        }
+      ]
+    },
+    {
+      "id": "create-other-imports",
+      "title": "The same key with other imports is a conflict and transfers nothing",
+      "base": "create-import",
+      "calls": [
+        {
+          "status": 202,
+          "operation_id": "spo_1",
+          "transfers": 1
+        },
+        {
+          "changes": [
+            {
+              "path": [
+                "artifact_imports",
+                0,
+                "release_id"
+              ],
+              "value": "rel_2"
+            }
+          ],
+          "status": 409,
+          "error": "STARPORT_ERROR_CODE_IDEMPOTENCY_CONFLICT",
+          "transfers": 0
+        },
+        {
+          "changes": [
+            {
+              "path": [
+                "artifact_imports",
+                0,
+                "platform"
+              ],
+              "value": "linux/arm64"
+            }
+          ],
+          "status": 409,
+          "error": "STARPORT_ERROR_CODE_IDEMPOTENCY_CONFLICT",
+          "transfers": 0
+        },
+        {
+          "changes": [
+            {
+              "path": [
+                "artifact_imports",
+                0,
+                "source_index_digest"
+              ],
+              "value": "sha256:e29d3f42cccc5c258f181be532f916abef4b232de167fb3bf7c49e9fb276d8a3"
+            }
+          ],
+          "status": 409,
+          "error": "STARPORT_ERROR_CODE_IDEMPOTENCY_CONFLICT",
+          "transfers": 0
+        },
+        {
+          "changes": [
+            {
+              "path": [
+                "artifact_imports"
+              ]
+            }
+          ],
+          "status": 409,
+          "error": "STARPORT_ERROR_CODE_IDEMPOTENCY_CONFLICT",
+          "transfers": 0
+        },
+        {
+          "status": 202,
+          "operation_id": "spo_1",
+          "transfers": 0
+        }
+      ]
+    },
+    {
+      "id": "create-duplicate",
+      "title": "A duplicate entry is refused and uses up no key; with a used key it is another request",
+      "base": "create-import",
+      "calls": [
+        {
+          "changes": [
+            {
+              "path": [
+                "artifact_imports"
+              ],
+              "value": [
+                {
+                  "catalog_id": "cat_1",
+                  "entry_id": "wiki",
+                  "release_id": "rel_1",
+                  "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                  "platform": "linux/amd64",
+                  "platform_manifest_digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+                  "target_image_repo_id": "repo_web"
+                },
+                {
+                  "catalog_id": "cat_1",
+                  "entry_id": "wiki",
+                  "release_id": "rel_1",
+                  "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                  "platform": "linux/amd64",
+                  "platform_manifest_digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+                  "target_image_repo_id": "repo_web"
+                }
+              ]
+            }
+          ],
+          "status": 400,
+          "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+          "field": "artifact_imports[1]",
+          "transfers": 0
+        },
+        {
+          "status": 202,
+          "operation_id": "spo_1",
+          "transfers": 1
+        },
+        {
+          "changes": [
+            {
+              "path": [
+                "artifact_imports"
+              ],
+              "value": [
+                {
+                  "catalog_id": "cat_1",
+                  "entry_id": "wiki",
+                  "release_id": "rel_1",
+                  "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                  "platform": "linux/amd64",
+                  "platform_manifest_digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+                  "target_image_repo_id": "repo_web"
+                },
+                {
+                  "catalog_id": "cat_1",
+                  "entry_id": "wiki",
+                  "release_id": "rel_1",
+                  "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                  "platform": "linux/amd64",
+                  "platform_manifest_digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+                  "target_image_repo_id": "repo_web"
+                }
+              ]
+            }
+          ],
+          "status": 409,
+          "error": "STARPORT_ERROR_CODE_IDEMPOTENCY_CONFLICT",
+          "transfers": 0
+        },
+        {
+          "status": 202,
+          "operation_id": "spo_1",
+          "transfers": 0
+        }
+      ]
+    },
+    {
+      "id": "create-access-gone",
+      "title": "Access is checked before the key, for a replay too",
+      "base": "create-import",
+      "calls": [
+        {
+          "status": 202,
+          "operation_id": "spo_1",
+          "transfers": 1
+        },
+        {
+          "authority": {
+            "writable_repositories": []
+          },
+          "status": 403,
+          "error": "STARPORT_ERROR_CODE_PERMISSION_DENIED",
+          "field": "artifact_imports[0].target_image_repo_id",
+          "transfers": 0
+        },
+        {
+          "status": 202,
+          "operation_id": "spo_1",
+          "transfers": 0
+        }
+      ]
+    },
+    {
+      "id": "rollout-same-imports",
+      "title": "The same request gives the original operation, also after Starport got new delivery links",
+      "base": "rollout-import",
+      "calls": [
+        {
+          "status": 202,
+          "operation_id": "spo_1",
+          "transfers": 2
+        },
+        {
+          "delivery_links": [
+            "https://downloads.example.com/image?link=1"
+          ],
+          "status": 202,
+          "operation_id": "spo_1",
+          "transfers": 0
+        },
+        {
+          "delivery_links": [
+            "https://downloads.example.com/image?link=2"
+          ],
+          "status": 202,
+          "operation_id": "spo_1",
+          "transfers": 0
+        }
+      ]
+    },
+    {
+      "id": "rollout-other-imports",
+      "title": "The same key with other imports is a conflict and transfers nothing",
+      "base": "rollout-import",
+      "calls": [
+        {
+          "status": 202,
+          "operation_id": "spo_1",
+          "transfers": 2
+        },
+        {
+          "changes": [
+            {
+              "path": [
+                "artifact_imports",
+                1,
+                "release_id"
+              ],
+              "value": "rel_2"
+            }
+          ],
+          "status": 409,
+          "error": "STARPORT_ERROR_CODE_IDEMPOTENCY_CONFLICT",
+          "transfers": 0
+        },
+        {
+          "changes": [
+            {
+              "path": [
+                "artifact_imports",
+                1,
+                "platform"
+              ],
+              "value": "linux/arm64"
+            }
+          ],
+          "status": 409,
+          "error": "STARPORT_ERROR_CODE_IDEMPOTENCY_CONFLICT",
+          "transfers": 0
+        },
+        {
+          "changes": [
+            {
+              "path": [
+                "artifact_imports",
+                1,
+                "source_index_digest"
+              ],
+              "value": "sha256:e29d3f42cccc5c258f181be532f916abef4b232de167fb3bf7c49e9fb276d8a3"
+            }
+          ],
+          "status": 409,
+          "error": "STARPORT_ERROR_CODE_IDEMPOTENCY_CONFLICT",
+          "transfers": 0
+        },
+        {
+          "changes": [
+            {
+              "path": [
+                "artifact_imports"
+              ]
+            }
+          ],
+          "status": 409,
+          "error": "STARPORT_ERROR_CODE_IDEMPOTENCY_CONFLICT",
+          "transfers": 0
+        },
+        {
+          "status": 202,
+          "operation_id": "spo_1",
+          "transfers": 0
+        }
+      ]
+    },
+    {
+      "id": "rollout-duplicate",
+      "title": "A duplicate entry is refused and uses up no key; with a used key it is another request",
+      "base": "rollout-import",
+      "calls": [
+        {
+          "changes": [
+            {
+              "path": [
+                "artifact_imports"
+              ],
+              "value": [
+                {
+                  "catalog_id": "cat_1",
+                  "entry_id": "wiki",
+                  "release_id": "rel_1",
+                  "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                  "platform": "linux/amd64",
+                  "platform_manifest_digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+                  "target_image_repo_id": "repo_web"
+                },
+                {
+                  "catalog_id": "cat_1",
+                  "entry_id": "wiki",
+                  "release_id": "rel_1",
+                  "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                  "platform": "linux/amd64",
+                  "platform_manifest_digest": "sha256:dd1ba26c79fe7e70224697c2f78f19624a5727255a9f69f47bc1e7d8593a10b6",
+                  "target_image_repo_id": "repo_api"
+                },
+                {
+                  "catalog_id": "cat_1",
+                  "entry_id": "wiki",
+                  "release_id": "rel_1",
+                  "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                  "platform": "linux/amd64",
+                  "platform_manifest_digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+                  "target_image_repo_id": "repo_web"
+                }
+              ]
+            }
+          ],
+          "status": 400,
+          "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+          "field": "artifact_imports[2]",
+          "transfers": 0
+        },
+        {
+          "status": 202,
+          "operation_id": "spo_1",
+          "transfers": 2
+        },
+        {
+          "changes": [
+            {
+              "path": [
+                "artifact_imports"
+              ],
+              "value": [
+                {
+                  "catalog_id": "cat_1",
+                  "entry_id": "wiki",
+                  "release_id": "rel_1",
+                  "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                  "platform": "linux/amd64",
+                  "platform_manifest_digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+                  "target_image_repo_id": "repo_web"
+                },
+                {
+                  "catalog_id": "cat_1",
+                  "entry_id": "wiki",
+                  "release_id": "rel_1",
+                  "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                  "platform": "linux/amd64",
+                  "platform_manifest_digest": "sha256:dd1ba26c79fe7e70224697c2f78f19624a5727255a9f69f47bc1e7d8593a10b6",
+                  "target_image_repo_id": "repo_api"
+                },
+                {
+                  "catalog_id": "cat_1",
+                  "entry_id": "wiki",
+                  "release_id": "rel_1",
+                  "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+                  "platform": "linux/amd64",
+                  "platform_manifest_digest": "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+                  "target_image_repo_id": "repo_web"
+                }
+              ]
+            }
+          ],
+          "status": 409,
+          "error": "STARPORT_ERROR_CODE_IDEMPOTENCY_CONFLICT",
+          "transfers": 0
+        },
+        {
+          "status": 202,
+          "operation_id": "spo_1",
+          "transfers": 0
+        }
+      ]
+    },
+    {
+      "id": "rollout-access-gone",
+      "title": "Access is checked before the key, for a replay too",
+      "base": "rollout-import",
+      "calls": [
+        {
+          "status": 202,
+          "operation_id": "spo_1",
+          "transfers": 2
+        },
+        {
+          "authority": {
+            "writable_repositories": []
+          },
+          "status": 403,
+          "error": "STARPORT_ERROR_CODE_PERMISSION_DENIED",
+          "field": "artifact_imports[0].target_image_repo_id",
+          "transfers": 0
+        },
+        {
+          "status": 202,
+          "operation_id": "spo_1",
+          "transfers": 0
+        }
+      ]
     }
   ],
   "refused_bodies": [

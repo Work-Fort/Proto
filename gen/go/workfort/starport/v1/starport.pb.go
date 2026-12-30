@@ -2211,7 +2211,8 @@ type CatalogArtifactImportIntent struct {
 	// Required: "sha256:" and 64 lowercase hex characters. Digest of the image
 	// manifest for the platform, never of an index.
 	PlatformManifestDigest string `protobuf:"bytes,6,opt,name=platform_manifest_digest,json=platformManifestDigest,proto3" json:"platform_manifest_digest,omitempty"`
-	// Required: image_repo_id of the repository in Factory that the image goes to.
+	// Required: image_repo_id of the repository in Factory that the image goes to. It
+	// is the same ID as ImageRef.factory_repository_id, under Factory's own name.
 	TargetImageRepoId string `protobuf:"bytes,7,opt,name=target_image_repo_id,json=targetImageRepoId,proto3" json:"target_image_repo_id,omitempty"`
 	// Digest of the index that lists the manifest, in the same form. Only for
 	// provenance: it is never imported, pinned or run in place of

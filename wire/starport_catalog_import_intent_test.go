@@ -43,6 +43,21 @@ type importTransfer struct {
 	Error            json.RawMessage   `json:"error"`
 }
 
+type importCall struct {
+	Changes       []starportChange `json:"changes"`
+	Authority     json.RawMessage  `json:"authority"`
+	DeliveryLinks []string         `json:"delivery_links"`
+	importAnswer
+}
+
+type importAnswer struct {
+	Status      int    `json:"status"`
+	OperationID string `json:"operation_id"`
+	Error       string `json:"error"`
+	Field       string `json:"field"`
+	Transfers   int    `json:"transfers"`
+}
+
 type importVectors struct {
 	Authority json.RawMessage `json:"authority"`
 	Requests  []struct {
@@ -58,6 +73,11 @@ type importVectors struct {
 		Error     string           `json:"error"`
 		Field     string           `json:"field"`
 	} `json:"refusals"`
+	Replays []struct {
+		ID    string       `json:"id"`
+		Base  string       `json:"base"`
+		Calls []importCall `json:"calls"`
+	} `json:"replays"`
 	RefusedBodies []starportRefusal `json:"refused_bodies"`
 	Transfers     []importTransfer  `json:"transfers"`
 }
@@ -72,7 +92,7 @@ func loadImportVectors(t *testing.T) importVectors {
 	if err := json.Unmarshal(raw, &v); err != nil {
 		t.Fatal(err)
 	}
-	if len(v.Requests) == 0 || len(v.Refusals) == 0 || len(v.RefusedBodies) == 0 || len(v.Transfers) == 0 {
+	if len(v.Requests) == 0 || len(v.Refusals) == 0 || len(v.Replays) == 0 || len(v.RefusedBodies) == 0 || len(v.Transfers) == 0 {
 		t.Fatal("missing vectors")
 	}
 	return v
@@ -111,11 +131,8 @@ type importRequest interface {
 
 var importPlatform = regexp.MustCompile(`^[a-z0-9]+/[a-z0-9_]+(/[a-z0-9.]+)?$`)
 
-// importRefused applies "Imports" of starport.proto in the order of checks: who
-// may do what, before anything about the values.
-func importRefused(t *testing.T, m importRequest, a importAuthority) starportCheck {
-	t.Helper()
-	imports := m.GetArtifactImports()
+// importDenied says whether the caller and the project may do all of the request.
+func importDenied(m importRequest, a importAuthority) starportCheck {
 	denied := starportv1.StarportErrorCode_STARPORT_ERROR_CODE_PERMISSION_DENIED
 	if a.Unavailable {
 		return starportCheck{code: starportv1.StarportErrorCode_STARPORT_ERROR_CODE_UNAVAILABLE}
@@ -123,7 +140,7 @@ func importRefused(t *testing.T, m importRequest, a importAuthority) starportChe
 	if !slices.Contains(a.Grants, "starport:write") {
 		return starportCheck{code: denied}
 	}
-	for i, in := range imports {
+	for i, in := range m.GetArtifactImports() {
 		// An empty ID names nothing to authorize; it is refused below.
 		if id := in.CatalogId; id != "" && !strings.Contains(id, "://") && !slices.Contains(a.EnrolledCatalogs, id) {
 			return starportCheck{denied, fmt.Sprintf("artifact_imports[%d].catalog_id", i)}
@@ -132,6 +149,17 @@ func importRefused(t *testing.T, m importRequest, a importAuthority) starportChe
 			return starportCheck{denied, fmt.Sprintf("artifact_imports[%d].target_image_repo_id", i)}
 		}
 	}
+	return starportCheck{}
+}
+
+// importRefused applies "Imports" of starport.proto in the order of checks: who
+// may do what, before anything about the values.
+func importRefused(t *testing.T, m importRequest, a importAuthority) starportCheck {
+	t.Helper()
+	if c := importDenied(m, a); c.code != 0 {
+		return c
+	}
+	imports, source := m.GetArtifactImports(), m.GetRelease().GetCatalogSource()
 	c := starportRefused(t, m)
 	id := func(s string) bool { return s != "" && !strings.Contains(s, "://") }
 	for i, in := range imports {
@@ -148,6 +176,14 @@ func importRefused(t *testing.T, m importRequest, a importAuthority) starportChe
 		c.need(slices.ContainsFunc(m.GetRelease().GetComponents(), func(s *starportv1.ComponentSpec) bool {
 			return s.GetImage().GetFactoryRepositoryId() == in.TargetImageRepoId && s.GetImage().GetDigest() == in.PlatformManifestDigest
 		}), f)
+		c.need(!slices.ContainsFunc(imports[:i], func(other *starportv1.CatalogArtifactImportIntent) bool {
+			return other.TargetImageRepoId == in.TargetImageRepoId && other.PlatformManifestDigest == in.PlatformManifestDigest
+		}), f)
+		if source != nil {
+			c.need(in.CatalogId == source.CatalogId, f+".catalog_id")
+			c.need(in.EntryId == source.EntryId, f+".entry_id")
+			c.need(in.EntryDigest == source.EntryDigest, f+".entry_digest")
+		}
 	}
 	return c
 }
@@ -195,6 +231,55 @@ func TestStarportImportRefusals(t *testing.T) {
 			c := importRefused(t, m, vectors.authority(t, v.Authority))
 			if c.code.String() != v.Error || starportStatus[c.code] != v.Status || c.field != v.Field {
 				t.Errorf("%s (%d) for %q, want %s (%d) for %q", c.code, starportStatus[c.code], c.field, v.Error, v.Status, v.Field)
+			}
+		})
+	}
+}
+
+// TestStarportImportReplays checks that the fingerprint of a request covers its
+// imports but no delivery link, and that only a new request starts a transfer.
+func TestStarportImportReplays(t *testing.T) {
+	vectors := loadImportVectors(t)
+	for _, v := range vectors.Replays {
+		t.Run(v.ID, func(t *testing.T) {
+			// All calls have the same key, so there is at most one operation.
+			var stored, operation string
+			call := func(c importCall) importAnswer {
+				typ, raw := vectors.patched(t, v.Base, c.Changes...)
+				m := decodeStrict(t, typ, raw).(importRequest)
+				refuse := func(c starportCheck) importAnswer {
+					return importAnswer{Status: starportStatus[c.code], Error: c.code.String(), Field: c.field}
+				}
+				a := vectors.authority(t, c.Authority)
+				if d := importDenied(m, a); d.code != 0 {
+					return refuse(d)
+				}
+				canonical, err := proto.MarshalOptions{Deterministic: true}.Marshal(m)
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, link := range c.DeliveryLinks {
+					if strings.Contains(string(canonical), link) {
+						t.Errorf("the fingerprint covers %s", link)
+					}
+				}
+				fingerprint := fmt.Sprintf("%x", sha256.Sum256(canonical))
+				if operation != "" {
+					if fingerprint != stored {
+						return refuse(starportCheck{code: starportv1.StarportErrorCode_STARPORT_ERROR_CODE_IDEMPOTENCY_CONFLICT})
+					}
+					return importAnswer{Status: 202, OperationID: operation}
+				}
+				if r := importRefused(t, m, a); r.code != 0 {
+					return refuse(r)
+				}
+				stored, operation = fingerprint, "spo_1"
+				return importAnswer{Status: 202, OperationID: operation, Transfers: len(m.GetArtifactImports())}
+			}
+			for i, c := range v.Calls {
+				if got := call(c); got != c.importAnswer {
+					t.Errorf("call %d\n got %+v\nwant %+v", i, got, c.importAnswer)
+				}
 			}
 		})
 	}

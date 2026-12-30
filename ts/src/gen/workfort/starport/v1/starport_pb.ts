@@ -661,7 +661,8 @@ export type CatalogArtifactImportIntent = Message<"workfort.starport.v1.CatalogA
   platformManifestDigest: string;
 
   /**
-   * Required: image_repo_id of the repository in Factory that the image goes to.
+   * Required: image_repo_id of the repository in Factory that the image goes to. It
+   * is the same ID as ImageRef.factory_repository_id, under Factory's own name.
    *
    * @generated from field: string target_image_repo_id = 7;
    */
