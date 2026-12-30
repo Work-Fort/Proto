@@ -59,6 +59,7 @@ type decisionVectors struct {
 		Body  json.RawMessage `json:"body"`
 		Limit int32           `json:"limit"`
 		Scope string          `json:"scope"`
+		Order string          `json:"order"`
 	} `json:"requests"`
 	InvalidRequests []struct {
 		ID    string `json:"id"`
@@ -69,10 +70,13 @@ type decisionVectors struct {
 		IssuedTo *struct {
 			Caller string `json:"caller"`
 			Scope  string `json:"scope"`
+			Order  string `json:"order"`
+			Legacy bool   `json:"legacy"`
 		} `json:"issued_to"`
 		Cursor string `json:"cursor"`
 		Caller string `json:"caller"`
 		Scope  string `json:"scope"`
+		Order  string `json:"order"`
 		Status int    `json:"status"`
 	} `json:"cursors"`
 	Responses []struct {
@@ -84,11 +88,13 @@ type decisionVectors struct {
 		ID        string `json:"id"`
 		Caller    string `json:"caller"`
 		Scope     string `json:"scope"`
+		Order     string `json:"order"`
 		Limit     int32  `json:"limit"`
 		OpenCount int    `json:"open_count"`
 		Pages     []struct {
 			IDs          []string      `json:"ids"`
 			ChangeBefore decisionPatch `json:"change_before"`
+			Limit        int32         `json:"limit"`
 			OpenCount    *int          `json:"open_count"`
 		} `json:"pages"`
 	} `json:"lists"`
@@ -223,13 +229,16 @@ func readDecisionsRequest(query string) (*sharkfinv1.ListMyDecisionsRequest, err
 	if !slices.Contains(append([]string{""}, decisionScopes...), req.GetScope()) {
 		return nil, fmt.Errorf("scope %q", req.GetScope())
 	}
+	if !slices.Contains([]string{"", "asc", "desc"}, req.GetOrder()) {
+		return nil, fmt.Errorf("order %q", req.GetOrder())
+	}
 	return req, nil
 }
 
 var decisionScopes = []string{"for_me", "untargeted", "sent"}
 
-func decisionDefaults(limit int32, scope string) (int32, string) {
-	return cmp.Or(limit, 50), cmp.Or(scope, "for_me")
+func decisionDefaults(limit int32, scope, order string) (int32, string, string) {
+	return cmp.Or(limit, 50), cmp.Or(scope, "for_me"), cmp.Or(order, "asc")
 }
 
 func TestListMyDecisionsRequests(t *testing.T) {
@@ -244,8 +253,9 @@ func TestListMyDecisionsRequests(t *testing.T) {
 			if !proto.Equal(req, want) {
 				t.Errorf("got %v, want %v", req, want)
 			}
-			if limit, scope := decisionDefaults(req.GetLimit(), req.GetScope()); limit != c.Limit || scope != c.Scope {
-				t.Errorf("limit %d and scope %q apply, want %d and %q", limit, scope, c.Limit, c.Scope)
+			limit, scope, order := decisionDefaults(req.GetLimit(), req.GetScope(), req.GetOrder())
+			if limit != c.Limit || scope != c.Scope || order != c.Order {
+				t.Errorf("limit %d, scope %q and order %q apply, want %d, %q and %q", limit, scope, order, c.Limit, c.Scope, c.Order)
 			}
 		})
 	}
@@ -257,7 +267,7 @@ func TestListMyDecisionsRequests(t *testing.T) {
 		})
 	}
 	// Nothing may name another user.
-	checkFieldNames(t, &sharkfinv1.ListMyDecisionsRequest{}, "limit", "cursor", "scope")
+	checkFieldNames(t, &sharkfinv1.ListMyDecisionsRequest{}, "limit", "cursor", "scope", "order")
 }
 
 func checkFieldNames(t *testing.T, m proto.Message, want ...string) {
@@ -310,8 +320,11 @@ func TestListMyDecisionsResponses(t *testing.T) {
 
 // decisionCursor is one way to make the opaque cursor.
 type decisionCursor struct {
-	Caller, Scope, SentAt string
-	ID                    int64
+	Caller, Scope string
+	// Order is absent in a cursor from before the field existed, which is ascending.
+	Order  string `json:",omitempty"`
+	SentAt string
+	ID     int64
 }
 
 func (c decisionCursor) String() string {
@@ -319,7 +332,7 @@ func (c decisionCursor) String() string {
 	return base64.RawURLEncoding.EncodeToString(raw)
 }
 
-func readDecisionCursor(text, caller, scope string) (decisionCursor, error) {
+func readDecisionCursor(text, caller, scope, order string) (decisionCursor, error) {
 	var c decisionCursor
 	raw, err := base64.RawURLEncoding.DecodeString(text)
 	if err != nil {
@@ -328,8 +341,9 @@ func readDecisionCursor(text, caller, scope string) (decisionCursor, error) {
 	if err := json.Unmarshal(raw, &c); err != nil {
 		return c, err
 	}
-	if c.Caller != caller || c.Scope != scope {
-		return c, fmt.Errorf("the cursor is for %s and %s", c.Caller, c.Scope)
+	c.Order = cmp.Or(c.Order, "asc")
+	if c.Caller != caller || c.Scope != scope || c.Order != order {
+		return c, fmt.Errorf("the cursor is for %s, %s and %s", c.Caller, c.Scope, c.Order)
 	}
 	return c, nil
 }
@@ -338,12 +352,15 @@ func TestListMyDecisionsCursors(t *testing.T) {
 	for _, c := range loadDecisionVectors(t).Cursors {
 		text := c.Cursor
 		if c.IssuedTo != nil {
-			_, scope := decisionDefaults(0, c.IssuedTo.Scope)
-			text = decisionCursor{c.IssuedTo.Caller, scope, "2026-12-01T09:00:00.000Z", 9}.String()
+			_, scope, order := decisionDefaults(0, c.IssuedTo.Scope, c.IssuedTo.Order)
+			if c.IssuedTo.Legacy {
+				order = ""
+			}
+			text = decisionCursor{c.IssuedTo.Caller, scope, order, "2026-12-01T09:00:00.000Z", 9}.String()
 		}
-		_, scope := decisionDefaults(0, c.Scope)
+		_, scope, order := decisionDefaults(0, c.Scope, c.Order)
 		status := 200
-		if _, err := readDecisionCursor(text, c.Caller, scope); err != nil {
+		if _, err := readDecisionCursor(text, c.Caller, scope, order); err != nil {
 			status = 400
 		}
 		if status != c.Status {
@@ -361,7 +378,7 @@ func (s *decisionState) canRead(id, channel string) bool {
 	return !slices.Contains(ch.Denied, id) && (ch.Public || slices.Contains(ch.Members, id))
 }
 
-// open returns the cursors of all cards in the scope, oldest first.
+// open returns the ascending cursors of all cards in the scope.
 func (s *decisionState) open(caller, scope string) []decisionCursor {
 	var out []decisionCursor
 	for id, c := range s.Cards {
@@ -380,7 +397,7 @@ func (s *decisionState) open(caller, scope string) []decisionCursor {
 		}
 		if in {
 			n, _ := strconv.ParseInt(id, 10, 64)
-			out = append(out, decisionCursor{caller, scope, c.SentAt, n})
+			out = append(out, decisionCursor{caller, scope, "asc", c.SentAt, n})
 		}
 	}
 	slices.SortFunc(out, compareDecisions)
@@ -399,14 +416,22 @@ func decisionIDs(cards []decisionCursor) []string {
 	return ids
 }
 
-func (s *decisionState) page(caller, scope, cursor string, limit int32) (ids []string, count int, next string, err error) {
+func (s *decisionState) page(caller, scope, order, cursor string, limit int32) (ids []string, count int, next string, err error) {
 	cards := s.open(caller, scope)
+	compare := compareDecisions
+	if order == "desc" {
+		compare = func(a, b decisionCursor) int { return compareDecisions(b, a) }
+		for i := range cards {
+			cards[i].Order = order
+		}
+		slices.SortFunc(cards, compare)
+	}
 	if cursor != "" {
-		after, err := readDecisionCursor(cursor, caller, scope)
+		after, err := readDecisionCursor(cursor, caller, scope, order)
 		if err != nil {
 			return nil, 0, "", err
 		}
-		cards = slices.DeleteFunc(cards, func(c decisionCursor) bool { return compareDecisions(c, after) <= 0 })
+		cards = slices.DeleteFunc(cards, func(c decisionCursor) bool { return compare(c, after) <= 0 })
 	}
 	if len(cards) > int(limit) {
 		cards = cards[:limit]
@@ -420,14 +445,14 @@ func TestListMyDecisionsPages(t *testing.T) {
 	for _, c := range v.Lists {
 		t.Run(c.ID, func(t *testing.T) {
 			s := v.state(t)
-			limit, scope := decisionDefaults(c.Limit, c.Scope)
+			limit, scope, order := decisionDefaults(c.Limit, c.Scope, c.Order)
 			cursor := ""
 			for i, p := range c.Pages {
 				if i > 0 && cursor == "" {
 					t.Fatalf("no page %d", i+1)
 				}
 				s.apply(t, p.ChangeBefore)
-				ids, count, next, err := s.page(c.Caller, scope, cursor, limit)
+				ids, count, next, err := s.page(c.Caller, scope, order, cursor, cmp.Or(p.Limit, limit))
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -494,7 +519,7 @@ func TestDecisionsChangedAffects(t *testing.T) {
 				}
 			}
 			for _, a := range c.After {
-				ids, count, _, err := after.page(a.Caller, a.Scope, "", 200)
+				ids, count, _, err := after.page(a.Caller, a.Scope, "asc", "", 200)
 				if err != nil {
 					t.Fatal(err)
 				}

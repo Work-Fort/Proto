@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/sharkfin/v1/decisions_api.proto.
  */
 export const file_workfort_sharkfin_v1_decisions_api: GenFile = /*@__PURE__*/
-  fileDesc("Cih3b3JrZm9ydC9zaGFya2Zpbi92MS9kZWNpc2lvbnNfYXBpLnByb3RvEhR3b3JrZm9ydC5zaGFya2Zpbi52MSJGChZMaXN0TXlEZWNpc2lvbnNSZXF1ZXN0Eg0KBWxpbWl0GAEgASgFEg4KBmN1cnNvchgCIAEoCRINCgVzY29wZRgDIAEoCSJ5ChdMaXN0TXlEZWNpc2lvbnNSZXNwb25zZRI1CglkZWNpc2lvbnMYASADKAsyIi53b3JrZm9ydC5zaGFya2Zpbi52MS5EZWNpc2lvbkl0ZW0SEgoKb3Blbl9jb3VudBgCIAEoBRITCgtuZXh0X2N1cnNvchgDIAEoCSJ5CgxEZWNpc2lvbkl0ZW0SNQoHbWVzc2FnZRgBIAEoCzIkLndvcmtmb3J0LnNoYXJrZmluLnYxLkNoYW5uZWxNZXNzYWdlEhQKDGNoYW5uZWxfdXVpZBgCIAEoCRIcChRjaGFubmVsX2Rpc3BsYXlfbmFtZRgDIAEoCUJDWkFnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvc2hhcmtmaW4vdjE7c2hhcmtmaW52MWIGcHJvdG8z", [file_workfort_sharkfin_v1_message_api]);
+  fileDesc("Cih3b3JrZm9ydC9zaGFya2Zpbi92MS9kZWNpc2lvbnNfYXBpLnByb3RvEhR3b3JrZm9ydC5zaGFya2Zpbi52MSJVChZMaXN0TXlEZWNpc2lvbnNSZXF1ZXN0Eg0KBWxpbWl0GAEgASgFEg4KBmN1cnNvchgCIAEoCRINCgVzY29wZRgDIAEoCRINCgVvcmRlchgEIAEoCSJ5ChdMaXN0TXlEZWNpc2lvbnNSZXNwb25zZRI1CglkZWNpc2lvbnMYASADKAsyIi53b3JrZm9ydC5zaGFya2Zpbi52MS5EZWNpc2lvbkl0ZW0SEgoKb3Blbl9jb3VudBgCIAEoBRITCgtuZXh0X2N1cnNvchgDIAEoCSJ5CgxEZWNpc2lvbkl0ZW0SNQoHbWVzc2FnZRgBIAEoCzIkLndvcmtmb3J0LnNoYXJrZmluLnYxLkNoYW5uZWxNZXNzYWdlEhQKDGNoYW5uZWxfdXVpZBgCIAEoCRIcChRjaGFubmVsX2Rpc3BsYXlfbmFtZRgDIAEoCUJDWkFnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvc2hhcmtmaW4vdjE7c2hhcmtmaW52MWIGcHJvdG8z", [file_workfort_sharkfin_v1_message_api]);
 
 /**
  * ListMyDecisionsRequest holds the query parameters of GET /api/v1/me/decisions,
@@ -30,9 +30,11 @@ export type ListMyDecisionsRequest = Message<"workfort.sharkfin.v1.ListMyDecisio
   limit: number;
 
   /**
-   * next_cursor of the page before. Opaque, and bound to the caller and the scope:
-   * one of another caller or scope is refused, as is one that Sharkfin can't read.
-   * The limit may differ between pages. Empty: the first page.
+   * next_cursor of the page before. Opaque, and bound to the caller, the scope and
+   * the order: one of another caller, scope or order is refused, as is one that
+   * Sharkfin can't read. Absent, empty and "asc" are the same order here, and a
+   * cursor from before `order` existed is one of "asc". The limit may differ between
+   * pages. Empty: the first page.
    *
    * @generated from field: string cursor = 2;
    */
@@ -48,6 +50,15 @@ export type ListMyDecisionsRequest = Message<"workfort.sharkfin.v1.ListMyDecisio
    * @generated from field: string scope = 3;
    */
   scope: string;
+
+  /**
+   * "asc" (default, also when empty): oldest first. "desc": newest first, in the
+   * whole list and not just within a page. Any other value is refused. Send it with
+   * every page. A Sharkfin from before this field refuses the parameter with 400.
+   *
+   * @generated from field: string order = 4;
+   */
+  order: string;
 };
 
 /**
@@ -64,7 +75,7 @@ export const ListMyDecisionsRequestSchema: GenMessage<ListMyDecisionsRequest> = 
  */
 export type ListMyDecisionsResponse = Message<"workfort.sharkfin.v1.ListMyDecisionsResponse"> & {
   /**
-   * Oldest first.
+   * In the requested order; oldest first by default.
    *
    * @generated from field: repeated workfort.sharkfin.v1.DecisionItem decisions = 1;
    */
@@ -72,7 +83,7 @@ export type ListMyDecisionsResponse = Message<"workfort.sharkfin.v1.ListMyDecisi
 
   /**
    * Number of open cards with the scope "for_me", each message once. The same for
-   * every scope, limit and page: untargeted cards never count, and sent ones only
+   * every scope, order, limit and page: untargeted cards never count, and sent ones only
    * when they name the caller.
    *
    * @generated from field: int32 open_count = 2;

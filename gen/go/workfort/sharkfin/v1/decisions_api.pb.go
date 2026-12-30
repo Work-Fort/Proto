@@ -28,16 +28,22 @@ type ListMyDecisionsRequest struct {
 	// Default (absent or 0) 50, at most 200. A negative or larger number is refused,
 	// not adjusted.
 	Limit int32 `protobuf:"varint,1,opt,name=limit,proto3" json:"limit,omitempty"`
-	// next_cursor of the page before. Opaque, and bound to the caller and the scope:
-	// one of another caller or scope is refused, as is one that Sharkfin can't read.
-	// The limit may differ between pages. Empty: the first page.
+	// next_cursor of the page before. Opaque, and bound to the caller, the scope and
+	// the order: one of another caller, scope or order is refused, as is one that
+	// Sharkfin can't read. Absent, empty and "asc" are the same order here, and a
+	// cursor from before `order` existed is one of "asc". The limit may differ between
+	// pages. Empty: the first page.
 	Cursor string `protobuf:"bytes,2,opt,name=cursor,proto3" json:"cursor,omitempty"`
 	// "for_me" (default): cards that name the caller, in every channel and DM they
 	// can read, joined or not. "untargeted": cards that name nobody, in the channels
 	// that the caller joined and can read, without DMs. "sent": cards that the caller
 	// posted, whomever they are for, in every channel and DM they can read, joined or
 	// not. Any other value is refused.
-	Scope         string `protobuf:"bytes,3,opt,name=scope,proto3" json:"scope,omitempty"`
+	Scope string `protobuf:"bytes,3,opt,name=scope,proto3" json:"scope,omitempty"`
+	// "asc" (default, also when empty): oldest first. "desc": newest first, in the
+	// whole list and not just within a page. Any other value is refused. Send it with
+	// every page. A Sharkfin from before this field refuses the parameter with 400.
+	Order         string `protobuf:"bytes,4,opt,name=order,proto3" json:"order,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -93,13 +99,20 @@ func (x *ListMyDecisionsRequest) GetScope() string {
 	return ""
 }
 
+func (x *ListMyDecisionsRequest) GetOrder() string {
+	if x != nil {
+		return x.Order
+	}
+	return ""
+}
+
 // ListMyDecisionsResponse is its answer.
 type ListMyDecisionsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Oldest first.
+	// In the requested order; oldest first by default.
 	Decisions []*DecisionItem `protobuf:"bytes,1,rep,name=decisions,proto3" json:"decisions,omitempty"`
 	// Number of open cards with the scope "for_me", each message once. The same for
-	// every scope, limit and page: untargeted cards never count, and sent ones only
+	// every scope, order, limit and page: untargeted cards never count, and sent ones only
 	// when they name the caller.
 	OpenCount int32 `protobuf:"varint,2,opt,name=open_count,json=openCount,proto3" json:"open_count,omitempty"`
 	// Empty on the last page.
@@ -228,11 +241,12 @@ var File_workfort_sharkfin_v1_decisions_api_proto protoreflect.FileDescriptor
 
 const file_workfort_sharkfin_v1_decisions_api_proto_rawDesc = "" +
 	"\n" +
-	"(workfort/sharkfin/v1/decisions_api.proto\x12\x14workfort.sharkfin.v1\x1a&workfort/sharkfin/v1/message_api.proto\"\\\n" +
+	"(workfort/sharkfin/v1/decisions_api.proto\x12\x14workfort.sharkfin.v1\x1a&workfort/sharkfin/v1/message_api.proto\"r\n" +
 	"\x16ListMyDecisionsRequest\x12\x14\n" +
 	"\x05limit\x18\x01 \x01(\x05R\x05limit\x12\x16\n" +
 	"\x06cursor\x18\x02 \x01(\tR\x06cursor\x12\x14\n" +
-	"\x05scope\x18\x03 \x01(\tR\x05scope\"\x9b\x01\n" +
+	"\x05scope\x18\x03 \x01(\tR\x05scope\x12\x14\n" +
+	"\x05order\x18\x04 \x01(\tR\x05order\"\x9b\x01\n" +
 	"\x17ListMyDecisionsResponse\x12@\n" +
 	"\tdecisions\x18\x01 \x03(\v2\".workfort.sharkfin.v1.DecisionItemR\tdecisions\x12\x1d\n" +
 	"\n" +

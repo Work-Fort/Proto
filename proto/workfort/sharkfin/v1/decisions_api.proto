@@ -75,11 +75,21 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 // out. Nothing shows that something was left out: no row, count,
 // cursor or short page.
 //
-// The oldest card comes first, by (sent_at, id): the time as stored, then the
-// message ID as a number. One response is one snapshot, so its cards and
-// open_count agree. The next page is read afresh: a card that was closed or can no
-// longer be read is gone from it, and no card that stayed open is skipped or
-// repeated.
+// Cards are sorted by (sent_at, id): the time as stored, then the message ID as a
+// number. The order "asc", the default, has the oldest card first. "desc" is its
+// exact reverse, in both parts: the newest first and, of cards with the same time,
+// the highest ID. The order applies to the whole list before the limit, so the
+// first page of "desc" has the newest cards of all, not the oldest ones reversed.
+// It works the same in every scope, and changes neither which cards are in the list
+// nor open_count.
+//
+// One response is one snapshot, so its cards and open_count agree. The next page is
+// read afresh and goes on in the same order, strictly after the (sent_at, id) of the
+// last card of the page before: later cards in "asc", earlier ones in "desc". That
+// holds also when that card was closed or can no longer be read since. Such cards are
+// gone from the next page, and no card that stayed open and readable is skipped or
+// repeated. A card posted between two pages comes last in "asc"; in "desc" it belongs
+// before the pages already read, so only a new first page has it.
 //
 // `decisions.changed` (DecisionsChangedEvent, socket.proto) says when to read the
 // list again.
@@ -92,9 +102,11 @@ message ListMyDecisionsRequest {
   // Default (absent or 0) 50, at most 200. A negative or larger number is refused,
   // not adjusted.
   int32 limit = 1;
-  // next_cursor of the page before. Opaque, and bound to the caller and the scope:
-  // one of another caller or scope is refused, as is one that Sharkfin can't read.
-  // The limit may differ between pages. Empty: the first page.
+  // next_cursor of the page before. Opaque, and bound to the caller, the scope and
+  // the order: one of another caller, scope or order is refused, as is one that
+  // Sharkfin can't read. Absent, empty and "asc" are the same order here, and a
+  // cursor from before `order` existed is one of "asc". The limit may differ between
+  // pages. Empty: the first page.
   string cursor = 2;
   // "for_me" (default): cards that name the caller, in every channel and DM they
   // can read, joined or not. "untargeted": cards that name nobody, in the channels
@@ -102,14 +114,18 @@ message ListMyDecisionsRequest {
   // posted, whomever they are for, in every channel and DM they can read, joined or
   // not. Any other value is refused.
   string scope = 3;
+  // "asc" (default, also when empty): oldest first. "desc": newest first, in the
+  // whole list and not just within a page. Any other value is refused. Send it with
+  // every page. A Sharkfin from before this field refuses the parameter with 400.
+  string order = 4;
 }
 
 // ListMyDecisionsResponse is its answer.
 message ListMyDecisionsResponse {
-  // Oldest first.
+  // In the requested order; oldest first by default.
   repeated DecisionItem decisions = 1;
   // Number of open cards with the scope "for_me", each message once. The same for
-  // every scope, limit and page: untargeted cards never count, and sent ones only
+  // every scope, order, limit and page: untargeted cards never count, and sent ones only
   // when they name the caller.
   int32 open_count = 2;
   // Empty on the last page.
