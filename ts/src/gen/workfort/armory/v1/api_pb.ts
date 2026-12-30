@@ -13,7 +13,7 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file workfort/armory/v1/api.proto.
  */
 export const file_workfort_armory_v1_api: GenFile = /*@__PURE__*/
-  fileDesc("Chx3b3JrZm9ydC9hcm1vcnkvdjEvYXBpLnByb3RvEhJ3b3JrZm9ydC5hcm1vcnkudjEimwEKCkFwcFN1bW1hcnkSKwoDYXBwGAEgASgLMh4ud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dBcHASIAoLb3duZXJfbG9naW4YAiABKAlSC293bmVyX2xvZ2luEh4KCmNyZWF0ZWRfYXQYAyABKAlSCmNyZWF0ZWRfYXQSHgoKdXBkYXRlZF9hdBgEIAEoCVIKdXBkYXRlZF9hdCKaAQoJQXBwRGV0YWlsEisKA2FwcBgBIAEoCzIeLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQXBwEiAKC293bmVyX2xvZ2luGAIgASgJUgtvd25lcl9sb2dpbhIeCgpjcmVhdGVkX2F0GAMgASgJUgpjcmVhdGVkX2F0Eh4KCnVwZGF0ZWRfYXQYBCABKAlSCnVwZGF0ZWRfYXQibQoQTGlzdEFwcHNSZXNwb25zZRItCgVpdGVtcxgBIAMoCzIeLndvcmtmb3J0LmFybW9yeS52MS5BcHBTdW1tYXJ5Eg0KBXRvdGFsGAIgASgNEgwKBHBhZ2UYAyABKA0SDQoFbGltaXQYBCABKA0iPAoOR2V0QXBwUmVzcG9uc2USKgoDYXBwGAEgASgLMh0ud29ya2ZvcnQuYXJtb3J5LnYxLkFwcERldGFpbCIuCg9DYXRlZ29yeVN1bW1hcnkSDAoEbmFtZRgBIAEoCRINCgVjb3VudBgCIAEoDSJRChZMaXN0Q2F0ZWdvcmllc1Jlc3BvbnNlEjcKCmNhdGVnb3JpZXMYASADKAsyIy53b3JrZm9ydC5hcm1vcnkudjEuQ2F0ZWdvcnlTdW1tYXJ5IkAKDkhlYWx0aFJlc3BvbnNlEg4KBnN0YXR1cxgBIAEoCRIeCgp1cGRhdGVkX2F0GAIgASgJUgp1cGRhdGVkX2F0IpkBChdDcmVhdGVTdWJtaXNzaW9uUmVxdWVzdBIrCgNhcHAYASABKAsyHi53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ0FwcBIlCgtpY29uX3NoYTI1NhgCIAEoCUgAUgtpY29uX3NoYTI1NogBARIRCgRub3RlGAMgASgJSAGIAQFCDgoMX2ljb25fc2hhMjU2QgcKBV9ub3RlIuIBChdVcGRhdGVTdWJtaXNzaW9uUmVxdWVzdBIrCgNhcHAYASABKAsyHi53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ0FwcBIlCgtpY29uX3NoYTI1NhgCIAEoCUgAUgtpY29uX3NoYTI1NogBARIRCgRub3RlGAMgASgJSAGIAQESMQoRZXhwZWN0ZWRfcmV2aXNpb24YBCABKA1IAlIRZXhwZWN0ZWRfcmV2aXNpb26IAQFCDgoMX2ljb25fc2hhMjU2QgcKBV9ub3RlQhQKEl9leHBlY3RlZF9yZXZpc2lvbiJIChhBcHByb3ZlU3VibWlzc2lvblJlcXVlc3QSEAoIcmV2aXNpb24YASABKA0SEQoEbm90ZRgCIAEoCUgAiAEBQgcKBV9ub3RlIjsKF1JlamVjdFN1Ym1pc3Npb25SZXF1ZXN0EhAKCHJldmlzaW9uGAEgASgNEg4KBnJlYXNvbhgCIAEoCSIiChBEZWxpc3RBcHBSZXF1ZXN0Eg4KBnJlYXNvbhgBIAEoCSJlChdUcmFuc2ZlckFwcE93bmVyUmVxdWVzdBImCg5naXRodWJfdXNlcl9pZBgBIAEoBFIOZ2l0aHViX3VzZXJfaWQSIgoMZ2l0aHViX2xvZ2luGAIgASgJUgxnaXRodWJfbG9naW4iXQoPQWRkQWRtaW5SZXF1ZXN0EiYKDmdpdGh1Yl91c2VyX2lkGAEgASgEUg5naXRodWJfdXNlcl9pZBIiCgxnaXRodWJfbG9naW4YAiABKAlSDGdpdGh1Yl9sb2dpbiJzChVCbG9ja1B1Ymxpc2hlclJlcXVlc3QSJgoOZ2l0aHViX3VzZXJfaWQYASABKARSDmdpdGh1Yl91c2VyX2lkEiIKDGdpdGh1Yl9sb2dpbhgCIAEoCVIMZ2l0aHViX2xvZ2luEg4KBnJlYXNvbhgDIAEoCSKbAwoKU3VibWlzc2lvbhIKCgJpZBgBIAEoCRIOCgZzdGF0dXMYAiABKAkSEAoIcmV2aXNpb24YAyABKA0SKwoDYXBwGAQgASgLMh4ud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dBcHASEQoEbm90ZRgFIAEoCUgAiAEBEiUKC3Jldmlld19ub3RlGAYgASgJSAFSC3Jldmlld19ub3RliAEBEh4KCmNyZWF0ZWRfYXQYByABKAlSCmNyZWF0ZWRfYXQSHgoKdXBkYXRlZF9hdBgIIAEoCVIKdXBkYXRlZF9hdBIwChNzdWJtaXR0ZXJfZ2l0aHViX2lkGAkgASgEUhNzdWJtaXR0ZXJfZ2l0aHViX2lkEjYKFnN1Ym1pdHRlcl9naXRodWJfbG9naW4YCiABKAlSFnN1Ym1pdHRlcl9naXRodWJfbG9naW4SJQoLaWNvbl9zaGEyNTYYCyABKAlIAlILaWNvbl9zaGEyNTaIAQFCBwoFX25vdGVCDgoMX3Jldmlld19ub3RlQg4KDF9pY29uX3NoYTI1NiJIChJTdWJtaXNzaW9uUmVzcG9uc2USMgoKc3VibWlzc2lvbhgBIAEoCzIeLndvcmtmb3J0LmFybW9yeS52MS5TdWJtaXNzaW9uIpUBCgtVc2VyUHJvZmlsZRImCg5naXRodWJfdXNlcl9pZBgBIAEoBFIOZ2l0aHViX3VzZXJfaWQSIgoMZ2l0aHViX2xvZ2luGAIgASgJUgxnaXRodWJfbG9naW4SGgoIaXNfYWRtaW4YAyABKAhSCGlzX2FkbWluEh4KCmlzX2Jsb2NrZWQYBCABKAhSCmlzX2Jsb2NrZWQiUgoKTWVSZXNwb25zZRIVCg1hdXRoZW50aWNhdGVkGAEgASgIEi0KBHVzZXIYAiABKAsyHy53b3JrZm9ydC5hcm1vcnkudjEuVXNlclByb2ZpbGUidgoZTGlzdE15U3VibWlzc2lvbnNSZXNwb25zZRItCgVpdGVtcxgBIAMoCzIeLndvcmtmb3J0LmFybW9yeS52MS5TdWJtaXNzaW9uEg0KBXRvdGFsGAIgASgNEgwKBHBhZ2UYAyABKA0SDQoFbGltaXQYBCABKA0iPgoSVXBsb2FkSWNvblJlc3BvbnNlEg4KBnNoYTI1NhgBIAEoCRILCgNleHQYAiABKAkSCwoDdXJsGAMgASgJIi4KDVJldmlld1dhcm5pbmcSDAoEY29kZRgBIAEoCRIPCgdtZXNzYWdlGAIgASgJIsYBChVBZG1pblN1Ym1pc3Npb25SZXZpZXcSMgoKc3VibWlzc2lvbhgBIAEoCzIeLndvcmtmb3J0LmFybW9yeS52MS5TdWJtaXNzaW9uEkQKDXB1Ymxpc2hlZF9hcHAYAiABKAsyHi53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ0FwcFINcHVibGlzaGVkX2FwcBIzCgh3YXJuaW5ncxgDIAMoCzIhLndvcmtmb3J0LmFybW9yeS52MS5SZXZpZXdXYXJuaW5nIoQBChxMaXN0QWRtaW5TdWJtaXNzaW9uc1Jlc3BvbnNlEjgKBWl0ZW1zGAEgAygLMikud29ya2ZvcnQuYXJtb3J5LnYxLkFkbWluU3VibWlzc2lvblJldmlldxINCgV0b3RhbBgCIAEoDRIMCgRwYWdlGAMgASgNEg0KBWxpbWl0GAQgASgNIlcKGkdldEFkbWluU3VibWlzc2lvblJlc3BvbnNlEjkKBnJldmlldxgBIAEoCzIpLndvcmtmb3J0LmFybW9yeS52MS5BZG1pblN1Ym1pc3Npb25SZXZpZXcikgIKCkFkbWluRW50cnkSJgoOZ2l0aHViX3VzZXJfaWQYASABKARSDmdpdGh1Yl91c2VyX2lkEicKDGdpdGh1Yl9sb2dpbhgCIAEoCUgAUgxnaXRodWJfbG9naW6IAQESIgoMaXNfYm9vdHN0cmFwGAMgASgIUgxpc19ib290c3RyYXASMwoSYWRkZWRfYnlfZ2l0aHViX2lkGAQgASgESAFSEmFkZGVkX2J5X2dpdGh1Yl9pZIgBARIjCgpjcmVhdGVkX2F0GAUgASgJSAJSCmNyZWF0ZWRfYXSIAQFCDwoNX2dpdGh1Yl9sb2dpbkIVChNfYWRkZWRfYnlfZ2l0aHViX2lkQg0KC19jcmVhdGVkX2F0Im8KEkxpc3RBZG1pbnNSZXNwb25zZRItCgVpdGVtcxgBIAMoCzIeLndvcmtmb3J0LmFybW9yeS52MS5BZG1pbkVudHJ5Eg0KBXRvdGFsGAIgASgNEgwKBHBhZ2UYAyABKA0SDQoFbGltaXQYBCABKA0iwgEKEEJsb2NrZWRQdWJsaXNoZXISJgoOZ2l0aHViX3VzZXJfaWQYASABKARSDmdpdGh1Yl91c2VyX2lkEiIKDGdpdGh1Yl9sb2dpbhgCIAEoCVIMZ2l0aHViX2xvZ2luEg4KBnJlYXNvbhgDIAEoCRIyChRibG9ja2VkX2J5X2dpdGh1Yl9pZBgEIAEoBFIUYmxvY2tlZF9ieV9naXRodWJfaWQSHgoKY3JlYXRlZF9hdBgFIAEoCVIKY3JlYXRlZF9hdCKAAQodTGlzdEJsb2NrZWRQdWJsaXNoZXJzUmVzcG9uc2USMwoFaXRlbXMYASADKAsyJC53b3JrZm9ydC5hcm1vcnkudjEuQmxvY2tlZFB1Ymxpc2hlchINCgV0b3RhbBgCIAEoDRIMCgRwYWdlGAMgASgNEg0KBWxpbWl0GAQgASgNIo8CCg1BdWRpdExvZ0VudHJ5EgoKAmlkGAEgASgJEigKD2FjdG9yX2dpdGh1Yl9pZBgCIAEoBFIPYWN0b3JfZ2l0aHViX2lkEi4KEmFjdG9yX2dpdGh1Yl9sb2dpbhgDIAEoCVISYWN0b3JfZ2l0aHViX2xvZ2luEg4KBmFjdGlvbhgEIAEoCRIgCgt0YXJnZXRfdHlwZRgFIAEoCVILdGFyZ2V0X3R5cGUSHAoJdGFyZ2V0X2lkGAYgASgJUgl0YXJnZXRfaWQSKAoHZGV0YWlscxgHIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QSHgoKY3JlYXRlZF9hdBgIIAEoCVIKY3JlYXRlZF9hdCJ0ChRMaXN0QXVkaXRMb2dSZXNwb25zZRIwCgVpdGVtcxgBIAMoCzIhLndvcmtmb3J0LmFybW9yeS52MS5BdWRpdExvZ0VudHJ5Eg0KBXRvdGFsGAIgASgNEgwKBHBhZ2UYAyABKA0SDQoFbGltaXQYBCABKA1CP1o9Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2FybW9yeS92MTthcm1vcnl2MWIGcHJvdG8z", [file_google_protobuf_struct, file_workfort_armory_v1_catalog]);
+  fileDesc("Chx3b3JrZm9ydC9hcm1vcnkvdjEvYXBpLnByb3RvEhJ3b3JrZm9ydC5hcm1vcnkudjEimwEKCkFwcFN1bW1hcnkSKwoDYXBwGAEgASgLMh4ud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dBcHASIAoLb3duZXJfbG9naW4YAiABKAlSC293bmVyX2xvZ2luEh4KCmNyZWF0ZWRfYXQYAyABKAlSCmNyZWF0ZWRfYXQSHgoKdXBkYXRlZF9hdBgEIAEoCVIKdXBkYXRlZF9hdCKaAQoJQXBwRGV0YWlsEisKA2FwcBgBIAEoCzIeLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQXBwEiAKC293bmVyX2xvZ2luGAIgASgJUgtvd25lcl9sb2dpbhIeCgpjcmVhdGVkX2F0GAMgASgJUgpjcmVhdGVkX2F0Eh4KCnVwZGF0ZWRfYXQYBCABKAlSCnVwZGF0ZWRfYXQibQoQTGlzdEFwcHNSZXNwb25zZRItCgVpdGVtcxgBIAMoCzIeLndvcmtmb3J0LmFybW9yeS52MS5BcHBTdW1tYXJ5Eg0KBXRvdGFsGAIgASgNEgwKBHBhZ2UYAyABKA0SDQoFbGltaXQYBCABKA0iPAoOR2V0QXBwUmVzcG9uc2USKgoDYXBwGAEgASgLMh0ud29ya2ZvcnQuYXJtb3J5LnYxLkFwcERldGFpbCIuCg9DYXRlZ29yeVN1bW1hcnkSDAoEbmFtZRgBIAEoCRINCgVjb3VudBgCIAEoDSJRChZMaXN0Q2F0ZWdvcmllc1Jlc3BvbnNlEjcKCmNhdGVnb3JpZXMYASADKAsyIy53b3JrZm9ydC5hcm1vcnkudjEuQ2F0ZWdvcnlTdW1tYXJ5IkAKDkhlYWx0aFJlc3BvbnNlEg4KBnN0YXR1cxgBIAEoCRIeCgp1cGRhdGVkX2F0GAIgASgJUgp1cGRhdGVkX2F0IpkBChdDcmVhdGVTdWJtaXNzaW9uUmVxdWVzdBIrCgNhcHAYASABKAsyHi53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ0FwcBIlCgtpY29uX3NoYTI1NhgCIAEoCUgAUgtpY29uX3NoYTI1NogBARIRCgRub3RlGAMgASgJSAGIAQFCDgoMX2ljb25fc2hhMjU2QgcKBV9ub3RlIuIBChdVcGRhdGVTdWJtaXNzaW9uUmVxdWVzdBIrCgNhcHAYASABKAsyHi53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ0FwcBIlCgtpY29uX3NoYTI1NhgCIAEoCUgAUgtpY29uX3NoYTI1NogBARIRCgRub3RlGAMgASgJSAGIAQESMQoRZXhwZWN0ZWRfcmV2aXNpb24YBCABKA1IAlIRZXhwZWN0ZWRfcmV2aXNpb26IAQFCDgoMX2ljb25fc2hhMjU2QgcKBV9ub3RlQhQKEl9leHBlY3RlZF9yZXZpc2lvbiJIChhBcHByb3ZlU3VibWlzc2lvblJlcXVlc3QSEAoIcmV2aXNpb24YASABKA0SEQoEbm90ZRgCIAEoCUgAiAEBQgcKBV9ub3RlIjsKF1JlamVjdFN1Ym1pc3Npb25SZXF1ZXN0EhAKCHJldmlzaW9uGAEgASgNEg4KBnJlYXNvbhgCIAEoCSIiChBEZWxpc3RBcHBSZXF1ZXN0Eg4KBnJlYXNvbhgBIAEoCSJlChdUcmFuc2ZlckFwcE93bmVyUmVxdWVzdBImCg5naXRodWJfdXNlcl9pZBgBIAEoBFIOZ2l0aHViX3VzZXJfaWQSIgoMZ2l0aHViX2xvZ2luGAIgASgJUgxnaXRodWJfbG9naW4iXQoPQWRkQWRtaW5SZXF1ZXN0EiYKDmdpdGh1Yl91c2VyX2lkGAEgASgEUg5naXRodWJfdXNlcl9pZBIiCgxnaXRodWJfbG9naW4YAiABKAlSDGdpdGh1Yl9sb2dpbiJzChVCbG9ja1B1Ymxpc2hlclJlcXVlc3QSJgoOZ2l0aHViX3VzZXJfaWQYASABKARSDmdpdGh1Yl91c2VyX2lkEiIKDGdpdGh1Yl9sb2dpbhgCIAEoCVIMZ2l0aHViX2xvZ2luEg4KBnJlYXNvbhgDIAEoCSLbAwoKU3VibWlzc2lvbhIKCgJpZBgBIAEoCRIOCgZzdGF0dXMYAiABKAkSEAoIcmV2aXNpb24YAyABKA0SKwoDYXBwGAQgASgLMh4ud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dBcHASEQoEbm90ZRgFIAEoCUgAiAEBEiUKC3Jldmlld19ub3RlGAYgASgJSAFSC3Jldmlld19ub3RliAEBEh4KCmNyZWF0ZWRfYXQYByABKAlSCmNyZWF0ZWRfYXQSHgoKdXBkYXRlZF9hdBgIIAEoCVIKdXBkYXRlZF9hdBIwChNzdWJtaXR0ZXJfZ2l0aHViX2lkGAkgASgEUhNzdWJtaXR0ZXJfZ2l0aHViX2lkEjYKFnN1Ym1pdHRlcl9naXRodWJfbG9naW4YCiABKAlSFnN1Ym1pdHRlcl9naXRodWJfbG9naW4SJQoLaWNvbl9zaGEyNTYYCyABKAlIAlILaWNvbl9zaGEyNTaIAQESPgoNdmVyaWZpY2F0aW9ucxgMIAMoCzInLndvcmtmb3J0LmFybW9yeS52MS5WZXJpZmljYXRpb25TdW1tYXJ5QgcKBV9ub3RlQg4KDF9yZXZpZXdfbm90ZUIOCgxfaWNvbl9zaGEyNTYiiAQKE1ZlcmlmaWNhdGlvblN1bW1hcnkSCgoCaWQYASABKAkSEAoIcmV2aXNpb24YAiABKA0SDwoHb3V0Y29tZRgDIAEoCRIkCg1zaGVsbF9jaGFubmVsGAQgASgJUg1zaGVsbF9jaGFubmVsEiQKDXNoZWxsX3ZlcnNpb24YBSABKAlSDXNoZWxsX3ZlcnNpb24SIgoMc2hlbGxfZGlnZXN0GAYgASgJUgxzaGVsbF9kaWdlc3QSJAoNc3VpdGVfdmVyc2lvbhgHIAEoCVINc3VpdGVfdmVyc2lvbhIiCgxzdWl0ZV9kaWdlc3QYCCABKAlSDHN1aXRlX2RpZ2VzdBIQCghwbGF0Zm9ybRgJIAEoCRI6ChhwbGF0Zm9ybV9tYW5pZmVzdF9kaWdlc3QYCiABKAlSGHBsYXRmb3JtX21hbmlmZXN0X2RpZ2VzdBI4ChdtaXNzaW5nX2NvdmVyYWdlX2NoZWNrcxgLIAMoCVIXbWlzc2luZ19jb3ZlcmFnZV9jaGVja3MSOgoYcmVwZWF0YWJsZV9mYWlsdXJlX2NvdW50GAwgASgNUhhyZXBlYXRhYmxlX2ZhaWx1cmVfY291bnQSJAoNd2FybmluZ19jb3VudBgNIAEoDVINd2FybmluZ19jb3VudBIeCgpjcmVhdGVkX2F0GA4gASgJUgpjcmVhdGVkX2F0IrEBChZWZXJpZmljYXRpb25Db21wYXJpc29uEjoKCWNhbmRpZGF0ZRgBIAEoCzInLndvcmtmb3J0LmFybW9yeS52MS5WZXJpZmljYXRpb25TdW1tYXJ5Ej4KCGJhc2VsaW5lGAIgASgLMicud29ya2ZvcnQuYXJtb3J5LnYxLlZlcmlmaWNhdGlvblN1bW1hcnlIAIgBARIOCgZyZXN1bHQYAyABKAlCCwoJX2Jhc2VsaW5lIkgKElN1Ym1pc3Npb25SZXNwb25zZRIyCgpzdWJtaXNzaW9uGAEgASgLMh4ud29ya2ZvcnQuYXJtb3J5LnYxLlN1Ym1pc3Npb24ilQEKC1VzZXJQcm9maWxlEiYKDmdpdGh1Yl91c2VyX2lkGAEgASgEUg5naXRodWJfdXNlcl9pZBIiCgxnaXRodWJfbG9naW4YAiABKAlSDGdpdGh1Yl9sb2dpbhIaCghpc19hZG1pbhgDIAEoCFIIaXNfYWRtaW4SHgoKaXNfYmxvY2tlZBgEIAEoCFIKaXNfYmxvY2tlZCJSCgpNZVJlc3BvbnNlEhUKDWF1dGhlbnRpY2F0ZWQYASABKAgSLQoEdXNlchgCIAEoCzIfLndvcmtmb3J0LmFybW9yeS52MS5Vc2VyUHJvZmlsZSJ2ChlMaXN0TXlTdWJtaXNzaW9uc1Jlc3BvbnNlEi0KBWl0ZW1zGAEgAygLMh4ud29ya2ZvcnQuYXJtb3J5LnYxLlN1Ym1pc3Npb24SDQoFdG90YWwYAiABKA0SDAoEcGFnZRgDIAEoDRINCgVsaW1pdBgEIAEoDSI+ChJVcGxvYWRJY29uUmVzcG9uc2USDgoGc2hhMjU2GAEgASgJEgsKA2V4dBgCIAEoCRILCgN1cmwYAyABKAkiLgoNUmV2aWV3V2FybmluZxIMCgRjb2RlGAEgASgJEg8KB21lc3NhZ2UYAiABKAkirgIKFUFkbWluU3VibWlzc2lvblJldmlldxIyCgpzdWJtaXNzaW9uGAEgASgLMh4ud29ya2ZvcnQuYXJtb3J5LnYxLlN1Ym1pc3Npb24SRAoNcHVibGlzaGVkX2FwcBgCIAEoCzIeLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQXBwUg1wdWJsaXNoZWRfYXBwEjMKCHdhcm5pbmdzGAMgAygLMiEud29ya2ZvcnQuYXJtb3J5LnYxLlJldmlld1dhcm5pbmcSZgoYdmVyaWZpY2F0aW9uX2NvbXBhcmlzb25zGAQgAygLMioud29ya2ZvcnQuYXJtb3J5LnYxLlZlcmlmaWNhdGlvbkNvbXBhcmlzb25SGHZlcmlmaWNhdGlvbl9jb21wYXJpc29ucyKYAQofTGlzdENhbmRpZGF0ZVJlZ3Jlc3Npb25zUmVxdWVzdBIpCg1zaGVsbF92ZXJzaW9uGAEgASgJSABSDXNoZWxsX3ZlcnNpb26IAQESEQoEcGFnZRgCIAEoDUgBiAEBEhIKBWxpbWl0GAMgASgNSAKIAQFCEAoOX3NoZWxsX3ZlcnNpb25CBwoFX3BhZ2VCCAoGX2xpbWl0IqUBChNDYW5kaWRhdGVSZWdyZXNzaW9uEhYKBmFwcF9pZBgBIAEoCVIGYXBwX2lkEiQKDXN1Ym1pc3Npb25faWQYAiABKAlSDXN1Ym1pc3Npb25faWQSEAoIcmV2aXNpb24YAyABKA0SPgoKY29tcGFyaXNvbhgEIAEoCzIqLndvcmtmb3J0LmFybW9yeS52MS5WZXJpZmljYXRpb25Db21wYXJpc29uIqoBCiBMaXN0Q2FuZGlkYXRlUmVncmVzc2lvbnNSZXNwb25zZRI2CgVpdGVtcxgBIAMoCzInLndvcmtmb3J0LmFybW9yeS52MS5DYW5kaWRhdGVSZWdyZXNzaW9uEg0KBXRvdGFsGAIgASgNEgwKBHBhZ2UYAyABKA0SDQoFbGltaXQYBCABKA0SIgoMbm90X2NvbXBhcmVkGAUgASgNUgxub3RfY29tcGFyZWQihAEKHExpc3RBZG1pblN1Ym1pc3Npb25zUmVzcG9uc2USOAoFaXRlbXMYASADKAsyKS53b3JrZm9ydC5hcm1vcnkudjEuQWRtaW5TdWJtaXNzaW9uUmV2aWV3Eg0KBXRvdGFsGAIgASgNEgwKBHBhZ2UYAyABKA0SDQoFbGltaXQYBCABKA0iVwoaR2V0QWRtaW5TdWJtaXNzaW9uUmVzcG9uc2USOQoGcmV2aWV3GAEgASgLMikud29ya2ZvcnQuYXJtb3J5LnYxLkFkbWluU3VibWlzc2lvblJldmlldyKSAgoKQWRtaW5FbnRyeRImCg5naXRodWJfdXNlcl9pZBgBIAEoBFIOZ2l0aHViX3VzZXJfaWQSJwoMZ2l0aHViX2xvZ2luGAIgASgJSABSDGdpdGh1Yl9sb2dpbogBARIiCgxpc19ib290c3RyYXAYAyABKAhSDGlzX2Jvb3RzdHJhcBIzChJhZGRlZF9ieV9naXRodWJfaWQYBCABKARIAVISYWRkZWRfYnlfZ2l0aHViX2lkiAEBEiMKCmNyZWF0ZWRfYXQYBSABKAlIAlIKY3JlYXRlZF9hdIgBAUIPCg1fZ2l0aHViX2xvZ2luQhUKE19hZGRlZF9ieV9naXRodWJfaWRCDQoLX2NyZWF0ZWRfYXQibwoSTGlzdEFkbWluc1Jlc3BvbnNlEi0KBWl0ZW1zGAEgAygLMh4ud29ya2ZvcnQuYXJtb3J5LnYxLkFkbWluRW50cnkSDQoFdG90YWwYAiABKA0SDAoEcGFnZRgDIAEoDRINCgVsaW1pdBgEIAEoDSLCAQoQQmxvY2tlZFB1Ymxpc2hlchImCg5naXRodWJfdXNlcl9pZBgBIAEoBFIOZ2l0aHViX3VzZXJfaWQSIgoMZ2l0aHViX2xvZ2luGAIgASgJUgxnaXRodWJfbG9naW4SDgoGcmVhc29uGAMgASgJEjIKFGJsb2NrZWRfYnlfZ2l0aHViX2lkGAQgASgEUhRibG9ja2VkX2J5X2dpdGh1Yl9pZBIeCgpjcmVhdGVkX2F0GAUgASgJUgpjcmVhdGVkX2F0IoABCh1MaXN0QmxvY2tlZFB1Ymxpc2hlcnNSZXNwb25zZRIzCgVpdGVtcxgBIAMoCzIkLndvcmtmb3J0LmFybW9yeS52MS5CbG9ja2VkUHVibGlzaGVyEg0KBXRvdGFsGAIgASgNEgwKBHBhZ2UYAyABKA0SDQoFbGltaXQYBCABKA0ijwIKDUF1ZGl0TG9nRW50cnkSCgoCaWQYASABKAkSKAoPYWN0b3JfZ2l0aHViX2lkGAIgASgEUg9hY3Rvcl9naXRodWJfaWQSLgoSYWN0b3JfZ2l0aHViX2xvZ2luGAMgASgJUhJhY3Rvcl9naXRodWJfbG9naW4SDgoGYWN0aW9uGAQgASgJEiAKC3RhcmdldF90eXBlGAUgASgJUgt0YXJnZXRfdHlwZRIcCgl0YXJnZXRfaWQYBiABKAlSCXRhcmdldF9pZBIoCgdkZXRhaWxzGAcgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdBIeCgpjcmVhdGVkX2F0GAggASgJUgpjcmVhdGVkX2F0InQKFExpc3RBdWRpdExvZ1Jlc3BvbnNlEjAKBWl0ZW1zGAEgAygLMiEud29ya2ZvcnQuYXJtb3J5LnYxLkF1ZGl0TG9nRW50cnkSDQoFdG90YWwYAiABKA0SDAoEcGFnZRgDIAEoDRINCgVsaW1pdBgEIAEoDUI/Wj1naXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvYXJtb3J5L3YxO2FybW9yeXYxYgZwcm90bzM", [file_google_protobuf_struct, file_workfort_armory_v1_catalog]);
 
 /**
  * AppSummary is an app in a list.
@@ -245,7 +245,8 @@ export const HealthResponseSchema: GenMessage<HealthResponse> = /*@__PURE__*/
 export type CreateSubmissionRequest = Message<"workfort.armory.v1.CreateSubmissionRequest"> & {
   /**
    * The app as it should appear in catalog.json. Leave icon_url unset: Armory
-   * sets it from icon_sha256.
+   * sets it from icon_sha256. Leave verification unset too: Armory refuses a
+   * manifest that has it, whatever its value (422 "invalid_manifest").
    *
    * @generated from field: workfort.armory.v1.CatalogApp app = 1;
    */
@@ -561,6 +562,18 @@ export type Submission = Message<"workfort.armory.v1.Submission"> & {
    * @generated from field: optional string icon_sha256 = 11 [json_name = "icon_sha256"];
    */
   iconSha256?: string | undefined;
+
+  /**
+   * The latest result of the current revision for each platform manifest and
+   * shell_channel, sorted by the bytes of platform, then of platform_manifest_digest,
+   * then of shell_channel. Never one of an older revision. Only for those who may
+   * read the results ("Who may read" in verification.proto), in every response:
+   * someone who submitted an app and no longer owns it gets none. Empty says that
+   * nothing is known, never that it passed.
+   *
+   * @generated from field: repeated workfort.armory.v1.VerificationSummary verifications = 12;
+   */
+  verifications: VerificationSummary[];
 };
 
 /**
@@ -569,6 +582,172 @@ export type Submission = Message<"workfort.armory.v1.Submission"> & {
  */
 export const SubmissionSchema: GenMessage<Submission> = /*@__PURE__*/
   messageDesc(file_workfort_armory_v1_api, 15);
+
+/**
+ * VerificationSummary is a stored result in short. It is private, like the report
+ * that it comes from.
+ *
+ * @generated from message workfort.armory.v1.VerificationSummary
+ */
+export type VerificationSummary = Message<"workfort.armory.v1.VerificationSummary"> & {
+  /**
+   * VerificationRecord.id.
+   *
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * The only revision that it counts for.
+   *
+   * @generated from field: uint32 revision = 2;
+   */
+  revision: number;
+
+  /**
+   * As VerificationRecord.outcome: only exactly "passed" is a pass.
+   *
+   * @generated from field: string outcome = 3;
+   */
+  outcome: string;
+
+  /**
+   * As VerificationRecord.shell_channel.
+   *
+   * @generated from field: string shell_channel = 4 [json_name = "shell_channel"];
+   */
+  shellChannel: string;
+
+  /**
+   * Versions are labels. The digests say what really ran.
+   *
+   * @generated from field: string shell_version = 5 [json_name = "shell_version"];
+   */
+  shellVersion: string;
+
+  /**
+   * @generated from field: string shell_digest = 6 [json_name = "shell_digest"];
+   */
+  shellDigest: string;
+
+  /**
+   * @generated from field: string suite_version = 7 [json_name = "suite_version"];
+   */
+  suiteVersion: string;
+
+  /**
+   * @generated from field: string suite_digest = 8 [json_name = "suite_digest"];
+   */
+  suiteDigest: string;
+
+  /**
+   * The platform that ran, such as "linux/amd64". Nothing is said about others.
+   *
+   * @generated from field: string platform = 9;
+   */
+  platform: string;
+
+  /**
+   * Digest of the image manifest of that platform.
+   *
+   * @generated from field: string platform_manifest_digest = 10 [json_name = "platform_manifest_digest"];
+   */
+  platformManifestDigest: string;
+
+  /**
+   * The checks in the report's missing coverage, unique and sorted by their bytes.
+   * Show them with the outcome, also if it passed.
+   *
+   * @generated from field: repeated string missing_coverage_checks = 11 [json_name = "missing_coverage_checks"];
+   */
+  missingCoverageChecks: string[];
+
+  /**
+   * Findings that fail a case.
+   *
+   * @generated from field: uint32 repeatable_failure_count = 12 [json_name = "repeatable_failure_count"];
+   */
+  repeatableFailureCount: number;
+
+  /**
+   * Version warnings and component diagnostics. Visual suggestions don't count.
+   *
+   * @generated from field: uint32 warning_count = 13 [json_name = "warning_count"];
+   */
+  warningCount: number;
+
+  /**
+   * When it was stored.
+   *
+   * @generated from field: string created_at = 14 [json_name = "created_at"];
+   */
+  createdAt: string;
+};
+
+/**
+ * Describes the message workfort.armory.v1.VerificationSummary.
+ * Use `create(VerificationSummarySchema)` to create a new message.
+ */
+export const VerificationSummarySchema: GenMessage<VerificationSummary> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_api, 16);
+
+/**
+ * VerificationComparison compares a result in a candidate shell with the one in the
+ * shell that customers have, on one platform. It is advice for admins about the
+ * candidate shell: it never delists an app, stops an approval or changes
+ * catalog.json.
+ *
+ * The baseline is the latest of the stable records with the same
+ *
+ *   - submission revision, and so the same manifest and image,
+ *   - platform and platform manifest digest,
+ *   - suite digest, and
+ *   - journeys digest and fixtures digest, each equal or absent in both.
+ *
+ * If there is none, nothing was compared. A record that differs in any of these is
+ * never used instead.
+ *
+ * @generated from message workfort.armory.v1.VerificationComparison
+ */
+export type VerificationComparison = Message<"workfort.armory.v1.VerificationComparison"> & {
+  /**
+   * The latest candidate record of the revision for this platform manifest.
+   *
+   * @generated from field: workfort.armory.v1.VerificationSummary candidate = 1;
+   */
+  candidate?: VerificationSummary | undefined;
+
+  /**
+   * Absent exactly if result is "not_compared".
+   *
+   * @generated from field: optional workfort.armory.v1.VerificationSummary baseline = 2;
+   */
+  baseline?: VerificationSummary | undefined;
+
+  /**
+   * An open value: only exactly "unchanged" is a clean result.
+   *
+   *   "passed_to_failed"        the baseline passed and the candidate failed.
+   *   "passed_to_inconclusive"  the baseline passed, and the candidate neither passed
+   *                             nor failed.
+   *   "unchanged"               both passed.
+   *   "baseline_not_passed"     the baseline didn't pass, so a regression can't be
+   *                             seen, whatever the candidate did.
+   *   "not_compared"            there is no baseline.
+   *
+   * The first two are regressions.
+   *
+   * @generated from field: string result = 3;
+   */
+  result: string;
+};
+
+/**
+ * Describes the message workfort.armory.v1.VerificationComparison.
+ * Use `create(VerificationComparisonSchema)` to create a new message.
+ */
+export const VerificationComparisonSchema: GenMessage<VerificationComparison> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_api, 17);
 
 /**
  * SubmissionResponse is one submission, as read or after a change.
@@ -587,7 +766,7 @@ export type SubmissionResponse = Message<"workfort.armory.v1.SubmissionResponse"
  * Use `create(SubmissionResponseSchema)` to create a new message.
  */
 export const SubmissionResponseSchema: GenMessage<SubmissionResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 16);
+  messageDesc(file_workfort_armory_v1_api, 18);
 
 /**
  * UserProfile is the signed-in user.
@@ -626,7 +805,7 @@ export type UserProfile = Message<"workfort.armory.v1.UserProfile"> & {
  * Use `create(UserProfileSchema)` to create a new message.
  */
 export const UserProfileSchema: GenMessage<UserProfile> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 17);
+  messageDesc(file_workfort_armory_v1_api, 19);
 
 /**
  * MeResponse is the response of GET /api/v1/me.
@@ -654,7 +833,7 @@ export type MeResponse = Message<"workfort.armory.v1.MeResponse"> & {
  * Use `create(MeResponseSchema)` to create a new message.
  */
 export const MeResponseSchema: GenMessage<MeResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 18);
+  messageDesc(file_workfort_armory_v1_api, 20);
 
 /**
  * ListMySubmissionsResponse is one page of GET /api/v1/submissions/mine: the
@@ -695,7 +874,7 @@ export type ListMySubmissionsResponse = Message<"workfort.armory.v1.ListMySubmis
  * Use `create(ListMySubmissionsResponseSchema)` to create a new message.
  */
 export const ListMySubmissionsResponseSchema: GenMessage<ListMySubmissionsResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 19);
+  messageDesc(file_workfort_armory_v1_api, 21);
 
 /**
  * UploadIconResponse is a stored icon. Send its sha256 as icon_sha256 in a
@@ -731,7 +910,7 @@ export type UploadIconResponse = Message<"workfort.armory.v1.UploadIconResponse"
  * Use `create(UploadIconResponseSchema)` to create a new message.
  */
 export const UploadIconResponseSchema: GenMessage<UploadIconResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 20);
+  messageDesc(file_workfort_armory_v1_api, 22);
 
 /**
  * ReviewWarning is something the admin should check before approving. It does
@@ -743,6 +922,18 @@ export type ReviewWarning = Message<"workfort.armory.v1.ReviewWarning"> & {
   /**
    * Open lowercase value, such as "registry_owner_mismatch": the owner in the
    * image's registry path is not the submitter's login.
+   *
+   * About verifications, all for the latest revision, with one warning for each
+   * platform that it applies to:
+   *
+   *   "verification_missing"       a platform in container.platforms has no stable
+   *                                result. One for another platform doesn't count.
+   *   "verification_failed"        the latest stable result failed.
+   *   "verification_inconclusive"  the latest stable result neither passed nor failed.
+   *   "candidate_regression"       a comparison is a regression. A platform that
+   *                                wasn't compared has no such warning, which doesn't
+   *                                mean that it is fine: see
+   *                                AdminSubmissionReview.verification_comparisons.
    *
    * @generated from field: string code = 1;
    */
@@ -761,7 +952,7 @@ export type ReviewWarning = Message<"workfort.armory.v1.ReviewWarning"> & {
  * Use `create(ReviewWarningSchema)` to create a new message.
  */
 export const ReviewWarningSchema: GenMessage<ReviewWarning> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 21);
+  messageDesc(file_workfort_armory_v1_api, 23);
 
 /**
  * AdminSubmissionReview is a submission with what an admin needs to review it.
@@ -790,6 +981,15 @@ export type AdminSubmissionReview = Message<"workfort.armory.v1.AdminSubmissionR
    * @generated from field: repeated workfort.armory.v1.ReviewWarning warnings = 3;
    */
   warnings: ReviewWarning[];
+
+  /**
+   * One for each platform manifest of the current revision that was tested in a
+   * candidate shell, in the order of submission.verifications. A platform without one
+   * wasn't tested there. The results themselves are in submission.verifications.
+   *
+   * @generated from field: repeated workfort.armory.v1.VerificationComparison verification_comparisons = 4 [json_name = "verification_comparisons"];
+   */
+  verificationComparisons: VerificationComparison[];
 };
 
 /**
@@ -797,7 +997,137 @@ export type AdminSubmissionReview = Message<"workfort.armory.v1.AdminSubmissionR
  * Use `create(AdminSubmissionReviewSchema)` to create a new message.
  */
 export const AdminSubmissionReviewSchema: GenMessage<AdminSubmissionReview> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 22);
+  messageDesc(file_workfort_armory_v1_api, 24);
+
+/**
+ * ListCandidateRegressionsRequest asks which published apps got worse in a candidate
+ * shell. Only for admins. All fields are in the query.
+ *
+ * @generated from message workfort.armory.v1.ListCandidateRegressionsRequest
+ */
+export type ListCandidateRegressionsRequest = Message<"workfort.armory.v1.ListCandidateRegressionsRequest"> & {
+  /**
+   * Only candidate records of this shell version count, also for which of them is the
+   * latest. Absent means any version.
+   *
+   * @generated from field: optional string shell_version = 1 [json_name = "shell_version"];
+   */
+  shellVersion?: string | undefined;
+
+  /**
+   * From 1. Absent means 1.
+   *
+   * @generated from field: optional uint32 page = 2;
+   */
+  page?: number | undefined;
+
+  /**
+   * Most items on a page. Absent means the server's default.
+   *
+   * @generated from field: optional uint32 limit = 3;
+   */
+  limit?: number | undefined;
+};
+
+/**
+ * Describes the message workfort.armory.v1.ListCandidateRegressionsRequest.
+ * Use `create(ListCandidateRegressionsRequestSchema)` to create a new message.
+ */
+export const ListCandidateRegressionsRequestSchema: GenMessage<ListCandidateRegressionsRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_api, 25);
+
+/**
+ * CandidateRegression is a published app that got worse on one platform.
+ *
+ * @generated from message workfort.armory.v1.CandidateRegression
+ */
+export type CandidateRegression = Message<"workfort.armory.v1.CandidateRegression"> & {
+  /**
+   * CatalogApp.id.
+   *
+   * @generated from field: string app_id = 1 [json_name = "app_id"];
+   */
+  appId: string;
+
+  /**
+   * The submission and revision that are published (apps.published_revision_id), never
+   * a later one.
+   *
+   * @generated from field: string submission_id = 2 [json_name = "submission_id"];
+   */
+  submissionId: string;
+
+  /**
+   * @generated from field: uint32 revision = 3;
+   */
+  revision: number;
+
+  /**
+   * Its result is "passed_to_failed" or "passed_to_inconclusive".
+   *
+   * @generated from field: workfort.armory.v1.VerificationComparison comparison = 4;
+   */
+  comparison?: VerificationComparison | undefined;
+};
+
+/**
+ * Describes the message workfort.armory.v1.CandidateRegression.
+ * Use `create(CandidateRegressionSchema)` to create a new message.
+ */
+export const CandidateRegressionSchema: GenMessage<CandidateRegression> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_api, 26);
+
+/**
+ * ListCandidateRegressionsResponse is one page of
+ * GET /api/v1/admin/verifications/regressions: a row for each app and platform
+ * manifest, by the candidate record, latest first. An app that isn't in it is not
+ * shown to work: it may not have been tested or compared.
+ *
+ * @generated from message workfort.armory.v1.ListCandidateRegressionsResponse
+ */
+export type ListCandidateRegressionsResponse = Message<"workfort.armory.v1.ListCandidateRegressionsResponse"> & {
+  /**
+   * @generated from field: repeated workfort.armory.v1.CandidateRegression items = 1;
+   */
+  items: CandidateRegression[];
+
+  /**
+   * Regressions on all pages.
+   *
+   * @generated from field: uint32 total = 2;
+   */
+  total: number;
+
+  /**
+   * This page, from 1.
+   *
+   * @generated from field: uint32 page = 3;
+   */
+  page: number;
+
+  /**
+   * Most items on a page, as applied by the server.
+   *
+   * @generated from field: uint32 limit = 4;
+   */
+  limit: number;
+
+  /**
+   * How many platform manifests of published apps have a candidate record that
+   * counts here, but no baseline to compare it with. Show it with the list, also if the
+   * list is empty.
+   *
+   * @generated from field: uint32 not_compared = 5 [json_name = "not_compared"];
+   */
+  notCompared: number;
+};
+
+/**
+ * Describes the message workfort.armory.v1.ListCandidateRegressionsResponse.
+ * Use `create(ListCandidateRegressionsResponseSchema)` to create a new message.
+ */
+export const ListCandidateRegressionsResponseSchema: GenMessage<ListCandidateRegressionsResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_api, 27);
 
 /**
  * ListAdminSubmissionsResponse is one page of GET /api/v1/admin/submissions.
@@ -837,7 +1167,7 @@ export type ListAdminSubmissionsResponse = Message<"workfort.armory.v1.ListAdmin
  * Use `create(ListAdminSubmissionsResponseSchema)` to create a new message.
  */
 export const ListAdminSubmissionsResponseSchema: GenMessage<ListAdminSubmissionsResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 23);
+  messageDesc(file_workfort_armory_v1_api, 28);
 
 /**
  * GetAdminSubmissionResponse is the response of
@@ -857,7 +1187,7 @@ export type GetAdminSubmissionResponse = Message<"workfort.armory.v1.GetAdminSub
  * Use `create(GetAdminSubmissionResponseSchema)` to create a new message.
  */
 export const GetAdminSubmissionResponseSchema: GenMessage<GetAdminSubmissionResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 24);
+  messageDesc(file_workfort_armory_v1_api, 29);
 
 /**
  * AdminEntry is one admin.
@@ -905,7 +1235,7 @@ export type AdminEntry = Message<"workfort.armory.v1.AdminEntry"> & {
  * Use `create(AdminEntrySchema)` to create a new message.
  */
 export const AdminEntrySchema: GenMessage<AdminEntry> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 25);
+  messageDesc(file_workfort_armory_v1_api, 30);
 
 /**
  * ListAdminsResponse is one page of GET /api/v1/admin/admins.
@@ -945,7 +1275,7 @@ export type ListAdminsResponse = Message<"workfort.armory.v1.ListAdminsResponse"
  * Use `create(ListAdminsResponseSchema)` to create a new message.
  */
 export const ListAdminsResponseSchema: GenMessage<ListAdminsResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 26);
+  messageDesc(file_workfort_armory_v1_api, 31);
 
 /**
  * BlockedPublisher is a user who may not submit or edit apps.
@@ -988,7 +1318,7 @@ export type BlockedPublisher = Message<"workfort.armory.v1.BlockedPublisher"> & 
  * Use `create(BlockedPublisherSchema)` to create a new message.
  */
 export const BlockedPublisherSchema: GenMessage<BlockedPublisher> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 27);
+  messageDesc(file_workfort_armory_v1_api, 32);
 
 /**
  * ListBlockedPublishersResponse is one page of
@@ -1029,7 +1359,7 @@ export type ListBlockedPublishersResponse = Message<"workfort.armory.v1.ListBloc
  * Use `create(ListBlockedPublishersResponseSchema)` to create a new message.
  */
 export const ListBlockedPublishersResponseSchema: GenMessage<ListBlockedPublishersResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 28);
+  messageDesc(file_workfort_armory_v1_api, 33);
 
 /**
  * AuditLogEntry is one admin action. Entries never change.
@@ -1099,7 +1429,7 @@ export type AuditLogEntry = Message<"workfort.armory.v1.AuditLogEntry"> & {
  * Use `create(AuditLogEntrySchema)` to create a new message.
  */
 export const AuditLogEntrySchema: GenMessage<AuditLogEntry> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 29);
+  messageDesc(file_workfort_armory_v1_api, 34);
 
 /**
  * ListAuditLogResponse is one page of GET /api/v1/admin/audit-log, newest
@@ -1140,5 +1470,5 @@ export type ListAuditLogResponse = Message<"workfort.armory.v1.ListAuditLogRespo
  * Use `create(ListAuditLogResponseSchema)` to create a new message.
  */
 export const ListAuditLogResponseSchema: GenMessage<ListAuditLogResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 30);
+  messageDesc(file_workfort_armory_v1_api, 35);
 

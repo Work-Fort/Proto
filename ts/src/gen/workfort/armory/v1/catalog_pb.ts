@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/armory/v1/catalog.proto.
  */
 export const file_workfort_armory_v1_catalog: GenFile = /*@__PURE__*/
-  fileDesc("CiB3b3JrZm9ydC9hcm1vcnkvdjEvY2F0YWxvZy5wcm90bxISd29ya2ZvcnQuYXJtb3J5LnYxIn8KB0NhdGFsb2cSJgoOc2NoZW1hX3ZlcnNpb24YASABKA1SDnNjaGVtYV92ZXJzaW9uEh4KCnVwZGF0ZWRfYXQYAiABKAlSCnVwZGF0ZWRfYXQSLAoEYXBwcxgDIAMoCzIeLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQXBwIscECgpDYXRhbG9nQXBwEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDQoFbGFiZWwYAyABKAkSDwoHdmVyc2lvbhgEIAEoCRIPCgd0YWdsaW5lGAUgASgJEhMKC2Rlc2NyaXB0aW9uGAYgASgJEhAKCGNhdGVnb3J5GAcgASgJEjEKBmF1dGhvchgIIAEoCzIhLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQXV0aG9yEg8KB2xpY2Vuc2UYCSABKAkSHwoIcmVwb191cmwYCiABKAlIAFIIcmVwb191cmyIAQESHwoIZG9jc191cmwYCyABKAlIAVIIZG9jc191cmyIAQESHwoIaWNvbl91cmwYDCABKAlIAlIIaWNvbl91cmyIAQESLQoPbWluX3ZvaWRhYmxlX3VpGA0gASgJSANSD21pbl92b2lkYWJsZV91aYgBARIxChFtaW5fc2NvcGVfdmVyc2lvbhgOIAEoCUgEUhFtaW5fc2NvcGVfdmVyc2lvbogBARI0Cghjb21tYW5kcxgPIAMoCzIiLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQ29tbWFuZBI3Cgljb250YWluZXIYECABKAsyJC53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ0NvbnRhaW5lckILCglfcmVwb191cmxCCwoJX2RvY3NfdXJsQgsKCV9pY29uX3VybEISChBfbWluX3ZvaWRhYmxlX3VpQhQKEl9taW5fc2NvcGVfdmVyc2lvbiI3Cg1DYXRhbG9nQXV0aG9yEgwKBG5hbWUYASABKAkSEAoDdXJsGAIgASgJSACIAQFCBgoEX3VybCJRCg5DYXRhbG9nQ29tbWFuZBIMCgRuYW1lGAEgASgJEhMKC2Rlc2NyaXB0aW9uGAIgASgJEhIKBXVzYWdlGAMgASgJSACIAQFCCAoGX3VzYWdlIsgBChBDYXRhbG9nQ29udGFpbmVyEg0KBWltYWdlGAEgASgJEhEKCXBsYXRmb3JtcxgCIAMoCRIMCgRwb3J0GAMgASgNEiAKC2hlYWx0aF9wYXRoGAQgASgJUgtoZWFsdGhfcGF0aBIyCgd2b2x1bWVzGAUgAygLMiEud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dWb2x1bWUSLgoDZW52GAYgAygLMiEud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dFbnZWYXIitQEKDUNhdGFsb2dWb2x1bWUSDAoEbmFtZRgBIAEoCRIeCgptb3VudF9wYXRoGAIgASgJUgptb3VudF9wYXRoEgwKBGtpbmQYAyABKAkSIQoJcmVhZF9vbmx5GAQgASgISABSCXJlYWRfb25seYgBARIVCghyZXF1aXJlZBgFIAEoCEgBiAEBEhMKC2Rlc2NyaXB0aW9uGAYgASgJQgwKCl9yZWFkX29ubHlCCwoJX3JlcXVpcmVkIrwBCg1DYXRhbG9nRW52VmFyEgwKBG5hbWUYASABKAkSFQoIcmVxdWlyZWQYAiABKAhIAIgBARIUCgdkZWZhdWx0GAMgASgJSAGIAQESEwoGc2VjcmV0GAQgASgISAKIAQESFQoIZ2VuZXJhdGUYBSABKAlIA4gBARITCgtkZXNjcmlwdGlvbhgGIAEoCUILCglfcmVxdWlyZWRCCgoIX2RlZmF1bHRCCQoHX3NlY3JldEILCglfZ2VuZXJhdGVCP1o9Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2FybW9yeS92MTthcm1vcnl2MWIGcHJvdG8z");
+  fileDesc("CiB3b3JrZm9ydC9hcm1vcnkvdjEvY2F0YWxvZy5wcm90bxISd29ya2ZvcnQuYXJtb3J5LnYxIn8KB0NhdGFsb2cSJgoOc2NoZW1hX3ZlcnNpb24YASABKA1SDnNjaGVtYV92ZXJzaW9uEh4KCnVwZGF0ZWRfYXQYAiABKAlSCnVwZGF0ZWRfYXQSLAoEYXBwcxgDIAMoCzIeLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQXBwIqkFCgpDYXRhbG9nQXBwEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDQoFbGFiZWwYAyABKAkSDwoHdmVyc2lvbhgEIAEoCRIPCgd0YWdsaW5lGAUgASgJEhMKC2Rlc2NyaXB0aW9uGAYgASgJEhAKCGNhdGVnb3J5GAcgASgJEjEKBmF1dGhvchgIIAEoCzIhLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQXV0aG9yEg8KB2xpY2Vuc2UYCSABKAkSHwoIcmVwb191cmwYCiABKAlIAFIIcmVwb191cmyIAQESHwoIZG9jc191cmwYCyABKAlIAVIIZG9jc191cmyIAQESHwoIaWNvbl91cmwYDCABKAlIAlIIaWNvbl91cmyIAQESLQoPbWluX3ZvaWRhYmxlX3VpGA0gASgJSANSD21pbl92b2lkYWJsZV91aYgBARIxChFtaW5fc2NvcGVfdmVyc2lvbhgOIAEoCUgEUhFtaW5fc2NvcGVfdmVyc2lvbogBARI0Cghjb21tYW5kcxgPIAMoCzIiLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQ29tbWFuZBI3Cgljb250YWluZXIYECABKAsyJC53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ0NvbnRhaW5lchJPCgx2ZXJpZmljYXRpb24YESABKAsyNC53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ1ZlcmlmaWNhdGlvbkNvbXBhdGliaWxpdHlIBYgBAUILCglfcmVwb191cmxCCwoJX2RvY3NfdXJsQgsKCV9pY29uX3VybEISChBfbWluX3ZvaWRhYmxlX3VpQhQKEl9taW5fc2NvcGVfdmVyc2lvbkIPCg1fdmVyaWZpY2F0aW9uImYKIENhdGFsb2dWZXJpZmljYXRpb25Db21wYXRpYmlsaXR5EkIKCXBsYXRmb3JtcxgBIAMoCzIvLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nUGxhdGZvcm1WZXJpZmljYXRpb24isAIKG0NhdGFsb2dQbGF0Zm9ybVZlcmlmaWNhdGlvbhIQCghwbGF0Zm9ybRgBIAEoCRIPCgdvdXRjb21lGAIgASgJEiQKDXNoZWxsX3ZlcnNpb24YAyABKAlSDXNoZWxsX3ZlcnNpb24SJAoNc3VpdGVfdmVyc2lvbhgEIAEoCVINc3VpdGVfdmVyc2lvbhJUCg9zaGFyZWRfcGFja2FnZXMYBSADKAsyKi53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ1ZlcmlmaWVkUGFja2FnZVIPc2hhcmVkX3BhY2thZ2VzEioKEG1pc3NpbmdfY292ZXJhZ2UYBiADKAlSEG1pc3NpbmdfY292ZXJhZ2USIAoLdmVyaWZpZWRfYXQYByABKAlSC3ZlcmlmaWVkX2F0Ik4KFkNhdGFsb2dWZXJpZmllZFBhY2thZ2USDAoEbmFtZRgBIAEoCRImCg5sb2FkZWRfdmVyc2lvbhgCIAEoCVIObG9hZGVkX3ZlcnNpb24iNwoNQ2F0YWxvZ0F1dGhvchIMCgRuYW1lGAEgASgJEhAKA3VybBgCIAEoCUgAiAEBQgYKBF91cmwiUQoOQ2F0YWxvZ0NvbW1hbmQSDAoEbmFtZRgBIAEoCRITCgtkZXNjcmlwdGlvbhgCIAEoCRISCgV1c2FnZRgDIAEoCUgAiAEBQggKBl91c2FnZSLIAQoQQ2F0YWxvZ0NvbnRhaW5lchINCgVpbWFnZRgBIAEoCRIRCglwbGF0Zm9ybXMYAiADKAkSDAoEcG9ydBgDIAEoDRIgCgtoZWFsdGhfcGF0aBgEIAEoCVILaGVhbHRoX3BhdGgSMgoHdm9sdW1lcxgFIAMoCzIhLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nVm9sdW1lEi4KA2VudhgGIAMoCzIhLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nRW52VmFyIrUBCg1DYXRhbG9nVm9sdW1lEgwKBG5hbWUYASABKAkSHgoKbW91bnRfcGF0aBgCIAEoCVIKbW91bnRfcGF0aBIMCgRraW5kGAMgASgJEiEKCXJlYWRfb25seRgEIAEoCEgAUglyZWFkX29ubHmIAQESFQoIcmVxdWlyZWQYBSABKAhIAYgBARITCgtkZXNjcmlwdGlvbhgGIAEoCUIMCgpfcmVhZF9vbmx5QgsKCV9yZXF1aXJlZCK8AQoNQ2F0YWxvZ0VudlZhchIMCgRuYW1lGAEgASgJEhUKCHJlcXVpcmVkGAIgASgISACIAQESFAoHZGVmYXVsdBgDIAEoCUgBiAEBEhMKBnNlY3JldBgEIAEoCEgCiAEBEhUKCGdlbmVyYXRlGAUgASgJSAOIAQESEwoLZGVzY3JpcHRpb24YBiABKAlCCwoJX3JlcXVpcmVkQgoKCF9kZWZhdWx0QgkKB19zZWNyZXRCCwoJX2dlbmVyYXRlQj9aPWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9hcm1vcnkvdjE7YXJtb3J5djFiBnByb3RvMw");
 
 /**
  * Catalog is the body of GET /catalog.json.
@@ -156,6 +156,20 @@ export type CatalogApp = Message<"workfort.armory.v1.CatalogApp"> & {
    * @generated from field: workfort.armory.v1.CatalogContainer container = 16;
    */
   container?: CatalogContainer | undefined;
+
+  /**
+   * How the published revision did in tests with the Scope that customers have. Only
+   * Armory writes it, in catalog.json and the public API. Absent means that nothing is
+   * known, which is no pass.
+   *
+   * It is no part of the app's manifest. Armory refuses a manifest that has the key
+   * "verification", whatever its value (422 "invalid_manifest"), and never adds it to
+   * a manifest that it stores, so it is in no manifest digest. It is also absent in
+   * Submission.app and AdminSubmissionReview.published_app.
+   *
+   * @generated from field: optional workfort.armory.v1.CatalogVerificationCompatibility verification = 17;
+   */
+  verification?: CatalogVerificationCompatibility | undefined;
 };
 
 /**
@@ -164,6 +178,150 @@ export type CatalogApp = Message<"workfort.armory.v1.CatalogApp"> & {
  */
 export const CatalogAppSchema: GenMessage<CatalogApp> = /*@__PURE__*/
   messageDesc(file_workfort_armory_v1_catalog, 1);
+
+/**
+ * CatalogVerificationCompatibility is what tests of an app's published revision found.
+ * It is information for people. It is no promise that the app is safe, and it changes
+ * neither what Scope trusts nor what it installs.
+ *
+ * Armory derives it from the verification records:
+ *
+ *   - Only records of the exact published revision count, joined by
+ *     verification_records.submission_revision_id = apps.published_revision_id. Never
+ *     join by the latest submission, the revision number or the version.
+ *   - Only records of the channel "stable" count. A candidate shell never changes the
+ *     catalog.
+ *   - Every platform manifest that was tested has an entry of its own, from its latest
+ *     record ("Order" in verification.proto). A later run on another platform never
+ *     replaces it.
+ *   - It has only the fields below, in the forms given there: no text from the report,
+ *     no ID, no storage key and no evidence. A record whose platform, shell_version or
+ *     suite_version doesn't have its form gives no entry, and an older record never
+ *     takes its place.
+ *
+ * catalog_meta.version, which the ETag of catalog.json comes from, and
+ * catalog_meta.updated_at change in the same transaction as the record, and only if
+ * this message changes for an app that is published. A candidate record, a record of
+ * another revision and an identical retry change neither. The first release that
+ * writes this message must also change the ETag.
+ *
+ * @generated from message workfort.armory.v1.CatalogVerificationCompatibility
+ */
+export type CatalogVerificationCompatibility = Message<"workfort.armory.v1.CatalogVerificationCompatibility"> & {
+  /**
+   * Sorted by the bytes of platform, then by the latest record first. Never empty:
+   * without an entry the whole message is absent. A platform of the app that has no
+   * entry wasn't tested.
+   *
+   * @generated from field: repeated workfort.armory.v1.CatalogPlatformVerification platforms = 1;
+   */
+  platforms: CatalogPlatformVerification[];
+};
+
+/**
+ * Describes the message workfort.armory.v1.CatalogVerificationCompatibility.
+ * Use `create(CatalogVerificationCompatibilitySchema)` to create a new message.
+ */
+export const CatalogVerificationCompatibilitySchema: GenMessage<CatalogVerificationCompatibility> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_catalog, 2);
+
+/**
+ * CatalogPlatformVerification is the latest result on one platform.
+ *
+ * @generated from message workfort.armory.v1.CatalogPlatformVerification
+ */
+export type CatalogPlatformVerification = Message<"workfort.armory.v1.CatalogPlatformVerification"> & {
+  /**
+   * Such as "linux/amd64": ^[a-z0-9]+/[a-z0-9_]+(/[a-z0-9.]+)?$. The result says
+   * nothing about other platforms.
+   *
+   * @generated from field: string platform = 1;
+   */
+  platform: string;
+
+  /**
+   * "passed", "failed" or "inconclusive". An open value: only exactly "passed" is a
+   * pass, and only together with missing_coverage.
+   *
+   * @generated from field: string outcome = 2;
+   */
+  outcome: string;
+
+  /**
+   * Scope version it was tested in, a semantic version such as "0.131.0".
+   *
+   * @generated from field: string shell_version = 3 [json_name = "shell_version"];
+   */
+  shellVersion: string;
+
+  /**
+   * Version of the test suite, a semantic version such as "1.0.0".
+   *
+   * @generated from field: string suite_version = 4 [json_name = "suite_version"];
+   */
+  suiteVersion: string;
+
+  /**
+   * The shared packages that the page really loaded: one entry for each name and
+   * version, sorted by the bytes of the name and then of the version. Only packages
+   * that the trusted suite lists, and only versions that are semantic versions.
+   *
+   * @generated from field: repeated workfort.armory.v1.CatalogVerifiedPackage shared_packages = 5 [json_name = "shared_packages"];
+   */
+  sharedPackages: CatalogVerifiedPackage[];
+
+  /**
+   * What wasn't tested: codes, unique and sorted by their bytes. "source", "journeys"
+   * or a check that schema_version 1 of the suite demands, such as "deep_link". Any
+   * other check in the report is written as "other", so that a gap is never hidden.
+   * Show it with the outcome.
+   *
+   * @generated from field: repeated string missing_coverage = 6 [json_name = "missing_coverage"];
+   */
+  missingCoverage: string[];
+
+  /**
+   * When Armory stored the result: VerificationRecord.created_at.
+   *
+   * @generated from field: string verified_at = 7 [json_name = "verified_at"];
+   */
+  verifiedAt: string;
+};
+
+/**
+ * Describes the message workfort.armory.v1.CatalogPlatformVerification.
+ * Use `create(CatalogPlatformVerificationSchema)` to create a new message.
+ */
+export const CatalogPlatformVerificationSchema: GenMessage<CatalogPlatformVerification> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_catalog, 3);
+
+/**
+ * CatalogVerifiedPackage is a shared package that was loaded in the test.
+ *
+ * @generated from message workfort.armory.v1.CatalogVerifiedPackage
+ */
+export type CatalogVerifiedPackage = Message<"workfort.armory.v1.CatalogVerifiedPackage"> & {
+  /**
+   * Such as "@voidable/ui".
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * The exact version, such as "0.72.2".
+   *
+   * @generated from field: string loaded_version = 2 [json_name = "loaded_version"];
+   */
+  loadedVersion: string;
+};
+
+/**
+ * Describes the message workfort.armory.v1.CatalogVerifiedPackage.
+ * Use `create(CatalogVerifiedPackageSchema)` to create a new message.
+ */
+export const CatalogVerifiedPackageSchema: GenMessage<CatalogVerifiedPackage> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_catalog, 4);
 
 /**
  * CatalogAuthor is who publishes an app.
@@ -187,7 +345,7 @@ export type CatalogAuthor = Message<"workfort.armory.v1.CatalogAuthor"> & {
  * Use `create(CatalogAuthorSchema)` to create a new message.
  */
 export const CatalogAuthorSchema: GenMessage<CatalogAuthor> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_catalog, 2);
+  messageDesc(file_workfort_armory_v1_catalog, 5);
 
 /**
  * CatalogCommand is a slash command shown on the app's page. Nothing runs it
@@ -223,7 +381,7 @@ export type CatalogCommand = Message<"workfort.armory.v1.CatalogCommand"> & {
  * Use `create(CatalogCommandSchema)` to create a new message.
  */
 export const CatalogCommandSchema: GenMessage<CatalogCommand> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_catalog, 3);
+  messageDesc(file_workfort_armory_v1_catalog, 6);
 
 /**
  * CatalogContainer is how to run an app.
@@ -276,7 +434,7 @@ export type CatalogContainer = Message<"workfort.armory.v1.CatalogContainer"> & 
  * Use `create(CatalogContainerSchema)` to create a new message.
  */
 export const CatalogContainerSchema: GenMessage<CatalogContainer> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_catalog, 4);
+  messageDesc(file_workfort_armory_v1_catalog, 7);
 
 /**
  * CatalogVolume is a volume or host directory mounted in the container.
@@ -332,7 +490,7 @@ export type CatalogVolume = Message<"workfort.armory.v1.CatalogVolume"> & {
  * Use `create(CatalogVolumeSchema)` to create a new message.
  */
 export const CatalogVolumeSchema: GenMessage<CatalogVolume> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_catalog, 5);
+  messageDesc(file_workfort_armory_v1_catalog, 8);
 
 /**
  * CatalogEnvVar is an environment variable of the container.
@@ -386,5 +544,5 @@ export type CatalogEnvVar = Message<"workfort.armory.v1.CatalogEnvVar"> & {
  * Use `create(CatalogEnvVarSchema)` to create a new message.
  */
 export const CatalogEnvVarSchema: GenMessage<CatalogEnvVar> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_catalog, 6);
+  messageDesc(file_workfort_armory_v1_catalog, 9);
 

@@ -442,6 +442,7 @@ exists here and at least one side still uses a hand-written struct.
 | Clients → Armory | public read API (`/api/v1/apps`, `/api/v1/categories`), session (`/api/v1/me`), submissions (`/api/v1/submissions`), icon upload (`/api/v1/icons`), administration (`/api/v1/admin/...`), `/health` | `armory/v1/api.proto` | Defined; new here |
 | Agent's browser client ↔ Scope | control of one browser tab over a leased remote-device stream of kind `browser`: binary Protobuf frames with a 4-byte big-endian length; see [Browser control](#browser-control) | `BrowserBridgeHello`, `BrowserBridgeRequest`, `BrowserBridgeResponse` (`scope/v1/browser_bridge.proto`) | Defined; new here |
 | Flow → Scope's verifier, and back | one attempt to verify a microfrontend: the request goes into an offline job without credentials, the report comes out as a file | `MicrofrontendVerificationRequest`, `MicrofrontendVerificationReport` (`scope/v1/microfrontend_verification.proto`) | Defined; new here |
+| Clients → Armory | verification results, for the owner and admins: `GET /api/v1/submissions/{id}/verifications`, `GET /api/v1/admin/submissions/{id}/verifications`, `GET /api/v1/verifications/{id}`, `POST /api/v1/verifications/{id}/evidence/{evidence_id}/url`; for admins `GET /api/v1/admin/verifications/regressions`; see [Reading verification results](#reading-verification-results) | `ListVerificationsRequest`, `ListVerificationsResponse`, `GetVerificationRequest`, `GetVerificationResponse`, `CreateEvidenceDownloadUrlRequest`, `EvidenceDownloadUrlResponse` (`armory/v1/verification.proto`), `ListCandidateRegressionsRequest`, `ListCandidateRegressionsResponse` (`armory/v1/api.proto`) | Defined; new here |
 | Flow → Armory | `POST /api/v1/verifications`: the report for one submission revision | `IngestVerificationRequest`, `IngestVerificationResponse` (`armory/v1/verification.proto`) | Defined; new here |
 | Clients → Factory | container registry control API: namespaces, image repositories, images, pins, tag policy, retention policy with preview and apply, repository storage, garbage collection (`/api/v1/...`); `/v2/` is standard OCI and needs no type here | `factory/v1/registry.proto`, `factory/v1/retention.proto` | Defined; new here |
 | Clients → Starport | hosted apps: installations, revisions, rollouts, database backup and restore, one-shot jobs, operations (`/api/v1/projects/{project_id}/installations...`); requests are read strictly | `starport/v1/starport.proto` | Defined; new here |
@@ -728,6 +729,41 @@ cases in [`scope_microfrontend_verification.json`](../contract-tests/scope_micro
 - **Evidence.** The report names objects in private storage, never content or a URL.
   The service that has the report issues short-lived signed links after an access check.
 - **No authority.** A pass doesn't approve a submission or change what Scope trusts.
+
+### Reading verification results
+
+Armory shows stored results to the owner of a submission and to admins, and a few facts to
+everyone. The rules are in
+[`verification.proto`](../proto/workfort/armory/v1/verification.proto),
+[`api.proto`](../proto/workfort/armory/v1/api.proto) and
+[`catalog.proto`](../proto/workfort/armory/v1/catalog.proto), with cases in
+[`armory_verification_read_v1.json`](../contract-tests/armory_verification_read_v1.json):
+
+- **Who may read.** For an approved submission, the current owner of the app, so a transfer
+  moves the results too; for any other, who submitted it; and admins. The same check
+  decides about `Submission.verifications` in every response. For anyone else the answer
+  is the same `404` as for an ID that doesn't exist.
+- **The report is bytes.** `GetVerificationResponse.report` is what was handed in, never
+  written again. `armory.v1` doesn't import Scope's type: the reader checks `report_type`
+  and `report_digest`, and then parses strictly. A stored report that is damaged is an
+  error, never left out.
+- **Evidence.** A `POST` without a body gives a signed link for 5 minutes, directly to the
+  storage. Armory signs only for an object that the trusted coordinator bound to the same
+  attempt, so a key in a report isn't enough. Links are neither stored nor logged. Someone
+  who loses access gets no new link, but an old one works until it expires.
+- **Comparisons.** A candidate result is compared only with a stable one of the same
+  revision, platform manifest, suite, journeys and fixtures. Without one it is
+  `not_compared`, which is never a clean result. `passed_to_failed` and
+  `passed_to_inconclusive` are different. All of it is private advice: it stops no approval
+  and delists nothing.
+- **Public facts.** `CatalogApp.verification` comes only from stable results of the exact
+  published revision, one entry per platform, without text from the report, IDs, keys or
+  evidence. Absent means unknown, never passed. It changes neither what Scope trusts nor
+  what it installs, and a reader that doesn't know it reads the catalog as before.
+- **Not in the manifest.** Armory refuses a manifest with the key `verification`, also if
+  it is `null`, and never stores it in one, so no manifest digest changes. The version
+  behind the catalog's `ETag` rises in the same transaction as the record, and only if the
+  public facts change.
 
 ### Browser control
 

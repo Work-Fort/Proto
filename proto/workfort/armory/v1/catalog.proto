@@ -59,6 +59,79 @@ message CatalogApp {
   // Slash commands the app provides, as a preview only. Scope shows at most 16.
   repeated CatalogCommand commands = 15;
   CatalogContainer container = 16;
+  // How the published revision did in tests with the Scope that customers have. Only
+  // Armory writes it, in catalog.json and the public API. Absent means that nothing is
+  // known, which is no pass.
+  //
+  // It is no part of the app's manifest. Armory refuses a manifest that has the key
+  // "verification", whatever its value (422 "invalid_manifest"), and never adds it to
+  // a manifest that it stores, so it is in no manifest digest. It is also absent in
+  // Submission.app and AdminSubmissionReview.published_app.
+  optional CatalogVerificationCompatibility verification = 17;
+}
+
+// CatalogVerificationCompatibility is what tests of an app's published revision found.
+// It is information for people. It is no promise that the app is safe, and it changes
+// neither what Scope trusts nor what it installs.
+//
+// Armory derives it from the verification records:
+//
+//   - Only records of the exact published revision count, joined by
+//     verification_records.submission_revision_id = apps.published_revision_id. Never
+//     join by the latest submission, the revision number or the version.
+//   - Only records of the channel "stable" count. A candidate shell never changes the
+//     catalog.
+//   - Every platform manifest that was tested has an entry of its own, from its latest
+//     record ("Order" in verification.proto). A later run on another platform never
+//     replaces it.
+//   - It has only the fields below, in the forms given there: no text from the report,
+//     no ID, no storage key and no evidence. A record whose platform, shell_version or
+//     suite_version doesn't have its form gives no entry, and an older record never
+//     takes its place.
+//
+// catalog_meta.version, which the ETag of catalog.json comes from, and
+// catalog_meta.updated_at change in the same transaction as the record, and only if
+// this message changes for an app that is published. A candidate record, a record of
+// another revision and an identical retry change neither. The first release that
+// writes this message must also change the ETag.
+message CatalogVerificationCompatibility {
+  // Sorted by the bytes of platform, then by the latest record first. Never empty:
+  // without an entry the whole message is absent. A platform of the app that has no
+  // entry wasn't tested.
+  repeated CatalogPlatformVerification platforms = 1;
+}
+
+// CatalogPlatformVerification is the latest result on one platform.
+message CatalogPlatformVerification {
+  // Such as "linux/amd64": ^[a-z0-9]+/[a-z0-9_]+(/[a-z0-9.]+)?$. The result says
+  // nothing about other platforms.
+  string platform = 1;
+  // "passed", "failed" or "inconclusive". An open value: only exactly "passed" is a
+  // pass, and only together with missing_coverage.
+  string outcome = 2;
+  // Scope version it was tested in, a semantic version such as "0.131.0".
+  string shell_version = 3 [json_name = "shell_version"];
+  // Version of the test suite, a semantic version such as "1.0.0".
+  string suite_version = 4 [json_name = "suite_version"];
+  // The shared packages that the page really loaded: one entry for each name and
+  // version, sorted by the bytes of the name and then of the version. Only packages
+  // that the trusted suite lists, and only versions that are semantic versions.
+  repeated CatalogVerifiedPackage shared_packages = 5 [json_name = "shared_packages"];
+  // What wasn't tested: codes, unique and sorted by their bytes. "source", "journeys"
+  // or a check that schema_version 1 of the suite demands, such as "deep_link". Any
+  // other check in the report is written as "other", so that a gap is never hidden.
+  // Show it with the outcome.
+  repeated string missing_coverage = 6 [json_name = "missing_coverage"];
+  // When Armory stored the result: VerificationRecord.created_at.
+  string verified_at = 7 [json_name = "verified_at"];
+}
+
+// CatalogVerifiedPackage is a shared package that was loaded in the test.
+message CatalogVerifiedPackage {
+  // Such as "@voidable/ui".
+  string name = 1;
+  // The exact version, such as "0.72.2".
+  string loaded_version = 2 [json_name = "loaded_version"];
 }
 
 // CatalogAuthor is who publishes an app.
