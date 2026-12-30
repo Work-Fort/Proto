@@ -46,6 +46,8 @@ interface Case {
   allowed: boolean;
   directory_stale?: boolean;
   bundles_stale?: boolean;
+  /** Permissions that the caller has lost. */
+  revoked?: string[];
 }
 
 interface SenderLookup extends Omit<Case, "op" | "allowed"> {
@@ -312,7 +314,7 @@ describe("uplink authorization", () => {
   const bundles = read(proto.ListBundlesResponseSchema, world.bundles);
   const mailboxes = new Map(world.mailboxes.map((m) => read(proto.MailboxSchema, m)).map((m) => [m.id, m]));
 
-  type Who = Pick<Case, "caller" | "directory_stale" | "bundles_stale">;
+  type Who = Pick<Case, "caller" | "directory_stale" | "bundles_stale" | "revoked">;
 
   /** The rules under "Permissions" in admin.proto: which permissions the caller has for a mailbox. */
   function grants(c: Who, mailbox: proto.Mailbox): (permission: string) => boolean {
@@ -352,6 +354,7 @@ describe("uplink authorization", () => {
     };
 
     function granted(permission: string): boolean {
+      if (c.revoked?.includes(permission)) return false;
       if (c.caller.kind === "agent") {
         return (
           mailbox.mailboxClass === MailboxClass.AGENT &&
@@ -434,7 +437,8 @@ describe("uplink authorization", () => {
       const mailbox = mailboxes.get(r.mailboxId);
       if (!mailbox) return { error: "not_found" };
       const granted = grants(l, mailbox);
-      if (!mayRead(granted, mailbox) || !(granted(DRAFT) || granted(SEND))) return { error: "not_found" };
+      const authorizes = granted(AUTHORIZE) && mailbox.mailboxClass === MailboxClass.AGENT;
+      if (!mayRead(granted, mailbox) || !(granted(DRAFT) || granted(SEND) || authorizes)) return { error: "not_found" };
     }
     const bound = JSON.stringify([l.caller.kind, l.caller.principal, r.mailboxId, r.pageSize, admin]);
     if (token && token.bound !== bound) return { error: "invalid_request" };

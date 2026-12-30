@@ -604,9 +604,11 @@ Uplink isn't running yet, so its routes are here and not in the counts of
   agent send, and is never there together with `approved_by`, the person who approved that
   very draft.
 - **Writers can look up their senders.** `GET /v1/sender-identities?mailbox_id=` works without
-  `uplink:provider:manage` for a caller who may read that mailbox and draft or send in it. It
-  lists only the verified and enabled identities of that mailbox. The full list and every
-  change stay with `uplink:provider:manage`.
+  `uplink:provider:manage` for a caller who may read that mailbox and draft or send in it. In
+  an `AGENT` mailbox it also works for a person who may read it and has a direct
+  `uplink:mailbox:authorize_send`, to choose the sender of an `AgentSendAuthorization`; that
+  gives no other right. It lists only the verified and enabled identities of that mailbox. The
+  full list and every change stay with `uplink:provider:manage`.
 - **A mailbox can't be opened by editing it.** `mailbox_class` and `assigned_agent_id` never
   change, `sensitive` never goes back to `false`, and an address can't be taken from another
   mailbox.
