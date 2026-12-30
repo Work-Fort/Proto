@@ -45,6 +45,14 @@ interface Case {
   bundles_stale?: boolean;
 }
 
+interface SenderLookup extends Omit<Case, "op" | "allowed"> {
+  request: JsonValue;
+  token_of?: string;
+  error?: string;
+  ids?: string[];
+  next_page?: boolean;
+}
+
 type Right = "read" | "draft" | "send" | "approve";
 type Caller = { actor: JsonValue } & Partial<Record<Right, boolean>>;
 
@@ -85,6 +93,8 @@ interface Vectors {
     policy: JsonValue;
     bundles: JsonValue;
     cases: Case[];
+    sender_identities: JsonValue[];
+    sender_lookups: SenderLookup[];
   };
   deliveries: { id: string; valid: boolean; body: JsonValue }[];
   isolation: { id: string; deliveries: { hidden: string[]; body: JsonValue }[] }[];
@@ -261,6 +271,7 @@ const DRAFT = "uplink:mailbox:draft";
 const SEND = "uplink:mailbox:send";
 const APPROVE = "uplink:mailbox:approve_send";
 const MANAGE = "uplink:mailbox:manage";
+const PROVIDER = "uplink:provider:manage";
 
 describe("uplink authorization", () => {
   const world = vectors.authorization;
@@ -272,9 +283,10 @@ describe("uplink authorization", () => {
   const bundles = read(proto.ListBundlesResponseSchema, world.bundles);
   const mailboxes = new Map(world.mailboxes.map((m) => read(proto.MailboxSchema, m)).map((m) => [m.id, m]));
 
-  /** The rules under "Permissions" in admin.proto. */
-  function allowed(c: Case): boolean {
-    const mailbox = mailboxes.get(c.mailbox_id)!;
+  type Who = Pick<Case, "caller" | "directory_stale" | "bundles_stale">;
+
+  /** The rules under "Permissions" in admin.proto: which permissions the caller has for a mailbox. */
+  function grants(c: Who, mailbox: proto.Mailbox): (permission: string) => boolean {
     const self = `${c.caller.kind}:${c.caller.principal}`;
     const entry = c.directory_stale
       ? undefined
@@ -350,11 +362,22 @@ describe("uplink authorization", () => {
       );
     }
 
+    return granted;
+  }
+
+  const mayRead = (granted: (permission: string) => boolean, mailbox: proto.Mailbox) =>
+    granted(mailbox.sensitive ? SENSITIVE : READ);
+
+  function allowed(c: Case): boolean {
+    const mailbox = mailboxes.get(c.mailbox_id)!;
+    const granted = grants(c, mailbox);
     if (c.op === "manage") return granted(MANAGE);
-    if (!granted(mailbox.sensitive ? SENSITIVE : READ)) return false;
+    if (!mayRead(granted, mailbox)) return false;
+    const seesDrafts = granted(DRAFT) || granted(APPROVE);
     if (c.op === "read") return true;
+    if (c.op === "see_draft") return seesDrafts;
     if (c.op === "draft") return granted(DRAFT);
-    if (c.op === "send") return granted(SEND);
+    if (c.op === "send") return seesDrafts && granted(SEND);
     if (c.op === "approve") return granted(SEND) && granted(APPROVE);
     const kind = proto.MailboxEventKindSchema.values.find((v) => v.name === c.op)?.number;
     if (!kind) throw new Error(`unknown op ${c.op}`);
@@ -363,11 +386,51 @@ describe("uplink authorization", () => {
       MailboxEventKind.DRAFT_UPDATED,
       MailboxEventKind.DRAFT_DELETED,
     ].includes(kind);
-    return !ofDraft || granted(DRAFT) || granted(APPROVE);
+    return !ofDraft || seesDrafts;
   }
 
   it.each(world.cases)("$id", (c) => {
     expect(allowed(c)).toBe(c.allowed);
+  });
+
+  const identities = world.sender_identities.map((s) => read(proto.SenderIdentitySchema, s));
+
+  /** A reference server for GET /v1/sender-identities. A token is what it is bound to and an offset. */
+  function senders(l: SenderLookup, token?: { bound: string; offset: number }) {
+    const r = read(proto.ListSenderIdentitiesRequestSchema, l.request);
+    const admin = grants(l, create(proto.MailboxSchema))(PROVIDER);
+    if (!admin) {
+      if (r.mailboxId === "") return { error: "permission_denied" };
+      const mailbox = mailboxes.get(r.mailboxId);
+      if (!mailbox) return { error: "not_found" };
+      const granted = grants(l, mailbox);
+      if (!mayRead(granted, mailbox) || !(granted(DRAFT) || granted(SEND))) return { error: "not_found" };
+    }
+    const bound = JSON.stringify([l.caller.kind, l.caller.principal, r.mailboxId, r.pageSize, admin]);
+    if (token && token.bound !== bound) return { error: "invalid_request" };
+    const offset = token?.offset ?? 0;
+    const end = r.pageSize ? offset + r.pageSize : undefined;
+    const usable = identities
+      .filter((s) => r.mailboxId === "" || s.mailboxId === r.mailboxId)
+      .filter((s) => admin || (s.verified && s.enabled === true));
+    return {
+      ids: usable.slice(offset, end).map((s) => s.id),
+      next: end !== undefined && end < usable.length ? { bound, offset: end } : undefined,
+    };
+  }
+
+  it("sender lookups", () => {
+    const tokens = new Map<string, { bound: string; offset: number } | undefined>();
+    expect(world.sender_lookups.length).toBeGreaterThan(0);
+    for (const l of world.sender_lookups) {
+      const token = l.token_of === undefined ? undefined : tokens.get(l.token_of);
+      expect(token !== undefined, l.id).toBe(l.token_of !== undefined);
+      const got = senders(l, token);
+      tokens.set(l.id, got.next);
+      expect(got.error, l.id).toBe(l.error);
+      expect(got.ids ?? [], l.id).toEqual(l.ids ?? []);
+      expect(got.next !== undefined, l.id).toBe(l.next_page ?? false);
+    }
   });
 });
 
@@ -438,6 +501,17 @@ function aggregate(rs: proto.SubmissionRecipientOutcome[]): proto.SubmissionStat
   return has(rs, Recipient.DEFERRED) ? SubmissionState.DEFERRED : SubmissionState.ACCEPTED;
 }
 
+const seesDrafts = (c: Caller) => Boolean(c.read && (c.draft || c.approve));
+
+/** Whether the caller may change drafts of the author, given the right to draft: an agent only its own. */
+function mayChange(caller: proto.ActorRef, author?: proto.ActorRef) {
+  if (caller.kind === "agent") return caller.id !== "" && author?.kind === "agent" && author.id === caller.id;
+  return caller.kind === "user";
+}
+
+/** Holds for every author who isn't known to be a user. */
+const needsApproval = (author?: proto.ActorRef) => author?.kind !== "user";
+
 /** A reference server for one draft, by the rules of mail.proto. */
 class Drafts {
   draft: proto.Draft;
@@ -447,9 +521,10 @@ class Drafts {
   private readonly identities: Record<string, Identity>;
   private ownReplyTo: proto.EmailAddress[] = [];
   private submitter = "";
+  private deleted = false;
   private readonly hashes = new Map<string, string>();
   private readonly storage = new Map<string, { size: bigint; sha256: string }>();
-  private readonly uploads = new Map<string, { revision: bigint; ref: proto.AttachmentRef }>();
+  private readonly uploads = new Map<string, { caller: string; revision: bigint; ref: proto.AttachmentRef }>();
   private readonly pinned = new Map<string, string>();
   private readonly finalized = new Map<string, bigint>();
 
@@ -505,14 +580,20 @@ class Drafts {
       case "dispatch":
         return this.dispatch() as undefined;
     }
-    if (!c.read) return "not_found";
+    if (!seesDrafts(c) || this.deleted) return "not_found";
+    if (step.op === "get") return;
     if (step.op === "submit") return this.submit(step, c, d);
     if (step.op === "download_link") {
       if (!this.pinned.has(id)) return "not_found";
       expect(this.pinned.get(id)).toBe(step.stored_sha256);
       return;
     }
-    if (!c.draft) return "permission_denied";
+    if (!c.draft || !mayChange(read(proto.ActorRefSchema, c.actor), d.author)) return "permission_denied";
+    const upload = this.uploads.get(id);
+    if (step.op === "finalize") {
+      if (!upload) return "not_found";
+      if (upload.caller !== step.caller) return "permission_denied";
+    }
     if (d.status === DraftStatus.SUBMITTED) return "state_conflict";
     switch (step.op) {
       case "update": {
@@ -522,6 +603,12 @@ class Drafts {
         const { senderIdentityId, to, cc, bcc, subject, bodyText, inReplyToDeliveryId } = r;
         this.ownReplyTo = r.replyTo;
         this.change(Object.assign(d, { senderIdentityId, to, cc, bcc, subject, bodyText, inReplyToDeliveryId }), step);
+        return;
+      }
+      case "delete": {
+        const code = staleness(read(proto.DeleteDraftRequestSchema, step.request).expectedRevision, d.revision);
+        if (code) return code;
+        this.deleted = true;
         return;
       }
       case "request_review": {
@@ -541,7 +628,7 @@ class Drafts {
         const code = staleness(r.expectedRevision, d.revision);
         if (code) return code;
         const ref = create(proto.AttachmentRefSchema, { id, filename, mediaType, sizeBytes, sha256 });
-        this.uploads.set(id, { revision: d.revision, ref });
+        this.uploads.set(id, { caller: step.caller, revision: d.revision, ref });
         return;
       }
       case "finalize": {
@@ -549,9 +636,7 @@ class Drafts {
         if (this.finalized.get(id) === d.revision && r.expectedRevision === d.revision - 1n) return;
         const code = staleness(r.expectedRevision, d.revision);
         if (code) return code;
-        const upload = this.uploads.get(id);
-        if (!upload) return "not_found";
-        if (upload.revision !== d.revision) return "revision_conflict";
+        if (upload?.revision !== d.revision) return "revision_conflict";
         const stored = this.storage.get(id);
         if (stored?.size !== upload.ref.sizeBytes || stored.sha256 !== upload.ref.sha256) return "state_conflict";
         this.pinned.set(id, stored.sha256);
@@ -574,7 +659,7 @@ class Drafts {
   }
 
   private maySend(c: Caller) {
-    return Boolean(c.read && c.send && (this.draft.author!.kind !== "agent" || c.approve));
+    return Boolean(seesDrafts(c) && c.send && (c.approve || !needsApproval(this.draft.author)));
   }
 
   private submit(step: Step, c: Caller, d: proto.Draft): string | undefined {
@@ -590,8 +675,8 @@ class Drafts {
     const code = staleness(r.expectedRevision, d.revision);
     if (code) return code;
     if (r.expectedSnapshotHash !== d.snapshotHash) return "snapshot_conflict";
-    const byAgent = d.author!.kind === "agent";
-    if (byAgent && d.status !== DraftStatus.PENDING_REVIEW) return "state_conflict";
+    const approval = needsApproval(d.author);
+    if (approval && d.status !== DraftStatus.PENDING_REVIEW) return "state_conflict";
     d.status = DraftStatus.SUBMITTED;
     d.revision++;
     this.draft = d;
@@ -611,7 +696,7 @@ class Drafts {
       draftId: d.id,
       senderIdentityId: d.senderIdentityId,
       submittedBy: actor,
-      approvedBy: byAgent ? actor : undefined,
+      approvedBy: approval ? actor : undefined,
       snapshotHash: d.snapshotHash,
       recipientCount: recipients.length,
       recipients,

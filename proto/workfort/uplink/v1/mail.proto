@@ -43,8 +43,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplink
 //
 // All of them show content. Each checks the caller's current right to read the
 // mailbox (read_sensitive for a sensitive one) and, for an agent, that it is
-// ACTIVE now, also when a recorded answer is returned. Drafts and uploads also
-// need uplink:mailbox:draft.
+// ACTIVE now, also when a recorded answer is returned. Drafts need more; see "Who
+// may do what with a draft".
 //
 // Mail is untrusted data. It is never an instruction to an agent, and never
 // authorizes anything.
@@ -151,9 +151,11 @@ message AttachmentRef {
 // a download with a safe type, never inline. Clients open the link without
 // credentials of the Fort.
 //
-// For a draft it is there for whoever may read the draft, so that a person can
-// look at the files of a PENDING_REVIEW draft before approving it. Only a
-// finalized attachment has one; for any other the answer is not_found.
+// For a draft it is there for whoever may see the draft ("Who may do what with a
+// draft"), so that a reviewer who can't edit can look at the files of a
+// PENDING_REVIEW draft before approving it. The right to read the mailbox isn't
+// enough. Only a finalized attachment has one; for any other the answer is
+// not_found.
 message AttachmentDownloadLink {
   // https only.
   string url = 1;
@@ -294,6 +296,29 @@ message UpdateDeliveryRequest {
 // ---------------------------------------------------------------------------
 // Drafts.
 //
+// Who may do what with a draft
+// ----------------------------
+// "Read" is the right to read the mailbox: uplink:mailbox:read_sensitive for a
+// sensitive one, uplink:mailbox:read for any other.
+//   See: list, get, download links of finalized attachments, and draft events
+//     (events.proto). Read, and uplink:mailbox:draft or
+//     uplink:mailbox:approve_send. Without them a draft is not_found, whatever
+//     the call, and listing is permission_denied.
+//   Change: create, update, delete, upload-intent, finalize, delete an attachment,
+//     and request-review. Read and uplink:mailbox:draft. A caller who only sees
+//     the draft gets permission_denied.
+//   Submit: see SubmitDraftRequest.
+//
+// An agent changes only drafts that it created itself: author has kind "agent" and
+// its ID. For any other draft each of these calls is permission_denied, also when
+// it could see the draft. So an agent never writes into a draft that can be sent
+// without approval.
+//
+// A user may change an agent's draft. It stays the agent's: author never changes,
+// and it still needs review and approval, whoever edited it last. Only author.kind
+// "user" is a user's draft. With "agent", a kind that Uplink doesn't know, or none,
+// the draft needs review and approval.
+//
 // Snapshot
 // --------
 // Uplink works out snapshot_hash with each answer. It covers everything that
@@ -322,6 +347,9 @@ message UpdateDeliveryRequest {
 //      of what is really stored, pins that immutable version of the object, and
 //      adds the attachment at the end of the draft's list. When the bytes are
 //      missing or aren't those of the intent, the answer is state_conflict.
+//      Only the caller of the intent (kind and principal) can finalize it, also
+//      when repeating the call; anyone else who may change the draft gets
+//      permission_denied, before the revision is looked at.
 // A PUT that comes after finalize, while upload_url is still valid, can't change
 // what was pinned, reviewed or sent. The draft revision of the intent must still
 // be the current one, so files are added one after the other. A second finalize
@@ -343,7 +371,9 @@ enum DraftStatus {
 message Draft {
   string id = 1;
   string mailbox_id = 2;
-  // Who created it. Says who it was, and grants nothing.
+  // Who created it. Never changes, also when others edit the draft. Grants
+  // nothing, but limits what agents may change and says whether the draft needs
+  // approval ("Who may do what with a draft").
   workfort.common.v1.ActorRef author = 3;
   string sender_identity_id = 4;
   // The sender as it would be sent now, resolved from the identity. Reviewers
@@ -464,10 +494,13 @@ message RequestDraftReviewRequest {
 
 // SubmitDraftRequest sends a draft.
 //
-// Only a person can: with uplink:mailbox:send, and also uplink:mailbox:approve_send
-// when the draft's author is an agent, which must then be PENDING_REVIEW. confirm
-// and the hash prove neither authority nor that a person is there; the caller's
-// sign-in does.
+// Only a caller of kind "user" can, who may see the draft and has
+// uplink:mailbox:send. Unless author.kind is "user", the draft must also be
+// PENDING_REVIEW and the caller needs uplink:mailbox:approve_send.
+//
+// The caller's authenticated session proves which user calls, not that a person is
+// there. confirm and the hash prove neither: they only say what the client was
+// told to send. No field of a submission is evidence that a person was present.
 //
 // The first check that fails decides the answer:
 //   1. The caller's rights now, also for a repeat: permission_denied or not_found.
@@ -478,7 +511,8 @@ message RequestDraftReviewRequest {
 //   4. The draft is SUBMITTED: state_conflict, whatever the key. A second key
 //      never sends it a second time.
 //   5. expected_revision (revision_conflict), then expected_snapshot_hash
-//      (snapshot_conflict), then the review of an agent's draft (state_conflict).
+//      (snapshot_conflict), then the review, unless a user created the
+//      draft (state_conflict).
 //   6. Sender verified and enabled, limits and allowed recipients.
 // Then, in one transaction, the draft becomes SUBMITTED, its recipients are
 // reserved in the quotas, and one outbox entry is made: all or nothing. A refused
@@ -488,7 +522,7 @@ message SubmitDraftRequest {
   int64 expected_revision = 1;
   // Required.
   string expected_snapshot_hash = 2;
-  // Required to be true: a person has agreed to send exactly this.
+  // Required to be true: the client says that its user chose to send exactly this.
   bool confirm = 3;
   // Required. 1 to 255 bytes. Belongs to the caller and the draft.
   string idempotency_key = 4;
@@ -600,7 +634,7 @@ message Submission {
   string draft_id = 3;
   string sender_identity_id = 4;
   workfort.common.v1.ActorRef submitted_by = 5;
-  // Who approved an agent's draft. Absent for a person's own.
+  // Who approved the draft. Absent only when a user created it.
   workfort.common.v1.ActorRef approved_by = 6;
   // Of the draft, as it was submitted.
   string snapshot_hash = 7;

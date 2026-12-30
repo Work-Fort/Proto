@@ -33,6 +33,15 @@ type uplinkCase struct {
 	BundlesStale   bool   `json:"bundles_stale"`
 }
 
+type uplinkSenderLookup struct {
+	uplinkCase
+	Request  json.RawMessage `json:"request"`
+	TokenOf  string          `json:"token_of"`
+	Error    string          `json:"error"`
+	IDs      []string        `json:"ids"`
+	NextPage bool            `json:"next_page"`
+}
+
 type uplinkCaller struct {
 	Actor   json.RawMessage `json:"actor"`
 	Read    bool            `json:"read"`
@@ -110,6 +119,9 @@ type uplinkVectors struct {
 		Policy       json.RawMessage   `json:"policy"`
 		Bundles      json.RawMessage   `json:"bundles"`
 		Cases        []uplinkCase      `json:"cases"`
+		// The identities in the order of the list.
+		SenderIdentities []json.RawMessage    `json:"sender_identities"`
+		SenderLookups    []uplinkSenderLookup `json:"sender_lookups"`
 	} `json:"authorization"`
 	Deliveries []struct {
 		ID    string          `json:"id"`
@@ -161,7 +173,7 @@ func loadUplinkVectors(t *testing.T) uplinkVectors {
 	for name, n := range map[string]int{
 		"messages": len(v.Messages), "refused_bodies": len(v.RefusedBodies), "enum_requests": len(v.EnumRequests),
 		"absent_fields": len(v.AbsentFields), "domain_proofs": len(v.DomainProofs), "domain_updates": len(v.DomainUpdates),
-		"mailbox_updates": len(v.MailboxUpdates), "cases": len(v.Authorization.Cases), "deliveries": len(v.Deliveries),
+		"mailbox_updates": len(v.MailboxUpdates), "cases": len(v.Authorization.Cases), "sender_lookups": len(v.Authorization.SenderLookups), "deliveries": len(v.Deliveries),
 		"isolation": len(v.Isolation), "drafts": len(v.Drafts.Scenarios), "submissions": len(v.Submissions),
 		"recipient_events": len(v.RecipientEvents),
 	} {
@@ -210,7 +222,7 @@ func TestUplinkMessages(t *testing.T) {
 	requests := map[string]string{
 		"update": "UpdateDraftRequest", "request_review": "RequestDraftReviewRequest", "submit": "SubmitDraftRequest",
 		"upload_intent": "CreateDraftAttachmentUploadIntentRequest", "finalize": "FinalizeDraftAttachmentRequest",
-		"delete_attachment": "DeleteDraftAttachmentRequest",
+		"delete_attachment": "DeleteDraftAttachmentRequest", "delete": "DeleteDraftRequest",
 	}
 	for _, s := range v.Drafts.Scenarios {
 		for _, step := range s.Steps {
@@ -438,6 +450,7 @@ const (
 	uplinkSend      = "uplink:mailbox:send"
 	uplinkApprove   = "uplink:mailbox:approve_send"
 	uplinkManage    = "uplink:mailbox:manage"
+	uplinkProvider  = "uplink:provider:manage"
 )
 
 // entry is the caller in a fresh directory.
@@ -558,16 +571,18 @@ func (p *uplinkPolicy) allowed(op string) bool {
 	case "draft":
 		return p.granted(read) && p.granted(uplinkDraft)
 	case "send":
-		return p.granted(read) && p.granted(uplinkSend)
+		return p.allowed("see_draft") && p.granted(uplinkSend)
 	case "approve":
 		return p.granted(read) && p.granted(uplinkSend) && p.granted(uplinkApprove)
-	case "MAILBOX_EVENT_KIND_DRAFT_CREATED", "MAILBOX_EVENT_KIND_DRAFT_UPDATED", "MAILBOX_EVENT_KIND_DRAFT_DELETED":
+	case "see_draft", "MAILBOX_EVENT_KIND_DRAFT_CREATED", "MAILBOX_EVENT_KIND_DRAFT_UPDATED", "MAILBOX_EVENT_KIND_DRAFT_DELETED":
 		return p.granted(read) && (p.granted(uplinkDraft) || p.granted(uplinkApprove))
 	}
 	return uplinkv1.MailboxEventKind_value[op] != 0 && p.granted(read)
 }
 
-func TestUplinkAuthorization(t *testing.T) {
+// loadUplinkPolicy returns the evaluator without a case, and the mailboxes.
+func loadUplinkPolicy(t *testing.T) (uplinkPolicy, map[string]*uplinkv1.Mailbox) {
+	t.Helper()
 	v := loadUplinkVectors(t).Authorization
 	p := uplinkPolicy{
 		capabilities: map[string]*policyv1.Capability{},
@@ -586,7 +601,12 @@ func TestUplinkAuthorization(t *testing.T) {
 		m := readAccess[*uplinkv1.Mailbox](t, raw)
 		mailboxes[m.Id] = m
 	}
-	for _, c := range v.Cases {
+	return p, mailboxes
+}
+
+func TestUplinkAuthorization(t *testing.T) {
+	p, mailboxes := loadUplinkPolicy(t)
+	for _, c := range loadUplinkVectors(t).Authorization.Cases {
 		t.Run(c.ID, func(t *testing.T) {
 			p := p
 			p.c, p.mailbox = c, mailboxes[c.MailboxID]
@@ -597,6 +617,78 @@ func TestUplinkAuthorization(t *testing.T) {
 				t.Errorf("allowed %v, want %v", got, c.Allowed)
 			}
 		})
+	}
+}
+
+// uplinkSenderToken is what a page_token of the sender list is bound to, and where
+// the next page starts.
+type uplinkSenderToken struct {
+	caller, mailboxID string
+	pageSize          int32
+	admin             bool
+	next              int
+}
+
+// uplinkSenders is a reference server for GET /v1/sender-identities.
+func uplinkSenders(p uplinkPolicy, mailboxes map[string]*uplinkv1.Mailbox, all []*uplinkv1.SenderIdentity,
+	r *uplinkv1.ListSenderIdentitiesRequest, token *uplinkSenderToken,
+) (ids []string, next *uplinkSenderToken, code string) {
+	p.mailbox = &uplinkv1.Mailbox{}
+	admin := p.granted(uplinkProvider)
+	if !admin {
+		if r.MailboxId == "" {
+			return nil, nil, "permission_denied"
+		}
+		if p.mailbox = mailboxes[r.MailboxId]; p.mailbox == nil {
+			return nil, nil, "not_found"
+		}
+		if !p.allowed("read") || !p.granted(uplinkDraft) && !p.granted(uplinkSend) {
+			return nil, nil, "not_found"
+		}
+	}
+	bound := uplinkSenderToken{caller: p.self(), mailboxID: r.MailboxId, pageSize: r.PageSize, admin: admin}
+	if token != nil {
+		bound.next = token.next
+		if *token != bound {
+			return nil, nil, "invalid_request"
+		}
+	}
+	for _, s := range all {
+		if (r.MailboxId == "" || s.MailboxId == r.MailboxId) && (admin || s.Verified && s.GetEnabled()) {
+			ids = append(ids, s.Id)
+		}
+	}
+	ids = ids[bound.next:]
+	if size := int(r.PageSize); size > 0 && len(ids) > size {
+		ids = ids[:size]
+		bound.next += size
+		return ids, &bound, ""
+	}
+	return ids, nil, ""
+}
+
+func TestUplinkSenderLookups(t *testing.T) {
+	v := loadUplinkVectors(t).Authorization
+	p, mailboxes := loadUplinkPolicy(t)
+	var all []*uplinkv1.SenderIdentity
+	for _, raw := range v.SenderIdentities {
+		all = append(all, readAccess[*uplinkv1.SenderIdentity](t, raw))
+	}
+	tokens := map[string]*uplinkSenderToken{}
+	for _, l := range v.SenderLookups {
+		var token *uplinkSenderToken
+		if l.TokenOf != "" {
+			if token = tokens[l.TokenOf]; token == nil {
+				t.Fatalf("%s: %s gave no token", l.ID, l.TokenOf)
+			}
+		}
+		p := p
+		p.c = l.uplinkCase
+		ids, next, code := uplinkSenders(p, mailboxes, all, readAccess[*uplinkv1.ListSenderIdentitiesRequest](t, l.Request), token)
+		tokens[l.ID] = next
+		if code != l.Error || !slices.Equal(ids, l.IDs) || (next != nil) != l.NextPage {
+			t.Errorf("%s: %v, next page %v, error %q", l.ID, ids, next != nil, code)
+		}
 	}
 }
 
@@ -683,6 +775,7 @@ type uplinkObject struct {
 }
 
 type uplinkUpload struct {
+	caller   string
 	revision int64
 	ref      *uplinkv1.AttachmentRef
 }
@@ -707,6 +800,7 @@ type uplinkDrafts struct {
 	runs       map[string]uplinkRun
 	submission *uplinkv1.Submission
 	submitter  string
+	deleted    bool
 }
 
 func (s *uplinkDrafts) actor(name string) *commonv1.ActorRef {
@@ -793,10 +887,12 @@ func (s *uplinkDrafts) run(step uplinkStep) string {
 		s.dispatch()
 		return ""
 	}
-	if !c.Read {
+	if !c.seesDrafts() || s.deleted {
 		return "not_found"
 	}
 	switch step.Op {
+	case "get":
+		return ""
 	case "download_link":
 		o, ok := s.pinned[step.AttachmentID]
 		if !ok {
@@ -809,8 +905,17 @@ func (s *uplinkDrafts) run(step uplinkStep) string {
 	case "submit":
 		return s.submit(step, c, d)
 	}
-	if !c.Draft {
+	if !c.Draft || !uplinkMayChange(s.actor(step.Caller), d.Author) {
 		return "permission_denied"
+	}
+	upload, uploaded := s.uploads[step.AttachmentID]
+	if step.Op == "finalize" {
+		if !uploaded {
+			return "not_found"
+		}
+		if upload.caller != step.Caller {
+			return "permission_denied"
+		}
 	}
 	if submitted {
 		return "state_conflict"
@@ -825,6 +930,12 @@ func (s *uplinkDrafts) run(step uplinkStep) string {
 		d.SenderIdentityId, d.To, d.Cc, d.Bcc = r.SenderIdentityId, r.To, r.Cc, r.Bcc
 		d.Subject, d.BodyText, d.InReplyToDeliveryId = r.Subject, r.BodyText, r.InReplyToDeliveryId
 		s.change(d, step)
+	case "delete":
+		r := readAccess[*uplinkv1.DeleteDraftRequest](s.t, step.Request)
+		if code := uplinkRevision(r.ExpectedRevision, d.Revision); code != "" {
+			return code
+		}
+		s.deleted = true
 	case "request_review":
 		r := readAccess[*uplinkv1.RequestDraftReviewRequest](s.t, step.Request)
 		if code := uplinkRevision(r.ExpectedRevision, d.Revision); code != "" {
@@ -844,7 +955,7 @@ func (s *uplinkDrafts) run(step uplinkStep) string {
 		if code := uplinkRevision(r.ExpectedRevision, d.Revision); code != "" {
 			return code
 		}
-		s.uploads[step.AttachmentID] = uplinkUpload{d.Revision, &uplinkv1.AttachmentRef{
+		s.uploads[step.AttachmentID] = uplinkUpload{step.Caller, d.Revision, &uplinkv1.AttachmentRef{
 			Id: step.AttachmentID, Filename: r.Filename, MediaType: r.MediaType, SizeBytes: r.SizeBytes, Sha256: r.Sha256,
 		}}
 	case "finalize":
@@ -855,19 +966,15 @@ func (s *uplinkDrafts) run(step uplinkStep) string {
 		if code := uplinkRevision(r.ExpectedRevision, d.Revision); code != "" {
 			return code
 		}
-		u, ok := s.uploads[step.AttachmentID]
-		if !ok {
-			return "not_found"
-		}
-		if u.revision != d.Revision {
+		if upload.revision != d.Revision {
 			return "revision_conflict"
 		}
 		o := s.storage[step.AttachmentID]
-		if o.size != u.ref.SizeBytes || o.sha256 != u.ref.Sha256 {
+		if o.size != upload.ref.SizeBytes || o.sha256 != upload.ref.Sha256 {
 			return "state_conflict"
 		}
 		s.pinned[step.AttachmentID] = o
-		d.Attachments = append(d.Attachments, u.ref)
+		d.Attachments = append(d.Attachments, upload.ref)
 		s.change(d, step)
 		s.finalized[step.AttachmentID] = d.Revision
 	case "delete_attachment":
@@ -884,8 +991,25 @@ func (s *uplinkDrafts) run(step uplinkStep) string {
 	return ""
 }
 
+func (c uplinkCaller) seesDrafts() bool { return c.Read && (c.Draft || c.Approve) }
+
+// uplinkMayChange reports whether the caller may change drafts of the author, given
+// the right to draft: an agent only its own.
+func uplinkMayChange(caller, author *commonv1.ActorRef) bool {
+	switch caller.GetKind() {
+	case "user":
+		return true
+	case "agent":
+		return author.GetKind() == "agent" && caller.Id != "" && author.Id == caller.Id
+	}
+	return false
+}
+
+// uplinkNeedsApproval holds for every author who isn't known to be a user.
+func uplinkNeedsApproval(author *commonv1.ActorRef) bool { return author.GetKind() != "user" }
+
 func (s *uplinkDrafts) maySend(c uplinkCaller, author *commonv1.ActorRef) bool {
-	return c.Read && c.Send && (author.Kind != "agent" || c.Approve)
+	return c.seesDrafts() && c.Send && (c.Approve || !uplinkNeedsApproval(author))
 }
 
 func (s *uplinkDrafts) submit(step uplinkStep, c uplinkCaller, d *uplinkv1.Draft) string {
@@ -915,8 +1039,8 @@ func (s *uplinkDrafts) submit(step uplinkStep, c uplinkCaller, d *uplinkv1.Draft
 	if r.ExpectedSnapshotHash != d.SnapshotHash {
 		return "snapshot_conflict"
 	}
-	byAgent := d.Author.Kind == "agent"
-	if byAgent && d.Status != uplinkv1.DraftStatus_DRAFT_STATUS_PENDING_REVIEW {
+	approval := uplinkNeedsApproval(d.Author)
+	if approval && d.Status != uplinkv1.DraftStatus_DRAFT_STATUS_PENDING_REVIEW {
 		return "state_conflict"
 	}
 	d.Status = uplinkv1.DraftStatus_DRAFT_STATUS_SUBMITTED
@@ -927,7 +1051,7 @@ func (s *uplinkDrafts) submit(step uplinkStep, c uplinkCaller, d *uplinkv1.Draft
 		SnapshotHash: d.SnapshotHash, State: uplinkv1.SubmissionState_SUBMISSION_STATE_QUEUED, Revision: 1,
 		CreatedAt: d.CreatedAt, UpdatedAt: d.UpdatedAt,
 	}
-	if byAgent {
+	if approval {
 		s.submission.ApprovedBy = actor
 	}
 	for kind, list := range [][]*uplinkv1.EmailAddress{d.To, d.Cc, d.Bcc} {

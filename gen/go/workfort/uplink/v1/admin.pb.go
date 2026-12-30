@@ -2056,9 +2056,28 @@ func (x *SenderIdentity) GetRevision() int64 {
 	return 0
 }
 
+// ListSenderIdentitiesRequest is the query of GET /v1/sender-identities.
+//
+// With uplink:provider:manage it lists every identity, also those that can't be
+// used now.
+//
+// Without it, it is the lookup for choosing a draft's sender in one mailbox:
+//   - mailbox_id is required; without it the answer is permission_denied.
+//   - The caller needs the right to read that mailbox (read_sensitive for a
+//     sensitive one), and uplink:mailbox:draft or uplink:mailbox:send for it. An
+//     agent needs what it needs to draft there: the assignment, direct grants and
+//     a fresh ACTIVE. Otherwise the answer is not_found, the same as for a mailbox
+//     that doesn't exist. uplink:mailbox:approve_send doesn't count: a reviewer
+//     sees the resolved sender in the draft.
+//   - It lists only identities of that mailbox that are verified and enabled now.
+//     The others are left out before the pages are made, so no page, count or token
+//     shows that there are more.
+//
+// The rights are checked again for each page. A page_token is bound to the caller
+// and the mailbox_id, as everywhere, and also to which of the two lists it is of.
 type ListSenderIdentitiesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Only of this mailbox. Empty: all.
+	// Only of this mailbox. Empty: all, only with uplink:provider:manage.
 	MailboxId     string `protobuf:"bytes,1,opt,name=mailbox_id,json=mailboxId,proto3" json:"mailbox_id,omitempty"`
 	PageSize      int32  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	PageToken     string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`

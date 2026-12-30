@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Contract vectors for workfort.uplink.v1; the rules are in proto/workfort/uplink/v1. All IDs, addresses and hashes are synthetic. `messages` are bodies that don't change on the wire. `refused_bodies` have a field or enum name that the request doesn't have: a strict reader refuses them. `enum_requests` can be decoded, but only the `valid` ones pass the check of enum values. `absent_fields` must never be in these messages. `domain_proofs` say which directions are proven. `domain_updates` and `mailbox_updates` apply a PATCH: `after` (without a new updated_at) or the `error` code. `authorization` has the state (Hive's directory and bundles, Uplink's policy and mailboxes) and cases: `op` is read (deliveries, search, links, submissions), draft, send (one's own draft), approve (an agent's draft), manage, or an event kind. `deliveries` are `valid` when they keep the rules for Bcc, body_blocks and links. `isolation` has the deliveries of one message; `hidden` must not be anywhere in each. `drafts` run steps against one draft: `draft` and `submission` are the state after a step, `error` the code of a refusal, which changes nothing. `put` is a PUT to storage, `revoke` takes a right from a caller, `identity` changes the sender identity. Two drafts of a scenario have the same snapshot_hash exactly when their content is the same. `submissions` give the aggregate state of the recipients, and `retry` the ones that may be tried again. `recipient_events` apply one event of a provider.",
+  "description": "Contract vectors for workfort.uplink.v1; the rules are in proto/workfort/uplink/v1. All IDs, addresses and hashes are synthetic. `messages` are bodies that don't change on the wire. `refused_bodies` have a field or enum name that the request doesn't have: a strict reader refuses them. `enum_requests` can be decoded, but only the `valid` ones pass the check of enum values. `absent_fields` must never be in these messages. `domain_proofs` say which directions are proven. `domain_updates` and `mailbox_updates` apply a PATCH: `after` (without a new updated_at) or the `error` code. `authorization` has the state (Hive's directory and bundles, Uplink's policy and mailboxes) and cases: `op` is read (deliveries, search, links, submissions), draft, see_draft, send (a user's draft), approve (any other draft), manage, or an event kind. `sender_lookups` are calls of GET /v1/sender-identities in that state, in this order: `ids` is the page, `next_page` says that it has a next_page_token, and `token_of` sends the token of an earlier lookup. `deliveries` are `valid` when they keep the rules for Bcc, body_blocks and links. `isolation` has the deliveries of one message; `hidden` must not be anywhere in each. `drafts` run steps against one draft: `draft` and `submission` are the state after a step, `error` the code of a refusal, which changes nothing. `get` reads the draft, `delete` deletes it, `put` is a PUT to storage, `revoke` takes a right from a caller, `identity` changes the sender identity. Two drafts of a scenario have the same snapshot_hash exactly when their content is the same. `submissions` give the aggregate state of the recipients, and `retry` the ones that may be tried again. `recipient_events` apply one event of a provider.",
   "messages": [
     {
       "id": "providers",
@@ -2869,6 +2869,16 @@
         },
         {
           "kind": "user",
+          "principal": "sub_gil",
+          "username": "gil"
+        },
+        {
+          "kind": "user",
+          "principal": "sub_hal",
+          "username": "hal"
+        },
+        {
+          "kind": "user",
           "principal": "same_id",
           "username": "fay"
         },
@@ -3432,6 +3442,52 @@
               "permission": "uplink:mailbox:read_sensitive",
               "scope": {
                 "mailbox": "mbx_books"
+              }
+            }
+          ]
+        },
+        {
+          "id": "gil-reviews",
+          "principals": [
+            "user:sub_gil"
+          ],
+          "grants": [
+            {
+              "permission": "uplink:mailbox:read",
+              "scope": {
+                "mailbox": "mbx_dev"
+              }
+            },
+            {
+              "permission": "uplink:mailbox:approve_send",
+              "scope": {
+                "mailbox": "mbx_dev"
+              }
+            },
+            {
+              "permission": "uplink:mailbox:approve_send",
+              "scope": {
+                "mailbox": "mbx_books"
+              }
+            }
+          ]
+        },
+        {
+          "id": "hal-sends",
+          "principals": [
+            "user:sub_hal"
+          ],
+          "grants": [
+            {
+              "permission": "uplink:mailbox:read",
+              "scope": {
+                "mailbox": "mbx_team"
+              }
+            },
+            {
+              "permission": "uplink:mailbox:send",
+              "scope": {
+                "mailbox": "mbx_team"
               }
             }
           ]
@@ -4127,6 +4183,597 @@
         "mailbox_id": "mbx_dev",
         "allowed": false,
         "directory_stale": true
+      },
+      {
+        "id": "see-draft-writer",
+        "title": "Who may draft sees drafts",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_ann"
+        },
+        "op": "see_draft",
+        "mailbox_id": "mbx_team",
+        "allowed": true
+      },
+      {
+        "id": "see-draft-reviewer",
+        "title": "So does a reviewer who may not draft",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_gil"
+        },
+        "op": "see_draft",
+        "mailbox_id": "mbx_dev",
+        "allowed": true
+      },
+      {
+        "id": "reviewer-draft",
+        "title": "But the reviewer changes none",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_gil"
+        },
+        "op": "draft",
+        "mailbox_id": "mbx_dev",
+        "allowed": false
+      },
+      {
+        "id": "see-draft-reader",
+        "title": "Reading the mailbox isn't enough",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_ann"
+        },
+        "op": "see_draft",
+        "mailbox_id": "mbx_gone",
+        "allowed": false
+      },
+      {
+        "id": "see-draft-sender",
+        "title": "Nor with the right to send",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_hal"
+        },
+        "op": "see_draft",
+        "mailbox_id": "mbx_team",
+        "allowed": false
+      },
+      {
+        "id": "send-unseen",
+        "title": "And a draft that the caller can't see can't be sent",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_hal"
+        },
+        "op": "send",
+        "mailbox_id": "mbx_team",
+        "allowed": false
+      },
+      {
+        "id": "see-draft-sensitive",
+        "title": "A sensitive mailbox, with read_sensitive",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_ann"
+        },
+        "op": "see_draft",
+        "mailbox_id": "mbx_books",
+        "allowed": true
+      },
+      {
+        "id": "see-draft-sensitive-draft",
+        "title": "The draft and ordinary read rights show no draft of it",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_dan"
+        },
+        "op": "see_draft",
+        "mailbox_id": "mbx_books",
+        "allowed": false
+      },
+      {
+        "id": "see-draft-sensitive-approve",
+        "title": "Nor does the approve right alone",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_gil"
+        },
+        "op": "see_draft",
+        "mailbox_id": "mbx_books",
+        "allowed": false
+      },
+      {
+        "id": "see-draft-agent",
+        "title": "The assigned agent",
+        "caller": {
+          "kind": "agent",
+          "principal": "agt_dev"
+        },
+        "op": "see_draft",
+        "mailbox_id": "mbx_dev",
+        "allowed": true
+      },
+      {
+        "id": "see-draft-agent-stale",
+        "title": "Not with a stale directory",
+        "caller": {
+          "kind": "agent",
+          "principal": "agt_dev"
+        },
+        "op": "see_draft",
+        "mailbox_id": "mbx_dev",
+        "allowed": false,
+        "directory_stale": true
+      },
+      {
+        "id": "event-draft-reviewer",
+        "title": "The same reviewer gets draft events",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_gil"
+        },
+        "op": "MAILBOX_EVENT_KIND_DRAFT_CREATED",
+        "mailbox_id": "mbx_dev",
+        "allowed": true
+      },
+      {
+        "id": "event-draft-sender",
+        "title": "And the sender doesn't",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_hal"
+        },
+        "op": "MAILBOX_EVENT_KIND_DRAFT_CREATED",
+        "mailbox_id": "mbx_team",
+        "allowed": false
+      }
+    ],
+    "sender_identities": [
+      {
+        "id": "snd_team_1",
+        "domain_id": "dom_1",
+        "address": "team-1@example.com",
+        "mailbox_id": "mbx_team",
+        "verified": true,
+        "enabled": true,
+        "revision": "1"
+      },
+      {
+        "id": "snd_team_off",
+        "domain_id": "dom_1",
+        "address": "team-off@example.com",
+        "mailbox_id": "mbx_team",
+        "verified": true,
+        "enabled": false,
+        "revision": "1"
+      },
+      {
+        "id": "snd_dev",
+        "domain_id": "dom_1",
+        "address": "dev@example.com",
+        "mailbox_id": "mbx_dev",
+        "verified": true,
+        "enabled": true,
+        "revision": "1"
+      },
+      {
+        "id": "snd_team_unproven",
+        "domain_id": "dom_1",
+        "address": "team-unproven@example.com",
+        "mailbox_id": "mbx_team",
+        "enabled": true,
+        "revision": "1"
+      },
+      {
+        "id": "snd_books",
+        "domain_id": "dom_1",
+        "address": "books@example.com",
+        "mailbox_id": "mbx_books",
+        "verified": true,
+        "enabled": true,
+        "revision": "1"
+      },
+      {
+        "id": "snd_team_2",
+        "domain_id": "dom_1",
+        "address": "team-2@example.com",
+        "mailbox_id": "mbx_team",
+        "verified": true,
+        "enabled": true,
+        "revision": "1"
+      },
+      {
+        "id": "snd_team_3",
+        "domain_id": "dom_1",
+        "address": "team-3@example.com",
+        "mailbox_id": "mbx_team",
+        "verified": true,
+        "enabled": true,
+        "revision": "1"
+      },
+      {
+        "id": "snd_dev_off",
+        "domain_id": "dom_1",
+        "address": "dev-off@example.com",
+        "mailbox_id": "mbx_dev",
+        "verified": true,
+        "enabled": false,
+        "revision": "1"
+      }
+    ],
+    "sender_lookups": [
+      {
+        "id": "writer",
+        "title": "The usable identities of the mailbox, and no others",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_ann"
+        },
+        "request": {
+          "mailbox_id": "mbx_team"
+        },
+        "ids": [
+          "snd_team_1",
+          "snd_team_2",
+          "snd_team_3"
+        ]
+      },
+      {
+        "id": "team-writer",
+        "title": "The draft right from a bundle is enough",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_ben"
+        },
+        "request": {
+          "mailbox_id": "mbx_team"
+        },
+        "ids": [
+          "snd_team_1",
+          "snd_team_2",
+          "snd_team_3"
+        ]
+      },
+      {
+        "id": "sender",
+        "title": "So is the send right",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_hal"
+        },
+        "request": {
+          "mailbox_id": "mbx_team"
+        },
+        "ids": [
+          "snd_team_1",
+          "snd_team_2",
+          "snd_team_3"
+        ]
+      },
+      {
+        "id": "agent",
+        "title": "The assigned agent",
+        "caller": {
+          "kind": "agent",
+          "principal": "agt_dev"
+        },
+        "request": {
+          "mailbox_id": "mbx_dev"
+        },
+        "ids": [
+          "snd_dev"
+        ]
+      },
+      {
+        "id": "sensitive",
+        "title": "A sensitive mailbox, with read_sensitive",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_ann"
+        },
+        "request": {
+          "mailbox_id": "mbx_books"
+        },
+        "ids": [
+          "snd_books"
+        ]
+      },
+      {
+        "id": "unscoped",
+        "title": "No list without a mailbox",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_ann"
+        },
+        "request": {},
+        "error": "permission_denied"
+      },
+      {
+        "id": "agent-unscoped",
+        "title": "Nor for an agent",
+        "caller": {
+          "kind": "agent",
+          "principal": "agt_dev"
+        },
+        "request": {},
+        "error": "permission_denied"
+      },
+      {
+        "id": "other-mailbox",
+        "title": "Not of a mailbox that the caller can't read",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_hal"
+        },
+        "request": {
+          "mailbox_id": "mbx_dev"
+        },
+        "error": "not_found"
+      },
+      {
+        "id": "agent-other-mailbox",
+        "title": "Nor of another one than the agent's",
+        "caller": {
+          "kind": "agent",
+          "principal": "agt_dev"
+        },
+        "request": {
+          "mailbox_id": "mbx_team"
+        },
+        "error": "not_found"
+      },
+      {
+        "id": "unknown-mailbox",
+        "title": "The same answer as for a mailbox that doesn't exist",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_hal"
+        },
+        "request": {
+          "mailbox_id": "mbx_none"
+        },
+        "error": "not_found"
+      },
+      {
+        "id": "reader",
+        "title": "Reading alone isn't enough",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_ann"
+        },
+        "request": {
+          "mailbox_id": "mbx_gone"
+        },
+        "error": "not_found"
+      },
+      {
+        "id": "reviewer",
+        "title": "Nor with the approve right",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_gil"
+        },
+        "request": {
+          "mailbox_id": "mbx_dev"
+        },
+        "error": "not_found"
+      },
+      {
+        "id": "sensitive-draft",
+        "title": "The draft, send and ordinary read rights show none of a sensitive mailbox",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_ben"
+        },
+        "request": {
+          "mailbox_id": "mbx_books"
+        },
+        "error": "not_found"
+      },
+      {
+        "id": "agent-not-assigned",
+        "title": "An agent with direct grants but without the assignment",
+        "caller": {
+          "kind": "agent",
+          "principal": "agt_other"
+        },
+        "request": {
+          "mailbox_id": "mbx_dev"
+        },
+        "error": "not_found"
+      },
+      {
+        "id": "agent-inherited",
+        "title": "An assigned agent without direct grants",
+        "caller": {
+          "kind": "agent",
+          "principal": "agt_star"
+        },
+        "request": {
+          "mailbox_id": "mbx_star"
+        },
+        "error": "not_found"
+      },
+      {
+        "id": "agent-disabled",
+        "title": "A disabled agent",
+        "caller": {
+          "kind": "agent",
+          "principal": "agt_off"
+        },
+        "request": {
+          "mailbox_id": "mbx_off"
+        },
+        "error": "not_found"
+      },
+      {
+        "id": "agent-stale",
+        "title": "A stale directory",
+        "caller": {
+          "kind": "agent",
+          "principal": "agt_dev"
+        },
+        "request": {
+          "mailbox_id": "mbx_dev"
+        },
+        "error": "not_found",
+        "directory_stale": true
+      },
+      {
+        "id": "admin",
+        "title": "uplink:provider:manage lists all",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_eve"
+        },
+        "request": {},
+        "ids": [
+          "snd_team_1",
+          "snd_team_off",
+          "snd_dev",
+          "snd_team_unproven",
+          "snd_books",
+          "snd_team_2",
+          "snd_team_3",
+          "snd_dev_off"
+        ]
+      },
+      {
+        "id": "admin-mailbox",
+        "title": "Or all of a mailbox, also one that the caller can't read",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_eve"
+        },
+        "request": {
+          "mailbox_id": "mbx_books"
+        },
+        "ids": [
+          "snd_books"
+        ]
+      },
+      {
+        "id": "admin-unusable",
+        "title": "With those that can't be used",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_eve"
+        },
+        "request": {
+          "mailbox_id": "mbx_dev"
+        },
+        "ids": [
+          "snd_dev",
+          "snd_dev_off"
+        ]
+      },
+      {
+        "id": "page-1",
+        "title": "Unusable ones are left out before the pages are made",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_ann"
+        },
+        "request": {
+          "mailbox_id": "mbx_team",
+          "page_size": 2
+        },
+        "ids": [
+          "snd_team_1",
+          "snd_team_2"
+        ],
+        "next_page": true
+      },
+      {
+        "id": "page-2",
+        "title": "The rest",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_ann"
+        },
+        "request": {
+          "mailbox_id": "mbx_team",
+          "page_size": 2
+        },
+        "ids": [
+          "snd_team_3"
+        ],
+        "token_of": "page-1"
+      },
+      {
+        "id": "page-caller",
+        "title": "The token of another caller",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_ben"
+        },
+        "request": {
+          "mailbox_id": "mbx_team",
+          "page_size": 2
+        },
+        "error": "invalid_request",
+        "token_of": "page-1"
+      },
+      {
+        "id": "page-mailbox",
+        "title": "A token of another mailbox",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_ann"
+        },
+        "request": {
+          "mailbox_id": "mbx_books",
+          "page_size": 2
+        },
+        "error": "invalid_request",
+        "token_of": "page-1"
+      },
+      {
+        "id": "page-revoked",
+        "title": "A token gives no rights",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_ben"
+        },
+        "request": {
+          "mailbox_id": "mbx_team",
+          "page_size": 2
+        },
+        "error": "not_found",
+        "token_of": "page-1",
+        "directory_stale": true
+      },
+      {
+        "id": "admin-page-1",
+        "title": "A page of the full list",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_eve"
+        },
+        "request": {
+          "mailbox_id": "mbx_team",
+          "page_size": 2
+        },
+        "ids": [
+          "snd_team_1",
+          "snd_team_off"
+        ],
+        "next_page": true
+      },
+      {
+        "id": "admin-page-other",
+        "title": "Its token is of no use to a writer",
+        "caller": {
+          "kind": "user",
+          "principal": "sub_ann"
+        },
+        "request": {
+          "mailbox_id": "mbx_team",
+          "page_size": 2
+        },
+        "error": "invalid_request",
+        "token_of": "admin-page-1"
       }
     ]
   },
@@ -5475,6 +6122,33 @@
           "subject": "sub_eve",
           "issuer": "https://id.example.com"
         },
+        "draft": true
+      },
+      "gil": {
+        "actor": {
+          "kind": "user",
+          "subject": "sub_gil",
+          "issuer": "https://id.example.com"
+        },
+        "read": true,
+        "send": true,
+        "approve": true
+      },
+      "hal": {
+        "actor": {
+          "kind": "user",
+          "subject": "sub_hal",
+          "issuer": "https://id.example.com"
+        },
+        "read": true,
+        "send": true
+      },
+      "bot": {
+        "actor": {
+          "id": "agt_bot",
+          "kind": "agent"
+        },
+        "read": true,
         "draft": true
       }
     },
@@ -8174,6 +8848,2774 @@
               "idempotency_key": "key_1"
             },
             "error": "state_conflict"
+          }
+        ]
+      },
+      {
+        "id": "agent-changes-user-draft",
+        "title": "An agent changes nothing in a user's draft, though it may see it",
+        "draft": {
+          "id": "drf_1",
+          "mailbox_id": "mbx_dev",
+          "author": {
+            "kind": "user",
+            "subject": "sub_ann",
+            "issuer": "https://id.example.com"
+          },
+          "sender_identity_id": "snd_1",
+          "from": {
+            "address": "team@example.com",
+            "display_name": "Team"
+          },
+          "reply_to": [
+            {
+              "address": "help@example.com"
+            }
+          ],
+          "to": [
+            {
+              "address": "kim@example.org"
+            }
+          ],
+          "cc": [
+            {
+              "address": "lee@example.org"
+            }
+          ],
+          "bcc": [
+            {
+              "address": "max@example.org"
+            }
+          ],
+          "subject": "Plans",
+          "body_text": "Hello",
+          "status": "DRAFT_STATUS_EDITING",
+          "revision": "1",
+          "snapshot_hash": "snap_1",
+          "created_at": "2026-12-30T10:00:00Z",
+          "updated_at": "2026-12-30T10:00:00Z"
+        },
+        "steps": [
+          {
+            "op": "upload_intent",
+            "caller": "ann",
+            "attachment_id": "att_1",
+            "request": {
+              "expected_revision": "1",
+              "filename": "plan.pdf",
+              "media_type": "application/pdf",
+              "size_bytes": "1200",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          },
+          {
+            "op": "put",
+            "attachment_id": "att_1",
+            "size_bytes": "1200",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "op": "finalize",
+            "caller": "dev",
+            "attachment_id": "att_1",
+            "request": {
+              "expected_revision": "1"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "finalize",
+            "caller": "ann",
+            "attachment_id": "att_1",
+            "request": {
+              "expected_revision": "1"
+            },
+            "draft": {
+              "id": "drf_1",
+              "mailbox_id": "mbx_dev",
+              "author": {
+                "kind": "user",
+                "subject": "sub_ann",
+                "issuer": "https://id.example.com"
+              },
+              "sender_identity_id": "snd_1",
+              "from": {
+                "address": "team@example.com",
+                "display_name": "Team"
+              },
+              "reply_to": [
+                {
+                  "address": "help@example.com"
+                }
+              ],
+              "to": [
+                {
+                  "address": "kim@example.org"
+                }
+              ],
+              "cc": [
+                {
+                  "address": "lee@example.org"
+                }
+              ],
+              "bcc": [
+                {
+                  "address": "max@example.org"
+                }
+              ],
+              "subject": "Plans",
+              "body_text": "Hello",
+              "status": "DRAFT_STATUS_EDITING",
+              "revision": "2",
+              "snapshot_hash": "snap_2",
+              "created_at": "2026-12-30T10:00:00Z",
+              "updated_at": "2026-12-30T10:00:00Z",
+              "attachments": [
+                {
+                  "id": "att_1",
+                  "filename": "plan.pdf",
+                  "media_type": "application/pdf",
+                  "size_bytes": "1200",
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ]
+            }
+          },
+          {
+            "op": "get",
+            "caller": "dev"
+          },
+          {
+            "op": "download_link",
+            "caller": "dev",
+            "attachment_id": "att_1",
+            "stored_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "op": "update",
+            "caller": "dev",
+            "request": {
+              "expected_revision": "2",
+              "sender_identity_id": "snd_1",
+              "to": [
+                {
+                  "address": "kim@example.org"
+                }
+              ],
+              "cc": [
+                {
+                  "address": "lee@example.org"
+                }
+              ],
+              "bcc": [
+                {
+                  "address": "max@example.org"
+                }
+              ],
+              "subject": "Plans",
+              "body_text": "Hello again"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "upload_intent",
+            "caller": "dev",
+            "attachment_id": "att_9",
+            "request": {
+              "expected_revision": "2",
+              "filename": "plan.pdf",
+              "media_type": "application/pdf",
+              "size_bytes": "1200",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "delete_attachment",
+            "caller": "dev",
+            "attachment_id": "att_1",
+            "request": {
+              "expected_revision": "2"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "request_review",
+            "caller": "dev",
+            "request": {
+              "expected_revision": "2",
+              "expected_snapshot_hash": "snap_2"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "delete",
+            "caller": "dev",
+            "request": {
+              "expected_revision": "2"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "finalize",
+            "caller": "dev",
+            "attachment_id": "att_1",
+            "request": {
+              "expected_revision": "1"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "submit",
+            "caller": "dev",
+            "request": {
+              "expected_revision": "2",
+              "expected_snapshot_hash": "snap_2",
+              "confirm": true,
+              "idempotency_key": "key_dev"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "submit",
+            "caller": "ben",
+            "request": {
+              "expected_revision": "2",
+              "expected_snapshot_hash": "snap_2",
+              "confirm": true,
+              "idempotency_key": "key_ben"
+            },
+            "submission": {
+              "id": "sub_1",
+              "mailbox_id": "mbx_dev",
+              "draft_id": "drf_1",
+              "sender_identity_id": "snd_1",
+              "submitted_by": {
+                "kind": "user",
+                "subject": "sub_ben",
+                "issuer": "https://id.example.com"
+              },
+              "snapshot_hash": "snap_2",
+              "recipient_count": 3,
+              "recipients": [
+                {
+                  "address": "kim@example.org",
+                  "header_kind": "RECIPIENT_HEADER_KIND_TO",
+                  "state": "SUBMISSION_RECIPIENT_STATE_QUEUED",
+                  "updated_at": "2026-12-30T10:00:00Z"
+                },
+                {
+                  "address": "lee@example.org",
+                  "header_kind": "RECIPIENT_HEADER_KIND_CC",
+                  "state": "SUBMISSION_RECIPIENT_STATE_QUEUED",
+                  "updated_at": "2026-12-30T10:00:00Z"
+                },
+                {
+                  "address": "max@example.org",
+                  "header_kind": "RECIPIENT_HEADER_KIND_BCC",
+                  "state": "SUBMISSION_RECIPIENT_STATE_QUEUED",
+                  "updated_at": "2026-12-30T10:00:00Z"
+                }
+              ],
+              "state": "SUBMISSION_STATE_QUEUED",
+              "revision": "1",
+              "created_at": "2026-12-30T10:00:00Z",
+              "updated_at": "2026-12-30T10:00:00Z"
+            },
+            "draft": {
+              "id": "drf_1",
+              "mailbox_id": "mbx_dev",
+              "author": {
+                "kind": "user",
+                "subject": "sub_ann",
+                "issuer": "https://id.example.com"
+              },
+              "sender_identity_id": "snd_1",
+              "from": {
+                "address": "team@example.com",
+                "display_name": "Team"
+              },
+              "reply_to": [
+                {
+                  "address": "help@example.com"
+                }
+              ],
+              "to": [
+                {
+                  "address": "kim@example.org"
+                }
+              ],
+              "cc": [
+                {
+                  "address": "lee@example.org"
+                }
+              ],
+              "bcc": [
+                {
+                  "address": "max@example.org"
+                }
+              ],
+              "subject": "Plans",
+              "body_text": "Hello",
+              "status": "DRAFT_STATUS_SUBMITTED",
+              "revision": "3",
+              "snapshot_hash": "snap_2",
+              "created_at": "2026-12-30T10:00:00Z",
+              "updated_at": "2026-12-30T10:00:00Z",
+              "attachments": [
+                {
+                  "id": "att_1",
+                  "filename": "plan.pdf",
+                  "media_type": "application/pdf",
+                  "size_bytes": "1200",
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "id": "agent-same-subject",
+        "title": "A user with the ID of an agent isn't that agent",
+        "draft": {
+          "id": "drf_1",
+          "mailbox_id": "mbx_dev",
+          "author": {
+            "kind": "user",
+            "subject": "agt_dev",
+            "issuer": "https://id.example.com"
+          },
+          "sender_identity_id": "snd_1",
+          "from": {
+            "address": "team@example.com",
+            "display_name": "Team"
+          },
+          "reply_to": [
+            {
+              "address": "help@example.com"
+            }
+          ],
+          "to": [
+            {
+              "address": "kim@example.org"
+            }
+          ],
+          "cc": [
+            {
+              "address": "lee@example.org"
+            }
+          ],
+          "bcc": [
+            {
+              "address": "max@example.org"
+            }
+          ],
+          "subject": "Plans",
+          "body_text": "Hello",
+          "status": "DRAFT_STATUS_EDITING",
+          "revision": "1",
+          "snapshot_hash": "snap_1",
+          "created_at": "2026-12-30T10:00:00Z",
+          "updated_at": "2026-12-30T10:00:00Z"
+        },
+        "steps": [
+          {
+            "op": "update",
+            "caller": "dev",
+            "request": {
+              "expected_revision": "1",
+              "sender_identity_id": "snd_1",
+              "to": [
+                {
+                  "address": "kim@example.org"
+                }
+              ],
+              "cc": [
+                {
+                  "address": "lee@example.org"
+                }
+              ],
+              "bcc": [
+                {
+                  "address": "max@example.org"
+                }
+              ],
+              "subject": "Plans",
+              "body_text": "Hello again"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "upload_intent",
+            "caller": "dev",
+            "attachment_id": "att_9",
+            "request": {
+              "expected_revision": "1",
+              "filename": "plan.pdf",
+              "media_type": "application/pdf",
+              "size_bytes": "1200",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "delete_attachment",
+            "caller": "dev",
+            "attachment_id": "att_1",
+            "request": {
+              "expected_revision": "1"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "request_review",
+            "caller": "dev",
+            "request": {
+              "expected_revision": "1",
+              "expected_snapshot_hash": "snap_1"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "delete",
+            "caller": "dev",
+            "request": {
+              "expected_revision": "1"
+            },
+            "error": "permission_denied"
+          }
+        ]
+      },
+      {
+        "id": "agent-other-author",
+        "title": "Nor does an agent change the draft of another agent",
+        "draft": {
+          "id": "drf_1",
+          "mailbox_id": "mbx_dev",
+          "author": {
+            "id": "agt_dev",
+            "kind": "agent"
+          },
+          "sender_identity_id": "snd_1",
+          "from": {
+            "address": "team@example.com",
+            "display_name": "Team"
+          },
+          "reply_to": [
+            {
+              "address": "help@example.com"
+            }
+          ],
+          "to": [
+            {
+              "address": "kim@example.org"
+            }
+          ],
+          "cc": [
+            {
+              "address": "lee@example.org"
+            }
+          ],
+          "bcc": [
+            {
+              "address": "max@example.org"
+            }
+          ],
+          "subject": "Plans",
+          "body_text": "Hello",
+          "status": "DRAFT_STATUS_EDITING",
+          "revision": "1",
+          "snapshot_hash": "snap_1",
+          "created_at": "2026-12-30T10:00:00Z",
+          "updated_at": "2026-12-30T10:00:00Z"
+        },
+        "steps": [
+          {
+            "op": "get",
+            "caller": "bot"
+          },
+          {
+            "op": "update",
+            "caller": "bot",
+            "request": {
+              "expected_revision": "1",
+              "sender_identity_id": "snd_1",
+              "to": [
+                {
+                  "address": "kim@example.org"
+                }
+              ],
+              "cc": [
+                {
+                  "address": "lee@example.org"
+                }
+              ],
+              "bcc": [
+                {
+                  "address": "max@example.org"
+                }
+              ],
+              "subject": "Plans",
+              "body_text": "Hello again"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "upload_intent",
+            "caller": "bot",
+            "attachment_id": "att_9",
+            "request": {
+              "expected_revision": "1",
+              "filename": "plan.pdf",
+              "media_type": "application/pdf",
+              "size_bytes": "1200",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "delete_attachment",
+            "caller": "bot",
+            "attachment_id": "att_1",
+            "request": {
+              "expected_revision": "1"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "request_review",
+            "caller": "bot",
+            "request": {
+              "expected_revision": "1",
+              "expected_snapshot_hash": "snap_1"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "delete",
+            "caller": "bot",
+            "request": {
+              "expected_revision": "1"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "update",
+            "caller": "dev",
+            "request": {
+              "expected_revision": "1",
+              "sender_identity_id": "snd_1",
+              "to": [
+                {
+                  "address": "kim@example.org"
+                }
+              ],
+              "cc": [
+                {
+                  "address": "lee@example.org"
+                }
+              ],
+              "bcc": [
+                {
+                  "address": "max@example.org"
+                }
+              ],
+              "subject": "Plans",
+              "body_text": "Hello again"
+            },
+            "draft": {
+              "id": "drf_1",
+              "mailbox_id": "mbx_dev",
+              "author": {
+                "id": "agt_dev",
+                "kind": "agent"
+              },
+              "sender_identity_id": "snd_1",
+              "from": {
+                "address": "team@example.com",
+                "display_name": "Team"
+              },
+              "reply_to": [
+                {
+                  "address": "help@example.com"
+                }
+              ],
+              "to": [
+                {
+                  "address": "kim@example.org"
+                }
+              ],
+              "cc": [
+                {
+                  "address": "lee@example.org"
+                }
+              ],
+              "bcc": [
+                {
+                  "address": "max@example.org"
+                }
+              ],
+              "subject": "Plans",
+              "body_text": "Hello again",
+              "status": "DRAFT_STATUS_EDITING",
+              "revision": "2",
+              "snapshot_hash": "snap_2",
+              "created_at": "2026-12-30T10:00:00Z",
+              "updated_at": "2026-12-30T10:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "id": "user-edits-agent-draft",
+        "title": "An agent's draft needs approval also after a user edited it",
+        "draft": {
+          "id": "drf_1",
+          "mailbox_id": "mbx_dev",
+          "author": {
+            "id": "agt_dev",
+            "kind": "agent"
+          },
+          "sender_identity_id": "snd_1",
+          "from": {
+            "address": "team@example.com",
+            "display_name": "Team"
+          },
+          "reply_to": [
+            {
+              "address": "help@example.com"
+            }
+          ],
+          "to": [
+            {
+              "address": "kim@example.org"
+            }
+          ],
+          "cc": [
+            {
+              "address": "lee@example.org"
+            }
+          ],
+          "bcc": [
+            {
+              "address": "max@example.org"
+            }
+          ],
+          "subject": "Plans",
+          "body_text": "Hello",
+          "status": "DRAFT_STATUS_EDITING",
+          "revision": "1",
+          "snapshot_hash": "snap_1",
+          "created_at": "2026-12-30T10:00:00Z",
+          "updated_at": "2026-12-30T10:00:00Z"
+        },
+        "steps": [
+          {
+            "op": "update",
+            "caller": "ann",
+            "request": {
+              "expected_revision": "1",
+              "sender_identity_id": "snd_1",
+              "to": [
+                {
+                  "address": "kim@example.org"
+                }
+              ],
+              "cc": [
+                {
+                  "address": "lee@example.org"
+                }
+              ],
+              "bcc": [
+                {
+                  "address": "max@example.org"
+                }
+              ],
+              "subject": "Plans",
+              "body_text": "Hello again"
+            },
+            "draft": {
+              "id": "drf_1",
+              "mailbox_id": "mbx_dev",
+              "author": {
+                "id": "agt_dev",
+                "kind": "agent"
+              },
+              "sender_identity_id": "snd_1",
+              "from": {
+                "address": "team@example.com",
+                "display_name": "Team"
+              },
+              "reply_to": [
+                {
+                  "address": "help@example.com"
+                }
+              ],
+              "to": [
+                {
+                  "address": "kim@example.org"
+                }
+              ],
+              "cc": [
+                {
+                  "address": "lee@example.org"
+                }
+              ],
+              "bcc": [
+                {
+                  "address": "max@example.org"
+                }
+              ],
+              "subject": "Plans",
+              "body_text": "Hello again",
+              "status": "DRAFT_STATUS_EDITING",
+              "revision": "2",
+              "snapshot_hash": "snap_2",
+              "created_at": "2026-12-30T10:00:00Z",
+              "updated_at": "2026-12-30T10:00:00Z"
+            }
+          },
+          {
+            "op": "submit",
+            "caller": "ben",
+            "request": {
+              "expected_revision": "2",
+              "expected_snapshot_hash": "snap_2",
+              "confirm": true,
+              "idempotency_key": "key_ben"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "submit",
+            "caller": "ann",
+            "request": {
+              "expected_revision": "2",
+              "expected_snapshot_hash": "snap_2",
+              "confirm": true,
+              "idempotency_key": "key_ann"
+            },
+            "error": "state_conflict"
+          },
+          {
+            "op": "request_review",
+            "caller": "ben",
+            "request": {
+              "expected_revision": "2",
+              "expected_snapshot_hash": "snap_2"
+            },
+            "draft": {
+              "id": "drf_1",
+              "mailbox_id": "mbx_dev",
+              "author": {
+                "id": "agt_dev",
+                "kind": "agent"
+              },
+              "sender_identity_id": "snd_1",
+              "from": {
+                "address": "team@example.com",
+                "display_name": "Team"
+              },
+              "reply_to": [
+                {
+                  "address": "help@example.com"
+                }
+              ],
+              "to": [
+                {
+                  "address": "kim@example.org"
+                }
+              ],
+              "cc": [
+                {
+                  "address": "lee@example.org"
+                }
+              ],
+              "bcc": [
+                {
+                  "address": "max@example.org"
+                }
+              ],
+              "subject": "Plans",
+              "body_text": "Hello again",
+              "status": "DRAFT_STATUS_PENDING_REVIEW",
+              "revision": "3",
+              "snapshot_hash": "snap_2",
+              "created_at": "2026-12-30T10:00:00Z",
+              "updated_at": "2026-12-30T10:00:00Z"
+            }
+          },
+          {
+            "op": "submit",
+            "caller": "ben",
+            "request": {
+              "expected_revision": "3",
+              "expected_snapshot_hash": "snap_2",
+              "confirm": true,
+              "idempotency_key": "key_ben"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "update",
+            "caller": "ben",
+            "request": {
+              "expected_revision": "3",
+              "sender_identity_id": "snd_1",
+              "to": [
+                {
+                  "address": "kim@example.org"
+                }
+              ],
+              "cc": [
+                {
+                  "address": "lee@example.org"
+                }
+              ],
+              "bcc": [
+                {
+                  "address": "max@example.org"
+                }
+              ],
+              "subject": "Plans",
+              "body_text": "Hello all"
+            },
+            "draft": {
+              "id": "drf_1",
+              "mailbox_id": "mbx_dev",
+              "author": {
+                "id": "agt_dev",
+                "kind": "agent"
+              },
+              "sender_identity_id": "snd_1",
+              "from": {
+                "address": "team@example.com",
+                "display_name": "Team"
+              },
+              "reply_to": [
+                {
+                  "address": "help@example.com"
+                }
+              ],
+              "to": [
+                {
+                  "address": "kim@example.org"
+                }
+              ],
+              "cc": [
+                {
+                  "address": "lee@example.org"
+                }
+              ],
+              "bcc": [
+                {
+                  "address": "max@example.org"
+                }
+              ],
+              "subject": "Plans",
+              "body_text": "Hello all",
+              "status": "DRAFT_STATUS_EDITING",
+              "revision": "4",
+              "snapshot_hash": "snap_3",
+              "created_at": "2026-12-30T10:00:00Z",
+              "updated_at": "2026-12-30T10:00:00Z"
+            }
+          },
+          {
+            "op": "submit",
+            "caller": "gil",
+            "request": {
+              "expected_revision": "4",
+              "expected_snapshot_hash": "snap_3",
+              "confirm": true,
+              "idempotency_key": "key_gil"
+            },
+            "error": "state_conflict"
+          },
+          {
+            "op": "update",
+            "caller": "dev",
+            "request": {
+              "expected_revision": "4",
+              "sender_identity_id": "snd_1",
+              "to": [
+                {
+                  "address": "kim@example.org"
+                }
+              ],
+              "cc": [
+                {
+                  "address": "lee@example.org"
+                }
+              ],
+              "bcc": [
+                {
+                  "address": "max@example.org"
+                }
+              ],
+              "subject": "Plans",
+              "body_text": "Hello you"
+            },
+            "draft": {
+              "id": "drf_1",
+              "mailbox_id": "mbx_dev",
+              "author": {
+                "id": "agt_dev",
+                "kind": "agent"
+              },
+              "sender_identity_id": "snd_1",
+              "from": {
+                "address": "team@example.com",
+                "display_name": "Team"
+              },
+              "reply_to": [
+                {
+                  "address": "help@example.com"
+                }
+              ],
+              "to": [
+                {
+                  "address": "kim@example.org"
+                }
+              ],
+              "cc": [
+                {
+                  "address": "lee@example.org"
+                }
+              ],
+              "bcc": [
+                {
+                  "address": "max@example.org"
+                }
+              ],
+              "subject": "Plans",
+              "body_text": "Hello you",
+              "status": "DRAFT_STATUS_EDITING",
+              "revision": "5",
+              "snapshot_hash": "snap_4",
+              "created_at": "2026-12-30T10:00:00Z",
+              "updated_at": "2026-12-30T10:00:00Z"
+            }
+          },
+          {
+            "op": "request_review",
+            "caller": "ann",
+            "request": {
+              "expected_revision": "5",
+              "expected_snapshot_hash": "snap_4"
+            },
+            "draft": {
+              "id": "drf_1",
+              "mailbox_id": "mbx_dev",
+              "author": {
+                "id": "agt_dev",
+                "kind": "agent"
+              },
+              "sender_identity_id": "snd_1",
+              "from": {
+                "address": "team@example.com",
+                "display_name": "Team"
+              },
+              "reply_to": [
+                {
+                  "address": "help@example.com"
+                }
+              ],
+              "to": [
+                {
+                  "address": "kim@example.org"
+                }
+              ],
+              "cc": [
+                {
+                  "address": "lee@example.org"
+                }
+              ],
+              "bcc": [
+                {
+                  "address": "max@example.org"
+                }
+              ],
+              "subject": "Plans",
+              "body_text": "Hello you",
+              "status": "DRAFT_STATUS_PENDING_REVIEW",
+              "revision": "6",
+              "snapshot_hash": "snap_4",
+              "created_at": "2026-12-30T10:00:00Z",
+              "updated_at": "2026-12-30T10:00:00Z"
+            }
+          },
+          {
+            "op": "submit",
+            "caller": "gil",
+            "request": {
+              "expected_revision": "6",
+              "expected_snapshot_hash": "snap_4",
+              "confirm": true,
+              "idempotency_key": "key_gil"
+            },
+            "submission": {
+              "id": "sub_1",
+              "mailbox_id": "mbx_dev",
+              "draft_id": "drf_1",
+              "sender_identity_id": "snd_1",
+              "submitted_by": {
+                "kind": "user",
+                "subject": "sub_gil",
+                "issuer": "https://id.example.com"
+              },
+              "snapshot_hash": "snap_4",
+              "recipient_count": 3,
+              "recipients": [
+                {
+                  "address": "kim@example.org",
+                  "header_kind": "RECIPIENT_HEADER_KIND_TO",
+                  "state": "SUBMISSION_RECIPIENT_STATE_QUEUED",
+                  "updated_at": "2026-12-30T10:00:00Z"
+                },
+                {
+                  "address": "lee@example.org",
+                  "header_kind": "RECIPIENT_HEADER_KIND_CC",
+                  "state": "SUBMISSION_RECIPIENT_STATE_QUEUED",
+                  "updated_at": "2026-12-30T10:00:00Z"
+                },
+                {
+                  "address": "max@example.org",
+                  "header_kind": "RECIPIENT_HEADER_KIND_BCC",
+                  "state": "SUBMISSION_RECIPIENT_STATE_QUEUED",
+                  "updated_at": "2026-12-30T10:00:00Z"
+                }
+              ],
+              "state": "SUBMISSION_STATE_QUEUED",
+              "revision": "1",
+              "created_at": "2026-12-30T10:00:00Z",
+              "updated_at": "2026-12-30T10:00:00Z",
+              "approved_by": {
+                "kind": "user",
+                "subject": "sub_gil",
+                "issuer": "https://id.example.com"
+              }
+            },
+            "draft": {
+              "id": "drf_1",
+              "mailbox_id": "mbx_dev",
+              "author": {
+                "id": "agt_dev",
+                "kind": "agent"
+              },
+              "sender_identity_id": "snd_1",
+              "from": {
+                "address": "team@example.com",
+                "display_name": "Team"
+              },
+              "reply_to": [
+                {
+                  "address": "help@example.com"
+                }
+              ],
+              "to": [
+                {
+                  "address": "kim@example.org"
+                }
+              ],
+              "cc": [
+                {
+                  "address": "lee@example.org"
+                }
+              ],
+              "bcc": [
+                {
+                  "address": "max@example.org"
+                }
+              ],
+              "subject": "Plans",
+              "body_text": "Hello you",
+              "status": "DRAFT_STATUS_SUBMITTED",
+              "revision": "7",
+              "snapshot_hash": "snap_4",
+              "created_at": "2026-12-30T10:00:00Z",
+              "updated_at": "2026-12-30T10:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "id": "unknown-author",
+        "title": "An author of an unknown kind isn't taken for a user",
+        "draft": {
+          "id": "drf_1",
+          "mailbox_id": "mbx_dev",
+          "author": {
+            "id": "sub_ann",
+            "kind": "service"
+          },
+          "sender_identity_id": "snd_1",
+          "from": {
+            "address": "team@example.com",
+            "display_name": "Team"
+          },
+          "reply_to": [
+            {
+              "address": "help@example.com"
+            }
+          ],
+          "to": [
+            {
+              "address": "kim@example.org"
+            }
+          ],
+          "cc": [
+            {
+              "address": "lee@example.org"
+            }
+          ],
+          "bcc": [
+            {
+              "address": "max@example.org"
+            }
+          ],
+          "subject": "Plans",
+          "body_text": "Hello",
+          "status": "DRAFT_STATUS_EDITING",
+          "revision": "1",
+          "snapshot_hash": "snap_1",
+          "created_at": "2026-12-30T10:00:00Z",
+          "updated_at": "2026-12-30T10:00:00Z"
+        },
+        "steps": [
+          {
+            "op": "update",
+            "caller": "dev",
+            "request": {
+              "expected_revision": "1",
+              "sender_identity_id": "snd_1",
+              "to": [
+                {
+                  "address": "kim@example.org"
+                }
+              ],
+              "cc": [
+                {
+                  "address": "lee@example.org"
+                }
+              ],
+              "bcc": [
+                {
+                  "address": "max@example.org"
+                }
+              ],
+              "subject": "Plans",
+              "body_text": "Hello again"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "upload_intent",
+            "caller": "dev",
+            "attachment_id": "att_9",
+            "request": {
+              "expected_revision": "1",
+              "filename": "plan.pdf",
+              "media_type": "application/pdf",
+              "size_bytes": "1200",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "delete_attachment",
+            "caller": "dev",
+            "attachment_id": "att_1",
+            "request": {
+              "expected_revision": "1"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "request_review",
+            "caller": "dev",
+            "request": {
+              "expected_revision": "1",
+              "expected_snapshot_hash": "snap_1"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "delete",
+            "caller": "dev",
+            "request": {
+              "expected_revision": "1"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "submit",
+            "caller": "ben",
+            "request": {
+              "expected_revision": "1",
+              "expected_snapshot_hash": "snap_1",
+              "confirm": true,
+              "idempotency_key": "key_ben"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "submit",
+            "caller": "ann",
+            "request": {
+              "expected_revision": "1",
+              "expected_snapshot_hash": "snap_1",
+              "confirm": true,
+              "idempotency_key": "key_ann"
+            },
+            "error": "state_conflict"
+          },
+          {
+            "op": "request_review",
+            "caller": "ann",
+            "request": {
+              "expected_revision": "1",
+              "expected_snapshot_hash": "snap_1"
+            },
+            "draft": {
+              "id": "drf_1",
+              "mailbox_id": "mbx_dev",
+              "author": {
+                "id": "sub_ann",
+                "kind": "service"
+              },
+              "sender_identity_id": "snd_1",
+              "from": {
+                "address": "team@example.com",
+                "display_name": "Team"
+              },
+              "reply_to": [
+                {
+                  "address": "help@example.com"
+                }
+              ],
+              "to": [
+                {
+                  "address": "kim@example.org"
+                }
+              ],
+              "cc": [
+                {
+                  "address": "lee@example.org"
+                }
+              ],
+              "bcc": [
+                {
+                  "address": "max@example.org"
+                }
+              ],
+              "subject": "Plans",
+              "body_text": "Hello",
+              "status": "DRAFT_STATUS_PENDING_REVIEW",
+              "revision": "2",
+              "snapshot_hash": "snap_1",
+              "created_at": "2026-12-30T10:00:00Z",
+              "updated_at": "2026-12-30T10:00:00Z"
+            }
+          },
+          {
+            "op": "submit",
+            "caller": "ben",
+            "request": {
+              "expected_revision": "2",
+              "expected_snapshot_hash": "snap_1",
+              "confirm": true,
+              "idempotency_key": "key_ben"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "submit",
+            "caller": "ann",
+            "request": {
+              "expected_revision": "2",
+              "expected_snapshot_hash": "snap_1",
+              "confirm": true,
+              "idempotency_key": "key_ann"
+            },
+            "submission": {
+              "id": "sub_1",
+              "mailbox_id": "mbx_dev",
+              "draft_id": "drf_1",
+              "sender_identity_id": "snd_1",
+              "submitted_by": {
+                "kind": "user",
+                "subject": "sub_ann",
+                "issuer": "https://id.example.com"
+              },
+              "snapshot_hash": "snap_1",
+              "recipient_count": 3,
+              "recipients": [
+                {
+                  "address": "kim@example.org",
+                  "header_kind": "RECIPIENT_HEADER_KIND_TO",
+                  "state": "SUBMISSION_RECIPIENT_STATE_QUEUED",
+                  "updated_at": "2026-12-30T10:00:00Z"
+                },
+                {
+                  "address": "lee@example.org",
+                  "header_kind": "RECIPIENT_HEADER_KIND_CC",
+                  "state": "SUBMISSION_RECIPIENT_STATE_QUEUED",
+                  "updated_at": "2026-12-30T10:00:00Z"
+                },
+                {
+                  "address": "max@example.org",
+                  "header_kind": "RECIPIENT_HEADER_KIND_BCC",
+                  "state": "SUBMISSION_RECIPIENT_STATE_QUEUED",
+                  "updated_at": "2026-12-30T10:00:00Z"
+                }
+              ],
+              "state": "SUBMISSION_STATE_QUEUED",
+              "revision": "1",
+              "created_at": "2026-12-30T10:00:00Z",
+              "updated_at": "2026-12-30T10:00:00Z",
+              "approved_by": {
+                "kind": "user",
+                "subject": "sub_ann",
+                "issuer": "https://id.example.com"
+              }
+            },
+            "draft": {
+              "id": "drf_1",
+              "mailbox_id": "mbx_dev",
+              "author": {
+                "id": "sub_ann",
+                "kind": "service"
+              },
+              "sender_identity_id": "snd_1",
+              "from": {
+                "address": "team@example.com",
+                "display_name": "Team"
+              },
+              "reply_to": [
+                {
+                  "address": "help@example.com"
+                }
+              ],
+              "to": [
+                {
+                  "address": "kim@example.org"
+                }
+              ],
+              "cc": [
+                {
+                  "address": "lee@example.org"
+                }
+              ],
+              "bcc": [
+                {
+                  "address": "max@example.org"
+                }
+              ],
+              "subject": "Plans",
+              "body_text": "Hello",
+              "status": "DRAFT_STATUS_SUBMITTED",
+              "revision": "3",
+              "snapshot_hash": "snap_1",
+              "created_at": "2026-12-30T10:00:00Z",
+              "updated_at": "2026-12-30T10:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "id": "author-without-kind",
+        "title": "Nor is one without a kind",
+        "draft": {
+          "id": "drf_1",
+          "mailbox_id": "mbx_dev",
+          "author": {
+            "id": "agt_dev"
+          },
+          "sender_identity_id": "snd_1",
+          "from": {
+            "address": "team@example.com",
+            "display_name": "Team"
+          },
+          "reply_to": [
+            {
+              "address": "help@example.com"
+            }
+          ],
+          "to": [
+            {
+              "address": "kim@example.org"
+            }
+          ],
+          "cc": [
+            {
+              "address": "lee@example.org"
+            }
+          ],
+          "bcc": [
+            {
+              "address": "max@example.org"
+            }
+          ],
+          "subject": "Plans",
+          "body_text": "Hello",
+          "status": "DRAFT_STATUS_EDITING",
+          "revision": "1",
+          "snapshot_hash": "snap_1",
+          "created_at": "2026-12-30T10:00:00Z",
+          "updated_at": "2026-12-30T10:00:00Z"
+        },
+        "steps": [
+          {
+            "op": "update",
+            "caller": "dev",
+            "request": {
+              "expected_revision": "1",
+              "sender_identity_id": "snd_1",
+              "to": [
+                {
+                  "address": "kim@example.org"
+                }
+              ],
+              "cc": [
+                {
+                  "address": "lee@example.org"
+                }
+              ],
+              "bcc": [
+                {
+                  "address": "max@example.org"
+                }
+              ],
+              "subject": "Plans",
+              "body_text": "Hello again"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "upload_intent",
+            "caller": "dev",
+            "attachment_id": "att_9",
+            "request": {
+              "expected_revision": "1",
+              "filename": "plan.pdf",
+              "media_type": "application/pdf",
+              "size_bytes": "1200",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "delete_attachment",
+            "caller": "dev",
+            "attachment_id": "att_1",
+            "request": {
+              "expected_revision": "1"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "request_review",
+            "caller": "dev",
+            "request": {
+              "expected_revision": "1",
+              "expected_snapshot_hash": "snap_1"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "delete",
+            "caller": "dev",
+            "request": {
+              "expected_revision": "1"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "submit",
+            "caller": "ben",
+            "request": {
+              "expected_revision": "1",
+              "expected_snapshot_hash": "snap_1",
+              "confirm": true,
+              "idempotency_key": "key_ben"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "submit",
+            "caller": "ann",
+            "request": {
+              "expected_revision": "1",
+              "expected_snapshot_hash": "snap_1",
+              "confirm": true,
+              "idempotency_key": "key_ann"
+            },
+            "error": "state_conflict"
+          },
+          {
+            "op": "request_review",
+            "caller": "ann",
+            "request": {
+              "expected_revision": "1",
+              "expected_snapshot_hash": "snap_1"
+            },
+            "draft": {
+              "id": "drf_1",
+              "mailbox_id": "mbx_dev",
+              "author": {
+                "id": "agt_dev"
+              },
+              "sender_identity_id": "snd_1",
+              "from": {
+                "address": "team@example.com",
+                "display_name": "Team"
+              },
+              "reply_to": [
+                {
+                  "address": "help@example.com"
+                }
+              ],
+              "to": [
+                {
+                  "address": "kim@example.org"
+                }
+              ],
+              "cc": [
+                {
+                  "address": "lee@example.org"
+                }
+              ],
+              "bcc": [
+                {
+                  "address": "max@example.org"
+                }
+              ],
+              "subject": "Plans",
+              "body_text": "Hello",
+              "status": "DRAFT_STATUS_PENDING_REVIEW",
+              "revision": "2",
+              "snapshot_hash": "snap_1",
+              "created_at": "2026-12-30T10:00:00Z",
+              "updated_at": "2026-12-30T10:00:00Z"
+            }
+          },
+          {
+            "op": "submit",
+            "caller": "ben",
+            "request": {
+              "expected_revision": "2",
+              "expected_snapshot_hash": "snap_1",
+              "confirm": true,
+              "idempotency_key": "key_ben"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "submit",
+            "caller": "ann",
+            "request": {
+              "expected_revision": "2",
+              "expected_snapshot_hash": "snap_1",
+              "confirm": true,
+              "idempotency_key": "key_ann"
+            },
+            "submission": {
+              "id": "sub_1",
+              "mailbox_id": "mbx_dev",
+              "draft_id": "drf_1",
+              "sender_identity_id": "snd_1",
+              "submitted_by": {
+                "kind": "user",
+                "subject": "sub_ann",
+                "issuer": "https://id.example.com"
+              },
+              "snapshot_hash": "snap_1",
+              "recipient_count": 3,
+              "recipients": [
+                {
+                  "address": "kim@example.org",
+                  "header_kind": "RECIPIENT_HEADER_KIND_TO",
+                  "state": "SUBMISSION_RECIPIENT_STATE_QUEUED",
+                  "updated_at": "2026-12-30T10:00:00Z"
+                },
+                {
+                  "address": "lee@example.org",
+                  "header_kind": "RECIPIENT_HEADER_KIND_CC",
+                  "state": "SUBMISSION_RECIPIENT_STATE_QUEUED",
+                  "updated_at": "2026-12-30T10:00:00Z"
+                },
+                {
+                  "address": "max@example.org",
+                  "header_kind": "RECIPIENT_HEADER_KIND_BCC",
+                  "state": "SUBMISSION_RECIPIENT_STATE_QUEUED",
+                  "updated_at": "2026-12-30T10:00:00Z"
+                }
+              ],
+              "state": "SUBMISSION_STATE_QUEUED",
+              "revision": "1",
+              "created_at": "2026-12-30T10:00:00Z",
+              "updated_at": "2026-12-30T10:00:00Z",
+              "approved_by": {
+                "kind": "user",
+                "subject": "sub_ann",
+                "issuer": "https://id.example.com"
+              }
+            },
+            "draft": {
+              "id": "drf_1",
+              "mailbox_id": "mbx_dev",
+              "author": {
+                "id": "agt_dev"
+              },
+              "sender_identity_id": "snd_1",
+              "from": {
+                "address": "team@example.com",
+                "display_name": "Team"
+              },
+              "reply_to": [
+                {
+                  "address": "help@example.com"
+                }
+              ],
+              "to": [
+                {
+                  "address": "kim@example.org"
+                }
+              ],
+              "cc": [
+                {
+                  "address": "lee@example.org"
+                }
+              ],
+              "bcc": [
+                {
+                  "address": "max@example.org"
+                }
+              ],
+              "subject": "Plans",
+              "body_text": "Hello",
+              "status": "DRAFT_STATUS_SUBMITTED",
+              "revision": "3",
+              "snapshot_hash": "snap_1",
+              "created_at": "2026-12-30T10:00:00Z",
+              "updated_at": "2026-12-30T10:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "id": "no-author",
+        "title": "Nor a missing one",
+        "draft": {
+          "id": "drf_1",
+          "mailbox_id": "mbx_dev",
+          "sender_identity_id": "snd_1",
+          "from": {
+            "address": "team@example.com",
+            "display_name": "Team"
+          },
+          "reply_to": [
+            {
+              "address": "help@example.com"
+            }
+          ],
+          "to": [
+            {
+              "address": "kim@example.org"
+            }
+          ],
+          "cc": [
+            {
+              "address": "lee@example.org"
+            }
+          ],
+          "bcc": [
+            {
+              "address": "max@example.org"
+            }
+          ],
+          "subject": "Plans",
+          "body_text": "Hello",
+          "status": "DRAFT_STATUS_EDITING",
+          "revision": "1",
+          "snapshot_hash": "snap_1",
+          "created_at": "2026-12-30T10:00:00Z",
+          "updated_at": "2026-12-30T10:00:00Z"
+        },
+        "steps": [
+          {
+            "op": "update",
+            "caller": "dev",
+            "request": {
+              "expected_revision": "1",
+              "sender_identity_id": "snd_1",
+              "to": [
+                {
+                  "address": "kim@example.org"
+                }
+              ],
+              "cc": [
+                {
+                  "address": "lee@example.org"
+                }
+              ],
+              "bcc": [
+                {
+                  "address": "max@example.org"
+                }
+              ],
+              "subject": "Plans",
+              "body_text": "Hello again"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "upload_intent",
+            "caller": "dev",
+            "attachment_id": "att_9",
+            "request": {
+              "expected_revision": "1",
+              "filename": "plan.pdf",
+              "media_type": "application/pdf",
+              "size_bytes": "1200",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "delete_attachment",
+            "caller": "dev",
+            "attachment_id": "att_1",
+            "request": {
+              "expected_revision": "1"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "request_review",
+            "caller": "dev",
+            "request": {
+              "expected_revision": "1",
+              "expected_snapshot_hash": "snap_1"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "delete",
+            "caller": "dev",
+            "request": {
+              "expected_revision": "1"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "submit",
+            "caller": "ben",
+            "request": {
+              "expected_revision": "1",
+              "expected_snapshot_hash": "snap_1",
+              "confirm": true,
+              "idempotency_key": "key_ben"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "submit",
+            "caller": "ann",
+            "request": {
+              "expected_revision": "1",
+              "expected_snapshot_hash": "snap_1",
+              "confirm": true,
+              "idempotency_key": "key_ann"
+            },
+            "error": "state_conflict"
+          },
+          {
+            "op": "request_review",
+            "caller": "ann",
+            "request": {
+              "expected_revision": "1",
+              "expected_snapshot_hash": "snap_1"
+            },
+            "draft": {
+              "id": "drf_1",
+              "mailbox_id": "mbx_dev",
+              "sender_identity_id": "snd_1",
+              "from": {
+                "address": "team@example.com",
+                "display_name": "Team"
+              },
+              "reply_to": [
+                {
+                  "address": "help@example.com"
+                }
+              ],
+              "to": [
+                {
+                  "address": "kim@example.org"
+                }
+              ],
+              "cc": [
+                {
+                  "address": "lee@example.org"
+                }
+              ],
+              "bcc": [
+                {
+                  "address": "max@example.org"
+                }
+              ],
+              "subject": "Plans",
+              "body_text": "Hello",
+              "status": "DRAFT_STATUS_PENDING_REVIEW",
+              "revision": "2",
+              "snapshot_hash": "snap_1",
+              "created_at": "2026-12-30T10:00:00Z",
+              "updated_at": "2026-12-30T10:00:00Z"
+            }
+          },
+          {
+            "op": "submit",
+            "caller": "ben",
+            "request": {
+              "expected_revision": "2",
+              "expected_snapshot_hash": "snap_1",
+              "confirm": true,
+              "idempotency_key": "key_ben"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "submit",
+            "caller": "ann",
+            "request": {
+              "expected_revision": "2",
+              "expected_snapshot_hash": "snap_1",
+              "confirm": true,
+              "idempotency_key": "key_ann"
+            },
+            "submission": {
+              "id": "sub_1",
+              "mailbox_id": "mbx_dev",
+              "draft_id": "drf_1",
+              "sender_identity_id": "snd_1",
+              "submitted_by": {
+                "kind": "user",
+                "subject": "sub_ann",
+                "issuer": "https://id.example.com"
+              },
+              "snapshot_hash": "snap_1",
+              "recipient_count": 3,
+              "recipients": [
+                {
+                  "address": "kim@example.org",
+                  "header_kind": "RECIPIENT_HEADER_KIND_TO",
+                  "state": "SUBMISSION_RECIPIENT_STATE_QUEUED",
+                  "updated_at": "2026-12-30T10:00:00Z"
+                },
+                {
+                  "address": "lee@example.org",
+                  "header_kind": "RECIPIENT_HEADER_KIND_CC",
+                  "state": "SUBMISSION_RECIPIENT_STATE_QUEUED",
+                  "updated_at": "2026-12-30T10:00:00Z"
+                },
+                {
+                  "address": "max@example.org",
+                  "header_kind": "RECIPIENT_HEADER_KIND_BCC",
+                  "state": "SUBMISSION_RECIPIENT_STATE_QUEUED",
+                  "updated_at": "2026-12-30T10:00:00Z"
+                }
+              ],
+              "state": "SUBMISSION_STATE_QUEUED",
+              "revision": "1",
+              "created_at": "2026-12-30T10:00:00Z",
+              "updated_at": "2026-12-30T10:00:00Z",
+              "approved_by": {
+                "kind": "user",
+                "subject": "sub_ann",
+                "issuer": "https://id.example.com"
+              }
+            },
+            "draft": {
+              "id": "drf_1",
+              "mailbox_id": "mbx_dev",
+              "sender_identity_id": "snd_1",
+              "from": {
+                "address": "team@example.com",
+                "display_name": "Team"
+              },
+              "reply_to": [
+                {
+                  "address": "help@example.com"
+                }
+              ],
+              "to": [
+                {
+                  "address": "kim@example.org"
+                }
+              ],
+              "cc": [
+                {
+                  "address": "lee@example.org"
+                }
+              ],
+              "bcc": [
+                {
+                  "address": "max@example.org"
+                }
+              ],
+              "subject": "Plans",
+              "body_text": "Hello",
+              "status": "DRAFT_STATUS_SUBMITTED",
+              "revision": "3",
+              "snapshot_hash": "snap_1",
+              "created_at": "2026-12-30T10:00:00Z",
+              "updated_at": "2026-12-30T10:00:00Z"
+            }
+          }
+        ]
+      },
+      {
+        "id": "who-sees",
+        "title": "A reviewer sees a draft without changing it; a reader of the mailbox doesn't see it",
+        "draft": {
+          "id": "drf_1",
+          "mailbox_id": "mbx_dev",
+          "author": {
+            "id": "agt_dev",
+            "kind": "agent"
+          },
+          "sender_identity_id": "snd_1",
+          "from": {
+            "address": "team@example.com",
+            "display_name": "Team"
+          },
+          "reply_to": [
+            {
+              "address": "help@example.com"
+            }
+          ],
+          "to": [
+            {
+              "address": "kim@example.org"
+            }
+          ],
+          "cc": [
+            {
+              "address": "lee@example.org"
+            }
+          ],
+          "bcc": [
+            {
+              "address": "max@example.org"
+            }
+          ],
+          "subject": "Plans",
+          "body_text": "Hello",
+          "status": "DRAFT_STATUS_EDITING",
+          "revision": "1",
+          "snapshot_hash": "snap_1",
+          "created_at": "2026-12-30T10:00:00Z",
+          "updated_at": "2026-12-30T10:00:00Z"
+        },
+        "steps": [
+          {
+            "op": "upload_intent",
+            "caller": "dev",
+            "attachment_id": "att_1",
+            "request": {
+              "expected_revision": "1",
+              "filename": "plan.pdf",
+              "media_type": "application/pdf",
+              "size_bytes": "1200",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          },
+          {
+            "op": "put",
+            "attachment_id": "att_1",
+            "size_bytes": "1200",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "op": "download_link",
+            "caller": "gil",
+            "attachment_id": "att_1",
+            "error": "not_found"
+          },
+          {
+            "op": "finalize",
+            "caller": "dev",
+            "attachment_id": "att_1",
+            "request": {
+              "expected_revision": "1"
+            },
+            "draft": {
+              "id": "drf_1",
+              "mailbox_id": "mbx_dev",
+              "author": {
+                "id": "agt_dev",
+                "kind": "agent"
+              },
+              "sender_identity_id": "snd_1",
+              "from": {
+                "address": "team@example.com",
+                "display_name": "Team"
+              },
+              "reply_to": [
+                {
+                  "address": "help@example.com"
+                }
+              ],
+              "to": [
+                {
+                  "address": "kim@example.org"
+                }
+              ],
+              "cc": [
+                {
+                  "address": "lee@example.org"
+                }
+              ],
+              "bcc": [
+                {
+                  "address": "max@example.org"
+                }
+              ],
+              "subject": "Plans",
+              "body_text": "Hello",
+              "status": "DRAFT_STATUS_EDITING",
+              "revision": "2",
+              "snapshot_hash": "snap_2",
+              "created_at": "2026-12-30T10:00:00Z",
+              "updated_at": "2026-12-30T10:00:00Z",
+              "attachments": [
+                {
+                  "id": "att_1",
+                  "filename": "plan.pdf",
+                  "media_type": "application/pdf",
+                  "size_bytes": "1200",
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ]
+            }
+          },
+          {
+            "op": "request_review",
+            "caller": "dev",
+            "request": {
+              "expected_revision": "2",
+              "expected_snapshot_hash": "snap_2"
+            },
+            "draft": {
+              "id": "drf_1",
+              "mailbox_id": "mbx_dev",
+              "author": {
+                "id": "agt_dev",
+                "kind": "agent"
+              },
+              "sender_identity_id": "snd_1",
+              "from": {
+                "address": "team@example.com",
+                "display_name": "Team"
+              },
+              "reply_to": [
+                {
+                  "address": "help@example.com"
+                }
+              ],
+              "to": [
+                {
+                  "address": "kim@example.org"
+                }
+              ],
+              "cc": [
+                {
+                  "address": "lee@example.org"
+                }
+              ],
+              "bcc": [
+                {
+                  "address": "max@example.org"
+                }
+              ],
+              "subject": "Plans",
+              "body_text": "Hello",
+              "status": "DRAFT_STATUS_PENDING_REVIEW",
+              "revision": "3",
+              "snapshot_hash": "snap_2",
+              "created_at": "2026-12-30T10:00:00Z",
+              "updated_at": "2026-12-30T10:00:00Z",
+              "attachments": [
+                {
+                  "id": "att_1",
+                  "filename": "plan.pdf",
+                  "media_type": "application/pdf",
+                  "size_bytes": "1200",
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ]
+            }
+          },
+          {
+            "op": "get",
+            "caller": "gil"
+          },
+          {
+            "op": "download_link",
+            "caller": "gil",
+            "attachment_id": "att_1",
+            "stored_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "op": "update",
+            "caller": "gil",
+            "request": {
+              "expected_revision": "3",
+              "sender_identity_id": "snd_1",
+              "to": [
+                {
+                  "address": "kim@example.org"
+                }
+              ],
+              "cc": [
+                {
+                  "address": "lee@example.org"
+                }
+              ],
+              "bcc": [
+                {
+                  "address": "max@example.org"
+                }
+              ],
+              "subject": "Plans",
+              "body_text": "Hello again"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "upload_intent",
+            "caller": "gil",
+            "attachment_id": "att_9",
+            "request": {
+              "expected_revision": "3",
+              "filename": "plan.pdf",
+              "media_type": "application/pdf",
+              "size_bytes": "1200",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "delete_attachment",
+            "caller": "gil",
+            "attachment_id": "att_1",
+            "request": {
+              "expected_revision": "3"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "request_review",
+            "caller": "gil",
+            "request": {
+              "expected_revision": "3",
+              "expected_snapshot_hash": "snap_2"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "delete",
+            "caller": "gil",
+            "request": {
+              "expected_revision": "3"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "get",
+            "caller": "hal",
+            "error": "not_found"
+          },
+          {
+            "op": "download_link",
+            "caller": "hal",
+            "attachment_id": "att_1",
+            "error": "not_found"
+          },
+          {
+            "op": "update",
+            "caller": "hal",
+            "request": {
+              "expected_revision": "3",
+              "sender_identity_id": "snd_1",
+              "to": [
+                {
+                  "address": "kim@example.org"
+                }
+              ],
+              "cc": [
+                {
+                  "address": "lee@example.org"
+                }
+              ],
+              "bcc": [
+                {
+                  "address": "max@example.org"
+                }
+              ],
+              "subject": "Plans",
+              "body_text": "Hello again"
+            },
+            "error": "not_found"
+          },
+          {
+            "op": "submit",
+            "caller": "hal",
+            "request": {
+              "expected_revision": "3",
+              "expected_snapshot_hash": "snap_2",
+              "confirm": true,
+              "idempotency_key": "key_hal"
+            },
+            "error": "not_found"
+          },
+          {
+            "op": "get",
+            "caller": "eve",
+            "error": "not_found"
+          },
+          {
+            "op": "download_link",
+            "caller": "eve",
+            "attachment_id": "att_1",
+            "error": "not_found"
+          },
+          {
+            "op": "submit",
+            "caller": "gil",
+            "request": {
+              "expected_revision": "3",
+              "expected_snapshot_hash": "snap_2",
+              "confirm": true,
+              "idempotency_key": "key_gil"
+            },
+            "submission": {
+              "id": "sub_1",
+              "mailbox_id": "mbx_dev",
+              "draft_id": "drf_1",
+              "sender_identity_id": "snd_1",
+              "submitted_by": {
+                "kind": "user",
+                "subject": "sub_gil",
+                "issuer": "https://id.example.com"
+              },
+              "snapshot_hash": "snap_2",
+              "recipient_count": 3,
+              "recipients": [
+                {
+                  "address": "kim@example.org",
+                  "header_kind": "RECIPIENT_HEADER_KIND_TO",
+                  "state": "SUBMISSION_RECIPIENT_STATE_QUEUED",
+                  "updated_at": "2026-12-30T10:00:00Z"
+                },
+                {
+                  "address": "lee@example.org",
+                  "header_kind": "RECIPIENT_HEADER_KIND_CC",
+                  "state": "SUBMISSION_RECIPIENT_STATE_QUEUED",
+                  "updated_at": "2026-12-30T10:00:00Z"
+                },
+                {
+                  "address": "max@example.org",
+                  "header_kind": "RECIPIENT_HEADER_KIND_BCC",
+                  "state": "SUBMISSION_RECIPIENT_STATE_QUEUED",
+                  "updated_at": "2026-12-30T10:00:00Z"
+                }
+              ],
+              "state": "SUBMISSION_STATE_QUEUED",
+              "revision": "1",
+              "created_at": "2026-12-30T10:00:00Z",
+              "updated_at": "2026-12-30T10:00:00Z",
+              "approved_by": {
+                "kind": "user",
+                "subject": "sub_gil",
+                "issuer": "https://id.example.com"
+              }
+            },
+            "draft": {
+              "id": "drf_1",
+              "mailbox_id": "mbx_dev",
+              "author": {
+                "id": "agt_dev",
+                "kind": "agent"
+              },
+              "sender_identity_id": "snd_1",
+              "from": {
+                "address": "team@example.com",
+                "display_name": "Team"
+              },
+              "reply_to": [
+                {
+                  "address": "help@example.com"
+                }
+              ],
+              "to": [
+                {
+                  "address": "kim@example.org"
+                }
+              ],
+              "cc": [
+                {
+                  "address": "lee@example.org"
+                }
+              ],
+              "bcc": [
+                {
+                  "address": "max@example.org"
+                }
+              ],
+              "subject": "Plans",
+              "body_text": "Hello",
+              "status": "DRAFT_STATUS_SUBMITTED",
+              "revision": "4",
+              "snapshot_hash": "snap_2",
+              "created_at": "2026-12-30T10:00:00Z",
+              "updated_at": "2026-12-30T10:00:00Z",
+              "attachments": [
+                {
+                  "id": "att_1",
+                  "filename": "plan.pdf",
+                  "media_type": "application/pdf",
+                  "size_bytes": "1200",
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ]
+            }
+          },
+          {
+            "op": "download_link",
+            "caller": "gil",
+            "attachment_id": "att_1",
+            "stored_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "op": "download_link",
+            "caller": "hal",
+            "attachment_id": "att_1",
+            "error": "not_found"
+          },
+          {
+            "op": "revoke",
+            "caller": "gil",
+            "right": "approve"
+          },
+          {
+            "op": "download_link",
+            "caller": "gil",
+            "attachment_id": "att_1",
+            "error": "not_found"
+          },
+          {
+            "op": "submit",
+            "caller": "gil",
+            "request": {
+              "expected_revision": "4",
+              "expected_snapshot_hash": "snap_2",
+              "confirm": true,
+              "idempotency_key": "key_gil"
+            },
+            "error": "not_found"
+          }
+        ]
+      },
+      {
+        "id": "finalize-caller",
+        "title": "Only the caller of the intent finalizes it, also when repeating the call",
+        "draft": {
+          "id": "drf_1",
+          "mailbox_id": "mbx_dev",
+          "author": {
+            "id": "agt_dev",
+            "kind": "agent"
+          },
+          "sender_identity_id": "snd_1",
+          "from": {
+            "address": "team@example.com",
+            "display_name": "Team"
+          },
+          "reply_to": [
+            {
+              "address": "help@example.com"
+            }
+          ],
+          "to": [
+            {
+              "address": "kim@example.org"
+            }
+          ],
+          "cc": [
+            {
+              "address": "lee@example.org"
+            }
+          ],
+          "bcc": [
+            {
+              "address": "max@example.org"
+            }
+          ],
+          "subject": "Plans",
+          "body_text": "Hello",
+          "status": "DRAFT_STATUS_EDITING",
+          "revision": "1",
+          "snapshot_hash": "snap_1",
+          "created_at": "2026-12-30T10:00:00Z",
+          "updated_at": "2026-12-30T10:00:00Z"
+        },
+        "steps": [
+          {
+            "op": "upload_intent",
+            "caller": "ann",
+            "attachment_id": "att_1",
+            "request": {
+              "expected_revision": "1",
+              "filename": "plan.pdf",
+              "media_type": "application/pdf",
+              "size_bytes": "1200",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          },
+          {
+            "op": "put",
+            "attachment_id": "att_1",
+            "size_bytes": "1200",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "op": "finalize",
+            "caller": "dev",
+            "attachment_id": "att_1",
+            "request": {
+              "expected_revision": "1"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "finalize",
+            "caller": "ben",
+            "attachment_id": "att_1",
+            "request": {
+              "expected_revision": "1"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "finalize",
+            "caller": "gil",
+            "attachment_id": "att_1",
+            "request": {
+              "expected_revision": "1"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "finalize",
+            "caller": "hal",
+            "attachment_id": "att_1",
+            "request": {
+              "expected_revision": "1"
+            },
+            "error": "not_found"
+          },
+          {
+            "op": "finalize",
+            "caller": "ann",
+            "attachment_id": "att_2",
+            "request": {
+              "expected_revision": "1"
+            },
+            "error": "not_found"
+          },
+          {
+            "op": "finalize",
+            "caller": "ann",
+            "attachment_id": "att_1",
+            "request": {
+              "expected_revision": "1"
+            },
+            "draft": {
+              "id": "drf_1",
+              "mailbox_id": "mbx_dev",
+              "author": {
+                "id": "agt_dev",
+                "kind": "agent"
+              },
+              "sender_identity_id": "snd_1",
+              "from": {
+                "address": "team@example.com",
+                "display_name": "Team"
+              },
+              "reply_to": [
+                {
+                  "address": "help@example.com"
+                }
+              ],
+              "to": [
+                {
+                  "address": "kim@example.org"
+                }
+              ],
+              "cc": [
+                {
+                  "address": "lee@example.org"
+                }
+              ],
+              "bcc": [
+                {
+                  "address": "max@example.org"
+                }
+              ],
+              "subject": "Plans",
+              "body_text": "Hello",
+              "status": "DRAFT_STATUS_EDITING",
+              "revision": "2",
+              "snapshot_hash": "snap_2",
+              "created_at": "2026-12-30T10:00:00Z",
+              "updated_at": "2026-12-30T10:00:00Z",
+              "attachments": [
+                {
+                  "id": "att_1",
+                  "filename": "plan.pdf",
+                  "media_type": "application/pdf",
+                  "size_bytes": "1200",
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ]
+            }
+          },
+          {
+            "op": "finalize",
+            "caller": "ben",
+            "attachment_id": "att_1",
+            "request": {
+              "expected_revision": "1"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "finalize",
+            "caller": "dev",
+            "attachment_id": "att_1",
+            "request": {
+              "expected_revision": "1"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "finalize",
+            "caller": "ann",
+            "attachment_id": "att_1",
+            "request": {
+              "expected_revision": "1"
+            }
+          },
+          {
+            "op": "upload_intent",
+            "caller": "dev",
+            "attachment_id": "att_3",
+            "request": {
+              "expected_revision": "2",
+              "filename": "plan.pdf",
+              "media_type": "application/pdf",
+              "size_bytes": "1200",
+              "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            }
+          },
+          {
+            "op": "put",
+            "attachment_id": "att_3",
+            "size_bytes": "1200",
+            "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "op": "finalize",
+            "caller": "ann",
+            "attachment_id": "att_3",
+            "request": {
+              "expected_revision": "2"
+            },
+            "error": "permission_denied"
+          },
+          {
+            "op": "finalize",
+            "caller": "dev",
+            "attachment_id": "att_3",
+            "request": {
+              "expected_revision": "2"
+            },
+            "draft": {
+              "id": "drf_1",
+              "mailbox_id": "mbx_dev",
+              "author": {
+                "id": "agt_dev",
+                "kind": "agent"
+              },
+              "sender_identity_id": "snd_1",
+              "from": {
+                "address": "team@example.com",
+                "display_name": "Team"
+              },
+              "reply_to": [
+                {
+                  "address": "help@example.com"
+                }
+              ],
+              "to": [
+                {
+                  "address": "kim@example.org"
+                }
+              ],
+              "cc": [
+                {
+                  "address": "lee@example.org"
+                }
+              ],
+              "bcc": [
+                {
+                  "address": "max@example.org"
+                }
+              ],
+              "subject": "Plans",
+              "body_text": "Hello",
+              "status": "DRAFT_STATUS_EDITING",
+              "revision": "3",
+              "snapshot_hash": "snap_3",
+              "created_at": "2026-12-30T10:00:00Z",
+              "updated_at": "2026-12-30T10:00:00Z",
+              "attachments": [
+                {
+                  "id": "att_1",
+                  "filename": "plan.pdf",
+                  "media_type": "application/pdf",
+                  "size_bytes": "1200",
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                },
+                {
+                  "id": "att_3",
+                  "filename": "plan.pdf",
+                  "media_type": "application/pdf",
+                  "size_bytes": "1200",
+                  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                }
+              ]
+            }
+          },
+          {
+            "op": "revoke",
+            "caller": "ann",
+            "right": "draft"
+          },
+          {
+            "op": "finalize",
+            "caller": "ann",
+            "attachment_id": "att_1",
+            "request": {
+              "expected_revision": "1"
+            },
+            "error": "permission_denied"
+          }
+        ]
+      },
+      {
+        "id": "delete",
+        "title": "A deleted draft is gone",
+        "draft": {
+          "id": "drf_1",
+          "mailbox_id": "mbx_dev",
+          "author": {
+            "id": "agt_dev",
+            "kind": "agent"
+          },
+          "sender_identity_id": "snd_1",
+          "from": {
+            "address": "team@example.com",
+            "display_name": "Team"
+          },
+          "reply_to": [
+            {
+              "address": "help@example.com"
+            }
+          ],
+          "to": [
+            {
+              "address": "kim@example.org"
+            }
+          ],
+          "cc": [
+            {
+              "address": "lee@example.org"
+            }
+          ],
+          "bcc": [
+            {
+              "address": "max@example.org"
+            }
+          ],
+          "subject": "Plans",
+          "body_text": "Hello",
+          "status": "DRAFT_STATUS_EDITING",
+          "revision": "1",
+          "snapshot_hash": "snap_1",
+          "created_at": "2026-12-30T10:00:00Z",
+          "updated_at": "2026-12-30T10:00:00Z"
+        },
+        "steps": [
+          {
+            "op": "delete",
+            "caller": "dev",
+            "request": {
+              "expected_revision": "2"
+            },
+            "error": "revision_conflict"
+          },
+          {
+            "op": "delete",
+            "caller": "ann",
+            "request": {
+              "expected_revision": "1"
+            }
+          },
+          {
+            "op": "get",
+            "caller": "dev",
+            "error": "not_found"
+          },
+          {
+            "op": "update",
+            "caller": "dev",
+            "request": {
+              "expected_revision": "1",
+              "sender_identity_id": "snd_1",
+              "to": [
+                {
+                  "address": "kim@example.org"
+                }
+              ],
+              "cc": [
+                {
+                  "address": "lee@example.org"
+                }
+              ],
+              "bcc": [
+                {
+                  "address": "max@example.org"
+                }
+              ],
+              "subject": "Plans",
+              "body_text": "Hello again"
+            },
+            "error": "not_found"
           }
         ]
       }

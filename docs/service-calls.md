@@ -552,6 +552,17 @@ Uplink isn't running yet, so its routes are here and not in the counts of
   something of it. An agent gets only the mailbox that it is assigned to, only with a direct
   grant, and only while a fresh Hive directory says `ACTIVE`; bundles, teams, roles and
   wildcards don't count for it.
+- **Seeing a draft isn't changing it.** Drafts, their events and the links of their
+  finalized files need the right to read the mailbox, and `draft` or `approve_send`. Changing
+  one needs `draft`.
+- **What an agent wrote needs approval.** An agent changes only drafts that it created, and
+  such a draft needs review and `approve_send` also after a user edited it. An author of an
+  unknown kind counts as an agent. Only users submit; a session proves which user calls, not
+  that a person is there.
+- **Writers can look up their senders.** `GET /v1/sender-identities?mailbox_id=` works without
+  `uplink:provider:manage` for a caller who may read that mailbox and draft or send in it. It
+  lists only the verified and enabled identities of that mailbox. The full list and every
+  change stay with `uplink:provider:manage`.
 - **A mailbox can't be opened by editing it.** `mailbox_class` and `assigned_agent_id` never
   change, `sensitive` never goes back to `false`, and an address can't be taken from another
   mailbox.
@@ -565,7 +576,8 @@ Uplink isn't running yet, so its routes are here and not in the counts of
   `body_blocks` with `http`, `https` and `mailto` links only.
 - **Deliveries don't know of each other.** `bcc` is only in the mailbox that sent the message.
 - **Files go straight to and from storage.** `finalize` checks the stored bytes and pins that
-  version, so a later `PUT` changes nothing. Clients call `upload_url` over `https` with
+  version, so a later `PUT` changes nothing. Only the caller of the upload intent can
+  finalize it, also when repeating the call. Clients call `upload_url` over `https` with
   `credentials: 'omit'`, and the bucket's CORS rules allow `PUT` and `required_headers` from
   `*`, because desktop and Android shells have local origins.
 - **What was reviewed is what is sent.** `submit` takes the revision, the `snapshot_hash`,

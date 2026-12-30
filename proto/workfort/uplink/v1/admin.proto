@@ -122,7 +122,10 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplink
 //   uplink:policy:read               ordinary
 //   uplink:policy:admin              P
 //   uplink:provider:manage           P     connections, domains, sender
-//                                          identities, suppressions, Fort quota
+//                                          identities, suppressions, Fort quota;
+//                                          those who write mail can look up the
+//                                          senders of their mailbox without it
+//                                          (ListSenderIdentitiesRequest)
 //   uplink:mailbox:manage            P     scope mailbox; configuration only
 //   uplink:mailbox:read              ordinary, scope mailbox
 //   uplink:mailbox:read_sensitive    P, E  scope mailbox; people only
@@ -159,6 +162,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplink
 //     links, submissions and events. uplink:mailbox:draft, send or approve_send
 //     alone opens nothing.
 //   - Everywhere else, writing and sending need the right to read too.
+//   - Drafts: seeing one needs the right to read, and uplink:mailbox:draft or
+//     uplink:mailbox:approve_send; changing one needs uplink:mailbox:draft. An
+//     agent changes only drafts that it created (mail.proto).
 //   - Fail closed. A stale or missing directory denies every agent, and every
 //     person whose grant comes from a team. A bundle past its max_age gives no
 //     privileged permission. Ordinary bundle grants outlive max_age, so they are
@@ -443,7 +449,8 @@ message VerifyDomainRequest {
 }
 
 // ---------------------------------------------------------------------------
-// Sender identities and suppressions (uplink:provider:manage).
+// Sender identities and suppressions (uplink:provider:manage, except for the
+// lookup in ListSenderIdentitiesRequest).
 
 // SenderIdentity is an address that a mailbox may send from.
 message SenderIdentity {
@@ -463,8 +470,27 @@ message SenderIdentity {
   int64 revision = 9;
 }
 
+// ListSenderIdentitiesRequest is the query of GET /v1/sender-identities.
+//
+// With uplink:provider:manage it lists every identity, also those that can't be
+// used now.
+//
+// Without it, it is the lookup for choosing a draft's sender in one mailbox:
+//   - mailbox_id is required; without it the answer is permission_denied.
+//   - The caller needs the right to read that mailbox (read_sensitive for a
+//     sensitive one), and uplink:mailbox:draft or uplink:mailbox:send for it. An
+//     agent needs what it needs to draft there: the assignment, direct grants and
+//     a fresh ACTIVE. Otherwise the answer is not_found, the same as for a mailbox
+//     that doesn't exist. uplink:mailbox:approve_send doesn't count: a reviewer
+//     sees the resolved sender in the draft.
+//   - It lists only identities of that mailbox that are verified and enabled now.
+//     The others are left out before the pages are made, so no page, count or token
+//     shows that there are more.
+//
+// The rights are checked again for each page. A page_token is bound to the caller
+// and the mailbox_id, as everywhere, and also to which of the two lists it is of.
 message ListSenderIdentitiesRequest {
-  // Only of this mailbox. Empty: all.
+  // Only of this mailbox. Empty: all, only with uplink:provider:manage.
   string mailbox_id = 1;
   int32 page_size = 2;
   string page_token = 3;

@@ -1133,9 +1133,11 @@ func (x *AttachmentRef) GetRemoved() bool {
 // a download with a safe type, never inline. Clients open the link without
 // credentials of the Fort.
 //
-// For a draft it is there for whoever may read the draft, so that a person can
-// look at the files of a PENDING_REVIEW draft before approving it. Only a
-// finalized attachment has one; for any other the answer is not_found.
+// For a draft it is there for whoever may see the draft ("Who may do what with a
+// draft"), so that a reviewer who can't edit can look at the files of a
+// PENDING_REVIEW draft before approving it. The right to read the mailbox isn't
+// enough. Only a finalized attachment has one; for any other the answer is
+// not_found.
 type AttachmentDownloadLink struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// https only.
@@ -1909,7 +1911,9 @@ type Draft struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	Id        string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	MailboxId string                 `protobuf:"bytes,2,opt,name=mailbox_id,json=mailboxId,proto3" json:"mailbox_id,omitempty"`
-	// Who created it. Says who it was, and grants nothing.
+	// Who created it. Never changes, also when others edit the draft. Grants
+	// nothing, but limits what agents may change and says whether the draft needs
+	// approval ("Who may do what with a draft").
 	Author           *v1.ActorRef `protobuf:"bytes,3,opt,name=author,proto3" json:"author,omitempty"`
 	SenderIdentityId string       `protobuf:"bytes,4,opt,name=sender_identity_id,json=senderIdentityId,proto3" json:"sender_identity_id,omitempty"`
 	// The sender as it would be sent now, resolved from the identity. Reviewers
@@ -2770,10 +2774,13 @@ func (x *RequestDraftReviewRequest) GetExpectedSnapshotHash() string {
 
 // SubmitDraftRequest sends a draft.
 //
-// Only a person can: with uplink:mailbox:send, and also uplink:mailbox:approve_send
-// when the draft's author is an agent, which must then be PENDING_REVIEW. confirm
-// and the hash prove neither authority nor that a person is there; the caller's
-// sign-in does.
+// Only a caller of kind "user" can, who may see the draft and has
+// uplink:mailbox:send. Unless author.kind is "user", the draft must also be
+// PENDING_REVIEW and the caller needs uplink:mailbox:approve_send.
+//
+// The caller's authenticated session proves which user calls, not that a person is
+// there. confirm and the hash prove neither: they only say what the client was
+// told to send. No field of a submission is evidence that a person was present.
 //
 // The first check that fails decides the answer:
 //  1. The caller's rights now, also for a repeat: permission_denied or not_found.
@@ -2784,7 +2791,8 @@ func (x *RequestDraftReviewRequest) GetExpectedSnapshotHash() string {
 //  4. The draft is SUBMITTED: state_conflict, whatever the key. A second key
 //     never sends it a second time.
 //  5. expected_revision (revision_conflict), then expected_snapshot_hash
-//     (snapshot_conflict), then the review of an agent's draft (state_conflict).
+//     (snapshot_conflict), then the review, unless a user created the
+//     draft (state_conflict).
 //  6. Sender verified and enabled, limits and allowed recipients.
 //
 // Then, in one transaction, the draft becomes SUBMITTED, its recipients are
@@ -2796,7 +2804,7 @@ type SubmitDraftRequest struct {
 	ExpectedRevision int64 `protobuf:"varint,1,opt,name=expected_revision,json=expectedRevision,proto3" json:"expected_revision,omitempty"`
 	// Required.
 	ExpectedSnapshotHash string `protobuf:"bytes,2,opt,name=expected_snapshot_hash,json=expectedSnapshotHash,proto3" json:"expected_snapshot_hash,omitempty"`
-	// Required to be true: a person has agreed to send exactly this.
+	// Required to be true: the client says that its user chose to send exactly this.
 	Confirm bool `protobuf:"varint,3,opt,name=confirm,proto3" json:"confirm,omitempty"`
 	// Required. 1 to 255 bytes. Belongs to the caller and the draft.
 	IdempotencyKey string `protobuf:"bytes,4,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
@@ -2951,7 +2959,7 @@ type Submission struct {
 	DraftId          string                 `protobuf:"bytes,3,opt,name=draft_id,json=draftId,proto3" json:"draft_id,omitempty"`
 	SenderIdentityId string                 `protobuf:"bytes,4,opt,name=sender_identity_id,json=senderIdentityId,proto3" json:"sender_identity_id,omitempty"`
 	SubmittedBy      *v1.ActorRef           `protobuf:"bytes,5,opt,name=submitted_by,json=submittedBy,proto3" json:"submitted_by,omitempty"`
-	// Who approved an agent's draft. Absent for a person's own.
+	// Who approved the draft. Absent only when a user created it.
 	ApprovedBy *v1.ActorRef `protobuf:"bytes,6,opt,name=approved_by,json=approvedBy,proto3" json:"approved_by,omitempty"`
 	// Of the draft, as it was submitted.
 	SnapshotHash string `protobuf:"bytes,7,opt,name=snapshot_hash,json=snapshotHash,proto3" json:"snapshot_hash,omitempty"`
