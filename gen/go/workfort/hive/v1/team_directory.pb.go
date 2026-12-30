@@ -44,9 +44,21 @@ type TeamDirectory struct {
 	// Number of teams, so an empty directory differs from a broken answer.
 	// When present, readers check that it matches the number of teams. Not
 	// required by readers until Hive announces that it sends it.
-	TeamCount     *int32 `protobuf:"varint,3,opt,name=team_count,json=teamCount,proto3,oneof" json:"team_count,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	TeamCount *int32 `protobuf:"varint,3,opt,name=team_count,json=teamCount,proto3,oneof" json:"team_count,omitempty"`
+	// Fields 4 to 6 are all there or all missing, as from an older Hive. A reader
+	// that needs them fails closed when one is missing or empty. A change of any of
+	// them changes the etag, which itself says nothing about order.
+	//
+	// Opaque ID of the database that the history belongs to: 128 random bits as
+	// hex. Compare for equality only.
+	DirectoryEpoch *string `protobuf:"bytes,4,opt,name=directory_epoch,json=directoryEpoch,proto3,oneof" json:"directory_epoch,omitempty"`
+	// Number of the last team ever created, deleted ones included. 0 is valid: no
+	// team was ever created. A JSON string in ProtoJSON.
+	TeamCreationWatermark *uint64 `protobuf:"varint,5,opt,name=team_creation_watermark,json=teamCreationWatermark,proto3,oneof" json:"team_creation_watermark,omitempty"`
+	// H of team_creation_watermark.
+	TeamCreationDigest *string `protobuf:"bytes,6,opt,name=team_creation_digest,json=teamCreationDigest,proto3,oneof" json:"team_creation_digest,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *TeamDirectory) Reset() {
@@ -100,6 +112,118 @@ func (x *TeamDirectory) GetTeamCount() int32 {
 	return 0
 }
 
+func (x *TeamDirectory) GetDirectoryEpoch() string {
+	if x != nil && x.DirectoryEpoch != nil {
+		return *x.DirectoryEpoch
+	}
+	return ""
+}
+
+func (x *TeamDirectory) GetTeamCreationWatermark() uint64 {
+	if x != nil && x.TeamCreationWatermark != nil {
+		return *x.TeamCreationWatermark
+	}
+	return 0
+}
+
+func (x *TeamDirectory) GetTeamCreationDigest() string {
+	if x != nil && x.TeamCreationDigest != nil {
+		return *x.TeamCreationDigest
+	}
+	return ""
+}
+
+// TeamCreationCheckpoint is the body of
+// GET /v1/directory/teams/history-checkpoint?seq=<k>: the history digest at one
+// number, also when that team was deleted. All fields come from one snapshot of
+// the database (REPEATABLE READ), so a reader can match them with a
+// TeamDirectory that it read before.
+//
+// 400 when seq is missing or not a number, 404 when it is higher than the
+// watermark, and 503 while Hive still numbers its teams. An older Hive also
+// answers 404.
+type TeamCreationCheckpoint struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// As in TeamDirectory. An answer with an empty epoch or digest proves nothing.
+	DirectoryEpoch string `protobuf:"bytes,1,opt,name=directory_epoch,json=directoryEpoch,proto3" json:"directory_epoch,omitempty"`
+	// As in TeamDirectory. A JSON string in ProtoJSON, and left out when 0: here a
+	// missing number is 0, because the digests are always there.
+	TeamCreationWatermark uint64 `protobuf:"varint,2,opt,name=team_creation_watermark,json=teamCreationWatermark,proto3" json:"team_creation_watermark,omitempty"`
+	// The number asked for. Left out when 0, as above.
+	Seq uint64 `protobuf:"varint,3,opt,name=seq,proto3" json:"seq,omitempty"`
+	// H of seq. For 0 it is H_0.
+	HistoryDigest string `protobuf:"bytes,4,opt,name=history_digest,json=historyDigest,proto3" json:"history_digest,omitempty"`
+	// H of team_creation_watermark, as in TeamDirectory.
+	TeamCreationDigest string `protobuf:"bytes,5,opt,name=team_creation_digest,json=teamCreationDigest,proto3" json:"team_creation_digest,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *TeamCreationCheckpoint) Reset() {
+	*x = TeamCreationCheckpoint{}
+	mi := &file_workfort_hive_v1_team_directory_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TeamCreationCheckpoint) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TeamCreationCheckpoint) ProtoMessage() {}
+
+func (x *TeamCreationCheckpoint) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_hive_v1_team_directory_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TeamCreationCheckpoint.ProtoReflect.Descriptor instead.
+func (*TeamCreationCheckpoint) Descriptor() ([]byte, []int) {
+	return file_workfort_hive_v1_team_directory_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *TeamCreationCheckpoint) GetDirectoryEpoch() string {
+	if x != nil {
+		return x.DirectoryEpoch
+	}
+	return ""
+}
+
+func (x *TeamCreationCheckpoint) GetTeamCreationWatermark() uint64 {
+	if x != nil {
+		return x.TeamCreationWatermark
+	}
+	return 0
+}
+
+func (x *TeamCreationCheckpoint) GetSeq() uint64 {
+	if x != nil {
+		return x.Seq
+	}
+	return 0
+}
+
+func (x *TeamCreationCheckpoint) GetHistoryDigest() string {
+	if x != nil {
+		return x.HistoryDigest
+	}
+	return ""
+}
+
+func (x *TeamCreationCheckpoint) GetTeamCreationDigest() string {
+	if x != nil {
+		return x.TeamCreationDigest
+	}
+	return ""
+}
+
 // DirectoryTeam is one live team of the directory.
 type DirectoryTeam struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -117,14 +241,20 @@ type DirectoryTeam struct {
 	// Projects the team owns; each project has exactly one owning team. Left out
 	// of ProtoJSON when empty. A Hive that doesn't send projects yet looks the
 	// same, so readers must take a missing list as "owns no projects".
-	Projects      []*DirectoryProject `protobuf:"bytes,6,rep,name=projects,proto3" json:"projects,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Projects []*DirectoryProject `protobuf:"bytes,6,rep,name=projects,proto3" json:"projects,omitempty"`
+	// Number of this team in the creation history, from 1 up to
+	// TeamDirectory.team_creation_watermark. Never changes. 0 or missing proves
+	// nothing. A JSON string in ProtoJSON.
+	CreatedSeq uint64 `protobuf:"varint,7,opt,name=created_seq,json=createdSeq,proto3" json:"created_seq,omitempty"`
+	// H of created_seq. Never changes.
+	CreationHistoryDigest string `protobuf:"bytes,8,opt,name=creation_history_digest,json=creationHistoryDigest,proto3" json:"creation_history_digest,omitempty"`
+	unknownFields         protoimpl.UnknownFields
+	sizeCache             protoimpl.SizeCache
 }
 
 func (x *DirectoryTeam) Reset() {
 	*x = DirectoryTeam{}
-	mi := &file_workfort_hive_v1_team_directory_proto_msgTypes[1]
+	mi := &file_workfort_hive_v1_team_directory_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -136,7 +266,7 @@ func (x *DirectoryTeam) String() string {
 func (*DirectoryTeam) ProtoMessage() {}
 
 func (x *DirectoryTeam) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_team_directory_proto_msgTypes[1]
+	mi := &file_workfort_hive_v1_team_directory_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -149,7 +279,7 @@ func (x *DirectoryTeam) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DirectoryTeam.ProtoReflect.Descriptor instead.
 func (*DirectoryTeam) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_team_directory_proto_rawDescGZIP(), []int{1}
+	return file_workfort_hive_v1_team_directory_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *DirectoryTeam) GetId() string {
@@ -194,6 +324,20 @@ func (x *DirectoryTeam) GetProjects() []*DirectoryProject {
 	return nil
 }
 
+func (x *DirectoryTeam) GetCreatedSeq() uint64 {
+	if x != nil {
+		return x.CreatedSeq
+	}
+	return 0
+}
+
+func (x *DirectoryTeam) GetCreationHistoryDigest() string {
+	if x != nil {
+		return x.CreationHistoryDigest
+	}
+	return ""
+}
+
 // DirectoryProject is one project owned by a team.
 type DirectoryProject struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -225,7 +369,7 @@ type DirectoryProject struct {
 
 func (x *DirectoryProject) Reset() {
 	*x = DirectoryProject{}
-	mi := &file_workfort_hive_v1_team_directory_proto_msgTypes[2]
+	mi := &file_workfort_hive_v1_team_directory_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -237,7 +381,7 @@ func (x *DirectoryProject) String() string {
 func (*DirectoryProject) ProtoMessage() {}
 
 func (x *DirectoryProject) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_team_directory_proto_msgTypes[2]
+	mi := &file_workfort_hive_v1_team_directory_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -250,7 +394,7 @@ func (x *DirectoryProject) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DirectoryProject.ProtoReflect.Descriptor instead.
 func (*DirectoryProject) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_team_directory_proto_rawDescGZIP(), []int{2}
+	return file_workfort_hive_v1_team_directory_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *DirectoryProject) GetId() string {
@@ -319,7 +463,7 @@ type DirectoryTeamMember struct {
 
 func (x *DirectoryTeamMember) Reset() {
 	*x = DirectoryTeamMember{}
-	mi := &file_workfort_hive_v1_team_directory_proto_msgTypes[3]
+	mi := &file_workfort_hive_v1_team_directory_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -331,7 +475,7 @@ func (x *DirectoryTeamMember) String() string {
 func (*DirectoryTeamMember) ProtoMessage() {}
 
 func (x *DirectoryTeamMember) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_team_directory_proto_msgTypes[3]
+	mi := &file_workfort_hive_v1_team_directory_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -344,7 +488,7 @@ func (x *DirectoryTeamMember) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DirectoryTeamMember.ProtoReflect.Descriptor instead.
 func (*DirectoryTeamMember) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_team_directory_proto_rawDescGZIP(), []int{3}
+	return file_workfort_hive_v1_team_directory_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *DirectoryTeamMember) GetKind() string {
@@ -386,20 +530,35 @@ var File_workfort_hive_v1_team_directory_proto protoreflect.FileDescriptor
 
 const file_workfort_hive_v1_team_directory_proto_rawDesc = "" +
 	"\n" +
-	"%workfort/hive/v1/team_directory.proto\x12\x10workfort.hive.v1\"\x8d\x01\n" +
+	"%workfort/hive/v1/team_directory.proto\x12\x10workfort.hive.v1\"\xf8\x02\n" +
 	"\rTeamDirectory\x12\x12\n" +
 	"\x04etag\x18\x01 \x01(\tR\x04etag\x125\n" +
 	"\x05teams\x18\x02 \x03(\v2\x1f.workfort.hive.v1.DirectoryTeamR\x05teams\x12\"\n" +
 	"\n" +
-	"team_count\x18\x03 \x01(\x05H\x00R\tteamCount\x88\x01\x01B\r\n" +
-	"\v_team_count\"\x99\x02\n" +
+	"team_count\x18\x03 \x01(\x05H\x00R\tteamCount\x88\x01\x01\x12,\n" +
+	"\x0fdirectory_epoch\x18\x04 \x01(\tH\x01R\x0edirectoryEpoch\x88\x01\x01\x12;\n" +
+	"\x17team_creation_watermark\x18\x05 \x01(\x04H\x02R\x15teamCreationWatermark\x88\x01\x01\x125\n" +
+	"\x14team_creation_digest\x18\x06 \x01(\tH\x03R\x12teamCreationDigest\x88\x01\x01B\r\n" +
+	"\v_team_countB\x12\n" +
+	"\x10_directory_epochB\x1a\n" +
+	"\x18_team_creation_watermarkB\x17\n" +
+	"\x15_team_creation_digest\"\xe4\x01\n" +
+	"\x16TeamCreationCheckpoint\x12'\n" +
+	"\x0fdirectory_epoch\x18\x01 \x01(\tR\x0edirectoryEpoch\x126\n" +
+	"\x17team_creation_watermark\x18\x02 \x01(\x04R\x15teamCreationWatermark\x12\x10\n" +
+	"\x03seq\x18\x03 \x01(\x04R\x03seq\x12%\n" +
+	"\x0ehistory_digest\x18\x04 \x01(\tR\rhistoryDigest\x120\n" +
+	"\x14team_creation_digest\x18\x05 \x01(\tR\x12teamCreationDigest\"\xf2\x02\n" +
 	"\rDirectoryTeam\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04slug\x18\x02 \x01(\tR\x04slug\x12!\n" +
 	"\fdisplay_name\x18\x03 \x01(\tR\vdisplayName\x12,\n" +
 	"\x0fsharkfin_handle\x18\x04 \x01(\tH\x00R\x0esharkfinHandle\x88\x01\x01\x12?\n" +
 	"\amembers\x18\x05 \x03(\v2%.workfort.hive.v1.DirectoryTeamMemberR\amembers\x12>\n" +
-	"\bprojects\x18\x06 \x03(\v2\".workfort.hive.v1.DirectoryProjectR\bprojectsB\x12\n" +
+	"\bprojects\x18\x06 \x03(\v2\".workfort.hive.v1.DirectoryProjectR\bprojects\x12\x1f\n" +
+	"\vcreated_seq\x18\a \x01(\x04R\n" +
+	"createdSeq\x126\n" +
+	"\x17creation_history_digest\x18\b \x01(\tR\x15creationHistoryDigestB\x12\n" +
 	"\x10_sharkfin_handle\"\xd9\x01\n" +
 	"\x10DirectoryProject\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
@@ -427,17 +586,18 @@ func file_workfort_hive_v1_team_directory_proto_rawDescGZIP() []byte {
 	return file_workfort_hive_v1_team_directory_proto_rawDescData
 }
 
-var file_workfort_hive_v1_team_directory_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_workfort_hive_v1_team_directory_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_workfort_hive_v1_team_directory_proto_goTypes = []any{
-	(*TeamDirectory)(nil),       // 0: workfort.hive.v1.TeamDirectory
-	(*DirectoryTeam)(nil),       // 1: workfort.hive.v1.DirectoryTeam
-	(*DirectoryProject)(nil),    // 2: workfort.hive.v1.DirectoryProject
-	(*DirectoryTeamMember)(nil), // 3: workfort.hive.v1.DirectoryTeamMember
+	(*TeamDirectory)(nil),          // 0: workfort.hive.v1.TeamDirectory
+	(*TeamCreationCheckpoint)(nil), // 1: workfort.hive.v1.TeamCreationCheckpoint
+	(*DirectoryTeam)(nil),          // 2: workfort.hive.v1.DirectoryTeam
+	(*DirectoryProject)(nil),       // 3: workfort.hive.v1.DirectoryProject
+	(*DirectoryTeamMember)(nil),    // 4: workfort.hive.v1.DirectoryTeamMember
 }
 var file_workfort_hive_v1_team_directory_proto_depIdxs = []int32{
-	1, // 0: workfort.hive.v1.TeamDirectory.teams:type_name -> workfort.hive.v1.DirectoryTeam
-	3, // 1: workfort.hive.v1.DirectoryTeam.members:type_name -> workfort.hive.v1.DirectoryTeamMember
-	2, // 2: workfort.hive.v1.DirectoryTeam.projects:type_name -> workfort.hive.v1.DirectoryProject
+	2, // 0: workfort.hive.v1.TeamDirectory.teams:type_name -> workfort.hive.v1.DirectoryTeam
+	4, // 1: workfort.hive.v1.DirectoryTeam.members:type_name -> workfort.hive.v1.DirectoryTeamMember
+	3, // 2: workfort.hive.v1.DirectoryTeam.projects:type_name -> workfort.hive.v1.DirectoryProject
 	3, // [3:3] is the sub-list for method output_type
 	3, // [3:3] is the sub-list for method input_type
 	3, // [3:3] is the sub-list for extension type_name
@@ -451,15 +611,15 @@ func file_workfort_hive_v1_team_directory_proto_init() {
 		return
 	}
 	file_workfort_hive_v1_team_directory_proto_msgTypes[0].OneofWrappers = []any{}
-	file_workfort_hive_v1_team_directory_proto_msgTypes[1].OneofWrappers = []any{}
 	file_workfort_hive_v1_team_directory_proto_msgTypes[2].OneofWrappers = []any{}
+	file_workfort_hive_v1_team_directory_proto_msgTypes[3].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_hive_v1_team_directory_proto_rawDesc), len(file_workfort_hive_v1_team_directory_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   4,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

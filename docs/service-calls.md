@@ -348,6 +348,25 @@ Some hand-written readers would misread the generated form without an error:
   [`runtime_env.proto`](../proto/workfort/hive/v1/runtime_env.proto) and
   [`keeper_settings.proto`](../proto/workfort/hive/v1/keeper_settings.proto).
 
+- **Setup grants for new teams.** An administrator can opt in, per receiver, calling
+  service and operation, to grants that a receiver (Flow, Hive, Sharkfin or Combine)
+  issues for newly created teams. The rules are in
+  [`delegation_opt_in.proto`](../proto/workfort/common/v1/delegation_opt_in.proto),
+  with cases in [`delegation_opt_in_v1.json`](../contract-tests/delegation_opt_in_v1.json):
+  - Hive goes first: it numbers all its teams, deleted ones included, and only then
+    sends `directory_epoch`, `team_creation_watermark`, `team_creation_digest`,
+    `created_seq` and `creation_history_digest`, all at once. With an older Hive, a
+    receiver answers `503` to an opt-in and saves nothing.
+  - Each receiver then adopts it by itself, in any order, and is off until its own
+    policy administrator opts in. Permissions given by hand work as before.
+  - Disabling stops new grants only. Issued grants stay visible and work until they are
+    revoked, one at a time or in bulk, and a revoked grant is never issued again.
+  - A receiver suspends a rule when Hive's history no longer matches the cutoff, and
+    never moves the cutoff by itself. Teams that are created during a check are normal:
+    it reads once more, then answers `503`.
+  - Before it asks Hive anything, a receiver refuses a caller that has no permission,
+    grant or enabled rule for the operation.
+
 ## Inventory
 
 "Typed" means both sides already use the generated type. "Defined" means the type
@@ -394,6 +413,8 @@ exists here and at least one side still uses a hand-written struct.
 | Pylon → Sharkfin | chat senders as ranges (`GET /api/v1/usage/activity`) | `GetSharkfinUsageActivityResponse` (`sharkfin/v1/usage_api.proto`) | Defined; new here |
 | Pylon → Flow | work item activity as ranges (`GET /v1/usage/activity`) | `GetFlowUsageActivityResponse` (`flow/v1/usage_api.proto`) | Defined; new here |
 | Pylon → telemetry receiver | weekly usage report, only after an admin's consent | `TelemetryReport` (`pylon/v1/telemetry.proto`) | Defined; new here |
+| Flow, Combine, Sharkfin → Hive | order in which teams were created (`GET /v1/directory/teams`, `GET /v1/directory/teams/history-checkpoint`), before a setup grant for a new team | `TeamDirectory`, `TeamCreationCheckpoint` | Defined; new here |
+| Clients → Flow, Hive, Combine, Sharkfin | opt-in to setup grants for new teams, and the issued grants (`.../policy/setup-grants/...`) | `common/v1/delegation_opt_in.proto` | Defined; new here |
 | Pylon, Combine, Sharkfin → Hive | team directory; policy bundles (Combine) | `TeamDirectory`, `workfort.policy.v1` | Typed |
 | Adjutant → Flow | schedules | `Schedule`, `ListSchedulesResponse` | Items typed; list wrapper defined |
 | Adjutant → Flow | wake stream, traces, holds, `/ui/health` | existing Flow and common types | Typed |
@@ -1421,7 +1442,8 @@ the `/v1/storage/usage` route of Flow, Nexus, Combine and Sharkfin,
 Sharkfin's `/api/v1/storage/attachments...` and `/api/v1/admin/storage/retention` routes, its `/api/v1/messages/search` route,
 its `/api/v1/me/wake-channels...` and `/api/v1/channels/{channel}/wake-agents...` routes and its `/api/v1/wake/check-target` route,
 its `/api/v1/channels/{channel}/messages/{seq}/references` route,
-Hive's `/v1/authz/invalidations/stream`, `/v1/documents/{id}/attachments`, `/v1/me/devices/grants`, `/v1/runtime-env...` and `/v1/settings/keepers` routes, Pylon's `/api/shared-ui/...` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`,
+the `.../policy/setup-grants/...` routes of Flow, Hive, Combine and Sharkfin,
+Hive's `/v1/directory/teams/history-checkpoint`, `/v1/authz/invalidations/stream`, `/v1/documents/{id}/attachments`, `/v1/me/devices/grants`, `/v1/runtime-env...` and `/v1/settings/keepers` routes, Pylon's `/api/shared-ui/...` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`,
 `GET /v1/vms/{id}/exec/stream`, `/v1/config/exec` and the `/v1/peer/remote-devices/...` and `/v1/delegated/jobs/{id}/...` routes, are newer: their types were added here first.
 
 `A` → `B` is the request and the answer; a single type is the only JSON body. "Typed"
@@ -1432,13 +1454,13 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 
 | Service | Routes | Typed | No type needed | Missing |
 | --- | --- | --- | --- | --- |
-| Flow | 176 | 146 | 30 | 0 |
-| Hive | 212 | 179 | 33 | 0 |
+| Flow | 182 | 152 | 30 | 0 |
+| Hive | 219 | 186 | 33 | 0 |
 | Nexus | 269 | 214 | 55 | 0 |
-| Combine | 139 | 126 | 13 | 0 |
-| Sharkfin | 131 | 105 | 26 | 0 |
+| Combine | 145 | 132 | 13 | 0 |
+| Sharkfin | 137 | 111 | 26 | 0 |
 | Pylon | 61 | 47 | 14 | 0 |
-| **All** | 988 | 817 | 171 | 0 |
+| **All** | 1013 | 842 | 171 | 0 |
 
 ### Flow
 
@@ -1574,6 +1596,12 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | POST | `/v1/policy/rules` | `CreateFlowPolicyRuleRequest` → `FlowPolicyRuleResponse` |
 | PATCH | `/v1/policy/rules/{id}` | `UpdateFlowPolicyRuleRequest` → `FlowPolicyRuleResponse` |
 | DELETE | `/v1/policy/rules/{id}` | `FlowPolicyDocumentRevision` |
+| GET | `/v1/policy/setup-grants/grants` | `ListSetupGrantsResponse` |
+| POST | `/v1/policy/setup-grants/grants/bulk-revoke` | `BulkRevokeSetupGrantsRequest` → `BulkRevokeSetupGrantsResponse` |
+| POST | `/v1/policy/setup-grants/grants/revoke` | `RevokeSetupGrantRequest` → `RevokeSetupGrantResponse` |
+| GET | `/v1/policy/setup-grants/rules` | `ListSetupGrantRulesResponse` |
+| POST | `/v1/policy/setup-grants/rules/disable` | `DisableSetupGrantsRequest` → `DisableSetupGrantsResponse` |
+| POST | `/v1/policy/setup-grants/rules/enable` | `EnableSetupGrantsRequest` → `EnableSetupGrantsResponse` |
 | GET | `/v1/policy/shared` | `GetPolicyResponse` |
 | PUT | `/v1/policy/shared` | `ReplacePolicyRequest` → `ReplacePolicyResponse` |
 | GET | `/v1/policy/shared/capabilities` | `ListCapabilitiesResponse` |
@@ -1751,6 +1779,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/v1/commands/roster` | `SlashCommandAnswer` |
 | GET | `/v1/directory/principals` | `PrincipalDirectory` |
 | GET | `/v1/directory/teams` | `TeamDirectory` |
+| GET | `/v1/directory/teams/history-checkpoint` | `TeamCreationCheckpoint` |
 | POST | `/v1/document-revisions/purge` | `PurgeDocumentRevisionsRequest` → `PurgeDocumentRevisionsResponse` |
 | GET | `/v1/documents` | `SearchDocumentsResponse` |
 | GET | `/v1/documents/deleted` | `ListDeletedDocumentsResponse` |
@@ -1814,6 +1843,12 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/v1/policy/rules/{id}` | `HivePolicyRule` |
 | PUT | `/v1/policy/rules/{id}` | `WriteHivePolicyRuleRequest` → `HivePolicyRule` |
 | DELETE | `/v1/policy/rules/{id}` | None: no JSON body |
+| GET | `/v1/policy/setup-grants/grants` | `ListSetupGrantsResponse` |
+| POST | `/v1/policy/setup-grants/grants/bulk-revoke` | `BulkRevokeSetupGrantsRequest` → `BulkRevokeSetupGrantsResponse` |
+| POST | `/v1/policy/setup-grants/grants/revoke` | `RevokeSetupGrantRequest` → `RevokeSetupGrantResponse` |
+| GET | `/v1/policy/setup-grants/rules` | `ListSetupGrantRulesResponse` |
+| POST | `/v1/policy/setup-grants/rules/disable` | `DisableSetupGrantsRequest` → `DisableSetupGrantsResponse` |
+| POST | `/v1/policy/setup-grants/rules/enable` | `EnableSetupGrantsRequest` → `EnableSetupGrantsResponse` |
 | GET | `/v1/policy/shared/bundles` | `ListBundlesResponse` |
 | POST | `/v1/profiles/resolve-candidates` | `ResolveCandidatesRequest` → `ResolveCandidatesResponse` |
 | GET | `/v1/projects` | bare array of `ProjectRecord` |
@@ -2232,6 +2267,12 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | POST | `/api/v1/policy/rules` | `CombinePolicyRule` → `CombinePolicyRevision` |
 | PUT | `/api/v1/policy/rules/{index}` | `CombinePolicyRule` → `CombinePolicyRevision` |
 | DELETE | `/api/v1/policy/rules/{index}` | `CombinePolicyRevision` |
+| GET | `/api/v1/policy/setup-grants/grants` | `ListSetupGrantsResponse` |
+| POST | `/api/v1/policy/setup-grants/grants/bulk-revoke` | `BulkRevokeSetupGrantsRequest` → `BulkRevokeSetupGrantsResponse` |
+| POST | `/api/v1/policy/setup-grants/grants/revoke` | `RevokeSetupGrantRequest` → `RevokeSetupGrantResponse` |
+| GET | `/api/v1/policy/setup-grants/rules` | `ListSetupGrantRulesResponse` |
+| POST | `/api/v1/policy/setup-grants/rules/disable` | `DisableSetupGrantsRequest` → `DisableSetupGrantsResponse` |
+| POST | `/api/v1/policy/setup-grants/rules/enable` | `EnableSetupGrantsRequest` → `EnableSetupGrantsResponse` |
 | GET | `/api/v1/policy/shared` | `GetPolicyResponse` |
 | PUT | `/api/v1/policy/shared` | `ReplacePolicyRequest` → `ReplacePolicyResponse` |
 | GET | `/api/v1/policy/shared/capabilities` | `ListCapabilitiesResponse` |
@@ -2486,6 +2527,12 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | DELETE | `/api/v1/messages/{id}/reactions/{emoji}` | `AddReactionResponse` |
 | PUT | `/api/v1/messages/{id}/reactions/custom/{custom_emoji_id}` | `AddReactionResponse` |
 | DELETE | `/api/v1/messages/{id}/reactions/custom/{custom_emoji_id}` | `AddReactionResponse` |
+| GET | `/api/v1/policy/setup-grants/grants` | `ListSetupGrantsResponse` |
+| POST | `/api/v1/policy/setup-grants/grants/bulk-revoke` | `BulkRevokeSetupGrantsRequest` → `BulkRevokeSetupGrantsResponse` |
+| POST | `/api/v1/policy/setup-grants/grants/revoke` | `RevokeSetupGrantRequest` → `RevokeSetupGrantResponse` |
+| GET | `/api/v1/policy/setup-grants/rules` | `ListSetupGrantRulesResponse` |
+| POST | `/api/v1/policy/setup-grants/rules/disable` | `DisableSetupGrantsRequest` → `DisableSetupGrantsResponse` |
+| POST | `/api/v1/policy/setup-grants/rules/enable` | `EnableSetupGrantsRequest` → `EnableSetupGrantsResponse` |
 | GET | `/api/v1/presence` | `ListUserPresenceResponse` |
 | GET | `/api/v1/presence/{target}` | `UserPresence` |
 | GET | `/api/v1/stats/messages` | `GetMessageStatsResponse` |

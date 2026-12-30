@@ -10,6 +10,7 @@ contract. This page says where to find what, and how to test against it.
 | File | Contents |
 | --- | --- |
 | [`common/v1/delegation.proto`](../proto/workfort/common/v1/delegation.proto) | Acting for someone else: the three contexts and what a service checks |
+| [`common/v1/delegation_opt_in.proto`](../proto/workfort/common/v1/delegation_opt_in.proto) | Opting in to setup grants for new teams: operations, cutoff, disabling, revoking, order of checks |
 | [`common/v1/provisioning.proto`](../proto/workfort/common/v1/provisioning.proto) | Idempotency, conditional cleanup, states, error codes, retained resources, audiences |
 | [`common/v1/merge_policy.proto`](../proto/workfort/common/v1/merge_policy.proto) | `MergePolicy`, which Flow and Combine both enforce |
 | [`flow/v1/project_provisioning.proto`](../proto/workfort/flow/v1/project_provisioning.proto) | Plan, start, follow, retry and cancel a run; progress events; Flow's projects and boards |
@@ -61,6 +62,29 @@ contract. This page says where to find what, and how to test against it.
 - **Mixed versions:** no fallback. An agent with an OIDC issuer is refused, and a
   refused caller doesn't try another issuer or kind.
 
+## Setup grants for new teams
+
+A receiver lets Flow act in a team only with an explicit permission for that team.
+An administrator adds it by hand, or opts in once to grants for teams created from
+then on. The rules are in
+[`common/v1/delegation_opt_in.proto`](../proto/workfort/common/v1/delegation_opt_in.proto).
+
+- **Separate:** each receiver has its own rules, off by default, for one calling
+  service and one operation at a time. Only its policy administrator changes them.
+- **New means created after the opt-in**, in the order that Hive proves
+  ([`hive/v1/team_directory.proto`](../proto/workfort/hive/v1/team_directory.proto),
+  "Creation history"). A team that a receiver only learns of later isn't new.
+- **Disabling** stops new grants only. Issued grants stay visible and work until they
+  are revoked, one at a time or in bulk. A revoked grant is never issued again.
+- **By hand stays by hand:** nothing here changes a permission that was given by hand.
+- **Changed history:** if Hive was restored or replaced so that the history up to the
+  opt-in differs, the rule is suspended until an administrator opts in again.
+- **The person still counts:** a grant is for the calling service. What the person may
+  do is checked on every call.
+
+The cases are in
+[`contract-tests/delegation_opt_in_v1.json`](../contract-tests/delegation_opt_in_v1.json).
+
 ## New routes, not new fields
 
 An older service ignores a field it doesn't know. With a context added to
@@ -94,7 +118,9 @@ Requests wrap the existing create types (`ProvisionProjectRequest.project` is a
    the same input.
 
 A service whose copy of Hive's directory doesn't have a new team or project yet
-refreshes it once and then answers `UNAVAILABLE`, never `DELEGATION_DENIED`.
+refreshes it once and then answers `UNAVAILABLE`, never `DELEGATION_DENIED`. A caller
+without any permission, grant or enabled opt-in for the operation is refused before
+that.
 
 ## Project Leads
 
