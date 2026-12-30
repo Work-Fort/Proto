@@ -224,6 +224,7 @@ export * from "./gen/workfort/starport/v1/upstream_tls_pb.js";
 export * from "./gen/workfort/pushrelay/v1/relay_pb.js";
 export * from "./gen/workfort/uplink/v1/admin_pb.js";
 export * from "./gen/workfort/uplink/v1/mail_pb.js";
+export * from "./gen/workfort/uplink/v1/inbox_import_pb.js";
 export * from "./gen/workfort/uplink/v1/events_pb.js";
 export * from "./gen/workfort/replicator/v1/status_pb.js";
 export * from "./gen/workfort/replicator/v1/artifact_pb.js";

@@ -11,8 +11,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplink
 // that the Fort brings itself. This file has the rules for every route, and the
 // administration: provider connections, domains, sender identities,
 // suppressions, mailboxes, quotas, send authorizations of agents, and quarantine.
-// mail.proto has deliveries, drafts and submissions, and events.proto has change
-// events and the webhooks that providers call.
+// mail.proto has deliveries, drafts and submissions, events.proto has change
+// events and the webhooks that providers call, and inbox_import.proto has the import
+// of a whole IMAP or POP3 inbox into one mailbox.
 //
 // Shared contracts that Uplink serves as they are:
 //   GET /ui/health             workfort.common.v1.ServiceManifest, with ui_hash,
@@ -126,7 +127,7 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplink
 // Refusals are workfort.common.v1.Problem. Its `code` is one of:
 //   invalid_request         400  breaks a rule of a field, or has something that
 //                                Uplink doesn't know
-//   confirmation_required   400  confirm isn't true
+//   confirmation_required   400  confirm, or acknowledges_whole_inbox, isn't true
 //   permission_denied       403  the caller can see the resource, but may not do
 //                                this
 //   authorization_required  403  the agent has no ACTIVE authorization with this ID
@@ -140,12 +141,18 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplink
 //   snapshot_conflict       409  expected_snapshot_hash isn't the current one
 //   authorization_conflict  409  expected_authorization_revision isn't the current
 //                                one
+//   consent_conflict        409  expected_account_fingerprint or
+//                                expected_consent_digest isn't the current one
+//                                (inbox_import.proto)
 //   state_conflict          409  the resource can't do this in its state
 //   idempotency_conflict    409  the key was used for another request
 //   address_in_use          409  an address is active on another mailbox
 //   cursor_expired          410  read the lists again (events.proto)
 //   quota_exhausted         429  the mailbox's or the Fort's cap, or a limit of the
 //                                agent's authorization, is reached
+//   directory_unavailable   503  Uplink can't tell completely who may read the
+//                                mailbox (inbox_import.proto)
+//   provider_unavailable    503  the inbox can't be read now (inbox_import.proto)
 // Clients treat a code that they don't know by its status.
 //
 // Permissions
@@ -160,7 +167,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplink
 //                                          those who write mail, or decide what an
 //                                          agent may send, can look up the senders
 //                                          of the mailbox without it
-//                                          (ListSenderIdentitiesRequest)
+//                                          (ListSenderIdentitiesRequest); the
+//                                          import of an inbox needs more
+//                                          (inbox_import.proto)
 //   uplink:mailbox:manage            P     scope mailbox; configuration only
 //   uplink:mailbox:read              ordinary, scope mailbox
 //   uplink:mailbox:read_sensitive    P, E  scope mailbox; people only
@@ -312,7 +321,8 @@ message UpdateProviderConnectionRequest {
   // Empty is refused.
   optional string name = 2;
   // Empty is refused. A new one can be another account, so it gives every domain
-  // direction that uses the connection a new binding_revision.
+  // direction that uses the connection a new binding_revision. When it is another
+  // account or folder, it also ends the import of the inbox (inbox_import.proto).
   optional string credential_ref = 3;
   optional bool enabled = 4;
   RecipientCapPatch fort_daily_recipient_cap = 5;

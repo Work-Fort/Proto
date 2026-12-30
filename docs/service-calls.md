@@ -448,7 +448,7 @@ exists here and at least one side still uses a hand-written struct.
 | Flow → Armory | `POST /api/v1/verifications`: the report for one submission revision | `IngestVerificationRequest`, `IngestVerificationResponse` (`armory/v1/verification.proto`) | Defined; new here |
 | Clients → Factory | container registry control API: namespaces, image repositories, images, pins, tag policy, retention policy with preview and apply, repository storage, garbage collection (`/api/v1/...`); `/v2/` is standard OCI and needs no type here | `factory/v1/registry.proto`, `factory/v1/retention.proto` | Defined; new here |
 | Clients → Starport | hosted apps: installations, revisions, rollouts, database backup and restore, one-shot jobs, operations (`/api/v1/projects/{project_id}/installations...`); requests are read strictly | `starport/v1/starport.proto` | Defined; new here |
-| Clients → Uplink | mail: providers, domains, sender identities, suppressions, mailboxes, quotas, send authorizations of agents and quarantine; deliveries, drafts and submissions; change events (`/v1/events`, WebSocket `/v1/events/stream`); requests are read strictly; see [Mail in Uplink](#mail-in-uplink) | `uplink/v1/admin.proto`, `uplink/v1/mail.proto`, `uplink/v1/events.proto` | Defined; new here |
+| Clients → Uplink | mail: providers, domains, sender identities, suppressions, mailboxes, quotas, send authorizations of agents and quarantine; the import of a whole IMAP or POP3 inbox into one mailbox; deliveries, drafts and submissions; change events (`/v1/events`, WebSocket `/v1/events/stream`); requests are read strictly; see [Mail in Uplink](#mail-in-uplink) | `uplink/v1/admin.proto`, `uplink/v1/inbox_import.proto`, `uplink/v1/mail.proto`, `uplink/v1/events.proto` | Defined; new here |
 | Mail providers → Uplink | signed webhooks: inbound mail (`POST /v1/webhooks/inbound/{connection_id}`), and delivery, bounce and complaint events (`POST /v1/webhooks/delivery/{connection_id}`) | None: the bodies are the provider's own. The rules are in `uplink/v1/events.proto` | No type needed |
 | Uplink → Hive | principals with `agent_access_state`, teams, shared bundles | `PrincipalDirectory`, `TeamDirectory` (Hive), `ListBundlesResponse` (`policy/v1/policy.proto`) | Defined |
 | Clients → Replicator | read-only status of 3D printers: list (`GET /v1/printers`) and status of one (`GET /v1/printers/{printer_id}/status`); see [Printer status in Replicator](#printer-status-in-replicator) | `ListPrintersRequest` (query), `ListPrintersResponse`, `PrinterStatusResponse` (`replicator/v1/status.proto`) | Defined; new here |
@@ -975,9 +975,11 @@ For workers and jobs on Nexus:
 Uplink isn't running yet, so its routes are here and not in the counts of
 [Endpoints per service](#endpoints-per-service). The rules, all in
 [`admin.proto`](../proto/workfort/uplink/v1/admin.proto),
+[`inbox_import.proto`](../proto/workfort/uplink/v1/inbox_import.proto),
 [`mail.proto`](../proto/workfort/uplink/v1/mail.proto) and
 [`events.proto`](../proto/workfort/uplink/v1/events.proto), with cases in
-[`uplink_v1.json`](../contract-tests/uplink_v1.json):
+[`uplink_v1.json`](../contract-tests/uplink_v1.json) and
+[`uplink_inbox_import_v1.json`](../contract-tests/uplink_inbox_import_v1.json):
 
 - **Requests are read strictly.** An unknown field, parameter or enum value is a `400`, also
   an enum sent as a number. No request names a Fort or an actor. Refusals are `Problem`.
@@ -1041,6 +1043,31 @@ Uplink isn't running yet, so its routes are here and not in the counts of
   aren't.
 - **Quarantine can't bypass routing.** It shows no subject, sender or recipient. Reprocessing
   takes no destination and answers only with an outcome.
+- **A whole inbox can go to one mailbox, when a person says so.** A sign-in to an IMAP or POP3
+  account doesn't prove who its mail was sent to, so without an import it goes to quarantine.
+  A connection has at most one `ACTIVE` `InboxImportBinding`, for exactly one mailbox. The
+  preview shows everyone who can read that mailbox, in pages, and that forwards, aliases and
+  Bcc mail come along. The `PUT` sends back what the person saw: the revisions, the
+  `account_fingerprint` and a `consent_digest` over all of it, with every reader. If something
+  has changed, it is a `409` and nothing happens. `confirm` and `acknowledges_whole_inbox`
+  must be `true`, and `import_mode` says whether old mail comes too; it is never guessed.
+  Preview, `PUT` and revoke are for people who may manage both the connection and the mailbox.
+- **A consent works once.** The digest and the page tokens also cover the connection's last
+  import revision, even of a revoked binding. A `PUT` that is sent again after a revocation is
+  a `409`; it takes a new preview.
+- **The readers are complete, or there is no preview.** A sensitive mailbox has only the people
+  with a direct `uplink:mailbox:read_sensitive`. If Uplink can't read the whole directory, the
+  answer is `503` `directory_unavailable`. The consent doesn't freeze access: whoever may read
+  the mailbox later can read imported mail too, and clients say so.
+- **`NEW_ONLY` starts in the `PUT`.** Uplink stores what the inbox has at that moment with the
+  binding, so mail that arrives before the first poll is imported. If the inbox can't be read,
+  the answer is `503` `provider_unavailable` and nothing changes.
+- **An import proves nothing.** It verifies no domain, lets nobody send, and gives nobody the
+  right to read. `inbound_provenance` says whether a delivery came by a proven envelope
+  (`ENVELOPE_VERIFIED`) or by an import (`INBOX_IMPORT`); unknown counts as not verified.
+  Another account behind the same connection ends the import, and so does another folder of the
+  same account. Uplink checks both again when it stores a message. After a revocation nothing
+  more comes in, and what was imported stays. No message has a password or `credential_ref`.
 - **No HTML.** Texts are plain Unicode that the client escapes; formatting comes as typed
   `body_blocks` with `http`, `https` and `mailto` links only.
 - **Deliveries don't know of each other.** `bcc` is only in the mailbox that sent the message.
@@ -1074,6 +1101,10 @@ once by its event ID, and only then answer `200`.
 | PATCH | `/v1/providers/{connection_id}` | `UpdateProviderConnectionRequest` → `ProviderConnection` |
 | DELETE | `/v1/providers/{connection_id}` | `DeleteProviderConnectionRequest` (query) |
 | GET | `/v1/providers/{connection_id}/quota` | `ProviderQuotaStatus` |
+| GET | `/v1/providers/{connection_id}/inbox-import` | `GetInboxImportResponse` |
+| POST | `/v1/providers/{connection_id}/inbox-import/preview` | `PreviewInboxImportRequest` → `PreviewInboxImportResponse` |
+| PUT | `/v1/providers/{connection_id}/inbox-import` | `SetInboxImportRequest` → `InboxImportBinding` |
+| POST | `/v1/providers/{connection_id}/inbox-import/revoke` | `RevokeInboxImportRequest` → `InboxImportBinding` |
 | GET | `/v1/domains` | `ListDomainsRequest` (query) → `ListDomainsResponse` |
 | POST | `/v1/domains` | `CreateDomainRequest` → `Domain` |
 | GET | `/v1/domains/{domain_id}` | `Domain` |

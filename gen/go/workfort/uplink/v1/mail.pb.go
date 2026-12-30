@@ -145,6 +145,63 @@ func (MailAuthResult) EnumDescriptor() ([]byte, []int) {
 	return file_workfort_uplink_v1_mail_proto_rawDescGZIP(), []int{1}
 }
 
+// InboundDeliveryProvenance says why an inbound message is in this mailbox. It says
+// nothing about who sent it.
+type InboundDeliveryProvenance int32
+
+const (
+	// Outbound, or unknown. Readers treat it, and a value that they don't know, as not
+	// verified.
+	InboundDeliveryProvenance_INBOUND_DELIVERY_PROVENANCE_UNSPECIFIED InboundDeliveryProvenance = 0
+	// The provider's trusted envelope named an address of this mailbox
+	// (InboundDomainVerification.envelope_routing_verified).
+	InboundDeliveryProvenance_INBOUND_DELIVERY_PROVENANCE_ENVELOPE_VERIFIED InboundDeliveryProvenance = 1
+	// A person had the whole inbox of an account imported (inbox_import.proto). Nothing
+	// proves that it was sent to this mailbox.
+	InboundDeliveryProvenance_INBOUND_DELIVERY_PROVENANCE_INBOX_IMPORT InboundDeliveryProvenance = 2
+)
+
+// Enum value maps for InboundDeliveryProvenance.
+var (
+	InboundDeliveryProvenance_name = map[int32]string{
+		0: "INBOUND_DELIVERY_PROVENANCE_UNSPECIFIED",
+		1: "INBOUND_DELIVERY_PROVENANCE_ENVELOPE_VERIFIED",
+		2: "INBOUND_DELIVERY_PROVENANCE_INBOX_IMPORT",
+	}
+	InboundDeliveryProvenance_value = map[string]int32{
+		"INBOUND_DELIVERY_PROVENANCE_UNSPECIFIED":       0,
+		"INBOUND_DELIVERY_PROVENANCE_ENVELOPE_VERIFIED": 1,
+		"INBOUND_DELIVERY_PROVENANCE_INBOX_IMPORT":      2,
+	}
+)
+
+func (x InboundDeliveryProvenance) Enum() *InboundDeliveryProvenance {
+	p := new(InboundDeliveryProvenance)
+	*p = x
+	return p
+}
+
+func (x InboundDeliveryProvenance) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (InboundDeliveryProvenance) Descriptor() protoreflect.EnumDescriptor {
+	return file_workfort_uplink_v1_mail_proto_enumTypes[2].Descriptor()
+}
+
+func (InboundDeliveryProvenance) Type() protoreflect.EnumType {
+	return &file_workfort_uplink_v1_mail_proto_enumTypes[2]
+}
+
+func (x InboundDeliveryProvenance) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use InboundDeliveryProvenance.Descriptor instead.
+func (InboundDeliveryProvenance) EnumDescriptor() ([]byte, []int) {
+	return file_workfort_uplink_v1_mail_proto_rawDescGZIP(), []int{2}
+}
+
 // DraftStatus is where a draft is.
 type DraftStatus int32
 
@@ -184,11 +241,11 @@ func (x DraftStatus) String() string {
 }
 
 func (DraftStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_workfort_uplink_v1_mail_proto_enumTypes[2].Descriptor()
+	return file_workfort_uplink_v1_mail_proto_enumTypes[3].Descriptor()
 }
 
 func (DraftStatus) Type() protoreflect.EnumType {
-	return &file_workfort_uplink_v1_mail_proto_enumTypes[2]
+	return &file_workfort_uplink_v1_mail_proto_enumTypes[3]
 }
 
 func (x DraftStatus) Number() protoreflect.EnumNumber {
@@ -197,7 +254,7 @@ func (x DraftStatus) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use DraftStatus.Descriptor instead.
 func (DraftStatus) EnumDescriptor() ([]byte, []int) {
-	return file_workfort_uplink_v1_mail_proto_rawDescGZIP(), []int{2}
+	return file_workfort_uplink_v1_mail_proto_rawDescGZIP(), []int{3}
 }
 
 // SubmissionState is the state of the whole submission. The first four are about
@@ -277,11 +334,11 @@ func (x SubmissionState) String() string {
 }
 
 func (SubmissionState) Descriptor() protoreflect.EnumDescriptor {
-	return file_workfort_uplink_v1_mail_proto_enumTypes[3].Descriptor()
+	return file_workfort_uplink_v1_mail_proto_enumTypes[4].Descriptor()
 }
 
 func (SubmissionState) Type() protoreflect.EnumType {
-	return &file_workfort_uplink_v1_mail_proto_enumTypes[3]
+	return &file_workfort_uplink_v1_mail_proto_enumTypes[4]
 }
 
 func (x SubmissionState) Number() protoreflect.EnumNumber {
@@ -290,7 +347,7 @@ func (x SubmissionState) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use SubmissionState.Descriptor instead.
 func (SubmissionState) EnumDescriptor() ([]byte, []int) {
-	return file_workfort_uplink_v1_mail_proto_rawDescGZIP(), []int{3}
+	return file_workfort_uplink_v1_mail_proto_rawDescGZIP(), []int{4}
 }
 
 // SubmissionFailureReason says why something failed or waits.
@@ -348,11 +405,11 @@ func (x SubmissionFailureReason) String() string {
 }
 
 func (SubmissionFailureReason) Descriptor() protoreflect.EnumDescriptor {
-	return file_workfort_uplink_v1_mail_proto_enumTypes[4].Descriptor()
+	return file_workfort_uplink_v1_mail_proto_enumTypes[5].Descriptor()
 }
 
 func (SubmissionFailureReason) Type() protoreflect.EnumType {
-	return &file_workfort_uplink_v1_mail_proto_enumTypes[4]
+	return &file_workfort_uplink_v1_mail_proto_enumTypes[5]
 }
 
 func (x SubmissionFailureReason) Number() protoreflect.EnumNumber {
@@ -361,7 +418,7 @@ func (x SubmissionFailureReason) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use SubmissionFailureReason.Descriptor instead.
 func (SubmissionFailureReason) EnumDescriptor() ([]byte, []int) {
-	return file_workfort_uplink_v1_mail_proto_rawDescGZIP(), []int{4}
+	return file_workfort_uplink_v1_mail_proto_rawDescGZIP(), []int{5}
 }
 
 // RecipientHeaderKind is the header that a recipient is in.
@@ -401,11 +458,11 @@ func (x RecipientHeaderKind) String() string {
 }
 
 func (RecipientHeaderKind) Descriptor() protoreflect.EnumDescriptor {
-	return file_workfort_uplink_v1_mail_proto_enumTypes[5].Descriptor()
+	return file_workfort_uplink_v1_mail_proto_enumTypes[6].Descriptor()
 }
 
 func (RecipientHeaderKind) Type() protoreflect.EnumType {
-	return &file_workfort_uplink_v1_mail_proto_enumTypes[5]
+	return &file_workfort_uplink_v1_mail_proto_enumTypes[6]
 }
 
 func (x RecipientHeaderKind) Number() protoreflect.EnumNumber {
@@ -414,7 +471,7 @@ func (x RecipientHeaderKind) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use RecipientHeaderKind.Descriptor instead.
 func (RecipientHeaderKind) EnumDescriptor() ([]byte, []int) {
-	return file_workfort_uplink_v1_mail_proto_rawDescGZIP(), []int{5}
+	return file_workfort_uplink_v1_mail_proto_rawDescGZIP(), []int{6}
 }
 
 // SubmissionRecipientState is what is known of one recipient. Only QUEUED and
@@ -479,11 +536,11 @@ func (x SubmissionRecipientState) String() string {
 }
 
 func (SubmissionRecipientState) Descriptor() protoreflect.EnumDescriptor {
-	return file_workfort_uplink_v1_mail_proto_enumTypes[6].Descriptor()
+	return file_workfort_uplink_v1_mail_proto_enumTypes[7].Descriptor()
 }
 
 func (SubmissionRecipientState) Type() protoreflect.EnumType {
-	return &file_workfort_uplink_v1_mail_proto_enumTypes[6]
+	return &file_workfort_uplink_v1_mail_proto_enumTypes[7]
 }
 
 func (x SubmissionRecipientState) Number() protoreflect.EnumNumber {
@@ -492,7 +549,7 @@ func (x SubmissionRecipientState) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use SubmissionRecipientState.Descriptor instead.
 func (SubmissionRecipientState) EnumDescriptor() ([]byte, []int) {
-	return file_workfort_uplink_v1_mail_proto_rawDescGZIP(), []int{6}
+	return file_workfort_uplink_v1_mail_proto_rawDescGZIP(), []int{7}
 }
 
 // EmailAddress is an address with its name.
@@ -1333,7 +1390,11 @@ type Delivery struct {
 	// Only INBOUND.
 	AuthSignals *MailAuthSignals `protobuf:"bytes,22,opt,name=auth_signals,json=authSignals,proto3" json:"auth_signals,omitempty"`
 	// Only OUTBOUND.
-	SubmissionId  string `protobuf:"bytes,23,opt,name=submission_id,json=submissionId,proto3" json:"submission_id,omitempty"`
+	SubmissionId string `protobuf:"bytes,23,opt,name=submission_id,json=submissionId,proto3" json:"submission_id,omitempty"`
+	// Only INBOUND. Never changes, also when the import is revoked.
+	InboundProvenance InboundDeliveryProvenance `protobuf:"varint,24,opt,name=inbound_provenance,json=inboundProvenance,proto3,enum=workfort.uplink.v1.InboundDeliveryProvenance" json:"inbound_provenance,omitempty"`
+	// With INBOX_IMPORT, and only then.
+	InboxImport   *InboxImportProvenance `protobuf:"bytes,25,opt,name=inbox_import,json=inboxImport,proto3" json:"inbox_import,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1529,26 +1590,41 @@ func (x *Delivery) GetSubmissionId() string {
 	return ""
 }
 
+func (x *Delivery) GetInboundProvenance() InboundDeliveryProvenance {
+	if x != nil {
+		return x.InboundProvenance
+	}
+	return InboundDeliveryProvenance_INBOUND_DELIVERY_PROVENANCE_UNSPECIFIED
+}
+
+func (x *Delivery) GetInboxImport() *InboxImportProvenance {
+	if x != nil {
+		return x.InboxImport
+	}
+	return nil
+}
+
 // DeliverySummary is a delivery in a list. Fields are as in Delivery.
 type DeliverySummary struct {
-	state           protoimpl.MessageState `protogen:"open.v1"`
-	Id              string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
-	MailboxId       string                 `protobuf:"bytes,2,opt,name=mailbox_id,json=mailboxId,proto3" json:"mailbox_id,omitempty"`
-	ThreadKey       string                 `protobuf:"bytes,3,opt,name=thread_key,json=threadKey,proto3" json:"thread_key,omitempty"`
-	Direction       MailDirection          `protobuf:"varint,4,opt,name=direction,proto3,enum=workfort.uplink.v1.MailDirection" json:"direction,omitempty"`
-	Folder          DeliveryFolder         `protobuf:"varint,5,opt,name=folder,proto3,enum=workfort.uplink.v1.DeliveryFolder" json:"folder,omitempty"`
-	IsRead          *bool                  `protobuf:"varint,6,opt,name=is_read,json=isRead,proto3,oneof" json:"is_read,omitempty"`
-	IsStarred       *bool                  `protobuf:"varint,7,opt,name=is_starred,json=isStarred,proto3,oneof" json:"is_starred,omitempty"`
-	Labels          []string               `protobuf:"bytes,8,rep,name=labels,proto3" json:"labels,omitempty"`
-	ReceivedAt      *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=received_at,json=receivedAt,proto3" json:"received_at,omitempty"`
-	SentAt          *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=sent_at,json=sentAt,proto3" json:"sent_at,omitempty"`
-	Revision        int64                  `protobuf:"varint,11,opt,name=revision,proto3" json:"revision,omitempty"`
-	From            *EmailAddress          `protobuf:"bytes,12,opt,name=from,proto3" json:"from,omitempty"`
-	To              []*EmailAddress        `protobuf:"bytes,13,rep,name=to,proto3" json:"to,omitempty"`
-	Subject         string                 `protobuf:"bytes,14,opt,name=subject,proto3" json:"subject,omitempty"`
-	AttachmentCount int32                  `protobuf:"varint,15,opt,name=attachment_count,json=attachmentCount,proto3" json:"attachment_count,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	state             protoimpl.MessageState    `protogen:"open.v1"`
+	Id                string                    `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	MailboxId         string                    `protobuf:"bytes,2,opt,name=mailbox_id,json=mailboxId,proto3" json:"mailbox_id,omitempty"`
+	ThreadKey         string                    `protobuf:"bytes,3,opt,name=thread_key,json=threadKey,proto3" json:"thread_key,omitempty"`
+	Direction         MailDirection             `protobuf:"varint,4,opt,name=direction,proto3,enum=workfort.uplink.v1.MailDirection" json:"direction,omitempty"`
+	Folder            DeliveryFolder            `protobuf:"varint,5,opt,name=folder,proto3,enum=workfort.uplink.v1.DeliveryFolder" json:"folder,omitempty"`
+	IsRead            *bool                     `protobuf:"varint,6,opt,name=is_read,json=isRead,proto3,oneof" json:"is_read,omitempty"`
+	IsStarred         *bool                     `protobuf:"varint,7,opt,name=is_starred,json=isStarred,proto3,oneof" json:"is_starred,omitempty"`
+	Labels            []string                  `protobuf:"bytes,8,rep,name=labels,proto3" json:"labels,omitempty"`
+	ReceivedAt        *timestamppb.Timestamp    `protobuf:"bytes,9,opt,name=received_at,json=receivedAt,proto3" json:"received_at,omitempty"`
+	SentAt            *timestamppb.Timestamp    `protobuf:"bytes,10,opt,name=sent_at,json=sentAt,proto3" json:"sent_at,omitempty"`
+	Revision          int64                     `protobuf:"varint,11,opt,name=revision,proto3" json:"revision,omitempty"`
+	From              *EmailAddress             `protobuf:"bytes,12,opt,name=from,proto3" json:"from,omitempty"`
+	To                []*EmailAddress           `protobuf:"bytes,13,rep,name=to,proto3" json:"to,omitempty"`
+	Subject           string                    `protobuf:"bytes,14,opt,name=subject,proto3" json:"subject,omitempty"`
+	AttachmentCount   int32                     `protobuf:"varint,15,opt,name=attachment_count,json=attachmentCount,proto3" json:"attachment_count,omitempty"`
+	InboundProvenance InboundDeliveryProvenance `protobuf:"varint,16,opt,name=inbound_provenance,json=inboundProvenance,proto3,enum=workfort.uplink.v1.InboundDeliveryProvenance" json:"inbound_provenance,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *DeliverySummary) Reset() {
@@ -1684,6 +1760,13 @@ func (x *DeliverySummary) GetAttachmentCount() int32 {
 		return x.AttachmentCount
 	}
 	return 0
+}
+
+func (x *DeliverySummary) GetInboundProvenance() InboundDeliveryProvenance {
+	if x != nil {
+		return x.InboundProvenance
+	}
+	return InboundDeliveryProvenance_INBOUND_DELIVERY_PROVENANCE_UNSPECIFIED
 }
 
 // ListDeliveriesRequest is the query of GET .../deliveries.
@@ -3444,7 +3527,7 @@ var File_workfort_uplink_v1_mail_proto protoreflect.FileDescriptor
 
 const file_workfort_uplink_v1_mail_proto_rawDesc = "" +
 	"\n" +
-	"\x1dworkfort/uplink/v1/mail.proto\x12\x12workfort.uplink.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1dworkfort/common/v1/refs.proto\x1a\x1eworkfort/uplink/v1/admin.proto\"K\n" +
+	"\x1dworkfort/uplink/v1/mail.proto\x12\x12workfort.uplink.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1dworkfort/common/v1/refs.proto\x1a\x1eworkfort/uplink/v1/admin.proto\x1a%workfort/uplink/v1/inbox_import.proto\"K\n" +
 	"\fEmailAddress\x12\x18\n" +
 	"\aaddress\x18\x01 \x01(\tR\aaddress\x12!\n" +
 	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\"\xc2\x01\n" +
@@ -3495,7 +3578,7 @@ const file_workfort_uplink_v1_mail_proto_rawDesc = "" +
 	"\x0fMailAuthSignals\x124\n" +
 	"\x03spf\x18\x01 \x01(\x0e2\".workfort.uplink.v1.MailAuthResultR\x03spf\x126\n" +
 	"\x04dkim\x18\x02 \x01(\x0e2\".workfort.uplink.v1.MailAuthResultR\x04dkim\x128\n" +
-	"\x05dmarc\x18\x03 \x01(\x0e2\".workfort.uplink.v1.MailAuthResultR\x05dmarc\"\xb4\b\n" +
+	"\x05dmarc\x18\x03 \x01(\x0e2\".workfort.uplink.v1.MailAuthResultR\x05dmarc\"\xe0\t\n" +
 	"\bDelivery\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -3525,10 +3608,12 @@ const file_workfort_uplink_v1_mail_proto_rawDesc = "" +
 	"\x0fhas_html_source\x18\x14 \x01(\bR\rhasHtmlSource\x12C\n" +
 	"\vattachments\x18\x15 \x03(\v2!.workfort.uplink.v1.AttachmentRefR\vattachments\x12F\n" +
 	"\fauth_signals\x18\x16 \x01(\v2#.workfort.uplink.v1.MailAuthSignalsR\vauthSignals\x12#\n" +
-	"\rsubmission_id\x18\x17 \x01(\tR\fsubmissionIdB\n" +
+	"\rsubmission_id\x18\x17 \x01(\tR\fsubmissionId\x12\\\n" +
+	"\x12inbound_provenance\x18\x18 \x01(\x0e2-.workfort.uplink.v1.InboundDeliveryProvenanceR\x11inboundProvenance\x12L\n" +
+	"\finbox_import\x18\x19 \x01(\v2).workfort.uplink.v1.InboxImportProvenanceR\vinboxImportB\n" +
 	"\n" +
 	"\b_is_readB\r\n" +
-	"\v_is_starred\"\x8c\x05\n" +
+	"\v_is_starred\"\xea\x05\n" +
 	"\x0fDeliverySummary\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -3549,7 +3634,8 @@ const file_workfort_uplink_v1_mail_proto_rawDesc = "" +
 	"\x04from\x18\f \x01(\v2 .workfort.uplink.v1.EmailAddressR\x04from\x120\n" +
 	"\x02to\x18\r \x03(\v2 .workfort.uplink.v1.EmailAddressR\x02to\x12\x18\n" +
 	"\asubject\x18\x0e \x01(\tR\asubject\x12)\n" +
-	"\x10attachment_count\x18\x0f \x01(\x05R\x0fattachmentCountB\n" +
+	"\x10attachment_count\x18\x0f \x01(\x05R\x0fattachmentCount\x12\\\n" +
+	"\x12inbound_provenance\x18\x10 \x01(\x0e2-.workfort.uplink.v1.InboundDeliveryProvenanceR\x11inboundProvenanceB\n" +
 	"\n" +
 	"\b_is_readB\r\n" +
 	"\v_is_starred\"\xe4\x01\n" +
@@ -3733,7 +3819,11 @@ const file_workfort_uplink_v1_mail_proto_rawDesc = "" +
 	"\x1aMAIL_AUTH_RESULT_SOFT_FAIL\x10\x04\x12\x1c\n" +
 	"\x18MAIL_AUTH_RESULT_NEUTRAL\x10\x05\x12\x1f\n" +
 	"\x1bMAIL_AUTH_RESULT_TEMP_ERROR\x10\x06\x12\x1f\n" +
-	"\x1bMAIL_AUTH_RESULT_PERM_ERROR\x10\a*\x82\x01\n" +
+	"\x1bMAIL_AUTH_RESULT_PERM_ERROR\x10\a*\xa9\x01\n" +
+	"\x19InboundDeliveryProvenance\x12+\n" +
+	"'INBOUND_DELIVERY_PROVENANCE_UNSPECIFIED\x10\x00\x121\n" +
+	"-INBOUND_DELIVERY_PROVENANCE_ENVELOPE_VERIFIED\x10\x01\x12,\n" +
+	"(INBOUND_DELIVERY_PROVENANCE_INBOX_IMPORT\x10\x02*\x82\x01\n" +
 	"\vDraftStatus\x12\x1c\n" +
 	"\x18DRAFT_STATUS_UNSPECIFIED\x10\x00\x12\x18\n" +
 	"\x14DRAFT_STATUS_EDITING\x10\x01\x12\x1f\n" +
@@ -3790,135 +3880,140 @@ func file_workfort_uplink_v1_mail_proto_rawDescGZIP() []byte {
 	return file_workfort_uplink_v1_mail_proto_rawDescData
 }
 
-var file_workfort_uplink_v1_mail_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
+var file_workfort_uplink_v1_mail_proto_enumTypes = make([]protoimpl.EnumInfo, 8)
 var file_workfort_uplink_v1_mail_proto_msgTypes = make([]protoimpl.MessageInfo, 36)
 var file_workfort_uplink_v1_mail_proto_goTypes = []any{
 	(DeliveryFolder)(0),                              // 0: workfort.uplink.v1.DeliveryFolder
 	(MailAuthResult)(0),                              // 1: workfort.uplink.v1.MailAuthResult
-	(DraftStatus)(0),                                 // 2: workfort.uplink.v1.DraftStatus
-	(SubmissionState)(0),                             // 3: workfort.uplink.v1.SubmissionState
-	(SubmissionFailureReason)(0),                     // 4: workfort.uplink.v1.SubmissionFailureReason
-	(RecipientHeaderKind)(0),                         // 5: workfort.uplink.v1.RecipientHeaderKind
-	(SubmissionRecipientState)(0),                    // 6: workfort.uplink.v1.SubmissionRecipientState
-	(*EmailAddress)(nil),                             // 7: workfort.uplink.v1.EmailAddress
-	(*BodyBlock)(nil),                                // 8: workfort.uplink.v1.BodyBlock
-	(*BodyParagraph)(nil),                            // 9: workfort.uplink.v1.BodyParagraph
-	(*BodyList)(nil),                                 // 10: workfort.uplink.v1.BodyList
-	(*BodyListItem)(nil),                             // 11: workfort.uplink.v1.BodyListItem
-	(*BodyQuote)(nil),                                // 12: workfort.uplink.v1.BodyQuote
-	(*BodySpan)(nil),                                 // 13: workfort.uplink.v1.BodySpan
-	(*BodyEmphasis)(nil),                             // 14: workfort.uplink.v1.BodyEmphasis
-	(*BodyLink)(nil),                                 // 15: workfort.uplink.v1.BodyLink
-	(*AttachmentRef)(nil),                            // 16: workfort.uplink.v1.AttachmentRef
-	(*AttachmentDownloadLink)(nil),                   // 17: workfort.uplink.v1.AttachmentDownloadLink
-	(*MailAuthSignals)(nil),                          // 18: workfort.uplink.v1.MailAuthSignals
-	(*Delivery)(nil),                                 // 19: workfort.uplink.v1.Delivery
-	(*DeliverySummary)(nil),                          // 20: workfort.uplink.v1.DeliverySummary
-	(*ListDeliveriesRequest)(nil),                    // 21: workfort.uplink.v1.ListDeliveriesRequest
-	(*ListDeliveriesResponse)(nil),                   // 22: workfort.uplink.v1.ListDeliveriesResponse
-	(*UpdateDeliveryRequest)(nil),                    // 23: workfort.uplink.v1.UpdateDeliveryRequest
-	(*Draft)(nil),                                    // 24: workfort.uplink.v1.Draft
-	(*ListDraftsRequest)(nil),                        // 25: workfort.uplink.v1.ListDraftsRequest
-	(*ListDraftsResponse)(nil),                       // 26: workfort.uplink.v1.ListDraftsResponse
-	(*CreateDraftRequest)(nil),                       // 27: workfort.uplink.v1.CreateDraftRequest
-	(*UpdateDraftRequest)(nil),                       // 28: workfort.uplink.v1.UpdateDraftRequest
-	(*DeleteDraftRequest)(nil),                       // 29: workfort.uplink.v1.DeleteDraftRequest
-	(*CreateDraftAttachmentUploadIntentRequest)(nil), // 30: workfort.uplink.v1.CreateDraftAttachmentUploadIntentRequest
-	(*DraftAttachmentUploadIntent)(nil),              // 31: workfort.uplink.v1.DraftAttachmentUploadIntent
-	(*FinalizeDraftAttachmentRequest)(nil),           // 32: workfort.uplink.v1.FinalizeDraftAttachmentRequest
-	(*DeleteDraftAttachmentRequest)(nil),             // 33: workfort.uplink.v1.DeleteDraftAttachmentRequest
-	(*RequestDraftReviewRequest)(nil),                // 34: workfort.uplink.v1.RequestDraftReviewRequest
-	(*SubmitDraftRequest)(nil),                       // 35: workfort.uplink.v1.SubmitDraftRequest
-	(*SubmitAuthorizedDraftRequest)(nil),             // 36: workfort.uplink.v1.SubmitAuthorizedDraftRequest
-	(*SubmissionRecipientOutcome)(nil),               // 37: workfort.uplink.v1.SubmissionRecipientOutcome
-	(*AgentSendProvenance)(nil),                      // 38: workfort.uplink.v1.AgentSendProvenance
-	(*Submission)(nil),                               // 39: workfort.uplink.v1.Submission
-	(*ListSubmissionsRequest)(nil),                   // 40: workfort.uplink.v1.ListSubmissionsRequest
-	(*ListSubmissionsResponse)(nil),                  // 41: workfort.uplink.v1.ListSubmissionsResponse
-	nil,                                              // 42: workfort.uplink.v1.DraftAttachmentUploadIntent.RequiredHeadersEntry
-	(*timestamppb.Timestamp)(nil),                    // 43: google.protobuf.Timestamp
-	(MailDirection)(0),                               // 44: workfort.uplink.v1.MailDirection
-	(*v1.ActorRef)(nil),                              // 45: workfort.common.v1.ActorRef
+	(InboundDeliveryProvenance)(0),                   // 2: workfort.uplink.v1.InboundDeliveryProvenance
+	(DraftStatus)(0),                                 // 3: workfort.uplink.v1.DraftStatus
+	(SubmissionState)(0),                             // 4: workfort.uplink.v1.SubmissionState
+	(SubmissionFailureReason)(0),                     // 5: workfort.uplink.v1.SubmissionFailureReason
+	(RecipientHeaderKind)(0),                         // 6: workfort.uplink.v1.RecipientHeaderKind
+	(SubmissionRecipientState)(0),                    // 7: workfort.uplink.v1.SubmissionRecipientState
+	(*EmailAddress)(nil),                             // 8: workfort.uplink.v1.EmailAddress
+	(*BodyBlock)(nil),                                // 9: workfort.uplink.v1.BodyBlock
+	(*BodyParagraph)(nil),                            // 10: workfort.uplink.v1.BodyParagraph
+	(*BodyList)(nil),                                 // 11: workfort.uplink.v1.BodyList
+	(*BodyListItem)(nil),                             // 12: workfort.uplink.v1.BodyListItem
+	(*BodyQuote)(nil),                                // 13: workfort.uplink.v1.BodyQuote
+	(*BodySpan)(nil),                                 // 14: workfort.uplink.v1.BodySpan
+	(*BodyEmphasis)(nil),                             // 15: workfort.uplink.v1.BodyEmphasis
+	(*BodyLink)(nil),                                 // 16: workfort.uplink.v1.BodyLink
+	(*AttachmentRef)(nil),                            // 17: workfort.uplink.v1.AttachmentRef
+	(*AttachmentDownloadLink)(nil),                   // 18: workfort.uplink.v1.AttachmentDownloadLink
+	(*MailAuthSignals)(nil),                          // 19: workfort.uplink.v1.MailAuthSignals
+	(*Delivery)(nil),                                 // 20: workfort.uplink.v1.Delivery
+	(*DeliverySummary)(nil),                          // 21: workfort.uplink.v1.DeliverySummary
+	(*ListDeliveriesRequest)(nil),                    // 22: workfort.uplink.v1.ListDeliveriesRequest
+	(*ListDeliveriesResponse)(nil),                   // 23: workfort.uplink.v1.ListDeliveriesResponse
+	(*UpdateDeliveryRequest)(nil),                    // 24: workfort.uplink.v1.UpdateDeliveryRequest
+	(*Draft)(nil),                                    // 25: workfort.uplink.v1.Draft
+	(*ListDraftsRequest)(nil),                        // 26: workfort.uplink.v1.ListDraftsRequest
+	(*ListDraftsResponse)(nil),                       // 27: workfort.uplink.v1.ListDraftsResponse
+	(*CreateDraftRequest)(nil),                       // 28: workfort.uplink.v1.CreateDraftRequest
+	(*UpdateDraftRequest)(nil),                       // 29: workfort.uplink.v1.UpdateDraftRequest
+	(*DeleteDraftRequest)(nil),                       // 30: workfort.uplink.v1.DeleteDraftRequest
+	(*CreateDraftAttachmentUploadIntentRequest)(nil), // 31: workfort.uplink.v1.CreateDraftAttachmentUploadIntentRequest
+	(*DraftAttachmentUploadIntent)(nil),              // 32: workfort.uplink.v1.DraftAttachmentUploadIntent
+	(*FinalizeDraftAttachmentRequest)(nil),           // 33: workfort.uplink.v1.FinalizeDraftAttachmentRequest
+	(*DeleteDraftAttachmentRequest)(nil),             // 34: workfort.uplink.v1.DeleteDraftAttachmentRequest
+	(*RequestDraftReviewRequest)(nil),                // 35: workfort.uplink.v1.RequestDraftReviewRequest
+	(*SubmitDraftRequest)(nil),                       // 36: workfort.uplink.v1.SubmitDraftRequest
+	(*SubmitAuthorizedDraftRequest)(nil),             // 37: workfort.uplink.v1.SubmitAuthorizedDraftRequest
+	(*SubmissionRecipientOutcome)(nil),               // 38: workfort.uplink.v1.SubmissionRecipientOutcome
+	(*AgentSendProvenance)(nil),                      // 39: workfort.uplink.v1.AgentSendProvenance
+	(*Submission)(nil),                               // 40: workfort.uplink.v1.Submission
+	(*ListSubmissionsRequest)(nil),                   // 41: workfort.uplink.v1.ListSubmissionsRequest
+	(*ListSubmissionsResponse)(nil),                  // 42: workfort.uplink.v1.ListSubmissionsResponse
+	nil,                                              // 43: workfort.uplink.v1.DraftAttachmentUploadIntent.RequiredHeadersEntry
+	(*timestamppb.Timestamp)(nil),                    // 44: google.protobuf.Timestamp
+	(MailDirection)(0),                               // 45: workfort.uplink.v1.MailDirection
+	(*InboxImportProvenance)(nil),                    // 46: workfort.uplink.v1.InboxImportProvenance
+	(*v1.ActorRef)(nil),                              // 47: workfort.common.v1.ActorRef
 }
 var file_workfort_uplink_v1_mail_proto_depIdxs = []int32{
-	9,  // 0: workfort.uplink.v1.BodyBlock.paragraph:type_name -> workfort.uplink.v1.BodyParagraph
-	10, // 1: workfort.uplink.v1.BodyBlock.list:type_name -> workfort.uplink.v1.BodyList
-	12, // 2: workfort.uplink.v1.BodyBlock.quote:type_name -> workfort.uplink.v1.BodyQuote
-	13, // 3: workfort.uplink.v1.BodyParagraph.spans:type_name -> workfort.uplink.v1.BodySpan
-	11, // 4: workfort.uplink.v1.BodyList.items:type_name -> workfort.uplink.v1.BodyListItem
-	8,  // 5: workfort.uplink.v1.BodyListItem.blocks:type_name -> workfort.uplink.v1.BodyBlock
-	8,  // 6: workfort.uplink.v1.BodyQuote.blocks:type_name -> workfort.uplink.v1.BodyBlock
-	14, // 7: workfort.uplink.v1.BodySpan.emphasis:type_name -> workfort.uplink.v1.BodyEmphasis
-	15, // 8: workfort.uplink.v1.BodySpan.link:type_name -> workfort.uplink.v1.BodyLink
-	13, // 9: workfort.uplink.v1.BodyEmphasis.spans:type_name -> workfort.uplink.v1.BodySpan
-	43, // 10: workfort.uplink.v1.AttachmentDownloadLink.expires_at:type_name -> google.protobuf.Timestamp
+	10, // 0: workfort.uplink.v1.BodyBlock.paragraph:type_name -> workfort.uplink.v1.BodyParagraph
+	11, // 1: workfort.uplink.v1.BodyBlock.list:type_name -> workfort.uplink.v1.BodyList
+	13, // 2: workfort.uplink.v1.BodyBlock.quote:type_name -> workfort.uplink.v1.BodyQuote
+	14, // 3: workfort.uplink.v1.BodyParagraph.spans:type_name -> workfort.uplink.v1.BodySpan
+	12, // 4: workfort.uplink.v1.BodyList.items:type_name -> workfort.uplink.v1.BodyListItem
+	9,  // 5: workfort.uplink.v1.BodyListItem.blocks:type_name -> workfort.uplink.v1.BodyBlock
+	9,  // 6: workfort.uplink.v1.BodyQuote.blocks:type_name -> workfort.uplink.v1.BodyBlock
+	15, // 7: workfort.uplink.v1.BodySpan.emphasis:type_name -> workfort.uplink.v1.BodyEmphasis
+	16, // 8: workfort.uplink.v1.BodySpan.link:type_name -> workfort.uplink.v1.BodyLink
+	14, // 9: workfort.uplink.v1.BodyEmphasis.spans:type_name -> workfort.uplink.v1.BodySpan
+	44, // 10: workfort.uplink.v1.AttachmentDownloadLink.expires_at:type_name -> google.protobuf.Timestamp
 	1,  // 11: workfort.uplink.v1.MailAuthSignals.spf:type_name -> workfort.uplink.v1.MailAuthResult
 	1,  // 12: workfort.uplink.v1.MailAuthSignals.dkim:type_name -> workfort.uplink.v1.MailAuthResult
 	1,  // 13: workfort.uplink.v1.MailAuthSignals.dmarc:type_name -> workfort.uplink.v1.MailAuthResult
-	44, // 14: workfort.uplink.v1.Delivery.direction:type_name -> workfort.uplink.v1.MailDirection
+	45, // 14: workfort.uplink.v1.Delivery.direction:type_name -> workfort.uplink.v1.MailDirection
 	0,  // 15: workfort.uplink.v1.Delivery.folder:type_name -> workfort.uplink.v1.DeliveryFolder
-	43, // 16: workfort.uplink.v1.Delivery.received_at:type_name -> google.protobuf.Timestamp
-	43, // 17: workfort.uplink.v1.Delivery.sent_at:type_name -> google.protobuf.Timestamp
-	7,  // 18: workfort.uplink.v1.Delivery.from:type_name -> workfort.uplink.v1.EmailAddress
-	7,  // 19: workfort.uplink.v1.Delivery.reply_to:type_name -> workfort.uplink.v1.EmailAddress
-	7,  // 20: workfort.uplink.v1.Delivery.to:type_name -> workfort.uplink.v1.EmailAddress
-	7,  // 21: workfort.uplink.v1.Delivery.cc:type_name -> workfort.uplink.v1.EmailAddress
-	7,  // 22: workfort.uplink.v1.Delivery.bcc:type_name -> workfort.uplink.v1.EmailAddress
-	8,  // 23: workfort.uplink.v1.Delivery.body_blocks:type_name -> workfort.uplink.v1.BodyBlock
-	16, // 24: workfort.uplink.v1.Delivery.attachments:type_name -> workfort.uplink.v1.AttachmentRef
-	18, // 25: workfort.uplink.v1.Delivery.auth_signals:type_name -> workfort.uplink.v1.MailAuthSignals
-	44, // 26: workfort.uplink.v1.DeliverySummary.direction:type_name -> workfort.uplink.v1.MailDirection
-	0,  // 27: workfort.uplink.v1.DeliverySummary.folder:type_name -> workfort.uplink.v1.DeliveryFolder
-	43, // 28: workfort.uplink.v1.DeliverySummary.received_at:type_name -> google.protobuf.Timestamp
-	43, // 29: workfort.uplink.v1.DeliverySummary.sent_at:type_name -> google.protobuf.Timestamp
-	7,  // 30: workfort.uplink.v1.DeliverySummary.from:type_name -> workfort.uplink.v1.EmailAddress
-	7,  // 31: workfort.uplink.v1.DeliverySummary.to:type_name -> workfort.uplink.v1.EmailAddress
-	0,  // 32: workfort.uplink.v1.ListDeliveriesRequest.folder:type_name -> workfort.uplink.v1.DeliveryFolder
-	20, // 33: workfort.uplink.v1.ListDeliveriesResponse.deliveries:type_name -> workfort.uplink.v1.DeliverySummary
-	0,  // 34: workfort.uplink.v1.UpdateDeliveryRequest.folder:type_name -> workfort.uplink.v1.DeliveryFolder
-	45, // 35: workfort.uplink.v1.Draft.author:type_name -> workfort.common.v1.ActorRef
-	7,  // 36: workfort.uplink.v1.Draft.from:type_name -> workfort.uplink.v1.EmailAddress
-	7,  // 37: workfort.uplink.v1.Draft.reply_to:type_name -> workfort.uplink.v1.EmailAddress
-	7,  // 38: workfort.uplink.v1.Draft.to:type_name -> workfort.uplink.v1.EmailAddress
-	7,  // 39: workfort.uplink.v1.Draft.cc:type_name -> workfort.uplink.v1.EmailAddress
-	7,  // 40: workfort.uplink.v1.Draft.bcc:type_name -> workfort.uplink.v1.EmailAddress
-	16, // 41: workfort.uplink.v1.Draft.attachments:type_name -> workfort.uplink.v1.AttachmentRef
-	2,  // 42: workfort.uplink.v1.Draft.status:type_name -> workfort.uplink.v1.DraftStatus
-	43, // 43: workfort.uplink.v1.Draft.created_at:type_name -> google.protobuf.Timestamp
-	43, // 44: workfort.uplink.v1.Draft.updated_at:type_name -> google.protobuf.Timestamp
-	2,  // 45: workfort.uplink.v1.ListDraftsRequest.status:type_name -> workfort.uplink.v1.DraftStatus
-	24, // 46: workfort.uplink.v1.ListDraftsResponse.drafts:type_name -> workfort.uplink.v1.Draft
-	7,  // 47: workfort.uplink.v1.CreateDraftRequest.reply_to:type_name -> workfort.uplink.v1.EmailAddress
-	7,  // 48: workfort.uplink.v1.CreateDraftRequest.to:type_name -> workfort.uplink.v1.EmailAddress
-	7,  // 49: workfort.uplink.v1.CreateDraftRequest.cc:type_name -> workfort.uplink.v1.EmailAddress
-	7,  // 50: workfort.uplink.v1.CreateDraftRequest.bcc:type_name -> workfort.uplink.v1.EmailAddress
-	7,  // 51: workfort.uplink.v1.UpdateDraftRequest.reply_to:type_name -> workfort.uplink.v1.EmailAddress
-	7,  // 52: workfort.uplink.v1.UpdateDraftRequest.to:type_name -> workfort.uplink.v1.EmailAddress
-	7,  // 53: workfort.uplink.v1.UpdateDraftRequest.cc:type_name -> workfort.uplink.v1.EmailAddress
-	7,  // 54: workfort.uplink.v1.UpdateDraftRequest.bcc:type_name -> workfort.uplink.v1.EmailAddress
-	43, // 55: workfort.uplink.v1.DraftAttachmentUploadIntent.expires_at:type_name -> google.protobuf.Timestamp
-	42, // 56: workfort.uplink.v1.DraftAttachmentUploadIntent.required_headers:type_name -> workfort.uplink.v1.DraftAttachmentUploadIntent.RequiredHeadersEntry
-	5,  // 57: workfort.uplink.v1.SubmissionRecipientOutcome.header_kind:type_name -> workfort.uplink.v1.RecipientHeaderKind
-	6,  // 58: workfort.uplink.v1.SubmissionRecipientOutcome.state:type_name -> workfort.uplink.v1.SubmissionRecipientState
-	4,  // 59: workfort.uplink.v1.SubmissionRecipientOutcome.failure_reason:type_name -> workfort.uplink.v1.SubmissionFailureReason
-	43, // 60: workfort.uplink.v1.SubmissionRecipientOutcome.updated_at:type_name -> google.protobuf.Timestamp
-	45, // 61: workfort.uplink.v1.AgentSendProvenance.authorized_by:type_name -> workfort.common.v1.ActorRef
-	45, // 62: workfort.uplink.v1.Submission.submitted_by:type_name -> workfort.common.v1.ActorRef
-	45, // 63: workfort.uplink.v1.Submission.approved_by:type_name -> workfort.common.v1.ActorRef
-	37, // 64: workfort.uplink.v1.Submission.recipients:type_name -> workfort.uplink.v1.SubmissionRecipientOutcome
-	3,  // 65: workfort.uplink.v1.Submission.state:type_name -> workfort.uplink.v1.SubmissionState
-	4,  // 66: workfort.uplink.v1.Submission.failure_reason:type_name -> workfort.uplink.v1.SubmissionFailureReason
-	43, // 67: workfort.uplink.v1.Submission.retry_after:type_name -> google.protobuf.Timestamp
-	43, // 68: workfort.uplink.v1.Submission.created_at:type_name -> google.protobuf.Timestamp
-	43, // 69: workfort.uplink.v1.Submission.updated_at:type_name -> google.protobuf.Timestamp
-	38, // 70: workfort.uplink.v1.Submission.agent_authorization:type_name -> workfort.uplink.v1.AgentSendProvenance
-	3,  // 71: workfort.uplink.v1.ListSubmissionsRequest.state:type_name -> workfort.uplink.v1.SubmissionState
-	39, // 72: workfort.uplink.v1.ListSubmissionsResponse.submissions:type_name -> workfort.uplink.v1.Submission
-	73, // [73:73] is the sub-list for method output_type
-	73, // [73:73] is the sub-list for method input_type
-	73, // [73:73] is the sub-list for extension type_name
-	73, // [73:73] is the sub-list for extension extendee
-	0,  // [0:73] is the sub-list for field type_name
+	44, // 16: workfort.uplink.v1.Delivery.received_at:type_name -> google.protobuf.Timestamp
+	44, // 17: workfort.uplink.v1.Delivery.sent_at:type_name -> google.protobuf.Timestamp
+	8,  // 18: workfort.uplink.v1.Delivery.from:type_name -> workfort.uplink.v1.EmailAddress
+	8,  // 19: workfort.uplink.v1.Delivery.reply_to:type_name -> workfort.uplink.v1.EmailAddress
+	8,  // 20: workfort.uplink.v1.Delivery.to:type_name -> workfort.uplink.v1.EmailAddress
+	8,  // 21: workfort.uplink.v1.Delivery.cc:type_name -> workfort.uplink.v1.EmailAddress
+	8,  // 22: workfort.uplink.v1.Delivery.bcc:type_name -> workfort.uplink.v1.EmailAddress
+	9,  // 23: workfort.uplink.v1.Delivery.body_blocks:type_name -> workfort.uplink.v1.BodyBlock
+	17, // 24: workfort.uplink.v1.Delivery.attachments:type_name -> workfort.uplink.v1.AttachmentRef
+	19, // 25: workfort.uplink.v1.Delivery.auth_signals:type_name -> workfort.uplink.v1.MailAuthSignals
+	2,  // 26: workfort.uplink.v1.Delivery.inbound_provenance:type_name -> workfort.uplink.v1.InboundDeliveryProvenance
+	46, // 27: workfort.uplink.v1.Delivery.inbox_import:type_name -> workfort.uplink.v1.InboxImportProvenance
+	45, // 28: workfort.uplink.v1.DeliverySummary.direction:type_name -> workfort.uplink.v1.MailDirection
+	0,  // 29: workfort.uplink.v1.DeliverySummary.folder:type_name -> workfort.uplink.v1.DeliveryFolder
+	44, // 30: workfort.uplink.v1.DeliverySummary.received_at:type_name -> google.protobuf.Timestamp
+	44, // 31: workfort.uplink.v1.DeliverySummary.sent_at:type_name -> google.protobuf.Timestamp
+	8,  // 32: workfort.uplink.v1.DeliverySummary.from:type_name -> workfort.uplink.v1.EmailAddress
+	8,  // 33: workfort.uplink.v1.DeliverySummary.to:type_name -> workfort.uplink.v1.EmailAddress
+	2,  // 34: workfort.uplink.v1.DeliverySummary.inbound_provenance:type_name -> workfort.uplink.v1.InboundDeliveryProvenance
+	0,  // 35: workfort.uplink.v1.ListDeliveriesRequest.folder:type_name -> workfort.uplink.v1.DeliveryFolder
+	21, // 36: workfort.uplink.v1.ListDeliveriesResponse.deliveries:type_name -> workfort.uplink.v1.DeliverySummary
+	0,  // 37: workfort.uplink.v1.UpdateDeliveryRequest.folder:type_name -> workfort.uplink.v1.DeliveryFolder
+	47, // 38: workfort.uplink.v1.Draft.author:type_name -> workfort.common.v1.ActorRef
+	8,  // 39: workfort.uplink.v1.Draft.from:type_name -> workfort.uplink.v1.EmailAddress
+	8,  // 40: workfort.uplink.v1.Draft.reply_to:type_name -> workfort.uplink.v1.EmailAddress
+	8,  // 41: workfort.uplink.v1.Draft.to:type_name -> workfort.uplink.v1.EmailAddress
+	8,  // 42: workfort.uplink.v1.Draft.cc:type_name -> workfort.uplink.v1.EmailAddress
+	8,  // 43: workfort.uplink.v1.Draft.bcc:type_name -> workfort.uplink.v1.EmailAddress
+	17, // 44: workfort.uplink.v1.Draft.attachments:type_name -> workfort.uplink.v1.AttachmentRef
+	3,  // 45: workfort.uplink.v1.Draft.status:type_name -> workfort.uplink.v1.DraftStatus
+	44, // 46: workfort.uplink.v1.Draft.created_at:type_name -> google.protobuf.Timestamp
+	44, // 47: workfort.uplink.v1.Draft.updated_at:type_name -> google.protobuf.Timestamp
+	3,  // 48: workfort.uplink.v1.ListDraftsRequest.status:type_name -> workfort.uplink.v1.DraftStatus
+	25, // 49: workfort.uplink.v1.ListDraftsResponse.drafts:type_name -> workfort.uplink.v1.Draft
+	8,  // 50: workfort.uplink.v1.CreateDraftRequest.reply_to:type_name -> workfort.uplink.v1.EmailAddress
+	8,  // 51: workfort.uplink.v1.CreateDraftRequest.to:type_name -> workfort.uplink.v1.EmailAddress
+	8,  // 52: workfort.uplink.v1.CreateDraftRequest.cc:type_name -> workfort.uplink.v1.EmailAddress
+	8,  // 53: workfort.uplink.v1.CreateDraftRequest.bcc:type_name -> workfort.uplink.v1.EmailAddress
+	8,  // 54: workfort.uplink.v1.UpdateDraftRequest.reply_to:type_name -> workfort.uplink.v1.EmailAddress
+	8,  // 55: workfort.uplink.v1.UpdateDraftRequest.to:type_name -> workfort.uplink.v1.EmailAddress
+	8,  // 56: workfort.uplink.v1.UpdateDraftRequest.cc:type_name -> workfort.uplink.v1.EmailAddress
+	8,  // 57: workfort.uplink.v1.UpdateDraftRequest.bcc:type_name -> workfort.uplink.v1.EmailAddress
+	44, // 58: workfort.uplink.v1.DraftAttachmentUploadIntent.expires_at:type_name -> google.protobuf.Timestamp
+	43, // 59: workfort.uplink.v1.DraftAttachmentUploadIntent.required_headers:type_name -> workfort.uplink.v1.DraftAttachmentUploadIntent.RequiredHeadersEntry
+	6,  // 60: workfort.uplink.v1.SubmissionRecipientOutcome.header_kind:type_name -> workfort.uplink.v1.RecipientHeaderKind
+	7,  // 61: workfort.uplink.v1.SubmissionRecipientOutcome.state:type_name -> workfort.uplink.v1.SubmissionRecipientState
+	5,  // 62: workfort.uplink.v1.SubmissionRecipientOutcome.failure_reason:type_name -> workfort.uplink.v1.SubmissionFailureReason
+	44, // 63: workfort.uplink.v1.SubmissionRecipientOutcome.updated_at:type_name -> google.protobuf.Timestamp
+	47, // 64: workfort.uplink.v1.AgentSendProvenance.authorized_by:type_name -> workfort.common.v1.ActorRef
+	47, // 65: workfort.uplink.v1.Submission.submitted_by:type_name -> workfort.common.v1.ActorRef
+	47, // 66: workfort.uplink.v1.Submission.approved_by:type_name -> workfort.common.v1.ActorRef
+	38, // 67: workfort.uplink.v1.Submission.recipients:type_name -> workfort.uplink.v1.SubmissionRecipientOutcome
+	4,  // 68: workfort.uplink.v1.Submission.state:type_name -> workfort.uplink.v1.SubmissionState
+	5,  // 69: workfort.uplink.v1.Submission.failure_reason:type_name -> workfort.uplink.v1.SubmissionFailureReason
+	44, // 70: workfort.uplink.v1.Submission.retry_after:type_name -> google.protobuf.Timestamp
+	44, // 71: workfort.uplink.v1.Submission.created_at:type_name -> google.protobuf.Timestamp
+	44, // 72: workfort.uplink.v1.Submission.updated_at:type_name -> google.protobuf.Timestamp
+	39, // 73: workfort.uplink.v1.Submission.agent_authorization:type_name -> workfort.uplink.v1.AgentSendProvenance
+	4,  // 74: workfort.uplink.v1.ListSubmissionsRequest.state:type_name -> workfort.uplink.v1.SubmissionState
+	40, // 75: workfort.uplink.v1.ListSubmissionsResponse.submissions:type_name -> workfort.uplink.v1.Submission
+	76, // [76:76] is the sub-list for method output_type
+	76, // [76:76] is the sub-list for method input_type
+	76, // [76:76] is the sub-list for extension type_name
+	76, // [76:76] is the sub-list for extension extendee
+	0,  // [0:76] is the sub-list for field type_name
 }
 
 func init() { file_workfort_uplink_v1_mail_proto_init() }
@@ -3927,6 +4022,7 @@ func file_workfort_uplink_v1_mail_proto_init() {
 		return
 	}
 	file_workfort_uplink_v1_admin_proto_init()
+	file_workfort_uplink_v1_inbox_import_proto_init()
 	file_workfort_uplink_v1_mail_proto_msgTypes[1].OneofWrappers = []any{
 		(*BodyBlock_Paragraph)(nil),
 		(*BodyBlock_List)(nil),
@@ -3948,7 +4044,7 @@ func file_workfort_uplink_v1_mail_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_uplink_v1_mail_proto_rawDesc), len(file_workfort_uplink_v1_mail_proto_rawDesc)),
-			NumEnums:      7,
+			NumEnums:      8,
 			NumMessages:   36,
 			NumExtensions: 0,
 			NumServices:   0,
