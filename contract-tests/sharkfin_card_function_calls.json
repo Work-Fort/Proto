@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Contract vectors for functions that a card calls on its agent (A2UI 1.0 callAgentFunction and agentFunctionResponse); the rules are in proto/workfort/sharkfin/v1/card_api.proto and socket.proto. All names are synthetic. `calls`: valid CallCardFunctionRequest bodies, which come back exactly as written. `responses`: valid agentFunctionResponse messages for the call `fc-1`; `kind` is the case that must be set. Each travels unchanged in RespondCardFunctionRequest and CallCardFunctionResponse. `binary_hex` is the message in the binary format. `invalid_calls` and `invalid_responses` (also for the call `fc-1`) are refused, by the message types or by the rules in the file. `frames`: whole WebSocket frames; `d` is the named message.",
+  "description": "Contract vectors for functions that a card calls on its agent (A2UI 1.0 callAgentFunction and agentFunctionResponse); the rules are in proto/workfort/sharkfin/v1/card_api.proto and socket.proto. All names are synthetic. `calls`: valid CallCardFunctionRequest bodies, which come back exactly as written. `responses`: valid agentFunctionResponse messages for the call `fc-1`, or for the functionCallId in `call_function_call_id`; `kind` is the case that must be set. Each travels unchanged in RespondCardFunctionRequest and CallCardFunctionResponse. `binary_hex` is the message in the binary format. `invalid_calls` and `invalid_responses` (for the same calls) are refused, by the message types or by the rules in the file. `refusals`: JSON bodies of a refused call over REST, with the same `d` on the WebSocket; a body with `code` is CardFunctionCallConflict, one without is StaleCardError. `frames`: whole WebSocket frames; `d` is the named message.",
   "calls": [
     {
       "id": "rest",
@@ -137,6 +137,50 @@
             "functionCallId": "fc-1",
             "callFunction": {
               "@call": "lookup@v2",
+              "catalogId": "https://agents.example.com/catalogs/orders.json",
+              "args": {
+                "query": "Ada"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "empty-surface-id",
+      "title": "A2UI requires surfaceId to be present, not to have text",
+      "body": {
+        "revision": 2,
+        "request_id": "5b0c7a52-6f0e-4a52-9d53-0f6f8f1f2a11",
+        "call": {
+          "version": "1.0",
+          "callAgentFunction": {
+            "surfaceId": "",
+            "functionCallId": "fc-1",
+            "callFunction": {
+              "@call": "lookupCustomer",
+              "catalogId": "https://agents.example.com/catalogs/orders.json",
+              "args": {
+                "query": "Ada"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "empty-function-call-id",
+      "title": "The same for functionCallId",
+      "body": {
+        "revision": 2,
+        "request_id": "5b0c7a52-6f0e-4a52-9d53-0f6f8f1f2a11",
+        "call": {
+          "version": "1.0",
+          "callAgentFunction": {
+            "surfaceId": "main",
+            "functionCallId": "",
+            "callFunction": {
+              "@call": "lookupCustomer",
               "catalogId": "https://agents.example.com/catalogs/orders.json",
               "args": {
                 "query": "Ada"
@@ -359,6 +403,66 @@
           }
         }
       }
+    },
+    {
+      "id": "empty-function-call-id",
+      "title": "An empty functionCallId is repeated as it is",
+      "call_function_call_id": "",
+      "kind": "value",
+      "response": {
+        "version": "1.0",
+        "agentFunctionResponse": {
+          "functionCallId": "",
+          "value": 1.5
+        }
+      },
+      "binary_hex": "0a03312e30120d0a00120911000000000000f83f"
+    },
+    {
+      "id": "error-empty-code",
+      "title": "code must be present, not have text",
+      "kind": "error",
+      "response": {
+        "version": "1.0",
+        "agentFunctionResponse": {
+          "functionCallId": "fc-1",
+          "error": {
+            "code": "",
+            "message": "m"
+          }
+        }
+      }
+    },
+    {
+      "id": "error-empty-message",
+      "title": "The same for message",
+      "kind": "error",
+      "response": {
+        "version": "1.0",
+        "agentFunctionResponse": {
+          "functionCallId": "fc-1",
+          "error": {
+            "code": "E",
+            "message": ""
+          }
+        }
+      }
+    },
+    {
+      "id": "error-empty-code-and-message",
+      "title": "Both are empty",
+      "kind": "error",
+      "response": {
+        "version": "1.0",
+        "agentFunctionResponse": {
+          "functionCallId": "fc-1",
+          "error": {
+            "code": "",
+            "message": ""
+          }
+        }
+      },
+      "binary_hex": "0a03312e30120c0a0466632d311a040a001200"
     }
   ],
   "invalid_calls": [
@@ -402,6 +506,28 @@
             }
           }
         }
+      }
+    },
+    {
+      "id": "empty-request-id",
+      "title": "request_id is empty",
+      "body": {
+        "request_id": "",
+        "call": {
+          "version": "1.0",
+          "callAgentFunction": {
+            "surfaceId": "main",
+            "functionCallId": "fc-1",
+            "callFunction": {
+              "@call": "lookupCustomer",
+              "catalogId": "https://agents.example.com/catalogs/orders.json",
+              "args": {
+                "query": "Ada"
+              }
+            }
+          }
+        },
+        "revision": 2
       }
     },
     {
@@ -513,15 +639,36 @@
       }
     },
     {
-      "id": "empty-surface-id",
-      "title": "surfaceId is empty",
+      "id": "no-function-call-id",
+      "title": "functionCallId is required",
       "body": {
         "revision": 2,
         "request_id": "5b0c7a52-6f0e-4a52-9d53-0f6f8f1f2a11",
         "call": {
           "version": "1.0",
           "callAgentFunction": {
-            "surfaceId": "",
+            "surfaceId": "main",
+            "callFunction": {
+              "@call": "lookupCustomer",
+              "catalogId": "https://agents.example.com/catalogs/orders.json",
+              "args": {
+                "query": "Ada"
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "null-surface-id",
+      "title": "null is not a surfaceId",
+      "body": {
+        "revision": 2,
+        "request_id": "5b0c7a52-6f0e-4a52-9d53-0f6f8f1f2a11",
+        "call": {
+          "version": "1.0",
+          "callAgentFunction": {
+            "surfaceId": null,
             "functionCallId": "fc-1",
             "callFunction": {
               "@call": "lookupCustomer",
@@ -535,8 +682,8 @@
       }
     },
     {
-      "id": "no-function-call-id",
-      "title": "functionCallId is required",
+      "id": "null-function-call-id",
+      "title": "null is not a functionCallId",
       "body": {
         "revision": 2,
         "request_id": "5b0c7a52-6f0e-4a52-9d53-0f6f8f1f2a11",
@@ -544,6 +691,7 @@
           "version": "1.0",
           "callAgentFunction": {
             "surfaceId": "main",
+            "functionCallId": null,
             "callFunction": {
               "@call": "lookupCustomer",
               "catalogId": "https://agents.example.com/catalogs/orders.json",
@@ -1020,6 +1168,51 @@
           "value": 1
         }
       }
+    },
+    {
+      "id": "no-function-call-id-for-an-empty-one",
+      "title": "Missing is not the same as empty",
+      "call_function_call_id": "",
+      "response": {
+        "version": "1.0",
+        "agentFunctionResponse": {
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "function-call-id-for-an-empty-one",
+      "title": "Not the empty functionCallId of the call",
+      "call_function_call_id": "",
+      "response": {
+        "version": "1.0",
+        "agentFunctionResponse": {
+          "functionCallId": "fc-1",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "empty-function-call-id-for-another",
+      "title": "Empty is not the functionCallId of the call",
+      "response": {
+        "version": "1.0",
+        "agentFunctionResponse": {
+          "functionCallId": "",
+          "value": 1
+        }
+      }
+    },
+    {
+      "id": "error-empty-object",
+      "title": "An error without code and message",
+      "response": {
+        "version": "1.0",
+        "agentFunctionResponse": {
+          "functionCallId": "fc-1",
+          "error": {}
+        }
+      }
     }
   ],
   "frames": [
@@ -1208,6 +1401,108 @@
         },
         "ref": "8",
         "ok": true
+      }
+    },
+    {
+      "id": "refused-pending",
+      "message": "CardFunctionCallConflict",
+      "frame": {
+        "type": "reply",
+        "d": {
+          "error": "This call is still waiting for its answer.",
+          "code": "call_pending"
+        },
+        "ref": "9",
+        "ok": false
+      }
+    },
+    {
+      "id": "refused-stale",
+      "message": "StaleCardError",
+      "frame": {
+        "type": "reply",
+        "d": {
+          "error": "the card has changed",
+          "latest_revision": 2,
+          "card": {
+            "messages": [
+              {
+                "createSurface": {
+                  "components": [
+                    {
+                      "component": "Text",
+                      "id": "root",
+                      "text": "Ready"
+                    }
+                  ],
+                  "surfaceId": "main"
+                },
+                "version": "1.0"
+              }
+            ],
+            "revision": 2,
+            "surfaceId": "main"
+          }
+        },
+        "ref": "10",
+        "ok": false
+      }
+    }
+  ],
+  "refusals": [
+    {
+      "id": "call-pending",
+      "message": "CardFunctionCallConflict",
+      "status": 409,
+      "body": {
+        "error": "This call is still waiting for its answer.",
+        "code": "call_pending"
+      }
+    },
+    {
+      "id": "call-finished",
+      "message": "CardFunctionCallConflict",
+      "status": 409,
+      "body": {
+        "error": "This call has ended. Send a new request_id to ask again.",
+        "code": "call_finished"
+      }
+    },
+    {
+      "id": "request-id-reused",
+      "message": "CardFunctionCallConflict",
+      "status": 409,
+      "body": {
+        "error": "This request_id was used for another call.",
+        "code": "request_id_reused"
+      }
+    },
+    {
+      "id": "stale-card",
+      "message": "StaleCardError",
+      "status": 409,
+      "body": {
+        "error": "the card has changed",
+        "latest_revision": 2,
+        "card": {
+          "messages": [
+            {
+              "createSurface": {
+                "components": [
+                  {
+                    "component": "Text",
+                    "id": "root",
+                    "text": "Ready"
+                  }
+                ],
+                "surfaceId": "main"
+              },
+              "version": "1.0"
+            }
+          ],
+          "revision": 2,
+          "surfaceId": "main"
+        }
       }
     }
   ]

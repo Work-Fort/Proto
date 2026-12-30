@@ -1218,12 +1218,13 @@ func (x *CallAgentFunctionMessage) GetCallAgentFunction() *CallAgentFunction {
 // as in the A2UI specification.
 type CallAgentFunction struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
+	// Can be empty.
 	// buf:lint:ignore FIELD_LOWER_SNAKE_CASE
-	SurfaceId string `protobuf:"bytes,1,opt,name=surfaceId,proto3" json:"surfaceId,omitempty"`
+	SurfaceId *string `protobuf:"bytes,1,opt,name=surfaceId,proto3,oneof" json:"surfaceId,omitempty"`
 	// Made by the renderer and repeated in the response. Two viewers or tabs may use
-	// the same one: it identifies a call only within its request.
+	// the same one: it identifies a call only within its request. Can be empty.
 	// buf:lint:ignore FIELD_LOWER_SNAKE_CASE
-	FunctionCallId string `protobuf:"bytes,2,opt,name=functionCallId,proto3" json:"functionCallId,omitempty"`
+	FunctionCallId *string `protobuf:"bytes,2,opt,name=functionCallId,proto3,oneof" json:"functionCallId,omitempty"`
 	// The FunctionCall object of the specification, resolved by the renderer:
 	//
 	//	"@call"      function name, not empty. A name that starts with "@" is a
@@ -1271,15 +1272,15 @@ func (*CallAgentFunction) Descriptor() ([]byte, []int) {
 }
 
 func (x *CallAgentFunction) GetSurfaceId() string {
-	if x != nil {
-		return x.SurfaceId
+	if x != nil && x.SurfaceId != nil {
+		return *x.SurfaceId
 	}
 	return ""
 }
 
 func (x *CallAgentFunction) GetFunctionCallId() string {
-	if x != nil {
-		return x.FunctionCallId
+	if x != nil && x.FunctionCallId != nil {
+		return *x.FunctionCallId
 	}
 	return ""
 }
@@ -1353,9 +1354,9 @@ func (x *AgentFunctionResponseMessage) GetAgentFunctionResponse() *FunctionRespo
 // (common_types.json).
 type FunctionResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Exactly the one of the call. Required.
+	// Exactly the one of the call, also when that is empty. Required.
 	// buf:lint:ignore FIELD_LOWER_SNAKE_CASE
-	FunctionCallId string `protobuf:"bytes,1,opt,name=functionCallId,proto3" json:"functionCallId,omitempty"`
+	FunctionCallId *string `protobuf:"bytes,1,opt,name=functionCallId,proto3,oneof" json:"functionCallId,omitempty"`
 	// Exactly one is set; a response with both or neither is refused.
 	//
 	// Types that are valid to be assigned to Result:
@@ -1398,8 +1399,8 @@ func (*FunctionResponse) Descriptor() ([]byte, []int) {
 }
 
 func (x *FunctionResponse) GetFunctionCallId() string {
-	if x != nil {
-		return x.FunctionCallId
+	if x != nil && x.FunctionCallId != nil {
+		return *x.FunctionCallId
 	}
 	return ""
 }
@@ -1452,16 +1453,17 @@ func (*FunctionResponse_Error) isFunctionResponse_Result() {}
 // FunctionError says why there is no value.
 type FunctionError struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required. Open: an agent uses its own codes. Sharkfin sends:
+	// Required, can be empty. Open: an agent uses its own codes. Sharkfin sends:
 	//
 	//	AGENT_OFFLINE          no connection of the agent is registered; sent at
 	//	                       once
 	//	TIMEOUT                the agent didn't respond in time
-	//	INVALID_FUNCTION_CALL  the card's revision doesn't declare this function
-	//	                       with this catalog and these arguments
-	Code string `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
-	// Required.
-	Message       string `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	//	INVALID_FUNCTION_CALL  this surface of the stored revision has no call of
+	//	                       this function that fits the catalog and arguments. A
+	//	                       separate declaration in a catalog isn't needed.
+	Code *string `protobuf:"bytes,1,opt,name=code,proto3,oneof" json:"code,omitempty"`
+	// Required, can be empty.
+	Message       *string `protobuf:"bytes,2,opt,name=message,proto3,oneof" json:"message,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1497,15 +1499,15 @@ func (*FunctionError) Descriptor() ([]byte, []int) {
 }
 
 func (x *FunctionError) GetCode() string {
-	if x != nil {
-		return x.Code
+	if x != nil && x.Code != nil {
+		return *x.Code
 	}
 	return ""
 }
 
 func (x *FunctionError) GetMessage() string {
-	if x != nil {
-		return x.Message
+	if x != nil && x.Message != nil {
+		return *x.Message
 	}
 	return ""
 }
@@ -1522,9 +1524,23 @@ type CallCardFunctionRequest struct {
 	// The revision that the viewer sees. Required.
 	Revision uint32 `protobuf:"varint,4,opt,name=revision,proto3" json:"revision,omitempty"`
 	// Opaque, made by the client for each call, unique also across its tabs (for
-	// example a UUID). A retry sends the same one with the same call, and the agent
-	// isn't asked twice. With another call it is refused (409, plain text).
-	// Required.
+	// example a UUID). Required, not empty. It keeps a retry from asking the agent
+	// twice, for a short time:
+	//
+	//   - Sharkfin compares it within one viewer, session and card. The session is
+	//     the connection on the WebSocket, and the sign-in or API key over REST. The
+	//     card is the same however the request names it.
+	//   - The first request that Sharkfin accepts takes it, together with the
+	//     revision, the surface and the whole call. A request refused with an error
+	//     doesn't take it.
+	//   - Until the call's original deadline (CardFunctionCalled.deadline_at), also
+	//     when the call ended earlier, every other request with it is refused with
+	//     CardFunctionCallConflict. That request never reaches the agent and never
+	//     gets the result, which goes only to the first request.
+	//   - After the deadline, or a restart of Sharkfin, it is forgotten: a request
+	//     with it is a new call. So a function should be safe to run twice.
+	//
+	// To ask again after an answer or a lost connection, send a new one.
 	RequestId string `protobuf:"bytes,5,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
 	// Required.
 	Call          *CallAgentFunctionMessage `protobuf:"bytes,6,opt,name=call,proto3" json:"call,omitempty"`
@@ -1659,6 +1675,68 @@ func (x *CallCardFunctionResponse) GetResponse() *AgentFunctionResponseMessage {
 	return nil
 }
 
+// CardFunctionCallConflict refuses a call because of its request_id. The agent was
+// not asked again. It never holds the result or anything of the first call.
+type CardFunctionCallConflict struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// For people; programs use code.
+	Error string `protobuf:"bytes,1,opt,name=error,proto3" json:"error,omitempty"`
+	// Always set. Open string:
+	//
+	//	call_pending       the same call is still waiting for its answer, which
+	//	                   goes to the first request
+	//	call_finished      the same call has ended, with or without a value, or its
+	//	                   request was dropped. The answer isn't sent again.
+	//	request_id_reused  the first call had another revision, surface or call
+	Code          string `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CardFunctionCallConflict) Reset() {
+	*x = CardFunctionCallConflict{}
+	mi := &file_workfort_sharkfin_v1_card_api_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CardFunctionCallConflict) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CardFunctionCallConflict) ProtoMessage() {}
+
+func (x *CardFunctionCallConflict) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_sharkfin_v1_card_api_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CardFunctionCallConflict.ProtoReflect.Descriptor instead.
+func (*CardFunctionCallConflict) Descriptor() ([]byte, []int) {
+	return file_workfort_sharkfin_v1_card_api_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *CardFunctionCallConflict) GetError() string {
+	if x != nil {
+		return x.Error
+	}
+	return ""
+}
+
+func (x *CardFunctionCallConflict) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
 // RespondCardFunctionRequest is the agent's response to CardFunctionCalled. It is
 // also the `card_function_respond` WebSocket request. It is not sent with
 // card-updates.
@@ -1667,8 +1745,9 @@ type RespondCardFunctionRequest struct {
 	// CardFunctionCalled.call_id. Required on the WebSocket; over REST the path has
 	// it and this is ignored.
 	CallId string `protobuf:"bytes,1,opt,name=call_id,json=callId,proto3" json:"call_id,omitempty"`
-	// Required. A malformed one, or one with another functionCallId, is refused,
-	// and the call keeps waiting.
+	// Required. A malformed one is refused, and the call keeps waiting. So is one
+	// with another functionCallId, but only if the call waits for this agent:
+	// Sharkfin checks that first, and otherwise answers with accepted false.
 	Response      *AgentFunctionResponseMessage `protobuf:"bytes,2,opt,name=response,proto3" json:"response,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1676,7 +1755,7 @@ type RespondCardFunctionRequest struct {
 
 func (x *RespondCardFunctionRequest) Reset() {
 	*x = RespondCardFunctionRequest{}
-	mi := &file_workfort_sharkfin_v1_card_api_proto_msgTypes[20]
+	mi := &file_workfort_sharkfin_v1_card_api_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1688,7 +1767,7 @@ func (x *RespondCardFunctionRequest) String() string {
 func (*RespondCardFunctionRequest) ProtoMessage() {}
 
 func (x *RespondCardFunctionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_card_api_proto_msgTypes[20]
+	mi := &file_workfort_sharkfin_v1_card_api_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1701,7 +1780,7 @@ func (x *RespondCardFunctionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RespondCardFunctionRequest.ProtoReflect.Descriptor instead.
 func (*RespondCardFunctionRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_card_api_proto_rawDescGZIP(), []int{20}
+	return file_workfort_sharkfin_v1_card_api_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *RespondCardFunctionRequest) GetCallId() string {
@@ -1731,7 +1810,7 @@ type RespondCardFunctionResponse struct {
 
 func (x *RespondCardFunctionResponse) Reset() {
 	*x = RespondCardFunctionResponse{}
-	mi := &file_workfort_sharkfin_v1_card_api_proto_msgTypes[21]
+	mi := &file_workfort_sharkfin_v1_card_api_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1743,7 +1822,7 @@ func (x *RespondCardFunctionResponse) String() string {
 func (*RespondCardFunctionResponse) ProtoMessage() {}
 
 func (x *RespondCardFunctionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_card_api_proto_msgTypes[21]
+	mi := &file_workfort_sharkfin_v1_card_api_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1756,7 +1835,7 @@ func (x *RespondCardFunctionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RespondCardFunctionResponse.ProtoReflect.Descriptor instead.
 func (*RespondCardFunctionResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_card_api_proto_rawDescGZIP(), []int{21}
+	return file_workfort_sharkfin_v1_card_api_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *RespondCardFunctionResponse) GetAccepted() bool {
@@ -1875,22 +1954,29 @@ const file_workfort_sharkfin_v1_card_api_proto_rawDesc = "" +
 	"\x06errors\x18\x06 \x03(\v2\x17.google.protobuf.StructR\x06errors\"\x8b\x01\n" +
 	"\x18CallAgentFunctionMessage\x12\x18\n" +
 	"\aversion\x18\x01 \x01(\tR\aversion\x12U\n" +
-	"\x11callAgentFunction\x18\x02 \x01(\v2'.workfort.sharkfin.v1.CallAgentFunctionR\x11callAgentFunction\"\x96\x01\n" +
-	"\x11CallAgentFunction\x12\x1c\n" +
-	"\tsurfaceId\x18\x01 \x01(\tR\tsurfaceId\x12&\n" +
-	"\x0efunctionCallId\x18\x02 \x01(\tR\x0efunctionCallId\x12;\n" +
-	"\fcallFunction\x18\x03 \x01(\v2\x17.google.protobuf.StructR\fcallFunction\"\x96\x01\n" +
+	"\x11callAgentFunction\x18\x02 \x01(\v2'.workfort.sharkfin.v1.CallAgentFunctionR\x11callAgentFunction\"\xc1\x01\n" +
+	"\x11CallAgentFunction\x12!\n" +
+	"\tsurfaceId\x18\x01 \x01(\tH\x00R\tsurfaceId\x88\x01\x01\x12+\n" +
+	"\x0efunctionCallId\x18\x02 \x01(\tH\x01R\x0efunctionCallId\x88\x01\x01\x12;\n" +
+	"\fcallFunction\x18\x03 \x01(\v2\x17.google.protobuf.StructR\fcallFunctionB\f\n" +
+	"\n" +
+	"_surfaceIdB\x11\n" +
+	"\x0f_functionCallId\"\x96\x01\n" +
 	"\x1cAgentFunctionResponseMessage\x12\x18\n" +
 	"\aversion\x18\x01 \x01(\tR\aversion\x12\\\n" +
-	"\x15agentFunctionResponse\x18\x02 \x01(\v2&.workfort.sharkfin.v1.FunctionResponseR\x15agentFunctionResponse\"\xb1\x01\n" +
-	"\x10FunctionResponse\x12&\n" +
-	"\x0efunctionCallId\x18\x01 \x01(\tR\x0efunctionCallId\x12.\n" +
+	"\x15agentFunctionResponse\x18\x02 \x01(\v2&.workfort.sharkfin.v1.FunctionResponseR\x15agentFunctionResponse\"\xc9\x01\n" +
+	"\x10FunctionResponse\x12+\n" +
+	"\x0efunctionCallId\x18\x01 \x01(\tH\x01R\x0efunctionCallId\x88\x01\x01\x12.\n" +
 	"\x05value\x18\x02 \x01(\v2\x16.google.protobuf.ValueH\x00R\x05value\x12;\n" +
 	"\x05error\x18\x03 \x01(\v2#.workfort.sharkfin.v1.FunctionErrorH\x00R\x05errorB\b\n" +
-	"\x06result\"=\n" +
-	"\rFunctionError\x12\x12\n" +
-	"\x04code\x18\x01 \x01(\tR\x04code\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage\"\xe3\x01\n" +
+	"\x06resultB\x11\n" +
+	"\x0f_functionCallId\"\\\n" +
+	"\rFunctionError\x12\x17\n" +
+	"\x04code\x18\x01 \x01(\tH\x00R\x04code\x88\x01\x01\x12\x1d\n" +
+	"\amessage\x18\x02 \x01(\tH\x01R\amessage\x88\x01\x01B\a\n" +
+	"\x05_codeB\n" +
+	"\n" +
+	"\b_message\"\xe3\x01\n" +
 	"\x17CallCardFunctionRequest\x12\x1d\n" +
 	"\n" +
 	"message_id\x18\x01 \x01(\x03R\tmessageId\x12\x18\n" +
@@ -1902,7 +1988,10 @@ const file_workfort_sharkfin_v1_card_api_proto_rawDesc = "" +
 	"\x04call\x18\x06 \x01(\v2..workfort.sharkfin.v1.CallAgentFunctionMessageR\x04call\"\x83\x01\n" +
 	"\x18CallCardFunctionResponse\x12\x17\n" +
 	"\acall_id\x18\x01 \x01(\tR\x06callId\x12N\n" +
-	"\bresponse\x18\x02 \x01(\v22.workfort.sharkfin.v1.AgentFunctionResponseMessageR\bresponse\"\x85\x01\n" +
+	"\bresponse\x18\x02 \x01(\v22.workfort.sharkfin.v1.AgentFunctionResponseMessageR\bresponse\"D\n" +
+	"\x18CardFunctionCallConflict\x12\x14\n" +
+	"\x05error\x18\x01 \x01(\tR\x05error\x12\x12\n" +
+	"\x04code\x18\x02 \x01(\tR\x04code\"\x85\x01\n" +
 	"\x1aRespondCardFunctionRequest\x12\x17\n" +
 	"\acall_id\x18\x01 \x01(\tR\x06callId\x12N\n" +
 	"\bresponse\x18\x02 \x01(\v22.workfort.sharkfin.v1.AgentFunctionResponseMessageR\bresponse\"K\n" +
@@ -1922,7 +2011,7 @@ func file_workfort_sharkfin_v1_card_api_proto_rawDescGZIP() []byte {
 	return file_workfort_sharkfin_v1_card_api_proto_rawDescData
 }
 
-var file_workfort_sharkfin_v1_card_api_proto_msgTypes = make([]protoimpl.MessageInfo, 22)
+var file_workfort_sharkfin_v1_card_api_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
 var file_workfort_sharkfin_v1_card_api_proto_goTypes = []any{
 	(*ActOnCardRequest)(nil),             // 0: workfort.sharkfin.v1.ActOnCardRequest
 	(*ActOnCardResponse)(nil),            // 1: workfort.sharkfin.v1.ActOnCardResponse
@@ -1944,33 +2033,34 @@ var file_workfort_sharkfin_v1_card_api_proto_goTypes = []any{
 	(*FunctionError)(nil),                // 17: workfort.sharkfin.v1.FunctionError
 	(*CallCardFunctionRequest)(nil),      // 18: workfort.sharkfin.v1.CallCardFunctionRequest
 	(*CallCardFunctionResponse)(nil),     // 19: workfort.sharkfin.v1.CallCardFunctionResponse
-	(*RespondCardFunctionRequest)(nil),   // 20: workfort.sharkfin.v1.RespondCardFunctionRequest
-	(*RespondCardFunctionResponse)(nil),  // 21: workfort.sharkfin.v1.RespondCardFunctionResponse
-	(*structpb.Struct)(nil),              // 22: google.protobuf.Struct
-	(*structpb.Value)(nil),               // 23: google.protobuf.Value
-	(*A2UICard)(nil),                     // 24: workfort.sharkfin.v1.A2UICard
-	(*timestamppb.Timestamp)(nil),        // 25: google.protobuf.Timestamp
-	(*Attachment)(nil),                   // 26: workfort.sharkfin.v1.Attachment
+	(*CardFunctionCallConflict)(nil),     // 20: workfort.sharkfin.v1.CardFunctionCallConflict
+	(*RespondCardFunctionRequest)(nil),   // 21: workfort.sharkfin.v1.RespondCardFunctionRequest
+	(*RespondCardFunctionResponse)(nil),  // 22: workfort.sharkfin.v1.RespondCardFunctionResponse
+	(*structpb.Struct)(nil),              // 23: google.protobuf.Struct
+	(*structpb.Value)(nil),               // 24: google.protobuf.Value
+	(*A2UICard)(nil),                     // 25: workfort.sharkfin.v1.A2UICard
+	(*timestamppb.Timestamp)(nil),        // 26: google.protobuf.Timestamp
+	(*Attachment)(nil),                   // 27: workfort.sharkfin.v1.Attachment
 }
 var file_workfort_sharkfin_v1_card_api_proto_depIdxs = []int32{
-	22, // 0: workfort.sharkfin.v1.ActOnCardRequest.action:type_name -> google.protobuf.Struct
-	23, // 1: workfort.sharkfin.v1.ActOnCardRequest.dataModel:type_name -> google.protobuf.Value
-	22, // 2: workfort.sharkfin.v1.ActOnCardRequest.sender_metadata:type_name -> google.protobuf.Struct
-	24, // 3: workfort.sharkfin.v1.StaleCardError.card:type_name -> workfort.sharkfin.v1.A2UICard
+	23, // 0: workfort.sharkfin.v1.ActOnCardRequest.action:type_name -> google.protobuf.Struct
+	24, // 1: workfort.sharkfin.v1.ActOnCardRequest.dataModel:type_name -> google.protobuf.Value
+	23, // 2: workfort.sharkfin.v1.ActOnCardRequest.sender_metadata:type_name -> google.protobuf.Struct
+	25, // 3: workfort.sharkfin.v1.StaleCardError.card:type_name -> workfort.sharkfin.v1.A2UICard
 	5,  // 4: workfort.sharkfin.v1.InvalidCardError.errors:type_name -> workfort.sharkfin.v1.CardProblem
-	23, // 5: workfort.sharkfin.v1.UpdateCardRequest.a2ui:type_name -> google.protobuf.Value
-	25, // 6: workfort.sharkfin.v1.UpdateCardResponse.updated_at:type_name -> google.protobuf.Timestamp
-	22, // 7: workfort.sharkfin.v1.UpdateCardResponse.renderer_function_response:type_name -> google.protobuf.Struct
-	24, // 8: workfort.sharkfin.v1.CardRevision.card:type_name -> workfort.sharkfin.v1.A2UICard
-	25, // 9: workfort.sharkfin.v1.CardRevision.created_at:type_name -> google.protobuf.Timestamp
-	26, // 10: workfort.sharkfin.v1.CardRevision.attachments:type_name -> workfort.sharkfin.v1.Attachment
-	25, // 11: workfort.sharkfin.v1.StoredCardAction.created_at:type_name -> google.protobuf.Timestamp
-	22, // 12: workfort.sharkfin.v1.StoredCardAction.payload:type_name -> google.protobuf.Struct
-	22, // 13: workfort.sharkfin.v1.ListCardErrorsResponse.errors:type_name -> google.protobuf.Struct
+	24, // 5: workfort.sharkfin.v1.UpdateCardRequest.a2ui:type_name -> google.protobuf.Value
+	26, // 6: workfort.sharkfin.v1.UpdateCardResponse.updated_at:type_name -> google.protobuf.Timestamp
+	23, // 7: workfort.sharkfin.v1.UpdateCardResponse.renderer_function_response:type_name -> google.protobuf.Struct
+	25, // 8: workfort.sharkfin.v1.CardRevision.card:type_name -> workfort.sharkfin.v1.A2UICard
+	26, // 9: workfort.sharkfin.v1.CardRevision.created_at:type_name -> google.protobuf.Timestamp
+	27, // 10: workfort.sharkfin.v1.CardRevision.attachments:type_name -> workfort.sharkfin.v1.Attachment
+	26, // 11: workfort.sharkfin.v1.StoredCardAction.created_at:type_name -> google.protobuf.Timestamp
+	23, // 12: workfort.sharkfin.v1.StoredCardAction.payload:type_name -> google.protobuf.Struct
+	23, // 13: workfort.sharkfin.v1.ListCardErrorsResponse.errors:type_name -> google.protobuf.Struct
 	14, // 14: workfort.sharkfin.v1.CallAgentFunctionMessage.callAgentFunction:type_name -> workfort.sharkfin.v1.CallAgentFunction
-	22, // 15: workfort.sharkfin.v1.CallAgentFunction.callFunction:type_name -> google.protobuf.Struct
+	23, // 15: workfort.sharkfin.v1.CallAgentFunction.callFunction:type_name -> google.protobuf.Struct
 	16, // 16: workfort.sharkfin.v1.AgentFunctionResponseMessage.agentFunctionResponse:type_name -> workfort.sharkfin.v1.FunctionResponse
-	23, // 17: workfort.sharkfin.v1.FunctionResponse.value:type_name -> google.protobuf.Value
+	24, // 17: workfort.sharkfin.v1.FunctionResponse.value:type_name -> google.protobuf.Value
 	17, // 18: workfort.sharkfin.v1.FunctionResponse.error:type_name -> workfort.sharkfin.v1.FunctionError
 	13, // 19: workfort.sharkfin.v1.CallCardFunctionRequest.call:type_name -> workfort.sharkfin.v1.CallAgentFunctionMessage
 	15, // 20: workfort.sharkfin.v1.CallCardFunctionResponse.response:type_name -> workfort.sharkfin.v1.AgentFunctionResponseMessage
@@ -1990,18 +2080,20 @@ func file_workfort_sharkfin_v1_card_api_proto_init() {
 	file_workfort_sharkfin_v1_card_proto_init()
 	file_workfort_sharkfin_v1_rest_api_proto_init()
 	file_workfort_sharkfin_v1_card_api_proto_msgTypes[0].OneofWrappers = []any{}
+	file_workfort_sharkfin_v1_card_api_proto_msgTypes[14].OneofWrappers = []any{}
 	file_workfort_sharkfin_v1_card_api_proto_msgTypes[16].OneofWrappers = []any{
 		(*FunctionResponse_Value)(nil),
 		(*FunctionResponse_Error)(nil),
 	}
-	file_workfort_sharkfin_v1_card_api_proto_msgTypes[21].OneofWrappers = []any{}
+	file_workfort_sharkfin_v1_card_api_proto_msgTypes[17].OneofWrappers = []any{}
+	file_workfort_sharkfin_v1_card_api_proto_msgTypes[22].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_sharkfin_v1_card_api_proto_rawDesc), len(file_workfort_sharkfin_v1_card_api_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   22,
+			NumMessages:   23,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

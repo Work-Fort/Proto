@@ -741,13 +741,20 @@ passed on key for key. The rules are in
   `card_function_respond`, not with `card-updates`. `accepted` false means that no call with this
   ID waits for this agent, whatever the reason.
 - **Two IDs.** `call_id` is Sharkfin's. `functionCallId` is the renderer's, is repeated exactly,
-  and may be the same in two tabs. A retry sends the same `request_id`.
+  and may be the same in two tabs.
+- **A `request_id` works once.** Within one viewer, session and card, Sharkfin remembers it until
+  the call's original deadline. Another request with it is `409` with `CardFunctionCallConflict`,
+  whose `code` is `call_pending`, `call_finished` or `request_id_reused`. The agent isn't asked
+  again and the result isn't sent again. To ask again, send a new one.
 - **`null` is a value.** A `void` function answers `"value": null`. A response has exactly one of
   `value` and `error`: test which one is set, not whether the value is null.
 - **A failed call is a normal answer** with `error`, so the card stays usable. A changed or closed
-  card is `409` with `StaleCardError`.
-- **Only the resolved arguments leave the form.** Unknown fields are refused, nothing is posted or
-  stored, and arguments and results are never logged.
+  card is `409` with `StaleCardError`, which has no `code`.
+- **Empty isn't missing.** `surfaceId`, `functionCallId` and the `code` and `message` of an error
+  must be there but can be empty, as in A2UI. They are `optional` fields, so test whether they are
+  set. `request_id`, `call_id`, `catalogId` and the function name can't be empty.
+- **Only the resolved arguments leave the form.** Unknown fields are refused, over REST and on
+  `/ws`. The wire helpers ignore them, so check the JSON text first. Nothing is posted or stored, and arguments and results are never logged.
 - **`callFunction` is a `Struct`,** because the wire helpers write field names and none can be
   `@call`. `catalogId` is required in it, and a name that starts with `@` is refused.
 

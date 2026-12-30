@@ -20,9 +20,16 @@ const vectors = JSON.parse(
   ),
 ) as {
   calls: { id: string; body: JsonValue }[];
-  responses: { id: string; kind: "value" | "error"; response: JsonValue; binary_hex?: string }[];
+  responses: {
+    id: string;
+    kind: "value" | "error";
+    call_function_call_id?: string;
+    response: JsonValue;
+    binary_hex?: string;
+  }[];
   invalid_calls: { id: string; body: JsonValue }[];
-  invalid_responses: { id: string; response: JsonValue }[];
+  invalid_responses: { id: string; call_function_call_id?: string; response: JsonValue }[];
+  refusals: { id: string; message: string; status: number; body: JsonValue }[];
   frames: { id: string; message: string; frame: JsonObject & { d: JsonValue } }[];
 };
 
@@ -35,7 +42,9 @@ function readCall(body: JsonValue) {
   if (msg.messageId && (msg.channel || msg.seq)) throw new Error("the card is named twice");
   if (msg.call?.version !== "1.0") throw new Error("version is not 1.0");
   const call = msg.call.callAgentFunction;
-  if (!call?.surfaceId || !call.functionCallId) throw new Error("no surfaceId or functionCallId");
+  // Empty is valid.
+  if (call?.surfaceId === undefined || call.functionCallId === undefined)
+    throw new Error("no surfaceId or functionCallId");
   const { "@call": name, catalogId, args, ...rest } = call.callFunction ?? {};
   if (typeof name !== "string" || !/^[^@]/.test(name)) throw new Error("no function name, or a system function");
   if (typeof catalogId !== "string" || !catalogId) throw new Error("no catalogId");
@@ -53,7 +62,7 @@ function readResponse(json: JsonValue, functionCallId: string) {
     throw new Error("another version or functionCallId");
   const { result } = response;
   if (result.case === undefined) throw new Error("neither value nor error");
-  if (result.case === "error" && (!result.value.code || !result.value.message))
+  if (result.case === "error" && (result.value.code === undefined || result.value.message === undefined))
     throw new Error("error without code or message");
   return msg;
 }
@@ -74,8 +83,8 @@ describe("card function calls", () => {
 });
 
 describe("card function responses", () => {
-  it.each(vectors.responses)("$id", ({ kind, response, binary_hex }) => {
-    const msg = readResponse(response, "fc-1");
+  it.each(vectors.responses)("$id", ({ kind, call_function_call_id, response, binary_hex }) => {
+    const msg = readResponse(response, call_function_call_id ?? "fc-1");
     expect(msg.agentFunctionResponse?.result.case).toBe(kind);
     expect(rewrite(responseSchema, msg)).toStrictEqual(response);
     if (binary_hex !== undefined)
@@ -87,8 +96,8 @@ describe("card function responses", () => {
       expect(rewrite<DescMessage>(schema, proto.fromWireJson<DescMessage>(schema, body))).toStrictEqual(body);
   });
 
-  it.each(vectors.invalid_responses)("refuses $id", ({ response }) => {
-    expect(() => readResponse(response, "fc-1")).toThrow();
+  it.each(vectors.invalid_responses)("refuses $id", ({ call_function_call_id, response }) => {
+    expect(() => readResponse(response, call_function_call_id ?? "fc-1")).toThrow();
   });
 
   it("keeps null, the value of a void function, apart from no value", () => {
@@ -102,6 +111,17 @@ describe("card function responses", () => {
   });
 });
 
+// Both refusals are 409, so a client tells them apart by `code`.
+describe("card function refusals", () => {
+  it.each(vectors.refusals)("$id", ({ message, status, body }) => {
+    expect(status).toBe(409);
+    const { code } = proto.fromWireJson(proto.CardFunctionCallConflictSchema, body);
+    const schema: DescMessage = code ? proto.CardFunctionCallConflictSchema : proto.StaleCardErrorSchema;
+    expect(schema.name).toBe(message);
+    expect(rewrite(schema, fromJson(schema, body))).toStrictEqual(body);
+  });
+});
+
 describe("card function frames", () => {
   const schemas: Record<string, DescMessage> = Object.fromEntries(
     [
@@ -112,6 +132,8 @@ describe("card function frames", () => {
       proto.RespondCardFunctionRequestSchema,
       proto.RespondCardFunctionResponseSchema,
       proto.CardFunctionCalledSchema,
+      proto.CardFunctionCallConflictSchema,
+      proto.StaleCardErrorSchema,
     ].map((schema) => [schema.name, schema]),
   );
 

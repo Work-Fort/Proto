@@ -25,6 +25,7 @@ type cardFunctionVectors struct {
 	Responses []struct {
 		ID        string          `json:"id"`
 		Kind      string          `json:"kind"`
+		CallID    *string         `json:"call_function_call_id"`
 		Response  json.RawMessage `json:"response"`
 		BinaryHex string          `json:"binary_hex"`
 	} `json:"responses"`
@@ -34,8 +35,15 @@ type cardFunctionVectors struct {
 	} `json:"invalid_calls"`
 	InvalidResponses []struct {
 		ID       string          `json:"id"`
+		CallID   *string         `json:"call_function_call_id"`
 		Response json.RawMessage `json:"response"`
 	} `json:"invalid_responses"`
+	Refusals []struct {
+		ID      string          `json:"id"`
+		Message string          `json:"message"`
+		Status  int             `json:"status"`
+		Body    json.RawMessage `json:"body"`
+	} `json:"refusals"`
 	Frames []struct {
 		ID      string          `json:"id"`
 		Message string          `json:"message"`
@@ -55,7 +63,7 @@ func loadCardFunctionVectors(t *testing.T) cardFunctionVectors {
 	}
 	for name, n := range map[string]int{
 		"calls": len(v.Calls), "responses": len(v.Responses), "invalid_calls": len(v.InvalidCalls),
-		"invalid_responses": len(v.InvalidResponses), "frames": len(v.Frames),
+		"invalid_responses": len(v.InvalidResponses), "refusals": len(v.Refusals), "frames": len(v.Frames),
 	} {
 		if n == 0 {
 			t.Fatalf("no vectors in %s", name)
@@ -80,7 +88,7 @@ func readCardFunctionCall(raw []byte) (*sharkfinv1.CallCardFunctionRequest, erro
 		return nil, errors.New("the card is named twice")
 	case req.GetCall().GetVersion() != "1.0":
 		return nil, errors.New("version is not 1.0")
-	case call.GetSurfaceId() == "" || call.GetFunctionCallId() == "":
+	case call == nil || call.SurfaceId == nil || call.FunctionCallId == nil: // empty is valid
 		return nil, errors.New("no surfaceId or functionCallId")
 	case name == "" || strings.HasPrefix(name, "@"):
 		return nil, errors.New("no function name, or a system function")
@@ -101,6 +109,14 @@ func readCardFunctionCall(raw []byte) (*sharkfinv1.CallCardFunctionRequest, erro
 	return req, nil
 }
 
+// calledID is the functionCallId of the call that a response vector answers.
+func calledID(id *string) string {
+	if id == nil {
+		return "fc-1"
+	}
+	return *id
+}
+
 // readFunctionResponse reads a response to the call functionCallID.
 func readFunctionResponse(raw []byte, functionCallID string) (*sharkfinv1.AgentFunctionResponseMessage, error) {
 	msg := &sharkfinv1.AgentFunctionResponseMessage{}
@@ -108,13 +124,13 @@ func readFunctionResponse(raw []byte, functionCallID string) (*sharkfinv1.AgentF
 		return nil, err
 	}
 	response := msg.GetAgentFunctionResponse()
-	if msg.GetVersion() != "1.0" || response.GetFunctionCallId() != functionCallID {
+	if msg.GetVersion() != "1.0" || response == nil || response.FunctionCallId == nil || *response.FunctionCallId != functionCallID {
 		return nil, errors.New("another version or functionCallId")
 	}
 	switch r := response.GetResult().(type) {
 	case *sharkfinv1.FunctionResponse_Value:
 	case *sharkfinv1.FunctionResponse_Error:
-		if r.Error.GetCode() == "" || r.Error.GetMessage() == "" {
+		if r.Error.Code == nil || r.Error.Message == nil { // empty is valid
 			return nil, errors.New("error without code or message")
 		}
 	default:
@@ -171,7 +187,7 @@ func TestCardFunctionResponses(t *testing.T) {
 	v := loadCardFunctionVectors(t)
 	for _, c := range v.Responses {
 		t.Run(c.ID, func(t *testing.T) {
-			msg, err := readFunctionResponse(c.Response, "fc-1")
+			msg, err := readFunctionResponse(c.Response, calledID(c.CallID))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -199,7 +215,7 @@ func TestCardFunctionResponses(t *testing.T) {
 	}
 	for _, c := range v.InvalidResponses {
 		t.Run("refuses "+c.ID, func(t *testing.T) {
-			if msg, err := readFunctionResponse(c.Response, "fc-1"); err == nil {
+			if msg, err := readFunctionResponse(c.Response, calledID(c.CallID)); err == nil {
 				t.Errorf("accepted: %v", msg)
 			}
 		})
@@ -216,11 +232,11 @@ func TestCardFunctionNullValueIsAValue(t *testing.T) {
 		}
 		return string(raw)
 	}
-	void := &sharkfinv1.FunctionResponse{FunctionCallId: "fc-1", Result: &sharkfinv1.FunctionResponse_Value{Value: structpb.NewNullValue()}}
+	void := &sharkfinv1.FunctionResponse{FunctionCallId: proto.String("fc-1"), Result: &sharkfinv1.FunctionResponse_Value{Value: structpb.NewNullValue()}}
 	if got, want := write(void), `{"functionCallId":"fc-1","value":null}`; got != want {
 		t.Errorf("null: got %s, want %s", got, want)
 	}
-	if got, want := write(&sharkfinv1.FunctionResponse{FunctionCallId: "fc-1"}), `{"functionCallId":"fc-1"}`; got != want {
+	if got, want := write(&sharkfinv1.FunctionResponse{FunctionCallId: proto.String("fc-1")}), `{"functionCallId":"fc-1"}`; got != want {
 		t.Errorf("absent: got %s, want %s", got, want)
 	}
 	back := &sharkfinv1.FunctionResponse{}
@@ -232,13 +248,44 @@ func TestCardFunctionNullValueIsAValue(t *testing.T) {
 	}
 }
 
+// Both refusals are 409, so a client tells them apart by `code`.
+func TestCardFunctionRefusals(t *testing.T) {
+	codes := map[string]bool{}
+	for _, c := range loadCardFunctionVectors(t).Refusals {
+		t.Run(c.ID, func(t *testing.T) {
+			if c.Status != 409 {
+				t.Errorf("status %d", c.Status)
+			}
+			conflict := &sharkfinv1.CardFunctionCallConflict{}
+			if err := wire.Unmarshal(c.Body, conflict); err != nil {
+				t.Fatal(err)
+			}
+			var m proto.Message = &sharkfinv1.StaleCardError{}
+			if conflict.GetCode() != "" {
+				m = &sharkfinv1.CardFunctionCallConflict{}
+				codes[conflict.GetCode()] = true
+			}
+			if got := string(m.ProtoReflect().Descriptor().Name()); got != c.Message {
+				t.Fatalf("read as %s, want %s", got, c.Message)
+			}
+			if err := protojson.Unmarshal(c.Body, m); err != nil {
+				t.Fatal(err)
+			}
+			checkSameJSON(t, m, c.Body)
+		})
+	}
+	if want := map[string]bool{"call_pending": true, "call_finished": true, "request_id_reused": true}; !reflect.DeepEqual(codes, want) {
+		t.Errorf("codes %v, want %v", codes, want)
+	}
+}
+
 func TestCardFunctionFrames(t *testing.T) {
 	messages := map[string]proto.Message{}
 	for _, m := range []proto.Message{
 		&sharkfinv1.SetCardFunctionHandlerRequest{}, &sharkfinv1.SetCardFunctionHandlerResponse{},
 		&sharkfinv1.CallCardFunctionRequest{}, &sharkfinv1.CallCardFunctionResponse{},
 		&sharkfinv1.RespondCardFunctionRequest{}, &sharkfinv1.RespondCardFunctionResponse{},
-		&sharkfinv1.CardFunctionCalled{},
+		&sharkfinv1.CardFunctionCalled{}, &sharkfinv1.CardFunctionCallConflict{}, &sharkfinv1.StaleCardError{},
 	} {
 		messages[string(m.ProtoReflect().Descriptor().Name())] = m
 	}

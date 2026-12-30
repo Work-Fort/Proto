@@ -32,10 +32,11 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 //   GET  /api/v1/a2ui/capabilities    -> an A2UI document, not modelled: its key
 //                                     is the A2UI version ("1.0")
 //
-// Refusals with a JSON body: StaleCardError (409), CardConfirmationRequired
-// (422) and InvalidCardError (400). Others are plain text. On the WebSocket
-// (socket.proto) the first two are the `d` of a reply with ok false, and the
-// third is JSON text in the message of an error. There a request names the card
+// Refusals with a JSON body: StaleCardError (409), CardFunctionCallConflict
+// (409, only card-function-calls), CardConfirmationRequired (422) and
+// InvalidCardError (400). Others are plain text. On the WebSocket (socket.proto)
+// the first three are the `d` of a reply with ok false, and the last is JSON text
+// in the message of an error. There a request names the card
 // with message_id, or with channel and seq, not both; over REST the path does
 // and these are ignored.
 //
@@ -232,9 +233,17 @@ message ListCardErrorsResponse {
 //   again before it delivers the answer. If a check can't be made, it refuses.
 // - Stale: StaleCardError (409) for a revision that is not the latest or a closed
 //   card, also when that happened while the agent worked.
+// - Repeated: CardFunctionCallConflict (409) for a request_id that was used
+//   before. Both are 409: a body with `code` is this one, one without is
+//   StaleCardError. If both apply, StaleCardError is sent.
 // - Failed calls: a well-formed call that got no value is answered normally (200,
 //   or a reply with ok true), with FunctionError in `response`, so the card can
 //   show it and stays usable. A malformed request is 400 or an "error" frame.
+// - Strict: unknown fields are refused, over REST and on the WebSocket. The wire
+//   helpers ignore them, so Sharkfin checks the JSON text before it decodes it.
+// - Empty strings: A2UI requires its strings to be present, not to have text. The
+//   ones that are `optional` here are required too: one that is missing is
+//   refused, and an empty one is valid and passed on as it is.
 // - Private and short: a call posts no message and stores no action or revision.
 //   Sharkfin keeps it in memory until it ends, and never logs `args`, `value` or
 //   `message`. It ends within the renderer's limit of 30 seconds, transport
@@ -254,12 +263,13 @@ message CallAgentFunctionMessage {
 // CallAgentFunction is the call in it. All fields are required. They are named
 // as in the A2UI specification.
 message CallAgentFunction {
+  // Can be empty.
   // buf:lint:ignore FIELD_LOWER_SNAKE_CASE
-  string surfaceId = 1;
+  optional string surfaceId = 1;
   // Made by the renderer and repeated in the response. Two viewers or tabs may use
-  // the same one: it identifies a call only within its request.
+  // the same one: it identifies a call only within its request. Can be empty.
   // buf:lint:ignore FIELD_LOWER_SNAKE_CASE
-  string functionCallId = 2;
+  optional string functionCallId = 2;
   // The FunctionCall object of the specification, resolved by the renderer:
   //   "@call"      function name, not empty. A name that starts with "@" is a
   //                system function, which never goes to an agent. Required.
@@ -286,9 +296,9 @@ message AgentFunctionResponseMessage {
 // FunctionResponse is FunctionResponse of the A2UI specification
 // (common_types.json).
 message FunctionResponse {
-  // Exactly the one of the call. Required.
+  // Exactly the one of the call, also when that is empty. Required.
   // buf:lint:ignore FIELD_LOWER_SNAKE_CASE
-  string functionCallId = 1;
+  optional string functionCallId = 1;
   // Exactly one is set; a response with both or neither is refused.
   oneof result {
     // Any JSON value. null is a value: a function that returns "void" sends
@@ -302,15 +312,16 @@ message FunctionResponse {
 
 // FunctionError says why there is no value.
 message FunctionError {
-  // Required. Open: an agent uses its own codes. Sharkfin sends:
+  // Required, can be empty. Open: an agent uses its own codes. Sharkfin sends:
   //   AGENT_OFFLINE          no connection of the agent is registered; sent at
   //                          once
   //   TIMEOUT                the agent didn't respond in time
-  //   INVALID_FUNCTION_CALL  the card's revision doesn't declare this function
-  //                          with this catalog and these arguments
-  string code = 1;
-  // Required.
-  string message = 2;
+  //   INVALID_FUNCTION_CALL  this surface of the stored revision has no call of
+  //                          this function that fits the catalog and arguments. A
+  //                          separate declaration in a catalog isn't needed.
+  optional string code = 1;
+  // Required, can be empty.
+  optional string message = 2;
 }
 
 // CallCardFunctionRequest calls a function of the agent that sent the card. It
@@ -324,9 +335,23 @@ message CallCardFunctionRequest {
   // The revision that the viewer sees. Required.
   uint32 revision = 4;
   // Opaque, made by the client for each call, unique also across its tabs (for
-  // example a UUID). A retry sends the same one with the same call, and the agent
-  // isn't asked twice. With another call it is refused (409, plain text).
-  // Required.
+  // example a UUID). Required, not empty. It keeps a retry from asking the agent
+  // twice, for a short time:
+  //
+  // - Sharkfin compares it within one viewer, session and card. The session is
+  //   the connection on the WebSocket, and the sign-in or API key over REST. The
+  //   card is the same however the request names it.
+  // - The first request that Sharkfin accepts takes it, together with the
+  //   revision, the surface and the whole call. A request refused with an error
+  //   doesn't take it.
+  // - Until the call's original deadline (CardFunctionCalled.deadline_at), also
+  //   when the call ended earlier, every other request with it is refused with
+  //   CardFunctionCallConflict. That request never reaches the agent and never
+  //   gets the result, which goes only to the first request.
+  // - After the deadline, or a restart of Sharkfin, it is forgotten: a request
+  //   with it is a new call. So a function should be safe to run twice.
+  //
+  // To ask again after an answer or a lost connection, send a new one.
   string request_id = 5;
   // Required.
   CallAgentFunctionMessage call = 6;
@@ -340,6 +365,20 @@ message CallCardFunctionResponse {
   AgentFunctionResponseMessage response = 2;
 }
 
+// CardFunctionCallConflict refuses a call because of its request_id. The agent was
+// not asked again. It never holds the result or anything of the first call.
+message CardFunctionCallConflict {
+  // For people; programs use code.
+  string error = 1;
+  // Always set. Open string:
+  //   call_pending       the same call is still waiting for its answer, which
+  //                      goes to the first request
+  //   call_finished      the same call has ended, with or without a value, or its
+  //                      request was dropped. The answer isn't sent again.
+  //   request_id_reused  the first call had another revision, surface or call
+  string code = 2;
+}
+
 // RespondCardFunctionRequest is the agent's response to CardFunctionCalled. It is
 // also the `card_function_respond` WebSocket request. It is not sent with
 // card-updates.
@@ -347,8 +386,9 @@ message RespondCardFunctionRequest {
   // CardFunctionCalled.call_id. Required on the WebSocket; over REST the path has
   // it and this is ignored.
   string call_id = 1;
-  // Required. A malformed one, or one with another functionCallId, is refused,
-  // and the call keeps waiting.
+  // Required. A malformed one is refused, and the call keeps waiting. So is one
+  // with another functionCallId, but only if the call waits for this agent:
+  // Sharkfin checks that first, and otherwise answers with accepted false.
   AgentFunctionResponseMessage response = 2;
 }
 
