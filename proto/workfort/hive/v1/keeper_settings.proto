@@ -1,0 +1,58 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// The default keepers of model accounts, kept in Hive's database. A keeper is
+// the principal that keeps the sign-in of an account (account_api.proto).
+//
+// REST (Hive):
+//   GET /v1/settings/keepers  -> KeeperSettings
+//   PUT /v1/settings/keepers  PutKeeperSettingsRequest -> KeeperSettings
+//
+// Access. Both need policy:admin, else 403. The two values are also in
+// SignInSettings (GET /v1/catalog/sign-in-settings), whose permission stays as
+// it is.
+//
+// Changes. A field that is left out, or null, keeps its value. An empty string
+// clears it. Any other value must be the canonical name of a principal: 1 to
+// 256 printable ASCII characters without spaces. Hive does not trim it, and does
+// not check that the principal exists. Hive checks both fields before it stores
+// either: one bad value gets 422 and changes nothing. Both are written in one
+// transaction, and the answer has the values after it. A body without fields
+// changes nothing. Hive must refuse a body with an unknown field (422), so that
+// a misspelled one is not taken for a success.
+//
+// Changes take effect without a restart: SignInSettings and the creation and
+// change of accounts read the stored values each time. Accounts that already
+// have a keeper keep it.
+//
+// Import. Older versions of Hive read these from --default-keeper and
+// --default-login-keeper or their environment variables. Hive imports them once,
+// together:
+//   - A first import with at least one value, or the first PUT that changes or
+//     clears a field, whichever comes first, records in the same transaction
+//     that the import is over. A start without either setting records nothing.
+//   - After that Hive ignores both settings at every start and logs a warning,
+//     so a cleared value never comes back.
+//   - The import trims both values and is all or nothing. A bad value stops the
+//     start, and nothing is stored or recorded.
+
+// KeeperSettings is the answer of GET and PUT /v1/settings/keepers.
+message KeeperSettings {
+  // Keeper that Hive fills in for "openai-chatgpt" accounts that name none, on
+  // creation and on a change to that kind. Never for other kinds. Empty: none.
+  string default_keeper = 1;
+  // Keeper that apps suggest for "claude-acp", "agy-acp" and "github-copilot"
+  // accounts. Only a suggestion: Hive never fills it in. Empty: none.
+  string default_login_keeper = 2;
+}
+
+// PutKeeperSettingsRequest is the body of PUT /v1/settings/keepers.
+message PutKeeperSettingsRequest {
+  // Left out: unchanged. Empty: cleared.
+  optional string default_keeper = 1;
+  // Left out: unchanged. Empty: cleared.
+  optional string default_login_keeper = 2;
+}

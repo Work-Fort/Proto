@@ -103,6 +103,8 @@ export * from "./gen/workfort/hive/v1/rollout_api_pb.js";
 export * from "./gen/workfort/hive/v1/tool_set_api_pb.js";
 export * from "./gen/workfort/hive/v1/policy_api_pb.js";
 export * from "./gen/workfort/hive/v1/user_settings_api_pb.js";
+export * from "./gen/workfort/hive/v1/runtime_env_pb.js";
+export * from "./gen/workfort/hive/v1/keeper_settings_pb.js";
 export * from "./gen/workfort/hive/v1/health_pb.js";
 export * from "./gen/workfort/hive/v1/agent_admin_pb.js";
 export * from "./gen/workfort/hive/v1/agent_replacement_pb.js";

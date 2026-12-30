@@ -214,6 +214,58 @@ func (x *DeviceGrants) GetGrants() []*DeviceGrant {
 	return nil
 }
 
+// ListDeviceGrantsResponse is the answer of GET /v1/me/devices/grants: all grants
+// that the caller has given.
+//
+// This is not a list of the caller's devices, which only Nexus has. A device
+// without grants is not in it, and one that is may be offline or gone.
+type ListDeviceGrantsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The caller's devices with at least one grant, by kind and then serial, both
+	// in byte order. Each is what the route of that device answers. Left out of
+	// ProtoJSON when empty: no grants is 200, not 404.
+	Devices       []*DeviceGrants `protobuf:"bytes,1,rep,name=devices,proto3" json:"devices,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListDeviceGrantsResponse) Reset() {
+	*x = ListDeviceGrantsResponse{}
+	mi := &file_workfort_hive_v1_user_settings_api_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListDeviceGrantsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListDeviceGrantsResponse) ProtoMessage() {}
+
+func (x *ListDeviceGrantsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_hive_v1_user_settings_api_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListDeviceGrantsResponse.ProtoReflect.Descriptor instead.
+func (*ListDeviceGrantsResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_hive_v1_user_settings_api_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *ListDeviceGrantsResponse) GetDevices() []*DeviceGrants {
+	if x != nil {
+		return x.Devices
+	}
+	return nil
+}
+
 // DeviceGrant lets an agent, or every member of a team, use a device.
 type DeviceGrant struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -229,7 +281,7 @@ type DeviceGrant struct {
 
 func (x *DeviceGrant) Reset() {
 	*x = DeviceGrant{}
-	mi := &file_workfort_hive_v1_user_settings_api_proto_msgTypes[3]
+	mi := &file_workfort_hive_v1_user_settings_api_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -241,7 +293,7 @@ func (x *DeviceGrant) String() string {
 func (*DeviceGrant) ProtoMessage() {}
 
 func (x *DeviceGrant) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_user_settings_api_proto_msgTypes[3]
+	mi := &file_workfort_hive_v1_user_settings_api_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -254,7 +306,7 @@ func (x *DeviceGrant) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeviceGrant.ProtoReflect.Descriptor instead.
 func (*DeviceGrant) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_user_settings_api_proto_rawDescGZIP(), []int{3}
+	return file_workfort_hive_v1_user_settings_api_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *DeviceGrant) GetKind() string {
@@ -297,7 +349,7 @@ type PutDeviceGrantsRequest struct {
 
 func (x *PutDeviceGrantsRequest) Reset() {
 	*x = PutDeviceGrantsRequest{}
-	mi := &file_workfort_hive_v1_user_settings_api_proto_msgTypes[4]
+	mi := &file_workfort_hive_v1_user_settings_api_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -309,7 +361,7 @@ func (x *PutDeviceGrantsRequest) String() string {
 func (*PutDeviceGrantsRequest) ProtoMessage() {}
 
 func (x *PutDeviceGrantsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_user_settings_api_proto_msgTypes[4]
+	mi := &file_workfort_hive_v1_user_settings_api_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -322,7 +374,7 @@ func (x *PutDeviceGrantsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PutDeviceGrantsRequest.ProtoReflect.Descriptor instead.
 func (*PutDeviceGrantsRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_user_settings_api_proto_rawDescGZIP(), []int{4}
+	return file_workfort_hive_v1_user_settings_api_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *PutDeviceGrantsRequest) GetGrants() []*DeviceGrantee {
@@ -345,7 +397,7 @@ type DeviceGrantee struct {
 
 func (x *DeviceGrantee) Reset() {
 	*x = DeviceGrantee{}
-	mi := &file_workfort_hive_v1_user_settings_api_proto_msgTypes[5]
+	mi := &file_workfort_hive_v1_user_settings_api_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -357,7 +409,7 @@ func (x *DeviceGrantee) String() string {
 func (*DeviceGrantee) ProtoMessage() {}
 
 func (x *DeviceGrantee) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_user_settings_api_proto_msgTypes[5]
+	mi := &file_workfort_hive_v1_user_settings_api_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -370,7 +422,7 @@ func (x *DeviceGrantee) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeviceGrantee.ProtoReflect.Descriptor instead.
 func (*DeviceGrantee) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_user_settings_api_proto_rawDescGZIP(), []int{5}
+	return file_workfort_hive_v1_user_settings_api_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *DeviceGrantee) GetKind() string {
@@ -407,7 +459,9 @@ const file_workfort_hive_v1_user_settings_api_proto_rawDesc = "" +
 	"\x05owner\x18\x01 \x01(\tR\x05owner\x12\x12\n" +
 	"\x04kind\x18\x02 \x01(\tR\x04kind\x12\x16\n" +
 	"\x06serial\x18\x03 \x01(\tR\x06serial\x125\n" +
-	"\x06grants\x18\x04 \x03(\v2\x1d.workfort.hive.v1.DeviceGrantR\x06grants\"\x8b\x01\n" +
+	"\x06grants\x18\x04 \x03(\v2\x1d.workfort.hive.v1.DeviceGrantR\x06grants\"T\n" +
+	"\x18ListDeviceGrantsResponse\x128\n" +
+	"\adevices\x18\x01 \x03(\v2\x1e.workfort.hive.v1.DeviceGrantsR\adevices\"\x8b\x01\n" +
 	"\vDeviceGrant\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x0e\n" +
 	"\x02id\x18\x02 \x01(\tR\x02id\x12\x1d\n" +
@@ -433,31 +487,33 @@ func file_workfort_hive_v1_user_settings_api_proto_rawDescGZIP() []byte {
 	return file_workfort_hive_v1_user_settings_api_proto_rawDescData
 }
 
-var file_workfort_hive_v1_user_settings_api_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_workfort_hive_v1_user_settings_api_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_workfort_hive_v1_user_settings_api_proto_goTypes = []any{
-	(*PreferenceDocument)(nil),      // 0: workfort.hive.v1.PreferenceDocument
-	(*ListPreferencesResponse)(nil), // 1: workfort.hive.v1.ListPreferencesResponse
-	(*DeviceGrants)(nil),            // 2: workfort.hive.v1.DeviceGrants
-	(*DeviceGrant)(nil),             // 3: workfort.hive.v1.DeviceGrant
-	(*PutDeviceGrantsRequest)(nil),  // 4: workfort.hive.v1.PutDeviceGrantsRequest
-	(*DeviceGrantee)(nil),           // 5: workfort.hive.v1.DeviceGrantee
-	nil,                             // 6: workfort.hive.v1.ListPreferencesResponse.PreferencesEntry
-	(*structpb.Struct)(nil),         // 7: google.protobuf.Struct
-	(*timestamppb.Timestamp)(nil),   // 8: google.protobuf.Timestamp
+	(*PreferenceDocument)(nil),       // 0: workfort.hive.v1.PreferenceDocument
+	(*ListPreferencesResponse)(nil),  // 1: workfort.hive.v1.ListPreferencesResponse
+	(*DeviceGrants)(nil),             // 2: workfort.hive.v1.DeviceGrants
+	(*ListDeviceGrantsResponse)(nil), // 3: workfort.hive.v1.ListDeviceGrantsResponse
+	(*DeviceGrant)(nil),              // 4: workfort.hive.v1.DeviceGrant
+	(*PutDeviceGrantsRequest)(nil),   // 5: workfort.hive.v1.PutDeviceGrantsRequest
+	(*DeviceGrantee)(nil),            // 6: workfort.hive.v1.DeviceGrantee
+	nil,                              // 7: workfort.hive.v1.ListPreferencesResponse.PreferencesEntry
+	(*structpb.Struct)(nil),          // 8: google.protobuf.Struct
+	(*timestamppb.Timestamp)(nil),    // 9: google.protobuf.Timestamp
 }
 var file_workfort_hive_v1_user_settings_api_proto_depIdxs = []int32{
-	7, // 0: workfort.hive.v1.PreferenceDocument.value:type_name -> google.protobuf.Struct
-	8, // 1: workfort.hive.v1.PreferenceDocument.updated_at:type_name -> google.protobuf.Timestamp
-	6, // 2: workfort.hive.v1.ListPreferencesResponse.preferences:type_name -> workfort.hive.v1.ListPreferencesResponse.PreferencesEntry
-	3, // 3: workfort.hive.v1.DeviceGrants.grants:type_name -> workfort.hive.v1.DeviceGrant
-	8, // 4: workfort.hive.v1.DeviceGrant.created_at:type_name -> google.protobuf.Timestamp
-	5, // 5: workfort.hive.v1.PutDeviceGrantsRequest.grants:type_name -> workfort.hive.v1.DeviceGrantee
-	0, // 6: workfort.hive.v1.ListPreferencesResponse.PreferencesEntry.value:type_name -> workfort.hive.v1.PreferenceDocument
-	7, // [7:7] is the sub-list for method output_type
-	7, // [7:7] is the sub-list for method input_type
-	7, // [7:7] is the sub-list for extension type_name
-	7, // [7:7] is the sub-list for extension extendee
-	0, // [0:7] is the sub-list for field type_name
+	8, // 0: workfort.hive.v1.PreferenceDocument.value:type_name -> google.protobuf.Struct
+	9, // 1: workfort.hive.v1.PreferenceDocument.updated_at:type_name -> google.protobuf.Timestamp
+	7, // 2: workfort.hive.v1.ListPreferencesResponse.preferences:type_name -> workfort.hive.v1.ListPreferencesResponse.PreferencesEntry
+	4, // 3: workfort.hive.v1.DeviceGrants.grants:type_name -> workfort.hive.v1.DeviceGrant
+	2, // 4: workfort.hive.v1.ListDeviceGrantsResponse.devices:type_name -> workfort.hive.v1.DeviceGrants
+	9, // 5: workfort.hive.v1.DeviceGrant.created_at:type_name -> google.protobuf.Timestamp
+	6, // 6: workfort.hive.v1.PutDeviceGrantsRequest.grants:type_name -> workfort.hive.v1.DeviceGrantee
+	0, // 7: workfort.hive.v1.ListPreferencesResponse.PreferencesEntry.value:type_name -> workfort.hive.v1.PreferenceDocument
+	8, // [8:8] is the sub-list for method output_type
+	8, // [8:8] is the sub-list for method input_type
+	8, // [8:8] is the sub-list for extension type_name
+	8, // [8:8] is the sub-list for extension extendee
+	0, // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_workfort_hive_v1_user_settings_api_proto_init() }
@@ -471,7 +527,7 @@ func file_workfort_hive_v1_user_settings_api_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_hive_v1_user_settings_api_proto_rawDesc), len(file_workfort_hive_v1_user_settings_api_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   7,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
