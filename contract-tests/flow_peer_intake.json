@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Contract vectors for peer intake. See proto/workfort/flow/v1/peer_intake.proto. A `patch` is a JSON merge patch (RFC 7396). `payloads` are bodies of a submission: one of `requests` with `patch`. `valid` is whether Flow takes it, and `payload_sha256` its digest. `templates` are the first one with `patch`; `supports_fix_offer` is whether an instance with it can accept a FIX_OFFER. In a template, `worker`, `timed_wake`, `review`, `publishes` and `closed` say what a step does, and the keys of a gate are those of StepApproval, with the kind of its subject as `subject_kind`. Each of `scenarios` starts with a fresh `world`: the capabilities of each principal (`instance` \"*\" is global), the instances with their list of peers (`fetch_principal` is this fort's own principal at the Combine of the peer), and what the local Combine answers for each repository and import, under the field names of workfort.combine.v1.RevisionImportReceipt. A step is a request, or a change of the surroundings: `set` patches the world, `move` moves a local item, `restart` restarts Flow with everything it stored. Step n happens at 10:n, and `intake_id` and work item IDs are counted from 1; both are examples. `status` and `code` are the answer, `response` its whole body, `fields` the locations in Problem.errors, and `work_items` how many items the fort has afterwards. `during_import_read` is a request that is answered while this one waits for Combine. Every instance starts workers automatically, but no step here runs a board rule, arms a wake or starts a worker. `subjects` are the ApprovalSubject of a binding, without labels. `checks` are made with the first binding when an item enters the gate (`at` \"gate\") or before something is published (`at` \"publish\"): `receipt_patch` changes the receipt of imp_1, `branch_tip` is the tip of its promoted_branch, and `code` is the refusal.",
+  "description": "Contract vectors for peer intake. See proto/workfort/flow/v1/peer_intake.proto. A `patch` is a JSON merge patch (RFC 7396). `payloads` are bodies of a submission: one of `requests` with `patch`. `valid` is whether Flow takes it, and `payload_sha256` its digest. `templates` are the first one with `patch`; `supports_fix_offer` is whether an instance with it can accept a FIX_OFFER. In a template, `worker`, `timed_wake`, `review`, `publishes` and `closed` say what a step does, and the keys of a gate are those of StepApproval, with the kind of its subject as `subject_kind`. Each of `scenarios` starts with a fresh `world`: the capabilities of each principal (`instance` \"*\" is global), the instances with their list of peers (`fetch_principal` is this fort's own principal at the Combine of the peer), and what the local Combine answers for each repository and import, under the field names of workfort.combine.v1.RevisionImportReceipt. A step is a request, or a change of the surroundings: `set` patches the world, `move` moves a local item, `delete` deletes one, `restart` restarts Flow with everything it stored. Step n happens at 10:n, and `intake_id` and work item IDs are counted from 1; both are examples. `status` and `code` are the answer, `response` its whole body, `fields` the locations in Problem.errors, and `work_items` how many items the fort has afterwards. `during_import_read` is a request that is answered while this one waits for Combine. Every instance starts workers automatically, but no step here runs a board rule, arms a wake or starts a worker. `gate_subjects` have the `digest` that Flow's own domain.GateSubject.ComputeDigest gave for them (Flow commit in `gate_subjects_from`), for \"Subject digest\"; `action` are the action inputs. `subjects` are the ApprovalSubject of a binding, with a digest from the same place, and the `action` that Flow keeps with it. `checks` are the revision check with the first binding, when an item enters the gate (`at` \"gate\") or before something is published (`at` \"publish\"): `receipt_patch` changes the receipt of imp_1, `branch_tip` is the tip of its promoted_branch now (left out if there is no such branch), `approved_digest` is what was approved, and `code` is the refusal.",
   "requests": {
     "issue": {
       "handoff_id": "hnd-issue-1",
@@ -935,6 +935,19 @@
           {
             "capability": "*",
             "instance": "*"
+          }
+        ]
+      },
+      "write-only": {
+        "kind": "user",
+        "grants": [
+          {
+            "capability": "work_item:write",
+            "instance": "ins_dst"
+          },
+          {
+            "capability": "work_item:transition",
+            "instance": "ins_dst"
           }
         ]
       }
@@ -4149,6 +4162,1174 @@
           "work_items": 1
         }
       ]
+    },
+    {
+      "id": "accept-needs-read",
+      "title": "Whoever can write but not read gets nothing, also on a repeat",
+      "steps": [
+        {
+          "as": "peer-a",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intake",
+          "body": {
+            "handoff_id": "hnd-issue-1",
+            "kind": "PEER_INTAKE_KIND_ISSUE",
+            "title": "Export stops at 1,000 rows",
+            "summary": "Steps:\n1. Export a long table.\n2. The file ends early.",
+            "severity": "high",
+            "source_ref": "case-17"
+          },
+          "status": 201,
+          "work_items": 0
+        },
+        {
+          "as": "peer-a",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intake",
+          "body": {
+            "handoff_id": "hnd-fix-1",
+            "kind": "PEER_INTAKE_KIND_FIX_OFFER",
+            "title": "Fix the export limit",
+            "summary": "One reviewed commit.",
+            "revision_offer": {
+              "offer_id": "rof_1",
+              "source_repo_id": "repo_src",
+              "target_repo_id": "repo_dst",
+              "base_sha": "111111111111111111111111111111111111111a",
+              "head_sha": "222222222222222222222222222222222222222b",
+              "bundle_sha256": "444444444444444444444444444444444444444444444444444444444444444d"
+            }
+          },
+          "status": 201,
+          "work_items": 0
+        },
+        {
+          "as": "write-only",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_1/accept",
+          "body": {},
+          "status": 403,
+          "code": "permission_denied",
+          "work_items": 0
+        },
+        {
+          "as": "write-only",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_1/decline",
+          "body": {},
+          "status": 403,
+          "code": "permission_denied",
+          "work_items": 0
+        },
+        {
+          "as": "write-only",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_2/accept",
+          "body": {
+            "import_id": "imp_1"
+          },
+          "status": 403,
+          "code": "permission_denied",
+          "work_items": 0
+        },
+        {
+          "as": "write-only",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_2/decline",
+          "body": {},
+          "status": 403,
+          "code": "permission_denied",
+          "work_items": 0
+        },
+        {
+          "as": "write-only",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_9/accept",
+          "body": {},
+          "status": 403,
+          "code": "permission_denied",
+          "work_items": 0
+        },
+        {
+          "as": "write-only",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_9/decline",
+          "body": {},
+          "status": 403,
+          "code": "permission_denied",
+          "work_items": 0
+        },
+        {
+          "as": "write-only",
+          "method": "GET",
+          "path": "/v1/instances/ins_dst/peer-intakes",
+          "status": 403,
+          "code": "permission_denied",
+          "work_items": 0
+        },
+        {
+          "as": "operator",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_1/accept",
+          "body": {},
+          "status": 200,
+          "work_items": 1
+        },
+        {
+          "as": "operator",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_2/accept",
+          "body": {
+            "import_id": "imp_1"
+          },
+          "status": 200,
+          "work_items": 2
+        },
+        {
+          "as": "write-only",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_1/accept",
+          "body": {},
+          "status": 403,
+          "code": "permission_denied",
+          "work_items": 2
+        },
+        {
+          "as": "write-only",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_2/accept",
+          "body": {
+            "import_id": "imp_1"
+          },
+          "status": 403,
+          "code": "permission_denied",
+          "work_items": 2
+        },
+        {
+          "as": "triager",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_2/accept",
+          "body": {
+            "import_id": "imp_1"
+          },
+          "status": 403,
+          "code": "permission_denied",
+          "work_items": 2
+        },
+        {
+          "as": "triager",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_1/accept",
+          "body": {},
+          "status": 200,
+          "work_items": 2
+        },
+        {
+          "set": {
+            "principals": {
+              "operator": {
+                "grants": [
+                  {
+                    "capability": "work_item:write",
+                    "instance": "ins_dst"
+                  },
+                  {
+                    "capability": "work_item:transition",
+                    "instance": "ins_dst"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "as": "operator",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_1/accept",
+          "body": {},
+          "status": 403,
+          "code": "permission_denied",
+          "work_items": 2
+        },
+        {
+          "as": "operator",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_2/accept",
+          "body": {
+            "import_id": "imp_1"
+          },
+          "status": 403,
+          "code": "permission_denied",
+          "work_items": 2
+        },
+        {
+          "set": {
+            "principals": {
+              "operator": {
+                "grants": [
+                  {
+                    "capability": "work_item:read",
+                    "instance": "ins_dst"
+                  },
+                  {
+                    "capability": "work_item:transition",
+                    "instance": "ins_dst"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "as": "operator",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_1/accept",
+          "body": {},
+          "status": 403,
+          "code": "permission_denied",
+          "work_items": 2
+        },
+        {
+          "set": {
+            "principals": {
+              "operator": {
+                "grants": [
+                  {
+                    "capability": "work_item:read",
+                    "instance": "ins_dst"
+                  },
+                  {
+                    "capability": "work_item:write",
+                    "instance": "ins_dst"
+                  },
+                  {
+                    "capability": "work_item:transition",
+                    "instance": "ins_dst"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "as": "operator",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_2/accept",
+          "body": {
+            "import_id": "imp_1"
+          },
+          "status": 200,
+          "work_items": 2
+        }
+      ]
+    },
+    {
+      "id": "decline-needs-read",
+      "title": "A repeated decline needs the same rights as the first",
+      "steps": [
+        {
+          "as": "peer-a",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intake",
+          "body": {
+            "handoff_id": "hnd-issue-1",
+            "kind": "PEER_INTAKE_KIND_ISSUE",
+            "title": "Export stops at 1,000 rows",
+            "summary": "Steps:\n1. Export a long table.\n2. The file ends early.",
+            "severity": "high",
+            "source_ref": "case-17"
+          },
+          "status": 201,
+          "work_items": 0
+        },
+        {
+          "as": "operator",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_1/decline",
+          "body": {
+            "public_note": "No."
+          },
+          "status": 200,
+          "work_items": 0
+        },
+        {
+          "as": "write-only",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_1/decline",
+          "body": {
+            "public_note": "No."
+          },
+          "status": 403,
+          "code": "permission_denied",
+          "work_items": 0
+        },
+        {
+          "as": "write-only",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_1/accept",
+          "body": {},
+          "status": 403,
+          "code": "permission_denied",
+          "work_items": 0
+        },
+        {
+          "set": {
+            "principals": {
+              "operator": {
+                "grants": [
+                  {
+                    "capability": "work_item:write",
+                    "instance": "ins_dst"
+                  },
+                  {
+                    "capability": "work_item:transition",
+                    "instance": "ins_dst"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "as": "operator",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_1/decline",
+          "body": {
+            "public_note": "No."
+          },
+          "status": 403,
+          "code": "permission_denied",
+          "work_items": 0
+        }
+      ]
+    },
+    {
+      "id": "sender-stands-for-another-fort",
+      "title": "A receipt stays with the fort that handed over",
+      "steps": [
+        {
+          "as": "peer-a",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intake",
+          "body": {
+            "handoff_id": "hnd-issue-1",
+            "kind": "PEER_INTAKE_KIND_ISSUE",
+            "title": "Export stops at 1,000 rows",
+            "summary": "Steps:\n1. Export a long table.\n2. The file ends early.",
+            "severity": "high",
+            "source_ref": "case-17"
+          },
+          "status": 201,
+          "response": {
+            "handoff_id": "hnd-issue-1",
+            "instance_id": "ins_dst",
+            "kind": "PEER_INTAKE_KIND_ISSUE",
+            "state": "PEER_INTAKE_STATE_PENDING_ACCEPTANCE",
+            "payload_sha256": "feeeae79538a4e789c9af631f184c3c8d67f90f024cedd4f6de44522c1e069fd",
+            "received_at": "2026-12-30T10:01:00Z",
+            "updated_at": "2026-12-30T10:01:00Z"
+          },
+          "work_items": 0
+        },
+        {
+          "as": "peer-a",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intake",
+          "body": {
+            "handoff_id": "hnd-fix-1",
+            "kind": "PEER_INTAKE_KIND_FIX_OFFER",
+            "title": "Fix the export limit",
+            "summary": "One reviewed commit.",
+            "revision_offer": {
+              "offer_id": "rof_1",
+              "source_repo_id": "repo_src",
+              "target_repo_id": "repo_dst",
+              "base_sha": "111111111111111111111111111111111111111a",
+              "head_sha": "222222222222222222222222222222222222222b",
+              "bundle_sha256": "444444444444444444444444444444444444444444444444444444444444444d"
+            }
+          },
+          "status": 201,
+          "response": {
+            "handoff_id": "hnd-fix-1",
+            "instance_id": "ins_dst",
+            "kind": "PEER_INTAKE_KIND_FIX_OFFER",
+            "state": "PEER_INTAKE_STATE_PENDING_ACCEPTANCE",
+            "payload_sha256": "edd4a75268c9415a894f212c85bfc1af4cbbd2b8cd34dfe1be095c9ce7395c59",
+            "received_at": "2026-12-30T10:02:00Z",
+            "updated_at": "2026-12-30T10:02:00Z"
+          },
+          "work_items": 0
+        },
+        {
+          "as": "operator",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_1/accept",
+          "body": {},
+          "status": 200,
+          "work_items": 1
+        },
+        {
+          "set": {
+            "instances": {
+              "ins_dst": {
+                "peers": {
+                  "peer-a": {
+                    "source_fort_id": "fort_z"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "as": "peer-a",
+          "method": "GET",
+          "path": "/v1/instances/ins_dst/peer-intake/hnd-issue-1",
+          "status": 404,
+          "code": "not_found",
+          "work_items": 1
+        },
+        {
+          "as": "peer-a",
+          "method": "GET",
+          "path": "/v1/instances/ins_dst/peer-intake/hnd-fix-1",
+          "status": 404,
+          "code": "not_found",
+          "work_items": 1
+        },
+        {
+          "as": "peer-a",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intake",
+          "body": {
+            "handoff_id": "hnd-issue-1",
+            "kind": "PEER_INTAKE_KIND_ISSUE",
+            "title": "Export stops at 1,000 rows",
+            "summary": "Steps:\n1. Export a long table.\n2. The file ends early.",
+            "severity": "high",
+            "source_ref": "case-17"
+          },
+          "status": 409,
+          "code": "idempotency_conflict",
+          "work_items": 1
+        },
+        {
+          "as": "peer-a",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intake",
+          "body": {
+            "handoff_id": "hnd-issue-1",
+            "kind": "PEER_INTAKE_KIND_ISSUE",
+            "title": "Other",
+            "summary": "Steps:\n1. Export a long table.\n2. The file ends early.",
+            "severity": "high",
+            "source_ref": "case-17"
+          },
+          "status": 409,
+          "code": "idempotency_conflict",
+          "work_items": 1
+        },
+        {
+          "as": "peer-a",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intake",
+          "body": {
+            "handoff_id": "hnd-fix-1",
+            "kind": "PEER_INTAKE_KIND_FIX_OFFER",
+            "title": "Fix the export limit",
+            "summary": "One reviewed commit.",
+            "revision_offer": {
+              "offer_id": "rof_1",
+              "source_repo_id": "repo_src",
+              "target_repo_id": "repo_dst",
+              "base_sha": "111111111111111111111111111111111111111a",
+              "head_sha": "222222222222222222222222222222222222222b",
+              "bundle_sha256": "444444444444444444444444444444444444444444444444444444444444444d"
+            }
+          },
+          "status": 409,
+          "code": "idempotency_conflict",
+          "work_items": 1
+        },
+        {
+          "as": "peer-a",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intake",
+          "body": {
+            "handoff_id": "hnd-issue-2",
+            "kind": "PEER_INTAKE_KIND_ISSUE",
+            "title": "Export stops at 1,000 rows",
+            "summary": "Steps:\n1. Export a long table.\n2. The file ends early.",
+            "severity": "high",
+            "source_ref": "case-17"
+          },
+          "status": 201,
+          "work_items": 1
+        },
+        {
+          "as": "peer-a",
+          "method": "GET",
+          "path": "/v1/instances/ins_dst/peer-intake/hnd-issue-2",
+          "status": 200,
+          "work_items": 1
+        },
+        {
+          "set": {
+            "instances": {
+              "ins_dst": {
+                "peers": {
+                  "peer-a": {
+                    "source_fort_id": "fort_a"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "as": "peer-a",
+          "method": "GET",
+          "path": "/v1/instances/ins_dst/peer-intake/hnd-issue-1",
+          "status": 200,
+          "response": {
+            "handoff_id": "hnd-issue-1",
+            "instance_id": "ins_dst",
+            "kind": "PEER_INTAKE_KIND_ISSUE",
+            "state": "PEER_INTAKE_STATE_ACCEPTED",
+            "payload_sha256": "feeeae79538a4e789c9af631f184c3c8d67f90f024cedd4f6de44522c1e069fd",
+            "received_at": "2026-12-30T10:01:00Z",
+            "updated_at": "2026-12-30T10:03:00Z"
+          },
+          "work_items": 1
+        },
+        {
+          "as": "peer-a",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intake",
+          "body": {
+            "handoff_id": "hnd-fix-1",
+            "kind": "PEER_INTAKE_KIND_FIX_OFFER",
+            "title": "Fix the export limit",
+            "summary": "One reviewed commit.",
+            "revision_offer": {
+              "offer_id": "rof_1",
+              "source_repo_id": "repo_src",
+              "target_repo_id": "repo_dst",
+              "base_sha": "111111111111111111111111111111111111111a",
+              "head_sha": "222222222222222222222222222222222222222b",
+              "bundle_sha256": "444444444444444444444444444444444444444444444444444444444444444d"
+            }
+          },
+          "status": 200,
+          "response": {
+            "handoff_id": "hnd-fix-1",
+            "instance_id": "ins_dst",
+            "kind": "PEER_INTAKE_KIND_FIX_OFFER",
+            "state": "PEER_INTAKE_STATE_PENDING_ACCEPTANCE",
+            "payload_sha256": "edd4a75268c9415a894f212c85bfc1af4cbbd2b8cd34dfe1be095c9ce7395c59",
+            "received_at": "2026-12-30T10:02:00Z",
+            "updated_at": "2026-12-30T10:02:00Z"
+          },
+          "work_items": 1
+        },
+        {
+          "as": "peer-a",
+          "method": "GET",
+          "path": "/v1/instances/ins_dst/peer-intake/hnd-issue-2",
+          "status": 404,
+          "code": "not_found",
+          "work_items": 1
+        },
+        {
+          "as": "peer-a",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intake",
+          "body": {
+            "handoff_id": "hnd-issue-2",
+            "kind": "PEER_INTAKE_KIND_ISSUE",
+            "title": "Export stops at 1,000 rows",
+            "summary": "Steps:\n1. Export a long table.\n2. The file ends early.",
+            "severity": "high",
+            "source_ref": "case-17"
+          },
+          "status": 409,
+          "code": "idempotency_conflict",
+          "work_items": 1
+        }
+      ]
+    },
+    {
+      "id": "deleted-issue-item",
+      "title": "Repeating an accept never creates a deleted item again",
+      "steps": [
+        {
+          "as": "peer-a",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intake",
+          "body": {
+            "handoff_id": "hnd-issue-1",
+            "kind": "PEER_INTAKE_KIND_ISSUE",
+            "title": "Export stops at 1,000 rows",
+            "summary": "Steps:\n1. Export a long table.\n2. The file ends early.",
+            "severity": "high",
+            "source_ref": "case-17"
+          },
+          "status": 201,
+          "work_items": 0
+        },
+        {
+          "as": "operator",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_1/accept",
+          "body": {},
+          "status": 200,
+          "response": {
+            "intake": {
+              "intake_id": "pin_1",
+              "instance_id": "ins_dst",
+              "handoff_id": "hnd-issue-1",
+              "kind": "PEER_INTAKE_KIND_ISSUE",
+              "state": "PEER_INTAKE_STATE_ACCEPTED",
+              "sender_principal": "peer-a",
+              "source_fort_id": "fort_a",
+              "target_fort_id": "fort_local",
+              "payload_sha256": "feeeae79538a4e789c9af631f184c3c8d67f90f024cedd4f6de44522c1e069fd",
+              "received_at": "2026-12-30T10:01:00Z",
+              "updated_at": "2026-12-30T10:02:00Z",
+              "title": "Export stops at 1,000 rows",
+              "summary": "Steps:\n1. Export a long table.\n2. The file ends early.",
+              "severity": "high",
+              "source_ref": "case-17",
+              "work_item_id": "wi_1",
+              "decided_by": {
+                "id": "operator",
+                "kind": "user"
+              },
+              "decided_at": "2026-12-30T10:02:00Z"
+            },
+            "work_item": {
+              "id": "wi_1",
+              "instance_id": "ins_dst",
+              "title": "Export stops at 1,000 rows",
+              "description": "Steps:\n1. Export a long table.\n2. The file ends early.",
+              "current_step_id": "triage",
+              "priority": "normal",
+              "bucket": "backlog",
+              "created_at": "2026-12-30T10:02:00Z",
+              "updated_at": "2026-12-30T10:02:00Z"
+            }
+          },
+          "work_items": 1
+        },
+        {
+          "delete": {
+            "work_item_id": "wi_1"
+          }
+        },
+        {
+          "as": "operator",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_1/accept",
+          "body": {},
+          "status": 200,
+          "response": {
+            "intake": {
+              "intake_id": "pin_1",
+              "instance_id": "ins_dst",
+              "handoff_id": "hnd-issue-1",
+              "kind": "PEER_INTAKE_KIND_ISSUE",
+              "state": "PEER_INTAKE_STATE_ACCEPTED",
+              "sender_principal": "peer-a",
+              "source_fort_id": "fort_a",
+              "target_fort_id": "fort_local",
+              "payload_sha256": "feeeae79538a4e789c9af631f184c3c8d67f90f024cedd4f6de44522c1e069fd",
+              "received_at": "2026-12-30T10:01:00Z",
+              "updated_at": "2026-12-30T10:02:00Z",
+              "title": "Export stops at 1,000 rows",
+              "summary": "Steps:\n1. Export a long table.\n2. The file ends early.",
+              "severity": "high",
+              "source_ref": "case-17",
+              "work_item_id": "wi_1",
+              "decided_by": {
+                "id": "operator",
+                "kind": "user"
+              },
+              "decided_at": "2026-12-30T10:02:00Z"
+            }
+          },
+          "work_items": 0
+        },
+        {
+          "restart": true
+        },
+        {
+          "as": "operator",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_1/accept",
+          "body": {
+            "priority": "high"
+          },
+          "status": 200,
+          "response": {
+            "intake": {
+              "intake_id": "pin_1",
+              "instance_id": "ins_dst",
+              "handoff_id": "hnd-issue-1",
+              "kind": "PEER_INTAKE_KIND_ISSUE",
+              "state": "PEER_INTAKE_STATE_ACCEPTED",
+              "sender_principal": "peer-a",
+              "source_fort_id": "fort_a",
+              "target_fort_id": "fort_local",
+              "payload_sha256": "feeeae79538a4e789c9af631f184c3c8d67f90f024cedd4f6de44522c1e069fd",
+              "received_at": "2026-12-30T10:01:00Z",
+              "updated_at": "2026-12-30T10:02:00Z",
+              "title": "Export stops at 1,000 rows",
+              "summary": "Steps:\n1. Export a long table.\n2. The file ends early.",
+              "severity": "high",
+              "source_ref": "case-17",
+              "work_item_id": "wi_1",
+              "decided_by": {
+                "id": "operator",
+                "kind": "user"
+              },
+              "decided_at": "2026-12-30T10:02:00Z"
+            }
+          },
+          "work_items": 0
+        },
+        {
+          "as": "operator",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_1/decline",
+          "body": {},
+          "status": 409,
+          "code": "already_decided",
+          "work_items": 0
+        },
+        {
+          "as": "write-only",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_1/accept",
+          "body": {},
+          "status": 403,
+          "code": "permission_denied",
+          "work_items": 0
+        },
+        {
+          "as": "peer-a",
+          "method": "GET",
+          "path": "/v1/instances/ins_dst/peer-intake/hnd-issue-1",
+          "status": 200,
+          "response": {
+            "handoff_id": "hnd-issue-1",
+            "instance_id": "ins_dst",
+            "kind": "PEER_INTAKE_KIND_ISSUE",
+            "state": "PEER_INTAKE_STATE_ACCEPTED",
+            "payload_sha256": "feeeae79538a4e789c9af631f184c3c8d67f90f024cedd4f6de44522c1e069fd",
+            "received_at": "2026-12-30T10:01:00Z",
+            "updated_at": "2026-12-30T10:02:00Z"
+          },
+          "work_items": 0
+        },
+        {
+          "as": "peer-a",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intake",
+          "body": {
+            "handoff_id": "hnd-issue-1",
+            "kind": "PEER_INTAKE_KIND_ISSUE",
+            "title": "Export stops at 1,000 rows",
+            "summary": "Steps:\n1. Export a long table.\n2. The file ends early.",
+            "severity": "high",
+            "source_ref": "case-17"
+          },
+          "status": 200,
+          "response": {
+            "handoff_id": "hnd-issue-1",
+            "instance_id": "ins_dst",
+            "kind": "PEER_INTAKE_KIND_ISSUE",
+            "state": "PEER_INTAKE_STATE_ACCEPTED",
+            "payload_sha256": "feeeae79538a4e789c9af631f184c3c8d67f90f024cedd4f6de44522c1e069fd",
+            "received_at": "2026-12-30T10:01:00Z",
+            "updated_at": "2026-12-30T10:02:00Z"
+          },
+          "work_items": 0
+        }
+      ]
+    },
+    {
+      "id": "deleted-fix-item",
+      "title": "The binding outlives the item, and only the same import is a repeat",
+      "steps": [
+        {
+          "as": "peer-a",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intake",
+          "body": {
+            "handoff_id": "hnd-fix-1",
+            "kind": "PEER_INTAKE_KIND_FIX_OFFER",
+            "title": "Fix the export limit",
+            "summary": "One reviewed commit.",
+            "revision_offer": {
+              "offer_id": "rof_1",
+              "source_repo_id": "repo_src",
+              "target_repo_id": "repo_dst",
+              "base_sha": "111111111111111111111111111111111111111a",
+              "head_sha": "222222222222222222222222222222222222222b",
+              "bundle_sha256": "444444444444444444444444444444444444444444444444444444444444444d"
+            }
+          },
+          "status": 201,
+          "work_items": 0
+        },
+        {
+          "as": "operator",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_1/accept",
+          "body": {
+            "import_id": "imp_1"
+          },
+          "status": 200,
+          "response": {
+            "intake": {
+              "intake_id": "pin_1",
+              "instance_id": "ins_dst",
+              "handoff_id": "hnd-fix-1",
+              "kind": "PEER_INTAKE_KIND_FIX_OFFER",
+              "state": "PEER_INTAKE_STATE_ACCEPTED",
+              "sender_principal": "peer-a",
+              "source_fort_id": "fort_a",
+              "target_fort_id": "fort_local",
+              "payload_sha256": "edd4a75268c9415a894f212c85bfc1af4cbbd2b8cd34dfe1be095c9ce7395c59",
+              "received_at": "2026-12-30T10:01:00Z",
+              "updated_at": "2026-12-30T10:02:00Z",
+              "title": "Fix the export limit",
+              "summary": "One reviewed commit.",
+              "revision_offer": {
+                "offer_id": "rof_1",
+                "source_repo_id": "repo_src",
+                "target_repo_id": "repo_dst",
+                "base_sha": "111111111111111111111111111111111111111a",
+                "head_sha": "222222222222222222222222222222222222222b",
+                "bundle_sha256": "444444444444444444444444444444444444444444444444444444444444444d"
+              },
+              "work_item_id": "wi_1",
+              "decided_by": {
+                "id": "operator",
+                "kind": "user"
+              },
+              "decided_at": "2026-12-30T10:02:00Z",
+              "revision_binding": {
+                "import_id": "imp_1",
+                "offer_id": "rof_1",
+                "source_fort_id": "fort_a",
+                "source_repo_id": "repo_src",
+                "target_fort_id": "fort_local",
+                "target_repo_id": "repo_dst",
+                "peer_principal": "fort-local-at-a",
+                "base_sha": "111111111111111111111111111111111111111a",
+                "head_sha": "222222222222222222222222222222222222222b",
+                "head_tree_sha": "333333333333333333333333333333333333333c",
+                "bundle_sha256": "444444444444444444444444444444444444444444444444444444444444444d",
+                "quarantine_ref": "refs/workfort/imports/imp_1",
+                "bound_at": "2026-12-30T10:02:00Z"
+              }
+            },
+            "work_item": {
+              "id": "wi_1",
+              "instance_id": "ins_dst",
+              "title": "Fix the export limit",
+              "description": "One reviewed commit.",
+              "current_step_id": "local_review",
+              "priority": "normal",
+              "bucket": "backlog",
+              "created_at": "2026-12-30T10:02:00Z",
+              "updated_at": "2026-12-30T10:02:00Z"
+            }
+          },
+          "work_items": 1
+        },
+        {
+          "delete": {
+            "work_item_id": "wi_1"
+          }
+        },
+        {
+          "set": {
+            "combine_available": false
+          }
+        },
+        {
+          "as": "operator",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_1/accept",
+          "body": {
+            "import_id": "imp_1"
+          },
+          "status": 200,
+          "response": {
+            "intake": {
+              "intake_id": "pin_1",
+              "instance_id": "ins_dst",
+              "handoff_id": "hnd-fix-1",
+              "kind": "PEER_INTAKE_KIND_FIX_OFFER",
+              "state": "PEER_INTAKE_STATE_ACCEPTED",
+              "sender_principal": "peer-a",
+              "source_fort_id": "fort_a",
+              "target_fort_id": "fort_local",
+              "payload_sha256": "edd4a75268c9415a894f212c85bfc1af4cbbd2b8cd34dfe1be095c9ce7395c59",
+              "received_at": "2026-12-30T10:01:00Z",
+              "updated_at": "2026-12-30T10:02:00Z",
+              "title": "Fix the export limit",
+              "summary": "One reviewed commit.",
+              "revision_offer": {
+                "offer_id": "rof_1",
+                "source_repo_id": "repo_src",
+                "target_repo_id": "repo_dst",
+                "base_sha": "111111111111111111111111111111111111111a",
+                "head_sha": "222222222222222222222222222222222222222b",
+                "bundle_sha256": "444444444444444444444444444444444444444444444444444444444444444d"
+              },
+              "work_item_id": "wi_1",
+              "decided_by": {
+                "id": "operator",
+                "kind": "user"
+              },
+              "decided_at": "2026-12-30T10:02:00Z",
+              "revision_binding": {
+                "import_id": "imp_1",
+                "offer_id": "rof_1",
+                "source_fort_id": "fort_a",
+                "source_repo_id": "repo_src",
+                "target_fort_id": "fort_local",
+                "target_repo_id": "repo_dst",
+                "peer_principal": "fort-local-at-a",
+                "base_sha": "111111111111111111111111111111111111111a",
+                "head_sha": "222222222222222222222222222222222222222b",
+                "head_tree_sha": "333333333333333333333333333333333333333c",
+                "bundle_sha256": "444444444444444444444444444444444444444444444444444444444444444d",
+                "quarantine_ref": "refs/workfort/imports/imp_1",
+                "bound_at": "2026-12-30T10:02:00Z"
+              }
+            }
+          },
+          "work_items": 0
+        },
+        {
+          "as": "operator",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_1/accept",
+          "body": {
+            "import_id": "imp_2"
+          },
+          "status": 409,
+          "code": "already_decided",
+          "work_items": 0
+        },
+        {
+          "as": "operator",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_1/decline",
+          "body": {},
+          "status": 409,
+          "code": "already_decided",
+          "work_items": 0
+        },
+        {
+          "as": "peer-a",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intake",
+          "body": {
+            "handoff_id": "hnd-issue-1",
+            "kind": "PEER_INTAKE_KIND_ISSUE",
+            "title": "Export stops at 1,000 rows",
+            "summary": "Steps:\n1. Export a long table.\n2. The file ends early.",
+            "severity": "high",
+            "source_ref": "case-17"
+          },
+          "status": 201,
+          "work_items": 0
+        },
+        {
+          "as": "operator",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_2/accept",
+          "body": {},
+          "status": 200,
+          "response": {
+            "intake": {
+              "intake_id": "pin_2",
+              "instance_id": "ins_dst",
+              "handoff_id": "hnd-issue-1",
+              "kind": "PEER_INTAKE_KIND_ISSUE",
+              "state": "PEER_INTAKE_STATE_ACCEPTED",
+              "sender_principal": "peer-a",
+              "source_fort_id": "fort_a",
+              "target_fort_id": "fort_local",
+              "payload_sha256": "feeeae79538a4e789c9af631f184c3c8d67f90f024cedd4f6de44522c1e069fd",
+              "received_at": "2026-12-30T10:08:00Z",
+              "updated_at": "2026-12-30T10:09:00Z",
+              "title": "Export stops at 1,000 rows",
+              "summary": "Steps:\n1. Export a long table.\n2. The file ends early.",
+              "severity": "high",
+              "source_ref": "case-17",
+              "work_item_id": "wi_2",
+              "decided_by": {
+                "id": "operator",
+                "kind": "user"
+              },
+              "decided_at": "2026-12-30T10:09:00Z"
+            },
+            "work_item": {
+              "id": "wi_2",
+              "instance_id": "ins_dst",
+              "title": "Export stops at 1,000 rows",
+              "description": "Steps:\n1. Export a long table.\n2. The file ends early.",
+              "current_step_id": "triage",
+              "priority": "normal",
+              "bucket": "backlog",
+              "created_at": "2026-12-30T10:09:00Z",
+              "updated_at": "2026-12-30T10:09:00Z"
+            }
+          },
+          "work_items": 1
+        },
+        {
+          "as": "operator",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_1/accept",
+          "body": {
+            "import_id": "imp_1"
+          },
+          "status": 200,
+          "response": {
+            "intake": {
+              "intake_id": "pin_1",
+              "instance_id": "ins_dst",
+              "handoff_id": "hnd-fix-1",
+              "kind": "PEER_INTAKE_KIND_FIX_OFFER",
+              "state": "PEER_INTAKE_STATE_ACCEPTED",
+              "sender_principal": "peer-a",
+              "source_fort_id": "fort_a",
+              "target_fort_id": "fort_local",
+              "payload_sha256": "edd4a75268c9415a894f212c85bfc1af4cbbd2b8cd34dfe1be095c9ce7395c59",
+              "received_at": "2026-12-30T10:01:00Z",
+              "updated_at": "2026-12-30T10:02:00Z",
+              "title": "Fix the export limit",
+              "summary": "One reviewed commit.",
+              "revision_offer": {
+                "offer_id": "rof_1",
+                "source_repo_id": "repo_src",
+                "target_repo_id": "repo_dst",
+                "base_sha": "111111111111111111111111111111111111111a",
+                "head_sha": "222222222222222222222222222222222222222b",
+                "bundle_sha256": "444444444444444444444444444444444444444444444444444444444444444d"
+              },
+              "work_item_id": "wi_1",
+              "decided_by": {
+                "id": "operator",
+                "kind": "user"
+              },
+              "decided_at": "2026-12-30T10:02:00Z",
+              "revision_binding": {
+                "import_id": "imp_1",
+                "offer_id": "rof_1",
+                "source_fort_id": "fort_a",
+                "source_repo_id": "repo_src",
+                "target_fort_id": "fort_local",
+                "target_repo_id": "repo_dst",
+                "peer_principal": "fort-local-at-a",
+                "base_sha": "111111111111111111111111111111111111111a",
+                "head_sha": "222222222222222222222222222222222222222b",
+                "head_tree_sha": "333333333333333333333333333333333333333c",
+                "bundle_sha256": "444444444444444444444444444444444444444444444444444444444444444d",
+                "quarantine_ref": "refs/workfort/imports/imp_1",
+                "bound_at": "2026-12-30T10:02:00Z"
+              }
+            }
+          },
+          "work_items": 1
+        }
+      ]
+    },
+    {
+      "id": "declined-has-no-item-either",
+      "title": "A declined intake is not an accepted one without its item",
+      "steps": [
+        {
+          "as": "peer-a",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intake",
+          "body": {
+            "handoff_id": "hnd-fix-1",
+            "kind": "PEER_INTAKE_KIND_FIX_OFFER",
+            "title": "Fix the export limit",
+            "summary": "One reviewed commit.",
+            "revision_offer": {
+              "offer_id": "rof_1",
+              "source_repo_id": "repo_src",
+              "target_repo_id": "repo_dst",
+              "base_sha": "111111111111111111111111111111111111111a",
+              "head_sha": "222222222222222222222222222222222222222b",
+              "bundle_sha256": "444444444444444444444444444444444444444444444444444444444444444d"
+            }
+          },
+          "status": 201,
+          "work_items": 0
+        },
+        {
+          "as": "operator",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_1/decline",
+          "body": {},
+          "status": 200,
+          "work_items": 0
+        },
+        {
+          "as": "operator",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_1/accept",
+          "body": {
+            "import_id": "imp_1"
+          },
+          "status": 409,
+          "code": "already_decided",
+          "work_items": 0
+        },
+        {
+          "as": "peer-a",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intake",
+          "body": {
+            "handoff_id": "hnd-issue-1",
+            "kind": "PEER_INTAKE_KIND_ISSUE",
+            "title": "Export stops at 1,000 rows",
+            "summary": "Steps:\n1. Export a long table.\n2. The file ends early.",
+            "severity": "high",
+            "source_ref": "case-17"
+          },
+          "status": 201,
+          "work_items": 0
+        },
+        {
+          "as": "operator",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_2/decline",
+          "body": {},
+          "status": 200,
+          "work_items": 0
+        },
+        {
+          "as": "operator",
+          "method": "POST",
+          "path": "/v1/instances/ins_dst/peer-intakes/pin_2/accept",
+          "body": {},
+          "status": 409,
+          "code": "already_decided",
+          "work_items": 0
+        }
+      ]
     }
   ],
   "binding": {
@@ -4165,63 +5346,634 @@
     "bundle_sha256": "444444444444444444444444444444444444444444444444444444444444444d",
     "quarantine_ref": "refs/workfort/imports/imp_1"
   },
+  "gate_subjects_from": "b24972e2e76775ef08d7167227d0b8e4beafe284",
+  "gate_subjects": [
+    {
+      "id": "peer-revision",
+      "kind": "peer-revision",
+      "ref": "222222222222222222222222222222222222222b",
+      "details": [
+        {
+          "key": "import_id",
+          "label": "Import ID",
+          "value": "imp_1"
+        },
+        {
+          "key": "offer_id",
+          "label": "Offer ID",
+          "value": "rof_1"
+        },
+        {
+          "key": "source_fort_id",
+          "label": "Source Fort ID",
+          "value": "fort_a"
+        },
+        {
+          "key": "source_repo_id",
+          "label": "Source repo ID",
+          "value": "repo_src"
+        },
+        {
+          "key": "target_fort_id",
+          "label": "Target Fort ID",
+          "value": "fort_local"
+        },
+        {
+          "key": "target_repo_id",
+          "label": "Target repo ID",
+          "value": "repo_dst"
+        },
+        {
+          "key": "peer_principal",
+          "label": "Peer principal",
+          "value": "fort-local-at-a"
+        },
+        {
+          "key": "base_sha",
+          "label": "Base SHA",
+          "value": "111111111111111111111111111111111111111a"
+        },
+        {
+          "key": "head_sha",
+          "label": "Head SHA",
+          "value": "222222222222222222222222222222222222222b"
+        },
+        {
+          "key": "head_tree_sha",
+          "label": "Head tree SHA",
+          "value": "333333333333333333333333333333333333333c"
+        },
+        {
+          "key": "bundle_sha256",
+          "label": "Bundle SHA-256",
+          "value": "444444444444444444444444444444444444444444444444444444444444444d"
+        },
+        {
+          "key": "quarantine_ref",
+          "label": "Quarantine ref",
+          "value": "refs/workfort/imports/imp_1"
+        }
+      ],
+      "action": {
+        "import_id": "imp_1",
+        "offer_id": "rof_1",
+        "source_fort_id": "fort_a",
+        "source_repo_id": "repo_src",
+        "target_fort_id": "fort_local",
+        "target_repo_id": "repo_dst",
+        "peer_principal": "fort-local-at-a",
+        "base_sha": "111111111111111111111111111111111111111a",
+        "head_sha": "222222222222222222222222222222222222222b",
+        "head_tree_sha": "333333333333333333333333333333333333333c",
+        "bundle_sha256": "444444444444444444444444444444444444444444444444444444444444444d",
+        "quarantine_ref": "refs/workfort/imports/imp_1"
+      },
+      "digest": "a1e0bf97a5958d48c6bbd3c5499dd3229fa2eac216e095e582b077e26fddf756"
+    },
+    {
+      "id": "other-label",
+      "kind": "peer-revision",
+      "ref": "222222222222222222222222222222222222222b",
+      "details": [
+        {
+          "key": "import_id",
+          "label": "Import",
+          "value": "imp_1"
+        },
+        {
+          "key": "offer_id",
+          "label": "Offer ID",
+          "value": "rof_1"
+        },
+        {
+          "key": "source_fort_id",
+          "label": "Source Fort ID",
+          "value": "fort_a"
+        },
+        {
+          "key": "source_repo_id",
+          "label": "Source repo ID",
+          "value": "repo_src"
+        },
+        {
+          "key": "target_fort_id",
+          "label": "Target Fort ID",
+          "value": "fort_local"
+        },
+        {
+          "key": "target_repo_id",
+          "label": "Target repo ID",
+          "value": "repo_dst"
+        },
+        {
+          "key": "peer_principal",
+          "label": "Peer principal",
+          "value": "fort-local-at-a"
+        },
+        {
+          "key": "base_sha",
+          "label": "Base SHA",
+          "value": "111111111111111111111111111111111111111a"
+        },
+        {
+          "key": "head_sha",
+          "label": "Head SHA",
+          "value": "222222222222222222222222222222222222222b"
+        },
+        {
+          "key": "head_tree_sha",
+          "label": "Head tree SHA",
+          "value": "333333333333333333333333333333333333333c"
+        },
+        {
+          "key": "bundle_sha256",
+          "label": "Bundle SHA-256",
+          "value": "444444444444444444444444444444444444444444444444444444444444444d"
+        },
+        {
+          "key": "quarantine_ref",
+          "label": "Quarantine ref",
+          "value": "refs/workfort/imports/imp_1"
+        }
+      ],
+      "action": {
+        "import_id": "imp_1",
+        "offer_id": "rof_1",
+        "source_fort_id": "fort_a",
+        "source_repo_id": "repo_src",
+        "target_fort_id": "fort_local",
+        "target_repo_id": "repo_dst",
+        "peer_principal": "fort-local-at-a",
+        "base_sha": "111111111111111111111111111111111111111a",
+        "head_sha": "222222222222222222222222222222222222222b",
+        "head_tree_sha": "333333333333333333333333333333333333333c",
+        "bundle_sha256": "444444444444444444444444444444444444444444444444444444444444444d",
+        "quarantine_ref": "refs/workfort/imports/imp_1"
+      },
+      "digest": "2905169db3ec322b8a675066db17a0ab4d3a0d1ecd406e4a369c2f666b74830a"
+    },
+    {
+      "id": "other-order",
+      "kind": "peer-revision",
+      "ref": "222222222222222222222222222222222222222b",
+      "details": [
+        {
+          "key": "offer_id",
+          "label": "Offer ID",
+          "value": "rof_1"
+        },
+        {
+          "key": "import_id",
+          "label": "Import ID",
+          "value": "imp_1"
+        },
+        {
+          "key": "source_fort_id",
+          "label": "Source Fort ID",
+          "value": "fort_a"
+        },
+        {
+          "key": "source_repo_id",
+          "label": "Source repo ID",
+          "value": "repo_src"
+        },
+        {
+          "key": "target_fort_id",
+          "label": "Target Fort ID",
+          "value": "fort_local"
+        },
+        {
+          "key": "target_repo_id",
+          "label": "Target repo ID",
+          "value": "repo_dst"
+        },
+        {
+          "key": "peer_principal",
+          "label": "Peer principal",
+          "value": "fort-local-at-a"
+        },
+        {
+          "key": "base_sha",
+          "label": "Base SHA",
+          "value": "111111111111111111111111111111111111111a"
+        },
+        {
+          "key": "head_sha",
+          "label": "Head SHA",
+          "value": "222222222222222222222222222222222222222b"
+        },
+        {
+          "key": "head_tree_sha",
+          "label": "Head tree SHA",
+          "value": "333333333333333333333333333333333333333c"
+        },
+        {
+          "key": "bundle_sha256",
+          "label": "Bundle SHA-256",
+          "value": "444444444444444444444444444444444444444444444444444444444444444d"
+        },
+        {
+          "key": "quarantine_ref",
+          "label": "Quarantine ref",
+          "value": "refs/workfort/imports/imp_1"
+        }
+      ],
+      "action": {
+        "import_id": "imp_1",
+        "offer_id": "rof_1",
+        "source_fort_id": "fort_a",
+        "source_repo_id": "repo_src",
+        "target_fort_id": "fort_local",
+        "target_repo_id": "repo_dst",
+        "peer_principal": "fort-local-at-a",
+        "base_sha": "111111111111111111111111111111111111111a",
+        "head_sha": "222222222222222222222222222222222222222b",
+        "head_tree_sha": "333333333333333333333333333333333333333c",
+        "bundle_sha256": "444444444444444444444444444444444444444444444444444444444444444d",
+        "quarantine_ref": "refs/workfort/imports/imp_1"
+      },
+      "digest": "5842b9b62ac27d8c2570740185d69ba5a778222cc1052718a1a27bcc8fc817ea"
+    },
+    {
+      "id": "without-action",
+      "kind": "peer-revision",
+      "ref": "222222222222222222222222222222222222222b",
+      "details": [
+        {
+          "key": "import_id",
+          "label": "Import ID",
+          "value": "imp_1"
+        },
+        {
+          "key": "offer_id",
+          "label": "Offer ID",
+          "value": "rof_1"
+        },
+        {
+          "key": "source_fort_id",
+          "label": "Source Fort ID",
+          "value": "fort_a"
+        },
+        {
+          "key": "source_repo_id",
+          "label": "Source repo ID",
+          "value": "repo_src"
+        },
+        {
+          "key": "target_fort_id",
+          "label": "Target Fort ID",
+          "value": "fort_local"
+        },
+        {
+          "key": "target_repo_id",
+          "label": "Target repo ID",
+          "value": "repo_dst"
+        },
+        {
+          "key": "peer_principal",
+          "label": "Peer principal",
+          "value": "fort-local-at-a"
+        },
+        {
+          "key": "base_sha",
+          "label": "Base SHA",
+          "value": "111111111111111111111111111111111111111a"
+        },
+        {
+          "key": "head_sha",
+          "label": "Head SHA",
+          "value": "222222222222222222222222222222222222222b"
+        },
+        {
+          "key": "head_tree_sha",
+          "label": "Head tree SHA",
+          "value": "333333333333333333333333333333333333333c"
+        },
+        {
+          "key": "bundle_sha256",
+          "label": "Bundle SHA-256",
+          "value": "444444444444444444444444444444444444444444444444444444444444444d"
+        },
+        {
+          "key": "quarantine_ref",
+          "label": "Quarantine ref",
+          "value": "refs/workfort/imports/imp_1"
+        }
+      ],
+      "action": {},
+      "digest": "a8fbd14c24c846c00742f9750e72093505cd182f021dac37725cfc947a1227f8"
+    },
+    {
+      "id": "action-has-more",
+      "kind": "peer-revision",
+      "ref": "222222222222222222222222222222222222222b",
+      "details": [
+        {
+          "key": "import_id",
+          "label": "Import ID",
+          "value": "imp_1"
+        },
+        {
+          "key": "offer_id",
+          "label": "Offer ID",
+          "value": "rof_1"
+        },
+        {
+          "key": "source_fort_id",
+          "label": "Source Fort ID",
+          "value": "fort_a"
+        },
+        {
+          "key": "source_repo_id",
+          "label": "Source repo ID",
+          "value": "repo_src"
+        },
+        {
+          "key": "target_fort_id",
+          "label": "Target Fort ID",
+          "value": "fort_local"
+        },
+        {
+          "key": "target_repo_id",
+          "label": "Target repo ID",
+          "value": "repo_dst"
+        },
+        {
+          "key": "peer_principal",
+          "label": "Peer principal",
+          "value": "fort-local-at-a"
+        },
+        {
+          "key": "base_sha",
+          "label": "Base SHA",
+          "value": "111111111111111111111111111111111111111a"
+        },
+        {
+          "key": "head_sha",
+          "label": "Head SHA",
+          "value": "222222222222222222222222222222222222222b"
+        },
+        {
+          "key": "head_tree_sha",
+          "label": "Head tree SHA",
+          "value": "333333333333333333333333333333333333333c"
+        },
+        {
+          "key": "bundle_sha256",
+          "label": "Bundle SHA-256",
+          "value": "444444444444444444444444444444444444444444444444444444444444444d"
+        },
+        {
+          "key": "quarantine_ref",
+          "label": "Quarantine ref",
+          "value": "refs/workfort/imports/imp_1"
+        }
+      ],
+      "action": {
+        "import_id": "imp_1",
+        "offer_id": "rof_1",
+        "source_fort_id": "fort_a",
+        "source_repo_id": "repo_src",
+        "target_fort_id": "fort_local",
+        "target_repo_id": "repo_dst",
+        "peer_principal": "fort-local-at-a",
+        "base_sha": "111111111111111111111111111111111111111a",
+        "head_sha": "222222222222222222222222222222222222222b",
+        "head_tree_sha": "333333333333333333333333333333333333333c",
+        "bundle_sha256": "444444444444444444444444444444444444444444444444444444444444444d",
+        "quarantine_ref": "refs/workfort/imports/imp_1",
+        "promoted_branch": "review/peer-fix-1"
+      },
+      "digest": "05cceb1098bef1e54236e7114548388217a6b92f838da73f28667cbd21a03a20"
+    },
+    {
+      "id": "action-differs-from-details",
+      "kind": "peer-revision",
+      "ref": "222222222222222222222222222222222222222b",
+      "details": [
+        {
+          "key": "import_id",
+          "label": "Import ID",
+          "value": "imp_1"
+        },
+        {
+          "key": "offer_id",
+          "label": "Offer ID",
+          "value": "rof_1"
+        },
+        {
+          "key": "source_fort_id",
+          "label": "Source Fort ID",
+          "value": "fort_a"
+        },
+        {
+          "key": "source_repo_id",
+          "label": "Source repo ID",
+          "value": "repo_src"
+        },
+        {
+          "key": "target_fort_id",
+          "label": "Target Fort ID",
+          "value": "fort_local"
+        },
+        {
+          "key": "target_repo_id",
+          "label": "Target repo ID",
+          "value": "repo_dst"
+        },
+        {
+          "key": "peer_principal",
+          "label": "Peer principal",
+          "value": "fort-local-at-a"
+        },
+        {
+          "key": "base_sha",
+          "label": "Base SHA",
+          "value": "111111111111111111111111111111111111111a"
+        },
+        {
+          "key": "head_sha",
+          "label": "Head SHA",
+          "value": "222222222222222222222222222222222222222b"
+        },
+        {
+          "key": "head_tree_sha",
+          "label": "Head tree SHA",
+          "value": "333333333333333333333333333333333333333c"
+        },
+        {
+          "key": "bundle_sha256",
+          "label": "Bundle SHA-256",
+          "value": "444444444444444444444444444444444444444444444444444444444444444d"
+        },
+        {
+          "key": "quarantine_ref",
+          "label": "Quarantine ref",
+          "value": "refs/workfort/imports/imp_1"
+        }
+      ],
+      "action": {
+        "import_id": "imp_1",
+        "offer_id": "rof_1",
+        "source_fort_id": "fort_a",
+        "source_repo_id": "repo_src",
+        "target_fort_id": "fort_local",
+        "target_repo_id": "repo_dst",
+        "peer_principal": "fort-local-at-a",
+        "base_sha": "6666666666666666666666666666666666666666",
+        "head_sha": "222222222222222222222222222222222222222b",
+        "head_tree_sha": "333333333333333333333333333333333333333c",
+        "bundle_sha256": "444444444444444444444444444444444444444444444444444444444444444d",
+        "quarantine_ref": "refs/workfort/imports/imp_1"
+      },
+      "digest": "3ac3dbf63de66e9456a31b60abc39416915a21c6c7c962d1097a9b67586a5b92"
+    },
+    {
+      "id": "web-bundle-release",
+      "kind": "web-bundle-release",
+      "ref": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "details": [
+        {
+          "key": "destination",
+          "label": "Destination",
+          "value": "prj_1 / app_1"
+        },
+        {
+          "key": "channel",
+          "label": "Channel",
+          "value": "live"
+        },
+        {
+          "key": "artifact_digest",
+          "label": "Bundle digest",
+          "value": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+        },
+        {
+          "key": "expected_prior_revision",
+          "label": "Replaces revision",
+          "value": "0"
+        }
+      ],
+      "action": {
+        "project_id": "prj_1",
+        "app_id": "app_1",
+        "channel": "live",
+        "source_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "digest": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+        "expected_prior_revision": "0"
+      },
+      "digest": "0fab99bb5c285440852748b9ddd0d954fbe3c26cf47cdaf4c93f65be2d2ccfd4"
+    },
+    {
+      "id": "lengths-are-bytes",
+      "kind": "x",
+      "ref": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "details": [
+        {
+          "key": "k",
+          "label": "Gr\u00f6\u00dfe",
+          "value": "\ud83d\ude80\n1:a"
+        }
+      ],
+      "action": {
+        "b": "\u00e9",
+        "a_b": "2",
+        "a1": "1"
+      },
+      "digest": "e597b1b9101168fcd402ae83bf540366dcf46470a61c262879795f91f8550188"
+    },
+    {
+      "id": "bare",
+      "kind": "x",
+      "ref": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "details": [],
+      "action": {},
+      "digest": "f5c297d038eb3ba77b003ad89fd1d4f144253bc92f8c061af449ced1f0e78b03"
+    }
+  ],
   "subjects": [
     {
       "id": "binding",
       "subject": {
         "kind": "peer-revision",
         "ref": "222222222222222222222222222222222222222b",
-        "digest": "sha256:3bd41e7bff4de8696b6ebf5679f86f9d231b52a3ca9102050bf9aefa878179dc",
+        "digest": "a1e0bf97a5958d48c6bbd3c5499dd3229fa2eac216e095e582b077e26fddf756",
         "details": [
           {
             "key": "import_id",
+            "label": "Import ID",
             "value": "imp_1"
           },
           {
             "key": "offer_id",
+            "label": "Offer ID",
             "value": "rof_1"
           },
           {
             "key": "source_fort_id",
+            "label": "Source Fort ID",
             "value": "fort_a"
           },
           {
             "key": "source_repo_id",
+            "label": "Source repo ID",
             "value": "repo_src"
           },
           {
             "key": "target_fort_id",
+            "label": "Target Fort ID",
             "value": "fort_local"
           },
           {
             "key": "target_repo_id",
+            "label": "Target repo ID",
             "value": "repo_dst"
           },
           {
             "key": "peer_principal",
+            "label": "Peer principal",
             "value": "fort-local-at-a"
           },
           {
             "key": "base_sha",
+            "label": "Base SHA",
             "value": "111111111111111111111111111111111111111a"
           },
           {
             "key": "head_sha",
+            "label": "Head SHA",
             "value": "222222222222222222222222222222222222222b"
           },
           {
             "key": "head_tree_sha",
+            "label": "Head tree SHA",
             "value": "333333333333333333333333333333333333333c"
           },
           {
             "key": "bundle_sha256",
+            "label": "Bundle SHA-256",
             "value": "444444444444444444444444444444444444444444444444444444444444444d"
           },
           {
             "key": "quarantine_ref",
+            "label": "Quarantine ref",
             "value": "refs/workfort/imports/imp_1"
           }
         ]
+      },
+      "action": {
+        "import_id": "imp_1",
+        "offer_id": "rof_1",
+        "source_fort_id": "fort_a",
+        "source_repo_id": "repo_src",
+        "target_fort_id": "fort_local",
+        "target_repo_id": "repo_dst",
+        "peer_principal": "fort-local-at-a",
+        "base_sha": "111111111111111111111111111111111111111a",
+        "head_sha": "222222222222222222222222222222222222222b",
+        "head_tree_sha": "333333333333333333333333333333333333333c",
+        "bundle_sha256": "444444444444444444444444444444444444444444444444444444444444444d",
+        "quarantine_ref": "refs/workfort/imports/imp_1"
       }
     },
     {
@@ -4232,57 +5984,83 @@
       "subject": {
         "kind": "peer-revision",
         "ref": "222222222222222222222222222222222222222b",
-        "digest": "sha256:be279dbd7f238ae8557146b490b4aad1636ac8131fa6a784a10ca2f0d4eb3f43",
+        "digest": "c0b27fa138b47cc14432415399ef319741e241e17840a7e3e07a28c35c6c155b",
         "details": [
           {
             "key": "import_id",
+            "label": "Import ID",
             "value": "imp_2"
           },
           {
             "key": "offer_id",
+            "label": "Offer ID",
             "value": "rof_1"
           },
           {
             "key": "source_fort_id",
+            "label": "Source Fort ID",
             "value": "fort_a"
           },
           {
             "key": "source_repo_id",
+            "label": "Source repo ID",
             "value": "repo_src"
           },
           {
             "key": "target_fort_id",
+            "label": "Target Fort ID",
             "value": "fort_local"
           },
           {
             "key": "target_repo_id",
+            "label": "Target repo ID",
             "value": "repo_dst"
           },
           {
             "key": "peer_principal",
+            "label": "Peer principal",
             "value": "fort-local-at-a"
           },
           {
             "key": "base_sha",
+            "label": "Base SHA",
             "value": "111111111111111111111111111111111111111a"
           },
           {
             "key": "head_sha",
+            "label": "Head SHA",
             "value": "222222222222222222222222222222222222222b"
           },
           {
             "key": "head_tree_sha",
+            "label": "Head tree SHA",
             "value": "333333333333333333333333333333333333333c"
           },
           {
             "key": "bundle_sha256",
+            "label": "Bundle SHA-256",
             "value": "444444444444444444444444444444444444444444444444444444444444444d"
           },
           {
             "key": "quarantine_ref",
+            "label": "Quarantine ref",
             "value": "refs/workfort/imports/imp_1"
           }
         ]
+      },
+      "action": {
+        "import_id": "imp_2",
+        "offer_id": "rof_1",
+        "source_fort_id": "fort_a",
+        "source_repo_id": "repo_src",
+        "target_fort_id": "fort_local",
+        "target_repo_id": "repo_dst",
+        "peer_principal": "fort-local-at-a",
+        "base_sha": "111111111111111111111111111111111111111a",
+        "head_sha": "222222222222222222222222222222222222222b",
+        "head_tree_sha": "333333333333333333333333333333333333333c",
+        "bundle_sha256": "444444444444444444444444444444444444444444444444444444444444444d",
+        "quarantine_ref": "refs/workfort/imports/imp_1"
       }
     },
     {
@@ -4293,57 +6071,83 @@
       "subject": {
         "kind": "peer-revision",
         "ref": "222222222222222222222222222222222222222b",
-        "digest": "sha256:5dd8842df2c30e4aea7e77bc14eedbbf8e1ca45dba0f21e4183148125debaf84",
+        "digest": "907ce6e770690d4334c7208ba37fd1431edf85b453e0cff51d6c5fd63166aca9",
         "details": [
           {
             "key": "import_id",
+            "label": "Import ID",
             "value": "imp_1"
           },
           {
             "key": "offer_id",
+            "label": "Offer ID",
             "value": "rof_1"
           },
           {
             "key": "source_fort_id",
+            "label": "Source Fort ID",
             "value": "fort_a"
           },
           {
             "key": "source_repo_id",
+            "label": "Source repo ID",
             "value": "repo_src"
           },
           {
             "key": "target_fort_id",
+            "label": "Target Fort ID",
             "value": "fort_local"
           },
           {
             "key": "target_repo_id",
+            "label": "Target repo ID",
             "value": "repo_dst"
           },
           {
             "key": "peer_principal",
+            "label": "Peer principal",
             "value": "fort-local-at-a"
           },
           {
             "key": "base_sha",
+            "label": "Base SHA",
             "value": "6666666666666666666666666666666666666666"
           },
           {
             "key": "head_sha",
+            "label": "Head SHA",
             "value": "222222222222222222222222222222222222222b"
           },
           {
             "key": "head_tree_sha",
+            "label": "Head tree SHA",
             "value": "333333333333333333333333333333333333333c"
           },
           {
             "key": "bundle_sha256",
+            "label": "Bundle SHA-256",
             "value": "444444444444444444444444444444444444444444444444444444444444444d"
           },
           {
             "key": "quarantine_ref",
+            "label": "Quarantine ref",
             "value": "refs/workfort/imports/imp_1"
           }
         ]
+      },
+      "action": {
+        "import_id": "imp_1",
+        "offer_id": "rof_1",
+        "source_fort_id": "fort_a",
+        "source_repo_id": "repo_src",
+        "target_fort_id": "fort_local",
+        "target_repo_id": "repo_dst",
+        "peer_principal": "fort-local-at-a",
+        "base_sha": "6666666666666666666666666666666666666666",
+        "head_sha": "222222222222222222222222222222222222222b",
+        "head_tree_sha": "333333333333333333333333333333333333333c",
+        "bundle_sha256": "444444444444444444444444444444444444444444444444444444444444444d",
+        "quarantine_ref": "refs/workfort/imports/imp_1"
       }
     },
     {
@@ -4354,57 +6158,83 @@
       "subject": {
         "kind": "peer-revision",
         "ref": "6666666666666666666666666666666666666666",
-        "digest": "sha256:faa941a5912f3941c0b067509d6337c38016e7e4424ec27c49df4790ce9eb149",
+        "digest": "eba26e57f876882135aa0e7a1107f8f0dfe5870d8926f032070592111ba860bc",
         "details": [
           {
             "key": "import_id",
+            "label": "Import ID",
             "value": "imp_1"
           },
           {
             "key": "offer_id",
+            "label": "Offer ID",
             "value": "rof_1"
           },
           {
             "key": "source_fort_id",
+            "label": "Source Fort ID",
             "value": "fort_a"
           },
           {
             "key": "source_repo_id",
+            "label": "Source repo ID",
             "value": "repo_src"
           },
           {
             "key": "target_fort_id",
+            "label": "Target Fort ID",
             "value": "fort_local"
           },
           {
             "key": "target_repo_id",
+            "label": "Target repo ID",
             "value": "repo_dst"
           },
           {
             "key": "peer_principal",
+            "label": "Peer principal",
             "value": "fort-local-at-a"
           },
           {
             "key": "base_sha",
+            "label": "Base SHA",
             "value": "111111111111111111111111111111111111111a"
           },
           {
             "key": "head_sha",
+            "label": "Head SHA",
             "value": "6666666666666666666666666666666666666666"
           },
           {
             "key": "head_tree_sha",
+            "label": "Head tree SHA",
             "value": "333333333333333333333333333333333333333c"
           },
           {
             "key": "bundle_sha256",
+            "label": "Bundle SHA-256",
             "value": "444444444444444444444444444444444444444444444444444444444444444d"
           },
           {
             "key": "quarantine_ref",
+            "label": "Quarantine ref",
             "value": "refs/workfort/imports/imp_1"
           }
         ]
+      },
+      "action": {
+        "import_id": "imp_1",
+        "offer_id": "rof_1",
+        "source_fort_id": "fort_a",
+        "source_repo_id": "repo_src",
+        "target_fort_id": "fort_local",
+        "target_repo_id": "repo_dst",
+        "peer_principal": "fort-local-at-a",
+        "base_sha": "111111111111111111111111111111111111111a",
+        "head_sha": "6666666666666666666666666666666666666666",
+        "head_tree_sha": "333333333333333333333333333333333333333c",
+        "bundle_sha256": "444444444444444444444444444444444444444444444444444444444444444d",
+        "quarantine_ref": "refs/workfort/imports/imp_1"
       }
     },
     {
@@ -4415,57 +6245,83 @@
       "subject": {
         "kind": "peer-revision",
         "ref": "222222222222222222222222222222222222222b",
-        "digest": "sha256:be34869014c0205ec84a52e7537c8444e590f7380b5a6c2fb43731bb4818444f",
+        "digest": "68eeade8cee7068ad591118e9ee2a15f863060cdd6cfc2ce5c32c79714cdcb35",
         "details": [
           {
             "key": "import_id",
+            "label": "Import ID",
             "value": "imp_1"
           },
           {
             "key": "offer_id",
+            "label": "Offer ID",
             "value": "rof_1"
           },
           {
             "key": "source_fort_id",
+            "label": "Source Fort ID",
             "value": "fort_a"
           },
           {
             "key": "source_repo_id",
+            "label": "Source repo ID",
             "value": "repo_src"
           },
           {
             "key": "target_fort_id",
+            "label": "Target Fort ID",
             "value": "fort_local"
           },
           {
             "key": "target_repo_id",
+            "label": "Target repo ID",
             "value": "repo_dst"
           },
           {
             "key": "peer_principal",
+            "label": "Peer principal",
             "value": "x"
           },
           {
             "key": "base_sha",
+            "label": "Base SHA",
             "value": "111111111111111111111111111111111111111a"
           },
           {
             "key": "head_sha",
+            "label": "Head SHA",
             "value": "222222222222222222222222222222222222222b"
           },
           {
             "key": "head_tree_sha",
+            "label": "Head tree SHA",
             "value": "333333333333333333333333333333333333333c"
           },
           {
             "key": "bundle_sha256",
+            "label": "Bundle SHA-256",
             "value": "444444444444444444444444444444444444444444444444444444444444444d"
           },
           {
             "key": "quarantine_ref",
+            "label": "Quarantine ref",
             "value": "refs/workfort/imports/imp_1"
           }
         ]
+      },
+      "action": {
+        "import_id": "imp_1",
+        "offer_id": "rof_1",
+        "source_fort_id": "fort_a",
+        "source_repo_id": "repo_src",
+        "target_fort_id": "fort_local",
+        "target_repo_id": "repo_dst",
+        "peer_principal": "x",
+        "base_sha": "111111111111111111111111111111111111111a",
+        "head_sha": "222222222222222222222222222222222222222b",
+        "head_tree_sha": "333333333333333333333333333333333333333c",
+        "bundle_sha256": "444444444444444444444444444444444444444444444444444444444444444d",
+        "quarantine_ref": "refs/workfort/imports/imp_1"
       }
     },
     {
@@ -4476,135 +6332,244 @@
       "subject": {
         "kind": "peer-revision",
         "ref": "222222222222222222222222222222222222222b",
-        "digest": "sha256:29854149ea637b1b8eb460e29d28931e91d5cc9206446cc1b6b2c0bc405fe666",
+        "digest": "bc2be71f4a9ced3e9e2220e337bc0bb07f53b67f36bbccb1856756fa8accc604",
         "details": [
           {
             "key": "import_id",
+            "label": "Import ID",
             "value": "imp_1"
           },
           {
             "key": "offer_id",
+            "label": "Offer ID",
             "value": "rof_1"
           },
           {
             "key": "source_fort_id",
+            "label": "Source Fort ID",
             "value": "fort_a"
           },
           {
             "key": "source_repo_id",
+            "label": "Source repo ID",
             "value": "repo_src"
           },
           {
             "key": "target_fort_id",
+            "label": "Target Fort ID",
             "value": "fort_local"
           },
           {
             "key": "target_repo_id",
+            "label": "Target repo ID",
             "value": "repo_dst"
           },
           {
             "key": "peer_principal",
+            "label": "Peer principal",
             "value": "fort-local-at-a"
           },
           {
             "key": "base_sha",
+            "label": "Base SHA",
             "value": "111111111111111111111111111111111111111a"
           },
           {
             "key": "head_sha",
+            "label": "Head SHA",
             "value": "222222222222222222222222222222222222222b"
           },
           {
             "key": "head_tree_sha",
+            "label": "Head tree SHA",
             "value": "333333333333333333333333333333333333333c"
           },
           {
             "key": "bundle_sha256",
+            "label": "Bundle SHA-256",
             "value": "444444444444444444444444444444444444444444444444444444444444444d"
           },
           {
             "key": "quarantine_ref",
+            "label": "Quarantine ref",
             "value": "refs/workfort/imports/imp_2"
           }
         ]
+      },
+      "action": {
+        "import_id": "imp_1",
+        "offer_id": "rof_1",
+        "source_fort_id": "fort_a",
+        "source_repo_id": "repo_src",
+        "target_fort_id": "fort_local",
+        "target_repo_id": "repo_dst",
+        "peer_principal": "fort-local-at-a",
+        "base_sha": "111111111111111111111111111111111111111a",
+        "head_sha": "222222222222222222222222222222222222222b",
+        "head_tree_sha": "333333333333333333333333333333333333333c",
+        "bundle_sha256": "444444444444444444444444444444444444444444444444444444444444444d",
+        "quarantine_ref": "refs/workfort/imports/imp_2"
       }
     }
   ],
   "checks": [
     {
-      "id": "gate-quarantined",
-      "at": "gate"
-    },
-    {
-      "id": "gate-promoted",
+      "id": "gate",
       "at": "gate",
       "receipt_patch": {
         "status": "REVISION_IMPORT_STATUS_PROMOTED",
         "promoted_branch": "review/peer-fix-1",
         "promoted_at": "2026-12-30T11:00:00Z",
         "promoted_by": "operator"
-      }
+      },
+      "branch_tip": "222222222222222222222222222222222222222b"
     },
     {
-      "id": "gate-unavailable",
+      "id": "gate-quarantined",
       "at": "gate",
-      "combine_available": false,
-      "code": "combine_unavailable"
+      "branch_tip": "222222222222222222222222222222222222222b",
+      "code": "revision_mismatch"
+    },
+    {
+      "id": "gate-quarantined-without-branch",
+      "at": "gate",
+      "code": "revision_mismatch"
+    },
+    {
+      "id": "gate-quarantined-with-branch",
+      "at": "gate",
+      "receipt_patch": {
+        "status": "REVISION_IMPORT_STATUS_QUARANTINED",
+        "promoted_branch": "review/peer-fix-1",
+        "promoted_at": "2026-12-30T11:00:00Z",
+        "promoted_by": "operator"
+      },
+      "branch_tip": "222222222222222222222222222222222222222b",
+      "code": "revision_mismatch"
     },
     {
       "id": "gate-status-unknown",
       "at": "gate",
       "receipt_patch": {
-        "status": null
+        "status": null,
+        "promoted_branch": "review/peer-fix-1",
+        "promoted_at": "2026-12-30T11:00:00Z",
+        "promoted_by": "operator"
+      },
+      "branch_tip": "222222222222222222222222222222222222222b",
+      "code": "revision_mismatch"
+    },
+    {
+      "id": "gate-branch-moved",
+      "at": "gate",
+      "receipt_patch": {
+        "status": "REVISION_IMPORT_STATUS_PROMOTED",
+        "promoted_branch": "review/peer-fix-1",
+        "promoted_at": "2026-12-30T11:00:00Z",
+        "promoted_by": "operator"
+      },
+      "branch_tip": "7777777777777777777777777777777777777777",
+      "code": "revision_mismatch"
+    },
+    {
+      "id": "gate-branch-gone",
+      "at": "gate",
+      "receipt_patch": {
+        "status": "REVISION_IMPORT_STATUS_PROMOTED",
+        "promoted_branch": "review/peer-fix-1",
+        "promoted_at": "2026-12-30T11:00:00Z",
+        "promoted_by": "operator"
       },
       "code": "revision_mismatch"
     },
     {
-      "id": "gate-changed-head-sha",
+      "id": "gate-no-branch",
+      "at": "gate",
+      "receipt_patch": {
+        "status": "REVISION_IMPORT_STATUS_PROMOTED",
+        "promoted_branch": null,
+        "promoted_at": "2026-12-30T11:00:00Z",
+        "promoted_by": "operator"
+      },
+      "branch_tip": "222222222222222222222222222222222222222b",
+      "code": "revision_mismatch"
+    },
+    {
+      "id": "gate-changed-import-id",
       "at": "gate",
       "receipt_patch": {
         "status": "REVISION_IMPORT_STATUS_PROMOTED",
         "promoted_branch": "review/peer-fix-1",
         "promoted_at": "2026-12-30T11:00:00Z",
         "promoted_by": "operator",
-        "head_sha": "7777777777777777777777777777777777777777"
+        "import_id": "7777777777777777777777777777777777777777"
       },
+      "branch_tip": "222222222222222222222222222222222222222b",
       "code": "revision_mismatch"
     },
     {
-      "id": "gate-changed-head-tree-sha",
+      "id": "gate-changed-offer-id",
       "at": "gate",
       "receipt_patch": {
         "status": "REVISION_IMPORT_STATUS_PROMOTED",
         "promoted_branch": "review/peer-fix-1",
         "promoted_at": "2026-12-30T11:00:00Z",
         "promoted_by": "operator",
-        "head_tree_sha": "7777777777777777777777777777777777777777"
+        "offer_id": "7777777777777777777777777777777777777777"
       },
+      "branch_tip": "222222222222222222222222222222222222222b",
       "code": "revision_mismatch"
     },
     {
-      "id": "gate-changed-bundle-sha256",
+      "id": "gate-changed-source-fort-id",
       "at": "gate",
       "receipt_patch": {
         "status": "REVISION_IMPORT_STATUS_PROMOTED",
         "promoted_branch": "review/peer-fix-1",
         "promoted_at": "2026-12-30T11:00:00Z",
         "promoted_by": "operator",
-        "bundle_sha256": "7777777777777777777777777777777777777777"
+        "source_fort_id": "7777777777777777777777777777777777777777"
       },
+      "branch_tip": "222222222222222222222222222222222222222b",
       "code": "revision_mismatch"
     },
     {
-      "id": "gate-changed-quarantine-ref",
+      "id": "gate-changed-source-repo-id",
       "at": "gate",
       "receipt_patch": {
         "status": "REVISION_IMPORT_STATUS_PROMOTED",
         "promoted_branch": "review/peer-fix-1",
         "promoted_at": "2026-12-30T11:00:00Z",
         "promoted_by": "operator",
-        "quarantine_ref": "7777777777777777777777777777777777777777"
+        "source_repo_id": "7777777777777777777777777777777777777777"
       },
+      "branch_tip": "222222222222222222222222222222222222222b",
+      "code": "revision_mismatch"
+    },
+    {
+      "id": "gate-changed-target-fort-id",
+      "at": "gate",
+      "receipt_patch": {
+        "status": "REVISION_IMPORT_STATUS_PROMOTED",
+        "promoted_branch": "review/peer-fix-1",
+        "promoted_at": "2026-12-30T11:00:00Z",
+        "promoted_by": "operator",
+        "target_fort_id": "7777777777777777777777777777777777777777"
+      },
+      "branch_tip": "222222222222222222222222222222222222222b",
+      "code": "revision_mismatch"
+    },
+    {
+      "id": "gate-changed-target-repo-id",
+      "at": "gate",
+      "receipt_patch": {
+        "status": "REVISION_IMPORT_STATUS_PROMOTED",
+        "promoted_branch": "review/peer-fix-1",
+        "promoted_at": "2026-12-30T11:00:00Z",
+        "promoted_by": "operator",
+        "target_repo_id": "7777777777777777777777777777777777777777"
+      },
+      "branch_tip": "222222222222222222222222222222222222222b",
       "code": "revision_mismatch"
     },
     {
@@ -4617,7 +6582,86 @@
         "promoted_by": "operator",
         "peer_principal": "7777777777777777777777777777777777777777"
       },
+      "branch_tip": "222222222222222222222222222222222222222b",
       "code": "revision_mismatch"
+    },
+    {
+      "id": "gate-changed-base-sha",
+      "at": "gate",
+      "receipt_patch": {
+        "status": "REVISION_IMPORT_STATUS_PROMOTED",
+        "promoted_branch": "review/peer-fix-1",
+        "promoted_at": "2026-12-30T11:00:00Z",
+        "promoted_by": "operator",
+        "base_sha": "7777777777777777777777777777777777777777"
+      },
+      "branch_tip": "222222222222222222222222222222222222222b",
+      "code": "revision_mismatch"
+    },
+    {
+      "id": "gate-changed-head-sha",
+      "at": "gate",
+      "receipt_patch": {
+        "status": "REVISION_IMPORT_STATUS_PROMOTED",
+        "promoted_branch": "review/peer-fix-1",
+        "promoted_at": "2026-12-30T11:00:00Z",
+        "promoted_by": "operator",
+        "head_sha": "7777777777777777777777777777777777777777"
+      },
+      "branch_tip": "7777777777777777777777777777777777777777",
+      "code": "revision_mismatch"
+    },
+    {
+      "id": "gate-changed-head-tree-sha",
+      "at": "gate",
+      "receipt_patch": {
+        "status": "REVISION_IMPORT_STATUS_PROMOTED",
+        "promoted_branch": "review/peer-fix-1",
+        "promoted_at": "2026-12-30T11:00:00Z",
+        "promoted_by": "operator",
+        "head_tree_sha": "7777777777777777777777777777777777777777"
+      },
+      "branch_tip": "222222222222222222222222222222222222222b",
+      "code": "revision_mismatch"
+    },
+    {
+      "id": "gate-changed-bundle-sha256",
+      "at": "gate",
+      "receipt_patch": {
+        "status": "REVISION_IMPORT_STATUS_PROMOTED",
+        "promoted_branch": "review/peer-fix-1",
+        "promoted_at": "2026-12-30T11:00:00Z",
+        "promoted_by": "operator",
+        "bundle_sha256": "7777777777777777777777777777777777777777"
+      },
+      "branch_tip": "222222222222222222222222222222222222222b",
+      "code": "revision_mismatch"
+    },
+    {
+      "id": "gate-changed-quarantine-ref",
+      "at": "gate",
+      "receipt_patch": {
+        "status": "REVISION_IMPORT_STATUS_PROMOTED",
+        "promoted_branch": "review/peer-fix-1",
+        "promoted_at": "2026-12-30T11:00:00Z",
+        "promoted_by": "operator",
+        "quarantine_ref": "7777777777777777777777777777777777777777"
+      },
+      "branch_tip": "222222222222222222222222222222222222222b",
+      "code": "revision_mismatch"
+    },
+    {
+      "id": "gate-unavailable",
+      "at": "gate",
+      "receipt_patch": {
+        "status": "REVISION_IMPORT_STATUS_PROMOTED",
+        "promoted_branch": "review/peer-fix-1",
+        "promoted_at": "2026-12-30T11:00:00Z",
+        "promoted_by": "operator"
+      },
+      "branch_tip": "222222222222222222222222222222222222222b",
+      "combine_available": false,
+      "code": "combine_unavailable"
     },
     {
       "id": "publish",
@@ -4629,13 +6673,45 @@
         "promoted_by": "operator"
       },
       "branch_tip": "222222222222222222222222222222222222222b",
-      "approved_digest": "sha256:3bd41e7bff4de8696b6ebf5679f86f9d231b52a3ca9102050bf9aefa878179dc"
+      "approved_digest": "a1e0bf97a5958d48c6bbd3c5499dd3229fa2eac216e095e582b077e26fddf756"
     },
     {
-      "id": "publish-not-promoted",
+      "id": "publish-quarantined",
       "at": "publish",
       "branch_tip": "222222222222222222222222222222222222222b",
-      "approved_digest": "sha256:3bd41e7bff4de8696b6ebf5679f86f9d231b52a3ca9102050bf9aefa878179dc",
+      "approved_digest": "a1e0bf97a5958d48c6bbd3c5499dd3229fa2eac216e095e582b077e26fddf756",
+      "code": "revision_mismatch"
+    },
+    {
+      "id": "publish-quarantined-without-branch",
+      "at": "publish",
+      "approved_digest": "a1e0bf97a5958d48c6bbd3c5499dd3229fa2eac216e095e582b077e26fddf756",
+      "code": "revision_mismatch"
+    },
+    {
+      "id": "publish-quarantined-with-branch",
+      "at": "publish",
+      "receipt_patch": {
+        "status": "REVISION_IMPORT_STATUS_QUARANTINED",
+        "promoted_branch": "review/peer-fix-1",
+        "promoted_at": "2026-12-30T11:00:00Z",
+        "promoted_by": "operator"
+      },
+      "branch_tip": "222222222222222222222222222222222222222b",
+      "approved_digest": "a1e0bf97a5958d48c6bbd3c5499dd3229fa2eac216e095e582b077e26fddf756",
+      "code": "revision_mismatch"
+    },
+    {
+      "id": "publish-status-unknown",
+      "at": "publish",
+      "receipt_patch": {
+        "status": null,
+        "promoted_branch": "review/peer-fix-1",
+        "promoted_at": "2026-12-30T11:00:00Z",
+        "promoted_by": "operator"
+      },
+      "branch_tip": "222222222222222222222222222222222222222b",
+      "approved_digest": "a1e0bf97a5958d48c6bbd3c5499dd3229fa2eac216e095e582b077e26fddf756",
       "code": "revision_mismatch"
     },
     {
@@ -4648,7 +6724,7 @@
         "promoted_by": "operator"
       },
       "branch_tip": "7777777777777777777777777777777777777777",
-      "approved_digest": "sha256:3bd41e7bff4de8696b6ebf5679f86f9d231b52a3ca9102050bf9aefa878179dc",
+      "approved_digest": "a1e0bf97a5958d48c6bbd3c5499dd3229fa2eac216e095e582b077e26fddf756",
       "code": "revision_mismatch"
     },
     {
@@ -4660,7 +6736,7 @@
         "promoted_at": "2026-12-30T11:00:00Z",
         "promoted_by": "operator"
       },
-      "approved_digest": "sha256:3bd41e7bff4de8696b6ebf5679f86f9d231b52a3ca9102050bf9aefa878179dc",
+      "approved_digest": "a1e0bf97a5958d48c6bbd3c5499dd3229fa2eac216e095e582b077e26fddf756",
       "code": "revision_mismatch"
     },
     {
@@ -4673,11 +6749,123 @@
         "promoted_by": "operator"
       },
       "branch_tip": "222222222222222222222222222222222222222b",
-      "approved_digest": "sha256:3bd41e7bff4de8696b6ebf5679f86f9d231b52a3ca9102050bf9aefa878179dc",
+      "approved_digest": "a1e0bf97a5958d48c6bbd3c5499dd3229fa2eac216e095e582b077e26fddf756",
       "code": "revision_mismatch"
     },
     {
-      "id": "publish-receipt-changed",
+      "id": "publish-changed-import-id",
+      "at": "publish",
+      "receipt_patch": {
+        "status": "REVISION_IMPORT_STATUS_PROMOTED",
+        "promoted_branch": "review/peer-fix-1",
+        "promoted_at": "2026-12-30T11:00:00Z",
+        "promoted_by": "operator",
+        "import_id": "7777777777777777777777777777777777777777"
+      },
+      "branch_tip": "222222222222222222222222222222222222222b",
+      "approved_digest": "a1e0bf97a5958d48c6bbd3c5499dd3229fa2eac216e095e582b077e26fddf756",
+      "code": "revision_mismatch"
+    },
+    {
+      "id": "publish-changed-offer-id",
+      "at": "publish",
+      "receipt_patch": {
+        "status": "REVISION_IMPORT_STATUS_PROMOTED",
+        "promoted_branch": "review/peer-fix-1",
+        "promoted_at": "2026-12-30T11:00:00Z",
+        "promoted_by": "operator",
+        "offer_id": "7777777777777777777777777777777777777777"
+      },
+      "branch_tip": "222222222222222222222222222222222222222b",
+      "approved_digest": "a1e0bf97a5958d48c6bbd3c5499dd3229fa2eac216e095e582b077e26fddf756",
+      "code": "revision_mismatch"
+    },
+    {
+      "id": "publish-changed-source-fort-id",
+      "at": "publish",
+      "receipt_patch": {
+        "status": "REVISION_IMPORT_STATUS_PROMOTED",
+        "promoted_branch": "review/peer-fix-1",
+        "promoted_at": "2026-12-30T11:00:00Z",
+        "promoted_by": "operator",
+        "source_fort_id": "7777777777777777777777777777777777777777"
+      },
+      "branch_tip": "222222222222222222222222222222222222222b",
+      "approved_digest": "a1e0bf97a5958d48c6bbd3c5499dd3229fa2eac216e095e582b077e26fddf756",
+      "code": "revision_mismatch"
+    },
+    {
+      "id": "publish-changed-source-repo-id",
+      "at": "publish",
+      "receipt_patch": {
+        "status": "REVISION_IMPORT_STATUS_PROMOTED",
+        "promoted_branch": "review/peer-fix-1",
+        "promoted_at": "2026-12-30T11:00:00Z",
+        "promoted_by": "operator",
+        "source_repo_id": "7777777777777777777777777777777777777777"
+      },
+      "branch_tip": "222222222222222222222222222222222222222b",
+      "approved_digest": "a1e0bf97a5958d48c6bbd3c5499dd3229fa2eac216e095e582b077e26fddf756",
+      "code": "revision_mismatch"
+    },
+    {
+      "id": "publish-changed-target-fort-id",
+      "at": "publish",
+      "receipt_patch": {
+        "status": "REVISION_IMPORT_STATUS_PROMOTED",
+        "promoted_branch": "review/peer-fix-1",
+        "promoted_at": "2026-12-30T11:00:00Z",
+        "promoted_by": "operator",
+        "target_fort_id": "7777777777777777777777777777777777777777"
+      },
+      "branch_tip": "222222222222222222222222222222222222222b",
+      "approved_digest": "a1e0bf97a5958d48c6bbd3c5499dd3229fa2eac216e095e582b077e26fddf756",
+      "code": "revision_mismatch"
+    },
+    {
+      "id": "publish-changed-target-repo-id",
+      "at": "publish",
+      "receipt_patch": {
+        "status": "REVISION_IMPORT_STATUS_PROMOTED",
+        "promoted_branch": "review/peer-fix-1",
+        "promoted_at": "2026-12-30T11:00:00Z",
+        "promoted_by": "operator",
+        "target_repo_id": "7777777777777777777777777777777777777777"
+      },
+      "branch_tip": "222222222222222222222222222222222222222b",
+      "approved_digest": "a1e0bf97a5958d48c6bbd3c5499dd3229fa2eac216e095e582b077e26fddf756",
+      "code": "revision_mismatch"
+    },
+    {
+      "id": "publish-changed-peer-principal",
+      "at": "publish",
+      "receipt_patch": {
+        "status": "REVISION_IMPORT_STATUS_PROMOTED",
+        "promoted_branch": "review/peer-fix-1",
+        "promoted_at": "2026-12-30T11:00:00Z",
+        "promoted_by": "operator",
+        "peer_principal": "7777777777777777777777777777777777777777"
+      },
+      "branch_tip": "222222222222222222222222222222222222222b",
+      "approved_digest": "a1e0bf97a5958d48c6bbd3c5499dd3229fa2eac216e095e582b077e26fddf756",
+      "code": "revision_mismatch"
+    },
+    {
+      "id": "publish-changed-base-sha",
+      "at": "publish",
+      "receipt_patch": {
+        "status": "REVISION_IMPORT_STATUS_PROMOTED",
+        "promoted_branch": "review/peer-fix-1",
+        "promoted_at": "2026-12-30T11:00:00Z",
+        "promoted_by": "operator",
+        "base_sha": "7777777777777777777777777777777777777777"
+      },
+      "branch_tip": "222222222222222222222222222222222222222b",
+      "approved_digest": "a1e0bf97a5958d48c6bbd3c5499dd3229fa2eac216e095e582b077e26fddf756",
+      "code": "revision_mismatch"
+    },
+    {
+      "id": "publish-changed-head-sha",
       "at": "publish",
       "receipt_patch": {
         "status": "REVISION_IMPORT_STATUS_PROMOTED",
@@ -4687,7 +6875,75 @@
         "head_sha": "7777777777777777777777777777777777777777"
       },
       "branch_tip": "7777777777777777777777777777777777777777",
-      "approved_digest": "sha256:3bd41e7bff4de8696b6ebf5679f86f9d231b52a3ca9102050bf9aefa878179dc",
+      "approved_digest": "a1e0bf97a5958d48c6bbd3c5499dd3229fa2eac216e095e582b077e26fddf756",
+      "code": "revision_mismatch"
+    },
+    {
+      "id": "publish-changed-head-tree-sha",
+      "at": "publish",
+      "receipt_patch": {
+        "status": "REVISION_IMPORT_STATUS_PROMOTED",
+        "promoted_branch": "review/peer-fix-1",
+        "promoted_at": "2026-12-30T11:00:00Z",
+        "promoted_by": "operator",
+        "head_tree_sha": "7777777777777777777777777777777777777777"
+      },
+      "branch_tip": "222222222222222222222222222222222222222b",
+      "approved_digest": "a1e0bf97a5958d48c6bbd3c5499dd3229fa2eac216e095e582b077e26fddf756",
+      "code": "revision_mismatch"
+    },
+    {
+      "id": "publish-changed-bundle-sha256",
+      "at": "publish",
+      "receipt_patch": {
+        "status": "REVISION_IMPORT_STATUS_PROMOTED",
+        "promoted_branch": "review/peer-fix-1",
+        "promoted_at": "2026-12-30T11:00:00Z",
+        "promoted_by": "operator",
+        "bundle_sha256": "7777777777777777777777777777777777777777"
+      },
+      "branch_tip": "222222222222222222222222222222222222222b",
+      "approved_digest": "a1e0bf97a5958d48c6bbd3c5499dd3229fa2eac216e095e582b077e26fddf756",
+      "code": "revision_mismatch"
+    },
+    {
+      "id": "publish-changed-quarantine-ref",
+      "at": "publish",
+      "receipt_patch": {
+        "status": "REVISION_IMPORT_STATUS_PROMOTED",
+        "promoted_branch": "review/peer-fix-1",
+        "promoted_at": "2026-12-30T11:00:00Z",
+        "promoted_by": "operator",
+        "quarantine_ref": "7777777777777777777777777777777777777777"
+      },
+      "branch_tip": "222222222222222222222222222222222222222b",
+      "approved_digest": "a1e0bf97a5958d48c6bbd3c5499dd3229fa2eac216e095e582b077e26fddf756",
+      "code": "revision_mismatch"
+    },
+    {
+      "id": "publish-unavailable",
+      "at": "publish",
+      "receipt_patch": {
+        "status": "REVISION_IMPORT_STATUS_PROMOTED",
+        "promoted_branch": "review/peer-fix-1",
+        "promoted_at": "2026-12-30T11:00:00Z",
+        "promoted_by": "operator"
+      },
+      "branch_tip": "222222222222222222222222222222222222222b",
+      "approved_digest": "a1e0bf97a5958d48c6bbd3c5499dd3229fa2eac216e095e582b077e26fddf756",
+      "combine_available": false,
+      "code": "combine_unavailable"
+    },
+    {
+      "id": "publish-not-approved",
+      "at": "publish",
+      "receipt_patch": {
+        "status": "REVISION_IMPORT_STATUS_PROMOTED",
+        "promoted_branch": "review/peer-fix-1",
+        "promoted_at": "2026-12-30T11:00:00Z",
+        "promoted_by": "operator"
+      },
+      "branch_tip": "222222222222222222222222222222222222222b",
       "code": "revision_mismatch"
     },
     {
@@ -4700,7 +6956,20 @@
         "promoted_by": "operator"
       },
       "branch_tip": "222222222222222222222222222222222222222b",
-      "approved_digest": "sha256:faa941a5912f3941c0b067509d6337c38016e7e4424ec27c49df4790ce9eb149",
+      "approved_digest": "eba26e57f876882135aa0e7a1107f8f0dfe5870d8926f032070592111ba860bc",
+      "code": "revision_mismatch"
+    },
+    {
+      "id": "publish-approved-other-label",
+      "at": "publish",
+      "receipt_patch": {
+        "status": "REVISION_IMPORT_STATUS_PROMOTED",
+        "promoted_branch": "review/peer-fix-1",
+        "promoted_at": "2026-12-30T11:00:00Z",
+        "promoted_by": "operator"
+      },
+      "branch_tip": "222222222222222222222222222222222222222b",
+      "approved_digest": "2905169db3ec322b8a675066db17a0ab4d3a0d1ecd406e4a369c2f666b74830a",
       "code": "revision_mismatch"
     },
     {
@@ -4717,7 +6986,7 @@
       "code": "revision_mismatch"
     },
     {
-      "id": "publish-unavailable",
+      "id": "publish-approved-digest-with-prefix",
       "at": "publish",
       "receipt_patch": {
         "status": "REVISION_IMPORT_STATUS_PROMOTED",
@@ -4726,9 +6995,8 @@
         "promoted_by": "operator"
       },
       "branch_tip": "222222222222222222222222222222222222222b",
-      "approved_digest": "sha256:3bd41e7bff4de8696b6ebf5679f86f9d231b52a3ca9102050bf9aefa878179dc",
-      "combine_available": false,
-      "code": "combine_unavailable"
+      "approved_digest": "sha256:a1e0bf97a5958d48c6bbd3c5499dd3229fa2eac216e095e582b077e26fddf756",
+      "code": "revision_mismatch"
     }
   ]
 }

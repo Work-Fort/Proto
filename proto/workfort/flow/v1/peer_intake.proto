@@ -50,11 +50,26 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 // exist. peer:intake gives nothing else: no item, comment or board can be read
 // with it.
 //
+// An intake also stays with the fort that its sender was mapped to when it was
+// submitted (PeerIntakeRecord.source_fort_id). On every read and every replay Flow
+// compares that with the fort the entry names now. If they differ, the intake is
+// not shown: GET is 404, as for the handoff_id of another peer, and a submission
+// with its handoff_id is 409 idempotency_conflict, whatever the payload. So a
+// principal that now stands for another fort never sees what the earlier one
+// handed over, nor whether it knows the payload.
+//
 // The routes of this fort need, on the instance:
 //   list                    work_item:read
-//   accept, an ISSUE        work_item:write
-//   accept, a FIX_OFFER     work_item:write and work_item:transition
-//   decline                 work_item:write
+//   accept, an ISSUE        work_item:read and work_item:write
+//   accept, a FIX_OFFER     work_item:read, work_item:write and
+//                           work_item:transition
+//   decline                 work_item:read and work_item:write
+// Accept and decline need work_item:read because they answer with the whole
+// intake, and accept also with the item as it is now. work_item:write doesn't
+// include it. Flow checks read and write before it looks up the intake: without
+// them the answer is 403, also for an intake that doesn't exist or is decided.
+// All of these rights are checked on every request, also when a decision is
+// repeated.
 // A principal in the list of peers of any instance is refused on them with 403,
 // whatever else it was granted: the identity of a peer never decides for this
 // fort. Accepting is neither the approval of any code nor a right to promote
@@ -68,7 +83,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 //   - New key: Flow stores the intake as PENDING_ACCEPTANCE and answers 201.
 //   - Known key, same digest: 200 with the receipt as it is now, whatever its
 //     state. Nothing is changed, created or started.
-//   - Known key, other digest: 409 idempotency_conflict. Nothing is changed.
+//   - Known key, other digest, or the sender now stands for another fort ("Who
+//     may call"): 409 idempotency_conflict. Nothing is changed.
 // Of several identical requests at the same time, one gets 201. A key is never
 // free again, also not after a decision. Another peer can use the same
 // handoff_id; neither learns of the other.
@@ -139,7 +155,13 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 //   - accept, with the same import_id. priority, milestone_id and bucket aren't
 //     compared, because the item may have changed since.
 //   - decline, with the same public_note.
-// Anything else on a decided intake is 409 already_decided.
+// Anything else on a decided intake is 409 already_decided: accepting a declined
+// one, declining an accepted one, another import_id or another public_note.
+//
+// Deleting the local item doesn't undo the decision. Repeating the accept then
+// still answers 200 with the stored intake, but without work_item, and creates no
+// other item. The intake keeps its state, work_item_id and revision_binding, and
+// can't be declined.
 //
 // Accepting an ISSUE creates one local item at the first step of the instance's
 // template, for triage, planned as the request says. The severity of the sender
@@ -185,27 +207,62 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 //   1. To let reviewers see the code, someone of this fort promotes the import in
 //      Combine to a review branch that isn't the trunk. That decides on
 //      visibility only. It approves nothing.
-//   2. When the item enters the gate, Flow freezes the ApprovalSubject below
-//      from the PeerRevisionBinding, after it read the receipt again.
-//   3. Before anything is published, Flow reads the receipt and the tip of
-//      promoted_branch again. The receipt must be PROMOTED and still match the
-//      binding, the tip must be head_sha, and the approval must be for the digest
-//      of this subject. Otherwise it stops with 409 revision_mismatch.
+//   2. When the item enters the gate, Flow makes the revision check below, and
+//      then freezes the ApprovalSubject from the PeerRevisionBinding. Nobody is
+//      asked to approve code that can't be seen: while the import is only
+//      QUARANTINED, the item can't enter the gate.
+//   3. Before anything is published, Flow makes the revision check again. The
+//      approval must also be for the digest of this subject.
+//
+// Revision check: Flow reads the receipt of import_id and the tip of its
+// promoted_branch from the Combine of this fort at that moment, never from a copy.
+//   - status is REVISION_IMPORT_STATUS_PROMOTED
+//   - every field that the PeerRevisionBinding shares with the receipt has the
+//     value of the binding
+//   - promoted_branch isn't empty, the branch exists, and its tip is head_sha
+// If one of them is wrong, or the approval in step 3, the answer is 409
+// revision_mismatch: the item doesn't enter the gate, or nothing is published. If
+// Combine can't be read it is 503 combine_unavailable, with the same effect.
+//
 // Another revision, also one made by rework, isn't covered by the binding. It
 // needs a new handoff.
 //
 // The ApprovalSubject (item_gate.proto) has
 //   kind     "peer-revision"
 //   ref      head_sha. Never a branch and never quarantine_ref.
-//   details  one for each of these keys, in this order, with the value from the
-//            binding: import_id, offer_id, source_fort_id, source_repo_id,
-//            target_fort_id, target_repo_id, peer_principal, base_sha, head_sha,
-//            head_tree_sha, bundle_sha256, quarantine_ref
-//   digest   "sha256:" and the lowercase hex SHA-256 of a canonical form like
-//            that of "Payload digest". Its fields are the literal
-//            "workfort.flow.peer-revision-subject.v1", kind, ref, and then the
-//            key and the value of each detail.
-// Labels of details are only for reading, and not in the digest.
+//   details  these twelve, in this order, with exactly these labels. The value is
+//            that of the field of the binding with the name of the key.
+//              key              label
+//              import_id        Import ID
+//              offer_id         Offer ID
+//              source_fort_id   Source Fort ID
+//              source_repo_id   Source repo ID
+//              target_fort_id   Target Fort ID
+//              target_repo_id   Target repo ID
+//              peer_principal   Peer principal
+//              base_sha         Base SHA
+//              head_sha         Head SHA
+//              head_tree_sha    Head tree SHA
+//              bundle_sha256    Bundle SHA-256
+//              quarantine_ref   Quarantine ref
+//   digest   see "Subject digest"
+// Its action, the inputs that Flow keeps for the step that publishes, has the same
+// twelve keys and values and nothing else. So an approver sees all of it. It isn't
+// a field of ApprovalSubject. promoted_branch is in neither: a branch can move, and
+// is only checked.
+//
+// Subject digest
+// --------------
+// This is the digest Flow computes for the subject of every gate, not one of its
+// own: the lowercase hex SHA-256, without a prefix, of fields written as in
+// "Payload digest". The fields are, in order:
+//   1. the literal "workfort.flow.gate-subject.1"
+//   2. kind
+//   3. ref
+//   4. the number of details, in ASCII decimal
+//   5. key, label and value of each detail, in the order of details
+//   6. the number of action inputs, in ASCII decimal
+//   7. key and value of each action input, sorted by the bytes of the key
 //
 // Errors
 // ------
@@ -214,8 +271,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 //   unauthenticated         401
 //   permission_denied       403  see "Who may call"
 //   not_found               404  no such intake on this instance. For a peer
-//                                also the handoff_id of another peer, with the
-//                                same body
+//                                also the handoff_id of another peer or of
+//                                another fort, with the same body
 //   idempotency_conflict    409  see "Submitting"
 //   already_decided         409  see "Deciding"
 //   revision_mismatch       409  see "Seeing, approving and publishing a fix"
@@ -245,7 +302,7 @@ enum PeerIntakeKind {
 // PeerIntakeState is how far an intake got. It is coarse on purpose, because the
 // peer sees it. After acceptance Flow derives it from the step of the local item
 // and nothing else. It never goes back to PENDING_ACCEPTANCE, and DECLINED is
-// final.
+// final. If the local item is deleted, the state stays as it was.
 enum PeerIntakeState {
   PEER_INTAKE_STATE_UNSPECIFIED = 0;
   // Recorded. Nobody of the receiving fort decided yet.
@@ -368,7 +425,7 @@ message PeerIntakeRecord {
   PeerRevisionOffer revision_offer = 13;
   string payload_sha256 = 14;
   string public_note = 15;
-  // The local item. Empty until accepted.
+  // The local item. Empty until accepted. Stays when the item is deleted.
   string work_item_id = 16;
   // Set once a FIX_OFFER is accepted.
   PeerRevisionBinding revision_binding = 17;
@@ -416,7 +473,8 @@ message AcceptPeerIntakeRequest {
 // AcceptPeerIntakeResponse is the decision and the one local item it created.
 message AcceptPeerIntakeResponse {
   PeerIntakeRecord intake = 1;
-  // The item as it is now. Unset in a repeated answer if it was deleted.
+  // The item as it is now. Unset in a repeated answer if it was deleted; the
+  // answer is still 200, and no other item is created.
   WorkItem work_item = 2;
 }
 

@@ -275,7 +275,7 @@ exists here and at least one side still uses a hand-written struct.
 | Flow → Combine | issues, comments, pull requests, publishing, CI, upstream pull requests | `combine/v1/repo_api.proto` | Defined |
 | Flow → Combine | API keys of local workers (`/api/v1/api-keys`) | `combine/v1/key_api.proto` | Defined |
 | Flow → Combine | upstream events, web bundles | `UpstreamEventPage`, `web_bundle.proto` | Typed |
-| Flow → Combine | one import of a revision that a peer offered, read when a fix is accepted, at its gate and before a publication | `RevisionImportReceipt` (`combine/v1/revision_transfer.proto`, `wi_b1805891`) | Not in this repository yet |
+| Flow → Combine | one import of a revision that a peer offered, read when a fix is accepted, when it enters its gate and before a publication | `RevisionImportReceipt` (`combine/v1/revision_transfer.proto`) | Defined; new here |
 | Flow → Flow of another fort | hand over an issue or the offer of a fix, read its receipt (`/v1/instances/{id}/peer-intake`) | `flow/v1/peer_intake.proto` | Defined; new here |
 | Flow → Allot | select, pools | `allot/v1/quota.proto` | Defined |
 | Hive → Flow | holds | `ActiveHoldResponse` | Typed |

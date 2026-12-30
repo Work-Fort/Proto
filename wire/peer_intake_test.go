@@ -11,6 +11,7 @@ import (
 	"os"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -22,6 +23,7 @@ import (
 	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
+	combinev1 "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1"
 	commonv1 "github.com/Work-Fort/Proto/gen/go/workfort/common/v1"
 	flowv1 "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1"
 	"github.com/Work-Fort/Proto/wire"
@@ -69,6 +71,9 @@ type intakeStep struct {
 		WorkItemID string `json:"work_item_id"`
 		To         string
 	}
+	Delete *struct {
+		WorkItemID string `json:"work_item_id"`
+	}
 	Restart bool
 
 	As               string
@@ -101,10 +106,16 @@ type intakeVectors struct {
 		ID    string
 		Steps []intakeStep
 	}
-	Binding  json.RawMessage
+	Binding      json.RawMessage
+	GateSubjects []struct {
+		ID, Kind, Ref, Digest string
+		Details               []json.RawMessage
+		Action                map[string]string
+	} `json:"gate_subjects"`
 	Subjects []struct {
 		ID             string
 		Patch, Subject json.RawMessage
+		Action         map[string]string
 	}
 	Checks []struct {
 		ID, At           string
@@ -126,7 +137,7 @@ func loadIntakeVectors(t *testing.T) intakeVectors {
 	if err := json.Unmarshal(raw, &v); err != nil {
 		t.Fatal(err)
 	}
-	if len(v.Payloads) == 0 || len(v.Templates) == 0 || len(v.Scenarios) == 0 || len(v.Subjects) == 0 || len(v.Checks) == 0 {
+	if len(v.Payloads) == 0 || len(v.Templates) == 0 || len(v.Scenarios) == 0 || len(v.GateSubjects) == 0 || len(v.Subjects) == 0 || len(v.Checks) == 0 {
 		t.Fatal("no vectors")
 	}
 	return v
@@ -267,11 +278,21 @@ func (tpl intakeTemplate) supportsFixOffer() bool {
 	return gated
 }
 
-// bindingFields are the names shared by PeerRevisionBinding and the receipt of
-// Combine, in the order of the details of the subject.
-var bindingFields = []string{
-	"import_id", "offer_id", "source_fort_id", "source_repo_id", "target_fort_id", "target_repo_id",
-	"peer_principal", "base_sha", "head_sha", "head_tree_sha", "bundle_sha256", "quarantine_ref",
+// bindingLabels are the names shared by PeerRevisionBinding and the receipt of
+// Combine, in the order of the details of the subject, with their labels there.
+var bindingLabels = [][2]string{
+	{"import_id", "Import ID"},
+	{"offer_id", "Offer ID"},
+	{"source_fort_id", "Source Fort ID"},
+	{"source_repo_id", "Source repo ID"},
+	{"target_fort_id", "Target Fort ID"},
+	{"target_repo_id", "Target repo ID"},
+	{"peer_principal", "Peer principal"},
+	{"base_sha", "Base SHA"},
+	{"head_sha", "Head SHA"},
+	{"head_tree_sha", "Head tree SHA"},
+	{"bundle_sha256", "Bundle SHA-256"},
+	{"quarantine_ref", "Quarantine ref"},
 }
 
 func bindingField(b *flowv1.PeerRevisionBinding, name string) string {
@@ -279,16 +300,29 @@ func bindingField(b *flowv1.PeerRevisionBinding, name string) string {
 	return m.Get(m.Descriptor().Fields().ByName(protoreflect.Name(name))).String()
 }
 
-func peerRevisionSubject(b *flowv1.PeerRevisionBinding) *flowv1.ApprovalSubject {
-	s := &flowv1.ApprovalSubject{Kind: "peer-revision", Ref: b.GetHeadSha()}
-	fields := []string{"workfort.flow.peer-revision-subject.v1", s.Kind, s.Ref}
-	for _, k := range bindingFields {
-		v := bindingField(b, k)
-		s.Details = append(s.Details, &flowv1.ApprovalSubjectDetail{Key: k, Value: v})
-		fields = append(fields, k, v)
+// gateSubjectDigest is the digest of "Subject digest".
+func gateSubjectDigest(s *flowv1.ApprovalSubject, action map[string]string) string {
+	fields := []string{"workfort.flow.gate-subject.1", s.GetKind(), s.GetRef(), strconv.Itoa(len(s.GetDetails()))}
+	for _, d := range s.GetDetails() {
+		fields = append(fields, d.GetKey(), d.GetLabel(), d.GetValue())
 	}
-	s.Digest = "sha256:" + canonicalSHA256(fields...)
-	return s
+	fields = append(fields, strconv.Itoa(len(action)))
+	for _, k := range slices.Sorted(maps.Keys(action)) {
+		fields = append(fields, k, action[k])
+	}
+	return canonicalSHA256(fields...)
+}
+
+// peerRevisionSubject returns the subject of a binding and its action.
+func peerRevisionSubject(b *flowv1.PeerRevisionBinding) (*flowv1.ApprovalSubject, map[string]string) {
+	s := &flowv1.ApprovalSubject{Kind: "peer-revision", Ref: b.GetHeadSha()}
+	action := map[string]string{}
+	for _, l := range bindingLabels {
+		action[l[0]] = bindingField(b, l[0])
+		s.Details = append(s.Details, &flowv1.ApprovalSubjectDetail{Key: l[0], Label: l[1], Value: action[l[0]]})
+	}
+	s.Digest = gateSubjectDigest(s, action)
+	return s, action
 }
 
 // intakeFort is a small Flow that follows peer_intake.proto.
@@ -299,6 +333,7 @@ type intakeFort struct {
 	now       *timestamppb.Timestamp
 	intakes   []*flowv1.PeerIntakeRecord
 	items     []*flowv1.WorkItem
+	created   int
 }
 
 type intakeAnswer struct {
@@ -359,7 +394,7 @@ func (f *intakeFort) handle(s intakeStep) intakeAnswer {
 			return denied
 		}
 		if s.Method == "GET" {
-			if r := f.byKey(s.As, instance, id); r != nil {
+			if r := f.byKey(s.As, instance, id); r != nil && f.sameFort(r) {
 				return intakeAnswer{status: 200, body: intakeReceipt(r)}
 			}
 			return refuse(404, "not_found")
@@ -371,7 +406,7 @@ func (f *intakeFort) handle(s intakeStep) intakeAnswer {
 		}
 		return f.list(instance, query)
 	case "POST peer-intakes accept", "POST peer-intakes decline":
-		if f.isPeer(s.As) || !f.has(s.As, "work_item:write", instance) {
+		if f.isPeer(s.As) || !f.has(s.As, "work_item:read", instance) || !f.has(s.As, "work_item:write", instance) {
 			return denied
 		}
 		i := slices.IndexFunc(f.intakes, func(r *flowv1.PeerIntakeRecord) bool { return r.IntakeId == id && r.InstanceId == instance })
@@ -396,6 +431,11 @@ func (f *intakeFort) byKey(principal, instance, handoff string) *flowv1.PeerInta
 	return nil
 }
 
+// sameFort reports whether the sender still stands for the fort it submitted for.
+func (f *intakeFort) sameFort(r *flowv1.PeerIntakeRecord) bool {
+	return f.world.Instances[r.InstanceId].Peers[r.SenderPrincipal].SourceFortID == r.SourceFortId
+}
+
 func (f *intakeFort) submit(s intakeStep, instance string) intakeAnswer {
 	req := parseSubmission(s.Body)
 	if req == nil {
@@ -403,7 +443,7 @@ func (f *intakeFort) submit(s intakeStep, instance string) intakeAnswer {
 	}
 	digest := payloadSHA256(req)
 	if r := f.byKey(s.As, instance, req.HandoffId); r != nil {
-		if r.PayloadSha256 != digest {
+		if !f.sameFort(r) || r.PayloadSha256 != digest {
 			return refuse(409, "idempotency_conflict")
 		}
 		return intakeAnswer{status: 200, body: intakeReceipt(r)}
@@ -460,11 +500,15 @@ func (f *intakeFort) decline(s intakeStep, r *flowv1.PeerIntakeRecord) intakeAns
 
 // decided is the answer to an accept of an intake that isn't pending any more.
 func (f *intakeFort) decided(r *flowv1.PeerIntakeRecord, importID string) intakeAnswer {
-	i := slices.IndexFunc(f.items, func(w *flowv1.WorkItem) bool { return w.Id == r.WorkItemId })
-	if i < 0 || r.RevisionBinding.GetImportId() != importID {
+	if r.State == flowv1.PeerIntakeState_PEER_INTAKE_STATE_DECLINED || r.RevisionBinding.GetImportId() != importID {
 		return refuse(409, "already_decided")
 	}
-	return intakeAnswer{status: 200, body: &flowv1.AcceptPeerIntakeResponse{Intake: r, WorkItem: f.items[i]}}
+	out := &flowv1.AcceptPeerIntakeResponse{Intake: r}
+	// The item may have been deleted.
+	if i := slices.IndexFunc(f.items, func(w *flowv1.WorkItem) bool { return w.Id == r.WorkItemId }); i >= 0 {
+		out.WorkItem = f.items[i]
+	}
+	return intakeAnswer{status: 200, body: out}
 }
 
 func (f *intakeFort) accept(s intakeStep, r *flowv1.PeerIntakeRecord) intakeAnswer {
@@ -508,16 +552,17 @@ func (f *intakeFort) accept(s intakeStep, r *flowv1.PeerIntakeRecord) intakeAnsw
 		}
 		binding = &flowv1.PeerRevisionBinding{BoundAt: f.now}
 		m := binding.ProtoReflect()
-		for _, k := range bindingFields {
-			m.Set(m.Descriptor().Fields().ByName(protoreflect.Name(k)), protoreflect.ValueOfString(receipt[k].(string)))
+		for _, l := range bindingLabels {
+			m.Set(m.Descriptor().Fields().ByName(protoreflect.Name(l[0])), protoreflect.ValueOfString(receipt[l[0]].(string)))
 		}
 	}
 	// One transaction, only if the intake is still pending.
 	if r.State != pending {
 		return f.decided(r, req.ImportId)
 	}
+	f.created++
 	item := &flowv1.WorkItem{
-		Id: fmt.Sprintf("wi_%d", len(f.items)+1), InstanceId: r.InstanceId, Title: r.Title, Description: r.Summary,
+		Id: fmt.Sprintf("wi_%d", f.created), InstanceId: r.InstanceId, Title: r.Title, Description: r.Summary,
 		CurrentStepId: step, Priority: cmp.Or(req.Priority, "normal"), MilestoneId: req.MilestoneId,
 		Bucket: cmp.Or(req.Bucket, "backlog"), CreatedAt: f.now, UpdatedAt: f.now,
 	}
@@ -582,6 +627,14 @@ func (f *intakeFort) move(id, to string) {
 	f.t.Fatalf("no item %s", id)
 }
 
+func (f *intakeFort) delete(id string) {
+	n := len(f.items)
+	f.items = slices.DeleteFunc(f.items, func(w *flowv1.WorkItem) bool { return w.Id == id })
+	if len(f.items) != n-1 {
+		f.t.Fatalf("no item %s", id)
+	}
+}
+
 func (f *intakeFort) check(name string, s intakeStep) {
 	f.t.Helper()
 	got := f.handle(s)
@@ -616,6 +669,14 @@ func intakeTemplates(t *testing.T, v intakeVectors) map[string]intakeTemplate {
 
 // TestPeerIntakeFields pins what each side can say and see.
 func TestPeerIntakeFields(t *testing.T) {
+	bindingFields := ""
+	receipt := (&combinev1.RevisionImportReceipt{}).ProtoReflect().Descriptor().Fields()
+	for _, l := range bindingLabels {
+		bindingFields += l[0] + " "
+		if f := receipt.ByName(protoreflect.Name(l[0])); f == nil || f.Kind() != protoreflect.StringKind {
+			t.Errorf("RevisionImportReceipt has no string %s", l[0])
+		}
+	}
 	for _, c := range []struct {
 		msg  proto.Message
 		want string // in order of field number, from 1
@@ -623,7 +684,7 @@ func TestPeerIntakeFields(t *testing.T) {
 		{&flowv1.PeerRevisionOffer{}, "offer_id source_repo_id target_repo_id base_sha head_sha bundle_sha256"},
 		{&flowv1.SubmitPeerIntakeRequest{}, "handoff_id kind title summary severity source_ref revision_offer"},
 		{&flowv1.PeerIntakeReceipt{}, "handoff_id instance_id kind state payload_sha256 public_note received_at updated_at"},
-		{&flowv1.PeerRevisionBinding{}, strings.Join(bindingFields, " ") + " bound_at"},
+		{&flowv1.PeerRevisionBinding{}, bindingFields + "bound_at"},
 		{&flowv1.AcceptPeerIntakeRequest{}, "import_id priority milestone_id bucket"},
 		{&flowv1.DeclinePeerIntakeRequest{}, "public_note"},
 	} {
@@ -696,6 +757,8 @@ func TestPeerIntakeScenarios(t *testing.T) {
 					f.world = unmarshalJSON[intakeWorld](t, world)
 				case s.Move != nil:
 					f.move(s.Move.WorkItemID, s.Move.To)
+				case s.Delete != nil:
+					f.delete(s.Delete.WorkItemID)
 				case s.Restart: // Everything here is stored.
 				default:
 					f.check(fmt.Sprintf("step %d", i+1), s)
@@ -705,39 +768,55 @@ func TestPeerIntakeScenarios(t *testing.T) {
 	}
 }
 
+// TestGateSubjectDigests has digests that Flow itself computed.
+func TestGateSubjectDigests(t *testing.T) {
+	for _, x := range loadIntakeVectors(t).GateSubjects {
+		s := &flowv1.ApprovalSubject{Kind: x.Kind, Ref: x.Ref}
+		for _, d := range x.Details {
+			s.Details = append(s.Details, decodeStrict(t, "workfort.flow.v1.ApprovalSubjectDetail", d).(*flowv1.ApprovalSubjectDetail))
+		}
+		if got := gateSubjectDigest(s, x.Action); got != x.Digest {
+			t.Errorf("%s: %s, want %s", x.ID, got, x.Digest)
+		}
+	}
+}
+
 func TestPeerRevisionSubjects(t *testing.T) {
 	v := loadIntakeVectors(t)
 	for _, x := range v.Subjects {
 		t.Run(x.ID, func(t *testing.T) {
 			b := decodeStrict(t, "workfort.flow.v1.PeerRevisionBinding", mergePatch(t, v.Binding, x.Patch)).(*flowv1.PeerRevisionBinding)
 			want := decodeStrict(t, "workfort.flow.v1.ApprovalSubject", x.Subject)
-			if got := peerRevisionSubject(b); !proto.Equal(got, want) {
+			got, action := peerRevisionSubject(b)
+			if !proto.Equal(got, want) {
 				t.Errorf("got %v\nwant %v", got, want)
+			}
+			if !maps.Equal(action, x.Action) {
+				t.Errorf("got action %v\nwant %v", action, x.Action)
 			}
 		})
 	}
 }
 
-// TestPeerRevisionChecks covers what Flow reads again at the gate and before a
+// TestPeerRevisionChecks covers the revision check, at the gate and before a
 // publication.
 func TestPeerRevisionChecks(t *testing.T) {
 	v := loadIntakeVectors(t)
 	b := decodeStrict(t, "workfort.flow.v1.PeerRevisionBinding", v.Binding).(*flowv1.PeerRevisionBinding)
+	subject, _ := peerRevisionSubject(b)
 	stored := unmarshalJSON[struct {
 		Imports map[string]map[string]json.RawMessage
 	}](t, v.World).Imports[b.TargetRepoId][b.ImportId]
 	for _, x := range v.Checks {
-		receipt := unmarshalJSON[map[string]any](t, mergePatch(t, stored, x.ReceiptPatch))
-		quarantined := receipt["status"] == "REVISION_IMPORT_STATUS_QUARANTINED"
-		promoted := receipt["status"] == "REVISION_IMPORT_STATUS_PROMOTED"
-		ok := quarantined || promoted
-		for _, k := range bindingFields {
-			ok = ok && receipt[k] == bindingField(b, k)
+		receipt := decodeStrict(t, "workfort.combine.v1.RevisionImportReceipt", mergePatch(t, stored, x.ReceiptPatch)).(*combinev1.RevisionImportReceipt)
+		ok := receipt.Status == combinev1.RevisionImportStatus_REVISION_IMPORT_STATUS_PROMOTED &&
+			receipt.PromotedBranch != "" && x.BranchTip == b.HeadSha
+		m := receipt.ProtoReflect()
+		for _, l := range bindingLabels {
+			ok = ok && m.Get(m.Descriptor().Fields().ByName(protoreflect.Name(l[0]))).String() == bindingField(b, l[0])
 		}
 		if x.At == "publish" {
-			branch, _ := receipt["promoted_branch"].(string)
-			ok = ok && promoted && branch != "" && x.BranchTip == b.HeadSha &&
-				x.ApprovedDigest == peerRevisionSubject(b).Digest
+			ok = ok && x.ApprovedDigest == subject.Digest
 		}
 		code := ""
 		if x.CombineAvailable != nil && !*x.CombineAvailable {

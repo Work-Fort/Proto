@@ -391,7 +391,7 @@ export type PeerIntakeRecord = Message<"workfort.flow.v1.PeerIntakeRecord"> & {
   publicNote: string;
 
   /**
-   * The local item. Empty until accepted.
+   * The local item. Empty until accepted. Stays when the item is deleted.
    *
    * @generated from field: string work_item_id = 16;
    */
@@ -554,7 +554,8 @@ export type AcceptPeerIntakeResponse = Message<"workfort.flow.v1.AcceptPeerIntak
   intake?: PeerIntakeRecord | undefined;
 
   /**
-   * The item as it is now. Unset in a repeated answer if it was deleted.
+   * The item as it is now. Unset in a repeated answer if it was deleted; the
+   * answer is still 200, and no other item is created.
    *
    * @generated from field: workfort.flow.v1.WorkItem work_item = 2;
    */
@@ -630,7 +631,7 @@ export const PeerIntakeKindSchema: GenEnum<PeerIntakeKind> = /*@__PURE__*/
  * PeerIntakeState is how far an intake got. It is coarse on purpose, because the
  * peer sees it. After acceptance Flow derives it from the step of the local item
  * and nothing else. It never goes back to PENDING_ACCEPTANCE, and DECLINED is
- * final.
+ * final. If the local item is deleted, the state stays as it was.
  *
  * @generated from enum workfort.flow.v1.PeerIntakeState
  */

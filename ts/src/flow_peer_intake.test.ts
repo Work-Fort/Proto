@@ -57,7 +57,7 @@ interface Request {
   work_items: number;
   during_import_read?: Request;
 }
-type Step = { set: JsonValue } | { move: { work_item_id: string; to: string } } | { restart: true } | Request;
+type Step = { set: JsonValue } | { move: { work_item_id: string; to: string } } | { delete: { work_item_id: string } } | { restart: true } | Request;
 interface Vectors {
   requests: Record<string, JsonValue>;
   payloads: { id: string; base: string; patch?: JsonValue; valid: boolean; payload_sha256?: string }[];
@@ -66,7 +66,15 @@ interface Vectors {
   world: JsonValue;
   scenarios: { id: string; title: string; steps: Step[] }[];
   binding: JsonValue;
-  subjects: { id: string; patch?: JsonValue; subject: JsonValue }[];
+  gate_subjects: {
+    id: string;
+    kind: string;
+    ref: string;
+    details: { key: string; label: string; value: string }[];
+    action: Record<string, string>;
+    digest: string;
+  }[];
+  subjects: { id: string; patch?: JsonValue; subject: JsonValue; action: Record<string, string> }[];
   checks: {
     id: string;
     at: string;
@@ -195,25 +203,49 @@ function supportsFixOffer(t: Template): boolean {
   return gated;
 }
 
+/** The digest of "Subject digest". */
+function gateSubjectDigest(
+  s: { kind: string; ref: string; details: { key: string; label: string; value: string }[] },
+  action: Record<string, string>,
+): string {
+  const inputs = Object.entries(action).sort(([a], [b]) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
+  return canonicalSha256([
+    "workfort.flow.gate-subject.1",
+    s.kind,
+    s.ref,
+    String(s.details.length),
+    ...s.details.flatMap((d) => [d.key, d.label, d.value]),
+    String(inputs.length),
+    ...inputs.flat(),
+  ]);
+}
+
 /** Names shared with the receipt of Combine, in the order of the details of the subject. */
 const bindingFields = proto.PeerRevisionBindingSchema.fields.filter((f) => f.name !== "bound_at");
 const bindingValue = (b: proto.PeerRevisionBinding, f: (typeof bindingFields)[number]) =>
   (b as unknown as Record<string, string>)[f.localName] ?? "";
+const labels: Record<string, string> = {
+  import_id: "Import ID",
+  offer_id: "Offer ID",
+  source_fort_id: "Source Fort ID",
+  source_repo_id: "Source repo ID",
+  target_fort_id: "Target Fort ID",
+  target_repo_id: "Target repo ID",
+  peer_principal: "Peer principal",
+  base_sha: "Base SHA",
+  head_sha: "Head SHA",
+  head_tree_sha: "Head tree SHA",
+  bundle_sha256: "Bundle SHA-256",
+  quarantine_ref: "Quarantine ref",
+};
 
-function peerRevisionSubject(b: proto.PeerRevisionBinding): proto.ApprovalSubject {
-  const details = bindingFields.map((f) => ({ key: f.name, value: bindingValue(b, f) }));
-  const digest = canonicalSha256([
-    "workfort.flow.peer-revision-subject.v1",
-    "peer-revision",
-    b.headSha,
-    ...details.flatMap((d) => [d.key, d.value]),
-  ]);
-  return create(proto.ApprovalSubjectSchema, {
-    kind: "peer-revision",
-    ref: b.headSha,
-    digest: `sha256:${digest}`,
-    details,
-  });
+/** The subject of a binding, and its action. */
+function peerRevisionSubject(b: proto.PeerRevisionBinding) {
+  const action = Object.fromEntries(bindingFields.map((f) => [f.name, bindingValue(b, f)]));
+  const details = Object.entries(action).map(([key, value]) => ({ key, label: labels[key] ?? "", value }));
+  const s = { kind: "peer-revision", ref: b.headSha, details };
+  const digest = gateSubjectDigest(s, action);
+  return { subject: create(proto.ApprovalSubjectSchema, { ...s, digest }), action };
 }
 
 interface Answer {
@@ -236,6 +268,7 @@ class Fort {
   now: Timestamp | undefined;
   readonly intakes: proto.PeerIntakeRecord[] = [];
   readonly items: proto.WorkItem[] = [];
+  private created = 0;
 
   /** Whether a principal has a capability on an instance. A wildcard never gives peer:intake. */
   private has(principal: string, capability: string, instance: string): boolean {
@@ -262,9 +295,10 @@ class Fort {
       if (!listed || !this.has(s.as, "peer:intake", instance)) return denied;
       if (s.method === "POST") return this.submit(s, s.as, instance);
       const own = this.byKey(s.as, instance, id);
-      return own ? this.receipt(own) : refuse(404, "not_found");
+      return own && this.sameFort(own) ? this.receipt(own) : refuse(404, "not_found");
     }
-    if (this.isPeer(s.as) || !this.has(s.as, action ? "work_item:write" : "work_item:read", instance)) return denied;
+    if (this.isPeer(s.as) || !this.has(s.as, "work_item:read", instance)) return denied;
+    if (action && !this.has(s.as, "work_item:write", instance)) return denied;
     if (!action) return this.list(instance, url.searchParams.get("state"));
     const intake = this.intakes.find((r) => r.intakeId === id && r.instanceId === instance);
     if (!intake) return refuse(404, "not_found");
@@ -275,6 +309,11 @@ class Fort {
     return this.intakes.find(
       (r) => r.senderPrincipal === principal && r.instanceId === instance && r.handoffId === handoff,
     );
+  }
+
+  /** Whether the sender still stands for the fort it submitted for. */
+  private sameFort(r: proto.PeerIntakeRecord): boolean {
+    return this.world.instances[r.instanceId]?.peers[r.senderPrincipal]?.source_fort_id === r.sourceFortId;
   }
 
   private receipt(r: proto.PeerIntakeRecord, status = 200): Answer {
@@ -288,7 +327,10 @@ class Fort {
     if (!req) return refuse(400, "invalid_request");
     const digest = payloadSha256(req);
     const known = this.byKey(as, instance, req.handoffId);
-    if (known) return known.payloadSha256 === digest ? this.receipt(known) : refuse(409, "idempotency_conflict");
+    if (known) {
+      const same = this.sameFort(known) && known.payloadSha256 === digest;
+      return same ? this.receipt(known) : refuse(409, "idempotency_conflict");
+    }
     const { handoffId, kind, title, summary, severity, sourceRef, revisionOffer } = req;
     const record = create(proto.PeerIntakeRecordSchema, {
       intakeId: `pin_${this.intakes.length + 1}`,
@@ -335,8 +377,10 @@ class Fort {
 
   /** The answer to an accept of an intake that isn't pending any more. */
   private decided(r: proto.PeerIntakeRecord, importId: string): Answer {
+    const sameImport = (r.revisionBinding?.importId ?? "") === importId;
+    if (r.state === State.DECLINED || !sameImport) return refuse(409, "already_decided");
+    // Undefined if the item was deleted.
     const workItem = this.items.find((w) => w.id === r.workItemId);
-    if (!workItem || (r.revisionBinding?.importId ?? "") !== importId) return refuse(409, "already_decided");
     const schema = proto.AcceptPeerIntakeResponseSchema;
     return answer(schema, create(schema, { intake: r, workItem }));
   }
@@ -372,7 +416,7 @@ class Fort {
     // One transaction, only if the intake is still pending.
     if (this.intakes.find((i) => i === r)?.state !== State.PENDING_ACCEPTANCE) return this.decided(r, req.importId);
     const item = create(proto.WorkItemSchema, {
-      id: `wi_${this.items.length + 1}`,
+      id: `wi_${++this.created}`,
       instanceId: r.instanceId,
       title: r.title,
       description: r.summary,
@@ -425,6 +469,12 @@ class Fort {
     r.state = state;
   }
 
+  delete(id: string): void {
+    const i = this.items.findIndex((w) => w.id === id);
+    if (i < 0) throw new Error(`no item ${id}`);
+    this.items.splice(i, 1);
+  }
+
   check(s: Request): void {
     const got = this.handle(s);
     const at = `${s.method} ${s.path} as ${s.as} at ${this.now?.seconds}`;
@@ -459,29 +509,34 @@ describe("peer intake", () => {
       fort.now = timestampFromDate(new Date(Date.UTC(2026, 11, 30, 10, i + 1)));
       if ("set" in s) fort.world = mergePatch(fort.world as unknown as JsonValue, s.set) as unknown as World;
       else if ("move" in s) fort.move(s.move.work_item_id, s.move.to);
+      else if ("delete" in s) fort.delete(s.delete.work_item_id);
       else if (!("restart" in s)) fort.check(s);
     });
   });
 
+  // Flow itself computed these digests.
+  it.each(vectors.gate_subjects)("gate subject $id", (v) => {
+    expect(gateSubjectDigest(v, v.action)).toBe(v.digest);
+  });
+
   it.each(vectors.subjects)("subject $id", (v) => {
     const binding = fromJson(proto.PeerRevisionBindingSchema, mergePatch(vectors.binding, v.patch));
-    expect(proto.toWireJson(proto.ApprovalSubjectSchema, peerRevisionSubject(binding))).toEqual(v.subject);
+    const { subject, action } = peerRevisionSubject(binding);
+    expect(proto.toWireJson(proto.ApprovalSubjectSchema, subject)).toEqual(v.subject);
+    expect(action).toEqual(v.action);
   });
 
   it.each(vectors.checks)("check $id", (v) => {
     const b = fromJson(proto.PeerRevisionBindingSchema, vectors.binding);
     const stored = (vectors.world as unknown as World).imports[b.targetRepoId]?.[b.importId];
-    const receipt = mergePatch(stored, v.receipt_patch) as Receipt;
-    const promoted = receipt.status === "REVISION_IMPORT_STATUS_PROMOTED";
-    const matches =
-      (promoted || receipt.status === "REVISION_IMPORT_STATUS_QUARANTINED") &&
-      bindingFields.every((f) => receipt[f.name] === bindingValue(b, f));
-    const publishable =
-      promoted &&
-      Boolean(receipt.promoted_branch) &&
+    const patched = mergePatch(stored, v.receipt_patch);
+    const receipt = fromJson(proto.RevisionImportReceiptSchema, patched);
+    const ok =
+      receipt.status === proto.RevisionImportStatus.PROMOTED &&
+      receipt.promotedBranch !== "" &&
       v.branch_tip === b.headSha &&
-      v.approved_digest === peerRevisionSubject(b).digest;
-    const ok = matches && (v.at === "gate" || publishable);
+      bindingFields.every((f) => (patched as Receipt)[f.name] === bindingValue(b, f)) &&
+      (v.at === "gate" || v.approved_digest === peerRevisionSubject(b).subject.digest);
     const code = v.combine_available === false ? "combine_unavailable" : ok ? undefined : "revision_mismatch";
     expect(code).toBe(v.code);
   });

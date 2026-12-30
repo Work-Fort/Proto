@@ -80,7 +80,7 @@ func (PeerIntakeKind) EnumDescriptor() ([]byte, []int) {
 // PeerIntakeState is how far an intake got. It is coarse on purpose, because the
 // peer sees it. After acceptance Flow derives it from the step of the local item
 // and nothing else. It never goes back to PENDING_ACCEPTANCE, and DECLINED is
-// final.
+// final. If the local item is deleted, the state stays as it was.
 type PeerIntakeState int32
 
 const (
@@ -625,7 +625,7 @@ type PeerIntakeRecord struct {
 	RevisionOffer *PeerRevisionOffer `protobuf:"bytes,13,opt,name=revision_offer,json=revisionOffer,proto3" json:"revision_offer,omitempty"`
 	PayloadSha256 string             `protobuf:"bytes,14,opt,name=payload_sha256,json=payloadSha256,proto3" json:"payload_sha256,omitempty"`
 	PublicNote    string             `protobuf:"bytes,15,opt,name=public_note,json=publicNote,proto3" json:"public_note,omitempty"`
-	// The local item. Empty until accepted.
+	// The local item. Empty until accepted. Stays when the item is deleted.
 	WorkItemId string `protobuf:"bytes,16,opt,name=work_item_id,json=workItemId,proto3" json:"work_item_id,omitempty"`
 	// Set once a FIX_OFFER is accepted.
 	RevisionBinding *PeerRevisionBinding `protobuf:"bytes,17,opt,name=revision_binding,json=revisionBinding,proto3" json:"revision_binding,omitempty"`
@@ -1015,7 +1015,8 @@ func (x *AcceptPeerIntakeRequest) GetBucket() string {
 type AcceptPeerIntakeResponse struct {
 	state  protoimpl.MessageState `protogen:"open.v1"`
 	Intake *PeerIntakeRecord      `protobuf:"bytes,1,opt,name=intake,proto3" json:"intake,omitempty"`
-	// The item as it is now. Unset in a repeated answer if it was deleted.
+	// The item as it is now. Unset in a repeated answer if it was deleted; the
+	// answer is still 200, and no other item is created.
 	WorkItem      *WorkItem `protobuf:"bytes,2,opt,name=work_item,json=workItem,proto3" json:"work_item,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
