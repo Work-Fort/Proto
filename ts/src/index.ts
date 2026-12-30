@@ -221,7 +221,6 @@ export * from "./gen/workfort/scope/v1/microfrontend_verification_pb.js";
 export * from "./gen/workfort/scope/v1/browser_bridge_pb.js";
 export * from "./gen/workfort/armory/v1/catalog_pb.js";
 export * from "./gen/workfort/armory/v1/api_pb.js";
-export * from "./gen/workfort/armory/v1/delivery_pb.js";
 export * from "./gen/workfort/armory/v1/verification_pb.js";
 export * from "./gen/workfort/factory/v1/registry_pb.js";
 export * from "./gen/workfort/factory/v1/retention_pb.js";

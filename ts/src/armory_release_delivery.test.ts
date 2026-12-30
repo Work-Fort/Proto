@@ -1,5 +1,4 @@
-import { create, fromBinary, fromJson, toBinary, toJson, type DescMessage, type JsonObject, type JsonValue } from "@bufbuild/protobuf";
-import { FieldOptionsSchema } from "@bufbuild/protobuf/wkt";
+import { fromBinary, fromJson, toBinary, toJson, type DescMessage, type JsonObject, type JsonValue } from "@bufbuild/protobuf";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -17,39 +16,46 @@ interface Release {
   entry_digest: string;
   /** Absent if the source image has no index. */
   source_index?: string;
-  delisted_at?: string;
   platforms: Platform[];
 }
-interface Call {
-  id: string;
-  at: string;
-  release_id: string;
-  query?: string;
-  request: JsonObject;
+interface File {
   status: number;
-  body: JsonObject;
+  text: string;
+}
+interface Install {
+  id: string;
+  release_id: string;
+  platform: string;
+  binding?: JsonObject;
+  cached?: string[];
+  changed?: Record<string, File>;
+  fetched: string[];
+  result: string;
 }
 interface Vectors {
-  max_ttl_seconds: number;
+  layers: string[];
   releases: Release[];
   catalog: JsonObject & { apps: JsonObject[] };
   inputs: { id: string; app: JsonObject; status: number; code?: string }[];
-  calls: Call[];
-  links: { id: string; call: string; at: string; works: boolean }[];
-  answers: {
+  urls: { release_id: string; platform: string; urls: string[] }[];
+  base_urls: { id: string; url: string; valid: boolean }[];
+  installs: Install[];
+  delistings: {
     id: string;
-    at: string;
-    pinned_release_id: string;
-    follow: boolean;
-    refresh?: string;
-    body: JsonObject;
+    published: Record<string, string>;
+    delisted: string;
+    deleted_manifests: string[];
+    kept_blobs: string[];
   }[];
-  texts: { id: string; text: string; has_link: boolean }[];
 }
 interface Descriptor {
-  mediaType: string;
   digest: string;
   size: number;
+}
+interface Manifest {
+  mediaType: string;
+  config: Descriptor;
+  layers: Descriptor[];
 }
 
 const load = (name: string): unknown =>
@@ -57,13 +63,12 @@ const load = (name: string): unknown =>
 const vectors = load("armory_release_delivery_v1.json") as Vectors;
 const manifestKeys = (load("armory_catalog_entry_v1.json") as { manifest_keys: { app: string[] } }).manifest_keys.app;
 
-const Role = proto.ArtifactObjectRole;
 const digestRE = /^sha256:[0-9a-f]{64}$/;
-const platformRE = /^[a-z0-9]+\/[a-z0-9_]+(\/[a-z0-9.]+)?$/;
+/** The form of artifact_base_url in catalog.proto. */
+const baseURLRE = /^https:\/\/[a-z0-9-]+(\.[a-z0-9-]+)*(:[0-9]{1,5})?(\/[A-Za-z0-9_~-][A-Za-z0-9._~-]*)*$/;
 const digestOf = (text: string) => `sha256:${createHash("sha256").update(text, "utf8").digest("hex")}`;
-const secondsBetween = (from: string, to: string) => (Date.parse(to) - Date.parse(from)) / 1000;
-/** Finds a presigned link, or the part of one that is the secret. */
-const hasLink = (text: string) => text.toLowerCase().includes("x-amz-");
+const urlOf = (base: string, kind: "manifests" | "blobs", digest: string) =>
+  `${base}/${kind}/${digest.replace(":", "/")}`;
 
 /** RFC 8785, as in armory_catalog_entry.test.ts. */
 function jcs(value: JsonValue): string {
@@ -81,178 +86,135 @@ function rewrite(schema: DescMessage, body: JsonValue): JsonValue {
   return toJson(schema, message, { useProtoFieldName: true, alwaysEmitImplicit: true });
 }
 
-/** The full set of a platform, in the order of a response, without links. */
-function objectsOf({ manifest, config }: Platform): proto.SignedArtifactObject[] {
-  const parsed = JSON.parse(manifest) as { mediaType: string; config: Descriptor; layers: Descriptor[] };
-  expect(parsed.config).toMatchObject({ digest: digestOf(config), size: Buffer.byteLength(config) });
-  const all: [Descriptor, proto.ArtifactObjectRole][] = [
-    [{ mediaType: parsed.mediaType, digest: digestOf(manifest), size: Buffer.byteLength(manifest) }, Role.MANIFEST],
-    [parsed.config, Role.CONFIG],
-    ...parsed.layers.map((layer): [Descriptor, proto.ArtifactObjectRole] => [layer, Role.LAYER]),
-  ];
-  return all
-    .filter(([{ digest }], i) => all.findIndex(([other]) => other.digest === digest) === i)
-    .map(([{ mediaType, digest, size }, role]) =>
-      create(proto.SignedArtifactObjectSchema, { digest, role, mediaType, sizeBytes: BigInt(size) }),
-    );
-}
-
-/** Undefined without a source index, never the digest of no bytes. */
-const sourceIndexDigestOf = ({ source_index: index }: Release) => (index ? digestOf(index) : undefined);
+const parse = (manifest: string) => JSON.parse(manifest) as Manifest;
+/** The config and then each layer once. */
+const blobsOf = ({ config, layers }: Manifest) =>
+  [config, ...layers].filter(({ digest }, i, all) => all.findIndex((other) => other.digest === digest) === i);
 
 /** What the public catalog has about a release. */
-function bindingOf(release: Release): JsonObject {
+function bindingOf(release: Release, base: string): JsonObject {
   return {
     release_id: release.release_id,
-    source_index_digest: sourceIndexDigestOf(release) ?? "",
-    platforms: release.platforms.map((platform) => {
-      const objects = objectsOf(platform);
-      const [manifest, config] = objects;
+    artifact_base_url: base,
+    ...(release.source_index === undefined ? {} : { source_index_digest: digestOf(release.source_index) }),
+    platforms: release.platforms.map(({ platform, manifest, config }) => {
+      const parsed = parse(manifest);
+      const size = Buffer.byteLength(manifest);
       return {
-        platform: platform.platform,
-        platform_manifest_digest: manifest!.digest,
-        manifest_media_type: manifest!.mediaType,
-        manifest_size_bytes: String(manifest!.sizeBytes),
-        config_digest: config!.digest,
-        config_size_bytes: String(config!.sizeBytes),
-        total_size_bytes: String(objects.reduce((sum, { sizeBytes }) => sum + sizeBytes, 0n)),
+        platform,
+        platform_manifest_digest: digestOf(manifest),
+        manifest_media_type: parsed.mediaType,
+        manifest_size_bytes: String(size),
+        config_digest: digestOf(config),
+        config_size_bytes: String(Buffer.byteLength(config)),
+        total_size_bytes: String(blobsOf(parsed).reduce((sum, blob) => sum + blob.size, size)),
       };
     }),
   };
 }
 
-type Answer = { status: number; code?: string; response?: proto.CreateDeliveryLinksResponse };
+const bindings = vectors.catalog.apps.map((app) => fromJson(proto.CatalogAppSchema, app).releaseArtifacts!);
+const bindingFor = (id: string) => bindings.find(({ releaseId }) => releaseId === id)!;
+const releaseFor = (id: string) => vectors.releases.find((release) => release.release_id === id)!;
 
-/** The checks of delivery.proto in their order. The response has no links and no time yet. */
-function deliver(call: Call): Answer {
-  const invalid = { status: 422, code: "invalid_request" };
-  let request: proto.CreateDeliveryLinksRequest;
-  try {
-    request = fromJson(proto.CreateDeliveryLinksRequestSchema, call.request); // refuses unknown keys
-  } catch {
-    return invalid;
+/** The URLs of the manifest, the config and each layer. */
+const urlsOf = ({ manifest }: Platform, base: string) => [
+  urlOf(base, "manifests", digestOf(manifest)),
+  ...blobsOf(parse(manifest)).map(({ digest }) => urlOf(base, "blobs", digest)),
+];
+
+/** What Armory serves for all releases. */
+const storage = new Map<string, File>();
+const blobTexts = new Map<string, string>();
+for (const text of [...vectors.layers, ...vectors.releases.flatMap((r) => r.platforms.map((p) => p.config))]) {
+  blobTexts.set(digestOf(text), text);
+}
+for (const { releaseId, artifactBaseUrl: base } of bindings) {
+  for (const { manifest } of releaseFor(releaseId).platforms) {
+    storage.set(urlOf(base, "manifests", digestOf(manifest)), { status: 200, text: manifest });
   }
-  const { releaseId, entryDigest: entry, platform, missingDigests: missing } = request;
-  // The key is what counts, so look at the JSON: ProtoJSON reads "" and null as absent.
-  const named = Object.hasOwn(call.request, "release_id");
-  if (call.query || (named && releaseId !== call.release_id)) return invalid;
-  if (!digestRE.test(entry) || !platformRE.test(platform)) return invalid;
-  if (!missing.every((digest) => digestRE.test(digest)) || new Set(missing).size !== missing.length) return invalid;
-  const release = vectors.releases.find((r) => r.release_id === call.release_id);
-  if (!release) return { status: 404, code: "not_found" };
-  if (release.delisted_at && secondsBetween(release.delisted_at, call.at) >= 0) {
-    return { status: 409, code: "release_unavailable" };
-  }
-  if (entry !== release.entry_digest) return { status: 409, code: "entry_digest_mismatch" };
-  const found = release.platforms.find((p) => p.platform === platform);
-  if (!found) return { status: 422, code: "platform_not_in_release" };
-  const all = objectsOf(found);
-  const objects = missing.length ? all.filter(({ digest }) => missing.includes(digest)) : all;
-  if (missing.length && objects.length !== missing.length) return { status: 422, code: "digest_not_in_release" };
-  const response = create(proto.CreateDeliveryLinksResponseSchema, {
-    releaseId: release.release_id,
-    entryDigest: release.entry_digest,
-    platform,
-    platformManifestDigest: all[0]!.digest,
-    sourceIndexDigest: sourceIndexDigestOf(release),
-    objects,
-  });
-  return { status: 200, response };
+  for (const [digest, text] of blobTexts) storage.set(urlOf(base, "blobs", digest), { status: 200, text });
 }
 
-const readResponse = (body: JsonObject) => {
-  const schema = proto.CreateDeliveryLinksResponseSchema;
-  expect(rewrite(schema, body)).toEqual(body);
-  return fromJson(schema, body);
-};
+class Refused extends Error {}
+
+/** The checks of ReleaseArtifactBinding: every GET, what it pushes in order, and the result. */
+function install(
+  { artifactBaseUrl: base, platforms }: proto.ReleaseArtifactBinding,
+  platform: string,
+  registry: Map<string, string>,
+  get: (url: string) => File,
+) {
+  const fetched: string[] = [];
+  const pushed: string[] = [];
+  const fetch = (kind: "manifests" | "blobs", digest: string, size: number) => {
+    const url = urlOf(base, kind, digest);
+    fetched.push(url);
+    const { status, text } = get(url);
+    if (status !== 200) throw new Refused("not_found");
+    if (Buffer.byteLength(text) !== size || digestOf(text) !== digest) throw new Refused("mismatch");
+    return text;
+  };
+  try {
+    if (!baseURLRE.test(base)) throw new Refused("invalid_base_url");
+    const pin = platforms.find((p) => p.platform === platform);
+    if (!pin) throw new Refused("no_such_platform");
+    const manifest = parse(fetch("manifests", pin.platformManifestDigest, Number(pin.manifestSizeBytes)));
+    if (
+      manifest.mediaType !== pin.manifestMediaType ||
+      manifest.config.digest !== pin.configDigest ||
+      manifest.config.size !== Number(pin.configSizeBytes)
+    ) {
+      throw new Refused("mismatch");
+    }
+    blobsOf(manifest).forEach(({ digest, size }, i) => {
+      let blob = registry.get(digest);
+      if (blob === undefined) {
+        blob = fetch("blobs", digest, size);
+        pushed.push(digest);
+      }
+      if (i > 0) return;
+      const { os, architecture, variant } = JSON.parse(blob) as Record<string, string | undefined>;
+      if ([os, architecture, variant].filter(Boolean).join("/") !== platform) throw new Refused("wrong_platform");
+    });
+    return { fetched, pushed: [...pushed, pin.platformManifestDigest], result: "installed" };
+  } catch (error) {
+    if (!(error instanceof Refused)) throw error;
+    return { fetched, pushed: [], result: error.message };
+  }
+}
 
 describe("release artifact delivery", () => {
-  it.each(vectors.calls)("call $id", (call) => {
-    const { status, code, response } = deliver(call);
-    expect(status).toBe(call.status);
-    if (!response) {
-      const problem = fromJson(proto.ProblemSchema, call.body); // so no links either
-      expect(problem).toMatchObject({ status, code });
-      expect(hasLink(JSON.stringify(call.body))).toBe(false);
-      expect(JSON.stringify(call.body)).not.toContain("://");
-      return;
-    }
-    const got = readResponse(call.body);
-    const ttl = secondsBetween(call.at, got.expiresAt);
-    expect(ttl).toBeGreaterThan(0);
-    expect(ttl).toBeLessThanOrEqual(vectors.max_ttl_seconds);
-    expect(got.objects).not.toHaveLength(0);
-    for (const object of got.objects) {
-      expect(object.url).toMatch(/^https:\/\//);
-      expect(hasLink(object.url)).toBe(true);
-      object.url = "";
-    }
-    got.expiresAt = "";
-    expect(got).toEqual(response);
-  });
-
-  it("takes back no link when an app is delisted", () => {
-    const refusedNow = vectors.links.filter(({ call: id, at, works }) => {
-      const call = vectors.calls.find((c) => c.id === id && c.status === 200)!;
-      expect(secondsBetween(at, readResponse(call.body).expiresAt) > 0).toBe(works);
-      return works && deliver({ ...call, at }).code === "release_unavailable";
-    });
-    expect(refusedNow).not.toHaveLength(0);
-  });
-
-  it("has the bindings in the public catalog, without links and not in entry_digest", () => {
+  it("has the bindings in the public catalog, not in entry_digest", () => {
     expect(manifestKeys).not.toContain("release_artifacts");
     expect(rewrite(proto.CatalogSchema, vectors.catalog)).toEqual(vectors.catalog);
-    expect(hasLink(JSON.stringify(vectors.catalog))).toBe(false);
     expect(vectors.catalog.apps).toHaveLength(vectors.releases.length);
-    const digests: string[] = [];
+    const digests = [digestOf("")]; // never the digest of no bytes
     vectors.catalog.apps.forEach((json, i) => {
       const release = vectors.releases[i]!;
+      const binding = bindings[i]!;
       expect(json.id).toBe(release.app_id);
-      expect(json.release_artifacts).toEqual(bindingOf(release));
+      expect(binding.artifactBaseUrl).toMatch(baseURLRE);
+      expect(json.release_artifacts).toEqual(bindingOf(release, binding.artifactBaseUrl));
       const { release_artifacts: _, ...without } = json;
       for (const app of [json, without]) expect(entryDigest(app)).toBe(release.entry_digest);
       expect(json.entry_digest).toBe(release.entry_digest);
       const app = fromJson(proto.CatalogAppSchema, json);
-      const platforms = app.releaseArtifacts!.platforms;
-      const names = platforms.map((p) => p.platform);
+      const names = binding.platforms.map((p) => p.platform);
       expect(names).toEqual([...names].sort());
       expect(app.container!.platforms).toEqual(expect.arrayContaining(names));
-      const sourceIndexDigest = app.releaseArtifacts!.sourceIndexDigest;
       digests.push(app.entryDigest!);
-      if (release.source_index) {
-        digests.push(sourceIndexDigest);
+      if (release.source_index === undefined) {
+        expect(binding.sourceIndexDigest).toBeUndefined();
+        expect(binding.platforms).toHaveLength(1);
       } else {
-        expect(sourceIndexDigest).toBe("");
-        expect(platforms).toHaveLength(1);
+        digests.push(binding.sourceIndexDigest!);
       }
-      digests.push(...platforms.flatMap((p) => [p.platformManifestDigest, p.configDigest]));
+      digests.push(...binding.platforms.flatMap((p) => [p.platformManifestDigest, p.configDigest]));
     });
-    expect(vectors.releases.some((release) => !release.source_index)).toBe(true);
+    expect(vectors.releases.some((release) => release.source_index === undefined)).toBe(true);
     for (const digest of digests) expect(digest).toMatch(digestRE);
     expect(new Set(digests).size).toBe(digests.length); // digests of different documents
-  });
-
-  it("has no field for a link or a storage key outside the response", () => {
-    const names = (schema: DescMessage) => schema.fields.map((field) => field.name);
-    expect(names(proto.ReleaseArtifactBindingSchema)).toEqual(["release_id", "source_index_digest", "platforms"]);
-    expect(names(proto.ReleaseArtifactPlatformSchema)).toEqual([
-      "platform",
-      "platform_manifest_digest",
-      "manifest_media_type",
-      "manifest_size_bytes",
-      "config_digest",
-      "config_size_bytes",
-      "total_size_bytes",
-    ]);
-    expect(names(proto.CreateDeliveryLinksRequestSchema)).toEqual([
-      "release_id",
-      "entry_digest",
-      "platform",
-      "missing_digests",
-    ]);
-    const options = proto.SignedArtifactObjectSchema.field.url.proto.options;
-    expect(options && toJson(FieldOptionsSchema, options)).toMatchObject({ debugRedact: true });
   });
 
   it.each(vectors.inputs)("a publisher's manifest: $id", ({ app, status, code }) => {
@@ -264,41 +226,49 @@ describe("release artifact delivery", () => {
     expect(() => fromJson(proto.CreateSubmissionRequestSchema, { app })).not.toThrow();
   });
 
-  it.each(vectors.answers)("what the installer checks: $id", ({ at, pinned_release_id, follow, refresh, body }) => {
-    const release = vectors.releases.find((r) => r.release_id === pinned_release_id)!;
-    const binding = fromJson(proto.ReleaseArtifactBindingSchema, bindingOf(release));
-    const pin = binding.platforms[0]!;
-    const got = readResponse(body);
-    const remaining = secondsBetween(at, got.expiresAt);
-    const objectOK = ({ role, digest, url }: proto.SignedArtifactObject) =>
-      url.startsWith("https://") &&
-      ((role === Role.MANIFEST && digest === pin.platformManifestDigest) ||
-        (role === Role.CONFIG && digest === pin.configDigest) ||
-        role === Role.LAYER);
-    expect(
-      got.releaseId === binding.releaseId &&
-        got.entryDigest === release.entry_digest &&
-        got.platform === pin.platform &&
-        got.platformManifestDigest === pin.platformManifestDigest &&
-        remaining > 0 &&
-        remaining <= vectors.max_ttl_seconds &&
-        got.objects.length > 0 &&
-        got.objects.every(objectOK),
-    ).toBe(follow);
-    expect(refresh !== undefined).toBe(remaining <= 0);
-    if (refresh === undefined) return;
-    // The next call is for the same pin, with only the objects that are still missing.
-    const call = vectors.calls.find(({ id }) => id === refresh)!;
-    expect(call).toMatchObject({ at, release_id: pinned_release_id, status: 200 });
-    const request = fromJson(proto.CreateDeliveryLinksRequestSchema, call.request);
-    expect(request).toMatchObject({ entryDigest: release.entry_digest, platform: pin.platform });
-    expect(request.missingDigests).not.toHaveLength(0);
-    expect(request.missingDigests.length).toBeLessThan(got.objects.length);
-    const digests = readResponse(call.body).objects.map(({ digest }) => digest);
-    expect(digests.sort()).toEqual([...request.missingDigests].sort());
+  it("has a fixed URL for every object", () => {
+    const got = vectors.releases.flatMap((release) =>
+      release.platforms.map((platform) => ({
+        release_id: release.release_id,
+        platform: platform.platform,
+        urls: urlsOf(platform, bindingFor(release.release_id).artifactBaseUrl),
+      })),
+    );
+    expect(got).toEqual(vectors.urls);
   });
 
-  it.each(vectors.texts)("a link in $id", ({ text, has_link }) => {
-    expect(hasLink(text)).toBe(has_link);
+  it.each(vectors.base_urls)("artifact_base_url: $id", ({ url, valid }) => {
+    expect(baseURLRE.test(url)).toBe(valid);
+  });
+
+  it.each(vectors.installs)("install: $id", (x) => {
+    const binding = x.binding ? fromJson(proto.ReleaseArtifactBindingSchema, x.binding) : bindingFor(x.release_id);
+    const registry = new Map((x.cached ?? []).map((digest) => [digest, blobTexts.get(digest)!]));
+    expect([...registry.values()]).not.toContain(undefined);
+    const { fetched, pushed, result } = install(
+      binding,
+      x.platform,
+      registry,
+      (url) => x.changed?.[url] ?? storage.get(url) ?? { status: 404, text: "" },
+    );
+    expect({ fetched, result }).toEqual({ fetched: x.fetched, result: x.result });
+    expect(fetched).toEqual(expect.arrayContaining(Object.keys(x.changed ?? {})));
+    if (result !== "installed") {
+      expect(pushed).toEqual([]);
+      return;
+    }
+    // Everything that it fetched, and the manifest last.
+    expect(pushed).toHaveLength(fetched.length);
+    expect(urlOf(binding.artifactBaseUrl, "manifests", pushed.at(-1)!)).toBe(fetched[0]);
+  });
+
+  it.each(vectors.delistings)("delisting: $id", ({ published, delisted, deleted_manifests, kept_blobs }) => {
+    const base = bindings[0]!.artifactBaseUrl;
+    expect(published).toHaveProperty(delisted);
+    const images = Object.entries(published).filter(([id]) => id !== delisted);
+    const kept = new Set(images.flatMap(([, image]) => releaseFor(image).platforms.flatMap((p) => urlsOf(p, base))));
+    const manifests = releaseFor(published[delisted]!).platforms.map((p) => urlsOf(p, base)[0]!);
+    expect(manifests.filter((url) => !kept.has(url))).toEqual(deleted_manifests);
+    expect([...kept].filter((url) => url.startsWith(`${base}/blobs/`)).sort()).toEqual(kept_blobs);
   });
 });

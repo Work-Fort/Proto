@@ -152,14 +152,14 @@ type CatalogApp struct {
 	//     value, so "/ui/health" if the publisher left it out.
 	//   - Lists in their published order. JCS sorts only the keys of objects.
 	//
-	// So it stays the same when only a verification, the icon, release_artifacts,
-	// the catalog's updated_at or Armory's address changes, and it changes with any change to the published
-	// manifest. Two revisions with the same manifest have the same digest: it doesn't
-	// identify a revision.
+	// So it stays the same when only a verification, the icon, release_artifacts, the
+	// catalog's updated_at or Armory's address changes, and it changes with any change to
+	// the published manifest. Two revisions with the same manifest have the same digest:
+	// it doesn't identify a revision.
 	//
 	// A temporary download URL must NEVER be in the public catalog or in this digest,
 	// and verification metadata, which changes, must NEVER be in a manifest or in this
-	// digest. How release artifacts are delivered is a separate contract: delivery.proto.
+	// digest. How release artifacts are delivered is in ReleaseArtifactBinding.
 	//
 	// A new manifest field changes the digest only of the apps that set it, so it must be
 	// optional. Whoever computes the digest again needs to know the field: a mismatch can
@@ -169,8 +169,8 @@ type CatalogApp struct {
 	//
 	// Cases: contract-tests/armory_catalog_entry_v1.json.
 	EntryDigest *string `protobuf:"bytes,18,opt,name=entry_digest,proto3,oneof" json:"entry_digest,omitempty"`
-	// The image of the published release as Armory delivers it, so that an installer can
-	// pin the exact bytes before it asks for links to them (delivery.proto).
+	// The image of the published release as Armory delivers it: where its objects are, and
+	// the exact digests that an installer pins.
 	//
 	// Only Armory writes it, in GET /catalog.json, GET /api/v1/apps and
 	// GET /api/v1/apps/{id}, the same in all three. Absent means that Armory delivers no
@@ -179,9 +179,6 @@ type CatalogApp struct {
 	// as it does with "verification" and "entry_digest", and never stores it in a
 	// manifest. So it is not in entry_digest. It is absent in Submission.app and
 	// AdminSubmissionReview.published_app.
-	//
-	// It has no URL and must NEVER get one: not a temporary download URL, and no storage
-	// key either.
 	//
 	// The version behind the ETag of catalog.json, and updated_at, change when it is added
 	// to a published app. The first release that writes this field must also change the
@@ -356,23 +353,74 @@ func (x *CatalogApp) GetReleaseArtifacts() *ReleaseArtifactBinding {
 	return nil
 }
 
-// ReleaseArtifactBinding binds a published release to the exact objects of its image. It
-// never changes: other bytes are another release.
+// ReleaseArtifactBinding binds a published release to the exact objects of its image,
+// which are public files. The release ID, digests and sizes never change: other bytes are
+// another release.
+//
+// Where the objects are
+// ---------------------
+//
+//	manifest of a platform     <artifact_base_url>/manifests/sha256/<hex>
+//	its config and each layer  <artifact_base_url>/blobs/sha256/<hex>
+//
+// <hex> is the digest without "sha256:". The path has a "/" there, never a ":". So an
+// installer makes every URL itself, from artifact_base_url and a digest: there is no call
+// to ask for links, and no link expires.
+//
+// How Armory serves them
+// ----------------------
+//   - A GET needs no credentials. The files come directly from the custom domain of
+//     Armory's public storage (R2), with "Cache-Control: public, immutable" and a rate
+//     limit at the edge. Armory's own server never passes the bytes on.
+//   - They are the original bytes of the OCI objects, never written again, so each has
+//     exactly the digest in its path. The index of the source image isn't served.
+//   - Armory publishes the binding only after it stored and verified the manifest, the
+//     config and all layers of every platform in it.
+//
+// Delisting
+// ---------
+// When a release is delisted or taken down, Armory removes it from the catalog, deletes
+// its manifests from the storage and purges them from the edge cache. A new install then
+// gets a 404 for the manifest and fails. Paths have no release ID, so releases with the
+// same bytes share an object: Armory keeps a manifest or blob as long as a release that is
+// still published has it. Blobs that no published release has can be deleted later. To
+// take down the bytes themselves, delist every release that has them.
+//
+// What an installer checks
+// ------------------------
+//  1. artifact_base_url has the form below. Otherwise it requests nothing.
+//  2. The manifest has the size and the SHA-256 of platform_manifest_digest, which it
+//     pinned from the catalog, and the media type, config digest and config size given
+//     here.
+//  3. The config has the size and digest in the manifest, and its os, architecture and
+//     variant are those of the platform.
+//  4. Each layer has the size and digest in the manifest.
+//
+// It can skip the download of a config or layer that its own registry already has under
+// that digest. It pushes only what it verified, and the manifest last. If a check fails
+// or an object isn't there (404), the install fails: it never falls back to unverified
+// bytes, and it doesn't push the manifest.
 type ReleaseArtifactBinding struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Opaque ID of the published release, which never changes and is never used again.
-	// Unlike entry_digest, it identifies the release. It is in the path of the delivery
-	// route.
+	// Unlike entry_digest, it identifies the release.
 	ReleaseId string `protobuf:"bytes,1,opt,name=release_id,proto3" json:"release_id,omitempty"`
+	// Where the public objects are, such as "https://artifacts.apps.workfort.dev/v1".
+	// Always https, with a lowercase host and optionally a port and a path. No "/" at the
+	// end, no user, query or fragment, no percent-encoding, and no path segment that is
+	// empty or starts with ".":
+	// ^https://[a-z0-9-]+(\.[a-z0-9-]+)*(:[0-9]{1,5})?(/[A-Za-z0-9_~-][A-Za-z0-9._~-]*)*$
+	ArtifactBaseUrl string `protobuf:"bytes,2,opt,name=artifact_base_url,proto3" json:"artifact_base_url,omitempty"`
 	// Digest of the index (the multi-platform manifest) of the source image,
-	// "sha256:<64 lowercase hex characters>". It says where the platform manifests came
-	// from. It is never the platform_manifest_digest of a platform. Empty if the source
-	// image has no index.
-	SourceIndexDigest string `protobuf:"bytes,2,opt,name=source_index_digest,proto3" json:"source_index_digest,omitempty"`
+	// "sha256:<64 lowercase hex characters>". It only says where the platform manifests
+	// came from. It is never the platform_manifest_digest of a platform. Absent if the
+	// source image is a single manifest without an index: never empty, and never the
+	// SHA-256 of no bytes.
+	SourceIndexDigest *string `protobuf:"bytes,3,opt,name=source_index_digest,proto3,oneof" json:"source_index_digest,omitempty"`
 	// One entry for each platform that Armory delivers, sorted by the bytes of platform.
 	// Never empty: without an entry the whole message is absent. A platform in
 	// container.platforms without an entry isn't delivered.
-	Platforms     []*ReleaseArtifactPlatform `protobuf:"bytes,3,rep,name=platforms,proto3" json:"platforms,omitempty"`
+	Platforms     []*ReleaseArtifactPlatform `protobuf:"bytes,4,rep,name=platforms,proto3" json:"platforms,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -414,9 +462,16 @@ func (x *ReleaseArtifactBinding) GetReleaseId() string {
 	return ""
 }
 
-func (x *ReleaseArtifactBinding) GetSourceIndexDigest() string {
+func (x *ReleaseArtifactBinding) GetArtifactBaseUrl() string {
 	if x != nil {
-		return x.SourceIndexDigest
+		return x.ArtifactBaseUrl
+	}
+	return ""
+}
+
+func (x *ReleaseArtifactBinding) GetSourceIndexDigest() string {
+	if x != nil && x.SourceIndexDigest != nil {
+		return *x.SourceIndexDigest
 	}
 	return ""
 }
@@ -1198,13 +1253,15 @@ const file_workfort_armory_v1_catalog_proto_rawDesc = "" +
 	"\x12_min_scope_versionB\x0f\n" +
 	"\r_verificationB\x0f\n" +
 	"\r_entry_digestB\x14\n" +
-	"\x12_release_artifacts\"\xb5\x01\n" +
+	"\x12_release_artifacts\"\x80\x02\n" +
 	"\x16ReleaseArtifactBinding\x12\x1e\n" +
 	"\n" +
 	"release_id\x18\x01 \x01(\tR\n" +
-	"release_id\x120\n" +
-	"\x13source_index_digest\x18\x02 \x01(\tR\x13source_index_digest\x12I\n" +
-	"\tplatforms\x18\x03 \x03(\v2+.workfort.armory.v1.ReleaseArtifactPlatformR\tplatforms\"\xd5\x02\n" +
+	"release_id\x12,\n" +
+	"\x11artifact_base_url\x18\x02 \x01(\tR\x11artifact_base_url\x125\n" +
+	"\x13source_index_digest\x18\x03 \x01(\tH\x00R\x13source_index_digest\x88\x01\x01\x12I\n" +
+	"\tplatforms\x18\x04 \x03(\v2+.workfort.armory.v1.ReleaseArtifactPlatformR\tplatformsB\x16\n" +
+	"\x14_source_index_digest\"\xd5\x02\n" +
 	"\x17ReleaseArtifactPlatform\x12\x1a\n" +
 	"\bplatform\x18\x01 \x01(\tR\bplatform\x12:\n" +
 	"\x18platform_manifest_digest\x18\x02 \x01(\tR\x18platform_manifest_digest\x120\n" +
@@ -1319,6 +1376,7 @@ func file_workfort_armory_v1_catalog_proto_init() {
 		return
 	}
 	file_workfort_armory_v1_catalog_proto_msgTypes[1].OneofWrappers = []any{}
+	file_workfort_armory_v1_catalog_proto_msgTypes[2].OneofWrappers = []any{}
 	file_workfort_armory_v1_catalog_proto_msgTypes[7].OneofWrappers = []any{}
 	file_workfort_armory_v1_catalog_proto_msgTypes[8].OneofWrappers = []any{}
 	file_workfort_armory_v1_catalog_proto_msgTypes[10].OneofWrappers = []any{}

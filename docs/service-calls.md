@@ -489,7 +489,6 @@ exists here and at least one side still uses a hand-written struct.
 | Agent's browser client ↔ Scope | control of one browser tab over a leased remote-device stream of kind `browser`: binary Protobuf frames with a 4-byte big-endian length; see [Browser control](#browser-control) | `BrowserBridgeHello`, `BrowserBridgeRequest`, `BrowserBridgeResponse` (`scope/v1/browser_bridge.proto`) | Defined; new here |
 | Flow → Scope's verifier, and back | one attempt to verify a microfrontend: the request goes into an offline job without credentials, the report comes out as a file | `MicrofrontendVerificationRequest`, `MicrofrontendVerificationReport` (`scope/v1/microfrontend_verification.proto`) | Defined; new here |
 | Clients → Armory | verification results, for the owner and admins: `GET /api/v1/submissions/{id}/verifications`, `GET /api/v1/admin/submissions/{id}/verifications`, `GET /api/v1/verifications/{id}`, `POST /api/v1/verifications/{id}/evidence/{evidence_id}/url`; for admins `GET /api/v1/admin/verifications/regressions`; see [Reading verification results](#reading-verification-results) | `ListVerificationsRequest`, `ListVerificationsResponse`, `GetVerificationRequest`, `GetVerificationResponse`, `CreateEvidenceDownloadUrlRequest`, `EvidenceDownloadUrlResponse` (`armory/v1/verification.proto`), `ListCandidateRegressionsRequest`, `ListCandidateRegressionsResponse` (`armory/v1/api.proto`) | Defined; new here |
-| Starport → Armory | `POST /api/v1/releases/{release_id}/delivery-links`: short-lived links to the missing image objects of a published release; requests are read strictly; see [Release artifact delivery](#release-artifact-delivery) | `CreateDeliveryLinksRequest`, `CreateDeliveryLinksResponse` (`armory/v1/delivery.proto`) | Defined; new here |
 | Flow → Armory | `POST /api/v1/verifications`: the report for one submission revision | `IngestVerificationRequest`, `IngestVerificationResponse` (`armory/v1/verification.proto`) | Defined; new here |
 | Clients → Factory | container registry control API: namespaces, image repositories, images, pins, tag policy, retention policy with preview and apply, repository storage, garbage collection (`/api/v1/...`); `/v2/` is standard OCI and needs no type here | `factory/v1/registry.proto`, `factory/v1/retention.proto` | Defined; new here |
 | Clients → Starport | hosted apps: installations, revisions, rollouts, database backup and restore, one-shot jobs, operations (`/api/v1/projects/{project_id}/installations...`); requests are read strictly | `starport/v1/starport.proto` | Defined; new here |
@@ -1107,34 +1106,29 @@ everyone. The rules are in
 
 ### Release artifact delivery
 
-An installer, such as Starport, gets the image of a published release from Armory's private
-storage, also when the publisher's registry is offline. The rules are in
-[`delivery.proto`](../proto/workfort/armory/v1/delivery.proto) and
+An installer, such as Starport, gets the image of a published release as public files from
+Armory's storage, also when the publisher's registry is offline. There is no API call for
+it. The rules are in `ReleaseArtifactBinding` in
 [`catalog.proto`](../proto/workfort/armory/v1/catalog.proto), with cases in
 [`armory_release_delivery_v1.json`](../contract-tests/armory_release_delivery_v1.json):
 
-- **Pin first.** `CatalogApp.release_artifacts` has the release ID and, for each platform,
-  the exact digests of the manifest and config. Only Armory writes it, it isn't in
-  `entry_digest`, and a manifest that has it is refused (`422`, `invalid_manifest`). It
-  never has a URL.
+- **Pin first.** `CatalogApp.release_artifacts` has the release ID, the base URL and, for
+  each platform, the exact digests of the manifest and config. Only Armory writes it, it
+  isn't in `entry_digest`, and a manifest that has it is refused (`422`,
+  `invalid_manifest`).
+- **Fixed paths.** `<artifact_base_url>/manifests/sha256/<hex>` for a manifest and
+  `<artifact_base_url>/blobs/sha256/<hex>` for a config or layer. The files are public and
+  never change (`Cache-Control: public, immutable`), and no Armory server passes them on.
 - **Three digests.** `entry_digest` is of the catalog entry, `source_index_digest` of the
-  source image's index and `platform_manifest_digest` of the manifest that is installed.
-  None can stand in for another.
-- **One call for all missing objects.** `missing_digests` lists them; empty means the full
-  set, so an installer that misses nothing doesn't call. A digest that isn't in exactly
-  this release and platform is refused, and a refusal has no links at all.
-- **`entry_digest` is required,** also for a refresh. It is provenance, not a signature of
-  the catalog and no permission.
-- **Links work for at most 300 seconds.** After that, ask again for only what is still
-  missing, for the same release. Armory checks each time whether the release is eligible:
-  delisting stops new links, but those already issued work until they expire.
-- **Original bytes.** Manifests, configs and layers as they are, directly from the storage:
-  no tarball, no public bucket and no proxy.
-- **Check before use.** The installer compares `platform_manifest_digest` with the one it
-  pinned before it follows any link, and then the size and digest of every download.
-- **Links are secrets.** They are never in the catalog, a stored operation, a log or an
-  error. Name objects there by digest. The right to read verification evidence gives no
-  links here, nor the other way round.
+  source image's index (absent if it has none) and `platform_manifest_digest` of the
+  manifest that is installed. None can stand in for another.
+- **Check before use.** The installer checks the size and digest of the manifest, config
+  and layers, starting from the pinned `platform_manifest_digest`, and that the config is
+  for the platform. It skips blobs that its registry already has, and pushes the manifest
+  last. Any mismatch fails the install.
+- **Delisting** removes the release from the catalog, deletes its manifests and purges the
+  edge cache, so a new install fails with a `404`. Objects that another published release
+  also has stay.
 
 ### Browser control
 

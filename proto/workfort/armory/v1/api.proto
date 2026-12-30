@@ -49,7 +49,7 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armory
 // The DELETE routes take no body.
 //
 // The results of verifications, for the owner of a submission and admins, are in
-// verification.proto. Links to the image of a published release are in delivery.proto.
+// verification.proto.
 //
 // Errors are a workfort.common.v1.Problem (application/problem+json). "code" is
 // an open lowercase value for programs, such as "stale_revision", and is absent

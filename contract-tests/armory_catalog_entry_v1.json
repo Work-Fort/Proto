@@ -674,25 +674,26 @@
         "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
         "release_artifacts": {
           "release_id": "rel_example_1",
-          "source_index_digest": "sha256:e2910bdf53fd30409ce3a8c20a576e62f6b276e0d9348dee762735758d077c6a",
+          "artifact_base_url": "https://artifacts.apps.workfort.dev/v1",
+          "source_index_digest": "sha256:b3bfa091682246381fe3f417fb4fff2f29cebd0ba3825c0f7574fba6ba6a4edd",
           "platforms": [
             {
               "platform": "linux/amd64",
-              "platform_manifest_digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+              "platform_manifest_digest": "sha256:dde8d86bb1fb53f750a66d63b9ca42a65877ed5a4d642153354d4167ec8ba3da",
               "manifest_media_type": "application/vnd.oci.image.manifest.v1+json",
-              "manifest_size_bytes": "1111",
+              "manifest_size_bytes": "1100",
               "config_digest": "sha256:bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575",
               "config_size_bytes": "373",
-              "total_size_bytes": "13890028"
+              "total_size_bytes": "1521"
             },
             {
               "platform": "linux/arm64",
-              "platform_manifest_digest": "sha256:34012006c3169974ea4aa2e895d57a2132b095dc8c8b0fa00bd5cbcef6a08d33",
+              "platform_manifest_digest": "sha256:41f3c0e7855cb7369e0b81f2151e56a43790b532fbe479cb21d087e457e74017",
               "manifest_media_type": "application/vnd.oci.image.manifest.v1+json",
-              "manifest_size_bytes": "563",
+              "manifest_size_bytes": "553",
               "config_digest": "sha256:1460e7e1a2e679e95efcafa069e7b09c3fa60ef69787d23630c5e437386d71d3",
               "config_size_bytes": "225",
-              "total_size_bytes": "12840724"
+              "total_size_bytes": "810"
             }
           ]
         }
@@ -2994,25 +2995,26 @@
         },
         "release_artifacts": {
           "release_id": "rel_example_1",
-          "source_index_digest": "sha256:e2910bdf53fd30409ce3a8c20a576e62f6b276e0d9348dee762735758d077c6a",
+          "artifact_base_url": "https://artifacts.apps.workfort.dev/v1",
+          "source_index_digest": "sha256:b3bfa091682246381fe3f417fb4fff2f29cebd0ba3825c0f7574fba6ba6a4edd",
           "platforms": [
             {
               "platform": "linux/amd64",
-              "platform_manifest_digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+              "platform_manifest_digest": "sha256:dde8d86bb1fb53f750a66d63b9ca42a65877ed5a4d642153354d4167ec8ba3da",
               "manifest_media_type": "application/vnd.oci.image.manifest.v1+json",
-              "manifest_size_bytes": "1111",
+              "manifest_size_bytes": "1100",
               "config_digest": "sha256:bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575",
               "config_size_bytes": "373",
-              "total_size_bytes": "13890028"
+              "total_size_bytes": "1521"
             },
             {
               "platform": "linux/arm64",
-              "platform_manifest_digest": "sha256:34012006c3169974ea4aa2e895d57a2132b095dc8c8b0fa00bd5cbcef6a08d33",
+              "platform_manifest_digest": "sha256:41f3c0e7855cb7369e0b81f2151e56a43790b532fbe479cb21d087e457e74017",
               "manifest_media_type": "application/vnd.oci.image.manifest.v1+json",
-              "manifest_size_bytes": "563",
+              "manifest_size_bytes": "553",
               "config_digest": "sha256:1460e7e1a2e679e95efcafa069e7b09c3fa60ef69787d23630c5e437386d71d3",
               "config_size_bytes": "225",
-              "total_size_bytes": "12840724"
+              "total_size_bytes": "810"
             }
           ]
         }
