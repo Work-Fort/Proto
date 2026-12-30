@@ -4,6 +4,7 @@ package workfort.sharkfin.v1;
 
 import "google/protobuf/struct.proto";
 import "google/protobuf/timestamp.proto";
+import "workfort/sharkfin/v1/card_api.proto";
 import "workfort/sharkfin/v1/custom_media.proto";
 import "workfort/sharkfin/v1/message_api.proto";
 import "workfort/sharkfin/v1/rest_api.proto";
@@ -67,13 +68,20 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 //   a2ui_card_action             ActOnCardRequest             ActOnCardResponse
 //   a2ui_card_update             UpdateCardRequest            UpdateCardResponse
 //   a2ui_card_error              ReportCardErrorRequest       ReportCardErrorResponse
+//   card_function_handler        SetCardFunctionHandlerRequest
+//                                                             SetCardFunctionHandlerResponse
+//   card_function_call           CallCardFunctionRequest      CallCardFunctionResponse
+//   card_function_respond        RespondCardFunctionRequest   RespondCardFunctionResponse
 //   reaction_add                 ReactToMessageRequest        AddReactionResponse
 //   reaction_remove              ReactToMessageRequest        AddReactionResponse
 //   reaction_toggle              ReactToMessageRequest        AddReactionResponse
 //   reaction_list                ListReactionsRequest         ListReactionsResponse
 //
 // A refused a2ui_card_* request can also get a "reply" with ok false and
-// StaleCardError or CardConfirmationRequired. With ?notifications_only=true only
+// StaleCardError or CardConfirmationRequired, and a refused card_function_call
+// one with StaleCardError. The reply to card_function_call can take up to 30
+// seconds. Sharkfin answers other requests of the connection meanwhile, so match
+// replies by ref, not by order. With ?notifications_only=true only
 // ping, version, capabilities, set_state and unread_counts are allowed.
 //
 // Sharkfin also sends events, without ref and ok:
@@ -95,6 +103,7 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 //   a2ui.checklist_updated  ChecklistUpdated
 //   decisions.changed       DecisionsChangedEvent
 //   card.updated            CardUpdated
+//   card.function_call      CardFunctionCalled, only to the card's agent
 //   custom_media.updated    CustomMediaUpdated
 //   handle.changed          HandleHolderChange (the webhook has HandleChanged)
 //   hold.changed            workfort.flow.v1.Hold, as Flow sent it
@@ -562,6 +571,46 @@ message ChecklistUpdated {
 // shows, so cards that the user may no longer see disappear. Events aren't
 // replayed: it does the same after every connect and reconnect.
 message DecisionsChangedEvent {}
+
+// SetCardFunctionHandlerRequest is the `card_function_handler` request: this
+// connection takes, or no longer takes, the function calls of the cards that its
+// user sent (card_api.proto, "Function calls"). It holds for this connection only
+// and ends with it, so send it again after every reconnect. Sending the same
+// value again changes nothing.
+message SetCardFunctionHandlerRequest {
+  // Required: Sharkfin refuses a request without it. False unregisters. Calls
+  // that the connection already got can still be answered.
+  optional bool registered = 1;
+}
+
+// SetCardFunctionHandlerResponse is its reply.
+message SetCardFunctionHandlerResponse {
+  // What holds now. Always written, also when false.
+  optional bool registered = 1;
+}
+
+// CardFunctionCalled is the `card.function_call` event: a viewer's card calls a
+// function of the agent that sent it. Sharkfin sends it once, to one registered
+// connection of that agent, and never to the channel. Answer with
+// RespondCardFunctionRequest.
+message CardFunctionCalled {
+  // Opaque, made by Sharkfin. The response names it.
+  string call_id = 1;
+  // The card's message.
+  int64 message_id = 2;
+  string channel_uuid = 3;
+  string channel = 4;
+  int64 seq = 5;
+  // The revision that the viewer sees: the latest one.
+  uint32 revision = 6;
+  // Username of the viewer.
+  string actor_username = 7;
+  // A response after this time is not delivered.
+  google.protobuf.Timestamp deadline_at = 8;
+  // As the viewer sent it, checked by Sharkfin. The response repeats its
+  // functionCallId.
+  CallAgentFunctionMessage call = 9;
+}
 
 // PresenceMessageNotice is the `message.new` event of /presence: a new message
 // for the user, without its text.

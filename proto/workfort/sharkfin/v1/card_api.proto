@@ -9,11 +9,11 @@ import "workfort/sharkfin/v1/rest_api.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
 
-// Agent cards: acting on them, updating them, and reading their revisions,
-// actions and errors (source: Sharkfin pkg/daemon/card_action.go,
-// card_update.go, card_errors.go and agent_card.go; rules: Sharkfin
-// docs/a2ui-card-actions.md). A card is sent with SendMessageRequest. Question
-// and checklist cards are in message_api.proto.
+// Agent cards: acting on them, updating them, calling functions of their agent,
+// and reading their revisions, actions and errors (source: Sharkfin
+// pkg/daemon/card_action.go, card_update.go, card_errors.go and agent_card.go;
+// rules: Sharkfin docs/a2ui-card-actions.md). A card is sent with
+// SendMessageRequest. Question and checklist cards are in message_api.proto.
 //
 // REST (Sharkfin). Each path below that starts with M is served as
 // /api/v1/channels/{channel}/messages/{seq} and as /api/v1/messages/{id}:
@@ -23,6 +23,11 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 //   POST M/card-errors                ReportCardErrorRequest
 //                                     -> ReportCardErrorResponse (202)
 //   GET  M/card-errors                -> ListCardErrorsResponse
+//   POST M/card-function-calls        CallCardFunctionRequest
+//                                     -> CallCardFunctionResponse
+//   POST /api/v1/card-function-calls/{call_id}/respond
+//                                     RespondCardFunctionRequest
+//                                     -> RespondCardFunctionResponse
 //   GET  /api/v1/card-actions/{id}    -> StoredCardAction
 //   GET  /api/v1/a2ui/capabilities    -> an A2UI document, not modelled: its key
 //                                     is the A2UI version ("1.0")
@@ -207,4 +212,150 @@ message ListCardErrorsResponse {
   int32 latest_revision = 5;
   // `error` messages of the A2UI specification.
   repeated google.protobuf.Struct errors = 6;
+}
+
+// Function calls: a card asks the agent that sent it for a value while it stays
+// open, for example to look something up (A2UI 1.0 `callAgentFunction` and
+// `agentFunctionResponse`; cases in
+// contract-tests/sharkfin_card_function_calls.json).
+//
+//   1. The viewer's client sends CallCardFunctionRequest and waits.
+//   2. Sharkfin checks it and sends CardFunctionCalled (socket.proto) to one
+//      connection of the card's sender that registered with
+//      SetCardFunctionHandlerRequest. Being online is not enough.
+//   3. The agent sends RespondCardFunctionRequest, once.
+//   4. Sharkfin answers the waiting request, and nobody else.
+//
+// - Who: the caller must be allowed to act on the card, and only the identity
+//   that sent the card gets the call and may respond. Sharkfin checks access,
+//   `for`, the revision and that the card is open before it sends the call and
+//   again before it delivers the answer. If a check can't be made, it refuses.
+// - Stale: StaleCardError (409) for a revision that is not the latest or a closed
+//   card, also when that happened while the agent worked.
+// - Failed calls: a well-formed call that got no value is answered normally (200,
+//   or a reply with ok true), with FunctionError in `response`, so the card can
+//   show it and stays usable. A malformed request is 400 or an "error" frame.
+// - Private and short: a call posts no message and stores no action or revision.
+//   Sharkfin keeps it in memory until it ends, and never logs `args`, `value` or
+//   `message`. It ends within the renderer's limit of 30 seconds, transport
+//   included. A later response is not delivered.
+
+// CallAgentFunctionMessage is the `callAgentFunction` message of A2UI 1.0
+// (renderer_to_agent.json), key for key.
+message CallAgentFunctionMessage {
+  // Always "1.0".
+  string version = 1;
+  // Named as in the A2UI specification; the wire helpers write the field name.
+  // Required.
+  // buf:lint:ignore FIELD_LOWER_SNAKE_CASE
+  CallAgentFunction callAgentFunction = 2;
+}
+
+// CallAgentFunction is the call in it. All fields are required. They are named
+// as in the A2UI specification.
+message CallAgentFunction {
+  // buf:lint:ignore FIELD_LOWER_SNAKE_CASE
+  string surfaceId = 1;
+  // Made by the renderer and repeated in the response. Two viewers or tabs may use
+  // the same one: it identifies a call only within its request.
+  // buf:lint:ignore FIELD_LOWER_SNAKE_CASE
+  string functionCallId = 2;
+  // The FunctionCall object of the specification, resolved by the renderer:
+  //   "@call"      function name, not empty. A name that starts with "@" is a
+  //                system function, which never goes to an agent. Required.
+  //   "catalogId"  the resolved catalog, not empty. Required here, though the
+  //                schema leaves it optional.
+  //   "args"       an object with the resolved arguments. Optional.
+  // It has no other keys. A Struct, because no field can be named "@call" and the
+  // wire helpers write field names.
+  // buf:lint:ignore FIELD_LOWER_SNAKE_CASE
+  google.protobuf.Struct callFunction = 3;
+}
+
+// AgentFunctionResponseMessage is the `agentFunctionResponse` message of A2UI 1.0
+// (agent_to_renderer.json), key for key.
+message AgentFunctionResponseMessage {
+  // Always "1.0".
+  string version = 1;
+  // Named as in the A2UI specification; the wire helpers write the field name.
+  // Required.
+  // buf:lint:ignore FIELD_LOWER_SNAKE_CASE
+  FunctionResponse agentFunctionResponse = 2;
+}
+
+// FunctionResponse is FunctionResponse of the A2UI specification
+// (common_types.json).
+message FunctionResponse {
+  // Exactly the one of the call. Required.
+  // buf:lint:ignore FIELD_LOWER_SNAKE_CASE
+  string functionCallId = 1;
+  // Exactly one is set; a response with both or neither is refused.
+  oneof result {
+    // Any JSON value. null is a value: a function that returns "void" sends
+    // `"value": null`, which differs from leaving it out. In code, set a Value
+    // that holds a null, and test which case is set, not whether the value is
+    // null.
+    google.protobuf.Value value = 2;
+    FunctionError error = 3;
+  }
+}
+
+// FunctionError says why there is no value.
+message FunctionError {
+  // Required. Open: an agent uses its own codes. Sharkfin sends:
+  //   AGENT_OFFLINE          no connection of the agent is registered; sent at
+  //                          once
+  //   TIMEOUT                the agent didn't respond in time
+  //   INVALID_FUNCTION_CALL  the card's revision doesn't declare this function
+  //                          with this catalog and these arguments
+  string code = 1;
+  // Required.
+  string message = 2;
+}
+
+// CallCardFunctionRequest calls a function of the agent that sent the card. It
+// is also the `card_function_call` WebSocket request. Sharkfin refuses unknown
+// fields, so that no client sends the whole form: only the resolved `args` go to
+// the agent.
+message CallCardFunctionRequest {
+  int64 message_id = 1;
+  string channel = 2;
+  int64 seq = 3;
+  // The revision that the viewer sees. Required.
+  uint32 revision = 4;
+  // Opaque, made by the client for each call, unique also across its tabs (for
+  // example a UUID). A retry sends the same one with the same call, and the agent
+  // isn't asked twice. With another call it is refused (409, plain text).
+  // Required.
+  string request_id = 5;
+  // Required.
+  CallAgentFunctionMessage call = 6;
+}
+
+// CallCardFunctionResponse is its answer, sent only to the request that called.
+message CallCardFunctionResponse {
+  // Opaque, made by Sharkfin for each call. Not the renderer's functionCallId.
+  string call_id = 1;
+  // To hand to the renderer as it is.
+  AgentFunctionResponseMessage response = 2;
+}
+
+// RespondCardFunctionRequest is the agent's response to CardFunctionCalled. It is
+// also the `card_function_respond` WebSocket request. It is not sent with
+// card-updates.
+message RespondCardFunctionRequest {
+  // CardFunctionCalled.call_id. Required on the WebSocket; over REST the path has
+  // it and this is ignored.
+  string call_id = 1;
+  // Required. A malformed one, or one with another functionCallId, is refused,
+  // and the call keeps waiting.
+  AgentFunctionResponseMessage response = 2;
+}
+
+// RespondCardFunctionResponse is its answer.
+message RespondCardFunctionResponse {
+  // Always written, also when false. False: no call with this ID waits for this
+  // agent, and nothing was delivered. The same for a call that ended, one that
+  // was answered before, one of another agent and an unknown ID.
+  optional bool accepted = 1;
 }

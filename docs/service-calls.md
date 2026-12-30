@@ -409,6 +409,7 @@ exists here and at least one side still uses a hand-written struct.
 | Scope → Sharkfin, Factory, Nexus, Flow, Combine, Starport | storage usage (`GET /v1/storage/usage`), as the viewer; see [Storage usage](#storage-usage) | `GetStorageUsageRequest` (query), `StorageUsage` (`common/v1/storage_usage.proto`) | Defined; new here |
 | Clients → Sharkfin | attachment storage: use per channel and kind, preview and run a prune (`/api/v1/storage/attachments...`), retention policy (`/api/v1/admin/storage/retention`); see [Attachment storage in Sharkfin](#attachment-storage-in-sharkfin) | `sharkfin/v1/storage_prune_api.proto`, `sharkfin/v1/attachment_removal.proto` | Defined; new here |
 | Clients → Sharkfin | the open question and checklist cards that wait for the caller or that they sent (`GET /api/v1/me/decisions`), and the `decisions.changed` event of `/ws`; see [Decisions inbox in Sharkfin](#decisions-inbox-in-sharkfin) | `sharkfin/v1/decisions_api.proto`, `DecisionsChangedEvent` (`sharkfin/v1/socket.proto`) | Defined; new here |
+| Clients, agents → Sharkfin | functions that an open card calls on the agent that sent it (`POST .../card-function-calls`, `POST /api/v1/card-function-calls/{call_id}/respond`), and their `/ws` frames; see [Card function calls in Sharkfin](#card-function-calls-in-sharkfin) | `sharkfin/v1/card_api.proto`, `CardFunctionCalled` and `SetCardFunctionHandlerRequest` (`sharkfin/v1/socket.proto`) | Defined; new here |
 | Clients, Hive → Sharkfin | full-text search in the messages that the caller can read (`GET /api/v1/messages/search`); see [Message search in Sharkfin](#message-search-in-sharkfin) | `sharkfin/v1/message_search_api.proto` | Defined; new here |
 | Clients → Sharkfin | the caller's own order of sub-channels in the sidebar (`GET /api/v1/me/sidebar-order`, `PUT /api/v1/me/sidebar-order/{parent_channel_id}`); see [Sidebar order in Sharkfin](#sidebar-order-in-sharkfin) | `sharkfin/v1/sidebar_order_api.proto` | Defined; new here |
 | Clients, agents → Sharkfin | the later messages that link to a message with `#channel#N` (`GET /api/v1/channels/{channel}/messages/{seq}/references`); see [Message references in Sharkfin](#message-references-in-sharkfin) | `sharkfin/v1/message_references_api.proto` | Defined; new here |
@@ -719,6 +720,36 @@ cases in [`sharkfin_message_search.json`](../contract-tests/sharkfin_message_sea
   default, at most 100) may change between pages.
 - **An empty list is left out** by the wire helpers. Sharkfin writes `"results": []`, and
   readers take a missing `results` as empty.
+
+### Card function calls in Sharkfin
+
+An open card can ask the agent that sent it for a value, for example to look something up,
+without being submitted. These are `callAgentFunction` and `agentFunctionResponse` of A2UI 1.0,
+passed on key for key. The rules are in
+[`card_api.proto`](../proto/workfort/sharkfin/v1/card_api.proto) and
+[`socket.proto`](../proto/workfort/sharkfin/v1/socket.proto), with cases in
+[`sharkfin_card_function_calls.json`](../contract-tests/sharkfin_card_function_calls.json):
+
+- **The viewer waits for one answer.** `POST .../card-function-calls`, or `card_function_call`
+  on `/ws`, returns the agent's response to that request only. It ends within the renderer's
+  30 seconds. A socket answers other requests meanwhile, so match replies by `ref`.
+- **The agent must register.** `card_function_handler` with `registered` true makes a connection
+  take calls until it closes; being online isn't enough. One registered connection gets
+  `card.function_call`, the channel never does. Without one the viewer gets `AGENT_OFFLINE` at
+  once.
+- **The agent responds once,** with `POST /api/v1/card-function-calls/{call_id}/respond` or
+  `card_function_respond`, not with `card-updates`. `accepted` false means that no call with this
+  ID waits for this agent, whatever the reason.
+- **Two IDs.** `call_id` is Sharkfin's. `functionCallId` is the renderer's, is repeated exactly,
+  and may be the same in two tabs. A retry sends the same `request_id`.
+- **`null` is a value.** A `void` function answers `"value": null`. A response has exactly one of
+  `value` and `error`: test which one is set, not whether the value is null.
+- **A failed call is a normal answer** with `error`, so the card stays usable. A changed or closed
+  card is `409` with `StaleCardError`.
+- **Only the resolved arguments leave the form.** Unknown fields are refused, nothing is posted or
+  stored, and arguments and results are never logged.
+- **`callFunction` is a `Struct`,** because the wire helpers write field names and none can be
+  `@call`. `catalogId` is required in it, and a name that starts with `@` is refused.
 
 ### Sidebar order in Sharkfin
 
@@ -1420,7 +1451,7 @@ Sharkfin's `/api/v1/custom-media`, `/api/v1/admin/custom-media`, `/api/v1/admin/
 the `/v1/storage/usage` route of Flow, Nexus, Combine and Sharkfin,
 Sharkfin's `/api/v1/storage/attachments...` and `/api/v1/admin/storage/retention` routes, its `/api/v1/messages/search` route,
 its `/api/v1/me/wake-channels...` and `/api/v1/channels/{channel}/wake-agents...` routes and its `/api/v1/wake/check-target` route,
-its `/api/v1/channels/{channel}/messages/{seq}/references` route,
+its `/api/v1/channels/{channel}/messages/{seq}/references` route, its `.../card-function-calls` and `/api/v1/card-function-calls/{call_id}/respond` routes,
 Hive's `/v1/authz/invalidations/stream`, `/v1/documents/{id}/attachments`, `/v1/me/devices/grants`, `/v1/runtime-env...` and `/v1/settings/keepers` routes, Pylon's `/api/shared-ui/...` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`,
 `GET /v1/vms/{id}/exec/stream`, `/v1/config/exec` and the `/v1/peer/remote-devices/...` and `/v1/delegated/jobs/{id}/...` routes, are newer: their types were added here first.
 
@@ -1436,9 +1467,9 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | Hive | 212 | 179 | 33 | 0 |
 | Nexus | 269 | 214 | 55 | 0 |
 | Combine | 139 | 126 | 13 | 0 |
-| Sharkfin | 131 | 105 | 26 | 0 |
+| Sharkfin | 134 | 108 | 26 | 0 |
 | Pylon | 61 | 47 | 14 | 0 |
-| **All** | 988 | 817 | 171 | 0 |
+| **All** | 991 | 820 | 171 | 0 |
 
 ### Flow
 
@@ -2408,6 +2439,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | POST | `/api/v1/auth/session` | `CreateSessionResponse` |
 | DELETE | `/api/v1/auth/session` | None: no JSON body |
 | GET | `/api/v1/card-actions/{id}` | `StoredCardAction` |
+| POST | `/api/v1/card-function-calls/{call_id}/respond` | `RespondCardFunctionRequest` → `RespondCardFunctionResponse` |
 | GET | `/api/v1/channel-aliases` | bare array of `ChannelAlias` |
 | DELETE | `/api/v1/channel-aliases/{alias}` | None: no JSON body |
 | GET | `/api/v1/channels` | bare array of `ChannelRecord` |
@@ -2429,6 +2461,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | POST | `/api/v1/channels/{channel}/messages/{seq}/card-actions` | `ActOnCardRequest` → `ActOnCardResponse` |
 | GET | `/api/v1/channels/{channel}/messages/{seq}/card-errors` | `ListCardErrorsResponse` |
 | POST | `/api/v1/channels/{channel}/messages/{seq}/card-errors` | `ReportCardErrorRequest` → `ReportCardErrorResponse` |
+| POST | `/api/v1/channels/{channel}/messages/{seq}/card-function-calls` | `CallCardFunctionRequest` → `CallCardFunctionResponse` |
 | GET | `/api/v1/channels/{channel}/messages/{seq}/card-revisions/{revision}` | `CardRevision` |
 | POST | `/api/v1/channels/{channel}/messages/{seq}/card-updates` | `UpdateCardRequest` → `UpdateCardResponse` |
 | GET | `/api/v1/channels/{channel}/messages/{seq}/reactions` | `ListReactionsResponse` |
@@ -2478,6 +2511,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | POST | `/api/v1/messages/{id}/card-actions` | `ActOnCardRequest` → `ActOnCardResponse` |
 | GET | `/api/v1/messages/{id}/card-errors` | `ListCardErrorsResponse` |
 | POST | `/api/v1/messages/{id}/card-errors` | `ReportCardErrorRequest` → `ReportCardErrorResponse` |
+| POST | `/api/v1/messages/{id}/card-function-calls` | `CallCardFunctionRequest` → `CallCardFunctionResponse` |
 | GET | `/api/v1/messages/{id}/card-revisions/{revision}` | `CardRevision` |
 | POST | `/api/v1/messages/{id}/card-updates` | `UpdateCardRequest` → `UpdateCardResponse` |
 | GET | `/api/v1/messages/{id}/reactions` | `ListReactionsResponse` |

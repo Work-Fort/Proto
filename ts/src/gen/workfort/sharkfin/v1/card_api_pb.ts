@@ -16,7 +16,7 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file workfort/sharkfin/v1/card_api.proto.
  */
 export const file_workfort_sharkfin_v1_card_api: GenFile = /*@__PURE__*/
-  fileDesc("CiN3b3JrZm9ydC9zaGFya2Zpbi92MS9jYXJkX2FwaS5wcm90bxIUd29ya2ZvcnQuc2hhcmtmaW4udjEingIKEEFjdE9uQ2FyZFJlcXVlc3QSEgoKbWVzc2FnZV9pZBgBIAEoAxIPCgdjaGFubmVsGAIgASgJEgsKA3NlcRgDIAEoAxIQCghyZXZpc2lvbhgEIAEoBRIQCghjbGlja19pZBgFIAEoCRInCgZhY3Rpb24YBiABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0EikKCWRhdGFNb2RlbBgHIAEoCzIWLmdvb2dsZS5wcm90b2J1Zi5WYWx1ZRIbCg5jb25maXJtZWRfdGV4dBgIIAEoCUgAiAEBEjAKD3NlbmRlcl9tZXRhZGF0YRgJIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3RCEQoPX2NvbmZpcm1lZF90ZXh0Ip8BChFBY3RPbkNhcmRSZXNwb25zZRIRCglhY3Rpb25faWQYASABKAMSEgoKbWVzc2FnZV9pZBgCIAEoAxILCgNzZXEYAyABKAMSDwoHY2hhbm5lbBgEIAEoCRIQCghyZXZpc2lvbhgFIAEoBRIQCghyZXBseV9pZBgGIAEoAxIRCglyZXBseV9zZXEYByABKAMSDgoGcmVwZWF0GAggASgIInYKDlN0YWxlQ2FyZEVycm9yEg0KBWVycm9yGAEgASgJEhcKD2xhdGVzdF9yZXZpc2lvbhgCIAEoBRIOCgZjbG9zZWQYAyABKAgSLAoEY2FyZBgEIAEoCzIeLndvcmtmb3J0LnNoYXJrZmluLnYxLkEyVUlDYXJkIjcKGENhcmRDb25maXJtYXRpb25SZXF1aXJlZBINCgVlcnJvchgBIAEoCRIMCgR0ZXh0GAIgASgJIlQKEEludmFsaWRDYXJkRXJyb3ISDQoFZXJyb3IYASABKAkSMQoGZXJyb3JzGAIgAygLMiEud29ya2ZvcnQuc2hhcmtmaW4udjEuQ2FyZFByb2JsZW0iTQoLQ2FyZFByb2JsZW0SDAoEY29kZRgBIAEoCRIRCglzdXJmYWNlSWQYAiABKAkSDAoEcGF0aBgDIAEoCRIPCgdtZXNzYWdlGAQgASgJIoYBChFVcGRhdGVDYXJkUmVxdWVzdBISCgptZXNzYWdlX2lkGAEgASgDEg8KB2NoYW5uZWwYAiABKAkSCwoDc2VxGAMgASgDEiQKBGEydWkYBCABKAsyFi5nb29nbGUucHJvdG9idWYuVmFsdWUSGQoRZXhwZWN0ZWRfcmV2aXNpb24YBSABKAUi1QEKElVwZGF0ZUNhcmRSZXNwb25zZRISCgptZXNzYWdlX2lkGAEgASgDEgsKA3NlcRgCIAEoAxIPCgdjaGFubmVsGAMgASgJEhAKCHJldmlzaW9uGAQgASgFEg4KBmNsb3NlZBgFIAEoCBIuCgp1cGRhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI7ChpyZW5kZXJlcl9mdW5jdGlvbl9yZXNwb25zZRgHIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QikAIKDENhcmRSZXZpc2lvbhISCgptZXNzYWdlX2lkGAEgASgDEgsKA3NlcRgCIAEoAxIPCgdjaGFubmVsGAMgASgJEhAKCHJldmlzaW9uGAQgASgFEhcKD2xhdGVzdF9yZXZpc2lvbhgFIAEoBRIOCgZjbG9zZWQYBiABKAgSLAoEY2FyZBgHIAEoCzIeLndvcmtmb3J0LnNoYXJrZmluLnYxLkEyVUlDYXJkEi4KCmNyZWF0ZWRfYXQYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjUKC2F0dGFjaG1lbnRzGAkgAygLMiAud29ya2ZvcnQuc2hhcmtmaW4udjEuQXR0YWNobWVudCKpAgoQU3RvcmVkQ2FyZEFjdGlvbhIKCgJpZBgBIAEoAxISCgptZXNzYWdlX2lkGAIgASgDEgsKA3NlcRgDIAEoAxIPCgdjaGFubmVsGAQgASgJEhAKCHJldmlzaW9uGAUgASgFEg0KBWFjdG9yGAYgASgJEgwKBG5hbWUYByABKAkSGwoTc291cmNlX2NvbXBvbmVudF9pZBgIIAEoCRIQCghyZXBseV9pZBgJIAEoAxIRCglyZXBseV9zZXEYCiABKAMSDAoEdGV4dBgLIAEoCRIuCgpjcmVhdGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIoCgdwYXlsb2FkGA0gASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdCKOAQoWUmVwb3J0Q2FyZEVycm9yUmVxdWVzdBISCgptZXNzYWdlX2lkGAEgASgDEg8KB2NoYW5uZWwYAiABKAkSCwoDc2VxGAMgASgDEhAKCHJldmlzaW9uGAQgASgFEgwKBGNvZGUYBSABKAkSFAoMY29tcG9uZW50X2lkGAYgASgJEgwKBHBhdGgYByABKAkiGQoXUmVwb3J0Q2FyZEVycm9yUmVzcG9uc2UingEKFkxpc3RDYXJkRXJyb3JzUmVzcG9uc2USEgoKbWVzc2FnZV9pZBgBIAEoAxILCgNzZXEYAiABKAMSDwoHY2hhbm5lbBgDIAEoCRIQCghyZXZpc2lvbhgEIAEoBRIXCg9sYXRlc3RfcmV2aXNpb24YBSABKAUSJwoGZXJyb3JzGAYgAygLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdEJDWkFnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvc2hhcmtmaW4vdjE7c2hhcmtmaW52MWIGcHJvdG8z", [file_google_protobuf_struct, file_google_protobuf_timestamp, file_workfort_sharkfin_v1_card, file_workfort_sharkfin_v1_rest_api]);
+  fileDesc("CiN3b3JrZm9ydC9zaGFya2Zpbi92MS9jYXJkX2FwaS5wcm90bxIUd29ya2ZvcnQuc2hhcmtmaW4udjEingIKEEFjdE9uQ2FyZFJlcXVlc3QSEgoKbWVzc2FnZV9pZBgBIAEoAxIPCgdjaGFubmVsGAIgASgJEgsKA3NlcRgDIAEoAxIQCghyZXZpc2lvbhgEIAEoBRIQCghjbGlja19pZBgFIAEoCRInCgZhY3Rpb24YBiABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0EikKCWRhdGFNb2RlbBgHIAEoCzIWLmdvb2dsZS5wcm90b2J1Zi5WYWx1ZRIbCg5jb25maXJtZWRfdGV4dBgIIAEoCUgAiAEBEjAKD3NlbmRlcl9tZXRhZGF0YRgJIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3RCEQoPX2NvbmZpcm1lZF90ZXh0Ip8BChFBY3RPbkNhcmRSZXNwb25zZRIRCglhY3Rpb25faWQYASABKAMSEgoKbWVzc2FnZV9pZBgCIAEoAxILCgNzZXEYAyABKAMSDwoHY2hhbm5lbBgEIAEoCRIQCghyZXZpc2lvbhgFIAEoBRIQCghyZXBseV9pZBgGIAEoAxIRCglyZXBseV9zZXEYByABKAMSDgoGcmVwZWF0GAggASgIInYKDlN0YWxlQ2FyZEVycm9yEg0KBWVycm9yGAEgASgJEhcKD2xhdGVzdF9yZXZpc2lvbhgCIAEoBRIOCgZjbG9zZWQYAyABKAgSLAoEY2FyZBgEIAEoCzIeLndvcmtmb3J0LnNoYXJrZmluLnYxLkEyVUlDYXJkIjcKGENhcmRDb25maXJtYXRpb25SZXF1aXJlZBINCgVlcnJvchgBIAEoCRIMCgR0ZXh0GAIgASgJIlQKEEludmFsaWRDYXJkRXJyb3ISDQoFZXJyb3IYASABKAkSMQoGZXJyb3JzGAIgAygLMiEud29ya2ZvcnQuc2hhcmtmaW4udjEuQ2FyZFByb2JsZW0iTQoLQ2FyZFByb2JsZW0SDAoEY29kZRgBIAEoCRIRCglzdXJmYWNlSWQYAiABKAkSDAoEcGF0aBgDIAEoCRIPCgdtZXNzYWdlGAQgASgJIoYBChFVcGRhdGVDYXJkUmVxdWVzdBISCgptZXNzYWdlX2lkGAEgASgDEg8KB2NoYW5uZWwYAiABKAkSCwoDc2VxGAMgASgDEiQKBGEydWkYBCABKAsyFi5nb29nbGUucHJvdG9idWYuVmFsdWUSGQoRZXhwZWN0ZWRfcmV2aXNpb24YBSABKAUi1QEKElVwZGF0ZUNhcmRSZXNwb25zZRISCgptZXNzYWdlX2lkGAEgASgDEgsKA3NlcRgCIAEoAxIPCgdjaGFubmVsGAMgASgJEhAKCHJldmlzaW9uGAQgASgFEg4KBmNsb3NlZBgFIAEoCBIuCgp1cGRhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI7ChpyZW5kZXJlcl9mdW5jdGlvbl9yZXNwb25zZRgHIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QikAIKDENhcmRSZXZpc2lvbhISCgptZXNzYWdlX2lkGAEgASgDEgsKA3NlcRgCIAEoAxIPCgdjaGFubmVsGAMgASgJEhAKCHJldmlzaW9uGAQgASgFEhcKD2xhdGVzdF9yZXZpc2lvbhgFIAEoBRIOCgZjbG9zZWQYBiABKAgSLAoEY2FyZBgHIAEoCzIeLndvcmtmb3J0LnNoYXJrZmluLnYxLkEyVUlDYXJkEi4KCmNyZWF0ZWRfYXQYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjUKC2F0dGFjaG1lbnRzGAkgAygLMiAud29ya2ZvcnQuc2hhcmtmaW4udjEuQXR0YWNobWVudCKpAgoQU3RvcmVkQ2FyZEFjdGlvbhIKCgJpZBgBIAEoAxISCgptZXNzYWdlX2lkGAIgASgDEgsKA3NlcRgDIAEoAxIPCgdjaGFubmVsGAQgASgJEhAKCHJldmlzaW9uGAUgASgFEg0KBWFjdG9yGAYgASgJEgwKBG5hbWUYByABKAkSGwoTc291cmNlX2NvbXBvbmVudF9pZBgIIAEoCRIQCghyZXBseV9pZBgJIAEoAxIRCglyZXBseV9zZXEYCiABKAMSDAoEdGV4dBgLIAEoCRIuCgpjcmVhdGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIoCgdwYXlsb2FkGA0gASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdCKOAQoWUmVwb3J0Q2FyZEVycm9yUmVxdWVzdBISCgptZXNzYWdlX2lkGAEgASgDEg8KB2NoYW5uZWwYAiABKAkSCwoDc2VxGAMgASgDEhAKCHJldmlzaW9uGAQgASgFEgwKBGNvZGUYBSABKAkSFAoMY29tcG9uZW50X2lkGAYgASgJEgwKBHBhdGgYByABKAkiGQoXUmVwb3J0Q2FyZEVycm9yUmVzcG9uc2UingEKFkxpc3RDYXJkRXJyb3JzUmVzcG9uc2USEgoKbWVzc2FnZV9pZBgBIAEoAxILCgNzZXEYAiABKAMSDwoHY2hhbm5lbBgDIAEoCRIQCghyZXZpc2lvbhgEIAEoBRIXCg9sYXRlc3RfcmV2aXNpb24YBSABKAUSJwoGZXJyb3JzGAYgAygLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdCJvChhDYWxsQWdlbnRGdW5jdGlvbk1lc3NhZ2USDwoHdmVyc2lvbhgBIAEoCRJCChFjYWxsQWdlbnRGdW5jdGlvbhgCIAEoCzInLndvcmtmb3J0LnNoYXJrZmluLnYxLkNhbGxBZ2VudEZ1bmN0aW9uIm0KEUNhbGxBZ2VudEZ1bmN0aW9uEhEKCXN1cmZhY2VJZBgBIAEoCRIWCg5mdW5jdGlvbkNhbGxJZBgCIAEoCRItCgxjYWxsRnVuY3Rpb24YAyABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0InYKHEFnZW50RnVuY3Rpb25SZXNwb25zZU1lc3NhZ2USDwoHdmVyc2lvbhgBIAEoCRJFChVhZ2VudEZ1bmN0aW9uUmVzcG9uc2UYAiABKAsyJi53b3JrZm9ydC5zaGFya2Zpbi52MS5GdW5jdGlvblJlc3BvbnNlIpMBChBGdW5jdGlvblJlc3BvbnNlEhYKDmZ1bmN0aW9uQ2FsbElkGAEgASgJEicKBXZhbHVlGAIgASgLMhYuZ29vZ2xlLnByb3RvYnVmLlZhbHVlSAASNAoFZXJyb3IYAyABKAsyIy53b3JrZm9ydC5zaGFya2Zpbi52MS5GdW5jdGlvbkVycm9ySABCCAoGcmVzdWx0Ii4KDUZ1bmN0aW9uRXJyb3ISDAoEY29kZRgBIAEoCRIPCgdtZXNzYWdlGAIgASgJIq8BChdDYWxsQ2FyZEZ1bmN0aW9uUmVxdWVzdBISCgptZXNzYWdlX2lkGAEgASgDEg8KB2NoYW5uZWwYAiABKAkSCwoDc2VxGAMgASgDEhAKCHJldmlzaW9uGAQgASgNEhIKCnJlcXVlc3RfaWQYBSABKAkSPAoEY2FsbBgGIAEoCzIuLndvcmtmb3J0LnNoYXJrZmluLnYxLkNhbGxBZ2VudEZ1bmN0aW9uTWVzc2FnZSJxChhDYWxsQ2FyZEZ1bmN0aW9uUmVzcG9uc2USDwoHY2FsbF9pZBgBIAEoCRJECghyZXNwb25zZRgCIAEoCzIyLndvcmtmb3J0LnNoYXJrZmluLnYxLkFnZW50RnVuY3Rpb25SZXNwb25zZU1lc3NhZ2UicwoaUmVzcG9uZENhcmRGdW5jdGlvblJlcXVlc3QSDwoHY2FsbF9pZBgBIAEoCRJECghyZXNwb25zZRgCIAEoCzIyLndvcmtmb3J0LnNoYXJrZmluLnYxLkFnZW50RnVuY3Rpb25SZXNwb25zZU1lc3NhZ2UiQQobUmVzcG9uZENhcmRGdW5jdGlvblJlc3BvbnNlEhUKCGFjY2VwdGVkGAEgASgISACIAQFCCwoJX2FjY2VwdGVkQkNaQWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9zaGFya2Zpbi92MTtzaGFya2ZpbnYxYgZwcm90bzM", [file_google_protobuf_struct, file_google_protobuf_timestamp, file_workfort_sharkfin_v1_card, file_workfort_sharkfin_v1_rest_api]);
 
 /**
  * ActOnCardRequest is a person's action on a card. It is also the
@@ -652,4 +652,331 @@ export type ListCardErrorsResponse = Message<"workfort.sharkfin.v1.ListCardError
  */
 export const ListCardErrorsResponseSchema: GenMessage<ListCardErrorsResponse> = /*@__PURE__*/
   messageDesc(file_workfort_sharkfin_v1_card_api, 12);
+
+/**
+ * CallAgentFunctionMessage is the `callAgentFunction` message of A2UI 1.0
+ * (renderer_to_agent.json), key for key.
+ *
+ * @generated from message workfort.sharkfin.v1.CallAgentFunctionMessage
+ */
+export type CallAgentFunctionMessage = Message<"workfort.sharkfin.v1.CallAgentFunctionMessage"> & {
+  /**
+   * Always "1.0".
+   *
+   * @generated from field: string version = 1;
+   */
+  version: string;
+
+  /**
+   * Named as in the A2UI specification; the wire helpers write the field name.
+   * Required.
+   * buf:lint:ignore FIELD_LOWER_SNAKE_CASE
+   *
+   * @generated from field: workfort.sharkfin.v1.CallAgentFunction callAgentFunction = 2;
+   */
+  callAgentFunction?: CallAgentFunction | undefined;
+};
+
+/**
+ * Describes the message workfort.sharkfin.v1.CallAgentFunctionMessage.
+ * Use `create(CallAgentFunctionMessageSchema)` to create a new message.
+ */
+export const CallAgentFunctionMessageSchema: GenMessage<CallAgentFunctionMessage> = /*@__PURE__*/
+  messageDesc(file_workfort_sharkfin_v1_card_api, 13);
+
+/**
+ * CallAgentFunction is the call in it. All fields are required. They are named
+ * as in the A2UI specification.
+ *
+ * @generated from message workfort.sharkfin.v1.CallAgentFunction
+ */
+export type CallAgentFunction = Message<"workfort.sharkfin.v1.CallAgentFunction"> & {
+  /**
+   * buf:lint:ignore FIELD_LOWER_SNAKE_CASE
+   *
+   * @generated from field: string surfaceId = 1;
+   */
+  surfaceId: string;
+
+  /**
+   * Made by the renderer and repeated in the response. Two viewers or tabs may use
+   * the same one: it identifies a call only within its request.
+   * buf:lint:ignore FIELD_LOWER_SNAKE_CASE
+   *
+   * @generated from field: string functionCallId = 2;
+   */
+  functionCallId: string;
+
+  /**
+   * The FunctionCall object of the specification, resolved by the renderer:
+   *   "@call"      function name, not empty. A name that starts with "@" is a
+   *                system function, which never goes to an agent. Required.
+   *   "catalogId"  the resolved catalog, not empty. Required here, though the
+   *                schema leaves it optional.
+   *   "args"       an object with the resolved arguments. Optional.
+   * It has no other keys. A Struct, because no field can be named "@call" and the
+   * wire helpers write field names.
+   * buf:lint:ignore FIELD_LOWER_SNAKE_CASE
+   *
+   * @generated from field: google.protobuf.Struct callFunction = 3;
+   */
+  callFunction?: JsonObject | undefined;
+};
+
+/**
+ * Describes the message workfort.sharkfin.v1.CallAgentFunction.
+ * Use `create(CallAgentFunctionSchema)` to create a new message.
+ */
+export const CallAgentFunctionSchema: GenMessage<CallAgentFunction> = /*@__PURE__*/
+  messageDesc(file_workfort_sharkfin_v1_card_api, 14);
+
+/**
+ * AgentFunctionResponseMessage is the `agentFunctionResponse` message of A2UI 1.0
+ * (agent_to_renderer.json), key for key.
+ *
+ * @generated from message workfort.sharkfin.v1.AgentFunctionResponseMessage
+ */
+export type AgentFunctionResponseMessage = Message<"workfort.sharkfin.v1.AgentFunctionResponseMessage"> & {
+  /**
+   * Always "1.0".
+   *
+   * @generated from field: string version = 1;
+   */
+  version: string;
+
+  /**
+   * Named as in the A2UI specification; the wire helpers write the field name.
+   * Required.
+   * buf:lint:ignore FIELD_LOWER_SNAKE_CASE
+   *
+   * @generated from field: workfort.sharkfin.v1.FunctionResponse agentFunctionResponse = 2;
+   */
+  agentFunctionResponse?: FunctionResponse | undefined;
+};
+
+/**
+ * Describes the message workfort.sharkfin.v1.AgentFunctionResponseMessage.
+ * Use `create(AgentFunctionResponseMessageSchema)` to create a new message.
+ */
+export const AgentFunctionResponseMessageSchema: GenMessage<AgentFunctionResponseMessage> = /*@__PURE__*/
+  messageDesc(file_workfort_sharkfin_v1_card_api, 15);
+
+/**
+ * FunctionResponse is FunctionResponse of the A2UI specification
+ * (common_types.json).
+ *
+ * @generated from message workfort.sharkfin.v1.FunctionResponse
+ */
+export type FunctionResponse = Message<"workfort.sharkfin.v1.FunctionResponse"> & {
+  /**
+   * Exactly the one of the call. Required.
+   * buf:lint:ignore FIELD_LOWER_SNAKE_CASE
+   *
+   * @generated from field: string functionCallId = 1;
+   */
+  functionCallId: string;
+
+  /**
+   * Exactly one is set; a response with both or neither is refused.
+   *
+   * @generated from oneof workfort.sharkfin.v1.FunctionResponse.result
+   */
+  result: {
+    /**
+     * Any JSON value. null is a value: a function that returns "void" sends
+     * `"value": null`, which differs from leaving it out. In code, set a Value
+     * that holds a null, and test which case is set, not whether the value is
+     * null.
+     *
+     * @generated from field: google.protobuf.Value value = 2;
+     */
+    value: Value;
+    case: "value";
+  } | {
+    /**
+     * @generated from field: workfort.sharkfin.v1.FunctionError error = 3;
+     */
+    value: FunctionError;
+    case: "error";
+  } | { case: undefined; value?: undefined };
+};
+
+/**
+ * Describes the message workfort.sharkfin.v1.FunctionResponse.
+ * Use `create(FunctionResponseSchema)` to create a new message.
+ */
+export const FunctionResponseSchema: GenMessage<FunctionResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_sharkfin_v1_card_api, 16);
+
+/**
+ * FunctionError says why there is no value.
+ *
+ * @generated from message workfort.sharkfin.v1.FunctionError
+ */
+export type FunctionError = Message<"workfort.sharkfin.v1.FunctionError"> & {
+  /**
+   * Required. Open: an agent uses its own codes. Sharkfin sends:
+   *   AGENT_OFFLINE          no connection of the agent is registered; sent at
+   *                          once
+   *   TIMEOUT                the agent didn't respond in time
+   *   INVALID_FUNCTION_CALL  the card's revision doesn't declare this function
+   *                          with this catalog and these arguments
+   *
+   * @generated from field: string code = 1;
+   */
+  code: string;
+
+  /**
+   * Required.
+   *
+   * @generated from field: string message = 2;
+   */
+  message: string;
+};
+
+/**
+ * Describes the message workfort.sharkfin.v1.FunctionError.
+ * Use `create(FunctionErrorSchema)` to create a new message.
+ */
+export const FunctionErrorSchema: GenMessage<FunctionError> = /*@__PURE__*/
+  messageDesc(file_workfort_sharkfin_v1_card_api, 17);
+
+/**
+ * CallCardFunctionRequest calls a function of the agent that sent the card. It
+ * is also the `card_function_call` WebSocket request. Sharkfin refuses unknown
+ * fields, so that no client sends the whole form: only the resolved `args` go to
+ * the agent.
+ *
+ * @generated from message workfort.sharkfin.v1.CallCardFunctionRequest
+ */
+export type CallCardFunctionRequest = Message<"workfort.sharkfin.v1.CallCardFunctionRequest"> & {
+  /**
+   * @generated from field: int64 message_id = 1;
+   */
+  messageId: bigint;
+
+  /**
+   * @generated from field: string channel = 2;
+   */
+  channel: string;
+
+  /**
+   * @generated from field: int64 seq = 3;
+   */
+  seq: bigint;
+
+  /**
+   * The revision that the viewer sees. Required.
+   *
+   * @generated from field: uint32 revision = 4;
+   */
+  revision: number;
+
+  /**
+   * Opaque, made by the client for each call, unique also across its tabs (for
+   * example a UUID). A retry sends the same one with the same call, and the agent
+   * isn't asked twice. With another call it is refused (409, plain text).
+   * Required.
+   *
+   * @generated from field: string request_id = 5;
+   */
+  requestId: string;
+
+  /**
+   * Required.
+   *
+   * @generated from field: workfort.sharkfin.v1.CallAgentFunctionMessage call = 6;
+   */
+  call?: CallAgentFunctionMessage | undefined;
+};
+
+/**
+ * Describes the message workfort.sharkfin.v1.CallCardFunctionRequest.
+ * Use `create(CallCardFunctionRequestSchema)` to create a new message.
+ */
+export const CallCardFunctionRequestSchema: GenMessage<CallCardFunctionRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_sharkfin_v1_card_api, 18);
+
+/**
+ * CallCardFunctionResponse is its answer, sent only to the request that called.
+ *
+ * @generated from message workfort.sharkfin.v1.CallCardFunctionResponse
+ */
+export type CallCardFunctionResponse = Message<"workfort.sharkfin.v1.CallCardFunctionResponse"> & {
+  /**
+   * Opaque, made by Sharkfin for each call. Not the renderer's functionCallId.
+   *
+   * @generated from field: string call_id = 1;
+   */
+  callId: string;
+
+  /**
+   * To hand to the renderer as it is.
+   *
+   * @generated from field: workfort.sharkfin.v1.AgentFunctionResponseMessage response = 2;
+   */
+  response?: AgentFunctionResponseMessage | undefined;
+};
+
+/**
+ * Describes the message workfort.sharkfin.v1.CallCardFunctionResponse.
+ * Use `create(CallCardFunctionResponseSchema)` to create a new message.
+ */
+export const CallCardFunctionResponseSchema: GenMessage<CallCardFunctionResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_sharkfin_v1_card_api, 19);
+
+/**
+ * RespondCardFunctionRequest is the agent's response to CardFunctionCalled. It is
+ * also the `card_function_respond` WebSocket request. It is not sent with
+ * card-updates.
+ *
+ * @generated from message workfort.sharkfin.v1.RespondCardFunctionRequest
+ */
+export type RespondCardFunctionRequest = Message<"workfort.sharkfin.v1.RespondCardFunctionRequest"> & {
+  /**
+   * CardFunctionCalled.call_id. Required on the WebSocket; over REST the path has
+   * it and this is ignored.
+   *
+   * @generated from field: string call_id = 1;
+   */
+  callId: string;
+
+  /**
+   * Required. A malformed one, or one with another functionCallId, is refused,
+   * and the call keeps waiting.
+   *
+   * @generated from field: workfort.sharkfin.v1.AgentFunctionResponseMessage response = 2;
+   */
+  response?: AgentFunctionResponseMessage | undefined;
+};
+
+/**
+ * Describes the message workfort.sharkfin.v1.RespondCardFunctionRequest.
+ * Use `create(RespondCardFunctionRequestSchema)` to create a new message.
+ */
+export const RespondCardFunctionRequestSchema: GenMessage<RespondCardFunctionRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_sharkfin_v1_card_api, 20);
+
+/**
+ * RespondCardFunctionResponse is its answer.
+ *
+ * @generated from message workfort.sharkfin.v1.RespondCardFunctionResponse
+ */
+export type RespondCardFunctionResponse = Message<"workfort.sharkfin.v1.RespondCardFunctionResponse"> & {
+  /**
+   * Always written, also when false. False: no call with this ID waits for this
+   * agent, and nothing was delivered. The same for a call that ended, one that
+   * was answered before, one of another agent and an unknown ID.
+   *
+   * @generated from field: optional bool accepted = 1;
+   */
+  accepted?: boolean | undefined;
+};
+
+/**
+ * Describes the message workfort.sharkfin.v1.RespondCardFunctionResponse.
+ * Use `create(RespondCardFunctionResponseSchema)` to create a new message.
+ */
+export const RespondCardFunctionResponseSchema: GenMessage<RespondCardFunctionResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_sharkfin_v1_card_api, 21);
 
