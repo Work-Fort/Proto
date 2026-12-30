@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/armory/v1/catalog.proto.
  */
 export const file_workfort_armory_v1_catalog: GenFile = /*@__PURE__*/
-  fileDesc("CiB3b3JrZm9ydC9hcm1vcnkvdjEvY2F0YWxvZy5wcm90bxISd29ya2ZvcnQuYXJtb3J5LnYxIn8KB0NhdGFsb2cSJgoOc2NoZW1hX3ZlcnNpb24YASABKA1SDnNjaGVtYV92ZXJzaW9uEh4KCnVwZGF0ZWRfYXQYAiABKAlSCnVwZGF0ZWRfYXQSLAoEYXBwcxgDIAMoCzIeLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQXBwIuMFCgpDYXRhbG9nQXBwEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDQoFbGFiZWwYAyABKAkSDwoHdmVyc2lvbhgEIAEoCRIPCgd0YWdsaW5lGAUgASgJEhMKC2Rlc2NyaXB0aW9uGAYgASgJEhAKCGNhdGVnb3J5GAcgASgJEjEKBmF1dGhvchgIIAEoCzIhLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQXV0aG9yEg8KB2xpY2Vuc2UYCSABKAkSHwoIcmVwb191cmwYCiABKAlIAFIIcmVwb191cmyIAQESHwoIZG9jc191cmwYCyABKAlIAVIIZG9jc191cmyIAQESHwoIaWNvbl91cmwYDCABKAlIAlIIaWNvbl91cmyIAQESLQoPbWluX3ZvaWRhYmxlX3VpGA0gASgJSANSD21pbl92b2lkYWJsZV91aYgBARIxChFtaW5fc2NvcGVfdmVyc2lvbhgOIAEoCUgEUhFtaW5fc2NvcGVfdmVyc2lvbogBARI0Cghjb21tYW5kcxgPIAMoCzIiLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQ29tbWFuZBI3Cgljb250YWluZXIYECABKAsyJC53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ0NvbnRhaW5lchJPCgx2ZXJpZmljYXRpb24YESABKAsyNC53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ1ZlcmlmaWNhdGlvbkNvbXBhdGliaWxpdHlIBYgBARInCgxlbnRyeV9kaWdlc3QYEiABKAlIBlIMZW50cnlfZGlnZXN0iAEBQgsKCV9yZXBvX3VybEILCglfZG9jc191cmxCCwoJX2ljb25fdXJsQhIKEF9taW5fdm9pZGFibGVfdWlCFAoSX21pbl9zY29wZV92ZXJzaW9uQg8KDV92ZXJpZmljYXRpb25CDwoNX2VudHJ5X2RpZ2VzdCJmCiBDYXRhbG9nVmVyaWZpY2F0aW9uQ29tcGF0aWJpbGl0eRJCCglwbGF0Zm9ybXMYASADKAsyLy53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ1BsYXRmb3JtVmVyaWZpY2F0aW9uIrACChtDYXRhbG9nUGxhdGZvcm1WZXJpZmljYXRpb24SEAoIcGxhdGZvcm0YASABKAkSDwoHb3V0Y29tZRgCIAEoCRIkCg1zaGVsbF92ZXJzaW9uGAMgASgJUg1zaGVsbF92ZXJzaW9uEiQKDXN1aXRlX3ZlcnNpb24YBCABKAlSDXN1aXRlX3ZlcnNpb24SVAoPc2hhcmVkX3BhY2thZ2VzGAUgAygLMioud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dWZXJpZmllZFBhY2thZ2VSD3NoYXJlZF9wYWNrYWdlcxIqChBtaXNzaW5nX2NvdmVyYWdlGAYgAygJUhBtaXNzaW5nX2NvdmVyYWdlEiAKC3ZlcmlmaWVkX2F0GAcgASgJUgt2ZXJpZmllZF9hdCJOChZDYXRhbG9nVmVyaWZpZWRQYWNrYWdlEgwKBG5hbWUYASABKAkSJgoObG9hZGVkX3ZlcnNpb24YAiABKAlSDmxvYWRlZF92ZXJzaW9uIjcKDUNhdGFsb2dBdXRob3ISDAoEbmFtZRgBIAEoCRIQCgN1cmwYAiABKAlIAIgBAUIGCgRfdXJsIlEKDkNhdGFsb2dDb21tYW5kEgwKBG5hbWUYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkSEgoFdXNhZ2UYAyABKAlIAIgBAUIICgZfdXNhZ2UiyAEKEENhdGFsb2dDb250YWluZXISDQoFaW1hZ2UYASABKAkSEQoJcGxhdGZvcm1zGAIgAygJEgwKBHBvcnQYAyABKA0SIAoLaGVhbHRoX3BhdGgYBCABKAlSC2hlYWx0aF9wYXRoEjIKB3ZvbHVtZXMYBSADKAsyIS53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ1ZvbHVtZRIuCgNlbnYYBiADKAsyIS53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ0VudlZhciK1AQoNQ2F0YWxvZ1ZvbHVtZRIMCgRuYW1lGAEgASgJEh4KCm1vdW50X3BhdGgYAiABKAlSCm1vdW50X3BhdGgSDAoEa2luZBgDIAEoCRIhCglyZWFkX29ubHkYBCABKAhIAFIJcmVhZF9vbmx5iAEBEhUKCHJlcXVpcmVkGAUgASgISAGIAQESEwoLZGVzY3JpcHRpb24YBiABKAlCDAoKX3JlYWRfb25seUILCglfcmVxdWlyZWQivAEKDUNhdGFsb2dFbnZWYXISDAoEbmFtZRgBIAEoCRIVCghyZXF1aXJlZBgCIAEoCEgAiAEBEhQKB2RlZmF1bHQYAyABKAlIAYgBARITCgZzZWNyZXQYBCABKAhIAogBARIVCghnZW5lcmF0ZRgFIAEoCUgDiAEBEhMKC2Rlc2NyaXB0aW9uGAYgASgJQgsKCV9yZXF1aXJlZEIKCghfZGVmYXVsdEIJCgdfc2VjcmV0QgsKCV9nZW5lcmF0ZUI/Wj1naXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvYXJtb3J5L3YxO2FybW9yeXYxYgZwcm90bzM");
+  fileDesc("CiB3b3JrZm9ydC9hcm1vcnkvdjEvY2F0YWxvZy5wcm90bxISd29ya2ZvcnQuYXJtb3J5LnYxIn8KB0NhdGFsb2cSJgoOc2NoZW1hX3ZlcnNpb24YASABKA1SDnNjaGVtYV92ZXJzaW9uEh4KCnVwZGF0ZWRfYXQYAiABKAlSCnVwZGF0ZWRfYXQSLAoEYXBwcxgDIAMoCzIeLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQXBwItgGCgpDYXRhbG9nQXBwEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDQoFbGFiZWwYAyABKAkSDwoHdmVyc2lvbhgEIAEoCRIPCgd0YWdsaW5lGAUgASgJEhMKC2Rlc2NyaXB0aW9uGAYgASgJEhAKCGNhdGVnb3J5GAcgASgJEjEKBmF1dGhvchgIIAEoCzIhLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQXV0aG9yEg8KB2xpY2Vuc2UYCSABKAkSHwoIcmVwb191cmwYCiABKAlIAFIIcmVwb191cmyIAQESHwoIZG9jc191cmwYCyABKAlIAVIIZG9jc191cmyIAQESHwoIaWNvbl91cmwYDCABKAlIAlIIaWNvbl91cmyIAQESLQoPbWluX3ZvaWRhYmxlX3VpGA0gASgJSANSD21pbl92b2lkYWJsZV91aYgBARIxChFtaW5fc2NvcGVfdmVyc2lvbhgOIAEoCUgEUhFtaW5fc2NvcGVfdmVyc2lvbogBARI0Cghjb21tYW5kcxgPIAMoCzIiLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQ29tbWFuZBI3Cgljb250YWluZXIYECABKAsyJC53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ0NvbnRhaW5lchJPCgx2ZXJpZmljYXRpb24YESABKAsyNC53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ1ZlcmlmaWNhdGlvbkNvbXBhdGliaWxpdHlIBYgBARInCgxlbnRyeV9kaWdlc3QYEiABKAlIBlIMZW50cnlfZGlnZXN0iAEBEl0KEXJlbGVhc2VfYXJ0aWZhY3RzGBMgASgLMioud29ya2ZvcnQuYXJtb3J5LnYxLlJlbGVhc2VBcnRpZmFjdEJpbmRpbmdIB1IRcmVsZWFzZV9hcnRpZmFjdHOIAQFCCwoJX3JlcG9fdXJsQgsKCV9kb2NzX3VybEILCglfaWNvbl91cmxCEgoQX21pbl92b2lkYWJsZV91aUIUChJfbWluX3Njb3BlX3ZlcnNpb25CDwoNX3ZlcmlmaWNhdGlvbkIPCg1fZW50cnlfZGlnZXN0QhQKEl9yZWxlYXNlX2FydGlmYWN0cyKqAQoWUmVsZWFzZUFydGlmYWN0QmluZGluZxIeCgpyZWxlYXNlX2lkGAEgASgJUgpyZWxlYXNlX2lkEjAKE3NvdXJjZV9pbmRleF9kaWdlc3QYAiABKAlSE3NvdXJjZV9pbmRleF9kaWdlc3QSPgoJcGxhdGZvcm1zGAMgAygLMisud29ya2ZvcnQuYXJtb3J5LnYxLlJlbGVhc2VBcnRpZmFjdFBsYXRmb3JtIssCChdSZWxlYXNlQXJ0aWZhY3RQbGF0Zm9ybRIQCghwbGF0Zm9ybRgBIAEoCRI6ChhwbGF0Zm9ybV9tYW5pZmVzdF9kaWdlc3QYAiABKAlSGHBsYXRmb3JtX21hbmlmZXN0X2RpZ2VzdBIwChNtYW5pZmVzdF9tZWRpYV90eXBlGAMgASgJUhNtYW5pZmVzdF9tZWRpYV90eXBlEjAKE21hbmlmZXN0X3NpemVfYnl0ZXMYBCABKANSE21hbmlmZXN0X3NpemVfYnl0ZXMSJAoNY29uZmlnX2RpZ2VzdBgFIAEoCVINY29uZmlnX2RpZ2VzdBIsChFjb25maWdfc2l6ZV9ieXRlcxgGIAEoA1IRY29uZmlnX3NpemVfYnl0ZXMSKgoQdG90YWxfc2l6ZV9ieXRlcxgHIAEoA1IQdG90YWxfc2l6ZV9ieXRlcyJmCiBDYXRhbG9nVmVyaWZpY2F0aW9uQ29tcGF0aWJpbGl0eRJCCglwbGF0Zm9ybXMYASADKAsyLy53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ1BsYXRmb3JtVmVyaWZpY2F0aW9uIrACChtDYXRhbG9nUGxhdGZvcm1WZXJpZmljYXRpb24SEAoIcGxhdGZvcm0YASABKAkSDwoHb3V0Y29tZRgCIAEoCRIkCg1zaGVsbF92ZXJzaW9uGAMgASgJUg1zaGVsbF92ZXJzaW9uEiQKDXN1aXRlX3ZlcnNpb24YBCABKAlSDXN1aXRlX3ZlcnNpb24SVAoPc2hhcmVkX3BhY2thZ2VzGAUgAygLMioud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dWZXJpZmllZFBhY2thZ2VSD3NoYXJlZF9wYWNrYWdlcxIqChBtaXNzaW5nX2NvdmVyYWdlGAYgAygJUhBtaXNzaW5nX2NvdmVyYWdlEiAKC3ZlcmlmaWVkX2F0GAcgASgJUgt2ZXJpZmllZF9hdCJOChZDYXRhbG9nVmVyaWZpZWRQYWNrYWdlEgwKBG5hbWUYASABKAkSJgoObG9hZGVkX3ZlcnNpb24YAiABKAlSDmxvYWRlZF92ZXJzaW9uIjcKDUNhdGFsb2dBdXRob3ISDAoEbmFtZRgBIAEoCRIQCgN1cmwYAiABKAlIAIgBAUIGCgRfdXJsIlEKDkNhdGFsb2dDb21tYW5kEgwKBG5hbWUYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkSEgoFdXNhZ2UYAyABKAlIAIgBAUIICgZfdXNhZ2UiyAEKEENhdGFsb2dDb250YWluZXISDQoFaW1hZ2UYASABKAkSEQoJcGxhdGZvcm1zGAIgAygJEgwKBHBvcnQYAyABKA0SIAoLaGVhbHRoX3BhdGgYBCABKAlSC2hlYWx0aF9wYXRoEjIKB3ZvbHVtZXMYBSADKAsyIS53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ1ZvbHVtZRIuCgNlbnYYBiADKAsyIS53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ0VudlZhciK1AQoNQ2F0YWxvZ1ZvbHVtZRIMCgRuYW1lGAEgASgJEh4KCm1vdW50X3BhdGgYAiABKAlSCm1vdW50X3BhdGgSDAoEa2luZBgDIAEoCRIhCglyZWFkX29ubHkYBCABKAhIAFIJcmVhZF9vbmx5iAEBEhUKCHJlcXVpcmVkGAUgASgISAGIAQESEwoLZGVzY3JpcHRpb24YBiABKAlCDAoKX3JlYWRfb25seUILCglfcmVxdWlyZWQivAEKDUNhdGFsb2dFbnZWYXISDAoEbmFtZRgBIAEoCRIVCghyZXF1aXJlZBgCIAEoCEgAiAEBEhQKB2RlZmF1bHQYAyABKAlIAYgBARITCgZzZWNyZXQYBCABKAhIAogBARIVCghnZW5lcmF0ZRgFIAEoCUgDiAEBEhMKC2Rlc2NyaXB0aW9uGAYgASgJQgsKCV9yZXF1aXJlZEIKCghfZGVmYXVsdEIJCgdfc2VjcmV0QgsKCV9nZW5lcmF0ZUI/Wj1naXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvYXJtb3J5L3YxO2FybW9yeXYxYgZwcm90bzM");
 
 /**
  * Catalog is the body of GET /catalog.json.
@@ -189,22 +189,23 @@ export type CatalogApp = Message<"workfort.armory.v1.CatalogApp"> & {
    *   - The members of the published app that a manifest can have, and no others: id,
    *     name, label, version, tagline, description, category, author, license,
    *     repo_url, docs_url, min_voidable_ui, min_scope_version, commands and container,
-   *     with all that is in them. So verification, icon_url and entry_digest are not in
-   *     it, nor is anything beside the app, such as Catalog.updated_at.
+   *     with all that is in them. So verification, icon_url, entry_digest and
+   *     release_artifacts are not in it, nor is anything beside the app, such as
+   *     Catalog.updated_at.
    *   - Written as in catalog.json (see the top of this file): snake_case keys, an
    *     unset optional field left out and never null, a set one kept also if it is
    *     false or empty, and an empty list kept as []. health_path is the published
    *     value, so "/ui/health" if the publisher left it out.
    *   - Lists in their published order. JCS sorts only the keys of objects.
    *
-   * So it stays the same when only a verification, the icon, the catalog's updated_at
-   * or Armory's address changes, and it changes with any change to the published
+   * So it stays the same when only a verification, the icon, release_artifacts,
+   * the catalog's updated_at or Armory's address changes, and it changes with any change to the published
    * manifest. Two revisions with the same manifest have the same digest: it doesn't
    * identify a revision.
    *
    * A temporary download URL must NEVER be in the public catalog or in this digest,
    * and verification metadata, which changes, must NEVER be in a manifest or in this
-   * digest. How release artifacts are delivered is a separate contract.
+   * digest. How release artifacts are delivered is a separate contract: delivery.proto.
    *
    * A new manifest field changes the digest only of the apps that set it, so it must be
    * optional. Whoever computes the digest again needs to know the field: a mismatch can
@@ -217,6 +218,31 @@ export type CatalogApp = Message<"workfort.armory.v1.CatalogApp"> & {
    * @generated from field: optional string entry_digest = 18 [json_name = "entry_digest"];
    */
   entryDigest?: string | undefined;
+
+  /**
+   * The image of the published release as Armory delivers it, so that an installer can
+   * pin the exact bytes before it asks for links to them (delivery.proto).
+   *
+   * Only Armory writes it, in GET /catalog.json, GET /api/v1/apps and
+   * GET /api/v1/apps/{id}, the same in all three. Absent means that Armory delivers no
+   * artifacts for the release, or is older than this field. Armory refuses a manifest
+   * that has the key "release_artifacts", whatever its value (422 "invalid_manifest"),
+   * as it does with "verification" and "entry_digest", and never stores it in a
+   * manifest. So it is not in entry_digest. It is absent in Submission.app and
+   * AdminSubmissionReview.published_app.
+   *
+   * It has no URL and must NEVER get one: not a temporary download URL, and no storage
+   * key either.
+   *
+   * The version behind the ETag of catalog.json, and updated_at, change when it is added
+   * to a published app. The first release that writes this field must also change the
+   * ETag.
+   *
+   * Cases: contract-tests/armory_release_delivery_v1.json.
+   *
+   * @generated from field: optional workfort.armory.v1.ReleaseArtifactBinding release_artifacts = 19 [json_name = "release_artifacts"];
+   */
+  releaseArtifacts?: ReleaseArtifactBinding | undefined;
 };
 
 /**
@@ -225,6 +251,114 @@ export type CatalogApp = Message<"workfort.armory.v1.CatalogApp"> & {
  */
 export const CatalogAppSchema: GenMessage<CatalogApp> = /*@__PURE__*/
   messageDesc(file_workfort_armory_v1_catalog, 1);
+
+/**
+ * ReleaseArtifactBinding binds a published release to the exact objects of its image. It
+ * never changes: other bytes are another release.
+ *
+ * @generated from message workfort.armory.v1.ReleaseArtifactBinding
+ */
+export type ReleaseArtifactBinding = Message<"workfort.armory.v1.ReleaseArtifactBinding"> & {
+  /**
+   * Opaque ID of the published release, which never changes and is never used again.
+   * Unlike entry_digest, it identifies the release. It is in the path of the delivery
+   * route.
+   *
+   * @generated from field: string release_id = 1 [json_name = "release_id"];
+   */
+  releaseId: string;
+
+  /**
+   * Digest of the index (the multi-platform manifest) of the source image,
+   * "sha256:<64 lowercase hex characters>". It says where the platform manifests came
+   * from. It is never the platform_manifest_digest of a platform. Empty if the source
+   * image has no index.
+   *
+   * @generated from field: string source_index_digest = 2 [json_name = "source_index_digest"];
+   */
+  sourceIndexDigest: string;
+
+  /**
+   * One entry for each platform that Armory delivers, sorted by the bytes of platform.
+   * Never empty: without an entry the whole message is absent. A platform in
+   * container.platforms without an entry isn't delivered.
+   *
+   * @generated from field: repeated workfort.armory.v1.ReleaseArtifactPlatform platforms = 3;
+   */
+  platforms: ReleaseArtifactPlatform[];
+};
+
+/**
+ * Describes the message workfort.armory.v1.ReleaseArtifactBinding.
+ * Use `create(ReleaseArtifactBindingSchema)` to create a new message.
+ */
+export const ReleaseArtifactBindingSchema: GenMessage<ReleaseArtifactBinding> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_catalog, 2);
+
+/**
+ * ReleaseArtifactPlatform is the image of one platform. All fields are required.
+ *
+ * @generated from message workfort.armory.v1.ReleaseArtifactPlatform
+ */
+export type ReleaseArtifactPlatform = Message<"workfort.armory.v1.ReleaseArtifactPlatform"> & {
+  /**
+   * One of container.platforms, such as "linux/amd64" or "linux/arm64". Unique in the
+   * binding.
+   *
+   * @generated from field: string platform = 1;
+   */
+  platform: string;
+
+  /**
+   * Digest of the exact bytes of this platform's manifest,
+   * "sha256:<64 lowercase hex characters>". An installer pins this one.
+   *
+   * @generated from field: string platform_manifest_digest = 2 [json_name = "platform_manifest_digest"];
+   */
+  platformManifestDigest: string;
+
+  /**
+   * Such as "application/vnd.oci.image.manifest.v1+json". Never that of an index.
+   *
+   * @generated from field: string manifest_media_type = 3 [json_name = "manifest_media_type"];
+   */
+  manifestMediaType: string;
+
+  /**
+   * Size of the manifest. Like the other sizes here a JSON string; readers also accept a
+   * number.
+   *
+   * @generated from field: int64 manifest_size_bytes = 4 [json_name = "manifest_size_bytes"];
+   */
+  manifestSizeBytes: bigint;
+
+  /**
+   * Digest of the image config, "sha256:<64 lowercase hex characters>".
+   *
+   * @generated from field: string config_digest = 5 [json_name = "config_digest"];
+   */
+  configDigest: string;
+
+  /**
+   * @generated from field: int64 config_size_bytes = 6 [json_name = "config_size_bytes"];
+   */
+  configSizeBytes: bigint;
+
+  /**
+   * Size of the full set of objects: the manifest, the config and the layers, each
+   * digest counted once.
+   *
+   * @generated from field: int64 total_size_bytes = 7 [json_name = "total_size_bytes"];
+   */
+  totalSizeBytes: bigint;
+};
+
+/**
+ * Describes the message workfort.armory.v1.ReleaseArtifactPlatform.
+ * Use `create(ReleaseArtifactPlatformSchema)` to create a new message.
+ */
+export const ReleaseArtifactPlatformSchema: GenMessage<ReleaseArtifactPlatform> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_catalog, 3);
 
 /**
  * CatalogVerificationCompatibility is what tests of an app's published revision found.
@@ -273,7 +407,7 @@ export type CatalogVerificationCompatibility = Message<"workfort.armory.v1.Catal
  * Use `create(CatalogVerificationCompatibilitySchema)` to create a new message.
  */
 export const CatalogVerificationCompatibilitySchema: GenMessage<CatalogVerificationCompatibility> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_catalog, 2);
+  messageDesc(file_workfort_armory_v1_catalog, 4);
 
 /**
  * CatalogPlatformVerification is the latest result on one platform.
@@ -343,7 +477,7 @@ export type CatalogPlatformVerification = Message<"workfort.armory.v1.CatalogPla
  * Use `create(CatalogPlatformVerificationSchema)` to create a new message.
  */
 export const CatalogPlatformVerificationSchema: GenMessage<CatalogPlatformVerification> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_catalog, 3);
+  messageDesc(file_workfort_armory_v1_catalog, 5);
 
 /**
  * CatalogVerifiedPackage is a shared package that was loaded in the test.
@@ -371,7 +505,7 @@ export type CatalogVerifiedPackage = Message<"workfort.armory.v1.CatalogVerified
  * Use `create(CatalogVerifiedPackageSchema)` to create a new message.
  */
 export const CatalogVerifiedPackageSchema: GenMessage<CatalogVerifiedPackage> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_catalog, 4);
+  messageDesc(file_workfort_armory_v1_catalog, 6);
 
 /**
  * CatalogAuthor is who publishes an app.
@@ -395,7 +529,7 @@ export type CatalogAuthor = Message<"workfort.armory.v1.CatalogAuthor"> & {
  * Use `create(CatalogAuthorSchema)` to create a new message.
  */
 export const CatalogAuthorSchema: GenMessage<CatalogAuthor> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_catalog, 5);
+  messageDesc(file_workfort_armory_v1_catalog, 7);
 
 /**
  * CatalogCommand is a slash command shown on the app's page. Nothing runs it
@@ -431,7 +565,7 @@ export type CatalogCommand = Message<"workfort.armory.v1.CatalogCommand"> & {
  * Use `create(CatalogCommandSchema)` to create a new message.
  */
 export const CatalogCommandSchema: GenMessage<CatalogCommand> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_catalog, 6);
+  messageDesc(file_workfort_armory_v1_catalog, 8);
 
 /**
  * CatalogContainer is how to run an app.
@@ -484,7 +618,7 @@ export type CatalogContainer = Message<"workfort.armory.v1.CatalogContainer"> & 
  * Use `create(CatalogContainerSchema)` to create a new message.
  */
 export const CatalogContainerSchema: GenMessage<CatalogContainer> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_catalog, 7);
+  messageDesc(file_workfort_armory_v1_catalog, 9);
 
 /**
  * CatalogVolume is a volume or host directory mounted in the container.
@@ -540,7 +674,7 @@ export type CatalogVolume = Message<"workfort.armory.v1.CatalogVolume"> & {
  * Use `create(CatalogVolumeSchema)` to create a new message.
  */
 export const CatalogVolumeSchema: GenMessage<CatalogVolume> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_catalog, 8);
+  messageDesc(file_workfort_armory_v1_catalog, 10);
 
 /**
  * CatalogEnvVar is an environment variable of the container.
@@ -594,5 +728,5 @@ export type CatalogEnvVar = Message<"workfort.armory.v1.CatalogEnvVar"> & {
  * Use `create(CatalogEnvVarSchema)` to create a new message.
  */
 export const CatalogEnvVarSchema: GenMessage<CatalogEnvVar> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_catalog, 9);
+  messageDesc(file_workfort_armory_v1_catalog, 11);
 

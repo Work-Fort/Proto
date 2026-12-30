@@ -85,22 +85,23 @@ message CatalogApp {
   //   - The members of the published app that a manifest can have, and no others: id,
   //     name, label, version, tagline, description, category, author, license,
   //     repo_url, docs_url, min_voidable_ui, min_scope_version, commands and container,
-  //     with all that is in them. So verification, icon_url and entry_digest are not in
-  //     it, nor is anything beside the app, such as Catalog.updated_at.
+  //     with all that is in them. So verification, icon_url, entry_digest and
+  //     release_artifacts are not in it, nor is anything beside the app, such as
+  //     Catalog.updated_at.
   //   - Written as in catalog.json (see the top of this file): snake_case keys, an
   //     unset optional field left out and never null, a set one kept also if it is
   //     false or empty, and an empty list kept as []. health_path is the published
   //     value, so "/ui/health" if the publisher left it out.
   //   - Lists in their published order. JCS sorts only the keys of objects.
   //
-  // So it stays the same when only a verification, the icon, the catalog's updated_at
-  // or Armory's address changes, and it changes with any change to the published
+  // So it stays the same when only a verification, the icon, release_artifacts,
+  // the catalog's updated_at or Armory's address changes, and it changes with any change to the published
   // manifest. Two revisions with the same manifest have the same digest: it doesn't
   // identify a revision.
   //
   // A temporary download URL must NEVER be in the public catalog or in this digest,
   // and verification metadata, which changes, must NEVER be in a manifest or in this
-  // digest. How release artifacts are delivered is a separate contract.
+  // digest. How release artifacts are delivered is a separate contract: delivery.proto.
   //
   // A new manifest field changes the digest only of the apps that set it, so it must be
   // optional. Whoever computes the digest again needs to know the field: a mismatch can
@@ -110,6 +111,65 @@ message CatalogApp {
   //
   // Cases: contract-tests/armory_catalog_entry_v1.json.
   optional string entry_digest = 18 [json_name = "entry_digest"];
+  // The image of the published release as Armory delivers it, so that an installer can
+  // pin the exact bytes before it asks for links to them (delivery.proto).
+  //
+  // Only Armory writes it, in GET /catalog.json, GET /api/v1/apps and
+  // GET /api/v1/apps/{id}, the same in all three. Absent means that Armory delivers no
+  // artifacts for the release, or is older than this field. Armory refuses a manifest
+  // that has the key "release_artifacts", whatever its value (422 "invalid_manifest"),
+  // as it does with "verification" and "entry_digest", and never stores it in a
+  // manifest. So it is not in entry_digest. It is absent in Submission.app and
+  // AdminSubmissionReview.published_app.
+  //
+  // It has no URL and must NEVER get one: not a temporary download URL, and no storage
+  // key either.
+  //
+  // The version behind the ETag of catalog.json, and updated_at, change when it is added
+  // to a published app. The first release that writes this field must also change the
+  // ETag.
+  //
+  // Cases: contract-tests/armory_release_delivery_v1.json.
+  optional ReleaseArtifactBinding release_artifacts = 19 [json_name = "release_artifacts"];
+}
+
+// ReleaseArtifactBinding binds a published release to the exact objects of its image. It
+// never changes: other bytes are another release.
+message ReleaseArtifactBinding {
+  // Opaque ID of the published release, which never changes and is never used again.
+  // Unlike entry_digest, it identifies the release. It is in the path of the delivery
+  // route.
+  string release_id = 1 [json_name = "release_id"];
+  // Digest of the index (the multi-platform manifest) of the source image,
+  // "sha256:<64 lowercase hex characters>". It says where the platform manifests came
+  // from. It is never the platform_manifest_digest of a platform. Empty if the source
+  // image has no index.
+  string source_index_digest = 2 [json_name = "source_index_digest"];
+  // One entry for each platform that Armory delivers, sorted by the bytes of platform.
+  // Never empty: without an entry the whole message is absent. A platform in
+  // container.platforms without an entry isn't delivered.
+  repeated ReleaseArtifactPlatform platforms = 3;
+}
+
+// ReleaseArtifactPlatform is the image of one platform. All fields are required.
+message ReleaseArtifactPlatform {
+  // One of container.platforms, such as "linux/amd64" or "linux/arm64". Unique in the
+  // binding.
+  string platform = 1;
+  // Digest of the exact bytes of this platform's manifest,
+  // "sha256:<64 lowercase hex characters>". An installer pins this one.
+  string platform_manifest_digest = 2 [json_name = "platform_manifest_digest"];
+  // Such as "application/vnd.oci.image.manifest.v1+json". Never that of an index.
+  string manifest_media_type = 3 [json_name = "manifest_media_type"];
+  // Size of the manifest. Like the other sizes here a JSON string; readers also accept a
+  // number.
+  int64 manifest_size_bytes = 4 [json_name = "manifest_size_bytes"];
+  // Digest of the image config, "sha256:<64 lowercase hex characters>".
+  string config_digest = 5 [json_name = "config_digest"];
+  int64 config_size_bytes = 6 [json_name = "config_size_bytes"];
+  // Size of the full set of objects: the manifest, the config and the layers, each
+  // digest counted once.
+  int64 total_size_bytes = 7 [json_name = "total_size_bytes"];
 }
 
 // CatalogVerificationCompatibility is what tests of an app's published revision found.

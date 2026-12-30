@@ -448,9 +448,9 @@ func (x *HealthResponse) GetUpdatedAt() string {
 type CreateSubmissionRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The app as it should appear in catalog.json. Leave icon_url unset: Armory
-	// sets it from icon_sha256. Leave verification and entry_digest unset too:
-	// Armory refuses a manifest that has one of them, whatever its value (422
-	// "invalid_manifest").
+	// sets it from icon_sha256. Leave verification, entry_digest and
+	// release_artifacts unset too: Armory refuses a manifest that has one of them,
+	// whatever its value (422 "invalid_manifest").
 	App *CatalogApp `protobuf:"bytes,1,opt,name=app,proto3" json:"app,omitempty"`
 	// SHA-256 of an icon uploaded to Armory, as 64 lowercase hex characters.
 	// Absent means the generic icon.
@@ -925,7 +925,7 @@ type Submission struct {
 	// The latest revision, from 1. An approval or rejection must name it.
 	Revision uint32 `protobuf:"varint,3,opt,name=revision,proto3" json:"revision,omitempty"`
 	// The app in that revision. icon_url is set if the revision has an icon.
-	// verification and entry_digest are always absent.
+	// verification, entry_digest and release_artifacts are always absent.
 	App *CatalogApp `protobuf:"bytes,4,opt,name=app,proto3" json:"app,omitempty"`
 	// The publisher's note on that revision.
 	Note *string `protobuf:"bytes,5,opt,name=note,proto3,oneof" json:"note,omitempty"`
@@ -1701,8 +1701,8 @@ type AdminSubmissionReview struct {
 	// With the app and icon of the latest revision.
 	Submission *Submission `protobuf:"bytes,1,opt,name=submission,proto3" json:"submission,omitempty"`
 	// The app as published now, to compare with submission.app. Absent if it is
-	// not published: a new app, or a delisted one. Without verification and
-	// entry_digest.
+	// not published: a new app, or a delisted one. Without verification,
+	// entry_digest and release_artifacts.
 	PublishedApp *CatalogApp `protobuf:"bytes,2,opt,name=published_app,proto3" json:"published_app,omitempty"`
 	// About the latest revision.
 	Warnings []*ReviewWarning `protobuf:"bytes,3,rep,name=warnings,proto3" json:"warnings,omitempty"`

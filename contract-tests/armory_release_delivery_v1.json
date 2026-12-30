@@ -1,0 +1,1822 @@
+{
+  "version": 1,
+  "description": "Contract vectors for the delivery of release artifacts. See proto/workfort/armory/v1/delivery.proto and CatalogApp.release_artifacts in catalog.proto. `releases` is what Armory has: `source_index`, `manifest` and `config` are the exact bytes as UTF-8, so their digests and sizes can be computed, and the layers are in the manifests. `catalog` is the public catalog before the delisting, and `inputs` are apps in a CreateSubmissionRequest with the answer: the key counts, not its value. `calls` are requests at the time `at` to POST /api/v1/releases/{release_id}/delivery-links with the status and the body; a refusal is a Problem, of which `status` and `code` count. `links` says whether the links of a call work at a time. `answers` are answers to the call `full`, and `follow` is whether an installer that pinned the catalog may follow their links. `texts` are stored operations, logs and errors: one with `has_link` is a leak. URLs, signatures and layers are examples.",
+  "max_ttl_seconds": 300,
+  "releases": [
+    {
+      "release_id": "rel_example_1",
+      "app_id": "example-app",
+      "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+      "source_index": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.index.v1+json\",\"manifests\":[{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1\",\"size\":1111,\"platform\":{\"os\":\"linux\",\"architecture\":\"amd64\"}},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:34012006c3169974ea4aa2e895d57a2132b095dc8c8b0fa00bd5cbcef6a08d33\",\"size\":563,\"platform\":{\"os\":\"linux\",\"architecture\":\"arm64\"}}]}",
+      "platforms": [
+        {
+          "platform": "linux/amd64",
+          "manifest": "{\n   \"schemaVersion\": 2,\n   \"mediaType\": \"application/vnd.oci.image.manifest.v1+json\",\n   \"config\": {\n      \"mediaType\": \"application/vnd.oci.image.config.v1+json\",\n      \"digest\": \"sha256:bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575\",\n      \"size\": 373\n   },\n   \"layers\": [\n      {\n         \"mediaType\": \"application/vnd.oci.image.layer.v1.tar+gzip\",\n         \"digest\": \"sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07\",\n         \"size\": 3402752\n      },\n      {\n         \"mediaType\": \"application/vnd.oci.image.layer.v1.tar+gzip\",\n         \"digest\": \"sha256:fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167\",\n         \"size\": 10485760\n      },\n      {\n         \"mediaType\": \"application/vnd.oci.image.layer.v1.tar+gzip\",\n         \"digest\": \"sha256:7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c\",\n         \"size\": 32\n      },\n      {\n         \"mediaType\": \"application/vnd.oci.image.layer.v1.tar+gzip\",\n         \"digest\": \"sha256:7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c\",\n         \"size\": 32\n      }\n   ]\n}",
+          "config": "{\"architecture\":\"amd64\",\"os\":\"linux\",\"rootfs\":{\"type\":\"layers\",\"diff_ids\":[\"sha256:10211094ad2835597d353ccfbcf1d5bce4d97fd15bc6a208dfde6d773424891f\",\"sha256:2aaefdab7dcf93b994e135a8fa12afbea32a8f771c6d7a5629d517cf025f8a62\",\"sha256:5b0695d1eaccd4d115bc2fa8a2b201c60ab0719e2a0791c752f89298d6712f23\",\"sha256:5b0695d1eaccd4d115bc2fa8a2b201c60ab0719e2a0791c752f89298d6712f23\"]}}"
+        },
+        {
+          "platform": "linux/arm64",
+          "manifest": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:1460e7e1a2e679e95efcafa069e7b09c3fa60ef69787d23630c5e437386d71d3\",\"size\":225},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar+gzip\",\"digest\":\"sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07\",\"size\":3402752},{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar+gzip\",\"digest\":\"sha256:b70374e8142e6d0e9803b27b078444235b2c78260232a973a215dc51ed131e87\",\"size\":9437184}]}",
+          "config": "{\"architecture\":\"arm64\",\"os\":\"linux\",\"rootfs\":{\"type\":\"layers\",\"diff_ids\":[\"sha256:10211094ad2835597d353ccfbcf1d5bce4d97fd15bc6a208dfde6d773424891f\",\"sha256:42866ff348e25ba1aae4203850c33eccd32c538b7f55c544eed323b03b92a441\"]}}"
+        }
+      ]
+    },
+    {
+      "release_id": "rel_minimal_1",
+      "app_id": "example-app",
+      "entry_digest": "sha256:6383c33ca2fe75ecfeab484d3d5d2a0b16e79f5b5b47cf8eb617009fab092a25",
+      "source_index": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.index.v1+json\",\"manifests\":[{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:01160ca98973459348a9f5e2eec9c78e9b6ab0c8c598d370b1298cfdb03a041b\",\"size\":560,\"platform\":{\"os\":\"linux\",\"architecture\":\"amd64\"}}]}",
+      "delisted_at": "2026-12-30T12:03:00Z",
+      "platforms": [
+        {
+          "platform": "linux/amd64",
+          "manifest": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:41fc38aec55da62858818370f5d57933f0bede27bce0e8586c2ac1601965b74e\",\"size\":225},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar+gzip\",\"digest\":\"sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07\",\"size\":3402752},{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar+gzip\",\"digest\":\"sha256:42f5361808dd2a22aa916bf7400d36ccb64959cf9cd9f8f8c5092421da065114\",\"size\":2048}]}",
+          "config": "{\"architecture\":\"amd64\",\"os\":\"linux\",\"rootfs\":{\"type\":\"layers\",\"diff_ids\":[\"sha256:10211094ad2835597d353ccfbcf1d5bce4d97fd15bc6a208dfde6d773424891f\",\"sha256:9baeb322a56de83b52d3969bfac625cfa8cd442dd21491c14c328407dea1980d\"]}}"
+        }
+      ]
+    }
+  ],
+  "catalog": {
+    "schema_version": 1,
+    "updated_at": "2026-12-30T11:00:00Z",
+    "apps": [
+      {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "release_artifacts": {
+          "release_id": "rel_example_1",
+          "source_index_digest": "sha256:e2910bdf53fd30409ce3a8c20a576e62f6b276e0d9348dee762735758d077c6a",
+          "platforms": [
+            {
+              "platform": "linux/amd64",
+              "platform_manifest_digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+              "manifest_media_type": "application/vnd.oci.image.manifest.v1+json",
+              "manifest_size_bytes": "1111",
+              "config_digest": "sha256:bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575",
+              "config_size_bytes": "373",
+              "total_size_bytes": "13890028"
+            },
+            {
+              "platform": "linux/arm64",
+              "platform_manifest_digest": "sha256:34012006c3169974ea4aa2e895d57a2132b095dc8c8b0fa00bd5cbcef6a08d33",
+              "manifest_media_type": "application/vnd.oci.image.manifest.v1+json",
+              "manifest_size_bytes": "563",
+              "config_digest": "sha256:1460e7e1a2e679e95efcafa069e7b09c3fa60ef69787d23630c5e437386d71d3",
+              "config_size_bytes": "225",
+              "total_size_bytes": "12840724"
+            }
+          ]
+        }
+      },
+      {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org"
+        },
+        "license": "Apache-2.0",
+        "commands": [],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [],
+          "env": []
+        },
+        "entry_digest": "sha256:6383c33ca2fe75ecfeab484d3d5d2a0b16e79f5b5b47cf8eb617009fab092a25",
+        "release_artifacts": {
+          "release_id": "rel_minimal_1",
+          "source_index_digest": "sha256:5bf2b33f1e20077d29450bbfde309c2f25a8e0b1609764f045aff4a785e4bdd2",
+          "platforms": [
+            {
+              "platform": "linux/amd64",
+              "platform_manifest_digest": "sha256:01160ca98973459348a9f5e2eec9c78e9b6ab0c8c598d370b1298cfdb03a041b",
+              "manifest_media_type": "application/vnd.oci.image.manifest.v1+json",
+              "manifest_size_bytes": "560",
+              "config_digest": "sha256:41fc38aec55da62858818370f5d57933f0bede27bce0e8586c2ac1601965b74e",
+              "config_size_bytes": "225",
+              "total_size_bytes": "3405585"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "id": "plain",
+      "app": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org"
+        },
+        "license": "Apache-2.0",
+        "commands": [],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [],
+          "env": []
+        }
+      },
+      "status": 201
+    },
+    {
+      "id": "right-binding",
+      "app": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org"
+        },
+        "license": "Apache-2.0",
+        "commands": [],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [],
+          "env": []
+        },
+        "release_artifacts": {
+          "release_id": "rel_minimal_1",
+          "source_index_digest": "sha256:5bf2b33f1e20077d29450bbfde309c2f25a8e0b1609764f045aff4a785e4bdd2",
+          "platforms": [
+            {
+              "platform": "linux/amd64",
+              "platform_manifest_digest": "sha256:01160ca98973459348a9f5e2eec9c78e9b6ab0c8c598d370b1298cfdb03a041b",
+              "manifest_media_type": "application/vnd.oci.image.manifest.v1+json",
+              "manifest_size_bytes": "560",
+              "config_digest": "sha256:41fc38aec55da62858818370f5d57933f0bede27bce0e8586c2ac1601965b74e",
+              "config_size_bytes": "225",
+              "total_size_bytes": "3405585"
+            }
+          ]
+        }
+      },
+      "status": 422,
+      "code": "invalid_manifest"
+    },
+    {
+      "id": "empty-binding",
+      "app": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org"
+        },
+        "license": "Apache-2.0",
+        "commands": [],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [],
+          "env": []
+        },
+        "release_artifacts": {}
+      },
+      "status": 422,
+      "code": "invalid_manifest"
+    },
+    {
+      "id": "null-binding",
+      "app": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org"
+        },
+        "license": "Apache-2.0",
+        "commands": [],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [],
+          "env": []
+        },
+        "release_artifacts": null
+      },
+      "status": 422,
+      "code": "invalid_manifest"
+    }
+  ],
+  "calls": [
+    {
+      "id": "full",
+      "title": "The full set; a layer that is in the manifest twice is there once",
+      "at": "2026-12-30T12:00:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64"
+      },
+      "status": 200,
+      "body": {
+        "release_id": "rel_example_1",
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "platform_manifest_digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+        "source_index_digest": "sha256:e2910bdf53fd30409ce3a8c20a576e62f6b276e0d9348dee762735758d077c6a",
+        "expires_at": "2026-12-30T12:05:00Z",
+        "objects": [
+          {
+            "digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+            "role": "ARTIFACT_OBJECT_ROLE_MANIFEST",
+            "media_type": "application/vnd.oci.image.manifest.v1+json",
+            "size_bytes": "1111",
+            "url": "https://storage.example.com/blobs/sha256/9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575",
+            "role": "ARTIFACT_OBJECT_ROLE_CONFIG",
+            "media_type": "application/vnd.oci.image.config.v1+json",
+            "size_bytes": "373",
+            "url": "https://storage.example.com/blobs/sha256/bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "3402752",
+            "url": "https://storage.example.com/blobs/sha256/641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "10485760",
+            "url": "https://storage.example.com/blobs/sha256/fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "32",
+            "url": "https://storage.example.com/blobs/sha256/7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "full-empty-list",
+      "title": "An empty list is the full set too, and the body may repeat the release",
+      "at": "2026-12-30T12:00:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "release_id": "rel_example_1",
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "missing_digests": []
+      },
+      "status": 200,
+      "body": {
+        "release_id": "rel_example_1",
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "platform_manifest_digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+        "source_index_digest": "sha256:e2910bdf53fd30409ce3a8c20a576e62f6b276e0d9348dee762735758d077c6a",
+        "expires_at": "2026-12-30T12:05:00Z",
+        "objects": [
+          {
+            "digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+            "role": "ARTIFACT_OBJECT_ROLE_MANIFEST",
+            "media_type": "application/vnd.oci.image.manifest.v1+json",
+            "size_bytes": "1111",
+            "url": "https://storage.example.com/blobs/sha256/9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575",
+            "role": "ARTIFACT_OBJECT_ROLE_CONFIG",
+            "media_type": "application/vnd.oci.image.config.v1+json",
+            "size_bytes": "373",
+            "url": "https://storage.example.com/blobs/sha256/bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "3402752",
+            "url": "https://storage.example.com/blobs/sha256/641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "10485760",
+            "url": "https://storage.example.com/blobs/sha256/fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "32",
+            "url": "https://storage.example.com/blobs/sha256/7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "other-platform",
+      "title": "Another platform has another manifest and the same source index; a shorter life is fine",
+      "at": "2026-12-30T12:00:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/arm64"
+      },
+      "status": 200,
+      "body": {
+        "release_id": "rel_example_1",
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/arm64",
+        "platform_manifest_digest": "sha256:34012006c3169974ea4aa2e895d57a2132b095dc8c8b0fa00bd5cbcef6a08d33",
+        "source_index_digest": "sha256:e2910bdf53fd30409ce3a8c20a576e62f6b276e0d9348dee762735758d077c6a",
+        "expires_at": "2026-12-30T12:01:00Z",
+        "objects": [
+          {
+            "digest": "sha256:34012006c3169974ea4aa2e895d57a2132b095dc8c8b0fa00bd5cbcef6a08d33",
+            "role": "ARTIFACT_OBJECT_ROLE_MANIFEST",
+            "media_type": "application/vnd.oci.image.manifest.v1+json",
+            "size_bytes": "563",
+            "url": "https://storage.example.com/blobs/sha256/34012006c3169974ea4aa2e895d57a2132b095dc8c8b0fa00bd5cbcef6a08d33?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:1460e7e1a2e679e95efcafa069e7b09c3fa60ef69787d23630c5e437386d71d3",
+            "role": "ARTIFACT_OBJECT_ROLE_CONFIG",
+            "media_type": "application/vnd.oci.image.config.v1+json",
+            "size_bytes": "225",
+            "url": "https://storage.example.com/blobs/sha256/1460e7e1a2e679e95efcafa069e7b09c3fa60ef69787d23630c5e437386d71d3?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "3402752",
+            "url": "https://storage.example.com/blobs/sha256/641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:b70374e8142e6d0e9803b27b078444235b2c78260232a973a215dc51ed131e87",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "9437184",
+            "url": "https://storage.example.com/blobs/sha256/b70374e8142e6d0e9803b27b078444235b2c78260232a973a215dc51ed131e87?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "missing-batch",
+      "title": "Several missing objects in one call, answered in the order of the manifest",
+      "at": "2026-12-30T12:00:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "missing_digests": [
+          "sha256:fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167",
+          "sha256:bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575",
+          "sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07"
+        ]
+      },
+      "status": 200,
+      "body": {
+        "release_id": "rel_example_1",
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "platform_manifest_digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+        "source_index_digest": "sha256:e2910bdf53fd30409ce3a8c20a576e62f6b276e0d9348dee762735758d077c6a",
+        "expires_at": "2026-12-30T12:05:00Z",
+        "objects": [
+          {
+            "digest": "sha256:bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575",
+            "role": "ARTIFACT_OBJECT_ROLE_CONFIG",
+            "media_type": "application/vnd.oci.image.config.v1+json",
+            "size_bytes": "373",
+            "url": "https://storage.example.com/blobs/sha256/bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "3402752",
+            "url": "https://storage.example.com/blobs/sha256/641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "10485760",
+            "url": "https://storage.example.com/blobs/sha256/fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "refresh",
+      "title": "After the links expired: only the object that is still missing, for the same release",
+      "at": "2026-12-30T12:05:30Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "missing_digests": [
+          "sha256:fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167"
+        ]
+      },
+      "status": 200,
+      "body": {
+        "release_id": "rel_example_1",
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "platform_manifest_digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+        "source_index_digest": "sha256:e2910bdf53fd30409ce3a8c20a576e62f6b276e0d9348dee762735758d077c6a",
+        "expires_at": "2026-12-30T12:10:30Z",
+        "objects": [
+          {
+            "digest": "sha256:fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "10485760",
+            "url": "https://storage.example.com/blobs/sha256/fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167?X-Amz-Expires=300&X-Amz-Signature=example-2"
+          }
+        ]
+      }
+    },
+    {
+      "id": "before-delisting",
+      "title": "The other release while it is listed",
+      "at": "2026-12-30T12:02:00Z",
+      "release_id": "rel_minimal_1",
+      "request": {
+        "entry_digest": "sha256:6383c33ca2fe75ecfeab484d3d5d2a0b16e79f5b5b47cf8eb617009fab092a25",
+        "platform": "linux/amd64"
+      },
+      "status": 200,
+      "body": {
+        "release_id": "rel_minimal_1",
+        "entry_digest": "sha256:6383c33ca2fe75ecfeab484d3d5d2a0b16e79f5b5b47cf8eb617009fab092a25",
+        "platform": "linux/amd64",
+        "platform_manifest_digest": "sha256:01160ca98973459348a9f5e2eec9c78e9b6ab0c8c598d370b1298cfdb03a041b",
+        "source_index_digest": "sha256:5bf2b33f1e20077d29450bbfde309c2f25a8e0b1609764f045aff4a785e4bdd2",
+        "expires_at": "2026-12-30T12:07:00Z",
+        "objects": [
+          {
+            "digest": "sha256:01160ca98973459348a9f5e2eec9c78e9b6ab0c8c598d370b1298cfdb03a041b",
+            "role": "ARTIFACT_OBJECT_ROLE_MANIFEST",
+            "media_type": "application/vnd.oci.image.manifest.v1+json",
+            "size_bytes": "560",
+            "url": "https://storage.example.com/blobs/sha256/01160ca98973459348a9f5e2eec9c78e9b6ab0c8c598d370b1298cfdb03a041b?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:41fc38aec55da62858818370f5d57933f0bede27bce0e8586c2ac1601965b74e",
+            "role": "ARTIFACT_OBJECT_ROLE_CONFIG",
+            "media_type": "application/vnd.oci.image.config.v1+json",
+            "size_bytes": "225",
+            "url": "https://storage.example.com/blobs/sha256/41fc38aec55da62858818370f5d57933f0bede27bce0e8586c2ac1601965b74e?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "3402752",
+            "url": "https://storage.example.com/blobs/sha256/641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:42f5361808dd2a22aa916bf7400d36ccb64959cf9cd9f8f8c5092421da065114",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "2048",
+            "url": "https://storage.example.com/blobs/sha256/42f5361808dd2a22aa916bf7400d36ccb64959cf9cd9f8f8c5092421da065114?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "delisted-refresh",
+      "title": "A refresh after the delisting gets nothing",
+      "at": "2026-12-30T12:03:00Z",
+      "release_id": "rel_minimal_1",
+      "request": {
+        "entry_digest": "sha256:6383c33ca2fe75ecfeab484d3d5d2a0b16e79f5b5b47cf8eb617009fab092a25",
+        "platform": "linux/amd64",
+        "missing_digests": [
+          "sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07"
+        ]
+      },
+      "status": 409,
+      "body": {
+        "title": "Conflict",
+        "status": 409,
+        "detail": "the release is not available",
+        "code": "release_unavailable"
+      }
+    },
+    {
+      "id": "delisted-wrong-entry",
+      "title": "Eligibility comes before the entry digest",
+      "at": "2026-12-30T12:04:00Z",
+      "release_id": "rel_minimal_1",
+      "request": {
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64"
+      },
+      "status": 409,
+      "body": {
+        "title": "Conflict",
+        "status": 409,
+        "detail": "the release is not available",
+        "code": "release_unavailable"
+      }
+    },
+    {
+      "id": "entry-digest-missing",
+      "title": "No entry digest",
+      "at": "2026-12-30T12:06:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "platform": "linux/amd64"
+      },
+      "status": 422,
+      "body": {
+        "title": "Unprocessable Entity",
+        "status": 422,
+        "detail": "entry_digest is required",
+        "code": "invalid_request"
+      }
+    },
+    {
+      "id": "entry-digest-missing-refresh",
+      "title": "No entry digest in a refresh",
+      "at": "2026-12-30T12:06:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "platform": "linux/amd64",
+        "missing_digests": [
+          "sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07"
+        ]
+      },
+      "status": 422,
+      "body": {
+        "title": "Unprocessable Entity",
+        "status": 422,
+        "detail": "entry_digest is required",
+        "code": "invalid_request"
+      }
+    },
+    {
+      "id": "entry-digest-empty",
+      "title": "An empty entry digest",
+      "at": "2026-12-30T12:06:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "entry_digest": "",
+        "platform": "linux/amd64"
+      },
+      "status": 422,
+      "body": {
+        "title": "Unprocessable Entity",
+        "status": 422,
+        "detail": "entry_digest is required",
+        "code": "invalid_request"
+      }
+    },
+    {
+      "id": "entry-digest-mismatch",
+      "title": "The entry digest of another release",
+      "at": "2026-12-30T12:06:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "entry_digest": "sha256:6383c33ca2fe75ecfeab484d3d5d2a0b16e79f5b5b47cf8eb617009fab092a25",
+        "platform": "linux/amd64"
+      },
+      "status": 409,
+      "body": {
+        "title": "Conflict",
+        "status": 409,
+        "detail": "entry_digest is not the one of this release",
+        "code": "entry_digest_mismatch"
+      }
+    },
+    {
+      "id": "entry-digest-mismatch-refresh",
+      "title": "The same in a refresh",
+      "at": "2026-12-30T12:06:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "entry_digest": "sha256:6383c33ca2fe75ecfeab484d3d5d2a0b16e79f5b5b47cf8eb617009fab092a25",
+        "platform": "linux/amd64",
+        "missing_digests": [
+          "sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07"
+        ]
+      },
+      "status": 409,
+      "body": {
+        "title": "Conflict",
+        "status": 409,
+        "detail": "entry_digest is not the one of this release",
+        "code": "entry_digest_mismatch"
+      }
+    },
+    {
+      "id": "entry-digest-is-manifest",
+      "title": "The platform manifest digest is no entry digest",
+      "at": "2026-12-30T12:06:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "entry_digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+        "platform": "linux/amd64"
+      },
+      "status": 409,
+      "body": {
+        "title": "Conflict",
+        "status": 409,
+        "detail": "entry_digest is not the one of this release",
+        "code": "entry_digest_mismatch"
+      }
+    },
+    {
+      "id": "entry-digest-is-index",
+      "title": "Neither is the source index digest",
+      "at": "2026-12-30T12:06:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "entry_digest": "sha256:e2910bdf53fd30409ce3a8c20a576e62f6b276e0d9348dee762735758d077c6a",
+        "platform": "linux/amd64"
+      },
+      "status": 409,
+      "body": {
+        "title": "Conflict",
+        "status": 409,
+        "detail": "entry_digest is not the one of this release",
+        "code": "entry_digest_mismatch"
+      }
+    },
+    {
+      "id": "entry-digest-uppercase",
+      "title": "Digests are lowercase",
+      "at": "2026-12-30T12:06:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "entry_digest": "sha256:AD42A3358A79CA721788AB9A793C95D88222B65AC5D0D258309B8A0F805B02DC",
+        "platform": "linux/amd64"
+      },
+      "status": 422,
+      "body": {
+        "title": "Unprocessable Entity",
+        "status": 422,
+        "detail": "entry_digest is not a digest",
+        "code": "invalid_request"
+      }
+    },
+    {
+      "id": "entry-digest-bare-hex",
+      "title": "Without sha256:",
+      "at": "2026-12-30T12:06:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "entry_digest": "ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64"
+      },
+      "status": 422,
+      "body": {
+        "title": "Unprocessable Entity",
+        "status": 422,
+        "detail": "entry_digest is not a digest",
+        "code": "invalid_request"
+      }
+    },
+    {
+      "id": "platform-missing",
+      "title": "No platform; Armory picks none",
+      "at": "2026-12-30T12:06:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+      },
+      "status": 422,
+      "body": {
+        "title": "Unprocessable Entity",
+        "status": 422,
+        "detail": "platform is required",
+        "code": "invalid_request"
+      }
+    },
+    {
+      "id": "platform-form",
+      "title": "No OCI platform",
+      "at": "2026-12-30T12:06:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "Linux amd64"
+      },
+      "status": 422,
+      "body": {
+        "title": "Unprocessable Entity",
+        "status": 422,
+        "detail": "platform is not a platform",
+        "code": "invalid_request"
+      }
+    },
+    {
+      "id": "platform-wrong",
+      "title": "A platform that the release does not have",
+      "at": "2026-12-30T12:06:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/riscv64"
+      },
+      "status": 422,
+      "body": {
+        "title": "Unprocessable Entity",
+        "status": 422,
+        "detail": "the release has no such platform",
+        "code": "platform_not_in_release"
+      }
+    },
+    {
+      "id": "digest-unknown",
+      "title": "A digest that is nowhere",
+      "at": "2026-12-30T12:06:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "missing_digests": [
+          "sha256:b23a6a8439c0dde5515893e7c90c1e3233b8616e634470f20dc4928bcf3609bc"
+        ]
+      },
+      "status": 422,
+      "body": {
+        "title": "Unprocessable Entity",
+        "status": 422,
+        "detail": "a digest is not in this release and platform",
+        "code": "digest_not_in_release"
+      }
+    },
+    {
+      "id": "digest-one-unknown",
+      "title": "One wrong digest among right ones: no links at all",
+      "at": "2026-12-30T12:06:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "missing_digests": [
+          "sha256:bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575",
+          "sha256:b23a6a8439c0dde5515893e7c90c1e3233b8616e634470f20dc4928bcf3609bc",
+          "sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07"
+        ]
+      },
+      "status": 422,
+      "body": {
+        "title": "Unprocessable Entity",
+        "status": 422,
+        "detail": "a digest is not in this release and platform",
+        "code": "digest_not_in_release"
+      }
+    },
+    {
+      "id": "digest-other-platform",
+      "title": "An object of the other platform",
+      "at": "2026-12-30T12:06:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "missing_digests": [
+          "sha256:b70374e8142e6d0e9803b27b078444235b2c78260232a973a215dc51ed131e87"
+        ]
+      },
+      "status": 422,
+      "body": {
+        "title": "Unprocessable Entity",
+        "status": 422,
+        "detail": "a digest is not in this release and platform",
+        "code": "digest_not_in_release"
+      }
+    },
+    {
+      "id": "digest-other-release",
+      "title": "An object of another release",
+      "at": "2026-12-30T12:06:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "missing_digests": [
+          "sha256:42f5361808dd2a22aa916bf7400d36ccb64959cf9cd9f8f8c5092421da065114"
+        ]
+      },
+      "status": 422,
+      "body": {
+        "title": "Unprocessable Entity",
+        "status": 422,
+        "detail": "a digest is not in this release and platform",
+        "code": "digest_not_in_release"
+      }
+    },
+    {
+      "id": "digest-source-index",
+      "title": "The source index is not delivered",
+      "at": "2026-12-30T12:06:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "missing_digests": [
+          "sha256:e2910bdf53fd30409ce3a8c20a576e62f6b276e0d9348dee762735758d077c6a"
+        ]
+      },
+      "status": 422,
+      "body": {
+        "title": "Unprocessable Entity",
+        "status": 422,
+        "detail": "a digest is not in this release and platform",
+        "code": "digest_not_in_release"
+      }
+    },
+    {
+      "id": "digest-entry",
+      "title": "The entry digest is no object",
+      "at": "2026-12-30T12:06:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "missing_digests": [
+          "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+        ]
+      },
+      "status": 422,
+      "body": {
+        "title": "Unprocessable Entity",
+        "status": 422,
+        "detail": "a digest is not in this release and platform",
+        "code": "digest_not_in_release"
+      }
+    },
+    {
+      "id": "digest-object-key",
+      "title": "An object key",
+      "at": "2026-12-30T12:06:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "missing_digests": [
+          "blobs/sha256/641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07"
+        ]
+      },
+      "status": 422,
+      "body": {
+        "title": "Unprocessable Entity",
+        "status": 422,
+        "detail": "missing_digests has a value that is not a digest",
+        "code": "invalid_request"
+      }
+    },
+    {
+      "id": "digest-url",
+      "title": "A URL",
+      "at": "2026-12-30T12:06:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "missing_digests": [
+          "https://storage.example.com/blobs/sha256/641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07"
+        ]
+      },
+      "status": 422,
+      "body": {
+        "title": "Unprocessable Entity",
+        "status": 422,
+        "detail": "missing_digests has a value that is not a digest",
+        "code": "invalid_request"
+      }
+    },
+    {
+      "id": "digest-short",
+      "title": "Too short",
+      "at": "2026-12-30T12:06:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "missing_digests": [
+          "sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f0"
+        ]
+      },
+      "status": 422,
+      "body": {
+        "title": "Unprocessable Entity",
+        "status": 422,
+        "detail": "missing_digests has a value that is not a digest",
+        "code": "invalid_request"
+      }
+    },
+    {
+      "id": "digest-other-algorithm",
+      "title": "Another algorithm",
+      "at": "2026-12-30T12:06:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "missing_digests": [
+          "sha512:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07"
+        ]
+      },
+      "status": 422,
+      "body": {
+        "title": "Unprocessable Entity",
+        "status": 422,
+        "detail": "missing_digests has a value that is not a digest",
+        "code": "invalid_request"
+      }
+    },
+    {
+      "id": "digest-empty",
+      "title": "An empty digest",
+      "at": "2026-12-30T12:06:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "missing_digests": [
+          ""
+        ]
+      },
+      "status": 422,
+      "body": {
+        "title": "Unprocessable Entity",
+        "status": 422,
+        "detail": "missing_digests has a value that is not a digest",
+        "code": "invalid_request"
+      }
+    },
+    {
+      "id": "digest-twice",
+      "title": "The same digest twice",
+      "at": "2026-12-30T12:06:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "missing_digests": [
+          "sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07",
+          "sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07"
+        ]
+      },
+      "status": 422,
+      "body": {
+        "title": "Unprocessable Entity",
+        "status": 422,
+        "detail": "missing_digests has a digest twice",
+        "code": "invalid_request"
+      }
+    },
+    {
+      "id": "field-url",
+      "title": "A URL from the caller",
+      "at": "2026-12-30T12:06:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "url": "https://storage.example.com/x"
+      },
+      "status": 422,
+      "body": {
+        "title": "Unprocessable Entity",
+        "status": 422,
+        "detail": "unknown field",
+        "code": "invalid_request"
+      }
+    },
+    {
+      "id": "field-key",
+      "title": "An object key from the caller",
+      "at": "2026-12-30T12:06:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "object_key": "blobs/x"
+      },
+      "status": 422,
+      "body": {
+        "title": "Unprocessable Entity",
+        "status": 422,
+        "detail": "unknown field",
+        "code": "invalid_request"
+      }
+    },
+    {
+      "id": "query",
+      "title": "Nothing is read from the query",
+      "at": "2026-12-30T12:06:00Z",
+      "release_id": "rel_example_1",
+      "query": "platform=linux/arm64",
+      "request": {
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64"
+      },
+      "status": 422,
+      "body": {
+        "title": "Unprocessable Entity",
+        "status": 422,
+        "detail": "the route takes no query",
+        "code": "invalid_request"
+      }
+    },
+    {
+      "id": "release-id-differs",
+      "title": "The body names another release than the path",
+      "at": "2026-12-30T12:06:00Z",
+      "release_id": "rel_example_1",
+      "request": {
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "release_id": "rel_minimal_1"
+      },
+      "status": 422,
+      "body": {
+        "title": "Unprocessable Entity",
+        "status": 422,
+        "detail": "release_id is not the one in the path",
+        "code": "invalid_request"
+      }
+    },
+    {
+      "id": "release-unknown",
+      "title": "No such release",
+      "at": "2026-12-30T12:06:00Z",
+      "release_id": "rel_unknown",
+      "request": {
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64"
+      },
+      "status": 404,
+      "body": {
+        "title": "Not Found",
+        "status": 404,
+        "detail": "no such release",
+        "code": "not_found"
+      }
+    }
+  ],
+  "links": [
+    {
+      "id": "fresh",
+      "call": "full",
+      "at": "2026-12-30T12:04:59Z",
+      "works": true
+    },
+    {
+      "id": "expired",
+      "call": "full",
+      "at": "2026-12-30T12:05:00Z",
+      "works": false
+    },
+    {
+      "id": "after-delisting",
+      "call": "before-delisting",
+      "at": "2026-12-30T12:06:59Z",
+      "works": true
+    },
+    {
+      "id": "after-delisting-expired",
+      "call": "before-delisting",
+      "at": "2026-12-30T12:07:00Z",
+      "works": false
+    }
+  ],
+  "answers": [
+    {
+      "id": "right",
+      "title": "The answer to the call \"full\"",
+      "at": "2026-12-30T12:00:00Z",
+      "follow": true,
+      "body": {
+        "release_id": "rel_example_1",
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "platform_manifest_digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+        "source_index_digest": "sha256:e2910bdf53fd30409ce3a8c20a576e62f6b276e0d9348dee762735758d077c6a",
+        "expires_at": "2026-12-30T12:05:00Z",
+        "objects": [
+          {
+            "digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+            "role": "ARTIFACT_OBJECT_ROLE_MANIFEST",
+            "media_type": "application/vnd.oci.image.manifest.v1+json",
+            "size_bytes": "1111",
+            "url": "https://storage.example.com/blobs/sha256/9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575",
+            "role": "ARTIFACT_OBJECT_ROLE_CONFIG",
+            "media_type": "application/vnd.oci.image.config.v1+json",
+            "size_bytes": "373",
+            "url": "https://storage.example.com/blobs/sha256/bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "3402752",
+            "url": "https://storage.example.com/blobs/sha256/641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "10485760",
+            "url": "https://storage.example.com/blobs/sha256/fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "32",
+            "url": "https://storage.example.com/blobs/sha256/7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "no-source-index",
+      "title": "source_index_digest is optional",
+      "at": "2026-12-30T12:00:00Z",
+      "follow": true,
+      "body": {
+        "release_id": "rel_example_1",
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "platform_manifest_digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+        "expires_at": "2026-12-30T12:05:00Z",
+        "objects": [
+          {
+            "digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+            "role": "ARTIFACT_OBJECT_ROLE_MANIFEST",
+            "media_type": "application/vnd.oci.image.manifest.v1+json",
+            "size_bytes": "1111",
+            "url": "https://storage.example.com/blobs/sha256/9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575",
+            "role": "ARTIFACT_OBJECT_ROLE_CONFIG",
+            "media_type": "application/vnd.oci.image.config.v1+json",
+            "size_bytes": "373",
+            "url": "https://storage.example.com/blobs/sha256/bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "3402752",
+            "url": "https://storage.example.com/blobs/sha256/641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "10485760",
+            "url": "https://storage.example.com/blobs/sha256/fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "32",
+            "url": "https://storage.example.com/blobs/sha256/7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "other-manifest",
+      "title": "Another platform manifest than the pinned one",
+      "at": "2026-12-30T12:00:00Z",
+      "follow": false,
+      "body": {
+        "release_id": "rel_example_1",
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "platform_manifest_digest": "sha256:34012006c3169974ea4aa2e895d57a2132b095dc8c8b0fa00bd5cbcef6a08d33",
+        "source_index_digest": "sha256:e2910bdf53fd30409ce3a8c20a576e62f6b276e0d9348dee762735758d077c6a",
+        "expires_at": "2026-12-30T12:05:00Z",
+        "objects": [
+          {
+            "digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+            "role": "ARTIFACT_OBJECT_ROLE_MANIFEST",
+            "media_type": "application/vnd.oci.image.manifest.v1+json",
+            "size_bytes": "1111",
+            "url": "https://storage.example.com/blobs/sha256/9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575",
+            "role": "ARTIFACT_OBJECT_ROLE_CONFIG",
+            "media_type": "application/vnd.oci.image.config.v1+json",
+            "size_bytes": "373",
+            "url": "https://storage.example.com/blobs/sha256/bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "3402752",
+            "url": "https://storage.example.com/blobs/sha256/641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "10485760",
+            "url": "https://storage.example.com/blobs/sha256/fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "32",
+            "url": "https://storage.example.com/blobs/sha256/7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "index-as-manifest",
+      "title": "The source index in place of the platform manifest",
+      "at": "2026-12-30T12:00:00Z",
+      "follow": false,
+      "body": {
+        "release_id": "rel_example_1",
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "platform_manifest_digest": "sha256:e2910bdf53fd30409ce3a8c20a576e62f6b276e0d9348dee762735758d077c6a",
+        "source_index_digest": "sha256:e2910bdf53fd30409ce3a8c20a576e62f6b276e0d9348dee762735758d077c6a",
+        "expires_at": "2026-12-30T12:05:00Z",
+        "objects": [
+          {
+            "digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+            "role": "ARTIFACT_OBJECT_ROLE_MANIFEST",
+            "media_type": "application/vnd.oci.image.manifest.v1+json",
+            "size_bytes": "1111",
+            "url": "https://storage.example.com/blobs/sha256/9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575",
+            "role": "ARTIFACT_OBJECT_ROLE_CONFIG",
+            "media_type": "application/vnd.oci.image.config.v1+json",
+            "size_bytes": "373",
+            "url": "https://storage.example.com/blobs/sha256/bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "3402752",
+            "url": "https://storage.example.com/blobs/sha256/641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "10485760",
+            "url": "https://storage.example.com/blobs/sha256/fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "32",
+            "url": "https://storage.example.com/blobs/sha256/7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "other-entry",
+      "title": "Another entry digest",
+      "at": "2026-12-30T12:00:00Z",
+      "follow": false,
+      "body": {
+        "release_id": "rel_example_1",
+        "entry_digest": "sha256:6383c33ca2fe75ecfeab484d3d5d2a0b16e79f5b5b47cf8eb617009fab092a25",
+        "platform": "linux/amd64",
+        "platform_manifest_digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+        "source_index_digest": "sha256:e2910bdf53fd30409ce3a8c20a576e62f6b276e0d9348dee762735758d077c6a",
+        "expires_at": "2026-12-30T12:05:00Z",
+        "objects": [
+          {
+            "digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+            "role": "ARTIFACT_OBJECT_ROLE_MANIFEST",
+            "media_type": "application/vnd.oci.image.manifest.v1+json",
+            "size_bytes": "1111",
+            "url": "https://storage.example.com/blobs/sha256/9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575",
+            "role": "ARTIFACT_OBJECT_ROLE_CONFIG",
+            "media_type": "application/vnd.oci.image.config.v1+json",
+            "size_bytes": "373",
+            "url": "https://storage.example.com/blobs/sha256/bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "3402752",
+            "url": "https://storage.example.com/blobs/sha256/641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "10485760",
+            "url": "https://storage.example.com/blobs/sha256/fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "32",
+            "url": "https://storage.example.com/blobs/sha256/7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "other-release",
+      "title": "Another release",
+      "at": "2026-12-30T12:00:00Z",
+      "follow": false,
+      "body": {
+        "release_id": "rel_minimal_1",
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "platform_manifest_digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+        "source_index_digest": "sha256:e2910bdf53fd30409ce3a8c20a576e62f6b276e0d9348dee762735758d077c6a",
+        "expires_at": "2026-12-30T12:05:00Z",
+        "objects": [
+          {
+            "digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+            "role": "ARTIFACT_OBJECT_ROLE_MANIFEST",
+            "media_type": "application/vnd.oci.image.manifest.v1+json",
+            "size_bytes": "1111",
+            "url": "https://storage.example.com/blobs/sha256/9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575",
+            "role": "ARTIFACT_OBJECT_ROLE_CONFIG",
+            "media_type": "application/vnd.oci.image.config.v1+json",
+            "size_bytes": "373",
+            "url": "https://storage.example.com/blobs/sha256/bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "3402752",
+            "url": "https://storage.example.com/blobs/sha256/641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "10485760",
+            "url": "https://storage.example.com/blobs/sha256/fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "32",
+            "url": "https://storage.example.com/blobs/sha256/7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "other-platform",
+      "title": "Another platform",
+      "at": "2026-12-30T12:00:00Z",
+      "follow": false,
+      "body": {
+        "release_id": "rel_example_1",
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/arm64",
+        "platform_manifest_digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+        "source_index_digest": "sha256:e2910bdf53fd30409ce3a8c20a576e62f6b276e0d9348dee762735758d077c6a",
+        "expires_at": "2026-12-30T12:05:00Z",
+        "objects": [
+          {
+            "digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+            "role": "ARTIFACT_OBJECT_ROLE_MANIFEST",
+            "media_type": "application/vnd.oci.image.manifest.v1+json",
+            "size_bytes": "1111",
+            "url": "https://storage.example.com/blobs/sha256/9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575",
+            "role": "ARTIFACT_OBJECT_ROLE_CONFIG",
+            "media_type": "application/vnd.oci.image.config.v1+json",
+            "size_bytes": "373",
+            "url": "https://storage.example.com/blobs/sha256/bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "3402752",
+            "url": "https://storage.example.com/blobs/sha256/641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "10485760",
+            "url": "https://storage.example.com/blobs/sha256/fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "32",
+            "url": "https://storage.example.com/blobs/sha256/7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "too-long",
+      "title": "Links for more than 300 seconds",
+      "at": "2026-12-30T12:00:00Z",
+      "follow": false,
+      "body": {
+        "release_id": "rel_example_1",
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "platform_manifest_digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+        "source_index_digest": "sha256:e2910bdf53fd30409ce3a8c20a576e62f6b276e0d9348dee762735758d077c6a",
+        "expires_at": "2026-12-30T12:05:01Z",
+        "objects": [
+          {
+            "digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+            "role": "ARTIFACT_OBJECT_ROLE_MANIFEST",
+            "media_type": "application/vnd.oci.image.manifest.v1+json",
+            "size_bytes": "1111",
+            "url": "https://storage.example.com/blobs/sha256/9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575",
+            "role": "ARTIFACT_OBJECT_ROLE_CONFIG",
+            "media_type": "application/vnd.oci.image.config.v1+json",
+            "size_bytes": "373",
+            "url": "https://storage.example.com/blobs/sha256/bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "3402752",
+            "url": "https://storage.example.com/blobs/sha256/641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "10485760",
+            "url": "https://storage.example.com/blobs/sha256/fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "32",
+            "url": "https://storage.example.com/blobs/sha256/7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "no-objects",
+      "title": "No objects",
+      "at": "2026-12-30T12:00:00Z",
+      "follow": false,
+      "body": {
+        "release_id": "rel_example_1",
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "platform_manifest_digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+        "source_index_digest": "sha256:e2910bdf53fd30409ce3a8c20a576e62f6b276e0d9348dee762735758d077c6a",
+        "expires_at": "2026-12-30T12:05:00Z",
+        "objects": []
+      }
+    },
+    {
+      "id": "role-unknown",
+      "title": "An object without a role",
+      "at": "2026-12-30T12:00:00Z",
+      "follow": false,
+      "body": {
+        "release_id": "rel_example_1",
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "platform_manifest_digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+        "source_index_digest": "sha256:e2910bdf53fd30409ce3a8c20a576e62f6b276e0d9348dee762735758d077c6a",
+        "expires_at": "2026-12-30T12:05:00Z",
+        "objects": [
+          {
+            "digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+            "role": "ARTIFACT_OBJECT_ROLE_MANIFEST",
+            "media_type": "application/vnd.oci.image.manifest.v1+json",
+            "size_bytes": "1111",
+            "url": "https://storage.example.com/blobs/sha256/9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575",
+            "role": "ARTIFACT_OBJECT_ROLE_UNSPECIFIED",
+            "media_type": "application/vnd.oci.image.config.v1+json",
+            "size_bytes": "373",
+            "url": "https://storage.example.com/blobs/sha256/bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "3402752",
+            "url": "https://storage.example.com/blobs/sha256/641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "10485760",
+            "url": "https://storage.example.com/blobs/sha256/fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "32",
+            "url": "https://storage.example.com/blobs/sha256/7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "not-https",
+      "title": "A link that is not https",
+      "at": "2026-12-30T12:00:00Z",
+      "follow": false,
+      "body": {
+        "release_id": "rel_example_1",
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "platform_manifest_digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+        "source_index_digest": "sha256:e2910bdf53fd30409ce3a8c20a576e62f6b276e0d9348dee762735758d077c6a",
+        "expires_at": "2026-12-30T12:05:00Z",
+        "objects": [
+          {
+            "digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+            "role": "ARTIFACT_OBJECT_ROLE_MANIFEST",
+            "media_type": "application/vnd.oci.image.manifest.v1+json",
+            "size_bytes": "1111",
+            "url": "https://storage.example.com/blobs/sha256/9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575",
+            "role": "ARTIFACT_OBJECT_ROLE_CONFIG",
+            "media_type": "application/vnd.oci.image.config.v1+json",
+            "size_bytes": "373",
+            "url": "http://storage.example.com/x"
+          },
+          {
+            "digest": "sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "3402752",
+            "url": "https://storage.example.com/blobs/sha256/641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "10485760",
+            "url": "https://storage.example.com/blobs/sha256/fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "32",
+            "url": "https://storage.example.com/blobs/sha256/7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "not-asked",
+      "title": "An object that is not in the pinned release",
+      "at": "2026-12-30T12:00:00Z",
+      "follow": false,
+      "body": {
+        "release_id": "rel_example_1",
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "platform": "linux/amd64",
+        "platform_manifest_digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+        "source_index_digest": "sha256:e2910bdf53fd30409ce3a8c20a576e62f6b276e0d9348dee762735758d077c6a",
+        "expires_at": "2026-12-30T12:05:00Z",
+        "objects": [
+          {
+            "digest": "sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1",
+            "role": "ARTIFACT_OBJECT_ROLE_MANIFEST",
+            "media_type": "application/vnd.oci.image.manifest.v1+json",
+            "size_bytes": "1111",
+            "url": "https://storage.example.com/blobs/sha256/9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:b23a6a8439c0dde5515893e7c90c1e3233b8616e634470f20dc4928bcf3609bc",
+            "role": "ARTIFACT_OBJECT_ROLE_CONFIG",
+            "media_type": "application/vnd.oci.image.config.v1+json",
+            "size_bytes": "373",
+            "url": "https://storage.example.com/blobs/sha256/bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "3402752",
+            "url": "https://storage.example.com/blobs/sha256/641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "10485760",
+            "url": "https://storage.example.com/blobs/sha256/fd218b1770c4d217a6d15bcdb561d7448e36c517befc61e2ebe9a0d6fc635167?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          },
+          {
+            "digest": "sha256:7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c",
+            "role": "ARTIFACT_OBJECT_ROLE_LAYER",
+            "media_type": "application/vnd.oci.image.layer.v1.tar+gzip",
+            "size_bytes": "32",
+            "url": "https://storage.example.com/blobs/sha256/7dc93abb22cf487c8abd0e86befcb351e367f5bc7a896c89a525d89faa9a300c?X-Amz-Expires=300&X-Amz-Signature=example-1"
+          }
+        ]
+      }
+    }
+  ],
+  "texts": [
+    {
+      "id": "operation",
+      "text": "{\"kind\": \"install\", \"state\": \"downloading\", \"release_id\": \"rel_example_1\", \"entry_digest\": \"sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc\", \"platform\": \"linux/amd64\", \"platform_manifest_digest\": \"sha256:9855c113091f0fa441982fb3bcaf59d3d554f65edae8d1cac2ca8fe422e8e5b1\", \"missing_digests\": [\"sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07\"]}",
+      "has_link": false
+    },
+    {
+      "id": "log",
+      "text": "download of sha256:641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07 failed: 403, links expired",
+      "has_link": false
+    },
+    {
+      "id": "operation-with-link",
+      "text": "{\"kind\": \"install\", \"release_id\": \"rel_example_1\", \"next\": \"https://storage.example.com/blobs/sha256/641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07?X-Amz-Expires=300&X-Amz-Signature=example-1\"}",
+      "has_link": true
+    },
+    {
+      "id": "error-with-link",
+      "text": "GET https://storage.example.com/blobs/sha256/641c9ec51a817feff870bef891455b3a79bf72c748c03c12a4facaaff2c63f07?X-Amz-Expires=300&X-Amz-Signature=example-1: 403 Forbidden",
+      "has_link": true
+    },
+    {
+      "id": "log-with-query",
+      "text": "403 for ?X-Amz-Expires=300&X-Amz-Signature=example-1",
+      "has_link": true
+    }
+  ]
+}

@@ -128,6 +128,7 @@ describe("CatalogApp.entry_digest", () => {
     for (const app of apps) {
       expect(app).not.toHaveProperty("entry_digest");
       expect(app).not.toHaveProperty("verification");
+      expect(app).not.toHaveProperty("release_artifacts");
     }
   });
 });
