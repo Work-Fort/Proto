@@ -555,16 +555,23 @@ Uplink isn't running yet, so its routes are here and not in the counts of
 - **Seeing a draft isn't changing it.** Drafts, their events and the links of their
   finalized files need the right to read the mailbox, and `draft` or `approve_send`. Changing
   one needs `draft`.
-- **What an agent wrote needs approval, unless a person authorized it to send.** An agent changes only drafts that it created, and
-  such a draft needs review and `approve_send` also after a user edited it. An author of an
-  unknown kind counts as an agent. Only users call `submit`; a session proves which user
-  calls, not that a person is there.
+- **What an agent wrote needs approval, unless a person authorized it to send.** An agent
+  changes only drafts that it created, and such a draft needs review and `approve_send` also
+  after a user edited it. An author of an unknown kind counts as an agent. Only users call
+  `submit`; a session proves which user calls, not that a person is there.
 - **People decide what an agent may send alone.** An `AgentSendAuthorization` is for one agent,
   its own mailbox, one sender and one Reply-To. Only a person with a direct
   `uplink:mailbox:authorize_send` makes, changes or revokes one; no permission given to an
-  agent stands for it. The person chooses anyone (`ANY`) or a list (`RESTRICTED`), and no
-  limit (`UNLIMITED`) or given limits (`LIMITED`). Uplink adds no ceiling of its own. A missing
-  mode, an empty list and a `0` are refused, never read as "anyone" or "no limit".
+  agent stands for it. The person chooses anyone (`ANY`) or a list of exact addresses
+  (`ALLOWLIST`), and no limit (`UNLIMITED`) or given limits (`LIMITED`). Uplink adds no ceiling
+  of its own. A missing mode, an empty list and a `0` are refused, never read as "anyone" or
+  "no limit". It stays until someone changes or revokes it, also when the person who chose it
+  loses their rights.
+- **An address has one form.** Uplink puts the addresses of drafts, senders, Reply-To and
+  allowlists in lowercase ASCII, also before the `@`. Plus-tags, aliases and subdomains are
+  other addresses. A submission has each recipient once, in the order `To`, `Cc`, `Bcc`; that
+  one set is what is checked, counted, reserved, released and reported. Without a recipient
+  nothing can be submitted.
 - **An agent submits on its own route.** `submit-authorized` takes the draft's revision and
   `snapshot_hash`, the authorization and its revision, and an idempotency key. One recipient
   that isn't allowed stops the whole message, also in replies and forwards. Limits are

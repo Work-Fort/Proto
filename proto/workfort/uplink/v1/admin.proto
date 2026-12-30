@@ -99,6 +99,15 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplink
 // IDs are Uplink's own and opaque. No answer has a provider's payload, cursor,
 // message ID or secret.
 //
+// Addresses of sender identities, drafts and send authorizations have one canonical
+// form: ASCII with every A-Z in lowercase, before the "@" too, so
+// "Kim@Example.org" is kim@example.org. (Mail servers may treat what is before the
+// "@" as case-sensitive; Uplink doesn't.) A request may use another case; Uplink
+// stores, answers, compares and sends the canonical form. Anything that isn't ASCII
+// is refused, an IDN is in its ASCII form, and a display name doesn't belong in an
+// address. Nothing else is equated: "kim+news@example.org", an alias and
+// "kim@mail.example.org" are other addresses.
+//
 // Every resource with a `revision` starts at 1 and goes up with each change.
 // Every call that changes one takes expected_revision, the revision that the
 // caller has read. It is required; without it the call is refused with 400, and
@@ -718,7 +727,7 @@ message UpdateMailboxRequest {
 // Without one, an agent only drafts: a person reviews and submits (mail.proto). With
 // one, the agent may submit its own drafts without a review of each message, as far
 // as the person chose. That person decides two things, each on its own:
-//   - who may get mail: anyone, or only listed addresses and domains
+//   - who may get mail: anyone, or only listed addresses
 //   - how much may be sent: no limit, or given limits
 // Both choices are always said in full. A missing choice, an empty list, or a limit
 // of 0 never means "anyone" or "no limit": such a request is refused with
@@ -736,8 +745,9 @@ message UpdateMailboxRequest {
 // has its direct grants to read and draft there, and is ACTIVE in a fresh directory.
 // It reaches no other mailbox, and never a HUMAN one, sensitive or not.
 //
-// It stays until someone revokes it, also when the person who made it loses their
-// rights.
+// It stays until someone changes or revokes it, also when the person in authorized_by
+// loses their rights or is gone; authorized_by still names them. Whoever may manage
+// send authorizations of the mailbox now can change or revoke it.
 //
 // See: the assigned agent, while it may draft in the mailbox, sees its own ACTIVE
 // ones. A person needs what managing them needs. Others who may read the mailbox
@@ -750,24 +760,21 @@ enum AgentSendRecipientMode {
   AGENT_SEND_RECIPIENT_MODE_UNSPECIFIED = 0;
   // Anyone.
   AGENT_SEND_RECIPIENT_MODE_ANY = 1;
-  // Only the listed addresses and domains.
-  AGENT_SEND_RECIPIENT_MODE_RESTRICTED = 2;
+  // Only the listed addresses.
+  AGENT_SEND_RECIPIENT_MODE_ALLOWLIST = 2;
 }
 
-// AgentSendRecipientPolicy is who an agent may send to. With RESTRICTED every
+// AgentSendRecipientPolicy is who an agent may send to. With ALLOWLIST every
 // recipient of a message (To, Cc and Bcc, also in replies and forwards) must be in
-// one of the lists. If one isn't, nothing of the message is sent.
-//
-// Domains are compared without case, and what is before the "@" exactly.
+// allowed_addresses. If one isn't, nothing of the message is sent.
 message AgentSendRecipientPolicy {
   // Required.
   AgentSendRecipientMode mode = 1;
-  // Whole addresses, with the domain in lowercase ASCII. No wildcards. RESTRICTED
-  // needs an entry here or in allowed_domains; ANY with an entry in either is
-  // refused.
+  // Whole addresses in their canonical form (see "Requests"), compared exactly. No
+  // domains, wildcards or patterns. ALLOWLIST needs at least one; ANY with one is
+  // refused, and so is an address that is there twice, also in another case. Clients
+  // show the person who chooses the canonical form.
   repeated string allowed_addresses = 2;
-  // Lowercase ASCII. That domain exactly, without its subdomains. No wildcards.
-  repeated string allowed_domains = 3;
 }
 
 // AgentSendLimitMode says whether the authorization limits how much is sent.
@@ -785,6 +792,12 @@ enum AgentSendLimitMode {
 // limit, and one that is absent doesn't limit. UNLIMITED with a limit is refused. So
 // is a limit below 1: to stop an agent, revoke its authorization.
 //
+// What counts is the canonical set of recipients of the message (Submission): each
+// address once, whatever its case and however many headers it is in.
+//
+// A limit is checked without overflow: recipients fit when their number is at most the
+// limit minus what is used. A sum that int64 can't hold never fits.
+//
 // The hour and the day are those of UTC. Uplink reserves the recipients of a message
 // in the transaction that queues it, so parallel submissions can't overspend. They
 // stay counted, also after an update, unless nothing was sent
@@ -792,7 +805,7 @@ enum AgentSendLimitMode {
 message AgentSendLimitPolicy {
   // Required.
   AgentSendLimitMode mode = 1;
-  // Recipients (To, Cc and Bcc, each address once).
+  // Recipients.
   optional int64 hourly_recipient_limit = 2;
   optional int64 daily_recipient_limit = 3;
   optional int32 max_recipients_per_message = 4;
@@ -820,7 +833,7 @@ message AgentSendAuthorization {
   string sender_identity_id = 4;
   // Where replies may go. Never empty. Every Reply-To of a message must be this
   // address; a message without one counts as having the address of its sender.
-  // Compared like recipients.
+  // Canonical, like allowed_addresses.
   string reply_to_address = 5;
   // Always sent, like limits.
   AgentSendRecipientPolicy recipients = 6;
@@ -870,7 +883,8 @@ message CreateAgentSendAuthorizationRequest {
 //
 // A change is a new revision. Submissions that are bound to an earlier one and
 // didn't reach the provider yet aren't sent, just as after a revocation. The current
-// values change nothing.
+// values change nothing. To lift the limits, choose UNLIMITED; leaving them out is
+// refused.
 message UpdateAgentSendAuthorizationRequest {
   // Required, like all fields.
   int64 expected_revision = 1;

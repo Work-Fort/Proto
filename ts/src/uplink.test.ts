@@ -103,7 +103,13 @@ interface Vectors {
   domain_proofs: { id: string; outbound: boolean; inbound: boolean; body: JsonValue }[];
   domain_updates: Update[];
   mailbox_updates: (Update & { policy_admin: boolean; active_elsewhere: string[] })[];
-  send_choices: { id: string; valid: boolean; body: JsonValue }[];
+  /** `canonical` is only there where the request has another case. */
+  send_choices: {
+    id: string;
+    valid: boolean;
+    body: JsonValue;
+    canonical?: { reply_to_address: string; allowed_addresses: string[] };
+  }[];
   authorization: {
     capabilities: JsonValue;
     directory: JsonValue;
@@ -532,8 +538,18 @@ function mayChange(caller: proto.ActorRef, author?: proto.ActorRef) {
 /** Holds for every author who isn't known to be a user. */
 const needsApproval = (author?: proto.ActorRef) => author?.kind !== "user";
 
-const DOMAIN = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/;
-const ADDRESS = /^[^@\s*]+@[a-z0-9-]+(\.[a-z0-9-]+)+$/;
+/** One address in its canonical form. */
+const ADDRESS =
+  /^[a-z0-9!#$%&'+/=?^_`{|}~-]+(\.[a-z0-9!#$%&'+/=?^_`{|}~-]+)*@([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z0-9]([a-z0-9-]*[a-z0-9])?$/;
+
+/**
+ * An address in lowercase. It changes only A-Z: toLowerCase alone would turn some
+ * other letters into ASCII, such as the Kelvin sign into a k.
+ */
+const canonical = (address: string) => address.replace(/[A-Z]+/g, (s) => s.toLowerCase());
+
+/** The length of a key counts in bytes of UTF-8, not in UTF-16 units. */
+const keyValid = (key: string) => key !== "" && new TextEncoder().encode(key).length <= 255;
 
 type Choice = Pick<proto.CreateAgentSendAuthorizationRequest, "replyToAddress" | "recipients" | "limits">;
 
@@ -543,15 +559,14 @@ type Choice = Pick<proto.CreateAgentSendAuthorizationRequest, "replyToAddress" |
  */
 function choiceValid({ replyToAddress, recipients, limits }: Choice): boolean {
   if (!recipients || !limits || !ADDRESS.test(replyToAddress)) return false;
-  const { allowedAddresses, allowedDomains } = recipients;
-  const listed = allowedAddresses.length + allowedDomains.length > 0;
+  const { allowedAddresses } = recipients;
   const who =
     recipients.mode === AgentSendRecipientMode.ANY
-      ? !listed
-      : recipients.mode === AgentSendRecipientMode.RESTRICTED &&
-        listed &&
+      ? allowedAddresses.length === 0
+      : recipients.mode === AgentSendRecipientMode.ALLOWLIST &&
+        allowedAddresses.length > 0 &&
         allowedAddresses.every((a) => ADDRESS.test(a)) &&
-        allowedDomains.every((d) => DOMAIN.test(d));
+        new Set(allowedAddresses).size === allowedAddresses.length;
   const given = [limits.hourlyRecipientLimit, limits.dailyRecipientLimit, limits.maxRecipientsPerMessage].filter(
     (n) => n !== undefined,
   );
@@ -562,18 +577,37 @@ function choiceValid({ replyToAddress, recipients, limits }: Choice): boolean {
   return who && howMuch;
 }
 
+/** Puts the addresses of a request in the form that is stored. */
+function canonicalChoice<T extends Choice>(r: T): T {
+  r.replyToAddress = canonical(r.replyToAddress);
+  if (r.recipients) r.recipients.allowedAddresses = r.recipients.allowedAddresses.map(canonical);
+  return r;
+}
+
 describe("uplink send choices", () => {
-  it.each(vectors.send_choices)("$id", ({ body, valid }) => {
-    const r = fromJson(proto.CreateAgentSendAuthorizationRequestSchema, body);
+  it.each(vectors.send_choices)("$id", ({ body, valid, canonical: want }) => {
+    const written = fromJson(proto.CreateAgentSendAuthorizationRequestSchema, body);
+    const r = canonicalChoice(clone(proto.CreateAgentSendAuthorizationRequestSchema, written));
+    if (valid) {
+      expect(r.replyToAddress).toBe(want?.reply_to_address ?? written.replyToAddress);
+      expect(r.recipients?.allowedAddresses).toEqual(want?.allowed_addresses ?? written.recipients?.allowedAddresses);
+    }
     expect(r.agentId !== "" && r.senderIdentityId !== "" && choiceValid(r)).toBe(valid);
   });
 });
 
-/** The address in the form in which addresses are compared, and its domain. */
-function lowerDomain(address: string) {
-  const at = address.lastIndexOf("@") + 1;
-  const domain = address.slice(at).toLowerCase();
-  return { whole: address.slice(0, at) + domain, domain };
+/**
+ * The canonical set of recipients: To, Cc and Bcc, each address once and with the
+ * header where it is first.
+ */
+function recipientsOf(d: proto.Draft) {
+  const headers = new Map<string, proto.RecipientHeaderKind>();
+  [d.to, d.cc, d.bcc].forEach((list, i) => {
+    for (const address of list.map((a) => canonical(a.address))) {
+      if (!headers.has(address)) headers.set(address, i + 1);
+    }
+  });
+  return [...headers].map(([address, headerKind]) => ({ address, headerKind }));
 }
 
 interface Used {
@@ -585,16 +619,14 @@ const fits = (l: proto.AgentSendLimitPolicy, used: Used, n: number) =>
   (l.hourlyRecipientLimit === undefined || used.hourly + BigInt(n) <= l.hourlyRecipientLimit) &&
   (l.dailyRecipientLimit === undefined || used.daily + BigInt(n) <= l.dailyRecipientLimit);
 
-/** Whether an authorization covers the message, apart from what was sent before. */
-function covers(a: proto.AgentSendAuthorization, d: proto.Draft): boolean {
+/** Whether an authorization covers the message to these recipients, apart from what was sent before. */
+function covers(a: proto.AgentSendAuthorization, d: proto.Draft, recipients: { address: string }[]): boolean {
   if (!choiceValid(a)) return false;
   const replyTo = d.replyTo.length ? d.replyTo : [d.from!];
-  if (replyTo.some((r) => lowerDomain(r.address).whole !== a.replyToAddress)) return false;
-  const { mode, allowedAddresses, allowedDomains } = a.recipients!;
-  const recipients = [...d.to, ...d.cc, ...d.bcc].map((r) => lowerDomain(r.address));
+  if (replyTo.some((r) => canonical(r.address) !== a.replyToAddress)) return false;
+  const { mode, allowedAddresses } = a.recipients!;
   const allowed =
-    mode === AgentSendRecipientMode.ANY ||
-    recipients.every((r) => allowedAddresses.includes(r.whole) || allowedDomains.includes(r.domain));
+    mode === AgentSendRecipientMode.ANY || recipients.every((r) => allowedAddresses.includes(r.address));
   const most = a.limits!.maxRecipientsPerMessage ?? Infinity;
   return allowed && recipients.length <= most && fits(a.limits!, { hourly: 0n, daily: 0n }, recipients.length);
 }
@@ -648,10 +680,10 @@ class Drafts {
 
   private change(d: proto.Draft, step: Step) {
     const id = this.identities[d.senderIdentityId];
-    d.from = create(proto.EmailAddressSchema, { address: id.address, displayName: id.display_name });
+    d.from = create(proto.EmailAddressSchema, { address: canonical(id.address), displayName: id.display_name });
     d.replyTo = this.ownReplyTo;
     if (!d.replyTo.length && id.reply_to_address) {
-      d.replyTo = [create(proto.EmailAddressSchema, { address: id.reply_to_address })];
+      d.replyTo = [create(proto.EmailAddressSchema, { address: canonical(id.reply_to_address) })];
     }
     d.revision++;
     d.status = DraftStatus.EDITING;
@@ -710,6 +742,9 @@ class Drafts {
         const code = staleness(r.expectedRevision, d.revision);
         if (code) return code;
         const { senderIdentityId, to, cc, bcc, subject, bodyText, inReplyToDeliveryId } = r;
+        const addresses = [...r.replyTo, ...to, ...cc, ...bcc];
+        for (const a of addresses) a.address = canonical(a.address);
+        if (!addresses.every((a) => ADDRESS.test(a.address))) return "invalid_request";
         this.ownReplyTo = r.replyTo;
         this.change(Object.assign(d, { senderIdentityId, to, cc, bcc, subject, bodyText, inReplyToDeliveryId }), step);
         return;
@@ -776,7 +811,7 @@ class Drafts {
     const actor = read(proto.ActorRefSchema, c.actor);
     if (actor.kind !== "user" || !this.maySend(c)) return "permission_denied";
     if (!r.confirm) return "confirmation_required";
-    if (r.idempotencyKey === "" || r.idempotencyKey.length > 255) return "invalid_request";
+    if (!keyValid(r.idempotencyKey)) return "invalid_request";
     const key = JSON.stringify([step.caller, r.idempotencyKey]);
     const request = proto.toWireJsonString(proto.SubmitDraftRequestSchema, r);
     const earlier = this.runs.get(key);
@@ -787,6 +822,7 @@ class Drafts {
     if (r.expectedSnapshotHash !== d.snapshotHash) return "snapshot_conflict";
     const approval = needsApproval(d.author);
     if (approval && d.status !== DraftStatus.PENDING_REVIEW) return "state_conflict";
+    if (!recipientsOf(d).length) return "state_conflict";
     this.queue(step.caller, actor, d);
     if (approval) this.submission!.approvedBy = actor;
     this.runs.set(key, request);
@@ -798,15 +834,8 @@ class Drafts {
     d.status = DraftStatus.SUBMITTED;
     d.revision++;
     this.draft = d;
-    const recipients = [d.to, d.cc, d.bcc].flatMap((list, i) =>
-      list.map(({ address }) =>
-        create(proto.SubmissionRecipientOutcomeSchema, {
-          address,
-          headerKind: i + 1,
-          state: Recipient.QUEUED,
-          updatedAt: d.updatedAt,
-        }),
-      ),
+    const recipients = recipientsOf(d).map((r) =>
+      create(proto.SubmissionRecipientOutcomeSchema, { ...r, state: Recipient.QUEUED, updatedAt: d.updatedAt }),
     );
     this.submission = create(proto.UplinkSubmissionSchema, {
       id: "sub_1",
@@ -857,7 +886,7 @@ class Drafts {
     const now = this.draft.updatedAt;
     let a: proto.AgentSendAuthorization;
     if (step.op === "authorize") {
-      const r = read(proto.CreateAgentSendAuthorizationRequestSchema, step.request);
+      const r = canonicalChoice(read(proto.CreateAgentSendAuthorizationRequestSchema, step.request));
       const { agentId, senderIdentityId, replyToAddress, recipients, limits } = r;
       const m = this.mailbox!;
       const assigned = m.mailboxClass === MailboxClass.AGENT && agentId !== "" && agentId === m.assignedAgentId;
@@ -891,7 +920,7 @@ class Drafts {
         a.revision++;
         Object.assign(a, { state: AgentSendAuthorizationState.REVOKED, revokedBy: actor, revokedAt: now });
       } else {
-        const r = read(proto.UpdateAgentSendAuthorizationRequestSchema, step.request);
+        const r = canonicalChoice(read(proto.UpdateAgentSendAuthorizationRequestSchema, step.request));
         if (!choiceValid(r)) return "invalid_request";
         const code = staleness(r.expectedRevision, a.revision);
         if (code) return code;
@@ -915,7 +944,7 @@ class Drafts {
     if (!this.agentMaySend(c, d)) return "permission_denied";
     if (r.expectedRevision < 1n || r.expectedSnapshotHash === "") return "invalid_request";
     if (r.authorizationId === "" || r.expectedAuthorizationRevision < 1n) return "invalid_request";
-    if (r.idempotencyKey === "" || r.idempotencyKey.length > 255) return "invalid_request";
+    if (!keyValid(r.idempotencyKey)) return "invalid_request";
     const key = JSON.stringify([step.caller, r.idempotencyKey]);
     const request = proto.toWireJsonString(proto.SubmitAuthorizedDraftRequestSchema, r);
     const earlier = this.runs.get(key);
@@ -924,6 +953,8 @@ class Drafts {
     const code = staleness(r.expectedRevision, d.revision);
     if (code) return code;
     if (r.expectedSnapshotHash !== d.snapshotHash) return "snapshot_conflict";
+    const recipients = recipientsOf(d);
+    if (!recipients.length) return "state_conflict";
     const a = this.authorizations.get(r.authorizationId);
     if (
       a?.state !== AgentSendAuthorizationState.ACTIVE ||
@@ -934,8 +965,8 @@ class Drafts {
       return "authorization_required";
     }
     if (a.revision !== r.expectedAuthorizationRevision) return "authorization_conflict";
-    if (!covers(a, d)) return "outside_authorization";
-    const n = d.to.length + d.cc.length + d.bcc.length;
+    if (!covers(a, d, recipients)) return "outside_authorization";
+    const n = recipients.length;
     if (!fits(a.limits!, this.usedBy(a.id), n)) return "quota_exhausted";
     this.reserve(a.id, n);
     this.queue(step.caller, actor, d);

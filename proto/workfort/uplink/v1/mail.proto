@@ -325,6 +325,13 @@ message UpdateDeliveryRequest {
 // the draft needs review and approval. The one exception is an agent that sends its
 // own draft under an AgentSendAuthorization (admin.proto).
 //
+// Addresses
+// ---------
+// A draft may have any case in reply_to, to, cc and bcc when it is written; its
+// answers, the snapshot and the message have the canonical form (admin.proto,
+// "Requests"). The lists stay as they were written, also when an address is there
+// twice. A submission counts each address once (Submission).
+//
 // Snapshot
 // --------
 // Uplink works out snapshot_hash with each answer. It covers everything that
@@ -521,7 +528,8 @@ message RequestDraftReviewRequest {
 //   5. expected_revision (revision_conflict), then expected_snapshot_hash
 //      (snapshot_conflict), then the review, unless a user created the
 //      draft (state_conflict).
-//   6. Sender verified and enabled, limits and allowed recipients.
+//   6. At least one recipient (state_conflict), sender verified and enabled, limits
+//      and allowed recipients.
 // Then, in one transaction, the draft becomes SUBMITTED, its recipients are
 // reserved in the quotas, and one outbox entry is made: all or nothing. A refused
 // call doesn't use the key up.
@@ -532,7 +540,7 @@ message SubmitDraftRequest {
   string expected_snapshot_hash = 2;
   // Required to be true: the client says that its user chose to send exactly this.
   bool confirm = 3;
-  // Required. 1 to 255 bytes. Belongs to the caller and the draft.
+  // Required. 1 to 255 bytes of UTF-8. Belongs to the caller and the draft.
   string idempotency_key = 4;
 }
 
@@ -547,14 +555,14 @@ message SubmitDraftRequest {
 //
 // The first check that fails decides the answer:
 //   1. The caller's rights now, also for a repeat: not_found or permission_denied.
-//   2. A required field is missing: invalid_request.
+//   2. A required field is missing, or the key is too long: invalid_request.
 //   3. The caller has used the key for this draft: with the same request the
 //      recorded submission as it is now, also when the authorization was revoked
 //      since; with another request idempotency_conflict.
 //   4. The draft is SUBMITTED, or PENDING_REVIEW and so waiting for a person:
 //      state_conflict.
 //   5. expected_revision (revision_conflict), then expected_snapshot_hash
-//      (snapshot_conflict).
+//      (snapshot_conflict), then at least one recipient (state_conflict).
 //   6. The authorization is ACTIVE, and for this agent, this mailbox and the draft's
 //      sender_identity_id. If not, or if there is none: authorization_required, the
 //      same answer for all of them. Then expected_authorization_revision:
@@ -576,12 +584,17 @@ message SubmitAuthorizedDraftRequest {
   string authorization_id = 3;
   // The revision of the authorization that the agent has read.
   int64 expected_authorization_revision = 4;
-  // 1 to 255 bytes. Belongs to the caller and the draft.
+  // 1 to 255 bytes of UTF-8. Belongs to the caller and the draft.
   string idempotency_key = 5;
 }
 
 // ---------------------------------------------------------------------------
 // Submissions.
+//
+// The recipients of a submission are one canonical set: the canonical addresses of To,
+// then Cc, then Bcc, each once and with the header where it is first. This one set is
+// what allowed recipients and all limits are checked with, what is reserved and
+// released, and what recipient_count and the outcomes have. It is never empty.
 //
 // Dispatch checks everything again: the rights of submitted_by and approved_by,
 // the sender, suppressions and limits. When a right is gone before the provider
@@ -593,8 +606,8 @@ message SubmitAuthorizedDraftRequest {
 // submission is bound to. If it was revoked or changed while everything was queued,
 // nothing is sent: REVOKED_BEFORE_DISPATCH, with every recipient FAILED_PERMANENT
 // and AUTHORIZATION_REVOKED. Recipients that the provider took before stay as they
-// are; the others get the same state and reason. If a right of the agent is gone
-// the reason is POLICY_REVOKED. While Hive's directory is stale nothing is known of the
+// are; the others get the same state and reason. If a right of the agent is gone, the
+// reason is POLICY_REVOKED. While Hive's directory is stale nothing is known of the
 // agent, so the submission waits in QUEUED. It is never turned into one that waits
 // for approval; the agent makes a new draft.
 //
@@ -683,7 +696,9 @@ enum SubmissionRecipientState {
 // changes nothing. Late or repeated events never undo a final state or turn
 // DELIVERED back into ACCEPTED or DEFERRED.
 message SubmissionRecipientOutcome {
+  // Canonical.
   string address = 1;
+  // The first header that has it.
   RecipientHeaderKind header_kind = 2;
   SubmissionRecipientState state = 3;
   SubmissionFailureReason failure_reason = 4;
@@ -714,9 +729,9 @@ message Submission {
   workfort.common.v1.ActorRef approved_by = 6;
   // Of the draft, as it was submitted.
   string snapshot_hash = 7;
-  // Number of recipients: To, Cc and Bcc, each address once.
+  // Number of recipients, each address once. At least 1.
   int32 recipient_count = 8;
-  // All of them, one entry each.
+  // All of them, one entry each: To, then Cc, then Bcc.
   repeated SubmissionRecipientOutcome recipients = 9;
   SubmissionState state = 10;
   SubmissionFailureReason failure_reason = 11;
@@ -728,8 +743,8 @@ message Submission {
   google.protobuf.Timestamp created_at = 15;
   google.protobuf.Timestamp updated_at = 16;
   // Only when an agent sent its own draft: submitted_by is that agent. Never
-  // together with approved_by. Readers never show it as an approval. When the draft wasn't a
-  // user's and both are absent, how it was allowed is unknown.
+  // together with approved_by. Readers never show it as an approval. When the draft
+  // wasn't a user's and both are absent, how it was allowed is unknown.
   AgentSendProvenance agent_authorization = 17;
 }
 

@@ -2799,7 +2799,8 @@ func (x *RequestDraftReviewRequest) GetExpectedSnapshotHash() string {
 //  5. expected_revision (revision_conflict), then expected_snapshot_hash
 //     (snapshot_conflict), then the review, unless a user created the
 //     draft (state_conflict).
-//  6. Sender verified and enabled, limits and allowed recipients.
+//  6. At least one recipient (state_conflict), sender verified and enabled, limits
+//     and allowed recipients.
 //
 // Then, in one transaction, the draft becomes SUBMITTED, its recipients are
 // reserved in the quotas, and one outbox entry is made: all or nothing. A refused
@@ -2812,7 +2813,7 @@ type SubmitDraftRequest struct {
 	ExpectedSnapshotHash string `protobuf:"bytes,2,opt,name=expected_snapshot_hash,json=expectedSnapshotHash,proto3" json:"expected_snapshot_hash,omitempty"`
 	// Required to be true: the client says that its user chose to send exactly this.
 	Confirm bool `protobuf:"varint,3,opt,name=confirm,proto3" json:"confirm,omitempty"`
-	// Required. 1 to 255 bytes. Belongs to the caller and the draft.
+	// Required. 1 to 255 bytes of UTF-8. Belongs to the caller and the draft.
 	IdempotencyKey string `protobuf:"bytes,4,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
@@ -2887,14 +2888,14 @@ func (x *SubmitDraftRequest) GetIdempotencyKey() string {
 //
 // The first check that fails decides the answer:
 //  1. The caller's rights now, also for a repeat: not_found or permission_denied.
-//  2. A required field is missing: invalid_request.
+//  2. A required field is missing, or the key is too long: invalid_request.
 //  3. The caller has used the key for this draft: with the same request the
 //     recorded submission as it is now, also when the authorization was revoked
 //     since; with another request idempotency_conflict.
 //  4. The draft is SUBMITTED, or PENDING_REVIEW and so waiting for a person:
 //     state_conflict.
 //  5. expected_revision (revision_conflict), then expected_snapshot_hash
-//     (snapshot_conflict).
+//     (snapshot_conflict), then at least one recipient (state_conflict).
 //  6. The authorization is ACTIVE, and for this agent, this mailbox and the draft's
 //     sender_identity_id. If not, or if there is none: authorization_required, the
 //     same answer for all of them. Then expected_authorization_revision:
@@ -2918,7 +2919,7 @@ type SubmitAuthorizedDraftRequest struct {
 	AuthorizationId      string `protobuf:"bytes,3,opt,name=authorization_id,json=authorizationId,proto3" json:"authorization_id,omitempty"`
 	// The revision of the authorization that the agent has read.
 	ExpectedAuthorizationRevision int64 `protobuf:"varint,4,opt,name=expected_authorization_revision,json=expectedAuthorizationRevision,proto3" json:"expected_authorization_revision,omitempty"`
-	// 1 to 255 bytes. Belongs to the caller and the draft.
+	// 1 to 255 bytes of UTF-8. Belongs to the caller and the draft.
 	IdempotencyKey string `protobuf:"bytes,5,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
@@ -2994,8 +2995,10 @@ func (x *SubmitAuthorizedDraftRequest) GetIdempotencyKey() string {
 // changes nothing. Late or repeated events never undo a final state or turn
 // DELIVERED back into ACCEPTED or DEFERRED.
 type SubmissionRecipientOutcome struct {
-	state         protoimpl.MessageState   `protogen:"open.v1"`
-	Address       string                   `protobuf:"bytes,1,opt,name=address,proto3" json:"address,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Canonical.
+	Address string `protobuf:"bytes,1,opt,name=address,proto3" json:"address,omitempty"`
+	// The first header that has it.
 	HeaderKind    RecipientHeaderKind      `protobuf:"varint,2,opt,name=header_kind,json=headerKind,proto3,enum=workfort.uplink.v1.RecipientHeaderKind" json:"header_kind,omitempty"`
 	State         SubmissionRecipientState `protobuf:"varint,3,opt,name=state,proto3,enum=workfort.uplink.v1.SubmissionRecipientState" json:"state,omitempty"`
 	FailureReason SubmissionFailureReason  `protobuf:"varint,4,opt,name=failure_reason,json=failureReason,proto3,enum=workfort.uplink.v1.SubmissionFailureReason" json:"failure_reason,omitempty"`
@@ -3148,9 +3151,9 @@ type Submission struct {
 	ApprovedBy *v1.ActorRef `protobuf:"bytes,6,opt,name=approved_by,json=approvedBy,proto3" json:"approved_by,omitempty"`
 	// Of the draft, as it was submitted.
 	SnapshotHash string `protobuf:"bytes,7,opt,name=snapshot_hash,json=snapshotHash,proto3" json:"snapshot_hash,omitempty"`
-	// Number of recipients: To, Cc and Bcc, each address once.
+	// Number of recipients, each address once. At least 1.
 	RecipientCount int32 `protobuf:"varint,8,opt,name=recipient_count,json=recipientCount,proto3" json:"recipient_count,omitempty"`
-	// All of them, one entry each.
+	// All of them, one entry each: To, then Cc, then Bcc.
 	Recipients    []*SubmissionRecipientOutcome `protobuf:"bytes,9,rep,name=recipients,proto3" json:"recipients,omitempty"`
 	State         SubmissionState               `protobuf:"varint,10,opt,name=state,proto3,enum=workfort.uplink.v1.SubmissionState" json:"state,omitempty"`
 	FailureReason SubmissionFailureReason       `protobuf:"varint,11,opt,name=failure_reason,json=failureReason,proto3,enum=workfort.uplink.v1.SubmissionFailureReason" json:"failure_reason,omitempty"`
@@ -3162,8 +3165,8 @@ type Submission struct {
 	CreatedAt  *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	UpdatedAt  *timestamppb.Timestamp `protobuf:"bytes,16,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	// Only when an agent sent its own draft: submitted_by is that agent. Never
-	// together with approved_by. Readers never show it as an approval. When the draft wasn't a
-	// user's and both are absent, how it was allowed is unknown.
+	// together with approved_by. Readers never show it as an approval. When the draft
+	// wasn't a user's and both are absent, how it was allowed is unknown.
 	AgentAuthorization *AgentSendProvenance `protobuf:"bytes,17,opt,name=agent_authorization,json=agentAuthorization,proto3" json:"agent_authorization,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache

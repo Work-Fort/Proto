@@ -122,6 +122,11 @@ type uplinkVectors struct {
 		ID    string          `json:"id"`
 		Valid bool            `json:"valid"`
 		Body  json.RawMessage `json:"body"`
+		// Only where the request has another case.
+		Canonical *struct {
+			ReplyToAddress   string   `json:"reply_to_address"`
+			AllowedAddresses []string `json:"allowed_addresses"`
+		} `json:"canonical"`
 	} `json:"send_choices"`
 	Authorization struct {
 		Capabilities json.RawMessage   `json:"capabilities"`
@@ -859,10 +864,10 @@ func withoutIDs(refs []*uplinkv1.AttachmentRef) []*uplinkv1.AttachmentRef {
 // resolve fills in what the draft takes from its sender identity.
 func (s *uplinkDrafts) resolve(d *uplinkv1.Draft) {
 	id := s.identities[d.SenderIdentityId]
-	d.From = &uplinkv1.EmailAddress{Address: id.Address, DisplayName: id.DisplayName}
+	d.From = &uplinkv1.EmailAddress{Address: uplinkCanonical(id.Address), DisplayName: id.DisplayName}
 	d.ReplyTo = s.ownReplyTo
 	if len(d.ReplyTo) == 0 && id.ReplyToAddress != "" {
-		d.ReplyTo = []*uplinkv1.EmailAddress{{Address: id.ReplyToAddress}}
+		d.ReplyTo = []*uplinkv1.EmailAddress{{Address: uplinkCanonical(id.ReplyToAddress)}}
 	}
 }
 
@@ -964,6 +969,11 @@ func (s *uplinkDrafts) run(step uplinkStep) string {
 		r := readAccess[*uplinkv1.UpdateDraftRequest](s.t, step.Request)
 		if code := uplinkRevision(r.ExpectedRevision, d.Revision); code != "" {
 			return code
+		}
+		for _, a := range slices.Concat(r.ReplyTo, r.To, r.Cc, r.Bcc) {
+			if a.Address = uplinkCanonical(a.Address); !uplinkAddress(a.Address) {
+				return "invalid_request"
+			}
 		}
 		s.ownReplyTo = r.ReplyTo
 		d.SenderIdentityId, d.To, d.Cc, d.Bcc = r.SenderIdentityId, r.To, r.Cc, r.Bcc
@@ -1082,6 +1092,9 @@ func (s *uplinkDrafts) submit(step uplinkStep, c uplinkCaller, d *uplinkv1.Draft
 	if approval && d.Status != uplinkv1.DraftStatus_DRAFT_STATUS_PENDING_REVIEW {
 		return "state_conflict"
 	}
+	if len(uplinkRecipients(d)) == 0 {
+		return "state_conflict"
+	}
 	s.queue(step.Caller, d)
 	if approval {
 		s.submission.ApprovedBy = actor
@@ -1100,16 +1113,28 @@ func (s *uplinkDrafts) queue(caller string, d *uplinkv1.Draft) {
 		SnapshotHash: d.SnapshotHash, State: uplinkv1.SubmissionState_SUBMISSION_STATE_QUEUED, Revision: 1,
 		CreatedAt: d.CreatedAt, UpdatedAt: d.UpdatedAt,
 	}
-	for kind, list := range [][]*uplinkv1.EmailAddress{d.To, d.Cc, d.Bcc} {
-		for _, a := range list {
-			s.submission.Recipients = append(s.submission.Recipients, &uplinkv1.SubmissionRecipientOutcome{
-				Address: a.Address, HeaderKind: uplinkv1.RecipientHeaderKind(kind + 1),
-				State: uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_QUEUED, UpdatedAt: d.UpdatedAt,
-			})
-		}
+	for _, r := range uplinkRecipients(d) {
+		r.State, r.UpdatedAt = uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_QUEUED, d.UpdatedAt
+		s.submission.Recipients = append(s.submission.Recipients, r)
 	}
 	s.submission.RecipientCount = int32(len(s.submission.Recipients))
 	s.submitter = caller
+}
+
+// uplinkRecipients is the canonical set of recipients: To, Cc and Bcc, each address
+// once and with the header where it is first.
+func uplinkRecipients(d *uplinkv1.Draft) (out []*uplinkv1.SubmissionRecipientOutcome) {
+	seen := map[string]bool{}
+	for kind, list := range [][]*uplinkv1.EmailAddress{d.To, d.Cc, d.Bcc} {
+		for _, a := range list {
+			address := uplinkCanonical(a.Address)
+			if !seen[address] {
+				seen[address] = true
+				out = append(out, &uplinkv1.SubmissionRecipientOutcome{Address: address, HeaderKind: uplinkv1.RecipientHeaderKind(kind + 1)})
+			}
+		}
+	}
+	return out
 }
 
 func (s *uplinkDrafts) dispatch(directoryStale bool) {
@@ -1173,26 +1198,58 @@ func uplinkActive(a *uplinkv1.AgentSendAuthorization) bool {
 	return a.GetState() == uplinkv1.AgentSendAuthorizationState_AGENT_SEND_AUTHORIZATION_STATE_ACTIVE
 }
 
+// uplinkCanonical is an address in lowercase. It changes only A-Z: strings.ToLower
+// would turn some other letters into ASCII, such as the Kelvin sign into a k.
+func uplinkCanonical(address string) string {
+	return strings.Map(func(r rune) rune {
+		if 'A' <= r && r <= 'Z' {
+			r += 'a' - 'A'
+		}
+		return r
+	}, address)
+}
+
 var (
-	uplinkDomain  = regexp.MustCompile(`^[a-z0-9-]+(\.[a-z0-9-]+)+$`)
-	uplinkAddress = regexp.MustCompile(`^[^@\s*]+@[a-z0-9-]+(\.[a-z0-9-]+)+$`)
+	uplinkLocalPart = regexp.MustCompile("^[a-z0-9!#$%&'+/=?^_`{|}~-]+(\\.[a-z0-9!#$%&'+/=?^_`{|}~-]+)*$")
+	uplinkDomain    = regexp.MustCompile(`^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z0-9]([a-z0-9-]*[a-z0-9])?$`)
 )
 
-func uplinkAll(list []string, rule *regexp.Regexp) bool {
-	return !slices.ContainsFunc(list, func(s string) bool { return !rule.MatchString(s) })
+// uplinkAddress reports whether it is one address in its canonical form.
+func uplinkAddress(s string) bool {
+	local, domain, _ := strings.Cut(s, "@")
+	return uplinkLocalPart.MatchString(local) && uplinkDomain.MatchString(domain)
+}
+
+// uplinkAllowlist reports whether it has canonical addresses only, each once.
+func uplinkAllowlist(list []string) bool {
+	seen := map[string]bool{}
+	for _, s := range list {
+		if !uplinkAddress(s) || seen[s] {
+			return false
+		}
+		seen[s] = true
+	}
+	return len(list) > 0
+}
+
+// uplinkCanonicalChoice puts the addresses of a request in the form that is stored.
+func uplinkCanonicalChoice(replyTo *string, p *uplinkv1.AgentSendRecipientPolicy) {
+	*replyTo = uplinkCanonical(*replyTo)
+	for i, a := range p.GetAllowedAddresses() {
+		p.AllowedAddresses[i] = uplinkCanonical(a)
+	}
 }
 
 // uplinkChoiceValid reports whether a person said in full who may get mail and how
 // much may be sent. Nothing that is missing, empty or 0 is a choice.
 func uplinkChoiceValid(replyTo string, p *uplinkv1.AgentSendRecipientPolicy, l *uplinkv1.AgentSendLimitPolicy) bool {
-	listed := len(p.GetAllowedAddresses())+len(p.GetAllowedDomains()) > 0
 	switch p.GetMode() {
 	case uplinkv1.AgentSendRecipientMode_AGENT_SEND_RECIPIENT_MODE_ANY:
-		if listed {
+		if len(p.AllowedAddresses) > 0 {
 			return false
 		}
-	case uplinkv1.AgentSendRecipientMode_AGENT_SEND_RECIPIENT_MODE_RESTRICTED:
-		if !listed || !uplinkAll(p.AllowedAddresses, uplinkAddress) || !uplinkAll(p.AllowedDomains, uplinkDomain) {
+	case uplinkv1.AgentSendRecipientMode_AGENT_SEND_RECIPIENT_MODE_ALLOWLIST:
+		if !uplinkAllowlist(p.AllowedAddresses) {
 			return false
 		}
 	default:
@@ -1213,7 +1270,7 @@ func uplinkChoiceValid(replyTo string, p *uplinkv1.AgentSendRecipientPolicy, l *
 	default:
 		return false
 	}
-	return uplinkAddress.MatchString(replyTo)
+	return uplinkAddress(replyTo)
 }
 
 func TestUplinkSendChoices(t *testing.T) {
@@ -1221,7 +1278,17 @@ func TestUplinkSendChoices(t *testing.T) {
 		r := &uplinkv1.CreateAgentSendAuthorizationRequest{}
 		if err := protojson.Unmarshal(v.Body, r); err != nil {
 			t.Errorf("%s: %v", v.ID, err)
-		} else if got := r.AgentId != "" && r.SenderIdentityId != "" && uplinkChoiceValid(r.ReplyToAddress, r.Recipients, r.Limits); got != v.Valid {
+			continue
+		}
+		written := proto.CloneOf(r)
+		uplinkCanonicalChoice(&r.ReplyToAddress, r.Recipients)
+		if v.Canonical != nil {
+			written.ReplyToAddress, written.Recipients.AllowedAddresses = v.Canonical.ReplyToAddress, v.Canonical.AllowedAddresses
+		}
+		if v.Valid {
+			uplinkEqual(t, v.ID, r, written)
+		}
+		if got := r.AgentId != "" && r.SenderIdentityId != "" && uplinkChoiceValid(r.ReplyToAddress, r.Recipients, r.Limits); got != v.Valid {
 			t.Errorf("%s: valid %v", v.ID, got)
 		}
 	}
@@ -1243,6 +1310,7 @@ func (s *uplinkDrafts) authorize(step uplinkStep, c uplinkCaller) string {
 	now := s.draft.UpdatedAt
 	if step.Op == "authorize" {
 		r := readAccess[*uplinkv1.CreateAgentSendAuthorizationRequest](s.t, step.Request)
+		uplinkCanonicalChoice(&r.ReplyToAddress, r.Recipients)
 		if _, known := s.identities[r.SenderIdentityId]; !known || !uplinkChoiceValid(r.ReplyToAddress, r.Recipients, r.Limits) ||
 			s.mailbox.MailboxClass != uplinkv1.MailboxClass_MAILBOX_CLASS_AGENT || r.AgentId == "" || r.AgentId != s.mailbox.AssignedAgentId {
 			return "invalid_request"
@@ -1277,6 +1345,7 @@ func (s *uplinkDrafts) authorize(step uplinkStep, c uplinkCaller) string {
 		a.RevokedBy, a.RevokedAt = actor, now
 	} else {
 		r := readAccess[*uplinkv1.UpdateAgentSendAuthorizationRequest](s.t, step.Request)
+		uplinkCanonicalChoice(&r.ReplyToAddress, r.Recipients)
 		if !uplinkChoiceValid(r.ReplyToAddress, r.Recipients, r.Limits) {
 			return "invalid_request"
 		}
@@ -1297,16 +1366,9 @@ func (s *uplinkDrafts) authorize(step uplinkStep, c uplinkCaller) string {
 	return ""
 }
 
-// uplinkLowerDomain is the address in the form in which addresses are compared.
-func uplinkLowerDomain(address string) (whole, domain string) {
-	at := strings.LastIndex(address, "@") + 1
-	domain = strings.ToLower(address[at:])
-	return address[:at] + domain, domain
-}
-
-// uplinkCovers reports whether an authorization covers the message, apart from what
-// was sent before. One that isn't a full choice covers nothing.
-func uplinkCovers(a *uplinkv1.AgentSendAuthorization, d *uplinkv1.Draft) bool {
+// uplinkCovers reports whether an authorization covers the message to these recipients,
+// apart from what was sent before. One that isn't a full choice covers nothing.
+func uplinkCovers(a *uplinkv1.AgentSendAuthorization, d *uplinkv1.Draft, recipients []*uplinkv1.SubmissionRecipientOutcome) bool {
 	if !uplinkChoiceValid(a.ReplyToAddress, a.Recipients, a.Limits) {
 		return false
 	}
@@ -1315,15 +1377,13 @@ func uplinkCovers(a *uplinkv1.AgentSendAuthorization, d *uplinkv1.Draft) bool {
 		replyTo = []*uplinkv1.EmailAddress{d.From}
 	}
 	for _, r := range replyTo {
-		if whole, _ := uplinkLowerDomain(r.Address); whole != a.ReplyToAddress {
+		if uplinkCanonical(r.Address) != a.ReplyToAddress {
 			return false
 		}
 	}
-	recipients := slices.Concat(d.To, d.Cc, d.Bcc)
-	if a.Recipients.Mode == uplinkv1.AgentSendRecipientMode_AGENT_SEND_RECIPIENT_MODE_RESTRICTED {
+	if a.Recipients.Mode == uplinkv1.AgentSendRecipientMode_AGENT_SEND_RECIPIENT_MODE_ALLOWLIST {
 		for _, r := range recipients {
-			whole, domain := uplinkLowerDomain(r.Address)
-			if !slices.Contains(a.Recipients.AllowedAddresses, whole) && !slices.Contains(a.Recipients.AllowedDomains, domain) {
+			if !slices.Contains(a.Recipients.AllowedAddresses, r.Address) {
 				return false
 			}
 		}
@@ -1333,8 +1393,13 @@ func uplinkCovers(a *uplinkv1.AgentSendAuthorization, d *uplinkv1.Draft) bool {
 }
 
 func uplinkFits(l *uplinkv1.AgentSendLimitPolicy, used uplinkUsed, n int64) bool {
-	return (l.HourlyRecipientLimit == nil || used.Hourly+n <= *l.HourlyRecipientLimit) &&
-		(l.DailyRecipientLimit == nil || used.Daily+n <= *l.DailyRecipientLimit)
+	return uplinkHasRoom(l.HourlyRecipientLimit, used.Hourly, n) && uplinkHasRoom(l.DailyRecipientLimit, used.Daily, n)
+}
+
+// uplinkHasRoom reports whether n more fit. used+n could wrap around, so it subtracts:
+// used is never negative and a limit is at least 1.
+func uplinkHasRoom(limit *int64, used, n int64) bool {
+	return limit == nil || n <= *limit-used
 }
 
 func (s *uplinkDrafts) submitAuthorized(step uplinkStep, d *uplinkv1.Draft) string {
@@ -1363,6 +1428,10 @@ func (s *uplinkDrafts) submitAuthorized(step uplinkStep, d *uplinkv1.Draft) stri
 	if r.ExpectedSnapshotHash != d.SnapshotHash {
 		return "snapshot_conflict"
 	}
+	recipients := uplinkRecipients(d)
+	if len(recipients) == 0 {
+		return "state_conflict"
+	}
 	a := s.authorizations[r.AuthorizationId]
 	if !uplinkActive(a) || a.AgentId != actor.Id || a.MailboxId != d.MailboxId || a.SenderIdentityId != d.SenderIdentityId {
 		return "authorization_required"
@@ -1370,10 +1439,10 @@ func (s *uplinkDrafts) submitAuthorized(step uplinkStep, d *uplinkv1.Draft) stri
 	if a.Revision != r.ExpectedAuthorizationRevision {
 		return "authorization_conflict"
 	}
-	if !uplinkCovers(a, d) {
+	if !uplinkCovers(a, d, recipients) {
 		return "outside_authorization"
 	}
-	n := int64(len(d.To) + len(d.Cc) + len(d.Bcc))
+	n := int64(len(recipients))
 	if !uplinkFits(a.Limits, s.used[a.Id], n) {
 		return "quota_exhausted"
 	}

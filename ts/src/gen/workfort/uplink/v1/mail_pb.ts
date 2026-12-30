@@ -1249,7 +1249,8 @@ export const RequestDraftReviewRequestSchema: GenMessage<RequestDraftReviewReque
  *   5. expected_revision (revision_conflict), then expected_snapshot_hash
  *      (snapshot_conflict), then the review, unless a user created the
  *      draft (state_conflict).
- *   6. Sender verified and enabled, limits and allowed recipients.
+ *   6. At least one recipient (state_conflict), sender verified and enabled, limits
+ *      and allowed recipients.
  * Then, in one transaction, the draft becomes SUBMITTED, its recipients are
  * reserved in the quotas, and one outbox entry is made: all or nothing. A refused
  * call doesn't use the key up.
@@ -1279,7 +1280,7 @@ export type SubmitDraftRequest = Message<"workfort.uplink.v1.SubmitDraftRequest"
   confirm: boolean;
 
   /**
-   * Required. 1 to 255 bytes. Belongs to the caller and the draft.
+   * Required. 1 to 255 bytes of UTF-8. Belongs to the caller and the draft.
    *
    * @generated from field: string idempotency_key = 4;
    */
@@ -1305,14 +1306,14 @@ export const SubmitDraftRequestSchema: GenMessage<SubmitDraftRequest> = /*@__PUR
  *
  * The first check that fails decides the answer:
  *   1. The caller's rights now, also for a repeat: not_found or permission_denied.
- *   2. A required field is missing: invalid_request.
+ *   2. A required field is missing, or the key is too long: invalid_request.
  *   3. The caller has used the key for this draft: with the same request the
  *      recorded submission as it is now, also when the authorization was revoked
  *      since; with another request idempotency_conflict.
  *   4. The draft is SUBMITTED, or PENDING_REVIEW and so waiting for a person:
  *      state_conflict.
  *   5. expected_revision (revision_conflict), then expected_snapshot_hash
- *      (snapshot_conflict).
+ *      (snapshot_conflict), then at least one recipient (state_conflict).
  *   6. The authorization is ACTIVE, and for this agent, this mailbox and the draft's
  *      sender_identity_id. If not, or if there is none: authorization_required, the
  *      same answer for all of them. Then expected_authorization_revision:
@@ -1356,7 +1357,7 @@ export type SubmitAuthorizedDraftRequest = Message<"workfort.uplink.v1.SubmitAut
   expectedAuthorizationRevision: bigint;
 
   /**
-   * 1 to 255 bytes. Belongs to the caller and the draft.
+   * 1 to 255 bytes of UTF-8. Belongs to the caller and the draft.
    *
    * @generated from field: string idempotency_key = 5;
    */
@@ -1380,11 +1381,15 @@ export const SubmitAuthorizedDraftRequestSchema: GenMessage<SubmitAuthorizedDraf
  */
 export type SubmissionRecipientOutcome = Message<"workfort.uplink.v1.SubmissionRecipientOutcome"> & {
   /**
+   * Canonical.
+   *
    * @generated from field: string address = 1;
    */
   address: string;
 
   /**
+   * The first header that has it.
+   *
    * @generated from field: workfort.uplink.v1.RecipientHeaderKind header_kind = 2;
    */
   headerKind: RecipientHeaderKind;
@@ -1495,14 +1500,14 @@ export type Submission = Message<"workfort.uplink.v1.Submission"> & {
   snapshotHash: string;
 
   /**
-   * Number of recipients: To, Cc and Bcc, each address once.
+   * Number of recipients, each address once. At least 1.
    *
    * @generated from field: int32 recipient_count = 8;
    */
   recipientCount: number;
 
   /**
-   * All of them, one entry each.
+   * All of them, one entry each: To, then Cc, then Bcc.
    *
    * @generated from field: repeated workfort.uplink.v1.SubmissionRecipientOutcome recipients = 9;
    */
@@ -1549,8 +1554,8 @@ export type Submission = Message<"workfort.uplink.v1.Submission"> & {
 
   /**
    * Only when an agent sent its own draft: submitted_by is that agent. Never
-   * together with approved_by. Readers never show it as an approval. When the draft wasn't a
-   * user's and both are absent, how it was allowed is unknown.
+   * together with approved_by. Readers never show it as an approval. When the draft
+   * wasn't a user's and both are absent, how it was allowed is unknown.
    *
    * @generated from field: workfort.uplink.v1.AgentSendProvenance agent_authorization = 17;
    */

@@ -379,8 +379,8 @@ const (
 	AgentSendRecipientMode_AGENT_SEND_RECIPIENT_MODE_UNSPECIFIED AgentSendRecipientMode = 0
 	// Anyone.
 	AgentSendRecipientMode_AGENT_SEND_RECIPIENT_MODE_ANY AgentSendRecipientMode = 1
-	// Only the listed addresses and domains.
-	AgentSendRecipientMode_AGENT_SEND_RECIPIENT_MODE_RESTRICTED AgentSendRecipientMode = 2
+	// Only the listed addresses.
+	AgentSendRecipientMode_AGENT_SEND_RECIPIENT_MODE_ALLOWLIST AgentSendRecipientMode = 2
 )
 
 // Enum value maps for AgentSendRecipientMode.
@@ -388,12 +388,12 @@ var (
 	AgentSendRecipientMode_name = map[int32]string{
 		0: "AGENT_SEND_RECIPIENT_MODE_UNSPECIFIED",
 		1: "AGENT_SEND_RECIPIENT_MODE_ANY",
-		2: "AGENT_SEND_RECIPIENT_MODE_RESTRICTED",
+		2: "AGENT_SEND_RECIPIENT_MODE_ALLOWLIST",
 	}
 	AgentSendRecipientMode_value = map[string]int32{
 		"AGENT_SEND_RECIPIENT_MODE_UNSPECIFIED": 0,
 		"AGENT_SEND_RECIPIENT_MODE_ANY":         1,
-		"AGENT_SEND_RECIPIENT_MODE_RESTRICTED":  2,
+		"AGENT_SEND_RECIPIENT_MODE_ALLOWLIST":   2,
 	}
 )
 
@@ -3345,23 +3345,20 @@ func (x *UpdateMailboxRequest) GetOutboundLimits() *OutboundLimits {
 	return nil
 }
 
-// AgentSendRecipientPolicy is who an agent may send to. With RESTRICTED every
+// AgentSendRecipientPolicy is who an agent may send to. With ALLOWLIST every
 // recipient of a message (To, Cc and Bcc, also in replies and forwards) must be in
-// one of the lists. If one isn't, nothing of the message is sent.
-//
-// Domains are compared without case, and what is before the "@" exactly.
+// allowed_addresses. If one isn't, nothing of the message is sent.
 type AgentSendRecipientPolicy struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required.
 	Mode AgentSendRecipientMode `protobuf:"varint,1,opt,name=mode,proto3,enum=workfort.uplink.v1.AgentSendRecipientMode" json:"mode,omitempty"`
-	// Whole addresses, with the domain in lowercase ASCII. No wildcards. RESTRICTED
-	// needs an entry here or in allowed_domains; ANY with an entry in either is
-	// refused.
+	// Whole addresses in their canonical form (see "Requests"), compared exactly. No
+	// domains, wildcards or patterns. ALLOWLIST needs at least one; ANY with one is
+	// refused, and so is an address that is there twice, also in another case. Clients
+	// show the person who chooses the canonical form.
 	AllowedAddresses []string `protobuf:"bytes,2,rep,name=allowed_addresses,json=allowedAddresses,proto3" json:"allowed_addresses,omitempty"`
-	// Lowercase ASCII. That domain exactly, without its subdomains. No wildcards.
-	AllowedDomains []string `protobuf:"bytes,3,rep,name=allowed_domains,json=allowedDomains,proto3" json:"allowed_domains,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *AgentSendRecipientPolicy) Reset() {
@@ -3408,16 +3405,15 @@ func (x *AgentSendRecipientPolicy) GetAllowedAddresses() []string {
 	return nil
 }
 
-func (x *AgentSendRecipientPolicy) GetAllowedDomains() []string {
-	if x != nil {
-		return x.AllowedDomains
-	}
-	return nil
-}
-
 // AgentSendLimitPolicy is how much an agent may send. LIMITED needs at least one
 // limit, and one that is absent doesn't limit. UNLIMITED with a limit is refused. So
 // is a limit below 1: to stop an agent, revoke its authorization.
+//
+// What counts is the canonical set of recipients of the message (Submission): each
+// address once, whatever its case and however many headers it is in.
+//
+// A limit is checked without overflow: recipients fit when their number is at most the
+// limit minus what is used. A sum that int64 can't hold never fits.
 //
 // The hour and the day are those of UTC. Uplink reserves the recipients of a message
 // in the transaction that queues it, so parallel submissions can't overspend. They
@@ -3427,7 +3423,7 @@ type AgentSendLimitPolicy struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required.
 	Mode AgentSendLimitMode `protobuf:"varint,1,opt,name=mode,proto3,enum=workfort.uplink.v1.AgentSendLimitMode" json:"mode,omitempty"`
-	// Recipients (To, Cc and Bcc, each address once).
+	// Recipients.
 	HourlyRecipientLimit    *int64 `protobuf:"varint,2,opt,name=hourly_recipient_limit,json=hourlyRecipientLimit,proto3,oneof" json:"hourly_recipient_limit,omitempty"`
 	DailyRecipientLimit     *int64 `protobuf:"varint,3,opt,name=daily_recipient_limit,json=dailyRecipientLimit,proto3,oneof" json:"daily_recipient_limit,omitempty"`
 	MaxRecipientsPerMessage *int32 `protobuf:"varint,4,opt,name=max_recipients_per_message,json=maxRecipientsPerMessage,proto3,oneof" json:"max_recipients_per_message,omitempty"`
@@ -3507,7 +3503,7 @@ type AgentSendAuthorization struct {
 	SenderIdentityId string `protobuf:"bytes,4,opt,name=sender_identity_id,json=senderIdentityId,proto3" json:"sender_identity_id,omitempty"`
 	// Where replies may go. Never empty. Every Reply-To of a message must be this
 	// address; a message without one counts as having the address of its sender.
-	// Compared like recipients.
+	// Canonical, like allowed_addresses.
 	ReplyToAddress string `protobuf:"bytes,5,opt,name=reply_to_address,json=replyToAddress,proto3" json:"reply_to_address,omitempty"`
 	// Always sent, like limits.
 	Recipients *AgentSendRecipientPolicy   `protobuf:"bytes,6,opt,name=recipients,proto3" json:"recipients,omitempty"`
@@ -3856,7 +3852,8 @@ func (x *CreateAgentSendAuthorizationRequest) GetLimits() *AgentSendLimitPolicy 
 //
 // A change is a new revision. Submissions that are bound to an earlier one and
 // didn't reach the provider yet aren't sent, just as after a revocation. The current
-// values change nothing.
+// values change nothing. To lift the limits, choose UNLIMITED; leaving them out is
+// refused.
 type UpdateAgentSendAuthorizationRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required, like all fields.
@@ -4749,11 +4746,10 @@ const file_workfort_uplink_v1_admin_proto_rawDesc = "" +
 	"\x0foutbound_limits\x18\x05 \x01(\v2\".workfort.uplink.v1.OutboundLimitsR\x0eoutboundLimitsB\a\n" +
 	"\x05_nameB\f\n" +
 	"\n" +
-	"_sensitive\"\xb0\x01\n" +
+	"_sensitive\"\x87\x01\n" +
 	"\x18AgentSendRecipientPolicy\x12>\n" +
 	"\x04mode\x18\x01 \x01(\x0e2*.workfort.uplink.v1.AgentSendRecipientModeR\x04mode\x12+\n" +
-	"\x11allowed_addresses\x18\x02 \x03(\tR\x10allowedAddresses\x12'\n" +
-	"\x0fallowed_domains\x18\x03 \x03(\tR\x0eallowedDomains\"\xdc\x02\n" +
+	"\x11allowed_addresses\x18\x02 \x03(\tR\x10allowedAddresses\"\xdc\x02\n" +
 	"\x14AgentSendLimitPolicy\x12:\n" +
 	"\x04mode\x18\x01 \x01(\x0e2&.workfort.uplink.v1.AgentSendLimitModeR\x04mode\x129\n" +
 	"\x16hourly_recipient_limit\x18\x02 \x01(\x03H\x00R\x14hourlyRecipientLimit\x88\x01\x01\x127\n" +
@@ -4898,11 +4894,11 @@ const file_workfort_uplink_v1_admin_proto_rawDesc = "" +
 	"\fMailboxClass\x12\x1d\n" +
 	"\x19MAILBOX_CLASS_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13MAILBOX_CLASS_HUMAN\x10\x01\x12\x17\n" +
-	"\x13MAILBOX_CLASS_AGENT\x10\x02*\x90\x01\n" +
+	"\x13MAILBOX_CLASS_AGENT\x10\x02*\x8f\x01\n" +
 	"\x16AgentSendRecipientMode\x12)\n" +
 	"%AGENT_SEND_RECIPIENT_MODE_UNSPECIFIED\x10\x00\x12!\n" +
-	"\x1dAGENT_SEND_RECIPIENT_MODE_ANY\x10\x01\x12(\n" +
-	"$AGENT_SEND_RECIPIENT_MODE_RESTRICTED\x10\x02*\x83\x01\n" +
+	"\x1dAGENT_SEND_RECIPIENT_MODE_ANY\x10\x01\x12'\n" +
+	"#AGENT_SEND_RECIPIENT_MODE_ALLOWLIST\x10\x02*\x83\x01\n" +
 	"\x12AgentSendLimitMode\x12%\n" +
 	"!AGENT_SEND_LIMIT_MODE_UNSPECIFIED\x10\x00\x12#\n" +
 	"\x1fAGENT_SEND_LIMIT_MODE_UNLIMITED\x10\x01\x12!\n" +
