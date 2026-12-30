@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/armory/v1/catalog.proto.
  */
 export const file_workfort_armory_v1_catalog: GenFile = /*@__PURE__*/
-  fileDesc("CiB3b3JrZm9ydC9hcm1vcnkvdjEvY2F0YWxvZy5wcm90bxISd29ya2ZvcnQuYXJtb3J5LnYxIn8KB0NhdGFsb2cSJgoOc2NoZW1hX3ZlcnNpb24YASABKA1SDnNjaGVtYV92ZXJzaW9uEh4KCnVwZGF0ZWRfYXQYAiABKAlSCnVwZGF0ZWRfYXQSLAoEYXBwcxgDIAMoCzIeLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQXBwIqkFCgpDYXRhbG9nQXBwEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDQoFbGFiZWwYAyABKAkSDwoHdmVyc2lvbhgEIAEoCRIPCgd0YWdsaW5lGAUgASgJEhMKC2Rlc2NyaXB0aW9uGAYgASgJEhAKCGNhdGVnb3J5GAcgASgJEjEKBmF1dGhvchgIIAEoCzIhLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQXV0aG9yEg8KB2xpY2Vuc2UYCSABKAkSHwoIcmVwb191cmwYCiABKAlIAFIIcmVwb191cmyIAQESHwoIZG9jc191cmwYCyABKAlIAVIIZG9jc191cmyIAQESHwoIaWNvbl91cmwYDCABKAlIAlIIaWNvbl91cmyIAQESLQoPbWluX3ZvaWRhYmxlX3VpGA0gASgJSANSD21pbl92b2lkYWJsZV91aYgBARIxChFtaW5fc2NvcGVfdmVyc2lvbhgOIAEoCUgEUhFtaW5fc2NvcGVfdmVyc2lvbogBARI0Cghjb21tYW5kcxgPIAMoCzIiLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQ29tbWFuZBI3Cgljb250YWluZXIYECABKAsyJC53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ0NvbnRhaW5lchJPCgx2ZXJpZmljYXRpb24YESABKAsyNC53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ1ZlcmlmaWNhdGlvbkNvbXBhdGliaWxpdHlIBYgBAUILCglfcmVwb191cmxCCwoJX2RvY3NfdXJsQgsKCV9pY29uX3VybEISChBfbWluX3ZvaWRhYmxlX3VpQhQKEl9taW5fc2NvcGVfdmVyc2lvbkIPCg1fdmVyaWZpY2F0aW9uImYKIENhdGFsb2dWZXJpZmljYXRpb25Db21wYXRpYmlsaXR5EkIKCXBsYXRmb3JtcxgBIAMoCzIvLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nUGxhdGZvcm1WZXJpZmljYXRpb24isAIKG0NhdGFsb2dQbGF0Zm9ybVZlcmlmaWNhdGlvbhIQCghwbGF0Zm9ybRgBIAEoCRIPCgdvdXRjb21lGAIgASgJEiQKDXNoZWxsX3ZlcnNpb24YAyABKAlSDXNoZWxsX3ZlcnNpb24SJAoNc3VpdGVfdmVyc2lvbhgEIAEoCVINc3VpdGVfdmVyc2lvbhJUCg9zaGFyZWRfcGFja2FnZXMYBSADKAsyKi53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ1ZlcmlmaWVkUGFja2FnZVIPc2hhcmVkX3BhY2thZ2VzEioKEG1pc3NpbmdfY292ZXJhZ2UYBiADKAlSEG1pc3NpbmdfY292ZXJhZ2USIAoLdmVyaWZpZWRfYXQYByABKAlSC3ZlcmlmaWVkX2F0Ik4KFkNhdGFsb2dWZXJpZmllZFBhY2thZ2USDAoEbmFtZRgBIAEoCRImCg5sb2FkZWRfdmVyc2lvbhgCIAEoCVIObG9hZGVkX3ZlcnNpb24iNwoNQ2F0YWxvZ0F1dGhvchIMCgRuYW1lGAEgASgJEhAKA3VybBgCIAEoCUgAiAEBQgYKBF91cmwiUQoOQ2F0YWxvZ0NvbW1hbmQSDAoEbmFtZRgBIAEoCRITCgtkZXNjcmlwdGlvbhgCIAEoCRISCgV1c2FnZRgDIAEoCUgAiAEBQggKBl91c2FnZSLIAQoQQ2F0YWxvZ0NvbnRhaW5lchINCgVpbWFnZRgBIAEoCRIRCglwbGF0Zm9ybXMYAiADKAkSDAoEcG9ydBgDIAEoDRIgCgtoZWFsdGhfcGF0aBgEIAEoCVILaGVhbHRoX3BhdGgSMgoHdm9sdW1lcxgFIAMoCzIhLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nVm9sdW1lEi4KA2VudhgGIAMoCzIhLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nRW52VmFyIrUBCg1DYXRhbG9nVm9sdW1lEgwKBG5hbWUYASABKAkSHgoKbW91bnRfcGF0aBgCIAEoCVIKbW91bnRfcGF0aBIMCgRraW5kGAMgASgJEiEKCXJlYWRfb25seRgEIAEoCEgAUglyZWFkX29ubHmIAQESFQoIcmVxdWlyZWQYBSABKAhIAYgBARITCgtkZXNjcmlwdGlvbhgGIAEoCUIMCgpfcmVhZF9vbmx5QgsKCV9yZXF1aXJlZCK8AQoNQ2F0YWxvZ0VudlZhchIMCgRuYW1lGAEgASgJEhUKCHJlcXVpcmVkGAIgASgISACIAQESFAoHZGVmYXVsdBgDIAEoCUgBiAEBEhMKBnNlY3JldBgEIAEoCEgCiAEBEhUKCGdlbmVyYXRlGAUgASgJSAOIAQESEwoLZGVzY3JpcHRpb24YBiABKAlCCwoJX3JlcXVpcmVkQgoKCF9kZWZhdWx0QgkKB19zZWNyZXRCCwoJX2dlbmVyYXRlQj9aPWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9hcm1vcnkvdjE7YXJtb3J5djFiBnByb3RvMw");
+  fileDesc("CiB3b3JrZm9ydC9hcm1vcnkvdjEvY2F0YWxvZy5wcm90bxISd29ya2ZvcnQuYXJtb3J5LnYxIn8KB0NhdGFsb2cSJgoOc2NoZW1hX3ZlcnNpb24YASABKA1SDnNjaGVtYV92ZXJzaW9uEh4KCnVwZGF0ZWRfYXQYAiABKAlSCnVwZGF0ZWRfYXQSLAoEYXBwcxgDIAMoCzIeLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQXBwIuMFCgpDYXRhbG9nQXBwEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDQoFbGFiZWwYAyABKAkSDwoHdmVyc2lvbhgEIAEoCRIPCgd0YWdsaW5lGAUgASgJEhMKC2Rlc2NyaXB0aW9uGAYgASgJEhAKCGNhdGVnb3J5GAcgASgJEjEKBmF1dGhvchgIIAEoCzIhLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQXV0aG9yEg8KB2xpY2Vuc2UYCSABKAkSHwoIcmVwb191cmwYCiABKAlIAFIIcmVwb191cmyIAQESHwoIZG9jc191cmwYCyABKAlIAVIIZG9jc191cmyIAQESHwoIaWNvbl91cmwYDCABKAlIAlIIaWNvbl91cmyIAQESLQoPbWluX3ZvaWRhYmxlX3VpGA0gASgJSANSD21pbl92b2lkYWJsZV91aYgBARIxChFtaW5fc2NvcGVfdmVyc2lvbhgOIAEoCUgEUhFtaW5fc2NvcGVfdmVyc2lvbogBARI0Cghjb21tYW5kcxgPIAMoCzIiLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQ29tbWFuZBI3Cgljb250YWluZXIYECABKAsyJC53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ0NvbnRhaW5lchJPCgx2ZXJpZmljYXRpb24YESABKAsyNC53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ1ZlcmlmaWNhdGlvbkNvbXBhdGliaWxpdHlIBYgBARInCgxlbnRyeV9kaWdlc3QYEiABKAlIBlIMZW50cnlfZGlnZXN0iAEBQgsKCV9yZXBvX3VybEILCglfZG9jc191cmxCCwoJX2ljb25fdXJsQhIKEF9taW5fdm9pZGFibGVfdWlCFAoSX21pbl9zY29wZV92ZXJzaW9uQg8KDV92ZXJpZmljYXRpb25CDwoNX2VudHJ5X2RpZ2VzdCJmCiBDYXRhbG9nVmVyaWZpY2F0aW9uQ29tcGF0aWJpbGl0eRJCCglwbGF0Zm9ybXMYASADKAsyLy53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ1BsYXRmb3JtVmVyaWZpY2F0aW9uIrACChtDYXRhbG9nUGxhdGZvcm1WZXJpZmljYXRpb24SEAoIcGxhdGZvcm0YASABKAkSDwoHb3V0Y29tZRgCIAEoCRIkCg1zaGVsbF92ZXJzaW9uGAMgASgJUg1zaGVsbF92ZXJzaW9uEiQKDXN1aXRlX3ZlcnNpb24YBCABKAlSDXN1aXRlX3ZlcnNpb24SVAoPc2hhcmVkX3BhY2thZ2VzGAUgAygLMioud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dWZXJpZmllZFBhY2thZ2VSD3NoYXJlZF9wYWNrYWdlcxIqChBtaXNzaW5nX2NvdmVyYWdlGAYgAygJUhBtaXNzaW5nX2NvdmVyYWdlEiAKC3ZlcmlmaWVkX2F0GAcgASgJUgt2ZXJpZmllZF9hdCJOChZDYXRhbG9nVmVyaWZpZWRQYWNrYWdlEgwKBG5hbWUYASABKAkSJgoObG9hZGVkX3ZlcnNpb24YAiABKAlSDmxvYWRlZF92ZXJzaW9uIjcKDUNhdGFsb2dBdXRob3ISDAoEbmFtZRgBIAEoCRIQCgN1cmwYAiABKAlIAIgBAUIGCgRfdXJsIlEKDkNhdGFsb2dDb21tYW5kEgwKBG5hbWUYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkSEgoFdXNhZ2UYAyABKAlIAIgBAUIICgZfdXNhZ2UiyAEKEENhdGFsb2dDb250YWluZXISDQoFaW1hZ2UYASABKAkSEQoJcGxhdGZvcm1zGAIgAygJEgwKBHBvcnQYAyABKA0SIAoLaGVhbHRoX3BhdGgYBCABKAlSC2hlYWx0aF9wYXRoEjIKB3ZvbHVtZXMYBSADKAsyIS53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ1ZvbHVtZRIuCgNlbnYYBiADKAsyIS53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ0VudlZhciK1AQoNQ2F0YWxvZ1ZvbHVtZRIMCgRuYW1lGAEgASgJEh4KCm1vdW50X3BhdGgYAiABKAlSCm1vdW50X3BhdGgSDAoEa2luZBgDIAEoCRIhCglyZWFkX29ubHkYBCABKAhIAFIJcmVhZF9vbmx5iAEBEhUKCHJlcXVpcmVkGAUgASgISAGIAQESEwoLZGVzY3JpcHRpb24YBiABKAlCDAoKX3JlYWRfb25seUILCglfcmVxdWlyZWQivAEKDUNhdGFsb2dFbnZWYXISDAoEbmFtZRgBIAEoCRIVCghyZXF1aXJlZBgCIAEoCEgAiAEBEhQKB2RlZmF1bHQYAyABKAlIAYgBARITCgZzZWNyZXQYBCABKAhIAogBARIVCghnZW5lcmF0ZRgFIAEoCUgDiAEBEhMKC2Rlc2NyaXB0aW9uGAYgASgJQgsKCV9yZXF1aXJlZEIKCghfZGVmYXVsdEIJCgdfc2VjcmV0QgsKCV9nZW5lcmF0ZUI/Wj1naXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvYXJtb3J5L3YxO2FybW9yeXYxYgZwcm90bzM");
 
 /**
  * Catalog is the body of GET /catalog.json.
@@ -170,6 +170,53 @@ export type CatalogApp = Message<"workfort.armory.v1.CatalogApp"> & {
    * @generated from field: optional workfort.armory.v1.CatalogVerificationCompatibility verification = 17;
    */
   verification?: CatalogVerificationCompatibility | undefined;
+
+  /**
+   * Digest of the published manifest, "sha256:<64 lowercase hex characters>". It says
+   * which catalog entry an installation came from. It is NOT an image digest: it
+   * doesn't name, pin or check the bytes of an image. Only a digest in
+   * container.image pins those; a tag alone doesn't.
+   *
+   * Only Armory writes it, for every app in GET /catalog.json, GET /api/v1/apps and
+   * GET /api/v1/apps/{id}, with the same value in all three. An older Armory leaves it
+   * absent. Armory refuses a manifest that has the key "entry_digest", whatever its
+   * value (422 "invalid_manifest"), as it does with "verification" and "icon_url", and
+   * never stores it in a manifest. It is absent in Submission.app and
+   * AdminSubmissionReview.published_app.
+   *
+   * The digest is the SHA-256 of the RFC 8785 (JCS) form, in UTF-8, of this object:
+   *
+   *   - The members of the published app that a manifest can have, and no others: id,
+   *     name, label, version, tagline, description, category, author, license,
+   *     repo_url, docs_url, min_voidable_ui, min_scope_version, commands and container,
+   *     with all that is in them. So verification, icon_url and entry_digest are not in
+   *     it, nor is anything beside the app, such as Catalog.updated_at.
+   *   - Written as in catalog.json (see the top of this file): snake_case keys, an
+   *     unset optional field left out and never null, a set one kept also if it is
+   *     false or empty, and an empty list kept as []. health_path is the published
+   *     value, so "/ui/health" if the publisher left it out.
+   *   - Lists in their published order. JCS sorts only the keys of objects.
+   *
+   * So it stays the same when only a verification, the icon, the catalog's updated_at
+   * or Armory's address changes, and it changes with any change to the published
+   * manifest. Two revisions with the same manifest have the same digest: it doesn't
+   * identify a revision.
+   *
+   * A temporary download URL must NEVER be in the public catalog or in this digest,
+   * and verification metadata, which changes, must NEVER be in a manifest or in this
+   * digest. How release artifacts are delivered is a separate contract.
+   *
+   * A new manifest field changes the digest only of the apps that set it, so it must be
+   * optional. Whoever computes the digest again needs to know the field: a mismatch can
+   * also mean that the reader is older than the catalog.
+   *
+   * The first release that writes this field must also change the ETag of catalog.json.
+   *
+   * Cases: contract-tests/armory_catalog_entry_v1.json.
+   *
+   * @generated from field: optional string entry_digest = 18 [json_name = "entry_digest"];
+   */
+  entryDigest?: string | undefined;
 };
 
 /**
