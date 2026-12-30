@@ -1,0 +1,153 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// Runtime settings: what an operator can change while Flow runs. Flow keeps
+// them in its database and applies a change without a restart.
+//
+// REST (Flow):
+//   GET   /v1/settings/runtime  -> GetRuntimeSettingsResponse
+//   PATCH /v1/settings/runtime  PatchRuntimeSettingsRequest
+//                               -> GetRuntimeSettingsResponse (after the change)
+//
+// Errors are workfort.common.v1.Problem. The cases are in
+// contract-tests/flow_runtime_settings_v1.json.
+//
+// Not here: the projects of worker resources (/v1/worker-resources stays the
+// only place for them), and credentials of any kind, such as those of a forge.
+//
+// Access
+// ------
+// GET needs settings:read and PATCH needs settings:write, else 403. Neither
+// includes the other. Rights are checked first, on every request.
+//
+// Both capabilities are global only. A policy rule gives them only if its
+// project is "*" and it isn't limited to instances. A rule for "self", a
+// project ID, a name or a glob never does, also not with the capability "*".
+// Nothing implies them: no role in a project, not policy:operate, and not being
+// a WorkFort service. A service identity needs the same grant as a person.
+//
+// Only policy:super_admin may add, change or remove a rule that names one of
+// them, else 403. Flow refuses a rule that names one without being global (422).
+//
+// Seed
+// ----
+// Older versions of Flow read these settings from flags and the environment. At
+// the first start with this contract Flow stores those values, or its defaults,
+// as revision 1, together with a durable mark that this is done (initialized),
+// in one transaction. A bad value stops that start, and nothing is stored.
+// From then on Flow ignores the flags and the environment. Only the mark
+// decides that, never the values: settings that are false, off or empty are
+// settings like any other and are never seeded again.
+//
+// Changes
+// -------
+// PATCH works in this order:
+//   1. The body. Flow reads it strictly: an unknown field, or a mode name it
+//      doesn't know, is 422, so that neither is taken for "unchanged".
+//   2. expected_revision. If it is missing, or isn't saved_revision, the answer
+//      is 409 with the code "stale_revision". Read the settings again before
+//      another try.
+//   3. The settings as they would be after the change. If one isn't valid, the
+//      answer is 422.
+//   4. Flow stores the new settings, the next revision and an audit event in one
+//      transaction. The event has the caller, the revision and the old and new
+//      value of each changed setting. Of a setting that may hold a secret it
+//      would say only that it changed.
+//   5. Flow applies the settings to its running loops, and answers 200.
+// A refused request (403, 409, 422) changes nothing. A request that changes no
+// value is 200 without a new revision or audit event; if applied_revision is
+// behind, Flow still does step 5.
+//
+// Applying
+// --------
+// Saving and applying are separate. If a setting can't be applied, for example
+// because something it depends on isn't configured, the change stays saved and
+// the answer is still 200: applied_revision stays behind saved_revision,
+// apply_error says why, and Flow's health shows it too. So a client must
+// compare the two revisions before it reports success. Flow applies the saved
+// settings again at every start and at every later PATCH, and may do so in
+// between. When that succeeds, applied_revision becomes saved_revision and
+// apply_error is empty.
+//
+// Turning a loop off and on again, however fast, never leaves two of it
+// running, and never loses a wake: a wake that Flow has accepted waits until the
+// wake controller runs.
+
+// AutoSwitchMode says what Flow does with its rules for switching agents
+// between model accounts.
+enum AutoSwitchMode {
+  // Never stored, and refused in a PATCH (422). In an answer it means a mode
+  // that the reader doesn't know: show it as unknown, never as off.
+  AUTO_SWITCH_MODE_UNSPECIFIED = 0;
+  // The rules aren't evaluated.
+  AUTO_SWITCH_MODE_OFF = 1;
+  // The rules are evaluated and Flow only reports the switches it would make.
+  // Not free of effects: rules of the kind pool_reset can still fire. A client
+  // that offers this mode must say so.
+  AUTO_SWITCH_MODE_DRY_RUN = 2;
+  // The rules are evaluated and Flow makes the switches.
+  AUTO_SWITCH_MODE_ON = 3;
+}
+
+// RuntimeSettings are all runtime settings. ProtoJSON leaves out false, so a
+// missing bool is off. Later versions add fields; a client ignores those it
+// doesn't know, and since it leaves them out of its PATCH they stay unchanged.
+message RuntimeSettings {
+  // Always set.
+  AutoSwitchMode auto_switch = 1;
+  // Flow runs the wake controller, the loop that wakes agents.
+  bool wake_controller = 2;
+  // Flow names its notification stream in its service manifest
+  // (workfort.common.v1.ServiceManifest.notification_path, GET /ui/health), so
+  // that clients subscribe to it.
+  bool advertise_notification_path = 3;
+}
+
+// GetRuntimeSettingsResponse is the answer of GET and PATCH
+// /v1/settings/runtime: the saved settings, and how far they are applied. The
+// revisions are JSON strings in ProtoJSON; readers accept numbers.
+message GetRuntimeSettingsResponse {
+  // The saved settings, also while they aren't applied.
+  RuntimeSettings settings = 1;
+  // Revision of settings. The seed is 1, and every change adds 1. It never goes
+  // back, also not over a restart.
+  uint64 saved_revision = 2;
+  // The last revision that this run of Flow applied in full; never above
+  // saved_revision. 0, and left out, if it has applied none since it started.
+  // While it is behind, parts of a later revision may be in effect.
+  uint64 applied_revision = 3;
+  // Why saved_revision isn't applied. Set exactly while applied_revision is
+  // behind. A short summary, safe to show: it names settings and what is
+  // missing, never a secret, a path on the host or the raw error of another
+  // system.
+  string apply_error = 4;
+  // The seed is done. Flow seeds before it serves this route, so this is true.
+  // If it is missing, there are no settings and no revision yet, and every PATCH
+  // is 409.
+  bool initialized = 5;
+  // When saved_revision was stored.
+  google.protobuf.Timestamp updated_at = 6;
+  // Principal that stored saved_revision. Empty for the seed.
+  string updated_by = 7;
+}
+
+// PatchRuntimeSettingsRequest is the body of PATCH /v1/settings/runtime. A
+// setting that is left out, or null, is unchanged. One that is present is set,
+// also to false or AUTO_SWITCH_MODE_OFF.
+message PatchRuntimeSettingsRequest {
+  // Required: the saved_revision that the caller read. Never 0, so 0 is the same
+  // as missing. A JSON string in ProtoJSON; Flow accepts a number.
+  uint64 expected_revision = 1;
+  // See RuntimeSettings.auto_switch. A client that read a mode it doesn't know
+  // leaves this out, unless the user chose another.
+  optional AutoSwitchMode auto_switch = 2;
+  // See RuntimeSettings.wake_controller.
+  optional bool wake_controller = 3;
+  // See RuntimeSettings.advertise_notification_path.
+  optional bool advertise_notification_path = 4;
+}

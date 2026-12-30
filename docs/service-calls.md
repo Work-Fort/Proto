@@ -307,6 +307,7 @@ exists here and at least one side still uses a hand-written struct.
 | Flow → Hive | `/v1/auto-switch/agents` | `ListAutoSwitchAgentsResponse` (`hive/v1/auto_switch.proto`) | Defined |
 | Flow → Hive | model issues, team directory | `ListModelIssuesResponse`, `TeamDirectory` | Defined; Flow still decodes by hand |
 | Clients → Hive | the caller's device grants (`GET /v1/me/devices/grants`), environment of runtimes (`/v1/runtime-env...`), default keepers (`/v1/settings/keepers`) | `user_settings_api.proto`, `runtime_env.proto`, `keeper_settings.proto` | Defined; new here |
+| Clients → Flow | runtime settings (`GET` and `PATCH /v1/settings/runtime`); see [Runtime settings of Flow](#runtime-settings-of-flow) | `flow/v1/runtime_settings.proto` | Defined; new here |
 | Flow → Hive | runtime images | `runtime_image.proto` | Typed |
 | Flow → Nexus | VMs, drives, heartbeat, webhook replay | `nexus/v1/vm_api.proto` | Defined |
 | Flow → Nexus | VM events, VM holds | `VmEvent`, `HoldVmRequest` | Holds typed; `VmEvent` defined |
@@ -694,6 +695,32 @@ the same form in their own packages. The rules for Flow, all in
 - **Secrets.** `wake_token` and `endpoint_url` are marked `debug_redact` and are in no
   answer, log or UI.
 
+### Runtime settings of Flow
+
+Flow keeps its operational toggles in its database: auto switch, the wake controller and
+whether it advertises its notification path. The rules are in
+[`runtime_settings.proto`](../proto/workfort/flow/v1/runtime_settings.proto), with cases in
+[`flow_runtime_settings_v1.json`](../contract-tests/flow_runtime_settings_v1.json):
+
+- **Global rights.** `GET /v1/settings/runtime` needs `settings:read` and `PATCH` needs
+  `settings:write`. Only a rule with the project `*` that isn't limited to instances gives
+  them. No project role, `policy:operate` or service identity implies them, and only
+  `policy:super_admin` manages the rules that name them.
+- **One seed.** The flags and the environment are read once, at the first start, and stored
+  as revision 1 with a durable mark. After that they do nothing, also when every setting is
+  `false` or off.
+- **Required revision.** `expected_revision` is the `saved_revision` the caller read.
+  Missing or not the latest is `409` (`stale_revision`), and nothing changes.
+- **Presence.** A setting left out of a `PATCH` is unchanged; an explicit `false` or
+  `AUTO_SWITCH_MODE_OFF` is stored. Flow refuses unknown fields and modes (`422`).
+- **Saved is not applied.** A `200` means saved. While `applied_revision` is behind
+  `saved_revision`, `apply_error` says why, and a client shows the change as pending.
+- **Dry run has effects.** In `AUTO_SWITCH_MODE_DRY_RUN`, `pool_reset` rules can still fire.
+  A client that offers the mode says so.
+- **Safe reload.** Toggling never leaves two of a loop running and never loses a wake.
+- **Not here.** The projects of worker resources stay in `/v1/worker-resources`, and there
+  are no forge credentials.
+
 ### Mail in Uplink
 
 Uplink isn't running yet, so its routes are here and not in the counts of
@@ -879,7 +906,7 @@ Every registered route, read from the source on 2026-12-24: combine b8279bf, flo
 b448145, hive 315d49a, nexus 267bcbc, pylon 76b6938, sharkfin d7fc007. Other
 services' calls and the calls of web UIs and CLIs are listed together. Flow's
 `/v1/items/{id}/jobs` routes, its rule-run retry route, `/v1/instances/{id}/events`,
-`/v1/instances/{id}/peer-intake...` and `/v1/instances/{id}/peer-intakes...` and
+`/v1/instances/{id}/peer-intake...` and `/v1/instances/{id}/peer-intakes...`, `/v1/settings/runtime` and
 its mobile push routes (`/v1/push/sender-info`, `/v1/me/push-registrations...`, `/v1/me/notifications`),
 Sharkfin's `/api/v1/custom-media`, `/api/v1/admin/custom-media`, `/api/v1/admin/external-identities/deactivate` and `.../reactions/custom/{custom_emoji_id}` routes and its `/api/v1/attachments/{id}/check-access` route,
 the `/v1/storage/usage` route of Flow, Nexus, Combine and Sharkfin,
@@ -895,13 +922,13 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 
 | Service | Routes | Typed | No type needed | Missing |
 | --- | --- | --- | --- | --- |
-| Flow | 174 | 144 | 30 | 0 |
+| Flow | 176 | 146 | 30 | 0 |
 | Hive | 212 | 179 | 33 | 0 |
 | Nexus | 266 | 211 | 55 | 0 |
 | Combine | 139 | 126 | 13 | 0 |
 | Sharkfin | 129 | 103 | 26 | 0 |
 | Pylon | 61 | 47 | 14 | 0 |
-| **All** | 981 | 810 | 171 | 0 |
+| **All** | 983 | 812 | 171 | 0 |
 
 ### Flow
 
@@ -1070,6 +1097,8 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/v1/schedules/{id}` | `Schedule` |
 | PATCH | `/v1/schedules/{id}` | `ScheduleRequest` → `Schedule` |
 | DELETE | `/v1/schedules/{id}` | None: no JSON body |
+| GET | `/v1/settings/runtime` | `GetRuntimeSettingsResponse` |
+| PATCH | `/v1/settings/runtime` | `PatchRuntimeSettingsRequest` → `GetRuntimeSettingsResponse`, or `Problem` (409, 422) |
 | GET | `/v1/storage/usage` | `StorageUsage` |
 | GET | `/v1/templates` | bare array of `WorkflowTemplate` |
 | POST | `/v1/templates` | `CreateWorkflowTemplateRequest` → `WorkflowTemplateDetail` |
