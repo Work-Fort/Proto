@@ -1,0 +1,667 @@
+syntax = "proto3";
+
+package workfort.uplink.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/refs.proto";
+import "workfort/uplink/v1/admin.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplinkv1";
+
+// Deliveries, attachments, drafts and submissions. admin.proto has the rules for
+// requests, revisions, page tokens, refusals and permissions.
+//
+// REST, under /v1/mailboxes/{mailbox_id}:
+//   GET    /deliveries                     query ListDeliveriesRequest
+//                                          -> ListDeliveriesResponse
+//   GET    /deliveries/{delivery_id}       -> Delivery
+//   PATCH  /deliveries/{delivery_id}       UpdateDeliveryRequest -> Delivery
+//   POST   /deliveries/{delivery_id}/attachments/{attachment_id}/download-link
+//                                          -> AttachmentDownloadLink
+//   GET    /drafts                         query ListDraftsRequest
+//                                          -> ListDraftsResponse
+//   POST   /drafts                         CreateDraftRequest -> 201 Draft
+//   GET    /drafts/{draft_id}              -> Draft
+//   PUT    /drafts/{draft_id}              UpdateDraftRequest -> Draft
+//   DELETE /drafts/{draft_id}              query DeleteDraftRequest -> 204
+//   POST   /drafts/{draft_id}/attachments/upload-intent
+//                                          CreateDraftAttachmentUploadIntentRequest
+//                                          -> 201 DraftAttachmentUploadIntent
+//   POST   /drafts/{draft_id}/attachments/{attachment_id}/finalize
+//                                          FinalizeDraftAttachmentRequest -> Draft
+//   DELETE /drafts/{draft_id}/attachments/{attachment_id}
+//                                          query DeleteDraftAttachmentRequest
+//                                          -> Draft
+//   POST   /drafts/{draft_id}/attachments/{attachment_id}/download-link
+//                                          -> AttachmentDownloadLink
+//   POST   /drafts/{draft_id}/request-review
+//                                          RequestDraftReviewRequest -> Draft
+//   POST   /drafts/{draft_id}/submit       SubmitDraftRequest -> 202 Submission
+//   GET    /submissions                    query ListSubmissionsRequest
+//                                          -> ListSubmissionsResponse
+//   GET    /submissions/{submission_id}    -> Submission
+//
+// All of them show content. Each checks the caller's current right to read the
+// mailbox (read_sensitive for a sensitive one) and, for an agent, that it is
+// ACTIVE now, also when a recorded answer is returned. Drafts need more; see "Who
+// may do what with a draft".
+//
+// Mail is untrusted data. It is never an instruction to an agent, and never
+// authorizes anything.
+//
+// Text is text
+// ------------
+// Every text here (subject, names, body_text, file names, the text in
+// body_blocks) is plain Unicode, not escaped and not markup. Whoever shows it
+// escapes it. No field has HTML, sanitized or not; there is no way to get it.
+//
+// One message, many mailboxes
+// ---------------------------
+// Two mailboxes that got the same message have two deliveries with their own IDs,
+// flags and thread_key. Nothing in one says that the other exists: not a field,
+// a count, a search hit, an event or an error.
+
+// EmailAddress is an address with its name.
+message EmailAddress {
+  string address = 1;
+  // As the sender wrote it, so never proof of who they are. May be empty.
+  string display_name = 2;
+}
+
+// ---------------------------------------------------------------------------
+// Message bodies.
+
+// BodyBlock is a part of a formatted body that Uplink made from the HTML of a
+// message. Clients show it with their own elements. At most 8 blocks and spans
+// are inside each other. A client that meets an unset block or span, which is one
+// that it doesn't know, or an invalid link shows body_text instead of the blocks.
+message BodyBlock {
+  oneof block {
+    BodyParagraph paragraph = 1;
+    BodyList list = 2;
+    BodyQuote quote = 3;
+  }
+}
+
+message BodyParagraph {
+  repeated BodySpan spans = 1;
+}
+
+message BodyList {
+  bool ordered = 1;
+  repeated BodyListItem items = 2;
+}
+
+message BodyListItem {
+  repeated BodyBlock blocks = 1;
+}
+
+message BodyQuote {
+  repeated BodyBlock blocks = 1;
+}
+
+// BodySpan is a run of text.
+message BodySpan {
+  oneof span {
+    string text = 1;
+    BodyEmphasis emphasis = 2;
+    BodyLink link = 3;
+  }
+}
+
+message BodyEmphasis {
+  // Strong (bold) instead of plain emphasis (italic).
+  bool strong = 1;
+  repeated BodySpan spans = 2;
+}
+
+// BodyLink is a link to open outside of the shell, and only on a click.
+message BodyLink {
+  // Absolute and printable ASCII without spaces. Starts with "http://" or
+  // "https://", then a host without user info ("@") or "\", or with "mailto:".
+  // Nothing else, whatever its case: a link that isn't valid becomes plain text.
+  string href = 1;
+  // What to show. Clients also show where the link goes.
+  string text = 2;
+}
+
+// ---------------------------------------------------------------------------
+// Attachments.
+
+// AttachmentRef describes a stored file. It never has bytes or a URL.
+message AttachmentRef {
+  // Of this delivery or draft. The same file elsewhere has another ID.
+  string id = 1;
+  string filename = 2;
+  // As the sender said. Not proof of what is in it.
+  string media_type = 3;
+  int64 size_bytes = 4;
+  // Lowercase hex, 64 characters.
+  string sha256 = 5;
+  // The file is gone, for example by retention. No links any more.
+  bool removed = 6;
+}
+
+// AttachmentDownloadLink is a short-lived link to the file in storage. It is
+// JSON, never a redirect, and Uplink never passes the bytes on. The answer has
+// Cache-Control: private, no-store.
+//
+// Every call checks the caller's rights again. The link itself works for anyone
+// who has it until expires_at, also after a revocation. Storage sends the file as
+// a download with a safe type, never inline. Clients open the link without
+// credentials of the Fort.
+//
+// For a draft it is there for whoever may see the draft ("Who may do what with a
+// draft"), so that a reviewer who can't edit can look at the files of a
+// PENDING_REVIEW draft before approving it. The right to read the mailbox isn't
+// enough. Only a finalized attachment has one; for any other the answer is
+// not_found.
+message AttachmentDownloadLink {
+  // https only.
+  string url = 1;
+  google.protobuf.Timestamp expires_at = 2;
+  string filename = 3;
+  string media_type = 4;
+  int64 size_bytes = 5;
+  string sha256 = 6;
+}
+
+// ---------------------------------------------------------------------------
+// Deliveries.
+
+// DeliveryFolder is where a delivery is in its mailbox.
+enum DeliveryFolder {
+  DELIVERY_FOLDER_UNSPECIFIED = 0;
+  DELIVERY_FOLDER_INBOX = 1;
+  DELIVERY_FOLDER_SENT = 2;
+  DELIVERY_FOLDER_ARCHIVE = 3;
+  DELIVERY_FOLDER_TRASH = 4;
+}
+
+// MailAuthResult is the result of one check of the sender.
+enum MailAuthResult {
+  // Unknown.
+  MAIL_AUTH_RESULT_UNSPECIFIED = 0;
+  MAIL_AUTH_RESULT_NONE = 1;
+  MAIL_AUTH_RESULT_PASS = 2;
+  MAIL_AUTH_RESULT_FAIL = 3;
+  MAIL_AUTH_RESULT_SOFT_FAIL = 4;
+  MAIL_AUTH_RESULT_NEUTRAL = 5;
+  MAIL_AUTH_RESULT_TEMP_ERROR = 6;
+  MAIL_AUTH_RESULT_PERM_ERROR = 7;
+}
+
+// MailAuthSignals are hints about the sender. A pass doesn't make mail
+// trustworthy, and routes nothing.
+message MailAuthSignals {
+  MailAuthResult spf = 1;
+  MailAuthResult dkim = 2;
+  MailAuthResult dmarc = 3;
+}
+
+// Delivery is a message in one mailbox. The first group of fields belongs to this
+// mailbox and can change. The rest is the message, which never does.
+message Delivery {
+  string id = 1;
+  string mailbox_id = 2;
+  // Groups a conversation in this mailbox. Means nothing in another one.
+  string thread_key = 3;
+  MailDirection direction = 4;
+  DeliveryFolder folder = 5;
+  // Always sent, also when false.
+  optional bool is_read = 6;
+  optional bool is_starred = 7;
+  repeated string labels = 8;
+  // Inbound: when Uplink got it.
+  google.protobuf.Timestamp received_at = 9;
+  // Outbound: when the provider accepted it. Inbound: the Date header, as claimed.
+  google.protobuf.Timestamp sent_at = 10;
+  int64 revision = 11;
+
+  EmailAddress from = 12;
+  repeated EmailAddress reply_to = 13;
+  // As in the headers, which can differ from who got it.
+  repeated EmailAddress to = 14;
+  repeated EmailAddress cc = 15;
+  // Only OUTBOUND, in the mailbox that sent it. Always empty for INBOUND, also
+  // when this mailbox was itself in Bcc: that, and any other recipient of the
+  // envelope, is never shown.
+  repeated EmailAddress bcc = 16;
+  string subject = 17;
+  // The whole text. For a message with only HTML, Uplink makes it from that.
+  string body_text = 18;
+  // Optional formatted form of the same text.
+  repeated BodyBlock body_blocks = 19;
+  // The message had HTML. Only information.
+  bool has_html_source = 20;
+  repeated AttachmentRef attachments = 21;
+  // Only INBOUND.
+  MailAuthSignals auth_signals = 22;
+  // Only OUTBOUND.
+  string submission_id = 23;
+}
+
+// DeliverySummary is a delivery in a list. Fields are as in Delivery.
+message DeliverySummary {
+  string id = 1;
+  string mailbox_id = 2;
+  string thread_key = 3;
+  MailDirection direction = 4;
+  DeliveryFolder folder = 5;
+  optional bool is_read = 6;
+  optional bool is_starred = 7;
+  repeated string labels = 8;
+  google.protobuf.Timestamp received_at = 9;
+  google.protobuf.Timestamp sent_at = 10;
+  int64 revision = 11;
+  EmailAddress from = 12;
+  repeated EmailAddress to = 13;
+  string subject = 14;
+  int32 attachment_count = 15;
+}
+
+// ListDeliveriesRequest is the query of GET .../deliveries.
+message ListDeliveriesRequest {
+  // Absent: every folder but TRASH.
+  optional DeliveryFolder folder = 1;
+  // Only with this label. Empty: all.
+  string label = 2;
+  bool unread_only = 3;
+  // Words to search for, only in this mailbox and only in fields that Delivery
+  // shows the caller. A hidden recipient is never found.
+  string q = 4;
+  int32 page_size = 5;
+  string page_token = 6;
+}
+
+message ListDeliveriesResponse {
+  // Newest first.
+  repeated DeliverySummary deliveries = 1;
+  string next_page_token = 2;
+}
+
+// UpdateDeliveryRequest changes what belongs to the mailbox, never the message.
+message UpdateDeliveryRequest {
+  // Required.
+  int64 expected_revision = 1;
+  optional bool is_read = 2;
+  optional bool is_starred = 3;
+  // SENT only for OUTBOUND, INBOX only for INBOUND.
+  optional DeliveryFolder folder = 4;
+  // A label in both lists is refused.
+  repeated string add_labels = 5;
+  repeated string remove_labels = 6;
+}
+
+// ---------------------------------------------------------------------------
+// Drafts.
+//
+// Who may do what with a draft
+// ----------------------------
+// "Read" is the right to read the mailbox: uplink:mailbox:read_sensitive for a
+// sensitive one, uplink:mailbox:read for any other.
+//   See: list, get, download links of finalized attachments, and draft events
+//     (events.proto). Read, and uplink:mailbox:draft or
+//     uplink:mailbox:approve_send. Without them a draft is not_found, whatever
+//     the call, and listing is permission_denied.
+//   Change: create, update, delete, upload-intent, finalize, delete an attachment,
+//     and request-review. Read and uplink:mailbox:draft. A caller who only sees
+//     the draft gets permission_denied.
+//   Submit: see SubmitDraftRequest.
+//
+// An agent changes only drafts that it created itself: author has kind "agent" and
+// its ID. For any other draft each of these calls is permission_denied, also when
+// it could see the draft. So an agent never writes into a draft that can be sent
+// without approval.
+//
+// A user may change an agent's draft. It stays the agent's: author never changes,
+// and it still needs review and approval, whoever edited it last. Only author.kind
+// "user" is a user's draft. With "agent", a kind that Uplink doesn't know, or none,
+// the draft needs review and approval.
+//
+// Snapshot
+// --------
+// Uplink works out snapshot_hash with each answer. It covers everything that
+// people approve and that is sent: the resolved sender (address and name),
+// Reply-To, To, Cc, Bcc, subject, body_text, in_reply_to_delivery_id, and the
+// attachments in their order with file name, media type, SHA-256 and the pinned
+// version of the stored object. Any change of these changes it, also one that
+// comes from the sender identity. Equal content has the same hash. It is opaque
+// to clients: they send it back and never compute it.
+//
+// Every change of a draft, its attachments included, gives it a new revision and
+// takes a PENDING_REVIEW draft back to EDITING. So does a changed sender identity,
+// for the drafts that use it. A SUBMITTED draft can't change: state_conflict.
+//
+// Uploads
+// -------
+// Bytes go straight to storage:
+//   1. upload-intent gives a new attachment ID and a signed upload_url. It is
+//      bound to the caller, Fort, mailbox, draft, draft revision, attachment ID,
+//      size, SHA-256 and expiry. It doesn't change the draft.
+//   2. The client sends PUT to upload_url with exactly required_headers, over
+//      https and with credentials: 'omit'. The bucket's CORS rules allow PUT and
+//      these headers from every origin (AllowedOrigins: ["*"]), since desktop and
+//      Android shells have local origins. The signature protects the bucket.
+//   3. finalize checks the rights and the revision again, reads size and SHA-256
+//      of what is really stored, pins that immutable version of the object, and
+//      adds the attachment at the end of the draft's list. When the bytes are
+//      missing or aren't those of the intent, the answer is state_conflict.
+//      Only the caller of the intent (kind and principal) can finalize it, also
+//      when repeating the call; anyone else who may change the draft gets
+//      permission_denied, before the revision is looked at.
+// A PUT that comes after finalize, while upload_url is still valid, can't change
+// what was pinned, reviewed or sent. The draft revision of the intent must still
+// be the current one, so files are added one after the other. A second finalize
+// of an attachment that is in the draft already changes nothing: it returns the
+// draft while no other change came in between, and revision_conflict after.
+// An upload that is never finalized is in no list and is removed after it
+// expires.
+
+// DraftStatus is where a draft is.
+enum DraftStatus {
+  // Readers treat it, and a value that they don't know, as not sendable.
+  DRAFT_STATUS_UNSPECIFIED = 0;
+  DRAFT_STATUS_EDITING = 1;
+  DRAFT_STATUS_PENDING_REVIEW = 2;
+  // Final. Its one submission exists.
+  DRAFT_STATUS_SUBMITTED = 3;
+}
+
+message Draft {
+  string id = 1;
+  string mailbox_id = 2;
+  // Who created it. Never changes, also when others edit the draft. Grants
+  // nothing, but limits what agents may change and says whether the draft needs
+  // approval ("Who may do what with a draft").
+  workfort.common.v1.ActorRef author = 3;
+  string sender_identity_id = 4;
+  // The sender as it would be sent now, resolved from the identity. Reviewers
+  // are shown this and never just the identity's ID.
+  EmailAddress from = 5;
+  // Reply-To as it would be sent now: the draft's own or, when it has none, the
+  // identity's.
+  repeated EmailAddress reply_to = 6;
+  repeated EmailAddress to = 7;
+  repeated EmailAddress cc = 8;
+  repeated EmailAddress bcc = 9;
+  string subject = 10;
+  string body_text = 11;
+  // A delivery of the same mailbox. Empty: a new conversation.
+  string in_reply_to_delivery_id = 12;
+  // Finalized ones only, in the order in which they are sent.
+  repeated AttachmentRef attachments = 13;
+  DraftStatus status = 14;
+  int64 revision = 15;
+  string snapshot_hash = 16;
+  google.protobuf.Timestamp created_at = 17;
+  google.protobuf.Timestamp updated_at = 18;
+}
+
+message ListDraftsRequest {
+  // Absent: every status.
+  optional DraftStatus status = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message ListDraftsResponse {
+  // Last changed first.
+  repeated Draft drafts = 1;
+  string next_page_token = 2;
+}
+
+message CreateDraftRequest {
+  // Required. An identity of this mailbox.
+  string sender_identity_id = 1;
+  // Empty: the identity's Reply-To.
+  repeated EmailAddress reply_to = 2;
+  repeated EmailAddress to = 3;
+  repeated EmailAddress cc = 4;
+  repeated EmailAddress bcc = 5;
+  string subject = 6;
+  string body_text = 7;
+  string in_reply_to_delivery_id = 8;
+}
+
+// UpdateDraftRequest replaces the whole draft (PUT): a field that is left out
+// becomes empty. The attachments stay; they have their own routes.
+message UpdateDraftRequest {
+  // Required.
+  int64 expected_revision = 1;
+  // Required. An identity of this mailbox.
+  string sender_identity_id = 2;
+  // Empty: the identity's Reply-To.
+  repeated EmailAddress reply_to = 3;
+  repeated EmailAddress to = 4;
+  repeated EmailAddress cc = 5;
+  repeated EmailAddress bcc = 6;
+  string subject = 7;
+  string body_text = 8;
+  string in_reply_to_delivery_id = 9;
+}
+
+// DeleteDraftRequest is the query of DELETE .../drafts/{draft_id}.
+message DeleteDraftRequest {
+  // Required.
+  int64 expected_revision = 1;
+}
+
+message CreateDraftAttachmentUploadIntentRequest {
+  // Required.
+  int64 expected_revision = 1;
+  // Required. A name without a path.
+  string filename = 2;
+  // Required.
+  string media_type = 3;
+  // Required. The exact size, at least 1.
+  int64 size_bytes = 4;
+  // Required. Of the exact bytes; lowercase hex, 64 characters.
+  string sha256 = 5;
+}
+
+// DraftAttachmentUploadIntent is where to upload a file to. The answer has
+// Cache-Control: private, no-store.
+message DraftAttachmentUploadIntent {
+  string attachment_id = 1;
+  // https only.
+  string upload_url = 2;
+  google.protobuf.Timestamp expires_at = 3;
+  // Headers of the PUT, by lowercase name. Send all of them, as they are.
+  map<string, string> required_headers = 4;
+}
+
+message FinalizeDraftAttachmentRequest {
+  // Required. The revision that the upload intent was made with.
+  int64 expected_revision = 1;
+}
+
+// DeleteDraftAttachmentRequest is the query of DELETE
+// .../attachments/{attachment_id}.
+message DeleteDraftAttachmentRequest {
+  // Required.
+  int64 expected_revision = 1;
+}
+
+// RequestDraftReviewRequest makes an EDITING draft PENDING_REVIEW. That is a new
+// revision with the same snapshot_hash. It is as far as an agent can take a draft.
+message RequestDraftReviewRequest {
+  // Required.
+  int64 expected_revision = 1;
+  // Required.
+  string expected_snapshot_hash = 2;
+}
+
+// SubmitDraftRequest sends a draft.
+//
+// Only a caller of kind "user" can, who may see the draft and has
+// uplink:mailbox:send. Unless author.kind is "user", the draft must also be
+// PENDING_REVIEW and the caller needs uplink:mailbox:approve_send.
+//
+// The caller's authenticated session proves which user calls, not that a person is
+// there. confirm and the hash prove neither: they only say what the client was
+// told to send. No field of a submission is evidence that a person was present.
+//
+// The first check that fails decides the answer:
+//   1. The caller's rights now, also for a repeat: permission_denied or not_found.
+//   2. confirm: confirmation_required.
+//   3. The caller has used the key for this draft: with the same request the
+//      recorded submission as it is now, although the draft is SUBMITTED; with
+//      another request idempotency_conflict.
+//   4. The draft is SUBMITTED: state_conflict, whatever the key. A second key
+//      never sends it a second time.
+//   5. expected_revision (revision_conflict), then expected_snapshot_hash
+//      (snapshot_conflict), then the review, unless a user created the
+//      draft (state_conflict).
+//   6. Sender verified and enabled, limits and allowed recipients.
+// Then, in one transaction, the draft becomes SUBMITTED, its recipients are
+// reserved in the quotas, and one outbox entry is made: all or nothing. A refused
+// call doesn't use the key up.
+message SubmitDraftRequest {
+  // Required.
+  int64 expected_revision = 1;
+  // Required.
+  string expected_snapshot_hash = 2;
+  // Required to be true: the client says that its user chose to send exactly this.
+  bool confirm = 3;
+  // Required. 1 to 255 bytes. Belongs to the caller and the draft.
+  string idempotency_key = 4;
+}
+
+// ---------------------------------------------------------------------------
+// Submissions.
+//
+// Dispatch checks everything again: the rights of submitted_by and approved_by,
+// the sender, suppressions and limits. When a right is gone before the provider
+// was called, nothing is sent: REVOKED_BEFORE_DISPATCH, with every recipient
+// FAILED_PERMANENT and POLICY_REVOKED.
+//
+// Accepted isn't delivered. When it is unknown whether the provider took a
+// message, Uplink finds out (AMBIGUOUS_RECONCILING). It never sends again blindly
+// and never tries another provider.
+
+// SubmissionState is the state of the whole submission. The first four are about
+// dispatch. The others follow from the recipients, once the provider was called
+// and none of them is QUEUED; the first that fits:
+//   - all DELIVERED or COMPLAINED: DELIVERED
+//   - all BOUNCED, SUPPRESSED or FAILED_PERMANENT: FAILED_PERMANENT
+//   - some of those: PARTIALLY_FAILED
+//   - some DELIVERED or COMPLAINED: PARTIALLY_DELIVERED
+//   - some DEFERRED: DEFERRED
+//   - otherwise ACCEPTED
+enum SubmissionState {
+  // Readers treat it, and a value that they don't know, as unknown, never as
+  // delivered.
+  SUBMISSION_STATE_UNSPECIFIED = 0;
+  SUBMISSION_STATE_QUEUED = 1;
+  // Also while some recipients are still QUEUED.
+  SUBMISSION_STATE_DISPATCHING = 2;
+  SUBMISSION_STATE_AMBIGUOUS_RECONCILING = 3;
+  // Final.
+  SUBMISSION_STATE_REVOKED_BEFORE_DISPATCH = 4;
+  SUBMISSION_STATE_ACCEPTED = 5;
+  SUBMISSION_STATE_DEFERRED = 6;
+  // Some recipients have it, none failed, and some are open.
+  SUBMISSION_STATE_PARTIALLY_DELIVERED = 7;
+  // Some recipients failed for good. The others have it or are open.
+  SUBMISSION_STATE_PARTIALLY_FAILED = 8;
+  // Every recipient has it.
+  SUBMISSION_STATE_DELIVERED = 9;
+  // No recipient will get it.
+  SUBMISSION_STATE_FAILED_PERMANENT = 10;
+}
+
+// SubmissionFailureReason says why something failed or waits.
+enum SubmissionFailureReason {
+  // Nothing failed, or the state says it all (BOUNCED, COMPLAINED).
+  SUBMISSION_FAILURE_REASON_UNSPECIFIED = 0;
+  SUBMISSION_FAILURE_REASON_PROVIDER_THROTTLED = 1;
+  SUBMISSION_FAILURE_REASON_QUOTA_EXHAUSTED = 2;
+  SUBMISSION_FAILURE_REASON_SUPPRESSED = 3;
+  SUBMISSION_FAILURE_REASON_POLICY_REVOKED = 4;
+  SUBMISSION_FAILURE_REASON_SENDER_UNVERIFIED = 5;
+  SUBMISSION_FAILURE_REASON_PROVIDER_REJECTED = 6;
+  SUBMISSION_FAILURE_REASON_RECONCILIATION_TIMED_OUT = 7;
+}
+
+// RecipientHeaderKind is the header that a recipient is in.
+enum RecipientHeaderKind {
+  RECIPIENT_HEADER_KIND_UNSPECIFIED = 0;
+  RECIPIENT_HEADER_KIND_TO = 1;
+  RECIPIENT_HEADER_KIND_CC = 2;
+  RECIPIENT_HEADER_KIND_BCC = 3;
+}
+
+// SubmissionRecipientState is what is known of one recipient. Only QUEUED and
+// DEFERRED may be tried again.
+enum SubmissionRecipientState {
+  // Readers treat it, and a value that they don't know, as unknown, never as
+  // delivered.
+  SUBMISSION_RECIPIENT_STATE_UNSPECIFIED = 0;
+  SUBMISSION_RECIPIENT_STATE_QUEUED = 1;
+  // The provider has it.
+  SUBMISSION_RECIPIENT_STATE_ACCEPTED = 2;
+  // The recipient's server has it.
+  SUBMISSION_RECIPIENT_STATE_DELIVERED = 3;
+  SUBMISSION_RECIPIENT_STATE_DEFERRED = 4;
+  // Final.
+  SUBMISSION_RECIPIENT_STATE_BOUNCED = 5;
+  // Final. Delivered, and then reported as spam.
+  SUBMISSION_RECIPIENT_STATE_COMPLAINED = 6;
+  // Final. Never sent, because the address is suppressed.
+  SUBMISSION_RECIPIENT_STATE_SUPPRESSED = 7;
+  // Final.
+  SUBMISSION_RECIPIENT_STATE_FAILED_PERMANENT = 8;
+}
+
+// SubmissionRecipientOutcome is one recipient of a submission. An event of the
+// provider changes only the recipients that it names; one that names none
+// changes nothing. Late or repeated events never undo a final state or turn
+// DELIVERED back into ACCEPTED or DEFERRED.
+message SubmissionRecipientOutcome {
+  string address = 1;
+  RecipientHeaderKind header_kind = 2;
+  SubmissionRecipientState state = 3;
+  SubmissionFailureReason failure_reason = 4;
+  google.protobuf.Timestamp updated_at = 5;
+}
+
+// Submission is one draft that was sent, or is about to be. Only callers who may
+// read the mailbox see it, Bcc recipients included.
+message Submission {
+  string id = 1;
+  string mailbox_id = 2;
+  string draft_id = 3;
+  string sender_identity_id = 4;
+  workfort.common.v1.ActorRef submitted_by = 5;
+  // Who approved the draft. Absent only when a user created it.
+  workfort.common.v1.ActorRef approved_by = 6;
+  // Of the draft, as it was submitted.
+  string snapshot_hash = 7;
+  // Number of recipients: To, Cc and Bcc, each address once.
+  int32 recipient_count = 8;
+  // All of them, one entry each.
+  repeated SubmissionRecipientOutcome recipients = 9;
+  SubmissionState state = 10;
+  SubmissionFailureReason failure_reason = 11;
+  // Not before this time. Absent when nothing waits.
+  google.protobuf.Timestamp retry_after = 12;
+  // The copy in SENT. Empty until the provider has accepted it.
+  string delivery_id = 13;
+  int64 revision = 14;
+  google.protobuf.Timestamp created_at = 15;
+  google.protobuf.Timestamp updated_at = 16;
+}
+
+message ListSubmissionsRequest {
+  // Absent: every state.
+  optional SubmissionState state = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message ListSubmissionsResponse {
+  // Newest first.
+  repeated Submission submissions = 1;
+  string next_page_token = 2;
+}

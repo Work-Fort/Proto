@@ -1,0 +1,788 @@
+syntax = "proto3";
+
+package workfort.uplink.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplinkv1";
+
+// Uplink's API: mail for the people and agents of a Fort, through mail providers
+// that the Fort brings itself. This file has the rules for every route, and the
+// administration: provider connections, domains, sender identities,
+// suppressions, mailboxes, quotas and quarantine. mail.proto has deliveries,
+// drafts and submissions, and events.proto has change events and the webhooks
+// that providers call.
+//
+// Shared contracts that Uplink serves as they are:
+//   GET /ui/health             workfort.common.v1.ServiceManifest, with ui_hash,
+//                              ws_paths ["/v1/events/stream"], and without
+//                              entity_prefixes: no subject shows up elsewhere
+//   GET /v1/storage/usage      workfort.common.v1.StorageUsage
+//   /v1/policy/shared/...      workfort.policy.v1.PolicyService, the only store
+//                              of mail permissions
+//
+// REST, snake_case ProtoJSON, Cache-Control: private, no-store:
+//   GET    /v1/providers                   query ListProviderConnectionsRequest
+//                                          -> ListProviderConnectionsResponse
+//   POST   /v1/providers                   CreateProviderConnectionRequest
+//                                          -> 201 ProviderConnection
+//   GET    /v1/providers/{connection_id}   -> ProviderConnection
+//   PATCH  /v1/providers/{connection_id}   UpdateProviderConnectionRequest
+//                                          -> ProviderConnection
+//   DELETE /v1/providers/{connection_id}   query DeleteProviderConnectionRequest
+//                                          -> 204
+//   GET    /v1/providers/{connection_id}/quota  -> ProviderQuotaStatus
+//   GET    /v1/domains                     query ListDomainsRequest
+//                                          -> ListDomainsResponse
+//   POST   /v1/domains                     CreateDomainRequest -> 201 Domain
+//   GET    /v1/domains/{domain_id}         -> Domain
+//   PATCH  /v1/domains/{domain_id}         UpdateDomainRequest -> Domain
+//   DELETE /v1/domains/{domain_id}         query DeleteDomainRequest -> 204
+//   POST   /v1/domains/{domain_id}/verify  VerifyDomainRequest -> Domain
+//   GET    /v1/sender-identities           query ListSenderIdentitiesRequest
+//                                          -> ListSenderIdentitiesResponse
+//   POST   /v1/sender-identities           CreateSenderIdentityRequest
+//                                          -> 201 SenderIdentity
+//   PATCH  /v1/sender-identities/{sender_id}  UpdateSenderIdentityRequest
+//                                          -> SenderIdentity
+//   DELETE /v1/sender-identities/{sender_id}  query DeleteSenderIdentityRequest
+//                                          -> 204
+//   GET    /v1/suppressions                query ListSuppressionsRequest
+//                                          -> ListSuppressionsResponse
+//   POST   /v1/suppressions                CreateSuppressionRequest
+//                                          -> 201 SuppressionEntry
+//   DELETE /v1/suppressions/{suppression_id}  -> 204
+//   GET    /v1/mailboxes                   query ListMailboxesRequest
+//                                          -> ListMailboxesResponse
+//   POST   /v1/mailboxes                   CreateMailboxRequest -> 201 Mailbox
+//   GET    /v1/mailboxes/{mailbox_id}      -> Mailbox
+//   PATCH  /v1/mailboxes/{mailbox_id}      UpdateMailboxRequest -> Mailbox
+//   GET    /v1/mailboxes/{mailbox_id}/quota  -> MailboxQuotaStatus
+//   GET    /v1/quarantine                  query ListQuarantinedItemsRequest
+//                                          -> ListQuarantinedItemsResponse
+//   POST   /v1/quarantine/{quarantine_id}/discard
+//                                          DiscardQuarantinedRequest -> 204
+//   POST   /v1/quarantine/{quarantine_id}/reprocess
+//                                          ReprocessQuarantinedRequest
+//                                          -> ReprocessQuarantinedResponse
+//
+// Requests
+// --------
+// Requests are read strictly. An unknown field, query parameter or enum value,
+// and UNSPECIFIED where a value is required or in a list, is refused with 400.
+// Decoding strictly isn't enough: ProtoJSON readers keep enum numbers that they
+// don't know, so Uplink checks each enum value itself. In a query an enum is its
+// full value name.
+//
+// No request names a Fort or an actor. Both come from the authenticated caller
+// only. An ActorRef is an output that says who did something: `kind` with
+// `subject` and `issuer` for a user, or with `id` for an agent. It never grants
+// anything, and its username is only for show.
+//
+// IDs are Uplink's own and opaque. No answer has a provider's payload, cursor,
+// message ID or secret.
+//
+// Every resource with a `revision` starts at 1 and goes up with each change.
+// Every call that changes one takes expected_revision, the revision that the
+// caller has read. It is required; without it the call is refused with 400, and
+// when it isn't the current one with 409, and nothing changes. A DELETE takes it
+// as a query parameter.
+//
+// In a PATCH a field that is left out (or null) stays as it is. A present field
+// replaces the value, also with an empty one. A list or a cap is inside a message
+// for that reason: {} clears it, and leaving it out doesn't.
+//
+// A page_token is opaque and bound (HMAC) to the caller and to every other
+// parameter of the query. One that is unknown, expired, of another caller or of
+// another query is refused with 400. A page_size of 0 means the server's default;
+// the server caps it, and refuses a negative one.
+//
+// Refusals are workfort.common.v1.Problem. Its `code` is one of:
+//   invalid_request         400  breaks a rule of a field, or has something that
+//                                Uplink doesn't know
+//   confirmation_required   400  confirm isn't true
+//   permission_denied       403  the caller can see the resource, but may not do
+//                                this
+//   sensitive_downgrade     403  sensitive can't go back to false, for anyone
+//   not_found               404  no such resource, or the caller can't see it
+//   revision_conflict       409  expected_revision isn't the current one
+//   snapshot_conflict       409  expected_snapshot_hash isn't the current one
+//   state_conflict          409  the resource can't do this in its state
+//   idempotency_conflict    409  the key was used for another request
+//   address_in_use          409  an address is active on another mailbox
+//   cursor_expired          410  read the lists again (events.proto)
+//   quota_exhausted         429  the mailbox's or the Fort's cap is reached
+// Clients treat a code that they don't know by its status.
+//
+// Permissions
+// -----------
+// Permissions of the shared policy (workfort.policy.v1). The only scope key is
+// `mailbox`, with value_syntax "exact": one opaque mailbox ID. P is privileged, E
+// is explicit_only.
+//   uplink:policy:read               ordinary
+//   uplink:policy:admin              P
+//   uplink:provider:manage           P     connections, domains, sender
+//                                          identities, suppressions, Fort quota;
+//                                          those who write mail can look up the
+//                                          senders of their mailbox without it
+//                                          (ListSenderIdentitiesRequest)
+//   uplink:mailbox:manage            P     scope mailbox; configuration only
+//   uplink:mailbox:read              ordinary, scope mailbox
+//   uplink:mailbox:read_sensitive    P, E  scope mailbox; people only
+//   uplink:mailbox:draft             ordinary, scope mailbox
+//   uplink:mailbox:send              P, E  scope mailbox; people only for now
+//   uplink:mailbox:approve_send      P, E  scope mailbox; people only
+//   uplink:quarantine:manage         P, E  people only
+//   uplink:storage:read_totals       P
+//   uplink:storage:prune             P     scope mailbox
+//   uplink:storage:read_reclaim_impact  P
+//
+// Uplink enforces these rules itself, on top of the grants, on every call, event,
+// issued link and dispatch:
+//   - A caller is (kind, principal): a user's OIDC subject with its issuer, or an
+//     agent's ID, never a display name. A rule names them as "user:<sub>" or
+//     "agent:<id>", so a user and an agent with the same ID are never mixed up.
+//   - Administration never gives content. Neither uplink:policy:admin,
+//     uplink:provider:manage, uplink:mailbox:manage nor uplink:quarantine:manage
+//     lets anyone read mail.
+//   - A direct grant is one of Uplink's own rules that names the caller itself,
+//     the exact permission and exactly one mailbox ID. A group, a team, "*", a
+//     bundle, a wildcard permission, and a missing or wildcard scope are not
+//     direct. Every E permission with scope mailbox needs a direct grant.
+//   - HUMAN mailbox: agents are always denied, also as members of a team or a role
+//     that has a grant.
+//   - AGENT mailbox: an agent needs all of: it is the assigned_agent_id, it has a
+//     direct grant for the permission itself (uplink:mailbox:read, and
+//     uplink:mailbox:draft to write drafts), and Hive says
+//     AGENT_ACCESS_STATE_ACTIVE in a fresh directory. Bundles, teams, roles and
+//     wildcards never count for an agent. People read it by their own grants, for
+//     oversight and approval, also when the agent was disabled or deleted.
+//   - Sensitive mailbox: everything that shows content needs a direct
+//     uplink:mailbox:read_sensitive: deliveries, search, drafts, uploads, review,
+//     links, submissions and events. uplink:mailbox:draft, send or approve_send
+//     alone opens nothing.
+//   - Everywhere else, writing and sending need the right to read too.
+//   - Drafts: seeing one needs the right to read, and uplink:mailbox:draft or
+//     uplink:mailbox:approve_send; changing one needs uplink:mailbox:draft. An
+//     agent changes only drafts that it created (mail.proto).
+//   - Fail closed. A stale or missing directory denies every agent, and every
+//     person whose grant comes from a team. A bundle past its max_age gives no
+//     privileged permission. Ordinary bundle grants outlive max_age, so they are
+//     never the reason that an agent or a sensitive mailbox is reachable.
+//   - A signed storage link is a bearer link: a revocation stops new links, and a
+//     link given out before works until it expires.
+//
+// Cases: contract-tests/uplink_v1.json.
+
+// ---------------------------------------------------------------------------
+// Provider connections (uplink:provider:manage).
+
+// ProviderAdapterKind is the adapter that a connection uses.
+enum ProviderAdapterKind {
+  // Refused in a request.
+  PROVIDER_ADAPTER_KIND_UNSPECIFIED = 0;
+  PROVIDER_ADAPTER_KIND_RESEND = 1;
+  PROVIDER_ADAPTER_KIND_AMAZON_SES = 2;
+  PROVIDER_ADAPTER_KIND_CLOUDFLARE_EMAIL_WORKER = 3;
+  PROVIDER_ADAPTER_KIND_IMAP_SMTP = 4;
+  PROVIDER_ADAPTER_KIND_MAILGUN = 5;
+}
+
+// ProviderCapability is something that an adapter can do. One that is missing is
+// unsupported, which never counts as verified.
+enum ProviderCapability {
+  PROVIDER_CAPABILITY_UNSPECIFIED = 0;
+  // Send mail.
+  PROVIDER_CAPABILITY_SUBMIT = 1;
+  // Bring in mail through a webhook.
+  PROVIDER_CAPABILITY_INBOUND_WEBHOOK = 2;
+  // Report deliveries, bounces and complaints.
+  PROVIDER_CAPABILITY_DELIVERY_EVENTS = 3;
+  // Check a domain's DNS records.
+  PROVIDER_CAPABILITY_DOMAIN_VERIFY = 4;
+  // Fetch new mail from a stored position.
+  PROVIDER_CAPABILITY_CHECKPOINT_PULL = 5;
+}
+
+// ProviderConnection is the Fort's own account at a provider. Uplink never falls
+// back to another connection, another Fort's or WorkFort's, whatever fails.
+message ProviderConnection {
+  string id = 1;
+  string name = 2;
+  ProviderAdapterKind adapter_kind = 3;
+  // Opaque name of the secret. Never the secret itself.
+  string credential_ref = 4;
+  // What the adapter can do. Set by Uplink; no request has it.
+  repeated ProviderCapability capabilities = 5;
+  // Always sent, also when false: then nothing is sent or taken in through it.
+  optional bool enabled = 6;
+  // Recipients (To, Cc and Bcc) that the Fort may send to through it. Absent: no
+  // cap. 0: nothing may be sent.
+  optional int64 fort_daily_recipient_cap = 7;
+  optional int64 fort_monthly_recipient_cap = 8;
+  int64 revision = 9;
+  google.protobuf.Timestamp created_at = 10;
+  google.protobuf.Timestamp updated_at = 11;
+}
+
+message ListProviderConnectionsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+}
+
+message ListProviderConnectionsResponse {
+  repeated ProviderConnection connections = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+message CreateProviderConnectionRequest {
+  // Required.
+  string name = 1;
+  // Required. Can't change later.
+  ProviderAdapterKind adapter_kind = 2;
+  // Required. The name of a secret that exists. A value that looks like a secret
+  // is refused, and never repeated in the refusal.
+  string credential_ref = 3;
+  bool enabled = 4;
+  // Absent: no cap. Negative is refused.
+  optional int64 fort_daily_recipient_cap = 5;
+  optional int64 fort_monthly_recipient_cap = 6;
+}
+
+// RecipientCapPatch replaces a cap in a PATCH.
+message RecipientCapPatch {
+  // The new cap; 0 stops sending. Absent ({}): no cap any more. Negative is
+  // refused.
+  optional int64 recipients = 1;
+}
+
+message UpdateProviderConnectionRequest {
+  // Required.
+  int64 expected_revision = 1;
+  // Empty is refused.
+  optional string name = 2;
+  // Empty is refused. A new one can be another account, so it gives every domain
+  // direction that uses the connection a new binding_revision.
+  optional string credential_ref = 3;
+  optional bool enabled = 4;
+  RecipientCapPatch fort_daily_recipient_cap = 5;
+  RecipientCapPatch fort_monthly_recipient_cap = 6;
+}
+
+// DeleteProviderConnectionRequest is the query of DELETE
+// /v1/providers/{connection_id}. A connection that a domain uses is refused with
+// state_conflict.
+message DeleteProviderConnectionRequest {
+  // Required.
+  int64 expected_revision = 1;
+}
+
+// ProviderQuotaStatus is what the whole Fort has sent through a connection. It is
+// separate from MailboxQuotaStatus, because it needs uplink:provider:manage: the
+// numbers say something about mailboxes that the caller may not see.
+message ProviderQuotaStatus {
+  string connection_id = 1;
+  // Recipients in the current day and month (UTC), with those reserved by queued
+  // submissions. Absent: unknown. 0 is sent.
+  optional int64 fort_daily_used = 2;
+  optional int64 fort_monthly_used = 3;
+  // Absent: no cap. 0 is sent.
+  optional int64 fort_daily_cap = 4;
+  optional int64 fort_monthly_cap = 5;
+  // Never MAILBOX_QUOTA_EXHAUSTED.
+  ThrottleState throttle_state = 6;
+  // When sending can work again. Absent when it isn't throttled, or unknown.
+  google.protobuf.Timestamp retry_after = 7;
+}
+
+// ---------------------------------------------------------------------------
+// Domains (uplink:provider:manage).
+
+// MailDirection is a direction of mail.
+enum MailDirection {
+  // Refused in a request.
+  MAIL_DIRECTION_UNSPECIFIED = 0;
+  MAIL_DIRECTION_INBOUND = 1;
+  MAIL_DIRECTION_OUTBOUND = 2;
+}
+
+// DomainVerificationStatus is the state of one direction of a domain. Only
+// VERIFIED, together with a proof of the current binding, lets mail through;
+// readers treat a value that they don't know as UNVERIFIED.
+enum DomainVerificationStatus {
+  DOMAIN_VERIFICATION_STATUS_UNSPECIFIED = 0;
+  // Not checked for this binding, or not bound to a connection.
+  DOMAIN_VERIFICATION_STATUS_UNVERIFIED = 1;
+  DOMAIN_VERIFICATION_STATUS_PENDING = 2;
+  DOMAIN_VERIFICATION_STATUS_VERIFIED = 3;
+  DOMAIN_VERIFICATION_STATUS_FAILED = 4;
+  // The adapter can't verify this direction. Not verified.
+  DOMAIN_VERIFICATION_STATUS_UNSUPPORTED = 5;
+}
+
+// DnsRecord is a DNS record that a direction needs.
+message DnsRecord {
+  // Such as "TXT", "CNAME" or "MX".
+  string type = 1;
+  string name = 2;
+  string value = 3;
+  // MX only.
+  optional int32 priority = 4;
+  // Of this record alone.
+  DomainVerificationStatus status = 5;
+}
+
+// DomainBindingProof says what exactly was proven. Uplink makes it; no request
+// has one. It holds only while its three values are those of the domain and the
+// direction now.
+message DomainBindingProof {
+  string domain = 1;
+  string connection_id = 2;
+  int64 binding_revision = 3;
+  google.protobuf.Timestamp proven_at = 4;
+}
+
+// OutboundDomainVerification says whether the domain may send. It says nothing
+// about receiving.
+message OutboundDomainVerification {
+  DomainVerificationStatus status = 1;
+  repeated DnsRecord required_dns_records = 2;
+  // Absent when this binding was never checked.
+  google.protobuf.Timestamp last_checked_at = 3;
+  // Starts at 1. Goes up when outbound_connection_id changes, and when that
+  // connection gets another credential.
+  int64 binding_revision = 4;
+  // Only when VERIFIED.
+  DomainBindingProof proof = 5;
+}
+
+// InboundDomainVerification says whether the domain may receive. It says nothing
+// about sending.
+message InboundDomainVerification {
+  // VERIFIED needs envelope_routing_verified; right DNS records alone leave it
+  // PENDING.
+  DomainVerificationStatus status = 1;
+  repeated DnsRecord required_dns_records = 2;
+  // Absent when this binding was never checked.
+  google.protobuf.Timestamp last_checked_at = 3;
+  // Starts at 1. Goes up when inbound_connection_id changes, and when that
+  // connection gets another credential.
+  int64 binding_revision = 4;
+  // Only when VERIFIED.
+  DomainBindingProof proof = 5;
+  // Uplink has its own evidence, from the provider's trusted envelope and for
+  // this binding, that it learns the real envelope recipients. A webhook's
+  // signature, DNS records and the headers To, Cc and Received prove nothing
+  // here. False: all inbound mail of the domain goes to quarantine.
+  bool envelope_routing_verified = 6;
+}
+
+// Domain is a mail domain of the Fort. Each direction has its own connection and
+// its own verification.
+//
+// A direction is proven when its status is VERIFIED and its proof has this
+// domain, the direction's current connection ID and its current binding_revision
+// (and, inbound, envelope_routing_verified is true). Changing the connection of a
+// direction gives it a new binding_revision, UNVERIFIED and no proof, in the same
+// write. The other direction stays as it is.
+message Domain {
+  string id = 1;
+  // Lowercase, IDNs in their ASCII form.
+  string domain = 2;
+  // Empty: the domain doesn't send.
+  string outbound_connection_id = 3;
+  // Empty: the domain doesn't receive.
+  string inbound_connection_id = 4;
+  // Always sent.
+  OutboundDomainVerification outbound_verification = 5;
+  // Always sent.
+  InboundDomainVerification inbound_verification = 6;
+  int64 revision = 7;
+  google.protobuf.Timestamp created_at = 8;
+  google.protobuf.Timestamp updated_at = 9;
+}
+
+message ListDomainsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+}
+
+message ListDomainsResponse {
+  repeated Domain domains = 1;
+  string next_page_token = 2;
+}
+
+message CreateDomainRequest {
+  // Required. Can't change later.
+  string domain = 1;
+  string outbound_connection_id = 2;
+  string inbound_connection_id = 3;
+}
+
+// UpdateDomainRequest binds the directions. Nothing about verification can be
+// written.
+message UpdateDomainRequest {
+  // Required.
+  int64 expected_revision = 1;
+  // Empty: the direction has no connection any more. The current value changes
+  // nothing, and keeps the proof.
+  optional string outbound_connection_id = 2;
+  optional string inbound_connection_id = 3;
+}
+
+// DeleteDomainRequest is the query of DELETE /v1/domains/{domain_id}. A domain
+// that a sender identity or a mailbox address uses is refused with
+// state_conflict.
+message DeleteDomainRequest {
+  // Required.
+  int64 expected_revision = 1;
+}
+
+// VerifyDomainRequest asks Uplink to check one direction. The answer can still be
+// PENDING. A result for a binding that has changed in the meantime is dropped.
+message VerifyDomainRequest {
+  // Required.
+  MailDirection direction = 1;
+  // Required.
+  int64 expected_revision = 2;
+}
+
+// ---------------------------------------------------------------------------
+// Sender identities and suppressions (uplink:provider:manage, except for the
+// lookup in ListSenderIdentitiesRequest).
+
+// SenderIdentity is an address that a mailbox may send from.
+message SenderIdentity {
+  string id = 1;
+  string domain_id = 2;
+  string address = 3;
+  string display_name = 4;
+  // Reply-To of drafts that don't have their own. Empty: none.
+  string reply_to_address = 5;
+  // The only mailbox that may use it.
+  string mailbox_id = 6;
+  // The outbound direction of its domain is proven now. Set by Uplink; no request
+  // has it.
+  bool verified = 7;
+  // Always sent, also when false.
+  optional bool enabled = 8;
+  int64 revision = 9;
+}
+
+// ListSenderIdentitiesRequest is the query of GET /v1/sender-identities.
+//
+// With uplink:provider:manage it lists every identity, also those that can't be
+// used now.
+//
+// Without it, it is the lookup for choosing a draft's sender in one mailbox:
+//   - mailbox_id is required; without it the answer is permission_denied.
+//   - The caller needs the right to read that mailbox (read_sensitive for a
+//     sensitive one), and uplink:mailbox:draft or uplink:mailbox:send for it. An
+//     agent needs what it needs to draft there: the assignment, direct grants and
+//     a fresh ACTIVE. Otherwise the answer is not_found, the same as for a mailbox
+//     that doesn't exist. uplink:mailbox:approve_send doesn't count: a reviewer
+//     sees the resolved sender in the draft.
+//   - It lists only identities of that mailbox that are verified and enabled now.
+//     The others are left out before the pages are made, so no page, count or token
+//     shows that there are more.
+//
+// The rights are checked again for each page. A page_token is bound to the caller
+// and the mailbox_id, as everywhere, and also to which of the two lists it is of.
+message ListSenderIdentitiesRequest {
+  // Only of this mailbox. Empty: all, only with uplink:provider:manage.
+  string mailbox_id = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message ListSenderIdentitiesResponse {
+  repeated SenderIdentity sender_identities = 1;
+  string next_page_token = 2;
+}
+
+message CreateSenderIdentityRequest {
+  // Required, like address and mailbox_id. None of the three can change later.
+  string domain_id = 1;
+  // In the domain.
+  string address = 2;
+  string display_name = 3;
+  string reply_to_address = 4;
+  string mailbox_id = 5;
+  bool enabled = 6;
+}
+
+message UpdateSenderIdentityRequest {
+  // Required.
+  int64 expected_revision = 1;
+  // Empty: no name. A new name or Reply-To changes the snapshot of the drafts that
+  // use the identity (Draft.snapshot_hash).
+  optional string display_name = 2;
+  // Empty: no Reply-To.
+  optional string reply_to_address = 3;
+  optional bool enabled = 4;
+}
+
+// DeleteSenderIdentityRequest is the query of DELETE
+// /v1/sender-identities/{sender_id}.
+message DeleteSenderIdentityRequest {
+  // Required.
+  int64 expected_revision = 1;
+}
+
+// SuppressionReason says why an address gets no mail.
+enum SuppressionReason {
+  SUPPRESSION_REASON_UNSPECIFIED = 0;
+  SUPPRESSION_REASON_HARD_BOUNCE = 1;
+  SUPPRESSION_REASON_COMPLAINT = 2;
+  // Someone added it. The only reason of CreateSuppressionRequest.
+  SUPPRESSION_REASON_MANUAL = 3;
+}
+
+// SuppressionEntry is an address that the Fort doesn't send to. It never changes,
+// so it has no revision.
+message SuppressionEntry {
+  string id = 1;
+  string address = 2;
+  SuppressionReason reason = 3;
+  google.protobuf.Timestamp created_at = 4;
+  // Absent: for good.
+  google.protobuf.Timestamp expires_at = 5;
+}
+
+message ListSuppressionsRequest {
+  // Only this address. Empty: all.
+  string address = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message ListSuppressionsResponse {
+  repeated SuppressionEntry suppressions = 1;
+  string next_page_token = 2;
+}
+
+message CreateSuppressionRequest {
+  // Required.
+  string address = 1;
+  google.protobuf.Timestamp expires_at = 2;
+}
+
+// ---------------------------------------------------------------------------
+// Mailboxes and quotas.
+
+// MailboxClass says whose mailbox it is. It is checked apart from all grants.
+enum MailboxClass {
+  // Refused in a request. Readers treat it, and a value that they don't know, as
+  // a mailbox that no agent may open.
+  MAILBOX_CLASS_UNSPECIFIED = 0;
+  // People only.
+  MAILBOX_CLASS_HUMAN = 1;
+  // One assigned agent, and people with a grant.
+  MAILBOX_CLASS_AGENT = 2;
+}
+
+// OutboundLimits bound what a mailbox may send. Uplink counts them in the
+// transaction that queues a submission, so parallel ones can't overspend.
+message OutboundLimits {
+  // Recipients (To, Cc and Bcc). Absent: no cap of the mailbox's own. 0: nothing
+  // may be sent. Negative is refused.
+  optional int64 daily_recipient_cap = 1;
+  optional int64 hourly_recipient_cap = 2;
+  optional int32 max_recipients_per_message = 3;
+  // When either list has an entry, every recipient must be in allowed_recipients
+  // or in a domain of allowed_recipient_domains (that domain exactly, without its
+  // subdomains). Both empty: anyone.
+  repeated string allowed_recipients = 4;
+  repeated string allowed_recipient_domains = 5;
+}
+
+// Mailbox is a mailbox and its configuration. It is sent to callers who may read
+// or manage it; everyone else gets not_found.
+message Mailbox {
+  string id = 1;
+  string name = 2;
+  repeated string addresses = 3;
+  // Never changes.
+  MailboxClass mailbox_class = 4;
+  // Only a direct uplink:mailbox:read_sensitive opens it. Only for HUMAN. Never
+  // goes back to false.
+  bool sensitive = 5;
+  // Agent ID (Hive). Only for AGENT. Never changes, also when the agent is gone.
+  string assigned_agent_id = 6;
+  OutboundLimits outbound_limits = 7;
+  // Unread deliveries. Absent when the caller may not read the mailbox, also when
+  // they manage it. 0 is sent.
+  optional int64 unread_count = 8;
+  int64 revision = 9;
+  google.protobuf.Timestamp created_at = 10;
+  google.protobuf.Timestamp updated_at = 11;
+}
+
+// ListMailboxesRequest lists the mailboxes that the caller may read or manage.
+// Nothing shows that others were left out.
+message ListMailboxesRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+}
+
+message ListMailboxesResponse {
+  repeated Mailbox mailboxes = 1;
+  string next_page_token = 2;
+}
+
+// CreateMailboxRequest needs uplink:mailbox:manage without a scope.
+message CreateMailboxRequest {
+  // Required.
+  string name = 1;
+  // Each in a domain of the Fort, and not active on another mailbox
+  // (address_in_use).
+  repeated string addresses = 2;
+  // Required.
+  MailboxClass mailbox_class = 3;
+  // Refused with AGENT.
+  bool sensitive = 4;
+  // Required with AGENT: an agent that Hive's directory lists with kind "agent".
+  // Refused with HUMAN.
+  string assigned_agent_id = 5;
+  OutboundLimits outbound_limits = 6;
+}
+
+// StringListPatch replaces a list in a PATCH.
+message StringListPatch {
+  // The whole new list. Empty ({}): clears it.
+  repeated string values = 1;
+}
+
+// UpdateMailboxRequest needs uplink:mailbox:manage for the mailbox. It has no
+// mailbox_class and no assigned_agent_id, because neither can change: a manager
+// could otherwise open old mail to someone else.
+message UpdateMailboxRequest {
+  // Required.
+  int64 expected_revision = 1;
+  // Empty is refused.
+  optional string name = 2;
+  // On a sensitive mailbox it also needs uplink:policy:admin. An address that is
+  // active on another mailbox is refused with address_in_use, for everyone.
+  StringListPatch addresses = 3;
+  // True on a mailbox that isn't sensitive also needs uplink:policy:admin, and is
+  // refused for AGENT. False on a sensitive one is refused with
+  // sensitive_downgrade, for everyone. The current value changes nothing.
+  optional bool sensitive = 4;
+  // Replaces all limits; {} removes them.
+  OutboundLimits outbound_limits = 5;
+}
+
+// ThrottleState says whether sending works now.
+enum ThrottleState {
+  // Readers treat it, and a value that they don't know, as unknown.
+  THROTTLE_STATE_UNSPECIFIED = 0;
+  THROTTLE_STATE_OK = 1;
+  // The provider asked to slow down. Passes by itself.
+  THROTTLE_STATE_PROVIDER_THROTTLED = 2;
+  THROTTLE_STATE_MAILBOX_QUOTA_EXHAUSTED = 3;
+  // A cap of the Fort or of its account at the provider is reached. No numbers go
+  // with it here; ProviderQuotaStatus has them.
+  THROTTLE_STATE_FORT_QUOTA_EXHAUSTED = 4;
+}
+
+// MailboxQuotaStatus is what one mailbox has sent, for callers who may read or
+// manage it. It has no numbers of the Fort.
+message MailboxQuotaStatus {
+  string mailbox_id = 1;
+  // Recipients in the current day and hour (UTC), with those reserved by queued
+  // submissions. Absent: unknown. 0 is sent.
+  optional int64 daily_used = 2;
+  optional int64 hourly_used = 3;
+  // Absent: no cap. 0 is sent.
+  optional int64 daily_cap = 4;
+  optional int64 hourly_cap = 5;
+  ThrottleState throttle_state = 6;
+  // When sending can work again. Absent when it isn't throttled, or unknown.
+  google.protobuf.Timestamp retry_after = 7;
+}
+
+// ---------------------------------------------------------------------------
+// Quarantine (uplink:quarantine:manage, people only).
+//
+// Inbound mail that Uplink can't route with proof waits here. Nobody can send it
+// to a mailbox of their choice. It is triaged by metadata alone: no subject,
+// sender, recipient or body. Mail that can't be attributed to this Fort isn't
+// listed at all.
+
+// QuarantineReason says why mail is in quarantine.
+enum QuarantineReason {
+  QUARANTINE_REASON_UNSPECIFIED = 0;
+  // Nothing trusted says who the envelope recipient was.
+  QUARANTINE_REASON_ENVELOPE_UNPROVEN = 1;
+  // The proven recipient has no mailbox.
+  QUARANTINE_REASON_UNKNOWN_RECIPIENT = 2;
+  // More than one destination is possible.
+  QUARANTINE_REASON_AMBIGUOUS_DESTINATION = 3;
+  // Over a limit for size, nesting, parts or attachments.
+  QUARANTINE_REASON_SIZE_OR_MIME_LIMIT = 4;
+}
+
+message QuarantinedItem {
+  string id = 1;
+  string connection_id = 2;
+  QuarantineReason reason = 3;
+  google.protobuf.Timestamp received_at = 4;
+  int64 size_bytes = 5;
+  // How many recipients the message claims. Not proven.
+  int32 claimed_recipients_count = 6;
+  int64 revision = 7;
+  // When Uplink removes it by itself.
+  google.protobuf.Timestamp retention_expires_at = 8;
+}
+
+message ListQuarantinedItemsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+}
+
+message ListQuarantinedItemsResponse {
+  repeated QuarantinedItem items = 1;
+  string next_page_token = 2;
+}
+
+// DiscardQuarantinedRequest removes an item for good.
+message DiscardQuarantinedRequest {
+  // Required.
+  int64 expected_revision = 1;
+}
+
+// ReprocessQuarantinedRequest asks Uplink to route an item again, for example
+// after a domain was verified. It names no destination: Uplink takes only the one
+// that it can prove. The same key with the same request returns the recorded
+// answer, after the caller's rights were checked again; with another request it
+// is idempotency_conflict.
+message ReprocessQuarantinedRequest {
+  // Required.
+  int64 expected_revision = 1;
+  // Required. 1 to 255 bytes.
+  string idempotency_key = 2;
+}
+
+// ReprocessOutcome is what happened. Readers treat a value that they don't know
+// as STILL_UNROUTABLE.
+enum ReprocessOutcome {
+  REPROCESS_OUTCOME_UNSPECIFIED = 0;
+  // Delivered. All of this held: the original envelope is proven, it has exactly
+  // one authorized destination in this Fort, that is a HUMAN mailbox, and the
+  // caller may read it (a sensitive one with uplink:mailbox:read_sensitive).
+  REPROCESS_OUTCOME_REPROCESSED = 1;
+  // Something of that didn't hold; the item stays. The answer doesn't say that a
+  // destination exists that the caller may not read.
+  REPROCESS_OUTCOME_STILL_UNROUTABLE = 2;
+  // It can never be delivered, for example because it is over a limit. It stays
+  // until it is discarded or its retention ends.
+  REPROCESS_OUTCOME_REJECTED = 3;
+}
+
+// ReprocessQuarantinedResponse says only what happened, never where the mail went
+// or what is in it.
+message ReprocessQuarantinedResponse {
+  string quarantine_id = 1;
+  ReprocessOutcome outcome = 2;
+}

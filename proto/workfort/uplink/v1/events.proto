@@ -1,0 +1,117 @@
+syntax = "proto3";
+
+package workfort.uplink.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplinkv1";
+
+// Change events of a mailbox, and the webhooks that mail providers call.
+// admin.proto has the rules for requests, refusals and permissions.
+//
+//   GET /v1/events         query ListMailboxEventsRequest
+//                          -> ListMailboxEventsResponse
+//   GET /v1/events/stream  WebSocket, query StreamMailboxEventsRequest; each text
+//                          frame is one MailboxEvent
+//
+// An event says that something changed, and which revision it has now. It has no
+// subject, address, body, file name, reason or provider data. Clients read the
+// resource itself, which checks their rights again.
+//
+// Uplink checks the caller before every single event that it sends, on an open
+// stream too, and not just when it opens: the right to the resource that the
+// event is about, uplink:mailbox:read_sensitive for a sensitive mailbox, and for
+// an agent a fresh ACTIVE. What each kind needs is at MailboxEventKind. An event
+// that the caller may not get is skipped, and nothing says so. A stream whose
+// caller may not read the mailbox any more is closed with code 1008.
+//
+// Webhooks from providers
+// -----------------------
+// Two routes for adapters. They aren't for clients, take no sign-in of the Fort,
+// and their bodies are the provider's own, so they have no type here:
+//
+//   POST /v1/webhooks/inbound/{connection_id}   inbound mail
+//   POST /v1/webhooks/delivery/{connection_id}  delivery, deferral, bounce and
+//                                               complaint events
+//
+// A provider that has only one webhook sends both to either route: what an event
+// is follows from its verified body, not from the route. Nobody has to register
+// two URLs. Both routes do the same, in this order:
+//   1. Bound the size, then verify the provider's signature over the raw bytes,
+//      with the secret of this connection and endpoint, before anything is
+//      parsed. A wrong or missing signature is 401.
+//   2. Verify that the signed timestamp is fresh. An old one is 401.
+//   3. Store the event durably and once, by connection and the provider's event
+//      ID, whichever route it came by. A repeat does nothing more.
+//   4. Only then answer 200. When it can't be stored the answer is 503, so that
+//      the provider tries again.
+// The Fort comes from the connection, never from the body. A signed webhook proves
+// the provider, not the sender of the mail and not its envelope: routing needs
+// what InboundDomainVerification.envelope_routing_verified stands for, and
+// everything else goes to quarantine. Uplink fetches content by ID from the
+// provider's fixed API, never from a URL in a payload. An event about a delivery
+// changes only the recipients that it names (SubmissionRecipientOutcome). Logs
+// have no payload, credential or signed URL.
+//
+// Cases: contract-tests/uplink_v1.json.
+
+// MailboxEventKind is what changed. Everything needs the right to read the mailbox
+// and what is said at the kind.
+enum MailboxEventKind {
+  // Readers ignore it, and a value that they don't know.
+  MAILBOX_EVENT_KIND_UNSPECIFIED = 0;
+  // resource_id is a delivery.
+  MAILBOX_EVENT_KIND_DELIVERY_CREATED = 1;
+  MAILBOX_EVENT_KIND_DELIVERY_UPDATED = 2;
+  // resource_id is a draft. Also needs uplink:mailbox:draft or
+  // uplink:mailbox:approve_send.
+  MAILBOX_EVENT_KIND_DRAFT_CREATED = 3;
+  MAILBOX_EVENT_KIND_DRAFT_UPDATED = 4;
+  MAILBOX_EVENT_KIND_DRAFT_DELETED = 5;
+  // resource_id is a submission. Also when only one recipient changed.
+  MAILBOX_EVENT_KIND_SUBMISSION_CREATED = 6;
+  MAILBOX_EVENT_KIND_SUBMISSION_UPDATED = 7;
+  // resource_id is the mailbox: its configuration changed.
+  MAILBOX_EVENT_KIND_MAILBOX_UPDATED = 8;
+}
+
+message MailboxEvent {
+  // Opaque. Also a cursor: send it as after_cursor to go on after this event.
+  string event_id = 1;
+  string mailbox_id = 2;
+  MailboxEventKind kind = 3;
+  string resource_id = 4;
+  // Of the resource after the change. For DRAFT_DELETED its last one.
+  int64 revision = 5;
+  google.protobuf.Timestamp occurred_at = 6;
+}
+
+// ListMailboxEventsRequest is the query of GET /v1/events.
+message ListMailboxEventsRequest {
+  // Required. One mailbox.
+  string mailbox_id = 1;
+  // event_id of the last event that the caller has, or next_cursor. Empty: from
+  // the oldest event that Uplink still has. One that is too old is refused with
+  // 410 (cursor_expired): read the lists again, then go on without a cursor. One
+  // of another mailbox is refused with 400. A cursor gives no rights.
+  string after_cursor = 2;
+  // 0 means the server's default. The server caps it, and refuses a negative one.
+  int32 limit = 3;
+}
+
+message ListMailboxEventsResponse {
+  // Oldest first.
+  repeated MailboxEvent events = 1;
+  // For the next call. Always sent, also without events.
+  string next_cursor = 2;
+}
+
+// StreamMailboxEventsRequest is the query of GET /v1/events/stream. It is checked
+// before the connection becomes a WebSocket, with the same refusals. The stream
+// starts with the events after after_cursor and goes on with new ones.
+message StreamMailboxEventsRequest {
+  // Required.
+  string mailbox_id = 1;
+  // As in ListMailboxEventsRequest. Empty: only new events.
+  string after_cursor = 2;
+}
