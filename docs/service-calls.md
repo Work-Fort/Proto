@@ -507,6 +507,7 @@ exists here and at least one side still uses a hand-written struct.
 | Clients → Combine | verified build receipts of a repository: verify, list, get (`/api/v1/repos/{repo}/build-receipts...`) | `combine/v1/build_receipt.proto` | Defined; new here |
 | Clients → Combine | exact-revision transfer between Forts: offer and revoke (`/api/v1/repos/{repo}/revision-offers`, `/api/v1/revision-offers/{offer_id}...`), import, read and promote (`/api/v1/repos/{repo}/revision-imports...`); requests are read strictly | `combine/v1/revision_transfer.proto`; the bundle is not JSON | Defined; new here |
 | Combine → Combine (of another Fort) | confirmation of an offer by the target, as its own configured identity (`GET /api/v1/revision-offers/{offer_id}`) | `RevisionOffer` (`combine/v1/revision_transfer.proto`) | Defined; new here |
+| Clients → Combine | reading one exact revision: resolve a ref, list a directory, read a window of a file (`/api/v1/repos/{repo}/revisions/...`); requests are read strictly; see [Reading a revision from Combine](#reading-a-revision-from-combine) | `combine/v1/revision_read.proto`; refusals are `ApiError` | Defined; new here |
 | Allot clients → Allot hub | ingest, status, budget, health | `IngestRequest` / `IngestResponse`, `AccountReport`, `CheckBudgetResponse`, `HubHealthResponse` (`allot/v1/hub_api.proto`) | Defined |
 | Report clients → Allot hub | detailed usage reports (`GET /v1/reports/usage`) | `UsageReportRequest` / `UsageReportResponse` (`allot/v1/usage_report.proto`) | Defined; new here |
 | Anvil, Voidable | none found | | |
@@ -791,6 +792,32 @@ cases in [`nexus_exec_tokens.json`](../contract-tests/nexus_exec_tokens.json):
 - **Secret.** Nexus stores only a hash. The token is in the answer that minted it, never in
   `GET /v1/vms`, `GET /v1/vms/{id}`, a replay, a log or an audit payload. Nexus accepts only tokens it
   minted itself, never a credential of another service.
+
+### Reading a revision from Combine
+
+For callers that read code, such as an agent's file tools. It is apart from
+`browse.proto`, which follows refs, shows lines and replaces text that isn't valid
+UTF-8. The rules are in
+[`revision_read.proto`](../proto/workfort/combine/v1/revision_read.proto), with cases in
+[`combine_revision_read.json`](../contract-tests/combine_revision_read.json).
+
+- **Pin first.** Resolve a ref once and keep `repo_id` and `commit_sha`. Listing and
+  reading take only these. A branch that moves changes nothing. A repository that was
+  made again with the same name is `404 not_found`, and a commit that is no longer
+  reachable is `404 revision_not_found`, the same as one that never existed.
+- **Access on every call.** Neither a commit ID, a `page_token` nor an answer in a cache
+  gives access. Every answer has `Cache-Control: private, no-store`.
+- **Exact names.** Use `path_bytes` and `name_bytes` as keys and to ask again, never the
+  display text. A backslash is part of a name. In a query, `path_bytes` is base64url
+  without padding, and a plus sign in `path` is `%2B`.
+- **Windows of bytes.** 64 KiB by default and at most 256 KiB. An offset at the end gives
+  empty content with `eof`; beyond it is `400`. A window can cut a character in two, so
+  the caller joins or trims text itself.
+- **Limits on work** also count what is skipped. A far offset in a huge file is
+  `413 limit_exceeded`, also for one byte. A huge directory ends with `truncated`: the
+  entries that are missing are on no page, so never take that listing as complete.
+- **Routes.** Combine registers these before its greedy `/repos/{repo}` routes, also for
+  names with slashes.
 
 ### Message search in Sharkfin
 
@@ -1560,7 +1587,7 @@ the `/v1/storage/usage` route of Flow, Nexus, Combine and Sharkfin,
 Sharkfin's `/api/v1/storage/attachments...` and `/api/v1/admin/storage/retention` routes, its `/api/v1/messages/search` route,
 its `/api/v1/me/wake-channels...` and `/api/v1/channels/{channel}/wake-agents...` routes and its `/api/v1/wake/check-target` route,
 its `/api/v1/channels/{channel}/messages/{seq}/references` route, its `.../card-function-calls` and `/api/v1/card-function-calls/{call_id}/respond` routes,
-the `.../policy/setup-grants/...` routes of Flow, Hive, Combine and Sharkfin,
+the `.../policy/setup-grants/...` routes of Flow, Hive, Combine and Sharkfin, Combine's `/api/v1/repos/{repo}/revisions/...` routes,
 Hive's `/v1/directory/teams/history-checkpoint`, `/v1/authz/invalidations/stream`, `/v1/documents/{id}/attachments`, `/v1/me/devices/grants`, `/v1/runtime-env...` and `/v1/settings/keepers` routes, Pylon's `/api/shared-ui/...` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`,
 `GET /v1/vms/{id}/exec/stream`, `/v1/vms/{id}/exec-tokens...`, `/v1/config/exec` and the `/v1/peer/remote-devices/...` and `/v1/delegated/jobs/{id}/...` routes, are newer: their types were added here first.
 
@@ -1575,10 +1602,10 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | Flow | 182 | 152 | 30 | 0 |
 | Hive | 219 | 186 | 33 | 0 |
 | Nexus | 272 | 215 | 57 | 0 |
-| Combine | 145 | 132 | 13 | 0 |
+| Combine | 148 | 135 | 13 | 0 |
 | Sharkfin | 140 | 114 | 26 | 0 |
 | Pylon | 61 | 47 | 14 | 0 |
-| **All** | 1019 | 846 | 173 | 0 |
+| **All** | 1022 | 849 | 173 | 0 |
 
 ### Flow
 
@@ -2442,6 +2469,9 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | POST | `/api/v1/repos/{repo}/pulls/{number}/merge` | `MergePullRequestRequest` → `PullRequest` |
 | GET | `/api/v1/repos/{repo}/pulls/{number}/reviews` | bare array of `PullRequestReview` |
 | POST | `/api/v1/repos/{repo}/pulls/{number}/reviews` | `SubmitPullRequestReviewRequest` → `PullRequestReview` |
+| GET | `/api/v1/repos/{repo}/revisions/resolve` | `ResolveRevisionRequest` (query) → `ResolveRevisionResponse` |
+| GET | `/api/v1/repos/{repo}/revisions/{commit_sha}/file` | `ReadRevisionFileRequest` (query) → `ReadRevisionFileResponse` |
+| GET | `/api/v1/repos/{repo}/revisions/{commit_sha}/tree` | `ListRevisionTreeRequest` (query) → `ListRevisionTreeResponse` |
 | POST | `/api/v1/repos/{repo}/sync` | `SyncUpstreamRequest` → `SyncUpstreamResponse`, or `SyncUpstreamConflict` (`409`) |
 | GET | `/api/v1/repos/{repo}/tags` | bare array of `RepoTag` |
 | GET | `/api/v1/repos/{repo}/upstream` | `RepoUpstream` |

@@ -1,0 +1,239 @@
+syntax = "proto3";
+
+package workfort.combine.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1";
+
+// Reading one exact revision: the directories and files of one commit, as bytes.
+// browse.proto is for people and follows refs; here a caller resolves a ref once and
+// then reads only the commit it got, so that everything it reads fits together.
+//
+// REST (Combine), below /api/v1/repos/{repo}/revisions:
+//   GET /resolve?ref=
+//       ResolveRevisionRequest -> ResolveRevisionResponse
+//   GET /{commit_sha}/tree?repo_id=&path=&path_bytes=&limit=&page_token=
+//       ListRevisionTreeRequest -> ListRevisionTreeResponse
+//   GET /{commit_sha}/file?repo_id=&path=&path_bytes=&offset_bytes=&max_bytes=
+//       ReadRevisionFileRequest -> ReadRevisionFileResponse
+//
+// Routing. {repo} is the repository's name and may have slashes. So Combine registers
+// these routes before its greedy routes, such as /repos/{repo}, or they are taken for
+// a repository named "app/revisions/resolve". {commit_sha} matches any one segment: a
+// malformed one is 400 invalid_request and never falls through to another route.
+//
+// Requests are read strictly: an unknown or repeated query parameter is 400. Query
+// values are percent-encoded UTF-8 and decoded once. "+" means a space, so a plus sign
+// is "%2B". Bodies are snake_case ProtoJSON. Every answer, also a refusal, has
+// Cache-Control: private, no-store.
+//
+// Pinning. A revision is an immutable Repo.id with a commit ID, both from
+// ResolveRevision. The name alone isn't enough: a repository can be deleted and made
+// again with the same name, even with the same commits. Listing and reading need
+// repo_id, and if {repo} now has another one, the answer is 404 not_found. They take
+// no ref and never follow one that moved. To see newer commits, resolve again.
+//
+// Access. Every call, also one with a page_token and one answered from a cache, checks
+// all of this anew:
+//   1. The caller is authenticated and has repo:read on the repository.
+//   2. The commit is reachable from a ref that Combine serves to this caller. Hidden
+//      refs and quarantined imports (revision_transfer.proto) don't count.
+// A cache may keep the bytes of objects, but never the outcome of these checks. A
+// commit that doesn't exist, isn't reachable (any more), is only reachable from refs
+// the caller may not read, belongs to another repository or isn't a commit gets the
+// same 404 revision_not_found, with the same text. Nothing may tell these cases apart.
+//
+// Paths are relative to the top of the repository, with "/" between names. A name is
+// the literal bytes that Git has:
+//   - A backslash is an ordinary character and never separates directories.
+//   - Names that aren't valid UTF-8 are supported, by path_bytes and name_bytes. Every
+//     answer has these. They are the exact names, so use them as keys and to ask
+//     again. `path` and `name` are the same as text, for display: bytes that aren't
+//     valid UTF-8 are replaced there, so two names can look alike.
+//   - A request has either `path` or path_bytes; both is 400. `path` must be valid
+//     UTF-8 after decoding, or it is 400, and it is never replaced or guessed. In a
+//     query, path_bytes is base64url (RFC 4648, section 5) without padding.
+//   - 400 invalid_request: a leading or trailing "/", an empty name ("a//b"), "." or
+//     ".." as a name, a NUL byte, and more than 4096 bytes. Everything else is looked
+//     up as it is.
+//   - Symlinks are never followed and submodules never entered, also not in the
+//     middle of a path: what is below one is path_not_found.
+//
+// Limits on work, for each call. Combine sets them; both also count what is skipped.
+//   - Scanned entries, by default 100000 and at least 500: every tree entry read, in
+//     the directories on the way to `path` up to the name looked for, then in the
+//     directory itself, with those before the page. Reached before `path` is found, or
+//     before the page starts, it is 413 limit_exceeded. Reached later, the page has
+//     what was read and `truncated`.
+//   - Scanned bytes, by default 16 MiB and at least 256 KiB: file content from the
+//     start of the file to the end of the window, not just the window. More is 413
+//     limit_exceeded, and Combine finds that out from the numbers before it reads. It
+//     never keeps the whole file in memory.
+//
+// Refusals are an ApiError (repo_api.proto) with one of these codes (open strings; for
+// one you don't know, go by the status). Checked in this order:
+//   unauthenticated     401  no valid identity
+//   invalid_request     400  a value is missing, unknown or breaks a rule. Also a
+//                            page_token that isn't for this listing and an
+//                            offset_bytes beyond the end, once access is checked
+//   not_found           404  no such repository, the caller may not see it, or it has
+//                            another ID than repo_id
+//   forbidden           403  the caller may see the repository, but has no repo:read
+//   revision_not_found  404  no such commit or ref, or not for this caller
+//   path_not_found      404  the commit has nothing at `path`
+//   not_a_directory     400  listing: `path` is a file, symlink or submodule
+//   not_a_file          400  reading: `path` is a directory, symlink or submodule
+//   limit_exceeded      413  see "Limits on work"
+//   timeout             504  it took too long
+//   internal            500  a fault in Combine
+//
+// A commit, tree or object ID is a full SHA-1 one: 40 lowercase hex digits. An int64 is
+// a JSON string.
+
+// RevisionTreeEntryKind is what a tree entry is. Read one that you don't know as
+// something that can be neither listed nor read.
+enum RevisionTreeEntryKind {
+  REVISION_TREE_ENTRY_KIND_UNSPECIFIED = 0;
+  // A regular file.
+  REVISION_TREE_ENTRY_KIND_FILE = 1;
+  // A regular file with the executable bit.
+  REVISION_TREE_ENTRY_KIND_EXECUTABLE = 2;
+  REVISION_TREE_ENTRY_KIND_DIRECTORY = 3;
+  REVISION_TREE_ENTRY_KIND_SYMLINK = 4;
+  // A commit of another repository.
+  REVISION_TREE_ENTRY_KIND_SUBMODULE = 5;
+}
+
+// ResolveRevisionRequest asks which commit a ref points to now.
+message ResolveRevisionRequest {
+  // From the path.
+  string repo = 1;
+  // Missing or empty means the default branch. "refs/..." is a full name. Any other name
+  // is a branch or else a tag. 40 lowercase hex digits are always a commit ID, never a
+  // name, and the commit must be reachable as described in "Access". Anything Git
+  // doesn't allow as a ref name is 400, so also "main~1" and "a..b". A shortened
+  // commit ID is just a name.
+  string ref = 2;
+}
+
+// ResolveRevisionResponse is a revision to pin: keep repo_id and commit_sha.
+message ResolveRevisionResponse {
+  // Repo.id. It never changes and is never used again.
+  string repo_id = 1;
+  // The repository's name now.
+  string repo = 2;
+  // Full name of the ref that was resolved, such as "refs/heads/main". Empty if the
+  // request had a commit ID.
+  string ref = 3;
+  // For an annotated tag, the commit it stands for.
+  string commit_sha = 4;
+  // The commit's top tree.
+  string tree_sha = 5;
+}
+
+// ListRevisionTreeRequest asks for one directory, without what is below its
+// subdirectories.
+message ListRevisionTreeRequest {
+  // From the path.
+  string repo = 1;
+  // Required: repo_id of ResolveRevisionResponse.
+  string repo_id = 2;
+  // Required, from the path. Never a ref.
+  string commit_sha = 3;
+  // The directory. Without path and path_bytes it is the top one.
+  string path = 4;
+  // Entries per page. Missing or 0 means 200, more than 500 means 500 and a negative
+  // one is 400.
+  int32 limit = 5;
+  // next_page_token of the previous page. It is bound to repo_id, commit_sha and the
+  // directory: with any other of these, or if it was changed, it is 400. It gives no
+  // access: the caller needs the same as without it. `limit` may differ per page.
+  string page_token = 6;
+  // Instead of `path`: the exact bytes, see "Paths".
+  bytes path_bytes = 7;
+}
+
+// RevisionTreeEntry is one entry of a directory.
+message RevisionTreeEntry {
+  // From the top of the repository, for display.
+  string path = 1;
+  // The last name of path, for display.
+  string name = 2;
+  RevisionTreeEntryKind kind = 3;
+  // Git's mode as six octal digits, such as "100644", "100755", "040000", "120000" or
+  // "160000".
+  string mode = 4;
+  // ID of the blob or tree; for a submodule, the commit in the other repository.
+  string oid = 5;
+  // Size of the blob, also 0; for a symlink, the length of its target. Absent for
+  // directories and submodules.
+  optional int64 size_bytes = 6;
+  // The exact path and name. Always set.
+  bytes path_bytes = 7;
+  bytes name_bytes = 8;
+}
+
+// ListRevisionTreeResponse is one page of a directory, in the order of the Git tree: by
+// bytes, with a directory sorted as if its name ended in "/".
+message ListRevisionTreeResponse {
+  // As asked.
+  string repo_id = 1;
+  string commit_sha = 2;
+  // The commit's top tree, as in ResolveRevisionResponse, not that of `path`.
+  string tree_sha = 3;
+  // The directory, for display. Empty for the top one, as is path_bytes.
+  string path = 4;
+  repeated RevisionTreeEntry entries = 5;
+  // Empty on the last page.
+  string next_page_token = 6;
+  // The directory has more entries, but Combine stopped at its limit on scanned
+  // entries and no page has them. Only on the last page. If there are just more pages,
+  // this is false.
+  bool truncated = 7;
+  // The exact path of the directory.
+  bytes path_bytes = 8;
+}
+
+// ReadRevisionFileRequest asks for a window of one regular file (FILE or EXECUTABLE).
+message ReadRevisionFileRequest {
+  // From the path.
+  string repo = 1;
+  // Required: repo_id of ResolveRevisionResponse.
+  string repo_id = 2;
+  // Required, from the path. Never a ref.
+  string commit_sha = 3;
+  // Required, or path_bytes.
+  string path = 4;
+  // Where the window starts. A negative one, or one beyond total_size_bytes, is 400.
+  // Exactly total_size_bytes gives empty content with eof.
+  int64 offset_bytes = 5;
+  // Missing or 0 means 65536 (64 KiB), more than 262144 (256 KiB) means that and a
+  // negative one is 400.
+  int32 max_bytes = 6;
+  // Instead of `path`: the exact bytes, see "Paths".
+  bytes path_bytes = 7;
+}
+
+// ReadRevisionFileResponse is a window of a file.
+message ReadRevisionFileResponse {
+  // As asked.
+  string repo_id = 1;
+  string commit_sha = 2;
+  // For display.
+  string path = 3;
+  // The same for every window of the file.
+  string blob_oid = 4;
+  int64 total_size_bytes = 5;
+  // As asked. The next window starts at offset_bytes plus the length of content.
+  int64 offset_bytes = 6;
+  // The bytes as Git has them, without filters: no changed line ends, and for Git LFS
+  // the pointer. Exactly max_bytes, or fewer if the file ends. A window can start or end
+  // inside a character.
+  bytes content = 7;
+  // The window reaches the end of the file.
+  bool eof = 8;
+  // The first 8000 bytes of the file have a NUL byte, as Git tells binary files. The same
+  // for every window; content is sent either way.
+  bool is_binary = 9;
+  // The exact path of the file.
+  bytes path_bytes = 10;
+}
