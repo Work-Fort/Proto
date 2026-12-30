@@ -303,6 +303,8 @@ const (
 	SubmissionFailureReason_SUBMISSION_FAILURE_REASON_SENDER_UNVERIFIED        SubmissionFailureReason = 5
 	SubmissionFailureReason_SUBMISSION_FAILURE_REASON_PROVIDER_REJECTED        SubmissionFailureReason = 6
 	SubmissionFailureReason_SUBMISSION_FAILURE_REASON_RECONCILIATION_TIMED_OUT SubmissionFailureReason = 7
+	// The agent's authorization was revoked or changed before the provider was called.
+	SubmissionFailureReason_SUBMISSION_FAILURE_REASON_AUTHORIZATION_REVOKED SubmissionFailureReason = 8
 )
 
 // Enum value maps for SubmissionFailureReason.
@@ -316,6 +318,7 @@ var (
 		5: "SUBMISSION_FAILURE_REASON_SENDER_UNVERIFIED",
 		6: "SUBMISSION_FAILURE_REASON_PROVIDER_REJECTED",
 		7: "SUBMISSION_FAILURE_REASON_RECONCILIATION_TIMED_OUT",
+		8: "SUBMISSION_FAILURE_REASON_AUTHORIZATION_REVOKED",
 	}
 	SubmissionFailureReason_value = map[string]int32{
 		"SUBMISSION_FAILURE_REASON_UNSPECIFIED":              0,
@@ -326,6 +329,7 @@ var (
 		"SUBMISSION_FAILURE_REASON_SENDER_UNVERIFIED":        5,
 		"SUBMISSION_FAILURE_REASON_PROVIDER_REJECTED":        6,
 		"SUBMISSION_FAILURE_REASON_RECONCILIATION_TIMED_OUT": 7,
+		"SUBMISSION_FAILURE_REASON_AUTHORIZATION_REVOKED":    8,
 	}
 )
 
@@ -2717,7 +2721,8 @@ func (x *DeleteDraftAttachmentRequest) GetExpectedRevision() int64 {
 }
 
 // RequestDraftReviewRequest makes an EDITING draft PENDING_REVIEW. That is a new
-// revision with the same snapshot_hash. It is as far as an agent can take a draft.
+// revision with the same snapshot_hash. Without an AgentSendAuthorization it is as
+// far as an agent can take a draft.
 type RequestDraftReviewRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required.
@@ -2774,9 +2779,10 @@ func (x *RequestDraftReviewRequest) GetExpectedSnapshotHash() string {
 
 // SubmitDraftRequest sends a draft.
 //
-// Only a caller of kind "user" can, who may see the draft and has
-// uplink:mailbox:send. Unless author.kind is "user", the draft must also be
-// PENDING_REVIEW and the caller needs uplink:mailbox:approve_send.
+// Only a caller of kind "user" can, whatever an agent was granted or authorized to
+// do; SubmitAuthorizedDraftRequest is for agents. The user must be able to see the
+// draft and have uplink:mailbox:send. Unless author.kind is "user", the draft must
+// also be PENDING_REVIEW and the user needs uplink:mailbox:approve_send.
 //
 // The caller's authenticated session proves which user calls, not that a person is
 // there. confirm and the hash prove neither: they only say what the client was
@@ -2870,6 +2876,119 @@ func (x *SubmitDraftRequest) GetIdempotencyKey() string {
 	return ""
 }
 
+// SubmitAuthorizedDraftRequest sends a draft of the calling agent under an
+// AgentSendAuthorization, without a review. No person approves the message, and the
+// submission says so (Submission.agent_authorization).
+//
+// Only a caller of kind "agent" can, who may change the draft now: it is ACTIVE and
+// assigned to the mailbox, has its direct grants, and created the draft. Users get
+// permission_denied. The revision and the hash bind the call to the draft exactly as
+// the agent read it, also when a user edited it.
+//
+// The first check that fails decides the answer:
+//  1. The caller's rights now, also for a repeat: not_found or permission_denied.
+//  2. A required field is missing: invalid_request.
+//  3. The caller has used the key for this draft: with the same request the
+//     recorded submission as it is now, also when the authorization was revoked
+//     since; with another request idempotency_conflict.
+//  4. The draft is SUBMITTED, or PENDING_REVIEW and so waiting for a person:
+//     state_conflict.
+//  5. expected_revision (revision_conflict), then expected_snapshot_hash
+//     (snapshot_conflict).
+//  6. The authorization is ACTIVE, and for this agent, this mailbox and the draft's
+//     sender_identity_id. If not, or if there is none: authorization_required, the
+//     same answer for all of them. Then expected_authorization_revision:
+//     authorization_conflict.
+//  7. The Reply-To, every recipient, max_recipients_per_message, and that the
+//     message isn't larger than a whole hourly or daily limit:
+//     outside_authorization. The refusal doesn't name an address.
+//  8. The room left in the limits of the authorization: quota_exhausted.
+//  9. Sender verified and enabled, and the mailbox's and the Fort's own limits, as
+//     for every submission.
+//
+// Then, in one transaction with the authorization as it was checked, the draft
+// becomes SUBMITTED, its recipients are reserved in all limits, and one outbox entry
+// is made: all or nothing. A refused call sends to nobody, changes nothing, and
+// doesn't use the key up. The draft can still go to a person with request-review.
+type SubmitAuthorizedDraftRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Required, like all fields.
+	ExpectedRevision     int64  `protobuf:"varint,1,opt,name=expected_revision,json=expectedRevision,proto3" json:"expected_revision,omitempty"`
+	ExpectedSnapshotHash string `protobuf:"bytes,2,opt,name=expected_snapshot_hash,json=expectedSnapshotHash,proto3" json:"expected_snapshot_hash,omitempty"`
+	AuthorizationId      string `protobuf:"bytes,3,opt,name=authorization_id,json=authorizationId,proto3" json:"authorization_id,omitempty"`
+	// The revision of the authorization that the agent has read.
+	ExpectedAuthorizationRevision int64 `protobuf:"varint,4,opt,name=expected_authorization_revision,json=expectedAuthorizationRevision,proto3" json:"expected_authorization_revision,omitempty"`
+	// 1 to 255 bytes. Belongs to the caller and the draft.
+	IdempotencyKey string `protobuf:"bytes,5,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *SubmitAuthorizedDraftRequest) Reset() {
+	*x = SubmitAuthorizedDraftRequest{}
+	mi := &file_workfort_uplink_v1_mail_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SubmitAuthorizedDraftRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SubmitAuthorizedDraftRequest) ProtoMessage() {}
+
+func (x *SubmitAuthorizedDraftRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_uplink_v1_mail_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SubmitAuthorizedDraftRequest.ProtoReflect.Descriptor instead.
+func (*SubmitAuthorizedDraftRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_uplink_v1_mail_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *SubmitAuthorizedDraftRequest) GetExpectedRevision() int64 {
+	if x != nil {
+		return x.ExpectedRevision
+	}
+	return 0
+}
+
+func (x *SubmitAuthorizedDraftRequest) GetExpectedSnapshotHash() string {
+	if x != nil {
+		return x.ExpectedSnapshotHash
+	}
+	return ""
+}
+
+func (x *SubmitAuthorizedDraftRequest) GetAuthorizationId() string {
+	if x != nil {
+		return x.AuthorizationId
+	}
+	return ""
+}
+
+func (x *SubmitAuthorizedDraftRequest) GetExpectedAuthorizationRevision() int64 {
+	if x != nil {
+		return x.ExpectedAuthorizationRevision
+	}
+	return 0
+}
+
+func (x *SubmitAuthorizedDraftRequest) GetIdempotencyKey() string {
+	if x != nil {
+		return x.IdempotencyKey
+	}
+	return ""
+}
+
 // SubmissionRecipientOutcome is one recipient of a submission. An event of the
 // provider changes only the recipients that it names; one that names none
 // changes nothing. Late or repeated events never undo a final state or turn
@@ -2887,7 +3006,7 @@ type SubmissionRecipientOutcome struct {
 
 func (x *SubmissionRecipientOutcome) Reset() {
 	*x = SubmissionRecipientOutcome{}
-	mi := &file_workfort_uplink_v1_mail_proto_msgTypes[29]
+	mi := &file_workfort_uplink_v1_mail_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2899,7 +3018,7 @@ func (x *SubmissionRecipientOutcome) String() string {
 func (*SubmissionRecipientOutcome) ProtoMessage() {}
 
 func (x *SubmissionRecipientOutcome) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_uplink_v1_mail_proto_msgTypes[29]
+	mi := &file_workfort_uplink_v1_mail_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2912,7 +3031,7 @@ func (x *SubmissionRecipientOutcome) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubmissionRecipientOutcome.ProtoReflect.Descriptor instead.
 func (*SubmissionRecipientOutcome) Descriptor() ([]byte, []int) {
-	return file_workfort_uplink_v1_mail_proto_rawDescGZIP(), []int{29}
+	return file_workfort_uplink_v1_mail_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *SubmissionRecipientOutcome) GetAddress() string {
@@ -2950,6 +3069,70 @@ func (x *SubmissionRecipientOutcome) GetUpdatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+// AgentSendProvenance says under which authorization an agent sent a message.
+type AgentSendProvenance struct {
+	state           protoimpl.MessageState `protogen:"open.v1"`
+	AuthorizationId string                 `protobuf:"bytes,1,opt,name=authorization_id,json=authorizationId,proto3" json:"authorization_id,omitempty"`
+	// The one revision that the submission is bound to.
+	AuthorizationRevision int64 `protobuf:"varint,2,opt,name=authorization_revision,json=authorizationRevision,proto3" json:"authorization_revision,omitempty"`
+	// AgentSendAuthorization.authorized_by at that revision: who let the agent send.
+	// They didn't approve this message, and maybe never saw it.
+	AuthorizedBy  *v1.ActorRef `protobuf:"bytes,3,opt,name=authorized_by,json=authorizedBy,proto3" json:"authorized_by,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AgentSendProvenance) Reset() {
+	*x = AgentSendProvenance{}
+	mi := &file_workfort_uplink_v1_mail_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AgentSendProvenance) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AgentSendProvenance) ProtoMessage() {}
+
+func (x *AgentSendProvenance) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_uplink_v1_mail_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AgentSendProvenance.ProtoReflect.Descriptor instead.
+func (*AgentSendProvenance) Descriptor() ([]byte, []int) {
+	return file_workfort_uplink_v1_mail_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *AgentSendProvenance) GetAuthorizationId() string {
+	if x != nil {
+		return x.AuthorizationId
+	}
+	return ""
+}
+
+func (x *AgentSendProvenance) GetAuthorizationRevision() int64 {
+	if x != nil {
+		return x.AuthorizationRevision
+	}
+	return 0
+}
+
+func (x *AgentSendProvenance) GetAuthorizedBy() *v1.ActorRef {
+	if x != nil {
+		return x.AuthorizedBy
+	}
+	return nil
+}
+
 // Submission is one draft that was sent, or is about to be. Only callers who may
 // read the mailbox see it, Bcc recipients included.
 type Submission struct {
@@ -2959,7 +3142,9 @@ type Submission struct {
 	DraftId          string                 `protobuf:"bytes,3,opt,name=draft_id,json=draftId,proto3" json:"draft_id,omitempty"`
 	SenderIdentityId string                 `protobuf:"bytes,4,opt,name=sender_identity_id,json=senderIdentityId,proto3" json:"sender_identity_id,omitempty"`
 	SubmittedBy      *v1.ActorRef           `protobuf:"bytes,5,opt,name=submitted_by,json=submittedBy,proto3" json:"submitted_by,omitempty"`
-	// Who approved the draft. Absent only when a user created it.
+	// The person who approved exactly this draft. Always of kind "user". Absent when a
+	// user created the draft, and when agent_authorization is there: then no person
+	// approved it.
 	ApprovedBy *v1.ActorRef `protobuf:"bytes,6,opt,name=approved_by,json=approvedBy,proto3" json:"approved_by,omitempty"`
 	// Of the draft, as it was submitted.
 	SnapshotHash string `protobuf:"bytes,7,opt,name=snapshot_hash,json=snapshotHash,proto3" json:"snapshot_hash,omitempty"`
@@ -2972,17 +3157,21 @@ type Submission struct {
 	// Not before this time. Absent when nothing waits.
 	RetryAfter *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=retry_after,json=retryAfter,proto3" json:"retry_after,omitempty"`
 	// The copy in SENT. Empty until the provider has accepted it.
-	DeliveryId    string                 `protobuf:"bytes,13,opt,name=delivery_id,json=deliveryId,proto3" json:"delivery_id,omitempty"`
-	Revision      int64                  `protobuf:"varint,14,opt,name=revision,proto3" json:"revision,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,16,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	DeliveryId string                 `protobuf:"bytes,13,opt,name=delivery_id,json=deliveryId,proto3" json:"delivery_id,omitempty"`
+	Revision   int64                  `protobuf:"varint,14,opt,name=revision,proto3" json:"revision,omitempty"`
+	CreatedAt  *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt  *timestamppb.Timestamp `protobuf:"bytes,16,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	// Only when an agent sent its own draft: submitted_by is that agent. Never
+	// together with approved_by. Readers never show it as an approval. When the draft wasn't a
+	// user's and both are absent, how it was allowed is unknown.
+	AgentAuthorization *AgentSendProvenance `protobuf:"bytes,17,opt,name=agent_authorization,json=agentAuthorization,proto3" json:"agent_authorization,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *Submission) Reset() {
 	*x = Submission{}
-	mi := &file_workfort_uplink_v1_mail_proto_msgTypes[30]
+	mi := &file_workfort_uplink_v1_mail_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2994,7 +3183,7 @@ func (x *Submission) String() string {
 func (*Submission) ProtoMessage() {}
 
 func (x *Submission) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_uplink_v1_mail_proto_msgTypes[30]
+	mi := &file_workfort_uplink_v1_mail_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3007,7 +3196,7 @@ func (x *Submission) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Submission.ProtoReflect.Descriptor instead.
 func (*Submission) Descriptor() ([]byte, []int) {
-	return file_workfort_uplink_v1_mail_proto_rawDescGZIP(), []int{30}
+	return file_workfort_uplink_v1_mail_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *Submission) GetId() string {
@@ -3122,6 +3311,13 @@ func (x *Submission) GetUpdatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *Submission) GetAgentAuthorization() *AgentSendProvenance {
+	if x != nil {
+		return x.AgentAuthorization
+	}
+	return nil
+}
+
 type ListSubmissionsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Absent: every state.
@@ -3134,7 +3330,7 @@ type ListSubmissionsRequest struct {
 
 func (x *ListSubmissionsRequest) Reset() {
 	*x = ListSubmissionsRequest{}
-	mi := &file_workfort_uplink_v1_mail_proto_msgTypes[31]
+	mi := &file_workfort_uplink_v1_mail_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3146,7 +3342,7 @@ func (x *ListSubmissionsRequest) String() string {
 func (*ListSubmissionsRequest) ProtoMessage() {}
 
 func (x *ListSubmissionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_uplink_v1_mail_proto_msgTypes[31]
+	mi := &file_workfort_uplink_v1_mail_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3159,7 +3355,7 @@ func (x *ListSubmissionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSubmissionsRequest.ProtoReflect.Descriptor instead.
 func (*ListSubmissionsRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_uplink_v1_mail_proto_rawDescGZIP(), []int{31}
+	return file_workfort_uplink_v1_mail_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *ListSubmissionsRequest) GetState() SubmissionState {
@@ -3194,7 +3390,7 @@ type ListSubmissionsResponse struct {
 
 func (x *ListSubmissionsResponse) Reset() {
 	*x = ListSubmissionsResponse{}
-	mi := &file_workfort_uplink_v1_mail_proto_msgTypes[32]
+	mi := &file_workfort_uplink_v1_mail_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3206,7 +3402,7 @@ func (x *ListSubmissionsResponse) String() string {
 func (*ListSubmissionsResponse) ProtoMessage() {}
 
 func (x *ListSubmissionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_uplink_v1_mail_proto_msgTypes[32]
+	mi := &file_workfort_uplink_v1_mail_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3219,7 +3415,7 @@ func (x *ListSubmissionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListSubmissionsResponse.ProtoReflect.Descriptor instead.
 func (*ListSubmissionsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_uplink_v1_mail_proto_rawDescGZIP(), []int{32}
+	return file_workfort_uplink_v1_mail_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *ListSubmissionsResponse) GetSubmissions() []*Submission {
@@ -3459,7 +3655,13 @@ const file_workfort_uplink_v1_mail_proto_rawDesc = "" +
 	"\x11expected_revision\x18\x01 \x01(\x03R\x10expectedRevision\x124\n" +
 	"\x16expected_snapshot_hash\x18\x02 \x01(\tR\x14expectedSnapshotHash\x12\x18\n" +
 	"\aconfirm\x18\x03 \x01(\bR\aconfirm\x12'\n" +
-	"\x0fidempotency_key\x18\x04 \x01(\tR\x0eidempotencyKey\"\xd3\x02\n" +
+	"\x0fidempotency_key\x18\x04 \x01(\tR\x0eidempotencyKey\"\x9d\x02\n" +
+	"\x1cSubmitAuthorizedDraftRequest\x12+\n" +
+	"\x11expected_revision\x18\x01 \x01(\x03R\x10expectedRevision\x124\n" +
+	"\x16expected_snapshot_hash\x18\x02 \x01(\tR\x14expectedSnapshotHash\x12)\n" +
+	"\x10authorization_id\x18\x03 \x01(\tR\x0fauthorizationId\x12F\n" +
+	"\x1fexpected_authorization_revision\x18\x04 \x01(\x03R\x1dexpectedAuthorizationRevision\x12'\n" +
+	"\x0fidempotency_key\x18\x05 \x01(\tR\x0eidempotencyKey\"\xd3\x02\n" +
 	"\x1aSubmissionRecipientOutcome\x12\x18\n" +
 	"\aaddress\x18\x01 \x01(\tR\aaddress\x12H\n" +
 	"\vheader_kind\x18\x02 \x01(\x0e2'.workfort.uplink.v1.RecipientHeaderKindR\n" +
@@ -3467,7 +3669,11 @@ const file_workfort_uplink_v1_mail_proto_rawDesc = "" +
 	"\x05state\x18\x03 \x01(\x0e2,.workfort.uplink.v1.SubmissionRecipientStateR\x05state\x12R\n" +
 	"\x0efailure_reason\x18\x04 \x01(\x0e2+.workfort.uplink.v1.SubmissionFailureReasonR\rfailureReason\x129\n" +
 	"\n" +
-	"updated_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\xa1\x06\n" +
+	"updated_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\xba\x01\n" +
+	"\x13AgentSendProvenance\x12)\n" +
+	"\x10authorization_id\x18\x01 \x01(\tR\x0fauthorizationId\x125\n" +
+	"\x16authorization_revision\x18\x02 \x01(\x03R\x15authorizationRevision\x12A\n" +
+	"\rauthorized_by\x18\x03 \x01(\v2\x1c.workfort.common.v1.ActorRefR\fauthorizedBy\"\xfb\x06\n" +
 	"\n" +
 	"Submission\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
@@ -3494,7 +3700,8 @@ const file_workfort_uplink_v1_mail_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\x10 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\x9e\x01\n" +
+	"updated_at\x18\x10 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12X\n" +
+	"\x13agent_authorization\x18\x11 \x01(\v2'.workfort.uplink.v1.AgentSendProvenanceR\x12agentAuthorization\"\x9e\x01\n" +
 	"\x16ListSubmissionsRequest\x12>\n" +
 	"\x05state\x18\x01 \x01(\x0e2#.workfort.uplink.v1.SubmissionStateH\x00R\x05state\x88\x01\x01\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
@@ -3536,7 +3743,7 @@ const file_workfort_uplink_v1_mail_proto_rawDesc = "" +
 	"!SUBMISSION_STATE_PARTIALLY_FAILED\x10\b\x12\x1e\n" +
 	"\x1aSUBMISSION_STATE_DELIVERED\x10\t\x12%\n" +
 	"!SUBMISSION_STATE_FAILED_PERMANENT\x10\n" +
-	"*\x97\x03\n" +
+	"*\xcc\x03\n" +
 	"\x17SubmissionFailureReason\x12)\n" +
 	"%SUBMISSION_FAILURE_REASON_UNSPECIFIED\x10\x00\x120\n" +
 	",SUBMISSION_FAILURE_REASON_PROVIDER_THROTTLED\x10\x01\x12-\n" +
@@ -3545,7 +3752,8 @@ const file_workfort_uplink_v1_mail_proto_rawDesc = "" +
 	"(SUBMISSION_FAILURE_REASON_POLICY_REVOKED\x10\x04\x12/\n" +
 	"+SUBMISSION_FAILURE_REASON_SENDER_UNVERIFIED\x10\x05\x12/\n" +
 	"+SUBMISSION_FAILURE_REASON_PROVIDER_REJECTED\x10\x06\x126\n" +
-	"2SUBMISSION_FAILURE_REASON_RECONCILIATION_TIMED_OUT\x10\a*\x97\x01\n" +
+	"2SUBMISSION_FAILURE_REASON_RECONCILIATION_TIMED_OUT\x10\a\x123\n" +
+	"/SUBMISSION_FAILURE_REASON_AUTHORIZATION_REVOKED\x10\b*\x97\x01\n" +
 	"\x13RecipientHeaderKind\x12%\n" +
 	"!RECIPIENT_HEADER_KIND_UNSPECIFIED\x10\x00\x12\x1c\n" +
 	"\x18RECIPIENT_HEADER_KIND_TO\x10\x01\x12\x1c\n" +
@@ -3575,7 +3783,7 @@ func file_workfort_uplink_v1_mail_proto_rawDescGZIP() []byte {
 }
 
 var file_workfort_uplink_v1_mail_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
-var file_workfort_uplink_v1_mail_proto_msgTypes = make([]protoimpl.MessageInfo, 34)
+var file_workfort_uplink_v1_mail_proto_msgTypes = make([]protoimpl.MessageInfo, 36)
 var file_workfort_uplink_v1_mail_proto_goTypes = []any{
 	(DeliveryFolder)(0),                              // 0: workfort.uplink.v1.DeliveryFolder
 	(MailAuthResult)(0),                              // 1: workfort.uplink.v1.MailAuthResult
@@ -3613,14 +3821,16 @@ var file_workfort_uplink_v1_mail_proto_goTypes = []any{
 	(*DeleteDraftAttachmentRequest)(nil),             // 33: workfort.uplink.v1.DeleteDraftAttachmentRequest
 	(*RequestDraftReviewRequest)(nil),                // 34: workfort.uplink.v1.RequestDraftReviewRequest
 	(*SubmitDraftRequest)(nil),                       // 35: workfort.uplink.v1.SubmitDraftRequest
-	(*SubmissionRecipientOutcome)(nil),               // 36: workfort.uplink.v1.SubmissionRecipientOutcome
-	(*Submission)(nil),                               // 37: workfort.uplink.v1.Submission
-	(*ListSubmissionsRequest)(nil),                   // 38: workfort.uplink.v1.ListSubmissionsRequest
-	(*ListSubmissionsResponse)(nil),                  // 39: workfort.uplink.v1.ListSubmissionsResponse
-	nil,                                              // 40: workfort.uplink.v1.DraftAttachmentUploadIntent.RequiredHeadersEntry
-	(*timestamppb.Timestamp)(nil),                    // 41: google.protobuf.Timestamp
-	(MailDirection)(0),                               // 42: workfort.uplink.v1.MailDirection
-	(*v1.ActorRef)(nil),                              // 43: workfort.common.v1.ActorRef
+	(*SubmitAuthorizedDraftRequest)(nil),             // 36: workfort.uplink.v1.SubmitAuthorizedDraftRequest
+	(*SubmissionRecipientOutcome)(nil),               // 37: workfort.uplink.v1.SubmissionRecipientOutcome
+	(*AgentSendProvenance)(nil),                      // 38: workfort.uplink.v1.AgentSendProvenance
+	(*Submission)(nil),                               // 39: workfort.uplink.v1.Submission
+	(*ListSubmissionsRequest)(nil),                   // 40: workfort.uplink.v1.ListSubmissionsRequest
+	(*ListSubmissionsResponse)(nil),                  // 41: workfort.uplink.v1.ListSubmissionsResponse
+	nil,                                              // 42: workfort.uplink.v1.DraftAttachmentUploadIntent.RequiredHeadersEntry
+	(*timestamppb.Timestamp)(nil),                    // 43: google.protobuf.Timestamp
+	(MailDirection)(0),                               // 44: workfort.uplink.v1.MailDirection
+	(*v1.ActorRef)(nil),                              // 45: workfort.common.v1.ActorRef
 }
 var file_workfort_uplink_v1_mail_proto_depIdxs = []int32{
 	9,  // 0: workfort.uplink.v1.BodyBlock.paragraph:type_name -> workfort.uplink.v1.BodyParagraph
@@ -3633,14 +3843,14 @@ var file_workfort_uplink_v1_mail_proto_depIdxs = []int32{
 	14, // 7: workfort.uplink.v1.BodySpan.emphasis:type_name -> workfort.uplink.v1.BodyEmphasis
 	15, // 8: workfort.uplink.v1.BodySpan.link:type_name -> workfort.uplink.v1.BodyLink
 	13, // 9: workfort.uplink.v1.BodyEmphasis.spans:type_name -> workfort.uplink.v1.BodySpan
-	41, // 10: workfort.uplink.v1.AttachmentDownloadLink.expires_at:type_name -> google.protobuf.Timestamp
+	43, // 10: workfort.uplink.v1.AttachmentDownloadLink.expires_at:type_name -> google.protobuf.Timestamp
 	1,  // 11: workfort.uplink.v1.MailAuthSignals.spf:type_name -> workfort.uplink.v1.MailAuthResult
 	1,  // 12: workfort.uplink.v1.MailAuthSignals.dkim:type_name -> workfort.uplink.v1.MailAuthResult
 	1,  // 13: workfort.uplink.v1.MailAuthSignals.dmarc:type_name -> workfort.uplink.v1.MailAuthResult
-	42, // 14: workfort.uplink.v1.Delivery.direction:type_name -> workfort.uplink.v1.MailDirection
+	44, // 14: workfort.uplink.v1.Delivery.direction:type_name -> workfort.uplink.v1.MailDirection
 	0,  // 15: workfort.uplink.v1.Delivery.folder:type_name -> workfort.uplink.v1.DeliveryFolder
-	41, // 16: workfort.uplink.v1.Delivery.received_at:type_name -> google.protobuf.Timestamp
-	41, // 17: workfort.uplink.v1.Delivery.sent_at:type_name -> google.protobuf.Timestamp
+	43, // 16: workfort.uplink.v1.Delivery.received_at:type_name -> google.protobuf.Timestamp
+	43, // 17: workfort.uplink.v1.Delivery.sent_at:type_name -> google.protobuf.Timestamp
 	7,  // 18: workfort.uplink.v1.Delivery.from:type_name -> workfort.uplink.v1.EmailAddress
 	7,  // 19: workfort.uplink.v1.Delivery.reply_to:type_name -> workfort.uplink.v1.EmailAddress
 	7,  // 20: workfort.uplink.v1.Delivery.to:type_name -> workfort.uplink.v1.EmailAddress
@@ -3649,16 +3859,16 @@ var file_workfort_uplink_v1_mail_proto_depIdxs = []int32{
 	8,  // 23: workfort.uplink.v1.Delivery.body_blocks:type_name -> workfort.uplink.v1.BodyBlock
 	16, // 24: workfort.uplink.v1.Delivery.attachments:type_name -> workfort.uplink.v1.AttachmentRef
 	18, // 25: workfort.uplink.v1.Delivery.auth_signals:type_name -> workfort.uplink.v1.MailAuthSignals
-	42, // 26: workfort.uplink.v1.DeliverySummary.direction:type_name -> workfort.uplink.v1.MailDirection
+	44, // 26: workfort.uplink.v1.DeliverySummary.direction:type_name -> workfort.uplink.v1.MailDirection
 	0,  // 27: workfort.uplink.v1.DeliverySummary.folder:type_name -> workfort.uplink.v1.DeliveryFolder
-	41, // 28: workfort.uplink.v1.DeliverySummary.received_at:type_name -> google.protobuf.Timestamp
-	41, // 29: workfort.uplink.v1.DeliverySummary.sent_at:type_name -> google.protobuf.Timestamp
+	43, // 28: workfort.uplink.v1.DeliverySummary.received_at:type_name -> google.protobuf.Timestamp
+	43, // 29: workfort.uplink.v1.DeliverySummary.sent_at:type_name -> google.protobuf.Timestamp
 	7,  // 30: workfort.uplink.v1.DeliverySummary.from:type_name -> workfort.uplink.v1.EmailAddress
 	7,  // 31: workfort.uplink.v1.DeliverySummary.to:type_name -> workfort.uplink.v1.EmailAddress
 	0,  // 32: workfort.uplink.v1.ListDeliveriesRequest.folder:type_name -> workfort.uplink.v1.DeliveryFolder
 	20, // 33: workfort.uplink.v1.ListDeliveriesResponse.deliveries:type_name -> workfort.uplink.v1.DeliverySummary
 	0,  // 34: workfort.uplink.v1.UpdateDeliveryRequest.folder:type_name -> workfort.uplink.v1.DeliveryFolder
-	43, // 35: workfort.uplink.v1.Draft.author:type_name -> workfort.common.v1.ActorRef
+	45, // 35: workfort.uplink.v1.Draft.author:type_name -> workfort.common.v1.ActorRef
 	7,  // 36: workfort.uplink.v1.Draft.from:type_name -> workfort.uplink.v1.EmailAddress
 	7,  // 37: workfort.uplink.v1.Draft.reply_to:type_name -> workfort.uplink.v1.EmailAddress
 	7,  // 38: workfort.uplink.v1.Draft.to:type_name -> workfort.uplink.v1.EmailAddress
@@ -3666,8 +3876,8 @@ var file_workfort_uplink_v1_mail_proto_depIdxs = []int32{
 	7,  // 40: workfort.uplink.v1.Draft.bcc:type_name -> workfort.uplink.v1.EmailAddress
 	16, // 41: workfort.uplink.v1.Draft.attachments:type_name -> workfort.uplink.v1.AttachmentRef
 	2,  // 42: workfort.uplink.v1.Draft.status:type_name -> workfort.uplink.v1.DraftStatus
-	41, // 43: workfort.uplink.v1.Draft.created_at:type_name -> google.protobuf.Timestamp
-	41, // 44: workfort.uplink.v1.Draft.updated_at:type_name -> google.protobuf.Timestamp
+	43, // 43: workfort.uplink.v1.Draft.created_at:type_name -> google.protobuf.Timestamp
+	43, // 44: workfort.uplink.v1.Draft.updated_at:type_name -> google.protobuf.Timestamp
 	2,  // 45: workfort.uplink.v1.ListDraftsRequest.status:type_name -> workfort.uplink.v1.DraftStatus
 	24, // 46: workfort.uplink.v1.ListDraftsResponse.drafts:type_name -> workfort.uplink.v1.Draft
 	7,  // 47: workfort.uplink.v1.CreateDraftRequest.reply_to:type_name -> workfort.uplink.v1.EmailAddress
@@ -3678,27 +3888,29 @@ var file_workfort_uplink_v1_mail_proto_depIdxs = []int32{
 	7,  // 52: workfort.uplink.v1.UpdateDraftRequest.to:type_name -> workfort.uplink.v1.EmailAddress
 	7,  // 53: workfort.uplink.v1.UpdateDraftRequest.cc:type_name -> workfort.uplink.v1.EmailAddress
 	7,  // 54: workfort.uplink.v1.UpdateDraftRequest.bcc:type_name -> workfort.uplink.v1.EmailAddress
-	41, // 55: workfort.uplink.v1.DraftAttachmentUploadIntent.expires_at:type_name -> google.protobuf.Timestamp
-	40, // 56: workfort.uplink.v1.DraftAttachmentUploadIntent.required_headers:type_name -> workfort.uplink.v1.DraftAttachmentUploadIntent.RequiredHeadersEntry
+	43, // 55: workfort.uplink.v1.DraftAttachmentUploadIntent.expires_at:type_name -> google.protobuf.Timestamp
+	42, // 56: workfort.uplink.v1.DraftAttachmentUploadIntent.required_headers:type_name -> workfort.uplink.v1.DraftAttachmentUploadIntent.RequiredHeadersEntry
 	5,  // 57: workfort.uplink.v1.SubmissionRecipientOutcome.header_kind:type_name -> workfort.uplink.v1.RecipientHeaderKind
 	6,  // 58: workfort.uplink.v1.SubmissionRecipientOutcome.state:type_name -> workfort.uplink.v1.SubmissionRecipientState
 	4,  // 59: workfort.uplink.v1.SubmissionRecipientOutcome.failure_reason:type_name -> workfort.uplink.v1.SubmissionFailureReason
-	41, // 60: workfort.uplink.v1.SubmissionRecipientOutcome.updated_at:type_name -> google.protobuf.Timestamp
-	43, // 61: workfort.uplink.v1.Submission.submitted_by:type_name -> workfort.common.v1.ActorRef
-	43, // 62: workfort.uplink.v1.Submission.approved_by:type_name -> workfort.common.v1.ActorRef
-	36, // 63: workfort.uplink.v1.Submission.recipients:type_name -> workfort.uplink.v1.SubmissionRecipientOutcome
-	3,  // 64: workfort.uplink.v1.Submission.state:type_name -> workfort.uplink.v1.SubmissionState
-	4,  // 65: workfort.uplink.v1.Submission.failure_reason:type_name -> workfort.uplink.v1.SubmissionFailureReason
-	41, // 66: workfort.uplink.v1.Submission.retry_after:type_name -> google.protobuf.Timestamp
-	41, // 67: workfort.uplink.v1.Submission.created_at:type_name -> google.protobuf.Timestamp
-	41, // 68: workfort.uplink.v1.Submission.updated_at:type_name -> google.protobuf.Timestamp
-	3,  // 69: workfort.uplink.v1.ListSubmissionsRequest.state:type_name -> workfort.uplink.v1.SubmissionState
-	37, // 70: workfort.uplink.v1.ListSubmissionsResponse.submissions:type_name -> workfort.uplink.v1.Submission
-	71, // [71:71] is the sub-list for method output_type
-	71, // [71:71] is the sub-list for method input_type
-	71, // [71:71] is the sub-list for extension type_name
-	71, // [71:71] is the sub-list for extension extendee
-	0,  // [0:71] is the sub-list for field type_name
+	43, // 60: workfort.uplink.v1.SubmissionRecipientOutcome.updated_at:type_name -> google.protobuf.Timestamp
+	45, // 61: workfort.uplink.v1.AgentSendProvenance.authorized_by:type_name -> workfort.common.v1.ActorRef
+	45, // 62: workfort.uplink.v1.Submission.submitted_by:type_name -> workfort.common.v1.ActorRef
+	45, // 63: workfort.uplink.v1.Submission.approved_by:type_name -> workfort.common.v1.ActorRef
+	37, // 64: workfort.uplink.v1.Submission.recipients:type_name -> workfort.uplink.v1.SubmissionRecipientOutcome
+	3,  // 65: workfort.uplink.v1.Submission.state:type_name -> workfort.uplink.v1.SubmissionState
+	4,  // 66: workfort.uplink.v1.Submission.failure_reason:type_name -> workfort.uplink.v1.SubmissionFailureReason
+	43, // 67: workfort.uplink.v1.Submission.retry_after:type_name -> google.protobuf.Timestamp
+	43, // 68: workfort.uplink.v1.Submission.created_at:type_name -> google.protobuf.Timestamp
+	43, // 69: workfort.uplink.v1.Submission.updated_at:type_name -> google.protobuf.Timestamp
+	38, // 70: workfort.uplink.v1.Submission.agent_authorization:type_name -> workfort.uplink.v1.AgentSendProvenance
+	3,  // 71: workfort.uplink.v1.ListSubmissionsRequest.state:type_name -> workfort.uplink.v1.SubmissionState
+	39, // 72: workfort.uplink.v1.ListSubmissionsResponse.submissions:type_name -> workfort.uplink.v1.Submission
+	73, // [73:73] is the sub-list for method output_type
+	73, // [73:73] is the sub-list for method input_type
+	73, // [73:73] is the sub-list for extension type_name
+	73, // [73:73] is the sub-list for extension extendee
+	0,  // [0:73] is the sub-list for field type_name
 }
 
 func init() { file_workfort_uplink_v1_mail_proto_init() }
@@ -3722,14 +3934,14 @@ func file_workfort_uplink_v1_mail_proto_init() {
 	file_workfort_uplink_v1_mail_proto_msgTypes[14].OneofWrappers = []any{}
 	file_workfort_uplink_v1_mail_proto_msgTypes[16].OneofWrappers = []any{}
 	file_workfort_uplink_v1_mail_proto_msgTypes[18].OneofWrappers = []any{}
-	file_workfort_uplink_v1_mail_proto_msgTypes[31].OneofWrappers = []any{}
+	file_workfort_uplink_v1_mail_proto_msgTypes[33].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_uplink_v1_mail_proto_rawDesc), len(file_workfort_uplink_v1_mail_proto_rawDesc)),
 			NumEnums:      7,
-			NumMessages:   34,
+			NumMessages:   36,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

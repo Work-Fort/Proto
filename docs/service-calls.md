@@ -328,7 +328,7 @@ exists here and at least one side still uses a hand-written struct.
 | Flow → Armory | `POST /api/v1/verifications`: the report for one submission revision | `IngestVerificationRequest`, `IngestVerificationResponse` (`armory/v1/verification.proto`) | Defined; new here |
 | Clients → Factory | container registry control API: namespaces, image repositories, images, pins, tag policy, retention policy with preview and apply, repository storage, garbage collection (`/api/v1/...`); `/v2/` is standard OCI and needs no type here | `factory/v1/registry.proto`, `factory/v1/retention.proto` | Defined; new here |
 | Clients → Starport | hosted apps: installations, revisions, rollouts, database backup and restore, one-shot jobs, operations (`/api/v1/projects/{project_id}/installations...`); requests are read strictly | `starport/v1/starport.proto` | Defined; new here |
-| Clients → Uplink | mail: providers, domains, sender identities, suppressions, mailboxes, quotas and quarantine; deliveries, drafts and submissions; change events (`/v1/events`, WebSocket `/v1/events/stream`); requests are read strictly; see [Mail in Uplink](#mail-in-uplink) | `uplink/v1/admin.proto`, `uplink/v1/mail.proto`, `uplink/v1/events.proto` | Defined; new here |
+| Clients → Uplink | mail: providers, domains, sender identities, suppressions, mailboxes, quotas, send authorizations of agents and quarantine; deliveries, drafts and submissions; change events (`/v1/events`, WebSocket `/v1/events/stream`); requests are read strictly; see [Mail in Uplink](#mail-in-uplink) | `uplink/v1/admin.proto`, `uplink/v1/mail.proto`, `uplink/v1/events.proto` | Defined; new here |
 | Mail providers → Uplink | signed webhooks: inbound mail (`POST /v1/webhooks/inbound/{connection_id}`), and delivery, bounce and complaint events (`POST /v1/webhooks/delivery/{connection_id}`) | None: the bodies are the provider's own. The rules are in `uplink/v1/events.proto` | No type needed |
 | Uplink → Hive | principals with `agent_access_state`, teams, shared bundles | `PrincipalDirectory`, `TeamDirectory` (Hive), `ListBundlesResponse` (`policy/v1/policy.proto`) | Defined |
 | Scope → Sharkfin | mobile push: sender key (`/api/v1/push/sender-info`), registrations (`/api/v1/me/push-registrations`), one-shot notifications (`/api/v1/me/notifications`) | `sharkfin/v1/push_api.proto` | Defined; new here |
@@ -555,10 +555,26 @@ Uplink isn't running yet, so its routes are here and not in the counts of
 - **Seeing a draft isn't changing it.** Drafts, their events and the links of their
   finalized files need the right to read the mailbox, and `draft` or `approve_send`. Changing
   one needs `draft`.
-- **What an agent wrote needs approval.** An agent changes only drafts that it created, and
+- **What an agent wrote needs approval, unless a person authorized it to send.** An agent changes only drafts that it created, and
   such a draft needs review and `approve_send` also after a user edited it. An author of an
-  unknown kind counts as an agent. Only users submit; a session proves which user calls, not
-  that a person is there.
+  unknown kind counts as an agent. Only users call `submit`; a session proves which user
+  calls, not that a person is there.
+- **People decide what an agent may send alone.** An `AgentSendAuthorization` is for one agent,
+  its own mailbox, one sender and one Reply-To. Only a person with a direct
+  `uplink:mailbox:authorize_send` makes, changes or revokes one; no permission given to an
+  agent stands for it. The person chooses anyone (`ANY`) or a list (`RESTRICTED`), and no
+  limit (`UNLIMITED`) or given limits (`LIMITED`). Uplink adds no ceiling of its own. A missing
+  mode, an empty list and a `0` are refused, never read as "anyone" or "no limit".
+- **An agent submits on its own route.** `submit-authorized` takes the draft's revision and
+  `snapshot_hash`, the authorization and its revision, and an idempotency key. One recipient
+  that isn't allowed stops the whole message, also in replies and forwards. Limits are
+  reserved in the transaction that queues it.
+- **Revoking stops what is queued.** A submission is bound to one revision of the
+  authorization. If that was revoked or changed before the provider was called, nothing is
+  sent: `REVOKED_BEFORE_DISPATCH` with `AUTHORIZATION_REVOKED`.
+- **An authorization isn't an approval.** `Submission.agent_authorization` says who let the
+  agent send, and is never there together with `approved_by`, the person who approved that
+  very draft.
 - **Writers can look up their senders.** `GET /v1/sender-identities?mailbox_id=` works without
   `uplink:provider:manage` for a caller who may read that mailbox and draft or send in it. It
   lists only the verified and enabled identities of that mailbox. The full list and every
@@ -623,6 +639,12 @@ once by its event ID, and only then answer `200`.
 | GET | `/v1/mailboxes/{mailbox_id}` | `Mailbox` |
 | PATCH | `/v1/mailboxes/{mailbox_id}` | `UpdateMailboxRequest` → `Mailbox` |
 | GET | `/v1/mailboxes/{mailbox_id}/quota` | `MailboxQuotaStatus` |
+| GET | `/v1/mailboxes/{mailbox_id}/send-authorizations` | `ListAgentSendAuthorizationsRequest` (query) → `ListAgentSendAuthorizationsResponse` |
+| POST | `/v1/mailboxes/{mailbox_id}/send-authorizations` | `CreateAgentSendAuthorizationRequest` → `AgentSendAuthorization` |
+| GET | `/v1/mailboxes/{mailbox_id}/send-authorizations/{authorization_id}` | `AgentSendAuthorization` |
+| PUT | `/v1/mailboxes/{mailbox_id}/send-authorizations/{authorization_id}` | `UpdateAgentSendAuthorizationRequest` → `AgentSendAuthorization` |
+| POST | `/v1/mailboxes/{mailbox_id}/send-authorizations/{authorization_id}/revoke` | `RevokeAgentSendAuthorizationRequest` → `AgentSendAuthorization` |
+| GET | `/v1/mailboxes/{mailbox_id}/send-authorizations/{authorization_id}/usage` | `AgentSendAuthorizationUsage` |
 | GET | `/v1/quarantine` | `ListQuarantinedItemsRequest` (query) → `ListQuarantinedItemsResponse` |
 | POST | `/v1/quarantine/{quarantine_id}/discard` | `DiscardQuarantinedRequest` |
 | POST | `/v1/quarantine/{quarantine_id}/reprocess` | `ReprocessQuarantinedRequest` → `ReprocessQuarantinedResponse` |
@@ -641,6 +663,7 @@ once by its event ID, and only then answer `200`.
 | POST | `/v1/mailboxes/{mailbox_id}/drafts/{draft_id}/attachments/{attachment_id}/download-link` | `AttachmentDownloadLink` |
 | POST | `/v1/mailboxes/{mailbox_id}/drafts/{draft_id}/request-review` | `RequestDraftReviewRequest` → `Draft` |
 | POST | `/v1/mailboxes/{mailbox_id}/drafts/{draft_id}/submit` | `SubmitDraftRequest` → `Submission` (`202`) |
+| POST | `/v1/mailboxes/{mailbox_id}/drafts/{draft_id}/submit-authorized` | `SubmitAuthorizedDraftRequest` → `Submission` (`202`) |
 | GET | `/v1/mailboxes/{mailbox_id}/submissions` | `ListSubmissionsRequest` (query) → `ListSubmissionsResponse` |
 | GET | `/v1/mailboxes/{mailbox_id}/submissions/{submission_id}` | `Submission` |
 | GET | `/v1/events` | `ListMailboxEventsRequest` (query) → `ListMailboxEventsResponse` |

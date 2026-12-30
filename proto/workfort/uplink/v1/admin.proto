@@ -3,15 +3,16 @@ syntax = "proto3";
 package workfort.uplink.v1;
 
 import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/refs.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplinkv1";
 
 // Uplink's API: mail for the people and agents of a Fort, through mail providers
 // that the Fort brings itself. This file has the rules for every route, and the
 // administration: provider connections, domains, sender identities,
-// suppressions, mailboxes, quotas and quarantine. mail.proto has deliveries,
-// drafts and submissions, and events.proto has change events and the webhooks
-// that providers call.
+// suppressions, mailboxes, quotas, send authorizations of agents, and quarantine.
+// mail.proto has deliveries, drafts and submissions, and events.proto has change
+// events and the webhooks that providers call.
 //
 // Shared contracts that Uplink serves as they are:
 //   GET /ui/health             workfort.common.v1.ServiceManifest, with ui_hash,
@@ -58,6 +59,22 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplink
 //   GET    /v1/mailboxes/{mailbox_id}      -> Mailbox
 //   PATCH  /v1/mailboxes/{mailbox_id}      UpdateMailboxRequest -> Mailbox
 //   GET    /v1/mailboxes/{mailbox_id}/quota  -> MailboxQuotaStatus
+//   GET    /v1/mailboxes/{mailbox_id}/send-authorizations
+//                                          query ListAgentSendAuthorizationsRequest
+//                                          -> ListAgentSendAuthorizationsResponse
+//   POST   /v1/mailboxes/{mailbox_id}/send-authorizations
+//                                          CreateAgentSendAuthorizationRequest
+//                                          -> 201 AgentSendAuthorization
+//   GET    /v1/mailboxes/{mailbox_id}/send-authorizations/{authorization_id}
+//                                          -> AgentSendAuthorization
+//   PUT    /v1/mailboxes/{mailbox_id}/send-authorizations/{authorization_id}
+//                                          UpdateAgentSendAuthorizationRequest
+//                                          -> AgentSendAuthorization
+//   POST   /v1/mailboxes/{mailbox_id}/send-authorizations/{authorization_id}/revoke
+//                                          RevokeAgentSendAuthorizationRequest
+//                                          -> AgentSendAuthorization
+//   GET    /v1/mailboxes/{mailbox_id}/send-authorizations/{authorization_id}/usage
+//                                          -> AgentSendAuthorizationUsage
 //   GET    /v1/quarantine                  query ListQuarantinedItemsRequest
 //                                          -> ListQuarantinedItemsResponse
 //   POST   /v1/quarantine/{quarantine_id}/discard
@@ -103,15 +120,23 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplink
 //   confirmation_required   400  confirm isn't true
 //   permission_denied       403  the caller can see the resource, but may not do
 //                                this
+//   authorization_required  403  the agent has no ACTIVE authorization with this ID
+//                                for this mailbox and sender (mail.proto)
+//   outside_authorization   403  the authorization doesn't cover the message: a
+//                                recipient, the Reply-To, or more recipients than
+//                                a limit can ever allow
 //   sensitive_downgrade     403  sensitive can't go back to false, for anyone
 //   not_found               404  no such resource, or the caller can't see it
 //   revision_conflict       409  expected_revision isn't the current one
 //   snapshot_conflict       409  expected_snapshot_hash isn't the current one
+//   authorization_conflict  409  expected_authorization_revision isn't the current
+//                                one
 //   state_conflict          409  the resource can't do this in its state
 //   idempotency_conflict    409  the key was used for another request
 //   address_in_use          409  an address is active on another mailbox
 //   cursor_expired          410  read the lists again (events.proto)
-//   quota_exhausted         429  the mailbox's or the Fort's cap is reached
+//   quota_exhausted         429  the mailbox's or the Fort's cap, or a limit of the
+//                                agent's authorization, is reached
 // Clients treat a code that they don't know by its status.
 //
 // Permissions
@@ -130,8 +155,13 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplink
 //   uplink:mailbox:read              ordinary, scope mailbox
 //   uplink:mailbox:read_sensitive    P, E  scope mailbox; people only
 //   uplink:mailbox:draft             ordinary, scope mailbox
-//   uplink:mailbox:send              P, E  scope mailbox; people only for now
+//   uplink:mailbox:send              P, E  scope mailbox; people only. Agents never
+//                                          send by a permission; see
+//                                          AgentSendAuthorization
 //   uplink:mailbox:approve_send      P, E  scope mailbox; people only
+//   uplink:mailbox:authorize_send    P, E  scope mailbox; people only: decide what
+//                                          the mailbox's agent may send without
+//                                          review
 //   uplink:quarantine:manage         P, E  people only
 //   uplink:storage:read_totals       P
 //   uplink:storage:prune             P     scope mailbox
@@ -157,6 +187,15 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplink
 //     AGENT_ACCESS_STATE_ACTIVE in a fresh directory. Bundles, teams, roles and
 //     wildcards never count for an agent. People read it by their own grants, for
 //     oversight and approval, also when the agent was disabled or deleted.
+//   - An agent only drafts, and people approve and send, unless a person made an
+//     AgentSendAuthorization for it. That is a record of Uplink and not a grant: no
+//     permission, bundle, team, role, wildcard or message stands for one, and
+//     uplink:mailbox:send, approve_send or authorize_send given to an agent does
+//     nothing. It comes on top of all that an agent needs to draft, and opens no
+//     mailbox.
+//   - Managing send authorizations needs the right to read the mailbox and a direct
+//     uplink:mailbox:authorize_send, in a call of kind "user". approve_send, send
+//     and manage don't include it.
 //   - Sensitive mailbox: everything that shows content needs a direct
 //     uplink:mailbox:read_sensitive: deliveries, search, drafts, uploads, review,
 //     links, submissions and events. uplink:mailbox:draft, send or approve_send
@@ -671,6 +710,192 @@ message UpdateMailboxRequest {
   optional bool sensitive = 4;
   // Replaces all limits; {} removes them.
   OutboundLimits outbound_limits = 5;
+}
+
+// ---------------------------------------------------------------------------
+// Send authorizations of agents (uplink:mailbox:authorize_send, people only).
+//
+// Without one, an agent only drafts: a person reviews and submits (mail.proto). With
+// one, the agent may submit its own drafts without a review of each message, as far
+// as the person chose. That person decides two things, each on its own:
+//   - who may get mail: anyone, or only listed addresses and domains
+//   - how much may be sent: no limit, or given limits
+// Both choices are always said in full. A missing choice, an empty list, or a limit
+// of 0 never means "anyone" or "no limit": such a request is refused with
+// invalid_request, and an authorization that a reader finds like that allows
+// nothing.
+//
+// Uplink enforces exactly what was chosen. It has no ceiling of its own, asks for no
+// limit, and doesn't narrow or widen the choice. An authorization doesn't lift what
+// holds for all mail of the mailbox, whoever sends it: OutboundLimits and the caps
+// of a connection where people have set them, suppressions, a verified and enabled
+// sender, and the provider's own limits.
+//
+// An authorization is for one agent, one AGENT mailbox, one sender identity of that
+// mailbox and one Reply-To. It works only while the agent is the assigned_agent_id,
+// has its direct grants to read and draft there, and is ACTIVE in a fresh directory.
+// It reaches no other mailbox, and never a HUMAN one, sensitive or not.
+//
+// It stays until someone revokes it, also when the person who made it loses their
+// rights.
+//
+// See: the assigned agent, while it may draft in the mailbox, sees its own ACTIVE
+// ones. A person needs what managing them needs. Others who may read the mailbox
+// get permission_denied, everyone else not_found.
+
+// AgentSendRecipientMode says who an agent may send to.
+enum AgentSendRecipientMode {
+  // Refused in a request. Readers treat it, and a value that they don't know, as
+  // nobody.
+  AGENT_SEND_RECIPIENT_MODE_UNSPECIFIED = 0;
+  // Anyone.
+  AGENT_SEND_RECIPIENT_MODE_ANY = 1;
+  // Only the listed addresses and domains.
+  AGENT_SEND_RECIPIENT_MODE_RESTRICTED = 2;
+}
+
+// AgentSendRecipientPolicy is who an agent may send to. With RESTRICTED every
+// recipient of a message (To, Cc and Bcc, also in replies and forwards) must be in
+// one of the lists. If one isn't, nothing of the message is sent.
+//
+// Domains are compared without case, and what is before the "@" exactly.
+message AgentSendRecipientPolicy {
+  // Required.
+  AgentSendRecipientMode mode = 1;
+  // Whole addresses, with the domain in lowercase ASCII. No wildcards. RESTRICTED
+  // needs an entry here or in allowed_domains; ANY with an entry in either is
+  // refused.
+  repeated string allowed_addresses = 2;
+  // Lowercase ASCII. That domain exactly, without its subdomains. No wildcards.
+  repeated string allowed_domains = 3;
+}
+
+// AgentSendLimitMode says whether the authorization limits how much is sent.
+enum AgentSendLimitMode {
+  // Refused in a request. Readers treat it, and a value that they don't know, as
+  // nothing may be sent.
+  AGENT_SEND_LIMIT_MODE_UNSPECIFIED = 0;
+  // The authorization sets no limit.
+  AGENT_SEND_LIMIT_MODE_UNLIMITED = 1;
+  // The limits that are given.
+  AGENT_SEND_LIMIT_MODE_LIMITED = 2;
+}
+
+// AgentSendLimitPolicy is how much an agent may send. LIMITED needs at least one
+// limit, and one that is absent doesn't limit. UNLIMITED with a limit is refused. So
+// is a limit below 1: to stop an agent, revoke its authorization.
+//
+// The hour and the day are those of UTC. Uplink reserves the recipients of a message
+// in the transaction that queues it, so parallel submissions can't overspend. They
+// stay counted, also after an update, unless nothing was sent
+// (SUBMISSION_STATE_REVOKED_BEFORE_DISPATCH).
+message AgentSendLimitPolicy {
+  // Required.
+  AgentSendLimitMode mode = 1;
+  // Recipients (To, Cc and Bcc, each address once).
+  optional int64 hourly_recipient_limit = 2;
+  optional int64 daily_recipient_limit = 3;
+  optional int32 max_recipients_per_message = 4;
+}
+
+// AgentSendAuthorizationState is whether an authorization can be used.
+enum AgentSendAuthorizationState {
+  // Readers treat it, and a value that they don't know, as REVOKED.
+  AGENT_SEND_AUTHORIZATION_STATE_UNSPECIFIED = 0;
+  AGENT_SEND_AUTHORIZATION_STATE_ACTIVE = 1;
+  // Final.
+  AGENT_SEND_AUTHORIZATION_STATE_REVOKED = 2;
+}
+
+// AgentSendAuthorization is a person's decision that an agent may send without a
+// review of each message. It approves no message; see
+// Submission.agent_authorization.
+message AgentSendAuthorization {
+  string id = 1;
+  // This, agent_id and sender_identity_id never change.
+  string mailbox_id = 2;
+  // Agent ID (Hive). The assigned_agent_id of the mailbox.
+  string agent_id = 3;
+  // An identity of the mailbox. A sender has at most one ACTIVE authorization.
+  string sender_identity_id = 4;
+  // Where replies may go. Never empty. Every Reply-To of a message must be this
+  // address; a message without one counts as having the address of its sender.
+  // Compared like recipients.
+  string reply_to_address = 5;
+  // Always sent, like limits.
+  AgentSendRecipientPolicy recipients = 6;
+  AgentSendLimitPolicy limits = 7;
+  AgentSendAuthorizationState state = 8;
+  // A submission is bound to one revision (Submission.agent_authorization).
+  int64 revision = 9;
+  // The person who chose what it says now: who made it, or last changed it. Always
+  // of kind "user".
+  workfort.common.v1.ActorRef authorized_by = 10;
+  google.protobuf.Timestamp created_at = 11;
+  google.protobuf.Timestamp updated_at = 12;
+  // Only when REVOKED.
+  workfort.common.v1.ActorRef revoked_by = 13;
+  google.protobuf.Timestamp revoked_at = 14;
+}
+
+message ListAgentSendAuthorizationsRequest {
+  // Absent: every state that the caller may see.
+  optional AgentSendAuthorizationState state = 1;
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message ListAgentSendAuthorizationsResponse {
+  // Newest first.
+  repeated AgentSendAuthorization authorizations = 1;
+  string next_page_token = 2;
+}
+
+// CreateAgentSendAuthorizationRequest lets the agent of a mailbox send. A mailbox
+// that isn't AGENT, another agent than its assigned one, and an identity of another
+// mailbox are refused with invalid_request. An agent that isn't ACTIVE in a fresh
+// directory, a sender that isn't verified and enabled, and one that has an ACTIVE
+// authorization already are refused with state_conflict.
+message CreateAgentSendAuthorizationRequest {
+  // Required, like all fields.
+  string agent_id = 1;
+  string sender_identity_id = 2;
+  string reply_to_address = 3;
+  AgentSendRecipientPolicy recipients = 4;
+  AgentSendLimitPolicy limits = 5;
+}
+
+// UpdateAgentSendAuthorizationRequest replaces the whole choice (PUT), so nothing is
+// kept or widened by leaving it out. A REVOKED one can't change: state_conflict.
+//
+// A change is a new revision. Submissions that are bound to an earlier one and
+// didn't reach the provider yet aren't sent, just as after a revocation. The current
+// values change nothing.
+message UpdateAgentSendAuthorizationRequest {
+  // Required, like all fields.
+  int64 expected_revision = 1;
+  string reply_to_address = 2;
+  AgentSendRecipientPolicy recipients = 3;
+  AgentSendLimitPolicy limits = 4;
+}
+
+// RevokeAgentSendAuthorizationRequest ends an authorization for good. What is still
+// queued under it isn't sent. A REVOKED one is refused with state_conflict.
+message RevokeAgentSendAuthorizationRequest {
+  // Required.
+  int64 expected_revision = 1;
+}
+
+// AgentSendAuthorizationUsage is what was sent under one authorization, for callers
+// who may see it. It says nothing of the caps of the mailbox or the Fort.
+message AgentSendAuthorizationUsage {
+  string authorization_id = 1;
+  // Recipients in the current hour and day (UTC), with those reserved by queued
+  // submissions. Counted with UNLIMITED too. Absent: unknown. 0 is sent.
+  optional int64 hourly_used = 2;
+  optional int64 daily_used = 3;
+  // When a limit that is reached has room again. Absent when none is.
+  google.protobuf.Timestamp retry_after = 4;
 }
 
 // ThrottleState says whether sending works now.
