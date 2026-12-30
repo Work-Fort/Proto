@@ -1175,10 +1175,14 @@ aren't in the counts of [Endpoints per service](#endpoints-per-service) either. 
   `pause_generation` and `connection_generation` of `PrintJob.pause`. The printer must report the
   same attempt, paused for a known cause, without a fault. Pause and cancel of a running print
   need the same attempt, too.
+- **One conflicting identifier vetoes a match.** The same attempt means that at least one
+  identifier matches and none conflicts. If the attempt identifier matches but the printer job
+  UUID is another one, or the other way round, the fence stays, and pause, resume, cancel and a
+  reconciliation as running are `409 attempt_mismatch` without a write.
 - **Nothing but the person says that the bed is clear.** Not idle, not completed, not "not busy",
   and not Elegoo's sub-status `2077`.
 - **An unknown start stays unknown.** `DISPATCH_UNKNOWN` fences the printer and its queue, also
-  across restarts, until the printer reports an identifier of exactly this attempt or a person
+  across restarts, until the printer reports exactly this attempt without a conflict or a person
   reconciles it. Idle, the same file name or another running job resolve nothing. It never
   becomes `FAILED` by itself, and a start is never sent again. A late answer doesn't end the
   fence, and a person can't overrule an identifier that is known to be of another attempt.

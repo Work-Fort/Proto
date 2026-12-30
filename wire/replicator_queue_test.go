@@ -650,6 +650,28 @@ func TestReplicatorConfirmStart(t *testing.T) {
 	}
 }
 
+// attemptIDs are the identifiers of a print, each empty while it isn't known.
+type attemptIDs struct {
+	AttemptID      string `json:"attempt_id"`
+	PrinterJobUUID string `json:"printer_job_uuid"`
+}
+
+// compare says whether an identifier that the printer reports is one of this attempt,
+// and whether one is known not to be. A conflict vetoes any match.
+func (own attemptIDs) compare(reported attemptIDs) (matches, conflicts bool) {
+	for _, id := range [][2]string{
+		{own.AttemptID, reported.AttemptID},
+		{own.PrinterJobUUID, reported.PrinterJobUUID},
+	} {
+		if id[0] == "" || id[1] == "" {
+			continue
+		}
+		matches = matches || id[0] == id[1]
+		conflicts = conflicts || id[0] != id[1]
+	}
+	return matches && !conflicts, conflicts
+}
+
 // dispatchState follows one confirmed start.
 type dispatchState struct {
 	status     string
@@ -749,10 +771,10 @@ func (d *dispatchState) observe(e queueStep) {
 		d.intervened = d.intervened || !acceptsStart(e.DriverState)
 		return
 	}
-	// Only an identifier of this attempt says anything about it. The file name, the
-	// state and the ID of some printer job don't.
-	own := e.AttemptID == d.attemptID || e.PrinterJobUUID != "" && e.PrinterJobUUID == d.printerJobUUID ||
-		d.unidentified && e.AttemptID == "" && e.PrinterJobUUID == ""
+	// Only an identifier of this attempt says anything about it, and only without one
+	// that conflicts. The file name, the state and the ID of some printer job don't.
+	own, _ := attemptIDs{d.attemptID, d.printerJobUUID}.compare(attemptIDs{e.AttemptID, e.PrinterJobUUID})
+	own = own || d.unidentified && e.AttemptID == "" && e.PrinterJobUUID == ""
 	_, _, inQueue := jobStatusProperties(jobStatusOf(d.status))
 	next, ok := map[string]string{
 		"printing": "JOB_STATUS_PRINTING", "paused": "JOB_STATUS_PAUSED",
@@ -790,9 +812,8 @@ func (d *dispatchState) reconcile(e queueStep) (int, string) {
 		return 409, "printer_not_ready"
 	}
 	reported := d.observed.PrinterJobUUID
-	otherAttempt := d.observed.AttemptID != "" && d.observed.AttemptID != d.attemptID
-	otherID := reported != "" && d.printerJobUUID != "" && reported != d.printerJobUUID
-	if said != reported || otherAttempt || otherID {
+	_, conflicts := attemptIDs{d.attemptID, d.printerJobUUID}.compare(attemptIDs{d.observed.AttemptID, reported})
+	if said != reported || conflicts {
 		return 409, "attempt_mismatch"
 	}
 	d.status, d.unidentified = next, reported == ""
@@ -879,11 +900,9 @@ type runningControl struct {
 		Generation      uint64 `json:"connection_generation"`
 		UsedUp          bool   `json:"used_up"`
 	} `json:"pause"`
-	Attempt struct {
-		AttemptID      string `json:"attempt_id"`
-		PrinterJobUUID string `json:"printer_job_uuid"`
-	} `json:"attempt"`
+	Attempt attemptIDs `json:"attempt"`
 	Printer struct {
+		attemptIDs
 		Link               string  `json:"link"`
 		Freshness          string  `json:"freshness"`
 		ObservedGeneration uint64  `json:"observed_generation"`
@@ -891,8 +910,6 @@ type runningControl struct {
 		PauseCause         string  `json:"pause_cause"`
 		UnresolvedFault    bool    `json:"unresolved_fault"`
 		ExceptionCodes     []int32 `json:"exception_codes"`
-		AttemptID          string  `json:"attempt_id"`
-		PrinterJobUUID     string  `json:"printer_job_uuid"`
 	} `json:"printer"`
 	// What happens between the check and the command.
 	BeforeWrite []string        `json:"before_write"`
@@ -925,6 +942,7 @@ func (s runningControl) decide(t *testing.T) (status int, code string, write boo
 	}
 	mayRun, fences, _ := jobStatusProperties(jobStatusOf(s.JobStatus))
 	p, pause := s.Printer, s.Pause
+	sameAttempt, _ := s.Attempt.compare(p.attemptIDs)
 	switch {
 	case !valid:
 		return 400, "", false
@@ -939,8 +957,7 @@ func (s runningControl) decide(t *testing.T) (status int, code string, write boo
 		return 409, "resume_stale", false
 	case p.Link != "LINK_PHASE_UP", p.Freshness != "OBSERVATION_FRESHNESS_FRESH", p.ObservedGeneration != s.Generation:
 		return 409, "printer_not_ready", false
-	case p.AttemptID != "" && p.AttemptID != s.Attempt.AttemptID,
-		p.AttemptID == "" && (p.PrinterJobUUID == "" || p.PrinterJobUUID != s.Attempt.PrinterJobUUID):
+	case !sameAttempt:
 		return 409, "attempt_mismatch", false
 	case resume && (p.DriverState != "paused" || p.PauseCause != "requested" || p.UnresolvedFault || len(p.ExceptionCodes) > 0):
 		return 409, "printer_not_ready", false

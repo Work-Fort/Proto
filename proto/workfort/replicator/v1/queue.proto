@@ -96,8 +96,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/replicator/v1;re
 //                         the one that was bound
 //   resume_stale          the expected_* values of a resume aren't those of the
 //                         current pause, or that pause was already resumed or ended
-//   attempt_mismatch      what the printer reports isn't known to be this attempt, or
-//                         contradicts the reconciliation
+//   attempt_mismatch      what the printer reports isn't known to be this attempt,
+//                         conflicts with it, or contradicts the reconciliation. See
+//                         "Same attempt"
 //
 // Queue
 // -----
@@ -193,6 +194,18 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/replicator/v1;re
 //                     stop or a restart of Replicator while DISPATCHING, also when it
 //                     seems that nothing was sent
 //
+// Same attempt
+// ------------
+// What the printer reports is this attempt only if both are true:
+//   - At least one identifier that it reports belongs to exactly this attempt, and
+//     Replicator stored it with the attempt.
+//   - None that it reports conflicts: no attempt identifier of another attempt, and no
+//     printer job UUID other than the one that is stored with this attempt.
+// One conflict vetoes any match, whichever of the two matches. An identifier that the
+// printer doesn't report, or that Replicator has nothing stored to compare with, is
+// neither a match nor a conflict. A name, path, digest or size of the file, a start
+// time or the progress is no identifier, also when it is unique.
+//
 // Fence
 // -----
 // DISPATCH_UNKNOWN means that the print may be running. It is stored, and stays
@@ -202,18 +215,17 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/replicator/v1;re
 // be cancelled: that moves nothing. Other printers aren't affected.
 //
 // Two things end it:
-//   - Correlation. The printer reports an identifier that belongs to exactly this
-//     attempt, and that Replicator stored with it. The job then gets the status that
-//     the printer reports for that attempt. A name, path, digest or size of the file,
-//     a start time or the progress is no such identifier, also when it is unique. A
-//     printer job UUID counts only if it is known to be of this attempt.
+//   - Correlation. The printer reports this attempt, without a conflict, as in "Same
+//     attempt". The job then gets the status that the printer reports for it. An
+//     observation that contradicts itself never ends the fence, and never changes the
+//     status of a job that is running.
 //   - Reconciliation by a person, see ReconcileDispatchUnknownRequest.
 // Neither starts anything, and neither says that the bed is clear.
 //
 // Nothing that finishes late ends it: an upload, a check, or an answer to the start
 // command that says accepted or refused. An identifier in such an answer is stored
 // with the attempt, and the fence ends only when the printer reports that identifier
-// in an observation.
+// in an observation, without a conflict.
 //
 // Control
 // -------
@@ -227,8 +239,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/replicator/v1;re
 //
 // The commands of a printer may name no job: they act on whatever it has. So before
 // each write to a running print Replicator needs a FRESH observation on the current
-// connection, else 409 printer_not_ready, with an identifier that is known to be of
-// this attempt, else 409 attempt_mismatch. The emergency stop needs neither.
+// connection, else 409 printer_not_ready, that reports this attempt without a
+// conflict, as in "Same attempt", else 409 attempt_mismatch. The emergency stop needs
+// neither.
 //
 // A resume starts motion again, perhaps while someone has their hands in the printer.
 // It continues only the same print and never starts one:
@@ -547,10 +560,10 @@ message ReconcileDispatchUnknownRequest {
   // attempt_mismatch: so the person and Replicator mean the same print. It is then
   // stored as an identifier of this attempt.
   //
-  // A person can't overrule what is known. If the printer reports an identifier that
-  // is known to be of another attempt, or another one than is stored with this
-  // attempt, the answer is 409 attempt_mismatch, also when this ID is the same as the
-  // one that the printer reports.
+  // A person can't overrule what is known. If an identifier that the printer reports
+  // conflicts with this attempt, as in "Same attempt", RUNNING_ON_PRINTER is 409
+  // attempt_mismatch, also when another one matches, and when this ID is the same as
+  // the one that the printer reports.
   //
   // If the printer reports no identifier, only the word of the person ties the print
   // to the job. Pause, resume and cancel are then 409 attempt_mismatch, and the job is

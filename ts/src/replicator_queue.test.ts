@@ -500,6 +500,25 @@ it.each(vectors.confirmations.cases)("confirm: $id", (c) => {
   expect(confirmStart(state)).toEqual([c.status, c.code]);
 });
 
+/** The identifiers of a print, each empty or absent while it isn't known. */
+interface AttemptIds {
+  attempt_id?: string | undefined;
+  printer_job_uuid?: string | undefined;
+}
+
+/**
+ * Whether an identifier that the printer reports is one of this attempt, and whether
+ * one is known not to be. A conflict vetoes any match.
+ */
+function compareAttempt(own: AttemptIds, reported: AttemptIds): { same: boolean; conflicts: boolean } {
+  const known = [
+    [own.attempt_id, reported.attempt_id],
+    [own.printer_job_uuid, reported.printer_job_uuid],
+  ].filter(([a, b]) => a && b);
+  const conflicts = known.some(([a, b]) => a !== b);
+  return { same: known.length > 0 && !conflicts, conflicts };
+}
+
 /** Follows one confirmed start. */
 class Dispatch {
   status = "JOB_STATUS_AWAITING_CONFIRMATION";
@@ -581,17 +600,20 @@ class Dispatch {
     }
   }
 
+  private ids(): AttemptIds {
+    return { attempt_id: this.attemptId, printer_job_uuid: this.printerJobUuid };
+  }
+
   private observe(e: Step) {
     this.observed = e;
     if (this.status === "JOB_STATUS_DISPATCHING" && this.startsSent === 0) {
       this.intervened ||= !acceptsStart(e.driver_state);
       return;
     }
-    // Only an identifier of this attempt says anything about it. The file name, the
-    // state and the ID of some printer job don't.
+    // Only an identifier of this attempt says anything about it, and only without one
+    // that conflicts. The file name, the state and the ID of some printer job don't.
     const own =
-      e.attempt_id === this.attemptId ||
-      (e.printer_job_uuid !== undefined && e.printer_job_uuid === this.printerJobUuid) ||
+      compareAttempt(this.ids(), e).same ||
       (this.unidentified && e.attempt_id === undefined && e.printer_job_uuid === undefined);
     const ended = ["JOB_STATUS_COMPLETED", "JOB_STATUS_FAILED", "JOB_STATUS_CANCELLED"].includes(this.status);
     if (!own || ended) return;
@@ -619,9 +641,8 @@ class Dispatch {
     const status = next[this.observed?.driver_state ?? ""];
     if (!status) return [409, "printer_not_ready"];
     const reported = this.observed?.printer_job_uuid;
-    const otherAttempt = (this.observed?.attempt_id ?? this.attemptId) !== this.attemptId;
-    const otherId = (reported ?? this.printerJobUuid) !== (this.printerJobUuid ?? reported);
-    if (said !== reported || otherAttempt || otherId) return [409, "attempt_mismatch"];
+    const { conflicts } = compareAttempt(this.ids(), this.observed ?? {});
+    if (said !== reported || conflicts) return [409, "attempt_mismatch"];
     this.status = status;
     this.unidentified = reported === undefined;
     this.printerJobUuid ??= reported;
@@ -714,11 +735,7 @@ describe("control of a print", () => {
       p.freshness === "OBSERVATION_FRESHNESS_FRESH" &&
       p.observed_generation === s.connection_generation;
     if (!current) return refuse("printer_not_ready");
-    const same =
-      p.attempt_id !== ""
-        ? p.attempt_id === attempt.attempt_id
-        : p.printer_job_uuid !== "" && p.printer_job_uuid === attempt.printer_job_uuid;
-    if (!same) return refuse("attempt_mismatch");
+    if (!compareAttempt(attempt, p).same) return refuse("attempt_mismatch");
     if (resume) {
       const canGoOn =
         p.driver_state === "paused" &&

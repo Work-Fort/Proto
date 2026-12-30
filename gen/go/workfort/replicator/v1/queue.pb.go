@@ -1303,10 +1303,10 @@ type ReconcileDispatchUnknownRequest struct {
 	// attempt_mismatch: so the person and Replicator mean the same print. It is then
 	// stored as an identifier of this attempt.
 	//
-	// A person can't overrule what is known. If the printer reports an identifier that
-	// is known to be of another attempt, or another one than is stored with this
-	// attempt, the answer is 409 attempt_mismatch, also when this ID is the same as the
-	// one that the printer reports.
+	// A person can't overrule what is known. If an identifier that the printer reports
+	// conflicts with this attempt, as in "Same attempt", RUNNING_ON_PRINTER is 409
+	// attempt_mismatch, also when another one matches, and when this ID is the same as
+	// the one that the printer reports.
 	//
 	// If the printer reports no identifier, only the word of the person ties the print
 	// to the job. Pause, resume and cancel are then 409 attempt_mismatch, and the job is

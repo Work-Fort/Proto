@@ -5556,6 +5556,358 @@
       ]
     },
     {
+      "id": "conflict: the printer job UUID matches, but the attempt is another",
+      "attempt_id": "attempt_01",
+      "file_name": "bracket.gcode",
+      "starts_sent": 1,
+      "steps": [
+        {
+          "type": "confirm",
+          "status": 200,
+          "code": null,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "last_check",
+          "driver_state": "idle",
+          "passed": true,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "start",
+          "sent": true,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "reply_lost",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "accepted",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-000000000001",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_PRINTING",
+          "driver_state": "printing",
+          "file_name": "bracket.gcode",
+          "attempt_id": "attempt_00",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-000000000001",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_PAUSED",
+          "driver_state": "paused",
+          "file_name": "bracket.gcode",
+          "attempt_id": "attempt_00",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-000000000001",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_COMPLETED",
+          "driver_state": "completed",
+          "file_name": "bracket.gcode",
+          "attempt_id": "attempt_00",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-000000000001",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_ERROR",
+          "driver_state": "error",
+          "file_name": "bracket.gcode",
+          "attempt_id": "attempt_00",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-000000000001",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_PRINTING",
+          "driver_state": "printing",
+          "file_name": "bracket.gcode",
+          "attempt_id": "attempt_00",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-000000000001",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "reconcile",
+          "caller_kind": "interactive_human",
+          "may_reconcile": true,
+          "outcome": "DISPATCH_RECONCILIATION_OUTCOME_RUNNING_ON_PRINTER",
+          "observed_printer_job_uuid": "8c1d2e3f-0000-4000-8000-000000000001",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN",
+          "status": 409,
+          "code": "attempt_mismatch"
+        },
+        {
+          "type": "reconcile",
+          "caller_kind": "interactive_human",
+          "may_reconcile": true,
+          "outcome": "DISPATCH_RECONCILIATION_OUTCOME_RUNNING_ON_PRINTER",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN",
+          "status": 409,
+          "code": "attempt_mismatch"
+        },
+        {
+          "type": "reconcile",
+          "caller_kind": "interactive_human",
+          "may_reconcile": true,
+          "outcome": "DISPATCH_RECONCILIATION_OUTCOME_NOT_RUNNING_CLEAR_FENCE",
+          "observed_printer_job_uuid": "8c1d2e3f-0000-4000-8000-000000000001",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN",
+          "status": 409,
+          "code": "attempt_mismatch"
+        },
+        {
+          "type": "restart",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_PRINTING",
+          "driver_state": "printing",
+          "file_name": "bracket.gcode",
+          "attempt_id": "attempt_00",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-000000000001",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_PRINTING",
+          "driver_state": "printing",
+          "file_name": "bracket.gcode",
+          "attempt_id": "attempt_01",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-000000000001",
+          "job_status": "JOB_STATUS_PRINTING"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_COMPLETED",
+          "driver_state": "completed",
+          "file_name": "bracket.gcode",
+          "attempt_id": "attempt_00",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-000000000001",
+          "job_status": "JOB_STATUS_PRINTING"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_ERROR",
+          "driver_state": "error",
+          "file_name": "bracket.gcode",
+          "attempt_id": "attempt_00",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-000000000001",
+          "job_status": "JOB_STATUS_PRINTING"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_COMPLETED",
+          "driver_state": "completed",
+          "file_name": "bracket.gcode",
+          "attempt_id": "attempt_01",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-000000000001",
+          "job_status": "JOB_STATUS_COMPLETED"
+        }
+      ]
+    },
+    {
+      "id": "conflict: the attempt matches, but the printer job UUID is another",
+      "attempt_id": "attempt_01",
+      "file_name": "bracket.gcode",
+      "starts_sent": 1,
+      "steps": [
+        {
+          "type": "confirm",
+          "status": 200,
+          "code": null,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "last_check",
+          "driver_state": "idle",
+          "passed": true,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "start",
+          "sent": true,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "reply_lost",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "accepted",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-000000000001",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_PRINTING",
+          "driver_state": "printing",
+          "file_name": "bracket.gcode",
+          "attempt_id": "attempt_01",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-0000000000ff",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_PAUSED",
+          "driver_state": "paused",
+          "file_name": "bracket.gcode",
+          "attempt_id": "attempt_01",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-0000000000ff",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_COMPLETED",
+          "driver_state": "completed",
+          "file_name": "bracket.gcode",
+          "attempt_id": "attempt_01",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-0000000000ff",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_ERROR",
+          "driver_state": "error",
+          "file_name": "bracket.gcode",
+          "attempt_id": "attempt_01",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-0000000000ff",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_PRINTING",
+          "driver_state": "printing",
+          "file_name": "bracket.gcode",
+          "attempt_id": "attempt_01",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-0000000000ff",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "reconcile",
+          "caller_kind": "interactive_human",
+          "may_reconcile": true,
+          "outcome": "DISPATCH_RECONCILIATION_OUTCOME_RUNNING_ON_PRINTER",
+          "observed_printer_job_uuid": "8c1d2e3f-0000-4000-8000-0000000000ff",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN",
+          "status": 409,
+          "code": "attempt_mismatch"
+        },
+        {
+          "type": "reconcile",
+          "caller_kind": "interactive_human",
+          "may_reconcile": true,
+          "outcome": "DISPATCH_RECONCILIATION_OUTCOME_RUNNING_ON_PRINTER",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN",
+          "status": 409,
+          "code": "attempt_mismatch"
+        },
+        {
+          "type": "reconcile",
+          "caller_kind": "interactive_human",
+          "may_reconcile": true,
+          "outcome": "DISPATCH_RECONCILIATION_OUTCOME_NOT_RUNNING_CLEAR_FENCE",
+          "observed_printer_job_uuid": "8c1d2e3f-0000-4000-8000-000000000001",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN",
+          "status": 409,
+          "code": "attempt_mismatch"
+        },
+        {
+          "type": "restart",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_PRINTING",
+          "driver_state": "printing",
+          "file_name": "bracket.gcode",
+          "attempt_id": "attempt_01",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-0000000000ff",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_PRINTING",
+          "driver_state": "printing",
+          "file_name": "bracket.gcode",
+          "attempt_id": "attempt_01",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-000000000001",
+          "job_status": "JOB_STATUS_PRINTING"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_COMPLETED",
+          "driver_state": "completed",
+          "file_name": "bracket.gcode",
+          "attempt_id": "attempt_01",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-0000000000ff",
+          "job_status": "JOB_STATUS_PRINTING"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_ERROR",
+          "driver_state": "error",
+          "file_name": "bracket.gcode",
+          "attempt_id": "attempt_01",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-0000000000ff",
+          "job_status": "JOB_STATUS_PRINTING"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_COMPLETED",
+          "driver_state": "completed",
+          "file_name": "bracket.gcode",
+          "attempt_id": "attempt_01",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-000000000001",
+          "job_status": "JOB_STATUS_COMPLETED"
+        }
+      ]
+    },
+    {
+      "id": "no conflict: the attempt matches, and no printer job UUID is stored to compare",
+      "attempt_id": "attempt_01",
+      "file_name": "bracket.gcode",
+      "starts_sent": 1,
+      "steps": [
+        {
+          "type": "confirm",
+          "status": 200,
+          "code": null,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "last_check",
+          "driver_state": "idle",
+          "passed": true,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "start",
+          "sent": true,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "reply_lost",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_PRINTING",
+          "driver_state": "printing",
+          "file_name": "bracket.gcode",
+          "attempt_id": "attempt_01",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-0000000000ff",
+          "job_status": "JOB_STATUS_PRINTING"
+        }
+      ]
+    },
+    {
       "id": "reconciled with an ID: known after a reconnect",
       "attempt_id": "attempt_01",
       "file_name": "bracket.gcode",
@@ -6438,13 +6790,150 @@
         "printer_write": false
       },
       {
-        "id": "printer reports another attempt",
+        "id": "resume: the printer job UUID matches, but the attempt is another",
         "set": {
           "printer.attempt_id": "attempt_00"
         },
         "status": 409,
         "code": "attempt_mismatch",
         "printer_write": false
+      },
+      {
+        "id": "resume: the attempt matches, but the printer job UUID is another",
+        "set": {
+          "printer.attempt_id": "attempt_01",
+          "printer.printer_job_uuid": "8c1d2e3f-0000-4000-8000-0000000000ff"
+        },
+        "status": 409,
+        "code": "attempt_mismatch",
+        "printer_write": false
+      },
+      {
+        "id": "resume: both identifiers match",
+        "set": {
+          "printer.attempt_id": "attempt_01"
+        },
+        "status": 200,
+        "code": null,
+        "printer_write": true
+      },
+      {
+        "id": "resume: the attempt matches, and no printer job UUID is stored to compare",
+        "set": {
+          "attempt.printer_job_uuid": "",
+          "printer.attempt_id": "attempt_01"
+        },
+        "status": 200,
+        "code": null,
+        "printer_write": true
+      },
+      {
+        "id": "pause: the printer job UUID matches, but the attempt is another",
+        "set": {
+          "call": "pause",
+          "body": {},
+          "job_status": "JOB_STATUS_PRINTING",
+          "printer.state": "PRINTER_STATE_PRINTING",
+          "printer.driver_state": "printing",
+          "printer.pause_cause": "",
+          "printer.attempt_id": "attempt_00"
+        },
+        "status": 409,
+        "code": "attempt_mismatch",
+        "printer_write": false
+      },
+      {
+        "id": "pause: the attempt matches, but the printer job UUID is another",
+        "set": {
+          "call": "pause",
+          "body": {},
+          "job_status": "JOB_STATUS_PRINTING",
+          "printer.state": "PRINTER_STATE_PRINTING",
+          "printer.driver_state": "printing",
+          "printer.pause_cause": "",
+          "printer.attempt_id": "attempt_01",
+          "printer.printer_job_uuid": "8c1d2e3f-0000-4000-8000-0000000000ff"
+        },
+        "status": 409,
+        "code": "attempt_mismatch",
+        "printer_write": false
+      },
+      {
+        "id": "pause: both identifiers match",
+        "set": {
+          "call": "pause",
+          "body": {},
+          "job_status": "JOB_STATUS_PRINTING",
+          "printer.state": "PRINTER_STATE_PRINTING",
+          "printer.driver_state": "printing",
+          "printer.pause_cause": "",
+          "printer.attempt_id": "attempt_01"
+        },
+        "status": 200,
+        "code": null,
+        "printer_write": true
+      },
+      {
+        "id": "pause: the attempt matches, and no printer job UUID is stored to compare",
+        "set": {
+          "call": "pause",
+          "body": {},
+          "job_status": "JOB_STATUS_PRINTING",
+          "printer.state": "PRINTER_STATE_PRINTING",
+          "printer.driver_state": "printing",
+          "printer.pause_cause": "",
+          "attempt.printer_job_uuid": "",
+          "printer.attempt_id": "attempt_01"
+        },
+        "status": 200,
+        "code": null,
+        "printer_write": true
+      },
+      {
+        "id": "cancel: the printer job UUID matches, but the attempt is another",
+        "set": {
+          "call": "cancel",
+          "body": {},
+          "printer.attempt_id": "attempt_00"
+        },
+        "status": 409,
+        "code": "attempt_mismatch",
+        "printer_write": false
+      },
+      {
+        "id": "cancel: the attempt matches, but the printer job UUID is another",
+        "set": {
+          "call": "cancel",
+          "body": {},
+          "printer.attempt_id": "attempt_01",
+          "printer.printer_job_uuid": "8c1d2e3f-0000-4000-8000-0000000000ff"
+        },
+        "status": 409,
+        "code": "attempt_mismatch",
+        "printer_write": false
+      },
+      {
+        "id": "cancel: both identifiers match",
+        "set": {
+          "call": "cancel",
+          "body": {},
+          "printer.attempt_id": "attempt_01"
+        },
+        "status": 200,
+        "code": null,
+        "printer_write": true
+      },
+      {
+        "id": "cancel: the attempt matches, and no printer job UUID is stored to compare",
+        "set": {
+          "call": "cancel",
+          "body": {},
+          "attempt.printer_job_uuid": "",
+          "printer.attempt_id": "attempt_01"
+        },
+        "status": 200,
+        "code": null,
+        "printer_write": true
       },
       {
         "id": "attempt has no identifier, reconciled by a person",
