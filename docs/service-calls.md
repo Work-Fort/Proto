@@ -411,6 +411,7 @@ exists here and at least one side still uses a hand-written struct.
 | Clients → Sharkfin | the open question and checklist cards that wait for the caller or that they sent (`GET /api/v1/me/decisions`), and the `decisions.changed` event of `/ws`; see [Decisions inbox in Sharkfin](#decisions-inbox-in-sharkfin) | `sharkfin/v1/decisions_api.proto`, `DecisionsChangedEvent` (`sharkfin/v1/socket.proto`) | Defined; new here |
 | Clients, Hive → Sharkfin | full-text search in the messages that the caller can read (`GET /api/v1/messages/search`); see [Message search in Sharkfin](#message-search-in-sharkfin) | `sharkfin/v1/message_search_api.proto` | Defined; new here |
 | Clients → Sharkfin | the caller's own order of sub-channels in the sidebar (`GET /api/v1/me/sidebar-order`, `PUT /api/v1/me/sidebar-order/{parent_channel_id}`); see [Sidebar order in Sharkfin](#sidebar-order-in-sharkfin) | `sharkfin/v1/sidebar_order_api.proto` | Defined; new here |
+| Clients, agents → Sharkfin | the later messages that link to a message with `#channel#N` (`GET /api/v1/channels/{channel}/messages/{seq}/references`); see [Message references in Sharkfin](#message-references-in-sharkfin) | `sharkfin/v1/message_references_api.proto` | Defined; new here |
 | Clients, agents → Sharkfin | which agents a post in a channel wakes (`/api/v1/me/wake-channels...`, `/api/v1/channels/{channel}/wake-agents...`); see [Channel wakes in Sharkfin](#channel-wakes-in-sharkfin) | `sharkfin/v1/wake_channel_api.proto` | Defined; new here |
 | Any service → Pylon → Scope | ID prefixes and icon: `GET /ui/health`, then `GET /api/services` | `entity_prefixes` and `icon` of `ServiceManifest` (`common/v1/service.proto`) and `ServiceEntry` (`pylon/v1/service.proto`) | Defined; new here |
 | Flow → Pylon | registered ceremony origins, read live from `GET /api/services` | `ServiceList.ceremony_origins` (`pylon/v1/ceremony_origin.proto`) | Defined; new here |
@@ -685,6 +686,34 @@ in [`sharkfin_sidebar_order.json`](../contract-tests/sharkfin_sidebar_order.json
 - **Hidden channels stay hidden.** Reads leave them out without a sign. A write that lists
   anything but a visible direct child gets the same `400`, and one for a parent that isn't
   visible the same `404`, whatever the reason.
+
+### Message references in Sharkfin
+
+`GET /api/v1/channels/{channel}/messages/{seq}/references` lists the later messages that link
+to a message with `#channel#N` or `#channel/N`. The rules are in
+[`message_references_api.proto`](../proto/workfort/sharkfin/v1/message_references_api.proto),
+with cases in
+[`sharkfin_message_references.json`](../contract-tests/sharkfin_message_references.json):
+
+- **Needs the `history` permission.** The answer is `Cache-Control: private, no-store`, and
+  listing moves no read cursor.
+- **One `404` for the target.** Missing, deleted, redacted and unreadable are the same, on
+  every page: a target that goes away between two pages is `404` on the next.
+- **Later messages only, each once.** Later is by the stored `(created_at, id)`, with the
+  global ID between equal times. A message never references itself, and an older one that is
+  edited to link to the target isn't listed.
+- **`N` is the whole number in the channel,** never a global ID, and `#general#12` isn't
+  `#general#120`. Inline code and fenced code blocks are ignored.
+- **References keep what they resolved to.** Sharkfin stores the channel's UUID and the seq when
+  the message is posted, or when an edit adds the reference. Renames, edits of other text and
+  restores change nothing, and a channel that takes an old name doesn't get its references. For
+  older messages, only references that are beyond doubt are filled in.
+- **Hidden messages leave no sign.** Access is applied as it is now, on every page, before the
+  limit. There are no totals, and `next_cursor` is there only when the caller can read another
+  message.
+- **The cursor is authenticated** and bound to the caller, the target's channel UUID and seq,
+  and the order. A changed one, or one of another list, is `400`. The limit may change between
+  pages.
 
 ### Channel wakes in Sharkfin
 
@@ -1337,6 +1366,7 @@ Sharkfin's `/api/v1/custom-media`, `/api/v1/admin/custom-media`, `/api/v1/admin/
 the `/v1/storage/usage` route of Flow, Nexus, Combine and Sharkfin,
 Sharkfin's `/api/v1/storage/attachments...` and `/api/v1/admin/storage/retention` routes, its `/api/v1/messages/search` route,
 its `/api/v1/me/wake-channels...` and `/api/v1/channels/{channel}/wake-agents...` routes and its `/api/v1/wake/check-target` route,
+its `/api/v1/channels/{channel}/messages/{seq}/references` route,
 Hive's `/v1/authz/invalidations/stream`, `/v1/documents/{id}/attachments`, `/v1/me/devices/grants`, `/v1/runtime-env...` and `/v1/settings/keepers` routes, Pylon's `/api/shared-ui/...` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`
 and `/v1/peer/remote-devices/...` and `/v1/delegated/jobs/{id}/...` routes, are newer: their types were added here first.
 
@@ -2350,6 +2380,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | DELETE | `/api/v1/channels/{channel}/messages/{seq}/reactions/{emoji}` | `AddReactionResponse` |
 | PUT | `/api/v1/channels/{channel}/messages/{seq}/reactions/custom/{custom_emoji_id}` | `AddReactionResponse` |
 | DELETE | `/api/v1/channels/{channel}/messages/{seq}/reactions/custom/{custom_emoji_id}` | `AddReactionResponse` |
+| GET | `/api/v1/channels/{channel}/messages/{seq}/references` | `ListMessageReferencesResponse` (path and query `ListMessageReferencesRequest`) |
 | PUT | `/api/v1/channels/{channel}/notify` | `SetChannelNotifyRequest` → `SetChannelNotifyResponse` |
 | POST | `/api/v1/channels/{channel}/read` | `MarkReadRequest` |
 | GET | `/api/v1/channels/{channel}/read-cursors` | `ListReadCursorsResponse` |

@@ -132,6 +132,7 @@ export * from "./gen/workfort/sharkfin/v1/rest_api_pb.js";
 export * from "./gen/workfort/sharkfin/v1/channel_api_pb.js";
 export * from "./gen/workfort/sharkfin/v1/message_api_pb.js";
 export * from "./gen/workfort/sharkfin/v1/message_search_api_pb.js";
+export * from "./gen/workfort/sharkfin/v1/message_references_api_pb.js";
 export * from "./gen/workfort/sharkfin/v1/custom_media_pb.js";
 export * from "./gen/workfort/sharkfin/v1/decisions_api_pb.js";
 export * from "./gen/workfort/sharkfin/v1/sidebar_order_api_pb.js";
