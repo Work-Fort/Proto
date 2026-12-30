@@ -13,11 +13,13 @@ interface Channel {
   public: boolean;
   members: string[];
   denied: string[];
+  read_only?: string[];
   archived: boolean;
 }
 interface Card {
   channel: string;
   sent_at: string;
+  sender: string;
   kind: string;
   for: string[];
   targets: string[];
@@ -66,9 +68,22 @@ const vectors = JSON.parse(
     affected: string[];
     after: { caller: string; scope: string; ids: string[]; open_count: number }[];
   }[];
+  withdrawals: {
+    id: string;
+    change_before?: Patch;
+    change_during?: Patch;
+    caller: string;
+    card: string;
+    status: number;
+    responses: string[];
+    sent_before: boolean;
+    sent_after: boolean;
+  }[];
   frames: { id: string; body: JsonValue }[];
   invalid_event_data: { id: string; body: JsonValue }[];
 };
+
+const scopes = ["for_me", "untargeted", "sent"];
 
 const requestSchema = proto.ListMyDecisionsRequestSchema;
 const responseSchema = proto.ListMyDecisionsResponseSchema;
@@ -83,7 +98,7 @@ function readRequest(query: string) {
   }
   const req = fromJson(requestSchema, body);
   if (req.limit < 0 || req.limit > 200) throw new Error("limit");
-  if (!["", "for_me", "untargeted"].includes(req.scope)) throw new Error("scope");
+  if (!["", ...scopes].includes(req.scope)) throw new Error("scope");
   return req;
 }
 
@@ -192,17 +207,25 @@ function compare(a: Position, b: Position): number {
   return Number(BigInt(a.id) - BigInt(b.id));
 }
 
+const isOpen = (card?: Card) =>
+  card !== undefined &&
+  card.responses.length === 0 &&
+  (card.kind === "question" || (card.kind === "checklist" && card.unticked > 0));
+
+function canRead(state: State, id: string, channelId: string): boolean {
+  const channel = state.channels[channelId];
+  return !!channel && !channel.denied.includes(id) && (channel.public || channel.members.includes(id));
+}
+
 /** All cards in the scope, oldest first. */
 function open(state: State, caller: string, scope: string): Position[] {
   return Object.entries(state.cards)
     .filter(([, card]) => {
       const channel = state.channels[card.channel];
-      if (!channel || channel.archived || channel.denied.includes(caller)) return false;
-      const member = channel.members.includes(caller);
-      if (!channel.public && !member) return false;
-      if (card.responses.length > 0) return false;
-      if (card.kind !== "question" && !(card.kind === "checklist" && card.unticked > 0)) return false;
+      if (!channel || channel.archived || !canRead(state, caller, card.channel) || !isOpen(card)) return false;
       if (scope === "for_me") return card.targets.includes(caller);
+      if (scope === "sent") return card.sender === caller;
+      const member = channel.members.includes(caller);
       const person = state.identities[caller]?.type === "user";
       return card.for.length === 0 && member && channel.type === "channel" && person;
     })
@@ -253,15 +276,33 @@ describe("decisions targets", () => {
   });
 });
 
+/** Who gets the event when cards are posted or closed, each once, by the rule of DecisionsChangedEvent. */
+function told(before: State, after: State, cards: Patch["cards"] = {}): string[] {
+  const ids = Object.keys(cards).flatMap((id) => {
+    const card = after.cards[id];
+    if (!card || isOpen(card) === isOpen(before.cards[id])) return [];
+    const channel = after.channels[card.channel];
+    const people =
+      card.for.length === 0 && channel?.type === "channel"
+        ? channel.members.filter((m) => after.identities[m]?.type === "user")
+        : [];
+    return [card.sender, ...card.targets, ...people].filter((who) => canRead(after, who, card.channel));
+  });
+  return [...new Set(ids)].sort();
+}
+
 describe("decisions.changed", () => {
   it.each(vectors.changes)("$id", ({ change, affected, after }) => {
     const state = apply(vectors.state, change);
     const changed = Object.keys(state.identities).filter((id) =>
-      ["for_me", "untargeted"].some(
+      scopes.some(
         (scope) => JSON.stringify(open(vectors.state, id, scope)) !== JSON.stringify(open(state, id, scope)),
       ),
     );
     expect(changed.sort()).toEqual(affected);
+    if (!change.identities && !change.channels) {
+      expect(told(vectors.state, state, change.cards)).toEqual(affected);
+    }
     for (const { caller, scope, ids, open_count } of after) {
       expect(readPage(state, caller, scope, "", 200)).toEqual({ ids, open_count, next: "" });
     }
@@ -281,5 +322,31 @@ describe("decisions.changed", () => {
 
   it("has no fields", () => {
     expect(proto.DecisionsChangedEventSchema.fields).toEqual([]);
+  });
+});
+
+/** ResolveQuestionRequest with `withdrawn`, by a caller who is no prompt resolver. */
+function withdraw(state: State, caller: string, id: string, during?: Patch): { state: State; status: number } {
+  const card = state.cards[id];
+  const channel = card && state.channels[card.channel];
+  if (!card || !channel) throw new Error(`no card ${id}`);
+  const canWrite = canRead(state, caller, card.channel) && !channel.read_only?.includes(caller);
+  if (!canWrite || card.sender !== caller) return { state, status: 403 };
+  if (channel.archived || card.responses.length > 0) return { state, status: 409 };
+  // What others commit between the checks and storing the response.
+  const now = apply(state, during);
+  if (now.cards[id]?.responses.length) return { state: now, status: 409 };
+  return { state: apply(now, { cards: { [id]: { responses: ["withdrawn"] } } }), status: 200 };
+}
+
+describe("decisions withdrawal", () => {
+  it.each(vectors.withdrawals)("$id", (c) => {
+    const listed = (state: State) => open(state, c.caller, "sent").some(({ id }) => id === c.card);
+    const before = apply(vectors.state, c.change_before);
+    expect(listed(before)).toBe(c.sent_before);
+    const { state, status } = withdraw(before, c.caller, c.card, c.change_during);
+    expect(status).toBe(c.status);
+    expect(state.cards[c.card]?.responses).toEqual(c.responses);
+    expect(listed(state)).toBe(c.sent_after);
   });
 });
