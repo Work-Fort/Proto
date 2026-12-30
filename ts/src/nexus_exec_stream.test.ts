@@ -1,4 +1,4 @@
-import { fromBinary, fromJson, toBinary, type JsonValue } from "@bufbuild/protobuf";
+import { fromBinary, fromJson, toBinary, type DescMessage, type JsonValue } from "@bufbuild/protobuf";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
@@ -21,6 +21,15 @@ interface Outcome {
   usable: boolean;
 }
 
+interface Config {
+  id: string;
+  type: string;
+  // As text: one is more than a JSON number can hold exactly.
+  limits: Record<"max_input_bytes" | "max_output_bytes" | "max_message_bytes", string>;
+  body: JsonValue;
+  written?: JsonValue;
+}
+
 const vectors = JSON.parse(
   readFileSync(new URL("../../contract-tests/nexus_exec_stream.json", import.meta.url), "utf8"),
 ) as {
@@ -28,6 +37,7 @@ const vectors = JSON.parse(
   server_messages: Message[];
   client_sequences: Sequence[];
   outcomes: Outcome[];
+  configs: Config[];
 };
 
 const clientSchema = proto.ExecStreamClientMessageSchema;
@@ -85,6 +95,34 @@ function outcome(messages: proto.ExecStreamServerMessage[]) {
   return { valid: true, usable };
 }
 
+/** Reads a config body, through the binary encoding too, and writes it again. */
+function readConfig(type: string, body: JsonValue): { exec?: proto.ExecConfig; json: JsonValue } {
+  const read = <Desc extends DescMessage>(schema: Desc) => {
+    const msg = fromBinary(schema, toBinary(schema, proto.fromWireJson(schema, body)));
+    return { msg, json: proto.toWireJson(schema, msg) };
+  };
+  switch (type) {
+    case proto.ExecConfigSchema.typeName: {
+      const { msg, json } = read(proto.ExecConfigSchema);
+      return { exec: msg, json };
+    }
+    case proto.NexusConfigSchema.typeName: {
+      const { msg, json } = read(proto.NexusConfigSchema);
+      return { exec: msg.exec, json };
+    }
+    case proto.ImportNexusConfigRequestSchema.typeName: {
+      const { msg, json } = read(proto.ImportNexusConfigRequestSchema);
+      return { exec: msg.exec, json };
+    }
+    case proto.ImportNexusConfigResponseSchema.typeName: {
+      const { msg, json } = read(proto.ImportNexusConfigResponseSchema);
+      return { exec: msg.config?.exec, json };
+    }
+    default:
+      throw new Error(`unexpected type ${type}`);
+  }
+}
+
 describe("exec stream vectors", () => {
   it.each(vectors.client_messages)("client message $id", ({ body, binary_hex }) => {
     const msg = fromBinary(clientSchema, unhex(binary_hex));
@@ -118,6 +156,16 @@ describe("exec stream vectors", () => {
 
   it.each(vectors.outcomes)("outcome $id", ({ messages, valid, usable }) => {
     expect(outcome(messages.map(server))).toEqual({ valid, usable });
+  });
+
+  it.each(vectors.configs)("config $id", ({ type, limits, body, written }) => {
+    const { exec, json } = readConfig(type, body);
+    expect(json).toEqual(written ?? body);
+    expect({
+      max_input_bytes: String(exec?.maxInputBytes || 1n << 30n),
+      max_output_bytes: String(exec?.maxOutputBytes || 1n << 30n),
+      max_message_bytes: String(exec?.maxMessageBytes || 4n << 20n),
+    }).toEqual(limits);
   });
 
   it("covers every payload", () => {

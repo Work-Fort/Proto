@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Contract vectors for the exec stream of workfort.nexus.v1, GET /v1/vms/{id}/exec/stream. See proto/workfort/nexus/v1/vm_api.proto, \"Exec stream\". Each entry of `client_messages` (ExecStreamClientMessage) and `server_messages` (ExecStreamServerMessage) is one WebSocket binary message: `binary_hex` is its content, in the Protobuf binary encoding, and `body` is the same message as ProtoJSON, only to read it here; bytes are base64 there. JSON is never sent on the stream. A writer may order the entries of `env` differently; these are sorted by key. `client_sequences` are IDs of `client_messages` in the order sent; `error` is the code that the last message is rejected with, and without it the sequence is accepted. `outcomes` are IDs of `server_messages` in the order received before the connection ended; `valid` is whether there is exactly one terminal message and it is the last one, and `usable` is whether the caller may use the output.",
+  "description": "Contract vectors for the exec stream of workfort.nexus.v1, GET /v1/vms/{id}/exec/stream. See proto/workfort/nexus/v1/vm_api.proto, \"Exec stream\". Each entry of `client_messages` (ExecStreamClientMessage) and `server_messages` (ExecStreamServerMessage) is one WebSocket binary message: `binary_hex` is its content, in the Protobuf binary encoding, and `body` is the same message as ProtoJSON, only to read it here; bytes are base64 there. JSON is never sent on the stream. A writer may order the entries of `env` differently; these are sorted by key. `client_sequences` are IDs of `client_messages` in the order sent; `error` is the code that the last message is rejected with, and without it the sequence is accepted. `outcomes` are IDs of `server_messages` in the order received before the connection ended; `valid` is whether there is exactly one terminal message and it is the last one, and `usable` is whether the caller may use the output. `configs` are JSON bodies of the exec settings (ExecConfig in proto/workfort/nexus/v1/config_api.proto): `type` is the message of `body`, `written` is the body when it is written again, if it differs, and `limits` are the limits that then apply, as text, with the defaults filled in.",
   "client_messages": [
     {
       "id": "start-minimal",
@@ -585,6 +585,156 @@
       ],
       "valid": false,
       "usable": false
+    }
+  ],
+  "configs": [
+    {
+      "id": "section-defaults",
+      "title": "The defaults, written out",
+      "type": "workfort.nexus.v1.ExecConfig",
+      "limits": {
+        "max_input_bytes": "1073741824",
+        "max_output_bytes": "1073741824",
+        "max_message_bytes": "4194304"
+      },
+      "body": {
+        "max_input_bytes": "1073741824",
+        "max_output_bytes": "1073741824",
+        "max_message_bytes": "4194304"
+      }
+    },
+    {
+      "id": "section-empty",
+      "title": "A section that is not set",
+      "type": "workfort.nexus.v1.ExecConfig",
+      "limits": {
+        "max_input_bytes": "1073741824",
+        "max_output_bytes": "1073741824",
+        "max_message_bytes": "4194304"
+      },
+      "body": {}
+    },
+    {
+      "id": "section-partial",
+      "title": "Only one limit is set",
+      "type": "workfort.nexus.v1.ExecConfig",
+      "limits": {
+        "max_input_bytes": "1073741824",
+        "max_output_bytes": "1048576",
+        "max_message_bytes": "4194304"
+      },
+      "body": {
+        "max_output_bytes": "1048576"
+      }
+    },
+    {
+      "id": "section-big",
+      "title": "More than a JSON number can hold exactly",
+      "type": "workfort.nexus.v1.ExecConfig",
+      "limits": {
+        "max_input_bytes": "9007199254740993",
+        "max_output_bytes": "1",
+        "max_message_bytes": "65536"
+      },
+      "body": {
+        "max_input_bytes": "9007199254740993",
+        "max_output_bytes": "1",
+        "max_message_bytes": "65536"
+      }
+    },
+    {
+      "id": "section-numbers",
+      "title": "Limits written by hand as JSON numbers",
+      "type": "workfort.nexus.v1.ExecConfig",
+      "limits": {
+        "max_input_bytes": "1073741824",
+        "max_output_bytes": "1073741824",
+        "max_message_bytes": "4194304"
+      },
+      "body": {
+        "max_input_bytes": 1073741824,
+        "max_output_bytes": 1073741824,
+        "max_message_bytes": 4194304
+      },
+      "written": {
+        "max_input_bytes": "1073741824",
+        "max_output_bytes": "1073741824",
+        "max_message_bytes": "4194304"
+      }
+    },
+    {
+      "id": "aggregate",
+      "title": "exec in GET /v1/config",
+      "type": "workfort.nexus.v1.NexusConfig",
+      "limits": {
+        "max_input_bytes": "9007199254740993",
+        "max_output_bytes": "1",
+        "max_message_bytes": "65536"
+      },
+      "body": {
+        "listen": [
+          "127.0.0.1:9000"
+        ],
+        "updated_at": "2026-12-30T20:00:00Z",
+        "exec": {
+          "max_input_bytes": "9007199254740993",
+          "max_output_bytes": "1",
+          "max_message_bytes": "65536"
+        }
+      }
+    },
+    {
+      "id": "aggregate-unset",
+      "title": "GET /v1/config without exec",
+      "type": "workfort.nexus.v1.NexusConfig",
+      "limits": {
+        "max_input_bytes": "1073741824",
+        "max_output_bytes": "1073741824",
+        "max_message_bytes": "4194304"
+      },
+      "body": {
+        "listen": [
+          "127.0.0.1:9000"
+        ]
+      }
+    },
+    {
+      "id": "import",
+      "title": "exec in POST /v1/config/import",
+      "type": "workfort.nexus.v1.ImportNexusConfigRequest",
+      "limits": {
+        "max_input_bytes": "9007199254740993",
+        "max_output_bytes": "1",
+        "max_message_bytes": "65536"
+      },
+      "body": {
+        "overwrite": true,
+        "exec": {
+          "max_input_bytes": "9007199254740993",
+          "max_output_bytes": "1",
+          "max_message_bytes": "65536"
+        }
+      }
+    },
+    {
+      "id": "import-answer",
+      "title": "exec in the answer of the import",
+      "type": "workfort.nexus.v1.ImportNexusConfigResponse",
+      "limits": {
+        "max_input_bytes": "9007199254740993",
+        "max_output_bytes": "1",
+        "max_message_bytes": "65536"
+      },
+      "body": {
+        "config": {
+          "exec": {
+            "max_input_bytes": "9007199254740993",
+            "max_output_bytes": "1",
+            "max_message_bytes": "65536"
+          }
+        },
+        "restart_required": true
+      }
     }
   ]
 }

@@ -12,8 +12,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1
 // The settings that Nexus keeps in its database (source: Nexus
 // scheduler/internal/infra/httpapi/config_store.go, and the structs of
 // scheduler/internal/config and scheduler/internal/domain/cloud_pools.go). Every
-// change answers restart_required, although cloud_pools applies at once. Errors
-// are a workfort.common.v1.Problem.
+// change answers restart_required, although cloud_pools and exec apply at once.
+// Errors are a workfort.common.v1.Problem.
 //
 // REST, under /v1/config:
 //   GET    ...                 -> NexusConfig
@@ -29,8 +29,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1
 //
 // Sections: baseline (BaselineConfig), builds (BuildsConfig), cloud_pools (object
 // of pool name to CloudPoolConfig), cluster (ClusterConfig), cluster-links (bare
-// array of ClusterLinkPairConfig), gpu-clocks (GpuClocksConfig), listen (bare array
-// of strings), memory (MemoryConfig) and peers (PeersConfig). A PUT replaces the
+// array of ClusterLinkPairConfig), exec (ExecConfig), gpu-clocks (GpuClocksConfig),
+// listen (bare array of strings), memory (MemoryConfig) and peers (PeersConfig). A PUT replaces the
 // whole section. A section that is not set is an empty object or array, or
 // {"driver":"none"} for gpu-clocks.
 //
@@ -61,6 +61,8 @@ message NexusConfig {
   // By pool name.
   map<string, CloudPoolConfig> cloud_pools = 11;
   google.protobuf.Timestamp updated_at = 12;
+  // Unset: every limit has its default.
+  ExecConfig exec = 13;
 }
 
 // ImportNexusConfigRequest is the body of POST /v1/config/import: the fields of
@@ -81,6 +83,7 @@ message ImportNexusConfigRequest {
   // Replace everything: what is not in the request is removed. False: only add,
   // and refuse what is set already.
   bool overwrite = 12;
+  ExecConfig exec = 13;
 }
 
 // ImportNexusConfigResponse is the answer of POST /v1/config/import.
@@ -549,6 +552,26 @@ message BuildProfileConfig {
 message BuildStepConfig {
   string name = 1;
   repeated string argv = 2;
+}
+
+// ExecConfig is the exec section: the limits of the exec stream (vm_api.proto,
+// "Exec stream"). GET and PUT /v1/config/exec; the section is "exec" in the
+// database and in PutConfigSectionResponse.
+//
+// A limit that is absent has its default. One that is set must be greater than 0;
+// Nexus refuses the whole PUT or import otherwise. A writer that uses these types
+// leaves a 0 out, so it means the default.
+//
+// A change applies at once to new exec calls, without a restart of the daemon.
+// Calls that already run keep the limits they started with.
+message ExecConfig {
+  // All stdin of one call. Default: 1073741824 (1 GiB).
+  int64 max_input_bytes = 1;
+  // stdout and stderr of one call together. A caller can ask for less with
+  // ExecStreamStart.max_output_bytes, never for more. Default: 1073741824 (1 GiB).
+  int64 max_output_bytes = 2;
+  // One WebSocket binary message. Default: 4194304 (4 MiB).
+  int64 max_message_bytes = 3;
 }
 
 // MemoryConfig is the node's memory that jobs and builds claim.

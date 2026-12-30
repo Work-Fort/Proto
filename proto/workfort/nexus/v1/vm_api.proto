@@ -344,7 +344,7 @@ message ExecVmResponse {
 // archive or bundle.
 //
 // Limits: Nexus bounds the size of one message, all stdin together, and stdout
-// and stderr together. Their defaults are settings in its database. Too much
+// and stderr together, with the settings of ExecConfig (config_api.proto). Too much
 // stdin is rejected with input_limit_exceeded. Too much output is no error:
 // Nexus reads and drops the rest, so that the command can finish, and sets
 // ExecStreamExit.truncated.
@@ -379,8 +379,8 @@ message ExecStreamStart {
   map<string, string> env = 3;
   // 0 for no timeout.
   int32 timeout_sec = 4;
-  // Limit for stdout and stderr together. 0 uses the daemon's default. A caller
-  // can lower the limit, but never raise it above the daemon's cap.
+  // Limit for stdout and stderr together. 0 uses the daemon's,
+  // ExecConfig.max_output_bytes. A caller can lower that limit, never raise it.
   int64 max_output_bytes = 5;
   // The caller has no stdin to send. The same as stdin_eof right after start,
   // without the extra message.

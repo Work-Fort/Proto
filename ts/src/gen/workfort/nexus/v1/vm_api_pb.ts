@@ -1223,8 +1223,8 @@ export type ExecStreamStart = Message<"workfort.nexus.v1.ExecStreamStart"> & {
   timeoutSec: number;
 
   /**
-   * Limit for stdout and stderr together. 0 uses the daemon's default. A caller
-   * can lower the limit, but never raise it above the daemon's cap.
+   * Limit for stdout and stderr together. 0 uses the daemon's,
+   * ExecConfig.max_output_bytes. A caller can lower that limit, never raise it.
    *
    * @generated from field: int64 max_output_bytes = 5;
    */

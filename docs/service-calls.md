@@ -660,8 +660,20 @@ bytes in both directions. The rules are in
   nor `truncated`. A missing terminal message, an `error`, or any other `exit` means no usable
   output or bundle, and the caller discards what it received.
 - **Limits.** Too much stdin is rejected with `input_limit_exceeded`. Output over the limit is
-  read and dropped, and the exit has `truncated`. `max_output_bytes` can lower the limit, never
-  raise it above the daemon's cap; 0 uses the default from Nexus's database.
+  read and dropped, and the exit has `truncated`. `max_output_bytes` in `start` can lower
+  the limit, never raise it; 0 uses the daemon's.
+- **The daemon's limits are in its database,** as `ExecConfig` in
+  [`config_api.proto`](../proto/workfort/nexus/v1/config_api.proto) (`GET` and
+  `PUT /v1/config/exec`, and `exec` in `GET /v1/config` and `POST /v1/config/import`). A limit
+  that is absent has its default, and one that is set must be greater than 0. A change applies
+  at once to new calls, without a restart; calls that already run keep their limits.
+
+  | Setting | For | Default |
+  |---|---|---|
+  | `max_input_bytes` | all stdin of a call | 1 GiB (1073741824) |
+  | `max_output_bytes` | stdout and stderr of a call together | 1 GiB (1073741824) |
+  | `max_message_bytes` | one binary message | 4 MiB (4194304) |
+
 - **Nothing keeps running.** A timeout, `cancel` or a lost connection kills the command with its
   process tree.
 - **Error codes:** `invalid_argument`, `not_found`, `failed_precondition`,
@@ -1400,7 +1412,7 @@ Sharkfin's `/api/v1/storage/attachments...` and `/api/v1/admin/storage/retention
 its `/api/v1/me/wake-channels...` and `/api/v1/channels/{channel}/wake-agents...` routes and its `/api/v1/wake/check-target` route,
 its `/api/v1/channels/{channel}/messages/{seq}/references` route,
 Hive's `/v1/authz/invalidations/stream`, `/v1/documents/{id}/attachments`, `/v1/me/devices/grants`, `/v1/runtime-env...` and `/v1/settings/keepers` routes, Pylon's `/api/shared-ui/...` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`,
-`GET /v1/vms/{id}/exec/stream` and the `/v1/peer/remote-devices/...` and `/v1/delegated/jobs/{id}/...` routes, are newer: their types were added here first.
+`GET /v1/vms/{id}/exec/stream`, `/v1/config/exec` and the `/v1/peer/remote-devices/...` and `/v1/delegated/jobs/{id}/...` routes, are newer: their types were added here first.
 
 `A` → `B` is the request and the answer; a single type is the only JSON body. "Typed"
 only means that the type exists here, not that the service uses it. Query parameters
@@ -1412,11 +1424,11 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | --- | --- | --- | --- | --- |
 | Flow | 176 | 146 | 30 | 0 |
 | Hive | 212 | 179 | 33 | 0 |
-| Nexus | 267 | 212 | 55 | 0 |
+| Nexus | 269 | 214 | 55 | 0 |
 | Combine | 139 | 126 | 13 | 0 |
 | Sharkfin | 131 | 105 | 26 | 0 |
 | Pylon | 61 | 47 | 14 | 0 |
-| **All** | 986 | 815 | 171 | 0 |
+| **All** | 988 | 817 | 171 | 0 |
 
 ### Flow
 
@@ -1940,6 +1952,8 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/v1/config/engines` | `ListEngineConfigsResponse` |
 | PUT | `/v1/config/engines/{name}` | `EngineConfig` → `PutNamedConfigResponse` |
 | DELETE | `/v1/config/engines/{name}` | `DeleteNamedConfigResponse` |
+| GET | `/v1/config/exec` | `ExecConfig` |
+| PUT | `/v1/config/exec` | `ExecConfig` → `PutConfigSectionResponse` |
 | GET | `/v1/config/gpu-clocks` | `GpuClocksConfig` |
 | PUT | `/v1/config/gpu-clocks` | `GpuClocksConfig` → `PutConfigSectionResponse` |
 | POST | `/v1/config/import` | `ImportNexusConfigRequest` → `ImportNexusConfigResponse` |

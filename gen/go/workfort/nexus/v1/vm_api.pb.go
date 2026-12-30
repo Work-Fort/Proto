@@ -2038,8 +2038,8 @@ type ExecStreamStart struct {
 	Env map[string]string `protobuf:"bytes,3,rep,name=env,proto3" json:"env,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// 0 for no timeout.
 	TimeoutSec int32 `protobuf:"varint,4,opt,name=timeout_sec,json=timeoutSec,proto3" json:"timeout_sec,omitempty"`
-	// Limit for stdout and stderr together. 0 uses the daemon's default. A caller
-	// can lower the limit, but never raise it above the daemon's cap.
+	// Limit for stdout and stderr together. 0 uses the daemon's,
+	// ExecConfig.max_output_bytes. A caller can lower that limit, never raise it.
 	MaxOutputBytes int64 `protobuf:"varint,5,opt,name=max_output_bytes,json=maxOutputBytes,proto3" json:"max_output_bytes,omitempty"`
 	// The caller has no stdin to send. The same as stdin_eof right after start,
 	// without the extra message.

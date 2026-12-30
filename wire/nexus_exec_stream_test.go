@@ -10,6 +10,7 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	nexusv1 "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1"
+	"github.com/Work-Fort/Proto/wire"
 )
 
 type execStreamMessage struct {
@@ -32,6 +33,17 @@ type execStreamVectors struct {
 		Valid    bool     `json:"valid"`
 		Usable   bool     `json:"usable"`
 	} `json:"outcomes"`
+	Configs []struct {
+		ID     string `json:"id"`
+		Type   string `json:"type"`
+		Limits struct {
+			MaxInputBytes   int64 `json:"max_input_bytes,string"`
+			MaxOutputBytes  int64 `json:"max_output_bytes,string"`
+			MaxMessageBytes int64 `json:"max_message_bytes,string"`
+		} `json:"limits"`
+		Body    json.RawMessage `json:"body"`
+		Written json.RawMessage `json:"written"`
+	} `json:"configs"`
 }
 
 func loadExecStreamVectors(t *testing.T) execStreamVectors {
@@ -44,7 +56,7 @@ func loadExecStreamVectors(t *testing.T) execStreamVectors {
 	if err := json.Unmarshal(raw, &v); err != nil {
 		t.Fatal(err)
 	}
-	if len(v.ClientMessages) == 0 || len(v.ServerMessages) == 0 || len(v.ClientSequences) == 0 || len(v.Outcomes) == 0 {
+	if len(v.ClientMessages) == 0 || len(v.ServerMessages) == 0 || len(v.ClientSequences) == 0 || len(v.Outcomes) == 0 || len(v.Configs) == 0 {
 		t.Fatal("no vectors")
 	}
 	return v
@@ -262,5 +274,53 @@ func TestExecStreamCoverage(t *testing.T) {
 		if !codes[code] {
 			t.Errorf("no vector for the error code %s", code)
 		}
+	}
+}
+
+func TestExecConfig(t *testing.T) {
+	limit := func(set, def int64) int64 {
+		if set == 0 {
+			return def
+		}
+		return set
+	}
+	for _, v := range loadExecStreamVectors(t).Configs {
+		t.Run(v.ID, func(t *testing.T) {
+			written := v.Written
+			if written == nil {
+				written = v.Body
+			}
+			want := decodeStrict(t, v.Type, written)
+			checkBinary(t, want)
+			got := want.ProtoReflect().New().Interface()
+			if err := wire.Unmarshal(v.Body, got); err != nil {
+				t.Fatal(err)
+			}
+			if !proto.Equal(got, want) {
+				t.Errorf("got %v, want %v", got, want)
+			}
+			var exec *nexusv1.ExecConfig
+			switch m := got.(type) {
+			case *nexusv1.ExecConfig:
+				exec = m
+			case *nexusv1.NexusConfig:
+				exec = m.GetExec()
+			case *nexusv1.ImportNexusConfigRequest:
+				exec = m.GetExec()
+			case *nexusv1.ImportNexusConfigResponse:
+				exec = m.GetConfig().GetExec()
+			default:
+				t.Fatalf("unexpected type %s", v.Type)
+			}
+			if got := limit(exec.GetMaxInputBytes(), 1<<30); got != v.Limits.MaxInputBytes {
+				t.Errorf("max_input_bytes is %d, want %d", got, v.Limits.MaxInputBytes)
+			}
+			if got := limit(exec.GetMaxOutputBytes(), 1<<30); got != v.Limits.MaxOutputBytes {
+				t.Errorf("max_output_bytes is %d, want %d", got, v.Limits.MaxOutputBytes)
+			}
+			if got := limit(exec.GetMaxMessageBytes(), 4<<20); got != v.Limits.MaxMessageBytes {
+				t.Errorf("max_message_bytes is %d, want %d", got, v.Limits.MaxMessageBytes)
+			}
+		})
 	}
 }
