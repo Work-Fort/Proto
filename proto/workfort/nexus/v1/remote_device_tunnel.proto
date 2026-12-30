@@ -27,26 +27,58 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1
 //
 // Nexus numbers the streams of a connection from 1, so a stream_id is never 0.
 //
+// Lease fence. Nexus numbers the leases of a device with a lease_generation that only
+// goes up, and sends it in every "lease_updated", also when the lease ended. That
+// frame alone tells the client which lease is current; a "stream_open" never does.
+// Nexus sends "registered" before the first "lease_updated" of a device in it, and the
+// "lease_updated" of a lease before its first "stream_open". For each device_id the
+// client keeps the highest generation it has seen in "lease_updated", until the
+// connection ends, also while the device has no lease or isn't registered. It takes a
+// "lease_updated" as follows, where "ignored" means that the lease, its streams and the
+// highest generation stay as they are:
+//   - One whose lease.device_id is not the frame's device_id is ignored.
+//   - With a lower generation than the highest it is stale and ignored, whether it has
+//     a lease or says that one ended.
+//   - With a lease and the highest generation it changes the current lease, for example
+//     its duration, if lease_id, lessee and lent_by are those of the current lease.
+//     Otherwise, also when that lease has ended, it is ignored.
+//   - With a lease and a higher generation it replaces the current lease, if there is
+//     one, and ends its streams. The lease_id is a new one; with the lease_id of the
+//     lease before, the frame is ignored.
+//   - Without a lease, the lease with that generation and every earlier one has ended,
+//     also when the client never saw that lease. Its streams end.
+//   - For a device that isn't registered it gives no lease, but its generation counts
+//     as seen.
+// A device is registered while it is both in the client's last "register" and in the
+// last "registered". When it no longer is, its lease has ended for the client at once.
+// Nothing brings back a lease that ended, was replaced or lost its device: only a lease
+// with a higher generation gives the device a lease again, also when the device is
+// registered again.
+//
 // Stream binding. "stream_open" says which lease the stream is for: (kind, device_id,
 // recipient, lease_id, lease_generation). Nexus fills in all of it from its own
 // record of the lease, never from what the VM, the job or anything else that connects
 // to the endpoint says. Before it answers "stream_ready" or takes any data, the client
 // checks that
 //   - the five are all set, and kind is the one it registered for device_id;
-//   - lease_id is the device's lease in the last "lease_updated", which Nexus sends
-//     before the first "stream_open" of a lease, and recipient is that lease's lessee
-//     and not its lent_by;
-//   - lease_generation is the one it saw before for this lease_id, or for a new
-//     lease_id higher than any it saw for the device on this connection.
+//   - the device has a current lease by the rules above, and lease_id and
+//     lease_generation are exactly those of that lease;
+//   - recipient is that lease's lessee and not its lent_by.
 // Otherwise it answers "stream_close", for example with reason "stale_binding", and
 // carries nothing. The client then keeps the stream bound to exactly these values: it
 // ends the stream when the lease ends or another one replaces it, and never moves it
 // to another lease or recipient.
 //
-// An older Nexus sends none of kind, recipient, lease_id and lease_generation. A
-// client may accept that only for a kind that it already bridged before this binding
-// existed, such as "adb". For every newer kind a missing binding is refused. A binding
-// that is there in part is refused for every kind.
+// Older Nexus. It sends no lease_generation in "lease_updated", and none of kind,
+// recipient, lease_id and lease_generation in "stream_open". A client may accept that
+// only for a kind that it already bridged before this binding existed, such as "adb",
+// and only while the device has a current lease. For every newer kind a missing binding
+// is refused. A binding that is there in part is refused for every kind.
+//
+// There is no way back to that within a connection: once any "lease_updated" had a
+// lease_generation or any "stream_open" a part of the binding, the client refuses every
+// "stream_open" without a binding and ignores every lease without a generation. An end
+// without a generation still ends the device's lease.
 
 // RegisterRemoteDevicesFrame is the full set of devices attached to the
 // client, sent on connect and again on every change. A device left out is
@@ -101,14 +133,21 @@ message RegisteredRemoteDevice {
 }
 
 // RemoteDeviceLeaseUpdatedFrame says that a device's lease was granted or
-// changed, or that it ended.
+// changed, or that it ended. The client takes it by the rules at "Lease fence" above.
 message RemoteDeviceLeaseUpdatedFrame {
   // Frame discriminator, always "lease_updated".
   string type = 1;
   string device_id = 2;
   // Absent when the lease ended. Nexus's hand-written frame has null there; the
   // wire helpers leave the key out. A reader must take both as ended.
+  // Otherwise its device_id is the device_id above.
   RemoteDeviceLease lease = 3;
+  // Generation of the lease; without a lease, of the one that ended. From Nexus's own
+  // record. Strictly increasing over the leases of a device; a lease keeps its own
+  // when its duration changes. Never 0; absent only from an older Nexus. A JSON string
+  // in ProtoJSON ("7"). It is only here and not in RemoteDeviceLease, so the public
+  // REST API doesn't show it.
+  uint64 lease_generation = 4;
 }
 
 // RemoteDeviceStreamOpenFrame says that a connection arrived at the device's
@@ -121,16 +160,17 @@ message RemoteDeviceStreamOpenFrame {
   string device_id = 3;
   // The lease that the stream belongs to, as in RemoteDeviceLease.lease_id.
   string lease_id = 4;
-  // Never 0. Strictly increasing over the leases of a device while it stays
-  // registered. A JSON string in ProtoJSON ("7").
+  // Generation of that lease, as in RemoteDeviceLeaseUpdatedFrame.lease_generation.
+  // Never 0. A JSON string in ProtoJSON ("7").
   uint64 lease_generation = 5;
   // Kind of the device, as registered.
   string kind = 6;
   // Verified target recipient: the principal that the leased VM or job runs as, from
   // Nexus's own record of the target. On an owner-lend it is who the device is lent
   // to, NEVER the lender, so Nexus must not take it from the caller of the lease
-  // request. It is NEVER something that the guest asserted. Equal to
-  // RemoteDeviceLease.lessee.
+  // request. It is NEVER something that the guest asserted. When Nexus can't resolve
+  // it, there is no lease: Nexus never puts another owner or the caller in its place.
+  // Equal to RemoteDeviceLease.lessee.
   string recipient = 7;
 }
 

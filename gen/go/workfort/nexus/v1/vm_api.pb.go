@@ -2359,10 +2359,13 @@ func (x *RemoteDeviceList) GetDevices() []*RemoteDevice {
 //   - until_revoked true: no deadline. Only this explicit choice makes a lease that
 //     doesn't expire.
 //
-// With none of the three, Nexus applies its own finite default, for a new lease and
-// for a PATCH. An older sender knows no until_revoked, so its request reads like
-// that and is never permanent. ttl_sec 0 is the same as absent and never means
-// forever; neither does an empty or zero expires_at.
+// ttl_sec 0, until_revoked false and an empty expires_at are the same as absent, and
+// none of them ever means forever. With none of the three:
+//   - A new lease gets Nexus's own finite default. An older sender knows no
+//     until_revoked, so its request reads like that and is never permanent.
+//   - A PATCH is a 400 and leaves the lease as it is, with a deadline or without one.
+//     A PATCH must say the new duration: the default is only for new leases, so it
+//     neither shortens an until_revoked lease nor extends one that is about to expire.
 //
 // In what Nexus reports, a lease has either expires_at, or until_revoked true and no
 // expires_at. A reader takes both or neither as an unknown duration, never as a
@@ -2379,7 +2382,8 @@ func (x *RemoteDeviceList) GetDevices() []*RemoteDevice {
 // While the transport between the nodes or to the client is silent or down, no
 // stream opens and the open ones end; that is no revocation, and coming back is no
 // new consent. A lease that has ended never comes back, and until_revoked is no
-// standing grant: the next VM run, job or tunnel needs a new lease.
+// standing grant: the next VM run, job or tunnel needs a new lease. A client that
+// remembers the lender's choice for longer keeps that by itself, apart from the lease.
 //
 // Each lease has its own internal generation. A PATCH or DELETE applies only to
 // the lease and generation that Nexus found when it took the call. When that
@@ -2404,6 +2408,7 @@ type RemoteDeviceLease struct {
 	DeviceId string                 `protobuf:"bytes,2,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
 	// The verified principal that uses the device: the one that the leased VM or job
 	// runs as. When the owner lent the device it is the recipient, never the lender.
+	// When Nexus can't resolve it, it makes no lease.
 	Lessee   string `protobuf:"bytes,3,opt,name=lessee,proto3" json:"lessee,omitempty"`
 	VmId     string `protobuf:"bytes,4,opt,name=vm_id,json=vmId,proto3" json:"vm_id,omitempty"`
 	JobId    string `protobuf:"bytes,5,opt,name=job_id,json=jobId,proto3" json:"job_id,omitempty"`
@@ -2683,7 +2688,9 @@ func (x *LeaseRemoteDeviceRequest) GetUntilRevoked() bool {
 }
 
 // ExtendRemoteDeviceLeaseRequest is the body of PATCH
-// /v1/remote-devices/{id}/lease. It replaces the duration, in either direction: a
+// /v1/remote-devices/{id}/lease. It must set exactly one of ttl_sec, expires_at and
+// until_revoked; none, or only zero values, is a 400 that changes nothing. It
+// replaces the duration, in either direction: a
 // deadline ends until_revoked, and until_revoked removes the deadline. The caller's
 // authorization for the live VM is checked again, and the lease, its generation
 // and the run of the VM are compared in one step with the change: when any of
@@ -2694,7 +2701,7 @@ type ExtendRemoteDeviceLeaseRequest struct {
 	// Optional; 409 when it no longer names the device's lease. Without it the
 	// call extends the lease that is current when Nexus takes the call.
 	LeaseId string `protobuf:"bytes,1,opt,name=lease_id,json=leaseId,proto3" json:"lease_id,omitempty"`
-	// Set at most one of ttl_sec, expires_at and until_revoked (400 otherwise); see
+	// Set exactly one of ttl_sec, expires_at and until_revoked (400 otherwise); see
 	// "Duration" at RemoteDeviceLease. 0 is the same as absent, never forever.
 	TtlSec int32 `protobuf:"varint,2,opt,name=ttl_sec,json=ttlSec,proto3" json:"ttl_sec,omitempty"`
 	// RFC 3339. Absolute deadline, also for more seconds than ttl_sec holds.

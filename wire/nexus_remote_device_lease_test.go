@@ -2,6 +2,7 @@ package wire_test
 
 import (
 	"encoding/json"
+	"maps"
 	"math"
 	"os"
 	"slices"
@@ -18,9 +19,8 @@ import (
 )
 
 type remoteLeaseVectors struct {
-	Now        time.Time `json:"now"`
-	DefaultSec int64     `json:"default_sec"`
-	Requests   []struct {
+	Now      time.Time `json:"now"`
+	Requests []struct {
 		ID        string          `json:"id"`
 		Type      string          `json:"type"`
 		Body      json.RawMessage `json:"body"`
@@ -38,6 +38,7 @@ type remoteLeaseVectors struct {
 		ID    string          `json:"id"`
 		Lease json.RawMessage `json:"lease"`
 		Patch json.RawMessage `json:"patch"`
+		Error string          `json:"error"`
 		After json.RawMessage `json:"after"`
 	} `json:"extends"`
 	KindsBeforeBinding []string `json:"kinds_before_binding"`
@@ -46,6 +47,7 @@ type remoteLeaseVectors struct {
 		Steps []struct {
 			Frame  json.RawMessage `json:"frame"`
 			Accept bool            `json:"accept"`
+			Open   []uint32        `json:"open"`
 		} `json:"steps"`
 	} `json:"streams"`
 }
@@ -90,7 +92,7 @@ func durationOf(t *testing.T, m proto.Message) leaseDuration {
 var maxLeaseDeadline = time.Date(9999, 12, 31, 23, 59, 59, 0, time.UTC).Unix()
 
 // resolve applies the request rules of vm_api.proto, "Duration".
-func (d leaseDuration) resolve(t *testing.T, now time.Time) (mode string, deadline time.Time, refused string) {
+func (d leaseDuration) resolve(t *testing.T, now time.Time, isPatch bool) (mode string, deadline time.Time, refused string) {
 	t.Helper()
 	var ttl int64
 	if len(d.TTL) > 0 {
@@ -113,6 +115,8 @@ func (d leaseDuration) resolve(t *testing.T, now time.Time) (mode string, deadli
 	switch {
 	case given > 1:
 		return "", time.Time{}, "conflict"
+	case given == 0 && isPatch:
+		return "", time.Time{}, "missing"
 	case ttl < 0:
 		return "", time.Time{}, "negative"
 	case ttl > maxLeaseDeadline-now.Unix():
@@ -150,7 +154,15 @@ func TestRemoteDeviceLeaseDurationRequests(t *testing.T) {
 				return
 			}
 			checkBinary(t, m)
-			mode, deadline, refused := durationOf(t, m).resolve(t, v.Now)
+			_, isPatch := m.(*nexusv1.ExtendRemoteDeviceLeaseRequest)
+			if p, ok := m.(*nexusv1.PeerExtendRemoteDeviceLeaseRequest); ok {
+				// Forwarding a PATCH doesn't give it a duration.
+				m, isPatch = p.GetRequest(), true
+				if p.Request == nil {
+					m = &nexusv1.ExtendRemoteDeviceLeaseRequest{}
+				}
+			}
+			mode, deadline, refused := durationOf(t, m).resolve(t, v.Now, isPatch)
 			got := ""
 			if mode == "deadline" {
 				got = deadline.Format(time.RFC3339)
@@ -193,12 +205,15 @@ func TestRemoteDeviceLeaseExtends(t *testing.T) {
 	for _, c := range v.Extends {
 		t.Run(c.ID, func(t *testing.T) {
 			lease := decodeStrict(t, "workfort.nexus.v1.RemoteDeviceLease", c.Lease).(*nexusv1.RemoteDeviceLease)
-			patch := decodeStrict(t, "workfort.nexus.v1.ExtendRemoteDeviceLeaseRequest", c.Patch)
-			mode, deadline, refused := durationOf(t, patch).resolve(t, v.Now)
+			patch := &nexusv1.ExtendRemoteDeviceLeaseRequest{}
+			if err := wire.Unmarshal(c.Patch, patch); err != nil {
+				t.Fatal(err)
+			}
+			mode, deadline, refused := durationOf(t, patch).resolve(t, v.Now, true)
+			if refused != c.Error {
+				t.Errorf("refused %q, want %q", refused, c.Error)
+			}
 			if refused == "" {
-				if mode == "default" {
-					deadline = v.Now.Add(time.Duration(v.DefaultSec) * time.Second)
-				}
 				lease.UntilRevoked, lease.ExpiresAt = mode == "until_revoked", ""
 				if !lease.UntilRevoked {
 					lease.ExpiresAt = deadline.Format(time.RFC3339)
@@ -209,44 +224,133 @@ func TestRemoteDeviceLeaseExtends(t *testing.T) {
 	}
 }
 
-// streamClient is a reference for the client's side of "Stream binding" in
-// remote_device_tunnel.proto, for one connection.
-type streamClient struct {
-	oldKinds    []string
-	kinds       map[string]string
-	leases      map[string]*nexusv1.RemoteDeviceLease
-	generations map[string]uint64 // by lease ID
-	highest     map[string]uint64 // by device ID
+// heldLease is the current lease of a device on the client.
+type heldLease struct {
+	*nexusv1.RemoteDeviceLease
+	generation uint64 // 0 from an older Nexus
 }
 
-func (c *streamClient) accepts(f *nexusv1.RemoteDeviceStreamOpenFrame) bool {
-	kind, lease := c.kinds[f.DeviceId], c.leases[f.DeviceId]
-	if kind == "" || lease == nil {
+// streamClient is a reference for the client's side of "Lease fence" and "Stream
+// binding" in remote_device_tunnel.proto, for one connection.
+type streamClient struct {
+	oldKinds []string
+	offered  []*nexusv1.RemoteDeviceRegistration        // the last register
+	devices  map[string]*nexusv1.RegisteredRemoteDevice // by device ID
+	leases   map[string]heldLease                       // by device ID
+	lastID   map[string]string                          // last lease ID, by device ID
+	highest  map[string]uint64                          // generation, by device ID
+	bound    bool                                       // Nexus sends bindings
+	open     map[uint32]string                          // device ID, by stream ID
+}
+
+// endLease ends the device's lease and its streams.
+func (c *streamClient) endLease(deviceID string) {
+	delete(c.leases, deviceID)
+	for id, device := range c.open {
+		if device == deviceID {
+			delete(c.open, id)
+		}
+	}
+}
+
+// keep drops the devices that the condition doesn't hold for.
+func (c *streamClient) keep(still func(*nexusv1.RegisteredRemoteDevice) bool) {
+	for id, d := range c.devices {
+		if !still(d) {
+			delete(c.devices, id)
+			c.endLease(id)
+		}
+	}
+}
+
+func (c *streamClient) isOffered(d *nexusv1.RegisteredRemoteDevice) bool {
+	return slices.ContainsFunc(c.offered, func(o *nexusv1.RemoteDeviceRegistration) bool {
+		return o.Kind == d.Kind && o.Serial == d.Serial
+	})
+}
+
+func (c *streamClient) register(f *nexusv1.RegisterRemoteDevicesFrame) {
+	c.offered = f.Devices
+	c.keep(c.isOffered)
+}
+
+func (c *streamClient) registered(f *nexusv1.RemoteDevicesRegisteredFrame) {
+	c.keep(func(d *nexusv1.RegisteredRemoteDevice) bool {
+		return slices.ContainsFunc(f.Devices, func(n *nexusv1.RegisteredRemoteDevice) bool { return n.Id == d.Id })
+	})
+	for _, d := range f.Devices {
+		if c.isOffered(d) {
+			c.devices[d.Id] = d
+		}
+	}
+}
+
+func (c *streamClient) leaseUpdated(f *nexusv1.RemoteDeviceLeaseUpdatedFrame) {
+	id, generation, lease := f.DeviceId, f.LeaseGeneration, f.Lease
+	if lease != nil && lease.DeviceId != id {
+		return
+	}
+	c.bound = c.bound || generation != 0
+	current, held := c.leases[id]
+	switch {
+	case generation == 0 && lease == nil:
+		c.endLease(id)
+		return
+	case generation == 0 && c.bound, generation < c.highest[id]:
+		return
+	case lease == nil:
+		c.highest[id] = generation
+		c.endLease(id)
+		return
+	case generation != 0 && generation == c.highest[id]:
+		if held && lease.LeaseId == current.LeaseId && lease.Lessee == current.Lessee && lease.LentBy == current.LentBy {
+			c.leases[id] = heldLease{lease, generation}
+		}
+		return
+	case generation != 0 && lease.LeaseId == c.lastID[id]:
+		return
+	}
+	c.highest[id] = generation
+	if c.devices[id] == nil {
+		return
+	}
+	if !held || lease.LeaseId != current.LeaseId {
+		c.endLease(id)
+	}
+	c.leases[id], c.lastID[id] = heldLease{lease, generation}, lease.LeaseId
+}
+
+func (c *streamClient) streamOpen(f *nexusv1.RemoteDeviceStreamOpenFrame) bool {
+	unbound := f.LeaseId == "" && f.LeaseGeneration == 0 && f.Kind == "" && f.Recipient == ""
+	c.bound = c.bound || !unbound
+	device, lease := c.devices[f.DeviceId], c.leases[f.DeviceId]
+	if device == nil || lease.RemoteDeviceLease == nil {
 		return false
 	}
-	if f.LeaseId == "" && f.LeaseGeneration == 0 && f.Kind == "" && f.Recipient == "" {
-		return slices.Contains(c.oldKinds, kind)
+	ok := f.LeaseId != "" && f.LeaseGeneration != 0 && f.Kind != "" && f.Recipient != "" &&
+		f.Kind == device.Kind && f.LeaseId == lease.LeaseId && f.LeaseGeneration == lease.generation &&
+		f.Recipient == lease.Lessee && f.Recipient != lease.LentBy
+	if unbound {
+		ok = !c.bound && slices.Contains(c.oldKinds, device.Kind)
 	}
-	if f.LeaseId == "" || f.LeaseGeneration == 0 || f.Kind == "" || f.Recipient == "" ||
-		f.Kind != kind || f.LeaseId != lease.LeaseId || f.Recipient != lease.Lessee || f.Recipient == lease.LentBy {
-		return false
+	if ok {
+		c.open[f.StreamId] = f.DeviceId
 	}
-	if seen := c.generations[f.LeaseId]; seen != 0 {
-		return f.LeaseGeneration == seen
-	}
-	if f.LeaseGeneration <= c.highest[f.DeviceId] {
-		return false
-	}
-	c.generations[f.LeaseId], c.highest[f.DeviceId] = f.LeaseGeneration, f.LeaseGeneration
-	return true
+	return ok
 }
 
 func TestRemoteDeviceStreamBinding(t *testing.T) {
 	v := loadRemoteLeaseVectors(t)
 	for _, s := range v.Streams {
 		t.Run(s.ID, func(t *testing.T) {
-			c := streamClient{v.KindsBeforeBinding, map[string]string{}, map[string]*nexusv1.RemoteDeviceLease{},
-				map[string]uint64{}, map[string]uint64{}}
+			c := streamClient{
+				oldKinds: v.KindsBeforeBinding,
+				devices:  map[string]*nexusv1.RegisteredRemoteDevice{},
+				leases:   map[string]heldLease{},
+				lastID:   map[string]string{},
+				highest:  map[string]uint64{},
+				open:     map[uint32]string{},
+			}
 			for i, step := range s.Steps {
 				var head struct {
 					Type string `json:"type"`
@@ -255,22 +359,26 @@ func TestRemoteDeviceStreamBinding(t *testing.T) {
 					t.Fatal(err)
 				}
 				switch head.Type {
+				case "register":
+					c.register(decodeStrict(t, "workfort.nexus.v1.RegisterRemoteDevicesFrame", step.Frame).(*nexusv1.RegisterRemoteDevicesFrame))
 				case "registered":
-					f := decodeStrict(t, "workfort.nexus.v1.RemoteDevicesRegisteredFrame", step.Frame).(*nexusv1.RemoteDevicesRegisteredFrame)
-					for _, d := range f.Devices {
-						c.kinds[d.Id] = d.Kind
-					}
+					c.registered(decodeStrict(t, "workfort.nexus.v1.RemoteDevicesRegisteredFrame", step.Frame).(*nexusv1.RemoteDevicesRegisteredFrame))
 				case "lease_updated":
 					f := decodeStrict(t, "workfort.nexus.v1.RemoteDeviceLeaseUpdatedFrame", step.Frame).(*nexusv1.RemoteDeviceLeaseUpdatedFrame)
-					c.leases[f.DeviceId] = f.Lease
+					checkBinary(t, f)
+					c.leaseUpdated(f)
 				case "stream_open":
 					f := decodeStrict(t, "workfort.nexus.v1.RemoteDeviceStreamOpenFrame", step.Frame).(*nexusv1.RemoteDeviceStreamOpenFrame)
 					checkBinary(t, f)
-					if got := c.accepts(f); got != step.Accept {
+					if got := c.streamOpen(f); got != step.Accept {
 						t.Errorf("step %d: accept %v, want %v", i, got, step.Accept)
 					}
+					continue
 				default:
 					t.Fatalf("step %d: type %q", i, head.Type)
+				}
+				if got := slices.Sorted(maps.Keys(c.open)); !slices.Equal(got, step.Open) {
+					t.Errorf("step %d: open streams %v, want %v", i, got, step.Open)
 				}
 			}
 		})

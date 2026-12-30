@@ -242,16 +242,22 @@ Some hand-written readers would misread the generated form without an error:
   Nexus sends as `[]` when no device is left. The wire helpers leave the empty list
   out, so Scope must accept a missing `devices` before Nexus switches.
 - **Duration of a device lease.** `until_revoked` is the only way to a lease without a
-  deadline; `ttl_sec` 0 and a request without any duration mean Nexus's finite default, as
-  before. An older Nexus ignores `until_revoked` and makes a finite lease, so a client
+  deadline; `ttl_sec` 0 is the same as absent. A new lease without any duration gets Nexus's
+  finite default, as before. A `PATCH` without one stays a `400` that changes nothing, also
+  between nodes. An older Nexus ignores `until_revoked` and makes a finite lease, so a client
   shows what the answer says, not what it asked for. Between nodes, a bridge answer without
   the `until_revoked` that was asked for is a failure. The rules are in
   [`vm_api.proto`](../proto/workfort/nexus/v1/vm_api.proto), "Duration", with cases in
   [`nexus_remote_device_lease.json`](../contract-tests/nexus_remote_device_lease.json).
-- **Binding of device streams.** Nexus sends `lease_id`, `lease_generation`, `kind` and
-  `recipient` in `stream_open` before Scope offers any new kind of device: Scope refuses a
+- **Binding of device streams.** Nexus sends `lease_generation` in every `lease_updated`,
+  also when a lease ended, and `lease_id`, `lease_generation`, `kind` and `recipient` in
+  `stream_open`, before Scope offers any new kind of device: Scope refuses a
   new kind without them, and accepts their absence only for kinds from before. `recipient` is
-  the verified recipient, never the lender or what the guest says. The rules are in
+  the verified recipient, never the lender or what the guest says. The generation of
+  `lease_updated` is the fence: Scope ignores a lower one, never takes a generation from
+  `stream_open`, and never brings back a lease that ended, was replaced or lost its device.
+  Nexus switches both frames in the same release, since after either of them Scope no longer
+  accepts an unbound stream on that connection. The rules are in
   [`remote_device_tunnel.proto`](../proto/workfort/nexus/v1/remote_device_tunnel.proto).
 - **Owner-lend check and authorization changes.** Hive adopts `owner_lend` and
   `/v1/authz/invalidations/stream` first. Nexus accepts an owner-lend only with the reason

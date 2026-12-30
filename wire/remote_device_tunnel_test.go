@@ -28,8 +28,9 @@ func remoteDeviceTunnelSamples() map[string]proto.Message {
 			},
 		},
 		"nexus/v1/remote_device_lease_updated.json": &nexusv1.RemoteDeviceLeaseUpdatedFrame{
-			Type:     "lease_updated",
-			DeviceId: "rdev_1",
+			Type:            "lease_updated",
+			DeviceId:        "rdev_1",
+			LeaseGeneration: 7,
 			Lease: &nexusv1.RemoteDeviceLease{
 				LeaseId: "l1", DeviceId: "rdev_1", Lessee: "agent-1", VmId: "vm-1",
 				LeasedAt: "2026-12-24T04:10:00Z", ExpiresAt: "2026-12-24T05:10:00Z",
@@ -40,7 +41,7 @@ func remoteDeviceTunnelSamples() map[string]proto.Message {
 			},
 		},
 		"nexus/v1/remote_device_lease_ended.json": &nexusv1.RemoteDeviceLeaseUpdatedFrame{
-			Type: "lease_updated", DeviceId: "rdev_1",
+			Type: "lease_updated", DeviceId: "rdev_1", LeaseGeneration: 7,
 		},
 		"nexus/v1/remote_device_stream_open.json": &nexusv1.RemoteDeviceStreamOpenFrame{
 			Type: "stream_open", StreamId: 1, DeviceId: "rdev_1",

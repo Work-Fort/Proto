@@ -178,9 +178,13 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1
 //
 // Duration. The rules at RemoteDeviceLease (vm_api.proto) hold between the nodes too.
 // A lease has a deadline or until_revoked, never both:
-//   - The requests of a duration, /{id}/lease and /{id}/attach, set at most one of
-//     ttl_sec, expires_at and until_revoked. More is 400 VALIDATION. None is Node A's
-//     finite default, also from an older node; it is never permanent.
+//   - The requests for a new lease, POST /{id}/lease and /{id}/attach, set at most one
+//     of ttl_sec, expires_at and until_revoked. More is 400 VALIDATION. None is Node
+//     A's finite default, also from an older node; it is never permanent.
+//   - PATCH /{id}/lease sets exactly one of them. None, or only zero values, is 400
+//     VALIDATION, as is more than one. C refuses it without a call to A; A checks it
+//     again, whatever C did, and then changes nothing and sends B nothing. No node
+//     fills in a default.
 //   - Every other body with until_revoked states the duration of a lease and has
 //     exactly one of expires_at and until_revoked; the answer of /confirm only when
 //     active is true. Both or neither is 400 VALIDATION in a request. In an answer it
@@ -544,7 +548,8 @@ message PeerLeaseRemoteDeviceRequest {
 // Body of PATCH /v1/peer/remote-devices/{id}/lease (Ingress C -> Device A).
 // Both expected_lease_id and expected_lease_generation are required (from the
 // pre-mutation local query) and compared atomically at Node A; mismatch returns
-// 409 STALE_GENERATION with no retry against a replacement lease.
+// 409 STALE_GENERATION with no retry against a replacement lease. A request without
+// a duration is 400 VALIDATION and changes nothing; see "Duration".
 message PeerExtendRemoteDeviceLeaseRequest {
   PeerCallerIdentity caller = 1;
   ExtendRemoteDeviceLeaseRequest request = 2;

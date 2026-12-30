@@ -1,8 +1,7 @@
 {
   "version": 1,
-  "description": "Contract vectors for the duration and stream binding of remote device leases; the rules are in vm_api.proto (RemoteDeviceLease, \"Duration\"), remote_device_peer.proto (\"Duration\") and remote_device_tunnel.proto (\"Stream binding\") under proto/workfort/nexus/v1. All values are synthetic, and the time is always `now`. `requests`: `mode` is what the body asks for, where `default` is Nexus's own finite default and never permanent, with the resulting deadline in `expires_at`; `error` is why it is a 400, where `malformed` also means that the body can't be read as `type`. `reports`: how a stated duration reads; `unknown` is never permanent, and between nodes a refusal. `extends`: `after` is the lease after the PATCH; `default_sec` stands for Nexus's default. `streams`: the frames that one new tunnel connection gets, in order; `accept` is the client's answer to a `stream_open`. `kinds_before_binding` are the kinds the client bridged before the binding existed.",
+  "description": "Contract vectors for the duration and stream binding of remote device leases; the rules are in vm_api.proto (RemoteDeviceLease, \"Duration\"), remote_device_peer.proto (\"Duration\") and remote_device_tunnel.proto (\"Lease fence\" and \"Stream binding\") under proto/workfort/nexus/v1. All values are synthetic, and the time is always `now`. `requests`: `mode` is what the body asks for, where `default` is Nexus's own finite default for a new lease, never permanent and never for a PATCH, with the resulting deadline in `expires_at`; `error` is why it is a 400, where `missing` is a PATCH without a duration and `malformed` also means that the body can't be read as `type`. `reports`: how a stated duration reads; `unknown` is never permanent, and between nodes a refusal. `extends`: `after` is the lease after the PATCH, and `error` is why the PATCH is a 400, which leaves the lease as it was. `streams`: the frames of one new tunnel connection, in the order in which the client sends (`register`) or gets them (all others); `accept` is the client's answer to a `stream_open`, and `open` are the streams still open after any other frame. `kinds_before_binding` are the kinds the client bridged before the binding existed.",
   "now": "2026-12-30T00:00:00Z",
-  "default_sec": 600,
   "requests": [
     {
       "id": "lend_older_sender",
@@ -155,12 +154,12 @@
       "error": "malformed"
     },
     {
-      "id": "extend_older_sender",
+      "id": "extend_without_duration",
       "type": "workfort.nexus.v1.ExtendRemoteDeviceLeaseRequest",
       "body": {
         "lease_id": "l1"
       },
-      "mode": "default"
+      "error": "missing"
     },
     {
       "id": "extend_ttl",
@@ -208,7 +207,7 @@
         "lease_id": "l1",
         "ttl_sec": 0
       },
-      "mode": "default"
+      "error": "missing"
     },
     {
       "id": "extend_until_revoked_false_is_absent",
@@ -217,7 +216,7 @@
         "lease_id": "l1",
         "until_revoked": false
       },
-      "mode": "default"
+      "error": "missing"
     },
     {
       "id": "extend_ttl_and_deadline",
@@ -303,6 +302,142 @@
         "ttl_sec": 2147483648
       },
       "error": "malformed"
+    },
+    {
+      "id": "extend_empty",
+      "type": "workfort.nexus.v1.ExtendRemoteDeviceLeaseRequest",
+      "body": {},
+      "error": "missing"
+    },
+    {
+      "id": "extend_only_zero_values",
+      "type": "workfort.nexus.v1.ExtendRemoteDeviceLeaseRequest",
+      "body": {
+        "lease_id": "l1",
+        "ttl_sec": 0,
+        "expires_at": "",
+        "until_revoked": false
+      },
+      "error": "missing"
+    },
+    {
+      "id": "peer_extend_without_request",
+      "type": "workfort.nexus.v1.PeerExtendRemoteDeviceLeaseRequest",
+      "body": {
+        "caller": {
+          "subject": "u-1"
+        },
+        "expected_lease_id": "l1",
+        "expected_lease_generation": "7",
+        "expected_registration_epoch": "3"
+      },
+      "error": "missing"
+    },
+    {
+      "id": "peer_extend_without_duration",
+      "type": "workfort.nexus.v1.PeerExtendRemoteDeviceLeaseRequest",
+      "body": {
+        "caller": {
+          "subject": "u-1"
+        },
+        "request": {
+          "lease_id": "l1"
+        },
+        "expected_lease_id": "l1",
+        "expected_lease_generation": "7",
+        "expected_registration_epoch": "3"
+      },
+      "error": "missing"
+    },
+    {
+      "id": "peer_extend_only_zero_values",
+      "type": "workfort.nexus.v1.PeerExtendRemoteDeviceLeaseRequest",
+      "body": {
+        "caller": {
+          "subject": "u-1"
+        },
+        "request": {
+          "lease_id": "l1",
+          "ttl_sec": 0,
+          "expires_at": "",
+          "until_revoked": false
+        },
+        "expected_lease_id": "l1",
+        "expected_lease_generation": "7",
+        "expected_registration_epoch": "3"
+      },
+      "error": "missing"
+    },
+    {
+      "id": "peer_extend_ttl",
+      "type": "workfort.nexus.v1.PeerExtendRemoteDeviceLeaseRequest",
+      "body": {
+        "caller": {
+          "subject": "u-1"
+        },
+        "request": {
+          "lease_id": "l1",
+          "ttl_sec": 3600
+        },
+        "expected_lease_id": "l1",
+        "expected_lease_generation": "7",
+        "expected_registration_epoch": "3"
+      },
+      "mode": "deadline",
+      "expires_at": "2026-12-30T01:00:00Z"
+    },
+    {
+      "id": "peer_extend_hundred_years",
+      "type": "workfort.nexus.v1.PeerExtendRemoteDeviceLeaseRequest",
+      "body": {
+        "caller": {
+          "subject": "u-1"
+        },
+        "request": {
+          "lease_id": "l1",
+          "expires_at": "2126-12-30T00:00:00Z"
+        },
+        "expected_lease_id": "l1",
+        "expected_lease_generation": "7",
+        "expected_registration_epoch": "3"
+      },
+      "mode": "deadline",
+      "expires_at": "2126-12-30T00:00:00Z"
+    },
+    {
+      "id": "peer_extend_until_revoked",
+      "type": "workfort.nexus.v1.PeerExtendRemoteDeviceLeaseRequest",
+      "body": {
+        "caller": {
+          "subject": "u-1"
+        },
+        "request": {
+          "lease_id": "l1",
+          "until_revoked": true
+        },
+        "expected_lease_id": "l1",
+        "expected_lease_generation": "7",
+        "expected_registration_epoch": "3"
+      },
+      "mode": "until_revoked"
+    },
+    {
+      "id": "peer_extend_ttl_and_until_revoked",
+      "type": "workfort.nexus.v1.PeerExtendRemoteDeviceLeaseRequest",
+      "body": {
+        "caller": {
+          "subject": "u-1"
+        },
+        "request": {
+          "lease_id": "l1",
+          "ttl_sec": 60,
+          "until_revoked": true
+        },
+        "expected_lease_id": "l1",
+        "expected_lease_generation": "7",
+        "expected_registration_epoch": "3"
+      },
+      "error": "conflict"
     },
     {
       "id": "selector_older_sender",
@@ -950,30 +1085,6 @@
       }
     },
     {
-      "id": "older_sender_never_makes_it_permanent",
-      "lease": {
-        "lease_id": "l1",
-        "expires_at": "2026-12-31T00:00:00Z"
-      },
-      "patch": {},
-      "after": {
-        "lease_id": "l1",
-        "expires_at": "2026-12-30T00:10:00Z"
-      }
-    },
-    {
-      "id": "older_sender_gets_the_finite_default_on_a_permanent_lease",
-      "lease": {
-        "lease_id": "l1",
-        "until_revoked": true
-      },
-      "patch": {},
-      "after": {
-        "lease_id": "l1",
-        "expires_at": "2026-12-30T00:10:00Z"
-      }
-    },
-    {
       "id": "longer_than_int32",
       "lease": {
         "lease_id": "l1",
@@ -997,9 +1108,103 @@
         "ttl_sec": 60,
         "until_revoked": true
       },
+      "error": "conflict",
       "after": {
         "lease_id": "l1",
         "until_revoked": true
+      }
+    },
+    {
+      "id": "empty_leaves_finite_unchanged",
+      "lease": {
+        "lease_id": "l1",
+        "expires_at": "2026-12-31T00:00:00Z"
+      },
+      "patch": {},
+      "error": "missing",
+      "after": {
+        "lease_id": "l1",
+        "expires_at": "2026-12-31T00:00:00Z"
+      }
+    },
+    {
+      "id": "zero_values_leave_finite_unchanged",
+      "lease": {
+        "lease_id": "l1",
+        "expires_at": "2026-12-31T00:00:00Z"
+      },
+      "patch": {
+        "lease_id": "l1",
+        "ttl_sec": 0,
+        "expires_at": "",
+        "until_revoked": false
+      },
+      "error": "missing",
+      "after": {
+        "lease_id": "l1",
+        "expires_at": "2026-12-31T00:00:00Z"
+      }
+    },
+    {
+      "id": "empty_leaves_permanent_unchanged",
+      "lease": {
+        "lease_id": "l1",
+        "until_revoked": true
+      },
+      "patch": {},
+      "error": "missing",
+      "after": {
+        "lease_id": "l1",
+        "until_revoked": true
+      }
+    },
+    {
+      "id": "zero_values_leave_permanent_unchanged",
+      "lease": {
+        "lease_id": "l1",
+        "until_revoked": true
+      },
+      "patch": {
+        "lease_id": "l1",
+        "ttl_sec": 0,
+        "expires_at": "",
+        "until_revoked": false
+      },
+      "error": "missing",
+      "after": {
+        "lease_id": "l1",
+        "until_revoked": true
+      }
+    },
+    {
+      "id": "empty_leaves_nearly_expired_unchanged",
+      "lease": {
+        "lease_id": "l1",
+        "expires_at": "2026-12-30T00:00:01Z"
+      },
+      "patch": {},
+      "error": "missing",
+      "after": {
+        "lease_id": "l1",
+        "expires_at": "2026-12-30T00:00:01Z"
+      }
+    },
+    {
+      "id": "zero_values_leave_nearly_expired_unchanged",
+      "lease": {
+        "lease_id": "l1",
+        "expires_at": "2026-12-30T00:00:01Z"
+      },
+      "patch": {
+        "lease_id": "l1",
+        "ttl_sec": 0,
+        "expires_at": "",
+        "until_revoked": false
+      },
+      "error": "missing",
+      "after": {
+        "lease_id": "l1",
+        "expires_at": "2026-12-30T00:00:01Z"
       }
     }
   ],
@@ -1013,6 +1218,18 @@
       "steps": [
         {
           "frame": {
+            "type": "register",
+            "devices": [
+              {
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
             "type": "registered",
             "devices": [
               {
@@ -1021,7 +1238,8 @@
                 "serial": "s1"
               }
             ]
-          }
+          },
+          "open": []
         },
         {
           "frame": {
@@ -1032,8 +1250,10 @@
               "device_id": "rdev_1",
               "lessee": "agent-1",
               "until_revoked": true
-            }
-          }
+            },
+            "lease_generation": "7"
+          },
+          "open": []
         },
         {
           "frame": {
@@ -1067,6 +1287,18 @@
       "steps": [
         {
           "frame": {
+            "type": "register",
+            "devices": [
+              {
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
             "type": "registered",
             "devices": [
               {
@@ -1075,7 +1307,8 @@
                 "serial": "s1"
               }
             ]
-          }
+          },
+          "open": []
         },
         {
           "frame": {
@@ -1087,7 +1320,8 @@
               "lessee": "agent-1",
               "until_revoked": true
             }
-          }
+          },
+          "open": []
         },
         {
           "frame": {
@@ -1101,8 +1335,20 @@
     },
     {
       "id": "missing_old_kind",
-      "title": "An older Nexus sends no binding: only for a kind from before it",
+      "title": "An older Nexus sends no binding: only for a kind from before it, and only with a lease",
       "steps": [
+        {
+          "frame": {
+            "type": "register",
+            "devices": [
+              {
+                "kind": "adb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
         {
           "frame": {
             "type": "registered",
@@ -1113,7 +1359,16 @@
                 "serial": "s1"
               }
             ]
-          }
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 1,
+            "device_id": "rdev_1"
+          },
+          "accept": false
         },
         {
           "frame": {
@@ -1125,13 +1380,449 @@
               "lessee": "agent-1",
               "until_revoked": true
             }
-          }
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 2,
+            "device_id": "rdev_1"
+          },
+          "accept": true
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 3,
+            "device_id": "rdev_1"
+          },
+          "accept": false
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l2",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            }
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 4,
+            "device_id": "rdev_1"
+          },
+          "accept": true
+        }
+      ]
+    },
+    {
+      "id": "no_way_back_to_unbound",
+      "title": "Once a lease had a generation, an old kind needs the binding too",
+      "steps": [
+        {
+          "frame": {
+            "type": "register",
+            "devices": [
+              {
+                "kind": "adb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "registered",
+            "devices": [
+              {
+                "id": "rdev_1",
+                "kind": "adb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l1",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "7"
+          },
+          "open": []
         },
         {
           "frame": {
             "type": "stream_open",
             "stream_id": 1,
             "device_id": "rdev_1"
+          },
+          "accept": false
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 2,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "7",
+            "kind": "adb",
+            "recipient": "agent-1"
+          },
+          "accept": true
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l2",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            }
+          },
+          "open": [
+            2
+          ]
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 3,
+            "device_id": "rdev_1"
+          },
+          "accept": false
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 4,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "7",
+            "kind": "adb",
+            "recipient": "agent-1"
+          },
+          "accept": true
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease_generation": "7"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l3",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            }
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 5,
+            "device_id": "rdev_1"
+          },
+          "accept": false
+        }
+      ]
+    },
+    {
+      "id": "no_way_back_on_another_device",
+      "title": "That holds for every device of the connection",
+      "steps": [
+        {
+          "frame": {
+            "type": "register",
+            "devices": [
+              {
+                "kind": "adb",
+                "serial": "s1"
+              },
+              {
+                "kind": "adb",
+                "serial": "s2"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "registered",
+            "devices": [
+              {
+                "id": "rdev_1",
+                "kind": "adb",
+                "serial": "s1"
+              },
+              {
+                "id": "rdev_2",
+                "kind": "adb",
+                "serial": "s2"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l1",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            }
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 1,
+            "device_id": "rdev_1"
+          },
+          "accept": true
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_2",
+            "lease": {
+              "lease_id": "l2",
+              "device_id": "rdev_2",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "3"
+          },
+          "open": [
+            1
+          ]
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 2,
+            "device_id": "rdev_1"
+          },
+          "accept": false
+        }
+      ]
+    },
+    {
+      "id": "no_way_back_after_a_partial_binding",
+      "title": "A part of a binding shows a newer Nexus as well",
+      "steps": [
+        {
+          "frame": {
+            "type": "register",
+            "devices": [
+              {
+                "kind": "adb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "registered",
+            "devices": [
+              {
+                "id": "rdev_1",
+                "kind": "adb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l1",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            }
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 1,
+            "device_id": "rdev_1"
+          },
+          "accept": true
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 2,
+            "device_id": "rdev_1",
+            "kind": "adb"
+          },
+          "accept": false
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 3,
+            "device_id": "rdev_1"
+          },
+          "accept": false
+        }
+      ]
+    },
+    {
+      "id": "end_without_generation",
+      "title": "An end without a generation still ends the lease, and it stays ended",
+      "steps": [
+        {
+          "frame": {
+            "type": "register",
+            "devices": [
+              {
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "registered",
+            "devices": [
+              {
+                "id": "rdev_1",
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l1",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "7"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 1,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "7",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": true
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l1",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "7"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 2,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "7",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": false
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l2",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "8"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 3,
+            "device_id": "rdev_1",
+            "lease_id": "l2",
+            "lease_generation": "8",
+            "kind": "usb",
+            "recipient": "agent-1"
           },
           "accept": true
         }
@@ -1143,6 +1834,18 @@
       "steps": [
         {
           "frame": {
+            "type": "register",
+            "devices": [
+              {
+                "kind": "adb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
             "type": "registered",
             "devices": [
               {
@@ -1151,7 +1854,8 @@
                 "serial": "s1"
               }
             ]
-          }
+          },
+          "open": []
         },
         {
           "frame": {
@@ -1162,8 +1866,10 @@
               "device_id": "rdev_1",
               "lessee": "agent-1",
               "until_revoked": true
-            }
-          }
+            },
+            "lease_generation": "7"
+          },
+          "open": []
         },
         {
           "frame": {
@@ -1229,6 +1935,18 @@
       "steps": [
         {
           "frame": {
+            "type": "register",
+            "devices": [
+              {
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
             "type": "registered",
             "devices": [
               {
@@ -1237,7 +1955,8 @@
                 "serial": "s1"
               }
             ]
-          }
+          },
+          "open": []
         },
         {
           "frame": {
@@ -1248,8 +1967,10 @@
               "device_id": "rdev_1",
               "lessee": "agent-1",
               "until_revoked": true
-            }
-          }
+            },
+            "lease_generation": "7"
+          },
+          "open": []
         },
         {
           "frame": {
@@ -1271,6 +1992,18 @@
       "steps": [
         {
           "frame": {
+            "type": "register",
+            "devices": [
+              {
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
             "type": "registered",
             "devices": [
               {
@@ -1279,7 +2012,8 @@
                 "serial": "s1"
               }
             ]
-          }
+          },
+          "open": []
         },
         {
           "frame": {
@@ -1290,8 +2024,10 @@
               "device_id": "rdev_1",
               "lessee": "agent-1",
               "until_revoked": true
-            }
-          }
+            },
+            "lease_generation": "7"
+          },
+          "open": []
         },
         {
           "frame": {
@@ -1308,9 +2044,21 @@
       ]
     },
     {
-      "id": "stale_lease",
-      "title": "A stream of the lease before is refused",
+      "id": "generation_only_from_the_lease",
+      "title": "A stream never sets the generation, not even the first one of a lease",
       "steps": [
+        {
+          "frame": {
+            "type": "register",
+            "devices": [
+              {
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
         {
           "frame": {
             "type": "registered",
@@ -1321,7 +2069,8 @@
                 "serial": "s1"
               }
             ]
-          }
+          },
+          "open": []
         },
         {
           "frame": {
@@ -1332,8 +2081,184 @@
               "device_id": "rdev_1",
               "lessee": "agent-1",
               "until_revoked": true
-            }
-          }
+            },
+            "lease_generation": "7"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 1,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "8",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": false
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 2,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "6",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": false
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 3,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "7",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": true
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 4,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "8",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": false
+        }
+      ]
+    },
+    {
+      "id": "stream_before_its_lease",
+      "title": "A stream of a lease that the client has not seen is refused",
+      "steps": [
+        {
+          "frame": {
+            "type": "register",
+            "devices": [
+              {
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "registered",
+            "devices": [
+              {
+                "id": "rdev_1",
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 1,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "7",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": false
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l1",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "7"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 2,
+            "device_id": "rdev_1",
+            "lease_id": "l2",
+            "lease_generation": "8",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": false
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 3,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "7",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": true
+        }
+      ]
+    },
+    {
+      "id": "duration_changes",
+      "title": "A change of the duration keeps the generation and the streams",
+      "steps": [
+        {
+          "frame": {
+            "type": "register",
+            "devices": [
+              {
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "registered",
+            "devices": [
+              {
+                "id": "rdev_1",
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l1",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "7"
+          },
+          "open": []
         },
         {
           "frame": {
@@ -1350,8 +2275,87 @@
         {
           "frame": {
             "type": "lease_updated",
-            "device_id": "rdev_1"
-          }
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l1",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "expires_at": "2026-12-31T00:00:00Z"
+            },
+            "lease_generation": "7"
+          },
+          "open": [
+            1
+          ]
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 2,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "7",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": true
+        }
+      ]
+    },
+    {
+      "id": "replaced",
+      "title": "A replacement ends the streams of the lease before",
+      "steps": [
+        {
+          "frame": {
+            "type": "register",
+            "devices": [
+              {
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "registered",
+            "devices": [
+              {
+                "id": "rdev_1",
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l1",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "7"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 1,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "7",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": true
         },
         {
           "frame": {
@@ -1362,8 +2366,10 @@
               "device_id": "rdev_1",
               "lessee": "agent-2",
               "until_revoked": true
-            }
-          }
+            },
+            "lease_generation": "8"
+          },
+          "open": []
         },
         {
           "frame": {
@@ -1384,84 +2390,6 @@
             "device_id": "rdev_1",
             "lease_id": "l2",
             "lease_generation": "8",
-            "kind": "usb",
-            "recipient": "agent-2"
-          },
-          "accept": true
-        }
-      ]
-    },
-    {
-      "id": "stale_generation",
-      "title": "A new lease has a higher generation, and a lease keeps its own",
-      "steps": [
-        {
-          "frame": {
-            "type": "registered",
-            "devices": [
-              {
-                "id": "rdev_1",
-                "kind": "usb",
-                "serial": "s1"
-              }
-            ]
-          }
-        },
-        {
-          "frame": {
-            "type": "lease_updated",
-            "device_id": "rdev_1",
-            "lease": {
-              "lease_id": "l1",
-              "device_id": "rdev_1",
-              "lessee": "agent-1",
-              "until_revoked": true
-            }
-          }
-        },
-        {
-          "frame": {
-            "type": "stream_open",
-            "stream_id": 1,
-            "device_id": "rdev_1",
-            "lease_id": "l1",
-            "lease_generation": "7",
-            "kind": "usb",
-            "recipient": "agent-1"
-          },
-          "accept": true
-        },
-        {
-          "frame": {
-            "type": "lease_updated",
-            "device_id": "rdev_1",
-            "lease": {
-              "lease_id": "l2",
-              "device_id": "rdev_1",
-              "lessee": "agent-1",
-              "until_revoked": true
-            }
-          }
-        },
-        {
-          "frame": {
-            "type": "stream_open",
-            "stream_id": 2,
-            "device_id": "rdev_1",
-            "lease_id": "l2",
-            "lease_generation": "7",
-            "kind": "usb",
-            "recipient": "agent-1"
-          },
-          "accept": false
-        },
-        {
-          "frame": {
-            "type": "stream_open",
-            "stream_id": 3,
-            "device_id": "rdev_1",
-            "lease_id": "l2",
-            "lease_generation": "6",
             "kind": "usb",
             "recipient": "agent-1"
           },
@@ -1473,42 +2401,30 @@
             "stream_id": 4,
             "device_id": "rdev_1",
             "lease_id": "l2",
-            "lease_generation": "9",
-            "kind": "usb",
-            "recipient": "agent-1"
-          },
-          "accept": true
-        },
-        {
-          "frame": {
-            "type": "stream_open",
-            "stream_id": 5,
-            "device_id": "rdev_1",
-            "lease_id": "l2",
-            "lease_generation": "10",
-            "kind": "usb",
-            "recipient": "agent-1"
-          },
-          "accept": false
-        },
-        {
-          "frame": {
-            "type": "stream_open",
-            "stream_id": 6,
-            "device_id": "rdev_1",
-            "lease_id": "l2",
             "lease_generation": "8",
             "kind": "usb",
-            "recipient": "agent-1"
+            "recipient": "agent-2"
           },
-          "accept": false
+          "accept": true
         }
       ]
     },
     {
-      "id": "large_generation",
-      "title": "Generations are exact beyond 2^53",
+      "id": "replayed_after_replacement",
+      "title": "A replayed update of the replaced lease changes nothing",
       "steps": [
+        {
+          "frame": {
+            "type": "register",
+            "devices": [
+              {
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
         {
           "frame": {
             "type": "registered",
@@ -1519,7 +2435,8 @@
                 "serial": "s1"
               }
             ]
-          }
+          },
+          "open": []
         },
         {
           "frame": {
@@ -1530,8 +2447,10 @@
               "device_id": "rdev_1",
               "lessee": "agent-1",
               "until_revoked": true
-            }
-          }
+            },
+            "lease_generation": "7"
+          },
+          "open": []
         },
         {
           "frame": {
@@ -1539,7 +2458,7 @@
             "stream_id": 1,
             "device_id": "rdev_1",
             "lease_id": "l1",
-            "lease_generation": "9007199254740992",
+            "lease_generation": "7",
             "kind": "usb",
             "recipient": "agent-1"
           },
@@ -1554,8 +2473,10 @@
               "device_id": "rdev_1",
               "lessee": "agent-1",
               "until_revoked": true
-            }
-          }
+            },
+            "lease_generation": "8"
+          },
+          "open": []
         },
         {
           "frame": {
@@ -1563,7 +2484,1623 @@
             "stream_id": 2,
             "device_id": "rdev_1",
             "lease_id": "l2",
+            "lease_generation": "8",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": true
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l1",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "7"
+          },
+          "open": [
+            2
+          ]
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 3,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "7",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": false
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 4,
+            "device_id": "rdev_1",
+            "lease_id": "l2",
+            "lease_generation": "8",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": true
+        }
+      ]
+    },
+    {
+      "id": "stale_end_after_replacement",
+      "title": "A late end of the replaced lease leaves the new one alone",
+      "steps": [
+        {
+          "frame": {
+            "type": "register",
+            "devices": [
+              {
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "registered",
+            "devices": [
+              {
+                "id": "rdev_1",
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l1",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "7"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l2",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "8"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 1,
+            "device_id": "rdev_1",
+            "lease_id": "l2",
+            "lease_generation": "8",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": true
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease_generation": "7"
+          },
+          "open": [
+            1
+          ]
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 2,
+            "device_id": "rdev_1",
+            "lease_id": "l2",
+            "lease_generation": "8",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": true
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease_generation": "8"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 3,
+            "device_id": "rdev_1",
+            "lease_id": "l2",
+            "lease_generation": "8",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": false
+        }
+      ]
+    },
+    {
+      "id": "no_resurrection_after_end",
+      "title": "A lease that ended never comes back",
+      "steps": [
+        {
+          "frame": {
+            "type": "register",
+            "devices": [
+              {
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "registered",
+            "devices": [
+              {
+                "id": "rdev_1",
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l1",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "7"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 1,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "7",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": true
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease_generation": "7"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l1",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "7"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 2,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "7",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": false
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease_generation": "7"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l2",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "7"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 3,
+            "device_id": "rdev_1",
+            "lease_id": "l2",
+            "lease_generation": "7",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": false
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l2",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "8"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 4,
+            "device_id": "rdev_1",
+            "lease_id": "l2",
+            "lease_generation": "8",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": true
+        }
+      ]
+    },
+    {
+      "id": "end_before_its_lease",
+      "title": "An end that overtook its lease still ends it",
+      "steps": [
+        {
+          "frame": {
+            "type": "register",
+            "devices": [
+              {
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "registered",
+            "devices": [
+              {
+                "id": "rdev_1",
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l1",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "7"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 1,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "7",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": true
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease_generation": "8"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 2,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "7",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": false
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l2",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "8"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 3,
+            "device_id": "rdev_1",
+            "lease_id": "l2",
+            "lease_generation": "8",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": false
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l3",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "9"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 4,
+            "device_id": "rdev_1",
+            "lease_id": "l3",
+            "lease_generation": "9",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": true
+        }
+      ]
+    },
+    {
+      "id": "no_new_generation_for_a_lease",
+      "title": "A lease keeps its generation: a higher one comes with a new lease ID",
+      "steps": [
+        {
+          "frame": {
+            "type": "register",
+            "devices": [
+              {
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "registered",
+            "devices": [
+              {
+                "id": "rdev_1",
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l1",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "7"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 1,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "7",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": true
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l1",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "9"
+          },
+          "open": [
+            1
+          ]
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 2,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "9",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": false
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 3,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "7",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": true
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease_generation": "7"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l1",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "9"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 4,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "9",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": false
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l2",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "8"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 5,
+            "device_id": "rdev_1",
+            "lease_id": "l2",
+            "lease_generation": "8",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": true
+        }
+      ]
+    },
+    {
+      "id": "no_other_lease_with_the_generation",
+      "title": "The same generation never names another lease, recipient or lender",
+      "steps": [
+        {
+          "frame": {
+            "type": "register",
+            "devices": [
+              {
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "registered",
+            "devices": [
+              {
+                "id": "rdev_1",
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l1",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "7"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 1,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "7",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": true
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l2",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "7"
+          },
+          "open": [
+            1
+          ]
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 2,
+            "device_id": "rdev_1",
+            "lease_id": "l2",
+            "lease_generation": "7",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": false
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l1",
+              "device_id": "rdev_1",
+              "lessee": "agent-2",
+              "until_revoked": true
+            },
+            "lease_generation": "7"
+          },
+          "open": [
+            1
+          ]
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 3,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "7",
+            "kind": "usb",
+            "recipient": "agent-2"
+          },
+          "accept": false
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l1",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "lent_by": "u-1",
+              "until_revoked": true
+            },
+            "lease_generation": "7"
+          },
+          "open": [
+            1
+          ]
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 4,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "7",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": true
+        }
+      ]
+    },
+    {
+      "id": "other_device_inside",
+      "title": "An update whose lease names another device changes neither device",
+      "steps": [
+        {
+          "frame": {
+            "type": "register",
+            "devices": [
+              {
+                "kind": "usb",
+                "serial": "s1"
+              },
+              {
+                "kind": "usb",
+                "serial": "s2"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "registered",
+            "devices": [
+              {
+                "id": "rdev_1",
+                "kind": "usb",
+                "serial": "s1"
+              },
+              {
+                "id": "rdev_2",
+                "kind": "usb",
+                "serial": "s2"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l1",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "7"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 1,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "7",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": true
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l2",
+              "device_id": "rdev_2",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "8"
+          },
+          "open": [
+            1
+          ]
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 2,
+            "device_id": "rdev_1",
+            "lease_id": "l2",
+            "lease_generation": "8",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": false
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 3,
+            "device_id": "rdev_2",
+            "lease_id": "l2",
+            "lease_generation": "8",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": false
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 4,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "7",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": true
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_2",
+            "lease": {
+              "lease_id": "l3",
+              "device_id": "rdev_2",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "7"
+          },
+          "open": [
+            1,
+            4
+          ]
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 5,
+            "device_id": "rdev_2",
+            "lease_id": "l3",
+            "lease_generation": "7",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": true
+        }
+      ]
+    },
+    {
+      "id": "removed_by_the_client",
+      "title": "A device left out of register loses its lease at once, and registering it again does not bring it back",
+      "steps": [
+        {
+          "frame": {
+            "type": "register",
+            "devices": [
+              {
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "registered",
+            "devices": [
+              {
+                "id": "rdev_1",
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l1",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "7"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 1,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "7",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": true
+        },
+        {
+          "frame": {
+            "type": "register"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 2,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "7",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": false
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l1",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "7"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "register",
+            "devices": [
+              {
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "registered"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "registered",
+            "devices": [
+              {
+                "id": "rdev_1",
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l1",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "7"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 3,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "7",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": false
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease_generation": "7"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l2",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "8"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 4,
+            "device_id": "rdev_1",
+            "lease_id": "l2",
+            "lease_generation": "8",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": true
+        }
+      ]
+    },
+    {
+      "id": "removed_by_nexus",
+      "title": "So does a device left out of registered",
+      "steps": [
+        {
+          "frame": {
+            "type": "register",
+            "devices": [
+              {
+                "kind": "usb",
+                "serial": "s1"
+              },
+              {
+                "kind": "usb",
+                "serial": "s2"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "registered",
+            "devices": [
+              {
+                "id": "rdev_1",
+                "kind": "usb",
+                "serial": "s1"
+              },
+              {
+                "id": "rdev_2",
+                "kind": "usb",
+                "serial": "s2"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l1",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "7"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_2",
+            "lease": {
+              "lease_id": "l2",
+              "device_id": "rdev_2",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "3"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 1,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "7",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": true
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 2,
+            "device_id": "rdev_2",
+            "lease_id": "l2",
+            "lease_generation": "3",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": true
+        },
+        {
+          "frame": {
+            "type": "registered",
+            "devices": [
+              {
+                "id": "rdev_2",
+                "kind": "usb",
+                "serial": "s2"
+              }
+            ]
+          },
+          "open": [
+            2
+          ]
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 3,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "7",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": false
+        },
+        {
+          "frame": {
+            "type": "registered",
+            "devices": [
+              {
+                "id": "rdev_1",
+                "kind": "usb",
+                "serial": "s1"
+              },
+              {
+                "id": "rdev_2",
+                "kind": "usb",
+                "serial": "s2"
+              }
+            ]
+          },
+          "open": [
+            2
+          ]
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l1",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "7"
+          },
+          "open": [
+            2
+          ]
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 4,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "7",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": false
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l3",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "8"
+          },
+          "open": [
+            2
+          ]
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 5,
+            "device_id": "rdev_1",
+            "lease_id": "l3",
+            "lease_generation": "8",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": true
+        }
+      ]
+    },
+    {
+      "id": "lease_seen_while_removed",
+      "title": "A lease that arrives for a removed device counts as seen and does not come back with the device",
+      "steps": [
+        {
+          "frame": {
+            "type": "register",
+            "devices": [
+              {
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "registered",
+            "devices": [
+              {
+                "id": "rdev_1",
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "register"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l1",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "7"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "register",
+            "devices": [
+              {
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "registered"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "registered",
+            "devices": [
+              {
+                "id": "rdev_1",
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l1",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "7"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 1,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "7",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": false
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l2",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "8"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 2,
+            "device_id": "rdev_1",
+            "lease_id": "l2",
+            "lease_generation": "8",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": true
+        }
+      ]
+    },
+    {
+      "id": "kept_on_register",
+      "title": "A device that stays in the full set keeps its lease and streams",
+      "steps": [
+        {
+          "frame": {
+            "type": "register",
+            "devices": [
+              {
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "registered",
+            "devices": [
+              {
+                "id": "rdev_1",
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l1",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "7"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 1,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "7",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": true
+        },
+        {
+          "frame": {
+            "type": "register",
+            "devices": [
+              {
+                "kind": "usb",
+                "serial": "s1"
+              },
+              {
+                "kind": "usb",
+                "serial": "s2"
+              }
+            ]
+          },
+          "open": [
+            1
+          ]
+        },
+        {
+          "frame": {
+            "type": "registered",
+            "devices": [
+              {
+                "id": "rdev_1",
+                "kind": "usb",
+                "serial": "s1"
+              },
+              {
+                "id": "rdev_2",
+                "kind": "usb",
+                "serial": "s2"
+              }
+            ]
+          },
+          "open": [
+            1
+          ]
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 2,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
+            "lease_generation": "7",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": true
+        }
+      ]
+    },
+    {
+      "id": "large_generation",
+      "title": "Generations are exact beyond 2^53",
+      "steps": [
+        {
+          "frame": {
+            "type": "register",
+            "devices": [
+              {
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "registered",
+            "devices": [
+              {
+                "id": "rdev_1",
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l1",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "9007199254740992"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 1,
+            "device_id": "rdev_1",
+            "lease_id": "l1",
             "lease_generation": "9007199254740993",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": false
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l2",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "9007199254740993"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 2,
+            "device_id": "rdev_1",
+            "lease_id": "l2",
+            "lease_generation": "9007199254740992",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": false
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 3,
+            "device_id": "rdev_1",
+            "lease_id": "l2",
+            "lease_generation": "9007199254740993",
+            "kind": "usb",
+            "recipient": "agent-1"
+          },
+          "accept": true
+        },
+        {
+          "frame": {
+            "type": "lease_updated",
+            "device_id": "rdev_1",
+            "lease": {
+              "lease_id": "l3",
+              "device_id": "rdev_1",
+              "lessee": "agent-1",
+              "until_revoked": true
+            },
+            "lease_generation": "18446744073709551615"
+          },
+          "open": []
+        },
+        {
+          "frame": {
+            "type": "stream_open",
+            "stream_id": 4,
+            "device_id": "rdev_1",
+            "lease_id": "l3",
+            "lease_generation": "18446744073709551615",
             "kind": "usb",
             "recipient": "agent-1"
           },
@@ -1577,6 +4114,18 @@
       "steps": [
         {
           "frame": {
+            "type": "register",
+            "devices": [
+              {
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
             "type": "registered",
             "devices": [
               {
@@ -1585,7 +4134,8 @@
                 "serial": "s1"
               }
             ]
-          }
+          },
+          "open": []
         },
         {
           "frame": {
@@ -1608,8 +4158,10 @@
               "device_id": "rdev_1",
               "lessee": "agent-1",
               "until_revoked": true
-            }
-          }
+            },
+            "lease_generation": "7"
+          },
+          "open": []
         },
         {
           "frame": {
@@ -1626,8 +4178,10 @@
         {
           "frame": {
             "type": "lease_updated",
-            "device_id": "rdev_1"
-          }
+            "device_id": "rdev_1",
+            "lease_generation": "7"
+          },
+          "open": []
         },
         {
           "frame": {
@@ -1649,6 +4203,18 @@
       "steps": [
         {
           "frame": {
+            "type": "register",
+            "devices": [
+              {
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
             "type": "registered",
             "devices": [
               {
@@ -1657,7 +4223,8 @@
                 "serial": "s1"
               }
             ]
-          }
+          },
+          "open": []
         },
         {
           "frame": {
@@ -1669,8 +4236,10 @@
               "lessee": "agent-1",
               "until_revoked": true,
               "lent_by": "u-1"
-            }
-          }
+            },
+            "lease_generation": "7"
+          },
+          "open": []
         },
         {
           "frame": {
@@ -1704,6 +4273,18 @@
       "steps": [
         {
           "frame": {
+            "type": "register",
+            "devices": [
+              {
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
             "type": "registered",
             "devices": [
               {
@@ -1712,7 +4293,8 @@
                 "serial": "s1"
               }
             ]
-          }
+          },
+          "open": []
         },
         {
           "frame": {
@@ -1724,8 +4306,10 @@
               "lessee": "u-1",
               "until_revoked": true,
               "lent_by": "u-1"
-            }
-          }
+            },
+            "lease_generation": "7"
+          },
+          "open": []
         },
         {
           "frame": {
@@ -1747,6 +4331,18 @@
       "steps": [
         {
           "frame": {
+            "type": "register",
+            "devices": [
+              {
+                "kind": "usb",
+                "serial": "s1"
+              }
+            ]
+          },
+          "open": []
+        },
+        {
+          "frame": {
             "type": "registered",
             "devices": [
               {
@@ -1755,7 +4351,8 @@
                 "serial": "s1"
               }
             ]
-          }
+          },
+          "open": []
         },
         {
           "frame": {
@@ -1766,8 +4363,10 @@
               "device_id": "rdev_1",
               "lessee": "agent-1",
               "until_revoked": true
-            }
-          }
+            },
+            "lease_generation": "7"
+          },
+          "open": []
         },
         {
           "frame": {

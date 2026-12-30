@@ -637,7 +637,8 @@ export const PeerLeaseRemoteDeviceRequestSchema: GenMessage<PeerLeaseRemoteDevic
  * Body of PATCH /v1/peer/remote-devices/{id}/lease (Ingress C -> Device A).
  * Both expected_lease_id and expected_lease_generation are required (from the
  * pre-mutation local query) and compared atomically at Node A; mismatch returns
- * 409 STALE_GENERATION with no retry against a replacement lease.
+ * 409 STALE_GENERATION with no retry against a replacement lease. A request without
+ * a duration is 400 VALIDATION and changes nothing; see "Duration".
  *
  * @generated from message workfort.nexus.v1.PeerExtendRemoteDeviceLeaseRequest
  */

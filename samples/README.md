@@ -415,8 +415,8 @@ that have no generated bindings (Scope's Android parser tests,
 | `nexus/v1/import_nexus_config_request.json` | `workfort.nexus.v1.ImportNexusConfigRequest` (`POST /v1/config/import`; replaces everything) |
 | `nexus/v1/remote_device_register.json` | `workfort.nexus.v1.RegisterRemoteDevicesFrame` (a text frame of the `GET /v1/remote-devices/connect` WebSocket, sent by the client; one busy device) |
 | `nexus/v1/remote_device_registered.json` | `workfort.nexus.v1.RemoteDevicesRegisteredFrame` (a text frame of the `GET /v1/remote-devices/connect` WebSocket, sent by Nexus) |
-| `nexus/v1/remote_device_lease_updated.json` | `workfort.nexus.v1.RemoteDeviceLeaseUpdatedFrame` (a text frame of the `GET /v1/remote-devices/connect` WebSocket, sent by Nexus; granted) |
-| `nexus/v1/remote_device_lease_ended.json` | `workfort.nexus.v1.RemoteDeviceLeaseUpdatedFrame` (a text frame of the `GET /v1/remote-devices/connect` WebSocket, sent by Nexus; ended, no `lease`) |
+| `nexus/v1/remote_device_lease_updated.json` | `workfort.nexus.v1.RemoteDeviceLeaseUpdatedFrame` (a text frame of the `GET /v1/remote-devices/connect` WebSocket, sent by Nexus; granted, with the generation of the lease) |
+| `nexus/v1/remote_device_lease_ended.json` | `workfort.nexus.v1.RemoteDeviceLeaseUpdatedFrame` (a text frame of the `GET /v1/remote-devices/connect` WebSocket, sent by Nexus; ended, no `lease` but the generation of the one that ended) |
 | `nexus/v1/remote_device_stream_open.json` | `workfort.nexus.v1.RemoteDeviceStreamOpenFrame` (a text frame of the `GET /v1/remote-devices/connect` WebSocket, sent by Nexus; bound to its lease and verified recipient) |
 | `nexus/v1/remote_device_stream_ready.json` | `workfort.nexus.v1.RemoteDeviceStreamReadyFrame` (a text frame of the `GET /v1/remote-devices/connect` WebSocket, sent by the client) |
 | `nexus/v1/remote_device_stream_close.json` | `workfort.nexus.v1.RemoteDeviceStreamCloseFrame` (a text frame of the `GET /v1/remote-devices/connect` WebSocket, sent by either side) |

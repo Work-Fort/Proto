@@ -297,7 +297,7 @@ func (x *RegisteredRemoteDevice) GetLocalId() string {
 }
 
 // RemoteDeviceLeaseUpdatedFrame says that a device's lease was granted or
-// changed, or that it ended.
+// changed, or that it ended. The client takes it by the rules at "Lease fence" above.
 type RemoteDeviceLeaseUpdatedFrame struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Frame discriminator, always "lease_updated".
@@ -305,9 +305,16 @@ type RemoteDeviceLeaseUpdatedFrame struct {
 	DeviceId string `protobuf:"bytes,2,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
 	// Absent when the lease ended. Nexus's hand-written frame has null there; the
 	// wire helpers leave the key out. A reader must take both as ended.
-	Lease         *RemoteDeviceLease `protobuf:"bytes,3,opt,name=lease,proto3" json:"lease,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// Otherwise its device_id is the device_id above.
+	Lease *RemoteDeviceLease `protobuf:"bytes,3,opt,name=lease,proto3" json:"lease,omitempty"`
+	// Generation of the lease; without a lease, of the one that ended. From Nexus's own
+	// record. Strictly increasing over the leases of a device; a lease keeps its own
+	// when its duration changes. Never 0; absent only from an older Nexus. A JSON string
+	// in ProtoJSON ("7"). It is only here and not in RemoteDeviceLease, so the public
+	// REST API doesn't show it.
+	LeaseGeneration uint64 `protobuf:"varint,4,opt,name=lease_generation,json=leaseGeneration,proto3" json:"lease_generation,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *RemoteDeviceLeaseUpdatedFrame) Reset() {
@@ -361,6 +368,13 @@ func (x *RemoteDeviceLeaseUpdatedFrame) GetLease() *RemoteDeviceLease {
 	return nil
 }
 
+func (x *RemoteDeviceLeaseUpdatedFrame) GetLeaseGeneration() uint64 {
+	if x != nil {
+		return x.LeaseGeneration
+	}
+	return 0
+}
+
 // RemoteDeviceStreamOpenFrame says that a connection arrived at the device's
 // lease endpoint. The client checks the binding, see "Stream binding" above, and
 // answers "stream_ready" or "stream_close".
@@ -372,16 +386,17 @@ type RemoteDeviceStreamOpenFrame struct {
 	DeviceId string `protobuf:"bytes,3,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
 	// The lease that the stream belongs to, as in RemoteDeviceLease.lease_id.
 	LeaseId string `protobuf:"bytes,4,opt,name=lease_id,json=leaseId,proto3" json:"lease_id,omitempty"`
-	// Never 0. Strictly increasing over the leases of a device while it stays
-	// registered. A JSON string in ProtoJSON ("7").
+	// Generation of that lease, as in RemoteDeviceLeaseUpdatedFrame.lease_generation.
+	// Never 0. A JSON string in ProtoJSON ("7").
 	LeaseGeneration uint64 `protobuf:"varint,5,opt,name=lease_generation,json=leaseGeneration,proto3" json:"lease_generation,omitempty"`
 	// Kind of the device, as registered.
 	Kind string `protobuf:"bytes,6,opt,name=kind,proto3" json:"kind,omitempty"`
 	// Verified target recipient: the principal that the leased VM or job runs as, from
 	// Nexus's own record of the target. On an owner-lend it is who the device is lent
 	// to, NEVER the lender, so Nexus must not take it from the caller of the lease
-	// request. It is NEVER something that the guest asserted. Equal to
-	// RemoteDeviceLease.lessee.
+	// request. It is NEVER something that the guest asserted. When Nexus can't resolve
+	// it, there is no lease: Nexus never puts another owner or the caller in its place.
+	// Equal to RemoteDeviceLease.lessee.
 	Recipient     string `protobuf:"bytes,7,opt,name=recipient,proto3" json:"recipient,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -673,11 +688,12 @@ const file_workfort_nexus_v1_remote_device_tunnel_proto_rawDesc = "" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04kind\x18\x02 \x01(\tR\x04kind\x12\x16\n" +
 	"\x06serial\x18\x03 \x01(\tR\x06serial\x12\x19\n" +
-	"\blocal_id\x18\x04 \x01(\tR\alocalId\"\x8c\x01\n" +
+	"\blocal_id\x18\x04 \x01(\tR\alocalId\"\xb7\x01\n" +
 	"\x1dRemoteDeviceLeaseUpdatedFrame\x12\x12\n" +
 	"\x04type\x18\x01 \x01(\tR\x04type\x12\x1b\n" +
 	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\x12:\n" +
-	"\x05lease\x18\x03 \x01(\v2$.workfort.nexus.v1.RemoteDeviceLeaseR\x05lease\"\xe3\x01\n" +
+	"\x05lease\x18\x03 \x01(\v2$.workfort.nexus.v1.RemoteDeviceLeaseR\x05lease\x12)\n" +
+	"\x10lease_generation\x18\x04 \x01(\x04R\x0fleaseGeneration\"\xe3\x01\n" +
 	"\x1bRemoteDeviceStreamOpenFrame\x12\x12\n" +
 	"\x04type\x18\x01 \x01(\tR\x04type\x12\x1b\n" +
 	"\tstream_id\x18\x02 \x01(\rR\bstreamId\x12\x1b\n" +

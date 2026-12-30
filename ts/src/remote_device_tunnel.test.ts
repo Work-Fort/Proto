@@ -36,7 +36,9 @@ describe("remote device tunnel frames", () => {
     const granted = read(RemoteDeviceLeaseUpdatedFrameSchema, "remote_device_lease_updated.json");
     expect(granted.lease?.lentBy).toBe("u-1");
     expect(granted.lease?.lastStreamClose?.reason).toBe("busy");
-    expect(read(RemoteDeviceLeaseUpdatedFrameSchema, "remote_device_lease_ended.json").lease).toBeUndefined();
+    expect(granted.leaseGeneration).toBe(7n);
+    const ended = read(RemoteDeviceLeaseUpdatedFrameSchema, "remote_device_lease_ended.json");
+    expect([ended.lease, ended.leaseGeneration]).toEqual([undefined, 7n]);
   });
 
   it("reads Nexus's null lease as ended", () => {
