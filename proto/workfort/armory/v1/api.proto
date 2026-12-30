@@ -32,6 +32,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armory
 // Admins:
 //   GET  /api/v1/admin/submissions?status=&page=&limit=  -> ListAdminSubmissionsResponse
 //   GET  /api/v1/admin/submissions/{id}            -> GetAdminSubmissionResponse
+//   GET  /api/v1/admin/verifications/regressions?shell_version=&page=&limit=
+//                             ListCandidateRegressionsRequest -> ListCandidateRegressionsResponse
 //   POST /api/v1/admin/submissions/{id}/approve    ApproveSubmissionRequest -> SubmissionResponse
 //   POST /api/v1/admin/submissions/{id}/reject     RejectSubmissionRequest -> SubmissionResponse
 //   POST /api/v1/admin/apps/{id}/delist            DelistAppRequest
@@ -45,6 +47,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armory
 //   GET  /api/v1/admin/audit-log?page=&limit=      -> ListAuditLogResponse
 //
 // The DELETE routes take no body.
+//
+// The results of verifications, for the owner of a submission and admins, are in
+// verification.proto.
 //
 // Errors are a workfort.common.v1.Problem (application/problem+json). "code" is
 // an open lowercase value for programs, such as "stale_revision", and is absent
@@ -137,7 +142,8 @@ message HealthResponse {
 // stays live until the submission is approved.
 message CreateSubmissionRequest {
   // The app as it should appear in catalog.json. Leave icon_url unset: Armory
-  // sets it from icon_sha256.
+  // sets it from icon_sha256. Leave verification unset too: Armory refuses a
+  // manifest that has it, whatever its value (422 "invalid_manifest").
   CatalogApp app = 1;
   // SHA-256 of an icon uploaded to Armory, as 64 lowercase hex characters.
   // Absent means the generic icon.
@@ -231,6 +237,77 @@ message Submission {
   // The icon in that revision, as in CreateSubmissionRequest. An edit has to
   // send it again to keep the icon.
   optional string icon_sha256 = 11 [json_name = "icon_sha256"];
+  // The latest result of the current revision for each platform manifest and
+  // shell_channel, sorted by the bytes of platform, then of platform_manifest_digest,
+  // then of shell_channel. Never one of an older revision. Only for those who may
+  // read the results ("Who may read" in verification.proto), in every response:
+  // someone who submitted an app and no longer owns it gets none. Empty says that
+  // nothing is known, never that it passed.
+  repeated VerificationSummary verifications = 12;
+}
+
+// VerificationSummary is a stored result in short. It is private, like the report
+// that it comes from.
+message VerificationSummary {
+  // VerificationRecord.id.
+  string id = 1;
+  // The only revision that it counts for.
+  uint32 revision = 2;
+  // As VerificationRecord.outcome: only exactly "passed" is a pass.
+  string outcome = 3;
+  // As VerificationRecord.shell_channel.
+  string shell_channel = 4 [json_name = "shell_channel"];
+  // Versions are labels. The digests say what really ran.
+  string shell_version = 5 [json_name = "shell_version"];
+  string shell_digest = 6 [json_name = "shell_digest"];
+  string suite_version = 7 [json_name = "suite_version"];
+  string suite_digest = 8 [json_name = "suite_digest"];
+  // The platform that ran, such as "linux/amd64". Nothing is said about others.
+  string platform = 9;
+  // Digest of the image manifest of that platform.
+  string platform_manifest_digest = 10 [json_name = "platform_manifest_digest"];
+  // The checks in the report's missing coverage, unique and sorted by their bytes.
+  // Show them with the outcome, also if it passed.
+  repeated string missing_coverage_checks = 11 [json_name = "missing_coverage_checks"];
+  // Findings that fail a case.
+  uint32 repeatable_failure_count = 12 [json_name = "repeatable_failure_count"];
+  // Version warnings and component diagnostics. Visual suggestions don't count.
+  uint32 warning_count = 13 [json_name = "warning_count"];
+  // When it was stored.
+  string created_at = 14 [json_name = "created_at"];
+}
+
+// VerificationComparison compares a result in a candidate shell with the one in the
+// shell that customers have, on one platform. It is advice for admins about the
+// candidate shell: it never delists an app, stops an approval or changes
+// catalog.json.
+//
+// The baseline is the latest of the stable records with the same
+//
+//   - submission revision, and so the same manifest and image,
+//   - platform and platform manifest digest,
+//   - suite digest, and
+//   - journeys digest and fixtures digest, each equal or absent in both.
+//
+// If there is none, nothing was compared. A record that differs in any of these is
+// never used instead.
+message VerificationComparison {
+  // The latest candidate record of the revision for this platform manifest.
+  VerificationSummary candidate = 1;
+  // Absent exactly if result is "not_compared".
+  optional VerificationSummary baseline = 2;
+  // An open value: only exactly "unchanged" is a clean result.
+  //
+  //   "passed_to_failed"        the baseline passed and the candidate failed.
+  //   "passed_to_inconclusive"  the baseline passed, and the candidate neither passed
+  //                             nor failed.
+  //   "unchanged"               both passed.
+  //   "baseline_not_passed"     the baseline didn't pass, so a regression can't be
+  //                             seen, whatever the candidate did.
+  //   "not_compared"            there is no baseline.
+  //
+  // The first two are regressions.
+  string result = 3;
 }
 
 // SubmissionResponse is one submission, as read or after a change.
@@ -285,6 +362,18 @@ message UploadIconResponse {
 message ReviewWarning {
   // Open lowercase value, such as "registry_owner_mismatch": the owner in the
   // image's registry path is not the submitter's login.
+  //
+  // About verifications, all for the latest revision, with one warning for each
+  // platform that it applies to:
+  //
+  //   "verification_missing"       a platform in container.platforms has no stable
+  //                                result. One for another platform doesn't count.
+  //   "verification_failed"        the latest stable result failed.
+  //   "verification_inconclusive"  the latest stable result neither passed nor failed.
+  //   "candidate_regression"       a comparison is a regression. A platform that
+  //                                wasn't compared has no such warning, which doesn't
+  //                                mean that it is fine: see
+  //                                AdminSubmissionReview.verification_comparisons.
   string code = 1;
   // Readable explanation.
   string message = 2;
@@ -299,6 +388,52 @@ message AdminSubmissionReview {
   CatalogApp published_app = 2 [json_name = "published_app"];
   // About the latest revision.
   repeated ReviewWarning warnings = 3;
+  // One for each platform manifest of the current revision that was tested in a
+  // candidate shell, in the order of submission.verifications. A platform without one
+  // wasn't tested there. The results themselves are in submission.verifications.
+  repeated VerificationComparison verification_comparisons = 4 [json_name = "verification_comparisons"];
+}
+
+// ListCandidateRegressionsRequest asks which published apps got worse in a candidate
+// shell. Only for admins. All fields are in the query.
+message ListCandidateRegressionsRequest {
+  // Only candidate records of this shell version count, also for which of them is the
+  // latest. Absent means any version.
+  optional string shell_version = 1 [json_name = "shell_version"];
+  // From 1. Absent means 1.
+  optional uint32 page = 2;
+  // Most items on a page. Absent means the server's default.
+  optional uint32 limit = 3;
+}
+
+// CandidateRegression is a published app that got worse on one platform.
+message CandidateRegression {
+  // CatalogApp.id.
+  string app_id = 1 [json_name = "app_id"];
+  // The submission and revision that are published (apps.published_revision_id), never
+  // a later one.
+  string submission_id = 2 [json_name = "submission_id"];
+  uint32 revision = 3;
+  // Its result is "passed_to_failed" or "passed_to_inconclusive".
+  VerificationComparison comparison = 4;
+}
+
+// ListCandidateRegressionsResponse is one page of
+// GET /api/v1/admin/verifications/regressions: a row for each app and platform
+// manifest, by the candidate record, latest first. An app that isn't in it is not
+// shown to work: it may not have been tested or compared.
+message ListCandidateRegressionsResponse {
+  repeated CandidateRegression items = 1;
+  // Regressions on all pages.
+  uint32 total = 2;
+  // This page, from 1.
+  uint32 page = 3;
+  // Most items on a page, as applied by the server.
+  uint32 limit = 4;
+  // How many platform manifests of published apps have a candidate record that
+  // counts here, but no baseline to compare it with. Show it with the list, also if the
+  // list is empty.
+  uint32 not_compared = 5 [json_name = "not_compared"];
 }
 
 // ListAdminSubmissionsResponse is one page of GET /api/v1/admin/submissions.

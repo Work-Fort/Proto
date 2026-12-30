@@ -115,8 +115,17 @@ type CatalogApp struct {
 	// Lowest Scope version the app works with.
 	MinScopeVersion *string `protobuf:"bytes,14,opt,name=min_scope_version,proto3,oneof" json:"min_scope_version,omitempty"`
 	// Slash commands the app provides, as a preview only. Scope shows at most 16.
-	Commands      []*CatalogCommand `protobuf:"bytes,15,rep,name=commands,proto3" json:"commands,omitempty"`
-	Container     *CatalogContainer `protobuf:"bytes,16,opt,name=container,proto3" json:"container,omitempty"`
+	Commands  []*CatalogCommand `protobuf:"bytes,15,rep,name=commands,proto3" json:"commands,omitempty"`
+	Container *CatalogContainer `protobuf:"bytes,16,opt,name=container,proto3" json:"container,omitempty"`
+	// How the published revision did in tests with the Scope that customers have. Only
+	// Armory writes it, in catalog.json and the public API. Absent means that nothing is
+	// known, which is no pass.
+	//
+	// It is no part of the app's manifest. Armory refuses a manifest that has the key
+	// "verification", whatever its value (422 "invalid_manifest"), and never adds it to
+	// a manifest that it stores, so it is in no manifest digest. It is also absent in
+	// Submission.app and AdminSubmissionReview.published_app.
+	Verification  *CatalogVerificationCompatibility `protobuf:"bytes,17,opt,name=verification,proto3,oneof" json:"verification,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -263,6 +272,249 @@ func (x *CatalogApp) GetContainer() *CatalogContainer {
 	return nil
 }
 
+func (x *CatalogApp) GetVerification() *CatalogVerificationCompatibility {
+	if x != nil {
+		return x.Verification
+	}
+	return nil
+}
+
+// CatalogVerificationCompatibility is what tests of an app's published revision found.
+// It is information for people. It is no promise that the app is safe, and it changes
+// neither what Scope trusts nor what it installs.
+//
+// Armory derives it from the verification records:
+//
+//   - Only records of the exact published revision count, joined by
+//     verification_records.submission_revision_id = apps.published_revision_id. Never
+//     join by the latest submission, the revision number or the version.
+//   - Only records of the channel "stable" count. A candidate shell never changes the
+//     catalog.
+//   - Every platform manifest has an entry of its own, from its latest record ("Order"
+//     in verification.proto), if that record can be published. A later run on another
+//     platform never replaces it.
+//   - It has only the fields below, in the forms given there: no text from the report,
+//     no ID, no storage key and no evidence. A record whose platform, shell_version or
+//     suite_version doesn't have its form gives no entry, and an older record never
+//     takes its place.
+//   - A semantic version is one that SemVer 2.0.0 allows, without a "v" in front. So
+//     "01.2.3" and "1.2.3-a..b" are none.
+//
+// catalog_meta.version, which the ETag of catalog.json comes from, and
+// catalog_meta.updated_at change in the same transaction as the record, and only if
+// this message changes for an app that is published. A candidate record, a record of
+// another revision and an identical retry change neither. The first release that
+// writes this message must also change the ETag.
+type CatalogVerificationCompatibility struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Sorted by the bytes of platform, then by the latest record first. Never empty:
+	// without an entry the whole message is absent. A platform of the app that has no
+	// entry has no publishable result: its coverage is unknown. That doesn't say that it
+	// wasn't tested.
+	Platforms     []*CatalogPlatformVerification `protobuf:"bytes,1,rep,name=platforms,proto3" json:"platforms,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CatalogVerificationCompatibility) Reset() {
+	*x = CatalogVerificationCompatibility{}
+	mi := &file_workfort_armory_v1_catalog_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CatalogVerificationCompatibility) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CatalogVerificationCompatibility) ProtoMessage() {}
+
+func (x *CatalogVerificationCompatibility) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_catalog_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CatalogVerificationCompatibility.ProtoReflect.Descriptor instead.
+func (*CatalogVerificationCompatibility) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_catalog_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *CatalogVerificationCompatibility) GetPlatforms() []*CatalogPlatformVerification {
+	if x != nil {
+		return x.Platforms
+	}
+	return nil
+}
+
+// CatalogPlatformVerification is the latest result on one platform.
+type CatalogPlatformVerification struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Such as "linux/amd64": ^[a-z0-9]+/[a-z0-9_]+(/[a-z0-9.]+)?$. The result says
+	// nothing about other platforms.
+	Platform string `protobuf:"bytes,1,opt,name=platform,proto3" json:"platform,omitempty"`
+	// "passed", "failed" or "inconclusive". An open value: only exactly "passed" is a
+	// pass, and only together with missing_coverage.
+	Outcome string `protobuf:"bytes,2,opt,name=outcome,proto3" json:"outcome,omitempty"`
+	// Scope version it was tested in, a semantic version such as "0.131.0".
+	ShellVersion string `protobuf:"bytes,3,opt,name=shell_version,proto3" json:"shell_version,omitempty"`
+	// Version of the test suite, a semantic version such as "1.0.0".
+	SuiteVersion string `protobuf:"bytes,4,opt,name=suite_version,proto3" json:"suite_version,omitempty"`
+	// The shared packages that the page really loaded: one entry for each name and
+	// version, sorted by the bytes of the name and then of the version. Only packages
+	// that the trusted suite lists, and only versions that are semantic versions.
+	SharedPackages []*CatalogVerifiedPackage `protobuf:"bytes,5,rep,name=shared_packages,proto3" json:"shared_packages,omitempty"`
+	// What wasn't tested: codes, unique and sorted by their bytes. "source", "journeys"
+	// or a check that schema_version 1 of the suite demands, such as "deep_link". Any
+	// other check in the report is written as "other", so that a gap is never hidden.
+	// Show it with the outcome.
+	MissingCoverage []string `protobuf:"bytes,6,rep,name=missing_coverage,proto3" json:"missing_coverage,omitempty"`
+	// When Armory stored the result: VerificationRecord.created_at.
+	VerifiedAt    string `protobuf:"bytes,7,opt,name=verified_at,proto3" json:"verified_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CatalogPlatformVerification) Reset() {
+	*x = CatalogPlatformVerification{}
+	mi := &file_workfort_armory_v1_catalog_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CatalogPlatformVerification) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CatalogPlatformVerification) ProtoMessage() {}
+
+func (x *CatalogPlatformVerification) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_catalog_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CatalogPlatformVerification.ProtoReflect.Descriptor instead.
+func (*CatalogPlatformVerification) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_catalog_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *CatalogPlatformVerification) GetPlatform() string {
+	if x != nil {
+		return x.Platform
+	}
+	return ""
+}
+
+func (x *CatalogPlatformVerification) GetOutcome() string {
+	if x != nil {
+		return x.Outcome
+	}
+	return ""
+}
+
+func (x *CatalogPlatformVerification) GetShellVersion() string {
+	if x != nil {
+		return x.ShellVersion
+	}
+	return ""
+}
+
+func (x *CatalogPlatformVerification) GetSuiteVersion() string {
+	if x != nil {
+		return x.SuiteVersion
+	}
+	return ""
+}
+
+func (x *CatalogPlatformVerification) GetSharedPackages() []*CatalogVerifiedPackage {
+	if x != nil {
+		return x.SharedPackages
+	}
+	return nil
+}
+
+func (x *CatalogPlatformVerification) GetMissingCoverage() []string {
+	if x != nil {
+		return x.MissingCoverage
+	}
+	return nil
+}
+
+func (x *CatalogPlatformVerification) GetVerifiedAt() string {
+	if x != nil {
+		return x.VerifiedAt
+	}
+	return ""
+}
+
+// CatalogVerifiedPackage is a shared package that was loaded in the test.
+type CatalogVerifiedPackage struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Such as "@voidable/ui".
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// The exact version, such as "0.72.2".
+	LoadedVersion string `protobuf:"bytes,2,opt,name=loaded_version,proto3" json:"loaded_version,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CatalogVerifiedPackage) Reset() {
+	*x = CatalogVerifiedPackage{}
+	mi := &file_workfort_armory_v1_catalog_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CatalogVerifiedPackage) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CatalogVerifiedPackage) ProtoMessage() {}
+
+func (x *CatalogVerifiedPackage) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_catalog_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CatalogVerifiedPackage.ProtoReflect.Descriptor instead.
+func (*CatalogVerifiedPackage) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_catalog_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *CatalogVerifiedPackage) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *CatalogVerifiedPackage) GetLoadedVersion() string {
+	if x != nil {
+		return x.LoadedVersion
+	}
+	return ""
+}
+
 // CatalogAuthor is who publishes an app.
 type CatalogAuthor struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -274,7 +526,7 @@ type CatalogAuthor struct {
 
 func (x *CatalogAuthor) Reset() {
 	*x = CatalogAuthor{}
-	mi := &file_workfort_armory_v1_catalog_proto_msgTypes[2]
+	mi := &file_workfort_armory_v1_catalog_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -286,7 +538,7 @@ func (x *CatalogAuthor) String() string {
 func (*CatalogAuthor) ProtoMessage() {}
 
 func (x *CatalogAuthor) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_catalog_proto_msgTypes[2]
+	mi := &file_workfort_armory_v1_catalog_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -299,7 +551,7 @@ func (x *CatalogAuthor) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CatalogAuthor.ProtoReflect.Descriptor instead.
 func (*CatalogAuthor) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_catalog_proto_rawDescGZIP(), []int{2}
+	return file_workfort_armory_v1_catalog_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *CatalogAuthor) GetName() string {
@@ -332,7 +584,7 @@ type CatalogCommand struct {
 
 func (x *CatalogCommand) Reset() {
 	*x = CatalogCommand{}
-	mi := &file_workfort_armory_v1_catalog_proto_msgTypes[3]
+	mi := &file_workfort_armory_v1_catalog_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -344,7 +596,7 @@ func (x *CatalogCommand) String() string {
 func (*CatalogCommand) ProtoMessage() {}
 
 func (x *CatalogCommand) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_catalog_proto_msgTypes[3]
+	mi := &file_workfort_armory_v1_catalog_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -357,7 +609,7 @@ func (x *CatalogCommand) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CatalogCommand.ProtoReflect.Descriptor instead.
 func (*CatalogCommand) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_catalog_proto_rawDescGZIP(), []int{3}
+	return file_workfort_armory_v1_catalog_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *CatalogCommand) GetName() string {
@@ -401,7 +653,7 @@ type CatalogContainer struct {
 
 func (x *CatalogContainer) Reset() {
 	*x = CatalogContainer{}
-	mi := &file_workfort_armory_v1_catalog_proto_msgTypes[4]
+	mi := &file_workfort_armory_v1_catalog_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -413,7 +665,7 @@ func (x *CatalogContainer) String() string {
 func (*CatalogContainer) ProtoMessage() {}
 
 func (x *CatalogContainer) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_catalog_proto_msgTypes[4]
+	mi := &file_workfort_armory_v1_catalog_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -426,7 +678,7 @@ func (x *CatalogContainer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CatalogContainer.ProtoReflect.Descriptor instead.
 func (*CatalogContainer) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_catalog_proto_rawDescGZIP(), []int{4}
+	return file_workfort_armory_v1_catalog_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *CatalogContainer) GetImage() string {
@@ -493,7 +745,7 @@ type CatalogVolume struct {
 
 func (x *CatalogVolume) Reset() {
 	*x = CatalogVolume{}
-	mi := &file_workfort_armory_v1_catalog_proto_msgTypes[5]
+	mi := &file_workfort_armory_v1_catalog_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -505,7 +757,7 @@ func (x *CatalogVolume) String() string {
 func (*CatalogVolume) ProtoMessage() {}
 
 func (x *CatalogVolume) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_catalog_proto_msgTypes[5]
+	mi := &file_workfort_armory_v1_catalog_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -518,7 +770,7 @@ func (x *CatalogVolume) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CatalogVolume.ProtoReflect.Descriptor instead.
 func (*CatalogVolume) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_catalog_proto_rawDescGZIP(), []int{5}
+	return file_workfort_armory_v1_catalog_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *CatalogVolume) GetName() string {
@@ -584,7 +836,7 @@ type CatalogEnvVar struct {
 
 func (x *CatalogEnvVar) Reset() {
 	*x = CatalogEnvVar{}
-	mi := &file_workfort_armory_v1_catalog_proto_msgTypes[6]
+	mi := &file_workfort_armory_v1_catalog_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -596,7 +848,7 @@ func (x *CatalogEnvVar) String() string {
 func (*CatalogEnvVar) ProtoMessage() {}
 
 func (x *CatalogEnvVar) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_catalog_proto_msgTypes[6]
+	mi := &file_workfort_armory_v1_catalog_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -609,7 +861,7 @@ func (x *CatalogEnvVar) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CatalogEnvVar.ProtoReflect.Descriptor instead.
 func (*CatalogEnvVar) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_catalog_proto_rawDescGZIP(), []int{6}
+	return file_workfort_armory_v1_catalog_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *CatalogEnvVar) GetName() string {
@@ -664,7 +916,7 @@ const file_workfort_armory_v1_catalog_proto_rawDesc = "" +
 	"\n" +
 	"updated_at\x18\x02 \x01(\tR\n" +
 	"updated_at\x122\n" +
-	"\x04apps\x18\x03 \x03(\v2\x1e.workfort.armory.v1.CatalogAppR\x04apps\"\xa7\x05\n" +
+	"\x04apps\x18\x03 \x03(\v2\x1e.workfort.armory.v1.CatalogAppR\x04apps\"\x97\x06\n" +
 	"\n" +
 	"CatalogApp\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
@@ -683,12 +935,27 @@ const file_workfort_armory_v1_catalog_proto_rawDesc = "" +
 	"\x0fmin_voidable_ui\x18\r \x01(\tH\x03R\x0fmin_voidable_ui\x88\x01\x01\x121\n" +
 	"\x11min_scope_version\x18\x0e \x01(\tH\x04R\x11min_scope_version\x88\x01\x01\x12>\n" +
 	"\bcommands\x18\x0f \x03(\v2\".workfort.armory.v1.CatalogCommandR\bcommands\x12B\n" +
-	"\tcontainer\x18\x10 \x01(\v2$.workfort.armory.v1.CatalogContainerR\tcontainerB\v\n" +
+	"\tcontainer\x18\x10 \x01(\v2$.workfort.armory.v1.CatalogContainerR\tcontainer\x12]\n" +
+	"\fverification\x18\x11 \x01(\v24.workfort.armory.v1.CatalogVerificationCompatibilityH\x05R\fverification\x88\x01\x01B\v\n" +
 	"\t_repo_urlB\v\n" +
 	"\t_docs_urlB\v\n" +
 	"\t_icon_urlB\x12\n" +
 	"\x10_min_voidable_uiB\x14\n" +
-	"\x12_min_scope_version\"B\n" +
+	"\x12_min_scope_versionB\x0f\n" +
+	"\r_verification\"q\n" +
+	" CatalogVerificationCompatibility\x12M\n" +
+	"\tplatforms\x18\x01 \x03(\v2/.workfort.armory.v1.CatalogPlatformVerificationR\tplatforms\"\xc3\x02\n" +
+	"\x1bCatalogPlatformVerification\x12\x1a\n" +
+	"\bplatform\x18\x01 \x01(\tR\bplatform\x12\x18\n" +
+	"\aoutcome\x18\x02 \x01(\tR\aoutcome\x12$\n" +
+	"\rshell_version\x18\x03 \x01(\tR\rshell_version\x12$\n" +
+	"\rsuite_version\x18\x04 \x01(\tR\rsuite_version\x12T\n" +
+	"\x0fshared_packages\x18\x05 \x03(\v2*.workfort.armory.v1.CatalogVerifiedPackageR\x0fshared_packages\x12*\n" +
+	"\x10missing_coverage\x18\x06 \x03(\tR\x10missing_coverage\x12 \n" +
+	"\vverified_at\x18\a \x01(\tR\vverified_at\"T\n" +
+	"\x16CatalogVerifiedPackage\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12&\n" +
+	"\x0eloaded_version\x18\x02 \x01(\tR\x0eloaded_version\"B\n" +
 	"\rCatalogAuthor\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x15\n" +
 	"\x03url\x18\x02 \x01(\tH\x00R\x03url\x88\x01\x01B\x06\n" +
@@ -742,28 +1009,34 @@ func file_workfort_armory_v1_catalog_proto_rawDescGZIP() []byte {
 	return file_workfort_armory_v1_catalog_proto_rawDescData
 }
 
-var file_workfort_armory_v1_catalog_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_workfort_armory_v1_catalog_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_workfort_armory_v1_catalog_proto_goTypes = []any{
-	(*Catalog)(nil),          // 0: workfort.armory.v1.Catalog
-	(*CatalogApp)(nil),       // 1: workfort.armory.v1.CatalogApp
-	(*CatalogAuthor)(nil),    // 2: workfort.armory.v1.CatalogAuthor
-	(*CatalogCommand)(nil),   // 3: workfort.armory.v1.CatalogCommand
-	(*CatalogContainer)(nil), // 4: workfort.armory.v1.CatalogContainer
-	(*CatalogVolume)(nil),    // 5: workfort.armory.v1.CatalogVolume
-	(*CatalogEnvVar)(nil),    // 6: workfort.armory.v1.CatalogEnvVar
+	(*Catalog)(nil),                          // 0: workfort.armory.v1.Catalog
+	(*CatalogApp)(nil),                       // 1: workfort.armory.v1.CatalogApp
+	(*CatalogVerificationCompatibility)(nil), // 2: workfort.armory.v1.CatalogVerificationCompatibility
+	(*CatalogPlatformVerification)(nil),      // 3: workfort.armory.v1.CatalogPlatformVerification
+	(*CatalogVerifiedPackage)(nil),           // 4: workfort.armory.v1.CatalogVerifiedPackage
+	(*CatalogAuthor)(nil),                    // 5: workfort.armory.v1.CatalogAuthor
+	(*CatalogCommand)(nil),                   // 6: workfort.armory.v1.CatalogCommand
+	(*CatalogContainer)(nil),                 // 7: workfort.armory.v1.CatalogContainer
+	(*CatalogVolume)(nil),                    // 8: workfort.armory.v1.CatalogVolume
+	(*CatalogEnvVar)(nil),                    // 9: workfort.armory.v1.CatalogEnvVar
 }
 var file_workfort_armory_v1_catalog_proto_depIdxs = []int32{
 	1, // 0: workfort.armory.v1.Catalog.apps:type_name -> workfort.armory.v1.CatalogApp
-	2, // 1: workfort.armory.v1.CatalogApp.author:type_name -> workfort.armory.v1.CatalogAuthor
-	3, // 2: workfort.armory.v1.CatalogApp.commands:type_name -> workfort.armory.v1.CatalogCommand
-	4, // 3: workfort.armory.v1.CatalogApp.container:type_name -> workfort.armory.v1.CatalogContainer
-	5, // 4: workfort.armory.v1.CatalogContainer.volumes:type_name -> workfort.armory.v1.CatalogVolume
-	6, // 5: workfort.armory.v1.CatalogContainer.env:type_name -> workfort.armory.v1.CatalogEnvVar
-	6, // [6:6] is the sub-list for method output_type
-	6, // [6:6] is the sub-list for method input_type
-	6, // [6:6] is the sub-list for extension type_name
-	6, // [6:6] is the sub-list for extension extendee
-	0, // [0:6] is the sub-list for field type_name
+	5, // 1: workfort.armory.v1.CatalogApp.author:type_name -> workfort.armory.v1.CatalogAuthor
+	6, // 2: workfort.armory.v1.CatalogApp.commands:type_name -> workfort.armory.v1.CatalogCommand
+	7, // 3: workfort.armory.v1.CatalogApp.container:type_name -> workfort.armory.v1.CatalogContainer
+	2, // 4: workfort.armory.v1.CatalogApp.verification:type_name -> workfort.armory.v1.CatalogVerificationCompatibility
+	3, // 5: workfort.armory.v1.CatalogVerificationCompatibility.platforms:type_name -> workfort.armory.v1.CatalogPlatformVerification
+	4, // 6: workfort.armory.v1.CatalogPlatformVerification.shared_packages:type_name -> workfort.armory.v1.CatalogVerifiedPackage
+	8, // 7: workfort.armory.v1.CatalogContainer.volumes:type_name -> workfort.armory.v1.CatalogVolume
+	9, // 8: workfort.armory.v1.CatalogContainer.env:type_name -> workfort.armory.v1.CatalogEnvVar
+	9, // [9:9] is the sub-list for method output_type
+	9, // [9:9] is the sub-list for method input_type
+	9, // [9:9] is the sub-list for extension type_name
+	9, // [9:9] is the sub-list for extension extendee
+	0, // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_workfort_armory_v1_catalog_proto_init() }
@@ -772,17 +1045,17 @@ func file_workfort_armory_v1_catalog_proto_init() {
 		return
 	}
 	file_workfort_armory_v1_catalog_proto_msgTypes[1].OneofWrappers = []any{}
-	file_workfort_armory_v1_catalog_proto_msgTypes[2].OneofWrappers = []any{}
-	file_workfort_armory_v1_catalog_proto_msgTypes[3].OneofWrappers = []any{}
 	file_workfort_armory_v1_catalog_proto_msgTypes[5].OneofWrappers = []any{}
 	file_workfort_armory_v1_catalog_proto_msgTypes[6].OneofWrappers = []any{}
+	file_workfort_armory_v1_catalog_proto_msgTypes[8].OneofWrappers = []any{}
+	file_workfort_armory_v1_catalog_proto_msgTypes[9].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_armory_v1_catalog_proto_rawDesc), len(file_workfort_armory_v1_catalog_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   7,
+			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

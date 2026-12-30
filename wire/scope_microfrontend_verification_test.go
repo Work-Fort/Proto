@@ -633,7 +633,8 @@ func TestVerificationIngest(t *testing.T) {
 	}
 }
 
-// A publisher has no field to state a result in.
+// A publisher has no field to state a result in. CatalogApp.verification is only for
+// Armory to write, and a manifest that has it is refused (TestArmoryManifestInput).
 func TestPublishersCannotStateVerification(t *testing.T) {
 	seen := map[protoreflect.FullName]bool{}
 	var walk func(protoreflect.MessageDescriptor)
@@ -644,6 +645,9 @@ func TestPublishersCannotStateVerification(t *testing.T) {
 		seen[md.FullName()] = true
 		for i := range md.Fields().Len() {
 			fd := md.Fields().Get(i)
+			if fd.FullName() == "workfort.armory.v1.CatalogApp.verification" {
+				continue
+			}
 			for _, word := range []string{"verif", "report", "outcome", "verdict", "evidence", "attempt"} {
 				if strings.Contains(string(fd.Name()), word) {
 					t.Errorf("%s", fd.FullName())

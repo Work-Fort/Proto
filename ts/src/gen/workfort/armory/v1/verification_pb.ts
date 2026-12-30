@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/armory/v1/verification.proto.
  */
 export const file_workfort_armory_v1_verification: GenFile = /*@__PURE__*/
-  fileDesc("CiV3b3JrZm9ydC9hcm1vcnkvdjEvdmVyaWZpY2F0aW9uLnByb3RvEhJ3b3JrZm9ydC5hcm1vcnkudjEi/wEKGUluZ2VzdFZlcmlmaWNhdGlvblJlcXVlc3QSJAoNc3VibWlzc2lvbl9pZBgBIAEoCVINc3VibWlzc2lvbl9pZBIsChFleHBlY3RlZF9yZXZpc2lvbhgCIAEoDVIRZXhwZWN0ZWRfcmV2aXNpb24SFgoGcnVuX2lkGAMgASgJUgZydW5faWQSHgoKYXR0ZW1wdF9pZBgEIAEoCVIKYXR0ZW1wdF9pZBIgCgtyZXBvcnRfdHlwZRgFIAEoCVILcmVwb3J0X3R5cGUSJAoNcmVwb3J0X2RpZ2VzdBgGIAEoCVINcmVwb3J0X2RpZ2VzdBIOCgZyZXBvcnQYByABKAwirwIKElZlcmlmaWNhdGlvblJlY29yZBIKCgJpZBgBIAEoCRIkCg1zdWJtaXNzaW9uX2lkGAIgASgJUg1zdWJtaXNzaW9uX2lkEhAKCHJldmlzaW9uGAMgASgNEhYKBnJ1bl9pZBgEIAEoCVIGcnVuX2lkEh4KCmF0dGVtcHRfaWQYBSABKAlSCmF0dGVtcHRfaWQSIAoLcmVwb3J0X3R5cGUYBiABKAlSC3JlcG9ydF90eXBlEiQKDXJlcG9ydF9kaWdlc3QYByABKAlSDXJlcG9ydF9kaWdlc3QSDwoHb3V0Y29tZRgIIAEoCRIkCg1zaGVsbF9jaGFubmVsGAkgASgJUg1zaGVsbF9jaGFubmVsEh4KCmNyZWF0ZWRfYXQYCiABKAlSCmNyZWF0ZWRfYXQiWgoaSW5nZXN0VmVyaWZpY2F0aW9uUmVzcG9uc2USPAoMdmVyaWZpY2F0aW9uGAEgASgLMiYud29ya2ZvcnQuYXJtb3J5LnYxLlZlcmlmaWNhdGlvblJlY29yZEI/Wj1naXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvYXJtb3J5L3YxO2FybW9yeXYxYgZwcm90bzM");
+  fileDesc("CiV3b3JrZm9ydC9hcm1vcnkvdjEvdmVyaWZpY2F0aW9uLnByb3RvEhJ3b3JrZm9ydC5hcm1vcnkudjEi/wEKGUluZ2VzdFZlcmlmaWNhdGlvblJlcXVlc3QSJAoNc3VibWlzc2lvbl9pZBgBIAEoCVINc3VibWlzc2lvbl9pZBIsChFleHBlY3RlZF9yZXZpc2lvbhgCIAEoDVIRZXhwZWN0ZWRfcmV2aXNpb24SFgoGcnVuX2lkGAMgASgJUgZydW5faWQSHgoKYXR0ZW1wdF9pZBgEIAEoCVIKYXR0ZW1wdF9pZBIgCgtyZXBvcnRfdHlwZRgFIAEoCVILcmVwb3J0X3R5cGUSJAoNcmVwb3J0X2RpZ2VzdBgGIAEoCVINcmVwb3J0X2RpZ2VzdBIOCgZyZXBvcnQYByABKAwirwIKElZlcmlmaWNhdGlvblJlY29yZBIKCgJpZBgBIAEoCRIkCg1zdWJtaXNzaW9uX2lkGAIgASgJUg1zdWJtaXNzaW9uX2lkEhAKCHJldmlzaW9uGAMgASgNEhYKBnJ1bl9pZBgEIAEoCVIGcnVuX2lkEh4KCmF0dGVtcHRfaWQYBSABKAlSCmF0dGVtcHRfaWQSIAoLcmVwb3J0X3R5cGUYBiABKAlSC3JlcG9ydF90eXBlEiQKDXJlcG9ydF9kaWdlc3QYByABKAlSDXJlcG9ydF9kaWdlc3QSDwoHb3V0Y29tZRgIIAEoCRIkCg1zaGVsbF9jaGFubmVsGAkgASgJUg1zaGVsbF9jaGFubmVsEh4KCmNyZWF0ZWRfYXQYCiABKAlSCmNyZWF0ZWRfYXQiWgoaSW5nZXN0VmVyaWZpY2F0aW9uUmVzcG9uc2USPAoMdmVyaWZpY2F0aW9uGAEgASgLMiYud29ya2ZvcnQuYXJtb3J5LnYxLlZlcmlmaWNhdGlvblJlY29yZCLbAQoYTGlzdFZlcmlmaWNhdGlvbnNSZXF1ZXN0EiQKDXN1Ym1pc3Npb25faWQYASABKAlSDXN1Ym1pc3Npb25faWQSFQoIcmV2aXNpb24YAiABKA1IAIgBARIpCg1zaGVsbF9jaGFubmVsGAMgASgJSAFSDXNoZWxsX2NoYW5uZWyIAQESEQoEcGFnZRgEIAEoDUgCiAEBEhIKBWxpbWl0GAUgASgNSAOIAQFCCwoJX3JldmlzaW9uQhAKDl9zaGVsbF9jaGFubmVsQgcKBV9wYWdlQggKBl9saW1pdCJ+ChlMaXN0VmVyaWZpY2F0aW9uc1Jlc3BvbnNlEjUKBWl0ZW1zGAEgAygLMiYud29ya2ZvcnQuYXJtb3J5LnYxLlZlcmlmaWNhdGlvblJlY29yZBINCgV0b3RhbBgCIAEoDRIMCgRwYWdlGAMgASgNEg0KBWxpbWl0GAQgASgNIkIKFkdldFZlcmlmaWNhdGlvblJlcXVlc3QSKAoPdmVyaWZpY2F0aW9uX2lkGAEgASgJUg92ZXJpZmljYXRpb25faWQidwoXR2V0VmVyaWZpY2F0aW9uUmVzcG9uc2USPAoMdmVyaWZpY2F0aW9uGAEgASgLMiYud29ya2ZvcnQuYXJtb3J5LnYxLlZlcmlmaWNhdGlvblJlY29yZBITCgZyZXBvcnQYAiABKAxIAIgBAUIJCgdfcmVwb3J0Im4KIENyZWF0ZUV2aWRlbmNlRG93bmxvYWRVcmxSZXF1ZXN0EigKD3ZlcmlmaWNhdGlvbl9pZBgBIAEoCVIPdmVyaWZpY2F0aW9uX2lkEiAKC2V2aWRlbmNlX2lkGAIgASgJUgtldmlkZW5jZV9pZCKaAQobRXZpZGVuY2VEb3dubG9hZFVybFJlc3BvbnNlEgsKA3VybBgBIAEoCRIeCgpleHBpcmVzX2F0GAIgASgJUgpleHBpcmVzX2F0Eh4KCm1lZGlhX3R5cGUYAyABKAlSCm1lZGlhX3R5cGUSHgoKc2l6ZV9ieXRlcxgEIAEoBFIKc2l6ZV9ieXRlcxIOCgZkaWdlc3QYBSABKAlCP1o9Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2FybW9yeS92MTthcm1vcnl2MWIGcHJvdG8z");
 
 /**
  * IngestVerificationRequest hands in the report of one attempt. All fields are
@@ -169,4 +169,231 @@ export type IngestVerificationResponse = Message<"workfort.armory.v1.IngestVerif
  */
 export const IngestVerificationResponseSchema: GenMessage<IngestVerificationResponse> = /*@__PURE__*/
   messageDesc(file_workfort_armory_v1_verification, 2);
+
+/**
+ * ListVerificationsRequest asks for the results of a submission, for its owner or, on
+ * the admin route, for an admin.
+ *
+ * @generated from message workfort.armory.v1.ListVerificationsRequest
+ */
+export type ListVerificationsRequest = Message<"workfort.armory.v1.ListVerificationsRequest"> & {
+  /**
+   * In the path. Submission.id.
+   *
+   * @generated from field: string submission_id = 1 [json_name = "submission_id"];
+   */
+  submissionId: string;
+
+  /**
+   * Only of this revision, from 1. Absent means all revisions.
+   *
+   * @generated from field: optional uint32 revision = 2;
+   */
+  revision?: number | undefined;
+
+  /**
+   * Only of this channel: "stable" or "candidate". Absent means both.
+   *
+   * @generated from field: optional string shell_channel = 3 [json_name = "shell_channel"];
+   */
+  shellChannel?: string | undefined;
+
+  /**
+   * From 1. Absent means 1.
+   *
+   * @generated from field: optional uint32 page = 4;
+   */
+  page?: number | undefined;
+
+  /**
+   * Most items on a page. Absent means the server's default.
+   *
+   * @generated from field: optional uint32 limit = 5;
+   */
+  limit?: number | undefined;
+};
+
+/**
+ * Describes the message workfort.armory.v1.ListVerificationsRequest.
+ * Use `create(ListVerificationsRequestSchema)` to create a new message.
+ */
+export const ListVerificationsRequestSchema: GenMessage<ListVerificationsRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_verification, 3);
+
+/**
+ * ListVerificationsResponse is one page of results, latest first.
+ *
+ * @generated from message workfort.armory.v1.ListVerificationsResponse
+ */
+export type ListVerificationsResponse = Message<"workfort.armory.v1.ListVerificationsResponse"> & {
+  /**
+   * @generated from field: repeated workfort.armory.v1.VerificationRecord items = 1;
+   */
+  items: VerificationRecord[];
+
+  /**
+   * Results that match, on all pages.
+   *
+   * @generated from field: uint32 total = 2;
+   */
+  total: number;
+
+  /**
+   * This page, from 1.
+   *
+   * @generated from field: uint32 page = 3;
+   */
+  page: number;
+
+  /**
+   * Most items on a page, as applied by the server.
+   *
+   * @generated from field: uint32 limit = 4;
+   */
+  limit: number;
+};
+
+/**
+ * Describes the message workfort.armory.v1.ListVerificationsResponse.
+ * Use `create(ListVerificationsResponseSchema)` to create a new message.
+ */
+export const ListVerificationsResponseSchema: GenMessage<ListVerificationsResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_verification, 4);
+
+/**
+ * GetVerificationRequest asks for one result with its report.
+ *
+ * @generated from message workfort.armory.v1.GetVerificationRequest
+ */
+export type GetVerificationRequest = Message<"workfort.armory.v1.GetVerificationRequest"> & {
+  /**
+   * In the path. VerificationRecord.id.
+   *
+   * @generated from field: string verification_id = 1 [json_name = "verification_id"];
+   */
+  verificationId: string;
+};
+
+/**
+ * Describes the message workfort.armory.v1.GetVerificationRequest.
+ * Use `create(GetVerificationRequestSchema)` to create a new message.
+ */
+export const GetVerificationRequestSchema: GenMessage<GetVerificationRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_verification, 5);
+
+/**
+ * GetVerificationResponse is one result with its report.
+ *
+ * @generated from message workfort.armory.v1.GetVerificationResponse
+ */
+export type GetVerificationResponse = Message<"workfort.armory.v1.GetVerificationResponse"> & {
+  /**
+   * Always set.
+   *
+   * @generated from field: workfort.armory.v1.VerificationRecord verification = 1;
+   */
+  verification?: VerificationRecord | undefined;
+
+  /**
+   * The exact bytes that were handed in as IngestVerificationRequest.report, never
+   * parsed and written again. In JSON this is base64. Always set and never empty for
+   * the report type "workfort.scope.v1.MicrofrontendVerificationReport"; absent only
+   * for a later type whose rules say so.
+   *
+   * Before parsing, the reader checks that it knows verification.report_type and that
+   * verification.report_digest is the digest of the decoded bytes. Otherwise it shows
+   * no result. It then parses them as strictly as the type's file says. Text in the
+   * report is untrusted: show it as plain text.
+   *
+   * @generated from field: optional bytes report = 2;
+   */
+  report?: Uint8Array | undefined;
+};
+
+/**
+ * Describes the message workfort.armory.v1.GetVerificationResponse.
+ * Use `create(GetVerificationResponseSchema)` to create a new message.
+ */
+export const GetVerificationResponseSchema: GenMessage<GetVerificationResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_verification, 6);
+
+/**
+ * CreateEvidenceDownloadUrlRequest asks for a link to one piece of evidence. Both
+ * fields are in the path, and there is no other input.
+ *
+ * @generated from message workfort.armory.v1.CreateEvidenceDownloadUrlRequest
+ */
+export type CreateEvidenceDownloadUrlRequest = Message<"workfort.armory.v1.CreateEvidenceDownloadUrlRequest"> & {
+  /**
+   * VerificationRecord.id.
+   *
+   * @generated from field: string verification_id = 1 [json_name = "verification_id"];
+   */
+  verificationId: string;
+
+  /**
+   * ID of the evidence in the report of that verification.
+   *
+   * @generated from field: string evidence_id = 2 [json_name = "evidence_id"];
+   */
+  evidenceId: string;
+};
+
+/**
+ * Describes the message workfort.armory.v1.CreateEvidenceDownloadUrlRequest.
+ * Use `create(CreateEvidenceDownloadUrlRequestSchema)` to create a new message.
+ */
+export const CreateEvidenceDownloadUrlRequestSchema: GenMessage<CreateEvidenceDownloadUrlRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_verification, 7);
+
+/**
+ * EvidenceDownloadUrlResponse is a link to one piece of evidence. See "Evidence
+ * links".
+ *
+ * @generated from message workfort.armory.v1.EvidenceDownloadUrlResponse
+ */
+export type EvidenceDownloadUrlResponse = Message<"workfort.armory.v1.EvidenceDownloadUrlResponse"> & {
+  /**
+   * Signed https URL at the storage. A secret until it expires.
+   *
+   * @generated from field: string url = 1;
+   */
+  url: string;
+
+  /**
+   * When the link stops working: 5 minutes after it was issued.
+   *
+   * @generated from field: string expires_at = 2 [json_name = "expires_at"];
+   */
+  expiresAt: string;
+
+  /**
+   * As in the report, such as "image/png".
+   *
+   * @generated from field: string media_type = 3 [json_name = "media_type"];
+   */
+  mediaType: string;
+
+  /**
+   * As in the report. A JSON string.
+   *
+   * @generated from field: uint64 size_bytes = 4 [json_name = "size_bytes"];
+   */
+  sizeBytes: bigint;
+
+  /**
+   * As in the report: "sha256:" and the lowercase hex SHA-256 of the content. The
+   * reader checks what it downloaded.
+   *
+   * @generated from field: string digest = 5;
+   */
+  digest: string;
+};
+
+/**
+ * Describes the message workfort.armory.v1.EvidenceDownloadUrlResponse.
+ * Use `create(EvidenceDownloadUrlResponseSchema)` to create a new message.
+ */
+export const EvidenceDownloadUrlResponseSchema: GenMessage<EvidenceDownloadUrlResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_verification, 8);
 
