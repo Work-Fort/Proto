@@ -2977,6 +2977,7 @@
       {
         "id": "mbx_new",
         "name": "Of a newer version",
+        "assigned_agent_id": "agt_dev",
         "revision": "1"
       }
     ],
