@@ -1,0 +1,87 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// Lets a service ask whether a person may read the bytes of an attachment, for
+// example before it copies the file elsewhere for that person.
+//
+// REST (Sharkfin):
+//   POST /api/v1/attachments/{id}/check-access
+//        CheckAttachmentAccessRequest -> CheckAttachmentAccessResponse
+//
+// Every answer, also a refusal, has Cache-Control: private, no-store.
+//
+// Who may ask. Both are checked, before the body and the attachment are looked
+// at, and failing either is the same 403:
+//   - The caller holds the capability sharkfin:attachments:check_access. It is
+//     privileged and off by default. Only a grant that names it counts: no
+//     wildcard, role or super admin has it otherwise.
+//   - The caller itself is a service of the Fort, not a person, an agent or an
+//     identity of an additional OIDC issuer. No grant replaces this.
+//
+// The answer. `allowed` is true only when the person could get the bytes now
+// through GET /api/v1/attachments/{id}:
+//   - The person may read history.
+//   - An attachment that is not posted yet (pending) is readable only by its
+//     uploader. A posted one is readable by those who may read its channel: by
+//     the policy and, in private channels and DMs, as a member. Its uploader has
+//     no access beyond that.
+//   - A removed attachment (attachment_removal.proto) has no bytes, so the
+//     answer is false for everyone, also where GET still shows its metadata.
+//
+// Everything that isn't certain is false. These all give the same 200 with
+// `allowed` false, and nothing tells them apart:
+//   - an attachment that is unknown, removed or in an unknown state, or an ID
+//     that is malformed
+//   - an issuer that isn't configured, and an identity that is unknown,
+//     deactivated, or that the pair doesn't identify beyond doubt (see
+//     CheckAttachmentAccessRequest)
+//   - a decision that needs Hive's team directory while that is missing or stale
+//   - a decision that needs the groups in the person's own token, which Sharkfin
+//     doesn't have here. A rule that could allow through such a group doesn't
+//     count, and one that could deny through it denies. Groups whose members the
+//     policy itself lists are evaluated as usual.
+// Roles and groups that Sharkfin kept from an earlier sign-in or session never
+// add access here.
+//
+// Refusals are plain text and never say anything about the attachment or the
+// person: 400 for a body that isn't valid, has an unknown field, or has an
+// issuer or subject that is empty or has control or invalid characters; 401; 403
+// as above; 5xx when Sharkfin can't answer at all. An older Sharkfin answers 404.
+//
+// For the caller, only a 200 with `allowed` true is a yes. Any other answer, no
+// answer and an unreadable one mean no. The answer holds for this moment and
+// this person: ask again for each copy, and don't store it. It carries no
+// authority: it doesn't let the caller or the person fetch the file, and the
+// caller still checks its own permissions for the destination.
+//
+// Sharkfin records each decision in its audit log: caller, issuer, subject,
+// attachment ID and `allowed`.
+
+// CheckAttachmentAccessRequest names the person by the `iss` and `sub` claims of
+// an OIDC token that the caller verified. Both are required and compared exactly:
+// no trimming, case folding or Unicode normalization.
+//
+// Never fill it with a guess: not a username, an ID with a prefix that some
+// service adds (such as "user:"), or a `created_by`. A caller that doesn't have
+// the verified claims doesn't ask, and treats the person as not allowed.
+//
+// Sharkfin turns the pair into its own identity, and adds the prefix of an
+// additional issuer itself, once. If the identity could also be that of another
+// issuer and subject, the answer is false.
+message CheckAttachmentAccessRequest {
+  // The `iss` claim, including any trailing slash.
+  string issuer = 1;
+  // The `sub` claim as the issuer wrote it. Opaque: don't parse it.
+  string subject = 2;
+}
+
+// CheckAttachmentAccessResponse is the whole answer. It never gives a reason,
+// nor the channel, filename or a URL.
+message CheckAttachmentAccessResponse {
+  // Whether the person may read the bytes now. ProtoJSON leaves false out, so
+  // `{}` is a no.
+  bool allowed = 1;
+}
