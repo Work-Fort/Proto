@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/hive/v1/team_directory.proto.
  */
 export const file_workfort_hive_v1_team_directory: GenFile = /*@__PURE__*/
-  fileDesc("CiV3b3JrZm9ydC9oaXZlL3YxL3RlYW1fZGlyZWN0b3J5LnByb3RvEhB3b3JrZm9ydC5oaXZlLnYxInUKDVRlYW1EaXJlY3RvcnkSDAoEZXRhZxgBIAEoCRIuCgV0ZWFtcxgCIAMoCzIfLndvcmtmb3J0LmhpdmUudjEuRGlyZWN0b3J5VGVhbRIXCgp0ZWFtX2NvdW50GAMgASgFSACIAQFCDQoLX3RlYW1fY291bnQi3wEKDURpcmVjdG9yeVRlYW0SCgoCaWQYASABKAkSDAoEc2x1ZxgCIAEoCRIUCgxkaXNwbGF5X25hbWUYAyABKAkSHAoPc2hhcmtmaW5faGFuZGxlGAQgASgJSACIAQESNgoHbWVtYmVycxgFIAMoCzIlLndvcmtmb3J0LmhpdmUudjEuRGlyZWN0b3J5VGVhbU1lbWJlchI0Cghwcm9qZWN0cxgGIAMoCzIiLndvcmtmb3J0LmhpdmUudjEuRGlyZWN0b3J5UHJvamVjdEISChBfc2hhcmtmaW5faGFuZGxlIpkBChBEaXJlY3RvcnlQcm9qZWN0EgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSHAoPc2hhcmtmaW5faGFuZGxlGAMgASgJSACIAQESIQoZZWxpZ2libGVfaG9sZGVyX2FnZW50X2lkcxgEIAMoCRIWCg5sZWFkX2FnZW50X2lkcxgFIAMoCUISChBfc2hhcmtmaW5faGFuZGxlInMKE0RpcmVjdG9yeVRlYW1NZW1iZXISDAoEa2luZBgBIAEoCRIRCglwcmluY2lwYWwYAiABKAkSEAoIdXNlcm5hbWUYAyABKAkSFwoPY2FuX2hvbGRfaGFuZGxlGAQgASgIEhAKCHJvbGVfaWRzGAUgAygJQjtaOWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9oaXZlL3YxO2hpdmV2MWIGcHJvdG8z");
+  fileDesc("CiV3b3JrZm9ydC9oaXZlL3YxL3RlYW1fZGlyZWN0b3J5LnByb3RvEhB3b3JrZm9ydC5oaXZlLnYxIqUCCg1UZWFtRGlyZWN0b3J5EgwKBGV0YWcYASABKAkSLgoFdGVhbXMYAiADKAsyHy53b3JrZm9ydC5oaXZlLnYxLkRpcmVjdG9yeVRlYW0SFwoKdGVhbV9jb3VudBgDIAEoBUgAiAEBEhwKD2RpcmVjdG9yeV9lcG9jaBgEIAEoCUgBiAEBEiQKF3RlYW1fY3JlYXRpb25fd2F0ZXJtYXJrGAUgASgESAKIAQESIQoUdGVhbV9jcmVhdGlvbl9kaWdlc3QYBiABKAlIA4gBAUINCgtfdGVhbV9jb3VudEISChBfZGlyZWN0b3J5X2Vwb2NoQhoKGF90ZWFtX2NyZWF0aW9uX3dhdGVybWFya0IXChVfdGVhbV9jcmVhdGlvbl9kaWdlc3QilQEKFlRlYW1DcmVhdGlvbkNoZWNrcG9pbnQSFwoPZGlyZWN0b3J5X2Vwb2NoGAEgASgJEh8KF3RlYW1fY3JlYXRpb25fd2F0ZXJtYXJrGAIgASgEEgsKA3NlcRgDIAEoBBIWCg5oaXN0b3J5X2RpZ2VzdBgEIAEoCRIcChR0ZWFtX2NyZWF0aW9uX2RpZ2VzdBgFIAEoCSKVAgoNRGlyZWN0b3J5VGVhbRIKCgJpZBgBIAEoCRIMCgRzbHVnGAIgASgJEhQKDGRpc3BsYXlfbmFtZRgDIAEoCRIcCg9zaGFya2Zpbl9oYW5kbGUYBCABKAlIAIgBARI2CgdtZW1iZXJzGAUgAygLMiUud29ya2ZvcnQuaGl2ZS52MS5EaXJlY3RvcnlUZWFtTWVtYmVyEjQKCHByb2plY3RzGAYgAygLMiIud29ya2ZvcnQuaGl2ZS52MS5EaXJlY3RvcnlQcm9qZWN0EhMKC2NyZWF0ZWRfc2VxGAcgASgEEh8KF2NyZWF0aW9uX2hpc3RvcnlfZGlnZXN0GAggASgJQhIKEF9zaGFya2Zpbl9oYW5kbGUimQEKEERpcmVjdG9yeVByb2plY3QSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIcCg9zaGFya2Zpbl9oYW5kbGUYAyABKAlIAIgBARIhChllbGlnaWJsZV9ob2xkZXJfYWdlbnRfaWRzGAQgAygJEhYKDmxlYWRfYWdlbnRfaWRzGAUgAygJQhIKEF9zaGFya2Zpbl9oYW5kbGUicwoTRGlyZWN0b3J5VGVhbU1lbWJlchIMCgRraW5kGAEgASgJEhEKCXByaW5jaXBhbBgCIAEoCRIQCgh1c2VybmFtZRgDIAEoCRIXCg9jYW5faG9sZF9oYW5kbGUYBCABKAgSEAoIcm9sZV9pZHMYBSADKAlCO1o5Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2hpdmUvdjE7aGl2ZXYxYgZwcm90bzM");
 
 /**
  * TeamDirectory is the body of GET /v1/directory/teams. The same value is
@@ -53,6 +53,33 @@ export type TeamDirectory = Message<"workfort.hive.v1.TeamDirectory"> & {
    * @generated from field: optional int32 team_count = 3;
    */
   teamCount?: number | undefined;
+
+  /**
+   * Fields 4 to 6 are all there or all missing, as from an older Hive. A reader
+   * that needs them fails closed when one is missing or empty. A change of any of
+   * them changes the etag, which itself says nothing about order.
+   *
+   * Opaque ID of the database that the history belongs to: 128 random bits as
+   * hex. Compare for equality only.
+   *
+   * @generated from field: optional string directory_epoch = 4;
+   */
+  directoryEpoch?: string | undefined;
+
+  /**
+   * Number of the last team ever created, deleted ones included. 0 is valid: no
+   * team was ever created. A JSON string in ProtoJSON.
+   *
+   * @generated from field: optional uint64 team_creation_watermark = 5;
+   */
+  teamCreationWatermark?: bigint | undefined;
+
+  /**
+   * H of team_creation_watermark.
+   *
+   * @generated from field: optional string team_creation_digest = 6;
+   */
+  teamCreationDigest?: string | undefined;
 };
 
 /**
@@ -61,6 +88,64 @@ export type TeamDirectory = Message<"workfort.hive.v1.TeamDirectory"> & {
  */
 export const TeamDirectorySchema: GenMessage<TeamDirectory> = /*@__PURE__*/
   messageDesc(file_workfort_hive_v1_team_directory, 0);
+
+/**
+ * TeamCreationCheckpoint is the body of
+ * GET /v1/directory/teams/history-checkpoint?seq=<k>: the history digest at one
+ * number, also when that team was deleted. All fields come from one snapshot of
+ * the database (REPEATABLE READ), so a reader can match them with a
+ * TeamDirectory that it read before.
+ *
+ * 400 when seq is missing or not a number, 404 when it is higher than the
+ * watermark, and 503 while Hive still numbers its teams. An older Hive also
+ * answers 404.
+ *
+ * @generated from message workfort.hive.v1.TeamCreationCheckpoint
+ */
+export type TeamCreationCheckpoint = Message<"workfort.hive.v1.TeamCreationCheckpoint"> & {
+  /**
+   * As in TeamDirectory. An answer with an empty epoch or digest proves nothing.
+   *
+   * @generated from field: string directory_epoch = 1;
+   */
+  directoryEpoch: string;
+
+  /**
+   * As in TeamDirectory. A JSON string in ProtoJSON, and left out when 0: here a
+   * missing number is 0, because the digests are always there.
+   *
+   * @generated from field: uint64 team_creation_watermark = 2;
+   */
+  teamCreationWatermark: bigint;
+
+  /**
+   * The number asked for. Left out when 0, as above.
+   *
+   * @generated from field: uint64 seq = 3;
+   */
+  seq: bigint;
+
+  /**
+   * H of seq. For 0 it is H_0.
+   *
+   * @generated from field: string history_digest = 4;
+   */
+  historyDigest: string;
+
+  /**
+   * H of team_creation_watermark, as in TeamDirectory.
+   *
+   * @generated from field: string team_creation_digest = 5;
+   */
+  teamCreationDigest: string;
+};
+
+/**
+ * Describes the message workfort.hive.v1.TeamCreationCheckpoint.
+ * Use `create(TeamCreationCheckpointSchema)` to create a new message.
+ */
+export const TeamCreationCheckpointSchema: GenMessage<TeamCreationCheckpoint> = /*@__PURE__*/
+  messageDesc(file_workfort_hive_v1_team_directory, 1);
 
 /**
  * DirectoryTeam is one live team of the directory.
@@ -111,6 +196,22 @@ export type DirectoryTeam = Message<"workfort.hive.v1.DirectoryTeam"> & {
    * @generated from field: repeated workfort.hive.v1.DirectoryProject projects = 6;
    */
   projects: DirectoryProject[];
+
+  /**
+   * Number of this team in the creation history, from 1 up to
+   * TeamDirectory.team_creation_watermark. Never changes. 0 or missing proves
+   * nothing. A JSON string in ProtoJSON.
+   *
+   * @generated from field: uint64 created_seq = 7;
+   */
+  createdSeq: bigint;
+
+  /**
+   * H of created_seq. Never changes.
+   *
+   * @generated from field: string creation_history_digest = 8;
+   */
+  creationHistoryDigest: string;
 };
 
 /**
@@ -118,7 +219,7 @@ export type DirectoryTeam = Message<"workfort.hive.v1.DirectoryTeam"> & {
  * Use `create(DirectoryTeamSchema)` to create a new message.
  */
 export const DirectoryTeamSchema: GenMessage<DirectoryTeam> = /*@__PURE__*/
-  messageDesc(file_workfort_hive_v1_team_directory, 1);
+  messageDesc(file_workfort_hive_v1_team_directory, 2);
 
 /**
  * DirectoryProject is one project owned by a team.
@@ -179,7 +280,7 @@ export type DirectoryProject = Message<"workfort.hive.v1.DirectoryProject"> & {
  * Use `create(DirectoryProjectSchema)` to create a new message.
  */
 export const DirectoryProjectSchema: GenMessage<DirectoryProject> = /*@__PURE__*/
-  messageDesc(file_workfort_hive_v1_team_directory, 2);
+  messageDesc(file_workfort_hive_v1_team_directory, 3);
 
 /**
  * DirectoryTeamMember is an effective member of a team.
@@ -240,5 +341,5 @@ export type DirectoryTeamMember = Message<"workfort.hive.v1.DirectoryTeamMember"
  * Use `create(DirectoryTeamMemberSchema)` to create a new message.
  */
 export const DirectoryTeamMemberSchema: GenMessage<DirectoryTeamMember> = /*@__PURE__*/
-  messageDesc(file_workfort_hive_v1_team_directory, 3);
+  messageDesc(file_workfort_hive_v1_team_directory, 4);
 

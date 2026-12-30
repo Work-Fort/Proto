@@ -1,0 +1,412 @@
+syntax = "proto3";
+
+package workfort.common.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/refs.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/common/v1;commonv1";
+
+// Setup grants for newly created teams. delegation.proto says that a service may
+// act for a person only with an explicit permission for the operation and the
+// team (check 3). Without more, an administrator has to add it by hand for each
+// new team. Here an administrator can opt in once, for one calling service and
+// one operation, and the receiving service then issues that permission by itself
+// for teams created afterwards.
+//
+// Off by default. Each receiver (Flow, Hive, Sharkfin, Combine) has its own rules
+// and grants in its own database. Only the policy administrator of that receiver
+// manages them: never a delegated administrator, and never another service. A
+// rule or grant of one receiver means nothing to another.
+//
+// REST, the same on each receiver, under <api root>/policy/setup-grants
+// ("/v1/policy/setup-grants" on Flow and Hive, "/api/v1/policy/setup-grants" on
+// Combine and Sharkfin):
+//   GET  .../rules            -> ListSetupGrantRulesResponse
+//   POST .../rules/enable     EnableSetupGrantsRequest
+//                             -> EnableSetupGrantsResponse
+//   POST .../rules/disable    DisableSetupGrantsRequest
+//                             -> DisableSetupGrantsResponse
+//   GET  .../grants           ListSetupGrantsRequest (as query parameters)
+//                             -> ListSetupGrantsResponse
+//   POST .../grants/revoke    RevokeSetupGrantRequest -> RevokeSetupGrantResponse
+//   POST .../grants/bulk-revoke
+//                             BulkRevokeSetupGrantsRequest
+//                             -> BulkRevokeSetupGrantsResponse
+//
+// A receiver that serves them lists "workfort.common.v1.delegation_opt_in" in
+// ServiceManifest.capabilities. An older one answers 404 or 405.
+//
+// 409 and 503 have a ProvisioningError as body. 400 (an empty field, a wildcard,
+// an operation the receiver doesn't list below), 403 (not the policy
+// administrator) and 404 have the error body the receiver uses elsewhere.
+//
+// Operations
+//
+// These are all the operations that can be opted in to. The names are exact, and
+// each belongs to one receiver. None implies another, there are no wildcards, and
+// no broader permission stands in for one. An operation added later is off until
+// an administrator enables it. The receiver maps each name to its own internal
+// operation in a fixed table, and takes the operation of a call from the route,
+// never from the body.
+//
+//   Flow
+//     provisioning:delegate_create           POST /v1/provisioning/projects
+//                                            POST /v1/provisioning/instances
+//     provisioning:delegate_cleanup          the conditional-delete of both
+//   Combine, under /api/v1/provisioning
+//     combine:delegate:repo-preview          POST .../preview
+//     combine:delegate:repo-create           POST .../repos
+//     combine:delegate:webhook-create        POST .../webhooks
+//     combine:delegate:repo-conditional-delete
+//                                            POST .../repos/{repo_id}/conditional-delete
+//     combine:delegate:webhook-conditional-delete
+//                                            POST .../webhooks/{webhook_id}/conditional-delete
+//     combine:delegate:import-start          POST .../imports
+//     combine:delegate:import-status         POST .../imports/{operation_id}/status
+//     combine:delegate:import-cancel         POST .../imports/{operation_id}/cancel
+//     combine:delegate:import-resume         POST .../imports/{operation_id}/resume
+//   Sharkfin, under /api/v1/provisioning
+//     sharkfin:provisioning:channel_preview  POST .../channels/preview
+//     sharkfin:provisioning:channel_create   POST .../channels
+//     sharkfin:provisioning:channel_archive  POST .../channels/{channel_uuid}/conditional-archive
+//   Hive, under /v1/provisioning
+//     provisioning:delegate_preview          POST .../preview
+//     provisioning:delegate_project_create   POST .../projects
+//     provisioning:delegate_role_create      POST .../roles
+//     provisioning:delegate_agent_create     POST .../agents
+//     provisioning:delegate_agent_runtime    POST .../agents/{agent_id}/runtime
+//     provisioning:delegate_agent_cleanup    POST .../agents/{agent_id}/conditional-delete
+//     provisioning:delegate_project_cleanup  POST .../projects/{project_id}/conditional-delete
+//
+// Never part of it: "combine:delegate:workflow-*", "sharkfin:provisioning:delegate",
+// Hive's "provisioning:delegate", POST /v1/provisioning/teams, enrollment of
+// agents, workers or nodes, and policy administration. Hive's grants name one
+// literal team ID, never a pattern.
+//
+// Enabling, and the cutoff
+//
+// A rule covers only teams that Hive created after the opt-in. "After" is the
+// creation order that Hive proves in workfort/hive/v1/team_directory.proto, never
+// a clock, a cached directory, the highest live team, or anything a request says.
+//
+//   1. The receiver authorizes the administrator for this exact request.
+//   2. It asks Hive for a fresh GET /v1/directory/teams, without If-None-Match.
+//      Hive itself reads the same values in the transaction of step 3.
+//   3. In one transaction it checks base_revision and saves the rules with the
+//      cutoff: directory_epoch, team_creation_watermark and team_creation_digest
+//      of that answer, the same for each operation the request turns on.
+//
+// If Hive can't be reached or leaves out one of the three (an older Hive, or one
+// that still fills them in), the answer is UNAVAILABLE (503) and nothing is
+// saved. Nothing is granted before the commit. An attempt that failed or was
+// overtaken (POLICY_REVISION_STALE, 409) leaves nothing behind, and trying again
+// takes a new cutoff. Repeating a request that was saved returns the first answer
+// with the first cutoff, also when the rule changed since, and changes nothing.
+//
+// Each operation of each calling service has a cutoff of its own. Enabling an
+// operation that is on already keeps its cutoff. Adding an operation, or enabling
+// a disabled or suspended one, takes a new cutoff for that one only. No other
+// edit changes a cutoff.
+//
+// Disabling, and revoking
+//
+// Disabling stops new grants only. Grants that were issued stay visible and keep
+// working, also after a restart, until an administrator revokes them, one at a
+// time or in bulk. The same goes for a suspended rule.
+//
+// A revoked grant stays as SETUP_GRANT_STATE_REVOKED for good. It is never issued
+// again: not by a retry, a refresh of the directory, disabling and enabling
+// again, or removing and recreating the rule. An administrator who wants the
+// permission back adds it by hand.
+//
+// Permissions added by hand are separate. They are never listed here, and
+// disabling, suspending and revoking never change them. A revoked grant doesn't
+// block one either.
+//
+// Deciding a delegated call
+//
+// This is check 3 of delegation.proto. The other checks stay as they are, on
+// every call and every retry. In order, for the authenticated caller and the
+// operation of the route:
+//
+//   1. A bad context is INVALID_CONTEXT (400).
+//   2. If the caller has nothing for this operation, the answer is
+//      DELEGATION_DENIED (403) at once, before anything is asked of Hive.
+//      "Nothing" is: no permission by hand, no ACTIVE grant and no ENABLED rule,
+//      whatever the team.
+//   3. If the team or project isn't known, the receiver refreshes the directory
+//      once. If it is still missing, or Hive can't be reached, the answer is
+//      UNAVAILABLE (503). Hive is the authority for teams, so there it is
+//      DELEGATION_DENIED.
+//   4. The project must belong to the team, and the actor must be allowed now.
+//      Otherwise it is DELEGATION_DENIED, and no grant is issued.
+//   5. A permission by hand or an ACTIVE grant for exactly this team allows the
+//      call. Neither needs a proof from Hive.
+//   6. Otherwise a grant can be issued, if all of "Issuing a grant" holds. If not,
+//      it is DELEGATION_DENIED.
+//
+// Issuing a grant
+//
+// The identity of a grant is (receiver, service_principal, operation, team_id).
+// It never contains a sequence number, which another team can have after Hive's
+// database was restored. The receiver needs a TeamDirectory read for this
+// call (that of step 3 counts) and checks in this order:
+//
+//   1. There is no REVOKED grant with this identity, and the rule is ENABLED.
+//   2. The directory has directory_epoch, team_creation_watermark and
+//      team_creation_digest, and doesn't contradict itself.
+//   3. directory_epoch is that of the cutoff. Otherwise: suspend.
+//   4. team_creation_watermark is at least opt_in_after_seq. Otherwise: suspend.
+//   5. Hive's history digest at opt_in_after_seq is cutoff_digest. Otherwise:
+//      suspend. It is team_creation_digest if the watermark is opt_in_after_seq,
+//      or creation_history_digest of the live team with that created_seq. If there
+//      is no such team (it was deleted, or opt_in_after_seq is 0), it comes from
+//      GET /v1/directory/teams/history-checkpoint?seq=<opt_in_after_seq>.
+//   6. The team has 0 < created_seq <= team_creation_watermark and a
+//      creation_history_digest, and created_seq > opt_in_after_seq.
+//   7. In one transaction, which excludes disabling and revoking: the rule is
+//      still ENABLED with the same cutoff, there is still no REVOKED grant, and the
+//      grant is saved. Of a revocation and an issue, whoever commits first wins,
+//      and a grant that was revoked is never overwritten.
+//
+// A checkpoint counts only together with the directory it was read for: its
+// directory_epoch, team_creation_watermark and team_creation_digest must equal
+// those of the directory, for opt_in_after_seq 0 too. If they differ:
+//
+//   - Another epoch, a lower watermark, the same watermark with another
+//     team_creation_digest, or a history_digest other than cutoff_digest: Hive's
+//     history was changed. Suspend, and refuse with DELEGATION_DENIED.
+//   - A higher watermark in the same epoch: teams were created in between, which
+//     is normal. Read both again, once. If they differ this way again, the answer
+//     is UNAVAILABLE (503). This never suspends a rule.
+//
+// The first checkpoint still counts after reading again. Before the second
+// directory is used, compare it with every tip this call has read: that of the
+// first directory and that of the first checkpoint, which is newer. Another
+// epoch, a lower watermark than any of them, or the same watermark as one of them
+// with another team_creation_digest: Hive's history was changed. Suspend, and
+// refuse with DELEGATION_DENIED, also if the digest at opt_in_after_seq is still
+// cutoff_digest and the second directory equals the first one.
+//
+// A checkpoint that can't be read, 404 included, is UNAVAILABLE. A proof that is
+// missing, zero or contradicts itself is DELEGATION_DENIED. Neither suspends.
+//
+// Suspending sets SETUP_GRANT_RULE_STATE_SUSPENDED and stops new grants until an
+// administrator enables the operation again, with a new cutoff. A receiver never
+// moves a cutoff to the new history by itself. It suspends only a rule that is
+// still ENABLED with the cutoff it checked, so a late check can't undo a new
+// opt-in.
+//
+// What this doesn't prove: it finds a restored or replaced Hive when the history
+// up to the cutoff changed, or when a receiver sees the history go backwards. A
+// rewind after the cutoff that nobody read in between can't be seen.
+
+// SetupGrantRuleState says whether a rule issues grants.
+enum SetupGrantRuleState {
+  // Issues nothing. Readers take a value they don't know the same way.
+  SETUP_GRANT_RULE_STATE_UNSPECIFIED = 0;
+  SETUP_GRANT_RULE_STATE_ENABLED = 1;
+  // Turned off by an administrator. Issued grants keep working.
+  SETUP_GRANT_RULE_STATE_DISABLED = 2;
+  // Turned off by the receiver, because Hive's history no longer matches the
+  // cutoff. Issued grants keep working. Only enabling it again ends this.
+  SETUP_GRANT_RULE_STATE_SUSPENDED = 3;
+}
+
+// SetupGrantSuspensionReason says why a rule was suspended.
+enum SetupGrantSuspensionReason {
+  SETUP_GRANT_SUSPENSION_REASON_UNSPECIFIED = 0;
+  // Hive's directory has another epoch: it is another database.
+  SETUP_GRANT_SUSPENSION_REASON_EPOCH_CHANGED = 1;
+  // The watermark is lower than the cutoff, or lower than a moment before.
+  SETUP_GRANT_SUSPENSION_REASON_HISTORY_REGRESSED = 2;
+  // A digest is not the one it was for the same sequence number.
+  SETUP_GRANT_SUSPENSION_REASON_HISTORY_MISMATCH = 3;
+}
+
+// SetupGrantCutoff is the point in Hive's team history after which teams count
+// as new. All fields are required and come from Hive.
+message SetupGrantCutoff {
+  // TeamDirectory.directory_epoch.
+  string directory_epoch = 1;
+  // TeamDirectory.team_creation_watermark. 0 is valid (there was no team yet) and
+  // is sent; absent is not valid. A JSON string in ProtoJSON.
+  optional uint64 opt_in_after_seq = 2;
+  // TeamDirectory.team_creation_digest: the history digest at opt_in_after_seq.
+  string cutoff_digest = 3;
+}
+
+// SetupGrantRule is the opt-in for one operation of one calling service.
+message SetupGrantRule {
+  // The caller as the receiver authenticates it (for example "service-flow").
+  // Exact, never a pattern or a group.
+  string service_principal = 1;
+  // One of the receiver's operations above.
+  string operation = 2;
+  SetupGrantRuleState state = 3;
+  // From the last time it was turned on. Kept when it is disabled or suspended.
+  SetupGrantCutoff cutoff = 4;
+  // Only when suspended.
+  SetupGrantSuspensionReason suspension_reason = 5;
+  // Revision that last changed this rule. A JSON string in ProtoJSON.
+  int64 revision = 6;
+  // Who made that change. Unset when the receiver suspended the rule.
+  ActorRef updated_by = 7;
+  google.protobuf.Timestamp updated_at = 8;
+  // Grants of this service and operation that are ACTIVE now, whatever the state
+  // of the rule. In a repeated answer it is the number of the first one.
+  uint32 active_grant_count = 9;
+}
+
+// ListSetupGrantRulesResponse is the body of GET .../rules.
+message ListSetupGrantRulesResponse {
+  // Every rule that was ever enabled, by service_principal and operation. An
+  // operation without a rule is off.
+  repeated SetupGrantRule rules = 1;
+  // Every operation that this receiver can opt in to.
+  repeated string operations = 2;
+  // Current revision of the receiver's rules. 0 when nothing was ever saved, and
+  // sent then too. One more for each saved change of any rule, suspensions
+  // included. Issuing or revoking a grant doesn't change it. A JSON string in
+  // ProtoJSON.
+  optional int64 revision = 3;
+}
+
+// EnableSetupGrantsRequest turns operations on for one calling service. All of
+// them or none.
+message EnableSetupGrantsRequest {
+  // Required, at most 128 characters. See "Idempotency keys" in
+  // provisioning.proto; here it belongs to the administrator who calls.
+  string idempotency_key = 1;
+  // Required, exact.
+  string service_principal = 2;
+  // Required: at least one, each spelled out.
+  repeated string operations = 3;
+  // Required, 0 included: the revision the administrator saw. If it isn't the
+  // current one at the commit, the answer is POLICY_REVISION_STALE (409). A JSON
+  // string in ProtoJSON.
+  optional int64 base_revision = 4;
+  // Why, for the audit log.
+  string note = 5;
+}
+
+// EnableSetupGrantsResponse has the rules of the request as they were saved.
+message EnableSetupGrantsResponse {
+  // In the order of the request.
+  repeated SetupGrantRule rules = 1;
+  // Revision after the change. A JSON string in ProtoJSON.
+  int64 revision = 2;
+}
+
+// DisableSetupGrantsRequest turns operations off for one calling service. It
+// stops new grants only; see "Disabling, and revoking". It never needs Hive.
+message DisableSetupGrantsRequest {
+  // As in EnableSetupGrantsRequest.
+  string idempotency_key = 1;
+  // Required, exact.
+  string service_principal = 2;
+  // Required: at least one, each spelled out. One that isn't on stays as it is.
+  repeated string operations = 3;
+  // As in EnableSetupGrantsRequest, but optional: without it there is no check, so
+  // turning something off never waits for a reload. A JSON string in ProtoJSON.
+  optional int64 base_revision = 4;
+  // Why, for the audit log.
+  string note = 5;
+}
+
+// DisableSetupGrantsResponse has the rules of the request as they were saved.
+message DisableSetupGrantsResponse {
+  // In the order of the request, without operations that never had a rule.
+  // active_grant_count says how many grants keep working.
+  repeated SetupGrantRule rules = 1;
+  // Revision after the change. A JSON string in ProtoJSON.
+  int64 revision = 2;
+}
+
+// SetupGrantState is the state of one issued grant.
+enum SetupGrantState {
+  // Allows nothing. Readers take a value they don't know the same way.
+  SETUP_GRANT_STATE_UNSPECIFIED = 0;
+  SETUP_GRANT_STATE_ACTIVE = 1;
+  // Final.
+  SETUP_GRANT_STATE_REVOKED = 2;
+}
+
+// SetupGrant is a permission that a rule issued: one calling service may
+// delegate one operation in one team. It doesn't pass on to other services, and
+// says nothing about what the acting person may do.
+message SetupGrant {
+  string service_principal = 1;
+  string operation = 2;
+  // Hive team ID, literal.
+  string team_id = 3;
+  SetupGrantState state = 4;
+  // SetupGrantRule.revision of the rule that issued it. A JSON string in ProtoJSON.
+  int64 rule_revision = 5;
+  google.protobuf.Timestamp issued_at = 6;
+  // Only when revoked.
+  google.protobuf.Timestamp revoked_at = 7;
+  // The administrator who revoked it.
+  ActorRef revoked_by = 8;
+}
+
+// ListSetupGrantsRequest reads issued grants, whatever the state of their rules.
+// The fields are query parameters; an empty filter matches everything.
+message ListSetupGrantsRequest {
+  string service_principal = 1;
+  string operation = 2;
+  string team_id = 3;
+  // Also list revoked grants. Otherwise only ACTIVE ones.
+  bool include_revoked = 4;
+  // Page size. The receiver picks a default and a maximum.
+  uint32 limit = 5;
+  // Opaque: next_page_token of the previous page.
+  string page_token = 6;
+}
+
+// ListSetupGrantsResponse is one page, by service_principal, operation and
+// team_id.
+message ListSetupGrantsResponse {
+  repeated SetupGrant grants = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+// RevokeSetupGrantRequest revokes one grant. Repeating it is safe. All three
+// names are required and exact. 404 when no such grant was issued.
+message RevokeSetupGrantRequest {
+  string service_principal = 1;
+  string operation = 2;
+  string team_id = 3;
+  // Why, for the audit log.
+  string note = 4;
+}
+
+// RevokeSetupGrantResponse has the revoked grant. One that was revoked before is
+// returned as it is.
+message RevokeSetupGrantResponse {
+  SetupGrant grant = 1;
+}
+
+// BulkRevokeSetupGrantsRequest revokes the issued grants that match, in one
+// transaction. It doesn't change rules: while a rule is ENABLED, it still issues
+// grants for new teams that had none yet, so disable it first to end them all.
+message BulkRevokeSetupGrantsRequest {
+  // Required, exact.
+  string service_principal = 1;
+  // Required: at least one, each spelled out.
+  repeated string operations = 2;
+  // Exactly one of team_ids and all_teams must be set, so that a list that got
+  // lost never revokes everything.
+  repeated string team_ids = 3;
+  bool all_teams = 4;
+  // Why, for the audit log.
+  string note = 5;
+}
+
+// BulkRevokeSetupGrantsResponse says what changed.
+message BulkRevokeSetupGrantsResponse {
+  // Grants that were ACTIVE and are revoked now. 0 is sent as a missing field.
+  uint32 revoked_count = 1;
+}
