@@ -353,8 +353,13 @@ type PrintJob struct {
 	// ^[a-z][a-z0-9_]{0,63}$, for example "reply_lost", "link_lost" or "restarted".
 	// Never the text of an error. Empty exactly when status isn't DISPATCH_UNKNOWN.
 	DispatchFenceReason string `protobuf:"bytes,14,opt,name=dispatch_fence_reason,json=dispatchFenceReason,proto3" json:"dispatch_fence_reason,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// The current pause, which a person can ask to resume. Only when status is PAUSED,
+	// and absent while Replicator knows that a resume would be refused: the link isn't
+	// UP, the pause was used up, its cause isn't known, or the printer has a fault.
+	// Being there promises nothing: a resume is checked again.
+	Pause         *JobPause `protobuf:"bytes,15,opt,name=pause,proto3" json:"pause,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *PrintJob) Reset() {
@@ -485,6 +490,71 @@ func (x *PrintJob) GetDispatchFenceReason() string {
 	return ""
 }
 
+func (x *PrintJob) GetPause() *JobPause {
+	if x != nil {
+		return x.Pause
+	}
+	return nil
+}
+
+// JobPause names one pause of one print, as seen on one connection.
+type JobPause struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Number of the pause on this printer, at least 1. It increases with every pause
+	// that Replicator observes, and never repeats, also not after a restart. A pause
+	// that is seen again after a reconnect, or that is still there after a resume or an
+	// emergency stop, gets a new one.
+	PauseGeneration uint64 `protobuf:"varint,1,opt,name=pause_generation,json=pauseGeneration,proto3" json:"pause_generation,omitempty"`
+	// As in ConfirmationChallenge: the connection on which the pause was observed.
+	ConnectionGeneration uint64 `protobuf:"varint,2,opt,name=connection_generation,json=connectionGeneration,proto3" json:"connection_generation,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
+}
+
+func (x *JobPause) Reset() {
+	*x = JobPause{}
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *JobPause) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*JobPause) ProtoMessage() {}
+
+func (x *JobPause) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use JobPause.ProtoReflect.Descriptor instead.
+func (*JobPause) Descriptor() ([]byte, []int) {
+	return file_workfort_replicator_v1_queue_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *JobPause) GetPauseGeneration() uint64 {
+	if x != nil {
+		return x.PauseGeneration
+	}
+	return 0
+}
+
+func (x *JobPause) GetConnectionGeneration() uint64 {
+	if x != nil {
+		return x.ConnectionGeneration
+	}
+	return 0
+}
+
 // ListJobsRequest holds the path and query parameters of
 // GET /v1/printers/{printer_id}/jobs, named as the fields.
 type ListJobsRequest struct {
@@ -504,7 +574,7 @@ type ListJobsRequest struct {
 
 func (x *ListJobsRequest) Reset() {
 	*x = ListJobsRequest{}
-	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[3]
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -516,7 +586,7 @@ func (x *ListJobsRequest) String() string {
 func (*ListJobsRequest) ProtoMessage() {}
 
 func (x *ListJobsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[3]
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -529,7 +599,7 @@ func (x *ListJobsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListJobsRequest.ProtoReflect.Descriptor instead.
 func (*ListJobsRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_replicator_v1_queue_proto_rawDescGZIP(), []int{3}
+	return file_workfort_replicator_v1_queue_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ListJobsRequest) GetPrinterId() string {
@@ -567,7 +637,7 @@ type ListJobsResponse struct {
 
 func (x *ListJobsResponse) Reset() {
 	*x = ListJobsResponse{}
-	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[4]
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -579,7 +649,7 @@ func (x *ListJobsResponse) String() string {
 func (*ListJobsResponse) ProtoMessage() {}
 
 func (x *ListJobsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[4]
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -592,7 +662,7 @@ func (x *ListJobsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListJobsResponse.ProtoReflect.Descriptor instead.
 func (*ListJobsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_replicator_v1_queue_proto_rawDescGZIP(), []int{4}
+	return file_workfort_replicator_v1_queue_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *ListJobsResponse) GetJobs() []*PrintJob {
@@ -630,7 +700,7 @@ type EnqueueJobRequest struct {
 
 func (x *EnqueueJobRequest) Reset() {
 	*x = EnqueueJobRequest{}
-	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[5]
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -642,7 +712,7 @@ func (x *EnqueueJobRequest) String() string {
 func (*EnqueueJobRequest) ProtoMessage() {}
 
 func (x *EnqueueJobRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[5]
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -655,7 +725,7 @@ func (x *EnqueueJobRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EnqueueJobRequest.ProtoReflect.Descriptor instead.
 func (*EnqueueJobRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_replicator_v1_queue_proto_rawDescGZIP(), []int{5}
+	return file_workfort_replicator_v1_queue_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *EnqueueJobRequest) GetPrinterId() string {
@@ -696,7 +766,7 @@ type GetJobRequest struct {
 
 func (x *GetJobRequest) Reset() {
 	*x = GetJobRequest{}
-	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[6]
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -708,7 +778,7 @@ func (x *GetJobRequest) String() string {
 func (*GetJobRequest) ProtoMessage() {}
 
 func (x *GetJobRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[6]
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -721,7 +791,7 @@ func (x *GetJobRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetJobRequest.ProtoReflect.Descriptor instead.
 func (*GetJobRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_replicator_v1_queue_proto_rawDescGZIP(), []int{6}
+	return file_workfort_replicator_v1_queue_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *GetJobRequest) GetJobId() string {
@@ -742,7 +812,7 @@ type PrintJobResponse struct {
 
 func (x *PrintJobResponse) Reset() {
 	*x = PrintJobResponse{}
-	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[7]
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -754,7 +824,7 @@ func (x *PrintJobResponse) String() string {
 func (*PrintJobResponse) ProtoMessage() {}
 
 func (x *PrintJobResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[7]
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -767,7 +837,7 @@ func (x *PrintJobResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PrintJobResponse.ProtoReflect.Descriptor instead.
 func (*PrintJobResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_replicator_v1_queue_proto_rawDescGZIP(), []int{7}
+	return file_workfort_replicator_v1_queue_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *PrintJobResponse) GetJob() *PrintJob {
@@ -796,7 +866,7 @@ type ReorderQueueRequest struct {
 
 func (x *ReorderQueueRequest) Reset() {
 	*x = ReorderQueueRequest{}
-	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[8]
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -808,7 +878,7 @@ func (x *ReorderQueueRequest) String() string {
 func (*ReorderQueueRequest) ProtoMessage() {}
 
 func (x *ReorderQueueRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[8]
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -821,7 +891,7 @@ func (x *ReorderQueueRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReorderQueueRequest.ProtoReflect.Descriptor instead.
 func (*ReorderQueueRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_replicator_v1_queue_proto_rawDescGZIP(), []int{8}
+	return file_workfort_replicator_v1_queue_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ReorderQueueRequest) GetPrinterId() string {
@@ -858,7 +928,7 @@ type CreateConfirmationChallengeRequest struct {
 
 func (x *CreateConfirmationChallengeRequest) Reset() {
 	*x = CreateConfirmationChallengeRequest{}
-	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[9]
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -870,7 +940,7 @@ func (x *CreateConfirmationChallengeRequest) String() string {
 func (*CreateConfirmationChallengeRequest) ProtoMessage() {}
 
 func (x *CreateConfirmationChallengeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[9]
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -883,7 +953,7 @@ func (x *CreateConfirmationChallengeRequest) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use CreateConfirmationChallengeRequest.ProtoReflect.Descriptor instead.
 func (*CreateConfirmationChallengeRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_replicator_v1_queue_proto_rawDescGZIP(), []int{9}
+	return file_workfort_replicator_v1_queue_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *CreateConfirmationChallengeRequest) GetJobId() string {
@@ -921,7 +991,7 @@ type ConfirmationChallenge struct {
 
 func (x *ConfirmationChallenge) Reset() {
 	*x = ConfirmationChallenge{}
-	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[10]
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -933,7 +1003,7 @@ func (x *ConfirmationChallenge) String() string {
 func (*ConfirmationChallenge) ProtoMessage() {}
 
 func (x *ConfirmationChallenge) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[10]
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -946,7 +1016,7 @@ func (x *ConfirmationChallenge) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfirmationChallenge.ProtoReflect.Descriptor instead.
 func (*ConfirmationChallenge) Descriptor() ([]byte, []int) {
-	return file_workfort_replicator_v1_queue_proto_rawDescGZIP(), []int{10}
+	return file_workfort_replicator_v1_queue_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ConfirmationChallenge) GetConfirmationToken() string {
@@ -1029,7 +1099,7 @@ type ConfirmationChallengeResponse struct {
 
 func (x *ConfirmationChallengeResponse) Reset() {
 	*x = ConfirmationChallengeResponse{}
-	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[11]
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1041,7 +1111,7 @@ func (x *ConfirmationChallengeResponse) String() string {
 func (*ConfirmationChallengeResponse) ProtoMessage() {}
 
 func (x *ConfirmationChallengeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[11]
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1054,7 +1124,7 @@ func (x *ConfirmationChallengeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfirmationChallengeResponse.ProtoReflect.Descriptor instead.
 func (*ConfirmationChallengeResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_replicator_v1_queue_proto_rawDescGZIP(), []int{11}
+	return file_workfort_replicator_v1_queue_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ConfirmationChallengeResponse) GetChallenge() *ConfirmationChallenge {
@@ -1087,7 +1157,7 @@ type ConfirmStartRequest struct {
 
 func (x *ConfirmStartRequest) Reset() {
 	*x = ConfirmStartRequest{}
-	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[12]
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1099,7 +1169,7 @@ func (x *ConfirmStartRequest) String() string {
 func (*ConfirmStartRequest) ProtoMessage() {}
 
 func (x *ConfirmStartRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[12]
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1112,7 +1182,7 @@ func (x *ConfirmStartRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfirmStartRequest.ProtoReflect.Descriptor instead.
 func (*ConfirmStartRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_replicator_v1_queue_proto_rawDescGZIP(), []int{12}
+	return file_workfort_replicator_v1_queue_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ConfirmStartRequest) GetJobId() string {
@@ -1175,7 +1245,7 @@ type ConfirmStartResponse struct {
 
 func (x *ConfirmStartResponse) Reset() {
 	*x = ConfirmStartResponse{}
-	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[13]
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1187,7 +1257,7 @@ func (x *ConfirmStartResponse) String() string {
 func (*ConfirmStartResponse) ProtoMessage() {}
 
 func (x *ConfirmStartResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[13]
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1200,7 +1270,7 @@ func (x *ConfirmStartResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ConfirmStartResponse.ProtoReflect.Descriptor instead.
 func (*ConfirmStartResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_replicator_v1_queue_proto_rawDescGZIP(), []int{13}
+	return file_workfort_replicator_v1_queue_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ConfirmStartResponse) GetJob() *PrintJob {
@@ -1230,9 +1300,20 @@ type ReconcileDispatchUnknownRequest struct {
 	// RUNNING_ON_PRINTER needs a printer whose link is UP and that reports in a FRESH
 	// observation that it is printing or paused, else 409 printer_not_ready. If the
 	// printer reports such an ID, this one is required and must be the same, else 409
-	// attempt_mismatch: so the person and Replicator mean the same print.
+	// attempt_mismatch: so the person and Replicator mean the same print. It is then
+	// stored as an identifier of this attempt.
 	//
-	// For NOT_RUNNING_CLEAR_FENCE it is only for the audit, and the link may be down.
+	// A person can't overrule what is known. If the printer reports an identifier that
+	// is known to be of another attempt, or another one than is stored with this
+	// attempt, the answer is 409 attempt_mismatch, also when this ID is the same as the
+	// one that the printer reports.
+	//
+	// If the printer reports no identifier, only the word of the person ties the print
+	// to the job. Pause, resume and cancel are then 409 attempt_mismatch, and the job is
+	// DISPATCH_UNKNOWN again when the link drops or Replicator restarts.
+	//
+	// For NOT_RUNNING_CLEAR_FENCE it is optional, and the link may be down. One that is
+	// stored with this attempt contradicts the outcome: 409 attempt_mismatch.
 	ObservedPrinterJobUuid *string `protobuf:"bytes,5,opt,name=observed_printer_job_uuid,json=observedPrinterJobUuid,proto3,oneof" json:"observed_printer_job_uuid,omitempty"`
 	unknownFields          protoimpl.UnknownFields
 	sizeCache              protoimpl.SizeCache
@@ -1240,7 +1321,7 @@ type ReconcileDispatchUnknownRequest struct {
 
 func (x *ReconcileDispatchUnknownRequest) Reset() {
 	*x = ReconcileDispatchUnknownRequest{}
-	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[14]
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1252,7 +1333,7 @@ func (x *ReconcileDispatchUnknownRequest) String() string {
 func (*ReconcileDispatchUnknownRequest) ProtoMessage() {}
 
 func (x *ReconcileDispatchUnknownRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[14]
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1265,7 +1346,7 @@ func (x *ReconcileDispatchUnknownRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReconcileDispatchUnknownRequest.ProtoReflect.Descriptor instead.
 func (*ReconcileDispatchUnknownRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_replicator_v1_queue_proto_rawDescGZIP(), []int{14}
+	return file_workfort_replicator_v1_queue_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ReconcileDispatchUnknownRequest) GetJobId() string {
@@ -1313,7 +1394,7 @@ type ReconcileDispatchUnknownResponse struct {
 
 func (x *ReconcileDispatchUnknownResponse) Reset() {
 	*x = ReconcileDispatchUnknownResponse{}
-	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[15]
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1325,7 +1406,7 @@ func (x *ReconcileDispatchUnknownResponse) String() string {
 func (*ReconcileDispatchUnknownResponse) ProtoMessage() {}
 
 func (x *ReconcileDispatchUnknownResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[15]
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1338,7 +1419,7 @@ func (x *ReconcileDispatchUnknownResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReconcileDispatchUnknownResponse.ProtoReflect.Descriptor instead.
 func (*ReconcileDispatchUnknownResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_replicator_v1_queue_proto_rawDescGZIP(), []int{15}
+	return file_workfort_replicator_v1_queue_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *ReconcileDispatchUnknownResponse) GetJob() *PrintJob {
@@ -1348,7 +1429,7 @@ func (x *ReconcileDispatchUnknownResponse) GetJob() *PrintJob {
 	return nil
 }
 
-// JobControlRequest is the body of pause, resume and cancel of a job.
+// JobControlRequest is the body of pause and cancel of a job.
 type JobControlRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// From the path. Optional in the body, where it must match: another ID is refused
@@ -1360,7 +1441,7 @@ type JobControlRequest struct {
 
 func (x *JobControlRequest) Reset() {
 	*x = JobControlRequest{}
-	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[16]
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1372,7 +1453,7 @@ func (x *JobControlRequest) String() string {
 func (*JobControlRequest) ProtoMessage() {}
 
 func (x *JobControlRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[16]
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1385,7 +1466,7 @@ func (x *JobControlRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use JobControlRequest.ProtoReflect.Descriptor instead.
 func (*JobControlRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_replicator_v1_queue_proto_rawDescGZIP(), []int{16}
+	return file_workfort_replicator_v1_queue_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *JobControlRequest) GetJobId() string {
@@ -1393,6 +1474,71 @@ func (x *JobControlRequest) GetJobId() string {
 		return x.JobId
 	}
 	return ""
+}
+
+// ResumeJobRequest is the body of POST /v1/jobs/{job_id}/resume, see "Control". The
+// expected_* values are those of PrintJob.pause that the person was shown. Both are
+// required: a missing one is 400.
+type ResumeJobRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// From the path. Optional in the body, where it must match: another ID is refused
+	// with 400.
+	JobId                        string `protobuf:"bytes,1,opt,name=job_id,json=jobId,proto3" json:"job_id,omitempty"`
+	ExpectedPauseGeneration      uint64 `protobuf:"varint,2,opt,name=expected_pause_generation,json=expectedPauseGeneration,proto3" json:"expected_pause_generation,omitempty"`
+	ExpectedConnectionGeneration uint64 `protobuf:"varint,3,opt,name=expected_connection_generation,json=expectedConnectionGeneration,proto3" json:"expected_connection_generation,omitempty"`
+	unknownFields                protoimpl.UnknownFields
+	sizeCache                    protoimpl.SizeCache
+}
+
+func (x *ResumeJobRequest) Reset() {
+	*x = ResumeJobRequest{}
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResumeJobRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResumeJobRequest) ProtoMessage() {}
+
+func (x *ResumeJobRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResumeJobRequest.ProtoReflect.Descriptor instead.
+func (*ResumeJobRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_replicator_v1_queue_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *ResumeJobRequest) GetJobId() string {
+	if x != nil {
+		return x.JobId
+	}
+	return ""
+}
+
+func (x *ResumeJobRequest) GetExpectedPauseGeneration() uint64 {
+	if x != nil {
+		return x.ExpectedPauseGeneration
+	}
+	return 0
+}
+
+func (x *ResumeJobRequest) GetExpectedConnectionGeneration() uint64 {
+	if x != nil {
+		return x.ExpectedConnectionGeneration
+	}
+	return 0
 }
 
 // EmergencyStopRequest is the body of POST /v1/printers/{printer_id}/emergency-stop.
@@ -1407,7 +1553,7 @@ type EmergencyStopRequest struct {
 
 func (x *EmergencyStopRequest) Reset() {
 	*x = EmergencyStopRequest{}
-	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[17]
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1419,7 +1565,7 @@ func (x *EmergencyStopRequest) String() string {
 func (*EmergencyStopRequest) ProtoMessage() {}
 
 func (x *EmergencyStopRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[17]
+	mi := &file_workfort_replicator_v1_queue_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1432,7 +1578,7 @@ func (x *EmergencyStopRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EmergencyStopRequest.ProtoReflect.Descriptor instead.
 func (*EmergencyStopRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_replicator_v1_queue_proto_rawDescGZIP(), []int{17}
+	return file_workfort_replicator_v1_queue_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *EmergencyStopRequest) GetPrinterId() string {
@@ -1459,7 +1605,7 @@ const file_workfort_replicator_v1_queue_proto_rawDesc = "" +
 	"\bslot_map\x18\x05 \x03(\v2#.workfort.replicator.v1.SlotMappingR\aslotMap\x12$\n" +
 	"\vauto_refill\x18\x06 \x01(\bH\x00R\n" +
 	"autoRefill\x88\x01\x01B\x0e\n" +
-	"\f_auto_refill\"\x91\x05\n" +
+	"\f_auto_refill\"\xc9\x05\n" +
 	"\bPrintJob\x12\x15\n" +
 	"\x06job_id\x18\x01 \x01(\tR\x05jobId\x12\x1d\n" +
 	"\n" +
@@ -1479,8 +1625,12 @@ const file_workfort_replicator_v1_queue_proto_rawDesc = "" +
 	"created_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
 	"updated_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x122\n" +
-	"\x15dispatch_fence_reason\x18\x0e \x01(\tR\x13dispatchFenceReasonB\x15\n" +
-	"\x13_source_artifact_id\"l\n" +
+	"\x15dispatch_fence_reason\x18\x0e \x01(\tR\x13dispatchFenceReason\x126\n" +
+	"\x05pause\x18\x0f \x01(\v2 .workfort.replicator.v1.JobPauseR\x05pauseB\x15\n" +
+	"\x13_source_artifact_id\"j\n" +
+	"\bJobPause\x12)\n" +
+	"\x10pause_generation\x18\x01 \x01(\x04R\x0fpauseGeneration\x123\n" +
+	"\x15connection_generation\x18\x02 \x01(\x04R\x14connectionGeneration\"l\n" +
 	"\x0fListJobsRequest\x12\x1d\n" +
 	"\n" +
 	"printer_id\x18\x01 \x01(\tR\tprinterId\x12\x1b\n" +
@@ -1545,7 +1695,11 @@ const file_workfort_replicator_v1_queue_proto_rawDesc = "" +
 	" ReconcileDispatchUnknownResponse\x122\n" +
 	"\x03job\x18\x01 \x01(\v2 .workfort.replicator.v1.PrintJobR\x03job\"*\n" +
 	"\x11JobControlRequest\x12\x15\n" +
-	"\x06job_id\x18\x01 \x01(\tR\x05jobId\"5\n" +
+	"\x06job_id\x18\x01 \x01(\tR\x05jobId\"\xab\x01\n" +
+	"\x10ResumeJobRequest\x12\x15\n" +
+	"\x06job_id\x18\x01 \x01(\tR\x05jobId\x12:\n" +
+	"\x19expected_pause_generation\x18\x02 \x01(\x04R\x17expectedPauseGeneration\x12D\n" +
+	"\x1eexpected_connection_generation\x18\x03 \x01(\x04R\x1cexpectedConnectionGeneration\"5\n" +
 	"\x14EmergencyStopRequest\x12\x1d\n" +
 	"\n" +
 	"printer_id\x18\x01 \x01(\tR\tprinterId*\x9c\x02\n" +
@@ -1578,49 +1732,52 @@ func file_workfort_replicator_v1_queue_proto_rawDescGZIP() []byte {
 }
 
 var file_workfort_replicator_v1_queue_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_workfort_replicator_v1_queue_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
+var file_workfort_replicator_v1_queue_proto_msgTypes = make([]protoimpl.MessageInfo, 20)
 var file_workfort_replicator_v1_queue_proto_goTypes = []any{
 	(JobStatus)(0),                             // 0: workfort.replicator.v1.JobStatus
 	(DispatchReconciliationOutcome)(0),         // 1: workfort.replicator.v1.DispatchReconciliationOutcome
 	(*SlotMapping)(nil),                        // 2: workfort.replicator.v1.SlotMapping
 	(*PrintOptions)(nil),                       // 3: workfort.replicator.v1.PrintOptions
 	(*PrintJob)(nil),                           // 4: workfort.replicator.v1.PrintJob
-	(*ListJobsRequest)(nil),                    // 5: workfort.replicator.v1.ListJobsRequest
-	(*ListJobsResponse)(nil),                   // 6: workfort.replicator.v1.ListJobsResponse
-	(*EnqueueJobRequest)(nil),                  // 7: workfort.replicator.v1.EnqueueJobRequest
-	(*GetJobRequest)(nil),                      // 8: workfort.replicator.v1.GetJobRequest
-	(*PrintJobResponse)(nil),                   // 9: workfort.replicator.v1.PrintJobResponse
-	(*ReorderQueueRequest)(nil),                // 10: workfort.replicator.v1.ReorderQueueRequest
-	(*CreateConfirmationChallengeRequest)(nil), // 11: workfort.replicator.v1.CreateConfirmationChallengeRequest
-	(*ConfirmationChallenge)(nil),              // 12: workfort.replicator.v1.ConfirmationChallenge
-	(*ConfirmationChallengeResponse)(nil),      // 13: workfort.replicator.v1.ConfirmationChallengeResponse
-	(*ConfirmStartRequest)(nil),                // 14: workfort.replicator.v1.ConfirmStartRequest
-	(*ConfirmStartResponse)(nil),               // 15: workfort.replicator.v1.ConfirmStartResponse
-	(*ReconcileDispatchUnknownRequest)(nil),    // 16: workfort.replicator.v1.ReconcileDispatchUnknownRequest
-	(*ReconcileDispatchUnknownResponse)(nil),   // 17: workfort.replicator.v1.ReconcileDispatchUnknownResponse
-	(*JobControlRequest)(nil),                  // 18: workfort.replicator.v1.JobControlRequest
-	(*EmergencyStopRequest)(nil),               // 19: workfort.replicator.v1.EmergencyStopRequest
-	(*timestamppb.Timestamp)(nil),              // 20: google.protobuf.Timestamp
+	(*JobPause)(nil),                           // 5: workfort.replicator.v1.JobPause
+	(*ListJobsRequest)(nil),                    // 6: workfort.replicator.v1.ListJobsRequest
+	(*ListJobsResponse)(nil),                   // 7: workfort.replicator.v1.ListJobsResponse
+	(*EnqueueJobRequest)(nil),                  // 8: workfort.replicator.v1.EnqueueJobRequest
+	(*GetJobRequest)(nil),                      // 9: workfort.replicator.v1.GetJobRequest
+	(*PrintJobResponse)(nil),                   // 10: workfort.replicator.v1.PrintJobResponse
+	(*ReorderQueueRequest)(nil),                // 11: workfort.replicator.v1.ReorderQueueRequest
+	(*CreateConfirmationChallengeRequest)(nil), // 12: workfort.replicator.v1.CreateConfirmationChallengeRequest
+	(*ConfirmationChallenge)(nil),              // 13: workfort.replicator.v1.ConfirmationChallenge
+	(*ConfirmationChallengeResponse)(nil),      // 14: workfort.replicator.v1.ConfirmationChallengeResponse
+	(*ConfirmStartRequest)(nil),                // 15: workfort.replicator.v1.ConfirmStartRequest
+	(*ConfirmStartResponse)(nil),               // 16: workfort.replicator.v1.ConfirmStartResponse
+	(*ReconcileDispatchUnknownRequest)(nil),    // 17: workfort.replicator.v1.ReconcileDispatchUnknownRequest
+	(*ReconcileDispatchUnknownResponse)(nil),   // 18: workfort.replicator.v1.ReconcileDispatchUnknownResponse
+	(*JobControlRequest)(nil),                  // 19: workfort.replicator.v1.JobControlRequest
+	(*ResumeJobRequest)(nil),                   // 20: workfort.replicator.v1.ResumeJobRequest
+	(*EmergencyStopRequest)(nil),               // 21: workfort.replicator.v1.EmergencyStopRequest
+	(*timestamppb.Timestamp)(nil),              // 22: google.protobuf.Timestamp
 }
 var file_workfort_replicator_v1_queue_proto_depIdxs = []int32{
 	2,  // 0: workfort.replicator.v1.PrintOptions.slot_map:type_name -> workfort.replicator.v1.SlotMapping
 	0,  // 1: workfort.replicator.v1.PrintJob.status:type_name -> workfort.replicator.v1.JobStatus
 	3,  // 2: workfort.replicator.v1.PrintJob.options:type_name -> workfort.replicator.v1.PrintOptions
-	20, // 3: workfort.replicator.v1.PrintJob.created_at:type_name -> google.protobuf.Timestamp
-	20, // 4: workfort.replicator.v1.PrintJob.updated_at:type_name -> google.protobuf.Timestamp
-	4,  // 5: workfort.replicator.v1.ListJobsResponse.jobs:type_name -> workfort.replicator.v1.PrintJob
-	3,  // 6: workfort.replicator.v1.EnqueueJobRequest.options:type_name -> workfort.replicator.v1.PrintOptions
-	4,  // 7: workfort.replicator.v1.PrintJobResponse.job:type_name -> workfort.replicator.v1.PrintJob
-	20, // 8: workfort.replicator.v1.ConfirmationChallenge.expires_at:type_name -> google.protobuf.Timestamp
-	12, // 9: workfort.replicator.v1.ConfirmationChallengeResponse.challenge:type_name -> workfort.replicator.v1.ConfirmationChallenge
-	4,  // 10: workfort.replicator.v1.ConfirmStartResponse.job:type_name -> workfort.replicator.v1.PrintJob
-	1,  // 11: workfort.replicator.v1.ReconcileDispatchUnknownRequest.outcome:type_name -> workfort.replicator.v1.DispatchReconciliationOutcome
-	4,  // 12: workfort.replicator.v1.ReconcileDispatchUnknownResponse.job:type_name -> workfort.replicator.v1.PrintJob
-	13, // [13:13] is the sub-list for method output_type
-	13, // [13:13] is the sub-list for method input_type
-	13, // [13:13] is the sub-list for extension type_name
-	13, // [13:13] is the sub-list for extension extendee
-	0,  // [0:13] is the sub-list for field type_name
+	22, // 3: workfort.replicator.v1.PrintJob.created_at:type_name -> google.protobuf.Timestamp
+	22, // 4: workfort.replicator.v1.PrintJob.updated_at:type_name -> google.protobuf.Timestamp
+	5,  // 5: workfort.replicator.v1.PrintJob.pause:type_name -> workfort.replicator.v1.JobPause
+	4,  // 6: workfort.replicator.v1.ListJobsResponse.jobs:type_name -> workfort.replicator.v1.PrintJob
+	3,  // 7: workfort.replicator.v1.EnqueueJobRequest.options:type_name -> workfort.replicator.v1.PrintOptions
+	4,  // 8: workfort.replicator.v1.PrintJobResponse.job:type_name -> workfort.replicator.v1.PrintJob
+	22, // 9: workfort.replicator.v1.ConfirmationChallenge.expires_at:type_name -> google.protobuf.Timestamp
+	13, // 10: workfort.replicator.v1.ConfirmationChallengeResponse.challenge:type_name -> workfort.replicator.v1.ConfirmationChallenge
+	4,  // 11: workfort.replicator.v1.ConfirmStartResponse.job:type_name -> workfort.replicator.v1.PrintJob
+	1,  // 12: workfort.replicator.v1.ReconcileDispatchUnknownRequest.outcome:type_name -> workfort.replicator.v1.DispatchReconciliationOutcome
+	4,  // 13: workfort.replicator.v1.ReconcileDispatchUnknownResponse.job:type_name -> workfort.replicator.v1.PrintJob
+	14, // [14:14] is the sub-list for method output_type
+	14, // [14:14] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_workfort_replicator_v1_queue_proto_init() }
@@ -1630,15 +1787,15 @@ func file_workfort_replicator_v1_queue_proto_init() {
 	}
 	file_workfort_replicator_v1_queue_proto_msgTypes[1].OneofWrappers = []any{}
 	file_workfort_replicator_v1_queue_proto_msgTypes[2].OneofWrappers = []any{}
-	file_workfort_replicator_v1_queue_proto_msgTypes[5].OneofWrappers = []any{}
-	file_workfort_replicator_v1_queue_proto_msgTypes[14].OneofWrappers = []any{}
+	file_workfort_replicator_v1_queue_proto_msgTypes[6].OneofWrappers = []any{}
+	file_workfort_replicator_v1_queue_proto_msgTypes[15].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_replicator_v1_queue_proto_rawDesc), len(file_workfort_replicator_v1_queue_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   18,
+			NumMessages:   20,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -334,6 +334,45 @@
         }
       },
       "binary_hex": "0afe020a29706a6f625f31643266336134622d356336642d346537662d386139622d30633164326533663461356212287072745f30633661346630652d366430662d346630612d396435332d326237633165386139663130180a2001280932286172745f33663162376335322d386530642d346136622d396334312d3564326537663861396231303a286172745f37613930643465362d323163662d346233382d386635652d3063366231643365346632314240396638366430383138383463376436353961326665616130633535616430313561336266346631623262306238323263643135643663313562306630306130384a240a1254657874757265642050454920506c617465100120012a0218022a040801100130005240666436316130336166346637376438373066633231653035653765383036373830393563393264383038636662336235633237396565303463373461636131335a077573725f6b696d620608d09fd2d9066a0608d09fd2d906720a7265706c795f6c6f7374"
+    },
+    {
+      "id": "paused, and a person can resume it",
+      "body": {
+        "job": {
+          "job_id": "pjob_1d2f3a4b-5c6d-4e7f-8a9b-0c1d2e3f4a5b",
+          "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+          "queue_version": "11",
+          "position": 1,
+          "status": "JOB_STATUS_PAUSED",
+          "source_artifact_id": "art_3f1b7c52-8e0d-4a6b-9c41-5d2e7f8a9b10",
+          "printable_artifact_id": "art_7a90d4e6-21cf-4b38-8f5e-0c6b1d3e4f21",
+          "printable_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+          "options": {
+            "bed_type": "Textured PEI Plate",
+            "bed_leveling": true,
+            "timelapse": true,
+            "slot_map": [
+              {
+                "slot_id": 2
+              },
+              {
+                "tool": 1,
+                "unit_id": 1
+              }
+            ],
+            "auto_refill": false
+          },
+          "options_hash": "fd61a03af4f77d870fc21e05e7e80678095c92d808cfb3b5c279ee04c74aca13",
+          "created_by": "usr_kim",
+          "created_at": "2026-12-30T05:00:00Z",
+          "updated_at": "2026-12-30T05:00:00Z",
+          "pause": {
+            "pause_generation": "3",
+            "connection_generation": "42"
+          }
+        }
+      },
+      "binary_hex": "0af8020a29706a6f625f31643266336134622d356336642d346537662d386139622d30633164326533663461356212287072745f30633661346630652d366430662d346630612d396435332d326237633165386139663130180b2001280532286172745f33663162376335322d386530642d346136622d396334312d3564326537663861396231303a286172745f37613930643465362d323163662d346233382d386635652d3063366231643365346632314240396638366430383138383463376436353961326665616130633535616430313561336266346631623262306238323263643135643663313562306630306130384a240a1254657874757265642050454920506c617465100120012a0218022a040801100130005240666436316130336166346637376438373066633231653035653765383036373830393563393264383038636662336235633237396565303463373461636131335a077573725f6b696d620608d09fd2d9066a0608d09fd2d9067a040803102a"
     }
   ],
   "invalid_jobs": [
@@ -1091,6 +1130,149 @@
         "updated_at": "2026-12-30T05:00:00Z",
         "dispatch_fence_reason": "dial tcp 192.0.2.7:1883: timeout"
       }
+    },
+    {
+      "id": "pause while printing",
+      "body": {
+        "job_id": "pjob_1d2f3a4b-5c6d-4e7f-8a9b-0c1d2e3f4a5b",
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "queue_version": "11",
+        "position": 1,
+        "status": "JOB_STATUS_PRINTING",
+        "source_artifact_id": "art_3f1b7c52-8e0d-4a6b-9c41-5d2e7f8a9b10",
+        "printable_artifact_id": "art_7a90d4e6-21cf-4b38-8f5e-0c6b1d3e4f21",
+        "printable_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        "options": {
+          "bed_type": "Textured PEI Plate",
+          "bed_leveling": true,
+          "timelapse": true,
+          "slot_map": [
+            {
+              "slot_id": 2
+            },
+            {
+              "tool": 1,
+              "unit_id": 1
+            }
+          ],
+          "auto_refill": false
+        },
+        "options_hash": "fd61a03af4f77d870fc21e05e7e80678095c92d808cfb3b5c279ee04c74aca13",
+        "created_by": "usr_kim",
+        "created_at": "2026-12-30T05:00:00Z",
+        "updated_at": "2026-12-30T05:00:00Z",
+        "pause": {
+          "pause_generation": "3",
+          "connection_generation": "42"
+        }
+      }
+    },
+    {
+      "id": "pause of a fenced job",
+      "body": {
+        "job_id": "pjob_1d2f3a4b-5c6d-4e7f-8a9b-0c1d2e3f4a5b",
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "queue_version": "11",
+        "position": 1,
+        "status": "JOB_STATUS_DISPATCH_UNKNOWN",
+        "source_artifact_id": "art_3f1b7c52-8e0d-4a6b-9c41-5d2e7f8a9b10",
+        "printable_artifact_id": "art_7a90d4e6-21cf-4b38-8f5e-0c6b1d3e4f21",
+        "printable_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        "options": {
+          "bed_type": "Textured PEI Plate",
+          "bed_leveling": true,
+          "timelapse": true,
+          "slot_map": [
+            {
+              "slot_id": 2
+            },
+            {
+              "tool": 1,
+              "unit_id": 1
+            }
+          ],
+          "auto_refill": false
+        },
+        "options_hash": "fd61a03af4f77d870fc21e05e7e80678095c92d808cfb3b5c279ee04c74aca13",
+        "created_by": "usr_kim",
+        "created_at": "2026-12-30T05:00:00Z",
+        "updated_at": "2026-12-30T05:00:00Z",
+        "pause": {
+          "pause_generation": "3",
+          "connection_generation": "42"
+        },
+        "dispatch_fence_reason": "restarted"
+      }
+    },
+    {
+      "id": "pause without pause_generation",
+      "body": {
+        "job_id": "pjob_1d2f3a4b-5c6d-4e7f-8a9b-0c1d2e3f4a5b",
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "queue_version": "11",
+        "position": 1,
+        "status": "JOB_STATUS_PAUSED",
+        "source_artifact_id": "art_3f1b7c52-8e0d-4a6b-9c41-5d2e7f8a9b10",
+        "printable_artifact_id": "art_7a90d4e6-21cf-4b38-8f5e-0c6b1d3e4f21",
+        "printable_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        "options": {
+          "bed_type": "Textured PEI Plate",
+          "bed_leveling": true,
+          "timelapse": true,
+          "slot_map": [
+            {
+              "slot_id": 2
+            },
+            {
+              "tool": 1,
+              "unit_id": 1
+            }
+          ],
+          "auto_refill": false
+        },
+        "options_hash": "fd61a03af4f77d870fc21e05e7e80678095c92d808cfb3b5c279ee04c74aca13",
+        "created_by": "usr_kim",
+        "created_at": "2026-12-30T05:00:00Z",
+        "updated_at": "2026-12-30T05:00:00Z",
+        "pause": {
+          "connection_generation": "42"
+        }
+      }
+    },
+    {
+      "id": "pause without connection_generation",
+      "body": {
+        "job_id": "pjob_1d2f3a4b-5c6d-4e7f-8a9b-0c1d2e3f4a5b",
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "queue_version": "11",
+        "position": 1,
+        "status": "JOB_STATUS_PAUSED",
+        "source_artifact_id": "art_3f1b7c52-8e0d-4a6b-9c41-5d2e7f8a9b10",
+        "printable_artifact_id": "art_7a90d4e6-21cf-4b38-8f5e-0c6b1d3e4f21",
+        "printable_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        "options": {
+          "bed_type": "Textured PEI Plate",
+          "bed_leveling": true,
+          "timelapse": true,
+          "slot_map": [
+            {
+              "slot_id": 2
+            },
+            {
+              "tool": 1,
+              "unit_id": 1
+            }
+          ],
+          "auto_refill": false
+        },
+        "options_hash": "fd61a03af4f77d870fc21e05e7e80678095c92d808cfb3b5c279ee04c74aca13",
+        "created_by": "usr_kim",
+        "created_at": "2026-12-30T05:00:00Z",
+        "updated_at": "2026-12-30T05:00:00Z",
+        "pause": {
+          "pause_generation": "3"
+        }
+      }
     }
   ],
   "statuses": [
@@ -1408,6 +1590,36 @@
             "control",
             "confirm",
             "reconcile",
+            "emergency_stop"
+          ]
+        }
+      },
+      "person with every grant but control": {
+        "kind": "interactive_human",
+        "grants": {
+          "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10": [
+            "read",
+            "enqueue",
+            "reorder",
+            "confirm",
+            "reconcile",
+            "emergency_stop"
+          ]
+        }
+      },
+      "agent with only control": {
+        "kind": "agent",
+        "grants": {
+          "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10": [
+            "read",
+            "control"
+          ]
+        }
+      },
+      "agent with only the emergency stop": {
+        "kind": "agent",
+        "grants": {
+          "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10": [
             "emergency_stop"
           ]
         }
@@ -1848,7 +2060,7 @@
         "caller": "agent with every grant",
         "call": "resume",
         "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
-        "status": 200
+        "status": 403
       },
       {
         "caller": "agent with every grant",
@@ -1914,7 +2126,7 @@
         "caller": "service with every grant",
         "call": "resume",
         "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
-        "status": 200
+        "status": 403
       },
       {
         "caller": "service with every grant",
@@ -1980,7 +2192,7 @@
         "caller": "delegated token with every grant",
         "call": "resume",
         "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
-        "status": 200
+        "status": 403
       },
       {
         "caller": "delegated token with every grant",
@@ -2046,7 +2258,7 @@
         "caller": "personal API key with every grant",
         "call": "resume",
         "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
-        "status": 200
+        "status": 403
       },
       {
         "caller": "personal API key with every grant",
@@ -2074,6 +2286,84 @@
       },
       {
         "caller": "personal API key with every grant",
+        "call": "emergency-stop",
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "status": 204
+      },
+      {
+        "caller": "person with every grant but control",
+        "call": "pause",
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "status": 403
+      },
+      {
+        "caller": "person with every grant but control",
+        "call": "resume",
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "status": 403
+      },
+      {
+        "caller": "person with every grant but control",
+        "call": "cancel",
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "status": 403
+      },
+      {
+        "caller": "person with every grant but control",
+        "call": "confirm-start",
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "status": 200
+      },
+      {
+        "caller": "person with every grant but control",
+        "call": "emergency-stop",
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "status": 204
+      },
+      {
+        "caller": "agent with only control",
+        "call": "pause",
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "status": 200
+      },
+      {
+        "caller": "agent with only control",
+        "call": "resume",
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "status": 403
+      },
+      {
+        "caller": "agent with only control",
+        "call": "cancel",
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "status": 200
+      },
+      {
+        "caller": "agent with only control",
+        "call": "confirm-start",
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "status": 403
+      },
+      {
+        "caller": "agent with only control",
+        "call": "emergency-stop",
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "status": 403
+      },
+      {
+        "caller": "agent with only the emergency stop",
+        "call": "resume",
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "status": 404
+      },
+      {
+        "caller": "agent with only the emergency stop",
+        "call": "cancel",
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "status": 404
+      },
+      {
+        "caller": "agent with only the emergency stop",
         "call": "emergency-stop",
         "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
         "status": 204
@@ -2865,6 +3155,8 @@
           "freshness": "OBSERVATION_FRESHNESS_FRESH",
           "observed_generation": 42,
           "state": "PRINTER_STATE_IDLE",
+          "driver_state": "idle",
+          "unresolved_fault": false,
           "exception_codes": []
         }
       },
@@ -2895,7 +3187,8 @@
       {
         "id": "completed print before, and the person cleared the bed",
         "set": {
-          "current.printer.state": "PRINTER_STATE_COMPLETED"
+          "current.printer.state": "PRINTER_STATE_COMPLETED",
+          "current.printer.driver_state": "completed"
         },
         "status": 200,
         "code": null
@@ -3009,7 +3302,8 @@
       {
         "id": "bed not mentioned although the printer completed",
         "set": {
-          "current.printer.state": "PRINTER_STATE_COMPLETED"
+          "current.printer.state": "PRINTER_STATE_COMPLETED",
+          "current.printer.driver_state": "completed"
         },
         "status": 400,
         "code": null,
@@ -3220,12 +3514,15 @@
         "code": "dispatch_unknown"
       },
       {
-        "id": "not the head",
+        "id": "no longer the head",
         "set": {
-          "current.position": 2
+          "challenge.state": "invalidated",
+          "current.job_status": "JOB_STATUS_QUEUED",
+          "current.position": 2,
+          "current.queue_version": 9
         },
         "status": 409,
-        "code": "job_state"
+        "code": "confirmation_invalid"
       },
       {
         "id": "already dispatching",
@@ -3279,7 +3576,8 @@
       {
         "id": "printer is PRINTING",
         "set": {
-          "current.printer.state": "PRINTER_STATE_PRINTING"
+          "current.printer.state": "PRINTER_STATE_PRINTING",
+          "current.printer.driver_state": "printing"
         },
         "status": 409,
         "code": "printer_not_ready"
@@ -3287,7 +3585,8 @@
       {
         "id": "printer is PAUSED",
         "set": {
-          "current.printer.state": "PRINTER_STATE_PAUSED"
+          "current.printer.state": "PRINTER_STATE_PAUSED",
+          "current.printer.driver_state": "paused"
         },
         "status": 409,
         "code": "printer_not_ready"
@@ -3295,7 +3594,8 @@
       {
         "id": "printer is PREPARING",
         "set": {
-          "current.printer.state": "PRINTER_STATE_PREPARING"
+          "current.printer.state": "PRINTER_STATE_PREPARING",
+          "current.printer.driver_state": "preparing"
         },
         "status": 409,
         "code": "printer_not_ready"
@@ -3303,7 +3603,8 @@
       {
         "id": "printer is ERROR",
         "set": {
-          "current.printer.state": "PRINTER_STATE_ERROR"
+          "current.printer.state": "PRINTER_STATE_ERROR",
+          "current.printer.driver_state": "error"
         },
         "status": 409,
         "code": "printer_not_ready"
@@ -3311,7 +3612,8 @@
       {
         "id": "printer is OFFLINE",
         "set": {
-          "current.printer.state": "PRINTER_STATE_OFFLINE"
+          "current.printer.state": "PRINTER_STATE_OFFLINE",
+          "current.printer.driver_state": "unknown"
         },
         "status": 409,
         "code": "printer_not_ready"
@@ -3319,7 +3621,8 @@
       {
         "id": "printer is UNSPECIFIED",
         "set": {
-          "current.printer.state": "PRINTER_STATE_UNSPECIFIED"
+          "current.printer.state": "PRINTER_STATE_UNSPECIFIED",
+          "current.printer.driver_state": "unknown"
         },
         "status": 409,
         "code": "printer_not_ready"
@@ -3333,6 +3636,78 @@
         },
         "status": 409,
         "code": "printer_not_ready"
+      },
+      {
+        "id": "finished stopping",
+        "set": {
+          "current.printer.state": "PRINTER_STATE_STOPPED",
+          "current.printer.driver_state": "stopped"
+        },
+        "status": 200,
+        "code": null
+      },
+      {
+        "id": "still stopping, shown as STOPPED",
+        "set": {
+          "current.printer.state": "PRINTER_STATE_STOPPED",
+          "current.printer.driver_state": "stopping"
+        },
+        "status": 409,
+        "code": "printer_not_ready"
+      },
+      {
+        "id": "recovering, shown as IDLE",
+        "set": {
+          "current.printer.driver_state": "recovering"
+        },
+        "status": 409,
+        "code": "printer_not_ready"
+      },
+      {
+        "id": "sub-status that the driver doesn't know, shown as IDLE",
+        "set": {
+          "current.printer.driver_state": "unknown"
+        },
+        "status": 409,
+        "code": "printer_not_ready"
+      },
+      {
+        "id": "interrupted, shown as PAUSED",
+        "set": {
+          "current.printer.state": "PRINTER_STATE_PAUSED",
+          "current.printer.driver_state": "interrupted"
+        },
+        "status": 409,
+        "code": "printer_not_ready"
+      },
+      {
+        "id": "unresolved fault without an exception code",
+        "set": {
+          "current.printer.unresolved_fault": true
+        },
+        "status": 409,
+        "code": "printer_not_ready"
+      },
+      {
+        "id": "ended by an emergency stop",
+        "set": {
+          "challenge.state": "invalidated",
+          "current.job_status": "JOB_STATUS_QUEUED",
+          "current.queue_version": 9
+        },
+        "status": 409,
+        "code": "confirmation_invalid"
+      },
+      {
+        "id": "ended by a change, and the client expects other values, too",
+        "set": {
+          "challenge.state": "invalidated",
+          "current.job_status": "JOB_STATUS_QUEUED",
+          "current.queue_version": 9,
+          "body.expected_queue_version": "9"
+        },
+        "status": 409,
+        "code": "confirmation_invalid"
       }
     ]
   },
@@ -3351,11 +3726,13 @@
         },
         {
           "type": "last_check",
-          "ready": true,
+          "driver_state": "idle",
+          "passed": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
-          "type": "start_sent",
+          "type": "start",
+          "sent": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
@@ -3367,6 +3744,7 @@
           "state": "PRINTER_STATE_COMPLETED",
           "file_name": "bracket.gcode",
           "attempt_id": "attempt_01",
+          "driver_state": "completed",
           "job_status": "JOB_STATUS_COMPLETED"
         }
       ]
@@ -3385,11 +3763,13 @@
         },
         {
           "type": "last_check",
-          "ready": true,
+          "driver_state": "idle",
+          "passed": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
-          "type": "start_sent",
+          "type": "start",
+          "sent": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
@@ -3412,8 +3792,15 @@
         },
         {
           "type": "last_check",
-          "ready": false,
+          "driver_state": "stopping",
+          "passed": false,
           "job_status": "JOB_STATUS_QUEUED"
+        },
+        {
+          "type": "confirm",
+          "job_status": "JOB_STATUS_QUEUED",
+          "status": 409,
+          "code": "confirmation_invalid"
         }
       ]
     },
@@ -3455,11 +3842,13 @@
         },
         {
           "type": "last_check",
-          "ready": true,
+          "driver_state": "idle",
+          "passed": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
-          "type": "start_sent",
+          "type": "start",
+          "sent": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
@@ -3474,6 +3863,7 @@
           "type": "observe",
           "state": "PRINTER_STATE_IDLE",
           "file_name": "bracket.gcode",
+          "driver_state": "idle",
           "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
         }
       ]
@@ -3492,11 +3882,13 @@
         },
         {
           "type": "last_check",
-          "ready": true,
+          "driver_state": "idle",
+          "passed": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
-          "type": "start_sent",
+          "type": "start",
+          "sent": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
@@ -3523,11 +3915,13 @@
         },
         {
           "type": "last_check",
-          "ready": true,
+          "driver_state": "idle",
+          "passed": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
-          "type": "start_sent",
+          "type": "start",
+          "sent": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
@@ -3538,6 +3932,7 @@
           "type": "observe",
           "state": "PRINTER_STATE_IDLE",
           "file_name": "",
+          "driver_state": "idle",
           "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
         },
         {
@@ -3548,6 +3943,7 @@
           "type": "observe",
           "state": "PRINTER_STATE_IDLE",
           "file_name": "",
+          "driver_state": "idle",
           "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
         },
         {
@@ -3572,11 +3968,13 @@
         },
         {
           "type": "last_check",
-          "ready": true,
+          "driver_state": "idle",
+          "passed": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
-          "type": "start_sent",
+          "type": "start",
+          "sent": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
@@ -3588,6 +3986,7 @@
           "state": "PRINTER_STATE_PRINTING",
           "file_name": "bracket.gcode",
           "printer_job_uuid": "8c1d2e3f-0000-4000-8000-0000000000ff",
+          "driver_state": "printing",
           "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
         },
         {
@@ -3595,6 +3994,7 @@
           "state": "PRINTER_STATE_COMPLETED",
           "file_name": "bracket.gcode",
           "printer_job_uuid": "8c1d2e3f-0000-4000-8000-0000000000ff",
+          "driver_state": "completed",
           "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
         }
       ]
@@ -3613,11 +4013,13 @@
         },
         {
           "type": "last_check",
-          "ready": true,
+          "driver_state": "idle",
+          "passed": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
-          "type": "start_sent",
+          "type": "start",
+          "sent": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
@@ -3629,12 +4031,14 @@
           "state": "PRINTER_STATE_PRINTING",
           "file_name": "other.gcode",
           "printer_job_uuid": "8c1d2e3f-0000-4000-8000-0000000000ff",
+          "driver_state": "printing",
           "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
         },
         {
           "type": "observe",
           "state": "PRINTER_STATE_IDLE",
           "file_name": "",
+          "driver_state": "idle",
           "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
         }
       ]
@@ -3653,11 +4057,13 @@
         },
         {
           "type": "last_check",
-          "ready": true,
+          "driver_state": "idle",
+          "passed": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
-          "type": "start_sent",
+          "type": "start",
+          "sent": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
@@ -3669,6 +4075,7 @@
           "state": "PRINTER_STATE_PRINTING",
           "file_name": "bracket.gcode",
           "attempt_id": "attempt_00",
+          "driver_state": "printing",
           "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
         }
       ]
@@ -3687,11 +4094,13 @@
         },
         {
           "type": "last_check",
-          "ready": true,
+          "driver_state": "idle",
+          "passed": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
-          "type": "start_sent",
+          "type": "start",
+          "sent": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
@@ -3702,6 +4111,7 @@
           "type": "observe",
           "state": "PRINTER_STATE_ERROR",
           "file_name": "bracket.gcode",
+          "driver_state": "error",
           "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
         }
       ]
@@ -3720,25 +4130,34 @@
         },
         {
           "type": "last_check",
-          "ready": true,
+          "driver_state": "idle",
+          "passed": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
-          "type": "start_sent",
+          "type": "start",
+          "sent": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
           "type": "emergency_stop",
-          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+          "deliverable": true,
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN",
+          "status": 204,
+          "code": null
         },
         {
           "type": "emergency_stop",
-          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+          "deliverable": true,
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN",
+          "status": 204,
+          "code": null
         },
         {
           "type": "observe",
           "state": "PRINTER_STATE_STOPPED",
           "file_name": "bracket.gcode",
+          "driver_state": "stopped",
           "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
         }
       ]
@@ -3757,11 +4176,13 @@
         },
         {
           "type": "last_check",
-          "ready": true,
+          "driver_state": "idle",
+          "passed": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
-          "type": "start_sent",
+          "type": "start",
+          "sent": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
@@ -3773,6 +4194,7 @@
           "state": "PRINTER_STATE_PRINTING",
           "file_name": "bracket.gcode",
           "attempt_id": "attempt_01",
+          "driver_state": "printing",
           "job_status": "JOB_STATUS_PRINTING"
         }
       ]
@@ -3791,11 +4213,13 @@
         },
         {
           "type": "last_check",
-          "ready": true,
+          "driver_state": "idle",
+          "passed": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
-          "type": "start_sent",
+          "type": "start",
+          "sent": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
@@ -3807,6 +4231,7 @@
           "state": "PRINTER_STATE_COMPLETED",
           "file_name": "bracket.gcode",
           "attempt_id": "attempt_01",
+          "driver_state": "completed",
           "job_status": "JOB_STATUS_COMPLETED"
         }
       ]
@@ -3825,11 +4250,13 @@
         },
         {
           "type": "last_check",
-          "ready": true,
+          "driver_state": "idle",
+          "passed": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
-          "type": "start_sent",
+          "type": "start",
+          "sent": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
@@ -3867,11 +4294,13 @@
         },
         {
           "type": "last_check",
-          "ready": true,
+          "driver_state": "idle",
+          "passed": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
-          "type": "start_sent",
+          "type": "start",
+          "sent": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
@@ -3903,11 +4332,13 @@
         },
         {
           "type": "last_check",
-          "ready": true,
+          "driver_state": "idle",
+          "passed": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
-          "type": "start_sent",
+          "type": "start",
+          "sent": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
@@ -3919,6 +4350,7 @@
           "state": "PRINTER_STATE_PRINTING",
           "file_name": "bracket.gcode",
           "printer_job_uuid": "8c1d2e3f-0000-4000-8000-000000000001",
+          "driver_state": "printing",
           "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
         },
         {
@@ -3947,11 +4379,13 @@
         },
         {
           "type": "last_check",
-          "ready": true,
+          "driver_state": "idle",
+          "passed": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
-          "type": "start_sent",
+          "type": "start",
+          "sent": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
@@ -3963,6 +4397,7 @@
           "state": "PRINTER_STATE_PAUSED",
           "file_name": "bracket.gcode",
           "printer_job_uuid": "8c1d2e3f-0000-4000-8000-000000000001",
+          "driver_state": "paused",
           "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
         },
         {
@@ -3991,11 +4426,13 @@
         },
         {
           "type": "last_check",
-          "ready": true,
+          "driver_state": "idle",
+          "passed": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
-          "type": "start_sent",
+          "type": "start",
+          "sent": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
@@ -4006,6 +4443,7 @@
           "type": "observe",
           "state": "PRINTER_STATE_PRINTING",
           "file_name": "bracket.gcode",
+          "driver_state": "printing",
           "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
         },
         {
@@ -4033,11 +4471,13 @@
         },
         {
           "type": "last_check",
-          "ready": true,
+          "driver_state": "idle",
+          "passed": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
-          "type": "start_sent",
+          "type": "start",
+          "sent": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
@@ -4049,6 +4489,7 @@
           "state": "PRINTER_STATE_PRINTING",
           "file_name": "bracket.gcode",
           "printer_job_uuid": "8c1d2e3f-0000-4000-8000-0000000000ff",
+          "driver_state": "printing",
           "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
         },
         {
@@ -4086,11 +4527,13 @@
         },
         {
           "type": "last_check",
-          "ready": true,
+          "driver_state": "idle",
+          "passed": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
-          "type": "start_sent",
+          "type": "start",
+          "sent": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
@@ -4101,6 +4544,7 @@
           "type": "observe",
           "state": "PRINTER_STATE_IDLE",
           "file_name": "bracket.gcode",
+          "driver_state": "idle",
           "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
         },
         {
@@ -4128,11 +4572,13 @@
         },
         {
           "type": "last_check",
-          "ready": true,
+          "driver_state": "idle",
+          "passed": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
-          "type": "start_sent",
+          "type": "start",
+          "sent": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
@@ -4143,6 +4589,7 @@
           "type": "observe",
           "state": "PRINTER_STATE_PRINTING",
           "file_name": "bracket.gcode",
+          "driver_state": "printing",
           "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
         },
         {
@@ -4174,11 +4621,13 @@
         },
         {
           "type": "last_check",
-          "ready": true,
+          "driver_state": "idle",
+          "passed": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
-          "type": "start_sent",
+          "type": "start",
+          "sent": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
@@ -4255,11 +4704,13 @@
         },
         {
           "type": "last_check",
-          "ready": true,
+          "driver_state": "idle",
+          "passed": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
-          "type": "start_sent",
+          "type": "start",
+          "sent": true,
           "job_status": "JOB_STATUS_DISPATCHING"
         },
         {
@@ -4274,6 +4725,1019 @@
           "job_status": "JOB_STATUS_PRINTING",
           "status": 409,
           "code": "job_state"
+        }
+      ]
+    },
+    {
+      "id": "still stopping at the last check",
+      "attempt_id": "attempt_01",
+      "file_name": "bracket.gcode",
+      "starts_sent": 0,
+      "steps": [
+        {
+          "type": "confirm",
+          "status": 200,
+          "code": null,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_STOPPED",
+          "driver_state": "stopping",
+          "file_name": "bracket.gcode",
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "last_check",
+          "driver_state": "stopping",
+          "passed": false,
+          "job_status": "JOB_STATUS_QUEUED"
+        },
+        {
+          "type": "start",
+          "sent": false,
+          "job_status": "JOB_STATUS_QUEUED"
+        },
+        {
+          "type": "confirm",
+          "status": 409,
+          "code": "confirmation_invalid",
+          "job_status": "JOB_STATUS_QUEUED"
+        }
+      ]
+    },
+    {
+      "id": "reconnect during the upload",
+      "attempt_id": "attempt_01",
+      "file_name": "bracket.gcode",
+      "starts_sent": 0,
+      "steps": [
+        {
+          "type": "confirm",
+          "status": 200,
+          "code": null,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "link_lost",
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "reconnected",
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "upload_done",
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "last_check",
+          "driver_state": "idle",
+          "passed": false,
+          "job_status": "JOB_STATUS_QUEUED"
+        },
+        {
+          "type": "start",
+          "sent": false,
+          "job_status": "JOB_STATUS_QUEUED"
+        },
+        {
+          "type": "confirm",
+          "status": 409,
+          "code": "confirmation_invalid",
+          "job_status": "JOB_STATUS_QUEUED"
+        }
+      ]
+    },
+    {
+      "id": "link lost during the upload, and still down",
+      "attempt_id": "attempt_01",
+      "file_name": "bracket.gcode",
+      "starts_sent": 0,
+      "steps": [
+        {
+          "type": "confirm",
+          "status": 200,
+          "code": null,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "link_lost",
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "last_check",
+          "driver_state": "unknown",
+          "passed": false,
+          "job_status": "JOB_STATUS_QUEUED"
+        },
+        {
+          "type": "start",
+          "sent": false,
+          "job_status": "JOB_STATUS_QUEUED"
+        },
+        {
+          "type": "confirm",
+          "status": 409,
+          "code": "confirmation_invalid",
+          "job_status": "JOB_STATUS_QUEUED"
+        }
+      ]
+    },
+    {
+      "id": "reconnect between the last check and the start",
+      "attempt_id": "attempt_01",
+      "file_name": "bracket.gcode",
+      "starts_sent": 0,
+      "steps": [
+        {
+          "type": "confirm",
+          "status": 200,
+          "code": null,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "last_check",
+          "driver_state": "idle",
+          "passed": true,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "link_lost",
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "reconnected",
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "start",
+          "sent": false,
+          "job_status": "JOB_STATUS_QUEUED"
+        },
+        {
+          "type": "confirm",
+          "status": 409,
+          "code": "confirmation_invalid",
+          "job_status": "JOB_STATUS_QUEUED"
+        }
+      ]
+    },
+    {
+      "id": "another state during the upload, and ready again",
+      "attempt_id": "attempt_01",
+      "file_name": "bracket.gcode",
+      "starts_sent": 0,
+      "steps": [
+        {
+          "type": "confirm",
+          "status": 200,
+          "code": null,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_PRINTING",
+          "driver_state": "printing",
+          "file_name": "bracket.gcode",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-0000000000ff",
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_IDLE",
+          "driver_state": "idle",
+          "file_name": "bracket.gcode",
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "upload_done",
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "last_check",
+          "driver_state": "idle",
+          "passed": false,
+          "job_status": "JOB_STATUS_QUEUED"
+        },
+        {
+          "type": "start",
+          "sent": false,
+          "job_status": "JOB_STATUS_QUEUED"
+        }
+      ]
+    },
+    {
+      "id": "another state between the last check and the start",
+      "attempt_id": "attempt_01",
+      "file_name": "bracket.gcode",
+      "starts_sent": 0,
+      "steps": [
+        {
+          "type": "confirm",
+          "status": 200,
+          "code": null,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "last_check",
+          "driver_state": "idle",
+          "passed": true,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_PAUSED",
+          "driver_state": "recovering",
+          "file_name": "bracket.gcode",
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "start",
+          "sent": false,
+          "job_status": "JOB_STATUS_QUEUED"
+        }
+      ]
+    },
+    {
+      "id": "own upload and a job added behind don't count",
+      "attempt_id": "attempt_01",
+      "file_name": "bracket.gcode",
+      "starts_sent": 1,
+      "steps": [
+        {
+          "type": "confirm",
+          "status": 200,
+          "code": null,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "tail_job_added",
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "upload_done",
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "last_check",
+          "driver_state": "idle",
+          "passed": true,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "start",
+          "sent": true,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "accepted",
+          "job_status": "JOB_STATUS_PRINTING"
+        }
+      ]
+    },
+    {
+      "id": "emergency stop during a blocked upload",
+      "attempt_id": "attempt_01",
+      "file_name": "bracket.gcode",
+      "starts_sent": 0,
+      "steps": [
+        {
+          "type": "confirm",
+          "status": 200,
+          "code": null,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "emergency_stop",
+          "deliverable": true,
+          "status": 204,
+          "code": null,
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "upload_done",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "last_check",
+          "driver_state": "idle",
+          "passed": false,
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "start",
+          "sent": false,
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "confirm",
+          "status": 409,
+          "code": "dispatch_unknown",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        }
+      ]
+    },
+    {
+      "id": "emergency stop that can't be sent, during a blocked upload",
+      "attempt_id": "attempt_01",
+      "file_name": "bracket.gcode",
+      "starts_sent": 0,
+      "steps": [
+        {
+          "type": "confirm",
+          "status": 200,
+          "code": null,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "emergency_stop",
+          "deliverable": false,
+          "status": 503,
+          "code": null,
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "upload_done",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "last_check",
+          "driver_state": "idle",
+          "passed": false,
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "start",
+          "sent": false,
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "confirm",
+          "status": 409,
+          "code": "dispatch_unknown",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        }
+      ]
+    },
+    {
+      "id": "emergency stop between the last check and the start",
+      "attempt_id": "attempt_01",
+      "file_name": "bracket.gcode",
+      "starts_sent": 0,
+      "steps": [
+        {
+          "type": "confirm",
+          "status": 200,
+          "code": null,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "last_check",
+          "driver_state": "idle",
+          "passed": true,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "emergency_stop",
+          "deliverable": true,
+          "status": 204,
+          "code": null,
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "start",
+          "sent": false,
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        }
+      ]
+    },
+    {
+      "id": "emergency stop that can't be sent, between the last check and the start",
+      "attempt_id": "attempt_01",
+      "file_name": "bracket.gcode",
+      "starts_sent": 0,
+      "steps": [
+        {
+          "type": "confirm",
+          "status": 200,
+          "code": null,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "last_check",
+          "driver_state": "idle",
+          "passed": true,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "emergency_stop",
+          "deliverable": false,
+          "status": 503,
+          "code": null,
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "start",
+          "sent": false,
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        }
+      ]
+    },
+    {
+      "id": "late answer after an emergency stop: accepted",
+      "attempt_id": "attempt_01",
+      "file_name": "bracket.gcode",
+      "starts_sent": 1,
+      "steps": [
+        {
+          "type": "confirm",
+          "status": 200,
+          "code": null,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "last_check",
+          "driver_state": "idle",
+          "passed": true,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "start",
+          "sent": true,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "emergency_stop",
+          "deliverable": true,
+          "status": 204,
+          "code": null,
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "accepted",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_PRINTING",
+          "driver_state": "printing",
+          "file_name": "bracket.gcode",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-0000000000ff",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        }
+      ]
+    },
+    {
+      "id": "late answer after an emergency stop: refused",
+      "attempt_id": "attempt_01",
+      "file_name": "bracket.gcode",
+      "starts_sent": 1,
+      "steps": [
+        {
+          "type": "confirm",
+          "status": 200,
+          "code": null,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "last_check",
+          "driver_state": "idle",
+          "passed": true,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "start",
+          "sent": true,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "emergency_stop",
+          "deliverable": false,
+          "status": 503,
+          "code": null,
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "refused",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        }
+      ]
+    },
+    {
+      "id": "late answer with an ID: only an observation of that ID correlates",
+      "attempt_id": "attempt_01",
+      "file_name": "bracket.gcode",
+      "starts_sent": 1,
+      "steps": [
+        {
+          "type": "confirm",
+          "status": 200,
+          "code": null,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "last_check",
+          "driver_state": "idle",
+          "passed": true,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "start",
+          "sent": true,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "reply_lost",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "accepted",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-000000000001",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_PRINTING",
+          "driver_state": "printing",
+          "file_name": "bracket.gcode",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-0000000000ff",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_PRINTING",
+          "driver_state": "printing",
+          "file_name": "bracket.gcode",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-000000000001",
+          "job_status": "JOB_STATUS_PRINTING"
+        }
+      ]
+    },
+    {
+      "id": "restart during the upload",
+      "attempt_id": "attempt_01",
+      "file_name": "bracket.gcode",
+      "starts_sent": 0,
+      "steps": [
+        {
+          "type": "confirm",
+          "status": 200,
+          "code": null,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "restart",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "reconnected",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "last_check",
+          "driver_state": "idle",
+          "passed": false,
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "start",
+          "sent": false,
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        }
+      ]
+    },
+    {
+      "id": "restart after the last check",
+      "attempt_id": "attempt_01",
+      "file_name": "bracket.gcode",
+      "starts_sent": 0,
+      "steps": [
+        {
+          "type": "confirm",
+          "status": 200,
+          "code": null,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "last_check",
+          "driver_state": "idle",
+          "passed": true,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "restart",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "reconnected",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "start",
+          "sent": false,
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        }
+      ]
+    },
+    {
+      "id": "late answer after a person reconciled",
+      "attempt_id": "attempt_01",
+      "file_name": "bracket.gcode",
+      "starts_sent": 1,
+      "steps": [
+        {
+          "type": "confirm",
+          "status": 200,
+          "code": null,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "last_check",
+          "driver_state": "idle",
+          "passed": true,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "start",
+          "sent": true,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "reply_lost",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "reconcile",
+          "caller_kind": "interactive_human",
+          "may_reconcile": true,
+          "outcome": "DISPATCH_RECONCILIATION_OUTCOME_NOT_RUNNING_CLEAR_FENCE",
+          "job_status": "JOB_STATUS_FAILED",
+          "status": 200,
+          "code": null
+        },
+        {
+          "type": "accepted",
+          "job_status": "JOB_STATUS_FAILED"
+        }
+      ]
+    },
+    {
+      "id": "contradiction: running, but the printer reports another attempt",
+      "attempt_id": "attempt_01",
+      "file_name": "bracket.gcode",
+      "starts_sent": 1,
+      "steps": [
+        {
+          "type": "confirm",
+          "status": 200,
+          "code": null,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "last_check",
+          "driver_state": "idle",
+          "passed": true,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "start",
+          "sent": true,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "reply_lost",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_PRINTING",
+          "driver_state": "printing",
+          "file_name": "bracket.gcode",
+          "attempt_id": "attempt_00",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-0000000000ff",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "reconcile",
+          "caller_kind": "interactive_human",
+          "may_reconcile": true,
+          "outcome": "DISPATCH_RECONCILIATION_OUTCOME_RUNNING_ON_PRINTER",
+          "observed_printer_job_uuid": "8c1d2e3f-0000-4000-8000-0000000000ff",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN",
+          "status": 409,
+          "code": "attempt_mismatch"
+        }
+      ]
+    },
+    {
+      "id": "contradiction: running, but the printer reports another ID than this attempt has",
+      "attempt_id": "attempt_01",
+      "file_name": "bracket.gcode",
+      "starts_sent": 1,
+      "steps": [
+        {
+          "type": "confirm",
+          "status": 200,
+          "code": null,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "last_check",
+          "driver_state": "idle",
+          "passed": true,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "start",
+          "sent": true,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "reply_lost",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "accepted",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-000000000001",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_PRINTING",
+          "driver_state": "printing",
+          "file_name": "bracket.gcode",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-0000000000ff",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "reconcile",
+          "caller_kind": "interactive_human",
+          "may_reconcile": true,
+          "outcome": "DISPATCH_RECONCILIATION_OUTCOME_RUNNING_ON_PRINTER",
+          "observed_printer_job_uuid": "8c1d2e3f-0000-4000-8000-0000000000ff",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN",
+          "status": 409,
+          "code": "attempt_mismatch"
+        },
+        {
+          "type": "reconcile",
+          "caller_kind": "interactive_human",
+          "may_reconcile": true,
+          "outcome": "DISPATCH_RECONCILIATION_OUTCOME_RUNNING_ON_PRINTER",
+          "observed_printer_job_uuid": "8c1d2e3f-0000-4000-8000-000000000001",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN",
+          "status": 409,
+          "code": "attempt_mismatch"
+        },
+        {
+          "type": "reconcile",
+          "caller_kind": "interactive_human",
+          "may_reconcile": true,
+          "outcome": "DISPATCH_RECONCILIATION_OUTCOME_NOT_RUNNING_CLEAR_FENCE",
+          "observed_printer_job_uuid": "8c1d2e3f-0000-4000-8000-0000000000ff",
+          "job_status": "JOB_STATUS_FAILED",
+          "status": 200,
+          "code": null
+        }
+      ]
+    },
+    {
+      "id": "contradiction: not running, with the ID of this attempt",
+      "attempt_id": "attempt_01",
+      "file_name": "bracket.gcode",
+      "starts_sent": 1,
+      "steps": [
+        {
+          "type": "confirm",
+          "status": 200,
+          "code": null,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "last_check",
+          "driver_state": "idle",
+          "passed": true,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "start",
+          "sent": true,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "reply_lost",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "accepted",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-000000000001",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "reconcile",
+          "caller_kind": "interactive_human",
+          "may_reconcile": true,
+          "outcome": "DISPATCH_RECONCILIATION_OUTCOME_NOT_RUNNING_CLEAR_FENCE",
+          "observed_printer_job_uuid": "8c1d2e3f-0000-4000-8000-000000000001",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN",
+          "status": 409,
+          "code": "attempt_mismatch"
+        },
+        {
+          "type": "reconcile",
+          "caller_kind": "interactive_human",
+          "may_reconcile": true,
+          "outcome": "DISPATCH_RECONCILIATION_OUTCOME_NOT_RUNNING_CLEAR_FENCE",
+          "job_status": "JOB_STATUS_FAILED",
+          "status": 200,
+          "code": null
+        }
+      ]
+    },
+    {
+      "id": "reconciled with an ID: known after a reconnect",
+      "attempt_id": "attempt_01",
+      "file_name": "bracket.gcode",
+      "starts_sent": 1,
+      "steps": [
+        {
+          "type": "confirm",
+          "status": 200,
+          "code": null,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "last_check",
+          "driver_state": "idle",
+          "passed": true,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "start",
+          "sent": true,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "reply_lost",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_PRINTING",
+          "driver_state": "printing",
+          "file_name": "bracket.gcode",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-000000000001",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "reconcile",
+          "caller_kind": "interactive_human",
+          "may_reconcile": true,
+          "outcome": "DISPATCH_RECONCILIATION_OUTCOME_RUNNING_ON_PRINTER",
+          "observed_printer_job_uuid": "8c1d2e3f-0000-4000-8000-000000000001",
+          "job_status": "JOB_STATUS_PRINTING",
+          "status": 200,
+          "code": null
+        },
+        {
+          "type": "link_lost",
+          "job_status": "JOB_STATUS_PRINTING"
+        },
+        {
+          "type": "reconnected",
+          "job_status": "JOB_STATUS_PRINTING"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_COMPLETED",
+          "driver_state": "completed",
+          "file_name": "bracket.gcode",
+          "printer_job_uuid": "8c1d2e3f-0000-4000-8000-000000000001",
+          "job_status": "JOB_STATUS_COMPLETED"
+        }
+      ]
+    },
+    {
+      "id": "reconciled without an ID: followed until the link drops",
+      "attempt_id": "attempt_01",
+      "file_name": "bracket.gcode",
+      "starts_sent": 1,
+      "steps": [
+        {
+          "type": "confirm",
+          "status": 200,
+          "code": null,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "last_check",
+          "driver_state": "idle",
+          "passed": true,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "start",
+          "sent": true,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "reply_lost",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_PRINTING",
+          "driver_state": "printing",
+          "file_name": "bracket.gcode",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "reconcile",
+          "caller_kind": "interactive_human",
+          "may_reconcile": true,
+          "outcome": "DISPATCH_RECONCILIATION_OUTCOME_RUNNING_ON_PRINTER",
+          "job_status": "JOB_STATUS_PRINTING",
+          "status": 200,
+          "code": null
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_PAUSED",
+          "driver_state": "paused",
+          "file_name": "bracket.gcode",
+          "job_status": "JOB_STATUS_PAUSED"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_PRINTING",
+          "driver_state": "printing",
+          "file_name": "bracket.gcode",
+          "job_status": "JOB_STATUS_PRINTING"
+        },
+        {
+          "type": "link_lost",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "reconnected",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_PRINTING",
+          "driver_state": "printing",
+          "file_name": "bracket.gcode",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        }
+      ]
+    },
+    {
+      "id": "reconciled without an ID: unknown again after a restart",
+      "attempt_id": "attempt_01",
+      "file_name": "bracket.gcode",
+      "starts_sent": 1,
+      "steps": [
+        {
+          "type": "confirm",
+          "status": 200,
+          "code": null,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "last_check",
+          "driver_state": "idle",
+          "passed": true,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "start",
+          "sent": true,
+          "job_status": "JOB_STATUS_DISPATCHING"
+        },
+        {
+          "type": "reply_lost",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "observe",
+          "state": "PRINTER_STATE_PRINTING",
+          "driver_state": "printing",
+          "file_name": "bracket.gcode",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        {
+          "type": "reconcile",
+          "caller_kind": "interactive_human",
+          "may_reconcile": true,
+          "outcome": "DISPATCH_RECONCILIATION_OUTCOME_RUNNING_ON_PRINTER",
+          "job_status": "JOB_STATUS_PRINTING",
+          "status": 200,
+          "code": null
+        },
+        {
+          "type": "restart",
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
         }
       ]
     }
@@ -4597,6 +6061,573 @@
       "printer_write": false
     }
   ],
+  "running_controls": {
+    "base": {
+      "call": "resume",
+      "path_job_id": "pjob_1d2f3a4b-5c6d-4e7f-8a9b-0c1d2e3f4a5b",
+      "caller": {
+        "kind": "interactive_human",
+        "may_read": true,
+        "may_control": true
+      },
+      "job_status": "JOB_STATUS_PAUSED",
+      "connection_generation": 42,
+      "pause": {
+        "pause_generation": 3,
+        "connection_generation": 42,
+        "used_up": false
+      },
+      "attempt": {
+        "attempt_id": "attempt_01",
+        "printer_job_uuid": "8c1d2e3f-0000-4000-8000-000000000001"
+      },
+      "printer": {
+        "link": "LINK_PHASE_UP",
+        "freshness": "OBSERVATION_FRESHNESS_FRESH",
+        "observed_generation": 42,
+        "state": "PRINTER_STATE_PAUSED",
+        "driver_state": "paused",
+        "pause_cause": "requested",
+        "unresolved_fault": false,
+        "exception_codes": [],
+        "attempt_id": "",
+        "printer_job_uuid": "8c1d2e3f-0000-4000-8000-000000000001",
+        "file_name": "bracket.gcode"
+      },
+      "before_write": [],
+      "body": {
+        "expected_pause_generation": "3",
+        "expected_connection_generation": "42"
+      }
+    },
+    "cases": [
+      {
+        "id": "person with control resumes",
+        "set": {},
+        "status": 200,
+        "code": null,
+        "printer_write": true
+      },
+      {
+        "id": "with the job in the body",
+        "set": {
+          "body.job_id": "pjob_1d2f3a4b-5c6d-4e7f-8a9b-0c1d2e3f4a5b"
+        },
+        "status": 200,
+        "code": null,
+        "printer_write": true
+      },
+      {
+        "id": "recognized by the identifier of the attempt",
+        "set": {
+          "printer.attempt_id": "attempt_01",
+          "printer.printer_job_uuid": ""
+        },
+        "status": 200,
+        "code": null,
+        "printer_write": true
+      },
+      {
+        "id": "agent with control",
+        "set": {
+          "caller.kind": "agent"
+        },
+        "status": 403,
+        "code": null,
+        "printer_write": false
+      },
+      {
+        "id": "service with control",
+        "set": {
+          "caller.kind": "service"
+        },
+        "status": 403,
+        "code": null,
+        "printer_write": false
+      },
+      {
+        "id": "token on behalf of a person with control",
+        "set": {
+          "caller.kind": "delegated"
+        },
+        "status": 403,
+        "code": null,
+        "printer_write": false
+      },
+      {
+        "id": "personal API key with control",
+        "set": {
+          "caller.kind": "api_key"
+        },
+        "status": 403,
+        "code": null,
+        "printer_write": false
+      },
+      {
+        "id": "person without control",
+        "set": {
+          "caller.may_control": false
+        },
+        "status": 403,
+        "code": null,
+        "printer_write": false
+      },
+      {
+        "id": "agent without control",
+        "set": {
+          "caller.kind": "agent",
+          "caller.may_control": false
+        },
+        "status": 403,
+        "code": null,
+        "printer_write": false
+      },
+      {
+        "id": "person who may not read the printer",
+        "set": {
+          "caller.may_read": false
+        },
+        "status": 404,
+        "code": null,
+        "printer_write": false
+      },
+      {
+        "id": "agent that claims to be a person in the body",
+        "set": {
+          "caller.kind": "agent",
+          "body.actor_type": "HUMAN"
+        },
+        "status": 403,
+        "code": null,
+        "printer_write": false
+      },
+      {
+        "id": "identity in the body",
+        "set": {
+          "body.subject": "usr_kim"
+        },
+        "status": 400,
+        "code": null,
+        "printer_write": false
+      },
+      {
+        "id": "another job in the body",
+        "set": {
+          "body.job_id": "pjob_2e3a4b5c-6d7e-4f80-9bac-1d2e3f4a5b6c"
+        },
+        "status": 400,
+        "code": null,
+        "printer_write": false
+      },
+      {
+        "id": "no expected_pause_generation",
+        "set": {},
+        "remove": [
+          "body.expected_pause_generation"
+        ],
+        "status": 400,
+        "code": null,
+        "printer_write": false
+      },
+      {
+        "id": "no expected_connection_generation",
+        "set": {},
+        "remove": [
+          "body.expected_connection_generation"
+        ],
+        "status": 400,
+        "code": null,
+        "printer_write": false
+      },
+      {
+        "id": "stale: resume of the pause before",
+        "set": {
+          "pause.pause_generation": 4
+        },
+        "status": 409,
+        "code": "resume_stale",
+        "printer_write": false
+      },
+      {
+        "id": "stale: sent again after the pause was resumed",
+        "set": {
+          "pause.used_up": true
+        },
+        "status": 409,
+        "code": "resume_stale",
+        "printer_write": false
+      },
+      {
+        "id": "stale: reconnected, and the pause was seen again",
+        "set": {
+          "connection_generation": 43,
+          "pause.pause_generation": 4,
+          "pause.connection_generation": 43,
+          "printer.observed_generation": 43
+        },
+        "status": 409,
+        "code": "resume_stale",
+        "printer_write": false
+      },
+      {
+        "id": "stale: reconnected, and only the connection is updated",
+        "set": {
+          "connection_generation": 43,
+          "pause.pause_generation": 4,
+          "pause.connection_generation": 43,
+          "printer.observed_generation": 43,
+          "body.expected_connection_generation": "43"
+        },
+        "status": 409,
+        "code": "resume_stale",
+        "printer_write": false
+      },
+      {
+        "id": "stale: reconnected, and the pause wasn't seen again yet",
+        "set": {
+          "connection_generation": 43
+        },
+        "status": 409,
+        "code": "resume_stale",
+        "printer_write": false
+      },
+      {
+        "id": "print is running again",
+        "set": {
+          "job_status": "JOB_STATUS_PRINTING"
+        },
+        "status": 409,
+        "code": "job_state",
+        "printer_write": false
+      },
+      {
+        "id": "fenced",
+        "set": {
+          "job_status": "JOB_STATUS_DISPATCH_UNKNOWN"
+        },
+        "status": 409,
+        "code": "dispatch_unknown",
+        "printer_write": false
+      },
+      {
+        "id": "link down",
+        "set": {
+          "printer.link": "LINK_PHASE_DOWN"
+        },
+        "status": 409,
+        "code": "printer_not_ready",
+        "printer_write": false
+      },
+      {
+        "id": "stale observation",
+        "set": {
+          "printer.freshness": "OBSERVATION_FRESHNESS_STALE"
+        },
+        "status": 409,
+        "code": "printer_not_ready",
+        "printer_write": false
+      },
+      {
+        "id": "observation of the connection before",
+        "set": {
+          "printer.observed_generation": 41
+        },
+        "status": 409,
+        "code": "printer_not_ready",
+        "printer_write": false
+      },
+      {
+        "id": "pausing, shown as PAUSED",
+        "set": {
+          "printer.driver_state": "pausing"
+        },
+        "status": 409,
+        "code": "printer_not_ready",
+        "printer_write": false
+      },
+      {
+        "id": "stopping, shown as PAUSED",
+        "set": {
+          "printer.driver_state": "stopping"
+        },
+        "status": 409,
+        "code": "printer_not_ready",
+        "printer_write": false
+      },
+      {
+        "id": "recovering, shown as PAUSED",
+        "set": {
+          "printer.driver_state": "recovering"
+        },
+        "status": 409,
+        "code": "printer_not_ready",
+        "printer_write": false
+      },
+      {
+        "id": "interrupted, shown as PAUSED",
+        "set": {
+          "printer.driver_state": "interrupted"
+        },
+        "status": 409,
+        "code": "printer_not_ready",
+        "printer_write": false
+      },
+      {
+        "id": "unknown, shown as PAUSED",
+        "set": {
+          "printer.driver_state": "unknown"
+        },
+        "status": 409,
+        "code": "printer_not_ready",
+        "printer_write": false
+      },
+      {
+        "id": "cause of the pause isn't known",
+        "set": {
+          "printer.pause_cause": "unknown"
+        },
+        "status": 409,
+        "code": "printer_not_ready",
+        "printer_write": false
+      },
+      {
+        "id": "paused by an interruption",
+        "set": {
+          "printer.pause_cause": "interruption"
+        },
+        "status": 409,
+        "code": "printer_not_ready",
+        "printer_write": false
+      },
+      {
+        "id": "unresolved fault without an exception code",
+        "set": {
+          "printer.unresolved_fault": true
+        },
+        "status": 409,
+        "code": "printer_not_ready",
+        "printer_write": false
+      },
+      {
+        "id": "printer reports a problem",
+        "set": {
+          "printer.exception_codes": [
+            1210
+          ]
+        },
+        "status": 409,
+        "code": "printer_not_ready",
+        "printer_write": false
+      },
+      {
+        "id": "another print with the same file name",
+        "set": {
+          "printer.printer_job_uuid": "8c1d2e3f-0000-4000-8000-0000000000ff"
+        },
+        "status": 409,
+        "code": "attempt_mismatch",
+        "printer_write": false
+      },
+      {
+        "id": "printer reports no identifier",
+        "set": {
+          "printer.printer_job_uuid": ""
+        },
+        "status": 409,
+        "code": "attempt_mismatch",
+        "printer_write": false
+      },
+      {
+        "id": "printer reports another attempt",
+        "set": {
+          "printer.attempt_id": "attempt_00"
+        },
+        "status": 409,
+        "code": "attempt_mismatch",
+        "printer_write": false
+      },
+      {
+        "id": "attempt has no identifier, reconciled by a person",
+        "set": {
+          "attempt.printer_job_uuid": "",
+          "printer.printer_job_uuid": ""
+        },
+        "status": 409,
+        "code": "attempt_mismatch",
+        "printer_write": false
+      },
+      {
+        "id": "emergency stop between the check and the command",
+        "set": {
+          "before_write": [
+            "emergency_stop"
+          ]
+        },
+        "status": 409,
+        "code": "resume_stale",
+        "printer_write": false
+      },
+      {
+        "id": "link lost between the check and the command",
+        "set": {
+          "before_write": [
+            "link_lost"
+          ]
+        },
+        "status": 409,
+        "code": "resume_stale",
+        "printer_write": false
+      },
+      {
+        "id": "pause ended between the check and the command",
+        "set": {
+          "before_write": [
+            "pause_ended"
+          ]
+        },
+        "status": 409,
+        "code": "resume_stale",
+        "printer_write": false
+      },
+      {
+        "id": "other print between the check and the command",
+        "set": {
+          "before_write": [
+            "other_print"
+          ]
+        },
+        "status": 409,
+        "code": "resume_stale",
+        "printer_write": false
+      },
+      {
+        "id": "fault between the check and the command",
+        "set": {
+          "before_write": [
+            "fault"
+          ]
+        },
+        "status": 409,
+        "code": "resume_stale",
+        "printer_write": false
+      },
+      {
+        "id": "agent with control pauses",
+        "set": {
+          "call": "pause",
+          "body": {},
+          "job_status": "JOB_STATUS_PRINTING",
+          "printer.state": "PRINTER_STATE_PRINTING",
+          "printer.driver_state": "printing",
+          "printer.pause_cause": "",
+          "caller.kind": "agent"
+        },
+        "status": 200,
+        "code": null,
+        "printer_write": true
+      },
+      {
+        "id": "pause of another print",
+        "set": {
+          "call": "pause",
+          "body": {},
+          "job_status": "JOB_STATUS_PRINTING",
+          "printer.state": "PRINTER_STATE_PRINTING",
+          "printer.driver_state": "printing",
+          "printer.pause_cause": "",
+          "printer.printer_job_uuid": "8c1d2e3f-0000-4000-8000-0000000000ff"
+        },
+        "status": 409,
+        "code": "attempt_mismatch",
+        "printer_write": false
+      },
+      {
+        "id": "pause on a stale observation",
+        "set": {
+          "call": "pause",
+          "body": {},
+          "job_status": "JOB_STATUS_PRINTING",
+          "printer.state": "PRINTER_STATE_PRINTING",
+          "printer.driver_state": "printing",
+          "printer.pause_cause": "",
+          "printer.freshness": "OBSERVATION_FRESHNESS_STALE"
+        },
+        "status": 409,
+        "code": "printer_not_ready",
+        "printer_write": false
+      },
+      {
+        "id": "agent with control cancels",
+        "set": {
+          "call": "cancel",
+          "body": {},
+          "caller.kind": "agent"
+        },
+        "status": 200,
+        "code": null,
+        "printer_write": true
+      },
+      {
+        "id": "cancel despite a fault",
+        "set": {
+          "call": "cancel",
+          "body": {},
+          "printer.unresolved_fault": true,
+          "printer.exception_codes": [
+            1210
+          ]
+        },
+        "status": 200,
+        "code": null,
+        "printer_write": true
+      },
+      {
+        "id": "cancel of another print",
+        "set": {
+          "call": "cancel",
+          "body": {},
+          "printer.printer_job_uuid": "8c1d2e3f-0000-4000-8000-0000000000ff"
+        },
+        "status": 409,
+        "code": "attempt_mismatch",
+        "printer_write": false
+      },
+      {
+        "id": "cancel with the link down",
+        "set": {
+          "call": "cancel",
+          "body": {},
+          "printer.link": "LINK_PHASE_DOWN"
+        },
+        "status": 409,
+        "code": "printer_not_ready",
+        "printer_write": false
+      },
+      {
+        "id": "cancel of a job that waits, with the link down",
+        "set": {
+          "call": "cancel",
+          "body": {},
+          "job_status": "JOB_STATUS_QUEUED",
+          "printer.link": "LINK_PHASE_DOWN"
+        },
+        "status": 200,
+        "code": null,
+        "printer_write": false
+      },
+      {
+        "id": "cancel without control",
+        "set": {
+          "call": "cancel",
+          "body": {},
+          "caller.may_control": false
+        },
+        "status": 403,
+        "code": null,
+        "printer_write": false
+      }
+    ]
+  },
   "path_ids": [
     {
       "message": "CreateConfirmationChallengeRequest",
@@ -4699,56 +6730,281 @@
         "subject": "usr_kim"
       },
       "status": 400
+    },
+    {
+      "message": "ResumeJobRequest",
+      "field": "job_id",
+      "path_id": "pjob_1d2f3a4b-5c6d-4e7f-8a9b-0c1d2e3f4a5b",
+      "body": {
+        "expected_pause_generation": "3",
+        "expected_connection_generation": "42"
+      },
+      "status": 200
+    },
+    {
+      "message": "ResumeJobRequest",
+      "field": "job_id",
+      "path_id": "pjob_1d2f3a4b-5c6d-4e7f-8a9b-0c1d2e3f4a5b",
+      "body": {
+        "job_id": "pjob_2e3a4b5c-6d7e-4f80-9bac-1d2e3f4a5b6c",
+        "expected_pause_generation": "3",
+        "expected_connection_generation": "42"
+      },
+      "status": 400
     }
   ],
   "emergency_stops": [
     {
       "id": "no job",
+      "caller_kind": "interactive_human",
+      "may_stop": true,
       "link": "LINK_PHASE_UP",
+      "send_fails": false,
+      "blocked_by": null,
       "job_status": null,
+      "pending_write": null,
       "status": 204,
       "sent": true,
-      "job_status_after": null
+      "job_status_after": null,
+      "pending_write_sent": false
     },
     {
       "id": "printing",
+      "caller_kind": "interactive_human",
+      "may_stop": true,
       "link": "LINK_PHASE_UP",
+      "send_fails": false,
+      "blocked_by": null,
       "job_status": "JOB_STATUS_PRINTING",
+      "pending_write": null,
       "status": 204,
       "sent": true,
-      "job_status_after": "JOB_STATUS_PRINTING"
+      "job_status_after": "JOB_STATUS_PRINTING",
+      "pending_write_sent": false
     },
     {
       "id": "dispatching",
+      "caller_kind": "interactive_human",
+      "may_stop": true,
       "link": "LINK_PHASE_UP",
+      "send_fails": false,
+      "blocked_by": null,
       "job_status": "JOB_STATUS_DISPATCHING",
+      "pending_write": "start",
       "status": 204,
       "sent": true,
-      "job_status_after": "JOB_STATUS_DISPATCH_UNKNOWN"
+      "job_status_after": "JOB_STATUS_DISPATCH_UNKNOWN",
+      "pending_write_sent": false
     },
     {
       "id": "fenced",
+      "caller_kind": "interactive_human",
+      "may_stop": true,
       "link": "LINK_PHASE_UP",
+      "send_fails": false,
+      "blocked_by": null,
       "job_status": "JOB_STATUS_DISPATCH_UNKNOWN",
+      "pending_write": null,
       "status": 204,
       "sent": true,
-      "job_status_after": "JOB_STATUS_DISPATCH_UNKNOWN"
+      "job_status_after": "JOB_STATUS_DISPATCH_UNKNOWN",
+      "pending_write_sent": false
     },
     {
       "id": "ends a challenge",
+      "caller_kind": "interactive_human",
+      "may_stop": true,
       "link": "LINK_PHASE_UP",
+      "send_fails": false,
+      "blocked_by": null,
       "job_status": "JOB_STATUS_AWAITING_CONFIRMATION",
+      "pending_write": null,
       "status": 204,
       "sent": true,
-      "job_status_after": "JOB_STATUS_QUEUED"
+      "job_status_after": "JOB_STATUS_QUEUED",
+      "pending_write_sent": false
+    },
+    {
+      "id": "agent with the permission",
+      "caller_kind": "agent",
+      "may_stop": true,
+      "link": "LINK_PHASE_UP",
+      "send_fails": false,
+      "blocked_by": null,
+      "job_status": "JOB_STATUS_PRINTING",
+      "pending_write": null,
+      "status": 204,
+      "sent": true,
+      "job_status_after": "JOB_STATUS_PRINTING",
+      "pending_write_sent": false
     },
     {
       "id": "link down: not kept for later",
+      "caller_kind": "interactive_human",
+      "may_stop": true,
       "link": "LINK_PHASE_DOWN",
+      "send_fails": false,
+      "blocked_by": null,
       "job_status": "JOB_STATUS_PRINTING",
+      "pending_write": null,
       "status": 503,
       "sent": false,
-      "job_status_after": "JOB_STATUS_PRINTING"
+      "job_status_after": "JOB_STATUS_PRINTING",
+      "pending_write_sent": false
+    },
+    {
+      "id": "link down: ends a challenge",
+      "caller_kind": "interactive_human",
+      "may_stop": true,
+      "link": "LINK_PHASE_DOWN",
+      "send_fails": false,
+      "blocked_by": null,
+      "job_status": "JOB_STATUS_AWAITING_CONFIRMATION",
+      "pending_write": null,
+      "status": 503,
+      "sent": false,
+      "job_status_after": "JOB_STATUS_QUEUED",
+      "pending_write_sent": false
+    },
+    {
+      "id": "link down: dispatching",
+      "caller_kind": "interactive_human",
+      "may_stop": true,
+      "link": "LINK_PHASE_DOWN",
+      "send_fails": false,
+      "blocked_by": null,
+      "job_status": "JOB_STATUS_DISPATCHING",
+      "pending_write": "start",
+      "status": 503,
+      "sent": false,
+      "job_status_after": "JOB_STATUS_DISPATCH_UNKNOWN",
+      "pending_write_sent": false
+    },
+    {
+      "id": "sending fails: ends a challenge",
+      "caller_kind": "interactive_human",
+      "may_stop": true,
+      "link": "LINK_PHASE_UP",
+      "send_fails": true,
+      "blocked_by": null,
+      "job_status": "JOB_STATUS_AWAITING_CONFIRMATION",
+      "pending_write": null,
+      "status": 503,
+      "sent": false,
+      "job_status_after": "JOB_STATUS_QUEUED",
+      "pending_write_sent": false
+    },
+    {
+      "id": "sending fails: dispatching",
+      "caller_kind": "interactive_human",
+      "may_stop": true,
+      "link": "LINK_PHASE_UP",
+      "send_fails": true,
+      "blocked_by": null,
+      "job_status": "JOB_STATUS_DISPATCHING",
+      "pending_write": "start",
+      "status": 503,
+      "sent": false,
+      "job_status_after": "JOB_STATUS_DISPATCH_UNKNOWN",
+      "pending_write_sent": false
+    },
+    {
+      "id": "sending fails: pending resume",
+      "caller_kind": "interactive_human",
+      "may_stop": true,
+      "link": "LINK_PHASE_UP",
+      "send_fails": true,
+      "blocked_by": null,
+      "job_status": "JOB_STATUS_PAUSED",
+      "pending_write": "resume",
+      "status": 503,
+      "sent": false,
+      "job_status_after": "JOB_STATUS_PAUSED",
+      "pending_write_sent": false
+    },
+    {
+      "id": "pending resume",
+      "caller_kind": "interactive_human",
+      "may_stop": true,
+      "link": "LINK_PHASE_UP",
+      "send_fails": false,
+      "blocked_by": null,
+      "job_status": "JOB_STATUS_PAUSED",
+      "pending_write": "resume",
+      "status": 204,
+      "sent": true,
+      "job_status_after": "JOB_STATUS_PAUSED",
+      "pending_write_sent": false
+    },
+    {
+      "id": "doesn't wait for an upload",
+      "caller_kind": "interactive_human",
+      "may_stop": true,
+      "link": "LINK_PHASE_UP",
+      "send_fails": false,
+      "blocked_by": "upload",
+      "job_status": "JOB_STATUS_DISPATCHING",
+      "pending_write": "start",
+      "status": 204,
+      "sent": true,
+      "job_status_after": "JOB_STATUS_DISPATCH_UNKNOWN",
+      "pending_write_sent": false
+    },
+    {
+      "id": "doesn't wait for an upload, and sending fails",
+      "caller_kind": "interactive_human",
+      "may_stop": true,
+      "link": "LINK_PHASE_UP",
+      "send_fails": true,
+      "blocked_by": "upload",
+      "job_status": "JOB_STATUS_DISPATCHING",
+      "pending_write": "start",
+      "status": 503,
+      "sent": false,
+      "job_status_after": "JOB_STATUS_DISPATCH_UNKNOWN",
+      "pending_write_sent": false
+    },
+    {
+      "id": "doesn't wait for the lock of a dispatch",
+      "caller_kind": "interactive_human",
+      "may_stop": true,
+      "link": "LINK_PHASE_UP",
+      "send_fails": false,
+      "blocked_by": "dispatch_lock",
+      "job_status": "JOB_STATUS_DISPATCHING",
+      "pending_write": "start",
+      "status": 204,
+      "sent": true,
+      "job_status_after": "JOB_STATUS_DISPATCH_UNKNOWN",
+      "pending_write_sent": false
+    },
+    {
+      "id": "without the permission: changes nothing",
+      "caller_kind": "interactive_human",
+      "may_stop": false,
+      "link": "LINK_PHASE_UP",
+      "send_fails": false,
+      "blocked_by": null,
+      "job_status": "JOB_STATUS_DISPATCHING",
+      "pending_write": "start",
+      "status": 403,
+      "sent": false,
+      "job_status_after": "JOB_STATUS_DISPATCHING",
+      "pending_write_sent": true
+    },
+    {
+      "id": "agent without the permission: changes nothing",
+      "caller_kind": "agent",
+      "may_stop": false,
+      "link": "LINK_PHASE_UP",
+      "send_fails": false,
+      "blocked_by": null,
+      "job_status": "JOB_STATUS_AWAITING_CONFIRMATION",
+      "pending_write": null,
+      "status": 403,
+      "sent": false,
+      "job_status_after": "JOB_STATUS_AWAITING_CONFIRMATION",
+      "pending_write_sent": false
     }
   ],
   "enums": {
@@ -4798,7 +7054,12 @@
       "created_by",
       "created_at",
       "updated_at",
-      "dispatch_fence_reason"
+      "dispatch_fence_reason",
+      "pause"
+    ],
+    "JobPause": [
+      "pause_generation",
+      "connection_generation"
     ],
     "ListJobsRequest": [
       "printer_id",
@@ -4868,6 +7129,11 @@
     ],
     "JobControlRequest": [
       "job_id"
+    ],
+    "ResumeJobRequest": [
+      "job_id",
+      "expected_pause_generation",
+      "expected_connection_generation"
     ],
     "EmergencyStopRequest": [
       "printer_id"

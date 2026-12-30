@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/replicator/v1/queue.proto.
  */
 export const file_workfort_replicator_v1_queue: GenFile = /*@__PURE__*/
-  fileDesc("CiJ3b3JrZm9ydC9yZXBsaWNhdG9yL3YxL3F1ZXVlLnByb3RvEhZ3b3JrZm9ydC5yZXBsaWNhdG9yLnYxIj0KC1Nsb3RNYXBwaW5nEgwKBHRvb2wYASABKAUSDwoHdW5pdF9pZBgCIAEoBRIPCgdzbG90X2lkGAMgASgFIsMBCgxQcmludE9wdGlvbnMSEAoIYmVkX3R5cGUYASABKAkSFAoMYmVkX2xldmVsaW5nGAIgASgIEhcKD2JlZF9sZXZlbF9mb3JjZRgDIAEoCBIRCgl0aW1lbGFwc2UYBCABKAgSNQoIc2xvdF9tYXAYBSADKAsyIy53b3JrZm9ydC5yZXBsaWNhdG9yLnYxLlNsb3RNYXBwaW5nEhgKC2F1dG9fcmVmaWxsGAYgASgISACIAQFCDgoMX2F1dG9fcmVmaWxsItsDCghQcmludEpvYhIOCgZqb2JfaWQYASABKAkSEgoKcHJpbnRlcl9pZBgCIAEoCRIVCg1xdWV1ZV92ZXJzaW9uGAMgASgDEhAKCHBvc2l0aW9uGAQgASgFEjEKBnN0YXR1cxgFIAEoDjIhLndvcmtmb3J0LnJlcGxpY2F0b3IudjEuSm9iU3RhdHVzEh8KEnNvdXJjZV9hcnRpZmFjdF9pZBgGIAEoCUgAiAEBEh0KFXByaW50YWJsZV9hcnRpZmFjdF9pZBgHIAEoCRIYChBwcmludGFibGVfc2hhMjU2GAggASgJEjUKB29wdGlvbnMYCSABKAsyJC53b3JrZm9ydC5yZXBsaWNhdG9yLnYxLlByaW50T3B0aW9ucxIUCgxvcHRpb25zX2hhc2gYCiABKAkSEgoKY3JlYXRlZF9ieRgLIAEoCRIuCgpjcmVhdGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgp1cGRhdGVkX2F0GA0gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIdChVkaXNwYXRjaF9mZW5jZV9yZWFzb24YDiABKAlCFQoTX3NvdXJjZV9hcnRpZmFjdF9pZCJMCg9MaXN0Sm9ic1JlcXVlc3QSEgoKcHJpbnRlcl9pZBgBIAEoCRIRCglwYWdlX3NpemUYAiABKAUSEgoKcGFnZV90b2tlbhgDIAEoCSJbChBMaXN0Sm9ic1Jlc3BvbnNlEi4KBGpvYnMYASADKAsyIC53b3JrZm9ydC5yZXBsaWNhdG9yLnYxLlByaW50Sm9iEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSK1AQoRRW5xdWV1ZUpvYlJlcXVlc3QSEgoKcHJpbnRlcl9pZBgBIAEoCRIfChJzb3VyY2VfYXJ0aWZhY3RfaWQYAiABKAlIAIgBARIdChVwcmludGFibGVfYXJ0aWZhY3RfaWQYAyABKAkSNQoHb3B0aW9ucxgEIAEoCzIkLndvcmtmb3J0LnJlcGxpY2F0b3IudjEuUHJpbnRPcHRpb25zQhUKE19zb3VyY2VfYXJ0aWZhY3RfaWQiHwoNR2V0Sm9iUmVxdWVzdBIOCgZqb2JfaWQYASABKAkiQQoQUHJpbnRKb2JSZXNwb25zZRItCgNqb2IYASABKAsyIC53b3JrZm9ydC5yZXBsaWNhdG9yLnYxLlByaW50Sm9iIloKE1Jlb3JkZXJRdWV1ZVJlcXVlc3QSEgoKcHJpbnRlcl9pZBgBIAEoCRIeChZleHBlY3RlZF9xdWV1ZV92ZXJzaW9uGAIgASgDEg8KB2pvYl9pZHMYAyADKAkiNAoiQ3JlYXRlQ29uZmlybWF0aW9uQ2hhbGxlbmdlUmVxdWVzdBIOCgZqb2JfaWQYASABKAkipgIKFUNvbmZpcm1hdGlvbkNoYWxsZW5nZRIaChJjb25maXJtYXRpb25fdG9rZW4YASABKAkSEgoKcHJpbnRlcl9pZBgCIAEoCRIOCgZqb2JfaWQYAyABKAkSFQoNcXVldWVfdmVyc2lvbhgEIAEoAxIdChVjb25uZWN0aW9uX2dlbmVyYXRpb24YBSABKAQSGAoQcHJpbnRhYmxlX3NoYTI1NhgGIAEoCRIUCgxvcHRpb25zX2hhc2gYByABKAkSGgoSYm91bmRfaHVtYW5faXNzdWVyGAggASgJEhsKE2JvdW5kX2h1bWFuX3N1YmplY3QYCSABKAkSLgoKZXhwaXJlc19hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiYQodQ29uZmlybWF0aW9uQ2hhbGxlbmdlUmVzcG9uc2USQAoJY2hhbGxlbmdlGAEgASgLMi0ud29ya2ZvcnQucmVwbGljYXRvci52MS5Db25maXJtYXRpb25DaGFsbGVuZ2Ui6AEKE0NvbmZpcm1TdGFydFJlcXVlc3QSDgoGam9iX2lkGAEgASgJEhoKEmNvbmZpcm1hdGlvbl90b2tlbhgCIAEoCRIbChNiZWRfY2xlYXJfY29uZmlybWVkGAMgASgIEh4KFmV4cGVjdGVkX3F1ZXVlX3ZlcnNpb24YBCABKAMSJgoeZXhwZWN0ZWRfY29ubmVjdGlvbl9nZW5lcmF0aW9uGAUgASgEEiEKGWV4cGVjdGVkX3ByaW50YWJsZV9zaGEyNTYYBiABKAkSHQoVZXhwZWN0ZWRfb3B0aW9uc19oYXNoGAcgASgJIkUKFENvbmZpcm1TdGFydFJlc3BvbnNlEi0KA2pvYhgBIAEoCzIgLndvcmtmb3J0LnJlcGxpY2F0b3IudjEuUHJpbnRKb2Ii4QEKH1JlY29uY2lsZURpc3BhdGNoVW5rbm93blJlcXVlc3QSDgoGam9iX2lkGAEgASgJEhIKCnByaW50ZXJfaWQYAiABKAkSRgoHb3V0Y29tZRgDIAEoDjI1Lndvcmtmb3J0LnJlcGxpY2F0b3IudjEuRGlzcGF0Y2hSZWNvbmNpbGlhdGlvbk91dGNvbWUSDAoEbm90ZRgEIAEoCRImChlvYnNlcnZlZF9wcmludGVyX2pvYl91dWlkGAUgASgJSACIAQFCHAoaX29ic2VydmVkX3ByaW50ZXJfam9iX3V1aWQiUQogUmVjb25jaWxlRGlzcGF0Y2hVbmtub3duUmVzcG9uc2USLQoDam9iGAEgASgLMiAud29ya2ZvcnQucmVwbGljYXRvci52MS5QcmludEpvYiIjChFKb2JDb250cm9sUmVxdWVzdBIOCgZqb2JfaWQYASABKAkiKgoURW1lcmdlbmN5U3RvcFJlcXVlc3QSEgoKcHJpbnRlcl9pZBgBIAEoCSqcAgoJSm9iU3RhdHVzEhoKFkpPQl9TVEFUVVNfVU5TUEVDSUZJRUQQABIVChFKT0JfU1RBVFVTX1FVRVVFRBABEiQKIEpPQl9TVEFUVVNfQVdBSVRJTkdfQ09ORklSTUFUSU9OEAISGgoWSk9CX1NUQVRVU19ESVNQQVRDSElORxADEhcKE0pPQl9TVEFUVVNfUFJJTlRJTkcQBBIVChFKT0JfU1RBVFVTX1BBVVNFRBAFEhgKFEpPQl9TVEFUVVNfQ09NUExFVEVEEAYSFQoRSk9CX1NUQVRVU19GQUlMRUQQBxIYChRKT0JfU1RBVFVTX0NBTkNFTExFRBAIEh8KG0pPQl9TVEFUVVNfRElTUEFUQ0hfVU5LTk9XThAJKsUBCh1EaXNwYXRjaFJlY29uY2lsaWF0aW9uT3V0Y29tZRIvCitESVNQQVRDSF9SRUNPTkNJTElBVElPTl9PVVRDT01FX1VOU1BFQ0lGSUVEEAASNgoyRElTUEFUQ0hfUkVDT05DSUxJQVRJT05fT1VUQ09NRV9SVU5OSU5HX09OX1BSSU5URVIQARI7CjdESVNQQVRDSF9SRUNPTkNJTElBVElPTl9PVVRDT01FX05PVF9SVU5OSU5HX0NMRUFSX0ZFTkNFEAJCR1pFZ2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L3JlcGxpY2F0b3IvdjE7cmVwbGljYXRvcnYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("CiJ3b3JrZm9ydC9yZXBsaWNhdG9yL3YxL3F1ZXVlLnByb3RvEhZ3b3JrZm9ydC5yZXBsaWNhdG9yLnYxIj0KC1Nsb3RNYXBwaW5nEgwKBHRvb2wYASABKAUSDwoHdW5pdF9pZBgCIAEoBRIPCgdzbG90X2lkGAMgASgFIsMBCgxQcmludE9wdGlvbnMSEAoIYmVkX3R5cGUYASABKAkSFAoMYmVkX2xldmVsaW5nGAIgASgIEhcKD2JlZF9sZXZlbF9mb3JjZRgDIAEoCBIRCgl0aW1lbGFwc2UYBCABKAgSNQoIc2xvdF9tYXAYBSADKAsyIy53b3JrZm9ydC5yZXBsaWNhdG9yLnYxLlNsb3RNYXBwaW5nEhgKC2F1dG9fcmVmaWxsGAYgASgISACIAQFCDgoMX2F1dG9fcmVmaWxsIowECghQcmludEpvYhIOCgZqb2JfaWQYASABKAkSEgoKcHJpbnRlcl9pZBgCIAEoCRIVCg1xdWV1ZV92ZXJzaW9uGAMgASgDEhAKCHBvc2l0aW9uGAQgASgFEjEKBnN0YXR1cxgFIAEoDjIhLndvcmtmb3J0LnJlcGxpY2F0b3IudjEuSm9iU3RhdHVzEh8KEnNvdXJjZV9hcnRpZmFjdF9pZBgGIAEoCUgAiAEBEh0KFXByaW50YWJsZV9hcnRpZmFjdF9pZBgHIAEoCRIYChBwcmludGFibGVfc2hhMjU2GAggASgJEjUKB29wdGlvbnMYCSABKAsyJC53b3JrZm9ydC5yZXBsaWNhdG9yLnYxLlByaW50T3B0aW9ucxIUCgxvcHRpb25zX2hhc2gYCiABKAkSEgoKY3JlYXRlZF9ieRgLIAEoCRIuCgpjcmVhdGVkX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgp1cGRhdGVkX2F0GA0gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIdChVkaXNwYXRjaF9mZW5jZV9yZWFzb24YDiABKAkSLwoFcGF1c2UYDyABKAsyIC53b3JrZm9ydC5yZXBsaWNhdG9yLnYxLkpvYlBhdXNlQhUKE19zb3VyY2VfYXJ0aWZhY3RfaWQiQwoISm9iUGF1c2USGAoQcGF1c2VfZ2VuZXJhdGlvbhgBIAEoBBIdChVjb25uZWN0aW9uX2dlbmVyYXRpb24YAiABKAQiTAoPTGlzdEpvYnNSZXF1ZXN0EhIKCnByaW50ZXJfaWQYASABKAkSEQoJcGFnZV9zaXplGAIgASgFEhIKCnBhZ2VfdG9rZW4YAyABKAkiWwoQTGlzdEpvYnNSZXNwb25zZRIuCgRqb2JzGAEgAygLMiAud29ya2ZvcnQucmVwbGljYXRvci52MS5QcmludEpvYhIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkitQEKEUVucXVldWVKb2JSZXF1ZXN0EhIKCnByaW50ZXJfaWQYASABKAkSHwoSc291cmNlX2FydGlmYWN0X2lkGAIgASgJSACIAQESHQoVcHJpbnRhYmxlX2FydGlmYWN0X2lkGAMgASgJEjUKB29wdGlvbnMYBCABKAsyJC53b3JrZm9ydC5yZXBsaWNhdG9yLnYxLlByaW50T3B0aW9uc0IVChNfc291cmNlX2FydGlmYWN0X2lkIh8KDUdldEpvYlJlcXVlc3QSDgoGam9iX2lkGAEgASgJIkEKEFByaW50Sm9iUmVzcG9uc2USLQoDam9iGAEgASgLMiAud29ya2ZvcnQucmVwbGljYXRvci52MS5QcmludEpvYiJaChNSZW9yZGVyUXVldWVSZXF1ZXN0EhIKCnByaW50ZXJfaWQYASABKAkSHgoWZXhwZWN0ZWRfcXVldWVfdmVyc2lvbhgCIAEoAxIPCgdqb2JfaWRzGAMgAygJIjQKIkNyZWF0ZUNvbmZpcm1hdGlvbkNoYWxsZW5nZVJlcXVlc3QSDgoGam9iX2lkGAEgASgJIqYCChVDb25maXJtYXRpb25DaGFsbGVuZ2USGgoSY29uZmlybWF0aW9uX3Rva2VuGAEgASgJEhIKCnByaW50ZXJfaWQYAiABKAkSDgoGam9iX2lkGAMgASgJEhUKDXF1ZXVlX3ZlcnNpb24YBCABKAMSHQoVY29ubmVjdGlvbl9nZW5lcmF0aW9uGAUgASgEEhgKEHByaW50YWJsZV9zaGEyNTYYBiABKAkSFAoMb3B0aW9uc19oYXNoGAcgASgJEhoKEmJvdW5kX2h1bWFuX2lzc3VlchgIIAEoCRIbChNib3VuZF9odW1hbl9zdWJqZWN0GAkgASgJEi4KCmV4cGlyZXNfYXQYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wImEKHUNvbmZpcm1hdGlvbkNoYWxsZW5nZVJlc3BvbnNlEkAKCWNoYWxsZW5nZRgBIAEoCzItLndvcmtmb3J0LnJlcGxpY2F0b3IudjEuQ29uZmlybWF0aW9uQ2hhbGxlbmdlIugBChNDb25maXJtU3RhcnRSZXF1ZXN0Eg4KBmpvYl9pZBgBIAEoCRIaChJjb25maXJtYXRpb25fdG9rZW4YAiABKAkSGwoTYmVkX2NsZWFyX2NvbmZpcm1lZBgDIAEoCBIeChZleHBlY3RlZF9xdWV1ZV92ZXJzaW9uGAQgASgDEiYKHmV4cGVjdGVkX2Nvbm5lY3Rpb25fZ2VuZXJhdGlvbhgFIAEoBBIhChlleHBlY3RlZF9wcmludGFibGVfc2hhMjU2GAYgASgJEh0KFWV4cGVjdGVkX29wdGlvbnNfaGFzaBgHIAEoCSJFChRDb25maXJtU3RhcnRSZXNwb25zZRItCgNqb2IYASABKAsyIC53b3JrZm9ydC5yZXBsaWNhdG9yLnYxLlByaW50Sm9iIuEBCh9SZWNvbmNpbGVEaXNwYXRjaFVua25vd25SZXF1ZXN0Eg4KBmpvYl9pZBgBIAEoCRISCgpwcmludGVyX2lkGAIgASgJEkYKB291dGNvbWUYAyABKA4yNS53b3JrZm9ydC5yZXBsaWNhdG9yLnYxLkRpc3BhdGNoUmVjb25jaWxpYXRpb25PdXRjb21lEgwKBG5vdGUYBCABKAkSJgoZb2JzZXJ2ZWRfcHJpbnRlcl9qb2JfdXVpZBgFIAEoCUgAiAEBQhwKGl9vYnNlcnZlZF9wcmludGVyX2pvYl91dWlkIlEKIFJlY29uY2lsZURpc3BhdGNoVW5rbm93blJlc3BvbnNlEi0KA2pvYhgBIAEoCzIgLndvcmtmb3J0LnJlcGxpY2F0b3IudjEuUHJpbnRKb2IiIwoRSm9iQ29udHJvbFJlcXVlc3QSDgoGam9iX2lkGAEgASgJIm0KEFJlc3VtZUpvYlJlcXVlc3QSDgoGam9iX2lkGAEgASgJEiEKGWV4cGVjdGVkX3BhdXNlX2dlbmVyYXRpb24YAiABKAQSJgoeZXhwZWN0ZWRfY29ubmVjdGlvbl9nZW5lcmF0aW9uGAMgASgEIioKFEVtZXJnZW5jeVN0b3BSZXF1ZXN0EhIKCnByaW50ZXJfaWQYASABKAkqnAIKCUpvYlN0YXR1cxIaChZKT0JfU1RBVFVTX1VOU1BFQ0lGSUVEEAASFQoRSk9CX1NUQVRVU19RVUVVRUQQARIkCiBKT0JfU1RBVFVTX0FXQUlUSU5HX0NPTkZJUk1BVElPThACEhoKFkpPQl9TVEFUVVNfRElTUEFUQ0hJTkcQAxIXChNKT0JfU1RBVFVTX1BSSU5USU5HEAQSFQoRSk9CX1NUQVRVU19QQVVTRUQQBRIYChRKT0JfU1RBVFVTX0NPTVBMRVRFRBAGEhUKEUpPQl9TVEFUVVNfRkFJTEVEEAcSGAoUSk9CX1NUQVRVU19DQU5DRUxMRUQQCBIfChtKT0JfU1RBVFVTX0RJU1BBVENIX1VOS05PV04QCSrFAQodRGlzcGF0Y2hSZWNvbmNpbGlhdGlvbk91dGNvbWUSLworRElTUEFUQ0hfUkVDT05DSUxJQVRJT05fT1VUQ09NRV9VTlNQRUNJRklFRBAAEjYKMkRJU1BBVENIX1JFQ09OQ0lMSUFUSU9OX09VVENPTUVfUlVOTklOR19PTl9QUklOVEVSEAESOwo3RElTUEFUQ0hfUkVDT05DSUxJQVRJT05fT1VUQ09NRV9OT1RfUlVOTklOR19DTEVBUl9GRU5DRRACQkdaRWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9yZXBsaWNhdG9yL3YxO3JlcGxpY2F0b3J2MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
 
 /**
  * SlotMapping is the material slot that one tool of the G-code uses.
@@ -213,6 +213,16 @@ export type PrintJob = Message<"workfort.replicator.v1.PrintJob"> & {
    * @generated from field: string dispatch_fence_reason = 14;
    */
   dispatchFenceReason: string;
+
+  /**
+   * The current pause, which a person can ask to resume. Only when status is PAUSED,
+   * and absent while Replicator knows that a resume would be refused: the link isn't
+   * UP, the pause was used up, its cause isn't known, or the printer has a fault.
+   * Being there promises nothing: a resume is checked again.
+   *
+   * @generated from field: workfort.replicator.v1.JobPause pause = 15;
+   */
+  pause?: JobPause | undefined;
 };
 
 /**
@@ -221,6 +231,37 @@ export type PrintJob = Message<"workfort.replicator.v1.PrintJob"> & {
  */
 export const PrintJobSchema: GenMessage<PrintJob> = /*@__PURE__*/
   messageDesc(file_workfort_replicator_v1_queue, 2);
+
+/**
+ * JobPause names one pause of one print, as seen on one connection.
+ *
+ * @generated from message workfort.replicator.v1.JobPause
+ */
+export type JobPause = Message<"workfort.replicator.v1.JobPause"> & {
+  /**
+   * Number of the pause on this printer, at least 1. It increases with every pause
+   * that Replicator observes, and never repeats, also not after a restart. A pause
+   * that is seen again after a reconnect, or that is still there after a resume or an
+   * emergency stop, gets a new one.
+   *
+   * @generated from field: uint64 pause_generation = 1;
+   */
+  pauseGeneration: bigint;
+
+  /**
+   * As in ConfirmationChallenge: the connection on which the pause was observed.
+   *
+   * @generated from field: uint64 connection_generation = 2;
+   */
+  connectionGeneration: bigint;
+};
+
+/**
+ * Describes the message workfort.replicator.v1.JobPause.
+ * Use `create(JobPauseSchema)` to create a new message.
+ */
+export const JobPauseSchema: GenMessage<JobPause> = /*@__PURE__*/
+  messageDesc(file_workfort_replicator_v1_queue, 3);
 
 /**
  * ListJobsRequest holds the path and query parameters of
@@ -259,7 +300,7 @@ export type ListJobsRequest = Message<"workfort.replicator.v1.ListJobsRequest"> 
  * Use `create(ListJobsRequestSchema)` to create a new message.
  */
 export const ListJobsRequestSchema: GenMessage<ListJobsRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_replicator_v1_queue, 3);
+  messageDesc(file_workfort_replicator_v1_queue, 4);
 
 /**
  * ListJobsResponse is one page of the jobs of a printer: first those in the queue by
@@ -287,7 +328,7 @@ export type ListJobsResponse = Message<"workfort.replicator.v1.ListJobsResponse"
  * Use `create(ListJobsResponseSchema)` to create a new message.
  */
 export const ListJobsResponseSchema: GenMessage<ListJobsResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_replicator_v1_queue, 4);
+  messageDesc(file_workfort_replicator_v1_queue, 5);
 
 /**
  * EnqueueJobRequest is the body of POST /v1/printers/{printer_id}/jobs. The job is
@@ -333,7 +374,7 @@ export type EnqueueJobRequest = Message<"workfort.replicator.v1.EnqueueJobReques
  * Use `create(EnqueueJobRequestSchema)` to create a new message.
  */
 export const EnqueueJobRequestSchema: GenMessage<EnqueueJobRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_replicator_v1_queue, 5);
+  messageDesc(file_workfort_replicator_v1_queue, 6);
 
 /**
  * GetJobRequest names the job in the path of GET /v1/jobs/{job_id}. There is no body.
@@ -352,7 +393,7 @@ export type GetJobRequest = Message<"workfort.replicator.v1.GetJobRequest"> & {
  * Use `create(GetJobRequestSchema)` to create a new message.
  */
 export const GetJobRequestSchema: GenMessage<GetJobRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_replicator_v1_queue, 6);
+  messageDesc(file_workfort_replicator_v1_queue, 7);
 
 /**
  * PrintJobResponse is the answer to adding, reading and controlling a job.
@@ -373,7 +414,7 @@ export type PrintJobResponse = Message<"workfort.replicator.v1.PrintJobResponse"
  * Use `create(PrintJobResponseSchema)` to create a new message.
  */
 export const PrintJobResponseSchema: GenMessage<PrintJobResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_replicator_v1_queue, 7);
+  messageDesc(file_workfort_replicator_v1_queue, 8);
 
 /**
  * ReorderQueueRequest is the body of POST /v1/printers/{printer_id}/queue/reorder. The
@@ -412,7 +453,7 @@ export type ReorderQueueRequest = Message<"workfort.replicator.v1.ReorderQueueRe
  * Use `create(ReorderQueueRequestSchema)` to create a new message.
  */
 export const ReorderQueueRequestSchema: GenMessage<ReorderQueueRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_replicator_v1_queue, 8);
+  messageDesc(file_workfort_replicator_v1_queue, 9);
 
 /**
  * CreateConfirmationChallengeRequest is the body of
@@ -435,7 +476,7 @@ export type CreateConfirmationChallengeRequest = Message<"workfort.replicator.v1
  * Use `create(CreateConfirmationChallengeRequestSchema)` to create a new message.
  */
 export const CreateConfirmationChallengeRequestSchema: GenMessage<CreateConfirmationChallengeRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_replicator_v1_queue, 9);
+  messageDesc(file_workfort_replicator_v1_queue, 10);
 
 /**
  * ConfirmationChallenge is what one person can confirm, once. All fields are always
@@ -514,7 +555,7 @@ export type ConfirmationChallenge = Message<"workfort.replicator.v1.Confirmation
  * Use `create(ConfirmationChallengeSchema)` to create a new message.
  */
 export const ConfirmationChallengeSchema: GenMessage<ConfirmationChallenge> = /*@__PURE__*/
-  messageDesc(file_workfort_replicator_v1_queue, 10);
+  messageDesc(file_workfort_replicator_v1_queue, 11);
 
 /**
  * @generated from message workfort.replicator.v1.ConfirmationChallengeResponse
@@ -533,7 +574,7 @@ export type ConfirmationChallengeResponse = Message<"workfort.replicator.v1.Conf
  * Use `create(ConfirmationChallengeResponseSchema)` to create a new message.
  */
 export const ConfirmationChallengeResponseSchema: GenMessage<ConfirmationChallengeResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_replicator_v1_queue, 11);
+  messageDesc(file_workfort_replicator_v1_queue, 12);
 
 /**
  * ConfirmStartRequest is the body of POST /v1/jobs/{job_id}/confirm-start. The
@@ -592,7 +633,7 @@ export type ConfirmStartRequest = Message<"workfort.replicator.v1.ConfirmStartRe
  * Use `create(ConfirmStartRequestSchema)` to create a new message.
  */
 export const ConfirmStartRequestSchema: GenMessage<ConfirmStartRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_replicator_v1_queue, 12);
+  messageDesc(file_workfort_replicator_v1_queue, 13);
 
 /**
  * ConfirmStartResponse says that the start is reserved, not that the print runs.
@@ -613,7 +654,7 @@ export type ConfirmStartResponse = Message<"workfort.replicator.v1.ConfirmStartR
  * Use `create(ConfirmStartResponseSchema)` to create a new message.
  */
 export const ConfirmStartResponseSchema: GenMessage<ConfirmStartResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_replicator_v1_queue, 13);
+  messageDesc(file_workfort_replicator_v1_queue, 14);
 
 /**
  * ReconcileDispatchUnknownRequest is the body of
@@ -659,9 +700,20 @@ export type ReconcileDispatchUnknownRequest = Message<"workfort.replicator.v1.Re
    * RUNNING_ON_PRINTER needs a printer whose link is UP and that reports in a FRESH
    * observation that it is printing or paused, else 409 printer_not_ready. If the
    * printer reports such an ID, this one is required and must be the same, else 409
-   * attempt_mismatch: so the person and Replicator mean the same print.
+   * attempt_mismatch: so the person and Replicator mean the same print. It is then
+   * stored as an identifier of this attempt.
    *
-   * For NOT_RUNNING_CLEAR_FENCE it is only for the audit, and the link may be down.
+   * A person can't overrule what is known. If the printer reports an identifier that
+   * is known to be of another attempt, or another one than is stored with this
+   * attempt, the answer is 409 attempt_mismatch, also when this ID is the same as the
+   * one that the printer reports.
+   *
+   * If the printer reports no identifier, only the word of the person ties the print
+   * to the job. Pause, resume and cancel are then 409 attempt_mismatch, and the job is
+   * DISPATCH_UNKNOWN again when the link drops or Replicator restarts.
+   *
+   * For NOT_RUNNING_CLEAR_FENCE it is optional, and the link may be down. One that is
+   * stored with this attempt contradicts the outcome: 409 attempt_mismatch.
    *
    * @generated from field: optional string observed_printer_job_uuid = 5;
    */
@@ -673,7 +725,7 @@ export type ReconcileDispatchUnknownRequest = Message<"workfort.replicator.v1.Re
  * Use `create(ReconcileDispatchUnknownRequestSchema)` to create a new message.
  */
 export const ReconcileDispatchUnknownRequestSchema: GenMessage<ReconcileDispatchUnknownRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_replicator_v1_queue, 14);
+  messageDesc(file_workfort_replicator_v1_queue, 15);
 
 /**
  * @generated from message workfort.replicator.v1.ReconcileDispatchUnknownResponse
@@ -692,10 +744,10 @@ export type ReconcileDispatchUnknownResponse = Message<"workfort.replicator.v1.R
  * Use `create(ReconcileDispatchUnknownResponseSchema)` to create a new message.
  */
 export const ReconcileDispatchUnknownResponseSchema: GenMessage<ReconcileDispatchUnknownResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_replicator_v1_queue, 15);
+  messageDesc(file_workfort_replicator_v1_queue, 16);
 
 /**
- * JobControlRequest is the body of pause, resume and cancel of a job.
+ * JobControlRequest is the body of pause and cancel of a job.
  *
  * @generated from message workfort.replicator.v1.JobControlRequest
  */
@@ -714,7 +766,41 @@ export type JobControlRequest = Message<"workfort.replicator.v1.JobControlReques
  * Use `create(JobControlRequestSchema)` to create a new message.
  */
 export const JobControlRequestSchema: GenMessage<JobControlRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_replicator_v1_queue, 16);
+  messageDesc(file_workfort_replicator_v1_queue, 17);
+
+/**
+ * ResumeJobRequest is the body of POST /v1/jobs/{job_id}/resume, see "Control". The
+ * expected_* values are those of PrintJob.pause that the person was shown. Both are
+ * required: a missing one is 400.
+ *
+ * @generated from message workfort.replicator.v1.ResumeJobRequest
+ */
+export type ResumeJobRequest = Message<"workfort.replicator.v1.ResumeJobRequest"> & {
+  /**
+   * From the path. Optional in the body, where it must match: another ID is refused
+   * with 400.
+   *
+   * @generated from field: string job_id = 1;
+   */
+  jobId: string;
+
+  /**
+   * @generated from field: uint64 expected_pause_generation = 2;
+   */
+  expectedPauseGeneration: bigint;
+
+  /**
+   * @generated from field: uint64 expected_connection_generation = 3;
+   */
+  expectedConnectionGeneration: bigint;
+};
+
+/**
+ * Describes the message workfort.replicator.v1.ResumeJobRequest.
+ * Use `create(ResumeJobRequestSchema)` to create a new message.
+ */
+export const ResumeJobRequestSchema: GenMessage<ResumeJobRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_replicator_v1_queue, 18);
 
 /**
  * EmergencyStopRequest is the body of POST /v1/printers/{printer_id}/emergency-stop.
@@ -736,7 +822,7 @@ export type EmergencyStopRequest = Message<"workfort.replicator.v1.EmergencyStop
  * Use `create(EmergencyStopRequestSchema)` to create a new message.
  */
 export const EmergencyStopRequestSchema: GenMessage<EmergencyStopRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_replicator_v1_queue, 17);
+  messageDesc(file_workfort_replicator_v1_queue, 19);
 
 /**
  * JobStatus is where a job is between being added and its end.

@@ -28,8 +28,13 @@ interface Step {
   job_status: string;
   status?: number;
   code?: string | null;
-  ready?: boolean;
+  /** What the driver recognizes in the raw state. Decides about readiness. */
+  driver_state?: string;
+  /** For display. Decides nothing. */
   state?: string;
+  passed?: boolean;
+  sent?: boolean;
+  deliverable?: boolean;
   /** Decides nothing. */
   file_name?: string;
   attempt_id?: string;
@@ -71,11 +76,44 @@ interface ConfirmationState {
       link: string;
       freshness: string;
       observed_generation: number;
-      state: string;
+      driver_state: string;
+      unresolved_fault: boolean;
       exception_codes: number[];
     };
   };
   body: JsonValue;
+}
+/** What Replicator knows when a pause, resume or cancel arrives. */
+interface RunningControl {
+  call: string;
+  path_job_id: string;
+  caller: { kind: string; may_read: boolean; may_control: boolean };
+  job_status: string;
+  connection_generation: number;
+  pause: { pause_generation: number; connection_generation: number; used_up: boolean };
+  attempt: { attempt_id: string; printer_job_uuid: string };
+  printer: {
+    link: string;
+    freshness: string;
+    observed_generation: number;
+    driver_state: string;
+    pause_cause: string;
+    unresolved_fault: boolean;
+    exception_codes: number[];
+    attempt_id: string;
+    printer_job_uuid: string;
+  };
+  /** What happens between the check and the command. */
+  before_write: string[];
+  body: JsonValue;
+}
+/** A case that changes the base state at dotted paths. */
+interface Edit {
+  id: string;
+  set: Record<string, JsonValue>;
+  remove?: string[];
+  status: number;
+  code: string | null;
 }
 
 const vectors = JSON.parse(
@@ -109,16 +147,7 @@ const vectors = JSON.parse(
   })[];
   challenges: Encoded[];
   invalid_challenges: Body[];
-  confirmations: {
-    base: JsonObject;
-    cases: {
-      id: string;
-      set: Record<string, JsonValue>;
-      remove?: string[];
-      status: number;
-      code: string | null;
-    }[];
-  };
+  confirmations: { base: JsonObject; cases: Edit[] };
   dispatches: { id: string; attempt_id: string; starts_sent: number; steps: Step[] }[];
   reconcile_requests: (Body & { path_job_id: string; printer_id: string; status: number })[];
   controls: {
@@ -128,14 +157,19 @@ const vectors = JSON.parse(
     code: string | null;
     printer_write: boolean;
   }[];
+  running_controls: { base: JsonObject; cases: (Edit & { printer_write: boolean })[] };
   path_ids: { message: string; field: string; path_id: string; body: JsonValue; status: number }[];
   emergency_stops: {
     id: string;
+    may_stop: boolean;
     link: string;
+    send_fails: boolean;
     job_status: string | null;
+    pending_write: string | null;
     status: number;
     sent: boolean;
     job_status_after: string | null;
+    pending_write_sent: boolean;
   }[];
   enums: Record<string, Record<string, number>>;
   fields: Record<string, string[]>;
@@ -188,6 +222,12 @@ function jobProblem(j: proto.PrintJob): string | undefined {
   if (!isDigest(j.printableSha256)) return "printable_sha256";
   if (!isDigest(j.optionsHash)) return "options_hash";
   if (!j.createdAt || !j.updatedAt) return "no time";
+  if (
+    j.pause &&
+    (j.status !== JobStatus.PAUSED || j.pause.pauseGeneration < 1n || j.pause.connectionGeneration < 1n)
+  ) {
+    return "pause";
+  }
   const reasonOk =
     j.status === JobStatus.DISPATCH_UNKNOWN
       ? /^[a-z][a-z0-9_]{0,63}$/.test(j.dispatchFenceReason)
@@ -266,7 +306,7 @@ describe("access to the print queue", () => {
     "reconcile-dispatch": "reconcile",
     "emergency-stop": "emergency_stop",
   };
-  const humanOnly = ["confirmation-challenge", "confirm-start", "reconcile-dispatch"];
+  const humanOnly = ["confirmation-challenge", "confirm-start", "reconcile-dispatch", "resume"];
 
   it.each(calls)("$caller: $call on $printer_id", ({ caller, call, printer_id, status }) => {
     const permission = permissions[call];
@@ -363,6 +403,7 @@ describe("requests to the print queue", () => {
       CreateConfirmationChallengeRequest: () =>
         strictBody(proto.CreateConfirmationChallengeRequestSchema, body)?.jobId,
       JobControlRequest: () => strictBody(proto.JobControlRequestSchema, body)?.jobId,
+      ResumeJobRequest: () => strictBody(proto.ResumeJobRequestSchema, body)?.jobId,
       EmergencyStopRequest: () => strictBody(proto.EmergencyStopRequestSchema, body)?.printerId,
     }[message];
     if (!id) throw new Error(`unknown message ${message}`);
@@ -370,6 +411,13 @@ describe("requests to the print queue", () => {
     expect(got !== undefined && isPathId(got, path_id)).toBe(status !== 400);
   });
 });
+
+/**
+ * Whether the printer takes a start in a state that its driver recognized. It lists
+ * what is ready, so that anything else isn't.
+ */
+const acceptsStart = (driverState: string | undefined) =>
+  ["idle", "completed", "stopped"].includes(driverState ?? "");
 
 /** Decides a confirmation in the order of queue.proto. */
 function confirmStart(s: ConfirmationState): [number, string | null] {
@@ -390,10 +438,12 @@ function confirmStart(s: ConfirmationState): [number, string | null] {
     return [400, null];
   }
   if (current.fenced) return [409, "dispatch_unknown"];
-  if (current.job_status !== "JOB_STATUS_AWAITING_CONFIRMATION" || current.position !== 1) {
+  if (!["JOB_STATUS_AWAITING_CONFIRMATION", "JOB_STATUS_QUEUED"].includes(current.job_status)) {
     return [409, "job_state"];
   }
   const valid =
+    current.job_status === "JOB_STATUS_AWAITING_CONFIRMATION" &&
+    current.position === 1 &&
     req.confirmationToken === ch.confirmation_token &&
     ch.state === "valid" &&
     Date.parse(s.now) < Date.parse(ch.expires_at) &&
@@ -419,34 +469,49 @@ function confirmStart(s: ConfirmationState): [number, string | null] {
     printer.freshness === "OBSERVATION_FRESHNESS_FRESH" &&
     printer.observed_generation === ch.connection_generation &&
     printer.exception_codes.length === 0 &&
-    ["PRINTER_STATE_IDLE", "PRINTER_STATE_COMPLETED", "PRINTER_STATE_STOPPED"].includes(printer.state);
+    !printer.unresolved_fault &&
+    acceptsStart(printer.driver_state);
   return ready ? [200, null] : [409, "printer_not_ready"];
 }
 
-it.each(vectors.confirmations.cases)("confirm: $id", ({ set, remove, status, code }) => {
-  const root = structuredClone(vectors.confirmations.base);
+/** The base state with the changes of a case. */
+function edited(base: JsonObject, { set, remove }: Edit): unknown {
+  const root = structuredClone(base);
   /** The object that has the last name of a dotted path, and that name. */
   const at = (path: string): [JsonObject, string] => {
     const names = path.split(".");
     const last = names.pop() ?? "";
     return [names.reduce((o, name) => o[name] as JsonObject, root), last];
   };
-  for (const [path, value] of Object.entries(set)) {
+  for (const path of Object.keys(set).sort()) {
     const [o, name] = at(path);
     if (!(name in o) && !path.startsWith("body.")) throw new Error(`no ${path} to set`);
-    o[name] = value;
+    o[name] = set[path] ?? null;
   }
   for (const path of remove ?? []) {
     const [o, name] = at(path);
     delete o[name];
   }
-  expect(confirmStart(root as unknown as ConfirmationState)).toEqual([status, code]);
+  return root;
+}
+
+it.each(vectors.confirmations.cases)("confirm: $id", (c) => {
+  const state = edited(vectors.confirmations.base, c) as ConfirmationState;
+  expect(confirmStart(state)).toEqual([c.status, c.code]);
 });
 
 /** Follows one confirmed start. */
 class Dispatch {
   status = "JOB_STATUS_AWAITING_CONFIRMATION";
   startsSent = 0;
+  /** The printer's own ID of this attempt, once it is known. */
+  private printerJobUuid: string | undefined;
+  /** Something intervened since the confirmation. It stays true. */
+  private intervened = false;
+  /** The last check passed. */
+  private checked = false;
+  /** Only the word of a person ties the print to the job. */
+  private unidentified = false;
   /** Undefined while the link is down or nothing was observed. */
   private observed: Step | undefined;
 
@@ -457,44 +522,58 @@ class Dispatch {
     switch (e.type) {
       case "confirm":
         if (this.status === "JOB_STATUS_DISPATCH_UNKNOWN") return [409, "dispatch_unknown"];
+        // The token is used up.
+        if (this.status === "JOB_STATUS_QUEUED") return [409, "confirmation_invalid"];
         if (this.status !== "JOB_STATUS_AWAITING_CONFIRMATION") return [409, "job_state"];
         this.status = "JOB_STATUS_DISPATCHING";
         return [200, null];
-      case "last_check":
-        if (dispatching && !e.ready) this.status = "JOB_STATUS_QUEUED";
-        return [];
-      case "start_sent":
-        this.startsSent++;
-        return [];
-      case "accepted":
-        this.status = "JOB_STATUS_PRINTING";
-        return [];
-      case "refused":
-        this.status = "JOB_STATUS_FAILED";
-        return [];
-      case "reply_lost":
-      case "link_lost":
-      case "restart":
-      case "emergency_stop":
-        if (e.type !== "emergency_stop") this.observed = undefined;
-        if (dispatching) this.status = "JOB_STATUS_DISPATCH_UNKNOWN";
-        return [];
+      case "upload_done":
+      case "tail_job_added":
       case "reconnected":
         return [];
-      case "observe": {
-        this.observed = e;
-        // Only the identifier of this attempt says anything about it. The file
-        // name, the state and the ID of some printer job don't.
-        if (e.attempt_id !== this.attemptId) return [];
-        const next: Record<string, string> = {
-          PRINTER_STATE_PRINTING: "JOB_STATUS_PRINTING",
-          PRINTER_STATE_PAUSED: "JOB_STATUS_PAUSED",
-          PRINTER_STATE_COMPLETED: "JOB_STATUS_COMPLETED",
-          PRINTER_STATE_ERROR: "JOB_STATUS_FAILED",
-        };
-        this.status = next[e.state ?? ""] ?? this.status;
+      case "last_check":
+        this.checked = dispatching && !this.intervened && acceptsStart(e.driver_state);
+        expect(this.checked).toBe(e.passed);
+        if (dispatching && !this.checked) this.status = "JOB_STATUS_QUEUED";
+        return [];
+      case "start": {
+        const send = dispatching && this.checked && !this.intervened && this.startsSent === 0;
+        expect(send).toBe(e.sent);
+        if (send) this.startsSent++;
+        else if (dispatching && this.startsSent === 0) this.status = "JOB_STATUS_QUEUED";
         return [];
       }
+      case "accepted":
+      case "refused":
+        this.printerJobUuid ??= e.printer_job_uuid;
+        // A late answer changes no status.
+        if (dispatching && this.startsSent > 0) {
+          this.status = e.type === "accepted" ? "JOB_STATUS_PRINTING" : "JOB_STATUS_FAILED";
+        }
+        return [];
+      case "reply_lost":
+        if (dispatching) this.status = "JOB_STATUS_DISPATCH_UNKNOWN";
+        return [];
+      case "link_lost":
+      case "restart": {
+        this.observed = undefined;
+        const running = ["JOB_STATUS_PRINTING", "JOB_STATUS_PAUSED"].includes(this.status);
+        if ((dispatching && (e.type === "restart" || this.startsSent > 0)) || (this.unidentified && running)) {
+          this.status = "JOB_STATUS_DISPATCH_UNKNOWN";
+          this.unidentified = false;
+        } else if (dispatching) {
+          this.intervened = true;
+        }
+        return [];
+      }
+      case "emergency_stop":
+        // The same whether or not the stop can be sent.
+        this.intervened = true;
+        if (dispatching) this.status = "JOB_STATUS_DISPATCH_UNKNOWN";
+        return [e.deliverable ? 204 : 503, null];
+      case "observe":
+        this.observe(e);
+        return [];
       case "reconcile":
         return this.reconcile(e);
       default:
@@ -502,23 +581,50 @@ class Dispatch {
     }
   }
 
+  private observe(e: Step) {
+    this.observed = e;
+    if (this.status === "JOB_STATUS_DISPATCHING" && this.startsSent === 0) {
+      this.intervened ||= !acceptsStart(e.driver_state);
+      return;
+    }
+    // Only an identifier of this attempt says anything about it. The file name, the
+    // state and the ID of some printer job don't.
+    const own =
+      e.attempt_id === this.attemptId ||
+      (e.printer_job_uuid !== undefined && e.printer_job_uuid === this.printerJobUuid) ||
+      (this.unidentified && e.attempt_id === undefined && e.printer_job_uuid === undefined);
+    const ended = ["JOB_STATUS_COMPLETED", "JOB_STATUS_FAILED", "JOB_STATUS_CANCELLED"].includes(this.status);
+    if (!own || ended) return;
+    const next: Record<string, string> = {
+      printing: "JOB_STATUS_PRINTING",
+      paused: "JOB_STATUS_PAUSED",
+      completed: "JOB_STATUS_COMPLETED",
+      error: "JOB_STATUS_FAILED",
+    };
+    this.status = next[e.driver_state ?? ""] ?? this.status;
+  }
+
   private reconcile(e: Step): [number, string | null] {
     if (!e.may_reconcile || e.caller_kind !== "interactive_human") return [403, null];
     const outcome = proto.DispatchReconciliationOutcomeSchema.values.find((v) => v.name === e.outcome)?.number;
     if (outcome === undefined || !isKnownOutcome(outcome)) return [400, null];
     if (this.status !== "JOB_STATUS_DISPATCH_UNKNOWN") return [409, "job_state"];
+    const said = e.observed_printer_job_uuid;
     if (outcome === DispatchReconciliationOutcome.NOT_RUNNING_CLEAR_FENCE) {
+      if (said !== undefined && said === this.printerJobUuid) return [409, "attempt_mismatch"];
       this.status = "JOB_STATUS_FAILED";
       return [200, null];
     }
-    const next: Record<string, string> = {
-      PRINTER_STATE_PRINTING: "JOB_STATUS_PRINTING",
-      PRINTER_STATE_PAUSED: "JOB_STATUS_PAUSED",
-    };
-    const status = next[this.observed?.state ?? ""];
+    const next: Record<string, string> = { printing: "JOB_STATUS_PRINTING", paused: "JOB_STATUS_PAUSED" };
+    const status = next[this.observed?.driver_state ?? ""];
     if (!status) return [409, "printer_not_ready"];
-    if (e.observed_printer_job_uuid !== this.observed?.printer_job_uuid) return [409, "attempt_mismatch"];
+    const reported = this.observed?.printer_job_uuid;
+    const otherAttempt = (this.observed?.attempt_id ?? this.attemptId) !== this.attemptId;
+    const otherId = (reported ?? this.printerJobUuid) !== (this.printerJobUuid ?? reported);
+    if (said !== reported || otherAttempt || otherId) return [409, "attempt_mismatch"];
     this.status = status;
+    this.unidentified = reported === undefined;
+    this.printerJobUuid ??= reported;
     return [200, null];
   }
 }
@@ -559,12 +665,75 @@ describe("control of a print", () => {
     expect(ok && may_run).toBe(printer_write);
   });
 
+  // An authorized stop does the same to the job and to a pending write, also when it
+  // can't be sent.
   it.each(vectors.emergency_stops)("emergency stop: $id", (c) => {
-    const sent = c.link === "LINK_PHASE_UP";
+    const sent = c.may_stop && c.link === "LINK_PHASE_UP" && !c.send_fails;
     let after = c.job_status;
-    if (sent && after === "JOB_STATUS_DISPATCHING") after = "JOB_STATUS_DISPATCH_UNKNOWN";
-    if (sent && after === "JOB_STATUS_AWAITING_CONFIRMATION") after = "JOB_STATUS_QUEUED";
-    expect([sent ? 204 : 503, sent, after]).toEqual([c.status, c.sent, c.job_status_after]);
+    if (c.may_stop && after === "JOB_STATUS_DISPATCHING") after = "JOB_STATUS_DISPATCH_UNKNOWN";
+    if (c.may_stop && after === "JOB_STATUS_AWAITING_CONFIRMATION") after = "JOB_STATUS_QUEUED";
+    const status = !c.may_stop ? 403 : sent ? 204 : 503;
+    const pendingSent = c.pending_write !== null && !c.may_stop;
+    expect([status, sent, after, pendingSent]).toEqual([
+      c.status,
+      c.sent,
+      c.job_status_after,
+      c.pending_write_sent,
+    ]);
+  });
+
+  /** Answers in the order of queue.proto, and says whether a command is sent. */
+  function decide(s: RunningControl): [number, string | null, boolean] {
+    const { caller, printer: p, pause, attempt } = s;
+    const refuse = (code: string): [number, string, boolean] => [409, code, false];
+    const resume = s.call === "resume";
+    if (!caller.may_read) return [404, null, false];
+    if (!caller.may_control || (resume && caller.kind !== "interactive_human")) return [403, null, false];
+    const req = resume ? strictBody(proto.ResumeJobRequestSchema, s.body) : undefined;
+    const jobId = resume ? req?.jobId : strictBody(proto.JobControlRequestSchema, s.body)?.jobId;
+    if (jobId === undefined || !isPathId(jobId, s.path_job_id)) return [400, null, false];
+    if (req && (req.expectedPauseGeneration < 1n || req.expectedConnectionGeneration < 1n)) {
+      return [400, null, false];
+    }
+    const number = proto.JobStatusSchema.values.find((v) => v.name === s.job_status)?.number;
+    const { may_run, fences } = statusProperties(number ?? JobStatus.UNSPECIFIED);
+    if (fences) return refuse("dispatch_unknown");
+    if (!allowed[s.call]?.includes(s.job_status)) return refuse("job_state");
+    if (!may_run) return [200, null, false];
+    if (
+      req &&
+      (pause.used_up ||
+        pause.connection_generation !== s.connection_generation ||
+        req.expectedPauseGeneration !== BigInt(pause.pause_generation) ||
+        req.expectedConnectionGeneration !== BigInt(s.connection_generation))
+    ) {
+      return refuse("resume_stale");
+    }
+    const current =
+      p.link === "LINK_PHASE_UP" &&
+      p.freshness === "OBSERVATION_FRESHNESS_FRESH" &&
+      p.observed_generation === s.connection_generation;
+    if (!current) return refuse("printer_not_ready");
+    const same =
+      p.attempt_id !== ""
+        ? p.attempt_id === attempt.attempt_id
+        : p.printer_job_uuid !== "" && p.printer_job_uuid === attempt.printer_job_uuid;
+    if (!same) return refuse("attempt_mismatch");
+    if (resume) {
+      const canGoOn =
+        p.driver_state === "paused" &&
+        p.pause_cause === "requested" &&
+        !p.unresolved_fault &&
+        p.exception_codes.length === 0;
+      if (!canGoOn) return refuse("printer_not_ready");
+      if (s.before_write.length > 0) return refuse("resume_stale");
+    }
+    return [200, null, true];
+  }
+
+  it.each(vectors.running_controls.cases)("running print: $id", (c) => {
+    const state = edited(vectors.running_controls.base, c) as RunningControl;
+    expect(decide(state)).toEqual([c.status, c.code, c.printer_write]);
   });
 });
 

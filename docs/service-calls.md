@@ -1156,8 +1156,8 @@ aren't in the counts of [Endpoints per service](#endpoints-per-service) either. 
 [`queue.proto`](../proto/workfort/replicator/v1/queue.proto), with cases in
 [`replicator_queue_v1.json`](../contract-tests/replicator_queue_v1.json):
 
-- **A person confirms every start.** Only a verified interactive human can ask for a challenge,
-  confirm or reconcile. Who that is comes from the authenticated Fort identity, never from the
+- **A person confirms every start and resumes every pause.** Only a verified interactive human
+  can ask for a challenge, confirm, reconcile or resume. Who that is comes from the authenticated Fort identity, never from the
   body. Agents, services, personal API keys and delegated tokens are `403`, also with the grant.
 - **A confirmation is for one start.** It is bound to the person's issuer and subject, the
   printer, the job, `queue_version`, `connection_generation`, the digest of the exact bytes to
@@ -1165,15 +1165,27 @@ aren't in the counts of [Endpoints per service](#endpoints-per-service) either. 
   queue or another printer state ends it for good.
 - **The reservation is stored first.** Replicator checks access again, then consumes the token,
   writes the audit event and stores `DISPATCHING` in one transaction, before it writes anything
-  to the printer. Readiness is checked again immediately before motion.
+  to the printer. Immediately before motion it checks the reservation, the connection,
+  readiness, and that nothing intervened. The job is `QUEUED` again only if it is certain that no
+  start was sent, and the token stays used.
+- **Readiness comes from the driver.** It has to recognize the exact state and sub-status as
+  ready. `PrinterStatus.state` is for display: `STOPPED` also covers stopping, and `PAUSED` an
+  interruption.
+- **A resume is for one pause.** It needs the control permission and is bound to
+  `pause_generation` and `connection_generation` of `PrintJob.pause`. The printer must report the
+  same attempt, paused for a known cause, without a fault. Pause and cancel of a running print
+  need the same attempt, too.
 - **Nothing but the person says that the bed is clear.** Not idle, not completed, not "not busy",
   and not Elegoo's sub-status `2077`.
 - **An unknown start stays unknown.** `DISPATCH_UNKNOWN` fences the printer and its queue, also
   across restarts, until the printer reports an identifier of exactly this attempt or a person
   reconciles it. Idle, the same file name or another running job resolve nothing. It never
-  becomes `FAILED` by itself, and a start is never sent again.
+  becomes `FAILED` by itself, and a start is never sent again. A late answer doesn't end the
+  fence, and a person can't overrule an identifier that is known to be of another attempt.
 - **The emergency stop depends on nothing else.** It needs only its own permission. `204` means
-  that it was sent; if it can't be sent now, it is a `503` and never sent later.
+  that it was sent; if it can't be sent now, it is a `503` and never sent later. Either way it
+  ends the challenge, suppresses pending starts and resumes, and fences a job that is
+  `DISPATCHING`. It never waits for an upload or a lock. Agents can have the permission.
 - **Notifications in Sharkfin are only links.** Nothing in a chat moves a printer.
 
 | Method | Path | Type |
@@ -1185,7 +1197,8 @@ aren't in the counts of [Endpoints per service](#endpoints-per-service) either. 
 | POST | `/v1/jobs/{job_id}/confirmation-challenge` | `CreateConfirmationChallengeRequest` → `ConfirmationChallengeResponse` |
 | POST | `/v1/jobs/{job_id}/confirm-start` | `ConfirmStartRequest` → `ConfirmStartResponse` |
 | POST | `/v1/jobs/{job_id}/reconcile-dispatch` | `ReconcileDispatchUnknownRequest` → `ReconcileDispatchUnknownResponse` |
-| POST | `/v1/jobs/{job_id}/pause`, `/resume`, `/cancel` | `JobControlRequest` → `PrintJobResponse` |
+| POST | `/v1/jobs/{job_id}/pause`, `/cancel` | `JobControlRequest` → `PrintJobResponse` |
+| POST | `/v1/jobs/{job_id}/resume` | `ResumeJobRequest` → `PrintJobResponse` |
 | POST | `/v1/printers/{printer_id}/emergency-stop` | `EmergencyStopRequest` → 204, no body |
 
 TypeScript exports `ListJobsResponse` of Replicator as `ReplicatorListJobsResponse`: the plain name

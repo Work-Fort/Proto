@@ -3,6 +3,7 @@ package wire_test
 import (
 	"cmp"
 	"encoding/json"
+	"maps"
 	"os"
 	"reflect"
 	"regexp"
@@ -30,8 +31,13 @@ type queueStep struct {
 	Status    int    `json:"status"`
 	Code      string `json:"code"`
 
-	Ready          bool    `json:"ready"`
+	// What the driver recognizes in the raw state decides about readiness, and
+	// State, which is for display, doesn't.
+	DriverState    string  `json:"driver_state"`
 	State          string  `json:"state"`
+	Passed         bool    `json:"passed"`
+	Sent           bool    `json:"sent"`
+	Deliverable    bool    `json:"deliverable"`
 	FileName       string  `json:"file_name"`
 	AttemptID      string  `json:"attempt_id"`
 	PrinterJobUUID string  `json:"printer_job_uuid"`
@@ -46,6 +52,15 @@ type queueJobRow struct {
 	PrinterID string    `json:"printer_id"`
 	Position  int32     `json:"position"`
 	UpdatedAt time.Time `json:"updated_at"`
+}
+
+// vectorEdit is a case that changes the base state at dotted paths.
+type vectorEdit struct {
+	ID     string         `json:"id"`
+	Set    map[string]any `json:"set"`
+	Remove []string       `json:"remove"`
+	Status int            `json:"status"`
+	Code   string         `json:"code"`
 }
 
 type queueVectors struct {
@@ -112,13 +127,7 @@ type queueVectors struct {
 	InvalidChallenges []artifactBody `json:"invalid_challenges"`
 	Confirmations     struct {
 		Base  json.RawMessage `json:"base"`
-		Cases []struct {
-			ID     string         `json:"id"`
-			Set    map[string]any `json:"set"`
-			Remove []string       `json:"remove"`
-			Status int            `json:"status"`
-			Code   string         `json:"code"`
-		} `json:"cases"`
+		Cases []vectorEdit    `json:"cases"`
 	} `json:"confirmations"`
 	Dispatches []struct {
 		ID         string      `json:"id"`
@@ -141,6 +150,13 @@ type queueVectors struct {
 		Code         string `json:"code"`
 		PrinterWrite bool   `json:"printer_write"`
 	} `json:"controls"`
+	RunningControls struct {
+		Base  json.RawMessage `json:"base"`
+		Cases []struct {
+			vectorEdit
+			PrinterWrite bool `json:"printer_write"`
+		} `json:"cases"`
+	} `json:"running_controls"`
 	PathIDs []struct {
 		Message string          `json:"message"`
 		Field   string          `json:"field"`
@@ -149,12 +165,19 @@ type queueVectors struct {
 		Status  int             `json:"status"`
 	} `json:"path_ids"`
 	EmergencyStops []struct {
-		ID             string `json:"id"`
-		Link           string `json:"link"`
-		JobStatus      string `json:"job_status"`
-		Status         int    `json:"status"`
-		Sent           bool   `json:"sent"`
-		JobStatusAfter string `json:"job_status_after"`
+		ID        string `json:"id"`
+		MayStop   bool   `json:"may_stop"`
+		Link      string `json:"link"`
+		SendFails bool   `json:"send_fails"`
+		// Not read: neither what blocks a dispatch nor who asks decides anything.
+		BlockedBy        *string `json:"blocked_by"`
+		CallerKind       string  `json:"caller_kind"`
+		JobStatus        string  `json:"job_status"`
+		PendingWrite     *string `json:"pending_write"`
+		Status           int     `json:"status"`
+		Sent             bool    `json:"sent"`
+		JobStatusAfter   string  `json:"job_status_after"`
+		PendingWriteSent bool    `json:"pending_write_sent"`
 	} `json:"emergency_stops"`
 	Enums  map[string]map[string]int32 `json:"enums"`
 	Fields map[string][]string         `json:"fields"`
@@ -176,7 +199,8 @@ func loadQueueVectors(t *testing.T) queueVectors {
 		"access.lists": len(v.Access.Lists), "enqueues": len(v.Enqueues), "reorders": len(v.Reorders),
 		"challenges": len(v.Challenges), "invalid_challenges": len(v.InvalidChallenges),
 		"confirmations.cases": len(v.Confirmations.Cases), "dispatches": len(v.Dispatches),
-		"reconcile_requests": len(v.ReconcileRequests), "controls": len(v.Controls), "path_ids": len(v.PathIDs),
+		"reconcile_requests": len(v.ReconcileRequests), "controls": len(v.Controls),
+		"running_controls.cases": len(v.RunningControls.Cases), "path_ids": len(v.PathIDs),
 		"emergency_stops": len(v.EmergencyStops), "enums": len(v.Enums), "fields": len(v.Fields),
 	} {
 		if n == 0 {
@@ -252,6 +276,9 @@ func printJobProblem(j *replicatorv1.PrintJob) string {
 		return "options_hash"
 	case j.GetCreatedAt() == nil, j.GetUpdatedAt() == nil:
 		return "no time"
+	case j.Pause != nil && (j.GetStatus() != replicatorv1.JobStatus_JOB_STATUS_PAUSED ||
+		j.GetPause().GetPauseGeneration() < 1 || j.GetPause().GetConnectionGeneration() < 1):
+		return "pause"
 	case unknown && !queueOpenCode.MatchString(j.GetDispatchFenceReason()), !unknown && j.GetDispatchFenceReason() != "":
 		return "dispatch_fence_reason"
 	}
@@ -343,7 +370,7 @@ func TestReplicatorQueueAccess(t *testing.T) {
 		"cancel": "control", "confirmation-challenge": "confirm", "confirm-start": "confirm",
 		"reconcile-dispatch": "reconcile", "emergency-stop": "emergency_stop",
 	}
-	humanOnly := []string{"confirmation-challenge", "confirm-start", "reconcile-dispatch"}
+	humanOnly := []string{"confirmation-challenge", "confirm-start", "reconcile-dispatch", "resume"}
 	for _, c := range v.Access.Calls {
 		need, ok := permission[c.Call]
 		if !ok {
@@ -469,6 +496,7 @@ func TestReplicatorQueueRequests(t *testing.T) {
 		m := map[string]proto.Message{
 			"CreateConfirmationChallengeRequest": &replicatorv1.CreateConfirmationChallengeRequest{},
 			"JobControlRequest":                  &replicatorv1.JobControlRequest{},
+			"ResumeJobRequest":                   &replicatorv1.ResumeJobRequest{},
 			"EmergencyStopRequest":               &replicatorv1.EmergencyStopRequest{},
 		}[c.Message]
 		if m == nil {
@@ -523,11 +551,18 @@ type confirmationState struct {
 			Link               string  `json:"link"`
 			Freshness          string  `json:"freshness"`
 			ObservedGeneration uint64  `json:"observed_generation"`
-			State              string  `json:"state"`
+			DriverState        string  `json:"driver_state"`
+			UnresolvedFault    bool    `json:"unresolved_fault"`
 			ExceptionCodes     []int32 `json:"exception_codes"`
 		} `json:"printer"`
 	} `json:"current"`
 	Body json.RawMessage `json:"body"`
+}
+
+// acceptsStart says whether the printer takes a start in a state that its driver
+// recognized. It lists what is ready, so that anything else isn't.
+func acceptsStart(driverState string) bool {
+	return slices.Contains([]string{"idle", "completed", "stopped"}, driverState)
 }
 
 // confirmStart decides a confirmation in the order of queue.proto.
@@ -548,9 +583,9 @@ func confirmStart(s confirmationState) (int, string) {
 	switch {
 	case now.Fenced:
 		return 409, "dispatch_unknown"
-	case now.JobStatus != "JOB_STATUS_AWAITING_CONFIRMATION", now.Position != 1:
+	case now.JobStatus != "JOB_STATUS_AWAITING_CONFIRMATION" && now.JobStatus != "JOB_STATUS_QUEUED":
 		return 409, "job_state"
-	case req.GetConfirmationToken() != ch.Token, ch.State != "valid", !s.Now.Before(ch.ExpiresAt),
+	case now.JobStatus == "JOB_STATUS_QUEUED", now.Position != 1, req.GetConfirmationToken() != ch.Token, ch.State != "valid", !s.Now.Before(ch.ExpiresAt),
 		ch.Issuer != s.Caller.Issuer, ch.Subject != s.Caller.Subject,
 		ch.JobID != s.PathJobID, ch.JobID != now.JobID, ch.PrinterID != now.PrinterID,
 		ch.QueueVersion != now.QueueVersion, ch.Generation != now.Generation,
@@ -560,48 +595,54 @@ func confirmStart(s confirmationState) (int, string) {
 		req.GetExpectedPrintableSha256() != ch.SHA256, req.GetExpectedOptionsHash() != ch.OptionsHash:
 		return 409, "confirmation_stale"
 	case printer.Link != "LINK_PHASE_UP", printer.Freshness != "OBSERVATION_FRESHNESS_FRESH",
-		printer.ObservedGeneration != ch.Generation, len(printer.ExceptionCodes) > 0,
-		!slices.Contains([]string{"PRINTER_STATE_IDLE", "PRINTER_STATE_COMPLETED", "PRINTER_STATE_STOPPED"}, printer.State):
+		printer.ObservedGeneration != ch.Generation, len(printer.ExceptionCodes) > 0, printer.UnresolvedFault,
+		!acceptsStart(printer.DriverState):
 		return 409, "printer_not_ready"
 	}
 	return 200, ""
 }
 
+// applyEdit decodes the base state with the changes of a case.
+func applyEdit(t *testing.T, base json.RawMessage, c vectorEdit, state any) {
+	t.Helper()
+	var root map[string]any
+	if err := json.Unmarshal(base, &root); err != nil {
+		t.Fatal(err)
+	}
+	// at returns the object that has the last name of a dotted path, and that name.
+	at := func(path string) (map[string]any, string) {
+		names, m := strings.Split(path, "."), root
+		for _, name := range names[:len(names)-1] {
+			m = m[name].(map[string]any)
+		}
+		return m, names[len(names)-1]
+	}
+	for _, path := range slices.Sorted(maps.Keys(c.Set)) {
+		m, name := at(path)
+		if _, ok := m[name]; !ok && !strings.HasPrefix(path, "body.") {
+			t.Fatalf("no %s to set", path)
+		}
+		m[name] = c.Set[path]
+	}
+	for _, path := range c.Remove {
+		m, name := at(path)
+		delete(m, name)
+	}
+	raw, err := json.Marshal(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(raw, state); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestReplicatorConfirmStart(t *testing.T) {
 	v := loadQueueVectors(t)
-	// edit returns the object that has the last name of a dotted path.
-	edit := func(root map[string]any, path string) (map[string]any, string) {
-		names := strings.Split(path, ".")
-		for _, name := range names[:len(names)-1] {
-			root = root[name].(map[string]any)
-		}
-		return root, names[len(names)-1]
-	}
 	for _, c := range v.Confirmations.Cases {
 		t.Run(c.ID, func(t *testing.T) {
-			var root map[string]any
-			if err := json.Unmarshal(v.Confirmations.Base, &root); err != nil {
-				t.Fatal(err)
-			}
-			for path, value := range c.Set {
-				m, name := edit(root, path)
-				if _, ok := m[name]; !ok && !strings.HasPrefix(path, "body.") {
-					t.Fatalf("no %s to set", path)
-				}
-				m[name] = value
-			}
-			for _, path := range c.Remove {
-				m, name := edit(root, path)
-				delete(m, name)
-			}
-			raw, err := json.Marshal(root)
-			if err != nil {
-				t.Fatal(err)
-			}
 			var s confirmationState
-			if err := json.Unmarshal(raw, &s); err != nil {
-				t.Fatal(err)
-			}
+			applyEdit(t, v.Confirmations.Base, c, &s)
 			if status, code := confirmStart(s); status != c.Status || code != c.Code {
 				t.Errorf("%d %q, want %d %q", status, code, c.Status, c.Code)
 			}
@@ -614,11 +655,20 @@ type dispatchState struct {
 	status     string
 	attemptID  string
 	startsSent int
+	// The printer's own ID of this attempt, empty while it isn't known.
+	printerJobUUID string
+	// Something intervened since the confirmation. It stays true.
+	intervened bool
+	// The last check passed.
+	checked bool
+	// Only the word of a person ties the print to the job.
+	unidentified bool
 	// The last observation, nil while the link is down or nothing was observed.
 	observed *queueStep
 }
 
-func (d *dispatchState) apply(e queueStep) (int, string) {
+func (d *dispatchState) apply(t *testing.T, e queueStep) (int, string) {
+	t.Helper()
 	const unknown = "JOB_STATUS_DISPATCH_UNKNOWN"
 	dispatching := d.status == "JOB_STATUS_DISPATCHING"
 	switch e.Type {
@@ -629,49 +679,96 @@ func (d *dispatchState) apply(e queueStep) (int, string) {
 		case "JOB_STATUS_AWAITING_CONFIRMATION":
 			d.status = "JOB_STATUS_DISPATCHING"
 			return 200, ""
+		case "JOB_STATUS_QUEUED":
+			return 409, "confirmation_invalid" // The token is used up.
 		}
 		return 409, "job_state"
+	case "upload_done", "tail_job_added", "reconnected":
 	case "last_check":
-		if dispatching && !e.Ready {
+		d.checked = dispatching && !d.intervened && acceptsStart(e.DriverState)
+		if d.checked != e.Passed {
+			t.Errorf("last check passed: %v, want %v", d.checked, e.Passed)
+		}
+		if dispatching && !d.checked {
 			d.status = "JOB_STATUS_QUEUED"
 		}
-	case "start_sent":
-		d.startsSent++
-	case "accepted":
-		d.status = "JOB_STATUS_PRINTING"
-	case "refused":
-		d.status = "JOB_STATUS_FAILED"
-	case "reply_lost", "link_lost", "restart", "emergency_stop":
-		if e.Type != "emergency_stop" {
-			d.observed = nil
+	case "start":
+		send := dispatching && d.checked && !d.intervened && d.startsSent == 0
+		if send != e.Sent {
+			t.Errorf("start sent: %v, want %v", send, e.Sent)
 		}
+		if send {
+			d.startsSent++
+		} else if dispatching && d.startsSent == 0 {
+			d.status = "JOB_STATUS_QUEUED"
+		}
+	case "accepted", "refused":
+		if d.printerJobUUID == "" {
+			d.printerJobUUID = e.PrinterJobUUID
+		}
+		// A late answer changes no status.
+		if dispatching && d.startsSent > 0 {
+			d.status = map[string]string{"accepted": "JOB_STATUS_PRINTING", "refused": "JOB_STATUS_FAILED"}[e.Type]
+		}
+	case "reply_lost":
 		if dispatching {
 			d.status = unknown
 		}
-	case "reconnected":
+	case "link_lost", "restart":
+		d.observed = nil
+		switch {
+		case dispatching && (e.Type == "restart" || d.startsSent > 0),
+			d.unidentified && (d.status == "JOB_STATUS_PRINTING" || d.status == "JOB_STATUS_PAUSED"):
+			d.status, d.unidentified = unknown, false
+		case dispatching:
+			d.intervened = true
+		}
+	case "emergency_stop":
+		// The same whether or not the stop can be sent.
+		d.intervened = true
+		if dispatching {
+			d.status = unknown
+		}
+		if e.Deliverable {
+			return 204, ""
+		}
+		return 503, ""
 	case "observe":
-		d.observed = &e
-		// Only the identifier of this attempt says anything about it. The file
-		// name, the state and the ID of some printer job don't.
-		if d.status == unknown && e.AttemptID != d.attemptID {
-			break
-		}
-		if next, ok := map[string]string{
-			"PRINTER_STATE_PRINTING": "JOB_STATUS_PRINTING", "PRINTER_STATE_PAUSED": "JOB_STATUS_PAUSED",
-			"PRINTER_STATE_COMPLETED": "JOB_STATUS_COMPLETED", "PRINTER_STATE_ERROR": "JOB_STATUS_FAILED",
-		}[e.State]; ok && e.AttemptID == d.attemptID {
-			d.status = next
-		}
+		d.observe(e)
 	case "reconcile":
 		return d.reconcile(e)
 	default:
-		return -1, "unknown step " + e.Type
+		t.Fatalf("unknown step %q", e.Type)
 	}
 	return 0, ""
 }
 
+func (d *dispatchState) observe(e queueStep) {
+	d.observed = &e
+	if d.status == "JOB_STATUS_DISPATCHING" && d.startsSent == 0 {
+		d.intervened = d.intervened || !acceptsStart(e.DriverState)
+		return
+	}
+	// Only an identifier of this attempt says anything about it. The file name, the
+	// state and the ID of some printer job don't.
+	own := e.AttemptID == d.attemptID || e.PrinterJobUUID != "" && e.PrinterJobUUID == d.printerJobUUID ||
+		d.unidentified && e.AttemptID == "" && e.PrinterJobUUID == ""
+	_, _, inQueue := jobStatusProperties(jobStatusOf(d.status))
+	next, ok := map[string]string{
+		"printing": "JOB_STATUS_PRINTING", "paused": "JOB_STATUS_PAUSED",
+		"completed": "JOB_STATUS_COMPLETED", "error": "JOB_STATUS_FAILED",
+	}[e.DriverState]
+	if own && inQueue && ok {
+		d.status = next
+	}
+}
+
 func (d *dispatchState) reconcile(e queueStep) (int, string) {
 	outcome := replicatorv1.DispatchReconciliationOutcome(replicatorv1.DispatchReconciliationOutcome_value[e.Outcome])
+	said := ""
+	if e.ObservedUUID != nil {
+		said = *e.ObservedUUID
+	}
 	switch {
 	case !e.MayReconcile, e.CallerKind != "interactive_human":
 		return 403, ""
@@ -680,25 +777,28 @@ func (d *dispatchState) reconcile(e queueStep) (int, string) {
 	case d.status != "JOB_STATUS_DISPATCH_UNKNOWN":
 		return 409, "job_state"
 	case outcome == replicatorv1.DispatchReconciliationOutcome_DISPATCH_RECONCILIATION_OUTCOME_NOT_RUNNING_CLEAR_FENCE:
+		if said != "" && said == d.printerJobUUID {
+			return 409, "attempt_mismatch"
+		}
 		d.status = "JOB_STATUS_FAILED"
 		return 200, ""
 	case d.observed == nil:
 		return 409, "printer_not_ready"
 	}
-	next, ok := map[string]string{
-		"PRINTER_STATE_PRINTING": "JOB_STATUS_PRINTING", "PRINTER_STATE_PAUSED": "JOB_STATUS_PAUSED",
-	}[d.observed.State]
+	next, ok := map[string]string{"printing": "JOB_STATUS_PRINTING", "paused": "JOB_STATUS_PAUSED"}[d.observed.DriverState]
 	if !ok {
 		return 409, "printer_not_ready"
 	}
-	said := ""
-	if e.ObservedUUID != nil {
-		said = *e.ObservedUUID
-	}
-	if said != d.observed.PrinterJobUUID {
+	reported := d.observed.PrinterJobUUID
+	otherAttempt := d.observed.AttemptID != "" && d.observed.AttemptID != d.attemptID
+	otherID := reported != "" && d.printerJobUUID != "" && reported != d.printerJobUUID
+	if said != reported || otherAttempt || otherID {
 		return 409, "attempt_mismatch"
 	}
-	d.status = next
+	d.status, d.unidentified = next, reported == ""
+	if reported != "" {
+		d.printerJobUUID = reported
+	}
 	return 200, ""
 }
 
@@ -707,7 +807,7 @@ func TestReplicatorDispatch(t *testing.T) {
 		t.Run(c.ID, func(t *testing.T) {
 			d := dispatchState{status: "JOB_STATUS_AWAITING_CONFIRMATION", attemptID: c.AttemptID}
 			for i, e := range c.Steps {
-				status, code := d.apply(e)
+				status, code := d.apply(t, e)
 				if d.status != e.JobStatus || status != e.Status || code != e.Code {
 					t.Fatalf("step %d, %s: %s %d %q, want %s %d %q", i, e.Type, d.status, status, code, e.JobStatus, e.Status, e.Code)
 				}
@@ -738,10 +838,18 @@ func TestReplicatorJobControls(t *testing.T) {
 			t.Errorf("%s from %s: %d %q", c.Call, c.JobStatus, status, code)
 		}
 	}
-	for _, c := range v.EmergencyStops {
-		status, after := 503, c.JobStatus
-		if c.Link == "LINK_PHASE_UP" {
-			status = 204
+}
+
+// An authorized emergency stop does the same to the job and to a pending write, also
+// when it can't be sent.
+func TestReplicatorEmergencyStop(t *testing.T) {
+	for _, c := range loadQueueVectors(t).EmergencyStops {
+		status, after, pendingSent := 403, c.JobStatus, c.PendingWrite != nil
+		if c.MayStop {
+			status, pendingSent = 503, false
+			if c.Link == "LINK_PHASE_UP" && !c.SendFails {
+				status = 204
+			}
 			switch c.JobStatus {
 			case "JOB_STATUS_DISPATCHING":
 				after = "JOB_STATUS_DISPATCH_UNKNOWN"
@@ -749,9 +857,109 @@ func TestReplicatorJobControls(t *testing.T) {
 				after = "JOB_STATUS_QUEUED"
 			}
 		}
-		if status != c.Status || c.Sent != (status == 204) || after != c.JobStatusAfter {
-			t.Errorf("emergency stop, %s: %d, %s", c.ID, status, after)
+		if status != c.Status || c.Sent != (status == 204) || after != c.JobStatusAfter || pendingSent != c.PendingWriteSent {
+			t.Errorf("%s: %d, %s, pending write sent: %v", c.ID, status, after, pendingSent)
 		}
+	}
+}
+
+// runningControl is what Replicator knows when a pause, resume or cancel arrives.
+type runningControl struct {
+	Call      string `json:"call"`
+	PathJobID string `json:"path_job_id"`
+	Caller    struct {
+		Kind       string `json:"kind"`
+		MayRead    bool   `json:"may_read"`
+		MayControl bool   `json:"may_control"`
+	} `json:"caller"`
+	JobStatus  string `json:"job_status"`
+	Generation uint64 `json:"connection_generation"`
+	Pause      struct {
+		PauseGeneration uint64 `json:"pause_generation"`
+		Generation      uint64 `json:"connection_generation"`
+		UsedUp          bool   `json:"used_up"`
+	} `json:"pause"`
+	Attempt struct {
+		AttemptID      string `json:"attempt_id"`
+		PrinterJobUUID string `json:"printer_job_uuid"`
+	} `json:"attempt"`
+	Printer struct {
+		Link               string  `json:"link"`
+		Freshness          string  `json:"freshness"`
+		ObservedGeneration uint64  `json:"observed_generation"`
+		DriverState        string  `json:"driver_state"`
+		PauseCause         string  `json:"pause_cause"`
+		UnresolvedFault    bool    `json:"unresolved_fault"`
+		ExceptionCodes     []int32 `json:"exception_codes"`
+		AttemptID          string  `json:"attempt_id"`
+		PrinterJobUUID     string  `json:"printer_job_uuid"`
+	} `json:"printer"`
+	// What happens between the check and the command.
+	BeforeWrite []string        `json:"before_write"`
+	Body        json.RawMessage `json:"body"`
+}
+
+// decide answers in the order of queue.proto, and says whether a command is sent.
+func (s runningControl) decide(t *testing.T) (status int, code string, write bool) {
+	t.Helper()
+	resume := s.Call == "resume"
+	switch {
+	case !s.Caller.MayRead:
+		return 404, "", false
+	case !s.Caller.MayControl, resume && s.Caller.Kind != "interactive_human":
+		return 403, "", false
+	}
+	req := &replicatorv1.ResumeJobRequest{}
+	valid := strictBody(s.Body, &replicatorv1.JobControlRequest{}, "job_id", s.PathJobID)
+	if resume {
+		valid = strictBody(s.Body, req, "job_id", s.PathJobID) &&
+			req.GetExpectedPauseGeneration() > 0 && req.GetExpectedConnectionGeneration() > 0
+	}
+	from, ok := map[string][]string{
+		"pause":  {"JOB_STATUS_PRINTING"},
+		"resume": {"JOB_STATUS_PAUSED"},
+		"cancel": {"JOB_STATUS_QUEUED", "JOB_STATUS_AWAITING_CONFIRMATION", "JOB_STATUS_PRINTING", "JOB_STATUS_PAUSED"},
+	}[s.Call]
+	if !ok {
+		t.Fatalf("unknown call %q", s.Call)
+	}
+	mayRun, fences, _ := jobStatusProperties(jobStatusOf(s.JobStatus))
+	p, pause := s.Printer, s.Pause
+	switch {
+	case !valid:
+		return 400, "", false
+	case fences:
+		return 409, "dispatch_unknown", false
+	case !slices.Contains(from, s.JobStatus):
+		return 409, "job_state", false
+	case !mayRun:
+		return 200, "", false
+	case resume && (pause.UsedUp || pause.Generation != s.Generation ||
+		req.GetExpectedPauseGeneration() != pause.PauseGeneration || req.GetExpectedConnectionGeneration() != s.Generation):
+		return 409, "resume_stale", false
+	case p.Link != "LINK_PHASE_UP", p.Freshness != "OBSERVATION_FRESHNESS_FRESH", p.ObservedGeneration != s.Generation:
+		return 409, "printer_not_ready", false
+	case p.AttemptID != "" && p.AttemptID != s.Attempt.AttemptID,
+		p.AttemptID == "" && (p.PrinterJobUUID == "" || p.PrinterJobUUID != s.Attempt.PrinterJobUUID):
+		return 409, "attempt_mismatch", false
+	case resume && (p.DriverState != "paused" || p.PauseCause != "requested" || p.UnresolvedFault || len(p.ExceptionCodes) > 0):
+		return 409, "printer_not_ready", false
+	case resume && len(s.BeforeWrite) > 0:
+		return 409, "resume_stale", false
+	}
+	return 200, "", true
+}
+
+func TestReplicatorRunningControls(t *testing.T) {
+	v := loadQueueVectors(t)
+	for _, c := range v.RunningControls.Cases {
+		t.Run(c.ID, func(t *testing.T) {
+			var s runningControl
+			applyEdit(t, v.RunningControls.Base, c.vectorEdit, &s)
+			if status, code, write := s.decide(t); status != c.Status || code != c.Code || write != c.PrinterWrite {
+				t.Errorf("%d %q, write %v, want %d %q, %v", status, code, write, c.Status, c.Code, c.PrinterWrite)
+			}
+		})
 	}
 }
 
