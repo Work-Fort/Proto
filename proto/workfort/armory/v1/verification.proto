@@ -94,12 +94,14 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armory
 //        there is a query at all.
 //   422  "invalid_request": the POST has a body. So a client can't name a store, a
 //        key or a URL.
-//   404  "not_found": there is no such submission, verification or evidence, or the
-//        caller may not read it. The answer is the same for all of these, so that
-//        nobody can find out which IDs exist.
+//   404  "not_found": there is no such submission or verification, or the caller may
+//        not read it. The answer is the same for all of these, so that nobody can
+//        find out which IDs exist.
+//   500  "report_corrupt": for one result and for the evidence URL, the stored report
+//        is empty or its exact bytes no longer have the digest in the record. Armory
+//        never leaves the report out instead, and looks up no evidence in it.
+//   404  "not_found": the report has no evidence with this ID.
 //   409  "evidence_unavailable": only for the evidence URL, see below.
-//   500  "report_corrupt": the stored report is empty or no longer has the digest in
-//        the record. Armory never leaves the report out instead.
 //
 // Every answer, also an error, has "Cache-Control: no-store".
 //
@@ -108,9 +110,13 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armory
 //   - evidence_id is looked up only in the report of the verification in the path. The
 //     same ID in another report is never used.
 //   - A key in a report doesn't prove that the object belongs to the attempt. Armory
-//     signs only for an immutable object that the trusted coordinator bound to the
-//     record's own run_id and attempt_id. If the object has no such binding, or has
-//     another one, the answer is 409 "evidence_unavailable".
+//     signs only with a binding from the trusted coordinator, which checked the
+//     immutable object itself. The binding is for the record's own run_id and
+//     attempt_id and for this evidence_id, and its store, key, digest, size_bytes and
+//     media_type are all exactly those in the report. If there is no such binding, or
+//     anything in it differs, the answer is 409 "evidence_unavailable".
+//   - This file doesn't define yet how the coordinator hands over its bindings. Until
+//     Armory has them, the answer for all evidence is that 409.
 //   - The link is a GET of that one object, directly at the storage, for 5 minutes.
 //     Armory never passes the bytes on.
 //   - The link is a secret: Armory neither stores nor logs it. Clients ask for one when

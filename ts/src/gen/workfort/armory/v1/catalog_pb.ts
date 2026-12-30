@@ -191,13 +191,15 @@ export const CatalogAppSchema: GenMessage<CatalogApp> = /*@__PURE__*/
  *     join by the latest submission, the revision number or the version.
  *   - Only records of the channel "stable" count. A candidate shell never changes the
  *     catalog.
- *   - Every platform manifest that was tested has an entry of its own, from its latest
- *     record ("Order" in verification.proto). A later run on another platform never
- *     replaces it.
+ *   - Every platform manifest has an entry of its own, from its latest record ("Order"
+ *     in verification.proto), if that record can be published. A later run on another
+ *     platform never replaces it.
  *   - It has only the fields below, in the forms given there: no text from the report,
  *     no ID, no storage key and no evidence. A record whose platform, shell_version or
  *     suite_version doesn't have its form gives no entry, and an older record never
  *     takes its place.
+ *   - A semantic version is one that SemVer 2.0.0 allows, without a "v" in front. So
+ *     "01.2.3" and "1.2.3-a..b" are none.
  *
  * catalog_meta.version, which the ETag of catalog.json comes from, and
  * catalog_meta.updated_at change in the same transaction as the record, and only if
@@ -211,7 +213,8 @@ export type CatalogVerificationCompatibility = Message<"workfort.armory.v1.Catal
   /**
    * Sorted by the bytes of platform, then by the latest record first. Never empty:
    * without an entry the whole message is absent. A platform of the app that has no
-   * entry wasn't tested.
+   * entry has no publishable result: its coverage is unknown. That doesn't say that it
+   * wasn't tested.
    *
    * @generated from field: repeated workfort.armory.v1.CatalogPlatformVerification platforms = 1;
    */

@@ -748,9 +748,13 @@ everyone. The rules are in
   and `report_digest`, and then parses strictly. A stored report that is damaged is an
   error, never left out.
 - **Evidence.** A `POST` without a body gives a signed link for 5 minutes, directly to the
-  storage. Armory signs only for an object that the trusted coordinator bound to the same
-  attempt, so a key in a report isn't enough. Links are neither stored nor logged. Someone
-  who loses access gets no new link, but an old one works until it expires.
+  storage. Armory first checks the stored report's digest, and a damaged report gives no
+  link. It signs only if the trusted coordinator bound exactly this object (store, key,
+  digest, size and media type) to the same attempt and evidence ID, so a key in a report
+  isn't enough; otherwise it is `409` (`evidence_unavailable`). How the bindings get to
+  Armory isn't defined yet, and until then every evidence link is that `409`. Links are
+  neither stored nor logged. Someone who loses access gets no new link, but an old one
+  works until it expires.
 - **Comparisons.** A candidate result is compared only with a stable one of the same
   revision, platform manifest, suite, journeys and fixtures. Without one it is
   `not_compared`, which is never a clean result. `passed_to_failed` and
@@ -758,7 +762,8 @@ everyone. The rules are in
   and delists nothing.
 - **Public facts.** `CatalogApp.verification` comes only from stable results of the exact
   published revision, one entry per platform, without text from the report, IDs, keys or
-  evidence. Absent means unknown, never passed. It changes neither what Scope trusts nor
+  evidence. Absent means unknown, never passed, and a platform without an entry has no
+  publishable result, which doesn't say that it wasn't tested. It changes neither what Scope trusts nor
   what it installs, and a reader that doesn't know it reads the catalog as before.
 - **Not in the manifest.** Armory refuses a manifest with the key `verification`, also if
   it is `null`, and never stores it in one, so no manifest digest changes. The version

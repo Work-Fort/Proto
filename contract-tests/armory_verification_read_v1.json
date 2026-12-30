@@ -1,10 +1,14 @@
 {
   "version": 1,
-  "description": "Contract vectors for reading verification results in Armory. See proto/workfort/armory/v1/verification.proto, api.proto and catalog.proto. A record is a stored result with what Armory takes from its report: `base_record` with the members of the record set, and removed where they are null. `evidence[].bound_to` is the attempt that the trusted coordinator bound the object to, or null. `findings` are the kinds. Report digests are real for records with a `report_text`, which names one of `report_texts`; the others are examples. `requests` are the request types, whose members are in the path and the query. `reads` starts with `state` and is one run: a step is a request with its answer (`report_text` in a response stands for `report` with the bytes of that text), a `view` (the IDs in Submission.verifications in the response of that route), a `transfer` of an app, or `follow`, which opens the link from an earlier step. Users are GitHub user IDs, and null is signed out. The signed URL here is https://storage.example/<store>/<key>?expires=<expires_at>. `comparisons` have the IDs in Submission.verifications and AdminSubmissionReview.verification_comparisons, and the warnings about verifications in any order; `review` has them in full. `catalog` is one run for one app: after each step, `verification` is CatalogApp.verification, or null if it is absent, and `version` is catalog_meta.version. `manifests` are app manifests as input and as stored. `scope_catalog` is a catalog.json with the new field and without, which a reader that doesn't know the field reads alike.",
+  "description": "Contract vectors for reading verification results in Armory. See proto/workfort/armory/v1/verification.proto, api.proto and catalog.proto. A record is a stored result with what Armory takes from its report: `base_record` with the members of the record set, and removed where they are null. `findings` are the kinds. Report digests are real for records with a `report_text`, which names one of `report_texts`; the others are examples. The texts `run_1`, `run_4`, `run_5` and `damaged` are shortened to the run and the evidence, so they are no valid reports. `requests` are the request types, whose members are in the path and the query. `reads` starts with `state`, where `bindings` are the objects that the trusted coordinator bound, each to a run, an attempt and an evidence ID, and is one run: a step is a request with its answer (`report_text` in a response stands for `report` with the bytes of that text), a `view` (the IDs in Submission.verifications in the response of that route), a `transfer` of an app, or `follow`, which opens the link from an earlier step. Users are GitHub user IDs, and null is signed out. The signed URL here is https://storage.example/<store>/<key>?expires=<expires_at>. `comparisons` have the IDs in Submission.verifications and AdminSubmissionReview.verification_comparisons, and the warnings about verifications in any order; `review` has them in full. `catalog` is one run for one app: after each step, `verification` is CatalogApp.verification, or null if it is absent, and `version` is catalog_meta.version. `semantic_versions` are texts that are SemVer 2.0.0 and that are not. `manifests` are app manifests as input and as stored. `scope_catalog` is a catalog.json with the new field and without, which a reader that doesn't know the field reads alike.",
   "report_texts": {
     "noncanonical": "\n {\n   \"evidence\" :  [\n      {\n         \"id\" :  \"ev-0\" ,\n         \"kind\" :  \"screenshot\" ,\n         \"case_id\" :  \"desktop-light/mount\" ,\n         \"object\" :  {\n            \"store\" :  \"verification-evidence\" ,\n            \"key\" :  \"runs/run_2/att_1/0.png\" ,\n            \"digest\" :  \"sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29\" ,\n            \"size_bytes\" :  \"48213\" ,\n            \"media_type\" :  \"image/png\"\n         }\n      } ,\n      {\n         \"id\" :  \"ev-1\" ,\n         \"kind\" :  \"screenshot\" ,\n         \"case_id\" :  \"desktop-light/unmount\" ,\n         \"object\" :  {\n            \"store\" :  \"verification-evidence\" ,\n            \"key\" :  \"runs/run_2/att_1/1.png\" ,\n            \"digest\" :  \"sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61\" ,\n            \"size_bytes\" :  \"48213\" ,\n            \"media_type\" :  \"image/png\"\n         }\n      } ,\n      {\n         \"id\" :  \"ev-2\" ,\n         \"kind\" :  \"screenshot\" ,\n         \"case_id\" :  \"desktop-light/navigate_away_and_back\" ,\n         \"object\" :  {\n            \"store\" :  \"verification-evidence\" ,\n            \"key\" :  \"runs/run_2/att_1/2.png\" ,\n            \"digest\" :  \"sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be\" ,\n            \"size_bytes\" :  \"48213\" ,\n            \"media_type\" :  \"image/png\"\n         }\n      } ,\n      {\n         \"id\" :  \"ev-3\" ,\n         \"kind\" :  \"screenshot\" ,\n         \"case_id\" :  \"desktop-light/deep_link\" ,\n         \"object\" :  {\n            \"store\" :  \"verification-evidence\" ,\n            \"key\" :  \"runs/run_2/att_1/3.png\" ,\n            \"digest\" :  \"sha256:0917abc77b772515950de9d2eb81b780f7070d812969c23d85ad9e2c89641fec\" ,\n            \"size_bytes\" :  \"48213\" ,\n            \"media_type\" :  \"image/png\"\n         }\n      } ,\n      {\n         \"id\" :  \"ev-4\" ,\n         \"kind\" :  \"screenshot\" ,\n         \"case_id\" :  \"desktop-light/keyboard_focus\" ,\n         \"object\" :  {\n            \"store\" :  \"verification-evidence\" ,\n            \"key\" :  \"runs/run_2/att_1/4.png\" ,\n            \"digest\" :  \"sha256:38c48b4d89f1c408016308ca5af721c9539c464a50b6d9f0dfd2d9f6e71562fe\" ,\n            \"size_bytes\" :  \"48213\" ,\n            \"media_type\" :  \"image/png\"\n         }\n      } ,\n      {\n         \"id\" :  \"ev-5\" ,\n         \"kind\" :  \"screenshot\" ,\n         \"case_id\" :  \"desktop-light/live_theme_switch\" ,\n         \"object\" :  {\n            \"store\" :  \"verification-evidence\" ,\n            \"key\" :  \"runs/run_2/att_1/5.png\" ,\n            \"digest\" :  \"sha256:d63873f6d73c74bfceb55d62bf785c921242c855ee55a6639cb715d2c792a1d0\" ,\n            \"size_bytes\" :  \"48213\" ,\n            \"media_type\" :  \"image/png\"\n         }\n      } ,\n      {\n         \"id\" :  \"ev-6\" ,\n         \"kind\" :  \"screenshot\" ,\n         \"case_id\" :  \"desktop-light/console_errors\" ,\n         \"object\" :  {\n            \"store\" :  \"verification-evidence\" ,\n            \"key\" :  \"runs/run_2/att_1/6.png\" ,\n            \"digest\" :  \"sha256:aad078088f75d31c985c30fb1d9bfcf78b86a16ca2e8f43e34a25267ab2b3c65\" ,\n            \"size_bytes\" :  \"48213\" ,\n            \"media_type\" :  \"image/png\"\n         }\n      } ,\n      {\n         \"id\" :  \"ev-7\" ,\n         \"kind\" :  \"screenshot\" ,\n         \"case_id\" :  \"desktop-light/network_errors\" ,\n         \"object\" :  {\n            \"store\" :  \"verification-evidence\" ,\n            \"key\" :  \"runs/run_2/att_1/7.png\" ,\n            \"digest\" :  \"sha256:acb8e2ed9e77cb3fc65b4038fb034c519f44e5a0fa03b579086ff812e5763e4e\" ,\n            \"size_bytes\" :  \"48213\" ,\n            \"media_type\" :  \"image/png\"\n         }\n      } ,\n      {\n         \"id\" :  \"ev-8\" ,\n         \"kind\" :  \"screenshot\" ,\n         \"case_id\" :  \"desktop-light/horizontal_overflow\" ,\n         \"object\" :  {\n            \"store\" :  \"verification-evidence\" ,\n            \"key\" :  \"runs/run_2/att_1/8.png\" ,\n            \"digest\" :  \"sha256:cc223836b1eed5e0b7dbbff2c09b750bdbaa554cf47502c8e62e81ed35d41318\" ,\n            \"size_bytes\" :  \"48213\" ,\n            \"media_type\" :  \"image/png\"\n         }\n      } ,\n      {\n         \"id\" :  \"ev-9\" ,\n         \"kind\" :  \"screenshot\" ,\n         \"case_id\" :  \"desktop-light/overlay_stacking\" ,\n         \"object\" :  {\n            \"store\" :  \"verification-evidence\" ,\n            \"key\" :  \"runs/run_2/att_1/9.png\" ,\n            \"digest\" :  \"sha256:2ab44f11fda38ba84eb2f89c555443f942dea260268a006f10c66a19a9ce152a\" ,\n            \"size_bytes\" :  \"48213\" ,\n            \"media_type\" :  \"image/png\"\n         }\n      } ,\n      {\n         \"id\" :  \"ev-10\" ,\n         \"kind\" :  \"screenshot\" ,\n         \"case_id\" :  \"desktop-light/shared_packages\" ,\n         \"object\" :  {\n            \"store\" :  \"verification-evidence\" ,\n            \"key\" :  \"runs/run_2/att_1/10.png\" ,\n            \"digest\" :  \"sha256:a557a3c7a0e67f37ae1b2782891d71b90ee122bb6557e37333262d3f84c3aab4\" ,\n            \"size_bytes\" :  \"48213\" ,\n            \"media_type\" :  \"image/png\"\n         }\n      } ,\n      {\n         \"id\" :  \"ev-11\" ,\n         \"kind\" :  \"screenshot\" ,\n         \"case_id\" :  \"phone-dark/horizontal_overflow\" ,\n         \"object\" :  {\n            \"store\" :  \"verification-evidence\" ,\n            \"key\" :  \"runs/run_2/att_1/11.png\" ,\n            \"digest\" :  \"sha256:9cc2741a3dfdd066d2eeda391daecf5c2443d16da648dfb424a793128eec15fb\" ,\n            \"size_bytes\" :  \"48213\" ,\n            \"media_type\" :  \"image/png\"\n         }\n      }\n   ] ,\n   \"shared_packages\" :  [\n      {\n         \"name\" :  \"@voidable/ui\" ,\n         \"requested\" :  \"~0.72.0\" ,\n         \"loaded\" :  [\n            {\n               \"version\" :  \"0.72.2\" ,\n               \"provider\" :  \"SHARED_PACKAGE_PROVIDER_SHELL\"\n            }\n         ]\n      } ,\n      {\n         \"name\" :  \"@voidable/theme\" ,\n         \"requested\" :  \"~0.12.0\" ,\n         \"loaded\" :  [\n            {\n               \"version\" :  \"0.12.0\" ,\n               \"provider\" :  \"SHARED_PACKAGE_PROVIDER_SHELL\"\n            }\n         ]\n      }\n   ] ,\n   \"missing_coverage\" :  [\n      {\n         \"check\" :  \"source\" ,\n         \"reason\" :  \"MISSING_COVERAGE_REASON_SOURCE_UNAVAILABLE\" ,\n         \"detail\" :  \"The submission is an image without its source\"\n      }\n   ] ,\n   \"cases\" :  [\n      {\n         \"id\" :  \"desktop-light/mount\" ,\n         \"check\" :  \"mount\" ,\n         \"origin\" :  \"VERIFICATION_CASE_ORIGIN_SUITE\" ,\n         \"status\" :  \"VERIFICATION_CASE_STATUS_PASSED\" ,\n         \"viewport_width\" :  1440 ,\n         \"viewport_height\" :  900 ,\n         \"color_scheme\" :  \"VERIFICATION_COLOR_SCHEME_LIGHT\"\n      } ,\n      {\n         \"id\" :  \"desktop-light/unmount\" ,\n         \"check\" :  \"unmount\" ,\n         \"origin\" :  \"VERIFICATION_CASE_ORIGIN_SUITE\" ,\n         \"status\" :  \"VERIFICATION_CASE_STATUS_PASSED\" ,\n         \"viewport_width\" :  1440 ,\n         \"viewport_height\" :  900 ,\n         \"color_scheme\" :  \"VERIFICATION_COLOR_SCHEME_LIGHT\"\n      } ,\n      {\n         \"id\" :  \"desktop-light/navigate_away_and_back\" ,\n         \"check\" :  \"navigate_away_and_back\" ,\n         \"origin\" :  \"VERIFICATION_CASE_ORIGIN_SUITE\" ,\n         \"status\" :  \"VERIFICATION_CASE_STATUS_PASSED\" ,\n         \"viewport_width\" :  1440 ,\n         \"viewport_height\" :  900 ,\n         \"color_scheme\" :  \"VERIFICATION_COLOR_SCHEME_LIGHT\"\n      } ,\n      {\n         \"id\" :  \"desktop-light/deep_link\" ,\n         \"check\" :  \"deep_link\" ,\n         \"origin\" :  \"VERIFICATION_CASE_ORIGIN_SUITE\" ,\n         \"status\" :  \"VERIFICATION_CASE_STATUS_PASSED\" ,\n         \"viewport_width\" :  1440 ,\n         \"viewport_height\" :  900 ,\n         \"color_scheme\" :  \"VERIFICATION_COLOR_SCHEME_LIGHT\"\n      } ,\n      {\n         \"id\" :  \"desktop-light/keyboard_focus\" ,\n         \"check\" :  \"keyboard_focus\" ,\n         \"origin\" :  \"VERIFICATION_CASE_ORIGIN_SUITE\" ,\n         \"status\" :  \"VERIFICATION_CASE_STATUS_PASSED\" ,\n         \"viewport_width\" :  1440 ,\n         \"viewport_height\" :  900 ,\n         \"color_scheme\" :  \"VERIFICATION_COLOR_SCHEME_LIGHT\"\n      } ,\n      {\n         \"id\" :  \"desktop-light/live_theme_switch\" ,\n         \"check\" :  \"live_theme_switch\" ,\n         \"origin\" :  \"VERIFICATION_CASE_ORIGIN_SUITE\" ,\n         \"status\" :  \"VERIFICATION_CASE_STATUS_PASSED\" ,\n         \"viewport_width\" :  1440 ,\n         \"viewport_height\" :  900 ,\n         \"color_scheme\" :  \"VERIFICATION_COLOR_SCHEME_LIGHT\"\n      } ,\n      {\n         \"id\" :  \"desktop-light/console_errors\" ,\n         \"check\" :  \"console_errors\" ,\n         \"origin\" :  \"VERIFICATION_CASE_ORIGIN_SUITE\" ,\n         \"status\" :  \"VERIFICATION_CASE_STATUS_PASSED\" ,\n         \"viewport_width\" :  1440 ,\n         \"viewport_height\" :  900 ,\n         \"color_scheme\" :  \"VERIFICATION_COLOR_SCHEME_LIGHT\"\n      } ,\n      {\n         \"id\" :  \"desktop-light/network_errors\" ,\n         \"check\" :  \"network_errors\" ,\n         \"origin\" :  \"VERIFICATION_CASE_ORIGIN_SUITE\" ,\n         \"status\" :  \"VERIFICATION_CASE_STATUS_PASSED\" ,\n         \"viewport_width\" :  1440 ,\n         \"viewport_height\" :  900 ,\n         \"color_scheme\" :  \"VERIFICATION_COLOR_SCHEME_LIGHT\"\n      } ,\n      {\n         \"id\" :  \"desktop-light/horizontal_overflow\" ,\n         \"check\" :  \"horizontal_overflow\" ,\n         \"origin\" :  \"VERIFICATION_CASE_ORIGIN_SUITE\" ,\n         \"status\" :  \"VERIFICATION_CASE_STATUS_PASSED\" ,\n         \"viewport_width\" :  1440 ,\n         \"viewport_height\" :  900 ,\n         \"color_scheme\" :  \"VERIFICATION_COLOR_SCHEME_LIGHT\"\n      } ,\n      {\n         \"id\" :  \"desktop-light/overlay_stacking\" ,\n         \"check\" :  \"overlay_stacking\" ,\n         \"origin\" :  \"VERIFICATION_CASE_ORIGIN_SUITE\" ,\n         \"status\" :  \"VERIFICATION_CASE_STATUS_PASSED\" ,\n         \"viewport_width\" :  1440 ,\n         \"viewport_height\" :  900 ,\n         \"color_scheme\" :  \"VERIFICATION_COLOR_SCHEME_LIGHT\"\n      } ,\n      {\n         \"id\" :  \"desktop-light/shared_packages\" ,\n         \"check\" :  \"shared_packages\" ,\n         \"origin\" :  \"VERIFICATION_CASE_ORIGIN_SUITE\" ,\n         \"status\" :  \"VERIFICATION_CASE_STATUS_PASSED\" ,\n         \"viewport_width\" :  1440 ,\n         \"viewport_height\" :  900 ,\n         \"color_scheme\" :  \"VERIFICATION_COLOR_SCHEME_LIGHT\"\n      } ,\n      {\n         \"id\" :  \"phone-dark/horizontal_overflow\" ,\n         \"check\" :  \"horizontal_overflow\" ,\n         \"origin\" :  \"VERIFICATION_CASE_ORIGIN_SUITE\" ,\n         \"status\" :  \"VERIFICATION_CASE_STATUS_PASSED\" ,\n         \"viewport_width\" :  390 ,\n         \"viewport_height\" :  844 ,\n         \"color_scheme\" :  \"VERIFICATION_COLOR_SCHEME_DARK\"\n      } ,\n      {\n         \"id\" :  \"journey/new-grant\" ,\n         \"check\" :  \"journey\" ,\n         \"origin\" :  \"VERIFICATION_CASE_ORIGIN_JOURNEY\" ,\n         \"status\" :  \"VERIFICATION_CASE_STATUS_PASSED\" ,\n         \"viewport_width\" :  390 ,\n         \"viewport_height\" :  844 ,\n         \"color_scheme\" :  \"VERIFICATION_COLOR_SCHEME_DARK\" ,\n         \"route\" :  \"/grants\"\n      }\n   ] ,\n   \"mandatory_cases\" :  [\n      {\n         \"case_id\" :  \"desktop-light/mount\" ,\n         \"check\" :  \"mount\" ,\n         \"evidence_kinds\" :  [\n            \"screenshot\"\n         ]\n      } ,\n      {\n         \"case_id\" :  \"desktop-light/unmount\" ,\n         \"check\" :  \"unmount\" ,\n         \"evidence_kinds\" :  [\n            \"screenshot\"\n         ]\n      } ,\n      {\n         \"case_id\" :  \"desktop-light/navigate_away_and_back\" ,\n         \"check\" :  \"navigate_away_and_back\" ,\n         \"evidence_kinds\" :  [\n            \"screenshot\"\n         ]\n      } ,\n      {\n         \"case_id\" :  \"desktop-light/deep_link\" ,\n         \"check\" :  \"deep_link\" ,\n         \"evidence_kinds\" :  [\n            \"screenshot\"\n         ]\n      } ,\n      {\n         \"case_id\" :  \"desktop-light/keyboard_focus\" ,\n         \"check\" :  \"keyboard_focus\" ,\n         \"evidence_kinds\" :  [\n            \"screenshot\"\n         ]\n      } ,\n      {\n         \"case_id\" :  \"desktop-light/live_theme_switch\" ,\n         \"check\" :  \"live_theme_switch\" ,\n         \"evidence_kinds\" :  [\n            \"screenshot\"\n         ]\n      } ,\n      {\n         \"case_id\" :  \"desktop-light/console_errors\" ,\n         \"check\" :  \"console_errors\" ,\n         \"evidence_kinds\" :  [\n            \"screenshot\"\n         ]\n      } ,\n      {\n         \"case_id\" :  \"desktop-light/network_errors\" ,\n         \"check\" :  \"network_errors\" ,\n         \"evidence_kinds\" :  [\n            \"screenshot\"\n         ]\n      } ,\n      {\n         \"case_id\" :  \"desktop-light/horizontal_overflow\" ,\n         \"check\" :  \"horizontal_overflow\" ,\n         \"evidence_kinds\" :  [\n            \"screenshot\"\n         ]\n      } ,\n      {\n         \"case_id\" :  \"desktop-light/overlay_stacking\" ,\n         \"check\" :  \"overlay_stacking\" ,\n         \"evidence_kinds\" :  [\n            \"screenshot\"\n         ]\n      } ,\n      {\n         \"case_id\" :  \"desktop-light/shared_packages\" ,\n         \"check\" :  \"shared_packages\" ,\n         \"evidence_kinds\" :  [\n            \"screenshot\"\n         ]\n      } ,\n      {\n         \"case_id\" :  \"phone-dark/horizontal_overflow\" ,\n         \"check\" :  \"horizontal_overflow\" ,\n         \"evidence_kinds\" :  [\n            \"screenshot\"\n         ]\n      }\n   ] ,\n   \"outcome\" :  \"VERIFICATION_OUTCOME_PASSED\" ,\n   \"environment\" :  {\n      \"browser_name\" :  \"chromium\" ,\n      \"browser_version\" :  \"141.0.7390.37\" ,\n      \"started_at\" :  \"2026-12-29T04:00:00Z\" ,\n      \"finished_at\" :  \"2026-12-29T04:03:20Z\"\n   } ,\n   \"verifier\" :  {\n      \"shell_version\" :  \"0.80.0\" ,\n      \"shell_digest\" :  \"sha256:ce635c4eabff5e4f56dba8fb1e39ca235530aa2b6b18533eef1af3862016c577\" ,\n      \"shell_channel\" :  \"SHELL_CHANNEL_STABLE\" ,\n      \"suite_version\" :  \"1.0.0\" ,\n      \"suite_digest\" :  \"sha256:f8ebd43dbef1f029bf4930c65c9b7c5cc76af476927cee861ff18fcc73bfc4ab\" ,\n      \"verifier_image_digest\" :  \"sha256:c02c0eae8d62aed34b86974ef691f3f7680aa5efa7f9c2851f6b50f2fc5e5fc3\"\n   } ,\n   \"subject\" :  {\n      \"image\" :  {\n         \"index_digest\" :  \"sha256:d7a4ce0efd628435d47489826649c6e62b697995ecc17792afa87eda008c2951\" ,\n         \"platform_manifest_digest\" :  \"sha256:0b0e45e4f53dde3666cd9c3197322dd4d74831ee48f845e28eeb9c3d9523e756\" ,\n         \"platform\" :  \"linux/amd64\"\n      } ,\n      \"manifest_digest\" :  \"sha256:fd5a19951519247b3552a1bd46cb0d7155ffe5d2849be8afe8574ac2b16be10d\" ,\n      \"journeys_digest\" :  \"sha256:12a707b8d88af1ba728ee60a39b7f2767876ab22fc6a6a9b26da52b0d6834185\" ,\n      \"fixtures_digest\" :  \"sha256:965226e03daa55a664d829d4d6f420c8c9444682627c8e68b9f8a5a0e3c50f8c\"\n   } ,\n   \"target\" :  {\n      \"revision\" :  2 ,\n      \"id\" :  \"sub_1\" ,\n      \"kind\" :  \"armory.submission\"\n   } ,\n   \"run\" :  {\n      \"run_id\" :  \"run_2\" ,\n      \"attempt_id\" :  \"att_1\"\n   } ,\n   \"schema_version\" :  1\n} \n\n",
     "corrupt": "\n {\n   \"evidence\" :  [\n      {\n         \"id\" :  \"ev-0\" ,\n         \"kind\" :  \"screenshot\" ,\n         \"case_id\" :  \"desktop-light/mount\" ,\n         \"object\" :  {\n            \"store\" :  \"verification-evidence\" ,\n            \"key\" :  \"runs/run_2/att_1/0.png\" ,\n            \"digest\" :  \"sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29\" ,\n            \"size_bytes\" :  \"48214\" ,\n            \"media_type\" :  \"image/png\"\n         }\n      } ,\n      {\n         \"id\" :  \"ev-1\" ,\n         \"kind\" :  \"screenshot\" ,\n         \"case_id\" :  \"desktop-light/unmount\" ,\n         \"object\" :  {\n            \"store\" :  \"verification-evidence\" ,\n            \"key\" :  \"runs/run_2/att_1/1.png\" ,\n            \"digest\" :  \"sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61\" ,\n            \"size_bytes\" :  \"48213\" ,\n            \"media_type\" :  \"image/png\"\n         }\n      } ,\n      {\n         \"id\" :  \"ev-2\" ,\n         \"kind\" :  \"screenshot\" ,\n         \"case_id\" :  \"desktop-light/navigate_away_and_back\" ,\n         \"object\" :  {\n            \"store\" :  \"verification-evidence\" ,\n            \"key\" :  \"runs/run_2/att_1/2.png\" ,\n            \"digest\" :  \"sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be\" ,\n            \"size_bytes\" :  \"48213\" ,\n            \"media_type\" :  \"image/png\"\n         }\n      } ,\n      {\n         \"id\" :  \"ev-3\" ,\n         \"kind\" :  \"screenshot\" ,\n         \"case_id\" :  \"desktop-light/deep_link\" ,\n         \"object\" :  {\n            \"store\" :  \"verification-evidence\" ,\n            \"key\" :  \"runs/run_2/att_1/3.png\" ,\n            \"digest\" :  \"sha256:0917abc77b772515950de9d2eb81b780f7070d812969c23d85ad9e2c89641fec\" ,\n            \"size_bytes\" :  \"48213\" ,\n            \"media_type\" :  \"image/png\"\n         }\n      } ,\n      {\n         \"id\" :  \"ev-4\" ,\n         \"kind\" :  \"screenshot\" ,\n         \"case_id\" :  \"desktop-light/keyboard_focus\" ,\n         \"object\" :  {\n            \"store\" :  \"verification-evidence\" ,\n            \"key\" :  \"runs/run_2/att_1/4.png\" ,\n            \"digest\" :  \"sha256:38c48b4d89f1c408016308ca5af721c9539c464a50b6d9f0dfd2d9f6e71562fe\" ,\n            \"size_bytes\" :  \"48213\" ,\n            \"media_type\" :  \"image/png\"\n         }\n      } ,\n      {\n         \"id\" :  \"ev-5\" ,\n         \"kind\" :  \"screenshot\" ,\n         \"case_id\" :  \"desktop-light/live_theme_switch\" ,\n         \"object\" :  {\n            \"store\" :  \"verification-evidence\" ,\n            \"key\" :  \"runs/run_2/att_1/5.png\" ,\n            \"digest\" :  \"sha256:d63873f6d73c74bfceb55d62bf785c921242c855ee55a6639cb715d2c792a1d0\" ,\n            \"size_bytes\" :  \"48213\" ,\n            \"media_type\" :  \"image/png\"\n         }\n      } ,\n      {\n         \"id\" :  \"ev-6\" ,\n         \"kind\" :  \"screenshot\" ,\n         \"case_id\" :  \"desktop-light/console_errors\" ,\n         \"object\" :  {\n            \"store\" :  \"verification-evidence\" ,\n            \"key\" :  \"runs/run_2/att_1/6.png\" ,\n            \"digest\" :  \"sha256:aad078088f75d31c985c30fb1d9bfcf78b86a16ca2e8f43e34a25267ab2b3c65\" ,\n            \"size_bytes\" :  \"48213\" ,\n            \"media_type\" :  \"image/png\"\n         }\n      } ,\n      {\n         \"id\" :  \"ev-7\" ,\n         \"kind\" :  \"screenshot\" ,\n         \"case_id\" :  \"desktop-light/network_errors\" ,\n         \"object\" :  {\n            \"store\" :  \"verification-evidence\" ,\n            \"key\" :  \"runs/run_2/att_1/7.png\" ,\n            \"digest\" :  \"sha256:acb8e2ed9e77cb3fc65b4038fb034c519f44e5a0fa03b579086ff812e5763e4e\" ,\n            \"size_bytes\" :  \"48213\" ,\n            \"media_type\" :  \"image/png\"\n         }\n      } ,\n      {\n         \"id\" :  \"ev-8\" ,\n         \"kind\" :  \"screenshot\" ,\n         \"case_id\" :  \"desktop-light/horizontal_overflow\" ,\n         \"object\" :  {\n            \"store\" :  \"verification-evidence\" ,\n            \"key\" :  \"runs/run_2/att_1/8.png\" ,\n            \"digest\" :  \"sha256:cc223836b1eed5e0b7dbbff2c09b750bdbaa554cf47502c8e62e81ed35d41318\" ,\n            \"size_bytes\" :  \"48213\" ,\n            \"media_type\" :  \"image/png\"\n         }\n      } ,\n      {\n         \"id\" :  \"ev-9\" ,\n         \"kind\" :  \"screenshot\" ,\n         \"case_id\" :  \"desktop-light/overlay_stacking\" ,\n         \"object\" :  {\n            \"store\" :  \"verification-evidence\" ,\n            \"key\" :  \"runs/run_2/att_1/9.png\" ,\n            \"digest\" :  \"sha256:2ab44f11fda38ba84eb2f89c555443f942dea260268a006f10c66a19a9ce152a\" ,\n            \"size_bytes\" :  \"48213\" ,\n            \"media_type\" :  \"image/png\"\n         }\n      } ,\n      {\n         \"id\" :  \"ev-10\" ,\n         \"kind\" :  \"screenshot\" ,\n         \"case_id\" :  \"desktop-light/shared_packages\" ,\n         \"object\" :  {\n            \"store\" :  \"verification-evidence\" ,\n            \"key\" :  \"runs/run_2/att_1/10.png\" ,\n            \"digest\" :  \"sha256:a557a3c7a0e67f37ae1b2782891d71b90ee122bb6557e37333262d3f84c3aab4\" ,\n            \"size_bytes\" :  \"48213\" ,\n            \"media_type\" :  \"image/png\"\n         }\n      } ,\n      {\n         \"id\" :  \"ev-11\" ,\n         \"kind\" :  \"screenshot\" ,\n         \"case_id\" :  \"phone-dark/horizontal_overflow\" ,\n         \"object\" :  {\n            \"store\" :  \"verification-evidence\" ,\n            \"key\" :  \"runs/run_2/att_1/11.png\" ,\n            \"digest\" :  \"sha256:9cc2741a3dfdd066d2eeda391daecf5c2443d16da648dfb424a793128eec15fb\" ,\n            \"size_bytes\" :  \"48213\" ,\n            \"media_type\" :  \"image/png\"\n         }\n      }\n   ] ,\n   \"shared_packages\" :  [\n      {\n         \"name\" :  \"@voidable/ui\" ,\n         \"requested\" :  \"~0.72.0\" ,\n         \"loaded\" :  [\n            {\n               \"version\" :  \"0.72.2\" ,\n               \"provider\" :  \"SHARED_PACKAGE_PROVIDER_SHELL\"\n            }\n         ]\n      } ,\n      {\n         \"name\" :  \"@voidable/theme\" ,\n         \"requested\" :  \"~0.12.0\" ,\n         \"loaded\" :  [\n            {\n               \"version\" :  \"0.12.0\" ,\n               \"provider\" :  \"SHARED_PACKAGE_PROVIDER_SHELL\"\n            }\n         ]\n      }\n   ] ,\n   \"missing_coverage\" :  [\n      {\n         \"check\" :  \"source\" ,\n         \"reason\" :  \"MISSING_COVERAGE_REASON_SOURCE_UNAVAILABLE\" ,\n         \"detail\" :  \"The submission is an image without its source\"\n      }\n   ] ,\n   \"cases\" :  [\n      {\n         \"id\" :  \"desktop-light/mount\" ,\n         \"check\" :  \"mount\" ,\n         \"origin\" :  \"VERIFICATION_CASE_ORIGIN_SUITE\" ,\n         \"status\" :  \"VERIFICATION_CASE_STATUS_PASSED\" ,\n         \"viewport_width\" :  1440 ,\n         \"viewport_height\" :  900 ,\n         \"color_scheme\" :  \"VERIFICATION_COLOR_SCHEME_LIGHT\"\n      } ,\n      {\n         \"id\" :  \"desktop-light/unmount\" ,\n         \"check\" :  \"unmount\" ,\n         \"origin\" :  \"VERIFICATION_CASE_ORIGIN_SUITE\" ,\n         \"status\" :  \"VERIFICATION_CASE_STATUS_PASSED\" ,\n         \"viewport_width\" :  1440 ,\n         \"viewport_height\" :  900 ,\n         \"color_scheme\" :  \"VERIFICATION_COLOR_SCHEME_LIGHT\"\n      } ,\n      {\n         \"id\" :  \"desktop-light/navigate_away_and_back\" ,\n         \"check\" :  \"navigate_away_and_back\" ,\n         \"origin\" :  \"VERIFICATION_CASE_ORIGIN_SUITE\" ,\n         \"status\" :  \"VERIFICATION_CASE_STATUS_PASSED\" ,\n         \"viewport_width\" :  1440 ,\n         \"viewport_height\" :  900 ,\n         \"color_scheme\" :  \"VERIFICATION_COLOR_SCHEME_LIGHT\"\n      } ,\n      {\n         \"id\" :  \"desktop-light/deep_link\" ,\n         \"check\" :  \"deep_link\" ,\n         \"origin\" :  \"VERIFICATION_CASE_ORIGIN_SUITE\" ,\n         \"status\" :  \"VERIFICATION_CASE_STATUS_PASSED\" ,\n         \"viewport_width\" :  1440 ,\n         \"viewport_height\" :  900 ,\n         \"color_scheme\" :  \"VERIFICATION_COLOR_SCHEME_LIGHT\"\n      } ,\n      {\n         \"id\" :  \"desktop-light/keyboard_focus\" ,\n         \"check\" :  \"keyboard_focus\" ,\n         \"origin\" :  \"VERIFICATION_CASE_ORIGIN_SUITE\" ,\n         \"status\" :  \"VERIFICATION_CASE_STATUS_PASSED\" ,\n         \"viewport_width\" :  1440 ,\n         \"viewport_height\" :  900 ,\n         \"color_scheme\" :  \"VERIFICATION_COLOR_SCHEME_LIGHT\"\n      } ,\n      {\n         \"id\" :  \"desktop-light/live_theme_switch\" ,\n         \"check\" :  \"live_theme_switch\" ,\n         \"origin\" :  \"VERIFICATION_CASE_ORIGIN_SUITE\" ,\n         \"status\" :  \"VERIFICATION_CASE_STATUS_PASSED\" ,\n         \"viewport_width\" :  1440 ,\n         \"viewport_height\" :  900 ,\n         \"color_scheme\" :  \"VERIFICATION_COLOR_SCHEME_LIGHT\"\n      } ,\n      {\n         \"id\" :  \"desktop-light/console_errors\" ,\n         \"check\" :  \"console_errors\" ,\n         \"origin\" :  \"VERIFICATION_CASE_ORIGIN_SUITE\" ,\n         \"status\" :  \"VERIFICATION_CASE_STATUS_PASSED\" ,\n         \"viewport_width\" :  1440 ,\n         \"viewport_height\" :  900 ,\n         \"color_scheme\" :  \"VERIFICATION_COLOR_SCHEME_LIGHT\"\n      } ,\n      {\n         \"id\" :  \"desktop-light/network_errors\" ,\n         \"check\" :  \"network_errors\" ,\n         \"origin\" :  \"VERIFICATION_CASE_ORIGIN_SUITE\" ,\n         \"status\" :  \"VERIFICATION_CASE_STATUS_PASSED\" ,\n         \"viewport_width\" :  1440 ,\n         \"viewport_height\" :  900 ,\n         \"color_scheme\" :  \"VERIFICATION_COLOR_SCHEME_LIGHT\"\n      } ,\n      {\n         \"id\" :  \"desktop-light/horizontal_overflow\" ,\n         \"check\" :  \"horizontal_overflow\" ,\n         \"origin\" :  \"VERIFICATION_CASE_ORIGIN_SUITE\" ,\n         \"status\" :  \"VERIFICATION_CASE_STATUS_PASSED\" ,\n         \"viewport_width\" :  1440 ,\n         \"viewport_height\" :  900 ,\n         \"color_scheme\" :  \"VERIFICATION_COLOR_SCHEME_LIGHT\"\n      } ,\n      {\n         \"id\" :  \"desktop-light/overlay_stacking\" ,\n         \"check\" :  \"overlay_stacking\" ,\n         \"origin\" :  \"VERIFICATION_CASE_ORIGIN_SUITE\" ,\n         \"status\" :  \"VERIFICATION_CASE_STATUS_PASSED\" ,\n         \"viewport_width\" :  1440 ,\n         \"viewport_height\" :  900 ,\n         \"color_scheme\" :  \"VERIFICATION_COLOR_SCHEME_LIGHT\"\n      } ,\n      {\n         \"id\" :  \"desktop-light/shared_packages\" ,\n         \"check\" :  \"shared_packages\" ,\n         \"origin\" :  \"VERIFICATION_CASE_ORIGIN_SUITE\" ,\n         \"status\" :  \"VERIFICATION_CASE_STATUS_PASSED\" ,\n         \"viewport_width\" :  1440 ,\n         \"viewport_height\" :  900 ,\n         \"color_scheme\" :  \"VERIFICATION_COLOR_SCHEME_LIGHT\"\n      } ,\n      {\n         \"id\" :  \"phone-dark/horizontal_overflow\" ,\n         \"check\" :  \"horizontal_overflow\" ,\n         \"origin\" :  \"VERIFICATION_CASE_ORIGIN_SUITE\" ,\n         \"status\" :  \"VERIFICATION_CASE_STATUS_PASSED\" ,\n         \"viewport_width\" :  390 ,\n         \"viewport_height\" :  844 ,\n         \"color_scheme\" :  \"VERIFICATION_COLOR_SCHEME_DARK\"\n      } ,\n      {\n         \"id\" :  \"journey/new-grant\" ,\n         \"check\" :  \"journey\" ,\n         \"origin\" :  \"VERIFICATION_CASE_ORIGIN_JOURNEY\" ,\n         \"status\" :  \"VERIFICATION_CASE_STATUS_PASSED\" ,\n         \"viewport_width\" :  390 ,\n         \"viewport_height\" :  844 ,\n         \"color_scheme\" :  \"VERIFICATION_COLOR_SCHEME_DARK\" ,\n         \"route\" :  \"/grants\"\n      }\n   ] ,\n   \"mandatory_cases\" :  [\n      {\n         \"case_id\" :  \"desktop-light/mount\" ,\n         \"check\" :  \"mount\" ,\n         \"evidence_kinds\" :  [\n            \"screenshot\"\n         ]\n      } ,\n      {\n         \"case_id\" :  \"desktop-light/unmount\" ,\n         \"check\" :  \"unmount\" ,\n         \"evidence_kinds\" :  [\n            \"screenshot\"\n         ]\n      } ,\n      {\n         \"case_id\" :  \"desktop-light/navigate_away_and_back\" ,\n         \"check\" :  \"navigate_away_and_back\" ,\n         \"evidence_kinds\" :  [\n            \"screenshot\"\n         ]\n      } ,\n      {\n         \"case_id\" :  \"desktop-light/deep_link\" ,\n         \"check\" :  \"deep_link\" ,\n         \"evidence_kinds\" :  [\n            \"screenshot\"\n         ]\n      } ,\n      {\n         \"case_id\" :  \"desktop-light/keyboard_focus\" ,\n         \"check\" :  \"keyboard_focus\" ,\n         \"evidence_kinds\" :  [\n            \"screenshot\"\n         ]\n      } ,\n      {\n         \"case_id\" :  \"desktop-light/live_theme_switch\" ,\n         \"check\" :  \"live_theme_switch\" ,\n         \"evidence_kinds\" :  [\n            \"screenshot\"\n         ]\n      } ,\n      {\n         \"case_id\" :  \"desktop-light/console_errors\" ,\n         \"check\" :  \"console_errors\" ,\n         \"evidence_kinds\" :  [\n            \"screenshot\"\n         ]\n      } ,\n      {\n         \"case_id\" :  \"desktop-light/network_errors\" ,\n         \"check\" :  \"network_errors\" ,\n         \"evidence_kinds\" :  [\n            \"screenshot\"\n         ]\n      } ,\n      {\n         \"case_id\" :  \"desktop-light/horizontal_overflow\" ,\n         \"check\" :  \"horizontal_overflow\" ,\n         \"evidence_kinds\" :  [\n            \"screenshot\"\n         ]\n      } ,\n      {\n         \"case_id\" :  \"desktop-light/overlay_stacking\" ,\n         \"check\" :  \"overlay_stacking\" ,\n         \"evidence_kinds\" :  [\n            \"screenshot\"\n         ]\n      } ,\n      {\n         \"case_id\" :  \"desktop-light/shared_packages\" ,\n         \"check\" :  \"shared_packages\" ,\n         \"evidence_kinds\" :  [\n            \"screenshot\"\n         ]\n      } ,\n      {\n         \"case_id\" :  \"phone-dark/horizontal_overflow\" ,\n         \"check\" :  \"horizontal_overflow\" ,\n         \"evidence_kinds\" :  [\n            \"screenshot\"\n         ]\n      }\n   ] ,\n   \"outcome\" :  \"VERIFICATION_OUTCOME_PASSED\" ,\n   \"environment\" :  {\n      \"browser_name\" :  \"chromium\" ,\n      \"browser_version\" :  \"141.0.7390.37\" ,\n      \"started_at\" :  \"2026-12-29T04:00:00Z\" ,\n      \"finished_at\" :  \"2026-12-29T04:03:20Z\"\n   } ,\n   \"verifier\" :  {\n      \"shell_version\" :  \"0.80.0\" ,\n      \"shell_digest\" :  \"sha256:ce635c4eabff5e4f56dba8fb1e39ca235530aa2b6b18533eef1af3862016c577\" ,\n      \"shell_channel\" :  \"SHELL_CHANNEL_STABLE\" ,\n      \"suite_version\" :  \"1.0.0\" ,\n      \"suite_digest\" :  \"sha256:f8ebd43dbef1f029bf4930c65c9b7c5cc76af476927cee861ff18fcc73bfc4ab\" ,\n      \"verifier_image_digest\" :  \"sha256:c02c0eae8d62aed34b86974ef691f3f7680aa5efa7f9c2851f6b50f2fc5e5fc3\"\n   } ,\n   \"subject\" :  {\n      \"image\" :  {\n         \"index_digest\" :  \"sha256:d7a4ce0efd628435d47489826649c6e62b697995ecc17792afa87eda008c2951\" ,\n         \"platform_manifest_digest\" :  \"sha256:0b0e45e4f53dde3666cd9c3197322dd4d74831ee48f845e28eeb9c3d9523e756\" ,\n         \"platform\" :  \"linux/amd64\"\n      } ,\n      \"manifest_digest\" :  \"sha256:fd5a19951519247b3552a1bd46cb0d7155ffe5d2849be8afe8574ac2b16be10d\" ,\n      \"journeys_digest\" :  \"sha256:12a707b8d88af1ba728ee60a39b7f2767876ab22fc6a6a9b26da52b0d6834185\" ,\n      \"fixtures_digest\" :  \"sha256:965226e03daa55a664d829d4d6f420c8c9444682627c8e68b9f8a5a0e3c50f8c\"\n   } ,\n   \"target\" :  {\n      \"revision\" :  2 ,\n      \"id\" :  \"sub_1\" ,\n      \"kind\" :  \"armory.submission\"\n   } ,\n   \"run\" :  {\n      \"run_id\" :  \"run_2\" ,\n      \"attempt_id\" :  \"att_1\"\n   } ,\n   \"schema_version\" :  1\n} \n\n",
-    "empty": ""
+    "empty": "",
+    "run_1": "{\n \"run\": {\n  \"run_id\": \"run_1\",\n  \"attempt_id\": \"att_1\"\n },\n \"evidence\": [\n  {\n   \"id\": \"ev-0\",\n   \"kind\": \"screenshot\",\n   \"case_id\": \"desktop-light/mount\",\n   \"object\": {\n    \"store\": \"verification-evidence\",\n    \"key\": \"runs/run_1/att_1/ev-0.png\",\n    \"digest\": \"sha256:80d701dd1dd0d716198e6bc3a5d8ace29be92ee8b4a06682420d9cac8b732d15\",\n    \"size_bytes\": \"48213\",\n    \"media_type\": \"image/png\"\n   }\n  },\n  {\n   \"id\": \"only-in-1\",\n   \"kind\": \"screenshot\",\n   \"case_id\": \"desktop-light/mount\",\n   \"object\": {\n    \"store\": \"verification-evidence\",\n    \"key\": \"runs/run_1/att_1/only-in-1.png\",\n    \"digest\": \"sha256:be2f718c54fee15db901c5056827aeaa70584ce8497dc927b1369f2ba45f850f\",\n    \"size_bytes\": \"48213\",\n    \"media_type\": \"image/png\"\n   }\n  }\n ]\n}\n",
+    "run_4": "{\n \"run\": {\n  \"run_id\": \"run_4\",\n  \"attempt_id\": \"att_1\"\n },\n \"evidence\": [\n  {\n   \"id\": \"ev-0\",\n   \"kind\": \"screenshot\",\n   \"case_id\": \"desktop-light/mount\",\n   \"object\": {\n    \"store\": \"verification-evidence\",\n    \"key\": \"runs/run_4/att_1/ev-0.png\",\n    \"digest\": \"sha256:b2605b32954b6518d2b020df39e3f2fedd484b37e5dd842534625549aaa1b393\",\n    \"size_bytes\": \"48213\",\n    \"media_type\": \"image/png\"\n   }\n  }\n ]\n}\n",
+    "run_5": "{\n \"run\": {\n  \"run_id\": \"run_5\",\n  \"attempt_id\": \"att_1\"\n },\n \"evidence\": [\n  {\n   \"id\": \"other-attempt\",\n   \"kind\": \"screenshot\",\n   \"case_id\": \"desktop-light/mount\",\n   \"object\": {\n    \"store\": \"verification-evidence\",\n    \"key\": \"runs/run_4/att_1/ev-0.png\",\n    \"digest\": \"sha256:86e26bf7232c68d130f35eac0e70fb9d769aed24a48947771054ea2da48e3334\",\n    \"size_bytes\": \"48213\",\n    \"media_type\": \"image/png\"\n   }\n  },\n  {\n   \"id\": \"other-try\",\n   \"kind\": \"screenshot\",\n   \"case_id\": \"desktop-light/mount\",\n   \"object\": {\n    \"store\": \"verification-evidence\",\n    \"key\": \"runs/run_5/att_1/other-try.png\",\n    \"digest\": \"sha256:12b5792c502f531a7fcc1ba075d6c1e0639d4cc4ef558cb376d8cb2f3540af57\",\n    \"size_bytes\": \"48213\",\n    \"media_type\": \"image/png\"\n   }\n  },\n  {\n   \"id\": \"not-bound\",\n   \"kind\": \"screenshot\",\n   \"case_id\": \"desktop-light/mount\",\n   \"object\": {\n    \"store\": \"verification-evidence\",\n    \"key\": \"runs/run_5/att_1/not-bound.png\",\n    \"digest\": \"sha256:b996b490d4b795f21877e5f6c0d201d756f2774cc80222fc217cd3d33d6a4381\",\n    \"size_bytes\": \"48213\",\n    \"media_type\": \"image/png\"\n   }\n  },\n  {\n   \"id\": \"other-id\",\n   \"kind\": \"screenshot\",\n   \"case_id\": \"desktop-light/mount\",\n   \"object\": {\n    \"store\": \"verification-evidence\",\n    \"key\": \"runs/run_5/att_1/other-id.png\",\n    \"digest\": \"sha256:c8bce0b6693f155ff1127f4e430342cdbe205ff1a2d72a16feb7b85e0970cedc\",\n    \"size_bytes\": \"48213\",\n    \"media_type\": \"image/png\"\n   }\n  },\n  {\n   \"id\": \"other-store\",\n   \"kind\": \"screenshot\",\n   \"case_id\": \"desktop-light/mount\",\n   \"object\": {\n    \"store\": \"verification-evidence\",\n    \"key\": \"runs/run_5/att_1/other-store.png\",\n    \"digest\": \"sha256:23ba583cb915fb9e695663fe730aadf1e2aec795772c3901267a3ee73a6a1422\",\n    \"size_bytes\": \"48213\",\n    \"media_type\": \"image/png\"\n   }\n  },\n  {\n   \"id\": \"other-key\",\n   \"kind\": \"screenshot\",\n   \"case_id\": \"desktop-light/mount\",\n   \"object\": {\n    \"store\": \"verification-evidence\",\n    \"key\": \"runs/run_5/att_1/other-key.png\",\n    \"digest\": \"sha256:5bbd56d4efebc99f8b9db867be9478c1b589e2e0d985e6c1253ad8b317ae843c\",\n    \"size_bytes\": \"48213\",\n    \"media_type\": \"image/png\"\n   }\n  },\n  {\n   \"id\": \"other-digest\",\n   \"kind\": \"screenshot\",\n   \"case_id\": \"desktop-light/mount\",\n   \"object\": {\n    \"store\": \"verification-evidence\",\n    \"key\": \"runs/run_5/att_1/other-digest.png\",\n    \"digest\": \"sha256:b59df12d962a8832e549ee8971b26eb026388f727384794b21806c58219c71de\",\n    \"size_bytes\": \"48213\",\n    \"media_type\": \"image/png\"\n   }\n  },\n  {\n   \"id\": \"other-size\",\n   \"kind\": \"screenshot\",\n   \"case_id\": \"desktop-light/mount\",\n   \"object\": {\n    \"store\": \"verification-evidence\",\n    \"key\": \"runs/run_5/att_1/other-size.png\",\n    \"digest\": \"sha256:07c5ca5cb974248bc05c67080865dc14d7441777d2433c3cdfea932c9d9a7267\",\n    \"size_bytes\": \"48213\",\n    \"media_type\": \"image/png\"\n   }\n  },\n  {\n   \"id\": \"other-type\",\n   \"kind\": \"screenshot\",\n   \"case_id\": \"desktop-light/mount\",\n   \"object\": {\n    \"store\": \"verification-evidence\",\n    \"key\": \"runs/run_5/att_1/other-type.png\",\n    \"digest\": \"sha256:dbc42a2cf5dcf9a992397ce3fb3c3f96001cc130e9b946362ff41a3c8ed5261e\",\n    \"size_bytes\": \"48213\",\n    \"media_type\": \"image/png\"\n   }\n  }\n ]\n}\n",
+    "damaged": "{\n \"run\": {\n  \"run_id\": \"run_7\",\n  \"attempt_id\": \"att_1\"\n },\n \"evidence\": [\n  {\n   \"id\": \"ev-0\",\n   \"kind\": \"screenshot\",\n   \"case_id\": \"desktop-light/mount\",\n   \"object\": {\n    \"store\": \"verification-evidence\",\n    \"key\": \"runs/run_7/att_1/ev-0.png\",\n    \"digest\": \"sha256:4845ef4114081cc43c129e14a75f080e63e49c6697292460dda1e397b7b983a9\",\n    \"size_bytes\": \"48213\",\n    \"media_type\": \"image/png\"\n   }\n  }\n ]\n}"
   },
   "base_record": {
     "submission_id": "sub_1",
@@ -41,8 +45,7 @@
           "0.12.0"
         ]
       }
-    ],
-    "evidence": []
+    ]
   },
   "requests": [
     {
@@ -139,35 +142,10 @@
           "created_at": "2026-12-30T08:00:00Z",
           "run_id": "run_1",
           "attempt_id": "att_1",
-          "report_digest": "sha256:ee72d0f32ff0ec218efef25f076a823e97bc2f45569f195220286d5ba4f35cd6",
+          "report_digest": "sha256:1c9c7f8f25a61f51862203b607f47279896ecb0c590727493db34af2251f152f",
           "revision": 1,
           "submission_revision_id": "rev_1_1",
-          "evidence": [
-            {
-              "id": "ev-0",
-              "media_type": "image/png",
-              "size_bytes": "48213",
-              "digest": "sha256:80d701dd1dd0d716198e6bc3a5d8ace29be92ee8b4a06682420d9cac8b732d15",
-              "store": "verification-evidence",
-              "key": "runs/run_1/att_1/ev-0.png",
-              "bound_to": {
-                "run_id": "run_1",
-                "attempt_id": "att_1"
-              }
-            },
-            {
-              "id": "only-in-1",
-              "media_type": "image/png",
-              "size_bytes": "48213",
-              "digest": "sha256:be2f718c54fee15db901c5056827aeaa70584ce8497dc927b1369f2ba45f850f",
-              "store": "verification-evidence",
-              "key": "runs/run_1/att_1/only-in-1.png",
-              "bound_to": {
-                "run_id": "run_1",
-                "attempt_id": "att_1"
-              }
-            }
-          ]
+          "report_text": "run_1"
         },
         {
           "id": "ver_2",
@@ -175,153 +153,7 @@
           "run_id": "run_2",
           "attempt_id": "att_1",
           "report_digest": "sha256:4b7916f6ec98292629fe7ddb9c72cc9db97da418ed12ec3f7b83dac1aa716ce3",
-          "report_text": "noncanonical",
-          "evidence": [
-            {
-              "id": "ev-0",
-              "media_type": "image/png",
-              "size_bytes": "48213",
-              "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
-              "store": "verification-evidence",
-              "key": "runs/run_2/att_1/0.png",
-              "bound_to": {
-                "run_id": "run_2",
-                "attempt_id": "att_1"
-              }
-            },
-            {
-              "id": "ev-1",
-              "media_type": "image/png",
-              "size_bytes": "48213",
-              "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
-              "store": "verification-evidence",
-              "key": "runs/run_2/att_1/1.png",
-              "bound_to": {
-                "run_id": "run_2",
-                "attempt_id": "att_1"
-              }
-            },
-            {
-              "id": "ev-2",
-              "media_type": "image/png",
-              "size_bytes": "48213",
-              "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
-              "store": "verification-evidence",
-              "key": "runs/run_2/att_1/2.png",
-              "bound_to": {
-                "run_id": "run_2",
-                "attempt_id": "att_1"
-              }
-            },
-            {
-              "id": "ev-3",
-              "media_type": "image/png",
-              "size_bytes": "48213",
-              "digest": "sha256:0917abc77b772515950de9d2eb81b780f7070d812969c23d85ad9e2c89641fec",
-              "store": "verification-evidence",
-              "key": "runs/run_2/att_1/3.png",
-              "bound_to": {
-                "run_id": "run_2",
-                "attempt_id": "att_1"
-              }
-            },
-            {
-              "id": "ev-4",
-              "media_type": "image/png",
-              "size_bytes": "48213",
-              "digest": "sha256:38c48b4d89f1c408016308ca5af721c9539c464a50b6d9f0dfd2d9f6e71562fe",
-              "store": "verification-evidence",
-              "key": "runs/run_2/att_1/4.png",
-              "bound_to": {
-                "run_id": "run_2",
-                "attempt_id": "att_1"
-              }
-            },
-            {
-              "id": "ev-5",
-              "media_type": "image/png",
-              "size_bytes": "48213",
-              "digest": "sha256:d63873f6d73c74bfceb55d62bf785c921242c855ee55a6639cb715d2c792a1d0",
-              "store": "verification-evidence",
-              "key": "runs/run_2/att_1/5.png",
-              "bound_to": {
-                "run_id": "run_2",
-                "attempt_id": "att_1"
-              }
-            },
-            {
-              "id": "ev-6",
-              "media_type": "image/png",
-              "size_bytes": "48213",
-              "digest": "sha256:aad078088f75d31c985c30fb1d9bfcf78b86a16ca2e8f43e34a25267ab2b3c65",
-              "store": "verification-evidence",
-              "key": "runs/run_2/att_1/6.png",
-              "bound_to": {
-                "run_id": "run_2",
-                "attempt_id": "att_1"
-              }
-            },
-            {
-              "id": "ev-7",
-              "media_type": "image/png",
-              "size_bytes": "48213",
-              "digest": "sha256:acb8e2ed9e77cb3fc65b4038fb034c519f44e5a0fa03b579086ff812e5763e4e",
-              "store": "verification-evidence",
-              "key": "runs/run_2/att_1/7.png",
-              "bound_to": {
-                "run_id": "run_2",
-                "attempt_id": "att_1"
-              }
-            },
-            {
-              "id": "ev-8",
-              "media_type": "image/png",
-              "size_bytes": "48213",
-              "digest": "sha256:cc223836b1eed5e0b7dbbff2c09b750bdbaa554cf47502c8e62e81ed35d41318",
-              "store": "verification-evidence",
-              "key": "runs/run_2/att_1/8.png",
-              "bound_to": {
-                "run_id": "run_2",
-                "attempt_id": "att_1"
-              }
-            },
-            {
-              "id": "ev-9",
-              "media_type": "image/png",
-              "size_bytes": "48213",
-              "digest": "sha256:2ab44f11fda38ba84eb2f89c555443f942dea260268a006f10c66a19a9ce152a",
-              "store": "verification-evidence",
-              "key": "runs/run_2/att_1/9.png",
-              "bound_to": {
-                "run_id": "run_2",
-                "attempt_id": "att_1"
-              }
-            },
-            {
-              "id": "ev-10",
-              "media_type": "image/png",
-              "size_bytes": "48213",
-              "digest": "sha256:a557a3c7a0e67f37ae1b2782891d71b90ee122bb6557e37333262d3f84c3aab4",
-              "store": "verification-evidence",
-              "key": "runs/run_2/att_1/10.png",
-              "bound_to": {
-                "run_id": "run_2",
-                "attempt_id": "att_1"
-              }
-            },
-            {
-              "id": "ev-11",
-              "media_type": "image/png",
-              "size_bytes": "48213",
-              "digest": "sha256:9cc2741a3dfdd066d2eeda391daecf5c2443d16da648dfb424a793128eec15fb",
-              "store": "verification-evidence",
-              "key": "runs/run_2/att_1/11.png",
-              "bound_to": {
-                "run_id": "run_2",
-                "attempt_id": "att_1"
-              }
-            }
-          ]
+          "report_text": "noncanonical"
         },
         {
           "id": "ver_3",
@@ -339,70 +171,22 @@
           "created_at": "2026-12-30T09:30:00Z",
           "run_id": "run_4",
           "attempt_id": "att_1",
-          "report_digest": "sha256:a8dac9ec88798bccfcd8ea08c68607e0a8958471b27e1509cbe9f295a9a1c1a1",
+          "report_digest": "sha256:c50a629b4972075274d75028ca12ef1099ee3ed6e45312924169afb475e07f52",
           "submission_id": "sub_2",
           "submission_revision_id": "rev_2_1",
           "revision": 1,
-          "evidence": [
-            {
-              "id": "ev-0",
-              "media_type": "image/png",
-              "size_bytes": "48213",
-              "digest": "sha256:b2605b32954b6518d2b020df39e3f2fedd484b37e5dd842534625549aaa1b393",
-              "store": "verification-evidence",
-              "key": "runs/run_4/att_1/ev-0.png",
-              "bound_to": {
-                "run_id": "run_4",
-                "attempt_id": "att_1"
-              }
-            }
-          ]
+          "report_text": "run_4"
         },
         {
           "id": "ver_5",
           "created_at": "2026-12-30T09:40:00Z",
           "run_id": "run_5",
           "attempt_id": "att_1",
-          "report_digest": "sha256:d186fab5e5b4dac3443bcb3d48d7576ab1b3eea4f467fd6075ab1951cb6e8f05",
+          "report_digest": "sha256:fd733661526caa4b32318097853095caeba357394bf9ddce71ba05f285f64362",
           "submission_id": "sub_3",
           "submission_revision_id": "rev_3_1",
           "revision": 1,
-          "report_text": "corrupt",
-          "evidence": [
-            {
-              "id": "other-attempt",
-              "media_type": "image/png",
-              "size_bytes": "48213",
-              "digest": "sha256:86e26bf7232c68d130f35eac0e70fb9d769aed24a48947771054ea2da48e3334",
-              "store": "verification-evidence",
-              "key": "runs/run_4/att_1/ev-0.png",
-              "bound_to": {
-                "run_id": "run_4",
-                "attempt_id": "att_1"
-              }
-            },
-            {
-              "id": "other-try",
-              "media_type": "image/png",
-              "size_bytes": "48213",
-              "digest": "sha256:12b5792c502f531a7fcc1ba075d6c1e0639d4cc4ef558cb376d8cb2f3540af57",
-              "store": "verification-evidence",
-              "key": "runs/run_5/att_1/other-try.png",
-              "bound_to": {
-                "run_id": "run_5",
-                "attempt_id": "att_2"
-              }
-            },
-            {
-              "id": "not-bound",
-              "media_type": "image/png",
-              "size_bytes": "48213",
-              "digest": "sha256:b996b490d4b795f21877e5f6c0d201d756f2774cc80222fc217cd3d33d6a4381",
-              "store": "verification-evidence",
-              "key": "runs/run_5/att_1/not-bound.png",
-              "bound_to": null
-            }
-          ]
+          "report_text": "run_5"
         },
         {
           "id": "ver_6",
@@ -414,6 +198,249 @@
           "submission_revision_id": "rev_3_1",
           "revision": 1,
           "report_text": "empty"
+        },
+        {
+          "id": "ver_7",
+          "created_at": "2026-12-30T09:45:00Z",
+          "run_id": "run_7",
+          "attempt_id": "att_1",
+          "report_digest": "sha256:4a2a21b2da6d9cddd5296b44d63bd658d9c84f827d9d120efc4fbd9245443572",
+          "submission_id": "sub_3",
+          "submission_revision_id": "rev_3_1",
+          "revision": 1,
+          "report_text": "damaged"
+        }
+      ],
+      "bindings": [
+        {
+          "run_id": "run_1",
+          "attempt_id": "att_1",
+          "evidence_id": "ev-0",
+          "store": "verification-evidence",
+          "key": "runs/run_1/att_1/ev-0.png",
+          "digest": "sha256:80d701dd1dd0d716198e6bc3a5d8ace29be92ee8b4a06682420d9cac8b732d15",
+          "size_bytes": "48213",
+          "media_type": "image/png"
+        },
+        {
+          "run_id": "run_1",
+          "attempt_id": "att_1",
+          "evidence_id": "only-in-1",
+          "store": "verification-evidence",
+          "key": "runs/run_1/att_1/only-in-1.png",
+          "digest": "sha256:be2f718c54fee15db901c5056827aeaa70584ce8497dc927b1369f2ba45f850f",
+          "size_bytes": "48213",
+          "media_type": "image/png"
+        },
+        {
+          "run_id": "run_2",
+          "attempt_id": "att_1",
+          "evidence_id": "ev-0",
+          "store": "verification-evidence",
+          "key": "runs/run_2/att_1/0.png",
+          "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+          "size_bytes": "48213",
+          "media_type": "image/png"
+        },
+        {
+          "run_id": "run_2",
+          "attempt_id": "att_1",
+          "evidence_id": "ev-1",
+          "store": "verification-evidence",
+          "key": "runs/run_2/att_1/1.png",
+          "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+          "size_bytes": "48213",
+          "media_type": "image/png"
+        },
+        {
+          "run_id": "run_2",
+          "attempt_id": "att_1",
+          "evidence_id": "ev-2",
+          "store": "verification-evidence",
+          "key": "runs/run_2/att_1/2.png",
+          "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+          "size_bytes": "48213",
+          "media_type": "image/png"
+        },
+        {
+          "run_id": "run_2",
+          "attempt_id": "att_1",
+          "evidence_id": "ev-3",
+          "store": "verification-evidence",
+          "key": "runs/run_2/att_1/3.png",
+          "digest": "sha256:0917abc77b772515950de9d2eb81b780f7070d812969c23d85ad9e2c89641fec",
+          "size_bytes": "48213",
+          "media_type": "image/png"
+        },
+        {
+          "run_id": "run_2",
+          "attempt_id": "att_1",
+          "evidence_id": "ev-4",
+          "store": "verification-evidence",
+          "key": "runs/run_2/att_1/4.png",
+          "digest": "sha256:38c48b4d89f1c408016308ca5af721c9539c464a50b6d9f0dfd2d9f6e71562fe",
+          "size_bytes": "48213",
+          "media_type": "image/png"
+        },
+        {
+          "run_id": "run_2",
+          "attempt_id": "att_1",
+          "evidence_id": "ev-5",
+          "store": "verification-evidence",
+          "key": "runs/run_2/att_1/5.png",
+          "digest": "sha256:d63873f6d73c74bfceb55d62bf785c921242c855ee55a6639cb715d2c792a1d0",
+          "size_bytes": "48213",
+          "media_type": "image/png"
+        },
+        {
+          "run_id": "run_2",
+          "attempt_id": "att_1",
+          "evidence_id": "ev-6",
+          "store": "verification-evidence",
+          "key": "runs/run_2/att_1/6.png",
+          "digest": "sha256:aad078088f75d31c985c30fb1d9bfcf78b86a16ca2e8f43e34a25267ab2b3c65",
+          "size_bytes": "48213",
+          "media_type": "image/png"
+        },
+        {
+          "run_id": "run_2",
+          "attempt_id": "att_1",
+          "evidence_id": "ev-7",
+          "store": "verification-evidence",
+          "key": "runs/run_2/att_1/7.png",
+          "digest": "sha256:acb8e2ed9e77cb3fc65b4038fb034c519f44e5a0fa03b579086ff812e5763e4e",
+          "size_bytes": "48213",
+          "media_type": "image/png"
+        },
+        {
+          "run_id": "run_2",
+          "attempt_id": "att_1",
+          "evidence_id": "ev-8",
+          "store": "verification-evidence",
+          "key": "runs/run_2/att_1/8.png",
+          "digest": "sha256:cc223836b1eed5e0b7dbbff2c09b750bdbaa554cf47502c8e62e81ed35d41318",
+          "size_bytes": "48213",
+          "media_type": "image/png"
+        },
+        {
+          "run_id": "run_2",
+          "attempt_id": "att_1",
+          "evidence_id": "ev-9",
+          "store": "verification-evidence",
+          "key": "runs/run_2/att_1/9.png",
+          "digest": "sha256:2ab44f11fda38ba84eb2f89c555443f942dea260268a006f10c66a19a9ce152a",
+          "size_bytes": "48213",
+          "media_type": "image/png"
+        },
+        {
+          "run_id": "run_2",
+          "attempt_id": "att_1",
+          "evidence_id": "ev-10",
+          "store": "verification-evidence",
+          "key": "runs/run_2/att_1/10.png",
+          "digest": "sha256:a557a3c7a0e67f37ae1b2782891d71b90ee122bb6557e37333262d3f84c3aab4",
+          "size_bytes": "48213",
+          "media_type": "image/png"
+        },
+        {
+          "run_id": "run_2",
+          "attempt_id": "att_1",
+          "evidence_id": "ev-11",
+          "store": "verification-evidence",
+          "key": "runs/run_2/att_1/11.png",
+          "digest": "sha256:9cc2741a3dfdd066d2eeda391daecf5c2443d16da648dfb424a793128eec15fb",
+          "size_bytes": "48213",
+          "media_type": "image/png"
+        },
+        {
+          "run_id": "run_4",
+          "attempt_id": "att_1",
+          "evidence_id": "ev-0",
+          "store": "verification-evidence",
+          "key": "runs/run_4/att_1/ev-0.png",
+          "digest": "sha256:b2605b32954b6518d2b020df39e3f2fedd484b37e5dd842534625549aaa1b393",
+          "size_bytes": "48213",
+          "media_type": "image/png"
+        },
+        {
+          "run_id": "run_5",
+          "attempt_id": "att_2",
+          "evidence_id": "other-try",
+          "store": "verification-evidence",
+          "key": "runs/run_5/att_1/other-try.png",
+          "digest": "sha256:12b5792c502f531a7fcc1ba075d6c1e0639d4cc4ef558cb376d8cb2f3540af57",
+          "size_bytes": "48213",
+          "media_type": "image/png"
+        },
+        {
+          "run_id": "run_5",
+          "attempt_id": "att_1",
+          "evidence_id": "another-id",
+          "store": "verification-evidence",
+          "key": "runs/run_5/att_1/other-id.png",
+          "digest": "sha256:c8bce0b6693f155ff1127f4e430342cdbe205ff1a2d72a16feb7b85e0970cedc",
+          "size_bytes": "48213",
+          "media_type": "image/png"
+        },
+        {
+          "run_id": "run_5",
+          "attempt_id": "att_1",
+          "evidence_id": "other-store",
+          "store": "another-store",
+          "key": "runs/run_5/att_1/other-store.png",
+          "digest": "sha256:23ba583cb915fb9e695663fe730aadf1e2aec795772c3901267a3ee73a6a1422",
+          "size_bytes": "48213",
+          "media_type": "image/png"
+        },
+        {
+          "run_id": "run_5",
+          "attempt_id": "att_1",
+          "evidence_id": "other-key",
+          "store": "verification-evidence",
+          "key": "runs/run_5/att_1/other-id.png",
+          "digest": "sha256:5bbd56d4efebc99f8b9db867be9478c1b589e2e0d985e6c1253ad8b317ae843c",
+          "size_bytes": "48213",
+          "media_type": "image/png"
+        },
+        {
+          "run_id": "run_5",
+          "attempt_id": "att_1",
+          "evidence_id": "other-digest",
+          "store": "verification-evidence",
+          "key": "runs/run_5/att_1/other-digest.png",
+          "digest": "sha256:6292c8b17c54333d0449794f91ca2287c29e0adc1bcf06795c54bc6aa1a003e6",
+          "size_bytes": "48213",
+          "media_type": "image/png"
+        },
+        {
+          "run_id": "run_5",
+          "attempt_id": "att_1",
+          "evidence_id": "other-size",
+          "store": "verification-evidence",
+          "key": "runs/run_5/att_1/other-size.png",
+          "digest": "sha256:07c5ca5cb974248bc05c67080865dc14d7441777d2433c3cdfea932c9d9a7267",
+          "size_bytes": "48214",
+          "media_type": "image/png"
+        },
+        {
+          "run_id": "run_5",
+          "attempt_id": "att_1",
+          "evidence_id": "other-type",
+          "store": "verification-evidence",
+          "key": "runs/run_5/att_1/other-type.png",
+          "digest": "sha256:dbc42a2cf5dcf9a992397ce3fb3c3f96001cc130e9b946362ff41a3c8ed5261e",
+          "size_bytes": "48213",
+          "media_type": "text/html"
+        },
+        {
+          "run_id": "run_7",
+          "attempt_id": "att_1",
+          "evidence_id": "ev-0",
+          "store": "verification-evidence",
+          "key": "runs/run_7/att_1/ev-0.png",
+          "digest": "sha256:4845ef4114081cc43c129e14a75f080e63e49c6697292460dda1e397b7b983a9",
+          "size_bytes": "48213",
+          "media_type": "image/png"
         }
       ]
     },
@@ -460,7 +487,7 @@
               "run_id": "run_1",
               "attempt_id": "att_1",
               "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
-              "report_digest": "sha256:ee72d0f32ff0ec218efef25f076a823e97bc2f45569f195220286d5ba4f35cd6",
+              "report_digest": "sha256:1c9c7f8f25a61f51862203b607f47279896ecb0c590727493db34af2251f152f",
               "outcome": "passed",
               "shell_channel": "stable",
               "created_at": "2026-12-30T08:00:00Z"
@@ -489,7 +516,7 @@
               "run_id": "run_1",
               "attempt_id": "att_1",
               "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
-              "report_digest": "sha256:ee72d0f32ff0ec218efef25f076a823e97bc2f45569f195220286d5ba4f35cd6",
+              "report_digest": "sha256:1c9c7f8f25a61f51862203b607f47279896ecb0c590727493db34af2251f152f",
               "outcome": "passed",
               "shell_channel": "stable",
               "created_at": "2026-12-30T08:00:00Z"
@@ -530,7 +557,7 @@
               "run_id": "run_1",
               "attempt_id": "att_1",
               "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
-              "report_digest": "sha256:ee72d0f32ff0ec218efef25f076a823e97bc2f45569f195220286d5ba4f35cd6",
+              "report_digest": "sha256:1c9c7f8f25a61f51862203b607f47279896ecb0c590727493db34af2251f152f",
               "outcome": "passed",
               "shell_channel": "stable",
               "created_at": "2026-12-30T08:00:00Z"
@@ -677,7 +704,7 @@
               "run_id": "run_1",
               "attempt_id": "att_1",
               "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
-              "report_digest": "sha256:ee72d0f32ff0ec218efef25f076a823e97bc2f45569f195220286d5ba4f35cd6",
+              "report_digest": "sha256:1c9c7f8f25a61f51862203b607f47279896ecb0c590727493db34af2251f152f",
               "outcome": "passed",
               "shell_channel": "stable",
               "created_at": "2026-12-30T08:00:00Z"
@@ -706,7 +733,7 @@
               "run_id": "run_1",
               "attempt_id": "att_1",
               "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
-              "report_digest": "sha256:ee72d0f32ff0ec218efef25f076a823e97bc2f45569f195220286d5ba4f35cd6",
+              "report_digest": "sha256:1c9c7f8f25a61f51862203b607f47279896ecb0c590727493db34af2251f152f",
               "outcome": "passed",
               "shell_channel": "stable",
               "created_at": "2026-12-30T08:00:00Z"
@@ -873,7 +900,7 @@
         "now": "2026-12-30T12:00:00Z",
         "caller": 10,
         "method": "GET",
-        "path": "/api/v1/verifications/ver_5",
+        "path": "/api/v1/verifications/ver_7",
         "status": 500,
         "code": "report_corrupt",
         "cache_control": "no-store"
@@ -1013,6 +1040,138 @@
         "origin": "https://apps.workfort.example",
         "status": 409,
         "code": "evidence_unavailable",
+        "cache_control": "no-store"
+      },
+      {
+        "id": "evidence-other-id",
+        "title": "The object is bound to the attempt, but as another evidence ID",
+        "now": "2026-12-30T12:00:00Z",
+        "caller": 10,
+        "method": "POST",
+        "path": "/api/v1/verifications/ver_5/evidence/other-id/url",
+        "origin": "https://apps.workfort.example",
+        "status": 409,
+        "code": "evidence_unavailable",
+        "cache_control": "no-store"
+      },
+      {
+        "id": "evidence-other-store",
+        "title": "Bound to the same attempt and evidence ID, but with another store",
+        "now": "2026-12-30T12:00:00Z",
+        "caller": 10,
+        "method": "POST",
+        "path": "/api/v1/verifications/ver_5/evidence/other-store/url",
+        "origin": "https://apps.workfort.example",
+        "status": 409,
+        "code": "evidence_unavailable",
+        "cache_control": "no-store"
+      },
+      {
+        "id": "evidence-other-key",
+        "title": "Bound to the same attempt and evidence ID, but with another key, here of another object of the same attempt",
+        "now": "2026-12-30T12:00:00Z",
+        "caller": 10,
+        "method": "POST",
+        "path": "/api/v1/verifications/ver_5/evidence/other-key/url",
+        "origin": "https://apps.workfort.example",
+        "status": 409,
+        "code": "evidence_unavailable",
+        "cache_control": "no-store"
+      },
+      {
+        "id": "evidence-other-digest",
+        "title": "Bound to the same attempt and evidence ID, but with another digest",
+        "now": "2026-12-30T12:00:00Z",
+        "caller": 10,
+        "method": "POST",
+        "path": "/api/v1/verifications/ver_5/evidence/other-digest/url",
+        "origin": "https://apps.workfort.example",
+        "status": 409,
+        "code": "evidence_unavailable",
+        "cache_control": "no-store"
+      },
+      {
+        "id": "evidence-other-size",
+        "title": "Bound to the same attempt and evidence ID, but with another size",
+        "now": "2026-12-30T12:00:00Z",
+        "caller": 10,
+        "method": "POST",
+        "path": "/api/v1/verifications/ver_5/evidence/other-size/url",
+        "origin": "https://apps.workfort.example",
+        "status": 409,
+        "code": "evidence_unavailable",
+        "cache_control": "no-store"
+      },
+      {
+        "id": "evidence-other-type",
+        "title": "Bound to the same attempt and evidence ID, but with another media type",
+        "now": "2026-12-30T12:00:00Z",
+        "caller": 10,
+        "method": "POST",
+        "path": "/api/v1/verifications/ver_5/evidence/other-type/url",
+        "origin": "https://apps.workfort.example",
+        "status": 409,
+        "code": "evidence_unavailable",
+        "cache_control": "no-store"
+      },
+      {
+        "id": "evidence-corrupt-report",
+        "title": "The stored report is damaged: no link, although the binding fits",
+        "now": "2026-12-30T12:00:00Z",
+        "caller": 10,
+        "method": "POST",
+        "path": "/api/v1/verifications/ver_7/evidence/ev-0/url",
+        "origin": "https://apps.workfort.example",
+        "status": 500,
+        "code": "report_corrupt",
+        "cache_control": "no-store"
+      },
+      {
+        "id": "evidence-corrupt-report-admin",
+        "title": "An admin gets no link either",
+        "now": "2026-12-30T12:00:00Z",
+        "caller": 1,
+        "method": "POST",
+        "path": "/api/v1/verifications/ver_7/evidence/ev-0/url",
+        "origin": "https://apps.workfort.example",
+        "status": 500,
+        "code": "report_corrupt",
+        "cache_control": "no-store"
+      },
+      {
+        "id": "evidence-corrupt-report-unknown-id",
+        "title": "The report is checked before the evidence ID is looked up",
+        "now": "2026-12-30T12:00:00Z",
+        "caller": 10,
+        "method": "POST",
+        "path": "/api/v1/verifications/ver_7/evidence/no-such/url",
+        "origin": "https://apps.workfort.example",
+        "status": 500,
+        "code": "report_corrupt",
+        "cache_control": "no-store"
+      },
+      {
+        "id": "evidence-corrupt-report-other-owner",
+        "title": "Access is checked before the report",
+        "now": "2026-12-30T12:00:00Z",
+        "caller": 20,
+        "method": "POST",
+        "path": "/api/v1/verifications/ver_7/evidence/ev-0/url",
+        "origin": "https://apps.workfort.example",
+        "status": 404,
+        "code": "not_found",
+        "cache_control": "no-store"
+      },
+      {
+        "id": "evidence-empty-report",
+        "title": "The stored report is empty",
+        "now": "2026-12-30T12:00:00Z",
+        "caller": 10,
+        "method": "POST",
+        "path": "/api/v1/verifications/ver_6/evidence/ev-0/url",
+        "origin": "https://apps.workfort.example",
+        "status": 500,
+        "code": "report_corrupt",
         "cache_control": "no-store"
       },
       {
@@ -1342,7 +1501,7 @@
               "run_id": "run_1",
               "attempt_id": "att_1",
               "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
-              "report_digest": "sha256:ee72d0f32ff0ec218efef25f076a823e97bc2f45569f195220286d5ba4f35cd6",
+              "report_digest": "sha256:1c9c7f8f25a61f51862203b607f47279896ecb0c590727493db34af2251f152f",
               "outcome": "passed",
               "shell_channel": "stable",
               "created_at": "2026-12-30T08:00:00Z"
@@ -3470,6 +3629,60 @@
         "version": 11
       },
       {
+        "id": "version-leading-zero",
+        "title": "A leading zero is no semantic version",
+        "record": {
+          "id": "ver_k13",
+          "created_at": "2026-12-30T15:10:00Z",
+          "run_id": "run_ver_k13",
+          "attempt_id": "att_1",
+          "report_digest": "sha256:929ac07dd4b4b66e15e8aa62a62dfd53830ada4e0e7f5246d89c96073cf0e383",
+          "shell_version": "01.2.3"
+        },
+        "verification": {
+          "platforms": [
+            {
+              "platform": "linux/arm64",
+              "outcome": "failed",
+              "shell_version": "0.80.0",
+              "suite_version": "1.0.0",
+              "shared_packages": [
+                {
+                  "name": "@voidable/theme",
+                  "loaded_version": "0.12.0"
+                },
+                {
+                  "name": "@voidable/ui",
+                  "loaded_version": "0.72.2"
+                }
+              ],
+              "missing_coverage": [
+                "journeys",
+                "source"
+              ],
+              "verified_at": "2026-12-30T11:00:00Z"
+            }
+          ]
+        },
+        "version": 11
+      },
+      {
+        "id": "latest-invalid",
+        "title": "The latest result of the last platform has a suite version with an empty identifier. The older result does not take its place, so nothing is left",
+        "record": {
+          "id": "ver_k14",
+          "created_at": "2026-12-30T15:20:00Z",
+          "run_id": "run_ver_k14",
+          "attempt_id": "att_1",
+          "report_digest": "sha256:2af9ded2fb9873afc54c3a9d7b48435adf232b52e163bcfced5bae873ca02a26",
+          "platform": "linux/arm64",
+          "platform_manifest_digest": "sha256:07f16a7be342df9264a392bfc7d5b3fdf51fa03c2bb252e99c823c4da835ccbf",
+          "suite_version": "1.2.3-a..b"
+        },
+        "verification": null,
+        "version": 12
+      },
+      {
         "id": "publish",
         "title": "The pending update is approved: only results of its own revision count",
         "publish": {
@@ -3500,7 +3713,7 @@
             }
           ]
         },
-        "version": 12
+        "version": 13
       },
       {
         "id": "late-old-revision",
@@ -3536,14 +3749,14 @@
             }
           ]
         },
-        "version": 12
+        "version": 13
       },
       {
         "id": "delist",
         "title": "The app is not in the catalog",
         "delist": true,
         "verification": null,
-        "version": 13
+        "version": 14
       },
       {
         "id": "delisted-result",
@@ -3559,9 +3772,44 @@
           "revision": 1
         },
         "verification": null,
-        "version": 13
+        "version": 14
       }
-    ]
+    ],
+    "semantic_versions": {
+      "valid": [
+        "0.0.0",
+        "1.2.3",
+        "10.20.30",
+        "1.0.0-0",
+        "1.0.0-rc.1",
+        "1.0.0-0a.b-c",
+        "1.0.0--",
+        "1.0.0+001",
+        "1.0.0-a.1+build.01"
+      ],
+      "invalid": [
+        "",
+        "1.2",
+        "1.2.3.4",
+        "v1.2.3",
+        "01.2.3",
+        "1.02.3",
+        "1.2.03",
+        "1.2.3-",
+        "1.2.3+",
+        "1.2.3-a..b",
+        "1.2.3-.a",
+        "1.2.3-a.",
+        "1.2.3-01",
+        "1.2.3-a.01",
+        "1.2.3+a..b",
+        "1.2.3+a+b",
+        "1.2.3-a_b",
+        " 1.2.3",
+        "1.2.3\n",
+        "١.2.3"
+      ]
+    }
   },
   "manifests": {
     "manifest_text": "{\"id\":\"example-app\",\"name\":\"example-app\",\"label\":\"Example App\",\"version\":\"0.1.0\",\"tagline\":\"Sample third-party WorkFort MFE app\",\"description\":\"Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.\",\"category\":\"productivity\",\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"license\":\"Apache-2.0\",\"repo_url\":\"https://github.com/example-org/example-app\",\"docs_url\":\"https://example.org/docs\",\"min_voidable_ui\":\"0.37.0\",\"min_scope_version\":\"0.37.0\",\"commands\":[{\"name\":\"example\",\"description\":\"Create an example\",\"usage\":\"<title>\"},{\"name\":\"example-list\",\"description\":\"List your examples\"}],\"container\":{\"image\":\"ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"platforms\":[\"linux/amd64\",\"linux/arm64\"],\"port\":8080,\"health_path\":\"/ui/health\",\"volumes\":[{\"name\":\"data\",\"mount_path\":\"/data\",\"kind\":\"data\",\"read_only\":false,\"description\":\"Persistent application state\"},{\"name\":\"library\",\"mount_path\":\"/library\",\"kind\":\"bind\",\"read_only\":true,\"required\":true,\"description\":\"Host directory containing read-only source files\"},{\"name\":\"extras\",\"mount_path\":\"/extras\",\"kind\":\"bind\",\"read_only\":true,\"required\":false,\"description\":\"Optional host directory\"}],\"env\":[{\"name\":\"OIDC_ISSUER\",\"required\":true,\"default\":\"${WORKFORT_OIDC_ISSUER}\",\"description\":\"Fort OIDC issuer URL\"},{\"name\":\"MEDIA_SIGNING_KEY\",\"required\":true,\"secret\":true,\"generate\":\"random32\",\"description\":\"HMAC key for short-lived signed media URLs\"}]}}",

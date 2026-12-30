@@ -19,14 +19,14 @@ interface Binding {
   run_id: string;
   attempt_id: string;
 }
-interface Evidence {
-  id: string;
-  media_type: string;
-  size_bytes: string;
-  digest: string;
+/** An object that the trusted coordinator bound to an attempt. */
+interface EvidenceBinding extends Binding {
+  evidence_id: string;
   store: string;
   key: string;
-  bound_to: Binding | null;
+  digest: string;
+  size_bytes: string;
+  media_type: string;
 }
 /** A stored result with what Armory takes from its report. */
 interface Stored extends Binding {
@@ -51,7 +51,6 @@ interface Stored extends Binding {
   missing_coverage: { check: string; detail: string }[];
   findings: string[];
   shared_packages: { name: string; loaded: string[] }[];
-  evidence: Evidence[];
 }
 interface App {
   id: string;
@@ -97,6 +96,7 @@ interface Vectors {
       apps: App[];
       submissions: Submission[];
       records: Partial<Stored>[];
+      bindings: EvidenceBinding[];
     };
     steps: Step[];
   };
@@ -115,6 +115,7 @@ interface Vectors {
     published_revision_id: string;
     version: number;
     suites: { digest: string; shared_packages: string[] }[];
+    semantic_versions: { valid: string[]; invalid: string[] };
     steps: {
       id: string;
       record?: Partial<Stored>;
@@ -304,17 +305,30 @@ class Reads {
     const id = (evidencePath ?? /^\/api\/v1\/verifications\/([^/]+)$/.exec(pathname))?.[1];
     const r = this.records.find((other) => other.id === id);
     if (!r || !this.mayRead(caller, this.submission(r.submission_id))) return notFound;
+    const report = Buffer.from(vectors.report_texts[r.report_text ?? ""] ?? "");
+    if (report.length === 0 || digestOf(report) !== r.report_digest) return { status: 500, code: "report_corrupt" };
     if (!evidencePath) {
-      const report = Buffer.from(vectors.report_texts[r.report_text ?? ""] ?? "");
-      if (report.length === 0 || digestOf(report) !== r.report_digest) return { status: 500, code: "report_corrupt" };
       const schema = proto.GetVerificationResponseSchema;
       return ok(schema, create(schema, { verification: record(r), report: new Uint8Array(report) }));
     }
-    const e = r.evidence.find((other) => other.id === evidencePath[2]);
-    if (!e) return notFound;
-    if (e.bound_to?.run_id !== r.run_id || e.bound_to.attempt_id !== r.attempt_id) {
-      return { status: 409, code: "evidence_unavailable" };
-    }
+    const { evidence } = fromJson(proto.MicrofrontendVerificationReportSchema, JSON.parse(report.toString()) as JsonValue);
+    const found = evidence.find((other) => other.id === evidencePath[2]);
+    if (!found) return notFound;
+    const e = found.object;
+    const bound =
+      e !== undefined &&
+      this.state.bindings.some(
+        (b) =>
+          b.run_id === r.run_id &&
+          b.attempt_id === r.attempt_id &&
+          b.evidence_id === found.id &&
+          b.store === e.store &&
+          b.key === e.key &&
+          b.digest === e.digest &&
+          BigInt(b.size_bytes) === e.sizeBytes &&
+          b.media_type === e.mediaType,
+      );
+    if (!bound) return { status: 409, code: "evidence_unavailable" };
     const expiresAt = new Date(Date.parse(step.now) + 5 * 60_000).toISOString().replace(".000Z", "Z");
     const schema = proto.EvidenceDownloadUrlResponseSchema;
     return ok(
@@ -322,8 +336,8 @@ class Reads {
       create(schema, {
         url: `https://storage.example/${e.store}/${e.key}?expires=${expiresAt}`,
         expiresAt,
-        mediaType: e.media_type,
-        sizeBytes: BigInt(e.size_bytes),
+        mediaType: e.mediaType,
+        sizeBytes: e.sizeBytes,
         digest: e.digest,
       }),
     );
@@ -335,7 +349,9 @@ function wireJson<Desc extends DescMessage>(schema: Desc, message: MessageShape<
   return proto.toWireJson(schema, fromBinary(schema, toBinary(schema, message))) as JsonValue;
 }
 
-const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
+/** SemVer 2.0.0. */
+const SEMVER =
+  /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$/;
 const PLATFORM = /^[a-z0-9]+\/[a-z0-9_]+(\/[a-z0-9.]+)?$/;
 const PUBLIC_CHECKS = [
   "source",
@@ -443,7 +459,6 @@ describe("Armory verification reads", () => {
     expect(taken(got)).toBe(true);
     const report = fromJson(proto.MicrofrontendVerificationReportSchema, JSON.parse(text) as JsonValue);
     expect(report.run?.runId).toBe(r.run_id);
-    expect(report.evidence.map(({ id }) => id)).toEqual(r.evidence.map(({ id }) => id));
 
     const again = JSON.stringify(proto.toWireJson(proto.MicrofrontendVerificationReportSchema, report));
     for (const bad of [again, vectors.report_texts.corrupt ?? "", ""]) {
@@ -523,6 +538,12 @@ describe("Armory verification reads", () => {
       notCompared: compared.filter(({ comparison }) => comparison.result === "not_compared").length,
     });
     expect(wireJson(schema, message)).toEqual(response);
+  });
+
+  it("semantic versions", () => {
+    const { valid, invalid } = vectors.catalog.semantic_versions;
+    expect(valid.filter((v) => !SEMVER.test(v))).toEqual([]);
+    expect(invalid.filter((v) => SEMVER.test(v))).toEqual([]);
   });
 
   it("catalog", () => {

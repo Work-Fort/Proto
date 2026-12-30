@@ -19,6 +19,7 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	armoryv1 "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1"
+	scopev1 "github.com/Work-Fort/Proto/gen/go/workfort/scope/v1"
 	"github.com/Work-Fort/Proto/wire"
 )
 
@@ -27,14 +28,15 @@ type attemptBinding struct {
 	AttemptID string `json:"attempt_id"`
 }
 
-type storedEvidence struct {
-	ID        string          `json:"id"`
-	MediaType string          `json:"media_type"`
-	SizeBytes uint64          `json:"size_bytes,string"`
-	Digest    string          `json:"digest"`
-	Store     string          `json:"store"`
-	Key       string          `json:"key"`
-	BoundTo   *attemptBinding `json:"bound_to"`
+// evidenceBinding is an object that the trusted coordinator bound to an attempt.
+type evidenceBinding struct {
+	attemptBinding
+	EvidenceID string `json:"evidence_id"`
+	Store      string `json:"store"`
+	Key        string `json:"key"`
+	Digest     string `json:"digest"`
+	SizeBytes  uint64 `json:"size_bytes,string"`
+	MediaType  string `json:"media_type"`
 }
 
 // storedVerification is a stored result with what Armory takes from its report.
@@ -64,7 +66,6 @@ type storedVerification struct {
 		Name   string
 		Loaded []string
 	} `json:"shared_packages"`
-	Evidence []storedEvidence `json:"evidence"`
 }
 
 type readApp struct {
@@ -124,6 +125,7 @@ type readVectors struct {
 			Apps         []*readApp
 			Submissions  []readSubmission
 			Records      []json.RawMessage
+			Bindings     []evidenceBinding
 		}
 		Steps []readStep
 	}
@@ -152,7 +154,8 @@ type readVectors struct {
 			Digest         string
 			SharedPackages []string `json:"shared_packages"`
 		}
-		Steps []struct {
+		SemanticVersions struct{ Valid, Invalid []string } `json:"semantic_versions"`
+		Steps            []struct {
 			ID      string
 			Record  json.RawMessage
 			Retry   string
@@ -456,25 +459,29 @@ func (a *verificationReads) answer(s readStep) (int, string, proto.Message) {
 		return 404, "not_found", nil
 	}
 	r := a.stored[i]
+	report := []byte(a.ReportTexts[r.ReportText])
+	if len(report) == 0 || sha256Digest(report) != r.ReportDigest {
+		return 500, "report_corrupt", nil
+	}
 	if evidence == nil {
-		report := []byte(a.ReportTexts[r.ReportText])
-		if len(report) == 0 || sha256Digest(report) != r.ReportDigest {
-			return 500, "report_corrupt", nil
-		}
 		return 200, "", &armoryv1.GetVerificationResponse{Verification: record(r), Report: report}
 	}
-	j := slices.IndexFunc(r.Evidence, func(e storedEvidence) bool { return e.ID == m[2] })
+	inReport := parseReport(report).GetEvidence()
+	j := slices.IndexFunc(inReport, func(e *scopev1.VerificationEvidence) bool { return e.GetId() == m[2] })
 	if j < 0 {
 		return 404, "not_found", nil
 	}
-	e := r.Evidence[j]
-	if e.BoundTo == nil || *e.BoundTo != r.attemptBinding {
+	e := inReport[j].GetObject()
+	if !slices.Contains(state.Bindings, evidenceBinding{
+		attemptBinding: r.attemptBinding, EvidenceID: m[2],
+		Store: e.GetStore(), Key: e.GetKey(), Digest: e.GetDigest(), SizeBytes: e.GetSizeBytes(), MediaType: e.GetMediaType(),
+	}) {
 		return 409, "evidence_unavailable", nil
 	}
 	expires := s.Now.Add(5 * time.Minute).Format(time.RFC3339)
 	return 200, "", &armoryv1.EvidenceDownloadUrlResponse{
-		Url:       "https://storage.example/" + e.Store + "/" + e.Key + "?expires=" + expires,
-		ExpiresAt: expires, MediaType: e.MediaType, SizeBytes: e.SizeBytes, Digest: e.Digest,
+		Url:       "https://storage.example/" + e.GetStore() + "/" + e.GetKey() + "?expires=" + expires,
+		ExpiresAt: expires, MediaType: e.GetMediaType(), SizeBytes: e.GetSizeBytes(), Digest: e.GetDigest(),
 	}
 }
 
@@ -576,7 +583,7 @@ func TestArmoryVerificationReportBytes(t *testing.T) {
 	// What is stored about the report is what it says.
 	r := parseReport(got.GetReport())
 	if r.GetRun().GetRunId() != stored.RunID || r.GetTarget().GetRevision() != stored.Revision ||
-		r.GetVerifier().GetSuiteDigest() != stored.SuiteDigest || len(r.GetEvidence()) != len(stored.Evidence) ||
+		r.GetVerifier().GetSuiteDigest() != stored.SuiteDigest ||
 		r.GetSubject().GetImage().GetPlatformManifestDigest() != stored.PlatformManifestDigest {
 		t.Error("the record doesn't fit the report")
 	}
@@ -700,7 +707,8 @@ func TestArmoryCandidateRegressions(t *testing.T) {
 }
 
 var (
-	semverRE   = regexp.MustCompile(`^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$`)
+	// SemVer 2.0.0.
+	semverRE   = regexp.MustCompile(`^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*)(?:\.(?:0|[1-9]\d*|\d*[A-Za-z-][0-9A-Za-z-]*))*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$`)
 	platformRE = regexp.MustCompile(`^[a-z0-9]+/[a-z0-9_]+(/[a-z0-9.]+)?$`)
 )
 
@@ -746,6 +754,23 @@ func project(all []storedVerification, revisionID string, suites map[string][]st
 		return nil
 	}
 	return out
+}
+
+func TestArmoryCatalogSemanticVersions(t *testing.T) {
+	versions := loadReadVectors(t).Catalog.SemanticVersions
+	if len(versions.Valid) == 0 || len(versions.Invalid) == 0 {
+		t.Fatal("no vectors")
+	}
+	for _, x := range versions.Valid {
+		if !semverRE.MatchString(x) {
+			t.Errorf("%q is refused", x)
+		}
+	}
+	for _, x := range versions.Invalid {
+		if semverRE.MatchString(x) {
+			t.Errorf("%q is taken", x)
+		}
+	}
 }
 
 func TestArmoryCatalogVerification(t *testing.T) {
