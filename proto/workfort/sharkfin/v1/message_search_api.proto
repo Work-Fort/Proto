@@ -1,0 +1,153 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+import "workfort/sharkfin/v1/message_api.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// Full-text search in the messages that the caller can read.
+//
+// REST (Sharkfin), snake_case ProtoJSON, Cache-Control: private, no-store:
+//   GET /api/v1/messages/search  query SearchMessagesRequest
+//                                -> SearchMessagesResponse
+//
+// The caller needs the `history` permission. The parameters are named as the
+// fields. Errors are plain text: 401 when not signed in, 403 without the
+// permission, and 400 for a request that breaks a rule below, that has an unknown
+// parameter or that has one twice. 401 and 403 come before anything about the
+// request, and none of the three depends on whether a channel, user or message
+// exists. Searching moves no read cursor and marks nothing as read. Neither q nor
+// cursor goes in request logs, traces or metrics.
+//
+// Which text is searched
+// ----------------------
+// Only `body` of the ChannelMessage that this caller would get now from
+// GET /api/v1/channels/{channel}/messages/{seq}: its Markdown source, with
+// everything redacted in it that is redacted for them. Nothing else matches,
+// neither metadata, names of attachments, answers and reactions nor names of users
+// and channels. An edited message matches by its new body only. A deleted or
+// redacted message is never a result.
+//
+// An index may only preselect. Text that is in the index but not, or no longer, in
+// that body gives no result and is in no snippet.
+//
+// Which text matches
+// ------------------
+// The query and the body are cut into tokens in the same way, whatever the store:
+//
+//   1. Normalize to Unicode NFC.
+//   2. Each longest run of letters, marks and numbers (general categories L, M and
+//      N) that has at least one letter or number is a token. All else separates
+//      tokens: white space, punctuation, symbols, emojis and control characters. So
+//      "wi_12ab" is "wi" and "12ab", and the variation selector of an emoji, which
+//      is a mark, is no token.
+//   3. Map each code point to its simple lowercase (UnicodeData.txt), whatever the
+//      locale and the code points around it.
+//
+// A message matches when each token of the query is a token of its body: all of
+// them, in any order, anywhere. Whole tokens are compared: "deploy" doesn't find
+// "deployed". Accents count, and there is no stemming, no stop word and no
+// synonym. How often a token is in the query changes nothing.
+//
+// There are no operators. AND, OR, NOT and NEAR are ordinary words, and quotes,
+// "*", "-", ":" and parentheses only separate tokens. No query is a syntax error.
+//
+// A query that isn't blank but has no token, such as "?!", matches no message. The
+// answer is an empty 200: never an error, and never all messages.
+//
+// Access and filters
+// ------------------
+// Sharkfin applies the policy and, for DMs and private channels, the membership as
+// they are now, on every page, and does so before it applies the limit and looks
+// for a next page. Every channel and DM whose history the caller can read counts,
+// joined or not, archived or not. Nothing shows that something was left out: no
+// row, count, cursor or short page.
+//
+// A `channel` that doesn't exist and one that the caller can't read get the same
+// answer, 200 with no results and no next_cursor. So does a `from` that is nobody's
+// username.
+//
+// Order and paging
+// ----------------
+// Newest first: by (created_at, id) descending, the time as stored in full
+// precision, then the global message ID as a number. ChannelMessage.sent_at has
+// whole seconds only, and is neither the sort key nor what after and before are
+// compared with.
+//
+// The next page starts strictly after the (created_at, id) of the last result of the
+// page before, also when that message was deleted, edited or can no longer be read
+// since. No message that kept matching and stayed readable is skipped or repeated. A
+// message posted between two pages is only in a new first page.
+//
+// The cursor is opaque and authenticated, for example with an HMAC: base64url alone
+// would let a client change it. It is bound to this route, the caller and the
+// filters (q, channel, from, after and before), and holds the sort key of the last
+// result, never that of a row that was left out. The limit isn't bound and may
+// differ between pages. A cursor that was changed, that Sharkfin didn't issue or
+// can't verify any more, or that belongs to another caller or other filters is 400,
+// with one message for all of these. That a channel can no longer be read isn't a
+// reason: its next page is an empty 200.
+//
+// Filters are the same for a cursor when q is equal after NFC, channel and from are
+// equal as text, and after and before are the same instants. So a channel's name and
+// its UUID are two filters, and no cursor tells what a name stands for. With the
+// UUID a search goes on when the channel is renamed.
+//
+// Cases: contract-tests/sharkfin_message_search.json.
+
+// SearchMessagesRequest holds the query parameters of GET /api/v1/messages/search.
+// An empty parameter is the same as an absent one.
+message SearchMessagesRequest {
+  // Plain text, required. Refused when absent, empty or only white space, when it
+  // isn't valid UTF-8 and when it has more than 256 Unicode code points after NFC.
+  string q = 1;
+  // Name or UUID of the only channel or DM to search. Text in the form of a UUID is
+  // always a UUID. Empty: all.
+  string channel = 2;
+  // Username of the author, exactly as in ChannelMessage.from. Empty: everyone.
+  string from = 3;
+  // Only messages stored later than this instant, not at it. RFC 3339 in UTC,
+  // written with "T" and "Z" and at most nine digits of a second, such as
+  // "2026-12-01T09:00:00.5Z". Anything else is refused, also another offset. It is
+  // compared exactly, not rounded to the precision of the store. Empty: no bound.
+  string after = 4;
+  // Only messages stored earlier than this instant, not at it. Written as `after`.
+  // When both are there, `after` must be the earlier one: equal ones are refused too.
+  string before = 5;
+  // Default (absent or 0) 25, at most 100. A negative or larger number is refused,
+  // not adjusted.
+  int32 limit = 6;
+  // next_cursor of the page before, with the same filters. Empty: the first page.
+  string cursor = 7;
+}
+
+// SearchMessagesResponse is its answer. It has no total.
+message SearchMessagesResponse {
+  // Newest first. Sharkfin writes `[]` when there is none; readers take an absent
+  // list, which the wire helpers write, as the same.
+  repeated SearchMessageHit results = 1;
+  // Set only when there is another result that the caller can read. Absent on the
+  // last page.
+  string next_cursor = 2;
+}
+
+// SearchMessageHit is one message that matches.
+message SearchMessageHit {
+  // The message as this caller gets it over REST; id, channel, channel_type and seq
+  // are always set.
+  ChannelMessage message = 1;
+  // Never changes, also when the channel is renamed.
+  string channel_uuid = 2;
+  // Label people see. Empty: none, show message.channel.
+  string channel_display_name = 3;
+  // Part of message.body to show in a list, at most 240 Unicode code points. It is
+  // the body in NFC with each run of white space as one space and none at the ends,
+  // or one piece of that. "…" (U+2026) stands at an end where text was cut off, and
+  // counts. At least one token of the query is in it, whole unless that token alone
+  // is too long. Which piece it is isn't fixed.
+  //
+  // It is plain text and never HTML, with no highlighting. Markdown and tags in it
+  // are the characters that the author typed: show them as text.
+  string snippet = 4;
+}
