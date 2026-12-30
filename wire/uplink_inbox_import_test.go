@@ -1,10 +1,13 @@
 package wire_test
 
 import (
+	"crypto/sha256"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -15,6 +18,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	commonv1 "github.com/Work-Fort/Proto/gen/go/workfort/common/v1"
+	policyv1 "github.com/Work-Fort/Proto/gen/go/workfort/policy/v1"
 	uplinkv1 "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1"
 )
 
@@ -64,6 +68,22 @@ type inboxImportVectors struct {
 		After   json.RawMessage `json:"after"`
 		Error   string          `json:"error"`
 	} `json:"revokes"`
+	EffectiveReaders []struct {
+		ID             string            `json:"id"`
+		MailboxID      string            `json:"mailbox_id"`
+		Rules          []json.RawMessage `json:"rules"`
+		DirectoryStale bool              `json:"directory_stale"`
+		Readers        []string          `json:"readers"`
+		Error          string            `json:"error"`
+	} `json:"effective_readers"`
+	Runs struct {
+		Callers map[string]inboxCaller `json:"callers"`
+		State   json.RawMessage        `json:"state"`
+		Cases   []struct {
+			ID    string      `json:"id"`
+			Steps []inboxStep `json:"steps"`
+		} `json:"cases"`
+	} `json:"runs"`
 	Deliveries []inboxBody `json:"deliveries"`
 }
 
@@ -81,6 +101,7 @@ func loadInboxImportVectors(t *testing.T) inboxImportVectors {
 		"messages": len(v.Messages), "refused_bodies": len(v.RefusedBodies), "absent_fields": len(v.AbsentFields),
 		"requests": len(v.Requests), "previews": len(v.Previews), "reader_pages": len(v.ReaderPages.PageLengths),
 		"bindings": len(v.Bindings), "sets": len(v.Sets), "revokes": len(v.Revokes), "deliveries": len(v.Deliveries),
+		"effective_readers": len(v.EffectiveReaders), "runs": len(v.Runs.Cases),
 	} {
 		if n == 0 {
 			t.Fatalf("no vectors in %s", name)
@@ -403,6 +424,39 @@ func TestInboxImportSets(t *testing.T) {
 	}
 }
 
+// TestInboxImportSetDigests checks that the previews of the sets have the same digest
+// exactly when all that it covers is the same.
+func TestInboxImportSetDigests(t *testing.T) {
+	covered, digests := map[string]string{}, map[string]string{}
+	for _, v := range loadInboxImportVectors(t).Sets {
+		p := readAccess[*uplinkv1.PreviewInboxImportResponse](t, v.Preview)
+		c := inboxCovered(p, p.EffectiveReaders, false, v.LastRevision)
+		if d, ok := digests[c]; ok && d != p.ConsentDigest {
+			t.Errorf("%s: another digest for the same consent", v.ID)
+		}
+		if other, ok := covered[p.ConsentDigest]; ok && other != c {
+			t.Errorf("%s: the same digest for another consent", v.ID)
+		}
+		digests[c], covered[p.ConsentDigest] = p.ConsentDigest, c
+	}
+}
+
+// inboxRevokeError is why a revoke of a binding is refused.
+func inboxRevokeError(before *uplinkv1.InboxImportBinding, r *uplinkv1.RevokeInboxImportRequest) string {
+	if code := inboxRequestError(r); code != "" {
+		return code
+	}
+	switch {
+	case before == nil:
+		return "not_found"
+	case r.ExpectedRevision != before.Revision:
+		return "revision_conflict"
+	case before.State != uplinkv1.InboxImportState_INBOX_IMPORT_STATE_ACTIVE:
+		return "state_conflict"
+	}
+	return ""
+}
+
 func TestInboxImportRevokes(t *testing.T) {
 	for _, v := range loadInboxImportVectors(t).Revokes {
 		t.Run(v.ID, func(t *testing.T) {
@@ -411,16 +465,7 @@ func TestInboxImportRevokes(t *testing.T) {
 				before = readAccess[*uplinkv1.InboxImportBinding](t, v.Before)
 			}
 			r := readAccess[*uplinkv1.RevokeInboxImportRequest](t, v.Request)
-			code := inboxRequestError(r)
-			switch {
-			case code != "":
-			case before == nil:
-				code = "not_found"
-			case r.ExpectedRevision != before.Revision:
-				code = "revision_conflict"
-			case before.State != uplinkv1.InboxImportState_INBOX_IMPORT_STATE_ACTIVE:
-				code = "state_conflict"
-			}
+			code := inboxRevokeError(before, r)
 			if code != v.Error {
 				t.Fatalf("error %q, want %q", code, v.Error)
 			}
@@ -428,6 +473,501 @@ func TestInboxImportRevokes(t *testing.T) {
 				after := inboxRevoke(before, uplinkv1.InboxImportRevocationReason_INBOX_IMPORT_REVOCATION_REASON_USER_REVOKED,
 					readAccess[*commonv1.ActorRef](t, v.Caller), inboxTime(t, v.Now))
 				uplinkEqual(t, "after", after, readAccess[*uplinkv1.InboxImportBinding](t, v.After))
+			}
+		})
+	}
+}
+
+// readers is the canonical set of who can read the mailbox, by the rules of the
+// policy.
+func (p *uplinkPolicy) readers() (readers []string, code string) {
+	if p.c.DirectoryStale {
+		return nil, "directory_unavailable"
+	}
+	var names []string
+	for _, e := range p.directory.Principals {
+		names = append(names, e.Kind+":"+e.Principal)
+	}
+	// Who has rights is in the rules too, also when the directory doesn't know them.
+	for _, g := range p.policy.Groups {
+		names = append(names, g.Members...)
+	}
+	for _, r := range p.policy.Rules {
+		names = append(names, r.Principals...)
+	}
+	for _, a := range slices.Concat(p.policy.BundleAssignments, p.bundles.Assignments) {
+		names = append(names, a.Principals...)
+	}
+	slices.Sort(names)
+	for _, name := range slices.Compact(names) {
+		can := false
+		switch inboxKind(name) {
+		case uplinkv1.InboxImportReaderKind_INBOX_IMPORT_READER_KIND_USER, uplinkv1.InboxImportReaderKind_INBOX_IMPORT_READER_KIND_AGENT:
+			q := *p
+			q.c.Caller.Kind, q.c.Caller.Principal, _ = strings.Cut(name, ":")
+			can = q.allowed("read")
+		case uplinkv1.InboxImportReaderKind_INBOX_IMPORT_READER_KIND_GROUP, uplinkv1.InboxImportReaderKind_INBOX_IMPORT_READER_KIND_TEAM,
+			uplinkv1.InboxImportReaderKind_INBOX_IMPORT_READER_KIND_EVERYONE:
+			can = p.givesRead(name)
+		}
+		if can {
+			readers = append(readers, name)
+		}
+	}
+	return readers, ""
+}
+
+// givesRead reports whether a group, a team or "*" lets its people read the mailbox.
+// None does for a sensitive one.
+func (p *uplinkPolicy) givesRead(name string) bool {
+	if p.mailbox.Sensitive {
+		return false
+	}
+	gives := func(principals []string, scope map[string]string, grants []*policyv1.Grant) bool {
+		return slices.Contains(principals, name) && p.inScope(scope) && slices.ContainsFunc(grants, func(g *policyv1.Grant) bool {
+			return p.inScope(g.Scope) && (g.Permission == "*" && len(g.Scope) == 0 || uplinkNames(g.Permission, uplinkRead, false))
+		})
+	}
+	for _, r := range p.policy.Rules {
+		if gives(r.Principals, nil, r.Grants) {
+			return true
+		}
+	}
+	for _, a := range slices.Concat(p.policy.BundleAssignments, p.bundles.Assignments) {
+		for _, b := range p.bundles.Bundles {
+			if b.Name == a.Bundle && gives(a.Principals, a.Scope, b.Grants) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func TestInboxImportEffectiveReaders(t *testing.T) {
+	for _, v := range loadInboxImportVectors(t).EffectiveReaders {
+		t.Run(v.ID, func(t *testing.T) {
+			p, mailboxes := loadUplinkPolicy(t)
+			p.c.DirectoryStale, p.mailbox = v.DirectoryStale, mailboxes[v.MailboxID]
+			for _, raw := range v.Rules {
+				p.policy.Rules = append(p.policy.Rules, readAccess[*policyv1.Rule](t, raw))
+			}
+			got, code := p.readers()
+			if code != v.Error || !slices.Equal(got, v.Readers) {
+				t.Errorf("readers %q, error %q", got, code)
+			}
+		})
+	}
+}
+
+type inboxCaller struct {
+	Actor    json.RawMessage `json:"actor"`
+	Provider bool            `json:"provider"`
+	Manages  []string        `json:"manages"`
+	Reads    []string        `json:"reads"`
+}
+
+type inboxStep struct {
+	Op               string   `json:"op"`
+	Caller           string   `json:"caller"`
+	MailboxID        string   `json:"mailbox_id"`
+	ImportMode       string   `json:"import_mode"`
+	PageSize         int      `json:"page_size"`
+	As               string   `json:"as"`
+	Of               string   `json:"of"`
+	Preview          string   `json:"preview"`
+	ExpectedRevision int64    `json:"expected_revision,string"`
+	Fetch            string   `json:"fetch"`
+	Folder           string   `json:"folder"`
+	Messages         []string `json:"messages"`
+
+	Error       string   `json:"error"`
+	Readers     []string `json:"readers"`
+	NextPage    bool     `json:"next_page"`
+	Revision    int64    `json:"revision,string"`
+	State       string   `json:"state"`
+	Reason      string   `json:"reason"`
+	MailboxName *string  `json:"mailbox_name"`
+	Imported    []string `json:"imported"`
+
+	// Only in a change.
+	Username           string              `json:"username"`
+	AccountFingerprint string              `json:"account_fingerprint"`
+	NewReaders         map[string][]string `json:"-"`
+	Sensitive          map[string]bool     `json:"sensitive"`
+	Mail               map[string][]string `json:"mail"`
+	DirectoryStale     *bool               `json:"directory_stale"`
+	ProviderDown       *bool               `json:"provider_down"`
+}
+
+// UnmarshalJSON exists because readers is a list in a preview, and a map of mailboxes
+// in a change.
+func (s *inboxStep) UnmarshalJSON(raw []byte) error {
+	type plain inboxStep
+	var change struct {
+		Op      string          `json:"op"`
+		Readers json.RawMessage `json:"readers"`
+	}
+	if err := json.Unmarshal(raw, &change); err != nil {
+		return err
+	}
+	if change.Op != "change" {
+		return json.Unmarshal(raw, (*plain)(s))
+	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(raw, &fields); err != nil {
+		return err
+	}
+	delete(fields, "readers")
+	rest, err := json.Marshal(fields)
+	if err != nil {
+		return err
+	}
+	if err := json.Unmarshal(rest, (*plain)(s)); err != nil || change.Readers == nil {
+		return err
+	}
+	return json.Unmarshal(change.Readers, &s.NewReaders)
+}
+
+// inboxCovered is all that the digest of a preview covers. The tests hash it or
+// compare it; how a server makes its digest is its own business.
+func inboxCovered(p *uplinkv1.PreviewInboxImportResponse, readers []*uplinkv1.InboxImportReader, sensitive bool, last int64) string {
+	names := []string{}
+	for _, r := range readers {
+		names = append(names, r.Principal)
+	}
+	raw, err := json.Marshal([]any{
+		p.ConnectionId, p.ConnectionRevision, p.Source.AccountFingerprint, p.Source.Protocol, p.Source.Folder,
+		p.MailboxId, p.MailboxRevision, p.MailboxClass, sensitive, p.ImportMode, p.PolicyRevision, p.BundlesVersion, names, last,
+	})
+	if err != nil {
+		panic(err)
+	}
+	return string(raw)
+}
+
+type inboxMailbox struct {
+	Name      string   `json:"name"`
+	Class     string   `json:"mailbox_class"`
+	Sensitive bool     `json:"sensitive"`
+	Revision  int64    `json:"revision,string"`
+	Readers   []string `json:"readers"`
+}
+
+// inboxToken is what a page token is bound to, and where the next page starts.
+type inboxToken struct {
+	caller, digest string
+	pageSize       int
+	offset         int
+}
+
+type inboxFetch struct {
+	bindingID string
+	source    *uplinkv1.InboxImportSource
+	messages  []string
+}
+
+// inboxServer is a reference server for one connection.
+type inboxServer struct {
+	t       *testing.T
+	callers map[string]inboxCaller
+
+	ConnectionID       string                   `json:"connection_id"`
+	ConnectionRevision int64                    `json:"connection_revision,string"`
+	RawSource          json.RawMessage          `json:"source"`
+	PolicyRevision     int64                    `json:"policy_revision,string"`
+	BundlesVersion     string                   `json:"bundles_version"`
+	Mailboxes          map[string]*inboxMailbox `json:"mailboxes"`
+	Mail               map[string][]string      `json:"mail"`
+
+	source         *uplinkv1.InboxImportSource
+	directoryStale bool
+	providerDown   bool
+
+	binding  *uplinkv1.InboxImportBinding // the last one
+	bindings int
+	seen     map[string]bool // the position of the binding, with its baseline
+	previews map[string]*uplinkv1.PreviewInboxImportResponse
+	tokens   map[string]*inboxToken
+	fetches  map[string]*inboxFetch
+}
+
+func (s *inboxServer) active() bool {
+	return s.binding.GetState() == uplinkv1.InboxImportState_INBOX_IMPORT_STATE_ACTIVE
+}
+
+// person checks who calls, before anything of the request.
+func (s *inboxServer) person(caller string) string {
+	c := s.callers[caller]
+	if readAccess[*commonv1.ActorRef](s.t, c.Actor).Kind != "user" || !c.Provider {
+		return "permission_denied"
+	}
+	return ""
+}
+
+func (s *inboxServer) mayImport(caller, mailbox string) string {
+	c := s.callers[caller]
+	switch {
+	case s.Mailboxes[mailbox] == nil:
+		return "not_found"
+	case slices.Contains(c.Manages, mailbox):
+		return ""
+	case slices.Contains(c.Reads, mailbox):
+		return "permission_denied"
+	}
+	return "not_found"
+}
+
+// preview is what a preview says now, with all readers.
+func (s *inboxServer) preview(caller, mailbox string, mode uplinkv1.InboxImportMode) (*uplinkv1.PreviewInboxImportResponse, string) {
+	if code := s.person(caller); code != "" {
+		return nil, code
+	}
+	if code := s.mayImport(caller, mailbox); code != "" {
+		return nil, code
+	}
+	if s.directoryStale {
+		return nil, "directory_unavailable"
+	}
+	m := s.Mailboxes[mailbox]
+	p := &uplinkv1.PreviewInboxImportResponse{
+		ConnectionId: s.ConnectionID, ConnectionRevision: s.ConnectionRevision, Source: proto.CloneOf(s.source),
+		MailboxId: mailbox, MailboxName: m.Name, MailboxRevision: m.Revision,
+		MailboxClass: uplinkv1.MailboxClass(uplinkv1.MailboxClass_value[m.Class]), ImportMode: mode,
+		PolicyRevision: s.PolicyRevision, BundlesVersion: s.BundlesVersion,
+		EffectiveReadersTotal: proto.Int32(int32(len(m.Readers))),
+		IncludesAgents:        proto.Bool(false), IncludesGroups: proto.Bool(false), IncludesEveryone: proto.Bool(false),
+		IncludesForwardsAliasesBcc: proto.Bool(true), VerifiesDomainOrSending: proto.Bool(false),
+	}
+	for _, name := range m.Readers {
+		kind := inboxKind(name)
+		p.EffectiveReaders = append(p.EffectiveReaders, &uplinkv1.InboxImportReader{Principal: name, Kind: kind})
+		if kind == uplinkv1.InboxImportReaderKind_INBOX_IMPORT_READER_KIND_GROUP || kind == uplinkv1.InboxImportReaderKind_INBOX_IMPORT_READER_KIND_TEAM {
+			p.IncludesGroups = proto.Bool(true)
+		}
+	}
+	if s.active() {
+		p.ExistingBinding = s.binding
+	}
+	covered := inboxCovered(p, p.EffectiveReaders, m.Sensitive, s.binding.GetRevision())
+	p.ConsentDigest = fmt.Sprintf("%x", sha256.Sum256([]byte(covered)))
+	if !inboxPreviewValid(p, p.EffectiveReaders) {
+		s.t.Errorf("not a valid preview: %v", p)
+	}
+	return p, ""
+}
+
+// page cuts the page at the offset out of a preview.
+func (s *inboxServer) page(caller string, p *uplinkv1.PreviewInboxImportResponse, size, offset int) (names []string, next *inboxToken) {
+	end := min(offset+size, len(p.EffectiveReaders))
+	for _, r := range p.EffectiveReaders[offset:end] {
+		names = append(names, r.Principal)
+	}
+	if end < len(p.EffectiveReaders) {
+		next = &inboxToken{caller, p.ConsentDigest, size, end}
+	}
+	return names, next
+}
+
+func (s *inboxServer) set(step inboxStep, now *timestamppb.Timestamp) string {
+	said := s.previews[step.Preview]
+	r := &uplinkv1.SetInboxImportRequest{
+		MailboxId: said.MailboxId, ImportMode: said.ImportMode,
+		ExpectedConnectionRevision: said.ConnectionRevision, ExpectedMailboxRevision: said.MailboxRevision,
+		ExpectedAccountFingerprint: said.Source.AccountFingerprint, ExpectedConsentDigest: said.ConsentDigest,
+		Confirm: true, AcknowledgesWholeInbox: true,
+	}
+	if said.ExistingBinding != nil {
+		r.ExpectedBindingRevision = proto.Int64(said.ExistingBinding.Revision)
+	}
+	p, code := s.preview(step.Caller, r.MailboxId, r.ImportMode)
+	if code != "" {
+		return code
+	}
+	by := readAccess[*commonv1.ActorRef](s.t, s.callers[step.Caller].Actor)
+	binding, _, code := inboxSet(p, uplinkv1.ProviderAdapterKind_PROVIDER_ADAPTER_KIND_IMAP_SMTP.String(), s.binding.GetRevision(), r,
+		fmt.Sprintf("imp_%d", s.bindings+1), by, now)
+	if code != "" {
+		return code
+	}
+	seen := map[string]bool{}
+	if r.ImportMode == uplinkv1.InboxImportMode_INBOX_IMPORT_MODE_NEW_ONLY {
+		if s.providerDown {
+			return "provider_unavailable"
+		}
+		for _, m := range s.Mail[s.source.Folder] {
+			seen[m] = true
+		}
+	}
+	if !inboxBindingValid(binding) {
+		s.t.Errorf("not a valid binding: %v", binding)
+	}
+	s.binding, s.seen = binding, seen
+	s.bindings++
+	return ""
+}
+
+// fits reports whether what a pull reads from is what the ACTIVE binding is for. If
+// not, it ends the binding.
+func (s *inboxServer) fits(now *timestamppb.Timestamp) bool {
+	if !s.active() {
+		return false
+	}
+	want := s.binding.Source
+	if s.source.AccountFingerprint == want.AccountFingerprint && s.source.Protocol == want.Protocol && s.source.Folder == want.Folder {
+		return true
+	}
+	s.binding = inboxRevoke(s.binding, uplinkv1.InboxImportRevocationReason_INBOX_IMPORT_REVOCATION_REASON_ACCOUNT_CHANGED, nil, now)
+	return false
+}
+
+func (s *inboxServer) change(step inboxStep) {
+	if step.Folder != "" {
+		s.source.Folder = step.Folder
+	}
+	if step.Username != "" {
+		s.source.Username, s.source.AccountFingerprint = step.Username, step.AccountFingerprint
+	}
+	for id, readers := range step.NewReaders {
+		s.Mailboxes[id].Readers = readers
+	}
+	for id, sensitive := range step.Sensitive {
+		s.Mailboxes[id].Sensitive = sensitive
+	}
+	maps.Copy(s.Mail, step.Mail)
+	if step.DirectoryStale != nil {
+		s.directoryStale = *step.DirectoryStale
+	}
+	if step.ProviderDown != nil {
+		s.providerDown = *step.ProviderDown
+	}
+}
+
+func (s *inboxServer) run(i int, step inboxStep, now *timestamppb.Timestamp) {
+	t := s.t
+	code := ""
+	switch step.Op {
+	case "preview":
+		mode := uplinkv1.InboxImportMode(uplinkv1.InboxImportMode_value[step.ImportMode])
+		p, refused := s.preview(step.Caller, step.MailboxID, mode)
+		if code = refused; code == "" {
+			names, next := s.page(step.Caller, p, step.PageSize, 0)
+			s.previews[step.As], s.tokens[step.As] = p, next
+			if !slices.Equal(names, step.Readers) || (next != nil) != step.NextPage {
+				t.Errorf("step %d: readers %q, next page %v", i, names, next != nil)
+			}
+		}
+	case "page":
+		said, token := s.previews[step.Of], s.tokens[step.Of]
+		if token == nil {
+			t.Fatalf("step %d: %s has no next page", i, step.Of)
+		}
+		p, refused := s.preview(step.Caller, said.MailboxId, said.ImportMode)
+		if code = refused; code == "" && (token.caller != step.Caller || token.digest != p.ConsentDigest) {
+			code = "invalid_request"
+		}
+		if code == "" {
+			names, next := s.page(step.Caller, p, token.pageSize, token.offset)
+			if !slices.Equal(names, step.Readers) || (next != nil) != step.NextPage {
+				t.Errorf("step %d: readers %q, next page %v", i, names, next != nil)
+			}
+		}
+	case "set":
+		if code = s.set(step, now); code == "" && s.binding.Revision != step.Revision {
+			t.Errorf("step %d: revision %d", i, s.binding.Revision)
+		}
+	case "revoke":
+		r := &uplinkv1.RevokeInboxImportRequest{ExpectedRevision: step.ExpectedRevision}
+		code = s.person(step.Caller)
+		if code == "" && s.binding != nil && !slices.Contains(s.callers[step.Caller].Manages, s.binding.MailboxId) {
+			code = "permission_denied"
+		}
+		if code == "" {
+			code = inboxRevokeError(s.binding, r)
+		}
+		if code == "" {
+			s.binding = inboxRevoke(s.binding, uplinkv1.InboxImportRevocationReason_INBOX_IMPORT_REVOCATION_REASON_USER_REVOKED,
+				readAccess[*commonv1.ActorRef](t, s.callers[step.Caller].Actor), now)
+			if s.binding.Revision != step.Revision {
+				t.Errorf("step %d: revision %d", i, s.binding.Revision)
+			}
+		}
+	case "get":
+		c := s.callers[step.Caller]
+		if !c.Provider {
+			code = "permission_denied"
+			break
+		}
+		if (s.binding != nil) != (step.Revision != 0) {
+			t.Fatalf("step %d: binding %v", i, s.binding)
+		}
+		if s.binding == nil {
+			break
+		}
+		name := ""
+		if slices.Contains(c.Manages, s.binding.MailboxId) || slices.Contains(c.Reads, s.binding.MailboxId) {
+			name = s.Mailboxes[s.binding.MailboxId].Name
+		}
+		reason := ""
+		if s.binding.RevocationReason != 0 {
+			reason = s.binding.RevocationReason.String()
+		}
+		if s.binding.Revision != step.Revision || s.binding.State.String() != step.State || reason != step.Reason ||
+			step.MailboxName != nil && *step.MailboxName != name {
+			t.Errorf("step %d: name %q, binding %v", i, name, s.binding)
+		}
+		if !inboxBindingValid(s.binding) {
+			t.Errorf("step %d: not a valid binding", i)
+		}
+	case "change":
+		s.change(step)
+	case "arrive":
+		s.Mail[step.Folder] = append(slices.Clone(s.Mail[step.Folder]), step.Messages...)
+	case "fetch":
+		f := &inboxFetch{}
+		if s.fits(now) {
+			f.bindingID, f.source = s.binding.Id, proto.CloneOf(s.source)
+			for _, m := range s.Mail[s.source.Folder] {
+				if !s.seen[m] {
+					f.messages = append(f.messages, m)
+				}
+			}
+		}
+		s.fetches[step.As] = f
+	case "store":
+		f, stored := s.fetches[step.Fetch], []string{}
+		if s.fits(now) && f.bindingID == s.binding.Id && proto.Equal(f.source, s.source) {
+			for _, m := range f.messages {
+				if !s.seen[m] {
+					s.seen[m] = true
+					stored = append(stored, m)
+				}
+			}
+		}
+		if !slices.Equal(stored, step.Imported) {
+			t.Errorf("step %d: imported %q, want %q", i, stored, step.Imported)
+		}
+	default:
+		t.Fatalf("step %d: unknown op %q", i, step.Op)
+	}
+	if code != step.Error {
+		t.Fatalf("step %d (%s): error %q, want %q", i, step.Op, code, step.Error)
+	}
+}
+
+func TestInboxImportRuns(t *testing.T) {
+	v := loadInboxImportVectors(t).Runs
+	for _, c := range v.Cases {
+		t.Run(c.ID, func(t *testing.T) {
+			s := &inboxServer{
+				t: t, callers: v.Callers, previews: map[string]*uplinkv1.PreviewInboxImportResponse{},
+				tokens: map[string]*inboxToken{}, fetches: map[string]*inboxFetch{},
+			}
+			if err := json.Unmarshal(v.State, s); err != nil {
+				t.Fatal(err)
+			}
+			s.source = readAccess[*uplinkv1.InboxImportSource](t, s.RawSource)
+			for i, step := range c.Steps {
+				s.run(i, step, &timestamppb.Timestamp{Seconds: int64(1000 + i)})
 			}
 		})
 	}

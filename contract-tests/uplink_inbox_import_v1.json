@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Contract vectors for the import of a whole IMAP or POP3 inbox in workfort.uplink.v1; the rules are in proto/workfort/uplink/v1/inbox_import.proto. All IDs, addresses, hashes and digests are synthetic. `messages` don't change on the wire. `refused_bodies` have a field or value that the request doesn't have: a strict reader refuses them. `absent_fields` must never be in these messages. `requests` are checked by themselves: `error` is the code of a refusal. `previews`, `bindings` and `deliveries` are `valid` when they keep the rules; `envelope_verified` is what a reader may conclude from a delivery. `reader_pages` is one preview with many readers. `sets` are PUT requests: `preview` is what a preview with the mailbox and mode of the request would say now, `last_revision` the revision of the connection's last binding (0: none), and `new_id` the ID of the next one. After it, `binding` is the ACTIVE one and `previous` the one that it replaced; `error` changes nothing. `revokes` go from `before` to `after`, or to an `error`.",
+  "description": "Contract vectors for the import of a whole IMAP or POP3 inbox in workfort.uplink.v1; the rules are in proto/workfort/uplink/v1/inbox_import.proto. All IDs, addresses, hashes and digests are synthetic. `messages` don't change on the wire. `refused_bodies` have a field or value that the request doesn't have: a strict reader refuses them. `absent_fields` must never be in these messages. `requests` are checked by themselves: `error` is the code of a refusal. `previews`, `bindings` and `deliveries` are `valid` when they keep the rules; `envelope_verified` is what a reader may conclude from a delivery. `reader_pages` is one preview with many readers. `sets` are PUT requests: `preview` is what a preview with the mailbox and mode of the request would say now, `last_revision` the revision of the connection's last binding (0: none), and `new_id` the ID of the next one. After it, `binding` is the ACTIVE one and `previous` the one that it replaced; `error` changes nothing. `revokes` go from `before` to `after`, or to an `error`. `effective_readers` are who can read a mailbox of `authorization` in uplink_v1.json, with `rules` added to its policy: the principals of the whole canonical set, or the `error` of a preview. In `sets` two previews have the same consent_digest exactly when everything that it covers is the same, `last_revision` too. `runs` go through the life of one connection, each from `state`; a reference server must make its own digests and tokens. `callers` say whether they have uplink:provider:manage, and which mailboxes they manage and can read. `preview` starts a preview and `page` asks for the page after its first; `readers` are the principals of that page and `next_page` says that there is another. `set` sends back all that a preview said, confirmed. `revision` is the binding's after a set or a revoke, and in a `get` without it there never was one. `change` changes the world outside: what the connection reads, the mail in its folders, who can read, or whether the directory and the provider can be reached. `arrive` is new mail in a folder. `fetch` reads what a poll would take, and `store` commits it: `imported` are the messages that are stored then. An `error` changes nothing.",
   "messages": [
     {
       "id": "none",
@@ -827,6 +827,182 @@
         "expected_revision": "-1"
       },
       "error": "invalid_request"
+    }
+  ],
+  "effective_readers": [
+    {
+      "id": "human",
+      "title": "People by a direct grant, a wildcard and a team, and the team itself. A grant to an agent does nothing",
+      "mailbox_id": "mbx_team",
+      "readers": [
+        "team:mixed",
+        "user:sub_ann",
+        "user:sub_ben",
+        "user:sub_dan",
+        "user:sub_eve",
+        "user:sub_hal",
+        "user:sub_ivy"
+      ]
+    },
+    {
+      "id": "everyone",
+      "title": "Also a group, everyone, and a person whom the directory does not know. Still no agent",
+      "mailbox_id": "mbx_team",
+      "rules": [
+        {
+          "id": "x1",
+          "principals": [
+            "*",
+            "group:books"
+          ],
+          "grants": [
+            {
+              "permission": "uplink:mailbox:read",
+              "scope": {
+                "mailbox": "mbx_team"
+              }
+            }
+          ]
+        },
+        {
+          "id": "x2",
+          "principals": [
+            "user:sub_new"
+          ],
+          "grants": [
+            {
+              "permission": "uplink:mailbox:read",
+              "scope": {
+                "mailbox": "mbx_team"
+              }
+            }
+          ]
+        }
+      ],
+      "readers": [
+        "*",
+        "group:books",
+        "team:mixed",
+        "user:same_id",
+        "user:sub_ann",
+        "user:sub_ben",
+        "user:sub_cat",
+        "user:sub_dan",
+        "user:sub_eve",
+        "user:sub_gil",
+        "user:sub_hal",
+        "user:sub_ivy",
+        "user:sub_jan",
+        "user:sub_new"
+      ]
+    },
+    {
+      "id": "group-only",
+      "title": "A person who can read only through a group",
+      "mailbox_id": "mbx_kit",
+      "rules": [
+        {
+          "id": "x1",
+          "principals": [
+            "group:books"
+          ],
+          "grants": [
+            {
+              "permission": "uplink:mailbox:read",
+              "scope": {
+                "mailbox": "mbx_kit"
+              }
+            }
+          ]
+        }
+      ],
+      "readers": [
+        "agent:agt_kit",
+        "group:books",
+        "team:mixed",
+        "user:sub_ben",
+        "user:sub_cat",
+        "user:sub_dan",
+        "user:sub_eve",
+        "user:sub_ivy"
+      ]
+    },
+    {
+      "id": "sensitive",
+      "title": "Only the direct read_sensitive counts: not the one of an agent, a group, everyone or a wildcard, and no ordinary read",
+      "mailbox_id": "mbx_books",
+      "readers": [
+        "user:sub_ann"
+      ]
+    },
+    {
+      "id": "sensitive-ordinary",
+      "title": "Ordinary read for everyone, a group, a team, a person and an agent adds nobody",
+      "mailbox_id": "mbx_books",
+      "rules": [
+        {
+          "id": "x1",
+          "principals": [
+            "*",
+            "group:books",
+            "team:mixed",
+            "user:sub_gil",
+            "agent:agt_dev"
+          ],
+          "grants": [
+            {
+              "permission": "uplink:mailbox:read",
+              "scope": {
+                "mailbox": "mbx_books"
+              }
+            }
+          ]
+        }
+      ],
+      "readers": [
+        "user:sub_ann"
+      ]
+    },
+    {
+      "id": "agent",
+      "title": "Of the agents only the one of the mailbox",
+      "mailbox_id": "mbx_dev",
+      "readers": [
+        "agent:agt_dev",
+        "team:mixed",
+        "user:sub_ann",
+        "user:sub_ben",
+        "user:sub_dan",
+        "user:sub_eve",
+        "user:sub_gil",
+        "user:sub_ivy",
+        "user:sub_jan"
+      ]
+    },
+    {
+      "id": "agent-disabled",
+      "title": "The agent of the mailbox is disabled",
+      "mailbox_id": "mbx_off",
+      "readers": [
+        "team:mixed",
+        "user:sub_ben",
+        "user:sub_dan",
+        "user:sub_eve"
+      ]
+    },
+    {
+      "id": "directory-stale",
+      "title": "Never the readers that are left without the directory",
+      "mailbox_id": "mbx_team",
+      "directory_stale": true,
+      "error": "directory_unavailable"
+    },
+    {
+      "id": "directory-stale-sensitive",
+      "title": "Also when the rules alone seem to say it",
+      "mailbox_id": "mbx_books",
+      "directory_stale": true,
+      "error": "directory_unavailable"
     }
   ],
   "previews": [
@@ -3016,7 +3192,7 @@
         "bundles_version": "bv_7",
         "includes_forwards_aliases_bcc": true,
         "verifies_domain_or_sending": false,
-        "consent_digest": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de"
+        "consent_digest": "48c8108b025c060a85e5baaf718d41ede0a45de6acbf3c1ec9249219d96a6391"
       },
       "last_revision": "0",
       "now": "2026-12-30T11:00:00Z",
@@ -3027,7 +3203,7 @@
         "expected_connection_revision": "3",
         "expected_mailbox_revision": "5",
         "expected_account_fingerprint": "3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c",
-        "expected_consent_digest": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
+        "expected_consent_digest": "48c8108b025c060a85e5baaf718d41ede0a45de6acbf3c1ec9249219d96a6391",
         "confirm": true,
         "acknowledges_whole_inbox": true
       },
@@ -3048,7 +3224,7 @@
           "account_fingerprint": "3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c"
         },
         "revision": "1",
-        "consent_digest": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
+        "consent_digest": "48c8108b025c060a85e5baaf718d41ede0a45de6acbf3c1ec9249219d96a6391",
         "policy_revision": "12",
         "bundles_version": "bv_7",
         "authorized_by": {
@@ -3063,7 +3239,7 @@
     },
     {
       "id": "after-revoked",
-      "title": "After a revocation: the revision goes on, so no old request fits",
+      "title": "The last import was revoked. A new preview has another digest than the one before it, so this request does too",
       "adapter_kind": "PROVIDER_ADAPTER_KIND_IMAP_SMTP",
       "caller": {
         "kind": "user",
@@ -3115,7 +3291,7 @@
         "bundles_version": "bv_7",
         "includes_forwards_aliases_bcc": true,
         "verifies_domain_or_sending": false,
-        "consent_digest": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de"
+        "consent_digest": "d37294315c4f9492a4df8a88b854251e3669b085dce4a8c021ac362c0e93e63c"
       },
       "last_revision": "2",
       "now": "2026-12-30T11:00:00Z",
@@ -3126,7 +3302,7 @@
         "expected_connection_revision": "3",
         "expected_mailbox_revision": "5",
         "expected_account_fingerprint": "3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c",
-        "expected_consent_digest": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
+        "expected_consent_digest": "d37294315c4f9492a4df8a88b854251e3669b085dce4a8c021ac362c0e93e63c",
         "confirm": true,
         "acknowledges_whole_inbox": true
       },
@@ -3147,7 +3323,7 @@
           "account_fingerprint": "3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c"
         },
         "revision": "3",
-        "consent_digest": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
+        "consent_digest": "d37294315c4f9492a4df8a88b854251e3669b085dce4a8c021ac362c0e93e63c",
         "policy_revision": "12",
         "bundles_version": "bv_7",
         "authorized_by": {
@@ -3159,6 +3335,77 @@
         "created_at": "2026-12-30T11:00:00Z",
         "updated_at": "2026-12-30T11:00:00Z"
       }
+    },
+    {
+      "id": "replay-after-revoked",
+      "title": "The request of `first`, sent again after the revocation. No binding is ACTIVE, as it expects, but its consent was for the time before",
+      "adapter_kind": "PROVIDER_ADAPTER_KIND_IMAP_SMTP",
+      "caller": {
+        "kind": "user",
+        "subject": "sub_ann",
+        "issuer": "https://id.example.com"
+      },
+      "preview": {
+        "connection_id": "con_in",
+        "connection_revision": "3",
+        "source": {
+          "protocol": "INBOX_IMPORT_PROTOCOL_IMAP",
+          "host": "imap.example.net",
+          "port": 993,
+          "username": "team@example.net",
+          "folder": "INBOX",
+          "account_fingerprint": "3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c"
+        },
+        "mailbox_id": "mbx_team",
+        "mailbox_name": "Team",
+        "mailbox_class": "MAILBOX_CLASS_HUMAN",
+        "mailbox_revision": "5",
+        "import_mode": "INBOX_IMPORT_MODE_NEW_ONLY",
+        "effective_readers": [
+          {
+            "principal": "group:office",
+            "kind": "INBOX_IMPORT_READER_KIND_GROUP"
+          },
+          {
+            "principal": "team:support",
+            "kind": "INBOX_IMPORT_READER_KIND_TEAM",
+            "display_name": "Support"
+          },
+          {
+            "principal": "user:sub_ann",
+            "kind": "INBOX_IMPORT_READER_KIND_USER",
+            "display_name": "Ann"
+          },
+          {
+            "principal": "user:sub_bob",
+            "kind": "INBOX_IMPORT_READER_KIND_USER",
+            "display_name": "Bob"
+          }
+        ],
+        "effective_readers_total": 4,
+        "includes_agents": false,
+        "includes_groups": true,
+        "includes_everyone": false,
+        "policy_revision": "12",
+        "bundles_version": "bv_7",
+        "includes_forwards_aliases_bcc": true,
+        "verifies_domain_or_sending": false,
+        "consent_digest": "d37294315c4f9492a4df8a88b854251e3669b085dce4a8c021ac362c0e93e63c"
+      },
+      "last_revision": "2",
+      "now": "2026-12-30T11:00:00Z",
+      "new_id": "imp_2",
+      "request": {
+        "mailbox_id": "mbx_team",
+        "import_mode": "INBOX_IMPORT_MODE_NEW_ONLY",
+        "expected_connection_revision": "3",
+        "expected_mailbox_revision": "5",
+        "expected_account_fingerprint": "3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c",
+        "expected_consent_digest": "48c8108b025c060a85e5baaf718d41ede0a45de6acbf3c1ec9249219d96a6391",
+        "confirm": true,
+        "acknowledges_whole_inbox": true
+      },
+      "error": "consent_conflict"
     },
     {
       "id": "replace",
@@ -3214,7 +3461,7 @@
         "bundles_version": "bv_7",
         "includes_forwards_aliases_bcc": true,
         "verifies_domain_or_sending": false,
-        "consent_digest": "beefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeef",
+        "consent_digest": "db8696136c4707acf7a4ea7e225839a78377e202c79e421dae572e7dcbb05a03",
         "existing_binding": {
           "id": "imp_1",
           "connection_id": "con_in",
@@ -3254,7 +3501,7 @@
         "expected_connection_revision": "3",
         "expected_mailbox_revision": "5",
         "expected_account_fingerprint": "3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c",
-        "expected_consent_digest": "beefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeef",
+        "expected_consent_digest": "db8696136c4707acf7a4ea7e225839a78377e202c79e421dae572e7dcbb05a03",
         "confirm": true,
         "acknowledges_whole_inbox": true,
         "expected_binding_revision": "1"
@@ -3276,7 +3523,7 @@
           "account_fingerprint": "3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c"
         },
         "revision": "3",
-        "consent_digest": "beefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeef",
+        "consent_digest": "db8696136c4707acf7a4ea7e225839a78377e202c79e421dae572e7dcbb05a03",
         "policy_revision": "12",
         "bundles_version": "bv_7",
         "authorized_by": {
@@ -3379,7 +3626,7 @@
         "bundles_version": "bv_7",
         "includes_forwards_aliases_bcc": true,
         "verifies_domain_or_sending": false,
-        "consent_digest": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de"
+        "consent_digest": "f97fa05e4319c86a11973357a4f03e7e56fc2598eaf6ac3545d19b675040461d"
       },
       "last_revision": "0",
       "now": "2026-12-30T11:00:00Z",
@@ -3390,7 +3637,7 @@
         "expected_connection_revision": "3",
         "expected_mailbox_revision": "5",
         "expected_account_fingerprint": "3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c",
-        "expected_consent_digest": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
+        "expected_consent_digest": "48c8108b025c060a85e5baaf718d41ede0a45de6acbf3c1ec9249219d96a6391",
         "confirm": true,
         "acknowledges_whole_inbox": true
       },
@@ -3450,7 +3697,7 @@
         "bundles_version": "bv_7",
         "includes_forwards_aliases_bcc": true,
         "verifies_domain_or_sending": false,
-        "consent_digest": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de"
+        "consent_digest": "ce839d4246b881997eae973c7912345a4b6eccb7e1a90ae3f92f826a856267f4"
       },
       "last_revision": "0",
       "now": "2026-12-30T11:00:00Z",
@@ -3461,7 +3708,7 @@
         "expected_connection_revision": "3",
         "expected_mailbox_revision": "5",
         "expected_account_fingerprint": "3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c",
-        "expected_consent_digest": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
+        "expected_consent_digest": "48c8108b025c060a85e5baaf718d41ede0a45de6acbf3c1ec9249219d96a6391",
         "confirm": true,
         "acknowledges_whole_inbox": true
       },
@@ -3521,7 +3768,7 @@
         "bundles_version": "bv_7",
         "includes_forwards_aliases_bcc": true,
         "verifies_domain_or_sending": false,
-        "consent_digest": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
+        "consent_digest": "48a78d3e6f60259bd3ef8a4de92a729de72ff564549cde88b1ca8bd32c69477c",
         "existing_binding": {
           "id": "imp_1",
           "connection_id": "con_in",
@@ -3561,7 +3808,7 @@
         "expected_connection_revision": "3",
         "expected_mailbox_revision": "5",
         "expected_account_fingerprint": "3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c",
-        "expected_consent_digest": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
+        "expected_consent_digest": "48c8108b025c060a85e5baaf718d41ede0a45de6acbf3c1ec9249219d96a6391",
         "confirm": true,
         "acknowledges_whole_inbox": true
       },
@@ -3621,7 +3868,7 @@
         "bundles_version": "bv_7",
         "includes_forwards_aliases_bcc": true,
         "verifies_domain_or_sending": false,
-        "consent_digest": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
+        "consent_digest": "330a5ac7ae127d1af513f35b19bd5ce9a3e03600f23fe62afe51ea8009f2ec1f",
         "existing_binding": {
           "id": "imp_3",
           "connection_id": "con_in",
@@ -3661,7 +3908,7 @@
         "expected_connection_revision": "3",
         "expected_mailbox_revision": "5",
         "expected_account_fingerprint": "3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c",
-        "expected_consent_digest": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
+        "expected_consent_digest": "48a78d3e6f60259bd3ef8a4de92a729de72ff564549cde88b1ca8bd32c69477c",
         "confirm": true,
         "acknowledges_whole_inbox": true,
         "expected_binding_revision": "1"
@@ -3722,7 +3969,7 @@
         "bundles_version": "bv_7",
         "includes_forwards_aliases_bcc": true,
         "verifies_domain_or_sending": false,
-        "consent_digest": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de"
+        "consent_digest": "d37294315c4f9492a4df8a88b854251e3669b085dce4a8c021ac362c0e93e63c"
       },
       "last_revision": "2",
       "now": "2026-12-30T11:00:00Z",
@@ -3733,7 +3980,7 @@
         "expected_connection_revision": "3",
         "expected_mailbox_revision": "5",
         "expected_account_fingerprint": "3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c",
-        "expected_consent_digest": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
+        "expected_consent_digest": "48a78d3e6f60259bd3ef8a4de92a729de72ff564549cde88b1ca8bd32c69477c",
         "confirm": true,
         "acknowledges_whole_inbox": true,
         "expected_binding_revision": "1"
@@ -3794,7 +4041,7 @@
         "bundles_version": "bv_7",
         "includes_forwards_aliases_bcc": true,
         "verifies_domain_or_sending": false,
-        "consent_digest": "beefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeef"
+        "consent_digest": "360d9ba17144c9c4e421e4da97361150622235acd0e36726669c65666b57d0c8"
       },
       "last_revision": "0",
       "now": "2026-12-30T11:00:00Z",
@@ -3805,7 +4052,78 @@
         "expected_connection_revision": "3",
         "expected_mailbox_revision": "5",
         "expected_account_fingerprint": "3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c",
-        "expected_consent_digest": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
+        "expected_consent_digest": "48c8108b025c060a85e5baaf718d41ede0a45de6acbf3c1ec9249219d96a6391",
+        "confirm": true,
+        "acknowledges_whole_inbox": true
+      },
+      "error": "consent_conflict"
+    },
+    {
+      "id": "folder-changed",
+      "title": "Another folder of the same account: the fingerprint is the same, and the digest is not",
+      "adapter_kind": "PROVIDER_ADAPTER_KIND_IMAP_SMTP",
+      "caller": {
+        "kind": "user",
+        "subject": "sub_ann",
+        "issuer": "https://id.example.com"
+      },
+      "preview": {
+        "connection_id": "con_in",
+        "connection_revision": "3",
+        "source": {
+          "protocol": "INBOX_IMPORT_PROTOCOL_IMAP",
+          "host": "imap.example.net",
+          "port": 993,
+          "username": "team@example.net",
+          "folder": "Archive",
+          "account_fingerprint": "3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c"
+        },
+        "mailbox_id": "mbx_team",
+        "mailbox_name": "Team",
+        "mailbox_class": "MAILBOX_CLASS_HUMAN",
+        "mailbox_revision": "5",
+        "import_mode": "INBOX_IMPORT_MODE_NEW_ONLY",
+        "effective_readers": [
+          {
+            "principal": "group:office",
+            "kind": "INBOX_IMPORT_READER_KIND_GROUP"
+          },
+          {
+            "principal": "team:support",
+            "kind": "INBOX_IMPORT_READER_KIND_TEAM",
+            "display_name": "Support"
+          },
+          {
+            "principal": "user:sub_ann",
+            "kind": "INBOX_IMPORT_READER_KIND_USER",
+            "display_name": "Ann"
+          },
+          {
+            "principal": "user:sub_bob",
+            "kind": "INBOX_IMPORT_READER_KIND_USER",
+            "display_name": "Bob"
+          }
+        ],
+        "effective_readers_total": 4,
+        "includes_agents": false,
+        "includes_groups": true,
+        "includes_everyone": false,
+        "policy_revision": "12",
+        "bundles_version": "bv_7",
+        "includes_forwards_aliases_bcc": true,
+        "verifies_domain_or_sending": false,
+        "consent_digest": "6fa16d5c6eecfc43a25da05a42d5bc2521f3b49755708b0785012756c5dbd250"
+      },
+      "last_revision": "0",
+      "now": "2026-12-30T11:00:00Z",
+      "new_id": "imp_2",
+      "request": {
+        "mailbox_id": "mbx_team",
+        "import_mode": "INBOX_IMPORT_MODE_NEW_ONLY",
+        "expected_connection_revision": "3",
+        "expected_mailbox_revision": "5",
+        "expected_account_fingerprint": "3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c",
+        "expected_consent_digest": "48c8108b025c060a85e5baaf718d41ede0a45de6acbf3c1ec9249219d96a6391",
         "confirm": true,
         "acknowledges_whole_inbox": true
       },
@@ -3865,7 +4183,7 @@
         "bundles_version": "bv_7",
         "includes_forwards_aliases_bcc": true,
         "verifies_domain_or_sending": false,
-        "consent_digest": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de"
+        "consent_digest": "48c8108b025c060a85e5baaf718d41ede0a45de6acbf3c1ec9249219d96a6391"
       },
       "last_revision": "0",
       "now": "2026-12-30T11:00:00Z",
@@ -3876,7 +4194,7 @@
         "expected_connection_revision": "3",
         "expected_mailbox_revision": "5",
         "expected_account_fingerprint": "9ab09ab09ab09ab09ab09ab09ab09ab09ab09ab09ab09ab09ab09ab09ab09ab0",
-        "expected_consent_digest": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
+        "expected_consent_digest": "48c8108b025c060a85e5baaf718d41ede0a45de6acbf3c1ec9249219d96a6391",
         "confirm": true,
         "acknowledges_whole_inbox": true
       },
@@ -3941,7 +4259,7 @@
         "bundles_version": "bv_7",
         "includes_forwards_aliases_bcc": true,
         "verifies_domain_or_sending": false,
-        "consent_digest": "beefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeef"
+        "consent_digest": "c78fe57009a4a5d6283dc6864da1a96610654b5dd7327119334d87cb88bb9617"
       },
       "last_revision": "0",
       "now": "2026-12-30T11:00:00Z",
@@ -3952,7 +4270,7 @@
         "expected_connection_revision": "3",
         "expected_mailbox_revision": "5",
         "expected_account_fingerprint": "3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c",
-        "expected_consent_digest": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
+        "expected_consent_digest": "48c8108b025c060a85e5baaf718d41ede0a45de6acbf3c1ec9249219d96a6391",
         "confirm": true,
         "acknowledges_whole_inbox": true
       },
@@ -4012,7 +4330,7 @@
         "bundles_version": "bv_7",
         "includes_forwards_aliases_bcc": true,
         "verifies_domain_or_sending": false,
-        "consent_digest": "beefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeef"
+        "consent_digest": "fb1ac0733ab1a390f4fab5cbcd4b0cac7f425c373256c549802a74778005fcd9"
       },
       "last_revision": "0",
       "now": "2026-12-30T11:00:00Z",
@@ -4023,7 +4341,7 @@
         "expected_connection_revision": "3",
         "expected_mailbox_revision": "5",
         "expected_account_fingerprint": "3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c",
-        "expected_consent_digest": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
+        "expected_consent_digest": "48c8108b025c060a85e5baaf718d41ede0a45de6acbf3c1ec9249219d96a6391",
         "confirm": true,
         "acknowledges_whole_inbox": true
       },
@@ -4083,7 +4401,7 @@
         "bundles_version": "bv_8",
         "includes_forwards_aliases_bcc": true,
         "verifies_domain_or_sending": false,
-        "consent_digest": "beefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeef"
+        "consent_digest": "9b0947dab29efd67e6906e302bc1f97b395490c0e1b5451ce93420d11d11ce93"
       },
       "last_revision": "0",
       "now": "2026-12-30T11:00:00Z",
@@ -4094,7 +4412,7 @@
         "expected_connection_revision": "3",
         "expected_mailbox_revision": "5",
         "expected_account_fingerprint": "3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c",
-        "expected_consent_digest": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
+        "expected_consent_digest": "48c8108b025c060a85e5baaf718d41ede0a45de6acbf3c1ec9249219d96a6391",
         "confirm": true,
         "acknowledges_whole_inbox": true
       },
@@ -4154,7 +4472,7 @@
         "bundles_version": "bv_7",
         "includes_forwards_aliases_bcc": true,
         "verifies_domain_or_sending": false,
-        "consent_digest": "beefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeef"
+        "consent_digest": "44492d30dbe92c9c3c76029b71c8c4976a54546b106dd2923990b720c4f8ecb6"
       },
       "last_revision": "0",
       "now": "2026-12-30T11:00:00Z",
@@ -4165,7 +4483,7 @@
         "expected_connection_revision": "3",
         "expected_mailbox_revision": "5",
         "expected_account_fingerprint": "3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c",
-        "expected_consent_digest": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
+        "expected_consent_digest": "48c8108b025c060a85e5baaf718d41ede0a45de6acbf3c1ec9249219d96a6391",
         "confirm": true,
         "acknowledges_whole_inbox": true
       },
@@ -4225,7 +4543,7 @@
         "bundles_version": "bv_7",
         "includes_forwards_aliases_bcc": true,
         "verifies_domain_or_sending": false,
-        "consent_digest": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de"
+        "consent_digest": "f97fa05e4319c86a11973357a4f03e7e56fc2598eaf6ac3545d19b675040461d"
       },
       "last_revision": "0",
       "now": "2026-12-30T11:00:00Z",
@@ -4236,7 +4554,7 @@
         "expected_connection_revision": "3",
         "expected_mailbox_revision": "5",
         "expected_account_fingerprint": "3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c",
-        "expected_consent_digest": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
+        "expected_consent_digest": "f97fa05e4319c86a11973357a4f03e7e56fc2598eaf6ac3545d19b675040461d",
         "confirm": false,
         "acknowledges_whole_inbox": true
       },
@@ -4296,7 +4614,7 @@
         "bundles_version": "bv_7",
         "includes_forwards_aliases_bcc": true,
         "verifies_domain_or_sending": false,
-        "consent_digest": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de"
+        "consent_digest": "48c8108b025c060a85e5baaf718d41ede0a45de6acbf3c1ec9249219d96a6391"
       },
       "last_revision": "0",
       "now": "2026-12-30T11:00:00Z",
@@ -4307,7 +4625,7 @@
         "expected_connection_revision": "3",
         "expected_mailbox_revision": "5",
         "expected_account_fingerprint": "3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c",
-        "expected_consent_digest": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de",
+        "expected_consent_digest": "48c8108b025c060a85e5baaf718d41ede0a45de6acbf3c1ec9249219d96a6391",
         "confirm": true,
         "acknowledges_whole_inbox": true
       },
@@ -4542,6 +4860,1715 @@
       "error": "invalid_request"
     }
   ],
+  "runs": {
+    "callers": {
+      "ann": {
+        "actor": {
+          "kind": "user",
+          "subject": "sub_ann",
+          "issuer": "https://id.example.com"
+        },
+        "provider": true,
+        "manages": [
+          "mbx_team",
+          "mbx_books"
+        ],
+        "reads": [
+          "mbx_team"
+        ]
+      },
+      "bob": {
+        "actor": {
+          "kind": "user",
+          "subject": "sub_bob",
+          "issuer": "https://id.example.com"
+        },
+        "provider": true,
+        "manages": [
+          "mbx_team",
+          "mbx_books"
+        ],
+        "reads": []
+      },
+      "no_provider": {
+        "actor": {
+          "kind": "user",
+          "subject": "sub_cat",
+          "issuer": "https://id.example.com"
+        },
+        "provider": false,
+        "manages": [
+          "mbx_team",
+          "mbx_books"
+        ],
+        "reads": [
+          "mbx_team"
+        ]
+      },
+      "reader": {
+        "actor": {
+          "kind": "user",
+          "subject": "sub_dan",
+          "issuer": "https://id.example.com"
+        },
+        "provider": true,
+        "manages": [
+          "mbx_books"
+        ],
+        "reads": [
+          "mbx_team"
+        ]
+      },
+      "blind": {
+        "actor": {
+          "kind": "user",
+          "subject": "sub_eve",
+          "issuer": "https://id.example.com"
+        },
+        "provider": true,
+        "manages": [
+          "mbx_books"
+        ],
+        "reads": []
+      },
+      "agent": {
+        "actor": {
+          "kind": "agent",
+          "id": "agt_dev"
+        },
+        "provider": true,
+        "manages": [
+          "mbx_team",
+          "mbx_books"
+        ],
+        "reads": [
+          "mbx_team"
+        ]
+      },
+      "service": {
+        "actor": {
+          "kind": "service",
+          "id": "svc_mail"
+        },
+        "provider": true,
+        "manages": [
+          "mbx_team",
+          "mbx_books"
+        ],
+        "reads": [
+          "mbx_team"
+        ]
+      }
+    },
+    "state": {
+      "connection_id": "con_in",
+      "connection_revision": "3",
+      "source": {
+        "protocol": "INBOX_IMPORT_PROTOCOL_IMAP",
+        "host": "imap.example.net",
+        "port": 993,
+        "username": "team@example.net",
+        "folder": "INBOX",
+        "account_fingerprint": "3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c3f1c"
+      },
+      "policy_revision": "12",
+      "bundles_version": "bv_7",
+      "mailboxes": {
+        "mbx_team": {
+          "name": "Team",
+          "mailbox_class": "MAILBOX_CLASS_HUMAN",
+          "revision": "5",
+          "readers": [
+            "team:support",
+            "user:sub_ann",
+            "user:sub_bob"
+          ]
+        },
+        "mbx_books": {
+          "name": "Accounting",
+          "mailbox_class": "MAILBOX_CLASS_HUMAN",
+          "sensitive": true,
+          "revision": "2",
+          "readers": [
+            "user:sub_ann"
+          ]
+        }
+      },
+      "mail": {
+        "INBOX": [
+          "old_1",
+          "old_2"
+        ],
+        "Archive": [
+          "arc_1"
+        ]
+      }
+    },
+    "cases": [
+      {
+        "id": "replay-after-revoke",
+        "title": "A consent works once. The same PUT after the revocation is refused, and a new preview works",
+        "steps": [
+          {
+            "op": "preview",
+            "caller": "ann",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_NEW_ONLY",
+            "page_size": 2,
+            "as": "p1",
+            "readers": [
+              "team:support",
+              "user:sub_ann"
+            ],
+            "next_page": true
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p1",
+            "revision": "1"
+          },
+          {
+            "op": "revoke",
+            "caller": "ann",
+            "expected_revision": "1",
+            "revision": "2"
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p1",
+            "error": "consent_conflict"
+          },
+          {
+            "op": "get",
+            "caller": "ann",
+            "revision": "2",
+            "state": "INBOX_IMPORT_STATE_REVOKED",
+            "reason": "INBOX_IMPORT_REVOCATION_REASON_USER_REVOKED"
+          },
+          {
+            "op": "arrive",
+            "folder": "INBOX",
+            "messages": [
+              "new_1"
+            ]
+          },
+          {
+            "op": "fetch",
+            "as": "f1"
+          },
+          {
+            "op": "store",
+            "fetch": "f1",
+            "imported": []
+          },
+          {
+            "op": "page",
+            "caller": "ann",
+            "of": "p1",
+            "error": "invalid_request"
+          },
+          {
+            "op": "preview",
+            "caller": "ann",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_NEW_ONLY",
+            "page_size": 2,
+            "as": "p2",
+            "readers": [
+              "team:support",
+              "user:sub_ann"
+            ],
+            "next_page": true
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p1",
+            "error": "consent_conflict"
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p2",
+            "revision": "3"
+          },
+          {
+            "op": "get",
+            "caller": "ann",
+            "revision": "3",
+            "state": "INBOX_IMPORT_STATE_ACTIVE"
+          },
+          {
+            "op": "revoke",
+            "caller": "ann",
+            "expected_revision": "3",
+            "revision": "4"
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p2",
+            "error": "consent_conflict"
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p1",
+            "error": "consent_conflict"
+          },
+          {
+            "op": "get",
+            "caller": "ann",
+            "revision": "4",
+            "state": "INBOX_IMPORT_STATE_REVOKED",
+            "reason": "INBOX_IMPORT_REVOCATION_REASON_USER_REVOKED"
+          }
+        ]
+      },
+      {
+        "id": "replay-while-active",
+        "title": "The same PUT again, while its own binding is ACTIVE",
+        "steps": [
+          {
+            "op": "preview",
+            "caller": "ann",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_NEW_ONLY",
+            "page_size": 2,
+            "as": "p1",
+            "readers": [
+              "team:support",
+              "user:sub_ann"
+            ],
+            "next_page": true
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p1",
+            "revision": "1"
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p1",
+            "error": "revision_conflict"
+          },
+          {
+            "op": "get",
+            "caller": "ann",
+            "revision": "1",
+            "state": "INBOX_IMPORT_STATE_ACTIVE"
+          }
+        ]
+      },
+      {
+        "id": "replay-second-preview",
+        "title": "Two previews of the same state have the same consent. When one was used the other is used too",
+        "steps": [
+          {
+            "op": "preview",
+            "caller": "ann",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_NEW_ONLY",
+            "page_size": 2,
+            "as": "p1",
+            "readers": [
+              "team:support",
+              "user:sub_ann"
+            ],
+            "next_page": true
+          },
+          {
+            "op": "preview",
+            "caller": "bob",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_NEW_ONLY",
+            "page_size": 2,
+            "as": "p2",
+            "readers": [
+              "team:support",
+              "user:sub_ann"
+            ],
+            "next_page": true
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p1",
+            "revision": "1"
+          },
+          {
+            "op": "revoke",
+            "caller": "bob",
+            "expected_revision": "1",
+            "revision": "2"
+          },
+          {
+            "op": "set",
+            "caller": "bob",
+            "preview": "p2",
+            "error": "consent_conflict"
+          }
+        ]
+      },
+      {
+        "id": "pages",
+        "title": "A page token is for one caller and one state. A set, a replacement and a revocation end it",
+        "steps": [
+          {
+            "op": "preview",
+            "caller": "ann",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_NEW_ONLY",
+            "page_size": 2,
+            "as": "p1",
+            "readers": [
+              "team:support",
+              "user:sub_ann"
+            ],
+            "next_page": true
+          },
+          {
+            "op": "page",
+            "caller": "ann",
+            "of": "p1",
+            "readers": [
+              "user:sub_bob"
+            ]
+          },
+          {
+            "op": "page",
+            "caller": "bob",
+            "of": "p1",
+            "error": "invalid_request"
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p1",
+            "revision": "1"
+          },
+          {
+            "op": "page",
+            "caller": "ann",
+            "of": "p1",
+            "error": "invalid_request"
+          },
+          {
+            "op": "preview",
+            "caller": "ann",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_INCLUDE_EXISTING",
+            "page_size": 2,
+            "as": "p2",
+            "readers": [
+              "team:support",
+              "user:sub_ann"
+            ],
+            "next_page": true
+          },
+          {
+            "op": "page",
+            "caller": "ann",
+            "of": "p2",
+            "readers": [
+              "user:sub_bob"
+            ]
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p2",
+            "revision": "3"
+          },
+          {
+            "op": "page",
+            "caller": "ann",
+            "of": "p2",
+            "error": "invalid_request"
+          },
+          {
+            "op": "preview",
+            "caller": "ann",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_NEW_ONLY",
+            "page_size": 2,
+            "as": "p3",
+            "readers": [
+              "team:support",
+              "user:sub_ann"
+            ],
+            "next_page": true
+          },
+          {
+            "op": "page",
+            "caller": "ann",
+            "of": "p3",
+            "readers": [
+              "user:sub_bob"
+            ]
+          },
+          {
+            "op": "revoke",
+            "caller": "ann",
+            "expected_revision": "3",
+            "revision": "4"
+          },
+          {
+            "op": "page",
+            "caller": "ann",
+            "of": "p3",
+            "error": "invalid_request"
+          },
+          {
+            "op": "preview",
+            "caller": "ann",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_NEW_ONLY",
+            "page_size": 2,
+            "as": "p4",
+            "readers": [
+              "team:support",
+              "user:sub_ann"
+            ],
+            "next_page": true
+          },
+          {
+            "op": "page",
+            "caller": "ann",
+            "of": "p4",
+            "readers": [
+              "user:sub_bob"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "denied",
+        "title": "Preview, set and revoke are for people who manage the connection and the mailbox. GET hides the name from those who cannot see the mailbox",
+        "steps": [
+          {
+            "op": "preview",
+            "caller": "ann",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_NEW_ONLY",
+            "page_size": 2,
+            "as": "p1",
+            "readers": [
+              "team:support",
+              "user:sub_ann"
+            ],
+            "next_page": true
+          },
+          {
+            "op": "preview",
+            "caller": "agent",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_NEW_ONLY",
+            "page_size": 2,
+            "as": "x_agent",
+            "error": "permission_denied"
+          },
+          {
+            "op": "set",
+            "caller": "agent",
+            "preview": "p1",
+            "error": "permission_denied"
+          },
+          {
+            "op": "preview",
+            "caller": "service",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_NEW_ONLY",
+            "page_size": 2,
+            "as": "x_service",
+            "error": "permission_denied"
+          },
+          {
+            "op": "set",
+            "caller": "service",
+            "preview": "p1",
+            "error": "permission_denied"
+          },
+          {
+            "op": "preview",
+            "caller": "no_provider",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_NEW_ONLY",
+            "page_size": 2,
+            "as": "x_no_provider",
+            "error": "permission_denied"
+          },
+          {
+            "op": "set",
+            "caller": "no_provider",
+            "preview": "p1",
+            "error": "permission_denied"
+          },
+          {
+            "op": "preview",
+            "caller": "reader",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_NEW_ONLY",
+            "page_size": 2,
+            "as": "x_reader",
+            "error": "permission_denied"
+          },
+          {
+            "op": "set",
+            "caller": "reader",
+            "preview": "p1",
+            "error": "permission_denied"
+          },
+          {
+            "op": "preview",
+            "caller": "blind",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_NEW_ONLY",
+            "page_size": 2,
+            "as": "x_blind",
+            "error": "not_found"
+          },
+          {
+            "op": "set",
+            "caller": "blind",
+            "preview": "p1",
+            "error": "not_found"
+          },
+          {
+            "op": "get",
+            "caller": "ann"
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p1",
+            "revision": "1"
+          },
+          {
+            "op": "revoke",
+            "caller": "agent",
+            "expected_revision": "1",
+            "error": "permission_denied"
+          },
+          {
+            "op": "revoke",
+            "caller": "service",
+            "expected_revision": "1",
+            "error": "permission_denied"
+          },
+          {
+            "op": "revoke",
+            "caller": "no_provider",
+            "expected_revision": "1",
+            "error": "permission_denied"
+          },
+          {
+            "op": "revoke",
+            "caller": "reader",
+            "expected_revision": "1",
+            "error": "permission_denied"
+          },
+          {
+            "op": "revoke",
+            "caller": "blind",
+            "expected_revision": "1",
+            "error": "permission_denied"
+          },
+          {
+            "op": "get",
+            "caller": "ann",
+            "revision": "1",
+            "mailbox_name": "Team",
+            "state": "INBOX_IMPORT_STATE_ACTIVE"
+          },
+          {
+            "op": "get",
+            "caller": "bob",
+            "revision": "1",
+            "mailbox_name": "Team",
+            "state": "INBOX_IMPORT_STATE_ACTIVE"
+          },
+          {
+            "op": "get",
+            "caller": "reader",
+            "revision": "1",
+            "mailbox_name": "Team",
+            "state": "INBOX_IMPORT_STATE_ACTIVE"
+          },
+          {
+            "op": "get",
+            "caller": "blind",
+            "revision": "1",
+            "mailbox_name": "",
+            "state": "INBOX_IMPORT_STATE_ACTIVE"
+          },
+          {
+            "op": "get",
+            "caller": "no_provider",
+            "error": "permission_denied"
+          },
+          {
+            "op": "revoke",
+            "caller": "bob",
+            "expected_revision": "1",
+            "revision": "2"
+          }
+        ]
+      },
+      {
+        "id": "sensitive",
+        "title": "Mailbox.sensitive is part of the consent",
+        "steps": [
+          {
+            "op": "preview",
+            "caller": "ann",
+            "mailbox_id": "mbx_books",
+            "import_mode": "INBOX_IMPORT_MODE_NEW_ONLY",
+            "page_size": 2,
+            "as": "p1",
+            "readers": [
+              "user:sub_ann"
+            ]
+          },
+          {
+            "op": "change",
+            "sensitive": {
+              "mbx_books": false
+            }
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p1",
+            "error": "consent_conflict"
+          },
+          {
+            "op": "change",
+            "sensitive": {
+              "mbx_books": true
+            }
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p1",
+            "revision": "1"
+          }
+        ]
+      },
+      {
+        "id": "readers",
+        "title": "Set checks every reader again, also one of a later page. Who gets access later is not asked about, and can read what was imported",
+        "steps": [
+          {
+            "op": "preview",
+            "caller": "ann",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_NEW_ONLY",
+            "page_size": 2,
+            "as": "p1",
+            "readers": [
+              "team:support",
+              "user:sub_ann"
+            ],
+            "next_page": true
+          },
+          {
+            "op": "change",
+            "readers": {
+              "mbx_team": [
+                "team:support",
+                "user:sub_ann",
+                "user:sub_eve"
+              ]
+            }
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p1",
+            "error": "consent_conflict"
+          },
+          {
+            "op": "page",
+            "caller": "ann",
+            "of": "p1",
+            "error": "invalid_request"
+          },
+          {
+            "op": "preview",
+            "caller": "ann",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_NEW_ONLY",
+            "page_size": 2,
+            "as": "p2",
+            "readers": [
+              "team:support",
+              "user:sub_ann"
+            ],
+            "next_page": true
+          },
+          {
+            "op": "page",
+            "caller": "ann",
+            "of": "p2",
+            "readers": [
+              "user:sub_eve"
+            ]
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p2",
+            "revision": "1"
+          },
+          {
+            "op": "change",
+            "readers": {
+              "mbx_team": [
+                "team:support",
+                "user:sub_ann",
+                "user:sub_eve",
+                "user:sub_hal"
+              ]
+            }
+          },
+          {
+            "op": "arrive",
+            "folder": "INBOX",
+            "messages": [
+              "new_1"
+            ]
+          },
+          {
+            "op": "fetch",
+            "as": "f1"
+          },
+          {
+            "op": "store",
+            "fetch": "f1",
+            "imported": [
+              "new_1"
+            ]
+          },
+          {
+            "op": "get",
+            "caller": "ann",
+            "revision": "1",
+            "state": "INBOX_IMPORT_STATE_ACTIVE"
+          }
+        ]
+      },
+      {
+        "id": "directory",
+        "title": "Without the complete directory there is no preview, no further page and no set",
+        "steps": [
+          {
+            "op": "preview",
+            "caller": "ann",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_NEW_ONLY",
+            "page_size": 2,
+            "as": "p1",
+            "readers": [
+              "team:support",
+              "user:sub_ann"
+            ],
+            "next_page": true
+          },
+          {
+            "op": "change",
+            "directory_stale": true
+          },
+          {
+            "op": "preview",
+            "caller": "ann",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_NEW_ONLY",
+            "page_size": 2,
+            "as": "p2",
+            "error": "directory_unavailable"
+          },
+          {
+            "op": "page",
+            "caller": "ann",
+            "of": "p1",
+            "error": "directory_unavailable"
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p1",
+            "error": "directory_unavailable"
+          },
+          {
+            "op": "get",
+            "caller": "ann"
+          },
+          {
+            "op": "change",
+            "directory_stale": false
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p1",
+            "revision": "1"
+          }
+        ]
+      },
+      {
+        "id": "folder-before-set",
+        "title": "Another folder of the same account between preview and set",
+        "steps": [
+          {
+            "op": "preview",
+            "caller": "ann",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_NEW_ONLY",
+            "page_size": 2,
+            "as": "p1",
+            "readers": [
+              "team:support",
+              "user:sub_ann"
+            ],
+            "next_page": true
+          },
+          {
+            "op": "change",
+            "folder": "Archive"
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p1",
+            "error": "consent_conflict"
+          },
+          {
+            "op": "get",
+            "caller": "ann"
+          },
+          {
+            "op": "preview",
+            "caller": "ann",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_NEW_ONLY",
+            "page_size": 2,
+            "as": "p2",
+            "readers": [
+              "team:support",
+              "user:sub_ann"
+            ],
+            "next_page": true
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p2",
+            "revision": "1"
+          }
+        ]
+      },
+      {
+        "id": "folder-change",
+        "title": "Another folder of the same account ends the import, until there is a new consent. Back to the old folder does not start it again",
+        "steps": [
+          {
+            "op": "preview",
+            "caller": "ann",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_NEW_ONLY",
+            "page_size": 2,
+            "as": "p1",
+            "readers": [
+              "team:support",
+              "user:sub_ann"
+            ],
+            "next_page": true
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p1",
+            "revision": "1"
+          },
+          {
+            "op": "arrive",
+            "folder": "INBOX",
+            "messages": [
+              "new_1"
+            ]
+          },
+          {
+            "op": "fetch",
+            "as": "f1"
+          },
+          {
+            "op": "store",
+            "fetch": "f1",
+            "imported": [
+              "new_1"
+            ]
+          },
+          {
+            "op": "change",
+            "folder": "Archive"
+          },
+          {
+            "op": "arrive",
+            "folder": "Archive",
+            "messages": [
+              "arc_2"
+            ]
+          },
+          {
+            "op": "fetch",
+            "as": "f2"
+          },
+          {
+            "op": "store",
+            "fetch": "f2",
+            "imported": []
+          },
+          {
+            "op": "get",
+            "caller": "ann",
+            "revision": "2",
+            "state": "INBOX_IMPORT_STATE_REVOKED",
+            "reason": "INBOX_IMPORT_REVOCATION_REASON_ACCOUNT_CHANGED"
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p1",
+            "error": "consent_conflict"
+          },
+          {
+            "op": "preview",
+            "caller": "ann",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_INCLUDE_EXISTING",
+            "page_size": 2,
+            "as": "p2",
+            "readers": [
+              "team:support",
+              "user:sub_ann"
+            ],
+            "next_page": true
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p2",
+            "revision": "3"
+          },
+          {
+            "op": "fetch",
+            "as": "f3"
+          },
+          {
+            "op": "store",
+            "fetch": "f3",
+            "imported": [
+              "arc_1",
+              "arc_2"
+            ]
+          },
+          {
+            "op": "change",
+            "folder": "INBOX"
+          },
+          {
+            "op": "fetch",
+            "as": "f4"
+          },
+          {
+            "op": "store",
+            "fetch": "f4",
+            "imported": []
+          },
+          {
+            "op": "get",
+            "caller": "ann",
+            "revision": "4",
+            "state": "INBOX_IMPORT_STATE_REVOKED",
+            "reason": "INBOX_IMPORT_REVOCATION_REASON_ACCOUNT_CHANGED"
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p1",
+            "error": "consent_conflict"
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p2",
+            "error": "consent_conflict"
+          }
+        ]
+      },
+      {
+        "id": "folder-change-during-pull",
+        "title": "The folder changes after mail was fetched and before it is stored",
+        "steps": [
+          {
+            "op": "preview",
+            "caller": "ann",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_INCLUDE_EXISTING",
+            "page_size": 2,
+            "as": "p1",
+            "readers": [
+              "team:support",
+              "user:sub_ann"
+            ],
+            "next_page": true
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p1",
+            "revision": "1"
+          },
+          {
+            "op": "fetch",
+            "as": "f1"
+          },
+          {
+            "op": "change",
+            "folder": "Archive"
+          },
+          {
+            "op": "store",
+            "fetch": "f1",
+            "imported": []
+          },
+          {
+            "op": "get",
+            "caller": "ann",
+            "revision": "2",
+            "state": "INBOX_IMPORT_STATE_REVOKED",
+            "reason": "INBOX_IMPORT_REVOCATION_REASON_ACCOUNT_CHANGED"
+          },
+          {
+            "op": "fetch",
+            "as": "f2"
+          },
+          {
+            "op": "store",
+            "fetch": "f2",
+            "imported": []
+          }
+        ]
+      },
+      {
+        "id": "account-change-during-pull",
+        "title": "Another account, with a folder of the same name",
+        "steps": [
+          {
+            "op": "preview",
+            "caller": "ann",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_INCLUDE_EXISTING",
+            "page_size": 2,
+            "as": "p1",
+            "readers": [
+              "team:support",
+              "user:sub_ann"
+            ],
+            "next_page": true
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p1",
+            "revision": "1"
+          },
+          {
+            "op": "fetch",
+            "as": "f1"
+          },
+          {
+            "op": "change",
+            "username": "other@example.net",
+            "account_fingerprint": "9ab09ab09ab09ab09ab09ab09ab09ab09ab09ab09ab09ab09ab09ab09ab09ab0"
+          },
+          {
+            "op": "store",
+            "fetch": "f1",
+            "imported": []
+          },
+          {
+            "op": "get",
+            "caller": "ann",
+            "revision": "2",
+            "state": "INBOX_IMPORT_STATE_REVOKED",
+            "reason": "INBOX_IMPORT_REVOCATION_REASON_ACCOUNT_CHANGED"
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p1",
+            "error": "consent_conflict"
+          }
+        ]
+      },
+      {
+        "id": "revoke-during-pull",
+        "title": "What was fetched under a revoked binding is not stored, also not after a new consent",
+        "steps": [
+          {
+            "op": "preview",
+            "caller": "ann",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_INCLUDE_EXISTING",
+            "page_size": 2,
+            "as": "p1",
+            "readers": [
+              "team:support",
+              "user:sub_ann"
+            ],
+            "next_page": true
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p1",
+            "revision": "1"
+          },
+          {
+            "op": "fetch",
+            "as": "f1"
+          },
+          {
+            "op": "revoke",
+            "caller": "ann",
+            "expected_revision": "1",
+            "revision": "2"
+          },
+          {
+            "op": "store",
+            "fetch": "f1",
+            "imported": []
+          },
+          {
+            "op": "preview",
+            "caller": "ann",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_INCLUDE_EXISTING",
+            "page_size": 2,
+            "as": "p2",
+            "readers": [
+              "team:support",
+              "user:sub_ann"
+            ],
+            "next_page": true
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p2",
+            "revision": "3"
+          },
+          {
+            "op": "store",
+            "fetch": "f1",
+            "imported": []
+          },
+          {
+            "op": "fetch",
+            "as": "f2"
+          },
+          {
+            "op": "store",
+            "fetch": "f2",
+            "imported": [
+              "old_1",
+              "old_2"
+            ]
+          },
+          {
+            "op": "get",
+            "caller": "ann",
+            "revision": "3",
+            "state": "INBOX_IMPORT_STATE_ACTIVE"
+          }
+        ]
+      },
+      {
+        "id": "replace-during-pull",
+        "title": "A new binding for another mailbox takes over",
+        "steps": [
+          {
+            "op": "preview",
+            "caller": "ann",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_INCLUDE_EXISTING",
+            "page_size": 2,
+            "as": "p1",
+            "readers": [
+              "team:support",
+              "user:sub_ann"
+            ],
+            "next_page": true
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p1",
+            "revision": "1"
+          },
+          {
+            "op": "fetch",
+            "as": "f1"
+          },
+          {
+            "op": "preview",
+            "caller": "ann",
+            "mailbox_id": "mbx_books",
+            "import_mode": "INBOX_IMPORT_MODE_INCLUDE_EXISTING",
+            "page_size": 2,
+            "as": "p2",
+            "readers": [
+              "user:sub_ann"
+            ]
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p2",
+            "revision": "3"
+          },
+          {
+            "op": "store",
+            "fetch": "f1",
+            "imported": []
+          },
+          {
+            "op": "fetch",
+            "as": "f2"
+          },
+          {
+            "op": "store",
+            "fetch": "f2",
+            "imported": [
+              "old_1",
+              "old_2"
+            ]
+          },
+          {
+            "op": "fetch",
+            "as": "f3"
+          },
+          {
+            "op": "store",
+            "fetch": "f3",
+            "imported": []
+          }
+        ]
+      },
+      {
+        "id": "new-only",
+        "title": "The baseline is taken in the set. Mail that arrives before the first poll is imported, and old mail is not",
+        "steps": [
+          {
+            "op": "preview",
+            "caller": "ann",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_NEW_ONLY",
+            "page_size": 2,
+            "as": "p1",
+            "readers": [
+              "team:support",
+              "user:sub_ann"
+            ],
+            "next_page": true
+          },
+          {
+            "op": "arrive",
+            "folder": "INBOX",
+            "messages": [
+              "before_set"
+            ]
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p1",
+            "revision": "1"
+          },
+          {
+            "op": "arrive",
+            "folder": "INBOX",
+            "messages": [
+              "before_poll"
+            ]
+          },
+          {
+            "op": "fetch",
+            "as": "f1"
+          },
+          {
+            "op": "store",
+            "fetch": "f1",
+            "imported": [
+              "before_poll"
+            ]
+          },
+          {
+            "op": "arrive",
+            "folder": "INBOX",
+            "messages": [
+              "new_1"
+            ]
+          },
+          {
+            "op": "fetch",
+            "as": "f2"
+          },
+          {
+            "op": "store",
+            "fetch": "f2",
+            "imported": [
+              "new_1"
+            ]
+          },
+          {
+            "op": "fetch",
+            "as": "f3"
+          },
+          {
+            "op": "store",
+            "fetch": "f3",
+            "imported": []
+          }
+        ]
+      },
+      {
+        "id": "new-only-empty",
+        "title": "Also when the inbox was empty",
+        "steps": [
+          {
+            "op": "change",
+            "mail": {
+              "INBOX": []
+            }
+          },
+          {
+            "op": "preview",
+            "caller": "ann",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_NEW_ONLY",
+            "page_size": 2,
+            "as": "p1",
+            "readers": [
+              "team:support",
+              "user:sub_ann"
+            ],
+            "next_page": true
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p1",
+            "revision": "1"
+          },
+          {
+            "op": "arrive",
+            "folder": "INBOX",
+            "messages": [
+              "before_poll"
+            ]
+          },
+          {
+            "op": "fetch",
+            "as": "f1"
+          },
+          {
+            "op": "store",
+            "fetch": "f1",
+            "imported": [
+              "before_poll"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "new-only-unreachable",
+        "title": "No baseline, no import. Nothing has changed, so the same consent works later",
+        "steps": [
+          {
+            "op": "preview",
+            "caller": "ann",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_NEW_ONLY",
+            "page_size": 2,
+            "as": "p1",
+            "readers": [
+              "team:support",
+              "user:sub_ann"
+            ],
+            "next_page": true
+          },
+          {
+            "op": "change",
+            "provider_down": true
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p1",
+            "error": "provider_unavailable"
+          },
+          {
+            "op": "get",
+            "caller": "ann"
+          },
+          {
+            "op": "change",
+            "provider_down": false
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p1",
+            "revision": "1"
+          },
+          {
+            "op": "arrive",
+            "folder": "INBOX",
+            "messages": [
+              "new_1"
+            ]
+          },
+          {
+            "op": "fetch",
+            "as": "f1"
+          },
+          {
+            "op": "store",
+            "fetch": "f1",
+            "imported": [
+              "new_1"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "new-only-replace-unreachable",
+        "title": "The binding that would be replaced goes on",
+        "steps": [
+          {
+            "op": "preview",
+            "caller": "ann",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_NEW_ONLY",
+            "page_size": 2,
+            "as": "p1",
+            "readers": [
+              "team:support",
+              "user:sub_ann"
+            ],
+            "next_page": true
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p1",
+            "revision": "1"
+          },
+          {
+            "op": "preview",
+            "caller": "ann",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_NEW_ONLY",
+            "page_size": 2,
+            "as": "p2",
+            "readers": [
+              "team:support",
+              "user:sub_ann"
+            ],
+            "next_page": true
+          },
+          {
+            "op": "change",
+            "provider_down": true
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p2",
+            "error": "provider_unavailable"
+          },
+          {
+            "op": "get",
+            "caller": "ann",
+            "revision": "1",
+            "state": "INBOX_IMPORT_STATE_ACTIVE"
+          },
+          {
+            "op": "change",
+            "provider_down": false
+          },
+          {
+            "op": "arrive",
+            "folder": "INBOX",
+            "messages": [
+              "new_1"
+            ]
+          },
+          {
+            "op": "fetch",
+            "as": "f1"
+          },
+          {
+            "op": "store",
+            "fetch": "f1",
+            "imported": [
+              "new_1"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "new-only-replace",
+        "title": "A new binding has a baseline of its own",
+        "steps": [
+          {
+            "op": "preview",
+            "caller": "ann",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_NEW_ONLY",
+            "page_size": 2,
+            "as": "p1",
+            "readers": [
+              "team:support",
+              "user:sub_ann"
+            ],
+            "next_page": true
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p1",
+            "revision": "1"
+          },
+          {
+            "op": "arrive",
+            "folder": "INBOX",
+            "messages": [
+              "new_1"
+            ]
+          },
+          {
+            "op": "preview",
+            "caller": "ann",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_NEW_ONLY",
+            "page_size": 2,
+            "as": "p2",
+            "readers": [
+              "team:support",
+              "user:sub_ann"
+            ],
+            "next_page": true
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p2",
+            "revision": "3"
+          },
+          {
+            "op": "arrive",
+            "folder": "INBOX",
+            "messages": [
+              "new_2"
+            ]
+          },
+          {
+            "op": "fetch",
+            "as": "f1"
+          },
+          {
+            "op": "store",
+            "fetch": "f1",
+            "imported": [
+              "new_2"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "include-existing",
+        "title": "All that is there, and all that comes",
+        "steps": [
+          {
+            "op": "preview",
+            "caller": "ann",
+            "mailbox_id": "mbx_team",
+            "import_mode": "INBOX_IMPORT_MODE_INCLUDE_EXISTING",
+            "page_size": 2,
+            "as": "p1",
+            "readers": [
+              "team:support",
+              "user:sub_ann"
+            ],
+            "next_page": true
+          },
+          {
+            "op": "set",
+            "caller": "ann",
+            "preview": "p1",
+            "revision": "1"
+          },
+          {
+            "op": "arrive",
+            "folder": "INBOX",
+            "messages": [
+              "new_1"
+            ]
+          },
+          {
+            "op": "fetch",
+            "as": "f1"
+          },
+          {
+            "op": "store",
+            "fetch": "f1",
+            "imported": [
+              "old_1",
+              "old_2",
+              "new_1"
+            ]
+          },
+          {
+            "op": "arrive",
+            "folder": "INBOX",
+            "messages": [
+              "new_2"
+            ]
+          },
+          {
+            "op": "fetch",
+            "as": "f2"
+          },
+          {
+            "op": "store",
+            "fetch": "f2",
+            "imported": [
+              "new_2"
+            ]
+          }
+        ]
+      }
+    ]
+  },
   "deliveries": [
     {
       "id": "envelope",

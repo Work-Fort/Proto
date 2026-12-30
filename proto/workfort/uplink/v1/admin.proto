@@ -150,6 +150,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplink
 //   cursor_expired          410  read the lists again (events.proto)
 //   quota_exhausted         429  the mailbox's or the Fort's cap, or a limit of the
 //                                agent's authorization, is reached
+//   directory_unavailable   503  Uplink can't tell completely who may read the
+//                                mailbox (inbox_import.proto)
+//   provider_unavailable    503  the inbox can't be read now (inbox_import.proto)
 // Clients treat a code that they don't know by its status.
 //
 // Permissions
@@ -319,7 +322,7 @@ message UpdateProviderConnectionRequest {
   optional string name = 2;
   // Empty is refused. A new one can be another account, so it gives every domain
   // direction that uses the connection a new binding_revision. When it is another
-  // account, it also ends the import of the inbox (inbox_import.proto).
+  // account or folder, it also ends the import of the inbox (inbox_import.proto).
   optional string credential_ref = 3;
   optional bool enabled = 4;
   RecipientCapPatch fort_daily_recipient_cap = 5;

@@ -146,6 +146,19 @@ const load = () =>
   JSON.parse(readFileSync(new URL("../../contract-tests/uplink_v1.json", import.meta.url), "utf8")) as Vectors;
 const vectors = load();
 
+const imports = JSON.parse(
+  readFileSync(new URL("../../contract-tests/uplink_inbox_import_v1.json", import.meta.url), "utf8"),
+) as {
+  effective_readers: {
+    id: string;
+    mailbox_id: string;
+    rules?: JsonValue[];
+    directory_stale?: boolean;
+    readers?: string[];
+    error?: string;
+  }[];
+};
+
 const schemas = new Map<string, DescMessage>(
   [file_workfort_uplink_v1_admin, file_workfort_uplink_v1_mail, file_workfort_uplink_v1_events].flatMap((file) =>
     file.messages.map((m) => [m.typeName, m] as const),
@@ -396,6 +409,49 @@ describe("uplink authorization", () => {
 
     return granted;
   }
+
+  /** The canonical set of who can read the mailbox (inbox_import.proto), or why there is none. */
+  function readersOf(mailbox: proto.Mailbox, stale = false): string[] | string {
+    if (stale) return "directory_unavailable";
+    const assignments = [...policy.bundleAssignments, ...bundles.assignments];
+    // Who has rights is in the rules too, also when the directory doesn't know them.
+    const names = new Set([
+      ...directory.principals.map((p) => `${p.kind}:${p.principal}`),
+      ...policy.groups.flatMap((g) => g.members),
+      ...policy.rules.flatMap((r) => r.principals),
+      ...assignments.flatMap((a) => a.principals),
+    ]);
+    const can = (name: string) => {
+      const [, kind, principal] = /^(user|agent):(.+)$/.exec(name) ?? [];
+      if (kind && principal) return mayRead(grants({ caller: { kind, principal } }, mailbox), mailbox);
+      if (mailbox.sensitive || !/^(\*|(group|team):.+)$/.test(name)) return false;
+      const inScope = (scope: Record<string, string>) =>
+        Object.entries(scope).every(([key, value]) => key === "mailbox" && value === mailbox.id);
+      const reads = (g: proto.Grant) =>
+        inScope(g.scope) &&
+        (/^(uplink|\*):(mailbox|\*):read$/.test(g.permission) || (g.permission === "*" && Object.keys(g.scope).length === 0));
+      return (
+        policy.rules.some((r) => r.principals.includes(name) && r.grants.some(reads)) ||
+        assignments.some(
+          (a) =>
+            a.principals.includes(name) &&
+            inScope(a.scope) &&
+            bundles.bundles.some((b) => b.name === a.bundle && b.grants.some(reads)),
+        )
+      );
+    };
+    return [...names].filter(can).sort((a, b) => Buffer.compare(Buffer.from(a), Buffer.from(b)));
+  }
+
+  it.each(imports.effective_readers)("effective readers $id", (c) => {
+    const added = (c.rules ?? []).map((r) => read(proto.RuleSchema, r));
+    policy.rules.push(...added);
+    try {
+      expect(readersOf(mailboxes.get(c.mailbox_id)!, c.directory_stale)).toEqual(c.error ?? c.readers);
+    } finally {
+      policy.rules.length -= added.length;
+    }
+  });
 
   const mayRead = (granted: (permission: string) => boolean, mailbox: proto.Mailbox) =>
     granted(mailbox.sensitive ? SENSITIVE : READ);

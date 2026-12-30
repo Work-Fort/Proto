@@ -80,7 +80,8 @@ type InboxImportMode int32
 const (
 	// Refused in a request.
 	InboxImportMode_INBOX_IMPORT_MODE_UNSPECIFIED InboxImportMode = 0
-	// Only mail that arrives after the consent (InboxImportBinding.authorized_at).
+	// Only mail that wasn't in the inbox when the set read its baseline; see "Where an
+	// import starts".
 	InboxImportMode_INBOX_IMPORT_MODE_NEW_ONLY InboxImportMode = 1
 	// Also all mail that is there already.
 	InboxImportMode_INBOX_IMPORT_MODE_INCLUDE_EXISTING InboxImportMode = 2
@@ -186,7 +187,7 @@ const (
 	InboxImportRevocationReason_INBOX_IMPORT_REVOCATION_REASON_UNSPECIFIED InboxImportRevocationReason = 0
 	// RevokeInboxImportRequest.
 	InboxImportRevocationReason_INBOX_IMPORT_REVOCATION_REASON_USER_REVOKED InboxImportRevocationReason = 1
-	// The connection has another account now.
+	// The connection reads another account now, or another folder of the same one.
 	InboxImportRevocationReason_INBOX_IMPORT_REVOCATION_REASON_ACCOUNT_CHANGED InboxImportRevocationReason = 2
 	// A new binding took its place, for another mailbox or the same.
 	InboxImportRevocationReason_INBOX_IMPORT_REVOCATION_REASON_REMAPPED           InboxImportRevocationReason = 3
@@ -315,7 +316,8 @@ type InboxImportSource struct {
 	Folder string `protobuf:"bytes,5,opt,name=folder,proto3" json:"folder,omitempty"`
 	// Which account it is: a SHA-256, 64 characters of lowercase hex. Uplink makes it
 	// from the protocol, host, port and username, never from the password: a new
-	// password for the same account keeps it. Opaque to clients.
+	// password for the same account keeps it, and so does another folder, which is
+	// compared by itself. Opaque to clients.
 	AccountFingerprint string `protobuf:"bytes,6,opt,name=account_fingerprint,json=accountFingerprint,proto3" json:"account_fingerprint,omitempty"`
 	unknownFields      protoimpl.UnknownFields
 	sizeCache          protoimpl.SizeCache
@@ -713,8 +715,9 @@ type PreviewInboxImportRequest struct {
 	// 0 means the server's default. The server caps it, and refuses a negative one.
 	ReadersPageSize int32 `protobuf:"varint,3,opt,name=readers_page_size,json=readersPageSize,proto3" json:"readers_page_size,omitempty"`
 	// next_readers_page_token of the page before. Empty: the first page. It is also
-	// bound to the consent_digest: when that has changed the token is refused with
-	// 400, like an expired one, and the preview starts again.
+	// bound to the consent_digest, and so to the last import revision: when that has
+	// changed, also by a set or a revocation, the token is refused with 400, like an
+	// expired one, and the preview starts again.
 	ReadersPageToken string `protobuf:"bytes,4,opt,name=readers_page_token,json=readersPageToken,proto3" json:"readers_page_token,omitempty"`
 	unknownFields    protoimpl.UnknownFields
 	sizeCache        protoimpl.SizeCache
@@ -1001,7 +1004,8 @@ type SetInboxImportRequest struct {
 	ExpectedMailboxRevision int64 `protobuf:"varint,4,opt,name=expected_mailbox_revision,json=expectedMailboxRevision,proto3" json:"expected_mailbox_revision,omitempty"`
 	// The revision of existing_binding. Absent: the preview had none. Below 1 is
 	// refused with 400. When there is an ACTIVE binding and this is absent, or there is
-	// none and this is given, the answer is revision_conflict.
+	// none and this is given, the answer is revision_conflict. A binding that was
+	// REVOKED since the preview is caught by expected_consent_digest.
 	ExpectedBindingRevision *int64 `protobuf:"varint,5,opt,name=expected_binding_revision,json=expectedBindingRevision,proto3,oneof" json:"expected_binding_revision,omitempty"`
 	// Required. source.account_fingerprint.
 	ExpectedAccountFingerprint string `protobuf:"bytes,6,opt,name=expected_account_fingerprint,json=expectedAccountFingerprint,proto3" json:"expected_account_fingerprint,omitempty"`
@@ -1010,7 +1014,8 @@ type SetInboxImportRequest struct {
 	// Must be true.
 	Confirm bool `protobuf:"varint,8,opt,name=confirm,proto3" json:"confirm,omitempty"`
 	// Must be true: the person knows that all mail of the inbox comes along, whoever it
-	// was sent to, and that everyone who can read the mailbox can read it.
+	// was sent to, and that everyone who can read the mailbox, now or later, can read
+	// it.
 	AcknowledgesWholeInbox bool `protobuf:"varint,9,opt,name=acknowledges_whole_inbox,json=acknowledgesWholeInbox,proto3" json:"acknowledges_whole_inbox,omitempty"`
 	unknownFields          protoimpl.UnknownFields
 	sizeCache              protoimpl.SizeCache
@@ -1109,7 +1114,8 @@ func (x *SetInboxImportRequest) GetAcknowledgesWholeInbox() bool {
 	return false
 }
 
-// RevokeInboxImportRequest ends the ACTIVE binding for good. Without one the answer
+// RevokeInboxImportRequest ends the ACTIVE binding for good. Like a set it needs a
+// person who manages the connection and the mailbox. Without an ACTIVE one the answer
 // is not_found when there never was a binding, and state_conflict when the last one
 // is REVOKED.
 type RevokeInboxImportRequest struct {

@@ -57,7 +57,8 @@ export type InboxImportSource = Message<"workfort.uplink.v1.InboxImportSource"> 
   /**
    * Which account it is: a SHA-256, 64 characters of lowercase hex. Uplink makes it
    * from the protocol, host, port and username, never from the password: a new
-   * password for the same account keeps it. Opaque to clients.
+   * password for the same account keeps it, and so does another folder, which is
+   * compared by itself. Opaque to clients.
    *
    * @generated from field: string account_fingerprint = 6;
    */
@@ -282,8 +283,9 @@ export type PreviewInboxImportRequest = Message<"workfort.uplink.v1.PreviewInbox
 
   /**
    * next_readers_page_token of the page before. Empty: the first page. It is also
-   * bound to the consent_digest: when that has changed the token is refused with
-   * 400, like an expired one, and the preview starts again.
+   * bound to the consent_digest, and so to the last import revision: when that has
+   * changed, also by a set or a revocation, the token is refused with 400, like an
+   * expired one, and the preview starts again.
    *
    * @generated from field: string readers_page_token = 4;
    */
@@ -472,7 +474,8 @@ export type SetInboxImportRequest = Message<"workfort.uplink.v1.SetInboxImportRe
   /**
    * The revision of existing_binding. Absent: the preview had none. Below 1 is
    * refused with 400. When there is an ACTIVE binding and this is absent, or there is
-   * none and this is given, the answer is revision_conflict.
+   * none and this is given, the answer is revision_conflict. A binding that was
+   * REVOKED since the preview is caught by expected_consent_digest.
    *
    * @generated from field: optional int64 expected_binding_revision = 5;
    */
@@ -501,7 +504,8 @@ export type SetInboxImportRequest = Message<"workfort.uplink.v1.SetInboxImportRe
 
   /**
    * Must be true: the person knows that all mail of the inbox comes along, whoever it
-   * was sent to, and that everyone who can read the mailbox can read it.
+   * was sent to, and that everyone who can read the mailbox, now or later, can read
+   * it.
    *
    * @generated from field: bool acknowledges_whole_inbox = 9;
    */
@@ -516,7 +520,8 @@ export const SetInboxImportRequestSchema: GenMessage<SetInboxImportRequest> = /*
   messageDesc(file_workfort_uplink_v1_inbox_import, 6);
 
 /**
- * RevokeInboxImportRequest ends the ACTIVE binding for good. Without one the answer
+ * RevokeInboxImportRequest ends the ACTIVE binding for good. Like a set it needs a
+ * person who manages the connection and the mailbox. Without an ACTIVE one the answer
  * is not_found when there never was a binding, and state_conflict when the last one
  * is REVOKED.
  *
@@ -625,7 +630,8 @@ export enum InboxImportMode {
   UNSPECIFIED = 0,
 
   /**
-   * Only mail that arrives after the consent (InboxImportBinding.authorized_at).
+   * Only mail that wasn't in the inbox when the set read its baseline; see "Where an
+   * import starts".
    *
    * @generated from enum value: INBOX_IMPORT_MODE_NEW_ONLY = 1;
    */
@@ -696,7 +702,7 @@ export enum InboxImportRevocationReason {
   USER_REVOKED = 1,
 
   /**
-   * The connection has another account now.
+   * The connection reads another account now, or another folder of the same one.
    *
    * @generated from enum value: INBOX_IMPORT_REVOCATION_REASON_ACCOUNT_CHANGED = 2;
    */

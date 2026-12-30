@@ -995,11 +995,23 @@ Uplink isn't running yet, so its routes are here and not in the counts of
   `account_fingerprint` and a `consent_digest` over all of it, with every reader. If something
   has changed, it is a `409` and nothing happens. `confirm` and `acknowledges_whole_inbox`
   must be `true`, and `import_mode` says whether old mail comes too; it is never guessed.
+  Preview, `PUT` and revoke are for people who may manage both the connection and the mailbox.
+- **A consent works once.** The digest and the page tokens also cover the connection's last
+  import revision, even of a revoked binding. A `PUT` that is sent again after a revocation is
+  a `409`; it takes a new preview.
+- **The readers are complete, or there is no preview.** A sensitive mailbox has only the people
+  with a direct `uplink:mailbox:read_sensitive`. If Uplink can't read the whole directory, the
+  answer is `503` `directory_unavailable`. The consent doesn't freeze access: whoever may read
+  the mailbox later can read imported mail too, and clients say so.
+- **`NEW_ONLY` starts in the `PUT`.** Uplink stores what the inbox has at that moment with the
+  binding, so mail that arrives before the first poll is imported. If the inbox can't be read,
+  the answer is `503` `provider_unavailable` and nothing changes.
 - **An import proves nothing.** It verifies no domain, lets nobody send, and gives nobody the
   right to read. `inbound_provenance` says whether a delivery came by a proven envelope
   (`ENVELOPE_VERIFIED`) or by an import (`INBOX_IMPORT`); unknown counts as not verified.
-  Another account behind the same connection ends the import. After a revocation nothing more
-  comes in, and what was imported stays. No message has a password or `credential_ref`.
+  Another account behind the same connection ends the import, and so does another folder of the
+  same account. Uplink checks both again when it stores a message. After a revocation nothing
+  more comes in, and what was imported stays. No message has a password or `credential_ref`.
 - **No HTML.** Texts are plain Unicode that the client escapes; formatting comes as typed
   `body_blocks` with `http`, `https` and `mailto` links only.
 - **Deliveries don't know of each other.** `bcc` is only in the mailbox that sent the message.

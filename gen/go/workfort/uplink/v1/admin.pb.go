@@ -1091,7 +1091,7 @@ type UpdateProviderConnectionRequest struct {
 	Name *string `protobuf:"bytes,2,opt,name=name,proto3,oneof" json:"name,omitempty"`
 	// Empty is refused. A new one can be another account, so it gives every domain
 	// direction that uses the connection a new binding_revision. When it is another
-	// account, it also ends the import of the inbox (inbox_import.proto).
+	// account or folder, it also ends the import of the inbox (inbox_import.proto).
 	CredentialRef           *string            `protobuf:"bytes,3,opt,name=credential_ref,json=credentialRef,proto3,oneof" json:"credential_ref,omitempty"`
 	Enabled                 *bool              `protobuf:"varint,4,opt,name=enabled,proto3,oneof" json:"enabled,omitempty"`
 	FortDailyRecipientCap   *RecipientCapPatch `protobuf:"bytes,5,opt,name=fort_daily_recipient_cap,json=fortDailyRecipientCap,proto3" json:"fort_daily_recipient_cap,omitempty"`

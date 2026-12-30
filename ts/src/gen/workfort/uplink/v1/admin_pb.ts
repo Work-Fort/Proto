@@ -235,7 +235,7 @@ export type UpdateProviderConnectionRequest = Message<"workfort.uplink.v1.Update
   /**
    * Empty is refused. A new one can be another account, so it gives every domain
    * direction that uses the connection a new binding_revision. When it is another
-   * account, it also ends the import of the inbox (inbox_import.proto).
+   * account or folder, it also ends the import of the inbox (inbox_import.proto).
    *
    * @generated from field: optional string credential_ref = 3;
    */
