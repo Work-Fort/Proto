@@ -53,6 +53,14 @@ message NodeStatus {
   GossipState gossip = 12;
   // Unset from a Nexus that can't enroll drive credentials.
   CsrIssuerCapability csr_issuer = 13;
+  // On this node, both POST /v1/vms and POST /v1/keyed/vms enforce
+  // CreateVmRequest.device_classes and return them in Vm.hardware. It says
+  // nothing about the caller's permission or about free hardware.
+  //
+  // Read it from the node that will create the VM (name). When it is missing or
+  // false, or the node can't be reached or is another one, a caller MUST NOT send
+  // a create with device_classes, and MUST NOT create the VM without them instead.
+  bool supports_vm_device_classes = 14;
 }
 
 // NodeLendStatus says whether a workstation lends its desktop's memory to jobs.

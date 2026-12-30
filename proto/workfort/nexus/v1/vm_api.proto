@@ -70,6 +70,14 @@ message CreateVmRequest {
   repeated VmEndpoint endpoints = 37;
   // Required on POST /v1/keyed/vms and refused elsewhere (keyed_create_api.proto).
   string idempotency_key = 38;
+  // Classes of host hardware the VM claims while it runs: "gpu", "npu" or
+  // "rdma". Nexus removes duplicates, keeps the order in which each class is
+  // first named, and refuses any other value, also "device", with 400.
+  //
+  // An older Nexus may ignore the field and create a VM without the claims. Send
+  // it only to a node whose own NodeStatus.supports_vm_device_classes is true
+  // (node_api.proto), and never send the create again without it.
+  repeated string device_classes = 39;
 }
 
 // VmDns is a VM's DNS configuration.
@@ -225,6 +233,41 @@ message Vm {
   string project_id = 60;
   // Endpoints the VM declares.
   repeated VmEndpoint endpoints = 61;
+  // Host hardware of the VM. Present, also while the VM is stopped, when it
+  // declares device_classes or has host devices attached; absent otherwise.
+  VmHardware hardware = 62;
+}
+
+// VmHardware is the host hardware that a VM declares, uses and has attached. It
+// and its messages never have a path or a physical key of a device.
+message VmHardware {
+  // CreateVmRequest.device_classes as Nexus stored them: without duplicates, in
+  // the order in which each was first named. Kept while the VM is stopped.
+  repeated string device_classes = 1;
+  // The devices that device_classes resolved to. Empty unless the VM runs.
+  repeated VmResolvedDevice resolved = 2;
+  // Host devices attached explicitly (device_api.proto). Kept while the VM is
+  // stopped.
+  repeated VmHardwareDevice devices = 3;
+}
+
+// VmResolvedDevice is a device that a running VM holds for a declared class.
+message VmResolvedDevice {
+  // "gpu", "npu" or "rdma".
+  string class = 1;
+  // Other VMs may use it at the same time.
+  bool shared = 2;
+}
+
+// VmHardwareDevice is a HostDevice attached to a VM.
+message VmHardwareDevice {
+  // HostDevice.id.
+  string id = 1;
+  string name = 2;
+  // HostDevice.class; may be "device".
+  string class = 3;
+  // HostDevice.shared.
+  bool shared = 4;
 }
 
 // VmShareMount says how a host share is mounted.

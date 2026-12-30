@@ -43,9 +43,17 @@ type NodeStatus struct {
 	BuildGroups      []*BuildGroupSummary            `protobuf:"bytes,11,rep,name=build_groups,json=buildGroups,proto3" json:"build_groups,omitempty"`
 	Gossip           *GossipState                    `protobuf:"bytes,12,opt,name=gossip,proto3" json:"gossip,omitempty"`
 	// Unset from a Nexus that can't enroll drive credentials.
-	CsrIssuer     *CsrIssuerCapability `protobuf:"bytes,13,opt,name=csr_issuer,json=csrIssuer,proto3" json:"csr_issuer,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	CsrIssuer *CsrIssuerCapability `protobuf:"bytes,13,opt,name=csr_issuer,json=csrIssuer,proto3" json:"csr_issuer,omitempty"`
+	// On this node, both POST /v1/vms and POST /v1/keyed/vms enforce
+	// CreateVmRequest.device_classes and return them in Vm.hardware. It says
+	// nothing about the caller's permission or about free hardware.
+	//
+	// Read it from the node that will create the VM (name). When it is missing or
+	// false, or the node can't be reached or is another one, a caller MUST NOT send
+	// a create with device_classes, and MUST NOT create the VM without them instead.
+	SupportsVmDeviceClasses bool `protobuf:"varint,14,opt,name=supports_vm_device_classes,json=supportsVmDeviceClasses,proto3" json:"supports_vm_device_classes,omitempty"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
 }
 
 func (x *NodeStatus) Reset() {
@@ -167,6 +175,13 @@ func (x *NodeStatus) GetCsrIssuer() *CsrIssuerCapability {
 		return x.CsrIssuer
 	}
 	return nil
+}
+
+func (x *NodeStatus) GetSupportsVmDeviceClasses() bool {
+	if x != nil {
+		return x.SupportsVmDeviceClasses
+	}
+	return false
 }
 
 // NodeLendStatus says whether a workstation lends its desktop's memory to jobs.
@@ -1774,7 +1789,7 @@ var File_workfort_nexus_v1_node_api_proto protoreflect.FileDescriptor
 
 const file_workfort_nexus_v1_node_api_proto_rawDesc = "" +
 	"\n" +
-	" workfort/nexus/v1/node_api.proto\x12\x11workfort.nexus.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a'workfort/nexus/v1/build_group_api.proto\x1a#workfort/nexus/v1/cluster_api.proto\x1a,workfort/nexus/v1/drive_credential_api.proto\x1a\x1fworkfort/nexus/v1/job_api.proto\x1a!workfort/nexus/v1/queue_api.proto\x1a'workfort/nexus/v1/vm_settings_api.proto\"\x9f\a\n" +
+	" workfort/nexus/v1/node_api.proto\x12\x11workfort.nexus.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a'workfort/nexus/v1/build_group_api.proto\x1a#workfort/nexus/v1/cluster_api.proto\x1a,workfort/nexus/v1/drive_credential_api.proto\x1a\x1fworkfort/nexus/v1/job_api.proto\x1a!workfort/nexus/v1/queue_api.proto\x1a'workfort/nexus/v1/vm_settings_api.proto\"\xdc\a\n" +
 	"\n" +
 	"NodeStatus\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12>\n" +
@@ -1792,7 +1807,8 @@ const file_workfort_nexus_v1_node_api_proto_rawDesc = "" +
 	"\fbuild_groups\x18\v \x03(\v2$.workfort.nexus.v1.BuildGroupSummaryR\vbuildGroups\x126\n" +
 	"\x06gossip\x18\f \x01(\v2\x1e.workfort.nexus.v1.GossipStateR\x06gossip\x12E\n" +
 	"\n" +
-	"csr_issuer\x18\r \x01(\v2&.workfort.nexus.v1.CsrIssuerCapabilityR\tcsrIssuer\x1ak\n" +
+	"csr_issuer\x18\r \x01(\v2&.workfort.nexus.v1.CsrIssuerCapabilityR\tcsrIssuer\x12;\n" +
+	"\x1asupports_vm_device_classes\x18\x0e \x01(\bR\x17supportsVmDeviceClasses\x1ak\n" +
 	"\x15RdmaObservationsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12<\n" +
 	"\x05value\x18\x02 \x01(\v2&.workfort.nexus.v1.NodeRdmaObservationR\x05value:\x028\x01\"\xd1\x01\n" +

@@ -226,6 +226,28 @@ Some hand-written readers would misread the generated form without an error:
   - An older Nexus may ignore the field, so Nexus supports it first; then callers rely
     on it.
   - Cases: [`nexus_clone_drive.json`](../contract-tests/nexus_clone_drive.json).
+- **Hardware claims of a VM.** An older Nexus may ignore `CreateVmRequest.device_classes`
+  and create the VM without its hardware, so Nexus reads the field and returns
+  `Vm.hardware` first. Only then does it set `NodeStatus.supports_vm_device_classes`,
+  and only then do callers send claims:
+  - Before a create with `device_classes`, a caller reads `GET /v1/node/status` of the
+    node that will create the VM and checks `name`. `true` means that both
+    `POST /v1/vms` and `POST /v1/keyed/vms` enforce the claims and return them. It
+    doesn't mean that the caller may claim the hardware, or that any is free.
+  - When the field is missing or `false`, or the node can't be reached or is another
+    one, the caller doesn't send the create, and never sends it without the claims
+    instead. `/ui/health` is no substitute: it can answer 503 without a bundled UI.
+  - Nexus accepts `gpu`, `npu` and `rdma`, removes duplicates and keeps the order in
+    which each is first named. Anything else is a 400, also `device`, which only
+    attached host devices have. The answer has the normalized list.
+  - A replay on `/v1/keyed/vms` with other claims is an `IDEMPOTENCY_CONFLICT`. The first
+    VM stays valid: the caller never answers with a `conditional-delete`.
+  - `Vm.hardware` is absent when a VM has no hardware. A stopped VM keeps
+    `device_classes` and `devices`; `resolved` is only for a running one. None of them
+    has a path or a physical key.
+  - `HostDevice.class` comes from the real hardware, so `CreateHostDeviceRequest` has only
+    `shared`. The `vm_id` of a shared mapping is its first attachment, not all of them.
+  - Cases: [`nexus_vm_hardware_claims.json`](../contract-tests/nexus_vm_hardware_claims.json).
 - **Combine's policy, keys and network settings.** Combine refuses unknown fields in
   rules, `POST /api/v1/api-keys` and `PUT /api/v1/network`. The wire helpers ignore
   them, so a misspelled `branches`, `expires_at` or `ca_bundle` would widen a rule,
@@ -310,6 +332,7 @@ exists here and at least one side still uses a hand-written struct.
 | Clients → Flow | runtime settings (`GET` and `PATCH /v1/settings/runtime`); see [Runtime settings of Flow](#runtime-settings-of-flow) | `flow/v1/runtime_settings.proto` | Defined; new here |
 | Flow → Hive | runtime images | `runtime_image.proto` | Typed |
 | Flow → Nexus | VMs, drives, heartbeat, webhook replay | `nexus/v1/vm_api.proto` | Defined |
+| Flow, Hive → Nexus | node status (`GET /v1/node/status`), before a create with `device_classes` | `NodeStatus.supports_vm_device_classes` (`nexus/v1/node_api.proto`) | Defined; not called yet. Nexus binds the route as a typed service call when the first service uses it |
 | Flow → Nexus | VM events, VM holds | `VmEvent`, `HoldVmRequest` | Holds typed; `VmEvent` defined |
 | Flow → Nexus | jobs: submit, get, cancel (`/v1/jobs`) | `SubmitJobRequest`, `Job` (`nexus/v1/job_api.proto`), `IsolationRequirement`, `IsolationEvidence` (`nexus/v1/job_isolation.proto`) | Defined; `run` stays an open map |
 | Flow → Nexus | one job read for a person or an agent: the job, a step's log, a link to an artifact (`/v1/delegated/jobs/{id}/...`) | `nexus/v1/delegated_job_read.proto` | Defined; new here |
