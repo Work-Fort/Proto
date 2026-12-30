@@ -309,6 +309,135 @@ message ExecVmResponse {
   string stderr = 3;
 }
 
+// Exec stream: GET /v1/vms/{id}/exec/stream, a WebSocket upgrade.
+//
+// It runs one command in a VM, with raw bytes in both directions. POST
+// /v1/vms/{id}/exec (ExecVmRequest) and POST /v1/vms/{id}/exec/stream
+// (server-sent events with text) are other calls and stay as they are.
+//
+// Before the upgrade, Nexus checks that the caller has vm:exec on this VM; the
+// right to read the VM or its console isn't enough. It refuses browser origins
+// that it doesn't trust. A refusal before the upgrade is an HTTP error.
+//
+// Framing: each WebSocket binary message is exactly one Protobuf message in the
+// binary encoding, not ProtoJSON: ExecStreamClientMessage from the caller,
+// ExecStreamServerMessage from Nexus. WebSocket may split a message into
+// frames; the reader puts them together before it decodes. Text messages aren't
+// used.
+//
+// Order from the caller:
+//   1. start, exactly once and first.
+//   2. Any number of stdin, then stdin_eof. With ExecStreamStart.stdin_eof
+//      neither follows.
+//   3. cancel, once, at any time after start. It ends the input: nothing follows
+//      it, no stdin, stdin_eof or second cancel.
+// Anything else is a protocol_error, also a message without a payload and a
+// second stdin_eof.
+//
+// Order from Nexus: any number of stdout and stderr, then exactly one terminal
+// message, exit or error, when the command completes, is cancelled, or Nexus
+// rejects the stream. Nothing follows it. The order between stdout and stderr
+// isn't guaranteed.
+//
+// After a cancel, Nexus still sends exactly one terminal message if the
+// connection can be written to. Which one isn't specified: the command may have
+// ended just before, even with exit_code 0. For the caller the cancel wins: the
+// call is cancelled, never a success, whatever terminal message arrives.
+//
+// Success: only when the caller didn't cancel and the terminal message is an exit
+// with exit_code 0, timed_out false and truncated false. A connection that ends
+// without a terminal message, an error, or any other exit is a partial or failed
+// result. The caller never uses the output of one as a complete artifact or
+// bundle. It may still show or log it, bounded, to explain the failure, such as
+// the messages of a compiler or a test run that failed.
+//
+// Limits: Nexus bounds the size of one message, all stdin together, and stdout
+// and stderr together, with the settings of ExecConfig (config_api.proto). Too much
+// stdin is rejected with input_limit_exceeded. Too much output is no error:
+// Nexus reads and drops the rest, so that the command can finish, and sets
+// ExecStreamExit.truncated.
+//
+// A timeout, a cancel or a lost connection kills the command with its whole
+// process tree. A command is never detached implicitly.
+
+// ExecStreamClientMessage is one binary message from the caller.
+message ExecStreamClientMessage {
+  oneof payload {
+    // Exactly once, as the first message.
+    ExecStreamStart start = 1;
+    // Raw bytes for stdin, of any value. Only after start and before stdin_eof.
+    bytes stdin = 2;
+    // Closes stdin; stdout and stderr stay open until the exit. Always true:
+    // false is a protocol_error.
+    bool stdin_eof = 3;
+    // Kills the command with its process tree, and is the last message from the
+    // caller. Always true: false is a protocol_error. The call is never a
+    // success then, even if an exit with exit_code 0 still arrives.
+    bool cancel = 4;
+  }
+}
+
+// ExecStreamStart says what to run.
+message ExecStreamStart {
+  // The command and its arguments. Required, not empty.
+  repeated string cmd = 1;
+  // Working directory; empty uses the default.
+  string cwd = 2;
+  // Set on top of the environment that the command has anyway.
+  map<string, string> env = 3;
+  // 0 for no timeout. Negative is an invalid_argument.
+  int32 timeout_sec = 4;
+  // Limit for stdout and stderr together. 0 uses the daemon's,
+  // ExecConfig.max_output_bytes. A caller can lower that limit, never raise it:
+  // more than the daemon's, or negative, is an invalid_argument.
+  int64 max_output_bytes = 5;
+  // The caller has no stdin to send. The same as stdin_eof right after start,
+  // without the extra message. False is normal here: stdin may follow.
+  bool stdin_eof = 6;
+}
+
+// ExecStreamServerMessage is one binary message from Nexus.
+message ExecStreamServerMessage {
+  oneof payload {
+    // Raw bytes, of any value. Never mixed with stderr.
+    bytes stdout = 1;
+    // Raw bytes, of any value. Never mixed with stdout.
+    bytes stderr = 2;
+    // Terminal: the command ended.
+    ExecStreamExit exit = 3;
+    // Terminal: the stream was rejected or failed.
+    ExecStreamError error = 4;
+  }
+}
+
+// ExecStreamExit is the terminal message of a command that ended. With only
+// default values it is a success; it is still sent, as an empty message.
+message ExecStreamExit {
+  int32 exit_code = 1;
+  // timeout_sec passed and the process tree was killed.
+  bool timed_out = 2;
+  // stdout and stderr together were more than the effective max_output_bytes;
+  // the rest was read and dropped.
+  bool truncated = 3;
+}
+
+// ExecStreamError is the terminal message of a stream that was rejected or
+// failed.
+message ExecStreamError {
+  // One of these; a reader treats any other value as internal, never as success:
+  //   invalid_argument      a value in start isn't valid, such as an empty cmd or
+  //                         a max_output_bytes above the daemon's
+  //   not_found             the VM doesn't exist
+  //   failed_precondition   the VM can't run a command now, such as when stopped
+  //   input_limit_exceeded  more stdin than the daemon allows
+  //   message_too_large     one binary message is larger than the daemon allows
+  //   protocol_error        a message that can't be decoded or is out of order
+  //   internal              anything else
+  string code = 1;
+  // For people; programs use code.
+  string message = 2;
+}
+
 // SetVmImageRequest is the body of PUT /v1/vms/{id}/image.
 message SetVmImageRequest {
   string image = 1;

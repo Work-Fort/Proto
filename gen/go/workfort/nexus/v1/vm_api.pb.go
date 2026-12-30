@@ -1905,6 +1905,471 @@ func (x *ExecVmResponse) GetStderr() string {
 	return ""
 }
 
+// ExecStreamClientMessage is one binary message from the caller.
+type ExecStreamClientMessage struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Payload:
+	//
+	//	*ExecStreamClientMessage_Start
+	//	*ExecStreamClientMessage_Stdin
+	//	*ExecStreamClientMessage_StdinEof
+	//	*ExecStreamClientMessage_Cancel
+	Payload       isExecStreamClientMessage_Payload `protobuf_oneof:"payload"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExecStreamClientMessage) Reset() {
+	*x = ExecStreamClientMessage{}
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExecStreamClientMessage) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExecStreamClientMessage) ProtoMessage() {}
+
+func (x *ExecStreamClientMessage) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExecStreamClientMessage.ProtoReflect.Descriptor instead.
+func (*ExecStreamClientMessage) Descriptor() ([]byte, []int) {
+	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *ExecStreamClientMessage) GetPayload() isExecStreamClientMessage_Payload {
+	if x != nil {
+		return x.Payload
+	}
+	return nil
+}
+
+func (x *ExecStreamClientMessage) GetStart() *ExecStreamStart {
+	if x != nil {
+		if x, ok := x.Payload.(*ExecStreamClientMessage_Start); ok {
+			return x.Start
+		}
+	}
+	return nil
+}
+
+func (x *ExecStreamClientMessage) GetStdin() []byte {
+	if x != nil {
+		if x, ok := x.Payload.(*ExecStreamClientMessage_Stdin); ok {
+			return x.Stdin
+		}
+	}
+	return nil
+}
+
+func (x *ExecStreamClientMessage) GetStdinEof() bool {
+	if x != nil {
+		if x, ok := x.Payload.(*ExecStreamClientMessage_StdinEof); ok {
+			return x.StdinEof
+		}
+	}
+	return false
+}
+
+func (x *ExecStreamClientMessage) GetCancel() bool {
+	if x != nil {
+		if x, ok := x.Payload.(*ExecStreamClientMessage_Cancel); ok {
+			return x.Cancel
+		}
+	}
+	return false
+}
+
+type isExecStreamClientMessage_Payload interface {
+	isExecStreamClientMessage_Payload()
+}
+
+type ExecStreamClientMessage_Start struct {
+	// Exactly once, as the first message.
+	Start *ExecStreamStart `protobuf:"bytes,1,opt,name=start,proto3,oneof"`
+}
+
+type ExecStreamClientMessage_Stdin struct {
+	// Raw bytes for stdin, of any value. Only after start and before stdin_eof.
+	Stdin []byte `protobuf:"bytes,2,opt,name=stdin,proto3,oneof"`
+}
+
+type ExecStreamClientMessage_StdinEof struct {
+	// Closes stdin; stdout and stderr stay open until the exit. Always true:
+	// false is a protocol_error.
+	StdinEof bool `protobuf:"varint,3,opt,name=stdin_eof,json=stdinEof,proto3,oneof"`
+}
+
+type ExecStreamClientMessage_Cancel struct {
+	// Kills the command with its process tree, and is the last message from the
+	// caller. Always true: false is a protocol_error. The call is never a
+	// success then, even if an exit with exit_code 0 still arrives.
+	Cancel bool `protobuf:"varint,4,opt,name=cancel,proto3,oneof"`
+}
+
+func (*ExecStreamClientMessage_Start) isExecStreamClientMessage_Payload() {}
+
+func (*ExecStreamClientMessage_Stdin) isExecStreamClientMessage_Payload() {}
+
+func (*ExecStreamClientMessage_StdinEof) isExecStreamClientMessage_Payload() {}
+
+func (*ExecStreamClientMessage_Cancel) isExecStreamClientMessage_Payload() {}
+
+// ExecStreamStart says what to run.
+type ExecStreamStart struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The command and its arguments. Required, not empty.
+	Cmd []string `protobuf:"bytes,1,rep,name=cmd,proto3" json:"cmd,omitempty"`
+	// Working directory; empty uses the default.
+	Cwd string `protobuf:"bytes,2,opt,name=cwd,proto3" json:"cwd,omitempty"`
+	// Set on top of the environment that the command has anyway.
+	Env map[string]string `protobuf:"bytes,3,rep,name=env,proto3" json:"env,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// 0 for no timeout. Negative is an invalid_argument.
+	TimeoutSec int32 `protobuf:"varint,4,opt,name=timeout_sec,json=timeoutSec,proto3" json:"timeout_sec,omitempty"`
+	// Limit for stdout and stderr together. 0 uses the daemon's,
+	// ExecConfig.max_output_bytes. A caller can lower that limit, never raise it:
+	// more than the daemon's, or negative, is an invalid_argument.
+	MaxOutputBytes int64 `protobuf:"varint,5,opt,name=max_output_bytes,json=maxOutputBytes,proto3" json:"max_output_bytes,omitempty"`
+	// The caller has no stdin to send. The same as stdin_eof right after start,
+	// without the extra message. False is normal here: stdin may follow.
+	StdinEof      bool `protobuf:"varint,6,opt,name=stdin_eof,json=stdinEof,proto3" json:"stdin_eof,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExecStreamStart) Reset() {
+	*x = ExecStreamStart{}
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExecStreamStart) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExecStreamStart) ProtoMessage() {}
+
+func (x *ExecStreamStart) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExecStreamStart.ProtoReflect.Descriptor instead.
+func (*ExecStreamStart) Descriptor() ([]byte, []int) {
+	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *ExecStreamStart) GetCmd() []string {
+	if x != nil {
+		return x.Cmd
+	}
+	return nil
+}
+
+func (x *ExecStreamStart) GetCwd() string {
+	if x != nil {
+		return x.Cwd
+	}
+	return ""
+}
+
+func (x *ExecStreamStart) GetEnv() map[string]string {
+	if x != nil {
+		return x.Env
+	}
+	return nil
+}
+
+func (x *ExecStreamStart) GetTimeoutSec() int32 {
+	if x != nil {
+		return x.TimeoutSec
+	}
+	return 0
+}
+
+func (x *ExecStreamStart) GetMaxOutputBytes() int64 {
+	if x != nil {
+		return x.MaxOutputBytes
+	}
+	return 0
+}
+
+func (x *ExecStreamStart) GetStdinEof() bool {
+	if x != nil {
+		return x.StdinEof
+	}
+	return false
+}
+
+// ExecStreamServerMessage is one binary message from Nexus.
+type ExecStreamServerMessage struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Types that are valid to be assigned to Payload:
+	//
+	//	*ExecStreamServerMessage_Stdout
+	//	*ExecStreamServerMessage_Stderr
+	//	*ExecStreamServerMessage_Exit
+	//	*ExecStreamServerMessage_Error
+	Payload       isExecStreamServerMessage_Payload `protobuf_oneof:"payload"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExecStreamServerMessage) Reset() {
+	*x = ExecStreamServerMessage{}
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExecStreamServerMessage) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExecStreamServerMessage) ProtoMessage() {}
+
+func (x *ExecStreamServerMessage) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExecStreamServerMessage.ProtoReflect.Descriptor instead.
+func (*ExecStreamServerMessage) Descriptor() ([]byte, []int) {
+	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *ExecStreamServerMessage) GetPayload() isExecStreamServerMessage_Payload {
+	if x != nil {
+		return x.Payload
+	}
+	return nil
+}
+
+func (x *ExecStreamServerMessage) GetStdout() []byte {
+	if x != nil {
+		if x, ok := x.Payload.(*ExecStreamServerMessage_Stdout); ok {
+			return x.Stdout
+		}
+	}
+	return nil
+}
+
+func (x *ExecStreamServerMessage) GetStderr() []byte {
+	if x != nil {
+		if x, ok := x.Payload.(*ExecStreamServerMessage_Stderr); ok {
+			return x.Stderr
+		}
+	}
+	return nil
+}
+
+func (x *ExecStreamServerMessage) GetExit() *ExecStreamExit {
+	if x != nil {
+		if x, ok := x.Payload.(*ExecStreamServerMessage_Exit); ok {
+			return x.Exit
+		}
+	}
+	return nil
+}
+
+func (x *ExecStreamServerMessage) GetError() *ExecStreamError {
+	if x != nil {
+		if x, ok := x.Payload.(*ExecStreamServerMessage_Error); ok {
+			return x.Error
+		}
+	}
+	return nil
+}
+
+type isExecStreamServerMessage_Payload interface {
+	isExecStreamServerMessage_Payload()
+}
+
+type ExecStreamServerMessage_Stdout struct {
+	// Raw bytes, of any value. Never mixed with stderr.
+	Stdout []byte `protobuf:"bytes,1,opt,name=stdout,proto3,oneof"`
+}
+
+type ExecStreamServerMessage_Stderr struct {
+	// Raw bytes, of any value. Never mixed with stdout.
+	Stderr []byte `protobuf:"bytes,2,opt,name=stderr,proto3,oneof"`
+}
+
+type ExecStreamServerMessage_Exit struct {
+	// Terminal: the command ended.
+	Exit *ExecStreamExit `protobuf:"bytes,3,opt,name=exit,proto3,oneof"`
+}
+
+type ExecStreamServerMessage_Error struct {
+	// Terminal: the stream was rejected or failed.
+	Error *ExecStreamError `protobuf:"bytes,4,opt,name=error,proto3,oneof"`
+}
+
+func (*ExecStreamServerMessage_Stdout) isExecStreamServerMessage_Payload() {}
+
+func (*ExecStreamServerMessage_Stderr) isExecStreamServerMessage_Payload() {}
+
+func (*ExecStreamServerMessage_Exit) isExecStreamServerMessage_Payload() {}
+
+func (*ExecStreamServerMessage_Error) isExecStreamServerMessage_Payload() {}
+
+// ExecStreamExit is the terminal message of a command that ended. With only
+// default values it is a success; it is still sent, as an empty message.
+type ExecStreamExit struct {
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	ExitCode int32                  `protobuf:"varint,1,opt,name=exit_code,json=exitCode,proto3" json:"exit_code,omitempty"`
+	// timeout_sec passed and the process tree was killed.
+	TimedOut bool `protobuf:"varint,2,opt,name=timed_out,json=timedOut,proto3" json:"timed_out,omitempty"`
+	// stdout and stderr together were more than the effective max_output_bytes;
+	// the rest was read and dropped.
+	Truncated     bool `protobuf:"varint,3,opt,name=truncated,proto3" json:"truncated,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExecStreamExit) Reset() {
+	*x = ExecStreamExit{}
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExecStreamExit) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExecStreamExit) ProtoMessage() {}
+
+func (x *ExecStreamExit) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExecStreamExit.ProtoReflect.Descriptor instead.
+func (*ExecStreamExit) Descriptor() ([]byte, []int) {
+	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *ExecStreamExit) GetExitCode() int32 {
+	if x != nil {
+		return x.ExitCode
+	}
+	return 0
+}
+
+func (x *ExecStreamExit) GetTimedOut() bool {
+	if x != nil {
+		return x.TimedOut
+	}
+	return false
+}
+
+func (x *ExecStreamExit) GetTruncated() bool {
+	if x != nil {
+		return x.Truncated
+	}
+	return false
+}
+
+// ExecStreamError is the terminal message of a stream that was rejected or
+// failed.
+type ExecStreamError struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// One of these; a reader treats any other value as internal, never as success:
+	//
+	//	invalid_argument      a value in start isn't valid, such as an empty cmd or
+	//	                      a max_output_bytes above the daemon's
+	//	not_found             the VM doesn't exist
+	//	failed_precondition   the VM can't run a command now, such as when stopped
+	//	input_limit_exceeded  more stdin than the daemon allows
+	//	message_too_large     one binary message is larger than the daemon allows
+	//	protocol_error        a message that can't be decoded or is out of order
+	//	internal              anything else
+	Code string `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
+	// For people; programs use code.
+	Message       string `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ExecStreamError) Reset() {
+	*x = ExecStreamError{}
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExecStreamError) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExecStreamError) ProtoMessage() {}
+
+func (x *ExecStreamError) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExecStreamError.ProtoReflect.Descriptor instead.
+func (*ExecStreamError) Descriptor() ([]byte, []int) {
+	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *ExecStreamError) GetCode() string {
+	if x != nil {
+		return x.Code
+	}
+	return ""
+}
+
+func (x *ExecStreamError) GetMessage() string {
+	if x != nil {
+		return x.Message
+	}
+	return ""
+}
+
 // SetVmImageRequest is the body of PUT /v1/vms/{id}/image.
 type SetVmImageRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1920,7 +2385,7 @@ type SetVmImageRequest struct {
 
 func (x *SetVmImageRequest) Reset() {
 	*x = SetVmImageRequest{}
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[16]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1932,7 +2397,7 @@ func (x *SetVmImageRequest) String() string {
 func (*SetVmImageRequest) ProtoMessage() {}
 
 func (x *SetVmImageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[16]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1945,7 +2410,7 @@ func (x *SetVmImageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetVmImageRequest.ProtoReflect.Descriptor instead.
 func (*SetVmImageRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{16}
+	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *SetVmImageRequest) GetImage() string {
@@ -2015,7 +2480,7 @@ type SetVmOwnerRequest struct {
 
 func (x *SetVmOwnerRequest) Reset() {
 	*x = SetVmOwnerRequest{}
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[17]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2027,7 +2492,7 @@ func (x *SetVmOwnerRequest) String() string {
 func (*SetVmOwnerRequest) ProtoMessage() {}
 
 func (x *SetVmOwnerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[17]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2040,7 +2505,7 @@ func (x *SetVmOwnerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetVmOwnerRequest.ProtoReflect.Descriptor instead.
 func (*SetVmOwnerRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{17}
+	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *SetVmOwnerRequest) GetOwner() string {
@@ -2069,7 +2534,7 @@ type PatchVmEnvRequest struct {
 
 func (x *PatchVmEnvRequest) Reset() {
 	*x = PatchVmEnvRequest{}
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[18]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2081,7 +2546,7 @@ func (x *PatchVmEnvRequest) String() string {
 func (*PatchVmEnvRequest) ProtoMessage() {}
 
 func (x *PatchVmEnvRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[18]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2094,7 +2559,7 @@ func (x *PatchVmEnvRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PatchVmEnvRequest.ProtoReflect.Descriptor instead.
 func (*PatchVmEnvRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{18}
+	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *PatchVmEnvRequest) GetSet() map[string]string {
@@ -2123,7 +2588,7 @@ type PatchVmSharesRequest struct {
 
 func (x *PatchVmSharesRequest) Reset() {
 	*x = PatchVmSharesRequest{}
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[19]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2135,7 +2600,7 @@ func (x *PatchVmSharesRequest) String() string {
 func (*PatchVmSharesRequest) ProtoMessage() {}
 
 func (x *PatchVmSharesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[19]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2148,7 +2613,7 @@ func (x *PatchVmSharesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PatchVmSharesRequest.ProtoReflect.Descriptor instead.
 func (*PatchVmSharesRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{19}
+	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *PatchVmSharesRequest) GetAdd() []string {
@@ -2175,7 +2640,7 @@ type VmOperationStatus struct {
 
 func (x *VmOperationStatus) Reset() {
 	*x = VmOperationStatus{}
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[20]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2187,7 +2652,7 @@ func (x *VmOperationStatus) String() string {
 func (*VmOperationStatus) ProtoMessage() {}
 
 func (x *VmOperationStatus) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[20]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2200,7 +2665,7 @@ func (x *VmOperationStatus) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VmOperationStatus.ProtoReflect.Descriptor instead.
 func (*VmOperationStatus) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{20}
+	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *VmOperationStatus) GetStatus() string {
@@ -2221,7 +2686,7 @@ type VmHeartbeat struct {
 
 func (x *VmHeartbeat) Reset() {
 	*x = VmHeartbeat{}
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[21]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2233,7 +2698,7 @@ func (x *VmHeartbeat) String() string {
 func (*VmHeartbeat) ProtoMessage() {}
 
 func (x *VmHeartbeat) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[21]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2246,7 +2711,7 @@ func (x *VmHeartbeat) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VmHeartbeat.ProtoReflect.Descriptor instead.
 func (*VmHeartbeat) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{21}
+	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *VmHeartbeat) GetId() string {
@@ -2285,7 +2750,7 @@ type RemoteDeviceSelector struct {
 
 func (x *RemoteDeviceSelector) Reset() {
 	*x = RemoteDeviceSelector{}
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[22]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2297,7 +2762,7 @@ func (x *RemoteDeviceSelector) String() string {
 func (*RemoteDeviceSelector) ProtoMessage() {}
 
 func (x *RemoteDeviceSelector) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[22]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2310,7 +2775,7 @@ func (x *RemoteDeviceSelector) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoteDeviceSelector.ProtoReflect.Descriptor instead.
 func (*RemoteDeviceSelector) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{22}
+	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *RemoteDeviceSelector) GetKind() string {
@@ -2380,7 +2845,7 @@ type RemoteDevice struct {
 
 func (x *RemoteDevice) Reset() {
 	*x = RemoteDevice{}
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[23]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2392,7 +2857,7 @@ func (x *RemoteDevice) String() string {
 func (*RemoteDevice) ProtoMessage() {}
 
 func (x *RemoteDevice) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[23]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2405,7 +2870,7 @@ func (x *RemoteDevice) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoteDevice.ProtoReflect.Descriptor instead.
 func (*RemoteDevice) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{23}
+	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *RemoteDevice) GetId() string {
@@ -2493,7 +2958,7 @@ type RemoteDeviceList struct {
 
 func (x *RemoteDeviceList) Reset() {
 	*x = RemoteDeviceList{}
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[24]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2505,7 +2970,7 @@ func (x *RemoteDeviceList) String() string {
 func (*RemoteDeviceList) ProtoMessage() {}
 
 func (x *RemoteDeviceList) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[24]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2518,7 +2983,7 @@ func (x *RemoteDeviceList) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoteDeviceList.ProtoReflect.Descriptor instead.
 func (*RemoteDeviceList) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{24}
+	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *RemoteDeviceList) GetDevices() []*RemoteDevice {
@@ -2651,7 +3116,7 @@ type RemoteDeviceLease struct {
 
 func (x *RemoteDeviceLease) Reset() {
 	*x = RemoteDeviceLease{}
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[25]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2663,7 +3128,7 @@ func (x *RemoteDeviceLease) String() string {
 func (*RemoteDeviceLease) ProtoMessage() {}
 
 func (x *RemoteDeviceLease) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[25]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2676,7 +3141,7 @@ func (x *RemoteDeviceLease) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoteDeviceLease.ProtoReflect.Descriptor instead.
 func (*RemoteDeviceLease) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{25}
+	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *RemoteDeviceLease) GetLeaseId() string {
@@ -2771,7 +3236,7 @@ type RemoteDeviceStreamClose struct {
 
 func (x *RemoteDeviceStreamClose) Reset() {
 	*x = RemoteDeviceStreamClose{}
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[26]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2783,7 +3248,7 @@ func (x *RemoteDeviceStreamClose) String() string {
 func (*RemoteDeviceStreamClose) ProtoMessage() {}
 
 func (x *RemoteDeviceStreamClose) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[26]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2796,7 +3261,7 @@ func (x *RemoteDeviceStreamClose) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RemoteDeviceStreamClose.ProtoReflect.Descriptor instead.
 func (*RemoteDeviceStreamClose) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{26}
+	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *RemoteDeviceStreamClose) GetReason() string {
@@ -2843,7 +3308,7 @@ type LeaseRemoteDeviceRequest struct {
 
 func (x *LeaseRemoteDeviceRequest) Reset() {
 	*x = LeaseRemoteDeviceRequest{}
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[27]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2855,7 +3320,7 @@ func (x *LeaseRemoteDeviceRequest) String() string {
 func (*LeaseRemoteDeviceRequest) ProtoMessage() {}
 
 func (x *LeaseRemoteDeviceRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[27]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2868,7 +3333,7 @@ func (x *LeaseRemoteDeviceRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LeaseRemoteDeviceRequest.ProtoReflect.Descriptor instead.
 func (*LeaseRemoteDeviceRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{27}
+	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *LeaseRemoteDeviceRequest) GetVmId() string {
@@ -2933,7 +3398,7 @@ type ExtendRemoteDeviceLeaseRequest struct {
 
 func (x *ExtendRemoteDeviceLeaseRequest) Reset() {
 	*x = ExtendRemoteDeviceLeaseRequest{}
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[28]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2945,7 +3410,7 @@ func (x *ExtendRemoteDeviceLeaseRequest) String() string {
 func (*ExtendRemoteDeviceLeaseRequest) ProtoMessage() {}
 
 func (x *ExtendRemoteDeviceLeaseRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[28]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2958,7 +3423,7 @@ func (x *ExtendRemoteDeviceLeaseRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ExtendRemoteDeviceLeaseRequest.ProtoReflect.Descriptor instead.
 func (*ExtendRemoteDeviceLeaseRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{28}
+	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *ExtendRemoteDeviceLeaseRequest) GetLeaseId() string {
@@ -3008,7 +3473,7 @@ type CreateDriveRequest struct {
 
 func (x *CreateDriveRequest) Reset() {
 	*x = CreateDriveRequest{}
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[29]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3020,7 +3485,7 @@ func (x *CreateDriveRequest) String() string {
 func (*CreateDriveRequest) ProtoMessage() {}
 
 func (x *CreateDriveRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[29]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3033,7 +3498,7 @@ func (x *CreateDriveRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateDriveRequest.ProtoReflect.Descriptor instead.
 func (*CreateDriveRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{29}
+	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *CreateDriveRequest) GetOwner() string {
@@ -3107,7 +3572,7 @@ type CloneDriveRequest struct {
 
 func (x *CloneDriveRequest) Reset() {
 	*x = CloneDriveRequest{}
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[30]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3119,7 +3584,7 @@ func (x *CloneDriveRequest) String() string {
 func (*CloneDriveRequest) ProtoMessage() {}
 
 func (x *CloneDriveRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[30]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3132,7 +3597,7 @@ func (x *CloneDriveRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloneDriveRequest.ProtoReflect.Descriptor instead.
 func (*CloneDriveRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{30}
+	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *CloneDriveRequest) GetSourceVolumeRef() string {
@@ -3196,7 +3661,7 @@ type AttachDriveRequest struct {
 
 func (x *AttachDriveRequest) Reset() {
 	*x = AttachDriveRequest{}
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[31]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3208,7 +3673,7 @@ func (x *AttachDriveRequest) String() string {
 func (*AttachDriveRequest) ProtoMessage() {}
 
 func (x *AttachDriveRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[31]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3221,7 +3686,7 @@ func (x *AttachDriveRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AttachDriveRequest.ProtoReflect.Descriptor instead.
 func (*AttachDriveRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{31}
+	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *AttachDriveRequest) GetVmId() string {
@@ -3270,7 +3735,7 @@ type Drive struct {
 
 func (x *Drive) Reset() {
 	*x = Drive{}
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[32]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3282,7 +3747,7 @@ func (x *Drive) String() string {
 func (*Drive) ProtoMessage() {}
 
 func (x *Drive) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[32]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3295,7 +3760,7 @@ func (x *Drive) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Drive.ProtoReflect.Descriptor instead.
 func (*Drive) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{32}
+	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *Drive) GetId() string {
@@ -3442,7 +3907,7 @@ type DriveAttachment struct {
 
 func (x *DriveAttachment) Reset() {
 	*x = DriveAttachment{}
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[33]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3454,7 +3919,7 @@ func (x *DriveAttachment) String() string {
 func (*DriveAttachment) ProtoMessage() {}
 
 func (x *DriveAttachment) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[33]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3467,7 +3932,7 @@ func (x *DriveAttachment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DriveAttachment.ProtoReflect.Descriptor instead.
 func (*DriveAttachment) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{33}
+	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *DriveAttachment) GetVmId() string {
@@ -3494,7 +3959,7 @@ type ListImagesResponse struct {
 
 func (x *ListImagesResponse) Reset() {
 	*x = ListImagesResponse{}
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[34]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3506,7 +3971,7 @@ func (x *ListImagesResponse) String() string {
 func (*ListImagesResponse) ProtoMessage() {}
 
 func (x *ListImagesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[34]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3519,7 +3984,7 @@ func (x *ListImagesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListImagesResponse.ProtoReflect.Descriptor instead.
 func (*ListImagesResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{34}
+	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *ListImagesResponse) GetImages() []*NodeImage {
@@ -3542,7 +4007,7 @@ type NodeImage struct {
 
 func (x *NodeImage) Reset() {
 	*x = NodeImage{}
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[35]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3554,7 +4019,7 @@ func (x *NodeImage) String() string {
 func (*NodeImage) ProtoMessage() {}
 
 func (x *NodeImage) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[35]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3567,7 +4032,7 @@ func (x *NodeImage) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeImage.ProtoReflect.Descriptor instead.
 func (*NodeImage) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{35}
+	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *NodeImage) GetRef() string {
@@ -3611,7 +4076,7 @@ type ListPeersResponse struct {
 
 func (x *ListPeersResponse) Reset() {
 	*x = ListPeersResponse{}
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[36]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3623,7 +4088,7 @@ func (x *ListPeersResponse) String() string {
 func (*ListPeersResponse) ProtoMessage() {}
 
 func (x *ListPeersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[36]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3636,7 +4101,7 @@ func (x *ListPeersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListPeersResponse.ProtoReflect.Descriptor instead.
 func (*ListPeersResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{36}
+	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *ListPeersResponse) GetSelf() string {
@@ -3687,7 +4152,7 @@ type NodePeer struct {
 
 func (x *NodePeer) Reset() {
 	*x = NodePeer{}
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[37]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3699,7 +4164,7 @@ func (x *NodePeer) String() string {
 func (*NodePeer) ProtoMessage() {}
 
 func (x *NodePeer) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[37]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3712,7 +4177,7 @@ func (x *NodePeer) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodePeer.ProtoReflect.Descriptor instead.
 func (*NodePeer) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{37}
+	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *NodePeer) GetName() string {
@@ -3830,7 +4295,7 @@ type NodeMemoryClaims struct {
 
 func (x *NodeMemoryClaims) Reset() {
 	*x = NodeMemoryClaims{}
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[38]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3842,7 +4307,7 @@ func (x *NodeMemoryClaims) String() string {
 func (*NodeMemoryClaims) ProtoMessage() {}
 
 func (x *NodeMemoryClaims) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[38]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3855,7 +4320,7 @@ func (x *NodeMemoryClaims) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use NodeMemoryClaims.ProtoReflect.Descriptor instead.
 func (*NodeMemoryClaims) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{38}
+	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *NodeMemoryClaims) GetCapacityGib() float64 {
@@ -3956,7 +4421,7 @@ type ReplayWebhookResponse struct {
 
 func (x *ReplayWebhookResponse) Reset() {
 	*x = ReplayWebhookResponse{}
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[39]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3968,7 +4433,7 @@ func (x *ReplayWebhookResponse) String() string {
 func (*ReplayWebhookResponse) ProtoMessage() {}
 
 func (x *ReplayWebhookResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[39]
+	mi := &file_workfort_nexus_v1_vm_api_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3981,7 +4446,7 @@ func (x *ReplayWebhookResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReplayWebhookResponse.ProtoReflect.Descriptor instead.
 func (*ReplayWebhookResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{39}
+	return file_workfort_nexus_v1_vm_api_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *ReplayWebhookResponse) GetWebhook() string {
@@ -4210,7 +4675,37 @@ const file_workfort_nexus_v1_vm_api_proto_rawDesc = "" +
 	"\x06stdout\x18\x02 \x01(\tR\x06stdout\x12\x16\n" +
 	"\x06stderr\x18\x03 \x01(\tR\x06stderrB\f\n" +
 	"\n" +
-	"_exit_code\"\x88\x01\n" +
+	"_exit_code\"\xb1\x01\n" +
+	"\x17ExecStreamClientMessage\x12:\n" +
+	"\x05start\x18\x01 \x01(\v2\".workfort.nexus.v1.ExecStreamStartH\x00R\x05start\x12\x16\n" +
+	"\x05stdin\x18\x02 \x01(\fH\x00R\x05stdin\x12\x1d\n" +
+	"\tstdin_eof\x18\x03 \x01(\bH\x00R\bstdinEof\x12\x18\n" +
+	"\x06cancel\x18\x04 \x01(\bH\x00R\x06cancelB\t\n" +
+	"\apayload\"\x94\x02\n" +
+	"\x0fExecStreamStart\x12\x10\n" +
+	"\x03cmd\x18\x01 \x03(\tR\x03cmd\x12\x10\n" +
+	"\x03cwd\x18\x02 \x01(\tR\x03cwd\x12=\n" +
+	"\x03env\x18\x03 \x03(\v2+.workfort.nexus.v1.ExecStreamStart.EnvEntryR\x03env\x12\x1f\n" +
+	"\vtimeout_sec\x18\x04 \x01(\x05R\n" +
+	"timeoutSec\x12(\n" +
+	"\x10max_output_bytes\x18\x05 \x01(\x03R\x0emaxOutputBytes\x12\x1b\n" +
+	"\tstdin_eof\x18\x06 \x01(\bR\bstdinEof\x1a6\n" +
+	"\bEnvEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xcd\x01\n" +
+	"\x17ExecStreamServerMessage\x12\x18\n" +
+	"\x06stdout\x18\x01 \x01(\fH\x00R\x06stdout\x12\x18\n" +
+	"\x06stderr\x18\x02 \x01(\fH\x00R\x06stderr\x127\n" +
+	"\x04exit\x18\x03 \x01(\v2!.workfort.nexus.v1.ExecStreamExitH\x00R\x04exit\x12:\n" +
+	"\x05error\x18\x04 \x01(\v2\".workfort.nexus.v1.ExecStreamErrorH\x00R\x05errorB\t\n" +
+	"\apayload\"h\n" +
+	"\x0eExecStreamExit\x12\x1b\n" +
+	"\texit_code\x18\x01 \x01(\x05R\bexitCode\x12\x1b\n" +
+	"\ttimed_out\x18\x02 \x01(\bR\btimedOut\x12\x1c\n" +
+	"\ttruncated\x18\x03 \x01(\bR\ttruncated\"?\n" +
+	"\x0fExecStreamError\x12\x12\n" +
+	"\x04code\x18\x01 \x01(\tR\x04code\x12\x18\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\"\x88\x01\n" +
 	"\x11SetVmImageRequest\x12\x14\n" +
 	"\x05image\x18\x01 \x01(\tR\x05image\x12\"\n" +
 	"\n" +
@@ -4399,7 +4894,7 @@ func file_workfort_nexus_v1_vm_api_proto_rawDescGZIP() []byte {
 	return file_workfort_nexus_v1_vm_api_proto_rawDescData
 }
 
-var file_workfort_nexus_v1_vm_api_proto_msgTypes = make([]protoimpl.MessageInfo, 46)
+var file_workfort_nexus_v1_vm_api_proto_msgTypes = make([]protoimpl.MessageInfo, 52)
 var file_workfort_nexus_v1_vm_api_proto_goTypes = []any{
 	(*CreateVmRequest)(nil),                // 0: workfort.nexus.v1.CreateVmRequest
 	(*VmDns)(nil),                          // 1: workfort.nexus.v1.VmDns
@@ -4417,78 +4912,88 @@ var file_workfort_nexus_v1_vm_api_proto_goTypes = []any{
 	(*StopVmRequest)(nil),                  // 13: workfort.nexus.v1.StopVmRequest
 	(*ExecVmRequest)(nil),                  // 14: workfort.nexus.v1.ExecVmRequest
 	(*ExecVmResponse)(nil),                 // 15: workfort.nexus.v1.ExecVmResponse
-	(*SetVmImageRequest)(nil),              // 16: workfort.nexus.v1.SetVmImageRequest
-	(*SetVmOwnerRequest)(nil),              // 17: workfort.nexus.v1.SetVmOwnerRequest
-	(*PatchVmEnvRequest)(nil),              // 18: workfort.nexus.v1.PatchVmEnvRequest
-	(*PatchVmSharesRequest)(nil),           // 19: workfort.nexus.v1.PatchVmSharesRequest
-	(*VmOperationStatus)(nil),              // 20: workfort.nexus.v1.VmOperationStatus
-	(*VmHeartbeat)(nil),                    // 21: workfort.nexus.v1.VmHeartbeat
-	(*RemoteDeviceSelector)(nil),           // 22: workfort.nexus.v1.RemoteDeviceSelector
-	(*RemoteDevice)(nil),                   // 23: workfort.nexus.v1.RemoteDevice
-	(*RemoteDeviceList)(nil),               // 24: workfort.nexus.v1.RemoteDeviceList
-	(*RemoteDeviceLease)(nil),              // 25: workfort.nexus.v1.RemoteDeviceLease
-	(*RemoteDeviceStreamClose)(nil),        // 26: workfort.nexus.v1.RemoteDeviceStreamClose
-	(*LeaseRemoteDeviceRequest)(nil),       // 27: workfort.nexus.v1.LeaseRemoteDeviceRequest
-	(*ExtendRemoteDeviceLeaseRequest)(nil), // 28: workfort.nexus.v1.ExtendRemoteDeviceLeaseRequest
-	(*CreateDriveRequest)(nil),             // 29: workfort.nexus.v1.CreateDriveRequest
-	(*CloneDriveRequest)(nil),              // 30: workfort.nexus.v1.CloneDriveRequest
-	(*AttachDriveRequest)(nil),             // 31: workfort.nexus.v1.AttachDriveRequest
-	(*Drive)(nil),                          // 32: workfort.nexus.v1.Drive
-	(*DriveAttachment)(nil),                // 33: workfort.nexus.v1.DriveAttachment
-	(*ListImagesResponse)(nil),             // 34: workfort.nexus.v1.ListImagesResponse
-	(*NodeImage)(nil),                      // 35: workfort.nexus.v1.NodeImage
-	(*ListPeersResponse)(nil),              // 36: workfort.nexus.v1.ListPeersResponse
-	(*NodePeer)(nil),                       // 37: workfort.nexus.v1.NodePeer
-	(*NodeMemoryClaims)(nil),               // 38: workfort.nexus.v1.NodeMemoryClaims
-	(*ReplayWebhookResponse)(nil),          // 39: workfort.nexus.v1.ReplayWebhookResponse
-	nil,                                    // 40: workfort.nexus.v1.CreateVmRequest.LabelsEntry
-	nil,                                    // 41: workfort.nexus.v1.CreateVmRequest.EnvEntry
-	nil,                                    // 42: workfort.nexus.v1.Vm.EnvEntry
-	nil,                                    // 43: workfort.nexus.v1.Vm.LabelsEntry
-	nil,                                    // 44: workfort.nexus.v1.PatchVmEnvRequest.SetEntry
-	nil,                                    // 45: workfort.nexus.v1.NodePeer.LabelsEntry
-	(*VmEndpoint)(nil),                     // 46: workfort.nexus.v1.VmEndpoint
-	(*VmHold)(nil),                         // 47: workfort.nexus.v1.VmHold
-	(*timestamppb.Timestamp)(nil),          // 48: google.protobuf.Timestamp
+	(*ExecStreamClientMessage)(nil),        // 16: workfort.nexus.v1.ExecStreamClientMessage
+	(*ExecStreamStart)(nil),                // 17: workfort.nexus.v1.ExecStreamStart
+	(*ExecStreamServerMessage)(nil),        // 18: workfort.nexus.v1.ExecStreamServerMessage
+	(*ExecStreamExit)(nil),                 // 19: workfort.nexus.v1.ExecStreamExit
+	(*ExecStreamError)(nil),                // 20: workfort.nexus.v1.ExecStreamError
+	(*SetVmImageRequest)(nil),              // 21: workfort.nexus.v1.SetVmImageRequest
+	(*SetVmOwnerRequest)(nil),              // 22: workfort.nexus.v1.SetVmOwnerRequest
+	(*PatchVmEnvRequest)(nil),              // 23: workfort.nexus.v1.PatchVmEnvRequest
+	(*PatchVmSharesRequest)(nil),           // 24: workfort.nexus.v1.PatchVmSharesRequest
+	(*VmOperationStatus)(nil),              // 25: workfort.nexus.v1.VmOperationStatus
+	(*VmHeartbeat)(nil),                    // 26: workfort.nexus.v1.VmHeartbeat
+	(*RemoteDeviceSelector)(nil),           // 27: workfort.nexus.v1.RemoteDeviceSelector
+	(*RemoteDevice)(nil),                   // 28: workfort.nexus.v1.RemoteDevice
+	(*RemoteDeviceList)(nil),               // 29: workfort.nexus.v1.RemoteDeviceList
+	(*RemoteDeviceLease)(nil),              // 30: workfort.nexus.v1.RemoteDeviceLease
+	(*RemoteDeviceStreamClose)(nil),        // 31: workfort.nexus.v1.RemoteDeviceStreamClose
+	(*LeaseRemoteDeviceRequest)(nil),       // 32: workfort.nexus.v1.LeaseRemoteDeviceRequest
+	(*ExtendRemoteDeviceLeaseRequest)(nil), // 33: workfort.nexus.v1.ExtendRemoteDeviceLeaseRequest
+	(*CreateDriveRequest)(nil),             // 34: workfort.nexus.v1.CreateDriveRequest
+	(*CloneDriveRequest)(nil),              // 35: workfort.nexus.v1.CloneDriveRequest
+	(*AttachDriveRequest)(nil),             // 36: workfort.nexus.v1.AttachDriveRequest
+	(*Drive)(nil),                          // 37: workfort.nexus.v1.Drive
+	(*DriveAttachment)(nil),                // 38: workfort.nexus.v1.DriveAttachment
+	(*ListImagesResponse)(nil),             // 39: workfort.nexus.v1.ListImagesResponse
+	(*NodeImage)(nil),                      // 40: workfort.nexus.v1.NodeImage
+	(*ListPeersResponse)(nil),              // 41: workfort.nexus.v1.ListPeersResponse
+	(*NodePeer)(nil),                       // 42: workfort.nexus.v1.NodePeer
+	(*NodeMemoryClaims)(nil),               // 43: workfort.nexus.v1.NodeMemoryClaims
+	(*ReplayWebhookResponse)(nil),          // 44: workfort.nexus.v1.ReplayWebhookResponse
+	nil,                                    // 45: workfort.nexus.v1.CreateVmRequest.LabelsEntry
+	nil,                                    // 46: workfort.nexus.v1.CreateVmRequest.EnvEntry
+	nil,                                    // 47: workfort.nexus.v1.Vm.EnvEntry
+	nil,                                    // 48: workfort.nexus.v1.Vm.LabelsEntry
+	nil,                                    // 49: workfort.nexus.v1.ExecStreamStart.EnvEntry
+	nil,                                    // 50: workfort.nexus.v1.PatchVmEnvRequest.SetEntry
+	nil,                                    // 51: workfort.nexus.v1.NodePeer.LabelsEntry
+	(*VmEndpoint)(nil),                     // 52: workfort.nexus.v1.VmEndpoint
+	(*VmHold)(nil),                         // 53: workfort.nexus.v1.VmHold
+	(*timestamppb.Timestamp)(nil),          // 54: google.protobuf.Timestamp
 }
 var file_workfort_nexus_v1_vm_api_proto_depIdxs = []int32{
-	40, // 0: workfort.nexus.v1.CreateVmRequest.labels:type_name -> workfort.nexus.v1.CreateVmRequest.LabelsEntry
+	45, // 0: workfort.nexus.v1.CreateVmRequest.labels:type_name -> workfort.nexus.v1.CreateVmRequest.LabelsEntry
 	1,  // 1: workfort.nexus.v1.CreateVmRequest.dns:type_name -> workfort.nexus.v1.VmDns
 	4,  // 2: workfort.nexus.v1.CreateVmRequest.health_check:type_name -> workfort.nexus.v1.VmHealthCheck
-	41, // 3: workfort.nexus.v1.CreateVmRequest.env:type_name -> workfort.nexus.v1.CreateVmRequest.EnvEntry
-	22, // 4: workfort.nexus.v1.CreateVmRequest.remote_devices:type_name -> workfort.nexus.v1.RemoteDeviceSelector
+	46, // 3: workfort.nexus.v1.CreateVmRequest.env:type_name -> workfort.nexus.v1.CreateVmRequest.EnvEntry
+	27, // 4: workfort.nexus.v1.CreateVmRequest.remote_devices:type_name -> workfort.nexus.v1.RemoteDeviceSelector
 	2,  // 5: workfort.nexus.v1.CreateVmRequest.secret_files:type_name -> workfort.nexus.v1.VmSecretFile
-	46, // 6: workfort.nexus.v1.CreateVmRequest.endpoints:type_name -> workfort.nexus.v1.VmEndpoint
+	52, // 6: workfort.nexus.v1.CreateVmRequest.endpoints:type_name -> workfort.nexus.v1.VmEndpoint
 	5,  // 7: workfort.nexus.v1.VmHealthCheck.http:type_name -> workfort.nexus.v1.VmHttpHealthCheck
 	1,  // 8: workfort.nexus.v1.Vm.dns:type_name -> workfort.nexus.v1.VmDns
-	47, // 9: workfort.nexus.v1.Vm.hold:type_name -> workfort.nexus.v1.VmHold
+	53, // 9: workfort.nexus.v1.Vm.hold:type_name -> workfort.nexus.v1.VmHold
 	4,  // 10: workfort.nexus.v1.Vm.health_check:type_name -> workfort.nexus.v1.VmHealthCheck
 	6,  // 11: workfort.nexus.v1.Vm.health:type_name -> workfort.nexus.v1.VmHealth
-	42, // 12: workfort.nexus.v1.Vm.env:type_name -> workfort.nexus.v1.Vm.EnvEntry
+	47, // 12: workfort.nexus.v1.Vm.env:type_name -> workfort.nexus.v1.Vm.EnvEntry
 	3,  // 13: workfort.nexus.v1.Vm.secrets:type_name -> workfort.nexus.v1.VmSecretInfo
-	43, // 14: workfort.nexus.v1.Vm.labels:type_name -> workfort.nexus.v1.Vm.LabelsEntry
+	48, // 14: workfort.nexus.v1.Vm.labels:type_name -> workfort.nexus.v1.Vm.LabelsEntry
 	11, // 15: workfort.nexus.v1.Vm.share_mounts:type_name -> workfort.nexus.v1.VmShareMount
-	23, // 16: workfort.nexus.v1.Vm.remote_devices:type_name -> workfort.nexus.v1.RemoteDevice
-	46, // 17: workfort.nexus.v1.Vm.endpoints:type_name -> workfort.nexus.v1.VmEndpoint
+	28, // 16: workfort.nexus.v1.Vm.remote_devices:type_name -> workfort.nexus.v1.RemoteDevice
+	52, // 17: workfort.nexus.v1.Vm.endpoints:type_name -> workfort.nexus.v1.VmEndpoint
 	8,  // 18: workfort.nexus.v1.Vm.hardware:type_name -> workfort.nexus.v1.VmHardware
 	9,  // 19: workfort.nexus.v1.VmHardware.resolved:type_name -> workfort.nexus.v1.VmResolvedDevice
 	10, // 20: workfort.nexus.v1.VmHardware.devices:type_name -> workfort.nexus.v1.VmHardwareDevice
 	2,  // 21: workfort.nexus.v1.StartVmRequest.secret_files:type_name -> workfort.nexus.v1.VmSecretFile
-	44, // 22: workfort.nexus.v1.PatchVmEnvRequest.set:type_name -> workfort.nexus.v1.PatchVmEnvRequest.SetEntry
-	48, // 23: workfort.nexus.v1.RemoteDeviceSelector.expires_at:type_name -> google.protobuf.Timestamp
-	25, // 24: workfort.nexus.v1.RemoteDevice.lease:type_name -> workfort.nexus.v1.RemoteDeviceLease
-	23, // 25: workfort.nexus.v1.RemoteDeviceList.devices:type_name -> workfort.nexus.v1.RemoteDevice
-	26, // 26: workfort.nexus.v1.RemoteDeviceLease.last_stream_close:type_name -> workfort.nexus.v1.RemoteDeviceStreamClose
-	33, // 27: workfort.nexus.v1.Drive.attachments:type_name -> workfort.nexus.v1.DriveAttachment
-	35, // 28: workfort.nexus.v1.ListImagesResponse.images:type_name -> workfort.nexus.v1.NodeImage
-	37, // 29: workfort.nexus.v1.ListPeersResponse.peers:type_name -> workfort.nexus.v1.NodePeer
-	45, // 30: workfort.nexus.v1.NodePeer.labels:type_name -> workfort.nexus.v1.NodePeer.LabelsEntry
-	38, // 31: workfort.nexus.v1.NodePeer.memory:type_name -> workfort.nexus.v1.NodeMemoryClaims
-	32, // [32:32] is the sub-list for method output_type
-	32, // [32:32] is the sub-list for method input_type
-	32, // [32:32] is the sub-list for extension type_name
-	32, // [32:32] is the sub-list for extension extendee
-	0,  // [0:32] is the sub-list for field type_name
+	17, // 22: workfort.nexus.v1.ExecStreamClientMessage.start:type_name -> workfort.nexus.v1.ExecStreamStart
+	49, // 23: workfort.nexus.v1.ExecStreamStart.env:type_name -> workfort.nexus.v1.ExecStreamStart.EnvEntry
+	19, // 24: workfort.nexus.v1.ExecStreamServerMessage.exit:type_name -> workfort.nexus.v1.ExecStreamExit
+	20, // 25: workfort.nexus.v1.ExecStreamServerMessage.error:type_name -> workfort.nexus.v1.ExecStreamError
+	50, // 26: workfort.nexus.v1.PatchVmEnvRequest.set:type_name -> workfort.nexus.v1.PatchVmEnvRequest.SetEntry
+	54, // 27: workfort.nexus.v1.RemoteDeviceSelector.expires_at:type_name -> google.protobuf.Timestamp
+	30, // 28: workfort.nexus.v1.RemoteDevice.lease:type_name -> workfort.nexus.v1.RemoteDeviceLease
+	28, // 29: workfort.nexus.v1.RemoteDeviceList.devices:type_name -> workfort.nexus.v1.RemoteDevice
+	31, // 30: workfort.nexus.v1.RemoteDeviceLease.last_stream_close:type_name -> workfort.nexus.v1.RemoteDeviceStreamClose
+	38, // 31: workfort.nexus.v1.Drive.attachments:type_name -> workfort.nexus.v1.DriveAttachment
+	40, // 32: workfort.nexus.v1.ListImagesResponse.images:type_name -> workfort.nexus.v1.NodeImage
+	42, // 33: workfort.nexus.v1.ListPeersResponse.peers:type_name -> workfort.nexus.v1.NodePeer
+	51, // 34: workfort.nexus.v1.NodePeer.labels:type_name -> workfort.nexus.v1.NodePeer.LabelsEntry
+	43, // 35: workfort.nexus.v1.NodePeer.memory:type_name -> workfort.nexus.v1.NodeMemoryClaims
+	36, // [36:36] is the sub-list for method output_type
+	36, // [36:36] is the sub-list for method input_type
+	36, // [36:36] is the sub-list for extension type_name
+	36, // [36:36] is the sub-list for extension extendee
+	0,  // [0:36] is the sub-list for field type_name
 }
 
 func init() { file_workfort_nexus_v1_vm_api_proto_init() }
@@ -4500,15 +5005,27 @@ func file_workfort_nexus_v1_vm_api_proto_init() {
 	file_workfort_nexus_v1_vm_api_proto_msgTypes[7].OneofWrappers = []any{}
 	file_workfort_nexus_v1_vm_api_proto_msgTypes[13].OneofWrappers = []any{}
 	file_workfort_nexus_v1_vm_api_proto_msgTypes[15].OneofWrappers = []any{}
-	file_workfort_nexus_v1_vm_api_proto_msgTypes[16].OneofWrappers = []any{}
-	file_workfort_nexus_v1_vm_api_proto_msgTypes[17].OneofWrappers = []any{}
+	file_workfort_nexus_v1_vm_api_proto_msgTypes[16].OneofWrappers = []any{
+		(*ExecStreamClientMessage_Start)(nil),
+		(*ExecStreamClientMessage_Stdin)(nil),
+		(*ExecStreamClientMessage_StdinEof)(nil),
+		(*ExecStreamClientMessage_Cancel)(nil),
+	}
+	file_workfort_nexus_v1_vm_api_proto_msgTypes[18].OneofWrappers = []any{
+		(*ExecStreamServerMessage_Stdout)(nil),
+		(*ExecStreamServerMessage_Stderr)(nil),
+		(*ExecStreamServerMessage_Exit)(nil),
+		(*ExecStreamServerMessage_Error)(nil),
+	}
+	file_workfort_nexus_v1_vm_api_proto_msgTypes[21].OneofWrappers = []any{}
+	file_workfort_nexus_v1_vm_api_proto_msgTypes[22].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_nexus_v1_vm_api_proto_rawDesc), len(file_workfort_nexus_v1_vm_api_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   46,
+			NumMessages:   52,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

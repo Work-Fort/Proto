@@ -432,6 +432,7 @@ exists here and at least one side still uses a hand-written struct.
 | Flow → Hive | certificates of ephemeral workers: begin, status, retire (`/v1/worker-enrollments...`) | `hive/v1/worker_enrollment.proto` | Defined; new here |
 | Hive → Flow | lease of a worker attempt, before a certificate is signed (`GET /v1/worker-attempts/{attempt_id}/lease`) | `WorkerAttemptLease` (`flow/v1/worker_lease.proto`) | Defined; new here |
 | Clients → Hive | whether an agent is in the worker pool (`/v1/agents/{agent_id}/worker-pool-eligibility`) | `WorkerPoolEligibility` (`hive/v1/worker_enrollment.proto`) | Defined; new here |
+| Clients → Nexus | run a command in a VM with binary stdin, stdout and stderr (`GET /v1/vms/{id}/exec/stream`, WebSocket); see [Exec stream in Nexus](#exec-stream-in-nexus) | `ExecStreamClientMessage`, `ExecStreamServerMessage` (`nexus/v1/vm_api.proto`) | Defined; new here |
 | Scope → Nexus | remote devices: list, lend (`POST /v1/remote-devices/{id}/lease`), extend (`PATCH`, new) | `RemoteDeviceList`, `LeaseRemoteDeviceRequest`, `ExtendRemoteDeviceLeaseRequest`, `RemoteDeviceLease` (`nexus/v1/vm_api.proto`) | Defined |
 | Scope ↔ Nexus | `GET /v1/remote-devices/connect` WebSocket control frames | `RegisterRemoteDevicesFrame`, `RemoteDevicesRegisteredFrame`, `RemoteDeviceLeaseUpdatedFrame`, `RemoteDeviceStreamOpenFrame`, `RemoteDeviceStreamReadyFrame`, `RemoteDeviceStreamCloseFrame`, `RemoteDeviceTunnelErrorFrame` (`nexus/v1/remote_device_tunnel.proto`) | Defined; an ended lease is `"lease": null` today and left out by the wire helpers |
 | Nexus ↔ Nexus (nodes of one cluster) | remote devices of another node: local query, lease, attach to a VM or job that is being created, VM resolution, bridges, lease confirmation (reserved or committed) and end, stream handshake; ownership of devices, recorded by quorum: claim, renew, release, lease projection, cutover coverage (`/v1/peer/remote-devices/...`) | `nexus/v1/remote_device_peer.proto` | Defined; new here |
@@ -635,6 +636,59 @@ caller, or that the caller sent. The rules are in
   list again, and also does so after every connect and reconnect. When a card is posted or
   closed, the affected users are those it is for and its sender, each once and only if they
   can read the channel.
+
+### Exec stream in Nexus
+
+`GET /v1/vms/{id}/exec/stream` upgrades to a WebSocket and runs one command in a VM, with raw
+bytes in both directions. The rules are in
+[`vm_api.proto`](../proto/workfort/nexus/v1/vm_api.proto), "Exec stream", with cases in
+[`nexus_exec_stream.json`](../contract-tests/nexus_exec_stream.json):
+
+- **The POST calls don't change.** `POST /v1/vms/{id}/exec` and `POST /v1/vms/{id}/exec/stream`
+  (server-sent events with text) stay as they are.
+- **`vm:exec` on this VM, before the upgrade.** The right to read the VM or its console isn't
+  enough, and browser origins that Nexus doesn't trust are refused.
+- **One Protobuf message per WebSocket binary message,** in the binary encoding, so the JSON
+  wire helpers don't apply. WebSocket may split a message into frames; the reader puts them
+  together first.
+- **The caller sends `start` once and first,** then `stdin` and `stdin_eof`. `stdin_eof` closes
+  only stdin: output goes on until the exit. A caller without stdin sets `stdin_eof` in `start`.
+  A second `stdin_eof`, `stdin_eof` or `cancel` with `false` as its own message, and a message
+  without a payload are a `protocol_error`; `stdin_eof` `false` in `start` is normal.
+- **`stdout` and `stderr` are never mixed** and may have any bytes, also ones that aren't UTF-8.
+- **Exactly one terminal message,** `exit` or `error`, when the command completes, is cancelled,
+  or Nexus rejects the stream.
+- **`cancel` ends the input and wins.** Any message from the caller after it is a
+  `protocol_error`. Nexus still sends one terminal message if the connection can be written to,
+  of either kind. The call is cancelled even if that is an `exit` with `exit_code` 0 that was
+  already on its way.
+- **Success** is only an `exit` with `exit_code` 0 and neither `timed_out` nor `truncated`, in a
+  call that wasn't cancelled. A missing terminal message, an `error`, or any other `exit` is a
+  partial or failed result: never use its output as a complete artifact or bundle. The caller may
+  still show or log that output, bounded, to explain the failure, such as compiler or test errors.
+- **Limits.** Too much stdin is rejected with `input_limit_exceeded`. Output over the limit is
+  read and dropped, and the exit has `truncated`. `max_output_bytes` in `start` can lower
+  the limit, never raise it; 0 uses the daemon's. More than the daemon's, a negative one and a
+  negative `timeout_sec` are an `invalid_argument`.
+- **The daemon's limits are in its database,** as `ExecConfig` in
+  [`config_api.proto`](../proto/workfort/nexus/v1/config_api.proto) (`GET` and
+  `PUT /v1/config/exec`, and `exec` in `GET /v1/config` and `POST /v1/config/import`). A limit
+  that is absent has its default. One that is present must be greater than 0: a 0 or a negative
+  one refuses the whole `PUT` or import. The fields are `optional int64`, so a 0 stays different
+  from an absent limit. A change applies at once to new calls, without a restart; calls that
+  already run keep their limits.
+
+  | Setting | For | Default |
+  |---|---|---|
+  | `max_input_bytes` | all stdin of a call | 1 GiB (1073741824) |
+  | `max_output_bytes` | stdout and stderr of a call together | 1 GiB (1073741824) |
+  | `max_message_bytes` | one binary message | 4 MiB (4194304) |
+
+- **Nothing keeps running.** A timeout, `cancel` or a lost connection kills the command with its
+  process tree.
+- **Error codes:** `invalid_argument`, `not_found`, `failed_precondition`,
+  `input_limit_exceeded`, `message_too_large`, `protocol_error` and `internal`. A reader treats
+  any other code as `internal`, never as success.
 
 ### Message search in Sharkfin
 
@@ -1367,8 +1421,8 @@ the `/v1/storage/usage` route of Flow, Nexus, Combine and Sharkfin,
 Sharkfin's `/api/v1/storage/attachments...` and `/api/v1/admin/storage/retention` routes, its `/api/v1/messages/search` route,
 its `/api/v1/me/wake-channels...` and `/api/v1/channels/{channel}/wake-agents...` routes and its `/api/v1/wake/check-target` route,
 its `/api/v1/channels/{channel}/messages/{seq}/references` route,
-Hive's `/v1/authz/invalidations/stream`, `/v1/documents/{id}/attachments`, `/v1/me/devices/grants`, `/v1/runtime-env...` and `/v1/settings/keepers` routes, Pylon's `/api/shared-ui/...` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`
-and `/v1/peer/remote-devices/...` and `/v1/delegated/jobs/{id}/...` routes, are newer: their types were added here first.
+Hive's `/v1/authz/invalidations/stream`, `/v1/documents/{id}/attachments`, `/v1/me/devices/grants`, `/v1/runtime-env...` and `/v1/settings/keepers` routes, Pylon's `/api/shared-ui/...` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`,
+`GET /v1/vms/{id}/exec/stream`, `/v1/config/exec` and the `/v1/peer/remote-devices/...` and `/v1/delegated/jobs/{id}/...` routes, are newer: their types were added here first.
 
 `A` → `B` is the request and the answer; a single type is the only JSON body. "Typed"
 only means that the type exists here, not that the service uses it. Query parameters
@@ -1380,11 +1434,11 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | --- | --- | --- | --- | --- |
 | Flow | 176 | 146 | 30 | 0 |
 | Hive | 212 | 179 | 33 | 0 |
-| Nexus | 266 | 211 | 55 | 0 |
+| Nexus | 269 | 214 | 55 | 0 |
 | Combine | 139 | 126 | 13 | 0 |
 | Sharkfin | 131 | 105 | 26 | 0 |
 | Pylon | 61 | 47 | 14 | 0 |
-| **All** | 985 | 814 | 171 | 0 |
+| **All** | 988 | 817 | 171 | 0 |
 
 ### Flow
 
@@ -1908,6 +1962,8 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/v1/config/engines` | `ListEngineConfigsResponse` |
 | PUT | `/v1/config/engines/{name}` | `EngineConfig` → `PutNamedConfigResponse` |
 | DELETE | `/v1/config/engines/{name}` | `DeleteNamedConfigResponse` |
+| GET | `/v1/config/exec` | `ExecConfig` |
+| PUT | `/v1/config/exec` | `ExecConfig` → `PutConfigSectionResponse` |
 | GET | `/v1/config/gpu-clocks` | `GpuClocksConfig` |
 | PUT | `/v1/config/gpu-clocks` | `GpuClocksConfig` → `PutConfigSectionResponse` |
 | POST | `/v1/config/import` | `ImportNexusConfigRequest` → `ImportNexusConfigResponse` |
@@ -2092,6 +2148,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | PUT | `/v1/vms/{id}/env` | `ReplaceVmEnvRequest` → `Vm` |
 | PATCH | `/v1/vms/{id}/env` | `PatchVmEnvRequest` → `Vm` |
 | POST | `/v1/vms/{id}/exec` | `ExecVmRequest` → `ExecVmResponse` |
+| GET | `/v1/vms/{id}/exec/stream` | `ExecStreamClientMessage`, `ExecStreamServerMessage` (WebSocket binary messages, Protobuf binary encoding) |
 | POST | `/v1/vms/{id}/exec/stream` | None: not JSON: logs, files, archives, streams, web assets |
 | POST | `/v1/vms/{id}/export` | None: not JSON: logs, files, archives, streams, web assets |
 | PUT | `/v1/vms/{id}/health-check` | `SetVmHealthCheckRequest` → `Vm` |

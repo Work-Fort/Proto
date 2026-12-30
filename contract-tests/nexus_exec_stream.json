@@ -1,0 +1,1037 @@
+{
+  "version": 1,
+  "description": "Contract vectors for the exec stream of workfort.nexus.v1, GET /v1/vms/{id}/exec/stream. See proto/workfort/nexus/v1/vm_api.proto, \"Exec stream\". Each entry of `client_messages` (ExecStreamClientMessage) and `server_messages` (ExecStreamServerMessage) is one WebSocket binary message: `binary_hex` is its content, in the Protobuf binary encoding, and `body` is the same message as ProtoJSON, only to read it here; bytes are base64 there. JSON is never sent on the stream. A writer may order the entries of `env` differently; these are sorted by key. `client_sequences` are IDs of `client_messages` in the order sent; `error` is the code that the last message is rejected with, and without it the sequence is accepted; the daemon's limits are the defaults of ExecConfig. `outcomes` are IDs of `server_messages` in the order received before the connection ended; `valid` is whether there is exactly one terminal message and it is the last one, and `success` is whether the caller may use the output as a complete artifact; without it the output is only for diagnostics. `cancelled` is whether the caller sent cancel, and `error` is the code as the caller treats it. `configs` are JSON bodies of the exec settings (ExecConfig in proto/workfort/nexus/v1/config_api.proto): `type` is the message of `body`, `written` is the body when it is written again, if it differs, and `limits` are the limits that then apply, as text, with the defaults filled in. With `refused`, Nexus refuses the whole body and there are no `limits`.",
+  "client_messages": [
+    {
+      "id": "start-minimal",
+      "title": "Only a command",
+      "body": {
+        "start": {
+          "cmd": [
+            "cat"
+          ]
+        }
+      },
+      "binary_hex": "0a050a03636174"
+    },
+    {
+      "id": "start-full",
+      "title": "Every field",
+      "body": {
+        "start": {
+          "cmd": [
+            "sh",
+            "-c",
+            "cat >out"
+          ],
+          "cwd": "/work",
+          "env": {
+            "EMPTY": "",
+            "LANG": "C.UTF-8"
+          },
+          "timeout_sec": 30,
+          "max_output_bytes": "4294967296",
+          "stdin_eof": true
+        }
+      },
+      "binary_hex": "0a3f0a0273680a022d630a08636174203e6f757412052f776f726b1a090a05454d50545912001a0f0a044c414e471207432e5554462d38201e2880808080103001"
+    },
+    {
+      "id": "start-stdin-eof",
+      "title": "No stdin to send",
+      "body": {
+        "start": {
+          "cmd": [
+            "true"
+          ],
+          "stdin_eof": true
+        }
+      },
+      "binary_hex": "0a080a04747275653001"
+    },
+    {
+      "id": "start-empty-cmd",
+      "title": "A start without a command decodes, and is refused",
+      "body": {
+        "start": {}
+      },
+      "binary_hex": "0a00"
+    },
+    {
+      "id": "start-negative-timeout",
+      "title": "A negative timeout decodes, and is refused",
+      "body": {
+        "start": {
+          "cmd": [
+            "cat"
+          ],
+          "timeout_sec": -1
+        }
+      },
+      "binary_hex": "0a100a0363617420ffffffffffffffffff01"
+    },
+    {
+      "id": "start-negative-output",
+      "title": "A negative output limit decodes, and is refused",
+      "body": {
+        "start": {
+          "cmd": [
+            "cat"
+          ],
+          "max_output_bytes": "-1"
+        }
+      },
+      "binary_hex": "0a100a0363617428ffffffffffffffffff01"
+    },
+    {
+      "id": "start-output-at-limit",
+      "title": "The daemon's default output limit",
+      "body": {
+        "start": {
+          "cmd": [
+            "cat"
+          ],
+          "max_output_bytes": "1073741824"
+        }
+      },
+      "binary_hex": "0a0b0a03636174288080808004"
+    },
+    {
+      "id": "start-output-above-limit",
+      "title": "One byte more than the daemon's default output limit",
+      "body": {
+        "start": {
+          "cmd": [
+            "cat"
+          ],
+          "max_output_bytes": "1073741825"
+        }
+      },
+      "binary_hex": "0a0b0a03636174288180808004"
+    },
+    {
+      "id": "stdin-text",
+      "title": "A chunk of stdin",
+      "body": {
+        "stdin": "aGVsbG8K"
+      },
+      "binary_hex": "120668656c6c6f0a"
+    },
+    {
+      "id": "stdin-raw",
+      "title": "Bytes that are not UTF-8",
+      "body": {
+        "stdin": "AP/+gMMoCg0="
+      },
+      "binary_hex": "120800fffe80c3280a0d"
+    },
+    {
+      "id": "stdin-all-bytes",
+      "title": "Every byte value",
+      "body": {
+        "stdin": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w=="
+      },
+      "binary_hex": "128002000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"
+    },
+    {
+      "id": "stdin-empty",
+      "title": "An empty chunk is still stdin, not an EOF",
+      "body": {
+        "stdin": ""
+      },
+      "binary_hex": "1200"
+    },
+    {
+      "id": "stdin-eof",
+      "title": "EOF in its own message",
+      "body": {
+        "stdin_eof": true
+      },
+      "binary_hex": "1801"
+    },
+    {
+      "id": "stdin-eof-false",
+      "title": "False stays present, and is refused",
+      "body": {
+        "stdin_eof": false
+      },
+      "binary_hex": "1800"
+    },
+    {
+      "id": "cancel",
+      "title": "Cancel",
+      "body": {
+        "cancel": true
+      },
+      "binary_hex": "2001"
+    },
+    {
+      "id": "cancel-false",
+      "title": "False stays present, and is refused",
+      "body": {
+        "cancel": false
+      },
+      "binary_hex": "2000"
+    },
+    {
+      "id": "no-payload",
+      "title": "An empty message has no payload, and is refused",
+      "body": {},
+      "binary_hex": ""
+    }
+  ],
+  "server_messages": [
+    {
+      "id": "stdout-text",
+      "title": "A chunk of stdout",
+      "body": {
+        "stdout": "aGVsbG8K"
+      },
+      "binary_hex": "0a0668656c6c6f0a"
+    },
+    {
+      "id": "stdout-raw",
+      "title": "Bytes that are not UTF-8",
+      "body": {
+        "stdout": "AP/+gMMoCg0="
+      },
+      "binary_hex": "0a0800fffe80c3280a0d"
+    },
+    {
+      "id": "stdout-all-bytes",
+      "title": "Every byte value",
+      "body": {
+        "stdout": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w=="
+      },
+      "binary_hex": "0a8002000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"
+    },
+    {
+      "id": "stderr-text",
+      "title": "A chunk of stderr",
+      "body": {
+        "stderr": "d2FybmluZwo="
+      },
+      "binary_hex": "12087761726e696e670a"
+    },
+    {
+      "id": "stderr-raw",
+      "title": "Bytes that are not UTF-8",
+      "body": {
+        "stderr": "AP/+gMMoCg0="
+      },
+      "binary_hex": "120800fffe80c3280a0d"
+    },
+    {
+      "id": "stderr-all-bytes",
+      "title": "Every byte value",
+      "body": {
+        "stderr": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8gISIjJCUmJygpKissLS4vMDEyMzQ1Njc4OTo7PD0+P0BBQkNERUZHSElKS0xNTk9QUVJTVFVWV1hZWltcXV5fYGFiY2RlZmdoaWprbG1ub3BxcnN0dXZ3eHl6e3x9fn+AgYKDhIWGh4iJiouMjY6PkJGSk5SVlpeYmZqbnJ2en6ChoqOkpaanqKmqq6ytrq+wsbKztLW2t7i5uru8vb6/wMHCw8TFxsfIycrLzM3Oz9DR0tPU1dbX2Nna29zd3t/g4eLj5OXm5+jp6uvs7e7v8PHy8/T19vf4+fr7/P3+/w=="
+      },
+      "binary_hex": "128002000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff"
+    },
+    {
+      "id": "exit-success",
+      "title": "Only default values: the exit is still present",
+      "body": {
+        "exit": {}
+      },
+      "binary_hex": "1a00"
+    },
+    {
+      "id": "exit-nonzero",
+      "title": "The command failed",
+      "body": {
+        "exit": {
+          "exit_code": 1
+        }
+      },
+      "binary_hex": "1a020801"
+    },
+    {
+      "id": "exit-negative",
+      "title": "A negative exit code",
+      "body": {
+        "exit": {
+          "exit_code": -1
+        }
+      },
+      "binary_hex": "1a0b08ffffffffffffffffff01"
+    },
+    {
+      "id": "exit-timed-out",
+      "title": "Killed by the timeout",
+      "body": {
+        "exit": {
+          "exit_code": 137,
+          "timed_out": true
+        }
+      },
+      "binary_hex": "1a050889011001"
+    },
+    {
+      "id": "exit-timed-out-zero",
+      "title": "Killed by the timeout, with exit code 0",
+      "body": {
+        "exit": {
+          "timed_out": true
+        }
+      },
+      "binary_hex": "1a021001"
+    },
+    {
+      "id": "exit-truncated",
+      "title": "Exit code 0, but output was dropped",
+      "body": {
+        "exit": {
+          "truncated": true
+        }
+      },
+      "binary_hex": "1a021801"
+    },
+    {
+      "id": "exit-all",
+      "title": "Every field",
+      "body": {
+        "exit": {
+          "exit_code": 137,
+          "timed_out": true,
+          "truncated": true
+        }
+      },
+      "binary_hex": "1a0708890110011801"
+    },
+    {
+      "id": "error-invalid-argument",
+      "title": "invalid_argument",
+      "body": {
+        "error": {
+          "code": "invalid_argument",
+          "message": "cmd is empty"
+        }
+      },
+      "binary_hex": "22200a10696e76616c69645f617267756d656e74120c636d6420697320656d707479"
+    },
+    {
+      "id": "error-not-found",
+      "title": "not_found",
+      "body": {
+        "error": {
+          "code": "not_found",
+          "message": "no such VM"
+        }
+      },
+      "binary_hex": "22170a096e6f745f666f756e64120a6e6f207375636820564d"
+    },
+    {
+      "id": "error-failed-precondition",
+      "title": "failed_precondition",
+      "body": {
+        "error": {
+          "code": "failed_precondition",
+          "message": "the VM is stopped"
+        }
+      },
+      "binary_hex": "22280a136661696c65645f707265636f6e646974696f6e121174686520564d2069732073746f70706564"
+    },
+    {
+      "id": "error-input-limit-exceeded",
+      "title": "input_limit_exceeded",
+      "body": {
+        "error": {
+          "code": "input_limit_exceeded",
+          "message": "too much stdin"
+        }
+      },
+      "binary_hex": "22260a14696e7075745f6c696d69745f6578636565646564120e746f6f206d75636820737464696e"
+    },
+    {
+      "id": "error-message-too-large",
+      "title": "message_too_large",
+      "body": {
+        "error": {
+          "code": "message_too_large",
+          "message": "the message is too large"
+        }
+      },
+      "binary_hex": "222d0a116d6573736167655f746f6f5f6c617267651218746865206d65737361676520697320746f6f206c61726765"
+    },
+    {
+      "id": "error-protocol-error",
+      "title": "protocol_error",
+      "body": {
+        "error": {
+          "code": "protocol_error",
+          "message": "start must be the first message"
+        }
+      },
+      "binary_hex": "22310a0e70726f746f636f6c5f6572726f72121f7374617274206d75737420626520746865206669727374206d657373616765"
+    },
+    {
+      "id": "error-internal",
+      "title": "internal",
+      "body": {
+        "error": {
+          "code": "internal",
+          "message": "the command could not be followed"
+        }
+      },
+      "binary_hex": "222d0a08696e7465726e616c122174686520636f6d6d616e6420636f756c64206e6f7420626520666f6c6c6f776564"
+    },
+    {
+      "id": "error-unknown-code",
+      "title": "A code that the reader doesn't know",
+      "body": {
+        "error": {
+          "code": "new_code",
+          "message": "something new"
+        }
+      },
+      "binary_hex": "22190a086e65775f636f6465120d736f6d657468696e67206e6577"
+    }
+  ],
+  "client_sequences": [
+    {
+      "id": "eof-in-start",
+      "title": "EOF in start",
+      "messages": [
+        "start-stdin-eof"
+      ]
+    },
+    {
+      "id": "eof-in-own-message",
+      "title": "Chunks, then EOF in its own message",
+      "messages": [
+        "start-minimal",
+        "stdin-text",
+        "stdin-raw",
+        "stdin-eof"
+      ]
+    },
+    {
+      "id": "eof-without-stdin",
+      "title": "EOF without any chunk",
+      "messages": [
+        "start-minimal",
+        "stdin-eof"
+      ]
+    },
+    {
+      "id": "empty-chunk",
+      "title": "An empty chunk does not end stdin",
+      "messages": [
+        "start-minimal",
+        "stdin-empty",
+        "stdin-text",
+        "stdin-eof"
+      ]
+    },
+    {
+      "id": "cancel-while-sending",
+      "title": "Cancel before EOF",
+      "messages": [
+        "start-minimal",
+        "stdin-text",
+        "cancel"
+      ]
+    },
+    {
+      "id": "cancel-after-eof",
+      "title": "Cancel after EOF",
+      "messages": [
+        "start-minimal",
+        "stdin-eof",
+        "cancel"
+      ]
+    },
+    {
+      "id": "output-at-limit",
+      "title": "Output limit as high as the daemon's",
+      "messages": [
+        "start-output-at-limit"
+      ]
+    },
+    {
+      "id": "stdin-first",
+      "title": "No start",
+      "messages": [
+        "stdin-text"
+      ],
+      "error": "protocol_error"
+    },
+    {
+      "id": "eof-first",
+      "title": "EOF before start",
+      "messages": [
+        "stdin-eof"
+      ],
+      "error": "protocol_error"
+    },
+    {
+      "id": "cancel-first",
+      "title": "Cancel before start",
+      "messages": [
+        "cancel"
+      ],
+      "error": "protocol_error"
+    },
+    {
+      "id": "second-start",
+      "title": "Two starts",
+      "messages": [
+        "start-minimal",
+        "start-minimal"
+      ],
+      "error": "protocol_error"
+    },
+    {
+      "id": "stdin-after-eof",
+      "title": "A chunk after EOF",
+      "messages": [
+        "start-minimal",
+        "stdin-eof",
+        "stdin-text"
+      ],
+      "error": "protocol_error"
+    },
+    {
+      "id": "stdin-after-eof-in-start",
+      "title": "A chunk after EOF in start",
+      "messages": [
+        "start-stdin-eof",
+        "stdin-text"
+      ],
+      "error": "protocol_error"
+    },
+    {
+      "id": "second-eof",
+      "title": "EOF twice",
+      "messages": [
+        "start-minimal",
+        "stdin-eof",
+        "stdin-eof"
+      ],
+      "error": "protocol_error"
+    },
+    {
+      "id": "eof-after-eof-in-start",
+      "title": "EOF after EOF in start",
+      "messages": [
+        "start-stdin-eof",
+        "stdin-eof"
+      ],
+      "error": "protocol_error"
+    },
+    {
+      "id": "stdin-after-cancel",
+      "title": "A chunk after cancel",
+      "messages": [
+        "start-minimal",
+        "cancel",
+        "stdin-text"
+      ],
+      "error": "protocol_error"
+    },
+    {
+      "id": "eof-after-cancel",
+      "title": "EOF after cancel",
+      "messages": [
+        "start-minimal",
+        "cancel",
+        "stdin-eof"
+      ],
+      "error": "protocol_error"
+    },
+    {
+      "id": "second-cancel",
+      "title": "Cancel twice",
+      "messages": [
+        "start-minimal",
+        "cancel",
+        "cancel"
+      ],
+      "error": "protocol_error"
+    },
+    {
+      "id": "false-eof",
+      "title": "stdin_eof false",
+      "messages": [
+        "start-minimal",
+        "stdin-eof-false"
+      ],
+      "error": "protocol_error"
+    },
+    {
+      "id": "false-cancel",
+      "title": "cancel false",
+      "messages": [
+        "start-minimal",
+        "cancel-false"
+      ],
+      "error": "protocol_error"
+    },
+    {
+      "id": "no-payload",
+      "title": "A message without a payload",
+      "messages": [
+        "start-minimal",
+        "no-payload"
+      ],
+      "error": "protocol_error"
+    },
+    {
+      "id": "empty-cmd",
+      "title": "A start without a command",
+      "messages": [
+        "start-empty-cmd"
+      ],
+      "error": "invalid_argument"
+    },
+    {
+      "id": "negative-timeout",
+      "title": "A negative timeout",
+      "messages": [
+        "start-negative-timeout"
+      ],
+      "error": "invalid_argument"
+    },
+    {
+      "id": "negative-output",
+      "title": "A negative output limit",
+      "messages": [
+        "start-negative-output"
+      ],
+      "error": "invalid_argument"
+    },
+    {
+      "id": "output-above-limit",
+      "title": "An output limit above the daemon's",
+      "messages": [
+        "start-output-above-limit"
+      ],
+      "error": "invalid_argument"
+    }
+  ],
+  "outcomes": [
+    {
+      "id": "success",
+      "title": "Mixed stdout and stderr, then success",
+      "messages": [
+        "stdout-raw",
+        "stderr-text",
+        "stdout-all-bytes",
+        "stderr-raw",
+        "exit-success"
+      ],
+      "valid": true,
+      "success": true
+    },
+    {
+      "id": "no-output",
+      "title": "Success without output",
+      "messages": [
+        "exit-success"
+      ],
+      "valid": true,
+      "success": true
+    },
+    {
+      "id": "missing-terminal",
+      "title": "The connection ended early",
+      "messages": [
+        "stdout-raw"
+      ],
+      "valid": false,
+      "success": false
+    },
+    {
+      "id": "nothing",
+      "title": "The connection ended before any message",
+      "messages": [],
+      "valid": false,
+      "success": false
+    },
+    {
+      "id": "nonzero",
+      "title": "Exit code other than 0",
+      "messages": [
+        "stdout-raw",
+        "exit-nonzero"
+      ],
+      "valid": true,
+      "success": false
+    },
+    {
+      "id": "timed-out",
+      "title": "Timeout",
+      "messages": [
+        "stdout-raw",
+        "exit-timed-out"
+      ],
+      "valid": true,
+      "success": false
+    },
+    {
+      "id": "timed-out-zero",
+      "title": "Timeout with exit code 0",
+      "messages": [
+        "stdout-raw",
+        "exit-timed-out-zero"
+      ],
+      "valid": true,
+      "success": false
+    },
+    {
+      "id": "truncated",
+      "title": "Output was dropped",
+      "messages": [
+        "stdout-raw",
+        "exit-truncated"
+      ],
+      "valid": true,
+      "success": false
+    },
+    {
+      "id": "input-limit",
+      "title": "Too much stdin",
+      "messages": [
+        "stderr-text",
+        "error-input-limit-exceeded"
+      ],
+      "valid": true,
+      "success": false,
+      "error": "input_limit_exceeded"
+    },
+    {
+      "id": "rejected",
+      "title": "Rejected at the start",
+      "messages": [
+        "error-invalid-argument"
+      ],
+      "valid": true,
+      "success": false,
+      "error": "invalid_argument"
+    },
+    {
+      "id": "unknown-code",
+      "title": "An unknown error code is internal",
+      "messages": [
+        "stdout-raw",
+        "error-unknown-code"
+      ],
+      "valid": true,
+      "success": false,
+      "error": "internal"
+    },
+    {
+      "id": "cancelled-exit-zero",
+      "title": "Cancelled, but the command had already ended with exit code 0",
+      "cancelled": true,
+      "messages": [
+        "stdout-raw",
+        "exit-success"
+      ],
+      "valid": true,
+      "success": false
+    },
+    {
+      "id": "cancelled-killed",
+      "title": "Cancelled and killed",
+      "cancelled": true,
+      "messages": [
+        "stdout-raw",
+        "exit-nonzero"
+      ],
+      "valid": true,
+      "success": false
+    },
+    {
+      "id": "cancelled-missing-terminal",
+      "title": "Cancelled, and the connection ended",
+      "cancelled": true,
+      "messages": [
+        "stdout-raw"
+      ],
+      "valid": false,
+      "success": false
+    },
+    {
+      "id": "two-terminals",
+      "title": "An error after the exit",
+      "messages": [
+        "exit-success",
+        "error-internal"
+      ],
+      "valid": false,
+      "success": false
+    },
+    {
+      "id": "output-after-exit",
+      "title": "Output after the exit",
+      "messages": [
+        "exit-success",
+        "stdout-text"
+      ],
+      "valid": false,
+      "success": false
+    }
+  ],
+  "configs": [
+    {
+      "id": "section-defaults",
+      "title": "The defaults, written out",
+      "type": "workfort.nexus.v1.ExecConfig",
+      "limits": {
+        "max_input_bytes": "1073741824",
+        "max_output_bytes": "1073741824",
+        "max_message_bytes": "4194304"
+      },
+      "body": {
+        "max_input_bytes": "1073741824",
+        "max_output_bytes": "1073741824",
+        "max_message_bytes": "4194304"
+      }
+    },
+    {
+      "id": "section-empty",
+      "title": "A section that is not set",
+      "type": "workfort.nexus.v1.ExecConfig",
+      "limits": {
+        "max_input_bytes": "1073741824",
+        "max_output_bytes": "1073741824",
+        "max_message_bytes": "4194304"
+      },
+      "body": {}
+    },
+    {
+      "id": "section-partial",
+      "title": "Only one limit is set",
+      "type": "workfort.nexus.v1.ExecConfig",
+      "limits": {
+        "max_input_bytes": "1073741824",
+        "max_output_bytes": "1048576",
+        "max_message_bytes": "4194304"
+      },
+      "body": {
+        "max_output_bytes": "1048576"
+      }
+    },
+    {
+      "id": "section-big",
+      "title": "More than a JSON number can hold exactly",
+      "type": "workfort.nexus.v1.ExecConfig",
+      "limits": {
+        "max_input_bytes": "9007199254740993",
+        "max_output_bytes": "1",
+        "max_message_bytes": "65536"
+      },
+      "body": {
+        "max_input_bytes": "9007199254740993",
+        "max_output_bytes": "1",
+        "max_message_bytes": "65536"
+      }
+    },
+    {
+      "id": "section-numbers",
+      "title": "Limits written by hand as JSON numbers",
+      "type": "workfort.nexus.v1.ExecConfig",
+      "limits": {
+        "max_input_bytes": "1073741824",
+        "max_output_bytes": "1073741824",
+        "max_message_bytes": "4194304"
+      },
+      "body": {
+        "max_input_bytes": 1073741824,
+        "max_output_bytes": 1073741824,
+        "max_message_bytes": 4194304
+      },
+      "written": {
+        "max_input_bytes": "1073741824",
+        "max_output_bytes": "1073741824",
+        "max_message_bytes": "4194304"
+      }
+    },
+    {
+      "id": "section-zero-input",
+      "title": "max_input_bytes is 0, not absent",
+      "type": "workfort.nexus.v1.ExecConfig",
+      "refused": true,
+      "body": {
+        "max_input_bytes": "0"
+      }
+    },
+    {
+      "id": "section-negative-input",
+      "title": "max_input_bytes is negative",
+      "type": "workfort.nexus.v1.ExecConfig",
+      "refused": true,
+      "body": {
+        "max_input_bytes": "-1"
+      }
+    },
+    {
+      "id": "section-zero-output",
+      "title": "max_output_bytes is 0, not absent",
+      "type": "workfort.nexus.v1.ExecConfig",
+      "refused": true,
+      "body": {
+        "max_output_bytes": "0"
+      }
+    },
+    {
+      "id": "section-negative-output",
+      "title": "max_output_bytes is negative",
+      "type": "workfort.nexus.v1.ExecConfig",
+      "refused": true,
+      "body": {
+        "max_output_bytes": "-1"
+      }
+    },
+    {
+      "id": "section-zero-message",
+      "title": "max_message_bytes is 0, not absent",
+      "type": "workfort.nexus.v1.ExecConfig",
+      "refused": true,
+      "body": {
+        "max_message_bytes": "0"
+      }
+    },
+    {
+      "id": "section-negative-message",
+      "title": "max_message_bytes is negative",
+      "type": "workfort.nexus.v1.ExecConfig",
+      "refused": true,
+      "body": {
+        "max_message_bytes": "-1"
+      }
+    },
+    {
+      "id": "section-zero-and-valid",
+      "title": "One 0 refuses the valid limits too",
+      "type": "workfort.nexus.v1.ExecConfig",
+      "refused": true,
+      "body": {
+        "max_input_bytes": "1048576",
+        "max_output_bytes": "0",
+        "max_message_bytes": "65536"
+      }
+    },
+    {
+      "id": "aggregate",
+      "title": "exec in GET /v1/config",
+      "type": "workfort.nexus.v1.NexusConfig",
+      "limits": {
+        "max_input_bytes": "9007199254740993",
+        "max_output_bytes": "1",
+        "max_message_bytes": "65536"
+      },
+      "body": {
+        "listen": [
+          "127.0.0.1:9000"
+        ],
+        "updated_at": "2026-12-30T20:00:00Z",
+        "exec": {
+          "max_input_bytes": "9007199254740993",
+          "max_output_bytes": "1",
+          "max_message_bytes": "65536"
+        }
+      }
+    },
+    {
+      "id": "aggregate-unset",
+      "title": "GET /v1/config without exec",
+      "type": "workfort.nexus.v1.NexusConfig",
+      "limits": {
+        "max_input_bytes": "1073741824",
+        "max_output_bytes": "1073741824",
+        "max_message_bytes": "4194304"
+      },
+      "body": {
+        "listen": [
+          "127.0.0.1:9000"
+        ]
+      }
+    },
+    {
+      "id": "import",
+      "title": "exec in POST /v1/config/import",
+      "type": "workfort.nexus.v1.ImportNexusConfigRequest",
+      "limits": {
+        "max_input_bytes": "9007199254740993",
+        "max_output_bytes": "1",
+        "max_message_bytes": "65536"
+      },
+      "body": {
+        "overwrite": true,
+        "exec": {
+          "max_input_bytes": "9007199254740993",
+          "max_output_bytes": "1",
+          "max_message_bytes": "65536"
+        }
+      }
+    },
+    {
+      "id": "import-omitted",
+      "title": "An import with only one limit",
+      "type": "workfort.nexus.v1.ImportNexusConfigRequest",
+      "limits": {
+        "max_input_bytes": "1073741824",
+        "max_output_bytes": "1048576",
+        "max_message_bytes": "4194304"
+      },
+      "body": {
+        "exec": {
+          "max_output_bytes": "1048576"
+        }
+      }
+    },
+    {
+      "id": "import-zero",
+      "title": "A 0 in exec refuses the whole import",
+      "type": "workfort.nexus.v1.ImportNexusConfigRequest",
+      "refused": true,
+      "body": {
+        "listen": [
+          "127.0.0.1:9000"
+        ],
+        "exec": {
+          "max_input_bytes": "0",
+          "max_output_bytes": "1048576"
+        }
+      }
+    },
+    {
+      "id": "import-negative",
+      "title": "A negative limit in exec refuses the whole import",
+      "type": "workfort.nexus.v1.ImportNexusConfigRequest",
+      "refused": true,
+      "body": {
+        "listen": [
+          "127.0.0.1:9000"
+        ],
+        "exec": {
+          "max_message_bytes": "-1"
+        }
+      }
+    },
+    {
+      "id": "import-answer",
+      "title": "exec in the answer of the import",
+      "type": "workfort.nexus.v1.ImportNexusConfigResponse",
+      "limits": {
+        "max_input_bytes": "9007199254740993",
+        "max_output_bytes": "1",
+        "max_message_bytes": "65536"
+      },
+      "body": {
+        "config": {
+          "exec": {
+            "max_input_bytes": "9007199254740993",
+            "max_output_bytes": "1",
+            "max_message_bytes": "65536"
+          }
+        },
+        "restart_required": true
+      }
+    }
+  ]
+}

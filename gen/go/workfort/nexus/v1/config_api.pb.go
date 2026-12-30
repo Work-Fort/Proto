@@ -40,8 +40,10 @@ type NexusConfig struct {
 	Builds *BuildsConfig `protobuf:"bytes,9,opt,name=builds,proto3" json:"builds,omitempty"`
 	Memory *MemoryConfig `protobuf:"bytes,10,opt,name=memory,proto3" json:"memory,omitempty"`
 	// By pool name.
-	CloudPools    map[string]*CloudPoolConfig `protobuf:"bytes,11,rep,name=cloud_pools,json=cloudPools,proto3" json:"cloud_pools,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	UpdatedAt     *timestamppb.Timestamp      `protobuf:"bytes,12,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	CloudPools map[string]*CloudPoolConfig `protobuf:"bytes,11,rep,name=cloud_pools,json=cloudPools,proto3" json:"cloud_pools,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	UpdatedAt  *timestamppb.Timestamp      `protobuf:"bytes,12,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	// Unset: every limit has its default.
+	Exec          *ExecConfig `protobuf:"bytes,13,opt,name=exec,proto3" json:"exec,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -160,6 +162,13 @@ func (x *NexusConfig) GetUpdatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *NexusConfig) GetExec() *ExecConfig {
+	if x != nil {
+		return x.Exec
+	}
+	return nil
+}
+
 // ImportNexusConfigRequest is the body of POST /v1/config/import: the fields of
 // NexusConfig without updated_at.
 type ImportNexusConfigRequest struct {
@@ -178,7 +187,8 @@ type ImportNexusConfigRequest struct {
 	CloudPools   map[string]*CloudPoolConfig `protobuf:"bytes,11,rep,name=cloud_pools,json=cloudPools,proto3" json:"cloud_pools,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	// Replace everything: what is not in the request is removed. False: only add,
 	// and refuse what is set already.
-	Overwrite     bool `protobuf:"varint,12,opt,name=overwrite,proto3" json:"overwrite,omitempty"`
+	Overwrite     bool        `protobuf:"varint,12,opt,name=overwrite,proto3" json:"overwrite,omitempty"`
+	Exec          *ExecConfig `protobuf:"bytes,13,opt,name=exec,proto3" json:"exec,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -295,6 +305,13 @@ func (x *ImportNexusConfigRequest) GetOverwrite() bool {
 		return x.Overwrite
 	}
 	return false
+}
+
+func (x *ImportNexusConfigRequest) GetExec() *ExecConfig {
+	if x != nil {
+		return x.Exec
+	}
+	return nil
 }
 
 // ImportNexusConfigResponse is the answer of POST /v1/config/import.
@@ -3336,6 +3353,81 @@ func (x *BuildStepConfig) GetArgv() []string {
 	return nil
 }
 
+// ExecConfig is the exec section: the limits of the exec stream (vm_api.proto,
+// "Exec stream"). GET and PUT /v1/config/exec; the section is "exec" in the
+// database and in PutConfigSectionResponse.
+//
+// A limit that is absent has its default. One that is present must be greater than
+// 0: with a 0 or a negative one, Nexus refuses the whole PUT or import and changes
+// nothing. The fields are optional so that a 0 differs from an absent limit; a
+// reader checks presence, not the value.
+//
+// A change applies at once to new exec calls, without a restart of the daemon.
+// Calls that already run keep the limits they started with.
+type ExecConfig struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// All stdin of one call. Default: 1073741824 (1 GiB).
+	MaxInputBytes *int64 `protobuf:"varint,1,opt,name=max_input_bytes,json=maxInputBytes,proto3,oneof" json:"max_input_bytes,omitempty"`
+	// stdout and stderr of one call together. A caller can ask for less with
+	// ExecStreamStart.max_output_bytes; more is refused. Default: 1073741824 (1 GiB).
+	MaxOutputBytes *int64 `protobuf:"varint,2,opt,name=max_output_bytes,json=maxOutputBytes,proto3,oneof" json:"max_output_bytes,omitempty"`
+	// One WebSocket binary message. Default: 4194304 (4 MiB).
+	MaxMessageBytes *int64 `protobuf:"varint,3,opt,name=max_message_bytes,json=maxMessageBytes,proto3,oneof" json:"max_message_bytes,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *ExecConfig) Reset() {
+	*x = ExecConfig{}
+	mi := &file_workfort_nexus_v1_config_api_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ExecConfig) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ExecConfig) ProtoMessage() {}
+
+func (x *ExecConfig) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_nexus_v1_config_api_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ExecConfig.ProtoReflect.Descriptor instead.
+func (*ExecConfig) Descriptor() ([]byte, []int) {
+	return file_workfort_nexus_v1_config_api_proto_rawDescGZIP(), []int{36}
+}
+
+func (x *ExecConfig) GetMaxInputBytes() int64 {
+	if x != nil && x.MaxInputBytes != nil {
+		return *x.MaxInputBytes
+	}
+	return 0
+}
+
+func (x *ExecConfig) GetMaxOutputBytes() int64 {
+	if x != nil && x.MaxOutputBytes != nil {
+		return *x.MaxOutputBytes
+	}
+	return 0
+}
+
+func (x *ExecConfig) GetMaxMessageBytes() int64 {
+	if x != nil && x.MaxMessageBytes != nil {
+		return *x.MaxMessageBytes
+	}
+	return 0
+}
+
 // MemoryConfig is the node's memory that jobs and builds claim.
 type MemoryConfig struct {
 	state       protoimpl.MessageState `protogen:"open.v1"`
@@ -3351,7 +3443,7 @@ type MemoryConfig struct {
 
 func (x *MemoryConfig) Reset() {
 	*x = MemoryConfig{}
-	mi := &file_workfort_nexus_v1_config_api_proto_msgTypes[36]
+	mi := &file_workfort_nexus_v1_config_api_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3363,7 +3455,7 @@ func (x *MemoryConfig) String() string {
 func (*MemoryConfig) ProtoMessage() {}
 
 func (x *MemoryConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_config_api_proto_msgTypes[36]
+	mi := &file_workfort_nexus_v1_config_api_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3376,7 +3468,7 @@ func (x *MemoryConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MemoryConfig.ProtoReflect.Descriptor instead.
 func (*MemoryConfig) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_config_api_proto_rawDescGZIP(), []int{36}
+	return file_workfort_nexus_v1_config_api_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *MemoryConfig) GetCapacityGib() float64 {
@@ -3418,7 +3510,7 @@ type MemoryPoolsConfig struct {
 
 func (x *MemoryPoolsConfig) Reset() {
 	*x = MemoryPoolsConfig{}
-	mi := &file_workfort_nexus_v1_config_api_proto_msgTypes[37]
+	mi := &file_workfort_nexus_v1_config_api_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3430,7 +3522,7 @@ func (x *MemoryPoolsConfig) String() string {
 func (*MemoryPoolsConfig) ProtoMessage() {}
 
 func (x *MemoryPoolsConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_config_api_proto_msgTypes[37]
+	mi := &file_workfort_nexus_v1_config_api_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3443,7 +3535,7 @@ func (x *MemoryPoolsConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MemoryPoolsConfig.ProtoReflect.Descriptor instead.
 func (*MemoryPoolsConfig) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_config_api_proto_rawDescGZIP(), []int{37}
+	return file_workfort_nexus_v1_config_api_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *MemoryPoolsConfig) GetModels() float64 {
@@ -3498,7 +3590,7 @@ type CloudPoolConfig struct {
 
 func (x *CloudPoolConfig) Reset() {
 	*x = CloudPoolConfig{}
-	mi := &file_workfort_nexus_v1_config_api_proto_msgTypes[38]
+	mi := &file_workfort_nexus_v1_config_api_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3510,7 +3602,7 @@ func (x *CloudPoolConfig) String() string {
 func (*CloudPoolConfig) ProtoMessage() {}
 
 func (x *CloudPoolConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_config_api_proto_msgTypes[38]
+	mi := &file_workfort_nexus_v1_config_api_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3523,7 +3615,7 @@ func (x *CloudPoolConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudPoolConfig.ProtoReflect.Descriptor instead.
 func (*CloudPoolConfig) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_config_api_proto_rawDescGZIP(), []int{38}
+	return file_workfort_nexus_v1_config_api_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *CloudPoolConfig) GetAccount() string {
@@ -3660,7 +3752,7 @@ type CloudPoolStagingConfig struct {
 
 func (x *CloudPoolStagingConfig) Reset() {
 	*x = CloudPoolStagingConfig{}
-	mi := &file_workfort_nexus_v1_config_api_proto_msgTypes[39]
+	mi := &file_workfort_nexus_v1_config_api_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3672,7 +3764,7 @@ func (x *CloudPoolStagingConfig) String() string {
 func (*CloudPoolStagingConfig) ProtoMessage() {}
 
 func (x *CloudPoolStagingConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_config_api_proto_msgTypes[39]
+	mi := &file_workfort_nexus_v1_config_api_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3685,7 +3777,7 @@ func (x *CloudPoolStagingConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudPoolStagingConfig.ProtoReflect.Descriptor instead.
 func (*CloudPoolStagingConfig) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_config_api_proto_rawDescGZIP(), []int{39}
+	return file_workfort_nexus_v1_config_api_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *CloudPoolStagingConfig) GetKind() string {
@@ -3730,7 +3822,7 @@ type CloudPoolPrice struct {
 
 func (x *CloudPoolPrice) Reset() {
 	*x = CloudPoolPrice{}
-	mi := &file_workfort_nexus_v1_config_api_proto_msgTypes[40]
+	mi := &file_workfort_nexus_v1_config_api_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3742,7 +3834,7 @@ func (x *CloudPoolPrice) String() string {
 func (*CloudPoolPrice) ProtoMessage() {}
 
 func (x *CloudPoolPrice) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_config_api_proto_msgTypes[40]
+	mi := &file_workfort_nexus_v1_config_api_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3755,7 +3847,7 @@ func (x *CloudPoolPrice) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudPoolPrice.ProtoReflect.Descriptor instead.
 func (*CloudPoolPrice) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_config_api_proto_rawDescGZIP(), []int{40}
+	return file_workfort_nexus_v1_config_api_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *CloudPoolPrice) GetCurrency() string {
@@ -3803,7 +3895,7 @@ type CloudPoolAwsBatchConfig struct {
 
 func (x *CloudPoolAwsBatchConfig) Reset() {
 	*x = CloudPoolAwsBatchConfig{}
-	mi := &file_workfort_nexus_v1_config_api_proto_msgTypes[41]
+	mi := &file_workfort_nexus_v1_config_api_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3815,7 +3907,7 @@ func (x *CloudPoolAwsBatchConfig) String() string {
 func (*CloudPoolAwsBatchConfig) ProtoMessage() {}
 
 func (x *CloudPoolAwsBatchConfig) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_nexus_v1_config_api_proto_msgTypes[41]
+	mi := &file_workfort_nexus_v1_config_api_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3828,7 +3920,7 @@ func (x *CloudPoolAwsBatchConfig) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CloudPoolAwsBatchConfig.ProtoReflect.Descriptor instead.
 func (*CloudPoolAwsBatchConfig) Descriptor() ([]byte, []int) {
-	return file_workfort_nexus_v1_config_api_proto_rawDescGZIP(), []int{41}
+	return file_workfort_nexus_v1_config_api_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *CloudPoolAwsBatchConfig) GetJobQueue() string {
@@ -3884,7 +3976,7 @@ var File_workfort_nexus_v1_config_api_proto protoreflect.FileDescriptor
 
 const file_workfort_nexus_v1_config_api_proto_rawDesc = "" +
 	"\n" +
-	"\"workfort/nexus/v1/config_api.proto\x12\x11workfort.nexus.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1dworkfort/nexus/v1/cloud.proto\x1a\"workfort/nexus/v1/job_format.proto\"\xf9\a\n" +
+	"\"workfort/nexus/v1/config_api.proto\x12\x11workfort.nexus.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1dworkfort/nexus/v1/cloud.proto\x1a\"workfort/nexus/v1/job_format.proto\"\xac\b\n" +
 	"\vNexusConfig\x12?\n" +
 	"\x05tools\x18\x01 \x03(\v2).workfort.nexus.v1.NexusConfig.ToolsEntryR\x05tools\x12E\n" +
 	"\aengines\x18\x02 \x03(\v2+.workfort.nexus.v1.NexusConfig.EnginesEntryR\aengines\x12?\n" +
@@ -3901,7 +3993,8 @@ const file_workfort_nexus_v1_config_api_proto_rawDesc = "" +
 	"\vcloud_pools\x18\v \x03(\v2..workfort.nexus.v1.NexusConfig.CloudPoolsEntryR\n" +
 	"cloudPools\x129\n" +
 	"\n" +
-	"updated_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x1aW\n" +
+	"updated_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x121\n" +
+	"\x04exec\x18\r \x01(\v2\x1d.workfort.nexus.v1.ExecConfigR\x04exec\x1aW\n" +
 	"\n" +
 	"ToolsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x123\n" +
@@ -3911,7 +4004,7 @@ const file_workfort_nexus_v1_config_api_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\v2\x1f.workfort.nexus.v1.EngineConfigR\x05value:\x028\x01\x1aa\n" +
 	"\x0fCloudPoolsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x128\n" +
-	"\x05value\x18\x02 \x01(\v2\".workfort.nexus.v1.CloudPoolConfigR\x05value:\x028\x01\"\x90\b\n" +
+	"\x05value\x18\x02 \x01(\v2\".workfort.nexus.v1.CloudPoolConfigR\x05value:\x028\x01\"\xc3\b\n" +
 	"\x18ImportNexusConfigRequest\x12L\n" +
 	"\x05tools\x18\x01 \x03(\v26.workfort.nexus.v1.ImportNexusConfigRequest.ToolsEntryR\x05tools\x12R\n" +
 	"\aengines\x18\x02 \x03(\v28.workfort.nexus.v1.ImportNexusConfigRequest.EnginesEntryR\aengines\x12?\n" +
@@ -3927,7 +4020,8 @@ const file_workfort_nexus_v1_config_api_proto_rawDesc = "" +
 	" \x01(\v2\x1f.workfort.nexus.v1.MemoryConfigR\x06memory\x12\\\n" +
 	"\vcloud_pools\x18\v \x03(\v2;.workfort.nexus.v1.ImportNexusConfigRequest.CloudPoolsEntryR\n" +
 	"cloudPools\x12\x1c\n" +
-	"\toverwrite\x18\f \x01(\bR\toverwrite\x1aW\n" +
+	"\toverwrite\x18\f \x01(\bR\toverwrite\x121\n" +
+	"\x04exec\x18\r \x01(\v2\x1d.workfort.nexus.v1.ExecConfigR\x04exec\x1aW\n" +
 	"\n" +
 	"ToolsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x123\n" +
@@ -4281,7 +4375,15 @@ const file_workfort_nexus_v1_config_api_proto_rawDesc = "" +
 	"\b_retries\"9\n" +
 	"\x0fBuildStepConfig\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
-	"\x04argv\x18\x02 \x03(\tR\x04argv\"\xb3\x01\n" +
+	"\x04argv\x18\x02 \x03(\tR\x04argv\"\xd8\x01\n" +
+	"\n" +
+	"ExecConfig\x12+\n" +
+	"\x0fmax_input_bytes\x18\x01 \x01(\x03H\x00R\rmaxInputBytes\x88\x01\x01\x12-\n" +
+	"\x10max_output_bytes\x18\x02 \x01(\x03H\x01R\x0emaxOutputBytes\x88\x01\x01\x12/\n" +
+	"\x11max_message_bytes\x18\x03 \x01(\x03H\x02R\x0fmaxMessageBytes\x88\x01\x01B\x12\n" +
+	"\x10_max_input_bytesB\x13\n" +
+	"\x11_max_output_bytesB\x14\n" +
+	"\x12_max_message_bytes\"\xb3\x01\n" +
 	"\fMemoryConfig\x12!\n" +
 	"\fcapacity_gib\x18\x01 \x01(\x01R\vcapacityGib\x12!\n" +
 	"\freserved_gib\x18\x02 \x01(\x01R\vreservedGib\x12!\n" +
@@ -4344,7 +4446,7 @@ func file_workfort_nexus_v1_config_api_proto_rawDescGZIP() []byte {
 	return file_workfort_nexus_v1_config_api_proto_rawDescData
 }
 
-var file_workfort_nexus_v1_config_api_proto_msgTypes = make([]protoimpl.MessageInfo, 64)
+var file_workfort_nexus_v1_config_api_proto_msgTypes = make([]protoimpl.MessageInfo, 65)
 var file_workfort_nexus_v1_config_api_proto_goTypes = []any{
 	(*NexusConfig)(nil),               // 0: workfort.nexus.v1.NexusConfig
 	(*ImportNexusConfigRequest)(nil),  // 1: workfort.nexus.v1.ImportNexusConfigRequest
@@ -4382,126 +4484,129 @@ var file_workfort_nexus_v1_config_api_proto_goTypes = []any{
 	(*ClientCertificateFiles)(nil),    // 33: workfort.nexus.v1.ClientCertificateFiles
 	(*BuildProfileConfig)(nil),        // 34: workfort.nexus.v1.BuildProfileConfig
 	(*BuildStepConfig)(nil),           // 35: workfort.nexus.v1.BuildStepConfig
-	(*MemoryConfig)(nil),              // 36: workfort.nexus.v1.MemoryConfig
-	(*MemoryPoolsConfig)(nil),         // 37: workfort.nexus.v1.MemoryPoolsConfig
-	(*CloudPoolConfig)(nil),           // 38: workfort.nexus.v1.CloudPoolConfig
-	(*CloudPoolStagingConfig)(nil),    // 39: workfort.nexus.v1.CloudPoolStagingConfig
-	(*CloudPoolPrice)(nil),            // 40: workfort.nexus.v1.CloudPoolPrice
-	(*CloudPoolAwsBatchConfig)(nil),   // 41: workfort.nexus.v1.CloudPoolAwsBatchConfig
-	nil,                               // 42: workfort.nexus.v1.NexusConfig.ToolsEntry
-	nil,                               // 43: workfort.nexus.v1.NexusConfig.EnginesEntry
-	nil,                               // 44: workfort.nexus.v1.NexusConfig.CloudPoolsEntry
-	nil,                               // 45: workfort.nexus.v1.ImportNexusConfigRequest.ToolsEntry
-	nil,                               // 46: workfort.nexus.v1.ImportNexusConfigRequest.EnginesEntry
-	nil,                               // 47: workfort.nexus.v1.ImportNexusConfigRequest.CloudPoolsEntry
-	nil,                               // 48: workfort.nexus.v1.ListToolConfigsResponse.ToolsEntry
-	nil,                               // 49: workfort.nexus.v1.ListEngineConfigsResponse.EnginesEntry
-	nil,                               // 50: workfort.nexus.v1.CloudPoolsConfig.PoolsEntry
-	nil,                               // 51: workfort.nexus.v1.ToolConfig.EnvEntry
-	nil,                               // 52: workfort.nexus.v1.ToolConfig.InjectEntry
-	nil,                               // 53: workfort.nexus.v1.ToolConfig.RestrictEntry
-	nil,                               // 54: workfort.nexus.v1.EngineConfig.FlagRangesEntry
-	nil,                               // 55: workfort.nexus.v1.EngineConfig.AllowedEnvEntry
-	nil,                               // 56: workfort.nexus.v1.EngineConfig.AllowedConfigEntry
-	nil,                               // 57: workfort.nexus.v1.PeerConfig.LabelsEntry
-	nil,                               // 58: workfort.nexus.v1.BuildsConfig.ProfilesEntry
-	nil,                               // 59: workfort.nexus.v1.BuildProfileConfig.ReposEntry
-	nil,                               // 60: workfort.nexus.v1.BuildProfileConfig.ParamsEntry
-	nil,                               // 61: workfort.nexus.v1.BuildProfileConfig.EnvEntry
-	nil,                               // 62: workfort.nexus.v1.BuildProfileConfig.SecretsEntry
-	nil,                               // 63: workfort.nexus.v1.CloudPoolAwsBatchConfig.TagsEntry
-	(*structpb.ListValue)(nil),        // 64: google.protobuf.ListValue
-	(*timestamppb.Timestamp)(nil),     // 65: google.protobuf.Timestamp
-	(*structpb.Value)(nil),            // 66: google.protobuf.Value
-	(*structpb.Struct)(nil),           // 67: google.protobuf.Struct
-	(*CloudPoolLimits)(nil),           // 68: workfort.nexus.v1.CloudPoolLimits
-	(*JobBuildParam)(nil),             // 69: workfort.nexus.v1.JobBuildParam
+	(*ExecConfig)(nil),                // 36: workfort.nexus.v1.ExecConfig
+	(*MemoryConfig)(nil),              // 37: workfort.nexus.v1.MemoryConfig
+	(*MemoryPoolsConfig)(nil),         // 38: workfort.nexus.v1.MemoryPoolsConfig
+	(*CloudPoolConfig)(nil),           // 39: workfort.nexus.v1.CloudPoolConfig
+	(*CloudPoolStagingConfig)(nil),    // 40: workfort.nexus.v1.CloudPoolStagingConfig
+	(*CloudPoolPrice)(nil),            // 41: workfort.nexus.v1.CloudPoolPrice
+	(*CloudPoolAwsBatchConfig)(nil),   // 42: workfort.nexus.v1.CloudPoolAwsBatchConfig
+	nil,                               // 43: workfort.nexus.v1.NexusConfig.ToolsEntry
+	nil,                               // 44: workfort.nexus.v1.NexusConfig.EnginesEntry
+	nil,                               // 45: workfort.nexus.v1.NexusConfig.CloudPoolsEntry
+	nil,                               // 46: workfort.nexus.v1.ImportNexusConfigRequest.ToolsEntry
+	nil,                               // 47: workfort.nexus.v1.ImportNexusConfigRequest.EnginesEntry
+	nil,                               // 48: workfort.nexus.v1.ImportNexusConfigRequest.CloudPoolsEntry
+	nil,                               // 49: workfort.nexus.v1.ListToolConfigsResponse.ToolsEntry
+	nil,                               // 50: workfort.nexus.v1.ListEngineConfigsResponse.EnginesEntry
+	nil,                               // 51: workfort.nexus.v1.CloudPoolsConfig.PoolsEntry
+	nil,                               // 52: workfort.nexus.v1.ToolConfig.EnvEntry
+	nil,                               // 53: workfort.nexus.v1.ToolConfig.InjectEntry
+	nil,                               // 54: workfort.nexus.v1.ToolConfig.RestrictEntry
+	nil,                               // 55: workfort.nexus.v1.EngineConfig.FlagRangesEntry
+	nil,                               // 56: workfort.nexus.v1.EngineConfig.AllowedEnvEntry
+	nil,                               // 57: workfort.nexus.v1.EngineConfig.AllowedConfigEntry
+	nil,                               // 58: workfort.nexus.v1.PeerConfig.LabelsEntry
+	nil,                               // 59: workfort.nexus.v1.BuildsConfig.ProfilesEntry
+	nil,                               // 60: workfort.nexus.v1.BuildProfileConfig.ReposEntry
+	nil,                               // 61: workfort.nexus.v1.BuildProfileConfig.ParamsEntry
+	nil,                               // 62: workfort.nexus.v1.BuildProfileConfig.EnvEntry
+	nil,                               // 63: workfort.nexus.v1.BuildProfileConfig.SecretsEntry
+	nil,                               // 64: workfort.nexus.v1.CloudPoolAwsBatchConfig.TagsEntry
+	(*structpb.ListValue)(nil),        // 65: google.protobuf.ListValue
+	(*timestamppb.Timestamp)(nil),     // 66: google.protobuf.Timestamp
+	(*structpb.Value)(nil),            // 67: google.protobuf.Value
+	(*structpb.Struct)(nil),           // 68: google.protobuf.Struct
+	(*CloudPoolLimits)(nil),           // 69: workfort.nexus.v1.CloudPoolLimits
+	(*JobBuildParam)(nil),             // 70: workfort.nexus.v1.JobBuildParam
 }
 var file_workfort_nexus_v1_config_api_proto_depIdxs = []int32{
-	42, // 0: workfort.nexus.v1.NexusConfig.tools:type_name -> workfort.nexus.v1.NexusConfig.ToolsEntry
-	43, // 1: workfort.nexus.v1.NexusConfig.engines:type_name -> workfort.nexus.v1.NexusConfig.EnginesEntry
-	64, // 2: workfort.nexus.v1.NexusConfig.cluster_links:type_name -> google.protobuf.ListValue
+	43, // 0: workfort.nexus.v1.NexusConfig.tools:type_name -> workfort.nexus.v1.NexusConfig.ToolsEntry
+	44, // 1: workfort.nexus.v1.NexusConfig.engines:type_name -> workfort.nexus.v1.NexusConfig.EnginesEntry
+	65, // 2: workfort.nexus.v1.NexusConfig.cluster_links:type_name -> google.protobuf.ListValue
 	18, // 3: workfort.nexus.v1.NexusConfig.baseline:type_name -> workfort.nexus.v1.BaselineConfig
 	19, // 4: workfort.nexus.v1.NexusConfig.gpu_clocks:type_name -> workfort.nexus.v1.GpuClocksConfig
 	21, // 5: workfort.nexus.v1.NexusConfig.cluster:type_name -> workfort.nexus.v1.ClusterConfig
 	29, // 6: workfort.nexus.v1.NexusConfig.peers:type_name -> workfort.nexus.v1.PeersConfig
 	32, // 7: workfort.nexus.v1.NexusConfig.builds:type_name -> workfort.nexus.v1.BuildsConfig
-	36, // 8: workfort.nexus.v1.NexusConfig.memory:type_name -> workfort.nexus.v1.MemoryConfig
-	44, // 9: workfort.nexus.v1.NexusConfig.cloud_pools:type_name -> workfort.nexus.v1.NexusConfig.CloudPoolsEntry
-	65, // 10: workfort.nexus.v1.NexusConfig.updated_at:type_name -> google.protobuf.Timestamp
-	45, // 11: workfort.nexus.v1.ImportNexusConfigRequest.tools:type_name -> workfort.nexus.v1.ImportNexusConfigRequest.ToolsEntry
-	46, // 12: workfort.nexus.v1.ImportNexusConfigRequest.engines:type_name -> workfort.nexus.v1.ImportNexusConfigRequest.EnginesEntry
-	64, // 13: workfort.nexus.v1.ImportNexusConfigRequest.cluster_links:type_name -> google.protobuf.ListValue
-	18, // 14: workfort.nexus.v1.ImportNexusConfigRequest.baseline:type_name -> workfort.nexus.v1.BaselineConfig
-	19, // 15: workfort.nexus.v1.ImportNexusConfigRequest.gpu_clocks:type_name -> workfort.nexus.v1.GpuClocksConfig
-	21, // 16: workfort.nexus.v1.ImportNexusConfigRequest.cluster:type_name -> workfort.nexus.v1.ClusterConfig
-	29, // 17: workfort.nexus.v1.ImportNexusConfigRequest.peers:type_name -> workfort.nexus.v1.PeersConfig
-	32, // 18: workfort.nexus.v1.ImportNexusConfigRequest.builds:type_name -> workfort.nexus.v1.BuildsConfig
-	36, // 19: workfort.nexus.v1.ImportNexusConfigRequest.memory:type_name -> workfort.nexus.v1.MemoryConfig
-	47, // 20: workfort.nexus.v1.ImportNexusConfigRequest.cloud_pools:type_name -> workfort.nexus.v1.ImportNexusConfigRequest.CloudPoolsEntry
-	0,  // 21: workfort.nexus.v1.ImportNexusConfigResponse.config:type_name -> workfort.nexus.v1.NexusConfig
-	48, // 22: workfort.nexus.v1.ListToolConfigsResponse.tools:type_name -> workfort.nexus.v1.ListToolConfigsResponse.ToolsEntry
-	49, // 23: workfort.nexus.v1.ListEngineConfigsResponse.engines:type_name -> workfort.nexus.v1.ListEngineConfigsResponse.EnginesEntry
-	22, // 24: workfort.nexus.v1.ClusterLinksConfig.links:type_name -> workfort.nexus.v1.ClusterLinkPairConfig
-	50, // 25: workfort.nexus.v1.CloudPoolsConfig.pools:type_name -> workfort.nexus.v1.CloudPoolsConfig.PoolsEntry
-	51, // 26: workfort.nexus.v1.ToolConfig.env:type_name -> workfort.nexus.v1.ToolConfig.EnvEntry
-	52, // 27: workfort.nexus.v1.ToolConfig.inject:type_name -> workfort.nexus.v1.ToolConfig.InjectEntry
-	53, // 28: workfort.nexus.v1.ToolConfig.restrict:type_name -> workfort.nexus.v1.ToolConfig.RestrictEntry
-	66, // 29: workfort.nexus.v1.ToolConfig.pause_wait:type_name -> google.protobuf.Value
-	54, // 30: workfort.nexus.v1.EngineConfig.flag_ranges:type_name -> workfort.nexus.v1.EngineConfig.FlagRangesEntry
-	55, // 31: workfort.nexus.v1.EngineConfig.allowed_env:type_name -> workfort.nexus.v1.EngineConfig.AllowedEnvEntry
-	13, // 32: workfort.nexus.v1.EngineConfig.config_file:type_name -> workfort.nexus.v1.EngineConfigFileConfig
-	67, // 33: workfort.nexus.v1.EngineConfig.config_base:type_name -> google.protobuf.Struct
-	56, // 34: workfort.nexus.v1.EngineConfig.allowed_config:type_name -> workfort.nexus.v1.EngineConfig.AllowedConfigEntry
-	15, // 35: workfort.nexus.v1.EngineConfig.extra_mounts:type_name -> workfort.nexus.v1.EngineMountConfig
-	16, // 36: workfort.nexus.v1.EngineConfig.worker:type_name -> workfort.nexus.v1.EngineWorkerConfig
-	64, // 37: workfort.nexus.v1.EngineValueRule.enum:type_name -> google.protobuf.ListValue
-	17, // 38: workfort.nexus.v1.EngineWorkerConfig.attached_when:type_name -> workfort.nexus.v1.EngineAttachCheck
-	20, // 39: workfort.nexus.v1.GpuClocksConfig.external:type_name -> workfort.nexus.v1.GpuClocksHelperConfig
-	22, // 40: workfort.nexus.v1.ClusterConfig.links:type_name -> workfort.nexus.v1.ClusterLinkPairConfig
-	24, // 41: workfort.nexus.v1.ClusterConfig.consensus:type_name -> workfort.nexus.v1.ConsensusConfig
-	27, // 42: workfort.nexus.v1.ClusterConfig.taints:type_name -> workfort.nexus.v1.NodeTaintConfig
-	28, // 43: workfort.nexus.v1.ClusterConfig.link_failover:type_name -> workfort.nexus.v1.LinkFailoverConfig
-	23, // 44: workfort.nexus.v1.ClusterLinkPairConfig.links:type_name -> workfort.nexus.v1.ClusterLinkConfig
-	25, // 45: workfort.nexus.v1.ConsensusConfig.peers:type_name -> workfort.nexus.v1.ConsensusPeerConfig
-	26, // 46: workfort.nexus.v1.ConsensusConfig.vip:type_name -> workfort.nexus.v1.ClusterVipConfig
-	64, // 47: workfort.nexus.v1.PeersConfig.accept_workers_from:type_name -> google.protobuf.ListValue
-	30, // 48: workfort.nexus.v1.PeersConfig.lease:type_name -> workfort.nexus.v1.WorkerLeaseConfig
-	64, // 49: workfort.nexus.v1.PeersConfig.list:type_name -> google.protobuf.ListValue
-	57, // 50: workfort.nexus.v1.PeerConfig.labels:type_name -> workfort.nexus.v1.PeerConfig.LabelsEntry
-	33, // 51: workfort.nexus.v1.BuildsConfig.combine_bundle_tls:type_name -> workfort.nexus.v1.ClientCertificateFiles
-	58, // 52: workfort.nexus.v1.BuildsConfig.profiles:type_name -> workfort.nexus.v1.BuildsConfig.ProfilesEntry
-	59, // 53: workfort.nexus.v1.BuildProfileConfig.repos:type_name -> workfort.nexus.v1.BuildProfileConfig.ReposEntry
-	60, // 54: workfort.nexus.v1.BuildProfileConfig.params:type_name -> workfort.nexus.v1.BuildProfileConfig.ParamsEntry
-	35, // 55: workfort.nexus.v1.BuildProfileConfig.steps:type_name -> workfort.nexus.v1.BuildStepConfig
-	61, // 56: workfort.nexus.v1.BuildProfileConfig.env:type_name -> workfort.nexus.v1.BuildProfileConfig.EnvEntry
-	62, // 57: workfort.nexus.v1.BuildProfileConfig.secrets:type_name -> workfort.nexus.v1.BuildProfileConfig.SecretsEntry
-	37, // 58: workfort.nexus.v1.MemoryConfig.pools:type_name -> workfort.nexus.v1.MemoryPoolsConfig
-	68, // 59: workfort.nexus.v1.CloudPoolConfig.limits:type_name -> workfort.nexus.v1.CloudPoolLimits
-	39, // 60: workfort.nexus.v1.CloudPoolConfig.staging:type_name -> workfort.nexus.v1.CloudPoolStagingConfig
-	40, // 61: workfort.nexus.v1.CloudPoolConfig.price:type_name -> workfort.nexus.v1.CloudPoolPrice
-	41, // 62: workfort.nexus.v1.CloudPoolConfig.aws_batch:type_name -> workfort.nexus.v1.CloudPoolAwsBatchConfig
-	63, // 63: workfort.nexus.v1.CloudPoolAwsBatchConfig.tags:type_name -> workfort.nexus.v1.CloudPoolAwsBatchConfig.TagsEntry
-	11, // 64: workfort.nexus.v1.NexusConfig.ToolsEntry.value:type_name -> workfort.nexus.v1.ToolConfig
-	12, // 65: workfort.nexus.v1.NexusConfig.EnginesEntry.value:type_name -> workfort.nexus.v1.EngineConfig
-	38, // 66: workfort.nexus.v1.NexusConfig.CloudPoolsEntry.value:type_name -> workfort.nexus.v1.CloudPoolConfig
-	11, // 67: workfort.nexus.v1.ImportNexusConfigRequest.ToolsEntry.value:type_name -> workfort.nexus.v1.ToolConfig
-	12, // 68: workfort.nexus.v1.ImportNexusConfigRequest.EnginesEntry.value:type_name -> workfort.nexus.v1.EngineConfig
-	38, // 69: workfort.nexus.v1.ImportNexusConfigRequest.CloudPoolsEntry.value:type_name -> workfort.nexus.v1.CloudPoolConfig
-	11, // 70: workfort.nexus.v1.ListToolConfigsResponse.ToolsEntry.value:type_name -> workfort.nexus.v1.ToolConfig
-	12, // 71: workfort.nexus.v1.ListEngineConfigsResponse.EnginesEntry.value:type_name -> workfort.nexus.v1.EngineConfig
-	38, // 72: workfort.nexus.v1.CloudPoolsConfig.PoolsEntry.value:type_name -> workfort.nexus.v1.CloudPoolConfig
-	64, // 73: workfort.nexus.v1.ToolConfig.RestrictEntry.value:type_name -> google.protobuf.ListValue
-	64, // 74: workfort.nexus.v1.EngineConfig.FlagRangesEntry.value:type_name -> google.protobuf.ListValue
-	14, // 75: workfort.nexus.v1.EngineConfig.AllowedEnvEntry.value:type_name -> workfort.nexus.v1.EngineValueRule
-	14, // 76: workfort.nexus.v1.EngineConfig.AllowedConfigEntry.value:type_name -> workfort.nexus.v1.EngineValueRule
-	34, // 77: workfort.nexus.v1.BuildsConfig.ProfilesEntry.value:type_name -> workfort.nexus.v1.BuildProfileConfig
-	69, // 78: workfort.nexus.v1.BuildProfileConfig.ParamsEntry.value:type_name -> workfort.nexus.v1.JobBuildParam
-	79, // [79:79] is the sub-list for method output_type
-	79, // [79:79] is the sub-list for method input_type
-	79, // [79:79] is the sub-list for extension type_name
-	79, // [79:79] is the sub-list for extension extendee
-	0,  // [0:79] is the sub-list for field type_name
+	37, // 8: workfort.nexus.v1.NexusConfig.memory:type_name -> workfort.nexus.v1.MemoryConfig
+	45, // 9: workfort.nexus.v1.NexusConfig.cloud_pools:type_name -> workfort.nexus.v1.NexusConfig.CloudPoolsEntry
+	66, // 10: workfort.nexus.v1.NexusConfig.updated_at:type_name -> google.protobuf.Timestamp
+	36, // 11: workfort.nexus.v1.NexusConfig.exec:type_name -> workfort.nexus.v1.ExecConfig
+	46, // 12: workfort.nexus.v1.ImportNexusConfigRequest.tools:type_name -> workfort.nexus.v1.ImportNexusConfigRequest.ToolsEntry
+	47, // 13: workfort.nexus.v1.ImportNexusConfigRequest.engines:type_name -> workfort.nexus.v1.ImportNexusConfigRequest.EnginesEntry
+	65, // 14: workfort.nexus.v1.ImportNexusConfigRequest.cluster_links:type_name -> google.protobuf.ListValue
+	18, // 15: workfort.nexus.v1.ImportNexusConfigRequest.baseline:type_name -> workfort.nexus.v1.BaselineConfig
+	19, // 16: workfort.nexus.v1.ImportNexusConfigRequest.gpu_clocks:type_name -> workfort.nexus.v1.GpuClocksConfig
+	21, // 17: workfort.nexus.v1.ImportNexusConfigRequest.cluster:type_name -> workfort.nexus.v1.ClusterConfig
+	29, // 18: workfort.nexus.v1.ImportNexusConfigRequest.peers:type_name -> workfort.nexus.v1.PeersConfig
+	32, // 19: workfort.nexus.v1.ImportNexusConfigRequest.builds:type_name -> workfort.nexus.v1.BuildsConfig
+	37, // 20: workfort.nexus.v1.ImportNexusConfigRequest.memory:type_name -> workfort.nexus.v1.MemoryConfig
+	48, // 21: workfort.nexus.v1.ImportNexusConfigRequest.cloud_pools:type_name -> workfort.nexus.v1.ImportNexusConfigRequest.CloudPoolsEntry
+	36, // 22: workfort.nexus.v1.ImportNexusConfigRequest.exec:type_name -> workfort.nexus.v1.ExecConfig
+	0,  // 23: workfort.nexus.v1.ImportNexusConfigResponse.config:type_name -> workfort.nexus.v1.NexusConfig
+	49, // 24: workfort.nexus.v1.ListToolConfigsResponse.tools:type_name -> workfort.nexus.v1.ListToolConfigsResponse.ToolsEntry
+	50, // 25: workfort.nexus.v1.ListEngineConfigsResponse.engines:type_name -> workfort.nexus.v1.ListEngineConfigsResponse.EnginesEntry
+	22, // 26: workfort.nexus.v1.ClusterLinksConfig.links:type_name -> workfort.nexus.v1.ClusterLinkPairConfig
+	51, // 27: workfort.nexus.v1.CloudPoolsConfig.pools:type_name -> workfort.nexus.v1.CloudPoolsConfig.PoolsEntry
+	52, // 28: workfort.nexus.v1.ToolConfig.env:type_name -> workfort.nexus.v1.ToolConfig.EnvEntry
+	53, // 29: workfort.nexus.v1.ToolConfig.inject:type_name -> workfort.nexus.v1.ToolConfig.InjectEntry
+	54, // 30: workfort.nexus.v1.ToolConfig.restrict:type_name -> workfort.nexus.v1.ToolConfig.RestrictEntry
+	67, // 31: workfort.nexus.v1.ToolConfig.pause_wait:type_name -> google.protobuf.Value
+	55, // 32: workfort.nexus.v1.EngineConfig.flag_ranges:type_name -> workfort.nexus.v1.EngineConfig.FlagRangesEntry
+	56, // 33: workfort.nexus.v1.EngineConfig.allowed_env:type_name -> workfort.nexus.v1.EngineConfig.AllowedEnvEntry
+	13, // 34: workfort.nexus.v1.EngineConfig.config_file:type_name -> workfort.nexus.v1.EngineConfigFileConfig
+	68, // 35: workfort.nexus.v1.EngineConfig.config_base:type_name -> google.protobuf.Struct
+	57, // 36: workfort.nexus.v1.EngineConfig.allowed_config:type_name -> workfort.nexus.v1.EngineConfig.AllowedConfigEntry
+	15, // 37: workfort.nexus.v1.EngineConfig.extra_mounts:type_name -> workfort.nexus.v1.EngineMountConfig
+	16, // 38: workfort.nexus.v1.EngineConfig.worker:type_name -> workfort.nexus.v1.EngineWorkerConfig
+	65, // 39: workfort.nexus.v1.EngineValueRule.enum:type_name -> google.protobuf.ListValue
+	17, // 40: workfort.nexus.v1.EngineWorkerConfig.attached_when:type_name -> workfort.nexus.v1.EngineAttachCheck
+	20, // 41: workfort.nexus.v1.GpuClocksConfig.external:type_name -> workfort.nexus.v1.GpuClocksHelperConfig
+	22, // 42: workfort.nexus.v1.ClusterConfig.links:type_name -> workfort.nexus.v1.ClusterLinkPairConfig
+	24, // 43: workfort.nexus.v1.ClusterConfig.consensus:type_name -> workfort.nexus.v1.ConsensusConfig
+	27, // 44: workfort.nexus.v1.ClusterConfig.taints:type_name -> workfort.nexus.v1.NodeTaintConfig
+	28, // 45: workfort.nexus.v1.ClusterConfig.link_failover:type_name -> workfort.nexus.v1.LinkFailoverConfig
+	23, // 46: workfort.nexus.v1.ClusterLinkPairConfig.links:type_name -> workfort.nexus.v1.ClusterLinkConfig
+	25, // 47: workfort.nexus.v1.ConsensusConfig.peers:type_name -> workfort.nexus.v1.ConsensusPeerConfig
+	26, // 48: workfort.nexus.v1.ConsensusConfig.vip:type_name -> workfort.nexus.v1.ClusterVipConfig
+	65, // 49: workfort.nexus.v1.PeersConfig.accept_workers_from:type_name -> google.protobuf.ListValue
+	30, // 50: workfort.nexus.v1.PeersConfig.lease:type_name -> workfort.nexus.v1.WorkerLeaseConfig
+	65, // 51: workfort.nexus.v1.PeersConfig.list:type_name -> google.protobuf.ListValue
+	58, // 52: workfort.nexus.v1.PeerConfig.labels:type_name -> workfort.nexus.v1.PeerConfig.LabelsEntry
+	33, // 53: workfort.nexus.v1.BuildsConfig.combine_bundle_tls:type_name -> workfort.nexus.v1.ClientCertificateFiles
+	59, // 54: workfort.nexus.v1.BuildsConfig.profiles:type_name -> workfort.nexus.v1.BuildsConfig.ProfilesEntry
+	60, // 55: workfort.nexus.v1.BuildProfileConfig.repos:type_name -> workfort.nexus.v1.BuildProfileConfig.ReposEntry
+	61, // 56: workfort.nexus.v1.BuildProfileConfig.params:type_name -> workfort.nexus.v1.BuildProfileConfig.ParamsEntry
+	35, // 57: workfort.nexus.v1.BuildProfileConfig.steps:type_name -> workfort.nexus.v1.BuildStepConfig
+	62, // 58: workfort.nexus.v1.BuildProfileConfig.env:type_name -> workfort.nexus.v1.BuildProfileConfig.EnvEntry
+	63, // 59: workfort.nexus.v1.BuildProfileConfig.secrets:type_name -> workfort.nexus.v1.BuildProfileConfig.SecretsEntry
+	38, // 60: workfort.nexus.v1.MemoryConfig.pools:type_name -> workfort.nexus.v1.MemoryPoolsConfig
+	69, // 61: workfort.nexus.v1.CloudPoolConfig.limits:type_name -> workfort.nexus.v1.CloudPoolLimits
+	40, // 62: workfort.nexus.v1.CloudPoolConfig.staging:type_name -> workfort.nexus.v1.CloudPoolStagingConfig
+	41, // 63: workfort.nexus.v1.CloudPoolConfig.price:type_name -> workfort.nexus.v1.CloudPoolPrice
+	42, // 64: workfort.nexus.v1.CloudPoolConfig.aws_batch:type_name -> workfort.nexus.v1.CloudPoolAwsBatchConfig
+	64, // 65: workfort.nexus.v1.CloudPoolAwsBatchConfig.tags:type_name -> workfort.nexus.v1.CloudPoolAwsBatchConfig.TagsEntry
+	11, // 66: workfort.nexus.v1.NexusConfig.ToolsEntry.value:type_name -> workfort.nexus.v1.ToolConfig
+	12, // 67: workfort.nexus.v1.NexusConfig.EnginesEntry.value:type_name -> workfort.nexus.v1.EngineConfig
+	39, // 68: workfort.nexus.v1.NexusConfig.CloudPoolsEntry.value:type_name -> workfort.nexus.v1.CloudPoolConfig
+	11, // 69: workfort.nexus.v1.ImportNexusConfigRequest.ToolsEntry.value:type_name -> workfort.nexus.v1.ToolConfig
+	12, // 70: workfort.nexus.v1.ImportNexusConfigRequest.EnginesEntry.value:type_name -> workfort.nexus.v1.EngineConfig
+	39, // 71: workfort.nexus.v1.ImportNexusConfigRequest.CloudPoolsEntry.value:type_name -> workfort.nexus.v1.CloudPoolConfig
+	11, // 72: workfort.nexus.v1.ListToolConfigsResponse.ToolsEntry.value:type_name -> workfort.nexus.v1.ToolConfig
+	12, // 73: workfort.nexus.v1.ListEngineConfigsResponse.EnginesEntry.value:type_name -> workfort.nexus.v1.EngineConfig
+	39, // 74: workfort.nexus.v1.CloudPoolsConfig.PoolsEntry.value:type_name -> workfort.nexus.v1.CloudPoolConfig
+	65, // 75: workfort.nexus.v1.ToolConfig.RestrictEntry.value:type_name -> google.protobuf.ListValue
+	65, // 76: workfort.nexus.v1.EngineConfig.FlagRangesEntry.value:type_name -> google.protobuf.ListValue
+	14, // 77: workfort.nexus.v1.EngineConfig.AllowedEnvEntry.value:type_name -> workfort.nexus.v1.EngineValueRule
+	14, // 78: workfort.nexus.v1.EngineConfig.AllowedConfigEntry.value:type_name -> workfort.nexus.v1.EngineValueRule
+	34, // 79: workfort.nexus.v1.BuildsConfig.ProfilesEntry.value:type_name -> workfort.nexus.v1.BuildProfileConfig
+	70, // 80: workfort.nexus.v1.BuildProfileConfig.ParamsEntry.value:type_name -> workfort.nexus.v1.JobBuildParam
+	81, // [81:81] is the sub-list for method output_type
+	81, // [81:81] is the sub-list for method input_type
+	81, // [81:81] is the sub-list for extension type_name
+	81, // [81:81] is the sub-list for extension extendee
+	0,  // [0:81] is the sub-list for field type_name
 }
 
 func init() { file_workfort_nexus_v1_config_api_proto_init() }
@@ -4522,13 +4627,14 @@ func file_workfort_nexus_v1_config_api_proto_init() {
 	file_workfort_nexus_v1_config_api_proto_msgTypes[30].OneofWrappers = []any{}
 	file_workfort_nexus_v1_config_api_proto_msgTypes[32].OneofWrappers = []any{}
 	file_workfort_nexus_v1_config_api_proto_msgTypes[34].OneofWrappers = []any{}
+	file_workfort_nexus_v1_config_api_proto_msgTypes[36].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_nexus_v1_config_api_proto_rawDesc), len(file_workfort_nexus_v1_config_api_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   64,
+			NumMessages:   65,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
