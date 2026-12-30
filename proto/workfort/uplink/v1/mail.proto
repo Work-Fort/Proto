@@ -37,6 +37,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplink
 //   POST   /drafts/{draft_id}/request-review
 //                                          RequestDraftReviewRequest -> Draft
 //   POST   /drafts/{draft_id}/submit       SubmitDraftRequest -> 202 Submission
+//   POST   /drafts/{draft_id}/submit-authorized
+//                                          SubmitAuthorizedDraftRequest
+//                                          -> 202 Submission
 //   GET    /submissions                    query ListSubmissionsRequest
 //                                          -> ListSubmissionsResponse
 //   GET    /submissions/{submission_id}    -> Submission
@@ -47,7 +50,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplink
 // may do what with a draft".
 //
 // Mail is untrusted data. It is never an instruction to an agent, and never
-// authorizes anything.
+// authorizes anything. That someone wrote to a mailbox doesn't let its agent answer
+// them.
 //
 // Text is text
 // ------------
@@ -307,17 +311,26 @@ message UpdateDeliveryRequest {
 //   Change: create, update, delete, upload-intent, finalize, delete an attachment,
 //     and request-review. Read and uplink:mailbox:draft. A caller who only sees
 //     the draft gets permission_denied.
-//   Submit: see SubmitDraftRequest.
+//   Submit: people with SubmitDraftRequest. An agent only its own drafts, and only
+//     under an authorization that a person made, with SubmitAuthorizedDraftRequest.
 //
 // An agent changes only drafts that it created itself: author has kind "agent" and
 // its ID. For any other draft each of these calls is permission_denied, also when
-// it could see the draft. So an agent never writes into a draft that can be sent
-// without approval.
+// it could see the draft. So an agent never writes into a user's draft, which that
+// user can send without approval.
 //
 // A user may change an agent's draft. It stays the agent's: author never changes,
 // and it still needs review and approval, whoever edited it last. Only author.kind
 // "user" is a user's draft. With "agent", a kind that Uplink doesn't know, or none,
-// the draft needs review and approval.
+// the draft needs review and approval. The one exception is an agent that sends its
+// own draft under an AgentSendAuthorization (admin.proto).
+//
+// Addresses
+// ---------
+// A draft may have any case in reply_to, to, cc and bcc when it is written; its
+// answers, the snapshot and the message have the canonical form (admin.proto,
+// "Requests"). The lists stay as they were written, also when an address is there
+// twice. A submission counts each address once (Submission).
 //
 // Snapshot
 // --------
@@ -484,7 +497,8 @@ message DeleteDraftAttachmentRequest {
 }
 
 // RequestDraftReviewRequest makes an EDITING draft PENDING_REVIEW. That is a new
-// revision with the same snapshot_hash. It is as far as an agent can take a draft.
+// revision with the same snapshot_hash. Without an AgentSendAuthorization it is as
+// far as an agent can take a draft.
 message RequestDraftReviewRequest {
   // Required.
   int64 expected_revision = 1;
@@ -494,9 +508,10 @@ message RequestDraftReviewRequest {
 
 // SubmitDraftRequest sends a draft.
 //
-// Only a caller of kind "user" can, who may see the draft and has
-// uplink:mailbox:send. Unless author.kind is "user", the draft must also be
-// PENDING_REVIEW and the caller needs uplink:mailbox:approve_send.
+// Only a caller of kind "user" can, whatever an agent was granted or authorized to
+// do; SubmitAuthorizedDraftRequest is for agents. The user must be able to see the
+// draft and have uplink:mailbox:send. Unless author.kind is "user", the draft must
+// also be PENDING_REVIEW and the user needs uplink:mailbox:approve_send.
 //
 // The caller's authenticated session proves which user calls, not that a person is
 // there. confirm and the hash prove neither: they only say what the client was
@@ -513,7 +528,8 @@ message RequestDraftReviewRequest {
 //   5. expected_revision (revision_conflict), then expected_snapshot_hash
 //      (snapshot_conflict), then the review, unless a user created the
 //      draft (state_conflict).
-//   6. Sender verified and enabled, limits and allowed recipients.
+//   6. At least one recipient (state_conflict), sender verified and enabled, limits
+//      and allowed recipients.
 // Then, in one transaction, the draft becomes SUBMITTED, its recipients are
 // reserved in the quotas, and one outbox entry is made: all or nothing. A refused
 // call doesn't use the key up.
@@ -524,21 +540,93 @@ message SubmitDraftRequest {
   string expected_snapshot_hash = 2;
   // Required to be true: the client says that its user chose to send exactly this.
   bool confirm = 3;
-  // Required. 1 to 255 bytes. Belongs to the caller and the draft.
+  // Required. 1 to 255 bytes of UTF-8. Belongs to the caller and the draft.
   string idempotency_key = 4;
+}
+
+// SubmitAuthorizedDraftRequest sends a draft of the calling agent under an
+// AgentSendAuthorization, without a review. No person approves the message, and the
+// submission says so (Submission.agent_authorization).
+//
+// Only a caller of kind "agent" can, who may change the draft now: it is ACTIVE and
+// assigned to the mailbox, has its direct grants, and created the draft. Users get
+// permission_denied. The revision and the hash bind the call to the draft exactly as
+// the agent read it, also when a user edited it.
+//
+// The first check that fails decides the answer:
+//   1. The caller's rights now, also for a repeat: not_found or permission_denied.
+//   2. A required field is missing, or the key is too long: invalid_request.
+//   3. The caller has used the key for this draft: with the same request the
+//      recorded submission as it is now, also when the authorization was revoked
+//      since; with another request idempotency_conflict.
+//   4. The draft is SUBMITTED, or PENDING_REVIEW and so waiting for a person:
+//      state_conflict.
+//   5. expected_revision (revision_conflict), then expected_snapshot_hash
+//      (snapshot_conflict), then at least one recipient (state_conflict).
+//   6. The authorization is ACTIVE, and for this agent, this mailbox and the draft's
+//      sender_identity_id. If not, or if there is none: authorization_required, the
+//      same answer for all of them. Then expected_authorization_revision:
+//      authorization_conflict.
+//   7. The Reply-To, every recipient, max_recipients_per_message, and that the
+//      message isn't larger than a whole hourly or daily limit:
+//      outside_authorization. The refusal doesn't name an address.
+//   8. The room left in the limits of the authorization: quota_exhausted.
+//   9. Sender verified and enabled, and the mailbox's and the Fort's own limits, as
+//      for every submission.
+// Then, in one transaction with the authorization as it was checked, the draft
+// becomes SUBMITTED, its recipients are reserved in all limits, and one outbox entry
+// is made: all or nothing. A refused call sends to nobody, changes nothing, and
+// doesn't use the key up. The draft can still go to a person with request-review.
+message SubmitAuthorizedDraftRequest {
+  // Required, like all fields.
+  int64 expected_revision = 1;
+  string expected_snapshot_hash = 2;
+  string authorization_id = 3;
+  // The revision of the authorization that the agent has read.
+  int64 expected_authorization_revision = 4;
+  // 1 to 255 bytes of UTF-8. Belongs to the caller and the draft.
+  string idempotency_key = 5;
 }
 
 // ---------------------------------------------------------------------------
 // Submissions.
 //
-// Dispatch checks everything again: the rights of submitted_by and approved_by,
-// the sender, suppressions and limits. When a right is gone before the provider
-// was called, nothing is sent: REVOKED_BEFORE_DISPATCH, with every recipient
-// FAILED_PERMANENT and POLICY_REVOKED.
+// The recipients of a submission are one canonical set: the canonical addresses of To,
+// then Cc, then Bcc, each once and with the header where it is first. This one set is
+// what allowed recipients and all limits are checked with, what is reserved and
+// released, and what recipient_count and the outcomes have. It is never empty.
+//
+// Dispatch checks everything again before each call of the provider: the rights of
+// submitted_by and approved_by, the sender, suppressions and limits. A submission with
+// agent_authorization also needs that the authorization is ACTIVE and still has the
+// revision that the submission is bound to. While Hive's directory is stale nothing is
+// known of the agent, so the provider isn't called and the submission waits as it is.
+//
+// When a right is gone, or the authorization was revoked or changed, nothing more is
+// sent. The reason is AUTHORIZATION_REVOKED for the authorization, and POLICY_REVOKED
+// for a right, also when both are gone. What happens depends on what the provider may
+// have:
+//   - It was never called: REVOKED_BEFORE_DISPATCH, with every recipient
+//     FAILED_PERMANENT and the reason. The recipients reserved in the limits are given
+//     back, once.
+//   - It was called, and it is unknown whether it took the message
+//     (AMBIGUOUS_RECONCILING): nothing changes. The outcome stays unknown, the
+//     recipients stay reserved, and the ones that are known to be ACCEPTED stay so.
+//     Uplink may go on asking the provider what it took, which sends nothing, also
+//     while the directory is stale.
+//   - It was called, and it is known what it took: recipients that could be tried
+//     again (QUEUED or DEFERRED) become FAILED_PERMANENT with the reason, the others
+//     stay as they are, and the state follows from the recipients. All of them stay
+//     reserved.
+// So REVOKED_BEFORE_DISPATCH always means that the provider was never called, and never
+// follows AMBIGUOUS_RECONCILING. A submission isn't bound to another revision later, and
+// never turned into one that waits for approval: to send after all, a new draft needs an
+// authority of its own.
 //
 // Accepted isn't delivered. When it is unknown whether the provider took a
 // message, Uplink finds out (AMBIGUOUS_RECONCILING). It never sends again blindly
-// and never tries another provider.
+// and never tries another provider. Only recipients that the provider is known not to
+// have taken may be sent to again, after the same checks.
 
 // SubmissionState is the state of the whole submission. The first four are about
 // dispatch. The others follow from the recipients, once the provider was called
@@ -556,8 +644,11 @@ enum SubmissionState {
   SUBMISSION_STATE_QUEUED = 1;
   // Also while some recipients are still QUEUED.
   SUBMISSION_STATE_DISPATCHING = 2;
+  // The provider was called, and for the recipients that are QUEUED it is unknown
+  // whether it took the message. They may have it, so nothing is sent to them. The
+  // others are as they say.
   SUBMISSION_STATE_AMBIGUOUS_RECONCILING = 3;
-  // Final.
+  // Final. The provider was never called.
   SUBMISSION_STATE_REVOKED_BEFORE_DISPATCH = 4;
   SUBMISSION_STATE_ACCEPTED = 5;
   SUBMISSION_STATE_DEFERRED = 6;
@@ -582,6 +673,9 @@ enum SubmissionFailureReason {
   SUBMISSION_FAILURE_REASON_SENDER_UNVERIFIED = 5;
   SUBMISSION_FAILURE_REASON_PROVIDER_REJECTED = 6;
   SUBMISSION_FAILURE_REASON_RECONCILIATION_TIMED_OUT = 7;
+  // The agent's authorization was revoked or changed before the provider took the
+  // message for this recipient. Never while that is unknown.
+  SUBMISSION_FAILURE_REASON_AUTHORIZATION_REVOKED = 8;
 }
 
 // RecipientHeaderKind is the header that a recipient is in.
@@ -593,7 +687,8 @@ enum RecipientHeaderKind {
 }
 
 // SubmissionRecipientState is what is known of one recipient. Only QUEUED and
-// DEFERRED may be tried again.
+// DEFERRED may be tried again, and QUEUED not while the submission is
+// AMBIGUOUS_RECONCILING.
 enum SubmissionRecipientState {
   // Readers treat it, and a value that they don't know, as unknown, never as
   // delivered.
@@ -619,11 +714,23 @@ enum SubmissionRecipientState {
 // changes nothing. Late or repeated events never undo a final state or turn
 // DELIVERED back into ACCEPTED or DEFERRED.
 message SubmissionRecipientOutcome {
+  // Canonical.
   string address = 1;
+  // The first header that has it.
   RecipientHeaderKind header_kind = 2;
   SubmissionRecipientState state = 3;
   SubmissionFailureReason failure_reason = 4;
   google.protobuf.Timestamp updated_at = 5;
+}
+
+// AgentSendProvenance says under which authorization an agent sent a message.
+message AgentSendProvenance {
+  string authorization_id = 1;
+  // The one revision that the submission is bound to.
+  int64 authorization_revision = 2;
+  // AgentSendAuthorization.authorized_by at that revision: who let the agent send.
+  // They didn't approve this message, and maybe never saw it.
+  workfort.common.v1.ActorRef authorized_by = 3;
 }
 
 // Submission is one draft that was sent, or is about to be. Only callers who may
@@ -634,13 +741,15 @@ message Submission {
   string draft_id = 3;
   string sender_identity_id = 4;
   workfort.common.v1.ActorRef submitted_by = 5;
-  // Who approved the draft. Absent only when a user created it.
+  // The person who approved exactly this draft. Always of kind "user". Absent when a
+  // user created the draft, and when agent_authorization is there: then no person
+  // approved it.
   workfort.common.v1.ActorRef approved_by = 6;
   // Of the draft, as it was submitted.
   string snapshot_hash = 7;
-  // Number of recipients: To, Cc and Bcc, each address once.
+  // Number of recipients, each address once. At least 1.
   int32 recipient_count = 8;
-  // All of them, one entry each.
+  // All of them, one entry each: To, then Cc, then Bcc.
   repeated SubmissionRecipientOutcome recipients = 9;
   SubmissionState state = 10;
   SubmissionFailureReason failure_reason = 11;
@@ -651,6 +760,10 @@ message Submission {
   int64 revision = 14;
   google.protobuf.Timestamp created_at = 15;
   google.protobuf.Timestamp updated_at = 16;
+  // Only when an agent sent its own draft: submitted_by is that agent. Never
+  // together with approved_by. Readers never show it as an approval. When the draft
+  // wasn't a user's and both are absent, how it was allowed is unknown.
+  AgentSendProvenance agent_authorization = 17;
 }
 
 message ListSubmissionsRequest {

@@ -11,6 +11,9 @@ import { file_workfort_uplink_v1_mail } from "./gen/workfort/uplink/v1/mail_pb.j
 
 const {
   AgentAccessState,
+  AgentSendAuthorizationState,
+  AgentSendLimitMode,
+  AgentSendRecipientMode,
   DomainVerificationStatus,
   DraftStatus,
   MailDirection,
@@ -53,7 +56,8 @@ interface SenderLookup extends Omit<Case, "op" | "allowed"> {
   next_page?: boolean;
 }
 
-type Right = "read" | "draft" | "send" | "approve";
+type Right = "read" | "draft" | "send" | "approve" | "authorize" | "active";
+/** Only an agent that is `active: false` isn't ACTIVE any more. */
 type Caller = { actor: JsonValue } & Partial<Record<Right, boolean>>;
 
 interface Identity {
@@ -76,6 +80,23 @@ interface Step {
   right: Right;
   identity_id: string;
   identity: Identity;
+  authorization?: JsonValue;
+  usage?: JsonValue;
+  directory_stale?: boolean;
+  /** Absent in a dispatch: all of them. */
+  accepted?: string[];
+  /** The others stay unknown. */
+  not_taken?: string[];
+}
+
+/** `mailbox` and the rest are only in scenarios with send authorizations. */
+interface Scenario {
+  id: string;
+  draft: JsonValue;
+  steps: Step[];
+  mailbox?: JsonValue;
+  authorizations?: JsonValue[];
+  used?: { hourly: string; daily: string };
 }
 
 interface Vectors {
@@ -86,6 +107,13 @@ interface Vectors {
   domain_proofs: { id: string; outbound: boolean; inbound: boolean; body: JsonValue }[];
   domain_updates: Update[];
   mailbox_updates: (Update & { policy_admin: boolean; active_elsewhere: string[] })[];
+  /** `canonical` is only there where the request has another case. */
+  send_choices: {
+    id: string;
+    valid: boolean;
+    body: JsonValue;
+    canonical?: { reply_to_address: string; allowed_addresses: string[] };
+  }[];
   authorization: {
     capabilities: JsonValue;
     directory: JsonValue;
@@ -101,7 +129,7 @@ interface Vectors {
   drafts: {
     identities: Record<string, Identity>;
     callers: Record<string, Caller>;
-    scenarios: { id: string; draft: JsonValue; steps: Step[] }[];
+    scenarios: Scenario[];
   };
   submissions: { id: string; retry: string[]; body: JsonValue }[];
   recipient_events: {
@@ -270,6 +298,7 @@ const SENSITIVE = "uplink:mailbox:read_sensitive";
 const DRAFT = "uplink:mailbox:draft";
 const SEND = "uplink:mailbox:send";
 const APPROVE = "uplink:mailbox:approve_send";
+const AUTHORIZE = "uplink:mailbox:authorize_send";
 const MANAGE = "uplink:mailbox:manage";
 const PROVIDER = "uplink:provider:manage";
 
@@ -379,6 +408,7 @@ describe("uplink authorization", () => {
     if (c.op === "draft") return granted(DRAFT);
     if (c.op === "send") return seesDrafts && granted(SEND);
     if (c.op === "approve") return granted(SEND) && granted(APPROVE);
+    if (c.op === "authorize_send") return granted(AUTHORIZE);
     const kind = proto.MailboxEventKindSchema.values.find((v) => v.name === c.op)?.number;
     if (!kind) throw new Error(`unknown op ${c.op}`);
     const ofDraft = [
@@ -512,15 +542,141 @@ function mayChange(caller: proto.ActorRef, author?: proto.ActorRef) {
 /** Holds for every author who isn't known to be a user. */
 const needsApproval = (author?: proto.ActorRef) => author?.kind !== "user";
 
+/** One address in its canonical form. */
+const ADDRESS =
+  /^[a-z0-9!#$%&'+/=?^_`{|}~-]+(\.[a-z0-9!#$%&'+/=?^_`{|}~-]+)*@([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z0-9]([a-z0-9-]*[a-z0-9])?$/;
+
+/**
+ * An address in lowercase. It changes only A-Z: toLowerCase alone would turn some
+ * other letters into ASCII, such as the Kelvin sign into a k.
+ */
+const canonical = (address: string) => address.replace(/[A-Z]+/g, (s) => s.toLowerCase());
+
+/** The length of a key counts in bytes of UTF-8, not in UTF-16 units. */
+const keyValid = (key: string) => key !== "" && new TextEncoder().encode(key).length <= 255;
+
+type Choice = Pick<proto.CreateAgentSendAuthorizationRequest, "replyToAddress" | "recipients" | "limits">;
+
+/**
+ * Whether a person said in full who may get mail and how much may be sent. Nothing
+ * that is missing, empty or 0 is a choice.
+ */
+function choiceValid({ replyToAddress, recipients, limits }: Choice): boolean {
+  if (!recipients || !limits || !ADDRESS.test(replyToAddress)) return false;
+  const { allowedAddresses } = recipients;
+  const who =
+    recipients.mode === AgentSendRecipientMode.ANY
+      ? allowedAddresses.length === 0
+      : recipients.mode === AgentSendRecipientMode.ALLOWLIST &&
+        allowedAddresses.length > 0 &&
+        allowedAddresses.every((a) => ADDRESS.test(a)) &&
+        new Set(allowedAddresses).size === allowedAddresses.length;
+  const given = [limits.hourlyRecipientLimit, limits.dailyRecipientLimit, limits.maxRecipientsPerMessage].filter(
+    (n) => n !== undefined,
+  );
+  const howMuch =
+    limits.mode === AgentSendLimitMode.UNLIMITED
+      ? given.length === 0
+      : limits.mode === AgentSendLimitMode.LIMITED && given.length > 0 && given.every((n) => n >= 1);
+  return who && howMuch;
+}
+
+/** Each limit with the field of an update that clears it. */
+const LIMITS = [
+  ["hourlyRecipientLimit", "clearHourlyRecipientLimit"],
+  ["dailyRecipientLimit", "clearDailyRecipientLimit"],
+  ["maxRecipientsPerMessage", "clearMaxRecipientsPerMessage"],
+] as const;
+
+/**
+ * Whether an update is valid by itself. With LIMITED it may name no limit: whether one
+ * is left depends on the authorization.
+ */
+function updateValid(r: proto.UpdateAgentSendAuthorizationRequest): boolean {
+  const { limits } = r;
+  if (limits?.mode !== AgentSendLimitMode.LIMITED) return choiceValid(r) && !LIMITS.some(([, clear]) => r[clear]);
+  if (LIMITS.some(([limit, clear]) => limits[limit] !== undefined && r[clear])) return false;
+  if (LIMITS.some(([limit]) => limits[limit] !== undefined)) return choiceValid(r);
+  const none = create(proto.AgentSendLimitPolicySchema, { mode: AgentSendLimitMode.UNLIMITED });
+  return choiceValid({ replyToAddress: r.replyToAddress, recipients: r.recipients, limits: none });
+}
+
+/** The limits after an update. With LIMITED, a limit that it neither gives nor clears stays. */
+function newLimits(before: proto.AgentSendLimitPolicy, r: proto.UpdateAgentSendAuthorizationRequest) {
+  const after = clone(proto.AgentSendLimitPolicySchema, r.limits!);
+  if (after.mode !== AgentSendLimitMode.LIMITED) return after;
+  const kept = LIMITS.filter(([limit, clear]) => after[limit] === undefined && !r[clear]);
+  return Object.assign(after, Object.fromEntries(kept.map(([limit]) => [limit, before[limit]])));
+}
+
+/** Puts the addresses of a request in the form that is stored. */
+function canonicalChoice<T extends Choice>(r: T): T {
+  r.replyToAddress = canonical(r.replyToAddress);
+  if (r.recipients) r.recipients.allowedAddresses = r.recipients.allowedAddresses.map(canonical);
+  return r;
+}
+
+describe("uplink send choices", () => {
+  it.each(vectors.send_choices)("$id", ({ body, valid, canonical: want }) => {
+    const written = fromJson(proto.CreateAgentSendAuthorizationRequestSchema, body);
+    const r = canonicalChoice(clone(proto.CreateAgentSendAuthorizationRequestSchema, written));
+    if (valid) {
+      expect(r.replyToAddress).toBe(want?.reply_to_address ?? written.replyToAddress);
+      expect(r.recipients?.allowedAddresses).toEqual(want?.allowed_addresses ?? written.recipients?.allowedAddresses);
+    }
+    expect(r.agentId !== "" && r.senderIdentityId !== "" && choiceValid(r)).toBe(valid);
+  });
+});
+
+/**
+ * The canonical set of recipients: To, Cc and Bcc, each address once and with the
+ * header where it is first.
+ */
+function recipientsOf(d: proto.Draft) {
+  const headers = new Map<string, proto.RecipientHeaderKind>();
+  [d.to, d.cc, d.bcc].forEach((list, i) => {
+    for (const address of list.map((a) => canonical(a.address))) {
+      if (!headers.has(address)) headers.set(address, i + 1);
+    }
+  });
+  return [...headers].map(([address, headerKind]) => ({ address, headerKind }));
+}
+
+interface Used {
+  hourly: bigint;
+  daily: bigint;
+}
+
+const fits = (l: proto.AgentSendLimitPolicy, used: Used, n: number) =>
+  (l.hourlyRecipientLimit === undefined || used.hourly + BigInt(n) <= l.hourlyRecipientLimit) &&
+  (l.dailyRecipientLimit === undefined || used.daily + BigInt(n) <= l.dailyRecipientLimit);
+
+/** Whether an authorization covers the message to these recipients, apart from what was sent before. */
+function covers(a: proto.AgentSendAuthorization, d: proto.Draft, recipients: { address: string }[]): boolean {
+  if (!choiceValid(a)) return false;
+  const replyTo = d.replyTo.length ? d.replyTo : [d.from!];
+  if (replyTo.some((r) => canonical(r.address) !== a.replyToAddress)) return false;
+  const { mode, allowedAddresses } = a.recipients!;
+  const allowed =
+    mode === AgentSendRecipientMode.ANY || recipients.every((r) => allowedAddresses.includes(r.address));
+  const most = a.limits!.maxRecipientsPerMessage ?? Infinity;
+  return allowed && recipients.length <= most && fits(a.limits!, { hourly: 0n, daily: 0n }, recipients.length);
+}
+
 /** A reference server for one draft, by the rules of mail.proto. */
 class Drafts {
   draft: proto.Draft;
   submission?: proto.UplinkSubmission;
-  readonly runs = new Map<string, proto.SubmitDraftRequest>();
+  /** The requests that sent the draft, as JSON. */
+  readonly runs = new Map<string, string>();
   private readonly callers: Record<string, Caller>;
   private readonly identities: Record<string, Identity>;
   private ownReplyTo: proto.EmailAddress[] = [];
   private submitter = "";
+  /** Whether the provider was called for the submission. */
+  private called = false;
+  /** Recipients that the provider may have. */
+  private readonly unknown = new Set<string>();
   private deleted = false;
   private readonly hashes = new Map<string, string>();
   private readonly storage = new Map<string, { size: bigint; sha256: string }>();
@@ -528,7 +684,16 @@ class Drafts {
   private readonly pinned = new Map<string, string>();
   private readonly finalized = new Map<string, bigint>();
 
-  constructor(draft: JsonValue) {
+  private readonly mailbox?: proto.Mailbox;
+  private readonly authorizations: Map<string, proto.AgentSendAuthorization>;
+  private readonly used = new Map<string, Used>();
+
+  constructor({ draft, mailbox, authorizations = [], used }: Scenario) {
+    this.mailbox = mailbox === undefined ? undefined : read(proto.MailboxSchema, mailbox);
+    this.authorizations = new Map(
+      authorizations.map((a) => read(proto.AgentSendAuthorizationSchema, a)).map((a) => [a.id, a]),
+    );
+    if (used) this.used.set("asa_1", { hourly: BigInt(used.hourly), daily: BigInt(used.daily) });
     ({ callers: this.callers, identities: this.identities } = load().drafts);
     this.draft = read(proto.DraftSchema, draft);
     this.hash(this.draft, this.draft.snapshotHash);
@@ -551,10 +716,10 @@ class Drafts {
 
   private change(d: proto.Draft, step: Step) {
     const id = this.identities[d.senderIdentityId];
-    d.from = create(proto.EmailAddressSchema, { address: id.address, displayName: id.display_name });
+    d.from = create(proto.EmailAddressSchema, { address: canonical(id.address), displayName: id.display_name });
     d.replyTo = this.ownReplyTo;
     if (!d.replyTo.length && id.reply_to_address) {
-      d.replyTo = [create(proto.EmailAddressSchema, { address: id.reply_to_address })];
+      d.replyTo = [create(proto.EmailAddressSchema, { address: canonical(id.reply_to_address) })];
     }
     d.revision++;
     d.status = DraftStatus.EDITING;
@@ -578,11 +743,25 @@ class Drafts {
         this.identities[step.identity_id] = step.identity;
         return this.change(d, step) as undefined;
       case "dispatch":
-        return this.dispatch() as undefined;
+        return this.dispatch(step) as undefined;
+      case "reconcile":
+        return this.reconcile(step) as undefined;
+      case "authorize":
+      case "update_authorization":
+      case "revoke_authorization":
+        return this.authorize(step, c);
+      case "usage": {
+        const { authorizationId } = read(proto.AgentSendAuthorizationUsageSchema, step.usage!);
+        const { hourly: hourlyUsed, daily: dailyUsed } = this.usedBy(authorizationId);
+        const got = create(proto.AgentSendAuthorizationUsageSchema, { authorizationId, hourlyUsed, dailyUsed });
+        expect(wireOf(proto.AgentSendAuthorizationUsageSchema, got)).toEqual(step.usage);
+        return;
+      }
     }
-    if (!seesDrafts(c) || this.deleted) return "not_found";
+    if (!this.opens(c) || this.deleted) return "not_found";
     if (step.op === "get") return;
     if (step.op === "submit") return this.submit(step, c, d);
+    if (step.op === "submit_authorized") return this.submitAuthorized(step, c, d);
     if (step.op === "download_link") {
       if (!this.pinned.has(id)) return "not_found";
       expect(this.pinned.get(id)).toBe(step.stored_sha256);
@@ -601,6 +780,9 @@ class Drafts {
         const code = staleness(r.expectedRevision, d.revision);
         if (code) return code;
         const { senderIdentityId, to, cc, bcc, subject, bodyText, inReplyToDeliveryId } = r;
+        const addresses = [...r.replyTo, ...to, ...cc, ...bcc];
+        for (const a of addresses) a.address = canonical(a.address);
+        if (!addresses.every((a) => ADDRESS.test(a.address))) return "invalid_request";
         this.ownReplyTo = r.replyTo;
         this.change(Object.assign(d, { senderIdentityId, to, cc, bcc, subject, bodyText, inReplyToDeliveryId }), step);
         return;
@@ -667,36 +849,38 @@ class Drafts {
     const actor = read(proto.ActorRefSchema, c.actor);
     if (actor.kind !== "user" || !this.maySend(c)) return "permission_denied";
     if (!r.confirm) return "confirmation_required";
-    if (r.idempotencyKey === "" || r.idempotencyKey.length > 255) return "invalid_request";
+    if (!keyValid(r.idempotencyKey)) return "invalid_request";
     const key = JSON.stringify([step.caller, r.idempotencyKey]);
+    const request = proto.toWireJsonString(proto.SubmitDraftRequestSchema, r);
     const earlier = this.runs.get(key);
-    if (earlier) return equals(proto.SubmitDraftRequestSchema, earlier, r) ? undefined : "idempotency_conflict";
+    if (earlier) return earlier === request ? undefined : "idempotency_conflict";
     if (d.status === DraftStatus.SUBMITTED) return "state_conflict";
     const code = staleness(r.expectedRevision, d.revision);
     if (code) return code;
     if (r.expectedSnapshotHash !== d.snapshotHash) return "snapshot_conflict";
     const approval = needsApproval(d.author);
     if (approval && d.status !== DraftStatus.PENDING_REVIEW) return "state_conflict";
+    if (!recipientsOf(d).length) return "state_conflict";
+    this.queue(step.caller, actor, d);
+    if (approval) this.submission!.approvedBy = actor;
+    this.runs.set(key, request);
+    return;
+  }
+
+  /** Makes the submission of a draft that passed every check. */
+  private queue(caller: string, submittedBy: proto.ActorRef, d: proto.Draft) {
     d.status = DraftStatus.SUBMITTED;
     d.revision++;
     this.draft = d;
-    const recipients = [d.to, d.cc, d.bcc].flatMap((list, i) =>
-      list.map(({ address }) =>
-        create(proto.SubmissionRecipientOutcomeSchema, {
-          address,
-          headerKind: i + 1,
-          state: Recipient.QUEUED,
-          updatedAt: d.updatedAt,
-        }),
-      ),
+    const recipients = recipientsOf(d).map((r) =>
+      create(proto.SubmissionRecipientOutcomeSchema, { ...r, state: Recipient.QUEUED, updatedAt: d.updatedAt }),
     );
     this.submission = create(proto.UplinkSubmissionSchema, {
       id: "sub_1",
       mailboxId: d.mailboxId,
       draftId: d.id,
       senderIdentityId: d.senderIdentityId,
-      submittedBy: actor,
-      approvedBy: approval ? actor : undefined,
+      submittedBy,
       snapshotHash: d.snapshotHash,
       recipientCount: recipients.length,
       recipients,
@@ -705,28 +889,194 @@ class Drafts {
       createdAt: d.createdAt,
       updatedAt: d.updatedAt,
     });
-    this.submitter = step.caller;
-    this.runs.set(key, r);
+    this.submitter = caller;
+  }
+
+  private usedBy(id: string): Used {
+    return this.used.get(id) ?? { hourly: 0n, daily: 0n };
+  }
+
+  private reserve(id: string, n: number) {
+    const { hourly, daily } = this.usedBy(id);
+    this.used.set(id, { hourly: hourly + BigInt(n), daily: daily + BigInt(n) });
+  }
+
+  /** Whether the caller sees drafts. An agent also needs to be ACTIVE and assigned to the AGENT mailbox. */
+  private opens(c: Caller) {
+    const actor = read(proto.ActorRefSchema, c.actor);
+    const m = this.mailbox;
+    const assigned = !m || (m.mailboxClass === MailboxClass.AGENT && m.assignedAgentId === actor.id);
+    return seesDrafts(c) && (actor.kind !== "agent" || (c.active !== false && assigned));
+  }
+
+  /** Whether the caller is an agent that may change this draft now. */
+  private agentMaySend(c: Caller, d: proto.Draft) {
+    const actor = read(proto.ActorRefSchema, c.actor);
+    return Boolean(actor.kind === "agent" && this.opens(c) && c.draft && mayChange(actor, d.author));
+  }
+
+  /** The calls of people that manage authorizations. */
+  private authorize(step: Step, c: Caller): string | undefined {
+    const actor = read(proto.ActorRefSchema, c.actor);
+    const schema = proto.AgentSendAuthorizationSchema;
+    if (!c.read) return "not_found";
+    if (actor.kind !== "user" || !c.authorize) return "permission_denied";
+    const now = this.draft.updatedAt;
+    let a: proto.AgentSendAuthorization;
+    if (step.op === "authorize") {
+      const r = canonicalChoice(read(proto.CreateAgentSendAuthorizationRequestSchema, step.request));
+      const { agentId, senderIdentityId, replyToAddress, recipients, limits } = r;
+      const m = this.mailbox!;
+      const assigned = m.mailboxClass === MailboxClass.AGENT && agentId !== "" && agentId === m.assignedAgentId;
+      if (!assigned || !(senderIdentityId in this.identities) || !choiceValid(r)) return "invalid_request";
+      const active = [...this.authorizations.values()].filter((o) => o.state === AgentSendAuthorizationState.ACTIVE);
+      if (active.some((o) => o.senderIdentityId === senderIdentityId)) return "state_conflict";
+      a = create(schema, {
+        // Uplink makes the ID.
+        id: step.authorization === undefined ? "" : read(schema, step.authorization).id,
+        mailboxId: m.id,
+        agentId,
+        senderIdentityId,
+        replyToAddress,
+        recipients,
+        limits,
+        state: AgentSendAuthorizationState.ACTIVE,
+        revision: 1n,
+        authorizedBy: actor,
+        createdAt: now,
+        updatedAt: now,
+      });
+    } else {
+      // Each scenario changes only this one.
+      const before = this.authorizations.get("asa_1")!;
+      a = clone(schema, before);
+      if (step.op === "revoke_authorization") {
+        const r = read(proto.RevokeAgentSendAuthorizationRequestSchema, step.request);
+        const code = staleness(r.expectedRevision, a.revision);
+        if (code) return code;
+        if (a.state !== AgentSendAuthorizationState.ACTIVE) return "state_conflict";
+        a.revision++;
+        Object.assign(a, { state: AgentSendAuthorizationState.REVOKED, revokedBy: actor, revokedAt: now });
+      } else {
+        const r = canonicalChoice(read(proto.UpdateAgentSendAuthorizationRequestSchema, step.request));
+        if (!updateValid(r)) return "invalid_request";
+        const code = staleness(r.expectedRevision, a.revision);
+        if (code) return code;
+        if (a.state !== AgentSendAuthorizationState.ACTIVE) return "state_conflict";
+        const { replyToAddress, recipients } = r;
+        Object.assign(a, { replyToAddress, recipients, limits: newLimits(a.limits!, r) });
+        if (!choiceValid(a)) return "invalid_request";
+        if (!equals(schema, a, before)) {
+          a.revision++;
+          a.authorizedBy = actor;
+        }
+      }
+    }
+    this.authorizations.set(a.id, a);
+    expect(wireOf(schema, a)).toEqual(step.authorization);
     return;
   }
 
-  private dispatch() {
-    const s = this.submission!;
-    const ok = this.maySend(this.callers[this.submitter]);
-    s.revision++;
-    s.failureReason = ok ? SubmissionFailureReason.UNSPECIFIED : SubmissionFailureReason.POLICY_REVOKED;
-    for (const r of s.recipients) {
-      r.state = ok ? Recipient.ACCEPTED : Recipient.FAILED_PERMANENT;
-      r.failureReason = s.failureReason;
+  private submitAuthorized(step: Step, c: Caller, d: proto.Draft): string | undefined {
+    const r = read(proto.SubmitAuthorizedDraftRequestSchema, step.request);
+    const actor = read(proto.ActorRefSchema, c.actor);
+    if (!this.agentMaySend(c, d)) return "permission_denied";
+    if (r.expectedRevision < 1n || r.expectedSnapshotHash === "") return "invalid_request";
+    if (r.authorizationId === "" || r.expectedAuthorizationRevision < 1n) return "invalid_request";
+    if (!keyValid(r.idempotencyKey)) return "invalid_request";
+    const key = JSON.stringify([step.caller, r.idempotencyKey]);
+    const request = proto.toWireJsonString(proto.SubmitAuthorizedDraftRequestSchema, r);
+    const earlier = this.runs.get(key);
+    if (earlier) return earlier === request ? undefined : "idempotency_conflict";
+    if (d.status !== DraftStatus.EDITING) return "state_conflict";
+    const code = staleness(r.expectedRevision, d.revision);
+    if (code) return code;
+    if (r.expectedSnapshotHash !== d.snapshotHash) return "snapshot_conflict";
+    const recipients = recipientsOf(d);
+    if (!recipients.length) return "state_conflict";
+    const a = this.authorizations.get(r.authorizationId);
+    if (
+      a?.state !== AgentSendAuthorizationState.ACTIVE ||
+      a.agentId !== actor.id ||
+      a.mailboxId !== d.mailboxId ||
+      a.senderIdentityId !== d.senderIdentityId
+    ) {
+      return "authorization_required";
     }
-    s.state = ok ? aggregate(s.recipients) : SubmissionState.REVOKED_BEFORE_DISPATCH;
+    if (a.revision !== r.expectedAuthorizationRevision) return "authorization_conflict";
+    if (!covers(a, d, recipients)) return "outside_authorization";
+    const n = recipients.length;
+    if (!fits(a.limits!, this.usedBy(a.id), n)) return "quota_exhausted";
+    this.reserve(a.id, n);
+    this.queue(step.caller, actor, d);
+    this.submission!.agentAuthorization = create(proto.AgentSendProvenanceSchema, {
+      authorizationId: a.id,
+      authorizationRevision: a.revision,
+      authorizedBy: a.authorizedBy,
+    });
+    this.runs.set(key, request);
+    return;
+  }
+
+  /** Why nothing may be sent now, or UNSPECIFIED. */
+  private refusal(): proto.SubmissionFailureReason {
+    const c = this.callers[this.submitter];
+    const bound = this.submission!.agentAuthorization;
+    if (!(bound ? this.agentMaySend(c, this.draft) : this.maySend(c))) return SubmissionFailureReason.POLICY_REVOKED;
+    if (!bound) return SubmissionFailureReason.UNSPECIFIED;
+    const a = this.authorizations.get(bound.authorizationId);
+    return a?.state === AgentSendAuthorizationState.ACTIVE && a.revision === bound.authorizationRevision
+      ? SubmissionFailureReason.UNSPECIFIED
+      : SubmissionFailureReason.AUTHORIZATION_REVOKED;
+  }
+
+  /**
+   * Calls the provider for the recipients that may be sent to, or ends them when that
+   * isn't allowed any more. While it is unknown what the provider took, it does neither.
+   */
+  private dispatch({ directory_stale, accepted }: Step) {
+    const s = this.submission!;
+    const open = s.recipients.filter((r) => [Recipient.QUEUED, Recipient.DEFERRED].includes(r.state));
+    if (!open.length || this.unknown.size || (s.agentAuthorization && directory_stale)) return;
+    s.revision++;
+    const reason = this.refusal();
+    if (reason !== SubmissionFailureReason.UNSPECIFIED) {
+      for (const r of open) Object.assign(r, { state: Recipient.FAILED_PERMANENT, failureReason: reason });
+      s.failureReason = reason;
+      s.state = this.called ? aggregate(s.recipients) : SubmissionState.REVOKED_BEFORE_DISPATCH;
+      if (!this.called && s.agentAuthorization) this.reserve(s.agentAuthorization.authorizationId, -s.recipientCount);
+      return;
+    }
+    this.called = true;
+    for (const r of open) {
+      if (!accepted || accepted.includes(r.address)) r.state = Recipient.ACCEPTED;
+      else this.unknown.add(r.address);
+    }
+    this.settle();
+  }
+
+  /** Takes in what the provider says that it took. It sends nothing, so it needs no authority. */
+  private reconcile({ accepted = [], not_taken = [] }: Step) {
+    const s = this.submission!;
+    s.revision++;
+    for (const r of s.recipients) {
+      const took = accepted.includes(r.address);
+      if (!took && !not_taken.includes(r.address)) continue;
+      if (this.unknown.delete(r.address) && took) r.state = Recipient.ACCEPTED;
+    }
+    this.settle();
+  }
+
+  private settle() {
+    const s = this.submission!;
+    s.state = this.unknown.size ? SubmissionState.AMBIGUOUS_RECONCILING : aggregate(s.recipients);
   }
 }
 
 describe("uplink drafts", () => {
-  it.each(vectors.drafts.scenarios)("$id", ({ draft, steps }) => {
-    const server = new Drafts(draft);
-    steps.forEach((step, i) => {
+  it.each(vectors.drafts.scenarios)("$id", (scenario) => {
+    const server = new Drafts(scenario);
+    scenario.steps.forEach((step, i) => {
       const before = wireOf(proto.DraftSchema, server.draft);
       const at = `step ${i}, ${step.op}`;
       expect(server.run(step), at).toBe(step.error);
@@ -734,6 +1084,10 @@ describe("uplink drafts", () => {
       if (step.submission) {
         read(proto.UplinkSubmissionSchema, step.submission);
         expect(wireOf(proto.UplinkSubmissionSchema, server.submission!), at).toEqual(step.submission);
+      }
+      if (server.submission?.agentAuthorization) {
+        expect(server.submission.approvedBy, at).toBeUndefined();
+        expect(server.submission.submittedBy?.kind, at).toBe("agent");
       }
       expect(server.runs.size).toBeLessThanOrEqual(1);
     });

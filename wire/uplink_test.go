@@ -43,11 +43,13 @@ type uplinkSenderLookup struct {
 }
 
 type uplinkCaller struct {
-	Actor   json.RawMessage `json:"actor"`
-	Read    bool            `json:"read"`
-	Draft   bool            `json:"draft"`
-	Send    bool            `json:"send"`
-	Approve bool            `json:"approve"`
+	Actor     json.RawMessage `json:"actor"`
+	Read      bool            `json:"read"`
+	Draft     bool            `json:"draft"`
+	Send      bool            `json:"send"`
+	Approve   bool            `json:"approve"`
+	Authorize bool            `json:"authorize"`
+	inactive  bool            // an agent that isn't ACTIVE any more
 }
 
 type uplinkIdentity struct {
@@ -70,6 +72,12 @@ type uplinkStep struct {
 	Right        string          `json:"right"`
 	IdentityID   string          `json:"identity_id"`
 	Identity     uplinkIdentity  `json:"identity"`
+
+	Authorization  json.RawMessage `json:"authorization"`
+	Usage          json.RawMessage `json:"usage"`
+	DirectoryStale bool            `json:"directory_stale"`
+	Accepted       *[]string       `json:"accepted"`  // nil in a dispatch: all of them
+	NotTaken       []string        `json:"not_taken"` // the others stay unknown
 }
 
 type uplinkVectors struct {
@@ -112,6 +120,16 @@ type uplinkVectors struct {
 		After           json.RawMessage `json:"after"`
 		Error           string          `json:"error"`
 	} `json:"mailbox_updates"`
+	SendChoices []struct {
+		ID    string          `json:"id"`
+		Valid bool            `json:"valid"`
+		Body  json.RawMessage `json:"body"`
+		// Only where the request has another case.
+		Canonical *struct {
+			ReplyToAddress   string   `json:"reply_to_address"`
+			AllowedAddresses []string `json:"allowed_addresses"`
+		} `json:"canonical"`
+	} `json:"send_choices"`
 	Authorization struct {
 		Capabilities json.RawMessage   `json:"capabilities"`
 		Directory    json.RawMessage   `json:"directory"`
@@ -142,6 +160,10 @@ type uplinkVectors struct {
 			ID    string          `json:"id"`
 			Draft json.RawMessage `json:"draft"`
 			Steps []uplinkStep    `json:"steps"`
+			// Only in scenarios with send authorizations.
+			Mailbox        json.RawMessage   `json:"mailbox"`
+			Authorizations []json.RawMessage `json:"authorizations"`
+			Used           uplinkUsed        `json:"used"`
 		} `json:"scenarios"`
 	} `json:"drafts"`
 	Submissions []struct {
@@ -174,7 +196,7 @@ func loadUplinkVectors(t *testing.T) uplinkVectors {
 		"messages": len(v.Messages), "refused_bodies": len(v.RefusedBodies), "enum_requests": len(v.EnumRequests),
 		"absent_fields": len(v.AbsentFields), "domain_proofs": len(v.DomainProofs), "domain_updates": len(v.DomainUpdates),
 		"mailbox_updates": len(v.MailboxUpdates), "cases": len(v.Authorization.Cases), "sender_lookups": len(v.Authorization.SenderLookups), "deliveries": len(v.Deliveries),
-		"isolation": len(v.Isolation), "drafts": len(v.Drafts.Scenarios), "submissions": len(v.Submissions),
+		"send_choices": len(v.SendChoices), "isolation": len(v.Isolation), "drafts": len(v.Drafts.Scenarios), "submissions": len(v.Submissions),
 		"recipient_events": len(v.RecipientEvents),
 	} {
 		if n == 0 {
@@ -223,11 +245,16 @@ func TestUplinkMessages(t *testing.T) {
 		"update": "UpdateDraftRequest", "request_review": "RequestDraftReviewRequest", "submit": "SubmitDraftRequest",
 		"upload_intent": "CreateDraftAttachmentUploadIntentRequest", "finalize": "FinalizeDraftAttachmentRequest",
 		"delete_attachment": "DeleteDraftAttachmentRequest", "delete": "DeleteDraftRequest",
+		"submit_authorized": "SubmitAuthorizedDraftRequest", "authorize": "CreateAgentSendAuthorizationRequest",
+		"update_authorization": "UpdateAgentSendAuthorizationRequest", "revoke_authorization": "RevokeAgentSendAuthorizationRequest",
 	}
 	for _, s := range v.Drafts.Scenarios {
 		for _, step := range s.Steps {
 			if typ := requests[step.Op]; typ != "" {
 				read(p+typ, step.Request)
+			}
+			if step.Submission != nil {
+				read(p+"Submission", step.Submission)
 			}
 		}
 	}
@@ -449,6 +476,7 @@ const (
 	uplinkDraft     = "uplink:mailbox:draft"
 	uplinkSend      = "uplink:mailbox:send"
 	uplinkApprove   = "uplink:mailbox:approve_send"
+	uplinkAuthorize = "uplink:mailbox:authorize_send"
 	uplinkManage    = "uplink:mailbox:manage"
 	uplinkProvider  = "uplink:provider:manage"
 )
@@ -574,6 +602,8 @@ func (p *uplinkPolicy) allowed(op string) bool {
 		return p.allowed("see_draft") && p.granted(uplinkSend)
 	case "approve":
 		return p.granted(read) && p.granted(uplinkSend) && p.granted(uplinkApprove)
+	case "authorize_send":
+		return p.granted(read) && p.granted(uplinkAuthorize)
 	case "see_draft", "MAILBOX_EVENT_KIND_DRAFT_CREATED", "MAILBOX_EVENT_KIND_DRAFT_UPDATED", "MAILBOX_EVENT_KIND_DRAFT_DELETED":
 		return p.granted(read) && (p.granted(uplinkDraft) || p.granted(uplinkApprove))
 	}
@@ -781,7 +811,7 @@ type uplinkUpload struct {
 }
 
 type uplinkRun struct {
-	request    *uplinkv1.SubmitDraftRequest
+	request    proto.Message
 	submission *uplinkv1.Submission
 }
 
@@ -800,7 +830,13 @@ type uplinkDrafts struct {
 	runs       map[string]uplinkRun
 	submission *uplinkv1.Submission
 	submitter  string
+	called     bool            // the provider, for the submission
+	unknown    map[string]bool // recipients that the provider may have
 	deleted    bool
+
+	mailbox        *uplinkv1.Mailbox // nil: not looked at
+	authorizations map[string]*uplinkv1.AgentSendAuthorization
+	used           map[string]uplinkUsed
 }
 
 func (s *uplinkDrafts) actor(name string) *commonv1.ActorRef {
@@ -832,10 +868,10 @@ func withoutIDs(refs []*uplinkv1.AttachmentRef) []*uplinkv1.AttachmentRef {
 // resolve fills in what the draft takes from its sender identity.
 func (s *uplinkDrafts) resolve(d *uplinkv1.Draft) {
 	id := s.identities[d.SenderIdentityId]
-	d.From = &uplinkv1.EmailAddress{Address: id.Address, DisplayName: id.DisplayName}
+	d.From = &uplinkv1.EmailAddress{Address: uplinkCanonical(id.Address), DisplayName: id.DisplayName}
 	d.ReplyTo = s.ownReplyTo
 	if len(d.ReplyTo) == 0 && id.ReplyToAddress != "" {
-		d.ReplyTo = []*uplinkv1.EmailAddress{{Address: id.ReplyToAddress}}
+		d.ReplyTo = []*uplinkv1.EmailAddress{{Address: uplinkCanonical(id.ReplyToAddress)}}
 	}
 }
 
@@ -872,11 +908,12 @@ func (s *uplinkDrafts) run(step uplinkStep) string {
 		s.storage[step.AttachmentID] = uplinkObject{step.SizeBytes, step.SHA256}
 		return ""
 	case "revoke":
-		for name, right := range map[string]*bool{"send": &c.Send, "approve": &c.Approve, "read": &c.Read, "draft": &c.Draft} {
+		for name, right := range map[string]*bool{"send": &c.Send, "approve": &c.Approve, "authorize": &c.Authorize, "read": &c.Read, "draft": &c.Draft} {
 			if name == step.Right {
 				*right = false
 			}
 		}
+		c.inactive = c.inactive || step.Right == "active"
 		s.callers[step.Caller] = c
 		return ""
 	case "identity":
@@ -884,10 +921,22 @@ func (s *uplinkDrafts) run(step uplinkStep) string {
 		s.change(d, step)
 		return ""
 	case "dispatch":
-		s.dispatch()
+		s.dispatch(step)
+		return ""
+	case "reconcile":
+		s.reconcile(step)
+		return ""
+	case "authorize", "update_authorization", "revoke_authorization":
+		return s.authorize(step, c)
+	case "usage":
+		want := readAccess[*uplinkv1.AgentSendAuthorizationUsage](s.t, step.Usage)
+		used := s.used[want.AuthorizationId]
+		uplinkEqual(s.t, "usage", &uplinkv1.AgentSendAuthorizationUsage{
+			AuthorizationId: want.AuthorizationId, HourlyUsed: &used.Hourly, DailyUsed: &used.Daily,
+		}, want)
 		return ""
 	}
-	if !c.seesDrafts() || s.deleted {
+	if !s.opens(step.Caller) || s.deleted {
 		return "not_found"
 	}
 	switch step.Op {
@@ -904,6 +953,8 @@ func (s *uplinkDrafts) run(step uplinkStep) string {
 		return ""
 	case "submit":
 		return s.submit(step, c, d)
+	case "submit_authorized":
+		return s.submitAuthorized(step, d)
 	}
 	if !c.Draft || !uplinkMayChange(s.actor(step.Caller), d.Author) {
 		return "permission_denied"
@@ -925,6 +976,11 @@ func (s *uplinkDrafts) run(step uplinkStep) string {
 		r := readAccess[*uplinkv1.UpdateDraftRequest](s.t, step.Request)
 		if code := uplinkRevision(r.ExpectedRevision, d.Revision); code != "" {
 			return code
+		}
+		for _, a := range slices.Concat(r.ReplyTo, r.To, r.Cc, r.Bcc) {
+			if a.Address = uplinkCanonical(a.Address); !uplinkAddress(a.Address) {
+				return "invalid_request"
+			}
 		}
 		s.ownReplyTo = r.ReplyTo
 		d.SenderIdentityId, d.To, d.Cc, d.Bcc = r.SenderIdentityId, r.To, r.Cc, r.Bcc
@@ -1043,46 +1099,454 @@ func (s *uplinkDrafts) submit(step uplinkStep, c uplinkCaller, d *uplinkv1.Draft
 	if approval && d.Status != uplinkv1.DraftStatus_DRAFT_STATUS_PENDING_REVIEW {
 		return "state_conflict"
 	}
-	d.Status = uplinkv1.DraftStatus_DRAFT_STATUS_SUBMITTED
-	d.Revision++
-	s.draft = d
-	s.submission = &uplinkv1.Submission{
-		Id: "sub_1", MailboxId: d.MailboxId, DraftId: d.Id, SenderIdentityId: d.SenderIdentityId, SubmittedBy: actor,
-		SnapshotHash: d.SnapshotHash, State: uplinkv1.SubmissionState_SUBMISSION_STATE_QUEUED, Revision: 1,
-		CreatedAt: d.CreatedAt, UpdatedAt: d.UpdatedAt,
+	if len(uplinkRecipients(d)) == 0 {
+		return "state_conflict"
 	}
+	s.queue(step.Caller, d)
 	if approval {
 		s.submission.ApprovedBy = actor
 	}
-	for kind, list := range [][]*uplinkv1.EmailAddress{d.To, d.Cc, d.Bcc} {
-		for _, a := range list {
-			s.submission.Recipients = append(s.submission.Recipients, &uplinkv1.SubmissionRecipientOutcome{
-				Address: a.Address, HeaderKind: uplinkv1.RecipientHeaderKind(kind + 1),
-				State: uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_QUEUED, UpdatedAt: d.UpdatedAt,
-			})
-		}
-	}
-	s.submission.RecipientCount = int32(len(s.submission.Recipients))
-	s.submitter = step.Caller
 	s.runs[key] = uplinkRun{r, s.submission}
 	return ""
 }
 
-func (s *uplinkDrafts) dispatch() {
+// queue makes the submission of a draft that passed every check.
+func (s *uplinkDrafts) queue(caller string, d *uplinkv1.Draft) {
+	d.Status = uplinkv1.DraftStatus_DRAFT_STATUS_SUBMITTED
+	d.Revision++
+	s.draft = d
+	s.submission = &uplinkv1.Submission{
+		Id: "sub_1", MailboxId: d.MailboxId, DraftId: d.Id, SenderIdentityId: d.SenderIdentityId, SubmittedBy: s.actor(caller),
+		SnapshotHash: d.SnapshotHash, State: uplinkv1.SubmissionState_SUBMISSION_STATE_QUEUED, Revision: 1,
+		CreatedAt: d.CreatedAt, UpdatedAt: d.UpdatedAt,
+	}
+	for _, r := range uplinkRecipients(d) {
+		r.State, r.UpdatedAt = uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_QUEUED, d.UpdatedAt
+		s.submission.Recipients = append(s.submission.Recipients, r)
+	}
+	s.submission.RecipientCount = int32(len(s.submission.Recipients))
+	s.submitter = caller
+}
+
+// uplinkRecipients is the canonical set of recipients: To, Cc and Bcc, each address
+// once and with the header where it is first.
+func uplinkRecipients(d *uplinkv1.Draft) (out []*uplinkv1.SubmissionRecipientOutcome) {
+	seen := map[string]bool{}
+	for kind, list := range [][]*uplinkv1.EmailAddress{d.To, d.Cc, d.Bcc} {
+		for _, a := range list {
+			address := uplinkCanonical(a.Address)
+			if !seen[address] {
+				seen[address] = true
+				out = append(out, &uplinkv1.SubmissionRecipientOutcome{Address: address, HeaderKind: uplinkv1.RecipientHeaderKind(kind + 1)})
+			}
+		}
+	}
+	return out
+}
+
+// dispatch calls the provider for the recipients that may be sent to, or ends them
+// when that isn't allowed any more. While it is unknown what the provider took, it does
+// neither.
+func (s *uplinkDrafts) dispatch(step uplinkStep) {
 	sub := s.submission
-	sub.Revision++
-	state, reason := uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_ACCEPTED, uplinkv1.SubmissionFailureReason_SUBMISSION_FAILURE_REASON_UNSPECIFIED
-	revoked := !s.maySend(s.callers[s.submitter], s.draft.Author)
-	if revoked {
-		state, reason = uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_FAILED_PERMANENT, uplinkv1.SubmissionFailureReason_SUBMISSION_FAILURE_REASON_POLICY_REVOKED
-	}
+	bound := sub.AgentAuthorization
+	var open []*uplinkv1.SubmissionRecipientOutcome
 	for _, r := range sub.Recipients {
-		r.State, r.FailureReason = state, reason
+		if r.State == uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_QUEUED ||
+			r.State == uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_DEFERRED {
+			open = append(open, r)
+		}
 	}
-	sub.State, sub.FailureReason = uplinkAggregate(sub.Recipients), reason
-	if revoked {
-		sub.State = uplinkv1.SubmissionState_SUBMISSION_STATE_REVOKED_BEFORE_DISPATCH
+	if len(open) == 0 || len(s.unknown) > 0 || bound != nil && step.DirectoryStale {
+		return
 	}
+	sub.Revision++
+	reason := uplinkv1.SubmissionFailureReason_SUBMISSION_FAILURE_REASON_UNSPECIFIED
+	if bound == nil && !s.maySend(s.callers[s.submitter], s.draft.Author) || bound != nil && !s.agentMaySend(s.submitter, s.draft) {
+		reason = uplinkv1.SubmissionFailureReason_SUBMISSION_FAILURE_REASON_POLICY_REVOKED
+	} else if a := s.authorizations[bound.GetAuthorizationId()]; bound != nil && (!uplinkActive(a) || a.Revision != bound.AuthorizationRevision) {
+		reason = uplinkv1.SubmissionFailureReason_SUBMISSION_FAILURE_REASON_AUTHORIZATION_REVOKED
+	}
+	if reason != 0 {
+		for _, r := range open {
+			r.State, r.FailureReason = uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_FAILED_PERMANENT, reason
+		}
+		sub.State, sub.FailureReason = uplinkAggregate(sub.Recipients), reason
+		if !s.called {
+			sub.State = uplinkv1.SubmissionState_SUBMISSION_STATE_REVOKED_BEFORE_DISPATCH
+			if bound != nil {
+				s.reserve(bound.AuthorizationId, -int64(sub.RecipientCount))
+			}
+		}
+		return
+	}
+	s.called = true
+	s.unknown = map[string]bool{}
+	for _, r := range open {
+		if step.Accepted == nil || slices.Contains(*step.Accepted, r.Address) {
+			r.State = uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_ACCEPTED
+		} else {
+			s.unknown[r.Address] = true
+		}
+	}
+	s.settle()
+}
+
+// reconcile takes in what the provider says that it took. It sends nothing, so it
+// needs no authority.
+func (s *uplinkDrafts) reconcile(step uplinkStep) {
+	s.submission.Revision++
+	for _, r := range s.submission.Recipients {
+		accepted := step.Accepted != nil && slices.Contains(*step.Accepted, r.Address)
+		if !s.unknown[r.Address] || !accepted && !slices.Contains(step.NotTaken, r.Address) {
+			continue
+		}
+		delete(s.unknown, r.Address)
+		if accepted {
+			r.State = uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_ACCEPTED
+		}
+	}
+	s.settle()
+}
+
+func (s *uplinkDrafts) settle() {
+	s.submission.State = uplinkAggregate(s.submission.Recipients)
+	if len(s.unknown) > 0 {
+		s.submission.State = uplinkv1.SubmissionState_SUBMISSION_STATE_AMBIGUOUS_RECONCILING
+	}
+}
+
+// uplinkUsed is how many recipients count in the current windows.
+type uplinkUsed struct {
+	Hourly int64 `json:"hourly,string"`
+	Daily  int64 `json:"daily,string"`
+}
+
+func (s *uplinkDrafts) reserve(id string, n int64) {
+	u := s.used[id]
+	s.used[id] = uplinkUsed{u.Hourly + n, u.Daily + n}
+}
+
+// opens reports whether the caller sees drafts. An agent also needs to be ACTIVE and
+// assigned to the AGENT mailbox.
+func (s *uplinkDrafts) opens(name string) bool {
+	c, actor := s.callers[name], s.actor(name)
+	if actor.Kind == "agent" && (c.inactive || s.mailbox != nil &&
+		(s.mailbox.MailboxClass != uplinkv1.MailboxClass_MAILBOX_CLASS_AGENT || s.mailbox.AssignedAgentId != actor.Id)) {
+		return false
+	}
+	return c.seesDrafts()
+}
+
+// agentMaySend reports whether the caller is an agent that may change this draft now.
+func (s *uplinkDrafts) agentMaySend(name string, d *uplinkv1.Draft) bool {
+	actor := s.actor(name)
+	return actor.Kind == "agent" && s.opens(name) && s.callers[name].Draft && uplinkMayChange(actor, d.Author)
+}
+
+func uplinkActive(a *uplinkv1.AgentSendAuthorization) bool {
+	return a.GetState() == uplinkv1.AgentSendAuthorizationState_AGENT_SEND_AUTHORIZATION_STATE_ACTIVE
+}
+
+// uplinkCanonical is an address in lowercase. It changes only A-Z: strings.ToLower
+// would turn some other letters into ASCII, such as the Kelvin sign into a k.
+func uplinkCanonical(address string) string {
+	return strings.Map(func(r rune) rune {
+		if 'A' <= r && r <= 'Z' {
+			r += 'a' - 'A'
+		}
+		return r
+	}, address)
+}
+
+var (
+	uplinkLocalPart = regexp.MustCompile("^[a-z0-9!#$%&'+/=?^_`{|}~-]+(\\.[a-z0-9!#$%&'+/=?^_`{|}~-]+)*$")
+	uplinkDomain    = regexp.MustCompile(`^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z0-9]([a-z0-9-]*[a-z0-9])?$`)
+)
+
+// uplinkAddress reports whether it is one address in its canonical form.
+func uplinkAddress(s string) bool {
+	local, domain, _ := strings.Cut(s, "@")
+	return uplinkLocalPart.MatchString(local) && uplinkDomain.MatchString(domain)
+}
+
+// uplinkAllowlist reports whether it has canonical addresses only, each once.
+func uplinkAllowlist(list []string) bool {
+	seen := map[string]bool{}
+	for _, s := range list {
+		if !uplinkAddress(s) || seen[s] {
+			return false
+		}
+		seen[s] = true
+	}
+	return len(list) > 0
+}
+
+// uplinkCanonicalChoice puts the addresses of a request in the form that is stored.
+func uplinkCanonicalChoice(replyTo *string, p *uplinkv1.AgentSendRecipientPolicy) {
+	*replyTo = uplinkCanonical(*replyTo)
+	for i, a := range p.GetAllowedAddresses() {
+		p.AllowedAddresses[i] = uplinkCanonical(a)
+	}
+}
+
+// uplinkChoiceValid reports whether a person said in full who may get mail and how
+// much may be sent. Nothing that is missing, empty or 0 is a choice.
+func uplinkChoiceValid(replyTo string, p *uplinkv1.AgentSendRecipientPolicy, l *uplinkv1.AgentSendLimitPolicy) bool {
+	switch p.GetMode() {
+	case uplinkv1.AgentSendRecipientMode_AGENT_SEND_RECIPIENT_MODE_ANY:
+		if len(p.AllowedAddresses) > 0 {
+			return false
+		}
+	case uplinkv1.AgentSendRecipientMode_AGENT_SEND_RECIPIENT_MODE_ALLOWLIST:
+		if !uplinkAllowlist(p.AllowedAddresses) {
+			return false
+		}
+	default:
+		return false
+	}
+	switch l.GetMode() {
+	case uplinkv1.AgentSendLimitMode_AGENT_SEND_LIMIT_MODE_UNLIMITED:
+		if uplinkLimited(l) {
+			return false
+		}
+	case uplinkv1.AgentSendLimitMode_AGENT_SEND_LIMIT_MODE_LIMITED:
+		if !uplinkLimited(l) || l.HourlyRecipientLimit != nil && *l.HourlyRecipientLimit < 1 ||
+			l.DailyRecipientLimit != nil && *l.DailyRecipientLimit < 1 ||
+			l.MaxRecipientsPerMessage != nil && *l.MaxRecipientsPerMessage < 1 {
+			return false
+		}
+	default:
+		return false
+	}
+	return uplinkAddress(replyTo)
+}
+
+// uplinkLimited reports whether at least one limit is given.
+func uplinkLimited(l *uplinkv1.AgentSendLimitPolicy) bool {
+	return l.HourlyRecipientLimit != nil || l.DailyRecipientLimit != nil || l.MaxRecipientsPerMessage != nil
+}
+
+// uplinkUpdateValid reports whether an update is valid by itself. With LIMITED it may
+// name no limit: whether one is left depends on the authorization.
+func uplinkUpdateValid(r *uplinkv1.UpdateAgentSendAuthorizationRequest) bool {
+	l := r.Limits
+	if l.GetMode() != uplinkv1.AgentSendLimitMode_AGENT_SEND_LIMIT_MODE_LIMITED {
+		return uplinkChoiceValid(r.ReplyToAddress, r.Recipients, l) &&
+			!r.ClearHourlyRecipientLimit && !r.ClearDailyRecipientLimit && !r.ClearMaxRecipientsPerMessage
+	}
+	if l.HourlyRecipientLimit != nil && r.ClearHourlyRecipientLimit || l.DailyRecipientLimit != nil && r.ClearDailyRecipientLimit ||
+		l.MaxRecipientsPerMessage != nil && r.ClearMaxRecipientsPerMessage {
+		return false
+	}
+	if !uplinkLimited(l) {
+		l = &uplinkv1.AgentSendLimitPolicy{Mode: uplinkv1.AgentSendLimitMode_AGENT_SEND_LIMIT_MODE_UNLIMITED}
+	}
+	return uplinkChoiceValid(r.ReplyToAddress, r.Recipients, l)
+}
+
+// uplinkNewLimits is the limits after an update. With LIMITED, a limit that the update
+// neither gives nor clears stays.
+func uplinkNewLimits(before *uplinkv1.AgentSendLimitPolicy, r *uplinkv1.UpdateAgentSendAuthorizationRequest) *uplinkv1.AgentSendLimitPolicy {
+	l := proto.CloneOf(r.Limits)
+	if l.Mode != uplinkv1.AgentSendLimitMode_AGENT_SEND_LIMIT_MODE_LIMITED {
+		return l
+	}
+	if l.HourlyRecipientLimit == nil && !r.ClearHourlyRecipientLimit {
+		l.HourlyRecipientLimit = before.HourlyRecipientLimit
+	}
+	if l.DailyRecipientLimit == nil && !r.ClearDailyRecipientLimit {
+		l.DailyRecipientLimit = before.DailyRecipientLimit
+	}
+	if l.MaxRecipientsPerMessage == nil && !r.ClearMaxRecipientsPerMessage {
+		l.MaxRecipientsPerMessage = before.MaxRecipientsPerMessage
+	}
+	return l
+}
+
+func TestUplinkSendChoices(t *testing.T) {
+	for _, v := range loadUplinkVectors(t).SendChoices {
+		r := &uplinkv1.CreateAgentSendAuthorizationRequest{}
+		if err := protojson.Unmarshal(v.Body, r); err != nil {
+			t.Errorf("%s: %v", v.ID, err)
+			continue
+		}
+		written := proto.CloneOf(r)
+		uplinkCanonicalChoice(&r.ReplyToAddress, r.Recipients)
+		if v.Canonical != nil {
+			written.ReplyToAddress, written.Recipients.AllowedAddresses = v.Canonical.ReplyToAddress, v.Canonical.AllowedAddresses
+		}
+		if v.Valid {
+			uplinkEqual(t, v.ID, r, written)
+		}
+		if got := r.AgentId != "" && r.SenderIdentityId != "" && uplinkChoiceValid(r.ReplyToAddress, r.Recipients, r.Limits); got != v.Valid {
+			t.Errorf("%s: valid %v", v.ID, got)
+		}
+	}
+}
+
+// authorize runs the calls of people that manage authorizations.
+func (s *uplinkDrafts) authorize(step uplinkStep, c uplinkCaller) string {
+	actor := s.actor(step.Caller)
+	if !c.Read {
+		return "not_found"
+	}
+	if actor.Kind != "user" || !c.Authorize {
+		return "permission_denied"
+	}
+	var want *uplinkv1.AgentSendAuthorization // for what Uplink makes: the ID
+	if step.Error == "" {
+		want = readAccess[*uplinkv1.AgentSendAuthorization](s.t, step.Authorization)
+	}
+	now := s.draft.UpdatedAt
+	if step.Op == "authorize" {
+		r := readAccess[*uplinkv1.CreateAgentSendAuthorizationRequest](s.t, step.Request)
+		uplinkCanonicalChoice(&r.ReplyToAddress, r.Recipients)
+		if _, known := s.identities[r.SenderIdentityId]; !known || !uplinkChoiceValid(r.ReplyToAddress, r.Recipients, r.Limits) ||
+			s.mailbox.MailboxClass != uplinkv1.MailboxClass_MAILBOX_CLASS_AGENT || r.AgentId == "" || r.AgentId != s.mailbox.AssignedAgentId {
+			return "invalid_request"
+		}
+		for _, a := range s.authorizations {
+			if a.SenderIdentityId == r.SenderIdentityId && uplinkActive(a) {
+				return "state_conflict"
+			}
+		}
+		a := &uplinkv1.AgentSendAuthorization{
+			Id: want.GetId(), MailboxId: s.mailbox.Id, AgentId: r.AgentId, SenderIdentityId: r.SenderIdentityId,
+			ReplyToAddress: r.ReplyToAddress, Recipients: r.Recipients, Limits: r.Limits,
+			State:    uplinkv1.AgentSendAuthorizationState_AGENT_SEND_AUTHORIZATION_STATE_ACTIVE,
+			Revision: 1, AuthorizedBy: actor, CreatedAt: now, UpdatedAt: now,
+		}
+		s.authorizations[a.Id] = a
+		uplinkEqual(s.t, "authorization", a, want)
+		return ""
+	}
+	// Each scenario changes only this one.
+	a := proto.CloneOf(s.authorizations["asa_1"])
+	if step.Op == "revoke_authorization" {
+		r := readAccess[*uplinkv1.RevokeAgentSendAuthorizationRequest](s.t, step.Request)
+		if code := uplinkRevision(r.ExpectedRevision, a.Revision); code != "" {
+			return code
+		}
+		if !uplinkActive(a) {
+			return "state_conflict"
+		}
+		a.State = uplinkv1.AgentSendAuthorizationState_AGENT_SEND_AUTHORIZATION_STATE_REVOKED
+		a.Revision++
+		a.RevokedBy, a.RevokedAt = actor, now
+	} else {
+		r := readAccess[*uplinkv1.UpdateAgentSendAuthorizationRequest](s.t, step.Request)
+		uplinkCanonicalChoice(&r.ReplyToAddress, r.Recipients)
+		if !uplinkUpdateValid(r) {
+			return "invalid_request"
+		}
+		if code := uplinkRevision(r.ExpectedRevision, a.Revision); code != "" {
+			return code
+		}
+		if !uplinkActive(a) {
+			return "state_conflict"
+		}
+		a.ReplyToAddress, a.Recipients, a.Limits = r.ReplyToAddress, r.Recipients, uplinkNewLimits(a.Limits, r)
+		if !uplinkChoiceValid(a.ReplyToAddress, a.Recipients, a.Limits) {
+			return "invalid_request"
+		}
+		if !proto.Equal(a, s.authorizations["asa_1"]) {
+			a.Revision++
+			a.AuthorizedBy = actor
+		}
+	}
+	s.authorizations[a.Id] = a
+	uplinkEqual(s.t, "authorization", a, want)
+	return ""
+}
+
+// uplinkCovers reports whether an authorization covers the message to these recipients,
+// apart from what was sent before. One that isn't a full choice covers nothing.
+func uplinkCovers(a *uplinkv1.AgentSendAuthorization, d *uplinkv1.Draft, recipients []*uplinkv1.SubmissionRecipientOutcome) bool {
+	if !uplinkChoiceValid(a.ReplyToAddress, a.Recipients, a.Limits) {
+		return false
+	}
+	replyTo := d.ReplyTo
+	if len(replyTo) == 0 {
+		replyTo = []*uplinkv1.EmailAddress{d.From}
+	}
+	for _, r := range replyTo {
+		if uplinkCanonical(r.Address) != a.ReplyToAddress {
+			return false
+		}
+	}
+	if a.Recipients.Mode == uplinkv1.AgentSendRecipientMode_AGENT_SEND_RECIPIENT_MODE_ALLOWLIST {
+		for _, r := range recipients {
+			if !slices.Contains(a.Recipients.AllowedAddresses, r.Address) {
+				return false
+			}
+		}
+	}
+	return uplinkFits(a.Limits, uplinkUsed{}, int64(len(recipients))) &&
+		(a.Limits.MaxRecipientsPerMessage == nil || len(recipients) <= int(*a.Limits.MaxRecipientsPerMessage))
+}
+
+func uplinkFits(l *uplinkv1.AgentSendLimitPolicy, used uplinkUsed, n int64) bool {
+	return uplinkHasRoom(l.HourlyRecipientLimit, used.Hourly, n) && uplinkHasRoom(l.DailyRecipientLimit, used.Daily, n)
+}
+
+// uplinkHasRoom reports whether n more fit. used+n could wrap around, so it subtracts:
+// used is never negative and a limit is at least 1.
+func uplinkHasRoom(limit *int64, used, n int64) bool {
+	return limit == nil || n <= *limit-used
+}
+
+func (s *uplinkDrafts) submitAuthorized(step uplinkStep, d *uplinkv1.Draft) string {
+	r := readAccess[*uplinkv1.SubmitAuthorizedDraftRequest](s.t, step.Request)
+	actor := s.actor(step.Caller)
+	if !s.agentMaySend(step.Caller, d) {
+		return "permission_denied"
+	}
+	if r.ExpectedRevision < 1 || r.ExpectedSnapshotHash == "" || r.AuthorizationId == "" || r.ExpectedAuthorizationRevision < 1 ||
+		r.IdempotencyKey == "" || len(r.IdempotencyKey) > 255 {
+		return "invalid_request"
+	}
+	key := step.Caller + "\x00" + r.IdempotencyKey
+	if run, ok := s.runs[key]; ok {
+		if !proto.Equal(run.request, r) {
+			return "idempotency_conflict"
+		}
+		return ""
+	}
+	if d.Status != uplinkv1.DraftStatus_DRAFT_STATUS_EDITING {
+		return "state_conflict"
+	}
+	if code := uplinkRevision(r.ExpectedRevision, d.Revision); code != "" {
+		return code
+	}
+	if r.ExpectedSnapshotHash != d.SnapshotHash {
+		return "snapshot_conflict"
+	}
+	recipients := uplinkRecipients(d)
+	if len(recipients) == 0 {
+		return "state_conflict"
+	}
+	a := s.authorizations[r.AuthorizationId]
+	if !uplinkActive(a) || a.AgentId != actor.Id || a.MailboxId != d.MailboxId || a.SenderIdentityId != d.SenderIdentityId {
+		return "authorization_required"
+	}
+	if a.Revision != r.ExpectedAuthorizationRevision {
+		return "authorization_conflict"
+	}
+	if !uplinkCovers(a, d, recipients) {
+		return "outside_authorization"
+	}
+	n := int64(len(recipients))
+	if !uplinkFits(a.Limits, s.used[a.Id], n) {
+		return "quota_exhausted"
+	}
+	s.reserve(a.Id, n)
+	s.queue(step.Caller, d)
+	s.submission.AgentAuthorization = &uplinkv1.AgentSendProvenance{
+		AuthorizationId: a.Id, AuthorizationRevision: a.Revision, AuthorizedBy: a.AuthorizedBy,
+	}
+	s.runs[key] = uplinkRun{r, s.submission}
+	return ""
 }
 
 func TestUplinkDrafts(t *testing.T) {
@@ -1098,6 +1562,14 @@ func TestUplinkDrafts(t *testing.T) {
 				t: t, callers: fresh.Callers, identities: fresh.Identities, draft: readAccess[*uplinkv1.Draft](t, v.Draft),
 				hashes: map[string]string{}, storage: map[string]uplinkObject{}, uploads: map[string]uplinkUpload{},
 				pinned: map[string]uplinkObject{}, finalized: map[string]int64{}, runs: map[string]uplinkRun{},
+				authorizations: map[string]*uplinkv1.AgentSendAuthorization{}, used: map[string]uplinkUsed{"asa_1": v.Used},
+			}
+			if v.Mailbox != nil {
+				s.mailbox = readAccess[*uplinkv1.Mailbox](t, v.Mailbox)
+			}
+			for _, raw := range v.Authorizations {
+				a := readAccess[*uplinkv1.AgentSendAuthorization](t, raw)
+				s.authorizations[a.Id] = a
 			}
 			s.hash(s.draft, s.draft.SnapshotHash)
 			for i, step := range v.Steps {
@@ -1112,6 +1584,9 @@ func TestUplinkDrafts(t *testing.T) {
 				uplinkEqual(t, step.Op, s.draft, want)
 				if step.Submission != nil {
 					uplinkEqual(t, step.Op, s.submission, readAccess[*uplinkv1.Submission](t, step.Submission))
+				}
+				if sub := s.submission; sub != nil && sub.AgentAuthorization != nil && (sub.ApprovedBy != nil || sub.SubmittedBy.Kind != "agent") {
+					t.Errorf("step %d: an agent's submission looks approved", i)
 				}
 				if len(s.runs) > 1 {
 					t.Errorf("step %d: the draft was submitted twice", i)
