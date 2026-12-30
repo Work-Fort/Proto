@@ -519,7 +519,7 @@ func (a *verificationIngest) post(q *armoryv1.IngestVerificationRequest) (int, s
 	}
 	key := [2]string{q.GetRunId(), q.GetAttemptId()}
 	if first := a.requests[key]; first != nil {
-		if proto.Equal(first, q) {
+		if proto.Equal(byEvidenceID(first), byEvidenceID(q)) {
 			return 200, "", a.records[key]
 		}
 		return 409, "conflicting_retry", nil
@@ -535,6 +535,9 @@ func (a *verificationIngest) post(q *armoryv1.IngestVerificationRequest) (int, s
 		r.GetTarget().GetKind() != "armory.submission" || r.GetTarget().GetId() != q.GetSubmissionId() ||
 		r.GetTarget().GetRevision() != q.GetExpectedRevision() {
 		return 422, "binding_mismatch", nil
+	}
+	if len(q.GetBoundEvidence()) > 0 && !bindsAll(q.GetBoundEvidence(), r.GetEvidence()) {
+		return 422, "evidence_mismatch", nil
 	}
 	s, ok := a.submissions[q.GetSubmissionId()]
 	switch {

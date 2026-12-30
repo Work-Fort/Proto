@@ -10,11 +10,11 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/armory/v1/verification.proto.
  */
 export const file_workfort_armory_v1_verification: GenFile = /*@__PURE__*/
-  fileDesc("CiV3b3JrZm9ydC9hcm1vcnkvdjEvdmVyaWZpY2F0aW9uLnByb3RvEhJ3b3JrZm9ydC5hcm1vcnkudjEi/wEKGUluZ2VzdFZlcmlmaWNhdGlvblJlcXVlc3QSJAoNc3VibWlzc2lvbl9pZBgBIAEoCVINc3VibWlzc2lvbl9pZBIsChFleHBlY3RlZF9yZXZpc2lvbhgCIAEoDVIRZXhwZWN0ZWRfcmV2aXNpb24SFgoGcnVuX2lkGAMgASgJUgZydW5faWQSHgoKYXR0ZW1wdF9pZBgEIAEoCVIKYXR0ZW1wdF9pZBIgCgtyZXBvcnRfdHlwZRgFIAEoCVILcmVwb3J0X3R5cGUSJAoNcmVwb3J0X2RpZ2VzdBgGIAEoCVINcmVwb3J0X2RpZ2VzdBIOCgZyZXBvcnQYByABKAwirwIKElZlcmlmaWNhdGlvblJlY29yZBIKCgJpZBgBIAEoCRIkCg1zdWJtaXNzaW9uX2lkGAIgASgJUg1zdWJtaXNzaW9uX2lkEhAKCHJldmlzaW9uGAMgASgNEhYKBnJ1bl9pZBgEIAEoCVIGcnVuX2lkEh4KCmF0dGVtcHRfaWQYBSABKAlSCmF0dGVtcHRfaWQSIAoLcmVwb3J0X3R5cGUYBiABKAlSC3JlcG9ydF90eXBlEiQKDXJlcG9ydF9kaWdlc3QYByABKAlSDXJlcG9ydF9kaWdlc3QSDwoHb3V0Y29tZRgIIAEoCRIkCg1zaGVsbF9jaGFubmVsGAkgASgJUg1zaGVsbF9jaGFubmVsEh4KCmNyZWF0ZWRfYXQYCiABKAlSCmNyZWF0ZWRfYXQiWgoaSW5nZXN0VmVyaWZpY2F0aW9uUmVzcG9uc2USPAoMdmVyaWZpY2F0aW9uGAEgASgLMiYud29ya2ZvcnQuYXJtb3J5LnYxLlZlcmlmaWNhdGlvblJlY29yZCLbAQoYTGlzdFZlcmlmaWNhdGlvbnNSZXF1ZXN0EiQKDXN1Ym1pc3Npb25faWQYASABKAlSDXN1Ym1pc3Npb25faWQSFQoIcmV2aXNpb24YAiABKA1IAIgBARIpCg1zaGVsbF9jaGFubmVsGAMgASgJSAFSDXNoZWxsX2NoYW5uZWyIAQESEQoEcGFnZRgEIAEoDUgCiAEBEhIKBWxpbWl0GAUgASgNSAOIAQFCCwoJX3JldmlzaW9uQhAKDl9zaGVsbF9jaGFubmVsQgcKBV9wYWdlQggKBl9saW1pdCJ+ChlMaXN0VmVyaWZpY2F0aW9uc1Jlc3BvbnNlEjUKBWl0ZW1zGAEgAygLMiYud29ya2ZvcnQuYXJtb3J5LnYxLlZlcmlmaWNhdGlvblJlY29yZBINCgV0b3RhbBgCIAEoDRIMCgRwYWdlGAMgASgNEg0KBWxpbWl0GAQgASgNIkIKFkdldFZlcmlmaWNhdGlvblJlcXVlc3QSKAoPdmVyaWZpY2F0aW9uX2lkGAEgASgJUg92ZXJpZmljYXRpb25faWQidwoXR2V0VmVyaWZpY2F0aW9uUmVzcG9uc2USPAoMdmVyaWZpY2F0aW9uGAEgASgLMiYud29ya2ZvcnQuYXJtb3J5LnYxLlZlcmlmaWNhdGlvblJlY29yZBITCgZyZXBvcnQYAiABKAxIAIgBAUIJCgdfcmVwb3J0Im4KIENyZWF0ZUV2aWRlbmNlRG93bmxvYWRVcmxSZXF1ZXN0EigKD3ZlcmlmaWNhdGlvbl9pZBgBIAEoCVIPdmVyaWZpY2F0aW9uX2lkEiAKC2V2aWRlbmNlX2lkGAIgASgJUgtldmlkZW5jZV9pZCKaAQobRXZpZGVuY2VEb3dubG9hZFVybFJlc3BvbnNlEgsKA3VybBgBIAEoCRIeCgpleHBpcmVzX2F0GAIgASgJUgpleHBpcmVzX2F0Eh4KCm1lZGlhX3R5cGUYAyABKAlSCm1lZGlhX3R5cGUSHgoKc2l6ZV9ieXRlcxgEIAEoBFIKc2l6ZV9ieXRlcxIOCgZkaWdlc3QYBSABKAlCP1o9Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2FybW9yeS92MTthcm1vcnl2MWIGcHJvdG8z");
+  fileDesc("CiV3b3JrZm9ydC9hcm1vcnkvdjEvdmVyaWZpY2F0aW9uLnByb3RvEhJ3b3JrZm9ydC5hcm1vcnkudjEi1gIKGUluZ2VzdFZlcmlmaWNhdGlvblJlcXVlc3QSJAoNc3VibWlzc2lvbl9pZBgBIAEoCVINc3VibWlzc2lvbl9pZBIsChFleHBlY3RlZF9yZXZpc2lvbhgCIAEoDVIRZXhwZWN0ZWRfcmV2aXNpb24SFgoGcnVuX2lkGAMgASgJUgZydW5faWQSHgoKYXR0ZW1wdF9pZBgEIAEoCVIKYXR0ZW1wdF9pZBIgCgtyZXBvcnRfdHlwZRgFIAEoCVILcmVwb3J0X3R5cGUSJAoNcmVwb3J0X2RpZ2VzdBgGIAEoCVINcmVwb3J0X2RpZ2VzdBIOCgZyZXBvcnQYByABKAwSVQoOYm91bmRfZXZpZGVuY2UYCCADKAsyLS53b3JrZm9ydC5hcm1vcnkudjEuQm91bmRWZXJpZmljYXRpb25FdmlkZW5jZVIOYm91bmRfZXZpZGVuY2UiqQEKGUJvdW5kVmVyaWZpY2F0aW9uRXZpZGVuY2USIAoLZXZpZGVuY2VfaWQYASABKAlSC2V2aWRlbmNlX2lkEg0KBXN0b3JlGAIgASgJEgsKA2tleRgDIAEoCRIOCgZkaWdlc3QYBCABKAkSHgoKc2l6ZV9ieXRlcxgFIAEoBFIKc2l6ZV9ieXRlcxIeCgptZWRpYV90eXBlGAYgASgJUgptZWRpYV90eXBlIq8CChJWZXJpZmljYXRpb25SZWNvcmQSCgoCaWQYASABKAkSJAoNc3VibWlzc2lvbl9pZBgCIAEoCVINc3VibWlzc2lvbl9pZBIQCghyZXZpc2lvbhgDIAEoDRIWCgZydW5faWQYBCABKAlSBnJ1bl9pZBIeCgphdHRlbXB0X2lkGAUgASgJUgphdHRlbXB0X2lkEiAKC3JlcG9ydF90eXBlGAYgASgJUgtyZXBvcnRfdHlwZRIkCg1yZXBvcnRfZGlnZXN0GAcgASgJUg1yZXBvcnRfZGlnZXN0Eg8KB291dGNvbWUYCCABKAkSJAoNc2hlbGxfY2hhbm5lbBgJIAEoCVINc2hlbGxfY2hhbm5lbBIeCgpjcmVhdGVkX2F0GAogASgJUgpjcmVhdGVkX2F0IloKGkluZ2VzdFZlcmlmaWNhdGlvblJlc3BvbnNlEjwKDHZlcmlmaWNhdGlvbhgBIAEoCzImLndvcmtmb3J0LmFybW9yeS52MS5WZXJpZmljYXRpb25SZWNvcmQi2wEKGExpc3RWZXJpZmljYXRpb25zUmVxdWVzdBIkCg1zdWJtaXNzaW9uX2lkGAEgASgJUg1zdWJtaXNzaW9uX2lkEhUKCHJldmlzaW9uGAIgASgNSACIAQESKQoNc2hlbGxfY2hhbm5lbBgDIAEoCUgBUg1zaGVsbF9jaGFubmVsiAEBEhEKBHBhZ2UYBCABKA1IAogBARISCgVsaW1pdBgFIAEoDUgDiAEBQgsKCV9yZXZpc2lvbkIQCg5fc2hlbGxfY2hhbm5lbEIHCgVfcGFnZUIICgZfbGltaXQifgoZTGlzdFZlcmlmaWNhdGlvbnNSZXNwb25zZRI1CgVpdGVtcxgBIAMoCzImLndvcmtmb3J0LmFybW9yeS52MS5WZXJpZmljYXRpb25SZWNvcmQSDQoFdG90YWwYAiABKA0SDAoEcGFnZRgDIAEoDRINCgVsaW1pdBgEIAEoDSJCChZHZXRWZXJpZmljYXRpb25SZXF1ZXN0EigKD3ZlcmlmaWNhdGlvbl9pZBgBIAEoCVIPdmVyaWZpY2F0aW9uX2lkIncKF0dldFZlcmlmaWNhdGlvblJlc3BvbnNlEjwKDHZlcmlmaWNhdGlvbhgBIAEoCzImLndvcmtmb3J0LmFybW9yeS52MS5WZXJpZmljYXRpb25SZWNvcmQSEwoGcmVwb3J0GAIgASgMSACIAQFCCQoHX3JlcG9ydCJuCiBDcmVhdGVFdmlkZW5jZURvd25sb2FkVXJsUmVxdWVzdBIoCg92ZXJpZmljYXRpb25faWQYASABKAlSD3ZlcmlmaWNhdGlvbl9pZBIgCgtldmlkZW5jZV9pZBgCIAEoCVILZXZpZGVuY2VfaWQimgEKG0V2aWRlbmNlRG93bmxvYWRVcmxSZXNwb25zZRILCgN1cmwYASABKAkSHgoKZXhwaXJlc19hdBgCIAEoCVIKZXhwaXJlc19hdBIeCgptZWRpYV90eXBlGAMgASgJUgptZWRpYV90eXBlEh4KCnNpemVfYnl0ZXMYBCABKARSCnNpemVfYnl0ZXMSDgoGZGlnZXN0GAUgASgJQj9aPWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9hcm1vcnkvdjE7YXJtb3J5djFiBnByb3RvMw");
 
 /**
- * IngestVerificationRequest hands in the report of one attempt. All fields are
- * required.
+ * IngestVerificationRequest hands in the report of one attempt. All fields but
+ * bound_evidence are required.
  *
  * @generated from message workfort.armory.v1.IngestVerificationRequest
  */
@@ -68,6 +68,14 @@ export type IngestVerificationRequest = Message<"workfort.armory.v1.IngestVerifi
    * @generated from field: bytes report = 7;
    */
   report: Uint8Array;
+
+  /**
+   * The evidence that the coordinator checked itself: all of the report's or none. See
+   * "Bound evidence".
+   *
+   * @generated from field: repeated workfort.armory.v1.BoundVerificationEvidence bound_evidence = 8 [json_name = "bound_evidence"];
+   */
+  boundEvidence: BoundVerificationEvidence[];
 };
 
 /**
@@ -76,6 +84,64 @@ export type IngestVerificationRequest = Message<"workfort.armory.v1.IngestVerifi
  */
 export const IngestVerificationRequestSchema: GenMessage<IngestVerificationRequest> = /*@__PURE__*/
   messageDesc(file_workfort_armory_v1_verification, 0);
+
+/**
+ * BoundVerificationEvidence is one immutable object that the coordinator found in
+ * storage and measured itself, for one piece of evidence of the attempt. All fields are
+ * required.
+ *
+ * @generated from message workfort.armory.v1.BoundVerificationEvidence
+ */
+export type BoundVerificationEvidence = Message<"workfort.armory.v1.BoundVerificationEvidence"> & {
+  /**
+   * ID of the evidence in the report. Unique in the request.
+   *
+   * @generated from field: string evidence_id = 1 [json_name = "evidence_id"];
+   */
+  evidenceId: string;
+
+  /**
+   * Name of the store in Armory's configuration, never a URL, host or bucket address.
+   *
+   * @generated from field: string store = 2;
+   */
+  store: string;
+
+  /**
+   * Key in that store.
+   *
+   * @generated from field: string key = 3;
+   */
+  key: string;
+
+  /**
+   * "sha256:" and the lowercase hex SHA-256 of the content, as measured.
+   *
+   * @generated from field: string digest = 4;
+   */
+  digest: string;
+
+  /**
+   * As measured, at least 1. A JSON string.
+   *
+   * @generated from field: uint64 size_bytes = 5 [json_name = "size_bytes"];
+   */
+  sizeBytes: bigint;
+
+  /**
+   * As verified from the content, such as "image/png".
+   *
+   * @generated from field: string media_type = 6 [json_name = "media_type"];
+   */
+  mediaType: string;
+};
+
+/**
+ * Describes the message workfort.armory.v1.BoundVerificationEvidence.
+ * Use `create(BoundVerificationEvidenceSchema)` to create a new message.
+ */
+export const BoundVerificationEvidenceSchema: GenMessage<BoundVerificationEvidence> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_verification, 1);
 
 /**
  * VerificationRecord is a result that Armory stored.
@@ -149,7 +215,7 @@ export type VerificationRecord = Message<"workfort.armory.v1.VerificationRecord"
  * Use `create(VerificationRecordSchema)` to create a new message.
  */
 export const VerificationRecordSchema: GenMessage<VerificationRecord> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_verification, 1);
+  messageDesc(file_workfort_armory_v1_verification, 2);
 
 /**
  * IngestVerificationResponse is the record of the attempt, new or as it was.
@@ -168,7 +234,7 @@ export type IngestVerificationResponse = Message<"workfort.armory.v1.IngestVerif
  * Use `create(IngestVerificationResponseSchema)` to create a new message.
  */
 export const IngestVerificationResponseSchema: GenMessage<IngestVerificationResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_verification, 2);
+  messageDesc(file_workfort_armory_v1_verification, 3);
 
 /**
  * ListVerificationsRequest asks for the results of a submission, for its owner or, on
@@ -218,7 +284,7 @@ export type ListVerificationsRequest = Message<"workfort.armory.v1.ListVerificat
  * Use `create(ListVerificationsRequestSchema)` to create a new message.
  */
 export const ListVerificationsRequestSchema: GenMessage<ListVerificationsRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_verification, 3);
+  messageDesc(file_workfort_armory_v1_verification, 4);
 
 /**
  * ListVerificationsResponse is one page of results, latest first.
@@ -258,7 +324,7 @@ export type ListVerificationsResponse = Message<"workfort.armory.v1.ListVerifica
  * Use `create(ListVerificationsResponseSchema)` to create a new message.
  */
 export const ListVerificationsResponseSchema: GenMessage<ListVerificationsResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_verification, 4);
+  messageDesc(file_workfort_armory_v1_verification, 5);
 
 /**
  * GetVerificationRequest asks for one result with its report.
@@ -279,7 +345,7 @@ export type GetVerificationRequest = Message<"workfort.armory.v1.GetVerification
  * Use `create(GetVerificationRequestSchema)` to create a new message.
  */
 export const GetVerificationRequestSchema: GenMessage<GetVerificationRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_verification, 5);
+  messageDesc(file_workfort_armory_v1_verification, 6);
 
 /**
  * GetVerificationResponse is one result with its report.
@@ -315,7 +381,7 @@ export type GetVerificationResponse = Message<"workfort.armory.v1.GetVerificatio
  * Use `create(GetVerificationResponseSchema)` to create a new message.
  */
 export const GetVerificationResponseSchema: GenMessage<GetVerificationResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_verification, 6);
+  messageDesc(file_workfort_armory_v1_verification, 7);
 
 /**
  * CreateEvidenceDownloadUrlRequest asks for a link to one piece of evidence. Both
@@ -344,7 +410,7 @@ export type CreateEvidenceDownloadUrlRequest = Message<"workfort.armory.v1.Creat
  * Use `create(CreateEvidenceDownloadUrlRequestSchema)` to create a new message.
  */
 export const CreateEvidenceDownloadUrlRequestSchema: GenMessage<CreateEvidenceDownloadUrlRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_verification, 7);
+  messageDesc(file_workfort_armory_v1_verification, 8);
 
 /**
  * EvidenceDownloadUrlResponse is a link to one piece of evidence. See "Evidence
@@ -395,5 +461,5 @@ export type EvidenceDownloadUrlResponse = Message<"workfort.armory.v1.EvidenceDo
  * Use `create(EvidenceDownloadUrlResponseSchema)` to create a new message.
  */
 export const EvidenceDownloadUrlResponseSchema: GenMessage<EvidenceDownloadUrlResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_verification, 8);
+  messageDesc(file_workfort_armory_v1_verification, 9);
 

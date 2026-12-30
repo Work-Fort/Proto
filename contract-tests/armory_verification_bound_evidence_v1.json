@@ -1,0 +1,2086 @@
+{
+  "version": 1,
+  "description": "Contract vectors for IngestVerificationRequest.bound_evidence. See \"Bound evidence\" and \"Size limits\" in proto/workfort/armory/v1/verification.proto. `steps` are one run of an Armory that starts with `submissions` and trusts the valid suites in scope_microfrontend_verification.json. A step is an edit of a `submission`, a POST of `request`, or a `link`. For a POST, `report` in the request is the UTF-8 bytes of report_texts[report_text], in this order: each {attempt_id} is replaced with `report_attempt` or, if absent, with the attempt_id of the request; with `repeat`, `report` of it is inserted `count` times after the only place of the text `after`, with {n} replaced with 0, 1, 2 and so on, and `bound_evidence` of it is appended to that of the request in the same way; with `report_size`, spaces follow until the report has that many bytes. The HTTP body is the request as JSON without extra white space. It has at least `min_body_size` bytes, and with `body_size`, spaces follow until it has that many. `status` and `code` are the answer. Every report digest is real; `limits` are in bytes. A `link` asks for the evidence URL of the record of that attempt, as somebody who may read it: 404 if there is no record or no such evidence in its report, and `object` is what is signed.",
+  "limits": {
+    "report": 1048576,
+    "envelope": 4194304
+  },
+  "report_texts": {
+    "evidence": "{\"schema_version\":1,\"run\":{\"run_id\":\"run_1\",\"attempt_id\":\"{attempt_id}\"},\"target\":{\"kind\":\"armory.submission\",\"id\":\"sub_1\",\"revision\":1},\"subject\":{\"image\":{\"index_digest\":\"sha256:d7a4ce0efd628435d47489826649c6e62b697995ecc17792afa87eda008c2951\",\"platform_manifest_digest\":\"sha256:0b0e45e4f53dde3666cd9c3197322dd4d74831ee48f845e28eeb9c3d9523e756\",\"platform\":\"linux/amd64\"},\"manifest_digest\":\"sha256:fd5a19951519247b3552a1bd46cb0d7155ffe5d2849be8afe8574ac2b16be10d\",\"journeys_digest\":\"sha256:12a707b8d88af1ba728ee60a39b7f2767876ab22fc6a6a9b26da52b0d6834185\",\"fixtures_digest\":\"sha256:965226e03daa55a664d829d4d6f420c8c9444682627c8e68b9f8a5a0e3c50f8c\"},\"verifier\":{\"shell_version\":\"0.80.0\",\"shell_digest\":\"sha256:ce635c4eabff5e4f56dba8fb1e39ca235530aa2b6b18533eef1af3862016c577\",\"shell_channel\":\"SHELL_CHANNEL_STABLE\",\"suite_version\":\"1.0.0\",\"suite_digest\":\"sha256:f8ebd43dbef1f029bf4930c65c9b7c5cc76af476927cee861ff18fcc73bfc4ab\",\"verifier_image_digest\":\"sha256:c02c0eae8d62aed34b86974ef691f3f7680aa5efa7f9c2851f6b50f2fc5e5fc3\"},\"environment\":{\"browser_name\":\"chromium\",\"browser_version\":\"141.0.7390.37\",\"started_at\":\"2026-12-29T04:00:00Z\",\"finished_at\":\"2026-12-29T04:03:20Z\"},\"outcome\":\"VERIFICATION_OUTCOME_INCONCLUSIVE\",\"mandatory_cases\":[{\"case_id\":\"desktop-light/mount\",\"check\":\"mount\",\"evidence_kinds\":[\"screenshot\"]},{\"case_id\":\"desktop-light/unmount\",\"check\":\"unmount\",\"evidence_kinds\":[\"screenshot\"]},{\"case_id\":\"desktop-light/navigate_away_and_back\",\"check\":\"navigate_away_and_back\",\"evidence_kinds\":[\"screenshot\"]},{\"case_id\":\"desktop-light/deep_link\",\"check\":\"deep_link\",\"evidence_kinds\":[\"screenshot\"]},{\"case_id\":\"desktop-light/keyboard_focus\",\"check\":\"keyboard_focus\",\"evidence_kinds\":[\"screenshot\"]},{\"case_id\":\"desktop-light/live_theme_switch\",\"check\":\"live_theme_switch\",\"evidence_kinds\":[\"screenshot\"]},{\"case_id\":\"desktop-light/console_errors\",\"check\":\"console_errors\",\"evidence_kinds\":[\"screenshot\"]},{\"case_id\":\"desktop-light/network_errors\",\"check\":\"network_errors\",\"evidence_kinds\":[\"screenshot\"]},{\"case_id\":\"desktop-light/horizontal_overflow\",\"check\":\"horizontal_overflow\",\"evidence_kinds\":[\"screenshot\"]},{\"case_id\":\"desktop-light/overlay_stacking\",\"check\":\"overlay_stacking\",\"evidence_kinds\":[\"screenshot\"]},{\"case_id\":\"desktop-light/shared_packages\",\"check\":\"shared_packages\",\"evidence_kinds\":[\"screenshot\"]},{\"case_id\":\"phone-dark/horizontal_overflow\",\"check\":\"horizontal_overflow\",\"evidence_kinds\":[\"screenshot\"]}],\"cases\":[{\"id\":\"desktop-light/mount\",\"check\":\"mount\",\"origin\":\"VERIFICATION_CASE_ORIGIN_SUITE\",\"status\":\"VERIFICATION_CASE_STATUS_PASSED\",\"viewport_width\":1440,\"viewport_height\":900,\"color_scheme\":\"VERIFICATION_COLOR_SCHEME_LIGHT\"},{\"id\":\"desktop-light/unmount\",\"check\":\"unmount\",\"origin\":\"VERIFICATION_CASE_ORIGIN_SUITE\",\"status\":\"VERIFICATION_CASE_STATUS_PASSED\",\"viewport_width\":1440,\"viewport_height\":900,\"color_scheme\":\"VERIFICATION_COLOR_SCHEME_LIGHT\"},{\"id\":\"desktop-light/navigate_away_and_back\",\"check\":\"navigate_away_and_back\",\"origin\":\"VERIFICATION_CASE_ORIGIN_SUITE\",\"status\":\"VERIFICATION_CASE_STATUS_PASSED\",\"viewport_width\":1440,\"viewport_height\":900,\"color_scheme\":\"VERIFICATION_COLOR_SCHEME_LIGHT\"},{\"id\":\"desktop-light/deep_link\",\"check\":\"deep_link\",\"origin\":\"VERIFICATION_CASE_ORIGIN_SUITE\",\"status\":\"VERIFICATION_CASE_STATUS_PASSED\",\"viewport_width\":1440,\"viewport_height\":900,\"color_scheme\":\"VERIFICATION_COLOR_SCHEME_LIGHT\"},{\"id\":\"desktop-light/keyboard_focus\",\"check\":\"keyboard_focus\",\"origin\":\"VERIFICATION_CASE_ORIGIN_SUITE\",\"status\":\"VERIFICATION_CASE_STATUS_PASSED\",\"viewport_width\":1440,\"viewport_height\":900,\"color_scheme\":\"VERIFICATION_COLOR_SCHEME_LIGHT\"},{\"id\":\"desktop-light/live_theme_switch\",\"check\":\"live_theme_switch\",\"origin\":\"VERIFICATION_CASE_ORIGIN_SUITE\",\"status\":\"VERIFICATION_CASE_STATUS_PASSED\",\"viewport_width\":1440,\"viewport_height\":900,\"color_scheme\":\"VERIFICATION_COLOR_SCHEME_LIGHT\"},{\"id\":\"desktop-light/console_errors\",\"check\":\"console_errors\",\"origin\":\"VERIFICATION_CASE_ORIGIN_SUITE\",\"status\":\"VERIFICATION_CASE_STATUS_PASSED\",\"viewport_width\":1440,\"viewport_height\":900,\"color_scheme\":\"VERIFICATION_COLOR_SCHEME_LIGHT\"},{\"id\":\"desktop-light/network_errors\",\"check\":\"network_errors\",\"origin\":\"VERIFICATION_CASE_ORIGIN_SUITE\",\"status\":\"VERIFICATION_CASE_STATUS_PASSED\",\"viewport_width\":1440,\"viewport_height\":900,\"color_scheme\":\"VERIFICATION_COLOR_SCHEME_LIGHT\"},{\"id\":\"desktop-light/horizontal_overflow\",\"check\":\"horizontal_overflow\",\"origin\":\"VERIFICATION_CASE_ORIGIN_SUITE\",\"status\":\"VERIFICATION_CASE_STATUS_PASSED\",\"viewport_width\":1440,\"viewport_height\":900,\"color_scheme\":\"VERIFICATION_COLOR_SCHEME_LIGHT\"},{\"id\":\"desktop-light/overlay_stacking\",\"check\":\"overlay_stacking\",\"origin\":\"VERIFICATION_CASE_ORIGIN_SUITE\",\"status\":\"VERIFICATION_CASE_STATUS_PASSED\",\"viewport_width\":1440,\"viewport_height\":900,\"color_scheme\":\"VERIFICATION_COLOR_SCHEME_LIGHT\"},{\"id\":\"desktop-light/shared_packages\",\"check\":\"shared_packages\",\"origin\":\"VERIFICATION_CASE_ORIGIN_SUITE\",\"status\":\"VERIFICATION_CASE_STATUS_PASSED\",\"viewport_width\":1440,\"viewport_height\":900,\"color_scheme\":\"VERIFICATION_COLOR_SCHEME_LIGHT\"},{\"id\":\"phone-dark/horizontal_overflow\",\"check\":\"horizontal_overflow\",\"origin\":\"VERIFICATION_CASE_ORIGIN_SUITE\",\"status\":\"VERIFICATION_CASE_STATUS_PASSED\",\"viewport_width\":390,\"viewport_height\":844,\"color_scheme\":\"VERIFICATION_COLOR_SCHEME_DARK\"},{\"id\":\"journey/new-grant\",\"check\":\"journey\",\"origin\":\"VERIFICATION_CASE_ORIGIN_JOURNEY\",\"status\":\"VERIFICATION_CASE_STATUS_PASSED\",\"viewport_width\":390,\"viewport_height\":844,\"color_scheme\":\"VERIFICATION_COLOR_SCHEME_DARK\",\"route\":\"/grants\"}],\"missing_coverage\":[{\"check\":\"source\",\"reason\":\"MISSING_COVERAGE_REASON_SOURCE_UNAVAILABLE\",\"detail\":\"The submission is an image without its source\"}],\"shared_packages\":[{\"name\":\"@voidable/ui\",\"requested\":\"~0.72.0\",\"loaded\":[{\"version\":\"0.72.2\",\"provider\":\"SHARED_PACKAGE_PROVIDER_SHELL\"}]},{\"name\":\"@voidable/theme\",\"requested\":\"~0.12.0\",\"loaded\":[{\"version\":\"0.12.0\",\"provider\":\"SHARED_PACKAGE_PROVIDER_SHELL\"}]}],\"evidence\":[{\"id\":\"ev-0\",\"kind\":\"screenshot\",\"case_id\":\"desktop-light/mount\",\"object\":{\"store\":\"verification-evidence\",\"key\":\"runs/run_1/{attempt_id}/0.png\",\"digest\":\"sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29\",\"size_bytes\":\"48213\",\"media_type\":\"image/png\"}},{\"id\":\"ev-1\",\"kind\":\"screenshot\",\"case_id\":\"desktop-light/unmount\",\"object\":{\"store\":\"verification-evidence\",\"key\":\"runs/run_1/{attempt_id}/1.png\",\"digest\":\"sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61\",\"size_bytes\":\"51877\",\"media_type\":\"image/png\"}},{\"id\":\"ev-2\",\"kind\":\"log\",\"object\":{\"store\":\"verification-evidence\",\"key\":\"runs/run_1/{attempt_id}/2.txt\",\"digest\":\"sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be\",\"size_bytes\":\"912\",\"media_type\":\"text/plain\"}}]}",
+    "no-evidence": "{\"schema_version\":1,\"run\":{\"run_id\":\"run_1\",\"attempt_id\":\"{attempt_id}\"},\"target\":{\"kind\":\"armory.submission\",\"id\":\"sub_1\",\"revision\":1},\"subject\":{\"image\":{\"index_digest\":\"sha256:d7a4ce0efd628435d47489826649c6e62b697995ecc17792afa87eda008c2951\",\"platform_manifest_digest\":\"sha256:0b0e45e4f53dde3666cd9c3197322dd4d74831ee48f845e28eeb9c3d9523e756\",\"platform\":\"linux/amd64\"},\"manifest_digest\":\"sha256:fd5a19951519247b3552a1bd46cb0d7155ffe5d2849be8afe8574ac2b16be10d\",\"journeys_digest\":\"sha256:12a707b8d88af1ba728ee60a39b7f2767876ab22fc6a6a9b26da52b0d6834185\",\"fixtures_digest\":\"sha256:965226e03daa55a664d829d4d6f420c8c9444682627c8e68b9f8a5a0e3c50f8c\"},\"verifier\":{\"shell_version\":\"0.80.0\",\"shell_digest\":\"sha256:ce635c4eabff5e4f56dba8fb1e39ca235530aa2b6b18533eef1af3862016c577\",\"shell_channel\":\"SHELL_CHANNEL_STABLE\",\"suite_version\":\"1.0.0\",\"suite_digest\":\"sha256:f8ebd43dbef1f029bf4930c65c9b7c5cc76af476927cee861ff18fcc73bfc4ab\",\"verifier_image_digest\":\"sha256:c02c0eae8d62aed34b86974ef691f3f7680aa5efa7f9c2851f6b50f2fc5e5fc3\"},\"environment\":{\"browser_name\":\"chromium\",\"browser_version\":\"141.0.7390.37\",\"started_at\":\"2026-12-29T04:00:00Z\",\"finished_at\":\"2026-12-29T04:03:20Z\"},\"outcome\":\"VERIFICATION_OUTCOME_INCONCLUSIVE\",\"mandatory_cases\":[{\"case_id\":\"desktop-light/mount\",\"check\":\"mount\",\"evidence_kinds\":[\"screenshot\"]},{\"case_id\":\"desktop-light/unmount\",\"check\":\"unmount\",\"evidence_kinds\":[\"screenshot\"]},{\"case_id\":\"desktop-light/navigate_away_and_back\",\"check\":\"navigate_away_and_back\",\"evidence_kinds\":[\"screenshot\"]},{\"case_id\":\"desktop-light/deep_link\",\"check\":\"deep_link\",\"evidence_kinds\":[\"screenshot\"]},{\"case_id\":\"desktop-light/keyboard_focus\",\"check\":\"keyboard_focus\",\"evidence_kinds\":[\"screenshot\"]},{\"case_id\":\"desktop-light/live_theme_switch\",\"check\":\"live_theme_switch\",\"evidence_kinds\":[\"screenshot\"]},{\"case_id\":\"desktop-light/console_errors\",\"check\":\"console_errors\",\"evidence_kinds\":[\"screenshot\"]},{\"case_id\":\"desktop-light/network_errors\",\"check\":\"network_errors\",\"evidence_kinds\":[\"screenshot\"]},{\"case_id\":\"desktop-light/horizontal_overflow\",\"check\":\"horizontal_overflow\",\"evidence_kinds\":[\"screenshot\"]},{\"case_id\":\"desktop-light/overlay_stacking\",\"check\":\"overlay_stacking\",\"evidence_kinds\":[\"screenshot\"]},{\"case_id\":\"desktop-light/shared_packages\",\"check\":\"shared_packages\",\"evidence_kinds\":[\"screenshot\"]},{\"case_id\":\"phone-dark/horizontal_overflow\",\"check\":\"horizontal_overflow\",\"evidence_kinds\":[\"screenshot\"]}],\"cases\":[{\"id\":\"desktop-light/mount\",\"check\":\"mount\",\"origin\":\"VERIFICATION_CASE_ORIGIN_SUITE\",\"status\":\"VERIFICATION_CASE_STATUS_PASSED\",\"viewport_width\":1440,\"viewport_height\":900,\"color_scheme\":\"VERIFICATION_COLOR_SCHEME_LIGHT\"},{\"id\":\"desktop-light/unmount\",\"check\":\"unmount\",\"origin\":\"VERIFICATION_CASE_ORIGIN_SUITE\",\"status\":\"VERIFICATION_CASE_STATUS_PASSED\",\"viewport_width\":1440,\"viewport_height\":900,\"color_scheme\":\"VERIFICATION_COLOR_SCHEME_LIGHT\"},{\"id\":\"desktop-light/navigate_away_and_back\",\"check\":\"navigate_away_and_back\",\"origin\":\"VERIFICATION_CASE_ORIGIN_SUITE\",\"status\":\"VERIFICATION_CASE_STATUS_PASSED\",\"viewport_width\":1440,\"viewport_height\":900,\"color_scheme\":\"VERIFICATION_COLOR_SCHEME_LIGHT\"},{\"id\":\"desktop-light/deep_link\",\"check\":\"deep_link\",\"origin\":\"VERIFICATION_CASE_ORIGIN_SUITE\",\"status\":\"VERIFICATION_CASE_STATUS_PASSED\",\"viewport_width\":1440,\"viewport_height\":900,\"color_scheme\":\"VERIFICATION_COLOR_SCHEME_LIGHT\"},{\"id\":\"desktop-light/keyboard_focus\",\"check\":\"keyboard_focus\",\"origin\":\"VERIFICATION_CASE_ORIGIN_SUITE\",\"status\":\"VERIFICATION_CASE_STATUS_PASSED\",\"viewport_width\":1440,\"viewport_height\":900,\"color_scheme\":\"VERIFICATION_COLOR_SCHEME_LIGHT\"},{\"id\":\"desktop-light/live_theme_switch\",\"check\":\"live_theme_switch\",\"origin\":\"VERIFICATION_CASE_ORIGIN_SUITE\",\"status\":\"VERIFICATION_CASE_STATUS_PASSED\",\"viewport_width\":1440,\"viewport_height\":900,\"color_scheme\":\"VERIFICATION_COLOR_SCHEME_LIGHT\"},{\"id\":\"desktop-light/console_errors\",\"check\":\"console_errors\",\"origin\":\"VERIFICATION_CASE_ORIGIN_SUITE\",\"status\":\"VERIFICATION_CASE_STATUS_PASSED\",\"viewport_width\":1440,\"viewport_height\":900,\"color_scheme\":\"VERIFICATION_COLOR_SCHEME_LIGHT\"},{\"id\":\"desktop-light/network_errors\",\"check\":\"network_errors\",\"origin\":\"VERIFICATION_CASE_ORIGIN_SUITE\",\"status\":\"VERIFICATION_CASE_STATUS_PASSED\",\"viewport_width\":1440,\"viewport_height\":900,\"color_scheme\":\"VERIFICATION_COLOR_SCHEME_LIGHT\"},{\"id\":\"desktop-light/horizontal_overflow\",\"check\":\"horizontal_overflow\",\"origin\":\"VERIFICATION_CASE_ORIGIN_SUITE\",\"status\":\"VERIFICATION_CASE_STATUS_PASSED\",\"viewport_width\":1440,\"viewport_height\":900,\"color_scheme\":\"VERIFICATION_COLOR_SCHEME_LIGHT\"},{\"id\":\"desktop-light/overlay_stacking\",\"check\":\"overlay_stacking\",\"origin\":\"VERIFICATION_CASE_ORIGIN_SUITE\",\"status\":\"VERIFICATION_CASE_STATUS_PASSED\",\"viewport_width\":1440,\"viewport_height\":900,\"color_scheme\":\"VERIFICATION_COLOR_SCHEME_LIGHT\"},{\"id\":\"desktop-light/shared_packages\",\"check\":\"shared_packages\",\"origin\":\"VERIFICATION_CASE_ORIGIN_SUITE\",\"status\":\"VERIFICATION_CASE_STATUS_PASSED\",\"viewport_width\":1440,\"viewport_height\":900,\"color_scheme\":\"VERIFICATION_COLOR_SCHEME_LIGHT\"},{\"id\":\"phone-dark/horizontal_overflow\",\"check\":\"horizontal_overflow\",\"origin\":\"VERIFICATION_CASE_ORIGIN_SUITE\",\"status\":\"VERIFICATION_CASE_STATUS_PASSED\",\"viewport_width\":390,\"viewport_height\":844,\"color_scheme\":\"VERIFICATION_COLOR_SCHEME_DARK\"},{\"id\":\"journey/new-grant\",\"check\":\"journey\",\"origin\":\"VERIFICATION_CASE_ORIGIN_JOURNEY\",\"status\":\"VERIFICATION_CASE_STATUS_PASSED\",\"viewport_width\":390,\"viewport_height\":844,\"color_scheme\":\"VERIFICATION_COLOR_SCHEME_DARK\",\"route\":\"/grants\"}],\"missing_coverage\":[{\"check\":\"source\",\"reason\":\"MISSING_COVERAGE_REASON_SOURCE_UNAVAILABLE\",\"detail\":\"The submission is an image without its source\"}],\"shared_packages\":[{\"name\":\"@voidable/ui\",\"requested\":\"~0.72.0\",\"loaded\":[{\"version\":\"0.72.2\",\"provider\":\"SHARED_PACKAGE_PROVIDER_SHELL\"}]},{\"name\":\"@voidable/theme\",\"requested\":\"~0.12.0\",\"loaded\":[{\"version\":\"0.12.0\",\"provider\":\"SHARED_PACKAGE_PROVIDER_SHELL\"}]}]}"
+  },
+  "submissions": [
+    {
+      "id": "sub_1",
+      "revision": 1,
+      "status": "pending",
+      "image": "ghcr.io/example-org/example-app:0.1.0@sha256:d7a4ce0efd628435d47489826649c6e62b697995ecc17792afa87eda008c2951",
+      "manifest": "{\"id\":\"example-app\",\"version\":\"0.1.0\"}"
+    }
+  ],
+  "steps": [
+    {
+      "id": "omitted",
+      "title": "Without bound_evidence: accepted as unbound",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_1",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:90a0a953cb8c6a8629a0ea9bd2993256891f66e3d9e1f1ea719efe3e49cf7ead"
+      },
+      "status": 201
+    },
+    {
+      "id": "omitted-link",
+      "title": "An unbound record gives no link",
+      "link": {
+        "run_id": "run_1",
+        "attempt_id": "att_1",
+        "evidence_id": "ev-0"
+      },
+      "status": 409,
+      "code": "evidence_unavailable"
+    },
+    {
+      "id": "omitted-retry-empty",
+      "title": "An empty list is the same as none",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_1",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:90a0a953cb8c6a8629a0ea9bd2993256891f66e3d9e1f1ea719efe3e49cf7ead",
+        "bound_evidence": []
+      },
+      "status": 200
+    },
+    {
+      "id": "backfill",
+      "title": "Bindings are never added to an unbound record",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_1",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:90a0a953cb8c6a8629a0ea9bd2993256891f66e3d9e1f1ea719efe3e49cf7ead",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_1/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_1/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_1/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          }
+        ]
+      },
+      "status": 409,
+      "code": "conflicting_retry"
+    },
+    {
+      "id": "backfill-link",
+      "title": "The refused bindings weren't stored",
+      "link": {
+        "run_id": "run_1",
+        "attempt_id": "att_1",
+        "evidence_id": "ev-0"
+      },
+      "status": 409,
+      "code": "evidence_unavailable"
+    },
+    {
+      "id": "empty",
+      "title": "An empty list: accepted as unbound",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_2",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:03e0087b4e6750d9e853c1eaf1cbc4878867b25404a2d7d1c091a879c5f409ac",
+        "bound_evidence": []
+      },
+      "status": 201
+    },
+    {
+      "id": "empty-retry-omitted",
+      "title": "None is the same as an empty list",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_2",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:03e0087b4e6750d9e853c1eaf1cbc4878867b25404a2d7d1c091a879c5f409ac"
+      },
+      "status": 200
+    },
+    {
+      "id": "empty-link",
+      "title": "An unbound record gives no link",
+      "link": {
+        "run_id": "run_1",
+        "attempt_id": "att_2",
+        "evidence_id": "ev-0"
+      },
+      "status": 409,
+      "code": "evidence_unavailable"
+    },
+    {
+      "id": "bound",
+      "title": "The complete set",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_3",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:068aa759992ac8eaef4c2f7e95dc82f3a67095e5b454443e349a147bb3a4b490",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          }
+        ]
+      },
+      "status": 201
+    },
+    {
+      "id": "bound-link-0",
+      "title": "A bound object gets a link",
+      "link": {
+        "run_id": "run_1",
+        "attempt_id": "att_3",
+        "evidence_id": "ev-0"
+      },
+      "status": 200,
+      "object": {
+        "store": "verification-evidence",
+        "key": "runs/run_1/att_3/0.png",
+        "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+        "size_bytes": "48213",
+        "media_type": "image/png"
+      }
+    },
+    {
+      "id": "bound-link-1",
+      "title": "A bound object gets a link",
+      "link": {
+        "run_id": "run_1",
+        "attempt_id": "att_3",
+        "evidence_id": "ev-1"
+      },
+      "status": 200,
+      "object": {
+        "store": "verification-evidence",
+        "key": "runs/run_1/att_3/1.png",
+        "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+        "size_bytes": "51877",
+        "media_type": "image/png"
+      }
+    },
+    {
+      "id": "bound-link-2",
+      "title": "A bound object gets a link",
+      "link": {
+        "run_id": "run_1",
+        "attempt_id": "att_3",
+        "evidence_id": "ev-2"
+      },
+      "status": 200,
+      "object": {
+        "store": "verification-evidence",
+        "key": "runs/run_1/att_3/2.txt",
+        "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+        "size_bytes": "912",
+        "media_type": "text/plain"
+      }
+    },
+    {
+      "id": "bound-link-unknown",
+      "title": "Evidence that isn't in the report",
+      "link": {
+        "run_id": "run_1",
+        "attempt_id": "att_3",
+        "evidence_id": "ev-3"
+      },
+      "status": 404,
+      "code": "not_found"
+    },
+    {
+      "id": "retry",
+      "title": "The same again",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_3",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:068aa759992ac8eaef4c2f7e95dc82f3a67095e5b454443e349a147bb3a4b490",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          }
+        ]
+      },
+      "status": 200
+    },
+    {
+      "id": "retry-reversed",
+      "title": "The same entries, reversed",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_3",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:068aa759992ac8eaef4c2f7e95dc82f3a67095e5b454443e349a147bb3a4b490",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          }
+        ]
+      },
+      "status": 200
+    },
+    {
+      "id": "retry-rotated",
+      "title": "The same entries in yet another order",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_3",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:068aa759992ac8eaef4c2f7e95dc82f3a67095e5b454443e349a147bb3a4b490",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          },
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          }
+        ]
+      },
+      "status": 200
+    },
+    {
+      "id": "retry-stripped",
+      "title": "A bound record, retried without bindings",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_3",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:068aa759992ac8eaef4c2f7e95dc82f3a67095e5b454443e349a147bb3a4b490"
+      },
+      "status": 409,
+      "code": "conflicting_retry"
+    },
+    {
+      "id": "retry-empty",
+      "title": "A bound record, retried with an empty list",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_3",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:068aa759992ac8eaef4c2f7e95dc82f3a67095e5b454443e349a147bb3a4b490",
+        "bound_evidence": []
+      },
+      "status": 409,
+      "code": "conflicting_retry"
+    },
+    {
+      "id": "retry-duplicate",
+      "title": "The complete set and one entry twice, as a retry",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_3",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:068aa759992ac8eaef4c2f7e95dc82f3a67095e5b454443e349a147bb3a4b490",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          },
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          }
+        ]
+      },
+      "status": 409,
+      "code": "conflicting_retry"
+    },
+    {
+      "id": "retry-duplicate-instead",
+      "title": "As many entries as the report has, but one twice and one missing, as a retry",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_3",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:068aa759992ac8eaef4c2f7e95dc82f3a67095e5b454443e349a147bb3a4b490",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          }
+        ]
+      },
+      "status": 409,
+      "code": "conflicting_retry"
+    },
+    {
+      "id": "retry-extra",
+      "title": "An entry that isn't in the report, as a retry",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_3",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:068aa759992ac8eaef4c2f7e95dc82f3a67095e5b454443e349a147bb3a4b490",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          },
+          {
+            "evidence_id": "ev-3",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          }
+        ]
+      },
+      "status": 409,
+      "code": "conflicting_retry"
+    },
+    {
+      "id": "retry-partial",
+      "title": "One entry is missing, as a retry",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_3",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:068aa759992ac8eaef4c2f7e95dc82f3a67095e5b454443e349a147bb3a4b490",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          }
+        ]
+      },
+      "status": 409,
+      "code": "conflicting_retry"
+    },
+    {
+      "id": "retry-other-id",
+      "title": "An ID that isn't in the report instead of one that is, as a retry",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_3",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:068aa759992ac8eaef4c2f7e95dc82f3a67095e5b454443e349a147bb3a4b490",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-3",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          }
+        ]
+      },
+      "status": 409,
+      "code": "conflicting_retry"
+    },
+    {
+      "id": "retry-no-id",
+      "title": "An entry without an ID, as a retry",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_3",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:068aa759992ac8eaef4c2f7e95dc82f3a67095e5b454443e349a147bb3a4b490",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          }
+        ]
+      },
+      "status": 409,
+      "code": "conflicting_retry"
+    },
+    {
+      "id": "retry-swapped",
+      "title": "The right objects under each other's ID, as a retry",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_3",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:068aa759992ac8eaef4c2f7e95dc82f3a67095e5b454443e349a147bb3a4b490",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          }
+        ]
+      },
+      "status": 409,
+      "code": "conflicting_retry"
+    },
+    {
+      "id": "retry-other-store",
+      "title": "Another store, as a retry",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_3",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:068aa759992ac8eaef4c2f7e95dc82f3a67095e5b454443e349a147bb3a4b490",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "another-store",
+            "key": "runs/run_1/att_3/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          }
+        ]
+      },
+      "status": 409,
+      "code": "conflicting_retry"
+    },
+    {
+      "id": "retry-other-key",
+      "title": "Another key, as a retry",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_3",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:068aa759992ac8eaef4c2f7e95dc82f3a67095e5b454443e349a147bb3a4b490",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/other.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          }
+        ]
+      },
+      "status": 409,
+      "code": "conflicting_retry"
+    },
+    {
+      "id": "retry-other-digest",
+      "title": "Another digest, as a retry",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_3",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:068aa759992ac8eaef4c2f7e95dc82f3a67095e5b454443e349a147bb3a4b490",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/1.png",
+            "digest": "sha256:d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          }
+        ]
+      },
+      "status": 409,
+      "code": "conflicting_retry"
+    },
+    {
+      "id": "retry-other-size",
+      "title": "Another size, as a retry",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_3",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:068aa759992ac8eaef4c2f7e95dc82f3a67095e5b454443e349a147bb3a4b490",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51878",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          }
+        ]
+      },
+      "status": 409,
+      "code": "conflicting_retry"
+    },
+    {
+      "id": "retry-other-type",
+      "title": "Another media type, as a retry",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_3",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:068aa759992ac8eaef4c2f7e95dc82f3a67095e5b454443e349a147bb3a4b490",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "text/html"
+          },
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          }
+        ]
+      },
+      "status": 409,
+      "code": "conflicting_retry"
+    },
+    {
+      "id": "retry-link",
+      "title": "The record is as it was",
+      "link": {
+        "run_id": "run_1",
+        "attempt_id": "att_3",
+        "evidence_id": "ev-1"
+      },
+      "status": 200,
+      "object": {
+        "store": "verification-evidence",
+        "key": "runs/run_1/att_3/1.png",
+        "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+        "size_bytes": "51877",
+        "media_type": "image/png"
+      }
+    },
+    {
+      "id": "new-duplicate",
+      "title": "The complete set and one entry twice",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_4",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:cbed450f7258d0b6fd3f78c3635ea54a1f36f402e918076c7c66306199df29ea",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          },
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          }
+        ]
+      },
+      "status": 422,
+      "code": "evidence_mismatch"
+    },
+    {
+      "id": "new-duplicate-instead",
+      "title": "As many entries as the report has, but one twice and one missing",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_4",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:cbed450f7258d0b6fd3f78c3635ea54a1f36f402e918076c7c66306199df29ea",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          }
+        ]
+      },
+      "status": 422,
+      "code": "evidence_mismatch"
+    },
+    {
+      "id": "new-extra",
+      "title": "An entry that isn't in the report",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_4",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:cbed450f7258d0b6fd3f78c3635ea54a1f36f402e918076c7c66306199df29ea",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          },
+          {
+            "evidence_id": "ev-3",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          }
+        ]
+      },
+      "status": 422,
+      "code": "evidence_mismatch"
+    },
+    {
+      "id": "new-partial",
+      "title": "One entry is missing",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_4",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:cbed450f7258d0b6fd3f78c3635ea54a1f36f402e918076c7c66306199df29ea",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          }
+        ]
+      },
+      "status": 422,
+      "code": "evidence_mismatch"
+    },
+    {
+      "id": "new-other-id",
+      "title": "An ID that isn't in the report instead of one that is",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_4",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:cbed450f7258d0b6fd3f78c3635ea54a1f36f402e918076c7c66306199df29ea",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-3",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          }
+        ]
+      },
+      "status": 422,
+      "code": "evidence_mismatch"
+    },
+    {
+      "id": "new-no-id",
+      "title": "An entry without an ID",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_4",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:cbed450f7258d0b6fd3f78c3635ea54a1f36f402e918076c7c66306199df29ea",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          }
+        ]
+      },
+      "status": 422,
+      "code": "evidence_mismatch"
+    },
+    {
+      "id": "new-swapped",
+      "title": "The right objects under each other's ID",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_4",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:cbed450f7258d0b6fd3f78c3635ea54a1f36f402e918076c7c66306199df29ea",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          }
+        ]
+      },
+      "status": 422,
+      "code": "evidence_mismatch"
+    },
+    {
+      "id": "new-other-store",
+      "title": "Another store",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_4",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:cbed450f7258d0b6fd3f78c3635ea54a1f36f402e918076c7c66306199df29ea",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "another-store",
+            "key": "runs/run_1/att_4/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          }
+        ]
+      },
+      "status": 422,
+      "code": "evidence_mismatch"
+    },
+    {
+      "id": "new-other-key",
+      "title": "Another key",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_4",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:cbed450f7258d0b6fd3f78c3635ea54a1f36f402e918076c7c66306199df29ea",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/other.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          }
+        ]
+      },
+      "status": 422,
+      "code": "evidence_mismatch"
+    },
+    {
+      "id": "new-other-digest",
+      "title": "Another digest",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_4",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:cbed450f7258d0b6fd3f78c3635ea54a1f36f402e918076c7c66306199df29ea",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/1.png",
+            "digest": "sha256:d9298a10d1b0735837dc4bd85dac641b0f3cef27a47e5d53a54f2f3f5b2fcffa",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          }
+        ]
+      },
+      "status": 422,
+      "code": "evidence_mismatch"
+    },
+    {
+      "id": "new-other-size",
+      "title": "Another size",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_4",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:cbed450f7258d0b6fd3f78c3635ea54a1f36f402e918076c7c66306199df29ea",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51878",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          }
+        ]
+      },
+      "status": 422,
+      "code": "evidence_mismatch"
+    },
+    {
+      "id": "new-other-type",
+      "title": "Another media type",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_4",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:cbed450f7258d0b6fd3f78c3635ea54a1f36f402e918076c7c66306199df29ea",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "text/html"
+          },
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          }
+        ]
+      },
+      "status": 422,
+      "code": "evidence_mismatch"
+    },
+    {
+      "id": "new-other-attempt",
+      "title": "The objects of another attempt",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_4",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:cbed450f7258d0b6fd3f78c3635ea54a1f36f402e918076c7c66306199df29ea",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          }
+        ]
+      },
+      "status": 422,
+      "code": "evidence_mismatch"
+    },
+    {
+      "id": "new-other-report",
+      "title": "The report of another attempt is refused before its bindings are compared",
+      "report_text": "evidence",
+      "report_attempt": "att_3",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_4",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:068aa759992ac8eaef4c2f7e95dc82f3a67095e5b454443e349a147bb3a4b490",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          }
+        ]
+      },
+      "status": 422,
+      "code": "binding_mismatch"
+    },
+    {
+      "id": "new-link",
+      "title": "Nothing was stored for the refused requests",
+      "link": {
+        "run_id": "run_1",
+        "attempt_id": "att_4",
+        "evidence_id": "ev-0"
+      },
+      "status": 404,
+      "code": "not_found"
+    },
+    {
+      "id": "new-reversed",
+      "title": "The complete set in another order than the report has",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_4",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:cbed450f7258d0b6fd3f78c3635ea54a1f36f402e918076c7c66306199df29ea",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_4/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          }
+        ]
+      },
+      "status": 201
+    },
+    {
+      "id": "new-reversed-link",
+      "title": "A bound object gets a link",
+      "link": {
+        "run_id": "run_1",
+        "attempt_id": "att_4",
+        "evidence_id": "ev-0"
+      },
+      "status": 200,
+      "object": {
+        "store": "verification-evidence",
+        "key": "runs/run_1/att_4/0.png",
+        "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+        "size_bytes": "48213",
+        "media_type": "image/png"
+      }
+    },
+    {
+      "id": "none-extra",
+      "title": "A binding for a report without evidence",
+      "report_text": "no-evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_5",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:9a6c8703cd53367d34f13caa86dfcd7fd2f6c5327c4ae21f74b44e71655a0359",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_5/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          }
+        ]
+      },
+      "status": 422,
+      "code": "evidence_mismatch"
+    },
+    {
+      "id": "none",
+      "title": "A report without evidence and no bindings",
+      "report_text": "no-evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_5",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:9a6c8703cd53367d34f13caa86dfcd7fd2f6c5327c4ae21f74b44e71655a0359",
+        "bound_evidence": []
+      },
+      "status": 201
+    },
+    {
+      "id": "report-limit",
+      "title": "A report of exactly 1 MiB",
+      "report_text": "evidence",
+      "report_size": 1048576,
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_6",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:e121905fe84671020e8c3d4906abc4467b8b77e90b12b25cd3721a0623671f2e",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_6/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_6/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_6/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          }
+        ]
+      },
+      "status": 201
+    },
+    {
+      "id": "report-over-limit",
+      "title": "A report of one byte more, in an envelope that is far below its limit",
+      "report_text": "evidence",
+      "report_size": 1048577,
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_7",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:2c93c2f4551b9a8f43bf30adccda5bd9cd32466f4f518112ee0e795bcdb04205",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_7/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_7/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_7/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          }
+        ]
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "envelope-over-2-mib",
+      "title": "A report of exactly 1 MiB with 4003 pieces of evidence, all bound: more than 2 MiB in all",
+      "report_text": "evidence",
+      "repeat": {
+        "count": 4000,
+        "after": "\"evidence\":[",
+        "report": "{\"id\":\"x-{n}\",\"kind\":\"log\",\"object\":{\"store\":\"verification-evidence\",\"key\":\"runs/run_1/many/{n}.txt\",\"digest\":\"sha256:1137b15c7797aa84ec24e8dca5cb966dd016624374a09cb2ecaa9ac3229f5ccc\",\"size_bytes\":\"4\",\"media_type\":\"text/plain\"}},",
+        "bound_evidence": {
+          "evidence_id": "x-{n}",
+          "store": "verification-evidence",
+          "key": "runs/run_1/many/{n}.txt",
+          "digest": "sha256:1137b15c7797aa84ec24e8dca5cb966dd016624374a09cb2ecaa9ac3229f5ccc",
+          "size_bytes": "4",
+          "media_type": "text/plain"
+        }
+      },
+      "report_size": 1048576,
+      "min_body_size": 2097153,
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_8",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:2dfc911fab9eda565e2351017b857f2830ec56b3c531eb295a7739e5804b8e26",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_8/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_8/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_8/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          }
+        ]
+      },
+      "status": 201
+    },
+    {
+      "id": "envelope-over-2-mib-link",
+      "title": "A bound object gets a link",
+      "link": {
+        "run_id": "run_1",
+        "attempt_id": "att_8",
+        "evidence_id": "ev-2"
+      },
+      "status": 200,
+      "object": {
+        "store": "verification-evidence",
+        "key": "runs/run_1/att_8/2.txt",
+        "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+        "size_bytes": "912",
+        "media_type": "text/plain"
+      }
+    },
+    {
+      "id": "envelope-limit",
+      "title": "An envelope of exactly 4 MiB",
+      "report_text": "evidence",
+      "body_size": 4194304,
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_9",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:f71fd3b757f99ad5d2b9d5f3b5aeb1ece61f3d90ffc55b1117e6e7fa8b497d81",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_9/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_9/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_9/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          }
+        ]
+      },
+      "status": 201
+    },
+    {
+      "id": "envelope-over-limit",
+      "title": "An envelope of one byte more, with a small report",
+      "report_text": "evidence",
+      "body_size": 4194305,
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_10",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:725e220707b574737b4db27f2a8792c484f07f114327b45b5ef7227009d4e526",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_10/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_10/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_10/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          }
+        ]
+      },
+      "status": 413,
+      "code": "too_large"
+    },
+    {
+      "id": "envelope-over-limit-retry",
+      "title": "The limit is checked before the record of the attempt",
+      "report_text": "evidence",
+      "body_size": 4194305,
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_9",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:f71fd3b757f99ad5d2b9d5f3b5aeb1ece61f3d90ffc55b1117e6e7fa8b497d81",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_9/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_9/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_9/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          }
+        ]
+      },
+      "status": 413,
+      "code": "too_large"
+    },
+    {
+      "id": "both-over-limit",
+      "title": "The envelope is checked before the report",
+      "report_text": "evidence",
+      "report_size": 1048577,
+      "body_size": 4194305,
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_10",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:4c59eb2e0212e80e2315f3b8aa5946bd283c435c5b444606d954852a5f87d859",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_10/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_10/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_10/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          }
+        ]
+      },
+      "status": 413,
+      "code": "too_large"
+    },
+    {
+      "id": "envelope-over-limit-link",
+      "title": "Nothing was stored",
+      "link": {
+        "run_id": "run_1",
+        "attempt_id": "att_10",
+        "evidence_id": "ev-0"
+      },
+      "status": 404,
+      "code": "not_found"
+    },
+    {
+      "id": "edit",
+      "title": "The publisher edits the submission: revision 2",
+      "submission": {
+        "id": "sub_1",
+        "revision": 2,
+        "status": "pending",
+        "image": "ghcr.io/example-org/example-app:0.1.1@sha256:8f1af27db779f6172b30b474003f9e57efc1e8486d7b39e7dc063ddfe68bb398",
+        "manifest": "{\"id\":\"example-app\",\"version\":\"0.1.1\"}"
+      }
+    },
+    {
+      "id": "stale-mismatch",
+      "title": "The bindings are compared before the submission is looked up",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_11",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:8be36ab4fd289aef637ca275267e7c71801f3998422a326bea231f6f6f60d03b",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_11/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_11/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          }
+        ]
+      },
+      "status": 422,
+      "code": "evidence_mismatch"
+    },
+    {
+      "id": "stale",
+      "title": "A complete set for an older revision",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_11",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:8be36ab4fd289aef637ca275267e7c71801f3998422a326bea231f6f6f60d03b",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_11/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_11/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_11/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          }
+        ]
+      },
+      "status": 409,
+      "code": "stale_revision"
+    },
+    {
+      "id": "stale-link",
+      "title": "Neither the record nor its bindings were stored",
+      "link": {
+        "run_id": "run_1",
+        "attempt_id": "att_11",
+        "evidence_id": "ev-0"
+      },
+      "status": 404,
+      "code": "not_found"
+    },
+    {
+      "id": "retry-after-edit",
+      "title": "A retry of a stored result, also after the edit",
+      "report_text": "evidence",
+      "request": {
+        "submission_id": "sub_1",
+        "expected_revision": 1,
+        "run_id": "run_1",
+        "attempt_id": "att_3",
+        "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+        "report_digest": "sha256:068aa759992ac8eaef4c2f7e95dc82f3a67095e5b454443e349a147bb3a4b490",
+        "bound_evidence": [
+          {
+            "evidence_id": "ev-2",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/2.txt",
+            "digest": "sha256:96fae88b97d61d0a3bf8779903e40002b1f4f140e91eb147959ce3f59ae542be",
+            "size_bytes": "912",
+            "media_type": "text/plain"
+          },
+          {
+            "evidence_id": "ev-1",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/1.png",
+            "digest": "sha256:c1141b27cde2602d810c31a3457ed9f209e7814f2a41dfa1affb38be1616eb61",
+            "size_bytes": "51877",
+            "media_type": "image/png"
+          },
+          {
+            "evidence_id": "ev-0",
+            "store": "verification-evidence",
+            "key": "runs/run_1/att_3/0.png",
+            "digest": "sha256:11bf126ad452ebeddafa806723144b303fbb1753bbc71f93949194179ef34b29",
+            "size_bytes": "48213",
+            "media_type": "image/png"
+          }
+        ]
+      },
+      "status": 200
+    }
+  ]
+}

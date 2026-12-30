@@ -21,8 +21,8 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// IngestVerificationRequest hands in the report of one attempt. All fields are
-// required.
+// IngestVerificationRequest hands in the report of one attempt. All fields but
+// bound_evidence are required.
 type IngestVerificationRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Submission.id.
@@ -40,7 +40,10 @@ type IngestVerificationRequest struct {
 	// The report exactly as the verifier wrote it: ProtoJSON in UTF-8, at most 1 MiB
 	// (1048576 bytes). In JSON this is base64; the limit and the digest are of the
 	// decoded bytes. Never encode it again, or a retry is a conflict.
-	Report        []byte `protobuf:"bytes,7,opt,name=report,proto3" json:"report,omitempty"`
+	Report []byte `protobuf:"bytes,7,opt,name=report,proto3" json:"report,omitempty"`
+	// The evidence that the coordinator checked itself: all of the report's or none. See
+	// "Bound evidence".
+	BoundEvidence []*BoundVerificationEvidence `protobuf:"bytes,8,rep,name=bound_evidence,proto3" json:"bound_evidence,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -124,6 +127,106 @@ func (x *IngestVerificationRequest) GetReport() []byte {
 	return nil
 }
 
+func (x *IngestVerificationRequest) GetBoundEvidence() []*BoundVerificationEvidence {
+	if x != nil {
+		return x.BoundEvidence
+	}
+	return nil
+}
+
+// BoundVerificationEvidence is one immutable object that the coordinator found in
+// storage and measured itself, for one piece of evidence of the attempt. All fields are
+// required.
+type BoundVerificationEvidence struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// ID of the evidence in the report. Unique in the request.
+	EvidenceId string `protobuf:"bytes,1,opt,name=evidence_id,proto3" json:"evidence_id,omitempty"`
+	// Name of the store in Armory's configuration, never a URL, host or bucket address.
+	Store string `protobuf:"bytes,2,opt,name=store,proto3" json:"store,omitempty"`
+	// Key in that store.
+	Key string `protobuf:"bytes,3,opt,name=key,proto3" json:"key,omitempty"`
+	// "sha256:" and the lowercase hex SHA-256 of the content, as measured.
+	Digest string `protobuf:"bytes,4,opt,name=digest,proto3" json:"digest,omitempty"`
+	// As measured, at least 1. A JSON string.
+	SizeBytes uint64 `protobuf:"varint,5,opt,name=size_bytes,proto3" json:"size_bytes,omitempty"`
+	// As verified from the content, such as "image/png".
+	MediaType     string `protobuf:"bytes,6,opt,name=media_type,proto3" json:"media_type,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BoundVerificationEvidence) Reset() {
+	*x = BoundVerificationEvidence{}
+	mi := &file_workfort_armory_v1_verification_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BoundVerificationEvidence) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BoundVerificationEvidence) ProtoMessage() {}
+
+func (x *BoundVerificationEvidence) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_verification_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BoundVerificationEvidence.ProtoReflect.Descriptor instead.
+func (*BoundVerificationEvidence) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_verification_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *BoundVerificationEvidence) GetEvidenceId() string {
+	if x != nil {
+		return x.EvidenceId
+	}
+	return ""
+}
+
+func (x *BoundVerificationEvidence) GetStore() string {
+	if x != nil {
+		return x.Store
+	}
+	return ""
+}
+
+func (x *BoundVerificationEvidence) GetKey() string {
+	if x != nil {
+		return x.Key
+	}
+	return ""
+}
+
+func (x *BoundVerificationEvidence) GetDigest() string {
+	if x != nil {
+		return x.Digest
+	}
+	return ""
+}
+
+func (x *BoundVerificationEvidence) GetSizeBytes() uint64 {
+	if x != nil {
+		return x.SizeBytes
+	}
+	return 0
+}
+
+func (x *BoundVerificationEvidence) GetMediaType() string {
+	if x != nil {
+		return x.MediaType
+	}
+	return ""
+}
+
 // VerificationRecord is a result that Armory stored.
 type VerificationRecord struct {
 	state        protoimpl.MessageState `protogen:"open.v1"`
@@ -149,7 +252,7 @@ type VerificationRecord struct {
 
 func (x *VerificationRecord) Reset() {
 	*x = VerificationRecord{}
-	mi := &file_workfort_armory_v1_verification_proto_msgTypes[1]
+	mi := &file_workfort_armory_v1_verification_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -161,7 +264,7 @@ func (x *VerificationRecord) String() string {
 func (*VerificationRecord) ProtoMessage() {}
 
 func (x *VerificationRecord) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_verification_proto_msgTypes[1]
+	mi := &file_workfort_armory_v1_verification_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -174,7 +277,7 @@ func (x *VerificationRecord) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerificationRecord.ProtoReflect.Descriptor instead.
 func (*VerificationRecord) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_verification_proto_rawDescGZIP(), []int{1}
+	return file_workfort_armory_v1_verification_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *VerificationRecord) GetId() string {
@@ -257,7 +360,7 @@ type IngestVerificationResponse struct {
 
 func (x *IngestVerificationResponse) Reset() {
 	*x = IngestVerificationResponse{}
-	mi := &file_workfort_armory_v1_verification_proto_msgTypes[2]
+	mi := &file_workfort_armory_v1_verification_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -269,7 +372,7 @@ func (x *IngestVerificationResponse) String() string {
 func (*IngestVerificationResponse) ProtoMessage() {}
 
 func (x *IngestVerificationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_verification_proto_msgTypes[2]
+	mi := &file_workfort_armory_v1_verification_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -282,7 +385,7 @@ func (x *IngestVerificationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use IngestVerificationResponse.ProtoReflect.Descriptor instead.
 func (*IngestVerificationResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_verification_proto_rawDescGZIP(), []int{2}
+	return file_workfort_armory_v1_verification_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *IngestVerificationResponse) GetVerification() *VerificationRecord {
@@ -312,7 +415,7 @@ type ListVerificationsRequest struct {
 
 func (x *ListVerificationsRequest) Reset() {
 	*x = ListVerificationsRequest{}
-	mi := &file_workfort_armory_v1_verification_proto_msgTypes[3]
+	mi := &file_workfort_armory_v1_verification_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -324,7 +427,7 @@ func (x *ListVerificationsRequest) String() string {
 func (*ListVerificationsRequest) ProtoMessage() {}
 
 func (x *ListVerificationsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_verification_proto_msgTypes[3]
+	mi := &file_workfort_armory_v1_verification_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -337,7 +440,7 @@ func (x *ListVerificationsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListVerificationsRequest.ProtoReflect.Descriptor instead.
 func (*ListVerificationsRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_verification_proto_rawDescGZIP(), []int{3}
+	return file_workfort_armory_v1_verification_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ListVerificationsRequest) GetSubmissionId() string {
@@ -391,7 +494,7 @@ type ListVerificationsResponse struct {
 
 func (x *ListVerificationsResponse) Reset() {
 	*x = ListVerificationsResponse{}
-	mi := &file_workfort_armory_v1_verification_proto_msgTypes[4]
+	mi := &file_workfort_armory_v1_verification_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -403,7 +506,7 @@ func (x *ListVerificationsResponse) String() string {
 func (*ListVerificationsResponse) ProtoMessage() {}
 
 func (x *ListVerificationsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_verification_proto_msgTypes[4]
+	mi := &file_workfort_armory_v1_verification_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -416,7 +519,7 @@ func (x *ListVerificationsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListVerificationsResponse.ProtoReflect.Descriptor instead.
 func (*ListVerificationsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_verification_proto_rawDescGZIP(), []int{4}
+	return file_workfort_armory_v1_verification_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *ListVerificationsResponse) GetItems() []*VerificationRecord {
@@ -458,7 +561,7 @@ type GetVerificationRequest struct {
 
 func (x *GetVerificationRequest) Reset() {
 	*x = GetVerificationRequest{}
-	mi := &file_workfort_armory_v1_verification_proto_msgTypes[5]
+	mi := &file_workfort_armory_v1_verification_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -470,7 +573,7 @@ func (x *GetVerificationRequest) String() string {
 func (*GetVerificationRequest) ProtoMessage() {}
 
 func (x *GetVerificationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_verification_proto_msgTypes[5]
+	mi := &file_workfort_armory_v1_verification_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -483,7 +586,7 @@ func (x *GetVerificationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetVerificationRequest.ProtoReflect.Descriptor instead.
 func (*GetVerificationRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_verification_proto_rawDescGZIP(), []int{5}
+	return file_workfort_armory_v1_verification_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *GetVerificationRequest) GetVerificationId() string {
@@ -514,7 +617,7 @@ type GetVerificationResponse struct {
 
 func (x *GetVerificationResponse) Reset() {
 	*x = GetVerificationResponse{}
-	mi := &file_workfort_armory_v1_verification_proto_msgTypes[6]
+	mi := &file_workfort_armory_v1_verification_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -526,7 +629,7 @@ func (x *GetVerificationResponse) String() string {
 func (*GetVerificationResponse) ProtoMessage() {}
 
 func (x *GetVerificationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_verification_proto_msgTypes[6]
+	mi := &file_workfort_armory_v1_verification_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -539,7 +642,7 @@ func (x *GetVerificationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetVerificationResponse.ProtoReflect.Descriptor instead.
 func (*GetVerificationResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_verification_proto_rawDescGZIP(), []int{6}
+	return file_workfort_armory_v1_verification_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *GetVerificationResponse) GetVerification() *VerificationRecord {
@@ -570,7 +673,7 @@ type CreateEvidenceDownloadUrlRequest struct {
 
 func (x *CreateEvidenceDownloadUrlRequest) Reset() {
 	*x = CreateEvidenceDownloadUrlRequest{}
-	mi := &file_workfort_armory_v1_verification_proto_msgTypes[7]
+	mi := &file_workfort_armory_v1_verification_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -582,7 +685,7 @@ func (x *CreateEvidenceDownloadUrlRequest) String() string {
 func (*CreateEvidenceDownloadUrlRequest) ProtoMessage() {}
 
 func (x *CreateEvidenceDownloadUrlRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_verification_proto_msgTypes[7]
+	mi := &file_workfort_armory_v1_verification_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -595,7 +698,7 @@ func (x *CreateEvidenceDownloadUrlRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateEvidenceDownloadUrlRequest.ProtoReflect.Descriptor instead.
 func (*CreateEvidenceDownloadUrlRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_verification_proto_rawDescGZIP(), []int{7}
+	return file_workfort_armory_v1_verification_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *CreateEvidenceDownloadUrlRequest) GetVerificationId() string {
@@ -633,7 +736,7 @@ type EvidenceDownloadUrlResponse struct {
 
 func (x *EvidenceDownloadUrlResponse) Reset() {
 	*x = EvidenceDownloadUrlResponse{}
-	mi := &file_workfort_armory_v1_verification_proto_msgTypes[8]
+	mi := &file_workfort_armory_v1_verification_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -645,7 +748,7 @@ func (x *EvidenceDownloadUrlResponse) String() string {
 func (*EvidenceDownloadUrlResponse) ProtoMessage() {}
 
 func (x *EvidenceDownloadUrlResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_verification_proto_msgTypes[8]
+	mi := &file_workfort_armory_v1_verification_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -658,7 +761,7 @@ func (x *EvidenceDownloadUrlResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use EvidenceDownloadUrlResponse.ProtoReflect.Descriptor instead.
 func (*EvidenceDownloadUrlResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_verification_proto_rawDescGZIP(), []int{8}
+	return file_workfort_armory_v1_verification_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *EvidenceDownloadUrlResponse) GetUrl() string {
@@ -700,7 +803,7 @@ var File_workfort_armory_v1_verification_proto protoreflect.FileDescriptor
 
 const file_workfort_armory_v1_verification_proto_rawDesc = "" +
 	"\n" +
-	"%workfort/armory/v1/verification.proto\x12\x12workfort.armory.v1\"\x87\x02\n" +
+	"%workfort/armory/v1/verification.proto\x12\x12workfort.armory.v1\"\xde\x02\n" +
 	"\x19IngestVerificationRequest\x12$\n" +
 	"\rsubmission_id\x18\x01 \x01(\tR\rsubmission_id\x12,\n" +
 	"\x11expected_revision\x18\x02 \x01(\rR\x11expected_revision\x12\x16\n" +
@@ -710,7 +813,19 @@ const file_workfort_armory_v1_verification_proto_rawDesc = "" +
 	"attempt_id\x12 \n" +
 	"\vreport_type\x18\x05 \x01(\tR\vreport_type\x12$\n" +
 	"\rreport_digest\x18\x06 \x01(\tR\rreport_digest\x12\x16\n" +
-	"\x06report\x18\a \x01(\fR\x06report\"\xc6\x02\n" +
+	"\x06report\x18\a \x01(\fR\x06report\x12U\n" +
+	"\x0ebound_evidence\x18\b \x03(\v2-.workfort.armory.v1.BoundVerificationEvidenceR\x0ebound_evidence\"\xbd\x01\n" +
+	"\x19BoundVerificationEvidence\x12 \n" +
+	"\vevidence_id\x18\x01 \x01(\tR\vevidence_id\x12\x14\n" +
+	"\x05store\x18\x02 \x01(\tR\x05store\x12\x10\n" +
+	"\x03key\x18\x03 \x01(\tR\x03key\x12\x16\n" +
+	"\x06digest\x18\x04 \x01(\tR\x06digest\x12\x1e\n" +
+	"\n" +
+	"size_bytes\x18\x05 \x01(\x04R\n" +
+	"size_bytes\x12\x1e\n" +
+	"\n" +
+	"media_type\x18\x06 \x01(\tR\n" +
+	"media_type\"\xc6\x02\n" +
 	"\x12VerificationRecord\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12$\n" +
 	"\rsubmission_id\x18\x02 \x01(\tR\rsubmission_id\x12\x1a\n" +
@@ -778,27 +893,29 @@ func file_workfort_armory_v1_verification_proto_rawDescGZIP() []byte {
 	return file_workfort_armory_v1_verification_proto_rawDescData
 }
 
-var file_workfort_armory_v1_verification_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
+var file_workfort_armory_v1_verification_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_workfort_armory_v1_verification_proto_goTypes = []any{
 	(*IngestVerificationRequest)(nil),        // 0: workfort.armory.v1.IngestVerificationRequest
-	(*VerificationRecord)(nil),               // 1: workfort.armory.v1.VerificationRecord
-	(*IngestVerificationResponse)(nil),       // 2: workfort.armory.v1.IngestVerificationResponse
-	(*ListVerificationsRequest)(nil),         // 3: workfort.armory.v1.ListVerificationsRequest
-	(*ListVerificationsResponse)(nil),        // 4: workfort.armory.v1.ListVerificationsResponse
-	(*GetVerificationRequest)(nil),           // 5: workfort.armory.v1.GetVerificationRequest
-	(*GetVerificationResponse)(nil),          // 6: workfort.armory.v1.GetVerificationResponse
-	(*CreateEvidenceDownloadUrlRequest)(nil), // 7: workfort.armory.v1.CreateEvidenceDownloadUrlRequest
-	(*EvidenceDownloadUrlResponse)(nil),      // 8: workfort.armory.v1.EvidenceDownloadUrlResponse
+	(*BoundVerificationEvidence)(nil),        // 1: workfort.armory.v1.BoundVerificationEvidence
+	(*VerificationRecord)(nil),               // 2: workfort.armory.v1.VerificationRecord
+	(*IngestVerificationResponse)(nil),       // 3: workfort.armory.v1.IngestVerificationResponse
+	(*ListVerificationsRequest)(nil),         // 4: workfort.armory.v1.ListVerificationsRequest
+	(*ListVerificationsResponse)(nil),        // 5: workfort.armory.v1.ListVerificationsResponse
+	(*GetVerificationRequest)(nil),           // 6: workfort.armory.v1.GetVerificationRequest
+	(*GetVerificationResponse)(nil),          // 7: workfort.armory.v1.GetVerificationResponse
+	(*CreateEvidenceDownloadUrlRequest)(nil), // 8: workfort.armory.v1.CreateEvidenceDownloadUrlRequest
+	(*EvidenceDownloadUrlResponse)(nil),      // 9: workfort.armory.v1.EvidenceDownloadUrlResponse
 }
 var file_workfort_armory_v1_verification_proto_depIdxs = []int32{
-	1, // 0: workfort.armory.v1.IngestVerificationResponse.verification:type_name -> workfort.armory.v1.VerificationRecord
-	1, // 1: workfort.armory.v1.ListVerificationsResponse.items:type_name -> workfort.armory.v1.VerificationRecord
-	1, // 2: workfort.armory.v1.GetVerificationResponse.verification:type_name -> workfort.armory.v1.VerificationRecord
-	3, // [3:3] is the sub-list for method output_type
-	3, // [3:3] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	1, // 0: workfort.armory.v1.IngestVerificationRequest.bound_evidence:type_name -> workfort.armory.v1.BoundVerificationEvidence
+	2, // 1: workfort.armory.v1.IngestVerificationResponse.verification:type_name -> workfort.armory.v1.VerificationRecord
+	2, // 2: workfort.armory.v1.ListVerificationsResponse.items:type_name -> workfort.armory.v1.VerificationRecord
+	2, // 3: workfort.armory.v1.GetVerificationResponse.verification:type_name -> workfort.armory.v1.VerificationRecord
+	4, // [4:4] is the sub-list for method output_type
+	4, // [4:4] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_workfort_armory_v1_verification_proto_init() }
@@ -806,15 +923,15 @@ func file_workfort_armory_v1_verification_proto_init() {
 	if File_workfort_armory_v1_verification_proto != nil {
 		return
 	}
-	file_workfort_armory_v1_verification_proto_msgTypes[3].OneofWrappers = []any{}
-	file_workfort_armory_v1_verification_proto_msgTypes[6].OneofWrappers = []any{}
+	file_workfort_armory_v1_verification_proto_msgTypes[4].OneofWrappers = []any{}
+	file_workfort_armory_v1_verification_proto_msgTypes[7].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_armory_v1_verification_proto_rawDesc), len(file_workfort_armory_v1_verification_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   9,
+			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -730,6 +730,34 @@ cases in [`scope_microfrontend_verification.json`](../contract-tests/scope_micro
   The service that has the report issues short-lived signed links after an access check.
 - **No authority.** A pass doesn't approve a submission or change what Scope trusts.
 
+### Bound evidence
+
+A report only claims where its evidence is. `IngestVerificationRequest.bound_evidence` is
+what Flow checked itself, and Armory signs evidence links only with it. The rules are in
+[`verification.proto`](../proto/workfort/armory/v1/verification.proto), with cases in
+[`armory_verification_bound_evidence_v1.json`](../contract-tests/armory_verification_bound_evidence_v1.json):
+
+- **Flow measures.** It reads each immutable object at the storage location agreed for the
+  exact attempt and works out `digest`, `size_bytes` and `media_type` from the object, never
+  from the report or from code of the app. It hands on the report's bytes as Scope wrote
+  them.
+- **All or nothing.** Absent or empty means unbound: the result is stored, and its evidence
+  links are `409` (`evidence_unavailable`). Otherwise there is exactly one entry for each
+  piece of evidence in the report, matched by `evidence_id`, with all five other fields
+  equal. A duplicate, an extra, a missing or a different entry is `422`
+  (`evidence_mismatch`), and nothing is stored. If Flow can't confirm every object, it
+  sends none.
+- **Retries.** For the same `(run_id, attempt_id)`, entries are compared by `evidence_id` in
+  any order. The same ones give the same record with `200`. Any change is `409`
+  (`conflicting_retry`), also bindings for a record that has none: they are never added
+  later.
+- **Two size limits.** The decoded report still has at most 1 MiB (`422`). The whole HTTP
+  body has its own limit of 4 MiB (`413`, `too_large`), because a report of 1 MiB in base64
+  with its bindings can be more than 2 MiB.
+- **Receiver first.** An Armory that doesn't know the field refuses the request. So Armory is
+  updated before Flow sends it, and a caller never repeats a request without its
+  `bound_evidence` to get it accepted.
+
 ### Reading verification results
 
 Armory shows stored results to the owner of a submission and to admins, and a few facts to
@@ -751,8 +779,8 @@ everyone. The rules are in
   storage. Armory first checks the stored report's digest, and a damaged report gives no
   link. It signs only if the trusted coordinator bound exactly this object (store, key,
   digest, size and media type) to the same attempt and evidence ID, so a key in a report
-  isn't enough; otherwise it is `409` (`evidence_unavailable`). How the bindings get to
-  Armory isn't defined yet, and until then every evidence link is that `409`. Links are
+  isn't enough; otherwise it is `409` (`evidence_unavailable`). The bindings come with the
+  report, see [Bound evidence](#bound-evidence). Links are
   neither stored nor logged. Someone who loses access gets no new link, but an old one
   works until it expires.
 - **Comparisons.** A candidate result is compared only with a stable one of the same
