@@ -209,6 +209,7 @@ export * from "./gen/workfort/scope/v1/sudo_approval_pb.js";
 export * from "./gen/workfort/scope/v1/remote_approval_pb.js";
 export * from "./gen/workfort/scope/v1/remote_job_pb.js";
 export * from "./gen/workfort/scope/v1/microfrontend_verification_pb.js";
+export * from "./gen/workfort/scope/v1/browser_bridge_pb.js";
 export * from "./gen/workfort/armory/v1/catalog_pb.js";
 export * from "./gen/workfort/armory/v1/api_pb.js";
 export * from "./gen/workfort/armory/v1/verification_pb.js";
