@@ -36,9 +36,13 @@ type TeamRecord struct {
 	RolesLocked bool `protobuf:"varint,6,opt,name=roles_locked,json=rolesLocked,proto3" json:"roles_locked,omitempty"`
 	// "enabled" or "disabled". Disabled gives the team's agents no memory at any
 	// level.
-	Memory        string                 `protobuf:"bytes,7,opt,name=memory,proto3" json:"memory,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=created_at,json=CreatedAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=updated_at,json=UpdatedAt,proto3" json:"updated_at,omitempty"`
+	Memory    string                 `protobuf:"bytes,7,opt,name=memory,proto3" json:"memory,omitempty"`
+	CreatedAt *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=created_at,json=CreatedAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=updated_at,json=UpdatedAt,proto3" json:"updated_at,omitempty"`
+	// "full" or "none": whether the team's agents get organization memory. Hive
+	// always sends it. Missing means an older Hive that doesn't restrict: never
+	// read it as "none". See "Organization memory" at the top.
+	OrgMemory     string `protobuf:"bytes,10,opt,name=org_memory,json=orgMemory,proto3" json:"org_memory,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -136,6 +140,13 @@ func (x *TeamRecord) GetUpdatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *TeamRecord) GetOrgMemory() string {
+	if x != nil {
+		return x.OrgMemory
+	}
+	return ""
+}
+
 // ListTeamsResponse is the wrapper that GET /v1/teams moves to.
 type ListTeamsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -193,8 +204,11 @@ type CreateTeamRequest struct {
 	DisplayName string `protobuf:"bytes,3,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
 	// See TeamRecord.sharkfin_handle.
 	SharkfinHandle string `protobuf:"bytes,4,opt,name=sharkfin_handle,json=sharkfinHandle,proto3" json:"sharkfin_handle,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// "full" or "none"; omitted means "full". Any other value is refused. Read the
+	// team back before relying on "none": see "Organization memory" at the top.
+	OrgMemory     *string `protobuf:"bytes,5,opt,name=org_memory,json=orgMemory,proto3,oneof" json:"org_memory,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CreateTeamRequest) Reset() {
@@ -255,8 +269,15 @@ func (x *CreateTeamRequest) GetSharkfinHandle() string {
 	return ""
 }
 
+func (x *CreateTeamRequest) GetOrgMemory() string {
+	if x != nil && x.OrgMemory != nil {
+		return *x.OrgMemory
+	}
+	return ""
+}
+
 // UpdateTeamRequest is the body of PUT /v1/teams/{id}. Missing optional fields
-// stay as they are.
+// stay as they are, and so do the settings that only PatchTeamRequest has.
 type UpdateTeamRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required.
@@ -330,7 +351,11 @@ type PatchTeamRequest struct {
 	// Changing it needs role:lock for the team as well.
 	RolesLocked *bool `protobuf:"varint,4,opt,name=roles_locked,json=rolesLocked,proto3,oneof" json:"roles_locked,omitempty"`
 	// See TeamRecord.memory.
-	Memory        *string `protobuf:"bytes,5,opt,name=memory,proto3,oneof" json:"memory,omitempty"`
+	Memory *string `protobuf:"bytes,5,opt,name=memory,proto3,oneof" json:"memory,omitempty"`
+	// "full" or "none"; omitted keeps the value. Any other value is refused. From
+	// "none" to "full" needs team:manage for all teams, not only for this one: see
+	// "Organization memory" at the top.
+	OrgMemory     *string `protobuf:"bytes,6,opt,name=org_memory,json=orgMemory,proto3,oneof" json:"org_memory,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -396,6 +421,13 @@ func (x *PatchTeamRequest) GetRolesLocked() bool {
 func (x *PatchTeamRequest) GetMemory() string {
 	if x != nil && x.Memory != nil {
 		return *x.Memory
+	}
+	return ""
+}
+
+func (x *PatchTeamRequest) GetOrgMemory() string {
+	if x != nil && x.OrgMemory != nil {
+		return *x.OrgMemory
 	}
 	return ""
 }
@@ -605,7 +637,7 @@ var File_workfort_hive_v1_team_api_proto protoreflect.FileDescriptor
 
 const file_workfort_hive_v1_team_api_proto_rawDesc = "" +
 	"\n" +
-	"\x1fworkfort/hive/v1/team_api.proto\x12\x10workfort.hive.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc1\x02\n" +
+	"\x1fworkfort/hive/v1/team_api.proto\x12\x10workfort.hive.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe0\x02\n" +
 	"\n" +
 	"TeamRecord\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02ID\x12\x12\n" +
@@ -618,31 +650,40 @@ const file_workfort_hive_v1_team_api_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\tCreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tUpdatedAt\"G\n" +
+	"updated_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tUpdatedAt\x12\x1d\n" +
+	"\n" +
+	"org_memory\x18\n" +
+	" \x01(\tR\torgMemory\"G\n" +
 	"\x11ListTeamsResponse\x122\n" +
-	"\x05teams\x18\x01 \x03(\v2\x1c.workfort.hive.v1.TeamRecordR\x05teams\"\x87\x01\n" +
+	"\x05teams\x18\x01 \x03(\v2\x1c.workfort.hive.v1.TeamRecordR\x05teams\"\xba\x01\n" +
 	"\x11CreateTeamRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
 	"\x04slug\x18\x02 \x01(\tR\x04slug\x12!\n" +
 	"\fdisplay_name\x18\x03 \x01(\tR\vdisplayName\x12'\n" +
-	"\x0fsharkfin_handle\x18\x04 \x01(\tR\x0esharkfinHandle\"\xa2\x01\n" +
+	"\x0fsharkfin_handle\x18\x04 \x01(\tR\x0esharkfinHandle\x12\"\n" +
+	"\n" +
+	"org_memory\x18\x05 \x01(\tH\x00R\torgMemory\x88\x01\x01B\r\n" +
+	"\v_org_memory\"\xa2\x01\n" +
 	"\x11UpdateTeamRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12&\n" +
 	"\fdisplay_name\x18\x02 \x01(\tH\x00R\vdisplayName\x88\x01\x01\x12,\n" +
 	"\x0fsharkfin_handle\x18\x03 \x01(\tH\x01R\x0esharkfinHandle\x88\x01\x01B\x0f\n" +
 	"\r_display_nameB\x12\n" +
-	"\x10_sharkfin_handle\"\x90\x02\n" +
+	"\x10_sharkfin_handle\"\xc3\x02\n" +
 	"\x10PatchTeamRequest\x12\x17\n" +
 	"\x04name\x18\x01 \x01(\tH\x00R\x04name\x88\x01\x01\x12&\n" +
 	"\fdisplay_name\x18\x02 \x01(\tH\x01R\vdisplayName\x88\x01\x01\x12,\n" +
 	"\x0fsharkfin_handle\x18\x03 \x01(\tH\x02R\x0esharkfinHandle\x88\x01\x01\x12&\n" +
 	"\froles_locked\x18\x04 \x01(\bH\x03R\vrolesLocked\x88\x01\x01\x12\x1b\n" +
-	"\x06memory\x18\x05 \x01(\tH\x04R\x06memory\x88\x01\x01B\a\n" +
+	"\x06memory\x18\x05 \x01(\tH\x04R\x06memory\x88\x01\x01\x12\"\n" +
+	"\n" +
+	"org_memory\x18\x06 \x01(\tH\x05R\torgMemory\x88\x01\x01B\a\n" +
 	"\x05_nameB\x0f\n" +
 	"\r_display_nameB\x12\n" +
 	"\x10_sharkfin_handleB\x0f\n" +
 	"\r_roles_lockedB\t\n" +
-	"\a_memory\"\x9e\x01\n" +
+	"\a_memoryB\r\n" +
+	"\v_org_memory\"\x9e\x01\n" +
 	"\n" +
 	"TeamMember\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x1c\n" +
@@ -699,6 +740,7 @@ func file_workfort_hive_v1_team_api_proto_init() {
 	if File_workfort_hive_v1_team_api_proto != nil {
 		return
 	}
+	file_workfort_hive_v1_team_api_proto_msgTypes[2].OneofWrappers = []any{}
 	file_workfort_hive_v1_team_api_proto_msgTypes[3].OneofWrappers = []any{}
 	file_workfort_hive_v1_team_api_proto_msgTypes[4].OneofWrappers = []any{}
 	type x struct{}

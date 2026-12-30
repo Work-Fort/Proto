@@ -53,6 +53,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
 // The bare arrays become ListDocumentsResponse (docs/service-calls.md, "Bare
 // arrays"). Most answers use PascalCase keys ("RoleID"), carried as json_name.
 // Requests and the entries of SearchDocumentsResponse use snake_case.
+//
+// Agents of a team with org_memory "none" can't read organization memory on any of
+// these routes: see "Organization memory" in team_api.proto.
 
 // DocumentRecord is a role document or a memory document.
 message DocumentRecord {

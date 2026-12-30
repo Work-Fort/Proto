@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/hive/v1/team_api.proto.
  */
 export const file_workfort_hive_v1_team_api: GenFile = /*@__PURE__*/
-  fileDesc("Ch93b3JrZm9ydC9oaXZlL3YxL3RlYW1fYXBpLnByb3RvEhB3b3JrZm9ydC5oaXZlLnYxIqwCCgpUZWFtUmVjb3JkEg4KAmlkGAEgASgJUgJJRBISCgRuYW1lGAIgASgJUgROYW1lEhIKBHNsdWcYAyABKAlSBFNsdWcSIQoMZGlzcGxheV9uYW1lGAQgASgJUgtEaXNwbGF5TmFtZRInCg9zaGFya2Zpbl9oYW5kbGUYBSABKAlSDlNoYXJrZmluSGFuZGxlEhQKDHJvbGVzX2xvY2tlZBgGIAEoCBIOCgZtZW1vcnkYByABKAkSOQoKY3JlYXRlZF9hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCUNyZWF0ZWRBdBI5Cgp1cGRhdGVkX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIJVXBkYXRlZEF0IkAKEUxpc3RUZWFtc1Jlc3BvbnNlEisKBXRlYW1zGAEgAygLMhwud29ya2ZvcnQuaGl2ZS52MS5UZWFtUmVjb3JkIl4KEUNyZWF0ZVRlYW1SZXF1ZXN0EgwKBG5hbWUYASABKAkSDAoEc2x1ZxgCIAEoCRIUCgxkaXNwbGF5X25hbWUYAyABKAkSFwoPc2hhcmtmaW5faGFuZGxlGAQgASgJIn8KEVVwZGF0ZVRlYW1SZXF1ZXN0EgwKBG5hbWUYASABKAkSGQoMZGlzcGxheV9uYW1lGAIgASgJSACIAQESHAoPc2hhcmtmaW5faGFuZGxlGAMgASgJSAGIAQFCDwoNX2Rpc3BsYXlfbmFtZUISChBfc2hhcmtmaW5faGFuZGxlItgBChBQYXRjaFRlYW1SZXF1ZXN0EhEKBG5hbWUYASABKAlIAIgBARIZCgxkaXNwbGF5X25hbWUYAiABKAlIAYgBARIcCg9zaGFya2Zpbl9oYW5kbGUYAyABKAlIAogBARIZCgxyb2xlc19sb2NrZWQYBCABKAhIA4gBARITCgZtZW1vcnkYBSABKAlIBIgBAUIHCgVfbmFtZUIPCg1fZGlzcGxheV9uYW1lQhIKEF9zaGFya2Zpbl9oYW5kbGVCDwoNX3JvbGVzX2xvY2tlZEIJCgdfbWVtb3J5ImoKClRlYW1NZW1iZXISDAoEa2luZBgBIAEoCRIRCglwcmluY2lwYWwYAiABKAkSEAoIdXNlcm5hbWUYAyABKAkSFwoPY2FuX2hvbGRfaGFuZGxlGAQgASgIEhAKCGV4cGxpY2l0GAUgASgIIkgKF0xpc3RUZWFtTWVtYmVyc1Jlc3BvbnNlEi0KB21lbWJlcnMYASADKAsyHC53b3JrZm9ydC5oaXZlLnYxLlRlYW1NZW1iZXIiYgoUUHV0VGVhbU1lbWJlclJlcXVlc3QSDAoEa2luZBgBIAEoCRIRCglwcmluY2lwYWwYAiABKAkSEAoIdXNlcm5hbWUYAyABKAkSFwoPY2FuX2hvbGRfaGFuZGxlGAQgASgIQjtaOWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9oaXZlL3YxO2hpdmV2MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("Ch93b3JrZm9ydC9oaXZlL3YxL3RlYW1fYXBpLnByb3RvEhB3b3JrZm9ydC5oaXZlLnYxIsACCgpUZWFtUmVjb3JkEg4KAmlkGAEgASgJUgJJRBISCgRuYW1lGAIgASgJUgROYW1lEhIKBHNsdWcYAyABKAlSBFNsdWcSIQoMZGlzcGxheV9uYW1lGAQgASgJUgtEaXNwbGF5TmFtZRInCg9zaGFya2Zpbl9oYW5kbGUYBSABKAlSDlNoYXJrZmluSGFuZGxlEhQKDHJvbGVzX2xvY2tlZBgGIAEoCBIOCgZtZW1vcnkYByABKAkSOQoKY3JlYXRlZF9hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCUNyZWF0ZWRBdBI5Cgp1cGRhdGVkX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIJVXBkYXRlZEF0EhIKCm9yZ19tZW1vcnkYCiABKAkiQAoRTGlzdFRlYW1zUmVzcG9uc2USKwoFdGVhbXMYASADKAsyHC53b3JrZm9ydC5oaXZlLnYxLlRlYW1SZWNvcmQihgEKEUNyZWF0ZVRlYW1SZXF1ZXN0EgwKBG5hbWUYASABKAkSDAoEc2x1ZxgCIAEoCRIUCgxkaXNwbGF5X25hbWUYAyABKAkSFwoPc2hhcmtmaW5faGFuZGxlGAQgASgJEhcKCm9yZ19tZW1vcnkYBSABKAlIAIgBAUINCgtfb3JnX21lbW9yeSJ/ChFVcGRhdGVUZWFtUmVxdWVzdBIMCgRuYW1lGAEgASgJEhkKDGRpc3BsYXlfbmFtZRgCIAEoCUgAiAEBEhwKD3NoYXJrZmluX2hhbmRsZRgDIAEoCUgBiAEBQg8KDV9kaXNwbGF5X25hbWVCEgoQX3NoYXJrZmluX2hhbmRsZSKAAgoQUGF0Y2hUZWFtUmVxdWVzdBIRCgRuYW1lGAEgASgJSACIAQESGQoMZGlzcGxheV9uYW1lGAIgASgJSAGIAQESHAoPc2hhcmtmaW5faGFuZGxlGAMgASgJSAKIAQESGQoMcm9sZXNfbG9ja2VkGAQgASgISAOIAQESEwoGbWVtb3J5GAUgASgJSASIAQESFwoKb3JnX21lbW9yeRgGIAEoCUgFiAEBQgcKBV9uYW1lQg8KDV9kaXNwbGF5X25hbWVCEgoQX3NoYXJrZmluX2hhbmRsZUIPCg1fcm9sZXNfbG9ja2VkQgkKB19tZW1vcnlCDQoLX29yZ19tZW1vcnkiagoKVGVhbU1lbWJlchIMCgRraW5kGAEgASgJEhEKCXByaW5jaXBhbBgCIAEoCRIQCgh1c2VybmFtZRgDIAEoCRIXCg9jYW5faG9sZF9oYW5kbGUYBCABKAgSEAoIZXhwbGljaXQYBSABKAgiSAoXTGlzdFRlYW1NZW1iZXJzUmVzcG9uc2USLQoHbWVtYmVycxgBIAMoCzIcLndvcmtmb3J0LmhpdmUudjEuVGVhbU1lbWJlciJiChRQdXRUZWFtTWVtYmVyUmVxdWVzdBIMCgRraW5kGAEgASgJEhEKCXByaW5jaXBhbBgCIAEoCRIQCgh1c2VybmFtZRgDIAEoCRIXCg9jYW5faG9sZF9oYW5kbGUYBCABKAhCO1o5Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2hpdmUvdjE7aGl2ZXYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * TeamRecord is a team.
@@ -73,6 +73,15 @@ export type TeamRecord = Message<"workfort.hive.v1.TeamRecord"> & {
    * @generated from field: google.protobuf.Timestamp updated_at = 9 [json_name = "UpdatedAt"];
    */
   updatedAt?: Timestamp | undefined;
+
+  /**
+   * "full" or "none": whether the team's agents get organization memory. Hive
+   * always sends it. Missing means an older Hive that doesn't restrict: never
+   * read it as "none". See "Organization memory" at the top.
+   *
+   * @generated from field: string org_memory = 10;
+   */
+  orgMemory: string;
 };
 
 /**
@@ -135,6 +144,14 @@ export type CreateTeamRequest = Message<"workfort.hive.v1.CreateTeamRequest"> & 
    * @generated from field: string sharkfin_handle = 4;
    */
   sharkfinHandle: string;
+
+  /**
+   * "full" or "none"; omitted means "full". Any other value is refused. Read the
+   * team back before relying on "none": see "Organization memory" at the top.
+   *
+   * @generated from field: optional string org_memory = 5;
+   */
+  orgMemory?: string | undefined;
 };
 
 /**
@@ -146,7 +163,7 @@ export const CreateTeamRequestSchema: GenMessage<CreateTeamRequest> = /*@__PURE_
 
 /**
  * UpdateTeamRequest is the body of PUT /v1/teams/{id}. Missing optional fields
- * stay as they are.
+ * stay as they are, and so do the settings that only PatchTeamRequest has.
  *
  * @generated from message workfort.hive.v1.UpdateTeamRequest
  */
@@ -215,6 +232,15 @@ export type PatchTeamRequest = Message<"workfort.hive.v1.PatchTeamRequest"> & {
    * @generated from field: optional string memory = 5;
    */
   memory?: string | undefined;
+
+  /**
+   * "full" or "none"; omitted keeps the value. Any other value is refused. From
+   * "none" to "full" needs team:manage for all teams, not only for this one: see
+   * "Organization memory" at the top.
+   *
+   * @generated from field: optional string org_memory = 6;
+   */
+  orgMemory?: string | undefined;
 };
 
 /**

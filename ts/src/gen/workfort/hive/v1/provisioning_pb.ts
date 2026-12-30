@@ -26,6 +26,14 @@ export const file_workfort_hive_v1_provisioning: GenFile = /*@__PURE__*/
  * credential_ref: never put them in a prompt or a chat message. The same goes for
  * handoff_context_ref.
  *
+ * When the agent's primary team has org_memory "none" (team_api.proto,
+ * "Organization memory"), Hive leaves organization memory out before it lists or
+ * selects documents. The answer is then the same as if the organization had no
+ * memory at all: org_memory is empty, reference_counts.org is 0, and
+ * memory_tokens, scaffold_dropped and the choice of the other documents don't
+ * depend on it. The other levels and their counts stay as they are. An explicit
+ * grant to read organization memory changes none of this.
+ *
  * @generated from message workfort.hive.v1.ProvisioningResponse
  */
 export type ProvisioningResponse = Message<"workfort.hive.v1.ProvisioningResponse"> & {
@@ -55,7 +63,7 @@ export type ProvisioningResponse = Message<"workfort.hive.v1.ProvisioningRespons
 
   /**
    * Memory levels, most recently updated first; runners show them in this
-   * order.
+   * order. org_memory is empty when the agent's primary team has org_memory "none".
    *
    * @generated from field: repeated workfort.hive.v1.ProvisionedDocument org_memory = 5;
    */
@@ -493,6 +501,9 @@ export const DocumentSourceSchema: GenMessage<DocumentSource> = /*@__PURE__*/
  */
 export type ProvisionedReferenceCounts = Message<"workfort.hive.v1.ProvisionedReferenceCounts"> & {
   /**
+   * Always 0 when the agent's primary team has org_memory "none"; the other
+   * counts are not affected.
+   *
    * @generated from field: int32 org = 1;
    */
   org: number;

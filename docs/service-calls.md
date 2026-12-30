@@ -283,6 +283,28 @@ Some hand-written readers would misread the generated form without an error:
   neither active nor disabled: the Go and TypeScript wire helpers read an unknown
   name as unspecified and keep an unknown number. The rules are in
   [`agent_api.proto`](../proto/workfort/hive/v1/agent_api.proto), "Agent access".
+- **Teams without organization memory.** `org_memory` of a team is `full`, the default, or
+  `none`: then agents with this primary team get no organization memory.
+  - **Read it back.** Hive adopts the field first. An older Hive may ignore it, answer with
+    success and create a `full` team. So before a caller provisions a tester, it reads
+    `GET /v1/teams/{id}` and goes on only if `org_memory` is exactly `none`. Missing never
+    means `none`. It creates the team with `none`, never `full` first.
+  - **Widening.** `team:manage` for one team may restrict it, but `none` to `full` needs
+    `team:manage` for all teams, and so does every way to create a team. Otherwise `403`,
+    and nothing changes. Any other value is a `422`. Hive must refuse unknown fields: the wire
+    helpers ignore them, and a misspelled `org_memory` would create a `full` team.
+  - **Reading.** Only an explicit grant of `memory:read`, `agent:read` or `agent:manage` for all
+    teams lets such an agent read organization memory. The default for registered agents and the
+    scope of an API key are no grants, and other team memberships change nothing. This holds for
+    lists, single documents, attachments, revisions, search, counts and reviews, over REST and
+    MCP.
+  - **Provisioning.** Hive leaves organization memory out before it lists or selects documents,
+    also for an agent with a grant, so token numbers, dropped IDs and
+    `reference_counts.org` show nothing. The counts of the other levels stay.
+  - `memory` `disabled` still turns off all levels. Teams with `full` work as before.
+  - The rules are in [`team_api.proto`](../proto/workfort/hive/v1/team_api.proto),
+    "Organization memory", with cases in
+    [`hive_team_org_memory.json`](../contract-tests/hive_team_org_memory.json).
 - **Runtime environment and default keepers.** Hive moves `--runtime-env`,
   `--default-keeper` and `--default-login-keeper` into its database and imports each
   setting once. Afterwards the flags do nothing, so an operator changes the values
