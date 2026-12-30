@@ -936,7 +936,16 @@ For workers and jobs on Nexus:
   `settings:write` only chooses among approved servers, else `422` (`untrusted_origin`). Flow
   checks before every use, also for a credential it falls back to and for replays, and sends
   nothing if one of the credentials isn't approved. The first approvals come once from the
-  operator's configuration; no flag adds one later.
+  operator's configuration, with the credentials really in use, also the service token for
+  workers or jobs; no flag adds one later. An approval is for the slot of a credential, so a
+  key rotated in the same slot keeps it; another slot or purpose needs its own.
+- **Revoking works at once.** `policy:super_admin` can remove an approval also while runs, jobs
+  or configs use the server; that is never `in_use`. They stay pinned to it and are blocked:
+  Flow sends nothing more for them, not even a cancellation, never moves them to another
+  server or credential, and never counts them as done. That holds over a restart, until the
+  approval is added again. `blocked` in the answer has each such server and purpose, also the
+  servers whose missed webhook events are unavailable. To end all contact, remove all
+  approvals of the server together.
 - **No secrets or host paths.** Neither the settings, the answers, the audit events nor
   `apply_error` have secrets, tokens or paths on the host, and a `422` never repeats the
   refused value. Webhook secrets, the jobs token and TLS files stay in the operator's files
@@ -954,8 +963,8 @@ For workers and jobs on Nexus:
   the bare parent doesn't count. A record without owners allows nobody.
 - **Pinned runs and references.** Runs and Nexus jobs stay with the node URL and the webhook
   subscription they started with, also while Flow reconciles. Flow refuses (`422`, `in_use`)
-  to remove a URL, a scope, a subscription or an approval that an active run or the config of
-  an instance still refers to, even if another URL remains. That check is serialized with new
+  to remove a URL, a scope or a subscription from the settings that an active run or the config
+  of an instance still refers to, even if another URL remains. That check is serialized with new
   runs, jobs and configs, so neither can overtake the other.
 - **Local workers.** `--worker-runtime=local` needs none of these settings, and changing them
   never switches the runtime or touches local workers.

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Contract vectors for Flow's runtime settings; the rules are in proto/workfort/flow/v1/runtime_settings.proto and nexus_origins.proto. All names and values are synthetic. `modes`: `value` as auto_switch of RuntimeSettings; `number` is what a reader with the wire helpers gets, `written` what it writes again (null: left out), and `patch_ok` whether Flow takes the value in a PATCH. `snapshots`: `body` is a GetRuntimeSettingsResponse and `state` what a client shows: `none`, `applied` or `pending`. `sequences` run in order on one empty database. `start` is a start of Flow with the old `flags`; `ok` false: it stops. `reload` is a try of Flow to apply the saved settings. `reload_error`: applying fails in this step, with that summary; otherwise it succeeds. `wake`: Flow accepts the wake `id` for `agent`. `ack`: its agent acknowledges it. `expire`: its time is over. `hold` and `release`: a hold on `agent` begins and ends. `connect`: `agent` opens its wake stream. `late`: the PATCH has stored its change but not applied it yet, and `answer` is that of a GET at that time; `apply` is its try for `revision`, which comes only now. `answer` is the body of the PATCH, or of a GET after the step; a refused PATCH has none and changes nothing. `code` is Problem.code. `audit` is what the step records; without it nothing is recorded. `running` is the number of loops of each kind after the step, and `started` the agents that Flow started so far, once per start. updated_at is 08:00 for the seed and 09:00 for changes. `access`: `rules` are the policy rules that match the caller. `grants`: the answer when a caller with these global capabilities changes the policy from `before` to `after`. `urls`: `value` as each of the settings with a Nexus URL; `stored` is what Flow stores, null: refused (422). `patches`: `body`, with the right expected_revision added, on settings that are all empty. A Nexus setting that isn't in `flags` is empty there. More steps: `start` with `without_nexus` is a Flow that doesn't know the settings for Nexus yet. `submit`: a job of `instance` in `project` that names `url`, or none; `goes_to` is the Nexus that gets it, null: refused. `refer`: an active run or job, or the config of `instance` in `project`, refers to `node`, `jobs_url` or `subscription` under `id`, until `unrefer`. `resource`: `owners` of the share `name` in /v1/worker-resources. `instance`: an instance whose workers get the default shares, unless it has `shares`, or is `routed` and has `routing_shares`; again: its config changes. Trusted origins: `urls` and `patches` run with every origin approved. A `start` has `credentials`, the kinds that Flow uses for a purpose; without them that is the worker key for workers and the key for jobs for the others, and replays always use those for jobs. `config_dir_urls`: the servers in the config of an explicit --nexus-config-dir. `daemon_routing_shares`: --nexus-routing-shares; left out, it isn't set. `trust` is a PATCH of /v1/settings/nexus-origins by `root`; `origins` is its answer, or that of a GET after the step. `contact`: Flow wants to use `url` for `purpose`; `sends` are the credentials, left out if it sends nothing. `replay`: `asks` are the servers that Flow asks for missed events, if none of them answers. `admit`: like `refer`, but as a new reference that Flow checks first; `ok` false: refused. `launch`: Flow starts a worker of `instance`; `ok` false: refused because of a share. `unlimited`: the instance has keep_resources_in_scope off. `origin_access` is `access` for /v1/settings/nexus-origins.",
+  "description": "Contract vectors for Flow's runtime settings; the rules are in proto/workfort/flow/v1/runtime_settings.proto and nexus_origins.proto. All names and values are synthetic. `modes`: `value` as auto_switch of RuntimeSettings; `number` is what a reader with the wire helpers gets, `written` what it writes again (null: left out), and `patch_ok` whether Flow takes the value in a PATCH. `snapshots`: `body` is a GetRuntimeSettingsResponse and `state` what a client shows: `none`, `applied` or `pending`. `sequences` run in order on one empty database. `start` is a start of Flow with the old `flags`; `ok` false: it stops. `reload` is a try of Flow to apply the saved settings. `reload_error`: applying fails in this step, with that summary; otherwise it succeeds. `wake`: Flow accepts the wake `id` for `agent`. `ack`: its agent acknowledges it. `expire`: its time is over. `hold` and `release`: a hold on `agent` begins and ends. `connect`: `agent` opens its wake stream. `late`: the PATCH has stored its change but not applied it yet, and `answer` is that of a GET at that time; `apply` is its try for `revision`, which comes only now. `answer` is the body of the PATCH, or of a GET after the step; a refused PATCH has none and changes nothing. `code` is Problem.code. `audit` is what the step records; without it nothing is recorded. `running` is the number of loops of each kind after the step, and `started` the agents that Flow started so far, once per start. updated_at is 08:00 for the seed and 09:00 for changes. `access`: `rules` are the policy rules that match the caller. `grants`: the answer when a caller with these global capabilities changes the policy from `before` to `after`. `urls`: `value` as each of the settings with a Nexus URL; `stored` is what Flow stores, null: refused (422). `patches`: `body`, with the right expected_revision added, on settings that are all empty. A Nexus setting that isn't in `flags` is empty there. More steps: `start` with `without_nexus` is a Flow that doesn't know the settings for Nexus yet. `submit`: a job of `instance` in `project` that names `url`, or none; `goes_to` is the Nexus that gets it, null: refused. `refer`: an active run or job, or the config of `instance` in `project`, refers to `node`, `jobs_url` or `subscription` under `id`, until `unrefer`. `resource`: `owners` of the share `name` in /v1/worker-resources. `instance`: an instance whose workers get the default shares, unless it has `shares`, or is `routed` and has `routing_shares`; again: its config changes. Trusted origins: `urls` and `patches` run with every origin approved. A `start` has `credentials`, the kinds that Flow uses for a purpose; without them that is the worker key for workers and the key for jobs for the others, and replays always use those for jobs. `config_dir_urls`: the servers in the config of an explicit --nexus-config-dir. `daemon_routing_shares`: --nexus-routing-shares; left out, it isn't set. `trust` is a PATCH of /v1/settings/nexus-origins by `root`; `origins` is its answer, or that of a GET after the step. `contact`: Flow wants to use `url` for `purpose`; `sends` are the credentials, left out if it sends nothing. `replay`: `asks` are the servers that Flow asks for missed events, if none of them answers, and `unavailable` those that it may not ask. `reconcile`: Flow checks, retries or cancels the run or job `id`; `goes_to` is the server that it contacts for that, null: blocked, so nothing is sent and the run or job stays as it is. `admit`: like `refer`, but as a new reference that Flow checks first; `ok` false: refused. `launch`: Flow starts a worker of `instance`; `ok` false: refused because of a share. `unlimited`: the instance has keep_resources_in_scope off. `origin_access` is `access` for /v1/settings/nexus-origins.",
   "modes": [
     {
       "id": "off",
@@ -1011,7 +1011,6 @@
   "sequences": [
     {
       "id": "partial_patch",
-      "title": "Omitted settings stay, and an explicit false or OFF is stored",
       "steps": [
         {
           "do": "start",
@@ -1151,7 +1150,6 @@
     },
     {
       "id": "null_is_omitted",
-      "title": "null is the same as left out",
       "steps": [
         {
           "do": "start",
@@ -1209,7 +1207,6 @@
     },
     {
       "id": "several_settings",
-      "title": "One request is one revision and one audit event",
       "steps": [
         {
           "do": "start",
@@ -1276,7 +1273,6 @@
     },
     {
       "id": "never_reseeded",
-      "title": "After the seed the flags do nothing, also when every setting is off",
       "steps": [
         {
           "do": "start",
@@ -1394,7 +1390,6 @@
     },
     {
       "id": "seed_without_flags",
-      "title": "A seed of defaults counts as a seed",
       "steps": [
         {
           "do": "start",
@@ -1440,7 +1435,6 @@
     },
     {
       "id": "bad_seed",
-      "title": "A bad flag stops the start and stores nothing, so the next start seeds; later it is ignored",
       "steps": [
         {
           "do": "start",
@@ -1485,7 +1479,6 @@
     },
     {
       "id": "revision_conflict",
-      "title": "A missing, zero, older or newer revision is 409 and changes nothing",
       "steps": [
         {
           "do": "start",
@@ -1626,7 +1619,6 @@
     },
     {
       "id": "invalid",
-      "title": "Unknown fields and modes are 422 and change nothing; the revision is checked before the values",
       "steps": [
         {
           "do": "start",
@@ -1716,7 +1708,6 @@
     },
     {
       "id": "no_change",
-      "title": "Values that are already stored make no revision and no audit event",
       "steps": [
         {
           "do": "start",
@@ -1780,7 +1771,6 @@
     },
     {
       "id": "reload_failure",
-      "title": "A failed reload keeps the change saved; a later one converges",
       "steps": [
         {
           "do": "start",
@@ -1922,7 +1912,6 @@
     },
     {
       "id": "reload_by_unchanged_patch",
-      "title": "A PATCH that changes nothing still applies what is behind",
       "steps": [
         {
           "do": "start",
@@ -1997,7 +1986,6 @@
     },
     {
       "id": "failure_at_start",
-      "title": "After a restart nothing is applied until it succeeds",
       "steps": [
         {
           "do": "start",
@@ -2086,7 +2074,6 @@
     },
     {
       "id": "off_on_off",
-      "title": "Toggling never leaves two loops and loses no wake that is still valid",
       "steps": [
         {
           "do": "start",
@@ -2338,7 +2325,6 @@
     },
     {
       "id": "wakes_while_off",
-      "title": "Started with the wake controller off: turning it on starts agents only for wakes that are waiting, valid and needed",
       "steps": [
         {
           "do": "start",
@@ -2554,7 +2540,6 @@
     },
     {
       "id": "hold_released_while_off",
-      "title": "The end of a hold starts nothing while the wake controller is off, and a wake that expires meanwhile stays expired",
       "steps": [
         {
           "do": "start",
@@ -2707,7 +2692,6 @@
     },
     {
       "id": "late_older_apply",
-      "title": "A late try to apply an older revision does not undo a newer one",
       "steps": [
         {
           "do": "start",
@@ -2892,7 +2876,6 @@
     },
     {
       "id": "older_client_keeps_nexus",
-      "title": "A client that knows only the first settings leaves those for Nexus as they are",
       "steps": [
         {
           "do": "start",
@@ -3110,7 +3093,6 @@
     },
     {
       "id": "nexus_null_is_omitted",
-      "title": "null is the same as left out, also for a list",
       "steps": [
         {
           "do": "start",
@@ -3272,7 +3254,6 @@
     },
     {
       "id": "nexus_clear",
-      "title": "\"\" and {} clear, one setting at a time, and nothing is seeded again",
       "steps": [
         {
           "do": "start",
@@ -3802,7 +3783,6 @@
     },
     {
       "id": "nexus_clear_empty_list",
-      "title": "A list message with an empty list clears too, and clearing again changes nothing",
       "steps": [
         {
           "do": "start",
@@ -4009,7 +3989,6 @@
     },
     {
       "id": "nexus_replace_lists",
-      "title": "A list is replaced as a whole",
       "steps": [
         {
           "do": "start",
@@ -4429,7 +4408,6 @@
     },
     {
       "id": "nexus_import_after_upgrade",
-      "title": "A database seeded by a Flow without the settings for Nexus gets them once, as the next revision",
       "steps": [
         {
           "do": "start",
@@ -4746,7 +4724,6 @@
     },
     {
       "id": "nexus_import_of_nothing",
-      "title": "The import happens once also when there is nothing to import",
       "steps": [
         {
           "do": "start",
@@ -4841,7 +4818,6 @@
     },
     {
       "id": "local_workers",
-      "title": "Without any setting for Nexus Flow applies its settings, and later ones for Nexus nodes change no other setting",
       "steps": [
         {
           "do": "start",
@@ -5004,7 +4980,6 @@
     },
     {
       "id": "job_destinations",
-      "title": "Only the default is open to all; a scoped URL takes only the jobs of its scopes that name it",
       "steps": [
         {
           "do": "start",
@@ -5144,7 +5119,6 @@
     },
     {
       "id": "job_destinations_reordered",
-      "title": "Reordering changes nobody's access and makes nothing the default",
       "steps": [
         {
           "do": "start",
@@ -5371,7 +5345,6 @@
     },
     {
       "id": "no_default_destination",
-      "title": "Without a default, no scoped URL and no worker node takes its place",
       "steps": [
         {
           "do": "start",
@@ -5638,7 +5611,6 @@
     },
     {
       "id": "default_not_scoped",
-      "title": "A URL can't be the default and scoped",
       "steps": [
         {
           "do": "start",
@@ -5848,7 +5820,6 @@
     },
     {
       "id": "referenced_node",
-      "title": "A node stays while an active run or a config refers to it, even if another remains",
       "steps": [
         {
           "do": "start",
@@ -6140,7 +6111,6 @@
     },
     {
       "id": "referenced_destination",
-      "title": "A job stays with its URL when the default changes, and the URL stays open to it",
       "steps": [
         {
           "do": "start",
@@ -6655,7 +6625,6 @@
     },
     {
       "id": "referenced_subscription",
-      "title": "A subscription stays while a job reports to it",
       "steps": [
         {
           "do": "start",
@@ -6938,7 +6907,6 @@
     },
     {
       "id": "reference_and_other_setting",
-      "title": "A reference that is already broken doesn't stand in the way of another setting",
       "steps": [
         {
           "do": "start",
@@ -7174,7 +7142,6 @@
     },
     {
       "id": "subscription_without_secret",
-      "title": "A subscription without a secret is saved, but not applied",
       "steps": [
         {
           "do": "start",
@@ -7403,7 +7370,6 @@
     },
     {
       "id": "worker_shares",
-      "title": "Default shares are checked against the owners of worker resources and the overrides of instances",
       "steps": [
         {
           "do": "start",
@@ -7880,7 +7846,6 @@
     },
     {
       "id": "origins_seeded",
-      "title": "The first approvals are the servers of the flags, each for its use. A node gets none for replays",
       "steps": [
         {
           "do": "start",
@@ -8064,7 +8029,6 @@
     },
     {
       "id": "origins_seeded_after_upgrade",
-      "title": "A database without the settings for Nexus gets the approvals with them",
       "steps": [
         {
           "do": "start",
@@ -8275,7 +8239,6 @@
     },
     {
       "id": "origins_never_reseeded",
-      "title": "Approvals that were removed don't come back, and flags add none",
       "steps": [
         {
           "do": "start",
@@ -8723,7 +8686,6 @@
     },
     {
       "id": "nodes_from_config_dir",
-      "title": "Without URLs in the flags, the import takes the servers of an explicit --nexus-config-dir, once",
       "steps": [
         {
           "do": "start",
@@ -8775,7 +8737,16 @@
                 ]
               }
             ],
-            "updated_at": "2026-12-30T08:00:00Z"
+            "updated_at": "2026-12-30T08:00:00Z",
+            "blocked": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ]
+              }
+            ]
           }
         },
         {
@@ -8865,7 +8836,6 @@
     },
     {
       "id": "nodes_from_config_dir_after_upgrade",
-      "title": "The later import takes them too",
       "steps": [
         {
           "do": "start",
@@ -8937,14 +8907,22 @@
                 ]
               }
             ],
-            "updated_at": "2026-12-30T08:00:00Z"
+            "updated_at": "2026-12-30T08:00:00Z",
+            "blocked": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ]
+              }
+            ]
           }
         }
       ]
     },
     {
       "id": "flags_before_config_dir",
-      "title": "URLs in the flags win over --nexus-config-dir",
       "steps": [
         {
           "do": "start",
@@ -8999,14 +8977,22 @@
                 ]
               }
             ],
-            "updated_at": "2026-12-30T08:00:00Z"
+            "updated_at": "2026-12-30T08:00:00Z",
+            "blocked": [
+              {
+                "url": "https://nexus-b.example:8377",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ]
+              }
+            ]
           }
         }
       ]
     },
     {
       "id": "bad_server_in_config_dir",
-      "title": "A bad server stops the start and stores nothing, neither settings nor approvals",
       "steps": [
         {
           "do": "start",
@@ -9069,14 +9055,22 @@
                 ]
               }
             ],
-            "updated_at": "2026-12-30T08:00:00Z"
+            "updated_at": "2026-12-30T08:00:00Z",
+            "blocked": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ]
+              }
+            ]
           }
         }
       ]
     },
     {
       "id": "settings_editor_adds_origin",
-      "title": "settings:write alone can't add a server, however well-formed",
       "steps": [
         {
           "do": "start",
@@ -9455,7 +9449,6 @@
     },
     {
       "id": "worker_origin_gets_no_job_credentials",
-      "title": "An approval for one use is none for the other, in either direction",
       "steps": [
         {
           "do": "start",
@@ -9506,7 +9499,16 @@
                 ]
               }
             ],
-            "updated_at": "2026-12-30T08:00:00Z"
+            "updated_at": "2026-12-30T08:00:00Z",
+            "blocked": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ]
+              }
+            ]
           }
         },
         {
@@ -9623,7 +9625,16 @@
               }
             ],
             "updated_at": "2026-12-30T09:00:00Z",
-            "updated_by": "root"
+            "updated_by": "root",
+            "blocked": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ]
+              }
+            ]
           },
           "audit": {
             "actor": "root",
@@ -9740,7 +9751,6 @@
     },
     {
       "id": "replay_origins",
-      "title": "Replays go only to servers that are approved for them, also if none of those answers",
       "steps": [
         {
           "do": "start",
@@ -9757,6 +9767,9 @@
           "do": "replay",
           "asks": [
             "https://nexus-b.example:8377"
+          ],
+          "unavailable": [
+            "https://nexus-a.example:8377"
           ]
         },
         {
@@ -9873,7 +9886,8 @@
           "asks": [
             "https://nexus-b.example:8377",
             "https://nexus-a.example:8377"
-          ]
+          ],
+          "unavailable": []
         },
         {
           "do": "trust",
@@ -9928,7 +9942,23 @@
               }
             ],
             "updated_at": "2026-12-30T09:00:00Z",
-            "updated_by": "root"
+            "updated_by": "root",
+            "blocked": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ]
+              },
+              {
+                "url": "https://nexus-b.example:8377",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ]
+              }
+            ]
           },
           "audit": {
             "actor": "root",
@@ -9976,13 +10006,16 @@
         },
         {
           "do": "replay",
-          "asks": []
+          "asks": [],
+          "unavailable": [
+            "https://nexus-b.example:8377",
+            "https://nexus-a.example:8377"
+          ]
         }
       ]
     },
     {
       "id": "fallback_to_service_token",
-      "title": "Without its key for jobs, Flow doesn't fall back to a credential that isn't approved",
       "steps": [
         {
           "do": "start",
@@ -10095,7 +10128,23 @@
                 ]
               }
             ],
-            "updated_at": "2026-12-30T08:00:00Z"
+            "updated_at": "2026-12-30T08:00:00Z",
+            "blocked": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "purpose": "NEXUS_PURPOSE_JOBS",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_SERVICE_TOKEN"
+                ]
+              },
+              {
+                "url": "https://nexus-a.example:8377",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_SERVICE_TOKEN"
+                ]
+              }
+            ]
           }
         },
         {
@@ -10162,7 +10211,16 @@
               }
             ],
             "updated_at": "2026-12-30T09:00:00Z",
-            "updated_by": "root"
+            "updated_by": "root",
+            "blocked": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_SERVICE_TOKEN"
+                ]
+              }
+            ]
           },
           "audit": {
             "actor": "root",
@@ -10229,13 +10287,373 @@
         },
         {
           "do": "replay",
-          "asks": []
+          "asks": [],
+          "unavailable": [
+            "https://nexus-a.example:8377"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "worker_service_token_seeded",
+      "steps": [
+        {
+          "do": "start",
+          "flags": {
+            "auto_switch": "AUTO_SWITCH_MODE_OFF",
+            "nexus_urls": [
+              "https://nexus-a.example:8377"
+            ],
+            "default_nexus_jobs_url": "https://nexus-b.example:8377"
+          },
+          "ok": true,
+          "credentials": {
+            "NEXUS_PURPOSE_WORKERS": [
+              "NEXUS_CREDENTIAL_SERVICE_TOKEN"
+            ],
+            "NEXUS_PURPOSE_JOBS": [
+              "NEXUS_CREDENTIAL_SERVICE_TOKEN"
+            ]
+          },
+          "origins": {
+            "origins": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "credential": "NEXUS_CREDENTIAL_SERVICE_TOKEN",
+                "purpose": "NEXUS_PURPOSE_WORKERS"
+              },
+              {
+                "url": "https://nexus-b.example:8377",
+                "credential": "NEXUS_CREDENTIAL_SERVICE_TOKEN",
+                "purpose": "NEXUS_PURPOSE_JOBS"
+              },
+              {
+                "url": "https://nexus-b.example:8377",
+                "credential": "NEXUS_CREDENTIAL_SERVICE_TOKEN",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+              }
+            ],
+            "revision": "1",
+            "credentials_in_use": [
+              {
+                "purpose": "NEXUS_PURPOSE_WORKERS",
+                "credentials": [
+                  "NEXUS_CREDENTIAL_SERVICE_TOKEN"
+                ]
+              },
+              {
+                "purpose": "NEXUS_PURPOSE_JOBS",
+                "credentials": [
+                  "NEXUS_CREDENTIAL_SERVICE_TOKEN"
+                ]
+              },
+              {
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+                "credentials": [
+                  "NEXUS_CREDENTIAL_SERVICE_TOKEN"
+                ]
+              }
+            ],
+            "updated_at": "2026-12-30T08:00:00Z",
+            "blocked": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_SERVICE_TOKEN"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "do": "contact",
+          "purpose": "NEXUS_PURPOSE_WORKERS",
+          "url": "https://nexus-a.example:8377",
+          "sends": [
+            "NEXUS_CREDENTIAL_SERVICE_TOKEN"
+          ]
+        },
+        {
+          "do": "contact",
+          "purpose": "NEXUS_PURPOSE_JOBS",
+          "url": "https://nexus-a.example:8377"
+        },
+        {
+          "do": "replay",
+          "asks": [
+            "https://nexus-b.example:8377"
+          ],
+          "unavailable": [
+            "https://nexus-a.example:8377"
+          ]
+        },
+        {
+          "do": "start",
+          "flags": {
+            "auto_switch": "AUTO_SWITCH_MODE_OFF",
+            "nexus_urls": [
+              "https://nexus-a.example:8377"
+            ],
+            "default_nexus_jobs_url": "https://nexus-b.example:8377"
+          },
+          "ok": true,
+          "credentials": {
+            "NEXUS_PURPOSE_WORKERS": [
+              "NEXUS_CREDENTIAL_WORKER_KEY"
+            ],
+            "NEXUS_PURPOSE_JOBS": [
+              "NEXUS_CREDENTIAL_SERVICE_TOKEN"
+            ]
+          },
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "nexus_urls": [
+                "https://nexus-a.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-b.example:8377"
+            },
+            "saved_revision": "1",
+            "apply_error": "nexus_urls has a server that is not approved for the credentials in use",
+            "initialized": true,
+            "updated_at": "2026-12-30T08:00:00Z"
+          },
+          "origins": {
+            "origins": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "credential": "NEXUS_CREDENTIAL_SERVICE_TOKEN",
+                "purpose": "NEXUS_PURPOSE_WORKERS"
+              },
+              {
+                "url": "https://nexus-b.example:8377",
+                "credential": "NEXUS_CREDENTIAL_SERVICE_TOKEN",
+                "purpose": "NEXUS_PURPOSE_JOBS"
+              },
+              {
+                "url": "https://nexus-b.example:8377",
+                "credential": "NEXUS_CREDENTIAL_SERVICE_TOKEN",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+              }
+            ],
+            "revision": "1",
+            "credentials_in_use": [
+              {
+                "purpose": "NEXUS_PURPOSE_WORKERS",
+                "credentials": [
+                  "NEXUS_CREDENTIAL_WORKER_KEY"
+                ]
+              },
+              {
+                "purpose": "NEXUS_PURPOSE_JOBS",
+                "credentials": [
+                  "NEXUS_CREDENTIAL_SERVICE_TOKEN"
+                ]
+              },
+              {
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+                "credentials": [
+                  "NEXUS_CREDENTIAL_SERVICE_TOKEN"
+                ]
+              }
+            ],
+            "updated_at": "2026-12-30T08:00:00Z",
+            "blocked": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "purpose": "NEXUS_PURPOSE_WORKERS",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_WORKER_KEY"
+                ]
+              },
+              {
+                "url": "https://nexus-a.example:8377",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_SERVICE_TOKEN"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "do": "contact",
+          "purpose": "NEXUS_PURPOSE_WORKERS",
+          "url": "https://nexus-a.example:8377"
+        }
+      ]
+    },
+    {
+      "id": "worker_fallback_to_service_token",
+      "steps": [
+        {
+          "do": "start",
+          "flags": {
+            "auto_switch": "AUTO_SWITCH_MODE_OFF",
+            "nexus_urls": [
+              "https://nexus-a.example:8377"
+            ],
+            "default_nexus_jobs_url": "https://nexus-b.example:8377"
+          },
+          "ok": true,
+          "credentials": {
+            "NEXUS_PURPOSE_WORKERS": [
+              "NEXUS_CREDENTIAL_WORKER_KEY"
+            ],
+            "NEXUS_PURPOSE_JOBS": [
+              "NEXUS_CREDENTIAL_SERVICE_TOKEN"
+            ]
+          },
+          "origins": {
+            "origins": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                "purpose": "NEXUS_PURPOSE_WORKERS"
+              },
+              {
+                "url": "https://nexus-b.example:8377",
+                "credential": "NEXUS_CREDENTIAL_SERVICE_TOKEN",
+                "purpose": "NEXUS_PURPOSE_JOBS"
+              },
+              {
+                "url": "https://nexus-b.example:8377",
+                "credential": "NEXUS_CREDENTIAL_SERVICE_TOKEN",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+              }
+            ],
+            "revision": "1",
+            "credentials_in_use": [
+              {
+                "purpose": "NEXUS_PURPOSE_WORKERS",
+                "credentials": [
+                  "NEXUS_CREDENTIAL_WORKER_KEY"
+                ]
+              },
+              {
+                "purpose": "NEXUS_PURPOSE_JOBS",
+                "credentials": [
+                  "NEXUS_CREDENTIAL_SERVICE_TOKEN"
+                ]
+              },
+              {
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+                "credentials": [
+                  "NEXUS_CREDENTIAL_SERVICE_TOKEN"
+                ]
+              }
+            ],
+            "updated_at": "2026-12-30T08:00:00Z",
+            "blocked": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_SERVICE_TOKEN"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "do": "start",
+          "flags": {
+            "auto_switch": "AUTO_SWITCH_MODE_OFF",
+            "nexus_urls": [
+              "https://nexus-a.example:8377"
+            ],
+            "default_nexus_jobs_url": "https://nexus-b.example:8377"
+          },
+          "ok": true,
+          "credentials": {
+            "NEXUS_PURPOSE_WORKERS": [
+              "NEXUS_CREDENTIAL_SERVICE_TOKEN"
+            ],
+            "NEXUS_PURPOSE_JOBS": [
+              "NEXUS_CREDENTIAL_SERVICE_TOKEN"
+            ]
+          },
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "nexus_urls": [
+                "https://nexus-a.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-b.example:8377"
+            },
+            "saved_revision": "1",
+            "apply_error": "nexus_urls has a server that is not approved for the credentials in use",
+            "initialized": true,
+            "updated_at": "2026-12-30T08:00:00Z"
+          },
+          "origins": {
+            "origins": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                "purpose": "NEXUS_PURPOSE_WORKERS"
+              },
+              {
+                "url": "https://nexus-b.example:8377",
+                "credential": "NEXUS_CREDENTIAL_SERVICE_TOKEN",
+                "purpose": "NEXUS_PURPOSE_JOBS"
+              },
+              {
+                "url": "https://nexus-b.example:8377",
+                "credential": "NEXUS_CREDENTIAL_SERVICE_TOKEN",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+              }
+            ],
+            "revision": "1",
+            "credentials_in_use": [
+              {
+                "purpose": "NEXUS_PURPOSE_WORKERS",
+                "credentials": [
+                  "NEXUS_CREDENTIAL_SERVICE_TOKEN"
+                ]
+              },
+              {
+                "purpose": "NEXUS_PURPOSE_JOBS",
+                "credentials": [
+                  "NEXUS_CREDENTIAL_SERVICE_TOKEN"
+                ]
+              },
+              {
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+                "credentials": [
+                  "NEXUS_CREDENTIAL_SERVICE_TOKEN"
+                ]
+              }
+            ],
+            "updated_at": "2026-12-30T08:00:00Z",
+            "blocked": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "purpose": "NEXUS_PURPOSE_WORKERS",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_SERVICE_TOKEN"
+                ]
+              },
+              {
+                "url": "https://nexus-a.example:8377",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_SERVICE_TOKEN"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "do": "contact",
+          "purpose": "NEXUS_PURPOSE_WORKERS",
+          "url": "https://nexus-a.example:8377"
         }
       ]
     },
     {
       "id": "key_and_certificate",
-      "title": "If Flow sends a key and a certificate, both have to be approved",
       "steps": [
         {
           "do": "start",
@@ -10290,7 +10708,16 @@
                 ]
               }
             ],
-            "updated_at": "2026-12-30T08:00:00Z"
+            "updated_at": "2026-12-30T08:00:00Z",
+            "blocked": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ]
+              }
+            ]
           }
         },
         {
@@ -10347,7 +10774,16 @@
               }
             ],
             "updated_at": "2026-12-30T09:00:00Z",
-            "updated_by": "root"
+            "updated_by": "root",
+            "blocked": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ]
+              }
+            ]
           },
           "audit": {
             "actor": "root",
@@ -10466,7 +10902,16 @@
               }
             ],
             "updated_at": "2026-12-30T09:00:00Z",
-            "updated_by": "root"
+            "updated_by": "root",
+            "blocked": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ]
+              }
+            ]
           },
           "audit": {
             "actor": "root",
@@ -10573,7 +11018,6 @@
     },
     {
       "id": "no_credential",
-      "title": "An approval without a credential allows none",
       "steps": [
         {
           "do": "start",
@@ -10621,7 +11065,16 @@
                 ]
               }
             ],
-            "updated_at": "2026-12-30T08:00:00Z"
+            "updated_at": "2026-12-30T08:00:00Z",
+            "blocked": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ]
+              }
+            ]
           }
         },
         {
@@ -10690,7 +11143,23 @@
                 ]
               }
             ],
-            "updated_at": "2026-12-30T08:00:00Z"
+            "updated_at": "2026-12-30T08:00:00Z",
+            "blocked": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "purpose": "NEXUS_PURPOSE_WORKERS",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_WORKER_KEY"
+                ]
+              },
+              {
+                "url": "https://nexus-a.example:8377",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ]
+              }
+            ]
           }
         },
         {
@@ -10733,7 +11202,6 @@
     },
     {
       "id": "unapproved_and_other_setting",
-      "title": "A saved server that isn't approved any more doesn't stand in the way of another setting, but keeps the settings from being applied",
       "steps": [
         {
           "do": "start",
@@ -10866,7 +11334,16 @@
               }
             ],
             "updated_at": "2026-12-30T09:00:00Z",
-            "updated_by": "root"
+            "updated_by": "root",
+            "blocked": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ]
+              }
+            ]
           },
           "audit": {
             "actor": "root",
@@ -10914,8 +11391,7 @@
       ]
     },
     {
-      "id": "approval_in_use",
-      "title": "An approval stays while the settings, a run or a job need it",
+      "id": "revoke_while_referenced",
       "steps": [
         {
           "do": "start",
@@ -10960,19 +11436,31 @@
           "ok": true
         },
         {
-          "do": "trust",
-          "body": {
-            "expected_revision": "1",
-            "remove": [
-              {
-                "url": "https://nexus-a.example:8377",
-                "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
-                "purpose": "NEXUS_PURPOSE_WORKERS"
-              }
-            ]
-          },
-          "status": 422,
-          "code": "in_use"
+          "do": "admit",
+          "id": "run_1",
+          "instance": "ins_1",
+          "project": "prj_1",
+          "node": "https://nexus-a.example:8377",
+          "ok": true
+        },
+        {
+          "do": "admit",
+          "id": "job_1",
+          "instance": "ins_1",
+          "project": "prj_1",
+          "jobs_url": "https://nexus-b.example:8377",
+          "subscription": "wh_b",
+          "ok": true
+        },
+        {
+          "do": "reconcile",
+          "id": "run_1",
+          "goes_to": "https://nexus-a.example:8377"
+        },
+        {
+          "do": "reconcile",
+          "id": "job_1",
+          "goes_to": "https://nexus-b.example:8377"
         },
         {
           "do": "trust",
@@ -10980,434 +11468,16 @@
             "expected_revision": "1",
             "remove": [
               {
-                "url": "https://nexus-c.example:8377",
-                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                "purpose": "NEXUS_PURPOSE_JOBS"
-              }
-            ]
-          },
-          "status": 422,
-          "code": "in_use"
-        },
-        {
-          "do": "trust",
-          "body": {
-            "expected_revision": "1",
-            "add": [
-              {
-                "url": "https://nexus-d.example:8377",
-                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                "purpose": "NEXUS_PURPOSE_JOBS"
-              }
-            ],
-            "remove": [
-              {
-                "url": "https://nexus-a.example:8377",
-                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                "purpose": "NEXUS_PURPOSE_JOBS"
-              }
-            ]
-          },
-          "status": 422,
-          "code": "in_use"
-        },
-        {
-          "do": "trust",
-          "body": {
-            "expected_revision": "1",
-            "add": [
-              {
-                "url": "https://nexus-d.example:8377",
-                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                "purpose": "NEXUS_PURPOSE_JOBS"
-              },
-              {
-                "url": "https://nexus-a.example:8377",
-                "credential": "NEXUS_CREDENTIAL_SERVICE_TOKEN",
-                "purpose": "NEXUS_PURPOSE_JOBS"
-              }
-            ]
-          },
-          "status": 200,
-          "origins": {
-            "origins": [
-              {
                 "url": "https://nexus-a.example:8377",
                 "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
                 "purpose": "NEXUS_PURPOSE_WORKERS"
               },
               {
-                "url": "https://nexus-a.example:8377",
-                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                "purpose": "NEXUS_PURPOSE_JOBS"
-              },
-              {
-                "url": "https://nexus-a.example:8377",
-                "credential": "NEXUS_CREDENTIAL_SERVICE_TOKEN",
-                "purpose": "NEXUS_PURPOSE_JOBS"
-              },
-              {
-                "url": "https://nexus-a.example:8377",
-                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
-              },
-              {
-                "url": "https://nexus-b.example:8377",
-                "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
-                "purpose": "NEXUS_PURPOSE_WORKERS"
-              },
-              {
                 "url": "https://nexus-b.example:8377",
                 "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                "purpose": "NEXUS_PURPOSE_JOBS"
-              },
-              {
-                "url": "https://nexus-b.example:8377",
-                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
-              },
-              {
-                "url": "https://nexus-c.example:8377",
-                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                "purpose": "NEXUS_PURPOSE_JOBS"
-              },
-              {
-                "url": "https://nexus-c.example:8377",
-                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
-              },
-              {
-                "url": "https://nexus-d.example:8377",
-                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                "purpose": "NEXUS_PURPOSE_JOBS"
-              }
-            ],
-            "revision": "2",
-            "credentials_in_use": [
-              {
-                "purpose": "NEXUS_PURPOSE_WORKERS",
-                "credentials": [
-                  "NEXUS_CREDENTIAL_WORKER_KEY"
-                ]
-              },
-              {
-                "purpose": "NEXUS_PURPOSE_JOBS",
-                "credentials": [
-                  "NEXUS_CREDENTIAL_JOBS_KEY"
-                ]
-              },
-              {
-                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
-                "credentials": [
-                  "NEXUS_CREDENTIAL_JOBS_KEY"
-                ]
-              }
-            ],
-            "updated_at": "2026-12-30T09:00:00Z",
-            "updated_by": "root"
-          },
-          "audit": {
-            "actor": "root",
-            "revision": "2",
-            "changes": [
-              {
-                "setting": "trusted_nexus_origins",
-                "from": [
-                  {
-                    "url": "https://nexus-a.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
-                    "purpose": "NEXUS_PURPOSE_WORKERS"
-                  },
-                  {
-                    "url": "https://nexus-a.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                    "purpose": "NEXUS_PURPOSE_JOBS"
-                  },
-                  {
-                    "url": "https://nexus-a.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
-                  },
-                  {
-                    "url": "https://nexus-b.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
-                    "purpose": "NEXUS_PURPOSE_WORKERS"
-                  },
-                  {
-                    "url": "https://nexus-b.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                    "purpose": "NEXUS_PURPOSE_JOBS"
-                  },
-                  {
-                    "url": "https://nexus-b.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
-                  },
-                  {
-                    "url": "https://nexus-c.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                    "purpose": "NEXUS_PURPOSE_JOBS"
-                  },
-                  {
-                    "url": "https://nexus-c.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
-                  }
-                ],
-                "to": [
-                  {
-                    "url": "https://nexus-a.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
-                    "purpose": "NEXUS_PURPOSE_WORKERS"
-                  },
-                  {
-                    "url": "https://nexus-a.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                    "purpose": "NEXUS_PURPOSE_JOBS"
-                  },
-                  {
-                    "url": "https://nexus-a.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_SERVICE_TOKEN",
-                    "purpose": "NEXUS_PURPOSE_JOBS"
-                  },
-                  {
-                    "url": "https://nexus-a.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
-                  },
-                  {
-                    "url": "https://nexus-b.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
-                    "purpose": "NEXUS_PURPOSE_WORKERS"
-                  },
-                  {
-                    "url": "https://nexus-b.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                    "purpose": "NEXUS_PURPOSE_JOBS"
-                  },
-                  {
-                    "url": "https://nexus-b.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
-                  },
-                  {
-                    "url": "https://nexus-c.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                    "purpose": "NEXUS_PURPOSE_JOBS"
-                  },
-                  {
-                    "url": "https://nexus-c.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
-                  },
-                  {
-                    "url": "https://nexus-d.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                    "purpose": "NEXUS_PURPOSE_JOBS"
-                  }
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "do": "trust",
-          "body": {
-            "expected_revision": "2",
-            "remove": [
-              {
-                "url": "https://nexus-d.example:8377",
-                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                "purpose": "NEXUS_PURPOSE_JOBS"
-              },
-              {
-                "url": "https://nexus-a.example:8377",
-                "credential": "NEXUS_CREDENTIAL_SERVICE_TOKEN",
                 "purpose": "NEXUS_PURPOSE_JOBS"
               }
             ]
-          },
-          "status": 200,
-          "origins": {
-            "origins": [
-              {
-                "url": "https://nexus-a.example:8377",
-                "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
-                "purpose": "NEXUS_PURPOSE_WORKERS"
-              },
-              {
-                "url": "https://nexus-a.example:8377",
-                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                "purpose": "NEXUS_PURPOSE_JOBS"
-              },
-              {
-                "url": "https://nexus-a.example:8377",
-                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
-              },
-              {
-                "url": "https://nexus-b.example:8377",
-                "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
-                "purpose": "NEXUS_PURPOSE_WORKERS"
-              },
-              {
-                "url": "https://nexus-b.example:8377",
-                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                "purpose": "NEXUS_PURPOSE_JOBS"
-              },
-              {
-                "url": "https://nexus-b.example:8377",
-                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
-              },
-              {
-                "url": "https://nexus-c.example:8377",
-                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                "purpose": "NEXUS_PURPOSE_JOBS"
-              },
-              {
-                "url": "https://nexus-c.example:8377",
-                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
-              }
-            ],
-            "revision": "3",
-            "credentials_in_use": [
-              {
-                "purpose": "NEXUS_PURPOSE_WORKERS",
-                "credentials": [
-                  "NEXUS_CREDENTIAL_WORKER_KEY"
-                ]
-              },
-              {
-                "purpose": "NEXUS_PURPOSE_JOBS",
-                "credentials": [
-                  "NEXUS_CREDENTIAL_JOBS_KEY"
-                ]
-              },
-              {
-                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
-                "credentials": [
-                  "NEXUS_CREDENTIAL_JOBS_KEY"
-                ]
-              }
-            ],
-            "updated_at": "2026-12-30T09:00:00Z",
-            "updated_by": "root"
-          },
-          "audit": {
-            "actor": "root",
-            "revision": "3",
-            "changes": [
-              {
-                "setting": "trusted_nexus_origins",
-                "from": [
-                  {
-                    "url": "https://nexus-a.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
-                    "purpose": "NEXUS_PURPOSE_WORKERS"
-                  },
-                  {
-                    "url": "https://nexus-a.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                    "purpose": "NEXUS_PURPOSE_JOBS"
-                  },
-                  {
-                    "url": "https://nexus-a.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_SERVICE_TOKEN",
-                    "purpose": "NEXUS_PURPOSE_JOBS"
-                  },
-                  {
-                    "url": "https://nexus-a.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
-                  },
-                  {
-                    "url": "https://nexus-b.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
-                    "purpose": "NEXUS_PURPOSE_WORKERS"
-                  },
-                  {
-                    "url": "https://nexus-b.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                    "purpose": "NEXUS_PURPOSE_JOBS"
-                  },
-                  {
-                    "url": "https://nexus-b.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
-                  },
-                  {
-                    "url": "https://nexus-c.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                    "purpose": "NEXUS_PURPOSE_JOBS"
-                  },
-                  {
-                    "url": "https://nexus-c.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
-                  },
-                  {
-                    "url": "https://nexus-d.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                    "purpose": "NEXUS_PURPOSE_JOBS"
-                  }
-                ],
-                "to": [
-                  {
-                    "url": "https://nexus-a.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
-                    "purpose": "NEXUS_PURPOSE_WORKERS"
-                  },
-                  {
-                    "url": "https://nexus-a.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                    "purpose": "NEXUS_PURPOSE_JOBS"
-                  },
-                  {
-                    "url": "https://nexus-a.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
-                  },
-                  {
-                    "url": "https://nexus-b.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
-                    "purpose": "NEXUS_PURPOSE_WORKERS"
-                  },
-                  {
-                    "url": "https://nexus-b.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                    "purpose": "NEXUS_PURPOSE_JOBS"
-                  },
-                  {
-                    "url": "https://nexus-b.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
-                  },
-                  {
-                    "url": "https://nexus-c.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                    "purpose": "NEXUS_PURPOSE_JOBS"
-                  },
-                  {
-                    "url": "https://nexus-c.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
-                  }
-                ]
-              }
-            ]
-          }
-        },
-        {
-          "do": "patch",
-          "body": {
-            "expected_revision": "1",
-            "nexus_urls": {
-              "urls": [
-                "https://nexus-b.example:8377"
-              ]
-            }
           },
           "status": 200,
           "answer": {
@@ -11421,6 +11491,794 @@
                 "cache/go"
               ],
               "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "1",
+            "applied_revision": "1",
+            "initialized": true,
+            "updated_at": "2026-12-30T08:00:00Z"
+          },
+          "running": {
+            "auto_switch": 0,
+            "wake_controller": 1
+          },
+          "audit": {
+            "actor": "root",
+            "revision": "2",
+            "changes": [
+              {
+                "setting": "trusted_nexus_origins",
+                "from": [
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                    "purpose": "NEXUS_PURPOSE_WORKERS"
+                  },
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_JOBS"
+                  },
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+                  },
+                  {
+                    "url": "https://nexus-b.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                    "purpose": "NEXUS_PURPOSE_WORKERS"
+                  },
+                  {
+                    "url": "https://nexus-b.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_JOBS"
+                  },
+                  {
+                    "url": "https://nexus-b.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+                  },
+                  {
+                    "url": "https://nexus-c.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_JOBS"
+                  },
+                  {
+                    "url": "https://nexus-c.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+                  }
+                ],
+                "to": [
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_JOBS"
+                  },
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+                  },
+                  {
+                    "url": "https://nexus-b.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                    "purpose": "NEXUS_PURPOSE_WORKERS"
+                  },
+                  {
+                    "url": "https://nexus-b.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+                  },
+                  {
+                    "url": "https://nexus-c.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_JOBS"
+                  },
+                  {
+                    "url": "https://nexus-c.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+                  }
+                ]
+              }
+            ]
+          },
+          "origins": {
+            "origins": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_JOBS"
+              },
+              {
+                "url": "https://nexus-a.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+              },
+              {
+                "url": "https://nexus-b.example:8377",
+                "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                "purpose": "NEXUS_PURPOSE_WORKERS"
+              },
+              {
+                "url": "https://nexus-b.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_JOBS"
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+              }
+            ],
+            "revision": "2",
+            "credentials_in_use": [
+              {
+                "purpose": "NEXUS_PURPOSE_WORKERS",
+                "credentials": [
+                  "NEXUS_CREDENTIAL_WORKER_KEY"
+                ]
+              },
+              {
+                "purpose": "NEXUS_PURPOSE_JOBS",
+                "credentials": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ]
+              },
+              {
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+                "credentials": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ]
+              }
+            ],
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "root",
+            "blocked": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "purpose": "NEXUS_PURPOSE_WORKERS",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_WORKER_KEY"
+                ],
+                "blocked_references": 1
+              },
+              {
+                "url": "https://nexus-b.example:8377",
+                "purpose": "NEXUS_PURPOSE_JOBS",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ],
+                "blocked_references": 1
+              }
+            ]
+          }
+        },
+        {
+          "do": "reconcile",
+          "id": "run_1",
+          "goes_to": null
+        },
+        {
+          "do": "reconcile",
+          "id": "job_1",
+          "goes_to": null
+        },
+        {
+          "do": "contact",
+          "purpose": "NEXUS_PURPOSE_WORKERS",
+          "url": "https://nexus-a.example:8377"
+        },
+        {
+          "do": "contact",
+          "purpose": "NEXUS_PURPOSE_JOBS",
+          "url": "https://nexus-a.example:8377",
+          "sends": [
+            "NEXUS_CREDENTIAL_JOBS_KEY"
+          ]
+        },
+        {
+          "do": "contact",
+          "purpose": "NEXUS_PURPOSE_WORKERS",
+          "url": "https://nexus-b.example:8377",
+          "sends": [
+            "NEXUS_CREDENTIAL_WORKER_KEY"
+          ]
+        },
+        {
+          "do": "replay",
+          "asks": [
+            "https://nexus-a.example:8377",
+            "https://nexus-b.example:8377",
+            "https://nexus-c.example:8377"
+          ],
+          "unavailable": []
+        },
+        {
+          "do": "admit",
+          "id": "run_2",
+          "instance": "ins_1",
+          "project": "prj_1",
+          "node": "https://nexus-a.example:8377",
+          "ok": false
+        },
+        {
+          "do": "submit",
+          "instance": "ins_1",
+          "project": "prj_1",
+          "url": "https://nexus-b.example:8377",
+          "goes_to": null
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "1",
+            "nexus_urls": {
+              "urls": [
+                "https://nexus-b.example:8377"
+              ]
+            }
+          },
+          "status": 422,
+          "code": "in_use"
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "1",
+            "scoped_nexus_jobs_urls": {
+              "destinations": [
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ]
+            }
+          },
+          "status": 422,
+          "code": "in_use"
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "1",
+            "wake_controller": false
+          },
+          "status": 200,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "2",
+            "applied_revision": "1",
+            "apply_error": "nexus_urls has a server that is not approved for the credentials in use",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          },
+          "audit": {
+            "actor": "alice",
+            "revision": "2",
+            "changes": [
+              {
+                "setting": "wake_controller",
+                "from": true,
+                "to": false
+              }
+            ]
+          },
+          "running": {
+            "auto_switch": 0,
+            "wake_controller": 0
+          }
+        },
+        {
+          "do": "start",
+          "flags": {
+            "auto_switch": "AUTO_SWITCH_MODE_OFF",
+            "wake_controller": true,
+            "nexus_vm_image": "registry.example/worker:v1",
+            "nexus_network": "workers",
+            "nexus_worker_shares": [
+              "auth-main",
+              "cache/go"
+            ],
+            "nexus_urls": [
+              "https://nexus-a.example:8377",
+              "https://nexus-b.example:8377"
+            ],
+            "default_nexus_jobs_url": "https://nexus-a.example:8377",
+            "scoped_nexus_jobs_urls": [
+              {
+                "url": "https://nexus-b.example:8377",
+                "scopes": [
+                  "prj_1",
+                  "ins_9"
+                ]
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "scopes": [
+                  "prj_2"
+                ]
+              }
+            ],
+            "nexus_webhook_subscriptions": [
+              {
+                "subscription_id": "wh_a"
+              },
+              {
+                "subscription_id": "wh_b"
+              }
+            ]
+          },
+          "ok": true,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "2",
+            "apply_error": "nexus_urls has a server that is not approved for the credentials in use",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          },
+          "origins": {
+            "origins": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_JOBS"
+              },
+              {
+                "url": "https://nexus-a.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+              },
+              {
+                "url": "https://nexus-b.example:8377",
+                "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                "purpose": "NEXUS_PURPOSE_WORKERS"
+              },
+              {
+                "url": "https://nexus-b.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_JOBS"
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+              }
+            ],
+            "revision": "2",
+            "credentials_in_use": [
+              {
+                "purpose": "NEXUS_PURPOSE_WORKERS",
+                "credentials": [
+                  "NEXUS_CREDENTIAL_WORKER_KEY"
+                ]
+              },
+              {
+                "purpose": "NEXUS_PURPOSE_JOBS",
+                "credentials": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ]
+              },
+              {
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+                "credentials": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ]
+              }
+            ],
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "root",
+            "blocked": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "purpose": "NEXUS_PURPOSE_WORKERS",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_WORKER_KEY"
+                ],
+                "blocked_references": 1
+              },
+              {
+                "url": "https://nexus-b.example:8377",
+                "purpose": "NEXUS_PURPOSE_JOBS",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ],
+                "blocked_references": 1
+              }
+            ]
+          }
+        },
+        {
+          "do": "reconcile",
+          "id": "run_1",
+          "goes_to": null
+        },
+        {
+          "do": "reconcile",
+          "id": "job_1",
+          "goes_to": null
+        },
+        {
+          "do": "trust",
+          "body": {
+            "expected_revision": "1",
+            "add": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                "purpose": "NEXUS_PURPOSE_WORKERS"
+              },
+              {
+                "url": "https://nexus-b.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_JOBS"
+              }
+            ]
+          },
+          "status": 409,
+          "code": "stale_revision"
+        },
+        {
+          "do": "reconcile",
+          "id": "run_1",
+          "goes_to": null
+        },
+        {
+          "do": "trust",
+          "body": {
+            "expected_revision": "2",
+            "add": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                "purpose": "NEXUS_PURPOSE_WORKERS"
+              }
+            ]
+          },
+          "status": 200,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
+                "https://nexus-b.example:8377"
+              ],
+              "default_nexus_jobs_url": "https://nexus-a.example:8377",
+              "scoped_nexus_jobs_urls": [
+                {
+                  "url": "https://nexus-b.example:8377",
+                  "scopes": [
+                    "prj_1",
+                    "ins_9"
+                  ]
+                },
+                {
+                  "url": "https://nexus-c.example:8377",
+                  "scopes": [
+                    "prj_2"
+                  ]
+                }
+              ],
+              "nexus_webhook_subscriptions": [
+                {
+                  "subscription_id": "wh_a"
+                },
+                {
+                  "subscription_id": "wh_b"
+                }
+              ]
+            },
+            "saved_revision": "2",
+            "apply_error": "scoped_nexus_jobs_urls has a server that is not approved for the credentials in use",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          },
+          "audit": {
+            "actor": "root",
+            "revision": "3",
+            "changes": [
+              {
+                "setting": "trusted_nexus_origins",
+                "from": [
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_JOBS"
+                  },
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+                  },
+                  {
+                    "url": "https://nexus-b.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                    "purpose": "NEXUS_PURPOSE_WORKERS"
+                  },
+                  {
+                    "url": "https://nexus-b.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+                  },
+                  {
+                    "url": "https://nexus-c.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_JOBS"
+                  },
+                  {
+                    "url": "https://nexus-c.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+                  }
+                ],
+                "to": [
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                    "purpose": "NEXUS_PURPOSE_WORKERS"
+                  },
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_JOBS"
+                  },
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+                  },
+                  {
+                    "url": "https://nexus-b.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                    "purpose": "NEXUS_PURPOSE_WORKERS"
+                  },
+                  {
+                    "url": "https://nexus-b.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+                  },
+                  {
+                    "url": "https://nexus-c.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_JOBS"
+                  },
+                  {
+                    "url": "https://nexus-c.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+                  }
+                ]
+              }
+            ]
+          },
+          "origins": {
+            "origins": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                "purpose": "NEXUS_PURPOSE_WORKERS"
+              },
+              {
+                "url": "https://nexus-a.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_JOBS"
+              },
+              {
+                "url": "https://nexus-a.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+              },
+              {
+                "url": "https://nexus-b.example:8377",
+                "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                "purpose": "NEXUS_PURPOSE_WORKERS"
+              },
+              {
+                "url": "https://nexus-b.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_JOBS"
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+              }
+            ],
+            "revision": "3",
+            "credentials_in_use": [
+              {
+                "purpose": "NEXUS_PURPOSE_WORKERS",
+                "credentials": [
+                  "NEXUS_CREDENTIAL_WORKER_KEY"
+                ]
+              },
+              {
+                "purpose": "NEXUS_PURPOSE_JOBS",
+                "credentials": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ]
+              },
+              {
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+                "credentials": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ]
+              }
+            ],
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "root",
+            "blocked": [
+              {
+                "url": "https://nexus-b.example:8377",
+                "purpose": "NEXUS_PURPOSE_JOBS",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ],
+                "blocked_references": 1
+              }
+            ]
+          }
+        },
+        {
+          "do": "reconcile",
+          "id": "run_1",
+          "goes_to": "https://nexus-a.example:8377"
+        },
+        {
+          "do": "reconcile",
+          "id": "job_1",
+          "goes_to": null
+        },
+        {
+          "do": "trust",
+          "body": {
+            "expected_revision": "3",
+            "add": [
+              {
+                "url": "https://nexus-b.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_JOBS"
+              }
+            ]
+          },
+          "status": 200,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "nexus_vm_image": "registry.example/worker:v1",
+              "nexus_network": "workers",
+              "nexus_worker_shares": [
+                "auth-main",
+                "cache/go"
+              ],
+              "nexus_urls": [
+                "https://nexus-a.example:8377",
                 "https://nexus-b.example:8377"
               ],
               "default_nexus_jobs_url": "https://nexus-a.example:8377",
@@ -11455,63 +12313,100 @@
             "updated_by": "alice"
           },
           "audit": {
-            "actor": "alice",
-            "revision": "2",
+            "actor": "root",
+            "revision": "4",
             "changes": [
               {
-                "setting": "nexus_urls",
+                "setting": "trusted_nexus_origins",
                 "from": [
-                  "https://nexus-a.example:8377",
-                  "https://nexus-b.example:8377"
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                    "purpose": "NEXUS_PURPOSE_WORKERS"
+                  },
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_JOBS"
+                  },
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+                  },
+                  {
+                    "url": "https://nexus-b.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                    "purpose": "NEXUS_PURPOSE_WORKERS"
+                  },
+                  {
+                    "url": "https://nexus-b.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+                  },
+                  {
+                    "url": "https://nexus-c.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_JOBS"
+                  },
+                  {
+                    "url": "https://nexus-c.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+                  }
                 ],
                 "to": [
-                  "https://nexus-b.example:8377"
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                    "purpose": "NEXUS_PURPOSE_WORKERS"
+                  },
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_JOBS"
+                  },
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+                  },
+                  {
+                    "url": "https://nexus-b.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                    "purpose": "NEXUS_PURPOSE_WORKERS"
+                  },
+                  {
+                    "url": "https://nexus-b.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_JOBS"
+                  },
+                  {
+                    "url": "https://nexus-b.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+                  },
+                  {
+                    "url": "https://nexus-c.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_JOBS"
+                  },
+                  {
+                    "url": "https://nexus-c.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+                  }
                 ]
               }
             ]
-          }
-        },
-        {
-          "do": "refer",
-          "id": "run_1",
-          "instance": "ins_1",
-          "project": "prj_1",
-          "node": "https://nexus-a.example:8377"
-        },
-        {
-          "do": "trust",
-          "body": {
-            "expected_revision": "3",
-            "remove": [
-              {
-                "url": "https://nexus-a.example:8377",
-                "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
-                "purpose": "NEXUS_PURPOSE_WORKERS"
-              }
-            ]
           },
-          "status": 422,
-          "code": "in_use"
-        },
-        {
-          "do": "unrefer",
-          "id": "run_1"
-        },
-        {
-          "do": "trust",
-          "body": {
-            "expected_revision": "3",
-            "remove": [
-              {
-                "url": "https://nexus-a.example:8377",
-                "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
-                "purpose": "NEXUS_PURPOSE_WORKERS"
-              }
-            ]
-          },
-          "status": 200,
           "origins": {
             "origins": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                "purpose": "NEXUS_PURPOSE_WORKERS"
+              },
               {
                 "url": "https://nexus-a.example:8377",
                 "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
@@ -11571,7 +12466,450 @@
             ],
             "updated_at": "2026-12-30T09:00:00Z",
             "updated_by": "root"
+          }
+        },
+        {
+          "do": "reconcile",
+          "id": "job_1",
+          "goes_to": "https://nexus-b.example:8377"
+        }
+      ]
+    },
+    {
+      "id": "revoke_all_contact",
+      "steps": [
+        {
+          "do": "start",
+          "flags": {
+            "auto_switch": "AUTO_SWITCH_MODE_OFF",
+            "wake_controller": true,
+            "nexus_vm_image": "registry.example/worker:v1",
+            "nexus_network": "workers",
+            "nexus_worker_shares": [
+              "auth-main",
+              "cache/go"
+            ],
+            "nexus_urls": [
+              "https://nexus-a.example:8377",
+              "https://nexus-b.example:8377"
+            ],
+            "default_nexus_jobs_url": "https://nexus-a.example:8377",
+            "scoped_nexus_jobs_urls": [
+              {
+                "url": "https://nexus-b.example:8377",
+                "scopes": [
+                  "prj_1",
+                  "ins_9"
+                ]
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "scopes": [
+                  "prj_2"
+                ]
+              }
+            ],
+            "nexus_webhook_subscriptions": [
+              {
+                "subscription_id": "wh_a"
+              },
+              {
+                "subscription_id": "wh_b"
+              }
+            ]
           },
+          "ok": true
+        },
+        {
+          "do": "admit",
+          "id": "job_1",
+          "instance": "ins_1",
+          "project": "prj_1",
+          "jobs_url": "https://nexus-b.example:8377",
+          "ok": true
+        },
+        {
+          "do": "trust",
+          "body": {
+            "expected_revision": "1",
+            "remove": [
+              {
+                "url": "https://nexus-b.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_JOBS"
+              }
+            ]
+          },
+          "status": 200,
+          "audit": {
+            "actor": "root",
+            "revision": "2",
+            "changes": [
+              {
+                "setting": "trusted_nexus_origins",
+                "from": [
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                    "purpose": "NEXUS_PURPOSE_WORKERS"
+                  },
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_JOBS"
+                  },
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+                  },
+                  {
+                    "url": "https://nexus-b.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                    "purpose": "NEXUS_PURPOSE_WORKERS"
+                  },
+                  {
+                    "url": "https://nexus-b.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_JOBS"
+                  },
+                  {
+                    "url": "https://nexus-b.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+                  },
+                  {
+                    "url": "https://nexus-c.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_JOBS"
+                  },
+                  {
+                    "url": "https://nexus-c.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+                  }
+                ],
+                "to": [
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                    "purpose": "NEXUS_PURPOSE_WORKERS"
+                  },
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_JOBS"
+                  },
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+                  },
+                  {
+                    "url": "https://nexus-b.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                    "purpose": "NEXUS_PURPOSE_WORKERS"
+                  },
+                  {
+                    "url": "https://nexus-b.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+                  },
+                  {
+                    "url": "https://nexus-c.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_JOBS"
+                  },
+                  {
+                    "url": "https://nexus-c.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+                  }
+                ]
+              }
+            ]
+          },
+          "origins": {
+            "origins": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                "purpose": "NEXUS_PURPOSE_WORKERS"
+              },
+              {
+                "url": "https://nexus-a.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_JOBS"
+              },
+              {
+                "url": "https://nexus-a.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+              },
+              {
+                "url": "https://nexus-b.example:8377",
+                "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                "purpose": "NEXUS_PURPOSE_WORKERS"
+              },
+              {
+                "url": "https://nexus-b.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_JOBS"
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+              }
+            ],
+            "revision": "2",
+            "credentials_in_use": [
+              {
+                "purpose": "NEXUS_PURPOSE_WORKERS",
+                "credentials": [
+                  "NEXUS_CREDENTIAL_WORKER_KEY"
+                ]
+              },
+              {
+                "purpose": "NEXUS_PURPOSE_JOBS",
+                "credentials": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ]
+              },
+              {
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+                "credentials": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ]
+              }
+            ],
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "root",
+            "blocked": [
+              {
+                "url": "https://nexus-b.example:8377",
+                "purpose": "NEXUS_PURPOSE_JOBS",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ],
+                "blocked_references": 1
+              }
+            ]
+          }
+        },
+        {
+          "do": "contact",
+          "purpose": "NEXUS_PURPOSE_WORKERS",
+          "url": "https://nexus-b.example:8377",
+          "sends": [
+            "NEXUS_CREDENTIAL_WORKER_KEY"
+          ]
+        },
+        {
+          "do": "contact",
+          "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+          "url": "https://nexus-b.example:8377",
+          "sends": [
+            "NEXUS_CREDENTIAL_JOBS_KEY"
+          ]
+        },
+        {
+          "do": "trust",
+          "body": {
+            "expected_revision": "2",
+            "add": [
+              {
+                "url": "https://nexus-b.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_JOBS"
+              }
+            ]
+          },
+          "status": 200,
+          "audit": {
+            "actor": "root",
+            "revision": "3",
+            "changes": [
+              {
+                "setting": "trusted_nexus_origins",
+                "from": [
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                    "purpose": "NEXUS_PURPOSE_WORKERS"
+                  },
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_JOBS"
+                  },
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+                  },
+                  {
+                    "url": "https://nexus-b.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                    "purpose": "NEXUS_PURPOSE_WORKERS"
+                  },
+                  {
+                    "url": "https://nexus-b.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+                  },
+                  {
+                    "url": "https://nexus-c.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_JOBS"
+                  },
+                  {
+                    "url": "https://nexus-c.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+                  }
+                ],
+                "to": [
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                    "purpose": "NEXUS_PURPOSE_WORKERS"
+                  },
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_JOBS"
+                  },
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+                  },
+                  {
+                    "url": "https://nexus-b.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                    "purpose": "NEXUS_PURPOSE_WORKERS"
+                  },
+                  {
+                    "url": "https://nexus-b.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_JOBS"
+                  },
+                  {
+                    "url": "https://nexus-b.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+                  },
+                  {
+                    "url": "https://nexus-c.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_JOBS"
+                  },
+                  {
+                    "url": "https://nexus-c.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+                  }
+                ]
+              }
+            ]
+          },
+          "origins": {
+            "origins": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                "purpose": "NEXUS_PURPOSE_WORKERS"
+              },
+              {
+                "url": "https://nexus-a.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_JOBS"
+              },
+              {
+                "url": "https://nexus-a.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+              },
+              {
+                "url": "https://nexus-b.example:8377",
+                "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                "purpose": "NEXUS_PURPOSE_WORKERS"
+              },
+              {
+                "url": "https://nexus-b.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_JOBS"
+              },
+              {
+                "url": "https://nexus-b.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_JOBS"
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+              }
+            ],
+            "revision": "3",
+            "credentials_in_use": [
+              {
+                "purpose": "NEXUS_PURPOSE_WORKERS",
+                "credentials": [
+                  "NEXUS_CREDENTIAL_WORKER_KEY"
+                ]
+              },
+              {
+                "purpose": "NEXUS_PURPOSE_JOBS",
+                "credentials": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ]
+              },
+              {
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+                "credentials": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ]
+              }
+            ],
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "root"
+          }
+        },
+        {
+          "do": "trust",
+          "body": {
+            "expected_revision": "3",
+            "remove": [
+              {
+                "url": "https://nexus-b.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_JOBS"
+              },
+              {
+                "url": "https://nexus-b.example:8377",
+                "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                "purpose": "NEXUS_PURPOSE_WORKERS"
+              },
+              {
+                "url": "https://nexus-b.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+              }
+            ]
+          },
+          "status": 200,
           "audit": {
             "actor": "root",
             "revision": "4",
@@ -11623,26 +12961,16 @@
                 "to": [
                   {
                     "url": "https://nexus-a.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                    "purpose": "NEXUS_PURPOSE_WORKERS"
+                  },
+                  {
+                    "url": "https://nexus-a.example:8377",
                     "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
                     "purpose": "NEXUS_PURPOSE_JOBS"
                   },
                   {
                     "url": "https://nexus-a.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                    "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
-                  },
-                  {
-                    "url": "https://nexus-b.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
-                    "purpose": "NEXUS_PURPOSE_WORKERS"
-                  },
-                  {
-                    "url": "https://nexus-b.example:8377",
-                    "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
-                    "purpose": "NEXUS_PURPOSE_JOBS"
-                  },
-                  {
-                    "url": "https://nexus-b.example:8377",
                     "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
                     "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
                   },
@@ -11659,13 +12987,249 @@
                 ]
               }
             ]
+          },
+          "origins": {
+            "origins": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                "purpose": "NEXUS_PURPOSE_WORKERS"
+              },
+              {
+                "url": "https://nexus-a.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_JOBS"
+              },
+              {
+                "url": "https://nexus-a.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_JOBS"
+              },
+              {
+                "url": "https://nexus-c.example:8377",
+                "credential": "NEXUS_CREDENTIAL_JOBS_KEY",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY"
+              }
+            ],
+            "revision": "4",
+            "credentials_in_use": [
+              {
+                "purpose": "NEXUS_PURPOSE_WORKERS",
+                "credentials": [
+                  "NEXUS_CREDENTIAL_WORKER_KEY"
+                ]
+              },
+              {
+                "purpose": "NEXUS_PURPOSE_JOBS",
+                "credentials": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ]
+              },
+              {
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+                "credentials": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ]
+              }
+            ],
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "root",
+            "blocked": [
+              {
+                "url": "https://nexus-b.example:8377",
+                "purpose": "NEXUS_PURPOSE_WORKERS",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_WORKER_KEY"
+                ]
+              },
+              {
+                "url": "https://nexus-b.example:8377",
+                "purpose": "NEXUS_PURPOSE_JOBS",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ],
+                "blocked_references": 1
+              },
+              {
+                "url": "https://nexus-b.example:8377",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ]
+              }
+            ]
           }
+        },
+        {
+          "do": "contact",
+          "purpose": "NEXUS_PURPOSE_WORKERS",
+          "url": "https://nexus-b.example:8377"
+        },
+        {
+          "do": "contact",
+          "purpose": "NEXUS_PURPOSE_JOBS",
+          "url": "https://nexus-b.example:8377"
+        },
+        {
+          "do": "contact",
+          "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+          "url": "https://nexus-b.example:8377"
+        },
+        {
+          "do": "reconcile",
+          "id": "job_1",
+          "goes_to": null
+        },
+        {
+          "do": "replay",
+          "asks": [
+            "https://nexus-a.example:8377",
+            "https://nexus-c.example:8377"
+          ],
+          "unavailable": [
+            "https://nexus-b.example:8377"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "revoke_one_of_two_credentials",
+      "steps": [
+        {
+          "do": "start",
+          "flags": {
+            "auto_switch": "AUTO_SWITCH_MODE_OFF",
+            "nexus_urls": [
+              "https://nexus-a.example:8377"
+            ]
+          },
+          "ok": true,
+          "credentials": {
+            "NEXUS_PURPOSE_WORKERS": [
+              "NEXUS_CREDENTIAL_WORKER_KEY",
+              "NEXUS_CREDENTIAL_CLIENT_CERTIFICATE"
+            ]
+          }
+        },
+        {
+          "do": "admit",
+          "id": "run_1",
+          "instance": "ins_1",
+          "project": "prj_1",
+          "node": "https://nexus-a.example:8377",
+          "ok": true
+        },
+        {
+          "do": "trust",
+          "body": {
+            "expected_revision": "1",
+            "remove": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "credential": "NEXUS_CREDENTIAL_CLIENT_CERTIFICATE",
+                "purpose": "NEXUS_PURPOSE_WORKERS"
+              }
+            ]
+          },
+          "status": 200,
+          "audit": {
+            "actor": "root",
+            "revision": "2",
+            "changes": [
+              {
+                "setting": "trusted_nexus_origins",
+                "from": [
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                    "purpose": "NEXUS_PURPOSE_WORKERS"
+                  },
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_CLIENT_CERTIFICATE",
+                    "purpose": "NEXUS_PURPOSE_WORKERS"
+                  }
+                ],
+                "to": [
+                  {
+                    "url": "https://nexus-a.example:8377",
+                    "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                    "purpose": "NEXUS_PURPOSE_WORKERS"
+                  }
+                ]
+              }
+            ]
+          },
+          "origins": {
+            "origins": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "credential": "NEXUS_CREDENTIAL_WORKER_KEY",
+                "purpose": "NEXUS_PURPOSE_WORKERS"
+              }
+            ],
+            "revision": "2",
+            "credentials_in_use": [
+              {
+                "purpose": "NEXUS_PURPOSE_WORKERS",
+                "credentials": [
+                  "NEXUS_CREDENTIAL_WORKER_KEY",
+                  "NEXUS_CREDENTIAL_CLIENT_CERTIFICATE"
+                ]
+              },
+              {
+                "purpose": "NEXUS_PURPOSE_JOBS",
+                "credentials": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ]
+              },
+              {
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+                "credentials": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ]
+              }
+            ],
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "root",
+            "blocked": [
+              {
+                "url": "https://nexus-a.example:8377",
+                "purpose": "NEXUS_PURPOSE_WORKERS",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_CLIENT_CERTIFICATE"
+                ],
+                "blocked_references": 1
+              },
+              {
+                "url": "https://nexus-a.example:8377",
+                "purpose": "NEXUS_PURPOSE_WEBHOOK_REPLAY",
+                "missing_approvals": [
+                  "NEXUS_CREDENTIAL_JOBS_KEY"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "do": "reconcile",
+          "id": "run_1",
+          "goes_to": null
+        },
+        {
+          "do": "contact",
+          "purpose": "NEXUS_PURPOSE_WORKERS",
+          "url": "https://nexus-a.example:8377"
         }
       ]
     },
     {
       "id": "origins_patch",
-      "title": "How the approvals are changed",
       "steps": [
         {
           "do": "start",
@@ -12189,7 +13753,6 @@
     },
     {
       "id": "admission_and_removal",
-      "title": "Whichever comes first wins: the admission, and the removal is refused, or the removal, and the admission is",
       "steps": [
         {
           "do": "start",
@@ -12654,7 +14217,6 @@
     },
     {
       "id": "share_records",
-      "title": "A share follows the record with its name and the one for <parent>/*, never that of the bare parent",
       "steps": [
         {
           "do": "start",
@@ -12951,7 +14513,6 @@
     },
     {
       "id": "share_wildcard_is_one_level",
-      "title": "<parent>/* is for its folders with a valid credential_ref, not for the parent and nothing deeper",
       "steps": [
         {
           "do": "start",
@@ -13055,7 +14616,6 @@
     },
     {
       "id": "share_without_owners",
-      "title": "A record without owners is a record: nobody may use the share. No record: open by default",
       "steps": [
         {
           "do": "start",
@@ -13176,7 +14736,6 @@
     },
     {
       "id": "daemon_routing_shares",
-      "title": "--nexus-routing-shares replaces the defaults for routed workers, also if it is empty; the instance's own shares for them come first",
       "steps": [
         {
           "do": "start",
@@ -13421,7 +14980,6 @@
     },
     {
       "id": "unlimited_instance",
-      "title": "An instance with keep_resources_in_scope off isn't limited, and doesn't limit the defaults",
       "steps": [
         {
           "do": "start",

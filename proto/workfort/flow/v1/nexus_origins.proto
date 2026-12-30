@@ -37,10 +37,14 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 // Before Flow contacts a Nexus for a purpose, it checks that the origin is approved
 // for that purpose with every credential that it would send, or with
 // NEXUS_CREDENTIAL_NONE if it would send none. If not, it sends nothing at all, not
-// even without the credential. It checks at every use: also for retries, for runs
-// and jobs that are pinned to a server, and for a credential that Flow falls back
-// to because another isn't configured. So a changed credential file or flag never
-// takes an old approval with it.
+// even without the credential. It checks right before every use: also for retries,
+// for runs and jobs that are pinned to a server, and for a credential that Flow
+// falls back to because another isn't configured.
+//
+// NexusCredential names the slot that a credential is configured in, not the
+// credential itself. Another slot or another purpose always needs an approval of
+// its own. A new credential in the same slot, such as a rotated key, keeps the
+// approvals of the slot: nothing here shows that it was replaced.
 //
 // Which credential Flow uses is up to the operator's files and environment, and is
 // in credentials_in_use. No secret is ever in these messages, in the audit events
@@ -50,19 +54,44 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 // ---------------
 // Flow asks a Nexus to send missed webhook events again with the credential for
 // jobs. That is a purpose of its own. Flow asks only the job destinations and
-// nodes in its settings that are approved for it, and skips the others. A missing
-// approval for replays never keeps the settings from being applied. Flow asks no
-// further origin because the first one failed or doesn't know the subscription,
-// unless that one is approved too.
+// nodes in its settings that are approved for it. The others are in blocked, and
+// Flow reports replays from them as unavailable, never as done or as having missed
+// nothing. A missing approval for replays never keeps the settings from being
+// applied. Flow asks no further origin because the first one failed or doesn't know
+// the subscription, unless that one is approved too.
+//
+// Revoking
+// --------
+// policy:super_admin can remove any approval at any time, also while settings, active
+// runs, jobs or the configs of instances use the server. It is never "in_use": that
+// code protects the runtime settings, not the authority to send a credential. Once
+// the removal is stored, Flow starts no request that needs the approval, also not
+// after a restart. For what uses the server:
+//   - Runs, jobs and configs stay pinned to it. Flow never moves them to another
+//     server or another credential, and never sends less instead.
+//   - Flow sends nothing more for them: no status request, no retry and no
+//     cancellation. It shows them as blocked. Being blocked never makes a run or job
+//     completed, failed or cancelled.
+//   - New runs, jobs and configs for it are refused.
+//   - The settings keep the server, and taking it out of them is still "in_use" (see
+//     "Runs and references" in runtime_settings.proto) while something refers to it.
+// Only another PATCH that adds the approval ends this. Then Flow goes on with the
+// same runs and jobs on the same server.
+//
+// Each approval is separate, so removing the one for jobs leaves those for workers
+// and for replays. To end all contact with a server, remove all its approvals in one
+// PATCH.
 //
 // Seed
 // ----
 // Flow stores the first approvals in the same transaction, and with the same
 // durable mark, as the settings for Nexus (see "Seed" in runtime_settings.proto),
-// as revision 1. They come only from what the operator configured for that start,
-// with the credentials in use then:
+// as revision 1. They come only from what the operator configured for that start:
 //   - each node: for workers;
 //   - each job destination: for jobs and for webhook replays.
+// Each is approved with the credentials that Flow really uses for that purpose at that
+// start. That can be its service token, for workers as well as for jobs. A credential
+// that Flow would only fall back to isn't approved.
 // A node that is no job destination isn't approved for replays, because they would
 // give it the credential for jobs; a super admin can approve it. From then on only
 // PATCH changes the approvals. Flow never seeds them again, also not if there are
@@ -76,15 +105,10 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 //      names the rule, never the refused value.
 //   2. expected_revision. If it is missing, or isn't revision, the answer is 409
 //      with the code "stale_revision".
-//   3. Removals. Flow refuses (422, code "in_use") to remove an approval that it
-//      needs with the credentials in use: for a node or a job destination in the
-//      saved settings, or for the server of an active run or job. Take the server
-//      out of the settings first, and wait for or stop its runs. An approval for
-//      replays, or for a credential that Flow doesn't use, can always be removed.
-//   4. Flow stores the approvals, the next revision and an audit event in one
+//   3. Flow stores the approvals, the next revision and an audit event in one
 //      transaction. The event has the caller, the revision and the approvals before
 //      and after.
-//   5. If saved settings aren't applied, Flow tries again.
+//   4. If saved settings aren't applied, Flow tries again.
 // Adding what is there, or removing what isn't, changes nothing. A request that
 // changes nothing is 200 without a new revision or audit event. A refused request
 // changes nothing.
@@ -93,8 +117,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 // and instance configs are serialized with each other; see "Runs and references"
 // in runtime_settings.proto.
 
-// NexusCredential is a kind of credential that Flow has for Nexus. It is never the
-// credential itself.
+// NexusCredential is a slot that Flow can have a credential for Nexus in. It is never
+// the credential itself, and doesn't tell two credentials in the same slot apart.
 enum NexusCredential {
   // Never stored, and refused in a PATCH (422). In an answer it means a kind that
   // the reader doesn't know.
@@ -108,7 +132,7 @@ enum NexusCredential {
   // The key that is only for jobs.
   NEXUS_CREDENTIAL_JOBS_KEY = 3;
   // Flow's own service token, which other services accept too. Flow falls back to it
-  // for jobs if there is neither key nor client certificate.
+  // if there is neither key nor client certificate: for workers and for jobs.
   NEXUS_CREDENTIAL_SERVICE_TOKEN = 4;
   // Flow's TLS client certificate. Flow may present it together with a key; then
   // both have to be approved.
@@ -146,6 +170,22 @@ message NexusCredentialUse {
   repeated NexusCredential credentials = 2;
 }
 
+// NexusBlockedUse is a server that Flow would use for a purpose, but sends nothing
+// to, because an approval is missing.
+message NexusBlockedUse {
+  // For workers and jobs, a server in the saved settings or of an active run, job or
+  // config of an instance. For replays, a job destination or node in the saved
+  // settings: replays from it are unavailable.
+  string url = 1;
+  NexusPurpose purpose = 2;
+  // The credentials in use that lack an approval, at least one, in the order of the
+  // enum. NEXUS_CREDENTIAL_NONE: Flow has none, and that isn't approved.
+  repeated NexusCredential missing_approvals = 3;
+  // How many active runs, jobs and configs of instances are pinned to url for this
+  // purpose, and so are blocked. Always 0 for replays.
+  uint32 blocked_references = 4;
+}
+
 // GetTrustedNexusOriginsResponse is the answer of GET and PATCH
 // /v1/settings/nexus-origins.
 message GetTrustedNexusOriginsResponse {
@@ -162,6 +202,10 @@ message GetTrustedNexusOriginsResponse {
   google.protobuf.Timestamp updated_at = 4;
   // Principal that stored revision. Empty for the seed.
   string updated_by = 5;
+  // What Flow can't do now because an approval is missing, each url and purpose once,
+  // ordered by url, then purpose. Flow works it out for each answer, so it can change
+  // without a new revision.
+  repeated NexusBlockedUse blocked = 6;
 }
 
 // PatchTrustedNexusOriginsRequest is the body of PATCH

@@ -28,7 +28,7 @@ interface Audit {
 interface Step {
   do: "start" | "patch" | "get" | "reload" | "apply" | "wake" | "ack" | "expire" | "hold" | "release" | "connect"
     | "submit" | "instance" | "resource" | "refer" | "unrefer"
-    | "trust" | "contact" | "replay" | "admit" | "launch";
+    | "trust" | "contact" | "replay" | "reconcile" | "admit" | "launch";
   flags?: JsonValue;
   ok?: boolean;
   id?: string;
@@ -64,6 +64,7 @@ interface Step {
   purpose?: string;
   sends?: string[];
   asks?: string[];
+  unavailable?: string[];
 }
 interface Rule {
   principals?: string[];
@@ -297,11 +298,14 @@ class Server {
 
   /** Whether url is approved for the purpose with everything that Flow would send. */
   private mayContact(url: string, purpose: proto.NexusPurpose): boolean {
-    return (
-      this.approveAll ||
-      this.uses
-        .get(purpose)!
-        .every((c) => this.trusted.some((o) => o.url === url && o.credential === c && o.purpose === purpose))
+    return this.missing(url, purpose).length === 0;
+  }
+
+  /** The credentials in use for the purpose that url isn't approved for. */
+  private missing(url: string, purpose: proto.NexusPurpose): proto.NexusCredential[] {
+    if (this.approveAll) return [];
+    return (this.uses.get(purpose) ?? []).filter(
+      (c) => !this.trusted.some((o) => o.url === url && o.credential === c && o.purpose === purpose),
     );
   }
 
@@ -315,13 +319,29 @@ class Server {
     return uses.filter(([, purpose, urls]) => !urls.every((u) => this.mayContact(u, purpose))).map(([name]) => name);
   }
 
-  /** Whether an approval is for a credential in use, and for a server in the settings or of a reference. */
-  private needs(o: proto.TrustedNexusOrigin): boolean {
+  /** The servers in use that Flow may send nothing to. */
+  private blocked(): MessageInitShape<typeof proto.NexusBlockedUseSchema>[] {
+    if (!this.settings) return [];
+    const nodes = this.settings.nexusUrls;
+    const jobs = jobUrls(this.settings);
     const refs = [...this.references.values()];
-    let urls: (string | undefined)[] = [];
-    if (o.purpose === NexusPurpose.WORKERS) urls = [...this.settings!.nexusUrls, ...refs.map((r) => r.node)];
-    if (o.purpose === NexusPurpose.JOBS) urls = [...jobUrls(this.settings!), ...refs.map((r) => r.jobs_url)];
-    return this.uses.get(o.purpose)!.includes(o.credential) && urls.includes(o.url);
+    const pinned = (urls: (string | undefined)[]) => urls.filter((u) => u !== undefined);
+    const uses: [proto.NexusPurpose, string[], string[]][] = [
+      [NexusPurpose.WORKERS, nodes, pinned(refs.map((r) => r.node))],
+      [NexusPurpose.JOBS, jobs, pinned(refs.map((r) => r.jobs_url))],
+      [NexusPurpose.WEBHOOK_REPLAY, [...jobs, ...nodes], []],
+    ];
+    return uses
+      .flatMap(([purpose, urls, references]) =>
+        [...new Set([...urls, ...references])].map((url) => ({
+          url,
+          purpose,
+          missingApprovals: this.missing(url, purpose),
+          blockedReferences: references.filter((u) => u === url).length,
+        })),
+      )
+      .filter((b) => b.missingApprovals.length > 0)
+      .sort((a, b) => (a.url !== b.url ? (a.url < b.url ? -1 : 1) : a.purpose - b.purpose));
   }
 
   patchTrusted(body: JsonValue): { status: number; code?: string; audit?: Audit } {
@@ -343,7 +363,6 @@ class Server {
     if (req.expectedRevision === 0n || req.expectedRevision !== this.trustedRevision) {
       return { status: 409, code: "stale_revision" };
     }
-    if (this.trusted.some((o) => remove.has(originKey(o)) && this.needs(o))) return { status: 422, code: "in_use" };
     const old = this.trusted;
     const next = old.filter((o) => !remove.has(originKey(o)));
     let changed = next.length !== old.length;
@@ -378,6 +397,7 @@ class Server {
       credentialsInUse: [...this.uses].map(([purpose, credentials]) => ({ purpose, credentials })),
       updatedAt: this.trustedAt ? timestampFromDate(new Date(this.trustedAt)) : undefined,
       updatedBy: this.trustedBy,
+      blocked: this.blocked(),
     });
   }
 
@@ -388,10 +408,18 @@ class Server {
     return this.uses.get(p)!.map((c) => `NEXUS_CREDENTIAL_${NexusCredential[c]}`);
   }
 
-  /** Whom Flow asks for missed webhook events. */
-  replay(): string[] {
-    const urls = new Set([...jobUrls(this.settings!), ...this.settings!.nexusUrls]);
-    return [...urls].filter((url) => this.mayContact(url, NexusPurpose.WEBHOOK_REPLAY));
+  /** Whom Flow asks for missed webhook events, and whose are unavailable. */
+  replay(): { asks: string[]; unavailable: string[] } {
+    const urls = [...new Set([...jobUrls(this.settings!), ...this.settings!.nexusUrls])];
+    const may = (url: string) => this.mayContact(url, NexusPurpose.WEBHOOK_REPLAY);
+    return { asks: urls.filter(may), unavailable: urls.filter((url) => !may(url)) };
+  }
+
+  /** The server that Flow contacts for a run or job, only ever the one it is pinned to; null if that is blocked. */
+  reconcile(id: string): string | null {
+    const ref = this.references.get(id)!;
+    const [url, purpose] = ref.node ? [ref.node, NexusPurpose.WORKERS] : [ref.jobs_url!, NexusPurpose.JOBS];
+    return this.mayContact(url, purpose) ? url : null;
   }
 
   /** Records a new reference, unless the settings lack what it refers to. */
@@ -415,10 +443,11 @@ class Server {
   apply(revision: bigint, reloadError: string): void {
     if (revision !== this.revision || revision === this.applied) return;
     const settings = this.history.get(revision)!;
+    this.applyError = reloadError;
+    if (reloadError) return;
+    // A missing approval holds back only the use of that server.
     const [untrusted] = this.untrusted(settings);
-    this.applyError =
-      reloadError || (untrusted ? `${untrusted} has a server that is not approved for the credentials in use` : "");
-    if (this.applyError) return;
+    if (untrusted) this.applyError = `${untrusted} has a server that is not approved for the credentials in use`;
     const wanted: Record<string, boolean> = {
       auto_switch: settings.autoSwitch !== AutoSwitchMode.OFF,
       wake_controller: settings.wakeController,
@@ -427,7 +456,7 @@ class Server {
       if (on && this.running[loop] === 0) this.running[loop]++;
       else if (!on && this.running[loop]! > 0) this.running[loop]!--;
     }
-    this.applied = revision;
+    if (!untrusted) this.applied = revision;
     this.startAgents();
   }
 
@@ -670,7 +699,10 @@ describe("flow runtime settings", () => {
           expect(server.contact(step)).toEqual(step.sends);
           break;
         case "replay":
-          expect(server.replay()).toEqual(step.asks);
+          expect(server.replay()).toEqual({ asks: step.asks, unavailable: step.unavailable });
+          break;
+        case "reconcile":
+          expect(server.reconcile(step.id!)).toBe(step.goes_to);
           break;
         case "admit":
           expect(server.admit(step)).toBe(step.ok);
@@ -767,6 +799,12 @@ describe("flow runtime settings", () => {
       ["url", "scalar"],
       ["credential", "enum"],
       ["purpose", "enum"],
+    ]);
+    expect(proto.NexusBlockedUseSchema.fields.map((f) => f.name)).toEqual([
+      "url",
+      "purpose",
+      "missing_approvals",
+      "blocked_references",
     ]);
     expect(proto.NexusWebhookSubscriptionSchema.fields.map((f) => f.name)).toEqual(["subscription_id"]);
   });

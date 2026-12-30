@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/flow/v1/nexus_origins.proto.
  */
 export const file_workfort_flow_v1_nexus_origins: GenFile = /*@__PURE__*/
-  fileDesc("CiR3b3JrZm9ydC9mbG93L3YxL25leHVzX29yaWdpbnMucHJvdG8SEHdvcmtmb3J0LmZsb3cudjEiiQEKElRydXN0ZWROZXh1c09yaWdpbhILCgN1cmwYASABKAkSNQoKY3JlZGVudGlhbBgCIAEoDjIhLndvcmtmb3J0LmZsb3cudjEuTmV4dXNDcmVkZW50aWFsEi8KB3B1cnBvc2UYAyABKA4yHi53b3JrZm9ydC5mbG93LnYxLk5leHVzUHVycG9zZSJ9ChJOZXh1c0NyZWRlbnRpYWxVc2USLwoHcHVycG9zZRgBIAEoDjIeLndvcmtmb3J0LmZsb3cudjEuTmV4dXNQdXJwb3NlEjYKC2NyZWRlbnRpYWxzGAIgAygOMiEud29ya2ZvcnQuZmxvdy52MS5OZXh1c0NyZWRlbnRpYWwi7wEKHkdldFRydXN0ZWROZXh1c09yaWdpbnNSZXNwb25zZRI1CgdvcmlnaW5zGAEgAygLMiQud29ya2ZvcnQuZmxvdy52MS5UcnVzdGVkTmV4dXNPcmlnaW4SEAoIcmV2aXNpb24YAiABKAQSQAoSY3JlZGVudGlhbHNfaW5fdXNlGAMgAygLMiQud29ya2ZvcnQuZmxvdy52MS5OZXh1c0NyZWRlbnRpYWxVc2USLgoKdXBkYXRlZF9hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEgoKdXBkYXRlZF9ieRgFIAEoCSKlAQofUGF0Y2hUcnVzdGVkTmV4dXNPcmlnaW5zUmVxdWVzdBIZChFleHBlY3RlZF9yZXZpc2lvbhgBIAEoBBIxCgNhZGQYAiADKAsyJC53b3JrZm9ydC5mbG93LnYxLlRydXN0ZWROZXh1c09yaWdpbhI0CgZyZW1vdmUYAyADKAsyJC53b3JrZm9ydC5mbG93LnYxLlRydXN0ZWROZXh1c09yaWdpbirbAQoPTmV4dXNDcmVkZW50aWFsEiAKHE5FWFVTX0NSRURFTlRJQUxfVU5TUEVDSUZJRUQQABIZChVORVhVU19DUkVERU5USUFMX05PTkUQARIfChtORVhVU19DUkVERU5USUFMX1dPUktFUl9LRVkQAhIdChlORVhVU19DUkVERU5USUFMX0pPQlNfS0VZEAMSIgoeTkVYVVNfQ1JFREVOVElBTF9TRVJWSUNFX1RPS0VOEAQSJwojTkVYVVNfQ1JFREVOVElBTF9DTElFTlRfQ0VSVElGSUNBVEUQBSqCAQoMTmV4dXNQdXJwb3NlEh0KGU5FWFVTX1BVUlBPU0VfVU5TUEVDSUZJRUQQABIZChVORVhVU19QVVJQT1NFX1dPUktFUlMQARIWChJORVhVU19QVVJQT1NFX0pPQlMQAhIgChxORVhVU19QVVJQT1NFX1dFQkhPT0tfUkVQTEFZEANCO1o5Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2Zsb3cvdjE7Zmxvd3YxYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("CiR3b3JrZm9ydC9mbG93L3YxL25leHVzX29yaWdpbnMucHJvdG8SEHdvcmtmb3J0LmZsb3cudjEiiQEKElRydXN0ZWROZXh1c09yaWdpbhILCgN1cmwYASABKAkSNQoKY3JlZGVudGlhbBgCIAEoDjIhLndvcmtmb3J0LmZsb3cudjEuTmV4dXNDcmVkZW50aWFsEi8KB3B1cnBvc2UYAyABKA4yHi53b3JrZm9ydC5mbG93LnYxLk5leHVzUHVycG9zZSJ9ChJOZXh1c0NyZWRlbnRpYWxVc2USLwoHcHVycG9zZRgBIAEoDjIeLndvcmtmb3J0LmZsb3cudjEuTmV4dXNQdXJwb3NlEjYKC2NyZWRlbnRpYWxzGAIgAygOMiEud29ya2ZvcnQuZmxvdy52MS5OZXh1c0NyZWRlbnRpYWwiqQEKD05leHVzQmxvY2tlZFVzZRILCgN1cmwYASABKAkSLwoHcHVycG9zZRgCIAEoDjIeLndvcmtmb3J0LmZsb3cudjEuTmV4dXNQdXJwb3NlEjwKEW1pc3NpbmdfYXBwcm92YWxzGAMgAygOMiEud29ya2ZvcnQuZmxvdy52MS5OZXh1c0NyZWRlbnRpYWwSGgoSYmxvY2tlZF9yZWZlcmVuY2VzGAQgASgNIqMCCh5HZXRUcnVzdGVkTmV4dXNPcmlnaW5zUmVzcG9uc2USNQoHb3JpZ2lucxgBIAMoCzIkLndvcmtmb3J0LmZsb3cudjEuVHJ1c3RlZE5leHVzT3JpZ2luEhAKCHJldmlzaW9uGAIgASgEEkAKEmNyZWRlbnRpYWxzX2luX3VzZRgDIAMoCzIkLndvcmtmb3J0LmZsb3cudjEuTmV4dXNDcmVkZW50aWFsVXNlEi4KCnVwZGF0ZWRfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhIKCnVwZGF0ZWRfYnkYBSABKAkSMgoHYmxvY2tlZBgGIAMoCzIhLndvcmtmb3J0LmZsb3cudjEuTmV4dXNCbG9ja2VkVXNlIqUBCh9QYXRjaFRydXN0ZWROZXh1c09yaWdpbnNSZXF1ZXN0EhkKEWV4cGVjdGVkX3JldmlzaW9uGAEgASgEEjEKA2FkZBgCIAMoCzIkLndvcmtmb3J0LmZsb3cudjEuVHJ1c3RlZE5leHVzT3JpZ2luEjQKBnJlbW92ZRgDIAMoCzIkLndvcmtmb3J0LmZsb3cudjEuVHJ1c3RlZE5leHVzT3JpZ2luKtsBCg9OZXh1c0NyZWRlbnRpYWwSIAocTkVYVVNfQ1JFREVOVElBTF9VTlNQRUNJRklFRBAAEhkKFU5FWFVTX0NSRURFTlRJQUxfTk9ORRABEh8KG05FWFVTX0NSRURFTlRJQUxfV09SS0VSX0tFWRACEh0KGU5FWFVTX0NSRURFTlRJQUxfSk9CU19LRVkQAxIiCh5ORVhVU19DUkVERU5USUFMX1NFUlZJQ0VfVE9LRU4QBBInCiNORVhVU19DUkVERU5USUFMX0NMSUVOVF9DRVJUSUZJQ0FURRAFKoIBCgxOZXh1c1B1cnBvc2USHQoZTkVYVVNfUFVSUE9TRV9VTlNQRUNJRklFRBAAEhkKFU5FWFVTX1BVUlBPU0VfV09SS0VSUxABEhYKEk5FWFVTX1BVUlBPU0VfSk9CUxACEiAKHE5FWFVTX1BVUlBPU0VfV0VCSE9PS19SRVBMQVkQA0I7WjlnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvZmxvdy92MTtmbG93djFiBnByb3RvMw", [file_google_protobuf_timestamp]);
 
 /**
  * TrustedNexusOrigin is one approval. All fields are required.
@@ -74,6 +74,51 @@ export const NexusCredentialUseSchema: GenMessage<NexusCredentialUse> = /*@__PUR
   messageDesc(file_workfort_flow_v1_nexus_origins, 1);
 
 /**
+ * NexusBlockedUse is a server that Flow would use for a purpose, but sends nothing
+ * to, because an approval is missing.
+ *
+ * @generated from message workfort.flow.v1.NexusBlockedUse
+ */
+export type NexusBlockedUse = Message<"workfort.flow.v1.NexusBlockedUse"> & {
+  /**
+   * For workers and jobs, a server in the saved settings or of an active run, job or
+   * config of an instance. For replays, a job destination or node in the saved
+   * settings: replays from it are unavailable.
+   *
+   * @generated from field: string url = 1;
+   */
+  url: string;
+
+  /**
+   * @generated from field: workfort.flow.v1.NexusPurpose purpose = 2;
+   */
+  purpose: NexusPurpose;
+
+  /**
+   * The credentials in use that lack an approval, at least one, in the order of the
+   * enum. NEXUS_CREDENTIAL_NONE: Flow has none, and that isn't approved.
+   *
+   * @generated from field: repeated workfort.flow.v1.NexusCredential missing_approvals = 3;
+   */
+  missingApprovals: NexusCredential[];
+
+  /**
+   * How many active runs, jobs and configs of instances are pinned to url for this
+   * purpose, and so are blocked. Always 0 for replays.
+   *
+   * @generated from field: uint32 blocked_references = 4;
+   */
+  blockedReferences: number;
+};
+
+/**
+ * Describes the message workfort.flow.v1.NexusBlockedUse.
+ * Use `create(NexusBlockedUseSchema)` to create a new message.
+ */
+export const NexusBlockedUseSchema: GenMessage<NexusBlockedUse> = /*@__PURE__*/
+  messageDesc(file_workfort_flow_v1_nexus_origins, 2);
+
+/**
  * GetTrustedNexusOriginsResponse is the answer of GET and PATCH
  * /v1/settings/nexus-origins.
  *
@@ -117,6 +162,15 @@ export type GetTrustedNexusOriginsResponse = Message<"workfort.flow.v1.GetTruste
    * @generated from field: string updated_by = 5;
    */
   updatedBy: string;
+
+  /**
+   * What Flow can't do now because an approval is missing, each url and purpose once,
+   * ordered by url, then purpose. Flow works it out for each answer, so it can change
+   * without a new revision.
+   *
+   * @generated from field: repeated workfort.flow.v1.NexusBlockedUse blocked = 6;
+   */
+  blocked: NexusBlockedUse[];
 };
 
 /**
@@ -124,7 +178,7 @@ export type GetTrustedNexusOriginsResponse = Message<"workfort.flow.v1.GetTruste
  * Use `create(GetTrustedNexusOriginsResponseSchema)` to create a new message.
  */
 export const GetTrustedNexusOriginsResponseSchema: GenMessage<GetTrustedNexusOriginsResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_flow_v1_nexus_origins, 2);
+  messageDesc(file_workfort_flow_v1_nexus_origins, 3);
 
 /**
  * PatchTrustedNexusOriginsRequest is the body of PATCH
@@ -158,11 +212,11 @@ export type PatchTrustedNexusOriginsRequest = Message<"workfort.flow.v1.PatchTru
  * Use `create(PatchTrustedNexusOriginsRequestSchema)` to create a new message.
  */
 export const PatchTrustedNexusOriginsRequestSchema: GenMessage<PatchTrustedNexusOriginsRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_flow_v1_nexus_origins, 3);
+  messageDesc(file_workfort_flow_v1_nexus_origins, 4);
 
 /**
- * NexusCredential is a kind of credential that Flow has for Nexus. It is never the
- * credential itself.
+ * NexusCredential is a slot that Flow can have a credential for Nexus in. It is never
+ * the credential itself, and doesn't tell two credentials in the same slot apart.
  *
  * @generated from enum workfort.flow.v1.NexusCredential
  */
@@ -200,7 +254,7 @@ export enum NexusCredential {
 
   /**
    * Flow's own service token, which other services accept too. Flow falls back to it
-   * for jobs if there is neither key nor client certificate.
+   * if there is neither key nor client certificate: for workers and for jobs.
    *
    * @generated from enum value: NEXUS_CREDENTIAL_SERVICE_TOKEN = 4;
    */

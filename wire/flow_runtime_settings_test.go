@@ -75,6 +75,7 @@ type flowSettingsStep struct {
 	Purpose             string              `json:"purpose"`
 	Sends               []string            `json:"sends"`
 	Asks                []string            `json:"asks"`
+	Unavailable         []string            `json:"unavailable"`
 }
 
 type flowSettingsRule struct {
@@ -431,8 +432,16 @@ func jobURLs(s *flowv1.RuntimeSettings) []string {
 // mayContact reports whether url is approved for the purpose with everything that
 // Flow would send.
 func (s *flowSettingsServer) mayContact(url string, purpose flowv1.NexusPurpose) bool {
-	return s.approveAll || !slices.ContainsFunc(s.uses[purpose], func(c flowv1.NexusCredential) bool {
-		return !hasTrusted(s.trusted, &flowv1.TrustedNexusOrigin{Url: url, Credential: c, Purpose: purpose})
+	return len(s.missing(url, purpose)) == 0
+}
+
+// missing returns the credentials in use for the purpose that url isn't approved for.
+func (s *flowSettingsServer) missing(url string, purpose flowv1.NexusPurpose) []flowv1.NexusCredential {
+	if s.approveAll {
+		return nil
+	}
+	return slices.DeleteFunc(slices.Clone(s.uses[purpose]), func(c flowv1.NexusCredential) bool {
+		return hasTrusted(s.trusted, &flowv1.TrustedNexusOrigin{Url: url, Credential: c, Purpose: purpose})
 	})
 }
 
@@ -454,23 +463,46 @@ func (s *flowSettingsServer) untrusted(settings *flowv1.RuntimeSettings) []strin
 	return out
 }
 
-// needs reports whether an approval is for a credential in use, and for a server in
-// the settings or of something that is referred to.
-func (s *flowSettingsServer) needs(o *flowv1.TrustedNexusOrigin) bool {
-	var urls []string
-	switch o.Purpose {
-	case flowv1.NexusPurpose_NEXUS_PURPOSE_WORKERS:
-		urls = slices.Clone(s.settings.NexusUrls)
-		for _, ref := range s.references {
-			urls = append(urls, ref.Node)
+// blocked returns the servers in use that Flow may send nothing to.
+func (s *flowSettingsServer) blocked() []*flowv1.NexusBlockedUse {
+	if s.settings == nil {
+		return nil
+	}
+	workers, jobs := slices.Clone(s.settings.NexusUrls), jobURLs(s.settings)
+	replays := slices.Concat(jobs, workers)
+	pinned := map[flowv1.NexusPurpose]map[string]uint32{
+		flowv1.NexusPurpose_NEXUS_PURPOSE_WORKERS: {},
+		flowv1.NexusPurpose_NEXUS_PURPOSE_JOBS:    {},
+	}
+	for _, ref := range s.references {
+		if ref.Node != "" {
+			workers = append(workers, ref.Node)
+			pinned[flowv1.NexusPurpose_NEXUS_PURPOSE_WORKERS][ref.Node]++
 		}
-	case flowv1.NexusPurpose_NEXUS_PURPOSE_JOBS:
-		urls = jobURLs(s.settings)
-		for _, ref := range s.references {
-			urls = append(urls, ref.JobsURL)
+		if ref.JobsURL != "" {
+			jobs = append(jobs, ref.JobsURL)
+			pinned[flowv1.NexusPurpose_NEXUS_PURPOSE_JOBS][ref.JobsURL]++
 		}
 	}
-	return slices.Contains(s.uses[o.Purpose], o.Credential) && slices.Contains(urls, o.Url)
+	var out []*flowv1.NexusBlockedUse
+	for purpose, urls := range map[flowv1.NexusPurpose][]string{
+		flowv1.NexusPurpose_NEXUS_PURPOSE_WORKERS:        workers,
+		flowv1.NexusPurpose_NEXUS_PURPOSE_JOBS:           jobs,
+		flowv1.NexusPurpose_NEXUS_PURPOSE_WEBHOOK_REPLAY: replays,
+	} {
+		slices.Sort(urls)
+		for _, url := range slices.Compact(urls) {
+			if missing := s.missing(url, purpose); len(missing) > 0 {
+				out = append(out, &flowv1.NexusBlockedUse{
+					Url: url, Purpose: purpose, MissingApprovals: missing, BlockedReferences: pinned[purpose][url],
+				})
+			}
+		}
+	}
+	slices.SortFunc(out, func(a, b *flowv1.NexusBlockedUse) int {
+		return cmp.Or(cmp.Compare(a.Url, b.Url), cmp.Compare(a.Purpose, b.Purpose))
+	})
+	return out
 }
 
 // patchTrusted is patch for the trusted origins.
@@ -497,8 +529,6 @@ func (s *flowSettingsServer) patchTrusted(body json.RawMessage) (int, string, *f
 	for _, o := range s.trusted {
 		if !hasTrusted(req.Remove, o) {
 			next = append(next, o)
-		} else if s.needs(o) {
-			return 422, "in_use", nil
 		}
 	}
 	changed := len(next) != len(s.trusted)
@@ -536,6 +566,7 @@ func trustedJSON(origins []*flowv1.TrustedNexusOrigin) any {
 func (s *flowSettingsServer) getTrusted() *flowv1.GetTrustedNexusOriginsResponse {
 	out := &flowv1.GetTrustedNexusOriginsResponse{
 		Origins: s.trusted, Revision: s.trustedRev, UpdatedAt: timestamppb.New(s.trustedAt), UpdatedBy: s.trustedBy,
+		Blocked: s.blocked(),
 	}
 	for purpose := flowv1.NexusPurpose_NEXUS_PURPOSE_WORKERS; purpose <= flowv1.NexusPurpose_NEXUS_PURPOSE_WEBHOOK_REPLAY; purpose++ {
 		out.CredentialsInUse = append(out.CredentialsInUse, &flowv1.NexusCredentialUse{Purpose: purpose, Credentials: s.uses[purpose]})
@@ -556,15 +587,33 @@ func (s *flowSettingsServer) contact(url, purpose string) []string {
 	return out
 }
 
-// replay returns whom Flow asks for missed webhook events.
-func (s *flowSettingsServer) replay() []string {
-	var out []string
+// replay returns whom Flow asks for missed webhook events, and whose are unavailable.
+func (s *flowSettingsServer) replay() (asks, unavailable []string) {
 	for _, url := range slices.Concat(jobURLs(s.settings), s.settings.NexusUrls) {
-		if !slices.Contains(out, url) && s.mayContact(url, flowv1.NexusPurpose_NEXUS_PURPOSE_WEBHOOK_REPLAY) {
-			out = append(out, url)
+		if slices.Contains(asks, url) || slices.Contains(unavailable, url) {
+			continue
+		}
+		if s.mayContact(url, flowv1.NexusPurpose_NEXUS_PURPOSE_WEBHOOK_REPLAY) {
+			asks = append(asks, url)
+		} else {
+			unavailable = append(unavailable, url)
 		}
 	}
-	return out
+	return asks, unavailable
+}
+
+// reconcile returns the server that Flow contacts for a run or job, only ever the one
+// it is pinned to, or nil if that is blocked.
+func (s *flowSettingsServer) reconcile(id string) *string {
+	ref := s.references[id]
+	url, purpose := ref.Node, flowv1.NexusPurpose_NEXUS_PURPOSE_WORKERS
+	if url == "" {
+		url, purpose = ref.JobsURL, flowv1.NexusPurpose_NEXUS_PURPOSE_JOBS
+	}
+	if !s.mayContact(url, purpose) {
+		return nil
+	}
+	return &url
 }
 
 // admit records a new reference, unless the settings lack what it refers to.
@@ -585,11 +634,13 @@ func (s *flowSettingsServer) apply(revision uint64, reloadError string) {
 		return
 	}
 	settings := s.history[revision]
-	if bad := s.untrusted(settings); reloadError == "" && len(bad) > 0 {
-		reloadError = bad[0] + " has a server that is not approved for the credentials in use"
-	}
 	if s.applyError = reloadError; reloadError != "" {
 		return
+	}
+	// A missing approval holds back only the use of that server.
+	bad := s.untrusted(settings)
+	if len(bad) > 0 {
+		s.applyError = bad[0] + " has a server that is not approved for the credentials in use"
 	}
 	for loop, on := range map[string]bool{
 		"auto_switch":     settings.AutoSwitch != flowv1.AutoSwitchMode_AUTO_SWITCH_MODE_OFF,
@@ -601,7 +652,9 @@ func (s *flowSettingsServer) apply(revision uint64, reloadError string) {
 			s.running[loop]--
 		}
 	}
-	s.applied = revision
+	if len(bad) == 0 {
+		s.applied = revision
+	}
 	s.startAgents()
 }
 
@@ -918,8 +971,15 @@ func TestFlowRuntimeSettingsSequences(t *testing.T) {
 						t.Errorf("step %d: sends %v, want %v", i, got, step.Sends)
 					}
 				case "replay":
-					if got := s.replay(); !slices.Equal(got, step.Asks) {
-						t.Errorf("step %d: asks %v, want %v", i, got, step.Asks)
+					if asks, not := s.replay(); !slices.Equal(asks, step.Asks) || !slices.Equal(not, step.Unavailable) {
+						t.Errorf("step %d: asks %v but not %v, want %v but not %v", i, asks, not, step.Asks, step.Unavailable)
+					}
+				case "reconcile":
+					if _, ok := s.references[step.ID]; !ok {
+						t.Fatalf("step %d: nothing refers as %q", i, step.ID)
+					}
+					if got := s.reconcile(step.ID); !reflect.DeepEqual(got, step.GoesTo) {
+						t.Errorf("step %d: contacts %v, want %v", i, got, step.GoesTo)
 					}
 				case "admit":
 					if ok := s.admit(step); ok != step.OK {

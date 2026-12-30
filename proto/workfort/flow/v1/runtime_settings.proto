@@ -176,9 +176,12 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 // code "untrusted_origin") if any server in its new value isn't approved for the
 // use with all credentials that Flow uses for it. Nothing else makes an origin
 // trusted: not the config of an instance, a hook, a webhook or an answer of Nexus.
-// Flow checks again before every use. If the credentials that Flow uses change, and
-// a saved server isn't approved for the new ones, the settings aren't applied and
-// apply_error says so.
+// Flow checks again before every use. A saved server can lack an approval later: Flow
+// uses another credential, or policy:super_admin removed the approval. Then Flow sends
+// that server nothing for the use, and GetTrustedNexusOriginsResponse.blocked has it.
+// Settings that Flow applies from then on, also at its next start, count as not
+// applied, and apply_error says so, but only the use of that server is held back: all
+// else in them takes effect.
 //
 // Flow follows no redirect to another origin, with or without credentials, also if
 // that origin is approved.
@@ -249,7 +252,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 // them checks the saved settings and the approvals, and records its reference, in
 // one transaction, before Flow contacts the server. So either the reference is there
 // first and the removal is refused, or the removal is there first and the start, the
-// job or the config is refused. The same goes for removing an approval.
+// job or the config is refused. Removing an approval is serialized in the same way, but
+// never refused because of a reference: what refers to the server stays pinned to it
+// and is blocked; see "Revoking" in nexus_origins.proto.
 //
 // The checks of origins, shares and references are made only for settings that the
 // PATCH changes, so they never stand in the way of another setting.

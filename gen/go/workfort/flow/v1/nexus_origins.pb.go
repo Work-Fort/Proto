@@ -22,8 +22,8 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// NexusCredential is a kind of credential that Flow has for Nexus. It is never the
-// credential itself.
+// NexusCredential is a slot that Flow can have a credential for Nexus in. It is never
+// the credential itself, and doesn't tell two credentials in the same slot apart.
 type NexusCredential int32
 
 const (
@@ -39,7 +39,7 @@ const (
 	// The key that is only for jobs.
 	NexusCredential_NEXUS_CREDENTIAL_JOBS_KEY NexusCredential = 3
 	// Flow's own service token, which other services accept too. Flow falls back to it
-	// for jobs if there is neither key nor client certificate.
+	// if there is neither key nor client certificate: for workers and for jobs.
 	NexusCredential_NEXUS_CREDENTIAL_SERVICE_TOKEN NexusCredential = 4
 	// Flow's TLS client certificate. Flow may present it together with a key; then
 	// both have to be approved.
@@ -270,6 +270,83 @@ func (x *NexusCredentialUse) GetCredentials() []NexusCredential {
 	return nil
 }
 
+// NexusBlockedUse is a server that Flow would use for a purpose, but sends nothing
+// to, because an approval is missing.
+type NexusBlockedUse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// For workers and jobs, a server in the saved settings or of an active run, job or
+	// config of an instance. For replays, a job destination or node in the saved
+	// settings: replays from it are unavailable.
+	Url     string       `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
+	Purpose NexusPurpose `protobuf:"varint,2,opt,name=purpose,proto3,enum=workfort.flow.v1.NexusPurpose" json:"purpose,omitempty"`
+	// The credentials in use that lack an approval, at least one, in the order of the
+	// enum. NEXUS_CREDENTIAL_NONE: Flow has none, and that isn't approved.
+	MissingApprovals []NexusCredential `protobuf:"varint,3,rep,packed,name=missing_approvals,json=missingApprovals,proto3,enum=workfort.flow.v1.NexusCredential" json:"missing_approvals,omitempty"`
+	// How many active runs, jobs and configs of instances are pinned to url for this
+	// purpose, and so are blocked. Always 0 for replays.
+	BlockedReferences uint32 `protobuf:"varint,4,opt,name=blocked_references,json=blockedReferences,proto3" json:"blocked_references,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+}
+
+func (x *NexusBlockedUse) Reset() {
+	*x = NexusBlockedUse{}
+	mi := &file_workfort_flow_v1_nexus_origins_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *NexusBlockedUse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*NexusBlockedUse) ProtoMessage() {}
+
+func (x *NexusBlockedUse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_flow_v1_nexus_origins_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use NexusBlockedUse.ProtoReflect.Descriptor instead.
+func (*NexusBlockedUse) Descriptor() ([]byte, []int) {
+	return file_workfort_flow_v1_nexus_origins_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *NexusBlockedUse) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+func (x *NexusBlockedUse) GetPurpose() NexusPurpose {
+	if x != nil {
+		return x.Purpose
+	}
+	return NexusPurpose_NEXUS_PURPOSE_UNSPECIFIED
+}
+
+func (x *NexusBlockedUse) GetMissingApprovals() []NexusCredential {
+	if x != nil {
+		return x.MissingApprovals
+	}
+	return nil
+}
+
+func (x *NexusBlockedUse) GetBlockedReferences() uint32 {
+	if x != nil {
+		return x.BlockedReferences
+	}
+	return 0
+}
+
 // GetTrustedNexusOriginsResponse is the answer of GET and PATCH
 // /v1/settings/nexus-origins.
 type GetTrustedNexusOriginsResponse struct {
@@ -286,14 +363,18 @@ type GetTrustedNexusOriginsResponse struct {
 	// When revision was stored.
 	UpdatedAt *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
 	// Principal that stored revision. Empty for the seed.
-	UpdatedBy     string `protobuf:"bytes,5,opt,name=updated_by,json=updatedBy,proto3" json:"updated_by,omitempty"`
+	UpdatedBy string `protobuf:"bytes,5,opt,name=updated_by,json=updatedBy,proto3" json:"updated_by,omitempty"`
+	// What Flow can't do now because an approval is missing, each url and purpose once,
+	// ordered by url, then purpose. Flow works it out for each answer, so it can change
+	// without a new revision.
+	Blocked       []*NexusBlockedUse `protobuf:"bytes,6,rep,name=blocked,proto3" json:"blocked,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GetTrustedNexusOriginsResponse) Reset() {
 	*x = GetTrustedNexusOriginsResponse{}
-	mi := &file_workfort_flow_v1_nexus_origins_proto_msgTypes[2]
+	mi := &file_workfort_flow_v1_nexus_origins_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -305,7 +386,7 @@ func (x *GetTrustedNexusOriginsResponse) String() string {
 func (*GetTrustedNexusOriginsResponse) ProtoMessage() {}
 
 func (x *GetTrustedNexusOriginsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_flow_v1_nexus_origins_proto_msgTypes[2]
+	mi := &file_workfort_flow_v1_nexus_origins_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -318,7 +399,7 @@ func (x *GetTrustedNexusOriginsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetTrustedNexusOriginsResponse.ProtoReflect.Descriptor instead.
 func (*GetTrustedNexusOriginsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_flow_v1_nexus_origins_proto_rawDescGZIP(), []int{2}
+	return file_workfort_flow_v1_nexus_origins_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *GetTrustedNexusOriginsResponse) GetOrigins() []*TrustedNexusOrigin {
@@ -356,6 +437,13 @@ func (x *GetTrustedNexusOriginsResponse) GetUpdatedBy() string {
 	return ""
 }
 
+func (x *GetTrustedNexusOriginsResponse) GetBlocked() []*NexusBlockedUse {
+	if x != nil {
+		return x.Blocked
+	}
+	return nil
+}
+
 // PatchTrustedNexusOriginsRequest is the body of PATCH
 // /v1/settings/nexus-origins. It names each approval that it adds or removes, so
 // leaving a list out never removes anything.
@@ -372,7 +460,7 @@ type PatchTrustedNexusOriginsRequest struct {
 
 func (x *PatchTrustedNexusOriginsRequest) Reset() {
 	*x = PatchTrustedNexusOriginsRequest{}
-	mi := &file_workfort_flow_v1_nexus_origins_proto_msgTypes[3]
+	mi := &file_workfort_flow_v1_nexus_origins_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -384,7 +472,7 @@ func (x *PatchTrustedNexusOriginsRequest) String() string {
 func (*PatchTrustedNexusOriginsRequest) ProtoMessage() {}
 
 func (x *PatchTrustedNexusOriginsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_flow_v1_nexus_origins_proto_msgTypes[3]
+	mi := &file_workfort_flow_v1_nexus_origins_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -397,7 +485,7 @@ func (x *PatchTrustedNexusOriginsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PatchTrustedNexusOriginsRequest.ProtoReflect.Descriptor instead.
 func (*PatchTrustedNexusOriginsRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_flow_v1_nexus_origins_proto_rawDescGZIP(), []int{3}
+	return file_workfort_flow_v1_nexus_origins_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *PatchTrustedNexusOriginsRequest) GetExpectedRevision() uint64 {
@@ -434,7 +522,12 @@ const file_workfort_flow_v1_nexus_origins_proto_rawDesc = "" +
 	"\apurpose\x18\x03 \x01(\x0e2\x1e.workfort.flow.v1.NexusPurposeR\apurpose\"\x93\x01\n" +
 	"\x12NexusCredentialUse\x128\n" +
 	"\apurpose\x18\x01 \x01(\x0e2\x1e.workfort.flow.v1.NexusPurposeR\apurpose\x12C\n" +
-	"\vcredentials\x18\x02 \x03(\x0e2!.workfort.flow.v1.NexusCredentialR\vcredentials\"\xaa\x02\n" +
+	"\vcredentials\x18\x02 \x03(\x0e2!.workfort.flow.v1.NexusCredentialR\vcredentials\"\xdc\x01\n" +
+	"\x0fNexusBlockedUse\x12\x10\n" +
+	"\x03url\x18\x01 \x01(\tR\x03url\x128\n" +
+	"\apurpose\x18\x02 \x01(\x0e2\x1e.workfort.flow.v1.NexusPurposeR\apurpose\x12N\n" +
+	"\x11missing_approvals\x18\x03 \x03(\x0e2!.workfort.flow.v1.NexusCredentialR\x10missingApprovals\x12-\n" +
+	"\x12blocked_references\x18\x04 \x01(\rR\x11blockedReferences\"\xe7\x02\n" +
 	"\x1eGetTrustedNexusOriginsResponse\x12>\n" +
 	"\aorigins\x18\x01 \x03(\v2$.workfort.flow.v1.TrustedNexusOriginR\aorigins\x12\x1a\n" +
 	"\brevision\x18\x02 \x01(\x04R\brevision\x12R\n" +
@@ -442,7 +535,8 @@ const file_workfort_flow_v1_nexus_origins_proto_rawDesc = "" +
 	"\n" +
 	"updated_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12\x1d\n" +
 	"\n" +
-	"updated_by\x18\x05 \x01(\tR\tupdatedBy\"\xc4\x01\n" +
+	"updated_by\x18\x05 \x01(\tR\tupdatedBy\x12;\n" +
+	"\ablocked\x18\x06 \x03(\v2!.workfort.flow.v1.NexusBlockedUseR\ablocked\"\xc4\x01\n" +
 	"\x1fPatchTrustedNexusOriginsRequest\x12+\n" +
 	"\x11expected_revision\x18\x01 \x01(\x04R\x10expectedRevision\x126\n" +
 	"\x03add\x18\x02 \x03(\v2$.workfort.flow.v1.TrustedNexusOriginR\x03add\x12<\n" +
@@ -473,31 +567,35 @@ func file_workfort_flow_v1_nexus_origins_proto_rawDescGZIP() []byte {
 }
 
 var file_workfort_flow_v1_nexus_origins_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_workfort_flow_v1_nexus_origins_proto_msgTypes = make([]protoimpl.MessageInfo, 4)
+var file_workfort_flow_v1_nexus_origins_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
 var file_workfort_flow_v1_nexus_origins_proto_goTypes = []any{
 	(NexusCredential)(0),                    // 0: workfort.flow.v1.NexusCredential
 	(NexusPurpose)(0),                       // 1: workfort.flow.v1.NexusPurpose
 	(*TrustedNexusOrigin)(nil),              // 2: workfort.flow.v1.TrustedNexusOrigin
 	(*NexusCredentialUse)(nil),              // 3: workfort.flow.v1.NexusCredentialUse
-	(*GetTrustedNexusOriginsResponse)(nil),  // 4: workfort.flow.v1.GetTrustedNexusOriginsResponse
-	(*PatchTrustedNexusOriginsRequest)(nil), // 5: workfort.flow.v1.PatchTrustedNexusOriginsRequest
-	(*timestamppb.Timestamp)(nil),           // 6: google.protobuf.Timestamp
+	(*NexusBlockedUse)(nil),                 // 4: workfort.flow.v1.NexusBlockedUse
+	(*GetTrustedNexusOriginsResponse)(nil),  // 5: workfort.flow.v1.GetTrustedNexusOriginsResponse
+	(*PatchTrustedNexusOriginsRequest)(nil), // 6: workfort.flow.v1.PatchTrustedNexusOriginsRequest
+	(*timestamppb.Timestamp)(nil),           // 7: google.protobuf.Timestamp
 }
 var file_workfort_flow_v1_nexus_origins_proto_depIdxs = []int32{
-	0, // 0: workfort.flow.v1.TrustedNexusOrigin.credential:type_name -> workfort.flow.v1.NexusCredential
-	1, // 1: workfort.flow.v1.TrustedNexusOrigin.purpose:type_name -> workfort.flow.v1.NexusPurpose
-	1, // 2: workfort.flow.v1.NexusCredentialUse.purpose:type_name -> workfort.flow.v1.NexusPurpose
-	0, // 3: workfort.flow.v1.NexusCredentialUse.credentials:type_name -> workfort.flow.v1.NexusCredential
-	2, // 4: workfort.flow.v1.GetTrustedNexusOriginsResponse.origins:type_name -> workfort.flow.v1.TrustedNexusOrigin
-	3, // 5: workfort.flow.v1.GetTrustedNexusOriginsResponse.credentials_in_use:type_name -> workfort.flow.v1.NexusCredentialUse
-	6, // 6: workfort.flow.v1.GetTrustedNexusOriginsResponse.updated_at:type_name -> google.protobuf.Timestamp
-	2, // 7: workfort.flow.v1.PatchTrustedNexusOriginsRequest.add:type_name -> workfort.flow.v1.TrustedNexusOrigin
-	2, // 8: workfort.flow.v1.PatchTrustedNexusOriginsRequest.remove:type_name -> workfort.flow.v1.TrustedNexusOrigin
-	9, // [9:9] is the sub-list for method output_type
-	9, // [9:9] is the sub-list for method input_type
-	9, // [9:9] is the sub-list for extension type_name
-	9, // [9:9] is the sub-list for extension extendee
-	0, // [0:9] is the sub-list for field type_name
+	0,  // 0: workfort.flow.v1.TrustedNexusOrigin.credential:type_name -> workfort.flow.v1.NexusCredential
+	1,  // 1: workfort.flow.v1.TrustedNexusOrigin.purpose:type_name -> workfort.flow.v1.NexusPurpose
+	1,  // 2: workfort.flow.v1.NexusCredentialUse.purpose:type_name -> workfort.flow.v1.NexusPurpose
+	0,  // 3: workfort.flow.v1.NexusCredentialUse.credentials:type_name -> workfort.flow.v1.NexusCredential
+	1,  // 4: workfort.flow.v1.NexusBlockedUse.purpose:type_name -> workfort.flow.v1.NexusPurpose
+	0,  // 5: workfort.flow.v1.NexusBlockedUse.missing_approvals:type_name -> workfort.flow.v1.NexusCredential
+	2,  // 6: workfort.flow.v1.GetTrustedNexusOriginsResponse.origins:type_name -> workfort.flow.v1.TrustedNexusOrigin
+	3,  // 7: workfort.flow.v1.GetTrustedNexusOriginsResponse.credentials_in_use:type_name -> workfort.flow.v1.NexusCredentialUse
+	7,  // 8: workfort.flow.v1.GetTrustedNexusOriginsResponse.updated_at:type_name -> google.protobuf.Timestamp
+	4,  // 9: workfort.flow.v1.GetTrustedNexusOriginsResponse.blocked:type_name -> workfort.flow.v1.NexusBlockedUse
+	2,  // 10: workfort.flow.v1.PatchTrustedNexusOriginsRequest.add:type_name -> workfort.flow.v1.TrustedNexusOrigin
+	2,  // 11: workfort.flow.v1.PatchTrustedNexusOriginsRequest.remove:type_name -> workfort.flow.v1.TrustedNexusOrigin
+	12, // [12:12] is the sub-list for method output_type
+	12, // [12:12] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_workfort_flow_v1_nexus_origins_proto_init() }
@@ -511,7 +609,7 @@ func file_workfort_flow_v1_nexus_origins_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_flow_v1_nexus_origins_proto_rawDesc), len(file_workfort_flow_v1_nexus_origins_proto_rawDesc)),
 			NumEnums:      2,
-			NumMessages:   4,
+			NumMessages:   5,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
