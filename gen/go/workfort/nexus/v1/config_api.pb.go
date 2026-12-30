@@ -3357,21 +3357,22 @@ func (x *BuildStepConfig) GetArgv() []string {
 // "Exec stream"). GET and PUT /v1/config/exec; the section is "exec" in the
 // database and in PutConfigSectionResponse.
 //
-// A limit that is absent has its default. One that is set must be greater than 0;
-// Nexus refuses the whole PUT or import otherwise. A writer that uses these types
-// leaves a 0 out, so it means the default.
+// A limit that is absent has its default. One that is present must be greater than
+// 0: with a 0 or a negative one, Nexus refuses the whole PUT or import and changes
+// nothing. The fields are optional so that a 0 differs from an absent limit; a
+// reader checks presence, not the value.
 //
 // A change applies at once to new exec calls, without a restart of the daemon.
 // Calls that already run keep the limits they started with.
 type ExecConfig struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// All stdin of one call. Default: 1073741824 (1 GiB).
-	MaxInputBytes int64 `protobuf:"varint,1,opt,name=max_input_bytes,json=maxInputBytes,proto3" json:"max_input_bytes,omitempty"`
+	MaxInputBytes *int64 `protobuf:"varint,1,opt,name=max_input_bytes,json=maxInputBytes,proto3,oneof" json:"max_input_bytes,omitempty"`
 	// stdout and stderr of one call together. A caller can ask for less with
-	// ExecStreamStart.max_output_bytes, never for more. Default: 1073741824 (1 GiB).
-	MaxOutputBytes int64 `protobuf:"varint,2,opt,name=max_output_bytes,json=maxOutputBytes,proto3" json:"max_output_bytes,omitempty"`
+	// ExecStreamStart.max_output_bytes; more is refused. Default: 1073741824 (1 GiB).
+	MaxOutputBytes *int64 `protobuf:"varint,2,opt,name=max_output_bytes,json=maxOutputBytes,proto3,oneof" json:"max_output_bytes,omitempty"`
 	// One WebSocket binary message. Default: 4194304 (4 MiB).
-	MaxMessageBytes int64 `protobuf:"varint,3,opt,name=max_message_bytes,json=maxMessageBytes,proto3" json:"max_message_bytes,omitempty"`
+	MaxMessageBytes *int64 `protobuf:"varint,3,opt,name=max_message_bytes,json=maxMessageBytes,proto3,oneof" json:"max_message_bytes,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
 }
@@ -3407,22 +3408,22 @@ func (*ExecConfig) Descriptor() ([]byte, []int) {
 }
 
 func (x *ExecConfig) GetMaxInputBytes() int64 {
-	if x != nil {
-		return x.MaxInputBytes
+	if x != nil && x.MaxInputBytes != nil {
+		return *x.MaxInputBytes
 	}
 	return 0
 }
 
 func (x *ExecConfig) GetMaxOutputBytes() int64 {
-	if x != nil {
-		return x.MaxOutputBytes
+	if x != nil && x.MaxOutputBytes != nil {
+		return *x.MaxOutputBytes
 	}
 	return 0
 }
 
 func (x *ExecConfig) GetMaxMessageBytes() int64 {
-	if x != nil {
-		return x.MaxMessageBytes
+	if x != nil && x.MaxMessageBytes != nil {
+		return *x.MaxMessageBytes
 	}
 	return 0
 }
@@ -4374,12 +4375,15 @@ const file_workfort_nexus_v1_config_api_proto_rawDesc = "" +
 	"\b_retries\"9\n" +
 	"\x0fBuildStepConfig\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
-	"\x04argv\x18\x02 \x03(\tR\x04argv\"\x8a\x01\n" +
+	"\x04argv\x18\x02 \x03(\tR\x04argv\"\xd8\x01\n" +
 	"\n" +
-	"ExecConfig\x12&\n" +
-	"\x0fmax_input_bytes\x18\x01 \x01(\x03R\rmaxInputBytes\x12(\n" +
-	"\x10max_output_bytes\x18\x02 \x01(\x03R\x0emaxOutputBytes\x12*\n" +
-	"\x11max_message_bytes\x18\x03 \x01(\x03R\x0fmaxMessageBytes\"\xb3\x01\n" +
+	"ExecConfig\x12+\n" +
+	"\x0fmax_input_bytes\x18\x01 \x01(\x03H\x00R\rmaxInputBytes\x88\x01\x01\x12-\n" +
+	"\x10max_output_bytes\x18\x02 \x01(\x03H\x01R\x0emaxOutputBytes\x88\x01\x01\x12/\n" +
+	"\x11max_message_bytes\x18\x03 \x01(\x03H\x02R\x0fmaxMessageBytes\x88\x01\x01B\x12\n" +
+	"\x10_max_input_bytesB\x13\n" +
+	"\x11_max_output_bytesB\x14\n" +
+	"\x12_max_message_bytes\"\xb3\x01\n" +
 	"\fMemoryConfig\x12!\n" +
 	"\fcapacity_gib\x18\x01 \x01(\x01R\vcapacityGib\x12!\n" +
 	"\freserved_gib\x18\x02 \x01(\x01R\vreservedGib\x12!\n" +
@@ -4623,6 +4627,7 @@ func file_workfort_nexus_v1_config_api_proto_init() {
 	file_workfort_nexus_v1_config_api_proto_msgTypes[30].OneofWrappers = []any{}
 	file_workfort_nexus_v1_config_api_proto_msgTypes[32].OneofWrappers = []any{}
 	file_workfort_nexus_v1_config_api_proto_msgTypes[34].OneofWrappers = []any{}
+	file_workfort_nexus_v1_config_api_proto_msgTypes[36].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

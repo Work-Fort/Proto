@@ -558,20 +558,21 @@ message BuildStepConfig {
 // "Exec stream"). GET and PUT /v1/config/exec; the section is "exec" in the
 // database and in PutConfigSectionResponse.
 //
-// A limit that is absent has its default. One that is set must be greater than 0;
-// Nexus refuses the whole PUT or import otherwise. A writer that uses these types
-// leaves a 0 out, so it means the default.
+// A limit that is absent has its default. One that is present must be greater than
+// 0: with a 0 or a negative one, Nexus refuses the whole PUT or import and changes
+// nothing. The fields are optional so that a 0 differs from an absent limit; a
+// reader checks presence, not the value.
 //
 // A change applies at once to new exec calls, without a restart of the daemon.
 // Calls that already run keep the limits they started with.
 message ExecConfig {
   // All stdin of one call. Default: 1073741824 (1 GiB).
-  int64 max_input_bytes = 1;
+  optional int64 max_input_bytes = 1;
   // stdout and stderr of one call together. A caller can ask for less with
-  // ExecStreamStart.max_output_bytes, never for more. Default: 1073741824 (1 GiB).
-  int64 max_output_bytes = 2;
+  // ExecStreamStart.max_output_bytes; more is refused. Default: 1073741824 (1 GiB).
+  optional int64 max_output_bytes = 2;
   // One WebSocket binary message. Default: 4194304 (4 MiB).
-  int64 max_message_bytes = 3;
+  optional int64 max_message_bytes = 3;
 }
 
 // MemoryConfig is the node's memory that jobs and builds claim.

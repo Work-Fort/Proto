@@ -2013,9 +2013,9 @@ type ExecStreamClientMessage_StdinEof struct {
 }
 
 type ExecStreamClientMessage_Cancel struct {
-	// Kills the command with its process tree. Always true: false is a
-	// protocol_error. A caller that cancels doesn't use the output, whatever
-	// terminal message still arrives.
+	// Kills the command with its process tree, and is the last message from the
+	// caller. Always true: false is a protocol_error. The call is never a
+	// success then, even if an exit with exit_code 0 still arrives.
 	Cancel bool `protobuf:"varint,4,opt,name=cancel,proto3,oneof"`
 }
 
@@ -2036,13 +2036,14 @@ type ExecStreamStart struct {
 	Cwd string `protobuf:"bytes,2,opt,name=cwd,proto3" json:"cwd,omitempty"`
 	// Set on top of the environment that the command has anyway.
 	Env map[string]string `protobuf:"bytes,3,rep,name=env,proto3" json:"env,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	// 0 for no timeout.
+	// 0 for no timeout. Negative is an invalid_argument.
 	TimeoutSec int32 `protobuf:"varint,4,opt,name=timeout_sec,json=timeoutSec,proto3" json:"timeout_sec,omitempty"`
 	// Limit for stdout and stderr together. 0 uses the daemon's,
-	// ExecConfig.max_output_bytes. A caller can lower that limit, never raise it.
+	// ExecConfig.max_output_bytes. A caller can lower that limit, never raise it:
+	// more than the daemon's, or negative, is an invalid_argument.
 	MaxOutputBytes int64 `protobuf:"varint,5,opt,name=max_output_bytes,json=maxOutputBytes,proto3" json:"max_output_bytes,omitempty"`
 	// The caller has no stdin to send. The same as stdin_eof right after start,
-	// without the extra message.
+	// without the extra message. False is normal here: stdin may follow.
 	StdinEof      bool `protobuf:"varint,6,opt,name=stdin_eof,json=stdinEof,proto3" json:"stdin_eof,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2308,9 +2309,10 @@ func (x *ExecStreamExit) GetTruncated() bool {
 // failed.
 type ExecStreamError struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// One of these; a reader treats any other value as internal:
+	// One of these; a reader treats any other value as internal, never as success:
 	//
-	//	invalid_argument      a value in start isn't valid, such as an empty cmd
+	//	invalid_argument      a value in start isn't valid, such as an empty cmd or
+	//	                      a max_output_bytes above the daemon's
 	//	not_found             the VM doesn't exist
 	//	failed_precondition   the VM can't run a command now, such as when stopped
 	//	input_limit_exceeded  more stdin than the daemon allows

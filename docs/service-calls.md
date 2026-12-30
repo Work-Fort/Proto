@@ -653,20 +653,30 @@ bytes in both directions. The rules are in
   together first.
 - **The caller sends `start` once and first,** then `stdin` and `stdin_eof`. `stdin_eof` closes
   only stdin: output goes on until the exit. A caller without stdin sets `stdin_eof` in `start`.
+  A second `stdin_eof`, `stdin_eof` or `cancel` with `false` as its own message, and a message
+  without a payload are a `protocol_error`; `stdin_eof` `false` in `start` is normal.
 - **`stdout` and `stderr` are never mixed** and may have any bytes, also ones that aren't UTF-8.
-- **Exactly one terminal message,** `exit` or `error`, when the command completes or Nexus
-  rejects the stream.
-- **When the output is usable:** only after an `exit` with `exit_code` 0 and neither `timed_out`
-  nor `truncated`. A missing terminal message, an `error`, or any other `exit` means no usable
-  output or bundle, and the caller discards what it received.
+- **Exactly one terminal message,** `exit` or `error`, when the command completes, is cancelled,
+  or Nexus rejects the stream.
+- **`cancel` ends the input and wins.** Any message from the caller after it is a
+  `protocol_error`. Nexus still sends one terminal message if the connection can be written to,
+  of either kind. The call is cancelled even if that is an `exit` with `exit_code` 0 that was
+  already on its way.
+- **Success** is only an `exit` with `exit_code` 0 and neither `timed_out` nor `truncated`, in a
+  call that wasn't cancelled. A missing terminal message, an `error`, or any other `exit` is a
+  partial or failed result: never use its output as a complete artifact or bundle. The caller may
+  still show or log that output, bounded, to explain the failure, such as compiler or test errors.
 - **Limits.** Too much stdin is rejected with `input_limit_exceeded`. Output over the limit is
   read and dropped, and the exit has `truncated`. `max_output_bytes` in `start` can lower
-  the limit, never raise it; 0 uses the daemon's.
+  the limit, never raise it; 0 uses the daemon's. More than the daemon's, a negative one and a
+  negative `timeout_sec` are an `invalid_argument`.
 - **The daemon's limits are in its database,** as `ExecConfig` in
   [`config_api.proto`](../proto/workfort/nexus/v1/config_api.proto) (`GET` and
   `PUT /v1/config/exec`, and `exec` in `GET /v1/config` and `POST /v1/config/import`). A limit
-  that is absent has its default, and one that is set must be greater than 0. A change applies
-  at once to new calls, without a restart; calls that already run keep their limits.
+  that is absent has its default. One that is present must be greater than 0: a 0 or a negative
+  one refuses the whole `PUT` or import. The fields are `optional int64`, so a 0 stays different
+  from an absent limit. A change applies at once to new calls, without a restart; calls that
+  already run keep their limits.
 
   | Setting | For | Default |
   |---|---|---|
@@ -678,7 +688,7 @@ bytes in both directions. The rules are in
   process tree.
 - **Error codes:** `invalid_argument`, `not_found`, `failed_precondition`,
   `input_limit_exceeded`, `message_too_large`, `protocol_error` and `internal`. A reader treats
-  any other code as `internal`.
+  any other code as `internal`, never as success.
 
 ### Message search in Sharkfin
 

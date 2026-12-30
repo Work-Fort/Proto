@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Contract vectors for the exec stream of workfort.nexus.v1, GET /v1/vms/{id}/exec/stream. See proto/workfort/nexus/v1/vm_api.proto, \"Exec stream\". Each entry of `client_messages` (ExecStreamClientMessage) and `server_messages` (ExecStreamServerMessage) is one WebSocket binary message: `binary_hex` is its content, in the Protobuf binary encoding, and `body` is the same message as ProtoJSON, only to read it here; bytes are base64 there. JSON is never sent on the stream. A writer may order the entries of `env` differently; these are sorted by key. `client_sequences` are IDs of `client_messages` in the order sent; `error` is the code that the last message is rejected with, and without it the sequence is accepted. `outcomes` are IDs of `server_messages` in the order received before the connection ended; `valid` is whether there is exactly one terminal message and it is the last one, and `usable` is whether the caller may use the output. `configs` are JSON bodies of the exec settings (ExecConfig in proto/workfort/nexus/v1/config_api.proto): `type` is the message of `body`, `written` is the body when it is written again, if it differs, and `limits` are the limits that then apply, as text, with the defaults filled in.",
+  "description": "Contract vectors for the exec stream of workfort.nexus.v1, GET /v1/vms/{id}/exec/stream. See proto/workfort/nexus/v1/vm_api.proto, \"Exec stream\". Each entry of `client_messages` (ExecStreamClientMessage) and `server_messages` (ExecStreamServerMessage) is one WebSocket binary message: `binary_hex` is its content, in the Protobuf binary encoding, and `body` is the same message as ProtoJSON, only to read it here; bytes are base64 there. JSON is never sent on the stream. A writer may order the entries of `env` differently; these are sorted by key. `client_sequences` are IDs of `client_messages` in the order sent; `error` is the code that the last message is rejected with, and without it the sequence is accepted; the daemon's limits are the defaults of ExecConfig. `outcomes` are IDs of `server_messages` in the order received before the connection ended; `valid` is whether there is exactly one terminal message and it is the last one, and `success` is whether the caller may use the output as a complete artifact; without it the output is only for diagnostics. `cancelled` is whether the caller sent cancel, and `error` is the code as the caller treats it. `configs` are JSON bodies of the exec settings (ExecConfig in proto/workfort/nexus/v1/config_api.proto): `type` is the message of `body`, `written` is the body when it is written again, if it differs, and `limits` are the limits that then apply, as text, with the defaults filled in. With `refused`, Nexus refuses the whole body and there are no `limits`.",
   "client_messages": [
     {
       "id": "start-minimal",
@@ -56,6 +56,58 @@
         "start": {}
       },
       "binary_hex": "0a00"
+    },
+    {
+      "id": "start-negative-timeout",
+      "title": "A negative timeout decodes, and is refused",
+      "body": {
+        "start": {
+          "cmd": [
+            "cat"
+          ],
+          "timeout_sec": -1
+        }
+      },
+      "binary_hex": "0a100a0363617420ffffffffffffffffff01"
+    },
+    {
+      "id": "start-negative-output",
+      "title": "A negative output limit decodes, and is refused",
+      "body": {
+        "start": {
+          "cmd": [
+            "cat"
+          ],
+          "max_output_bytes": "-1"
+        }
+      },
+      "binary_hex": "0a100a0363617428ffffffffffffffffff01"
+    },
+    {
+      "id": "start-output-at-limit",
+      "title": "The daemon's default output limit",
+      "body": {
+        "start": {
+          "cmd": [
+            "cat"
+          ],
+          "max_output_bytes": "1073741824"
+        }
+      },
+      "binary_hex": "0a0b0a03636174288080808004"
+    },
+    {
+      "id": "start-output-above-limit",
+      "title": "One byte more than the daemon's default output limit",
+      "body": {
+        "start": {
+          "cmd": [
+            "cat"
+          ],
+          "max_output_bytes": "1073741825"
+        }
+      },
+      "binary_hex": "0a0b0a03636174288180808004"
     },
     {
       "id": "stdin-text",
@@ -324,6 +376,17 @@
         }
       },
       "binary_hex": "222d0a08696e7465726e616c122174686520636f6d6d616e6420636f756c64206e6f7420626520666f6c6c6f776564"
+    },
+    {
+      "id": "error-unknown-code",
+      "title": "A code that the reader doesn't know",
+      "body": {
+        "error": {
+          "code": "new_code",
+          "message": "something new"
+        }
+      },
+      "binary_hex": "22190a086e65775f636f6465120d736f6d657468696e67206e6577"
     }
   ],
   "client_sequences": [
@@ -381,6 +444,13 @@
       ]
     },
     {
+      "id": "output-at-limit",
+      "title": "Output limit as high as the daemon's",
+      "messages": [
+        "start-output-at-limit"
+      ]
+    },
+    {
       "id": "stdin-first",
       "title": "No start",
       "messages": [
@@ -433,6 +503,55 @@
       "error": "protocol_error"
     },
     {
+      "id": "second-eof",
+      "title": "EOF twice",
+      "messages": [
+        "start-minimal",
+        "stdin-eof",
+        "stdin-eof"
+      ],
+      "error": "protocol_error"
+    },
+    {
+      "id": "eof-after-eof-in-start",
+      "title": "EOF after EOF in start",
+      "messages": [
+        "start-stdin-eof",
+        "stdin-eof"
+      ],
+      "error": "protocol_error"
+    },
+    {
+      "id": "stdin-after-cancel",
+      "title": "A chunk after cancel",
+      "messages": [
+        "start-minimal",
+        "cancel",
+        "stdin-text"
+      ],
+      "error": "protocol_error"
+    },
+    {
+      "id": "eof-after-cancel",
+      "title": "EOF after cancel",
+      "messages": [
+        "start-minimal",
+        "cancel",
+        "stdin-eof"
+      ],
+      "error": "protocol_error"
+    },
+    {
+      "id": "second-cancel",
+      "title": "Cancel twice",
+      "messages": [
+        "start-minimal",
+        "cancel",
+        "cancel"
+      ],
+      "error": "protocol_error"
+    },
+    {
       "id": "false-eof",
       "title": "stdin_eof false",
       "messages": [
@@ -466,6 +585,30 @@
         "start-empty-cmd"
       ],
       "error": "invalid_argument"
+    },
+    {
+      "id": "negative-timeout",
+      "title": "A negative timeout",
+      "messages": [
+        "start-negative-timeout"
+      ],
+      "error": "invalid_argument"
+    },
+    {
+      "id": "negative-output",
+      "title": "A negative output limit",
+      "messages": [
+        "start-negative-output"
+      ],
+      "error": "invalid_argument"
+    },
+    {
+      "id": "output-above-limit",
+      "title": "An output limit above the daemon's",
+      "messages": [
+        "start-output-above-limit"
+      ],
+      "error": "invalid_argument"
     }
   ],
   "outcomes": [
@@ -480,7 +623,7 @@
         "exit-success"
       ],
       "valid": true,
-      "usable": true
+      "success": true
     },
     {
       "id": "no-output",
@@ -489,7 +632,7 @@
         "exit-success"
       ],
       "valid": true,
-      "usable": true
+      "success": true
     },
     {
       "id": "missing-terminal",
@@ -498,14 +641,14 @@
         "stdout-raw"
       ],
       "valid": false,
-      "usable": false
+      "success": false
     },
     {
       "id": "nothing",
       "title": "The connection ended before any message",
       "messages": [],
       "valid": false,
-      "usable": false
+      "success": false
     },
     {
       "id": "nonzero",
@@ -515,7 +658,7 @@
         "exit-nonzero"
       ],
       "valid": true,
-      "usable": false
+      "success": false
     },
     {
       "id": "timed-out",
@@ -525,7 +668,7 @@
         "exit-timed-out"
       ],
       "valid": true,
-      "usable": false
+      "success": false
     },
     {
       "id": "timed-out-zero",
@@ -535,7 +678,7 @@
         "exit-timed-out-zero"
       ],
       "valid": true,
-      "usable": false
+      "success": false
     },
     {
       "id": "truncated",
@@ -545,7 +688,7 @@
         "exit-truncated"
       ],
       "valid": true,
-      "usable": false
+      "success": false
     },
     {
       "id": "input-limit",
@@ -555,7 +698,8 @@
         "error-input-limit-exceeded"
       ],
       "valid": true,
-      "usable": false
+      "success": false,
+      "error": "input_limit_exceeded"
     },
     {
       "id": "rejected",
@@ -564,7 +708,51 @@
         "error-invalid-argument"
       ],
       "valid": true,
-      "usable": false
+      "success": false,
+      "error": "invalid_argument"
+    },
+    {
+      "id": "unknown-code",
+      "title": "An unknown error code is internal",
+      "messages": [
+        "stdout-raw",
+        "error-unknown-code"
+      ],
+      "valid": true,
+      "success": false,
+      "error": "internal"
+    },
+    {
+      "id": "cancelled-exit-zero",
+      "title": "Cancelled, but the command had already ended with exit code 0",
+      "cancelled": true,
+      "messages": [
+        "stdout-raw",
+        "exit-success"
+      ],
+      "valid": true,
+      "success": false
+    },
+    {
+      "id": "cancelled-killed",
+      "title": "Cancelled and killed",
+      "cancelled": true,
+      "messages": [
+        "stdout-raw",
+        "exit-nonzero"
+      ],
+      "valid": true,
+      "success": false
+    },
+    {
+      "id": "cancelled-missing-terminal",
+      "title": "Cancelled, and the connection ended",
+      "cancelled": true,
+      "messages": [
+        "stdout-raw"
+      ],
+      "valid": false,
+      "success": false
     },
     {
       "id": "two-terminals",
@@ -574,7 +762,7 @@
         "error-internal"
       ],
       "valid": false,
-      "usable": false
+      "success": false
     },
     {
       "id": "output-after-exit",
@@ -584,7 +772,7 @@
         "stdout-text"
       ],
       "valid": false,
-      "usable": false
+      "success": false
     }
   ],
   "configs": [
@@ -663,6 +851,71 @@
       }
     },
     {
+      "id": "section-zero-input",
+      "title": "max_input_bytes is 0, not absent",
+      "type": "workfort.nexus.v1.ExecConfig",
+      "refused": true,
+      "body": {
+        "max_input_bytes": "0"
+      }
+    },
+    {
+      "id": "section-negative-input",
+      "title": "max_input_bytes is negative",
+      "type": "workfort.nexus.v1.ExecConfig",
+      "refused": true,
+      "body": {
+        "max_input_bytes": "-1"
+      }
+    },
+    {
+      "id": "section-zero-output",
+      "title": "max_output_bytes is 0, not absent",
+      "type": "workfort.nexus.v1.ExecConfig",
+      "refused": true,
+      "body": {
+        "max_output_bytes": "0"
+      }
+    },
+    {
+      "id": "section-negative-output",
+      "title": "max_output_bytes is negative",
+      "type": "workfort.nexus.v1.ExecConfig",
+      "refused": true,
+      "body": {
+        "max_output_bytes": "-1"
+      }
+    },
+    {
+      "id": "section-zero-message",
+      "title": "max_message_bytes is 0, not absent",
+      "type": "workfort.nexus.v1.ExecConfig",
+      "refused": true,
+      "body": {
+        "max_message_bytes": "0"
+      }
+    },
+    {
+      "id": "section-negative-message",
+      "title": "max_message_bytes is negative",
+      "type": "workfort.nexus.v1.ExecConfig",
+      "refused": true,
+      "body": {
+        "max_message_bytes": "-1"
+      }
+    },
+    {
+      "id": "section-zero-and-valid",
+      "title": "One 0 refuses the valid limits too",
+      "type": "workfort.nexus.v1.ExecConfig",
+      "refused": true,
+      "body": {
+        "max_input_bytes": "1048576",
+        "max_output_bytes": "0",
+        "max_message_bytes": "65536"
+      }
+    },
+    {
       "id": "aggregate",
       "title": "exec in GET /v1/config",
       "type": "workfort.nexus.v1.NexusConfig",
@@ -713,6 +966,50 @@
           "max_input_bytes": "9007199254740993",
           "max_output_bytes": "1",
           "max_message_bytes": "65536"
+        }
+      }
+    },
+    {
+      "id": "import-omitted",
+      "title": "An import with only one limit",
+      "type": "workfort.nexus.v1.ImportNexusConfigRequest",
+      "limits": {
+        "max_input_bytes": "1073741824",
+        "max_output_bytes": "1048576",
+        "max_message_bytes": "4194304"
+      },
+      "body": {
+        "exec": {
+          "max_output_bytes": "1048576"
+        }
+      }
+    },
+    {
+      "id": "import-zero",
+      "title": "A 0 in exec refuses the whole import",
+      "type": "workfort.nexus.v1.ImportNexusConfigRequest",
+      "refused": true,
+      "body": {
+        "listen": [
+          "127.0.0.1:9000"
+        ],
+        "exec": {
+          "max_input_bytes": "0",
+          "max_output_bytes": "1048576"
+        }
+      }
+    },
+    {
+      "id": "import-negative",
+      "title": "A negative limit in exec refuses the whole import",
+      "type": "workfort.nexus.v1.ImportNexusConfigRequest",
+      "refused": true,
+      "body": {
+        "listen": [
+          "127.0.0.1:9000"
+        ],
+        "exec": {
+          "max_message_bytes": "-1"
         }
       }
     },

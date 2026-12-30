@@ -16,16 +16,20 @@ interface Sequence {
 }
 interface Outcome {
   id: string;
+  cancelled?: boolean;
   messages: string[];
   valid: boolean;
-  usable: boolean;
+  success: boolean;
+  error?: string;
 }
 
 interface Config {
   id: string;
   type: string;
   // As text: one is more than a JSON number can hold exactly.
-  limits: Record<"max_input_bytes" | "max_output_bytes" | "max_message_bytes", string>;
+  limits?: Record<"max_input_bytes" | "max_output_bytes" | "max_message_bytes", string>;
+  /** Nexus refuses the whole body; there are no limits then. */
+  refused?: boolean;
   body: JsonValue;
   written?: JsonValue;
 }
@@ -54,14 +58,22 @@ function find(messages: Message[], id: string): Uint8Array {
 const client = (id: string) => fromBinary(clientSchema, find(vectors.client_messages, id));
 const server = (id: string) => fromBinary(serverSchema, find(vectors.server_messages, id));
 
+// The defaults of ExecConfig, as config_api.proto documents them.
+const defaults = { input: 1n << 30n, output: 1n << 30n, message: 4n << 20n };
+
 /** The code that a sequence from the caller is rejected with, if any. */
 function rejection(messages: proto.ExecStreamClientMessage[]): string | undefined {
   let started = false;
   let eof = false;
+  let cancelled = false;
   for (const { payload } of messages) {
+    if (cancelled) return "protocol_error";
     if (payload.case === "start") {
       if (started) return "protocol_error";
-      if (payload.value.cmd.length === 0) return "invalid_argument";
+      const { cmd, timeoutSec, maxOutputBytes } = payload.value;
+      if (cmd.length === 0 || timeoutSec < 0 || maxOutputBytes < 0n || maxOutputBytes > defaults.output) {
+        return "invalid_argument";
+      }
       started = true;
       eof = payload.value.stdinEof;
       continue;
@@ -77,6 +89,7 @@ function rejection(messages: proto.ExecStreamClientMessage[]): string | undefine
         break;
       case "cancel":
         if (!payload.value) return "protocol_error";
+        cancelled = true;
         break;
       default:
         return "protocol_error";
@@ -85,14 +98,36 @@ function rejection(messages: proto.ExecStreamClientMessage[]): string | undefine
   return undefined;
 }
 
-/** Whether the messages from Nexus are complete, and whether the output may be used. */
-function outcome(messages: proto.ExecStreamServerMessage[]) {
+const codes = [
+  "invalid_argument",
+  "not_found",
+  "failed_precondition",
+  "input_limit_exceeded",
+  "message_too_large",
+  "protocol_error",
+  "internal",
+];
+
+/**
+ * Whether the messages from Nexus are complete, whether the call is a success, so
+ * that the output may be used as a complete artifact, and the error code as a
+ * caller treats it. A cancel wins against any exit.
+ */
+function outcome(messages: proto.ExecStreamServerMessage[], cancelled: boolean) {
   const terminal = messages.findIndex(({ payload }) => payload.case === "exit" || payload.case === "error");
-  if (terminal < 0 || terminal !== messages.length - 1) return { valid: false, usable: false };
+  if (terminal < 0 || terminal !== messages.length - 1) return { valid: false, success: false };
   const { payload } = messages[terminal]!;
-  const usable =
-    payload.case === "exit" && payload.value.exitCode === 0 && !payload.value.timedOut && !payload.value.truncated;
-  return { valid: true, usable };
+  if (payload.case === "error") {
+    const { code } = payload.value;
+    return { valid: true, success: false, error: codes.includes(code) ? code : "internal" };
+  }
+  const success =
+    !cancelled &&
+    payload.case === "exit" &&
+    payload.value.exitCode === 0 &&
+    !payload.value.timedOut &&
+    !payload.value.truncated;
+  return { valid: true, success };
 }
 
 /** Reads a config body, through the binary encoding too, and writes it again. */
@@ -154,18 +189,23 @@ describe("exec stream vectors", () => {
     expect(rejection(decoded.slice(0, -1))).toBeUndefined();
   });
 
-  it.each(vectors.outcomes)("outcome $id", ({ messages, valid, usable }) => {
-    expect(outcome(messages.map(server))).toEqual({ valid, usable });
+  it.each(vectors.outcomes)("outcome $id", ({ messages, cancelled, valid, success, error }) => {
+    expect(outcome(messages.map(server), cancelled ?? false)).toEqual({ valid, success, error });
   });
 
-  it.each(vectors.configs)("config $id", ({ type, limits, body, written }) => {
+  it.each(vectors.configs)("config $id", ({ type, limits, refused, body, written }) => {
     const { exec, json } = readConfig(type, body);
     expect(json).toEqual(written ?? body);
-    expect({
-      max_input_bytes: String(exec?.maxInputBytes || 1n << 30n),
-      max_output_bytes: String(exec?.maxOutputBytes || 1n << 30n),
-      max_message_bytes: String(exec?.maxMessageBytes || 4n << 20n),
-    }).toEqual(limits);
+    // Presence decides, not the value: a 0 that is set is refused.
+    const effective = {
+      max_input_bytes: exec?.maxInputBytes ?? defaults.input,
+      max_output_bytes: exec?.maxOutputBytes ?? defaults.output,
+      max_message_bytes: exec?.maxMessageBytes ?? defaults.message,
+    };
+    expect(Object.values(effective).some((limit) => limit <= 0n)).toBe(refused ?? false);
+    if (!refused) {
+      expect(Object.fromEntries(Object.entries(effective).map(([k, n]) => [k, String(n)]))).toEqual(limits);
+    }
   });
 
   it("covers every payload", () => {

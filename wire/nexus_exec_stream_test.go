@@ -5,6 +5,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"os"
+	"slices"
 	"testing"
 
 	"google.golang.org/protobuf/proto"
@@ -28,10 +29,12 @@ type execStreamVectors struct {
 		Error    string   `json:"error"`
 	} `json:"client_sequences"`
 	Outcomes []struct {
-		ID       string   `json:"id"`
-		Messages []string `json:"messages"`
-		Valid    bool     `json:"valid"`
-		Usable   bool     `json:"usable"`
+		ID        string   `json:"id"`
+		Cancelled bool     `json:"cancelled"`
+		Messages  []string `json:"messages"`
+		Valid     bool     `json:"valid"`
+		Success   bool     `json:"success"`
+		Error     string   `json:"error"`
 	} `json:"outcomes"`
 	Configs []struct {
 		ID     string `json:"id"`
@@ -41,6 +44,7 @@ type execStreamVectors struct {
 			MaxOutputBytes  int64 `json:"max_output_bytes,string"`
 			MaxMessageBytes int64 `json:"max_message_bytes,string"`
 		} `json:"limits"`
+		Refused bool            `json:"refused"`
 		Body    json.RawMessage `json:"body"`
 		Written json.RawMessage `json:"written"`
 	} `json:"configs"`
@@ -142,16 +146,27 @@ func TestExecStreamRawBytes(t *testing.T) {
 	}
 }
 
+// The defaults of ExecConfig, as config_api.proto documents them.
+const (
+	defaultExecInputBytes   = 1 << 30
+	defaultExecOutputBytes  = 1 << 30
+	defaultExecMessageBytes = 4 << 20
+)
+
 // execStreamError is the code that a sequence from the caller is rejected with,
 // as vm_api.proto documents it, or "".
 func execStreamError(messages []*nexusv1.ExecStreamClientMessage) string {
-	started, eof := false, false
+	started, eof, cancelled := false, false, false
 	for _, m := range messages {
+		if cancelled {
+			return "protocol_error"
+		}
 		if start := m.GetStart(); start != nil {
 			if started {
 				return "protocol_error"
 			}
-			if len(start.GetCmd()) == 0 {
+			if len(start.GetCmd()) == 0 || start.GetTimeoutSec() < 0 ||
+				start.GetMaxOutputBytes() < 0 || start.GetMaxOutputBytes() > defaultExecOutputBytes {
 				return "invalid_argument"
 			}
 			started, eof = true, start.GetStdinEof()
@@ -174,6 +189,7 @@ func execStreamError(messages []*nexusv1.ExecStreamClientMessage) string {
 			if !p.Cancel {
 				return "protocol_error"
 			}
+			cancelled = true
 		default:
 			return "protocol_error"
 		}
@@ -199,8 +215,9 @@ func TestExecStreamClientSequences(t *testing.T) {
 }
 
 // execStreamOutcome is whether the messages from Nexus are complete, and
-// whether the caller may use the output.
-func execStreamOutcome(messages []*nexusv1.ExecStreamServerMessage) (valid, usable bool) {
+// whether the call is a success, so that the caller may use the output as a
+// complete artifact. A cancel wins against any exit.
+func execStreamOutcome(messages []*nexusv1.ExecStreamServerMessage, cancelled bool) (valid, success bool) {
 	for i, m := range messages {
 		if m.GetExit() == nil && m.GetError() == nil {
 			continue
@@ -209,9 +226,27 @@ func execStreamOutcome(messages []*nexusv1.ExecStreamServerMessage) (valid, usab
 			return false, false
 		}
 		exit := m.GetExit()
-		return true, exit != nil && exit.GetExitCode() == 0 && !exit.GetTimedOut() && !exit.GetTruncated()
+		return true, !cancelled && exit != nil && exit.GetExitCode() == 0 && !exit.GetTimedOut() && !exit.GetTruncated()
 	}
 	return false, false
+}
+
+var execStreamCodes = []string{
+	"invalid_argument", "not_found", "failed_precondition", "input_limit_exceeded",
+	"message_too_large", "protocol_error", "internal",
+}
+
+// execStreamCode is the code of a terminal error as a caller treats it, or "".
+func execStreamCode(messages []*nexusv1.ExecStreamServerMessage) string {
+	for _, m := range messages {
+		if e := m.GetError(); e != nil {
+			if slices.Contains(execStreamCodes, e.GetCode()) {
+				return e.GetCode()
+			}
+			return "internal"
+		}
+	}
+	return ""
 }
 
 func TestExecStreamOutcomes(t *testing.T) {
@@ -219,9 +254,13 @@ func TestExecStreamOutcomes(t *testing.T) {
 	byID := decodeExecStream[*nexusv1.ExecStreamServerMessage](t, v.ServerMessages)
 	for _, o := range v.Outcomes {
 		t.Run(o.ID, func(t *testing.T) {
-			valid, usable := execStreamOutcome(pickExecStream(t, byID, o.Messages))
-			if valid != o.Valid || usable != o.Usable {
-				t.Errorf("valid %v, usable %v; want %v, %v", valid, usable, o.Valid, o.Usable)
+			messages := pickExecStream(t, byID, o.Messages)
+			valid, success := execStreamOutcome(messages, o.Cancelled)
+			if valid != o.Valid || success != o.Success {
+				t.Errorf("valid %v, success %v; want %v, %v", valid, success, o.Valid, o.Success)
+			}
+			if got := execStreamCode(messages); valid && got != o.Error {
+				t.Errorf("error %q, want %q", got, o.Error)
 			}
 		})
 	}
@@ -267,10 +306,7 @@ func TestExecStreamCoverage(t *testing.T) {
 			}
 		}
 	}
-	for _, code := range []string{
-		"invalid_argument", "not_found", "failed_precondition", "input_limit_exceeded",
-		"message_too_large", "protocol_error", "internal",
-	} {
+	for _, code := range execStreamCodes {
 		if !codes[code] {
 			t.Errorf("no vector for the error code %s", code)
 		}
@@ -278,12 +314,6 @@ func TestExecStreamCoverage(t *testing.T) {
 }
 
 func TestExecConfig(t *testing.T) {
-	limit := func(set, def int64) int64 {
-		if set == 0 {
-			return def
-		}
-		return set
-	}
 	for _, v := range loadExecStreamVectors(t).Configs {
 		t.Run(v.ID, func(t *testing.T) {
 			written := v.Written
@@ -312,14 +342,33 @@ func TestExecConfig(t *testing.T) {
 			default:
 				t.Fatalf("unexpected type %s", v.Type)
 			}
-			if got := limit(exec.GetMaxInputBytes(), 1<<30); got != v.Limits.MaxInputBytes {
-				t.Errorf("max_input_bytes is %d, want %d", got, v.Limits.MaxInputBytes)
+			if exec == nil {
+				exec = &nexusv1.ExecConfig{}
 			}
-			if got := limit(exec.GetMaxOutputBytes(), 1<<30); got != v.Limits.MaxOutputBytes {
-				t.Errorf("max_output_bytes is %d, want %d", got, v.Limits.MaxOutputBytes)
+			refused := false
+			for _, l := range []struct {
+				name      string
+				set       *int64
+				def, want int64
+			}{
+				{"max_input_bytes", exec.MaxInputBytes, defaultExecInputBytes, v.Limits.MaxInputBytes},
+				{"max_output_bytes", exec.MaxOutputBytes, defaultExecOutputBytes, v.Limits.MaxOutputBytes},
+				{"max_message_bytes", exec.MaxMessageBytes, defaultExecMessageBytes, v.Limits.MaxMessageBytes},
+			} {
+				// Presence decides, not the value: a 0 that is set is refused.
+				limit := l.def
+				if l.set != nil {
+					limit = *l.set
+				}
+				if limit <= 0 {
+					refused = true
+				}
+				if !v.Refused && limit != l.want {
+					t.Errorf("%s is %d, want %d", l.name, limit, l.want)
+				}
 			}
-			if got := limit(exec.GetMaxMessageBytes(), 4<<20); got != v.Limits.MaxMessageBytes {
-				t.Errorf("max_message_bytes is %d, want %d", got, v.Limits.MaxMessageBytes)
+			if refused != v.Refused {
+				t.Errorf("refused %v, want %v", refused, v.Refused)
 			}
 		})
 	}

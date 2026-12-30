@@ -1170,9 +1170,9 @@ export type ExecStreamClientMessage = Message<"workfort.nexus.v1.ExecStreamClien
     case: "stdinEof";
   } | {
     /**
-     * Kills the command with its process tree. Always true: false is a
-     * protocol_error. A caller that cancels doesn't use the output, whatever
-     * terminal message still arrives.
+     * Kills the command with its process tree, and is the last message from the
+     * caller. Always true: false is a protocol_error. The call is never a
+     * success then, even if an exit with exit_code 0 still arrives.
      *
      * @generated from field: bool cancel = 4;
      */
@@ -1216,7 +1216,7 @@ export type ExecStreamStart = Message<"workfort.nexus.v1.ExecStreamStart"> & {
   env: { [key: string]: string };
 
   /**
-   * 0 for no timeout.
+   * 0 for no timeout. Negative is an invalid_argument.
    *
    * @generated from field: int32 timeout_sec = 4;
    */
@@ -1224,7 +1224,8 @@ export type ExecStreamStart = Message<"workfort.nexus.v1.ExecStreamStart"> & {
 
   /**
    * Limit for stdout and stderr together. 0 uses the daemon's,
-   * ExecConfig.max_output_bytes. A caller can lower that limit, never raise it.
+   * ExecConfig.max_output_bytes. A caller can lower that limit, never raise it:
+   * more than the daemon's, or negative, is an invalid_argument.
    *
    * @generated from field: int64 max_output_bytes = 5;
    */
@@ -1232,7 +1233,7 @@ export type ExecStreamStart = Message<"workfort.nexus.v1.ExecStreamStart"> & {
 
   /**
    * The caller has no stdin to send. The same as stdin_eof right after start,
-   * without the extra message.
+   * without the extra message. False is normal here: stdin may follow.
    *
    * @generated from field: bool stdin_eof = 6;
    */
@@ -1340,8 +1341,9 @@ export const ExecStreamExitSchema: GenMessage<ExecStreamExit> = /*@__PURE__*/
  */
 export type ExecStreamError = Message<"workfort.nexus.v1.ExecStreamError"> & {
   /**
-   * One of these; a reader treats any other value as internal:
-   *   invalid_argument      a value in start isn't valid, such as an empty cmd
+   * One of these; a reader treats any other value as internal, never as success:
+   *   invalid_argument      a value in start isn't valid, such as an empty cmd or
+   *                         a max_output_bytes above the daemon's
    *   not_found             the VM doesn't exist
    *   failed_precondition   the VM can't run a command now, such as when stopped
    *   input_limit_exceeded  more stdin than the daemon allows
