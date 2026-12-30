@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/flow/v1/runtime_settings.proto.
  */
 export const file_workfort_flow_v1_runtime_settings: GenFile = /*@__PURE__*/
-  fileDesc("Cid3b3JrZm9ydC9mbG93L3YxL3J1bnRpbWVfc2V0dGluZ3MucHJvdG8SEHdvcmtmb3J0LmZsb3cudjEihgEKD1J1bnRpbWVTZXR0aW5ncxI1CgthdXRvX3N3aXRjaBgBIAEoDjIgLndvcmtmb3J0LmZsb3cudjEuQXV0b1N3aXRjaE1vZGUSFwoPd2FrZV9jb250cm9sbGVyGAIgASgIEiMKG2FkdmVydGlzZV9ub3RpZmljYXRpb25fcGF0aBgDIAEoCCLxAQoaR2V0UnVudGltZVNldHRpbmdzUmVzcG9uc2USMwoIc2V0dGluZ3MYASABKAsyIS53b3JrZm9ydC5mbG93LnYxLlJ1bnRpbWVTZXR0aW5ncxIWCg5zYXZlZF9yZXZpc2lvbhgCIAEoBBIYChBhcHBsaWVkX3JldmlzaW9uGAMgASgEEhMKC2FwcGx5X2Vycm9yGAQgASgJEhMKC2luaXRpYWxpemVkGAUgASgIEi4KCnVwZGF0ZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhIKCnVwZGF0ZWRfYnkYByABKAkigAIKG1BhdGNoUnVudGltZVNldHRpbmdzUmVxdWVzdBIZChFleHBlY3RlZF9yZXZpc2lvbhgBIAEoBBI6CgthdXRvX3N3aXRjaBgCIAEoDjIgLndvcmtmb3J0LmZsb3cudjEuQXV0b1N3aXRjaE1vZGVIAIgBARIcCg93YWtlX2NvbnRyb2xsZXIYAyABKAhIAYgBARIoChthZHZlcnRpc2Vfbm90aWZpY2F0aW9uX3BhdGgYBCABKAhIAogBAUIOCgxfYXV0b19zd2l0Y2hCEgoQX3dha2VfY29udHJvbGxlckIeChxfYWR2ZXJ0aXNlX25vdGlmaWNhdGlvbl9wYXRoKoMBCg5BdXRvU3dpdGNoTW9kZRIgChxBVVRPX1NXSVRDSF9NT0RFX1VOU1BFQ0lGSUVEEAASGAoUQVVUT19TV0lUQ0hfTU9ERV9PRkYQARIcChhBVVRPX1NXSVRDSF9NT0RFX0RSWV9SVU4QAhIXChNBVVRPX1NXSVRDSF9NT0RFX09OEANCO1o5Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2Zsb3cvdjE7Zmxvd3YxYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("Cid3b3JrZm9ydC9mbG93L3YxL3J1bnRpbWVfc2V0dGluZ3MucHJvdG8SEHdvcmtmb3J0LmZsb3cudjEingMKD1J1bnRpbWVTZXR0aW5ncxI1CgthdXRvX3N3aXRjaBgBIAEoDjIgLndvcmtmb3J0LmZsb3cudjEuQXV0b1N3aXRjaE1vZGUSFwoPd2FrZV9jb250cm9sbGVyGAIgASgIEiMKG2FkdmVydGlzZV9ub3RpZmljYXRpb25fcGF0aBgDIAEoCBIWCg5uZXh1c192bV9pbWFnZRgEIAEoCRIVCg1uZXh1c19uZXR3b3JrGAUgASgJEhsKE25leHVzX3dvcmtlcl9zaGFyZXMYBiADKAkSEgoKbmV4dXNfdXJscxgHIAMoCRIeChZkZWZhdWx0X25leHVzX2pvYnNfdXJsGAggASgJEkUKFnNjb3BlZF9uZXh1c19qb2JzX3VybHMYCSADKAsyJS53b3JrZm9ydC5mbG93LnYxLk5leHVzSm9iRGVzdGluYXRpb24STwobbmV4dXNfd2ViaG9va19zdWJzY3JpcHRpb25zGAogAygLMioud29ya2ZvcnQuZmxvdy52MS5OZXh1c1dlYmhvb2tTdWJzY3JpcHRpb24iMgoTTmV4dXNKb2JEZXN0aW5hdGlvbhILCgN1cmwYASABKAkSDgoGc2NvcGVzGAIgAygJIjMKGE5leHVzV2ViaG9va1N1YnNjcmlwdGlvbhIXCg9zdWJzY3JpcHRpb25faWQYASABKAki8QEKGkdldFJ1bnRpbWVTZXR0aW5nc1Jlc3BvbnNlEjMKCHNldHRpbmdzGAEgASgLMiEud29ya2ZvcnQuZmxvdy52MS5SdW50aW1lU2V0dGluZ3MSFgoOc2F2ZWRfcmV2aXNpb24YAiABKAQSGAoQYXBwbGllZF9yZXZpc2lvbhgDIAEoBBITCgthcHBseV9lcnJvchgEIAEoCRITCgtpbml0aWFsaXplZBgFIAEoCBIuCgp1cGRhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBISCgp1cGRhdGVkX2J5GAcgASgJIsYFChtQYXRjaFJ1bnRpbWVTZXR0aW5nc1JlcXVlc3QSGQoRZXhwZWN0ZWRfcmV2aXNpb24YASABKAQSOgoLYXV0b19zd2l0Y2gYAiABKA4yIC53b3JrZm9ydC5mbG93LnYxLkF1dG9Td2l0Y2hNb2RlSACIAQESHAoPd2FrZV9jb250cm9sbGVyGAMgASgISAGIAQESKAobYWR2ZXJ0aXNlX25vdGlmaWNhdGlvbl9wYXRoGAQgASgISAKIAQESGwoObmV4dXNfdm1faW1hZ2UYBSABKAlIA4gBARIaCg1uZXh1c19uZXR3b3JrGAYgASgJSASIAQESRQoTbmV4dXNfd29ya2VyX3NoYXJlcxgHIAEoCzIoLndvcmtmb3J0LmZsb3cudjEuTmV4dXNXb3JrZXJTaGFyZXNQYXRjaBI7CgpuZXh1c191cmxzGAggASgLMicud29ya2ZvcnQuZmxvdy52MS5OZXh1c1dvcmtlck5vZGVzUGF0Y2gSIwoWZGVmYXVsdF9uZXh1c19qb2JzX3VybBgJIAEoCUgFiAEBEksKFnNjb3BlZF9uZXh1c19qb2JzX3VybHMYCiABKAsyKy53b3JrZm9ydC5mbG93LnYxLk5leHVzSm9iRGVzdGluYXRpb25zUGF0Y2gSVQobbmV4dXNfd2ViaG9va19zdWJzY3JpcHRpb25zGAsgASgLMjAud29ya2ZvcnQuZmxvdy52MS5OZXh1c1dlYmhvb2tTdWJzY3JpcHRpb25zUGF0Y2hCDgoMX2F1dG9fc3dpdGNoQhIKEF93YWtlX2NvbnRyb2xsZXJCHgocX2FkdmVydGlzZV9ub3RpZmljYXRpb25fcGF0aEIRCg9fbmV4dXNfdm1faW1hZ2VCEAoOX25leHVzX25ldHdvcmtCGQoXX2RlZmF1bHRfbmV4dXNfam9ic191cmwiKAoWTmV4dXNXb3JrZXJTaGFyZXNQYXRjaBIOCgZzaGFyZXMYASADKAkiJQoVTmV4dXNXb3JrZXJOb2Rlc1BhdGNoEgwKBHVybHMYASADKAkiWAoZTmV4dXNKb2JEZXN0aW5hdGlvbnNQYXRjaBI7CgxkZXN0aW5hdGlvbnMYASADKAsyJS53b3JrZm9ydC5mbG93LnYxLk5leHVzSm9iRGVzdGluYXRpb24iYwoeTmV4dXNXZWJob29rU3Vic2NyaXB0aW9uc1BhdGNoEkEKDXN1YnNjcmlwdGlvbnMYASADKAsyKi53b3JrZm9ydC5mbG93LnYxLk5leHVzV2ViaG9va1N1YnNjcmlwdGlvbiqDAQoOQXV0b1N3aXRjaE1vZGUSIAocQVVUT19TV0lUQ0hfTU9ERV9VTlNQRUNJRklFRBAAEhgKFEFVVE9fU1dJVENIX01PREVfT0ZGEAESHAoYQVVUT19TV0lUQ0hfTU9ERV9EUllfUlVOEAISFwoTQVVUT19TV0lUQ0hfTU9ERV9PThADQjtaOWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9mbG93L3YxO2Zsb3d2MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
 
 /**
  * RuntimeSettings are all runtime settings. ProtoJSON leaves out false, so a
@@ -45,6 +45,64 @@ export type RuntimeSettings = Message<"workfort.flow.v1.RuntimeSettings"> & {
    * @generated from field: bool advertise_notification_path = 3;
    */
   advertiseNotificationPath: boolean;
+
+  /**
+   * OCI image of the workers that Flow starts on Nexus, unless the instance or
+   * its routing names another. An image reference without credentials, not a URL
+   * or a path. Empty: there is no default, and a worker without an image of its
+   * own doesn't start.
+   *
+   * @generated from field: string nexus_vm_image = 4;
+   */
+  nexusVmImage: string;
+
+  /**
+   * Nexus virtual network, by ID or name, of those workers, unless the instance
+   * names another. Empty: the default bridge of the node.
+   *
+   * @generated from field: string nexus_network = 5;
+   */
+  nexusNetwork: string;
+
+  /**
+   * Nexus host shares of those workers, unless the instance has its own; see
+   * "Worker shares" above. Names of shares, <share> or <share>/<subpath>, never a
+   * path on the host. Each once.
+   *
+   * @generated from field: repeated string nexus_worker_shares = 6;
+   */
+  nexusWorkerShares: string[];
+
+  /**
+   * Nexus nodes that Flow starts workers on, each approved for workers; see "Nexus
+   * destinations" above. Each once. Empty: Flow starts none on Nexus.
+   *
+   * @generated from field: repeated string nexus_urls = 7;
+   */
+  nexusUrls: string[];
+
+  /**
+   * The Nexus that takes the jobs of every project, approved for jobs; see "Nexus
+   * destinations" above. Empty: there is no default.
+   *
+   * @generated from field: string default_nexus_jobs_url = 8;
+   */
+  defaultNexusJobsUrl: string;
+
+  /**
+   * Further Nexus servers, approved for jobs, for the jobs of some projects or
+   * instances only.
+   *
+   * @generated from field: repeated workfort.flow.v1.NexusJobDestination scoped_nexus_jobs_urls = 9;
+   */
+  scopedNexusJobsUrls: NexusJobDestination[];
+
+  /**
+   * Flow's webhook subscriptions, usually one for each Nexus.
+   *
+   * @generated from field: repeated workfort.flow.v1.NexusWebhookSubscription nexus_webhook_subscriptions = 10;
+   */
+  nexusWebhookSubscriptions: NexusWebhookSubscription[];
 };
 
 /**
@@ -53,6 +111,59 @@ export type RuntimeSettings = Message<"workfort.flow.v1.RuntimeSettings"> & {
  */
 export const RuntimeSettingsSchema: GenMessage<RuntimeSettings> = /*@__PURE__*/
   messageDesc(file_workfort_flow_v1_runtime_settings, 0);
+
+/**
+ * NexusJobDestination is a Nexus that takes the jobs of its scopes only.
+ *
+ * @generated from message workfort.flow.v1.NexusJobDestination
+ */
+export type NexusJobDestination = Message<"workfort.flow.v1.NexusJobDestination"> & {
+  /**
+   * Required. An origin; see "Nexus destinations" above.
+   *
+   * @generated from field: string url = 1;
+   */
+  url: string;
+
+  /**
+   * Required, at least one, each once: IDs of projects (prj_...) or instances
+   * (ins_...). Their order means nothing.
+   *
+   * @generated from field: repeated string scopes = 2;
+   */
+  scopes: string[];
+};
+
+/**
+ * Describes the message workfort.flow.v1.NexusJobDestination.
+ * Use `create(NexusJobDestinationSchema)` to create a new message.
+ */
+export const NexusJobDestinationSchema: GenMessage<NexusJobDestination> = /*@__PURE__*/
+  messageDesc(file_workfort_flow_v1_runtime_settings, 1);
+
+/**
+ * NexusWebhookSubscription is a webhook subscription in Nexus that Flow accepts
+ * events of. Its secret is never here: the operator's secret file or environment
+ * has it, bound to this ID. While there is none for an ID, the settings aren't
+ * applied and apply_error says so.
+ *
+ * @generated from message workfort.flow.v1.NexusWebhookSubscription
+ */
+export type NexusWebhookSubscription = Message<"workfort.flow.v1.NexusWebhookSubscription"> & {
+  /**
+   * Required: wh_..., each once in the list. Not a secret.
+   *
+   * @generated from field: string subscription_id = 1;
+   */
+  subscriptionId: string;
+};
+
+/**
+ * Describes the message workfort.flow.v1.NexusWebhookSubscription.
+ * Use `create(NexusWebhookSubscriptionSchema)` to create a new message.
+ */
+export const NexusWebhookSubscriptionSchema: GenMessage<NexusWebhookSubscription> = /*@__PURE__*/
+  messageDesc(file_workfort_flow_v1_runtime_settings, 2);
 
 /**
  * GetRuntimeSettingsResponse is the answer of GET and PATCH
@@ -70,8 +181,9 @@ export type GetRuntimeSettingsResponse = Message<"workfort.flow.v1.GetRuntimeSet
   settings?: RuntimeSettings | undefined;
 
   /**
-   * Revision of settings. The seed is 1, and every change adds 1. It never goes
-   * back, also not over a restart.
+   * Revision of settings. The seed is 1, and every change adds 1, as does the
+   * later import of the settings for Nexus. It never goes back, also not over a
+   * restart.
    *
    * @generated from field: uint64 saved_revision = 2;
    */
@@ -91,7 +203,7 @@ export type GetRuntimeSettingsResponse = Message<"workfort.flow.v1.GetRuntimeSet
    * Why saved_revision isn't applied. Set exactly while applied_revision is
    * behind; if Flow is still applying it, this says so. A short summary, safe to
    * show to those with settings:read: it names settings and what is missing,
-   * never a secret, a path on the host or the raw error of another system.
+   * never a secret, a URL, a path on the host or the raw error of another system.
    *
    * @generated from field: string apply_error = 4;
    */
@@ -114,7 +226,7 @@ export type GetRuntimeSettingsResponse = Message<"workfort.flow.v1.GetRuntimeSet
   updatedAt?: Timestamp | undefined;
 
   /**
-   * Principal that stored saved_revision. Empty for the seed.
+   * Principal that stored saved_revision. Empty for the seed and the import.
    *
    * @generated from field: string updated_by = 7;
    */
@@ -126,12 +238,17 @@ export type GetRuntimeSettingsResponse = Message<"workfort.flow.v1.GetRuntimeSet
  * Use `create(GetRuntimeSettingsResponseSchema)` to create a new message.
  */
 export const GetRuntimeSettingsResponseSchema: GenMessage<GetRuntimeSettingsResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_flow_v1_runtime_settings, 1);
+  messageDesc(file_workfort_flow_v1_runtime_settings, 3);
 
 /**
  * PatchRuntimeSettingsRequest is the body of PATCH /v1/settings/runtime. A
  * setting that is left out, or null, is unchanged. One that is present is set,
- * also to false or AUTO_SWITCH_MODE_OFF.
+ * also to false, AUTO_SWITCH_MODE_OFF or "".
+ *
+ * A list is in a message of its own, so that leaving it out differs from clearing
+ * it: without the message the list is unchanged; with it, the list becomes exactly
+ * what the message has, and {} clears it. There is no way to add or remove one
+ * entry: expected_revision makes sure that the caller has seen the whole list.
  *
  * @generated from message workfort.flow.v1.PatchRuntimeSettingsRequest
  */
@@ -165,6 +282,55 @@ export type PatchRuntimeSettingsRequest = Message<"workfort.flow.v1.PatchRuntime
    * @generated from field: optional bool advertise_notification_path = 4;
    */
   advertiseNotificationPath?: boolean | undefined;
+
+  /**
+   * See RuntimeSettings.nexus_vm_image. "" clears it.
+   *
+   * @generated from field: optional string nexus_vm_image = 5;
+   */
+  nexusVmImage?: string | undefined;
+
+  /**
+   * See RuntimeSettings.nexus_network. "" clears it.
+   *
+   * @generated from field: optional string nexus_network = 6;
+   */
+  nexusNetwork?: string | undefined;
+
+  /**
+   * See RuntimeSettings.nexus_worker_shares.
+   *
+   * @generated from field: workfort.flow.v1.NexusWorkerSharesPatch nexus_worker_shares = 7;
+   */
+  nexusWorkerShares?: NexusWorkerSharesPatch | undefined;
+
+  /**
+   * See RuntimeSettings.nexus_urls.
+   *
+   * @generated from field: workfort.flow.v1.NexusWorkerNodesPatch nexus_urls = 8;
+   */
+  nexusUrls?: NexusWorkerNodesPatch | undefined;
+
+  /**
+   * See RuntimeSettings.default_nexus_jobs_url. "" clears it.
+   *
+   * @generated from field: optional string default_nexus_jobs_url = 9;
+   */
+  defaultNexusJobsUrl?: string | undefined;
+
+  /**
+   * See RuntimeSettings.scoped_nexus_jobs_urls.
+   *
+   * @generated from field: workfort.flow.v1.NexusJobDestinationsPatch scoped_nexus_jobs_urls = 10;
+   */
+  scopedNexusJobsUrls?: NexusJobDestinationsPatch | undefined;
+
+  /**
+   * See RuntimeSettings.nexus_webhook_subscriptions.
+   *
+   * @generated from field: workfort.flow.v1.NexusWebhookSubscriptionsPatch nexus_webhook_subscriptions = 11;
+   */
+  nexusWebhookSubscriptions?: NexusWebhookSubscriptionsPatch | undefined;
 };
 
 /**
@@ -172,7 +338,92 @@ export type PatchRuntimeSettingsRequest = Message<"workfort.flow.v1.PatchRuntime
  * Use `create(PatchRuntimeSettingsRequestSchema)` to create a new message.
  */
 export const PatchRuntimeSettingsRequestSchema: GenMessage<PatchRuntimeSettingsRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_flow_v1_runtime_settings, 2);
+  messageDesc(file_workfort_flow_v1_runtime_settings, 4);
+
+/**
+ * NexusWorkerSharesPatch replaces RuntimeSettings.nexus_worker_shares.
+ *
+ * @generated from message workfort.flow.v1.NexusWorkerSharesPatch
+ */
+export type NexusWorkerSharesPatch = Message<"workfort.flow.v1.NexusWorkerSharesPatch"> & {
+  /**
+   * The whole new list. Empty: no default shares.
+   *
+   * @generated from field: repeated string shares = 1;
+   */
+  shares: string[];
+};
+
+/**
+ * Describes the message workfort.flow.v1.NexusWorkerSharesPatch.
+ * Use `create(NexusWorkerSharesPatchSchema)` to create a new message.
+ */
+export const NexusWorkerSharesPatchSchema: GenMessage<NexusWorkerSharesPatch> = /*@__PURE__*/
+  messageDesc(file_workfort_flow_v1_runtime_settings, 5);
+
+/**
+ * NexusWorkerNodesPatch replaces RuntimeSettings.nexus_urls.
+ *
+ * @generated from message workfort.flow.v1.NexusWorkerNodesPatch
+ */
+export type NexusWorkerNodesPatch = Message<"workfort.flow.v1.NexusWorkerNodesPatch"> & {
+  /**
+   * The whole new list. Empty: no nodes.
+   *
+   * @generated from field: repeated string urls = 1;
+   */
+  urls: string[];
+};
+
+/**
+ * Describes the message workfort.flow.v1.NexusWorkerNodesPatch.
+ * Use `create(NexusWorkerNodesPatchSchema)` to create a new message.
+ */
+export const NexusWorkerNodesPatchSchema: GenMessage<NexusWorkerNodesPatch> = /*@__PURE__*/
+  messageDesc(file_workfort_flow_v1_runtime_settings, 6);
+
+/**
+ * NexusJobDestinationsPatch replaces RuntimeSettings.scoped_nexus_jobs_urls.
+ *
+ * @generated from message workfort.flow.v1.NexusJobDestinationsPatch
+ */
+export type NexusJobDestinationsPatch = Message<"workfort.flow.v1.NexusJobDestinationsPatch"> & {
+  /**
+   * The whole new list. Empty: no scoped destinations.
+   *
+   * @generated from field: repeated workfort.flow.v1.NexusJobDestination destinations = 1;
+   */
+  destinations: NexusJobDestination[];
+};
+
+/**
+ * Describes the message workfort.flow.v1.NexusJobDestinationsPatch.
+ * Use `create(NexusJobDestinationsPatchSchema)` to create a new message.
+ */
+export const NexusJobDestinationsPatchSchema: GenMessage<NexusJobDestinationsPatch> = /*@__PURE__*/
+  messageDesc(file_workfort_flow_v1_runtime_settings, 7);
+
+/**
+ * NexusWebhookSubscriptionsPatch replaces
+ * RuntimeSettings.nexus_webhook_subscriptions.
+ *
+ * @generated from message workfort.flow.v1.NexusWebhookSubscriptionsPatch
+ */
+export type NexusWebhookSubscriptionsPatch = Message<"workfort.flow.v1.NexusWebhookSubscriptionsPatch"> & {
+  /**
+   * The whole new list. Empty: no subscriptions.
+   *
+   * @generated from field: repeated workfort.flow.v1.NexusWebhookSubscription subscriptions = 1;
+   */
+  subscriptions: NexusWebhookSubscription[];
+};
+
+/**
+ * Describes the message workfort.flow.v1.NexusWebhookSubscriptionsPatch.
+ * Use `create(NexusWebhookSubscriptionsPatchSchema)` to create a new message.
+ */
+export const NexusWebhookSubscriptionsPatchSchema: GenMessage<NexusWebhookSubscriptionsPatch> = /*@__PURE__*/
+  messageDesc(file_workfort_flow_v1_runtime_settings, 8);
 
 /**
  * AutoSwitchMode says what Flow does with its rules for switching agents

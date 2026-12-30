@@ -17,8 +17,15 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 // Errors are workfort.common.v1.Problem. The cases are in
 // contract-tests/flow_runtime_settings_v1.json.
 //
-// Not here: the projects of worker resources (/v1/worker-resources stays the
-// only place for them), and credentials of any kind, such as those of a forge.
+// Not here:
+//   - the projects of worker resources: /v1/worker-resources stays the only place
+//     for them;
+//   - credentials of any kind, such as those of a forge, and paths on the host:
+//     tokens, webhook secrets, TLS keys and certificates, and the files that hold
+//     them stay in the operator's files and environment;
+//   - which Nexus servers may get which credential: only policy:super_admin decides
+//     that, in nexus_origins.proto;
+//   - which runtime workers use (--worker-runtime).
 //
 // Access
 // ------
@@ -54,6 +61,32 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 // decides that, never the values: settings that are false, off or empty are
 // settings like any other and are never seeded again.
 //
+// The settings for workers and Nexus (the nexus_ fields, default_nexus_jobs_url
+// and scoped_nexus_jobs_urls) came later and have a durable mark of their own. A
+// Flow whose database was seeded without them stores their flags at the first
+// start that knows them, as the next revision, together with that mark, in one
+// transaction. That changes no other setting. On a new database they are part of
+// revision 1. From then on the same holds: an empty list or string is never
+// seeded again. They come from:
+//   --nexus-vm-image       nexus_vm_image
+//   --nexus-network        nexus_network
+//   --nexus-worker-shares  nexus_worker_shares
+//   --nexus-urls           nexus_urls, after the older --nexus-url. If both are
+//                          empty and --nexus-config-dir is given: the servers in
+//                          the config there, never the path. Without that flag Flow
+//                          imports no servers from a config that it finds itself.
+//   --nexus-jobs-url       its first URL: default_nexus_jobs_url. The others, each
+//                          <url>=<scope>: scoped_nexus_jobs_urls, one entry for
+//                          each URL with all its scopes. Only this import goes by
+//                          position.
+//   --nexus-webhook-id     nexus_webhook_subscriptions
+// The import leaves out repeated values. One bad value, or a server with a path in
+// its URL, stops that start: nothing is stored, no mark is set, and the error names
+// the flag and the rule, never the value. The same transaction stores the first
+// trusted origins; see "Seed" in nexus_origins.proto. Once the mark is there, Flow
+// never takes servers from the flags or from --nexus-config-dir again, also not
+// after nexus_urls was cleared.
+//
 // Changes
 // -------
 // PATCH works in this order:
@@ -63,12 +96,18 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 //      is 409 with the code "stale_revision". Read the settings again before
 //      another try.
 //   3. The settings as they would be after the change. If one isn't valid, the
-//      answer is 422.
+//      answer is 422. The same goes for a Nexus server that isn't approved, with
+//      the code "untrusted_origin" (see "Nexus destinations" below), and for a
+//      change that takes away what is still in use, with the code "in_use" (see
+//      "Runs and references" below).
+//      The Problem names the setting and the rule, never the refused value: that
+//      may be a URL with a password in it.
 //   4. Flow stores the new settings, the next revision and an audit event in one
 //      transaction. The event has the caller, the revision and the old and new
 //      value of each changed setting. Of a setting that may hold a secret it
-//      would say only that it changed.
-//   5. Flow applies the settings to its running loops, and answers 200.
+//      would say only that it changed. No setting may hold one today.
+//   5. Flow applies the settings to its running loops and to the workers and jobs
+//      that it starts from then on, and answers 200.
 // A refused request (403, 409, 422) changes nothing. A request that changes no
 // value is 200 without a new revision or audit event; if applied_revision is
 // behind, Flow still does step 5.
@@ -110,6 +149,122 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 //   - loses no wake that is still valid,
 //   - brings back none that was acknowledged or has expired, and
 //   - starts no agent twice for the same wakes, nor one that is connected.
+//
+// Nexus destinations
+// ------------------
+// Every Nexus URL (nexus_urls, default_nexus_jobs_url and
+// scoped_nexus_jobs_urls[].url) is an explicit trusted http or https origin:
+// scheme, host and optional port. Flow refuses (422) one with userinfo, a path, a
+// query or a fragment. It accepts a trailing slash, and stores the canonical
+// form: lowercase, without that slash and without the default port. It compares
+// URLs in that form.
+//
+// The host is one of these; everything else is refused:
+//   - a name: labels of 1 to 63 ASCII letters, digits, "-" and "_", none with "-" at
+//     an end, with dots between them, at most 253 characters. The last label is
+//     neither all digits nor "0x" with hex digits, since some clients read such a
+//     host as an IPv4 address;
+//   - an IPv4 address: four decimal numbers up to 255 without leading zeros;
+//   - an IPv6 address in brackets, without a zone, and not an IPv4 address in IPv6
+//     form (::ffff:0:0/96). Its canonical form is that of RFC 5952.
+//
+// A valid origin isn't yet a trusted one. Flow sends its Nexus credentials only to
+// origins that policy:super_admin approved for that credential and that use; see
+// nexus_origins.proto. settings:write only chooses among those: nexus_urls among
+// the ones for workers, default_nexus_jobs_url and scoped_nexus_jobs_urls among the
+// ones for jobs. A PATCH that changes one of these three settings is refused (422,
+// code "untrusted_origin") if any server in its new value isn't approved for the
+// use with all credentials that Flow uses for it. Nothing else makes an origin
+// trusted: not the config of an instance, a hook, a webhook or an answer of Nexus.
+// Flow checks again before every use. A saved server can lack an approval later: Flow
+// uses another credential, or policy:super_admin removed the approval. Then Flow sends
+// that server nothing for the use, and GetTrustedNexusOriginsResponse.blocked has it.
+// Settings that Flow applies from then on, also at its next start, count as not
+// applied, and apply_error says so, but only the use of that server is held back: all
+// else in them takes effect.
+//
+// Flow follows no redirect to another origin, with or without credentials, also if
+// that origin is approved.
+//
+// default_nexus_jobs_url and scoped_nexus_jobs_urls are separate:
+//   - The default takes the jobs of every project. It is only ever the value of
+//     that field, never derived from the position in a list. If it is empty there
+//     is no default, and a job that names no URL is refused, also when there are
+//     scoped URLs.
+//   - A scoped URL takes only the jobs of the projects and instances in its
+//     scopes, and only if they name it. Each needs at least one scope. A scope is
+//     the ID of a project (prj_...) or an instance (ins_...), never a name, a key
+//     or a glob.
+//   - Reordering a list never changes who may use what.
+//   - A URL is in scoped_nexus_jobs_urls once, and never also the default (422).
+//   - nexus_urls are for workers. A URL there takes no jobs unless it is a job
+//     destination too, and the other way round.
+//
+// Worker shares
+// -------------
+// /v1/worker-resources stays authoritative. nexus_worker_shares says what workers
+// get if nothing else does; it assigns nothing. The base shares of a worker are the
+// first of these that is set, also if it is set to an empty list:
+//   1. for a routed worker, the instance's shares for routed workers
+//      (routing_shares);
+//   2. for a routed worker, Flow's --nexus-routing-shares;
+//   3. the instance's own shares;
+//   4. nexus_worker_shares.
+//
+// The records that apply to a share are the one with exactly its name and, for
+// <parent>/<folder> with a folder that is a valid credential_ref, the one for
+// <parent>/*. A record for <parent> alone never applies to a folder in it, one for
+// <parent>/* never applies to <parent> or to anything deeper, and one for a folder
+// never to its parent.
+//   - If any of these records names the instance or its project as an owner, the
+//     share is allowed. One of them is enough.
+//   - If there are records but none does, it is refused, also if a record has no
+//     owners at all.
+//   - If there is no record, a share in nexus_worker_shares or
+//     --nexus-routing-shares, by exactly that name, is open to all workers that get
+//     it.
+// An instance that has turned keep_resources_in_scope off isn't limited.
+//
+// A PATCH that changes nexus_worker_shares is refused (422) if an instance whose
+// workers would get the defaults may not use one of them. Flow checks the shares
+// that a worker really gets again whenever owners, overrides or routing change them,
+// and always right before it starts the worker, which it doesn't start if one is
+// refused. The seed isn't checked against the records.
+//
+// Runs and references
+// -------------------
+// A worker run or Nexus job stays pinned to the node URL and the webhook
+// subscription that it started with, also while Flow reconciles and after a
+// restart. A changed default is for new ones only.
+//
+// So Flow refuses (422, code "in_use") a PATCH that takes away what an active run
+// or job, or the config of an instance, still refers to, even if another URL
+// remains:
+//   - a URL in nexus_urls;
+//   - a job destination: the URL, or the scope that lets the project or instance
+//     use it. Making the default a scoped URL with the right scopes, or the other
+//     way round, takes nothing away;
+//   - a webhook subscription, which the callbacks of a job are bound to.
+// The code is never 409: reading again and retrying doesn't help.
+//
+// Flow serializes this check with everything that adds a reference: the start of a
+// worker, the submission of a job, and saving the config of an instance. Each of
+// them checks the saved settings and the approvals, and records its reference, in
+// one transaction, before Flow contacts the server. So either the reference is there
+// first and the removal is refused, or the removal is there first and the start, the
+// job or the config is refused. Removing an approval is serialized in the same way, but
+// never refused because of a reference: what refers to the server stays pinned to it
+// and is blocked; see "Revoking" in nexus_origins.proto.
+//
+// The checks of origins, shares and references are made only for settings that the
+// PATCH changes, so they never stand in the way of another setting.
+//
+// Local workers
+// -------------
+// With --worker-runtime=local Flow needs none of the Nexus settings, and all of
+// them empty is a complete configuration that applies without an error. Changing
+// the settings for workers on Nexus never switches the runtime and never touches
+// local workers.
 
 // AutoSwitchMode says what Flow does with its rules for switching agents
 // between model accounts.
@@ -140,6 +295,47 @@ message RuntimeSettings {
   // (workfort.common.v1.ServiceManifest.notification_path, GET /ui/health), so
   // that clients subscribe to it.
   bool advertise_notification_path = 3;
+  // OCI image of the workers that Flow starts on Nexus, unless the instance or
+  // its routing names another. An image reference without credentials, not a URL
+  // or a path. Empty: there is no default, and a worker without an image of its
+  // own doesn't start.
+  string nexus_vm_image = 4;
+  // Nexus virtual network, by ID or name, of those workers, unless the instance
+  // names another. Empty: the default bridge of the node.
+  string nexus_network = 5;
+  // Nexus host shares of those workers, unless the instance has its own; see
+  // "Worker shares" above. Names of shares, <share> or <share>/<subpath>, never a
+  // path on the host. Each once.
+  repeated string nexus_worker_shares = 6;
+  // Nexus nodes that Flow starts workers on, each approved for workers; see "Nexus
+  // destinations" above. Each once. Empty: Flow starts none on Nexus.
+  repeated string nexus_urls = 7;
+  // The Nexus that takes the jobs of every project, approved for jobs; see "Nexus
+  // destinations" above. Empty: there is no default.
+  string default_nexus_jobs_url = 8;
+  // Further Nexus servers, approved for jobs, for the jobs of some projects or
+  // instances only.
+  repeated NexusJobDestination scoped_nexus_jobs_urls = 9;
+  // Flow's webhook subscriptions, usually one for each Nexus.
+  repeated NexusWebhookSubscription nexus_webhook_subscriptions = 10;
+}
+
+// NexusJobDestination is a Nexus that takes the jobs of its scopes only.
+message NexusJobDestination {
+  // Required. An origin; see "Nexus destinations" above.
+  string url = 1;
+  // Required, at least one, each once: IDs of projects (prj_...) or instances
+  // (ins_...). Their order means nothing.
+  repeated string scopes = 2;
+}
+
+// NexusWebhookSubscription is a webhook subscription in Nexus that Flow accepts
+// events of. Its secret is never here: the operator's secret file or environment
+// has it, bound to this ID. While there is none for an ID, the settings aren't
+// applied and apply_error says so.
+message NexusWebhookSubscription {
+  // Required: wh_..., each once in the list. Not a secret.
+  string subscription_id = 1;
 }
 
 // GetRuntimeSettingsResponse is the answer of GET and PATCH
@@ -148,8 +344,9 @@ message RuntimeSettings {
 message GetRuntimeSettingsResponse {
   // The saved settings, also while they aren't applied.
   RuntimeSettings settings = 1;
-  // Revision of settings. The seed is 1, and every change adds 1. It never goes
-  // back, also not over a restart.
+  // Revision of settings. The seed is 1, and every change adds 1, as does the
+  // later import of the settings for Nexus. It never goes back, also not over a
+  // restart.
   uint64 saved_revision = 2;
   // The last revision that this run of Flow applied in full; never above
   // saved_revision, and never going back during the run. 0, and left out, if it
@@ -159,7 +356,7 @@ message GetRuntimeSettingsResponse {
   // Why saved_revision isn't applied. Set exactly while applied_revision is
   // behind; if Flow is still applying it, this says so. A short summary, safe to
   // show to those with settings:read: it names settings and what is missing,
-  // never a secret, a path on the host or the raw error of another system.
+  // never a secret, a URL, a path on the host or the raw error of another system.
   string apply_error = 4;
   // The seed is done. Flow seeds before it serves this route, so this is true.
   // If it is missing, there are no settings and no revision yet, and every PATCH
@@ -167,13 +364,18 @@ message GetRuntimeSettingsResponse {
   bool initialized = 5;
   // When saved_revision was stored.
   google.protobuf.Timestamp updated_at = 6;
-  // Principal that stored saved_revision. Empty for the seed.
+  // Principal that stored saved_revision. Empty for the seed and the import.
   string updated_by = 7;
 }
 
 // PatchRuntimeSettingsRequest is the body of PATCH /v1/settings/runtime. A
 // setting that is left out, or null, is unchanged. One that is present is set,
-// also to false or AUTO_SWITCH_MODE_OFF.
+// also to false, AUTO_SWITCH_MODE_OFF or "".
+//
+// A list is in a message of its own, so that leaving it out differs from clearing
+// it: without the message the list is unchanged; with it, the list becomes exactly
+// what the message has, and {} clears it. There is no way to add or remove one
+// entry: expected_revision makes sure that the caller has seen the whole list.
 message PatchRuntimeSettingsRequest {
   // Required: the saved_revision that the caller read. Never 0, so 0 is the same
   // as missing. A JSON string in ProtoJSON; Flow accepts a number.
@@ -185,4 +387,43 @@ message PatchRuntimeSettingsRequest {
   optional bool wake_controller = 3;
   // See RuntimeSettings.advertise_notification_path.
   optional bool advertise_notification_path = 4;
+  // See RuntimeSettings.nexus_vm_image. "" clears it.
+  optional string nexus_vm_image = 5;
+  // See RuntimeSettings.nexus_network. "" clears it.
+  optional string nexus_network = 6;
+  // See RuntimeSettings.nexus_worker_shares.
+  NexusWorkerSharesPatch nexus_worker_shares = 7;
+  // See RuntimeSettings.nexus_urls.
+  NexusWorkerNodesPatch nexus_urls = 8;
+  // See RuntimeSettings.default_nexus_jobs_url. "" clears it.
+  optional string default_nexus_jobs_url = 9;
+  // See RuntimeSettings.scoped_nexus_jobs_urls.
+  NexusJobDestinationsPatch scoped_nexus_jobs_urls = 10;
+  // See RuntimeSettings.nexus_webhook_subscriptions.
+  NexusWebhookSubscriptionsPatch nexus_webhook_subscriptions = 11;
+}
+
+// NexusWorkerSharesPatch replaces RuntimeSettings.nexus_worker_shares.
+message NexusWorkerSharesPatch {
+  // The whole new list. Empty: no default shares.
+  repeated string shares = 1;
+}
+
+// NexusWorkerNodesPatch replaces RuntimeSettings.nexus_urls.
+message NexusWorkerNodesPatch {
+  // The whole new list. Empty: no nodes.
+  repeated string urls = 1;
+}
+
+// NexusJobDestinationsPatch replaces RuntimeSettings.scoped_nexus_jobs_urls.
+message NexusJobDestinationsPatch {
+  // The whole new list. Empty: no scoped destinations.
+  repeated NexusJobDestination destinations = 1;
+}
+
+// NexusWebhookSubscriptionsPatch replaces
+// RuntimeSettings.nexus_webhook_subscriptions.
+message NexusWebhookSubscriptionsPatch {
+  // The whole new list. Empty: no subscriptions.
+  repeated NexusWebhookSubscription subscriptions = 1;
 }
