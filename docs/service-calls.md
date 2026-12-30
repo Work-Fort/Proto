@@ -372,6 +372,7 @@ exists here and at least one side still uses a hand-written struct.
 | Flow → Sharkfin | messages, channels, register, webhooks, reactions, question cards, attachments | `sharkfin/v1/rest_api.proto` | Defined |
 | Flow → Sharkfin | whether a person may read an attachment, before Flow copies it for them (`POST /api/v1/attachments/{id}/check-access`); see [Attachment access checks in Sharkfin](#attachment-access-checks-in-sharkfin) | `sharkfin/v1/attachment_access.proto` | Defined; new here |
 | Flow → Sharkfin | wake events (`GET /api/v1/wake/events`): `offline_mention`, and `offline_channel_message`, which is new here; see [Channel wakes in Sharkfin](#channel-wakes-in-sharkfin) | `WakeEvent` (`sharkfin/v1/wake.proto`) | Typed |
+| Flow → Sharkfin | whether an `offline_channel_message` still holds, before Flow starts the agent (`POST /api/v1/wake/check-target`); see [Channel wakes in Sharkfin](#channel-wakes-in-sharkfin) | `CheckWakeTargetRequest`, `CheckWakeTargetResponse` (`sharkfin/v1/wake.proto`) | Defined; new here |
 | Flow → Combine | issues, comments, pull requests, publishing, CI, upstream pull requests | `combine/v1/repo_api.proto` | Defined |
 | Flow → Combine | API keys of local workers (`/api/v1/api-keys`) | `combine/v1/key_api.proto` | Defined |
 | Flow → Combine | upstream events, web bundles | `UpstreamEventPage`, `web_bundle.proto` | Typed |
@@ -675,6 +676,14 @@ stream) and [`wake_channel_api.proto`](../proto/workfort/sharkfin/v1/wake_channe
 - **Live only.** Events that a subscriber misses while it is away aren't sent again, and the
   SSE id is no cursor. An event starts the agent and doesn't deliver the message: the agent
   reads that from Sharkfin with its own rights and cursor.
+- **A check before every start.** An `offline_channel_message` has an opaque `target_proof`,
+  made for one subscriber; without it the frame is dropped. Before each start, also a deferred
+  one, the subscriber sends it with the event's `channel_uuid`, `target_id`, `target` and
+  `message_id` to `POST /api/v1/wake/check-target`. Only a `200` with `"eligible": true`
+  allows the start. A renamed target, a username that someone else has now, an opt-out (also
+  with a new opt-in after it) and a bad proof all give the same `"eligible": false`, which is
+  always written out. The check uses nothing up and gives no access. Mentions have neither
+  proof nor check, and the proof is never logged or shown.
 - **Opt-ins are off by default** and belong to a channel UUID and an identity ID. They are
   separate from watches, and `PUT` and `DELETE` are idempotent.
 - **An agent opts itself in** for channels that it can read. It can always opt out by UUID,
@@ -1149,7 +1158,7 @@ its mobile push routes (`/v1/push/sender-info`, `/v1/me/push-registrations...`, 
 Sharkfin's `/api/v1/custom-media`, `/api/v1/admin/custom-media`, `/api/v1/admin/external-identities/deactivate` and `.../reactions/custom/{custom_emoji_id}` routes and its `/api/v1/attachments/{id}/check-access` route,
 the `/v1/storage/usage` route of Flow, Nexus, Combine and Sharkfin,
 Sharkfin's `/api/v1/storage/attachments...` and `/api/v1/admin/storage/retention` routes,
-its `/api/v1/me/wake-channels...` and `/api/v1/channels/{channel}/wake-agents...` routes,
+its `/api/v1/me/wake-channels...` and `/api/v1/channels/{channel}/wake-agents...` routes and its `/api/v1/wake/check-target` route,
 Hive's `/v1/authz/invalidations/stream`, `/v1/documents/{id}/attachments`, `/v1/me/devices/grants`, `/v1/runtime-env...` and `/v1/settings/keepers` routes, Pylon's `/api/shared-ui/...` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`
 and `/v1/peer/remote-devices/...` and `/v1/delegated/jobs/{id}/...` routes, are newer: their types were added here first.
 
@@ -1165,9 +1174,9 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | Hive | 212 | 179 | 33 | 0 |
 | Nexus | 266 | 211 | 55 | 0 |
 | Combine | 139 | 126 | 13 | 0 |
-| Sharkfin | 129 | 103 | 26 | 0 |
+| Sharkfin | 130 | 104 | 26 | 0 |
 | Pylon | 61 | 47 | 14 | 0 |
-| **All** | 983 | 812 | 171 | 0 |
+| **All** | 984 | 813 | 171 | 0 |
 
 ### Flow
 
@@ -2214,6 +2223,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/api/v1/storage/attachments` | `ListAttachmentStorageResponse` (query `ListAttachmentStorageRequest`) |
 | POST | `/api/v1/storage/attachments/prune` | `ExecuteAttachmentPruneRequest` → `ExecuteAttachmentPruneResponse` |
 | POST | `/api/v1/storage/attachments/prune/preview` | `PreviewAttachmentPruneRequest` → `PreviewAttachmentPruneResponse` |
+| POST | `/api/v1/wake/check-target` | `CheckWakeTargetRequest` → `CheckWakeTargetResponse` |
 | GET | `/api/v1/wake/events` | `WakeEvent` |
 | GET | `/api/v1/watches` | bare array of `ChannelWatch` |
 | GET | `/api/v1/webhooks` | bare array of `MessageWebhook` |
