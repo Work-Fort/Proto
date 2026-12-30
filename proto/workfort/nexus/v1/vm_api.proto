@@ -587,6 +587,16 @@ message CloneDriveRequest {
   // Allow a source that a running VM writes to.
   bool allow_live = 5;
   repeated string tags = 6;
+  // Absent or false: copy-on-write only. When copy-on-write can't isolate the
+  // clone safely, the clone is refused; it never falls back to a full copy. A
+  // source drive in a snapshot quota group is such a case: 409, before any data
+  // is copied.
+  // True permits a full copy but never forces one: a source that copy-on-write
+  // isolates safely is still cloned copy-on-write. Otherwise, as for a grouped
+  // source, Nexus makes a bounded full copy if the filesystem can reserve the
+  // capacity and stay above its safety floor, and refuses the clone if not.
+  // Whether the source is grouped is Nexus's own state, not part of the request.
+  bool allow_full_copy = 7;
 }
 
 // AttachDriveRequest is the body of POST /v1/drives/{id}/attach. Detach takes
