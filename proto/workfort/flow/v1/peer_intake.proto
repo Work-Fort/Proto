@@ -1,0 +1,429 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/refs.proto";
+import "workfort/flow/v1/item_decision.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// Peer intake: another fort (a peer) hands an issue, or the offer of a fix, to
+// one workflow instance of this fort. Flow only records it. Nothing runs, and
+// no work item exists, until someone of this fort accepts it.
+//
+// Routes
+// ------
+// For the peer:
+//   POST /v1/instances/{id}/peer-intake               SubmitPeerIntakeRequest
+//                                                     -> PeerIntakeReceipt (201,
+//                                                     or 200 for a replay)
+//   GET  /v1/instances/{id}/peer-intake/{handoff_id}  -> PeerIntakeReceipt
+//
+// For this fort:
+//   GET  /v1/instances/{id}/peer-intakes              ListPeerIntakesRequest as
+//                                                     query parameters
+//                                                     -> ListPeerIntakesResponse
+//   POST /v1/instances/{id}/peer-intakes/{intake_id}/accept
+//                                                     AcceptPeerIntakeRequest
+//                                                     -> AcceptPeerIntakeResponse
+//   POST /v1/instances/{id}/peer-intakes/{intake_id}/decline
+//                                                     DeclinePeerIntakeRequest
+//                                                     -> PeerIntakeRecord
+//
+// A peer never uses POST /v1/instances/{id}/items, and these routes are not a
+// way to it: there is no field for an item ID, an assignee, item fields, a
+// milestone, a schedule or a transition. Flow never sends an intake on to
+// another fort, and there is no way to accept one from outside.
+//
+// Who may call
+// ------------
+// Rights are checked first, on every request, also on a replay: a peer that
+// lost them gets 403 and not its stored receipt.
+//
+// The peer routes need both, for the instance in the path:
+//   - the capability peer:intake, granted by that name. It is privileged: no
+//     wildcard, not even a global "*", gives it.
+//   - an entry in the instance's list of peers. The entry maps the
+//     authenticated principal of the sender to the ID of its fort.
+// Without either the answer is 403, the same as for an instance that doesn't
+// exist. peer:intake gives nothing else: no item, comment or board can be read
+// with it.
+//
+// The routes of this fort need, on the instance:
+//   list                    work_item:read
+//   accept, an ISSUE        work_item:write
+//   accept, a FIX_OFFER     work_item:write and work_item:transition
+//   decline                 work_item:write
+// A principal in the list of peers of any instance is refused on them with 403,
+// whatever else it was granted: the identity of a peer never decides for this
+// fort. Accepting is neither the approval of any code nor a right to promote
+// anything in Combine, also where work_item:write implies work_item:transition.
+//
+// Submitting
+// ----------
+// The key of an intake is (authenticated principal of the sender, instance,
+// handoff_id). Flow computes the digest of the payload itself ("Payload
+// digest").
+//   - New key: Flow stores the intake as PENDING_ACCEPTANCE and answers 201.
+//   - Known key, same digest: 200 with the receipt as it is now, whatever its
+//     state. Nothing is changed, created or started.
+//   - Known key, other digest: 409 idempotency_conflict. Nothing is changed.
+// Of several identical requests at the same time, one gets 201. A key is never
+// free again, also not after a decision. Another peer can use the same
+// handoff_id; neither learns of the other.
+//
+// An intake is stored apart from work items. Storing one creates no item, runs
+// no board rule, arms no timed wake, sends no work item event and starts no
+// worker, whatever the instance starts automatically. A restart of Flow doesn't
+// change that.
+//
+// The body is read strictly: an unknown or repeated member, an unknown enum
+// value or a value that breaks a rule below is 400 invalid_request, never
+// ignored. So a sender that names a fort, a principal or a work item is refused.
+//   - handoff_id matches ^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$
+//   - kind is ISSUE or FIX_OFFER
+//   - title has 1 to 200 Unicode code points and isn't only white space
+//   - summary has at most 16384 bytes of UTF-8
+//   - severity is empty, "critical", "high", "normal" or "low"
+//   - source_ref has at most 200 code points
+//   - no text has control characters (Unicode category Cc; summary may have
+//     line feeds and tabs) or bidirectional controls (U+202A to U+202E, U+2066
+//     to U+2069)
+//   - revision_offer is set for a FIX_OFFER, and only then:
+//       offer_id, source_repo_id and target_repo_id have 1 to 200 characters
+//       from U+0021 to U+007E
+//       base_sha and head_sha match ^[0-9a-f]{40}$ and differ. A digest
+//       ("sha256:...") is refused, and so is a branch or a shortened SHA.
+//       bundle_sha256 matches ^[0-9a-f]{64}$, without a prefix
+//
+// The sender takes out what this fort must not see (names of customers, logs,
+// secrets) before it submits. Flow treats all texts as untrusted: it shows them
+// as plain text, never as markup, follows no link or reference in them, and
+// notifies nobody because of a mention in them.
+//
+// Payload digest
+// --------------
+// payload_sha256 is the lowercase hex SHA-256 of the canonical form of the
+// request. The canonical form is a sequence of fields. Each field is written as
+//
+//     <n>:<bytes>\n
+//
+// where <bytes> is the value in UTF-8, exactly as given, <n> its length in bytes
+// (ASCII decimal, no leading zeros) and \n one line feed, also after the last
+// field. An empty or absent value is "0:\n". The fields are, in order:
+//
+//    1. the literal "workfort.flow.peer-intake-payload.v1"
+//    2. handoff_id
+//    3. kind, as the name of the enum value
+//    4. title
+//    5. summary
+//    6. severity
+//    7. source_ref
+//    8. revision_offer.offer_id
+//    9. revision_offer.source_repo_id
+//   10. revision_offer.target_repo_id
+//   11. revision_offer.base_sha
+//   12. revision_offer.head_sha
+//   13. revision_offer.bundle_sha256
+//
+// So the order of members and white space in the JSON don't matter. Unicode is
+// not normalized. A sender can compute it to check its receipt, but has no field
+// to claim it.
+//
+// Deciding
+// --------
+// An intake is decided once. When accepts and declines meet, the first one
+// that is stored wins. Repeating the decision that was made answers 200 with
+// the stored one, and creates and starts nothing:
+//   - accept, with the same import_id. priority, milestone_id and bucket aren't
+//     compared, because the item may have changed since.
+//   - decline, with the same public_note.
+// Anything else on a decided intake is 409 already_decided.
+//
+// Accepting an ISSUE creates one local item at the first step of the instance's
+// template, for triage, planned as the request says. The severity of the sender
+// is only advice and never becomes the priority by itself. An item from either
+// kind takes title and summary as its title and description. They stay
+// untrusted text there.
+//
+// Accepting a FIX_OFFER takes import_id and nothing else about the revision.
+// Before that, someone of this fort had Combine import the offer, which leaves it
+// in quarantine. Flow reads the RevisionImportReceipt of import_id
+// (workfort.combine.v1) from the Combine of this fort, in the repository that is
+// configured for the instance. It checks that
+//   - status is REVISION_IMPORT_STATUS_QUARANTINED. Not PROMOTED: accepting
+//     records a verified receipt and makes no code visible.
+//   - source_fort_id is the fort the list of peers maps the sender to, both now
+//     and when it submitted, and target_fort_id is this fort
+//   - target_repo_id is the repository configured for the instance
+//   - source_repo_id, target_repo_id, offer_id, base_sha, head_sha and
+//     bundle_sha256 are those of the offer
+//   - peer_principal is the principal that the instance's entry for the peer
+//     names for fetching. That is this fort's identity at the Combine of the
+//     peer, and not the principal that submitted the intake. Each is only
+//     checked against its own mapping.
+//   - import_id is the one asked for, head_tree_sha matches ^[0-9a-f]{40}$ and
+//     quarantine_ref isn't empty
+// Then, in one transaction and only if the intake is still pending, Flow stores
+// the decision, the PeerRevisionBinding and one local item at the instance's
+// review step (local_review). If Combine can't be read, nothing is stored.
+//
+// The instance's template must support it, or the answer is 422
+// template_unsupported:
+//   - the review step is a task step without a worker and without a timed wake
+//   - no way leads from it to a step that publishes, except through a gate that
+//     is really configured: approver_role_id is set, required_approvers is at
+//     least 1, and the kind of its StepApprovalSubject is "peer-revision"
+//   - there is a way to such a gate
+// The item starts no worker, release or publication by itself, also when it is
+// sent back for rework or queued again.
+//
+// Seeing, approving and publishing a fix
+// --------------------------------------
+// These are separate, and accepting is none of them:
+//   1. To let reviewers see the code, someone of this fort promotes the import in
+//      Combine to a review branch that isn't the trunk. That decides on
+//      visibility only. It approves nothing.
+//   2. When the item enters the gate, Flow freezes the ApprovalSubject below
+//      from the PeerRevisionBinding, after it read the receipt again.
+//   3. Before anything is published, Flow reads the receipt and the tip of
+//      promoted_branch again. The receipt must be PROMOTED and still match the
+//      binding, the tip must be head_sha, and the approval must be for the digest
+//      of this subject. Otherwise it stops with 409 revision_mismatch.
+// Another revision, also one made by rework, isn't covered by the binding. It
+// needs a new handoff.
+//
+// The ApprovalSubject (item_gate.proto) has
+//   kind     "peer-revision"
+//   ref      head_sha. Never a branch and never quarantine_ref.
+//   details  one for each of these keys, in this order, with the value from the
+//            binding: import_id, offer_id, source_fort_id, source_repo_id,
+//            target_fort_id, target_repo_id, peer_principal, base_sha, head_sha,
+//            head_tree_sha, bundle_sha256, quarantine_ref
+//   digest   "sha256:" and the lowercase hex SHA-256 of a canonical form like
+//            that of "Payload digest". Its fields are the literal
+//            "workfort.flow.peer-revision-subject.v1", kind, ref, and then the
+//            key and the value of each detail.
+// Labels of details are only for reading, and not in the digest.
+//
+// Errors
+// ------
+// The body is a workfort.common.v1.Problem. code is one of:
+//   invalid_request         400  the body breaks a rule
+//   unauthenticated         401
+//   permission_denied       403  see "Who may call"
+//   not_found               404  no such intake on this instance. For a peer
+//                                also the handoff_id of another peer, with the
+//                                same body
+//   idempotency_conflict    409  see "Submitting"
+//   already_decided         409  see "Deciding"
+//   revision_mismatch       409  see "Seeing, approving and publishing a fix"
+//   import_not_found        422  Combine has no such import in the repository
+//   import_not_quarantined  422  the import is in another state
+//   import_mismatch         422  the receipt differs from the offer, the
+//                                repository or a mapping. Problem.errors has
+//                                one entry for each field of the receipt that
+//                                is wrong, with its name as location
+//   template_unsupported    422  see "Deciding"
+//   combine_unavailable     503  the receipt can't be read now; try again
+// A refused request changes nothing.
+//
+// contract-tests/flow_peer_intake.json has cases for all of this.
+
+// PeerIntakeKind is what a peer hands over.
+enum PeerIntakeKind {
+  // Refused.
+  PEER_INTAKE_KIND_UNSPECIFIED = 0;
+  // A problem to look at. Has no revision_offer.
+  PEER_INTAKE_KIND_ISSUE = 1;
+  // One exact revision that the peer offers through Combine. Needs
+  // revision_offer.
+  PEER_INTAKE_KIND_FIX_OFFER = 2;
+}
+
+// PeerIntakeState is how far an intake got. It is coarse on purpose, because the
+// peer sees it. After acceptance Flow derives it from the step of the local item
+// and nothing else. It never goes back to PENDING_ACCEPTANCE, and DECLINED is
+// final.
+enum PeerIntakeState {
+  PEER_INTAKE_STATE_UNSPECIFIED = 0;
+  // Recorded. Nobody of the receiving fort decided yet.
+  PEER_INTAKE_STATE_PENDING_ACCEPTANCE = 1;
+  // Accepted. The local item is still where it was created.
+  PEER_INTAKE_STATE_ACCEPTED = 2;
+  // The local item moved, and is neither in review nor closed.
+  PEER_INTAKE_STATE_IN_PROGRESS = 3;
+  // The local item moved to a review step or a gate.
+  PEER_INTAKE_STATE_IN_REVIEW = 4;
+  // The local item is closed, whatever came out of it.
+  PEER_INTAKE_STATE_RESOLVED = 5;
+  PEER_INTAKE_STATE_DECLINED = 6;
+}
+
+// PeerRevisionOffer names one exact revision that the peer offers in its Combine.
+// The fields have the names and values of RevisionOffer in workfort.combine.v1.
+// They are claims of the peer until an import confirms them. There is no field
+// for a fort, a principal or a URL: Flow takes both forts from its own
+// configuration.
+message PeerRevisionOffer {
+  // ID of the offer in the Combine of the peer.
+  string offer_id = 1;
+  string source_repo_id = 2;
+  string target_repo_id = 3;
+  // Full commit SHA the revision builds on, 40 lowercase hex digits.
+  string base_sha = 4;
+  // Full commit SHA of the revision, 40 lowercase hex digits. Not base_sha.
+  string head_sha = 5;
+  // SHA-256 of the bundle, 64 lowercase hex digits without a prefix.
+  string bundle_sha256 = 6;
+}
+
+// SubmitPeerIntakeRequest is the body of POST /v1/instances/{id}/peer-intake. See
+// "Submitting" for the form of each field.
+message SubmitPeerIntakeRequest {
+  // Chosen by the sender, and the same on every retry. Required.
+  string handoff_id = 1;
+  // Required.
+  PeerIntakeKind kind = 2;
+  // Plain text. Required.
+  string title = 3;
+  // Plain text.
+  string summary = 4;
+  // How bad the sender finds it: "critical", "high", "normal" or "low". Only
+  // advice. Empty says nothing.
+  string severity = 5;
+  // The sender's own reference, opaque here. Never followed.
+  string source_ref = 6;
+  // Required for a FIX_OFFER, refused for an ISSUE.
+  PeerRevisionOffer revision_offer = 7;
+}
+
+// PeerIntakeReceipt is all that a peer ever sees of its intake. It has no local
+// ID: no intake_id, no work item, no assignee, no comment and no import.
+message PeerIntakeReceipt {
+  string handoff_id = 1;
+  // The instance it was submitted to.
+  string instance_id = 2;
+  PeerIntakeKind kind = 3;
+  PeerIntakeState state = 4;
+  // See "Payload digest".
+  string payload_sha256 = 5;
+  // Written for the peer by a person or agent of the receiving fort. Flow never
+  // copies anything into it by itself. Empty when there is none.
+  string public_note = 6;
+  google.protobuf.Timestamp received_at = 7;
+  // Last change of state or public_note. Other changes of the local item don't
+  // show here.
+  google.protobuf.Timestamp updated_at = 8;
+}
+
+// PeerRevisionBinding is the revision that a FIX_OFFER was accepted for, as the
+// RevisionImportReceipt of the local Combine says, under the same names. It is
+// stored with the decision and never changes.
+message PeerRevisionBinding {
+  // ID of the import in the local Combine.
+  string import_id = 1;
+  string offer_id = 2;
+  string source_fort_id = 3;
+  string source_repo_id = 4;
+  string target_fort_id = 5;
+  string target_repo_id = 6;
+  // Principal that the offer was made to and that fetched it: this fort's
+  // identity at the Combine of the peer. Not
+  // PeerIntakeRecord.sender_principal.
+  string peer_principal = 7;
+  string base_sha = 8;
+  string head_sha = 9;
+  // Tree of head_sha, 40 lowercase hex digits.
+  string head_tree_sha = 10;
+  string bundle_sha256 = 11;
+  // Where Combine holds the objects in quarantine. Only a record: what is
+  // approved is head_sha.
+  string quarantine_ref = 12;
+  google.protobuf.Timestamp bound_at = 13;
+}
+
+// PeerIntakeRecord is an intake as this fort sees it. Never sent to a peer.
+message PeerIntakeRecord {
+  // Chosen by Flow.
+  string intake_id = 1;
+  string instance_id = 2;
+  string handoff_id = 3;
+  PeerIntakeKind kind = 4;
+  PeerIntakeState state = 5;
+  // The authenticated principal that submitted it.
+  string sender_principal = 6;
+  // Fort of the sender, from the instance's list of peers when it submitted.
+  string source_fort_id = 7;
+  // This fort, from its own identity.
+  string target_fort_id = 8;
+  // As submitted. Untrusted plain text.
+  string title = 9;
+  string summary = 10;
+  string severity = 11;
+  string source_ref = 12;
+  // As submitted: claims of the peer. What was accepted is in
+  // revision_binding.
+  PeerRevisionOffer revision_offer = 13;
+  string payload_sha256 = 14;
+  string public_note = 15;
+  // The local item. Empty until accepted.
+  string work_item_id = 16;
+  // Set once a FIX_OFFER is accepted.
+  PeerRevisionBinding revision_binding = 17;
+  // Who accepted or declined it. Unset while it is pending.
+  workfort.common.v1.ActorRef decided_by = 18;
+  google.protobuf.Timestamp decided_at = 19;
+  google.protobuf.Timestamp received_at = 20;
+  // As PeerIntakeReceipt.updated_at.
+  google.protobuf.Timestamp updated_at = 21;
+}
+
+// ListPeerIntakesRequest is the query of GET /v1/instances/{id}/peer-intakes,
+// newest first.
+message ListPeerIntakesRequest {
+  // Only intakes in this state, as the name of the enum value. All if left out.
+  PeerIntakeState state = 1;
+  // At most this many. 0, or left out, is 50; more than 200 is 200.
+  int32 page_size = 2;
+  // next_page_token of the previous page, with the other fields unchanged.
+  string page_token = 3;
+}
+
+// ListPeerIntakesResponse has intakes of the instance in the path only.
+message ListPeerIntakesResponse {
+  repeated PeerIntakeRecord intakes = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+// AcceptPeerIntakeRequest is the body of
+// POST /v1/instances/{id}/peer-intakes/{intake_id}/accept. Read strictly, like
+// SubmitPeerIntakeRequest: a SHA, digest, ref or fort in it is 400.
+message AcceptPeerIntakeRequest {
+  // ID of the import in the local Combine, in the form of handoff_id. Required for
+  // a FIX_OFFER, and the only thing that selects the revision. Refused with 400
+  // for an ISSUE.
+  string import_id = 1;
+  // Plan of the local item, as in CreateWorkItemRequest. Empty is "normal".
+  string priority = 2;
+  string milestone_id = 3;
+  // "backlog" (default) or "icebox".
+  string bucket = 4;
+}
+
+// AcceptPeerIntakeResponse is the decision and the one local item it created.
+message AcceptPeerIntakeResponse {
+  PeerIntakeRecord intake = 1;
+  // The item as it is now. Unset in a repeated answer if it was deleted.
+  WorkItem work_item = 2;
+}
+
+// DeclinePeerIntakeRequest is the body of
+// POST /v1/instances/{id}/peer-intakes/{intake_id}/decline.
+message DeclinePeerIntakeRequest {
+  // Shown to the peer as it is, so nothing internal belongs in it. Plain text of
+  // at most 1000 code points, with the characters that summary may have.
+  string public_note = 1;
+}

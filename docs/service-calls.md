@@ -275,6 +275,8 @@ exists here and at least one side still uses a hand-written struct.
 | Flow → Combine | issues, comments, pull requests, publishing, CI, upstream pull requests | `combine/v1/repo_api.proto` | Defined |
 | Flow → Combine | API keys of local workers (`/api/v1/api-keys`) | `combine/v1/key_api.proto` | Defined |
 | Flow → Combine | upstream events, web bundles | `UpstreamEventPage`, `web_bundle.proto` | Typed |
+| Flow → Combine | one import of a revision that a peer offered, read when a fix is accepted, at its gate and before a publication | `RevisionImportReceipt` (`combine/v1/revision_transfer.proto`, `wi_b1805891`) | Not in this repository yet |
+| Flow → Flow of another fort | hand over an issue or the offer of a fix, read its receipt (`/v1/instances/{id}/peer-intake`) | `flow/v1/peer_intake.proto` | Defined; new here |
 | Flow → Allot | select, pools | `allot/v1/quota.proto` | Defined |
 | Hive → Flow | holds | `ActiveHoldResponse` | Typed |
 | Hive → Flow | runtime agent start, stop | `flow/v1/runtime_agent.proto` | Defined |
@@ -700,7 +702,8 @@ once by its event ID, and only then answer `200`.
 Every registered route, read from the source on 2026-12-24: combine b8279bf, flow
 b448145, hive 315d49a, nexus 267bcbc, pylon 76b6938, sharkfin d7fc007. Other
 services' calls and the calls of web UIs and CLIs are listed together. Flow's
-`/v1/items/{id}/jobs` routes, its rule-run retry route, `/v1/instances/{id}/events` and
+`/v1/items/{id}/jobs` routes, its rule-run retry route, `/v1/instances/{id}/events`,
+`/v1/instances/{id}/peer-intake...` and `/v1/instances/{id}/peer-intakes...` and
 its mobile push routes (`/v1/push/sender-info`, `/v1/me/push-registrations...`, `/v1/me/notifications`),
 Sharkfin's `/api/v1/custom-media`, `/api/v1/admin/custom-media`, `/api/v1/admin/external-identities/deactivate` and `.../reactions/custom/{custom_emoji_id}` routes,
 the `/v1/storage/usage` route of Flow, Nexus, Combine and Sharkfin,
@@ -776,6 +779,11 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/v1/instances/{id}/events` | `InstanceItemEvent` (server-sent events) |
 | GET | `/v1/instances/{id}/items` | bare array of `WorkItem` |
 | POST | `/v1/instances/{id}/items` | `CreateWorkItemRequest` → `WorkItem` |
+| POST | `/v1/instances/{id}/peer-intake` | `SubmitPeerIntakeRequest` → `PeerIntakeReceipt` |
+| GET | `/v1/instances/{id}/peer-intake/{handoff_id}` | `PeerIntakeReceipt` |
+| GET | `/v1/instances/{id}/peer-intakes` | `ListPeerIntakesResponse` (query: `ListPeerIntakesRequest`) |
+| POST | `/v1/instances/{id}/peer-intakes/{intake_id}/accept` | `AcceptPeerIntakeRequest` → `AcceptPeerIntakeResponse` |
+| POST | `/v1/instances/{id}/peer-intakes/{intake_id}/decline` | `DeclinePeerIntakeRequest` → `PeerIntakeRecord` |
 | GET | `/v1/instances/{id}/rule-runs` | bare array of `RuleRun` |
 | POST | `/v1/instances/{id}/rule-runs/{run_id}/retry` | None: no JSON body |
 | GET | `/v1/items` | `SearchWorkItemsResponse` |
