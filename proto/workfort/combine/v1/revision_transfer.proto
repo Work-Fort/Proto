@@ -1,0 +1,406 @@
+syntax = "proto3";
+
+package workfort.combine.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1";
+
+// Exact-revision transfer: one Fort's Combine (the source) offers the commits
+// base_sha..head_sha of a repository to one identity of another Fort, and the
+// Combine there (the target) imports exactly those into quarantine. The peer gets
+// no access to the source repository, and the source none to the target's.
+//
+// Source, below /api/v1:
+//   POST /repos/{repo}/revision-offers
+//        CreateRevisionOfferRequest -> 201 RevisionOffer, or 200 for a replay
+//   GET  /revision-offers/{offer_id}
+//        -> RevisionOffer
+//   GET  /revision-offers/{offer_id}/bundle
+//        -> the bytes of the Git bundle
+//   POST /revision-offers/{offer_id}/revoke
+//        RevokeRevisionOfferRequest -> RevokeRevisionOfferResponse
+//
+// Target, below /api/v1/repos/{repo}:
+//   POST /revision-imports
+//        multipart/form-data, see "Importing"
+//        -> 201 RevisionImportReceipt, or 200 for a replay
+//   GET  /revision-imports?page_size=&page_token=
+//        -> ListRevisionImportsResponse
+//   GET  /revision-imports/{import_id}
+//        -> RevisionImportReceipt
+//   POST /revision-imports/{import_id}/promote
+//        PromoteRevisionImportRequest -> PromoteRevisionImportResponse
+//
+// Bodies are snake_case ProtoJSON with Cache-Control: private, no-store. Requests
+// are read strictly: an unknown field or query parameter is 400 INVALID_REQUEST.
+// No request has a URL, an address or a credential. {repo} is the repository's
+// name; Combine resolves it to the immutable Repo.id, and everything here belongs
+// to that ID. Every refusal is a RevisionTransferError.
+//
+// Access. Every route needs an authenticated caller, and access is checked again
+// on every call, also for a replay. The capabilities are privileged and must be
+// granted by name: neither "*", also for one repository, nor repo:read, repo:write
+// or pr:merge includes any of them, and none of them includes another or any of
+// those.
+//   revision_transfer:offer    on the source repository: create, read and revoke
+//                              its offers.
+//   revision_transfer:fetch    at the source: read the metadata and bundle of
+//                              offers whose peer_principal is the caller. It gives
+//                              nothing else, in particular no repo:read.
+//   revision_transfer:import   on the target repository: import. It is given by
+//                              the target Fort and is unrelated to :fetch.
+//   revision_transfer:promote  on the target repository: promote. It needs no
+//                              repo:write, and :import doesn't include it.
+// Reading imports needs a grant of repo:read, revision_transfer:import or
+// revision_transfer:promote on the target repository. That a repository is public
+// isn't enough. A caller who may not see the repository gets 404
+// REPOSITORY_NOT_FOUND, as for one that doesn't exist; one who may see it, but
+// lacks the capability, gets 403.
+//
+// Reading an offer. A caller who is neither its peer_principal with
+// revision_transfer:fetch nor has revision_transfer:offer on its repository gets
+// 404 OFFER_NOT_FOUND, the same as for an offer that doesn't exist. For the others:
+//   - The metadata is 200 in every status, with REVOKED or EXPIRED in `status`, so
+//     that the target can tell why it must refuse.
+//   - The bundle is only for the peer_principal, and only while the offer is
+//     ACTIVE. In every other case it is 404 OFFER_NOT_FOUND, whatever the reason.
+//     The answer has Content-Type application/x-git-bundle, bundle_size_bytes as
+//     Content-Length and the quoted bundle_sha256 as ETag.
+//   - No answer on any route gives the peer_principal the idempotency_key, also not
+//     when it has revision_transfer:offer as well.
+//
+// Offering. Combine takes source_fort_id from its own identity and source_repo_id
+// from the path. peer_principal must be the identity that Combine's configuration
+// has for target_fort_id, or it is PEER_UNCONFIGURED. The bundle is made and checked
+// in isolated storage before the offer exists, by the rules in "The bundle".
+// Nothing in an offer changes afterwards but `status` and revoked_at.
+//
+// Revoking is permanent, also for an expired offer, and doing it again gives the
+// same answer. It deletes the bundle and prevents every later fetch, confirmation
+// and new import. It can't recall bytes that were already downloaded, and an import
+// that already has a receipt stays.
+//
+// Importing. The body has exactly two parts, in this order: `request`
+// (application/json, an ImportRevisionRequest) and `bundle`
+// (application/x-git-bundle). Who uploads proves nothing about the offer, so the
+// target asks the source itself. In this order, it:
+//   1. Checks the caller's access and the fields of the request.
+//   2. Reads the bundle, no further than its size limit, and compares its SHA-256
+//      with expected_bundle_sha256.
+//   3. Looks for an earlier import, first by key and then by offer, see "Replays".
+//      One of the same revision by another offer is only found after step 6.
+//   4. Finds source_fort_id among the peers in its own configuration, which has the
+//      address and the target's own credential there. Without one it is
+//      PEER_UNCONFIGURED.
+//   5. Reads the offer's metadata there (GET /api/v1/revision-offers/{offer_id}),
+//      as the peer_principal of that configuration. It follows no redirect and
+//      never forwards a credential of the caller. No usable answer is
+//      SOURCE_UNAVAILABLE and imports nothing; an earlier confirmation never
+//      counts. A 404 is OFFER_NOT_FOUND.
+//   6. Compares that answer with what it knows: offer_id and source_fort_id
+//      (SOURCE_MISMATCH); target_fort_id, target_repo_id and peer_principal against
+//      its own identity, the repository in the path and its configuration
+//      (RECIPIENT_MISMATCH). The status must be ACTIVE and expires_at in the future,
+//      also by its own clock (OFFER_REVOKED, OFFER_EXPIRED). head_sha must be
+//      expected_head_sha (SOURCE_MISMATCH), and the digest and length must be those
+//      of the uploaded bytes (DIGEST_MISMATCH).
+//   7. Checks that approved_base_ref is a ref that the repository's settings approve
+//      as a base, and that base_sha is a commit it reaches (BASE_NOT_APPROVED).
+//   8. Unpacks and checks the bundle in isolation, by the rules in "The bundle".
+//      What it finds there must be head_tree_sha, commit_shas, decompressed_bytes
+//      and object_count of the offer (SOURCE_MISMATCH).
+//   9. Puts the objects into quarantine, then writes the receipt.
+//
+// The bundle. Both sides check all of this, each with its own limits:
+//   - It has exactly one ref, at head_sha, or it is EXTRA_REFS, and exactly one
+//     prerequisite, base_sha, or it is UNEXPECTED_PREREQUISITE.
+//   - base_sha..head_sha has at least one commit (EMPTY_RANGE). Each has exactly one
+//     parent: base_sha for the first, the commit before it for the others. A merge,
+//     a root commit or a side branch is NON_LINEAR_HISTORY.
+//   - The pack has only objects that head_sha reaches and base_sha doesn't, and all
+//     of them (UNEXPECTED_OBJECTS). Objects from the local repository that complete
+//     a thin pack are not part of what was sent and don't count.
+//   - No commit in it, not just the last one, has a .gitmodules file, a submodule
+//     (mode 160000) or a Git LFS pointer (UNSAFE_CONTENT).
+//   - Bundle size, decompressed size, number of objects, number of commits and the
+//     time to verify are each limited (LIMIT_EXCEEDED). The defaults are 32 MiB for
+//     the bundle and 64 commits.
+//
+// Quarantine is a separate repository that Combine doesn't serve. A hidden ref in
+// the working repository isn't enough, because clients may ask that for any object
+// ID. Until it is promoted, no Git client and no browse, diff or search route can
+// get at an imported object, by ref or by ID. An import starts no CI, hook, webhook,
+// mirror sync or pull request, and changes no ref of the working repository.
+//
+// Replays. An idempotency_key counts per caller and repository. The same key with
+// the same request gives the original offer, in its current status, or the original
+// receipt, with 200. The same key with another request is 409 CONFLICT. Every call
+// that succeeds binds its key to its request and result, also an import that only
+// found the receipt that was there. The key is checked before the offer, so another
+// one can't get past it. A refused or failed call doesn't use up its key. The
+// caller's access in this Fort is checked again on every replay, before the key.
+//   There is at most one import for (target_repo_id, source_fort_id, source_repo_id,
+// peer_principal, base_sha, head_sha), also when calls run at the same time or
+// Combine stops halfway: without a receipt there is no import, and trying again
+// completes it. With another key, the same offer_id with the same
+// expected_bundle_sha256 and expected_head_sha gives the receipt that is there. Any
+// other call for that import, such as one with another bundle or by another offer,
+// is 409 CONFLICT, and the receipt stays as it is.
+//   A replay with a receipt doesn't ask the source, so it also works after the offer
+// was revoked or expired. It only repeats what happened. Without a receipt, a bundle
+// that was downloaded before the offer was revoked or expired is always refused.
+//
+// Promoting is a decision of its own in the target Fort: it makes the revision
+// visible and approves nothing. It copies the objects into the working repository
+// and creates target_branch at head_sha. It never moves a branch: one that exists
+// at another commit is CONFLICT. The default branch and every protected branch are
+// TRUNK_FORBIDDEN, whatever else the caller may do. It doesn't ask the source.
+//   Visibility is all it gives. Neither promoting nor a replay of it starts CI, runs a
+// hook, sends a webhook or other event that starts work, syncs a mirror, opens a pull
+// request, merges anything or pushes to an upstream, also when the repository is set
+// up to do that for a new branch. Running checks on the revision takes a separate
+// local action, with its own authorization in the target Fort.
+//   An import is promoted at most once. The same branch again gives the same answer;
+// another one is ALREADY_PROMOTED. A replay needs revision_transfer:promote at that
+// time, like the first call.
+//
+// Paging. page_size is 1 to 200; missing or 0 means 50 and a larger one means 200.
+// page_token is the next_page_token of the previous page, bound to the caller and
+// the repository; any other is 400.
+//
+// Formats. Every commit and tree ID is a full SHA-1 one: 40 lowercase hex digits. A
+// SHA-256 is 64 lowercase hex digits without a prefix. IDs of Forts, repositories,
+// offers and imports are opaque.
+
+// RevisionOfferStatus is the state of an offer by the source's clock. Read one that
+// you don't know as not active. Revoked wins over expired.
+enum RevisionOfferStatus {
+  REVISION_OFFER_STATUS_UNSPECIFIED = 0;
+  REVISION_OFFER_STATUS_ACTIVE = 1;
+  REVISION_OFFER_STATUS_REVOKED = 2;
+  REVISION_OFFER_STATUS_EXPIRED = 3;
+}
+
+// RevisionImportStatus says where the objects of an import are.
+enum RevisionImportStatus {
+  REVISION_IMPORT_STATUS_UNSPECIFIED = 0;
+  // Only in quarantine.
+  REVISION_IMPORT_STATUS_QUARANTINED = 1;
+  // Also in the working repository, on promoted_branch.
+  REVISION_IMPORT_STATUS_PROMOTED = 2;
+}
+
+// CreateRevisionOfferRequest offers base_sha..head_sha to one identity of one
+// repository in another Fort.
+message CreateRevisionOfferRequest {
+  // Required, at most 128 bytes.
+  string idempotency_key = 1;
+  // All three required: who the offer is for.
+  string target_fort_id = 2;
+  string target_repo_id = 3;
+  // The identity the target Fort's Combine uses here to fetch and confirm.
+  string peer_principal = 4;
+  // Both required, commits of this repository. The same one twice is EMPTY_RANGE.
+  string base_sha = 5;
+  string head_sha = 6;
+  // When the offer ends. Missing means the server's default. A time that has passed
+  // or is beyond the server's maximum is refused.
+  google.protobuf.Timestamp expires_at = 7;
+}
+
+// RevisionOffer is the metadata of one offer, for the source, its peer and the
+// target's confirmation. It has no commit messages, paths or names.
+message RevisionOffer {
+  // Assigned by the source and never used again.
+  string offer_id = 1;
+  string source_fort_id = 2;
+  // Repo.id in the source Fort.
+  string source_repo_id = 3;
+  string target_fort_id = 4;
+  // Repo.id in the target Fort.
+  string target_repo_id = 5;
+  // The only identity that may fetch the offer.
+  string peer_principal = 6;
+  // Not part of the offered commits: the target must already have it.
+  string base_sha = 7;
+  string head_sha = 8;
+  // Tree of head_sha.
+  string head_tree_sha = 9;
+  // Every offered commit from parent to child. The parent of the first is base_sha
+  // and the last is head_sha.
+  repeated string commit_shas = 10;
+  // SHA-256 and length of the exact bundle bytes.
+  string bundle_sha256 = 11;
+  int64 bundle_size_bytes = 12;
+  // Total size of the objects sent, without pack compression and deltas.
+  int64 decompressed_bytes = 13;
+  // Number of objects sent (JSON number).
+  int32 object_count = 14;
+  RevisionOfferStatus status = 15;
+  google.protobuf.Timestamp created_at = 16;
+  google.protobuf.Timestamp expires_at = 17;
+  // Set once the offer is revoked.
+  google.protobuf.Timestamp revoked_at = 18;
+  // Only for a caller with revision_transfer:offer on the repository who isn't
+  // peer_principal: the peer never sees it, whatever else it may do.
+  string idempotency_key = 19;
+}
+
+// RevokeRevisionOfferRequest has no fields yet: the offer is in the path.
+message RevokeRevisionOfferRequest {}
+
+message RevokeRevisionOfferResponse {
+  // The offer, with REVOKED and revoked_at.
+  RevisionOffer offer = 1;
+}
+
+// ImportRevisionRequest is the `request` part of an import. It only says which offer
+// of which configured peer to import. There is no field for an address, and adding
+// one, or any other unknown field, is 400. All fields are required.
+message ImportRevisionRequest {
+  // A Fort in the target's own configuration. An opaque ID, never an address.
+  string source_fort_id = 1;
+  string offer_id = 2;
+  // Full name of the local ref that the commits build on, such as
+  // "refs/heads/main".
+  string approved_base_ref = 3;
+  // What the caller believes it uploads. Neither replaces the source's
+  // confirmation.
+  string expected_bundle_sha256 = 4;
+  string expected_head_sha = 5;
+  // At most 128 bytes.
+  string idempotency_key = 6;
+}
+
+// RevisionImportReceipt records one verified import. The fields it shares with
+// RevisionOffer have the values that the source confirmed and the target checked.
+// Only `status` and the promoted_ fields change, once, together. A receipt approves
+// nothing.
+message RevisionImportReceipt {
+  // Assigned by the target and never used again.
+  string import_id = 1;
+  string source_fort_id = 2;
+  string source_repo_id = 3;
+  string target_fort_id = 4;
+  string target_repo_id = 5;
+  string offer_id = 6;
+  // The target's identity at the source, not the caller who uploaded.
+  string peer_principal = 7;
+  string base_sha = 8;
+  string head_sha = 9;
+  string head_tree_sha = 10;
+  repeated string commit_shas = 11;
+  string bundle_sha256 = 12;
+  int64 bundle_size_bytes = 13;
+  int64 decompressed_bytes = 14;
+  int32 object_count = 15;
+  // Ref in the quarantine repository, "refs/workfort/imports/" and import_id. Nobody
+  // can fetch it.
+  string quarantine_ref = 16;
+  RevisionImportStatus status = 17;
+  google.protobuf.Timestamp imported_at = 18;
+  // These three only with PROMOTED. The branch may have moved or gone since then.
+  google.protobuf.Timestamp promoted_at = 19;
+  // Without "refs/heads/".
+  string promoted_branch = 20;
+  // The authenticated local identity that promoted it.
+  string promoted_by = 21;
+}
+
+// ListRevisionImportsResponse is one page of the repository's imports, the last
+// imported first and then by import_id.
+message ListRevisionImportsResponse {
+  repeated RevisionImportReceipt imports = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+message PromoteRevisionImportRequest {
+  // Required: name of the review branch to create, without "refs/heads/". One that
+  // starts with "refs/" or that Git doesn't allow is refused.
+  string target_branch = 1;
+  // Required: head_sha of the receipt that the caller decided on. Another one is
+  // CONFLICT.
+  string expected_head_sha = 2;
+}
+
+message PromoteRevisionImportResponse {
+  // The receipt, with PROMOTED.
+  RevisionImportReceipt receipt = 1;
+}
+
+// RevisionTransferErrorCode says why a call was refused. Treat a code you don't know
+// by its HTTP status.
+enum RevisionTransferErrorCode {
+  REVISION_TRANSFER_ERROR_CODE_UNSPECIFIED = 0;
+  // 400: a value is missing, unknown or breaks a rule.
+  REVISION_TRANSFER_ERROR_CODE_INVALID_REQUEST = 1;
+  // 401: no valid identity.
+  REVISION_TRANSFER_ERROR_CODE_UNAUTHENTICATED = 2;
+  // 403: the caller may see the repository, but lacks the capability.
+  REVISION_TRANSFER_ERROR_CODE_PERMISSION_DENIED = 3;
+  // 404: no such offer, or not for this caller; for a bundle also revoked or expired.
+  // At the target: the source said so.
+  REVISION_TRANSFER_ERROR_CODE_OFFER_NOT_FOUND = 4;
+  // 410: the source confirmed that the offer is revoked. Only from an import.
+  REVISION_TRANSFER_ERROR_CODE_OFFER_REVOKED = 5;
+  // 410: the offer has expired. Only from an import.
+  REVISION_TRANSFER_ERROR_CODE_OFFER_EXPIRED = 6;
+  // 422: the other Fort, or its identity, isn't in this Combine's configuration.
+  REVISION_TRANSFER_ERROR_CODE_PEER_UNCONFIGURED = 7;
+  // 503: the source couldn't confirm the offer, so nothing was imported. Try again
+  // later, with the same idempotency_key.
+  REVISION_TRANSFER_ERROR_CODE_SOURCE_UNAVAILABLE = 8;
+  // 422: the source's metadata isn't what was asked for or what the bundle has.
+  REVISION_TRANSFER_ERROR_CODE_SOURCE_MISMATCH = 9;
+  // 422: the offer is for another Fort, repository or identity.
+  REVISION_TRANSFER_ERROR_CODE_RECIPIENT_MISMATCH = 10;
+  // 422: approved_base_ref isn't approved or doesn't reach base_sha.
+  REVISION_TRANSFER_ERROR_CODE_BASE_NOT_APPROVED = 11;
+  // 422: the commits aren't one chain of single parents from base_sha.
+  REVISION_TRANSFER_ERROR_CODE_NON_LINEAR_HISTORY = 12;
+  // 422: there is no commit in the range.
+  REVISION_TRANSFER_ERROR_CODE_EMPTY_RANGE = 13;
+  // 422: the bundle doesn't have exactly one ref, at head_sha.
+  REVISION_TRANSFER_ERROR_CODE_EXTRA_REFS = 14;
+  // 422: base_sha isn't the bundle's one prerequisite.
+  REVISION_TRANSFER_ERROR_CODE_UNEXPECTED_PREREQUISITE = 15;
+  // 422: the pack has other objects than the range needs, or lacks some.
+  REVISION_TRANSFER_ERROR_CODE_UNEXPECTED_OBJECTS = 16;
+  // 422: a commit has submodules or Git LFS pointers.
+  REVISION_TRANSFER_ERROR_CODE_UNSAFE_CONTENT = 17;
+  // 413: over a limit; `field` says which.
+  REVISION_TRANSFER_ERROR_CODE_LIMIT_EXCEEDED = 18;
+  // 422: the uploaded bytes aren't the ones expected or offered.
+  REVISION_TRANSFER_ERROR_CODE_DIGEST_MISMATCH = 19;
+  // 409: an earlier call, import or branch is in the way, or expected_head_sha isn't
+  // the receipt's.
+  REVISION_TRANSFER_ERROR_CODE_CONFLICT = 20;
+  // 403: target_branch is the default branch or protected.
+  REVISION_TRANSFER_ERROR_CODE_TRUNK_FORBIDDEN = 21;
+  // 409: the import was promoted to another branch.
+  REVISION_TRANSFER_ERROR_CODE_ALREADY_PROMOTED = 22;
+  // 404: no such repository, or the caller may not see it.
+  REVISION_TRANSFER_ERROR_CODE_REPOSITORY_NOT_FOUND = 23;
+  // 404: this repository has no such import.
+  REVISION_TRANSFER_ERROR_CODE_IMPORT_NOT_FOUND = 24;
+  // 500: a fault in Combine.
+  REVISION_TRANSFER_ERROR_CODE_INTERNAL = 25;
+}
+
+// RevisionTransferError is the body of a refused or failed call.
+message RevisionTransferError {
+  RevisionTransferErrorCode code = 1;
+  // Plain-language explanation; the text may change. Never has secrets, addresses of
+  // peers or content of the bundle, and for a 404 never tells "doesn't exist" from
+  // "not yours".
+  string message = 2;
+  // With INVALID_REQUEST: the request field, query parameter or part. With
+  // SOURCE_MISMATCH and RECIPIENT_MISMATCH: the field of the offer that differs. With
+  // LIMIT_EXCEEDED: "bundle_size_bytes", "decompressed_bytes", "object_count",
+  // "commit_shas" or "verification_time". An open string, and never a value.
+  string field = 3;
+  // With CONFLICT from an import, if there is one already: its import_id.
+  string existing_import_id = 4;
+}

@@ -350,6 +350,8 @@ exists here and at least one side still uses a hand-written struct.
 | Flow → push relay | wake (`POST /v1/wake`), with DPoP and Flow's own sender key | `WakeRequest` (`pushrelay/v1/relay.proto`) | Defined; new here |
 | Push relay → Scope | device payloads through FCM or APNs | `ChallengeEnvelope`, `WakeEnvelope` (`pushrelay/v1/relay.proto`) | Defined; new here |
 | Clients → Combine | verified build receipts of a repository: verify, list, get (`/api/v1/repos/{repo}/build-receipts...`) | `combine/v1/build_receipt.proto` | Defined; new here |
+| Clients → Combine | exact-revision transfer between Forts: offer and revoke (`/api/v1/repos/{repo}/revision-offers`, `/api/v1/revision-offers/{offer_id}...`), import, read and promote (`/api/v1/repos/{repo}/revision-imports...`); requests are read strictly | `combine/v1/revision_transfer.proto`; the bundle is not JSON | Defined; new here |
+| Combine → Combine (of another Fort) | confirmation of an offer by the target, as its own configured identity (`GET /api/v1/revision-offers/{offer_id}`) | `RevisionOffer` (`combine/v1/revision_transfer.proto`) | Defined; new here |
 | Allot clients → Allot hub | ingest, status, budget, health | `IngestRequest` / `IngestResponse`, `AccountReport`, `CheckBudgetResponse`, `HubHealthResponse` (`allot/v1/hub_api.proto`) | Defined |
 | Report clients → Allot hub | detailed usage reports (`GET /v1/reports/usage`) | `UsageReportRequest` / `UsageReportResponse` (`allot/v1/usage_report.proto`) | Defined; new here |
 | Anvil, Voidable | none found | | |
