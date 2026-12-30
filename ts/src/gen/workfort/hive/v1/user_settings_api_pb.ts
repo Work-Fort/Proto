@@ -12,7 +12,7 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file workfort/hive/v1/user_settings_api.proto.
  */
 export const file_workfort_hive_v1_user_settings_api: GenFile = /*@__PURE__*/
-  fileDesc("Cih3b3JrZm9ydC9oaXZlL3YxL3VzZXJfc2V0dGluZ3NfYXBpLnByb3RvEhB3b3JrZm9ydC5oaXZlLnYxIpEBChJQcmVmZXJlbmNlRG9jdW1lbnQSEQoJbmFtZXNwYWNlGAEgASgJEiYKBXZhbHVlGAIgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdBIQCghyZXZpc2lvbhgDIAEoDRIuCgp1cGRhdGVkX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCLEAQoXTGlzdFByZWZlcmVuY2VzUmVzcG9uc2USTwoLcHJlZmVyZW5jZXMYASADKAsyOi53b3JrZm9ydC5oaXZlLnYxLkxpc3RQcmVmZXJlbmNlc1Jlc3BvbnNlLlByZWZlcmVuY2VzRW50cnkaWAoQUHJlZmVyZW5jZXNFbnRyeRILCgNrZXkYASABKAkSMwoFdmFsdWUYAiABKAsyJC53b3JrZm9ydC5oaXZlLnYxLlByZWZlcmVuY2VEb2N1bWVudDoCOAEiagoMRGV2aWNlR3JhbnRzEg0KBW93bmVyGAEgASgJEgwKBGtpbmQYAiABKAkSDgoGc2VyaWFsGAMgASgJEi0KBmdyYW50cxgEIAMoCzIdLndvcmtmb3J0LmhpdmUudjEuRGV2aWNlR3JhbnQiawoLRGV2aWNlR3JhbnQSDAoEa2luZBgBIAEoCRIKCgJpZBgCIAEoCRISCgpjcmVhdGVkX2J5GAMgASgJEi4KCmNyZWF0ZWRfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIkkKFlB1dERldmljZUdyYW50c1JlcXVlc3QSLwoGZ3JhbnRzGAEgAygLMh8ud29ya2ZvcnQuaGl2ZS52MS5EZXZpY2VHcmFudGVlIikKDURldmljZUdyYW50ZWUSDAoEa2luZBgBIAEoCRIKCgJpZBgCIAEoCUI7WjlnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvaGl2ZS92MTtoaXZldjFiBnByb3RvMw", [file_google_protobuf_struct, file_google_protobuf_timestamp]);
+  fileDesc("Cih3b3JrZm9ydC9oaXZlL3YxL3VzZXJfc2V0dGluZ3NfYXBpLnByb3RvEhB3b3JrZm9ydC5oaXZlLnYxIpEBChJQcmVmZXJlbmNlRG9jdW1lbnQSEQoJbmFtZXNwYWNlGAEgASgJEiYKBXZhbHVlGAIgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdBIQCghyZXZpc2lvbhgDIAEoDRIuCgp1cGRhdGVkX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCLEAQoXTGlzdFByZWZlcmVuY2VzUmVzcG9uc2USTwoLcHJlZmVyZW5jZXMYASADKAsyOi53b3JrZm9ydC5oaXZlLnYxLkxpc3RQcmVmZXJlbmNlc1Jlc3BvbnNlLlByZWZlcmVuY2VzRW50cnkaWAoQUHJlZmVyZW5jZXNFbnRyeRILCgNrZXkYASABKAkSMwoFdmFsdWUYAiABKAsyJC53b3JrZm9ydC5oaXZlLnYxLlByZWZlcmVuY2VEb2N1bWVudDoCOAEiagoMRGV2aWNlR3JhbnRzEg0KBW93bmVyGAEgASgJEgwKBGtpbmQYAiABKAkSDgoGc2VyaWFsGAMgASgJEi0KBmdyYW50cxgEIAMoCzIdLndvcmtmb3J0LmhpdmUudjEuRGV2aWNlR3JhbnQiSwoYTGlzdERldmljZUdyYW50c1Jlc3BvbnNlEi8KB2RldmljZXMYASADKAsyHi53b3JrZm9ydC5oaXZlLnYxLkRldmljZUdyYW50cyJrCgtEZXZpY2VHcmFudBIMCgRraW5kGAEgASgJEgoKAmlkGAIgASgJEhIKCmNyZWF0ZWRfYnkYAyABKAkSLgoKY3JlYXRlZF9hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiSQoWUHV0RGV2aWNlR3JhbnRzUmVxdWVzdBIvCgZncmFudHMYASADKAsyHy53b3JrZm9ydC5oaXZlLnYxLkRldmljZUdyYW50ZWUiKQoNRGV2aWNlR3JhbnRlZRIMCgRraW5kGAEgASgJEgoKAmlkGAIgASgJQjtaOWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9oaXZlL3YxO2hpdmV2MWIGcHJvdG8z", [file_google_protobuf_struct, file_google_protobuf_timestamp]);
 
 /**
  * PreferenceDocument is one namespace of the caller's preferences.
@@ -117,6 +117,33 @@ export const DeviceGrantsSchema: GenMessage<DeviceGrants> = /*@__PURE__*/
   messageDesc(file_workfort_hive_v1_user_settings_api, 2);
 
 /**
+ * ListDeviceGrantsResponse is the answer of GET /v1/me/devices/grants: all grants
+ * that the caller has given.
+ *
+ * This is not a list of the caller's devices, which only Nexus has. A device
+ * without grants is not in it, and one that is may be offline or gone.
+ *
+ * @generated from message workfort.hive.v1.ListDeviceGrantsResponse
+ */
+export type ListDeviceGrantsResponse = Message<"workfort.hive.v1.ListDeviceGrantsResponse"> & {
+  /**
+   * The caller's devices with at least one grant, by kind and then serial, both
+   * in byte order. Each is what the route of that device answers. Left out of
+   * ProtoJSON when empty: no grants is 200, not 404.
+   *
+   * @generated from field: repeated workfort.hive.v1.DeviceGrants devices = 1;
+   */
+  devices: DeviceGrants[];
+};
+
+/**
+ * Describes the message workfort.hive.v1.ListDeviceGrantsResponse.
+ * Use `create(ListDeviceGrantsResponseSchema)` to create a new message.
+ */
+export const ListDeviceGrantsResponseSchema: GenMessage<ListDeviceGrantsResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_hive_v1_user_settings_api, 3);
+
+/**
  * DeviceGrant lets an agent, or every member of a team, use a device.
  *
  * @generated from message workfort.hive.v1.DeviceGrant
@@ -152,7 +179,7 @@ export type DeviceGrant = Message<"workfort.hive.v1.DeviceGrant"> & {
  * Use `create(DeviceGrantSchema)` to create a new message.
  */
 export const DeviceGrantSchema: GenMessage<DeviceGrant> = /*@__PURE__*/
-  messageDesc(file_workfort_hive_v1_user_settings_api, 3);
+  messageDesc(file_workfort_hive_v1_user_settings_api, 4);
 
 /**
  * PutDeviceGrantsRequest is the body of PUT
@@ -174,7 +201,7 @@ export type PutDeviceGrantsRequest = Message<"workfort.hive.v1.PutDeviceGrantsRe
  * Use `create(PutDeviceGrantsRequestSchema)` to create a new message.
  */
 export const PutDeviceGrantsRequestSchema: GenMessage<PutDeviceGrantsRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_hive_v1_user_settings_api, 4);
+  messageDesc(file_workfort_hive_v1_user_settings_api, 5);
 
 /**
  * DeviceGrantee is an entry of PutDeviceGrantsRequest.
@@ -202,5 +229,5 @@ export type DeviceGrantee = Message<"workfort.hive.v1.DeviceGrantee"> & {
  * Use `create(DeviceGranteeSchema)` to create a new message.
  */
 export const DeviceGranteeSchema: GenMessage<DeviceGrantee> = /*@__PURE__*/
-  messageDesc(file_workfort_hive_v1_user_settings_api, 5);
+  messageDesc(file_workfort_hive_v1_user_settings_api, 6);
 

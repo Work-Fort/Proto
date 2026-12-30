@@ -911,7 +911,8 @@ func (x *UpdateModelPresetRequest) GetTier() string {
 	return ""
 }
 
-// SignInSettings is the answer of GET /v1/catalog/sign-in-settings.
+// SignInSettings is the answer of GET /v1/catalog/sign-in-settings. Both keepers
+// are the current KeeperSettings (keeper_settings.proto).
 type SignInSettings struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Keeper of new "openai-chatgpt" accounts that name none. Empty: none is

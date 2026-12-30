@@ -19,6 +19,7 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
 //   PATCH  /v1/me/preferences/{namespace}  google.protobuf.Struct
 //                                          -> PreferenceDocument
 //   DELETE /v1/me/preferences/{namespace}  no bodies
+//   GET    /v1/me/devices/grants           -> ListDeviceGrantsResponse
 //   GET    /v1/me/devices/{kind}/{serial}/grants
 //                                          -> DeviceGrants
 //   PUT    /v1/me/devices/{kind}/{serial}/grants
@@ -31,6 +32,14 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
 // with no message around it. PATCH is a JSON merge patch (RFC 7396): null
 // removes a key. The GETs answer 304 without a body when If-None-Match has the
 // current ETag.
+//
+// The devices routes are only for a person who signed in with OIDC, and only
+// for that person's own devices. Everyone else gets 403: agents, services and API
+// keys, administrators too. No parameter names another owner.
+//
+// GET /v1/me/devices/grants has the OpenAPI operation ID
+// "list-my-device-grants", because "list-device-grants" is the route of one
+// device. It answers with Cache-Control: private, no-store.
 
 // PreferenceDocument is one namespace of the caller's preferences.
 message PreferenceDocument {
@@ -59,6 +68,18 @@ message DeviceGrants {
   string serial = 3;
   // Agents first.
   repeated DeviceGrant grants = 4;
+}
+
+// ListDeviceGrantsResponse is the answer of GET /v1/me/devices/grants: all grants
+// that the caller has given.
+//
+// This is not a list of the caller's devices, which only Nexus has. A device
+// without grants is not in it, and one that is may be offline or gone.
+message ListDeviceGrantsResponse {
+  // The caller's devices with at least one grant, by kind and then serial, both
+  // in byte order. Each is what the route of that device answers. Left out of
+  // ProtoJSON when empty: no grants is 200, not 404.
+  repeated DeviceGrants devices = 1;
 }
 
 // DeviceGrant lets an agent, or every member of a team, use a device.

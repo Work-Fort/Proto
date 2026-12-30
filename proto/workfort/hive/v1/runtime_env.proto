@@ -1,0 +1,94 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// The environment variables that the VMs of a runtime get, kept in Hive's
+// database. They are settings, never secrets.
+//
+// REST (Hive):
+//   GET    /v1/runtime-env            -> ListRuntimeEnvResponse
+//   PUT    /v1/runtime-env/{runtime}  PutRuntimeEnvRequest -> RuntimeEnv
+//   DELETE /v1/runtime-env/{runtime}  no bodies (204)
+//
+// Access. All three, the list too, need agent:manage on every team. That is
+// global management authority: agent:manage on some teams, agent:read and
+// profile:resolve are not enough, although they are for runtime images. Anyone
+// else gets 403. The list answers with Cache-Control: private, no-store.
+//
+// Runtime names. {runtime} is case-insensitive, and stored and returned
+// trimmed and in lower case. An empty name or one with "/" gets 422. Hive does
+// not check that the runtime exists.
+//
+// Aliases. "adjutant-openai" and "adjutant-native" are aliases of each other,
+// and so are "openai" and "native". Every route works on the exact name: a
+// write never follows an alias, and both names can have an entry. Only when
+// Hive looks up the variables for a VM does it use the entry of the alias, and
+// only if the name itself has no entry. The two are never merged.
+//
+// Replace, empty and delete.
+//   - PUT creates the entry or replaces its whole map. A variable that is not
+//     in the request is gone.
+//   - PUT with an empty map keeps an entry without variables. The runtime then
+//     gets none, also not those of its alias. The wire helpers leave an empty
+//     map out, so a body without env means the same as "env": {}.
+//   - DELETE removes the entry, so the lookup can use the alias again. 404
+//     when the name itself has no entry.
+//   - Hive must refuse a PUT body with an unknown field (422). A misspelled env
+//     would otherwise remove every variable.
+//
+// Variable names. PUT and the import below use the same rules, in this order,
+// and one bad name refuses the whole map (422), so nothing is stored:
+//   1. Invalid: a name that does not match [A-Za-z_][A-Za-z0-9_]{0,127}.
+//   2. Reserved: ADJUTANT_AGENT_NAME in any case. Hive sets it to the agent of
+//      each VM.
+//   3. Secret-like, in any case, where words are the parts between "_":
+//      - without its "_", the name contains SECRET, PASSWORD, PASSWD,
+//        PASSPHRASE, CREDENTIAL, APIKEY, ACCESSKEY or PRIVATEKEY; or
+//      - a word is PAT or ends with TOKEN (TOKENS is fine, as in
+//        MAX_OUTPUT_TOKENS); or
+//      - the last word is KEY, after at least one other word.
+// The rules find names, not values: a value must not be a secret under any
+// name. Variables that Hive sets itself win over an entry.
+//
+// Values stay out of errors, logs and audit events, also when a body can't be
+// read. An error may give the runtime and a variable name that is reserved or
+// secret-like, but not repeat an invalid one, which may be a value in the wrong
+// place. An audit event has the actor, the runtime and the variable names.
+//
+// Import. Older versions of Hive read this map from --runtime-env or its
+// environment variable. Hive imports that once:
+//   - A first import that has entries, or the first PUT or DELETE that
+//     succeeds, whichever comes first, records in the same transaction that the
+//     import is over. A start without the setting records nothing.
+//   - After that Hive ignores the setting at every start and logs a warning,
+//     also when the database has no entry left. Deleted entries and values never
+//     come back.
+//   - The import is all or nothing. A bad name, or two runtime names that are
+//     equal in lower case, stops the start, and nothing is stored or recorded.
+//
+// Changes take effect without a restart of Hive.
+
+// RuntimeEnv is the entry of one runtime.
+message RuntimeEnv {
+  // In lower case, as stored. Aliases are not resolved.
+  string runtime = 1;
+  // By variable name, whose case is kept. Never secrets. Left out of ProtoJSON
+  // when empty, which is an entry without variables.
+  map<string, string> env = 2;
+}
+
+// ListRuntimeEnvResponse is the answer of GET /v1/runtime-env.
+message ListRuntimeEnvResponse {
+  // Every entry, by runtime name. A runtime without an entry is not in it. Left
+  // out of ProtoJSON when empty.
+  repeated RuntimeEnv runtimes = 1;
+}
+
+// PutRuntimeEnvRequest is the body of PUT /v1/runtime-env/{runtime}.
+message PutRuntimeEnvRequest {
+  // Replaces all variables of the runtime. Empty or left out: the runtime has
+  // an entry without variables.
+  map<string, string> env = 1;
+}

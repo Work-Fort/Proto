@@ -178,7 +178,8 @@ message UpdateModelPresetRequest {
   optional string tier = 7;
 }
 
-// SignInSettings is the answer of GET /v1/catalog/sign-in-settings.
+// SignInSettings is the answer of GET /v1/catalog/sign-in-settings. Both keepers
+// are the current KeeperSettings (keeper_settings.proto).
 message SignInSettings {
   // Keeper of new "openai-chatgpt" accounts that name none. Empty: none is
   // configured.

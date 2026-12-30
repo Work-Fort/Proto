@@ -241,6 +241,15 @@ Some hand-written readers would misread the generated form without an error:
   neither active nor disabled: the Go and TypeScript wire helpers read an unknown
   name as unspecified and keep an unknown number. The rules are in
   [`agent_api.proto`](../proto/workfort/hive/v1/agent_api.proto), "Agent access".
+- **Runtime environment and default keepers.** Hive moves `--runtime-env`,
+  `--default-keeper` and `--default-login-keeper` into its database and imports each
+  setting once. Afterwards the flags do nothing, so an operator changes the values
+  through the API. The import refuses secret-like variable names, which the flag still
+  allows: rename or remove them before the upgrade, or Hive does not start. Hive must
+  refuse unknown fields in both `PUT` bodies: the wire helpers ignore them, and a
+  misspelled `env` would remove every variable. The rules are in
+  [`runtime_env.proto`](../proto/workfort/hive/v1/runtime_env.proto) and
+  [`keeper_settings.proto`](../proto/workfort/hive/v1/keeper_settings.proto).
 
 ## Inventory
 
@@ -255,6 +264,7 @@ exists here and at least one side still uses a hand-written struct.
 | Flow → Hive | auto switch, account rollouts | `StartAutoSwitchRequest`, `AccountRollout` | Defined |
 | Flow → Hive | `/v1/auto-switch/agents` | `ListAutoSwitchAgentsResponse` (`hive/v1/auto_switch.proto`) | Defined |
 | Flow → Hive | model issues, team directory | `ListModelIssuesResponse`, `TeamDirectory` | Defined; Flow still decodes by hand |
+| Clients → Hive | the caller's device grants (`GET /v1/me/devices/grants`), environment of runtimes (`/v1/runtime-env...`), default keepers (`/v1/settings/keepers`) | `user_settings_api.proto`, `runtime_env.proto`, `keeper_settings.proto` | Defined; new here |
 | Flow → Hive | runtime images | `runtime_image.proto` | Typed |
 | Flow → Nexus | VMs, drives, heartbeat, webhook replay | `nexus/v1/vm_api.proto` | Defined |
 | Flow → Nexus | VM events, VM holds | `VmEvent`, `HoldVmRequest` | Holds typed; `VmEvent` defined |
@@ -697,7 +707,7 @@ its mobile push routes (`/v1/push/sender-info`, `/v1/me/push-registrations...`, 
 Sharkfin's `/api/v1/custom-media`, `/api/v1/admin/custom-media`, `/api/v1/admin/external-identities/deactivate` and `.../reactions/custom/{custom_emoji_id}` routes,
 the `/v1/storage/usage` route of Flow, Nexus, Combine and Sharkfin,
 Sharkfin's `/api/v1/storage/attachments...` and `/api/v1/admin/storage/retention` routes,
-Hive's `/v1/documents/{id}/attachments` routes, Pylon's `/api/shared-ui/...` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`
+Hive's `/v1/documents/{id}/attachments`, `/v1/me/devices/grants`, `/v1/runtime-env...` and `/v1/settings/keepers` routes, Pylon's `/api/shared-ui/...` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`
 and `/v1/peer/remote-devices/...` and `/v1/delegated/jobs/{id}/...` routes, are newer: their types were added here first.
 
 `A` → `B` is the request and the answer; a single type is the only JSON body. "Typed"
@@ -1031,6 +1041,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/v1/documents/{id}/revisions/{number}` | `DocumentRevision` |
 | POST | `/v1/documents/{id}/revisions/{number}/restore` | `DocumentRecord` |
 | GET | `/v1/health` | `HiveHealth` |
+| GET | `/v1/me/devices/grants` | `ListDeviceGrantsResponse` |
 | GET | `/v1/me/devices/{kind}/{serial}/grants` | `DeviceGrants` |
 | PUT | `/v1/me/devices/{kind}/{serial}/grants` | `PutDeviceGrantsRequest` → `DeviceGrants` |
 | DELETE | `/v1/me/devices/{kind}/{serial}/grants` | None: no JSON body |
@@ -1102,10 +1113,15 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | POST | `/v1/roles/{id}/documents` | `WriteDocumentRequest` → `DocumentRecord` |
 | PUT | `/v1/roles/{id}/lock` | `SetRoleLockRequest` → `RoleRecord` |
 | PUT | `/v1/roles/{id}/owner` | `SetRoleOwnerRequest` → `RoleRecord` |
+| GET | `/v1/runtime-env` | `ListRuntimeEnvResponse` |
+| PUT | `/v1/runtime-env/{runtime}` | `PutRuntimeEnvRequest` → `RuntimeEnv` |
+| DELETE | `/v1/runtime-env/{runtime}` | None: no JSON body |
 | GET | `/v1/runtime-images` | `ListRuntimeImagesResponse` |
 | GET | `/v1/runtime-images/resolve` | `RuntimeImage` |
 | PUT | `/v1/runtime-images/{runtime}/{tool_set}` | `RuntimeImage` → `RuntimeImage` |
 | DELETE | `/v1/runtime-images/{runtime}/{tool_set}` | None: no JSON body |
+| GET | `/v1/settings/keepers` | `KeeperSettings` |
+| PUT | `/v1/settings/keepers` | `PutKeeperSettingsRequest` → `KeeperSettings` |
 | POST | `/v1/tasks` | `CreateTaskRequest` → `TaskRecord` |
 | GET | `/v1/tasks/{id}` | `TaskRecord` |
 | PUT | `/v1/tasks/{id}` | `UpdateTaskRequest` → `TaskRecord` |
