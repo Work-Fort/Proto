@@ -801,6 +801,57 @@
       "revoke_all": false
     },
     {
+      "id": "creator-covers-new-owner",
+      "title": "The creator's scope covers the new owner for both rights",
+      "vm": {
+        "creator": "agent:lead-a",
+        "owner": "agent:lead-b",
+        "runs_as": "agent:tool-a"
+      },
+      "caller": {
+        "id": "agent:lead-a",
+        "authenticated": true,
+        "rights": {
+          "vm:launch": [
+            "agent:lead-a",
+            "agent:lead-b"
+          ],
+          "vm:exec": [
+            "agent:lead-a",
+            "agent:lead-b"
+          ]
+        }
+      },
+      "mint": true,
+      "revoke_one": true,
+      "revoke_all": true
+    },
+    {
+      "id": "creator-covers-new-owner-launch-only",
+      "title": "Each right is checked on its own: vm:exec doesn't cover the new owner",
+      "vm": {
+        "creator": "agent:lead-a",
+        "owner": "agent:lead-b",
+        "runs_as": "agent:tool-a"
+      },
+      "caller": {
+        "id": "agent:lead-a",
+        "authenticated": true,
+        "rights": {
+          "vm:launch": [
+            "agent:lead-a",
+            "agent:lead-b"
+          ],
+          "vm:exec": [
+            "agent:lead-a"
+          ]
+        }
+      },
+      "mint": false,
+      "revoke_one": true,
+      "revoke_all": true
+    },
+    {
       "id": "new-owner",
       "title": "The new owner isn't the creator",
       "vm": {
@@ -1135,6 +1186,33 @@
       "authorization": "Bearer nxe_example-valid",
       "other_rights": true,
       "status": 403
+    },
+    {
+      "id": "bare-token",
+      "title": "A valid token without the Bearer scheme is refused; other rights don't help",
+      "method": "GET",
+      "path": "/v1/vms/vm-1/exec/stream",
+      "authorization": "nxe_example-valid",
+      "other_rights": true,
+      "status": 401
+    },
+    {
+      "id": "bare-token-post",
+      "title": "The same on the POST calls",
+      "method": "POST",
+      "path": "/v1/vms/vm-1/exec",
+      "authorization": "nxe_example-valid",
+      "other_rights": true,
+      "status": 401
+    },
+    {
+      "id": "other-scheme",
+      "title": "Nor under another scheme",
+      "method": "GET",
+      "path": "/v1/vms/vm-1/exec/stream",
+      "authorization": "Basic nxe_example-valid",
+      "other_rights": true,
+      "status": 401
     },
     {
       "id": "in-url",

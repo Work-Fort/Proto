@@ -145,13 +145,17 @@ function mayManage(vm: AuthorityVm, caller: Caller, ...rights: string[]) {
   return rights.every((right) => caller.rights[right]?.includes(vm.owner) ?? false);
 }
 
-/** Status of a call. An exec token decides alone; only a call without one may use other rights. */
+/**
+ * Status of a call. An exec token decides alone, also one that isn't sent as a
+ * Bearer token; only a call without one may use other rights.
+ */
 function present({ method, path, authorization = "", other_rights }: Omit<Presented, "id" | "status">) {
   const ok = method === "GET" ? 101 : 200;
-  const token = authorization.replace(/^Bearer /, "");
+  // Without a scheme the whole value is the credential.
+  const token = authorization.slice(authorization.lastIndexOf(" ") + 1);
   if (!token.startsWith("nxe_")) return other_rights ? ok : 401;
   const known = vectors.tokens[token];
-  if (known?.state !== "active") return 401;
+  if (authorization !== `Bearer ${token}` || known?.state !== "active") return 401;
   const vm = `/v1/vms/${known.vm_id}`;
   return [`POST ${vm}/exec`, `POST ${vm}/exec/stream`, `GET ${vm}/exec/stream`].includes(`${method} ${path}`) ? ok : 403;
 }

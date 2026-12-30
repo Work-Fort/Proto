@@ -379,13 +379,15 @@ func TestExecTokenAuthority(t *testing.T) {
 }
 
 // presentExecToken is the status of a call, as vm_api.proto documents it. An exec
-// token decides alone; only a call without one may use other rights.
+// token decides alone, also one that isn't sent as a Bearer token; only a call
+// without one may use other rights.
 func presentExecToken(tokens map[string]execTokenState, method, path, authorization string, otherRights bool) int {
 	ok := http.StatusOK
 	if method == http.MethodGet {
 		ok = http.StatusSwitchingProtocols
 	}
-	token, _ := strings.CutPrefix(authorization, "Bearer ")
+	// Without a scheme the whole value is the credential.
+	token := authorization[strings.LastIndex(authorization, " ")+1:]
 	if !strings.HasPrefix(token, "nxe_") {
 		if otherRights {
 			return ok
@@ -393,7 +395,7 @@ func presentExecToken(tokens map[string]execTokenState, method, path, authorizat
 		return http.StatusUnauthorized
 	}
 	known := tokens[token]
-	if known.State != "active" {
+	if authorization != "Bearer "+token || known.State != "active" {
 		return http.StatusUnauthorized
 	}
 	vm := "/v1/vms/" + known.VMID
