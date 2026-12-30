@@ -219,6 +219,7 @@ export * from "./gen/workfort/pushrelay/v1/relay_pb.js";
 export * from "./gen/workfort/uplink/v1/admin_pb.js";
 export * from "./gen/workfort/uplink/v1/mail_pb.js";
 export * from "./gen/workfort/uplink/v1/events_pb.js";
+export * from "./gen/workfort/replicator/v1/status_pb.js";
 
 // Nexus and Factory both have a ListImagesResponse. The plain name stays
 // Nexus's; Factory's has a prefix here.

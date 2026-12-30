@@ -345,6 +345,7 @@ exists here and at least one side still uses a hand-written struct.
 | Clients → Uplink | mail: providers, domains, sender identities, suppressions, mailboxes, quotas, send authorizations of agents and quarantine; deliveries, drafts and submissions; change events (`/v1/events`, WebSocket `/v1/events/stream`); requests are read strictly; see [Mail in Uplink](#mail-in-uplink) | `uplink/v1/admin.proto`, `uplink/v1/mail.proto`, `uplink/v1/events.proto` | Defined; new here |
 | Mail providers → Uplink | signed webhooks: inbound mail (`POST /v1/webhooks/inbound/{connection_id}`), and delivery, bounce and complaint events (`POST /v1/webhooks/delivery/{connection_id}`) | None: the bodies are the provider's own. The rules are in `uplink/v1/events.proto` | No type needed |
 | Uplink → Hive | principals with `agent_access_state`, teams, shared bundles | `PrincipalDirectory`, `TeamDirectory` (Hive), `ListBundlesResponse` (`policy/v1/policy.proto`) | Defined |
+| Clients → Replicator | read-only status of 3D printers: list (`GET /v1/printers`) and status of one (`GET /v1/printers/{printer_id}/status`); see [Printer status in Replicator](#printer-status-in-replicator) | `ListPrintersRequest` (query), `ListPrintersResponse`, `PrinterStatusResponse` (`replicator/v1/status.proto`) | Defined; new here |
 | Scope → Sharkfin | mobile push: sender key (`/api/v1/push/sender-info`), registrations (`/api/v1/me/push-registrations`), one-shot notifications (`/api/v1/me/notifications`) | `sharkfin/v1/push_api.proto` | Defined; new here |
 | Scope → Flow | mobile push: sender key (`/v1/push/sender-info`), registrations (`/v1/me/push-registrations`), one-shot notifications (`/v1/me/notifications`); see [Mobile push from Flow](#mobile-push-from-flow) | `flow/v1/push_api.proto` | Defined; new here |
 | Scope → push relay | enrollment, token rotation, registrations, revocation (`/v1/enrollments`, `/v1/token-rotations`, `/v1/registrations`, `/v1/device/revoke`) | `pushrelay/v1/relay.proto` | Defined; new here |
@@ -753,6 +754,31 @@ once by its event ID, and only then answer `200`.
 | GET | `/v1/events/stream` | `StreamMailboxEventsRequest` (query); each WebSocket text frame is a `MailboxEvent` |
 | POST | `/v1/webhooks/inbound/{connection_id}` | None: the provider's own body |
 | POST | `/v1/webhooks/delivery/{connection_id}` | None: the provider's own body |
+
+### Printer status in Replicator
+
+Replicator isn't running in a Fort yet, so its routes are here and not in the counts of
+[Endpoints per service](#endpoints-per-service). The rules are in
+[`status.proto`](../proto/workfort/replicator/v1/status.proto), with cases in
+[`replicator_status_v1.json`](../contract-tests/replicator_status_v1.json):
+
+- **Status only.** There is no control, write, camera or artifact here. The permission to read
+  status is given per printer and is separate from those for the others.
+- **What the caller may not read doesn't show.** The list leaves such printers out, and their
+  status is the same `404` as that of an unknown printer. No answer has a credential, serial
+  number or address.
+- **Only link `UP` with `FRESH` is current.** A disconnect sets the link to `DOWN`, the state to
+  `OFFLINE`, and the freshness to `STALE`, or `UNAVAILABLE` when nothing was observed. After a
+  reconnect only a new observation is fresh.
+- **Completed doesn't mean that the bed is clear.** Neither does Elegoo's sub-status `2077`, nor
+  idle.
+- **Unknown stays unknown.** An enum value that the reader doesn't know counts as
+  `UNSPECIFIED`, and an absent temperature or progress number is never 0.
+
+| Method | Path | Type |
+| --- | --- | --- |
+| GET | `/v1/printers` | `ListPrintersRequest` (query) → `ListPrintersResponse` |
+| GET | `/v1/printers/{printer_id}/status` | `GetPrinterStatusRequest` (path) → `PrinterStatusResponse` |
 
 ## Endpoints per service
 

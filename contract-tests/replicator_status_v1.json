@@ -1,0 +1,2079 @@
+{
+  "statuses": [
+    {
+      "id": "fresh, printing",
+      "body": {
+        "status": {
+          "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+          "display_name": "Workshop left",
+          "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+          "link": {
+            "phase": "LINK_PHASE_UP",
+            "since": "2026-12-30T05:00:00Z"
+          },
+          "freshness": "OBSERVATION_FRESHNESS_FRESH",
+          "observed_at": "2026-12-30T05:10:00.250Z",
+          "state": "PRINTER_STATE_PRINTING",
+          "sub_status": 1045,
+          "bed_temp": {
+            "current_c": 59.8,
+            "target_c": 60
+          },
+          "nozzle_temp": {
+            "current_c": 219.5,
+            "target_c": 220
+          },
+          "chamber_temp": {
+            "current_c": 34.25
+          },
+          "progress": {
+            "job_name": "bracket",
+            "percent": 42,
+            "current_layer": 84,
+            "total_layers": 200,
+            "elapsed_seconds": "3600",
+            "remaining_seconds": "4970"
+          }
+        }
+      },
+      "current": true,
+      "binary_hex": "0aa6010a287072745f30633661346630652d366430662d346630612d396435332d326237633165386139663130120d576f726b73686f70206c6566741801220a08021a0608d09fd2d9062801320b08a8a4d2d9061080e59a7738034095084a12096666666666e64d40110000000000004e405212090000000000706b40110000000000806b405a0909000000000020414062160a07627261636b6574102a185420c80128901c30ea26"
+    },
+    {
+      "id": "fresh, completed with 2077",
+      "body": {
+        "status": {
+          "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+          "display_name": "Workshop left",
+          "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+          "link": {
+            "phase": "LINK_PHASE_UP",
+            "since": "2026-12-30T05:00:00Z"
+          },
+          "freshness": "OBSERVATION_FRESHNESS_FRESH",
+          "observed_at": "2026-12-30T05:10:00.250Z",
+          "state": "PRINTER_STATE_COMPLETED",
+          "sub_status": 2077,
+          "bed_temp": {
+            "current_c": 48.5,
+            "target_c": 0
+          },
+          "progress": {
+            "job_name": "bracket",
+            "percent": 100
+          }
+        }
+      },
+      "current": true,
+      "binary_hex": "0a7c0a287072745f30633661346630652d366430662d346630612d396435332d326237633165386139663130120d576f726b73686f70206c6566741801220a08021a0608d09fd2d9062801320b08a8a4d2d9061080e59a773805409d104a12090000000000404840110000000000000000620b0a07627261636b65741064"
+    },
+    {
+      "id": "fresh, zeros are values",
+      "body": {
+        "status": {
+          "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+          "display_name": "Workshop left",
+          "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+          "link": {
+            "phase": "LINK_PHASE_UP",
+            "since": "2026-12-30T05:00:00Z"
+          },
+          "freshness": "OBSERVATION_FRESHNESS_FRESH",
+          "observed_at": "2026-12-30T05:10:00.250Z",
+          "state": "PRINTER_STATE_PREPARING",
+          "sub_status": 0,
+          "bed_temp": {
+            "current_c": 0,
+            "target_c": 0
+          },
+          "progress": {
+            "percent": 0,
+            "current_layer": 0,
+            "elapsed_seconds": "0"
+          }
+        }
+      },
+      "current": true,
+      "binary_hex": "0a760a287072745f30633661346630652d366430662d346630612d396435332d326237633165386139663130120d576f726b73686f70206c6566741801220a08021a0608d09fd2d9062801320b08a8a4d2d9061080e59a77380240004a120900000000000000001100000000000000006206100018002800"
+    },
+    {
+      "id": "fresh, without temperatures and progress",
+      "body": {
+        "status": {
+          "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+          "display_name": "Workshop left",
+          "driver": "PRINTER_DRIVER_FAKE",
+          "link": {
+            "phase": "LINK_PHASE_UP",
+            "since": "2026-12-30T05:00:00Z"
+          },
+          "freshness": "OBSERVATION_FRESHNESS_FRESH",
+          "observed_at": "2026-12-30T05:10:00.250Z",
+          "state": "PRINTER_STATE_IDLE"
+        }
+      },
+      "current": true,
+      "binary_hex": "0a580a287072745f30633661346630652d366430662d346630612d396435332d326237633165386139663130120d576f726b73686f70206c6566741802220a08021a0608d09fd2d9062801320b08a8a4d2d9061080e59a773801"
+    },
+    {
+      "id": "fresh, empty temperature and progress",
+      "body": {
+        "status": {
+          "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+          "display_name": "Workshop left",
+          "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+          "link": {
+            "phase": "LINK_PHASE_UP",
+            "since": "2026-12-30T05:00:00Z"
+          },
+          "freshness": "OBSERVATION_FRESHNESS_FRESH",
+          "observed_at": "2026-12-30T05:10:00.250Z",
+          "state": "PRINTER_STATE_PRINTING",
+          "nozzle_temp": {},
+          "progress": {}
+        }
+      },
+      "current": true,
+      "binary_hex": "0a5c0a287072745f30633661346630652d366430662d346630612d396435332d326237633165386139663130120d576f726b73686f70206c6566741801220a08021a0608d09fd2d9062801320b08a8a4d2d9061080e59a77380352006200"
+    },
+    {
+      "id": "fresh, error with codes",
+      "body": {
+        "status": {
+          "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+          "display_name": "Workshop left",
+          "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+          "link": {
+            "phase": "LINK_PHASE_UP",
+            "since": "2026-12-30T05:00:00Z"
+          },
+          "freshness": "OBSERVATION_FRESHNESS_FRESH",
+          "observed_at": "2026-12-30T05:10:00.250Z",
+          "state": "PRINTER_STATE_ERROR",
+          "exception_codes": [
+            1201,
+            109
+          ]
+        }
+      },
+      "current": true,
+      "binary_hex": "0a5d0a287072745f30633661346630652d366430662d346630612d396435332d326237633165386139663130120d576f726b73686f70206c6566741801220a08021a0608d09fd2d9062801320b08a8a4d2d9061080e59a7738076a03b1096d"
+    },
+    {
+      "id": "fresh, state without a mapping",
+      "body": {
+        "status": {
+          "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+          "display_name": "Workshop left",
+          "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+          "link": {
+            "phase": "LINK_PHASE_UP",
+            "since": "2026-12-30T05:00:00Z"
+          },
+          "freshness": "OBSERVATION_FRESHNESS_FRESH",
+          "observed_at": "2026-12-30T05:10:00.250Z",
+          "sub_status": 9999
+        }
+      },
+      "current": true,
+      "binary_hex": "0a590a287072745f30633661346630652d366430662d346630612d396435332d326237633165386139663130120d576f726b73686f70206c6566741801220a08021a0608d09fd2d9062801320b08a8a4d2d9061080e59a77408f4e"
+    },
+    {
+      "id": "link up, observation too old",
+      "body": {
+        "status": {
+          "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+          "display_name": "Workshop left",
+          "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+          "link": {
+            "phase": "LINK_PHASE_UP",
+            "since": "2026-12-30T05:00:00Z"
+          },
+          "freshness": "OBSERVATION_FRESHNESS_STALE",
+          "observed_at": "2026-12-30T05:10:00.250Z",
+          "state": "PRINTER_STATE_PRINTING",
+          "sub_status": 1045,
+          "bed_temp": {
+            "current_c": 59.8,
+            "target_c": 60
+          },
+          "nozzle_temp": {
+            "current_c": 219.5,
+            "target_c": 220
+          },
+          "chamber_temp": {
+            "current_c": 34.25
+          },
+          "progress": {
+            "job_name": "bracket",
+            "percent": 42,
+            "current_layer": 84,
+            "total_layers": 200,
+            "elapsed_seconds": "3600",
+            "remaining_seconds": "4970"
+          }
+        }
+      },
+      "current": false,
+      "binary_hex": "0aa6010a287072745f30633661346630652d366430662d346630612d396435332d326237633165386139663130120d576f726b73686f70206c6566741801220a08021a0608d09fd2d9062802320b08a8a4d2d9061080e59a7738034095084a12096666666666e64d40110000000000004e405212090000000000706b40110000000000806b405a0909000000000020414062160a07627261636b6574102a185420c80128901c30ea26"
+    },
+    {
+      "id": "link up, nothing observed yet",
+      "body": {
+        "status": {
+          "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+          "display_name": "Workshop left",
+          "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+          "link": {
+            "phase": "LINK_PHASE_UP",
+            "since": "2026-12-30T05:00:00Z"
+          },
+          "freshness": "OBSERVATION_FRESHNESS_UNAVAILABLE"
+        }
+      },
+      "current": false,
+      "binary_hex": "0a490a287072745f30633661346630652d366430662d346630612d396435332d326237633165386139663130120d576f726b73686f70206c6566741801220a08021a0608d09fd2d9062803"
+    },
+    {
+      "id": "disconnected after an observation",
+      "body": {
+        "status": {
+          "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+          "display_name": "Workshop left",
+          "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+          "link": {
+            "phase": "LINK_PHASE_DOWN",
+            "reason": "timeout",
+            "since": "2026-12-30T05:10:05Z"
+          },
+          "freshness": "OBSERVATION_FRESHNESS_STALE",
+          "observed_at": "2026-12-30T05:10:00.250Z",
+          "state": "PRINTER_STATE_OFFLINE",
+          "sub_status": 1045,
+          "bed_temp": {
+            "current_c": 59.8,
+            "target_c": 60
+          },
+          "nozzle_temp": {
+            "current_c": 219.5,
+            "target_c": 220
+          },
+          "chamber_temp": {
+            "current_c": 34.25
+          },
+          "progress": {
+            "job_name": "bracket",
+            "percent": 42,
+            "current_layer": 84,
+            "total_layers": 200,
+            "elapsed_seconds": "3600",
+            "remaining_seconds": "4970"
+          }
+        }
+      },
+      "current": false,
+      "binary_hex": "0aaf010a287072745f30633661346630652d366430662d346630612d396435332d326237633165386139663130120d576f726b73686f70206c656674180122130803120774696d656f75741a0608ada4d2d9062802320b08a8a4d2d9061080e59a7738084095084a12096666666666e64d40110000000000004e405212090000000000706b40110000000000806b405a0909000000000020414062160a07627261636b6574102a185420c80128901c30ea26"
+    },
+    {
+      "id": "disconnected after a completed print",
+      "body": {
+        "status": {
+          "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+          "display_name": "Workshop left",
+          "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+          "link": {
+            "phase": "LINK_PHASE_DOWN",
+            "reason": "timeout",
+            "since": "2026-12-30T05:10:05Z"
+          },
+          "freshness": "OBSERVATION_FRESHNESS_STALE",
+          "observed_at": "2026-12-30T05:10:00.250Z",
+          "state": "PRINTER_STATE_OFFLINE",
+          "sub_status": 2077,
+          "bed_temp": {
+            "current_c": 48.5,
+            "target_c": 0
+          },
+          "progress": {
+            "job_name": "bracket",
+            "percent": 100
+          }
+        }
+      },
+      "current": false,
+      "binary_hex": "0a85010a287072745f30633661346630652d366430662d346630612d396435332d326237633165386139663130120d576f726b73686f70206c656674180122130803120774696d656f75741a0608ada4d2d9062802320b08a8a4d2d9061080e59a773808409d104a12090000000000404840110000000000000000620b0a07627261636b65741064"
+    },
+    {
+      "id": "disconnected without an observation",
+      "body": {
+        "status": {
+          "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+          "display_name": "Workshop left",
+          "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+          "link": {
+            "phase": "LINK_PHASE_DOWN",
+            "reason": "timeout",
+            "since": "2026-12-30T05:10:05Z"
+          },
+          "freshness": "OBSERVATION_FRESHNESS_UNAVAILABLE",
+          "state": "PRINTER_STATE_OFFLINE"
+        }
+      },
+      "current": false,
+      "binary_hex": "0a540a287072745f30633661346630652d366430662d346630612d396435332d326237633165386139663130120d576f726b73686f70206c656674180122130803120774696d656f75741a0608ada4d2d90628033808"
+    },
+    {
+      "id": "reconnecting after an observation",
+      "body": {
+        "status": {
+          "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+          "display_name": "Workshop left",
+          "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+          "link": {
+            "phase": "LINK_PHASE_CONNECTING",
+            "since": "2026-12-30T05:10:09Z"
+          },
+          "freshness": "OBSERVATION_FRESHNESS_STALE",
+          "observed_at": "2026-12-30T05:10:00.250Z",
+          "state": "PRINTER_STATE_OFFLINE",
+          "sub_status": 1045,
+          "bed_temp": {
+            "current_c": 59.8,
+            "target_c": 60
+          },
+          "nozzle_temp": {
+            "current_c": 219.5,
+            "target_c": 220
+          },
+          "chamber_temp": {
+            "current_c": 34.25
+          },
+          "progress": {
+            "job_name": "bracket",
+            "percent": 42,
+            "current_layer": 84,
+            "total_layers": 200,
+            "elapsed_seconds": "3600",
+            "remaining_seconds": "4970"
+          }
+        }
+      },
+      "current": false,
+      "binary_hex": "0aa6010a287072745f30633661346630652d366430662d346630612d396435332d326237633165386139663130120d576f726b73686f70206c6566741801220a08011a0608b1a4d2d9062802320b08a8a4d2d9061080e59a7738084095084a12096666666666e64d40110000000000004e405212090000000000706b40110000000000806b405a0909000000000020414062160a07627261636b6574102a185420c80128901c30ea26"
+    },
+    {
+      "id": "connecting for the first time",
+      "body": {
+        "status": {
+          "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+          "display_name": "Workshop left",
+          "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+          "link": {
+            "phase": "LINK_PHASE_CONNECTING",
+            "since": "2026-12-30T05:10:09Z"
+          },
+          "freshness": "OBSERVATION_FRESHNESS_UNAVAILABLE",
+          "state": "PRINTER_STATE_OFFLINE"
+        }
+      },
+      "current": false,
+      "binary_hex": "0a4b0a287072745f30633661346630652d366430662d346630612d396435332d326237633165386139663130120d576f726b73686f70206c6566741801220a08011a0608b1a4d2d90628033808"
+    }
+  ],
+  "invalid_statuses": [
+    {
+      "id": "fresh while the link is down",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_DOWN",
+          "reason": "timeout",
+          "since": "2026-12-30T05:10:05Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_FRESH",
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": "PRINTER_STATE_PRINTING",
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": 59.8,
+          "target_c": 60
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 42,
+          "current_layer": 84,
+          "total_layers": 200,
+          "elapsed_seconds": "3600",
+          "remaining_seconds": "4970"
+        }
+      }
+    },
+    {
+      "id": "fresh while the link is down, state offline",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_DOWN",
+          "reason": "timeout",
+          "since": "2026-12-30T05:10:05Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_FRESH",
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": "PRINTER_STATE_OFFLINE",
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": 59.8,
+          "target_c": 60
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 42,
+          "current_layer": 84,
+          "total_layers": 200,
+          "elapsed_seconds": "3600",
+          "remaining_seconds": "4970"
+        }
+      }
+    },
+    {
+      "id": "fresh while connecting",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_CONNECTING",
+          "since": "2026-12-30T05:10:09Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_FRESH",
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": "PRINTER_STATE_PRINTING",
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": 59.8,
+          "target_c": 60
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 42,
+          "current_layer": 84,
+          "total_layers": 200,
+          "elapsed_seconds": "3600",
+          "remaining_seconds": "4970"
+        }
+      }
+    },
+    {
+      "id": "fresh without a link",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "freshness": "OBSERVATION_FRESHNESS_FRESH",
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": "PRINTER_STATE_PRINTING",
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": 59.8,
+          "target_c": 60
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 42,
+          "current_layer": 84,
+          "total_layers": 200,
+          "elapsed_seconds": "3600",
+          "remaining_seconds": "4970"
+        }
+      }
+    },
+    {
+      "id": "fresh without observed_at",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_UP",
+          "since": "2026-12-30T05:00:00Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_FRESH",
+        "state": "PRINTER_STATE_PRINTING",
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": 59.8,
+          "target_c": 60
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 42,
+          "current_layer": 84,
+          "total_layers": 200,
+          "elapsed_seconds": "3600",
+          "remaining_seconds": "4970"
+        }
+      }
+    },
+    {
+      "id": "fresh from before the reconnect",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_UP",
+          "since": "2026-12-30T05:10:20Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_FRESH",
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": "PRINTER_STATE_PRINTING",
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": 59.8,
+          "target_c": 60
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 42,
+          "current_layer": 84,
+          "total_layers": 200,
+          "elapsed_seconds": "3600",
+          "remaining_seconds": "4970"
+        }
+      }
+    },
+    {
+      "id": "fresh and offline",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_UP",
+          "since": "2026-12-30T05:00:00Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_FRESH",
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": "PRINTER_STATE_OFFLINE",
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": 59.8,
+          "target_c": 60
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 42,
+          "current_layer": 84,
+          "total_layers": 200,
+          "elapsed_seconds": "3600",
+          "remaining_seconds": "4970"
+        }
+      }
+    },
+    {
+      "id": "stale without observed_at",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_DOWN",
+          "reason": "timeout",
+          "since": "2026-12-30T05:10:05Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_STALE",
+        "state": "PRINTER_STATE_OFFLINE",
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": 59.8,
+          "target_c": 60
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 42,
+          "current_layer": 84,
+          "total_layers": 200,
+          "elapsed_seconds": "3600",
+          "remaining_seconds": "4970"
+        }
+      }
+    },
+    {
+      "id": "stale and still printing while the link is down",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_DOWN",
+          "reason": "timeout",
+          "since": "2026-12-30T05:10:05Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_STALE",
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": "PRINTER_STATE_PRINTING",
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": 59.8,
+          "target_c": 60
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 42,
+          "current_layer": 84,
+          "total_layers": 200,
+          "elapsed_seconds": "3600",
+          "remaining_seconds": "4970"
+        }
+      }
+    },
+    {
+      "id": "stale and idle while connecting",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_CONNECTING",
+          "since": "2026-12-30T05:10:09Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_STALE",
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": "PRINTER_STATE_IDLE",
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": 59.8,
+          "target_c": 60
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 42,
+          "current_layer": 84,
+          "total_layers": 200,
+          "elapsed_seconds": "3600",
+          "remaining_seconds": "4970"
+        }
+      }
+    },
+    {
+      "id": "unavailable with observed_at",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_DOWN",
+          "reason": "timeout",
+          "since": "2026-12-30T05:10:05Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_UNAVAILABLE",
+        "state": "PRINTER_STATE_OFFLINE",
+        "observed_at": "2026-12-30T05:10:00.250Z"
+      }
+    },
+    {
+      "id": "unavailable with a temperature",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_DOWN",
+          "reason": "timeout",
+          "since": "2026-12-30T05:10:05Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_UNAVAILABLE",
+        "state": "PRINTER_STATE_OFFLINE",
+        "bed_temp": {
+          "current_c": 20
+        }
+      }
+    },
+    {
+      "id": "unavailable with progress",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_DOWN",
+          "reason": "timeout",
+          "since": "2026-12-30T05:10:05Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_UNAVAILABLE",
+        "state": "PRINTER_STATE_OFFLINE",
+        "progress": {
+          "percent": 1
+        }
+      }
+    },
+    {
+      "id": "unavailable with a sub-status",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_DOWN",
+          "reason": "timeout",
+          "since": "2026-12-30T05:10:05Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_UNAVAILABLE",
+        "state": "PRINTER_STATE_OFFLINE",
+        "sub_status": 0
+      }
+    },
+    {
+      "id": "unavailable with an exception code",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_DOWN",
+          "reason": "timeout",
+          "since": "2026-12-30T05:10:05Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_UNAVAILABLE",
+        "state": "PRINTER_STATE_OFFLINE",
+        "exception_codes": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "unavailable and idle while the link is up",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_UP",
+          "since": "2026-12-30T05:00:00Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_UNAVAILABLE",
+        "state": "PRINTER_STATE_IDLE"
+      }
+    },
+    {
+      "id": "no freshness",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_UP",
+          "since": "2026-12-30T05:00:00Z"
+        },
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": "PRINTER_STATE_PRINTING",
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": 59.8,
+          "target_c": 60
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 42,
+          "current_layer": 84,
+          "total_layers": 200,
+          "elapsed_seconds": "3600",
+          "remaining_seconds": "4970"
+        }
+      }
+    },
+    {
+      "id": "link without a phase",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "since": "2026-12-30T05:00:00Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_FRESH",
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": "PRINTER_STATE_PRINTING",
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": 59.8,
+          "target_c": 60
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 42,
+          "current_layer": 84,
+          "total_layers": 200,
+          "elapsed_seconds": "3600",
+          "remaining_seconds": "4970"
+        }
+      }
+    },
+    {
+      "id": "link without since",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_UP"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_FRESH",
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": "PRINTER_STATE_PRINTING",
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": 59.8,
+          "target_c": 60
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 42,
+          "current_layer": 84,
+          "total_layers": 200,
+          "elapsed_seconds": "3600",
+          "remaining_seconds": "4970"
+        }
+      }
+    },
+    {
+      "id": "link up with a reason",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_UP",
+          "reason": "timeout",
+          "since": "2026-12-30T05:00:00Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_FRESH",
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": "PRINTER_STATE_PRINTING",
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": 59.8,
+          "target_c": 60
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 42,
+          "current_layer": 84,
+          "total_layers": 200,
+          "elapsed_seconds": "3600",
+          "remaining_seconds": "4970"
+        }
+      }
+    },
+    {
+      "id": "reason with an error text",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_DOWN",
+          "reason": "dial tcp 192.0.2.10:1883: i/o timeout",
+          "since": "2026-12-30T05:10:05Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_STALE",
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": "PRINTER_STATE_OFFLINE",
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": 59.8,
+          "target_c": 60
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 42,
+          "current_layer": 84,
+          "total_layers": 200,
+          "elapsed_seconds": "3600",
+          "remaining_seconds": "4970"
+        }
+      }
+    },
+    {
+      "id": "percent over 100",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_UP",
+          "since": "2026-12-30T05:00:00Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_FRESH",
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": "PRINTER_STATE_PRINTING",
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": 59.8,
+          "target_c": 60
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "percent": 101
+        }
+      }
+    },
+    {
+      "id": "negative time left",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_UP",
+          "since": "2026-12-30T05:00:00Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_FRESH",
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": "PRINTER_STATE_PRINTING",
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": 59.8,
+          "target_c": 60
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "remaining_seconds": "-1"
+        }
+      }
+    },
+    {
+      "id": "temperature that is no number",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_UP",
+          "since": "2026-12-30T05:00:00Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_FRESH",
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": "PRINTER_STATE_PRINTING",
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": "NaN"
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 42,
+          "current_layer": 84,
+          "total_layers": 200,
+          "elapsed_seconds": "3600",
+          "remaining_seconds": "4970"
+        }
+      }
+    },
+    {
+      "id": "no printer_id",
+      "body": {
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_UP",
+          "since": "2026-12-30T05:00:00Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_FRESH",
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": "PRINTER_STATE_PRINTING",
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": 59.8,
+          "target_c": 60
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 42,
+          "current_layer": 84,
+          "total_layers": 200,
+          "elapsed_seconds": "3600",
+          "remaining_seconds": "4970"
+        }
+      }
+    }
+  ],
+  "disconnects": [
+    {
+      "id": "printing",
+      "before": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_UP",
+          "since": "2026-12-30T05:00:00Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_FRESH",
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": "PRINTER_STATE_PRINTING",
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": 59.8,
+          "target_c": 60
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 42,
+          "current_layer": 84,
+          "total_layers": 200,
+          "elapsed_seconds": "3600",
+          "remaining_seconds": "4970"
+        }
+      },
+      "link": {
+        "phase": "LINK_PHASE_DOWN",
+        "reason": "timeout",
+        "since": "2026-12-30T05:10:05Z"
+      },
+      "after": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_DOWN",
+          "reason": "timeout",
+          "since": "2026-12-30T05:10:05Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_STALE",
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": "PRINTER_STATE_OFFLINE",
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": 59.8,
+          "target_c": 60
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 42,
+          "current_layer": 84,
+          "total_layers": 200,
+          "elapsed_seconds": "3600",
+          "remaining_seconds": "4970"
+        }
+      }
+    },
+    {
+      "id": "completed",
+      "before": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_UP",
+          "since": "2026-12-30T05:00:00Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_FRESH",
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": "PRINTER_STATE_COMPLETED",
+        "sub_status": 2077,
+        "bed_temp": {
+          "current_c": 48.5,
+          "target_c": 0
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 100
+        }
+      },
+      "link": {
+        "phase": "LINK_PHASE_DOWN",
+        "reason": "timeout",
+        "since": "2026-12-30T05:10:05Z"
+      },
+      "after": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_DOWN",
+          "reason": "timeout",
+          "since": "2026-12-30T05:10:05Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_STALE",
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": "PRINTER_STATE_OFFLINE",
+        "sub_status": 2077,
+        "bed_temp": {
+          "current_c": 48.5,
+          "target_c": 0
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 100
+        }
+      }
+    },
+    {
+      "id": "already stale",
+      "before": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_UP",
+          "since": "2026-12-30T05:00:00Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_STALE",
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": "PRINTER_STATE_PRINTING",
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": 59.8,
+          "target_c": 60
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 42,
+          "current_layer": 84,
+          "total_layers": 200,
+          "elapsed_seconds": "3600",
+          "remaining_seconds": "4970"
+        }
+      },
+      "link": {
+        "phase": "LINK_PHASE_DOWN",
+        "reason": "timeout",
+        "since": "2026-12-30T05:10:05Z"
+      },
+      "after": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_DOWN",
+          "reason": "timeout",
+          "since": "2026-12-30T05:10:05Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_STALE",
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": "PRINTER_STATE_OFFLINE",
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": 59.8,
+          "target_c": 60
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 42,
+          "current_layer": 84,
+          "total_layers": 200,
+          "elapsed_seconds": "3600",
+          "remaining_seconds": "4970"
+        }
+      }
+    },
+    {
+      "id": "nothing observed",
+      "before": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_UP",
+          "since": "2026-12-30T05:00:00Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_UNAVAILABLE"
+      },
+      "link": {
+        "phase": "LINK_PHASE_DOWN",
+        "reason": "timeout",
+        "since": "2026-12-30T05:10:05Z"
+      },
+      "after": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_DOWN",
+          "reason": "timeout",
+          "since": "2026-12-30T05:10:05Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_UNAVAILABLE",
+        "state": "PRINTER_STATE_OFFLINE"
+      }
+    },
+    {
+      "id": "while connecting",
+      "before": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_CONNECTING",
+          "since": "2026-12-30T05:10:09Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_UNAVAILABLE",
+        "state": "PRINTER_STATE_OFFLINE"
+      },
+      "link": {
+        "phase": "LINK_PHASE_DOWN",
+        "reason": "timeout",
+        "since": "2026-12-30T05:10:05Z"
+      },
+      "after": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_DOWN",
+          "reason": "timeout",
+          "since": "2026-12-30T05:10:05Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_UNAVAILABLE",
+        "state": "PRINTER_STATE_OFFLINE"
+      }
+    },
+    {
+      "id": "while reconnecting",
+      "before": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_CONNECTING",
+          "since": "2026-12-30T05:10:09Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_STALE",
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": "PRINTER_STATE_OFFLINE",
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": 59.8,
+          "target_c": 60
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 42,
+          "current_layer": 84,
+          "total_layers": 200,
+          "elapsed_seconds": "3600",
+          "remaining_seconds": "4970"
+        }
+      },
+      "link": {
+        "phase": "LINK_PHASE_DOWN",
+        "reason": "timeout",
+        "since": "2026-12-30T05:10:05Z"
+      },
+      "after": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_DOWN",
+          "reason": "timeout",
+          "since": "2026-12-30T05:10:05Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_STALE",
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": "PRINTER_STATE_OFFLINE",
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": 59.8,
+          "target_c": 60
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 42,
+          "current_layer": 84,
+          "total_layers": 200,
+          "elapsed_seconds": "3600",
+          "remaining_seconds": "4970"
+        }
+      }
+    }
+  ],
+  "unknown_values": [
+    {
+      "id": "state name",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_UP",
+          "since": "2026-12-30T05:00:00Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_FRESH",
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": "PRINTER_STATE_DANCING",
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": 59.8,
+          "target_c": 60
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 42,
+          "current_layer": 84,
+          "total_layers": 200,
+          "elapsed_seconds": "3600",
+          "remaining_seconds": "4970"
+        }
+      },
+      "current": true,
+      "field": "state",
+      "number": 0
+    },
+    {
+      "id": "state number",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_UP",
+          "since": "2026-12-30T05:00:00Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_FRESH",
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": 99,
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": 59.8,
+          "target_c": 60
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 42,
+          "current_layer": 84,
+          "total_layers": 200,
+          "elapsed_seconds": "3600",
+          "remaining_seconds": "4970"
+        }
+      },
+      "current": true,
+      "field": "state",
+      "number": 99
+    },
+    {
+      "id": "driver name",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_NEWER",
+        "link": {
+          "phase": "LINK_PHASE_UP",
+          "since": "2026-12-30T05:00:00Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_FRESH",
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": "PRINTER_STATE_PRINTING",
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": 59.8,
+          "target_c": 60
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 42,
+          "current_layer": 84,
+          "total_layers": 200,
+          "elapsed_seconds": "3600",
+          "remaining_seconds": "4970"
+        }
+      },
+      "current": true,
+      "field": "driver",
+      "number": 0
+    },
+    {
+      "id": "driver number",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": 99,
+        "link": {
+          "phase": "LINK_PHASE_UP",
+          "since": "2026-12-30T05:00:00Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_FRESH",
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": "PRINTER_STATE_PRINTING",
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": 59.8,
+          "target_c": 60
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 42,
+          "current_layer": 84,
+          "total_layers": 200,
+          "elapsed_seconds": "3600",
+          "remaining_seconds": "4970"
+        }
+      },
+      "current": true,
+      "field": "driver",
+      "number": 99
+    },
+    {
+      "id": "freshness name",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_UP",
+          "since": "2026-12-30T05:00:00Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_NEWER",
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": "PRINTER_STATE_PRINTING",
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": 59.8,
+          "target_c": 60
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 42,
+          "current_layer": 84,
+          "total_layers": 200,
+          "elapsed_seconds": "3600",
+          "remaining_seconds": "4970"
+        }
+      },
+      "current": false,
+      "field": "freshness",
+      "number": 0
+    },
+    {
+      "id": "freshness number",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_UP",
+          "since": "2026-12-30T05:00:00Z"
+        },
+        "freshness": 99,
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": "PRINTER_STATE_PRINTING",
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": 59.8,
+          "target_c": 60
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 42,
+          "current_layer": 84,
+          "total_layers": 200,
+          "elapsed_seconds": "3600",
+          "remaining_seconds": "4970"
+        }
+      },
+      "current": false,
+      "field": "freshness",
+      "number": 99
+    },
+    {
+      "id": "phase name",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_NEWER",
+          "since": "2026-12-30T05:00:00Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_FRESH",
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": "PRINTER_STATE_PRINTING",
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": 59.8,
+          "target_c": 60
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 42,
+          "current_layer": 84,
+          "total_layers": 200,
+          "elapsed_seconds": "3600",
+          "remaining_seconds": "4970"
+        }
+      },
+      "current": false,
+      "field": "link.phase",
+      "number": 0
+    },
+    {
+      "id": "phase number",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": 99,
+          "since": "2026-12-30T05:00:00Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_FRESH",
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": "PRINTER_STATE_PRINTING",
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": 59.8,
+          "target_c": 60
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 42,
+          "current_layer": 84,
+          "total_layers": 200,
+          "elapsed_seconds": "3600",
+          "remaining_seconds": "4970"
+        }
+      },
+      "current": false,
+      "field": "link.phase",
+      "number": 99
+    },
+    {
+      "id": "unknown field",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "display_name": "Workshop left",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_UP",
+          "since": "2026-12-30T05:00:00Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_FRESH",
+        "observed_at": "2026-12-30T05:10:00.250Z",
+        "state": "PRINTER_STATE_PRINTING",
+        "sub_status": 1045,
+        "bed_temp": {
+          "current_c": 59.8,
+          "target_c": 60
+        },
+        "nozzle_temp": {
+          "current_c": 219.5,
+          "target_c": 220
+        },
+        "chamber_temp": {
+          "current_c": 34.25
+        },
+        "progress": {
+          "job_name": "bracket",
+          "percent": 42,
+          "current_layer": 84,
+          "total_layers": 200,
+          "elapsed_seconds": "3600",
+          "remaining_seconds": "4970"
+        },
+        "later": {
+          "a": 1
+        }
+      },
+      "current": true
+    }
+  ],
+  "lists": [
+    {
+      "id": "no printers",
+      "body": {},
+      "binary_hex": ""
+    },
+    {
+      "id": "every phase",
+      "body": {
+        "printers": [
+          {
+            "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+            "display_name": "Workshop left",
+            "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+            "link": {
+              "phase": "LINK_PHASE_UP",
+              "since": "2026-12-30T05:00:00Z"
+            }
+          },
+          {
+            "printer_id": "prt_5e21b7c4-93ad-4a53-8a0b-6f2f0d1c7e22",
+            "display_name": "Workshop right",
+            "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+            "link": {
+              "phase": "LINK_PHASE_DOWN",
+              "reason": "timeout",
+              "since": "2026-12-30T05:10:05Z"
+            }
+          },
+          {
+            "printer_id": "prt_a1d8f3b6-1f7e-4c1d-b0a4-3c9e5d7f8b34",
+            "display_name": "Test printer",
+            "driver": "PRINTER_DRIVER_FAKE",
+            "link": {
+              "phase": "LINK_PHASE_CONNECTING",
+              "since": "2026-12-30T05:10:09Z"
+            }
+          }
+        ]
+      },
+      "binary_hex": "0a470a287072745f30633661346630652d366430662d346630612d396435332d326237633165386139663130120d576f726b73686f70206c6566741801220a08021a0608d09fd2d9060a510a287072745f35653231623763342d393361642d346135332d386130622d366632663064316337653232120e576f726b73686f70207269676874180122130803120774696d656f75741a0608ada4d2d9060a460a287072745f61316438663362362d316637652d346331642d623061342d336339653564376638623334120c54657374207072696e7465721802220a08011a0608b1a4d2d906"
+    },
+    {
+      "id": "more to come",
+      "body": {
+        "printers": [
+          {
+            "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+            "display_name": "Workshop left",
+            "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+            "link": {
+              "phase": "LINK_PHASE_UP",
+              "since": "2026-12-30T05:00:00Z"
+            }
+          }
+        ],
+        "next_page_token": "opaque-2"
+      },
+      "binary_hex": "0a470a287072745f30633661346630652d366430662d346630612d396435332d326237633165386139663130120d576f726b73686f70206c6566741801220a08021a0608d09fd2d90612086f70617175652d32"
+    }
+  ],
+  "access": {
+    "printers": [
+      "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+      "prt_5e21b7c4-93ad-4a53-8a0b-6f2f0d1c7e22",
+      "prt_a1d8f3b6-1f7e-4c1d-b0a4-3c9e5d7f8b34"
+    ],
+    "grants": {
+      "reader of all": {
+        "status": [
+          "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+          "prt_5e21b7c4-93ad-4a53-8a0b-6f2f0d1c7e22",
+          "prt_a1d8f3b6-1f7e-4c1d-b0a4-3c9e5d7f8b34"
+        ]
+      },
+      "reader of one": {
+        "status": [
+          "prt_5e21b7c4-93ad-4a53-8a0b-6f2f0d1c7e22"
+        ]
+      },
+      "camera only": {
+        "camera": [
+          "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+          "prt_5e21b7c4-93ad-4a53-8a0b-6f2f0d1c7e22",
+          "prt_a1d8f3b6-1f7e-4c1d-b0a4-3c9e5d7f8b34"
+        ]
+      },
+      "control only": {
+        "control": [
+          "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+          "prt_5e21b7c4-93ad-4a53-8a0b-6f2f0d1c7e22",
+          "prt_a1d8f3b6-1f7e-4c1d-b0a4-3c9e5d7f8b34"
+        ]
+      },
+      "nothing": {}
+    },
+    "lists": [
+      {
+        "caller": "reader of all",
+        "page_size": 0,
+        "pages": [
+          [
+            "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+            "prt_5e21b7c4-93ad-4a53-8a0b-6f2f0d1c7e22",
+            "prt_a1d8f3b6-1f7e-4c1d-b0a4-3c9e5d7f8b34"
+          ]
+        ]
+      },
+      {
+        "caller": "reader of all",
+        "page_size": 2,
+        "pages": [
+          [
+            "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+            "prt_5e21b7c4-93ad-4a53-8a0b-6f2f0d1c7e22"
+          ],
+          [
+            "prt_a1d8f3b6-1f7e-4c1d-b0a4-3c9e5d7f8b34"
+          ]
+        ]
+      },
+      {
+        "caller": "reader of one",
+        "page_size": 1,
+        "pages": [
+          [
+            "prt_5e21b7c4-93ad-4a53-8a0b-6f2f0d1c7e22"
+          ]
+        ]
+      },
+      {
+        "caller": "camera only",
+        "page_size": 0,
+        "pages": [
+          []
+        ]
+      },
+      {
+        "caller": "control only",
+        "page_size": 0,
+        "pages": [
+          []
+        ]
+      },
+      {
+        "caller": "nothing",
+        "page_size": 0,
+        "pages": [
+          []
+        ]
+      }
+    ],
+    "reads": [
+      {
+        "caller": "reader of all",
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "status": 200
+      },
+      {
+        "caller": "reader of one",
+        "printer_id": "prt_5e21b7c4-93ad-4a53-8a0b-6f2f0d1c7e22",
+        "status": 200
+      },
+      {
+        "caller": "reader of one",
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "status": 404
+      },
+      {
+        "caller": "camera only",
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "status": 404
+      },
+      {
+        "caller": "control only",
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "status": 404
+      },
+      {
+        "caller": "nothing",
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "status": 404
+      },
+      {
+        "caller": "reader of all",
+        "printer_id": "prt_unknown",
+        "status": 404
+      }
+    ]
+  },
+  "page_sizes": [
+    {
+      "page_size": 0,
+      "limit": 50
+    },
+    {
+      "page_size": 1,
+      "limit": 1
+    },
+    {
+      "page_size": 200,
+      "limit": 200
+    },
+    {
+      "page_size": 201,
+      "limit": null
+    },
+    {
+      "page_size": -1,
+      "limit": null
+    }
+  ],
+  "fields": {
+    "LinkState": [
+      "phase",
+      "reason",
+      "since"
+    ],
+    "TemperatureReading": [
+      "current_c",
+      "target_c"
+    ],
+    "PrintProgress": [
+      "job_name",
+      "percent",
+      "current_layer",
+      "total_layers",
+      "elapsed_seconds",
+      "remaining_seconds"
+    ],
+    "PrinterSummary": [
+      "printer_id",
+      "display_name",
+      "driver",
+      "link"
+    ],
+    "PrinterStatus": [
+      "printer_id",
+      "display_name",
+      "driver",
+      "link",
+      "freshness",
+      "observed_at",
+      "state",
+      "sub_status",
+      "bed_temp",
+      "nozzle_temp",
+      "chamber_temp",
+      "progress",
+      "exception_codes"
+    ],
+    "ListPrintersRequest": [
+      "page_size",
+      "page_token"
+    ],
+    "ListPrintersResponse": [
+      "printers",
+      "next_page_token"
+    ],
+    "GetPrinterStatusRequest": [
+      "printer_id"
+    ],
+    "PrinterStatusResponse": [
+      "status"
+    ]
+  }
+}
