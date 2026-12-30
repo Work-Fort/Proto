@@ -13,6 +13,14 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
 // an agent's runner reads at boot. Its profile may carry base_url and
 // credential_ref: never put them in a prompt or a chat message. The same goes for
 // handoff_context_ref.
+//
+// When the agent's primary team has org_memory "none", or isn't known to have "full"
+// (team_api.proto, "Organization memory"), Hive leaves organization memory out before it lists or
+// selects documents. The answer is then the same as if the organization had no
+// memory at all: org_memory is empty, reference_counts.org is 0, and
+// memory_tokens, scaffold_dropped and the choice of the other documents don't
+// depend on it. The other levels and their counts stay as they are. An explicit
+// grant to read organization memory changes none of this.
 message ProvisioningResponse {
   ProvisionedAgent agent = 1;
   // Absent for a free agent.
@@ -21,7 +29,7 @@ message ProvisioningResponse {
   repeated ProvisionedBasePrompt base_prompts = 3;
   repeated ProvisionedRoleGroup roles = 4;
   // Memory levels, most recently updated first; runners show them in this
-  // order.
+  // order. org_memory is empty when the agent's primary team has org_memory "none".
   repeated ProvisionedDocument org_memory = 5;
   repeated ProvisionedDocument team_memory = 6;
   repeated ProvisionedDocument project_memory = 7;
@@ -137,6 +145,8 @@ message DocumentSource {
 
 // ProvisionedReferenceCounts counts documents per memory level.
 message ProvisionedReferenceCounts {
+  // Always 0 when the agent's primary team has org_memory "none"; the other
+  // counts are not affected.
   int32 org = 1;
   int32 team = 2;
   int32 project = 3;

@@ -26,6 +26,14 @@ const (
 // an agent's runner reads at boot. Its profile may carry base_url and
 // credential_ref: never put them in a prompt or a chat message. The same goes for
 // handoff_context_ref.
+//
+// When the agent's primary team has org_memory "none", or isn't known to have "full"
+// (team_api.proto, "Organization memory"), Hive leaves organization memory out before it lists or
+// selects documents. The answer is then the same as if the organization had no
+// memory at all: org_memory is empty, reference_counts.org is 0, and
+// memory_tokens, scaffold_dropped and the choice of the other documents don't
+// depend on it. The other levels and their counts stay as they are. An explicit
+// grant to read organization memory changes none of this.
 type ProvisioningResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Agent *ProvisionedAgent      `protobuf:"bytes,1,opt,name=agent,proto3" json:"agent,omitempty"`
@@ -35,7 +43,7 @@ type ProvisioningResponse struct {
 	BasePrompts []*ProvisionedBasePrompt `protobuf:"bytes,3,rep,name=base_prompts,json=basePrompts,proto3" json:"base_prompts,omitempty"`
 	Roles       []*ProvisionedRoleGroup  `protobuf:"bytes,4,rep,name=roles,proto3" json:"roles,omitempty"`
 	// Memory levels, most recently updated first; runners show them in this
-	// order.
+	// order. org_memory is empty when the agent's primary team has org_memory "none".
 	OrgMemory     []*ProvisionedDocument `protobuf:"bytes,5,rep,name=org_memory,json=orgMemory,proto3" json:"org_memory,omitempty"`
 	TeamMemory    []*ProvisionedDocument `protobuf:"bytes,6,rep,name=team_memory,json=teamMemory,proto3" json:"team_memory,omitempty"`
 	ProjectMemory []*ProvisionedDocument `protobuf:"bytes,7,rep,name=project_memory,json=projectMemory,proto3" json:"project_memory,omitempty"`
@@ -834,10 +842,12 @@ func (x *DocumentSource) GetOwnerId() string {
 
 // ProvisionedReferenceCounts counts documents per memory level.
 type ProvisionedReferenceCounts struct {
-	state   protoimpl.MessageState `protogen:"open.v1"`
-	Org     int32                  `protobuf:"varint,1,opt,name=org,proto3" json:"org,omitempty"`
-	Team    int32                  `protobuf:"varint,2,opt,name=team,proto3" json:"team,omitempty"`
-	Project int32                  `protobuf:"varint,3,opt,name=project,proto3" json:"project,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Always 0 when the agent's primary team has org_memory "none"; the other
+	// counts are not affected.
+	Org     int32 `protobuf:"varint,1,opt,name=org,proto3" json:"org,omitempty"`
+	Team    int32 `protobuf:"varint,2,opt,name=team,proto3" json:"team,omitempty"`
+	Project int32 `protobuf:"varint,3,opt,name=project,proto3" json:"project,omitempty"`
 	// The agent's own.
 	Memory        int32 `protobuf:"varint,4,opt,name=memory,proto3" json:"memory,omitempty"`
 	unknownFields protoimpl.UnknownFields

@@ -1,0 +1,1289 @@
+{
+  "version": 1,
+  "description": "Contract vectors for the hardware claims of VMs. See CreateVmRequest.device_classes and VmHardware in proto/workfort/nexus/v1/vm_api.proto, HostDevice in device_api.proto and NodeStatus.supports_vm_device_classes in node_api.proto. `creates` are CreateVmRequest bodies for `path` with the HTTP `status` and the answer. `projections` are workfort.nexus.v1.Vm. `path_fields` are Vm bodies with a path or a physical key in the hardware, which the types don't have. `replays` send `again` with the key of `first` to POST /v1/keyed/vms; `may_conditional_delete` says whether the answer allows the caller to clean the VM up. `capabilities` say which creates a caller sends (`sent`) for `request` to the node `target`, given its answer to GET /v1/node/status (null: unreachable). `host_devices` are CreateHostDeviceRequest bodies with the HostDevice in the answer; `accepted` is false when the type doesn't have a field of the body.",
+  "creates": [
+    {
+      "id": "ordinary-no-classes",
+      "title": "Without the field, the VM has no hardware",
+      "path": "/v1/vms",
+      "body": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32
+      },
+      "status": 201,
+      "answer_type": "workfort.nexus.v1.Vm",
+      "answer": {
+        "id": "vm-1",
+        "node_id": "node-a",
+        "owner": "agent:lead-a",
+        "name": "trainer",
+        "state": "stopped",
+        "image": "registry.example.com/trainer:1",
+        "memory_mib": 32768,
+        "memory_gib": 32,
+        "created_at": "2026-12-30T08:00:00Z"
+      }
+    },
+    {
+      "id": "keyed-no-classes",
+      "title": "Without the field, the VM has no hardware",
+      "path": "/v1/keyed/vms",
+      "body": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "idempotency_key": "run-1"
+      },
+      "status": 201,
+      "answer_type": "workfort.nexus.v1.CreateVmResponse",
+      "answer": {
+        "vm": {
+          "id": "vm-1",
+          "node_id": "node-a",
+          "owner": "agent:lead-a",
+          "name": "trainer",
+          "state": "stopped",
+          "image": "registry.example.com/trainer:1",
+          "memory_mib": 32768,
+          "memory_gib": 32,
+          "created_at": "2026-12-30T08:00:00Z"
+        },
+        "revision": "1"
+      }
+    },
+    {
+      "id": "ordinary-one-class",
+      "title": "One class",
+      "path": "/v1/vms",
+      "body": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "device_classes": [
+          "gpu"
+        ]
+      },
+      "status": 201,
+      "answer_type": "workfort.nexus.v1.Vm",
+      "answer": {
+        "id": "vm-1",
+        "node_id": "node-a",
+        "owner": "agent:lead-a",
+        "name": "trainer",
+        "state": "stopped",
+        "image": "registry.example.com/trainer:1",
+        "memory_mib": 32768,
+        "memory_gib": 32,
+        "created_at": "2026-12-30T08:00:00Z",
+        "hardware": {
+          "device_classes": [
+            "gpu"
+          ]
+        }
+      }
+    },
+    {
+      "id": "keyed-one-class",
+      "title": "One class",
+      "path": "/v1/keyed/vms",
+      "body": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "device_classes": [
+          "gpu"
+        ],
+        "idempotency_key": "run-1"
+      },
+      "status": 201,
+      "answer_type": "workfort.nexus.v1.CreateVmResponse",
+      "answer": {
+        "vm": {
+          "id": "vm-1",
+          "node_id": "node-a",
+          "owner": "agent:lead-a",
+          "name": "trainer",
+          "state": "stopped",
+          "image": "registry.example.com/trainer:1",
+          "memory_mib": 32768,
+          "memory_gib": 32,
+          "created_at": "2026-12-30T08:00:00Z",
+          "hardware": {
+            "device_classes": [
+              "gpu"
+            ]
+          }
+        },
+        "revision": "1"
+      }
+    },
+    {
+      "id": "ordinary-all-classes",
+      "title": "Every class, in the caller's order",
+      "path": "/v1/vms",
+      "body": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "device_classes": [
+          "rdma",
+          "gpu",
+          "npu"
+        ]
+      },
+      "status": 201,
+      "answer_type": "workfort.nexus.v1.Vm",
+      "answer": {
+        "id": "vm-1",
+        "node_id": "node-a",
+        "owner": "agent:lead-a",
+        "name": "trainer",
+        "state": "stopped",
+        "image": "registry.example.com/trainer:1",
+        "memory_mib": 32768,
+        "memory_gib": 32,
+        "created_at": "2026-12-30T08:00:00Z",
+        "hardware": {
+          "device_classes": [
+            "rdma",
+            "gpu",
+            "npu"
+          ]
+        }
+      }
+    },
+    {
+      "id": "keyed-all-classes",
+      "title": "Every class, in the caller's order",
+      "path": "/v1/keyed/vms",
+      "body": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "device_classes": [
+          "rdma",
+          "gpu",
+          "npu"
+        ],
+        "idempotency_key": "run-1"
+      },
+      "status": 201,
+      "answer_type": "workfort.nexus.v1.CreateVmResponse",
+      "answer": {
+        "vm": {
+          "id": "vm-1",
+          "node_id": "node-a",
+          "owner": "agent:lead-a",
+          "name": "trainer",
+          "state": "stopped",
+          "image": "registry.example.com/trainer:1",
+          "memory_mib": 32768,
+          "memory_gib": 32,
+          "created_at": "2026-12-30T08:00:00Z",
+          "hardware": {
+            "device_classes": [
+              "rdma",
+              "gpu",
+              "npu"
+            ]
+          }
+        },
+        "revision": "1"
+      }
+    },
+    {
+      "id": "ordinary-duplicates",
+      "title": "Duplicates go; the first of each stays in its place",
+      "path": "/v1/vms",
+      "body": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "device_classes": [
+          "rdma",
+          "gpu",
+          "rdma",
+          "npu",
+          "gpu"
+        ]
+      },
+      "status": 201,
+      "answer_type": "workfort.nexus.v1.Vm",
+      "answer": {
+        "id": "vm-1",
+        "node_id": "node-a",
+        "owner": "agent:lead-a",
+        "name": "trainer",
+        "state": "stopped",
+        "image": "registry.example.com/trainer:1",
+        "memory_mib": 32768,
+        "memory_gib": 32,
+        "created_at": "2026-12-30T08:00:00Z",
+        "hardware": {
+          "device_classes": [
+            "rdma",
+            "gpu",
+            "npu"
+          ]
+        }
+      }
+    },
+    {
+      "id": "keyed-duplicates",
+      "title": "Duplicates go; the first of each stays in its place",
+      "path": "/v1/keyed/vms",
+      "body": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "device_classes": [
+          "rdma",
+          "gpu",
+          "rdma",
+          "npu",
+          "gpu"
+        ],
+        "idempotency_key": "run-1"
+      },
+      "status": 201,
+      "answer_type": "workfort.nexus.v1.CreateVmResponse",
+      "answer": {
+        "vm": {
+          "id": "vm-1",
+          "node_id": "node-a",
+          "owner": "agent:lead-a",
+          "name": "trainer",
+          "state": "stopped",
+          "image": "registry.example.com/trainer:1",
+          "memory_mib": 32768,
+          "memory_gib": 32,
+          "created_at": "2026-12-30T08:00:00Z",
+          "hardware": {
+            "device_classes": [
+              "rdma",
+              "gpu",
+              "npu"
+            ]
+          }
+        },
+        "revision": "1"
+      }
+    },
+    {
+      "id": "ordinary-unknown-class",
+      "title": "An unknown class is refused",
+      "path": "/v1/vms",
+      "body": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "device_classes": [
+          "gpu",
+          "tpu"
+        ]
+      },
+      "status": 400
+    },
+    {
+      "id": "keyed-unknown-class",
+      "title": "An unknown class is refused",
+      "path": "/v1/keyed/vms",
+      "body": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "device_classes": [
+          "gpu",
+          "tpu"
+        ],
+        "idempotency_key": "run-1"
+      },
+      "status": 400
+    },
+    {
+      "id": "ordinary-device-class",
+      "title": "\"device\" is for attached devices and policy, never a claim",
+      "path": "/v1/vms",
+      "body": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "device_classes": [
+          "device"
+        ]
+      },
+      "status": 400
+    },
+    {
+      "id": "keyed-device-class",
+      "title": "\"device\" is for attached devices and policy, never a claim",
+      "path": "/v1/keyed/vms",
+      "body": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "device_classes": [
+          "device"
+        ],
+        "idempotency_key": "run-1"
+      },
+      "status": 400
+    },
+    {
+      "id": "ordinary-wrong-case",
+      "title": "Classes are lowercase",
+      "path": "/v1/vms",
+      "body": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "device_classes": [
+          "GPU"
+        ]
+      },
+      "status": 400
+    },
+    {
+      "id": "keyed-wrong-case",
+      "title": "Classes are lowercase",
+      "path": "/v1/keyed/vms",
+      "body": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "device_classes": [
+          "GPU"
+        ],
+        "idempotency_key": "run-1"
+      },
+      "status": 400
+    },
+    {
+      "id": "ordinary-empty-class",
+      "title": "An empty class is refused",
+      "path": "/v1/vms",
+      "body": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "device_classes": [
+          ""
+        ]
+      },
+      "status": 400
+    },
+    {
+      "id": "keyed-empty-class",
+      "title": "An empty class is refused",
+      "path": "/v1/keyed/vms",
+      "body": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "device_classes": [
+          ""
+        ],
+        "idempotency_key": "run-1"
+      },
+      "status": 400
+    }
+  ],
+  "projections": [
+    {
+      "id": "stopped",
+      "title": "Declarations and attached devices stay while the VM is stopped",
+      "body": {
+        "id": "vm-1",
+        "node_id": "node-a",
+        "owner": "agent:lead-a",
+        "name": "trainer",
+        "state": "stopped",
+        "image": "registry.example.com/trainer:1",
+        "memory_mib": 32768,
+        "memory_gib": 32,
+        "created_at": "2026-12-30T08:00:00Z",
+        "hardware": {
+          "device_classes": [
+            "gpu",
+            "rdma"
+          ],
+          "devices": [
+            {
+              "id": "dev-1",
+              "name": "cam0",
+              "class": "device"
+            },
+            {
+              "id": "dev-2",
+              "name": "gpu0",
+              "class": "gpu",
+              "shared": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "stopped-declared-only",
+      "title": "Declared, nothing attached",
+      "body": {
+        "id": "vm-1",
+        "node_id": "node-a",
+        "owner": "agent:lead-a",
+        "name": "trainer",
+        "state": "stopped",
+        "image": "registry.example.com/trainer:1",
+        "memory_mib": 32768,
+        "memory_gib": 32,
+        "created_at": "2026-12-30T08:00:00Z",
+        "hardware": {
+          "device_classes": [
+            "npu"
+          ]
+        }
+      }
+    },
+    {
+      "id": "running",
+      "title": "Declarations, what they resolved to, and attached devices",
+      "body": {
+        "id": "vm-1",
+        "node_id": "node-a",
+        "owner": "agent:lead-a",
+        "name": "trainer",
+        "state": "running",
+        "image": "registry.example.com/trainer:1",
+        "memory_mib": 32768,
+        "memory_gib": 32,
+        "created_at": "2026-12-30T08:00:00Z",
+        "started_at": "2026-12-30T08:01:00Z",
+        "hardware": {
+          "device_classes": [
+            "gpu",
+            "rdma"
+          ],
+          "resolved": [
+            {
+              "class": "gpu",
+              "shared": true
+            },
+            {
+              "class": "gpu",
+              "shared": true
+            },
+            {
+              "class": "rdma"
+            }
+          ],
+          "devices": [
+            {
+              "id": "dev-1",
+              "name": "cam0",
+              "class": "device"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "running-attached-only",
+      "title": "Attached devices without a declaration; nothing to resolve",
+      "body": {
+        "id": "vm-1",
+        "node_id": "node-a",
+        "owner": "agent:lead-a",
+        "name": "trainer",
+        "state": "running",
+        "image": "registry.example.com/trainer:1",
+        "memory_mib": 32768,
+        "memory_gib": 32,
+        "created_at": "2026-12-30T08:00:00Z",
+        "started_at": "2026-12-30T08:01:00Z",
+        "hardware": {
+          "devices": [
+            {
+              "id": "dev-1",
+              "name": "cam0",
+              "class": "device"
+            },
+            {
+              "id": "dev-2",
+              "name": "gpu0",
+              "class": "gpu",
+              "shared": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "stopped-attached-only",
+      "title": "The same VM while stopped",
+      "body": {
+        "id": "vm-1",
+        "node_id": "node-a",
+        "owner": "agent:lead-a",
+        "name": "trainer",
+        "state": "stopped",
+        "image": "registry.example.com/trainer:1",
+        "memory_mib": 32768,
+        "memory_gib": 32,
+        "created_at": "2026-12-30T08:00:00Z",
+        "hardware": {
+          "devices": [
+            {
+              "id": "dev-1",
+              "name": "cam0",
+              "class": "device"
+            },
+            {
+              "id": "dev-2",
+              "name": "gpu0",
+              "class": "gpu",
+              "shared": true
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "stopped-empty",
+      "title": "No hardware: the field is absent",
+      "body": {
+        "id": "vm-1",
+        "node_id": "node-a",
+        "owner": "agent:lead-a",
+        "name": "trainer",
+        "state": "stopped",
+        "image": "registry.example.com/trainer:1",
+        "memory_mib": 32768,
+        "memory_gib": 32,
+        "created_at": "2026-12-30T08:00:00Z"
+      }
+    },
+    {
+      "id": "running-empty",
+      "title": "No hardware while running: the field is absent",
+      "body": {
+        "id": "vm-1",
+        "node_id": "node-a",
+        "owner": "agent:lead-a",
+        "name": "trainer",
+        "state": "running",
+        "image": "registry.example.com/trainer:1",
+        "memory_mib": 32768,
+        "memory_gib": 32,
+        "created_at": "2026-12-30T08:00:00Z",
+        "started_at": "2026-12-30T08:01:00Z"
+      }
+    }
+  ],
+  "path_fields": [
+    {
+      "id": "resolved-host-path",
+      "body": {
+        "id": "vm-1",
+        "node_id": "node-a",
+        "owner": "agent:lead-a",
+        "name": "trainer",
+        "state": "running",
+        "image": "registry.example.com/trainer:1",
+        "memory_mib": 32768,
+        "memory_gib": 32,
+        "created_at": "2026-12-30T08:00:00Z",
+        "started_at": "2026-12-30T08:01:00Z",
+        "hardware": {
+          "device_classes": [
+            "gpu"
+          ],
+          "resolved": [
+            {
+              "class": "gpu",
+              "host_path": "/dev/example0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "resolved-container-path",
+      "body": {
+        "id": "vm-1",
+        "node_id": "node-a",
+        "owner": "agent:lead-a",
+        "name": "trainer",
+        "state": "running",
+        "image": "registry.example.com/trainer:1",
+        "memory_mib": 32768,
+        "memory_gib": 32,
+        "created_at": "2026-12-30T08:00:00Z",
+        "started_at": "2026-12-30T08:01:00Z",
+        "hardware": {
+          "device_classes": [
+            "gpu"
+          ],
+          "resolved": [
+            {
+              "class": "gpu",
+              "container_path": "/dev/example0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "resolved-physical-key",
+      "body": {
+        "id": "vm-1",
+        "node_id": "node-a",
+        "owner": "agent:lead-a",
+        "name": "trainer",
+        "state": "running",
+        "image": "registry.example.com/trainer:1",
+        "memory_mib": 32768,
+        "memory_gib": 32,
+        "created_at": "2026-12-30T08:00:00Z",
+        "started_at": "2026-12-30T08:01:00Z",
+        "hardware": {
+          "device_classes": [
+            "gpu"
+          ],
+          "resolved": [
+            {
+              "class": "gpu",
+              "physical_key": "char:1:2"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "resolved-pci-addr",
+      "body": {
+        "id": "vm-1",
+        "node_id": "node-a",
+        "owner": "agent:lead-a",
+        "name": "trainer",
+        "state": "running",
+        "image": "registry.example.com/trainer:1",
+        "memory_mib": 32768,
+        "memory_gib": 32,
+        "created_at": "2026-12-30T08:00:00Z",
+        "started_at": "2026-12-30T08:01:00Z",
+        "hardware": {
+          "device_classes": [
+            "gpu"
+          ],
+          "resolved": [
+            {
+              "class": "gpu",
+              "pci_addr": "0000:00:00.0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "devices-host-path",
+      "body": {
+        "id": "vm-1",
+        "node_id": "node-a",
+        "owner": "agent:lead-a",
+        "name": "trainer",
+        "state": "running",
+        "image": "registry.example.com/trainer:1",
+        "memory_mib": 32768,
+        "memory_gib": 32,
+        "created_at": "2026-12-30T08:00:00Z",
+        "started_at": "2026-12-30T08:01:00Z",
+        "hardware": {
+          "device_classes": [
+            "gpu"
+          ],
+          "devices": [
+            {
+              "class": "gpu",
+              "host_path": "/dev/example0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "devices-container-path",
+      "body": {
+        "id": "vm-1",
+        "node_id": "node-a",
+        "owner": "agent:lead-a",
+        "name": "trainer",
+        "state": "running",
+        "image": "registry.example.com/trainer:1",
+        "memory_mib": 32768,
+        "memory_gib": 32,
+        "created_at": "2026-12-30T08:00:00Z",
+        "started_at": "2026-12-30T08:01:00Z",
+        "hardware": {
+          "device_classes": [
+            "gpu"
+          ],
+          "devices": [
+            {
+              "class": "gpu",
+              "container_path": "/dev/example0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "devices-physical-key",
+      "body": {
+        "id": "vm-1",
+        "node_id": "node-a",
+        "owner": "agent:lead-a",
+        "name": "trainer",
+        "state": "running",
+        "image": "registry.example.com/trainer:1",
+        "memory_mib": 32768,
+        "memory_gib": 32,
+        "created_at": "2026-12-30T08:00:00Z",
+        "started_at": "2026-12-30T08:01:00Z",
+        "hardware": {
+          "device_classes": [
+            "gpu"
+          ],
+          "devices": [
+            {
+              "class": "gpu",
+              "physical_key": "char:1:2"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "devices-pci-addr",
+      "body": {
+        "id": "vm-1",
+        "node_id": "node-a",
+        "owner": "agent:lead-a",
+        "name": "trainer",
+        "state": "running",
+        "image": "registry.example.com/trainer:1",
+        "memory_mib": 32768,
+        "memory_gib": 32,
+        "created_at": "2026-12-30T08:00:00Z",
+        "started_at": "2026-12-30T08:01:00Z",
+        "hardware": {
+          "device_classes": [
+            "gpu"
+          ],
+          "devices": [
+            {
+              "class": "gpu",
+              "pci_addr": "0000:00:00.0"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "hardware-host-path",
+      "body": {
+        "id": "vm-1",
+        "node_id": "node-a",
+        "owner": "agent:lead-a",
+        "name": "trainer",
+        "state": "running",
+        "image": "registry.example.com/trainer:1",
+        "memory_mib": 32768,
+        "memory_gib": 32,
+        "created_at": "2026-12-30T08:00:00Z",
+        "started_at": "2026-12-30T08:01:00Z",
+        "hardware": {
+          "device_classes": [
+            "gpu"
+          ],
+          "host_path": "/dev/example0"
+        }
+      }
+    }
+  ],
+  "replays": [
+    {
+      "id": "same",
+      "title": "The same request returns the first VM",
+      "first": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "device_classes": [
+          "gpu",
+          "rdma"
+        ],
+        "idempotency_key": "run-1"
+      },
+      "again": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "device_classes": [
+          "gpu",
+          "rdma"
+        ],
+        "idempotency_key": "run-1"
+      },
+      "status": 201,
+      "may_conditional_delete": true,
+      "answer_type": "workfort.nexus.v1.CreateVmResponse",
+      "answer": {
+        "vm": {
+          "id": "vm-1",
+          "node_id": "node-a",
+          "owner": "agent:lead-a",
+          "name": "trainer",
+          "state": "stopped",
+          "image": "registry.example.com/trainer:1",
+          "memory_mib": 32768,
+          "memory_gib": 32,
+          "created_at": "2026-12-30T08:00:00Z",
+          "hardware": {
+            "device_classes": [
+              "gpu",
+              "rdma"
+            ]
+          }
+        },
+        "revision": "1"
+      }
+    },
+    {
+      "id": "same-normalized",
+      "title": "Only a duplicate differs: the same request once normalized",
+      "first": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "device_classes": [
+          "gpu",
+          "rdma"
+        ],
+        "idempotency_key": "run-1"
+      },
+      "again": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "device_classes": [
+          "gpu",
+          "rdma",
+          "gpu"
+        ],
+        "idempotency_key": "run-1"
+      },
+      "status": 201,
+      "may_conditional_delete": true,
+      "answer_type": "workfort.nexus.v1.CreateVmResponse",
+      "answer": {
+        "vm": {
+          "id": "vm-1",
+          "node_id": "node-a",
+          "owner": "agent:lead-a",
+          "name": "trainer",
+          "state": "stopped",
+          "image": "registry.example.com/trainer:1",
+          "memory_mib": 32768,
+          "memory_gib": 32,
+          "created_at": "2026-12-30T08:00:00Z",
+          "hardware": {
+            "device_classes": [
+              "gpu",
+              "rdma"
+            ]
+          }
+        },
+        "revision": "1"
+      }
+    },
+    {
+      "id": "other-class",
+      "title": "Another class",
+      "first": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "device_classes": [
+          "gpu"
+        ],
+        "idempotency_key": "run-1"
+      },
+      "again": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "device_classes": [
+          "npu"
+        ],
+        "idempotency_key": "run-1"
+      },
+      "status": 409,
+      "may_conditional_delete": false,
+      "answer_type": "workfort.common.v1.ProvisioningError",
+      "answer": {
+        "code": "PROVISIONING_ERROR_CODE_IDEMPOTENCY_CONFLICT",
+        "message": "the key was used for a different request"
+      }
+    },
+    {
+      "id": "more-classes",
+      "title": "One class more",
+      "first": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "device_classes": [
+          "gpu"
+        ],
+        "idempotency_key": "run-1"
+      },
+      "again": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "device_classes": [
+          "gpu",
+          "rdma"
+        ],
+        "idempotency_key": "run-1"
+      },
+      "status": 409,
+      "may_conditional_delete": false,
+      "answer_type": "workfort.common.v1.ProvisioningError",
+      "answer": {
+        "code": "PROVISIONING_ERROR_CODE_IDEMPOTENCY_CONFLICT",
+        "message": "the key was used for a different request"
+      }
+    },
+    {
+      "id": "other-order",
+      "title": "Order is part of the request",
+      "first": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "device_classes": [
+          "gpu",
+          "rdma"
+        ],
+        "idempotency_key": "run-1"
+      },
+      "again": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "device_classes": [
+          "rdma",
+          "gpu"
+        ],
+        "idempotency_key": "run-1"
+      },
+      "status": 409,
+      "may_conditional_delete": false,
+      "answer_type": "workfort.common.v1.ProvisioningError",
+      "answer": {
+        "code": "PROVISIONING_ERROR_CODE_IDEMPOTENCY_CONFLICT",
+        "message": "the key was used for a different request"
+      }
+    },
+    {
+      "id": "claims-dropped",
+      "title": "A replay without the claims",
+      "first": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "device_classes": [
+          "gpu"
+        ],
+        "idempotency_key": "run-1"
+      },
+      "again": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "idempotency_key": "run-1"
+      },
+      "status": 409,
+      "may_conditional_delete": false,
+      "answer_type": "workfort.common.v1.ProvisioningError",
+      "answer": {
+        "code": "PROVISIONING_ERROR_CODE_IDEMPOTENCY_CONFLICT",
+        "message": "the key was used for a different request"
+      }
+    },
+    {
+      "id": "claims-added",
+      "title": "A replay that adds claims",
+      "first": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "idempotency_key": "run-1"
+      },
+      "again": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "device_classes": [
+          "gpu"
+        ],
+        "idempotency_key": "run-1"
+      },
+      "status": 409,
+      "may_conditional_delete": false,
+      "answer_type": "workfort.common.v1.ProvisioningError",
+      "answer": {
+        "code": "PROVISIONING_ERROR_CODE_IDEMPOTENCY_CONFLICT",
+        "message": "the key was used for a different request"
+      }
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "supported",
+      "title": "The target says true",
+      "target": "node-a",
+      "node_status": {
+        "name": "node-a",
+        "supports_vm_device_classes": true
+      },
+      "request": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "device_classes": [
+          "gpu"
+        ]
+      },
+      "sent": [
+        {
+          "name": "trainer",
+          "image": "registry.example.com/trainer:1",
+          "memory_gib": 32,
+          "device_classes": [
+            "gpu"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "absent",
+      "title": "An older Nexus doesn't send the field",
+      "target": "node-a",
+      "node_status": {
+        "name": "node-a"
+      },
+      "request": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "device_classes": [
+          "gpu"
+        ]
+      },
+      "sent": []
+    },
+    {
+      "id": "false",
+      "title": "An explicit false is the same",
+      "target": "node-a",
+      "node_status": {
+        "name": "node-a",
+        "supports_vm_device_classes": false
+      },
+      "request": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "device_classes": [
+          "gpu"
+        ]
+      },
+      "sent": []
+    },
+    {
+      "id": "unreachable",
+      "title": "No answer from the target (null)",
+      "target": "node-a",
+      "node_status": null,
+      "request": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "device_classes": [
+          "gpu"
+        ]
+      },
+      "sent": []
+    },
+    {
+      "id": "wrong-target",
+      "title": "Another node says true",
+      "target": "node-a",
+      "node_status": {
+        "name": "node-b",
+        "supports_vm_device_classes": true
+      },
+      "request": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "device_classes": [
+          "gpu"
+        ]
+      },
+      "sent": []
+    },
+    {
+      "id": "unnamed",
+      "title": "An answer that doesn't say which node it is",
+      "target": "node-a",
+      "node_status": {
+        "supports_vm_device_classes": true
+      },
+      "request": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32,
+        "device_classes": [
+          "gpu"
+        ]
+      },
+      "sent": []
+    },
+    {
+      "id": "no-claims-older-node",
+      "title": "A create without claims never needs the capability",
+      "target": "node-a",
+      "node_status": {
+        "name": "node-a"
+      },
+      "request": {
+        "name": "trainer",
+        "image": "registry.example.com/trainer:1",
+        "memory_gib": 32
+      },
+      "sent": [
+        {
+          "name": "trainer",
+          "image": "registry.example.com/trainer:1",
+          "memory_gib": 32
+        }
+      ]
+    }
+  ],
+  "host_devices": [
+    {
+      "id": "default",
+      "title": "Absent shared is false: one VM",
+      "body": {
+        "name": "gpu0",
+        "host_path": "/dev/example0",
+        "container_path": "/dev/example0",
+        "permissions": "rw"
+      },
+      "shared": false,
+      "accepted": true,
+      "answer": {
+        "id": "dev-2",
+        "name": "gpu0",
+        "host_path": "/dev/example0",
+        "container_path": "/dev/example0",
+        "permissions": "rw",
+        "created_at": "2026-12-30T08:00:00Z",
+        "class": "gpu"
+      }
+    },
+    {
+      "id": "explicit-false",
+      "title": "The default, written out",
+      "body": {
+        "name": "gpu0",
+        "host_path": "/dev/example0",
+        "container_path": "/dev/example0",
+        "permissions": "rw",
+        "shared": false
+      },
+      "shared": false,
+      "accepted": true,
+      "answer": {
+        "id": "dev-2",
+        "name": "gpu0",
+        "host_path": "/dev/example0",
+        "container_path": "/dev/example0",
+        "permissions": "rw",
+        "created_at": "2026-12-30T08:00:00Z",
+        "class": "gpu"
+      }
+    },
+    {
+      "id": "shared",
+      "title": "Several VMs; vm_id is the first of them",
+      "body": {
+        "name": "gpu0",
+        "host_path": "/dev/example0",
+        "container_path": "/dev/example0",
+        "permissions": "rw",
+        "shared": true
+      },
+      "shared": true,
+      "accepted": true,
+      "answer": {
+        "id": "dev-2",
+        "name": "gpu0",
+        "host_path": "/dev/example0",
+        "container_path": "/dev/example0",
+        "permissions": "rw",
+        "created_at": "2026-12-30T08:00:00Z",
+        "class": "gpu",
+        "shared": true,
+        "vm_id": "vm-1"
+      }
+    },
+    {
+      "id": "other-hardware",
+      "title": "Hardware of no other class is \"device\"",
+      "body": {
+        "name": "gpu0",
+        "host_path": "/dev/example0",
+        "container_path": "/dev/example0",
+        "permissions": "rw"
+      },
+      "shared": false,
+      "accepted": true,
+      "answer": {
+        "id": "dev-2",
+        "name": "gpu0",
+        "host_path": "/dev/example0",
+        "container_path": "/dev/example0",
+        "permissions": "rw",
+        "created_at": "2026-12-30T08:00:00Z",
+        "class": "device"
+      }
+    },
+    {
+      "id": "class-in-request",
+      "title": "The request has no class",
+      "body": {
+        "name": "gpu0",
+        "host_path": "/dev/example0",
+        "container_path": "/dev/example0",
+        "permissions": "rw",
+        "class": "gpu"
+      },
+      "shared": false,
+      "accepted": false
+    }
+  ]
+}

@@ -875,7 +875,10 @@ export type AgentLoadedDocuments = Message<"workfort.hive.v1.AgentLoadedDocument
   documents: LoadedDocument[];
 
   /**
-   * Number of versions left out because the caller may not read them.
+   * Number of versions left out because the caller may not read them. Versions of
+   * organization memory, and those whose kind is no longer known, are left out
+   * without being counted when the caller may not read organization memory: see
+   * "Organization memory" in team_api.proto.
    *
    * @generated from field: int32 hidden = 5 [json_name = "Hidden"];
    */

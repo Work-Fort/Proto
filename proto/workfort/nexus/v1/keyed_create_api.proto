@@ -24,6 +24,11 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1
 //
 // The content of CreateVmRequest.secret_files is not part of the stored request,
 // so a replay with other content is not a conflict and returns the first VM.
+//
+// CreateVmRequest.device_classes is part of it, as normalized: a replay with other
+// classes, or without them, is an IDEMPOTENCY_CONFLICT. The VM of the first call
+// is still valid, so a caller MUST NOT answer that conflict with a
+// conditional-delete.
 
 // CreateDriveResponse is the answer of POST /v1/keyed/drives.
 message CreateDriveResponse {

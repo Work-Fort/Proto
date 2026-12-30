@@ -33,10 +33,16 @@ type HostDevice struct {
 	Permissions string `protobuf:"bytes,5,opt,name=permissions,proto3" json:"permissions,omitempty"`
 	// Numeric group in the VM.
 	Gid uint32 `protobuf:"varint,6,opt,name=gid,proto3" json:"gid,omitempty"`
-	// Empty when it is not attached.
+	// The first VM it is attached to; empty when it is not attached. A shared
+	// mapping can be attached to more VMs, so this is not a full list.
 	VmId string `protobuf:"bytes,7,opt,name=vm_id,json=vmId,proto3" json:"vm_id,omitempty"`
 	// RFC 3339.
-	CreatedAt     string `protobuf:"bytes,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	CreatedAt string `protobuf:"bytes,8,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	// "gpu", "npu", "rdma", or "device" for other hardware. Nexus derives it from
+	// the real hardware; a caller can't set it.
+	Class string `protobuf:"bytes,9,opt,name=class,proto3" json:"class,omitempty"`
+	// Several VMs may use it at the same time.
+	Shared        bool `protobuf:"varint,10,opt,name=shared,proto3" json:"shared,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -127,6 +133,20 @@ func (x *HostDevice) GetCreatedAt() string {
 	return ""
 }
 
+func (x *HostDevice) GetClass() string {
+	if x != nil {
+		return x.Class
+	}
+	return ""
+}
+
+func (x *HostDevice) GetShared() bool {
+	if x != nil {
+		return x.Shared
+	}
+	return false
+}
+
 // ListHostDevicesResponse is the wrapper that GET /v1/devices moves to.
 type ListHostDevicesResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -173,7 +193,7 @@ func (x *ListHostDevicesResponse) GetDevices() []*HostDevice {
 }
 
 // CreateHostDeviceRequest is the body of POST /v1/devices. See HostDevice for
-// the fields.
+// the fields. It has no class: Nexus derives that from the hardware.
 type CreateHostDeviceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Not empty.
@@ -183,8 +203,10 @@ type CreateHostDeviceRequest struct {
 	// Required key. For a CDI device it may be empty, which means host_path.
 	ContainerPath *string `protobuf:"bytes,3,opt,name=container_path,json=containerPath,proto3,oneof" json:"container_path,omitempty"`
 	// Required key. For a CDI device it may be empty, which means "rwm".
-	Permissions   *string `protobuf:"bytes,4,opt,name=permissions,proto3,oneof" json:"permissions,omitempty"`
-	Gid           uint32  `protobuf:"varint,5,opt,name=gid,proto3" json:"gid,omitempty"`
+	Permissions *string `protobuf:"bytes,4,opt,name=permissions,proto3,oneof" json:"permissions,omitempty"`
+	Gid         uint32  `protobuf:"varint,5,opt,name=gid,proto3" json:"gid,omitempty"`
+	// Let several VMs use the device at the same time. Default false: one VM.
+	Shared        bool `protobuf:"varint,6,opt,name=shared,proto3" json:"shared,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -254,6 +276,13 @@ func (x *CreateHostDeviceRequest) GetGid() uint32 {
 	return 0
 }
 
+func (x *CreateHostDeviceRequest) GetShared() bool {
+	if x != nil {
+		return x.Shared
+	}
+	return false
+}
+
 // AttachHostDeviceRequest is the body of POST /v1/devices/{id}/attach.
 type AttachHostDeviceRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -304,7 +333,7 @@ var File_workfort_nexus_v1_device_api_proto protoreflect.FileDescriptor
 
 const file_workfort_nexus_v1_device_api_proto_rawDesc = "" +
 	"\n" +
-	"\"workfort/nexus/v1/device_api.proto\x12\x11workfort.nexus.v1\"\xdc\x01\n" +
+	"\"workfort/nexus/v1/device_api.proto\x12\x11workfort.nexus.v1\"\x8a\x02\n" +
 	"\n" +
 	"HostDevice\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
@@ -315,15 +344,19 @@ const file_workfort_nexus_v1_device_api_proto_rawDesc = "" +
 	"\x03gid\x18\x06 \x01(\rR\x03gid\x12\x13\n" +
 	"\x05vm_id\x18\a \x01(\tR\x04vmId\x12\x1d\n" +
 	"\n" +
-	"created_at\x18\b \x01(\tR\tcreatedAt\"R\n" +
+	"created_at\x18\b \x01(\tR\tcreatedAt\x12\x14\n" +
+	"\x05class\x18\t \x01(\tR\x05class\x12\x16\n" +
+	"\x06shared\x18\n" +
+	" \x01(\bR\x06shared\"R\n" +
 	"\x17ListHostDevicesResponse\x127\n" +
-	"\adevices\x18\x01 \x03(\v2\x1d.workfort.nexus.v1.HostDeviceR\adevices\"\xd2\x01\n" +
+	"\adevices\x18\x01 \x03(\v2\x1d.workfort.nexus.v1.HostDeviceR\adevices\"\xea\x01\n" +
 	"\x17CreateHostDeviceRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1b\n" +
 	"\thost_path\x18\x02 \x01(\tR\bhostPath\x12*\n" +
 	"\x0econtainer_path\x18\x03 \x01(\tH\x00R\rcontainerPath\x88\x01\x01\x12%\n" +
 	"\vpermissions\x18\x04 \x01(\tH\x01R\vpermissions\x88\x01\x01\x12\x10\n" +
-	"\x03gid\x18\x05 \x01(\rR\x03gidB\x11\n" +
+	"\x03gid\x18\x05 \x01(\rR\x03gid\x12\x16\n" +
+	"\x06shared\x18\x06 \x01(\bR\x06sharedB\x11\n" +
 	"\x0f_container_pathB\x0e\n" +
 	"\f_permissions\".\n" +
 	"\x17AttachHostDeviceRequest\x12\x13\n" +

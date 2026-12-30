@@ -491,6 +491,10 @@ func (x *PlannedAgentReadiness) GetBlockedReasons() []*v1.BlockedReason {
 // person becomes the first member, so there is never a team without anybody.
 // There is no context: the replay key is (person, operation, idempotency_key).
 // The team belongs to no run, and stays when a run is cancelled.
+//
+// team.org_memory follows "Organization memory" in team_api.proto. The answer to a
+// repeated call may be older than the team: read it with GET /v1/teams/{id} before
+// relying on "none".
 type ProvisionTeamRequest struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	IdempotencyKey string                 `protobuf:"bytes,1,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`

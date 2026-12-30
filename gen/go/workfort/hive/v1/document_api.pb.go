@@ -1456,7 +1456,10 @@ type AgentLoadedDocuments struct {
 	RecordedAt *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=recorded_at,json=RecordedAt,proto3" json:"recorded_at,omitempty"`
 	// Those that the caller may read.
 	Documents []*LoadedDocument `protobuf:"bytes,4,rep,name=documents,json=Documents,proto3" json:"documents,omitempty"`
-	// Number of versions left out because the caller may not read them.
+	// Number of versions left out because the caller may not read them. Versions of
+	// organization memory, and those whose kind is no longer known, are left out
+	// without being counted when the caller may not read organization memory: see
+	// "Organization memory" in team_api.proto.
 	Hidden        int32 `protobuf:"varint,5,opt,name=hidden,json=Hidden,proto3" json:"hidden,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
