@@ -1,0 +1,846 @@
+{
+  "version": 1,
+  "description": "Contract vectors for exec tokens. See \"Exec tokens\" in proto/workfort/nexus/v1/vm_api.proto and \"Exec token\" in keyed_create_api.proto. The tokens are examples, not real ones. `creates` are CreateVmRequest bodies for `path`, from a caller that may mint, with the HTTP `status` and the `answer`: a CreateVmResponse on /v1/keyed/vms, a bare Vm on /v1/vms. `written` is the body when it is written again, if that differs. `replays` send `again` with the key of `first` to POST /v1/keyed/vms after `first` made the VM; 409 is an IDEMPOTENCY_CONFLICT. `mints` are CreateExecTokenRequest bodies for a VM that may run for another `vm_remaining_sec` (null: no limit), on a Nexus whose default is `default_ttl_sec`; `lifetime_sec` is how long the token lasts. `routes` are the calls that manage tokens; without a type there is no JSON body. `authority` says what the creator of the VM may do with these rights on it. `scope` says which calls a token for the VM vm-1 allows. `sequences` are steps on one VM, in order, and the tokens that are `active` after them. `absent_fields` are bodies with a field that the type doesn't have.",
+  "default_ttl_sec": 900,
+  "creates": [
+    {
+      "id": "keyed-without-token",
+      "title": "Not asked for: no token",
+      "path": "/v1/keyed/vms",
+      "body": {
+        "name": "tool",
+        "image": "registry.example.com/tool:1",
+        "max_duration_sec": 3600,
+        "idempotency_key": "run-1"
+      },
+      "status": 201,
+      "answer": {
+        "vm": {
+          "id": "vm-1",
+          "node_id": "node-a",
+          "owner": "agent:lead-a",
+          "name": "tool",
+          "state": "stopped",
+          "image": "registry.example.com/tool:1",
+          "max_duration_sec": 3600,
+          "created_at": "2026-12-30T08:00:00Z"
+        },
+        "revision": "1"
+      }
+    },
+    {
+      "id": "keyed-token",
+      "title": "The token lasts as long as the VM may",
+      "path": "/v1/keyed/vms",
+      "body": {
+        "name": "tool",
+        "image": "registry.example.com/tool:1",
+        "max_duration_sec": 3600,
+        "idempotency_key": "run-1",
+        "exec_token": true
+      },
+      "status": 201,
+      "answer": {
+        "vm": {
+          "id": "vm-1",
+          "node_id": "node-a",
+          "owner": "agent:lead-a",
+          "name": "tool",
+          "state": "stopped",
+          "image": "registry.example.com/tool:1",
+          "max_duration_sec": 3600,
+          "created_at": "2026-12-30T08:00:00Z"
+        },
+        "revision": "1",
+        "exec_token": {
+          "id": "token-1",
+          "vm_id": "vm-1",
+          "token": "example-token-1",
+          "expires_at": "2026-12-30T09:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "keyed-token-ttl",
+      "title": "A shorter token",
+      "path": "/v1/keyed/vms",
+      "body": {
+        "name": "tool",
+        "image": "registry.example.com/tool:1",
+        "max_duration_sec": 3600,
+        "idempotency_key": "run-1",
+        "exec_token": true,
+        "exec_token_ttl_sec": 600
+      },
+      "status": 201,
+      "answer": {
+        "vm": {
+          "id": "vm-1",
+          "node_id": "node-a",
+          "owner": "agent:lead-a",
+          "name": "tool",
+          "state": "stopped",
+          "image": "registry.example.com/tool:1",
+          "max_duration_sec": 3600,
+          "created_at": "2026-12-30T08:00:00Z"
+        },
+        "revision": "1",
+        "exec_token": {
+          "id": "token-1",
+          "vm_id": "vm-1",
+          "token": "example-token-1",
+          "expires_at": "2026-12-30T08:10:00Z"
+        }
+      }
+    },
+    {
+      "id": "keyed-token-ttl-zero",
+      "title": "A 0 that is present is refused, not the default",
+      "path": "/v1/keyed/vms",
+      "body": {
+        "name": "tool",
+        "image": "registry.example.com/tool:1",
+        "max_duration_sec": 3600,
+        "idempotency_key": "run-1",
+        "exec_token": true,
+        "exec_token_ttl_sec": 0
+      },
+      "status": 400
+    },
+    {
+      "id": "keyed-token-ttl-negative",
+      "title": "Negative",
+      "path": "/v1/keyed/vms",
+      "body": {
+        "name": "tool",
+        "image": "registry.example.com/tool:1",
+        "max_duration_sec": 3600,
+        "idempotency_key": "run-1",
+        "exec_token": true,
+        "exec_token_ttl_sec": -1
+      },
+      "status": 400
+    },
+    {
+      "id": "keyed-ttl-without-token",
+      "title": "A TTL needs exec_token",
+      "path": "/v1/keyed/vms",
+      "body": {
+        "name": "tool",
+        "image": "registry.example.com/tool:1",
+        "max_duration_sec": 3600,
+        "idempotency_key": "run-1",
+        "exec_token_ttl_sec": 600
+      },
+      "status": 400
+    },
+    {
+      "id": "keyed-ttl-token-false",
+      "title": "A TTL needs exec_token true",
+      "path": "/v1/keyed/vms",
+      "body": {
+        "name": "tool",
+        "image": "registry.example.com/tool:1",
+        "max_duration_sec": 3600,
+        "idempotency_key": "run-1",
+        "exec_token": false,
+        "exec_token_ttl_sec": 600
+      },
+      "status": 400,
+      "written": {
+        "name": "tool",
+        "image": "registry.example.com/tool:1",
+        "max_duration_sec": 3600,
+        "idempotency_key": "run-1",
+        "exec_token_ttl_sec": 600
+      }
+    },
+    {
+      "id": "unkeyed-without-token",
+      "title": "The answer stays a bare Vm",
+      "path": "/v1/vms",
+      "body": {
+        "name": "tool",
+        "image": "registry.example.com/tool:1",
+        "max_duration_sec": 3600
+      },
+      "status": 201,
+      "answer": {
+        "id": "vm-1",
+        "node_id": "node-a",
+        "owner": "agent:lead-a",
+        "name": "tool",
+        "state": "stopped",
+        "image": "registry.example.com/tool:1",
+        "max_duration_sec": 3600,
+        "created_at": "2026-12-30T08:00:00Z"
+      }
+    },
+    {
+      "id": "unkeyed-token",
+      "title": "Refused: a bare Vm can't carry the token",
+      "path": "/v1/vms",
+      "body": {
+        "name": "tool",
+        "image": "registry.example.com/tool:1",
+        "max_duration_sec": 3600,
+        "exec_token": true
+      },
+      "status": 400
+    },
+    {
+      "id": "unkeyed-token-ttl",
+      "title": "Refused",
+      "path": "/v1/vms",
+      "body": {
+        "name": "tool",
+        "image": "registry.example.com/tool:1",
+        "max_duration_sec": 3600,
+        "exec_token": true,
+        "exec_token_ttl_sec": 600
+      },
+      "status": 400
+    },
+    {
+      "id": "unkeyed-ttl-without-token",
+      "title": "Refused",
+      "path": "/v1/vms",
+      "body": {
+        "name": "tool",
+        "image": "registry.example.com/tool:1",
+        "max_duration_sec": 3600,
+        "exec_token_ttl_sec": 600
+      },
+      "status": 400
+    }
+  ],
+  "replays": [
+    {
+      "id": "same-token",
+      "title": "The same VM and revision, without the token",
+      "first": {
+        "name": "tool",
+        "image": "registry.example.com/tool:1",
+        "max_duration_sec": 3600,
+        "idempotency_key": "run-1",
+        "exec_token": true
+      },
+      "again": {
+        "name": "tool",
+        "image": "registry.example.com/tool:1",
+        "max_duration_sec": 3600,
+        "idempotency_key": "run-1",
+        "exec_token": true
+      },
+      "status": 201,
+      "answer": {
+        "vm": {
+          "id": "vm-1",
+          "node_id": "node-a",
+          "owner": "agent:lead-a",
+          "name": "tool",
+          "state": "stopped",
+          "image": "registry.example.com/tool:1",
+          "max_duration_sec": 3600,
+          "created_at": "2026-12-30T08:00:00Z"
+        },
+        "revision": "1"
+      }
+    },
+    {
+      "id": "same-token-ttl",
+      "title": "The TTL is the same too",
+      "first": {
+        "name": "tool",
+        "image": "registry.example.com/tool:1",
+        "max_duration_sec": 3600,
+        "idempotency_key": "run-1",
+        "exec_token": true,
+        "exec_token_ttl_sec": 600
+      },
+      "again": {
+        "name": "tool",
+        "image": "registry.example.com/tool:1",
+        "max_duration_sec": 3600,
+        "idempotency_key": "run-1",
+        "exec_token": true,
+        "exec_token_ttl_sec": 600
+      },
+      "status": 201,
+      "answer": {
+        "vm": {
+          "id": "vm-1",
+          "node_id": "node-a",
+          "owner": "agent:lead-a",
+          "name": "tool",
+          "state": "stopped",
+          "image": "registry.example.com/tool:1",
+          "max_duration_sec": 3600,
+          "created_at": "2026-12-30T08:00:00Z"
+        },
+        "revision": "1"
+      }
+    },
+    {
+      "id": "same-without-token",
+      "title": "Never asked for one",
+      "first": {
+        "name": "tool",
+        "image": "registry.example.com/tool:1",
+        "max_duration_sec": 3600,
+        "idempotency_key": "run-1"
+      },
+      "again": {
+        "name": "tool",
+        "image": "registry.example.com/tool:1",
+        "max_duration_sec": 3600,
+        "idempotency_key": "run-1"
+      },
+      "status": 201,
+      "answer": {
+        "vm": {
+          "id": "vm-1",
+          "node_id": "node-a",
+          "owner": "agent:lead-a",
+          "name": "tool",
+          "state": "stopped",
+          "image": "registry.example.com/tool:1",
+          "max_duration_sec": 3600,
+          "created_at": "2026-12-30T08:00:00Z"
+        },
+        "revision": "1"
+      }
+    },
+    {
+      "id": "token-added",
+      "title": "Another request",
+      "first": {
+        "name": "tool",
+        "image": "registry.example.com/tool:1",
+        "max_duration_sec": 3600,
+        "idempotency_key": "run-1"
+      },
+      "again": {
+        "name": "tool",
+        "image": "registry.example.com/tool:1",
+        "max_duration_sec": 3600,
+        "idempotency_key": "run-1",
+        "exec_token": true
+      },
+      "status": 409
+    },
+    {
+      "id": "token-dropped",
+      "title": "Another request",
+      "first": {
+        "name": "tool",
+        "image": "registry.example.com/tool:1",
+        "max_duration_sec": 3600,
+        "idempotency_key": "run-1",
+        "exec_token": true
+      },
+      "again": {
+        "name": "tool",
+        "image": "registry.example.com/tool:1",
+        "max_duration_sec": 3600,
+        "idempotency_key": "run-1"
+      },
+      "status": 409
+    },
+    {
+      "id": "ttl-added",
+      "title": "The presence of the TTL counts",
+      "first": {
+        "name": "tool",
+        "image": "registry.example.com/tool:1",
+        "max_duration_sec": 3600,
+        "idempotency_key": "run-1",
+        "exec_token": true
+      },
+      "again": {
+        "name": "tool",
+        "image": "registry.example.com/tool:1",
+        "max_duration_sec": 3600,
+        "idempotency_key": "run-1",
+        "exec_token": true,
+        "exec_token_ttl_sec": 600
+      },
+      "status": 409
+    },
+    {
+      "id": "ttl-dropped",
+      "title": "The presence of the TTL counts",
+      "first": {
+        "name": "tool",
+        "image": "registry.example.com/tool:1",
+        "max_duration_sec": 3600,
+        "idempotency_key": "run-1",
+        "exec_token": true,
+        "exec_token_ttl_sec": 600
+      },
+      "again": {
+        "name": "tool",
+        "image": "registry.example.com/tool:1",
+        "max_duration_sec": 3600,
+        "idempotency_key": "run-1",
+        "exec_token": true
+      },
+      "status": 409
+    },
+    {
+      "id": "ttl-changed",
+      "title": "The value of the TTL counts",
+      "first": {
+        "name": "tool",
+        "image": "registry.example.com/tool:1",
+        "max_duration_sec": 3600,
+        "idempotency_key": "run-1",
+        "exec_token": true,
+        "exec_token_ttl_sec": 600
+      },
+      "again": {
+        "name": "tool",
+        "image": "registry.example.com/tool:1",
+        "max_duration_sec": 3600,
+        "idempotency_key": "run-1",
+        "exec_token": true,
+        "exec_token_ttl_sec": 601
+      },
+      "status": 409
+    }
+  ],
+  "mints": [
+    {
+      "id": "default-bounded",
+      "title": "Absent: the rest of the VM's lifetime",
+      "body": {},
+      "vm_remaining_sec": 1800,
+      "status": 201,
+      "lifetime_sec": 1800
+    },
+    {
+      "id": "default-unbounded",
+      "title": "Absent, and the VM has no limit: Nexus's default",
+      "body": {},
+      "vm_remaining_sec": null,
+      "status": 201,
+      "lifetime_sec": 900
+    },
+    {
+      "id": "null-ttl",
+      "title": "null means absent",
+      "body": {
+        "ttl_sec": null
+      },
+      "vm_remaining_sec": 1800,
+      "status": 201,
+      "lifetime_sec": 1800,
+      "written": {}
+    },
+    {
+      "id": "ttl",
+      "title": "Shorter than the VM's lifetime",
+      "body": {
+        "ttl_sec": 600
+      },
+      "vm_remaining_sec": 1800,
+      "status": 201,
+      "lifetime_sec": 600
+    },
+    {
+      "id": "ttl-past-deadline",
+      "title": "Cut to the VM's deadline",
+      "body": {
+        "ttl_sec": 7200
+      },
+      "vm_remaining_sec": 1800,
+      "status": 201,
+      "lifetime_sec": 1800
+    },
+    {
+      "id": "ttl-unbounded",
+      "title": "The default is no maximum",
+      "body": {
+        "ttl_sec": 86400
+      },
+      "vm_remaining_sec": null,
+      "status": 201,
+      "lifetime_sec": 86400
+    },
+    {
+      "id": "ttl-zero",
+      "title": "A 0 that is present is refused, not the default",
+      "body": {
+        "ttl_sec": 0
+      },
+      "vm_remaining_sec": 1800,
+      "status": 400
+    },
+    {
+      "id": "ttl-negative",
+      "title": "Negative",
+      "body": {
+        "ttl_sec": -60
+      },
+      "vm_remaining_sec": 1800,
+      "status": 400
+    }
+  ],
+  "routes": [
+    {
+      "id": "mint",
+      "method": "POST",
+      "path": "/v1/vms/vm-1/exec-tokens",
+      "request_type": "workfort.nexus.v1.CreateExecTokenRequest",
+      "request": {
+        "ttl_sec": 600
+      },
+      "status": 201,
+      "answer_type": "workfort.nexus.v1.ExecTokenGrant",
+      "answer": {
+        "id": "token-2",
+        "vm_id": "vm-1",
+        "token": "example-token-2",
+        "expires_at": "2026-12-30T08:10:00Z"
+      }
+    },
+    {
+      "id": "revoke-one",
+      "method": "DELETE",
+      "path": "/v1/vms/vm-1/exec-tokens/token-2",
+      "status": 204
+    },
+    {
+      "id": "revoke-one-again",
+      "method": "DELETE",
+      "path": "/v1/vms/vm-1/exec-tokens/token-2",
+      "status": 204
+    },
+    {
+      "id": "revoke-all",
+      "method": "DELETE",
+      "path": "/v1/vms/vm-1/exec-tokens",
+      "status": 204
+    },
+    {
+      "id": "revoke-all-again",
+      "method": "DELETE",
+      "path": "/v1/vms/vm-1/exec-tokens",
+      "status": 204
+    }
+  ],
+  "authority": [
+    {
+      "id": "launch-and-exec",
+      "rights": [
+        "vm:launch",
+        "vm:exec"
+      ],
+      "mint": true,
+      "revoke": true
+    },
+    {
+      "id": "launch-only",
+      "title": "vm:launch can't delegate vm:exec, but the creator may still revoke",
+      "rights": [
+        "vm:launch"
+      ],
+      "mint": false,
+      "revoke": true
+    },
+    {
+      "id": "exec-only",
+      "rights": [
+        "vm:exec"
+      ],
+      "mint": false,
+      "revoke": false
+    }
+  ],
+  "scope": [
+    {
+      "method": "POST",
+      "path": "/v1/vms/vm-1/exec",
+      "allowed": true
+    },
+    {
+      "method": "POST",
+      "path": "/v1/vms/vm-1/exec/stream",
+      "allowed": true
+    },
+    {
+      "method": "GET",
+      "path": "/v1/vms/vm-1/exec/stream",
+      "allowed": true
+    },
+    {
+      "method": "POST",
+      "path": "/v1/vms/vm-2/exec",
+      "allowed": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/vms/vm-2/exec/stream",
+      "allowed": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/vms/vm-2/exec/stream",
+      "allowed": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/vms",
+      "allowed": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/vms/vm-1",
+      "allowed": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/vms/vm-1",
+      "allowed": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/vms/vm-1/stop",
+      "allowed": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/vms/vm-1/heartbeat",
+      "allowed": false
+    },
+    {
+      "method": "GET",
+      "path": "/v1/vms/vm-1/console",
+      "allowed": false
+    },
+    {
+      "method": "POST",
+      "path": "/v1/vms/vm-1/exec-tokens",
+      "allowed": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/vms/vm-1/exec-tokens",
+      "allowed": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/v1/vms/vm-1/exec-tokens/token-1",
+      "allowed": false
+    },
+    {
+      "method": "POST",
+      "path": "/mcp",
+      "allowed": false
+    }
+  ],
+  "sequences": [
+    {
+      "id": "revoke-one",
+      "steps": [
+        {
+          "mint": "token-1"
+        },
+        {
+          "mint": "token-2"
+        },
+        {
+          "revoke": "token-1"
+        }
+      ],
+      "active": [
+        "token-2"
+      ]
+    },
+    {
+      "id": "revoke-one-twice",
+      "steps": [
+        {
+          "mint": "token-1"
+        },
+        {
+          "revoke": "token-1"
+        },
+        {
+          "revoke": "token-1"
+        }
+      ],
+      "active": []
+    },
+    {
+      "id": "revoke-unknown",
+      "steps": [
+        {
+          "mint": "token-1"
+        },
+        {
+          "revoke": "token-9"
+        }
+      ],
+      "active": [
+        "token-1"
+      ]
+    },
+    {
+      "id": "revoke-all-after-lost-answer",
+      "title": "The caller never saw token-1",
+      "steps": [
+        {
+          "mint": "token-1"
+        },
+        {
+          "revoke_all": true
+        },
+        {
+          "mint": "token-2"
+        }
+      ],
+      "active": [
+        "token-2"
+      ]
+    },
+    {
+      "id": "revoke-all-twice",
+      "steps": [
+        {
+          "mint": "token-1"
+        },
+        {
+          "mint": "token-2"
+        },
+        {
+          "revoke_all": true
+        },
+        {
+          "revoke_all": true
+        }
+      ],
+      "active": []
+    },
+    {
+      "id": "stop-and-start",
+      "title": "No token comes back with the VM",
+      "steps": [
+        {
+          "mint": "token-1"
+        },
+        {
+          "event": "stop"
+        },
+        {
+          "event": "start"
+        }
+      ],
+      "active": []
+    },
+    {
+      "id": "daemon-restart",
+      "title": "A restart neither ends a token nor brings one back",
+      "steps": [
+        {
+          "mint": "token-1"
+        },
+        {
+          "mint": "token-2"
+        },
+        {
+          "revoke": "token-1"
+        },
+        {
+          "event": "daemon_restart"
+        }
+      ],
+      "active": [
+        "token-2"
+      ]
+    },
+    {
+      "id": "new-owner",
+      "steps": [
+        {
+          "mint": "token-1"
+        },
+        {
+          "event": "owner_changed"
+        }
+      ],
+      "active": []
+    },
+    {
+      "id": "delete",
+      "steps": [
+        {
+          "mint": "token-1"
+        },
+        {
+          "event": "delete"
+        }
+      ],
+      "active": []
+    }
+  ],
+  "absent_fields": [
+    {
+      "id": "vm",
+      "type": "workfort.nexus.v1.Vm",
+      "body": {
+        "id": "vm-1",
+        "node_id": "node-a",
+        "owner": "agent:lead-a",
+        "name": "tool",
+        "state": "stopped",
+        "image": "registry.example.com/tool:1",
+        "max_duration_sec": 3600,
+        "created_at": "2026-12-30T08:00:00Z",
+        "exec_token": {
+          "id": "token-1",
+          "vm_id": "vm-1",
+          "token": "example-token-1",
+          "expires_at": "2026-12-30T09:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "vm-token-id",
+      "type": "workfort.nexus.v1.Vm",
+      "body": {
+        "id": "vm-1",
+        "node_id": "node-a",
+        "owner": "agent:lead-a",
+        "name": "tool",
+        "state": "stopped",
+        "image": "registry.example.com/tool:1",
+        "max_duration_sec": 3600,
+        "created_at": "2026-12-30T08:00:00Z",
+        "exec_token_id": "token-1"
+      }
+    },
+    {
+      "id": "vm-tokens",
+      "type": "workfort.nexus.v1.Vm",
+      "body": {
+        "id": "vm-1",
+        "node_id": "node-a",
+        "owner": "agent:lead-a",
+        "name": "tool",
+        "state": "stopped",
+        "image": "registry.example.com/tool:1",
+        "max_duration_sec": 3600,
+        "created_at": "2026-12-30T08:00:00Z",
+        "exec_tokens": [
+          {
+            "id": "token-1",
+            "vm_id": "vm-1",
+            "token": "example-token-1",
+            "expires_at": "2026-12-30T09:00:00Z"
+          }
+        ]
+      }
+    }
+  ]
+}
