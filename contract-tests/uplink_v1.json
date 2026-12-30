@@ -317,9 +317,74 @@
             "reason": "QUARANTINE_REASON_ENVELOPE_UNPROVEN",
             "received_at": "2026-12-30T10:00:00Z",
             "size_bytes": "4096",
-            "claimed_recipients_count": 2,
+            "claimed_recipients_count": 3,
             "revision": "1",
-            "retention_expires_at": "2026-12-30T11:00:00Z"
+            "retention_expires_at": "2026-12-30T11:00:00Z",
+            "from": {
+              "address": "kim@example.org",
+              "display_name": "Kim"
+            },
+            "to": [
+              {
+                "address": "team@example.com",
+                "display_name": "Team"
+              },
+              {
+                "address": "help@example.com"
+              }
+            ],
+            "subject": "Plans"
+          }
+        ]
+      }
+    },
+    {
+      "id": "quarantine-message",
+      "type": "workfort.uplink.v1.QuarantinedMessage",
+      "body": {
+        "item": {
+          "id": "qua_1",
+          "connection_id": "con_in",
+          "reason": "QUARANTINE_REASON_ENVELOPE_UNPROVEN",
+          "received_at": "2026-12-30T10:00:00Z",
+          "size_bytes": "4096",
+          "claimed_recipients_count": 3,
+          "revision": "1",
+          "retention_expires_at": "2026-12-30T11:00:00Z",
+          "from": {
+            "address": "kim@example.org",
+            "display_name": "Kim"
+          },
+          "to": [
+            {
+              "address": "team@example.com",
+              "display_name": "Team"
+            },
+            {
+              "address": "help@example.com"
+            }
+          ],
+          "subject": "Plans"
+        },
+        "body_text": "Hello <b>team</b>",
+        "cc": [
+          {
+            "address": "lee@example.org",
+            "display_name": "Lee"
+          }
+        ],
+        "claimed_recipients": [
+          "team@example.com",
+          "help@example.com",
+          "lee@example.org"
+        ],
+        "attachments": [
+          {
+            "id": "att_1",
+            "filename": "plans.pdf",
+            "media_type": "application/pdf",
+            "size_bytes": "2048",
+            "sha256": "abababababababababababababababababababababababababababababababab"
           }
         ]
       }
@@ -345,6 +410,15 @@
       "body": {
         "expected_revision": "1",
         "idempotency_key": "key_1"
+      }
+    },
+    {
+      "id": "quarantine-release",
+      "type": "workfort.uplink.v1.ReprocessQuarantinedRequest",
+      "body": {
+        "expected_revision": "1",
+        "idempotency_key": "key_2",
+        "target_mailbox_id": "mbx_team"
       }
     },
     {
@@ -864,10 +938,10 @@
       }
     },
     {
-      "id": "quarantine-target",
+      "id": "quarantine-mailbox",
       "type": "workfort.uplink.v1.ReprocessQuarantinedRequest",
       "body": {
-        "target_mailbox_id": "mbx_team"
+        "mailbox_id": "mbx_team"
       }
     },
     {
@@ -1257,16 +1331,12 @@
   ],
   "absent_fields": {
     "workfort.uplink.v1.QuarantinedItem": [
-      "subject",
-      "from",
       "from_header",
-      "to",
       "recipients",
       "body_text",
       "mailbox_id"
     ],
     "workfort.uplink.v1.ReprocessQuarantinedRequest": [
-      "target_mailbox_id",
       "mailbox_id"
     ],
     "workfort.uplink.v1.ReprocessQuarantinedResponse": [
@@ -1332,6 +1402,13 @@
     "workfort.uplink.v1.SubmitDraftRequest": [
       "authorization_id",
       "agent_authorization"
+    ],
+    "workfort.uplink.v1.QuarantinedMessage": [
+      "body_html",
+      "html",
+      "raw",
+      "envelope_recipients",
+      "mailbox_id"
     ]
   },
   "domain_proofs": [
@@ -6986,7 +7063,7 @@
     "scenarios": [
       {
         "id": "agent-reviewed",
-        "title": "An agent drafts, a person approves; a repeat returns the recorded submission",
+        "title": "An agent drafts, a person approves; a repeat returns the recorded submission, whatever confirm says",
         "draft": {
           "id": "drf_1",
           "mailbox_id": "mbx_dev",
@@ -7137,16 +7214,6 @@
             "request": {
               "expected_revision": "2",
               "expected_snapshot_hash": "snap_1",
-              "idempotency_key": "key_1"
-            },
-            "error": "confirmation_required"
-          },
-          {
-            "op": "submit",
-            "caller": "ann",
-            "request": {
-              "expected_revision": "2",
-              "expected_snapshot_hash": "snap_1",
               "confirm": true
             },
             "error": "invalid_request"
@@ -7179,7 +7246,6 @@
             "request": {
               "expected_revision": "2",
               "expected_snapshot_hash": "snap_1",
-              "confirm": true,
               "idempotency_key": "key_1"
             },
             "submission": {

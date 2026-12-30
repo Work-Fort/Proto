@@ -164,7 +164,8 @@ export type InboxImportBinding = Message<"workfort.uplink.v1.InboxImportBinding"
   revision: bigint;
 
   /**
-   * What the person agreed to; see "Consent".
+   * Of what the person started, as Uplink computed it in the set, also when the
+   * request had none; see "Consent".
    *
    * @generated from field: string consent_digest = 10;
    */
@@ -440,7 +441,9 @@ export const PreviewInboxImportResponseSchema: GenMessage<PreviewInboxImportResp
   messageDesc(file_workfort_uplink_v1_inbox_import, 5);
 
 /**
- * SetInboxImportRequest starts the import, with what the person saw in the preview.
+ * SetInboxImportRequest starts the import. Only mailbox_id and import_mode are
+ * required. The expected_ fields are optional and checked only when they are given: a
+ * client that showed a preview sends back what the person saw.
  *
  * @generated from message workfort.uplink.v1.SetInboxImportRequest
  */
@@ -458,23 +461,27 @@ export type SetInboxImportRequest = Message<"workfort.uplink.v1.SetInboxImportRe
   importMode: InboxImportMode;
 
   /**
-   * Required. PreviewInboxImportResponse.connection_revision.
+   * Optional. PreviewInboxImportResponse.connection_revision. 0: not checked. A
+   * negative one is refused with 400.
    *
    * @generated from field: int64 expected_connection_revision = 3;
    */
   expectedConnectionRevision: bigint;
 
   /**
-   * Required. PreviewInboxImportResponse.mailbox_revision.
+   * Optional. PreviewInboxImportResponse.mailbox_revision. 0: not checked. A negative
+   * one is refused with 400.
    *
    * @generated from field: int64 expected_mailbox_revision = 4;
    */
   expectedMailboxRevision: bigint;
 
   /**
-   * The revision of existing_binding. Absent: the preview had none. Below 1 is
-   * refused with 400. When there is an ACTIVE binding and this is absent, or there is
-   * none and this is given, the answer is revision_conflict. A binding that was
+   * Optional. The revision of existing_binding. Below 1 is refused with 400. When it
+   * is given and there is no ACTIVE binding, or another one, the answer is
+   * revision_conflict. Absent without expected_consent_digest: not checked, and an
+   * ACTIVE binding is replaced. Absent with expected_consent_digest: the preview had
+   * none, so with an ACTIVE one the answer is revision_conflict. A binding that was
    * REVOKED since the preview is caught by expected_consent_digest.
    *
    * @generated from field: optional int64 expected_binding_revision = 5;
@@ -482,30 +489,32 @@ export type SetInboxImportRequest = Message<"workfort.uplink.v1.SetInboxImportRe
   expectedBindingRevision?: bigint | undefined;
 
   /**
-   * Required. source.account_fingerprint.
+   * Optional. source.account_fingerprint. Empty: not checked.
    *
    * @generated from field: string expected_account_fingerprint = 6;
    */
   expectedAccountFingerprint: string;
 
   /**
-   * Required.
+   * Optional. PreviewInboxImportResponse.consent_digest. Empty: not checked.
    *
    * @generated from field: string expected_consent_digest = 7;
    */
   expectedConsentDigest: string;
 
   /**
-   * Must be true.
+   * Optional, and ignored, like acknowledges_whole_inbox: true, false and absent do
+   * the same. Both are here for older clients, which send true, and older servers,
+   * which wanted that.
    *
    * @generated from field: bool confirm = 8;
    */
   confirm: boolean;
 
   /**
-   * Must be true: the person knows that all mail of the inbox comes along, whoever it
-   * was sent to, and that everyone who can read the mailbox, now or later, can read
-   * it.
+   * All mail of the inbox comes along, whoever it was sent to, and everyone who can
+   * read the mailbox, now or later, can read it. Clients say so, but nobody has to
+   * acknowledge it.
    *
    * @generated from field: bool acknowledges_whole_inbox = 9;
    */

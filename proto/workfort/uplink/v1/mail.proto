@@ -9,8 +9,9 @@ import "workfort/uplink/v1/inbox_import.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplinkv1";
 
-// Deliveries, attachments, drafts and submissions. admin.proto has the rules for
-// requests, revisions, page tokens, refusals and permissions.
+// Deliveries, attachments, drafts, submissions and the content of quarantined mail.
+// admin.proto has the rules for requests, revisions, page tokens, refusals and
+// permissions.
 //
 // REST, under /v1/mailboxes/{mailbox_id}:
 //   GET    /deliveries                     query ListDeliveriesRequest
@@ -45,8 +46,11 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplink
 //                                          -> ListSubmissionsResponse
 //   GET    /submissions/{submission_id}    -> Submission
 //
-// All of them show content. Each checks the caller's current right to read the
-// mailbox (read_sensitive for a sensitive one) and, for an agent, that it is
+// Outside of a mailbox, for uplink:quarantine:manage (admin.proto):
+//   GET    /v1/quarantine/{quarantine_id}  -> QuarantinedMessage
+//
+// All routes under a mailbox show content. Each checks the caller's current right to
+// read the mailbox (read_sensitive for a sensitive one) and, for an agent, that it is
 // ACTIVE now, also when a recorded answer is returned. Drafts need more; see "Who
 // may do what with a draft".
 //
@@ -135,7 +139,8 @@ message BodyLink {
 
 // AttachmentRef describes a stored file. It never has bytes or a URL.
 message AttachmentRef {
-  // Of this delivery or draft. The same file elsewhere has another ID.
+  // Of this delivery, draft or quarantined message. The same file elsewhere has
+  // another ID.
   string id = 1;
   string filename = 2;
   // As the sender said. Not proof of what is in it.
@@ -207,8 +212,9 @@ message MailAuthSignals {
 // InboundDeliveryProvenance says why an inbound message is in this mailbox. It says
 // nothing about who sent it.
 enum InboundDeliveryProvenance {
-  // Outbound, or unknown. Readers treat it, and a value that they don't know, as not
-  // verified.
+  // Outbound, released from quarantine by a Fort admin
+  // (ReprocessQuarantinedRequest.target_mailbox_id), or unknown. Readers treat it,
+  // and a value that they don't know, as not verified.
   INBOUND_DELIVERY_PROVENANCE_UNSPECIFIED = 0;
   // The provider's trusted envelope named an address of this mailbox
   // (InboundDomainVerification.envelope_routing_verified).
@@ -534,15 +540,16 @@ message RequestDraftReviewRequest {
 // also be PENDING_REVIEW and the user needs uplink:mailbox:approve_send.
 //
 // The caller's authenticated session proves which user calls, not that a person is
-// there. confirm and the hash prove neither: they only say what the client was
-// told to send. No field of a submission is evidence that a person was present.
+// there. The hash doesn't prove it either: it only says what the client was told to
+// send. A client may send right away, without asking its user again. No field of a
+// submission is evidence that a person was present.
 //
 // The first check that fails decides the answer:
 //   1. The caller's rights now, also for a repeat: permission_denied or not_found.
-//   2. confirm: confirmation_required.
-//   3. The caller has used the key for this draft: with the same request the
-//      recorded submission as it is now, although the draft is SUBMITTED; with
-//      another request idempotency_conflict.
+//   2. A required field is missing, or the key is too long: invalid_request.
+//   3. The caller has used the key for this draft: with the same request (whatever
+//      confirm says) the recorded submission as it is now, although the draft is
+//      SUBMITTED; with another request idempotency_conflict.
 //   4. The draft is SUBMITTED: state_conflict, whatever the key. A second key
 //      never sends it a second time.
 //   5. expected_revision (revision_conflict), then expected_snapshot_hash
@@ -558,7 +565,8 @@ message SubmitDraftRequest {
   int64 expected_revision = 1;
   // Required.
   string expected_snapshot_hash = 2;
-  // Required to be true: the client says that its user chose to send exactly this.
+  // Optional, and ignored: true, false and absent do the same. It is here for older
+  // clients, which send true, and older servers, which wanted that.
   bool confirm = 3;
   // Required. 1 to 255 bytes of UTF-8. Belongs to the caller and the draft.
   string idempotency_key = 4;
@@ -797,4 +805,26 @@ message ListSubmissionsResponse {
   // Newest first.
   repeated Submission submissions = 1;
   string next_page_token = 2;
+}
+
+// ---------------------------------------------------------------------------
+// Quarantine (uplink:quarantine:manage, people only). admin.proto has the rest.
+
+// QuarantinedMessage is one message in quarantine with its content, so that a Fort
+// admin can decide what to do with it. Reading it changes nothing. It is here and not
+// in admin.proto because it has AttachmentRef.
+//
+// Everything in it is untrusted, and all addresses are claims. For a message that
+// Uplink can't read completely (SIZE_OR_MIME_LIMIT), fields may be empty.
+message QuarantinedMessage {
+  QuarantinedItem item = 1;
+  // Plain Unicode, not escaped and not markup, like Delivery.body_text.
+  string body_text = 2;
+  // The Cc header, as claimed.
+  repeated MailAddress cc = 3;
+  // The addresses of the recipients that the message claims; see
+  // QuarantinedItem.claimed_recipients_count. Not proven.
+  repeated string claimed_recipients = 4;
+  // What is attached. There are no download links while it is in quarantine.
+  repeated AttachmentRef attachments = 5;
 }

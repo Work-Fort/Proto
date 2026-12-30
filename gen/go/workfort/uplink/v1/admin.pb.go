@@ -656,14 +656,17 @@ type ReprocessOutcome int32
 
 const (
 	ReprocessOutcome_REPROCESS_OUTCOME_UNSPECIFIED ReprocessOutcome = 0
-	// Delivered. All of this held: the original envelope is proven, it has exactly
-	// one authorized destination in this Fort, that is a HUMAN mailbox, and the
-	// caller may read it (a sensitive one with uplink:mailbox:read_sensitive).
+	// Delivered. With target_mailbox_id: into that mailbox. Without it, all of this
+	// held: the original envelope is proven, it has exactly one authorized destination
+	// in this Fort, that is a HUMAN mailbox, and the caller may read it (a sensitive one
+	// with uplink:mailbox:read_sensitive).
 	ReprocessOutcome_REPROCESS_OUTCOME_REPROCESSED ReprocessOutcome = 1
-	// Something of that didn't hold; the item stays. The answer doesn't say that a
-	// destination exists that the caller may not read.
+	// Only without target_mailbox_id: something of that didn't hold; the item stays.
+	// The answer doesn't say that a destination exists that the caller may not read.
+	// An admin can still release the item to a mailbox that they choose.
 	ReprocessOutcome_REPROCESS_OUTCOME_STILL_UNROUTABLE ReprocessOutcome = 2
-	// It can never be delivered, for example because it is over a limit. It stays
+	// It can never be delivered, for example because it is over a limit, also not with
+	// target_mailbox_id. It stays
 	// until it is discarded or its retention ends.
 	ReprocessOutcome_REPROCESS_OUTCOME_REJECTED ReprocessOutcome = 3
 )
@@ -4194,6 +4197,64 @@ func (x *MailboxQuotaStatus) GetRetryAfter() *timestamppb.Timestamp {
 	return nil
 }
 
+// MailAddress is an address of a quarantined message, with its name. It is the same
+// on the wire as EmailAddress in mail.proto, which this file can't import.
+type MailAddress struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// As the message says, so never proof of who they are.
+	Address string `protobuf:"bytes,1,opt,name=address,proto3" json:"address,omitempty"`
+	// As the message says. May be empty.
+	DisplayName   string `protobuf:"bytes,2,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MailAddress) Reset() {
+	*x = MailAddress{}
+	mi := &file_workfort_uplink_v1_admin_proto_msgTypes[46]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MailAddress) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MailAddress) ProtoMessage() {}
+
+func (x *MailAddress) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_uplink_v1_admin_proto_msgTypes[46]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MailAddress.ProtoReflect.Descriptor instead.
+func (*MailAddress) Descriptor() ([]byte, []int) {
+	return file_workfort_uplink_v1_admin_proto_rawDescGZIP(), []int{46}
+}
+
+func (x *MailAddress) GetAddress() string {
+	if x != nil {
+		return x.Address
+	}
+	return ""
+}
+
+func (x *MailAddress) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
+}
+
+// QuarantinedItem is a message in quarantine, as in the list. QuarantinedMessage in
+// mail.proto also has its content.
 type QuarantinedItem struct {
 	state        protoimpl.MessageState `protogen:"open.v1"`
 	Id           string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -4206,13 +4267,21 @@ type QuarantinedItem struct {
 	Revision               int64 `protobuf:"varint,7,opt,name=revision,proto3" json:"revision,omitempty"`
 	// When Uplink removes it by itself.
 	RetentionExpiresAt *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=retention_expires_at,json=retentionExpiresAt,proto3" json:"retention_expires_at,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// The From header, as claimed. Absent when there is none that can be read, or from
+	// a server that doesn't send it.
+	From *MailAddress `protobuf:"bytes,9,opt,name=from,proto3" json:"from,omitempty"`
+	// The To header, as claimed. It isn't the envelope, and doesn't say where the
+	// message belongs.
+	To []*MailAddress `protobuf:"bytes,10,rep,name=to,proto3" json:"to,omitempty"`
+	// Plain Unicode, not escaped and not markup. May be empty.
+	Subject       string `protobuf:"bytes,11,opt,name=subject,proto3" json:"subject,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *QuarantinedItem) Reset() {
 	*x = QuarantinedItem{}
-	mi := &file_workfort_uplink_v1_admin_proto_msgTypes[46]
+	mi := &file_workfort_uplink_v1_admin_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4224,7 +4293,7 @@ func (x *QuarantinedItem) String() string {
 func (*QuarantinedItem) ProtoMessage() {}
 
 func (x *QuarantinedItem) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_uplink_v1_admin_proto_msgTypes[46]
+	mi := &file_workfort_uplink_v1_admin_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4237,7 +4306,7 @@ func (x *QuarantinedItem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QuarantinedItem.ProtoReflect.Descriptor instead.
 func (*QuarantinedItem) Descriptor() ([]byte, []int) {
-	return file_workfort_uplink_v1_admin_proto_rawDescGZIP(), []int{46}
+	return file_workfort_uplink_v1_admin_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *QuarantinedItem) GetId() string {
@@ -4296,6 +4365,27 @@ func (x *QuarantinedItem) GetRetentionExpiresAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *QuarantinedItem) GetFrom() *MailAddress {
+	if x != nil {
+		return x.From
+	}
+	return nil
+}
+
+func (x *QuarantinedItem) GetTo() []*MailAddress {
+	if x != nil {
+		return x.To
+	}
+	return nil
+}
+
+func (x *QuarantinedItem) GetSubject() string {
+	if x != nil {
+		return x.Subject
+	}
+	return ""
+}
+
 type ListQuarantinedItemsRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	PageSize      int32                  `protobuf:"varint,1,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
@@ -4306,7 +4396,7 @@ type ListQuarantinedItemsRequest struct {
 
 func (x *ListQuarantinedItemsRequest) Reset() {
 	*x = ListQuarantinedItemsRequest{}
-	mi := &file_workfort_uplink_v1_admin_proto_msgTypes[47]
+	mi := &file_workfort_uplink_v1_admin_proto_msgTypes[48]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4318,7 +4408,7 @@ func (x *ListQuarantinedItemsRequest) String() string {
 func (*ListQuarantinedItemsRequest) ProtoMessage() {}
 
 func (x *ListQuarantinedItemsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_uplink_v1_admin_proto_msgTypes[47]
+	mi := &file_workfort_uplink_v1_admin_proto_msgTypes[48]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4331,7 +4421,7 @@ func (x *ListQuarantinedItemsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListQuarantinedItemsRequest.ProtoReflect.Descriptor instead.
 func (*ListQuarantinedItemsRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_uplink_v1_admin_proto_rawDescGZIP(), []int{47}
+	return file_workfort_uplink_v1_admin_proto_rawDescGZIP(), []int{48}
 }
 
 func (x *ListQuarantinedItemsRequest) GetPageSize() int32 {
@@ -4358,7 +4448,7 @@ type ListQuarantinedItemsResponse struct {
 
 func (x *ListQuarantinedItemsResponse) Reset() {
 	*x = ListQuarantinedItemsResponse{}
-	mi := &file_workfort_uplink_v1_admin_proto_msgTypes[48]
+	mi := &file_workfort_uplink_v1_admin_proto_msgTypes[49]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4370,7 +4460,7 @@ func (x *ListQuarantinedItemsResponse) String() string {
 func (*ListQuarantinedItemsResponse) ProtoMessage() {}
 
 func (x *ListQuarantinedItemsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_uplink_v1_admin_proto_msgTypes[48]
+	mi := &file_workfort_uplink_v1_admin_proto_msgTypes[49]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4383,7 +4473,7 @@ func (x *ListQuarantinedItemsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListQuarantinedItemsResponse.ProtoReflect.Descriptor instead.
 func (*ListQuarantinedItemsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_uplink_v1_admin_proto_rawDescGZIP(), []int{48}
+	return file_workfort_uplink_v1_admin_proto_rawDescGZIP(), []int{49}
 }
 
 func (x *ListQuarantinedItemsResponse) GetItems() []*QuarantinedItem {
@@ -4411,7 +4501,7 @@ type DiscardQuarantinedRequest struct {
 
 func (x *DiscardQuarantinedRequest) Reset() {
 	*x = DiscardQuarantinedRequest{}
-	mi := &file_workfort_uplink_v1_admin_proto_msgTypes[49]
+	mi := &file_workfort_uplink_v1_admin_proto_msgTypes[50]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4423,7 +4513,7 @@ func (x *DiscardQuarantinedRequest) String() string {
 func (*DiscardQuarantinedRequest) ProtoMessage() {}
 
 func (x *DiscardQuarantinedRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_uplink_v1_admin_proto_msgTypes[49]
+	mi := &file_workfort_uplink_v1_admin_proto_msgTypes[50]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4436,7 +4526,7 @@ func (x *DiscardQuarantinedRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiscardQuarantinedRequest.ProtoReflect.Descriptor instead.
 func (*DiscardQuarantinedRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_uplink_v1_admin_proto_rawDescGZIP(), []int{49}
+	return file_workfort_uplink_v1_admin_proto_rawDescGZIP(), []int{50}
 }
 
 func (x *DiscardQuarantinedRequest) GetExpectedRevision() int64 {
@@ -4446,24 +4536,33 @@ func (x *DiscardQuarantinedRequest) GetExpectedRevision() int64 {
 	return 0
 }
 
-// ReprocessQuarantinedRequest asks Uplink to route an item again, for example
-// after a domain was verified. It names no destination: Uplink takes only the one
-// that it can prove. The same key with the same request returns the recorded
-// answer, after the caller's rights were checked again; with another request it
-// is idempotency_conflict.
+// ReprocessQuarantinedRequest takes an item out of quarantine, in one of two ways:
+//   - Without target_mailbox_id Uplink routes it again, for example after a domain was
+//     verified, and takes only the destination that it can prove.
+//   - With target_mailbox_id a Fort admin releases it into that mailbox. The admin
+//     decides, so no envelope has to be proven.
+//
+// The same key with the same request returns the recorded answer, after the caller's
+// rights were checked again; with another request, also with another
+// target_mailbox_id, it is idempotency_conflict.
 type ReprocessQuarantinedRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required.
 	ExpectedRevision int64 `protobuf:"varint,1,opt,name=expected_revision,json=expectedRevision,proto3" json:"expected_revision,omitempty"`
 	// Required. 1 to 255 bytes.
 	IdempotencyKey string `protobuf:"bytes,2,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Empty: route it again automatically. Set: release it into this mailbox. One that
+	// doesn't exist is not_found, and the item stays. A release proves nothing: the
+	// delivery's inbound_provenance is UNSPECIFIED, which counts as not verified, and
+	// the admin gets no right to read the mailbox.
+	TargetMailboxId string `protobuf:"bytes,3,opt,name=target_mailbox_id,json=targetMailboxId,proto3" json:"target_mailbox_id,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *ReprocessQuarantinedRequest) Reset() {
 	*x = ReprocessQuarantinedRequest{}
-	mi := &file_workfort_uplink_v1_admin_proto_msgTypes[50]
+	mi := &file_workfort_uplink_v1_admin_proto_msgTypes[51]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4475,7 +4574,7 @@ func (x *ReprocessQuarantinedRequest) String() string {
 func (*ReprocessQuarantinedRequest) ProtoMessage() {}
 
 func (x *ReprocessQuarantinedRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_uplink_v1_admin_proto_msgTypes[50]
+	mi := &file_workfort_uplink_v1_admin_proto_msgTypes[51]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4488,7 +4587,7 @@ func (x *ReprocessQuarantinedRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReprocessQuarantinedRequest.ProtoReflect.Descriptor instead.
 func (*ReprocessQuarantinedRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_uplink_v1_admin_proto_rawDescGZIP(), []int{50}
+	return file_workfort_uplink_v1_admin_proto_rawDescGZIP(), []int{51}
 }
 
 func (x *ReprocessQuarantinedRequest) GetExpectedRevision() int64 {
@@ -4505,8 +4604,15 @@ func (x *ReprocessQuarantinedRequest) GetIdempotencyKey() string {
 	return ""
 }
 
-// ReprocessQuarantinedResponse says only what happened, never where the mail went
-// or what is in it.
+func (x *ReprocessQuarantinedRequest) GetTargetMailboxId() string {
+	if x != nil {
+		return x.TargetMailboxId
+	}
+	return ""
+}
+
+// ReprocessQuarantinedResponse says only what happened, never where Uplink routed the
+// mail or what is in it.
 type ReprocessQuarantinedResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	QuarantineId  string                 `protobuf:"bytes,1,opt,name=quarantine_id,json=quarantineId,proto3" json:"quarantine_id,omitempty"`
@@ -4517,7 +4623,7 @@ type ReprocessQuarantinedResponse struct {
 
 func (x *ReprocessQuarantinedResponse) Reset() {
 	*x = ReprocessQuarantinedResponse{}
-	mi := &file_workfort_uplink_v1_admin_proto_msgTypes[51]
+	mi := &file_workfort_uplink_v1_admin_proto_msgTypes[52]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -4529,7 +4635,7 @@ func (x *ReprocessQuarantinedResponse) String() string {
 func (*ReprocessQuarantinedResponse) ProtoMessage() {}
 
 func (x *ReprocessQuarantinedResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_uplink_v1_admin_proto_msgTypes[51]
+	mi := &file_workfort_uplink_v1_admin_proto_msgTypes[52]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -4542,7 +4648,7 @@ func (x *ReprocessQuarantinedResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReprocessQuarantinedResponse.ProtoReflect.Descriptor instead.
 func (*ReprocessQuarantinedResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_uplink_v1_admin_proto_rawDescGZIP(), []int{51}
+	return file_workfort_uplink_v1_admin_proto_rawDescGZIP(), []int{52}
 }
 
 func (x *ReprocessQuarantinedResponse) GetQuarantineId() string {
@@ -4890,7 +4996,10 @@ const file_workfort_uplink_v1_admin_proto_rawDesc = "" +
 	"\f_hourly_usedB\f\n" +
 	"\n" +
 	"_daily_capB\r\n" +
-	"\v_hourly_cap\"\x84\x03\n" +
+	"\v_hourly_cap\"J\n" +
+	"\vMailAddress\x12\x18\n" +
+	"\aaddress\x18\x01 \x01(\tR\aaddress\x12!\n" +
+	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\"\x84\x04\n" +
 	"\x0fQuarantinedItem\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12#\n" +
 	"\rconnection_id\x18\x02 \x01(\tR\fconnectionId\x12<\n" +
@@ -4901,7 +5010,11 @@ const file_workfort_uplink_v1_admin_proto_rawDesc = "" +
 	"size_bytes\x18\x05 \x01(\x03R\tsizeBytes\x128\n" +
 	"\x18claimed_recipients_count\x18\x06 \x01(\x05R\x16claimedRecipientsCount\x12\x1a\n" +
 	"\brevision\x18\a \x01(\x03R\brevision\x12L\n" +
-	"\x14retention_expires_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\x12retentionExpiresAt\"Y\n" +
+	"\x14retention_expires_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\x12retentionExpiresAt\x123\n" +
+	"\x04from\x18\t \x01(\v2\x1f.workfort.uplink.v1.MailAddressR\x04from\x12/\n" +
+	"\x02to\x18\n" +
+	" \x03(\v2\x1f.workfort.uplink.v1.MailAddressR\x02to\x12\x18\n" +
+	"\asubject\x18\v \x01(\tR\asubject\"Y\n" +
 	"\x1bListQuarantinedItemsRequest\x12\x1b\n" +
 	"\tpage_size\x18\x01 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
@@ -4910,10 +5023,11 @@ const file_workfort_uplink_v1_admin_proto_rawDesc = "" +
 	"\x05items\x18\x01 \x03(\v2#.workfort.uplink.v1.QuarantinedItemR\x05items\x12&\n" +
 	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"H\n" +
 	"\x19DiscardQuarantinedRequest\x12+\n" +
-	"\x11expected_revision\x18\x01 \x01(\x03R\x10expectedRevision\"s\n" +
+	"\x11expected_revision\x18\x01 \x01(\x03R\x10expectedRevision\"\x9f\x01\n" +
 	"\x1bReprocessQuarantinedRequest\x12+\n" +
 	"\x11expected_revision\x18\x01 \x01(\x03R\x10expectedRevision\x12'\n" +
-	"\x0fidempotency_key\x18\x02 \x01(\tR\x0eidempotencyKey\"\x83\x01\n" +
+	"\x0fidempotency_key\x18\x02 \x01(\tR\x0eidempotencyKey\x12*\n" +
+	"\x11target_mailbox_id\x18\x03 \x01(\tR\x0ftargetMailboxId\"\x83\x01\n" +
 	"\x1cReprocessQuarantinedResponse\x12#\n" +
 	"\rquarantine_id\x18\x01 \x01(\tR\fquarantineId\x12>\n" +
 	"\aoutcome\x18\x02 \x01(\x0e2$.workfort.uplink.v1.ReprocessOutcomeR\aoutcome*\xff\x01\n" +
@@ -4994,7 +5108,7 @@ func file_workfort_uplink_v1_admin_proto_rawDescGZIP() []byte {
 }
 
 var file_workfort_uplink_v1_admin_proto_enumTypes = make([]protoimpl.EnumInfo, 12)
-var file_workfort_uplink_v1_admin_proto_msgTypes = make([]protoimpl.MessageInfo, 52)
+var file_workfort_uplink_v1_admin_proto_msgTypes = make([]protoimpl.MessageInfo, 53)
 var file_workfort_uplink_v1_admin_proto_goTypes = []any{
 	(ProviderAdapterKind)(0),                    // 0: workfort.uplink.v1.ProviderAdapterKind
 	(ProviderCapability)(0),                     // 1: workfort.uplink.v1.ProviderCapability
@@ -5054,52 +5168,53 @@ var file_workfort_uplink_v1_admin_proto_goTypes = []any{
 	(*RevokeAgentSendAuthorizationRequest)(nil), // 55: workfort.uplink.v1.RevokeAgentSendAuthorizationRequest
 	(*AgentSendAuthorizationUsage)(nil),         // 56: workfort.uplink.v1.AgentSendAuthorizationUsage
 	(*MailboxQuotaStatus)(nil),                  // 57: workfort.uplink.v1.MailboxQuotaStatus
-	(*QuarantinedItem)(nil),                     // 58: workfort.uplink.v1.QuarantinedItem
-	(*ListQuarantinedItemsRequest)(nil),         // 59: workfort.uplink.v1.ListQuarantinedItemsRequest
-	(*ListQuarantinedItemsResponse)(nil),        // 60: workfort.uplink.v1.ListQuarantinedItemsResponse
-	(*DiscardQuarantinedRequest)(nil),           // 61: workfort.uplink.v1.DiscardQuarantinedRequest
-	(*ReprocessQuarantinedRequest)(nil),         // 62: workfort.uplink.v1.ReprocessQuarantinedRequest
-	(*ReprocessQuarantinedResponse)(nil),        // 63: workfort.uplink.v1.ReprocessQuarantinedResponse
-	(*timestamppb.Timestamp)(nil),               // 64: google.protobuf.Timestamp
-	(*v1.ActorRef)(nil),                         // 65: workfort.common.v1.ActorRef
+	(*MailAddress)(nil),                         // 58: workfort.uplink.v1.MailAddress
+	(*QuarantinedItem)(nil),                     // 59: workfort.uplink.v1.QuarantinedItem
+	(*ListQuarantinedItemsRequest)(nil),         // 60: workfort.uplink.v1.ListQuarantinedItemsRequest
+	(*ListQuarantinedItemsResponse)(nil),        // 61: workfort.uplink.v1.ListQuarantinedItemsResponse
+	(*DiscardQuarantinedRequest)(nil),           // 62: workfort.uplink.v1.DiscardQuarantinedRequest
+	(*ReprocessQuarantinedRequest)(nil),         // 63: workfort.uplink.v1.ReprocessQuarantinedRequest
+	(*ReprocessQuarantinedResponse)(nil),        // 64: workfort.uplink.v1.ReprocessQuarantinedResponse
+	(*timestamppb.Timestamp)(nil),               // 65: google.protobuf.Timestamp
+	(*v1.ActorRef)(nil),                         // 66: workfort.common.v1.ActorRef
 }
 var file_workfort_uplink_v1_admin_proto_depIdxs = []int32{
 	0,  // 0: workfort.uplink.v1.ProviderConnection.adapter_kind:type_name -> workfort.uplink.v1.ProviderAdapterKind
 	1,  // 1: workfort.uplink.v1.ProviderConnection.capabilities:type_name -> workfort.uplink.v1.ProviderCapability
-	64, // 2: workfort.uplink.v1.ProviderConnection.created_at:type_name -> google.protobuf.Timestamp
-	64, // 3: workfort.uplink.v1.ProviderConnection.updated_at:type_name -> google.protobuf.Timestamp
+	65, // 2: workfort.uplink.v1.ProviderConnection.created_at:type_name -> google.protobuf.Timestamp
+	65, // 3: workfort.uplink.v1.ProviderConnection.updated_at:type_name -> google.protobuf.Timestamp
 	12, // 4: workfort.uplink.v1.ListProviderConnectionsResponse.connections:type_name -> workfort.uplink.v1.ProviderConnection
 	0,  // 5: workfort.uplink.v1.CreateProviderConnectionRequest.adapter_kind:type_name -> workfort.uplink.v1.ProviderAdapterKind
 	16, // 6: workfort.uplink.v1.UpdateProviderConnectionRequest.fort_daily_recipient_cap:type_name -> workfort.uplink.v1.RecipientCapPatch
 	16, // 7: workfort.uplink.v1.UpdateProviderConnectionRequest.fort_monthly_recipient_cap:type_name -> workfort.uplink.v1.RecipientCapPatch
 	9,  // 8: workfort.uplink.v1.ProviderQuotaStatus.throttle_state:type_name -> workfort.uplink.v1.ThrottleState
-	64, // 9: workfort.uplink.v1.ProviderQuotaStatus.retry_after:type_name -> google.protobuf.Timestamp
+	65, // 9: workfort.uplink.v1.ProviderQuotaStatus.retry_after:type_name -> google.protobuf.Timestamp
 	3,  // 10: workfort.uplink.v1.DnsRecord.status:type_name -> workfort.uplink.v1.DomainVerificationStatus
-	64, // 11: workfort.uplink.v1.DomainBindingProof.proven_at:type_name -> google.protobuf.Timestamp
+	65, // 11: workfort.uplink.v1.DomainBindingProof.proven_at:type_name -> google.protobuf.Timestamp
 	3,  // 12: workfort.uplink.v1.OutboundDomainVerification.status:type_name -> workfort.uplink.v1.DomainVerificationStatus
 	20, // 13: workfort.uplink.v1.OutboundDomainVerification.required_dns_records:type_name -> workfort.uplink.v1.DnsRecord
-	64, // 14: workfort.uplink.v1.OutboundDomainVerification.last_checked_at:type_name -> google.protobuf.Timestamp
+	65, // 14: workfort.uplink.v1.OutboundDomainVerification.last_checked_at:type_name -> google.protobuf.Timestamp
 	21, // 15: workfort.uplink.v1.OutboundDomainVerification.proof:type_name -> workfort.uplink.v1.DomainBindingProof
 	3,  // 16: workfort.uplink.v1.InboundDomainVerification.status:type_name -> workfort.uplink.v1.DomainVerificationStatus
 	20, // 17: workfort.uplink.v1.InboundDomainVerification.required_dns_records:type_name -> workfort.uplink.v1.DnsRecord
-	64, // 18: workfort.uplink.v1.InboundDomainVerification.last_checked_at:type_name -> google.protobuf.Timestamp
+	65, // 18: workfort.uplink.v1.InboundDomainVerification.last_checked_at:type_name -> google.protobuf.Timestamp
 	21, // 19: workfort.uplink.v1.InboundDomainVerification.proof:type_name -> workfort.uplink.v1.DomainBindingProof
 	22, // 20: workfort.uplink.v1.Domain.outbound_verification:type_name -> workfort.uplink.v1.OutboundDomainVerification
 	23, // 21: workfort.uplink.v1.Domain.inbound_verification:type_name -> workfort.uplink.v1.InboundDomainVerification
-	64, // 22: workfort.uplink.v1.Domain.created_at:type_name -> google.protobuf.Timestamp
-	64, // 23: workfort.uplink.v1.Domain.updated_at:type_name -> google.protobuf.Timestamp
+	65, // 22: workfort.uplink.v1.Domain.created_at:type_name -> google.protobuf.Timestamp
+	65, // 23: workfort.uplink.v1.Domain.updated_at:type_name -> google.protobuf.Timestamp
 	24, // 24: workfort.uplink.v1.ListDomainsResponse.domains:type_name -> workfort.uplink.v1.Domain
 	2,  // 25: workfort.uplink.v1.VerifyDomainRequest.direction:type_name -> workfort.uplink.v1.MailDirection
 	31, // 26: workfort.uplink.v1.ListSenderIdentitiesResponse.sender_identities:type_name -> workfort.uplink.v1.SenderIdentity
 	4,  // 27: workfort.uplink.v1.SuppressionEntry.reason:type_name -> workfort.uplink.v1.SuppressionReason
-	64, // 28: workfort.uplink.v1.SuppressionEntry.created_at:type_name -> google.protobuf.Timestamp
-	64, // 29: workfort.uplink.v1.SuppressionEntry.expires_at:type_name -> google.protobuf.Timestamp
+	65, // 28: workfort.uplink.v1.SuppressionEntry.created_at:type_name -> google.protobuf.Timestamp
+	65, // 29: workfort.uplink.v1.SuppressionEntry.expires_at:type_name -> google.protobuf.Timestamp
 	37, // 30: workfort.uplink.v1.ListSuppressionsResponse.suppressions:type_name -> workfort.uplink.v1.SuppressionEntry
-	64, // 31: workfort.uplink.v1.CreateSuppressionRequest.expires_at:type_name -> google.protobuf.Timestamp
+	65, // 31: workfort.uplink.v1.CreateSuppressionRequest.expires_at:type_name -> google.protobuf.Timestamp
 	5,  // 32: workfort.uplink.v1.Mailbox.mailbox_class:type_name -> workfort.uplink.v1.MailboxClass
 	41, // 33: workfort.uplink.v1.Mailbox.outbound_limits:type_name -> workfort.uplink.v1.OutboundLimits
-	64, // 34: workfort.uplink.v1.Mailbox.created_at:type_name -> google.protobuf.Timestamp
-	64, // 35: workfort.uplink.v1.Mailbox.updated_at:type_name -> google.protobuf.Timestamp
+	65, // 34: workfort.uplink.v1.Mailbox.created_at:type_name -> google.protobuf.Timestamp
+	65, // 35: workfort.uplink.v1.Mailbox.updated_at:type_name -> google.protobuf.Timestamp
 	42, // 36: workfort.uplink.v1.ListMailboxesResponse.mailboxes:type_name -> workfort.uplink.v1.Mailbox
 	5,  // 37: workfort.uplink.v1.CreateMailboxRequest.mailbox_class:type_name -> workfort.uplink.v1.MailboxClass
 	41, // 38: workfort.uplink.v1.CreateMailboxRequest.outbound_limits:type_name -> workfort.uplink.v1.OutboundLimits
@@ -5110,30 +5225,32 @@ var file_workfort_uplink_v1_admin_proto_depIdxs = []int32{
 	48, // 43: workfort.uplink.v1.AgentSendAuthorization.recipients:type_name -> workfort.uplink.v1.AgentSendRecipientPolicy
 	49, // 44: workfort.uplink.v1.AgentSendAuthorization.limits:type_name -> workfort.uplink.v1.AgentSendLimitPolicy
 	8,  // 45: workfort.uplink.v1.AgentSendAuthorization.state:type_name -> workfort.uplink.v1.AgentSendAuthorizationState
-	65, // 46: workfort.uplink.v1.AgentSendAuthorization.authorized_by:type_name -> workfort.common.v1.ActorRef
-	64, // 47: workfort.uplink.v1.AgentSendAuthorization.created_at:type_name -> google.protobuf.Timestamp
-	64, // 48: workfort.uplink.v1.AgentSendAuthorization.updated_at:type_name -> google.protobuf.Timestamp
-	65, // 49: workfort.uplink.v1.AgentSendAuthorization.revoked_by:type_name -> workfort.common.v1.ActorRef
-	64, // 50: workfort.uplink.v1.AgentSendAuthorization.revoked_at:type_name -> google.protobuf.Timestamp
+	66, // 46: workfort.uplink.v1.AgentSendAuthorization.authorized_by:type_name -> workfort.common.v1.ActorRef
+	65, // 47: workfort.uplink.v1.AgentSendAuthorization.created_at:type_name -> google.protobuf.Timestamp
+	65, // 48: workfort.uplink.v1.AgentSendAuthorization.updated_at:type_name -> google.protobuf.Timestamp
+	66, // 49: workfort.uplink.v1.AgentSendAuthorization.revoked_by:type_name -> workfort.common.v1.ActorRef
+	65, // 50: workfort.uplink.v1.AgentSendAuthorization.revoked_at:type_name -> google.protobuf.Timestamp
 	8,  // 51: workfort.uplink.v1.ListAgentSendAuthorizationsRequest.state:type_name -> workfort.uplink.v1.AgentSendAuthorizationState
 	50, // 52: workfort.uplink.v1.ListAgentSendAuthorizationsResponse.authorizations:type_name -> workfort.uplink.v1.AgentSendAuthorization
 	48, // 53: workfort.uplink.v1.CreateAgentSendAuthorizationRequest.recipients:type_name -> workfort.uplink.v1.AgentSendRecipientPolicy
 	49, // 54: workfort.uplink.v1.CreateAgentSendAuthorizationRequest.limits:type_name -> workfort.uplink.v1.AgentSendLimitPolicy
 	48, // 55: workfort.uplink.v1.UpdateAgentSendAuthorizationRequest.recipients:type_name -> workfort.uplink.v1.AgentSendRecipientPolicy
 	49, // 56: workfort.uplink.v1.UpdateAgentSendAuthorizationRequest.limits:type_name -> workfort.uplink.v1.AgentSendLimitPolicy
-	64, // 57: workfort.uplink.v1.AgentSendAuthorizationUsage.retry_after:type_name -> google.protobuf.Timestamp
+	65, // 57: workfort.uplink.v1.AgentSendAuthorizationUsage.retry_after:type_name -> google.protobuf.Timestamp
 	9,  // 58: workfort.uplink.v1.MailboxQuotaStatus.throttle_state:type_name -> workfort.uplink.v1.ThrottleState
-	64, // 59: workfort.uplink.v1.MailboxQuotaStatus.retry_after:type_name -> google.protobuf.Timestamp
+	65, // 59: workfort.uplink.v1.MailboxQuotaStatus.retry_after:type_name -> google.protobuf.Timestamp
 	10, // 60: workfort.uplink.v1.QuarantinedItem.reason:type_name -> workfort.uplink.v1.QuarantineReason
-	64, // 61: workfort.uplink.v1.QuarantinedItem.received_at:type_name -> google.protobuf.Timestamp
-	64, // 62: workfort.uplink.v1.QuarantinedItem.retention_expires_at:type_name -> google.protobuf.Timestamp
-	58, // 63: workfort.uplink.v1.ListQuarantinedItemsResponse.items:type_name -> workfort.uplink.v1.QuarantinedItem
-	11, // 64: workfort.uplink.v1.ReprocessQuarantinedResponse.outcome:type_name -> workfort.uplink.v1.ReprocessOutcome
-	65, // [65:65] is the sub-list for method output_type
-	65, // [65:65] is the sub-list for method input_type
-	65, // [65:65] is the sub-list for extension type_name
-	65, // [65:65] is the sub-list for extension extendee
-	0,  // [0:65] is the sub-list for field type_name
+	65, // 61: workfort.uplink.v1.QuarantinedItem.received_at:type_name -> google.protobuf.Timestamp
+	65, // 62: workfort.uplink.v1.QuarantinedItem.retention_expires_at:type_name -> google.protobuf.Timestamp
+	58, // 63: workfort.uplink.v1.QuarantinedItem.from:type_name -> workfort.uplink.v1.MailAddress
+	58, // 64: workfort.uplink.v1.QuarantinedItem.to:type_name -> workfort.uplink.v1.MailAddress
+	59, // 65: workfort.uplink.v1.ListQuarantinedItemsResponse.items:type_name -> workfort.uplink.v1.QuarantinedItem
+	11, // 66: workfort.uplink.v1.ReprocessQuarantinedResponse.outcome:type_name -> workfort.uplink.v1.ReprocessOutcome
+	67, // [67:67] is the sub-list for method output_type
+	67, // [67:67] is the sub-list for method input_type
+	67, // [67:67] is the sub-list for extension type_name
+	67, // [67:67] is the sub-list for extension extendee
+	0,  // [0:67] is the sub-list for field type_name
 }
 
 func init() { file_workfort_uplink_v1_admin_proto_init() }
@@ -5163,7 +5280,7 @@ func file_workfort_uplink_v1_admin_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_uplink_v1_admin_proto_rawDesc), len(file_workfort_uplink_v1_admin_proto_rawDesc)),
 			NumEnums:      12,
-			NumMessages:   52,
+			NumMessages:   53,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

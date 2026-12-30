@@ -475,7 +475,8 @@ type InboxImportBinding struct {
 	// Goes up with each change, and over all bindings of the connection: a new binding
 	// goes on from the last one. So no revision stands for two of them.
 	Revision int64 `protobuf:"varint,9,opt,name=revision,proto3" json:"revision,omitempty"`
-	// What the person agreed to; see "Consent".
+	// Of what the person started, as Uplink computed it in the set, also when the
+	// request had none; see "Consent".
 	ConsentDigest string `protobuf:"bytes,10,opt,name=consent_digest,json=consentDigest,proto3" json:"consent_digest,omitempty"`
 	// Of the shared policy (workfort.policy.v1), at the consent.
 	PolicyRevision int64 `protobuf:"varint,11,opt,name=policy_revision,json=policyRevision,proto3" json:"policy_revision,omitempty"`
@@ -992,30 +993,38 @@ func (x *PreviewInboxImportResponse) GetExistingBinding() *InboxImportBinding {
 	return nil
 }
 
-// SetInboxImportRequest starts the import, with what the person saw in the preview.
+// SetInboxImportRequest starts the import. Only mailbox_id and import_mode are
+// required. The expected_ fields are optional and checked only when they are given: a
+// client that showed a preview sends back what the person saw.
 type SetInboxImportRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required, like import_mode.
 	MailboxId  string          `protobuf:"bytes,1,opt,name=mailbox_id,json=mailboxId,proto3" json:"mailbox_id,omitempty"`
 	ImportMode InboxImportMode `protobuf:"varint,2,opt,name=import_mode,json=importMode,proto3,enum=workfort.uplink.v1.InboxImportMode" json:"import_mode,omitempty"`
-	// Required. PreviewInboxImportResponse.connection_revision.
+	// Optional. PreviewInboxImportResponse.connection_revision. 0: not checked. A
+	// negative one is refused with 400.
 	ExpectedConnectionRevision int64 `protobuf:"varint,3,opt,name=expected_connection_revision,json=expectedConnectionRevision,proto3" json:"expected_connection_revision,omitempty"`
-	// Required. PreviewInboxImportResponse.mailbox_revision.
+	// Optional. PreviewInboxImportResponse.mailbox_revision. 0: not checked. A negative
+	// one is refused with 400.
 	ExpectedMailboxRevision int64 `protobuf:"varint,4,opt,name=expected_mailbox_revision,json=expectedMailboxRevision,proto3" json:"expected_mailbox_revision,omitempty"`
-	// The revision of existing_binding. Absent: the preview had none. Below 1 is
-	// refused with 400. When there is an ACTIVE binding and this is absent, or there is
-	// none and this is given, the answer is revision_conflict. A binding that was
+	// Optional. The revision of existing_binding. Below 1 is refused with 400. When it
+	// is given and there is no ACTIVE binding, or another one, the answer is
+	// revision_conflict. Absent without expected_consent_digest: not checked, and an
+	// ACTIVE binding is replaced. Absent with expected_consent_digest: the preview had
+	// none, so with an ACTIVE one the answer is revision_conflict. A binding that was
 	// REVOKED since the preview is caught by expected_consent_digest.
 	ExpectedBindingRevision *int64 `protobuf:"varint,5,opt,name=expected_binding_revision,json=expectedBindingRevision,proto3,oneof" json:"expected_binding_revision,omitempty"`
-	// Required. source.account_fingerprint.
+	// Optional. source.account_fingerprint. Empty: not checked.
 	ExpectedAccountFingerprint string `protobuf:"bytes,6,opt,name=expected_account_fingerprint,json=expectedAccountFingerprint,proto3" json:"expected_account_fingerprint,omitempty"`
-	// Required.
+	// Optional. PreviewInboxImportResponse.consent_digest. Empty: not checked.
 	ExpectedConsentDigest string `protobuf:"bytes,7,opt,name=expected_consent_digest,json=expectedConsentDigest,proto3" json:"expected_consent_digest,omitempty"`
-	// Must be true.
+	// Optional, and ignored, like acknowledges_whole_inbox: true, false and absent do
+	// the same. Both are here for older clients, which send true, and older servers,
+	// which wanted that.
 	Confirm bool `protobuf:"varint,8,opt,name=confirm,proto3" json:"confirm,omitempty"`
-	// Must be true: the person knows that all mail of the inbox comes along, whoever it
-	// was sent to, and that everyone who can read the mailbox, now or later, can read
-	// it.
+	// All mail of the inbox comes along, whoever it was sent to, and everyone who can
+	// read the mailbox, now or later, can read it. Clients say so, but nobody has to
+	// acknowledge it.
 	AcknowledgesWholeInbox bool `protobuf:"varint,9,opt,name=acknowledges_whole_inbox,json=acknowledgesWholeInbox,proto3" json:"acknowledges_whole_inbox,omitempty"`
 	unknownFields          protoimpl.UnknownFields
 	sizeCache              protoimpl.SizeCache

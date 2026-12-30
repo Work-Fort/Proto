@@ -185,6 +185,26 @@ describe("uplink bodies", () => {
     read(schemaOf(type), body);
   });
 
+  it("quarantine: what an admin sees, and both ways out", () => {
+    const body = (id: string) => vectors.messages.find((m) => m.id === id)!.body;
+    const item = read(proto.ListQuarantinedItemsResponseSchema, body("quarantine")).items[0]!;
+    expect(item.from?.address).toBe("kim@example.org");
+    expect(item.to).toHaveLength(2);
+    expect(item.subject).toBe("Plans");
+
+    const m = read(proto.QuarantinedMessageSchema, body("quarantine-message"));
+    expect(equals(proto.QuarantinedItemSchema, m.item!, item)).toBe(true);
+    expect(m.bodyText).not.toBe("");
+    expect(m.cc).toHaveLength(1);
+    expect(m.attachments).toHaveLength(1);
+    expect(m.claimedRecipients).toHaveLength(item.claimedRecipientsCount);
+
+    for (const [id, target] of [["quarantine-reprocess", ""], ["quarantine-release", "mbx_team"]] as const) {
+      const r = read(proto.ReprocessQuarantinedRequestSchema, body(id));
+      expect([r.targetMailboxId, r.expectedRevision]).toEqual([target, item.revision]);
+    }
+  });
+
   it.each(vectors.refused_bodies)("refuses $id", ({ type, body }) => {
     expect(() => fromJson(schemaOf(type), body)).toThrow();
   });
@@ -908,8 +928,9 @@ class Drafts {
     const r = read(proto.SubmitDraftRequestSchema, step.request);
     const actor = read(proto.ActorRefSchema, c.actor);
     if (actor.kind !== "user" || !this.maySend(c)) return "permission_denied";
-    if (!r.confirm) return "confirmation_required";
     if (!keyValid(r.idempotencyKey)) return "invalid_request";
+    // Ignored, also when a repeat is compared.
+    r.confirm = false;
     const key = JSON.stringify([step.caller, r.idempotencyKey]);
     const request = proto.toWireJsonString(proto.SubmitDraftRequestSchema, r);
     const earlier = this.runs.get(key);

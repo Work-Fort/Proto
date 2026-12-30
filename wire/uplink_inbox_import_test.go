@@ -174,25 +174,22 @@ var inboxHash = regexp.MustCompile(`^[0-9a-f]{64}$`)
 
 // inboxRequestError is what a request says by itself.
 func inboxRequestError(m proto.Message) string {
-	ok, confirmed := uplinkEnumsValid(m.ProtoReflect()), true
+	ok := uplinkEnumsValid(m.ProtoReflect())
+	hash := func(s string) bool { return s == "" || inboxHash.MatchString(s) }
 	switch r := m.(type) {
 	case *uplinkv1.PreviewInboxImportRequest:
 		ok = ok && r.MailboxId != "" && r.ReadersPageSize >= 0
 	case *uplinkv1.SetInboxImportRequest:
-		ok = ok && r.MailboxId != "" && r.ExpectedConnectionRevision > 0 && r.ExpectedMailboxRevision > 0 &&
+		ok = ok && r.MailboxId != "" && r.ExpectedConnectionRevision >= 0 && r.ExpectedMailboxRevision >= 0 &&
 			(r.ExpectedBindingRevision == nil || *r.ExpectedBindingRevision > 0) &&
-			inboxHash.MatchString(r.ExpectedAccountFingerprint) && inboxHash.MatchString(r.ExpectedConsentDigest)
-		confirmed = r.Confirm && r.AcknowledgesWholeInbox
+			hash(r.ExpectedAccountFingerprint) && hash(r.ExpectedConsentDigest)
 	case *uplinkv1.RevokeInboxImportRequest:
 		ok = ok && r.ExpectedRevision > 0
 	default:
 		ok = false
 	}
-	switch {
-	case !ok:
+	if !ok {
 		return "invalid_request"
-	case !confirmed:
-		return "confirmation_required"
 	}
 	return ""
 }
@@ -362,7 +359,8 @@ func inboxRevoke(b *uplinkv1.InboxImportBinding, reason uplinkv1.InboxImportRevo
 }
 
 // inboxSet is a reference server for a set, by the rules under "Consent". p is what
-// a preview says now, and last the revision of the connection's last binding.
+// a preview says now, and last the revision of the connection's last binding. What the
+// request leaves out isn't checked.
 func inboxSet(p *uplinkv1.PreviewInboxImportResponse, adapter string, last int64, r *uplinkv1.SetInboxImportRequest,
 	id string, by *commonv1.ActorRef, now *timestamppb.Timestamp,
 ) (binding, previous *uplinkv1.InboxImportBinding, code string) {
@@ -373,11 +371,13 @@ func inboxSet(p *uplinkv1.PreviewInboxImportResponse, adapter string, last int64
 	switch {
 	case adapter != uplinkv1.ProviderAdapterKind_PROVIDER_ADAPTER_KIND_IMAP_SMTP.String():
 		return nil, nil, "state_conflict"
-	case r.ExpectedConnectionRevision != p.ConnectionRevision, r.ExpectedMailboxRevision != p.MailboxRevision,
-		(current == nil) != (r.ExpectedBindingRevision == nil),
-		current != nil && current.Revision != *r.ExpectedBindingRevision:
+	case r.ExpectedConnectionRevision != 0 && r.ExpectedConnectionRevision != p.ConnectionRevision,
+		r.ExpectedMailboxRevision != 0 && r.ExpectedMailboxRevision != p.MailboxRevision,
+		r.ExpectedBindingRevision != nil && (current == nil || current.Revision != *r.ExpectedBindingRevision),
+		r.ExpectedBindingRevision == nil && r.ExpectedConsentDigest != "" && current != nil:
 		return nil, nil, "revision_conflict"
-	case r.ExpectedAccountFingerprint != p.Source.AccountFingerprint, r.ExpectedConsentDigest != p.ConsentDigest:
+	case r.ExpectedAccountFingerprint != "" && r.ExpectedAccountFingerprint != p.Source.AccountFingerprint,
+		r.ExpectedConsentDigest != "" && r.ExpectedConsentDigest != p.ConsentDigest:
 		return nil, nil, "consent_conflict"
 	}
 	if current != nil {
