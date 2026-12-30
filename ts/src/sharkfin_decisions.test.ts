@@ -41,14 +41,15 @@ interface Patch {
 const vectors = JSON.parse(
   readFileSync(new URL("../../contract-tests/sharkfin_decisions.json", import.meta.url), "utf8"),
 ) as {
-  requests: { id: string; query: string; body: JsonValue; limit: number; scope: string }[];
+  requests: { id: string; query: string; body: JsonValue; limit: number; scope: string; order: string }[];
   invalid_requests: { id: string; query: string }[];
   cursors: {
     id: string;
-    issued_to: { caller: string; scope: string } | null;
+    issued_to: { caller: string; scope: string; order?: string; legacy?: boolean } | null;
     cursor?: string;
     caller: string;
     scope: string;
+    order?: string;
     status: number;
   }[];
   responses: { id: string; body: JsonValue }[];
@@ -57,9 +58,10 @@ const vectors = JSON.parse(
     id: string;
     caller: string;
     scope: string;
+    order?: string;
     limit: number;
     open_count: number;
-    pages: { ids: string[]; change_before?: Patch; open_count?: number }[];
+    pages: { ids: string[]; change_before?: Patch; limit?: number; open_count?: number }[];
   }[];
   bindings: { id: string; for: string[]; targets: string[]; untargeted: boolean }[];
   changes: {
@@ -99,15 +101,17 @@ function readRequest(query: string) {
   const req = fromJson(requestSchema, body);
   if (req.limit < 0 || req.limit > 200) throw new Error("limit");
   if (!["", ...scopes].includes(req.scope)) throw new Error("scope");
+  if (!["", "asc", "desc"].includes(req.order)) throw new Error("order");
   return req;
 }
 
 describe("decisions request", () => {
-  it.each(vectors.requests)("$id", ({ query, body, limit, scope }) => {
+  it.each(vectors.requests)("$id", ({ query, body, limit, scope, order }) => {
     const req = readRequest(query);
     expect(proto.toWireJson(requestSchema, req)).toEqual(body);
     expect(req.limit || 50).toBe(limit);
     expect(req.scope || "for_me").toBe(scope);
+    expect(req.order || "asc").toBe(order);
   });
 
   it.each(vectors.invalid_requests)("refuses $id", ({ query }) => {
@@ -119,6 +123,7 @@ describe("decisions request", () => {
       [1, "limit"],
       [2, "cursor"],
       [3, "scope"],
+      [4, "order"],
     ]);
   });
 });
@@ -156,31 +161,34 @@ describe("decisions response", () => {
 interface Position {
   caller: string;
   scope: string;
+  /** Absent in a cursor from before the field existed, which is ascending. */
+  order?: string;
   sentAt: string;
   id: string;
 }
 
 const writeCursor = (at: Position) => Buffer.from(JSON.stringify(at)).toString("base64url");
 
-function readCursor(text: string, caller: string, scope: string): Position {
+function readCursor(text: string, caller: string, scope: string, order: string): Position {
   const at = JSON.parse(Buffer.from(text, "base64url").toString()) as Position;
-  if (at.caller !== caller || at.scope !== scope) throw new Error("the cursor is for another list");
+  if (at.caller !== caller || at.scope !== scope || (at.order ?? "asc") !== order) throw new Error("the cursor is for another list");
   return at;
 }
 
 describe("decisions cursor", () => {
-  it.each(vectors.cursors)("$id", ({ issued_to, cursor, caller, scope, status }) => {
+  it.each(vectors.cursors)("$id", ({ issued_to, cursor, caller, scope, order, status }) => {
     const text = issued_to
       ? writeCursor({
           caller: issued_to.caller,
           scope: issued_to.scope || "for_me",
+          ...(issued_to.legacy ? {} : { order: issued_to.order || "asc" }),
           sentAt: "2026-12-01T09:00:00.000Z",
           id: "9",
         })
       : (cursor ?? "");
     let got = 200;
     try {
-      readCursor(text, caller, scope || "for_me");
+      readCursor(text, caller, scope || "for_me", order || "asc");
     } catch {
       got = 400;
     }
@@ -233,11 +241,14 @@ function open(state: State, caller: string, scope: string): Position[] {
     .sort(compare);
 }
 
-function readPage(state: State, caller: string, scope: string, cursor: string, limit: number) {
-  let cards = open(state, caller, scope);
+function readPage(state: State, caller: string, scope: string, order: string, cursor: string, limit: number) {
+  const sign = order === "desc" ? -1 : 1;
+  let cards = open(state, caller, scope)
+    .map((c) => ({ ...c, order }))
+    .sort((a, b) => sign * compare(a, b));
   if (cursor !== "") {
-    const after = readCursor(cursor, caller, scope);
-    cards = cards.filter((c) => compare(c, after) > 0);
+    const after = readCursor(cursor, caller, scope, order);
+    cards = cards.filter((c) => sign * compare(c, after) > 0);
   }
   const page = cards.slice(0, limit);
   const last = page.at(-1);
@@ -249,13 +260,13 @@ function readPage(state: State, caller: string, scope: string, cursor: string, l
 }
 
 describe("decisions pages", () => {
-  it.each(vectors.lists)("$id", ({ caller, scope, limit, open_count, pages }) => {
+  it.each(vectors.lists)("$id", ({ caller, scope, order, limit, open_count, pages }) => {
     let state = vectors.state;
     let cursor = "";
     pages.forEach((want, i) => {
       if (i > 0) expect(cursor).not.toBe("");
       state = apply(state, want.change_before);
-      const got = readPage(state, caller, scope || "for_me", cursor, limit || 50);
+      const got = readPage(state, caller, scope || "for_me", order || "asc", cursor, want.limit ?? (limit || 50));
       expect(got.ids).toEqual(want.ids);
       expect(got.open_count).toBe(want.open_count ?? open_count);
       cursor = got.next;
@@ -304,7 +315,7 @@ describe("decisions.changed", () => {
       expect(told(vectors.state, state, change.cards)).toEqual(affected);
     }
     for (const { caller, scope, ids, open_count } of after) {
-      expect(readPage(state, caller, scope, "", 200)).toEqual({ ids, open_count, next: "" });
+      expect(readPage(state, caller, scope, "asc", "", 200)).toEqual({ ids, open_count, next: "" });
     }
   });
 

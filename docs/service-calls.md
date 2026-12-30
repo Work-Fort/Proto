@@ -604,12 +604,12 @@ caller, or that the caller sent. The rules are in
 - **Three scopes.** `for_me` (the default) has the cards that name the caller, in every channel
   and DM they can read, joined or not. `untargeted` has the cards that name nobody, in the
   channels they joined; only people can answer those. `sent` has the cards that the caller
-  posted. An unknown scope, a limit below 0 or above 200 and a cursor of another caller or
-  scope are `400`.
+  posted. An unknown scope or order, a limit below 0 or above 200 and a cursor of another
+  caller, scope or order are `400`.
 - **`sent` goes by who posted the card,** not by whom it is for. People, agents and services
   find each of their open cards there once, also those in DMs, in public channels that they
   can read but didn't join, and with only names that can't be resolved.
-- **`open_count` is always about `for_me`,** whatever the scope, limit or page. Sending a
+- **`open_count` is always about `for_me`,** whatever the scope, order, limit or page. Sending a
   card doesn't raise it, unless the card names its sender; then it counts once.
 - **Being listed gives no rights.** A withdrawal (`ResolveQuestionRequest`) checks write
   access again: a sender who can only read the channel gets `403`. The first response stands,
@@ -619,7 +619,12 @@ caller, or that the caller sent. The rules are in
 - **Cards belong to identities, not to names.** A rename keeps them. A name that can't be
   resolved is nobody, and never makes a card untargeted. The sender is an identity too.
 - **Access comes first.** Policy, membership and archiving are applied as they are now, before
-  counting and paging, on every page. Pages are oldest first by `(sent_at, id)`.
+  counting and paging, on every page.
+- **Two orders, by `(sent_at, id)`.** `order=asc` (the default) is oldest first, `order=desc`
+  its exact reverse: the first page has the newest cards of the whole list, and each next page
+  has older ones. A page starts strictly after the last card of the page before, also when that
+  card was closed since. Every page of a list needs the same order, but the limit may change. A
+  cursor from before `order` existed is one of `asc`.
 - **`decisions.changed` carries nothing.** It goes to every session of each affected user,
   also when they aren't a member of the channel or have just lost access to it. The client reads the
   list again, and also does so after every connect and reconnect. When a card is posted or
