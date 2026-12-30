@@ -362,13 +362,27 @@ func (x *RemoteDeviceLeaseUpdatedFrame) GetLease() *RemoteDeviceLease {
 }
 
 // RemoteDeviceStreamOpenFrame says that a connection arrived at the device's
-// lease endpoint. The client answers "stream_ready" or "stream_close".
+// lease endpoint. The client checks the binding, see "Stream binding" above, and
+// answers "stream_ready" or "stream_close".
 type RemoteDeviceStreamOpenFrame struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Frame discriminator, always "stream_open".
-	Type          string `protobuf:"bytes,1,opt,name=type,proto3" json:"type,omitempty"`
-	StreamId      uint32 `protobuf:"varint,2,opt,name=stream_id,json=streamId,proto3" json:"stream_id,omitempty"`
-	DeviceId      string `protobuf:"bytes,3,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
+	Type     string `protobuf:"bytes,1,opt,name=type,proto3" json:"type,omitempty"`
+	StreamId uint32 `protobuf:"varint,2,opt,name=stream_id,json=streamId,proto3" json:"stream_id,omitempty"`
+	DeviceId string `protobuf:"bytes,3,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
+	// The lease that the stream belongs to, as in RemoteDeviceLease.lease_id.
+	LeaseId string `protobuf:"bytes,4,opt,name=lease_id,json=leaseId,proto3" json:"lease_id,omitempty"`
+	// Never 0. Strictly increasing over the leases of a device while it stays
+	// registered. A JSON string in ProtoJSON ("7").
+	LeaseGeneration uint64 `protobuf:"varint,5,opt,name=lease_generation,json=leaseGeneration,proto3" json:"lease_generation,omitempty"`
+	// Kind of the device, as registered.
+	Kind string `protobuf:"bytes,6,opt,name=kind,proto3" json:"kind,omitempty"`
+	// Verified target recipient: the principal that the leased VM or job runs as, from
+	// Nexus's own record of the target. On an owner-lend it is who the device is lent
+	// to, NEVER the lender, so Nexus must not take it from the caller of the lease
+	// request. It is NEVER something that the guest asserted. Equal to
+	// RemoteDeviceLease.lessee.
+	Recipient     string `protobuf:"bytes,7,opt,name=recipient,proto3" json:"recipient,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -420,6 +434,34 @@ func (x *RemoteDeviceStreamOpenFrame) GetStreamId() uint32 {
 func (x *RemoteDeviceStreamOpenFrame) GetDeviceId() string {
 	if x != nil {
 		return x.DeviceId
+	}
+	return ""
+}
+
+func (x *RemoteDeviceStreamOpenFrame) GetLeaseId() string {
+	if x != nil {
+		return x.LeaseId
+	}
+	return ""
+}
+
+func (x *RemoteDeviceStreamOpenFrame) GetLeaseGeneration() uint64 {
+	if x != nil {
+		return x.LeaseGeneration
+	}
+	return 0
+}
+
+func (x *RemoteDeviceStreamOpenFrame) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *RemoteDeviceStreamOpenFrame) GetRecipient() string {
+	if x != nil {
+		return x.Recipient
 	}
 	return ""
 }
@@ -635,11 +677,15 @@ const file_workfort_nexus_v1_remote_device_tunnel_proto_rawDesc = "" +
 	"\x1dRemoteDeviceLeaseUpdatedFrame\x12\x12\n" +
 	"\x04type\x18\x01 \x01(\tR\x04type\x12\x1b\n" +
 	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\x12:\n" +
-	"\x05lease\x18\x03 \x01(\v2$.workfort.nexus.v1.RemoteDeviceLeaseR\x05lease\"k\n" +
+	"\x05lease\x18\x03 \x01(\v2$.workfort.nexus.v1.RemoteDeviceLeaseR\x05lease\"\xe3\x01\n" +
 	"\x1bRemoteDeviceStreamOpenFrame\x12\x12\n" +
 	"\x04type\x18\x01 \x01(\tR\x04type\x12\x1b\n" +
 	"\tstream_id\x18\x02 \x01(\rR\bstreamId\x12\x1b\n" +
-	"\tdevice_id\x18\x03 \x01(\tR\bdeviceId\"O\n" +
+	"\tdevice_id\x18\x03 \x01(\tR\bdeviceId\x12\x19\n" +
+	"\blease_id\x18\x04 \x01(\tR\aleaseId\x12)\n" +
+	"\x10lease_generation\x18\x05 \x01(\x04R\x0fleaseGeneration\x12\x12\n" +
+	"\x04kind\x18\x06 \x01(\tR\x04kind\x12\x1c\n" +
+	"\trecipient\x18\a \x01(\tR\trecipient\"O\n" +
 	"\x1cRemoteDeviceStreamReadyFrame\x12\x12\n" +
 	"\x04type\x18\x01 \x01(\tR\x04type\x12\x1b\n" +
 	"\tstream_id\x18\x02 \x01(\rR\bstreamId\"g\n" +

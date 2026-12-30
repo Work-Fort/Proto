@@ -47,6 +47,7 @@ describe("remote device tunnel frames", () => {
   it("round-trips the stream frames", () => {
     const open = read(RemoteDeviceStreamOpenFrameSchema, "remote_device_stream_open.json");
     expect([open.streamId, open.deviceId]).toEqual([1, "rdev_1"]);
+    expect([open.leaseId, open.leaseGeneration, open.kind, open.recipient]).toEqual(["l1", 7n, "adb", "agent-1"]);
     expect(read(RemoteDeviceStreamReadyFrameSchema, "remote_device_stream_ready.json").streamId).toBe(1);
     const close = read(RemoteDeviceStreamCloseFrameSchema, "remote_device_stream_close.json");
     expect([close.streamId, close.reason]).toEqual([1, "busy"]);

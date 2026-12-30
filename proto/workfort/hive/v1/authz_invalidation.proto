@@ -1,0 +1,130 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// The feed of authorization changes. A service that keeps something open on the
+// strength of POST /v1/authz/check, such as a device lease, learns from it at once
+// that an answer may no longer hold:
+//
+//   GET /v1/authz/invalidations/stream?after_seq=<uint64>&epoch=<string>
+//       StreamAuthzInvalidationsRequest (query) -> AuthzInvalidationEvent
+//
+// Access. Only an authenticated service with a global authz:check; everyone else gets
+// 403. The capability alone is not enough. Hive ends the stream when the caller
+// loses either.
+//
+// Transport. Server-sent events: Content-Type text/event-stream and Cache-Control
+// private, no-store. The data of each event is one AuthzInvalidationEvent as ProtoJSON
+// on one line, so epoch and seq come from the data; "id:" and Last-Event-ID are not
+// used. Hive pushes; nobody polls while nothing changes. When there is nothing to send,
+// Hive writes an SSE comment (": keepalive") at least every 15 seconds. A consumer
+// that has read nothing for 45 seconds takes the stream as lost.
+//
+// An event is only a hint to ask again. It says what may have changed, never what is
+// allowed now, and has only opaque IDs: no policy text, no list of grants, no reason.
+// The consumer always asks POST /v1/authz/check, and never derives an answer from
+// an event or from the absence of one.
+//
+// Order. epoch names one history of the feed. It changes whenever Hive can't promise
+// that the history goes on, for example after its database was reset or restored,
+// where the same seq can come again for something else. So a seq means nothing
+// without its epoch. Within an epoch:
+//   - seq starts at 1 and strictly increases in the order in which the changes were
+//     committed. It can skip numbers; a skipped number alone is no loss.
+//   - Hive sends an event only after its change is committed and visible to
+//     POST /v1/authz/check, and never sends a later change first.
+//   - Going from stored to live events loses, repeats and reorders nothing, also for
+//     changes that are committed at that moment.
+//
+// Start and resume. The consumer sends the epoch and seq of the last event that it
+// took, and Hive sends everything after it. Instead Hive first sends one GAP event,
+// with the current epoch and high_water_seq, when it can't do that:
+//   - epoch is not the current one. An absent epoch, as on a first connect, never is.
+//   - after_seq is older than the history that Hive still has, so that an event after
+//     it is gone.
+//   - after_seq is higher than the current seq of the epoch.
+// After a GAP the same stream goes on with the events after high_water_seq. The
+// consumer continues from there: epoch and high_water_seq are its new position.
+//
+// Consumer. It fails closed:
+//   1. On loss of the stream, on a GAP, and on an event that breaks the order (another
+//      epoch without a GAP, or a seq that is not higher than the last one) it suspends
+//      everything that depends on an earlier answer, at once: existing traffic and new
+//      stream opens. After broken order it also reconnects.
+//   2. It opens the stream first and only then rechecks each active lease with
+//      POST /v1/authz/check, so that a change during the recheck is either in the
+//      answer or in the stream.
+//   3. It buffers the events that arrive meanwhile. One that matches a lease whose
+//      check was already sent voids that answer, and the lease is checked again.
+//   4. It resumes a lease only when the stream is up, its last check began after the
+//      last matching event, and that check allowed it.
+//   5. A denied lease ends for good. A later grant needs a new lease.
+//   6. A check that fails or gets no answer allows nothing; the lease stays
+//      suspended.
+// In normal operation an event does the same to the leases that it matches: suspend,
+// recheck, then resume or end.
+//
+// Matching. A lease matches when it fits every selector that is set. An empty selector,
+// or one that the consumer can't compare with its leases, fits every lease. POLICY,
+// UNSPECIFIED and a kind that the consumer doesn't know match all leases. When in doubt,
+// recheck: too many rechecks are safe, a missing one is not.
+//
+// Cases: contract-tests/hive_authz_invalidation.json.
+
+// AuthzInvalidationKind says what changed.
+enum AuthzInvalidationKind {
+  // Never sent. Read like a kind that the consumer doesn't know: recheck all.
+  AUTHZ_INVALIDATION_KIND_UNSPECIFIED = 0;
+  // Standing grants of a device were added, changed or removed: owner, device_kind
+  // and device_serial.
+  AUTHZ_INVALIDATION_KIND_DEVICE_GRANT = 1;
+  // The access state of an agent changed, or the agent was deleted: agent_id.
+  AUTHZ_INVALIDATION_KIND_AGENT_ACCESS = 2;
+  // Somebody joined or left a team: team_id, and agent_id when it is an agent. A move
+  // is two events, first for the team that was left.
+  AUTHZ_INVALIDATION_KIND_TEAM_MEMBERSHIP = 3;
+  // A policy, role or capability changed. It has no selectors: recheck all.
+  AUTHZ_INVALIDATION_KIND_POLICY = 4;
+  // Events may be missing: suspend and recheck all. See "Start and resume".
+  AUTHZ_INVALIDATION_KIND_GAP = 5;
+}
+
+// StreamAuthzInvalidationsRequest is the query of GET
+// /v1/authz/invalidations/stream. A first connect sends neither and gets a GAP.
+message StreamAuthzInvalidationsRequest {
+  // seq of the last event taken, or high_water_seq of the last GAP if none came
+  // after it.
+  uint64 after_seq = 1;
+  // epoch of that event.
+  string epoch = 2;
+}
+
+// AuthzInvalidationEvent is the data of one server-sent event of GET
+// /v1/authz/invalidations/stream. Only the selectors of its kind are set.
+message AuthzInvalidationEvent {
+  // Opaque; compare it only for equality. Always set.
+  string epoch = 1;
+  // Position in the epoch; a JSON string in ProtoJSON ("42"). 0, so left out, only
+  // on a GAP, which is no change itself.
+  uint64 seq = 2;
+  // When the change was committed; on a GAP, when Hive sent it. For people and logs,
+  // never for the order.
+  google.protobuf.Timestamp occurred_at = 3;
+  AuthzInvalidationKind kind = 4;
+  // DEVICE_GRANT: the device, as in AuthzResource. owner is an OIDC subject.
+  string owner = 5;
+  string device_kind = 6;
+  string device_serial = 7;
+  // AGENT_ACCESS and TEAM_MEMBERSHIP. Empty on TEAM_MEMBERSHIP: the member is no
+  // agent.
+  string agent_id = 8;
+  // TEAM_MEMBERSHIP.
+  string team_id = 9;
+  // GAP only: the seq in this epoch up to which events may be missing. The stream
+  // goes on after it. 0, so left out, when the epoch has no events yet.
+  uint64 high_water_seq = 10;
+}

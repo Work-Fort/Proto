@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/nexus/v1/remote_device_endpoints.proto.
  */
 export const file_workfort_nexus_v1_remote_device_endpoints: GenFile = /*@__PURE__*/
-  fileDesc("Ci93b3JrZm9ydC9uZXh1cy92MS9yZW1vdGVfZGV2aWNlX2VuZHBvaW50cy5wcm90bxIRd29ya2ZvcnQubmV4dXMudjEihAEKHFJlbW90ZURldmljZUVuZHBvaW50U25hcHNob3QSFgoOdm1faW5zdGFuY2VfaWQYASABKAkSEAoIcmV2aXNpb24YAiABKAQSOgoJZW5kcG9pbnRzGAMgAygLMicud29ya2ZvcnQubmV4dXMudjEuUmVtb3RlRGV2aWNlRW5kcG9pbnQiXAoUUmVtb3RlRGV2aWNlRW5kcG9pbnQSEAoIbGVhc2VfaWQYASABKAkSDAoEa2luZBgCIAEoCRIQCghlbmRwb2ludBgDIAEoCRISCgpleHBpcmVzX2F0GAQgASgJQj1aO2dpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9uZXh1cy92MTtuZXh1c3YxYgZwcm90bzM");
+  fileDesc("Ci93b3JrZm9ydC9uZXh1cy92MS9yZW1vdGVfZGV2aWNlX2VuZHBvaW50cy5wcm90bxIRd29ya2ZvcnQubmV4dXMudjEihAEKHFJlbW90ZURldmljZUVuZHBvaW50U25hcHNob3QSFgoOdm1faW5zdGFuY2VfaWQYASABKAkSEAoIcmV2aXNpb24YAiABKAQSOgoJZW5kcG9pbnRzGAMgAygLMicud29ya2ZvcnQubmV4dXMudjEuUmVtb3RlRGV2aWNlRW5kcG9pbnQicwoUUmVtb3RlRGV2aWNlRW5kcG9pbnQSEAoIbGVhc2VfaWQYASABKAkSDAoEa2luZBgCIAEoCRIQCghlbmRwb2ludBgDIAEoCRISCgpleHBpcmVzX2F0GAQgASgJEhUKDXVudGlsX3Jldm9rZWQYBSABKAhCPVo7Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L25leHVzL3YxO25leHVzdjFiBnByb3RvMw");
 
 /**
  * RemoteDeviceEndpointSnapshot is the ProtoJSON file written atomically by the
@@ -76,8 +76,9 @@ export const RemoteDeviceEndpointSnapshotSchema: GenMessage<RemoteDeviceEndpoint
 
 /**
  * RemoteDeviceEndpoint describes one committed remote-device lease reachable
- * from inside the VM. Contains no keys, tokens, owner identities, or raw
- * device serials.
+ * from inside the VM. Contains no keys, tokens, owner or recipient identities, or
+ * raw device serials: the verified recipient of a lease goes only to the device's
+ * client (RemoteDeviceStreamOpenFrame), never into this file.
  *
  * @generated from message workfort.nexus.v1.RemoteDeviceEndpoint
  */
@@ -102,11 +103,21 @@ export type RemoteDeviceEndpoint = Message<"workfort.nexus.v1.RemoteDeviceEndpoi
   endpoint: string;
 
   /**
-   * RFC 3339 UTC lease expiry timestamp; empty when unbounded.
+   * RFC 3339 UTC lease expiry timestamp; left out when until_revoked is true.
    *
    * @generated from field: string expires_at = 4;
    */
   expiresAt: string;
+
+  /**
+   * The lease has no deadline. It still ends with its session, and the endpoint
+   * then leaves the snapshot. With neither this nor expires_at, from an older
+   * Nexus, the duration is unknown: use the endpoint while it is listed and never
+   * assume that it stays.
+   *
+   * @generated from field: bool until_revoked = 5;
+   */
+  untilRevoked: boolean;
 };
 
 /**

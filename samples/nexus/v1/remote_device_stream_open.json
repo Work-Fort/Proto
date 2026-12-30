@@ -1,1 +1,1 @@
-{"type":"stream_open","stream_id":1,"device_id":"rdev_1"}
+{"type":"stream_open","stream_id":1,"device_id":"rdev_1","lease_id":"l1","lease_generation":"7","kind":"adb","recipient":"agent-1"}

@@ -1751,7 +1751,12 @@ type CheckAuthzRequest struct {
 	// Agent ID or OIDC subject; empty checks the caller.
 	Principal string `protobuf:"bytes,2,opt,name=principal,proto3" json:"principal,omitempty"`
 	// Absent for a global check.
-	Resource      *AuthzResource `protobuf:"bytes,3,opt,name=resource,proto3" json:"resource,omitempty"`
+	Resource *AuthzResource `protobuf:"bytes,3,opt,name=resource,proto3" json:"resource,omitempty"`
+	// The owner of the device lends it to principal for one lease: check only whether
+	// principal is eligible, without a standing grant. Services with a global
+	// authz:check only. It says nothing about the owner's consent, and is never a
+	// second try after a denial. See "Owner-lend check" at the top.
+	OwnerLend     bool `protobuf:"varint,4,opt,name=owner_lend,json=ownerLend,proto3" json:"owner_lend,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1805,6 +1810,13 @@ func (x *CheckAuthzRequest) GetResource() *AuthzResource {
 		return x.Resource
 	}
 	return nil
+}
+
+func (x *CheckAuthzRequest) GetOwnerLend() bool {
+	if x != nil {
+		return x.OwnerLend
+	}
+	return false
 }
 
 // AuthzResource is what a capability is used on.
@@ -1891,7 +1903,9 @@ func (x *AuthzResource) GetTeam() string {
 type CheckAuthzResponse struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	Allowed bool                   `protobuf:"varint,1,opt,name=allowed,proto3" json:"allowed,omitempty"`
-	// Open reason (for example "owner", "granted_agent", "not_granted").
+	// Open reason (for example "owner", "granted_agent", "not_granted",
+	// "unknown_principal", "missing_capability"). "owner_lend" only for an allowed
+	// check with owner_lend.
 	Reason        string `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2104,13 +2118,15 @@ const file_workfort_hive_v1_agent_api_proto_rawDesc = "" +
 	"\x03key\x18\n" +
 	" \x01(\tR\x03key\"C\n" +
 	"\x13ListApiKeysResponse\x12,\n" +
-	"\x04keys\x18\x01 \x03(\v2\x18.workfort.hive.v1.ApiKeyR\x04keys\"\x8e\x01\n" +
+	"\x04keys\x18\x01 \x03(\v2\x18.workfort.hive.v1.ApiKeyR\x04keys\"\xad\x01\n" +
 	"\x11CheckAuthzRequest\x12\x1e\n" +
 	"\n" +
 	"capability\x18\x01 \x01(\tR\n" +
 	"capability\x12\x1c\n" +
 	"\tprincipal\x18\x02 \x01(\tR\tprincipal\x12;\n" +
-	"\bresource\x18\x03 \x01(\v2\x1f.workfort.hive.v1.AuthzResourceR\bresource\"y\n" +
+	"\bresource\x18\x03 \x01(\v2\x1f.workfort.hive.v1.AuthzResourceR\bresource\x12\x1d\n" +
+	"\n" +
+	"owner_lend\x18\x04 \x01(\bR\townerLend\"y\n" +
 	"\rAuthzResource\x12\x12\n" +
 	"\x04type\x18\x01 \x01(\tR\x04type\x12\x12\n" +
 	"\x04kind\x18\x02 \x01(\tR\x04kind\x12\x16\n" +

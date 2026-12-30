@@ -417,7 +417,7 @@ that have no generated bindings (Scope's Android parser tests,
 | `nexus/v1/remote_device_registered.json` | `workfort.nexus.v1.RemoteDevicesRegisteredFrame` (a text frame of the `GET /v1/remote-devices/connect` WebSocket, sent by Nexus) |
 | `nexus/v1/remote_device_lease_updated.json` | `workfort.nexus.v1.RemoteDeviceLeaseUpdatedFrame` (a text frame of the `GET /v1/remote-devices/connect` WebSocket, sent by Nexus; granted) |
 | `nexus/v1/remote_device_lease_ended.json` | `workfort.nexus.v1.RemoteDeviceLeaseUpdatedFrame` (a text frame of the `GET /v1/remote-devices/connect` WebSocket, sent by Nexus; ended, no `lease`) |
-| `nexus/v1/remote_device_stream_open.json` | `workfort.nexus.v1.RemoteDeviceStreamOpenFrame` (a text frame of the `GET /v1/remote-devices/connect` WebSocket, sent by Nexus) |
+| `nexus/v1/remote_device_stream_open.json` | `workfort.nexus.v1.RemoteDeviceStreamOpenFrame` (a text frame of the `GET /v1/remote-devices/connect` WebSocket, sent by Nexus; bound to its lease and verified recipient) |
 | `nexus/v1/remote_device_stream_ready.json` | `workfort.nexus.v1.RemoteDeviceStreamReadyFrame` (a text frame of the `GET /v1/remote-devices/connect` WebSocket, sent by the client) |
 | `nexus/v1/remote_device_stream_close.json` | `workfort.nexus.v1.RemoteDeviceStreamCloseFrame` (a text frame of the `GET /v1/remote-devices/connect` WebSocket, sent by either side) |
 | `nexus/v1/remote_device_tunnel_error.json` | `workfort.nexus.v1.RemoteDeviceTunnelErrorFrame` (a text frame of the `GET /v1/remote-devices/connect` WebSocket, sent by Nexus) |
@@ -443,7 +443,7 @@ that have no generated bindings (Scope's Android parser tests,
 | `nexus/v1/remote_device_peer_stream_close.json` | `workfort.nexus.v1.RemoteDevicePeerStreamCloseFrame` (optional text frame before a bridged stream closes, sent by either side) |
 | `nexus/v1/remote_device_peer_error.json` | `workfort.nexus.v1.RemoteDevicePeerError` (error answer of the `/v1/peer/remote-devices/...` routes) |
 | `nexus/v1/remote_device_endpoints_empty.json` | `workfort.nexus.v1.RemoteDeviceEndpointSnapshot` (file `/run/nexus/remote-devices/endpoints.json` in a VM; the empty snapshot written before boot) |
-| `nexus/v1/remote_device_endpoints.json` | `workfort.nexus.v1.RemoteDeviceEndpointSnapshot` (file `/run/nexus/remote-devices/endpoints.json` in a VM; two leases, the second without an expiry) |
+| `nexus/v1/remote_device_endpoints.json` | `workfort.nexus.v1.RemoteDeviceEndpointSnapshot` (file `/run/nexus/remote-devices/endpoints.json` in a VM; two leases, the second with `until_revoked` and no `expires_at`) |
 | `nexus/v1/remote_device_peer_error_stale_epoch.json` | `workfort.nexus.v1.RemoteDevicePeerError` (error answer of the `/v1/peer/remote-devices/...` routes; the device was registered anew) |
 | `nexus/v1/remote_device_peer_ownership_claim_request.json` | `workfort.nexus.v1.ClaimRemoteDeviceOwnershipRequest` (body of `POST /v1/peer/remote-devices/ownership/claim`; claims a device after an older registration) |
 | `nexus/v1/remote_device_peer_ownership_claim_response.json` | `workfort.nexus.v1.ClaimRemoteDeviceOwnershipResponse` (answer of `POST /v1/peer/remote-devices/ownership/claim`; no `projection_revision`, it is 0) |

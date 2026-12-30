@@ -94,6 +94,39 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
 //     active. It stays denied until an authorized caller enables it.
 //
 // Cases: contract-tests/hive_directory_access_state.json.
+//
+// Owner-lend check. POST /v1/authz/check with owner_lend true asks whether a
+// recipient may be lent one device by its owner, for one lease, without a standing
+// grant of the owner:
+//
+//   - It is only about the recipient, NOT about the owner's consent. Hive doesn't
+//     know whether the owner agreed and doesn't say so. The service that lends the
+//     device (Nexus) proves the consent itself, by authenticating the owner's own
+//     request, and keeps the proof with that one lease.
+//   - Only an authenticated service with a global authz:check may set it; everyone
+//     else gets 403. The capability alone is not enough: a person or an agent that
+//     has it is refused as well.
+//   - 422 when the request is no owner-lend: principal is empty or the caller itself,
+//     resource is absent or not a "device", its kind, serial or owner is missing or
+//     invalid, or capability is not "device:use".
+//   - Hive checks everything that a standing check does, except one thing: it doesn't
+//     look for a grant of the owner (DeviceGrants). An unknown recipient is denied with
+//     "unknown_principal". An agent that is not AGENT_ACCESS_STATE_ACTIVE, and a
+//     recipient without device:use on its own team, are denied with
+//     "missing_capability". Otherwise the answer is allowed with "owner_lend".
+//   - It writes nothing: no standing grant is made, changed or removed.
+//   - The asking service decides which check it needs before it asks, from who made
+//     the request: the authenticated owner, or somebody else. It NEVER asks again with
+//     owner_lend after a standing check was denied: that would turn every denial into
+//     a permission. A recheck of a lease uses the same owner_lend as the first check.
+//   - An older Hive ignores or refuses the field. So the service accepts an owner-lend
+//     only when allowed is true and reason is exactly "owner_lend"; "granted_agent" or
+//     "owner" answers another question.
+//
+// Changes that can end an earlier answer are announced by the feed in
+// authz_invalidation.proto.
+//
+// Cases: contract-tests/hive_authz_invalidation.json, "owner_lend".
 
 // AgentAccessState says whether an agent may act. See "Agent access" at the top.
 enum AgentAccessState {
@@ -372,6 +405,11 @@ message CheckAuthzRequest {
   string principal = 2;
   // Absent for a global check.
   AuthzResource resource = 3;
+  // The owner of the device lends it to principal for one lease: check only whether
+  // principal is eligible, without a standing grant. Services with a global
+  // authz:check only. It says nothing about the owner's consent, and is never a
+  // second try after a denial. See "Owner-lend check" at the top.
+  bool owner_lend = 4;
 }
 
 // AuthzResource is what a capability is used on.
@@ -389,6 +427,8 @@ message AuthzResource {
 // CheckAuthzResponse is its answer; a denial is 200 with allowed false.
 message CheckAuthzResponse {
   bool allowed = 1;
-  // Open reason (for example "owner", "granted_agent", "not_granted").
+  // Open reason (for example "owner", "granted_agent", "not_granted",
+  // "unknown_principal", "missing_capability"). "owner_lend" only for an allowed
+  // check with owner_lend.
   string reason = 2;
 }

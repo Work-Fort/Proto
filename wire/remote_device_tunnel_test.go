@@ -44,6 +44,7 @@ func remoteDeviceTunnelSamples() map[string]proto.Message {
 		},
 		"nexus/v1/remote_device_stream_open.json": &nexusv1.RemoteDeviceStreamOpenFrame{
 			Type: "stream_open", StreamId: 1, DeviceId: "rdev_1",
+			LeaseId: "l1", LeaseGeneration: 7, Kind: "adb", Recipient: "agent-1",
 		},
 		"nexus/v1/remote_device_stream_ready.json": &nexusv1.RemoteDeviceStreamReadyFrame{
 			Type: "stream_ready", StreamId: 1,

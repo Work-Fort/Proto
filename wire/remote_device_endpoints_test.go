@@ -10,7 +10,7 @@ import (
 )
 
 // remoteDeviceEndpointSamples are the first two snapshots of one VM run: empty
-// before boot, then two leases, the second without an expiry.
+// before boot, then two leases, the second until it is revoked.
 func remoteDeviceEndpointSamples() map[string]proto.Message {
 	return map[string]proto.Message{
 		"nexus/v1/remote_device_endpoints_empty.json": &nexusv1.RemoteDeviceEndpointSnapshot{
@@ -20,7 +20,7 @@ func remoteDeviceEndpointSamples() map[string]proto.Message {
 			VmInstanceId: "run-1", Revision: 2,
 			Endpoints: []*nexusv1.RemoteDeviceEndpoint{
 				{LeaseId: "l1", Kind: "adb", Endpoint: "10.0.0.1:5555", ExpiresAt: "2026-12-27T05:10:00Z"},
-				{LeaseId: "l2", Kind: "adb", Endpoint: "10.0.0.1:5556"},
+				{LeaseId: "l2", Kind: "adb", Endpoint: "10.0.0.1:5556", UntilRevoked: true},
 			},
 		},
 	}
@@ -46,9 +46,9 @@ func TestRemoteDeviceEndpointSnapshotEmpty(t *testing.T) {
 }
 
 // The file is readable by everything in the VM, so an endpoint has only these
-// fields: no key, token, owner or device serial.
+// fields: no key, token, owner, recipient or device serial.
 func TestRemoteDeviceEndpointFields(t *testing.T) {
-	want := []string{"lease_id", "kind", "endpoint", "expires_at"}
+	want := []string{"lease_id", "kind", "endpoint", "expires_at", "until_revoked"}
 	fields := (&nexusv1.RemoteDeviceEndpoint{}).ProtoReflect().Descriptor().Fields()
 	if fields.Len() != len(want) {
 		t.Fatalf("got %d fields, want %v", fields.Len(), want)

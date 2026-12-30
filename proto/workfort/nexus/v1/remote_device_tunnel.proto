@@ -26,6 +26,27 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1
 // big-endian stream_id, then at most 262144 (256 KiB) raw bytes.
 //
 // Nexus numbers the streams of a connection from 1, so a stream_id is never 0.
+//
+// Stream binding. "stream_open" says which lease the stream is for: (kind, device_id,
+// recipient, lease_id, lease_generation). Nexus fills in all of it from its own
+// record of the lease, never from what the VM, the job or anything else that connects
+// to the endpoint says. Before it answers "stream_ready" or takes any data, the client
+// checks that
+//   - the five are all set, and kind is the one it registered for device_id;
+//   - lease_id is the device's lease in the last "lease_updated", which Nexus sends
+//     before the first "stream_open" of a lease, and recipient is that lease's lessee
+//     and not its lent_by;
+//   - lease_generation is the one it saw before for this lease_id, or for a new
+//     lease_id higher than any it saw for the device on this connection.
+// Otherwise it answers "stream_close", for example with reason "stale_binding", and
+// carries nothing. The client then keeps the stream bound to exactly these values: it
+// ends the stream when the lease ends or another one replaces it, and never moves it
+// to another lease or recipient.
+//
+// An older Nexus sends none of kind, recipient, lease_id and lease_generation. A
+// client may accept that only for a kind that it already bridged before this binding
+// existed, such as "adb". For every newer kind a missing binding is refused. A binding
+// that is there in part is refused for every kind.
 
 // RegisterRemoteDevicesFrame is the full set of devices attached to the
 // client, sent on connect and again on every change. A device left out is
@@ -91,12 +112,26 @@ message RemoteDeviceLeaseUpdatedFrame {
 }
 
 // RemoteDeviceStreamOpenFrame says that a connection arrived at the device's
-// lease endpoint. The client answers "stream_ready" or "stream_close".
+// lease endpoint. The client checks the binding, see "Stream binding" above, and
+// answers "stream_ready" or "stream_close".
 message RemoteDeviceStreamOpenFrame {
   // Frame discriminator, always "stream_open".
   string type = 1;
   uint32 stream_id = 2;
   string device_id = 3;
+  // The lease that the stream belongs to, as in RemoteDeviceLease.lease_id.
+  string lease_id = 4;
+  // Never 0. Strictly increasing over the leases of a device while it stays
+  // registered. A JSON string in ProtoJSON ("7").
+  uint64 lease_generation = 5;
+  // Kind of the device, as registered.
+  string kind = 6;
+  // Verified target recipient: the principal that the leased VM or job runs as, from
+  // Nexus's own record of the target. On an owner-lend it is who the device is lent
+  // to, NEVER the lender, so Nexus must not take it from the caller of the lease
+  // request. It is NEVER something that the guest asserted. Equal to
+  // RemoteDeviceLease.lessee.
+  string recipient = 7;
 }
 
 // RemoteDeviceStreamReadyFrame says that the client can carry the stream.

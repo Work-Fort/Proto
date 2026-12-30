@@ -342,7 +342,7 @@ func TestRemoteDevicePeerTargetForms(t *testing.T) {
 // it can be mistaken for neither.
 func TestRemoteDevicePeerAttachFields(t *testing.T) {
 	want := "caller worker_principal expected_owner expected_registration_epoch expected_kind " +
-		"expected_serial target_node_id target ttl_sec request_id"
+		"expected_serial target_node_id target ttl_sec request_id expires_at until_revoked"
 	fields := (&nexusv1.PeerAttachRemoteDeviceRequest{}).ProtoReflect().Descriptor().Fields()
 	var got []string
 	for i := range fields.Len() {
