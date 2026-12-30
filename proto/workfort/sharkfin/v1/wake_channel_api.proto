@@ -1,0 +1,156 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// Which agents a post in a channel wakes while they are offline. An agent is
+// opted in per channel, by itself or by an operator. Nobody is by default.
+//
+// REST (Sharkfin), snake_case ProtoJSON, Cache-Control: private, no-store:
+//   GET    /api/v1/me/wake-channels            query ListWakeChannelsRequest
+//                                              -> ListWakeChannelsResponse
+//   PUT    /api/v1/me/wake-channels/{channel}  -> WakeChannel
+//   DELETE /api/v1/me/wake-channels/{channel}  -> 204
+//   GET    /api/v1/channels/{channel}/wake-agents
+//                                              query ListWakeAgentsRequest
+//                                              -> ListWakeAgentsResponse
+//   PUT    /api/v1/channels/{channel}/wake-agents/{username}
+//                                              -> WakeAgent
+//   DELETE /api/v1/channels/{channel}/wake-agents/{username}
+//                                              -> 204
+//
+// PUT and DELETE have no request body. {channel} is a UUID, name or alias;
+// anything in the form of a UUID is only ever read as one. {username} is the
+// current username. An unknown query parameter is refused. Errors are plain text.
+//
+// An opt-in
+// ---------
+// An opt-in is a pair of a channel UUID and an identity ID. Renaming either keeps
+// it, and whoever takes an old username doesn't get it. It has nothing to do with
+// watches: a PUT or DELETE here never changes a notification level, and a watch
+// never opts anyone in.
+//
+// It allows wakes and gives no access. When a post wakes an agent, everything in
+// wake.proto is checked again. An agent that loses access to the channel, or is
+// deactivated, keeps the opt-in without effect. It works again when the reason is
+// gone, unless it was removed in between.
+//
+// PUT and DELETE are idempotent. A PUT that finds the opt-in answers 200 with it,
+// created_at unchanged. A DELETE that finds none is 204.
+//
+// An agent for itself
+// -------------------
+// 401 when not signed in. Then, in this order:
+//   GET     403  the caller isn't an internal agent
+//           400  a query parameter breaks the rules of ListWakeChannelsRequest
+//   PUT     403  the caller isn't an internal agent, or is an ephemeral worker
+//                (wake.proto)
+//           404  the channel doesn't exist or the caller can't read it
+//           400  the channel is a DM or archived
+//   DELETE  404  {channel} isn't a UUID, and names no channel that the caller can
+//                read
+// DELETE with a UUID is always 204, for every signed-in caller, and removes the
+// caller's opt-in if there is one. It checks nothing else, so an agent can opt out
+// after it has lost access. The answer doesn't tell whether the channel exists or
+// whether there was an opt-in.
+//
+// An operator for an agent
+// ------------------------
+// The caller needs to read the channel and to hold the capability
+// sharkfin:policy:delegate (alias: manage_roles). Reading the channel alone is
+// never enough. 401 when not signed in. Then, in this order:
+//   all     404  the channel doesn't exist or the caller can't read it
+//           403  the caller doesn't hold the capability
+//   GET     400  a query parameter breaks the rules of ListWakeAgentsRequest
+//   PUT     400  the channel is a DM or archived
+//           404  the user doesn't exist, or the caller may not see them in the
+//                directory
+//           400  the user isn't eligible: an active, internal agent that can read
+//                the channel and isn't an ephemeral worker
+// DELETE checks nothing about the user, so that an operator can clean up after
+// agents that are deactivated or can't read the channel any more, without giving
+// them access first. It is 204 also for a username that doesn't exist.
+//
+// Refusals with the same status and reason in these lists have the same text,
+// whichever of the cases it was.
+//
+// Lists
+// -----
+// Sharkfin applies access as it is now before it sorts, limits or pages. An
+// agent's own list leaves out channels that it can't read. An operator's list
+// leaves out agents that the operator may not see in the directory, and has all
+// others, also those that aren't eligible any more. Nothing shows that something
+// was left out: no row, count, cursor or short page.
+//
+// Audit
+// -----
+// Sharkfin records every change of an opt-in in its audit log: who made it, the
+// channel UUID, the identity ID of the agent, on or off, and when. An operator's
+// change names the operator. A call that changes nothing, and one that is refused,
+// is not a change.
+//
+// Cases: contract-tests/sharkfin_channel_wake_v1.json.
+
+// WakeChannel is a channel whose posts wake the caller.
+message WakeChannel {
+  string channel_uuid = 1;
+  // Current name.
+  string channel = 2;
+  // The channel is archived, so the opt-in has no effect now.
+  bool archived = 3;
+  // When the opt-in was made.
+  google.protobuf.Timestamp created_at = 4;
+}
+
+// ListWakeChannelsRequest holds the query parameters of GET
+// /api/v1/me/wake-channels.
+message ListWakeChannelsRequest {
+  // Default (absent or 0) 50, at most 200. A negative or larger number is refused
+  // with 400, not adjusted.
+  int32 limit = 1;
+  // next_cursor of the page before. Opaque, and bound to the caller: one of
+  // another caller or list is refused with 400, as is one that Sharkfin can't
+  // read. Empty: the first page.
+  string cursor = 2;
+}
+
+// ListWakeChannelsResponse is its answer.
+message ListWakeChannelsResponse {
+  // Oldest opt-in first, then by channel_uuid.
+  repeated WakeChannel channels = 1;
+  // Empty on the last page.
+  string next_cursor = 2;
+}
+
+// WakeAgent is an agent that posts in the channel wake.
+message WakeAgent {
+  string identity_id = 1;
+  // Current username.
+  string username = 2;
+  // A PUT would accept the agent now: it is active, internal, no ephemeral worker
+  // and can read the channel. Otherwise the opt-in has no effect. True doesn't
+  // promise a wake: the policy decides that for each post.
+  bool eligible = 3;
+  // When the opt-in was made.
+  google.protobuf.Timestamp created_at = 4;
+}
+
+// ListWakeAgentsRequest holds the query parameters of GET
+// /api/v1/channels/{channel}/wake-agents.
+message ListWakeAgentsRequest {
+  // As in ListWakeChannelsRequest.
+  int32 limit = 1;
+  // As in ListWakeChannelsRequest, and bound to the channel too.
+  string cursor = 2;
+}
+
+// ListWakeAgentsResponse is its answer.
+message ListWakeAgentsResponse {
+  // Oldest opt-in first, then by identity_id.
+  repeated WakeAgent agents = 1;
+  // Empty on the last page.
+  string next_cursor = 2;
+}

@@ -21,20 +21,27 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// WakeEvent is the JSON of one `data:` line of Sharkfin's wake stream, the
-// server-sent events of GET /api/v1/wake/events (source: Sharkfin
-// pkg/daemon/wake_stream.go, WakeEvent). Read by Flow's wake controller.
-// The SSE framing itself (event/id lines) is not modelled.
+// WakeEvent is the JSON of one `data:` line of the wake stream.
+//
+// For offline_channel_message a subscriber drops the frame unless all of this
+// holds. It doesn't repair one, and doesn't treat it as an offline_mention:
+//   - event is the name in the `event:` line. That is also checked when only one
+//     of the two is offline_channel_message.
+//   - message_id and seq are above 0; target, target_id and channel_uuid are set.
+//   - target_type is "agent", from_type is "user" and channel_type is "channel".
+//   - resolved_handle and body are absent or empty.
 type WakeEvent struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Open event name (for example "offline_mention").
+	// Open event name: "offline_mention" or "offline_channel_message".
 	Event string `protobuf:"bytes,1,opt,name=event,proto3" json:"event,omitempty"`
-	// Mentioned username.
-	Target   string `protobuf:"bytes,2,opt,name=target,proto3" json:"target,omitempty"`
+	// Username of the target when the message was posted. For routing only.
+	Target string `protobuf:"bytes,2,opt,name=target,proto3" json:"target,omitempty"`
+	// Stable identity ID of the target. Stays the same when it is renamed.
 	TargetId string `protobuf:"bytes,3,opt,name=target_id,json=targetId,proto3" json:"target_id,omitempty"`
 	// Open identity type (for example "agent", "user").
 	TargetType string `protobuf:"bytes,4,opt,name=target_type,json=targetType,proto3" json:"target_type,omitempty"`
 	// Handle the mention went through; missing when it was a direct mention.
+	// Never set for offline_channel_message.
 	ResolvedHandle *string `protobuf:"bytes,5,opt,name=resolved_handle,json=resolvedHandle,proto3,oneof" json:"resolved_handle,omitempty"`
 	// Sender username.
 	From        string `protobuf:"bytes,6,opt,name=from,proto3" json:"from,omitempty"`
@@ -46,8 +53,11 @@ type WakeEvent struct {
 	// reads both a JSON number (what Sharkfin sends today) and a string.
 	Seq int64 `protobuf:"varint,11,opt,name=seq,proto3" json:"seq,omitempty"`
 	// Global message ID; int64 for the same reason as seq.
-	MessageId int64  `protobuf:"varint,12,opt,name=message_id,json=messageId,proto3" json:"message_id,omitempty"`
-	Body      string `protobuf:"bytes,13,opt,name=body,proto3" json:"body,omitempty"`
+	MessageId int64 `protobuf:"varint,12,opt,name=message_id,json=messageId,proto3" json:"message_id,omitempty"`
+	// Text of the message, for offline_mention. Always empty for
+	// offline_channel_message: subscribers don't need to see what is written in a
+	// channel.
+	Body string `protobuf:"bytes,13,opt,name=body,proto3" json:"body,omitempty"`
 	// Send time as sent by Sharkfin (RFC 3339 text).
 	SentAt        string `protobuf:"bytes,14,opt,name=sent_at,json=sentAt,proto3" json:"sent_at,omitempty"`
 	unknownFields protoimpl.UnknownFields

@@ -4,19 +4,89 @@ package workfort.sharkfin.v1;
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
 
-// WakeEvent is the JSON of one `data:` line of Sharkfin's wake stream, the
-// server-sent events of GET /api/v1/wake/events (source: Sharkfin
-// pkg/daemon/wake_stream.go, WakeEvent). Read by Flow's wake controller.
-// The SSE framing itself (event/id lines) is not modelled.
+// The wake stream: which offline identities to start, and because of which
+// message (source: Sharkfin pkg/daemon/wake_stream.go). Read by services with the
+// right to subscribe, such as Flow's wake controller.
+//
+// REST (Sharkfin):
+//   GET /api/v1/wake/events -> text/event-stream, one WakeEvent per frame:
+//     id: <message_id>:<target>
+//     event: <WakeEvent.event>
+//     data: <WakeEvent as JSON, on one line>
+//
+// Events
+// ------
+//   offline_mention          the target was offline when someone mentioned it
+//                            directly or through an exclusive handle, or wrote to
+//                            it in a DM
+//   offline_channel_message  the target was offline when a person posted in a
+//                            channel whose posts are to wake it
+//                            (wake_channel_api.proto), without such a mention
+// A subscriber ignores events with a name that it doesn't know.
+//
+// When offline_channel_message is sent
+// ------------------------------------
+// Sharkfin checks all of this for each post, as it is at that time. If one doesn't
+// hold, or can't be determined, there is no event:
+//   - There is an active policy.
+//   - The channel is neither a DM nor archived.
+//   - The sender is an active, internal person: the stored identity has the type
+//     "user", and so has the verified original sender of the post. A missing type
+//     doesn't count as "user". The policy lets the sender trigger wakes. So posts
+//     of agents, services and external accounts never cause this event, and agents
+//     can't wake each other in a loop.
+//   - The target is an active, internal identity of the type "agent" and not an
+//     ephemeral worker (below), and is offline.
+//   - The target has opted in for this channel, can read it, and the policy lets it
+//     be woken.
+//
+// An ephemeral worker is an identity that runs for one job. A post must never run
+// a past job again. Sharkfin takes an identity for one if its username starts with
+// "worker-wi-" or "local-worker-", or if the hold_target that it publishes
+// (PublishedMetadata) starts with "worker:". A subscriber that knows more about its
+// workers checks again, and never starts one for this event.
+//
+// One start per message and target
+// --------------------------------
+// The key is (message_id, target_id), across both events. Sharkfin sends at most
+// one event per key, and offline_mention wins. A subscriber also acts at most once
+// per key, whichever event came first. `target` only says whom to start: it can
+// change, so it is never part of the key, and neither is the SSE id.
+//
+// Live only
+// ---------
+// An event goes once to the subscribers that are connected when the message is
+// posted. What was sent while a subscriber was away is missed: Sharkfin doesn't
+// send it again, and Last-Event-ID changes nothing. The SSE id is no cursor. So
+// after a reconnect a subscriber can't tell from the stream whether it missed
+// something, and must not report that it didn't.
+//
+// An event starts the target and doesn't deliver the message. The target reads
+// that from Sharkfin with its own rights and its own cursor. A subscriber never
+// passes text on to it.
+//
+// Cases: contract-tests/sharkfin_channel_wake_v1.json.
+
+// WakeEvent is the JSON of one `data:` line of the wake stream.
+//
+// For offline_channel_message a subscriber drops the frame unless all of this
+// holds. It doesn't repair one, and doesn't treat it as an offline_mention:
+//   - event is the name in the `event:` line. That is also checked when only one
+//     of the two is offline_channel_message.
+//   - message_id and seq are above 0; target, target_id and channel_uuid are set.
+//   - target_type is "agent", from_type is "user" and channel_type is "channel".
+//   - resolved_handle and body are absent or empty.
 message WakeEvent {
-  // Open event name (for example "offline_mention").
+  // Open event name: "offline_mention" or "offline_channel_message".
   string event = 1;
-  // Mentioned username.
+  // Username of the target when the message was posted. For routing only.
   string target = 2;
+  // Stable identity ID of the target. Stays the same when it is renamed.
   string target_id = 3;
   // Open identity type (for example "agent", "user").
   string target_type = 4;
   // Handle the mention went through; missing when it was a direct mention.
+  // Never set for offline_channel_message.
   optional string resolved_handle = 5;
   // Sender username.
   string from = 6;
@@ -29,6 +99,9 @@ message WakeEvent {
   int64 seq = 11;
   // Global message ID; int64 for the same reason as seq.
   int64 message_id = 12;
+  // Text of the message, for offline_mention. Always empty for
+  // offline_channel_message: subscribers don't need to see what is written in a
+  // channel.
   string body = 13;
   // Send time as sent by Sharkfin (RFC 3339 text).
   string sent_at = 14;
