@@ -5,6 +5,7 @@ package workfort.uplink.v1;
 import "google/protobuf/timestamp.proto";
 import "workfort/common/v1/refs.proto";
 import "workfort/uplink/v1/admin.proto";
+import "workfort/uplink/v1/inbox_import.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplinkv1";
 
@@ -203,6 +204,20 @@ message MailAuthSignals {
   MailAuthResult dmarc = 3;
 }
 
+// InboundDeliveryProvenance says why an inbound message is in this mailbox. It says
+// nothing about who sent it.
+enum InboundDeliveryProvenance {
+  // Outbound, or unknown. Readers treat it, and a value that they don't know, as not
+  // verified.
+  INBOUND_DELIVERY_PROVENANCE_UNSPECIFIED = 0;
+  // The provider's trusted envelope named an address of this mailbox
+  // (InboundDomainVerification.envelope_routing_verified).
+  INBOUND_DELIVERY_PROVENANCE_ENVELOPE_VERIFIED = 1;
+  // A person had the whole inbox of an account imported (inbox_import.proto). Nothing
+  // proves that it was sent to this mailbox.
+  INBOUND_DELIVERY_PROVENANCE_INBOX_IMPORT = 2;
+}
+
 // Delivery is a message in one mailbox. The first group of fields belongs to this
 // mailbox and can change. The rest is the message, which never does.
 message Delivery {
@@ -243,6 +258,10 @@ message Delivery {
   MailAuthSignals auth_signals = 22;
   // Only OUTBOUND.
   string submission_id = 23;
+  // Only INBOUND. Never changes, also when the import is revoked.
+  InboundDeliveryProvenance inbound_provenance = 24;
+  // With INBOX_IMPORT, and only then.
+  InboxImportProvenance inbox_import = 25;
 }
 
 // DeliverySummary is a delivery in a list. Fields are as in Delivery.
@@ -262,6 +281,7 @@ message DeliverySummary {
   repeated EmailAddress to = 13;
   string subject = 14;
   int32 attachment_count = 15;
+  InboundDeliveryProvenance inbound_provenance = 16;
 }
 
 // ListDeliveriesRequest is the query of GET .../deliveries.

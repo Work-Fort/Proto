@@ -1,0 +1,299 @@
+syntax = "proto3";
+
+package workfort.uplink.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/refs.proto";
+import "workfort/uplink/v1/admin.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplinkv1";
+
+// Import of a whole IMAP or POP3 inbox into one mailbox. admin.proto has the rules
+// for requests, revisions, page tokens and refusals.
+//
+// REST, under /v1/providers/{connection_id}:
+//   GET    /inbox-import          -> GetInboxImportResponse
+//   POST   /inbox-import/preview  PreviewInboxImportRequest
+//                                 -> PreviewInboxImportResponse
+//   PUT    /inbox-import          SetInboxImportRequest -> InboxImportBinding
+//   POST   /inbox-import/revoke   RevokeInboxImportRequest -> InboxImportBinding
+//
+// A sign-in to an inbox proves who may read it, and not who its mail was sent to:
+// forwards, aliases and Bcc end up there too. So mail that is pulled from an
+// account goes to quarantine (ENVELOPE_UNPROVEN), unless a person said that the
+// whole inbox, whatever is in it, belongs in one mailbox. An InboxImportBinding is
+// that decision.
+//
+// What it does, and doesn't:
+//   - A connection has at most one ACTIVE binding, and a binding has exactly one
+//     mailbox. No header, address or folder sends a message to another one.
+//   - It proves nothing. Imported mail never counts as envelope-verified, no
+//     recipient of the envelope is made up for it, and it changes no Domain,
+//     DomainBindingProof, SenderIdentity or webhook check. It gives nobody the
+//     right to send, or to read.
+//   - What is imported says so (Delivery.inbound_provenance).
+//   - It moves nothing out of quarantine.
+//
+// Permissions: every call needs uplink:provider:manage. Preview and set are for
+// people only (a call of kind "user") and also need uplink:mailbox:manage for the
+// mailbox, because they show who reads it and bring mail into it. Without that right
+// a mailbox that the caller can't see is not_found, like one that doesn't exist.
+// None of this lets the caller read mail.
+//
+// Consent
+// -------
+// Preview changes nothing. It says what would happen now, and gives a
+// consent_digest. The person sees who can read the mailbox, and that forwards,
+// aliases and Bcc mail are included; then set sends back what they saw. It does
+// something only when all of that is still so, checked in the transaction that
+// writes the binding.
+//
+// consent_digest covers: connection_id, connection_revision, account_fingerprint,
+// protocol, folder, mailbox_id, mailbox_revision, mailbox_class, import_mode,
+// policy_revision, bundles_version, and every effective reader, not only those of
+// one page. Any change of these changes it. It is opaque to clients: they send it
+// back and never compute it.
+//
+// The effective readers are all who can read the mailbox now, by the rules in
+// admin.proto: every user and agent, also one who can only through a group or a
+// team, and beside them each group, each team and "*" that gives the right. The
+// canonical set has each principal once, in the order of the bytes of `principal`.
+//
+// The first check of a set that fails decides the answer:
+//   1. What the request says by itself: invalid_request.
+//   2. confirm and acknowledges_whole_inbox: confirmation_required.
+//   3. The connection's adapter isn't IMAP_SMTP: state_conflict.
+//   4. The three expected revisions: revision_conflict.
+//   5. expected_account_fingerprint and expected_consent_digest: consent_conflict.
+// Nothing changes then, and an ACTIVE binding stays as it is.
+//
+// The life of a binding
+// ---------------------
+// Every successful set makes a new binding, also for the same mailbox. An ACTIVE one
+// becomes REVOKED (REMAPPED) in the same write. A binding never becomes ACTIVE again.
+//
+// Uplink itself ends the ACTIVE binding when the account behind the connection is
+// another one (its account_fingerprint changed, also behind the same credential_ref),
+// and when the connection or the mailbox is deleted. A later change of who may read
+// the mailbox doesn't end it; the binding keeps what was consented to.
+//
+// Uplink checks before each message that it stores that the binding is still ACTIVE
+// and that the account still has its fingerprint. After a revocation nothing more is
+// imported. What was imported before stays in the mailbox. Uplink never deletes or
+// changes anything in the account.
+//
+// Cases: contract-tests/uplink_inbox_import_v1.json.
+
+// InboxImportProtocol is how Uplink reads the account.
+enum InboxImportProtocol {
+  INBOX_IMPORT_PROTOCOL_UNSPECIFIED = 0;
+  INBOX_IMPORT_PROTOCOL_IMAP = 1;
+  INBOX_IMPORT_PROTOCOL_POP3 = 2;
+}
+
+// InboxImportMode says what happens to mail that is in the inbox already. It is
+// always said, and never guessed from a field that was left out.
+enum InboxImportMode {
+  // Refused in a request.
+  INBOX_IMPORT_MODE_UNSPECIFIED = 0;
+  // Only mail that arrives after the consent (InboxImportBinding.authorized_at).
+  INBOX_IMPORT_MODE_NEW_ONLY = 1;
+  // Also all mail that is there already.
+  INBOX_IMPORT_MODE_INCLUDE_EXISTING = 2;
+}
+
+// InboxImportState is whether a binding imports mail.
+enum InboxImportState {
+  // Readers treat it, and a value that they don't know, as REVOKED.
+  INBOX_IMPORT_STATE_UNSPECIFIED = 0;
+  INBOX_IMPORT_STATE_ACTIVE = 1;
+  // Final.
+  INBOX_IMPORT_STATE_REVOKED = 2;
+}
+
+// InboxImportRevocationReason says why a binding ended.
+enum InboxImportRevocationReason {
+  INBOX_IMPORT_REVOCATION_REASON_UNSPECIFIED = 0;
+  // RevokeInboxImportRequest.
+  INBOX_IMPORT_REVOCATION_REASON_USER_REVOKED = 1;
+  // The connection has another account now.
+  INBOX_IMPORT_REVOCATION_REASON_ACCOUNT_CHANGED = 2;
+  // A new binding took its place, for another mailbox or the same.
+  INBOX_IMPORT_REVOCATION_REASON_REMAPPED = 3;
+  INBOX_IMPORT_REVOCATION_REASON_CONNECTION_DELETED = 4;
+  INBOX_IMPORT_REVOCATION_REASON_MAILBOX_DELETED = 5;
+}
+
+// InboxImportReaderKind is what a reader is. Clients show a value that they don't
+// know as someone who can read the mailbox, and never leave it out.
+enum InboxImportReaderKind {
+  INBOX_IMPORT_READER_KIND_UNSPECIFIED = 0;
+  INBOX_IMPORT_READER_KIND_USER = 1;
+  INBOX_IMPORT_READER_KIND_AGENT = 2;
+  INBOX_IMPORT_READER_KIND_GROUP = 3;
+  INBOX_IMPORT_READER_KIND_TEAM = 4;
+  // Everyone in the Fort.
+  INBOX_IMPORT_READER_KIND_EVERYONE = 5;
+}
+
+// InboxImportSource is the account, without anything secret. No message here has a
+// password, a token or the credential_ref.
+message InboxImportSource {
+  InboxImportProtocol protocol = 1;
+  string host = 2;
+  // 1 to 65535.
+  int32 port = 3;
+  string username = 4;
+  // The IMAP folder, such as "INBOX". Empty for POP3, which has none.
+  string folder = 5;
+  // Which account it is: a SHA-256, 64 characters of lowercase hex. Uplink makes it
+  // from the protocol, host, port and username, never from the password: a new
+  // password for the same account keeps it. Opaque to clients.
+  string account_fingerprint = 6;
+}
+
+// InboxImportReader is someone who can read the mailbox.
+message InboxImportReader {
+  // As policy rules name it: "user:<sub>", "agent:<id>", "group:<name>",
+  // "team:<name>" or "*".
+  string principal = 1;
+  InboxImportReaderKind kind = 2;
+  // Only for show. May be empty.
+  string display_name = 3;
+}
+
+// InboxImportBinding is a person's decision that a whole inbox goes to one mailbox.
+// The values of the consent stay as they were when it was given.
+message InboxImportBinding {
+  string id = 1;
+  string connection_id = 2;
+  string mailbox_id = 3;
+  // The name now. Empty when the caller may neither read nor manage the mailbox.
+  string mailbox_name = 4;
+  MailboxClass mailbox_class = 5;
+  InboxImportState state = 6;
+  InboxImportMode import_mode = 7;
+  InboxImportSource source = 8;
+  // Goes up with each change, and over all bindings of the connection: a new binding
+  // goes on from the last one. So no revision stands for two of them.
+  int64 revision = 9;
+  // What the person agreed to; see "Consent".
+  string consent_digest = 10;
+  // Of the shared policy (workfort.policy.v1), at the consent.
+  int64 policy_revision = 11;
+  // ListBundlesResponse.version, at the consent. Empty: Uplink had no bundles.
+  string bundles_version = 12;
+  // Always of kind "user".
+  workfort.common.v1.ActorRef authorized_by = 13;
+  google.protobuf.Timestamp authorized_at = 14;
+  // Only when REVOKED, and only when somebody did it: always with USER_REVOKED and
+  // REMAPPED, never with ACCOUNT_CHANGED.
+  workfort.common.v1.ActorRef revoked_by = 15;
+  // Only when REVOKED, and then always, like revocation_reason.
+  google.protobuf.Timestamp revoked_at = 16;
+  InboxImportRevocationReason revocation_reason = 17;
+  google.protobuf.Timestamp created_at = 18;
+  google.protobuf.Timestamp updated_at = 19;
+}
+
+message GetInboxImportResponse {
+  // The ACTIVE binding, or else the last one. Absent: there never was one.
+  InboxImportBinding binding = 1;
+}
+
+// PreviewInboxImportRequest asks what an import would do. It is a POST that changes
+// nothing.
+message PreviewInboxImportRequest {
+  // Required.
+  string mailbox_id = 1;
+  // Required.
+  InboxImportMode import_mode = 2;
+  // 0 means the server's default. The server caps it, and refuses a negative one.
+  int32 readers_page_size = 3;
+  // next_readers_page_token of the page before. Empty: the first page. It is also
+  // bound to the consent_digest: when that has changed the token is refused with
+  // 400, like an expired one, and the preview starts again.
+  string readers_page_token = 4;
+}
+
+// PreviewInboxImportResponse is what the person sees before they agree. Every page
+// has all fields; only effective_readers and next_readers_page_token differ.
+message PreviewInboxImportResponse {
+  string connection_id = 1;
+  int64 connection_revision = 2;
+  InboxImportSource source = 3;
+  string mailbox_id = 4;
+  string mailbox_name = 5;
+  MailboxClass mailbox_class = 6;
+  int64 mailbox_revision = 7;
+  // As in the request.
+  InboxImportMode import_mode = 8;
+  // One page of the canonical set, in its order.
+  repeated InboxImportReader effective_readers = 9;
+  // How many the whole set has. Always sent, also when 0.
+  optional int32 effective_readers_total = 10;
+  // Empty on the last page.
+  string next_readers_page_token = 11;
+  // Of the whole set, not of this page. All three are always sent, also when false;
+  // clients treat an absent one as unknown, never as false.
+  optional bool includes_agents = 12;
+  // Groups or teams.
+  optional bool includes_groups = 13;
+  optional bool includes_everyone = 14;
+  // Of the shared policy, now.
+  int64 policy_revision = 15;
+  // ListBundlesResponse.version. Empty: Uplink has no bundles.
+  string bundles_version = 16;
+  // Always true: whatever is in the inbox comes along.
+  optional bool includes_forwards_aliases_bcc = 17;
+  // Always sent, and always false: an import verifies no domain and lets nobody send.
+  optional bool verifies_domain_or_sending = 18;
+  // The same on every page. 64 characters of lowercase hex.
+  string consent_digest = 19;
+  // The ACTIVE binding, which a set would replace. Absent when there is none.
+  InboxImportBinding existing_binding = 20;
+}
+
+// SetInboxImportRequest starts the import, with what the person saw in the preview.
+message SetInboxImportRequest {
+  // Required, like import_mode.
+  string mailbox_id = 1;
+  InboxImportMode import_mode = 2;
+  // Required. PreviewInboxImportResponse.connection_revision.
+  int64 expected_connection_revision = 3;
+  // Required. PreviewInboxImportResponse.mailbox_revision.
+  int64 expected_mailbox_revision = 4;
+  // The revision of existing_binding. Absent: the preview had none. Below 1 is
+  // refused with 400. When there is an ACTIVE binding and this is absent, or there is
+  // none and this is given, the answer is revision_conflict.
+  optional int64 expected_binding_revision = 5;
+  // Required. source.account_fingerprint.
+  string expected_account_fingerprint = 6;
+  // Required.
+  string expected_consent_digest = 7;
+  // Must be true.
+  bool confirm = 8;
+  // Must be true: the person knows that all mail of the inbox comes along, whoever it
+  // was sent to, and that everyone who can read the mailbox can read it.
+  bool acknowledges_whole_inbox = 9;
+}
+
+// RevokeInboxImportRequest ends the ACTIVE binding for good. Without one the answer
+// is not_found when there never was a binding, and state_conflict when the last one
+// is REVOKED.
+message RevokeInboxImportRequest {
+  // Required. The revision of the binding.
+  int64 expected_revision = 1;
+}
+
+// InboxImportProvenance says which import brought a delivery in. Everyone who may
+// read the delivery sees it, so it has no host, username or fingerprint.
+message InboxImportProvenance {
+  string binding_id = 1;
+  string connection_id = 2;
+  InboxImportProtocol protocol = 3;
+  // The name of the connection when the mail was imported. Only for show.
+  string account_label = 4;
+  // As in InboxImportSource.
+  string folder = 5;
+}
