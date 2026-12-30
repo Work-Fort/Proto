@@ -31,10 +31,16 @@ message HostDevice {
   string permissions = 5;
   // Numeric group in the VM.
   uint32 gid = 6;
-  // Empty when it is not attached.
+  // The first VM it is attached to; empty when it is not attached. A shared
+  // mapping can be attached to more VMs, so this is not a full list.
   string vm_id = 7;
   // RFC 3339.
   string created_at = 8;
+  // "gpu", "npu", "rdma", or "device" for other hardware. Nexus derives it from
+  // the real hardware; a caller can't set it.
+  string class = 9;
+  // Several VMs may use it at the same time.
+  bool shared = 10;
 }
 
 // ListHostDevicesResponse is the wrapper that GET /v1/devices moves to.
@@ -43,7 +49,7 @@ message ListHostDevicesResponse {
 }
 
 // CreateHostDeviceRequest is the body of POST /v1/devices. See HostDevice for
-// the fields.
+// the fields. It has no class: Nexus derives that from the hardware.
 message CreateHostDeviceRequest {
   // Not empty.
   string name = 1;
@@ -54,6 +60,8 @@ message CreateHostDeviceRequest {
   // Required key. For a CDI device it may be empty, which means "rwm".
   optional string permissions = 4;
   uint32 gid = 5;
+  // Let several VMs use the device at the same time. Default false: one VM.
+  bool shared = 6;
 }
 
 // AttachHostDeviceRequest is the body of POST /v1/devices/{id}/attach.

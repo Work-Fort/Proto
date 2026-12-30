@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/nexus/v1/device_api.proto.
  */
 export const file_workfort_nexus_v1_device_api: GenFile = /*@__PURE__*/
-  fileDesc("CiJ3b3JrZm9ydC9uZXh1cy92MS9kZXZpY2VfYXBpLnByb3RvEhF3b3JrZm9ydC5uZXh1cy52MSKWAQoKSG9zdERldmljZRIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhEKCWhvc3RfcGF0aBgDIAEoCRIWCg5jb250YWluZXJfcGF0aBgEIAEoCRITCgtwZXJtaXNzaW9ucxgFIAEoCRILCgNnaWQYBiABKA0SDQoFdm1faWQYByABKAkSEgoKY3JlYXRlZF9hdBgIIAEoCSJJChdMaXN0SG9zdERldmljZXNSZXNwb25zZRIuCgdkZXZpY2VzGAEgAygLMh0ud29ya2ZvcnQubmV4dXMudjEuSG9zdERldmljZSKhAQoXQ3JlYXRlSG9zdERldmljZVJlcXVlc3QSDAoEbmFtZRgBIAEoCRIRCglob3N0X3BhdGgYAiABKAkSGwoOY29udGFpbmVyX3BhdGgYAyABKAlIAIgBARIYCgtwZXJtaXNzaW9ucxgEIAEoCUgBiAEBEgsKA2dpZBgFIAEoDUIRCg9fY29udGFpbmVyX3BhdGhCDgoMX3Blcm1pc3Npb25zIigKF0F0dGFjaEhvc3REZXZpY2VSZXF1ZXN0Eg0KBXZtX2lkGAEgASgJQj1aO2dpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9uZXh1cy92MTtuZXh1c3YxYgZwcm90bzM");
+  fileDesc("CiJ3b3JrZm9ydC9uZXh1cy92MS9kZXZpY2VfYXBpLnByb3RvEhF3b3JrZm9ydC5uZXh1cy52MSK1AQoKSG9zdERldmljZRIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhEKCWhvc3RfcGF0aBgDIAEoCRIWCg5jb250YWluZXJfcGF0aBgEIAEoCRITCgtwZXJtaXNzaW9ucxgFIAEoCRILCgNnaWQYBiABKA0SDQoFdm1faWQYByABKAkSEgoKY3JlYXRlZF9hdBgIIAEoCRINCgVjbGFzcxgJIAEoCRIOCgZzaGFyZWQYCiABKAgiSQoXTGlzdEhvc3REZXZpY2VzUmVzcG9uc2USLgoHZGV2aWNlcxgBIAMoCzIdLndvcmtmb3J0Lm5leHVzLnYxLkhvc3REZXZpY2UisQEKF0NyZWF0ZUhvc3REZXZpY2VSZXF1ZXN0EgwKBG5hbWUYASABKAkSEQoJaG9zdF9wYXRoGAIgASgJEhsKDmNvbnRhaW5lcl9wYXRoGAMgASgJSACIAQESGAoLcGVybWlzc2lvbnMYBCABKAlIAYgBARILCgNnaWQYBSABKA0SDgoGc2hhcmVkGAYgASgIQhEKD19jb250YWluZXJfcGF0aEIOCgxfcGVybWlzc2lvbnMiKAoXQXR0YWNoSG9zdERldmljZVJlcXVlc3QSDQoFdm1faWQYASABKAlCPVo7Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L25leHVzL3YxO25leHVzdjFiBnByb3RvMw");
 
 /**
  * HostDevice maps a device of the node into a VM.
@@ -55,7 +55,8 @@ export type HostDevice = Message<"workfort.nexus.v1.HostDevice"> & {
   gid: number;
 
   /**
-   * Empty when it is not attached.
+   * The first VM it is attached to; empty when it is not attached. A shared
+   * mapping can be attached to more VMs, so this is not a full list.
    *
    * @generated from field: string vm_id = 7;
    */
@@ -67,6 +68,21 @@ export type HostDevice = Message<"workfort.nexus.v1.HostDevice"> & {
    * @generated from field: string created_at = 8;
    */
   createdAt: string;
+
+  /**
+   * "gpu", "npu", "rdma", or "device" for other hardware. Nexus derives it from
+   * the real hardware; a caller can't set it.
+   *
+   * @generated from field: string class = 9;
+   */
+  class: string;
+
+  /**
+   * Several VMs may use it at the same time.
+   *
+   * @generated from field: bool shared = 10;
+   */
+  shared: boolean;
 };
 
 /**
@@ -97,7 +113,7 @@ export const ListHostDevicesResponseSchema: GenMessage<ListHostDevicesResponse> 
 
 /**
  * CreateHostDeviceRequest is the body of POST /v1/devices. See HostDevice for
- * the fields.
+ * the fields. It has no class: Nexus derives that from the hardware.
  *
  * @generated from message workfort.nexus.v1.CreateHostDeviceRequest
  */
@@ -134,6 +150,13 @@ export type CreateHostDeviceRequest = Message<"workfort.nexus.v1.CreateHostDevic
    * @generated from field: uint32 gid = 5;
    */
   gid: number;
+
+  /**
+   * Let several VMs use the device at the same time. Default false: one VM.
+   *
+   * @generated from field: bool shared = 6;
+   */
+  shared: boolean;
 };
 
 /**
