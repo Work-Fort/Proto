@@ -1,0 +1,605 @@
+syntax = "proto3";
+
+package workfort.replicator.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/replicator/v1;replicatorv1";
+
+// Print queue of Replicator, and the only way to start, control or stop a print.
+// These calls move a physical machine. A start always needs a person who has just
+// looked at the bed and confirmed that it is clear.
+//
+// REST (Replicator), snake_case ProtoJSON, Cache-Control: private, no-store:
+//   GET  /v1/printers/{printer_id}/jobs             query ListJobsRequest
+//                                                   -> ListJobsResponse
+//   POST /v1/printers/{printer_id}/jobs             EnqueueJobRequest
+//                                                   -> PrintJobResponse (201)
+//   GET  /v1/jobs/{job_id}                          GetJobRequest (path)
+//                                                   -> PrintJobResponse
+//   POST /v1/printers/{printer_id}/queue/reorder    ReorderQueueRequest
+//                                                   -> ListJobsResponse
+//   POST /v1/jobs/{job_id}/confirmation-challenge   CreateConfirmationChallengeRequest
+//                                                   -> ConfirmationChallengeResponse
+//   POST /v1/jobs/{job_id}/confirm-start            ConfirmStartRequest
+//                                                   -> ConfirmStartResponse
+//   POST /v1/jobs/{job_id}/reconcile-dispatch       ReconcileDispatchUnknownRequest
+//                                                   -> ReconcileDispatchUnknownResponse
+//   POST /v1/jobs/{job_id}/pause                    JobControlRequest
+//   POST /v1/jobs/{job_id}/cancel                   JobControlRequest
+//                                                   -> PrintJobResponse
+//   POST /v1/jobs/{job_id}/resume                   ResumeJobRequest
+//                                                   -> PrintJobResponse
+//   POST /v1/printers/{printer_id}/emergency-stop   EmergencyStopRequest
+//                                                   -> 204, no body
+//
+// Contract invariants (#workfort-architecture#2667)
+// -------------------------------------------------
+// - Verified interactive human identity (issuer + subject) is derived strictly from
+//   authenticated Fort identity — NEVER from a request field, agent token, or
+//   delegated service token; rejected even if misconfigured with the grant.
+// - Confirmation binds to verified human issuer+subject, `printer_id`,
+//   `connection_generation`, `queue_version`, exact final printable bytes
+//   `printable_sha256` (NOT source model), canonical `options_hash`, and
+//   `expires_at`. Reauthorize at consumption; atomically consume, audit, and reserve
+//   queue head + printer in durable `DISPATCHING` before any printer write.
+// - Serialize per printer; require fresh positive readiness immediately before
+//   motion; invalidate confirmation on reconnect (`connection_generation` change) or
+//   relevant state change. Non-busy and Elegoo sub-status `2077` NEVER establish bed
+//   clearance.
+// - **NO auto-FAILED on `DISPATCH_UNKNOWN`:** Idle, a matching filename, or an
+//   unrelated running job CANNOT resolve a lost dispatch. Fence that printer and its
+//   queue across restarts in `DISPATCH_UNKNOWN` until positive attempt correlation OR
+//   explicit authorized human reconciliation with audit. Never replay; any new start
+//   requires a fresh human confirmation.
+// - Notifications to Sharkfin are strictly link-only (never chat-triggered printer
+//   motion).
+//
+// The sections below say what these mean for each call.
+//
+// Access
+// ------
+// Every call is authorized per printer, in this order:
+//   1. Reading the jobs of a printer is one permission for its whole queue. A
+//      printer or job that doesn't exist and one that the caller may not read give
+//      the same 404, on every route.
+//   2. Adding jobs, reordering, controlling (pause, resume, cancel), confirming a
+//      start, reconciling and the emergency stop are separate permissions. None
+//      includes another. Without the one that the call needs, the answer is 403.
+//   3. A challenge, a confirmation, a reconciliation and a resume are also only for a
+//      verified interactive human: a person who is signed in to the Fort and makes
+//      the call in that session. An agent, a service, a personal API key and a token
+//      that acts on behalf of a person are 403, also when they have the permission.
+//      A resume moves the printer, and no permission lets anyone but a person do it.
+//   4. Only then does Replicator look at the body. It reads it strictly: an unknown
+//      field is 400, so no body can claim who the caller is.
+// The emergency stop needs only its own permission, which can be given to agents, too.
+// Who has it is never refused for not being able to read the queue.
+//
+// The permission to read status (status.proto) or artifacts (artifact.proto) gives
+// none of these, and these give neither.
+//
+// Refusals
+// --------
+// 400 is a request that is wrong in itself. 409 is one that doesn't fit the state
+// now, with one of these codes in the error body. A refused request writes nothing to
+// the printer and starts nothing.
+//   queue_changed         expected_queue_version isn't the current one
+//   job_state             the job isn't in a status that allows the call
+//   printer_not_ready     no positive readiness, see "Readiness"
+//   dispatch_unknown      the printer is fenced, see "Fence"
+//   confirmation_invalid  the token is unknown, expired, used, replaced or
+//                         invalidated, or is for another person or job. The answer
+//                         doesn't say which; the audit does. Also when the job is
+//                         QUEUED again because its challenge ended
+//   confirmation_stale    the challenge is still valid, but an expected_* value isn't
+//                         the one that was bound
+//   resume_stale          the expected_* values of a resume aren't those of the
+//                         current pause, or that pause was already resumed or ended
+//   attempt_mismatch      what the printer reports isn't known to be this attempt,
+//                         conflicts with it, or contradicts the reconciliation. See
+//                         "Same attempt"
+//
+// Queue
+// -----
+// Each printer has one queue. A job is in it from being added until it ends, that is
+// until COMPLETED, FAILED or CANCELLED. Position 1 is the head. Only the head can be
+// started, and it keeps its place while it is DISPATCHING, PRINTING, PAUSED or
+// DISPATCH_UNKNOWN: so there is never more than one start or print per printer.
+//
+// queue_version increases with every change of the queue: a job added, moved or
+// ended, or a new status of one. It never goes back, also not after a restart.
+//
+// Adding a job moves nothing. It pins the exact bytes to print and the options:
+// neither changes afterwards. Different bytes or options are a new job.
+//
+// Confirmation
+// ------------
+//   1. The person asks for a challenge for the head of the queue, which has to be
+//      QUEUED or AWAITING_CONFIRMATION, on a printer that is ready and not fenced.
+//      The job becomes AWAITING_CONFIRMATION. The challenge has the queue_version
+//      after that change.
+//   2. The person looks at the bed, and confirms with the token, bed_clear_confirmed
+//      true, and the values that were shown.
+//   3. Replicator checks access again as for any call, and then that the person has
+//      the issuer and subject that are bound, and that every binding is still true.
+//   4. In one transaction it consumes the token, writes the audit event and makes the
+//      job DISPATCHING, which reserves the head of the queue and the printer. Of
+//      requests that overlap, one at most gets through.
+//   5. Only after that is stored does it write to the printer. An upload of the file
+//      or a setting such as auto-refill is such a write, too. The bytes that it sends
+//      have the confirmed printable_sha256.
+//
+// At most one challenge per printer is valid: a new one replaces the one before. A
+// challenge is used once, and ends early, for good, as soon as
+//   - connection_generation or queue_version changes,
+//   - Replicator observes another state, sub-status or problem of the printer, or
+//   - an emergency stop is asked for.
+// It stays ended when the earlier state comes back. The job then is QUEUED again. A
+// refused confirmation doesn't use up a challenge that is still valid.
+//
+// The token is a secret. It is only in the answer to the challenge and in the body of
+// the confirmation, never in a URL, log, error, audit event or notification.
+//
+// If the answer to a confirmation is lost, the client reads the job. Sending the same
+// token again never starts anything.
+//
+// Readiness
+// ---------
+// The printer is ready when all of this is true:
+//   - Its link is UP, on the bound connection_generation, with a FRESH observation
+//     made on that connection.
+//   - The driver recognizes the exact state and sub-status that the printer reports,
+//     and knows that the printer accepts a start in them: it is idle, or its last
+//     print completed or has finished stopping.
+//   - There are no exception codes, and the driver knows of no unresolved fault.
+// Anything else isn't ready: stopping, recovering, a state or sub-status that the
+// driver doesn't know, no answer, or only "not busy".
+//
+// PrinterStatus.state is for display and never decides this. PRINTER_STATE_STOPPED is
+// also shown while a printer is still stopping, and PRINTER_STATE_PAUSED also for an
+// interrupted print.
+//
+// Replicator checks readiness for the challenge, for the confirmation, and once more
+// in the last check before motion.
+//
+// Ready never means that the bed is clear. Only the person can say that, for this one
+// start. It is never remembered for the next one.
+//
+// Last check before motion
+// ------------------------
+// Immediately before the start command, after any upload, Replicator checks that
+//   - the job is still DISPATCHING for this same attempt, at the head of the queue,
+//   - connection_generation is still the bound one,
+//   - nothing intervened since the confirmation: no emergency stop was asked for, the
+//     link didn't drop, and no observation showed a printer that isn't ready, also
+//     when it is ready again. What the driver knows to be only its own upload doesn't
+//     count, and neither does a job added behind this one,
+//   - the printer is ready, in an observation made after the last write.
+// The check and the write are one step to an emergency stop and to a change of the
+// link: whatever comes between them suppresses the write.
+//
+// Dispatch
+// --------
+// The start command is sent once per confirmation, with the options as confirmed.
+// Replicator never sends it again and never changes an option to make it work, for
+// example bed_level_force after a missing bed mesh. DISPATCHING ends in one of these:
+//   PRINTING          the printer accepted this attempt
+//   FAILED            the printer refused this attempt in its answer
+//   QUEUED            the last check failed, and it is certain that no part of the
+//                     start command was sent, for example after a reconnect during the
+//                     upload. The token stays used: a new start needs a new challenge
+//   DISPATCH_UNKNOWN  anything else: the answer was lost or can't be understood, or
+//                     the link dropped after the command. Always after an emergency
+//                     stop or a restart of Replicator while DISPATCHING, also when it
+//                     seems that nothing was sent
+//
+// Same attempt
+// ------------
+// What the printer reports is this attempt only if both are true:
+//   - At least one identifier that it reports belongs to exactly this attempt, and
+//     Replicator stored it with the attempt.
+//   - None that it reports conflicts: no attempt identifier of another attempt, and no
+//     printer job UUID other than the one that is stored with this attempt.
+// One conflict vetoes any match, whichever of the two matches. An identifier that the
+// printer doesn't report, or that Replicator has nothing stored to compare with, is
+// neither a match nor a conflict. A name, path, digest or size of the file, a start
+// time or the progress is no identifier, also when it is unique.
+//
+// Fence
+// -----
+// DISPATCH_UNKNOWN means that the print may be running. It is stored, and stays
+// across restarts and reconnects, however long it takes. While a job has it, a
+// challenge, confirmation or reorder on that printer, and pause, resume or cancel of
+// that job, are 409 dispatch_unknown. Jobs can still be added, and those that wait can
+// be cancelled: that moves nothing. Other printers aren't affected.
+//
+// Two things end it:
+//   - Correlation. The printer reports this attempt, without a conflict, as in "Same
+//     attempt". The job then gets the status that the printer reports for it. An
+//     observation that contradicts itself never ends the fence, and never changes the
+//     status of a job that is running.
+//   - Reconciliation by a person, see ReconcileDispatchUnknownRequest.
+// Neither starts anything, and neither says that the bed is clear.
+//
+// Nothing that finishes late ends it: an upload, a check, or an answer to the start
+// command that says accepted or refused. An identifier in such an answer is stored
+// with the attempt, and the fence ends only when the printer reports that identifier
+// in an observation, without a conflict.
+//
+// Control
+// -------
+//   pause   from PRINTING
+//   resume  from PAUSED, see below
+//   cancel  from QUEUED, AWAITING_CONFIRMATION, PRINTING or PAUSED. A job that waits
+//           is CANCELLED at once, without a write to the printer
+// In any other status they are 409. On a running print the status changes only when
+// the printer reports it, so the answer may still have the one before. Such a command
+// is sent once, and never kept for later.
+//
+// The commands of a printer may name no job: they act on whatever it has. So before
+// each write to a running print Replicator needs a FRESH observation on the current
+// connection, else 409 printer_not_ready, that reports this attempt without a
+// conflict, as in "Same attempt", else 409 attempt_mismatch. The emergency stop needs
+// neither.
+//
+// A resume starts motion again, perhaps while someone has their hands in the printer.
+// It continues only the same print and never starts one:
+//   1. The person sends the pause_generation and connection_generation of the pause
+//      that they were shown (PrintJob.pause). A request for an earlier pause or
+//      connection is 409 resume_stale.
+//   2. The driver knows from the exact state and sub-status that the print is paused,
+//      not pausing, stopping, recovering or interrupted. It knows the cause, and that
+//      the print can go on from it, as after a pause that was asked for. There are no
+//      exception codes and no unresolved fault. Else 409 printer_not_ready.
+//   3. In one transaction Replicator uses up the pause and writes the audit event. Of
+//      requests that overlap, one at most gets through.
+//   4. Immediately before the command it checks all of this again, as in "Last check
+//      before motion". If anything intervened, nothing is sent, the answer is 409
+//      resume_stale, and the pause stays used up.
+// If the printer is still paused afterwards, that is a new pause_generation, and a
+// person has to ask again.
+//
+// Emergency stop
+// --------------
+// The emergency stop doesn't depend on the queue, a job, the fence or a confirmation.
+// It never waits for an upload, a dispatch, a lock that they hold or a database.
+//
+// As soon as the stop is authorized and its body is valid, before it is sent and
+// whether or not it can be, it
+//   - ends the challenge of the printer for good, and the job is QUEUED again,
+//   - inhibits every start and resume that is pending, so that a late one isn't sent,
+//     and uses up the current pause,
+//   - makes a job that is DISPATCHING DISPATCH_UNKNOWN.
+// This holds from that moment, also while it isn't stored yet. After a restart in
+// between, the new connection_generation and the rule for DISPATCHING do the same.
+//
+// 204 means that the command was sent, not that the printer stands still. If it can't
+// be sent now or sending fails, the answer is 503. All of the above still holds, but
+// the stop itself is never kept, repeated or sent later. It resolves no
+// DISPATCH_UNKNOWN. A stop that is refused with 400, 403 or 404 changes nothing.
+//
+// Audit and notifications
+// -----------------------
+// Every confirmation, reconciliation, control and emergency stop is audited with the
+// issuer and subject of the caller, also when it is refused. For a confirmation and a
+// reconciliation the event is stored in the same transaction as the change.
+//
+// A message in Sharkfin has only a link to the job or printer. It has no token and no
+// action, and no message, reaction or answer there causes a call of this file.
+//
+// Unknown values
+// --------------
+// A reader treats a status that it doesn't know like DISPATCH_UNKNOWN: the print may
+// be running. Replicator refuses an outcome that it doesn't know with 400.
+//
+// Cases: contract-tests/replicator_queue_v1.json.
+
+// JobStatus is where a job is between being added and its end.
+enum JobStatus {
+  // Never sent.
+  JOB_STATUS_UNSPECIFIED = 0;
+  // Waits in the queue.
+  JOB_STATUS_QUEUED = 1;
+  // The head of the queue, with a challenge that is still valid. Nothing was sent to
+  // the printer.
+  JOB_STATUS_AWAITING_CONFIRMATION = 2;
+  // Confirmed. The head of the queue and the printer are reserved, and the start may
+  // have been sent.
+  JOB_STATUS_DISPATCHING = 3;
+  JOB_STATUS_PRINTING = 4;
+  JOB_STATUS_PAUSED = 5;
+  // The print completed. NEVER means that the bed is clear.
+  JOB_STATUS_COMPLETED = 6;
+  // The printer refused or ended the print with an error, or a person found that it
+  // never ran. Never set because Replicator doesn't know.
+  JOB_STATUS_FAILED = 7;
+  JOB_STATUS_CANCELLED = 8;
+  // It is not known whether the print started. Fences the printer and its queue.
+  JOB_STATUS_DISPATCH_UNKNOWN = 9;
+}
+
+// SlotMapping is the material slot that one tool of the G-code uses.
+message SlotMapping {
+  // Tool number in the G-code, from 0.
+  int32 tool = 1;
+  // Material unit and the slot in it, as the driver numbers them. For
+  // PRINTER_DRIVER_ELEGOO_CC2 a Canvas and its tray.
+  int32 unit_id = 2;
+  int32 slot_id = 3;
+}
+
+// PrintOptions are the options of one start. All of them are part of options_hash.
+message PrintOptions {
+  // Build plate, by a name that the driver of the printer knows, for example
+  // "Textured PEI Plate". Any other name, also an empty one, is refused with 400.
+  string bed_type = 1;
+  // Level the bed before the print.
+  bool bed_leveling = 2;
+  // Level it also when the printer has a stored mesh. Never set by Replicator itself.
+  bool bed_level_force = 3;
+  // Record a timelapse.
+  bool timelapse = 4;
+  // At most one entry per tool. Empty: a print with a single material, without a
+  // material unit.
+  repeated SlotMapping slot_map = 5;
+  // Go on with another slot of the same material when one is empty. Absent: the
+  // setting of the printer stays as it is.
+  optional bool auto_refill = 6;
+}
+
+// PrintJob is one print of one file on one printer.
+message PrintJob {
+  // Replicator's own ID ("pjob_..."). Opaque.
+  string job_id = 1;
+  string printer_id = 2;
+  // Version of the printer's whole queue at the time of the answer, at least 1. A
+  // JSON string in ProtoJSON, as every int64 and uint64.
+  int64 queue_version = 3;
+  // Place in the queue from 1, the head. 0 when the job has ended.
+  int32 position = 4;
+  JobStatus status = 5;
+  // Artifact that the file was made from, for people. Absent when not known, and
+  // never sent empty. Never what a person confirms. Gives no permission to read it.
+  optional string source_artifact_id = 6;
+  // Artifact with the G-code to print. Gives no permission to read it.
+  string printable_artifact_id = 7;
+  // SHA-256 of the exact final bytes that the printer gets, 64 lowercase hex digits.
+  // Never that of the source.
+  string printable_sha256 = 8;
+  // Always sent. As stored when the job was added.
+  PrintOptions options = 9;
+  // Digest of the canonical form of `options`, 64 lowercase hex digits. Replicator
+  // computes it over every field of PrintOptions, with slot_map in the order of
+  // `tool`, and an absent auto_refill apart from false. The same options always have
+  // the same hash, and any difference changes it. A client copies it and never
+  // computes it.
+  string options_hash = 10;
+  // Opaque subject of who added the job. May be an agent.
+  string created_by = 11;
+  // Both are always sent.
+  google.protobuf.Timestamp created_at = 12;
+  google.protobuf.Timestamp updated_at = 13;
+  // Why it isn't known whether the print started: an open code that matches
+  // ^[a-z][a-z0-9_]{0,63}$, for example "reply_lost", "link_lost" or "restarted".
+  // Never the text of an error. Empty exactly when status isn't DISPATCH_UNKNOWN.
+  string dispatch_fence_reason = 14;
+  // The current pause, which a person can ask to resume. Only when status is PAUSED,
+  // and absent while Replicator knows that a resume would be refused: the link isn't
+  // UP, the pause was used up, its cause isn't known, or the printer has a fault.
+  // Being there promises nothing: a resume is checked again.
+  JobPause pause = 15;
+}
+
+// JobPause names one pause of one print, as seen on one connection.
+message JobPause {
+  // Number of the pause on this printer, at least 1. It increases with every pause
+  // that Replicator observes, and never repeats, also not after a restart. A pause
+  // that is seen again after a reconnect, or that is still there after a resume or an
+  // emergency stop, gets a new one.
+  uint64 pause_generation = 1;
+  // As in ConfirmationChallenge: the connection on which the pause was observed.
+  uint64 connection_generation = 2;
+}
+
+// ListJobsRequest holds the path and query parameters of
+// GET /v1/printers/{printer_id}/jobs, named as the fields.
+message ListJobsRequest {
+  // From the path.
+  string printer_id = 1;
+  // Default (absent or 0) 50, at most 200. A negative or larger number is refused
+  // with 400.
+  int32 page_size = 2;
+  // next_page_token of the page before. Opaque and bound to the caller and printer;
+  // one that Replicator can't read or gave for another of them is refused with 400.
+  // Empty: the first page.
+  string page_token = 3;
+}
+
+// ListJobsResponse is one page of the jobs of a printer: first those in the queue by
+// position, then those that ended, newest updated_at first, then by job_id. It is
+// filtered by what the caller may read before it is cut into pages.
+message ListJobsResponse {
+  repeated PrintJob jobs = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+// EnqueueJobRequest is the body of POST /v1/printers/{printer_id}/jobs. The job is
+// added at the end of the queue as QUEUED.
+message EnqueueJobRequest {
+  // From the path. Optional in the body, where it must match: another ID is refused
+  // with 400.
+  string printer_id = 1;
+  // As in PrintJob. An empty one is refused with 400.
+  optional string source_artifact_id = 2;
+  // Required: an ARTIFACT_KIND_GCODE that belongs to this printer or to none, else
+  // 400. The caller needs the permission to read this artifact and the source: one
+  // that doesn't exist and one that the caller may not read give the same 404.
+  string printable_artifact_id = 3;
+  // Required.
+  PrintOptions options = 4;
+}
+
+// GetJobRequest names the job in the path of GET /v1/jobs/{job_id}. There is no body.
+message GetJobRequest {
+  string job_id = 1;
+}
+
+// PrintJobResponse is the answer to adding, reading and controlling a job.
+message PrintJobResponse {
+  // Always sent.
+  PrintJob job = 1;
+}
+
+// ReorderQueueRequest is the body of POST /v1/printers/{printer_id}/queue/reorder. The
+// answer is the first page of the list, with the default size.
+message ReorderQueueRequest {
+  // From the path. Optional in the body, where it must match: another ID is refused
+  // with 400.
+  string printer_id = 1;
+  // Required. If it isn't the current one, the answer is 409 queue_changed.
+  int64 expected_queue_version = 2;
+  // Every job that is QUEUED or AWAITING_CONFIRMATION, each exactly once, in the new
+  // order, else 400. A job that is being started or printed isn't one of them and
+  // stays the head.
+  repeated string job_ids = 3;
+}
+
+// CreateConfirmationChallengeRequest is the body of
+// POST /v1/jobs/{job_id}/confirmation-challenge. The person isn't in it: see "Access".
+message CreateConfirmationChallengeRequest {
+  // From the path. Optional in the body, where it must match: another ID is refused
+  // with 400.
+  string job_id = 1;
+}
+
+// ConfirmationChallenge is what one person can confirm, once. All fields are always
+// sent, and the token is bound to all the others.
+message ConfirmationChallenge {
+  // Secret, opaque and random. Replicator stores only a digest of it.
+  string confirmation_token = 1;
+  string printer_id = 2;
+  string job_id = 3;
+  int64 queue_version = 4;
+  // Number of Replicator's connection to the printer, at least 1. It increases with
+  // every new connection, never repeats, and goes on after a restart.
+  uint64 connection_generation = 5;
+  // As in PrintJob.
+  string printable_sha256 = 6;
+  // As in PrintJob.
+  string options_hash = 7;
+  // The person who asked for the challenge, from the authenticated identity. The
+  // subject is only unique together with the issuer.
+  string bound_human_issuer = 8;
+  string bound_human_subject = 9;
+  // From this time on the token is refused. Short-lived.
+  google.protobuf.Timestamp expires_at = 10;
+}
+
+message ConfirmationChallengeResponse {
+  // Always sent.
+  ConfirmationChallenge challenge = 1;
+}
+
+// ConfirmStartRequest is the body of POST /v1/jobs/{job_id}/confirm-start. The
+// expected_* values are those of the challenge that the person was shown. All fields
+// but job_id are required: a missing one is 400.
+message ConfirmStartRequest {
+  // From the path. Optional in the body, where it must match: another ID is refused
+  // with 400.
+  string job_id = 1;
+  // Secret.
+  string confirmation_token = 2;
+  // The person looked at the bed, and it is clear. Must be true, else 400. A client
+  // never sets it by default, from a status, or for an earlier start.
+  bool bed_clear_confirmed = 3;
+  int64 expected_queue_version = 4;
+  uint64 expected_connection_generation = 5;
+  string expected_printable_sha256 = 6;
+  string expected_options_hash = 7;
+}
+
+// ConfirmStartResponse says that the start is reserved, not that the print runs.
+message ConfirmStartResponse {
+  // Always sent. DISPATCHING, or already a later status.
+  PrintJob job = 1;
+}
+
+// DispatchReconciliationOutcome is what a person found at the printer.
+enum DispatchReconciliationOutcome {
+  // Refused with 400.
+  DISPATCH_RECONCILIATION_OUTCOME_UNSPECIFIED = 0;
+  // This job is what the printer runs. The job becomes PRINTING, or PAUSED if the
+  // printer is paused.
+  DISPATCH_RECONCILIATION_OUTCOME_RUNNING_ON_PRINTER = 1;
+  // This job doesn't run on the printer. The job becomes FAILED, which ends the fence.
+  // It is never started again: printing it needs a new job and a new confirmation.
+  DISPATCH_RECONCILIATION_OUTCOME_NOT_RUNNING_CLEAR_FENCE = 2;
+}
+
+// ReconcileDispatchUnknownRequest is the body of
+// POST /v1/jobs/{job_id}/reconcile-dispatch: a person looked at the printer and says
+// what became of the start. If the job isn't DISPATCH_UNKNOWN, the answer is 409
+// job_state. It sends nothing to the printer.
+message ReconcileDispatchUnknownRequest {
+  // From the path. Optional in the body, where it must match: another ID is refused
+  // with 400.
+  string job_id = 1;
+  // Required. Must be the printer of the job, else 400.
+  string printer_id = 2;
+  // Required.
+  DispatchReconciliationOutcome outcome = 3;
+  // For the audit, at most 2000 bytes, else 400. May be empty.
+  string note = 4;
+  // The printer's own ID of the job that it shows now. Never empty: 400.
+  //
+  // RUNNING_ON_PRINTER needs a printer whose link is UP and that reports in a FRESH
+  // observation that it is printing or paused, else 409 printer_not_ready. If the
+  // printer reports such an ID, this one is required and must be the same, else 409
+  // attempt_mismatch: so the person and Replicator mean the same print. It is then
+  // stored as an identifier of this attempt.
+  //
+  // A person can't overrule what is known. If an identifier that the printer reports
+  // conflicts with this attempt, as in "Same attempt", RUNNING_ON_PRINTER is 409
+  // attempt_mismatch, also when another one matches, and when this ID is the same as
+  // the one that the printer reports.
+  //
+  // If the printer reports no identifier, only the word of the person ties the print
+  // to the job. Pause, resume and cancel are then 409 attempt_mismatch, and the job is
+  // DISPATCH_UNKNOWN again when the link drops or Replicator restarts.
+  //
+  // For NOT_RUNNING_CLEAR_FENCE it is optional, and the link may be down. One that is
+  // stored with this attempt contradicts the outcome: 409 attempt_mismatch.
+  optional string observed_printer_job_uuid = 5;
+}
+
+message ReconcileDispatchUnknownResponse {
+  // Always sent.
+  PrintJob job = 1;
+}
+
+// JobControlRequest is the body of pause and cancel of a job.
+message JobControlRequest {
+  // From the path. Optional in the body, where it must match: another ID is refused
+  // with 400.
+  string job_id = 1;
+}
+
+// ResumeJobRequest is the body of POST /v1/jobs/{job_id}/resume, see "Control". The
+// expected_* values are those of PrintJob.pause that the person was shown. Both are
+// required: a missing one is 400.
+message ResumeJobRequest {
+  // From the path. Optional in the body, where it must match: another ID is refused
+  // with 400.
+  string job_id = 1;
+  uint64 expected_pause_generation = 2;
+  uint64 expected_connection_generation = 3;
+}
+
+// EmergencyStopRequest is the body of POST /v1/printers/{printer_id}/emergency-stop.
+message EmergencyStopRequest {
+  // From the path. Optional in the body, where it must match: another ID is refused
+  // with 400.
+  string printer_id = 1;
+}

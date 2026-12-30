@@ -226,6 +226,7 @@ export * from "./gen/workfort/uplink/v1/mail_pb.js";
 export * from "./gen/workfort/uplink/v1/events_pb.js";
 export * from "./gen/workfort/replicator/v1/status_pb.js";
 export * from "./gen/workfort/replicator/v1/artifact_pb.js";
+export * from "./gen/workfort/replicator/v1/queue_pb.js";
 
 // Nexus and Factory both have a ListImagesResponse. The plain name stays
 // Nexus's; Factory's has a prefix here.
@@ -237,6 +238,17 @@ export {
   type ListImagesResponse as FactoryListImagesResponse,
   ListImagesResponseSchema as FactoryListImagesResponseSchema,
 } from "./gen/workfort/factory/v1/registry_pb.js";
+
+// Nexus and Replicator both have a ListJobsResponse. The plain name stays
+// Nexus's; Replicator's has a prefix here.
+export {
+  type ListJobsResponse,
+  ListJobsResponseSchema,
+} from "./gen/workfort/nexus/v1/job_list_pb.js";
+export {
+  type ListJobsResponse as ReplicatorListJobsResponse,
+  ListJobsResponseSchema as ReplicatorListJobsResponseSchema,
+} from "./gen/workfort/replicator/v1/queue_pb.js";
 
 // Armory and Uplink both have a Submission. The plain name stays Armory's;
 // Uplink's has a prefix here.
