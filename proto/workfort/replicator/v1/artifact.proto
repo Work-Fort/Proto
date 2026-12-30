@@ -1,0 +1,198 @@
+syntax = "proto3";
+
+package workfort.replicator.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/replicator/v1;replicatorv1";
+
+// Stored files of Replicator: models, G-code, saved timelapses and stored
+// snapshots, and short-lived links to download them directly from the storage.
+// This file has no physical control: nothing here starts, queues or changes a
+// print.
+//
+// REST (Replicator), snake_case ProtoJSON, Cache-Control: private, no-store:
+//   GET    /v1/artifacts                              query ListArtifactsRequest
+//                                                     -> ListArtifactsResponse
+//   POST   /v1/artifacts                              multipart/form-data, see
+//                                                     "Upload"
+//                                                     -> ArtifactResponse (201)
+//   GET    /v1/artifacts/{artifact_id}                GetArtifactRequest (path)
+//                                                     -> ArtifactResponse
+//   DELETE /v1/artifacts/{artifact_id}                DeleteArtifactRequest (path)
+//                                                     -> 204, no body
+//   POST   /v1/artifacts/{artifact_id}/download-link  CreateDownloadLinkRequest
+//                                                     -> DownloadLinkResponse
+//
+// Stored bytes, live camera, storage usage
+// ----------------------------------------
+// No route here answers with the bytes of a file, or with a redirect to them. A
+// client gets a link and reads the file directly from the storage. The bytes
+// never pass through Pylon, Scope or another gateway.
+//
+// Live camera frames are not artifacts. They have a separate route and a separate
+// permission, and are never listed, read or linked here. The permissions for
+// artifacts give no access to a live camera, and the one for a live camera gives
+// none to stored snapshots or timelapses.
+//
+// How much Replicator stores is workfort.common.v1.StorageUsage, served at
+// GET /v1/storage/usage like on every service: see
+// workfort/common/v1/storage_usage.proto. It has no message here.
+//
+// Access
+// ------
+// Every call is authorized per artifact. An artifact that doesn't exist and one
+// that the caller may not read give the same 404, on every route with an
+// {artifact_id}. Deleting needs its own permission: a caller who may read the
+// artifact but not delete it gets 403.
+//
+// The list is filtered by what the caller may read before it is cut into pages.
+// Nothing shows that others were left out: no count, gap or empty page.
+//
+// Download links
+// --------------
+// Asking for a link needs the permission to read the artifact, checked each time.
+// There is no separate refresh: a client that needs a new link asks again, and is
+// refused if it lost the permission.
+//
+// The signature of a link covers the stored object, by its immutable version and
+// digest, the HTTP method, which is GET, the disposition and the expiry. The
+// storage refuses a link when any of them was changed, and never answers with
+// other bytes than those of `version` and `sha256`.
+//
+// Until expires_at, whoever has the link can use it, any number of times and
+// without signing in. It isn't single-use, and losing the permission doesn't
+// recall it. So it is short-lived, and nobody logs it, stores it, or puts it in a
+// message or prompt. A download that began before expires_at may end after it.
+//
+// The URL never has a bearer token, session or API key, neither the caller's nor
+// Replicator's: only a signature that is good for this one download. A client
+// sends no Authorization header or cookie with it. No error or log line of
+// Replicator has a link or its signature.
+//
+// Upload
+// ------
+// The body of POST /v1/artifacts is multipart/form-data. The text parts come
+// first: `kind`, required, the full name of an ArtifactKind, and `printer_id`,
+// optional. The last part is `file`, with a filename. Replicator computes the
+// size and digest itself. A missing or unknown kind, a filename that breaks the
+// rule of Artifact.filename, an empty file and any other part are refused with
+// 400. An upload never starts a print.
+//
+// Unknown values
+// --------------
+// A reader treats a kind that it doesn't know like UNSPECIFIED: a file that can be
+// downloaded, but not previewed.
+//
+// Cases: contract-tests/replicator_artifact_v1.json.
+
+// ArtifactKind is what a stored file is.
+enum ArtifactKind {
+  // Never sent. Refused in an upload.
+  ARTIFACT_KIND_UNSPECIFIED = 0;
+  ARTIFACT_KIND_MODEL_STL = 1;
+  ARTIFACT_KIND_MODEL_3MF = 2;
+  ARTIFACT_KIND_MODEL_STEP = 3;
+  // Instructions for a printer. Having them stored says nothing about a print.
+  ARTIFACT_KIND_GCODE = 4;
+  // A saved video of a print.
+  ARTIFACT_KIND_TIMELAPSE = 5;
+  // A stored picture. Never a live camera frame.
+  ARTIFACT_KIND_SNAPSHOT = 6;
+}
+
+// Artifact is the metadata of one stored file. It never has a link.
+message Artifact {
+  // Replicator's own ID ("art_..."). Opaque.
+  string artifact_id = 1;
+  // The printer that the file belongs to. Absent when it belongs to none, and
+  // never sent empty. Gives no permission on that printer.
+  optional string printer_id = 2;
+  ArtifactKind kind = 3;
+  // Plain base name, for people: 1 to 255 bytes, no "/", "\" or control character,
+  // and not "." or "..". Never a path or URL, and never the place in the storage.
+  string filename = 4;
+  // Media type that the storage answers with.
+  string content_type = 5;
+  // At least 1. A JSON string in ProtoJSON, as every int64.
+  int64 size_bytes = 6;
+  // SHA-256 of the bytes, 64 lowercase hex digits.
+  string sha256 = 7;
+  // Version of the stored object. Opaque and never empty. It is immutable: the
+  // same version always has the same bytes.
+  string version = 8;
+  // Opaque subject of who stored the file. Empty when Replicator made it itself or
+  // when it is not known.
+  string created_by = 9;
+  // Always sent.
+  google.protobuf.Timestamp created_at = 10;
+}
+
+// ListArtifactsRequest holds the query parameters of GET /v1/artifacts, named as
+// the fields.
+message ListArtifactsRequest {
+  // Default (absent or 0) 50, at most 200. A negative or larger number is refused
+  // with 400.
+  int32 page_size = 1;
+  // next_page_token of the page before. Opaque and bound to the caller; one that
+  // Replicator can't read or gave to someone else is refused with 400. Empty: the
+  // first page.
+  string page_token = 2;
+}
+
+// ListArtifactsResponse is one page of the artifacts that the caller may read,
+// newest created_at first, then by artifact_id.
+message ListArtifactsResponse {
+  repeated Artifact artifacts = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+// GetArtifactRequest names the artifact in the path of
+// GET /v1/artifacts/{artifact_id}. There is no body.
+message GetArtifactRequest {
+  string artifact_id = 1;
+}
+
+// ArtifactResponse is the answer to a read and to an upload.
+message ArtifactResponse {
+  // Always sent.
+  Artifact artifact = 1;
+}
+
+// DeleteArtifactRequest names the artifact in the path of
+// DELETE /v1/artifacts/{artifact_id}. There is no body. Afterwards the artifact is
+// the same 404 as one that never existed, and gets no new links.
+message DeleteArtifactRequest {
+  string artifact_id = 1;
+}
+
+// CreateDownloadLinkRequest is the body of
+// POST /v1/artifacts/{artifact_id}/download-link.
+message CreateDownloadLinkRequest {
+  // From the path. Optional in the body, where it must match: another ID is
+  // refused with 400.
+  string artifact_id = 1;
+  // "inline", to show the file in place, or "attachment", to save it. Absent means
+  // "attachment". Any other value, also an empty one, is refused with 400.
+  optional string disposition = 2;
+}
+
+// DownloadLinkResponse is a link to the bytes of one artifact, and what the client
+// gets from it. The other fields are those of the version that was signed: a
+// client can check the bytes against them.
+message DownloadLinkResponse {
+  // Absolute http or https URL of the storage, for GET. Without user information
+  // or fragment. Opaque: a client uses it as it is. Secret until expires_at.
+  string url = 1;
+  // When the link stops working. Always sent.
+  google.protobuf.Timestamp expires_at = 2;
+  // As in Artifact.
+  string sha256 = 3;
+  // As in Artifact.
+  string version = 4;
+  // As in Artifact.
+  int64 size_bytes = 5;
+  // As in Artifact.
+  string content_type = 6;
+}
