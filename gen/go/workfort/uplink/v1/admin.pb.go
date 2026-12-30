@@ -3407,7 +3407,8 @@ func (x *AgentSendRecipientPolicy) GetAllowedAddresses() []string {
 
 // AgentSendLimitPolicy is how much an agent may send. LIMITED needs at least one
 // limit, and one that is absent doesn't limit. UNLIMITED with a limit is refused. So
-// is a limit below 1: to stop an agent, revoke its authorization.
+// is a limit below 1: to stop an agent, revoke its authorization. In an
+// UpdateAgentSendAuthorizationRequest an absent limit stays as it is.
 //
 // What counts is the canonical set of recipients of the message (Submission): each
 // address once, whatever its case and however many headers it is in.
@@ -3417,8 +3418,9 @@ func (x *AgentSendRecipientPolicy) GetAllowedAddresses() []string {
 //
 // The hour and the day are those of UTC. Uplink reserves the recipients of a message
 // in the transaction that queues it, so parallel submissions can't overspend. They
-// stay counted, also after an update, unless nothing was sent
-// (SUBMISSION_STATE_REVOKED_BEFORE_DISPATCH).
+// stay counted, also after an update or a revocation. Only a submission that becomes
+// SUBMISSION_STATE_REVOKED_BEFORE_DISPATCH gives its recipients back, once: the
+// provider was never called for it. One with an unknown outcome gives nothing back.
 type AgentSendLimitPolicy struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required.
@@ -3847,22 +3849,44 @@ func (x *CreateAgentSendAuthorizationRequest) GetLimits() *AgentSendLimitPolicy 
 	return nil
 }
 
-// UpdateAgentSendAuthorizationRequest replaces the whole choice (PUT), so nothing is
-// kept or widened by leaving it out. A REVOKED one can't change: state_conflict.
+// UpdateAgentSendAuthorizationRequest changes the choice (PUT). reply_to_address and
+// recipients are replaced as a whole. Nothing is ever widened by leaving it out: a
+// limit goes away only when the request says so.
 //
-// A change is a new revision. Submissions that are bound to an earlier one and
-// didn't reach the provider yet aren't sent, just as after a revocation. The current
-// values change nothing. To lift the limits, choose UNLIMITED; leaving them out is
-// refused.
+// With LIMITED, each of the three limits is on its own:
+//   - given in limits: the new value
+//   - its clear_ field is true: removed
+//   - neither: stays as it is
+//
+// Both for the same limit is refused, and so is a result without any limit: to lift
+// them all, choose UNLIMITED. UNLIMITED removes every limit, and is refused with a
+// limit or a clear_ field. From UNLIMITED to LIMITED there is nothing to keep, so at
+// least one limit must be given. Clearing a limit that isn't there changes nothing.
+// The answer has all limits that hold now.
+//
+// The first check that fails decides the answer:
+//  1. What the request says by itself: invalid_request.
+//  2. expected_revision: revision_conflict.
+//  3. The authorization is REVOKED: state_conflict.
+//  4. LIMITED, and no limit would be left: invalid_request.
+//
+// A change is a new revision. Submissions that are bound to an earlier one are
+// treated as after a revocation (see "Submissions" in mail.proto). The current values
+// change nothing.
 type UpdateAgentSendAuthorizationRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required, like all fields.
+	// Required, like all fields without clear_.
 	ExpectedRevision int64                     `protobuf:"varint,1,opt,name=expected_revision,json=expectedRevision,proto3" json:"expected_revision,omitempty"`
 	ReplyToAddress   string                    `protobuf:"bytes,2,opt,name=reply_to_address,json=replyToAddress,proto3" json:"reply_to_address,omitempty"`
 	Recipients       *AgentSendRecipientPolicy `protobuf:"bytes,3,opt,name=recipients,proto3" json:"recipients,omitempty"`
-	Limits           *AgentSendLimitPolicy     `protobuf:"bytes,4,opt,name=limits,proto3" json:"limits,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// The mode is required too, also when no limit changes.
+	Limits *AgentSendLimitPolicy `protobuf:"bytes,4,opt,name=limits,proto3" json:"limits,omitempty"`
+	// Remove this limit. Only with LIMITED.
+	ClearHourlyRecipientLimit    bool `protobuf:"varint,5,opt,name=clear_hourly_recipient_limit,json=clearHourlyRecipientLimit,proto3" json:"clear_hourly_recipient_limit,omitempty"`
+	ClearDailyRecipientLimit     bool `protobuf:"varint,6,opt,name=clear_daily_recipient_limit,json=clearDailyRecipientLimit,proto3" json:"clear_daily_recipient_limit,omitempty"`
+	ClearMaxRecipientsPerMessage bool `protobuf:"varint,7,opt,name=clear_max_recipients_per_message,json=clearMaxRecipientsPerMessage,proto3" json:"clear_max_recipients_per_message,omitempty"`
+	unknownFields                protoimpl.UnknownFields
+	sizeCache                    protoimpl.SizeCache
 }
 
 func (x *UpdateAgentSendAuthorizationRequest) Reset() {
@@ -3923,8 +3947,30 @@ func (x *UpdateAgentSendAuthorizationRequest) GetLimits() *AgentSendLimitPolicy 
 	return nil
 }
 
+func (x *UpdateAgentSendAuthorizationRequest) GetClearHourlyRecipientLimit() bool {
+	if x != nil {
+		return x.ClearHourlyRecipientLimit
+	}
+	return false
+}
+
+func (x *UpdateAgentSendAuthorizationRequest) GetClearDailyRecipientLimit() bool {
+	if x != nil {
+		return x.ClearDailyRecipientLimit
+	}
+	return false
+}
+
+func (x *UpdateAgentSendAuthorizationRequest) GetClearMaxRecipientsPerMessage() bool {
+	if x != nil {
+		return x.ClearMaxRecipientsPerMessage
+	}
+	return false
+}
+
 // RevokeAgentSendAuthorizationRequest ends an authorization for good. What is still
-// queued under it isn't sent. A REVOKED one is refused with state_conflict.
+// queued under it isn't sent; what the provider has, or may have, isn't undone (see
+// "Submissions" in mail.proto). A REVOKED one is refused with state_conflict.
 type RevokeAgentSendAuthorizationRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required.
@@ -4797,14 +4843,17 @@ const file_workfort_uplink_v1_admin_proto_rawDesc = "" +
 	"\n" +
 	"recipients\x18\x04 \x01(\v2,.workfort.uplink.v1.AgentSendRecipientPolicyR\n" +
 	"recipients\x12@\n" +
-	"\x06limits\x18\x05 \x01(\v2(.workfort.uplink.v1.AgentSendLimitPolicyR\x06limits\"\x8c\x02\n" +
+	"\x06limits\x18\x05 \x01(\v2(.workfort.uplink.v1.AgentSendLimitPolicyR\x06limits\"\xd4\x03\n" +
 	"#UpdateAgentSendAuthorizationRequest\x12+\n" +
 	"\x11expected_revision\x18\x01 \x01(\x03R\x10expectedRevision\x12(\n" +
 	"\x10reply_to_address\x18\x02 \x01(\tR\x0ereplyToAddress\x12L\n" +
 	"\n" +
 	"recipients\x18\x03 \x01(\v2,.workfort.uplink.v1.AgentSendRecipientPolicyR\n" +
 	"recipients\x12@\n" +
-	"\x06limits\x18\x04 \x01(\v2(.workfort.uplink.v1.AgentSendLimitPolicyR\x06limits\"R\n" +
+	"\x06limits\x18\x04 \x01(\v2(.workfort.uplink.v1.AgentSendLimitPolicyR\x06limits\x12?\n" +
+	"\x1cclear_hourly_recipient_limit\x18\x05 \x01(\bR\x19clearHourlyRecipientLimit\x12=\n" +
+	"\x1bclear_daily_recipient_limit\x18\x06 \x01(\bR\x18clearDailyRecipientLimit\x12F\n" +
+	" clear_max_recipients_per_message\x18\a \x01(\bR\x1cclearMaxRecipientsPerMessage\"R\n" +
 	"#RevokeAgentSendAuthorizationRequest\x12+\n" +
 	"\x11expected_revision\x18\x01 \x01(\x03R\x10expectedRevision\"\xee\x01\n" +
 	"\x1bAgentSendAuthorizationUsage\x12)\n" +

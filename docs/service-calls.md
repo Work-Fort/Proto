@@ -576,9 +576,16 @@ Uplink isn't running yet, so its routes are here and not in the counts of
   `snapshot_hash`, the authorization and its revision, and an idempotency key. One recipient
   that isn't allowed stops the whole message, also in replies and forwards. Limits are
   reserved in the transaction that queues it.
+- **A limit never goes away by leaving it out.** An update with `LIMITED` keeps each limit that
+  it doesn't name. Removing one takes its `clear_` field, and removing all takes `UNLIMITED`.
 - **Revoking stops what is queued.** A submission is bound to one revision of the
-  authorization. If that was revoked or changed before the provider was called, nothing is
-  sent: `REVOKED_BEFORE_DISPATCH` with `AUTHORIZATION_REVOKED`.
+  authorization. If that was revoked or changed before the provider was ever called, nothing is
+  sent: `REVOKED_BEFORE_DISPATCH` with `AUTHORIZATION_REVOKED`, and the reserved recipients are
+  given back once.
+- **Revoking doesn't settle what is unknown.** If the provider may have the message
+  (`AMBIGUOUS_RECONCILING`), a revocation or change sends nothing more and leaves the rest: the
+  outcome stays unknown, accepted recipients stay accepted, and all stay reserved. Uplink may
+  still ask the provider what it took. It is never shown as `REVOKED_BEFORE_DISPATCH`.
 - **An authorization isn't an approval.** `Submission.agent_authorization` says who let the
   agent send, and is never there together with `approved_by`, the person who approved that
   very draft.

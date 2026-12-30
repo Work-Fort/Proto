@@ -83,6 +83,10 @@ interface Step {
   authorization?: JsonValue;
   usage?: JsonValue;
   directory_stale?: boolean;
+  /** Absent in a dispatch: all of them. */
+  accepted?: string[];
+  /** The others stay unknown. */
+  not_taken?: string[];
 }
 
 /** `mailbox` and the rest are only in scenarios with send authorizations. */
@@ -577,6 +581,34 @@ function choiceValid({ replyToAddress, recipients, limits }: Choice): boolean {
   return who && howMuch;
 }
 
+/** Each limit with the field of an update that clears it. */
+const LIMITS = [
+  ["hourlyRecipientLimit", "clearHourlyRecipientLimit"],
+  ["dailyRecipientLimit", "clearDailyRecipientLimit"],
+  ["maxRecipientsPerMessage", "clearMaxRecipientsPerMessage"],
+] as const;
+
+/**
+ * Whether an update is valid by itself. With LIMITED it may name no limit: whether one
+ * is left depends on the authorization.
+ */
+function updateValid(r: proto.UpdateAgentSendAuthorizationRequest): boolean {
+  const { limits } = r;
+  if (limits?.mode !== AgentSendLimitMode.LIMITED) return choiceValid(r) && !LIMITS.some(([, clear]) => r[clear]);
+  if (LIMITS.some(([limit, clear]) => limits[limit] !== undefined && r[clear])) return false;
+  if (LIMITS.some(([limit]) => limits[limit] !== undefined)) return choiceValid(r);
+  const none = create(proto.AgentSendLimitPolicySchema, { mode: AgentSendLimitMode.UNLIMITED });
+  return choiceValid({ replyToAddress: r.replyToAddress, recipients: r.recipients, limits: none });
+}
+
+/** The limits after an update. With LIMITED, a limit that it neither gives nor clears stays. */
+function newLimits(before: proto.AgentSendLimitPolicy, r: proto.UpdateAgentSendAuthorizationRequest) {
+  const after = clone(proto.AgentSendLimitPolicySchema, r.limits!);
+  if (after.mode !== AgentSendLimitMode.LIMITED) return after;
+  const kept = LIMITS.filter(([limit, clear]) => after[limit] === undefined && !r[clear]);
+  return Object.assign(after, Object.fromEntries(kept.map(([limit]) => [limit, before[limit]])));
+}
+
 /** Puts the addresses of a request in the form that is stored. */
 function canonicalChoice<T extends Choice>(r: T): T {
   r.replyToAddress = canonical(r.replyToAddress);
@@ -641,6 +673,10 @@ class Drafts {
   private readonly identities: Record<string, Identity>;
   private ownReplyTo: proto.EmailAddress[] = [];
   private submitter = "";
+  /** Whether the provider was called for the submission. */
+  private called = false;
+  /** Recipients that the provider may have. */
+  private readonly unknown = new Set<string>();
   private deleted = false;
   private readonly hashes = new Map<string, string>();
   private readonly storage = new Map<string, { size: bigint; sha256: string }>();
@@ -707,7 +743,9 @@ class Drafts {
         this.identities[step.identity_id] = step.identity;
         return this.change(d, step) as undefined;
       case "dispatch":
-        return this.dispatch(step.directory_stale ?? false) as undefined;
+        return this.dispatch(step) as undefined;
+      case "reconcile":
+        return this.reconcile(step) as undefined;
       case "authorize":
       case "update_authorization":
       case "revoke_authorization":
@@ -921,12 +959,13 @@ class Drafts {
         Object.assign(a, { state: AgentSendAuthorizationState.REVOKED, revokedBy: actor, revokedAt: now });
       } else {
         const r = canonicalChoice(read(proto.UpdateAgentSendAuthorizationRequestSchema, step.request));
-        if (!choiceValid(r)) return "invalid_request";
+        if (!updateValid(r)) return "invalid_request";
         const code = staleness(r.expectedRevision, a.revision);
         if (code) return code;
         if (a.state !== AgentSendAuthorizationState.ACTIVE) return "state_conflict";
-        const { replyToAddress, recipients, limits } = r;
-        Object.assign(a, { replyToAddress, recipients, limits });
+        const { replyToAddress, recipients } = r;
+        Object.assign(a, { replyToAddress, recipients, limits: newLimits(a.limits!, r) });
+        if (!choiceValid(a)) return "invalid_request";
         if (!equals(schema, a, before)) {
           a.revision++;
           a.authorizedBy = actor;
@@ -991,18 +1030,46 @@ class Drafts {
       : SubmissionFailureReason.AUTHORIZATION_REVOKED;
   }
 
-  private dispatch(directoryStale: boolean) {
+  /**
+   * Calls the provider for the recipients that may be sent to, or ends them when that
+   * isn't allowed any more. While it is unknown what the provider took, it does neither.
+   */
+  private dispatch({ directory_stale, accepted }: Step) {
     const s = this.submission!;
-    if (s.agentAuthorization && directoryStale) return;
-    s.failureReason = this.refusal();
-    const ok = s.failureReason === SubmissionFailureReason.UNSPECIFIED;
-    if (!ok && s.agentAuthorization) this.reserve(s.agentAuthorization.authorizationId, -s.recipientCount);
+    const open = s.recipients.filter((r) => [Recipient.QUEUED, Recipient.DEFERRED].includes(r.state));
+    if (!open.length || this.unknown.size || (s.agentAuthorization && directory_stale)) return;
+    s.revision++;
+    const reason = this.refusal();
+    if (reason !== SubmissionFailureReason.UNSPECIFIED) {
+      for (const r of open) Object.assign(r, { state: Recipient.FAILED_PERMANENT, failureReason: reason });
+      s.failureReason = reason;
+      s.state = this.called ? aggregate(s.recipients) : SubmissionState.REVOKED_BEFORE_DISPATCH;
+      if (!this.called && s.agentAuthorization) this.reserve(s.agentAuthorization.authorizationId, -s.recipientCount);
+      return;
+    }
+    this.called = true;
+    for (const r of open) {
+      if (!accepted || accepted.includes(r.address)) r.state = Recipient.ACCEPTED;
+      else this.unknown.add(r.address);
+    }
+    this.settle();
+  }
+
+  /** Takes in what the provider says that it took. It sends nothing, so it needs no authority. */
+  private reconcile({ accepted = [], not_taken = [] }: Step) {
+    const s = this.submission!;
     s.revision++;
     for (const r of s.recipients) {
-      r.state = ok ? Recipient.ACCEPTED : Recipient.FAILED_PERMANENT;
-      r.failureReason = s.failureReason;
+      const took = accepted.includes(r.address);
+      if (!took && !not_taken.includes(r.address)) continue;
+      if (this.unknown.delete(r.address) && took) r.state = Recipient.ACCEPTED;
     }
-    s.state = ok ? aggregate(s.recipients) : SubmissionState.REVOKED_BEFORE_DISPATCH;
+    this.settle();
+  }
+
+  private settle() {
+    const s = this.submission!;
+    s.state = this.unknown.size ? SubmissionState.AMBIGUOUS_RECONCILING : aggregate(s.recipients);
   }
 }
 

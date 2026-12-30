@@ -217,9 +217,12 @@ const (
 	SubmissionState_SUBMISSION_STATE_UNSPECIFIED SubmissionState = 0
 	SubmissionState_SUBMISSION_STATE_QUEUED      SubmissionState = 1
 	// Also while some recipients are still QUEUED.
-	SubmissionState_SUBMISSION_STATE_DISPATCHING           SubmissionState = 2
+	SubmissionState_SUBMISSION_STATE_DISPATCHING SubmissionState = 2
+	// The provider was called, and for the recipients that are QUEUED it is unknown
+	// whether it took the message. They may have it, so nothing is sent to them. The
+	// others are as they say.
 	SubmissionState_SUBMISSION_STATE_AMBIGUOUS_RECONCILING SubmissionState = 3
-	// Final.
+	// Final. The provider was never called.
 	SubmissionState_SUBMISSION_STATE_REVOKED_BEFORE_DISPATCH SubmissionState = 4
 	SubmissionState_SUBMISSION_STATE_ACCEPTED                SubmissionState = 5
 	SubmissionState_SUBMISSION_STATE_DEFERRED                SubmissionState = 6
@@ -303,7 +306,8 @@ const (
 	SubmissionFailureReason_SUBMISSION_FAILURE_REASON_SENDER_UNVERIFIED        SubmissionFailureReason = 5
 	SubmissionFailureReason_SUBMISSION_FAILURE_REASON_PROVIDER_REJECTED        SubmissionFailureReason = 6
 	SubmissionFailureReason_SUBMISSION_FAILURE_REASON_RECONCILIATION_TIMED_OUT SubmissionFailureReason = 7
-	// The agent's authorization was revoked or changed before the provider was called.
+	// The agent's authorization was revoked or changed before the provider took the
+	// message for this recipient. Never while that is unknown.
 	SubmissionFailureReason_SUBMISSION_FAILURE_REASON_AUTHORIZATION_REVOKED SubmissionFailureReason = 8
 )
 
@@ -414,7 +418,8 @@ func (RecipientHeaderKind) EnumDescriptor() ([]byte, []int) {
 }
 
 // SubmissionRecipientState is what is known of one recipient. Only QUEUED and
-// DEFERRED may be tried again.
+// DEFERRED may be tried again, and QUEUED not while the submission is
+// AMBIGUOUS_RECONCILING.
 type SubmissionRecipientState int32
 
 const (

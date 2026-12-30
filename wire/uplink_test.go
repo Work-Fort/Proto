@@ -76,6 +76,8 @@ type uplinkStep struct {
 	Authorization  json.RawMessage `json:"authorization"`
 	Usage          json.RawMessage `json:"usage"`
 	DirectoryStale bool            `json:"directory_stale"`
+	Accepted       *[]string       `json:"accepted"`  // nil in a dispatch: all of them
+	NotTaken       []string        `json:"not_taken"` // the others stay unknown
 }
 
 type uplinkVectors struct {
@@ -828,6 +830,8 @@ type uplinkDrafts struct {
 	runs       map[string]uplinkRun
 	submission *uplinkv1.Submission
 	submitter  string
+	called     bool            // the provider, for the submission
+	unknown    map[string]bool // recipients that the provider may have
 	deleted    bool
 
 	mailbox        *uplinkv1.Mailbox // nil: not looked at
@@ -917,7 +921,10 @@ func (s *uplinkDrafts) run(step uplinkStep) string {
 		s.change(d, step)
 		return ""
 	case "dispatch":
-		s.dispatch(step.DirectoryStale)
+		s.dispatch(step)
+		return ""
+	case "reconcile":
+		s.reconcile(step)
 		return ""
 	case "authorize", "update_authorization", "revoke_authorization":
 		return s.authorize(step, c)
@@ -1137,32 +1144,75 @@ func uplinkRecipients(d *uplinkv1.Draft) (out []*uplinkv1.SubmissionRecipientOut
 	return out
 }
 
-func (s *uplinkDrafts) dispatch(directoryStale bool) {
+// dispatch calls the provider for the recipients that may be sent to, or ends them
+// when that isn't allowed any more. While it is unknown what the provider took, it does
+// neither.
+func (s *uplinkDrafts) dispatch(step uplinkStep) {
 	sub := s.submission
 	bound := sub.AgentAuthorization
-	if bound != nil && directoryStale {
+	var open []*uplinkv1.SubmissionRecipientOutcome
+	for _, r := range sub.Recipients {
+		if r.State == uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_QUEUED ||
+			r.State == uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_DEFERRED {
+			open = append(open, r)
+		}
+	}
+	if len(open) == 0 || len(s.unknown) > 0 || bound != nil && step.DirectoryStale {
 		return
 	}
 	sub.Revision++
-	state, reason := uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_ACCEPTED, uplinkv1.SubmissionFailureReason_SUBMISSION_FAILURE_REASON_UNSPECIFIED
+	reason := uplinkv1.SubmissionFailureReason_SUBMISSION_FAILURE_REASON_UNSPECIFIED
 	if bound == nil && !s.maySend(s.callers[s.submitter], s.draft.Author) || bound != nil && !s.agentMaySend(s.submitter, s.draft) {
 		reason = uplinkv1.SubmissionFailureReason_SUBMISSION_FAILURE_REASON_POLICY_REVOKED
 	} else if a := s.authorizations[bound.GetAuthorizationId()]; bound != nil && (!uplinkActive(a) || a.Revision != bound.AuthorizationRevision) {
 		reason = uplinkv1.SubmissionFailureReason_SUBMISSION_FAILURE_REASON_AUTHORIZATION_REVOKED
 	}
-	revoked := reason != 0
-	if revoked {
-		state = uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_FAILED_PERMANENT
-		if bound != nil {
-			s.reserve(bound.AuthorizationId, -int64(sub.RecipientCount))
+	if reason != 0 {
+		for _, r := range open {
+			r.State, r.FailureReason = uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_FAILED_PERMANENT, reason
+		}
+		sub.State, sub.FailureReason = uplinkAggregate(sub.Recipients), reason
+		if !s.called {
+			sub.State = uplinkv1.SubmissionState_SUBMISSION_STATE_REVOKED_BEFORE_DISPATCH
+			if bound != nil {
+				s.reserve(bound.AuthorizationId, -int64(sub.RecipientCount))
+			}
+		}
+		return
+	}
+	s.called = true
+	s.unknown = map[string]bool{}
+	for _, r := range open {
+		if step.Accepted == nil || slices.Contains(*step.Accepted, r.Address) {
+			r.State = uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_ACCEPTED
+		} else {
+			s.unknown[r.Address] = true
 		}
 	}
-	for _, r := range sub.Recipients {
-		r.State, r.FailureReason = state, reason
+	s.settle()
+}
+
+// reconcile takes in what the provider says that it took. It sends nothing, so it
+// needs no authority.
+func (s *uplinkDrafts) reconcile(step uplinkStep) {
+	s.submission.Revision++
+	for _, r := range s.submission.Recipients {
+		accepted := step.Accepted != nil && slices.Contains(*step.Accepted, r.Address)
+		if !s.unknown[r.Address] || !accepted && !slices.Contains(step.NotTaken, r.Address) {
+			continue
+		}
+		delete(s.unknown, r.Address)
+		if accepted {
+			r.State = uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_ACCEPTED
+		}
 	}
-	sub.State, sub.FailureReason = uplinkAggregate(sub.Recipients), reason
-	if revoked {
-		sub.State = uplinkv1.SubmissionState_SUBMISSION_STATE_REVOKED_BEFORE_DISPATCH
+	s.settle()
+}
+
+func (s *uplinkDrafts) settle() {
+	s.submission.State = uplinkAggregate(s.submission.Recipients)
+	if len(s.unknown) > 0 {
+		s.submission.State = uplinkv1.SubmissionState_SUBMISSION_STATE_AMBIGUOUS_RECONCILING
 	}
 }
 
@@ -1255,14 +1305,13 @@ func uplinkChoiceValid(replyTo string, p *uplinkv1.AgentSendRecipientPolicy, l *
 	default:
 		return false
 	}
-	limited := l != nil && (l.HourlyRecipientLimit != nil || l.DailyRecipientLimit != nil || l.MaxRecipientsPerMessage != nil)
 	switch l.GetMode() {
 	case uplinkv1.AgentSendLimitMode_AGENT_SEND_LIMIT_MODE_UNLIMITED:
-		if limited {
+		if uplinkLimited(l) {
 			return false
 		}
 	case uplinkv1.AgentSendLimitMode_AGENT_SEND_LIMIT_MODE_LIMITED:
-		if !limited || l.HourlyRecipientLimit != nil && *l.HourlyRecipientLimit < 1 ||
+		if !uplinkLimited(l) || l.HourlyRecipientLimit != nil && *l.HourlyRecipientLimit < 1 ||
 			l.DailyRecipientLimit != nil && *l.DailyRecipientLimit < 1 ||
 			l.MaxRecipientsPerMessage != nil && *l.MaxRecipientsPerMessage < 1 {
 			return false
@@ -1271,6 +1320,48 @@ func uplinkChoiceValid(replyTo string, p *uplinkv1.AgentSendRecipientPolicy, l *
 		return false
 	}
 	return uplinkAddress(replyTo)
+}
+
+// uplinkLimited reports whether at least one limit is given.
+func uplinkLimited(l *uplinkv1.AgentSendLimitPolicy) bool {
+	return l.HourlyRecipientLimit != nil || l.DailyRecipientLimit != nil || l.MaxRecipientsPerMessage != nil
+}
+
+// uplinkUpdateValid reports whether an update is valid by itself. With LIMITED it may
+// name no limit: whether one is left depends on the authorization.
+func uplinkUpdateValid(r *uplinkv1.UpdateAgentSendAuthorizationRequest) bool {
+	l := r.Limits
+	if l.GetMode() != uplinkv1.AgentSendLimitMode_AGENT_SEND_LIMIT_MODE_LIMITED {
+		return uplinkChoiceValid(r.ReplyToAddress, r.Recipients, l) &&
+			!r.ClearHourlyRecipientLimit && !r.ClearDailyRecipientLimit && !r.ClearMaxRecipientsPerMessage
+	}
+	if l.HourlyRecipientLimit != nil && r.ClearHourlyRecipientLimit || l.DailyRecipientLimit != nil && r.ClearDailyRecipientLimit ||
+		l.MaxRecipientsPerMessage != nil && r.ClearMaxRecipientsPerMessage {
+		return false
+	}
+	if !uplinkLimited(l) {
+		l = &uplinkv1.AgentSendLimitPolicy{Mode: uplinkv1.AgentSendLimitMode_AGENT_SEND_LIMIT_MODE_UNLIMITED}
+	}
+	return uplinkChoiceValid(r.ReplyToAddress, r.Recipients, l)
+}
+
+// uplinkNewLimits is the limits after an update. With LIMITED, a limit that the update
+// neither gives nor clears stays.
+func uplinkNewLimits(before *uplinkv1.AgentSendLimitPolicy, r *uplinkv1.UpdateAgentSendAuthorizationRequest) *uplinkv1.AgentSendLimitPolicy {
+	l := proto.CloneOf(r.Limits)
+	if l.Mode != uplinkv1.AgentSendLimitMode_AGENT_SEND_LIMIT_MODE_LIMITED {
+		return l
+	}
+	if l.HourlyRecipientLimit == nil && !r.ClearHourlyRecipientLimit {
+		l.HourlyRecipientLimit = before.HourlyRecipientLimit
+	}
+	if l.DailyRecipientLimit == nil && !r.ClearDailyRecipientLimit {
+		l.DailyRecipientLimit = before.DailyRecipientLimit
+	}
+	if l.MaxRecipientsPerMessage == nil && !r.ClearMaxRecipientsPerMessage {
+		l.MaxRecipientsPerMessage = before.MaxRecipientsPerMessage
+	}
+	return l
 }
 
 func TestUplinkSendChoices(t *testing.T) {
@@ -1346,7 +1437,7 @@ func (s *uplinkDrafts) authorize(step uplinkStep, c uplinkCaller) string {
 	} else {
 		r := readAccess[*uplinkv1.UpdateAgentSendAuthorizationRequest](s.t, step.Request)
 		uplinkCanonicalChoice(&r.ReplyToAddress, r.Recipients)
-		if !uplinkChoiceValid(r.ReplyToAddress, r.Recipients, r.Limits) {
+		if !uplinkUpdateValid(r) {
 			return "invalid_request"
 		}
 		if code := uplinkRevision(r.ExpectedRevision, a.Revision); code != "" {
@@ -1355,7 +1446,10 @@ func (s *uplinkDrafts) authorize(step uplinkStep, c uplinkCaller) string {
 		if !uplinkActive(a) {
 			return "state_conflict"
 		}
-		a.ReplyToAddress, a.Recipients, a.Limits = r.ReplyToAddress, r.Recipients, r.Limits
+		a.ReplyToAddress, a.Recipients, a.Limits = r.ReplyToAddress, r.Recipients, uplinkNewLimits(a.Limits, r)
+		if !uplinkChoiceValid(a.ReplyToAddress, a.Recipients, a.Limits) {
+			return "invalid_request"
+		}
 		if !proto.Equal(a, s.authorizations["asa_1"]) {
 			a.Revision++
 			a.AuthorizedBy = actor

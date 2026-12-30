@@ -1787,12 +1787,16 @@ export enum SubmissionState {
   DISPATCHING = 2,
 
   /**
+   * The provider was called, and for the recipients that are QUEUED it is unknown
+   * whether it took the message. They may have it, so nothing is sent to them. The
+   * others are as they say.
+   *
    * @generated from enum value: SUBMISSION_STATE_AMBIGUOUS_RECONCILING = 3;
    */
   AMBIGUOUS_RECONCILING = 3,
 
   /**
-   * Final.
+   * Final. The provider was never called.
    *
    * @generated from enum value: SUBMISSION_STATE_REVOKED_BEFORE_DISPATCH = 4;
    */
@@ -1892,7 +1896,8 @@ export enum SubmissionFailureReason {
   RECONCILIATION_TIMED_OUT = 7,
 
   /**
-   * The agent's authorization was revoked or changed before the provider was called.
+   * The agent's authorization was revoked or changed before the provider took the
+   * message for this recipient. Never while that is unknown.
    *
    * @generated from enum value: SUBMISSION_FAILURE_REASON_AUTHORIZATION_REVOKED = 8;
    */
@@ -1940,7 +1945,8 @@ export const RecipientHeaderKindSchema: GenEnum<RecipientHeaderKind> = /*@__PURE
 
 /**
  * SubmissionRecipientState is what is known of one recipient. Only QUEUED and
- * DEFERRED may be tried again.
+ * DEFERRED may be tried again, and QUEUED not while the submission is
+ * AMBIGUOUS_RECONCILING.
  *
  * @generated from enum workfort.uplink.v1.SubmissionRecipientState
  */
