@@ -210,6 +210,14 @@ Some hand-written readers would misread the generated form without an error:
   - Nexus audits the actor, the VM ID and the old and new owner. A queued or failed
     `syncVM` doesn't mean the cluster has the change; Nexus fences actions of the old
     owner until it does.
+- **Full copies of a drive.** `POST /v1/drives/clone` is copy-on-write only unless
+  `CloneDriveRequest.allow_full_copy` is `true`. Absent and `false` mean the same: when
+  copy-on-write can't isolate the clone safely, Nexus refuses the clone and never falls
+  back to a full copy. `true` permits a bounded full copy in that case, if the filesystem
+  can reserve the capacity and stay above its safety floor. The rule is the same for
+  every caller and drive, whatever its tags. An older Nexus may ignore the field, so
+  Nexus supports it first; then callers rely on it. Cases:
+  [`nexus_clone_drive.json`](../contract-tests/nexus_clone_drive.json).
 - **Combine's policy, keys and network settings.** Combine refuses unknown fields in
   rules, `POST /api/v1/api-keys` and `PUT /api/v1/network`. The wire helpers ignore
   them, so a misspelled `branches`, `expires_at` or `ca_bundle` would widen a rule,

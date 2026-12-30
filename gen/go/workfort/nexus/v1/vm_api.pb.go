@@ -2769,8 +2769,13 @@ type CloneDriveRequest struct {
 	// Keeps the snapshot in between under this name.
 	SnapshotName string `protobuf:"bytes,4,opt,name=snapshot_name,json=snapshotName,proto3" json:"snapshot_name,omitempty"`
 	// Allow a source that a running VM writes to.
-	AllowLive     bool     `protobuf:"varint,5,opt,name=allow_live,json=allowLive,proto3" json:"allow_live,omitempty"`
-	Tags          []string `protobuf:"bytes,6,rep,name=tags,proto3" json:"tags,omitempty"`
+	AllowLive bool     `protobuf:"varint,5,opt,name=allow_live,json=allowLive,proto3" json:"allow_live,omitempty"`
+	Tags      []string `protobuf:"bytes,6,rep,name=tags,proto3" json:"tags,omitempty"`
+	// Absent or false: copy-on-write only. When copy-on-write can't isolate the
+	// clone safely, the clone is refused; it never falls back to a full copy.
+	// True: also permits a bounded full copy when copy-on-write isn't possible,
+	// if the filesystem can reserve the capacity and stay above its safety floor.
+	AllowFullCopy bool `protobuf:"varint,7,opt,name=allow_full_copy,json=allowFullCopy,proto3" json:"allow_full_copy,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2845,6 +2850,13 @@ func (x *CloneDriveRequest) GetTags() []string {
 		return x.Tags
 	}
 	return nil
+}
+
+func (x *CloneDriveRequest) GetAllowFullCopy() bool {
+	if x != nil {
+		return x.AllowFullCopy
+	}
+	return false
 }
 
 // AttachDriveRequest is the body of POST /v1/drives/{id}/attach. Detach takes
@@ -3933,7 +3945,7 @@ const file_workfort_nexus_v1_vm_api_proto_rawDesc = "" +
 	"\n" +
 	"mount_path\x18\x04 \x01(\tR\tmountPath\x12\x12\n" +
 	"\x04tags\x18\x05 \x03(\tR\x04tags\x12'\n" +
-	"\x0fidempotency_key\x18\x06 \x01(\tR\x0eidempotencyKey\"\xca\x01\n" +
+	"\x0fidempotency_key\x18\x06 \x01(\tR\x0eidempotencyKey\"\xf2\x01\n" +
 	"\x11CloneDriveRequest\x12*\n" +
 	"\x11source_volume_ref\x18\x01 \x01(\tR\x0fsourceVolumeRef\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12\x1d\n" +
@@ -3942,7 +3954,8 @@ const file_workfort_nexus_v1_vm_api_proto_rawDesc = "" +
 	"\rsnapshot_name\x18\x04 \x01(\tR\fsnapshotName\x12\x1d\n" +
 	"\n" +
 	"allow_live\x18\x05 \x01(\bR\tallowLive\x12\x12\n" +
-	"\x04tags\x18\x06 \x03(\tR\x04tags\"F\n" +
+	"\x04tags\x18\x06 \x03(\tR\x04tags\x12&\n" +
+	"\x0fallow_full_copy\x18\a \x01(\bR\rallowFullCopy\"F\n" +
 	"\x12AttachDriveRequest\x12\x13\n" +
 	"\x05vm_id\x18\x01 \x01(\tR\x04vmId\x12\x1b\n" +
 	"\tread_only\x18\x02 \x01(\bR\breadOnly\"\xf2\x04\n" +
