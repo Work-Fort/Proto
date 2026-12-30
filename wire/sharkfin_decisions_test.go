@@ -28,12 +28,14 @@ type decisionChannel struct {
 	Public   bool     `json:"public"`
 	Members  []string `json:"members"`
 	Denied   []string `json:"denied"`
+	ReadOnly []string `json:"read_only"`
 	Archived bool     `json:"archived"`
 }
 
 type decisionCard struct {
 	Channel   string   `json:"channel"`
 	SentAt    string   `json:"sent_at"`
+	Sender    string   `json:"sender"`
 	Kind      string   `json:"kind"`
 	For       []string `json:"for"`
 	Targets   []string `json:"targets"`
@@ -107,6 +109,17 @@ type decisionVectors struct {
 			OpenCount int      `json:"open_count"`
 		} `json:"after"`
 	} `json:"changes"`
+	Withdrawals []struct {
+		ID           string        `json:"id"`
+		ChangeBefore decisionPatch `json:"change_before"`
+		ChangeDuring decisionPatch `json:"change_during"`
+		Caller       string        `json:"caller"`
+		Card         string        `json:"card"`
+		Status       int           `json:"status"`
+		Responses    []string      `json:"responses"`
+		SentBefore   bool          `json:"sent_before"`
+		SentAfter    bool          `json:"sent_after"`
+	} `json:"withdrawals"`
 	Frames []struct {
 		ID   string          `json:"id"`
 		Body json.RawMessage `json:"body"`
@@ -130,7 +143,7 @@ func loadDecisionVectors(t *testing.T) decisionVectors {
 	for name, n := range map[string]int{
 		"requests": len(v.Requests), "invalid_requests": len(v.InvalidRequests), "cursors": len(v.Cursors),
 		"responses": len(v.Responses), "lists": len(v.Lists), "bindings": len(v.Bindings),
-		"changes": len(v.Changes), "frames": len(v.Frames), "invalid_event_data": len(v.InvalidEventData),
+		"changes": len(v.Changes), "withdrawals": len(v.Withdrawals), "frames": len(v.Frames), "invalid_event_data": len(v.InvalidEventData),
 	} {
 		if n == 0 {
 			t.Fatalf("no vectors in %s", name)
@@ -207,11 +220,13 @@ func readDecisionsRequest(query string) (*sharkfinv1.ListMyDecisionsRequest, err
 	if req.GetLimit() < 0 || req.GetLimit() > 200 {
 		return nil, fmt.Errorf("limit %d", req.GetLimit())
 	}
-	if !slices.Contains([]string{"", "for_me", "untargeted"}, req.GetScope()) {
+	if !slices.Contains(append([]string{""}, decisionScopes...), req.GetScope()) {
 		return nil, fmt.Errorf("scope %q", req.GetScope())
 	}
 	return req, nil
 }
+
+var decisionScopes = []string{"for_me", "untargeted", "sent"}
 
 func decisionDefaults(limit int32, scope string) (int32, string) {
 	return cmp.Or(limit, 50), cmp.Or(scope, "for_me")
@@ -337,21 +352,31 @@ func TestListMyDecisionsCursors(t *testing.T) {
 	}
 }
 
+func (c decisionCard) isOpen() bool {
+	return len(c.Responses) == 0 && (c.Kind == "question" || c.Kind == "checklist" && c.Unticked > 0)
+}
+
+func (s *decisionState) canRead(id, channel string) bool {
+	ch := s.Channels[channel]
+	return !slices.Contains(ch.Denied, id) && (ch.Public || slices.Contains(ch.Members, id))
+}
+
 // open returns the cursors of all cards in the scope, oldest first.
 func (s *decisionState) open(caller, scope string) []decisionCursor {
 	var out []decisionCursor
 	for id, c := range s.Cards {
 		ch := s.Channels[c.Channel]
-		member := slices.Contains(ch.Members, caller)
-		if ch.Archived || slices.Contains(ch.Denied, caller) || !ch.Public && !member {
+		if ch.Archived || !s.canRead(caller, c.Channel) || !c.isOpen() {
 			continue
 		}
-		if len(c.Responses) > 0 || c.Kind != "question" && (c.Kind != "checklist" || c.Unticked == 0) {
-			continue
-		}
-		in := slices.Contains(c.Targets, caller)
-		if scope == "untargeted" {
-			in = len(c.For) == 0 && member && ch.Type == "channel" && s.Identities[caller].Type == "user"
+		var in bool
+		switch scope {
+		case "for_me":
+			in = slices.Contains(c.Targets, caller)
+		case "untargeted":
+			in = len(c.For) == 0 && slices.Contains(ch.Members, caller) && ch.Type == "channel" && s.Identities[caller].Type == "user"
+		case "sent":
+			in = c.Sender == caller
 		}
 		if in {
 			n, _ := strconv.ParseInt(id, 10, 64)
@@ -453,7 +478,7 @@ func TestDecisionsChangedAffects(t *testing.T) {
 			after.apply(t, c.Change)
 			affected := []string{}
 			for id := range after.Identities {
-				for _, scope := range []string{"for_me", "untargeted"} {
+				for _, scope := range decisionScopes {
 					if !slices.Equal(before.open(id, scope), after.open(id, scope)) && !slices.Contains(affected, id) {
 						affected = append(affected, id)
 					}
@@ -463,6 +488,11 @@ func TestDecisionsChangedAffects(t *testing.T) {
 			if !slices.Equal(affected, c.Affected) {
 				t.Errorf("affects %v, want %v", affected, c.Affected)
 			}
+			if c.Change["identities"] == nil && c.Change["channels"] == nil {
+				if told := after.told(before, c.Change["cards"]); !slices.Equal(told, c.Affected) {
+					t.Errorf("tells %v, want %v", told, c.Affected)
+				}
+			}
 			for _, a := range c.After {
 				ids, count, _, err := after.page(a.Caller, a.Scope, "", 200)
 				if err != nil {
@@ -471,6 +501,68 @@ func TestDecisionsChangedAffects(t *testing.T) {
 				if !slices.Equal(ids, a.IDs) || count != a.OpenCount {
 					t.Errorf("%s of %s: %v and open_count %d, want %v and %d", a.Scope, a.Caller, ids, count, a.IDs, a.OpenCount)
 				}
+			}
+		})
+	}
+}
+
+// told returns who gets the event when cards are posted or closed, each once, by
+// the rule of DecisionsChangedEvent.
+func (s *decisionState) told(before *decisionState, cards map[string]map[string]json.RawMessage) []string {
+	ids := []string{}
+	for card := range cards {
+		c := s.Cards[card]
+		if c.isOpen() == before.Cards[card].isOpen() {
+			continue
+		}
+		ids = append(append(ids, c.Sender), c.Targets...)
+		if ch := s.Channels[c.Channel]; len(c.For) == 0 && ch.Type == "channel" {
+			for _, id := range ch.Members {
+				if s.Identities[id].Type == "user" {
+					ids = append(ids, id)
+				}
+			}
+		}
+		ids = slices.DeleteFunc(ids, func(id string) bool { return !s.canRead(id, c.Channel) })
+	}
+	slices.Sort(ids)
+	return slices.Compact(ids)
+}
+
+// withdraw is ResolveQuestionRequest with `withdrawn`, by a caller who is no prompt
+// resolver. during runs between the checks and storing the response.
+func (s *decisionState) withdraw(caller, card string, during func()) int {
+	c := s.Cards[card]
+	ch := s.Channels[c.Channel]
+	switch {
+	case !s.canRead(caller, c.Channel) || slices.Contains(ch.ReadOnly, caller) || c.Sender != caller:
+		return 403
+	case ch.Archived || len(c.Responses) > 0:
+		return 409
+	}
+	during()
+	if c = s.Cards[card]; len(c.Responses) > 0 {
+		return 409
+	}
+	c.Responses = []string{"withdrawn"}
+	s.Cards[card] = c
+	return 200
+}
+
+func TestDecisionWithdrawals(t *testing.T) {
+	v := loadDecisionVectors(t)
+	for _, c := range v.Withdrawals {
+		t.Run(c.ID, func(t *testing.T) {
+			s := v.state(t)
+			s.apply(t, c.ChangeBefore)
+			listed := func() bool { return slices.Contains(decisionIDs(s.open(c.Caller, "sent")), c.Card) }
+			before := listed()
+			status := s.withdraw(c.Caller, c.Card, func() { s.apply(t, c.ChangeDuring) })
+			if status != c.Status || !slices.Equal(s.Cards[c.Card].Responses, c.Responses) {
+				t.Errorf("status %d and responses %v, want %d and %v", status, s.Cards[c.Card].Responses, c.Status, c.Responses)
+			}
+			if after := listed(); before != c.SentBefore || after != c.SentAfter {
+				t.Errorf("in sent before %v and after %v, want %v and %v", before, after, c.SentBefore, c.SentAfter)
 			}
 		})
 	}

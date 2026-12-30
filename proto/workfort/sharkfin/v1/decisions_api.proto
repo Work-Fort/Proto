@@ -7,7 +7,7 @@ import "workfort/sharkfin/v1/message_api.proto";
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
 
 // The caller's decisions inbox: the open question and checklist cards that wait
-// for them, in every channel and DM they can read.
+// for them, and those that they sent, in every channel and DM they can read.
 //
 // REST (Sharkfin), snake_case ProtoJSON, Cache-Control: private, no-store:
 //   GET /api/v1/me/decisions  query ListMyDecisionsRequest
@@ -39,16 +39,40 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 //
 // A name that can't be bound to exactly one identity stays unresolved and is
 // nobody. A card with names is never untargeted, not even when all of them are
-// unresolved: nobody has it in either scope.
+// unresolved: nobody has it in "for_me" or "untargeted", only its sender in "sent".
 //
 // Only people can answer an untargeted card. For an agent or a service the scope
 // "untargeted" is therefore always empty; cards that name them are in "for_me".
 //
+// Who sent a card
+// ---------------
+// The scope "sent" has the open cards that the caller posted, for people, agents
+// and services alike. The sender is the stable identity that posted the message,
+// never a username: a rename keeps the cards with the sender, and whoever takes the
+// old name later doesn't get them.
+//
+// Whom the card is for doesn't matter. Each message is there once, also when it has
+// several names, only unresolved ones, the sender's own or none, and also in a DM.
+// Unlike "untargeted", "sent" has cards in public channels that the caller can read
+// but didn't join.
+//
+// A card that names its own sender is in "for_me" too and counts there once, like
+// any other. Sending a card alone never changes open_count.
+//
+// Being listed gives no right to answer or withdraw a card. Withdrawing stays
+// ResolveQuestionRequest (rest_api.proto) with `withdrawn`, which checks write
+// access at that time: a sender who can only read the channel still has the card in
+// "sent", and gets 403. The first response stands: a withdrawal that comes after
+// another response, or loses to one at the same moment, gets 409 and changes
+// nothing.
+//
 // Access, counting and paging
 // ---------------------------
 // Sharkfin applies the policy and, for DMs and private channels, the required
-// membership as they are now, before it counts, sorts, limits or pages. Archived
-// channels are left out. Nothing shows that something was left out: no row, count,
+// membership as they are now, before it counts, sorts, limits or pages. That holds
+// for the sender of a card as for everyone else. Which channels to look in follows
+// from the scope, never only from whom cards are for. Archived channels are left
+// out. Nothing shows that something was left out: no row, count,
 // cursor or short page.
 //
 // The oldest card comes first, by (sent_at, id): the time as stored, then the
@@ -74,7 +98,9 @@ message ListMyDecisionsRequest {
   string cursor = 2;
   // "for_me" (default): cards that name the caller, in every channel and DM they
   // can read, joined or not. "untargeted": cards that name nobody, in the channels
-  // that the caller joined and can read, without DMs. Any other value is refused.
+  // that the caller joined and can read, without DMs. "sent": cards that the caller
+  // posted, whomever they are for, in every channel and DM they can read, joined or
+  // not. Any other value is refused.
   string scope = 3;
 }
 
@@ -83,7 +109,8 @@ message ListMyDecisionsResponse {
   // Oldest first.
   repeated DecisionItem decisions = 1;
   // Number of open cards with the scope "for_me", each message once. The same for
-  // every scope, limit and page: untargeted cards never count.
+  // every scope, limit and page: untargeted cards never count, and sent ones only
+  // when they name the caller.
   int32 open_count = 2;
   // Empty on the last page.
   string next_cursor = 3;

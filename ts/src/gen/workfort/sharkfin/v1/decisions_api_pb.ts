@@ -41,7 +41,9 @@ export type ListMyDecisionsRequest = Message<"workfort.sharkfin.v1.ListMyDecisio
   /**
    * "for_me" (default): cards that name the caller, in every channel and DM they
    * can read, joined or not. "untargeted": cards that name nobody, in the channels
-   * that the caller joined and can read, without DMs. Any other value is refused.
+   * that the caller joined and can read, without DMs. "sent": cards that the caller
+   * posted, whomever they are for, in every channel and DM they can read, joined or
+   * not. Any other value is refused.
    *
    * @generated from field: string scope = 3;
    */
@@ -70,7 +72,8 @@ export type ListMyDecisionsResponse = Message<"workfort.sharkfin.v1.ListMyDecisi
 
   /**
    * Number of open cards with the scope "for_me", each message once. The same for
-   * every scope, limit and page: untargeted cards never count.
+   * every scope, limit and page: untargeted cards never count, and sent ones only
+   * when they name the caller.
    *
    * @generated from field: int32 open_count = 2;
    */

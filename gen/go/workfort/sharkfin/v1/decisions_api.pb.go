@@ -34,7 +34,9 @@ type ListMyDecisionsRequest struct {
 	Cursor string `protobuf:"bytes,2,opt,name=cursor,proto3" json:"cursor,omitempty"`
 	// "for_me" (default): cards that name the caller, in every channel and DM they
 	// can read, joined or not. "untargeted": cards that name nobody, in the channels
-	// that the caller joined and can read, without DMs. Any other value is refused.
+	// that the caller joined and can read, without DMs. "sent": cards that the caller
+	// posted, whomever they are for, in every channel and DM they can read, joined or
+	// not. Any other value is refused.
 	Scope         string `protobuf:"bytes,3,opt,name=scope,proto3" json:"scope,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -97,7 +99,8 @@ type ListMyDecisionsResponse struct {
 	// Oldest first.
 	Decisions []*DecisionItem `protobuf:"bytes,1,rep,name=decisions,proto3" json:"decisions,omitempty"`
 	// Number of open cards with the scope "for_me", each message once. The same for
-	// every scope, limit and page: untargeted cards never count.
+	// every scope, limit and page: untargeted cards never count, and sent ones only
+	// when they name the caller.
 	OpenCount int32 `protobuf:"varint,2,opt,name=open_count,json=openCount,proto3" json:"open_count,omitempty"`
 	// Empty on the last page.
 	NextCursor    string `protobuf:"bytes,3,opt,name=next_cursor,json=nextCursor,proto3" json:"next_cursor,omitempty"`

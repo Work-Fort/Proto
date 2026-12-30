@@ -1582,19 +1582,30 @@ export const ChecklistUpdatedSchema: GenMessage<ChecklistUpdated> = /*@__PURE__*
 /**
  * DecisionsChangedEvent is the `decisions.changed` event: the answer of GET
  * /api/v1/me/decisions (decisions_api.proto) may have changed for the user, in
- * either scope. It has no fields and never gets any: no text, channel, sender,
+ * any scope. It has no fields and never gets any: no text, channel, sender,
  * message ID or count, so it tells nothing to someone who has just lost access.
  * `d` is {} or absent.
  *
  * Sharkfin sends it to every session of each affected user, member of the channel
  * or not, after the change is committed:
  *   - a question or checklist card was posted;
- *   - a card was closed: answered, resolved (also silently) or withdrawn, for
- *     everyone it was for, or the last item of a checklist was ticked;
+ *   - a card was closed: answered, resolved (also silently) or withdrawn, or the
+ *     last item of a checklist was ticked;
  *   - a channel was archived or unarchived;
  *   - the user's access changed: policy, role, team or membership, gained or lost.
  * It can be sent without a visible change, and one event can stand for several
  * changes.
+ *
+ * When a card is posted or closed, the affected users are exactly those who have it
+ * in a scope just before or after, by their access at that time:
+ *   - whom it names or, for a card without names in a channel, the people who
+ *     joined the channel;
+ *   - its sender (the identity that posted it, not a username), whomever the card
+ *     is for. For a card without names in a DM, or with only unresolved names, that
+ *     is the only one.
+ * A user who is affected in several ways gets one event per session. Nobody else
+ * gets one: not the other members of the channel, and not a sender or a named user
+ * who can no longer read it.
  *
  * The client then reads the list again from the first page and replaces what it
  * shows, so cards that the user may no longer see disappear. Events aren't
