@@ -103,7 +103,10 @@ export type UpdateAgentRequest = Message<"workfort.hive.v1.UpdateAgentRequest"> 
   name: string;
 
   /**
-   * Required.
+   * Primary team. Required. Changing it needs agent:manage and team:manage for the
+   * current and for the new team. Moving an agent out of a team with org_memory
+   * "none" to one with "full" also needs team:manage for all teams, else 403 and
+   * nothing changes: see "Organization memory" in team_api.proto.
    *
    * @generated from field: string team_id = 2;
    */

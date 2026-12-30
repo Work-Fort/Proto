@@ -53,6 +53,10 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
 // The bare arrays become ListDocumentsResponse (docs/service-calls.md, "Bare
 // arrays"). Most answers use PascalCase keys ("RoleID"), carried as json_name.
 // Requests and the entries of SearchDocumentsResponse use snake_case.
+//
+// Agents of a team with org_memory "none" can't read organization memory on any of
+// these routes, and by ID it looks to them like a document that doesn't exist: see
+// "Organization memory" in team_api.proto.
 
 // DocumentRecord is a role document or a memory document.
 message DocumentRecord {
@@ -303,7 +307,10 @@ message AgentLoadedDocuments {
   google.protobuf.Timestamp recorded_at = 3 [json_name = "RecordedAt"];
   // Those that the caller may read.
   repeated LoadedDocument documents = 4 [json_name = "Documents"];
-  // Number of versions left out because the caller may not read them.
+  // Number of versions left out because the caller may not read them. Versions of
+  // organization memory, and those whose kind is no longer known, are left out
+  // without being counted when the caller may not read organization memory: see
+  // "Organization memory" in team_api.proto.
   int32 hidden = 5 [json_name = "Hidden"];
 }
 

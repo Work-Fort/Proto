@@ -22,6 +22,113 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
 //
 // The bare arrays become ListTeamsResponse and ListTeamMembersResponse
 // (docs/service-calls.md, "Bare arrays").
+//
+// Organization memory. TeamRecord.org_memory says whether the agents of a team
+// get the organization's memory: "full" (the default) or "none", for example for
+// a team of testers that must not know it.
+//
+// Whom it restricts:
+//
+//   - Every agent whose primary team (AgentRecord.team_id) isn't known to have
+//     "full". That is "none", and also a missing primary team, a team that Hive
+//     can't read and any other stored value. Below, such an agent is restricted.
+//     Memberships in other teams change nothing, in either direction. People are
+//     not restricted.
+//   - Hive reads the setting anew for each request. Restricting a team doesn't
+//     take back what a running session has loaded.
+//   - TeamRecord.memory "disabled" still wins: no memory at any level, whatever
+//     org_memory and the agent's grants say.
+//
+// Who may change it:
+//
+//   - Fort-wide authority is team:manage for all teams, given by a policy rule or
+//     bundle. team:manage for one team is less, also for a manager of that team,
+//     and for several teams too. Without a policy Hive lets callers through on
+//     most routes; that is not Fort-wide authority, and neither is the scope of an
+//     API key. So without a policy nobody can widen.
+//   - From "full" to "none", or to the value it has: team:manage for the team.
+//   - To "full" from any other value: Fort-wide authority, else 403 and the whole request
+//     changes nothing. Otherwise the manager of a tester team could give its
+//     agents the organization's memory. Hive compares with the stored value in the
+//     transaction of the write.
+//   - Creating a team, on POST /v1/teams and POST /v1/provisioning/teams, needs
+//     team:manage for all teams as before, and without a policy it stays open as
+//     before: a new team has no agents, and moving one there is checked. If a
+//     delegated way to create teams is ever added, it must refuse a "full" team
+//     with 403, also when org_memory is omitted.
+//   - Any value but exactly "full" or "none" is refused with 422, also "". Hive
+//     must refuse unknown fields too: the wire helpers ignore them, so a
+//     misspelled org_memory would create a "full" team.
+//
+// Moving an agent to another primary team (PUT /v1/agents/{id}, and any other way
+// to change AgentRecord.team_id):
+//
+//   - All checks on both teams stay: agent:manage and team:manage for the current
+//     and for the new team.
+//   - Moving a restricted agent to a team that hasn't "none" also needs Fort-wide
+//     authority, else 403 and the whole request changes nothing. Otherwise the
+//     manager of both teams could widen without touching org_memory. A grant of
+//     the agent to read organization memory doesn't replace it, because
+//     provisioning would widen too. Other moves need nothing more.
+//   - Hive compares the agent's current team, the new team and the settings of both
+//     in the transaction of the write, not with what it read before. That includes
+//     a request that seemed to keep the team: if the agent was moved to a
+//     restricted team in the meantime, writing the old team_id is a move.
+//
+// Reading by a restricted agent:
+//
+//   - It needs an explicit grant: a policy rule or bundle that gives it
+//     memory:read, agent:read or agent:manage for all teams. Existing grants of
+//     this kind keep working. A grant for one team or for "self" isn't enough.
+//   - That every registered agent may otherwise read organization memory is no
+//     grant, and doesn't apply to it. The scope of an API key is no grant either:
+//     it only narrows the grants the agent has. Without a policy there are no
+//     grants, although Hive then lets callers through on most routes.
+//   - A revoked grant counts from the next request on. An agent whose access is
+//     not AGENT_ACCESS_STATE_ACTIVE is refused, with or without a grant.
+//   - Without a grant, all of these refuse or leave out organization memory, over
+//     REST and in the same way in the MCP tools:
+//       GET /v1/org/memory                     403
+//       every route and tool with a document ID, see below
+//                                              as for an unknown ID
+//       GET /v1/documents, /v1/documents/deleted, /v1/memory/search
+//                                              left out, without a hint
+//       GET /v1/memory/counts                  level "org" has access "none" and
+//                                              no numbers
+//       GET /v1/memory/review?level=org        403
+//       GET /v1/agents/{id}/loaded-documents   left out, and not counted in hidden
+//     Any other route that shows organization memory follows the same rule.
+//   - By ID, a document of organization memory must look like one that doesn't
+//     exist: the same status and the same body, apart from the ID that was asked
+//     for. This holds for /v1/documents/{id} and /v1/memory/{id} with everything
+//     below them (attachments, revisions, restore, marks), for writes as for reads,
+//     and for the MCP tools. What an unknown ID answers depends on the caller and
+//     the route, so Hive must not answer a fixed status:
+//       revisions and restore                  404
+//       other reads                            404 with role:read or memory:read
+//                                              for all teams, else 403
+//       other writes                           404 with role:write or memory:write
+//                                              for all teams, else 403
+//       without a policy                       404
+//       MCP                                    not found
+//   - loaded-documents leaves organization memory out for every caller who may not
+//     read it, not only for restricted agents, and from old sets too: also when the
+//     document was deleted or its version purged. If the version is gone altogether, Hive no longer knows its
+//     kind. It then leaves it out in the same way, because it may have been
+//     organization memory. No ID, title or number of them is shown.
+//
+// Provisioning (provisioning.proto) of a restricted agent never has organization
+// memory, whoever asks and whichever grants the agent has: a grant is for reading
+// on demand. Hive leaves these documents out before it lists or selects memory.
+//
+// Before an agent is put into a team that must be restricted, the caller MUST read
+// the team back with GET /v1/teams/{id} and see org_memory exactly "none". An
+// older Hive may ignore the field in a request, answer with success and create a
+// "full" team. So a success alone proves nothing, and a missing, empty or unknown
+// org_memory means not restricted: stop, and provision nobody. To restrict a new
+// team, send "none" in CreateTeamRequest; never create it "full" and patch it.
+//
+// Cases: contract-tests/hive_team_org_memory.json.
 
 // TeamRecord is a team.
 message TeamRecord {
@@ -39,6 +146,10 @@ message TeamRecord {
   string memory = 7;
   google.protobuf.Timestamp created_at = 8 [json_name = "CreatedAt"];
   google.protobuf.Timestamp updated_at = 9 [json_name = "UpdatedAt"];
+  // "full" or "none": whether the team's agents get organization memory. Hive
+  // always sends it. Missing means an older Hive that doesn't restrict: never
+  // read it as "none". See "Organization memory" at the top.
+  string org_memory = 10;
 }
 
 // ListTeamsResponse is the wrapper that GET /v1/teams moves to.
@@ -57,10 +168,13 @@ message CreateTeamRequest {
   string display_name = 3;
   // See TeamRecord.sharkfin_handle.
   string sharkfin_handle = 4;
+  // "full" or "none"; omitted means "full". Any other value is refused. Read the
+  // team back before relying on "none": see "Organization memory" at the top.
+  optional string org_memory = 5;
 }
 
 // UpdateTeamRequest is the body of PUT /v1/teams/{id}. Missing optional fields
-// stay as they are.
+// stay as they are, and so do the settings that only PatchTeamRequest has.
 message UpdateTeamRequest {
   // Required.
   string name = 1;
@@ -80,6 +194,10 @@ message PatchTeamRequest {
   optional bool roles_locked = 4;
   // See TeamRecord.memory.
   optional string memory = 5;
+  // "full" or "none"; omitted keeps the value. Any other value is refused. From
+  // "none" to "full" needs team:manage for all teams, not only for this one: see
+  // "Organization memory" at the top.
+  optional string org_memory = 6;
 }
 
 // TeamMember is an effective member of a team.

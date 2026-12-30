@@ -267,6 +267,10 @@ export const PlannedAgentReadinessSchema: GenMessage<PlannedAgentReadiness> = /*
  * There is no context: the replay key is (person, operation, idempotency_key).
  * The team belongs to no run, and stays when a run is cancelled.
  *
+ * team.org_memory follows "Organization memory" in team_api.proto. The answer to a
+ * repeated call may be older than the team: read it with GET /v1/teams/{id} before
+ * relying on "none".
+ *
  * @generated from message workfort.hive.v1.ProvisionTeamRequest
  */
 export type ProvisionTeamRequest = Message<"workfort.hive.v1.ProvisionTeamRequest"> & {
