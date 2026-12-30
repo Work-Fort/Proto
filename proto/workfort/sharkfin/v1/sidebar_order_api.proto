@@ -1,0 +1,97 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// The order in which the caller sees the sub-channels of each channel in the
+// sidebar. Every user has their own, the same on all their devices.
+//
+// REST (Sharkfin), snake_case ProtoJSON, Cache-Control: private, no-store:
+//   GET /api/v1/me/sidebar-order      -> GetSidebarOrderResponse
+//   PUT /api/v1/me/sidebar-order/{parent_channel_id}
+//                                     SetSidebarOrderRequest -> SidebarOrder
+//
+// {parent_channel_id} is the channel's UUID, not its name, alias or number. The
+// order is always that of the signed-in caller: nothing names another user, and
+// an unknown field is refused. Errors are plain text.
+//
+// What the caller can see
+// -----------------------
+// A channel is visible when GET /api/v1/channels lists it for the caller, without
+// include_archived: the policy and, for private channels, the membership as they
+// are now, and not archived. DMs are never part of this. Sharkfin checks this on
+// every read and write, also for channels in an order that was saved before.
+//
+// A child is a visible direct sub-channel of a visible parent. Its own
+// sub-channels are not children of that parent.
+//
+// The order
+// ---------
+// First the children that the caller has sorted, as saved. Then all others, such
+// as new ones, alphabetically: by ChannelRecord.display_name, or by the name when
+// that is empty, with A-Z read as a-z and compared byte by byte; then by the name,
+// byte by byte; then by the UUID. Unread messages and mentions never change it.
+// Whether a parent is collapsed isn't stored here: that stays on the device.
+//
+// Reading changes nothing. A sorted channel that was hidden, archived or moved
+// away is left out, and is back in its place when it is a child again, unless the
+// caller has replaced the order in between: then it is like a new one. Nothing
+// shows that something was left out.
+//
+// Writing
+// -------
+// PUT replaces the whole saved order of one parent and leaves the others alone.
+// Sharkfin checks in this order, and a refused request changes nothing:
+//   400  the body isn't a SetSidebarOrderRequest, expected_revision is absent or
+//        negative, or a child is listed twice
+//   404  the parent isn't a visible channel
+//   409  expected_revision isn't the parent's revision: another device was
+//        faster. Read again, then let the user decide or apply the change to the
+//        new order
+//   400  a listed ID isn't a child of the parent
+// 401 when not signed in.
+//
+// The 404 is the same, byte for byte, for a channel that is hidden, archived, a DM
+// or doesn't exist. So is the last 400, for an ID that is hidden, archived, a
+// child of another channel, not a child at all, or unknown. It never names an ID
+// or a reason. The 409 depends only on what the caller wrote.
+//
+// Checking the revision, saving and raising it are one step: of two requests with
+// the same expected_revision, only one succeeds.
+//
+// Cases: contract-tests/sharkfin_sidebar_order.json.
+
+// GetSidebarOrderResponse is the caller's sidebar order.
+message GetSidebarOrderResponse {
+  // One entry for each visible channel with at least one child, sorted by the
+  // caller or not. By parent_channel_uuid.
+  repeated SidebarOrder parents = 1;
+}
+
+// SidebarOrder is the order of one parent's sub-channels.
+message SidebarOrder {
+  string parent_channel_uuid = 1;
+  // Every child that the caller can see now, once, in the order to show.
+  repeated string child_channel_uuids = 2;
+  // How many of them, from the start, the caller has sorted. The rest is
+  // alphabetical. 0: all of them are.
+  int32 sorted_count = 3;
+  // For expected_revision. 0, so absent in JSON, until the caller first saves an
+  // order for this parent. Every successful PUT adds 1, also one that changes
+  // nothing or clears the order; nothing else changes it.
+  int64 revision = 4;
+}
+
+// SetSidebarOrderRequest is the body of PUT
+// /api/v1/me/sidebar-order/{parent_channel_id}. The answer is the order that
+// results.
+message SetSidebarOrderRequest {
+  // Required, also when 0: the revision of the SidebarOrder that the caller
+  // changed.
+  optional int64 expected_revision = 1;
+  // The whole new order, each child once. Children that aren't listed follow
+  // alphabetically. Empty or absent clears the order, so that all of them are
+  // alphabetical.
+  repeated string child_channel_uuids = 2;
+}

@@ -307,6 +307,7 @@ exists here and at least one side still uses a hand-written struct.
 | Scope → Sharkfin, Factory, Nexus, Flow, Combine, Starport | storage usage (`GET /v1/storage/usage`), as the viewer; see [Storage usage](#storage-usage) | `GetStorageUsageRequest` (query), `StorageUsage` (`common/v1/storage_usage.proto`) | Defined; new here |
 | Clients → Sharkfin | attachment storage: use per channel and kind, preview and run a prune (`/api/v1/storage/attachments...`), retention policy (`/api/v1/admin/storage/retention`); see [Attachment storage in Sharkfin](#attachment-storage-in-sharkfin) | `sharkfin/v1/storage_prune_api.proto`, `sharkfin/v1/attachment_removal.proto` | Defined; new here |
 | Clients → Sharkfin | the open question and checklist cards that wait for the caller (`GET /api/v1/me/decisions`), and the `decisions.changed` event of `/ws`; see [Decisions inbox in Sharkfin](#decisions-inbox-in-sharkfin) | `sharkfin/v1/decisions_api.proto`, `DecisionsChangedEvent` (`sharkfin/v1/socket.proto`) | Defined; new here |
+| Clients → Sharkfin | the caller's own order of sub-channels in the sidebar (`GET /api/v1/me/sidebar-order`, `PUT /api/v1/me/sidebar-order/{parent_channel_id}`); see [Sidebar order in Sharkfin](#sidebar-order-in-sharkfin) | `sharkfin/v1/sidebar_order_api.proto` | Defined; new here |
 | Any service → Pylon → Scope | ID prefixes and icon: `GET /ui/health`, then `GET /api/services` | `entity_prefixes` and `icon` of `ServiceManifest` (`common/v1/service.proto`) and `ServiceEntry` (`pylon/v1/service.proto`) | Defined; new here |
 | Flow → Pylon | registered ceremony origins, read live from `GET /api/services` | `ServiceList.ceremony_origins` (`pylon/v1/ceremony_origin.proto`) | Defined; new here |
 | Scope, delivery services → Flow | hardware-key ceremonies (`/v1/ceremonies`) | `flow/v1/ceremony.proto` | Defined; new here |
@@ -509,6 +510,27 @@ caller. The rules are in
 - **`decisions.changed` carries nothing.** It goes to every session of each affected user,
   also when they aren't a member of the channel or have just lost access to it. The client reads the
   list again, and also does so after every connect and reconnect.
+
+### Sidebar order in Sharkfin
+
+Each user can sort the sub-channels of a channel by hand, and sees the same order on every
+device. The rules are in
+[`sidebar_order_api.proto`](../proto/workfort/sharkfin/v1/sidebar_order_api.proto), with cases
+in [`sharkfin_sidebar_order.json`](../contract-tests/sharkfin_sidebar_order.json):
+
+- **Only the caller's own order.** Nothing names another user. The answers are
+  `Cache-Control: private, no-store`.
+- **`GET` returns the order to show.** For each parent it has every child that the caller can
+  see now: first the ones they sorted, then all others alphabetically. `sorted_count` says
+  where the second part starts. Unread messages never change the order, and whether a parent
+  is collapsed stays on the device.
+- **`PUT` replaces the order of one parent.** Children that aren't listed follow
+  alphabetically, and an empty list clears the order. `expected_revision` is required, also
+  when it is 0; if it isn't the parent's revision, the answer is `409` and the client reads
+  again.
+- **Hidden channels stay hidden.** Reads leave them out without a sign. A write that lists
+  anything but a visible direct child gets the same `400`, and one for a parent that isn't
+  visible the same `404`, whatever the reason.
 
 ### Shared UI from Pylon
 
@@ -1796,6 +1818,8 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | PUT | `/api/v1/me/notification-preferences` | `NotificationModes` → `NotificationModes` |
 | GET | `/api/v1/me/reaction-wakes` | `ReactionWakeModes` |
 | PUT | `/api/v1/me/reaction-wakes` | `SetReactionWakeModeRequest` → `ReactionWakeModes` |
+| GET | `/api/v1/me/sidebar-order` | `GetSidebarOrderResponse` |
+| PUT | `/api/v1/me/sidebar-order/{parent_channel_id}` | `SetSidebarOrderRequest` → `SidebarOrder` |
 | PUT | `/api/v1/me/state` | `SetPresenceStateRequest` → `UserPresence` |
 | GET | `/api/v1/media/config` | `MediaConfig` |
 | POST | `/api/v1/messages/{id}/a2ui-checklist` | `ToggleChecklistItemRequest` → `ToggleChecklistItemResponse` |
