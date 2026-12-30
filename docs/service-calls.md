@@ -473,10 +473,14 @@ cases in
   service's prefix, or a `created_by`. Without the verified claims the service doesn't ask,
   and the answer is no.
 - **It is about the bytes.** The person needs `history` and access to the channel, or for an
-  attachment not posted yet must be its uploader. A removed attachment is always a no.
-- **What isn't certain is a no.** An unknown or deactivated person, an ambiguous identity, a
-  stale team directory that the decision needs, and rules on groups of the person's own token
-  all give the same `allowed` false as an unknown attachment, with no reason.
+  attachment not posted yet must be its uploader. A removed attachment is always a no. In a
+  private channel only members count, without the exception that super admins otherwise have.
+- **What isn't certain is a no.** An unknown or deactivated person, an ambiguous identity, and
+  a stale team directory or a group of the person's own token that could change the answer all
+  give the same `allowed` false as an unknown attachment, with no reason.
+- **A group in the policy proves who is in it, not who isn't.** The person's token could add
+  the same group. A rule that allows a group counts for the people the policy lists in it; a
+  rule that denies a group denies everyone here.
 - **Only `200` with `allowed` true is a yes.** An error, no answer or an older Sharkfin's
   `404` is a no. The answer is never cached, and lets nobody fetch the file. Sharkfin
   records every decision in its audit log.

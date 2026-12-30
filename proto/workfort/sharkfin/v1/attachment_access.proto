@@ -22,12 +22,13 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 //     identity of an additional OIDC issuer. No grant replaces this.
 //
 // The answer. `allowed` is true only when the person could get the bytes now
-// through GET /api/v1/attachments/{id}:
+// through GET /api/v1/attachments/{id}, and all of these hold:
 //   - The person may read history.
 //   - An attachment that is not posted yet (pending) is readable only by its
 //     uploader. A posted one is readable by those who may read its channel: by
 //     the policy and, in private channels and DMs, as a member. Its uploader has
-//     no access beyond that.
+//     no access beyond that. Membership is stricter here than for GET: a super
+//     admin who isn't a member of a private channel gets false.
 //   - A removed attachment (attachment_removal.proto) has no bytes, so the
 //     answer is false for everyone, also where GET still shows its metadata.
 //
@@ -38,11 +39,17 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 //   - an issuer that isn't configured, and an identity that is unknown,
 //     deactivated, or that the pair doesn't identify beyond doubt (see
 //     CheckAttachmentAccessRequest)
-//   - a decision that needs Hive's team directory while that is missing or stale
-//   - a decision that needs the groups in the person's own token, which Sharkfin
-//     doesn't have here. A rule that could allow through such a group doesn't
-//     count, and one that could deny through it denies. Groups whose members the
-//     policy itself lists are evaluated as usual.
+//   - a decision that Hive's team directory could change while that is missing
+//     or stale: a rule that allows a team doesn't count, and one that denies a
+//     team denies. When the other rules settle the answer, the directory doesn't
+//     matter.
+//   - a decision that the groups in the person's own token could change, which
+//     Sharkfin doesn't have here. Where token groups count, a person is in a
+//     group when the policy lists them in it or their token has it. So the
+//     policy's list proves that someone is in the group, never that they aren't:
+//     a rule that allows a group counts only for the people the policy lists in
+//     it, and one that denies a group denies everyone, also when the policy
+//     defines the group and doesn't list the person.
 // Roles and groups that Sharkfin kept from an earlier sign-in or session never
 // add access here.
 //

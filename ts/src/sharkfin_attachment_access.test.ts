@@ -118,7 +118,8 @@ function matches(fort: Fort, principal: string, who: Identity, directory: boolea
     case "team":
       return directory ? (fort.teams[name] ?? []).includes(who.id) : undefined;
     case "group":
-      return fort.policy_groups[name]?.includes(who.username);
+      // The person's token could add the group, so not being listed proves nothing.
+      return fort.policy_groups[name]?.includes(who.username) ? true : undefined;
     default:
       return undefined;
   }

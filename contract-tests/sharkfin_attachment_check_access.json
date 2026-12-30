@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Contract vectors for POST /api/v1/attachments/{id}/check-access; the rules are in proto/workfort/sharkfin/v1/attachment_access.proto. All names are synthetic. `requests`: `issuer` and `subject` come back exactly as in `body`; `binary_hex` is the message in the binary format. `responses`: the only two answers. `invalid_requests`: bodies refused with 400. `callers`: the status that a caller gets; null `type` is a caller that isn't signed in, `additional_issuer` one that an additional OIDC issuer signed in, and `super_admin` one that may do everything that needs no grant by name. `fort` is the state for all `checks`. The first issuer is the primary one; `prefix` is what Sharkfin puts before the subjects of an additional one. An identity's `sign_ins` are the pairs that signed in as it; `cached_role` and `cached_token_groups` are kept from an earlier session and must not matter. A rule allows or denies `*`, `user:<username>`, `team:<slug>` (members from Hive's directory) or `group:<name>`. `policy_groups` are the groups whose members the policy lists; any other group comes only with a token, so its members are unknown here. A denial wins. `checks`: `directory` is Hive's team directory at that time: `current`, `stale` or `missing`. Each answer is 200 with `allowed`. `caller_reads`: what the asking service makes of an answer; null `status` is no answer.",
+  "description": "Contract vectors for POST /api/v1/attachments/{id}/check-access; the rules are in proto/workfort/sharkfin/v1/attachment_access.proto. All names are synthetic. `requests`: `issuer` and `subject` come back exactly as in `body`; `binary_hex` is the message in the binary format. `responses`: the only two answers. `invalid_requests`: bodies refused with 400. `callers`: the status that a caller gets; null `type` is a caller that isn't signed in, `additional_issuer` one that an additional OIDC issuer signed in, and `super_admin` one that may do everything that needs no grant by name. `fort` is the state for all `checks`. The first issuer is the primary one; `prefix` is what Sharkfin puts before the subjects of an additional one. An identity's `sign_ins` are the pairs that signed in as it; `cached_role` and `cached_token_groups` are kept from an earlier session and must not matter. A rule allows or denies `*`, `user:<username>`, `team:<slug>` (members from Hive's directory) or `group:<name>`. `policy_groups` are the members that the policy lists for a group. A token can add any group, also one listed here, so a listed person is in the group and for anyone else it is unknown: an allow then doesn't count and a denial does. A denial wins. `checks`: `directory` is Hive's team directory at that time: `current`, `stale` or `missing`. Each answer is 200 with `allowed`. `caller_reads`: what the asking service makes of an answer; null `status` is no answer.",
   "requests": [
     {
       "id": "primary-issuer",
@@ -492,6 +492,32 @@
           ],
           "deny": []
         }
+      },
+      {
+        "id": "open-except-staff",
+        "kind": "public",
+        "members": [],
+        "read": {
+          "allow": [
+            "user:alice",
+            "user:bob"
+          ],
+          "deny": [
+            "group:staff"
+          ]
+        }
+      },
+      {
+        "id": "design-and-bob",
+        "kind": "public",
+        "members": [],
+        "read": {
+          "allow": [
+            "team:design",
+            "user:bob"
+          ],
+          "deny": []
+        }
       }
     ],
     "attachments": [
@@ -596,6 +622,18 @@
         "status": "pending",
         "uploader": "partner:2002",
         "channel": "town"
+      },
+      {
+        "id": "att_00000000000000000000000000000012",
+        "status": "attached",
+        "uploader": "1001",
+        "channel": "open-except-staff"
+      },
+      {
+        "id": "att_00000000000000000000000000000013",
+        "status": "attached",
+        "uploader": "1001",
+        "channel": "design-and-bob"
       }
     ]
   },
@@ -862,6 +900,24 @@
       "allowed": false
     },
     {
+      "id": "policy-group-denial-nonmember",
+      "title": "Allowed by name, but the group is denied: the policy doesn't list the person, and their token could still have the group",
+      "issuer": "https://id.example.com",
+      "subject": "1002",
+      "attachment_id": "att_00000000000000000000000000000012",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "policy-group-denial-member",
+      "title": "The policy lists the person in the group that is denied",
+      "issuer": "https://id.example.com",
+      "subject": "1001",
+      "attachment_id": "att_00000000000000000000000000000012",
+      "directory": "current",
+      "allowed": false
+    },
+    {
       "id": "team",
       "title": "In the team, by a current directory",
       "issuer": "https://id.example.com",
@@ -903,6 +959,15 @@
       "issuer": "https://id.example.com",
       "subject": "1001",
       "attachment_id": "att_00000000000000000000000000000001",
+      "directory": "stale",
+      "allowed": true
+    },
+    {
+      "id": "stale-directory-other-rule",
+      "title": "Another rule allows it and no team is denied, so the stale directory doesn't matter",
+      "issuer": "https://id.example.com",
+      "subject": "1002",
+      "attachment_id": "att_00000000000000000000000000000013",
       "directory": "stale",
       "allowed": true
     },

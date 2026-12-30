@@ -262,8 +262,9 @@ func (f *accessFort) matches(principal string, who *accessIdentity, directory bo
 	case "team":
 		return directory && slices.Contains(f.Teams[name], who.ID), directory
 	case "group":
-		members, listed := f.PolicyGroups[name]
-		return slices.Contains(members, who.Username), listed
+		// The person's token could add the group, so not being listed proves nothing.
+		listed := slices.Contains(f.PolicyGroups[name], who.Username)
+		return listed, listed
 	}
 	return false, false
 }
