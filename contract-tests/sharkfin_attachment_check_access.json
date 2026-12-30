@@ -1,0 +1,1190 @@
+{
+  "version": 1,
+  "description": "Contract vectors for POST /api/v1/attachments/{id}/check-access; the rules are in proto/workfort/sharkfin/v1/attachment_access.proto. All names are synthetic. `requests`: `issuer` and `subject` come back exactly as in `body`; `binary_hex` is the message in the binary format. `responses`: the only two answers. `invalid_requests`: bodies refused with 400. `callers`: the status that a caller gets; null `type` is a caller that isn't signed in, `additional_issuer` one that an additional OIDC issuer signed in, and `super_admin` one that may do everything that needs no grant by name. `fort` is the state for all `checks`. The first issuer is the primary one; `prefix` is what Sharkfin puts before the subjects of an additional one. An identity's `sign_ins` are the pairs that signed in as it; `cached_role` and `cached_token_groups` are kept from an earlier session and must not matter. A rule allows or denies `*`, `user:<username>`, `team:<slug>` (members from Hive's directory) or `group:<name>`. `policy_groups` are the members that the policy lists for a group. A token can add any group, also one listed here, so a listed person is in the group and for anyone else it is unknown: an allow then doesn't count and a denial does. A denial wins. `checks`: `directory` is Hive's team directory at that time: `current`, `stale` or `missing`. Each answer is 200 with `allowed`. `caller_reads`: what the asking service makes of an answer; null `status` is no answer.",
+  "requests": [
+    {
+      "id": "primary-issuer",
+      "title": "A pair of claims",
+      "body": {
+        "issuer": "https://id.example.com",
+        "subject": "1001"
+      },
+      "binary_hex": "0a1668747470733a2f2f69642e6578616d706c652e636f6d120431303031"
+    },
+    {
+      "id": "issuer-with-trailing-slash",
+      "title": "The trailing slash of the issuer is kept",
+      "body": {
+        "issuer": "https://id.example.com/",
+        "subject": "1001"
+      },
+      "binary_hex": "0a1768747470733a2f2f69642e6578616d706c652e636f6d2f120431303031"
+    },
+    {
+      "id": "subject-with-punctuation",
+      "title": "Separators and escapes are not decoded",
+      "body": {
+        "issuer": "https://partners.example.org/realms/A",
+        "subject": "auth0|a/b%2Fc+d==\"\\"
+      },
+      "binary_hex": "0a2568747470733a2f2f706172746e6572732e6578616d706c652e6f72672f7265616c6d732f41121361757468307c612f62253246632b643d3d225c"
+    },
+    {
+      "id": "subject-keeps-case-and-spaces",
+      "title": "Case and surrounding spaces are kept",
+      "body": {
+        "issuer": "https://id.example.com",
+        "subject": "  AbC "
+      },
+      "binary_hex": "0a1668747470733a2f2f69642e6578616d706c652e636f6d1206202041624320"
+    },
+    {
+      "id": "subject-not-normalized",
+      "title": "A decomposed letter is not composed",
+      "body": {
+        "issuer": "https://id.example.com",
+        "subject": "e\u0301-\u00e9"
+      },
+      "binary_hex": "0a1668747470733a2f2f69642e6578616d706c652e636f6d120665cc812dc3a9"
+    }
+  ],
+  "responses": [
+    {
+      "allowed": true,
+      "body": {
+        "allowed": true
+      },
+      "binary_hex": "0801"
+    },
+    {
+      "allowed": false,
+      "body": {},
+      "binary_hex": ""
+    }
+  ],
+  "invalid_requests": [
+    {
+      "id": "empty",
+      "body": {}
+    },
+    {
+      "id": "no-issuer",
+      "body": {
+        "subject": "1001"
+      }
+    },
+    {
+      "id": "no-subject",
+      "body": {
+        "issuer": "https://id.example.com"
+      }
+    },
+    {
+      "id": "empty-issuer",
+      "body": {
+        "issuer": "",
+        "subject": "1001"
+      }
+    },
+    {
+      "id": "empty-subject",
+      "body": {
+        "issuer": "https://id.example.com",
+        "subject": ""
+      }
+    },
+    {
+      "id": "control-character",
+      "body": {
+        "issuer": "https://id.example.com",
+        "subject": "1001\n"
+      }
+    },
+    {
+      "id": "replacement-character",
+      "body": {
+        "issuer": "https://id.example.com",
+        "subject": "1001\ufffd"
+      }
+    },
+    {
+      "id": "username",
+      "body": {
+        "issuer": "https://id.example.com",
+        "subject": "1001",
+        "username": "alice"
+      }
+    },
+    {
+      "id": "auth-id-only",
+      "body": {
+        "auth_id": "user:1001"
+      }
+    },
+    {
+      "id": "created-by",
+      "body": {
+        "issuer": "https://id.example.com",
+        "subject": "1001",
+        "created_by": "alice"
+      }
+    },
+    {
+      "id": "subject-number",
+      "body": {
+        "issuer": "https://id.example.com",
+        "subject": 1001
+      }
+    },
+    {
+      "id": "not-an-object",
+      "body": [
+        "https://id.example.com",
+        "1001"
+      ]
+    }
+  ],
+  "callers": [
+    {
+      "id": "granted-service",
+      "title": "A service with the grant",
+      "type": "service",
+      "grants": [
+        "sharkfin:attachments:check_access"
+      ],
+      "status": 200
+    },
+    {
+      "id": "service-without-grant",
+      "title": "Off by default",
+      "type": "service",
+      "grants": [],
+      "status": 403
+    },
+    {
+      "id": "service-other-grants",
+      "title": "Other permissions don't count",
+      "type": "service",
+      "grants": [
+        "history",
+        "sharkfin:storage:view"
+      ],
+      "status": 403
+    },
+    {
+      "id": "service-wildcard",
+      "title": "A wildcard doesn't name it",
+      "type": "service",
+      "grants": [
+        "*",
+        "sharkfin:*",
+        "sharkfin:attachments:*"
+      ],
+      "status": 403
+    },
+    {
+      "id": "service-super-admin",
+      "title": "A super admin needs it by name too",
+      "type": "service",
+      "grants": [],
+      "super_admin": true,
+      "status": 403
+    },
+    {
+      "id": "person-with-grant",
+      "title": "A person, also with the grant",
+      "type": "user",
+      "grants": [
+        "sharkfin:attachments:check_access"
+      ],
+      "status": 403
+    },
+    {
+      "id": "super-admin-person-with-grant",
+      "title": "Also as a super admin",
+      "type": "user",
+      "grants": [
+        "sharkfin:attachments:check_access"
+      ],
+      "super_admin": true,
+      "status": 403
+    },
+    {
+      "id": "agent-with-grant",
+      "title": "An agent, also with the grant",
+      "type": "agent",
+      "grants": [
+        "sharkfin:attachments:check_access"
+      ],
+      "status": 403
+    },
+    {
+      "id": "additional-issuer-service-with-grant",
+      "title": "An additional issuer can't make a service of the Fort",
+      "type": "service",
+      "grants": [
+        "sharkfin:attachments:check_access"
+      ],
+      "additional_issuer": true,
+      "status": 403
+    },
+    {
+      "id": "unknown-type-with-grant",
+      "title": "A type that isn't known",
+      "type": "robot",
+      "grants": [
+        "sharkfin:attachments:check_access"
+      ],
+      "status": 403
+    },
+    {
+      "id": "not-signed-in",
+      "title": "No credentials",
+      "type": null,
+      "grants": [],
+      "status": 401
+    }
+  ],
+  "fort": {
+    "issuers": [
+      {
+        "issuer": "https://id.example.com",
+        "prefix": ""
+      },
+      {
+        "issuer": "https://partners.example.org",
+        "prefix": "partner:"
+      }
+    ],
+    "identities": [
+      {
+        "id": "1001",
+        "username": "alice",
+        "sign_ins": [
+          {
+            "issuer": "https://id.example.com",
+            "subject": "1001"
+          }
+        ]
+      },
+      {
+        "id": "1002",
+        "username": "bob",
+        "sign_ins": [
+          {
+            "issuer": "https://id.example.com",
+            "subject": "1002"
+          }
+        ]
+      },
+      {
+        "id": "1003",
+        "username": "carol",
+        "sign_ins": [
+          {
+            "issuer": "https://id.example.com",
+            "subject": "1003"
+          }
+        ],
+        "cached_role": "super_admin",
+        "cached_token_groups": [
+          "contractors"
+        ]
+      },
+      {
+        "id": "1004",
+        "username": "dave",
+        "sign_ins": [
+          {
+            "issuer": "https://id.example.com",
+            "subject": "1004"
+          }
+        ],
+        "deactivated": true
+      },
+      {
+        "id": "1005",
+        "username": "erin",
+        "sign_ins": [
+          {
+            "issuer": "https://id.example.com",
+            "subject": "1005"
+          }
+        ]
+      },
+      {
+        "id": "partner:1001",
+        "username": "pat",
+        "sign_ins": [
+          {
+            "issuer": "https://partners.example.org",
+            "subject": "1001"
+          }
+        ]
+      },
+      {
+        "id": "partner:2002",
+        "username": "quinn",
+        "sign_ins": [
+          {
+            "issuer": "https://partners.example.org",
+            "subject": "2002"
+          }
+        ]
+      },
+      {
+        "id": "partner:3003",
+        "username": "robin",
+        "sign_ins": [
+          {
+            "issuer": "https://partners.example.org",
+            "subject": "3003"
+          },
+          {
+            "issuer": "https://id.example.com",
+            "subject": "partner:3003"
+          }
+        ]
+      }
+    ],
+    "policy_groups": {
+      "staff": [
+        "alice"
+      ]
+    },
+    "teams": {
+      "design": [
+        "1001"
+      ],
+      "suspended": [
+        "1005"
+      ]
+    },
+    "history": {
+      "allow": [
+        "*"
+      ],
+      "deny": [
+        "user:erin"
+      ]
+    },
+    "channels": [
+      {
+        "id": "town",
+        "kind": "public",
+        "members": [],
+        "read": {
+          "allow": [
+            "*"
+          ],
+          "deny": []
+        }
+      },
+      {
+        "id": "vault",
+        "kind": "private",
+        "members": [
+          "1001",
+          "1004"
+        ],
+        "read": {
+          "allow": [
+            "*"
+          ],
+          "deny": []
+        }
+      },
+      {
+        "id": "dm-1",
+        "kind": "dm",
+        "members": [
+          "1001",
+          "1005"
+        ],
+        "read": {
+          "allow": [
+            "*"
+          ],
+          "deny": []
+        }
+      },
+      {
+        "id": "contract-work",
+        "kind": "public",
+        "members": [],
+        "read": {
+          "allow": [
+            "group:contractors"
+          ],
+          "deny": []
+        }
+      },
+      {
+        "id": "staff-room",
+        "kind": "public",
+        "members": [],
+        "read": {
+          "allow": [
+            "group:staff"
+          ],
+          "deny": []
+        }
+      },
+      {
+        "id": "open-except-group",
+        "kind": "public",
+        "members": [],
+        "read": {
+          "allow": [
+            "*"
+          ],
+          "deny": [
+            "group:blocked"
+          ]
+        }
+      },
+      {
+        "id": "design",
+        "kind": "public",
+        "members": [],
+        "read": {
+          "allow": [
+            "team:design"
+          ],
+          "deny": []
+        }
+      },
+      {
+        "id": "open-except-team",
+        "kind": "public",
+        "members": [],
+        "read": {
+          "allow": [
+            "*"
+          ],
+          "deny": [
+            "team:suspended"
+          ]
+        }
+      },
+      {
+        "id": "board",
+        "kind": "private",
+        "members": [
+          "1001",
+          "1002"
+        ],
+        "read": {
+          "allow": [
+            "user:alice"
+          ],
+          "deny": []
+        }
+      },
+      {
+        "id": "mixed",
+        "kind": "public",
+        "members": [],
+        "read": {
+          "allow": [
+            "group:contractors",
+            "user:bob"
+          ],
+          "deny": []
+        }
+      },
+      {
+        "id": "open-except-staff",
+        "kind": "public",
+        "members": [],
+        "read": {
+          "allow": [
+            "user:alice",
+            "user:bob"
+          ],
+          "deny": [
+            "group:staff"
+          ]
+        }
+      },
+      {
+        "id": "design-and-bob",
+        "kind": "public",
+        "members": [],
+        "read": {
+          "allow": [
+            "team:design",
+            "user:bob"
+          ],
+          "deny": []
+        }
+      }
+    ],
+    "attachments": [
+      {
+        "id": "att_00000000000000000000000000000001",
+        "status": "attached",
+        "uploader": "1002",
+        "channel": "town"
+      },
+      {
+        "id": "att_00000000000000000000000000000002",
+        "status": "attached",
+        "uploader": "1001",
+        "channel": "vault"
+      },
+      {
+        "id": "att_00000000000000000000000000000003",
+        "status": "attached",
+        "uploader": "1005",
+        "channel": "dm-1"
+      },
+      {
+        "id": "att_00000000000000000000000000000004",
+        "status": "attached",
+        "uploader": "1001",
+        "channel": "contract-work"
+      },
+      {
+        "id": "att_00000000000000000000000000000005",
+        "status": "attached",
+        "uploader": "1001",
+        "channel": "staff-room"
+      },
+      {
+        "id": "att_00000000000000000000000000000006",
+        "status": "attached",
+        "uploader": "1002",
+        "channel": "open-except-group"
+      },
+      {
+        "id": "att_00000000000000000000000000000007",
+        "status": "attached",
+        "uploader": "1001",
+        "channel": "design"
+      },
+      {
+        "id": "att_00000000000000000000000000000008",
+        "status": "attached",
+        "uploader": "1001",
+        "channel": "open-except-team"
+      },
+      {
+        "id": "att_00000000000000000000000000000009",
+        "status": "attached",
+        "uploader": "1001",
+        "channel": "board"
+      },
+      {
+        "id": "att_0000000000000000000000000000000a",
+        "status": "pending",
+        "uploader": "1001",
+        "channel": "town"
+      },
+      {
+        "id": "att_0000000000000000000000000000000b",
+        "status": "removed",
+        "uploader": "1002",
+        "channel": "town"
+      },
+      {
+        "id": "att_0000000000000000000000000000000c",
+        "status": "removed",
+        "uploader": "1002",
+        "channel": "town"
+      },
+      {
+        "id": "att_0000000000000000000000000000000d",
+        "status": "quarantined",
+        "uploader": "1001",
+        "channel": "town"
+      },
+      {
+        "id": "att_0000000000000000000000000000000e",
+        "status": "pending",
+        "uploader": "1005",
+        "channel": "town"
+      },
+      {
+        "id": "att_0000000000000000000000000000000f",
+        "status": "attached",
+        "uploader": "1002",
+        "channel": "vault"
+      },
+      {
+        "id": "att_00000000000000000000000000000010",
+        "status": "attached",
+        "uploader": "1001",
+        "channel": "mixed"
+      },
+      {
+        "id": "att_00000000000000000000000000000011",
+        "status": "pending",
+        "uploader": "partner:2002",
+        "channel": "town"
+      },
+      {
+        "id": "att_00000000000000000000000000000012",
+        "status": "attached",
+        "uploader": "1001",
+        "channel": "open-except-staff"
+      },
+      {
+        "id": "att_00000000000000000000000000000013",
+        "status": "attached",
+        "uploader": "1001",
+        "channel": "design-and-bob"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "id": "verified-pair",
+      "title": "The exact issuer and subject of a person who may read the channel",
+      "issuer": "https://id.example.com",
+      "subject": "1001",
+      "attachment_id": "att_00000000000000000000000000000001",
+      "directory": "current",
+      "allowed": true
+    },
+    {
+      "id": "verified-pair-private",
+      "title": "A member of the private channel",
+      "issuer": "https://id.example.com",
+      "subject": "1001",
+      "attachment_id": "att_00000000000000000000000000000002",
+      "directory": "current",
+      "allowed": true
+    },
+    {
+      "id": "additional-issuer",
+      "title": "Sharkfin adds the prefix of an additional issuer itself",
+      "issuer": "https://partners.example.org",
+      "subject": "2002",
+      "attachment_id": "att_00000000000000000000000000000001",
+      "directory": "current",
+      "allowed": true
+    },
+    {
+      "id": "same-subject-other-issuer",
+      "title": "The same subject at another issuer is another person, who isn't a member",
+      "issuer": "https://partners.example.org",
+      "subject": "1001",
+      "attachment_id": "att_00000000000000000000000000000002",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "unknown-issuer",
+      "title": "An issuer that isn't configured",
+      "issuer": "https://other.example.net",
+      "subject": "1001",
+      "attachment_id": "att_00000000000000000000000000000001",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "issuer-trailing-slash",
+      "title": "The issuer is compared exactly",
+      "issuer": "https://id.example.com/",
+      "subject": "1001",
+      "attachment_id": "att_00000000000000000000000000000001",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "issuer-case",
+      "title": "No case folding of the issuer",
+      "issuer": "https://ID.example.com",
+      "subject": "1001",
+      "attachment_id": "att_00000000000000000000000000000001",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "unknown-subject",
+      "title": "Nobody has signed in with this subject",
+      "issuer": "https://id.example.com",
+      "subject": "9999",
+      "attachment_id": "att_00000000000000000000000000000001",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "subject-with-guessed-prefix",
+      "title": "A prefix that another service adds is not removed",
+      "issuer": "https://id.example.com",
+      "subject": "user:1001",
+      "attachment_id": "att_00000000000000000000000000000001",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "subject-already-prefixed",
+      "title": "An ID that already has the prefix of the issuer is not a subject",
+      "issuer": "https://partners.example.org",
+      "subject": "partner:2002",
+      "attachment_id": "att_00000000000000000000000000000001",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "subject-is-username",
+      "title": "No fallback to a username",
+      "issuer": "https://id.example.com",
+      "subject": "alice",
+      "attachment_id": "att_00000000000000000000000000000001",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "subject-with-spaces",
+      "title": "No trimming",
+      "issuer": "https://id.example.com",
+      "subject": " 1001",
+      "attachment_id": "att_00000000000000000000000000000001",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "primary-subject-like-additional",
+      "title": "A subject of the primary issuer that looks like the ID of an additional issuer's person",
+      "issuer": "https://id.example.com",
+      "subject": "partner:2002",
+      "attachment_id": "att_00000000000000000000000000000001",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "identity-of-two-pairs",
+      "title": "Two pairs have signed in as one identity: the pair of the additional issuer",
+      "issuer": "https://partners.example.org",
+      "subject": "3003",
+      "attachment_id": "att_00000000000000000000000000000001",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "identity-of-two-pairs-primary",
+      "title": "Two pairs have signed in as one identity: the pair of the primary issuer",
+      "issuer": "https://id.example.com",
+      "subject": "partner:3003",
+      "attachment_id": "att_00000000000000000000000000000001",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "deactivated",
+      "title": "A deactivated person, also in a channel where they are a member",
+      "issuer": "https://id.example.com",
+      "subject": "1004",
+      "attachment_id": "att_00000000000000000000000000000002",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "no-history",
+      "title": "A person without the permission to read history",
+      "issuer": "https://id.example.com",
+      "subject": "1005",
+      "attachment_id": "att_00000000000000000000000000000001",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "private-nonmember",
+      "title": "Not a member of the private channel",
+      "issuer": "https://id.example.com",
+      "subject": "1002",
+      "attachment_id": "att_00000000000000000000000000000002",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "dm-member",
+      "title": "A participant of the DM",
+      "issuer": "https://id.example.com",
+      "subject": "1001",
+      "attachment_id": "att_00000000000000000000000000000003",
+      "directory": "current",
+      "allowed": true
+    },
+    {
+      "id": "dm-nonmember",
+      "title": "Not a participant of the DM",
+      "issuer": "https://id.example.com",
+      "subject": "1002",
+      "attachment_id": "att_00000000000000000000000000000003",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "dm-nonmember-cached-admin",
+      "title": "A role kept from an earlier sign-in gives nothing",
+      "issuer": "https://id.example.com",
+      "subject": "1003",
+      "attachment_id": "att_00000000000000000000000000000003",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "private-nonmember-cached-admin",
+      "title": "Neither in a private channel",
+      "issuer": "https://id.example.com",
+      "subject": "1003",
+      "attachment_id": "att_00000000000000000000000000000002",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "member-without-rule",
+      "title": "Membership doesn't replace the policy",
+      "issuer": "https://id.example.com",
+      "subject": "1002",
+      "attachment_id": "att_00000000000000000000000000000009",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "token-group-only",
+      "title": "Only a group of the token would allow it",
+      "issuer": "https://id.example.com",
+      "subject": "1002",
+      "attachment_id": "att_00000000000000000000000000000004",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "token-group-only-cached",
+      "title": "Also when Sharkfin kept that group from an earlier session",
+      "issuer": "https://id.example.com",
+      "subject": "1003",
+      "attachment_id": "att_00000000000000000000000000000004",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "token-group-and-user-rule",
+      "title": "Another rule allows it, so the group doesn't matter",
+      "issuer": "https://id.example.com",
+      "subject": "1002",
+      "attachment_id": "att_00000000000000000000000000000010",
+      "directory": "current",
+      "allowed": true
+    },
+    {
+      "id": "policy-group",
+      "title": "The policy itself lists the members of the group",
+      "issuer": "https://id.example.com",
+      "subject": "1001",
+      "attachment_id": "att_00000000000000000000000000000005",
+      "directory": "current",
+      "allowed": true
+    },
+    {
+      "id": "policy-group-nonmember",
+      "title": "Not in the group that the policy lists",
+      "issuer": "https://id.example.com",
+      "subject": "1002",
+      "attachment_id": "att_00000000000000000000000000000005",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "possible-token-group-denial",
+      "title": "A group of the token could deny it",
+      "issuer": "https://id.example.com",
+      "subject": "1001",
+      "attachment_id": "att_00000000000000000000000000000006",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "policy-group-denial-nonmember",
+      "title": "Allowed by name, but the group is denied: the policy doesn't list the person, and their token could still have the group",
+      "issuer": "https://id.example.com",
+      "subject": "1002",
+      "attachment_id": "att_00000000000000000000000000000012",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "policy-group-denial-member",
+      "title": "The policy lists the person in the group that is denied",
+      "issuer": "https://id.example.com",
+      "subject": "1001",
+      "attachment_id": "att_00000000000000000000000000000012",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "team",
+      "title": "In the team, by a current directory",
+      "issuer": "https://id.example.com",
+      "subject": "1001",
+      "attachment_id": "att_00000000000000000000000000000007",
+      "directory": "current",
+      "allowed": true
+    },
+    {
+      "id": "team-nonmember",
+      "title": "Not in the team",
+      "issuer": "https://id.example.com",
+      "subject": "1002",
+      "attachment_id": "att_00000000000000000000000000000007",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "team-stale-directory",
+      "title": "The directory is stale",
+      "issuer": "https://id.example.com",
+      "subject": "1001",
+      "attachment_id": "att_00000000000000000000000000000007",
+      "directory": "stale",
+      "allowed": false
+    },
+    {
+      "id": "team-no-directory",
+      "title": "There is no directory",
+      "issuer": "https://id.example.com",
+      "subject": "1001",
+      "attachment_id": "att_00000000000000000000000000000007",
+      "directory": "missing",
+      "allowed": false
+    },
+    {
+      "id": "stale-directory-not-needed",
+      "title": "No rule of this channel needs the directory",
+      "issuer": "https://id.example.com",
+      "subject": "1001",
+      "attachment_id": "att_00000000000000000000000000000001",
+      "directory": "stale",
+      "allowed": true
+    },
+    {
+      "id": "stale-directory-other-rule",
+      "title": "Another rule allows it and no team is denied, so the stale directory doesn't matter",
+      "issuer": "https://id.example.com",
+      "subject": "1002",
+      "attachment_id": "att_00000000000000000000000000000013",
+      "directory": "stale",
+      "allowed": true
+    },
+    {
+      "id": "team-denial-current",
+      "title": "The team that is denied is another one",
+      "issuer": "https://id.example.com",
+      "subject": "1002",
+      "attachment_id": "att_00000000000000000000000000000008",
+      "directory": "current",
+      "allowed": true
+    },
+    {
+      "id": "team-denial-stale-directory",
+      "title": "A team could deny it, and the directory is stale",
+      "issuer": "https://id.example.com",
+      "subject": "1002",
+      "attachment_id": "att_00000000000000000000000000000008",
+      "directory": "stale",
+      "allowed": false
+    },
+    {
+      "id": "pending-uploader",
+      "title": "The uploader of an attachment that isn't posted yet",
+      "issuer": "https://id.example.com",
+      "subject": "1001",
+      "attachment_id": "att_0000000000000000000000000000000a",
+      "directory": "current",
+      "allowed": true
+    },
+    {
+      "id": "pending-other",
+      "title": "Nobody else",
+      "issuer": "https://id.example.com",
+      "subject": "1002",
+      "attachment_id": "att_0000000000000000000000000000000a",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "pending-same-subject-other-issuer",
+      "title": "Nor the person with the uploader's subject at another issuer",
+      "issuer": "https://partners.example.org",
+      "subject": "1001",
+      "attachment_id": "att_0000000000000000000000000000000a",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "pending-additional-issuer-uploader",
+      "title": "An uploader of an additional issuer",
+      "issuer": "https://partners.example.org",
+      "subject": "2002",
+      "attachment_id": "att_00000000000000000000000000000011",
+      "directory": "current",
+      "allowed": true
+    },
+    {
+      "id": "pending-uploader-no-history",
+      "title": "The uploader needs the permission to read history too",
+      "issuer": "https://id.example.com",
+      "subject": "1005",
+      "attachment_id": "att_0000000000000000000000000000000e",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "posted-uploader-left",
+      "title": "The uploader has left the private channel",
+      "issuer": "https://id.example.com",
+      "subject": "1002",
+      "attachment_id": "att_0000000000000000000000000000000f",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "removed",
+      "title": "A removed attachment has no bytes, also for those who still see its metadata",
+      "issuer": "https://id.example.com",
+      "subject": "1001",
+      "attachment_id": "att_0000000000000000000000000000000b",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "removed-uploader",
+      "title": "Nor for its uploader",
+      "issuer": "https://id.example.com",
+      "subject": "1002",
+      "attachment_id": "att_0000000000000000000000000000000c",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "unknown-state",
+      "title": "A state that isn't known",
+      "issuer": "https://id.example.com",
+      "subject": "1001",
+      "attachment_id": "att_0000000000000000000000000000000d",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "unknown-attachment",
+      "title": "No such attachment",
+      "issuer": "https://id.example.com",
+      "subject": "1001",
+      "attachment_id": "att_000000000000000000000000000003e7",
+      "directory": "current",
+      "allowed": false
+    },
+    {
+      "id": "malformed-attachment-id",
+      "title": "An ID that can't exist",
+      "issuer": "https://id.example.com",
+      "subject": "1001",
+      "attachment_id": "att_1",
+      "directory": "current",
+      "allowed": false
+    }
+  ],
+  "caller_reads": [
+    {
+      "id": "yes",
+      "status": 200,
+      "body": "{\"allowed\":true}",
+      "allowed": true
+    },
+    {
+      "id": "no",
+      "status": 200,
+      "body": "{}",
+      "allowed": false
+    },
+    {
+      "id": "explicit-no",
+      "status": 200,
+      "body": "{\"allowed\":false}",
+      "allowed": false
+    },
+    {
+      "id": "null",
+      "status": 200,
+      "body": "{\"allowed\":null}",
+      "allowed": false
+    },
+    {
+      "id": "text-instead-of-bool",
+      "status": 200,
+      "body": "{\"allowed\":\"true\"}",
+      "allowed": false
+    },
+    {
+      "id": "number-instead-of-bool",
+      "status": 200,
+      "body": "{\"allowed\":1}",
+      "allowed": false
+    },
+    {
+      "id": "empty-body",
+      "status": 200,
+      "body": "",
+      "allowed": false
+    },
+    {
+      "id": "web-page",
+      "status": 200,
+      "body": "<html></html>",
+      "allowed": false
+    },
+    {
+      "id": "cut-off",
+      "status": 200,
+      "body": "{\"allowed\":true",
+      "allowed": false
+    },
+    {
+      "id": "other-success",
+      "status": 202,
+      "body": "{\"allowed\":true}",
+      "allowed": false
+    },
+    {
+      "id": "bad-request",
+      "status": 400,
+      "body": "subject is required\n",
+      "allowed": false
+    },
+    {
+      "id": "forbidden",
+      "status": 403,
+      "body": "forbidden\n",
+      "allowed": false
+    },
+    {
+      "id": "forbidden-with-yes",
+      "status": 403,
+      "body": "{\"allowed\":true}",
+      "allowed": false
+    },
+    {
+      "id": "older-sharkfin",
+      "status": 404,
+      "body": "404 page not found\n",
+      "allowed": false
+    },
+    {
+      "id": "unavailable",
+      "status": 503,
+      "body": "",
+      "allowed": false
+    },
+    {
+      "id": "no-answer",
+      "status": null,
+      "body": "",
+      "allowed": false
+    }
+  ]
+}

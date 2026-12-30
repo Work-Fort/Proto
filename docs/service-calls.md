@@ -271,6 +271,7 @@ exists here and at least one side still uses a hand-written struct.
 | Flow → Nexus | jobs: submit, get, cancel (`/v1/jobs`) | `SubmitJobRequest`, `Job` (`nexus/v1/job_api.proto`), `IsolationRequirement`, `IsolationEvidence` (`nexus/v1/job_isolation.proto`) | Defined; `run` stays an open map |
 | Flow → Nexus | one job read for a person or an agent: the job, a step's log, a link to an artifact (`/v1/delegated/jobs/{id}/...`) | `nexus/v1/delegated_job_read.proto` | Defined; new here |
 | Flow → Sharkfin | messages, channels, register, webhooks, reactions, question cards, attachments | `sharkfin/v1/rest_api.proto` | Defined |
+| Flow → Sharkfin | whether a person may read an attachment, before Flow copies it for them (`POST /api/v1/attachments/{id}/check-access`); see [Attachment access checks in Sharkfin](#attachment-access-checks-in-sharkfin) | `sharkfin/v1/attachment_access.proto` | Defined; new here |
 | Flow → Sharkfin | wake events | `WakeEvent` | Typed |
 | Flow → Combine | issues, comments, pull requests, publishing, CI, upstream pull requests | `combine/v1/repo_api.proto` | Defined |
 | Flow → Combine | API keys of local workers (`/api/v1/api-keys`) | `combine/v1/key_api.proto` | Defined |
@@ -456,6 +457,33 @@ with cases in
   channel to `INHERIT` also needs `expected_fort_revision`, since it puts the Fort's policy
   in force; reading a channel's policy returns the Fort's too. The Fort's policy reaches
   every channel that inherits it, including DMs that the admin can't read.
+
+### Attachment access checks in Sharkfin
+
+A service that copies an attachment for a person first asks Sharkfin whether that person
+may read it; that the service itself can read it isn't enough. The rules are in
+[`attachment_access.proto`](../proto/workfort/sharkfin/v1/attachment_access.proto), with
+cases in
+[`sharkfin_attachment_check_access.json`](../contract-tests/sharkfin_attachment_check_access.json):
+
+- **Only services with the grant ask.** The capability `sharkfin:attachments:check_access`
+  is privileged, off by default and granted by name. Sharkfin also checks that the caller is
+  a service of the Fort, whatever the grants say. Everyone else gets `403`.
+- **The person is the exact verified `iss` and `sub`.** Never a username, an ID with a
+  service's prefix, or a `created_by`. Without the verified claims the service doesn't ask,
+  and the answer is no.
+- **It is about the bytes.** The person needs `history` and access to the channel, or for an
+  attachment not posted yet must be its uploader. A removed attachment is always a no. In a
+  private channel only members count, without the exception that super admins otherwise have.
+- **What isn't certain is a no.** An unknown or deactivated person, an ambiguous identity, and
+  a stale team directory or a group of the person's own token that could change the answer all
+  give the same `allowed` false as an unknown attachment, with no reason.
+- **A group in the policy proves who is in it, not who isn't.** The person's token could add
+  the same group. A rule that allows a group counts for the people the policy lists in it; a
+  rule that denies a group denies everyone here.
+- **Only `200` with `allowed` true is a yes.** An error, no answer or an older Sharkfin's
+  `404` is a no. The answer is never cached, and lets nobody fetch the file. Sharkfin
+  records every decision in its audit log.
 
 ### Shared UI from Pylon
 
@@ -709,7 +737,7 @@ services' calls and the calls of web UIs and CLIs are listed together. Flow's
 `/v1/items/{id}/jobs` routes, its rule-run retry route, `/v1/instances/{id}/events`,
 `/v1/instances/{id}/peer-intake...` and `/v1/instances/{id}/peer-intakes...` and
 its mobile push routes (`/v1/push/sender-info`, `/v1/me/push-registrations...`, `/v1/me/notifications`),
-Sharkfin's `/api/v1/custom-media`, `/api/v1/admin/custom-media`, `/api/v1/admin/external-identities/deactivate` and `.../reactions/custom/{custom_emoji_id}` routes,
+Sharkfin's `/api/v1/custom-media`, `/api/v1/admin/custom-media`, `/api/v1/admin/external-identities/deactivate` and `.../reactions/custom/{custom_emoji_id}` routes and its `/api/v1/attachments/{id}/check-access` route,
 the `/v1/storage/usage` route of Flow, Nexus, Combine and Sharkfin,
 Sharkfin's `/api/v1/storage/attachments...` and `/api/v1/admin/storage/retention` routes,
 Hive's `/v1/documents/{id}/attachments`, `/v1/me/devices/grants`, `/v1/runtime-env...` and `/v1/settings/keepers` routes, Pylon's `/api/shared-ui/...` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`
@@ -727,9 +755,9 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | Hive | 212 | 179 | 33 | 0 |
 | Nexus | 266 | 211 | 55 | 0 |
 | Combine | 139 | 126 | 13 | 0 |
-| Sharkfin | 128 | 102 | 26 | 0 |
+| Sharkfin | 129 | 103 | 26 | 0 |
 | Pylon | 61 | 47 | 14 | 0 |
-| **All** | 980 | 809 | 171 | 0 |
+| **All** | 981 | 810 | 171 | 0 |
 
 ### Flow
 
@@ -1682,6 +1710,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | DELETE | `/api/v1/api-keys/{id}` | None: no JSON body |
 | POST | `/api/v1/attachments/urls` | `CreateAttachmentUrlsRequest` |
 | GET | `/api/v1/attachments/{id}` | `AttachmentDetails` |
+| POST | `/api/v1/attachments/{id}/check-access` | `CheckAttachmentAccessRequest` → `CheckAttachmentAccessResponse` |
 | GET | `/api/v1/attachments/{id}/share` | `GetAttachmentShareResponse` |
 | POST | `/api/v1/attachments/{id}/share` | `CreateAttachmentShareRequest` → `AttachmentShareLink`, or `409` with `AttachmentShareExistsError` |
 | DELETE | `/api/v1/attachments/{id}/share` | None: no JSON body |
