@@ -846,12 +846,301 @@
         }
       ],
       "status": 400
+    },
+    {
+      "id": "kind twice",
+      "parts": [
+        {
+          "name": "kind",
+          "value": "ARTIFACT_KIND_MODEL_STL"
+        },
+        {
+          "name": "kind",
+          "value": "ARTIFACT_KIND_GCODE"
+        },
+        {
+          "name": "file",
+          "filename": "bracket.stl",
+          "size": 684284
+        }
+      ],
+      "status": 400
+    },
+    {
+      "id": "same kind twice",
+      "parts": [
+        {
+          "name": "kind",
+          "value": "ARTIFACT_KIND_MODEL_STL"
+        },
+        {
+          "name": "kind",
+          "value": "ARTIFACT_KIND_MODEL_STL"
+        },
+        {
+          "name": "file",
+          "filename": "bracket.stl",
+          "size": 684284
+        }
+      ],
+      "status": 400
+    },
+    {
+      "id": "unknown kind, then a valid one",
+      "parts": [
+        {
+          "name": "kind",
+          "value": "ARTIFACT_KIND_CAMERA"
+        },
+        {
+          "name": "kind",
+          "value": "ARTIFACT_KIND_MODEL_STL"
+        },
+        {
+          "name": "file",
+          "filename": "bracket.stl",
+          "size": 684284
+        }
+      ],
+      "status": 400
+    },
+    {
+      "id": "valid kind, then an unknown one",
+      "parts": [
+        {
+          "name": "kind",
+          "value": "ARTIFACT_KIND_MODEL_STL"
+        },
+        {
+          "name": "kind",
+          "value": "ARTIFACT_KIND_CAMERA"
+        },
+        {
+          "name": "file",
+          "filename": "bracket.stl",
+          "size": 684284
+        }
+      ],
+      "status": 400
+    },
+    {
+      "id": "empty kind, then a valid one",
+      "parts": [
+        {
+          "name": "kind",
+          "value": ""
+        },
+        {
+          "name": "kind",
+          "value": "ARTIFACT_KIND_MODEL_STL"
+        },
+        {
+          "name": "file",
+          "filename": "bracket.stl",
+          "size": 684284
+        }
+      ],
+      "status": 400
+    },
+    {
+      "id": "printer_id twice",
+      "parts": [
+        {
+          "name": "kind",
+          "value": "ARTIFACT_KIND_MODEL_STL"
+        },
+        {
+          "name": "printer_id",
+          "value": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10"
+        },
+        {
+          "name": "printer_id",
+          "value": "prt_5b8e2d71-93ac-4c17-b6d4-7f1e0a2c3d54"
+        },
+        {
+          "name": "file",
+          "filename": "bracket.stl",
+          "size": 684284
+        }
+      ],
+      "status": 400
+    },
+    {
+      "id": "same printer_id twice",
+      "parts": [
+        {
+          "name": "kind",
+          "value": "ARTIFACT_KIND_MODEL_STL"
+        },
+        {
+          "name": "printer_id",
+          "value": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10"
+        },
+        {
+          "name": "printer_id",
+          "value": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10"
+        },
+        {
+          "name": "file",
+          "filename": "bracket.stl",
+          "size": 684284
+        }
+      ],
+      "status": 400
+    },
+    {
+      "id": "empty printer_id",
+      "parts": [
+        {
+          "name": "kind",
+          "value": "ARTIFACT_KIND_MODEL_STL"
+        },
+        {
+          "name": "printer_id",
+          "value": ""
+        },
+        {
+          "name": "file",
+          "filename": "bracket.stl",
+          "size": 684284
+        }
+      ],
+      "status": 400
+    },
+    {
+      "id": "empty printer_id, then a valid one",
+      "parts": [
+        {
+          "name": "kind",
+          "value": "ARTIFACT_KIND_MODEL_STL"
+        },
+        {
+          "name": "printer_id",
+          "value": ""
+        },
+        {
+          "name": "printer_id",
+          "value": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10"
+        },
+        {
+          "name": "file",
+          "filename": "bracket.stl",
+          "size": 684284
+        }
+      ],
+      "status": 400
+    },
+    {
+      "id": "printer_id after the file",
+      "parts": [
+        {
+          "name": "kind",
+          "value": "ARTIFACT_KIND_MODEL_STL"
+        },
+        {
+          "name": "file",
+          "filename": "bracket.stl",
+          "size": 684284
+        },
+        {
+          "name": "printer_id",
+          "value": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10"
+        }
+      ],
+      "status": 400
     }
   ],
+  "upload_access": {
+    "printers": [
+      "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+      "prt_5b8e2d71-93ac-4c17-b6d4-7f1e0a2c3d54"
+    ],
+    "cases": [
+      {
+        "id": "no printer",
+        "may_create": true,
+        "may_store_for": [],
+        "printer_id": null,
+        "status": 201
+      },
+      {
+        "id": "own printer",
+        "may_create": true,
+        "may_store_for": [
+          "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10"
+        ],
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "status": 201
+      },
+      {
+        "id": "printer of someone else",
+        "may_create": true,
+        "may_store_for": [
+          "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10"
+        ],
+        "printer_id": "prt_5b8e2d71-93ac-4c17-b6d4-7f1e0a2c3d54",
+        "status": 404
+      },
+      {
+        "id": "no permission for any printer",
+        "may_create": true,
+        "may_store_for": [],
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "status": 404
+      },
+      {
+        "id": "unknown printer",
+        "may_create": true,
+        "may_store_for": [
+          "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10"
+        ],
+        "printer_id": "prt_00000000-0000-4000-8000-000000000000",
+        "status": 404
+      },
+      {
+        "id": "printer that was removed",
+        "may_create": true,
+        "may_store_for": [
+          "prt_00000000-0000-4000-8000-000000000000"
+        ],
+        "printer_id": "prt_00000000-0000-4000-8000-000000000000",
+        "status": 404
+      },
+      {
+        "id": "may not create",
+        "may_create": false,
+        "may_store_for": [],
+        "printer_id": null,
+        "status": 403
+      },
+      {
+        "id": "may not create, own printer",
+        "may_create": false,
+        "may_store_for": [
+          "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10"
+        ],
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "status": 403
+      },
+      {
+        "id": "may not create, unknown printer",
+        "may_create": false,
+        "may_store_for": [],
+        "printer_id": "prt_00000000-0000-4000-8000-000000000000",
+        "status": 403
+      }
+    ]
+  },
   "link_requests": [
     {
       "id": "no body fields",
       "path_artifact_id": "art_3f1b7c52-8e0d-4a6b-9c41-5d2e7f8a9b10",
+      "stored": {
+        "kind": "ARTIFACT_KIND_MODEL_STL",
+        "filename": "bracket.stl",
+        "content_type": "model/stl"
+      },
+      "storage_safe_inline": true,
       "body": {},
       "disposition": "attachment",
       "status": 200
@@ -859,6 +1148,12 @@
     {
       "id": "attachment",
       "path_artifact_id": "art_3f1b7c52-8e0d-4a6b-9c41-5d2e7f8a9b10",
+      "stored": {
+        "kind": "ARTIFACT_KIND_MODEL_STL",
+        "filename": "bracket.stl",
+        "content_type": "model/stl"
+      },
+      "storage_safe_inline": true,
       "body": {
         "disposition": "attachment"
       },
@@ -866,17 +1161,14 @@
       "status": 200
     },
     {
-      "id": "inline",
-      "path_artifact_id": "art_3f1b7c52-8e0d-4a6b-9c41-5d2e7f8a9b10",
-      "body": {
-        "disposition": "inline"
-      },
-      "disposition": "inline",
-      "status": 200
-    },
-    {
       "id": "same ID in the body",
       "path_artifact_id": "art_3f1b7c52-8e0d-4a6b-9c41-5d2e7f8a9b10",
+      "stored": {
+        "kind": "ARTIFACT_KIND_MODEL_STL",
+        "filename": "bracket.stl",
+        "content_type": "model/stl"
+      },
+      "storage_safe_inline": true,
       "body": {
         "artifact_id": "art_3f1b7c52-8e0d-4a6b-9c41-5d2e7f8a9b10"
       },
@@ -886,6 +1178,12 @@
     {
       "id": "another ID in the body",
       "path_artifact_id": "art_3f1b7c52-8e0d-4a6b-9c41-5d2e7f8a9b10",
+      "stored": {
+        "kind": "ARTIFACT_KIND_MODEL_STL",
+        "filename": "bracket.stl",
+        "content_type": "model/stl"
+      },
+      "storage_safe_inline": true,
       "body": {
         "artifact_id": "art_7a90d4e6-21cf-4b38-8f5e-0c6b1d3e4f21"
       },
@@ -895,6 +1193,12 @@
     {
       "id": "empty disposition",
       "path_artifact_id": "art_3f1b7c52-8e0d-4a6b-9c41-5d2e7f8a9b10",
+      "stored": {
+        "kind": "ARTIFACT_KIND_MODEL_STL",
+        "filename": "bracket.stl",
+        "content_type": "model/stl"
+      },
+      "storage_safe_inline": true,
       "body": {
         "disposition": ""
       },
@@ -904,6 +1208,12 @@
     {
       "id": "other case",
       "path_artifact_id": "art_3f1b7c52-8e0d-4a6b-9c41-5d2e7f8a9b10",
+      "stored": {
+        "kind": "ARTIFACT_KIND_MODEL_STL",
+        "filename": "bracket.stl",
+        "content_type": "model/stl"
+      },
+      "storage_safe_inline": true,
       "body": {
         "disposition": "Inline"
       },
@@ -913,11 +1223,180 @@
     {
       "id": "header text",
       "path_artifact_id": "art_3f1b7c52-8e0d-4a6b-9c41-5d2e7f8a9b10",
+      "stored": {
+        "kind": "ARTIFACT_KIND_MODEL_STL",
+        "filename": "bracket.stl",
+        "content_type": "model/stl"
+      },
+      "storage_safe_inline": true,
       "body": {
         "disposition": "attachment; filename=x.html"
       },
       "disposition": null,
       "status": 400
+    },
+    {
+      "id": "inline JPEG",
+      "path_artifact_id": "art_c4e85f03-6b7a-4d19-a2f0-9e8d7c6b5a32",
+      "stored": {
+        "kind": "ARTIFACT_KIND_SNAPSHOT",
+        "filename": "view.jpg",
+        "content_type": "image/jpeg"
+      },
+      "storage_safe_inline": true,
+      "body": {
+        "disposition": "inline"
+      },
+      "disposition": "inline",
+      "status": 200
+    },
+    {
+      "id": "inline PNG",
+      "path_artifact_id": "art_c4e85f03-6b7a-4d19-a2f0-9e8d7c6b5a32",
+      "stored": {
+        "kind": "ARTIFACT_KIND_SNAPSHOT",
+        "filename": "view.png",
+        "content_type": "image/png"
+      },
+      "storage_safe_inline": true,
+      "body": {
+        "disposition": "inline"
+      },
+      "disposition": "inline",
+      "status": 200
+    },
+    {
+      "id": "inline MP4",
+      "path_artifact_id": "art_c4e85f03-6b7a-4d19-a2f0-9e8d7c6b5a32",
+      "stored": {
+        "kind": "ARTIFACT_KIND_TIMELAPSE",
+        "filename": "print.mp4",
+        "content_type": "video/mp4"
+      },
+      "storage_safe_inline": true,
+      "body": {
+        "disposition": "inline"
+      },
+      "disposition": "inline",
+      "status": 200
+    },
+    {
+      "id": "denied inline: model",
+      "path_artifact_id": "art_3f1b7c52-8e0d-4a6b-9c41-5d2e7f8a9b10",
+      "stored": {
+        "kind": "ARTIFACT_KIND_MODEL_STL",
+        "filename": "bracket.stl",
+        "content_type": "model/stl"
+      },
+      "storage_safe_inline": true,
+      "body": {
+        "disposition": "inline"
+      },
+      "disposition": null,
+      "status": 400
+    },
+    {
+      "id": "denied inline: G-code",
+      "path_artifact_id": "art_c4e85f03-6b7a-4d19-a2f0-9e8d7c6b5a32",
+      "stored": {
+        "kind": "ARTIFACT_KIND_GCODE",
+        "filename": "bracket.gcode",
+        "content_type": "text/x.gcode"
+      },
+      "storage_safe_inline": true,
+      "body": {
+        "disposition": "inline"
+      },
+      "disposition": null,
+      "status": 400
+    },
+    {
+      "id": "denied inline: HTML",
+      "path_artifact_id": "art_c4e85f03-6b7a-4d19-a2f0-9e8d7c6b5a32",
+      "stored": {
+        "kind": "ARTIFACT_KIND_SNAPSHOT",
+        "filename": "view.html",
+        "content_type": "text/html"
+      },
+      "storage_safe_inline": true,
+      "body": {
+        "disposition": "inline"
+      },
+      "disposition": null,
+      "status": 400
+    },
+    {
+      "id": "denied inline: SVG",
+      "path_artifact_id": "art_c4e85f03-6b7a-4d19-a2f0-9e8d7c6b5a32",
+      "stored": {
+        "kind": "ARTIFACT_KIND_SNAPSHOT",
+        "filename": "view.svg",
+        "content_type": "image/svg+xml"
+      },
+      "storage_safe_inline": true,
+      "body": {
+        "disposition": "inline"
+      },
+      "disposition": null,
+      "status": 400
+    },
+    {
+      "id": "denied inline: kind and filename of a picture, bytes not verified",
+      "path_artifact_id": "art_c4e85f03-6b7a-4d19-a2f0-9e8d7c6b5a32",
+      "stored": {
+        "kind": "ARTIFACT_KIND_SNAPSHOT",
+        "filename": "view.jpg",
+        "content_type": "application/octet-stream"
+      },
+      "storage_safe_inline": true,
+      "body": {
+        "disposition": "inline"
+      },
+      "disposition": null,
+      "status": 400
+    },
+    {
+      "id": "denied inline: storage can't guarantee the headers",
+      "path_artifact_id": "art_c4e85f03-6b7a-4d19-a2f0-9e8d7c6b5a32",
+      "stored": {
+        "kind": "ARTIFACT_KIND_SNAPSHOT",
+        "filename": "view.jpg",
+        "content_type": "image/jpeg"
+      },
+      "storage_safe_inline": false,
+      "body": {
+        "disposition": "inline"
+      },
+      "disposition": null,
+      "status": 400
+    },
+    {
+      "id": "attachment: bytes not verified",
+      "path_artifact_id": "art_c4e85f03-6b7a-4d19-a2f0-9e8d7c6b5a32",
+      "stored": {
+        "kind": "ARTIFACT_KIND_SNAPSHOT",
+        "filename": "view.jpg",
+        "content_type": "application/octet-stream"
+      },
+      "storage_safe_inline": true,
+      "body": {
+        "disposition": "attachment"
+      },
+      "disposition": "attachment",
+      "status": 200
+    },
+    {
+      "id": "attachment: storage can't guarantee the headers of inline",
+      "path_artifact_id": "art_c4e85f03-6b7a-4d19-a2f0-9e8d7c6b5a32",
+      "stored": {
+        "kind": "ARTIFACT_KIND_SNAPSHOT",
+        "filename": "view.jpg",
+        "content_type": "image/jpeg"
+      },
+      "storage_safe_inline": false,
+      "body": {},
+      "disposition": "attachment",
+      "status": 200
     }
   ],
   "links": [
@@ -956,6 +1435,30 @@
         "content_type": "text/x.gcode"
       },
       "binary_hex": "0a4c68747470733a2f2f73746f726167652e6578616d706c652e636f6d2f6f2f765f30313f657870697265733d31373938363039323630267369676e61747572653d63326c6e626d463064584a6c1206088ca0d2d9061a40363033303361653232623939383836316263653362323866333365656331626537353861323133633836633933633037366462653966353538633131633735322204765f3032288180808080808010320c746578742f782e67636f6465"
+    },
+    {
+      "id": "presigned by the provider",
+      "body": {
+        "url": "https://bucket.storage.example.com/sha256/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08?versionId=v_01&response-content-type=model%2Fstl&response-content-disposition=attachment%3B%20filename%3D%22bracket.stl%22&response-cache-control=private%2C%20no-store&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=SYNTHETIC-KEY-ID%2F20261230%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261230T050000Z&X-Amz-Expires=60&X-Amz-SignedHeaders=host&X-Amz-Signature=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "expires_at": "2026-12-30T05:01:00Z",
+        "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        "version": "v_01",
+        "size_bytes": "684284",
+        "content_type": "model/stl"
+      },
+      "binary_hex": "0a970468747470733a2f2f6275636b65742e73746f726167652e6578616d706c652e636f6d2f7368613235362f396638366430383138383463376436353961326665616130633535616430313561336266346631623262306238323263643135643663313562306630306130383f76657273696f6e49643d765f303126726573706f6e73652d636f6e74656e742d747970653d6d6f64656c25324673746c26726573706f6e73652d636f6e74656e742d646973706f736974696f6e3d6174746163686d656e7425334225323066696c656e616d65253344253232627261636b65742e73746c25323226726573706f6e73652d63616368652d636f6e74726f6c3d707269766174652532432532306e6f2d73746f726526582d416d7a2d416c676f726974686d3d415753342d484d41432d53484132353626582d416d7a2d43726564656e7469616c3d53594e5448455449432d4b45592d4944253246323032363132333025324675732d656173742d312532467333253246617773345f7265717565737426582d416d7a2d446174653d3230323631323330543035303030305a26582d416d7a2d457870697265733d363026582d416d7a2d5369676e6564486561646572733d686f737426582d416d7a2d5369676e61747572653d303132333435363738396162636465663031323334353637383961626364656630313233343536373839616263646566303132333435363738396162636465661206088ca0d2d9061a40396638366430383138383463376436353961326665616130633535616430313561336266346631623262306238323263643135643663313562306630306130382204765f303128fce12932096d6f64656c2f73746c"
+    },
+    {
+      "id": "presigned by the provider with temporary credentials",
+      "body": {
+        "url": "https://bucket.storage.example.com/sha256/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08?versionId=v_01&response-content-type=model%2Fstl&response-content-disposition=attachment%3B%20filename%3D%22bracket.stl%22&response-cache-control=private%2C%20no-store&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=SYNTHETIC-KEY-ID%2F20261230%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261230T050000Z&X-Amz-Expires=60&X-Amz-SignedHeaders=host&X-Amz-Security-Token=c3ludGhldGljLXRva2Vu&X-Amz-Signature=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "expires_at": "2026-12-30T05:01:00Z",
+        "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        "version": "v_01",
+        "size_bytes": "684284",
+        "content_type": "model/stl"
+      },
+      "binary_hex": "0ac10468747470733a2f2f6275636b65742e73746f726167652e6578616d706c652e636f6d2f7368613235362f396638366430383138383463376436353961326665616130633535616430313561336266346631623262306238323263643135643663313562306630306130383f76657273696f6e49643d765f303126726573706f6e73652d636f6e74656e742d747970653d6d6f64656c25324673746c26726573706f6e73652d636f6e74656e742d646973706f736974696f6e3d6174746163686d656e7425334225323066696c656e616d65253344253232627261636b65742e73746c25323226726573706f6e73652d63616368652d636f6e74726f6c3d707269766174652532432532306e6f2d73746f726526582d416d7a2d416c676f726974686d3d415753342d484d41432d53484132353626582d416d7a2d43726564656e7469616c3d53594e5448455449432d4b45592d4944253246323032363132333025324675732d656173742d312532467333253246617773345f7265717565737426582d416d7a2d446174653d3230323631323330543035303030305a26582d416d7a2d457870697265733d363026582d416d7a2d5369676e6564486561646572733d686f737426582d416d7a2d53656375726974792d546f6b656e3d63336c756447686c64476c6a4c5852766132567526582d416d7a2d5369676e61747572653d303132333435363738396162636465663031323334353637383961626364656630313233343536373839616263646566303132333435363738396162636465661206088ca0d2d9061a40396638366430383138383463376436353961326665616130633535616430313561336266346631623262306238323263643135643663313562306630306130382204765f303128fce12932096d6f64656c2f73746c"
     }
   ],
   "invalid_links": [
@@ -1117,6 +1620,105 @@
         "version": "v_01",
         "size_bytes": "684284"
       }
+    },
+    {
+      "id": "security token alone",
+      "body": {
+        "url": "https://storage.example.com/o/v_01?X-Amz-Security-Token=c3ludGhldGljLXRva2Vu",
+        "expires_at": "2026-12-30T05:01:00Z",
+        "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        "version": "v_01",
+        "size_bytes": "684284",
+        "content_type": "model/stl"
+      }
+    },
+    {
+      "id": "security token beside another signature",
+      "body": {
+        "url": "https://storage.example.com/o/v_01?expires=1798609260&signature=c2lnbmF0dXJl&X-Amz-Security-Token=c3ludGhldGljLXRva2Vu",
+        "expires_at": "2026-12-30T05:01:00Z",
+        "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        "version": "v_01",
+        "size_bytes": "684284",
+        "content_type": "model/stl"
+      }
+    },
+    {
+      "id": "security token without the provider's signature",
+      "body": {
+        "url": "https://bucket.storage.example.com/sha256/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08?versionId=v_01&response-content-type=model%2Fstl&response-content-disposition=attachment%3B%20filename%3D%22bracket.stl%22&response-cache-control=private%2C%20no-store&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=SYNTHETIC-KEY-ID%2F20261230%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261230T050000Z&X-Amz-Expires=60&X-Amz-SignedHeaders=host&X-Amz-Security-Token=c3ludGhldGljLXRva2Vu",
+        "expires_at": "2026-12-30T05:01:00Z",
+        "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        "version": "v_01",
+        "size_bytes": "684284",
+        "content_type": "model/stl"
+      }
+    },
+    {
+      "id": "security token twice",
+      "body": {
+        "url": "https://bucket.storage.example.com/sha256/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08?versionId=v_01&response-content-type=model%2Fstl&response-content-disposition=attachment%3B%20filename%3D%22bracket.stl%22&response-cache-control=private%2C%20no-store&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=SYNTHETIC-KEY-ID%2F20261230%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261230T050000Z&X-Amz-Expires=60&X-Amz-SignedHeaders=host&X-Amz-Security-Token=c3ludGhldGljLXRva2Vu&X-Amz-Security-Token=c3ludGhldGljLXRva2Vu&X-Amz-Signature=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "expires_at": "2026-12-30T05:01:00Z",
+        "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        "version": "v_01",
+        "size_bytes": "684284",
+        "content_type": "model/stl"
+      }
+    },
+    {
+      "id": "bearer token in a presigned URL",
+      "body": {
+        "url": "https://bucket.storage.example.com/sha256/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08?versionId=v_01&response-content-type=model%2Fstl&response-content-disposition=attachment%3B%20filename%3D%22bracket.stl%22&response-cache-control=private%2C%20no-store&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=SYNTHETIC-KEY-ID%2F20261230%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261230T050000Z&X-Amz-Expires=60&X-Amz-SignedHeaders=host&X-Amz-Security-Token=c3ludGhldGljLXRva2Vu&X-Amz-Signature=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef&access_token=abc",
+        "expires_at": "2026-12-30T05:01:00Z",
+        "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        "version": "v_01",
+        "size_bytes": "684284",
+        "content_type": "model/stl"
+      }
+    },
+    {
+      "id": "session in a presigned URL",
+      "body": {
+        "url": "https://bucket.storage.example.com/sha256/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08?versionId=v_01&response-content-type=model%2Fstl&response-content-disposition=attachment%3B%20filename%3D%22bracket.stl%22&response-cache-control=private%2C%20no-store&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=SYNTHETIC-KEY-ID%2F20261230%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261230T050000Z&X-Amz-Expires=60&X-Amz-SignedHeaders=host&X-Amz-Security-Token=c3ludGhldGljLXRva2Vu&X-Amz-Signature=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef&session=abc",
+        "expires_at": "2026-12-30T05:01:00Z",
+        "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        "version": "v_01",
+        "size_bytes": "684284",
+        "content_type": "model/stl"
+      }
+    },
+    {
+      "id": "secret key in a presigned URL",
+      "body": {
+        "url": "https://bucket.storage.example.com/sha256/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08?versionId=v_01&response-content-type=model%2Fstl&response-content-disposition=attachment%3B%20filename%3D%22bracket.stl%22&response-cache-control=private%2C%20no-store&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=SYNTHETIC-KEY-ID%2F20261230%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261230T050000Z&X-Amz-Expires=60&X-Amz-SignedHeaders=host&X-Amz-Security-Token=c3ludGhldGljLXRva2Vu&X-Amz-Signature=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef&X-Amz-Secret-Access-Key=synthetic",
+        "expires_at": "2026-12-30T05:01:00Z",
+        "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        "version": "v_01",
+        "size_bytes": "684284",
+        "content_type": "model/stl"
+      }
+    },
+    {
+      "id": "parameter forwarded from the caller",
+      "body": {
+        "url": "https://bucket.storage.example.com/sha256/9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08?versionId=v_01&response-content-type=model%2Fstl&response-content-disposition=attachment%3B%20filename%3D%22bracket.stl%22&response-cache-control=private%2C%20no-store&X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=SYNTHETIC-KEY-ID%2F20261230%2Fus-east-1%2Fs3%2Faws4_request&X-Amz-Date=20261230T050000Z&X-Amz-Expires=60&X-Amz-SignedHeaders=host&X-Amz-Security-Token=c3ludGhldGljLXRva2Vu&X-Amz-Signature=0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef&next=abc",
+        "expires_at": "2026-12-30T05:01:00Z",
+        "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        "version": "v_01",
+        "size_bytes": "684284",
+        "content_type": "model/stl"
+      }
+    },
+    {
+      "id": "no signature",
+      "body": {
+        "url": "https://storage.example.com/o/v_01",
+        "expires_at": "2026-12-30T05:01:00Z",
+        "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        "version": "v_01",
+        "size_bytes": "684284",
+        "content_type": "model/stl"
+      }
     }
   ],
   "link_use": {
@@ -1229,6 +1831,136 @@
       }
     ]
   },
+  "storage_responses": [
+    {
+      "id": "attachment",
+      "disposition": "attachment",
+      "content_type": "model/stl",
+      "headers": {
+        "content-type": "model/stl",
+        "content-disposition": "attachment; filename=\"bracket.stl\"",
+        "cache-control": "private, no-store",
+        "x-content-type-options": "nosniff"
+      },
+      "ok": true
+    },
+    {
+      "id": "attachment from a storage without nosniff",
+      "disposition": "attachment",
+      "content_type": "model/stl",
+      "headers": {
+        "content-type": "model/stl",
+        "content-disposition": "attachment; filename=\"bracket.stl\"",
+        "cache-control": "private, no-store"
+      },
+      "ok": true
+    },
+    {
+      "id": "attachment answered as inline",
+      "disposition": "attachment",
+      "content_type": "model/stl",
+      "headers": {
+        "content-type": "model/stl",
+        "content-disposition": "inline; filename=\"bracket.stl\"",
+        "cache-control": "private, no-store",
+        "x-content-type-options": "nosniff"
+      },
+      "ok": false
+    },
+    {
+      "id": "attachment without a disposition",
+      "disposition": "attachment",
+      "content_type": "model/stl",
+      "headers": {
+        "content-type": "model/stl",
+        "cache-control": "private, no-store",
+        "x-content-type-options": "nosniff"
+      },
+      "ok": false
+    },
+    {
+      "id": "attachment of another type",
+      "disposition": "attachment",
+      "content_type": "model/stl",
+      "headers": {
+        "content-type": "text/html",
+        "content-disposition": "attachment; filename=\"bracket.stl\"",
+        "cache-control": "private, no-store",
+        "x-content-type-options": "nosniff"
+      },
+      "ok": false
+    },
+    {
+      "id": "attachment that may be cached",
+      "disposition": "attachment",
+      "content_type": "model/stl",
+      "headers": {
+        "content-type": "model/stl",
+        "content-disposition": "attachment; filename=\"bracket.stl\"",
+        "cache-control": "public, max-age=3600",
+        "x-content-type-options": "nosniff"
+      },
+      "ok": false
+    },
+    {
+      "id": "inline",
+      "disposition": "inline",
+      "content_type": "image/jpeg",
+      "headers": {
+        "content-type": "image/jpeg",
+        "content-disposition": "inline; filename=\"view.jpg\"",
+        "cache-control": "private, no-store",
+        "x-content-type-options": "nosniff"
+      },
+      "ok": true
+    },
+    {
+      "id": "inline without nosniff",
+      "disposition": "inline",
+      "content_type": "image/jpeg",
+      "headers": {
+        "content-type": "image/jpeg",
+        "content-disposition": "inline; filename=\"view.jpg\"",
+        "cache-control": "private, no-store"
+      },
+      "ok": false
+    },
+    {
+      "id": "inline that may be cached",
+      "disposition": "inline",
+      "content_type": "image/jpeg",
+      "headers": {
+        "content-type": "image/jpeg",
+        "content-disposition": "inline; filename=\"view.jpg\"",
+        "x-content-type-options": "nosniff"
+      },
+      "ok": false
+    },
+    {
+      "id": "inline of another type",
+      "disposition": "inline",
+      "content_type": "image/jpeg",
+      "headers": {
+        "content-type": "text/html",
+        "content-disposition": "inline; filename=\"view.jpg\"",
+        "cache-control": "private, no-store",
+        "x-content-type-options": "nosniff"
+      },
+      "ok": false
+    },
+    {
+      "id": "inline of a type that is never inline",
+      "disposition": "inline",
+      "content_type": "text/html",
+      "headers": {
+        "content-type": "text/html",
+        "content-disposition": "inline; filename=\"view.html\"",
+        "cache-control": "private, no-store",
+        "x-content-type-options": "nosniff"
+      },
+      "ok": false
+    }
+  ],
   "access": {
     "artifacts": [
       {

@@ -49,7 +49,9 @@ export type Artifact = Message<"workfort.replicator.v1.Artifact"> & {
   filename: string;
 
   /**
-   * Media type that the storage answers with.
+   * Media type that the storage answers with. Chosen by Replicator after checking
+   * the bytes, never copied from the upload or taken from the filename or kind.
+   * application/octet-stream when the bytes don't confirm another type.
    *
    * @generated from field: string content_type = 5;
    */
@@ -238,7 +240,8 @@ export type CreateDownloadLinkRequest = Message<"workfort.replicator.v1.CreateDo
 
   /**
    * "inline", to show the file in place, or "attachment", to save it. Absent means
-   * "attachment". Any other value, also an empty one, is refused with 400.
+   * "attachment". Any other value, also an empty one, is refused with 400, and so is
+   * "inline" for an artifact or storage that doesn't allow it: see "Inline".
    *
    * @generated from field: optional string disposition = 2;
    */
@@ -262,7 +265,7 @@ export const CreateDownloadLinkRequestSchema: GenMessage<CreateDownloadLinkReque
 export type DownloadLinkResponse = Message<"workfort.replicator.v1.DownloadLinkResponse"> & {
   /**
    * Absolute http or https URL of the storage, for GET. Without user information
-   * or fragment. Opaque: a client uses it as it is. Secret until expires_at.
+   * or fragment. Opaque: a client uses it as it is. All of it is secret.
    *
    * @generated from field: string url = 1;
    */
@@ -312,7 +315,8 @@ export const DownloadLinkResponseSchema: GenMessage<DownloadLinkResponse> = /*@_
   messageDesc(file_workfort_replicator_v1_artifact, 7);
 
 /**
- * ArtifactKind is what a stored file is.
+ * ArtifactKind is what a stored file is. For an upload it is what the uploader says,
+ * so it never decides how safe the bytes are.
  *
  * @generated from enum workfort.replicator.v1.ArtifactKind
  */

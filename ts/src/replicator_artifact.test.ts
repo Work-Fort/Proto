@@ -29,9 +29,22 @@ const vectors = JSON.parse(
   page_sizes: { page_size: number; limit: number | null }[];
   page_tokens: { id: string; issued_to: string | null; sent_by: string; status: number }[];
   uploads: { id: string; parts: Part[]; status: number }[];
+  upload_access: {
+    printers: string[];
+    cases: {
+      id: string;
+      may_create: boolean;
+      may_store_for: string[];
+      printer_id: string | null;
+      status: number;
+    }[];
+  };
   link_requests: {
     id: string;
     path_artifact_id: string;
+    /** The kind and filename decide nothing. */
+    stored: { kind: string; filename: string; content_type: string };
+    storage_safe_inline: boolean;
     body: JsonValue;
     disposition: string | null;
     status: number;
@@ -42,6 +55,13 @@ const vectors = JSON.parse(
     signed: SignedDownload & { expires_at: string };
     uses: { id: string; at: string; request: SignedDownload; ok: boolean }[];
   };
+  storage_responses: {
+    id: string;
+    disposition: string;
+    content_type: string;
+    headers: Record<string, string>;
+    ok: boolean;
+  }[];
   access: {
     artifacts: { artifact_id: string; created_at: string }[];
     grants: Record<string, Record<string, string[]>>;
@@ -84,9 +104,44 @@ function artifactProblem(a: proto.Artifact): string | undefined {
   return objectProblem(a);
 }
 
-// Query parameters that carry a credential of a caller or service. A link has
-// only a signature.
-const credentialParams = ["access_token", "id_token", "token", "authorization", "session", "api_key"];
+/** The only media types that a link may show in place. */
+const inlineTypes = ["image/jpeg", "image/png", "video/mp4"];
+
+// Query parameters of the signing schemes in the vectors: the storage's own, and a
+// request presigned by an S3 provider. Every other parameter is refused, so a
+// credential can't come along under any name.
+const linkSchemes = [
+  { required: ["signature"], optional: ["expires"] },
+  {
+    required: [
+      "X-Amz-Algorithm",
+      "X-Amz-Credential",
+      "X-Amz-Date",
+      "X-Amz-Expires",
+      "X-Amz-SignedHeaders",
+      "X-Amz-Signature",
+    ],
+    optional: [
+      "X-Amz-Security-Token",
+      "versionId",
+      "response-content-type",
+      "response-content-disposition",
+      "response-cache-control",
+    ],
+  },
+];
+
+/** Whether a query is complete in one scheme and has nothing else. */
+function isSignedQuery(query: URLSearchParams): boolean {
+  const names = [...query.keys()];
+  return linkSchemes.some(
+    ({ required, optional }) =>
+      required.every((name) => names.includes(name)) &&
+      names.every((name) => required.includes(name) || optional.includes(name)) &&
+      new Set(names).size === names.length &&
+      [...query.values()].every((value) => value !== ""),
+  );
+}
 
 function linkProblem(l: proto.DownloadLinkResponse): string | undefined {
   if (!/^https?:\/\/[^/]/.test(l.url)) return "url isn't absolute";
@@ -94,9 +149,7 @@ function linkProblem(l: proto.DownloadLinkResponse): string | undefined {
   if (url.username !== "" || url.password !== "" || l.url.includes("#")) {
     return "url with user information or fragment";
   }
-  if ([...url.searchParams.keys()].some((k) => credentialParams.includes(k.toLowerCase()))) {
-    return "credential in url";
-  }
+  if (!isSignedQuery(url.searchParams)) return "url isn't exactly one signed request";
   if (!l.expiresAt) return "no expires_at";
   return objectProblem(l);
 }
@@ -131,11 +184,14 @@ describe("artifacts", () => {
 });
 
 function uploadStatus(parts: Part[]): number {
-  let kind = 0;
+  const seen = new Set<string>();
   for (const [i, p] of parts.entries()) {
     const last = i === parts.length - 1;
+    if (seen.has(p.name)) return 400;
+    seen.add(p.name);
     if (p.name === "kind" && !last) {
-      kind = proto.ArtifactKindSchema.values.find((v) => v.name === p.value)?.number ?? 0;
+      // Neither an unknown kind nor UNSPECIFIED has a number above 0.
+      if (!proto.ArtifactKindSchema.values.find((v) => v.name === p.value)?.number) return 400;
     } else if (p.name === "printer_id" && !last) {
       if (!p.value) return 400;
     } else if (p.name === "file" && last) {
@@ -144,21 +200,43 @@ function uploadStatus(parts: Part[]): number {
       return 400;
     }
   }
-  return kind === 0 ? 400 : 201;
+  return seen.has("kind") && seen.has("file") ? 201 : 400;
 }
 
 it.each(vectors.uploads)("upload: $id", ({ parts, status }) => {
   expect(uploadStatus(parts)).toBe(status);
 });
 
+it.each(vectors.upload_access.cases)(
+  "upload access: $id",
+  ({ may_create, may_store_for, printer_id, status }) => {
+    const printerOk =
+      printer_id === null ||
+      (vectors.upload_access.printers.includes(printer_id) && may_store_for.includes(printer_id));
+    expect(!may_create ? 403 : printerOk ? 201 : 404).toBe(status);
+  },
+);
+
+// The headers of the storage's answer to a link, not of Replicator's API.
+it.each(vectors.storage_responses)("storage answers: $id", ({ disposition, content_type, headers, ok }) => {
+  const common =
+    headers["content-type"] === content_type &&
+    headers["content-disposition"]?.split(";")[0] === disposition &&
+    headers["cache-control"] === "private, no-store";
+  const inlineOk = inlineTypes.includes(content_type) && headers["x-content-type-options"] === "nosniff";
+  expect(common && (disposition !== "inline" || inlineOk)).toBe(ok);
+});
+
 describe("download links", () => {
-  it.each(vectors.link_requests)("request: $id", ({ path_artifact_id, body, disposition, status }) => {
+  it.each(vectors.link_requests)("request: $id", (c) => {
+    const { path_artifact_id, body, disposition, status } = c;
     const req = fromJson(CreateDownloadLinkRequestSchema, body);
     expect(proto.toWireJson(CreateDownloadLinkRequestSchema, req)).toEqual(body);
     const wanted = req.disposition ?? "attachment";
     const ok =
       (req.artifactId === "" || req.artifactId === path_artifact_id) &&
-      ["inline", "attachment"].includes(wanted);
+      (wanted === "attachment" ||
+        (wanted === "inline" && c.storage_safe_inline && inlineTypes.includes(c.stored.content_type)));
     expect(ok ? 200 : 400).toBe(status);
     expect(ok ? wanted : null).toBe(disposition);
   });

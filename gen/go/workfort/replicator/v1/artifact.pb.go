@@ -22,7 +22,8 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// ArtifactKind is what a stored file is.
+// ArtifactKind is what a stored file is. For an upload it is what the uploader says,
+// so it never decides how safe the bytes are.
 type ArtifactKind int32
 
 const (
@@ -100,7 +101,9 @@ type Artifact struct {
 	// Plain base name, for people: 1 to 255 bytes, no "/", "\" or control character,
 	// and not "." or "..". Never a path or URL, and never the place in the storage.
 	Filename string `protobuf:"bytes,4,opt,name=filename,proto3" json:"filename,omitempty"`
-	// Media type that the storage answers with.
+	// Media type that the storage answers with. Chosen by Replicator after checking
+	// the bytes, never copied from the upload or taken from the filename or kind.
+	// application/octet-stream when the bytes don't confirm another type.
 	ContentType string `protobuf:"bytes,5,opt,name=content_type,json=contentType,proto3" json:"content_type,omitempty"`
 	// At least 1. A JSON string in ProtoJSON, as every int64.
 	SizeBytes int64 `protobuf:"varint,6,opt,name=size_bytes,json=sizeBytes,proto3" json:"size_bytes,omitempty"`
@@ -479,7 +482,8 @@ type CreateDownloadLinkRequest struct {
 	// refused with 400.
 	ArtifactId string `protobuf:"bytes,1,opt,name=artifact_id,json=artifactId,proto3" json:"artifact_id,omitempty"`
 	// "inline", to show the file in place, or "attachment", to save it. Absent means
-	// "attachment". Any other value, also an empty one, is refused with 400.
+	// "attachment". Any other value, also an empty one, is refused with 400, and so is
+	// "inline" for an artifact or storage that doesn't allow it: see "Inline".
 	Disposition   *string `protobuf:"bytes,2,opt,name=disposition,proto3,oneof" json:"disposition,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -535,7 +539,7 @@ func (x *CreateDownloadLinkRequest) GetDisposition() string {
 type DownloadLinkResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Absolute http or https URL of the storage, for GET. Without user information
-	// or fragment. Opaque: a client uses it as it is. Secret until expires_at.
+	// or fragment. Opaque: a client uses it as it is. All of it is secret.
 	Url string `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
 	// When the link stops working. Always sent.
 	ExpiresAt *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`

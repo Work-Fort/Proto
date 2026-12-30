@@ -41,10 +41,10 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/replicator/v1;re
 //
 // Access
 // ------
-// Every call is authorized per artifact. An artifact that doesn't exist and one
-// that the caller may not read give the same 404, on every route with an
-// {artifact_id}. Deleting needs its own permission: a caller who may read the
-// artifact but not delete it gets 403.
+// Every call is authorized: an upload as under "Upload", every other call per
+// artifact. An artifact that doesn't exist and one that the caller may not read
+// give the same 404, on every route with an {artifact_id}. Deleting needs its own
+// permission: a caller who may read the artifact but not delete it gets 403.
 //
 // The list is filtered by what the caller may read before it is cut into pages.
 // Nothing shows that others were left out: no count, gap or empty page.
@@ -55,29 +55,75 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/replicator/v1;re
 // There is no separate refresh: a client that needs a new link asks again, and is
 // refused if it lost the permission.
 //
-// The signature of a link covers the stored object, by its immutable version and
-// digest, the HTTP method, which is GET, the disposition and the expiry. The
-// storage refuses a link when any of them was changed, and never answers with
-// other bytes than those of `version` and `sha256`.
+// A link is for one immutable object and version, reusable until it expires. The
+// signature covers that object, the HTTP method, which is GET, the disposition,
+// the other response headers that the URL sets, and the expiry. The object is named
+// by an immutable identifier that the storage signs, a content-addressed key or a
+// version, and that binds the digest: the digest needs no parameter of its own. The
+// storage refuses a link when any of this was changed, and never answers with other
+// bytes than those of `version` and `sha256`.
 //
 // Until expires_at, whoever has the link can use it, any number of times and
 // without signing in. It isn't single-use, and losing the permission doesn't
-// recall it. So it is short-lived, and nobody logs it, stores it, or puts it in a
-// message or prompt. A download that began before expires_at may end after it.
+// recall it. So it is short-lived, and the whole URL is a secret, not only its
+// signature: nobody logs it, stores it, or puts it in a message or prompt. No error
+// or log line of Replicator has one. A download that began before expires_at may
+// end after it.
 //
-// The URL never has a bearer token, session or API key, neither the caller's nor
-// Replicator's: only a signature that is good for this one download. A client
-// sends no Authorization header or cookie with it. No error or log line of
-// Replicator has a link or its signature.
+// The query has only what the storage needs to check the signature and what the
+// signature covers. In a request that the storage provider's own scheme presigns,
+// that includes the fields that the scheme requires, also X-Amz-Security-Token when
+// Replicator signs with temporary credentials. Such a field is allowed only as part
+// of a complete presigned request, never alone or beside another signature. The URL
+// never has a bearer token, session or API key, neither the caller's nor
+// Replicator's, never a secret key, and never a parameter forwarded from the
+// caller. If the credentials that signed a link end before it, expires_at is when
+// they end. A client sends no Authorization header or cookie with a link.
+//
+// Inline
+// ------
+// An upload is untrusted, and must never run as active content, such as HTML, SVG or
+// a script, on an origin of the Fort. So a link is "attachment" unless the client
+// asks for "inline", and "inline" is only for media that can't run anything:
+//   - content_type is exactly image/jpeg, image/png or video/mp4. Replicator chose
+//     it after checking the bytes. The Content-Type of the upload, the filename and
+//     the kind never decide this.
+//   - The storage guarantees every header for inline under "Answer of the storage".
+//     On a storage that can't, every link is an attachment.
+// Any other request for "inline" is refused with 400 before anything is signed, and
+// never turned into an attachment. Access is checked first: an artifact that the
+// caller may not read is still the 404. A 3D preview needs no inline: it fetches the
+// bytes of an attachment link and draws them itself.
+//
+// Answer of the storage
+// ---------------------
+// These are headers of the storage, on the answer to a link. They are apart from
+// those of Replicator's own API above, and Replicator issues no link that the
+// storage would answer without them:
+//   Content-Type            content_type of the DownloadLinkResponse
+//   Content-Disposition     the signed disposition, with the filename escaped
+//   Cache-Control           private, no-store
+//   X-Content-Type-Options  nosniff. Required for inline; for an attachment, sent
+//                           when the storage can
 //
 // Upload
 // ------
-// The body of POST /v1/artifacts is multipart/form-data. The text parts come
-// first: `kind`, required, the full name of an ArtifactKind, and `printer_id`,
-// optional. The last part is `file`, with a filename. Replicator computes the
-// size and digest itself. A missing or unknown kind, a filename that breaks the
-// rule of Artifact.filename, an empty file and any other part are refused with
-// 400. An upload never starts a print.
+// Creating an artifact needs its own permission, which reading doesn't give: without
+// it the answer is 403, before the body is looked at. Naming a printer also needs
+// the permission to store files for that printer. A printer that doesn't exist and
+// one that the caller may not store files for give the same 404. Both are checked
+// before anything is stored.
+//
+// The body of POST /v1/artifacts is multipart/form-data, with these parts only:
+//   kind        exactly one: the full name of an ArtifactKind
+//   printer_id  at most one, not empty
+//   file        exactly one, the last part, with a filename
+// The text parts come before the file, in any order. A part that is there twice is
+// refused with 400, also when the values are the same or only one of them is valid:
+// no value wins over another. So are a missing or unknown kind, an empty printer_id,
+// a filename that breaks the rule of Artifact.filename, an empty file and any other
+// part. Replicator computes the size and digest itself, and chooses content_type
+// itself. A refused upload stores nothing, and an upload never starts a print.
 //
 // Unknown values
 // --------------
@@ -86,7 +132,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/replicator/v1;re
 //
 // Cases: contract-tests/replicator_artifact_v1.json.
 
-// ArtifactKind is what a stored file is.
+// ArtifactKind is what a stored file is. For an upload it is what the uploader says,
+// so it never decides how safe the bytes are.
 enum ArtifactKind {
   // Never sent. Refused in an upload.
   ARTIFACT_KIND_UNSPECIFIED = 0;
@@ -112,7 +159,9 @@ message Artifact {
   // Plain base name, for people: 1 to 255 bytes, no "/", "\" or control character,
   // and not "." or "..". Never a path or URL, and never the place in the storage.
   string filename = 4;
-  // Media type that the storage answers with.
+  // Media type that the storage answers with. Chosen by Replicator after checking
+  // the bytes, never copied from the upload or taken from the filename or kind.
+  // application/octet-stream when the bytes don't confirm another type.
   string content_type = 5;
   // At least 1. A JSON string in ProtoJSON, as every int64.
   int64 size_bytes = 6;
@@ -174,7 +223,8 @@ message CreateDownloadLinkRequest {
   // refused with 400.
   string artifact_id = 1;
   // "inline", to show the file in place, or "attachment", to save it. Absent means
-  // "attachment". Any other value, also an empty one, is refused with 400.
+  // "attachment". Any other value, also an empty one, is refused with 400, and so is
+  // "inline" for an artifact or storage that doesn't allow it: see "Inline".
   optional string disposition = 2;
 }
 
@@ -183,7 +233,7 @@ message CreateDownloadLinkRequest {
 // client can check the bytes against them.
 message DownloadLinkResponse {
   // Absolute http or https URL of the storage, for GET. Without user information
-  // or fragment. Opaque: a client uses it as it is. Secret until expires_at.
+  // or fragment. Opaque: a client uses it as it is. All of it is secret.
   string url = 1;
   // When the link stops working. Always sent.
   google.protobuf.Timestamp expires_at = 2;

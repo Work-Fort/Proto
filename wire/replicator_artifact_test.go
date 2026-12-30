@@ -61,12 +61,27 @@ type artifactVectors struct {
 		Parts  []artifactPart `json:"parts"`
 		Status int            `json:"status"`
 	} `json:"uploads"`
+	UploadAccess struct {
+		Printers []string `json:"printers"`
+		Cases    []struct {
+			ID          string   `json:"id"`
+			MayCreate   bool     `json:"may_create"`
+			MayStoreFor []string `json:"may_store_for"`
+			PrinterID   *string  `json:"printer_id"`
+			Status      int      `json:"status"`
+		} `json:"cases"`
+	} `json:"upload_access"`
 	LinkRequests []struct {
-		ID             string          `json:"id"`
-		PathArtifactID string          `json:"path_artifact_id"`
-		Body           json.RawMessage `json:"body"`
-		Disposition    *string         `json:"disposition"`
-		Status         int             `json:"status"`
+		ID             string `json:"id"`
+		PathArtifactID string `json:"path_artifact_id"`
+		// Stored also has the kind and filename, which decide nothing.
+		Stored struct {
+			ContentType string `json:"content_type"`
+		} `json:"stored"`
+		StorageSafeInline bool            `json:"storage_safe_inline"`
+		Body              json.RawMessage `json:"body"`
+		Disposition       *string         `json:"disposition"`
+		Status            int             `json:"status"`
 	} `json:"link_requests"`
 	Links        []artifactBody `json:"links"`
 	InvalidLinks []artifactBody `json:"invalid_links"`
@@ -82,6 +97,13 @@ type artifactVectors struct {
 			OK      bool           `json:"ok"`
 		} `json:"uses"`
 	} `json:"link_use"`
+	StorageResponses []struct {
+		ID          string            `json:"id"`
+		Disposition string            `json:"disposition"`
+		ContentType string            `json:"content_type"`
+		Headers     map[string]string `json:"headers"`
+		OK          bool              `json:"ok"`
+	} `json:"storage_responses"`
 	Access struct {
 		Artifacts []struct {
 			ArtifactID string    `json:"artifact_id"`
@@ -117,6 +139,7 @@ func loadArtifactVectors(t *testing.T) artifactVectors {
 	for name, n := range map[string]int{
 		"artifacts": len(v.Artifacts), "invalid_artifacts": len(v.InvalidArtifacts), "unknown_kinds": len(v.UnknownKinds),
 		"lists": len(v.Lists), "page_sizes": len(v.PageSizes), "page_tokens": len(v.PageTokens), "uploads": len(v.Uploads),
+		"upload_access.cases": len(v.UploadAccess.Cases), "storage_responses": len(v.StorageResponses),
 		"link_requests": len(v.LinkRequests), "links": len(v.Links), "invalid_links": len(v.InvalidLinks),
 		"link_use.uses": len(v.LinkUse.Uses), "access.artifacts": len(v.Access.Artifacts), "access.lists": len(v.Access.Lists),
 		"access.calls": len(v.Access.Calls), "kinds": len(v.Kinds), "fields": len(v.Fields),
@@ -178,9 +201,46 @@ func artifactProblem(a *replicatorv1.Artifact) string {
 	return storedObjectProblem(a)
 }
 
-// credentialParams are query parameters that carry a credential of a caller or
-// service. A link has only a signature.
-var credentialParams = []string{"access_token", "id_token", "token", "authorization", "session", "api_key"}
+// inlineTypes are the only media types that a link may show in place.
+var inlineTypes = []string{"image/jpeg", "image/png", "video/mp4"}
+
+// linkSchemes are the query parameters of the signing schemes in the vectors: the
+// storage's own, and a request presigned by an S3 provider. Every other parameter is
+// refused, so a credential can't come along under any name.
+var linkSchemes = []struct{ required, optional []string }{
+	{required: []string{"signature"}, optional: []string{"expires"}},
+	{
+		required: []string{
+			"X-Amz-Algorithm", "X-Amz-Credential", "X-Amz-Date", "X-Amz-Expires", "X-Amz-SignedHeaders", "X-Amz-Signature",
+		},
+		optional: []string{
+			"X-Amz-Security-Token", "versionId",
+			"response-content-type", "response-content-disposition", "response-cache-control",
+		},
+	},
+}
+
+// signedQuery reports whether a query is complete in one scheme and has nothing else.
+func signedQuery(rawQuery string) bool {
+	query, err := url.ParseQuery(rawQuery)
+	if err != nil {
+		return false
+	}
+	for _, s := range linkSchemes {
+		ok := true
+		for _, name := range s.required {
+			ok = ok && query.Has(name)
+		}
+		for name, values := range query {
+			known := slices.Contains(s.required, name) || slices.Contains(s.optional, name)
+			ok = ok && known && len(values) == 1 && values[0] != ""
+		}
+		if ok {
+			return true
+		}
+	}
+	return false
+}
 
 func downloadLinkProblem(l *replicatorv1.DownloadLinkResponse) string {
 	u, err := url.Parse(l.GetUrl())
@@ -189,13 +249,10 @@ func downloadLinkProblem(l *replicatorv1.DownloadLinkResponse) string {
 		return "url isn't absolute"
 	case u.User != nil, strings.Contains(l.GetUrl(), "#"):
 		return "url with user information or fragment"
+	case !signedQuery(u.RawQuery):
+		return "url isn't exactly one signed request"
 	case l.GetExpiresAt() == nil:
 		return "no expires_at"
-	}
-	for name := range u.Query() {
-		if slices.Contains(credentialParams, strings.ToLower(name)) {
-			return "credential in url"
-		}
 	}
 	return storedObjectProblem(l)
 }
@@ -242,28 +299,45 @@ func TestReplicatorArtifacts(t *testing.T) {
 }
 
 func uploadStatus(parts []artifactPart) int {
-	kind := replicatorv1.ArtifactKind_ARTIFACT_KIND_UNSPECIFIED
+	seen := map[string]bool{}
 	for i, p := range parts {
 		last := i == len(parts)-1
 		switch {
-		case p.Name == "kind" && !last:
-			kind = replicatorv1.ArtifactKind(replicatorv1.ArtifactKind_value[p.Value])
+		case seen[p.Name]:
+			return 400
+		// Neither an unknown kind nor UNSPECIFIED is above 0.
+		case p.Name == "kind" && !last && replicatorv1.ArtifactKind_value[p.Value] > 0:
 		case p.Name == "printer_id" && !last && p.Value != "":
 		case p.Name == "file" && last && p.Size > 0 && plainBaseName(p.Filename):
 		default:
 			return 400
 		}
+		seen[p.Name] = true
 	}
-	if kind == replicatorv1.ArtifactKind_ARTIFACT_KIND_UNSPECIFIED {
+	if !seen["kind"] || !seen["file"] {
 		return 400
 	}
 	return 201
 }
 
 func TestReplicatorArtifactUploads(t *testing.T) {
-	for _, c := range loadArtifactVectors(t).Uploads {
+	v := loadArtifactVectors(t)
+	for _, c := range v.Uploads {
 		if got := uploadStatus(c.Parts); got != c.Status {
 			t.Errorf("%s: %d, want %d", c.ID, got, c.Status)
+		}
+	}
+	for _, c := range v.UploadAccess.Cases {
+		got := 201
+		switch {
+		case !c.MayCreate:
+			got = 403
+		case c.PrinterID != nil &&
+			!(slices.Contains(v.UploadAccess.Printers, *c.PrinterID) && slices.Contains(c.MayStoreFor, *c.PrinterID)):
+			got = 404
+		}
+		if got != c.Status {
+			t.Errorf("access, %s: %d, want %d", c.ID, got, c.Status)
 		}
 	}
 }
@@ -277,7 +351,9 @@ func TestReplicatorDownloadLinks(t *testing.T) {
 			if req.Disposition != nil {
 				disposition = req.GetDisposition()
 			}
-			if id := req.GetArtifactId(); id != "" && id != c.PathArtifactID || disposition != "inline" && disposition != "attachment" {
+			inlineOK := c.StorageSafeInline && slices.Contains(inlineTypes, c.Stored.ContentType)
+			if id := req.GetArtifactId(); id != "" && id != c.PathArtifactID ||
+				disposition != "attachment" && !(disposition == "inline" && inlineOK) {
 				status = 400
 			}
 			if status != c.Status || (c.Disposition != nil) != (status == 200) || c.Disposition != nil && *c.Disposition != disposition {
@@ -308,6 +384,21 @@ func TestReplicatorDownloadLinks(t *testing.T) {
 	signed := v.LinkUse.Signed
 	for _, c := range v.LinkUse.Uses {
 		if got := c.Request == signed.signedDownload && c.At.Before(signed.ExpiresAt); got != c.OK {
+			t.Errorf("%s: %v, want %v", c.ID, got, c.OK)
+		}
+	}
+}
+
+// The headers of the storage's answer to a link, not of Replicator's API.
+func TestReplicatorStorageResponses(t *testing.T) {
+	for _, c := range loadArtifactVectors(t).StorageResponses {
+		disposition, _, _ := strings.Cut(c.Headers["content-disposition"], ";")
+		got := c.Headers["content-type"] == c.ContentType && disposition == c.Disposition &&
+			c.Headers["cache-control"] == "private, no-store"
+		if c.Disposition == "inline" {
+			got = got && slices.Contains(inlineTypes, c.ContentType) && c.Headers["x-content-type-options"] == "nosniff"
+		}
+		if got != c.OK {
 			t.Errorf("%s: %v, want %v", c.ID, got, c.OK)
 		}
 	}

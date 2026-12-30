@@ -886,9 +886,21 @@ Models, G-code, saved timelapses and stored snapshots. These routes aren't in th
 - **Access is checked for every link.** A new link is a new request, refused when the caller has
   lost the permission. A link that was already issued works until it expires, any number of
   times, for whoever has it: never log it or put it in a message.
-- **A link is good for one download only.** Its signature covers the object's immutable version
-  and digest, the method (`GET`), the disposition and the expiry. The URL never has a bearer
-  token, session or API key.
+- **A link is for one immutable object/version, reusable until expiry.** Its signature covers the
+  method (`GET`), the disposition, the expiry and an immutable identifier of the object, a
+  content-addressed key or a version, which binds the digest.
+- **The entire URL is a secret.** It has the signed query fields that the storage provider
+  requires, also `X-Amz-Security-Token`, but only as part of a complete provider-presigned
+  request. It never has a bearer token, session, API key or secret key of its own, or a parameter
+  forwarded from the caller.
+- **`attachment` is the default, and `inline` is only for verified, inert media.** Replicator
+  chooses the media type after checking the bytes, and never trusts the client's MIME type, the
+  filename or the kind. Only `image/jpeg`, `image/png` and `video/mp4` can be inline; any other
+  request for it is a `400` before anything is signed. A 3D preview fetches the bytes of an
+  attachment link.
+- **An upload needs its own permission** (`403`), and one for the printer that it names (the same
+  `404` as an unknown printer). It has exactly one `kind`, at most one `printer_id`, not empty,
+  and one `file` as the last part. A part that is there twice is a `400`.
 - **What the caller may not read doesn't show.** The list is filtered before it is cut into
   pages, and such an artifact is the same `404` as an unknown one.
 - **Live camera frames aren't here.** They have a separate route and permission, and are never
@@ -904,6 +916,17 @@ Models, G-code, saved timelapses and stored snapshots. These routes aren't in th
 | DELETE | `/v1/artifacts/{artifact_id}` | `DeleteArtifactRequest` (path) → 204, no body |
 | POST | `/v1/artifacts/{artifact_id}/download-link` | `CreateDownloadLinkRequest` → `DownloadLinkResponse` |
 | GET | `/v1/storage/usage` | `GetStorageUsageRequest` (query) → `StorageUsage` |
+
+Replicator's own answers have `Cache-Control: private, no-store`. The storage's answer to a link is
+apart from them and must have these headers. A storage that can't guarantee all of them for
+`inline` gets attachment links only:
+
+| Header of the storage | `attachment` | `inline` |
+| --- | --- | --- |
+| `Content-Type` | `content_type` of the link | the same, one of the three types above |
+| `Content-Disposition` | `attachment`, with the filename escaped | `inline`, with the filename escaped |
+| `Cache-Control` | `private, no-store` | `private, no-store` |
+| `X-Content-Type-Options` | `nosniff` when the storage can | `nosniff`, required |
 
 ## Endpoints per service
 
