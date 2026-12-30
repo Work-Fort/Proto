@@ -17,7 +17,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1
 // field as a reader before any caller sends it.
 //
 // Reading a job for somebody else has routes of its own: see
-// delegated_job_read.proto.
+// delegated_job_read.proto. What was recorded about each execution of a job is in
+// job_execution_attempts.proto.
 //
 // Project of a job
 // ----------------
