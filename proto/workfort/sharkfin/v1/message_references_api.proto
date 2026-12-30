@@ -1,0 +1,125 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+import "workfort/sharkfin/v1/message_api.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// Forward references of a message (backlinks): the later messages that link to it
+// with #channel#N, in every channel and DM that the caller can read.
+//
+// REST (Sharkfin), snake_case ProtoJSON, Cache-Control: private, no-store:
+//   GET /api/v1/channels/{channel}/messages/{seq}/references
+//       path and query ListMessageReferencesRequest
+//       -> ListMessageReferencesResponse
+//
+// Needs the `history` permission. Listing marks nothing as read and moves no read
+// cursor. Errors are plain text, checked in this order:
+//   401, 403  not signed in, or no `history` permission at all
+//   400       a path or query that breaks the rules of ListMessageReferencesRequest,
+//             whatever the target is
+//   404       the target is missing, removed (deleted or redacted), or in a channel
+//             that the caller can't read. The answer is the same for all of these.
+//             It applies to every page: a target that is removed or can no longer be
+//             read between two pages is 404 on the next one.
+//   400       a cursor that isn't one of this caller, target and order, or that
+//             was changed
+//
+// What a reference is
+// -------------------
+// #channel#N or #channel/N in the body of a message, where channel is what leads to
+// a channel in the path too (a name, an alias or a UUID) and N is the whole number: a
+// decimal int64 from 1, without a sign or leading zeros. #general#12 is no reference
+// to message 1 or 120. N is the seq in that channel, never a global message ID. Text
+// in inline code and in fenced code blocks is ignored.
+//
+// Sharkfin resolves a reference when the message is posted, or when an edit adds it,
+// to a message that exists then, and stores the UUID of the channel and the seq. That
+// identity stays:
+//   - A rename of the channel changes nothing, and a channel that takes the old name
+//     later doesn't get the old references.
+//   - An edit of the rest of the body changes nothing. Only references that the edit
+//     adds are resolved, and those that it removes are gone. One that was in the
+//     body before and didn't resolve isn't tried again.
+//   - A restore, of a message or of a backup, brings back the stored identity and
+//     doesn't resolve the text again.
+// For messages from before references were stored, Sharkfin resolves only those whose
+// channel is beyond doubt: a name or alias that has only ever led to one channel, or a
+// UUID. It leaves out the others.
+//
+// Which messages are listed
+// -------------------------
+// Only messages after the target: (source.created_at, source.id) is greater than
+// (target.created_at, target.id). created_at is the time as stored, in full
+// precision, and id is the global message ID as a number, which decides between equal
+// times. So a message never references itself, and an older one that is edited to
+// link to the target isn't listed. Each message is there once, however often and in
+// whichever form it links to the target.
+//
+// Deleted and redacted messages are left out, and so are those that the caller
+// can't read. Every page applies the history visibility of that moment, and makes each
+// message what this caller gets from GET /api/v1/channels/{channel}/messages/{seq},
+// before it limits or looks for a next page. Nothing shows that something was left
+// out: no row, count, cursor or short page. There are no totals.
+//
+// Order and paging
+// ----------------
+// Messages are sorted by (created_at, id). "asc", the default, has the oldest first;
+// "desc" is its exact reverse. The order applies to the whole list before the limit.
+//
+// The next page is read afresh and goes on strictly after the (created_at, id) of the
+// last message of the page before, also when that message was removed or can no
+// longer be read since. sent_at is rounded to seconds and is no substitute. A message
+// posted between two pages comes last in "asc"; in "desc" only a new first page has it.
+//
+// Cases: contract-tests/sharkfin_message_references.json.
+
+// ListMessageReferencesRequest holds the path and query parameters, named as the
+// fields. A parameter that is unknown or given twice is refused, and so are channel
+// and seq in the query.
+message ListMessageReferencesRequest {
+  // Path: name, alias or UUID of the target's channel.
+  string channel = 1;
+  // Path: the target's number in that channel, not its global ID. Written as N above;
+  // anything else is refused.
+  int64 seq = 2;
+  // Default (absent or 0) 50, at most 200. A negative or larger number is refused,
+  // not adjusted.
+  int32 limit = 3;
+  // "asc" (default, also when empty): oldest first. "desc": newest first, in the
+  // whole list and not just within a page. Any other value is refused, also in
+  // another case. Send it with every page.
+  string order = 4;
+  // next_cursor of the page before. Empty: the first page. Opaque and authenticated
+  // (such as with an HMAC; encoding alone isn't enough), so that a changed one is
+  // refused. Bound to the caller, the order and the target's channel UUID and seq:
+  // it still works when the path names the same channel in another way. The limit
+  // may differ between pages.
+  string cursor = 5;
+}
+
+// ListMessageReferencesResponse is its answer. Without references it has only the
+// target.
+message ListMessageReferencesResponse {
+  string target_channel_uuid = 1;
+  // The channel's name now, also when the path has an alias or a UUID.
+  string target_channel = 2;
+  int64 target_seq = 3;
+  // In the requested order; oldest first by default.
+  repeated MessageReference references = 4;
+  // Holds the place of the last message in references. Absent on the last page, which
+  // is when no other message that the caller can read follows.
+  string next_cursor = 5;
+}
+
+// MessageReference is one later message that links to the target.
+message MessageReference {
+  // The whole message as over REST: channel, channel_type and seq are always set.
+  ChannelMessage message = 1;
+  // Channel of the message, not of the target. Never changes, unlike
+  // message.channel.
+  string channel_uuid = 2;
+  // Label people see. Empty: none, show message.channel.
+  string channel_display_name = 3;
+}
