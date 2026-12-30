@@ -1,0 +1,101 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+import "workfort/sharkfin/v1/message_api.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// The caller's decisions inbox: the open question and checklist cards that wait
+// for them, in every channel and DM they can read.
+//
+// REST (Sharkfin), snake_case ProtoJSON, Cache-Control: private, no-store:
+//   GET /api/v1/me/decisions  query ListMyDecisionsRequest
+//                             -> ListMyDecisionsResponse
+//
+// The list is always that of the signed-in caller. No parameter names another
+// user, and an unknown parameter is refused. Errors are plain text: 400 for a
+// request that breaks the rules of ListMyDecisionsRequest, 401 when not signed
+// in. Listing marks nothing as read, and whether a message was read changes
+// nothing here.
+//
+// Which cards are open
+// --------------------
+// Only cards posted with AskQuestionRequest count: questions and checklists.
+// Agent cards (SendMessageRequest.a2ui) never do, also when their `for` names
+// the caller.
+//
+// A card is open until it has a response. Any response closes it, for everyone it
+// was for: an answer, a silent resolution (ResolveQuestionRequest.silent) or a
+// withdrawal. A checklist is open only while an item is unticked too. A note on a
+// checklist is no response.
+//
+// Whom a card is for
+// ------------------
+// Sharkfin binds each name in AskQuestionRequest.for to a stable identity when
+// the card is posted, and answering checks the same binding. A rename keeps the
+// card with the person, and whoever takes the old name later doesn't get it.
+// Cards from before the binding existed are bound once, by the same rules.
+//
+// A name that can't be bound to exactly one identity stays unresolved and is
+// nobody. A card with names is never untargeted, not even when all of them are
+// unresolved: nobody has it in either scope.
+//
+// Only people can answer an untargeted card. For an agent or a service the scope
+// "untargeted" is therefore always empty; cards that name them are in "for_me".
+//
+// Access, counting and paging
+// ---------------------------
+// Sharkfin applies the policy and, for DMs and private channels, the required
+// membership as they are now, before it counts, sorts, limits or pages. Archived
+// channels are left out. Nothing shows that something was left out: no row, count,
+// cursor or short page.
+//
+// The oldest card comes first, by (sent_at, id): the time as stored, then the
+// message ID as a number. One response is one snapshot, so its cards and
+// open_count agree. The next page is read afresh: a card that was closed or can no
+// longer be read is gone from it, and no card that stayed open is skipped or
+// repeated.
+//
+// `decisions.changed` (DecisionsChangedEvent, socket.proto) says when to read the
+// list again.
+//
+// Cases: contract-tests/sharkfin_decisions.json.
+
+// ListMyDecisionsRequest holds the query parameters of GET /api/v1/me/decisions,
+// named as the fields.
+message ListMyDecisionsRequest {
+  // Default (absent or 0) 50, at most 200. A negative or larger number is refused,
+  // not adjusted.
+  int32 limit = 1;
+  // next_cursor of the page before. Opaque, and bound to the caller and the scope:
+  // one of another caller or scope is refused, as is one that Sharkfin can't read.
+  // The limit may differ between pages. Empty: the first page.
+  string cursor = 2;
+  // "for_me" (default): cards that name the caller, in every channel and DM they
+  // can read, joined or not. "untargeted": cards that name nobody, in the channels
+  // that the caller joined and can read, without DMs. Any other value is refused.
+  string scope = 3;
+}
+
+// ListMyDecisionsResponse is its answer.
+message ListMyDecisionsResponse {
+  // Oldest first.
+  repeated DecisionItem decisions = 1;
+  // Number of open cards with the scope "for_me", each message once. The same for
+  // every scope, limit and page: untargeted cards never count.
+  int32 open_count = 2;
+  // Empty on the last page.
+  string next_cursor = 3;
+}
+
+// DecisionItem is one open card.
+message DecisionItem {
+  // The whole message, enough to show and answer the card: channel, channel_type
+  // and seq are always set, metadata has the QuestionPrompt as `a2ui_prompt`, and
+  // attachments and checklist_state are filled in.
+  ChannelMessage message = 1;
+  string channel_uuid = 2;
+  // Label people see. Empty: none, show message.channel.
+  string channel_display_name = 3;
+}

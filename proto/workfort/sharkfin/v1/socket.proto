@@ -93,6 +93,7 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 //   a2ui.responded          QuestionClosed
 //   a2ui.withdrawn          QuestionClosed
 //   a2ui.checklist_updated  ChecklistUpdated
+//   decisions.changed       DecisionsChangedEvent
 //   card.updated            CardUpdated
 //   custom_media.updated    CustomMediaUpdated
 //   handle.changed          HandleHolderChange (the webhook has HandleChanged)
@@ -529,6 +530,27 @@ message ChecklistUpdated {
   bool completed = 11;
   repeated ChecklistItemState checklist_state = 12;
 }
+
+// DecisionsChangedEvent is the `decisions.changed` event: the answer of GET
+// /api/v1/me/decisions (decisions_api.proto) may have changed for the user, in
+// either scope. It has no fields and never gets any: no text, channel, sender,
+// message ID or count, so it tells nothing to someone who has just lost access.
+// `d` is {} or absent.
+//
+// Sharkfin sends it to every session of each affected user, member of the channel
+// or not, after the change is committed:
+//   - a question or checklist card was posted;
+//   - a card was closed: answered, resolved (also silently) or withdrawn, for
+//     everyone it was for, or the last item of a checklist was ticked;
+//   - a channel was archived or unarchived;
+//   - the user's access changed: policy, role, team or membership, gained or lost.
+// It can be sent without a visible change, and one event can stand for several
+// changes.
+//
+// The client then reads the list again from the first page and replaces what it
+// shows, so cards that the user may no longer see disappear. Events aren't
+// replayed: it does the same after every connect and reconnect.
+message DecisionsChangedEvent {}
 
 // PresenceMessageNotice is the `message.new` event of /presence: a new message
 // for the user, without its text.
