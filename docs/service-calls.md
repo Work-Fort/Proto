@@ -409,6 +409,7 @@ exists here and at least one side still uses a hand-written struct.
 | Scope → Sharkfin, Factory, Nexus, Flow, Combine, Starport | storage usage (`GET /v1/storage/usage`), as the viewer; see [Storage usage](#storage-usage) | `GetStorageUsageRequest` (query), `StorageUsage` (`common/v1/storage_usage.proto`) | Defined; new here |
 | Clients → Sharkfin | attachment storage: use per channel and kind, preview and run a prune (`/api/v1/storage/attachments...`), retention policy (`/api/v1/admin/storage/retention`); see [Attachment storage in Sharkfin](#attachment-storage-in-sharkfin) | `sharkfin/v1/storage_prune_api.proto`, `sharkfin/v1/attachment_removal.proto` | Defined; new here |
 | Clients → Sharkfin | the open question and checklist cards that wait for the caller or that they sent (`GET /api/v1/me/decisions`), and the `decisions.changed` event of `/ws`; see [Decisions inbox in Sharkfin](#decisions-inbox-in-sharkfin) | `sharkfin/v1/decisions_api.proto`, `DecisionsChangedEvent` (`sharkfin/v1/socket.proto`) | Defined; new here |
+| Clients, Hive → Sharkfin | full-text search in the messages that the caller can read (`GET /api/v1/messages/search`); see [Message search in Sharkfin](#message-search-in-sharkfin) | `sharkfin/v1/message_search_api.proto` | Defined; new here |
 | Clients → Sharkfin | the caller's own order of sub-channels in the sidebar (`GET /api/v1/me/sidebar-order`, `PUT /api/v1/me/sidebar-order/{parent_channel_id}`); see [Sidebar order in Sharkfin](#sidebar-order-in-sharkfin) | `sharkfin/v1/sidebar_order_api.proto` | Defined; new here |
 | Clients, agents → Sharkfin | which agents a post in a channel wakes (`/api/v1/me/wake-channels...`, `/api/v1/channels/{channel}/wake-agents...`); see [Channel wakes in Sharkfin](#channel-wakes-in-sharkfin) | `sharkfin/v1/wake_channel_api.proto` | Defined; new here |
 | Any service → Pylon → Scope | ID prefixes and icon: `GET /ui/health`, then `GET /api/services` | `entity_prefixes` and `icon` of `ServiceManifest` (`common/v1/service.proto`) and `ServiceEntry` (`pylon/v1/service.proto`) | Defined; new here |
@@ -633,6 +634,36 @@ caller, or that the caller sent. The rules are in
   list again, and also does so after every connect and reconnect. When a card is posted or
   closed, the affected users are those it is for and its sender, each once and only if they
   can read the channel.
+
+### Message search in Sharkfin
+
+`GET /api/v1/messages/search` finds messages by the words in them. The rules are in
+[`message_search_api.proto`](../proto/workfort/sharkfin/v1/message_search_api.proto), with
+cases in [`sharkfin_message_search.json`](../contract-tests/sharkfin_message_search.json):
+
+- **Only what the caller can read now.** It needs the `history` permission (`403` without).
+  Policy and membership are applied on every page, before the limit and the look for a next
+  page. The answer is `Cache-Control: private, no-store`, has no total, and marks nothing as
+  read. `q` and `cursor` stay out of request logs.
+- **A hidden channel looks like none.** A `channel` that doesn't exist and one that the caller
+  can't read both give `200` with `"results": []` and no `next_cursor`, and so does an unknown
+  `from`.
+- **Plain words, no operators.** All tokens of `q` must be in the body, in any order, as whole
+  words. Case doesn't count, accents do. SQLite and Postgres cut text into tokens differently,
+  so their index may only preselect: the rules in the file decide.
+- **Only punctuation finds nothing.** `q=?!` is an empty `200`. A missing or blank `q`, and one
+  of more than 256 code points after NFC, is `400`.
+- **Only the body that this viewer gets is searched,** and `snippet` comes from the same text.
+  Metadata, names and text that was edited away or redacted never match. The snippet is plain
+  text of at most 240 code points: clients never render it as HTML.
+- **Newest first, by the stored `(created_at, id)`,** not by `sent_at`, which has whole seconds
+  only. `after` and `before` leave out their own instant, are written in UTC with `Z`, and are
+  `400` when `after` isn't the earlier one.
+- **The cursor is authenticated,** for example with an HMAC, and bound to the caller and the
+  filters. A changed cursor, or one of another caller or search, is `400`. The limit (25 by
+  default, at most 100) may change between pages.
+- **An empty list is left out** by the wire helpers. Sharkfin writes `"results": []`, and
+  readers take a missing `results` as empty.
 
 ### Sidebar order in Sharkfin
 
@@ -1304,7 +1335,7 @@ services' calls and the calls of web UIs and CLIs are listed together. Flow's
 `/v1/settings/nexus-origins` and its mobile push routes (`/v1/push/sender-info`, `/v1/me/push-registrations...`, `/v1/me/notifications`),
 Sharkfin's `/api/v1/custom-media`, `/api/v1/admin/custom-media`, `/api/v1/admin/external-identities/deactivate` and `.../reactions/custom/{custom_emoji_id}` routes and its `/api/v1/attachments/{id}/check-access` route,
 the `/v1/storage/usage` route of Flow, Nexus, Combine and Sharkfin,
-Sharkfin's `/api/v1/storage/attachments...` and `/api/v1/admin/storage/retention` routes,
+Sharkfin's `/api/v1/storage/attachments...` and `/api/v1/admin/storage/retention` routes, its `/api/v1/messages/search` route,
 its `/api/v1/me/wake-channels...` and `/api/v1/channels/{channel}/wake-agents...` routes and its `/api/v1/wake/check-target` route,
 Hive's `/v1/authz/invalidations/stream`, `/v1/documents/{id}/attachments`, `/v1/me/devices/grants`, `/v1/runtime-env...` and `/v1/settings/keepers` routes, Pylon's `/api/shared-ui/...` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`
 and `/v1/peer/remote-devices/...` and `/v1/delegated/jobs/{id}/...` routes, are newer: their types were added here first.
@@ -1321,9 +1352,9 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | Hive | 212 | 179 | 33 | 0 |
 | Nexus | 266 | 211 | 55 | 0 |
 | Combine | 139 | 126 | 13 | 0 |
-| Sharkfin | 130 | 104 | 26 | 0 |
+| Sharkfin | 131 | 105 | 26 | 0 |
 | Pylon | 61 | 47 | 14 | 0 |
-| **All** | 984 | 813 | 171 | 0 |
+| **All** | 985 | 814 | 171 | 0 |
 
 ### Flow
 
@@ -2352,6 +2383,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | PUT | `/api/v1/me/wake-channels/{channel}` | `WakeChannel` |
 | DELETE | `/api/v1/me/wake-channels/{channel}` | None: no JSON body |
 | GET | `/api/v1/media/config` | `MediaConfig` |
+| GET | `/api/v1/messages/search` | `SearchMessagesResponse` (query `SearchMessagesRequest`) |
 | POST | `/api/v1/messages/{id}/a2ui-checklist` | `ToggleChecklistItemRequest` → `ToggleChecklistItemResponse` |
 | POST | `/api/v1/messages/{id}/a2ui-resolve` | `ResolveQuestionRequest` |
 | POST | `/api/v1/messages/{id}/a2ui-respond` | `AnswerQuestionRequest` → `AnswerQuestionResponse` |
