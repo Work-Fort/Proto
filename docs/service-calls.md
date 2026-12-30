@@ -355,6 +355,7 @@ exists here and at least one side still uses a hand-written struct.
 | Scope → Sharkfin | `/api/v1/auth/session` | `CreateSessionResponse`, `GetSessionResponse` | Defined |
 | Scope → Armory | `GET /catalog.json` | `Catalog` (`armory/v1/catalog.proto`) | Defined; new here |
 | Clients → Armory | public read API (`/api/v1/apps`, `/api/v1/categories`), session (`/api/v1/me`), submissions (`/api/v1/submissions`), icon upload (`/api/v1/icons`), administration (`/api/v1/admin/...`), `/health` | `armory/v1/api.proto` | Defined; new here |
+| Agent's browser client ↔ Scope | control of one browser tab over a leased remote-device stream of kind `browser`: binary Protobuf frames with a 4-byte big-endian length; see [Browser control](#browser-control) | `BrowserBridgeHello`, `BrowserBridgeRequest`, `BrowserBridgeResponse` (`scope/v1/browser_bridge.proto`) | Defined; new here |
 | Flow → Scope's verifier, and back | one attempt to verify a microfrontend: the request goes into an offline job without credentials, the report comes out as a file | `MicrofrontendVerificationRequest`, `MicrofrontendVerificationReport` (`scope/v1/microfrontend_verification.proto`) | Defined; new here |
 | Flow → Armory | `POST /api/v1/verifications`: the report for one submission revision | `IngestVerificationRequest`, `IngestVerificationResponse` (`armory/v1/verification.proto`) | Defined; new here |
 | Clients → Factory | container registry control API: namespaces, image repositories, images, pins, tag policy, retention policy with preview and apply, repository storage, garbage collection (`/api/v1/...`); `/v2/` is standard OCI and needs no type here | `factory/v1/registry.proto`, `factory/v1/retention.proto` | Defined; new here |
@@ -609,6 +610,33 @@ cases in [`scope_microfrontend_verification.json`](../contract-tests/scope_micro
 - **Evidence.** The report names objects in private storage, never content or a URL.
   The service that has the report issues short-lived signed links after an access check.
 - **No authority.** A pass doesn't approve a submission or change what Scope trusts.
+
+### Browser control
+
+A user lends one browser tab to an agent. The rules are in
+[`browser_bridge.proto`](../proto/workfort/scope/v1/browser_bridge.proto), with cases in
+[`scope_browser_bridge_v1.json`](../contract-tests/scope_browser_bridge_v1.json):
+
+- **Frames.** A 4-byte big-endian length and then binary Protobuf, whatever the chunks of
+  the tunnel are. The length is checked before anything is allocated: at most 16 KiB for
+  the hello, 256 KiB for a request and 1 MiB for a response. The hello can only lower that.
+- **One stream, one session.** The hello has the `session_generation`. Any other one is
+  refused, and nothing is replayed after a reconnect.
+- **The user picks the tab,** in Scope. No message names a tab, a debugger command or a
+  path. When the tab closes, the session ends, the grant stays, and Scope takes no other
+  tab instead.
+- **One terminal response per request.** A cancel has its own answer, which says whether
+  the request was still waiting, was interrupted or had already completed.
+- **Effects not known.** After an interrupted action or a lost answer, nobody sends the
+  action again automatically.
+- **Bounded queue.** Actions run one at a time, and Scope chooses how many may wait. One
+  more gets `QUEUE_FULL` and never touches the page. The accepted ones stay, and `cancel`
+  and Stop still work.
+- **Iframes have their own origin.** The user's approval of a page doesn't cover them. A
+  file goes only into a document whose own origin the file is approved for, checked right
+  before attaching. Screenshots leave out iframes that aren't approved, or are refused.
+- **Orders.** Placing orders unattended is a separate authorization. Guidance to stop at
+  the cart doesn't block a payment.
 
 ### Mobile push from Flow
 
