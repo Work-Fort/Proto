@@ -1,0 +1,228 @@
+syntax = "proto3";
+
+package workfort.nexus.v1;
+
+import "workfort/nexus/v1/job_isolation.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1";
+
+// What Nexus recorded about each execution of a job: where it ran, what it was
+// given, and how long each phase took.
+//
+//   GET /v1/jobs/{id}/execution-attempts   no request body
+//                                          -> ListJobExecutionAttemptsResponse
+//
+// Errors are a workfort.common.v1.Problem. Times are RFC 3339 text, as in
+// job_api.proto.
+//
+// Who may read it
+// ---------------
+// Exactly who may read the job with GET /v1/jobs/{id}, decided by the same
+// evaluator. Everyone else gets the same refusal as there. A service that reads
+// for somebody else doesn't use this route under its own rights instead of a
+// route of delegated_job_read.proto.
+//
+// When to read it
+// ---------------
+// The job.* webhooks carry no execution attempts. `job.finished` only tells the
+// receiver to read this again. Records can still change after it, for example
+// when Nexus reconciles after a crash, so a reader replaces what it has for an
+// attempt_id and never adds to it.
+//
+// An older Nexus doesn't have the route and answers 404 or 405. That, like an
+// empty list for a job that has run, means "not recorded", never "did not run".
+// VMs that don't belong to a job aren't part of this.
+//
+// Identity of an execution
+// ------------------------
+// attempt_id names one execution. Nexus assigns it before the execution starts and
+// never changes or reuses it.
+//
+//   - The daemon restarts and reattaches to an execution that is still there: the
+//     same attempt_id, also when it takes over in the middle of a step.
+//   - Nexus reconciles, replays its records or sends an event again: the same
+//     attempt_ids, and no new record.
+//   - Something is really executed again, for example after a requeue, or when an
+//     execution was lost and Nexus starts the job once more: a new attempt_id. The
+//     old record stays, with how it ended.
+//
+// `attempt` is not an identity: it is Job.attempt, and one Job.attempt can have
+// several executions.
+//
+// Head and member
+// ---------------
+// In a cluster, the head can place its job on a member, which runs it as a job of
+// its own. The head only coordinates. Its record has the role HEAD, no phases and
+// no allocation, and never counts as a worker. There is one for each placement,
+// and its member_job_id names the job on the member. What ran is the record of the
+// member's job, with the role WORKER and head_job_id.
+//
+// The answer for the head's job has both. The same WORKER record is also in the
+// answer for the member's job, with the same attempt_id, so a reader that has both
+// answers counts it once. If the head can't get the member's record, the HEAD
+// record stands alone: the execution is unknown, not absent.
+//
+// Phases are not all command runtime
+// ----------------------------------
+// Only COMMAND is time in which the job's own command ran. Fetching, installing,
+// setting up, collecting and restoring are phases of their own, also when they
+// belong to the same step. If Nexus can't separate them, the phase is UNSPECIFIED,
+// never COMMAND. So the sum of all phases, or the time from started_at to
+// finished_at of an attempt, is not command runtime.
+//
+// Time in which nothing of the attempt executed is in no phase: waiting in the
+// queue, idling, being paused, or the daemon being down. An execution that went on
+// while the daemon was down stays one phase, which is MEASURED only if Nexus knows
+// that it went on for all of that time.
+//
+// Known zero and unknown
+// ----------------------
+//   evidence       duration_ms             evidence_reason
+//   MEASURED       present, 0 included     optional
+//   APPROXIMATE    present                 required
+//   UNKNOWN        absent                  required
+//
+// A present 0 is a known zero. An absent duration_ms is unknown, and no reader
+// treats it as 0. When the end is missing, Nexus never writes 0 as measured.
+// A reader takes evidence that is UNSPECIFIED, or that it doesn't know, as
+// UNKNOWN and ignores the duration.
+//
+// When a step ended before its command was launched, for example because the job
+// was cancelled during the fetch, its COMMAND phase has neither started_at nor
+// finished_at, a duration_ms of 0, MEASURED, and the reason "not_launched". When
+// Nexus can't tell whether the command ran, the COMMAND phase is UNKNOWN. A step
+// that was never reached has no phases.
+
+// JobExecutionRole says whether a record is of something that ran.
+enum JobExecutionRole {
+  // Unknown. Never counts as a worker.
+  JOB_EXECUTION_ROLE_UNSPECIFIED = 0;
+  // Ran the job.
+  JOB_EXECUTION_ROLE_WORKER = 1;
+  // Placed the job on a member and only coordinated. Never counts as a worker.
+  JOB_EXECUTION_ROLE_HEAD = 2;
+}
+
+// JobExecutionState is how an execution ended, or that it hasn't.
+enum JobExecutionState {
+  // Unknown.
+  JOB_EXECUTION_STATE_UNSPECIFIED = 0;
+  // Not ended yet: the only value that isn't terminal.
+  JOB_EXECUTION_STATE_RUNNING = 1;
+  JOB_EXECUTION_STATE_DONE = 2;
+  JOB_EXECUTION_STATE_FAILED = 3;
+  JOB_EXECUTION_STATE_CANCELLED = 4;
+  // Nexus knows that it stopped without finishing, for example because the node
+  // restarted.
+  JOB_EXECUTION_STATE_INTERRUPTED = 5;
+  // Nexus lost track of it and can't tell how it ended, or whether it did.
+  JOB_EXECUTION_STATE_LOST = 6;
+}
+
+// JobExecutionPhaseKind is what was going on during a phase.
+enum JobExecutionPhaseKind {
+  // Unknown, or several kinds that can't be separated. Never counts as COMMAND.
+  JOB_EXECUTION_PHASE_KIND_UNSPECIFIED = 0;
+  // Getting the source, images or other inputs.
+  JOB_EXECUTION_PHASE_KIND_FETCH = 1;
+  // Installing what the job needs.
+  JOB_EXECUTION_PHASE_KIND_INSTALL = 2;
+  // Any other preparation, for example creating the sandbox.
+  JOB_EXECUTION_PHASE_KIND_SETUP = 3;
+  // The job's own command was running.
+  JOB_EXECUTION_PHASE_KIND_COMMAND = 4;
+  // Collecting or uploading the results.
+  JOB_EXECUTION_PHASE_KIND_COLLECT = 5;
+  // Bringing the node back to how it was before.
+  JOB_EXECUTION_PHASE_KIND_RESTORE = 6;
+}
+
+// JobExecutionEvidence is how good the recorded times are.
+enum JobExecutionEvidence {
+  // Read as UNKNOWN.
+  JOB_EXECUTION_EVIDENCE_UNSPECIFIED = 0;
+  // Nexus observed both the start and the end, or that there was nothing to time.
+  JOB_EXECUTION_EVIDENCE_MEASURED = 1;
+  // Derived from something else, for example the last heartbeat.
+  JOB_EXECUTION_EVIDENCE_APPROXIMATE = 2;
+  // Not known, or not yet because it is still running.
+  JOB_EXECUTION_EVIDENCE_UNKNOWN = 3;
+}
+
+// ListJobExecutionAttemptsResponse is the answer of
+// GET /v1/jobs/{id}/execution-attempts: all records of the job, never a page.
+message ListJobExecutionAttemptsResponse {
+  // {id} of the path.
+  string job_id = 1;
+  // Oldest first. Every attempt_id occurs once. The executions of the job in
+  // `retry_of` are in the answer for that job.
+  repeated JobExecutionAttempt attempts = 2;
+}
+
+// JobExecutionAttempt is one execution of a job.
+message JobExecutionAttempt {
+  // Opaque and immutable. See "Identity of an execution" above.
+  string attempt_id = 1;
+  // Job that this record belongs to. In the answer for a head's job, the WORKER
+  // records have the ID of the member's job.
+  string job_id = 2;
+  // Job.attempt of that job, at least 1.
+  int32 attempt = 3;
+  // Job.retry_of of that job: the job it retries, when it is a retry.
+  string retry_of = 4;
+  JobExecutionRole role = 5;
+  // Only for WORKER, when a head placed the job: the job on the head.
+  string head_job_id = 6;
+  // Only for HEAD: the job on the member. Empty when the member never took it, or
+  // when that isn't known.
+  string member_job_id = 7;
+  // Node of this record: where it ran, or for HEAD the head itself.
+  string node_id = 8;
+  // RUNNING until the execution has ended.
+  JobExecutionState terminal_state = 9;
+  // Empty: not known, or not started.
+  string started_at = 10;
+  // Empty: still running, or the end isn't known.
+  string finished_at = 11;
+  // How good started_at and finished_at are.
+  JobExecutionEvidence evidence = 12;
+  // Open lowercase reason, for example "still_running", "daemon_restart" or
+  // "node_lost". Required unless evidence is MEASURED.
+  string evidence_reason = 13;
+
+  // What the execution was admitted with, not what it used or asked for. Absent:
+  // not known, or for a HEAD none.
+  optional int32 allocated_memory_mib = 14;
+  // Can be a fraction, for example 0.5.
+  optional double allocated_vcpus = 15;
+  // "gpu", "npu" or "rdma". Present with empty `values`: none was allocated.
+  ObservedStringList allocated_device_classes = 16;
+
+  // In the order in which they started. Empty for HEAD.
+  repeated JobExecutionPhase phases = 17;
+}
+
+// JobExecutionPhase is one phase of an execution, of a step or of the whole job.
+message JobExecutionPhase {
+  // Opaque; unique in the attempt and kept like attempt_id.
+  string phase_id = 1;
+  JobExecutionPhaseKind phase = 2;
+  // Opaque; names the step in the attempt and is the same in all phases of the
+  // step. Two steps with the same name have different IDs. Empty, like step_name:
+  // the phase belongs to no single step.
+  string step_id = 3;
+  // As in JobStepFinished.step.
+  string step_name = 4;
+  // Empty: not known, or the command was never launched.
+  string started_at = 5;
+  // Empty: still running, the end isn't known, or the command was never launched.
+  string finished_at = 6;
+  // Milliseconds. See "Known zero and unknown" above: a present 0 is a known zero,
+  // and absent is unknown. Can differ from finished_at minus started_at when the
+  // clock was set. A JSON string in ProtoJSON ("0"); decoders accept a number too.
+  optional int64 duration_ms = 7;
+  JobExecutionEvidence evidence = 8;
+  // Open lowercase reason, as in JobExecutionAttempt.evidence_reason, or
+  // "not_launched". Required unless evidence is MEASURED.
+  string evidence_reason = 9;
+}

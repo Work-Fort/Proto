@@ -1,0 +1,1643 @@
+{
+  "version": 1,
+  "description": "Contract vectors for GET /v1/jobs/{id}/execution-attempts. See proto/workfort/nexus/v1/job_execution_attempts.proto. Every body is a workfort.nexus.v1.ListJobExecutionAttemptsResponse. In `answers`, `workers` is the number of executions that count, `command_ms` the sum of the known durations of their COMMAND phases, and `command_complete` whether that sum is all there is: false when any part is unknown, so that a 0 is then never a known zero. `rereads` are two answers one after the other; `new_attempt_ids` are the attempt_ids that only the second has. `invalid` are answers that Nexus never sends.",
+  "answers": [
+    {
+      "id": "phases-kept-apart",
+      "title": "Preparation, command and collecting are phases of their own",
+      "workers": 1,
+      "command_ms": 120000,
+      "command_complete": true,
+      "body": {
+        "job_id": "job-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-1",
+            "job_id": "job-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_DONE",
+            "started_at": "2026-12-30T10:00:00Z",
+            "finished_at": "2026-12-30T10:03:06Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED",
+            "allocated_memory_mib": 4096,
+            "allocated_vcpus": 2,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_FETCH",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:00:00Z",
+                "finished_at": "2026-12-30T10:00:30Z",
+                "duration_ms": "30000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              },
+              {
+                "phase_id": "p2",
+                "phase": "JOB_EXECUTION_PHASE_KIND_INSTALL",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:00:30Z",
+                "finished_at": "2026-12-30T10:00:45Z",
+                "duration_ms": "15000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              },
+              {
+                "phase_id": "p3",
+                "phase": "JOB_EXECUTION_PHASE_KIND_SETUP",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:00:45Z",
+                "finished_at": "2026-12-30T10:01:00Z",
+                "duration_ms": "15000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              },
+              {
+                "phase_id": "p4",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:01:00Z",
+                "finished_at": "2026-12-30T10:03:00Z",
+                "duration_ms": "120000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              },
+              {
+                "phase_id": "p5",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COLLECT",
+                "started_at": "2026-12-30T10:03:00Z",
+                "finished_at": "2026-12-30T10:03:05Z",
+                "duration_ms": "5000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              },
+              {
+                "phase_id": "p6",
+                "phase": "JOB_EXECUTION_PHASE_KIND_RESTORE",
+                "started_at": "2026-12-30T10:03:05Z",
+                "finished_at": "2026-12-30T10:03:06Z",
+                "duration_ms": "1000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "known-zero",
+      "title": "A command that was measured at 0 ms",
+      "workers": 1,
+      "command_ms": 0,
+      "command_complete": true,
+      "body": {
+        "job_id": "job-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-1",
+            "job_id": "job-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_DONE",
+            "started_at": "2026-12-30T10:00:00Z",
+            "finished_at": "2026-12-30T10:00:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED",
+            "allocated_memory_mib": 512,
+            "allocated_vcpus": 0.5,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:00:00Z",
+                "finished_at": "2026-12-30T10:00:00Z",
+                "duration_ms": "0",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "unknown-duration",
+      "title": "A command of unknown duration has no duration_ms, and the allocation isn't known either",
+      "workers": 1,
+      "command_ms": 0,
+      "command_complete": false,
+      "body": {
+        "job_id": "job-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-1",
+            "job_id": "job-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_DONE",
+            "started_at": "2026-12-30T10:00:00Z",
+            "finished_at": "2026-12-30T10:04:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED",
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "evidence": "JOB_EXECUTION_EVIDENCE_UNKNOWN",
+                "evidence_reason": "not_recorded"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "cancelled-before-launch",
+      "title": "Cancelled during the fetch: the fetch took time, the command a known 0",
+      "workers": 1,
+      "command_ms": 0,
+      "command_complete": true,
+      "body": {
+        "job_id": "job-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-1",
+            "job_id": "job-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_CANCELLED",
+            "started_at": "2026-12-30T10:00:00Z",
+            "finished_at": "2026-12-30T10:00:30Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED",
+            "allocated_memory_mib": 4096,
+            "allocated_vcpus": 2,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_FETCH",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:00:00Z",
+                "finished_at": "2026-12-30T10:00:30Z",
+                "duration_ms": "30000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              },
+              {
+                "phase_id": "p2",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "duration_ms": "0",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED",
+                "evidence_reason": "not_launched"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "running",
+      "title": "Still running",
+      "workers": 1,
+      "command_ms": 0,
+      "command_complete": false,
+      "body": {
+        "job_id": "job-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-1",
+            "job_id": "job-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_RUNNING",
+            "started_at": "2026-12-30T10:00:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_UNKNOWN",
+            "evidence_reason": "still_running",
+            "allocated_memory_mib": 4096,
+            "allocated_vcpus": 2,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_FETCH",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:00:00Z",
+                "finished_at": "2026-12-30T10:00:30Z",
+                "duration_ms": "30000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              },
+              {
+                "phase_id": "p2",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:01:00Z",
+                "evidence": "JOB_EXECUTION_EVIDENCE_UNKNOWN",
+                "evidence_reason": "still_running"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "interrupted-missing-end",
+      "title": "Interrupted, and nobody knows when",
+      "workers": 1,
+      "command_ms": 0,
+      "command_complete": false,
+      "body": {
+        "job_id": "job-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-1",
+            "job_id": "job-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_INTERRUPTED",
+            "started_at": "2026-12-30T10:00:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_UNKNOWN",
+            "evidence_reason": "daemon_restart",
+            "allocated_memory_mib": 4096,
+            "allocated_vcpus": 2,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_FETCH",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:00:00Z",
+                "finished_at": "2026-12-30T10:00:30Z",
+                "duration_ms": "30000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              },
+              {
+                "phase_id": "p2",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:01:00Z",
+                "evidence": "JOB_EXECUTION_EVIDENCE_UNKNOWN",
+                "evidence_reason": "daemon_restart"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "interrupted-approximate-end",
+      "title": "Interrupted; the end is derived from the last heartbeat",
+      "workers": 1,
+      "command_ms": 60000,
+      "command_complete": true,
+      "body": {
+        "job_id": "job-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-1",
+            "job_id": "job-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_INTERRUPTED",
+            "started_at": "2026-12-30T10:00:00Z",
+            "finished_at": "2026-12-30T10:02:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_APPROXIMATE",
+            "evidence_reason": "last_heartbeat",
+            "allocated_memory_mib": 4096,
+            "allocated_vcpus": 2,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_FETCH",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:00:00Z",
+                "finished_at": "2026-12-30T10:00:30Z",
+                "duration_ms": "30000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              },
+              {
+                "phase_id": "p2",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:01:00Z",
+                "finished_at": "2026-12-30T10:02:00Z",
+                "duration_ms": "60000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_APPROXIMATE",
+                "evidence_reason": "last_heartbeat"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lost-then-executed-again",
+      "title": "Lost, then executed again within the same Job.attempt",
+      "workers": 2,
+      "command_ms": 60000,
+      "command_complete": false,
+      "body": {
+        "job_id": "job-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-1",
+            "job_id": "job-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_LOST",
+            "started_at": "2026-12-30T10:00:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_UNKNOWN",
+            "evidence_reason": "node_lost",
+            "allocated_memory_mib": 4096,
+            "allocated_vcpus": 2,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:01:00Z",
+                "evidence": "JOB_EXECUTION_EVIDENCE_UNKNOWN",
+                "evidence_reason": "node_lost"
+              }
+            ]
+          },
+          {
+            "attempt_id": "exa-2",
+            "job_id": "job-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_DONE",
+            "started_at": "2026-12-30T10:10:00Z",
+            "finished_at": "2026-12-30T10:11:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED",
+            "allocated_memory_mib": 4096,
+            "allocated_vcpus": 2,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:10:00Z",
+                "finished_at": "2026-12-30T10:11:00Z",
+                "duration_ms": "60000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "phases-not-separated",
+      "title": "Preparation and command can't be separated, so nothing counts as command",
+      "workers": 1,
+      "command_ms": 0,
+      "command_complete": false,
+      "body": {
+        "job_id": "job-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-1",
+            "job_id": "job-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_DONE",
+            "started_at": "2026-12-30T10:00:00Z",
+            "finished_at": "2026-12-30T10:01:30Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED",
+            "allocated_memory_mib": 4096,
+            "allocated_vcpus": 2,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:00:00Z",
+                "finished_at": "2026-12-30T10:01:30Z",
+                "duration_ms": "90000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_APPROXIMATE",
+                "evidence_reason": "phases_not_separated"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "requeued",
+      "title": "The new job of a requeue names the job it retries",
+      "workers": 1,
+      "command_ms": 60000,
+      "command_complete": true,
+      "body": {
+        "job_id": "job-2",
+        "attempts": [
+          {
+            "attempt_id": "exa-3",
+            "job_id": "job-2",
+            "attempt": 2,
+            "retry_of": "job-1",
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_DONE",
+            "started_at": "2026-12-30T10:20:00Z",
+            "finished_at": "2026-12-30T10:21:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED",
+            "allocated_memory_mib": 4096,
+            "allocated_vcpus": 2,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:20:00Z",
+                "finished_at": "2026-12-30T10:21:00Z",
+                "duration_ms": "60000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "head-and-member",
+      "title": "A head's job: the member's execution is the only worker",
+      "workers": 1,
+      "command_ms": 60000,
+      "command_complete": true,
+      "body": {
+        "job_id": "head-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-h1",
+            "job_id": "head-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_HEAD",
+            "member_job_id": "member-1",
+            "node_id": "node-h",
+            "terminal_state": "JOB_EXECUTION_STATE_DONE",
+            "started_at": "2026-12-30T10:00:00Z",
+            "finished_at": "2026-12-30T10:02:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+          },
+          {
+            "attempt_id": "exa-m1",
+            "job_id": "member-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "head_job_id": "head-1",
+            "node_id": "node-b",
+            "terminal_state": "JOB_EXECUTION_STATE_DONE",
+            "started_at": "2026-12-30T10:01:00Z",
+            "finished_at": "2026-12-30T10:02:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED",
+            "allocated_memory_mib": 65536,
+            "allocated_vcpus": 16,
+            "allocated_device_classes": {
+              "values": [
+                "gpu"
+              ]
+            },
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:01:00Z",
+                "finished_at": "2026-12-30T10:02:00Z",
+                "duration_ms": "60000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "member",
+      "title": "The same execution, read from the member's job",
+      "workers": 1,
+      "command_ms": 60000,
+      "command_complete": true,
+      "body": {
+        "job_id": "member-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-m1",
+            "job_id": "member-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "head_job_id": "head-1",
+            "node_id": "node-b",
+            "terminal_state": "JOB_EXECUTION_STATE_DONE",
+            "started_at": "2026-12-30T10:01:00Z",
+            "finished_at": "2026-12-30T10:02:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED",
+            "allocated_memory_mib": 65536,
+            "allocated_vcpus": 16,
+            "allocated_device_classes": {
+              "values": [
+                "gpu"
+              ]
+            },
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:01:00Z",
+                "finished_at": "2026-12-30T10:02:00Z",
+                "duration_ms": "60000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "head-without-member-record",
+      "title": "The member can't be reached: the execution is unknown, not absent",
+      "workers": 0,
+      "command_ms": 0,
+      "command_complete": false,
+      "body": {
+        "job_id": "head-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-h1",
+            "job_id": "head-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_HEAD",
+            "member_job_id": "member-1",
+            "node_id": "node-h",
+            "terminal_state": "JOB_EXECUTION_STATE_LOST",
+            "started_at": "2026-12-30T10:00:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_UNKNOWN",
+            "evidence_reason": "member_unreachable"
+          }
+        ]
+      }
+    },
+    {
+      "id": "head-placed-twice",
+      "title": "Placed on a second member after the first was lost",
+      "workers": 1,
+      "command_ms": 60000,
+      "command_complete": false,
+      "body": {
+        "job_id": "head-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-h1",
+            "job_id": "head-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_HEAD",
+            "member_job_id": "member-1",
+            "node_id": "node-h",
+            "terminal_state": "JOB_EXECUTION_STATE_LOST",
+            "started_at": "2026-12-30T10:00:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_UNKNOWN",
+            "evidence_reason": "member_unreachable"
+          },
+          {
+            "attempt_id": "exa-h2",
+            "job_id": "head-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_HEAD",
+            "member_job_id": "member-2",
+            "node_id": "node-h",
+            "terminal_state": "JOB_EXECUTION_STATE_DONE",
+            "started_at": "2026-12-30T10:10:00Z",
+            "finished_at": "2026-12-30T10:12:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+          },
+          {
+            "attempt_id": "exa-m2",
+            "job_id": "member-2",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "head_job_id": "head-1",
+            "node_id": "node-c",
+            "terminal_state": "JOB_EXECUTION_STATE_DONE",
+            "started_at": "2026-12-30T10:11:00Z",
+            "finished_at": "2026-12-30T10:12:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED",
+            "allocated_memory_mib": 4096,
+            "allocated_vcpus": 2,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:11:00Z",
+                "finished_at": "2026-12-30T10:12:00Z",
+                "duration_ms": "60000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "not-recorded",
+      "title": "No record: not recorded, never known to be zero",
+      "workers": 0,
+      "command_ms": 0,
+      "command_complete": false,
+      "body": {
+        "job_id": "job-0"
+      }
+    }
+  ],
+  "rereads": [
+    {
+      "id": "reattach",
+      "title": "The daemon restarts and reattaches to the running command",
+      "before": {
+        "job_id": "job-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-1",
+            "job_id": "job-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_RUNNING",
+            "started_at": "2026-12-30T10:00:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_UNKNOWN",
+            "evidence_reason": "still_running",
+            "allocated_memory_mib": 4096,
+            "allocated_vcpus": 2,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_FETCH",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:00:00Z",
+                "finished_at": "2026-12-30T10:00:30Z",
+                "duration_ms": "30000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              },
+              {
+                "phase_id": "p2",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:01:00Z",
+                "evidence": "JOB_EXECUTION_EVIDENCE_UNKNOWN",
+                "evidence_reason": "still_running"
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "job_id": "job-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-1",
+            "job_id": "job-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_DONE",
+            "started_at": "2026-12-30T10:00:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED",
+            "allocated_memory_mib": 4096,
+            "allocated_vcpus": 2,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_FETCH",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:00:00Z",
+                "finished_at": "2026-12-30T10:00:30Z",
+                "duration_ms": "30000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              },
+              {
+                "phase_id": "p2",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:01:00Z",
+                "finished_at": "2026-12-30T10:09:00Z",
+                "duration_ms": "480000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              }
+            ],
+            "finished_at": "2026-12-30T10:09:00Z"
+          }
+        ]
+      },
+      "new_attempt_ids": []
+    },
+    {
+      "id": "replay",
+      "title": "Reconciliation and replay create no record",
+      "before": {
+        "job_id": "job-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-1",
+            "job_id": "job-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_DONE",
+            "started_at": "2026-12-30T10:00:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED",
+            "allocated_memory_mib": 4096,
+            "allocated_vcpus": 2,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_FETCH",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:00:00Z",
+                "finished_at": "2026-12-30T10:00:30Z",
+                "duration_ms": "30000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              },
+              {
+                "phase_id": "p2",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:01:00Z",
+                "finished_at": "2026-12-30T10:09:00Z",
+                "duration_ms": "480000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              }
+            ],
+            "finished_at": "2026-12-30T10:09:00Z"
+          }
+        ]
+      },
+      "after": {
+        "job_id": "job-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-1",
+            "job_id": "job-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_DONE",
+            "started_at": "2026-12-30T10:00:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED",
+            "allocated_memory_mib": 4096,
+            "allocated_vcpus": 2,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_FETCH",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:00:00Z",
+                "finished_at": "2026-12-30T10:00:30Z",
+                "duration_ms": "30000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              },
+              {
+                "phase_id": "p2",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:01:00Z",
+                "finished_at": "2026-12-30T10:09:00Z",
+                "duration_ms": "480000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              }
+            ],
+            "finished_at": "2026-12-30T10:09:00Z"
+          }
+        ]
+      },
+      "new_attempt_ids": []
+    },
+    {
+      "id": "reconciled",
+      "title": "Reconciliation after a crash ends the record that is there",
+      "before": {
+        "job_id": "job-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-1",
+            "job_id": "job-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_RUNNING",
+            "started_at": "2026-12-30T10:00:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_UNKNOWN",
+            "evidence_reason": "still_running",
+            "allocated_memory_mib": 4096,
+            "allocated_vcpus": 2,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_FETCH",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:00:00Z",
+                "finished_at": "2026-12-30T10:00:30Z",
+                "duration_ms": "30000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              },
+              {
+                "phase_id": "p2",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:01:00Z",
+                "evidence": "JOB_EXECUTION_EVIDENCE_UNKNOWN",
+                "evidence_reason": "still_running"
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "job_id": "job-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-1",
+            "job_id": "job-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_INTERRUPTED",
+            "started_at": "2026-12-30T10:00:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_UNKNOWN",
+            "evidence_reason": "daemon_restart",
+            "allocated_memory_mib": 4096,
+            "allocated_vcpus": 2,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_FETCH",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:00:00Z",
+                "finished_at": "2026-12-30T10:00:30Z",
+                "duration_ms": "30000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              },
+              {
+                "phase_id": "p2",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:01:00Z",
+                "evidence": "JOB_EXECUTION_EVIDENCE_UNKNOWN",
+                "evidence_reason": "daemon_restart"
+              }
+            ]
+          }
+        ]
+      },
+      "new_attempt_ids": []
+    },
+    {
+      "id": "executed-again",
+      "title": "A new execution gets a new ID, also in the same Job.attempt",
+      "before": {
+        "job_id": "job-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-1",
+            "job_id": "job-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_LOST",
+            "started_at": "2026-12-30T10:00:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_UNKNOWN",
+            "evidence_reason": "node_lost",
+            "allocated_memory_mib": 4096,
+            "allocated_vcpus": 2,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:01:00Z",
+                "evidence": "JOB_EXECUTION_EVIDENCE_UNKNOWN",
+                "evidence_reason": "node_lost"
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "job_id": "job-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-1",
+            "job_id": "job-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_LOST",
+            "started_at": "2026-12-30T10:00:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_UNKNOWN",
+            "evidence_reason": "node_lost",
+            "allocated_memory_mib": 4096,
+            "allocated_vcpus": 2,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:01:00Z",
+                "evidence": "JOB_EXECUTION_EVIDENCE_UNKNOWN",
+                "evidence_reason": "node_lost"
+              }
+            ]
+          },
+          {
+            "attempt_id": "exa-2",
+            "job_id": "job-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_DONE",
+            "started_at": "2026-12-30T10:10:00Z",
+            "finished_at": "2026-12-30T10:11:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED",
+            "allocated_memory_mib": 4096,
+            "allocated_vcpus": 2,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:10:00Z",
+                "finished_at": "2026-12-30T10:11:00Z",
+                "duration_ms": "60000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              }
+            ]
+          }
+        ]
+      },
+      "new_attempt_ids": [
+        "exa-2"
+      ]
+    },
+    {
+      "id": "requeued",
+      "title": "The new job of a requeue has an execution of its own",
+      "before": {
+        "job_id": "job-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-1",
+            "job_id": "job-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_INTERRUPTED",
+            "started_at": "2026-12-30T10:00:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_UNKNOWN",
+            "evidence_reason": "daemon_restart",
+            "allocated_memory_mib": 4096,
+            "allocated_vcpus": 2,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_FETCH",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:00:00Z",
+                "finished_at": "2026-12-30T10:00:30Z",
+                "duration_ms": "30000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              },
+              {
+                "phase_id": "p2",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:01:00Z",
+                "evidence": "JOB_EXECUTION_EVIDENCE_UNKNOWN",
+                "evidence_reason": "daemon_restart"
+              }
+            ]
+          }
+        ]
+      },
+      "after": {
+        "job_id": "job-2",
+        "attempts": [
+          {
+            "attempt_id": "exa-3",
+            "job_id": "job-2",
+            "attempt": 2,
+            "retry_of": "job-1",
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_DONE",
+            "started_at": "2026-12-30T10:20:00Z",
+            "finished_at": "2026-12-30T10:21:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED",
+            "allocated_memory_mib": 4096,
+            "allocated_vcpus": 2,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:20:00Z",
+                "finished_at": "2026-12-30T10:21:00Z",
+                "duration_ms": "60000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              }
+            ]
+          }
+        ]
+      },
+      "new_attempt_ids": [
+        "exa-3"
+      ]
+    }
+  ],
+  "invalid": [
+    {
+      "id": "unknown-as-zero",
+      "title": "An unknown duration written as 0",
+      "body": {
+        "job_id": "job-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-1",
+            "job_id": "job-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_INTERRUPTED",
+            "started_at": "2026-12-30T10:00:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_UNKNOWN",
+            "evidence_reason": "daemon_restart",
+            "allocated_memory_mib": 4096,
+            "allocated_vcpus": 2,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_FETCH",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:00:00Z",
+                "finished_at": "2026-12-30T10:00:30Z",
+                "duration_ms": "30000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              },
+              {
+                "phase_id": "p2",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:01:00Z",
+                "evidence": "JOB_EXECUTION_EVIDENCE_UNKNOWN",
+                "evidence_reason": "daemon_restart",
+                "duration_ms": "0"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "measured-without-duration",
+      "title": "Measured, but without a duration",
+      "body": {
+        "job_id": "job-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-1",
+            "job_id": "job-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_DONE",
+            "started_at": "2026-12-30T10:00:00Z",
+            "finished_at": "2026-12-30T10:00:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED",
+            "allocated_memory_mib": 512,
+            "allocated_vcpus": 0.5,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:00:00Z",
+                "finished_at": "2026-12-30T10:00:00Z",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "measured-zero-without-end",
+      "title": "A missing end reported as a measured 0",
+      "body": {
+        "job_id": "job-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-1",
+            "job_id": "job-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_INTERRUPTED",
+            "started_at": "2026-12-30T10:00:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_UNKNOWN",
+            "evidence_reason": "daemon_restart",
+            "allocated_memory_mib": 4096,
+            "allocated_vcpus": 2,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_FETCH",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:00:00Z",
+                "finished_at": "2026-12-30T10:00:30Z",
+                "duration_ms": "30000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              },
+              {
+                "phase_id": "p2",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:01:00Z",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED",
+                "duration_ms": "0"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "unknown-without-reason",
+      "title": "Unknown without a reason",
+      "body": {
+        "job_id": "job-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-1",
+            "job_id": "job-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_INTERRUPTED",
+            "started_at": "2026-12-30T10:00:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_UNKNOWN",
+            "evidence_reason": "daemon_restart",
+            "allocated_memory_mib": 4096,
+            "allocated_vcpus": 2,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_FETCH",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:00:00Z",
+                "finished_at": "2026-12-30T10:00:30Z",
+                "duration_ms": "30000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              },
+              {
+                "phase_id": "p2",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:01:00Z",
+                "evidence": "JOB_EXECUTION_EVIDENCE_UNKNOWN"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "approximate-without-reason",
+      "title": "Approximate without a reason",
+      "body": {
+        "job_id": "job-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-1",
+            "job_id": "job-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_INTERRUPTED",
+            "started_at": "2026-12-30T10:00:00Z",
+            "finished_at": "2026-12-30T10:02:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_APPROXIMATE",
+            "evidence_reason": "last_heartbeat",
+            "allocated_memory_mib": 4096,
+            "allocated_vcpus": 2,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_FETCH",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:00:00Z",
+                "finished_at": "2026-12-30T10:00:30Z",
+                "duration_ms": "30000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              },
+              {
+                "phase_id": "p2",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:01:00Z",
+                "finished_at": "2026-12-30T10:02:00Z",
+                "duration_ms": "60000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_APPROXIMATE"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "evidence-unspecified",
+      "title": "No evidence",
+      "body": {
+        "job_id": "job-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-1",
+            "job_id": "job-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_DONE",
+            "started_at": "2026-12-30T10:00:00Z",
+            "finished_at": "2026-12-30T10:00:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED",
+            "allocated_memory_mib": 512,
+            "allocated_vcpus": 0.5,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:00:00Z",
+                "finished_at": "2026-12-30T10:00:00Z",
+                "duration_ms": "0"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "negative-duration",
+      "title": "A negative duration",
+      "body": {
+        "job_id": "job-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-1",
+            "job_id": "job-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_DONE",
+            "started_at": "2026-12-30T10:00:00Z",
+            "finished_at": "2026-12-30T10:00:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED",
+            "allocated_memory_mib": 512,
+            "allocated_vcpus": 0.5,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:00:00Z",
+                "finished_at": "2026-12-30T10:00:00Z",
+                "duration_ms": "-1",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "not-launched-with-time",
+      "title": "Never launched, but it took time",
+      "body": {
+        "job_id": "job-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-1",
+            "job_id": "job-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_CANCELLED",
+            "started_at": "2026-12-30T10:00:00Z",
+            "finished_at": "2026-12-30T10:00:30Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED",
+            "allocated_memory_mib": 4096,
+            "allocated_vcpus": 2,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_FETCH",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:00:00Z",
+                "finished_at": "2026-12-30T10:00:30Z",
+                "duration_ms": "30000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              },
+              {
+                "phase_id": "p2",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "duration_ms": "5",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED",
+                "evidence_reason": "not_launched"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "no-attempt-id",
+      "title": "No attempt_id",
+      "body": {
+        "job_id": "job-1",
+        "attempts": [
+          {
+            "job_id": "job-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_DONE",
+            "started_at": "2026-12-30T10:00:00Z",
+            "finished_at": "2026-12-30T10:00:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED",
+            "allocated_memory_mib": 512,
+            "allocated_vcpus": 0.5,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:00:00Z",
+                "finished_at": "2026-12-30T10:00:00Z",
+                "duration_ms": "0",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "no-role",
+      "title": "No role",
+      "body": {
+        "job_id": "job-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-1",
+            "job_id": "job-1",
+            "attempt": 1,
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_DONE",
+            "started_at": "2026-12-30T10:00:00Z",
+            "finished_at": "2026-12-30T10:00:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED",
+            "allocated_memory_mib": 512,
+            "allocated_vcpus": 0.5,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:00:00Z",
+                "finished_at": "2026-12-30T10:00:00Z",
+                "duration_ms": "0",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "head-with-phases",
+      "title": "A head that ran something",
+      "body": {
+        "job_id": "head-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-h1",
+            "job_id": "head-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_HEAD",
+            "member_job_id": "member-1",
+            "node_id": "node-h",
+            "terminal_state": "JOB_EXECUTION_STATE_DONE",
+            "started_at": "2026-12-30T10:00:00Z",
+            "finished_at": "2026-12-30T10:02:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED",
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:01:00Z",
+                "finished_at": "2026-12-30T10:02:00Z",
+                "duration_ms": "60000",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "ended-still-running",
+      "title": "Ended, but still running",
+      "body": {
+        "job_id": "job-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-1",
+            "job_id": "job-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_RUNNING",
+            "started_at": "2026-12-30T10:00:00Z",
+            "finished_at": "2026-12-30T10:00:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED",
+            "allocated_memory_mib": 512,
+            "allocated_vcpus": 0.5,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:00:00Z",
+                "finished_at": "2026-12-30T10:00:00Z",
+                "duration_ms": "0",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "duplicate-attempt-id",
+      "title": "The same attempt_id twice",
+      "body": {
+        "job_id": "job-1",
+        "attempts": [
+          {
+            "attempt_id": "exa-1",
+            "job_id": "job-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_DONE",
+            "started_at": "2026-12-30T10:00:00Z",
+            "finished_at": "2026-12-30T10:00:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED",
+            "allocated_memory_mib": 512,
+            "allocated_vcpus": 0.5,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:00:00Z",
+                "finished_at": "2026-12-30T10:00:00Z",
+                "duration_ms": "0",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              }
+            ]
+          },
+          {
+            "attempt_id": "exa-1",
+            "job_id": "job-1",
+            "attempt": 1,
+            "role": "JOB_EXECUTION_ROLE_WORKER",
+            "node_id": "node-a",
+            "terminal_state": "JOB_EXECUTION_STATE_DONE",
+            "started_at": "2026-12-30T10:00:00Z",
+            "finished_at": "2026-12-30T10:00:00Z",
+            "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED",
+            "allocated_memory_mib": 512,
+            "allocated_vcpus": 0.5,
+            "allocated_device_classes": {},
+            "phases": [
+              {
+                "phase_id": "p1",
+                "phase": "JOB_EXECUTION_PHASE_KIND_COMMAND",
+                "step_id": "step-1",
+                "step_name": "build",
+                "started_at": "2026-12-30T10:00:00Z",
+                "finished_at": "2026-12-30T10:00:00Z",
+                "duration_ms": "0",
+                "evidence": "JOB_EXECUTION_EVIDENCE_MEASURED"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
