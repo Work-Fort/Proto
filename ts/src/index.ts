@@ -182,6 +182,7 @@ export * from "./gen/workfort/nexus/v1/health_api_pb.js";
 export * from "./gen/workfort/nexus/v1/node_api_pb.js";
 export * from "./gen/workfort/nexus/v1/job_pb.js";
 export * from "./gen/workfort/nexus/v1/job_api_pb.js";
+export * from "./gen/workfort/nexus/v1/job_execution_attempts_pb.js";
 export * from "./gen/workfort/nexus/v1/delegated_job_read_pb.js";
 export * from "./gen/workfort/nexus/v1/isolated_placement_pb.js";
 export * from "./gen/workfort/nexus/v1/job_isolation_pb.js";

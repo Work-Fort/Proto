@@ -181,6 +181,22 @@ Some hand-written readers would misread the generated form without an error:
     Without such a link the call fails: neither Nexus nor Flow streams the file.
   - A 403, 404, 405 or any other error is final for the viewer. There is no fallback
     to `/v1/jobs/{id}` or the other routes without a context.
+- **Execution attempts of a job.** Nexus serves `GET /v1/jobs/{id}/execution-attempts`
+  first, for exactly who may read `GET /v1/jobs/{id}`. The rules are in
+  [`job_execution_attempts.proto`](../proto/workfort/nexus/v1/job_execution_attempts.proto),
+  the cases in
+  [`nexus_job_execution_attempts.json`](../contract-tests/nexus_job_execution_attempts.json):
+  - A 404 or 405 from an older Nexus, or an empty list for a job that has run, means
+    "not recorded", never "did not run".
+  - `job.finished` only tells a reader to read again. It replaces its record with the
+    same `attempt_id` and never adds to it.
+  - `attempt_id` survives a daemon restart that reattaches, reconciliation and replay.
+    Only something that is really executed again gets a new one.
+  - Records with the role `HEAD` never count as workers. The same `WORKER` record can
+    be in the answers for the head's and the member's job; it counts once.
+  - Only the phase `COMMAND` is command runtime. An absent `duration_ms` is unknown and
+    a present 0 is a known zero, so a hand-written writer must not drop the 0
+    (`omitempty`), and a reader must not default to 0.
 - **Owner of a VM.** Nexus serves `PUT /v1/vms/{id}/owner` first, on every node that
   can be authoritative for a VM; then the `nexus` CLI and other callers use it. An
   older Nexus has no such route: the call fails and nothing changes. Never delete
@@ -389,6 +405,7 @@ exists here and at least one side still uses a hand-written struct.
 | Flow, Hive → Nexus | node status (`GET /v1/node/status`), before a create with `device_classes` | `NodeStatus.supports_vm_device_classes` (`nexus/v1/node_api.proto`) | Defined; not called yet. Nexus binds the route as a typed service call when the first service uses it |
 | Flow → Nexus | VM events, VM holds | `VmEvent`, `HoldVmRequest` | Holds typed; `VmEvent` defined |
 | Flow → Nexus | jobs: submit, get, cancel (`/v1/jobs`) | `SubmitJobRequest`, `Job` (`nexus/v1/job_api.proto`), `IsolationRequirement`, `IsolationEvidence` (`nexus/v1/job_isolation.proto`) | Defined; `run` stays an open map |
+| Clients → Nexus | what was recorded about each execution of a job (`GET /v1/jobs/{id}/execution-attempts`), with the rights of `GET /v1/jobs/{id}` | `ListJobExecutionAttemptsResponse` (`nexus/v1/job_execution_attempts.proto`) | Defined; new here |
 | Flow → Nexus | one job read for a person or an agent: the job, a step's log, a link to an artifact (`/v1/delegated/jobs/{id}/...`) | `nexus/v1/delegated_job_read.proto` | Defined; new here |
 | Flow → Sharkfin | messages, channels, register, webhooks, reactions, question cards, attachments | `sharkfin/v1/rest_api.proto` | Defined |
 | Flow → Sharkfin | whether a person may read an attachment, before Flow copies it for them (`POST /api/v1/attachments/{id}/check-access`); see [Attachment access checks in Sharkfin](#attachment-access-checks-in-sharkfin) | `sharkfin/v1/attachment_access.proto` | Defined; new here |
@@ -2201,6 +2218,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/v1/jobs/{id}/artifacts/content` | None: not JSON: logs, files, archives, streams, web assets |
 | POST | `/v1/jobs/{id}/cancel` | `Job` |
 | GET | `/v1/jobs/{id}/engine-log` | None: not JSON: logs, files, archives, streams, web assets |
+| GET | `/v1/jobs/{id}/execution-attempts` | `ListJobExecutionAttemptsResponse` |
 | GET | `/v1/jobs/{id}/files` | `ListJobFilesResponse` |
 | GET | `/v1/jobs/{id}/files/content` | None: not JSON: logs, files, archives, streams, web assets |
 | POST | `/v1/jobs/{id}/move` | `MoveJobRequest` → `Job` |
