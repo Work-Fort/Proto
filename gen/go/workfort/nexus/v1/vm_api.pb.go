@@ -2772,9 +2772,14 @@ type CloneDriveRequest struct {
 	AllowLive bool     `protobuf:"varint,5,opt,name=allow_live,json=allowLive,proto3" json:"allow_live,omitempty"`
 	Tags      []string `protobuf:"bytes,6,rep,name=tags,proto3" json:"tags,omitempty"`
 	// Absent or false: copy-on-write only. When copy-on-write can't isolate the
-	// clone safely, the clone is refused; it never falls back to a full copy.
-	// True: also permits a bounded full copy when copy-on-write isn't possible,
-	// if the filesystem can reserve the capacity and stay above its safety floor.
+	// clone safely, the clone is refused; it never falls back to a full copy. A
+	// source drive in a snapshot quota group is such a case: 409, before any data
+	// is copied.
+	// True permits a full copy but never forces one: a source that copy-on-write
+	// isolates safely is still cloned copy-on-write. Otherwise, as for a grouped
+	// source, Nexus makes a bounded full copy if the filesystem can reserve the
+	// capacity and stay above its safety floor, and refuses the clone if not.
+	// Whether the source is grouped is Nexus's own state, not part of the request.
 	AllowFullCopy bool `protobuf:"varint,7,opt,name=allow_full_copy,json=allowFullCopy,proto3" json:"allow_full_copy,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Contract vectors for workfort.nexus.v1.CloneDriveRequest.allow_full_copy. See proto/workfort/nexus/v1/vm_api.proto. `allow_full_copy` is the value a reader gets from `body`; `written` is the body when it is written again, if it differs.",
+  "description": "Contract vectors for workfort.nexus.v1.CloneDriveRequest.allow_full_copy. See proto/workfort/nexus/v1/vm_api.proto. In `requests`, `allow_full_copy` is the value a reader gets from `body`; `written` is the body when it is written again, if it differs. In `behaviors`, `request` is the ID of one of the `requests`, sent to POST /v1/drives/clone. `source_grouped` is state that only Nexus knows, never a request field: whether the source drive is in a snapshot quota group. An ungrouped source here is one that copy-on-write isolates safely. The request is otherwise valid and allowed. `result` is `copy_on_write`, `full_copy` or `refused`; a refusal comes before any data is copied, and `status` is its HTTP status. `result_if_not_admitted` is the result when the filesystem can't reserve the capacity for a full copy above its safety floor; without it, that makes no difference.",
   "requests": [
     {
       "id": "omitted",
@@ -44,6 +44,53 @@
         "name": "data-clone",
         "allow_live": true
       }
+    }
+  ],
+  "behaviors": [
+    {
+      "id": "ungrouped-omitted",
+      "title": "Copy-on-write without the field",
+      "request": "omitted",
+      "source_grouped": false,
+      "result": "copy_on_write"
+    },
+    {
+      "id": "ungrouped-explicit-false",
+      "title": "Copy-on-write with false",
+      "request": "explicit-false",
+      "source_grouped": false,
+      "result": "copy_on_write"
+    },
+    {
+      "id": "ungrouped-allowed",
+      "title": "Copy-on-write with true: permission never forces a full copy",
+      "request": "allowed",
+      "source_grouped": false,
+      "result": "copy_on_write"
+    },
+    {
+      "id": "grouped-omitted",
+      "title": "Refused before any copy without the field",
+      "request": "omitted",
+      "source_grouped": true,
+      "result": "refused",
+      "status": 409
+    },
+    {
+      "id": "grouped-explicit-false",
+      "title": "Refused before any copy with false",
+      "request": "explicit-false",
+      "source_grouped": true,
+      "result": "refused",
+      "status": 409
+    },
+    {
+      "id": "grouped-allowed",
+      "title": "A bounded full copy if the filesystem admits it, otherwise refused",
+      "request": "allowed",
+      "source_grouped": true,
+      "result": "full_copy",
+      "result_if_not_admitted": "refused"
     }
   ]
 }
