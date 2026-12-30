@@ -452,6 +452,7 @@ exists here and at least one side still uses a hand-written struct.
 | Uplink → Hive | principals with `agent_access_state`, teams, shared bundles | `PrincipalDirectory`, `TeamDirectory` (Hive), `ListBundlesResponse` (`policy/v1/policy.proto`) | Defined |
 | Clients → Replicator | read-only status of 3D printers: list (`GET /v1/printers`) and status of one (`GET /v1/printers/{printer_id}/status`); see [Printer status in Replicator](#printer-status-in-replicator) | `ListPrintersRequest` (query), `ListPrintersResponse`, `PrinterStatusResponse` (`replicator/v1/status.proto`) | Defined; new here |
 | Clients → Replicator | stored files: list, upload, read and delete (`/v1/artifacts`, `/v1/artifacts/{artifact_id}`), and short-lived links to download them directly from the storage (`POST /v1/artifacts/{artifact_id}/download-link`); see [Stored files in Replicator](#stored-files-in-replicator) | `ListArtifactsRequest` (query), `ListArtifactsResponse`, `ArtifactResponse`, `CreateDownloadLinkRequest`, `DownloadLinkResponse` (`replicator/v1/artifact.proto`); the upload is multipart | Defined; new here |
+| Clients → Replicator | print queue: list and add jobs (`/v1/printers/{printer_id}/jobs`), read, reorder, confirmation by a person before each start, control, emergency stop, and reconciliation of a start with an unknown outcome; requests are read strictly; see [Print queue in Replicator](#print-queue-in-replicator) | `replicator/v1/queue.proto` | Defined; new here. Not cleared for driving a printer |
 | Scope → Sharkfin | mobile push: sender key (`/api/v1/push/sender-info`), registrations (`/api/v1/me/push-registrations`), one-shot notifications (`/api/v1/me/notifications`) | `sharkfin/v1/push_api.proto` | Defined; new here |
 | Scope → Flow | mobile push: sender key (`/v1/push/sender-info`), registrations (`/v1/me/push-registrations`), one-shot notifications (`/v1/me/notifications`); see [Mobile push from Flow](#mobile-push-from-flow) | `flow/v1/push_api.proto` | Defined; new here |
 | Scope → push relay | enrollment, token rotation, registrations, revocation (`/v1/enrollments`, `/v1/token-rotations`, `/v1/registrations`, `/v1/device/revoke`) | `pushrelay/v1/relay.proto` | Defined; new here |
@@ -1177,6 +1178,66 @@ apart from them and must have these headers. A storage that can't guarantee all 
 | `Content-Disposition` | `attachment`, with the filename escaped | `inline`, with the filename escaped |
 | `Cache-Control` | `private, no-store` | `private, no-store` |
 | `X-Content-Type-Options` | `nosniff` when the storage can | `nosniff`, required |
+
+### Print queue in Replicator
+
+Adding, starting, controlling and stopping prints. **The contract alone clears nothing: no service
+may drive a printer with it before its physical-controls review is signed off.** These routes
+aren't in the counts of [Endpoints per service](#endpoints-per-service) either. The rules are in
+[`queue.proto`](../proto/workfort/replicator/v1/queue.proto), with cases in
+[`replicator_queue_v1.json`](../contract-tests/replicator_queue_v1.json):
+
+- **A person confirms every start and resumes every pause.** Only a verified interactive human
+  can ask for a challenge, confirm, reconcile or resume. Who that is comes from the authenticated Fort identity, never from the
+  body. Agents, services, personal API keys and delegated tokens are `403`, also with the grant.
+- **A confirmation is for one start.** It is bound to the person's issuer and subject, the
+  printer, the job, `queue_version`, `connection_generation`, the digest of the exact bytes to
+  print (not of the source model), `options_hash` and an expiry. A reconnect, a change of the
+  queue or another printer state ends it for good.
+- **The reservation is stored first.** Replicator checks access again, then consumes the token,
+  writes the audit event and stores `DISPATCHING` in one transaction, before it writes anything
+  to the printer. Immediately before motion it checks the reservation, the connection,
+  readiness, and that nothing intervened. The job is `QUEUED` again only if it is certain that no
+  start was sent, and the token stays used.
+- **Readiness comes from the driver.** It has to recognize the exact state and sub-status as
+  ready. `PrinterStatus.state` is for display: `STOPPED` also covers stopping, and `PAUSED` an
+  interruption.
+- **A resume is for one pause.** It needs the control permission and is bound to
+  `pause_generation` and `connection_generation` of `PrintJob.pause`. The printer must report the
+  same attempt, paused for a known cause, without a fault. Pause and cancel of a running print
+  need the same attempt, too.
+- **One conflicting identifier vetoes a match.** The same attempt means that at least one
+  identifier matches and none conflicts. If the attempt identifier matches but the printer job
+  UUID is another one, or the other way round, the fence stays, and pause, resume, cancel and a
+  reconciliation as running are `409 attempt_mismatch` without a write.
+- **Nothing but the person says that the bed is clear.** Not idle, not completed, not "not busy",
+  and not Elegoo's sub-status `2077`.
+- **An unknown start stays unknown.** `DISPATCH_UNKNOWN` fences the printer and its queue, also
+  across restarts, until the printer reports exactly this attempt without a conflict or a person
+  reconciles it. Idle, the same file name or another running job resolve nothing. It never
+  becomes `FAILED` by itself, and a start is never sent again. A late answer doesn't end the
+  fence, and a person can't overrule an identifier that is known to be of another attempt.
+- **The emergency stop depends on nothing else.** It needs only its own permission. `204` means
+  that it was sent; if it can't be sent now, it is a `503` and never sent later. Either way it
+  ends the challenge, suppresses pending starts and resumes, and fences a job that is
+  `DISPATCHING`. It never waits for an upload or a lock. Agents can have the permission.
+- **Notifications in Sharkfin are only links.** Nothing in a chat moves a printer.
+
+| Method | Path | Type |
+| --- | --- | --- |
+| GET | `/v1/printers/{printer_id}/jobs` | `ListJobsRequest` (path, query) → `ListJobsResponse` |
+| POST | `/v1/printers/{printer_id}/jobs` | `EnqueueJobRequest` → `PrintJobResponse` (201) |
+| GET | `/v1/jobs/{job_id}` | `GetJobRequest` (path) → `PrintJobResponse` |
+| POST | `/v1/printers/{printer_id}/queue/reorder` | `ReorderQueueRequest` → `ListJobsResponse` |
+| POST | `/v1/jobs/{job_id}/confirmation-challenge` | `CreateConfirmationChallengeRequest` → `ConfirmationChallengeResponse` |
+| POST | `/v1/jobs/{job_id}/confirm-start` | `ConfirmStartRequest` → `ConfirmStartResponse` |
+| POST | `/v1/jobs/{job_id}/reconcile-dispatch` | `ReconcileDispatchUnknownRequest` → `ReconcileDispatchUnknownResponse` |
+| POST | `/v1/jobs/{job_id}/pause`, `/cancel` | `JobControlRequest` → `PrintJobResponse` |
+| POST | `/v1/jobs/{job_id}/resume` | `ResumeJobRequest` → `PrintJobResponse` |
+| POST | `/v1/printers/{printer_id}/emergency-stop` | `EmergencyStopRequest` → 204, no body |
+
+TypeScript exports `ListJobsResponse` of Replicator as `ReplicatorListJobsResponse`: the plain name
+is that of Nexus.
 
 ## Endpoints per service
 
