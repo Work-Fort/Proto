@@ -95,6 +95,25 @@
       ]
     },
     {
+      "id": "late-fork",
+      "directory_epoch": "7c1f0b6de2a94835b0c4d7e8f1a26394",
+      "team_ids": [
+        "team_1",
+        "team_2",
+        "team_3",
+        "team_4",
+        "team_y"
+      ],
+      "digests": [
+        "61f6eba1f7500c8c1fb28d39e4302c1885a45bd2e004ecbd1aa4918b68b6d12a",
+        "f2174fb87135ac05d71feb925e2d32da1b4191837e0f72a2b5ada5999c5b81c7",
+        "40cd4b90f2504de1d2b62eb752699375217d73e632394cd0b001a51028ae595d",
+        "f17d53cccc270621afd2b51e6abd4cf939f308c22da6bfc8c6a64f6923791770",
+        "b2a705e701bbb4a73bb8c7c2fef502757bb40a1ae80fbd99e4c0287edebcecb4",
+        "7dcd3f3cd9160541f9154bbe6bedf3a1e79fd581d9e8f4fd1f4e724e99fd6ef0"
+      ]
+    },
+    {
       "id": "other-epoch",
       "directory_epoch": "e0a45b9137cd4f62a8b31d5c9e70f826",
       "team_ids": [
@@ -1062,6 +1081,63 @@
       "directory_epoch": "7c1f0b6de2a94835b0c4d7e8f1a26394",
       "team_creation_watermark": "4",
       "team_creation_digest": "cc48d18cba8cd948f7cf7649c036ec165cee8a30f6007102211295a5c5f4bfb8"
+    },
+    "late-fork-at-5-boundary-deleted": {
+      "etag": "7c1f-7dcd3f3c-4",
+      "teams": [
+        {
+          "id": "team_1",
+          "slug": "team-1",
+          "projects": [
+            {
+              "id": "prj_1",
+              "name": "Project 1"
+            }
+          ],
+          "created_seq": "1",
+          "creation_history_digest": "f2174fb87135ac05d71feb925e2d32da1b4191837e0f72a2b5ada5999c5b81c7"
+        },
+        {
+          "id": "team_2",
+          "slug": "team-2",
+          "projects": [
+            {
+              "id": "prj_2",
+              "name": "Project 2"
+            }
+          ],
+          "created_seq": "2",
+          "creation_history_digest": "40cd4b90f2504de1d2b62eb752699375217d73e632394cd0b001a51028ae595d"
+        },
+        {
+          "id": "team_4",
+          "slug": "team-4",
+          "projects": [
+            {
+              "id": "prj_4",
+              "name": "Project 4"
+            }
+          ],
+          "created_seq": "4",
+          "creation_history_digest": "b2a705e701bbb4a73bb8c7c2fef502757bb40a1ae80fbd99e4c0287edebcecb4"
+        },
+        {
+          "id": "team_y",
+          "slug": "team-y",
+          "projects": [
+            {
+              "id": "prj_y",
+              "name": "Project Y"
+            }
+          ],
+          "created_seq": "5",
+          "creation_history_digest": "7dcd3f3cd9160541f9154bbe6bedf3a1e79fd581d9e8f4fd1f4e724e99fd6ef0"
+        }
+      ],
+      "team_count": 4,
+      "directory_epoch": "7c1f0b6de2a94835b0c4d7e8f1a26394",
+      "team_creation_watermark": "5",
+      "team_creation_digest": "7dcd3f3cd9160541f9154bbe6bedf3a1e79fd581d9e8f4fd1f4e724e99fd6ef0"
     },
     "other-epoch-at-4": {
       "etag": "e0a4-63ceeb3d-4",
@@ -5708,7 +5784,7 @@
     },
     {
       "id": "history-goes-back-on-second-read",
-      "title": "A directory that is behind the one before it suspends the rule",
+      "title": "A second directory with another digest at the watermark of the first one suspends the rule",
       "steps": [
         {
           "do": "enable",
@@ -5786,6 +5862,198 @@
               }
             ],
             "revision": "2"
+          }
+        }
+      ],
+      "receiver": "combine",
+      "cache": "at-3"
+    },
+    {
+      "id": "second-directory-behind-checkpoint",
+      "title": "A second directory that is behind the first checkpoint suspends the rule, also if it equals the first directory",
+      "steps": [
+        {
+          "do": "enable",
+          "request": {
+            "idempotency_key": "on-1",
+            "service_principal": "service-flow",
+            "operations": [
+              "combine:delegate:repo-create"
+            ],
+            "base_revision": "0"
+          },
+          "hive": [
+            {
+              "directory": "at-3"
+            }
+          ],
+          "answer": {
+            "status": 200,
+            "body": {
+              "rules": [
+                {
+                  "service_principal": "service-flow",
+                  "operation": "combine:delegate:repo-create",
+                  "state": "SETUP_GRANT_RULE_STATE_ENABLED",
+                  "cutoff": {
+                    "directory_epoch": "7c1f0b6de2a94835b0c4d7e8f1a26394",
+                    "opt_in_after_seq": "3",
+                    "cutoff_digest": "f17d53cccc270621afd2b51e6abd4cf939f308c22da6bfc8c6a64f6923791770"
+                  },
+                  "revision": "1"
+                }
+              ],
+              "revision": "1"
+            }
+          }
+        },
+        {
+          "do": "call",
+          "caller": "service-flow",
+          "operation": "combine:delegate:repo-create",
+          "team_id": "team_4",
+          "hive": [
+            {
+              "directory": "at-4-boundary-deleted"
+            },
+            {
+              "seq": "3",
+              "checkpoint": "3-of-5"
+            },
+            {
+              "directory": "at-4-boundary-deleted"
+            }
+          ],
+          "answer": {
+            "status": 403,
+            "code": "PROVISIONING_ERROR_CODE_DELEGATION_DENIED"
+          }
+        },
+        {
+          "do": "list_rules",
+          "answer": {
+            "status": 200,
+            "rules": [
+              {
+                "service_principal": "service-flow",
+                "operation": "combine:delegate:repo-create",
+                "state": "SETUP_GRANT_RULE_STATE_SUSPENDED",
+                "cutoff": {
+                  "directory_epoch": "7c1f0b6de2a94835b0c4d7e8f1a26394",
+                  "opt_in_after_seq": "3",
+                  "cutoff_digest": "f17d53cccc270621afd2b51e6abd4cf939f308c22da6bfc8c6a64f6923791770"
+                },
+                "suspension_reason": "SETUP_GRANT_SUSPENSION_REASON_HISTORY_REGRESSED",
+                "revision": "2"
+              }
+            ],
+            "revision": "2"
+          }
+        },
+        {
+          "do": "list_grants",
+          "request": {
+            "include_revoked": true
+          },
+          "answer": {
+            "status": 200,
+            "body": {}
+          }
+        }
+      ],
+      "receiver": "combine",
+      "cache": "at-3"
+    },
+    {
+      "id": "second-directory-other-tip-than-checkpoint",
+      "title": "A second directory with another digest at the watermark of the first checkpoint suspends the rule, also if the history up to the cutoff is the same",
+      "steps": [
+        {
+          "do": "enable",
+          "request": {
+            "idempotency_key": "on-1",
+            "service_principal": "service-flow",
+            "operations": [
+              "combine:delegate:repo-create"
+            ],
+            "base_revision": "0"
+          },
+          "hive": [
+            {
+              "directory": "at-3"
+            }
+          ],
+          "answer": {
+            "status": 200,
+            "body": {
+              "rules": [
+                {
+                  "service_principal": "service-flow",
+                  "operation": "combine:delegate:repo-create",
+                  "state": "SETUP_GRANT_RULE_STATE_ENABLED",
+                  "cutoff": {
+                    "directory_epoch": "7c1f0b6de2a94835b0c4d7e8f1a26394",
+                    "opt_in_after_seq": "3",
+                    "cutoff_digest": "f17d53cccc270621afd2b51e6abd4cf939f308c22da6bfc8c6a64f6923791770"
+                  },
+                  "revision": "1"
+                }
+              ],
+              "revision": "1"
+            }
+          }
+        },
+        {
+          "do": "call",
+          "caller": "service-flow",
+          "operation": "combine:delegate:repo-create",
+          "team_id": "team_4",
+          "hive": [
+            {
+              "directory": "at-4-boundary-deleted"
+            },
+            {
+              "seq": "3",
+              "checkpoint": "3-of-5"
+            },
+            {
+              "directory": "late-fork-at-5-boundary-deleted"
+            }
+          ],
+          "answer": {
+            "status": 403,
+            "code": "PROVISIONING_ERROR_CODE_DELEGATION_DENIED"
+          }
+        },
+        {
+          "do": "list_rules",
+          "answer": {
+            "status": 200,
+            "rules": [
+              {
+                "service_principal": "service-flow",
+                "operation": "combine:delegate:repo-create",
+                "state": "SETUP_GRANT_RULE_STATE_SUSPENDED",
+                "cutoff": {
+                  "directory_epoch": "7c1f0b6de2a94835b0c4d7e8f1a26394",
+                  "opt_in_after_seq": "3",
+                  "cutoff_digest": "f17d53cccc270621afd2b51e6abd4cf939f308c22da6bfc8c6a64f6923791770"
+                },
+                "suspension_reason": "SETUP_GRANT_SUSPENSION_REASON_HISTORY_MISMATCH",
+                "revision": "2"
+              }
+            ],
+            "revision": "2"
+          }
+        },
+        {
+          "do": "list_grants",
+          "request": {
+            "include_revoked": true
+          },
+          "answer": {
+            "status": 200,
+            "body": {}
           }
         }
       ],

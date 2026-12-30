@@ -426,11 +426,21 @@ func rewritten(before, after historyPoint) commonv1.SetupGrantSuspensionReason {
 	return 0
 }
 
+// rewrittenSince compares a later read with every earlier one, oldest first.
+func rewrittenSince(seen []historyPoint, after historyPoint) commonv1.SetupGrantSuspensionReason {
+	for _, before := range seen {
+		if why := rewritten(before, after); why != 0 {
+			return why
+		}
+	}
+	return 0
+}
+
 type setupGrantProof struct {
 	refused commonv1.ProvisioningErrorCode
 	suspend commonv1.SetupGrantSuspensionReason
-	// Teams were created between the two reads.
-	again bool
+	// The tip of the checkpoint, if teams were created between the two reads.
+	again historyPoint
 }
 
 // prove checks steps 2 to 6 of "Issuing a grant" against one directory.
@@ -470,7 +480,7 @@ func (r *setupGrantReceiver) prove(dir *hivev1.TeamDirectory, cutoff *commonv1.S
 			return setupGrantProof{suspend: why}
 		}
 		if point.HistoryDigest == cutoff.CutoffDigest && point.TeamCreationWatermark > dir.GetTeamCreationWatermark() {
-			return setupGrantProof{again: true}
+			return setupGrantProof{again: point}
 		}
 		digest = point.HistoryDigest
 	}
@@ -548,27 +558,27 @@ func (r *setupGrantReceiver) call(s setupGrantStep) setupGrantAnswer {
 	cutoff := proto.Clone(rule.Cutoff).(*commonv1.SetupGrantCutoff)
 
 	var proof setupGrantProof
+	// Every tip that this call has read, of directories and checkpoints.
+	var seen []historyPoint
 	for attempt := 0; attempt < 2; attempt++ {
 		if attempt > 0 || fresh == nil {
-			before := fresh
 			if fresh = r.readDirectory(); fresh == nil || !known(fresh) {
 				return missing
 			}
 			if !permitted(fresh) {
 				return refusedWith(delegationDenied)
 			}
-			if before != nil && hasHistory(fresh) {
-				if why := rewritten(before, fresh); why != 0 {
-					proof = setupGrantProof{suspend: why}
-					break
-				}
+			if why := rewrittenSince(seen, fresh); hasHistory(fresh) && why != 0 {
+				proof = setupGrantProof{suspend: why}
+				break
 			}
 		}
-		if proof = r.prove(fresh, cutoff, s.TeamID); !proof.again {
+		if proof = r.prove(fresh, cutoff, s.TeamID); proof.again == nil {
 			break
 		}
+		seen = append(seen, fresh, proof.again)
 	}
-	if proof.again {
+	if proof.again != nil {
 		return missing
 	}
 	if proof.refused != 0 {
@@ -711,7 +721,8 @@ var requiredSetupGrantScenarios = []string{
 	"live-boundary-other-history", "other-epoch", "watermark-below-cutoff", "deleted-boundary-matches",
 	"deleted-boundary-other-history", "fork-before-checkpoint-tip", "fork-before-checkpoint-cutoff",
 	"fork-before-checkpoint-epoch", "fork-before-checkpoint-watermark", "insert-before-checkpoint-once",
-	"insert-before-checkpoint-twice", "history-goes-back-on-second-read", "checkpoint-unreadable", "bad-proof",
+	"insert-before-checkpoint-twice", "history-goes-back-on-second-read",
+	"second-directory-behind-checkpoint", "second-directory-other-tip-than-checkpoint", "checkpoint-unreadable", "bad-proof",
 	"suspension-loses-to-new-opt-in", "wrong-caller-operation-team-actor", "unseen-team-or-project", "fast-refusal",
 	"unknown-team-in-hive", "empty-fort", "empty-fort-insert-before-checkpoint", "empty-fort-fork-before-checkpoint",
 	"empty-fort-other-history", "enable-needs-policy-admin-and-exact-names",

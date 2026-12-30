@@ -181,6 +181,14 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/common/v1;common
 //     is normal. Read both again, once. If they differ this way again, the answer
 //     is UNAVAILABLE (503). This never suspends a rule.
 //
+// The first checkpoint still counts after reading again. Before the second
+// directory is used, compare it with every tip this call has read: that of the
+// first directory and that of the first checkpoint, which is newer. Another
+// epoch, a lower watermark than any of them, or the same watermark as one of them
+// with another team_creation_digest: Hive's history was changed. Suspend, and
+// refuse with DELEGATION_DENIED, also if the digest at opt_in_after_seq is still
+// cutoff_digest and the second directory equals the first one.
+//
 // A checkpoint that can't be read, 404 included, is UNAVAILABLE. A proof that is
 // missing, zero or contradicts itself is DELEGATION_DENIED. Neither suspends.
 //

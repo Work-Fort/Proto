@@ -363,7 +363,8 @@ Some hand-written readers would misread the generated form without an error:
     revoked, one at a time or in bulk, and a revoked grant is never issued again.
   - A receiver suspends a rule when Hive's history no longer matches the cutoff, and
     never moves the cutoff by itself. Teams that are created during a check are normal:
-    it reads once more, then answers `503`.
+    it reads once more, then answers `503`. If that second read is behind the first
+    checkpoint, or has another digest at the same watermark, it suspends the rule.
   - Before it asks Hive anything, a receiver refuses a caller that has no permission,
     grant or enabled rule for the operation.
 

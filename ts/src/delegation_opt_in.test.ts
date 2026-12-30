@@ -113,8 +113,12 @@ function rewritten(before: HistoryPoint, after: HistoryPoint): proto.SetupGrantS
   return undefined;
 }
 
-/** `again`: teams were created between the two reads. */
-type Proof = { suspend: proto.SetupGrantSuspensionReason } | { refused: proto.ProvisioningErrorCode } | "again" | "ok";
+/** `again`: the tip of the checkpoint, if teams were created between the two reads. */
+type Proof =
+  | { suspend: proto.SetupGrantSuspensionReason }
+  | { refused: proto.ProvisioningErrorCode }
+  | { again: HistoryPoint }
+  | "ok";
 
 /** A model of a receiver that follows delegation_opt_in.proto, to check the vectors. */
 class Receiver {
@@ -312,7 +316,7 @@ class Receiver {
       const why = rewritten(dir, point);
       if (why) return { suspend: why };
       if (point.historyDigest === cutoff.cutoffDigest && point.teamCreationWatermark > dir.teamCreationWatermark!) {
-        return "again";
+        return { again: point };
       }
       digest = point.historyDigest;
     }
@@ -359,22 +363,26 @@ class Receiver {
     if (grant() || rule?.state !== ENABLED) return denied;
     const cutoff = clone(proto.SetupGrantCutoffSchema, rule.cutoff!);
 
-    let proof: Proof = "again";
-    for (let attempt = 0; attempt < 2 && proof === "again"; attempt++) {
-      const before = fresh;
+    let proof: Proof = "ok";
+    // Every tip that this call has read, of directories and checkpoints, oldest first.
+    const seen: HistoryPoint[] = [];
+    for (let attempt = 0; attempt < 2; attempt++) {
       if (attempt > 0 || !fresh) {
         fresh = this.readDirectory();
         if (!fresh || !known(fresh)) return missing;
         if (!permitted(fresh)) return denied;
-        const why = before && hasHistory(fresh) ? rewritten(before, fresh) : undefined;
+        const now = fresh;
+        const why = hasHistory(now) ? seen.map((before) => rewritten(before, now)).find(Boolean) : undefined;
         if (why) {
           proof = { suspend: why };
           break;
         }
       }
       proof = this.prove(fresh, cutoff, s.team_id);
+      if (typeof proof !== "object" || !("again" in proof)) break;
+      seen.push(fresh, proof.again);
     }
-    if (proof === "again") return missing;
+    if (typeof proof === "object" && "again" in proof) return missing;
     if (typeof proof === "object" && "refused" in proof) return refuse(proof.refused);
 
     // The transaction: the rule must still be the one that was checked.
