@@ -22,17 +22,27 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 //
 // Access
 // ------
-// GET needs settings:read and PATCH needs settings:write, else 403. Neither
-// includes the other. Rights are checked first, on every request.
+// GET needs settings:read. PATCH needs both settings:read and settings:write,
+// because its answer has all settings, also when it changes none. Otherwise the
+// answer is 403. Neither right includes the other. Rights are checked first, on
+// every request.
 //
 // Both capabilities are global only. A policy rule gives them only if its
-// project is "*" and it isn't limited to instances. A rule for "self", a
-// project ID, a name or a glob never does, also not with the capability "*".
-// Nothing implies them: no role in a project, not policy:operate, and not being
-// a WorkFort service. A service identity needs the same grant as a person.
+// project is "*" and it isn't limited to instances. Such a rule with the
+// capability "*" gives both. A rule for "self", a project ID, a name or a glob
+// never gives them, also not with the capability "*". The two may come from
+// different rules, but each of those has to be global. Nothing else implies
+// them: no role in a project, not policy:operate, not policy:super_admin, and
+// not being a WorkFort service. A service identity needs the same grant as a
+// person.
 //
-// Only policy:super_admin may add, change or remove a rule that names one of
-// them, else 403. Flow refuses a rule that names one without being global (422).
+// Only policy:super_admin may change who has them, else 403. That is any policy
+// change that
+//   - adds, changes or removes a rule that names one of them, or
+//   - gives them to someone or takes them away in another way: with a global
+//     rule for "*", or with the members of a group that a rule gives them to.
+// Flow compares who has them before and after the change, not only the rules
+// that changed. Flow refuses a rule that names one without being global (422).
 //
 // Seed
 // ----
@@ -65,18 +75,41 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 //
 // Applying
 // --------
+// Flow applies one revision at a time, and always the latest saved one. When
+// requests overlap, a late try for an older revision does nothing: it never
+// undoes a newer one, and applied_revision never goes back while Flow runs. An
+// answer has the state at the time of answering, so its saved_revision may
+// already be that of a later request.
+//
 // Saving and applying are separate. If a setting can't be applied, for example
 // because something it depends on isn't configured, the change stays saved and
 // the answer is still 200: applied_revision stays behind saved_revision,
-// apply_error says why, and Flow's health shows it too. So a client must
-// compare the two revisions before it reports success. Flow applies the saved
+// apply_error says why. So a client must compare the two revisions before it
+// reports success. Flow's health says only that Flow is degraded: apply_error,
+// the settings and the revisions need settings:read. Flow applies the saved
 // settings again at every start and at every later PATCH, and may do so in
 // between. When that succeeds, applied_revision becomes saved_revision and
 // apply_error is empty.
 //
 // Turning a loop off and on again, however fast, never leaves two of it
-// running, and never loses a wake: a wake that Flow has accepted waits until the
-// wake controller runs.
+// running.
+//
+// Wakes
+// -----
+// Turning the wake controller off suspends only the automatic starts of agents,
+// whatever asks for them: a mention, a schedule, waiting work or the retry of
+// a refused start. That is the same if Flow starts with it off. A start already
+// under way may finish. Everything else about wakes goes on: Flow accepts them,
+// an agent that is connected gets and acknowledges them, and they expire at
+// their usual time. Being off doesn't extend that.
+//
+// When it is turned on, Flow looks at the wakes that are waiting then. It starts
+// an agent only if one of its wakes is neither acknowledged nor expired and the
+// agent still needs a start, under the usual rules for holds, switched-off
+// agents and retries. So turning it off and on
+//   - loses no wake that is still valid,
+//   - brings back none that was acknowledged or has expired, and
+//   - starts no agent twice for the same wakes, nor one that is connected.
 
 // AutoSwitchMode says what Flow does with its rules for switching agents
 // between model accounts.
@@ -100,7 +133,8 @@ enum AutoSwitchMode {
 message RuntimeSettings {
   // Always set.
   AutoSwitchMode auto_switch = 1;
-  // Flow runs the wake controller, the loop that wakes agents.
+  // Flow runs the wake controller, which starts agents that have a wake waiting.
+  // Off suspends these starts only; see "Wakes" above.
   bool wake_controller = 2;
   // Flow names its notification stream in its service manifest
   // (workfort.common.v1.ServiceManifest.notification_path, GET /ui/health), so
@@ -118,13 +152,14 @@ message GetRuntimeSettingsResponse {
   // back, also not over a restart.
   uint64 saved_revision = 2;
   // The last revision that this run of Flow applied in full; never above
-  // saved_revision. 0, and left out, if it has applied none since it started.
+  // saved_revision, and never going back during the run. 0, and left out, if it
+  // has applied none since it started.
   // While it is behind, parts of a later revision may be in effect.
   uint64 applied_revision = 3;
   // Why saved_revision isn't applied. Set exactly while applied_revision is
-  // behind. A short summary, safe to show: it names settings and what is
-  // missing, never a secret, a path on the host or the raw error of another
-  // system.
+  // behind; if Flow is still applying it, this says so. A short summary, safe to
+  // show to those with settings:read: it names settings and what is missing,
+  // never a secret, a path on the host or the raw error of another system.
   string apply_error = 4;
   // The seed is done. Flow seeds before it serves this route, so this is true.
   // If it is missing, there are no settings and no revision yet, and every PATCH

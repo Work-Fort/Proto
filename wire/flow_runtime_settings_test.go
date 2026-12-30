@@ -7,6 +7,7 @@ import (
 	"os"
 	"reflect"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -36,6 +37,9 @@ type flowSettingsStep struct {
 	Flags       json.RawMessage    `json:"flags"`
 	OK          bool               `json:"ok"`
 	ID          string             `json:"id"`
+	Agent       string             `json:"agent"`
+	Late        bool               `json:"late"`
+	Revision    uint64             `json:"revision,string"`
 	Body        json.RawMessage    `json:"body"`
 	Status      int                `json:"status"`
 	Code        string             `json:"code"`
@@ -43,13 +47,19 @@ type flowSettingsStep struct {
 	Answer      json.RawMessage    `json:"answer"`
 	Audit       *flowSettingsAudit `json:"audit"`
 	Running     map[string]int     `json:"running"`
-	Delivered   []string           `json:"delivered"`
+	Started     []string           `json:"started"`
 }
 
 type flowSettingsRule struct {
+	Principals   []string `json:"principals"`
 	Capabilities []string `json:"capabilities"`
 	Project      string   `json:"project"`
 	Instances    []string `json:"instances"`
+}
+
+type flowSettingsPolicy struct {
+	Groups map[string][]string `json:"groups"`
+	Rules  []flowSettingsRule  `json:"rules"`
 }
 
 type flowSettingsVectors struct {
@@ -77,10 +87,11 @@ type flowSettingsVectors struct {
 		Status int                `json:"status"`
 	} `json:"access"`
 	Grants []struct {
-		ID                 string           `json:"id"`
-		CallerCapabilities []string         `json:"caller_capabilities"`
-		Rule               flowSettingsRule `json:"rule"`
-		Status             int              `json:"status"`
+		ID                 string             `json:"id"`
+		CallerCapabilities []string           `json:"caller_capabilities"`
+		Before             flowSettingsPolicy `json:"before"`
+		After              flowSettingsPolicy `json:"after"`
+		Status             int                `json:"status"`
 	} `json:"grants"`
 }
 
@@ -115,13 +126,21 @@ type flowSettingsServer struct {
 	initialized bool
 	updatedAt   time.Time
 	updatedBy   string
-	waiting     []string
+	history     map[uint64]*flowv1.RuntimeSettings
+	waiting     []*flowSettingsWake
+	held        map[string]bool
 	// Of this run of Flow.
 	applied    uint64
+	connected  map[string]bool
 	applyError string
 	running    map[string]int
 	// Over all runs.
-	delivered []string
+	started []string
+}
+
+type flowSettingsWake struct {
+	id, agent string
+	started   bool
 }
 
 func (s *flowSettingsServer) start(t *testing.T, flags json.RawMessage, reloadError string) bool {
@@ -137,20 +156,29 @@ func (s *flowSettingsServer) start(t *testing.T, flags json.RawMessage, reloadEr
 			return false
 		}
 		s.settings, s.revision, s.initialized = seed, 1, true
+		s.history = map[uint64]*flowv1.RuntimeSettings{1: seed}
+		s.held = map[string]bool{}
 		s.updatedAt = time.Date(2026, 12, 30, 8, 0, 0, 0, time.UTC)
 	}
 	s.applied, s.running = 0, map[string]int{"auto_switch": 0, "wake_controller": 0}
-	s.reload(reloadError)
+	s.connected = map[string]bool{}
+	s.apply(s.revision, reloadError)
 	return true
 }
 
-func (s *flowSettingsServer) reload(reloadError string) {
+// apply is one try to apply a revision. One that is no longer the latest, or is
+// applied already, does nothing.
+func (s *flowSettingsServer) apply(revision uint64, reloadError string) {
+	if revision != s.revision || revision == s.applied {
+		return
+	}
+	settings := s.history[revision]
 	if s.applyError = reloadError; reloadError != "" {
 		return
 	}
 	for loop, on := range map[string]bool{
-		"auto_switch":     s.settings.AutoSwitch != flowv1.AutoSwitchMode_AUTO_SWITCH_MODE_OFF,
-		"wake_controller": s.settings.WakeController,
+		"auto_switch":     settings.AutoSwitch != flowv1.AutoSwitchMode_AUTO_SWITCH_MODE_OFF,
+		"wake_controller": settings.WakeController,
 	} {
 		if on && s.running[loop] == 0 {
 			s.running[loop]++
@@ -158,18 +186,28 @@ func (s *flowSettingsServer) reload(reloadError string) {
 			s.running[loop]--
 		}
 	}
-	s.applied = s.revision
-	s.deliver()
+	s.applied = revision
+	s.startAgents()
 }
 
-func (s *flowSettingsServer) deliver() {
-	if s.running["wake_controller"] > 0 {
-		s.delivered = append(s.delivered, s.waiting...)
-		s.waiting = nil
+// startAgents starts each agent with a wake that still needs it. One start
+// serves all wakes that wait for the agent.
+func (s *flowSettingsServer) startAgents() {
+	if s.running["wake_controller"] == 0 {
+		return
+	}
+	for _, w := range s.waiting {
+		if w.started || s.held[w.agent] || s.connected[w.agent] {
+			continue
+		}
+		s.started = append(s.started, w.agent)
+		for _, other := range s.waiting {
+			other.started = other.started || other.agent == w.agent
+		}
 	}
 }
 
-func (s *flowSettingsServer) patch(body json.RawMessage, reloadError string) (int, *flowSettingsAudit) {
+func (s *flowSettingsServer) patch(body json.RawMessage, late bool, reloadError string) (int, *flowSettingsAudit) {
 	req := &flowv1.PatchRuntimeSettingsRequest{}
 	// Strict, unlike wire.Unmarshal: an unknown field is refused.
 	if err := protojson.Unmarshal(body, req); err != nil {
@@ -205,11 +243,14 @@ func (s *flowSettingsServer) patch(body json.RawMessage, reloadError string) (in
 	if changes != nil {
 		s.settings = next
 		s.revision++
+		s.history[s.revision] = next
 		s.updatedAt, s.updatedBy = time.Date(2026, 12, 30, 9, 0, 0, 0, time.UTC), "alice"
 		audit = &flowSettingsAudit{"alice", protojsonUint(s.revision), changes}
 	}
-	if s.applied < s.revision {
-		s.reload(reloadError)
+	if late {
+		s.applyError = "revision " + strconv.FormatUint(s.revision, 10) + " is being applied"
+	} else {
+		s.apply(s.revision, reloadError)
 	}
 	return 200, audit
 }
@@ -316,7 +357,7 @@ func TestFlowRuntimeSettingsSequences(t *testing.T) {
 					}
 				case "patch":
 					var status int
-					status, audit = s.patch(step.Body, step.ReloadError)
+					status, audit = s.patch(step.Body, step.Late, step.ReloadError)
 					if status != step.Status {
 						t.Fatalf("step %d: status is %d, want %d", i, status, step.Status)
 					}
@@ -327,10 +368,23 @@ func TestFlowRuntimeSettingsSequences(t *testing.T) {
 						t.Errorf("step %d: a refused PATCH changed the settings", i)
 					}
 				case "reload":
-					s.reload(step.ReloadError)
+					s.apply(s.revision, step.ReloadError)
+				case "apply":
+					s.apply(step.Revision, step.ReloadError)
 				case "wake":
-					s.waiting = append(s.waiting, step.ID)
-					s.deliver()
+					s.waiting = append(s.waiting, &flowSettingsWake{id: step.ID, agent: step.Agent})
+					s.startAgents()
+				case "ack", "expire":
+					n := len(s.waiting)
+					s.waiting = slices.DeleteFunc(s.waiting, func(w *flowSettingsWake) bool { return w.id == step.ID })
+					if len(s.waiting) != n-1 {
+						t.Fatalf("step %d: no wake %q is waiting", i, step.ID)
+					}
+				case "hold", "release":
+					s.held[step.Agent] = step.Do == "hold"
+					s.startAgents()
+				case "connect":
+					s.connected[step.Agent] = true
 				case "get":
 				default:
 					t.Fatalf("step %d: unknown %q", i, step.Do)
@@ -346,8 +400,8 @@ func TestFlowRuntimeSettingsSequences(t *testing.T) {
 				if step.Running != nil && !reflect.DeepEqual(s.running, step.Running) {
 					t.Errorf("step %d: running is %v, want %v", i, s.running, step.Running)
 				}
-				if step.Delivered != nil && !slices.Equal(s.delivered, step.Delivered) {
-					t.Errorf("step %d: delivered is %v, want %v", i, s.delivered, step.Delivered)
+				if step.Started != nil && !slices.Equal(s.started, step.Started) {
+					t.Errorf("step %d: started is %v, want %v", i, s.started, step.Started)
 				}
 			}
 		})
@@ -374,20 +428,59 @@ func TestFlowRuntimeSettingsPatchPresence(t *testing.T) {
 	}
 }
 
-func flowSettingsGlobal(r flowSettingsRule) bool { return r.Project == "*" && len(r.Instances) == 0 }
+var flowSettingsRights = []string{"settings:read", "settings:write"}
+
+// gives reports whether the rule gives one of flowSettingsRights: only a global
+// rule does, by name or with "*".
+func (r flowSettingsRule) gives(right string) bool {
+	return r.global() && (slices.Contains(r.Capabilities, right) || slices.Contains(r.Capabilities, "*"))
+}
+
+func (r flowSettingsRule) global() bool { return r.Project == "*" && len(r.Instances) == 0 }
+
+func (r flowSettingsRule) names() bool {
+	return slices.ContainsFunc(flowSettingsRights, func(right string) bool { return slices.Contains(r.Capabilities, right) })
+}
+
+// holders returns who has which right: the entries of the rules, and the
+// members of their groups.
+func (p flowSettingsPolicy) holders() map[string]bool {
+	out := map[string]bool{}
+	for _, r := range p.Rules {
+		for _, right := range flowSettingsRights {
+			if !r.gives(right) {
+				continue
+			}
+			for _, entry := range r.Principals {
+				out[right+" "+entry] = true
+				if group, ok := strings.CutPrefix(entry, "group:"); ok {
+					for _, member := range p.Groups[group] {
+						out[right+" "+member] = true
+					}
+				}
+			}
+		}
+	}
+	return out
+}
+
+// naming returns the rules that name one of the rights.
+func (p flowSettingsPolicy) naming() []flowSettingsRule {
+	return slices.DeleteFunc(slices.Clone(p.Rules), func(r flowSettingsRule) bool { return !r.names() })
+}
 
 func TestFlowRuntimeSettingsAccess(t *testing.T) {
-	need := map[string]string{"GET": "settings:read", "PATCH": "settings:write"}
+	need := map[string][]string{"GET": {"settings:read"}, "PATCH": {"settings:read", "settings:write"}}
 	for _, v := range loadFlowSettingsVectors(t).Access {
 		t.Run(v.ID, func(t *testing.T) {
-			if need[v.Method] == "" || (v.Caller != "person" && v.Caller != "service") {
+			if need[v.Method] == nil || (v.Caller != "person" && v.Caller != "service") {
 				t.Fatalf("unknown method %q or caller %q", v.Method, v.Caller)
 			}
 			// The kind of caller makes no difference.
-			status := 403
-			for _, r := range v.Rules {
-				if flowSettingsGlobal(r) && (slices.Contains(r.Capabilities, need[v.Method]) || slices.Contains(r.Capabilities, "*")) {
-					status = 200
+			status := 200
+			for _, right := range need[v.Method] {
+				if !slices.ContainsFunc(v.Rules, func(r flowSettingsRule) bool { return r.gives(right) }) {
+					status = 403
 				}
 			}
 			if status != v.Status {
@@ -400,10 +493,13 @@ func TestFlowRuntimeSettingsAccess(t *testing.T) {
 func TestFlowRuntimeSettingsGrants(t *testing.T) {
 	for _, v := range loadFlowSettingsVectors(t).Grants {
 		t.Run(v.ID, func(t *testing.T) {
+			super := slices.Contains(v.CallerCapabilities, "policy:super_admin")
+			same := reflect.DeepEqual(v.Before.holders(), v.After.holders()) &&
+				reflect.DeepEqual(v.Before.naming(), v.After.naming())
 			status := 200
-			if !slices.Contains(v.CallerCapabilities, "policy:super_admin") {
+			if !super && (!same || !slices.Contains(v.CallerCapabilities, "policy:operate")) {
 				status = 403
-			} else if !flowSettingsGlobal(v.Rule) {
+			} else if slices.ContainsFunc(v.After.naming(), func(r flowSettingsRule) bool { return !r.global() }) {
 				status = 422
 			}
 			if status != v.Status {

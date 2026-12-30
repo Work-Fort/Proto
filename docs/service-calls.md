@@ -702,10 +702,13 @@ whether it advertises its notification path. The rules are in
 [`runtime_settings.proto`](../proto/workfort/flow/v1/runtime_settings.proto), with cases in
 [`flow_runtime_settings_v1.json`](../contract-tests/flow_runtime_settings_v1.json):
 
-- **Global rights.** `GET /v1/settings/runtime` needs `settings:read` and `PATCH` needs
-  `settings:write`. Only a rule with the project `*` that isn't limited to instances gives
-  them. No project role, `policy:operate` or service identity implies them, and only
-  `policy:super_admin` manages the rules that name them.
+- **Global rights.** `GET /v1/settings/runtime` needs `settings:read`. `PATCH` needs both
+  `settings:read` and `settings:write`, because it answers with all settings. Only a rule
+  with the project `*` that isn't limited to instances gives them; with the capability `*`
+  it gives both. No project role, `policy:operate`, `policy:super_admin` or service identity
+  implies them.
+- **Protected grants.** Only `policy:super_admin` may change who has these rights: by a rule
+  that names them, by a global rule for `*`, or by the members of a group that has them.
 - **One seed.** The flags and the environment are read once, at the first start, and stored
   as revision 1 with a durable mark. After that they do nothing, also when every setting is
   `false` or off.
@@ -717,7 +720,14 @@ whether it advertises its notification path. The rules are in
   `saved_revision`, `apply_error` says why, and a client shows the change as pending.
 - **Dry run has effects.** In `AUTO_SWITCH_MODE_DRY_RUN`, `pool_reset` rules can still fire.
   A client that offers the mode says so.
-- **Safe reload.** Toggling never leaves two of a loop running and never loses a wake.
+- **Health.** Flow's health says only that it is degraded. `apply_error`, the settings and
+  the revisions need `settings:read`.
+- **Safe reload.** Flow applies one revision at a time, so a late older one never undoes a
+  newer one. Toggling never leaves two of a loop running.
+- **Wakes.** `wake_controller` off suspends only automatic starts, also those for schedules
+  and retries. Wakes can still be acknowledged, and they expire as usual. Turned on again,
+  Flow starts agents only for wakes that are still waiting, valid and needed, under the usual
+  hold rules, and never twice for the same wakes.
 - **Not here.** The projects of worker resources stay in `/v1/worker-resources`, and there
   are no forge credentials.
 

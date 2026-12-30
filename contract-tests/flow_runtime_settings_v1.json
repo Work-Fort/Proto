@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Contract vectors for Flow's runtime settings; the rules are in proto/workfort/flow/v1/runtime_settings.proto. All names and values are synthetic. `modes`: `value` as auto_switch of RuntimeSettings; `number` is what a reader with the wire helpers gets, `written` what it writes again (null: left out), and `patch_ok` whether Flow takes the value in a PATCH. `snapshots`: `body` is a GetRuntimeSettingsResponse and `state` what a client shows: `none`, `applied` or `pending`. `sequences` run in order on one empty database. `start` is a start of Flow with the old `flags`; `ok` false: it stops. `reload` is a try of Flow to apply the saved settings. `reload_error`: applying fails in this step, with that summary; otherwise it succeeds. `wake`: Flow accepts a wake. `answer` is the body of the PATCH, or of a GET after the step; a refused PATCH has none and changes nothing. `code` is Problem.code. `audit` is what the step records; without it nothing is recorded. `running` is the number of loops of each kind after the step, and `delivered` all wakes delivered so far. updated_at is 08:00 for the seed and 09:00 for changes. `access`: `rules` are the policy rules that match the caller. `grants`: the answer when a caller with these global capabilities adds `rule` to the policy.",
+  "description": "Contract vectors for Flow's runtime settings; the rules are in proto/workfort/flow/v1/runtime_settings.proto. All names and values are synthetic. `modes`: `value` as auto_switch of RuntimeSettings; `number` is what a reader with the wire helpers gets, `written` what it writes again (null: left out), and `patch_ok` whether Flow takes the value in a PATCH. `snapshots`: `body` is a GetRuntimeSettingsResponse and `state` what a client shows: `none`, `applied` or `pending`. `sequences` run in order on one empty database. `start` is a start of Flow with the old `flags`; `ok` false: it stops. `reload` is a try of Flow to apply the saved settings. `reload_error`: applying fails in this step, with that summary; otherwise it succeeds. `wake`: Flow accepts the wake `id` for `agent`. `ack`: its agent acknowledges it. `expire`: its time is over. `hold` and `release`: a hold on `agent` begins and ends. `connect`: `agent` opens its wake stream. `late`: the PATCH has stored its change but not applied it yet, and `answer` is that of a GET at that time; `apply` is its try for `revision`, which comes only now. `answer` is the body of the PATCH, or of a GET after the step; a refused PATCH has none and changes nothing. `code` is Problem.code. `audit` is what the step records; without it nothing is recorded. `running` is the number of loops of each kind after the step, and `started` the agents that Flow started so far, once per start. updated_at is 08:00 for the seed and 09:00 for changes. `access`: `rules` are the policy rules that match the caller. `grants`: the answer when a caller with these global capabilities changes the policy from `before` to `after`.",
   "modes": [
     {
       "id": "off",
@@ -1224,7 +1224,7 @@
     },
     {
       "id": "off_on_off",
-      "title": "Toggling never leaves two loops and never loses a wake",
+      "title": "Toggling never leaves two loops and loses no wake that is still valid",
       "steps": [
         {
           "do": "start",
@@ -1247,7 +1247,8 @@
         {
           "do": "wake",
           "id": "wake-1",
-          "delivered": []
+          "agent": "agt_1",
+          "started": []
         },
         {
           "do": "patch",
@@ -1278,8 +1279,8 @@
               }
             ]
           },
-          "delivered": [
-            "wake-1"
+          "started": [
+            "agt_1"
           ],
           "running": {
             "auto_switch": 0,
@@ -1345,8 +1346,9 @@
         {
           "do": "wake",
           "id": "wake-2",
-          "delivered": [
-            "wake-1"
+          "agent": "agt_2",
+          "started": [
+            "agt_1"
           ]
         },
         {
@@ -1384,9 +1386,9 @@
               }
             ]
           },
-          "delivered": [
-            "wake-1",
-            "wake-2"
+          "started": [
+            "agt_1",
+            "agt_2"
           ],
           "running": {
             "auto_switch": 1,
@@ -1461,9 +1463,9 @@
               }
             ]
           },
-          "delivered": [
-            "wake-1",
-            "wake-2"
+          "started": [
+            "agt_1",
+            "agt_2"
           ],
           "running": {
             "auto_switch": 0,
@@ -1471,11 +1473,565 @@
           }
         }
       ]
+    },
+    {
+      "id": "wakes_while_off",
+      "title": "Started with the wake controller off: turning it on starts agents only for wakes that are waiting, valid and needed",
+      "steps": [
+        {
+          "do": "start",
+          "flags": {
+            "wake_controller": false
+          },
+          "ok": true,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF"
+            },
+            "saved_revision": "1",
+            "applied_revision": "1",
+            "initialized": true,
+            "updated_at": "2026-12-30T08:00:00Z"
+          },
+          "running": {
+            "auto_switch": 0,
+            "wake_controller": 0
+          }
+        },
+        {
+          "do": "wake",
+          "id": "wake-1",
+          "agent": "agt_waiting",
+          "started": []
+        },
+        {
+          "do": "wake",
+          "id": "wake-2",
+          "agent": "agt_waiting",
+          "started": []
+        },
+        {
+          "do": "wake",
+          "id": "wake-3",
+          "agent": "agt_acknowledged",
+          "started": []
+        },
+        {
+          "do": "wake",
+          "id": "wake-4",
+          "agent": "agt_expired",
+          "started": []
+        },
+        {
+          "do": "hold",
+          "agent": "agt_held"
+        },
+        {
+          "do": "wake",
+          "id": "wake-5",
+          "agent": "agt_held",
+          "started": []
+        },
+        {
+          "do": "wake",
+          "id": "wake-6",
+          "agent": "agt_connected",
+          "started": []
+        },
+        {
+          "do": "ack",
+          "id": "wake-3"
+        },
+        {
+          "do": "expire",
+          "id": "wake-4"
+        },
+        {
+          "do": "start",
+          "flags": {
+            "wake_controller": true
+          },
+          "ok": true,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF"
+            },
+            "saved_revision": "1",
+            "applied_revision": "1",
+            "initialized": true,
+            "updated_at": "2026-12-30T08:00:00Z"
+          },
+          "running": {
+            "auto_switch": 0,
+            "wake_controller": 0
+          },
+          "started": []
+        },
+        {
+          "do": "connect",
+          "agent": "agt_connected",
+          "started": []
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "1",
+            "wake_controller": true
+          },
+          "status": 200,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true
+            },
+            "saved_revision": "2",
+            "applied_revision": "2",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          },
+          "audit": {
+            "actor": "alice",
+            "revision": "2",
+            "changes": [
+              {
+                "setting": "wake_controller",
+                "from": false,
+                "to": true
+              }
+            ]
+          },
+          "running": {
+            "auto_switch": 0,
+            "wake_controller": 1
+          },
+          "started": [
+            "agt_waiting"
+          ]
+        },
+        {
+          "do": "release",
+          "agent": "agt_held",
+          "started": [
+            "agt_waiting",
+            "agt_held"
+          ]
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "2",
+            "wake_controller": false
+          },
+          "status": 200,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF"
+            },
+            "saved_revision": "3",
+            "applied_revision": "3",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          },
+          "audit": {
+            "actor": "alice",
+            "revision": "3",
+            "changes": [
+              {
+                "setting": "wake_controller",
+                "from": true,
+                "to": false
+              }
+            ]
+          },
+          "running": {
+            "auto_switch": 0,
+            "wake_controller": 0
+          }
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "3",
+            "wake_controller": true
+          },
+          "status": 200,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true
+            },
+            "saved_revision": "4",
+            "applied_revision": "4",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          },
+          "audit": {
+            "actor": "alice",
+            "revision": "4",
+            "changes": [
+              {
+                "setting": "wake_controller",
+                "from": false,
+                "to": true
+              }
+            ]
+          },
+          "running": {
+            "auto_switch": 0,
+            "wake_controller": 1
+          },
+          "started": [
+            "agt_waiting",
+            "agt_held"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hold_released_while_off",
+      "title": "The end of a hold starts nothing while the wake controller is off, and a wake that expires meanwhile stays expired",
+      "steps": [
+        {
+          "do": "start",
+          "flags": {
+            "wake_controller": true
+          },
+          "ok": true,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true
+            },
+            "saved_revision": "1",
+            "applied_revision": "1",
+            "initialized": true,
+            "updated_at": "2026-12-30T08:00:00Z"
+          },
+          "running": {
+            "auto_switch": 0,
+            "wake_controller": 1
+          }
+        },
+        {
+          "do": "hold",
+          "agent": "agt_1"
+        },
+        {
+          "do": "hold",
+          "agent": "agt_2"
+        },
+        {
+          "do": "wake",
+          "id": "wake-1",
+          "agent": "agt_1",
+          "started": []
+        },
+        {
+          "do": "wake",
+          "id": "wake-2",
+          "agent": "agt_2",
+          "started": []
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "1",
+            "wake_controller": false
+          },
+          "status": 200,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF"
+            },
+            "saved_revision": "2",
+            "applied_revision": "2",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          },
+          "audit": {
+            "actor": "alice",
+            "revision": "2",
+            "changes": [
+              {
+                "setting": "wake_controller",
+                "from": true,
+                "to": false
+              }
+            ]
+          },
+          "running": {
+            "auto_switch": 0,
+            "wake_controller": 0
+          },
+          "started": []
+        },
+        {
+          "do": "release",
+          "agent": "agt_1",
+          "started": []
+        },
+        {
+          "do": "release",
+          "agent": "agt_2",
+          "started": []
+        },
+        {
+          "do": "expire",
+          "id": "wake-2"
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "2",
+            "wake_controller": true
+          },
+          "status": 200,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true
+            },
+            "saved_revision": "3",
+            "applied_revision": "2",
+            "apply_error": "wake_controller: no agent directory is configured",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          },
+          "audit": {
+            "actor": "alice",
+            "revision": "3",
+            "changes": [
+              {
+                "setting": "wake_controller",
+                "from": false,
+                "to": true
+              }
+            ]
+          },
+          "running": {
+            "auto_switch": 0,
+            "wake_controller": 0
+          },
+          "started": [],
+          "reload_error": "wake_controller: no agent directory is configured"
+        },
+        {
+          "do": "reload",
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true
+            },
+            "saved_revision": "3",
+            "applied_revision": "3",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          },
+          "running": {
+            "auto_switch": 0,
+            "wake_controller": 1
+          },
+          "started": [
+            "agt_1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "late_older_apply",
+      "title": "A late try to apply an older revision does not undo a newer one",
+      "steps": [
+        {
+          "do": "start",
+          "flags": {},
+          "ok": true,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF"
+            },
+            "saved_revision": "1",
+            "applied_revision": "1",
+            "initialized": true,
+            "updated_at": "2026-12-30T08:00:00Z"
+          },
+          "running": {
+            "auto_switch": 0,
+            "wake_controller": 0
+          }
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "1",
+            "wake_controller": true
+          },
+          "status": 200,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true
+            },
+            "saved_revision": "2",
+            "applied_revision": "1",
+            "apply_error": "revision 2 is being applied",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          },
+          "audit": {
+            "actor": "alice",
+            "revision": "2",
+            "changes": [
+              {
+                "setting": "wake_controller",
+                "from": false,
+                "to": true
+              }
+            ]
+          },
+          "running": {
+            "auto_switch": 0,
+            "wake_controller": 0
+          },
+          "late": true
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "2",
+            "wake_controller": false
+          },
+          "status": 200,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF"
+            },
+            "saved_revision": "3",
+            "applied_revision": "3",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          },
+          "audit": {
+            "actor": "alice",
+            "revision": "3",
+            "changes": [
+              {
+                "setting": "wake_controller",
+                "from": true,
+                "to": false
+              }
+            ]
+          },
+          "running": {
+            "auto_switch": 0,
+            "wake_controller": 0
+          }
+        },
+        {
+          "do": "apply",
+          "revision": "2",
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF"
+            },
+            "saved_revision": "3",
+            "applied_revision": "3",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          },
+          "running": {
+            "auto_switch": 0,
+            "wake_controller": 0
+          }
+        },
+        {
+          "do": "patch",
+          "body": {
+            "expected_revision": "3",
+            "wake_controller": true
+          },
+          "status": 200,
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true
+            },
+            "saved_revision": "4",
+            "applied_revision": "3",
+            "apply_error": "wake_controller: no agent directory is configured",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          },
+          "audit": {
+            "actor": "alice",
+            "revision": "4",
+            "changes": [
+              {
+                "setting": "wake_controller",
+                "from": false,
+                "to": true
+              }
+            ]
+          },
+          "running": {
+            "auto_switch": 0,
+            "wake_controller": 0
+          },
+          "reload_error": "wake_controller: no agent directory is configured"
+        },
+        {
+          "do": "apply",
+          "revision": "2",
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true
+            },
+            "saved_revision": "4",
+            "applied_revision": "3",
+            "apply_error": "wake_controller: no agent directory is configured",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          },
+          "running": {
+            "auto_switch": 0,
+            "wake_controller": 0
+          }
+        },
+        {
+          "do": "reload",
+          "answer": {
+            "settings": {
+              "auto_switch": "AUTO_SWITCH_MODE_OFF",
+              "wake_controller": true
+            },
+            "saved_revision": "4",
+            "applied_revision": "4",
+            "initialized": true,
+            "updated_at": "2026-12-30T09:00:00Z",
+            "updated_by": "alice"
+          },
+          "running": {
+            "auto_switch": 0,
+            "wake_controller": 1
+          }
+        }
+      ]
     }
   ],
   "access": [
     {
-      "id": "read_global",
+      "id": "read_only_get",
       "method": "GET",
       "caller": "person",
       "rules": [
@@ -1489,21 +2045,7 @@
       "status": 200
     },
     {
-      "id": "write_global",
-      "method": "PATCH",
-      "caller": "person",
-      "rules": [
-        {
-          "capabilities": [
-            "settings:write"
-          ],
-          "project": "*"
-        }
-      ],
-      "status": 200
-    },
-    {
-      "id": "read_does_not_write",
+      "id": "read_only_patch",
       "method": "PATCH",
       "caller": "person",
       "rules": [
@@ -1517,7 +2059,7 @@
       "status": 403
     },
     {
-      "id": "write_does_not_read",
+      "id": "write_only_get",
       "method": "GET",
       "caller": "person",
       "rules": [
@@ -1531,7 +2073,85 @@
       "status": 403
     },
     {
-      "id": "global_wildcard",
+      "id": "write_only_patch",
+      "method": "PATCH",
+      "caller": "person",
+      "rules": [
+        {
+          "capabilities": [
+            "settings:write"
+          ],
+          "project": "*"
+        }
+      ],
+      "status": 403
+    },
+    {
+      "id": "both_get",
+      "method": "GET",
+      "caller": "person",
+      "rules": [
+        {
+          "capabilities": [
+            "settings:read",
+            "settings:write"
+          ],
+          "project": "*"
+        }
+      ],
+      "status": 200
+    },
+    {
+      "id": "both_patch",
+      "method": "PATCH",
+      "caller": "person",
+      "rules": [
+        {
+          "capabilities": [
+            "settings:read",
+            "settings:write"
+          ],
+          "project": "*"
+        }
+      ],
+      "status": 200
+    },
+    {
+      "id": "both_in_two_rules",
+      "method": "PATCH",
+      "caller": "person",
+      "rules": [
+        {
+          "capabilities": [
+            "settings:read"
+          ],
+          "project": "*"
+        },
+        {
+          "capabilities": [
+            "settings:write"
+          ],
+          "project": "*"
+        }
+      ],
+      "status": 200
+    },
+    {
+      "id": "global_wildcard_get",
+      "method": "GET",
+      "caller": "person",
+      "rules": [
+        {
+          "capabilities": [
+            "*"
+          ],
+          "project": "*"
+        }
+      ],
+      "status": 200
+    },
+    {
+      "id": "global_wildcard_patch",
       "method": "PATCH",
       "caller": "person",
       "rules": [
@@ -1543,6 +2163,86 @@
         }
       ],
       "status": 200
+    },
+    {
+      "id": "global_read_project_write",
+      "method": "PATCH",
+      "caller": "person",
+      "rules": [
+        {
+          "capabilities": [
+            "settings:read"
+          ],
+          "project": "*"
+        },
+        {
+          "capabilities": [
+            "settings:write"
+          ],
+          "project": "prj_1"
+        }
+      ],
+      "status": 403
+    },
+    {
+      "id": "project_read_global_write",
+      "method": "PATCH",
+      "caller": "person",
+      "rules": [
+        {
+          "capabilities": [
+            "settings:read"
+          ],
+          "project": "prj_1"
+        },
+        {
+          "capabilities": [
+            "settings:write"
+          ],
+          "project": "*"
+        }
+      ],
+      "status": 403
+    },
+    {
+      "id": "project_read_global_write_get",
+      "method": "GET",
+      "caller": "person",
+      "rules": [
+        {
+          "capabilities": [
+            "settings:read"
+          ],
+          "project": "prj_1"
+        },
+        {
+          "capabilities": [
+            "settings:write"
+          ],
+          "project": "*"
+        }
+      ],
+      "status": 403
+    },
+    {
+      "id": "global_read_project_wildcard",
+      "method": "PATCH",
+      "caller": "person",
+      "rules": [
+        {
+          "capabilities": [
+            "settings:read"
+          ],
+          "project": "*"
+        },
+        {
+          "capabilities": [
+            "*"
+          ],
+          "project": "prj_1"
+        }
+      ],
+      "status": 403
     },
     {
       "id": "project_id",
@@ -1565,6 +2265,7 @@
       "rules": [
         {
           "capabilities": [
+            "settings:read",
             "settings:write"
           ],
           "project": "team-*"
@@ -1579,6 +2280,7 @@
       "rules": [
         {
           "capabilities": [
+            "settings:read",
             "settings:write"
           ],
           "project": "self"
@@ -1601,10 +2303,16 @@
       "status": 403
     },
     {
-      "id": "limited_to_instances",
+      "id": "write_limited_to_instances",
       "method": "PATCH",
       "caller": "person",
       "rules": [
+        {
+          "capabilities": [
+            "settings:read"
+          ],
+          "project": "*"
+        },
         {
           "capabilities": [
             "settings:write"
@@ -1618,7 +2326,38 @@
       "status": 403
     },
     {
-      "id": "policy_operate",
+      "id": "wildcard_limited_to_instances",
+      "method": "PATCH",
+      "caller": "person",
+      "rules": [
+        {
+          "capabilities": [
+            "*"
+          ],
+          "project": "*",
+          "instances": [
+            "ins_1"
+          ]
+        }
+      ],
+      "status": 403
+    },
+    {
+      "id": "policy_operate_get",
+      "method": "GET",
+      "caller": "person",
+      "rules": [
+        {
+          "capabilities": [
+            "policy:operate"
+          ],
+          "project": "*"
+        }
+      ],
+      "status": 403
+    },
+    {
+      "id": "policy_operate_patch",
       "method": "PATCH",
       "caller": "person",
       "rules": [
@@ -1632,7 +2371,21 @@
       "status": 403
     },
     {
-      "id": "policy_super_admin_alone",
+      "id": "policy_super_admin_get",
+      "method": "GET",
+      "caller": "person",
+      "rules": [
+        {
+          "capabilities": [
+            "policy:super_admin"
+          ],
+          "project": "*"
+        }
+      ],
+      "status": 403
+    },
+    {
+      "id": "policy_super_admin_patch",
       "method": "PATCH",
       "caller": "person",
       "rules": [
@@ -1682,7 +2435,21 @@
       "status": 403
     },
     {
-      "id": "service_with_grant",
+      "id": "service_read_only_patch",
+      "method": "PATCH",
+      "caller": "service",
+      "rules": [
+        {
+          "capabilities": [
+            "settings:read"
+          ],
+          "project": "*"
+        }
+      ],
+      "status": 403
+    },
+    {
+      "id": "service_with_read",
       "method": "GET",
       "caller": "service",
       "rules": [
@@ -1694,45 +2461,194 @@
         }
       ],
       "status": 200
+    },
+    {
+      "id": "service_with_both",
+      "method": "PATCH",
+      "caller": "service",
+      "rules": [
+        {
+          "capabilities": [
+            "settings:read",
+            "settings:write"
+          ],
+          "project": "*"
+        }
+      ],
+      "status": 200
     }
   ],
   "grants": [
     {
-      "id": "super_admin",
+      "id": "super_admin_adds",
       "caller_capabilities": [
         "policy:super_admin"
       ],
-      "rule": {
-        "capabilities": [
-          "settings:write"
-        ],
-        "project": "*"
+      "before": {
+        "groups": {},
+        "rules": []
+      },
+      "after": {
+        "groups": {},
+        "rules": [
+          {
+            "principals": [
+              "bob"
+            ],
+            "capabilities": [
+              "settings:read",
+              "settings:write"
+            ],
+            "project": "*"
+          }
+        ]
       },
       "status": 200
     },
     {
-      "id": "super_admin_read",
+      "id": "super_admin_adds_wildcard",
       "caller_capabilities": [
         "policy:super_admin"
       ],
-      "rule": {
-        "capabilities": [
-          "settings:read"
-        ],
-        "project": "*"
+      "before": {
+        "groups": {},
+        "rules": []
+      },
+      "after": {
+        "groups": {},
+        "rules": [
+          {
+            "principals": [
+              "bob"
+            ],
+            "capabilities": [
+              "*"
+            ],
+            "project": "*"
+          }
+        ]
       },
       "status": 200
     },
     {
-      "id": "operate",
+      "id": "super_admin_changes_group",
+      "caller_capabilities": [
+        "policy:super_admin"
+      ],
+      "before": {
+        "groups": {
+          "ops": [
+            "bob"
+          ]
+        },
+        "rules": [
+          {
+            "principals": [
+              "group:ops"
+            ],
+            "capabilities": [
+              "settings:read",
+              "settings:write"
+            ],
+            "project": "*"
+          }
+        ]
+      },
+      "after": {
+        "groups": {
+          "ops": [
+            "bob",
+            "carol"
+          ]
+        },
+        "rules": [
+          {
+            "principals": [
+              "group:ops"
+            ],
+            "capabilities": [
+              "settings:read",
+              "settings:write"
+            ],
+            "project": "*"
+          }
+        ]
+      },
+      "status": 200
+    },
+    {
+      "id": "operate_adds_read",
       "caller_capabilities": [
         "policy:operate"
       ],
-      "rule": {
-        "capabilities": [
-          "settings:read"
-        ],
-        "project": "*"
+      "before": {
+        "groups": {},
+        "rules": []
+      },
+      "after": {
+        "groups": {},
+        "rules": [
+          {
+            "principals": [
+              "bob"
+            ],
+            "capabilities": [
+              "settings:read"
+            ],
+            "project": "*"
+          }
+        ]
+      },
+      "status": 403
+    },
+    {
+      "id": "operate_adds_write",
+      "caller_capabilities": [
+        "policy:operate"
+      ],
+      "before": {
+        "groups": {},
+        "rules": []
+      },
+      "after": {
+        "groups": {},
+        "rules": [
+          {
+            "principals": [
+              "bob"
+            ],
+            "capabilities": [
+              "settings:write"
+            ],
+            "project": "*"
+          }
+        ]
+      },
+      "status": 403
+    },
+    {
+      "id": "operate_removes",
+      "caller_capabilities": [
+        "policy:operate"
+      ],
+      "before": {
+        "groups": {},
+        "rules": [
+          {
+            "principals": [
+              "bob"
+            ],
+            "capabilities": [
+              "settings:read",
+              "settings:write"
+            ],
+            "project": "*"
+          }
+        ]
+      },
+      "after": {
+        "groups": {},
+        "rules": []
       },
       "status": 403
     },
@@ -1742,35 +2658,518 @@
         "settings:read",
         "settings:write"
       ],
-      "rule": {
-        "capabilities": [
-          "settings:write"
-        ],
-        "project": "*"
+      "before": {
+        "groups": {},
+        "rules": []
+      },
+      "after": {
+        "groups": {},
+        "rules": [
+          {
+            "principals": [
+              "bob"
+            ],
+            "capabilities": [
+              "settings:read",
+              "settings:write"
+            ],
+            "project": "*"
+          }
+        ]
       },
       "status": 403
     },
     {
       "id": "nobody",
       "caller_capabilities": [],
-      "rule": {
-        "capabilities": [
-          "settings:read"
-        ],
-        "project": "*"
+      "before": {
+        "groups": {},
+        "rules": []
+      },
+      "after": {
+        "groups": {},
+        "rules": [
+          {
+            "principals": [
+              "bob"
+            ],
+            "capabilities": [
+              "settings:read"
+            ],
+            "project": "*"
+          }
+        ]
       },
       "status": 403
+    },
+    {
+      "id": "operate_adds_wildcard",
+      "caller_capabilities": [
+        "policy:operate"
+      ],
+      "before": {
+        "groups": {},
+        "rules": []
+      },
+      "after": {
+        "groups": {},
+        "rules": [
+          {
+            "principals": [
+              "bob"
+            ],
+            "capabilities": [
+              "*"
+            ],
+            "project": "*"
+          }
+        ]
+      },
+      "status": 403
+    },
+    {
+      "id": "operate_removes_wildcard",
+      "caller_capabilities": [
+        "policy:operate"
+      ],
+      "before": {
+        "groups": {},
+        "rules": [
+          {
+            "principals": [
+              "bob"
+            ],
+            "capabilities": [
+              "*"
+            ],
+            "project": "*"
+          }
+        ]
+      },
+      "after": {
+        "groups": {},
+        "rules": []
+      },
+      "status": 403
+    },
+    {
+      "id": "operate_adds_to_wildcard_rule",
+      "caller_capabilities": [
+        "policy:operate"
+      ],
+      "before": {
+        "groups": {},
+        "rules": [
+          {
+            "principals": [
+              "bob"
+            ],
+            "capabilities": [
+              "*"
+            ],
+            "project": "*"
+          }
+        ]
+      },
+      "after": {
+        "groups": {},
+        "rules": [
+          {
+            "principals": [
+              "bob",
+              "carol"
+            ],
+            "capabilities": [
+              "*"
+            ],
+            "project": "*"
+          }
+        ]
+      },
+      "status": 403
+    },
+    {
+      "id": "operate_makes_wildcard_global",
+      "caller_capabilities": [
+        "policy:operate"
+      ],
+      "before": {
+        "groups": {},
+        "rules": [
+          {
+            "principals": [
+              "bob"
+            ],
+            "capabilities": [
+              "*"
+            ],
+            "project": "prj_1"
+          }
+        ]
+      },
+      "after": {
+        "groups": {},
+        "rules": [
+          {
+            "principals": [
+              "bob"
+            ],
+            "capabilities": [
+              "*"
+            ],
+            "project": "*"
+          }
+        ]
+      },
+      "status": 403
+    },
+    {
+      "id": "operate_makes_wildcard_local",
+      "caller_capabilities": [
+        "policy:operate"
+      ],
+      "before": {
+        "groups": {},
+        "rules": [
+          {
+            "principals": [
+              "bob"
+            ],
+            "capabilities": [
+              "*"
+            ],
+            "project": "*"
+          }
+        ]
+      },
+      "after": {
+        "groups": {},
+        "rules": [
+          {
+            "principals": [
+              "bob"
+            ],
+            "capabilities": [
+              "*"
+            ],
+            "project": "prj_1"
+          }
+        ]
+      },
+      "status": 403
+    },
+    {
+      "id": "operate_adds_member",
+      "caller_capabilities": [
+        "policy:operate"
+      ],
+      "before": {
+        "groups": {
+          "ops": [
+            "bob"
+          ]
+        },
+        "rules": [
+          {
+            "principals": [
+              "group:ops"
+            ],
+            "capabilities": [
+              "settings:read",
+              "settings:write"
+            ],
+            "project": "*"
+          }
+        ]
+      },
+      "after": {
+        "groups": {
+          "ops": [
+            "bob",
+            "carol"
+          ]
+        },
+        "rules": [
+          {
+            "principals": [
+              "group:ops"
+            ],
+            "capabilities": [
+              "settings:read",
+              "settings:write"
+            ],
+            "project": "*"
+          }
+        ]
+      },
+      "status": 403
+    },
+    {
+      "id": "operate_removes_member",
+      "caller_capabilities": [
+        "policy:operate"
+      ],
+      "before": {
+        "groups": {
+          "ops": [
+            "bob",
+            "carol"
+          ]
+        },
+        "rules": [
+          {
+            "principals": [
+              "group:ops"
+            ],
+            "capabilities": [
+              "settings:read",
+              "settings:write"
+            ],
+            "project": "*"
+          }
+        ]
+      },
+      "after": {
+        "groups": {
+          "ops": [
+            "bob"
+          ]
+        },
+        "rules": [
+          {
+            "principals": [
+              "group:ops"
+            ],
+            "capabilities": [
+              "settings:read",
+              "settings:write"
+            ],
+            "project": "*"
+          }
+        ]
+      },
+      "status": 403
+    },
+    {
+      "id": "operate_adds_member_wildcard",
+      "caller_capabilities": [
+        "policy:operate"
+      ],
+      "before": {
+        "groups": {
+          "ops": [
+            "bob"
+          ]
+        },
+        "rules": [
+          {
+            "principals": [
+              "group:ops"
+            ],
+            "capabilities": [
+              "*"
+            ],
+            "project": "*"
+          }
+        ]
+      },
+      "after": {
+        "groups": {
+          "ops": [
+            "bob",
+            "carol"
+          ]
+        },
+        "rules": [
+          {
+            "principals": [
+              "group:ops"
+            ],
+            "capabilities": [
+              "*"
+            ],
+            "project": "*"
+          }
+        ]
+      },
+      "status": 403
+    },
+    {
+      "id": "operate_creates_named_group",
+      "caller_capabilities": [
+        "policy:operate"
+      ],
+      "before": {
+        "groups": {},
+        "rules": [
+          {
+            "principals": [
+              "group:ops"
+            ],
+            "capabilities": [
+              "settings:read",
+              "settings:write"
+            ],
+            "project": "*"
+          }
+        ]
+      },
+      "after": {
+        "groups": {
+          "ops": [
+            "carol"
+          ]
+        },
+        "rules": [
+          {
+            "principals": [
+              "group:ops"
+            ],
+            "capabilities": [
+              "settings:read",
+              "settings:write"
+            ],
+            "project": "*"
+          }
+        ]
+      },
+      "status": 403
+    },
+    {
+      "id": "operate_changes_other_group",
+      "caller_capabilities": [
+        "policy:operate"
+      ],
+      "before": {
+        "groups": {
+          "ops": [
+            "bob"
+          ],
+          "dev": []
+        },
+        "rules": [
+          {
+            "principals": [
+              "group:ops"
+            ],
+            "capabilities": [
+              "settings:read",
+              "settings:write"
+            ],
+            "project": "*"
+          },
+          {
+            "principals": [
+              "group:dev"
+            ],
+            "capabilities": [
+              "work_item:read"
+            ],
+            "project": "prj_1"
+          }
+        ]
+      },
+      "after": {
+        "groups": {
+          "ops": [
+            "bob"
+          ],
+          "dev": [
+            "carol"
+          ]
+        },
+        "rules": [
+          {
+            "principals": [
+              "group:ops"
+            ],
+            "capabilities": [
+              "settings:read",
+              "settings:write"
+            ],
+            "project": "*"
+          },
+          {
+            "principals": [
+              "group:dev"
+            ],
+            "capabilities": [
+              "work_item:read"
+            ],
+            "project": "prj_1"
+          }
+        ]
+      },
+      "status": 200
+    },
+    {
+      "id": "operate_adds_other_rule",
+      "caller_capabilities": [
+        "policy:operate"
+      ],
+      "before": {
+        "groups": {},
+        "rules": [
+          {
+            "principals": [
+              "bob"
+            ],
+            "capabilities": [
+              "settings:read",
+              "settings:write"
+            ],
+            "project": "*"
+          }
+        ]
+      },
+      "after": {
+        "groups": {},
+        "rules": [
+          {
+            "principals": [
+              "bob"
+            ],
+            "capabilities": [
+              "settings:read",
+              "settings:write"
+            ],
+            "project": "*"
+          },
+          {
+            "principals": [
+              "carol"
+            ],
+            "capabilities": [
+              "work_item:read"
+            ],
+            "project": "prj_1"
+          }
+        ]
+      },
+      "status": 200
     },
     {
       "id": "not_global",
       "caller_capabilities": [
         "policy:super_admin"
       ],
-      "rule": {
-        "capabilities": [
-          "settings:write"
-        ],
-        "project": "prj_1"
+      "before": {
+        "groups": {},
+        "rules": []
+      },
+      "after": {
+        "groups": {},
+        "rules": [
+          {
+            "principals": [
+              "bob"
+            ],
+            "capabilities": [
+              "settings:write"
+            ],
+            "project": "prj_1"
+          }
+        ]
       },
       "status": 422
     },
@@ -1779,13 +3178,25 @@
       "caller_capabilities": [
         "policy:super_admin"
       ],
-      "rule": {
-        "capabilities": [
-          "settings:read"
-        ],
-        "project": "*",
-        "instances": [
-          "ins_1"
+      "before": {
+        "groups": {},
+        "rules": []
+      },
+      "after": {
+        "groups": {},
+        "rules": [
+          {
+            "principals": [
+              "bob"
+            ],
+            "capabilities": [
+              "settings:read"
+            ],
+            "project": "*",
+            "instances": [
+              "ins_1"
+            ]
+          }
         ]
       },
       "status": 422
@@ -1795,11 +3206,23 @@
       "caller_capabilities": [
         "policy:operate"
       ],
-      "rule": {
-        "capabilities": [
-          "settings:write"
-        ],
-        "project": "prj_1"
+      "before": {
+        "groups": {},
+        "rules": []
+      },
+      "after": {
+        "groups": {},
+        "rules": [
+          {
+            "principals": [
+              "bob"
+            ],
+            "capabilities": [
+              "settings:write"
+            ],
+            "project": "prj_1"
+          }
+        ]
       },
       "status": 403
     }

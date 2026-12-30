@@ -23,10 +23,13 @@ interface Audit {
   changes: { setting: string; from: JsonValue; to: JsonValue }[];
 }
 interface Step {
-  do: "start" | "patch" | "get" | "reload" | "wake";
+  do: "start" | "patch" | "get" | "reload" | "apply" | "wake" | "ack" | "expire" | "hold" | "release" | "connect";
   flags?: JsonValue;
   ok?: boolean;
   id?: string;
+  agent?: string;
+  late?: boolean;
+  revision?: string;
   body?: JsonValue;
   status?: number;
   code?: string;
@@ -34,12 +37,17 @@ interface Step {
   answer?: JsonValue;
   audit?: Audit;
   running?: Record<string, number>;
-  delivered?: string[];
+  started?: string[];
 }
 interface Rule {
+  principals?: string[];
   capabilities: string[];
   project: string;
   instances?: string[];
+}
+interface Policy {
+  groups: Record<string, string[]>;
+  rules: Rule[];
 }
 
 const vectors = JSON.parse(
@@ -49,7 +57,7 @@ const vectors = JSON.parse(
   snapshots: { id: string; state: string; body: JsonValue }[];
   sequences: { id: string; steps: Step[] }[];
   access: { id: string; method: string; caller: string; rules: Rule[]; status: number }[];
-  grants: { id: string; caller_capabilities: string[]; rule: Rule; status: number }[];
+  grants: { id: string; caller_capabilities: string[]; before: Policy; after: Policy; status: number }[];
 };
 
 const { AutoSwitchMode } = proto;
@@ -80,11 +88,14 @@ class Server {
   private revision = 0n;
   private updatedAt = "";
   private updatedBy = "";
-  private waiting: string[] = [];
+  private history = new Map<bigint, proto.RuntimeSettings>();
+  private waiting: { id: string; agent: string; started: boolean }[] = [];
+  private held = new Set<string>();
+  private connected = new Set<string>();
   private applied = 0n;
   private applyError = "";
   running: Record<string, number> = {};
-  delivered: string[] = [];
+  started: string[] = [];
 
   start(flags: JsonValue, reloadError: string): boolean {
     if (!this.settings) {
@@ -93,39 +104,71 @@ class Server {
       if (!validMode(seed.autoSwitch)) return false;
       this.settings = seed;
       this.revision = 1n;
+      this.history.set(1n, seed);
       this.updatedAt = "2026-12-30T08:00:00Z";
     }
     this.applied = 0n;
     this.running = { auto_switch: 0, wake_controller: 0 };
-    this.reload(reloadError);
+    this.connected.clear();
+    this.apply(this.revision, reloadError);
     return true;
   }
 
   reload(reloadError: string): void {
+    this.apply(this.revision, reloadError);
+  }
+
+  /** One try to apply a revision; one that isn't the latest, or is applied, does nothing. */
+  apply(revision: bigint, reloadError: string): void {
+    if (revision !== this.revision || revision === this.applied) return;
+    const settings = this.history.get(revision)!;
     this.applyError = reloadError;
     if (reloadError) return;
     const wanted: Record<string, boolean> = {
-      auto_switch: this.settings!.autoSwitch !== AutoSwitchMode.OFF,
-      wake_controller: this.settings!.wakeController,
+      auto_switch: settings.autoSwitch !== AutoSwitchMode.OFF,
+      wake_controller: settings.wakeController,
     };
     for (const [loop, on] of Object.entries(wanted)) {
       if (on && this.running[loop] === 0) this.running[loop]++;
       else if (!on && this.running[loop]! > 0) this.running[loop]!--;
     }
-    this.applied = this.revision;
-    this.deliver();
+    this.applied = revision;
+    this.startAgents();
   }
 
-  wake(id: string): void {
-    this.waiting.push(id);
-    this.deliver();
+  wake(id: string, agent: string): void {
+    this.waiting.push({ id, agent, started: false });
+    this.startAgents();
   }
 
-  private deliver(): void {
-    if (this.running.wake_controller) this.delivered.push(...this.waiting.splice(0));
+  /** The wake was acknowledged or has expired. */
+  endWake(id: string): boolean {
+    const i = this.waiting.findIndex((w) => w.id === id);
+    if (i >= 0) this.waiting.splice(i, 1);
+    return i >= 0;
   }
 
-  patch(body: JsonValue, reloadError: string): { status: number; audit?: Audit } {
+  hold(agent: string, on: boolean): void {
+    if (on) this.held.add(agent);
+    else this.held.delete(agent);
+    this.startAgents();
+  }
+
+  connect(agent: string): void {
+    this.connected.add(agent);
+  }
+
+  /** One start serves all wakes that wait for the agent. */
+  private startAgents(): void {
+    if (!this.running.wake_controller) return;
+    for (const w of this.waiting) {
+      if (w.started || this.held.has(w.agent) || this.connected.has(w.agent)) continue;
+      this.started.push(w.agent);
+      for (const other of this.waiting) if (other.agent === w.agent) other.started = true;
+    }
+  }
+
+  patch(body: JsonValue, late: boolean, reloadError: string): { status: number; audit?: Audit } {
     let req: proto.PatchRuntimeSettingsRequest;
     try {
       // Strict, unlike fromWireJson: an unknown field is refused.
@@ -155,11 +198,13 @@ class Server {
     if (changes.length > 0) {
       this.settings = next;
       this.revision++;
+      this.history.set(this.revision, next);
       this.updatedAt = "2026-12-30T09:00:00Z";
       this.updatedBy = "alice";
       audit = { actor: "alice", revision: String(this.revision), changes };
     }
-    if (this.applied < this.revision) this.reload(reloadError);
+    if (late) this.applyError = `revision ${this.revision} is being applied`;
+    else this.apply(this.revision, reloadError);
     return { status: 200, audit };
   }
 
@@ -211,7 +256,7 @@ describe("flow runtime settings", () => {
           expect(server.start(step.flags!, step.reload_error ?? "")).toBe(step.ok);
           break;
         case "patch": {
-          const done = server.patch(step.body!, step.reload_error ?? "");
+          const done = server.patch(step.body!, step.late ?? false, step.reload_error ?? "");
           audit = done.audit;
           expect(done.status).toBe(step.status);
           expect(step.code).toBe(done.status === 409 ? "stale_revision" : undefined);
@@ -223,7 +268,21 @@ describe("flow runtime settings", () => {
           server.reload(step.reload_error ?? "");
           break;
         case "wake":
-          server.wake(step.id!);
+          server.wake(step.id!, step.agent!);
+          break;
+        case "apply":
+          server.apply(BigInt(step.revision!), step.reload_error ?? "");
+          break;
+        case "ack":
+        case "expire":
+          expect(server.endWake(step.id!)).toBe(true);
+          break;
+        case "hold":
+        case "release":
+          server.hold(step.agent!, step.do === "hold");
+          break;
+        case "connect":
+          server.connect(step.agent!);
           break;
         case "get":
           break;
@@ -236,7 +295,7 @@ describe("flow runtime settings", () => {
         expect(proto.toWireJson(schema, server.get())).toEqual(step.answer);
       }
       if (step.running) expect(server.running).toEqual(step.running);
-      if (step.delivered) expect(server.delivered).toEqual(step.delivered);
+      if (step.started) expect(server.started).toEqual(step.started);
     }
   });
 
@@ -259,21 +318,40 @@ describe("flow runtime settings", () => {
     );
   });
 
+  const rights = ["settings:read", "settings:write"];
   const isGlobal = (r: Rule) => r.project === "*" && !r.instances?.length;
+  // Only a global rule gives a right, by name or with "*".
+  const gives = (r: Rule, right: string) =>
+    isGlobal(r) && (r.capabilities.includes(right) || r.capabilities.includes("*"));
+  const naming = (p: Policy) => p.rules.filter((r) => rights.some((right) => r.capabilities.includes(right)));
+  /** Who has which right: the entries of the rules, and the members of their groups. */
+  const holders = (p: Policy) =>
+    new Set(
+      p.rules.flatMap((r) =>
+        rights
+          .filter((right) => gives(r, right))
+          .flatMap((right) =>
+            r
+              .principals!.flatMap((e) => [e, ...(e.startsWith("group:") ? (p.groups[e.slice(6)] ?? []) : [])])
+              .map((who) => `${right} ${who}`),
+          ),
+      ),
+    );
 
   it.each(vectors.access)("access $id", ({ method, caller, rules, status }) => {
-    const need = ({ GET: "settings:read", PATCH: "settings:write" } as Record<string, string>)[method]!;
+    const need = ({ GET: ["settings:read"], PATCH: rights } as Record<string, string[]>)[method]!;
     expect(need).toBeDefined();
     // The kind of caller makes no difference.
     expect(["person", "service"]).toContain(caller);
-    const allowed = rules.some(
-      (r) => isGlobal(r) && (r.capabilities.includes(need) || r.capabilities.includes("*")),
-    );
+    const allowed = need.every((right) => rules.some((r) => gives(r, right)));
     expect(allowed ? 200 : 403).toBe(status);
   });
 
-  it.each(vectors.grants)("grant $id", ({ caller_capabilities, rule, status }) => {
-    const allowed = caller_capabilities.includes("policy:super_admin");
-    expect(!allowed ? 403 : isGlobal(rule) ? 200 : 422).toBe(status);
+  it.each(vectors.grants)("grant $id", ({ caller_capabilities, before, after, status }) => {
+    const facts = (p: Policy) => JSON.stringify([[...holders(p)].sort(), naming(p)]);
+    const allowed =
+      caller_capabilities.includes("policy:super_admin") ||
+      (caller_capabilities.includes("policy:operate") && facts(before) === facts(after));
+    expect(!allowed ? 403 : naming(after).every(isGlobal) ? 200 : 422).toBe(status);
   });
 });

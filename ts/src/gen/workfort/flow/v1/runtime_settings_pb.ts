@@ -30,7 +30,8 @@ export type RuntimeSettings = Message<"workfort.flow.v1.RuntimeSettings"> & {
   autoSwitch: AutoSwitchMode;
 
   /**
-   * Flow runs the wake controller, the loop that wakes agents.
+   * Flow runs the wake controller, which starts agents that have a wake waiting.
+   * Off suspends these starts only; see "Wakes" above.
    *
    * @generated from field: bool wake_controller = 2;
    */
@@ -78,7 +79,8 @@ export type GetRuntimeSettingsResponse = Message<"workfort.flow.v1.GetRuntimeSet
 
   /**
    * The last revision that this run of Flow applied in full; never above
-   * saved_revision. 0, and left out, if it has applied none since it started.
+   * saved_revision, and never going back during the run. 0, and left out, if it
+   * has applied none since it started.
    * While it is behind, parts of a later revision may be in effect.
    *
    * @generated from field: uint64 applied_revision = 3;
@@ -87,9 +89,9 @@ export type GetRuntimeSettingsResponse = Message<"workfort.flow.v1.GetRuntimeSet
 
   /**
    * Why saved_revision isn't applied. Set exactly while applied_revision is
-   * behind. A short summary, safe to show: it names settings and what is
-   * missing, never a secret, a path on the host or the raw error of another
-   * system.
+   * behind; if Flow is still applying it, this says so. A short summary, safe to
+   * show to those with settings:read: it names settings and what is missing,
+   * never a secret, a path on the host or the raw error of another system.
    *
    * @generated from field: string apply_error = 4;
    */

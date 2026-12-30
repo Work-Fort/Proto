@@ -90,7 +90,8 @@ type RuntimeSettings struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Always set.
 	AutoSwitch AutoSwitchMode `protobuf:"varint,1,opt,name=auto_switch,json=autoSwitch,proto3,enum=workfort.flow.v1.AutoSwitchMode" json:"auto_switch,omitempty"`
-	// Flow runs the wake controller, the loop that wakes agents.
+	// Flow runs the wake controller, which starts agents that have a wake waiting.
+	// Off suspends these starts only; see "Wakes" above.
 	WakeController bool `protobuf:"varint,2,opt,name=wake_controller,json=wakeController,proto3" json:"wake_controller,omitempty"`
 	// Flow names its notification stream in its service manifest
 	// (workfort.common.v1.ServiceManifest.notification_path, GET /ui/health), so
@@ -162,13 +163,14 @@ type GetRuntimeSettingsResponse struct {
 	// back, also not over a restart.
 	SavedRevision uint64 `protobuf:"varint,2,opt,name=saved_revision,json=savedRevision,proto3" json:"saved_revision,omitempty"`
 	// The last revision that this run of Flow applied in full; never above
-	// saved_revision. 0, and left out, if it has applied none since it started.
+	// saved_revision, and never going back during the run. 0, and left out, if it
+	// has applied none since it started.
 	// While it is behind, parts of a later revision may be in effect.
 	AppliedRevision uint64 `protobuf:"varint,3,opt,name=applied_revision,json=appliedRevision,proto3" json:"applied_revision,omitempty"`
 	// Why saved_revision isn't applied. Set exactly while applied_revision is
-	// behind. A short summary, safe to show: it names settings and what is
-	// missing, never a secret, a path on the host or the raw error of another
-	// system.
+	// behind; if Flow is still applying it, this says so. A short summary, safe to
+	// show to those with settings:read: it names settings and what is missing,
+	// never a secret, a path on the host or the raw error of another system.
 	ApplyError string `protobuf:"bytes,4,opt,name=apply_error,json=applyError,proto3" json:"apply_error,omitempty"`
 	// The seed is done. Flow seeds before it serves this route, so this is true.
 	// If it is missing, there are no settings and no revision yet, and every PATCH
