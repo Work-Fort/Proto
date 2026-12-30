@@ -210,6 +210,9 @@ export * from "./gen/workfort/factory/v1/retention_pb.js";
 export * from "./gen/workfort/starport/v1/starport_pb.js";
 export * from "./gen/workfort/starport/v1/upstream_tls_pb.js";
 export * from "./gen/workfort/pushrelay/v1/relay_pb.js";
+export * from "./gen/workfort/uplink/v1/admin_pb.js";
+export * from "./gen/workfort/uplink/v1/mail_pb.js";
+export * from "./gen/workfort/uplink/v1/events_pb.js";
 
 // Nexus and Factory both have a ListImagesResponse. The plain name stays
 // Nexus's; Factory's has a prefix here.
@@ -221,6 +224,14 @@ export {
   type ListImagesResponse as FactoryListImagesResponse,
   ListImagesResponseSchema as FactoryListImagesResponseSchema,
 } from "./gen/workfort/factory/v1/registry_pb.js";
+
+// Armory and Uplink both have a Submission. The plain name stays Armory's;
+// Uplink's has a prefix here.
+export { type Submission, SubmissionSchema } from "./gen/workfort/armory/v1/api_pb.js";
+export {
+  type Submission as UplinkSubmission,
+  SubmissionSchema as UplinkSubmissionSchema,
+} from "./gen/workfort/uplink/v1/mail_pb.js";
 
 // Sharkfin and Flow are separate push senders with contracts of the same form.
 // The plain names stay Sharkfin's; Flow's have a prefix here.

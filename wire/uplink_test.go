@@ -1,0 +1,1087 @@
+package wire_test
+
+import (
+	"encoding/json"
+	"os"
+	"regexp"
+	"slices"
+	"strings"
+	"testing"
+
+	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/reflect/protoreflect"
+	"google.golang.org/protobuf/reflect/protoregistry"
+
+	commonv1 "github.com/Work-Fort/Proto/gen/go/workfort/common/v1"
+	hivev1 "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1"
+	policyv1 "github.com/Work-Fort/Proto/gen/go/workfort/policy/v1"
+	uplinkv1 "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1"
+	"github.com/Work-Fort/Proto/wire"
+)
+
+type uplinkCase struct {
+	ID     string `json:"id"`
+	Caller struct {
+		Kind      string `json:"kind"`
+		Principal string `json:"principal"`
+	} `json:"caller"`
+	Op             string `json:"op"`
+	MailboxID      string `json:"mailbox_id"`
+	Allowed        bool   `json:"allowed"`
+	DirectoryStale bool   `json:"directory_stale"`
+	BundlesStale   bool   `json:"bundles_stale"`
+}
+
+type uplinkCaller struct {
+	Actor   json.RawMessage `json:"actor"`
+	Read    bool            `json:"read"`
+	Draft   bool            `json:"draft"`
+	Send    bool            `json:"send"`
+	Approve bool            `json:"approve"`
+}
+
+type uplinkIdentity struct {
+	Address        string `json:"address"`
+	DisplayName    string `json:"display_name"`
+	ReplyToAddress string `json:"reply_to_address"`
+}
+
+type uplinkStep struct {
+	Op           string          `json:"op"`
+	Caller       string          `json:"caller"`
+	Request      json.RawMessage `json:"request"`
+	Error        string          `json:"error"`
+	Draft        json.RawMessage `json:"draft"`
+	Submission   json.RawMessage `json:"submission"`
+	AttachmentID string          `json:"attachment_id"`
+	SizeBytes    int64           `json:"size_bytes,string"`
+	SHA256       string          `json:"sha256"`
+	StoredSHA256 string          `json:"stored_sha256"`
+	Right        string          `json:"right"`
+	IdentityID   string          `json:"identity_id"`
+	Identity     uplinkIdentity  `json:"identity"`
+}
+
+type uplinkVectors struct {
+	Messages []struct {
+		ID   string          `json:"id"`
+		Type string          `json:"type"`
+		Body json.RawMessage `json:"body"`
+	} `json:"messages"`
+	RefusedBodies []struct {
+		ID   string          `json:"id"`
+		Type string          `json:"type"`
+		Body json.RawMessage `json:"body"`
+	} `json:"refused_bodies"`
+	EnumRequests []struct {
+		ID    string          `json:"id"`
+		Type  string          `json:"type"`
+		Valid bool            `json:"valid"`
+		Body  json.RawMessage `json:"body"`
+	} `json:"enum_requests"`
+	AbsentFields map[string][]string `json:"absent_fields"`
+	DomainProofs []struct {
+		ID       string          `json:"id"`
+		Outbound bool            `json:"outbound"`
+		Inbound  bool            `json:"inbound"`
+		Body     json.RawMessage `json:"body"`
+	} `json:"domain_proofs"`
+	DomainUpdates []struct {
+		ID      string          `json:"id"`
+		Before  json.RawMessage `json:"before"`
+		Request json.RawMessage `json:"request"`
+		After   json.RawMessage `json:"after"`
+		Error   string          `json:"error"`
+	} `json:"domain_updates"`
+	MailboxUpdates []struct {
+		ID              string          `json:"id"`
+		PolicyAdmin     bool            `json:"policy_admin"`
+		ActiveElsewhere []string        `json:"active_elsewhere"`
+		Before          json.RawMessage `json:"before"`
+		Request         json.RawMessage `json:"request"`
+		After           json.RawMessage `json:"after"`
+		Error           string          `json:"error"`
+	} `json:"mailbox_updates"`
+	Authorization struct {
+		Capabilities json.RawMessage   `json:"capabilities"`
+		Directory    json.RawMessage   `json:"directory"`
+		Mailboxes    []json.RawMessage `json:"mailboxes"`
+		Policy       json.RawMessage   `json:"policy"`
+		Bundles      json.RawMessage   `json:"bundles"`
+		Cases        []uplinkCase      `json:"cases"`
+	} `json:"authorization"`
+	Deliveries []struct {
+		ID    string          `json:"id"`
+		Valid bool            `json:"valid"`
+		Body  json.RawMessage `json:"body"`
+	} `json:"deliveries"`
+	Isolation []struct {
+		ID         string `json:"id"`
+		Deliveries []struct {
+			Hidden []string        `json:"hidden"`
+			Body   json.RawMessage `json:"body"`
+		} `json:"deliveries"`
+	} `json:"isolation"`
+	Drafts struct {
+		Identities map[string]uplinkIdentity `json:"identities"`
+		Callers    map[string]uplinkCaller   `json:"callers"`
+		Scenarios  []struct {
+			ID    string          `json:"id"`
+			Draft json.RawMessage `json:"draft"`
+			Steps []uplinkStep    `json:"steps"`
+		} `json:"scenarios"`
+	} `json:"drafts"`
+	Submissions []struct {
+		ID    string          `json:"id"`
+		Retry []string        `json:"retry"`
+		Body  json.RawMessage `json:"body"`
+	} `json:"submissions"`
+	RecipientEvents []struct {
+		ID     string            `json:"id"`
+		Before []json.RawMessage `json:"before"`
+		Event  struct {
+			Addresses []string `json:"addresses"`
+			State     string   `json:"state"`
+		} `json:"event"`
+		After []json.RawMessage `json:"after"`
+	} `json:"recipient_events"`
+}
+
+func loadUplinkVectors(t *testing.T) uplinkVectors {
+	t.Helper()
+	raw, err := os.ReadFile("../contract-tests/uplink_v1.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var v uplinkVectors
+	if err := json.Unmarshal(raw, &v); err != nil {
+		t.Fatal(err)
+	}
+	for name, n := range map[string]int{
+		"messages": len(v.Messages), "refused_bodies": len(v.RefusedBodies), "enum_requests": len(v.EnumRequests),
+		"absent_fields": len(v.AbsentFields), "domain_proofs": len(v.DomainProofs), "domain_updates": len(v.DomainUpdates),
+		"mailbox_updates": len(v.MailboxUpdates), "cases": len(v.Authorization.Cases), "deliveries": len(v.Deliveries),
+		"isolation": len(v.Isolation), "drafts": len(v.Drafts.Scenarios), "submissions": len(v.Submissions),
+		"recipient_events": len(v.RecipientEvents),
+	} {
+		if n == 0 {
+			t.Fatalf("no vectors in %s", name)
+		}
+	}
+	return v
+}
+
+func uplinkEqual(t *testing.T, what string, got, want proto.Message) {
+	t.Helper()
+	if !proto.Equal(got, want) {
+		t.Errorf("%s:\n got %v\nwant %v", what, got, want)
+	}
+}
+
+// TestUplinkMessages also checks that the vectors have every message of the
+// package.
+func TestUplinkMessages(t *testing.T) {
+	v := loadUplinkVectors(t)
+	types := map[protoreflect.FullName]bool{}
+	read := func(typ string, raw json.RawMessage) {
+		m := decodeStrict(t, typ, raw)
+		checkBinary(t, m)
+		markTypes(m.ProtoReflect(), types)
+	}
+	const p = "workfort.uplink.v1."
+	for _, m := range v.Messages {
+		read(m.Type, m.Body)
+	}
+	for _, m := range v.EnumRequests {
+		if m.Valid {
+			read(m.Type, m.Body)
+		}
+	}
+	for _, m := range v.Deliveries {
+		read(p+"Delivery", m.Body)
+	}
+	for _, u := range v.MailboxUpdates {
+		read(p+"UpdateMailboxRequest", u.Request)
+	}
+	for _, u := range v.DomainUpdates {
+		read(p+"UpdateDomainRequest", u.Request)
+	}
+	requests := map[string]string{
+		"update": "UpdateDraftRequest", "request_review": "RequestDraftReviewRequest", "submit": "SubmitDraftRequest",
+		"upload_intent": "CreateDraftAttachmentUploadIntentRequest", "finalize": "FinalizeDraftAttachmentRequest",
+		"delete_attachment": "DeleteDraftAttachmentRequest",
+	}
+	for _, s := range v.Drafts.Scenarios {
+		for _, step := range s.Steps {
+			if typ := requests[step.Op]; typ != "" {
+				read(p+typ, step.Request)
+			}
+		}
+	}
+	for _, f := range []protoreflect.FileDescriptor{
+		uplinkv1.File_workfort_uplink_v1_admin_proto, uplinkv1.File_workfort_uplink_v1_mail_proto,
+		uplinkv1.File_workfort_uplink_v1_events_proto,
+	} {
+		for i := range f.Messages().Len() {
+			if name := f.Messages().Get(i).FullName(); !types[name] {
+				t.Errorf("no vector has a %s", name)
+			}
+		}
+	}
+}
+
+func TestUplinkRefusedBodies(t *testing.T) {
+	for _, v := range loadUplinkVectors(t).RefusedBodies {
+		mt, err := protoregistry.GlobalTypes.FindMessageByName(protoreflect.FullName(v.Type))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := protojson.Unmarshal(v.Body, mt.New().Interface()); err == nil {
+			t.Errorf("%s: read without an error", v.ID)
+		}
+	}
+}
+
+func TestUplinkAbsentFields(t *testing.T) {
+	for typ, names := range loadUplinkVectors(t).AbsentFields {
+		mt, err := protoregistry.GlobalTypes.FindMessageByName(protoreflect.FullName(typ))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, name := range names {
+			if mt.Descriptor().Fields().ByName(protoreflect.Name(name)) != nil {
+				t.Errorf("%s has %s", typ, name)
+			}
+		}
+	}
+}
+
+// uplinkEnumsValid is the check that a server makes after it has decoded a
+// request: every enum that is sent, or required, is a known value and not
+// UNSPECIFIED. Enums in requests without presence are the required ones.
+func uplinkEnumsValid(m protoreflect.Message) bool {
+	fields := m.Descriptor().Fields()
+	for i := range fields.Len() {
+		f := fields.Get(i)
+		if f.Enum() == nil || f.HasPresence() && !m.Has(f) {
+			continue
+		}
+		if n := m.Get(f).Enum(); n == 0 || f.Enum().Values().ByNumber(n) == nil {
+			return false
+		}
+	}
+	return true
+}
+
+func TestUplinkEnumRequests(t *testing.T) {
+	for _, v := range loadUplinkVectors(t).EnumRequests {
+		mt, err := protoregistry.GlobalTypes.FindMessageByName(protoreflect.FullName(v.Type))
+		if err != nil {
+			t.Fatal(err)
+		}
+		m := mt.New()
+		if err := protojson.Unmarshal(v.Body, m.Interface()); err != nil {
+			t.Errorf("%s: %v", v.ID, err)
+		} else if got := uplinkEnumsValid(m); got != v.Valid {
+			t.Errorf("%s: valid %v", v.ID, got)
+		}
+	}
+}
+
+func uplinkProven(d *uplinkv1.Domain, connection string, status uplinkv1.DomainVerificationStatus, revision int64, p *uplinkv1.DomainBindingProof) bool {
+	return connection != "" && status == uplinkv1.DomainVerificationStatus_DOMAIN_VERIFICATION_STATUS_VERIFIED && p != nil &&
+		p.Domain == d.Domain && p.ConnectionId == connection && p.BindingRevision == revision
+}
+
+func uplinkOutboundProven(d *uplinkv1.Domain) bool {
+	v := d.GetOutboundVerification()
+	return uplinkProven(d, d.OutboundConnectionId, v.GetStatus(), v.GetBindingRevision(), v.GetProof())
+}
+
+func uplinkInboundProven(d *uplinkv1.Domain) bool {
+	v := d.GetInboundVerification()
+	return v.GetEnvelopeRoutingVerified() && uplinkProven(d, d.InboundConnectionId, v.GetStatus(), v.GetBindingRevision(), v.GetProof())
+}
+
+func TestUplinkDomainProofs(t *testing.T) {
+	for _, v := range loadUplinkVectors(t).DomainProofs {
+		d := readAccess[*uplinkv1.Domain](t, v.Body)
+		if out, in := uplinkOutboundProven(d), uplinkInboundProven(d); out != v.Outbound || in != v.Inbound {
+			t.Errorf("%s: outbound %v, inbound %v", v.ID, out, in)
+		}
+	}
+}
+
+func uplinkRevision(expected, current int64) string {
+	switch {
+	case expected < 1:
+		return "invalid_request"
+	case expected != current:
+		return "revision_conflict"
+	}
+	return ""
+}
+
+func uplinkUpdateDomain(before *uplinkv1.Domain, r *uplinkv1.UpdateDomainRequest) (*uplinkv1.Domain, string) {
+	if code := uplinkRevision(r.ExpectedRevision, before.Revision); code != "" {
+		return nil, code
+	}
+	d := proto.CloneOf(before)
+	const unverified = uplinkv1.DomainVerificationStatus_DOMAIN_VERIFICATION_STATUS_UNVERIFIED
+	if r.OutboundConnectionId != nil && *r.OutboundConnectionId != d.OutboundConnectionId {
+		d.OutboundConnectionId = *r.OutboundConnectionId
+		d.OutboundVerification = &uplinkv1.OutboundDomainVerification{Status: unverified, BindingRevision: d.OutboundVerification.BindingRevision + 1}
+	}
+	if r.InboundConnectionId != nil && *r.InboundConnectionId != d.InboundConnectionId {
+		d.InboundConnectionId = *r.InboundConnectionId
+		d.InboundVerification = &uplinkv1.InboundDomainVerification{Status: unverified, BindingRevision: d.InboundVerification.BindingRevision + 1}
+	}
+	if !proto.Equal(d, before) {
+		d.Revision++
+	}
+	return d, ""
+}
+
+func TestUplinkDomainUpdates(t *testing.T) {
+	for _, v := range loadUplinkVectors(t).DomainUpdates {
+		t.Run(v.ID, func(t *testing.T) {
+			before := readAccess[*uplinkv1.Domain](t, v.Before)
+			got, code := uplinkUpdateDomain(before, readAccess[*uplinkv1.UpdateDomainRequest](t, v.Request))
+			if code != v.Error {
+				t.Fatalf("error %q, want %q", code, v.Error)
+			}
+			if code != "" {
+				return
+			}
+			uplinkEqual(t, "after", got, readAccess[*uplinkv1.Domain](t, v.After))
+			if got.OutboundConnectionId != before.OutboundConnectionId && uplinkOutboundProven(got) ||
+				got.InboundConnectionId != before.InboundConnectionId && uplinkInboundProven(got) {
+				t.Error("a proof outlived its binding")
+			}
+		})
+	}
+}
+
+func uplinkUpdateMailbox(before *uplinkv1.Mailbox, r *uplinkv1.UpdateMailboxRequest, admin bool, elsewhere []string) (*uplinkv1.Mailbox, string) {
+	if code := uplinkRevision(r.ExpectedRevision, before.Revision); code != "" {
+		return nil, code
+	}
+	m := proto.CloneOf(before)
+	if r.Name != nil {
+		if *r.Name == "" {
+			return nil, "invalid_request"
+		}
+		m.Name = *r.Name
+	}
+	if r.Sensitive != nil && *r.Sensitive != before.Sensitive {
+		switch {
+		case before.Sensitive:
+			return nil, "sensitive_downgrade"
+		case before.MailboxClass != uplinkv1.MailboxClass_MAILBOX_CLASS_HUMAN:
+			return nil, "invalid_request"
+		case !admin:
+			return nil, "permission_denied"
+		}
+		m.Sensitive = true
+	}
+	if r.Addresses != nil {
+		if before.Sensitive && !admin {
+			return nil, "permission_denied"
+		}
+		for _, a := range r.Addresses.Values {
+			if slices.Contains(elsewhere, a) {
+				return nil, "address_in_use"
+			}
+		}
+		m.Addresses = r.Addresses.Values
+	}
+	if r.OutboundLimits != nil {
+		m.OutboundLimits = r.OutboundLimits
+	}
+	if !proto.Equal(m, before) {
+		m.Revision++
+	}
+	return m, ""
+}
+
+func TestUplinkMailboxUpdates(t *testing.T) {
+	for _, v := range loadUplinkVectors(t).MailboxUpdates {
+		t.Run(v.ID, func(t *testing.T) {
+			before := readAccess[*uplinkv1.Mailbox](t, v.Before)
+			got, code := uplinkUpdateMailbox(before, readAccess[*uplinkv1.UpdateMailboxRequest](t, v.Request), v.PolicyAdmin, v.ActiveElsewhere)
+			if code != v.Error {
+				t.Fatalf("error %q, want %q", code, v.Error)
+			}
+			if code == "" {
+				uplinkEqual(t, "after", got, readAccess[*uplinkv1.Mailbox](t, v.After))
+			}
+		})
+	}
+}
+
+// uplinkPolicy is a reference evaluator for the rules under "Permissions" in
+// admin.proto.
+type uplinkPolicy struct {
+	capabilities map[string]*policyv1.Capability
+	directory    *hivev1.PrincipalDirectory
+	policy       *policyv1.Policy
+	bundles      *policyv1.ListBundlesResponse
+	c            uplinkCase
+	mailbox      *uplinkv1.Mailbox
+}
+
+const (
+	uplinkRead      = "uplink:mailbox:read"
+	uplinkSensitive = "uplink:mailbox:read_sensitive"
+	uplinkDraft     = "uplink:mailbox:draft"
+	uplinkSend      = "uplink:mailbox:send"
+	uplinkApprove   = "uplink:mailbox:approve_send"
+	uplinkManage    = "uplink:mailbox:manage"
+)
+
+// entry is the caller in a fresh directory.
+func (p *uplinkPolicy) entry() *hivev1.DirectoryPrincipal {
+	if !p.c.DirectoryStale {
+		for _, e := range p.directory.Principals {
+			if e.Kind == p.c.Caller.Kind && e.Principal == p.c.Caller.Principal {
+				return e
+			}
+		}
+	}
+	return nil
+}
+
+func (p *uplinkPolicy) self() string { return p.c.Caller.Kind + ":" + p.c.Caller.Principal }
+
+// direct reports whether a rule names the caller, the permission and the mailbox.
+func (p *uplinkPolicy) direct(permission string) bool {
+	for _, r := range p.policy.Rules {
+		if !slices.Contains(r.Principals, p.self()) {
+			continue
+		}
+		for _, g := range r.Grants {
+			if g.Permission == permission && len(g.Scope) == 1 && g.Scope["mailbox"] == p.mailbox.Id {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// matches reports whether principals name the user, also through a group or a
+// team.
+func (p *uplinkPolicy) matches(principals []string) bool {
+	for _, name := range principals {
+		if name == p.self() || name == "*" {
+			return true
+		}
+		if team, ok := strings.CutPrefix(name, "team:"); ok && slices.Contains(p.entry().GetTeams(), team) {
+			return true
+		}
+		if group, ok := strings.CutPrefix(name, "group:"); ok {
+			for _, g := range p.policy.Groups {
+				if g.Name == group && slices.Contains(g.Members, p.self()) {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
+func (p *uplinkPolicy) inScope(scope map[string]string) bool {
+	for key, value := range scope {
+		if key != "mailbox" || value != p.mailbox.Id {
+			return false
+		}
+	}
+	return true
+}
+
+func uplinkNames(granted, permission string, privileged bool) bool {
+	g, w := strings.Split(granted, ":"), strings.Split(permission, ":")
+	return len(g) == 3 && g[2] == w[2] && (g[0] == w[0] || g[0] == "*") && (g[1] == w[1] || g[1] == "*" && !privileged)
+}
+
+func (p *uplinkPolicy) granted(permission string) bool {
+	if p.c.Caller.Kind == "agent" {
+		return p.mailbox.MailboxClass == uplinkv1.MailboxClass_MAILBOX_CLASS_AGENT &&
+			p.mailbox.AssignedAgentId == p.c.Caller.Principal &&
+			(permission == uplinkRead || permission == uplinkDraft) && p.direct(permission) &&
+			p.entry().GetAgentAccessState() == hivev1.AgentAccessState_AGENT_ACCESS_STATE_ACTIVE
+	}
+	if p.c.Caller.Kind != "user" {
+		return false
+	}
+	capability := p.capabilities[permission]
+	if capability.ExplicitOnly {
+		return p.direct(permission)
+	}
+	for _, r := range p.policy.Rules {
+		for _, g := range r.Grants {
+			if (g.Permission == "*" && len(g.Scope) == 0 || uplinkNames(g.Permission, permission, capability.Privileged)) &&
+				p.inScope(g.Scope) && p.matches(r.Principals) {
+				return true
+			}
+		}
+	}
+	if capability.Privileged && p.c.BundlesStale {
+		return false
+	}
+	for _, a := range slices.Concat(p.policy.BundleAssignments, p.bundles.Assignments) {
+		for _, b := range p.bundles.Bundles {
+			if b.Name != a.Bundle || !p.matches(a.Principals) {
+				continue
+			}
+			for _, g := range b.Grants {
+				if uplinkNames(g.Permission, permission, capability.Privileged) && p.inScope(g.Scope) && p.inScope(a.Scope) &&
+					(!capability.Privileged || len(g.Scope)+len(a.Scope) == 0) {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
+func (p *uplinkPolicy) allowed(op string) bool {
+	read := uplinkRead
+	if p.mailbox.Sensitive {
+		read = uplinkSensitive
+	}
+	switch op {
+	case "manage":
+		return p.granted(uplinkManage)
+	case "read":
+		return p.granted(read)
+	case "draft":
+		return p.granted(read) && p.granted(uplinkDraft)
+	case "send":
+		return p.granted(read) && p.granted(uplinkSend)
+	case "approve":
+		return p.granted(read) && p.granted(uplinkSend) && p.granted(uplinkApprove)
+	case "MAILBOX_EVENT_KIND_DRAFT_CREATED", "MAILBOX_EVENT_KIND_DRAFT_UPDATED", "MAILBOX_EVENT_KIND_DRAFT_DELETED":
+		return p.granted(read) && (p.granted(uplinkDraft) || p.granted(uplinkApprove))
+	}
+	return uplinkv1.MailboxEventKind_value[op] != 0 && p.granted(read)
+}
+
+func TestUplinkAuthorization(t *testing.T) {
+	v := loadUplinkVectors(t).Authorization
+	p := uplinkPolicy{
+		capabilities: map[string]*policyv1.Capability{},
+		directory:    readAccess[*hivev1.PrincipalDirectory](t, v.Directory),
+		policy:       readAccess[*policyv1.Policy](t, v.Policy),
+		bundles:      readAccess[*policyv1.ListBundlesResponse](t, v.Bundles),
+	}
+	for _, c := range readAccess[*policyv1.ListCapabilitiesResponse](t, v.Capabilities).Capabilities {
+		p.capabilities[c.Name] = c
+		if c.ExplicitOnly && !c.Privileged {
+			t.Errorf("%s is explicit_only and not privileged", c.Name)
+		}
+	}
+	mailboxes := map[string]*uplinkv1.Mailbox{}
+	for _, raw := range v.Mailboxes {
+		m := readAccess[*uplinkv1.Mailbox](t, raw)
+		mailboxes[m.Id] = m
+	}
+	for _, c := range v.Cases {
+		t.Run(c.ID, func(t *testing.T) {
+			p := p
+			p.c, p.mailbox = c, mailboxes[c.MailboxID]
+			if p.mailbox == nil {
+				t.Fatalf("no mailbox %q", c.MailboxID)
+			}
+			if got := p.allowed(c.Op); got != c.Allowed {
+				t.Errorf("allowed %v, want %v", got, c.Allowed)
+			}
+		})
+	}
+}
+
+// uplinkHref is the rule of BodyLink.href. The first class is printable ASCII
+// without "/", "?", "#", "@" and "\\".
+var uplinkHref = regexp.MustCompile(`^(?i:https?://[!-"$-.0->A-\[\]-~]+(?:[/?#][!-~]*)?|mailto:[!-~]+)$`)
+
+func uplinkBlocksValid(blocks []*uplinkv1.BodyBlock, depth int) bool {
+	for _, b := range blocks {
+		ok := false
+		switch b := b.Block.(type) {
+		case *uplinkv1.BodyBlock_Paragraph:
+			ok = uplinkSpansValid(b.Paragraph.Spans, depth+1)
+		case *uplinkv1.BodyBlock_Quote:
+			ok = uplinkBlocksValid(b.Quote.Blocks, depth+1)
+		case *uplinkv1.BodyBlock_List:
+			ok = !slices.ContainsFunc(b.List.Items, func(i *uplinkv1.BodyListItem) bool { return !uplinkBlocksValid(i.Blocks, depth+1) })
+		}
+		if !ok || depth > 8 {
+			return false
+		}
+	}
+	return true
+}
+
+func uplinkSpansValid(spans []*uplinkv1.BodySpan, depth int) bool {
+	for _, s := range spans {
+		ok := false
+		switch s := s.Span.(type) {
+		case *uplinkv1.BodySpan_Text:
+			ok = true
+		case *uplinkv1.BodySpan_Emphasis:
+			ok = uplinkSpansValid(s.Emphasis.Spans, depth+1)
+		case *uplinkv1.BodySpan_Link:
+			ok = uplinkHref.MatchString(s.Link.Href)
+		}
+		if !ok || depth > 8 {
+			return false
+		}
+	}
+	return true
+}
+
+func TestUplinkDeliveries(t *testing.T) {
+	for _, v := range loadUplinkVectors(t).Deliveries {
+		d := readAccess[*uplinkv1.Delivery](t, v.Body)
+		valid := uplinkBlocksValid(d.BodyBlocks, 1)
+		switch d.Direction {
+		case uplinkv1.MailDirection_MAIL_DIRECTION_INBOUND:
+			valid = valid && len(d.Bcc) == 0 && d.SubmissionId == ""
+		case uplinkv1.MailDirection_MAIL_DIRECTION_OUTBOUND:
+			valid = valid && d.AuthSignals == nil && d.SubmissionId != ""
+		default:
+			valid = false
+		}
+		if valid != v.Valid {
+			t.Errorf("%s: valid %v", v.ID, valid)
+		}
+	}
+}
+
+func TestUplinkIsolation(t *testing.T) {
+	for _, v := range loadUplinkVectors(t).Isolation {
+		for _, d := range v.Deliveries {
+			raw, err := wire.Marshal(readAccess[*uplinkv1.Delivery](t, d.Body))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(d.Hidden) == 0 {
+				t.Errorf("%s: nothing is hidden", v.ID)
+			}
+			for _, s := range d.Hidden {
+				if strings.Contains(string(raw), s) {
+					t.Errorf("%s: shows %s", v.ID, s)
+				}
+			}
+		}
+	}
+}
+
+type uplinkObject struct {
+	size   int64
+	sha256 string
+}
+
+type uplinkUpload struct {
+	revision int64
+	ref      *uplinkv1.AttachmentRef
+}
+
+type uplinkRun struct {
+	request    *uplinkv1.SubmitDraftRequest
+	submission *uplinkv1.Submission
+}
+
+// uplinkDrafts is a reference server for one draft, by the rules of mail.proto.
+type uplinkDrafts struct {
+	t          *testing.T
+	callers    map[string]uplinkCaller
+	identities map[string]uplinkIdentity
+	draft      *uplinkv1.Draft
+	ownReplyTo []*uplinkv1.EmailAddress
+	hashes     map[string]string // content to snapshot_hash
+	storage    map[string]uplinkObject
+	uploads    map[string]uplinkUpload
+	pinned     map[string]uplinkObject
+	finalized  map[string]int64 // attachment to the revision that added it
+	runs       map[string]uplinkRun
+	submission *uplinkv1.Submission
+	submitter  string
+}
+
+func (s *uplinkDrafts) actor(name string) *commonv1.ActorRef {
+	return readAccess[*commonv1.ActorRef](s.t, s.callers[name].Actor)
+}
+
+// content is what snapshot_hash covers.
+func (s *uplinkDrafts) content(d *uplinkv1.Draft) string {
+	raw, err := wire.Marshal(&uplinkv1.Draft{
+		From: d.From, ReplyTo: d.ReplyTo, To: d.To, Cc: d.Cc, Bcc: d.Bcc, Subject: d.Subject, BodyText: d.BodyText,
+		InReplyToDeliveryId: d.InReplyToDeliveryId, Attachments: withoutIDs(d.Attachments),
+	})
+	if err != nil {
+		s.t.Fatal(err)
+	}
+	return string(raw)
+}
+
+func withoutIDs(refs []*uplinkv1.AttachmentRef) []*uplinkv1.AttachmentRef {
+	var out []*uplinkv1.AttachmentRef
+	for _, r := range refs {
+		r = proto.CloneOf(r)
+		r.Id = ""
+		out = append(out, r)
+	}
+	return out
+}
+
+// resolve fills in what the draft takes from its sender identity.
+func (s *uplinkDrafts) resolve(d *uplinkv1.Draft) {
+	id := s.identities[d.SenderIdentityId]
+	d.From = &uplinkv1.EmailAddress{Address: id.Address, DisplayName: id.DisplayName}
+	d.ReplyTo = s.ownReplyTo
+	if len(d.ReplyTo) == 0 && id.ReplyToAddress != "" {
+		d.ReplyTo = []*uplinkv1.EmailAddress{{Address: id.ReplyToAddress}}
+	}
+}
+
+// change commits d as a new revision. The hash of new content is the one that the
+// vector has; it must be new too.
+func (s *uplinkDrafts) change(d *uplinkv1.Draft, step uplinkStep) {
+	s.resolve(d)
+	d.Revision++
+	d.Status = uplinkv1.DraftStatus_DRAFT_STATUS_EDITING
+	d.SnapshotHash = s.hash(d, readAccess[*uplinkv1.Draft](s.t, step.Draft).SnapshotHash)
+	s.draft = d
+}
+
+func (s *uplinkDrafts) hash(d *uplinkv1.Draft, next string) string {
+	content := s.content(d)
+	if known, ok := s.hashes[content]; ok {
+		return known
+	}
+	for _, used := range s.hashes {
+		if used == next {
+			s.t.Errorf("%s stands for two contents", next)
+		}
+	}
+	s.hashes[content] = next
+	return next
+}
+
+func (s *uplinkDrafts) run(step uplinkStep) string {
+	c := s.callers[step.Caller]
+	d := proto.CloneOf(s.draft)
+	submitted := d.Status == uplinkv1.DraftStatus_DRAFT_STATUS_SUBMITTED
+	switch step.Op {
+	case "put":
+		s.storage[step.AttachmentID] = uplinkObject{step.SizeBytes, step.SHA256}
+		return ""
+	case "revoke":
+		for name, right := range map[string]*bool{"send": &c.Send, "approve": &c.Approve, "read": &c.Read, "draft": &c.Draft} {
+			if name == step.Right {
+				*right = false
+			}
+		}
+		s.callers[step.Caller] = c
+		return ""
+	case "identity":
+		s.identities[step.IdentityID] = step.Identity
+		s.change(d, step)
+		return ""
+	case "dispatch":
+		s.dispatch()
+		return ""
+	}
+	if !c.Read {
+		return "not_found"
+	}
+	switch step.Op {
+	case "download_link":
+		o, ok := s.pinned[step.AttachmentID]
+		if !ok {
+			return "not_found"
+		}
+		if o.sha256 != step.StoredSHA256 {
+			s.t.Errorf("the link is for %s", o.sha256)
+		}
+		return ""
+	case "submit":
+		return s.submit(step, c, d)
+	}
+	if !c.Draft {
+		return "permission_denied"
+	}
+	if submitted {
+		return "state_conflict"
+	}
+	switch step.Op {
+	case "update":
+		r := readAccess[*uplinkv1.UpdateDraftRequest](s.t, step.Request)
+		if code := uplinkRevision(r.ExpectedRevision, d.Revision); code != "" {
+			return code
+		}
+		s.ownReplyTo = r.ReplyTo
+		d.SenderIdentityId, d.To, d.Cc, d.Bcc = r.SenderIdentityId, r.To, r.Cc, r.Bcc
+		d.Subject, d.BodyText, d.InReplyToDeliveryId = r.Subject, r.BodyText, r.InReplyToDeliveryId
+		s.change(d, step)
+	case "request_review":
+		r := readAccess[*uplinkv1.RequestDraftReviewRequest](s.t, step.Request)
+		if code := uplinkRevision(r.ExpectedRevision, d.Revision); code != "" {
+			return code
+		}
+		if r.ExpectedSnapshotHash != d.SnapshotHash {
+			return "snapshot_conflict"
+		}
+		if d.Status != uplinkv1.DraftStatus_DRAFT_STATUS_EDITING {
+			return "state_conflict"
+		}
+		d.Revision++
+		d.Status = uplinkv1.DraftStatus_DRAFT_STATUS_PENDING_REVIEW
+		s.draft = d
+	case "upload_intent":
+		r := readAccess[*uplinkv1.CreateDraftAttachmentUploadIntentRequest](s.t, step.Request)
+		if code := uplinkRevision(r.ExpectedRevision, d.Revision); code != "" {
+			return code
+		}
+		s.uploads[step.AttachmentID] = uplinkUpload{d.Revision, &uplinkv1.AttachmentRef{
+			Id: step.AttachmentID, Filename: r.Filename, MediaType: r.MediaType, SizeBytes: r.SizeBytes, Sha256: r.Sha256,
+		}}
+	case "finalize":
+		r := readAccess[*uplinkv1.FinalizeDraftAttachmentRequest](s.t, step.Request)
+		if at := s.finalized[step.AttachmentID]; at != 0 && at == d.Revision && r.ExpectedRevision == at-1 {
+			return ""
+		}
+		if code := uplinkRevision(r.ExpectedRevision, d.Revision); code != "" {
+			return code
+		}
+		u, ok := s.uploads[step.AttachmentID]
+		if !ok {
+			return "not_found"
+		}
+		if u.revision != d.Revision {
+			return "revision_conflict"
+		}
+		o := s.storage[step.AttachmentID]
+		if o.size != u.ref.SizeBytes || o.sha256 != u.ref.Sha256 {
+			return "state_conflict"
+		}
+		s.pinned[step.AttachmentID] = o
+		d.Attachments = append(d.Attachments, u.ref)
+		s.change(d, step)
+		s.finalized[step.AttachmentID] = d.Revision
+	case "delete_attachment":
+		r := readAccess[*uplinkv1.DeleteDraftAttachmentRequest](s.t, step.Request)
+		if code := uplinkRevision(r.ExpectedRevision, d.Revision); code != "" {
+			return code
+		}
+		d.Attachments = slices.DeleteFunc(d.Attachments, func(a *uplinkv1.AttachmentRef) bool { return a.Id == step.AttachmentID })
+		delete(s.pinned, step.AttachmentID)
+		s.change(d, step)
+	default:
+		s.t.Fatalf("unknown op %q", step.Op)
+	}
+	return ""
+}
+
+func (s *uplinkDrafts) maySend(c uplinkCaller, author *commonv1.ActorRef) bool {
+	return c.Read && c.Send && (author.Kind != "agent" || c.Approve)
+}
+
+func (s *uplinkDrafts) submit(step uplinkStep, c uplinkCaller, d *uplinkv1.Draft) string {
+	r := readAccess[*uplinkv1.SubmitDraftRequest](s.t, step.Request)
+	actor := s.actor(step.Caller)
+	switch {
+	case actor.Kind != "user" || !s.maySend(c, d.Author):
+		return "permission_denied"
+	case !r.Confirm:
+		return "confirmation_required"
+	case r.IdempotencyKey == "" || len(r.IdempotencyKey) > 255:
+		return "invalid_request"
+	}
+	key := step.Caller + "\x00" + r.IdempotencyKey
+	if run, ok := s.runs[key]; ok {
+		if !proto.Equal(run.request, r) {
+			return "idempotency_conflict"
+		}
+		return ""
+	}
+	if d.Status == uplinkv1.DraftStatus_DRAFT_STATUS_SUBMITTED {
+		return "state_conflict"
+	}
+	if code := uplinkRevision(r.ExpectedRevision, d.Revision); code != "" {
+		return code
+	}
+	if r.ExpectedSnapshotHash != d.SnapshotHash {
+		return "snapshot_conflict"
+	}
+	byAgent := d.Author.Kind == "agent"
+	if byAgent && d.Status != uplinkv1.DraftStatus_DRAFT_STATUS_PENDING_REVIEW {
+		return "state_conflict"
+	}
+	d.Status = uplinkv1.DraftStatus_DRAFT_STATUS_SUBMITTED
+	d.Revision++
+	s.draft = d
+	s.submission = &uplinkv1.Submission{
+		Id: "sub_1", MailboxId: d.MailboxId, DraftId: d.Id, SenderIdentityId: d.SenderIdentityId, SubmittedBy: actor,
+		SnapshotHash: d.SnapshotHash, State: uplinkv1.SubmissionState_SUBMISSION_STATE_QUEUED, Revision: 1,
+		CreatedAt: d.CreatedAt, UpdatedAt: d.UpdatedAt,
+	}
+	if byAgent {
+		s.submission.ApprovedBy = actor
+	}
+	for kind, list := range [][]*uplinkv1.EmailAddress{d.To, d.Cc, d.Bcc} {
+		for _, a := range list {
+			s.submission.Recipients = append(s.submission.Recipients, &uplinkv1.SubmissionRecipientOutcome{
+				Address: a.Address, HeaderKind: uplinkv1.RecipientHeaderKind(kind + 1),
+				State: uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_QUEUED, UpdatedAt: d.UpdatedAt,
+			})
+		}
+	}
+	s.submission.RecipientCount = int32(len(s.submission.Recipients))
+	s.submitter = step.Caller
+	s.runs[key] = uplinkRun{r, s.submission}
+	return ""
+}
+
+func (s *uplinkDrafts) dispatch() {
+	sub := s.submission
+	sub.Revision++
+	state, reason := uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_ACCEPTED, uplinkv1.SubmissionFailureReason_SUBMISSION_FAILURE_REASON_UNSPECIFIED
+	revoked := !s.maySend(s.callers[s.submitter], s.draft.Author)
+	if revoked {
+		state, reason = uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_FAILED_PERMANENT, uplinkv1.SubmissionFailureReason_SUBMISSION_FAILURE_REASON_POLICY_REVOKED
+	}
+	for _, r := range sub.Recipients {
+		r.State, r.FailureReason = state, reason
+	}
+	sub.State, sub.FailureReason = uplinkAggregate(sub.Recipients), reason
+	if revoked {
+		sub.State = uplinkv1.SubmissionState_SUBMISSION_STATE_REVOKED_BEFORE_DISPATCH
+	}
+}
+
+func TestUplinkDrafts(t *testing.T) {
+	ids := map[string]bool{}
+	for _, v := range loadUplinkVectors(t).Drafts.Scenarios {
+		if ids[v.ID] {
+			t.Errorf("%s is there twice", v.ID)
+		}
+		ids[v.ID] = true
+		t.Run(v.ID, func(t *testing.T) {
+			fresh := loadUplinkVectors(t).Drafts // a scenario changes callers and identities
+			s := &uplinkDrafts{
+				t: t, callers: fresh.Callers, identities: fresh.Identities, draft: readAccess[*uplinkv1.Draft](t, v.Draft),
+				hashes: map[string]string{}, storage: map[string]uplinkObject{}, uploads: map[string]uplinkUpload{},
+				pinned: map[string]uplinkObject{}, finalized: map[string]int64{}, runs: map[string]uplinkRun{},
+			}
+			s.hash(s.draft, s.draft.SnapshotHash)
+			for i, step := range v.Steps {
+				before := proto.CloneOf(s.draft)
+				if code := s.run(step); code != step.Error {
+					t.Fatalf("step %d, %s: error %q, want %q", i, step.Op, code, step.Error)
+				}
+				want := before
+				if step.Draft != nil {
+					want = readAccess[*uplinkv1.Draft](t, step.Draft)
+				}
+				uplinkEqual(t, step.Op, s.draft, want)
+				if step.Submission != nil {
+					uplinkEqual(t, step.Op, s.submission, readAccess[*uplinkv1.Submission](t, step.Submission))
+				}
+				if len(s.runs) > 1 {
+					t.Errorf("step %d: the draft was submitted twice", i)
+				}
+			}
+		})
+	}
+}
+
+// uplinkAggregate is the state of a submission after the provider was called.
+func uplinkAggregate(recipients []*uplinkv1.SubmissionRecipientOutcome) uplinkv1.SubmissionState {
+	var delivered, failed, deferred int
+	for _, r := range recipients {
+		switch r.State {
+		case uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_QUEUED:
+			return uplinkv1.SubmissionState_SUBMISSION_STATE_DISPATCHING
+		case uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_DELIVERED,
+			uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_COMPLAINED:
+			delivered++
+		case uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_BOUNCED,
+			uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_SUPPRESSED,
+			uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_FAILED_PERMANENT:
+			failed++
+		case uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_DEFERRED:
+			deferred++
+		}
+	}
+	switch {
+	case delivered == len(recipients):
+		return uplinkv1.SubmissionState_SUBMISSION_STATE_DELIVERED
+	case failed == len(recipients):
+		return uplinkv1.SubmissionState_SUBMISSION_STATE_FAILED_PERMANENT
+	case failed > 0:
+		return uplinkv1.SubmissionState_SUBMISSION_STATE_PARTIALLY_FAILED
+	case delivered > 0:
+		return uplinkv1.SubmissionState_SUBMISSION_STATE_PARTIALLY_DELIVERED
+	case deferred > 0:
+		return uplinkv1.SubmissionState_SUBMISSION_STATE_DEFERRED
+	}
+	return uplinkv1.SubmissionState_SUBMISSION_STATE_ACCEPTED
+}
+
+func TestUplinkSubmissions(t *testing.T) {
+	for _, v := range loadUplinkVectors(t).Submissions {
+		s := readAccess[*uplinkv1.Submission](t, v.Body)
+		if got := uplinkAggregate(s.Recipients); got != s.State {
+			t.Errorf("%s: %v, want %v", v.ID, got, s.State)
+		}
+		retry := []string{}
+		for _, r := range s.Recipients {
+			if r.State == uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_QUEUED ||
+				r.State == uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_DEFERRED {
+				retry = append(retry, r.Address)
+			}
+		}
+		if !slices.Equal(retry, v.Retry) || int(s.RecipientCount) != len(s.Recipients) {
+			t.Errorf("%s: retry %v, want %v", v.ID, retry, v.Retry)
+		}
+	}
+}
+
+// uplinkNext is the state of a recipient after an event that names it.
+func uplinkNext(now, event uplinkv1.SubmissionRecipientState) uplinkv1.SubmissionRecipientState {
+	const (
+		queued     = uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_QUEUED
+		accepted   = uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_ACCEPTED
+		delivered  = uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_DELIVERED
+		deferred   = uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_DEFERRED
+		bounced    = uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_BOUNCED
+		complained = uplinkv1.SubmissionRecipientState_SUBMISSION_RECIPIENT_STATE_COMPLAINED
+	)
+	switch now {
+	case queued, accepted, deferred:
+		return event
+	case delivered:
+		if event == bounced || event == complained {
+			return event
+		}
+	}
+	return now
+}
+
+func TestUplinkRecipientEvents(t *testing.T) {
+	for _, v := range loadUplinkVectors(t).RecipientEvents {
+		event := uplinkv1.SubmissionRecipientState(uplinkv1.SubmissionRecipientState_value[v.Event.State])
+		if event == 0 || len(v.Before) != len(v.After) {
+			t.Fatalf("%s: bad vector", v.ID)
+		}
+		for i, raw := range v.Before {
+			r := readAccess[*uplinkv1.SubmissionRecipientOutcome](t, raw)
+			if slices.Contains(v.Event.Addresses, r.Address) {
+				r.State = uplinkNext(r.State, event)
+			}
+			uplinkEqual(t, v.ID, r, readAccess[*uplinkv1.SubmissionRecipientOutcome](t, v.After[i]))
+		}
+	}
+}

@@ -328,6 +328,9 @@ exists here and at least one side still uses a hand-written struct.
 | Flow → Armory | `POST /api/v1/verifications`: the report for one submission revision | `IngestVerificationRequest`, `IngestVerificationResponse` (`armory/v1/verification.proto`) | Defined; new here |
 | Clients → Factory | container registry control API: namespaces, image repositories, images, pins, tag policy, retention policy with preview and apply, repository storage, garbage collection (`/api/v1/...`); `/v2/` is standard OCI and needs no type here | `factory/v1/registry.proto`, `factory/v1/retention.proto` | Defined; new here |
 | Clients → Starport | hosted apps: installations, revisions, rollouts, database backup and restore, one-shot jobs, operations (`/api/v1/projects/{project_id}/installations...`); requests are read strictly | `starport/v1/starport.proto` | Defined; new here |
+| Clients → Uplink | mail: providers, domains, sender identities, suppressions, mailboxes, quotas and quarantine; deliveries, drafts and submissions; change events (`/v1/events`, WebSocket `/v1/events/stream`); requests are read strictly; see [Mail in Uplink](#mail-in-uplink) | `uplink/v1/admin.proto`, `uplink/v1/mail.proto`, `uplink/v1/events.proto` | Defined; new here |
+| Mail providers → Uplink | signed webhooks: inbound mail (`POST /v1/webhooks/inbound/{connection_id}`), and delivery, bounce and complaint events (`POST /v1/webhooks/delivery/{connection_id}`) | None: the bodies are the provider's own. The rules are in `uplink/v1/events.proto` | No type needed |
+| Uplink → Hive | principals with `agent_access_state`, teams, shared bundles | `PrincipalDirectory`, `TeamDirectory` (Hive), `ListBundlesResponse` (`policy/v1/policy.proto`) | Defined |
 | Scope → Sharkfin | mobile push: sender key (`/api/v1/push/sender-info`), registrations (`/api/v1/me/push-registrations`), one-shot notifications (`/api/v1/me/notifications`) | `sharkfin/v1/push_api.proto` | Defined; new here |
 | Scope → Flow | mobile push: sender key (`/v1/push/sender-info`), registrations (`/v1/me/push-registrations`), one-shot notifications (`/v1/me/notifications`); see [Mobile push from Flow](#mobile-push-from-flow) | `flow/v1/push_api.proto` | Defined; new here |
 | Scope → push relay | enrollment, token rotation, registrations, revocation (`/v1/enrollments`, `/v1/token-rotations`, `/v1/registrations`, `/v1/device/revoke`) | `pushrelay/v1/relay.proto` | Defined; new here |
@@ -529,6 +532,109 @@ the same form in their own packages. The rules for Flow, all in
   both only once.
 - **Secrets.** `wake_token` and `endpoint_url` are marked `debug_redact` and are in no
   answer, log or UI.
+
+### Mail in Uplink
+
+Uplink isn't running yet, so its routes are here and not in the counts of
+[Endpoints per service](#endpoints-per-service). The rules, all in
+[`admin.proto`](../proto/workfort/uplink/v1/admin.proto),
+[`mail.proto`](../proto/workfort/uplink/v1/mail.proto) and
+[`events.proto`](../proto/workfort/uplink/v1/events.proto), with cases in
+[`uplink_v1.json`](../contract-tests/uplink_v1.json):
+
+- **Requests are read strictly.** An unknown field, parameter or enum value is a `400`, also
+  an enum sent as a number. No request names a Fort or an actor. Refusals are `Problem`.
+- **Every change needs `expected_revision`,** also a `DELETE` (in the query). A stale one is a
+  `409`. In a `PATCH`, left out means unchanged; lists and caps are inside a message, and `{}`
+  clears them.
+- **Administration never gives content.** A sensitive mailbox opens only with a direct grant
+  that names the person, the permission and that one mailbox, on every route that shows
+  something of it. An agent gets only the mailbox that it is assigned to, only with a direct
+  grant, and only while a fresh Hive directory says `ACTIVE`; bundles, teams, roles and
+  wildcards don't count for it.
+- **A mailbox can't be opened by editing it.** `mailbox_class` and `assigned_agent_id` never
+  change, `sensitive` never goes back to `false`, and an address can't be taken from another
+  mailbox.
+- **Each direction of a domain is verified alone.** The proof is Uplink's own and bound to
+  domain, connection and `binding_revision`; a new connection invalidates it. Receiving also
+  needs evidence of the real envelope recipients, which DNS records and signed webhooks
+  aren't.
+- **Quarantine can't bypass routing.** It shows no subject, sender or recipient. Reprocessing
+  takes no destination and answers only with an outcome.
+- **No HTML.** Texts are plain Unicode that the client escapes; formatting comes as typed
+  `body_blocks` with `http`, `https` and `mailto` links only.
+- **Deliveries don't know of each other.** `bcc` is only in the mailbox that sent the message.
+- **Files go straight to and from storage.** `finalize` checks the stored bytes and pins that
+  version, so a later `PUT` changes nothing. Clients call `upload_url` over `https` with
+  `credentials: 'omit'`, and the bucket's CORS rules allow `PUT` and `required_headers` from
+  `*`, because desktop and Android shells have local origins.
+- **What was reviewed is what is sent.** `submit` takes the revision, the `snapshot_hash`,
+  `confirm` and an idempotency key. The same request returns the recorded submission after
+  the rights were checked again; anything else for a submitted draft is a `409`. Dispatch
+  checks the rights once more.
+- **Each recipient has its own outcome.** An event changes only the recipients that it names,
+  and only queued and deferred ones are tried again.
+- **Events are IDs only.** Uplink checks the right to the resource before each one, on an open
+  stream too.
+
+Webhooks from providers have two routes, for inbound mail and for delivery, deferral, bounce
+and complaint events. A provider with only one webhook may use either for both. Both check
+the signature over the raw body and the signed timestamp, then store the event durably and
+once by its event ID, and only then answer `200`.
+
+| Method | Path | Type, or why none |
+| --- | --- | --- |
+| GET | `/ui/health` | `ServiceManifest`, with `ui_hash` |
+| GET | `/v1/storage/usage` | `StorageUsage` |
+| any | `/v1/policy/shared/...` | `PolicyService` ([policy](policy-v1.md)) |
+| GET | `/v1/providers` | `ListProviderConnectionsRequest` (query) → `ListProviderConnectionsResponse` |
+| POST | `/v1/providers` | `CreateProviderConnectionRequest` → `ProviderConnection` |
+| GET | `/v1/providers/{connection_id}` | `ProviderConnection` |
+| PATCH | `/v1/providers/{connection_id}` | `UpdateProviderConnectionRequest` → `ProviderConnection` |
+| DELETE | `/v1/providers/{connection_id}` | `DeleteProviderConnectionRequest` (query) |
+| GET | `/v1/providers/{connection_id}/quota` | `ProviderQuotaStatus` |
+| GET | `/v1/domains` | `ListDomainsRequest` (query) → `ListDomainsResponse` |
+| POST | `/v1/domains` | `CreateDomainRequest` → `Domain` |
+| GET | `/v1/domains/{domain_id}` | `Domain` |
+| PATCH | `/v1/domains/{domain_id}` | `UpdateDomainRequest` → `Domain` |
+| DELETE | `/v1/domains/{domain_id}` | `DeleteDomainRequest` (query) |
+| POST | `/v1/domains/{domain_id}/verify` | `VerifyDomainRequest` → `Domain` |
+| GET | `/v1/sender-identities` | `ListSenderIdentitiesRequest` (query) → `ListSenderIdentitiesResponse` |
+| POST | `/v1/sender-identities` | `CreateSenderIdentityRequest` → `SenderIdentity` |
+| PATCH | `/v1/sender-identities/{sender_id}` | `UpdateSenderIdentityRequest` → `SenderIdentity` |
+| DELETE | `/v1/sender-identities/{sender_id}` | `DeleteSenderIdentityRequest` (query) |
+| GET | `/v1/suppressions` | `ListSuppressionsRequest` (query) → `ListSuppressionsResponse` |
+| POST | `/v1/suppressions` | `CreateSuppressionRequest` → `SuppressionEntry` |
+| DELETE | `/v1/suppressions/{suppression_id}` | None: no JSON body |
+| GET | `/v1/mailboxes` | `ListMailboxesRequest` (query) → `ListMailboxesResponse` |
+| POST | `/v1/mailboxes` | `CreateMailboxRequest` → `Mailbox` |
+| GET | `/v1/mailboxes/{mailbox_id}` | `Mailbox` |
+| PATCH | `/v1/mailboxes/{mailbox_id}` | `UpdateMailboxRequest` → `Mailbox` |
+| GET | `/v1/mailboxes/{mailbox_id}/quota` | `MailboxQuotaStatus` |
+| GET | `/v1/quarantine` | `ListQuarantinedItemsRequest` (query) → `ListQuarantinedItemsResponse` |
+| POST | `/v1/quarantine/{quarantine_id}/discard` | `DiscardQuarantinedRequest` |
+| POST | `/v1/quarantine/{quarantine_id}/reprocess` | `ReprocessQuarantinedRequest` → `ReprocessQuarantinedResponse` |
+| GET | `/v1/mailboxes/{mailbox_id}/deliveries` | `ListDeliveriesRequest` (query) → `ListDeliveriesResponse` |
+| GET | `/v1/mailboxes/{mailbox_id}/deliveries/{delivery_id}` | `Delivery` |
+| PATCH | `/v1/mailboxes/{mailbox_id}/deliveries/{delivery_id}` | `UpdateDeliveryRequest` → `Delivery` |
+| POST | `/v1/mailboxes/{mailbox_id}/deliveries/{delivery_id}/attachments/{attachment_id}/download-link` | `AttachmentDownloadLink` |
+| GET | `/v1/mailboxes/{mailbox_id}/drafts` | `ListDraftsRequest` (query) → `ListDraftsResponse` |
+| POST | `/v1/mailboxes/{mailbox_id}/drafts` | `CreateDraftRequest` → `Draft` |
+| GET | `/v1/mailboxes/{mailbox_id}/drafts/{draft_id}` | `Draft` |
+| PUT | `/v1/mailboxes/{mailbox_id}/drafts/{draft_id}` | `UpdateDraftRequest` → `Draft` |
+| DELETE | `/v1/mailboxes/{mailbox_id}/drafts/{draft_id}` | `DeleteDraftRequest` (query) |
+| POST | `/v1/mailboxes/{mailbox_id}/drafts/{draft_id}/attachments/upload-intent` | `CreateDraftAttachmentUploadIntentRequest` → `DraftAttachmentUploadIntent` |
+| POST | `/v1/mailboxes/{mailbox_id}/drafts/{draft_id}/attachments/{attachment_id}/finalize` | `FinalizeDraftAttachmentRequest` → `Draft` |
+| DELETE | `/v1/mailboxes/{mailbox_id}/drafts/{draft_id}/attachments/{attachment_id}` | `DeleteDraftAttachmentRequest` (query) → `Draft` |
+| POST | `/v1/mailboxes/{mailbox_id}/drafts/{draft_id}/attachments/{attachment_id}/download-link` | `AttachmentDownloadLink` |
+| POST | `/v1/mailboxes/{mailbox_id}/drafts/{draft_id}/request-review` | `RequestDraftReviewRequest` → `Draft` |
+| POST | `/v1/mailboxes/{mailbox_id}/drafts/{draft_id}/submit` | `SubmitDraftRequest` → `Submission` (`202`) |
+| GET | `/v1/mailboxes/{mailbox_id}/submissions` | `ListSubmissionsRequest` (query) → `ListSubmissionsResponse` |
+| GET | `/v1/mailboxes/{mailbox_id}/submissions/{submission_id}` | `Submission` |
+| GET | `/v1/events` | `ListMailboxEventsRequest` (query) → `ListMailboxEventsResponse` |
+| GET | `/v1/events/stream` | `StreamMailboxEventsRequest` (query); each WebSocket text frame is a `MailboxEvent` |
+| POST | `/v1/webhooks/inbound/{connection_id}` | None: the provider's own body |
+| POST | `/v1/webhooks/delivery/{connection_id}` | None: the provider's own body |
 
 ## Endpoints per service
 
