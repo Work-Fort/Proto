@@ -44,6 +44,39 @@ type orgMemoryDocument struct {
 	Tokens int64  `json:"tokens"`
 }
 
+// orgMemoryAgent has the fields of an agent that UpdateAgentRequest always sets.
+type orgMemoryAgent struct {
+	Name    string `json:"name"`
+	TeamID  string `json:"team_id"`
+	Model   string `json:"model"`
+	Runtime string `json:"runtime"`
+}
+
+type orgMemoryMove struct {
+	ID         string              `json:"id"`
+	Policy     bool                `json:"policy"`
+	Teams      map[string]string   `json:"teams"`
+	Authority  map[string][]string `json:"authority"`
+	ReadBefore *struct {
+		TeamID string            `json:"team_id"`
+		Teams  map[string]string `json:"teams"`
+	} `json:"read_before"`
+	Before orgMemoryAgent  `json:"before"`
+	Body   json.RawMessage `json:"body"`
+	Status int             `json:"status"`
+	After  orgMemoryAgent  `json:"after"`
+}
+
+type orgMemoryLoaded struct {
+	DocumentID string `json:"document_id"`
+	Number     int32  `json:"number"`
+	Kind       string `json:"kind"`
+	Title      string `json:"title"`
+	Gone       bool   `json:"gone"`
+	Purged     bool   `json:"purged"`
+	Readable   bool   `json:"readable"`
+}
+
 type orgMemoryAnswer struct {
 	Status int             `json:"status"`
 	Body   json.RawMessage `json:"body"`
@@ -76,6 +109,7 @@ type orgMemoryVectors struct {
 		Status    int             `json:"status"`
 		After     orgMemoryTeam   `json:"after"`
 	} `json:"patches"`
+	Moves []orgMemoryMove `json:"moves"`
 	Reads []struct {
 		ID      string          `json:"id"`
 		Caller  orgMemoryCaller `json:"caller"`
@@ -95,6 +129,18 @@ type orgMemoryVectors struct {
 		Allowed orgMemoryAnswer `json:"allowed"`
 		Refused orgMemoryAnswer `json:"refused"`
 	} `json:"surfaces"`
+	ByID []struct {
+		ID      string          `json:"id"`
+		Caller  orgMemoryCaller `json:"caller"`
+		Policy  bool            `json:"policy"`
+		Answers map[string]int  `json:"answers"`
+	} `json:"by_id"`
+	Loaded []struct {
+		ID        string            `json:"id"`
+		Caller    orgMemoryCaller   `json:"caller"`
+		Documents []orgMemoryLoaded `json:"documents"`
+		Response  json.RawMessage   `json:"response"`
+	} `json:"loaded"`
 	Tools []struct {
 		Tool    string `json:"tool"`
 		Refused string `json:"refused"`
@@ -151,7 +197,7 @@ func createOrgMemoryTeam(route, authority string, body json.RawMessage) (int, st
 	if !validOrgMemory(orgMemory) {
 		return 422, ""
 	}
-	if authority != "fort" {
+	if authority != "fort" && authority != "no_policy" {
 		return 403, ""
 	}
 	return 201, orgMemory
@@ -166,7 +212,7 @@ func patchOrgMemoryTeam(authority string, team orgMemoryTeam, body json.RawMessa
 	if req.OrgMemory != nil && !validOrgMemory(*req.OrgMemory) {
 		return 422, team
 	}
-	if authority != "fort" && authority != "team" {
+	if !slices.Contains([]string{"fort", "team", "no_policy"}, authority) {
 		return 403, team
 	}
 	next := team
@@ -185,8 +231,41 @@ func patchOrgMemoryTeam(authority string, team orgMemoryTeam, body json.RawMessa
 	return 200, next
 }
 
+// moveOrgMemoryAgent is a reference for PUT /v1/agents/{id}. teams has the
+// org_memory of each team.
+func moveOrgMemoryAgent(v orgMemoryMove, agent orgMemoryAgent, teams map[string]string) (int, orgMemoryAgent) {
+	req := &hivev1.UpdateAgentRequest{}
+	if err := protojson.Unmarshal(v.Body, req); err != nil {
+		return 422, agent
+	}
+	fortWide := func(capability string) bool { return slices.Contains(v.Authority[capability], "*") }
+	may := func(capability, team string) bool {
+		return !v.Policy || fortWide(capability) || slices.Contains(v.Authority[capability], team)
+	}
+	moved := req.TeamId != agent.TeamID
+	if !may("agent:manage", agent.TeamID) ||
+		moved && !may("agent:manage", req.TeamId) ||
+		(moved || req.Name != agent.Name) && !may("team:manage", agent.TeamID) ||
+		moved && !may("team:manage", req.TeamId) {
+		return 403, agent
+	}
+	widens := moved && teams[agent.TeamID] != "full" && teams[req.TeamId] != "none"
+	if widens && !(v.Policy && fortWide("team:manage")) {
+		return 403, agent
+	}
+	return 200, orgMemoryAgent{Name: req.Name, TeamID: req.TeamId, Model: req.Model, Runtime: req.Runtime}
+}
+
 func (c orgMemoryCaller) restricted() bool {
-	return c.Kind == "agent" && c.Primary != "" && c.Primary != "full"
+	return c.Kind == "agent" && c.Primary != "full"
+}
+
+// holds reports whether the caller has one of capabilities for all teams.
+func (c orgMemoryCaller) holds(capabilities ...string) bool {
+	return slices.ContainsFunc(c.Grants, func(g orgMemoryGrant) bool {
+		return g.Team == "*" && slices.Contains(capabilities, g.Capability) &&
+			(len(c.KeyScopes) == 0 || slices.Contains(c.KeyScopes, g.Capability))
+	})
 }
 
 // mayReadOrgMemory is a reference for reading organization memory.
@@ -194,16 +273,43 @@ func (c orgMemoryCaller) mayReadOrgMemory() bool {
 	if c.Kind == "agent" && c.AccessState != hivev1.AgentAccessState_AGENT_ACCESS_STATE_ACTIVE.String() {
 		return false
 	}
-	inScope := func(capability string) bool {
-		return len(c.KeyScopes) == 0 || slices.Contains(c.KeyScopes, capability)
-	}
-	for _, g := range c.Grants {
-		if g.Team == "*" && slices.Contains([]string{"memory:read", "agent:read", "agent:manage"}, g.Capability) && inScope(g.Capability) {
-			return true
-		}
+	if c.holds("memory:read", "agent:read", "agent:manage") {
+		return true
 	}
 	// Every registered agent, unless its primary team is restricted.
-	return c.Kind == "agent" && !c.restricted() && inScope("memory:read")
+	return c.Kind == "agent" && !c.restricted() && (len(c.KeyScopes) == 0 || slices.Contains(c.KeyScopes, "memory:read"))
+}
+
+// unknownDocumentStatus is what Hive answers for a document ID that doesn't
+// exist. It must not depend on anything else, so that a closed document can
+// answer the same.
+func (c orgMemoryCaller) unknownDocumentStatus(policy bool, call string) int {
+	action := "write"
+	if strings.HasPrefix(call, "GET ") {
+		action = "read"
+	}
+	if !policy || strings.Contains(call, "/revisions") || c.holds("role:"+action, "memory:"+action) {
+		return 404
+	}
+	return 403
+}
+
+// loadedOrgMemory is a reference for the documents in an AgentLoadedDocuments.
+func loadedOrgMemory(c orgMemoryCaller, stored []orgMemoryLoaded) (docs []*hivev1.LoadedDocument, hidden int32) {
+	for _, d := range stored {
+		if d.Gone || d.Kind == "org_memory" {
+			if !c.mayReadOrgMemory() {
+				continue
+			}
+		} else if !d.Readable {
+			hidden++
+			continue
+		}
+		docs = append(docs, &hivev1.LoadedDocument{
+			DocumentId: d.DocumentID, Number: d.Number, Kind: d.Kind, Title: d.Title, HasContent: !d.Gone && !d.Purged,
+		})
+	}
+	return docs, hidden
 }
 
 // provisionOrgMemory is a reference for the memory in a ProvisioningResponse.
@@ -339,6 +445,77 @@ func TestTeamOrgMemoryPatches(t *testing.T) {
 	}
 }
 
+func TestTeamOrgMemoryMoves(t *testing.T) {
+	for _, v := range loadOrgMemoryVectors(t).Moves {
+		t.Run(v.ID, func(t *testing.T) {
+			checkBinary(t, decodeStrict(t, "workfort.hive.v1.UpdateAgentRequest", v.Body))
+			status, after := moveOrgMemoryAgent(v, v.Before, v.Teams)
+			if status != v.Status || after != v.After {
+				t.Errorf("got %d %+v, want %d %+v", status, after, v.Status, v.After)
+			}
+			if v.Status != 200 && v.After != v.Before {
+				t.Error("a refused call changes the agent")
+			}
+			if v.ReadBefore == nil {
+				return
+			}
+			// Deciding on what was read before the transaction goes wrong.
+			stale := v.Before
+			stale.TeamID = v.ReadBefore.TeamID
+			if status, _ := moveOrgMemoryAgent(v, stale, v.ReadBefore.Teams); status == v.Status {
+				t.Errorf("what was read before gives %d as well", status)
+			}
+		})
+	}
+}
+
+func TestTeamOrgMemoryByID(t *testing.T) {
+	seen := map[int]bool{}
+	for _, v := range loadOrgMemoryVectors(t).ByID {
+		t.Run(v.ID, func(t *testing.T) {
+			if !v.Caller.restricted() || v.Caller.mayReadOrgMemory() {
+				t.Fatal("the caller may read organization memory")
+			}
+			if len(v.Answers) != 12 {
+				t.Errorf("%d calls, want 12", len(v.Answers))
+			}
+			for call, want := range v.Answers {
+				if got := v.Caller.unknownDocumentStatus(v.Policy, call); got != want {
+					t.Errorf("%s: %d, want %d", call, got, want)
+				}
+				if strings.HasPrefix(call, "GET /v1/documents/{id}/att") {
+					seen[want] = true
+				}
+			}
+		})
+	}
+	if !seen[403] || !seen[404] {
+		t.Errorf("reads answer only %v", seen)
+	}
+}
+
+func TestTeamOrgMemoryLoadedDocuments(t *testing.T) {
+	for _, v := range loadOrgMemoryVectors(t).Loaded {
+		t.Run(v.ID, func(t *testing.T) {
+			want := decodeStrict(t, "workfort.hive.v1.AgentLoadedDocuments", v.Response).(*hivev1.AgentLoadedDocuments)
+			checkBinary(t, want)
+			got := proto.Clone(want).(*hivev1.AgentLoadedDocuments)
+			got.Documents, got.Hidden = loadedOrgMemory(v.Caller, v.Documents)
+			if !proto.Equal(got, want) {
+				t.Errorf("got  %v\nwant %v", got, want)
+			}
+			if v.Caller.mayReadOrgMemory() {
+				return
+			}
+			for _, hint := range []string{"doc_org", "doc_gone", "Fort rule"} {
+				if strings.Contains(string(v.Response), hint) {
+					t.Errorf("the answer shows %q", hint)
+				}
+			}
+		})
+	}
+}
+
 func TestTeamOrgMemoryReads(t *testing.T) {
 	v := loadOrgMemoryVectors(t)
 	for _, v := range v.Reads {
@@ -395,6 +572,9 @@ func TestTeamOrgMemorySurfaces(t *testing.T) {
 				if strings.Contains(string(v.Refused.Body), hint) {
 					t.Errorf("the refused answer shows %q", hint)
 				}
+			}
+			if strings.Contains(string(v.Refused.Body), `"hidden"`) {
+				t.Error("the refused answer counts what it leaves out")
 			}
 			if v.Type != "workfort.hive.v1.MemoryCounts" {
 				return

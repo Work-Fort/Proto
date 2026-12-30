@@ -32,6 +32,32 @@ interface Doc {
   load: "always" | "reference" | "scaffold";
   tokens: number;
 }
+interface Agent {
+  name: string;
+  team_id: string;
+  model: string;
+  runtime: string;
+}
+interface Move {
+  id: string;
+  policy: boolean;
+  teams: Record<string, string>;
+  authority: Record<string, string[]>;
+  read_before?: { team_id: string; teams: Record<string, string> };
+  before: Agent;
+  body: JsonValue;
+  status: number;
+  after: Agent;
+}
+interface Loaded {
+  document_id: string;
+  number: number;
+  kind?: string;
+  title?: string;
+  gone?: boolean;
+  purged?: boolean;
+  readable?: boolean;
+}
 interface Answer {
   status: number;
   body?: JsonValue;
@@ -44,6 +70,9 @@ const vectors = JSON.parse(
   readbacks: { id: string; body: JsonValue; provision: boolean }[];
   creates: { id: string; route: string; authority: string; body: JsonValue; status: number; org_memory?: string }[];
   patches: { id: string; authority: string; before: Team; body: JsonValue; status: number; after: Team }[];
+  moves: Move[];
+  by_id: { id: string; caller: Caller; policy: boolean; answers: Record<string, number> }[];
+  loaded: { id: string; caller: Caller; documents: Loaded[]; response: JsonValue }[];
   reads: { id: string; caller: Caller; allowed: boolean }[];
   sequences: { id: string; caller: Caller; steps: { change?: Partial<Caller>; allowed: boolean }[] }[];
   surfaces: { call: string; type?: string; allowed: Answer; refused: Answer }[];
@@ -78,7 +107,7 @@ function createTeam(route: string, authority: string, body: JsonValue): { status
   if (!team) return { status: 422 };
   const org_memory = team.orgMemory ?? "full";
   if (!valid(org_memory)) return { status: 422 };
-  if (authority !== "fort") return { status: 403 };
+  if (authority !== "fort" && authority !== "no_policy") return { status: 403 };
   return { status: 201, org_memory };
 }
 
@@ -86,7 +115,7 @@ function createTeam(route: string, authority: string, body: JsonValue): { status
 function patchTeam(authority: string, team: Team, body: JsonValue): { status: number; after: Team } {
   const req = read(proto.PatchTeamRequestSchema, body);
   if (!req || (req.orgMemory !== undefined && !valid(req.orgMemory))) return { status: 422, after: team };
-  if (authority !== "fort" && authority !== "team") return { status: 403, after: team };
+  if (!["fort", "team", "no_policy"].includes(authority)) return { status: 403, after: team };
   const after = {
     name: req.name ?? team.name,
     memory: req.memory ?? team.memory,
@@ -96,18 +125,63 @@ function patchTeam(authority: string, team: Team, body: JsonValue): { status: nu
   return widens && authority !== "fort" ? { status: 403, after: team } : { status: 200, after };
 }
 
-const restricted = (c: Caller) => c.kind === "agent" && c.primary !== "" && c.primary !== "full";
+/** A reference for PUT /v1/agents/{id}. teams has the org_memory of each team. */
+function moveAgent(v: Move, agent: Agent, teams: Record<string, string>): { status: number; after: Agent } {
+  const refused = { status: 403, after: agent };
+  const req = read(proto.UpdateAgentRequestSchema, v.body);
+  if (!req) return { status: 422, after: agent };
+  const fortWide = (capability: string) => v.authority[capability]!.includes("*");
+  const may = (capability: string, team: string) =>
+    !v.policy || fortWide(capability) || v.authority[capability]!.includes(team);
+  const moved = req.teamId !== agent.team_id;
+  if (!may("agent:manage", agent.team_id)) return refused;
+  if ((moved || req.name !== agent.name) && !may("team:manage", agent.team_id)) return refused;
+  if (moved && !(may("agent:manage", req.teamId) && may("team:manage", req.teamId))) return refused;
+  const widens = moved && teams[agent.team_id] !== "full" && teams[req.teamId] !== "none";
+  if (widens && !(v.policy && fortWide("team:manage"))) return refused;
+  return { status: 200, after: { name: req.name, team_id: req.teamId, model: req.model, runtime: req.runtime } };
+}
+
+const restricted = (c: Caller) => c.kind === "agent" && c.primary !== "full";
+
+const inScope = (c: Caller, capability: string) => c.key_scopes.length === 0 || c.key_scopes.includes(capability);
+
+/** Whether the caller has one of the capabilities for all teams. */
+const holds = (c: Caller, ...capabilities: string[]) =>
+  c.grants.some((g) => g.team === "*" && capabilities.includes(g.capability) && inScope(c, g.capability));
 
 /** A reference for reading organization memory. */
 function mayRead(c: Caller): boolean {
   if (c.kind === "agent" && c.access_state !== "AGENT_ACCESS_STATE_ACTIVE") return false;
-  const inScope = (capability: string) => c.key_scopes.length === 0 || c.key_scopes.includes(capability);
-  const granted = c.grants.some(
-    (g) =>
-      g.team === "*" && ["memory:read", "agent:read", "agent:manage"].includes(g.capability) && inScope(g.capability),
-  );
+  if (holds(c, "memory:read", "agent:read", "agent:manage")) return true;
   // Every registered agent may, unless its primary team is restricted.
-  return granted || (c.kind === "agent" && !restricted(c) && inScope("memory:read"));
+  return c.kind === "agent" && !restricted(c) && inScope(c, "memory:read");
+}
+
+/** What Hive answers for a document ID that doesn't exist, and so for a closed document. */
+function unknownDocumentStatus(c: Caller, policy: boolean, call: string): number {
+  if (!policy || call.includes("/revisions")) return 404;
+  const action = call.startsWith("GET ") ? "read" : "write";
+  return holds(c, `role:${action}`, `memory:${action}`) ? 404 : 403;
+}
+
+/** A reference for the documents in an AgentLoadedDocuments. */
+function loadedDocuments(c: Caller, stored: Loaded[]) {
+  const isOrg = (d: Loaded) => d.gone === true || d.kind === "org_memory";
+  const known = stored.filter((d) => !isOrg(d) || mayRead(c));
+  const shown = known.filter((d) => isOrg(d) || d.readable);
+  return {
+    hidden: known.length - shown.length,
+    documents: shown.map((d) =>
+      create(proto.LoadedDocumentSchema, {
+        documentId: d.document_id,
+        number: d.number,
+        kind: d.kind ?? "",
+        title: d.title ?? "",
+        hasContent: !d.gone && !d.purged,
+      }),
+    ),
+  };
 }
 
 /** A reference for the memory in a ProvisioningResponse. */
@@ -182,6 +256,30 @@ describe("hive team organization memory", () => {
     if (status !== 200) expect(after).toEqual(before);
   });
 
+  it.each(vectors.moves)("move $id", (v) => {
+    check(proto.UpdateAgentRequestSchema, v.body);
+    expect(moveAgent(v, v.before, v.teams)).toEqual({ status: v.status, after: v.after });
+    if (v.status !== 200) expect(v.after).toEqual(v.before);
+    if (!v.read_before) return;
+    // Deciding on what was read before the transaction goes wrong.
+    const stale = { ...v.before, team_id: v.read_before.team_id };
+    expect(moveAgent(v, stale, v.read_before.teams).status).not.toBe(v.status);
+  });
+
+  it.each(vectors.by_id)("by ID $id", ({ caller, policy, answers }) => {
+    expect(restricted(caller) && !mayRead(caller)).toBe(true);
+    expect(Object.keys(answers).length).toBe(12);
+    for (const [call, status] of Object.entries(answers)) {
+      expect(unknownDocumentStatus(caller, policy, call), call).toBe(status);
+    }
+  });
+
+  it.each(vectors.loaded)("loaded documents $id", ({ caller, documents, response }) => {
+    const want = check(proto.AgentLoadedDocumentsSchema, response);
+    expect({ hidden: want.hidden, documents: want.documents }).toEqual(loadedDocuments(caller, documents));
+    if (!mayRead(caller)) expect(JSON.stringify(response)).not.toMatch(/doc_org|doc_gone|Fort rule/);
+  });
+
   it.each(vectors.reads)("read $id", ({ caller, allowed }) => {
     expect(mayRead(caller)).toBe(allowed);
   });
@@ -217,7 +315,7 @@ describe("hive team organization memory", () => {
       expect(schemas[type!]).toBeDefined();
       for (const b of Array.isArray(body) ? body : [body]) check(schemas[type!]!, b);
     }
-    expect(JSON.stringify(refused.body) ?? "").not.toMatch(/doc_org|Fort rule|org_memory|Organization/);
+    expect(JSON.stringify(refused.body) ?? "").not.toMatch(/doc_org|Fort rule|org_memory|Organization|"hidden"/);
     if (type === proto.MemoryCountsSchema.typeName) {
       expect(fromJson(proto.MemoryCountsSchema, refused.body!).levels[0]).toEqual(
         create(proto.MemoryLevelCountSchema, { level: "org", access: "none" }),

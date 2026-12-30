@@ -144,7 +144,10 @@ type UpdateAgentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
-	// Required.
+	// Primary team. Required. Changing it needs agent:manage and team:manage for the
+	// current and for the new team. Moving an agent out of a team with org_memory
+	// "none" to one with "full" also needs team:manage for all teams, else 403 and
+	// nothing changes: see "Organization memory" in team_api.proto.
 	TeamId string `protobuf:"bytes,2,opt,name=team_id,json=teamId,proto3" json:"team_id,omitempty"`
 	// Send the current model and runtime to keep them: empty or missing clears
 	// them.

@@ -26,8 +26,8 @@ export const file_workfort_hive_v1_provisioning: GenFile = /*@__PURE__*/
  * credential_ref: never put them in a prompt or a chat message. The same goes for
  * handoff_context_ref.
  *
- * When the agent's primary team has org_memory "none" (team_api.proto,
- * "Organization memory"), Hive leaves organization memory out before it lists or
+ * When the agent's primary team has org_memory "none", or isn't known to have "full"
+ * (team_api.proto, "Organization memory"), Hive leaves organization memory out before it lists or
  * selects documents. The answer is then the same as if the organization had no
  * memory at all: org_memory is empty, reference_counts.org is 0, and
  * memory_tokens, scaffold_dropped and the choice of the other documents don't
