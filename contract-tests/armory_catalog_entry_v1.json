@@ -1,0 +1,3665 @@
+{
+  "version": 1,
+  "description": "Contract vectors for CatalogApp.entry_digest. See proto/workfort/armory/v1/catalog.proto. It is provenance of the published catalog entry, not an image digest. `manifest_keys` are the keys that a manifest can have in each object, and `armory_keys` those of CatalogApp that only Armory writes, which are never in the digest. In `entries`, `published` is the app as Armory writes it, `canonical` the exact text that is hashed as UTF-8, and `same_as_base` whether the digest is that of the entry `base`. `inputs` are apps in requests of publishers with the answer: the key is what counts, not its value. `responses` are public bodies; `catalog-later` is `catalog` after a verification, with another updated_at and the same digests. `responses_without` are bodies whose apps never have the digest. Image digests, URLs and verification results are examples.",
+  "manifest_keys": {
+    "app": [
+      "id",
+      "name",
+      "label",
+      "version",
+      "tagline",
+      "description",
+      "category",
+      "author",
+      "license",
+      "repo_url",
+      "docs_url",
+      "min_voidable_ui",
+      "min_scope_version",
+      "commands",
+      "container"
+    ],
+    "author": [
+      "name",
+      "url"
+    ],
+    "command": [
+      "name",
+      "description",
+      "usage"
+    ],
+    "container": [
+      "image",
+      "platforms",
+      "port",
+      "health_path",
+      "volumes",
+      "env"
+    ],
+    "volume": [
+      "name",
+      "mount_path",
+      "kind",
+      "read_only",
+      "required",
+      "description"
+    ],
+    "env": [
+      "name",
+      "required",
+      "default",
+      "secret",
+      "generate",
+      "description"
+    ]
+  },
+  "armory_keys": [
+    "icon_url",
+    "verification",
+    "entry_digest"
+  ],
+  "entries": [
+    {
+      "id": "base",
+      "title": "Slash commands, a required data volume, a required and an optional bind volume, an OIDC placeholder and a generated secret",
+      "published": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+      },
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"category\":\"productivity\",\"commands\":[{\"description\":\"Create an example\",\"name\":\"example\",\"usage\":\"<title>\"},{\"description\":\"List your examples\",\"name\":\"example-list\"}],\"container\":{\"env\":[{\"default\":\"${WORKFORT_OIDC_ISSUER}\",\"description\":\"Fort OIDC issuer URL\",\"name\":\"OIDC_ISSUER\",\"required\":true},{\"description\":\"HMAC key for short-lived signed media URLs\",\"generate\":\"random32\",\"name\":\"MEDIA_SIGNING_KEY\",\"required\":true,\"secret\":true}],\"health_path\":\"/ui/health\",\"image\":\"ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"platforms\":[\"linux/amd64\",\"linux/arm64\"],\"port\":8080,\"volumes\":[{\"description\":\"Persistent application state\",\"kind\":\"data\",\"mount_path\":\"/data\",\"name\":\"data\",\"read_only\":false,\"required\":true},{\"description\":\"Host directory containing read-only source files\",\"kind\":\"bind\",\"mount_path\":\"/library\",\"name\":\"library\",\"read_only\":true,\"required\":true},{\"description\":\"Optional host directory\",\"kind\":\"bind\",\"mount_path\":\"/extras\",\"name\":\"extras\",\"read_only\":true,\"required\":false}]},\"description\":\"Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"example-app\",\"label\":\"Example App\",\"license\":\"Apache-2.0\",\"min_scope_version\":\"0.37.0\",\"min_voidable_ui\":\"0.37.0\",\"name\":\"example-app\",\"repo_url\":\"https://github.com/example-org/example-app\",\"tagline\":\"Sample third-party WorkFort MFE app\",\"version\":\"0.1.0\"}",
+      "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+    },
+    {
+      "id": "verified",
+      "title": "A first verification",
+      "same_as_base": true,
+      "published": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+        "verification": {
+          "platforms": [
+            {
+              "platform": "linux/amd64",
+              "outcome": "passed",
+              "shell_version": "0.80.0",
+              "suite_version": "1.0.0",
+              "shared_packages": [
+                {
+                  "name": "@voidable/theme",
+                  "loaded_version": "0.12.0"
+                },
+                {
+                  "name": "@voidable/ui",
+                  "loaded_version": "0.72.2"
+                }
+              ],
+              "missing_coverage": [
+                "source"
+              ],
+              "verified_at": "2026-12-30T10:00:00Z"
+            },
+            {
+              "platform": "linux/arm64",
+              "outcome": "failed",
+              "shell_version": "0.80.0",
+              "suite_version": "1.0.0",
+              "shared_packages": [
+                {
+                  "name": "@voidable/theme",
+                  "loaded_version": "0.12.0"
+                },
+                {
+                  "name": "@voidable/ui",
+                  "loaded_version": "0.72.2"
+                }
+              ],
+              "missing_coverage": [
+                "journeys",
+                "source"
+              ],
+              "verified_at": "2026-12-30T11:00:00Z"
+            }
+          ]
+        },
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+      },
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"category\":\"productivity\",\"commands\":[{\"description\":\"Create an example\",\"name\":\"example\",\"usage\":\"<title>\"},{\"description\":\"List your examples\",\"name\":\"example-list\"}],\"container\":{\"env\":[{\"default\":\"${WORKFORT_OIDC_ISSUER}\",\"description\":\"Fort OIDC issuer URL\",\"name\":\"OIDC_ISSUER\",\"required\":true},{\"description\":\"HMAC key for short-lived signed media URLs\",\"generate\":\"random32\",\"name\":\"MEDIA_SIGNING_KEY\",\"required\":true,\"secret\":true}],\"health_path\":\"/ui/health\",\"image\":\"ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"platforms\":[\"linux/amd64\",\"linux/arm64\"],\"port\":8080,\"volumes\":[{\"description\":\"Persistent application state\",\"kind\":\"data\",\"mount_path\":\"/data\",\"name\":\"data\",\"read_only\":false,\"required\":true},{\"description\":\"Host directory containing read-only source files\",\"kind\":\"bind\",\"mount_path\":\"/library\",\"name\":\"library\",\"read_only\":true,\"required\":true},{\"description\":\"Optional host directory\",\"kind\":\"bind\",\"mount_path\":\"/extras\",\"name\":\"extras\",\"read_only\":true,\"required\":false}]},\"description\":\"Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"example-app\",\"label\":\"Example App\",\"license\":\"Apache-2.0\",\"min_scope_version\":\"0.37.0\",\"min_voidable_ui\":\"0.37.0\",\"name\":\"example-app\",\"repo_url\":\"https://github.com/example-org/example-app\",\"tagline\":\"Sample third-party WorkFort MFE app\",\"version\":\"0.1.0\"}",
+      "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+    },
+    {
+      "id": "verified-again",
+      "title": "A later verification with another outcome",
+      "same_as_base": true,
+      "published": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+        "verification": {
+          "platforms": [
+            {
+              "platform": "linux/amd64",
+              "outcome": "failed",
+              "shell_version": "0.80.0",
+              "suite_version": "1.0.0",
+              "shared_packages": [
+                {
+                  "name": "@voidable/theme",
+                  "loaded_version": "0.12.0"
+                },
+                {
+                  "name": "@voidable/ui",
+                  "loaded_version": "0.72.2"
+                }
+              ],
+              "missing_coverage": [
+                "source"
+              ],
+              "verified_at": "2026-12-30T12:00:00Z"
+            },
+            {
+              "platform": "linux/arm64",
+              "outcome": "failed",
+              "shell_version": "0.80.0",
+              "suite_version": "1.0.0",
+              "shared_packages": [
+                {
+                  "name": "@voidable/theme",
+                  "loaded_version": "0.12.0"
+                },
+                {
+                  "name": "@voidable/ui",
+                  "loaded_version": "0.72.2"
+                }
+              ],
+              "missing_coverage": [
+                "journeys",
+                "source"
+              ],
+              "verified_at": "2026-12-30T11:00:00Z"
+            }
+          ]
+        },
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+      },
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"category\":\"productivity\",\"commands\":[{\"description\":\"Create an example\",\"name\":\"example\",\"usage\":\"<title>\"},{\"description\":\"List your examples\",\"name\":\"example-list\"}],\"container\":{\"env\":[{\"default\":\"${WORKFORT_OIDC_ISSUER}\",\"description\":\"Fort OIDC issuer URL\",\"name\":\"OIDC_ISSUER\",\"required\":true},{\"description\":\"HMAC key for short-lived signed media URLs\",\"generate\":\"random32\",\"name\":\"MEDIA_SIGNING_KEY\",\"required\":true,\"secret\":true}],\"health_path\":\"/ui/health\",\"image\":\"ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"platforms\":[\"linux/amd64\",\"linux/arm64\"],\"port\":8080,\"volumes\":[{\"description\":\"Persistent application state\",\"kind\":\"data\",\"mount_path\":\"/data\",\"name\":\"data\",\"read_only\":false,\"required\":true},{\"description\":\"Host directory containing read-only source files\",\"kind\":\"bind\",\"mount_path\":\"/library\",\"name\":\"library\",\"read_only\":true,\"required\":true},{\"description\":\"Optional host directory\",\"kind\":\"bind\",\"mount_path\":\"/extras\",\"name\":\"extras\",\"read_only\":true,\"required\":false}]},\"description\":\"Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"example-app\",\"label\":\"Example App\",\"license\":\"Apache-2.0\",\"min_scope_version\":\"0.37.0\",\"min_voidable_ui\":\"0.37.0\",\"name\":\"example-app\",\"repo_url\":\"https://github.com/example-org/example-app\",\"tagline\":\"Sample third-party WorkFort MFE app\",\"version\":\"0.1.0\"}",
+      "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+    },
+    {
+      "id": "icon-changed",
+      "title": "Another icon at another address",
+      "same_as_base": true,
+      "published": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "icon_url": "https://armory.example/icons/0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef.webp",
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+      },
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"category\":\"productivity\",\"commands\":[{\"description\":\"Create an example\",\"name\":\"example\",\"usage\":\"<title>\"},{\"description\":\"List your examples\",\"name\":\"example-list\"}],\"container\":{\"env\":[{\"default\":\"${WORKFORT_OIDC_ISSUER}\",\"description\":\"Fort OIDC issuer URL\",\"name\":\"OIDC_ISSUER\",\"required\":true},{\"description\":\"HMAC key for short-lived signed media URLs\",\"generate\":\"random32\",\"name\":\"MEDIA_SIGNING_KEY\",\"required\":true,\"secret\":true}],\"health_path\":\"/ui/health\",\"image\":\"ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"platforms\":[\"linux/amd64\",\"linux/arm64\"],\"port\":8080,\"volumes\":[{\"description\":\"Persistent application state\",\"kind\":\"data\",\"mount_path\":\"/data\",\"name\":\"data\",\"read_only\":false,\"required\":true},{\"description\":\"Host directory containing read-only source files\",\"kind\":\"bind\",\"mount_path\":\"/library\",\"name\":\"library\",\"read_only\":true,\"required\":true},{\"description\":\"Optional host directory\",\"kind\":\"bind\",\"mount_path\":\"/extras\",\"name\":\"extras\",\"read_only\":true,\"required\":false}]},\"description\":\"Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"example-app\",\"label\":\"Example App\",\"license\":\"Apache-2.0\",\"min_scope_version\":\"0.37.0\",\"min_voidable_ui\":\"0.37.0\",\"name\":\"example-app\",\"repo_url\":\"https://github.com/example-org/example-app\",\"tagline\":\"Sample third-party WorkFort MFE app\",\"version\":\"0.1.0\"}",
+      "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+    },
+    {
+      "id": "icon-absent",
+      "title": "No icon",
+      "same_as_base": true,
+      "published": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+      },
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"category\":\"productivity\",\"commands\":[{\"description\":\"Create an example\",\"name\":\"example\",\"usage\":\"<title>\"},{\"description\":\"List your examples\",\"name\":\"example-list\"}],\"container\":{\"env\":[{\"default\":\"${WORKFORT_OIDC_ISSUER}\",\"description\":\"Fort OIDC issuer URL\",\"name\":\"OIDC_ISSUER\",\"required\":true},{\"description\":\"HMAC key for short-lived signed media URLs\",\"generate\":\"random32\",\"name\":\"MEDIA_SIGNING_KEY\",\"required\":true,\"secret\":true}],\"health_path\":\"/ui/health\",\"image\":\"ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"platforms\":[\"linux/amd64\",\"linux/arm64\"],\"port\":8080,\"volumes\":[{\"description\":\"Persistent application state\",\"kind\":\"data\",\"mount_path\":\"/data\",\"name\":\"data\",\"read_only\":false,\"required\":true},{\"description\":\"Host directory containing read-only source files\",\"kind\":\"bind\",\"mount_path\":\"/library\",\"name\":\"library\",\"read_only\":true,\"required\":true},{\"description\":\"Optional host directory\",\"kind\":\"bind\",\"mount_path\":\"/extras\",\"name\":\"extras\",\"read_only\":true,\"required\":false}]},\"description\":\"Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"example-app\",\"label\":\"Example App\",\"license\":\"Apache-2.0\",\"min_scope_version\":\"0.37.0\",\"min_voidable_ui\":\"0.37.0\",\"name\":\"example-app\",\"repo_url\":\"https://github.com/example-org/example-app\",\"tagline\":\"Sample third-party WorkFort MFE app\",\"version\":\"0.1.0\"}",
+      "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+    },
+    {
+      "id": "keys-reordered",
+      "title": "The same members in another order",
+      "same_as_base": true,
+      "published": {
+        "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "min_scope_version": "0.37.0",
+        "min_voidable_ui": "0.37.0",
+        "docs_url": "https://example.org/docs",
+        "repo_url": "https://github.com/example-org/example-app",
+        "license": "Apache-2.0",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "category": "productivity",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "version": "0.1.0",
+        "label": "Example App",
+        "name": "example-app",
+        "id": "example-app",
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+      },
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"category\":\"productivity\",\"commands\":[{\"description\":\"Create an example\",\"name\":\"example\",\"usage\":\"<title>\"},{\"description\":\"List your examples\",\"name\":\"example-list\"}],\"container\":{\"env\":[{\"default\":\"${WORKFORT_OIDC_ISSUER}\",\"description\":\"Fort OIDC issuer URL\",\"name\":\"OIDC_ISSUER\",\"required\":true},{\"description\":\"HMAC key for short-lived signed media URLs\",\"generate\":\"random32\",\"name\":\"MEDIA_SIGNING_KEY\",\"required\":true,\"secret\":true}],\"health_path\":\"/ui/health\",\"image\":\"ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"platforms\":[\"linux/amd64\",\"linux/arm64\"],\"port\":8080,\"volumes\":[{\"description\":\"Persistent application state\",\"kind\":\"data\",\"mount_path\":\"/data\",\"name\":\"data\",\"read_only\":false,\"required\":true},{\"description\":\"Host directory containing read-only source files\",\"kind\":\"bind\",\"mount_path\":\"/library\",\"name\":\"library\",\"read_only\":true,\"required\":true},{\"description\":\"Optional host directory\",\"kind\":\"bind\",\"mount_path\":\"/extras\",\"name\":\"extras\",\"read_only\":true,\"required\":false}]},\"description\":\"Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"example-app\",\"label\":\"Example App\",\"license\":\"Apache-2.0\",\"min_scope_version\":\"0.37.0\",\"min_voidable_ui\":\"0.37.0\",\"name\":\"example-app\",\"repo_url\":\"https://github.com/example-org/example-app\",\"tagline\":\"Sample third-party WorkFort MFE app\",\"version\":\"0.1.0\"}",
+      "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+    },
+    {
+      "id": "image-digest",
+      "title": "Another image digest under the same tag",
+      "same_as_base": false,
+      "published": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+        "entry_digest": "sha256:9090b9785a765d28ef1f6e7e7de3468a54126e93345ac6b5986c71abab371c67"
+      },
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"category\":\"productivity\",\"commands\":[{\"description\":\"Create an example\",\"name\":\"example\",\"usage\":\"<title>\"},{\"description\":\"List your examples\",\"name\":\"example-list\"}],\"container\":{\"env\":[{\"default\":\"${WORKFORT_OIDC_ISSUER}\",\"description\":\"Fort OIDC issuer URL\",\"name\":\"OIDC_ISSUER\",\"required\":true},{\"description\":\"HMAC key for short-lived signed media URLs\",\"generate\":\"random32\",\"name\":\"MEDIA_SIGNING_KEY\",\"required\":true,\"secret\":true}],\"health_path\":\"/ui/health\",\"image\":\"ghcr.io/example-org/example-app:0.1.0@sha256:fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210\",\"platforms\":[\"linux/amd64\",\"linux/arm64\"],\"port\":8080,\"volumes\":[{\"description\":\"Persistent application state\",\"kind\":\"data\",\"mount_path\":\"/data\",\"name\":\"data\",\"read_only\":false,\"required\":true},{\"description\":\"Host directory containing read-only source files\",\"kind\":\"bind\",\"mount_path\":\"/library\",\"name\":\"library\",\"read_only\":true,\"required\":true},{\"description\":\"Optional host directory\",\"kind\":\"bind\",\"mount_path\":\"/extras\",\"name\":\"extras\",\"read_only\":true,\"required\":false}]},\"description\":\"Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"example-app\",\"label\":\"Example App\",\"license\":\"Apache-2.0\",\"min_scope_version\":\"0.37.0\",\"min_voidable_ui\":\"0.37.0\",\"name\":\"example-app\",\"repo_url\":\"https://github.com/example-org/example-app\",\"tagline\":\"Sample third-party WorkFort MFE app\",\"version\":\"0.1.0\"}",
+      "entry_digest": "sha256:9090b9785a765d28ef1f6e7e7de3468a54126e93345ac6b5986c71abab371c67"
+    },
+    {
+      "id": "version",
+      "title": "Another version",
+      "same_as_base": false,
+      "published": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.1",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+        "entry_digest": "sha256:baec6fe773541a8d0bd974475faf6f64a178aec5285f6894c4067aa77a4e2fc4"
+      },
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"category\":\"productivity\",\"commands\":[{\"description\":\"Create an example\",\"name\":\"example\",\"usage\":\"<title>\"},{\"description\":\"List your examples\",\"name\":\"example-list\"}],\"container\":{\"env\":[{\"default\":\"${WORKFORT_OIDC_ISSUER}\",\"description\":\"Fort OIDC issuer URL\",\"name\":\"OIDC_ISSUER\",\"required\":true},{\"description\":\"HMAC key for short-lived signed media URLs\",\"generate\":\"random32\",\"name\":\"MEDIA_SIGNING_KEY\",\"required\":true,\"secret\":true}],\"health_path\":\"/ui/health\",\"image\":\"ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"platforms\":[\"linux/amd64\",\"linux/arm64\"],\"port\":8080,\"volumes\":[{\"description\":\"Persistent application state\",\"kind\":\"data\",\"mount_path\":\"/data\",\"name\":\"data\",\"read_only\":false,\"required\":true},{\"description\":\"Host directory containing read-only source files\",\"kind\":\"bind\",\"mount_path\":\"/library\",\"name\":\"library\",\"read_only\":true,\"required\":true},{\"description\":\"Optional host directory\",\"kind\":\"bind\",\"mount_path\":\"/extras\",\"name\":\"extras\",\"read_only\":true,\"required\":false}]},\"description\":\"Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"example-app\",\"label\":\"Example App\",\"license\":\"Apache-2.0\",\"min_scope_version\":\"0.37.0\",\"min_voidable_ui\":\"0.37.0\",\"name\":\"example-app\",\"repo_url\":\"https://github.com/example-org/example-app\",\"tagline\":\"Sample third-party WorkFort MFE app\",\"version\":\"0.1.1\"}",
+      "entry_digest": "sha256:baec6fe773541a8d0bd974475faf6f64a178aec5285f6894c4067aa77a4e2fc4"
+    },
+    {
+      "id": "health-path",
+      "title": "Another health path",
+      "same_as_base": false,
+      "published": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/healthz",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+        "entry_digest": "sha256:00d0d59b68fa78e54c45700c38a3e084a6c11f7bd903aa13df019ceed0b2fd84"
+      },
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"category\":\"productivity\",\"commands\":[{\"description\":\"Create an example\",\"name\":\"example\",\"usage\":\"<title>\"},{\"description\":\"List your examples\",\"name\":\"example-list\"}],\"container\":{\"env\":[{\"default\":\"${WORKFORT_OIDC_ISSUER}\",\"description\":\"Fort OIDC issuer URL\",\"name\":\"OIDC_ISSUER\",\"required\":true},{\"description\":\"HMAC key for short-lived signed media URLs\",\"generate\":\"random32\",\"name\":\"MEDIA_SIGNING_KEY\",\"required\":true,\"secret\":true}],\"health_path\":\"/healthz\",\"image\":\"ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"platforms\":[\"linux/amd64\",\"linux/arm64\"],\"port\":8080,\"volumes\":[{\"description\":\"Persistent application state\",\"kind\":\"data\",\"mount_path\":\"/data\",\"name\":\"data\",\"read_only\":false,\"required\":true},{\"description\":\"Host directory containing read-only source files\",\"kind\":\"bind\",\"mount_path\":\"/library\",\"name\":\"library\",\"read_only\":true,\"required\":true},{\"description\":\"Optional host directory\",\"kind\":\"bind\",\"mount_path\":\"/extras\",\"name\":\"extras\",\"read_only\":true,\"required\":false}]},\"description\":\"Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"example-app\",\"label\":\"Example App\",\"license\":\"Apache-2.0\",\"min_scope_version\":\"0.37.0\",\"min_voidable_ui\":\"0.37.0\",\"name\":\"example-app\",\"repo_url\":\"https://github.com/example-org/example-app\",\"tagline\":\"Sample third-party WorkFort MFE app\",\"version\":\"0.1.0\"}",
+      "entry_digest": "sha256:00d0d59b68fa78e54c45700c38a3e084a6c11f7bd903aa13df019ceed0b2fd84"
+    },
+    {
+      "id": "env-default",
+      "title": "Another default of a variable",
+      "same_as_base": false,
+      "published": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "https://id.example",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+        "entry_digest": "sha256:d59f301a82567b9efdec42effbf18b0cc8cdc54bcb6cb9a639a27cf60826f59e"
+      },
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"category\":\"productivity\",\"commands\":[{\"description\":\"Create an example\",\"name\":\"example\",\"usage\":\"<title>\"},{\"description\":\"List your examples\",\"name\":\"example-list\"}],\"container\":{\"env\":[{\"default\":\"https://id.example\",\"description\":\"Fort OIDC issuer URL\",\"name\":\"OIDC_ISSUER\",\"required\":true},{\"description\":\"HMAC key for short-lived signed media URLs\",\"generate\":\"random32\",\"name\":\"MEDIA_SIGNING_KEY\",\"required\":true,\"secret\":true}],\"health_path\":\"/ui/health\",\"image\":\"ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"platforms\":[\"linux/amd64\",\"linux/arm64\"],\"port\":8080,\"volumes\":[{\"description\":\"Persistent application state\",\"kind\":\"data\",\"mount_path\":\"/data\",\"name\":\"data\",\"read_only\":false,\"required\":true},{\"description\":\"Host directory containing read-only source files\",\"kind\":\"bind\",\"mount_path\":\"/library\",\"name\":\"library\",\"read_only\":true,\"required\":true},{\"description\":\"Optional host directory\",\"kind\":\"bind\",\"mount_path\":\"/extras\",\"name\":\"extras\",\"read_only\":true,\"required\":false}]},\"description\":\"Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"example-app\",\"label\":\"Example App\",\"license\":\"Apache-2.0\",\"min_scope_version\":\"0.37.0\",\"min_voidable_ui\":\"0.37.0\",\"name\":\"example-app\",\"repo_url\":\"https://github.com/example-org/example-app\",\"tagline\":\"Sample third-party WorkFort MFE app\",\"version\":\"0.1.0\"}",
+      "entry_digest": "sha256:d59f301a82567b9efdec42effbf18b0cc8cdc54bcb6cb9a639a27cf60826f59e"
+    },
+    {
+      "id": "env-default-empty",
+      "title": "A default that is set and empty",
+      "same_as_base": false,
+      "published": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+        "entry_digest": "sha256:2c9907544a2e5118bcc46fe735bd428320a40aec1b3ee3976bef581d3d5a5d4d"
+      },
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"category\":\"productivity\",\"commands\":[{\"description\":\"Create an example\",\"name\":\"example\",\"usage\":\"<title>\"},{\"description\":\"List your examples\",\"name\":\"example-list\"}],\"container\":{\"env\":[{\"default\":\"\",\"description\":\"Fort OIDC issuer URL\",\"name\":\"OIDC_ISSUER\",\"required\":true},{\"description\":\"HMAC key for short-lived signed media URLs\",\"generate\":\"random32\",\"name\":\"MEDIA_SIGNING_KEY\",\"required\":true,\"secret\":true}],\"health_path\":\"/ui/health\",\"image\":\"ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"platforms\":[\"linux/amd64\",\"linux/arm64\"],\"port\":8080,\"volumes\":[{\"description\":\"Persistent application state\",\"kind\":\"data\",\"mount_path\":\"/data\",\"name\":\"data\",\"read_only\":false,\"required\":true},{\"description\":\"Host directory containing read-only source files\",\"kind\":\"bind\",\"mount_path\":\"/library\",\"name\":\"library\",\"read_only\":true,\"required\":true},{\"description\":\"Optional host directory\",\"kind\":\"bind\",\"mount_path\":\"/extras\",\"name\":\"extras\",\"read_only\":true,\"required\":false}]},\"description\":\"Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"example-app\",\"label\":\"Example App\",\"license\":\"Apache-2.0\",\"min_scope_version\":\"0.37.0\",\"min_voidable_ui\":\"0.37.0\",\"name\":\"example-app\",\"repo_url\":\"https://github.com/example-org/example-app\",\"tagline\":\"Sample third-party WorkFort MFE app\",\"version\":\"0.1.0\"}",
+      "entry_digest": "sha256:2c9907544a2e5118bcc46fe735bd428320a40aec1b3ee3976bef581d3d5a5d4d"
+    },
+    {
+      "id": "env-default-absent",
+      "title": "No default, which is not an empty one",
+      "same_as_base": false,
+      "published": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+        "entry_digest": "sha256:a767b168c90f6757a5156056da2ac3fed087ac26acffedeb392dd6f5968094c8"
+      },
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"category\":\"productivity\",\"commands\":[{\"description\":\"Create an example\",\"name\":\"example\",\"usage\":\"<title>\"},{\"description\":\"List your examples\",\"name\":\"example-list\"}],\"container\":{\"env\":[{\"description\":\"Fort OIDC issuer URL\",\"name\":\"OIDC_ISSUER\",\"required\":true},{\"description\":\"HMAC key for short-lived signed media URLs\",\"generate\":\"random32\",\"name\":\"MEDIA_SIGNING_KEY\",\"required\":true,\"secret\":true}],\"health_path\":\"/ui/health\",\"image\":\"ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"platforms\":[\"linux/amd64\",\"linux/arm64\"],\"port\":8080,\"volumes\":[{\"description\":\"Persistent application state\",\"kind\":\"data\",\"mount_path\":\"/data\",\"name\":\"data\",\"read_only\":false,\"required\":true},{\"description\":\"Host directory containing read-only source files\",\"kind\":\"bind\",\"mount_path\":\"/library\",\"name\":\"library\",\"read_only\":true,\"required\":true},{\"description\":\"Optional host directory\",\"kind\":\"bind\",\"mount_path\":\"/extras\",\"name\":\"extras\",\"read_only\":true,\"required\":false}]},\"description\":\"Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"example-app\",\"label\":\"Example App\",\"license\":\"Apache-2.0\",\"min_scope_version\":\"0.37.0\",\"min_voidable_ui\":\"0.37.0\",\"name\":\"example-app\",\"repo_url\":\"https://github.com/example-org/example-app\",\"tagline\":\"Sample third-party WorkFort MFE app\",\"version\":\"0.1.0\"}",
+      "entry_digest": "sha256:a767b168c90f6757a5156056da2ac3fed087ac26acffedeb392dd6f5968094c8"
+    },
+    {
+      "id": "env-added",
+      "title": "One more variable",
+      "same_as_base": false,
+      "published": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            },
+            {
+              "name": "LOG_LEVEL",
+              "default": "info",
+              "description": "Log level"
+            }
+          ]
+        },
+        "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+        "entry_digest": "sha256:4827669248a00c637095c0617dd7e2fb87f7866579d550c0fba28fa6d7cb3ef8"
+      },
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"category\":\"productivity\",\"commands\":[{\"description\":\"Create an example\",\"name\":\"example\",\"usage\":\"<title>\"},{\"description\":\"List your examples\",\"name\":\"example-list\"}],\"container\":{\"env\":[{\"default\":\"${WORKFORT_OIDC_ISSUER}\",\"description\":\"Fort OIDC issuer URL\",\"name\":\"OIDC_ISSUER\",\"required\":true},{\"description\":\"HMAC key for short-lived signed media URLs\",\"generate\":\"random32\",\"name\":\"MEDIA_SIGNING_KEY\",\"required\":true,\"secret\":true},{\"default\":\"info\",\"description\":\"Log level\",\"name\":\"LOG_LEVEL\"}],\"health_path\":\"/ui/health\",\"image\":\"ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"platforms\":[\"linux/amd64\",\"linux/arm64\"],\"port\":8080,\"volumes\":[{\"description\":\"Persistent application state\",\"kind\":\"data\",\"mount_path\":\"/data\",\"name\":\"data\",\"read_only\":false,\"required\":true},{\"description\":\"Host directory containing read-only source files\",\"kind\":\"bind\",\"mount_path\":\"/library\",\"name\":\"library\",\"read_only\":true,\"required\":true},{\"description\":\"Optional host directory\",\"kind\":\"bind\",\"mount_path\":\"/extras\",\"name\":\"extras\",\"read_only\":true,\"required\":false}]},\"description\":\"Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"example-app\",\"label\":\"Example App\",\"license\":\"Apache-2.0\",\"min_scope_version\":\"0.37.0\",\"min_voidable_ui\":\"0.37.0\",\"name\":\"example-app\",\"repo_url\":\"https://github.com/example-org/example-app\",\"tagline\":\"Sample third-party WorkFort MFE app\",\"version\":\"0.1.0\"}",
+      "entry_digest": "sha256:4827669248a00c637095c0617dd7e2fb87f7866579d550c0fba28fa6d7cb3ef8"
+    },
+    {
+      "id": "volume-mount-path",
+      "title": "A volume at another path",
+      "same_as_base": false,
+      "published": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/state",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+        "entry_digest": "sha256:6f4e586b570f4e04b5f3798dc66ea477db68580336931b79b9af8789ffd9bf1f"
+      },
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"category\":\"productivity\",\"commands\":[{\"description\":\"Create an example\",\"name\":\"example\",\"usage\":\"<title>\"},{\"description\":\"List your examples\",\"name\":\"example-list\"}],\"container\":{\"env\":[{\"default\":\"${WORKFORT_OIDC_ISSUER}\",\"description\":\"Fort OIDC issuer URL\",\"name\":\"OIDC_ISSUER\",\"required\":true},{\"description\":\"HMAC key for short-lived signed media URLs\",\"generate\":\"random32\",\"name\":\"MEDIA_SIGNING_KEY\",\"required\":true,\"secret\":true}],\"health_path\":\"/ui/health\",\"image\":\"ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"platforms\":[\"linux/amd64\",\"linux/arm64\"],\"port\":8080,\"volumes\":[{\"description\":\"Persistent application state\",\"kind\":\"data\",\"mount_path\":\"/state\",\"name\":\"data\",\"read_only\":false,\"required\":true},{\"description\":\"Host directory containing read-only source files\",\"kind\":\"bind\",\"mount_path\":\"/library\",\"name\":\"library\",\"read_only\":true,\"required\":true},{\"description\":\"Optional host directory\",\"kind\":\"bind\",\"mount_path\":\"/extras\",\"name\":\"extras\",\"read_only\":true,\"required\":false}]},\"description\":\"Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"example-app\",\"label\":\"Example App\",\"license\":\"Apache-2.0\",\"min_scope_version\":\"0.37.0\",\"min_voidable_ui\":\"0.37.0\",\"name\":\"example-app\",\"repo_url\":\"https://github.com/example-org/example-app\",\"tagline\":\"Sample third-party WorkFort MFE app\",\"version\":\"0.1.0\"}",
+      "entry_digest": "sha256:6f4e586b570f4e04b5f3798dc66ea477db68580336931b79b9af8789ffd9bf1f"
+    },
+    {
+      "id": "volume-read-only-absent",
+      "title": "read_only absent instead of false: the same meaning, another manifest",
+      "same_as_base": false,
+      "published": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+        "entry_digest": "sha256:bea2ece1aca38f692bdf842b680ca460ec74fe9a563e95dacddfe7bb93400ac4"
+      },
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"category\":\"productivity\",\"commands\":[{\"description\":\"Create an example\",\"name\":\"example\",\"usage\":\"<title>\"},{\"description\":\"List your examples\",\"name\":\"example-list\"}],\"container\":{\"env\":[{\"default\":\"${WORKFORT_OIDC_ISSUER}\",\"description\":\"Fort OIDC issuer URL\",\"name\":\"OIDC_ISSUER\",\"required\":true},{\"description\":\"HMAC key for short-lived signed media URLs\",\"generate\":\"random32\",\"name\":\"MEDIA_SIGNING_KEY\",\"required\":true,\"secret\":true}],\"health_path\":\"/ui/health\",\"image\":\"ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"platforms\":[\"linux/amd64\",\"linux/arm64\"],\"port\":8080,\"volumes\":[{\"description\":\"Persistent application state\",\"kind\":\"data\",\"mount_path\":\"/data\",\"name\":\"data\",\"required\":true},{\"description\":\"Host directory containing read-only source files\",\"kind\":\"bind\",\"mount_path\":\"/library\",\"name\":\"library\",\"read_only\":true,\"required\":true},{\"description\":\"Optional host directory\",\"kind\":\"bind\",\"mount_path\":\"/extras\",\"name\":\"extras\",\"read_only\":true,\"required\":false}]},\"description\":\"Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"example-app\",\"label\":\"Example App\",\"license\":\"Apache-2.0\",\"min_scope_version\":\"0.37.0\",\"min_voidable_ui\":\"0.37.0\",\"name\":\"example-app\",\"repo_url\":\"https://github.com/example-org/example-app\",\"tagline\":\"Sample third-party WorkFort MFE app\",\"version\":\"0.1.0\"}",
+      "entry_digest": "sha256:bea2ece1aca38f692bdf842b680ca460ec74fe9a563e95dacddfe7bb93400ac4"
+    },
+    {
+      "id": "bind-no-longer-required",
+      "title": "The required bind volume becomes optional",
+      "same_as_base": false,
+      "published": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+        "entry_digest": "sha256:540fcf574221aeac41649096d04edfb4ad550c2da80241301296d4540352cf82"
+      },
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"category\":\"productivity\",\"commands\":[{\"description\":\"Create an example\",\"name\":\"example\",\"usage\":\"<title>\"},{\"description\":\"List your examples\",\"name\":\"example-list\"}],\"container\":{\"env\":[{\"default\":\"${WORKFORT_OIDC_ISSUER}\",\"description\":\"Fort OIDC issuer URL\",\"name\":\"OIDC_ISSUER\",\"required\":true},{\"description\":\"HMAC key for short-lived signed media URLs\",\"generate\":\"random32\",\"name\":\"MEDIA_SIGNING_KEY\",\"required\":true,\"secret\":true}],\"health_path\":\"/ui/health\",\"image\":\"ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"platforms\":[\"linux/amd64\",\"linux/arm64\"],\"port\":8080,\"volumes\":[{\"description\":\"Persistent application state\",\"kind\":\"data\",\"mount_path\":\"/data\",\"name\":\"data\",\"read_only\":false,\"required\":true},{\"description\":\"Host directory containing read-only source files\",\"kind\":\"bind\",\"mount_path\":\"/library\",\"name\":\"library\",\"read_only\":true,\"required\":false},{\"description\":\"Optional host directory\",\"kind\":\"bind\",\"mount_path\":\"/extras\",\"name\":\"extras\",\"read_only\":true,\"required\":false}]},\"description\":\"Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"example-app\",\"label\":\"Example App\",\"license\":\"Apache-2.0\",\"min_scope_version\":\"0.37.0\",\"min_voidable_ui\":\"0.37.0\",\"name\":\"example-app\",\"repo_url\":\"https://github.com/example-org/example-app\",\"tagline\":\"Sample third-party WorkFort MFE app\",\"version\":\"0.1.0\"}",
+      "entry_digest": "sha256:540fcf574221aeac41649096d04edfb4ad550c2da80241301296d4540352cf82"
+    },
+    {
+      "id": "platforms-reordered",
+      "title": "The same platforms in another order",
+      "same_as_base": false,
+      "published": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/arm64",
+            "linux/amd64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+        "entry_digest": "sha256:a88aea3f833c4af750a0013d34c5b34dc742f488c9dda6f3cd015d54d33b5f98"
+      },
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"category\":\"productivity\",\"commands\":[{\"description\":\"Create an example\",\"name\":\"example\",\"usage\":\"<title>\"},{\"description\":\"List your examples\",\"name\":\"example-list\"}],\"container\":{\"env\":[{\"default\":\"${WORKFORT_OIDC_ISSUER}\",\"description\":\"Fort OIDC issuer URL\",\"name\":\"OIDC_ISSUER\",\"required\":true},{\"description\":\"HMAC key for short-lived signed media URLs\",\"generate\":\"random32\",\"name\":\"MEDIA_SIGNING_KEY\",\"required\":true,\"secret\":true}],\"health_path\":\"/ui/health\",\"image\":\"ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"platforms\":[\"linux/arm64\",\"linux/amd64\"],\"port\":8080,\"volumes\":[{\"description\":\"Persistent application state\",\"kind\":\"data\",\"mount_path\":\"/data\",\"name\":\"data\",\"read_only\":false,\"required\":true},{\"description\":\"Host directory containing read-only source files\",\"kind\":\"bind\",\"mount_path\":\"/library\",\"name\":\"library\",\"read_only\":true,\"required\":true},{\"description\":\"Optional host directory\",\"kind\":\"bind\",\"mount_path\":\"/extras\",\"name\":\"extras\",\"read_only\":true,\"required\":false}]},\"description\":\"Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"example-app\",\"label\":\"Example App\",\"license\":\"Apache-2.0\",\"min_scope_version\":\"0.37.0\",\"min_voidable_ui\":\"0.37.0\",\"name\":\"example-app\",\"repo_url\":\"https://github.com/example-org/example-app\",\"tagline\":\"Sample third-party WorkFort MFE app\",\"version\":\"0.1.0\"}",
+      "entry_digest": "sha256:a88aea3f833c4af750a0013d34c5b34dc742f488c9dda6f3cd015d54d33b5f98"
+    },
+    {
+      "id": "optional-removed",
+      "title": "An optional field removed",
+      "same_as_base": false,
+      "published": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+        "entry_digest": "sha256:34957e4eca25aa8b35366df7ddd9fc7ca30ec57c9ef0a7e8264e76ecec741bfe"
+      },
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"category\":\"productivity\",\"commands\":[{\"description\":\"Create an example\",\"name\":\"example\",\"usage\":\"<title>\"},{\"description\":\"List your examples\",\"name\":\"example-list\"}],\"container\":{\"env\":[{\"default\":\"${WORKFORT_OIDC_ISSUER}\",\"description\":\"Fort OIDC issuer URL\",\"name\":\"OIDC_ISSUER\",\"required\":true},{\"description\":\"HMAC key for short-lived signed media URLs\",\"generate\":\"random32\",\"name\":\"MEDIA_SIGNING_KEY\",\"required\":true,\"secret\":true}],\"health_path\":\"/ui/health\",\"image\":\"ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"platforms\":[\"linux/amd64\",\"linux/arm64\"],\"port\":8080,\"volumes\":[{\"description\":\"Persistent application state\",\"kind\":\"data\",\"mount_path\":\"/data\",\"name\":\"data\",\"read_only\":false,\"required\":true},{\"description\":\"Host directory containing read-only source files\",\"kind\":\"bind\",\"mount_path\":\"/library\",\"name\":\"library\",\"read_only\":true,\"required\":true},{\"description\":\"Optional host directory\",\"kind\":\"bind\",\"mount_path\":\"/extras\",\"name\":\"extras\",\"read_only\":true,\"required\":false}]},\"description\":\"Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.\",\"id\":\"example-app\",\"label\":\"Example App\",\"license\":\"Apache-2.0\",\"min_scope_version\":\"0.37.0\",\"min_voidable_ui\":\"0.37.0\",\"name\":\"example-app\",\"repo_url\":\"https://github.com/example-org/example-app\",\"tagline\":\"Sample third-party WorkFort MFE app\",\"version\":\"0.1.0\"}",
+      "entry_digest": "sha256:34957e4eca25aa8b35366df7ddd9fc7ca30ec57c9ef0a7e8264e76ecec741bfe"
+    },
+    {
+      "id": "required-data-volume",
+      "title": "Only a required data volume",
+      "same_as_base": false,
+      "published": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            }
+          ],
+          "env": []
+        },
+        "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+        "entry_digest": "sha256:e0ae966d902baaca296343557be6bd57542a7bd4ece1f899cc342aeba888e6d2"
+      },
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"category\":\"productivity\",\"commands\":[{\"description\":\"Create an example\",\"name\":\"example\",\"usage\":\"<title>\"},{\"description\":\"List your examples\",\"name\":\"example-list\"}],\"container\":{\"env\":[],\"health_path\":\"/ui/health\",\"image\":\"ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"platforms\":[\"linux/amd64\",\"linux/arm64\"],\"port\":8080,\"volumes\":[{\"description\":\"Persistent application state\",\"kind\":\"data\",\"mount_path\":\"/data\",\"name\":\"data\",\"read_only\":false,\"required\":true}]},\"description\":\"Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"example-app\",\"label\":\"Example App\",\"license\":\"Apache-2.0\",\"min_scope_version\":\"0.37.0\",\"min_voidable_ui\":\"0.37.0\",\"name\":\"example-app\",\"repo_url\":\"https://github.com/example-org/example-app\",\"tagline\":\"Sample third-party WorkFort MFE app\",\"version\":\"0.1.0\"}",
+      "entry_digest": "sha256:e0ae966d902baaca296343557be6bd57542a7bd4ece1f899cc342aeba888e6d2"
+    },
+    {
+      "id": "required-bind-volume",
+      "title": "Only a required bind volume. The entry names no host path: the operator has to choose one, and nobody guesses it",
+      "same_as_base": false,
+      "published": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            }
+          ],
+          "env": []
+        },
+        "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+        "entry_digest": "sha256:a134df390175460d41e658f1f9d4345be0b9ddbdeb47ff8a74ceba130456a897"
+      },
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"category\":\"productivity\",\"commands\":[{\"description\":\"Create an example\",\"name\":\"example\",\"usage\":\"<title>\"},{\"description\":\"List your examples\",\"name\":\"example-list\"}],\"container\":{\"env\":[],\"health_path\":\"/ui/health\",\"image\":\"ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"platforms\":[\"linux/amd64\",\"linux/arm64\"],\"port\":8080,\"volumes\":[{\"description\":\"Host directory containing read-only source files\",\"kind\":\"bind\",\"mount_path\":\"/library\",\"name\":\"library\",\"read_only\":true,\"required\":true}]},\"description\":\"Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"example-app\",\"label\":\"Example App\",\"license\":\"Apache-2.0\",\"min_scope_version\":\"0.37.0\",\"min_voidable_ui\":\"0.37.0\",\"name\":\"example-app\",\"repo_url\":\"https://github.com/example-org/example-app\",\"tagline\":\"Sample third-party WorkFort MFE app\",\"version\":\"0.1.0\"}",
+      "entry_digest": "sha256:a134df390175460d41e658f1f9d4345be0b9ddbdeb47ff8a74ceba130456a897"
+    },
+    {
+      "id": "env-oidc-secret-generated",
+      "title": "OIDC placeholders, a secret to enter, a generated secret and a plain variable. The placeholders stay as they are",
+      "same_as_base": false,
+      "published": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "OIDC_AUDIENCE",
+              "required": true,
+              "default": "${WORKFORT_OIDC_AUDIENCE}",
+              "description": "Fort OIDC audience"
+            },
+            {
+              "name": "OIDC_JWKS_URL",
+              "required": true,
+              "default": "${WORKFORT_OIDC_JWKS_URL}",
+              "description": "Fort OIDC keys"
+            },
+            {
+              "name": "API_TOKEN",
+              "required": true,
+              "secret": true,
+              "description": "Token that the operator enters"
+            },
+            {
+              "name": "SESSION_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "Key that the installer generates"
+            },
+            {
+              "name": "LOG_LEVEL",
+              "required": false,
+              "secret": false,
+              "default": "info",
+              "description": "Log level"
+            }
+          ]
+        },
+        "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+        "entry_digest": "sha256:76c38d2c9cc1aff52c77228c06ddf78688f21c00bce932d87c56e19ced6cd60d"
+      },
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"category\":\"productivity\",\"commands\":[{\"description\":\"Create an example\",\"name\":\"example\",\"usage\":\"<title>\"},{\"description\":\"List your examples\",\"name\":\"example-list\"}],\"container\":{\"env\":[{\"default\":\"${WORKFORT_OIDC_ISSUER}\",\"description\":\"Fort OIDC issuer URL\",\"name\":\"OIDC_ISSUER\",\"required\":true},{\"default\":\"${WORKFORT_OIDC_AUDIENCE}\",\"description\":\"Fort OIDC audience\",\"name\":\"OIDC_AUDIENCE\",\"required\":true},{\"default\":\"${WORKFORT_OIDC_JWKS_URL}\",\"description\":\"Fort OIDC keys\",\"name\":\"OIDC_JWKS_URL\",\"required\":true},{\"description\":\"Token that the operator enters\",\"name\":\"API_TOKEN\",\"required\":true,\"secret\":true},{\"description\":\"Key that the installer generates\",\"generate\":\"random32\",\"name\":\"SESSION_KEY\",\"required\":true,\"secret\":true},{\"default\":\"info\",\"description\":\"Log level\",\"name\":\"LOG_LEVEL\",\"required\":false,\"secret\":false}],\"health_path\":\"/ui/health\",\"image\":\"ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"platforms\":[\"linux/amd64\",\"linux/arm64\"],\"port\":8080,\"volumes\":[]},\"description\":\"Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"example-app\",\"label\":\"Example App\",\"license\":\"Apache-2.0\",\"min_scope_version\":\"0.37.0\",\"min_voidable_ui\":\"0.37.0\",\"name\":\"example-app\",\"repo_url\":\"https://github.com/example-org/example-app\",\"tagline\":\"Sample third-party WorkFort MFE app\",\"version\":\"0.1.0\"}",
+      "entry_digest": "sha256:76c38d2c9cc1aff52c77228c06ddf78688f21c00bce932d87c56e19ced6cd60d"
+    },
+    {
+      "id": "minimal",
+      "title": "No optional field, and empty lists, which stay in the input as []",
+      "same_as_base": false,
+      "published": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org"
+        },
+        "license": "Apache-2.0",
+        "commands": [],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [],
+          "env": []
+        },
+        "entry_digest": "sha256:6383c33ca2fe75ecfeab484d3d5d2a0b16e79f5b5b47cf8eb617009fab092a25"
+      },
+      "canonical": "{\"author\":{\"name\":\"Example Org\"},\"category\":\"productivity\",\"commands\":[],\"container\":{\"env\":[],\"health_path\":\"/ui/health\",\"image\":\"ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"platforms\":[\"linux/amd64\"],\"port\":8080,\"volumes\":[]},\"description\":\"Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.\",\"id\":\"example-app\",\"label\":\"Example App\",\"license\":\"Apache-2.0\",\"name\":\"example-app\",\"tagline\":\"Sample third-party WorkFort MFE app\",\"version\":\"0.1.0\"}",
+      "entry_digest": "sha256:6383c33ca2fe75ecfeab484d3d5d2a0b16e79f5b5b47cf8eb617009fab092a25"
+    },
+    {
+      "id": "text",
+      "title": "Text that encoders tend to escape in different ways, and two forms of the same letter",
+      "same_as_base": false,
+      "published": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Line 1\nLine 2 \"quoted\" \\ back/slash <b>&amp;</b> é é 日本 🚀 ❤️",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+        "entry_digest": "sha256:61bc2473b7128d5d75acf027f3845c8b0c188bd30fbf48001b001592fbad0aad"
+      },
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"category\":\"productivity\",\"commands\":[{\"description\":\"Create an example\",\"name\":\"example\",\"usage\":\"<title>\"},{\"description\":\"List your examples\",\"name\":\"example-list\"}],\"container\":{\"env\":[{\"default\":\"${WORKFORT_OIDC_ISSUER}\",\"description\":\"Fort OIDC issuer URL\",\"name\":\"OIDC_ISSUER\",\"required\":true},{\"description\":\"HMAC key for short-lived signed media URLs\",\"generate\":\"random32\",\"name\":\"MEDIA_SIGNING_KEY\",\"required\":true,\"secret\":true}],\"health_path\":\"/ui/health\",\"image\":\"ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"platforms\":[\"linux/amd64\",\"linux/arm64\"],\"port\":8080,\"volumes\":[{\"description\":\"Persistent application state\",\"kind\":\"data\",\"mount_path\":\"/data\",\"name\":\"data\",\"read_only\":false,\"required\":true},{\"description\":\"Host directory containing read-only source files\",\"kind\":\"bind\",\"mount_path\":\"/library\",\"name\":\"library\",\"read_only\":true,\"required\":true},{\"description\":\"Optional host directory\",\"kind\":\"bind\",\"mount_path\":\"/extras\",\"name\":\"extras\",\"read_only\":true,\"required\":false}]},\"description\":\"Line 1\\nLine 2 \\\"quoted\\\" \\\\ back/slash <b>&amp;</b> é é 日本 🚀 ❤️\",\"docs_url\":\"https://example.org/docs\",\"id\":\"example-app\",\"label\":\"Example App\",\"license\":\"Apache-2.0\",\"min_scope_version\":\"0.37.0\",\"min_voidable_ui\":\"0.37.0\",\"name\":\"example-app\",\"repo_url\":\"https://github.com/example-org/example-app\",\"tagline\":\"Sample third-party WorkFort MFE app\",\"version\":\"0.1.0\"}",
+      "entry_digest": "sha256:61bc2473b7128d5d75acf027f3845c8b0c188bd30fbf48001b001592fbad0aad"
+    }
+  ],
+  "inputs": [
+    {
+      "id": "plain",
+      "title": "The manifest",
+      "request": "CreateSubmissionRequest",
+      "app": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        }
+      },
+      "status": 201
+    },
+    {
+      "id": "right-digest",
+      "title": "The digest that Armory would write",
+      "request": "CreateSubmissionRequest",
+      "app": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+      },
+      "status": 422,
+      "code": "invalid_manifest"
+    },
+    {
+      "id": "wrong-digest",
+      "title": "Another digest",
+      "request": "CreateSubmissionRequest",
+      "app": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "entry_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+      },
+      "status": 422,
+      "code": "invalid_manifest"
+    },
+    {
+      "id": "empty-digest",
+      "title": "An empty text",
+      "request": "CreateSubmissionRequest",
+      "app": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "entry_digest": ""
+      },
+      "status": 422,
+      "code": "invalid_manifest"
+    },
+    {
+      "id": "null-digest",
+      "title": "null, which ProtoJSON reads as absent",
+      "request": "CreateSubmissionRequest",
+      "app": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "entry_digest": null
+      },
+      "status": 422,
+      "code": "invalid_manifest"
+    },
+    {
+      "id": "edit-with-digest",
+      "title": "An edit with the digest",
+      "request": "UpdateSubmissionRequest",
+      "app": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+      },
+      "status": 422,
+      "code": "invalid_manifest"
+    },
+    {
+      "id": "icon-url",
+      "title": "icon_url is refused in the same way",
+      "request": "CreateSubmissionRequest",
+      "app": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png"
+      },
+      "status": 422,
+      "code": "invalid_manifest"
+    },
+    {
+      "id": "verification",
+      "title": "verification too",
+      "request": "CreateSubmissionRequest",
+      "app": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "verification": {
+          "platforms": [
+            {
+              "platform": "linux/amd64",
+              "outcome": "passed",
+              "shell_version": "0.80.0",
+              "suite_version": "1.0.0",
+              "shared_packages": [
+                {
+                  "name": "@voidable/theme",
+                  "loaded_version": "0.12.0"
+                },
+                {
+                  "name": "@voidable/ui",
+                  "loaded_version": "0.72.2"
+                }
+              ],
+              "missing_coverage": [
+                "source"
+              ],
+              "verified_at": "2026-12-30T10:00:00Z"
+            },
+            {
+              "platform": "linux/arm64",
+              "outcome": "failed",
+              "shell_version": "0.80.0",
+              "suite_version": "1.0.0",
+              "shared_packages": [
+                {
+                  "name": "@voidable/theme",
+                  "loaded_version": "0.12.0"
+                },
+                {
+                  "name": "@voidable/ui",
+                  "loaded_version": "0.72.2"
+                }
+              ],
+              "missing_coverage": [
+                "journeys",
+                "source"
+              ],
+              "verified_at": "2026-12-30T11:00:00Z"
+            }
+          ]
+        }
+      },
+      "status": 422,
+      "code": "invalid_manifest"
+    }
+  ],
+  "responses": [
+    {
+      "id": "catalog",
+      "type": "workfort.armory.v1.Catalog",
+      "body": {
+        "schema_version": 1,
+        "updated_at": "2026-12-18T00:00:00Z",
+        "apps": [
+          {
+            "id": "example-app",
+            "name": "example-app",
+            "label": "Example App",
+            "version": "0.1.0",
+            "tagline": "Sample third-party WorkFort MFE app",
+            "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+            "category": "productivity",
+            "author": {
+              "name": "Example Org",
+              "url": "https://example.org"
+            },
+            "license": "Apache-2.0",
+            "repo_url": "https://github.com/example-org/example-app",
+            "docs_url": "https://example.org/docs",
+            "min_voidable_ui": "0.37.0",
+            "min_scope_version": "0.37.0",
+            "commands": [
+              {
+                "name": "example",
+                "description": "Create an example",
+                "usage": "<title>"
+              },
+              {
+                "name": "example-list",
+                "description": "List your examples"
+              }
+            ],
+            "container": {
+              "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+              "platforms": [
+                "linux/amd64",
+                "linux/arm64"
+              ],
+              "port": 8080,
+              "health_path": "/ui/health",
+              "volumes": [
+                {
+                  "name": "data",
+                  "mount_path": "/data",
+                  "kind": "data",
+                  "read_only": false,
+                  "description": "Persistent application state",
+                  "required": true
+                },
+                {
+                  "name": "library",
+                  "mount_path": "/library",
+                  "kind": "bind",
+                  "read_only": true,
+                  "required": true,
+                  "description": "Host directory containing read-only source files"
+                },
+                {
+                  "name": "extras",
+                  "mount_path": "/extras",
+                  "kind": "bind",
+                  "read_only": true,
+                  "required": false,
+                  "description": "Optional host directory"
+                }
+              ],
+              "env": [
+                {
+                  "name": "OIDC_ISSUER",
+                  "required": true,
+                  "default": "${WORKFORT_OIDC_ISSUER}",
+                  "description": "Fort OIDC issuer URL"
+                },
+                {
+                  "name": "MEDIA_SIGNING_KEY",
+                  "required": true,
+                  "secret": true,
+                  "generate": "random32",
+                  "description": "HMAC key for short-lived signed media URLs"
+                }
+              ]
+            },
+            "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+            "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+          },
+          {
+            "id": "minimal-app",
+            "name": "minimal-app",
+            "label": "Example App",
+            "version": "0.1.0",
+            "tagline": "Sample third-party WorkFort MFE app",
+            "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+            "category": "productivity",
+            "author": {
+              "name": "Example Org"
+            },
+            "license": "Apache-2.0",
+            "commands": [],
+            "container": {
+              "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+              "platforms": [
+                "linux/amd64"
+              ],
+              "port": 8080,
+              "health_path": "/ui/health",
+              "volumes": [],
+              "env": []
+            },
+            "entry_digest": "sha256:72b134075785c0da41790f163b622d0bba243078ab55bc793562ab4f925b3c34"
+          }
+        ]
+      }
+    },
+    {
+      "id": "catalog-later",
+      "type": "workfort.armory.v1.Catalog",
+      "body": {
+        "schema_version": 1,
+        "updated_at": "2026-12-30T12:00:00Z",
+        "apps": [
+          {
+            "id": "example-app",
+            "name": "example-app",
+            "label": "Example App",
+            "version": "0.1.0",
+            "tagline": "Sample third-party WorkFort MFE app",
+            "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+            "category": "productivity",
+            "author": {
+              "name": "Example Org",
+              "url": "https://example.org"
+            },
+            "license": "Apache-2.0",
+            "repo_url": "https://github.com/example-org/example-app",
+            "docs_url": "https://example.org/docs",
+            "min_voidable_ui": "0.37.0",
+            "min_scope_version": "0.37.0",
+            "commands": [
+              {
+                "name": "example",
+                "description": "Create an example",
+                "usage": "<title>"
+              },
+              {
+                "name": "example-list",
+                "description": "List your examples"
+              }
+            ],
+            "container": {
+              "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+              "platforms": [
+                "linux/amd64",
+                "linux/arm64"
+              ],
+              "port": 8080,
+              "health_path": "/ui/health",
+              "volumes": [
+                {
+                  "name": "data",
+                  "mount_path": "/data",
+                  "kind": "data",
+                  "read_only": false,
+                  "description": "Persistent application state",
+                  "required": true
+                },
+                {
+                  "name": "library",
+                  "mount_path": "/library",
+                  "kind": "bind",
+                  "read_only": true,
+                  "required": true,
+                  "description": "Host directory containing read-only source files"
+                },
+                {
+                  "name": "extras",
+                  "mount_path": "/extras",
+                  "kind": "bind",
+                  "read_only": true,
+                  "required": false,
+                  "description": "Optional host directory"
+                }
+              ],
+              "env": [
+                {
+                  "name": "OIDC_ISSUER",
+                  "required": true,
+                  "default": "${WORKFORT_OIDC_ISSUER}",
+                  "description": "Fort OIDC issuer URL"
+                },
+                {
+                  "name": "MEDIA_SIGNING_KEY",
+                  "required": true,
+                  "secret": true,
+                  "generate": "random32",
+                  "description": "HMAC key for short-lived signed media URLs"
+                }
+              ]
+            },
+            "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+            "verification": {
+              "platforms": [
+                {
+                  "platform": "linux/amd64",
+                  "outcome": "failed",
+                  "shell_version": "0.80.0",
+                  "suite_version": "1.0.0",
+                  "shared_packages": [
+                    {
+                      "name": "@voidable/theme",
+                      "loaded_version": "0.12.0"
+                    },
+                    {
+                      "name": "@voidable/ui",
+                      "loaded_version": "0.72.2"
+                    }
+                  ],
+                  "missing_coverage": [
+                    "source"
+                  ],
+                  "verified_at": "2026-12-30T12:00:00Z"
+                },
+                {
+                  "platform": "linux/arm64",
+                  "outcome": "failed",
+                  "shell_version": "0.80.0",
+                  "suite_version": "1.0.0",
+                  "shared_packages": [
+                    {
+                      "name": "@voidable/theme",
+                      "loaded_version": "0.12.0"
+                    },
+                    {
+                      "name": "@voidable/ui",
+                      "loaded_version": "0.72.2"
+                    }
+                  ],
+                  "missing_coverage": [
+                    "journeys",
+                    "source"
+                  ],
+                  "verified_at": "2026-12-30T11:00:00Z"
+                }
+              ]
+            },
+            "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+          },
+          {
+            "id": "minimal-app",
+            "name": "minimal-app",
+            "label": "Example App",
+            "version": "0.1.0",
+            "tagline": "Sample third-party WorkFort MFE app",
+            "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+            "category": "productivity",
+            "author": {
+              "name": "Example Org"
+            },
+            "license": "Apache-2.0",
+            "commands": [],
+            "container": {
+              "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+              "platforms": [
+                "linux/amd64"
+              ],
+              "port": 8080,
+              "health_path": "/ui/health",
+              "volumes": [],
+              "env": []
+            },
+            "entry_digest": "sha256:72b134075785c0da41790f163b622d0bba243078ab55bc793562ab4f925b3c34"
+          }
+        ]
+      }
+    },
+    {
+      "id": "list-apps",
+      "type": "workfort.armory.v1.ListAppsResponse",
+      "body": {
+        "items": [
+          {
+            "app": {
+              "id": "example-app",
+              "name": "example-app",
+              "label": "Example App",
+              "version": "0.1.0",
+              "tagline": "Sample third-party WorkFort MFE app",
+              "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+              "category": "productivity",
+              "author": {
+                "name": "Example Org",
+                "url": "https://example.org"
+              },
+              "license": "Apache-2.0",
+              "repo_url": "https://github.com/example-org/example-app",
+              "docs_url": "https://example.org/docs",
+              "min_voidable_ui": "0.37.0",
+              "min_scope_version": "0.37.0",
+              "commands": [
+                {
+                  "name": "example",
+                  "description": "Create an example",
+                  "usage": "<title>"
+                },
+                {
+                  "name": "example-list",
+                  "description": "List your examples"
+                }
+              ],
+              "container": {
+                "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                "platforms": [
+                  "linux/amd64",
+                  "linux/arm64"
+                ],
+                "port": 8080,
+                "health_path": "/ui/health",
+                "volumes": [
+                  {
+                    "name": "data",
+                    "mount_path": "/data",
+                    "kind": "data",
+                    "read_only": false,
+                    "description": "Persistent application state",
+                    "required": true
+                  },
+                  {
+                    "name": "library",
+                    "mount_path": "/library",
+                    "kind": "bind",
+                    "read_only": true,
+                    "required": true,
+                    "description": "Host directory containing read-only source files"
+                  },
+                  {
+                    "name": "extras",
+                    "mount_path": "/extras",
+                    "kind": "bind",
+                    "read_only": true,
+                    "required": false,
+                    "description": "Optional host directory"
+                  }
+                ],
+                "env": [
+                  {
+                    "name": "OIDC_ISSUER",
+                    "required": true,
+                    "default": "${WORKFORT_OIDC_ISSUER}",
+                    "description": "Fort OIDC issuer URL"
+                  },
+                  {
+                    "name": "MEDIA_SIGNING_KEY",
+                    "required": true,
+                    "secret": true,
+                    "generate": "random32",
+                    "description": "HMAC key for short-lived signed media URLs"
+                  }
+                ]
+              },
+              "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+              "verification": {
+                "platforms": [
+                  {
+                    "platform": "linux/amd64",
+                    "outcome": "failed",
+                    "shell_version": "0.80.0",
+                    "suite_version": "1.0.0",
+                    "shared_packages": [
+                      {
+                        "name": "@voidable/theme",
+                        "loaded_version": "0.12.0"
+                      },
+                      {
+                        "name": "@voidable/ui",
+                        "loaded_version": "0.72.2"
+                      }
+                    ],
+                    "missing_coverage": [
+                      "source"
+                    ],
+                    "verified_at": "2026-12-30T12:00:00Z"
+                  },
+                  {
+                    "platform": "linux/arm64",
+                    "outcome": "failed",
+                    "shell_version": "0.80.0",
+                    "suite_version": "1.0.0",
+                    "shared_packages": [
+                      {
+                        "name": "@voidable/theme",
+                        "loaded_version": "0.12.0"
+                      },
+                      {
+                        "name": "@voidable/ui",
+                        "loaded_version": "0.72.2"
+                      }
+                    ],
+                    "missing_coverage": [
+                      "journeys",
+                      "source"
+                    ],
+                    "verified_at": "2026-12-30T11:00:00Z"
+                  }
+                ]
+              },
+              "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+            },
+            "owner_login": "example-org",
+            "created_at": "2026-12-17T09:30:00Z",
+            "updated_at": "2026-12-18T00:00:00Z"
+          },
+          {
+            "app": {
+              "id": "minimal-app",
+              "name": "minimal-app",
+              "label": "Example App",
+              "version": "0.1.0",
+              "tagline": "Sample third-party WorkFort MFE app",
+              "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+              "category": "productivity",
+              "author": {
+                "name": "Example Org"
+              },
+              "license": "Apache-2.0",
+              "commands": [],
+              "container": {
+                "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                "platforms": [
+                  "linux/amd64"
+                ],
+                "port": 8080,
+                "health_path": "/ui/health",
+                "volumes": [],
+                "env": []
+              },
+              "entry_digest": "sha256:72b134075785c0da41790f163b622d0bba243078ab55bc793562ab4f925b3c34"
+            },
+            "owner_login": "example-org",
+            "created_at": "2026-12-17T09:30:00Z",
+            "updated_at": "2026-12-18T00:00:00Z"
+          }
+        ],
+        "total": 2,
+        "page": 1,
+        "limit": 24
+      }
+    },
+    {
+      "id": "get-app",
+      "type": "workfort.armory.v1.GetAppResponse",
+      "body": {
+        "app": {
+          "app": {
+            "id": "example-app",
+            "name": "example-app",
+            "label": "Example App",
+            "version": "0.1.0",
+            "tagline": "Sample third-party WorkFort MFE app",
+            "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+            "category": "productivity",
+            "author": {
+              "name": "Example Org",
+              "url": "https://example.org"
+            },
+            "license": "Apache-2.0",
+            "repo_url": "https://github.com/example-org/example-app",
+            "docs_url": "https://example.org/docs",
+            "min_voidable_ui": "0.37.0",
+            "min_scope_version": "0.37.0",
+            "commands": [
+              {
+                "name": "example",
+                "description": "Create an example",
+                "usage": "<title>"
+              },
+              {
+                "name": "example-list",
+                "description": "List your examples"
+              }
+            ],
+            "container": {
+              "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+              "platforms": [
+                "linux/amd64",
+                "linux/arm64"
+              ],
+              "port": 8080,
+              "health_path": "/ui/health",
+              "volumes": [
+                {
+                  "name": "data",
+                  "mount_path": "/data",
+                  "kind": "data",
+                  "read_only": false,
+                  "description": "Persistent application state",
+                  "required": true
+                },
+                {
+                  "name": "library",
+                  "mount_path": "/library",
+                  "kind": "bind",
+                  "read_only": true,
+                  "required": true,
+                  "description": "Host directory containing read-only source files"
+                },
+                {
+                  "name": "extras",
+                  "mount_path": "/extras",
+                  "kind": "bind",
+                  "read_only": true,
+                  "required": false,
+                  "description": "Optional host directory"
+                }
+              ],
+              "env": [
+                {
+                  "name": "OIDC_ISSUER",
+                  "required": true,
+                  "default": "${WORKFORT_OIDC_ISSUER}",
+                  "description": "Fort OIDC issuer URL"
+                },
+                {
+                  "name": "MEDIA_SIGNING_KEY",
+                  "required": true,
+                  "secret": true,
+                  "generate": "random32",
+                  "description": "HMAC key for short-lived signed media URLs"
+                }
+              ]
+            },
+            "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+            "verification": {
+              "platforms": [
+                {
+                  "platform": "linux/amd64",
+                  "outcome": "failed",
+                  "shell_version": "0.80.0",
+                  "suite_version": "1.0.0",
+                  "shared_packages": [
+                    {
+                      "name": "@voidable/theme",
+                      "loaded_version": "0.12.0"
+                    },
+                    {
+                      "name": "@voidable/ui",
+                      "loaded_version": "0.72.2"
+                    }
+                  ],
+                  "missing_coverage": [
+                    "source"
+                  ],
+                  "verified_at": "2026-12-30T12:00:00Z"
+                },
+                {
+                  "platform": "linux/arm64",
+                  "outcome": "failed",
+                  "shell_version": "0.80.0",
+                  "suite_version": "1.0.0",
+                  "shared_packages": [
+                    {
+                      "name": "@voidable/theme",
+                      "loaded_version": "0.12.0"
+                    },
+                    {
+                      "name": "@voidable/ui",
+                      "loaded_version": "0.72.2"
+                    }
+                  ],
+                  "missing_coverage": [
+                    "journeys",
+                    "source"
+                  ],
+                  "verified_at": "2026-12-30T11:00:00Z"
+                }
+              ]
+            },
+            "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+          },
+          "owner_login": "example-org",
+          "created_at": "2026-12-17T09:30:00Z",
+          "updated_at": "2026-12-18T00:00:00Z"
+        }
+      }
+    }
+  ],
+  "responses_without": [
+    {
+      "id": "submission",
+      "type": "workfort.armory.v1.SubmissionResponse",
+      "body": {
+        "submission": {
+          "id": "sub_2",
+          "status": "pending",
+          "revision": 1,
+          "app": {
+            "id": "example-app",
+            "name": "example-app",
+            "label": "Example App",
+            "version": "0.2.0",
+            "tagline": "Sample third-party WorkFort MFE app",
+            "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+            "category": "productivity",
+            "author": {
+              "name": "Example Org",
+              "url": "https://example.org"
+            },
+            "license": "Apache-2.0",
+            "repo_url": "https://github.com/example-org/example-app",
+            "docs_url": "https://example.org/docs",
+            "min_voidable_ui": "0.37.0",
+            "min_scope_version": "0.37.0",
+            "commands": [
+              {
+                "name": "example",
+                "description": "Create an example",
+                "usage": "<title>"
+              },
+              {
+                "name": "example-list",
+                "description": "List your examples"
+              }
+            ],
+            "container": {
+              "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+              "platforms": [
+                "linux/amd64",
+                "linux/arm64"
+              ],
+              "port": 8080,
+              "health_path": "/ui/health",
+              "volumes": [
+                {
+                  "name": "data",
+                  "mount_path": "/data",
+                  "kind": "data",
+                  "read_only": false,
+                  "description": "Persistent application state",
+                  "required": true
+                },
+                {
+                  "name": "library",
+                  "mount_path": "/library",
+                  "kind": "bind",
+                  "read_only": true,
+                  "required": true,
+                  "description": "Host directory containing read-only source files"
+                },
+                {
+                  "name": "extras",
+                  "mount_path": "/extras",
+                  "kind": "bind",
+                  "read_only": true,
+                  "required": false,
+                  "description": "Optional host directory"
+                }
+              ],
+              "env": [
+                {
+                  "name": "OIDC_ISSUER",
+                  "required": true,
+                  "default": "${WORKFORT_OIDC_ISSUER}",
+                  "description": "Fort OIDC issuer URL"
+                },
+                {
+                  "name": "MEDIA_SIGNING_KEY",
+                  "required": true,
+                  "secret": true,
+                  "generate": "random32",
+                  "description": "HMAC key for short-lived signed media URLs"
+                }
+              ]
+            },
+            "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png"
+          },
+          "created_at": "2026-12-18T00:00:00Z",
+          "updated_at": "2026-12-18T00:00:00Z",
+          "submitter_github_id": "583231",
+          "submitter_github_login": "example-user",
+          "icon_sha256": "89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567"
+        }
+      }
+    },
+    {
+      "id": "admin-review",
+      "type": "workfort.armory.v1.GetAdminSubmissionResponse",
+      "body": {
+        "review": {
+          "submission": {
+            "id": "sub_2",
+            "status": "pending",
+            "revision": 1,
+            "app": {
+              "id": "example-app",
+              "name": "example-app",
+              "label": "Example App",
+              "version": "0.2.0",
+              "tagline": "Sample third-party WorkFort MFE app",
+              "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+              "category": "productivity",
+              "author": {
+                "name": "Example Org",
+                "url": "https://example.org"
+              },
+              "license": "Apache-2.0",
+              "repo_url": "https://github.com/example-org/example-app",
+              "docs_url": "https://example.org/docs",
+              "min_voidable_ui": "0.37.0",
+              "min_scope_version": "0.37.0",
+              "commands": [
+                {
+                  "name": "example",
+                  "description": "Create an example",
+                  "usage": "<title>"
+                },
+                {
+                  "name": "example-list",
+                  "description": "List your examples"
+                }
+              ],
+              "container": {
+                "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+                "platforms": [
+                  "linux/amd64",
+                  "linux/arm64"
+                ],
+                "port": 8080,
+                "health_path": "/ui/health",
+                "volumes": [
+                  {
+                    "name": "data",
+                    "mount_path": "/data",
+                    "kind": "data",
+                    "read_only": false,
+                    "description": "Persistent application state",
+                    "required": true
+                  },
+                  {
+                    "name": "library",
+                    "mount_path": "/library",
+                    "kind": "bind",
+                    "read_only": true,
+                    "required": true,
+                    "description": "Host directory containing read-only source files"
+                  },
+                  {
+                    "name": "extras",
+                    "mount_path": "/extras",
+                    "kind": "bind",
+                    "read_only": true,
+                    "required": false,
+                    "description": "Optional host directory"
+                  }
+                ],
+                "env": [
+                  {
+                    "name": "OIDC_ISSUER",
+                    "required": true,
+                    "default": "${WORKFORT_OIDC_ISSUER}",
+                    "description": "Fort OIDC issuer URL"
+                  },
+                  {
+                    "name": "MEDIA_SIGNING_KEY",
+                    "required": true,
+                    "secret": true,
+                    "generate": "random32",
+                    "description": "HMAC key for short-lived signed media URLs"
+                  }
+                ]
+              },
+              "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png"
+            },
+            "created_at": "2026-12-18T00:00:00Z",
+            "updated_at": "2026-12-18T00:00:00Z",
+            "submitter_github_id": "583231",
+            "submitter_github_login": "example-user",
+            "icon_sha256": "89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567"
+          },
+          "published_app": {
+            "id": "example-app",
+            "name": "example-app",
+            "label": "Example App",
+            "version": "0.1.0",
+            "tagline": "Sample third-party WorkFort MFE app",
+            "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+            "category": "productivity",
+            "author": {
+              "name": "Example Org",
+              "url": "https://example.org"
+            },
+            "license": "Apache-2.0",
+            "repo_url": "https://github.com/example-org/example-app",
+            "docs_url": "https://example.org/docs",
+            "min_voidable_ui": "0.37.0",
+            "min_scope_version": "0.37.0",
+            "commands": [
+              {
+                "name": "example",
+                "description": "Create an example",
+                "usage": "<title>"
+              },
+              {
+                "name": "example-list",
+                "description": "List your examples"
+              }
+            ],
+            "container": {
+              "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+              "platforms": [
+                "linux/amd64",
+                "linux/arm64"
+              ],
+              "port": 8080,
+              "health_path": "/ui/health",
+              "volumes": [
+                {
+                  "name": "data",
+                  "mount_path": "/data",
+                  "kind": "data",
+                  "read_only": false,
+                  "description": "Persistent application state",
+                  "required": true
+                },
+                {
+                  "name": "library",
+                  "mount_path": "/library",
+                  "kind": "bind",
+                  "read_only": true,
+                  "required": true,
+                  "description": "Host directory containing read-only source files"
+                },
+                {
+                  "name": "extras",
+                  "mount_path": "/extras",
+                  "kind": "bind",
+                  "read_only": true,
+                  "required": false,
+                  "description": "Optional host directory"
+                }
+              ],
+              "env": [
+                {
+                  "name": "OIDC_ISSUER",
+                  "required": true,
+                  "default": "${WORKFORT_OIDC_ISSUER}",
+                  "description": "Fort OIDC issuer URL"
+                },
+                {
+                  "name": "MEDIA_SIGNING_KEY",
+                  "required": true,
+                  "secret": true,
+                  "generate": "random32",
+                  "description": "HMAC key for short-lived signed media URLs"
+                }
+              ]
+            },
+            "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png"
+          }
+        }
+      }
+    }
+  ]
+}

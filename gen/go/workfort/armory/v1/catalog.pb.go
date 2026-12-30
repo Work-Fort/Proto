@@ -125,7 +125,49 @@ type CatalogApp struct {
 	// "verification", whatever its value (422 "invalid_manifest"), and never adds it to
 	// a manifest that it stores, so it is in no manifest digest. It is also absent in
 	// Submission.app and AdminSubmissionReview.published_app.
-	Verification  *CatalogVerificationCompatibility `protobuf:"bytes,17,opt,name=verification,proto3,oneof" json:"verification,omitempty"`
+	Verification *CatalogVerificationCompatibility `protobuf:"bytes,17,opt,name=verification,proto3,oneof" json:"verification,omitempty"`
+	// Digest of the published manifest, "sha256:<64 lowercase hex characters>". It says
+	// which catalog entry an installation came from. It is NOT an image digest: it
+	// doesn't name, pin or check the bytes of an image. Only a digest in
+	// container.image pins those; a tag alone doesn't.
+	//
+	// Only Armory writes it, for every app in GET /catalog.json, GET /api/v1/apps and
+	// GET /api/v1/apps/{id}, with the same value in all three. An older Armory leaves it
+	// absent. Armory refuses a manifest that has the key "entry_digest", whatever its
+	// value (422 "invalid_manifest"), as it does with "verification" and "icon_url", and
+	// never stores it in a manifest. It is absent in Submission.app and
+	// AdminSubmissionReview.published_app.
+	//
+	// The digest is the SHA-256 of the RFC 8785 (JCS) form, in UTF-8, of this object:
+	//
+	//   - The members of the published app that a manifest can have, and no others: id,
+	//     name, label, version, tagline, description, category, author, license,
+	//     repo_url, docs_url, min_voidable_ui, min_scope_version, commands and container,
+	//     with all that is in them. So verification, icon_url and entry_digest are not in
+	//     it, nor is anything beside the app, such as Catalog.updated_at.
+	//   - Written as in catalog.json (see the top of this file): snake_case keys, an
+	//     unset optional field left out and never null, a set one kept also if it is
+	//     false or empty, and an empty list kept as []. health_path is the published
+	//     value, so "/ui/health" if the publisher left it out.
+	//   - Lists in their published order. JCS sorts only the keys of objects.
+	//
+	// So it stays the same when only a verification, the icon, the catalog's updated_at
+	// or Armory's address changes, and it changes with any change to the published
+	// manifest. Two revisions with the same manifest have the same digest: it doesn't
+	// identify a revision.
+	//
+	// A temporary download URL must NEVER be in the public catalog or in this digest,
+	// and verification metadata, which changes, must NEVER be in a manifest or in this
+	// digest. How release artifacts are delivered is a separate contract.
+	//
+	// A new manifest field changes the digest only of the apps that set it, so it must be
+	// optional. Whoever computes the digest again needs to know the field: a mismatch can
+	// also mean that the reader is older than the catalog.
+	//
+	// The first release that writes this field must also change the ETag of catalog.json.
+	//
+	// Cases: contract-tests/armory_catalog_entry_v1.json.
+	EntryDigest   *string `protobuf:"bytes,18,opt,name=entry_digest,proto3,oneof" json:"entry_digest,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -277,6 +319,13 @@ func (x *CatalogApp) GetVerification() *CatalogVerificationCompatibility {
 		return x.Verification
 	}
 	return nil
+}
+
+func (x *CatalogApp) GetEntryDigest() string {
+	if x != nil && x.EntryDigest != nil {
+		return *x.EntryDigest
+	}
+	return ""
 }
 
 // CatalogVerificationCompatibility is what tests of an app's published revision found.
@@ -916,7 +965,7 @@ const file_workfort_armory_v1_catalog_proto_rawDesc = "" +
 	"\n" +
 	"updated_at\x18\x02 \x01(\tR\n" +
 	"updated_at\x122\n" +
-	"\x04apps\x18\x03 \x03(\v2\x1e.workfort.armory.v1.CatalogAppR\x04apps\"\x97\x06\n" +
+	"\x04apps\x18\x03 \x03(\v2\x1e.workfort.armory.v1.CatalogAppR\x04apps\"\xd1\x06\n" +
 	"\n" +
 	"CatalogApp\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
@@ -936,13 +985,15 @@ const file_workfort_armory_v1_catalog_proto_rawDesc = "" +
 	"\x11min_scope_version\x18\x0e \x01(\tH\x04R\x11min_scope_version\x88\x01\x01\x12>\n" +
 	"\bcommands\x18\x0f \x03(\v2\".workfort.armory.v1.CatalogCommandR\bcommands\x12B\n" +
 	"\tcontainer\x18\x10 \x01(\v2$.workfort.armory.v1.CatalogContainerR\tcontainer\x12]\n" +
-	"\fverification\x18\x11 \x01(\v24.workfort.armory.v1.CatalogVerificationCompatibilityH\x05R\fverification\x88\x01\x01B\v\n" +
+	"\fverification\x18\x11 \x01(\v24.workfort.armory.v1.CatalogVerificationCompatibilityH\x05R\fverification\x88\x01\x01\x12'\n" +
+	"\fentry_digest\x18\x12 \x01(\tH\x06R\fentry_digest\x88\x01\x01B\v\n" +
 	"\t_repo_urlB\v\n" +
 	"\t_docs_urlB\v\n" +
 	"\t_icon_urlB\x12\n" +
 	"\x10_min_voidable_uiB\x14\n" +
 	"\x12_min_scope_versionB\x0f\n" +
-	"\r_verification\"q\n" +
+	"\r_verificationB\x0f\n" +
+	"\r_entry_digest\"q\n" +
 	" CatalogVerificationCompatibility\x12M\n" +
 	"\tplatforms\x18\x01 \x03(\v2/.workfort.armory.v1.CatalogPlatformVerificationR\tplatforms\"\xc3\x02\n" +
 	"\x1bCatalogPlatformVerification\x12\x1a\n" +
