@@ -384,6 +384,10 @@ type CertificateRenewalEntry struct {
 	Profile     string                 `protobuf:"bytes,3,opt,name=profile,proto3" json:"profile,omitempty"`
 	ExpectedKey *CertificateRenewalKey `protobuf:"bytes,4,opt,name=expected_key,json=expectedKey,proto3" json:"expected_key,omitempty"`
 	// PKCS#10 certification request, signed by the key that gets the certificate.
+	// If it isn't empty, it must always be verified in full. Empty: there is none,
+	// and the entry must be refused unless the verifier's own pins for the profile
+	// have the subject and the public key, and both match tbs_der byte for byte.
+	// See "Entries without a CSR" at the top of this file.
 	CsrDer []byte `protobuf:"bytes,5,opt,name=csr_der,json=csrDer,proto3" json:"csr_der,omitempty"`
 	// Canonical DER of the TBSCertificate: exactly what is signed.
 	TbsDer []byte `protobuf:"bytes,6,opt,name=tbs_der,json=tbsDer,proto3" json:"tbs_der,omitempty"`

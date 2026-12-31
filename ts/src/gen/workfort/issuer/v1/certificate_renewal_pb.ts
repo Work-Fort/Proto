@@ -107,6 +107,10 @@ export type CertificateRenewalEntry = Message<"workfort.issuer.v1.CertificateRen
 
   /**
    * PKCS#10 certification request, signed by the key that gets the certificate.
+   * If it isn't empty, it must always be verified in full. Empty: there is none,
+   * and the entry must be refused unless the verifier's own pins for the profile
+   * have the subject and the public key, and both match tbs_der byte for byte.
+   * See "Entries without a CSR" at the top of this file.
    *
    * @generated from field: bytes csr_der = 5;
    */
@@ -946,8 +950,9 @@ export const CertificateRenewalErrorCodeSchema: GenEnum<CertificateRenewalErrorC
  *
  * Order of events
  * ---------------
- *   1. Prepare. The issuer builds the CSR and the TBSCertificate of every
- *      profile and stores them as an immutable operation.
+ *   1. Prepare. The issuer builds the TBSCertificate of every profile, adds the
+ *      CSR unless it leaves it out (see "Entries without a CSR"), and stores them
+ *      as an immutable operation.
  *   2. The client checks every entry against its own pins (see "Pins"), shows it
  *      to the operator, and has the hardware key sign tbs_der. It stores each
  *      certificate durably, bound to operation_id, generation and entry_digest,
@@ -964,9 +969,29 @@ export const CertificateRenewalErrorCodeSchema: GenEnum<CertificateRenewalErrorC
  * Nothing in a response is a trust anchor. The client has the profiles and the
  * expected signing keys from a source of its own, and before each touch it
  * checks that expected_key is the key it has pinned for the profile, that
- * tbs_der is canonical DER and within the pinned profile, that csr_der is validly
- * signed and has the subject and public key of tbs_der, and that entry_digest is
- * right. An entry with a profile or key that isn't pinned is never signed.
+ * tbs_der is canonical DER and within the pinned profile, that csr_der passes the
+ * checks below, and that entry_digest is right. An entry with a profile or key
+ * that isn't pinned is never signed.
+ *
+ * Entries without a CSR
+ * ---------------------
+ * csr_der is optional, but only for a profile whose pins say which subject and
+ * which public key the certificate gets. Whoever verifies an entry must follow
+ * both rules:
+ *
+ *   - csr_der isn't empty: it must be a valid PKCS#10 request with a valid
+ *     signature, and its subject and SubjectPublicKeyInfo must be those of
+ *     tbs_der and those that the profile pins, if it pins them. This holds also
+ *     if the profile pins both: a CSR that is there is never ignored.
+ *   - csr_der is empty: the entry must be refused, unless the verifier's own pins
+ *     for the profile, which never come from a response, have both a subject and a
+ *     SubjectPublicKeyInfo, neither of them empty, and both are equal, byte for
+ *     byte, to the DER of the subject and of the subjectPublicKeyInfo in tbs_der.
+ *     One of the two isn't enough.
+ *
+ * All other checks are the same with and without a CSR. Without one nothing in
+ * the entry proves that somebody holds the private key of the certificate: the
+ * pinned public key stands in for that proof.
  *
  * Consent and recovery
  * --------------------
@@ -1079,8 +1104,8 @@ export const CertificateRenewalErrorCodeSchema: GenEnum<CertificateRenewalErrorC
  * where <bytes> is the value, <n> its length in bytes and \n one line feed
  * (0x0A), also after the last field. Strings are UTF-8, exactly as given. DER is
  * raw, not base64, so the canonical form isn't text. Numbers, <n> included, are
- * ASCII decimal without sign or leading zeros. An empty value is "0:\n". The
- * fields are, in order:
+ * ASCII decimal without sign or leading zeros. An empty value is "0:\n", also an
+ * empty csr_der: no field is ever left out. The fields are, in order:
  *
  *    1. the literal "workfort.issuer.certificate-renewal-entry.v1"
  *    2. operation_id

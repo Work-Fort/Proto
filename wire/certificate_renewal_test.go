@@ -109,6 +109,58 @@ func TestCertificateRenewalEntryDigests(t *testing.T) {
 	}
 }
 
+// TestCertificateRenewalEntryWithoutCSR pins that an empty csr_der is written as
+// "0:\n" in the canonical form, and that it stays empty on the wire.
+func TestCertificateRenewalEntryWithoutCSR(t *testing.T) {
+	examples := loadContractFile(t, "certificate_renewals.json").EntryDigests
+	i := slices.IndexFunc(examples, func(x renewalDigestExample) bool { return x.ID == "no-csr" })
+	if i < 0 {
+		t.Fatal("no example without a CSR")
+	}
+	x := examples[i]
+	op := decodeStrict(t, "workfort.issuer.v1.CertificateRenewalOperation", x.Operation).(*issuerv1.CertificateRenewalOperation)
+	e := op.GetEntries()[0]
+	if len(e.GetCsrDer()) != 0 || len(e.GetTbsDer()) == 0 {
+		t.Fatal("the entry must have a TBSCertificate and no CSR")
+	}
+	fp := e.GetExpectedKey().GetPublicKeyFingerprint()
+	around := fmt.Sprintf("%d:%s\n0:\n%d:%s\n", len(fp), fp, len(e.GetTbsDer()), e.GetTbsDer())
+	if !bytes.Contains(x.CanonicalBase64, []byte(around)) {
+		t.Error("field 13 isn't an empty value")
+	}
+
+	inJSON, err := protojson.MarshalOptions{UseProtoNames: true}.Marshal(op)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bytes.Contains(inJSON, []byte("csr_der")) {
+		t.Error("an empty csr_der is written in JSON")
+	}
+	inBinary, err := proto.Marshal(op)
+	if err != nil {
+		t.Fatal(err)
+	}
+	explicit := bytes.Replace(x.Operation, []byte(`"tbs_der"`), []byte(`"csr_der": "", "tbs_der"`), 1)
+	for name, read := range map[string]func(*issuerv1.CertificateRenewalOperation) error{
+		"JSON":                    func(o *issuerv1.CertificateRenewalOperation) error { return protojson.Unmarshal(inJSON, o) },
+		"JSON with an empty text": func(o *issuerv1.CertificateRenewalOperation) error { return protojson.Unmarshal(explicit, o) },
+		"binary":                  func(o *issuerv1.CertificateRenewalOperation) error { return proto.Unmarshal(inBinary, o) },
+	} {
+		got := &issuerv1.CertificateRenewalOperation{}
+		if err := read(got); err != nil {
+			t.Fatalf("%s: %v", name, err)
+		}
+		if !proto.Equal(got, op) || renewalDigest(got, got.GetEntries()[0]) != x.Digest {
+			t.Errorf("%s: the operation or its digest changed", name)
+		}
+	}
+
+	e.CsrDer = []byte{0}
+	if renewalDigest(op, e) == x.Digest {
+		t.Error("an added CSR keeps the digest")
+	}
+}
+
 // renewalStatus is the HTTP status of each code that can refuse a call.
 var renewalStatus = map[string]int{
 	"INVALID_REQUEST": 400, "PERMISSION_DENIED": 403, "OPERATION_NOT_FOUND": 404,
