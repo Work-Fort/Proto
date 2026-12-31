@@ -305,6 +305,14 @@ Some hand-written readers would misread the generated form without an error:
   [`agent_api.proto`](../proto/workfort/hive/v1/agent_api.proto), "Owner-lend check", and
   [`authz_invalidation.proto`](../proto/workfort/hive/v1/authz_invalidation.proto), with
   cases in [`hive_authz_invalidation.json`](../contract-tests/hive_authz_invalidation.json).
+- **Agent pauses.** Hive adopts `agent_pause`, `/v1/agents/me/pause/watch` and
+  `/v1/fleet/...` first, then Adjutant, and UIs offer a pause last: an older runner
+  ignores `agent_pause` and keeps working. The wire helpers leave out `paused` when it
+  is false, so a reader takes a missing `paused` as running, and revisions are JSON
+  strings. A runner compares `last_stop_revision` also when `paused` is false. A UI always
+  sends `expected_revision` with a resume. The rules are in
+  [`agent_pause.proto`](../proto/workfort/hive/v1/agent_pause.proto), with cases in
+  [`hive_agent_pause.json`](../contract-tests/hive_agent_pause.json).
 - **Handoff notes.** Hive adopts `context_ref` and `note_version` first, then
   Adjutant and the `hive` CLI. From its first version with the fields, Hive withholds
   every note it can't verify, so agents with an older client can start without their
@@ -396,6 +404,7 @@ exists here and at least one side still uses a hand-written struct.
 | Flow → Hive | wake spec, principals, API keys, resolve candidates | `wake.proto`, `agent_api.proto`, `routing.proto` | Defined |
 | Flow → Hive | auto switch, account rollouts | `StartAutoSwitchRequest`, `AccountRollout` | Defined |
 | Flow → Hive | `/v1/auto-switch/agents` | `ListAutoSwitchAgentsResponse` (`hive/v1/auto_switch.proto`) | Defined |
+| Flow, clients → Hive | pauses of the Fort, teams and agents: read, watch, pause, resume (`/v1/fleet/...`) | `FleetPauseSnapshot`, `PauseAgentsRequest`, `ResumeAgentsRequest` (`hive/v1/agent_pause.proto`) | Defined; new here |
 | Flow → Hive | model issues, team directory | `ListModelIssuesResponse`, `TeamDirectory` | Defined; Flow still decodes by hand |
 | Clients → Hive | the caller's device grants (`GET /v1/me/devices/grants`), environment of runtimes (`/v1/runtime-env...`), default keepers (`/v1/settings/keepers`) | `user_settings_api.proto`, `runtime_env.proto`, `keeper_settings.proto` | Defined; new here |
 | Clients → Flow | runtime settings (`GET` and `PATCH /v1/settings/runtime`); see [Runtime settings of Flow](#runtime-settings-of-flow) | `flow/v1/runtime_settings.proto` | Defined; new here |
@@ -428,6 +437,7 @@ exists here and at least one side still uses a hand-written struct.
 | Nexus → Combine | web bundle upload | `web_bundle.proto` | Typed |
 | Pylon → Combine | web bundles, app state | `web_bundle.proto`, `app_state.proto` | Typed |
 | Pylon → Hive | configured agents as a range (`GET /v1/usage/snapshot`) | `GetHiveUsageSnapshotResponse` (`hive/v1/usage_api.proto`) | Defined; new here |
+| Pylon → Sharkfin | whether a person may see a live preview (`POST /api/v1/live-designs/access-check`); see [Live Design in Sharkfin](#live-design-in-sharkfin) | `CheckLiveDesignAccessRequest`, `CheckLiveDesignAccessResponse` (`sharkfin/v1/live_design.proto`) | Defined; new here |
 | Pylon → Sharkfin | chat senders as ranges (`GET /api/v1/usage/activity`) | `GetSharkfinUsageActivityResponse` (`sharkfin/v1/usage_api.proto`) | Defined; new here |
 | Pylon → Flow | work item activity as ranges (`GET /v1/usage/activity`) | `GetFlowUsageActivityResponse` (`flow/v1/usage_api.proto`) | Defined; new here |
 | Pylon → telemetry receiver | weekly usage report, only after an admin's consent | `TelemetryReport` (`pylon/v1/telemetry.proto`) | Defined; new here |
@@ -440,6 +450,7 @@ exists here and at least one side still uses a hand-written struct.
 | Workers → Flow | jobs: run, list, get (`/v1/items/{id}/jobs`) | `RunWorkerJobRequest`, `WorkerJob`, `ListWorkerJobsResponse` (`flow/v1/worker_job.proto`) | Defined; new here |
 | Workers → Flow | the attempt's own tool VM, with an exec token for it (`POST /v1/items/{id}/worker/tool-vm`) | `CreateWorkerToolVmRequest`, `CreateWorkerToolVmResponse` (`flow/v1/worker_tool_vm.proto`) | Defined; new here |
 | Adjutant → Hive | own record, provisioning, applied profile, handoff | `agent_api.proto`, `provisioning.proto` | Defined |
+| Adjutant → Hive | the agent's resolved pause state, at boot (`ProvisioningResponse.agent_pause`) and as a long poll (`GET /v1/agents/me/pause/watch`) | `AgentPauseState` (`hive/v1/agent_pause.proto`) | Defined; new here |
 | Adjutant → Hive | catalog accounts, sign-ins | `account_api.proto` | Defined |
 | Scope → Pylon | services, discovery, health | `ServiceList`, `DiscoveryResponse` | Typed |
 | Scope, Starport → Pylon | app catalogs that the Fort approves (`GET /api/catalog-sources`); Scope also changes them, for super admins (`/api/admin/catalog-sources`) | `pylon/v1/catalog_source.proto` | Defined; new here |
@@ -456,6 +467,7 @@ exists here and at least one side still uses a hand-written struct.
 | Clients, Hive → Sharkfin | full-text search in the messages that the caller can read (`GET /api/v1/messages/search`); see [Message search in Sharkfin](#message-search-in-sharkfin) | `sharkfin/v1/message_search_api.proto` | Defined; new here |
 | Clients → Sharkfin | the caller's own order of sub-channels in the sidebar (`GET /api/v1/me/sidebar-order`, `PUT /api/v1/me/sidebar-order/{parent_channel_id}`); see [Sidebar order in Sharkfin](#sidebar-order-in-sharkfin) | `sharkfin/v1/sidebar_order_api.proto` | Defined; new here |
 | Clients, agents → Sharkfin | the later messages that link to a message with `#channel#N` (`GET /api/v1/channels/{channel}/messages/{seq}/references`); see [Message references in Sharkfin](#message-references-in-sharkfin) | `sharkfin/v1/message_references_api.proto` | Defined; new here |
+| Clients, agents → Sharkfin | Live Design sessions: start, read, publish, end, report an error (`/api/v1/live-designs...`, `GET /api/v1/channels/{channel}/live-designs`), and their `/ws` events; see [Live Design in Sharkfin](#live-design-in-sharkfin) | `sharkfin/v1/live_design.proto` | Defined; new here |
 | Clients, agents → Sharkfin | which agents a post in a channel wakes (`/api/v1/me/wake-channels...`, `/api/v1/channels/{channel}/wake-agents...`); see [Channel wakes in Sharkfin](#channel-wakes-in-sharkfin) | `sharkfin/v1/wake_channel_api.proto` | Defined; new here |
 | Any service → Pylon → Scope | ID prefixes and icon: `GET /ui/health`, then `GET /api/services` | `entity_prefixes` and `icon` of `ServiceManifest` (`common/v1/service.proto`) and `ServiceEntry` (`pylon/v1/service.proto`) | Defined; new here |
 | Flow → Pylon | registered ceremony origins, read live from `GET /api/services` | `ServiceList.ceremony_origins` (`pylon/v1/ceremony_origin.proto`) | Defined; new here |
@@ -910,6 +922,29 @@ in [`sharkfin_sidebar_order.json`](../contract-tests/sharkfin_sidebar_order.json
 - **Hidden channels stay hidden.** Reads leave them out without a sign. A write that lists
   anything but a visible direct child gets the same `400`, and one for a parent that isn't
   visible the same `404`, whatever the reason.
+
+### Live Design in Sharkfin
+
+An agent or a person shows a design in a channel while they work on it. The rules are in
+[`live_design.proto`](../proto/workfort/sharkfin/v1/live_design.proto), with cases in
+[`sharkfin_live_design.json`](../contract-tests/sharkfin_live_design.json):
+
+- **The owner is who started it.** Sharkfin takes `owner_identity_id` from the authenticated
+  caller; the username and type are for display. Only the owner publishes. The owner or an
+  admin of the channel or Fort ends the session.
+- **One source, matching the kind.** `attachment_id` for `artifact`, `preview_ref` for
+  `web_preview` and `cad_live`. Both together are `400`. Neither is a signed URL, an upstream
+  address or a credential.
+- **Revisions only grow.** A publish whose `revision` isn't higher than the current one is
+  `409`. Clients ignore older revisions too, and read the current state after a reconnect.
+- **The end is final.** A publish to an ended session is `409`. An ended `web_preview` can keep
+  a last still image in `ended_snapshot_attachment_id`.
+- **Two events.** `live_design.changed` carries the whole session to those who may read the
+  channel. `live_design.error` goes only to the owner.
+- **Preview access is asked per person.** A service of the Fort with the explicit capability
+  `sharkfin:live_designs:check_access` sends the `preview_ref` and the person's exact verified
+  `iss` and `sub`. Only `200` with `allowed` true is a yes, and only then are `status` and
+  `session_id` set. Answers are `Cache-Control: private, no-store`.
 
 ### Message references in Sharkfin
 
@@ -1657,8 +1692,9 @@ the `/v1/storage/usage` route of Flow, Nexus, Combine and Sharkfin,
 Sharkfin's `/api/v1/storage/attachments...` and `/api/v1/admin/storage/retention` routes, its `/api/v1/messages/search` route,
 its `/api/v1/me/wake-channels...` and `/api/v1/channels/{channel}/wake-agents...` routes and its `/api/v1/wake/check-target` route,
 its `/api/v1/channels/{channel}/messages/{seq}/references` route, its `.../card-function-calls` and `/api/v1/card-function-calls/{call_id}/respond` routes,
+its `/api/v1/live-designs...` and `/api/v1/channels/{channel}/live-designs` routes,
 the `.../policy/setup-grants/...` routes of Flow, Hive, Combine and Sharkfin, Combine's `/api/v1/repos/{repo}/revisions/...` routes,
-Hive's `/v1/directory/teams/history-checkpoint`, `/v1/authz/invalidations/stream`, `/v1/documents/{id}/attachments`, `/v1/me/devices/grants`, `/v1/runtime-env...` and `/v1/settings/keepers` routes, Pylon's `/api/shared-ui/...`, `/v1/preview-targets...`, `/v1/previews...` and `/.well-known/workfort/preview-launch/redeem` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`,
+Hive's `/v1/directory/teams/history-checkpoint`, `/v1/authz/invalidations/stream`, `/v1/agents/me/pause/watch`, `/v1/fleet/...`, `/v1/documents/{id}/attachments`, `/v1/me/devices/grants`, `/v1/runtime-env...` and `/v1/settings/keepers` routes, Pylon's `/api/shared-ui/...`, `/v1/preview-targets...`, `/v1/previews...` and `/.well-known/workfort/preview-launch/redeem` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`,
 `GET /v1/vms/{id}/exec/stream`, `/v1/vms/{id}/exec-tokens...`, `/v1/config/exec` and the `/v1/peer/remote-devices/...` and `/v1/delegated/jobs/{id}/...` routes, are newer: their types were added here first.
 
 `A` → `B` is the request and the answer; a single type is the only JSON body. "Typed"
@@ -1669,13 +1705,13 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 
 | Service | Routes | Typed | No type needed | Missing |
 | --- | --- | --- | --- | --- |
-| Flow | 183 | 153 | 30 | 0 |
-| Hive | 219 | 186 | 33 | 0 |
-| Nexus | 272 | 215 | 57 | 0 |
-| Combine | 148 | 135 | 13 | 0 |
-| Sharkfin | 140 | 114 | 26 | 0 |
+| Flow | 216 | 185 | 31 | 0 |
+| Hive | 252 | 218 | 34 | 0 |
+| Nexus | 290 | 233 | 57 | 0 |
+| Combine | 177 | 164 | 13 | 0 |
+| Sharkfin | 174 | 144 | 30 | 0 |
 | Pylon | 74 | 55 | 19 | 0 |
-| **All** | 1036 | 858 | 178 | 0 |
+| **All** | 1183 | 999 | 184 | 0 |
 
 ### Flow
 
@@ -1922,6 +1958,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/v1/agents/me/handoff` | `AgentHandoff` |
 | PUT | `/v1/agents/me/handoff` | `PutHandoffRequest` → `AgentHandoff` |
 | DELETE | `/v1/agents/me/handoff` | None: no JSON body; `If-Match` with the `note_version` |
+| GET | `/v1/agents/me/pause/watch` | `AgentPauseState` |
 | GET | `/v1/agents/me/provisioning` | `ProvisioningResponse` |
 | GET | `/v1/agents/me/tool-bindings` | `ListToolBindingsResponse` |
 | GET | `/v1/agents/{id}` | `AgentRecord` |
@@ -2009,6 +2046,10 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/v1/documents/{id}/revisions` | `ListDocumentRevisionsResponse` |
 | GET | `/v1/documents/{id}/revisions/{number}` | `DocumentRevision` |
 | POST | `/v1/documents/{id}/revisions/{number}/restore` | `DocumentRecord` |
+| GET | `/v1/fleet/pause` | `FleetPauseSnapshot` |
+| POST | `/v1/fleet/pause` | `PauseAgentsRequest` → `FleetPauseSnapshot` |
+| GET | `/v1/fleet/pause/watch` | `FleetPauseSnapshot` |
+| POST | `/v1/fleet/resume` | `ResumeAgentsRequest` → `FleetPauseSnapshot` |
 | GET | `/v1/health` | `HiveHealth` |
 | GET | `/v1/me/devices/grants` | `ListDeviceGrantsResponse` |
 | GET | `/v1/me/devices/{kind}/{serial}/grants` | `DeviceGrants` |
@@ -2685,6 +2726,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | POST | `/api/v1/channels/{channel}/attachments` | `UploadAttachmentResponse` |
 | DELETE | `/api/v1/channels/{channel}/attachments/{id}` | None: no JSON body |
 | POST | `/api/v1/channels/{channel}/join` | None: no JSON body |
+| GET | `/api/v1/channels/{channel}/live-designs` | `ListLiveDesignsResponse` |
 | GET | `/api/v1/channels/{channel}/messages` | bare array of `ChannelMessage` |
 | POST | `/api/v1/channels/{channel}/messages` | `SendMessageRequest` |
 | GET | `/api/v1/channels/{channel}/messages/{seq}` | `ChannelMessage` |
@@ -2722,6 +2764,12 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/api/v1/handles/{slug}` | `Handle` |
 | POST | `/api/v1/handles/{slug}/claim` | `HandleHolderChange` |
 | POST | `/api/v1/handles/{slug}/release` | `HandleHolderChange` |
+| POST | `/api/v1/live-designs` | `StartLiveDesignRequest` → `LiveDesignSession` |
+| POST | `/api/v1/live-designs/access-check` | `CheckLiveDesignAccessRequest` → `CheckLiveDesignAccessResponse` |
+| GET | `/api/v1/live-designs/{id}` | `LiveDesignSession` |
+| PATCH | `/api/v1/live-designs/{id}` | `PublishLiveDesignRevisionRequest` → `LiveDesignSession` |
+| POST | `/api/v1/live-designs/{id}/end` | `EndLiveDesignRequest` → `LiveDesignSession` |
+| POST | `/api/v1/live-designs/{id}/errors` | `ReportLiveDesignErrorRequest` → `ReportLiveDesignErrorResponse` |
 | GET | `/api/v1/me/decisions` | `ListMyDecisionsResponse` (query `ListMyDecisionsRequest`) |
 | GET | `/api/v1/me/metadata` | `MyMetadataResponse` |
 | PUT | `/api/v1/me/metadata` | `PublishedMetadata` → `MyMetadataResponse` |

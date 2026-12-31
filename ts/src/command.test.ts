@@ -19,6 +19,7 @@ const cases: [DescMessage, string][] = [
   [SlashCommandAnswerSchema, "slash_command_answer.json"],
   [SlashCommandAnswerSchema, "slash_command_answer_empty.json"],
   [SlashCommandAnswerSchema, "slash_command_answer_summary.json"],
+  [SlashCommandAnswerSchema, "slash_command_answer_summary_state.json"],
   [SlashCommandCompletionsResponseSchema, "slash_command_completions.json"],
 ];
 

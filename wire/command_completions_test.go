@@ -326,26 +326,54 @@ func TestCommandMeterKeepsZero(t *testing.T) {
 	}
 }
 
+// TestCommandMeterState checks that state and target_hint are written when set
+// and left out otherwise, each on its own.
+func TestCommandMeterState(t *testing.T) {
+	for _, tc := range []struct {
+		meter *commonv1.SlashCommandMeter
+		want  string
+	}{
+		{
+			&commonv1.SlashCommandMeter{Label: "Weekly", State: "Over pace", TargetHint: "14 points over pace"},
+			`{"label":"Weekly","state":"Over pace","target_hint":"14 points over pace"}`,
+		},
+		{&commonv1.SlashCommandMeter{Label: "Weekly", State: "On pace"}, `{"label":"Weekly","state":"On pace"}`},
+		{&commonv1.SlashCommandMeter{Label: "Weekly", TargetHint: "On target"}, `{"label":"Weekly","target_hint":"On target"}`},
+		{&commonv1.SlashCommandMeter{Label: "Weekly"}, `{"label":"Weekly"}`},
+	} {
+		out, err := wire.Marshal(tc.meter)
+		if err != nil || string(out) != tc.want {
+			t.Errorf("got %s, %v, want %s", out, err, tc.want)
+		}
+		checkWritten(t, tc.meter, json.RawMessage(tc.want))
+	}
+}
+
 // TestCommandsOldReader reads new messages with the types from before the
 // fields: the command and the Markdown answer still work.
 func TestCommandsOldReader(t *testing.T) {
 	for _, tc := range []struct {
 		msg        proto.Message
-		field      string
+		fields     []string
 		body, want string
 	}{
 		{
-			&commonv1.SlashCommand{}, "completions_endpoint",
+			&commonv1.SlashCommand{}, []string{"completions_endpoint"},
 			`{"name":"pr","completions_endpoint":"/v1/completions/prs","action":{"kind":"navigate","route":"/prs/{arg}"}}`,
 			`{"name":"pr","action":{"kind":"navigate","route":"/prs/{arg}"}}`,
 		},
 		{
-			&commonv1.SlashCommandAnswer{}, "summary",
+			&commonv1.SlashCommandAnswer{}, []string{"summary"},
 			`{"body":"42%","shareable":false,"summary":{"groups":[{"title":"Plan"}]}}`,
 			`{"body":"42%","shareable":false}`,
 		},
+		{
+			&commonv1.SlashCommandMeter{}, []string{"state", "target_hint"},
+			`{"label":"Weekly","percent":74,"tone":"warning","state":"Over pace","target_hint":"14 points over pace"}`,
+			`{"label":"Weekly","percent":74,"tone":"warning"}`,
+		},
 	} {
-		old := withoutFields(t, tc.msg, tc.field)
+		old := withoutFields(t, tc.msg, tc.fields...)
 		if err := wire.Unmarshal([]byte(tc.body), old); err != nil {
 			t.Fatal(err)
 		}

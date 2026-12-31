@@ -4,6 +4,7 @@ package workfort.hive.v1;
 
 import "google/protobuf/timestamp.proto";
 import "workfort/hive/v1/agent_api.proto";
+import "workfort/hive/v1/agent_pause.proto";
 import "workfort/hive/v1/refs.proto";
 import "workfort/hive/v1/tool_account.proto";
 
@@ -67,6 +68,10 @@ message ProvisioningResponse {
   // environment (HIVE_HANDOFF_CONTEXT_REF). Never put it in a URL, a
   // command-line argument, a log or a note. Missing from an older Hive.
   string handoff_context_ref = 22;
+  // The agent's resolved pause state at boot, from the Fort, its team and itself. The
+  // runner starts no turn while it is paused, and goes on from its revision with GET
+  // /v1/agents/me/pause/watch. Missing from an older Hive. See agent_pause.proto.
+  AgentPauseState agent_pause = 23;
 }
 
 // ProvisionedAgent is the agent the response is for.
