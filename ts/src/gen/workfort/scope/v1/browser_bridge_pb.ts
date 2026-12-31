@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/scope/v1/browser_bridge.proto.
  */
 export const file_workfort_scope_v1_browser_bridge: GenFile = /*@__PURE__*/
-  fileDesc("CiZ3b3JrZm9ydC9zY29wZS92MS9icm93c2VyX2JyaWRnZS5wcm90bxIRd29ya2ZvcnQuc2NvcGUudjEiUQoTQnJvd3NlckNhcGFiaWxpdGllcxI6CgxjYXBhYmlsaXRpZXMYASADKA4yJC53b3JrZm9ydC5zY29wZS52MS5Ccm93c2VyQ2FwYWJpbGl0eSLcAQoSQnJvd3NlckJyaWRnZUhlbGxvEhgKEHByb3RvY29sX3ZlcnNpb24YASABKA0SGgoSc2Vzc2lvbl9nZW5lcmF0aW9uGAIgASgEEjwKDGNhcGFiaWxpdGllcxgDIAEoCzImLndvcmtmb3J0LnNjb3BlLnYxLkJyb3dzZXJDYXBhYmlsaXRpZXMSFwoPbWF4X2ZyYW1lX2J5dGVzGAQgASgNEiIKGm1heF9zY3JlZW5zaG90X2NodW5rX2J5dGVzGAUgASgNEhUKDXRhcmdldF9vcmlnaW4YBiABKAkilQYKFEJyb3dzZXJCcmlkZ2VSZXF1ZXN0EhIKCnJlcXVlc3RfaWQYASABKAkSGgoSc2Vzc2lvbl9nZW5lcmF0aW9uGAIgASgEEhIKCnRpbWVvdXRfbXMYAyABKA0SSwoQZ2V0X2NhcGFiaWxpdGllcxgKIAEoCzIvLndvcmtmb3J0LnNjb3BlLnYxLkJyb3dzZXJHZXRDYXBhYmlsaXRpZXNBY3Rpb25IABI8CghzbmFwc2hvdBgLIAEoCzIoLndvcmtmb3J0LnNjb3BlLnYxLkJyb3dzZXJTbmFwc2hvdEFjdGlvbkgAEkAKCnNjcmVlbnNob3QYDCABKAsyKi53b3JrZm9ydC5zY29wZS52MS5Ccm93c2VyU2NyZWVuc2hvdEFjdGlvbkgAEjwKCG5hdmlnYXRlGA0gASgLMigud29ya2ZvcnQuc2NvcGUudjEuQnJvd3Nlck5hdmlnYXRlQWN0aW9uSAASNgoFY2xpY2sYDiABKAsyJS53b3JrZm9ydC5zY29wZS52MS5Ccm93c2VyQ2xpY2tBY3Rpb25IABI0CgR0eXBlGA8gASgLMiQud29ya2ZvcnQuc2NvcGUudjEuQnJvd3NlclR5cGVBY3Rpb25IABI4CgZzZWxlY3QYECABKAsyJi53b3JrZm9ydC5zY29wZS52MS5Ccm93c2VyU2VsZWN0QWN0aW9uSAASOAoGc2Nyb2xsGBEgASgLMiYud29ya2ZvcnQuc2NvcGUudjEuQnJvd3NlclNjcm9sbEFjdGlvbkgAElIKFHVwbG9hZF9hcHByb3ZlZF9maWxlGBIgASgLMjIud29ya2ZvcnQuc2NvcGUudjEuQnJvd3NlclVwbG9hZEFwcHJvdmVkRmlsZUFjdGlvbkgAEjQKBHdhaXQYEyABKAsyJC53b3JrZm9ydC5zY29wZS52MS5Ccm93c2VyV2FpdEFjdGlvbkgAEjgKBmNhbmNlbBgUIAEoCzImLndvcmtmb3J0LnNjb3BlLnYxLkJyb3dzZXJDYW5jZWxBY3Rpb25IAEIICgZhY3Rpb24iHgocQnJvd3NlckdldENhcGFiaWxpdGllc0FjdGlvbiIXChVCcm93c2VyU25hcHNob3RBY3Rpb24iigEKF0Jyb3dzZXJTY3JlZW5zaG90QWN0aW9uEjUKBmZvcm1hdBgBIAEoDjIlLndvcmtmb3J0LnNjb3BlLnYxLkJyb3dzZXJJbWFnZUZvcm1hdBIRCgltYXhfd2lkdGgYAiABKA0SEgoKbWF4X2hlaWdodBgDIAEoDRIRCgltYXhfYnl0ZXMYBCABKA0iJAoVQnJvd3Nlck5hdmlnYXRlQWN0aW9uEgsKA3VybBgBIAEoCSIpChJCcm93c2VyQ2xpY2tBY3Rpb24SEwoLZWxlbWVudF9yZWYYASABKAkiVwoRQnJvd3NlclR5cGVBY3Rpb24SEwoLZWxlbWVudF9yZWYYASABKAkSDAoEdGV4dBgCIAEoCRIPCgdyZXBsYWNlGAMgASgIEg4KBnN1Ym1pdBgEIAEoCCI6ChNCcm93c2VyU2VsZWN0QWN0aW9uEhMKC2VsZW1lbnRfcmVmGAEgASgJEg4KBnZhbHVlcxgCIAMoCSJMChNCcm93c2VyU2Nyb2xsQWN0aW9uEhMKC2VsZW1lbnRfcmVmGAEgASgJEg8KB2RlbHRhX3gYAiABKBESDwoHZGVsdGFfeRgDIAEoESJHCh9Ccm93c2VyVXBsb2FkQXBwcm92ZWRGaWxlQWN0aW9uEhMKC2VsZW1lbnRfcmVmGAEgASgJEg8KB2ZpbGVfaWQYAiABKAkiSwoRQnJvd3NlcldhaXRBY3Rpb24SFQoLZHVyYXRpb25fbXMYASABKA1IABIWCgx2aXNpYmxlX3RleHQYAiABKAlIAEIHCgV1bnRpbCIwChNCcm93c2VyQ2FuY2VsQWN0aW9uEhkKEXRhcmdldF9yZXF1ZXN0X2lkGAEgASgJIrwDChVCcm93c2VyQnJpZGdlUmVzcG9uc2USEgoKcmVxdWVzdF9pZBgBIAEoCRIaChJzZXNzaW9uX2dlbmVyYXRpb24YAiABKAQSPgoMY2FwYWJpbGl0aWVzGAogASgLMiYud29ya2ZvcnQuc2NvcGUudjEuQnJvd3NlckNhcGFiaWxpdGllc0gAEjYKCHNuYXBzaG90GAsgASgLMiIud29ya2ZvcnQuc2NvcGUudjEuQnJvd3NlclNuYXBzaG90SAASPwoKc2NyZWVuc2hvdBgMIAEoCzIpLndvcmtmb3J0LnNjb3BlLnYxLkJyb3dzZXJTY3JlZW5zaG90Q2h1bmtIABI3CglhY3Rpb25fb2sYDSABKAsyIi53b3JrZm9ydC5zY29wZS52MS5Ccm93c2VyQWN0aW9uT2tIABI2CgVlcnJvchgOIAEoCzIlLndvcmtmb3J0LnNjb3BlLnYxLkJyb3dzZXJCcmlkZ2VFcnJvckgAEj8KDWNhbmNlbF9yZXN1bHQYDyABKAsyJi53b3JrZm9ydC5zY29wZS52MS5Ccm93c2VyQ2FuY2VsUmVzdWx0SABCCAoGcmVzdWx0IoEBCg9Ccm93c2VyU25hcHNob3QSFQoNdGFyZ2V0X29yaWdpbhgBIAEoCRINCgV0aXRsZRgCIAEoCRI1CgVub2RlcxgDIAMoCzImLndvcmtmb3J0LnNjb3BlLnYxLkJyb3dzZXJTbmFwc2hvdE5vZGUSEQoJdHJ1bmNhdGVkGAQgASgIInkKE0Jyb3dzZXJTbmFwc2hvdE5vZGUSEwoLZWxlbWVudF9yZWYYASABKAkSEgoKcGFyZW50X3JlZhgCIAEoCRIMCgRyb2xlGAMgASgJEgwKBG5hbWUYBCABKAkSDQoFdmFsdWUYBSABKAkSDgoGc3RhdGVzGAYgAygJIqEBChZCcm93c2VyU2NyZWVuc2hvdENodW5rEjUKBmZvcm1hdBgBIAEoDjIlLndvcmtmb3J0LnNjb3BlLnYxLkJyb3dzZXJJbWFnZUZvcm1hdBINCgV3aWR0aBgCIAEoDRIOCgZoZWlnaHQYAyABKA0SEwoLdG90YWxfYnl0ZXMYBCABKA0SDgoGb2Zmc2V0GAUgASgNEgwKBGRhdGEYBiABKAwiKAoPQnJvd3NlckFjdGlvbk9rEhUKDXRhcmdldF9vcmlnaW4YASABKAkiagoTQnJvd3NlckNhbmNlbFJlc3VsdBIZChF0YXJnZXRfcmVxdWVzdF9pZBgBIAEoCRI4CgdvdXRjb21lGAIgASgOMicud29ya2ZvcnQuc2NvcGUudjEuQnJvd3NlckNhbmNlbE91dGNvbWUibgoSQnJvd3NlckJyaWRnZUVycm9yEjEKBGNvZGUYASABKA4yIy53b3JrZm9ydC5zY29wZS52MS5Ccm93c2VyRXJyb3JDb2RlEg8KB21lc3NhZ2UYAiABKAkSFAoMbm90X2V4ZWN1dGVkGAMgASgIKt8CChFCcm93c2VyQ2FwYWJpbGl0eRIiCh5CUk9XU0VSX0NBUEFCSUxJVFlfVU5TUEVDSUZJRUQQABIfChtCUk9XU0VSX0NBUEFCSUxJVFlfU05BUFNIT1QQARIhCh1CUk9XU0VSX0NBUEFCSUxJVFlfU0NSRUVOU0hPVBACEh8KG0JST1dTRVJfQ0FQQUJJTElUWV9OQVZJR0FURRADEhwKGEJST1dTRVJfQ0FQQUJJTElUWV9DTElDSxAEEhsKF0JST1dTRVJfQ0FQQUJJTElUWV9UWVBFEAUSHQoZQlJPV1NFUl9DQVBBQklMSVRZX1NFTEVDVBAGEh0KGUJST1dTRVJfQ0FQQUJJTElUWV9TQ1JPTEwQBxIrCidCUk9XU0VSX0NBUEFCSUxJVFlfVVBMT0FEX0FQUFJPVkVEX0ZJTEUQCBIbChdCUk9XU0VSX0NBUEFCSUxJVFlfV0FJVBAJKncKEkJyb3dzZXJJbWFnZUZvcm1hdBIkCiBCUk9XU0VSX0lNQUdFX0ZPUk1BVF9VTlNQRUNJRklFRBAAEhwKGEJST1dTRVJfSU1BR0VfRk9STUFUX1BORxABEh0KGUJST1dTRVJfSU1BR0VfRk9STUFUX0pQRUcQAir5AQoUQnJvd3NlckNhbmNlbE91dGNvbWUSJgoiQlJPV1NFUl9DQU5DRUxfT1VUQ09NRV9VTlNQRUNJRklFRBAAEjUKMUJST1dTRVJfQ0FOQ0VMX09VVENPTUVfQ0FOQ0VMTEVEX0JFRk9SRV9FWEVDVVRJT04QARIuCipCUk9XU0VSX0NBTkNFTF9PVVRDT01FX0NBTkNFTExFRF9JTl9GTElHSFQQAhIsCihCUk9XU0VSX0NBTkNFTF9PVVRDT01FX0FMUkVBRFlfQ09NUExFVEVEEAMSJAogQlJPV1NFUl9DQU5DRUxfT1VUQ09NRV9OT1RfRk9VTkQQBCqaBAoQQnJvd3NlckVycm9yQ29kZRIiCh5CUk9XU0VSX0VSUk9SX0NPREVfVU5TUEVDSUZJRUQQABIvCitCUk9XU0VSX0VSUk9SX0NPREVfU1RBTEVfU0VTU0lPTl9HRU5FUkFUSU9OEAESLworQlJPV1NFUl9FUlJPUl9DT0RFX09SSUdJTl9BUFBST1ZBTF9SRVFVSVJFRBACEiQKIEJST1dTRVJfRVJST1JfQ09ERV9QT1BVUF9CTE9DS0VEEAMSKAokQlJPV1NFUl9FUlJPUl9DT0RFX0ZJTEVfTk9UX0FQUFJPVkVEEAQSKwonQlJPV1NFUl9FUlJPUl9DT0RFX0ZJTEVfT1JJR0lOX01JU01BVENIEAUSIAocQlJPV1NFUl9FUlJPUl9DT0RFX0NBTkNFTExFRBAGEiQKIEJST1dTRVJfRVJST1JfQ09ERV9UQVJHRVRfQ0xPU0VEEAcSKAokQlJPV1NFUl9FUlJPUl9DT0RFX0NBUEFCSUxJVFlfREVOSUVEEAgSHgoaQlJPV1NFUl9FUlJPUl9DT0RFX1RJTUVPVVQQCRImCiJCUk9XU0VSX0VSUk9SX0NPREVfSU5WQUxJRF9SRVFVRVNUEAoSJgoiQlJPV1NFUl9FUlJPUl9DT0RFX0ZSQU1FX1RPT19MQVJHRRALEiEKHUJST1dTRVJfRVJST1JfQ09ERV9RVUVVRV9GVUxMEAxCPVo7Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L3Njb3BlL3YxO3Njb3BldjFiBnByb3RvMw");
+  fileDesc("CiZ3b3JrZm9ydC9zY29wZS92MS9icm93c2VyX2JyaWRnZS5wcm90bxIRd29ya2ZvcnQuc2NvcGUudjEiUQoTQnJvd3NlckNhcGFiaWxpdGllcxI6CgxjYXBhYmlsaXRpZXMYASADKA4yJC53b3JrZm9ydC5zY29wZS52MS5Ccm93c2VyQ2FwYWJpbGl0eSLcAQoSQnJvd3NlckJyaWRnZUhlbGxvEhgKEHByb3RvY29sX3ZlcnNpb24YASABKA0SGgoSc2Vzc2lvbl9nZW5lcmF0aW9uGAIgASgEEjwKDGNhcGFiaWxpdGllcxgDIAEoCzImLndvcmtmb3J0LnNjb3BlLnYxLkJyb3dzZXJDYXBhYmlsaXRpZXMSFwoPbWF4X2ZyYW1lX2J5dGVzGAQgASgNEiIKGm1heF9zY3JlZW5zaG90X2NodW5rX2J5dGVzGAUgASgNEhUKDXRhcmdldF9vcmlnaW4YBiABKAki5wYKFEJyb3dzZXJCcmlkZ2VSZXF1ZXN0EhIKCnJlcXVlc3RfaWQYASABKAkSGgoSc2Vzc2lvbl9nZW5lcmF0aW9uGAIgASgEEhIKCnRpbWVvdXRfbXMYAyABKA0SSwoQZ2V0X2NhcGFiaWxpdGllcxgKIAEoCzIvLndvcmtmb3J0LnNjb3BlLnYxLkJyb3dzZXJHZXRDYXBhYmlsaXRpZXNBY3Rpb25IABI8CghzbmFwc2hvdBgLIAEoCzIoLndvcmtmb3J0LnNjb3BlLnYxLkJyb3dzZXJTbmFwc2hvdEFjdGlvbkgAEkAKCnNjcmVlbnNob3QYDCABKAsyKi53b3JrZm9ydC5zY29wZS52MS5Ccm93c2VyU2NyZWVuc2hvdEFjdGlvbkgAEjwKCG5hdmlnYXRlGA0gASgLMigud29ya2ZvcnQuc2NvcGUudjEuQnJvd3Nlck5hdmlnYXRlQWN0aW9uSAASNgoFY2xpY2sYDiABKAsyJS53b3JrZm9ydC5zY29wZS52MS5Ccm93c2VyQ2xpY2tBY3Rpb25IABI0CgR0eXBlGA8gASgLMiQud29ya2ZvcnQuc2NvcGUudjEuQnJvd3NlclR5cGVBY3Rpb25IABI4CgZzZWxlY3QYECABKAsyJi53b3JrZm9ydC5zY29wZS52MS5Ccm93c2VyU2VsZWN0QWN0aW9uSAASOAoGc2Nyb2xsGBEgASgLMiYud29ya2ZvcnQuc2NvcGUudjEuQnJvd3NlclNjcm9sbEFjdGlvbkgAElIKFHVwbG9hZF9hcHByb3ZlZF9maWxlGBIgASgLMjIud29ya2ZvcnQuc2NvcGUudjEuQnJvd3NlclVwbG9hZEFwcHJvdmVkRmlsZUFjdGlvbkgAEjQKBHdhaXQYEyABKAsyJC53b3JrZm9ydC5zY29wZS52MS5Ccm93c2VyV2FpdEFjdGlvbkgAEjgKBmNhbmNlbBgUIAEoCzImLndvcmtmb3J0LnNjb3BlLnYxLkJyb3dzZXJDYW5jZWxBY3Rpb25IABJQChNsaXN0X2FwcHJvdmVkX2ZpbGVzGBUgASgLMjEud29ya2ZvcnQuc2NvcGUudjEuQnJvd3Nlckxpc3RBcHByb3ZlZEZpbGVzQWN0aW9uSABCCAoGYWN0aW9uIh4KHEJyb3dzZXJHZXRDYXBhYmlsaXRpZXNBY3Rpb24iFwoVQnJvd3NlclNuYXBzaG90QWN0aW9uIooBChdCcm93c2VyU2NyZWVuc2hvdEFjdGlvbhI1CgZmb3JtYXQYASABKA4yJS53b3JrZm9ydC5zY29wZS52MS5Ccm93c2VySW1hZ2VGb3JtYXQSEQoJbWF4X3dpZHRoGAIgASgNEhIKCm1heF9oZWlnaHQYAyABKA0SEQoJbWF4X2J5dGVzGAQgASgNIiQKFUJyb3dzZXJOYXZpZ2F0ZUFjdGlvbhILCgN1cmwYASABKAkiKQoSQnJvd3NlckNsaWNrQWN0aW9uEhMKC2VsZW1lbnRfcmVmGAEgASgJIlcKEUJyb3dzZXJUeXBlQWN0aW9uEhMKC2VsZW1lbnRfcmVmGAEgASgJEgwKBHRleHQYAiABKAkSDwoHcmVwbGFjZRgDIAEoCBIOCgZzdWJtaXQYBCABKAgiOgoTQnJvd3NlclNlbGVjdEFjdGlvbhITCgtlbGVtZW50X3JlZhgBIAEoCRIOCgZ2YWx1ZXMYAiADKAkiTAoTQnJvd3NlclNjcm9sbEFjdGlvbhITCgtlbGVtZW50X3JlZhgBIAEoCRIPCgdkZWx0YV94GAIgASgREg8KB2RlbHRhX3kYAyABKBEiWQofQnJvd3NlclVwbG9hZEFwcHJvdmVkRmlsZUFjdGlvbhITCgtlbGVtZW50X3JlZhgBIAEoCRIPCgdmaWxlX2lkGAIgASgJEhAKCGZpbGVfaWRzGAMgAygJIksKEUJyb3dzZXJXYWl0QWN0aW9uEhUKC2R1cmF0aW9uX21zGAEgASgNSAASFgoMdmlzaWJsZV90ZXh0GAIgASgJSABCBwoFdW50aWwiMAoTQnJvd3NlckNhbmNlbEFjdGlvbhIZChF0YXJnZXRfcmVxdWVzdF9pZBgBIAEoCSIwCh5Ccm93c2VyTGlzdEFwcHJvdmVkRmlsZXNBY3Rpb24SDgoGY3Vyc29yGAEgASgJIokEChVCcm93c2VyQnJpZGdlUmVzcG9uc2USEgoKcmVxdWVzdF9pZBgBIAEoCRIaChJzZXNzaW9uX2dlbmVyYXRpb24YAiABKAQSPgoMY2FwYWJpbGl0aWVzGAogASgLMiYud29ya2ZvcnQuc2NvcGUudjEuQnJvd3NlckNhcGFiaWxpdGllc0gAEjYKCHNuYXBzaG90GAsgASgLMiIud29ya2ZvcnQuc2NvcGUudjEuQnJvd3NlclNuYXBzaG90SAASPwoKc2NyZWVuc2hvdBgMIAEoCzIpLndvcmtmb3J0LnNjb3BlLnYxLkJyb3dzZXJTY3JlZW5zaG90Q2h1bmtIABI3CglhY3Rpb25fb2sYDSABKAsyIi53b3JrZm9ydC5zY29wZS52MS5Ccm93c2VyQWN0aW9uT2tIABI2CgVlcnJvchgOIAEoCzIlLndvcmtmb3J0LnNjb3BlLnYxLkJyb3dzZXJCcmlkZ2VFcnJvckgAEj8KDWNhbmNlbF9yZXN1bHQYDyABKAsyJi53b3JrZm9ydC5zY29wZS52MS5Ccm93c2VyQ2FuY2VsUmVzdWx0SAASSwoOYXBwcm92ZWRfZmlsZXMYECABKAsyMS53b3JrZm9ydC5zY29wZS52MS5Ccm93c2VyTGlzdEFwcHJvdmVkRmlsZXNSZXN1bHRIAEIICgZyZXN1bHQigQEKD0Jyb3dzZXJTbmFwc2hvdBIVCg10YXJnZXRfb3JpZ2luGAEgASgJEg0KBXRpdGxlGAIgASgJEjUKBW5vZGVzGAMgAygLMiYud29ya2ZvcnQuc2NvcGUudjEuQnJvd3NlclNuYXBzaG90Tm9kZRIRCgl0cnVuY2F0ZWQYBCABKAgieQoTQnJvd3NlclNuYXBzaG90Tm9kZRITCgtlbGVtZW50X3JlZhgBIAEoCRISCgpwYXJlbnRfcmVmGAIgASgJEgwKBHJvbGUYAyABKAkSDAoEbmFtZRgEIAEoCRINCgV2YWx1ZRgFIAEoCRIOCgZzdGF0ZXMYBiADKAkioQEKFkJyb3dzZXJTY3JlZW5zaG90Q2h1bmsSNQoGZm9ybWF0GAEgASgOMiUud29ya2ZvcnQuc2NvcGUudjEuQnJvd3NlckltYWdlRm9ybWF0Eg0KBXdpZHRoGAIgASgNEg4KBmhlaWdodBgDIAEoDRITCgt0b3RhbF9ieXRlcxgEIAEoDRIOCgZvZmZzZXQYBSABKA0SDAoEZGF0YRgGIAEoDCIoCg9Ccm93c2VyQWN0aW9uT2sSFQoNdGFyZ2V0X29yaWdpbhgBIAEoCSJsCh5Ccm93c2VyTGlzdEFwcHJvdmVkRmlsZXNSZXN1bHQSNQoFZmlsZXMYASADKAsyJi53b3JrZm9ydC5zY29wZS52MS5Ccm93c2VyQXBwcm92ZWRGaWxlEhMKC25leHRfY3Vyc29yGAIgASgJIlEKE0Jyb3dzZXJBcHByb3ZlZEZpbGUSDwoHZmlsZV9pZBgBIAEoCRIVCg1yZWxhdGl2ZV9wYXRoGAIgASgJEhIKCnNpemVfYnl0ZXMYAyABKAMiagoTQnJvd3NlckNhbmNlbFJlc3VsdBIZChF0YXJnZXRfcmVxdWVzdF9pZBgBIAEoCRI4CgdvdXRjb21lGAIgASgOMicud29ya2ZvcnQuc2NvcGUudjEuQnJvd3NlckNhbmNlbE91dGNvbWUibgoSQnJvd3NlckJyaWRnZUVycm9yEjEKBGNvZGUYASABKA4yIy53b3JrZm9ydC5zY29wZS52MS5Ccm93c2VyRXJyb3JDb2RlEg8KB21lc3NhZ2UYAiABKAkSFAoMbm90X2V4ZWN1dGVkGAMgASgIKt8CChFCcm93c2VyQ2FwYWJpbGl0eRIiCh5CUk9XU0VSX0NBUEFCSUxJVFlfVU5TUEVDSUZJRUQQABIfChtCUk9XU0VSX0NBUEFCSUxJVFlfU05BUFNIT1QQARIhCh1CUk9XU0VSX0NBUEFCSUxJVFlfU0NSRUVOU0hPVBACEh8KG0JST1dTRVJfQ0FQQUJJTElUWV9OQVZJR0FURRADEhwKGEJST1dTRVJfQ0FQQUJJTElUWV9DTElDSxAEEhsKF0JST1dTRVJfQ0FQQUJJTElUWV9UWVBFEAUSHQoZQlJPV1NFUl9DQVBBQklMSVRZX1NFTEVDVBAGEh0KGUJST1dTRVJfQ0FQQUJJTElUWV9TQ1JPTEwQBxIrCidCUk9XU0VSX0NBUEFCSUxJVFlfVVBMT0FEX0FQUFJPVkVEX0ZJTEUQCBIbChdCUk9XU0VSX0NBUEFCSUxJVFlfV0FJVBAJKncKEkJyb3dzZXJJbWFnZUZvcm1hdBIkCiBCUk9XU0VSX0lNQUdFX0ZPUk1BVF9VTlNQRUNJRklFRBAAEhwKGEJST1dTRVJfSU1BR0VfRk9STUFUX1BORxABEh0KGUJST1dTRVJfSU1BR0VfRk9STUFUX0pQRUcQAir5AQoUQnJvd3NlckNhbmNlbE91dGNvbWUSJgoiQlJPV1NFUl9DQU5DRUxfT1VUQ09NRV9VTlNQRUNJRklFRBAAEjUKMUJST1dTRVJfQ0FOQ0VMX09VVENPTUVfQ0FOQ0VMTEVEX0JFRk9SRV9FWEVDVVRJT04QARIuCipCUk9XU0VSX0NBTkNFTF9PVVRDT01FX0NBTkNFTExFRF9JTl9GTElHSFQQAhIsCihCUk9XU0VSX0NBTkNFTF9PVVRDT01FX0FMUkVBRFlfQ09NUExFVEVEEAMSJAogQlJPV1NFUl9DQU5DRUxfT1VUQ09NRV9OT1RfRk9VTkQQBCqaBAoQQnJvd3NlckVycm9yQ29kZRIiCh5CUk9XU0VSX0VSUk9SX0NPREVfVU5TUEVDSUZJRUQQABIvCitCUk9XU0VSX0VSUk9SX0NPREVfU1RBTEVfU0VTU0lPTl9HRU5FUkFUSU9OEAESLworQlJPV1NFUl9FUlJPUl9DT0RFX09SSUdJTl9BUFBST1ZBTF9SRVFVSVJFRBACEiQKIEJST1dTRVJfRVJST1JfQ09ERV9QT1BVUF9CTE9DS0VEEAMSKAokQlJPV1NFUl9FUlJPUl9DT0RFX0ZJTEVfTk9UX0FQUFJPVkVEEAQSKwonQlJPV1NFUl9FUlJPUl9DT0RFX0ZJTEVfT1JJR0lOX01JU01BVENIEAUSIAocQlJPV1NFUl9FUlJPUl9DT0RFX0NBTkNFTExFRBAGEiQKIEJST1dTRVJfRVJST1JfQ09ERV9UQVJHRVRfQ0xPU0VEEAcSKAokQlJPV1NFUl9FUlJPUl9DT0RFX0NBUEFCSUxJVFlfREVOSUVEEAgSHgoaQlJPV1NFUl9FUlJPUl9DT0RFX1RJTUVPVVQQCRImCiJCUk9XU0VSX0VSUk9SX0NPREVfSU5WQUxJRF9SRVFVRVNUEAoSJgoiQlJPV1NFUl9FUlJPUl9DT0RFX0ZSQU1FX1RPT19MQVJHRRALEiEKHUJST1dTRVJfRVJST1JfQ09ERV9RVUVVRV9GVUxMEAxCPVo7Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L3Njb3BlL3YxO3Njb3BldjFiBnByb3RvMw");
 
 /**
  * BrowserCapabilities is what the user allows now. It can change during a session;
@@ -195,6 +195,12 @@ export type BrowserBridgeRequest = Message<"workfort.scope.v1.BrowserBridgeReque
      */
     value: BrowserCancelAction;
     case: "cancel";
+  } | {
+    /**
+     * @generated from field: workfort.scope.v1.BrowserListApprovedFilesAction list_approved_files = 21;
+     */
+    value: BrowserListApprovedFilesAction;
+    case: "listApprovedFiles";
   } | { case: undefined; value?: undefined };
 };
 
@@ -436,8 +442,12 @@ export const BrowserScrollActionSchema: GenMessage<BrowserScrollAction> = /*@__P
   messageDesc(file_workfort_scope_v1_browser_bridge, 10);
 
 /**
- * BrowserUploadApprovedFileAction puts a file that the user approved into a file
- * field. Answer: `action_ok`.
+ * BrowserUploadApprovedFileAction puts one or more files that the user approved into
+ * a file field. Answer: `action_ok`.
+ *
+ * The files are in `file_id` or in `file_ids`: exactly one of the two is set. Both
+ * set, or both empty, is BROWSER_ERROR_CODE_INVALID_REQUEST. A Scope from before
+ * `file_ids` sees an upload without a file and refuses it in the same way.
  *
  * The approval of a file names the origins that may get it. What counts is the
  * document that the field is in, not the page around it: a file approved only for a
@@ -450,6 +460,9 @@ export const BrowserScrollActionSchema: GenMessage<BrowserScrollAction> = /*@__P
  * between these checks and attaching: if the document is replaced, the file isn't
  * attached. A refusal never touches the page.
  *
+ * With several files, Scope makes these checks for ALL of them before it attaches
+ * any. If one file fails, the whole action is refused and none is attached.
+ *
  * @generated from message workfort.scope.v1.BrowserUploadApprovedFileAction
  */
 export type BrowserUploadApprovedFileAction = Message<"workfort.scope.v1.BrowserUploadApprovedFileAction"> & {
@@ -461,15 +474,27 @@ export type BrowserUploadApprovedFileAction = Message<"workfort.scope.v1.Browser
   elementRef: string;
 
   /**
-   * Scope's opaque ID of the approved file. Never a path or a file name, and
-   * nothing is read from it. Required. An ID that Scope doesn't know, or whose
-   * approval has ended, is BROWSER_ERROR_CODE_FILE_NOT_APPROVED. A file approved
-   * only for other origins than that of the document with the field is
+   * Scope's opaque ID of the approved file, for example from
+   * BrowserApprovedFile.file_id. Never a path or a file name, and nothing is read
+   * from it. Required when `file_ids` is empty, and otherwise empty. An ID that
+   * Scope doesn't know, or whose approval has ended, is
+   * BROWSER_ERROR_CODE_FILE_NOT_APPROVED. A file approved only for other origins
+   * than that of the document with the field is
    * BROWSER_ERROR_CODE_FILE_ORIGIN_MISMATCH.
    *
    * @generated from field: string file_id = 2;
    */
   fileId: string;
+
+  /**
+   * The same kind of IDs, for all files to attach in this one action. Required when
+   * `file_id` is empty, and otherwise empty. The errors are those of `file_id`, for
+   * any of the IDs. More than one needs a field that takes several files:
+   * otherwise BROWSER_ERROR_CODE_INVALID_REQUEST.
+   *
+   * @generated from field: repeated string file_ids = 3;
+   */
+  fileIds: string[];
 };
 
 /**
@@ -541,6 +566,33 @@ export const BrowserCancelActionSchema: GenMessage<BrowserCancelAction> = /*@__P
   messageDesc(file_workfort_scope_v1_browser_bridge, 13);
 
 /**
+ * BrowserListApprovedFilesAction lists the files that the user approved, one page
+ * at a time. Answer: `approved_files`. It needs
+ * BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE, waits its turn like any other action and
+ * never touches the web page.
+ *
+ * @generated from message workfort.scope.v1.BrowserListApprovedFilesAction
+ */
+export type BrowserListApprovedFilesAction = Message<"workfort.scope.v1.BrowserListApprovedFilesAction"> & {
+  /**
+   * Empty: the first page. Otherwise BrowserListApprovedFilesResult.next_cursor of
+   * the page before. Opaque, and only for the session that it comes from: any other
+   * value is BROWSER_ERROR_CODE_INVALID_REQUEST. It approves nothing: Scope checks
+   * what the user shares now for every page.
+   *
+   * @generated from field: string cursor = 1;
+   */
+  cursor: string;
+};
+
+/**
+ * Describes the message workfort.scope.v1.BrowserListApprovedFilesAction.
+ * Use `create(BrowserListApprovedFilesActionSchema)` to create a new message.
+ */
+export const BrowserListApprovedFilesActionSchema: GenMessage<BrowserListApprovedFilesAction> = /*@__PURE__*/
+  messageDesc(file_workfort_scope_v1_browser_bridge, 14);
+
+/**
  * BrowserBridgeResponse is every frame from Scope after the hello.
  *
  * @generated from message workfort.scope.v1.BrowserBridgeResponse
@@ -603,6 +655,12 @@ export type BrowserBridgeResponse = Message<"workfort.scope.v1.BrowserBridgeResp
      */
     value: BrowserCancelResult;
     case: "cancelResult";
+  } | {
+    /**
+     * @generated from field: workfort.scope.v1.BrowserListApprovedFilesResult approved_files = 16;
+     */
+    value: BrowserListApprovedFilesResult;
+    case: "approvedFiles";
   } | { case: undefined; value?: undefined };
 };
 
@@ -611,7 +669,7 @@ export type BrowserBridgeResponse = Message<"workfort.scope.v1.BrowserBridgeResp
  * Use `create(BrowserBridgeResponseSchema)` to create a new message.
  */
 export const BrowserBridgeResponseSchema: GenMessage<BrowserBridgeResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_scope_v1_browser_bridge, 14);
+  messageDesc(file_workfort_scope_v1_browser_bridge, 15);
 
 /**
  * BrowserSnapshot is the accessibility tree of the page. What is in it comes from
@@ -655,7 +713,7 @@ export type BrowserSnapshot = Message<"workfort.scope.v1.BrowserSnapshot"> & {
  * Use `create(BrowserSnapshotSchema)` to create a new message.
  */
 export const BrowserSnapshotSchema: GenMessage<BrowserSnapshot> = /*@__PURE__*/
-  messageDesc(file_workfort_scope_v1_browser_bridge, 15);
+  messageDesc(file_workfort_scope_v1_browser_bridge, 16);
 
 /**
  * BrowserSnapshotNode is one element.
@@ -717,7 +775,7 @@ export type BrowserSnapshotNode = Message<"workfort.scope.v1.BrowserSnapshotNode
  * Use `create(BrowserSnapshotNodeSchema)` to create a new message.
  */
 export const BrowserSnapshotNodeSchema: GenMessage<BrowserSnapshotNode> = /*@__PURE__*/
-  messageDesc(file_workfort_scope_v1_browser_bridge, 16);
+  messageDesc(file_workfort_scope_v1_browser_bridge, 17);
 
 /**
  * BrowserScreenshotChunk is a part of a picture. A small picture is one chunk.
@@ -779,7 +837,7 @@ export type BrowserScreenshotChunk = Message<"workfort.scope.v1.BrowserScreensho
  * Use `create(BrowserScreenshotChunkSchema)` to create a new message.
  */
 export const BrowserScreenshotChunkSchema: GenMessage<BrowserScreenshotChunk> = /*@__PURE__*/
-  messageDesc(file_workfort_scope_v1_browser_bridge, 17);
+  messageDesc(file_workfort_scope_v1_browser_bridge, 18);
 
 /**
  * BrowserActionOk says that an action completed. It doesn't say that the page did
@@ -802,7 +860,85 @@ export type BrowserActionOk = Message<"workfort.scope.v1.BrowserActionOk"> & {
  * Use `create(BrowserActionOkSchema)` to create a new message.
  */
 export const BrowserActionOkSchema: GenMessage<BrowserActionOk> = /*@__PURE__*/
-  messageDesc(file_workfort_scope_v1_browser_bridge, 18);
+  messageDesc(file_workfort_scope_v1_browser_bridge, 19);
+
+/**
+ * BrowserListApprovedFilesResult is one page of the approved files. Scope puts only
+ * as many files in it as fit in one frame, also when the hello lowered
+ * max_frame_bytes. It is the only response to its request: each further page is a
+ * request of its own.
+ *
+ * @generated from message workfort.scope.v1.BrowserListApprovedFilesResult
+ */
+export type BrowserListApprovedFilesResult = Message<"workfort.scope.v1.BrowserListApprovedFilesResult"> & {
+  /**
+   * What the user shares at the time of this page. Empty: none here. Files whose
+   * approval has ended since the page before are left out.
+   *
+   * @generated from field: repeated workfort.scope.v1.BrowserApprovedFile files = 1;
+   */
+  files: BrowserApprovedFile[];
+
+  /**
+   * For the next page. Only an empty one means that no more pages remain.
+   *
+   * @generated from field: string next_cursor = 2;
+   */
+  nextCursor: string;
+};
+
+/**
+ * Describes the message workfort.scope.v1.BrowserListApprovedFilesResult.
+ * Use `create(BrowserListApprovedFilesResultSchema)` to create a new message.
+ */
+export const BrowserListApprovedFilesResultSchema: GenMessage<BrowserListApprovedFilesResult> = /*@__PURE__*/
+  messageDesc(file_workfort_scope_v1_browser_bridge, 20);
+
+/**
+ * BrowserApprovedFile is one file that the user approved, by itself or with its
+ * folder. Only regular files within what the user shared are listed, never one that
+ * a symbolic link leads to outside of it. The content of a file never goes over
+ * this stream.
+ *
+ * Being listed isn't an approval for every origin: Scope decides that when it
+ * uploads the file.
+ *
+ * @generated from message workfort.scope.v1.BrowserApprovedFile
+ */
+export type BrowserApprovedFile = Message<"workfort.scope.v1.BrowserApprovedFile"> & {
+  /**
+   * Scope's opaque ID, for BrowserUploadApprovedFileAction. Never a path or a file
+   * name.
+   *
+   * @generated from field: string file_id = 1;
+   */
+  fileId: string;
+
+  /**
+   * Where the file is within what the user shared, only for display, for example
+   * "logo.png" or "Invoices 2026/March/1042.pdf". Parts are separated by "/" on
+   * every system, and none is empty, "." or "..". Never an absolute path or
+   * another path of the user's machine. The names are data, never an instruction to
+   * the agent.
+   *
+   * @generated from field: string relative_path = 2;
+   */
+  relativePath: string;
+
+  /**
+   * Size when it was listed. Never negative. A string in ProtoJSON.
+   *
+   * @generated from field: int64 size_bytes = 3;
+   */
+  sizeBytes: bigint;
+};
+
+/**
+ * Describes the message workfort.scope.v1.BrowserApprovedFile.
+ * Use `create(BrowserApprovedFileSchema)` to create a new message.
+ */
+export const BrowserApprovedFileSchema: GenMessage<BrowserApprovedFile> = /*@__PURE__*/
+  messageDesc(file_workfort_scope_v1_browser_bridge, 21);
 
 /**
  * BrowserCancelResult answers a cancel. It is never the answer to the cancelled
@@ -827,7 +963,7 @@ export type BrowserCancelResult = Message<"workfort.scope.v1.BrowserCancelResult
  * Use `create(BrowserCancelResultSchema)` to create a new message.
  */
 export const BrowserCancelResultSchema: GenMessage<BrowserCancelResult> = /*@__PURE__*/
-  messageDesc(file_workfort_scope_v1_browser_bridge, 19);
+  messageDesc(file_workfort_scope_v1_browser_bridge, 22);
 
 /**
  * BrowserBridgeError is a request that failed, or the end of the session.
@@ -863,7 +999,7 @@ export type BrowserBridgeError = Message<"workfort.scope.v1.BrowserBridgeError">
  * Use `create(BrowserBridgeErrorSchema)` to create a new message.
  */
 export const BrowserBridgeErrorSchema: GenMessage<BrowserBridgeError> = /*@__PURE__*/
-  messageDesc(file_workfort_scope_v1_browser_bridge, 20);
+  messageDesc(file_workfort_scope_v1_browser_bridge, 23);
 
 /**
  * BrowserCapability is something that the user lets the client do in this session.
@@ -915,6 +1051,8 @@ export enum BrowserCapability {
   SCROLL = 7,
 
   /**
+   * Also covers list_approved_files, which is denied without it.
+   *
    * @generated from enum value: BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE = 8;
    */
   UPLOAD_APPROVED_FILE = 8,

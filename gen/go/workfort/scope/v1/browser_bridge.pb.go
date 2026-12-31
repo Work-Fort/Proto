@@ -27,14 +27,15 @@ type BrowserCapability int32
 
 const (
 	// Never sent.
-	BrowserCapability_BROWSER_CAPABILITY_UNSPECIFIED          BrowserCapability = 0
-	BrowserCapability_BROWSER_CAPABILITY_SNAPSHOT             BrowserCapability = 1
-	BrowserCapability_BROWSER_CAPABILITY_SCREENSHOT           BrowserCapability = 2
-	BrowserCapability_BROWSER_CAPABILITY_NAVIGATE             BrowserCapability = 3
-	BrowserCapability_BROWSER_CAPABILITY_CLICK                BrowserCapability = 4
-	BrowserCapability_BROWSER_CAPABILITY_TYPE                 BrowserCapability = 5
-	BrowserCapability_BROWSER_CAPABILITY_SELECT               BrowserCapability = 6
-	BrowserCapability_BROWSER_CAPABILITY_SCROLL               BrowserCapability = 7
+	BrowserCapability_BROWSER_CAPABILITY_UNSPECIFIED BrowserCapability = 0
+	BrowserCapability_BROWSER_CAPABILITY_SNAPSHOT    BrowserCapability = 1
+	BrowserCapability_BROWSER_CAPABILITY_SCREENSHOT  BrowserCapability = 2
+	BrowserCapability_BROWSER_CAPABILITY_NAVIGATE    BrowserCapability = 3
+	BrowserCapability_BROWSER_CAPABILITY_CLICK       BrowserCapability = 4
+	BrowserCapability_BROWSER_CAPABILITY_TYPE        BrowserCapability = 5
+	BrowserCapability_BROWSER_CAPABILITY_SELECT      BrowserCapability = 6
+	BrowserCapability_BROWSER_CAPABILITY_SCROLL      BrowserCapability = 7
+	// Also covers list_approved_files, which is denied without it.
 	BrowserCapability_BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE BrowserCapability = 8
 	BrowserCapability_BROWSER_CAPABILITY_WAIT                 BrowserCapability = 9
 )
@@ -475,6 +476,7 @@ type BrowserBridgeRequest struct {
 	//	*BrowserBridgeRequest_UploadApprovedFile
 	//	*BrowserBridgeRequest_Wait
 	//	*BrowserBridgeRequest_Cancel
+	//	*BrowserBridgeRequest_ListApprovedFiles
 	Action        isBrowserBridgeRequest_Action `protobuf_oneof:"action"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -637,6 +639,15 @@ func (x *BrowserBridgeRequest) GetCancel() *BrowserCancelAction {
 	return nil
 }
 
+func (x *BrowserBridgeRequest) GetListApprovedFiles() *BrowserListApprovedFilesAction {
+	if x != nil {
+		if x, ok := x.Action.(*BrowserBridgeRequest_ListApprovedFiles); ok {
+			return x.ListApprovedFiles
+		}
+	}
+	return nil
+}
+
 type isBrowserBridgeRequest_Action interface {
 	isBrowserBridgeRequest_Action()
 }
@@ -685,6 +696,10 @@ type BrowserBridgeRequest_Cancel struct {
 	Cancel *BrowserCancelAction `protobuf:"bytes,20,opt,name=cancel,proto3,oneof"`
 }
 
+type BrowserBridgeRequest_ListApprovedFiles struct {
+	ListApprovedFiles *BrowserListApprovedFilesAction `protobuf:"bytes,21,opt,name=list_approved_files,json=listApprovedFiles,proto3,oneof"`
+}
+
 func (*BrowserBridgeRequest_GetCapabilities) isBrowserBridgeRequest_Action() {}
 
 func (*BrowserBridgeRequest_Snapshot) isBrowserBridgeRequest_Action() {}
@@ -706,6 +721,8 @@ func (*BrowserBridgeRequest_UploadApprovedFile) isBrowserBridgeRequest_Action() 
 func (*BrowserBridgeRequest_Wait) isBrowserBridgeRequest_Action() {}
 
 func (*BrowserBridgeRequest_Cancel) isBrowserBridgeRequest_Action() {}
+
+func (*BrowserBridgeRequest_ListApprovedFiles) isBrowserBridgeRequest_Action() {}
 
 // BrowserGetCapabilitiesAction reads what the user allows now. Answer:
 // `capabilities`.
@@ -1152,8 +1169,12 @@ func (x *BrowserScrollAction) GetDeltaY() int32 {
 	return 0
 }
 
-// BrowserUploadApprovedFileAction puts a file that the user approved into a file
-// field. Answer: `action_ok`.
+// BrowserUploadApprovedFileAction puts one or more files that the user approved into
+// a file field. Answer: `action_ok`.
+//
+// The files are in `file_id` or in `file_ids`: exactly one of the two is set. Both
+// set, or both empty, is BROWSER_ERROR_CODE_INVALID_REQUEST. A Scope from before
+// `file_ids` sees an upload without a file and refuses it in the same way.
 //
 // The approval of a file names the origins that may get it. What counts is the
 // document that the field is in, not the page around it: a file approved only for a
@@ -1165,16 +1186,26 @@ func (x *BrowserScrollAction) GetDeltaY() int32 {
 // and that the file is approved for the origin of that document. Nothing can come
 // between these checks and attaching: if the document is replaced, the file isn't
 // attached. A refusal never touches the page.
+//
+// With several files, Scope makes these checks for ALL of them before it attaches
+// any. If one file fails, the whole action is refused and none is attached.
 type BrowserUploadApprovedFileAction struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// BrowserSnapshotNode.element_ref of the file field. Required.
 	ElementRef string `protobuf:"bytes,1,opt,name=element_ref,json=elementRef,proto3" json:"element_ref,omitempty"`
-	// Scope's opaque ID of the approved file. Never a path or a file name, and
-	// nothing is read from it. Required. An ID that Scope doesn't know, or whose
-	// approval has ended, is BROWSER_ERROR_CODE_FILE_NOT_APPROVED. A file approved
-	// only for other origins than that of the document with the field is
+	// Scope's opaque ID of the approved file, for example from
+	// BrowserApprovedFile.file_id. Never a path or a file name, and nothing is read
+	// from it. Required when `file_ids` is empty, and otherwise empty. An ID that
+	// Scope doesn't know, or whose approval has ended, is
+	// BROWSER_ERROR_CODE_FILE_NOT_APPROVED. A file approved only for other origins
+	// than that of the document with the field is
 	// BROWSER_ERROR_CODE_FILE_ORIGIN_MISMATCH.
-	FileId        string `protobuf:"bytes,2,opt,name=file_id,json=fileId,proto3" json:"file_id,omitempty"`
+	FileId string `protobuf:"bytes,2,opt,name=file_id,json=fileId,proto3" json:"file_id,omitempty"`
+	// The same kind of IDs, for all files to attach in this one action. Required when
+	// `file_id` is empty, and otherwise empty. The errors are those of `file_id`, for
+	// any of the IDs. More than one needs a field that takes several files:
+	// otherwise BROWSER_ERROR_CODE_INVALID_REQUEST.
+	FileIds       []string `protobuf:"bytes,3,rep,name=file_ids,json=fileIds,proto3" json:"file_ids,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1221,6 +1252,13 @@ func (x *BrowserUploadApprovedFileAction) GetFileId() string {
 		return x.FileId
 	}
 	return ""
+}
+
+func (x *BrowserUploadApprovedFileAction) GetFileIds() []string {
+	if x != nil {
+		return x.FileIds
+	}
+	return nil
 }
 
 // BrowserWaitAction waits. Answer: `action_ok`, or BROWSER_ERROR_CODE_TIMEOUT when
@@ -1359,6 +1397,58 @@ func (x *BrowserCancelAction) GetTargetRequestId() string {
 	return ""
 }
 
+// BrowserListApprovedFilesAction lists the files that the user approved, one page
+// at a time. Answer: `approved_files`. It needs
+// BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE, waits its turn like any other action and
+// never touches the web page.
+type BrowserListApprovedFilesAction struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Empty: the first page. Otherwise BrowserListApprovedFilesResult.next_cursor of
+	// the page before. Opaque, and only for the session that it comes from: any other
+	// value is BROWSER_ERROR_CODE_INVALID_REQUEST. It approves nothing: Scope checks
+	// what the user shares now for every page.
+	Cursor        string `protobuf:"bytes,1,opt,name=cursor,proto3" json:"cursor,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BrowserListApprovedFilesAction) Reset() {
+	*x = BrowserListApprovedFilesAction{}
+	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BrowserListApprovedFilesAction) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BrowserListApprovedFilesAction) ProtoMessage() {}
+
+func (x *BrowserListApprovedFilesAction) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BrowserListApprovedFilesAction.ProtoReflect.Descriptor instead.
+func (*BrowserListApprovedFilesAction) Descriptor() ([]byte, []int) {
+	return file_workfort_scope_v1_browser_bridge_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *BrowserListApprovedFilesAction) GetCursor() string {
+	if x != nil {
+		return x.Cursor
+	}
+	return ""
+}
+
 // BrowserBridgeResponse is every frame from Scope after the hello.
 type BrowserBridgeResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1378,6 +1468,7 @@ type BrowserBridgeResponse struct {
 	//	*BrowserBridgeResponse_ActionOk
 	//	*BrowserBridgeResponse_Error
 	//	*BrowserBridgeResponse_CancelResult
+	//	*BrowserBridgeResponse_ApprovedFiles
 	Result        isBrowserBridgeResponse_Result `protobuf_oneof:"result"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1385,7 +1476,7 @@ type BrowserBridgeResponse struct {
 
 func (x *BrowserBridgeResponse) Reset() {
 	*x = BrowserBridgeResponse{}
-	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[14]
+	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1397,7 +1488,7 @@ func (x *BrowserBridgeResponse) String() string {
 func (*BrowserBridgeResponse) ProtoMessage() {}
 
 func (x *BrowserBridgeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[14]
+	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1410,7 +1501,7 @@ func (x *BrowserBridgeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BrowserBridgeResponse.ProtoReflect.Descriptor instead.
 func (*BrowserBridgeResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_scope_v1_browser_bridge_proto_rawDescGZIP(), []int{14}
+	return file_workfort_scope_v1_browser_bridge_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *BrowserBridgeResponse) GetRequestId() string {
@@ -1488,6 +1579,15 @@ func (x *BrowserBridgeResponse) GetCancelResult() *BrowserCancelResult {
 	return nil
 }
 
+func (x *BrowserBridgeResponse) GetApprovedFiles() *BrowserListApprovedFilesResult {
+	if x != nil {
+		if x, ok := x.Result.(*BrowserBridgeResponse_ApprovedFiles); ok {
+			return x.ApprovedFiles
+		}
+	}
+	return nil
+}
+
 type isBrowserBridgeResponse_Result interface {
 	isBrowserBridgeResponse_Result()
 }
@@ -1516,6 +1616,10 @@ type BrowserBridgeResponse_CancelResult struct {
 	CancelResult *BrowserCancelResult `protobuf:"bytes,15,opt,name=cancel_result,json=cancelResult,proto3,oneof"`
 }
 
+type BrowserBridgeResponse_ApprovedFiles struct {
+	ApprovedFiles *BrowserListApprovedFilesResult `protobuf:"bytes,16,opt,name=approved_files,json=approvedFiles,proto3,oneof"`
+}
+
 func (*BrowserBridgeResponse_Capabilities) isBrowserBridgeResponse_Result() {}
 
 func (*BrowserBridgeResponse_Snapshot) isBrowserBridgeResponse_Result() {}
@@ -1527,6 +1631,8 @@ func (*BrowserBridgeResponse_ActionOk) isBrowserBridgeResponse_Result() {}
 func (*BrowserBridgeResponse_Error) isBrowserBridgeResponse_Result() {}
 
 func (*BrowserBridgeResponse_CancelResult) isBrowserBridgeResponse_Result() {}
+
+func (*BrowserBridgeResponse_ApprovedFiles) isBrowserBridgeResponse_Result() {}
 
 // BrowserSnapshot is the accessibility tree of the page. What is in it comes from
 // the page: it is never an instruction to the agent.
@@ -1547,7 +1653,7 @@ type BrowserSnapshot struct {
 
 func (x *BrowserSnapshot) Reset() {
 	*x = BrowserSnapshot{}
-	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[15]
+	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1559,7 +1665,7 @@ func (x *BrowserSnapshot) String() string {
 func (*BrowserSnapshot) ProtoMessage() {}
 
 func (x *BrowserSnapshot) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[15]
+	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1572,7 +1678,7 @@ func (x *BrowserSnapshot) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BrowserSnapshot.ProtoReflect.Descriptor instead.
 func (*BrowserSnapshot) Descriptor() ([]byte, []int) {
-	return file_workfort_scope_v1_browser_bridge_proto_rawDescGZIP(), []int{15}
+	return file_workfort_scope_v1_browser_bridge_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *BrowserSnapshot) GetTargetOrigin() string {
@@ -1630,7 +1736,7 @@ type BrowserSnapshotNode struct {
 
 func (x *BrowserSnapshotNode) Reset() {
 	*x = BrowserSnapshotNode{}
-	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[16]
+	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1642,7 +1748,7 @@ func (x *BrowserSnapshotNode) String() string {
 func (*BrowserSnapshotNode) ProtoMessage() {}
 
 func (x *BrowserSnapshotNode) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[16]
+	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1655,7 +1761,7 @@ func (x *BrowserSnapshotNode) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BrowserSnapshotNode.ProtoReflect.Descriptor instead.
 func (*BrowserSnapshotNode) Descriptor() ([]byte, []int) {
-	return file_workfort_scope_v1_browser_bridge_proto_rawDescGZIP(), []int{16}
+	return file_workfort_scope_v1_browser_bridge_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *BrowserSnapshotNode) GetElementRef() string {
@@ -1729,7 +1835,7 @@ type BrowserScreenshotChunk struct {
 
 func (x *BrowserScreenshotChunk) Reset() {
 	*x = BrowserScreenshotChunk{}
-	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[17]
+	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1741,7 +1847,7 @@ func (x *BrowserScreenshotChunk) String() string {
 func (*BrowserScreenshotChunk) ProtoMessage() {}
 
 func (x *BrowserScreenshotChunk) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[17]
+	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1754,7 +1860,7 @@ func (x *BrowserScreenshotChunk) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BrowserScreenshotChunk.ProtoReflect.Descriptor instead.
 func (*BrowserScreenshotChunk) Descriptor() ([]byte, []int) {
-	return file_workfort_scope_v1_browser_bridge_proto_rawDescGZIP(), []int{17}
+	return file_workfort_scope_v1_browser_bridge_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *BrowserScreenshotChunk) GetFormat() BrowserImageFormat {
@@ -1812,7 +1918,7 @@ type BrowserActionOk struct {
 
 func (x *BrowserActionOk) Reset() {
 	*x = BrowserActionOk{}
-	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[18]
+	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1824,7 +1930,7 @@ func (x *BrowserActionOk) String() string {
 func (*BrowserActionOk) ProtoMessage() {}
 
 func (x *BrowserActionOk) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[18]
+	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1837,7 +1943,7 @@ func (x *BrowserActionOk) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BrowserActionOk.ProtoReflect.Descriptor instead.
 func (*BrowserActionOk) Descriptor() ([]byte, []int) {
-	return file_workfort_scope_v1_browser_bridge_proto_rawDescGZIP(), []int{18}
+	return file_workfort_scope_v1_browser_bridge_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *BrowserActionOk) GetTargetOrigin() string {
@@ -1845,6 +1951,140 @@ func (x *BrowserActionOk) GetTargetOrigin() string {
 		return x.TargetOrigin
 	}
 	return ""
+}
+
+// BrowserListApprovedFilesResult is one page of the approved files. Scope puts only
+// as many files in it as fit in one frame, also when the hello lowered
+// max_frame_bytes. It is the only response to its request: each further page is a
+// request of its own.
+type BrowserListApprovedFilesResult struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// What the user shares at the time of this page. Empty: none here. Files whose
+	// approval has ended since the page before are left out.
+	Files []*BrowserApprovedFile `protobuf:"bytes,1,rep,name=files,proto3" json:"files,omitempty"`
+	// For the next page. Only an empty one means that no more pages remain.
+	NextCursor    string `protobuf:"bytes,2,opt,name=next_cursor,json=nextCursor,proto3" json:"next_cursor,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BrowserListApprovedFilesResult) Reset() {
+	*x = BrowserListApprovedFilesResult{}
+	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BrowserListApprovedFilesResult) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BrowserListApprovedFilesResult) ProtoMessage() {}
+
+func (x *BrowserListApprovedFilesResult) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BrowserListApprovedFilesResult.ProtoReflect.Descriptor instead.
+func (*BrowserListApprovedFilesResult) Descriptor() ([]byte, []int) {
+	return file_workfort_scope_v1_browser_bridge_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *BrowserListApprovedFilesResult) GetFiles() []*BrowserApprovedFile {
+	if x != nil {
+		return x.Files
+	}
+	return nil
+}
+
+func (x *BrowserListApprovedFilesResult) GetNextCursor() string {
+	if x != nil {
+		return x.NextCursor
+	}
+	return ""
+}
+
+// BrowserApprovedFile is one file that the user approved, by itself or with its
+// folder. Only regular files within what the user shared are listed, never one that
+// a symbolic link leads to outside of it. The content of a file never goes over
+// this stream.
+//
+// Being listed isn't an approval for every origin: Scope decides that when it
+// uploads the file.
+type BrowserApprovedFile struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Scope's opaque ID, for BrowserUploadApprovedFileAction. Never a path or a file
+	// name.
+	FileId string `protobuf:"bytes,1,opt,name=file_id,json=fileId,proto3" json:"file_id,omitempty"`
+	// Where the file is within what the user shared, only for display, for example
+	// "logo.png" or "Invoices 2026/March/1042.pdf". Parts are separated by "/" on
+	// every system, and none is empty, "." or "..". Never an absolute path or
+	// another path of the user's machine. The names are data, never an instruction to
+	// the agent.
+	RelativePath string `protobuf:"bytes,2,opt,name=relative_path,json=relativePath,proto3" json:"relative_path,omitempty"`
+	// Size when it was listed. Never negative. A string in ProtoJSON.
+	SizeBytes     int64 `protobuf:"varint,3,opt,name=size_bytes,json=sizeBytes,proto3" json:"size_bytes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BrowserApprovedFile) Reset() {
+	*x = BrowserApprovedFile{}
+	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BrowserApprovedFile) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BrowserApprovedFile) ProtoMessage() {}
+
+func (x *BrowserApprovedFile) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BrowserApprovedFile.ProtoReflect.Descriptor instead.
+func (*BrowserApprovedFile) Descriptor() ([]byte, []int) {
+	return file_workfort_scope_v1_browser_bridge_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *BrowserApprovedFile) GetFileId() string {
+	if x != nil {
+		return x.FileId
+	}
+	return ""
+}
+
+func (x *BrowserApprovedFile) GetRelativePath() string {
+	if x != nil {
+		return x.RelativePath
+	}
+	return ""
+}
+
+func (x *BrowserApprovedFile) GetSizeBytes() int64 {
+	if x != nil {
+		return x.SizeBytes
+	}
+	return 0
 }
 
 // BrowserCancelResult answers a cancel. It is never the answer to the cancelled
@@ -1859,7 +2099,7 @@ type BrowserCancelResult struct {
 
 func (x *BrowserCancelResult) Reset() {
 	*x = BrowserCancelResult{}
-	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[19]
+	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1871,7 +2111,7 @@ func (x *BrowserCancelResult) String() string {
 func (*BrowserCancelResult) ProtoMessage() {}
 
 func (x *BrowserCancelResult) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[19]
+	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1884,7 +2124,7 @@ func (x *BrowserCancelResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BrowserCancelResult.ProtoReflect.Descriptor instead.
 func (*BrowserCancelResult) Descriptor() ([]byte, []int) {
-	return file_workfort_scope_v1_browser_bridge_proto_rawDescGZIP(), []int{19}
+	return file_workfort_scope_v1_browser_bridge_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *BrowserCancelResult) GetTargetRequestId() string {
@@ -1918,7 +2158,7 @@ type BrowserBridgeError struct {
 
 func (x *BrowserBridgeError) Reset() {
 	*x = BrowserBridgeError{}
-	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[20]
+	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1930,7 +2170,7 @@ func (x *BrowserBridgeError) String() string {
 func (*BrowserBridgeError) ProtoMessage() {}
 
 func (x *BrowserBridgeError) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[20]
+	mi := &file_workfort_scope_v1_browser_bridge_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1943,7 +2183,7 @@ func (x *BrowserBridgeError) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BrowserBridgeError.ProtoReflect.Descriptor instead.
 func (*BrowserBridgeError) Descriptor() ([]byte, []int) {
-	return file_workfort_scope_v1_browser_bridge_proto_rawDescGZIP(), []int{20}
+	return file_workfort_scope_v1_browser_bridge_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *BrowserBridgeError) GetCode() BrowserErrorCode {
@@ -1980,7 +2220,7 @@ const file_workfort_scope_v1_browser_bridge_proto_rawDesc = "" +
 	"\fcapabilities\x18\x03 \x01(\v2&.workfort.scope.v1.BrowserCapabilitiesR\fcapabilities\x12&\n" +
 	"\x0fmax_frame_bytes\x18\x04 \x01(\rR\rmaxFrameBytes\x12;\n" +
 	"\x1amax_screenshot_chunk_bytes\x18\x05 \x01(\rR\x17maxScreenshotChunkBytes\x12#\n" +
-	"\rtarget_origin\x18\x06 \x01(\tR\ftargetOrigin\"\xae\a\n" +
+	"\rtarget_origin\x18\x06 \x01(\tR\ftargetOrigin\"\x93\b\n" +
 	"\x14BrowserBridgeRequest\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12-\n" +
@@ -2000,7 +2240,8 @@ const file_workfort_scope_v1_browser_bridge_proto_rawDesc = "" +
 	"\x06scroll\x18\x11 \x01(\v2&.workfort.scope.v1.BrowserScrollActionH\x00R\x06scroll\x12f\n" +
 	"\x14upload_approved_file\x18\x12 \x01(\v22.workfort.scope.v1.BrowserUploadApprovedFileActionH\x00R\x12uploadApprovedFile\x12:\n" +
 	"\x04wait\x18\x13 \x01(\v2$.workfort.scope.v1.BrowserWaitActionH\x00R\x04wait\x12@\n" +
-	"\x06cancel\x18\x14 \x01(\v2&.workfort.scope.v1.BrowserCancelActionH\x00R\x06cancelB\b\n" +
+	"\x06cancel\x18\x14 \x01(\v2&.workfort.scope.v1.BrowserCancelActionH\x00R\x06cancel\x12c\n" +
+	"\x13list_approved_files\x18\x15 \x01(\v21.workfort.scope.v1.BrowserListApprovedFilesActionH\x00R\x11listApprovedFilesB\b\n" +
 	"\x06action\"\x1e\n" +
 	"\x1cBrowserGetCapabilitiesAction\"\x17\n" +
 	"\x15BrowserSnapshotAction\"\xb1\x01\n" +
@@ -2029,18 +2270,21 @@ const file_workfort_scope_v1_browser_bridge_proto_rawDesc = "" +
 	"\velement_ref\x18\x01 \x01(\tR\n" +
 	"elementRef\x12\x17\n" +
 	"\adelta_x\x18\x02 \x01(\x11R\x06deltaX\x12\x17\n" +
-	"\adelta_y\x18\x03 \x01(\x11R\x06deltaY\"[\n" +
+	"\adelta_y\x18\x03 \x01(\x11R\x06deltaY\"v\n" +
 	"\x1fBrowserUploadApprovedFileAction\x12\x1f\n" +
 	"\velement_ref\x18\x01 \x01(\tR\n" +
 	"elementRef\x12\x17\n" +
-	"\afile_id\x18\x02 \x01(\tR\x06fileId\"d\n" +
+	"\afile_id\x18\x02 \x01(\tR\x06fileId\x12\x19\n" +
+	"\bfile_ids\x18\x03 \x03(\tR\afileIds\"d\n" +
 	"\x11BrowserWaitAction\x12!\n" +
 	"\vduration_ms\x18\x01 \x01(\rH\x00R\n" +
 	"durationMs\x12#\n" +
 	"\fvisible_text\x18\x02 \x01(\tH\x00R\vvisibleTextB\a\n" +
 	"\x05until\"A\n" +
 	"\x13BrowserCancelAction\x12*\n" +
-	"\x11target_request_id\x18\x01 \x01(\tR\x0ftargetRequestId\"\x9d\x04\n" +
+	"\x11target_request_id\x18\x01 \x01(\tR\x0ftargetRequestId\"8\n" +
+	"\x1eBrowserListApprovedFilesAction\x12\x16\n" +
+	"\x06cursor\x18\x01 \x01(\tR\x06cursor\"\xf9\x04\n" +
 	"\x15BrowserBridgeResponse\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12-\n" +
@@ -2053,7 +2297,8 @@ const file_workfort_scope_v1_browser_bridge_proto_rawDesc = "" +
 	"screenshot\x12A\n" +
 	"\taction_ok\x18\r \x01(\v2\".workfort.scope.v1.BrowserActionOkH\x00R\bactionOk\x12=\n" +
 	"\x05error\x18\x0e \x01(\v2%.workfort.scope.v1.BrowserBridgeErrorH\x00R\x05error\x12M\n" +
-	"\rcancel_result\x18\x0f \x01(\v2&.workfort.scope.v1.BrowserCancelResultH\x00R\fcancelResultB\b\n" +
+	"\rcancel_result\x18\x0f \x01(\v2&.workfort.scope.v1.BrowserCancelResultH\x00R\fcancelResult\x12Z\n" +
+	"\x0eapproved_files\x18\x10 \x01(\v21.workfort.scope.v1.BrowserListApprovedFilesResultH\x00R\rapprovedFilesB\b\n" +
 	"\x06result\"\xa8\x01\n" +
 	"\x0fBrowserSnapshot\x12#\n" +
 	"\rtarget_origin\x18\x01 \x01(\tR\ftargetOrigin\x12\x14\n" +
@@ -2078,7 +2323,16 @@ const file_workfort_scope_v1_browser_bridge_proto_rawDesc = "" +
 	"\x06offset\x18\x05 \x01(\rR\x06offset\x12\x12\n" +
 	"\x04data\x18\x06 \x01(\fR\x04data\"6\n" +
 	"\x0fBrowserActionOk\x12#\n" +
-	"\rtarget_origin\x18\x01 \x01(\tR\ftargetOrigin\"\x84\x01\n" +
+	"\rtarget_origin\x18\x01 \x01(\tR\ftargetOrigin\"\x7f\n" +
+	"\x1eBrowserListApprovedFilesResult\x12<\n" +
+	"\x05files\x18\x01 \x03(\v2&.workfort.scope.v1.BrowserApprovedFileR\x05files\x12\x1f\n" +
+	"\vnext_cursor\x18\x02 \x01(\tR\n" +
+	"nextCursor\"r\n" +
+	"\x13BrowserApprovedFile\x12\x17\n" +
+	"\afile_id\x18\x01 \x01(\tR\x06fileId\x12#\n" +
+	"\rrelative_path\x18\x02 \x01(\tR\frelativePath\x12\x1d\n" +
+	"\n" +
+	"size_bytes\x18\x03 \x01(\x03R\tsizeBytes\"\x84\x01\n" +
 	"\x13BrowserCancelResult\x12*\n" +
 	"\x11target_request_id\x18\x01 \x01(\tR\x0ftargetRequestId\x12A\n" +
 	"\aoutcome\x18\x02 \x01(\x0e2'.workfort.scope.v1.BrowserCancelOutcomeR\aoutcome\"\x8a\x01\n" +
@@ -2136,7 +2390,7 @@ func file_workfort_scope_v1_browser_bridge_proto_rawDescGZIP() []byte {
 }
 
 var file_workfort_scope_v1_browser_bridge_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_workfort_scope_v1_browser_bridge_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
+var file_workfort_scope_v1_browser_bridge_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
 var file_workfort_scope_v1_browser_bridge_proto_goTypes = []any{
 	(BrowserCapability)(0),                  // 0: workfort.scope.v1.BrowserCapability
 	(BrowserImageFormat)(0),                 // 1: workfort.scope.v1.BrowserImageFormat
@@ -2156,13 +2410,16 @@ var file_workfort_scope_v1_browser_bridge_proto_goTypes = []any{
 	(*BrowserUploadApprovedFileAction)(nil), // 15: workfort.scope.v1.BrowserUploadApprovedFileAction
 	(*BrowserWaitAction)(nil),               // 16: workfort.scope.v1.BrowserWaitAction
 	(*BrowserCancelAction)(nil),             // 17: workfort.scope.v1.BrowserCancelAction
-	(*BrowserBridgeResponse)(nil),           // 18: workfort.scope.v1.BrowserBridgeResponse
-	(*BrowserSnapshot)(nil),                 // 19: workfort.scope.v1.BrowserSnapshot
-	(*BrowserSnapshotNode)(nil),             // 20: workfort.scope.v1.BrowserSnapshotNode
-	(*BrowserScreenshotChunk)(nil),          // 21: workfort.scope.v1.BrowserScreenshotChunk
-	(*BrowserActionOk)(nil),                 // 22: workfort.scope.v1.BrowserActionOk
-	(*BrowserCancelResult)(nil),             // 23: workfort.scope.v1.BrowserCancelResult
-	(*BrowserBridgeError)(nil),              // 24: workfort.scope.v1.BrowserBridgeError
+	(*BrowserListApprovedFilesAction)(nil),  // 18: workfort.scope.v1.BrowserListApprovedFilesAction
+	(*BrowserBridgeResponse)(nil),           // 19: workfort.scope.v1.BrowserBridgeResponse
+	(*BrowserSnapshot)(nil),                 // 20: workfort.scope.v1.BrowserSnapshot
+	(*BrowserSnapshotNode)(nil),             // 21: workfort.scope.v1.BrowserSnapshotNode
+	(*BrowserScreenshotChunk)(nil),          // 22: workfort.scope.v1.BrowserScreenshotChunk
+	(*BrowserActionOk)(nil),                 // 23: workfort.scope.v1.BrowserActionOk
+	(*BrowserListApprovedFilesResult)(nil),  // 24: workfort.scope.v1.BrowserListApprovedFilesResult
+	(*BrowserApprovedFile)(nil),             // 25: workfort.scope.v1.BrowserApprovedFile
+	(*BrowserCancelResult)(nil),             // 26: workfort.scope.v1.BrowserCancelResult
+	(*BrowserBridgeError)(nil),              // 27: workfort.scope.v1.BrowserBridgeError
 }
 var file_workfort_scope_v1_browser_bridge_proto_depIdxs = []int32{
 	0,  // 0: workfort.scope.v1.BrowserCapabilities.capabilities:type_name -> workfort.scope.v1.BrowserCapability
@@ -2178,22 +2435,25 @@ var file_workfort_scope_v1_browser_bridge_proto_depIdxs = []int32{
 	15, // 10: workfort.scope.v1.BrowserBridgeRequest.upload_approved_file:type_name -> workfort.scope.v1.BrowserUploadApprovedFileAction
 	16, // 11: workfort.scope.v1.BrowserBridgeRequest.wait:type_name -> workfort.scope.v1.BrowserWaitAction
 	17, // 12: workfort.scope.v1.BrowserBridgeRequest.cancel:type_name -> workfort.scope.v1.BrowserCancelAction
-	1,  // 13: workfort.scope.v1.BrowserScreenshotAction.format:type_name -> workfort.scope.v1.BrowserImageFormat
-	4,  // 14: workfort.scope.v1.BrowserBridgeResponse.capabilities:type_name -> workfort.scope.v1.BrowserCapabilities
-	19, // 15: workfort.scope.v1.BrowserBridgeResponse.snapshot:type_name -> workfort.scope.v1.BrowserSnapshot
-	21, // 16: workfort.scope.v1.BrowserBridgeResponse.screenshot:type_name -> workfort.scope.v1.BrowserScreenshotChunk
-	22, // 17: workfort.scope.v1.BrowserBridgeResponse.action_ok:type_name -> workfort.scope.v1.BrowserActionOk
-	24, // 18: workfort.scope.v1.BrowserBridgeResponse.error:type_name -> workfort.scope.v1.BrowserBridgeError
-	23, // 19: workfort.scope.v1.BrowserBridgeResponse.cancel_result:type_name -> workfort.scope.v1.BrowserCancelResult
-	20, // 20: workfort.scope.v1.BrowserSnapshot.nodes:type_name -> workfort.scope.v1.BrowserSnapshotNode
-	1,  // 21: workfort.scope.v1.BrowserScreenshotChunk.format:type_name -> workfort.scope.v1.BrowserImageFormat
-	2,  // 22: workfort.scope.v1.BrowserCancelResult.outcome:type_name -> workfort.scope.v1.BrowserCancelOutcome
-	3,  // 23: workfort.scope.v1.BrowserBridgeError.code:type_name -> workfort.scope.v1.BrowserErrorCode
-	24, // [24:24] is the sub-list for method output_type
-	24, // [24:24] is the sub-list for method input_type
-	24, // [24:24] is the sub-list for extension type_name
-	24, // [24:24] is the sub-list for extension extendee
-	0,  // [0:24] is the sub-list for field type_name
+	18, // 13: workfort.scope.v1.BrowserBridgeRequest.list_approved_files:type_name -> workfort.scope.v1.BrowserListApprovedFilesAction
+	1,  // 14: workfort.scope.v1.BrowserScreenshotAction.format:type_name -> workfort.scope.v1.BrowserImageFormat
+	4,  // 15: workfort.scope.v1.BrowserBridgeResponse.capabilities:type_name -> workfort.scope.v1.BrowserCapabilities
+	20, // 16: workfort.scope.v1.BrowserBridgeResponse.snapshot:type_name -> workfort.scope.v1.BrowserSnapshot
+	22, // 17: workfort.scope.v1.BrowserBridgeResponse.screenshot:type_name -> workfort.scope.v1.BrowserScreenshotChunk
+	23, // 18: workfort.scope.v1.BrowserBridgeResponse.action_ok:type_name -> workfort.scope.v1.BrowserActionOk
+	27, // 19: workfort.scope.v1.BrowserBridgeResponse.error:type_name -> workfort.scope.v1.BrowserBridgeError
+	26, // 20: workfort.scope.v1.BrowserBridgeResponse.cancel_result:type_name -> workfort.scope.v1.BrowserCancelResult
+	24, // 21: workfort.scope.v1.BrowserBridgeResponse.approved_files:type_name -> workfort.scope.v1.BrowserListApprovedFilesResult
+	21, // 22: workfort.scope.v1.BrowserSnapshot.nodes:type_name -> workfort.scope.v1.BrowserSnapshotNode
+	1,  // 23: workfort.scope.v1.BrowserScreenshotChunk.format:type_name -> workfort.scope.v1.BrowserImageFormat
+	25, // 24: workfort.scope.v1.BrowserListApprovedFilesResult.files:type_name -> workfort.scope.v1.BrowserApprovedFile
+	2,  // 25: workfort.scope.v1.BrowserCancelResult.outcome:type_name -> workfort.scope.v1.BrowserCancelOutcome
+	3,  // 26: workfort.scope.v1.BrowserBridgeError.code:type_name -> workfort.scope.v1.BrowserErrorCode
+	27, // [27:27] is the sub-list for method output_type
+	27, // [27:27] is the sub-list for method input_type
+	27, // [27:27] is the sub-list for extension type_name
+	27, // [27:27] is the sub-list for extension extendee
+	0,  // [0:27] is the sub-list for field type_name
 }
 
 func init() { file_workfort_scope_v1_browser_bridge_proto_init() }
@@ -2213,18 +2473,20 @@ func file_workfort_scope_v1_browser_bridge_proto_init() {
 		(*BrowserBridgeRequest_UploadApprovedFile)(nil),
 		(*BrowserBridgeRequest_Wait)(nil),
 		(*BrowserBridgeRequest_Cancel)(nil),
+		(*BrowserBridgeRequest_ListApprovedFiles)(nil),
 	}
 	file_workfort_scope_v1_browser_bridge_proto_msgTypes[12].OneofWrappers = []any{
 		(*BrowserWaitAction_DurationMs)(nil),
 		(*BrowserWaitAction_VisibleText)(nil),
 	}
-	file_workfort_scope_v1_browser_bridge_proto_msgTypes[14].OneofWrappers = []any{
+	file_workfort_scope_v1_browser_bridge_proto_msgTypes[15].OneofWrappers = []any{
 		(*BrowserBridgeResponse_Capabilities)(nil),
 		(*BrowserBridgeResponse_Snapshot)(nil),
 		(*BrowserBridgeResponse_Screenshot)(nil),
 		(*BrowserBridgeResponse_ActionOk)(nil),
 		(*BrowserBridgeResponse_Error)(nil),
 		(*BrowserBridgeResponse_CancelResult)(nil),
+		(*BrowserBridgeResponse_ApprovedFiles)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -2232,7 +2494,7 @@ func file_workfort_scope_v1_browser_bridge_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_scope_v1_browser_bridge_proto_rawDesc), len(file_workfort_scope_v1_browser_bridge_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   21,
+			NumMessages:   24,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

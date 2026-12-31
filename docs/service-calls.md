@@ -1229,8 +1229,8 @@ A user lends one browser tab to an agent. The rules are in
 - **One stream, one session.** The hello has the `session_generation`. Any other one is
   refused, and nothing is replayed after a reconnect.
 - **The user picks the tab,** in Scope. No message names a tab, a debugger command or a
-  path. When the tab closes, the session ends, the grant stays, and Scope takes no other
-  tab instead.
+  path of the user's machine. When the tab closes, the session ends, the grant stays, and
+  Scope takes no other tab instead.
 - **One terminal response per request.** A cancel has its own answer, which says whether
   the request was still waiting, was interrupted or had already completed.
 - **Effects not known.** After an interrupted action or a lost answer, nobody sends the
@@ -1241,6 +1241,12 @@ A user lends one browser tab to an agent. The rules are in
 - **Iframes have their own origin.** The user's approval of a page doesn't cover them. A
   file goes only into a document whose own origin the file is approved for, checked right
   before attaching. Screenshots leave out iframes that aren't approved, or are refused.
+- **Approved files.** With the capability for uploads, `list_approved_files` gives the
+  files that the user shares now, in pages that fit in one frame: opaque ID, size, and a
+  relative path only for display. A cursor is good only in its session. The content of a
+  file never goes over the stream.
+- **All files or none.** An upload names its files by `file_id` or by `file_ids`, never
+  both. Scope checks the approval and origin of all of them before it attaches any.
 - **Orders.** Placing orders unattended is a separate authorization. Guidance to stop at
   the cart doesn't block a payment.
 

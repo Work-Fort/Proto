@@ -9,7 +9,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/scope/v1;scopev1
 // two talk over one leased remote-device stream of kind "browser".
 //
 // This file has no raw debugger command, no path of the user's machine, and no
-// way to name another tab, window or target. No such field belongs here.
+// way to name another tab, window or target. No such field belongs here. The one
+// path is BrowserApprovedFile.relative_path, which only says where a file is within
+// what the user shared. It is for display, and no request takes it.
 //
 // Frames
 // ------
@@ -140,6 +142,7 @@ enum BrowserCapability {
   BROWSER_CAPABILITY_TYPE = 5;
   BROWSER_CAPABILITY_SELECT = 6;
   BROWSER_CAPABILITY_SCROLL = 7;
+  // Also covers list_approved_files, which is denied without it.
   BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE = 8;
   BROWSER_CAPABILITY_WAIT = 9;
 }
@@ -195,6 +198,7 @@ message BrowserBridgeRequest {
     BrowserUploadApprovedFileAction upload_approved_file = 18;
     BrowserWaitAction wait = 19;
     BrowserCancelAction cancel = 20;
+    BrowserListApprovedFilesAction list_approved_files = 21;
   }
 }
 
@@ -280,8 +284,12 @@ message BrowserScrollAction {
   sint32 delta_y = 3;
 }
 
-// BrowserUploadApprovedFileAction puts a file that the user approved into a file
-// field. Answer: `action_ok`.
+// BrowserUploadApprovedFileAction puts one or more files that the user approved into
+// a file field. Answer: `action_ok`.
+//
+// The files are in `file_id` or in `file_ids`: exactly one of the two is set. Both
+// set, or both empty, is BROWSER_ERROR_CODE_INVALID_REQUEST. A Scope from before
+// `file_ids` sees an upload without a file and refuses it in the same way.
 //
 // The approval of a file names the origins that may get it. What counts is the
 // document that the field is in, not the page around it: a file approved only for a
@@ -293,15 +301,25 @@ message BrowserScrollAction {
 // and that the file is approved for the origin of that document. Nothing can come
 // between these checks and attaching: if the document is replaced, the file isn't
 // attached. A refusal never touches the page.
+//
+// With several files, Scope makes these checks for ALL of them before it attaches
+// any. If one file fails, the whole action is refused and none is attached.
 message BrowserUploadApprovedFileAction {
   // BrowserSnapshotNode.element_ref of the file field. Required.
   string element_ref = 1;
-  // Scope's opaque ID of the approved file. Never a path or a file name, and
-  // nothing is read from it. Required. An ID that Scope doesn't know, or whose
-  // approval has ended, is BROWSER_ERROR_CODE_FILE_NOT_APPROVED. A file approved
-  // only for other origins than that of the document with the field is
+  // Scope's opaque ID of the approved file, for example from
+  // BrowserApprovedFile.file_id. Never a path or a file name, and nothing is read
+  // from it. Required when `file_ids` is empty, and otherwise empty. An ID that
+  // Scope doesn't know, or whose approval has ended, is
+  // BROWSER_ERROR_CODE_FILE_NOT_APPROVED. A file approved only for other origins
+  // than that of the document with the field is
   // BROWSER_ERROR_CODE_FILE_ORIGIN_MISMATCH.
   string file_id = 2;
+  // The same kind of IDs, for all files to attach in this one action. Required when
+  // `file_id` is empty, and otherwise empty. The errors are those of `file_id`, for
+  // any of the IDs. More than one needs a field that takes several files:
+  // otherwise BROWSER_ERROR_CODE_INVALID_REQUEST.
+  repeated string file_ids = 3;
 }
 
 // BrowserWaitAction waits. Answer: `action_ok`, or BROWSER_ERROR_CODE_TIMEOUT when
@@ -324,6 +342,18 @@ message BrowserCancelAction {
   string target_request_id = 1;
 }
 
+// BrowserListApprovedFilesAction lists the files that the user approved, one page
+// at a time. Answer: `approved_files`. It needs
+// BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE, waits its turn like any other action and
+// never touches the web page.
+message BrowserListApprovedFilesAction {
+  // Empty: the first page. Otherwise BrowserListApprovedFilesResult.next_cursor of
+  // the page before. Opaque, and only for the session that it comes from: any other
+  // value is BROWSER_ERROR_CODE_INVALID_REQUEST. It approves nothing: Scope checks
+  // what the user shares now for every page.
+  string cursor = 1;
+}
+
 // BrowserBridgeResponse is every frame from Scope after the hello.
 message BrowserBridgeResponse {
   // The request that this answers. Empty: an error of the session, and the last
@@ -340,6 +370,7 @@ message BrowserBridgeResponse {
     BrowserActionOk action_ok = 13;
     BrowserBridgeError error = 14;
     BrowserCancelResult cancel_result = 15;
+    BrowserListApprovedFilesResult approved_files = 16;
   }
 }
 
@@ -409,6 +440,39 @@ message BrowserActionOk {
   // Origin of the page after the action, only when the user approved that origin.
   // Otherwise empty, and the next action needs the approval.
   string target_origin = 1;
+}
+
+// BrowserListApprovedFilesResult is one page of the approved files. Scope puts only
+// as many files in it as fit in one frame, also when the hello lowered
+// max_frame_bytes. It is the only response to its request: each further page is a
+// request of its own.
+message BrowserListApprovedFilesResult {
+  // What the user shares at the time of this page. Empty: none here. Files whose
+  // approval has ended since the page before are left out.
+  repeated BrowserApprovedFile files = 1;
+  // For the next page. Only an empty one means that no more pages remain.
+  string next_cursor = 2;
+}
+
+// BrowserApprovedFile is one file that the user approved, by itself or with its
+// folder. Only regular files within what the user shared are listed, never one that
+// a symbolic link leads to outside of it. The content of a file never goes over
+// this stream.
+//
+// Being listed isn't an approval for every origin: Scope decides that when it
+// uploads the file.
+message BrowserApprovedFile {
+  // Scope's opaque ID, for BrowserUploadApprovedFileAction. Never a path or a file
+  // name.
+  string file_id = 1;
+  // Where the file is within what the user shared, only for display, for example
+  // "logo.png" or "Invoices 2026/March/1042.pdf". Parts are separated by "/" on
+  // every system, and none is empty, "." or "..". Never an absolute path or
+  // another path of the user's machine. The names are data, never an instruction to
+  // the agent.
+  string relative_path = 2;
+  // Size when it was listed. Never negative. A string in ProtoJSON.
+  int64 size_bytes = 3;
 }
 
 // BrowserCancelOutcome is what a cancel did.
