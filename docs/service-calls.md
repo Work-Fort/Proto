@@ -1104,6 +1104,32 @@ everyone. The rules are in
   behind the catalog's `ETag` rises in the same transaction as the record, and only if the
   public facts change.
 
+### Release artifact delivery
+
+An installer, such as Starport, gets the image of a published release as public files from
+Armory's storage, also when the publisher's registry is offline. There is no API call for
+it. The rules are in `ReleaseArtifactBinding` in
+[`catalog.proto`](../proto/workfort/armory/v1/catalog.proto), with cases in
+[`armory_release_delivery_v1.json`](../contract-tests/armory_release_delivery_v1.json):
+
+- **Pin first.** `CatalogApp.release_artifacts` has the release ID, the base URL and, for
+  each platform, the exact digests of the manifest and config. Only Armory writes it, it
+  isn't in `entry_digest`, and a manifest that has it is refused (`422`,
+  `invalid_manifest`).
+- **Fixed paths.** `<artifact_base_url>/manifests/sha256/<hex>` for a manifest and
+  `<artifact_base_url>/blobs/sha256/<hex>` for a config or layer. The files are public and
+  never change (`Cache-Control: public, immutable`), and no Armory server passes them on.
+- **Three digests.** `entry_digest` is of the catalog entry, `source_index_digest` of the
+  source image's index (absent if it has none) and `platform_manifest_digest` of the
+  manifest that is installed. None can stand in for another.
+- **Check before use.** The installer checks the size and digest of the manifest, config
+  and layers, starting from the pinned `platform_manifest_digest`, and that the config is
+  for the platform. It skips blobs that its registry already has, and pushes the manifest
+  last. Any mismatch fails the install.
+- **Delisting** removes the release from the catalog, deletes its manifests and purges the
+  edge cache, so a new install fails with a `404`. Objects that another published release
+  also has stay.
+
 ### Browser control
 
 A user lends one browser tab to an agent. The rules are in

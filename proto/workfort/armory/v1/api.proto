@@ -142,9 +142,9 @@ message HealthResponse {
 // stays live until the submission is approved.
 message CreateSubmissionRequest {
   // The app as it should appear in catalog.json. Leave icon_url unset: Armory
-  // sets it from icon_sha256. Leave verification and entry_digest unset too:
-  // Armory refuses a manifest that has one of them, whatever its value (422
-  // "invalid_manifest").
+  // sets it from icon_sha256. Leave verification, entry_digest and
+  // release_artifacts unset too: Armory refuses a manifest that has one of them,
+  // whatever its value (422 "invalid_manifest").
   CatalogApp app = 1;
   // SHA-256 of an icon uploaded to Armory, as 64 lowercase hex characters.
   // Absent means the generic icon.
@@ -222,7 +222,7 @@ message Submission {
   // The latest revision, from 1. An approval or rejection must name it.
   uint32 revision = 3;
   // The app in that revision. icon_url is set if the revision has an icon.
-  // verification and entry_digest are always absent.
+  // verification, entry_digest and release_artifacts are always absent.
   CatalogApp app = 4;
   // The publisher's note on that revision.
   optional string note = 5;
@@ -386,8 +386,8 @@ message AdminSubmissionReview {
   // With the app and icon of the latest revision.
   Submission submission = 1;
   // The app as published now, to compare with submission.app. Absent if it is
-  // not published: a new app, or a delisted one. Without verification and
-  // entry_digest.
+  // not published: a new app, or a delisted one. Without verification,
+  // entry_digest and release_artifacts.
   CatalogApp published_app = 2 [json_name = "published_app"];
   // About the latest revision.
   repeated ReviewWarning warnings = 3;

@@ -1,0 +1,972 @@
+{
+  "version": 1,
+  "description": "Contract vectors for the delivery of release artifacts. See ReleaseArtifactBinding and CatalogApp.release_artifacts in proto/workfort/armory/v1/catalog.proto. `releases` is what Armory has and `layers` the layers of all of them: `source_index`, `manifest`, `config` and the layers are the exact bytes as UTF-8, so their digests and sizes can be computed. A release without `source_index` has a source image without an index, so its binding has no source_index_digest: never an empty one, and never the digest of no bytes. `catalog` is the public catalog with a binding for each release, and `inputs` are apps in a CreateSubmissionRequest with the answer: the key counts, not its value. `urls` are the public URLs of all objects of a platform: the manifest, the config, then each layer once. `base_urls` says which values of artifact_base_url are valid. `installs` are attempts of an installer: it pinned the release's binding in the catalog, or `binding` if there is one, `cached` are the blobs that its registry already has, and `changed` is what the storage answers at a URL in place of the object. `fetched` is every GET in order, and `result` is \"installed\" or why it failed; those names are only for these cases. In `delistings`, `published` has the release IDs with the entry of `releases` whose image each has; delisting `delisted` deletes exactly `deleted_manifests`, and `kept_blobs` must stay. Layers and digests are examples.",
+  "layers": [
+    "example layer 1\n",
+    "example layer 2\n",
+    "example layer 3\n",
+    "example layer 4\n",
+    "example layer 5\n",
+    "example layer 6\n",
+    "example layer 7\n"
+  ],
+  "releases": [
+    {
+      "release_id": "rel_example_1",
+      "app_id": "example-app",
+      "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+      "source_index": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.index.v1+json\",\"manifests\":[{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:dde8d86bb1fb53f750a66d63b9ca42a65877ed5a4d642153354d4167ec8ba3da\",\"size\":1100,\"platform\":{\"os\":\"linux\",\"architecture\":\"amd64\"}},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:41f3c0e7855cb7369e0b81f2151e56a43790b532fbe479cb21d087e457e74017\",\"size\":553,\"platform\":{\"os\":\"linux\",\"architecture\":\"arm64\"}}]}",
+      "platforms": [
+        {
+          "platform": "linux/amd64",
+          "manifest": "{\n   \"schemaVersion\": 2,\n   \"mediaType\": \"application/vnd.oci.image.manifest.v1+json\",\n   \"config\": {\n      \"mediaType\": \"application/vnd.oci.image.config.v1+json\",\n      \"digest\": \"sha256:bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575\",\n      \"size\": 373\n   },\n   \"layers\": [\n      {\n         \"mediaType\": \"application/vnd.oci.image.layer.v1.tar+gzip\",\n         \"digest\": \"sha256:c209d95b1045f17ced43e41bdd0787d86875e87c2cda6b8e213952721a087e0e\",\n         \"size\": 16\n      },\n      {\n         \"mediaType\": \"application/vnd.oci.image.layer.v1.tar+gzip\",\n         \"digest\": \"sha256:752e26008ed10c98058a974c72a4a0645c118e744d2327d2d97067ebe1363347\",\n         \"size\": 16\n      },\n      {\n         \"mediaType\": \"application/vnd.oci.image.layer.v1.tar+gzip\",\n         \"digest\": \"sha256:79aa9669df7a0cdbaee0fecd26264cf2dcd60d518994567c1103fbe97ee6d766\",\n         \"size\": 16\n      },\n      {\n         \"mediaType\": \"application/vnd.oci.image.layer.v1.tar+gzip\",\n         \"digest\": \"sha256:79aa9669df7a0cdbaee0fecd26264cf2dcd60d518994567c1103fbe97ee6d766\",\n         \"size\": 16\n      }\n   ]\n}",
+          "config": "{\"architecture\":\"amd64\",\"os\":\"linux\",\"rootfs\":{\"type\":\"layers\",\"diff_ids\":[\"sha256:10211094ad2835597d353ccfbcf1d5bce4d97fd15bc6a208dfde6d773424891f\",\"sha256:2aaefdab7dcf93b994e135a8fa12afbea32a8f771c6d7a5629d517cf025f8a62\",\"sha256:5b0695d1eaccd4d115bc2fa8a2b201c60ab0719e2a0791c752f89298d6712f23\",\"sha256:5b0695d1eaccd4d115bc2fa8a2b201c60ab0719e2a0791c752f89298d6712f23\"]}}"
+        },
+        {
+          "platform": "linux/arm64",
+          "manifest": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:1460e7e1a2e679e95efcafa069e7b09c3fa60ef69787d23630c5e437386d71d3\",\"size\":225},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar+gzip\",\"digest\":\"sha256:c209d95b1045f17ced43e41bdd0787d86875e87c2cda6b8e213952721a087e0e\",\"size\":16},{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar+gzip\",\"digest\":\"sha256:a431b9d32b7d0db963a3c9638cf2c9e3ee10ef61198ff247fa0d60959dc9cf01\",\"size\":16}]}",
+          "config": "{\"architecture\":\"arm64\",\"os\":\"linux\",\"rootfs\":{\"type\":\"layers\",\"diff_ids\":[\"sha256:10211094ad2835597d353ccfbcf1d5bce4d97fd15bc6a208dfde6d773424891f\",\"sha256:42866ff348e25ba1aae4203850c33eccd32c538b7f55c544eed323b03b92a441\"]}}"
+        }
+      ]
+    },
+    {
+      "release_id": "rel_minimal_1",
+      "app_id": "example-app",
+      "entry_digest": "sha256:6383c33ca2fe75ecfeab484d3d5d2a0b16e79f5b5b47cf8eb617009fab092a25",
+      "source_index": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.index.v1+json\",\"manifests\":[{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:d3ae393a05c98058bca3a65699b95434c42a335c53264dab190711fff8a3dcff\",\"size\":553,\"platform\":{\"os\":\"linux\",\"architecture\":\"amd64\"}}]}",
+      "platforms": [
+        {
+          "platform": "linux/amd64",
+          "manifest": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:41fc38aec55da62858818370f5d57933f0bede27bce0e8586c2ac1601965b74e\",\"size\":225},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar+gzip\",\"digest\":\"sha256:c209d95b1045f17ced43e41bdd0787d86875e87c2cda6b8e213952721a087e0e\",\"size\":16},{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar+gzip\",\"digest\":\"sha256:5b40fe72f2a10b81cb2627919eb0d8a7cb6f08bb2c2bba4a26255d507957e547\",\"size\":16}]}",
+          "config": "{\"architecture\":\"amd64\",\"os\":\"linux\",\"rootfs\":{\"type\":\"layers\",\"diff_ids\":[\"sha256:10211094ad2835597d353ccfbcf1d5bce4d97fd15bc6a208dfde6d773424891f\",\"sha256:9baeb322a56de83b52d3969bfac625cfa8cd442dd21491c14c328407dea1980d\"]}}"
+        }
+      ]
+    },
+    {
+      "release_id": "rel_single_1",
+      "app_id": "single-app",
+      "entry_digest": "sha256:47c1bd2d4f865c5728cf34709eea10a65039dacfd7f4ca3dd236daad27b0f728",
+      "platforms": [
+        {
+          "platform": "linux/amd64",
+          "manifest": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:8b5586283c7eb4cc8c4bb5693c8aeed443b3b4b8093de2b46bdf1727312139c5\",\"size\":225},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar+gzip\",\"digest\":\"sha256:5b4211065cd788cf6ca20a7b6f1e4353c455a6958fbbd3ec56563da834e9196e\",\"size\":16},{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar+gzip\",\"digest\":\"sha256:4e59369c7a1b5b73c6e0eb632e6aee483d4b018db173bdbe7ae21f7fea53a794\",\"size\":16}]}",
+          "config": "{\"architecture\":\"amd64\",\"os\":\"linux\",\"rootfs\":{\"type\":\"layers\",\"diff_ids\":[\"sha256:a1b9fa321692a752474638e22b6ef52f64ecc50f90dcce50d69608661c9967f8\",\"sha256:77508891331087610d5dd7aff84b14c6b500313245bfa0514f10567ea81fba55\"]}}"
+        }
+      ]
+    }
+  ],
+  "catalog": {
+    "schema_version": 1,
+    "updated_at": "2026-12-30T11:00:00Z",
+    "apps": [
+      {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "release_artifacts": {
+          "release_id": "rel_example_1",
+          "artifact_base_url": "https://artifacts.apps.workfort.dev/v1",
+          "source_index_digest": "sha256:b3bfa091682246381fe3f417fb4fff2f29cebd0ba3825c0f7574fba6ba6a4edd",
+          "platforms": [
+            {
+              "platform": "linux/amd64",
+              "platform_manifest_digest": "sha256:dde8d86bb1fb53f750a66d63b9ca42a65877ed5a4d642153354d4167ec8ba3da",
+              "manifest_media_type": "application/vnd.oci.image.manifest.v1+json",
+              "manifest_size_bytes": "1100",
+              "config_digest": "sha256:bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575",
+              "config_size_bytes": "373",
+              "total_size_bytes": "1521"
+            },
+            {
+              "platform": "linux/arm64",
+              "platform_manifest_digest": "sha256:41f3c0e7855cb7369e0b81f2151e56a43790b532fbe479cb21d087e457e74017",
+              "manifest_media_type": "application/vnd.oci.image.manifest.v1+json",
+              "manifest_size_bytes": "553",
+              "config_digest": "sha256:1460e7e1a2e679e95efcafa069e7b09c3fa60ef69787d23630c5e437386d71d3",
+              "config_size_bytes": "225",
+              "total_size_bytes": "810"
+            }
+          ]
+        }
+      },
+      {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org"
+        },
+        "license": "Apache-2.0",
+        "commands": [],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [],
+          "env": []
+        },
+        "entry_digest": "sha256:6383c33ca2fe75ecfeab484d3d5d2a0b16e79f5b5b47cf8eb617009fab092a25",
+        "release_artifacts": {
+          "release_id": "rel_minimal_1",
+          "artifact_base_url": "https://artifacts.apps.workfort.dev/v1",
+          "source_index_digest": "sha256:cda92ea63108f76c7cd8211b3e6ba4db413a19ad6acb6e0347d54950157ad6dc",
+          "platforms": [
+            {
+              "platform": "linux/amd64",
+              "platform_manifest_digest": "sha256:d3ae393a05c98058bca3a65699b95434c42a335c53264dab190711fff8a3dcff",
+              "manifest_media_type": "application/vnd.oci.image.manifest.v1+json",
+              "manifest_size_bytes": "553",
+              "config_digest": "sha256:41fc38aec55da62858818370f5d57933f0bede27bce0e8586c2ac1601965b74e",
+              "config_size_bytes": "225",
+              "total_size_bytes": "810"
+            }
+          ]
+        }
+      },
+      {
+        "id": "single-app",
+        "name": "single-app",
+        "label": "Single App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org"
+        },
+        "license": "Apache-2.0",
+        "commands": [],
+        "container": {
+          "image": "ghcr.io/example-org/single-app:0.1.0@sha256:69ab57b6bb896d501f893a9a14cbebcae239664330620e457a8f91074451b827",
+          "platforms": [
+            "linux/amd64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [],
+          "env": []
+        },
+        "entry_digest": "sha256:47c1bd2d4f865c5728cf34709eea10a65039dacfd7f4ca3dd236daad27b0f728",
+        "release_artifacts": {
+          "release_id": "rel_single_1",
+          "artifact_base_url": "https://artifacts.apps.workfort.dev/v1",
+          "platforms": [
+            {
+              "platform": "linux/amd64",
+              "platform_manifest_digest": "sha256:3a8925e9653e02eb88b8582119d5c13aec915012de680935641c5802a93c74de",
+              "manifest_media_type": "application/vnd.oci.image.manifest.v1+json",
+              "manifest_size_bytes": "553",
+              "config_digest": "sha256:8b5586283c7eb4cc8c4bb5693c8aeed443b3b4b8093de2b46bdf1727312139c5",
+              "config_size_bytes": "225",
+              "total_size_bytes": "810"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "inputs": [
+    {
+      "id": "plain",
+      "app": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org"
+        },
+        "license": "Apache-2.0",
+        "commands": [],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [],
+          "env": []
+        }
+      },
+      "status": 201
+    },
+    {
+      "id": "right-binding",
+      "app": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org"
+        },
+        "license": "Apache-2.0",
+        "commands": [],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [],
+          "env": []
+        },
+        "release_artifacts": {
+          "release_id": "rel_minimal_1",
+          "artifact_base_url": "https://artifacts.apps.workfort.dev/v1",
+          "source_index_digest": "sha256:cda92ea63108f76c7cd8211b3e6ba4db413a19ad6acb6e0347d54950157ad6dc",
+          "platforms": [
+            {
+              "platform": "linux/amd64",
+              "platform_manifest_digest": "sha256:d3ae393a05c98058bca3a65699b95434c42a335c53264dab190711fff8a3dcff",
+              "manifest_media_type": "application/vnd.oci.image.manifest.v1+json",
+              "manifest_size_bytes": "553",
+              "config_digest": "sha256:41fc38aec55da62858818370f5d57933f0bede27bce0e8586c2ac1601965b74e",
+              "config_size_bytes": "225",
+              "total_size_bytes": "810"
+            }
+          ]
+        }
+      },
+      "status": 422,
+      "code": "invalid_manifest"
+    },
+    {
+      "id": "empty-binding",
+      "app": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org"
+        },
+        "license": "Apache-2.0",
+        "commands": [],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [],
+          "env": []
+        },
+        "release_artifacts": {}
+      },
+      "status": 422,
+      "code": "invalid_manifest"
+    },
+    {
+      "id": "null-binding",
+      "app": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org"
+        },
+        "license": "Apache-2.0",
+        "commands": [],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [],
+          "env": []
+        },
+        "release_artifacts": null
+      },
+      "status": 422,
+      "code": "invalid_manifest"
+    }
+  ],
+  "urls": [
+    {
+      "release_id": "rel_example_1",
+      "platform": "linux/amd64",
+      "urls": [
+        "https://artifacts.apps.workfort.dev/v1/manifests/sha256/dde8d86bb1fb53f750a66d63b9ca42a65877ed5a4d642153354d4167ec8ba3da",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/c209d95b1045f17ced43e41bdd0787d86875e87c2cda6b8e213952721a087e0e",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/752e26008ed10c98058a974c72a4a0645c118e744d2327d2d97067ebe1363347",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/79aa9669df7a0cdbaee0fecd26264cf2dcd60d518994567c1103fbe97ee6d766"
+      ]
+    },
+    {
+      "release_id": "rel_example_1",
+      "platform": "linux/arm64",
+      "urls": [
+        "https://artifacts.apps.workfort.dev/v1/manifests/sha256/41f3c0e7855cb7369e0b81f2151e56a43790b532fbe479cb21d087e457e74017",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/1460e7e1a2e679e95efcafa069e7b09c3fa60ef69787d23630c5e437386d71d3",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/c209d95b1045f17ced43e41bdd0787d86875e87c2cda6b8e213952721a087e0e",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/a431b9d32b7d0db963a3c9638cf2c9e3ee10ef61198ff247fa0d60959dc9cf01"
+      ]
+    },
+    {
+      "release_id": "rel_minimal_1",
+      "platform": "linux/amd64",
+      "urls": [
+        "https://artifacts.apps.workfort.dev/v1/manifests/sha256/d3ae393a05c98058bca3a65699b95434c42a335c53264dab190711fff8a3dcff",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/41fc38aec55da62858818370f5d57933f0bede27bce0e8586c2ac1601965b74e",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/c209d95b1045f17ced43e41bdd0787d86875e87c2cda6b8e213952721a087e0e",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/5b40fe72f2a10b81cb2627919eb0d8a7cb6f08bb2c2bba4a26255d507957e547"
+      ]
+    },
+    {
+      "release_id": "rel_single_1",
+      "platform": "linux/amd64",
+      "urls": [
+        "https://artifacts.apps.workfort.dev/v1/manifests/sha256/3a8925e9653e02eb88b8582119d5c13aec915012de680935641c5802a93c74de",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/8b5586283c7eb4cc8c4bb5693c8aeed443b3b4b8093de2b46bdf1727312139c5",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/5b4211065cd788cf6ca20a7b6f1e4353c455a6958fbbd3ec56563da834e9196e",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/4e59369c7a1b5b73c6e0eb632e6aee483d4b018db173bdbe7ae21f7fea53a794"
+      ]
+    }
+  ],
+  "base_urls": [
+    {
+      "id": "host",
+      "url": "https://artifacts.apps.workfort.dev",
+      "valid": true
+    },
+    {
+      "id": "path",
+      "url": "https://artifacts.apps.workfort.dev/v1",
+      "valid": true
+    },
+    {
+      "id": "port",
+      "url": "https://armory.example.com:8443/files/v1",
+      "valid": true
+    },
+    {
+      "id": "dots-in-a-segment",
+      "url": "https://armory.example.com/v1.2",
+      "valid": true
+    },
+    {
+      "id": "empty",
+      "url": "",
+      "valid": false
+    },
+    {
+      "id": "http",
+      "url": "http://artifacts.apps.workfort.dev/v1",
+      "valid": false
+    },
+    {
+      "id": "no-scheme",
+      "url": "artifacts.apps.workfort.dev/v1",
+      "valid": false
+    },
+    {
+      "id": "other-scheme",
+      "url": "file:///srv/artifacts",
+      "valid": false
+    },
+    {
+      "id": "no-host",
+      "url": "https:///v1",
+      "valid": false
+    },
+    {
+      "id": "slash-at-the-end",
+      "url": "https://artifacts.apps.workfort.dev/v1/",
+      "valid": false
+    },
+    {
+      "id": "parent-segment",
+      "url": "https://artifacts.apps.workfort.dev/v1/../private",
+      "valid": false
+    },
+    {
+      "id": "parent-segment-at-the-end",
+      "url": "https://artifacts.apps.workfort.dev/v1/..",
+      "valid": false
+    },
+    {
+      "id": "dot-segment",
+      "url": "https://artifacts.apps.workfort.dev/./v1",
+      "valid": false
+    },
+    {
+      "id": "encoded-parent-segment",
+      "url": "https://artifacts.apps.workfort.dev/v1/%2e%2e/private",
+      "valid": false
+    },
+    {
+      "id": "encoded-slash",
+      "url": "https://artifacts.apps.workfort.dev/v1%2f..",
+      "valid": false
+    },
+    {
+      "id": "backslash",
+      "url": "https://artifacts.apps.workfort.dev/v1\\..\\private",
+      "valid": false
+    },
+    {
+      "id": "empty-segment",
+      "url": "https://artifacts.apps.workfort.dev//v1",
+      "valid": false
+    },
+    {
+      "id": "user",
+      "url": "https://artifacts.apps.workfort.dev@example.com/v1",
+      "valid": false
+    },
+    {
+      "id": "query",
+      "url": "https://artifacts.apps.workfort.dev/v1?a=b",
+      "valid": false
+    },
+    {
+      "id": "fragment",
+      "url": "https://artifacts.apps.workfort.dev/v1#a",
+      "valid": false
+    },
+    {
+      "id": "uppercase-host",
+      "url": "https://Artifacts.apps.workfort.dev/v1",
+      "valid": false
+    },
+    {
+      "id": "space",
+      "url": "https://artifacts.apps.workfort.dev/v1 ",
+      "valid": false
+    },
+    {
+      "id": "line-break",
+      "url": "https://artifacts.apps.workfort.dev/v1\n",
+      "valid": false
+    }
+  ],
+  "installs": [
+    {
+      "id": "indexed",
+      "title": "A platform of an indexed image; a layer that is in the manifest twice is fetched once",
+      "release_id": "rel_example_1",
+      "platform": "linux/amd64",
+      "fetched": [
+        "https://artifacts.apps.workfort.dev/v1/manifests/sha256/dde8d86bb1fb53f750a66d63b9ca42a65877ed5a4d642153354d4167ec8ba3da",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/c209d95b1045f17ced43e41bdd0787d86875e87c2cda6b8e213952721a087e0e",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/752e26008ed10c98058a974c72a4a0645c118e744d2327d2d97067ebe1363347",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/79aa9669df7a0cdbaee0fecd26264cf2dcd60d518994567c1103fbe97ee6d766"
+      ],
+      "result": "installed"
+    },
+    {
+      "id": "indexed-other-platform",
+      "title": "Another platform of the same release",
+      "release_id": "rel_example_1",
+      "platform": "linux/arm64",
+      "fetched": [
+        "https://artifacts.apps.workfort.dev/v1/manifests/sha256/41f3c0e7855cb7369e0b81f2151e56a43790b532fbe479cb21d087e457e74017",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/1460e7e1a2e679e95efcafa069e7b09c3fa60ef69787d23630c5e437386d71d3",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/c209d95b1045f17ced43e41bdd0787d86875e87c2cda6b8e213952721a087e0e",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/a431b9d32b7d0db963a3c9638cf2c9e3ee10ef61198ff247fa0d60959dc9cf01"
+      ],
+      "result": "installed"
+    },
+    {
+      "id": "single-manifest",
+      "title": "An image without an index",
+      "release_id": "rel_single_1",
+      "platform": "linux/amd64",
+      "fetched": [
+        "https://artifacts.apps.workfort.dev/v1/manifests/sha256/3a8925e9653e02eb88b8582119d5c13aec915012de680935641c5802a93c74de",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/8b5586283c7eb4cc8c4bb5693c8aeed443b3b4b8093de2b46bdf1727312139c5",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/5b4211065cd788cf6ca20a7b6f1e4353c455a6958fbbd3ec56563da834e9196e",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/4e59369c7a1b5b73c6e0eb632e6aee483d4b018db173bdbe7ae21f7fea53a794"
+      ],
+      "result": "installed"
+    },
+    {
+      "id": "cached-layer",
+      "title": "The registry already has a layer that both releases share",
+      "release_id": "rel_minimal_1",
+      "platform": "linux/amd64",
+      "cached": [
+        "sha256:c209d95b1045f17ced43e41bdd0787d86875e87c2cda6b8e213952721a087e0e"
+      ],
+      "fetched": [
+        "https://artifacts.apps.workfort.dev/v1/manifests/sha256/d3ae393a05c98058bca3a65699b95434c42a335c53264dab190711fff8a3dcff",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/41fc38aec55da62858818370f5d57933f0bede27bce0e8586c2ac1601965b74e",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/5b40fe72f2a10b81cb2627919eb0d8a7cb6f08bb2c2bba4a26255d507957e547"
+      ],
+      "result": "installed"
+    },
+    {
+      "id": "cached-config-and-layers",
+      "title": "The registry already has all blobs: only the manifest is fetched",
+      "release_id": "rel_single_1",
+      "platform": "linux/amd64",
+      "cached": [
+        "sha256:8b5586283c7eb4cc8c4bb5693c8aeed443b3b4b8093de2b46bdf1727312139c5",
+        "sha256:5b4211065cd788cf6ca20a7b6f1e4353c455a6958fbbd3ec56563da834e9196e",
+        "sha256:4e59369c7a1b5b73c6e0eb632e6aee483d4b018db173bdbe7ae21f7fea53a794"
+      ],
+      "fetched": [
+        "https://artifacts.apps.workfort.dev/v1/manifests/sha256/3a8925e9653e02eb88b8582119d5c13aec915012de680935641c5802a93c74de"
+      ],
+      "result": "installed"
+    },
+    {
+      "id": "manifest-same-size",
+      "title": "Another manifest of the same size",
+      "release_id": "rel_single_1",
+      "platform": "linux/amd64",
+      "changed": {
+        "https://artifacts.apps.workfort.dev/v1/manifests/sha256/3a8925e9653e02eb88b8582119d5c13aec915012de680935641c5802a93c74de": {
+          "status": 200,
+          "text": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:8b5586283c7eb4cc8c4bb5693c8aeed443b3b4b8093de2b46bdf1727312139c5\",\"size\":226},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar+gzip\",\"digest\":\"sha256:5b4211065cd788cf6ca20a7b6f1e4353c455a6958fbbd3ec56563da834e9196e\",\"size\":16},{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar+gzip\",\"digest\":\"sha256:4e59369c7a1b5b73c6e0eb632e6aee483d4b018db173bdbe7ae21f7fea53a794\",\"size\":16}]}"
+        }
+      },
+      "fetched": [
+        "https://artifacts.apps.workfort.dev/v1/manifests/sha256/3a8925e9653e02eb88b8582119d5c13aec915012de680935641c5802a93c74de"
+      ],
+      "result": "mismatch"
+    },
+    {
+      "id": "manifest-cut-off",
+      "title": "A manifest that is cut off",
+      "release_id": "rel_single_1",
+      "platform": "linux/amd64",
+      "changed": {
+        "https://artifacts.apps.workfort.dev/v1/manifests/sha256/3a8925e9653e02eb88b8582119d5c13aec915012de680935641c5802a93c74de": {
+          "status": 200,
+          "text": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:8b5586283c7eb4cc8c4bb5693c8aeed443b3b4b8093de2b46bdf1727312139c5\",\"size\":225},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar+gzip\",\"digest\":\"sha256:5b4211065cd788cf6ca20a7b6f1e4353c455a6958fbbd3ec56563da834e9196e\",\"size\":16},{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar+gzip\",\"digest\":\"sha256:4e59369c7a1b5b73c6e0eb632e6aee483d4b018db173bdbe7ae21f7fea53a794\",\"size\":16}]"
+        }
+      },
+      "fetched": [
+        "https://artifacts.apps.workfort.dev/v1/manifests/sha256/3a8925e9653e02eb88b8582119d5c13aec915012de680935641c5802a93c74de"
+      ],
+      "result": "mismatch"
+    },
+    {
+      "id": "index-for-manifest",
+      "title": "The index of the source image in place of the manifest",
+      "release_id": "rel_example_1",
+      "platform": "linux/amd64",
+      "changed": {
+        "https://artifacts.apps.workfort.dev/v1/manifests/sha256/dde8d86bb1fb53f750a66d63b9ca42a65877ed5a4d642153354d4167ec8ba3da": {
+          "status": 200,
+          "text": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.index.v1+json\",\"manifests\":[{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:dde8d86bb1fb53f750a66d63b9ca42a65877ed5a4d642153354d4167ec8ba3da\",\"size\":1100,\"platform\":{\"os\":\"linux\",\"architecture\":\"amd64\"}},{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:41f3c0e7855cb7369e0b81f2151e56a43790b532fbe479cb21d087e457e74017\",\"size\":553,\"platform\":{\"os\":\"linux\",\"architecture\":\"arm64\"}}]}"
+        }
+      },
+      "fetched": [
+        "https://artifacts.apps.workfort.dev/v1/manifests/sha256/dde8d86bb1fb53f750a66d63b9ca42a65877ed5a4d642153354d4167ec8ba3da"
+      ],
+      "result": "mismatch"
+    },
+    {
+      "id": "config-changed",
+      "title": "A config of the same size with other bytes",
+      "release_id": "rel_single_1",
+      "platform": "linux/amd64",
+      "changed": {
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/8b5586283c7eb4cc8c4bb5693c8aeed443b3b4b8093de2b46bdf1727312139c5": {
+          "status": 200,
+          "text": "{\"architecture\":\"amd64\",\"os\":\"linuz\",\"rootfs\":{\"type\":\"layers\",\"diff_ids\":[\"sha256:a1b9fa321692a752474638e22b6ef52f64ecc50f90dcce50d69608661c9967f8\",\"sha256:77508891331087610d5dd7aff84b14c6b500313245bfa0514f10567ea81fba55\"]}}"
+        }
+      },
+      "fetched": [
+        "https://artifacts.apps.workfort.dev/v1/manifests/sha256/3a8925e9653e02eb88b8582119d5c13aec915012de680935641c5802a93c74de",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/8b5586283c7eb4cc8c4bb5693c8aeed443b3b4b8093de2b46bdf1727312139c5"
+      ],
+      "result": "mismatch"
+    },
+    {
+      "id": "layer-changed",
+      "title": "A layer of the same size with other bytes",
+      "release_id": "rel_single_1",
+      "platform": "linux/amd64",
+      "changed": {
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/4e59369c7a1b5b73c6e0eb632e6aee483d4b018db173bdbe7ae21f7fea53a794": {
+          "status": 200,
+          "text": "Xxample layer 7\n"
+        }
+      },
+      "fetched": [
+        "https://artifacts.apps.workfort.dev/v1/manifests/sha256/3a8925e9653e02eb88b8582119d5c13aec915012de680935641c5802a93c74de",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/8b5586283c7eb4cc8c4bb5693c8aeed443b3b4b8093de2b46bdf1727312139c5",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/5b4211065cd788cf6ca20a7b6f1e4353c455a6958fbbd3ec56563da834e9196e",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/4e59369c7a1b5b73c6e0eb632e6aee483d4b018db173bdbe7ae21f7fea53a794"
+      ],
+      "result": "mismatch"
+    },
+    {
+      "id": "config-not-pinned",
+      "title": "The manifest names another config than the catalog",
+      "release_id": "rel_single_1",
+      "platform": "linux/amd64",
+      "binding": {
+        "release_id": "rel_single_1",
+        "artifact_base_url": "https://artifacts.apps.workfort.dev/v1",
+        "platforms": [
+          {
+            "platform": "linux/amd64",
+            "platform_manifest_digest": "sha256:3a8925e9653e02eb88b8582119d5c13aec915012de680935641c5802a93c74de",
+            "manifest_media_type": "application/vnd.oci.image.manifest.v1+json",
+            "manifest_size_bytes": "553",
+            "config_digest": "sha256:41fc38aec55da62858818370f5d57933f0bede27bce0e8586c2ac1601965b74e",
+            "config_size_bytes": "225",
+            "total_size_bytes": "810"
+          }
+        ]
+      },
+      "fetched": [
+        "https://artifacts.apps.workfort.dev/v1/manifests/sha256/3a8925e9653e02eb88b8582119d5c13aec915012de680935641c5802a93c74de"
+      ],
+      "result": "mismatch"
+    },
+    {
+      "id": "config-for-other-platform",
+      "title": "The right bytes, but the config is for linux/arm64",
+      "release_id": "rel_example_1",
+      "platform": "linux/amd64",
+      "binding": {
+        "release_id": "rel_example_1",
+        "artifact_base_url": "https://artifacts.apps.workfort.dev/v1",
+        "source_index_digest": "sha256:b3bfa091682246381fe3f417fb4fff2f29cebd0ba3825c0f7574fba6ba6a4edd",
+        "platforms": [
+          {
+            "platform": "linux/amd64",
+            "platform_manifest_digest": "sha256:41f3c0e7855cb7369e0b81f2151e56a43790b532fbe479cb21d087e457e74017",
+            "manifest_media_type": "application/vnd.oci.image.manifest.v1+json",
+            "manifest_size_bytes": "553",
+            "config_digest": "sha256:1460e7e1a2e679e95efcafa069e7b09c3fa60ef69787d23630c5e437386d71d3",
+            "config_size_bytes": "225",
+            "total_size_bytes": "810"
+          },
+          {
+            "platform": "linux/arm64",
+            "platform_manifest_digest": "sha256:41f3c0e7855cb7369e0b81f2151e56a43790b532fbe479cb21d087e457e74017",
+            "manifest_media_type": "application/vnd.oci.image.manifest.v1+json",
+            "manifest_size_bytes": "553",
+            "config_digest": "sha256:1460e7e1a2e679e95efcafa069e7b09c3fa60ef69787d23630c5e437386d71d3",
+            "config_size_bytes": "225",
+            "total_size_bytes": "810"
+          }
+        ]
+      },
+      "fetched": [
+        "https://artifacts.apps.workfort.dev/v1/manifests/sha256/41f3c0e7855cb7369e0b81f2151e56a43790b532fbe479cb21d087e457e74017",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/1460e7e1a2e679e95efcafa069e7b09c3fa60ef69787d23630c5e437386d71d3"
+      ],
+      "result": "wrong_platform"
+    },
+    {
+      "id": "config-for-other-platform-cached",
+      "title": "The same with the config already in the registry",
+      "release_id": "rel_example_1",
+      "platform": "linux/amd64",
+      "binding": {
+        "release_id": "rel_example_1",
+        "artifact_base_url": "https://artifacts.apps.workfort.dev/v1",
+        "source_index_digest": "sha256:b3bfa091682246381fe3f417fb4fff2f29cebd0ba3825c0f7574fba6ba6a4edd",
+        "platforms": [
+          {
+            "platform": "linux/amd64",
+            "platform_manifest_digest": "sha256:41f3c0e7855cb7369e0b81f2151e56a43790b532fbe479cb21d087e457e74017",
+            "manifest_media_type": "application/vnd.oci.image.manifest.v1+json",
+            "manifest_size_bytes": "553",
+            "config_digest": "sha256:1460e7e1a2e679e95efcafa069e7b09c3fa60ef69787d23630c5e437386d71d3",
+            "config_size_bytes": "225",
+            "total_size_bytes": "810"
+          },
+          {
+            "platform": "linux/arm64",
+            "platform_manifest_digest": "sha256:41f3c0e7855cb7369e0b81f2151e56a43790b532fbe479cb21d087e457e74017",
+            "manifest_media_type": "application/vnd.oci.image.manifest.v1+json",
+            "manifest_size_bytes": "553",
+            "config_digest": "sha256:1460e7e1a2e679e95efcafa069e7b09c3fa60ef69787d23630c5e437386d71d3",
+            "config_size_bytes": "225",
+            "total_size_bytes": "810"
+          }
+        ]
+      },
+      "cached": [
+        "sha256:1460e7e1a2e679e95efcafa069e7b09c3fa60ef69787d23630c5e437386d71d3"
+      ],
+      "fetched": [
+        "https://artifacts.apps.workfort.dev/v1/manifests/sha256/41f3c0e7855cb7369e0b81f2151e56a43790b532fbe479cb21d087e457e74017"
+      ],
+      "result": "wrong_platform"
+    },
+    {
+      "id": "platform-not-delivered",
+      "title": "The release has no such platform",
+      "release_id": "rel_single_1",
+      "platform": "linux/arm64",
+      "fetched": [],
+      "result": "no_such_platform"
+    },
+    {
+      "id": "delisted",
+      "title": "After a delisting the manifest is gone",
+      "release_id": "rel_minimal_1",
+      "platform": "linux/amd64",
+      "changed": {
+        "https://artifacts.apps.workfort.dev/v1/manifests/sha256/d3ae393a05c98058bca3a65699b95434c42a335c53264dab190711fff8a3dcff": {
+          "status": 404,
+          "text": ""
+        }
+      },
+      "fetched": [
+        "https://artifacts.apps.workfort.dev/v1/manifests/sha256/d3ae393a05c98058bca3a65699b95434c42a335c53264dab190711fff8a3dcff"
+      ],
+      "result": "not_found"
+    },
+    {
+      "id": "delisted-cached-blobs",
+      "title": "The same with all blobs in the registry",
+      "release_id": "rel_minimal_1",
+      "platform": "linux/amd64",
+      "cached": [
+        "sha256:41fc38aec55da62858818370f5d57933f0bede27bce0e8586c2ac1601965b74e",
+        "sha256:c209d95b1045f17ced43e41bdd0787d86875e87c2cda6b8e213952721a087e0e",
+        "sha256:5b40fe72f2a10b81cb2627919eb0d8a7cb6f08bb2c2bba4a26255d507957e547"
+      ],
+      "changed": {
+        "https://artifacts.apps.workfort.dev/v1/manifests/sha256/d3ae393a05c98058bca3a65699b95434c42a335c53264dab190711fff8a3dcff": {
+          "status": 404,
+          "text": ""
+        }
+      },
+      "fetched": [
+        "https://artifacts.apps.workfort.dev/v1/manifests/sha256/d3ae393a05c98058bca3a65699b95434c42a335c53264dab190711fff8a3dcff"
+      ],
+      "result": "not_found"
+    },
+    {
+      "id": "layer-gone",
+      "title": "A layer is gone",
+      "release_id": "rel_single_1",
+      "platform": "linux/amd64",
+      "changed": {
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/4e59369c7a1b5b73c6e0eb632e6aee483d4b018db173bdbe7ae21f7fea53a794": {
+          "status": 404,
+          "text": ""
+        }
+      },
+      "fetched": [
+        "https://artifacts.apps.workfort.dev/v1/manifests/sha256/3a8925e9653e02eb88b8582119d5c13aec915012de680935641c5802a93c74de",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/8b5586283c7eb4cc8c4bb5693c8aeed443b3b4b8093de2b46bdf1727312139c5",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/5b4211065cd788cf6ca20a7b6f1e4353c455a6958fbbd3ec56563da834e9196e",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/4e59369c7a1b5b73c6e0eb632e6aee483d4b018db173bdbe7ae21f7fea53a794"
+      ],
+      "result": "not_found"
+    },
+    {
+      "id": "http",
+      "title": "A base URL without TLS",
+      "release_id": "rel_single_1",
+      "platform": "linux/amd64",
+      "binding": {
+        "release_id": "rel_single_1",
+        "artifact_base_url": "http://artifacts.apps.workfort.dev/v1",
+        "platforms": [
+          {
+            "platform": "linux/amd64",
+            "platform_manifest_digest": "sha256:3a8925e9653e02eb88b8582119d5c13aec915012de680935641c5802a93c74de",
+            "manifest_media_type": "application/vnd.oci.image.manifest.v1+json",
+            "manifest_size_bytes": "553",
+            "config_digest": "sha256:8b5586283c7eb4cc8c4bb5693c8aeed443b3b4b8093de2b46bdf1727312139c5",
+            "config_size_bytes": "225",
+            "total_size_bytes": "810"
+          }
+        ]
+      },
+      "fetched": [],
+      "result": "invalid_base_url"
+    },
+    {
+      "id": "path-traversal",
+      "title": "A base URL that leaves its path",
+      "release_id": "rel_single_1",
+      "platform": "linux/amd64",
+      "binding": {
+        "release_id": "rel_single_1",
+        "artifact_base_url": "https://artifacts.apps.workfort.dev/v1/../private",
+        "platforms": [
+          {
+            "platform": "linux/amd64",
+            "platform_manifest_digest": "sha256:3a8925e9653e02eb88b8582119d5c13aec915012de680935641c5802a93c74de",
+            "manifest_media_type": "application/vnd.oci.image.manifest.v1+json",
+            "manifest_size_bytes": "553",
+            "config_digest": "sha256:8b5586283c7eb4cc8c4bb5693c8aeed443b3b4b8093de2b46bdf1727312139c5",
+            "config_size_bytes": "225",
+            "total_size_bytes": "810"
+          }
+        ]
+      },
+      "fetched": [],
+      "result": "invalid_base_url"
+    }
+  ],
+  "delistings": [
+    {
+      "id": "shared-layer",
+      "title": "Only a layer is shared: the manifest goes, the layer stays",
+      "published": {
+        "rel_example_1": "rel_example_1",
+        "rel_minimal_1": "rel_minimal_1",
+        "rel_single_1": "rel_single_1"
+      },
+      "delisted": "rel_minimal_1",
+      "deleted_manifests": [
+        "https://artifacts.apps.workfort.dev/v1/manifests/sha256/d3ae393a05c98058bca3a65699b95434c42a335c53264dab190711fff8a3dcff"
+      ],
+      "kept_blobs": [
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/1460e7e1a2e679e95efcafa069e7b09c3fa60ef69787d23630c5e437386d71d3",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/4e59369c7a1b5b73c6e0eb632e6aee483d4b018db173bdbe7ae21f7fea53a794",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/5b4211065cd788cf6ca20a7b6f1e4353c455a6958fbbd3ec56563da834e9196e",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/752e26008ed10c98058a974c72a4a0645c118e744d2327d2d97067ebe1363347",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/79aa9669df7a0cdbaee0fecd26264cf2dcd60d518994567c1103fbe97ee6d766",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/8b5586283c7eb4cc8c4bb5693c8aeed443b3b4b8093de2b46bdf1727312139c5",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/a431b9d32b7d0db963a3c9638cf2c9e3ee10ef61198ff247fa0d60959dc9cf01",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/c209d95b1045f17ced43e41bdd0787d86875e87c2cda6b8e213952721a087e0e"
+      ]
+    },
+    {
+      "id": "shared-manifest",
+      "title": "A later release has the same image: its manifest stays",
+      "published": {
+        "rel_single_1": "rel_single_1",
+        "rel_single_2": "rel_single_1"
+      },
+      "delisted": "rel_single_1",
+      "deleted_manifests": [],
+      "kept_blobs": [
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/4e59369c7a1b5b73c6e0eb632e6aee483d4b018db173bdbe7ae21f7fea53a794",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/5b4211065cd788cf6ca20a7b6f1e4353c455a6958fbbd3ec56563da834e9196e",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/8b5586283c7eb4cc8c4bb5693c8aeed443b3b4b8093de2b46bdf1727312139c5"
+      ]
+    },
+    {
+      "id": "last-release",
+      "title": "The last release with the image: the manifest goes",
+      "published": {
+        "rel_example_1": "rel_example_1",
+        "rel_single_2": "rel_single_1"
+      },
+      "delisted": "rel_single_2",
+      "deleted_manifests": [
+        "https://artifacts.apps.workfort.dev/v1/manifests/sha256/3a8925e9653e02eb88b8582119d5c13aec915012de680935641c5802a93c74de"
+      ],
+      "kept_blobs": [
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/1460e7e1a2e679e95efcafa069e7b09c3fa60ef69787d23630c5e437386d71d3",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/752e26008ed10c98058a974c72a4a0645c118e744d2327d2d97067ebe1363347",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/79aa9669df7a0cdbaee0fecd26264cf2dcd60d518994567c1103fbe97ee6d766",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/a431b9d32b7d0db963a3c9638cf2c9e3ee10ef61198ff247fa0d60959dc9cf01",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/bfcd6f3a7b2aeb654140c3c46a059d6594ffa154fbbd08cf4636c3ca4143c575",
+        "https://artifacts.apps.workfort.dev/v1/blobs/sha256/c209d95b1045f17ced43e41bdd0787d86875e87c2cda6b8e213952721a087e0e"
+      ]
+    }
+  ]
+}
