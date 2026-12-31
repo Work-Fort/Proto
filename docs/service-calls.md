@@ -305,6 +305,14 @@ Some hand-written readers would misread the generated form without an error:
   [`agent_api.proto`](../proto/workfort/hive/v1/agent_api.proto), "Owner-lend check", and
   [`authz_invalidation.proto`](../proto/workfort/hive/v1/authz_invalidation.proto), with
   cases in [`hive_authz_invalidation.json`](../contract-tests/hive_authz_invalidation.json).
+- **Agent pauses.** Hive adopts `agent_pause`, `/v1/agents/me/pause/watch` and
+  `/v1/fleet/...` first, then Adjutant, and UIs offer a pause last: an older runner
+  ignores `agent_pause` and keeps working. The wire helpers leave out `paused` when it
+  is false, so a reader takes a missing `paused` as running, and revisions are JSON
+  strings. A runner compares `last_stop_revision` also when `paused` is false. A UI always
+  sends `expected_revision` with a resume. The rules are in
+  [`agent_pause.proto`](../proto/workfort/hive/v1/agent_pause.proto), with cases in
+  [`hive_agent_pause.json`](../contract-tests/hive_agent_pause.json).
 - **Handoff notes.** Hive adopts `context_ref` and `note_version` first, then
   Adjutant and the `hive` CLI. From its first version with the fields, Hive withholds
   every note it can't verify, so agents with an older client can start without their
@@ -396,6 +404,7 @@ exists here and at least one side still uses a hand-written struct.
 | Flow → Hive | wake spec, principals, API keys, resolve candidates | `wake.proto`, `agent_api.proto`, `routing.proto` | Defined |
 | Flow → Hive | auto switch, account rollouts | `StartAutoSwitchRequest`, `AccountRollout` | Defined |
 | Flow → Hive | `/v1/auto-switch/agents` | `ListAutoSwitchAgentsResponse` (`hive/v1/auto_switch.proto`) | Defined |
+| Flow, clients → Hive | pauses of the Fort, teams and agents: read, watch, pause, resume (`/v1/fleet/...`) | `FleetPauseSnapshot`, `PauseAgentsRequest`, `ResumeAgentsRequest` (`hive/v1/agent_pause.proto`) | Defined; new here |
 | Flow → Hive | model issues, team directory | `ListModelIssuesResponse`, `TeamDirectory` | Defined; Flow still decodes by hand |
 | Clients → Hive | the caller's device grants (`GET /v1/me/devices/grants`), environment of runtimes (`/v1/runtime-env...`), default keepers (`/v1/settings/keepers`) | `user_settings_api.proto`, `runtime_env.proto`, `keeper_settings.proto` | Defined; new here |
 | Clients → Flow | runtime settings (`GET` and `PATCH /v1/settings/runtime`); see [Runtime settings of Flow](#runtime-settings-of-flow) | `flow/v1/runtime_settings.proto` | Defined; new here |
@@ -439,6 +448,7 @@ exists here and at least one side still uses a hand-written struct.
 | Adjutant → Flow | `GET /v1/items/{id}/attachments` | `ListWorkItemAttachmentsResponse` (`flow/v1/item_attachments.proto`) | Defined |
 | Workers → Flow | jobs: run, list, get (`/v1/items/{id}/jobs`) | `RunWorkerJobRequest`, `WorkerJob`, `ListWorkerJobsResponse` (`flow/v1/worker_job.proto`) | Defined; new here |
 | Adjutant → Hive | own record, provisioning, applied profile, handoff | `agent_api.proto`, `provisioning.proto` | Defined |
+| Adjutant → Hive | the agent's resolved pause state, at boot (`ProvisioningResponse.agent_pause`) and as a long poll (`GET /v1/agents/me/pause/watch`) | `AgentPauseState` (`hive/v1/agent_pause.proto`) | Defined; new here |
 | Adjutant → Hive | catalog accounts, sign-ins | `account_api.proto` | Defined |
 | Scope → Pylon | services, discovery, health | `ServiceList`, `DiscoveryResponse` | Typed |
 | Scope → Pylon | usage telemetry and update notice settings (`/api/admin/telemetry`, `/api/admin/update-notices`) | `pylon/v1/telemetry.proto`, `pylon/v1/update_notices.proto` | Defined; new here |
@@ -1631,7 +1641,7 @@ Sharkfin's `/api/v1/storage/attachments...` and `/api/v1/admin/storage/retention
 its `/api/v1/me/wake-channels...` and `/api/v1/channels/{channel}/wake-agents...` routes and its `/api/v1/wake/check-target` route,
 its `/api/v1/channels/{channel}/messages/{seq}/references` route, its `.../card-function-calls` and `/api/v1/card-function-calls/{call_id}/respond` routes,
 the `.../policy/setup-grants/...` routes of Flow, Hive, Combine and Sharkfin, Combine's `/api/v1/repos/{repo}/revisions/...` routes,
-Hive's `/v1/directory/teams/history-checkpoint`, `/v1/authz/invalidations/stream`, `/v1/documents/{id}/attachments`, `/v1/me/devices/grants`, `/v1/runtime-env...` and `/v1/settings/keepers` routes, Pylon's `/api/shared-ui/...` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`,
+Hive's `/v1/directory/teams/history-checkpoint`, `/v1/authz/invalidations/stream`, `/v1/agents/me/pause/watch`, `/v1/fleet/...`, `/v1/documents/{id}/attachments`, `/v1/me/devices/grants`, `/v1/runtime-env...` and `/v1/settings/keepers` routes, Pylon's `/api/shared-ui/...` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`,
 `GET /v1/vms/{id}/exec/stream`, `/v1/vms/{id}/exec-tokens...`, `/v1/config/exec` and the `/v1/peer/remote-devices/...` and `/v1/delegated/jobs/{id}/...` routes, are newer: their types were added here first.
 
 `A` → `B` is the request and the answer; a single type is the only JSON body. "Typed"
@@ -1643,12 +1653,12 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | Service | Routes | Typed | No type needed | Missing |
 | --- | --- | --- | --- | --- |
 | Flow | 182 | 152 | 30 | 0 |
-| Hive | 219 | 186 | 33 | 0 |
+| Hive | 224 | 191 | 33 | 0 |
 | Nexus | 272 | 215 | 57 | 0 |
 | Combine | 148 | 135 | 13 | 0 |
 | Sharkfin | 140 | 114 | 26 | 0 |
 | Pylon | 61 | 47 | 14 | 0 |
-| **All** | 1022 | 849 | 173 | 0 |
+| **All** | 1027 | 854 | 173 | 0 |
 
 ### Flow
 
@@ -1894,6 +1904,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/v1/agents/me/handoff` | `AgentHandoff` |
 | PUT | `/v1/agents/me/handoff` | `PutHandoffRequest` → `AgentHandoff` |
 | DELETE | `/v1/agents/me/handoff` | None: no JSON body; `If-Match` with the `note_version` |
+| GET | `/v1/agents/me/pause/watch` | `AgentPauseState` |
 | GET | `/v1/agents/me/provisioning` | `ProvisioningResponse` |
 | GET | `/v1/agents/me/tool-bindings` | `ListToolBindingsResponse` |
 | GET | `/v1/agents/{id}` | `AgentRecord` |
@@ -1981,6 +1992,10 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/v1/documents/{id}/revisions` | `ListDocumentRevisionsResponse` |
 | GET | `/v1/documents/{id}/revisions/{number}` | `DocumentRevision` |
 | POST | `/v1/documents/{id}/revisions/{number}/restore` | `DocumentRecord` |
+| GET | `/v1/fleet/pause` | `FleetPauseSnapshot` |
+| POST | `/v1/fleet/pause` | `PauseAgentsRequest` → `FleetPauseSnapshot` |
+| GET | `/v1/fleet/pause/watch` | `FleetPauseSnapshot` |
+| POST | `/v1/fleet/resume` | `ResumeAgentsRequest` → `FleetPauseSnapshot` |
 | GET | `/v1/health` | `HiveHealth` |
 | GET | `/v1/me/devices/grants` | `ListDeviceGrantsResponse` |
 | GET | `/v1/me/devices/{kind}/{serial}/grants` | `DeviceGrants` |

@@ -98,6 +98,7 @@ export * from "./gen/workfort/hive/v1/auto_switch_pb.js";
 export * from "./gen/workfort/hive/v1/wake_pb.js";
 export * from "./gen/workfort/hive/v1/agent_api_pb.js";
 export * from "./gen/workfort/hive/v1/authz_invalidation_pb.js";
+export * from "./gen/workfort/hive/v1/agent_pause_pb.js";
 export * from "./gen/workfort/hive/v1/provisioning_pb.js";
 export * from "./gen/workfort/hive/v1/routing_pb.js";
 export * from "./gen/workfort/hive/v1/account_api_pb.js";
