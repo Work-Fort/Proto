@@ -87,6 +87,7 @@
             "description": "List your examples"
           }
         ],
+        "tags": [],
         "container": {
           "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
           "platforms": [
@@ -178,6 +179,7 @@
         },
         "license": "Apache-2.0",
         "commands": [],
+        "tags": [],
         "container": {
           "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
           "platforms": [
@@ -219,6 +221,7 @@
         },
         "license": "Apache-2.0",
         "commands": [],
+        "tags": [],
         "container": {
           "image": "ghcr.io/example-org/single-app:0.1.0@sha256:69ab57b6bb896d501f893a9a14cbebcae239664330620e457a8f91074451b827",
           "platforms": [
