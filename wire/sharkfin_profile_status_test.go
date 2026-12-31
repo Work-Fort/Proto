@@ -85,6 +85,24 @@ func TestAppearOfflineIsOnlyForTheCaller(t *testing.T) {
 	}
 }
 
+// TestChatUserDisplayName checks that a display name is kept, and that an empty
+// one is omitted.
+func TestChatUserDisplayName(t *testing.T) {
+	for raw, want := range map[string]string{
+		`{"username":"sam"}`:                             "",
+		`{"username":"sam","display_name":"Sam Rivera"}`: "Sam Rivera",
+	} {
+		user := &sharkfinv1.ChatUser{}
+		if err := wire.Unmarshal([]byte(raw), user); err != nil {
+			t.Fatal(err)
+		}
+		if got := user.GetDisplayName(); got != want {
+			t.Errorf("%s is read as %q", raw, got)
+		}
+		checkWire(t, &sharkfinv1.ChatUser{Username: "sam", DisplayName: want}, json.RawMessage(raw))
+	}
+}
+
 func TestSetMyStatusAppearOfflinePresence(t *testing.T) {
 	for raw, want := range map[string]*bool{
 		`{"text":"Lunch"}`:                        nil,

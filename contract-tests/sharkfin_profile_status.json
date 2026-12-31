@@ -20,6 +20,7 @@
     { "id": "profile without avatar and status", "type": "UserProfileUpdated", "body": { "username": "sam" } },
     { "id": "activity", "type": "UiActivityEvent", "body": {} },
     { "id": "chat user", "type": "ChatUser", "body": { "username": "sam", "online": true, "type": "user", "state": "active", "avatar_ref": "av_1_v2", "status": { "text": "In a meeting", "emoji": "📅", "expires_at": "2026-12-31T09:00:00Z" } } },
+    { "id": "chat user with a display name", "type": "ChatUser", "body": { "username": "sam", "online": true, "type": "user", "state": "active", "display_name": "Sam Rivera" } },
     { "id": "presence", "type": "UserPresence", "body": { "username": "sam", "type": "user", "online": true, "state": "active", "avatar_ref": "av_1_v2", "status": { "text": "Shipping", "custom_emoji_id": "cm_1" } } }
   ],
   "frames": [
@@ -38,7 +39,7 @@
     "MyAutoAwayResponse": ["preference", "policy", "effective_timeout_seconds"],
     "UserProfileUpdated": ["username", "avatar_ref", "status"],
     "UiActivityEvent": [],
-    "ChatUser": ["username", "online", "type", "state", "work_item", "last_seen", "metadata", "autocomplete_hidden", "avatar_ref", "status"],
+    "ChatUser": ["username", "online", "type", "state", "work_item", "last_seen", "metadata", "autocomplete_hidden", "avatar_ref", "status", "display_name"],
     "UserPresence": ["username", "type", "online", "state", "work_item", "last_seen", "connections", "resolved_handle", "avatar_ref", "status"]
   }
 }

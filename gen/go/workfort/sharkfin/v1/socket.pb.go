@@ -317,7 +317,11 @@ type ChatUser struct {
 	// user has no avatar. Never a signed URL.
 	AvatarRef string `protobuf:"bytes,9,opt,name=avatar_ref,json=avatarRef,proto3" json:"avatar_ref,omitempty"`
 	// Unset when the user has none.
-	Status        *UserStatus `protobuf:"bytes,10,opt,name=status,proto3" json:"status,omitempty"`
+	Status *UserStatus `protobuf:"bytes,10,opt,name=status,proto3" json:"status,omitempty"`
+	// Human-readable display name from the user's identity, for example
+	// "Sam Rivera". Optional and omitted when empty. For display only, never used
+	// for identity or authorization.
+	DisplayName   string `protobuf:"bytes,11,opt,name=display_name,json=displayName,proto3" json:"display_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -420,6 +424,13 @@ func (x *ChatUser) GetStatus() *UserStatus {
 		return x.Status
 	}
 	return nil
+}
+
+func (x *ChatUser) GetDisplayName() string {
+	if x != nil {
+		return x.DisplayName
+	}
+	return ""
 }
 
 // SocketSendMessageRequest is the `send_message` request. Unlike
@@ -3376,7 +3387,7 @@ const file_workfort_sharkfin_v1_socket_proto_rawDesc = "" +
 	"\x05state\x18\x01 \x01(\tR\x05state\x12\x1b\n" +
 	"\twork_item\x18\x02 \x01(\tR\bworkItem\"M\n" +
 	"\x15ListChatUsersResponse\x124\n" +
-	"\x05users\x18\x01 \x03(\v2\x1e.workfort.sharkfin.v1.ChatUserR\x05users\"\xfd\x02\n" +
+	"\x05users\x18\x01 \x03(\v2\x1e.workfort.sharkfin.v1.ChatUserR\x05users\"\xa0\x03\n" +
 	"\bChatUser\x12\x1a\n" +
 	"\busername\x18\x01 \x01(\tR\busername\x12\x16\n" +
 	"\x06online\x18\x02 \x01(\bR\x06online\x12\x12\n" +
@@ -3389,7 +3400,8 @@ const file_workfort_sharkfin_v1_socket_proto_rawDesc = "" +
 	"\n" +
 	"avatar_ref\x18\t \x01(\tR\tavatarRef\x128\n" +
 	"\x06status\x18\n" +
-	" \x01(\v2 .workfort.sharkfin.v1.UserStatusR\x06status\"\xae\x03\n" +
+	" \x01(\v2 .workfort.sharkfin.v1.UserStatusR\x06status\x12!\n" +
+	"\fdisplay_name\x18\v \x01(\tR\vdisplayName\"\xae\x03\n" +
 	"\x18SocketSendMessageRequest\x12\x18\n" +
 	"\achannel\x18\x01 \x01(\tR\achannel\x12\x12\n" +
 	"\x04body\x18\x02 \x01(\tR\x04body\x12 \n" +
