@@ -349,6 +349,29 @@ func TestUplinkDeliveryListFields(t *testing.T) {
 	}
 }
 
+// TestUplinkDeliveryImportant checks is_important and important_only: absent, true and false
+// stay different on the wire.
+func TestUplinkDeliveryImportant(t *testing.T) {
+	bodies := map[string]json.RawMessage{}
+	for _, v := range loadUplinkVectors(t).Messages {
+		bodies[v.ID] = v.Body
+	}
+	for suffix, want := range map[string]*bool{
+		"": nil, "-important": proto.Bool(true), "-important-false": proto.Bool(false),
+	} {
+		for id, got := range map[string]*bool{
+			"delivery":         readAccess[*uplinkv1.Delivery](t, bodies["delivery"+suffix]).IsImportant,
+			"delivery-summary": readAccess[*uplinkv1.DeliverySummary](t, bodies["delivery-summary"+suffix]).IsImportant,
+			"deliveries-query": readAccess[*uplinkv1.ListDeliveriesRequest](t, bodies["deliveries-query"+suffix]).ImportantOnly,
+			"delivery-patch":   readAccess[*uplinkv1.UpdateDeliveryRequest](t, bodies["delivery-patch"+suffix]).IsImportant,
+		} {
+			if (got == nil) != (want == nil) || got != nil && *got != *want {
+				t.Errorf("%s%s: wrong value or presence", id, suffix)
+			}
+		}
+	}
+}
+
 func TestUplinkRefusedBodies(t *testing.T) {
 	for _, v := range loadUplinkVectors(t).RefusedBodies {
 		mt, err := protoregistry.GlobalTypes.FindMessageByName(protoreflect.FullName(v.Type))
