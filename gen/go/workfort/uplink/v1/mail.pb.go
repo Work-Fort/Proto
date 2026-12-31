@@ -150,8 +150,9 @@ func (MailAuthResult) EnumDescriptor() ([]byte, []int) {
 type InboundDeliveryProvenance int32
 
 const (
-	// Outbound, or unknown. Readers treat it, and a value that they don't know, as not
-	// verified.
+	// Outbound, released from quarantine by a Fort admin
+	// (ReprocessQuarantinedRequest.target_mailbox_id), or unknown. Readers treat it,
+	// and a value that they don't know, as not verified.
 	InboundDeliveryProvenance_INBOUND_DELIVERY_PROVENANCE_UNSPECIFIED InboundDeliveryProvenance = 0
 	// The provider's trusted envelope named an address of this mailbox
 	// (InboundDomainVerification.envelope_routing_verified).
@@ -1104,7 +1105,8 @@ func (x *BodyLink) GetText() string {
 // AttachmentRef describes a stored file. It never has bytes or a URL.
 type AttachmentRef struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Of this delivery or draft. The same file elsewhere has another ID.
+	// Of this delivery, draft or quarantined message. The same file elsewhere has
+	// another ID.
 	Id       string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	Filename string `protobuf:"bytes,2,opt,name=filename,proto3" json:"filename,omitempty"`
 	// As the sender said. Not proof of what is in it.
@@ -2873,15 +2875,16 @@ func (x *RequestDraftReviewRequest) GetExpectedSnapshotHash() string {
 // also be PENDING_REVIEW and the user needs uplink:mailbox:approve_send.
 //
 // The caller's authenticated session proves which user calls, not that a person is
-// there. confirm and the hash prove neither: they only say what the client was
-// told to send. No field of a submission is evidence that a person was present.
+// there. The hash doesn't prove it either: it only says what the client was told to
+// send. A client may send right away, without asking its user again. No field of a
+// submission is evidence that a person was present.
 //
 // The first check that fails decides the answer:
 //  1. The caller's rights now, also for a repeat: permission_denied or not_found.
-//  2. confirm: confirmation_required.
-//  3. The caller has used the key for this draft: with the same request the
-//     recorded submission as it is now, although the draft is SUBMITTED; with
-//     another request idempotency_conflict.
+//  2. A required field is missing, or the key is too long: invalid_request.
+//  3. The caller has used the key for this draft: with the same request (whatever
+//     confirm says) the recorded submission as it is now, although the draft is
+//     SUBMITTED; with another request idempotency_conflict.
 //  4. The draft is SUBMITTED: state_conflict, whatever the key. A second key
 //     never sends it a second time.
 //  5. expected_revision (revision_conflict), then expected_snapshot_hash
@@ -2899,7 +2902,8 @@ type SubmitDraftRequest struct {
 	ExpectedRevision int64 `protobuf:"varint,1,opt,name=expected_revision,json=expectedRevision,proto3" json:"expected_revision,omitempty"`
 	// Required.
 	ExpectedSnapshotHash string `protobuf:"bytes,2,opt,name=expected_snapshot_hash,json=expectedSnapshotHash,proto3" json:"expected_snapshot_hash,omitempty"`
-	// Required to be true: the client says that its user chose to send exactly this.
+	// Optional, and ignored: true, false and absent do the same. It is here for older
+	// clients, which send true, and older servers, which wanted that.
 	Confirm bool `protobuf:"varint,3,opt,name=confirm,proto3" json:"confirm,omitempty"`
 	// Required. 1 to 255 bytes of UTF-8. Belongs to the caller and the draft.
 	IdempotencyKey string `protobuf:"bytes,4,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
@@ -3523,6 +3527,93 @@ func (x *ListSubmissionsResponse) GetNextPageToken() string {
 	return ""
 }
 
+// QuarantinedMessage is one message in quarantine with its content, so that a Fort
+// admin can decide what to do with it. Reading it changes nothing. It is here and not
+// in admin.proto because it has AttachmentRef.
+//
+// Everything in it is untrusted, and all addresses are claims. For a message that
+// Uplink can't read completely (SIZE_OR_MIME_LIMIT), fields may be empty.
+type QuarantinedMessage struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Item  *QuarantinedItem       `protobuf:"bytes,1,opt,name=item,proto3" json:"item,omitempty"`
+	// Plain Unicode, not escaped and not markup, like Delivery.body_text.
+	BodyText string `protobuf:"bytes,2,opt,name=body_text,json=bodyText,proto3" json:"body_text,omitempty"`
+	// The Cc header, as claimed.
+	Cc []*MailAddress `protobuf:"bytes,3,rep,name=cc,proto3" json:"cc,omitempty"`
+	// The addresses of the recipients that the message claims; see
+	// QuarantinedItem.claimed_recipients_count. Not proven.
+	ClaimedRecipients []string `protobuf:"bytes,4,rep,name=claimed_recipients,json=claimedRecipients,proto3" json:"claimed_recipients,omitempty"`
+	// What is attached. There are no download links while it is in quarantine.
+	Attachments   []*AttachmentRef `protobuf:"bytes,5,rep,name=attachments,proto3" json:"attachments,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *QuarantinedMessage) Reset() {
+	*x = QuarantinedMessage{}
+	mi := &file_workfort_uplink_v1_mail_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *QuarantinedMessage) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*QuarantinedMessage) ProtoMessage() {}
+
+func (x *QuarantinedMessage) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_uplink_v1_mail_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use QuarantinedMessage.ProtoReflect.Descriptor instead.
+func (*QuarantinedMessage) Descriptor() ([]byte, []int) {
+	return file_workfort_uplink_v1_mail_proto_rawDescGZIP(), []int{35}
+}
+
+func (x *QuarantinedMessage) GetItem() *QuarantinedItem {
+	if x != nil {
+		return x.Item
+	}
+	return nil
+}
+
+func (x *QuarantinedMessage) GetBodyText() string {
+	if x != nil {
+		return x.BodyText
+	}
+	return ""
+}
+
+func (x *QuarantinedMessage) GetCc() []*MailAddress {
+	if x != nil {
+		return x.Cc
+	}
+	return nil
+}
+
+func (x *QuarantinedMessage) GetClaimedRecipients() []string {
+	if x != nil {
+		return x.ClaimedRecipients
+	}
+	return nil
+}
+
+func (x *QuarantinedMessage) GetAttachments() []*AttachmentRef {
+	if x != nil {
+		return x.Attachments
+	}
+	return nil
+}
+
 var File_workfort_uplink_v1_mail_proto protoreflect.FileDescriptor
 
 const file_workfort_uplink_v1_mail_proto_rawDesc = "" +
@@ -3804,7 +3895,13 @@ const file_workfort_uplink_v1_mail_proto_rawDesc = "" +
 	"\x06_state\"\x83\x01\n" +
 	"\x17ListSubmissionsResponse\x12@\n" +
 	"\vsubmissions\x18\x01 \x03(\v2\x1e.workfort.uplink.v1.SubmissionR\vsubmissions\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken*\x9e\x01\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x8f\x02\n" +
+	"\x12QuarantinedMessage\x127\n" +
+	"\x04item\x18\x01 \x01(\v2#.workfort.uplink.v1.QuarantinedItemR\x04item\x12\x1b\n" +
+	"\tbody_text\x18\x02 \x01(\tR\bbodyText\x12/\n" +
+	"\x02cc\x18\x03 \x03(\v2\x1f.workfort.uplink.v1.MailAddressR\x02cc\x12-\n" +
+	"\x12claimed_recipients\x18\x04 \x03(\tR\x11claimedRecipients\x12C\n" +
+	"\vattachments\x18\x05 \x03(\v2!.workfort.uplink.v1.AttachmentRefR\vattachments*\x9e\x01\n" +
 	"\x0eDeliveryFolder\x12\x1f\n" +
 	"\x1bDELIVERY_FOLDER_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15DELIVERY_FOLDER_INBOX\x10\x01\x12\x18\n" +
@@ -3881,7 +3978,7 @@ func file_workfort_uplink_v1_mail_proto_rawDescGZIP() []byte {
 }
 
 var file_workfort_uplink_v1_mail_proto_enumTypes = make([]protoimpl.EnumInfo, 8)
-var file_workfort_uplink_v1_mail_proto_msgTypes = make([]protoimpl.MessageInfo, 36)
+var file_workfort_uplink_v1_mail_proto_msgTypes = make([]protoimpl.MessageInfo, 37)
 var file_workfort_uplink_v1_mail_proto_goTypes = []any{
 	(DeliveryFolder)(0),                              // 0: workfort.uplink.v1.DeliveryFolder
 	(MailAuthResult)(0),                              // 1: workfort.uplink.v1.MailAuthResult
@@ -3926,11 +4023,14 @@ var file_workfort_uplink_v1_mail_proto_goTypes = []any{
 	(*Submission)(nil),                               // 40: workfort.uplink.v1.Submission
 	(*ListSubmissionsRequest)(nil),                   // 41: workfort.uplink.v1.ListSubmissionsRequest
 	(*ListSubmissionsResponse)(nil),                  // 42: workfort.uplink.v1.ListSubmissionsResponse
-	nil,                                              // 43: workfort.uplink.v1.DraftAttachmentUploadIntent.RequiredHeadersEntry
-	(*timestamppb.Timestamp)(nil),                    // 44: google.protobuf.Timestamp
-	(MailDirection)(0),                               // 45: workfort.uplink.v1.MailDirection
-	(*InboxImportProvenance)(nil),                    // 46: workfort.uplink.v1.InboxImportProvenance
-	(*v1.ActorRef)(nil),                              // 47: workfort.common.v1.ActorRef
+	(*QuarantinedMessage)(nil),                       // 43: workfort.uplink.v1.QuarantinedMessage
+	nil,                                              // 44: workfort.uplink.v1.DraftAttachmentUploadIntent.RequiredHeadersEntry
+	(*timestamppb.Timestamp)(nil),                    // 45: google.protobuf.Timestamp
+	(MailDirection)(0),                               // 46: workfort.uplink.v1.MailDirection
+	(*InboxImportProvenance)(nil),                    // 47: workfort.uplink.v1.InboxImportProvenance
+	(*v1.ActorRef)(nil),                              // 48: workfort.common.v1.ActorRef
+	(*QuarantinedItem)(nil),                          // 49: workfort.uplink.v1.QuarantinedItem
+	(*MailAddress)(nil),                              // 50: workfort.uplink.v1.MailAddress
 }
 var file_workfort_uplink_v1_mail_proto_depIdxs = []int32{
 	10, // 0: workfort.uplink.v1.BodyBlock.paragraph:type_name -> workfort.uplink.v1.BodyParagraph
@@ -3943,14 +4043,14 @@ var file_workfort_uplink_v1_mail_proto_depIdxs = []int32{
 	15, // 7: workfort.uplink.v1.BodySpan.emphasis:type_name -> workfort.uplink.v1.BodyEmphasis
 	16, // 8: workfort.uplink.v1.BodySpan.link:type_name -> workfort.uplink.v1.BodyLink
 	14, // 9: workfort.uplink.v1.BodyEmphasis.spans:type_name -> workfort.uplink.v1.BodySpan
-	44, // 10: workfort.uplink.v1.AttachmentDownloadLink.expires_at:type_name -> google.protobuf.Timestamp
+	45, // 10: workfort.uplink.v1.AttachmentDownloadLink.expires_at:type_name -> google.protobuf.Timestamp
 	1,  // 11: workfort.uplink.v1.MailAuthSignals.spf:type_name -> workfort.uplink.v1.MailAuthResult
 	1,  // 12: workfort.uplink.v1.MailAuthSignals.dkim:type_name -> workfort.uplink.v1.MailAuthResult
 	1,  // 13: workfort.uplink.v1.MailAuthSignals.dmarc:type_name -> workfort.uplink.v1.MailAuthResult
-	45, // 14: workfort.uplink.v1.Delivery.direction:type_name -> workfort.uplink.v1.MailDirection
+	46, // 14: workfort.uplink.v1.Delivery.direction:type_name -> workfort.uplink.v1.MailDirection
 	0,  // 15: workfort.uplink.v1.Delivery.folder:type_name -> workfort.uplink.v1.DeliveryFolder
-	44, // 16: workfort.uplink.v1.Delivery.received_at:type_name -> google.protobuf.Timestamp
-	44, // 17: workfort.uplink.v1.Delivery.sent_at:type_name -> google.protobuf.Timestamp
+	45, // 16: workfort.uplink.v1.Delivery.received_at:type_name -> google.protobuf.Timestamp
+	45, // 17: workfort.uplink.v1.Delivery.sent_at:type_name -> google.protobuf.Timestamp
 	8,  // 18: workfort.uplink.v1.Delivery.from:type_name -> workfort.uplink.v1.EmailAddress
 	8,  // 19: workfort.uplink.v1.Delivery.reply_to:type_name -> workfort.uplink.v1.EmailAddress
 	8,  // 20: workfort.uplink.v1.Delivery.to:type_name -> workfort.uplink.v1.EmailAddress
@@ -3960,18 +4060,18 @@ var file_workfort_uplink_v1_mail_proto_depIdxs = []int32{
 	17, // 24: workfort.uplink.v1.Delivery.attachments:type_name -> workfort.uplink.v1.AttachmentRef
 	19, // 25: workfort.uplink.v1.Delivery.auth_signals:type_name -> workfort.uplink.v1.MailAuthSignals
 	2,  // 26: workfort.uplink.v1.Delivery.inbound_provenance:type_name -> workfort.uplink.v1.InboundDeliveryProvenance
-	46, // 27: workfort.uplink.v1.Delivery.inbox_import:type_name -> workfort.uplink.v1.InboxImportProvenance
-	45, // 28: workfort.uplink.v1.DeliverySummary.direction:type_name -> workfort.uplink.v1.MailDirection
+	47, // 27: workfort.uplink.v1.Delivery.inbox_import:type_name -> workfort.uplink.v1.InboxImportProvenance
+	46, // 28: workfort.uplink.v1.DeliverySummary.direction:type_name -> workfort.uplink.v1.MailDirection
 	0,  // 29: workfort.uplink.v1.DeliverySummary.folder:type_name -> workfort.uplink.v1.DeliveryFolder
-	44, // 30: workfort.uplink.v1.DeliverySummary.received_at:type_name -> google.protobuf.Timestamp
-	44, // 31: workfort.uplink.v1.DeliverySummary.sent_at:type_name -> google.protobuf.Timestamp
+	45, // 30: workfort.uplink.v1.DeliverySummary.received_at:type_name -> google.protobuf.Timestamp
+	45, // 31: workfort.uplink.v1.DeliverySummary.sent_at:type_name -> google.protobuf.Timestamp
 	8,  // 32: workfort.uplink.v1.DeliverySummary.from:type_name -> workfort.uplink.v1.EmailAddress
 	8,  // 33: workfort.uplink.v1.DeliverySummary.to:type_name -> workfort.uplink.v1.EmailAddress
 	2,  // 34: workfort.uplink.v1.DeliverySummary.inbound_provenance:type_name -> workfort.uplink.v1.InboundDeliveryProvenance
 	0,  // 35: workfort.uplink.v1.ListDeliveriesRequest.folder:type_name -> workfort.uplink.v1.DeliveryFolder
 	21, // 36: workfort.uplink.v1.ListDeliveriesResponse.deliveries:type_name -> workfort.uplink.v1.DeliverySummary
 	0,  // 37: workfort.uplink.v1.UpdateDeliveryRequest.folder:type_name -> workfort.uplink.v1.DeliveryFolder
-	47, // 38: workfort.uplink.v1.Draft.author:type_name -> workfort.common.v1.ActorRef
+	48, // 38: workfort.uplink.v1.Draft.author:type_name -> workfort.common.v1.ActorRef
 	8,  // 39: workfort.uplink.v1.Draft.from:type_name -> workfort.uplink.v1.EmailAddress
 	8,  // 40: workfort.uplink.v1.Draft.reply_to:type_name -> workfort.uplink.v1.EmailAddress
 	8,  // 41: workfort.uplink.v1.Draft.to:type_name -> workfort.uplink.v1.EmailAddress
@@ -3979,8 +4079,8 @@ var file_workfort_uplink_v1_mail_proto_depIdxs = []int32{
 	8,  // 43: workfort.uplink.v1.Draft.bcc:type_name -> workfort.uplink.v1.EmailAddress
 	17, // 44: workfort.uplink.v1.Draft.attachments:type_name -> workfort.uplink.v1.AttachmentRef
 	3,  // 45: workfort.uplink.v1.Draft.status:type_name -> workfort.uplink.v1.DraftStatus
-	44, // 46: workfort.uplink.v1.Draft.created_at:type_name -> google.protobuf.Timestamp
-	44, // 47: workfort.uplink.v1.Draft.updated_at:type_name -> google.protobuf.Timestamp
+	45, // 46: workfort.uplink.v1.Draft.created_at:type_name -> google.protobuf.Timestamp
+	45, // 47: workfort.uplink.v1.Draft.updated_at:type_name -> google.protobuf.Timestamp
 	3,  // 48: workfort.uplink.v1.ListDraftsRequest.status:type_name -> workfort.uplink.v1.DraftStatus
 	25, // 49: workfort.uplink.v1.ListDraftsResponse.drafts:type_name -> workfort.uplink.v1.Draft
 	8,  // 50: workfort.uplink.v1.CreateDraftRequest.reply_to:type_name -> workfort.uplink.v1.EmailAddress
@@ -3991,29 +4091,32 @@ var file_workfort_uplink_v1_mail_proto_depIdxs = []int32{
 	8,  // 55: workfort.uplink.v1.UpdateDraftRequest.to:type_name -> workfort.uplink.v1.EmailAddress
 	8,  // 56: workfort.uplink.v1.UpdateDraftRequest.cc:type_name -> workfort.uplink.v1.EmailAddress
 	8,  // 57: workfort.uplink.v1.UpdateDraftRequest.bcc:type_name -> workfort.uplink.v1.EmailAddress
-	44, // 58: workfort.uplink.v1.DraftAttachmentUploadIntent.expires_at:type_name -> google.protobuf.Timestamp
-	43, // 59: workfort.uplink.v1.DraftAttachmentUploadIntent.required_headers:type_name -> workfort.uplink.v1.DraftAttachmentUploadIntent.RequiredHeadersEntry
+	45, // 58: workfort.uplink.v1.DraftAttachmentUploadIntent.expires_at:type_name -> google.protobuf.Timestamp
+	44, // 59: workfort.uplink.v1.DraftAttachmentUploadIntent.required_headers:type_name -> workfort.uplink.v1.DraftAttachmentUploadIntent.RequiredHeadersEntry
 	6,  // 60: workfort.uplink.v1.SubmissionRecipientOutcome.header_kind:type_name -> workfort.uplink.v1.RecipientHeaderKind
 	7,  // 61: workfort.uplink.v1.SubmissionRecipientOutcome.state:type_name -> workfort.uplink.v1.SubmissionRecipientState
 	5,  // 62: workfort.uplink.v1.SubmissionRecipientOutcome.failure_reason:type_name -> workfort.uplink.v1.SubmissionFailureReason
-	44, // 63: workfort.uplink.v1.SubmissionRecipientOutcome.updated_at:type_name -> google.protobuf.Timestamp
-	47, // 64: workfort.uplink.v1.AgentSendProvenance.authorized_by:type_name -> workfort.common.v1.ActorRef
-	47, // 65: workfort.uplink.v1.Submission.submitted_by:type_name -> workfort.common.v1.ActorRef
-	47, // 66: workfort.uplink.v1.Submission.approved_by:type_name -> workfort.common.v1.ActorRef
+	45, // 63: workfort.uplink.v1.SubmissionRecipientOutcome.updated_at:type_name -> google.protobuf.Timestamp
+	48, // 64: workfort.uplink.v1.AgentSendProvenance.authorized_by:type_name -> workfort.common.v1.ActorRef
+	48, // 65: workfort.uplink.v1.Submission.submitted_by:type_name -> workfort.common.v1.ActorRef
+	48, // 66: workfort.uplink.v1.Submission.approved_by:type_name -> workfort.common.v1.ActorRef
 	38, // 67: workfort.uplink.v1.Submission.recipients:type_name -> workfort.uplink.v1.SubmissionRecipientOutcome
 	4,  // 68: workfort.uplink.v1.Submission.state:type_name -> workfort.uplink.v1.SubmissionState
 	5,  // 69: workfort.uplink.v1.Submission.failure_reason:type_name -> workfort.uplink.v1.SubmissionFailureReason
-	44, // 70: workfort.uplink.v1.Submission.retry_after:type_name -> google.protobuf.Timestamp
-	44, // 71: workfort.uplink.v1.Submission.created_at:type_name -> google.protobuf.Timestamp
-	44, // 72: workfort.uplink.v1.Submission.updated_at:type_name -> google.protobuf.Timestamp
+	45, // 70: workfort.uplink.v1.Submission.retry_after:type_name -> google.protobuf.Timestamp
+	45, // 71: workfort.uplink.v1.Submission.created_at:type_name -> google.protobuf.Timestamp
+	45, // 72: workfort.uplink.v1.Submission.updated_at:type_name -> google.protobuf.Timestamp
 	39, // 73: workfort.uplink.v1.Submission.agent_authorization:type_name -> workfort.uplink.v1.AgentSendProvenance
 	4,  // 74: workfort.uplink.v1.ListSubmissionsRequest.state:type_name -> workfort.uplink.v1.SubmissionState
 	40, // 75: workfort.uplink.v1.ListSubmissionsResponse.submissions:type_name -> workfort.uplink.v1.Submission
-	76, // [76:76] is the sub-list for method output_type
-	76, // [76:76] is the sub-list for method input_type
-	76, // [76:76] is the sub-list for extension type_name
-	76, // [76:76] is the sub-list for extension extendee
-	0,  // [0:76] is the sub-list for field type_name
+	49, // 76: workfort.uplink.v1.QuarantinedMessage.item:type_name -> workfort.uplink.v1.QuarantinedItem
+	50, // 77: workfort.uplink.v1.QuarantinedMessage.cc:type_name -> workfort.uplink.v1.MailAddress
+	17, // 78: workfort.uplink.v1.QuarantinedMessage.attachments:type_name -> workfort.uplink.v1.AttachmentRef
+	79, // [79:79] is the sub-list for method output_type
+	79, // [79:79] is the sub-list for method input_type
+	79, // [79:79] is the sub-list for extension type_name
+	79, // [79:79] is the sub-list for extension extendee
+	0,  // [0:79] is the sub-list for field type_name
 }
 
 func init() { file_workfort_uplink_v1_mail_proto_init() }
@@ -4045,7 +4148,7 @@ func file_workfort_uplink_v1_mail_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_uplink_v1_mail_proto_rawDesc), len(file_workfort_uplink_v1_mail_proto_rawDesc)),
 			NumEnums:      8,
-			NumMessages:   36,
+			NumMessages:   37,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -46,11 +46,14 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplink
 //
 // Consent
 // -------
+// A set by itself is the person's decision: one call with mailbox_id and import_mode
+// starts the import. A preview before it is optional.
+//
 // Preview changes nothing. It says what would happen now, and gives a
 // consent_digest. The person sees who can read the mailbox, and that forwards,
-// aliases and Bcc mail are included; then set sends back what they saw. It does
-// something only when all of that is still so, checked in the transaction that
-// writes the binding.
+// aliases and Bcc mail are included. A set may send back what they saw, all or a part
+// of it. Then it does something only when that is still so, checked in the
+// transaction that writes the binding. What it leaves out isn't checked.
 //
 // consent_digest covers: connection_id, connection_revision, account_fingerprint,
 // protocol, folder, mailbox_id, mailbox_revision, mailbox_class, Mailbox.sensitive,
@@ -60,11 +63,11 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplink
 // change of these changes it. It is opaque to clients: they send it back and never
 // compute it.
 //
-// So a consent works once. Each set and each revocation changes the last import
-// revision, and with it the digest: a set that was sent before can't start the import
-// again after a revocation, although it expects no ACTIVE binding and there is none.
-// It takes a new preview. For the same reason the page tokens of a preview end with
-// every set and revocation.
+// So a set with a digest works once. Each set and each revocation changes the last
+// import revision, and with it the digest: a set that was sent before can't start the
+// import again after a revocation, although it expects no ACTIVE binding and there is
+// none. It takes a new preview, or a set without a digest. For the same reason the page
+// tokens of a preview end with every set and revocation.
 //
 // The effective readers are all who can read the mailbox now, by the rules under
 // "Permissions" in admin.proto: every user and agent, also one who can only through a
@@ -87,15 +90,15 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplink
 //   1. The caller isn't a person, or has no uplink:provider:manage:
 //      permission_denied.
 //   2. What the request says by itself: invalid_request.
-//   3. confirm and acknowledges_whole_inbox: confirmation_required.
-//   4. The mailbox: not_found, or permission_denied without uplink:mailbox:manage.
-//   5. The connection's adapter isn't IMAP_SMTP: state_conflict.
-//   6. The effective readers aren't complete: directory_unavailable.
-//   7. The three expected revisions: revision_conflict.
-//   8. expected_account_fingerprint and expected_consent_digest: consent_conflict.
-//   9. The baseline of NEW_ONLY (below) can't be read: provider_unavailable.
+//   3. The mailbox: not_found, or permission_denied without uplink:mailbox:manage.
+//   4. The connection's adapter isn't IMAP_SMTP: state_conflict.
+//   5. The effective readers aren't complete: directory_unavailable.
+//   6. The expected revisions that it has: revision_conflict.
+//   7. expected_account_fingerprint and expected_consent_digest, if it has them:
+//      consent_conflict.
+//   8. The baseline of NEW_ONLY (below) can't be read: provider_unavailable.
 // Nothing changes then, and an ACTIVE binding stays as it is. A preview has the same
-// checks 1, 2, 4, 5 and 6. A revoke has 1 and 2, then not_found without a binding,
+// checks 1 to 5. A revoke has 1 and 2, then not_found without a binding,
 // permission_denied without uplink:mailbox:manage, revision_conflict, and
 // state_conflict when the binding is REVOKED.
 //
@@ -226,7 +229,8 @@ message InboxImportBinding {
   // Goes up with each change, and over all bindings of the connection: a new binding
   // goes on from the last one. So no revision stands for two of them.
   int64 revision = 9;
-  // What the person agreed to; see "Consent".
+  // Of what the person started, as Uplink computed it in the set, also when the
+  // request had none; see "Consent".
   string consent_digest = 10;
   // Of the shared policy (workfort.policy.v1), at the consent.
   int64 policy_revision = 11;
@@ -304,29 +308,37 @@ message PreviewInboxImportResponse {
   InboxImportBinding existing_binding = 20;
 }
 
-// SetInboxImportRequest starts the import, with what the person saw in the preview.
+// SetInboxImportRequest starts the import. Only mailbox_id and import_mode are
+// required. The expected_ fields are optional and checked only when they are given: a
+// client that showed a preview sends back what the person saw.
 message SetInboxImportRequest {
   // Required, like import_mode.
   string mailbox_id = 1;
   InboxImportMode import_mode = 2;
-  // Required. PreviewInboxImportResponse.connection_revision.
+  // Optional. PreviewInboxImportResponse.connection_revision. 0: not checked. A
+  // negative one is refused with 400.
   int64 expected_connection_revision = 3;
-  // Required. PreviewInboxImportResponse.mailbox_revision.
+  // Optional. PreviewInboxImportResponse.mailbox_revision. 0: not checked. A negative
+  // one is refused with 400.
   int64 expected_mailbox_revision = 4;
-  // The revision of existing_binding. Absent: the preview had none. Below 1 is
-  // refused with 400. When there is an ACTIVE binding and this is absent, or there is
-  // none and this is given, the answer is revision_conflict. A binding that was
+  // Optional. The revision of existing_binding. Below 1 is refused with 400. When it
+  // is given and there is no ACTIVE binding, or another one, the answer is
+  // revision_conflict. Absent without expected_consent_digest: not checked, and an
+  // ACTIVE binding is replaced. Absent with expected_consent_digest: the preview had
+  // none, so with an ACTIVE one the answer is revision_conflict. A binding that was
   // REVOKED since the preview is caught by expected_consent_digest.
   optional int64 expected_binding_revision = 5;
-  // Required. source.account_fingerprint.
+  // Optional. source.account_fingerprint. Empty: not checked.
   string expected_account_fingerprint = 6;
-  // Required.
+  // Optional. PreviewInboxImportResponse.consent_digest. Empty: not checked.
   string expected_consent_digest = 7;
-  // Must be true.
+  // Optional, and ignored, like acknowledges_whole_inbox: true, false and absent do
+  // the same. Both are here for older clients, which send true, and older servers,
+  // which wanted that.
   bool confirm = 8;
-  // Must be true: the person knows that all mail of the inbox comes along, whoever it
-  // was sent to, and that everyone who can read the mailbox, now or later, can read
-  // it.
+  // All mail of the inbox comes along, whoever it was sent to, and everyone who can
+  // read the mailbox, now or later, can read it. Clients say so, but nobody has to
+  // acknowledge it.
   bool acknowledges_whole_inbox = 9;
 }
 

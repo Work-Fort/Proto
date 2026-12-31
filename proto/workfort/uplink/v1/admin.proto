@@ -78,6 +78,7 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplink
 //                                          -> AgentSendAuthorizationUsage
 //   GET    /v1/quarantine                  query ListQuarantinedItemsRequest
 //                                          -> ListQuarantinedItemsResponse
+//   GET    /v1/quarantine/{quarantine_id}  -> QuarantinedMessage (mail.proto)
 //   POST   /v1/quarantine/{quarantine_id}/discard
 //                                          DiscardQuarantinedRequest -> 204
 //   POST   /v1/quarantine/{quarantine_id}/reprocess
@@ -127,7 +128,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplink
 // Refusals are workfort.common.v1.Problem. Its `code` is one of:
 //   invalid_request         400  breaks a rule of a field, or has something that
 //                                Uplink doesn't know
-//   confirmation_required   400  confirm, or acknowledges_whole_inbox, isn't true
+//   confirmation_required   400  only from older servers, which wanted confirm and
+//                                acknowledges_whole_inbox to be true
 //   permission_denied       403  the caller can see the resource, but may not do
 //                                this
 //   authorization_required  403  the agent has no ACTIVE authorization with this ID
@@ -191,9 +193,10 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplink
 //   - A caller is (kind, principal): a user's OIDC subject with its issuer, or an
 //     agent's ID, never a display name. A rule names them as "user:<sub>" or
 //     "agent:<id>", so a user and an agent with the same ID are never mixed up.
-//   - Administration never gives content. Neither uplink:policy:admin,
+//   - Administration never opens a mailbox. Neither uplink:policy:admin,
 //     uplink:provider:manage, uplink:mailbox:manage nor uplink:quarantine:manage
-//     lets anyone read mail.
+//     lets anyone read the mail in one. uplink:quarantine:manage shows the mail that
+//     is in quarantine, and only while it is there.
 //   - A direct grant is one of Uplink's own rules that names the caller itself,
 //     the exact permission and exactly one mailbox ID. A group, a team, "*", a
 //     bundle, a wildcard permission, and a missing or wildcard scope are not
@@ -985,10 +988,13 @@ message MailboxQuotaStatus {
 // ---------------------------------------------------------------------------
 // Quarantine (uplink:quarantine:manage, people only).
 //
-// Inbound mail that Uplink can't route with proof waits here. Nobody can send it
-// to a mailbox of their choice. It is triaged by metadata alone: no subject,
-// sender, recipient or body. Mail that can't be attributed to this Fort isn't
-// listed at all.
+// Inbound mail that Uplink can't route with proof waits here. A Fort admin can look
+// at it (GET /v1/quarantine/{quarantine_id}), and then discard it, have Uplink route
+// it again, or release it to a mailbox of their choice. Mail that can't be attributed
+// to this Fort isn't listed at all, and is not_found.
+//
+// Quarantined mail is untrusted data, like all mail. Everything that it says about
+// its sender and recipients is a claim.
 
 // QuarantineReason says why mail is in quarantine.
 enum QuarantineReason {
@@ -1003,6 +1009,17 @@ enum QuarantineReason {
   QUARANTINE_REASON_SIZE_OR_MIME_LIMIT = 4;
 }
 
+// MailAddress is an address of a quarantined message, with its name. It is the same
+// on the wire as EmailAddress in mail.proto, which this file can't import.
+message MailAddress {
+  // As the message says, so never proof of who they are.
+  string address = 1;
+  // As the message says. May be empty.
+  string display_name = 2;
+}
+
+// QuarantinedItem is a message in quarantine, as in the list. QuarantinedMessage in
+// mail.proto also has its content.
 message QuarantinedItem {
   string id = 1;
   string connection_id = 2;
@@ -1014,6 +1031,14 @@ message QuarantinedItem {
   int64 revision = 7;
   // When Uplink removes it by itself.
   google.protobuf.Timestamp retention_expires_at = 8;
+  // The From header, as claimed. Absent when there is none that can be read, or from
+  // a server that doesn't send it.
+  MailAddress from = 9;
+  // The To header, as claimed. It isn't the envelope, and doesn't say where the
+  // message belongs.
+  repeated MailAddress to = 10;
+  // Plain Unicode, not escaped and not markup. May be empty.
+  string subject = 11;
 }
 
 message ListQuarantinedItemsRequest {
@@ -1032,36 +1057,47 @@ message DiscardQuarantinedRequest {
   int64 expected_revision = 1;
 }
 
-// ReprocessQuarantinedRequest asks Uplink to route an item again, for example
-// after a domain was verified. It names no destination: Uplink takes only the one
-// that it can prove. The same key with the same request returns the recorded
-// answer, after the caller's rights were checked again; with another request it
-// is idempotency_conflict.
+// ReprocessQuarantinedRequest takes an item out of quarantine, in one of two ways:
+//   - Without target_mailbox_id Uplink routes it again, for example after a domain was
+//     verified, and takes only the destination that it can prove.
+//   - With target_mailbox_id a Fort admin releases it into that mailbox. The admin
+//     decides, so no envelope has to be proven.
+// The same key with the same request returns the recorded answer, after the caller's
+// rights were checked again; with another request, also with another
+// target_mailbox_id, it is idempotency_conflict.
 message ReprocessQuarantinedRequest {
   // Required.
   int64 expected_revision = 1;
   // Required. 1 to 255 bytes.
   string idempotency_key = 2;
+  // Empty: route it again automatically. Set: release it into this mailbox. One that
+  // doesn't exist is not_found, and the item stays. A release proves nothing: the
+  // delivery's inbound_provenance is UNSPECIFIED, which counts as not verified, and
+  // the admin gets no right to read the mailbox.
+  string target_mailbox_id = 3;
 }
 
 // ReprocessOutcome is what happened. Readers treat a value that they don't know
 // as STILL_UNROUTABLE.
 enum ReprocessOutcome {
   REPROCESS_OUTCOME_UNSPECIFIED = 0;
-  // Delivered. All of this held: the original envelope is proven, it has exactly
-  // one authorized destination in this Fort, that is a HUMAN mailbox, and the
-  // caller may read it (a sensitive one with uplink:mailbox:read_sensitive).
+  // Delivered. With target_mailbox_id: into that mailbox. Without it, all of this
+  // held: the original envelope is proven, it has exactly one authorized destination
+  // in this Fort, that is a HUMAN mailbox, and the caller may read it (a sensitive one
+  // with uplink:mailbox:read_sensitive).
   REPROCESS_OUTCOME_REPROCESSED = 1;
-  // Something of that didn't hold; the item stays. The answer doesn't say that a
-  // destination exists that the caller may not read.
+  // Only without target_mailbox_id: something of that didn't hold; the item stays.
+  // The answer doesn't say that a destination exists that the caller may not read.
+  // An admin can still release the item to a mailbox that they choose.
   REPROCESS_OUTCOME_STILL_UNROUTABLE = 2;
-  // It can never be delivered, for example because it is over a limit. It stays
+  // It can never be delivered, for example because it is over a limit, also not with
+  // target_mailbox_id. It stays
   // until it is discarded or its retention ends.
   REPROCESS_OUTCOME_REJECTED = 3;
 }
 
-// ReprocessQuarantinedResponse says only what happened, never where the mail went
-// or what is in it.
+// ReprocessQuarantinedResponse says only what happened, never where Uplink routed the
+// mail or what is in it.
 message ReprocessQuarantinedResponse {
   string quarantine_id = 1;
   ReprocessOutcome outcome = 2;

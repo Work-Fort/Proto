@@ -162,17 +162,19 @@ function enumsValid(schema: DescMessage, message: MessageShape<DescMessage>) {
   });
 }
 
+/** A hash that may be left out. */
+const optionalHash = (s: string) => s === "" || HASH.test(s);
+
 function setError(r: proto.SetInboxImportRequest) {
   const ok =
     enumsValid(proto.SetInboxImportRequestSchema, r) &&
     r.mailboxId !== "" &&
-    r.expectedConnectionRevision > 0n &&
-    r.expectedMailboxRevision > 0n &&
+    r.expectedConnectionRevision >= 0n &&
+    r.expectedMailboxRevision >= 0n &&
     (r.expectedBindingRevision === undefined || r.expectedBindingRevision > 0n) &&
-    HASH.test(r.expectedAccountFingerprint) &&
-    HASH.test(r.expectedConsentDigest);
-  if (!ok) return "invalid_request";
-  return r.confirm && r.acknowledgesWholeInbox ? undefined : "confirmation_required";
+    optionalHash(r.expectedAccountFingerprint) &&
+    optionalHash(r.expectedConsentDigest);
+  return ok ? undefined : "invalid_request";
 }
 
 /** What a request says by itself. */
@@ -316,18 +318,22 @@ function revoke(
   return Object.assign(clone(proto.InboxImportBindingSchema, b), change);
 }
 
-/** Why a set is refused; `p` is what a preview says now. */
+/** Why a set is refused; `p` is what a preview says now. What the request leaves out isn't checked. */
 function setRefusal(p: proto.PreviewInboxImportResponse, adapterKind: string, r: proto.SetInboxImportRequest) {
   const code = setError(r);
   if (code) return code;
   if (adapterKind !== "PROVIDER_ADAPTER_KIND_IMAP_SMTP") return "state_conflict";
+  const checksBinding = r.expectedBindingRevision !== undefined || r.expectedConsentDigest !== "";
   if (
-    r.expectedConnectionRevision !== p.connectionRevision ||
-    r.expectedMailboxRevision !== p.mailboxRevision ||
-    r.expectedBindingRevision !== p.existingBinding?.revision
+    (r.expectedConnectionRevision && r.expectedConnectionRevision !== p.connectionRevision) ||
+    (r.expectedMailboxRevision && r.expectedMailboxRevision !== p.mailboxRevision) ||
+    (checksBinding && r.expectedBindingRevision !== p.existingBinding?.revision)
   )
     return "revision_conflict";
-  if (r.expectedAccountFingerprint !== p.source?.accountFingerprint || r.expectedConsentDigest !== p.consentDigest)
+  if (
+    (r.expectedAccountFingerprint && r.expectedAccountFingerprint !== p.source?.accountFingerprint) ||
+    (r.expectedConsentDigest && r.expectedConsentDigest !== p.consentDigest)
+  )
     return "consent_conflict";
   return undefined;
 }

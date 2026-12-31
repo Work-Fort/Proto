@@ -272,6 +272,30 @@ func TestUplinkMessages(t *testing.T) {
 	}
 }
 
+// TestUplinkQuarantineInspectAndRelease reads what a Fort admin sees of a quarantined
+// message, and both ways out of quarantine.
+func TestUplinkQuarantineInspectAndRelease(t *testing.T) {
+	bodies := map[string]json.RawMessage{}
+	for _, v := range loadUplinkVectors(t).Messages {
+		bodies[v.ID] = v.Body
+	}
+	item := readAccess[*uplinkv1.ListQuarantinedItemsResponse](t, bodies["quarantine"]).Items[0]
+	if item.From.GetAddress() != "kim@example.org" || len(item.To) != 2 || item.Subject != "Plans" {
+		t.Errorf("item %v", item)
+	}
+	m := readAccess[*uplinkv1.QuarantinedMessage](t, bodies["quarantine-message"])
+	uplinkEqual(t, "item", m.Item, item)
+	if m.BodyText == "" || len(m.Cc) != 1 || len(m.Attachments) != 1 || len(m.ClaimedRecipients) != int(item.ClaimedRecipientsCount) {
+		t.Errorf("message %v", m)
+	}
+	for id, target := range map[string]string{"quarantine-reprocess": "", "quarantine-release": "mbx_team"} {
+		r := readAccess[*uplinkv1.ReprocessQuarantinedRequest](t, bodies[id])
+		if r.TargetMailboxId != target || r.ExpectedRevision != item.Revision || r.IdempotencyKey == "" {
+			t.Errorf("%s: %v", id, r)
+		}
+	}
+}
+
 func TestUplinkRefusedBodies(t *testing.T) {
 	for _, v := range loadUplinkVectors(t).RefusedBodies {
 		mt, err := protoregistry.GlobalTypes.FindMessageByName(protoreflect.FullName(v.Type))
@@ -1080,11 +1104,11 @@ func (s *uplinkDrafts) submit(step uplinkStep, c uplinkCaller, d *uplinkv1.Draft
 	switch {
 	case actor.Kind != "user" || !s.maySend(c, d.Author):
 		return "permission_denied"
-	case !r.Confirm:
-		return "confirmation_required"
 	case r.IdempotencyKey == "" || len(r.IdempotencyKey) > 255:
 		return "invalid_request"
 	}
+	// Ignored, also when a repeat is compared.
+	r.Confirm = false
 	key := step.Caller + "\x00" + r.IdempotencyKey
 	if run, ok := s.runs[key]; ok {
 		if !proto.Equal(run.request, r) {

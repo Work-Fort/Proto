@@ -1347,22 +1347,26 @@ Uplink isn't running yet, so its routes are here and not in the counts of
   domain, connection and `binding_revision`; a new connection invalidates it. Receiving also
   needs evidence of the real envelope recipients, which DNS records and signed webhooks
   aren't.
-- **Quarantine can't bypass routing.** It shows no subject, sender or recipient. Reprocessing
-  takes no destination and answers only with an outcome.
+- **A Fort admin decides about quarantined mail.** With `uplink:quarantine:manage` a person sees
+  the claimed sender, recipients and subject in the list, and the text and the names of the
+  attachments in `GET /v1/quarantine/{quarantine_id}`. Reprocessing without `target_mailbox_id`
+  takes only a destination that Uplink can prove; with it, the mail is released into that
+  mailbox. A release proves nothing about the mail, and doesn't let the admin read the mailbox.
 - **A whole inbox can go to one mailbox, when a person says so.** A sign-in to an IMAP or POP3
   account doesn't prove who its mail was sent to, so without an import it goes to quarantine.
-  A connection has at most one `ACTIVE` `InboxImportBinding`, for exactly one mailbox. The
-  preview shows everyone who can read that mailbox, in pages, and that forwards, aliases and
-  Bcc mail come along. The `PUT` sends back what the person saw: the revisions, the
-  `account_fingerprint` and a `consent_digest` over all of it, with every reader. If something
-  has changed, it is a `409` and nothing happens. `confirm` and `acknowledges_whole_inbox`
-  must be `true`, and `import_mode` says whether old mail comes too; it is never guessed.
+  A connection has at most one `ACTIVE` `InboxImportBinding`, for exactly one mailbox. One
+  `PUT` with `mailbox_id` and `import_mode` starts it; `import_mode` says whether old mail comes
+  too, and is never guessed. A preview is optional. It shows everyone who can read that mailbox,
+  in pages, and that forwards, aliases and Bcc mail come along. The `PUT` may send back what the
+  person saw: the revisions, the `account_fingerprint` and a `consent_digest` over all of it,
+  with every reader. If something that it sends has changed, it is a `409` and nothing happens.
+  `confirm` and `acknowledges_whole_inbox` are ignored, and stay for older clients.
   Preview, `PUT` and revoke are for people who may manage both the connection and the mailbox.
-- **A consent works once.** The digest and the page tokens also cover the connection's last
-  import revision, even of a revoked binding. A `PUT` that is sent again after a revocation is
-  a `409`; it takes a new preview.
-- **The readers are complete, or there is no preview.** A sensitive mailbox has only the people
-  with a direct `uplink:mailbox:read_sensitive`. If Uplink can't read the whole directory, the
+- **A `consent_digest` works once.** The digest and the page tokens also cover the connection's
+  last import revision, even of a revoked binding. A `PUT` with a digest that is sent again
+  after a revocation is a `409`.
+- **The readers are complete, or there is no preview and no import.** A sensitive mailbox has only
+  the people with a direct `uplink:mailbox:read_sensitive`. If Uplink can't read the whole directory, the
   answer is `503` `directory_unavailable`. The consent doesn't freeze access: whoever may read
   the mailbox later can read imported mail too, and clients say so.
 - **`NEW_ONLY` starts in the `PUT`.** Uplink stores what the inbox has at that moment with the
@@ -1382,9 +1386,9 @@ Uplink isn't running yet, so its routes are here and not in the counts of
   finalize it, also when repeating the call. Clients call `upload_url` over `https` with
   `credentials: 'omit'`, and the bucket's CORS rules allow `PUT` and `required_headers` from
   `*`, because desktop and Android shells have local origins.
-- **What was reviewed is what is sent.** `submit` takes the revision, the `snapshot_hash`,
-  `confirm` and an idempotency key. The same request returns the recorded submission after
-  the rights were checked again; anything else for a submitted draft is a `409`. Dispatch
+- **What was reviewed is what is sent.** `submit` takes the revision, the `snapshot_hash`
+  and an idempotency key; `confirm` is optional and ignored. The same request
+  returns the recorded submission after the rights were checked again; anything else for a submitted draft is a `409`. Dispatch
   checks the rights once more.
 - **Each recipient has its own outcome.** An event changes only the recipients that it names,
   and only queued and deferred ones are tried again.
@@ -1436,6 +1440,7 @@ once by its event ID, and only then answer `200`.
 | POST | `/v1/mailboxes/{mailbox_id}/send-authorizations/{authorization_id}/revoke` | `RevokeAgentSendAuthorizationRequest` → `AgentSendAuthorization` |
 | GET | `/v1/mailboxes/{mailbox_id}/send-authorizations/{authorization_id}/usage` | `AgentSendAuthorizationUsage` |
 | GET | `/v1/quarantine` | `ListQuarantinedItemsRequest` (query) → `ListQuarantinedItemsResponse` |
+| GET | `/v1/quarantine/{quarantine_id}` | `QuarantinedMessage` |
 | POST | `/v1/quarantine/{quarantine_id}/discard` | `DiscardQuarantinedRequest` |
 | POST | `/v1/quarantine/{quarantine_id}/reprocess` | `ReprocessQuarantinedRequest` → `ReprocessQuarantinedResponse` |
 | GET | `/v1/mailboxes/{mailbox_id}/deliveries` | `ListDeliveriesRequest` (query) → `ListDeliveriesResponse` |
