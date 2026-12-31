@@ -1,4 +1,4 @@
-import { fromJson, type JsonValue } from "@bufbuild/protobuf";
+import { fromBinary, fromJson, toBinary, toJson, type JsonValue } from "@bufbuild/protobuf";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -59,6 +59,28 @@ describe("certificate renewals", () => {
     const digest = `v1:sha256:${createHash("sha256").update(bytes).digest("hex")}`;
     expect(digest).toBe(x.digest);
     expect(entry.entryDigest).toBe(digest);
+  });
+
+  it("keeps an empty csr_der and its digest", () => {
+    const x = examples.find((e) => e.id === "no-csr")!;
+    const schema = CertificateRenewalOperationSchema;
+    const op = fromJson(schema, x.operation);
+    expect(op.entries[0]!.csrDer).toHaveLength(0);
+    // Field 13 is an empty value, between the key's fingerprint and tbs_der.
+    const { expectedKey, tbsDer } = op.entries[0]!;
+    const around = Buffer.concat([
+      Buffer.from(`${expectedKey!.publicKeyFingerprint}\n0:\n${tbsDer.length}:`),
+      tbsDer,
+    ]);
+    expect(Buffer.from(x.canonical_base64, "base64").includes(around)).toBe(true);
+
+    const json = toJson(schema, op, { useProtoFieldName: true });
+    expect(json).toEqual(x.operation);
+    for (const got of [fromJson(schema, json), fromBinary(schema, toBinary(schema, op))]) {
+      expect(got).toEqual(op);
+      const digest = createHash("sha256").update(canonical(got, got.entries[0]!)).digest("hex");
+      expect(`v1:sha256:${digest}`).toBe(x.digest);
+    }
   });
 
   it("reads a state it doesn't know as unknown", () => {
