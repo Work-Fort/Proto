@@ -15,14 +15,18 @@ import (
 	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/reflect/protoregistry"
 
+	armoryv1 "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1"
+	pylonv1 "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1"
 	starportv1 "github.com/Work-Fort/Proto/gen/go/workfort/starport/v1"
 	"github.com/Work-Fort/Proto/wire"
 )
 
-// importAuthority is what the caller and the project may do.
+// importAuthority is what counts for a request: the permissions of the caller in the
+// project, the catalogs that Pylon lists for the Fort, by CatalogSource.id, and the
+// repositories in Factory that may be written to.
 type importAuthority struct {
 	Grants               []string `json:"grants"`
-	EnrolledCatalogs     []string `json:"enrolled_catalogs"`
+	ApprovedCatalogs     []string `json:"approved_catalogs"`
 	WritableRepositories []string `json:"writable_repositories"`
 	Unavailable          bool     `json:"unavailable"`
 }
@@ -32,21 +36,22 @@ type importTransfer struct {
 	Base    string           `json:"base"`
 	Changes []starportChange `json:"changes"`
 	Catalog struct {
-		ReleaseID   string            `json:"release_id"`
-		EntryDigest string            `json:"entry_digest"`
-		Objects     map[string]string `json:"objects"`
+		Source           json.RawMessage   `json:"source"`
+		ReleaseArtifacts json.RawMessage   `json:"release_artifacts"`
+		EntryDigest      string            `json:"entry_digest"`
+		Objects          map[string]string `json:"objects"`
 	} `json:"catalog"`
-	LinksExpireAfter int               `json:"links_expire_after"`
-	Factory          map[string]string `json:"factory"`
-	Calls            []string          `json:"calls"`
-	State            string            `json:"state"`
-	Error            json.RawMessage   `json:"error"`
+	Factory map[string]string `json:"factory"`
+	Calls   []string          `json:"calls"`
+	State   string            `json:"state"`
+	Error   json.RawMessage   `json:"error"`
 }
 
 type importCall struct {
-	Changes       []starportChange `json:"changes"`
-	Authority     json.RawMessage  `json:"authority"`
-	DeliveryLinks []string         `json:"delivery_links"`
+	Changes         []starportChange `json:"changes"`
+	Authority       json.RawMessage  `json:"authority"`
+	CatalogURL      string           `json:"catalog_url"`
+	ArtifactBaseURL string           `json:"artifact_base_url"`
 	importAnswer
 }
 
@@ -131,7 +136,8 @@ type importRequest interface {
 
 var importPlatform = regexp.MustCompile(`^[a-z0-9]+/[a-z0-9_]+(/[a-z0-9.]+)?$`)
 
-// importDenied says whether the caller and the project may do all of the request.
+// importDenied says whether all of the request is allowed. The approval of a catalog
+// replaces no permission, and no permission replaces the approval.
 func importDenied(m importRequest, a importAuthority) starportCheck {
 	denied := starportv1.StarportErrorCode_STARPORT_ERROR_CODE_PERMISSION_DENIED
 	if a.Unavailable {
@@ -142,7 +148,7 @@ func importDenied(m importRequest, a importAuthority) starportCheck {
 	}
 	for i, in := range m.GetArtifactImports() {
 		// An empty ID names nothing to authorize; it is refused below.
-		if id := in.CatalogId; id != "" && !strings.Contains(id, "://") && !slices.Contains(a.EnrolledCatalogs, id) {
+		if id := in.CatalogId; id != "" && !strings.Contains(id, "://") && !slices.Contains(a.ApprovedCatalogs, id) {
 			return starportCheck{denied, fmt.Sprintf("artifact_imports[%d].catalog_id", i)}
 		}
 		if id := in.TargetImageRepoId; id != "" && !slices.Contains(a.WritableRepositories, id) {
@@ -237,7 +243,8 @@ func TestStarportImportRefusals(t *testing.T) {
 }
 
 // TestStarportImportReplays checks that the fingerprint of a request covers its
-// imports but no delivery link, and that only a new request starts a transfer.
+// imports but not where the catalog and its objects are, and that only a new request
+// starts a transfer.
 func TestStarportImportReplays(t *testing.T) {
 	vectors := loadImportVectors(t)
 	for _, v := range vectors.Replays {
@@ -258,9 +265,9 @@ func TestStarportImportReplays(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				for _, link := range c.DeliveryLinks {
-					if strings.Contains(string(canonical), link) {
-						t.Errorf("the fingerprint covers %s", link)
+				for _, address := range []string{c.CatalogURL, c.ArtifactBaseURL} {
+					if address != "" && strings.Contains(string(canonical), address) {
+						t.Errorf("the fingerprint covers %s", address)
 					}
 				}
 				fingerprint := fmt.Sprintf("%x", sha256.Sum256(canonical))
@@ -336,40 +343,36 @@ type importDescriptor struct {
 	Size   int    `json:"size"`
 }
 
-// importRun is a small model of how Starport imports one image. It gives the calls
-// and the field that doesn't fit, empty if the image was pinned.
-func importRun(in *starportv1.CatalogArtifactImportIntent, v importTransfer) (calls []string, field string) {
+// importRun is a small model of how Starport imports one image from the catalog at
+// source, whose release has the binding. It gives the calls and the field that doesn't
+// fit, empty if the image was pinned.
+func importRun(in *starportv1.CatalogArtifactImportIntent, source *pylonv1.CatalogSource, binding *armoryv1.ReleaseArtifactBinding, v importTransfer) (calls []string, field string) {
 	content := map[string]string{}
-	fetch := func(digests ...string) {
-		var missing []string
+	// fetch says whether it got all objects; it stops at the first 404.
+	fetch := func(kind string, digests ...string) bool {
 		for _, d := range digests {
-			if have, ok := v.Factory[d]; ok {
-				content[d] = have
-			} else {
-				missing = append(missing, d)
+			object, ok := v.Factory[d]
+			if !ok {
+				calls = append(calls, "GET "+artifactURL(binding.GetArtifactBaseUrl(), kind, d))
+				if object, ok = v.Catalog.Objects[d]; !ok {
+					return false
+				}
 			}
+			content[d] = object
 		}
-		for len(missing) > 0 {
-			calls = append(calls, "links "+in.ReleaseId+" "+strings.Join(missing, ","))
-			n := len(missing)
-			if v.LinksExpireAfter > 0 {
-				n = min(n, v.LinksExpireAfter)
-			}
-			for _, d := range missing[:n] {
-				calls = append(calls, "download "+d)
-				content[d] = v.Catalog.Objects[d]
-			}
-			missing = missing[n:]
-		}
+		return true
 	}
 	fits := func(digest string) bool {
 		return fmt.Sprintf("sha256:%x", sha256.Sum256([]byte(content[digest]))) == digest
 	}
+	calls = append(calls, "GET "+source.GetUrl())
 	if v.Catalog.EntryDigest != in.EntryDigest {
 		return calls, "entry_digest"
 	}
 	digest := in.PlatformManifestDigest
-	fetch(digest)
+	if !artifactBaseURLRE.MatchString(binding.GetArtifactBaseUrl()) || !fetch("manifests", digest) {
+		return calls, "platform_manifest_digest"
+	}
 	var manifest struct {
 		MediaType string             `json:"mediaType"`
 		Config    importDescriptor   `json:"config"`
@@ -384,7 +387,9 @@ func importRun(in *starportv1.CatalogArtifactImportIntent, v importTransfer) (ca
 	for _, b := range blobs {
 		digests = append(digests, b.Digest)
 	}
-	fetch(digests...)
+	if !fetch("blobs", digests...) {
+		return calls, "platform_manifest_digest"
+	}
 	for _, b := range blobs {
 		if !fits(b.Digest) || len(content[b.Digest]) != b.Size {
 			return calls, "platform_manifest_digest"
@@ -418,10 +423,13 @@ func TestStarportImportTransfers(t *testing.T) {
 			if c := importRefused(t, m, vectors.authority(t, nil)); c.code != 0 {
 				t.Fatalf("refused with %s for %s before the transfer", c.code, c.field)
 			}
-			if id := m.GetArtifactImports()[0].ReleaseId; id != v.Catalog.ReleaseID {
-				t.Fatalf("the catalog has %s, not %s", v.Catalog.ReleaseID, id)
+			in := m.GetArtifactImports()[0]
+			source := decodeStrict(t, "workfort.pylon.v1.CatalogSource", v.Catalog.Source).(*pylonv1.CatalogSource)
+			binding := decodeStrict(t, "workfort.armory.v1.ReleaseArtifactBinding", v.Catalog.ReleaseArtifacts).(*armoryv1.ReleaseArtifactBinding)
+			if source.Id != in.CatalogId || binding.ReleaseId != in.ReleaseId {
+				t.Fatalf("%s has %s, want %s with %s", source.Id, binding.ReleaseId, in.CatalogId, in.ReleaseId)
 			}
-			calls, field := importRun(m.GetArtifactImports()[0], v)
+			calls, field := importRun(in, source, binding, v)
 			if !slices.Equal(calls, v.Calls) {
 				t.Errorf("calls\n got %s\nwant %s", strings.Join(calls, "\n     "), strings.Join(v.Calls, "\n     "))
 			}

@@ -1,12 +1,12 @@
 {
   "version": 1,
-  "description": "Contract vectors for importing images from an Armory catalog with Starport. See \"Imports\" in proto/workfort/starport/v1/starport.proto. `authority` is what the caller and the project may do unless a refusal changes members of it. `requests` are accepted bodies; `transfers` are the images Starport copies because of them, empty if it asks Armory for nothing and pushes nothing. `refusals` are the request `base` after `changes` (the member at `path` set to `value`, or removed if there is none) or with another `authority`; nothing is stored or transferred for them. `refused_bodies` are `base` with a field that a strict reader doesn't know. `replays` are calls of one caller to one route, in order, each with the request `base` after `changes`, so all with the same idempotency_key: `delivery_links` are the links that Starport holds when the call comes in, and `transfers` is the number of images whose import the call starts. `transfers` are the first import of `base` after `changes`: `catalog` is what Armory has, with the bytes that it delivers for each digest, `factory` the objects that the repository has already, `links_expire_after` the number of downloads after which the links of one batch no longer work (missing: they don't expire), and `calls` what Starport does, in order. `links` asks for delivery links to objects of a release. `state` and `error` are those of the operation right after. The manifests, configs and layers are small texts with real digests. All values are made up.",
+  "description": "Contract vectors for importing images from an Armory catalog with Starport. See \"Imports\" in proto/workfort/starport/v1/starport.proto. `authority` is what counts for a request unless a refusal or call changes members of it: `grants` are the caller's permissions in the project, `approved_catalogs` the CatalogSource.id of every catalog that Pylon lists for the whole Fort (GET /api/catalog-sources, proto/workfort/pylon/v1/catalog_source.proto), and `writable_repositories` the Factory repositories that may be written to. None of the three stands in for another. `requests` are accepted bodies; `transfers` are the images Starport copies because of them, empty if it asks Armory for nothing and pushes nothing. `refusals` are the request `base` after `changes` (the member at `path` set to `value`, or removed if there is none) or with another `authority`; nothing is stored or transferred for them. `refused_bodies` are `base` with a field that a strict reader doesn't know. `replays` are calls of one caller to one route, in order, each with the request `base` after `changes`, so all with the same idempotency_key: `catalog_url` and `artifact_base_url` say where the catalog and its objects are when the call comes in, if a call has them, and `transfers` is the number of images whose import the call starts. `transfers` are the first import of `base` after `changes`: `catalog` is what Armory has: `source` is the CatalogSource in Pylon, `release_artifacts` the release's ReleaseArtifactBinding in the catalog at its URL (proto/workfort/armory/v1/catalog.proto), here without `platforms`, for which see armory_release_delivery_v1.json, and `objects` the bytes that the public storage has for each digest, where a digest that is missing is a 404; `factory` has the objects that the repository has already, and `calls` is what Starport does, in order. Each GET is of the catalog or of a public, immutable object, at a URL that Starport makes from artifact_base_url and the digest; no call asks for links. `state` and `error` are those of the operation right after. The manifests, configs and layers are small texts with real digests. All values are made up.",
   "authority": {
     "grants": [
       "starport:read",
       "starport:write"
     ],
-    "enrolled_catalogs": [
+    "approved_catalogs": [
       "cat_1"
     ],
     "writable_repositories": [
@@ -1168,14 +1168,28 @@
       "field": "artifact_imports[0].target_image_repo_id"
     },
     {
-      "id": "project-not-enrolled",
+      "id": "catalog-not-approved",
       "base": "create-import",
       "status": 403,
       "error": "STARPORT_ERROR_CODE_PERMISSION_DENIED",
       "field": "artifact_imports[0].catalog_id",
       "authority": {
-        "enrolled_catalogs": []
-      }
+        "approved_catalogs": []
+      },
+      "title": "The Fort approves no catalog; the other permissions don't replace that"
+    },
+    {
+      "id": "other-catalog-approved",
+      "base": "create-import",
+      "status": 403,
+      "error": "STARPORT_ERROR_CODE_PERMISSION_DENIED",
+      "field": "artifact_imports[0].catalog_id",
+      "authority": {
+        "approved_catalogs": [
+          "cat_2"
+        ]
+      },
+      "title": "The Fort approves only another catalog"
     },
     {
       "id": "caller-may-only-read",
@@ -1333,7 +1347,7 @@
       "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
       "field": "artifact_imports[0].catalog_id",
       "authority": {
-        "enrolled_catalogs": [
+        "approved_catalogs": [
           "cat_1",
           "cat_2"
         ]
@@ -1586,7 +1600,7 @@
       "error": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
       "field": "artifact_imports[1].catalog_id",
       "authority": {
-        "enrolled_catalogs": [
+        "approved_catalogs": [
           "cat_1",
           "cat_2"
         ]
@@ -1697,26 +1711,26 @@
   "replays": [
     {
       "id": "create-same-imports",
-      "title": "The same request gives the original operation, also after Starport got new delivery links",
+      "title": "The same request gives the original operation, also after the catalog or its objects moved",
       "base": "create-import",
       "calls": [
         {
+          "catalog_url": "https://apps.workfort.dev/catalog.json",
+          "artifact_base_url": "https://artifacts.apps.workfort.dev/v1",
           "status": 202,
           "operation_id": "spo_1",
           "transfers": 1
         },
         {
-          "delivery_links": [
-            "https://downloads.example.com/image?link=1"
-          ],
+          "catalog_url": "https://apps.workfort.dev/catalog.json",
+          "artifact_base_url": "https://artifacts2.apps.workfort.dev/v1",
           "status": 202,
           "operation_id": "spo_1",
           "transfers": 0
         },
         {
-          "delivery_links": [
-            "https://downloads.example.com/image?link=2"
-          ],
+          "catalog_url": "https://armory.example.com/catalog.json",
+          "artifact_base_url": "https://armory.example.com/files/v1",
           "status": 202,
           "operation_id": "spo_1",
           "transfers": 0
@@ -1899,6 +1913,15 @@
           "transfers": 0
         },
         {
+          "authority": {
+            "approved_catalogs": []
+          },
+          "status": 403,
+          "error": "STARPORT_ERROR_CODE_PERMISSION_DENIED",
+          "field": "artifact_imports[0].catalog_id",
+          "transfers": 0
+        },
+        {
           "status": 202,
           "operation_id": "spo_1",
           "transfers": 0
@@ -1907,26 +1930,26 @@
     },
     {
       "id": "rollout-same-imports",
-      "title": "The same request gives the original operation, also after Starport got new delivery links",
+      "title": "The same request gives the original operation, also after the catalog or its objects moved",
       "base": "rollout-import",
       "calls": [
         {
+          "catalog_url": "https://apps.workfort.dev/catalog.json",
+          "artifact_base_url": "https://artifacts.apps.workfort.dev/v1",
           "status": 202,
           "operation_id": "spo_1",
           "transfers": 2
         },
         {
-          "delivery_links": [
-            "https://downloads.example.com/image?link=1"
-          ],
+          "catalog_url": "https://apps.workfort.dev/catalog.json",
+          "artifact_base_url": "https://artifacts2.apps.workfort.dev/v1",
           "status": 202,
           "operation_id": "spo_1",
           "transfers": 0
         },
         {
-          "delivery_links": [
-            "https://downloads.example.com/image?link=2"
-          ],
+          "catalog_url": "https://armory.example.com/catalog.json",
+          "artifact_base_url": "https://armory.example.com/files/v1",
           "status": 202,
           "operation_id": "spo_1",
           "transfers": 0
@@ -2127,6 +2150,15 @@
           "transfers": 0
         },
         {
+          "authority": {
+            "approved_catalogs": []
+          },
+          "status": 403,
+          "error": "STARPORT_ERROR_CODE_PERMISSION_DENIED",
+          "field": "artifact_imports[0].catalog_id",
+          "transfers": 0
+        },
+        {
           "status": 202,
           "operation_id": "spo_1",
           "transfers": 0
@@ -2146,14 +2178,14 @@
       "value": "https://downloads.example.com/image"
     },
     {
-      "id": "delivery_link-in-create-import",
+      "id": "artifact_base_url-in-create-import",
       "base": "create-import",
       "path": [
         "artifact_imports",
         0,
-        "delivery_link"
+        "artifact_base_url"
       ],
-      "value": "https://downloads.example.com/image"
+      "value": "https://artifacts.apps.workfort.dev/v1"
     },
     {
       "id": "presigned_url-in-create-import",
@@ -2186,14 +2218,14 @@
       "value": "https://downloads.example.com/image"
     },
     {
-      "id": "delivery_link-in-rollout-import",
+      "id": "artifact_base_url-in-rollout-import",
       "base": "rollout-import",
       "path": [
         "artifact_imports",
         0,
-        "delivery_link"
+        "artifact_base_url"
       ],
-      "value": "https://downloads.example.com/image"
+      "value": "https://artifacts.apps.workfort.dev/v1"
     },
     {
       "id": "presigned_url-in-rollout-import",
@@ -2226,14 +2258,14 @@
       "value": "https://downloads.example.com/image"
     },
     {
-      "id": "delivery_link-in-create-source-only",
+      "id": "artifact_base_url-in-create-source-only",
       "base": "create-source-only",
       "path": [
         "release",
         "catalog_source",
-        "delivery_link"
+        "artifact_base_url"
       ],
-      "value": "https://downloads.example.com/image"
+      "value": "https://artifacts.apps.workfort.dev/v1"
     },
     {
       "id": "presigned_url-in-create-source-only",
@@ -2264,12 +2296,12 @@
       "value": "https://downloads.example.com/image"
     },
     {
-      "id": "delivery_link-in-create-source-only",
+      "id": "artifact_base_url-in-create-source-only",
       "base": "create-source-only",
       "path": [
-        "delivery_link"
+        "artifact_base_url"
       ],
-      "value": "https://downloads.example.com/image"
+      "value": "https://artifacts.apps.workfort.dev/v1"
     },
     {
       "id": "presigned_url-in-create-source-only",
@@ -2291,10 +2323,18 @@
   "transfers": [
     {
       "id": "all-missing",
-      "title": "Everything is checked before the first upload; the manifest goes last",
+      "title": "Everything is checked before the first upload; the manifest goes last. The objects are on a sibling host of the catalog",
       "base": "create-import",
       "catalog": {
-        "release_id": "rel_1",
+        "source": {
+          "id": "cat_1",
+          "name": "WorkFort Armory",
+          "url": "https://apps.workfort.dev/catalog.json"
+        },
+        "release_artifacts": {
+          "release_id": "rel_1",
+          "artifact_base_url": "https://artifacts.apps.workfort.dev/v1"
+        },
         "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "objects": {
           "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf\",\"size\":37},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190\",\"size\":11},{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345\",\"size\":11}]}",
@@ -2305,12 +2345,11 @@
       },
       "factory": {},
       "calls": [
-        "links rel_1 sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
-        "download sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
-        "links rel_1 sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf,sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190,sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
-        "download sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf",
-        "download sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190",
-        "download sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
+        "GET https://apps.workfort.dev/catalog.json",
+        "GET https://artifacts.apps.workfort.dev/v1/manifests/sha256/348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+        "GET https://artifacts.apps.workfort.dev/v1/blobs/sha256/9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf",
+        "GET https://artifacts.apps.workfort.dev/v1/blobs/sha256/ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190",
+        "GET https://artifacts.apps.workfort.dev/v1/blobs/sha256/51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
         "upload blob repo_web sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf",
         "upload blob repo_web sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190",
         "upload blob repo_web sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
@@ -2321,10 +2360,18 @@
     },
     {
       "id": "layer-in-factory",
-      "title": "Only what is missing is asked for",
+      "title": "Only what is missing is downloaded",
       "base": "create-import",
       "catalog": {
-        "release_id": "rel_1",
+        "source": {
+          "id": "cat_1",
+          "name": "WorkFort Armory",
+          "url": "https://apps.workfort.dev/catalog.json"
+        },
+        "release_artifacts": {
+          "release_id": "rel_1",
+          "artifact_base_url": "https://artifacts.apps.workfort.dev/v1"
+        },
         "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "objects": {
           "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf\",\"size\":37},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190\",\"size\":11},{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345\",\"size\":11}]}",
@@ -2337,11 +2384,10 @@
         "sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190": "web layer 1"
       },
       "calls": [
-        "links rel_1 sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
-        "download sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
-        "links rel_1 sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf,sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
-        "download sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf",
-        "download sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
+        "GET https://apps.workfort.dev/catalog.json",
+        "GET https://artifacts.apps.workfort.dev/v1/manifests/sha256/348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+        "GET https://artifacts.apps.workfort.dev/v1/blobs/sha256/9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf",
+        "GET https://artifacts.apps.workfort.dev/v1/blobs/sha256/51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
         "upload blob repo_web sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf",
         "upload blob repo_web sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
         "upload manifest repo_web sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
@@ -2351,10 +2397,18 @@
     },
     {
       "id": "all-in-factory",
-      "title": "Nothing is asked for or uploaded",
+      "title": "Only the catalog is read; no object is downloaded or uploaded",
       "base": "create-import",
       "catalog": {
-        "release_id": "rel_1",
+        "source": {
+          "id": "cat_1",
+          "name": "WorkFort Armory",
+          "url": "https://apps.workfort.dev/catalog.json"
+        },
+        "release_artifacts": {
+          "release_id": "rel_1",
+          "artifact_base_url": "https://artifacts.apps.workfort.dev/v1"
+        },
         "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "objects": {
           "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf\",\"size\":37},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190\",\"size\":11},{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345\",\"size\":11}]}",
@@ -2370,16 +2424,25 @@
         "sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345": "web layer 2"
       },
       "calls": [
+        "GET https://apps.workfort.dev/catalog.json",
         "pin repo_web sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867"
       ],
       "state": "OPERATION_STATE_RUNNING"
     },
     {
-      "id": "links-expire",
-      "title": "New links only for what remains, of the same release",
+      "id": "objects-on-the-catalog-host",
+      "title": "A self-hosted catalog can have its objects on its own host",
       "base": "create-import",
       "catalog": {
-        "release_id": "rel_1",
+        "source": {
+          "id": "cat_1",
+          "name": "Example Armory",
+          "url": "https://armory.example.com:8443/catalog.json"
+        },
+        "release_artifacts": {
+          "release_id": "rel_1",
+          "artifact_base_url": "https://armory.example.com:8443/files/v1"
+        },
         "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "objects": {
           "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf\",\"size\":37},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190\",\"size\":11},{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345\",\"size\":11}]}",
@@ -2388,17 +2451,13 @@
           "sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345": "web layer 2"
         }
       },
-      "links_expire_after": 1,
       "factory": {},
       "calls": [
-        "links rel_1 sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
-        "download sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
-        "links rel_1 sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf,sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190,sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
-        "download sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf",
-        "links rel_1 sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190,sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
-        "download sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190",
-        "links rel_1 sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
-        "download sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
+        "GET https://armory.example.com:8443/catalog.json",
+        "GET https://armory.example.com:8443/files/v1/manifests/sha256/348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+        "GET https://armory.example.com:8443/files/v1/blobs/sha256/9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf",
+        "GET https://armory.example.com:8443/files/v1/blobs/sha256/ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190",
+        "GET https://armory.example.com:8443/files/v1/blobs/sha256/51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
         "upload blob repo_web sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf",
         "upload blob repo_web sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190",
         "upload blob repo_web sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
@@ -2412,7 +2471,15 @@
       "title": "linux/arm64 also fits a config with a variant",
       "base": "create-import-arm64",
       "catalog": {
-        "release_id": "rel_1",
+        "source": {
+          "id": "cat_1",
+          "name": "WorkFort Armory",
+          "url": "https://apps.workfort.dev/catalog.json"
+        },
+        "release_artifacts": {
+          "release_id": "rel_1",
+          "artifact_base_url": "https://artifacts.apps.workfort.dev/v1"
+        },
         "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "objects": {
           "sha256:57b99d7c264a72fafc959bcfb355edd363b533fa8ba16d11df2c4a611e1663d4": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:b39868e3a2d80dff6e7e4180739e5301737354b50ce6db414e985229305970b2\",\"size\":52},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:edbbceef63b14190d2dca7f98e0d0dfa1afd3ffa8d53b6e4ade7f80845025057\",\"size\":11}]}",
@@ -2422,11 +2489,10 @@
       },
       "factory": {},
       "calls": [
-        "links rel_1 sha256:57b99d7c264a72fafc959bcfb355edd363b533fa8ba16d11df2c4a611e1663d4",
-        "download sha256:57b99d7c264a72fafc959bcfb355edd363b533fa8ba16d11df2c4a611e1663d4",
-        "links rel_1 sha256:b39868e3a2d80dff6e7e4180739e5301737354b50ce6db414e985229305970b2,sha256:edbbceef63b14190d2dca7f98e0d0dfa1afd3ffa8d53b6e4ade7f80845025057",
-        "download sha256:b39868e3a2d80dff6e7e4180739e5301737354b50ce6db414e985229305970b2",
-        "download sha256:edbbceef63b14190d2dca7f98e0d0dfa1afd3ffa8d53b6e4ade7f80845025057",
+        "GET https://apps.workfort.dev/catalog.json",
+        "GET https://artifacts.apps.workfort.dev/v1/manifests/sha256/57b99d7c264a72fafc959bcfb355edd363b533fa8ba16d11df2c4a611e1663d4",
+        "GET https://artifacts.apps.workfort.dev/v1/blobs/sha256/b39868e3a2d80dff6e7e4180739e5301737354b50ce6db414e985229305970b2",
+        "GET https://artifacts.apps.workfort.dev/v1/blobs/sha256/edbbceef63b14190d2dca7f98e0d0dfa1afd3ffa8d53b6e4ade7f80845025057",
         "upload blob repo_web sha256:b39868e3a2d80dff6e7e4180739e5301737354b50ce6db414e985229305970b2",
         "upload blob repo_web sha256:edbbceef63b14190d2dca7f98e0d0dfa1afd3ffa8d53b6e4ade7f80845025057",
         "upload manifest repo_web sha256:57b99d7c264a72fafc959bcfb355edd363b533fa8ba16d11df2c4a611e1663d4",
@@ -2439,7 +2505,15 @@
       "title": "The release has another entry",
       "base": "create-import",
       "catalog": {
-        "release_id": "rel_1",
+        "source": {
+          "id": "cat_1",
+          "name": "WorkFort Armory",
+          "url": "https://apps.workfort.dev/catalog.json"
+        },
+        "release_artifacts": {
+          "release_id": "rel_1",
+          "artifact_base_url": "https://artifacts.apps.workfort.dev/v1"
+        },
         "entry_digest": "sha256:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
         "objects": {
           "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf\",\"size\":37},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190\",\"size\":11},{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345\",\"size\":11}]}",
@@ -2449,7 +2523,9 @@
         }
       },
       "factory": {},
-      "calls": [],
+      "calls": [
+        "GET https://apps.workfort.dev/catalog.json"
+      ],
       "state": "OPERATION_STATE_FAILED",
       "error": {
         "code": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
@@ -2461,7 +2537,15 @@
       "title": "The catalog delivers other bytes for the manifest",
       "base": "create-import",
       "catalog": {
-        "release_id": "rel_1",
+        "source": {
+          "id": "cat_1",
+          "name": "WorkFort Armory",
+          "url": "https://apps.workfort.dev/catalog.json"
+        },
+        "release_artifacts": {
+          "release_id": "rel_1",
+          "artifact_base_url": "https://artifacts.apps.workfort.dev/v1"
+        },
         "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "objects": {
           "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf\",\"size\":37},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:866ce749aae6963c036ff9198ed8d924db5e08e1ddcb199909ac2700bd375c97\",\"size\":11}]}",
@@ -2472,8 +2556,8 @@
       },
       "factory": {},
       "calls": [
-        "links rel_1 sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
-        "download sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867"
+        "GET https://apps.workfort.dev/catalog.json",
+        "GET https://artifacts.apps.workfort.dev/v1/manifests/sha256/348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867"
       ],
       "state": "OPERATION_STATE_FAILED",
       "error": {
@@ -2506,7 +2590,15 @@
         }
       ],
       "catalog": {
-        "release_id": "rel_1",
+        "source": {
+          "id": "cat_1",
+          "name": "WorkFort Armory",
+          "url": "https://apps.workfort.dev/catalog.json"
+        },
+        "release_artifacts": {
+          "release_id": "rel_1",
+          "artifact_base_url": "https://artifacts.apps.workfort.dev/v1"
+        },
         "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "objects": {
           "sha256:e29d3f42cccc5c258f181be532f916abef4b232de167fb3bf7c49e9fb276d8a3": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.index.v1+json\",\"manifests\":[{\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"digest\":\"sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867\",\"size\":542,\"platform\":{\"os\":\"linux\",\"architecture\":\"amd64\"}}]}",
@@ -2515,8 +2607,8 @@
       },
       "factory": {},
       "calls": [
-        "links rel_1 sha256:e29d3f42cccc5c258f181be532f916abef4b232de167fb3bf7c49e9fb276d8a3",
-        "download sha256:e29d3f42cccc5c258f181be532f916abef4b232de167fb3bf7c49e9fb276d8a3"
+        "GET https://apps.workfort.dev/catalog.json",
+        "GET https://artifacts.apps.workfort.dev/v1/manifests/sha256/e29d3f42cccc5c258f181be532f916abef4b232de167fb3bf7c49e9fb276d8a3"
       ],
       "state": "OPERATION_STATE_FAILED",
       "error": {
@@ -2539,7 +2631,15 @@
         }
       ],
       "catalog": {
-        "release_id": "rel_1",
+        "source": {
+          "id": "cat_1",
+          "name": "WorkFort Armory",
+          "url": "https://apps.workfort.dev/catalog.json"
+        },
+        "release_artifacts": {
+          "release_id": "rel_1",
+          "artifact_base_url": "https://artifacts.apps.workfort.dev/v1"
+        },
         "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "objects": {
           "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf\",\"size\":37},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190\",\"size\":11},{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345\",\"size\":11}]}",
@@ -2550,12 +2650,11 @@
       },
       "factory": {},
       "calls": [
-        "links rel_1 sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
-        "download sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
-        "links rel_1 sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf,sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190,sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
-        "download sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf",
-        "download sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190",
-        "download sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345"
+        "GET https://apps.workfort.dev/catalog.json",
+        "GET https://artifacts.apps.workfort.dev/v1/manifests/sha256/348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+        "GET https://artifacts.apps.workfort.dev/v1/blobs/sha256/9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf",
+        "GET https://artifacts.apps.workfort.dev/v1/blobs/sha256/ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190",
+        "GET https://artifacts.apps.workfort.dev/v1/blobs/sha256/51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345"
       ],
       "state": "OPERATION_STATE_FAILED",
       "error": {
@@ -2578,7 +2677,15 @@
         }
       ],
       "catalog": {
-        "release_id": "rel_1",
+        "source": {
+          "id": "cat_1",
+          "name": "WorkFort Armory",
+          "url": "https://apps.workfort.dev/catalog.json"
+        },
+        "release_artifacts": {
+          "release_id": "rel_1",
+          "artifact_base_url": "https://artifacts.apps.workfort.dev/v1"
+        },
         "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "objects": {
           "sha256:57b99d7c264a72fafc959bcfb355edd363b533fa8ba16d11df2c4a611e1663d4": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:b39868e3a2d80dff6e7e4180739e5301737354b50ce6db414e985229305970b2\",\"size\":52},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:edbbceef63b14190d2dca7f98e0d0dfa1afd3ffa8d53b6e4ade7f80845025057\",\"size\":11}]}",
@@ -2588,11 +2695,10 @@
       },
       "factory": {},
       "calls": [
-        "links rel_1 sha256:57b99d7c264a72fafc959bcfb355edd363b533fa8ba16d11df2c4a611e1663d4",
-        "download sha256:57b99d7c264a72fafc959bcfb355edd363b533fa8ba16d11df2c4a611e1663d4",
-        "links rel_1 sha256:b39868e3a2d80dff6e7e4180739e5301737354b50ce6db414e985229305970b2,sha256:edbbceef63b14190d2dca7f98e0d0dfa1afd3ffa8d53b6e4ade7f80845025057",
-        "download sha256:b39868e3a2d80dff6e7e4180739e5301737354b50ce6db414e985229305970b2",
-        "download sha256:edbbceef63b14190d2dca7f98e0d0dfa1afd3ffa8d53b6e4ade7f80845025057"
+        "GET https://apps.workfort.dev/catalog.json",
+        "GET https://artifacts.apps.workfort.dev/v1/manifests/sha256/57b99d7c264a72fafc959bcfb355edd363b533fa8ba16d11df2c4a611e1663d4",
+        "GET https://artifacts.apps.workfort.dev/v1/blobs/sha256/b39868e3a2d80dff6e7e4180739e5301737354b50ce6db414e985229305970b2",
+        "GET https://artifacts.apps.workfort.dev/v1/blobs/sha256/edbbceef63b14190d2dca7f98e0d0dfa1afd3ffa8d53b6e4ade7f80845025057"
       ],
       "state": "OPERATION_STATE_FAILED",
       "error": {
@@ -2605,7 +2711,15 @@
       "title": "The catalog delivers other bytes for the config",
       "base": "create-import",
       "catalog": {
-        "release_id": "rel_1",
+        "source": {
+          "id": "cat_1",
+          "name": "WorkFort Armory",
+          "url": "https://apps.workfort.dev/catalog.json"
+        },
+        "release_artifacts": {
+          "release_id": "rel_1",
+          "artifact_base_url": "https://artifacts.apps.workfort.dev/v1"
+        },
         "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "objects": {
           "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf\",\"size\":37},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190\",\"size\":11},{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345\",\"size\":11}]}",
@@ -2616,12 +2730,11 @@
       },
       "factory": {},
       "calls": [
-        "links rel_1 sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
-        "download sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
-        "links rel_1 sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf,sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190,sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
-        "download sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf",
-        "download sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190",
-        "download sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345"
+        "GET https://apps.workfort.dev/catalog.json",
+        "GET https://artifacts.apps.workfort.dev/v1/manifests/sha256/348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+        "GET https://artifacts.apps.workfort.dev/v1/blobs/sha256/9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf",
+        "GET https://artifacts.apps.workfort.dev/v1/blobs/sha256/ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190",
+        "GET https://artifacts.apps.workfort.dev/v1/blobs/sha256/51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345"
       ],
       "state": "OPERATION_STATE_FAILED",
       "error": {
@@ -2634,7 +2747,15 @@
       "title": "The catalog delivers other bytes for a layer",
       "base": "create-import",
       "catalog": {
-        "release_id": "rel_1",
+        "source": {
+          "id": "cat_1",
+          "name": "WorkFort Armory",
+          "url": "https://apps.workfort.dev/catalog.json"
+        },
+        "release_artifacts": {
+          "release_id": "rel_1",
+          "artifact_base_url": "https://artifacts.apps.workfort.dev/v1"
+        },
         "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "objects": {
           "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf\",\"size\":37},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190\",\"size\":11},{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345\",\"size\":11}]}",
@@ -2645,12 +2766,11 @@
       },
       "factory": {},
       "calls": [
-        "links rel_1 sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
-        "download sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
-        "links rel_1 sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf,sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190,sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
-        "download sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf",
-        "download sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190",
-        "download sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345"
+        "GET https://apps.workfort.dev/catalog.json",
+        "GET https://artifacts.apps.workfort.dev/v1/manifests/sha256/348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+        "GET https://artifacts.apps.workfort.dev/v1/blobs/sha256/9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf",
+        "GET https://artifacts.apps.workfort.dev/v1/blobs/sha256/ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190",
+        "GET https://artifacts.apps.workfort.dev/v1/blobs/sha256/51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345"
       ],
       "state": "OPERATION_STATE_FAILED",
       "error": {
@@ -2683,7 +2803,15 @@
         }
       ],
       "catalog": {
-        "release_id": "rel_1",
+        "source": {
+          "id": "cat_1",
+          "name": "WorkFort Armory",
+          "url": "https://apps.workfort.dev/catalog.json"
+        },
+        "release_artifacts": {
+          "release_id": "rel_1",
+          "artifact_base_url": "https://artifacts.apps.workfort.dev/v1"
+        },
         "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
         "objects": {
           "sha256:57963cb66d8764f08cabf5d275841a1571f29b967553321f128e727ef7cd57a8": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf\",\"size\":37},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190\",\"size\":11},{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345\",\"size\":5}]}",
@@ -2694,12 +2822,182 @@
       },
       "factory": {},
       "calls": [
-        "links rel_1 sha256:57963cb66d8764f08cabf5d275841a1571f29b967553321f128e727ef7cd57a8",
-        "download sha256:57963cb66d8764f08cabf5d275841a1571f29b967553321f128e727ef7cd57a8",
-        "links rel_1 sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf,sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190,sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
-        "download sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf",
-        "download sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190",
-        "download sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345"
+        "GET https://apps.workfort.dev/catalog.json",
+        "GET https://artifacts.apps.workfort.dev/v1/manifests/sha256/57963cb66d8764f08cabf5d275841a1571f29b967553321f128e727ef7cd57a8",
+        "GET https://artifacts.apps.workfort.dev/v1/blobs/sha256/9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf",
+        "GET https://artifacts.apps.workfort.dev/v1/blobs/sha256/ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190",
+        "GET https://artifacts.apps.workfort.dev/v1/blobs/sha256/51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345"
+      ],
+      "state": "OPERATION_STATE_FAILED",
+      "error": {
+        "code": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+        "field": "artifact_imports[0].platform_manifest_digest"
+      }
+    },
+    {
+      "id": "layer-gone-but-in-factory",
+      "title": "A layer that Factory has isn't downloaded, so it doesn't matter that it is a 404",
+      "base": "create-import",
+      "catalog": {
+        "source": {
+          "id": "cat_1",
+          "name": "WorkFort Armory",
+          "url": "https://apps.workfort.dev/catalog.json"
+        },
+        "release_artifacts": {
+          "release_id": "rel_1",
+          "artifact_base_url": "https://artifacts.apps.workfort.dev/v1"
+        },
+        "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "objects": {
+          "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf\",\"size\":37},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190\",\"size\":11},{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345\",\"size\":11}]}",
+          "sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf": "{\"architecture\":\"amd64\",\"os\":\"linux\"}",
+          "sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345": "web layer 2"
+        }
+      },
+      "factory": {
+        "sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190": "web layer 1"
+      },
+      "calls": [
+        "GET https://apps.workfort.dev/catalog.json",
+        "GET https://artifacts.apps.workfort.dev/v1/manifests/sha256/348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+        "GET https://artifacts.apps.workfort.dev/v1/blobs/sha256/9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf",
+        "GET https://artifacts.apps.workfort.dev/v1/blobs/sha256/51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
+        "upload blob repo_web sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf",
+        "upload blob repo_web sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345",
+        "upload manifest repo_web sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+        "pin repo_web sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867"
+      ],
+      "state": "OPERATION_STATE_RUNNING"
+    },
+    {
+      "id": "manifest-gone",
+      "title": "The manifest is a 404, as after a delisting",
+      "base": "create-import",
+      "catalog": {
+        "source": {
+          "id": "cat_1",
+          "name": "WorkFort Armory",
+          "url": "https://apps.workfort.dev/catalog.json"
+        },
+        "release_artifacts": {
+          "release_id": "rel_1",
+          "artifact_base_url": "https://artifacts.apps.workfort.dev/v1"
+        },
+        "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "objects": {
+          "sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf": "{\"architecture\":\"amd64\",\"os\":\"linux\"}",
+          "sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190": "web layer 1",
+          "sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345": "web layer 2"
+        }
+      },
+      "factory": {},
+      "calls": [
+        "GET https://apps.workfort.dev/catalog.json",
+        "GET https://artifacts.apps.workfort.dev/v1/manifests/sha256/348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867"
+      ],
+      "state": "OPERATION_STATE_FAILED",
+      "error": {
+        "code": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+        "field": "artifact_imports[0].platform_manifest_digest"
+      }
+    },
+    {
+      "id": "manifest-gone-blobs-in-factory",
+      "title": "The same with all blobs in Factory",
+      "base": "create-import",
+      "catalog": {
+        "source": {
+          "id": "cat_1",
+          "name": "WorkFort Armory",
+          "url": "https://apps.workfort.dev/catalog.json"
+        },
+        "release_artifacts": {
+          "release_id": "rel_1",
+          "artifact_base_url": "https://artifacts.apps.workfort.dev/v1"
+        },
+        "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "objects": {
+          "sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf": "{\"architecture\":\"amd64\",\"os\":\"linux\"}",
+          "sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190": "web layer 1",
+          "sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345": "web layer 2"
+        }
+      },
+      "factory": {
+        "sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf": "{\"architecture\":\"amd64\",\"os\":\"linux\"}",
+        "sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190": "web layer 1",
+        "sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345": "web layer 2"
+      },
+      "calls": [
+        "GET https://apps.workfort.dev/catalog.json",
+        "GET https://artifacts.apps.workfort.dev/v1/manifests/sha256/348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867"
+      ],
+      "state": "OPERATION_STATE_FAILED",
+      "error": {
+        "code": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+        "field": "artifact_imports[0].platform_manifest_digest"
+      }
+    },
+    {
+      "id": "layer-gone",
+      "title": "The last layer is a 404: nothing is uploaded",
+      "base": "create-import",
+      "catalog": {
+        "source": {
+          "id": "cat_1",
+          "name": "WorkFort Armory",
+          "url": "https://apps.workfort.dev/catalog.json"
+        },
+        "release_artifacts": {
+          "release_id": "rel_1",
+          "artifact_base_url": "https://artifacts.apps.workfort.dev/v1"
+        },
+        "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "objects": {
+          "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf\",\"size\":37},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190\",\"size\":11},{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345\",\"size\":11}]}",
+          "sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf": "{\"architecture\":\"amd64\",\"os\":\"linux\"}",
+          "sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190": "web layer 1"
+        }
+      },
+      "factory": {},
+      "calls": [
+        "GET https://apps.workfort.dev/catalog.json",
+        "GET https://artifacts.apps.workfort.dev/v1/manifests/sha256/348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867",
+        "GET https://artifacts.apps.workfort.dev/v1/blobs/sha256/9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf",
+        "GET https://artifacts.apps.workfort.dev/v1/blobs/sha256/ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190",
+        "GET https://artifacts.apps.workfort.dev/v1/blobs/sha256/51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345"
+      ],
+      "state": "OPERATION_STATE_FAILED",
+      "error": {
+        "code": "STARPORT_ERROR_CODE_INVALID_ARGUMENT",
+        "field": "artifact_imports[0].platform_manifest_digest"
+      }
+    },
+    {
+      "id": "base-url-without-tls",
+      "title": "An artifact_base_url that breaks its rules: no object is requested",
+      "base": "create-import",
+      "catalog": {
+        "source": {
+          "id": "cat_1",
+          "name": "WorkFort Armory",
+          "url": "https://apps.workfort.dev/catalog.json"
+        },
+        "release_artifacts": {
+          "release_id": "rel_1",
+          "artifact_base_url": "http://artifacts.apps.workfort.dev/v1"
+        },
+        "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "objects": {
+          "sha256:348fa2666fcea4a021efc5925eba95a472a36c5f11ba9a47ecfa776c80882867": "{\"schemaVersion\":2,\"mediaType\":\"application/vnd.oci.image.manifest.v1+json\",\"config\":{\"mediaType\":\"application/vnd.oci.image.config.v1+json\",\"digest\":\"sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf\",\"size\":37},\"layers\":[{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190\",\"size\":11},{\"mediaType\":\"application/vnd.oci.image.layer.v1.tar\",\"digest\":\"sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345\",\"size\":11}]}",
+          "sha256:9d99a75171aea000c711b34c0e5e3f28d3d537dd99d110eafbfbc2bd8e52c2bf": "{\"architecture\":\"amd64\",\"os\":\"linux\"}",
+          "sha256:ec4fdd0467de897777e880325c15fabb96998fd30a303989861fff7967c67190": "web layer 1",
+          "sha256:51c44e938b9119937144a0b7c77faf81b47bfe393acaa84212401b492169f345": "web layer 2"
+        }
+      },
+      "factory": {},
+      "calls": [
+        "GET https://apps.workfort.dev/catalog.json"
       ],
       "state": "OPERATION_STATE_FAILED",
       "error": {
