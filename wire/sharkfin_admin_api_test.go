@@ -79,7 +79,7 @@ func TestSharkfinAdminBodies(t *testing.T) {
 			`"autocomplete":{"hide_handle_holders":true,"hide":["type:agent"]},"wake":{"subscribers":["s"],"callers":["c"],"targets":["t"]},` +
 			`"prompts":{"resolvers":["r"]},"dms":[{"from":["f"],"to":["t"]}],"directory":{"read":["r"]}}`
 		key      = `{"id":"k","name":"n","principal":"p","key_prefix":"x","scopes":["s"],"expires_at":` + at + `,"revoked_at":` + at + `,"last_used_at":` + at + `,"created_at":` + at + `,"key":"example"}`
-		presence = `{"username":"u","type":"agent","online":true,"state":"idle","work_item":"w","last_seen":` + at + `,"connections":{"ws":1,"watch":2,"presence":true},"resolved_handle":"h"}`
+		presence = `{"username":"u","type":"agent","online":true,"state":"idle","work_item":"w","last_seen":` + at + `,"connections":{"ws":1,"watch":2,"presence":true},"resolved_handle":"h","avatar_ref":"v","status":{"text":"t","emoji":"e","expires_at":` + at + `}}`
 		metadata = `{"model":"","requested_model":"b","resolved_model":"c","provider":"d","account":"e","profile_revision":"6","harness":"g","harness_version":"h","runtime":"i","adjutant_version":"j","hold_target":"agent:k","label":"l"}`
 	)
 	for _, c := range []struct {

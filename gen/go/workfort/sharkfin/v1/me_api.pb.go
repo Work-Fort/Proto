@@ -38,8 +38,13 @@ type UserPresence struct {
 	// Handle that led to this user. Only for GET /api/v1/presence/{target} with a
 	// handle.
 	ResolvedHandle string `protobuf:"bytes,8,opt,name=resolved_handle,json=resolvedHandle,proto3" json:"resolved_handle,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// For GET /api/v1/avatars/{avatar_ref} (profile_status.proto). Empty when the
+	// user has no avatar. Never a signed URL.
+	AvatarRef string `protobuf:"bytes,9,opt,name=avatar_ref,json=avatarRef,proto3" json:"avatar_ref,omitempty"`
+	// Unset when the user has none.
+	Status        *UserStatus `protobuf:"bytes,10,opt,name=status,proto3" json:"status,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *UserPresence) Reset() {
@@ -126,6 +131,20 @@ func (x *UserPresence) GetResolvedHandle() string {
 		return x.ResolvedHandle
 	}
 	return ""
+}
+
+func (x *UserPresence) GetAvatarRef() string {
+	if x != nil {
+		return x.AvatarRef
+	}
+	return ""
+}
+
+func (x *UserPresence) GetStatus() *UserStatus {
+	if x != nil {
+		return x.Status
+	}
+	return nil
 }
 
 // PresenceConnections are a user's open connections.
@@ -858,7 +877,7 @@ var File_workfort_sharkfin_v1_me_api_proto protoreflect.FileDescriptor
 
 const file_workfort_sharkfin_v1_me_api_proto_rawDesc = "" +
 	"\n" +
-	"!workfort/sharkfin/v1/me_api.proto\x12\x14workfort.sharkfin.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a'workfort/sharkfin/v1/custom_media.proto\"\xb8\x02\n" +
+	"!workfort/sharkfin/v1/me_api.proto\x12\x14workfort.sharkfin.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a'workfort/sharkfin/v1/custom_media.proto\x1a)workfort/sharkfin/v1/profile_status.proto\"\x91\x03\n" +
 	"\fUserPresence\x12\x1a\n" +
 	"\busername\x18\x01 \x01(\tR\busername\x12\x12\n" +
 	"\x04type\x18\x02 \x01(\tR\x04type\x12\x16\n" +
@@ -867,7 +886,11 @@ const file_workfort_sharkfin_v1_me_api_proto_rawDesc = "" +
 	"\twork_item\x18\x05 \x01(\tR\bworkItem\x127\n" +
 	"\tlast_seen\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\blastSeen\x12K\n" +
 	"\vconnections\x18\a \x01(\v2).workfort.sharkfin.v1.PresenceConnectionsR\vconnections\x12'\n" +
-	"\x0fresolved_handle\x18\b \x01(\tR\x0eresolvedHandle\"W\n" +
+	"\x0fresolved_handle\x18\b \x01(\tR\x0eresolvedHandle\x12\x1d\n" +
+	"\n" +
+	"avatar_ref\x18\t \x01(\tR\tavatarRef\x128\n" +
+	"\x06status\x18\n" +
+	" \x01(\v2 .workfort.sharkfin.v1.UserStatusR\x06status\"W\n" +
 	"\x13PresenceConnections\x12\x0e\n" +
 	"\x02ws\x18\x01 \x01(\x05R\x02ws\x12\x14\n" +
 	"\x05watch\x18\x02 \x01(\x05R\x05watch\x12\x1a\n" +
@@ -971,21 +994,23 @@ var file_workfort_sharkfin_v1_me_api_proto_goTypes = []any{
 	(*ListChannelWatchesResponse)(nil), // 10: workfort.sharkfin.v1.ListChannelWatchesResponse
 	nil,                                // 11: workfort.sharkfin.v1.ReactionWakeModes.ChannelsEntry
 	(*timestamppb.Timestamp)(nil),      // 12: google.protobuf.Timestamp
-	(*CustomMediaRef)(nil),             // 13: workfort.sharkfin.v1.CustomMediaRef
+	(*UserStatus)(nil),                 // 13: workfort.sharkfin.v1.UserStatus
+	(*CustomMediaRef)(nil),             // 14: workfort.sharkfin.v1.CustomMediaRef
 }
 var file_workfort_sharkfin_v1_me_api_proto_depIdxs = []int32{
 	12, // 0: workfort.sharkfin.v1.UserPresence.last_seen:type_name -> google.protobuf.Timestamp
 	1,  // 1: workfort.sharkfin.v1.UserPresence.connections:type_name -> workfort.sharkfin.v1.PresenceConnections
-	0,  // 2: workfort.sharkfin.v1.ListUserPresenceResponse.users:type_name -> workfort.sharkfin.v1.UserPresence
-	3,  // 3: workfort.sharkfin.v1.MyMetadataResponse.metadata:type_name -> workfort.sharkfin.v1.PublishedMetadata
-	11, // 4: workfort.sharkfin.v1.ReactionWakeModes.channels:type_name -> workfort.sharkfin.v1.ReactionWakeModes.ChannelsEntry
-	13, // 5: workfort.sharkfin.v1.ReactionWakeMetadata.custom_emoji:type_name -> workfort.sharkfin.v1.CustomMediaRef
-	9,  // 6: workfort.sharkfin.v1.ListChannelWatchesResponse.watches:type_name -> workfort.sharkfin.v1.ChannelWatch
-	7,  // [7:7] is the sub-list for method output_type
-	7,  // [7:7] is the sub-list for method input_type
-	7,  // [7:7] is the sub-list for extension type_name
-	7,  // [7:7] is the sub-list for extension extendee
-	0,  // [0:7] is the sub-list for field type_name
+	13, // 2: workfort.sharkfin.v1.UserPresence.status:type_name -> workfort.sharkfin.v1.UserStatus
+	0,  // 3: workfort.sharkfin.v1.ListUserPresenceResponse.users:type_name -> workfort.sharkfin.v1.UserPresence
+	3,  // 4: workfort.sharkfin.v1.MyMetadataResponse.metadata:type_name -> workfort.sharkfin.v1.PublishedMetadata
+	11, // 5: workfort.sharkfin.v1.ReactionWakeModes.channels:type_name -> workfort.sharkfin.v1.ReactionWakeModes.ChannelsEntry
+	14, // 6: workfort.sharkfin.v1.ReactionWakeMetadata.custom_emoji:type_name -> workfort.sharkfin.v1.CustomMediaRef
+	9,  // 7: workfort.sharkfin.v1.ListChannelWatchesResponse.watches:type_name -> workfort.sharkfin.v1.ChannelWatch
+	8,  // [8:8] is the sub-list for method output_type
+	8,  // [8:8] is the sub-list for method input_type
+	8,  // [8:8] is the sub-list for extension type_name
+	8,  // [8:8] is the sub-list for extension extendee
+	0,  // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_workfort_sharkfin_v1_me_api_proto_init() }
@@ -994,6 +1019,7 @@ func file_workfort_sharkfin_v1_me_api_proto_init() {
 		return
 	}
 	file_workfort_sharkfin_v1_custom_media_proto_init()
+	file_workfort_sharkfin_v1_profile_status_proto_init()
 	file_workfort_sharkfin_v1_me_api_proto_msgTypes[3].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

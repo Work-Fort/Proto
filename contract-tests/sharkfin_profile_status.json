@@ -1,0 +1,44 @@
+{
+  "messages": [
+    { "id": "status with an emoji", "type": "UserStatus", "body": { "text": "In a meeting", "emoji": "📅", "expires_at": "2026-12-31T09:00:00Z" } },
+    { "id": "status with a custom emoji", "type": "UserStatus", "body": { "text": "Shipping", "custom_emoji_id": "cm_1" } },
+    { "id": "avatar", "type": "MyAvatarResponse", "body": { "avatar_ref": "av_1_v2" } },
+    { "id": "no avatar", "type": "MyAvatarResponse", "body": {} },
+    { "id": "own status, appearing offline", "type": "MyStatus", "body": { "status": { "text": "Focus", "emoji": "🎧" }, "appear_offline": true } },
+    { "id": "own status after a clear, still appearing offline", "type": "MyStatus", "body": { "appear_offline": true } },
+    { "id": "set a status", "type": "SetMyStatusRequest", "body": { "text": "Lunch", "emoji": "🍜", "expires_at": "2026-12-31T13:00:00Z" } },
+    { "id": "set a status with a custom emoji and appear offline", "type": "SetMyStatusRequest", "body": { "text": "Focus", "custom_emoji_id": "cm_1", "appear_offline": true } },
+    { "id": "policy", "type": "AutoAwayPolicy", "body": { "default_timeout_seconds": 300, "locked": true, "updated_at": "2026-12-31T06:00:00Z" } },
+    { "id": "policy: never", "type": "AutoAwayPolicy", "body": { "updated_at": "2026-12-31T06:00:00Z" } },
+    { "id": "set the policy", "type": "SetAutoAwayPolicyRequest", "body": { "default_timeout_seconds": 600, "locked": true } },
+    { "id": "preference", "type": "AutoAwayPreference", "body": { "timeout_seconds": 900 } },
+    { "id": "set a preference", "type": "SetMyAutoAwayRequest", "body": { "timeout_seconds": 900 } },
+    { "id": "own auto-away: inherited", "type": "MyAutoAwayResponse", "body": { "preference": {}, "policy": { "default_timeout_seconds": 300 }, "effective_timeout_seconds": 300 } },
+    { "id": "own auto-away: never", "type": "MyAutoAwayResponse", "body": { "preference": { "timeout_seconds": 0 }, "policy": { "default_timeout_seconds": 300 } } },
+    { "id": "own auto-away: locked", "type": "MyAutoAwayResponse", "body": { "preference": { "timeout_seconds": 0 }, "policy": { "default_timeout_seconds": 300, "locked": true, "updated_at": "2026-12-31T06:00:00Z" }, "effective_timeout_seconds": 300 } },
+    { "id": "profile changed", "type": "UserProfileUpdated", "body": { "username": "sam", "avatar_ref": "av_1_v2", "status": { "text": "Shipping", "custom_emoji_id": "cm_1" } } },
+    { "id": "profile without avatar and status", "type": "UserProfileUpdated", "body": { "username": "sam" } },
+    { "id": "activity", "type": "UiActivityEvent", "body": {} },
+    { "id": "chat user", "type": "ChatUser", "body": { "username": "sam", "online": true, "type": "user", "state": "active", "avatar_ref": "av_1_v2", "status": { "text": "In a meeting", "emoji": "📅", "expires_at": "2026-12-31T09:00:00Z" } } },
+    { "id": "presence", "type": "UserPresence", "body": { "username": "sam", "type": "user", "online": true, "state": "active", "avatar_ref": "av_1_v2", "status": { "text": "Shipping", "custom_emoji_id": "cm_1" } } }
+  ],
+  "frames": [
+    { "type": "user_profile.updated", "d": { "username": "sam", "avatar_ref": "av_1_v2", "status": { "text": "In a meeting", "emoji": "📅" } } },
+    { "type": "ui_activity", "d": {} }
+  ],
+  "fields": {
+    "UserStatus": ["text", "emoji", "custom_emoji_id", "expires_at"],
+    "MyAvatarResponse": ["avatar_ref"],
+    "MyStatus": ["status", "appear_offline"],
+    "SetMyStatusRequest": ["text", "emoji", "custom_emoji_id", "expires_at", "appear_offline"],
+    "AutoAwayPolicy": ["default_timeout_seconds", "locked", "updated_at"],
+    "SetAutoAwayPolicyRequest": ["default_timeout_seconds", "locked"],
+    "AutoAwayPreference": ["timeout_seconds"],
+    "SetMyAutoAwayRequest": ["timeout_seconds"],
+    "MyAutoAwayResponse": ["preference", "policy", "effective_timeout_seconds"],
+    "UserProfileUpdated": ["username", "avatar_ref", "status"],
+    "UiActivityEvent": [],
+    "ChatUser": ["username", "online", "type", "state", "work_item", "last_seen", "metadata", "autocomplete_hidden", "avatar_ref", "status"],
+    "UserPresence": ["username", "type", "online", "state", "work_item", "last_seen", "connections", "resolved_handle", "avatar_ref", "status"]
+  }
+}

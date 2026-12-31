@@ -7,6 +7,7 @@ import "google/protobuf/timestamp.proto";
 import "workfort/sharkfin/v1/card_api.proto";
 import "workfort/sharkfin/v1/custom_media.proto";
 import "workfort/sharkfin/v1/message_api.proto";
+import "workfort/sharkfin/v1/profile_status.proto";
 import "workfort/sharkfin/v1/rest_api.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
@@ -85,12 +86,19 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 // With ?notifications_only=true only ping, version, capabilities, set_state and
 // unread_counts are allowed.
 //
+// The client also sends one event, without ref and ok. Sharkfin doesn't answer
+// it:
+//
+//   ui_activity             UiActivityEvent (profile_status.proto), throttled and
+//                           only for genuine input in the foreground
+//
 // Sharkfin also sends events, without ref and ok:
 //
 //   message.new             NewMessage
 //   presence                PresenceChanged
 //   capabilities            ClientCapabilities, only permissions: the role changed
 //   user.updated            UserUpdated
+//   user_profile.updated    UserProfileUpdated (profile_status.proto)
 //   channel.updated         ChannelUpdated
 //   channel.renamed         ChannelRenamed
 //   channel.aliases         ChannelAliasesChanged
@@ -174,6 +182,11 @@ message ChatUser {
   google.protobuf.Struct metadata = 7;
   // Leave the user out of @-mention suggestions.
   bool autocomplete_hidden = 8;
+  // For GET /api/v1/avatars/{avatar_ref} (profile_status.proto). Empty when the
+  // user has no avatar. Never a signed URL.
+  string avatar_ref = 9;
+  // Unset when the user has none.
+  UserStatus status = 10;
 }
 
 // SocketSendMessageRequest is the `send_message` request. Unlike

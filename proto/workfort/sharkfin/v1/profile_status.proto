@@ -1,0 +1,160 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// Profile avatars, custom status, appearing offline, and going away
+// automatically.
+//
+// REST (Sharkfin):
+//   PUT    /api/v1/me/avatar             multipart/form-data with one raster
+//                                        image -> MyAvatarResponse
+//   DELETE /api/v1/me/avatar             -> 204, no body
+//   GET    /api/v1/avatars/{avatar_ref}  -> the image, see below
+//   GET    /api/v1/me/status             -> MyStatus
+//   PUT    /api/v1/me/status             SetMyStatusRequest -> MyStatus
+//   DELETE /api/v1/me/status             -> MyStatus
+//   GET    /api/v1/auto-away-policy      -> AutoAwayPolicy
+//   PUT    /api/v1/auto-away-policy      SetAutoAwayPolicyRequest
+//                                        -> AutoAwayPolicy
+//   GET    /api/v1/me/auto-away          -> MyAutoAwayResponse
+//   PUT    /api/v1/me/auto-away          SetMyAutoAwayRequest
+//                                        -> MyAutoAwayResponse
+//
+// The /me routes are always about the signed-in caller; nothing names another
+// user.
+//
+// Avatars
+// -------
+// An avatar_ref names one version of one avatar: a new upload gets a new one. It
+// is never a signed URL and doesn't expire. GET /api/v1/avatars/{avatar_ref}
+// authorizes the caller on every read. With object storage it answers 302 with a
+// fresh presigned URL straight to the storage, so Sharkfin never proxies the
+// bytes. Only with local storage does it send the bytes itself. Never store the
+// target of the redirect: store the avatar_ref.
+//
+// Status
+// ------
+// UserStatus is what others see. It has no appear_offline, and neither has any
+// other message about another user: only the caller's own MyStatus says it. To
+// others, a user who appears offline is offline.
+//
+// PUT /api/v1/me/status replaces the text, the emoji and the expiry, and changes
+// appear_offline only when the request has it. DELETE clears text, emoji,
+// custom_emoji_id and expires_at, and nothing else. So does Sharkfin when
+// expires_at passes. Both keep appear_offline: clearing a status never shows a
+// user who appears offline.
+//
+// Auto-away
+// ---------
+// A person who doesn't use the Sharkfin UI for the effective timeout is away.
+// That is separate from the server setting presence_timeout. The effective
+// timeout is the caller's AutoAwayPreference, or the policy's default when the
+// preference is absent or the policy is locked. In all of these 0 means never.
+//
+// Every signed-in member of the Fort can read the policy; the roles admin and
+// super_admin can change it. While it is locked, PUT /api/v1/me/auto-away is 403
+// for everyone, admins included.
+//
+// Cases: contract-tests/sharkfin_profile_status.json.
+
+// UserStatus is a user's custom status, as everyone who can see the user sees
+// it. It says nothing about appearing offline.
+message UserStatus {
+  string text = 1;
+  // A Unicode emoji. Never together with custom_emoji_id.
+  string emoji = 2;
+  // CustomMediaAsset.id of an emoji. Never together with emoji.
+  string custom_emoji_id = 3;
+  // When the status clears itself. Unset: it doesn't.
+  google.protobuf.Timestamp expires_at = 4;
+}
+
+// MyAvatarResponse is the caller's avatar after an upload.
+message MyAvatarResponse {
+  // For GET /api/v1/avatars/{avatar_ref}. Changes with every new avatar; empty
+  // when unset. Never a signed URL.
+  string avatar_ref = 1;
+}
+
+// MyStatus is the caller's own status. Only the caller gets it.
+message MyStatus {
+  // Unset when there is none.
+  UserStatus status = 1;
+  // Others see the caller as offline.
+  bool appear_offline = 2;
+}
+
+// SetMyStatusRequest is the body of PUT /api/v1/me/status. An empty or absent
+// field clears that part of the status, except for appear_offline.
+message SetMyStatusRequest {
+  string text = 1;
+  // As in UserStatus. Sharkfin refuses a request with both emoji and
+  // custom_emoji_id.
+  string emoji = 2;
+  string custom_emoji_id = 3;
+  google.protobuf.Timestamp expires_at = 4;
+  // Absent: stays as it is, so that a new status never shows a user who appears
+  // offline. false is not the same as absent.
+  optional bool appear_offline = 5;
+}
+
+// AutoAwayPolicy is the Fort's rule for going away automatically.
+message AutoAwayPolicy {
+  // For everyone without a preference. 300 until an admin changes it. 0, so
+  // absent in JSON: never.
+  uint32 default_timeout_seconds = 1;
+  // The default applies to everyone, admins included, and preferences can't be
+  // changed. false until an admin changes it.
+  bool locked = 2;
+  // Unset when the policy was never changed.
+  google.protobuf.Timestamp updated_at = 3;
+}
+
+// SetAutoAwayPolicyRequest is the body of PUT /api/v1/auto-away-policy. It
+// replaces both values.
+message SetAutoAwayPolicyRequest {
+  // 0 or absent: never.
+  uint32 default_timeout_seconds = 1;
+  bool locked = 2;
+}
+
+// AutoAwayPreference is what one user has chosen.
+message AutoAwayPreference {
+  // Absent: the policy's default. 0: never.
+  optional uint32 timeout_seconds = 1;
+}
+
+// SetMyAutoAwayRequest is the body of PUT /api/v1/me/auto-away.
+message SetMyAutoAwayRequest {
+  // Absent: go back to the policy's default. 0: never.
+  optional uint32 timeout_seconds = 1;
+}
+
+// MyAutoAwayResponse is the caller's preference, the policy, and what results.
+message MyAutoAwayResponse {
+  AutoAwayPreference preference = 1;
+  AutoAwayPolicy policy = 2;
+  // What applies to the caller now. 0, so absent in JSON: never.
+  uint32 effective_timeout_seconds = 3;
+}
+
+// UserProfileUpdated is the data of the `user_profile.updated` event of /ws: a
+// user's avatar or status as it is now, whole. It never tells that a user
+// appears offline.
+message UserProfileUpdated {
+  string username = 1;
+  // As in MyAvatarResponse. Empty: the user has no avatar.
+  string avatar_ref = 2;
+  // Unset: the user has no status.
+  UserStatus status = 3;
+}
+
+// UiActivityEvent is the data of the `ui_activity` event that a client sends on
+// /ws: the person is using the Sharkfin UI. Clients send it only for genuine
+// input while Sharkfin is in the foreground, and throttle it. It is empty on
+// purpose, and never says what the input was.
+message UiActivityEvent {}
