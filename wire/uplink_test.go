@@ -296,6 +296,59 @@ func TestUplinkQuarantineInspectAndRelease(t *testing.T) {
 	}
 }
 
+// TestUplinkDraftBodyHTML checks that body_html is absent when nobody set it, and comes
+// through unchanged, beside body_text, when somebody did.
+func TestUplinkDraftBodyHTML(t *testing.T) {
+	bodies := map[string]json.RawMessage{}
+	for _, v := range loadUplinkVectors(t).Messages {
+		bodies[v.ID] = v.Body
+	}
+	html := proto.String("<p>Hello <b>Kim</b></p>")
+	type draft interface {
+		proto.Message
+		GetBodyText() string
+	}
+	check := func(id string, m draft, got, want *string) {
+		t.Helper()
+		if m.GetBodyText() != "Hello" || (got == nil) != (want == nil) || got != nil && *got != *want {
+			t.Errorf("%s: %v", id, m)
+		}
+	}
+	for suffix, want := range map[string]*string{"": nil, "-html": html} {
+		create := readAccess[*uplinkv1.CreateDraftRequest](t, bodies["draft-create"+suffix])
+		check("draft-create"+suffix, create, create.BodyHtml, want)
+		update := readAccess[*uplinkv1.UpdateDraftRequest](t, bodies["draft-update"+suffix])
+		check("draft-update"+suffix, update, update.BodyHtml, want)
+		d := readAccess[*uplinkv1.Draft](t, bodies["draft"+suffix])
+		check("draft"+suffix, d, d.BodyHtml, want)
+	}
+}
+
+// TestUplinkDeliveryListFields checks the optional snippet and starred_only: absent, set,
+// and starred_only false.
+func TestUplinkDeliveryListFields(t *testing.T) {
+	bodies := map[string]json.RawMessage{}
+	for _, v := range loadUplinkVectors(t).Messages {
+		bodies[v.ID] = v.Body
+	}
+	for id, want := range map[string]*string{
+		"delivery-summary": nil, "delivery-summary-snippet": proto.String("Hello Kim, <b> is only text here"),
+	} {
+		m := readAccess[*uplinkv1.DeliverySummary](t, bodies[id])
+		if (m.Snippet == nil) != (want == nil) || m.GetSnippet() != (&uplinkv1.DeliverySummary{Snippet: want}).GetSnippet() {
+			t.Errorf("%s: %v", id, m)
+		}
+	}
+	for id, want := range map[string]*bool{
+		"deliveries-query": nil, "deliveries-query-starred": proto.Bool(true), "deliveries-query-starred-false": proto.Bool(false),
+	} {
+		m := readAccess[*uplinkv1.ListDeliveriesRequest](t, bodies[id])
+		if (m.StarredOnly == nil) != (want == nil) || want != nil && *m.StarredOnly != *want {
+			t.Errorf("%s: %v", id, m)
+		}
+	}
+}
+
 func TestUplinkRefusedBodies(t *testing.T) {
 	for _, v := range loadUplinkVectors(t).RefusedBodies {
 		mt, err := protoregistry.GlobalTypes.FindMessageByName(protoreflect.FullName(v.Type))
@@ -571,14 +624,25 @@ func uplinkNames(granted, permission string, privileged bool) bool {
 	return len(g) == 3 && g[2] == w[2] && (g[0] == w[0] || g[0] == "*") && (g[1] == w[1] || g[1] == "*" && !privileged)
 }
 
+// uplinkOpenTo reports whether a direct grant can let the agent into the mailbox: its
+// own AGENT one, or a HUMAN one, where the grant is what the owner chose.
+func uplinkOpenTo(m *uplinkv1.Mailbox, agentID string) bool {
+	switch m.MailboxClass {
+	case uplinkv1.MailboxClass_MAILBOX_CLASS_AGENT:
+		return m.AssignedAgentId == agentID
+	case uplinkv1.MailboxClass_MAILBOX_CLASS_HUMAN:
+		return true
+	}
+	return false
+}
+
 func (p *uplinkPolicy) granted(permission string) bool {
 	if slices.Contains(p.c.Revoked, permission) {
 		return false
 	}
 	if p.c.Caller.Kind == "agent" {
-		return p.mailbox.MailboxClass == uplinkv1.MailboxClass_MAILBOX_CLASS_AGENT &&
-			p.mailbox.AssignedAgentId == p.c.Caller.Principal &&
-			(permission == uplinkRead || permission == uplinkDraft) && p.direct(permission) &&
+		return uplinkOpenTo(p.mailbox, p.c.Caller.Principal) &&
+			(permission == uplinkRead || permission == uplinkSensitive || permission == uplinkDraft) && p.direct(permission) &&
 			p.entry().GetAgentAccessState() == hivev1.AgentAccessState_AGENT_ACCESS_STATE_ACTIVE
 	}
 	if p.c.Caller.Kind != "user" {
@@ -701,7 +765,7 @@ func uplinkSenders(p uplinkPolicy, mailboxes map[string]*uplinkv1.Mailbox, all [
 		if p.mailbox = mailboxes[r.MailboxId]; p.mailbox == nil {
 			return nil, nil, "not_found"
 		}
-		authorizes := p.allowed("authorize_send") && p.mailbox.MailboxClass == uplinkv1.MailboxClass_MAILBOX_CLASS_AGENT
+		authorizes := p.allowed("authorize_send") && p.mailbox.MailboxClass != uplinkv1.MailboxClass_MAILBOX_CLASS_UNSPECIFIED
 		if !p.allowed("read") || !p.granted(uplinkDraft) && !p.granted(uplinkSend) && !authorizes {
 			return nil, nil, "not_found"
 		}
@@ -876,7 +940,7 @@ func (s *uplinkDrafts) actor(name string) *commonv1.ActorRef {
 // content is what snapshot_hash covers.
 func (s *uplinkDrafts) content(d *uplinkv1.Draft) string {
 	raw, err := wire.Marshal(&uplinkv1.Draft{
-		From: d.From, ReplyTo: d.ReplyTo, To: d.To, Cc: d.Cc, Bcc: d.Bcc, Subject: d.Subject, BodyText: d.BodyText,
+		From: d.From, ReplyTo: d.ReplyTo, To: d.To, Cc: d.Cc, Bcc: d.Bcc, Subject: d.Subject, BodyText: d.BodyText, BodyHtml: d.BodyHtml,
 		InReplyToDeliveryId: d.InReplyToDeliveryId, Attachments: withoutIDs(d.Attachments),
 	})
 	if err != nil {
@@ -1014,7 +1078,7 @@ func (s *uplinkDrafts) run(step uplinkStep) string {
 		}
 		s.ownReplyTo = r.ReplyTo
 		d.SenderIdentityId, d.To, d.Cc, d.Bcc = r.SenderIdentityId, r.To, r.Cc, r.Bcc
-		d.Subject, d.BodyText, d.InReplyToDeliveryId = r.Subject, r.BodyText, r.InReplyToDeliveryId
+		d.Subject, d.BodyText, d.BodyHtml, d.InReplyToDeliveryId = r.Subject, r.BodyText, r.BodyHtml, r.InReplyToDeliveryId
 		s.change(d, step)
 	case "delete":
 		r := readAccess[*uplinkv1.DeleteDraftRequest](s.t, step.Request)
@@ -1257,15 +1321,31 @@ func (s *uplinkDrafts) reserve(id string, n int64) {
 	s.used[id] = uplinkUsed{u.Hourly + n, u.Daily + n}
 }
 
-// opens reports whether the caller sees drafts. An agent also needs to be ACTIVE and
-// assigned to the AGENT mailbox.
+// opens reports whether the caller sees drafts. An agent also needs to be ACTIVE, in a
+// mailbox that a grant can open to it.
 func (s *uplinkDrafts) opens(name string) bool {
 	c, actor := s.callers[name], s.actor(name)
-	if actor.Kind == "agent" && (c.inactive || s.mailbox != nil &&
-		(s.mailbox.MailboxClass != uplinkv1.MailboxClass_MAILBOX_CLASS_AGENT || s.mailbox.AssignedAgentId != actor.Id)) {
+	if actor.Kind == "agent" && (c.inactive || s.mailbox != nil && !uplinkOpenTo(s.mailbox, actor.Id)) {
 		return false
 	}
 	return c.seesDrafts()
+}
+
+// letsIn reports whether the agent can get an authorization for the mailbox: it is the
+// assigned one, or may read the HUMAN mailbox by its own grant.
+func (s *uplinkDrafts) letsIn(agentID string) bool {
+	if agentID == "" || !uplinkOpenTo(s.mailbox, agentID) {
+		return false
+	}
+	if s.mailbox.MailboxClass == uplinkv1.MailboxClass_MAILBOX_CLASS_AGENT {
+		return true
+	}
+	for name, c := range s.callers {
+		if actor := s.actor(name); actor.Kind == "agent" && actor.Id == agentID && c.Read {
+			return true
+		}
+	}
+	return false
 }
 
 // agentMaySend reports whether the caller is an agent that may change this draft now.
@@ -1433,7 +1513,7 @@ func (s *uplinkDrafts) authorize(step uplinkStep, c uplinkCaller) string {
 		r := readAccess[*uplinkv1.CreateAgentSendAuthorizationRequest](s.t, step.Request)
 		uplinkCanonicalChoice(&r.ReplyToAddress, r.Recipients)
 		if _, known := s.identities[r.SenderIdentityId]; !known || !uplinkChoiceValid(r.ReplyToAddress, r.Recipients, r.Limits) ||
-			s.mailbox.MailboxClass != uplinkv1.MailboxClass_MAILBOX_CLASS_AGENT || r.AgentId == "" || r.AgentId != s.mailbox.AssignedAgentId {
+			!s.letsIn(r.AgentId) {
 			return "invalid_request"
 		}
 		for _, a := range s.authorizations {

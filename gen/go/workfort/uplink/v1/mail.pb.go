@@ -1625,8 +1625,12 @@ type DeliverySummary struct {
 	Subject           string                    `protobuf:"bytes,14,opt,name=subject,proto3" json:"subject,omitempty"`
 	AttachmentCount   int32                     `protobuf:"varint,15,opt,name=attachment_count,json=attachmentCount,proto3" json:"attachment_count,omitempty"`
 	InboundProvenance InboundDeliveryProvenance `protobuf:"varint,16,opt,name=inbound_provenance,json=inboundProvenance,proto3,enum=workfort.uplink.v1.InboundDeliveryProvenance" json:"inbound_provenance,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// The start of body_text on one line, short, to show in a list. Plain Unicode like
+	// body_text, never HTML. Absent: the server gives none; it doesn't mean that the body
+	// is empty.
+	Snippet       *string `protobuf:"bytes,17,opt,name=snippet,proto3,oneof" json:"snippet,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *DeliverySummary) Reset() {
@@ -1771,6 +1775,13 @@ func (x *DeliverySummary) GetInboundProvenance() InboundDeliveryProvenance {
 	return InboundDeliveryProvenance_INBOUND_DELIVERY_PROVENANCE_UNSPECIFIED
 }
 
+func (x *DeliverySummary) GetSnippet() string {
+	if x != nil && x.Snippet != nil {
+		return *x.Snippet
+	}
+	return ""
+}
+
 // ListDeliveriesRequest is the query of GET .../deliveries.
 type ListDeliveriesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1781,9 +1792,11 @@ type ListDeliveriesRequest struct {
 	UnreadOnly bool   `protobuf:"varint,3,opt,name=unread_only,json=unreadOnly,proto3" json:"unread_only,omitempty"`
 	// Words to search for, only in this mailbox and only in fields that Delivery
 	// shows the caller. A hidden recipient is never found.
-	Q             string `protobuf:"bytes,4,opt,name=q,proto3" json:"q,omitempty"`
-	PageSize      int32  `protobuf:"varint,5,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	PageToken     string `protobuf:"bytes,6,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	Q         string `protobuf:"bytes,4,opt,name=q,proto3" json:"q,omitempty"`
+	PageSize  int32  `protobuf:"varint,5,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken string `protobuf:"bytes,6,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// Only starred ones, together with every other filter. Absent or false: all.
+	StarredOnly   *bool `protobuf:"varint,7,opt,name=starred_only,json=starredOnly,proto3,oneof" json:"starred_only,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1858,6 +1871,13 @@ func (x *ListDeliveriesRequest) GetPageToken() string {
 		return x.PageToken
 	}
 	return ""
+}
+
+func (x *ListDeliveriesRequest) GetStarredOnly() bool {
+	if x != nil && x.StarredOnly != nil {
+		return *x.StarredOnly
+	}
+	return false
 }
 
 type ListDeliveriesResponse struct {
@@ -2024,12 +2044,14 @@ type Draft struct {
 	// A delivery of the same mailbox. Empty: a new conversation.
 	InReplyToDeliveryId string `protobuf:"bytes,12,opt,name=in_reply_to_delivery_id,json=inReplyToDeliveryId,proto3" json:"in_reply_to_delivery_id,omitempty"`
 	// Finalized ones only, in the order in which they are sent.
-	Attachments   []*AttachmentRef       `protobuf:"bytes,13,rep,name=attachments,proto3" json:"attachments,omitempty"`
-	Status        DraftStatus            `protobuf:"varint,14,opt,name=status,proto3,enum=workfort.uplink.v1.DraftStatus" json:"status,omitempty"`
-	Revision      int64                  `protobuf:"varint,15,opt,name=revision,proto3" json:"revision,omitempty"`
-	SnapshotHash  string                 `protobuf:"bytes,16,opt,name=snapshot_hash,json=snapshotHash,proto3" json:"snapshot_hash,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,17,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,18,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	Attachments  []*AttachmentRef       `protobuf:"bytes,13,rep,name=attachments,proto3" json:"attachments,omitempty"`
+	Status       DraftStatus            `protobuf:"varint,14,opt,name=status,proto3,enum=workfort.uplink.v1.DraftStatus" json:"status,omitempty"`
+	Revision     int64                  `protobuf:"varint,15,opt,name=revision,proto3" json:"revision,omitempty"`
+	SnapshotHash string                 `protobuf:"bytes,16,opt,name=snapshot_hash,json=snapshotHash,proto3" json:"snapshot_hash,omitempty"`
+	CreatedAt    *timestamppb.Timestamp `protobuf:"bytes,17,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt    *timestamppb.Timestamp `protobuf:"bytes,18,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	// Optional rich HTML body ("Rich text"). Absent or empty: plain text only.
+	BodyHtml      *string `protobuf:"bytes,19,opt,name=body_html,json=bodyHtml,proto3,oneof" json:"body_html,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2190,6 +2212,13 @@ func (x *Draft) GetUpdatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *Draft) GetBodyHtml() string {
+	if x != nil && x.BodyHtml != nil {
+		return *x.BodyHtml
+	}
+	return ""
+}
+
 type ListDraftsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Absent: every status.
@@ -2316,8 +2345,10 @@ type CreateDraftRequest struct {
 	Subject             string          `protobuf:"bytes,6,opt,name=subject,proto3" json:"subject,omitempty"`
 	BodyText            string          `protobuf:"bytes,7,opt,name=body_text,json=bodyText,proto3" json:"body_text,omitempty"`
 	InReplyToDeliveryId string          `protobuf:"bytes,8,opt,name=in_reply_to_delivery_id,json=inReplyToDeliveryId,proto3" json:"in_reply_to_delivery_id,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// Optional rich HTML body ("Rich text"). Absent or empty: plain text only.
+	BodyHtml      *string `protobuf:"bytes,9,opt,name=body_html,json=bodyHtml,proto3,oneof" json:"body_html,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CreateDraftRequest) Reset() {
@@ -2406,6 +2437,13 @@ func (x *CreateDraftRequest) GetInReplyToDeliveryId() string {
 	return ""
 }
 
+func (x *CreateDraftRequest) GetBodyHtml() string {
+	if x != nil && x.BodyHtml != nil {
+		return *x.BodyHtml
+	}
+	return ""
+}
+
 // UpdateDraftRequest replaces the whole draft (PUT): a field that is left out
 // becomes empty. The attachments stay; they have their own routes.
 type UpdateDraftRequest struct {
@@ -2422,8 +2460,11 @@ type UpdateDraftRequest struct {
 	Subject             string          `protobuf:"bytes,7,opt,name=subject,proto3" json:"subject,omitempty"`
 	BodyText            string          `protobuf:"bytes,8,opt,name=body_text,json=bodyText,proto3" json:"body_text,omitempty"`
 	InReplyToDeliveryId string          `protobuf:"bytes,9,opt,name=in_reply_to_delivery_id,json=inReplyToDeliveryId,proto3" json:"in_reply_to_delivery_id,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// Optional rich HTML body ("Rich text"). Absent or empty: plain text only, also when
+	// the draft had one before.
+	BodyHtml      *string `protobuf:"bytes,10,opt,name=body_html,json=bodyHtml,proto3,oneof" json:"body_html,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *UpdateDraftRequest) Reset() {
@@ -2515,6 +2556,13 @@ func (x *UpdateDraftRequest) GetBodyText() string {
 func (x *UpdateDraftRequest) GetInReplyToDeliveryId() string {
 	if x != nil {
 		return x.InReplyToDeliveryId
+	}
+	return ""
+}
+
+func (x *UpdateDraftRequest) GetBodyHtml() string {
+	if x != nil && x.BodyHtml != nil {
+		return *x.BodyHtml
 	}
 	return ""
 }
@@ -2973,10 +3021,10 @@ func (x *SubmitDraftRequest) GetIdempotencyKey() string {
 // AgentSendAuthorization, without a review. No person approves the message, and the
 // submission says so (Submission.agent_authorization).
 //
-// Only a caller of kind "agent" can, who may change the draft now: it is ACTIVE and
-// assigned to the mailbox, has its direct grants, and created the draft. Users get
-// permission_denied. The revision and the hash bind the call to the draft exactly as
-// the agent read it, also when a user edited it.
+// Only a caller of kind "agent" can, who may change the draft now: it is ACTIVE, has
+// its direct grants, is the assigned one in an AGENT mailbox, and created the draft.
+// Users get permission_denied. The revision and the hash bind the call to the draft
+// exactly as the agent read it, also when a user edited it.
 //
 // The first check that fails decides the answer:
 //  1. The caller's rights now, also for a repeat: not_found or permission_denied.
@@ -3704,7 +3752,7 @@ const file_workfort_uplink_v1_mail_proto_rawDesc = "" +
 	"\finbox_import\x18\x19 \x01(\v2).workfort.uplink.v1.InboxImportProvenanceR\vinboxImportB\n" +
 	"\n" +
 	"\b_is_readB\r\n" +
-	"\v_is_starred\"\xea\x05\n" +
+	"\v_is_starred\"\x95\x06\n" +
 	"\x0fDeliverySummary\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -3726,10 +3774,13 @@ const file_workfort_uplink_v1_mail_proto_rawDesc = "" +
 	"\x02to\x18\r \x03(\v2 .workfort.uplink.v1.EmailAddressR\x02to\x12\x18\n" +
 	"\asubject\x18\x0e \x01(\tR\asubject\x12)\n" +
 	"\x10attachment_count\x18\x0f \x01(\x05R\x0fattachmentCount\x12\\\n" +
-	"\x12inbound_provenance\x18\x10 \x01(\x0e2-.workfort.uplink.v1.InboundDeliveryProvenanceR\x11inboundProvenanceB\n" +
+	"\x12inbound_provenance\x18\x10 \x01(\x0e2-.workfort.uplink.v1.InboundDeliveryProvenanceR\x11inboundProvenance\x12\x1d\n" +
+	"\asnippet\x18\x11 \x01(\tH\x02R\asnippet\x88\x01\x01B\n" +
 	"\n" +
 	"\b_is_readB\r\n" +
-	"\v_is_starred\"\xe4\x01\n" +
+	"\v_is_starredB\n" +
+	"\n" +
+	"\b_snippet\"\x9d\x02\n" +
 	"\x15ListDeliveriesRequest\x12?\n" +
 	"\x06folder\x18\x01 \x01(\x0e2\".workfort.uplink.v1.DeliveryFolderH\x00R\x06folder\x88\x01\x01\x12\x14\n" +
 	"\x05label\x18\x02 \x01(\tR\x05label\x12\x1f\n" +
@@ -3738,8 +3789,10 @@ const file_workfort_uplink_v1_mail_proto_rawDesc = "" +
 	"\x01q\x18\x04 \x01(\tR\x01q\x12\x1b\n" +
 	"\tpage_size\x18\x05 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x06 \x01(\tR\tpageTokenB\t\n" +
-	"\a_folder\"\x85\x01\n" +
+	"page_token\x18\x06 \x01(\tR\tpageToken\x12&\n" +
+	"\fstarred_only\x18\a \x01(\bH\x01R\vstarredOnly\x88\x01\x01B\t\n" +
+	"\a_folderB\x0f\n" +
+	"\r_starred_only\"\x85\x01\n" +
 	"\x16ListDeliveriesResponse\x12C\n" +
 	"\n" +
 	"deliveries\x18\x01 \x03(\v2#.workfort.uplink.v1.DeliverySummaryR\n" +
@@ -3757,7 +3810,7 @@ const file_workfort_uplink_v1_mail_proto_rawDesc = "" +
 	"\n" +
 	"\b_is_readB\r\n" +
 	"\v_is_starredB\t\n" +
-	"\a_folder\"\xc7\x06\n" +
+	"\a_folder\"\xf7\x06\n" +
 	"\x05Draft\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -3780,7 +3833,10 @@ const file_workfort_uplink_v1_mail_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\x12 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"\x98\x01\n" +
+	"updated_at\x18\x12 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12 \n" +
+	"\tbody_html\x18\x13 \x01(\tH\x00R\bbodyHtml\x88\x01\x01B\f\n" +
+	"\n" +
+	"_body_html\"\x98\x01\n" +
 	"\x11ListDraftsRequest\x12<\n" +
 	"\x06status\x18\x01 \x01(\x0e2\x1f.workfort.uplink.v1.DraftStatusH\x00R\x06status\x88\x01\x01\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
@@ -3789,7 +3845,7 @@ const file_workfort_uplink_v1_mail_proto_rawDesc = "" +
 	"\a_status\"o\n" +
 	"\x12ListDraftsResponse\x121\n" +
 	"\x06drafts\x18\x01 \x03(\v2\x19.workfort.uplink.v1.DraftR\x06drafts\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x84\x03\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xb4\x03\n" +
 	"\x12CreateDraftRequest\x12,\n" +
 	"\x12sender_identity_id\x18\x01 \x01(\tR\x10senderIdentityId\x12;\n" +
 	"\breply_to\x18\x02 \x03(\v2 .workfort.uplink.v1.EmailAddressR\areplyTo\x120\n" +
@@ -3798,7 +3854,10 @@ const file_workfort_uplink_v1_mail_proto_rawDesc = "" +
 	"\x03bcc\x18\x05 \x03(\v2 .workfort.uplink.v1.EmailAddressR\x03bcc\x12\x18\n" +
 	"\asubject\x18\x06 \x01(\tR\asubject\x12\x1b\n" +
 	"\tbody_text\x18\a \x01(\tR\bbodyText\x124\n" +
-	"\x17in_reply_to_delivery_id\x18\b \x01(\tR\x13inReplyToDeliveryId\"\xb1\x03\n" +
+	"\x17in_reply_to_delivery_id\x18\b \x01(\tR\x13inReplyToDeliveryId\x12 \n" +
+	"\tbody_html\x18\t \x01(\tH\x00R\bbodyHtml\x88\x01\x01B\f\n" +
+	"\n" +
+	"_body_html\"\xe1\x03\n" +
 	"\x12UpdateDraftRequest\x12+\n" +
 	"\x11expected_revision\x18\x01 \x01(\x03R\x10expectedRevision\x12,\n" +
 	"\x12sender_identity_id\x18\x02 \x01(\tR\x10senderIdentityId\x12;\n" +
@@ -3808,7 +3867,11 @@ const file_workfort_uplink_v1_mail_proto_rawDesc = "" +
 	"\x03bcc\x18\x06 \x03(\v2 .workfort.uplink.v1.EmailAddressR\x03bcc\x12\x18\n" +
 	"\asubject\x18\a \x01(\tR\asubject\x12\x1b\n" +
 	"\tbody_text\x18\b \x01(\tR\bbodyText\x124\n" +
-	"\x17in_reply_to_delivery_id\x18\t \x01(\tR\x13inReplyToDeliveryId\"A\n" +
+	"\x17in_reply_to_delivery_id\x18\t \x01(\tR\x13inReplyToDeliveryId\x12 \n" +
+	"\tbody_html\x18\n" +
+	" \x01(\tH\x00R\bbodyHtml\x88\x01\x01B\f\n" +
+	"\n" +
+	"_body_html\"A\n" +
 	"\x12DeleteDraftRequest\x12+\n" +
 	"\x11expected_revision\x18\x01 \x01(\x03R\x10expectedRevision\"\xc9\x01\n" +
 	"(CreateDraftAttachmentUploadIntentRequest\x12+\n" +
@@ -4140,7 +4203,10 @@ func file_workfort_uplink_v1_mail_proto_init() {
 	file_workfort_uplink_v1_mail_proto_msgTypes[13].OneofWrappers = []any{}
 	file_workfort_uplink_v1_mail_proto_msgTypes[14].OneofWrappers = []any{}
 	file_workfort_uplink_v1_mail_proto_msgTypes[16].OneofWrappers = []any{}
+	file_workfort_uplink_v1_mail_proto_msgTypes[17].OneofWrappers = []any{}
 	file_workfort_uplink_v1_mail_proto_msgTypes[18].OneofWrappers = []any{}
+	file_workfort_uplink_v1_mail_proto_msgTypes[20].OneofWrappers = []any{}
+	file_workfort_uplink_v1_mail_proto_msgTypes[21].OneofWrappers = []any{}
 	file_workfort_uplink_v1_mail_proto_msgTypes[33].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

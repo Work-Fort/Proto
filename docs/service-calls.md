@@ -1294,9 +1294,12 @@ Uplink isn't running yet, so its routes are here and not in the counts of
   clears them.
 - **Administration never gives content.** A sensitive mailbox opens only with a direct grant
   that names the person, the permission and that one mailbox, on every route that shows
-  something of it. An agent gets only the mailbox that it is assigned to, only with a direct
-  grant, and only while a fresh Hive directory says `ACTIVE`; bundles, teams, roles and
-  wildcards don't count for it.
+  something of it.
+- **An agent gets into a mailbox only by its own grant.** That is the `AGENT` mailbox that it
+  is assigned to, or a `HUMAN` one whose owner lets it in, sensitive or not. Both take a
+  direct grant that names the agent, the permission and that one mailbox, and a fresh Hive
+  directory that says `ACTIVE`. Bundles, teams, roles and wildcards don't count for it, so by
+  default a `HUMAN` mailbox is closed to agents.
 - **Seeing a draft isn't changing it.** Drafts, their events and the links of their
   finalized files need the right to read the mailbox, and `draft` or `approve_send`. Changing
   one needs `draft`.
@@ -1305,7 +1308,8 @@ Uplink isn't running yet, so its routes are here and not in the counts of
   after a user edited it. An author of an unknown kind counts as an agent. Only users call
   `submit`; a session proves which user calls, not that a person is there.
 - **People decide what an agent may send alone.** An `AgentSendAuthorization` is for one agent,
-  its own mailbox, one sender and one Reply-To. Only a person with a direct
+  one mailbox that it may read by its own grant (`HUMAN` or `AGENT`), one sender and one
+  Reply-To. Only a person with a direct
   `uplink:mailbox:authorize_send` makes, changes or revokes one; no permission given to an
   agent stands for it. The person chooses anyone (`ANY`) or a list of exact addresses
   (`ALLOWLIST`), and no limit (`UNLIMITED`) or given limits (`LIMITED`). Uplink adds no ceiling
@@ -1335,8 +1339,8 @@ Uplink isn't running yet, so its routes are here and not in the counts of
   agent send, and is never there together with `approved_by`, the person who approved that
   very draft.
 - **Writers can look up their senders.** `GET /v1/sender-identities?mailbox_id=` works without
-  `uplink:provider:manage` for a caller who may read that mailbox and draft or send in it. In
-  an `AGENT` mailbox it also works for a person who may read it and has a direct
+  `uplink:provider:manage` for a caller who may read that mailbox and draft or send in it. It
+  also works for a person who may read it and has a direct
   `uplink:mailbox:authorize_send`, to choose the sender of an `AgentSendAuthorization`; that
   gives no other right. It lists only the verified and enabled identities of that mailbox. The
   full list and every change stay with `uplink:provider:manage`.
@@ -1366,7 +1370,7 @@ Uplink isn't running yet, so its routes are here and not in the counts of
   last import revision, even of a revoked binding. A `PUT` with a digest that is sent again
   after a revocation is a `409`.
 - **The readers are complete, or there is no preview and no import.** A sensitive mailbox has only
-  the people with a direct `uplink:mailbox:read_sensitive`. If Uplink can't read the whole directory, the
+  the people and agents with a direct `uplink:mailbox:read_sensitive`. If Uplink can't read the whole directory, the
   answer is `503` `directory_unavailable`. The consent doesn't freeze access: whoever may read
   the mailbox later can read imported mail too, and clients say so.
 - **`NEW_ONLY` starts in the `PUT`.** Uplink stores what the inbox has at that moment with the
@@ -1378,8 +1382,12 @@ Uplink isn't running yet, so its routes are here and not in the counts of
   Another account behind the same connection ends the import, and so does another folder of the
   same account. Uplink checks both again when it stores a message. After a revocation nothing
   more comes in, and what was imported stays. No message has a password or `credential_ref`.
-- **No HTML.** Texts are plain Unicode that the client escapes; formatting comes as typed
-  `body_blocks` with `http`, `https` and `mailto` links only.
+- **No HTML in mail that came in.** Texts are plain Unicode that the client escapes; formatting
+  comes as typed `body_blocks` with `http`, `https` and `mailto` links only.
+- **A draft may have rich text.** `body_html` is optional beside `body_text`; absent or empty
+  means plain text only. Uplink sanitizes it when it sends, and makes a message with a
+  `text/html` and a `text/plain` part. The `snapshot_hash` covers it. A client that shows it
+  sanitizes it too, because an agent may have written it.
 - **Deliveries don't know of each other.** `bcc` is only in the mailbox that sent the message.
 - **Files go straight to and from storage.** `finalize` checks the stored bytes and pins that
   version, so a later `PUT` changes nothing. Only the caller of the upload intent can
