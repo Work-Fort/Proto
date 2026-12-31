@@ -15559,7 +15559,7 @@
       "status": 403
     },
     {
-      "id": "policy_operate_sees_nothing",
+      "id": "policy_operate_sees_them",
       "method": "GET",
       "rules": [
         {
@@ -15569,7 +15569,7 @@
           "project": "*"
         }
       ],
-      "status": 403
+      "status": 200
     },
     {
       "id": "super_admin_changes",
@@ -15612,19 +15612,17 @@
       "status": 403
     },
     {
-      "id": "policy_operate_cannot_change",
+      "id": "policy_operate_changes",
       "method": "PATCH",
       "rules": [
         {
           "capabilities": [
-            "policy:operate",
-            "settings:read",
-            "settings:write"
+            "policy:operate"
           ],
           "project": "*"
         }
       ],
-      "status": 403
+      "status": 200
     },
     {
       "id": "super_admin_of_a_project",
@@ -15633,6 +15631,19 @@
         {
           "capabilities": [
             "policy:super_admin"
+          ],
+          "project": "prj_1"
+        }
+      ],
+      "status": 403
+    },
+    {
+      "id": "policy_operate_of_a_project",
+      "method": "PATCH",
+      "rules": [
+        {
+          "capabilities": [
+            "policy:operate"
           ],
           "project": "prj_1"
         }
@@ -15659,6 +15670,22 @@
         {
           "capabilities": [
             "policy:super_admin"
+          ],
+          "project": "*",
+          "instances": [
+            "ins_1"
+          ]
+        }
+      ],
+      "status": 403
+    },
+    {
+      "id": "policy_operate_of_an_instance",
+      "method": "PATCH",
+      "rules": [
+        {
+          "capabilities": [
+            "policy:operate"
           ],
           "project": "*",
           "instances": [
@@ -15796,7 +15823,7 @@
           }
         ]
       },
-      "status": 403
+      "status": 200
     },
     {
       "id": "operate_adds_write",
@@ -15821,7 +15848,7 @@
           }
         ]
       },
-      "status": 403
+      "status": 200
     },
     {
       "id": "operate_removes",
@@ -15847,7 +15874,7 @@
         "groups": {},
         "rules": []
       },
-      "status": 403
+      "status": 200
     },
     {
       "id": "holder_cannot_pass_on",
@@ -16099,7 +16126,7 @@
           }
         ]
       },
-      "status": 403
+      "status": 200
     },
     {
       "id": "operate_removes_member",
@@ -16145,7 +16172,7 @@
           }
         ]
       },
-      "status": 403
+      "status": 200
     },
     {
       "id": "operate_adds_member_wildcard",
@@ -16230,7 +16257,7 @@
           }
         ]
       },
-      "status": 403
+      "status": 200
     },
     {
       "id": "operate_changes_other_group",
@@ -16346,6 +16373,161 @@
       "status": 200
     },
     {
+      "id": "operate_adds_operate",
+      "caller_capabilities": [
+        "policy:operate"
+      ],
+      "before": {
+        "groups": {},
+        "rules": []
+      },
+      "after": {
+        "groups": {},
+        "rules": [
+          {
+            "principals": [
+              "bob"
+            ],
+            "capabilities": [
+              "policy:operate"
+            ],
+            "project": "*"
+          }
+        ]
+      },
+      "status": 200
+    },
+    {
+      "id": "operate_adds_super_admin",
+      "caller_capabilities": [
+        "policy:operate"
+      ],
+      "before": {
+        "groups": {},
+        "rules": []
+      },
+      "after": {
+        "groups": {},
+        "rules": [
+          {
+            "principals": [
+              "bob"
+            ],
+            "capabilities": [
+              "policy:super_admin"
+            ],
+            "project": "*"
+          }
+        ]
+      },
+      "status": 403
+    },
+    {
+      "id": "operate_removes_super_admin",
+      "caller_capabilities": [
+        "policy:operate"
+      ],
+      "before": {
+        "groups": {},
+        "rules": [
+          {
+            "principals": [
+              "bob"
+            ],
+            "capabilities": [
+              "policy:super_admin"
+            ],
+            "project": "*"
+          }
+        ]
+      },
+      "after": {
+        "groups": {},
+        "rules": []
+      },
+      "status": 403
+    },
+    {
+      "id": "operate_adds_member_super_admin",
+      "caller_capabilities": [
+        "policy:operate"
+      ],
+      "before": {
+        "groups": {
+          "ops": [
+            "bob"
+          ]
+        },
+        "rules": [
+          {
+            "principals": [
+              "group:ops"
+            ],
+            "capabilities": [
+              "policy:super_admin"
+            ],
+            "project": "*"
+          }
+        ]
+      },
+      "after": {
+        "groups": {
+          "ops": [
+            "bob",
+            "carol"
+          ]
+        },
+        "rules": [
+          {
+            "principals": [
+              "group:ops"
+            ],
+            "capabilities": [
+              "policy:super_admin"
+            ],
+            "project": "*"
+          }
+        ]
+      },
+      "status": 403
+    },
+    {
+      "id": "operate_changes_super_admin_rule",
+      "caller_capabilities": [
+        "policy:operate"
+      ],
+      "before": {
+        "groups": {},
+        "rules": [
+          {
+            "principals": [
+              "bob"
+            ],
+            "capabilities": [
+              "policy:super_admin"
+            ],
+            "project": "*"
+          }
+        ]
+      },
+      "after": {
+        "groups": {},
+        "rules": [
+          {
+            "principals": [
+              "bob"
+            ],
+            "capabilities": [
+              "policy:super_admin",
+              "settings:read"
+            ],
+            "project": "*"
+          }
+        ]
+      },
+      "status": 403
+    },
+    {
       "id": "not_global",
       "caller_capabilities": [
         "policy:super_admin"
@@ -16421,7 +16603,7 @@
           }
         ]
       },
-      "status": 403
+      "status": 422
     }
   ]
 }

@@ -133,7 +133,7 @@ export type CreatePolicyGrantRequest = Message<"workfort.pylon.v1.CreatePolicyGr
   principal: string;
 
   /**
-   * "operator" or "super_admin".
+   * "operator" or "super_admin". Only a super admin may give "super_admin".
    *
    * @generated from field: string role = 3;
    */

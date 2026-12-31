@@ -197,9 +197,10 @@ type CreateSharkfinApiKeyRequest struct {
 	// At most 128 bytes. Required.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// 1 to 64 characters of a-z, A-Z, 0-9, "_" and "-". Required. An agent with
-	// this username is created when there is none.
+	// this username is created when there is none. Only a super admin may name a
+	// super admin.
 	Principal string `protobuf:"bytes,2,opt,name=principal,proto3" json:"principal,omitempty"`
-	// At least one. Only super admins may give others than "agent-build".
+	// At least one. Only a super admin may give one that has super admin rights.
 	Scopes []string `protobuf:"bytes,3,rep,name=scopes,proto3" json:"scopes,omitempty"`
 	// In the future. Unset: the key doesn't expire.
 	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`

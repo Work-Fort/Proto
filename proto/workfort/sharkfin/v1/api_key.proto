@@ -7,7 +7,9 @@ import "google/protobuf/timestamp.proto";
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
 
 // API keys (source: Sharkfin pkg/daemon/api_keys.go). Every call needs the
-// manage_roles permission.
+// manage_roles permission. With it an admin manages every key, except those of
+// super admins and those whose scopes give super admin rights: only a super admin
+// may create or revoke these.
 //
 // REST (Sharkfin):
 //   GET    /api/v1/api-keys[?principal=]  -> bare array of SharkfinApiKey
@@ -49,9 +51,10 @@ message CreateSharkfinApiKeyRequest {
   // At most 128 bytes. Required.
   string name = 1;
   // 1 to 64 characters of a-z, A-Z, 0-9, "_" and "-". Required. An agent with
-  // this username is created when there is none.
+  // this username is created when there is none. Only a super admin may name a
+  // super admin.
   string principal = 2;
-  // At least one. Only super admins may give others than "agent-build".
+  // At least one. Only a super admin may give one that has super admin rights.
   repeated string scopes = 3;
   // In the future. Unset: the key doesn't expire.
   google.protobuf.Timestamp expires_at = 4;

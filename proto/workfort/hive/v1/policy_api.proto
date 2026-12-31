@@ -67,7 +67,9 @@ message HivePolicyGroup {
   // Rules name it as "group:<name>".
   string name = 1;
   string description = 2;
-  // Only policy:admin may change it: it is marked so, or its rights make it so.
+  // Only policy:admin may change it, because it gives super admin rights
+  // (policy:admin or "*") or is marked as a group of super admins. policy:manage
+  // may change every other group.
   bool protected = 3;
   repeated string members = 4;
   // Unset when the policy comes from a file.
@@ -86,7 +88,7 @@ message CreateHivePolicyGroupRequest {
   // No spaces and no "/". Required.
   string name = 1;
   string description = 2;
-  // Needs policy:admin.
+  // Marks a group of super admins. Needs policy:admin.
   bool protected = 3;
   repeated string members = 4;
 }

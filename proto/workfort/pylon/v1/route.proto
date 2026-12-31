@@ -191,9 +191,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1
 // protected. So nobody else can weaken the check by leaving a field out,
 // clearing or changing the name, switching the CA source to system or
 // unspecified, changing the endpoint, protocol or kind of upstream, or
-// deleting the route. Stronger rules still apply in the same way: what access
-// mode open or forward_authorization needs, a super admin included, is needed
-// when either the stored or the new route has it.
+// deleting the route. The rules for access mode open and forward_authorization
+// apply in the same way: what they need is needed when either the stored or the
+// new route has it.
 //
 // Pylon never falls back: when the certificate doesn't verify against the
 // chosen name and CAs, or internal is chosen and Pylon has no internal CA
@@ -287,7 +287,7 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1
 //                                authorized for the route's project
 //   open_access_denied     403   access mode open needs an explicit policy
 //                                grant the caller doesn't have, or
-//                                forward_authorization a super admin
+//                                forward_authorization an operator
 //   stale_revision         409   UpdateRouteRequest.base_revision isn't the
 //                                route's current revision
 //   upstream_unreachable   502   Pylon couldn't reach a service it needs; the
@@ -627,7 +627,7 @@ message Access {
   //   - a protected hop to the service: https with a verified certificate, or
   //     a loopback address (127.0.0.1 or ::1) on Pylon's own host.
   //
-  // Only a super admin may set it; others get open_access_denied. The route
+  // Only an operator may set it; others get open_access_denied. The route
   // also needs a host of its own, approved for the app: no other route may
   // use the same ListenerMatch.host, not even with another path prefix, and
   // the host can't be one that Pylon, a registered service, sign-in, the app

@@ -333,13 +333,14 @@ describe("default keepers", () => {
 });
 
 describe("access", () => {
-  const need: Record<string, string> = {
-    "/v1/runtime-env": "agent:manage",
-    "/v1/settings/keepers": "policy:admin",
+  // Any one of these is enough.
+  const need: Record<string, string[]> = {
+    "/v1/runtime-env": ["agent:manage"],
+    "/v1/settings/keepers": ["policy:manage", "policy:admin"],
   };
   it.each(vectors.access)("$id", ({ route, grants, status }) => {
     expect(need[route]).toBeDefined();
-    const allowed = grants.some((g) => g.capability === need[route] && g.scope === "global");
+    const allowed = grants.some((g) => need[route]!.includes(g.capability) && g.scope === "global");
     expect(status).toBe(allowed ? 200 : 403);
   });
 });

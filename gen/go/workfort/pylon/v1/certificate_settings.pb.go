@@ -210,8 +210,7 @@ func (x *ListHostSuffixGrantsResponse) GetNextPageToken() string {
 }
 
 // GrantHostSuffixRequest adds a grant, or replaces the sources of the grant
-// the project already has for this suffix. Operators only; giving the grant the
-// source "public" when it doesn't have it yet needs a super admin.
+// the project already has for this suffix. Operators only.
 type GrantHostSuffixRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Hive project ID (from the path). Required.
@@ -666,7 +665,7 @@ func (x *AddInternalSuffixResponse) GetSuffix() *InternalSuffix {
 	return nil
 }
 
-// RemoveInternalSuffixRequest removes the mark. Super admins only. Refused with
+// RemoveInternalSuffixRequest removes the mark. Operators only. Refused with
 // invalid_route and RouteError.field "suffix" while a grant that lists "public"
 // covers names under the suffix, unless another internal suffix still covers
 // them. The grant's own suffix can be the same, below it or above it. After the
@@ -990,8 +989,7 @@ func (x *GetCertificateSettingsResponse) GetSettings() *CertificateSettings {
 // absent field is unchanged, and a field that is present but empty, false or
 // zero sets that value. Pylon checks the settings as they would be after the
 // update; if they aren't valid, it refuses the request with invalid_route and
-// changes nothing. Operators only; some changes need a super admin, see "Who
-// may change what" at the top of this file.
+// changes nothing. Operators only.
 type UpdateCertificateSettingsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Revision the change is based on. Required; a different current revision

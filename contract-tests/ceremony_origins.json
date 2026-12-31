@@ -1531,8 +1531,8 @@
       ]
     },
     {
-      "id": "ceremony-origin-super-admin-only",
-      "title": "Operators read, only super admins write",
+      "id": "ceremony-origin-operators-only",
+      "title": "Operators read and write, nobody else does",
       "services": [
         "pylon"
       ],
@@ -1544,7 +1544,7 @@
       "steps": [
         {
           "kind": "call",
-          "caller": "operator-1",
+          "caller": "person-1",
           "route": "POST /api/admin/ceremony-origins",
           "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
           "request": {
@@ -1557,13 +1557,13 @@
             "response_type": "workfort.pylon.v1.CeremonyOriginError",
             "response": {
               "code": "forbidden",
-              "message": "Only super admins may change ceremony origins."
+              "message": "Only operators may change ceremony origins."
             }
           }
         },
         {
           "kind": "call",
-          "caller": "admin-1",
+          "caller": "operator-1",
           "route": "POST /api/admin/ceremony-origins",
           "request_type": "workfort.pylon.v1.CreateCeremonyOriginRequest",
           "request": {
@@ -1588,7 +1588,7 @@
         },
         {
           "kind": "call",
-          "caller": "operator-1",
+          "caller": "person-1",
           "route": "PUT /api/admin/ceremony-origins/keys",
           "request_type": "workfort.pylon.v1.UpdateCeremonyOriginRequest",
           "request": {
@@ -1601,13 +1601,13 @@
             "response_type": "workfort.pylon.v1.CeremonyOriginError",
             "response": {
               "code": "forbidden",
-              "message": "Only super admins may change ceremony origins."
+              "message": "Only operators may change ceremony origins."
             }
           }
         },
         {
           "kind": "call",
-          "caller": "operator-1",
+          "caller": "person-1",
           "route": "DELETE /api/admin/ceremony-origins/keys",
           "request_type": "workfort.pylon.v1.DeleteCeremonyOriginRequest",
           "request": {
@@ -1618,7 +1618,7 @@
             "response_type": "workfort.pylon.v1.CeremonyOriginError",
             "response": {
               "code": "forbidden",
-              "message": "Only super admins may change ceremony origins."
+              "message": "Only operators may change ceremony origins."
             }
           }
         },
@@ -1637,7 +1637,7 @@
             "response_type": "workfort.pylon.v1.CeremonyOriginError",
             "response": {
               "code": "forbidden",
-              "message": "Only super admins may change ceremony origins."
+              "message": "Only operators may change ceremony origins."
             }
           }
         },
@@ -1657,6 +1657,31 @@
         {
           "kind": "call",
           "caller": "operator-1",
+          "route": "PUT /api/admin/ceremony-origins/keys",
+          "request_type": "workfort.pylon.v1.UpdateCeremonyOriginRequest",
+          "request": {
+            "origin": "https://keys2.fort.example",
+            "rp_id": "keys2.fort.example",
+            "expected_revision": "7"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.pylon.v1.UpdateCeremonyOriginResponse",
+            "response": {
+              "ceremony_origin": {
+                "id": "keys",
+                "origin": "https://keys2.fort.example",
+                "rp_id": "keys2.fort.example",
+                "revision": "8",
+                "created_at": "2026-12-27T09:00:00Z",
+                "updated_at": "2026-12-27T09:00:00Z"
+              }
+            }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "operator-1",
           "route": "GET /api/admin/ceremony-origins",
           "expect": {
             "http_status": 200,
@@ -1665,14 +1690,28 @@
               "ceremony_origins": [
                 {
                   "id": "keys",
-                  "origin": "https://keys.fort.example",
-                  "rp_id": "keys.fort.example",
-                  "revision": "7",
+                  "origin": "https://keys2.fort.example",
+                  "rp_id": "keys2.fort.example",
+                  "revision": "8",
                   "created_at": "2026-12-27T09:00:00Z",
                   "updated_at": "2026-12-27T09:00:00Z"
                 }
               ]
             }
+          }
+        },
+        {
+          "kind": "call",
+          "caller": "operator-1",
+          "route": "DELETE /api/admin/ceremony-origins/keys",
+          "request_type": "workfort.pylon.v1.DeleteCeremonyOriginRequest",
+          "request": {
+            "expected_revision": "8"
+          },
+          "expect": {
+            "http_status": 200,
+            "response_type": "workfort.pylon.v1.DeleteCeremonyOriginResponse",
+            "response": {}
           }
         }
       ]

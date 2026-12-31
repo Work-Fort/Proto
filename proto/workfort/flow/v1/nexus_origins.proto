@@ -21,9 +21,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 //
 // Access
 // ------
-// PATCH needs policy:super_admin. settings:write is neither needed nor enough,
-// and neither is policy:operate. GET needs settings:read or policy:super_admin, so
-// that those who edit the settings see what they can choose. Only a global rule
+// PATCH needs policy:operate or policy:super_admin. settings:write is neither
+// needed nor enough. GET needs settings:read or one of those two, so that those
+// who edit the settings see what they can choose. Only a global rule
 // (project "*", not limited to instances) gives these rights here, by name or with
 // the capability "*". Otherwise the answer is 403, before anything else is
 // checked.
@@ -62,7 +62,7 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 //
 // Revoking
 // --------
-// policy:super_admin can remove any approval at any time, also while settings, active
+// Whoever may PATCH can remove any approval at any time, also while settings, active
 // runs, jobs or the configs of instances use the server. It is never "in_use": that
 // code protects the runtime settings, not the authority to send a credential. Once
 // the removal is stored, Flow starts no request that needs the approval, also not
@@ -93,7 +93,7 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 // start. That can be its service token, for workers as well as for jobs. A credential
 // that Flow would only fall back to isn't approved.
 // A node that is no job destination isn't approved for replays, because they would
-// give it the credential for jobs; a super admin can approve it. From then on only
+// give it the credential for jobs; an admin can approve it. From then on only
 // PATCH changes the approvals. Flow never seeds them again, also not if there are
 // none, and no flag or environment variable adds one.
 //

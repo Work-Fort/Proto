@@ -1168,8 +1168,8 @@ func TestFlowRuntimeSettingsPatchPresence(t *testing.T) {
 
 var flowSettingsRights = []string{"settings:read", "settings:write"}
 
-// gives reports whether the rule gives one of flowSettingsRights: only a global
-// rule does, by name or with "*".
+// gives reports whether the rule gives a right of the settings or the policy: only
+// a global rule does, by name or with "*".
 func (r flowSettingsRule) gives(right string) bool {
 	return r.global() && (slices.Contains(r.Capabilities, right) || slices.Contains(r.Capabilities, "*"))
 }
@@ -1180,26 +1180,26 @@ func (r flowSettingsRule) names() bool {
 	return slices.ContainsFunc(flowSettingsRights, func(right string) bool { return slices.Contains(r.Capabilities, right) })
 }
 
-// holders returns who has which right: the entries of the rules, and the
+// superAdmins returns who has policy:super_admin: the entries of the rules, and the
 // members of their groups.
-func (p flowSettingsPolicy) holders() map[string]bool {
+func (p flowSettingsPolicy) superAdmins() map[string]bool {
 	out := map[string]bool{}
-	for _, r := range p.Rules {
-		for _, right := range flowSettingsRights {
-			if !r.gives(right) {
-				continue
-			}
-			for _, entry := range r.Principals {
-				out[right+" "+entry] = true
-				if group, ok := strings.CutPrefix(entry, "group:"); ok {
-					for _, member := range p.Groups[group] {
-						out[right+" "+member] = true
-					}
+	for _, r := range p.superRules() {
+		for _, entry := range r.Principals {
+			out[entry] = true
+			if group, ok := strings.CutPrefix(entry, "group:"); ok {
+				for _, member := range p.Groups[group] {
+					out[member] = true
 				}
 			}
 		}
 	}
 	return out
+}
+
+// superRules returns the rules that give policy:super_admin.
+func (p flowSettingsPolicy) superRules() []flowSettingsRule {
+	return slices.DeleteFunc(slices.Clone(p.Rules), func(r flowSettingsRule) bool { return !r.gives("policy:super_admin") })
 }
 
 // naming returns the rules that name one of the rights.
@@ -1230,7 +1230,10 @@ func TestFlowRuntimeSettingsAccess(t *testing.T) {
 
 func TestFlowTrustedNexusOriginsAccess(t *testing.T) {
 	// Any one of these is enough.
-	need := map[string][]string{"GET": {"settings:read", "policy:super_admin"}, "PATCH": {"policy:super_admin"}}
+	need := map[string][]string{
+		"GET":   {"settings:read", "policy:operate", "policy:super_admin"},
+		"PATCH": {"policy:operate", "policy:super_admin"},
+	}
 	for _, v := range loadFlowSettingsVectors(t).OriginAccess {
 		t.Run(v.ID, func(t *testing.T) {
 			if need[v.Method] == nil {
@@ -1253,8 +1256,9 @@ func TestFlowRuntimeSettingsGrants(t *testing.T) {
 	for _, v := range loadFlowSettingsVectors(t).Grants {
 		t.Run(v.ID, func(t *testing.T) {
 			super := slices.Contains(v.CallerCapabilities, "policy:super_admin")
-			same := reflect.DeepEqual(v.Before.holders(), v.After.holders()) &&
-				reflect.DeepEqual(v.Before.naming(), v.After.naming())
+			// The only thing that policy:operate may not change.
+			same := reflect.DeepEqual(v.Before.superAdmins(), v.After.superAdmins()) &&
+				reflect.DeepEqual(v.Before.superRules(), v.After.superRules())
 			status := 200
 			if !super && (!same || !slices.Contains(v.CallerCapabilities, "policy:operate")) {
 				status = 403

@@ -33,7 +33,9 @@ type FlowPolicyDocument struct {
 	Sha256 string                         `protobuf:"bytes,3,opt,name=sha256,proto3" json:"sha256,omitempty"`
 	Groups map[string]*structpb.ListValue `protobuf:"bytes,4,rep,name=groups,proto3" json:"groups,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
 	Flow   []*FlowPolicyRule              `protobuf:"bytes,5,rep,name=flow,proto3" json:"flow,omitempty"`
-	// Names of the groups only a super admin may change.
+	// Names of the groups that give super admin rights (policy:super_admin), which
+	// only a super admin may change. No other group is in here: policy:operate may
+	// change those.
 	ProtectedGroups []string `protobuf:"bytes,6,rep,name=protected_groups,json=protectedGroups,proto3" json:"protected_groups,omitempty"`
 	unknownFields   protoimpl.UnknownFields
 	sizeCache       protoimpl.SizeCache
@@ -125,7 +127,9 @@ type FlowPolicyRule struct {
 	Principals []string `protobuf:"bytes,5,rep,name=principals,proto3" json:"principals,omitempty"`
 	// "*" is all of them; privileged ones only if project is "*".
 	Capabilities []string `protobuf:"bytes,6,rep,name=capabilities,proto3" json:"capabilities,omitempty"`
-	// Only a super admin may change the rule. Only in the list of rules.
+	// The rule gives super admin rights (policy:super_admin, or "*" on every
+	// project), so only a super admin may change it. False for every other rule,
+	// whatever it gives: policy:operate may change those. Only in the list of rules.
 	Protected     bool `protobuf:"varint,7,opt,name=protected,proto3" json:"protected,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -746,7 +750,7 @@ type FlowPolicyGroup struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	Name    string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	Members []string               `protobuf:"bytes,2,rep,name=members,proto3" json:"members,omitempty"`
-	// Only a super admin may change the group.
+	// See FlowPolicyDocument.protected_groups.
 	Protected     bool `protobuf:"varint,3,opt,name=protected,proto3" json:"protected,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

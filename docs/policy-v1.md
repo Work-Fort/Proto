@@ -65,16 +65,22 @@ JSON samples: [`samples/policy/v1/`](../samples/policy/v1/).
   Validation reports an alias as a warning (`code: "alias"`).
 - **Privileged capabilities** (`Capability.privileged`, for example all of
   Combine's `policy` permissions, `repo:forge_admin` and `agent-key:manage`, and Hive `policy:admin`
-  and `policy:manage`): only `policy:admin` may change who holds one, scoped or
-  not, put one in a bundle (`Bundle.privileged`), or change or assign such a
-  bundle. API key scopes still narrow a bundle (`denied_reason: "api_key_scope"`).
+  and `policy:manage`): the flag is about safe use, not about who may grant one.
+  A wildcard resource and a scoped `*` never give a privileged permission, a
+  bundle gives one only unscoped (`Bundle.privileged`), and one from a bundle
+  fails closed when the bundles are stale. The same goes for `explicit_only`: no
+  `*` gives such a permission, not even to a super-admin, without a rule that
+  names it. **Neither flag ever stops an admin** from giving or taking away a
+  permission by name; only super-admin rights are reserved (see
+  [Admin and super-admin](#admin-and-super-admin)). API key scopes still narrow a
+  bundle (`denied_reason: "api_key_scope"`).
 - **Scoped privileged permissions.** A privileged permission may declare
   `scope_keys` (Combine's `repo:forge_admin` has `repo`). They're for rules only:
   - A rule may scope it only by naming it (canonical name or alias, no
     wildcard), and only with keys in its `scope_keys`. A rule with any other key
     is refused (`unknown_scope_key`), never widened.
-  - A scope narrows the grant but doesn't make it ordinary: changing who holds
-    it still needs `policy:admin`.
+  - A scope narrows the grant but doesn't make it ordinary: a wildcard
+    resource still doesn't match it.
   - Bundles never carry a *scoped* privileged grant. A scope on the grant or on
     the assignment means it doesn't apply, even for a key in `scope_keys`.
     Unscoped privileged grants in bundles work as described above.
@@ -115,12 +121,12 @@ JSON samples: [`samples/policy/v1/`](../samples/policy/v1/).
   assertion tests follow the same rule.
 - **Settings that aren't grants.** `Policy.service_settings` shows the service's
   other document keys (Nexus `limits` and `acls`, Sharkfin `public_channels`,
-  `autocomplete` and `hide`). It's read-only.
+  `autocomplete` and `hide`). It's read-only in the structured form; an admin
+  changes these settings through `draft.hujson`.
 - **Assertion tests** are part of the document (`Policy.tests`): a concrete
   principal on a concrete resource, with `allow` and `deny` permission lists.
   They run on every validate, replace and rollback, and saving is refused if
-  any fail. A delegated admin may add tests but not change or remove them; see
-  [Delegated replace](#delegated-replace).
+  any fail. An admin may add, change and remove tests.
 
 ## REST contract
 
@@ -139,20 +145,20 @@ read `<base>` from the manifest (see [Discovery](#discovery)) and never guess it
 
 Bodies are snake_case
 ProtoJSON (encode and decode through the `wire` helpers). `int64` revisions are
-JSON strings. Reads need the service's policy-read permission. Replace needs
-policy-admin, or the service's delegated tier within the limits of
-[Delegated replace](#delegated-replace). Rollback needs policy-admin.
+JSON strings. Reads need the service's policy-read permission. Replace and
+rollback need the service's admin or super-admin tier; only a change of super-admin
+rights needs super-admin (see [Admin and super-admin](#admin-and-super-admin)).
 
 | Route | Request | Response | Notes |
 | --- | --- | --- | --- |
 | `GET <base>/capabilities` | — | `ListCapabilitiesResponse` | Every permission with a plain-language label and description, plus scope keys. This is what makes the editor readable. `bundles_supported` says whether the service accepts shared bundles; see [Bundle support](#bundle-support). |
-| `GET <base>` | — | `GetPolicyResponse` | Current revision: structured `policy` plus the `hujson` source (comments kept). `can_replace` says whether the caller may save; for a delegated admin, see [Delegated replace](#delegated-replace). |
-| `PUT <base>` | `ReplacePolicyRequest` | `ReplacePolicyResponse` | Validates and runs the tests first. `200` + `saved: true` on success. `422` + `saved: false` + `report` when invalid or a test fails. `409` when `base_revision` isn't current. `403` when a delegated admin's draft breaks a rule of [Delegated replace](#delegated-replace). Draft is structured (`draft.policy`) or HuJSON (`draft.hujson`); see [Structured replace](#structured-replace). |
+| `GET <base>` | — | `GetPolicyResponse` | Current revision: structured `policy` plus the `hujson` source (comments kept). `can_replace` says whether the caller may save; for an admin, see [Delegated replace](#delegated-replace). |
+| `PUT <base>` | `ReplacePolicyRequest` | `ReplacePolicyResponse` | Validates and runs the tests first. `200` + `saved: true` on success. `422` + `saved: false` + `report` when invalid or a test fails. `409` when `base_revision` isn't current. `403` when an admin's draft changes super-admin rights; see [Delegated replace](#delegated-replace). Draft is structured (`draft.policy`) or HuJSON (`draft.hujson`); see [Structured replace](#structured-replace). |
 | `POST <base>/validate` | `ValidatePolicyRequest` | `ValidatePolicyResponse` | Same checks and `comments_dropped`, never saves. Always `200` for a well-formed request; read `report.valid`. |
 | `POST <base>/eval` | `EvalPolicyRequest` | `EvalPolicyResponse` | May this person do X, who may do X, or everything a person can do; see [Eval](#eval). Each allowed decision lists every `GrantSource` (rule, bundle and assignment with its scope, matched principal, grant as written). `draft` evaluates an unsaved draft. `400` when both `principal` and `permission` are empty. `409` when the policy revision or the bundle version changed since the `page_token` was issued. |
 | `GET <base>/revisions?before=&limit=` | — | `ListPolicyRevisionsResponse` | Newest first. Page with `next_before`. |
 | `GET <base>/revisions/{revision}` | — | `GetPolicyRevisionResponse` | Snapshot at that revision. |
-| `POST <base>/rollback` | `RollbackPolicyRequest` | `RollbackPolicyResponse` | Saves an old revision's content as a new revision (`rolled_back_from`), after the same validation and tests. `422` if it no longer validates. Policy-admin only, never the delegated tier. |
+| `POST <base>/rollback` | `RollbackPolicyRequest` | `RollbackPolicyResponse` | Saves an old revision's content as a new revision (`rolled_back_from`), after the same validation and tests. `422` if it no longer validates. `403` when an admin's rollback would change super-admin rights. |
 | `GET <base>/bundles` (Hive only) | — | `ListBundlesResponse` | Shared bundles and Hive's central assignments, with `version`, `max_age` and the bundles `revision`. `can_replace` on each bundle and `can_create` on the response say what the caller may do; see [Managing bundles](#managing-bundles). |
 
 Error bodies other than `422` keep each service's existing error format.
@@ -194,10 +200,11 @@ Both bundle listings tell the caller what it may do, so an editor knows when to
 offer Save and Create:
 
 - `Bundle.can_replace`: the caller may save (replace or delete) this bundle. It
-  needs `policy:manage` or `policy:admin`, and `policy:admin` for a privileged
-  bundle.
+  needs `policy:manage` or `policy:admin`, and `policy:admin` for a bundle that
+  gives super-admin rights in any service, such as one with `*:policy:admin`.
+  Assigning such a bundle, or changing its assignments, needs `policy:admin` too.
 - `ListBundlesResponse.can_create`: the caller may create bundles. Same check,
-  without the privileged part.
+  without the part on super-admin rights.
 
 Hive works them out for each request with the check its writes use, API key
 scopes included, and still checks every write. ProtoJSON leaves them out when
@@ -244,62 +251,80 @@ know. The codes of this contract are `unknown_permission`, `unknown_scope_key`,
 see [Delegated replace](#delegated-replace)) and `alias` (a warning).
 `explicit_only_not_privileged` is about the service's own capabilities list, so
 its `path` points there (`capabilities[3].explicit_only`).
+`privileged_bundle_not_admin` and `policy_admin_required` are only about
+super-admin rights, never about other privileged permissions.
+
+### Admin and super-admin
+
+Every service with a policy has two admin tiers, with one difference (#infrastructure#12245):
+
+> **The only thing a super-admin can do that an admin can't is grant or revoke
+> super-admin rights.**
+
+Everything else is open to an admin: every other capability, policy section and
+policy operation, and every admin endpoint of the service. No service keeps its
+own list of capabilities or settings that only a super-admin may touch.
+
+**Changing super-admin rights** means any of these:
+
+- adding, changing or removing a rule, a grant or a bundle assignment that gives
+  super-admin rights, by name, by wildcard, by the bare `*` or through a bundle;
+- adding, changing or removing a group that has them, its members included;
+- changing a bundle that gives them;
+- adding, changing or removing a super-admin, or creating or revoking a credential
+  (such as an API key) for one, or one whose scopes or groups give super-admin
+  rights.
+
+| Service | Admin | Super-admin |
+| --- | --- | --- |
+| Combine | `policy:admin` | the `super_admin` group |
+| Flow | `policy:operate` | `policy:super_admin` |
+| Hive | `policy:manage` | `policy:admin` |
+| Nexus | `policy:delegate` | `policy:admin` |
+| Sharkfin | `sharkfin:policy:delegate` | `sharkfin:policy:admin` |
+| Allot | `allot:policy:operate` | `allot:policy:admin` |
+| Pylon | role `operator` | role `super_admin` |
+
+Where super-admin is a capability, a bare `*` that covers it gives super-admin
+rights too. Combine's `policy:onboard` is a narrower role for onboarding, not its
+admin tier.
 
 ### Delegated replace
 
-Two tiers may call `PUT <base>`:
+An admin who isn't a super-admin (a delegated admin) sends the same
+`ReplacePolicyRequest`, with `base_revision`. The server compares the draft with the
+policy stored at that moment. If the difference changes super-admin rights, the server
+**refuses the whole save** with `403` and stores nothing. It never saves only the
+allowed part. It saves any other valid draft.
 
-- **Super-admin** (policy-admin in this document): may save any valid draft.
-- **Delegated admin:** makes routine changes to groups and rules. Each service
-  has its own capability for it (see
-  [Open questions for adoption](#open-questions-for-adoption)).
+So a delegated admin may:
 
-A delegated admin sends the same `ReplacePolicyRequest`, with `base_revision`.
-The server compares the draft with the policy stored at that moment and checks
-the difference. If any part of it breaks a rule below, the server **refuses the
-whole save** with `403` and stores nothing. It never saves only the allowed part.
-
-The three rules (#workfort-architecture#688, #workfort-architecture#697,
-#workfort-architecture#703). A delegated admin can never:
-
-1. **Grant or widen a protected capability.** Protected means every
-   `Capability.privileged` permission, however it is granted: by name, by
-   wildcard, by the bare `*` or through a bundle. As under [Model](#model),
-   taking one away needs policy-admin too. A service may also protect an ordinary
-   permission when its scope is missing or matches everything, for example
-   Combine's `repo:write` on all repositories. Widening a scope counts as
-   granting.
-2. **Change a rule or group that applies to any admin, or a protected group.**
-   "Any admin" means the caller and every other admin, delegated or not.
-   - It counts whether the rule or group applies before **or** after the change,
-     so admins can't add themselves or each other to a group.
-   - Being named directly, through a group or team, or through a wildcard or
-     prefix all count.
-   - Adding and removing are changes, and a bundle assignment counts as a rule.
-3. **Change who is an admin, or issue credentials for someone else.** One
-   exception, for adding new agents: a delegated admin may create the **first**
-   credential of a **new** identity that has no rights yet, never one for an
-   existing identity. A service may be stricter.
+- **Give and take away every other capability,** also a `privileged` or
+  `explicit_only` one, with any scope that is valid for it, and to anyone, themselves
+  and other admins included.
+- **Change every other group, rule and bundle assignment,** also those that apply to
+  admins.
+- **Add, change and remove assertion tests.** The tests of the draft still have to
+  pass.
+- **Change `service_settings` and the other top-level sections** (Sharkfin's
+  `public_channels`, Nexus's `limits` and `acls`), through `draft.hujson`.
+- **Roll back** to any revision that leaves super-admin rights as they are now.
+  Otherwise the rollback is `403`.
+- **Create and revoke credentials** for everyone who isn't a super-admin, as long as
+  the credential doesn't give super-admin rights.
 
 Also:
 
-- **Settings outside groups and rules are part of the difference** (Sharkfin's
-  `public_channels`, Nexus's `limits`). A change there that widens access needs
-  policy-admin, unless `workfort-architect` has approved that setting as routine.
-- **Only policy-admin may change or remove an assertion test**
-  (#workfort-architecture#708). A delegated admin may add tests. A draft that
-  leaves out or alters a stored test in `Policy.tests` is refused with `403`,
-  even if every remaining test passes; otherwise a delegated admin could drop the
-  test that blocks their change.
-- **Rollback stays with policy-admin,** even when the old revision differs only
-  in ways a delegated admin could save.
-- **Every way in runs the same check:** this contract, older policy routes, MCP
-  tools and the CLI. Use one shared function, so they can't drift apart.
-- **`POST <base>/validate` runs it too.** For a delegated admin, a draft that
-  breaks a rule gets `valid: false` and an issue with the code
+- **Rights count, not only text.** The server compares who has super-admin rights
+  before and after the change, so a new member of a group that has them counts, even
+  if no rule changed.
+- **Every way in runs the same check:** this contract, older policy routes, imports,
+  MCP tools and the CLI. Use one shared function, so they can't drift apart.
+- **`POST <base>/validate` runs it too.** For a delegated admin, a draft that changes
+  super-admin rights gets `valid: false` and an issue with the code
   `policy_admin_required`, so the editor can say so before saving.
-- **`can_replace` is `true` for a delegated admin** who may save. It doesn't
-  promise that every draft is accepted, or that the caller may roll back.
+- **`can_replace` is `true` for a delegated admin.** It doesn't promise that every
+  draft is accepted.
 
 Routes for a single group or rule aren't needed. A CLI command for one reads the
 policy, changes it, saves with `base_revision`, and starts again after a `409`.
@@ -461,12 +486,7 @@ Surveyed from each service's `master` on 2026-12-21.
 
 ### Open questions for adoption
 
-- **Super-admin.** The super-admin group and admin capability differ per
-  service (Combine `super_admin` + `policy:admin`; Flow `admin` +
-  `policy:super_admin`; Hive and Nexus `admin` + `policy:admin`). Eval
-  reports it as `kind: "super_admin"`. Aligning the names is left to each
-  adoption item.
-- **Delegated tiers** (Combine `policy:onboard`, Flow `policy:operate`, Hive
-  `policy:manage`, Nexus `policy:delegate`) stay service-specific
-  capabilities. What the tier may save is the same everywhere: see
-  [Delegated replace](#delegated-replace).
+- **Names of the tiers.** What gives admin and super-admin differs per service;
+  see the table in [Admin and super-admin](#admin-and-super-admin). Eval reports a
+  super-admin group as `kind: "super_admin"`. Aligning the names is left to each
+  adoption item. What each tier may do is the same everywhere.

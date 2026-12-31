@@ -119,11 +119,12 @@ export type Capability = Message<"workfort.policy.v1.Capability"> & {
   aliases: string[];
 
   /**
-   * Privileged permissions (such as policy administration or forge admin):
-   * only a holder of policy-admin may change who holds one, put one in a
-   * bundle or assign a bundle that contains one. A bundle grants them only
+   * Privileged permissions (such as policy administration or forge admin): no
+   * wildcard resource and no scoped "*" grants one. A bundle grants them only
    * unscoped; a rule that names one may narrow it by scope_keys. When cached
    * bundles are past their max age, privileged grants from bundles fail closed.
+   * This never stops an admin from changing who holds one, unless it gives
+   * super-admin rights.
    *
    * @generated from field: bool privileged = 5;
    */
@@ -151,7 +152,8 @@ export type Capability = Message<"workfort.policy.v1.Capability"> & {
    * grants it (see "Wildcards and privileged permissions" at the top of this
    * file). For example, a right to act for another user. Implies privileged:
    * validation refuses a capability that is explicit_only but not privileged
-   * (issue code "explicit_only_not_privileged").
+   * (issue code "explicit_only_not_privileged"). This limits what gives the
+   * permission, not who may write that rule: an admin may.
    *
    * Editors must show this flag, and must not show a "*" holder as having the
    * permission. A client that predates the field may do so; that is only a
@@ -534,8 +536,8 @@ export type Bundle = Message<"workfort.policy.v1.Bundle"> & {
 
   /**
    * True when any grant matches a privileged permission, "*:policy:admin"
-   * included ("*:*:read" never does); only policy-admin may change or assign
-   * such a bundle.
+   * included ("*:*:read" never does). Such a bundle can't be assigned with a
+   * scope.
    *
    * @generated from field: bool privileged = 5;
    */
@@ -544,9 +546,10 @@ export type Bundle = Message<"workfort.policy.v1.Bundle"> & {
   /**
    * Whether the caller may save (replace or delete) this bundle, worked out
    * by Hive for this request with the check its writes use, API key scopes
-   * included: policy:manage or policy:admin, and policy:admin for a
-   * privileged bundle. Per caller, so ListBundlesResponse.version doesn't
-   * cover it. The editor uses it to offer Save; Hive still checks every write.
+   * included: policy:manage or policy:admin, and policy:admin for a bundle
+   * that gives super-admin rights in any service. Per caller, so
+   * ListBundlesResponse.version doesn't cover it. The editor uses it to offer
+   * Save; Hive still checks every write.
    *
    * @generated from field: bool can_replace = 6;
    */
@@ -643,7 +646,7 @@ export type ListBundlesResponse = Message<"workfort.policy.v1.ListBundlesRespons
 
   /**
    * Whether the caller may create bundles (same check as Bundle.can_replace,
-   * without the privileged part). Per caller; version doesn't cover it.
+   * without the part on super-admin rights). Per caller; version doesn't cover it.
    *
    * @generated from field: bool can_create = 6;
    */
@@ -1453,8 +1456,8 @@ export type GetPolicyResponse = Message<"workfort.policy.v1.GetPolicyResponse"> 
   /**
    * Whether the caller may replace the policy, worked out by the service for
    * this request, API key scopes included. The editor uses it to offer Save;
-   * the service still checks every write. Also true for a delegated admin, who
-   * may save only some changes and may not roll back.
+   * the service still checks every write. Also true for a delegated admin,
+   * who may save and roll back everything except a change of super-admin rights.
    *
    * @generated from field: bool can_replace = 2;
    */
@@ -1686,7 +1689,7 @@ export type ValidationIssue = Message<"workfort.policy.v1.ValidationIssue"> & {
    *   - "explicit_only_not_privileged": a capability of the service sets
    *     explicit_only without privileged.
    *   - "policy_admin_required": from validate, when the caller is a delegated
-   *     admin and the draft makes a change that needs policy-admin.
+   *     admin and the draft changes super-admin rights. Nothing else gives it.
    *
    * @generated from field: string code = 2;
    */
@@ -2261,9 +2264,10 @@ export const RollbackPolicyResponseSchema: GenMessage<RollbackPolicyResponse> = 
  * PolicyService is the REST contract, written as RPCs so it can move to
  * ConnectRPC unchanged. Each RPC names its REST route. Bodies are snake_case
  * ProtoJSON. Reads (capabilities, get, validate, eval, revisions) need the
- * service's policy-read permission. Replace needs policy-admin, or the
- * service's delegated tier within the limits of "Delegated replace" in
- * docs/policy-v1.md. Rollback needs policy-admin.
+ * service's policy-read permission. Replace and rollback need the
+ * service's admin or super-admin tier. The one thing that needs super-admin is a
+ * change of super-admin rights; see "Admin and super-admin" and "Delegated
+ * replace" in docs/policy-v1.md.
  *
  * @generated from service workfort.policy.v1.PolicyService
  */

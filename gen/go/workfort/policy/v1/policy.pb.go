@@ -158,11 +158,12 @@ type Capability struct {
 	Description string `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
 	// Older names accepted as aliases of name (for example "repo:write").
 	Aliases []string `protobuf:"bytes,4,rep,name=aliases,proto3" json:"aliases,omitempty"`
-	// Privileged permissions (such as policy administration or forge admin):
-	// only a holder of policy-admin may change who holds one, put one in a
-	// bundle or assign a bundle that contains one. A bundle grants them only
+	// Privileged permissions (such as policy administration or forge admin): no
+	// wildcard resource and no scoped "*" grants one. A bundle grants them only
 	// unscoped; a rule that names one may narrow it by scope_keys. When cached
 	// bundles are past their max age, privileged grants from bundles fail closed.
+	// This never stops an admin from changing who holds one, unless it gives
+	// super-admin rights.
 	Privileged bool `protobuf:"varint,5,opt,name=privileged,proto3" json:"privileged,omitempty"`
 	// Scope keys (ScopeKey.key) that narrow this permission. Empty for
 	// permissions that cannot be narrowed. On a privileged permission they apply
@@ -175,7 +176,8 @@ type Capability struct {
 	// grants it (see "Wildcards and privileged permissions" at the top of this
 	// file). For example, a right to act for another user. Implies privileged:
 	// validation refuses a capability that is explicit_only but not privileged
-	// (issue code "explicit_only_not_privileged").
+	// (issue code "explicit_only_not_privileged"). This limits what gives the
+	// permission, not who may write that rule: an admin may.
 	//
 	// Editors must show this flag, and must not show a "*" holder as having the
 	// permission. A client that predates the field may do so; that is only a
@@ -838,14 +840,15 @@ type Bundle struct {
 	// the bare "*".
 	Grants []*Grant `protobuf:"bytes,4,rep,name=grants,proto3" json:"grants,omitempty"`
 	// True when any grant matches a privileged permission, "*:policy:admin"
-	// included ("*:*:read" never does); only policy-admin may change or assign
-	// such a bundle.
+	// included ("*:*:read" never does). Such a bundle can't be assigned with a
+	// scope.
 	Privileged bool `protobuf:"varint,5,opt,name=privileged,proto3" json:"privileged,omitempty"`
 	// Whether the caller may save (replace or delete) this bundle, worked out
 	// by Hive for this request with the check its writes use, API key scopes
-	// included: policy:manage or policy:admin, and policy:admin for a
-	// privileged bundle. Per caller, so ListBundlesResponse.version doesn't
-	// cover it. The editor uses it to offer Save; Hive still checks every write.
+	// included: policy:manage or policy:admin, and policy:admin for a bundle
+	// that gives super-admin rights in any service. Per caller, so
+	// ListBundlesResponse.version doesn't cover it. The editor uses it to offer
+	// Save; Hive still checks every write.
 	CanReplace    bool `protobuf:"varint,6,opt,name=can_replace,json=canReplace,proto3" json:"can_replace,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1000,7 +1003,7 @@ type ListBundlesResponse struct {
 	// revisions; then leave base_revision out. int64, a JSON string in ProtoJSON.
 	Revision int64 `protobuf:"varint,5,opt,name=revision,proto3" json:"revision,omitempty"`
 	// Whether the caller may create bundles (same check as Bundle.can_replace,
-	// without the privileged part). Per caller; version doesn't cover it.
+	// without the part on super-admin rights). Per caller; version doesn't cover it.
 	CanCreate     bool `protobuf:"varint,6,opt,name=can_create,json=canCreate,proto3" json:"can_create,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -2546,8 +2549,8 @@ type GetPolicyResponse struct {
 	Snapshot *PolicySnapshot        `protobuf:"bytes,1,opt,name=snapshot,proto3" json:"snapshot,omitempty"`
 	// Whether the caller may replace the policy, worked out by the service for
 	// this request, API key scopes included. The editor uses it to offer Save;
-	// the service still checks every write. Also true for a delegated admin, who
-	// may save only some changes and may not roll back.
+	// the service still checks every write. Also true for a delegated admin,
+	// who may save and roll back everything except a change of super-admin rights.
 	CanReplace    bool `protobuf:"varint,2,opt,name=can_replace,json=canReplace,proto3" json:"can_replace,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -3002,7 +3005,7 @@ type ValidationIssue struct {
 	//   - "explicit_only_not_privileged": a capability of the service sets
 	//     explicit_only without privileged.
 	//   - "policy_admin_required": from validate, when the caller is a delegated
-	//     admin and the draft makes a change that needs policy-admin.
+	//     admin and the draft changes super-admin rights. Nothing else gives it.
 	Code string `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
 	// Location in the structured document, for example
 	// "rules[2].grants[0].permission" or "bundle_assignments[1].bundle". For a

@@ -382,7 +382,7 @@ Some hand-written readers would misread the generated form without an error:
     `created_seq` and `creation_history_digest`, all at once. With an older Hive, a
     receiver answers `503` to an opt-in and saves nothing.
   - Each receiver then adopts it by itself, in any order, and is off until its own
-    policy administrator opts in. Permissions given by hand work as before.
+    administrator opts in. Permissions given by hand work as before.
   - Disabling stops new grants only. Issued grants stay visible and work until they are
     revoked, one at a time or in bulk, and a revoked grant is never issued again.
   - A receiver suspends a rule when Hive's history no longer matches the cutoff, and
@@ -454,7 +454,7 @@ exists here and at least one side still uses a hand-written struct.
 | Adjutant → Hive | catalog accounts, sign-ins | `account_api.proto` | Defined |
 | Scope → Pylon | services, discovery, health | `ServiceList`, `DiscoveryResponse` | Typed |
 | Scope → Pylon | the Fort's OIDC audience and key set URL, from `GET /api/services` only, never from `GET /api/discovery` | `ServiceList.oidc_audience`, `ServiceList.oidc_jwks_url` (`pylon/v1/service.proto`) | Defined; new here |
-| Scope, Starport → Pylon | app catalogs that the Fort approves (`GET /api/catalog-sources`); Scope also changes them, for super admins (`/api/admin/catalog-sources`) | `pylon/v1/catalog_source.proto` | Defined; new here |
+| Scope, Starport → Pylon | app catalogs that the Fort approves (`GET /api/catalog-sources`); Scope also changes them, for operators (`/api/admin/catalog-sources`) | `pylon/v1/catalog_source.proto` | Defined; new here |
 | Scope → Pylon | usage telemetry and update notice settings (`/api/admin/telemetry`, `/api/admin/update-notices`) | `pylon/v1/telemetry.proto`, `pylon/v1/update_notices.proto` | Defined; new here |
 | Scope → Pylon | shared WorkFort UI: `GET /api/shared-ui/manifest`, then the files under `/api/shared-ui/builds/{build_id}/` | `SharedUIManifest` (`pylon/v1/shared_ui.proto`); the files are not JSON | Defined; new here |
 | Service or VM owner → Pylon | register and revoke what a Live Design preview shows (`POST /v1/preview-targets`, `DELETE /v1/preview-targets/{preview_ref}`); see [Live Design previews in Pylon](#live-design-previews-in-pylon) | `CreatePreviewTargetRequest`, `CreatePreviewTargetResponse` (`pylon/v1/preview.proto`) | Defined; new here |
@@ -1293,8 +1293,9 @@ connections to Nexus are there too. The rules are in
   with the project `*` that isn't limited to instances gives them; with the capability `*`
   it gives both. No project role, `policy:operate`, `policy:super_admin` or service identity
   implies them.
-- **Protected grants.** Only `policy:super_admin` may change who has these rights: by a rule
-  that names them, by a global rule for `*`, or by the members of a group that has them.
+- **Admins give these rights.** `policy:operate` may change who has them: with a rule that
+  names them, or with the members of a group that has them. A global rule for `*` also gives
+  `policy:super_admin`, so only `policy:super_admin` may change such a rule or its groups.
 - **One seed.** The flags and the environment are read once, at the first start, and stored
   as revision 1 with a durable mark. After that they do nothing, also when every setting is
   `false` or off.
@@ -1331,7 +1332,7 @@ For workers and jobs on Nexus:
   `scoped_nexus_jobs_urls[].url`) is an explicit trusted `http` or `https` origin. Flow
   refuses (`422`) userinfo, a path, a query, a fragment or a host that is neither a valid name
   nor a real IP address, and follows no redirect to another origin.
-- **Only `policy:super_admin` trusts a server.** It approves an origin for one credential and
+- **An admin (`policy:operate`) trusts a server.** They approve an origin for one credential and
   one purpose (workers, jobs or webhook replays) with `PATCH /v1/settings/nexus-origins`; the
   rules are in [`nexus_origins.proto`](../proto/workfort/flow/v1/nexus_origins.proto).
   `settings:write` only chooses among approved servers, else `422` (`untrusted_origin`). Flow
@@ -1340,7 +1341,7 @@ For workers and jobs on Nexus:
   operator's configuration, with the credentials really in use, also the service token for
   workers or jobs; no flag adds one later. An approval is for the slot of a credential, so a
   key rotated in the same slot keeps it; another slot or purpose needs its own.
-- **Revoking works at once.** `policy:super_admin` can remove an approval also while runs, jobs
+- **Revoking works at once.** An admin can remove an approval also while runs, jobs
   or configs use the server; that is never `in_use`. They stay pinned to it and are blocked:
   Flow sends nothing more for them, not even a cancellation, never moves them to another
   server or credential, and never counts them as done. That holds over a restart, until the

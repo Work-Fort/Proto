@@ -70,7 +70,7 @@ then on. The rules are in
 [`common/v1/delegation_opt_in.proto`](../proto/workfort/common/v1/delegation_opt_in.proto).
 
 - **Separate:** each receiver has its own rules, off by default, for one calling
-  service and one operation at a time. Only its policy administrator changes them.
+  service and one operation at a time. Only its administrators change them.
 - **New means created after the opt-in**, in the order that Hive proves
   ([`hive/v1/team_directory.proto`](../proto/workfort/hive/v1/team_directory.proto),
   "Creation history"). A team that a receiver only learns of later isn't new.

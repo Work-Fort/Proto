@@ -460,13 +460,14 @@ func TestHiveKeeperClearIsWritten(t *testing.T) {
 }
 
 func TestHiveSettingsAccess(t *testing.T) {
-	need := map[string]string{"/v1/runtime-env": "agent:manage", "/v1/settings/keepers": "policy:admin"}
+	// Any one of these is enough.
+	need := map[string][]string{"/v1/runtime-env": {"agent:manage"}, "/v1/settings/keepers": {"policy:manage", "policy:admin"}}
 	for _, c := range loadHiveSettingsVectors(t).Access {
 		allowed := false
 		for _, g := range c.Grants {
-			allowed = allowed || g.Capability == need[c.Route] && g.Scope == "global"
+			allowed = allowed || slices.Contains(need[c.Route], g.Capability) && g.Scope == "global"
 		}
-		if need[c.Route] == "" || allowed != (c.Status == http.StatusOK) {
+		if need[c.Route] == nil || allowed != (c.Status == http.StatusOK) {
 			t.Errorf("%s: status %d", c.ID, c.Status)
 		}
 	}

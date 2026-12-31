@@ -1135,7 +1135,7 @@ type Access struct {
 	//   - a protected hop to the service: https with a verified certificate, or
 	//     a loopback address (127.0.0.1 or ::1) on Pylon's own host.
 	//
-	// Only a super admin may set it; others get open_access_denied. The route
+	// Only an operator may set it; others get open_access_denied. The route
 	// also needs a host of its own, approved for the app: no other route may
 	// use the same ListenerMatch.host, not even with another path prefix, and
 	// the host can't be one that Pylon, a registered service, sign-in, the app
