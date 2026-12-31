@@ -105,6 +105,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 //   decisions.changed       DecisionsChangedEvent
 //   card.updated            CardUpdated
 //   card.function_call      CardFunctionCalled, only to the card's agent
+//   live_design.changed     LiveDesignChanged (live_design.proto)
+//   live_design.error       LiveDesignError (live_design.proto), only to the
+//                           session's owner
 //   custom_media.updated    CustomMediaUpdated
 //   handle.changed          HandleHolderChange (the webhook has HandleChanged)
 //   hold.changed            workfort.flow.v1.Hold, as Flow sent it
