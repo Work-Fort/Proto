@@ -470,6 +470,20 @@
       }
     },
     {
+      "id": "deliveries-query-important",
+      "type": "workfort.uplink.v1.ListDeliveriesRequest",
+      "body": {
+        "important_only": true
+      }
+    },
+    {
+      "id": "deliveries-query-important-false",
+      "type": "workfort.uplink.v1.ListDeliveriesRequest",
+      "body": {
+        "important_only": false
+      }
+    },
+    {
       "id": "deliveries",
       "type": "workfort.uplink.v1.ListDeliveriesResponse",
       "body": {
@@ -554,6 +568,140 @@
       }
     },
     {
+      "id": "delivery-summary-important",
+      "type": "workfort.uplink.v1.DeliverySummary",
+      "body": {
+        "id": "dlv_1",
+        "mailbox_id": "mbx_team",
+        "thread_key": "thr_1",
+        "direction": "MAIL_DIRECTION_INBOUND",
+        "folder": "DELIVERY_FOLDER_INBOX",
+        "is_read": false,
+        "is_starred": true,
+        "received_at": "2026-12-30T10:00:00Z",
+        "revision": "1",
+        "from": {
+          "address": "kim@example.org",
+          "display_name": "Kim"
+        },
+        "to": [
+          {
+            "address": "team@example.com"
+          }
+        ],
+        "subject": "Plans",
+        "attachment_count": 1,
+        "is_important": true
+      }
+    },
+    {
+      "id": "delivery-summary-important-false",
+      "type": "workfort.uplink.v1.DeliverySummary",
+      "body": {
+        "id": "dlv_1",
+        "mailbox_id": "mbx_team",
+        "thread_key": "thr_1",
+        "direction": "MAIL_DIRECTION_INBOUND",
+        "folder": "DELIVERY_FOLDER_INBOX",
+        "is_read": false,
+        "is_starred": true,
+        "received_at": "2026-12-30T10:00:00Z",
+        "revision": "1",
+        "from": {
+          "address": "kim@example.org",
+          "display_name": "Kim"
+        },
+        "to": [
+          {
+            "address": "team@example.com"
+          }
+        ],
+        "subject": "Plans",
+        "attachment_count": 1,
+        "is_important": false
+      }
+    },
+    {
+      "id": "delivery",
+      "type": "workfort.uplink.v1.Delivery",
+      "body": {
+        "id": "dlv_1",
+        "mailbox_id": "mbx_team",
+        "thread_key": "thr_1",
+        "direction": "MAIL_DIRECTION_INBOUND",
+        "folder": "DELIVERY_FOLDER_INBOX",
+        "is_read": false,
+        "is_starred": true,
+        "received_at": "2026-12-30T10:00:00Z",
+        "revision": "1",
+        "from": {
+          "address": "kim@example.org",
+          "display_name": "Kim"
+        },
+        "to": [
+          {
+            "address": "team@example.com"
+          }
+        ],
+        "subject": "Plans",
+        "body_text": "Hello"
+      }
+    },
+    {
+      "id": "delivery-important",
+      "type": "workfort.uplink.v1.Delivery",
+      "body": {
+        "id": "dlv_1",
+        "mailbox_id": "mbx_team",
+        "thread_key": "thr_1",
+        "direction": "MAIL_DIRECTION_INBOUND",
+        "folder": "DELIVERY_FOLDER_INBOX",
+        "is_read": false,
+        "is_starred": true,
+        "received_at": "2026-12-30T10:00:00Z",
+        "revision": "1",
+        "from": {
+          "address": "kim@example.org",
+          "display_name": "Kim"
+        },
+        "to": [
+          {
+            "address": "team@example.com"
+          }
+        ],
+        "subject": "Plans",
+        "body_text": "Hello",
+        "is_important": true
+      }
+    },
+    {
+      "id": "delivery-important-false",
+      "type": "workfort.uplink.v1.Delivery",
+      "body": {
+        "id": "dlv_1",
+        "mailbox_id": "mbx_team",
+        "thread_key": "thr_1",
+        "direction": "MAIL_DIRECTION_INBOUND",
+        "folder": "DELIVERY_FOLDER_INBOX",
+        "is_read": false,
+        "is_starred": true,
+        "received_at": "2026-12-30T10:00:00Z",
+        "revision": "1",
+        "from": {
+          "address": "kim@example.org",
+          "display_name": "Kim"
+        },
+        "to": [
+          {
+            "address": "team@example.com"
+          }
+        ],
+        "subject": "Plans",
+        "body_text": "Hello",
+        "is_important": false
+      }
+    },
+    {
       "id": "delivery-patch",
       "type": "workfort.uplink.v1.UpdateDeliveryRequest",
       "body": {
@@ -566,6 +714,22 @@
         "remove_labels": [
           "b"
         ]
+      }
+    },
+    {
+      "id": "delivery-patch-important",
+      "type": "workfort.uplink.v1.UpdateDeliveryRequest",
+      "body": {
+        "expected_revision": "1",
+        "is_important": true
+      }
+    },
+    {
+      "id": "delivery-patch-important-false",
+      "type": "workfort.uplink.v1.UpdateDeliveryRequest",
+      "body": {
+        "expected_revision": "1",
+        "is_important": false
       }
     },
     {

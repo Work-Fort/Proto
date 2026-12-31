@@ -237,6 +237,18 @@ describe("uplink bodies", () => {
     expect(starredOnly("deliveries-query-starred-false")).toBe(false);
   });
 
+  it.each([
+    ["", undefined],
+    ["-important", true],
+    ["-important-false", false],
+  ])("is_important and important_only: *%s", (suffix, want) => {
+    const body = (id: string) => vectors.messages.find((m) => m.id === id + suffix)!.body;
+    expect(read(proto.DeliverySchema, body("delivery")).isImportant).toBe(want);
+    expect(read(proto.DeliverySummarySchema, body("delivery-summary")).isImportant).toBe(want);
+    expect(read(proto.ListDeliveriesRequestSchema, body("deliveries-query")).importantOnly).toBe(want);
+    expect(read(proto.UpdateDeliveryRequestSchema, body("delivery-patch")).isImportant).toBe(want);
+  });
+
   it.each(vectors.refused_bodies)("refuses $id", ({ type, body }) => {
     expect(() => fromJson(schemaOf(type), body)).toThrow();
   });

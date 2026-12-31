@@ -1389,6 +1389,10 @@ Uplink isn't running yet, so its routes are here and not in the counts of
   means plain text only. Uplink sanitizes it when it sends, and makes a message with a
   `text/html` and a `text/plain` part. The `snapshot_hash` covers it. A client that shows it
   sanitizes it too, because an agent may have written it.
+- **Important is a flag of the mailbox.** Uplink sets `is_important` from fixed signals, and a
+  `PATCH` with `is_important` marks a delivery as important or not; left out, it stays as it is.
+  `important_only` lists only those, together with the other filters. The flag proves nothing
+  about the sender.
 - **Deliveries don't know of each other.** `bcc` is only in the mailbox that sent the message.
 - **Files go straight to and from storage.** `finalize` checks the stored bytes and pins that
   version, so a later `PUT` changes nothing. Only the caller of the upload intent can
