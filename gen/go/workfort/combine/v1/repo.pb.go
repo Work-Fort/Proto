@@ -68,8 +68,14 @@ type Repo struct {
 	MergePolicy v1.MergePolicy `protobuf:"varint,25,opt,name=merge_policy,json=mergePolicy,proto3,enum=workfort.common.v1.MergePolicy" json:"merge_policy,omitempty"`
 	// A JSON string in ProtoJSON. 0 when no policy was ever set.
 	MergePolicyRevision int64 `protobuf:"varint,26,opt,name=merge_policy_revision,json=mergePolicyRevision,proto3" json:"merge_policy_revision,omitempty"`
-	unknownFields       protoimpl.UnknownFields
-	sizeCache           protoimpl.SizeCache
+	// Public HTTP/HTTPS Git clone URL (e.g. https://combine.example/repo.git).
+	// Empty when no HTTP public URL is configured or from older servers.
+	HttpUrl string `protobuf:"bytes,27,opt,name=http_url,json=httpUrl,proto3" json:"http_url,omitempty"`
+	// Public SSH Git clone URL (e.g. ssh://combine.example:23231/repo.git).
+	// Empty when SSH is disabled / unconfigured or from older servers.
+	SshUrl        string `protobuf:"bytes,28,opt,name=ssh_url,json=sshUrl,proto3" json:"ssh_url,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Repo) Reset() {
@@ -282,6 +288,20 @@ func (x *Repo) GetMergePolicyRevision() int64 {
 		return x.MergePolicyRevision
 	}
 	return 0
+}
+
+func (x *Repo) GetHttpUrl() string {
+	if x != nil {
+		return x.HttpUrl
+	}
+	return ""
+}
+
+func (x *Repo) GetSshUrl() string {
+	if x != nil {
+		return x.SshUrl
+	}
+	return ""
 }
 
 // ListReposResponse wraps the answer of GET /api/v1/repos: the repositories the
@@ -767,7 +787,7 @@ var File_workfort_combine_v1_repo_proto protoreflect.FileDescriptor
 
 const file_workfort_combine_v1_repo_proto_rawDesc = "" +
 	"\n" +
-	"\x1eworkfort/combine/v1/repo.proto\x12\x13workfort.combine.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a&workfort/combine/v1/upstream_api.proto\x1a%workfort/common/v1/merge_policy.proto\"\xa1\t\n" +
+	"\x1eworkfort/combine/v1/repo.proto\x12\x13workfort.combine.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a&workfort/combine/v1/upstream_api.proto\x1a%workfort/common/v1/merge_policy.proto\"\xd5\t\n" +
 	"\x04Repo\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12 \n" +
 	"\vdescription\x18\x02 \x01(\tR\vdescription\x12!\n" +
@@ -798,7 +818,9 @@ const file_workfort_combine_v1_repo_proto_rawDesc = "" +
 	"\n" +
 	"project_id\x18\x18 \x01(\tR\tprojectId\x12B\n" +
 	"\fmerge_policy\x18\x19 \x01(\x0e2\x1f.workfort.common.v1.MergePolicyR\vmergePolicy\x122\n" +
-	"\x15merge_policy_revision\x18\x1a \x01(\x03R\x13mergePolicyRevision\"D\n" +
+	"\x15merge_policy_revision\x18\x1a \x01(\x03R\x13mergePolicyRevision\x12\x19\n" +
+	"\bhttp_url\x18\x1b \x01(\tR\ahttpUrl\x12\x17\n" +
+	"\assh_url\x18\x1c \x01(\tR\x06sshUrl\"D\n" +
 	"\x11ListReposResponse\x12/\n" +
 	"\x05repos\x18\x01 \x03(\v2\x19.workfort.combine.v1.RepoR\x05repos\"\xbc\x03\n" +
 	"\x11CreateRepoRequest\x12\x12\n" +
