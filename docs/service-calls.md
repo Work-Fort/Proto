@@ -525,6 +525,7 @@ exists here and at least one side still uses a hand-written struct.
 | Clients → Combine | exact-revision transfer between Forts: offer and revoke (`/api/v1/repos/{repo}/revision-offers`, `/api/v1/revision-offers/{offer_id}...`), import, read and promote (`/api/v1/repos/{repo}/revision-imports...`); requests are read strictly | `combine/v1/revision_transfer.proto`; the bundle is not JSON | Defined; new here |
 | Combine → Combine (of another Fort) | confirmation of an offer by the target, as its own configured identity (`GET /api/v1/revision-offers/{offer_id}`) | `RevisionOffer` (`combine/v1/revision_transfer.proto`) | Defined; new here |
 | Clients → Combine | reading one exact revision: resolve a ref, list a directory, read a window of a file (`/api/v1/repos/{repo}/revisions/...`); requests are read strictly; see [Reading a revision from Combine](#reading-a-revision-from-combine) | `combine/v1/revision_read.proto`; refusals are `ApiError` | Defined; new here |
+| Clients → Combine | finding a file by its path in the whole repository (`GET /api/v1/repos/{repo}/paths`, with `ref`, `q` and `limit`) | `ListRepoPathsResponse` (`combine/v1/browse.proto`) | Defined; new here |
 | Allot clients → Allot hub | ingest, status, budget, health | `IngestRequest` / `IngestResponse`, `AccountReport`, `CheckBudgetResponse`, `HubHealthResponse` (`allot/v1/hub_api.proto`) | Defined |
 | Report clients → Allot hub | detailed usage reports (`GET /v1/reports/usage`) | `UsageReportRequest` / `UsageReportResponse` (`allot/v1/usage_report.proto`) | Defined; new here |
 | Anvil, Voidable | none found | | |
@@ -1718,7 +1719,7 @@ its `/api/v1/me/wake-channels...` and `/api/v1/channels/{channel}/wake-agents...
 its `/api/v1/channels/{channel}/messages/{seq}/references` route, its `.../card-function-calls` and `/api/v1/card-function-calls/{call_id}/respond` routes,
 its `/api/v1/live-designs...` and `/api/v1/channels/{channel}/live-designs` routes,
 its `/api/v1/me/avatar`, `/api/v1/avatars/{avatar_ref}`, `/api/v1/me/status`, `/api/v1/auto-away-policy` and `/api/v1/me/auto-away` routes,
-the `.../policy/setup-grants/...` routes of Flow, Hive, Combine and Sharkfin, Combine's `/api/v1/repos/{repo}/revisions/...` routes,
+the `.../policy/setup-grants/...` routes of Flow, Hive, Combine and Sharkfin, Combine's `/api/v1/repos/{repo}/revisions/...` and `/api/v1/repos/{repo}/paths` routes,
 Hive's `/v1/directory/teams/history-checkpoint`, `/v1/authz/invalidations/stream`, `/v1/agents/me/pause/watch`, `/v1/fleet/...`, `/v1/documents/{id}/attachments`, `/v1/me/devices/grants`, `/v1/runtime-env...` and `/v1/settings/keepers` routes, Pylon's `/api/shared-ui/...`, `/v1/preview-targets...`, `/v1/previews...` and `/.well-known/workfort/preview-launch/redeem` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`,
 `GET /v1/vms/{id}/exec/stream`, `/v1/vms/{id}/exec-tokens...`, `/v1/config/exec` and the `/v1/peer/remote-devices/...` and `/v1/delegated/jobs/{id}/...` routes, are newer: their types were added here first.
 
@@ -1733,10 +1734,10 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | Flow | 216 | 185 | 31 | 0 |
 | Hive | 252 | 218 | 34 | 0 |
 | Nexus | 290 | 233 | 57 | 0 |
-| Combine | 177 | 164 | 13 | 0 |
+| Combine | 178 | 165 | 13 | 0 |
 | Sharkfin | 184 | 152 | 32 | 0 |
 | Pylon | 74 | 55 | 19 | 0 |
-| **All** | 1193 | 1007 | 186 | 0 |
+| **All** | 1194 | 1008 | 186 | 0 |
 
 ### Flow
 
@@ -2596,6 +2597,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | PATCH | `/api/v1/repos/{repo}/issues/{number}` | `UpdateIssueRequest` → `Issue` |
 | GET | `/api/v1/repos/{repo}/issues/{number}/comments` | bare array of `IssueComment` |
 | POST | `/api/v1/repos/{repo}/issues/{number}/comments` | `CreateCommentRequest` → `IssueComment` |
+| GET | `/api/v1/repos/{repo}/paths` | `ListRepoPathsResponse` |
 | GET | `/api/v1/repos/{repo}/pulls` | bare array of `PullRequest` |
 | POST | `/api/v1/repos/{repo}/pulls` | `CreatePullRequestRequest` → `PullRequest` |
 | GET | `/api/v1/repos/{repo}/pulls/{number}` | `PullRequest` |
