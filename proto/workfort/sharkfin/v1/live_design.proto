@@ -1,0 +1,221 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// Live Design: an agent or a person shows a design in a channel while they work
+// on it, and everyone who may read the channel sees each new revision.
+//
+// REST (Sharkfin), snake_case ProtoJSON:
+//   POST  /api/v1/live-designs
+//         StartLiveDesignRequest -> LiveDesignSession, 201
+//   GET   /api/v1/channels/{channel}/live-designs
+//         ListLiveDesignsResponse
+//   GET   /api/v1/live-designs/{id}
+//         LiveDesignSession
+//   PATCH /api/v1/live-designs/{id}
+//         PublishLiveDesignRevisionRequest -> LiveDesignSession
+//   POST  /api/v1/live-designs/{id}/end
+//         EndLiveDesignRequest -> LiveDesignSession
+//   POST  /api/v1/live-designs/{id}/errors
+//         ReportLiveDesignErrorRequest -> ReportLiveDesignErrorResponse, 202
+//   POST  /api/v1/live-designs/access-check
+//         CheckLiveDesignAccessRequest -> CheckLiveDesignAccessResponse
+//
+// /ws events (socket.proto): `live_design.changed` with LiveDesignChanged, and
+// `live_design.error` with LiveDesignError, only to the session's owner.
+//
+// Who may do what
+// ---------------
+// Sharkfin takes the owner from the authenticated caller of the start, never from
+// a request. owner_identity_id decides who the owner is; the username and the type
+// are only for display.
+//   - Starting needs write access to the channel, and access to the source.
+//   - Reading needs read access to the channel.
+//   - Only the owner publishes revisions.
+//   - The owner, an admin of the channel or an admin of the Fort ends a session, so
+//     that one whose owner is gone doesn't stay live.
+//
+// The source
+// ----------
+// The source that is set matches the kind: attachment_id for "artifact",
+// preview_ref for "web_preview" and "cad_live". A request that sets both, or the
+// one of another kind, is refused with 400. Neither is ever a signed URL, the
+// address of an upstream or a credential, such as one for MCP.
+//
+// Revisions and the end
+// ---------------------
+// The revision starts at 1 or higher and only grows. A publish with a revision that
+// isn't higher than the current one is refused with 409, so a slow upload never
+// replaces a newer design. Checking the revision and storing the new one are one
+// step.
+//
+// The end is final: a publish to an ended session is 409, and nothing makes it live
+// again. To go on, start another session.
+//
+// Clients apply the same rules to what they receive: they ignore a session with a
+// lower revision than the one they show, and never go from "ended" back to "live".
+// After every connect and reconnect they read the current state with GET.
+//
+// Access checks
+// -------------
+// With access-check, a service that serves previews asks whether a person may see
+// one now. As in attachment_access.proto, the caller is a service of the Fort, with
+// an explicit grant of the capability sharkfin:live_designs:check_access; everyone
+// else gets 403.
+//
+// `allowed` is true only when the preview_ref belongs to a session that is live and
+// the person may read its channel. Everything else that has an answer is the same
+// 200 with `allowed` false, without status and session_id: an unknown preview_ref,
+// an ended session, an unknown person or issuer, no access, and anything that isn't
+// certain. For the caller, only a 200 with `allowed` true is a yes.
+//
+// Every answer, also a refusal, has Cache-Control: private, no-store.
+//
+// Cases: contract-tests/sharkfin_live_design.json.
+
+// LiveDesignSession is a session in its current state. Times are RFC 3339 text,
+// UTC.
+message LiveDesignSession {
+  // Stable and opaque, such as "ld_...".
+  string id = 1;
+  // The channel's UUID.
+  string channel_id = 2;
+  // The channel's name.
+  string channel = 3;
+  // The authenticated identity that started the session. Only this says who the
+  // owner is.
+  string owner_identity_id = 4;
+  // The owner's username, for display.
+  string owner = 5;
+  // "user", "agent" or "service", for display.
+  string owner_type = 6;
+  string title = 7;
+  // "artifact", "web_preview" or "cad_live".
+  string kind = 8;
+  // "live" or "ended".
+  string status = 9;
+  // At least 1, and only grows.
+  int64 revision = 10;
+  // Global ID of the message in the channel that announces the session. Above 0
+  // once it is announced.
+  int64 message_id = 11;
+  string started_at = 12;
+  string updated_at = 13;
+  // Empty while live.
+  string ended_at = 14;
+  // What to show; matches the kind.
+  oneof source {
+    // The current attachment of an "artifact". Never a signed URL: get one through
+    // the attachment URL API.
+    string attachment_id = 15;
+    // Opaque reference to a preview that the Fort authorized, for "web_preview" and
+    // "cad_live". Never the address of an upstream or an MCP credential.
+    string preview_ref = 16;
+  }
+  // Attachment with a last still image of an ended "web_preview", if its owner left
+  // one. An image only: it doesn't bring the preview back.
+  string ended_snapshot_attachment_id = 17;
+}
+
+// StartLiveDesignRequest is the body of POST /api/v1/live-designs.
+message StartLiveDesignRequest {
+  string channel = 1;
+  string title = 2;
+  // "artifact", "web_preview" or "cad_live".
+  string kind = 3;
+  // For "artifact". Setting this and preview_ref is a 400.
+  string attachment_id = 4;
+  // For "web_preview" and "cad_live".
+  string preview_ref = 5;
+  // Text of the message that announces the session.
+  string message_body = 6;
+}
+
+// PublishLiveDesignRevisionRequest is the body of PATCH
+// /api/v1/live-designs/{id}. Absent fields stay as they are.
+message PublishLiveDesignRevisionRequest {
+  // The number of the new revision. Refused with 409 unless it is higher than the
+  // current one. Set it when uploads can overtake each other. Absent: Sharkfin
+  // takes the next one, so an overtaken upload isn't noticed.
+  optional int64 revision = 1;
+  optional string title = 2;
+  // For "artifact". Setting this and preview_ref is a 400.
+  optional string attachment_id = 3;
+  // For "web_preview" and "cad_live".
+  optional string preview_ref = 4;
+}
+
+// EndLiveDesignRequest is the body of POST /api/v1/live-designs/{id}/end.
+message EndLiveDesignRequest {
+  // For "web_preview": an attachment with a last still image, to show once the
+  // preview is gone.
+  optional string ended_snapshot_attachment_id = 1;
+}
+
+// ListLiveDesignsResponse is the answer of GET
+// /api/v1/channels/{channel}/live-designs.
+message ListLiveDesignsResponse {
+  repeated LiveDesignSession sessions = 1;
+}
+
+// ReportLiveDesignErrorRequest is the body of POST
+// /api/v1/live-designs/{id}/errors: a viewer's client can't show a revision.
+message ReportLiveDesignErrorRequest {
+  // The revision that failed.
+  int64 revision = 1;
+  // Short and stable, for programs.
+  string code = 2;
+  // For the owner to read. Never put a secret or a signed URL in it.
+  string message = 3;
+}
+
+// ReportLiveDesignErrorResponse is its answer.
+message ReportLiveDesignErrorResponse {
+  // Whether Sharkfin recorded the error. ProtoJSON leaves false out.
+  bool recorded = 1;
+}
+
+// CheckLiveDesignAccessRequest is the body of POST
+// /api/v1/live-designs/access-check. It names the person by the `iss` and `sub`
+// claims of an OIDC token that the caller verified, as CheckAttachmentAccessRequest
+// does: never by an identity ID, a username or the subject alone.
+message CheckLiveDesignAccessRequest {
+  string preview_ref = 1;
+  // The verified `iss` claim, including any trailing slash.
+  string issuer = 2;
+  // The verified `sub` claim as the issuer wrote it. Opaque: don't parse it.
+  string subject = 3;
+}
+
+// CheckLiveDesignAccessResponse is its answer. It never gives a reason.
+message CheckLiveDesignAccessResponse {
+  // Whether the person may see the preview now. ProtoJSON leaves false out, so
+  // `{}` is a no.
+  bool allowed = 1;
+  // Status of the session. Only when allowed.
+  string status = 2;
+  // LiveDesignSession.id. Only when allowed.
+  string session_id = 3;
+}
+
+// LiveDesignChanged is the `live_design.changed` event: a session started, has a new
+// revision or ended. It goes to the connections of those who may read the channel.
+message LiveDesignChanged {
+  // The whole session as it is now.
+  LiveDesignSession session = 1;
+}
+
+// LiveDesignError is the `live_design.error` event: a viewer's client reported that
+// it can't show a revision. It goes only to the session's owner, never to the
+// channel.
+message LiveDesignError {
+  // LiveDesignSession.id.
+  string session_id = 1;
+  int64 revision = 2;
+  // As in ReportLiveDesignErrorRequest.
+  string code = 3;
+  // From the viewer's client, so untrusted text.
+  string message = 4;
+}

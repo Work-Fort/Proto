@@ -1,0 +1,239 @@
+{
+  "cache_control": "private, no-store",
+  "messages": [
+    {
+      "id": "live artifact",
+      "type": "LiveDesignSession",
+      "body": {
+        "id": "ld_1",
+        "channel_id": "7c0e4f7e-2f0b-4a53-9a55-0d6f0a1b2c31",
+        "channel": "design",
+        "owner_identity_id": "idn_agent_1",
+        "owner": "cad-dev",
+        "owner_type": "agent",
+        "title": "Bracket",
+        "kind": "artifact",
+        "status": "live",
+        "revision": "9007199254740993",
+        "message_id": "4201",
+        "started_at": "2026-12-31T05:00:00Z",
+        "updated_at": "2026-12-31T05:04:00Z",
+        "attachment_id": "att_3"
+      }
+    },
+    {
+      "id": "live web preview",
+      "type": "LiveDesignSession",
+      "body": {
+        "id": "ld_2",
+        "channel_id": "7c0e4f7e-2f0b-4a53-9a55-0d6f0a1b2c31",
+        "channel": "design",
+        "owner_identity_id": "idn_user_1",
+        "owner": "sam",
+        "owner_type": "user",
+        "title": "Settings page",
+        "kind": "web_preview",
+        "status": "live",
+        "revision": "1",
+        "message_id": "4202",
+        "started_at": "2026-12-31T05:00:00Z",
+        "updated_at": "2026-12-31T05:00:00Z",
+        "preview_ref": "pvw_example_1"
+      }
+    },
+    {
+      "id": "live CAD model",
+      "type": "LiveDesignSession",
+      "body": {
+        "id": "ld_3",
+        "channel_id": "7c0e4f7e-2f0b-4a53-9a55-0d6f0a1b2c31",
+        "channel": "design",
+        "owner_identity_id": "idn_service_1",
+        "owner": "modeler",
+        "owner_type": "service",
+        "title": "Gearbox",
+        "kind": "cad_live",
+        "status": "live",
+        "revision": "12",
+        "message_id": "4203",
+        "started_at": "2026-12-31T05:00:00Z",
+        "updated_at": "2026-12-31T05:09:00Z",
+        "preview_ref": "pvw_example_2"
+      }
+    },
+    {
+      "id": "ended web preview with a snapshot",
+      "type": "LiveDesignSession",
+      "body": {
+        "id": "ld_2",
+        "channel_id": "7c0e4f7e-2f0b-4a53-9a55-0d6f0a1b2c31",
+        "channel": "design",
+        "owner_identity_id": "idn_user_1",
+        "owner": "sam",
+        "owner_type": "user",
+        "title": "Settings page",
+        "kind": "web_preview",
+        "status": "ended",
+        "revision": "5",
+        "message_id": "4202",
+        "started_at": "2026-12-31T05:00:00Z",
+        "updated_at": "2026-12-31T05:20:00Z",
+        "ended_at": "2026-12-31T05:20:00Z",
+        "preview_ref": "pvw_example_1",
+        "ended_snapshot_attachment_id": "att_9"
+      }
+    },
+    {
+      "id": "start an artifact",
+      "type": "StartLiveDesignRequest",
+      "body": {
+        "channel": "design",
+        "title": "Bracket",
+        "kind": "artifact",
+        "attachment_id": "att_1",
+        "message_body": "First version of the bracket"
+      }
+    },
+    {
+      "id": "start a web preview",
+      "type": "StartLiveDesignRequest",
+      "body": {
+        "channel": "design",
+        "title": "Settings page",
+        "kind": "web_preview",
+        "preview_ref": "pvw_example_1"
+      }
+    },
+    {
+      "id": "publish an attachment with a guard",
+      "type": "PublishLiveDesignRevisionRequest",
+      "body": { "revision": "4", "title": "Bracket, thicker", "attachment_id": "att_3" }
+    },
+    {
+      "id": "publish a preview without a guard",
+      "type": "PublishLiveDesignRevisionRequest",
+      "body": { "preview_ref": "pvw_example_3" }
+    },
+    {
+      "id": "publish keeps values that are set but empty",
+      "type": "PublishLiveDesignRevisionRequest",
+      "body": { "revision": "0", "title": "", "attachment_id": "", "preview_ref": "" }
+    },
+    { "id": "publish nothing", "type": "PublishLiveDesignRevisionRequest", "body": {} },
+    { "id": "end", "type": "EndLiveDesignRequest", "body": {} },
+    {
+      "id": "end with a snapshot",
+      "type": "EndLiveDesignRequest",
+      "body": { "ended_snapshot_attachment_id": "att_9" }
+    },
+    {
+      "id": "list",
+      "type": "ListLiveDesignsResponse",
+      "body": {
+        "sessions": [
+          {
+            "id": "ld_1",
+            "kind": "artifact",
+            "status": "live",
+            "revision": "3",
+            "attachment_id": "att_3"
+          },
+          {
+            "id": "ld_3",
+            "kind": "cad_live",
+            "status": "live",
+            "revision": "12",
+            "preview_ref": "pvw_example_2"
+          }
+        ]
+      }
+    },
+    { "id": "empty list", "type": "ListLiveDesignsResponse", "body": {} },
+    {
+      "id": "report an error",
+      "type": "ReportLiveDesignErrorRequest",
+      "body": { "revision": "3", "code": "model_unreadable", "message": "The model has no faces" }
+    },
+    { "id": "error recorded", "type": "ReportLiveDesignErrorResponse", "body": { "recorded": true } },
+    {
+      "id": "access check",
+      "type": "CheckLiveDesignAccessRequest",
+      "body": {
+        "preview_ref": "pvw_example_1",
+        "issuer": "https://id.example.com/",
+        "subject": "248289761001"
+      }
+    },
+    {
+      "id": "access allowed",
+      "type": "CheckLiveDesignAccessResponse",
+      "body": { "allowed": true, "status": "live", "session_id": "ld_2" }
+    },
+    { "id": "access not allowed", "type": "CheckLiveDesignAccessResponse", "body": {} },
+    {
+      "id": "changed event",
+      "type": "LiveDesignChanged",
+      "body": {
+        "session": {
+          "id": "ld_1",
+          "kind": "artifact",
+          "status": "live",
+          "revision": "4",
+          "attachment_id": "att_4"
+        }
+      }
+    },
+    {
+      "id": "error event",
+      "type": "LiveDesignError",
+      "body": {
+        "session_id": "ld_1",
+        "revision": "3",
+        "code": "model_unreadable",
+        "message": "The model has no faces"
+      }
+    }
+  ],
+  "frames": [
+    {
+      "type": "live_design.changed",
+      "d": {
+        "session": {
+          "id": "ld_1",
+          "kind": "artifact",
+          "status": "live",
+          "revision": "4",
+          "attachment_id": "att_4"
+        }
+      }
+    },
+    {
+      "type": "live_design.error",
+      "d": {
+        "session_id": "ld_1",
+        "revision": "3",
+        "code": "model_unreadable",
+        "message": "The model has no faces"
+      }
+    }
+  ],
+  "not_allowed": [{}, { "allowed": false }],
+  "session_with_two_sources": { "id": "ld_1", "attachment_id": "att_1", "preview_ref": "pvw_example_1" },
+  "fields": {
+    "LiveDesignSession": [
+      "id", "channel_id", "channel", "owner_identity_id", "owner", "owner_type", "title", "kind", "status",
+      "revision", "message_id", "started_at", "updated_at", "ended_at", "attachment_id", "preview_ref",
+      "ended_snapshot_attachment_id"
+    ],
+    "StartLiveDesignRequest": ["channel", "title", "kind", "attachment_id", "preview_ref", "message_body"],
+    "PublishLiveDesignRevisionRequest": ["revision", "title", "attachment_id", "preview_ref"],
+    "EndLiveDesignRequest": ["ended_snapshot_attachment_id"],
+    "ListLiveDesignsResponse": ["sessions"],
+    "ReportLiveDesignErrorRequest": ["revision", "code", "message"],
+    "ReportLiveDesignErrorResponse": ["recorded"],
+    "CheckLiveDesignAccessRequest": ["preview_ref", "issuer", "subject"],
+    "CheckLiveDesignAccessResponse": ["allowed", "status", "session_id"],
+    "LiveDesignChanged": ["session"],
+    "LiveDesignError": ["session_id", "revision", "code", "message"]
+  }
+}
