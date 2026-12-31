@@ -300,8 +300,24 @@ type ServiceList struct {
 	// the unauthenticated /api/discovery doesn't have it. Omitted when previews
 	// are unavailable.
 	PreviewOriginPattern string `protobuf:"bytes,3,opt,name=preview_origin_pattern,json=previewOriginPattern,proto3" json:"preview_origin_pattern,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// Primary OIDC JWT audience that services on this Fort accept: the audience
+	// of Pylon's local sign-in under --local-auth, otherwise the first non-empty
+	// entry of --oidc-audiences, or --oidc-client-id without one. Pylon takes it
+	// only from its own configuration, never from a service's /ui/health, and the
+	// unauthenticated /api/discovery doesn't have it. Omitted when empty.
+	OidcAudience string `protobuf:"bytes,4,opt,name=oidc_audience,json=oidcAudience,proto3" json:"oidc_audience,omitempty"`
+	// URL of the JSON Web Key Set that verifies this Fort's OIDC tokens: http://
+	// or https://, with a host and without userinfo, so it is safe to share.
+	// <issuer>/.well-known/jwks.json under --local-auth, otherwise
+	// --oidc-jwks-url when set, or the jwks_uri that Pylon's OIDC validator last
+	// resolved from <issuer>/.well-known/openid-configuration. Pylon takes it
+	// only from its own configuration and validator, never from a service's
+	// /ui/health, and the unauthenticated /api/discovery doesn't have it. Omitted
+	// when empty, when not resolved yet (for example after an offline start from
+	// cache only) and when the URL has userinfo.
+	OidcJwksUrl   string `protobuf:"bytes,5,opt,name=oidc_jwks_url,json=oidcJwksUrl,proto3" json:"oidc_jwks_url,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ServiceList) Reset() {
@@ -351,6 +367,20 @@ func (x *ServiceList) GetCeremonyOrigins() []*CeremonyOrigin {
 func (x *ServiceList) GetPreviewOriginPattern() string {
 	if x != nil {
 		return x.PreviewOriginPattern
+	}
+	return ""
+}
+
+func (x *ServiceList) GetOidcAudience() string {
+	if x != nil {
+		return x.OidcAudience
+	}
+	return ""
+}
+
+func (x *ServiceList) GetOidcJwksUrl() string {
+	if x != nil {
+		return x.OidcJwksUrl
 	}
 	return ""
 }
@@ -722,11 +752,13 @@ const file_workfort_pylon_v1_service_proto_rawDesc = "" +
 	"\b_ui_hashB\x10\n" +
 	"\x0e_commands_pathB\r\n" +
 	"\v_project_idB\v\n" +
-	"\t_route_id\"\xce\x01\n" +
+	"\t_route_id\"\x97\x02\n" +
 	"\vServiceList\x12;\n" +
 	"\bservices\x18\x01 \x03(\v2\x1f.workfort.pylon.v1.ServiceEntryR\bservices\x12L\n" +
 	"\x10ceremony_origins\x18\x02 \x03(\v2!.workfort.pylon.v1.CeremonyOriginR\x0fceremonyOrigins\x124\n" +
-	"\x16preview_origin_pattern\x18\x03 \x01(\tR\x14previewOriginPattern\"c\n" +
+	"\x16preview_origin_pattern\x18\x03 \x01(\tR\x14previewOriginPattern\x12#\n" +
+	"\roidc_audience\x18\x04 \x01(\tR\foidcAudience\x12\"\n" +
+	"\roidc_jwks_url\x18\x05 \x01(\tR\voidcJwksUrl\"c\n" +
 	"\rOidcDiscovery\x12\x1d\n" +
 	"\n" +
 	"issuer_url\x18\x01 \x01(\tR\tissuerUrl\x12\x1b\n" +
