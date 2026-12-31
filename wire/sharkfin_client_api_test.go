@@ -173,7 +173,7 @@ func TestSharkfinClientBodies(t *testing.T) {
 		{`{"version":"v"}`, &sharkfinv1.SocketVersion{}, ""},
 		{`{"permissions":["p"],"teams":[` + team + `]}`, &sharkfinv1.ClientCapabilities{}, ""},
 		{`{"state":"idle","work_item":"w"}`, &sharkfinv1.SetPresenceStateRequest{}, ""},
-		{`{"users":[{"username":"u","online":true,"type":"agent","state":"idle","work_item":"w","last_seen":` + at + `,"metadata":{"a":"b"},"autocomplete_hidden":true}]}`, &sharkfinv1.ListChatUsersResponse{}, ""},
+		{`{"users":[{"username":"u","online":true,"type":"agent","state":"idle","work_item":"w","last_seen":` + at + `,"metadata":{"a":"b"},"autocomplete_hidden":true,"avatar_ref":"v","status":{"text":"t","emoji":"e","expires_at":` + at + `}}]}`, &sharkfinv1.ListChatUsersResponse{}, ""},
 		{`{"channel":"c","body":"b","thread_id":0,"metadata":"{}","attachment_ids":["a"],"reply_to":["r"],"a2ui":[{"version":"1.0"}],"for":["f"],` + spans + `,"sticker_id":"cm_2"}`, &sharkfinv1.SocketSendMessageRequest{}, ""},
 		{`{"before_id":0,"limit":5,"mentions_only":true}`, &sharkfinv1.ListFeedRequest{}, ""},
 		{`{"messages":[{` + msg + `,` + state + `}],"has_more":true}`, &sharkfinv1.ListFeedResponse{}, ""},

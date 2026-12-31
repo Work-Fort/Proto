@@ -142,6 +142,7 @@ export * from "./gen/workfort/sharkfin/v1/decisions_api_pb.js";
 export * from "./gen/workfort/sharkfin/v1/sidebar_order_api_pb.js";
 export * from "./gen/workfort/sharkfin/v1/card_api_pb.js";
 export * from "./gen/workfort/sharkfin/v1/live_design_pb.js";
+export * from "./gen/workfort/sharkfin/v1/profile_status_pb.js";
 export * from "./gen/workfort/sharkfin/v1/socket_pb.js";
 export * from "./gen/workfort/sharkfin/v1/admin_api_pb.js";
 export * from "./gen/workfort/sharkfin/v1/policy_api_pb.js";

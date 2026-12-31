@@ -468,6 +468,7 @@ exists here and at least one side still uses a hand-written struct.
 | Clients → Sharkfin | the caller's own order of sub-channels in the sidebar (`GET /api/v1/me/sidebar-order`, `PUT /api/v1/me/sidebar-order/{parent_channel_id}`); see [Sidebar order in Sharkfin](#sidebar-order-in-sharkfin) | `sharkfin/v1/sidebar_order_api.proto` | Defined; new here |
 | Clients, agents → Sharkfin | the later messages that link to a message with `#channel#N` (`GET /api/v1/channels/{channel}/messages/{seq}/references`); see [Message references in Sharkfin](#message-references-in-sharkfin) | `sharkfin/v1/message_references_api.proto` | Defined; new here |
 | Clients, agents → Sharkfin | Live Design sessions: start, read, publish, end, report an error (`/api/v1/live-designs...`, `GET /api/v1/channels/{channel}/live-designs`), and their `/ws` events; see [Live Design in Sharkfin](#live-design-in-sharkfin) | `sharkfin/v1/live_design.proto` | Defined; new here |
+| Clients → Sharkfin | profile avatars (`/api/v1/me/avatar`, `GET /api/v1/avatars/{avatar_ref}`), custom status and appearing offline (`/api/v1/me/status`), auto-away (`/api/v1/auto-away-policy`, `/api/v1/me/auto-away`), and their `/ws` events; see [Profiles and auto-away in Sharkfin](#profiles-and-auto-away-in-sharkfin) | `sharkfin/v1/profile_status.proto` | Defined; new here |
 | Clients, agents → Sharkfin | which agents a post in a channel wakes (`/api/v1/me/wake-channels...`, `/api/v1/channels/{channel}/wake-agents...`); see [Channel wakes in Sharkfin](#channel-wakes-in-sharkfin) | `sharkfin/v1/wake_channel_api.proto` | Defined; new here |
 | Any service → Pylon → Scope | ID prefixes and icon: `GET /ui/health`, then `GET /api/services` | `entity_prefixes` and `icon` of `ServiceManifest` (`common/v1/service.proto`) and `ServiceEntry` (`pylon/v1/service.proto`) | Defined; new here |
 | Flow → Pylon | registered ceremony origins, read live from `GET /api/services` | `ServiceList.ceremony_origins` (`pylon/v1/ceremony_origin.proto`) | Defined; new here |
@@ -946,6 +947,29 @@ An agent or a person shows a design in a channel while they work on it. The rule
   `sharkfin:live_designs:check_access` sends the `preview_ref` and the person's exact verified
   `iss` and `sub`. Only `200` with `allowed` true is a yes, and only then are `status` and
   `session_id` set. Answers are `Cache-Control: private, no-store`.
+
+### Profiles and auto-away in Sharkfin
+
+People have an avatar and a custom status, can appear offline, and go away automatically. The
+rules are in [`profile_status.proto`](../proto/workfort/sharkfin/v1/profile_status.proto), with
+cases in [`sharkfin_profile_status.json`](../contract-tests/sharkfin_profile_status.json):
+
+- **`avatar_ref` is stable, never a signed URL.** A new upload gets a new one.
+  `GET /api/v1/avatars/{avatar_ref}` authorizes every read, then answers `302` with a fresh
+  presigned URL straight to the object storage. Only with local storage does Sharkfin send the
+  bytes itself.
+- **Only the caller sees `appear_offline`.** It is in `MyStatus` and nowhere else: `UserStatus`,
+  `UserProfileUpdated`, `ChatUser` and `UserPresence` have no such field.
+- **A status never shows a user who appears offline.** In `PUT /api/v1/me/status` an absent
+  `appear_offline` stays as it is; `false` turns it off. `DELETE` and a passed `expires_at` clear
+  the text, the emoji and the expiry, and keep `appear_offline`.
+- **One emoji.** `emoji` and `custom_emoji_id` together are refused.
+- **Auto-away is separate from `presence_timeout`.** `0` is never. An absent preference is the
+  policy's default, 300 seconds until an admin changes it.
+- **A locked policy applies to everyone.** `PUT /api/v1/me/auto-away` is then `403`, also for
+  admins. All members read the policy; `admin` and `super_admin` change it.
+- **`ui_activity` says only that there was input.** Clients send it on `/ws` for genuine input
+  in the foreground, throttled, with nothing in it.
 
 ### Message references in Sharkfin
 
@@ -1694,6 +1718,7 @@ Sharkfin's `/api/v1/storage/attachments...` and `/api/v1/admin/storage/retention
 its `/api/v1/me/wake-channels...` and `/api/v1/channels/{channel}/wake-agents...` routes and its `/api/v1/wake/check-target` route,
 its `/api/v1/channels/{channel}/messages/{seq}/references` route, its `.../card-function-calls` and `/api/v1/card-function-calls/{call_id}/respond` routes,
 its `/api/v1/live-designs...` and `/api/v1/channels/{channel}/live-designs` routes,
+its `/api/v1/me/avatar`, `/api/v1/avatars/{avatar_ref}`, `/api/v1/me/status`, `/api/v1/auto-away-policy` and `/api/v1/me/auto-away` routes,
 the `.../policy/setup-grants/...` routes of Flow, Hive, Combine and Sharkfin, Combine's `/api/v1/repos/{repo}/revisions/...` and `/api/v1/repos/{repo}/paths` routes,
 Hive's `/v1/directory/teams/history-checkpoint`, `/v1/authz/invalidations/stream`, `/v1/agents/me/pause/watch`, `/v1/fleet/...`, `/v1/documents/{id}/attachments`, `/v1/me/devices/grants`, `/v1/runtime-env...` and `/v1/settings/keepers` routes, Pylon's `/api/shared-ui/...`, `/v1/preview-targets...`, `/v1/previews...` and `/.well-known/workfort/preview-launch/redeem` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`,
 `GET /v1/vms/{id}/exec/stream`, `/v1/vms/{id}/exec-tokens...`, `/v1/config/exec` and the `/v1/peer/remote-devices/...` and `/v1/delegated/jobs/{id}/...` routes, are newer: their types were added here first.
@@ -1710,9 +1735,9 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | Hive | 252 | 218 | 34 | 0 |
 | Nexus | 290 | 233 | 57 | 0 |
 | Combine | 178 | 165 | 13 | 0 |
-| Sharkfin | 174 | 144 | 30 | 0 |
+| Sharkfin | 184 | 152 | 32 | 0 |
 | Pylon | 74 | 55 | 19 | 0 |
-| **All** | 1184 | 1000 | 184 | 0 |
+| **All** | 1194 | 1008 | 186 | 0 |
 
 ### Flow
 
@@ -2714,6 +2739,9 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/api/v1/auth/session` | `GetSessionResponse` |
 | POST | `/api/v1/auth/session` | `CreateSessionResponse` |
 | DELETE | `/api/v1/auth/session` | None: no JSON body |
+| GET | `/api/v1/auto-away-policy` | `AutoAwayPolicy` |
+| PUT | `/api/v1/auto-away-policy` | `SetAutoAwayPolicyRequest` → `AutoAwayPolicy` |
+| GET | `/api/v1/avatars/{avatar_ref}` | None: a redirect, or file bytes |
 | GET | `/api/v1/card-actions/{id}` | `StoredCardAction` |
 | POST | `/api/v1/card-function-calls/{call_id}/respond` | `RespondCardFunctionRequest` → `RespondCardFunctionResponse` |
 | GET | `/api/v1/channel-aliases` | bare array of `ChannelAlias` |
@@ -2772,6 +2800,10 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | PATCH | `/api/v1/live-designs/{id}` | `PublishLiveDesignRevisionRequest` → `LiveDesignSession` |
 | POST | `/api/v1/live-designs/{id}/end` | `EndLiveDesignRequest` → `LiveDesignSession` |
 | POST | `/api/v1/live-designs/{id}/errors` | `ReportLiveDesignErrorRequest` → `ReportLiveDesignErrorResponse` |
+| GET | `/api/v1/me/auto-away` | `MyAutoAwayResponse` |
+| PUT | `/api/v1/me/auto-away` | `SetMyAutoAwayRequest` → `MyAutoAwayResponse` |
+| PUT | `/api/v1/me/avatar` | multipart image upload → `MyAvatarResponse` |
+| DELETE | `/api/v1/me/avatar` | None: no JSON body |
 | GET | `/api/v1/me/decisions` | `ListMyDecisionsResponse` (query `ListMyDecisionsRequest`) |
 | GET | `/api/v1/me/metadata` | `MyMetadataResponse` |
 | PUT | `/api/v1/me/metadata` | `PublishedMetadata` → `MyMetadataResponse` |
@@ -2783,6 +2815,9 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/api/v1/me/sidebar-order` | `GetSidebarOrderResponse` |
 | PUT | `/api/v1/me/sidebar-order/{parent_channel_id}` | `SetSidebarOrderRequest` → `SidebarOrder` |
 | PUT | `/api/v1/me/state` | `SetPresenceStateRequest` → `UserPresence` |
+| GET | `/api/v1/me/status` | `MyStatus` |
+| PUT | `/api/v1/me/status` | `SetMyStatusRequest` → `MyStatus` |
+| DELETE | `/api/v1/me/status` | `MyStatus` |
 | GET | `/api/v1/me/wake-channels` | `ListWakeChannelsResponse` (query `ListWakeChannelsRequest`) |
 | PUT | `/api/v1/me/wake-channels/{channel}` | `WakeChannel` |
 | DELETE | `/api/v1/me/wake-channels/{channel}` | None: no JSON body |

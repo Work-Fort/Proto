@@ -4,6 +4,7 @@ package workfort.sharkfin.v1;
 
 import "google/protobuf/timestamp.proto";
 import "workfort/sharkfin/v1/custom_media.proto";
+import "workfort/sharkfin/v1/profile_status.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
 
@@ -50,6 +51,11 @@ message UserPresence {
   // Handle that led to this user. Only for GET /api/v1/presence/{target} with a
   // handle.
   string resolved_handle = 8;
+  // For GET /api/v1/avatars/{avatar_ref} (profile_status.proto). Empty when the
+  // user has no avatar. Never a signed URL.
+  string avatar_ref = 9;
+  // Unset when the user has none.
+  UserStatus status = 10;
 }
 
 // PresenceConnections are a user's open connections.
