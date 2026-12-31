@@ -1,0 +1,81 @@
+syntax = "proto3";
+
+package workfort.pylon.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1";
+
+// Catalog sources: the app catalogs that a Fort approves. Pylon stores them in
+// its database, one list per Fort. Bodies are snake_case ProtoJSON.
+//
+// Endpoints (with the caller's sign-in or mTLS identity):
+//
+//   GET    /api/catalog-sources             -> ListCatalogSourcesResponse
+//   GET    /api/admin/catalog-sources       -> ListCatalogSourcesResponse
+//   POST   /api/admin/catalog-sources       CreateCatalogSourceRequest
+//                                             -> CatalogSource (201)
+//   GET    /api/admin/catalog-sources/{id}  -> CatalogSource
+//   PATCH  /api/admin/catalog-sources/{id}  PatchCatalogSourceRequest
+//                                             -> CatalogSource (after the change)
+//   DELETE /api/admin/catalog-sources/{id}  no body (204)
+//
+// GET /api/catalog-sources is for every authenticated member of the Fort, and
+// for the Fort's services with their mTLS identity, such as Starport. All calls
+// under /api/admin/ are for super_admin only. Errors are AdminError
+// (admin_error.proto).
+//
+// Approval. A source in the list is approved for the whole Fort. There is no
+// switch to turn one off: remove it instead. Approval gives nobody permission to
+// install an app in a project or to write to Factory; the services that do those
+// check that themselves.
+//
+// First start. When Pylon creates the database of a new Fort, it adds the
+// official WorkFort Armory once, and stores that it did. A super_admin can edit
+// or remove that source like any other. An empty list is a valid choice: it stays
+// empty after a restart and when a client switches between Forts. Neither Pylon
+// nor a client puts a default URL in its place.
+//
+// Pylon doesn't poll the catalogs. How many apps one has, Scope counts from the
+// catalog that it fetches.
+
+// CatalogSource is one approved catalog.
+message CatalogSource {
+  // Immutable opaque ID that Pylon assigns. Also used as
+  // workfort.starport.v1.CatalogArtifactImportIntent.catalog_id.
+  string id = 1;
+  // Display name.
+  string name = 2;
+  // URL of the catalog index. https:// is preferred; an explicit http:// is
+  // allowed, for self-hosted catalogs, on a LAN or on loopback. Pylon refuses
+  // other schemes and a URL with credentials in it. It says nothing about where
+  // the images are: that is ReleaseArtifactBinding.artifact_base_url in the
+  // catalog (workfort/armory/v1/catalog.proto), which may be on another host.
+  string url = 3;
+  google.protobuf.Timestamp created_at = 4;
+  google.protobuf.Timestamp updated_at = 5;
+}
+
+// ListCatalogSourcesResponse is every approved source of the Fort. Empty: the
+// Fort approves no catalog.
+message ListCatalogSourcesResponse {
+  repeated CatalogSource catalog_sources = 1;
+}
+
+// CreateCatalogSourceRequest approves another catalog.
+message CreateCatalogSourceRequest {
+  // See CatalogSource.name.
+  string name = 1;
+  // See CatalogSource.url.
+  string url = 2;
+}
+
+// PatchCatalogSourceRequest changes only the fields it names; an absent field is
+// unchanged. A field that is present but empty isn't absent: it is checked like
+// any other value. The ID never changes.
+message PatchCatalogSourceRequest {
+  // See CatalogSource.name.
+  optional string name = 1;
+  // See CatalogSource.url.
+  optional string url = 2;
+}

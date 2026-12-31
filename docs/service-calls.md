@@ -447,10 +447,12 @@ exists here and at least one side still uses a hand-written struct.
 | Adjutant → Flow | wake stream, traces, holds, `/ui/health` | existing Flow and common types | Typed |
 | Adjutant → Flow | `GET /v1/items/{id}/attachments` | `ListWorkItemAttachmentsResponse` (`flow/v1/item_attachments.proto`) | Defined |
 | Workers → Flow | jobs: run, list, get (`/v1/items/{id}/jobs`) | `RunWorkerJobRequest`, `WorkerJob`, `ListWorkerJobsResponse` (`flow/v1/worker_job.proto`) | Defined; new here |
+| Workers → Flow | the attempt's own tool VM, with an exec token for it (`POST /v1/items/{id}/worker/tool-vm`) | `CreateWorkerToolVmRequest`, `CreateWorkerToolVmResponse` (`flow/v1/worker_tool_vm.proto`) | Defined; new here |
 | Adjutant → Hive | own record, provisioning, applied profile, handoff | `agent_api.proto`, `provisioning.proto` | Defined |
 | Adjutant → Hive | the agent's resolved pause state, at boot (`ProvisioningResponse.agent_pause`) and as a long poll (`GET /v1/agents/me/pause/watch`) | `AgentPauseState` (`hive/v1/agent_pause.proto`) | Defined; new here |
 | Adjutant → Hive | catalog accounts, sign-ins | `account_api.proto` | Defined |
 | Scope → Pylon | services, discovery, health | `ServiceList`, `DiscoveryResponse` | Typed |
+| Scope, Starport → Pylon | app catalogs that the Fort approves (`GET /api/catalog-sources`); Scope also changes them, for super admins (`/api/admin/catalog-sources`) | `pylon/v1/catalog_source.proto` | Defined; new here |
 | Scope → Pylon | usage telemetry and update notice settings (`/api/admin/telemetry`, `/api/admin/update-notices`) | `pylon/v1/telemetry.proto`, `pylon/v1/update_notices.proto` | Defined; new here |
 | Scope → Pylon | shared WorkFort UI: `GET /api/shared-ui/manifest`, then the files under `/api/shared-ui/builds/{build_id}/` | `SharedUIManifest` (`pylon/v1/shared_ui.proto`); the files are not JSON | Defined; new here |
 | Scope → any service | slash-command manifest at `commands_path` (Nexus and Hive: `GET /v1/commands`) and the Markdown answers of its endpoints, with an optional `summary` of meters | `SlashCommandManifest`, `SlashCommandAnswer` (`common/v1/command.proto`) | Defined; `summary` is new here |
@@ -501,7 +503,7 @@ exists here and at least one side still uses a hand-written struct.
 | Clients → Armory | verification results, for the owner and admins: `GET /api/v1/submissions/{id}/verifications`, `GET /api/v1/admin/submissions/{id}/verifications`, `GET /api/v1/verifications/{id}`, `POST /api/v1/verifications/{id}/evidence/{evidence_id}/url`; for admins `GET /api/v1/admin/verifications/regressions`; see [Reading verification results](#reading-verification-results) | `ListVerificationsRequest`, `ListVerificationsResponse`, `GetVerificationRequest`, `GetVerificationResponse`, `CreateEvidenceDownloadUrlRequest`, `EvidenceDownloadUrlResponse` (`armory/v1/verification.proto`), `ListCandidateRegressionsRequest`, `ListCandidateRegressionsResponse` (`armory/v1/api.proto`) | Defined; new here |
 | Flow → Armory | `POST /api/v1/verifications`: the report for one submission revision | `IngestVerificationRequest`, `IngestVerificationResponse` (`armory/v1/verification.proto`) | Defined; new here |
 | Clients → Factory | container registry control API: namespaces, image repositories, images, pins, tag policy, retention policy with preview and apply, repository storage, garbage collection (`/api/v1/...`); `/v2/` is standard OCI and needs no type here | `factory/v1/registry.proto`, `factory/v1/retention.proto` | Defined; new here |
-| Clients → Starport | hosted apps: installations, revisions, rollouts, database backup and restore, one-shot jobs, operations (`/api/v1/projects/{project_id}/installations...`); requests are read strictly. Creating and rolling out copy images from an Armory catalog to Factory only for the entries in `artifact_imports` (`CatalogArtifactImportIntent`), never because of a `catalog_source` | `starport/v1/starport.proto` | Defined; new here |
+| Clients → Starport | hosted apps: installations, revisions, rollouts, database backup and restore, one-shot jobs, operations (`/api/v1/projects/{project_id}/installations...`); requests are read strictly. Creating and rolling out copy images from an Armory catalog to Factory only for the entries in `artifact_imports` (`CatalogArtifactImportIntent`), never because of a `catalog_source`; the catalog must be one that the Fort approves in Pylon | `starport/v1/starport.proto` | Defined; new here |
 | Clients → Uplink | mail: providers, domains, sender identities, suppressions, mailboxes, quotas, send authorizations of agents and quarantine; the import of a whole IMAP or POP3 inbox into one mailbox; deliveries, drafts and submissions; change events (`/v1/events`, WebSocket `/v1/events/stream`); requests are read strictly; see [Mail in Uplink](#mail-in-uplink) | `uplink/v1/admin.proto`, `uplink/v1/inbox_import.proto`, `uplink/v1/mail.proto`, `uplink/v1/events.proto` | Defined; new here |
 | Mail providers → Uplink | signed webhooks: inbound mail (`POST /v1/webhooks/inbound/{connection_id}`), and delivery, bounce and complaint events (`POST /v1/webhooks/delivery/{connection_id}`) | None: the bodies are the provider's own. The rules are in `uplink/v1/events.proto` | No type needed |
 | Uplink → Hive | principals with `agent_access_state`, teams, shared bundles | `PrincipalDirectory`, `TeamDirectory` (Hive), `ListBundlesResponse` (`policy/v1/policy.proto`) | Defined |
@@ -1632,7 +1634,7 @@ is that of Nexus.
 Every registered route, read from the source on 2026-12-24: combine b8279bf, flow
 b448145, hive 315d49a, nexus 267bcbc, pylon 76b6938, sharkfin d7fc007. Other
 services' calls and the calls of web UIs and CLIs are listed together. Flow's
-`/v1/items/{id}/jobs` routes, its rule-run retry route, `/v1/instances/{id}/events`,
+`/v1/items/{id}/jobs` routes, its `/v1/items/{id}/worker/tool-vm` route, its rule-run retry route, `/v1/instances/{id}/events`,
 `/v1/instances/{id}/peer-intake...` and `/v1/instances/{id}/peer-intakes...`, `/v1/settings/runtime`,
 `/v1/settings/nexus-origins` and its mobile push routes (`/v1/push/sender-info`, `/v1/me/push-registrations...`, `/v1/me/notifications`),
 Sharkfin's `/api/v1/custom-media`, `/api/v1/admin/custom-media`, `/api/v1/admin/external-identities/deactivate` and `.../reactions/custom/{custom_emoji_id}` routes and its `/api/v1/attachments/{id}/check-access` route,
@@ -1652,13 +1654,13 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 
 | Service | Routes | Typed | No type needed | Missing |
 | --- | --- | --- | --- | --- |
-| Flow | 182 | 152 | 30 | 0 |
+| Flow | 183 | 153 | 30 | 0 |
 | Hive | 224 | 191 | 33 | 0 |
 | Nexus | 272 | 215 | 57 | 0 |
 | Combine | 148 | 135 | 13 | 0 |
 | Sharkfin | 140 | 114 | 26 | 0 |
-| Pylon | 61 | 47 | 14 | 0 |
-| **All** | 1027 | 854 | 173 | 0 |
+| Pylon | 67 | 52 | 15 | 0 |
+| **All** | 1034 | 860 | 174 | 0 |
 
 ### Flow
 
@@ -1757,6 +1759,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/v1/items/{id}/worker/logs` | None: log text |
 | POST | `/v1/items/{id}/worker/restart` | `WorkerActionResponse` |
 | POST | `/v1/items/{id}/worker/stop` | `WorkerActionResponse` |
+| POST | `/v1/items/{id}/worker/tool-vm` | `CreateWorkerToolVmRequest` → `CreateWorkerToolVmResponse` |
 | GET | `/v1/keys` | bare array of `FlowApiKey` |
 | POST | `/v1/keys` | `CreateFlowApiKeyRequest` → `CreateFlowApiKeyResponse` |
 | DELETE | `/v1/keys/{id}` | None: no JSON body |
@@ -2798,6 +2801,11 @@ answers of the route, network policy, endpoint and certificate settings APIs und
 | any | `/.well-known/openid-configuration` | None: defined by OAuth 2.0 and OpenID Connect |
 | GET | `/.well-known/workfort/browser-check/` | None: web page or no body |
 | POST | `/.well-known/workfort/browser-check/start` | None: web page or no body |
+| GET | `/api/admin/catalog-sources` | `ListCatalogSourcesResponse` |
+| POST | `/api/admin/catalog-sources` | `CreateCatalogSourceRequest` → `CatalogSource` |
+| GET | `/api/admin/catalog-sources/{id}` | `CatalogSource` |
+| PATCH | `/api/admin/catalog-sources/{id}` | `PatchCatalogSourceRequest` → `CatalogSource` |
+| DELETE | `/api/admin/catalog-sources/{id}` | None: no JSON body |
 | GET | `/api/admin/ceremony-origins` | `ListCeremonyOriginsResponse`. Refusals of these calls: `CeremonyOriginError`, but `AdminError` for `401` |
 | POST | `/api/admin/ceremony-origins` | `CreateCeremonyOriginRequest` → `CreateCeremonyOriginResponse` |
 | GET | `/api/admin/ceremony-origins/{id}` | `GetCeremonyOriginResponse` |
@@ -2826,6 +2834,7 @@ answers of the route, network policy, endpoint and certificate settings APIs und
 | DELETE | `/api/admin/theme` | None: no JSON body |
 | POST | `/api/apps/launch` | `CreateAppLaunchRequest` → `CreateAppLaunchResponse` |
 | POST | `/api/arcade/launch` | `CreateGameLaunchRequest` → `CreateGameLaunchResponse` |
+| GET | `/api/catalog-sources` | `ListCatalogSourcesResponse` |
 | GET | `/api/discovery` | `DiscoveryResponse` |
 | GET | `/api/services` | `ServiceList` |
 | GET | `/api/shared-ui/builds/{build_id}/{path...}` | None: web assets |

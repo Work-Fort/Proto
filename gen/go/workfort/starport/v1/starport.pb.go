@@ -2115,7 +2115,8 @@ func (x *IngressIntent) GetRequireProtectedUpstreamHop() bool {
 // CatalogSourceRef says which catalog entry a revision was made from. It is only
 // for display and provenance: it gives no access and changes nothing about how the
 // revision is installed. Its presence alone MUST NEVER make Starport fetch an image
-// or push one to Factory; only a CatalogArtifactImportIntent does that.
+// or push one to Factory; only a CatalogArtifactImportIntent does that. It isn't an
+// approval of the catalog either: that is Pylon's CatalogSource.
 type CatalogSourceRef struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	CatalogId string                 `protobuf:"bytes,1,opt,name=catalog_id,json=catalogId,proto3" json:"catalog_id,omitempty"`
@@ -2189,12 +2190,14 @@ func (x *CatalogSourceRef) GetEntryDigest() string {
 
 // CatalogArtifactImportIntent asks Starport to copy one image, for one platform,
 // from a published release in an Armory catalog to a repository in Factory. See
-// "Imports" at the top of this file. It has no field for an address: a download URL
-// or delivery link in it is an unknown field, and an ID that is one is 400 too.
+// "Imports" at the top of this file. It has no field for an address: a catalog or
+// artifact URL in it is an unknown field, and an ID that is a URL is 400 too.
 type CatalogArtifactImportIntent struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Required: opaque ID of an Armory catalog that the project is enrolled for. Where
-	// that catalog is comes from Starport's own configuration.
+	// Required: workfort.pylon.v1.CatalogSource.id of a catalog that the Fort approves.
+	// Starport gets the URL of the catalog from Pylon (GET /api/catalog-sources). The
+	// approval doesn't replace the permission to install in the project or to write to
+	// target_image_repo_id.
 	CatalogId string `protobuf:"bytes,1,opt,name=catalog_id,json=catalogId,proto3" json:"catalog_id,omitempty"`
 	// Required: ID of the app in the catalog.
 	EntryId string `protobuf:"bytes,2,opt,name=entry_id,json=entryId,proto3" json:"entry_id,omitempty"`
@@ -4988,7 +4991,7 @@ type StarportError struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Code  StarportErrorCode      `protobuf:"varint,1,opt,name=code,proto3,enum=workfort.starport.v1.StarportErrorCode" json:"code,omitempty"`
 	// Plain-language explanation; the text may change. Never holds a secret, a
-	// cookie, a delivery link or output of a container, and for a 404 never tells "doesn't exist"
+	// cookie or output of a container, and for a 404 never tells "doesn't exist"
 	// from "not yours".
 	Message string `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
 	// With INVALID_ARGUMENT, and with PERMISSION_DENIED for a missing approval or an
