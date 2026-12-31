@@ -56,7 +56,9 @@ message FlowPolicyDocument {
   string sha256 = 3;
   map<string, google.protobuf.ListValue> groups = 4;
   repeated FlowPolicyRule flow = 5;
-  // Names of the groups only a super admin may change.
+  // Names of the groups that give super admin rights (policy:super_admin), which
+  // only a super admin may change. No other group is in here: policy:operate may
+  // change those.
   repeated string protected_groups = 6;
 }
 
@@ -73,7 +75,9 @@ message FlowPolicyRule {
   repeated string principals = 5;
   // "*" is all of them; privileged ones only if project is "*".
   repeated string capabilities = 6;
-  // Only a super admin may change the rule. Only in the list of rules.
+  // The rule gives super admin rights (policy:super_admin, or "*" on every
+  // project), so only a super admin may change it. False for every other rule,
+  // whatever it gives: policy:operate may change those. Only in the list of rules.
   bool protected = 7;
 }
 
@@ -157,7 +161,7 @@ message RollbackFlowPolicyDocumentRequest {
 message FlowPolicyGroup {
   string name = 1;
   repeated string members = 2;
-  // Only a super admin may change the group.
+  // See FlowPolicyDocument.protected_groups.
   bool protected = 3;
 }
 

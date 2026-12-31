@@ -208,7 +208,7 @@ func (x *GetCeremonyOriginResponse) GetCeremonyOrigin() *CeremonyOrigin {
 	return nil
 }
 
-// CreateCeremonyOriginRequest registers an origin. Super admins only. All fields
+// CreateCeremonyOriginRequest registers an origin. Operators only. All fields
 // are required; see CeremonyOrigin for their rules.
 type CreateCeremonyOriginRequest struct {
 	state  protoimpl.MessageState `protogen:"open.v1"`
@@ -317,7 +317,7 @@ func (x *CreateCeremonyOriginResponse) GetCeremonyOrigin() *CeremonyOrigin {
 	return nil
 }
 
-// UpdateCeremonyOriginRequest replaces origin and rp_id. Super admins only. All
+// UpdateCeremonyOriginRequest replaces origin and rp_id. Operators only. All
 // fields are required; the ID is in the path. Requests that are bound to the old
 // revision stop working.
 type UpdateCeremonyOriginRequest struct {
@@ -428,7 +428,7 @@ func (x *UpdateCeremonyOriginResponse) GetCeremonyOrigin() *CeremonyOrigin {
 	return nil
 }
 
-// DeleteCeremonyOriginRequest removes a registration. Super admins only. The ID
+// DeleteCeremonyOriginRequest removes a registration. Operators only. The ID
 // is in the path. Requests that are bound to it stop working.
 //
 // It is a JSON body, although the method is DELETE. Without a body, for

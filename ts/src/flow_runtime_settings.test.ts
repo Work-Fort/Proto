@@ -848,17 +848,13 @@ describe("flow runtime settings", () => {
   const gives = (r: Rule, right: string) =>
     isGlobal(r) && (r.capabilities.includes(right) || r.capabilities.includes("*"));
   const naming = (p: Policy) => p.rules.filter((r) => rights.some((right) => r.capabilities.includes(right)));
-  /** Who has which right: the entries of the rules, and the members of their groups. */
-  const holders = (p: Policy) =>
+  /** The rules that give policy:super_admin. */
+  const superRules = (p: Policy) => p.rules.filter((r) => gives(r, "policy:super_admin"));
+  /** Who has policy:super_admin: the entries of the rules, and the members of their groups. */
+  const superAdmins = (p: Policy) =>
     new Set(
-      p.rules.flatMap((r) =>
-        rights
-          .filter((right) => gives(r, right))
-          .flatMap((right) =>
-            r
-              .principals!.flatMap((e) => [e, ...(e.startsWith("group:") ? (p.groups[e.slice(6)] ?? []) : [])])
-              .map((who) => `${right} ${who}`),
-          ),
+      superRules(p).flatMap((r) =>
+        r.principals!.flatMap((e) => [e, ...(e.startsWith("group:") ? (p.groups[e.slice(6)] ?? []) : [])]),
       ),
     );
 
@@ -873,15 +869,15 @@ describe("flow runtime settings", () => {
 
   it.each(vectors.origin_access)("origin access $id", ({ method, rules, status }) => {
     // Any one of these is enough.
-    const need = ({ GET: ["settings:read", "policy:super_admin"], PATCH: ["policy:super_admin"] } as Record<string, string[]>)[
-      method
-    ]!;
+    const admins = ["policy:operate", "policy:super_admin"];
+    const need = ({ GET: ["settings:read", ...admins], PATCH: admins } as Record<string, string[]>)[method]!;
     expect(need).toBeDefined();
     expect(need.some((right) => rules.some((r) => gives(r, right))) ? 200 : 403).toBe(status);
   });
 
   it.each(vectors.grants)("grant $id", ({ caller_capabilities, before, after, status }) => {
-    const facts = (p: Policy) => JSON.stringify([[...holders(p)].sort(), naming(p)]);
+    // The only thing that policy:operate may not change.
+    const facts = (p: Policy) => JSON.stringify([[...superAdmins(p)].sort(), superRules(p)]);
     const allowed =
       caller_capabilities.includes("policy:super_admin") ||
       (caller_capabilities.includes("policy:operate") && facts(before) === facts(after));

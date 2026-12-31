@@ -126,14 +126,15 @@ export type CreateSharkfinApiKeyRequest = Message<"workfort.sharkfin.v1.CreateSh
 
   /**
    * 1 to 64 characters of a-z, A-Z, 0-9, "_" and "-". Required. An agent with
-   * this username is created when there is none.
+   * this username is created when there is none. Only a super admin may name a
+   * super admin.
    *
    * @generated from field: string principal = 2;
    */
   principal: string;
 
   /**
-   * At least one. Only super admins may give others than "agent-build".
+   * At least one. Only a super admin may give one that has super admin rights.
    *
    * @generated from field: repeated string scopes = 3;
    */

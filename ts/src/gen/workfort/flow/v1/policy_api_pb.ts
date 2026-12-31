@@ -50,7 +50,9 @@ export type FlowPolicyDocument = Message<"workfort.flow.v1.FlowPolicyDocument"> 
   flow: FlowPolicyRule[];
 
   /**
-   * Names of the groups only a super admin may change.
+   * Names of the groups that give super admin rights (policy:super_admin), which
+   * only a super admin may change. No other group is in here: policy:operate may
+   * change those.
    *
    * @generated from field: repeated string protected_groups = 6;
    */
@@ -110,7 +112,9 @@ export type FlowPolicyRule = Message<"workfort.flow.v1.FlowPolicyRule"> & {
   capabilities: string[];
 
   /**
-   * Only a super admin may change the rule. Only in the list of rules.
+   * The rule gives super admin rights (policy:super_admin, or "*" on every
+   * project), so only a super admin may change it. False for every other rule,
+   * whatever it gives: policy:operate may change those. Only in the list of rules.
    *
    * @generated from field: bool protected = 7;
    */
@@ -427,7 +431,7 @@ export type FlowPolicyGroup = Message<"workfort.flow.v1.FlowPolicyGroup"> & {
   members: string[];
 
   /**
-   * Only a super admin may change the group.
+   * See FlowPolicyDocument.protected_groups.
    *
    * @generated from field: bool protected = 3;
    */

@@ -611,7 +611,8 @@ type SetForgeDesiredRequest struct {
 	// Required. Replaces all.
 	Settings *ForgeDesiredSettings `protobuf:"bytes,1,opt,name=settings,proto3" json:"settings,omitempty"`
 	Note     string                `protobuf:"bytes,2,opt,name=note,proto3" json:"note,omitempty"`
-	// Saves branch rules that would lock Combine out. Super admins only.
+	// Saves branch rules that would lock Combine out. Needs nothing beyond the
+	// repo:forge_admin that the request itself needs.
 	AllowLockout  bool `protobuf:"varint,3,opt,name=allow_lockout,json=allowLockout,proto3" json:"allow_lockout,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

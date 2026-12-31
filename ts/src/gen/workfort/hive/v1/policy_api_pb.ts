@@ -81,7 +81,9 @@ export type HivePolicyGroup = Message<"workfort.hive.v1.HivePolicyGroup"> & {
   description: string;
 
   /**
-   * Only policy:admin may change it: it is marked so, or its rights make it so.
+   * Only policy:admin may change it, because it gives super admin rights
+   * (policy:admin or "*") or is marked as a group of super admins. policy:manage
+   * may change every other group.
    *
    * @generated from field: bool protected = 3;
    */
@@ -151,7 +153,7 @@ export type CreateHivePolicyGroupRequest = Message<"workfort.hive.v1.CreateHiveP
   description: string;
 
   /**
-   * Needs policy:admin.
+   * Marks a group of super admins. Needs policy:admin.
    *
    * @generated from field: bool protected = 3;
    */

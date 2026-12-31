@@ -112,7 +112,7 @@ export const GetCeremonyOriginResponseSchema: GenMessage<GetCeremonyOriginRespon
   messageDesc(file_workfort_pylon_v1_ceremony_origin, 2);
 
 /**
- * CreateCeremonyOriginRequest registers an origin. Super admins only. All fields
+ * CreateCeremonyOriginRequest registers an origin. Operators only. All fields
  * are required; see CeremonyOrigin for their rules.
  *
  * @generated from message workfort.pylon.v1.CreateCeremonyOriginRequest
@@ -164,7 +164,7 @@ export const CreateCeremonyOriginResponseSchema: GenMessage<CreateCeremonyOrigin
   messageDesc(file_workfort_pylon_v1_ceremony_origin, 4);
 
 /**
- * UpdateCeremonyOriginRequest replaces origin and rp_id. Super admins only. All
+ * UpdateCeremonyOriginRequest replaces origin and rp_id. Operators only. All
  * fields are required; the ID is in the path. Requests that are bound to the old
  * revision stop working.
  *
@@ -218,7 +218,7 @@ export const UpdateCeremonyOriginResponseSchema: GenMessage<UpdateCeremonyOrigin
   messageDesc(file_workfort_pylon_v1_ceremony_origin, 6);
 
 /**
- * DeleteCeremonyOriginRequest removes a registration. Super admins only. The ID
+ * DeleteCeremonyOriginRequest removes a registration. Operators only. The ID
  * is in the path. Requests that are bound to it stop working.
  *
  * It is a JSON body, although the method is DELETE. Without a body, for

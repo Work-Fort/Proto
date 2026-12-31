@@ -7,7 +7,7 @@ import "google/protobuf/timestamp.proto";
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1";
 
 // Ceremony origins: the isolated HTTPS origins of a fort on which people use a
-// hardware key. A super admin registers them, so an app that opens one, and a
+// hardware key. An operator registers them, so an app that opens one, and a
 // service that relies on one, never depends on an address that a client or a
 // service claims for itself. Bodies are snake_case ProtoJSON.
 //
@@ -15,7 +15,7 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1
 //
 //   GET    /api/services                      -> ServiceList.ceremony_origins
 //
-// Managing them (reads for operators, writes for super admins only):
+// Managing them (operators only, super admins included):
 //
 //   GET    /api/admin/ceremony-origins        -> ListCeremonyOriginsResponse
 //   POST   /api/admin/ceremony-origins        CreateCeremonyOriginRequest
@@ -107,7 +107,7 @@ message GetCeremonyOriginResponse {
   CeremonyOrigin ceremony_origin = 1;
 }
 
-// CreateCeremonyOriginRequest registers an origin. Super admins only. All fields
+// CreateCeremonyOriginRequest registers an origin. Operators only. All fields
 // are required; see CeremonyOrigin for their rules.
 message CreateCeremonyOriginRequest {
   string id = 1;
@@ -122,7 +122,7 @@ message CreateCeremonyOriginResponse {
   CeremonyOrigin ceremony_origin = 1;
 }
 
-// UpdateCeremonyOriginRequest replaces origin and rp_id. Super admins only. All
+// UpdateCeremonyOriginRequest replaces origin and rp_id. Operators only. All
 // fields are required; the ID is in the path. Requests that are bound to the old
 // revision stop working.
 message UpdateCeremonyOriginRequest {
@@ -139,7 +139,7 @@ message UpdateCeremonyOriginResponse {
   CeremonyOrigin ceremony_origin = 1;
 }
 
-// DeleteCeremonyOriginRequest removes a registration. Super admins only. The ID
+// DeleteCeremonyOriginRequest removes a registration. Operators only. The ID
 // is in the path. Requests that are bound to it stop working.
 //
 // It is a JSON body, although the method is DELETE. Without a body, for

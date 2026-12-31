@@ -117,8 +117,7 @@ export const ListHostSuffixGrantsResponseSchema: GenMessage<ListHostSuffixGrants
 
 /**
  * GrantHostSuffixRequest adds a grant, or replaces the sources of the grant
- * the project already has for this suffix. Operators only; giving the grant the
- * source "public" when it doesn't have it yet needs a super admin.
+ * the project already has for this suffix. Operators only.
  *
  * @generated from message workfort.pylon.v1.GrantHostSuffixRequest
  */
@@ -338,7 +337,7 @@ export const AddInternalSuffixResponseSchema: GenMessage<AddInternalSuffixRespon
   messageDesc(file_workfort_pylon_v1_certificate_settings, 11);
 
 /**
- * RemoveInternalSuffixRequest removes the mark. Super admins only. Refused with
+ * RemoveInternalSuffixRequest removes the mark. Operators only. Refused with
  * invalid_route and RouteError.field "suffix" while a grant that lists "public"
  * covers names under the suffix, unless another internal suffix still covers
  * them. The grant's own suffix can be the same, below it or above it. After the
@@ -524,8 +523,7 @@ export const GetCertificateSettingsResponseSchema: GenMessage<GetCertificateSett
  * absent field is unchanged, and a field that is present but empty, false or
  * zero sets that value. Pylon checks the settings as they would be after the
  * update; if they aren't valid, it refuses the request with invalid_route and
- * changes nothing. Operators only; some changes need a super admin, see "Who
- * may change what" at the top of this file.
+ * changes nothing. Operators only.
  *
  * @generated from message workfort.pylon.v1.UpdateCertificateSettingsRequest
  */

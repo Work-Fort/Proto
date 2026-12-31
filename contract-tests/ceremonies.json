@@ -2200,7 +2200,7 @@
         },
         {
           "kind": "event",
-          "description": "A super admin moves the origin keys in Pylon to https://keys2.fort.example: revision 8.",
+          "description": "An operator moves the origin keys in Pylon to https://keys2.fort.example: revision 8.",
           "effects": [
             "Flow's claim didn't lock Pylon, so this succeeds."
           ]
@@ -3105,7 +3105,7 @@
         },
         {
           "kind": "event",
-          "description": "A super admin updates the origin keys in Pylon: revision 8."
+          "description": "An operator updates the origin keys in Pylon: revision 8."
         },
         {
           "kind": "call",
@@ -3253,7 +3253,7 @@
         },
         {
           "kind": "event",
-          "description": "A super admin deletes the origin keys and registers it again with the same address."
+          "description": "An operator deletes the origin keys and registers it again with the same address."
         },
         {
           "kind": "call",
@@ -6747,7 +6747,7 @@
         },
         {
           "kind": "event",
-          "description": "A super admin updates the origin keys in Pylon: revision 8."
+          "description": "An operator updates the origin keys in Pylon: revision 8."
         },
         {
           "kind": "call",

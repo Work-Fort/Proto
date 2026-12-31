@@ -169,7 +169,7 @@ func TestCeremonyOriginVectors(t *testing.T) {
 					t.Fatalf("step %d: %s", i, s.RequestType)
 				}
 				switch {
-				case s.Caller != "admin-1":
+				case s.Caller != "admin-1" && s.Caller != "operator-1":
 					want, wantField = "forbidden", ""
 				case wantField != "":
 					want = "invalid_ceremony_origin"
@@ -200,7 +200,7 @@ func TestCeremonyOriginVectors(t *testing.T) {
 	for _, id := range []string{
 		"ceremony-origin-register", "ceremony-origin-stale-revision", "ceremony-origin-recreated", "ceremony-origin-one-counter",
 		"ceremony-origin-rp-id", "ceremony-origin-not-canonical", "ceremony-origin-id", "ceremony-origin-host-in-use",
-		"ceremony-origin-host-taken-later", "ceremony-origin-self-asserted", "ceremony-origin-super-admin-only",
+		"ceremony-origin-host-taken-later", "ceremony-origin-self-asserted", "ceremony-origin-operators-only",
 		"ceremony-origin-not-found", "ceremony-origin-public-url-required", "ceremony-origin-public-url-kept",
 		"ceremony-origin-local-sign-in",
 	} {

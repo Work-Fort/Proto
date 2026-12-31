@@ -22,7 +22,7 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1
 //
 // GET /api/catalog-sources is for every authenticated member of the Fort, and
 // for the Fort's services with their mTLS identity, such as Starport. All calls
-// under /api/admin/ are for super_admin only. Errors are AdminError
+// under /api/admin/ are for operators, super admins included. Errors are AdminError
 // (admin_error.proto).
 //
 // Approval. A source in the list is approved for the whole Fort. There is no
@@ -31,7 +31,7 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1
 // check that themselves.
 //
 // First start. When Pylon creates the database of a new Fort, it adds the
-// official WorkFort Armory once, and stores that it did. A super_admin can edit
+// official WorkFort Armory once, and stores that it did. An operator can edit
 // or remove that source like any other. An empty list is a valid choice: it stays
 // empty after a restart and when a client switches between Forts. Neither Pylon
 // nor a client puts a default URL in its place.

@@ -110,7 +110,9 @@ type HivePolicyGroup struct {
 	// Rules name it as "group:<name>".
 	Name        string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	Description string `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
-	// Only policy:admin may change it: it is marked so, or its rights make it so.
+	// Only policy:admin may change it, because it gives super admin rights
+	// (policy:admin or "*") or is marked as a group of super admins. policy:manage
+	// may change every other group.
 	Protected bool     `protobuf:"varint,3,opt,name=protected,proto3" json:"protected,omitempty"`
 	Members   []string `protobuf:"bytes,4,rep,name=members,proto3" json:"members,omitempty"`
 	// Unset when the policy comes from a file.
@@ -244,7 +246,7 @@ type CreateHivePolicyGroupRequest struct {
 	// No spaces and no "/". Required.
 	Name        string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	Description string `protobuf:"bytes,2,opt,name=description,proto3" json:"description,omitempty"`
-	// Needs policy:admin.
+	// Marks a group of super admins. Needs policy:admin.
 	Protected     bool     `protobuf:"varint,3,opt,name=protected,proto3" json:"protected,omitempty"`
 	Members       []string `protobuf:"bytes,4,rep,name=members,proto3" json:"members,omitempty"`
 	unknownFields protoimpl.UnknownFields

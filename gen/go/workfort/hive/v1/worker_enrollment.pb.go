@@ -665,7 +665,7 @@ func (x *WorkerPoolEligibility) GetWorkerPoolEligible() bool {
 	return false
 }
 
-// SetWorkerPoolEligibilityRequest changes it. Only a policy administrator may.
+// SetWorkerPoolEligibilityRequest changes it. Needs policy:manage or policy:admin.
 // true is refused with DELEGATION_DENIED for an agent that has a wake spec or
 // privileged rights. After false nothing more is admitted or signed for the
 // agent; certificates that exist stay until they are retired or expire.

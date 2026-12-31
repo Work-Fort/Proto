@@ -355,7 +355,8 @@ export type SetForgeDesiredRequest = Message<"workfort.combine.v1.SetForgeDesire
   note: string;
 
   /**
-   * Saves branch rules that would lock Combine out. Super admins only.
+   * Saves branch rules that would lock Combine out. Needs nothing beyond the
+   * repo:forge_admin that the request itself needs.
    *
    * @generated from field: bool allow_lockout = 3;
    */

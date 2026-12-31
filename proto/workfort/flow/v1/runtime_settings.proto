@@ -23,8 +23,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 //   - credentials of any kind, such as those of a forge, and paths on the host:
 //     tokens, webhook secrets, TLS keys and certificates, and the files that hold
 //     them stay in the operator's files and environment;
-//   - which Nexus servers may get which credential: only policy:super_admin decides
-//     that, in nexus_origins.proto;
+//   - which Nexus servers may get which credential: policy:operate decides that, in
+//     nexus_origins.proto;
 //   - which runtime workers use (--worker-runtime).
 //
 // Access
@@ -43,13 +43,14 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 // not being a WorkFort service. A service identity needs the same grant as a
 // person.
 //
-// Only policy:super_admin may change who has them, else 403. That is any policy
-// change that
-//   - adds, changes or removes a rule that names one of them, or
-//   - gives them to someone or takes them away in another way: with a global
-//     rule for "*", or with the members of a group that a rule gives them to.
-// Flow compares who has them before and after the change, not only the rules
-// that changed. Flow refuses a rule that names one without being global (422).
+// policy:operate may change who has them, like any other right that isn't a super
+// admin's: with a rule that names them, or with the members of a group that such a
+// rule gives them to. Without policy:operate or policy:super_admin the answer is
+// 403. A global rule for "*" gives policy:super_admin too, so only
+// policy:super_admin may add, change or remove one, or change the members of a
+// group that has one, else 403. Flow compares who has policy:super_admin before and
+// after the change, not only the rules that changed. Flow refuses a rule that names
+// settings:read or settings:write without being global (422).
 //
 // Seed
 // ----
@@ -169,7 +170,7 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 //     form (::ffff:0:0/96). Its canonical form is that of RFC 5952.
 //
 // A valid origin isn't yet a trusted one. Flow sends its Nexus credentials only to
-// origins that policy:super_admin approved for that credential and that use; see
+// origins that an admin approved for that credential and that use; see
 // nexus_origins.proto. settings:write only chooses among those: nexus_urls among
 // the ones for workers, default_nexus_jobs_url and scoped_nexus_jobs_urls among the
 // ones for jobs. A PATCH that changes one of these three settings is refused (422,
@@ -177,7 +178,7 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 // use with all credentials that Flow uses for it. Nothing else makes an origin
 // trusted: not the config of an instance, a hook, a webhook or an answer of Nexus.
 // Flow checks again before every use. A saved server can lack an approval later: Flow
-// uses another credential, or policy:super_admin removed the approval. Then Flow sends
+// uses another credential, or an admin removed the approval. Then Flow sends
 // that server nothing for the use, and GetTrustedNexusOriginsResponse.blocked has it.
 // Settings that Flow applies from then on, also at its next start, count as not
 // applied, and apply_error says so, but only the use of that server is held back: all

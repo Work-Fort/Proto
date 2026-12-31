@@ -218,7 +218,7 @@ type CreatePolicyGrantRequest struct {
 	PrincipalType string `protobuf:"bytes,1,opt,name=principal_type,json=principalType,proto3" json:"principal_type,omitempty"`
 	// Pylon drops a leading "group:" or "mtls:" that repeats the type.
 	Principal string `protobuf:"bytes,2,opt,name=principal,proto3" json:"principal,omitempty"`
-	// "operator" or "super_admin".
+	// "operator" or "super_admin". Only a super admin may give "super_admin".
 	Role          string `protobuf:"bytes,3,opt,name=role,proto3" json:"role,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

@@ -7520,7 +7520,7 @@
     },
     {
       "id": "enable-needs-policy-admin-and-exact-names",
-      "title": "Only the policy administrator enables, with exact names and the revision they saw",
+      "title": "Only an administrator enables, with exact names and the revision they saw",
       "steps": [
         {
           "do": "enable",

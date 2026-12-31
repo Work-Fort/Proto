@@ -15,9 +15,10 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/common/v1;common
 // for teams created afterwards.
 //
 // Off by default. Each receiver (Flow, Hive, Sharkfin, Combine) has its own rules
-// and grants in its own database. Only the policy administrator of that receiver
-// manages them: never a delegated administrator, and never another service. A
-// rule or grant of one receiver means nothing to another.
+// and grants in its own database. Only the administrators of that receiver manage
+// them, those who aren't super admins included ("Admin and super-admin" in
+// docs/policy-v1.md), and never another service. A rule or grant of one receiver
+// means nothing to another.
 //
 // REST, the same on each receiver, under <api root>/policy/setup-grants
 // ("/v1/policy/setup-grants" on Flow and Hive, "/api/v1/policy/setup-grants" on
@@ -38,8 +39,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/common/v1;common
 // ServiceManifest.capabilities. An older one answers 404 or 405.
 //
 // 409 and 503 have a ProvisioningError as body. 400 (an empty field, a wildcard,
-// an operation the receiver doesn't list below), 403 (not the policy
-// administrator) and 404 have the error body the receiver uses elsewhere.
+// an operation the receiver doesn't list below), 403 (not an administrator)
+// and 404 have the error body the receiver uses elsewhere.
 //
 // Operations
 //

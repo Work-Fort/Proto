@@ -68,10 +68,10 @@ export type Settings = Message<"workfort.pylon.v1.Settings"> & {
    * Where people and clients reach Pylon: an absolute https URL without path,
    * query, fragment or credentials (for example "https://fort.example"). A
    * port is allowed. Pylon can't find it out by itself, because a proxy may
-   * stand in front. Only a super admin decides where routes on its host lead,
+   * stand in front. Only an operator decides where routes on its host lead,
    * on any port, and app_domain can't be on the same site. Empty means
-   * unknown, not safe: until it's set, app_domain can't be set, and only super
-   * admins can add or enable routes. An install with built-in local sign-in
+   * unknown, not safe: until it's set, app_domain can't be set, and only
+   * operators can add or enable routes. An install with built-in local sign-in
    * doesn't need it.
    *
    * @generated from field: string public_url = 6;
@@ -126,18 +126,17 @@ export type PatchSettingsRequest = Message<"workfort.pylon.v1.PatchSettingsReque
   routePrivateAddresses?: RoutePrivateAddresses | undefined;
 
   /**
-   * See Settings.app_domain. "" turns app launch off. Super admins only, unless
-   * it repeats the stored value. Can't be set while public_url is empty.
+   * See Settings.app_domain. "" turns app launch off. Can't be set while
+   * public_url is empty.
    *
    * @generated from field: optional string app_domain = 5;
    */
   appDomain?: string | undefined;
 
   /**
-   * See Settings.public_url. Super admins only, unless it repeats the stored
-   * value. "" removes it, which Pylon refuses while app_domain is set, and while
-   * a ceremony origin is registered that needs it (ceremony_origin.proto,
-   * "Isolation").
+   * See Settings.public_url. "" removes it, which Pylon refuses while app_domain
+   * is set, and while a ceremony origin is registered that needs it
+   * (ceremony_origin.proto, "Isolation").
    *
    * @generated from field: optional string public_url = 6;
    */

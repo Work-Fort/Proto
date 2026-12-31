@@ -11,9 +11,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
 //   GET /v1/settings/keepers  -> KeeperSettings
 //   PUT /v1/settings/keepers  PutKeeperSettingsRequest -> KeeperSettings
 //
-// Access. Both need policy:admin, else 403. The two values are also in
-// SignInSettings (GET /v1/catalog/sign-in-settings), whose permission stays as
-// it is.
+// Access. Both need policy:manage or policy:admin, on every team, else 403.
+// The two values are also in SignInSettings (GET /v1/catalog/sign-in-settings),
+// whose permission stays as it is.
 //
 // Changes. A field that is left out, or null, keeps its value. An empty string
 // clears it. Any other value must be the canonical name of a principal: 1 to
