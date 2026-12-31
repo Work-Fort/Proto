@@ -62,7 +62,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplink
 // ------------
 // Every text here (subject, names, body_text, file names, the text in
 // body_blocks) is plain Unicode, not escaped and not markup. Whoever shows it
-// escapes it. No field has HTML, sanitized or not; there is no way to get it.
+// escapes it. No field of a delivery or of quarantined mail has HTML, sanitized or
+// not; there is no way to get it. Only body_html of a draft is markup ("Rich text").
 //
 // One message, many mailboxes
 // ---------------------------
@@ -358,12 +359,22 @@ message UpdateDeliveryRequest {
 // "Requests"). The lists stay as they were written, also when an address is there
 // twice. A submission counts each address once (Submission).
 //
+// Rich text
+// ---------
+// body_html is an optional rich HTML body beside body_text. Absent or empty: the draft
+// is plain text only. With it, Uplink sanitizes the HTML when it sends, and makes a
+// multipart message with a text/html and a text/plain part.
+//
+// It is what the author wrote, also when that is an agent, so it is untrusted: a
+// client that shows it, for example to a reviewer, sanitizes it itself and never puts
+// it into its own page as it is. Like body_text it is content, never a permission.
+//
 // Snapshot
 // --------
 // Uplink works out snapshot_hash with each answer. It covers everything that
 // people approve and that is sent: the resolved sender (address and name),
-// Reply-To, To, Cc, Bcc, subject, body_text, in_reply_to_delivery_id, and the
-// attachments in their order with file name, media type, SHA-256 and the pinned
+// Reply-To, To, Cc, Bcc, subject, body_text, body_html, in_reply_to_delivery_id, and
+// the attachments in their order with file name, media type, SHA-256 and the pinned
 // version of the stored object. Any change of these changes it, also one that
 // comes from the sender identity. Equal content has the same hash. It is opaque
 // to clients: they send it back and never compute it.
@@ -435,6 +446,8 @@ message Draft {
   string snapshot_hash = 16;
   google.protobuf.Timestamp created_at = 17;
   google.protobuf.Timestamp updated_at = 18;
+  // Optional rich HTML body ("Rich text"). Absent or empty: plain text only.
+  optional string body_html = 19;
 }
 
 message ListDraftsRequest {
@@ -461,6 +474,8 @@ message CreateDraftRequest {
   string subject = 6;
   string body_text = 7;
   string in_reply_to_delivery_id = 8;
+  // Optional rich HTML body ("Rich text"). Absent or empty: plain text only.
+  optional string body_html = 9;
 }
 
 // UpdateDraftRequest replaces the whole draft (PUT): a field that is left out
@@ -478,6 +493,9 @@ message UpdateDraftRequest {
   string subject = 7;
   string body_text = 8;
   string in_reply_to_delivery_id = 9;
+  // Optional rich HTML body ("Rich text"). Absent or empty: plain text only, also when
+  // the draft had one before.
+  optional string body_html = 10;
 }
 
 // DeleteDraftRequest is the query of DELETE .../drafts/{draft_id}.
@@ -576,10 +594,10 @@ message SubmitDraftRequest {
 // AgentSendAuthorization, without a review. No person approves the message, and the
 // submission says so (Submission.agent_authorization).
 //
-// Only a caller of kind "agent" can, who may change the draft now: it is ACTIVE and
-// assigned to the mailbox, has its direct grants, and created the draft. Users get
-// permission_denied. The revision and the hash bind the call to the draft exactly as
-// the agent read it, also when a user edited it.
+// Only a caller of kind "agent" can, who may change the draft now: it is ACTIVE, has
+// its direct grants, is the assigned one in an AGENT mailbox, and created the draft.
+// Users get permission_denied. The revision and the hash bind the call to the draft
+// exactly as the agent read it, also when a user edited it.
 //
 // The first check that fails decides the answer:
 //   1. The caller's rights now, also for a repeat: not_found or permission_denied.

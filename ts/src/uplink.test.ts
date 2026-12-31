@@ -178,6 +178,13 @@ function read<T extends DescMessage>(schema: T, body: JsonValue): MessageShape<T
   return msg;
 }
 
+/**
+ * Whether a direct grant can let the agent into the mailbox: its own AGENT one, or a HUMAN one, where
+ * the grant is what the owner chose.
+ */
+const openTo = (m: proto.Mailbox, agentId: string) =>
+  m.mailboxClass === MailboxClass.HUMAN || (m.mailboxClass === MailboxClass.AGENT && m.assignedAgentId === agentId);
+
 const wireOf = <T extends DescMessage>(schema: T, msg: MessageShape<T>) => proto.toWireJson(schema, msg);
 
 describe("uplink bodies", () => {
@@ -202,6 +209,20 @@ describe("uplink bodies", () => {
     for (const [id, target] of [["quarantine-reprocess", ""], ["quarantine-release", "mbx_team"]] as const) {
       const r = read(proto.ReprocessQuarantinedRequestSchema, body(id));
       expect([r.targetMailboxId, r.expectedRevision]).toEqual([target, item.revision]);
+    }
+  });
+
+  it.each([
+    ["", undefined],
+    ["-html", "<p>Hello <b>Kim</b></p>"],
+  ])("draft body_html: draft*%s", (suffix, html) => {
+    const body = (id: string) => vectors.messages.find((m) => m.id === id + suffix)!.body;
+    for (const d of [
+      read(proto.CreateDraftRequestSchema, body("draft-create")),
+      read(proto.UpdateDraftRequestSchema, body("draft-update")),
+      read(proto.DraftSchema, body("draft")),
+    ]) {
+      expect([d.bodyText, d.bodyHtml]).toEqual(["Hello", html]);
     }
   });
 
@@ -390,9 +411,8 @@ describe("uplink authorization", () => {
       if (c.revoked?.includes(permission)) return false;
       if (c.caller.kind === "agent") {
         return (
-          mailbox.mailboxClass === MailboxClass.AGENT &&
-          mailbox.assignedAgentId === c.caller.principal &&
-          [READ, DRAFT].includes(permission) &&
+          openTo(mailbox, c.caller.principal) &&
+          [READ, SENSITIVE, DRAFT].includes(permission) &&
           direct(permission) &&
           entry?.agentAccessState === AgentAccessState.ACTIVE
         );
@@ -513,7 +533,7 @@ describe("uplink authorization", () => {
       const mailbox = mailboxes.get(r.mailboxId);
       if (!mailbox) return { error: "not_found" };
       const granted = grants(l, mailbox);
-      const authorizes = granted(AUTHORIZE) && mailbox.mailboxClass === MailboxClass.AGENT;
+      const authorizes = granted(AUTHORIZE) && [MailboxClass.HUMAN, MailboxClass.AGENT].includes(mailbox.mailboxClass);
       if (!mayRead(granted, mailbox) || !(granted(DRAFT) || granted(SEND) || authorizes)) return { error: "not_found" };
     }
     const bound = JSON.stringify([l.caller.kind, l.caller.principal, r.mailboxId, r.pageSize, admin]);
@@ -781,11 +801,11 @@ class Drafts {
 
   /** The hash of what is sent; `next` is the one that the vector has for new content. */
   private hash(d: proto.Draft, next: string) {
-    const { from, replyTo, to, cc, bcc, subject, bodyText, inReplyToDeliveryId } = d;
+    const { from, replyTo, to, cc, bcc, subject, bodyText, bodyHtml, inReplyToDeliveryId } = d;
     const attachments = d.attachments.map((a) => ({ ...a, id: "" }));
     const content = proto.toWireJsonString(
       proto.DraftSchema,
-      create(proto.DraftSchema, { from, replyTo, to, cc, bcc, subject, bodyText, inReplyToDeliveryId, attachments }),
+      create(proto.DraftSchema, { from, replyTo, to, cc, bcc, subject, bodyText, bodyHtml, inReplyToDeliveryId, attachments }),
     );
     const known = this.hashes.get(content);
     if (known !== undefined) return known;
@@ -859,12 +879,13 @@ class Drafts {
         const r = read(proto.UpdateDraftRequestSchema, step.request);
         const code = staleness(r.expectedRevision, d.revision);
         if (code) return code;
-        const { senderIdentityId, to, cc, bcc, subject, bodyText, inReplyToDeliveryId } = r;
+        const { senderIdentityId, to, cc, bcc, subject, bodyText, bodyHtml, inReplyToDeliveryId } = r;
         const addresses = [...r.replyTo, ...to, ...cc, ...bcc];
         for (const a of addresses) a.address = canonical(a.address);
         if (!addresses.every((a) => ADDRESS.test(a.address))) return "invalid_request";
         this.ownReplyTo = r.replyTo;
-        this.change(Object.assign(d, { senderIdentityId, to, cc, bcc, subject, bodyText, inReplyToDeliveryId }), step);
+        const content = { senderIdentityId, to, cc, bcc, subject, bodyText, bodyHtml, inReplyToDeliveryId };
+        this.change(Object.assign(d, content), step);
         return;
       }
       case "delete": {
@@ -982,12 +1003,24 @@ class Drafts {
     this.used.set(id, { hourly: hourly + BigInt(n), daily: daily + BigInt(n) });
   }
 
-  /** Whether the caller sees drafts. An agent also needs to be ACTIVE and assigned to the AGENT mailbox. */
+  /** Whether the caller sees drafts. An agent also needs to be ACTIVE, in a mailbox that a grant can open to it. */
   private opens(c: Caller) {
     const actor = read(proto.ActorRefSchema, c.actor);
     const m = this.mailbox;
-    const assigned = !m || (m.mailboxClass === MailboxClass.AGENT && m.assignedAgentId === actor.id);
-    return seesDrafts(c) && (actor.kind !== "agent" || (c.active !== false && assigned));
+    return seesDrafts(c) && (actor.kind !== "agent" || (c.active !== false && (!m || openTo(m, actor.id))));
+  }
+
+  /**
+   * Whether the agent can get an authorization for the mailbox: it is the assigned one, or may read
+   * the HUMAN mailbox by its own grant.
+   */
+  private letsIn(m: proto.Mailbox, agentId: string) {
+    if (agentId === "" || !openTo(m, agentId)) return false;
+    if (m.mailboxClass === MailboxClass.AGENT) return true;
+    return Object.values(this.callers).some((c) => {
+      const actor = read(proto.ActorRefSchema, c.actor);
+      return actor.kind === "agent" && actor.id === agentId && c.read === true;
+    });
   }
 
   /** Whether the caller is an agent that may change this draft now. */
@@ -1008,8 +1041,7 @@ class Drafts {
       const r = canonicalChoice(read(proto.CreateAgentSendAuthorizationRequestSchema, step.request));
       const { agentId, senderIdentityId, replyToAddress, recipients, limits } = r;
       const m = this.mailbox!;
-      const assigned = m.mailboxClass === MailboxClass.AGENT && agentId !== "" && agentId === m.assignedAgentId;
-      if (!assigned || !(senderIdentityId in this.identities) || !choiceValid(r)) return "invalid_request";
+      if (!this.letsIn(m, agentId) || !(senderIdentityId in this.identities) || !choiceValid(r)) return "invalid_request";
       const active = [...this.authorizations.values()].filter((o) => o.state === AgentSendAuthorizationState.ACTIVE);
       if (active.some((o) => o.senderIdentityId === senderIdentityId)) return "state_conflict";
       a = create(schema, {

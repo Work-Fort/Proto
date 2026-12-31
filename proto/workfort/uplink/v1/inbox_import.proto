@@ -73,10 +73,11 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplink
 // "Permissions" in admin.proto: every user and agent, also one who can only through a
 // group or a team, and beside them each group, each team and "*" that gives the right.
 //   - A sensitive mailbox (Mailbox.sensitive, which is not a MailboxClass) has only
-//     the people with a direct uplink:mailbox:read_sensitive. Those who only have
-//     uplink:mailbox:read, agents, groups, teams and "*" can't read it and aren't in
+//     the people and agents with a direct uplink:mailbox:read_sensitive. Those who
+//     only have uplink:mailbox:read, groups, teams and "*" can't read it and aren't in
 //     the set.
-//   - A HUMAN mailbox has no agents, and an AGENT mailbox at most its own.
+//   - A HUMAN mailbox has only the agents that its owner let in by a direct grant, and
+//     an AGENT mailbox at most its own.
 //   - A person whom a rule names is in it, also when the directory doesn't know them.
 // The canonical set has each principal once, in the order of the bytes of `principal`.
 // Uplink never shows a part of it as the whole: when it can't read all of the

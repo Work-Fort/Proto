@@ -174,14 +174,16 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplink
 //                                          (inbox_import.proto)
 //   uplink:mailbox:manage            P     scope mailbox; configuration only
 //   uplink:mailbox:read              ordinary, scope mailbox
-//   uplink:mailbox:read_sensitive    P, E  scope mailbox; people only
+//   uplink:mailbox:read_sensitive    P, E  scope mailbox; people, and an agent that
+//                                          the owner of the mailbox lets in by a
+//                                          direct grant
 //   uplink:mailbox:draft             ordinary, scope mailbox
 //   uplink:mailbox:send              P, E  scope mailbox; people only. Agents never
 //                                          send by a permission; see
 //                                          AgentSendAuthorization
 //   uplink:mailbox:approve_send      P, E  scope mailbox; people only
 //   uplink:mailbox:authorize_send    P, E  scope mailbox; people only: decide what
-//                                          the mailbox's agent may send without
+//                                          an agent of the mailbox may send without
 //                                          review
 //   uplink:quarantine:manage         P, E  people only
 //   uplink:storage:read_totals       P
@@ -201,14 +203,18 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplink
 //     the exact permission and exactly one mailbox ID. A group, a team, "*", a
 //     bundle, a wildcard permission, and a missing or wildcard scope are not
 //     direct. Every E permission with scope mailbox needs a direct grant.
-//   - HUMAN mailbox: agents are always denied, also as members of a team or a role
-//     that has a grant.
+//   - HUMAN mailbox: an agent has nothing by default. Its owner can let one in: the
+//     agent needs a direct grant for each permission itself (uplink:mailbox:read, or
+//     uplink:mailbox:read_sensitive for a sensitive one, and uplink:mailbox:draft to
+//     write drafts), and Hive says AGENT_ACCESS_STATE_ACTIVE in a fresh directory.
+//     Without the grant, or when it is revoked, the mailbox is not_found for it.
 //   - AGENT mailbox: an agent needs all of: it is the assigned_agent_id, it has a
 //     direct grant for the permission itself (uplink:mailbox:read, and
 //     uplink:mailbox:draft to write drafts), and Hive says
-//     AGENT_ACCESS_STATE_ACTIVE in a fresh directory. Bundles, teams, roles and
-//     wildcards never count for an agent. People read it by their own grants, for
+//     AGENT_ACCESS_STATE_ACTIVE in a fresh directory. People read it by their own grants, for
 //     oversight and approval, also when the agent was disabled or deleted.
+//   - In no mailbox do bundles, groups, teams, roles, "*" or wildcards count for an
+//     agent, and one whose class Uplink doesn't know is closed for all agents.
 //   - An agent only drafts, and people approve and send, unless a person made an
 //     AgentSendAuthorization for it. That is a record of Uplink and not a grant: no
 //     permission, bundle, team, role, wildcard or message stands for one, and
@@ -541,12 +547,12 @@ message SenderIdentity {
 // AgentSendAuthorization in one mailbox:
 //   - mailbox_id is required; without it the answer is permission_denied.
 //   - The caller needs the right to read that mailbox (read_sensitive for a
-//     sensitive one), and uplink:mailbox:draft or uplink:mailbox:send for it. In an
-//     AGENT mailbox, a direct uplink:mailbox:authorize_send in a call of kind "user"
-//     is enough instead of these two; in a HUMAN one, or one of a class that Uplink
-//     doesn't know, it doesn't count. An agent needs what it needs to draft there:
-//     the assignment, direct grants and a fresh ACTIVE. Otherwise the answer is
-//     not_found, the same as for a mailbox that doesn't exist.
+//     sensitive one), and uplink:mailbox:draft or uplink:mailbox:send for it. In a
+//     HUMAN or AGENT mailbox, a direct uplink:mailbox:authorize_send in a call of kind
+//     "user" is enough instead of these two; in one of a class that Uplink doesn't
+//     know, it doesn't count. An agent needs what it needs to draft there: direct
+//     grants, a fresh ACTIVE and, in an AGENT mailbox, the assignment. Otherwise the
+//     answer is not_found, the same as for a mailbox that doesn't exist.
 //     uplink:mailbox:approve_send doesn't count: a reviewer sees the resolved sender
 //     in the draft.
 //   - It gives no other right: who may look up senders by authorize_send still can't
@@ -644,7 +650,7 @@ enum MailboxClass {
   // Refused in a request. Readers treat it, and a value that they don't know, as
   // a mailbox that no agent may open.
   MAILBOX_CLASS_UNSPECIFIED = 0;
-  // People only.
+  // People with a grant, and agents that its owner lets in by a direct grant.
   MAILBOX_CLASS_HUMAN = 1;
   // One assigned agent, and people with a grant.
   MAILBOX_CLASS_AGENT = 2;
@@ -760,17 +766,17 @@ message UpdateMailboxRequest {
 // of a connection where people have set them, suppressions, a verified and enabled
 // sender, and the provider's own limits.
 //
-// An authorization is for one agent, one AGENT mailbox, one sender identity of that
-// mailbox and one Reply-To. It works only while the agent is the assigned_agent_id,
-// has its direct grants to read and draft there, and is ACTIVE in a fresh directory.
-// It reaches no other mailbox, and never a HUMAN one, sensitive or not.
+// An authorization is for one agent, one mailbox, one sender identity of that mailbox
+// and one Reply-To. The mailbox is the AGENT one that the agent is assigned to, or a
+// HUMAN one, sensitive or not, whose owner gave the agent a direct grant. It works only
+// while the agent has its direct grants to read and draft there, and is ACTIVE in a
+// fresh directory. It gives no access itself, and reaches no other mailbox.
 //
 // It stays until someone changes or revokes it, also when the person in authorized_by
 // loses their rights or is gone; authorized_by still names them. Whoever may manage
 // send authorizations of the mailbox now can change or revoke it.
 //
-// See: the assigned agent, while it may draft in the mailbox, sees its own ACTIVE
-// ones. A person needs what managing them needs. Others who may read the mailbox
+// See: an agent, while it may draft in the mailbox, sees its own ACTIVE ones. A person needs what managing them needs. Others who may read the mailbox
 // get permission_denied, everyone else not_found.
 
 // AgentSendRecipientMode says who an agent may send to.
@@ -849,7 +855,7 @@ message AgentSendAuthorization {
   string id = 1;
   // This, agent_id and sender_identity_id never change.
   string mailbox_id = 2;
-  // Agent ID (Hive). The assigned_agent_id of the mailbox.
+  // Agent ID (Hive). In an AGENT mailbox its assigned_agent_id.
   string agent_id = 3;
   // An identity of the mailbox. A sender has at most one ACTIVE authorization.
   string sender_identity_id = 4;
@@ -886,9 +892,10 @@ message ListAgentSendAuthorizationsResponse {
   string next_page_token = 2;
 }
 
-// CreateAgentSendAuthorizationRequest lets the agent of a mailbox send. A mailbox
-// that isn't AGENT, another agent than its assigned one, and an identity of another
-// mailbox are refused with invalid_request. An agent that isn't ACTIVE in a fresh
+// CreateAgentSendAuthorizationRequest lets an agent send from a mailbox. Refused with
+// invalid_request are: in an AGENT mailbox, another agent than its assigned one; in a
+// HUMAN one, an agent that may not read it by its own direct grant; a mailbox of a
+// class that Uplink doesn't know; and an identity of another mailbox. An agent that isn't ACTIVE in a fresh
 // directory, a sender that isn't verified and enabled, and one that has an ACTIVE
 // authorization already are refused with state_conflict.
 message CreateAgentSendAuthorizationRequest {

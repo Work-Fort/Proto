@@ -244,7 +244,7 @@ function previewValid(p: proto.PreviewInboxImportResponse, readers: proto.InboxI
     p.includesAgents === some(Kind.AGENT) &&
     p.includesGroups === some(Kind.GROUP, Kind.TEAM) &&
     p.includesEveryone === some(Kind.EVERYONE) &&
-    (!some(Kind.AGENT) || p.mailboxClass === MailboxClass.AGENT) &&
+    (p.mailboxClass === MailboxClass.HUMAN || readers.filter((r) => r.kind === Kind.AGENT).length <= 1) &&
     p.includesForwardsAliasesBcc === true &&
     p.verifiesDomainOrSending === false &&
     HASH.test(p.consentDigest) &&

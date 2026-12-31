@@ -236,14 +236,15 @@ func inboxKind(principal string) uplinkv1.InboxImportReaderKind {
 
 // inboxPreviewValid checks a preview with the readers of all its pages.
 func inboxPreviewValid(p *uplinkv1.PreviewInboxImportResponse, readers []*uplinkv1.InboxImportReader) bool {
-	var agents, groups, everyone bool
+	var agents int
+	var groups, everyone bool
 	for i, r := range readers {
 		if r.Kind == 0 || r.Kind != inboxKind(r.Principal) || i > 0 && readers[i-1].Principal >= r.Principal {
 			return false
 		}
 		switch r.Kind {
 		case uplinkv1.InboxImportReaderKind_INBOX_IMPORT_READER_KIND_AGENT:
-			agents = true
+			agents++
 		case uplinkv1.InboxImportReaderKind_INBOX_IMPORT_READER_KIND_GROUP, uplinkv1.InboxImportReaderKind_INBOX_IMPORT_READER_KIND_TEAM:
 			groups = true
 		case uplinkv1.InboxImportReaderKind_INBOX_IMPORT_READER_KIND_EVERYONE:
@@ -255,8 +256,8 @@ func inboxPreviewValid(p *uplinkv1.PreviewInboxImportResponse, readers []*uplink
 	return p.ConnectionId != "" && p.ConnectionRevision > 0 && inboxSourceValid(p.Source) &&
 		p.MailboxId != "" && p.MailboxRevision > 0 && uplinkEnumsValid(p.ProtoReflect()) &&
 		p.EffectiveReadersTotal != nil && int(*p.EffectiveReadersTotal) == len(readers) &&
-		is(p.IncludesAgents, agents) && is(p.IncludesGroups, groups) && is(p.IncludesEveryone, everyone) &&
-		(!agents || p.MailboxClass == uplinkv1.MailboxClass_MAILBOX_CLASS_AGENT) &&
+		is(p.IncludesAgents, agents > 0) && is(p.IncludesGroups, groups) && is(p.IncludesEveryone, everyone) &&
+		(agents <= 1 || p.MailboxClass == uplinkv1.MailboxClass_MAILBOX_CLASS_HUMAN) &&
 		is(p.IncludesForwardsAliasesBcc, true) && is(p.VerifiesDomainOrSending, false) &&
 		inboxHash.MatchString(p.ConsentDigest) &&
 		(b == nil || inboxBindingValid(b) && b.State == uplinkv1.InboxImportState_INBOX_IMPORT_STATE_ACTIVE && b.ConnectionId == p.ConnectionId)
@@ -743,6 +744,9 @@ func (s *inboxServer) preview(caller, mailbox string, mode uplinkv1.InboxImportM
 		p.EffectiveReaders = append(p.EffectiveReaders, &uplinkv1.InboxImportReader{Principal: name, Kind: kind})
 		if kind == uplinkv1.InboxImportReaderKind_INBOX_IMPORT_READER_KIND_GROUP || kind == uplinkv1.InboxImportReaderKind_INBOX_IMPORT_READER_KIND_TEAM {
 			p.IncludesGroups = proto.Bool(true)
+		}
+		if kind == uplinkv1.InboxImportReaderKind_INBOX_IMPORT_READER_KIND_AGENT {
+			p.IncludesAgents = proto.Bool(true)
 		}
 	}
 	if s.active() {

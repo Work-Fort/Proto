@@ -774,9 +774,10 @@
   "effective_readers": [
     {
       "id": "human",
-      "title": "People by a direct grant, a wildcard and a team, and the team itself. A grant to an agent does nothing",
+      "title": "People by a direct grant, a wildcard and a team, the team itself, and the agent that has a direct grant",
       "mailbox_id": "mbx_team",
       "readers": [
+        "agent:agt_dev",
         "team:mixed",
         "user:sub_ann",
         "user:sub_ben",
@@ -788,7 +789,7 @@
     },
     {
       "id": "everyone",
-      "title": "Also a group, everyone, and a person whom the directory does not know. Still no agent",
+      "title": "Also a group, everyone, and a person whom the directory does not know. Of the agents still only the one with a direct grant",
       "mailbox_id": "mbx_team",
       "rules": [
         {
@@ -823,6 +824,7 @@
       ],
       "readers": [
         "*",
+        "agent:agt_dev",
         "group:books",
         "team:mixed",
         "user:same_id",
@@ -871,9 +873,10 @@
     },
     {
       "id": "sensitive",
-      "title": "Only the direct read_sensitive counts: not the one of an agent, a group, everyone or a wildcard, and no ordinary read",
+      "title": "Only the direct read_sensitive counts, of a person or an agent: not the one of a group, everyone or a wildcard, and no ordinary read",
       "mailbox_id": "mbx_books",
       "readers": [
+        "agent:agt_dev",
         "user:sub_ann"
       ]
     },
@@ -889,7 +892,8 @@
             "group:books",
             "team:mixed",
             "user:sub_gil",
-            "agent:agt_dev"
+            "agent:agt_dev",
+            "agent:agt_kit"
           ],
           "grants": [
             {
@@ -902,6 +906,7 @@
         }
       ],
       "readers": [
+        "agent:agt_dev",
         "user:sub_ann"
       ]
     },
@@ -2125,8 +2130,8 @@
     },
     {
       "id": "agent-human",
-      "title": "No agent reads a HUMAN mailbox",
-      "valid": false,
+      "title": "An agent that the owner lets into a HUMAN mailbox",
+      "valid": true,
       "body": {
         "connection_id": "con_in",
         "connection_revision": "3",
@@ -2159,6 +2164,45 @@
         "includes_forwards_aliases_bcc": true,
         "verifies_domain_or_sending": false,
         "consent_digest": "c0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0dec0de"
+      }
+    },
+    {
+      "id": "agent-two",
+      "title": "Two agents read an AGENT mailbox",
+      "valid": false,
+      "body": {
+        "connection_id": "con_pop",
+        "connection_revision": "1",
+        "source": {
+          "protocol": "INBOX_IMPORT_PROTOCOL_POP3",
+          "host": "pop.example.net",
+          "port": 995,
+          "username": "dev@example.net",
+          "account_fingerprint": "9ab09ab09ab09ab09ab09ab09ab09ab09ab09ab09ab09ab09ab09ab09ab09ab0"
+        },
+        "mailbox_id": "mbx_dev",
+        "mailbox_name": "Dev",
+        "mailbox_class": "MAILBOX_CLASS_AGENT",
+        "mailbox_revision": "2",
+        "import_mode": "INBOX_IMPORT_MODE_INCLUDE_EXISTING",
+        "effective_readers": [
+          {
+            "principal": "agent:agt_dev",
+            "kind": "INBOX_IMPORT_READER_KIND_AGENT"
+          },
+          {
+            "principal": "agent:agt_kit",
+            "kind": "INBOX_IMPORT_READER_KIND_AGENT"
+          }
+        ],
+        "effective_readers_total": 2,
+        "includes_agents": true,
+        "includes_groups": false,
+        "includes_everyone": false,
+        "policy_revision": "1",
+        "includes_forwards_aliases_bcc": true,
+        "verifies_domain_or_sending": false,
+        "consent_digest": "beefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeefbeef"
       }
     },
     {
@@ -5742,6 +5786,17 @@
         "title": "Preview, set and revoke are for people who manage the connection and the mailbox. GET hides the name from those who cannot see the mailbox",
         "steps": [
           {
+            "op": "change",
+            "readers": {
+              "mbx_team": [
+                "agent:agt_dev",
+                "team:support",
+                "user:sub_ann",
+                "user:sub_bob"
+              ]
+            }
+          },
+          {
             "op": "preview",
             "caller": "ann",
             "mailbox_id": "mbx_team",
@@ -5749,8 +5804,8 @@
             "page_size": 2,
             "as": "p1",
             "readers": [
-              "team:support",
-              "user:sub_ann"
+              "agent:agt_dev",
+              "team:support"
             ],
             "next_page": true
           },

@@ -323,7 +323,7 @@ const (
 	// Refused in a request. Readers treat it, and a value that they don't know, as
 	// a mailbox that no agent may open.
 	MailboxClass_MAILBOX_CLASS_UNSPECIFIED MailboxClass = 0
-	// People only.
+	// People with a grant, and agents that its owner lets in by a direct grant.
 	MailboxClass_MAILBOX_CLASS_HUMAN MailboxClass = 1
 	// One assigned agent, and people with a grant.
 	MailboxClass_MAILBOX_CLASS_AGENT MailboxClass = 2
@@ -2230,12 +2230,12 @@ func (x *SenderIdentity) GetRevision() int64 {
 // AgentSendAuthorization in one mailbox:
 //   - mailbox_id is required; without it the answer is permission_denied.
 //   - The caller needs the right to read that mailbox (read_sensitive for a
-//     sensitive one), and uplink:mailbox:draft or uplink:mailbox:send for it. In an
-//     AGENT mailbox, a direct uplink:mailbox:authorize_send in a call of kind "user"
-//     is enough instead of these two; in a HUMAN one, or one of a class that Uplink
-//     doesn't know, it doesn't count. An agent needs what it needs to draft there:
-//     the assignment, direct grants and a fresh ACTIVE. Otherwise the answer is
-//     not_found, the same as for a mailbox that doesn't exist.
+//     sensitive one), and uplink:mailbox:draft or uplink:mailbox:send for it. In a
+//     HUMAN or AGENT mailbox, a direct uplink:mailbox:authorize_send in a call of kind
+//     "user" is enough instead of these two; in one of a class that Uplink doesn't
+//     know, it doesn't count. An agent needs what it needs to draft there: direct
+//     grants, a fresh ACTIVE and, in an AGENT mailbox, the assignment. Otherwise the
+//     answer is not_found, the same as for a mailbox that doesn't exist.
 //     uplink:mailbox:approve_send doesn't count: a reviewer sees the resolved sender
 //     in the draft.
 //   - It gives no other right: who may look up senders by authorize_send still can't
@@ -3509,7 +3509,7 @@ type AgentSendAuthorization struct {
 	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	// This, agent_id and sender_identity_id never change.
 	MailboxId string `protobuf:"bytes,2,opt,name=mailbox_id,json=mailboxId,proto3" json:"mailbox_id,omitempty"`
-	// Agent ID (Hive). The assigned_agent_id of the mailbox.
+	// Agent ID (Hive). In an AGENT mailbox its assigned_agent_id.
 	AgentId string `protobuf:"bytes,3,opt,name=agent_id,json=agentId,proto3" json:"agent_id,omitempty"`
 	// An identity of the mailbox. A sender has at most one ACTIVE authorization.
 	SenderIdentityId string `protobuf:"bytes,4,opt,name=sender_identity_id,json=senderIdentityId,proto3" json:"sender_identity_id,omitempty"`
@@ -3777,9 +3777,10 @@ func (x *ListAgentSendAuthorizationsResponse) GetNextPageToken() string {
 	return ""
 }
 
-// CreateAgentSendAuthorizationRequest lets the agent of a mailbox send. A mailbox
-// that isn't AGENT, another agent than its assigned one, and an identity of another
-// mailbox are refused with invalid_request. An agent that isn't ACTIVE in a fresh
+// CreateAgentSendAuthorizationRequest lets an agent send from a mailbox. Refused with
+// invalid_request are: in an AGENT mailbox, another agent than its assigned one; in a
+// HUMAN one, an agent that may not read it by its own direct grant; a mailbox of a
+// class that Uplink doesn't know; and an identity of another mailbox. An agent that isn't ACTIVE in a fresh
 // directory, a sender that isn't verified and enabled, and one that has an ACTIVE
 // authorization already are refused with state_conflict.
 type CreateAgentSendAuthorizationRequest struct {
