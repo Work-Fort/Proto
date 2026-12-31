@@ -81,8 +81,12 @@ type ProvisioningResponse struct {
 	// environment (HIVE_HANDOFF_CONTEXT_REF). Never put it in a URL, a
 	// command-line argument, a log or a note. Missing from an older Hive.
 	HandoffContextRef string `protobuf:"bytes,22,opt,name=handoff_context_ref,json=handoffContextRef,proto3" json:"handoff_context_ref,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// The agent's resolved pause state at boot, from the Fort, its team and itself. The
+	// runner starts no turn while it is paused, and goes on from its revision with GET
+	// /v1/agents/me/pause/watch. Missing from an older Hive. See agent_pause.proto.
+	AgentPause    *AgentPauseState `protobuf:"bytes,23,opt,name=agent_pause,json=agentPause,proto3" json:"agent_pause,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ProvisioningResponse) Reset() {
@@ -267,6 +271,13 @@ func (x *ProvisioningResponse) GetHandoffContextRef() string {
 		return x.HandoffContextRef
 	}
 	return ""
+}
+
+func (x *ProvisioningResponse) GetAgentPause() *AgentPauseState {
+	if x != nil {
+		return x.AgentPause
+	}
+	return nil
 }
 
 // ProvisionedAgent is the agent the response is for.
@@ -916,7 +927,8 @@ var File_workfort_hive_v1_provisioning_proto protoreflect.FileDescriptor
 
 const file_workfort_hive_v1_provisioning_proto_rawDesc = "" +
 	"\n" +
-	"#workfort/hive/v1/provisioning.proto\x12\x10workfort.hive.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a workfort/hive/v1/agent_api.proto\x1a\x1bworkfort/hive/v1/refs.proto\x1a#workfort/hive/v1/tool_account.proto\"\xe2\t\n" +
+	"#workfort/hive/v1/provisioning.proto\x12\x10workfort.hive.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a workfort/hive/v1/agent_api.proto\x1a\"workfort/hive/v1/agent_pause.proto\x1a\x1bworkfort/hive/v1/refs.proto\x1a#workfort/hive/v1/tool_account.proto\"\xa6\n" +
+	"\n" +
 	"\x14ProvisioningResponse\x128\n" +
 	"\x05agent\x18\x01 \x01(\v2\".workfort.hive.v1.ProvisionedAgentR\x05agent\x12P\n" +
 	"\x12current_assignment\x18\x02 \x01(\v2!.workfort.hive.v1.AgentAssignmentR\x11currentAssignment\x12J\n" +
@@ -942,7 +954,9 @@ const file_workfort_hive_v1_provisioning_proto_rawDesc = "" +
 	"\rtool_bindings\x18\x13 \x03(\v2\x1d.workfort.hive.v1.ToolBindingR\ftoolBindings\x12\x1f\n" +
 	"\bwakeable\x18\x14 \x01(\bH\x00R\bwakeable\x88\x01\x01\x12!\n" +
 	"\fwake_blocker\x18\x15 \x01(\tR\vwakeBlocker\x12.\n" +
-	"\x13handoff_context_ref\x18\x16 \x01(\tR\x11handoffContextRefB\v\n" +
+	"\x13handoff_context_ref\x18\x16 \x01(\tR\x11handoffContextRef\x12B\n" +
+	"\vagent_pause\x18\x17 \x01(\v2!.workfort.hive.v1.AgentPauseStateR\n" +
+	"agentPauseB\v\n" +
 	"\t_wakeable\"\xce\x01\n" +
 	"\x10ProvisionedAgent\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
@@ -1028,7 +1042,8 @@ var file_workfort_hive_v1_provisioning_proto_goTypes = []any{
 	(*ProfileRef)(nil),                 // 9: workfort.hive.v1.ProfileRef
 	(*AgentHandoff)(nil),               // 10: workfort.hive.v1.AgentHandoff
 	(*ToolBinding)(nil),                // 11: workfort.hive.v1.ToolBinding
-	(*timestamppb.Timestamp)(nil),      // 12: google.protobuf.Timestamp
+	(*AgentPauseState)(nil),            // 12: workfort.hive.v1.AgentPauseState
+	(*timestamppb.Timestamp)(nil),      // 13: google.protobuf.Timestamp
 }
 var file_workfort_hive_v1_provisioning_proto_depIdxs = []int32{
 	1,  // 0: workfort.hive.v1.ProvisioningResponse.agent:type_name -> workfort.hive.v1.ProvisionedAgent
@@ -1043,17 +1058,18 @@ var file_workfort_hive_v1_provisioning_proto_depIdxs = []int32{
 	9,  // 9: workfort.hive.v1.ProvisioningResponse.profile:type_name -> workfort.hive.v1.ProfileRef
 	10, // 10: workfort.hive.v1.ProvisioningResponse.handoff:type_name -> workfort.hive.v1.AgentHandoff
 	11, // 11: workfort.hive.v1.ProvisioningResponse.tool_bindings:type_name -> workfort.hive.v1.ToolBinding
-	12, // 12: workfort.hive.v1.AgentAssignment.lease_expires_at:type_name -> google.protobuf.Timestamp
-	5,  // 13: workfort.hive.v1.ProvisionedRoleGroup.chain:type_name -> workfort.hive.v1.ProvisionedRole
-	6,  // 14: workfort.hive.v1.ProvisionedRole.documents:type_name -> workfort.hive.v1.ProvisionedDocument
-	7,  // 15: workfort.hive.v1.ProvisionedDocument.promoted_from:type_name -> workfort.hive.v1.DocumentSource
-	12, // 16: workfort.hive.v1.ProvisionedDocument.created_at:type_name -> google.protobuf.Timestamp
-	12, // 17: workfort.hive.v1.ProvisionedDocument.updated_at:type_name -> google.protobuf.Timestamp
-	18, // [18:18] is the sub-list for method output_type
-	18, // [18:18] is the sub-list for method input_type
-	18, // [18:18] is the sub-list for extension type_name
-	18, // [18:18] is the sub-list for extension extendee
-	0,  // [0:18] is the sub-list for field type_name
+	12, // 12: workfort.hive.v1.ProvisioningResponse.agent_pause:type_name -> workfort.hive.v1.AgentPauseState
+	13, // 13: workfort.hive.v1.AgentAssignment.lease_expires_at:type_name -> google.protobuf.Timestamp
+	5,  // 14: workfort.hive.v1.ProvisionedRoleGroup.chain:type_name -> workfort.hive.v1.ProvisionedRole
+	6,  // 15: workfort.hive.v1.ProvisionedRole.documents:type_name -> workfort.hive.v1.ProvisionedDocument
+	7,  // 16: workfort.hive.v1.ProvisionedDocument.promoted_from:type_name -> workfort.hive.v1.DocumentSource
+	13, // 17: workfort.hive.v1.ProvisionedDocument.created_at:type_name -> google.protobuf.Timestamp
+	13, // 18: workfort.hive.v1.ProvisionedDocument.updated_at:type_name -> google.protobuf.Timestamp
+	19, // [19:19] is the sub-list for method output_type
+	19, // [19:19] is the sub-list for method input_type
+	19, // [19:19] is the sub-list for extension type_name
+	19, // [19:19] is the sub-list for extension extendee
+	0,  // [0:19] is the sub-list for field type_name
 }
 
 func init() { file_workfort_hive_v1_provisioning_proto_init() }
@@ -1062,6 +1078,7 @@ func file_workfort_hive_v1_provisioning_proto_init() {
 		return
 	}
 	file_workfort_hive_v1_agent_api_proto_init()
+	file_workfort_hive_v1_agent_pause_proto_init()
 	file_workfort_hive_v1_refs_proto_init()
 	file_workfort_hive_v1_tool_account_proto_init()
 	file_workfort_hive_v1_provisioning_proto_msgTypes[0].OneofWrappers = []any{}
