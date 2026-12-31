@@ -565,7 +565,8 @@ export const IngressIntentSchema: GenMessage<IngressIntent> = /*@__PURE__*/
  * CatalogSourceRef says which catalog entry a revision was made from. It is only
  * for display and provenance: it gives no access and changes nothing about how the
  * revision is installed. Its presence alone MUST NEVER make Starport fetch an image
- * or push one to Factory; only a CatalogArtifactImportIntent does that.
+ * or push one to Factory; only a CatalogArtifactImportIntent does that. It isn't an
+ * approval of the catalog either: that is Pylon's CatalogSource.
  *
  * @generated from message workfort.starport.v1.CatalogSourceRef
  */
@@ -606,15 +607,17 @@ export const CatalogSourceRefSchema: GenMessage<CatalogSourceRef> = /*@__PURE__*
 /**
  * CatalogArtifactImportIntent asks Starport to copy one image, for one platform,
  * from a published release in an Armory catalog to a repository in Factory. See
- * "Imports" at the top of this file. It has no field for an address: a download URL
- * or delivery link in it is an unknown field, and an ID that is one is 400 too.
+ * "Imports" at the top of this file. It has no field for an address: a catalog or
+ * artifact URL in it is an unknown field, and an ID that is a URL is 400 too.
  *
  * @generated from message workfort.starport.v1.CatalogArtifactImportIntent
  */
 export type CatalogArtifactImportIntent = Message<"workfort.starport.v1.CatalogArtifactImportIntent"> & {
   /**
-   * Required: opaque ID of an Armory catalog that the project is enrolled for. Where
-   * that catalog is comes from Starport's own configuration.
+   * Required: workfort.pylon.v1.CatalogSource.id of a catalog that the Fort approves.
+   * Starport gets the URL of the catalog from Pylon (GET /api/catalog-sources). The
+   * approval doesn't replace the permission to install in the project or to write to
+   * target_image_repo_id.
    *
    * @generated from field: string catalog_id = 1;
    */
@@ -2295,7 +2298,7 @@ export type StarportError = Message<"workfort.starport.v1.StarportError"> & {
 
   /**
    * Plain-language explanation; the text may change. Never holds a secret, a
-   * cookie, a delivery link or output of a container, and for a 404 never tells "doesn't exist"
+   * cookie or output of a container, and for a 404 never tells "doesn't exist"
    * from "not yours".
    *
    * @generated from field: string message = 2;
