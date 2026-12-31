@@ -269,6 +269,11 @@ message Delivery {
   InboundDeliveryProvenance inbound_provenance = 24;
   // With INBOX_IMPORT, and only then.
   InboxImportProvenance inbox_import = 25;
+  // Belongs to this mailbox and can change, like is_starred. Uplink sets it from fixed
+  // signals, and UpdateDeliveryRequest.is_important changes it. Only a help to sort:
+  // it never says that the sender is genuine. Always sent, also when false. Absent: the
+  // server doesn't have it yet, which counts as not important.
+  optional bool is_important = 26;
 }
 
 // DeliverySummary is a delivery in a list. Fields are as in Delivery.
@@ -293,6 +298,7 @@ message DeliverySummary {
   // body_text, never HTML. Absent: the server gives none; it doesn't mean that the body
   // is empty.
   optional string snippet = 17;
+  optional bool is_important = 18;
 }
 
 // ListDeliveriesRequest is the query of GET .../deliveries.
@@ -309,6 +315,8 @@ message ListDeliveriesRequest {
   string page_token = 6;
   // Only starred ones, together with every other filter. Absent or false: all.
   optional bool starred_only = 7;
+  // Only important ones, together with every other filter. Absent or false: all.
+  optional bool important_only = 8;
 }
 
 message ListDeliveriesResponse {
@@ -328,6 +336,9 @@ message UpdateDeliveryRequest {
   // A label in both lists is refused.
   repeated string add_labels = 5;
   repeated string remove_labels = 6;
+  // Marks it as important or not important. For people, and for an agent with a direct
+  // grant to read the mailbox (admin.proto). Absent: stays as it is.
+  optional bool is_important = 7;
 }
 
 // ---------------------------------------------------------------------------

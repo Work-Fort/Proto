@@ -1396,7 +1396,12 @@ type Delivery struct {
 	// Only INBOUND. Never changes, also when the import is revoked.
 	InboundProvenance InboundDeliveryProvenance `protobuf:"varint,24,opt,name=inbound_provenance,json=inboundProvenance,proto3,enum=workfort.uplink.v1.InboundDeliveryProvenance" json:"inbound_provenance,omitempty"`
 	// With INBOX_IMPORT, and only then.
-	InboxImport   *InboxImportProvenance `protobuf:"bytes,25,opt,name=inbox_import,json=inboxImport,proto3" json:"inbox_import,omitempty"`
+	InboxImport *InboxImportProvenance `protobuf:"bytes,25,opt,name=inbox_import,json=inboxImport,proto3" json:"inbox_import,omitempty"`
+	// Belongs to this mailbox and can change, like is_starred. Uplink sets it from fixed
+	// signals, and UpdateDeliveryRequest.is_important changes it. Only a help to sort:
+	// it never says that the sender is genuine. Always sent, also when false. Absent: the
+	// server doesn't have it yet, which counts as not important.
+	IsImportant   *bool `protobuf:"varint,26,opt,name=is_important,json=isImportant,proto3,oneof" json:"is_important,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1606,6 +1611,13 @@ func (x *Delivery) GetInboxImport() *InboxImportProvenance {
 	return nil
 }
 
+func (x *Delivery) GetIsImportant() bool {
+	if x != nil && x.IsImportant != nil {
+		return *x.IsImportant
+	}
+	return false
+}
+
 // DeliverySummary is a delivery in a list. Fields are as in Delivery.
 type DeliverySummary struct {
 	state             protoimpl.MessageState    `protogen:"open.v1"`
@@ -1629,6 +1641,7 @@ type DeliverySummary struct {
 	// body_text, never HTML. Absent: the server gives none; it doesn't mean that the body
 	// is empty.
 	Snippet       *string `protobuf:"bytes,17,opt,name=snippet,proto3,oneof" json:"snippet,omitempty"`
+	IsImportant   *bool   `protobuf:"varint,18,opt,name=is_important,json=isImportant,proto3,oneof" json:"is_important,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1782,6 +1795,13 @@ func (x *DeliverySummary) GetSnippet() string {
 	return ""
 }
 
+func (x *DeliverySummary) GetIsImportant() bool {
+	if x != nil && x.IsImportant != nil {
+		return *x.IsImportant
+	}
+	return false
+}
+
 // ListDeliveriesRequest is the query of GET .../deliveries.
 type ListDeliveriesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1796,7 +1816,9 @@ type ListDeliveriesRequest struct {
 	PageSize  int32  `protobuf:"varint,5,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
 	PageToken string `protobuf:"bytes,6,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
 	// Only starred ones, together with every other filter. Absent or false: all.
-	StarredOnly   *bool `protobuf:"varint,7,opt,name=starred_only,json=starredOnly,proto3,oneof" json:"starred_only,omitempty"`
+	StarredOnly *bool `protobuf:"varint,7,opt,name=starred_only,json=starredOnly,proto3,oneof" json:"starred_only,omitempty"`
+	// Only important ones, together with every other filter. Absent or false: all.
+	ImportantOnly *bool `protobuf:"varint,8,opt,name=important_only,json=importantOnly,proto3,oneof" json:"important_only,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1880,6 +1902,13 @@ func (x *ListDeliveriesRequest) GetStarredOnly() bool {
 	return false
 }
 
+func (x *ListDeliveriesRequest) GetImportantOnly() bool {
+	if x != nil && x.ImportantOnly != nil {
+		return *x.ImportantOnly
+	}
+	return false
+}
+
 type ListDeliveriesResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Newest first.
@@ -1943,8 +1972,11 @@ type UpdateDeliveryRequest struct {
 	// SENT only for OUTBOUND, INBOX only for INBOUND.
 	Folder *DeliveryFolder `protobuf:"varint,4,opt,name=folder,proto3,enum=workfort.uplink.v1.DeliveryFolder,oneof" json:"folder,omitempty"`
 	// A label in both lists is refused.
-	AddLabels     []string `protobuf:"bytes,5,rep,name=add_labels,json=addLabels,proto3" json:"add_labels,omitempty"`
-	RemoveLabels  []string `protobuf:"bytes,6,rep,name=remove_labels,json=removeLabels,proto3" json:"remove_labels,omitempty"`
+	AddLabels    []string `protobuf:"bytes,5,rep,name=add_labels,json=addLabels,proto3" json:"add_labels,omitempty"`
+	RemoveLabels []string `protobuf:"bytes,6,rep,name=remove_labels,json=removeLabels,proto3" json:"remove_labels,omitempty"`
+	// Marks it as important or not important. For people, and for an agent with a direct
+	// grant to read the mailbox (admin.proto). Absent: stays as it is.
+	IsImportant   *bool `protobuf:"varint,7,opt,name=is_important,json=isImportant,proto3,oneof" json:"is_important,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2019,6 +2051,13 @@ func (x *UpdateDeliveryRequest) GetRemoveLabels() []string {
 		return x.RemoveLabels
 	}
 	return nil
+}
+
+func (x *UpdateDeliveryRequest) GetIsImportant() bool {
+	if x != nil && x.IsImportant != nil {
+		return *x.IsImportant
+	}
+	return false
 }
 
 type Draft struct {
@@ -3717,7 +3756,8 @@ const file_workfort_uplink_v1_mail_proto_rawDesc = "" +
 	"\x0fMailAuthSignals\x124\n" +
 	"\x03spf\x18\x01 \x01(\x0e2\".workfort.uplink.v1.MailAuthResultR\x03spf\x126\n" +
 	"\x04dkim\x18\x02 \x01(\x0e2\".workfort.uplink.v1.MailAuthResultR\x04dkim\x128\n" +
-	"\x05dmarc\x18\x03 \x01(\x0e2\".workfort.uplink.v1.MailAuthResultR\x05dmarc\"\xe0\t\n" +
+	"\x05dmarc\x18\x03 \x01(\x0e2\".workfort.uplink.v1.MailAuthResultR\x05dmarc\"\x99\n" +
+	"\n" +
 	"\bDelivery\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -3749,10 +3789,12 @@ const file_workfort_uplink_v1_mail_proto_rawDesc = "" +
 	"\fauth_signals\x18\x16 \x01(\v2#.workfort.uplink.v1.MailAuthSignalsR\vauthSignals\x12#\n" +
 	"\rsubmission_id\x18\x17 \x01(\tR\fsubmissionId\x12\\\n" +
 	"\x12inbound_provenance\x18\x18 \x01(\x0e2-.workfort.uplink.v1.InboundDeliveryProvenanceR\x11inboundProvenance\x12L\n" +
-	"\finbox_import\x18\x19 \x01(\v2).workfort.uplink.v1.InboxImportProvenanceR\vinboxImportB\n" +
+	"\finbox_import\x18\x19 \x01(\v2).workfort.uplink.v1.InboxImportProvenanceR\vinboxImport\x12&\n" +
+	"\fis_important\x18\x1a \x01(\bH\x02R\visImportant\x88\x01\x01B\n" +
 	"\n" +
 	"\b_is_readB\r\n" +
-	"\v_is_starred\"\x95\x06\n" +
+	"\v_is_starredB\x0f\n" +
+	"\r_is_important\"\xce\x06\n" +
 	"\x0fDeliverySummary\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -3775,12 +3817,14 @@ const file_workfort_uplink_v1_mail_proto_rawDesc = "" +
 	"\asubject\x18\x0e \x01(\tR\asubject\x12)\n" +
 	"\x10attachment_count\x18\x0f \x01(\x05R\x0fattachmentCount\x12\\\n" +
 	"\x12inbound_provenance\x18\x10 \x01(\x0e2-.workfort.uplink.v1.InboundDeliveryProvenanceR\x11inboundProvenance\x12\x1d\n" +
-	"\asnippet\x18\x11 \x01(\tH\x02R\asnippet\x88\x01\x01B\n" +
+	"\asnippet\x18\x11 \x01(\tH\x02R\asnippet\x88\x01\x01\x12&\n" +
+	"\fis_important\x18\x12 \x01(\bH\x03R\visImportant\x88\x01\x01B\n" +
 	"\n" +
 	"\b_is_readB\r\n" +
 	"\v_is_starredB\n" +
 	"\n" +
-	"\b_snippet\"\x9d\x02\n" +
+	"\b_snippetB\x0f\n" +
+	"\r_is_important\"\xdc\x02\n" +
 	"\x15ListDeliveriesRequest\x12?\n" +
 	"\x06folder\x18\x01 \x01(\x0e2\".workfort.uplink.v1.DeliveryFolderH\x00R\x06folder\x88\x01\x01\x12\x14\n" +
 	"\x05label\x18\x02 \x01(\tR\x05label\x12\x1f\n" +
@@ -3790,14 +3834,16 @@ const file_workfort_uplink_v1_mail_proto_rawDesc = "" +
 	"\tpage_size\x18\x05 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
 	"page_token\x18\x06 \x01(\tR\tpageToken\x12&\n" +
-	"\fstarred_only\x18\a \x01(\bH\x01R\vstarredOnly\x88\x01\x01B\t\n" +
+	"\fstarred_only\x18\a \x01(\bH\x01R\vstarredOnly\x88\x01\x01\x12*\n" +
+	"\x0eimportant_only\x18\b \x01(\bH\x02R\rimportantOnly\x88\x01\x01B\t\n" +
 	"\a_folderB\x0f\n" +
-	"\r_starred_only\"\x85\x01\n" +
+	"\r_starred_onlyB\x11\n" +
+	"\x0f_important_only\"\x85\x01\n" +
 	"\x16ListDeliveriesResponse\x12C\n" +
 	"\n" +
 	"deliveries\x18\x01 \x03(\v2#.workfort.uplink.v1.DeliverySummaryR\n" +
 	"deliveries\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xb1\x02\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xea\x02\n" +
 	"\x15UpdateDeliveryRequest\x12+\n" +
 	"\x11expected_revision\x18\x01 \x01(\x03R\x10expectedRevision\x12\x1c\n" +
 	"\ais_read\x18\x02 \x01(\bH\x00R\x06isRead\x88\x01\x01\x12\"\n" +
@@ -3806,11 +3852,13 @@ const file_workfort_uplink_v1_mail_proto_rawDesc = "" +
 	"\x06folder\x18\x04 \x01(\x0e2\".workfort.uplink.v1.DeliveryFolderH\x02R\x06folder\x88\x01\x01\x12\x1d\n" +
 	"\n" +
 	"add_labels\x18\x05 \x03(\tR\taddLabels\x12#\n" +
-	"\rremove_labels\x18\x06 \x03(\tR\fremoveLabelsB\n" +
+	"\rremove_labels\x18\x06 \x03(\tR\fremoveLabels\x12&\n" +
+	"\fis_important\x18\a \x01(\bH\x03R\visImportant\x88\x01\x01B\n" +
 	"\n" +
 	"\b_is_readB\r\n" +
 	"\v_is_starredB\t\n" +
-	"\a_folder\"\xf7\x06\n" +
+	"\a_folderB\x0f\n" +
+	"\r_is_important\"\xf7\x06\n" +
 	"\x05Draft\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
