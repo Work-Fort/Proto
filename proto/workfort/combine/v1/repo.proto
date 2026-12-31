@@ -68,6 +68,12 @@ message Repo {
   workfort.common.v1.MergePolicy merge_policy = 25;
   // A JSON string in ProtoJSON. 0 when no policy was ever set.
   int64 merge_policy_revision = 26;
+  // Public HTTP/HTTPS Git clone URL (e.g. https://combine.example/repo.git).
+  // Empty when no HTTP public URL is configured or from older servers.
+  string http_url = 27;
+  // Public SSH Git clone URL (e.g. ssh://combine.example:23231/repo.git).
+  // Empty when SSH is disabled / unconfigured or from older servers.
+  string ssh_url = 28;
 }
 
 // ListReposResponse wraps the answer of GET /api/v1/repos: the repositories the
