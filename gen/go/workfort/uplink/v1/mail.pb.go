@@ -1625,8 +1625,12 @@ type DeliverySummary struct {
 	Subject           string                    `protobuf:"bytes,14,opt,name=subject,proto3" json:"subject,omitempty"`
 	AttachmentCount   int32                     `protobuf:"varint,15,opt,name=attachment_count,json=attachmentCount,proto3" json:"attachment_count,omitempty"`
 	InboundProvenance InboundDeliveryProvenance `protobuf:"varint,16,opt,name=inbound_provenance,json=inboundProvenance,proto3,enum=workfort.uplink.v1.InboundDeliveryProvenance" json:"inbound_provenance,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// The start of body_text on one line, short, to show in a list. Plain Unicode like
+	// body_text, never HTML. Absent: the server gives none; it doesn't mean that the body
+	// is empty.
+	Snippet       *string `protobuf:"bytes,17,opt,name=snippet,proto3,oneof" json:"snippet,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *DeliverySummary) Reset() {
@@ -1771,6 +1775,13 @@ func (x *DeliverySummary) GetInboundProvenance() InboundDeliveryProvenance {
 	return InboundDeliveryProvenance_INBOUND_DELIVERY_PROVENANCE_UNSPECIFIED
 }
 
+func (x *DeliverySummary) GetSnippet() string {
+	if x != nil && x.Snippet != nil {
+		return *x.Snippet
+	}
+	return ""
+}
+
 // ListDeliveriesRequest is the query of GET .../deliveries.
 type ListDeliveriesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1781,9 +1792,11 @@ type ListDeliveriesRequest struct {
 	UnreadOnly bool   `protobuf:"varint,3,opt,name=unread_only,json=unreadOnly,proto3" json:"unread_only,omitempty"`
 	// Words to search for, only in this mailbox and only in fields that Delivery
 	// shows the caller. A hidden recipient is never found.
-	Q             string `protobuf:"bytes,4,opt,name=q,proto3" json:"q,omitempty"`
-	PageSize      int32  `protobuf:"varint,5,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	PageToken     string `protobuf:"bytes,6,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	Q         string `protobuf:"bytes,4,opt,name=q,proto3" json:"q,omitempty"`
+	PageSize  int32  `protobuf:"varint,5,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken string `protobuf:"bytes,6,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// Only starred ones, together with every other filter. Absent or false: all.
+	StarredOnly   *bool `protobuf:"varint,7,opt,name=starred_only,json=starredOnly,proto3,oneof" json:"starred_only,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1858,6 +1871,13 @@ func (x *ListDeliveriesRequest) GetPageToken() string {
 		return x.PageToken
 	}
 	return ""
+}
+
+func (x *ListDeliveriesRequest) GetStarredOnly() bool {
+	if x != nil && x.StarredOnly != nil {
+		return *x.StarredOnly
+	}
+	return false
 }
 
 type ListDeliveriesResponse struct {
@@ -3732,7 +3752,7 @@ const file_workfort_uplink_v1_mail_proto_rawDesc = "" +
 	"\finbox_import\x18\x19 \x01(\v2).workfort.uplink.v1.InboxImportProvenanceR\vinboxImportB\n" +
 	"\n" +
 	"\b_is_readB\r\n" +
-	"\v_is_starred\"\xea\x05\n" +
+	"\v_is_starred\"\x95\x06\n" +
 	"\x0fDeliverySummary\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -3754,10 +3774,13 @@ const file_workfort_uplink_v1_mail_proto_rawDesc = "" +
 	"\x02to\x18\r \x03(\v2 .workfort.uplink.v1.EmailAddressR\x02to\x12\x18\n" +
 	"\asubject\x18\x0e \x01(\tR\asubject\x12)\n" +
 	"\x10attachment_count\x18\x0f \x01(\x05R\x0fattachmentCount\x12\\\n" +
-	"\x12inbound_provenance\x18\x10 \x01(\x0e2-.workfort.uplink.v1.InboundDeliveryProvenanceR\x11inboundProvenanceB\n" +
+	"\x12inbound_provenance\x18\x10 \x01(\x0e2-.workfort.uplink.v1.InboundDeliveryProvenanceR\x11inboundProvenance\x12\x1d\n" +
+	"\asnippet\x18\x11 \x01(\tH\x02R\asnippet\x88\x01\x01B\n" +
 	"\n" +
 	"\b_is_readB\r\n" +
-	"\v_is_starred\"\xe4\x01\n" +
+	"\v_is_starredB\n" +
+	"\n" +
+	"\b_snippet\"\x9d\x02\n" +
 	"\x15ListDeliveriesRequest\x12?\n" +
 	"\x06folder\x18\x01 \x01(\x0e2\".workfort.uplink.v1.DeliveryFolderH\x00R\x06folder\x88\x01\x01\x12\x14\n" +
 	"\x05label\x18\x02 \x01(\tR\x05label\x12\x1f\n" +
@@ -3766,8 +3789,10 @@ const file_workfort_uplink_v1_mail_proto_rawDesc = "" +
 	"\x01q\x18\x04 \x01(\tR\x01q\x12\x1b\n" +
 	"\tpage_size\x18\x05 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x06 \x01(\tR\tpageTokenB\t\n" +
-	"\a_folder\"\x85\x01\n" +
+	"page_token\x18\x06 \x01(\tR\tpageToken\x12&\n" +
+	"\fstarred_only\x18\a \x01(\bH\x01R\vstarredOnly\x88\x01\x01B\t\n" +
+	"\a_folderB\x0f\n" +
+	"\r_starred_only\"\x85\x01\n" +
 	"\x16ListDeliveriesResponse\x12C\n" +
 	"\n" +
 	"deliveries\x18\x01 \x03(\v2#.workfort.uplink.v1.DeliverySummaryR\n" +

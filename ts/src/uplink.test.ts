@@ -226,6 +226,17 @@ describe("uplink bodies", () => {
     }
   });
 
+  it("optional snippet and starred_only of a list of deliveries", () => {
+    const body = (id: string) => vectors.messages.find((m) => m.id === id)!.body;
+    const snippet = (id: string) => read(proto.DeliverySummarySchema, body(id)).snippet;
+    expect(snippet("delivery-summary")).toBeUndefined();
+    expect(snippet("delivery-summary-snippet")).toBe("Hello Kim, <b> is only text here");
+    const starredOnly = (id: string) => read(proto.ListDeliveriesRequestSchema, body(id)).starredOnly;
+    expect(starredOnly("deliveries-query")).toBeUndefined();
+    expect(starredOnly("deliveries-query-starred")).toBe(true);
+    expect(starredOnly("deliveries-query-starred-false")).toBe(false);
+  });
+
   it.each(vectors.refused_bodies)("refuses $id", ({ type, body }) => {
     expect(() => fromJson(schemaOf(type), body)).toThrow();
   });

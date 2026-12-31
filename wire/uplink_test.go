@@ -324,6 +324,31 @@ func TestUplinkDraftBodyHTML(t *testing.T) {
 	}
 }
 
+// TestUplinkDeliveryListFields checks the optional snippet and starred_only: absent, set,
+// and starred_only false.
+func TestUplinkDeliveryListFields(t *testing.T) {
+	bodies := map[string]json.RawMessage{}
+	for _, v := range loadUplinkVectors(t).Messages {
+		bodies[v.ID] = v.Body
+	}
+	for id, want := range map[string]*string{
+		"delivery-summary": nil, "delivery-summary-snippet": proto.String("Hello Kim, <b> is only text here"),
+	} {
+		m := readAccess[*uplinkv1.DeliverySummary](t, bodies[id])
+		if (m.Snippet == nil) != (want == nil) || m.GetSnippet() != (&uplinkv1.DeliverySummary{Snippet: want}).GetSnippet() {
+			t.Errorf("%s: %v", id, m)
+		}
+	}
+	for id, want := range map[string]*bool{
+		"deliveries-query": nil, "deliveries-query-starred": proto.Bool(true), "deliveries-query-starred-false": proto.Bool(false),
+	} {
+		m := readAccess[*uplinkv1.ListDeliveriesRequest](t, bodies[id])
+		if (m.StarredOnly == nil) != (want == nil) || want != nil && *m.StarredOnly != *want {
+			t.Errorf("%s: %v", id, m)
+		}
+	}
+}
+
 func TestUplinkRefusedBodies(t *testing.T) {
 	for _, v := range loadUplinkVectors(t).RefusedBodies {
 		mt, err := protoregistry.GlobalTypes.FindMessageByName(protoreflect.FullName(v.Type))

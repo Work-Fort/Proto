@@ -60,7 +60,7 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplink
 //
 // Text is text
 // ------------
-// Every text here (subject, names, body_text, file names, the text in
+// Every text here (subject, names, body_text, snippet, file names, the text in
 // body_blocks) is plain Unicode, not escaped and not markup. Whoever shows it
 // escapes it. No field of a delivery or of quarantined mail has HTML, sanitized or
 // not; there is no way to get it. Only body_html of a draft is markup ("Rich text").
@@ -289,6 +289,10 @@ message DeliverySummary {
   string subject = 14;
   int32 attachment_count = 15;
   InboundDeliveryProvenance inbound_provenance = 16;
+  // The start of body_text on one line, short, to show in a list. Plain Unicode like
+  // body_text, never HTML. Absent: the server gives none; it doesn't mean that the body
+  // is empty.
+  optional string snippet = 17;
 }
 
 // ListDeliveriesRequest is the query of GET .../deliveries.
@@ -303,6 +307,8 @@ message ListDeliveriesRequest {
   string q = 4;
   int32 page_size = 5;
   string page_token = 6;
+  // Only starred ones, together with every other filter. Absent or false: all.
+  optional bool starred_only = 7;
 }
 
 message ListDeliveriesResponse {

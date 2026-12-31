@@ -446,6 +446,30 @@
       }
     },
     {
+      "id": "deliveries-query",
+      "type": "workfort.uplink.v1.ListDeliveriesRequest",
+      "body": {
+        "folder": "DELIVERY_FOLDER_INBOX",
+        "unread_only": true,
+        "q": "plans",
+        "page_size": 20
+      }
+    },
+    {
+      "id": "deliveries-query-starred",
+      "type": "workfort.uplink.v1.ListDeliveriesRequest",
+      "body": {
+        "starred_only": true
+      }
+    },
+    {
+      "id": "deliveries-query-starred-false",
+      "type": "workfort.uplink.v1.ListDeliveriesRequest",
+      "body": {
+        "starred_only": false
+      }
+    },
+    {
       "id": "deliveries",
       "type": "workfort.uplink.v1.ListDeliveriesResponse",
       "body": {
@@ -474,6 +498,59 @@
           }
         ],
         "next_page_token": "p"
+      }
+    },
+    {
+      "id": "delivery-summary",
+      "type": "workfort.uplink.v1.DeliverySummary",
+      "body": {
+        "id": "dlv_1",
+        "mailbox_id": "mbx_team",
+        "thread_key": "thr_1",
+        "direction": "MAIL_DIRECTION_INBOUND",
+        "folder": "DELIVERY_FOLDER_INBOX",
+        "is_read": false,
+        "is_starred": true,
+        "received_at": "2026-12-30T10:00:00Z",
+        "revision": "1",
+        "from": {
+          "address": "kim@example.org",
+          "display_name": "Kim"
+        },
+        "to": [
+          {
+            "address": "team@example.com"
+          }
+        ],
+        "subject": "Plans",
+        "attachment_count": 1
+      }
+    },
+    {
+      "id": "delivery-summary-snippet",
+      "type": "workfort.uplink.v1.DeliverySummary",
+      "body": {
+        "id": "dlv_1",
+        "mailbox_id": "mbx_team",
+        "thread_key": "thr_1",
+        "direction": "MAIL_DIRECTION_INBOUND",
+        "folder": "DELIVERY_FOLDER_INBOX",
+        "is_read": false,
+        "is_starred": true,
+        "received_at": "2026-12-30T10:00:00Z",
+        "revision": "1",
+        "from": {
+          "address": "kim@example.org",
+          "display_name": "Kim"
+        },
+        "to": [
+          {
+            "address": "team@example.com"
+          }
+        ],
+        "subject": "Plans",
+        "attachment_count": 1,
+        "snippet": "Hello Kim, <b> is only text here"
       }
     },
     {
@@ -1541,7 +1618,9 @@
     ],
     "workfort.uplink.v1.DeliverySummary": [
       "bcc",
-      "envelope_recipients"
+      "envelope_recipients",
+      "body_html",
+      "html"
     ],
     "workfort.uplink.v1.ProviderConnection": [
       "secret",
