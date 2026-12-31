@@ -1,0 +1,147 @@
+syntax = "proto3";
+
+package workfort.hive.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
+
+// Pausing agents: the whole Fort, some teams or some agents. Hive keeps the state,
+// and each agent's runner acts on it.
+//
+// Runners read the resolved state of their own agent:
+//
+//   GET /v1/agents/me/provisioning
+//       -> ProvisioningResponse.agent_pause, the state at boot
+//   GET /v1/agents/me/pause/watch?after_revision=<uint64>
+//       -> AgentPauseState
+//
+// UIs, CLIs and other services read and change the pauses themselves:
+//
+//   GET  /v1/fleet/pause
+//       -> FleetPauseSnapshot
+//   GET  /v1/fleet/pause/watch?after_revision=<uint64>
+//       -> FleetPauseSnapshot
+//   POST /v1/fleet/pause    PauseAgentsRequest  -> FleetPauseSnapshot
+//   POST /v1/fleet/resume   ResumeAgentsRequest -> FleetPauseSnapshot
+//
+// Scopes. A pause is on the Fort, on a team or on an agent, and the scopes are
+// independent. An agent is paused while any scope that covers it is paused. Clearing
+// the Fort's pause leaves the pauses of teams and agents as they are, and clearing the
+// pause of a team or an agent never bypasses a broader pause that is still active. A
+// pause has no time limit: it stays until somebody resumes that scope.
+//
+// Resolved state. What a runner gets combines the Fort, the agent's team and the agent:
+//   - paused is true if any of them is paused.
+//   - AGENT_PAUSE_MODE_IMMEDIATE overrides AGENT_PAUSE_MODE_AFTER_TURN.
+//   - last_stop_revision is the highest of the three, also of scopes that were resumed
+//     since.
+// It is about the calling agent only, and never tells about the pauses of other teams
+// or agents.
+//
+// Revisions. There is one revision for the whole Fort, and it only goes up. Both watches
+// are long polls: Hive answers once the revision is higher than after_revision, which is
+// the revision that the caller read last.
+//
+// Stops. last_stop_revision goes up only with AGENT_PAUSE_MODE_IMMEDIATE, also when that
+// escalates an AGENT_PAUSE_MODE_AFTER_TURN pause, and a resume keeps it. So a runner that
+// missed a quick stop and resume still sees that last_stop_revision went up, and cancels
+// the turns that it started before the stop, although paused is false again.
+//
+// Access. A snapshot has only what the caller may see; Fort admins and the services that
+// start work for the whole Fort see all of it. To pause or resume with all, the caller
+// must be an admin of the Fort. With team_ids or agent_ids it needs agent:manage on every
+// target: if it lacks it on one, Hive changes nothing.
+//
+// Refusals of the two POSTs. Nothing is changed:
+//   400  all together with team_ids or agent_ids, or all false with both lists empty.
+//        For a pause also a mode other than AFTER_TURN and IMMEDIATE.
+//   403  the caller may not do this for every target.
+//   409  expected_revision was sent and is no longer the current revision.
+//
+// Cases: contract-tests/hive_agent_pause.json.
+
+// AgentPauseMode says what happens to a turn that is running.
+enum AgentPauseMode {
+  // Not paused.
+  AGENT_PAUSE_MODE_UNSPECIFIED = 0;
+  // Graceful: the active turn finishes, and the next turn, wake or start is blocked.
+  AGENT_PAUSE_MODE_AFTER_TURN = 1;
+  // Emergency stop: the active turn is cancelled and its tracked tool processes are
+  // killed with all their children, at once. New ones are blocked too.
+  AGENT_PAUSE_MODE_IMMEDIATE = 2;
+}
+
+// AgentPauseState is the pause of one scope, or the resolved state of one agent.
+message AgentPauseState {
+  // False, so left out of ProtoJSON, while running.
+  bool paused = 1;
+  // UNSPECIFIED, so left out, when paused is false.
+  AgentPauseMode mode = 2;
+  // The Fort-wide pause revision; a JSON string in ProtoJSON ("42").
+  uint64 revision = 3;
+  // Revision of the last AGENT_PAUSE_MODE_IMMEDIATE; a JSON string in ProtoJSON. It
+  // stays after a resume. 0, so left out, when there was none. See "Stops".
+  uint64 last_stop_revision = 4;
+  // For people.
+  string reason = 5;
+  google.protobuf.Timestamp paused_at = 6;
+  // Who made the last change.
+  string updated_by = 7;
+}
+
+// ScopedAgentPause is the pause of one team or one agent.
+message ScopedAgentPause {
+  // Hive team ID in FleetPauseSnapshot.teams, Hive agent ID in
+  // FleetPauseSnapshot.agents.
+  string target_id = 1;
+  AgentPauseState state = 2;
+}
+
+// FleetPauseSnapshot has every pause that the caller may see. The scopes are listed as
+// they were set, not resolved: an agent that is paused only through its team is not in
+// agents.
+message FleetPauseSnapshot {
+  // The Fort-wide pause revision, for after_revision and expected_revision; a JSON
+  // string in ProtoJSON.
+  uint64 revision = 1;
+  // The pause of the whole Fort.
+  AgentPauseState fort = 2;
+  // Active pauses of teams. Left out of ProtoJSON when empty.
+  repeated ScopedAgentPause teams = 3;
+  // Active pauses of single agents. Left out of ProtoJSON when empty.
+  repeated ScopedAgentPause agents = 4;
+}
+
+// PauseAgentsRequest is the body of POST /v1/fleet/pause. It names either all or at
+// least one team or agent.
+message PauseAgentsRequest {
+  // Required: AFTER_TURN or IMMEDIATE.
+  AgentPauseMode mode = 1;
+  string reason = 2;
+  // The revision that the caller read; a JSON string in ProtoJSON. 409 when it is
+  // stale. Absent: no check. 0 is a revision and not the same as absent.
+  optional uint64 expected_revision = 3;
+  // Pause the whole Fort. Never together with team_ids or agent_ids.
+  bool all = 4;
+  // Hive team IDs.
+  repeated string team_ids = 5;
+  // Hive agent IDs.
+  repeated string agent_ids = 6;
+}
+
+// ResumeAgentsRequest is the body of POST /v1/fleet/resume. It names either all or at
+// least one team or agent, and clears only the pauses of those scopes.
+message ResumeAgentsRequest {
+  string reason = 1;
+  // As in PauseAgentsRequest. A UI always sends the revision that it shows, so a stale
+  // tab gets 409 and can't undo a newer stop. A direct admin call may leave it out.
+  optional uint64 expected_revision = 2;
+  // Clear the pause of the whole Fort, and only that one: pauses of teams and agents
+  // stay. Never together with team_ids or agent_ids.
+  bool all = 3;
+  // Hive team IDs.
+  repeated string team_ids = 4;
+  // Hive agent IDs.
+  repeated string agent_ids = 5;
+}
