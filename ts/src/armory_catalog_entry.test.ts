@@ -31,9 +31,19 @@ function jcs(value: JsonValue): string {
   return `{${members.map((key) => `${JSON.stringify(key)}:${jcs(value[key] as JsonValue)}`).join(",")}}`;
 }
 
-/** The input of entry_digest for an app written as in catalog.json. */
+/**
+ * The input of entry_digest for an app written as in catalog.json. An empty tags is left out, so that apps
+ * without tags keep the digest from before the field.
+ */
 const canonicalEntry = (app: JsonObject) =>
-  jcs(Object.fromEntries(Object.entries(app).filter(([key]) => vectors.manifest_keys.app.includes(key))));
+  jcs(
+    Object.fromEntries(
+      Object.entries(app).filter(
+        ([key, value]) =>
+          vectors.manifest_keys.app.includes(key) && !(key === "tags" && Array.isArray(value) && value.length === 0),
+      ),
+    ),
+  );
 
 const digestOf = (text: string) => `sha256:${createHash("sha256").update(text, "utf8").digest("hex")}`;
 
@@ -71,7 +81,7 @@ describe("CatalogApp.entry_digest", () => {
   it.each(vectors.entries)("$id", ({ id, same_as_base, published, canonical, entry_digest }) => {
     // The same from the JSON as served and from the message.
     expect(canonicalEntry(published)).toBe(canonical);
-    expect(rewrite(proto.CatalogAppSchema, published)).toEqual(published);
+    expect(rewrite(proto.CatalogAppSchema, published)).toEqual({ tags: [], ...published }); // absent from an older Armory
     expect(canonicalEntry(rewrite(proto.CatalogAppSchema, published))).toBe(canonical);
     expect(digestOf(canonical)).toBe(entry_digest);
     expect(entry_digest).toMatch(/^sha256:[0-9a-f]{64}$/);
@@ -79,6 +89,27 @@ describe("CatalogApp.entry_digest", () => {
     expect(app.entryDigest).toBe(entry_digest);
     expect(app.container?.image.endsWith(entry_digest)).toBe(false);
     if (id !== "base") expect(entry_digest === base?.entry_digest).toBe(same_as_base);
+  });
+
+  it("leaves out empty tags and covers every change to others", () => {
+    const beforeTags = "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc";
+    const cases: [string, string[] | undefined][] = [
+      ["base", []],
+      ["tags-absent", undefined],
+      ["tags", ["chat", "matrix", "self-hosted"]],
+      ["tags-reordered", ["matrix", "chat", "self-hosted"]],
+      ["tags-changed", ["chat", "matrix", "federated"]],
+    ];
+    const digests = cases.map(([id, tags]) => {
+      const published = vectors.entries.find((entry) => entry.id === id)!.published;
+      expect(published.tags).toEqual(tags);
+      const app = rewrite(proto.CatalogAppSchema, published);
+      expect(app.tags).toEqual(tags ?? []);
+      expect(fromJson(proto.CatalogAppSchema, app).tags).toEqual(tags ?? []);
+      return digestOf(canonicalEntry(app));
+    });
+    expect(digests.slice(0, 2)).toEqual([beforeTags, beforeTags]);
+    expect(new Set(digests).size).toBe(4);
   });
 
   it("covers every field that Armory doesn't write itself", () => {

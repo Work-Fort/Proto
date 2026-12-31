@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Contract vectors for CatalogApp.entry_digest. See proto/workfort/armory/v1/catalog.proto. It is provenance of the published catalog entry, not an image digest. `manifest_keys` are the keys that a manifest can have in each object, and `armory_keys` those of CatalogApp that only Armory writes, which are never in the digest. In `entries`, `published` is the app as Armory writes it, `canonical` the exact text that is hashed as UTF-8, and `same_as_base` whether the digest is that of the entry `base`. `inputs` are apps in requests of publishers with the answer: the key is what counts, not its value. `responses` are public bodies; `catalog-later` is `catalog` after a verification, with another updated_at and the same digests. `responses_without` are bodies whose apps never have the digest. Image digests, URLs and verification results are examples.",
+  "description": "Contract vectors for CatalogApp.entry_digest. See proto/workfort/armory/v1/catalog.proto. It is provenance of the published catalog entry, not an image digest. `manifest_keys` are the keys that a manifest can have in each object, and `armory_keys` those of CatalogApp that only Armory writes, which are never in the digest. In `entries`, `published` is the app as Armory writes it, `canonical` the exact text that is hashed as UTF-8, and `same_as_base` whether the digest is that of the entry `base`. An absent or empty `tags` is never in `canonical`, unlike other empty lists; the entry `tags-absent` is from an Armory older than the field. `inputs` are apps in requests of publishers with the answer: the key is what counts, not its value. `responses` are public bodies; `catalog-later` is `catalog` after a verification, with another updated_at and the same digests. `responses_without` are bodies whose apps never have the digest. Image digests, URLs and verification results are examples.",
   "manifest_keys": {
     "app": [
       "id",
@@ -17,7 +17,8 @@
       "min_voidable_ui",
       "min_scope_version",
       "commands",
-      "container"
+      "container",
+      "tags"
     ],
     "author": [
       "name",
@@ -91,6 +92,7 @@
             "description": "List your examples"
           }
         ],
+        "tags": [],
         "container": {
           "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
           "platforms": [
@@ -179,6 +181,7 @@
             "description": "List your examples"
           }
         ],
+        "tags": [],
         "container": {
           "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
           "platforms": [
@@ -312,6 +315,7 @@
             "description": "List your examples"
           }
         ],
+        "tags": [],
         "container": {
           "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
           "platforms": [
@@ -445,6 +449,7 @@
             "description": "List your examples"
           }
         ],
+        "tags": [],
         "container": {
           "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
           "platforms": [
@@ -533,6 +538,7 @@
             "description": "List your examples"
           }
         ],
+        "tags": [],
         "container": {
           "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
           "platforms": [
@@ -620,6 +626,7 @@
             "description": "List your examples"
           }
         ],
+        "tags": [],
         "container": {
           "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
           "platforms": [
@@ -768,6 +775,7 @@
             "description": "List your examples"
           }
         ],
+        "tags": [],
         "min_scope_version": "0.37.0",
         "min_voidable_ui": "0.37.0",
         "docs_url": "https://example.org/docs",
@@ -821,6 +829,7 @@
             "description": "List your examples"
           }
         ],
+        "tags": [],
         "container": {
           "image": "ghcr.io/example-org/example-app:0.1.0@sha256:fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210",
           "platforms": [
@@ -909,6 +918,7 @@
             "description": "List your examples"
           }
         ],
+        "tags": [],
         "container": {
           "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
           "platforms": [
@@ -997,6 +1007,7 @@
             "description": "List your examples"
           }
         ],
+        "tags": [],
         "container": {
           "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
           "platforms": [
@@ -1085,6 +1096,7 @@
             "description": "List your examples"
           }
         ],
+        "tags": [],
         "container": {
           "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
           "platforms": [
@@ -1173,6 +1185,7 @@
             "description": "List your examples"
           }
         ],
+        "tags": [],
         "container": {
           "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
           "platforms": [
@@ -1261,6 +1274,7 @@
             "description": "List your examples"
           }
         ],
+        "tags": [],
         "container": {
           "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
           "platforms": [
@@ -1348,6 +1362,7 @@
             "description": "List your examples"
           }
         ],
+        "tags": [],
         "container": {
           "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
           "platforms": [
@@ -1441,6 +1456,7 @@
             "description": "List your examples"
           }
         ],
+        "tags": [],
         "container": {
           "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
           "platforms": [
@@ -1529,6 +1545,7 @@
             "description": "List your examples"
           }
         ],
+        "tags": [],
         "container": {
           "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
           "platforms": [
@@ -1616,6 +1633,7 @@
             "description": "List your examples"
           }
         ],
+        "tags": [],
         "container": {
           "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
           "platforms": [
@@ -1704,6 +1722,7 @@
             "description": "List your examples"
           }
         ],
+        "tags": [],
         "container": {
           "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
           "platforms": [
@@ -1791,6 +1810,7 @@
             "description": "List your examples"
           }
         ],
+        "tags": [],
         "container": {
           "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
           "platforms": [
@@ -1879,6 +1899,7 @@
             "description": "List your examples"
           }
         ],
+        "tags": [],
         "container": {
           "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
           "platforms": [
@@ -1937,6 +1958,7 @@
             "description": "List your examples"
           }
         ],
+        "tags": [],
         "container": {
           "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
           "platforms": [
@@ -1995,6 +2017,7 @@
             "description": "List your examples"
           }
         ],
+        "tags": [],
         "container": {
           "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
           "platforms": [
@@ -2068,6 +2091,7 @@
         },
         "license": "Apache-2.0",
         "commands": [],
+        "tags": [],
         "container": {
           "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
           "platforms": [
@@ -2082,6 +2106,373 @@
       },
       "canonical": "{\"author\":{\"name\":\"Example Org\"},\"category\":\"productivity\",\"commands\":[],\"container\":{\"env\":[],\"health_path\":\"/ui/health\",\"image\":\"ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"platforms\":[\"linux/amd64\"],\"port\":8080,\"volumes\":[]},\"description\":\"Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.\",\"id\":\"example-app\",\"label\":\"Example App\",\"license\":\"Apache-2.0\",\"name\":\"example-app\",\"tagline\":\"Sample third-party WorkFort MFE app\",\"version\":\"0.1.0\"}",
       "entry_digest": "sha256:6383c33ca2fe75ecfeab484d3d5d2a0b16e79f5b5b47cf8eb617009fab092a25"
+    },
+    {
+      "id": "tags-absent",
+      "title": "No tags key, from an Armory older than the field: the same digest as with an empty list",
+      "same_as_base": true,
+      "published": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+      },
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"category\":\"productivity\",\"commands\":[{\"description\":\"Create an example\",\"name\":\"example\",\"usage\":\"<title>\"},{\"description\":\"List your examples\",\"name\":\"example-list\"}],\"container\":{\"env\":[{\"default\":\"${WORKFORT_OIDC_ISSUER}\",\"description\":\"Fort OIDC issuer URL\",\"name\":\"OIDC_ISSUER\",\"required\":true},{\"description\":\"HMAC key for short-lived signed media URLs\",\"generate\":\"random32\",\"name\":\"MEDIA_SIGNING_KEY\",\"required\":true,\"secret\":true}],\"health_path\":\"/ui/health\",\"image\":\"ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"platforms\":[\"linux/amd64\",\"linux/arm64\"],\"port\":8080,\"volumes\":[{\"description\":\"Persistent application state\",\"kind\":\"data\",\"mount_path\":\"/data\",\"name\":\"data\",\"read_only\":false,\"required\":true},{\"description\":\"Host directory containing read-only source files\",\"kind\":\"bind\",\"mount_path\":\"/library\",\"name\":\"library\",\"read_only\":true,\"required\":true},{\"description\":\"Optional host directory\",\"kind\":\"bind\",\"mount_path\":\"/extras\",\"name\":\"extras\",\"read_only\":true,\"required\":false}]},\"description\":\"Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"example-app\",\"label\":\"Example App\",\"license\":\"Apache-2.0\",\"min_scope_version\":\"0.37.0\",\"min_voidable_ui\":\"0.37.0\",\"name\":\"example-app\",\"repo_url\":\"https://github.com/example-org/example-app\",\"tagline\":\"Sample third-party WorkFort MFE app\",\"version\":\"0.1.0\"}",
+      "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+    },
+    {
+      "id": "tags",
+      "title": "With tags",
+      "same_as_base": false,
+      "published": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "tags": [
+          "chat",
+          "matrix",
+          "self-hosted"
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+        "entry_digest": "sha256:34be777f63af3f7786294646be75e4f846ca69d78574b8c621a76f82d7e00102"
+      },
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"category\":\"productivity\",\"commands\":[{\"description\":\"Create an example\",\"name\":\"example\",\"usage\":\"<title>\"},{\"description\":\"List your examples\",\"name\":\"example-list\"}],\"container\":{\"env\":[{\"default\":\"${WORKFORT_OIDC_ISSUER}\",\"description\":\"Fort OIDC issuer URL\",\"name\":\"OIDC_ISSUER\",\"required\":true},{\"description\":\"HMAC key for short-lived signed media URLs\",\"generate\":\"random32\",\"name\":\"MEDIA_SIGNING_KEY\",\"required\":true,\"secret\":true}],\"health_path\":\"/ui/health\",\"image\":\"ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"platforms\":[\"linux/amd64\",\"linux/arm64\"],\"port\":8080,\"volumes\":[{\"description\":\"Persistent application state\",\"kind\":\"data\",\"mount_path\":\"/data\",\"name\":\"data\",\"read_only\":false,\"required\":true},{\"description\":\"Host directory containing read-only source files\",\"kind\":\"bind\",\"mount_path\":\"/library\",\"name\":\"library\",\"read_only\":true,\"required\":true},{\"description\":\"Optional host directory\",\"kind\":\"bind\",\"mount_path\":\"/extras\",\"name\":\"extras\",\"read_only\":true,\"required\":false}]},\"description\":\"Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"example-app\",\"label\":\"Example App\",\"license\":\"Apache-2.0\",\"min_scope_version\":\"0.37.0\",\"min_voidable_ui\":\"0.37.0\",\"name\":\"example-app\",\"repo_url\":\"https://github.com/example-org/example-app\",\"tagline\":\"Sample third-party WorkFort MFE app\",\"tags\":[\"chat\",\"matrix\",\"self-hosted\"],\"version\":\"0.1.0\"}",
+      "entry_digest": "sha256:34be777f63af3f7786294646be75e4f846ca69d78574b8c621a76f82d7e00102"
+    },
+    {
+      "id": "tags-reordered",
+      "title": "The same tags in another order",
+      "same_as_base": false,
+      "published": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "tags": [
+          "matrix",
+          "chat",
+          "self-hosted"
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+        "entry_digest": "sha256:2a5d55f98d6c2a224daf54618144e64eb09e1f311b60ac94eafee4ad3d17fa2c"
+      },
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"category\":\"productivity\",\"commands\":[{\"description\":\"Create an example\",\"name\":\"example\",\"usage\":\"<title>\"},{\"description\":\"List your examples\",\"name\":\"example-list\"}],\"container\":{\"env\":[{\"default\":\"${WORKFORT_OIDC_ISSUER}\",\"description\":\"Fort OIDC issuer URL\",\"name\":\"OIDC_ISSUER\",\"required\":true},{\"description\":\"HMAC key for short-lived signed media URLs\",\"generate\":\"random32\",\"name\":\"MEDIA_SIGNING_KEY\",\"required\":true,\"secret\":true}],\"health_path\":\"/ui/health\",\"image\":\"ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"platforms\":[\"linux/amd64\",\"linux/arm64\"],\"port\":8080,\"volumes\":[{\"description\":\"Persistent application state\",\"kind\":\"data\",\"mount_path\":\"/data\",\"name\":\"data\",\"read_only\":false,\"required\":true},{\"description\":\"Host directory containing read-only source files\",\"kind\":\"bind\",\"mount_path\":\"/library\",\"name\":\"library\",\"read_only\":true,\"required\":true},{\"description\":\"Optional host directory\",\"kind\":\"bind\",\"mount_path\":\"/extras\",\"name\":\"extras\",\"read_only\":true,\"required\":false}]},\"description\":\"Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"example-app\",\"label\":\"Example App\",\"license\":\"Apache-2.0\",\"min_scope_version\":\"0.37.0\",\"min_voidable_ui\":\"0.37.0\",\"name\":\"example-app\",\"repo_url\":\"https://github.com/example-org/example-app\",\"tagline\":\"Sample third-party WorkFort MFE app\",\"tags\":[\"matrix\",\"chat\",\"self-hosted\"],\"version\":\"0.1.0\"}",
+      "entry_digest": "sha256:2a5d55f98d6c2a224daf54618144e64eb09e1f311b60ac94eafee4ad3d17fa2c"
+    },
+    {
+      "id": "tags-changed",
+      "title": "Another tag",
+      "same_as_base": false,
+      "published": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "tags": [
+          "chat",
+          "matrix",
+          "federated"
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+        "entry_digest": "sha256:623739347a89d21baac9bcb891e172011cb26ef619c611e48fff8b6e2be0f8a9"
+      },
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"category\":\"productivity\",\"commands\":[{\"description\":\"Create an example\",\"name\":\"example\",\"usage\":\"<title>\"},{\"description\":\"List your examples\",\"name\":\"example-list\"}],\"container\":{\"env\":[{\"default\":\"${WORKFORT_OIDC_ISSUER}\",\"description\":\"Fort OIDC issuer URL\",\"name\":\"OIDC_ISSUER\",\"required\":true},{\"description\":\"HMAC key for short-lived signed media URLs\",\"generate\":\"random32\",\"name\":\"MEDIA_SIGNING_KEY\",\"required\":true,\"secret\":true}],\"health_path\":\"/ui/health\",\"image\":\"ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\",\"platforms\":[\"linux/amd64\",\"linux/arm64\"],\"port\":8080,\"volumes\":[{\"description\":\"Persistent application state\",\"kind\":\"data\",\"mount_path\":\"/data\",\"name\":\"data\",\"read_only\":false,\"required\":true},{\"description\":\"Host directory containing read-only source files\",\"kind\":\"bind\",\"mount_path\":\"/library\",\"name\":\"library\",\"read_only\":true,\"required\":true},{\"description\":\"Optional host directory\",\"kind\":\"bind\",\"mount_path\":\"/extras\",\"name\":\"extras\",\"read_only\":true,\"required\":false}]},\"description\":\"Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"example-app\",\"label\":\"Example App\",\"license\":\"Apache-2.0\",\"min_scope_version\":\"0.37.0\",\"min_voidable_ui\":\"0.37.0\",\"name\":\"example-app\",\"repo_url\":\"https://github.com/example-org/example-app\",\"tagline\":\"Sample third-party WorkFort MFE app\",\"tags\":[\"chat\",\"matrix\",\"federated\"],\"version\":\"0.1.0\"}",
+      "entry_digest": "sha256:623739347a89d21baac9bcb891e172011cb26ef619c611e48fff8b6e2be0f8a9"
     },
     {
       "id": "text",
@@ -2115,6 +2506,7 @@
             "description": "List your examples"
           }
         ],
+        "tags": [],
         "container": {
           "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
           "platforms": [
@@ -2255,6 +2647,96 @@
             }
           ]
         }
+      },
+      "status": 201
+    },
+    {
+      "id": "tags",
+      "title": "With tags, which a publisher may set",
+      "request": "CreateSubmissionRequest",
+      "app": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "tags": [
+          "chat",
+          "matrix",
+          "self-hosted"
+        ]
       },
       "status": 201
     },
@@ -3059,6 +3541,7 @@
                 "description": "List your examples"
               }
             ],
+            "tags": [],
             "container": {
               "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
               "platforms": [
@@ -3125,6 +3608,7 @@
             },
             "license": "Apache-2.0",
             "commands": [],
+            "tags": [],
             "container": {
               "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
               "platforms": [
@@ -3175,6 +3659,7 @@
                 "description": "List your examples"
               }
             ],
+            "tags": [],
             "container": {
               "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
               "platforms": [
@@ -3286,6 +3771,7 @@
             },
             "license": "Apache-2.0",
             "commands": [],
+            "tags": [],
             "container": {
               "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
               "platforms": [
@@ -3335,6 +3821,7 @@
                   "description": "List your examples"
                 }
               ],
+              "tags": [],
               "container": {
                 "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
                 "platforms": [
@@ -3451,6 +3938,7 @@
               },
               "license": "Apache-2.0",
               "commands": [],
+              "tags": [],
               "container": {
                 "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
                 "platforms": [
@@ -3506,6 +3994,7 @@
                 "description": "List your examples"
               }
             ],
+            "tags": [],
             "container": {
               "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
               "platforms": [
