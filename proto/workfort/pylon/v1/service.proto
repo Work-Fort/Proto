@@ -89,6 +89,14 @@ message ServiceList {
   // /ui/health, and /api/discovery doesn't have them. Omitted when there are
   // none.
   repeated CeremonyOrigin ceremony_origins = 2;
+  // Pattern for the CSP frame-src of the app shell that matches the isolated
+  // origins of this Fort's previews (preview.proto): for example
+  // "https://*.apps.example.com" on a Connected Fort with an app_domain, or
+  // "http://*.localhost:<port>" on an Embedded Fort. Pylon takes it only from
+  // its own configuration and listener, never from a service's /ui/health, and
+  // the unauthenticated /api/discovery doesn't have it. Omitted when previews
+  // are unavailable.
+  string preview_origin_pattern = 3;
 }
 
 // OidcDiscovery is the `oidc` object of `GET /api/discovery`.

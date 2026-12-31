@@ -1,0 +1,155 @@
+syntax = "proto3";
+
+package workfort.pylon.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1";
+
+// Live Design previews: showing a running HTTP and WebSocket server, such as a
+// development server, to one signed-in viewer, isolated from the app shell.
+// Bodies are snake_case ProtoJSON.
+//
+//   POST   /v1/preview-targets               CreatePreviewTargetRequest
+//                                              -> CreatePreviewTargetResponse
+//                                              (201)
+//   DELETE /v1/preview-targets/{preview_ref} no body (204)
+//   POST   /v1/previews                      CreatePreviewRequest
+//                                              -> CreatePreviewResponse (201)
+//   DELETE /v1/previews/{id}                 no body (204)
+//   ANY    /v1/previews/{id}/proxy           the target's own HTTP and WebSocket
+//   ANY    /v1/previews/{id}/proxy/{path...} the target's own HTTP and WebSocket
+//   POST   /.well-known/workfort/preview-launch/redeem
+//                                            RedeemPreviewTicketRequest
+//                                              -> RedeemPreviewTicketResponse
+//
+// The last one is on the preview's own origin, all others are on Pylon's.
+//
+// Targets
+// -------
+// The authorized owner of a service or VM registers what a preview shows, with
+// POST /v1/preview-targets. Pylon checks that the caller may use that endpoint,
+// keeps the target and answers with an opaque preview_ref. A viewer only ever
+// names the preview_ref, never a VM or an endpoint, so a viewer can't point
+// Pylon at anything that its owner didn't register.
+//
+// DELETE /v1/preview-targets/{preview_ref} revokes the target. It ends every
+// active preview of it at once, with their open HTTP requests and WebSockets.
+//
+// Previews
+// --------
+// POST /v1/previews is for an authenticated viewer, who always comes from the
+// sign-in and never from the body. Pylon finds the target of preview_ref in its
+// own store, and asks Sharkfin whether this viewer may see it (POST
+// /api/v1/live-designs/access-check). The answer has Cache-Control: private,
+// no-store. There are two modes:
+//
+//   - Relay-only, without parent_origin. The viewer's client reads the preview
+//     through /v1/previews/{id}/proxy. Works without an app_domain; origin and
+//     launch_url are empty.
+//   - Web, with parent_origin. The preview has an isolated origin of its own
+//     under app_domain, which a browser opens in a frame with launch_url.
+//     parent_origin must be the configured origin of the Fort. Needs an
+//     app_domain.
+//
+// Refusals:
+//
+//   HTTP  meaning
+//   403   the viewer may not see the preview
+//   404   the same, or preview_ref is unknown
+//   409   parent_origin is set, but the Fort has no app_domain. The body is
+//         AppAccessError (app_access.proto)
+//
+// DELETE /v1/previews/{id} is for the viewer who created the preview and for a
+// service of the Fort. It revokes the preview at once, with its open HTTP
+// requests and WebSockets.
+//
+// Proxy
+// -----
+// /v1/previews/{id}/proxy and everything below it forward HTTP and WebSocket to
+// the target, in both modes. Only the viewer who created the preview may use
+// them, with their Fort session: knowing the ID isn't enough. Pylon removes every
+// Cookie and Authorization header before it forwards a request. Open requests and
+// WebSockets end when the preview or its target is deleted, and when the viewer
+// loses access in Sharkfin.
+//
+// Launch
+// ------
+// The ticket is in the fragment of launch_url, which browsers never send to a
+// server. The launch page sends it in RedeemPreviewTicketRequest to its own
+// origin. It works once. Pylon then sets the host-only cookie
+// __Host-pylon-preview and answers with Cache-Control: private, no-store. A
+// refused ticket gets AppAccessError.
+//
+// launch_url and ticket are secrets: nobody may log them, store them, or put them
+// in a chat message.
+
+// NexusPreviewTarget is a named endpoint of a Nexus VM.
+message NexusPreviewTarget {
+  string vm_id = 1;
+  // Name of the endpoint on that VM.
+  string endpoint_name = 2;
+}
+
+// LocalPreviewTarget is an endpoint registered in Pylon.
+message LocalPreviewTarget {
+  string endpoint_id = 1;
+}
+
+// CreatePreviewTargetRequest registers what a preview shows. Exactly one target
+// is required.
+message CreatePreviewTargetRequest {
+  oneof target {
+    NexusPreviewTarget nexus = 1;
+    LocalPreviewTarget local = 2;
+  }
+}
+
+// CreatePreviewTargetResponse names the registered target.
+message CreatePreviewTargetResponse {
+  // Opaque reference, bound to the target in Pylon's own store. It gives no
+  // access by itself: Pylon checks every viewer.
+  string preview_ref = 1;
+}
+
+// CreatePreviewRequest opens a preview for the signed-in viewer. It has no target
+// field on purpose: don't add one. See "Targets" at the top of this file.
+message CreatePreviewRequest {
+  // CreatePreviewTargetResponse.preview_ref. Required.
+  string preview_ref = 1;
+  // Origin of the page that shows the preview in a frame (for example
+  // "https://fort.example.com"). Optional: omitted means relay-only mode. When
+  // set, it must be the configured origin of the Fort, and Pylon allows it in
+  // the frame-ancestors of the preview, and nowhere else.
+  string parent_origin = 2;
+}
+
+// CreatePreviewResponse says how to reach the preview.
+message CreatePreviewResponse {
+  // ID for /v1/previews/{id} and its proxy.
+  string preview_id = 1;
+  // Isolated origin of this one preview, under app_domain. Empty in relay-only
+  // mode.
+  string origin = 2;
+  // SECRET: "<origin>/.well-known/workfort/preview-launch/#<ticket>", with a
+  // ticket that works once. Empty in relay-only mode. Open it unchanged. Never
+  // log it or store it in Sharkfin's history.
+  string launch_url = 3 [debug_redact = true];
+  // When the preview ends.
+  google.protobuf.Timestamp expires_at = 4;
+}
+
+// RedeemPreviewTicketRequest is sent by the launch page to its own origin.
+message RedeemPreviewTicketRequest {
+  // SECRET: the ticket from the fragment of CreatePreviewResponse.launch_url.
+  // Works once. Never log it.
+  string ticket = 1 [debug_redact = true];
+}
+
+// RedeemPreviewTicketResponse confirms the preview session. The session itself is
+// in the cookie, never in this body.
+message RedeemPreviewTicketResponse {
+  string preview_id = 1;
+  // When the preview ends.
+  google.protobuf.Timestamp expires_at = 2;
+}

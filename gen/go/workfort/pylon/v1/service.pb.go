@@ -292,8 +292,16 @@ type ServiceList struct {
 	// /ui/health, and /api/discovery doesn't have them. Omitted when there are
 	// none.
 	CeremonyOrigins []*CeremonyOrigin `protobuf:"bytes,2,rep,name=ceremony_origins,json=ceremonyOrigins,proto3" json:"ceremony_origins,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// Pattern for the CSP frame-src of the app shell that matches the isolated
+	// origins of this Fort's previews (preview.proto): for example
+	// "https://*.apps.example.com" on a Connected Fort with an app_domain, or
+	// "http://*.localhost:<port>" on an Embedded Fort. Pylon takes it only from
+	// its own configuration and listener, never from a service's /ui/health, and
+	// the unauthenticated /api/discovery doesn't have it. Omitted when previews
+	// are unavailable.
+	PreviewOriginPattern string `protobuf:"bytes,3,opt,name=preview_origin_pattern,json=previewOriginPattern,proto3" json:"preview_origin_pattern,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *ServiceList) Reset() {
@@ -338,6 +346,13 @@ func (x *ServiceList) GetCeremonyOrigins() []*CeremonyOrigin {
 		return x.CeremonyOrigins
 	}
 	return nil
+}
+
+func (x *ServiceList) GetPreviewOriginPattern() string {
+	if x != nil {
+		return x.PreviewOriginPattern
+	}
+	return ""
 }
 
 // OidcDiscovery is the `oidc` object of `GET /api/discovery`.
@@ -707,10 +722,11 @@ const file_workfort_pylon_v1_service_proto_rawDesc = "" +
 	"\b_ui_hashB\x10\n" +
 	"\x0e_commands_pathB\r\n" +
 	"\v_project_idB\v\n" +
-	"\t_route_id\"\x98\x01\n" +
+	"\t_route_id\"\xce\x01\n" +
 	"\vServiceList\x12;\n" +
 	"\bservices\x18\x01 \x03(\v2\x1f.workfort.pylon.v1.ServiceEntryR\bservices\x12L\n" +
-	"\x10ceremony_origins\x18\x02 \x03(\v2!.workfort.pylon.v1.CeremonyOriginR\x0fceremonyOrigins\"c\n" +
+	"\x10ceremony_origins\x18\x02 \x03(\v2!.workfort.pylon.v1.CeremonyOriginR\x0fceremonyOrigins\x124\n" +
+	"\x16preview_origin_pattern\x18\x03 \x01(\tR\x14previewOriginPattern\"c\n" +
 	"\rOidcDiscovery\x12\x1d\n" +
 	"\n" +
 	"issuer_url\x18\x01 \x01(\tR\tissuerUrl\x12\x1b\n" +

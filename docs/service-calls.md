@@ -456,6 +456,8 @@ exists here and at least one side still uses a hand-written struct.
 | Scope, Starport → Pylon | app catalogs that the Fort approves (`GET /api/catalog-sources`); Scope also changes them, for super admins (`/api/admin/catalog-sources`) | `pylon/v1/catalog_source.proto` | Defined; new here |
 | Scope → Pylon | usage telemetry and update notice settings (`/api/admin/telemetry`, `/api/admin/update-notices`) | `pylon/v1/telemetry.proto`, `pylon/v1/update_notices.proto` | Defined; new here |
 | Scope → Pylon | shared WorkFort UI: `GET /api/shared-ui/manifest`, then the files under `/api/shared-ui/builds/{build_id}/` | `SharedUIManifest` (`pylon/v1/shared_ui.proto`); the files are not JSON | Defined; new here |
+| Service or VM owner → Pylon | register and revoke what a Live Design preview shows (`POST /v1/preview-targets`, `DELETE /v1/preview-targets/{preview_ref}`); see [Live Design previews in Pylon](#live-design-previews-in-pylon) | `CreatePreviewTargetRequest`, `CreatePreviewTargetResponse` (`pylon/v1/preview.proto`) | Defined; new here |
+| Scope → Pylon | open and end a Live Design preview as the viewer (`/v1/previews...`), and the CSP `frame-src` pattern of preview origins from `GET /api/services` | `CreatePreviewRequest`, `CreatePreviewResponse` (`pylon/v1/preview.proto`), `ServiceList.preview_origin_pattern`; the proxy carries the target's own traffic | Defined; new here |
 | Scope → any service | slash-command manifest at `commands_path` (Nexus and Hive: `GET /v1/commands`) and the Markdown answers of its endpoints, with an optional `summary` of meters | `SlashCommandManifest`, `SlashCommandAnswer` (`common/v1/command.proto`) | Defined; `summary` is new here |
 | Scope → any service | completions of a slash command's argument (`GET <completions_endpoint>?q=<query>&limit=<n>`), as the viewer | `SlashCommandCompletionsResponse` (`common/v1/command.proto`) | Defined; new here |
 | Scope → Sharkfin, Factory, Nexus, Flow, Combine, Starport | storage usage (`GET /v1/storage/usage`), as the viewer; see [Storage usage](#storage-usage) | `GetStorageUsageRequest` (query), `StorageUsage` (`common/v1/storage_usage.proto`) | Defined; new here |
@@ -1066,6 +1068,29 @@ packaged into its own build. The rules, all in
   over unsaved edits.
 - **Nothing else breaks.** With a missing manifest, an offline Pylon or an incompatible
   bundle, sign-in, local bootstrap, recovery and all other apps keep working.
+
+### Live Design previews in Pylon
+
+A preview shows a running HTTP and WebSocket server to one signed-in viewer. The
+rules are in [`preview.proto`](../proto/workfort/pylon/v1/preview.proto):
+
+- **The owner registers, the viewer only refers.** The authorized owner of a service or VM
+  registers the target and gets an opaque `preview_ref`. `CreatePreviewRequest` has no
+  target field, so a viewer can't point Pylon at another VM or endpoint.
+- **Sharkfin decides who sees it.** Pylon resolves `preview_ref` in its own store and asks
+  Sharkfin (`POST /api/v1/live-designs/access-check`) for the signed-in viewer.
+- **Relay-only mode,** without `parent_origin`: works without an `app_domain`. `origin` and
+  `launch_url` are empty, and the client reads `/v1/previews/{id}/proxy`.
+- **Web mode,** with `parent_origin`, which must be the Fort's configured origin: an isolated
+  origin per preview under `app_domain`; `409` with `AppAccessError` without one.
+- **The proxy is for the viewer who created the preview,** with their Fort session. Pylon
+  removes every `Cookie` and `Authorization` header before it forwards a request.
+- **Ending is immediate.** Deleting the preview or its target, or losing access in Sharkfin,
+  also ends open HTTP requests and WebSockets.
+- **Secrets.** `launch_url` and `ticket` are marked `debug_redact`. Never log them or store
+  them in Sharkfin's history. The answers that carry or redeem them are `private, no-store`.
+- **Frames.** `ServiceList.preview_origin_pattern` is what Scope puts in `frame-src`. It comes
+  from Pylon's own configuration, and is absent when previews are unavailable.
 
 ### Microfrontend verification
 
@@ -1694,7 +1719,7 @@ its `/api/v1/channels/{channel}/messages/{seq}/references` route, its `.../card-
 its `/api/v1/live-designs...` and `/api/v1/channels/{channel}/live-designs` routes,
 its `/api/v1/me/avatar`, `/api/v1/avatars/{avatar_ref}`, `/api/v1/me/status`, `/api/v1/auto-away-policy` and `/api/v1/me/auto-away` routes,
 the `.../policy/setup-grants/...` routes of Flow, Hive, Combine and Sharkfin, Combine's `/api/v1/repos/{repo}/revisions/...` routes,
-Hive's `/v1/directory/teams/history-checkpoint`, `/v1/authz/invalidations/stream`, `/v1/agents/me/pause/watch`, `/v1/fleet/...`, `/v1/documents/{id}/attachments`, `/v1/me/devices/grants`, `/v1/runtime-env...` and `/v1/settings/keepers` routes, Pylon's `/api/shared-ui/...` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`,
+Hive's `/v1/directory/teams/history-checkpoint`, `/v1/authz/invalidations/stream`, `/v1/agents/me/pause/watch`, `/v1/fleet/...`, `/v1/documents/{id}/attachments`, `/v1/me/devices/grants`, `/v1/runtime-env...` and `/v1/settings/keepers` routes, Pylon's `/api/shared-ui/...`, `/v1/preview-targets...`, `/v1/previews...` and `/.well-known/workfort/preview-launch/redeem` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`,
 `GET /v1/vms/{id}/exec/stream`, `/v1/vms/{id}/exec-tokens...`, `/v1/config/exec` and the `/v1/peer/remote-devices/...` and `/v1/delegated/jobs/{id}/...` routes, are newer: their types were added here first.
 
 `A` → `B` is the request and the answer; a single type is the only JSON body. "Typed"
@@ -1705,13 +1730,13 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 
 | Service | Routes | Typed | No type needed | Missing |
 | --- | --- | --- | --- | --- |
-| Flow | 183 | 153 | 30 | 0 |
-| Hive | 224 | 191 | 33 | 0 |
-| Nexus | 272 | 215 | 57 | 0 |
-| Combine | 148 | 135 | 13 | 0 |
-| Sharkfin | 140 | 114 | 26 | 0 |
-| Pylon | 67 | 52 | 15 | 0 |
-| **All** | 1034 | 860 | 174 | 0 |
+| Flow | 216 | 185 | 31 | 0 |
+| Hive | 252 | 218 | 34 | 0 |
+| Nexus | 290 | 233 | 57 | 0 |
+| Combine | 177 | 164 | 13 | 0 |
+| Sharkfin | 184 | 152 | 32 | 0 |
+| Pylon | 74 | 55 | 19 | 0 |
+| **All** | 1193 | 1007 | 186 | 0 |
 
 ### Flow
 
@@ -2869,6 +2894,7 @@ answers of the route, network policy, endpoint and certificate settings APIs und
 | any | `/.well-known/openid-configuration` | None: defined by OAuth 2.0 and OpenID Connect |
 | GET | `/.well-known/workfort/browser-check/` | None: web page or no body |
 | POST | `/.well-known/workfort/browser-check/start` | None: web page or no body |
+| POST | `/.well-known/workfort/preview-launch/redeem` | `RedeemPreviewTicketRequest` → `RedeemPreviewTicketResponse`, on the preview's own origin |
 | GET | `/api/admin/catalog-sources` | `ListCatalogSourcesResponse` |
 | POST | `/api/admin/catalog-sources` | `CreateCatalogSourceRequest` → `CatalogSource` |
 | GET | `/api/admin/catalog-sources/{id}` | `CatalogSource` |
@@ -2926,6 +2952,12 @@ answers of the route, network policy, endpoint and certificate settings APIs und
 | GET | `/v1/network-policies/{name}` | `GetNetworkPolicyResponse` |
 | PATCH | `/v1/network-policies/{name}` | `UpdateNetworkPolicyRequest` → `UpdateNetworkPolicyResponse` |
 | DELETE | `/v1/network-policies/{name}` | `DeleteNetworkPolicyResponse` |
+| POST | `/v1/preview-targets` | `CreatePreviewTargetRequest` → `CreatePreviewTargetResponse` |
+| DELETE | `/v1/preview-targets/{preview_ref}` | None: no JSON body |
+| POST | `/v1/previews` | `CreatePreviewRequest` → `CreatePreviewResponse` |
+| DELETE | `/v1/previews/{id}` | None: no JSON body |
+| any | `/v1/previews/{id}/proxy` | None: the target's own HTTP and WebSocket |
+| any | `/v1/previews/{id}/proxy/{path...}` | None: the target's own HTTP and WebSocket |
 | GET | `/v1/routes` | `ListRoutesResponse` |
 | POST | `/v1/routes` | `CreateRouteRequest` → `CreateRouteResponse` |
 | GET | `/v1/routes/{id}` | `GetRouteResponse` |

@@ -162,6 +162,7 @@ export * from "./gen/workfort/pylon/v1/service_pb.js";
 export * from "./gen/workfort/pylon/v1/ceremony_origin_pb.js";
 export * from "./gen/workfort/pylon/v1/theme_pb.js";
 export * from "./gen/workfort/pylon/v1/app_access_pb.js";
+export * from "./gen/workfort/pylon/v1/preview_pb.js";
 export * from "./gen/workfort/pylon/v1/game_launch_pb.js";
 export * from "./gen/workfort/pylon/v1/route_pb.js";
 export * from "./gen/workfort/pylon/v1/endpoint_pb.js";
