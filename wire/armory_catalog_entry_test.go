@@ -23,17 +23,19 @@ type catalogEntryBody struct {
 	Body     json.RawMessage
 }
 
+type catalogEntry struct {
+	ID          string
+	SameAsBase  *bool `json:"same_as_base"`
+	Published   json.RawMessage
+	Canonical   string
+	EntryDigest string `json:"entry_digest"`
+}
+
 type catalogEntryVectors struct {
 	ManifestKeys map[string][]string `json:"manifest_keys"`
 	ArmoryKeys   []string            `json:"armory_keys"`
-	Entries      []struct {
-		ID          string
-		SameAsBase  *bool `json:"same_as_base"`
-		Published   json.RawMessage
-		Canonical   string
-		EntryDigest string `json:"entry_digest"`
-	}
-	Inputs []struct {
+	Entries      []catalogEntry
+	Inputs       []struct {
 		ID, Request string
 		App         json.RawMessage
 		Status      int
@@ -115,7 +117,8 @@ func writeJCS(t *testing.T, b *strings.Builder, v any) {
 	}
 }
 
-// canonicalEntry is the input of entry_digest for an app written as in catalog.json.
+// canonicalEntry is the input of entry_digest for an app written as in catalog.json. An
+// empty tags is left out, so that apps without tags keep the digest from before the field.
 func canonicalEntry(t *testing.T, manifestKeys []string, app []byte) string {
 	t.Helper()
 	dec := json.NewDecoder(bytes.NewReader(app))
@@ -125,6 +128,9 @@ func canonicalEntry(t *testing.T, manifestKeys []string, app []byte) string {
 		t.Fatal(err)
 	}
 	maps.DeleteFunc(doc, func(k string, _ any) bool { return !slices.Contains(manifestKeys, k) })
+	if tags, ok := doc["tags"].([]any); ok && len(tags) == 0 {
+		delete(doc, "tags")
+	}
 	var b strings.Builder
 	writeJCS(t, &b, doc)
 	return b.String()
@@ -187,6 +193,64 @@ func TestArmoryEntryDigest(t *testing.T) {
 				t.Error("the entry digest is the image digest")
 			}
 		})
+	}
+}
+
+// An app without tags has the digest from before the field, whether the key is absent or
+// an empty list. Any change to the tags, also of their order, changes the digest.
+func TestArmoryEntryDigestTags(t *testing.T) {
+	const beforeTags = "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+	v := loadCatalogEntryVectors(t)
+	seen := map[string]string{}
+	for id, want := range map[string]struct {
+		json string // of the key as published
+		tags []string
+	}{
+		"base":           {"[]", nil},
+		"tags-absent":    {"", nil},
+		"tags":           {`["chat","matrix","self-hosted"]`, []string{"chat", "matrix", "self-hosted"}},
+		"tags-reordered": {`["matrix","chat","self-hosted"]`, []string{"matrix", "chat", "self-hosted"}},
+		"tags-changed":   {`["chat","matrix","federated"]`, []string{"chat", "matrix", "federated"}},
+	} {
+		i := slices.IndexFunc(v.Entries, func(e catalogEntry) bool { return e.ID == id })
+		if i < 0 {
+			t.Fatalf("no entry %s", id)
+		}
+		e := v.Entries[i]
+		var published map[string]json.RawMessage
+		if err := json.Unmarshal(e.Published, &published); err != nil {
+			t.Fatal(err)
+		}
+		var key bytes.Buffer
+		if raw, ok := published["tags"]; ok {
+			if err := json.Compact(&key, raw); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if key.String() != want.json {
+			t.Errorf("%s publishes tags %q, want %q", id, key.String(), want.json)
+		}
+		var app, again armoryv1.CatalogApp
+		if err := protojson.Unmarshal(e.Published, &app); err != nil {
+			t.Fatal(err)
+		}
+		if err := protojson.Unmarshal(writeCatalogJSON(t, &app), &again); err != nil {
+			t.Fatal(err)
+		}
+		if !slices.Equal(app.GetTags(), want.tags) || !proto.Equal(&app, &again) {
+			t.Errorf("%s has tags %q, then %q, want %q", id, app.GetTags(), again.GetTags(), want.tags)
+		}
+		got := sha256Digest([]byte(canonicalEntry(t, v.ManifestKeys["app"], writeCatalogJSON(t, &app))))
+		if len(want.tags) == 0 {
+			if got != beforeTags {
+				t.Errorf("%s: digest %s, want the one from before tags", id, got)
+			}
+			continue
+		}
+		if other, ok := seen[got]; ok || got == beforeTags {
+			t.Errorf("%s has the digest of another entry %s", id, other)
+		}
+		seen[got] = id
 	}
 }
 
