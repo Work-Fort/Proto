@@ -142,14 +142,17 @@ type CatalogApp struct {
 	//
 	//   - The members of the published app that a manifest can have, and no others: id,
 	//     name, label, version, tagline, description, category, author, license,
-	//     repo_url, docs_url, min_voidable_ui, min_scope_version, commands and container,
-	//     with all that is in them. So verification, icon_url, entry_digest and
+	//     repo_url, docs_url, min_voidable_ui, min_scope_version, commands, container and
+	//     tags, with all that is in them. So verification, icon_url, entry_digest and
 	//     release_artifacts are not in it, nor is anything beside the app, such as
 	//     Catalog.updated_at.
 	//   - Written as in catalog.json (see the top of this file): snake_case keys, an
 	//     unset optional field left out and never null, a set one kept also if it is
 	//     false or empty, and an empty list kept as []. health_path is the published
 	//     value, so "/ui/health" if the publisher left it out.
+	//   - Except tags: if it is absent or empty, the key is left out, also when
+	//     catalog.json has "tags": []. So an app without tags keeps the digest that it had
+	//     before the field existed.
 	//   - Lists in their published order. JCS sorts only the keys of objects.
 	//
 	// So it stays the same when only a verification, the icon, release_artifacts, the
@@ -162,8 +165,9 @@ type CatalogApp struct {
 	// digest. How release artifacts are delivered is in ReleaseArtifactBinding.
 	//
 	// A new manifest field changes the digest only of the apps that set it, so it must be
-	// optional. Whoever computes the digest again needs to know the field: a mismatch can
-	// also mean that the reader is older than the catalog.
+	// optional, and a new list must be left out when it is empty, as tags is. Whoever
+	// computes the digest again needs to know the field: a mismatch can also mean that the
+	// reader is older than the catalog.
 	//
 	// The first release that writes this field must also change the ETag of catalog.json.
 	//
@@ -186,8 +190,17 @@ type CatalogApp struct {
 	//
 	// Cases: contract-tests/armory_release_delivery_v1.json.
 	ReleaseArtifacts *ReleaseArtifactBinding `protobuf:"bytes,19,opt,name=release_artifacts,proto3,oneof" json:"release_artifacts,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Short lowercase tags for the catalog card and search, such as "chat", "matrix" or
+	// "self-hosted", in the order the publisher chose. Optional: absent and empty both
+	// mean that the app has none. They come from the app's manifest and add to category,
+	// which a card always shows first.
+	//
+	// An empty list is not in entry_digest, unlike other empty lists; see there.
+	//
+	// Cases: contract-tests/armory_catalog_entry_v1.json.
+	Tags          []string `protobuf:"bytes,20,rep,name=tags,proto3" json:"tags,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CatalogApp) Reset() {
@@ -349,6 +362,13 @@ func (x *CatalogApp) GetEntryDigest() string {
 func (x *CatalogApp) GetReleaseArtifacts() *ReleaseArtifactBinding {
 	if x != nil {
 		return x.ReleaseArtifacts
+	}
+	return nil
+}
+
+func (x *CatalogApp) GetTags() []string {
+	if x != nil {
+		return x.Tags
 	}
 	return nil
 }
@@ -1223,7 +1243,7 @@ const file_workfort_armory_v1_catalog_proto_rawDesc = "" +
 	"\n" +
 	"updated_at\x18\x02 \x01(\tR\n" +
 	"updated_at\x122\n" +
-	"\x04apps\x18\x03 \x03(\v2\x1e.workfort.armory.v1.CatalogAppR\x04apps\"\xc6\a\n" +
+	"\x04apps\x18\x03 \x03(\v2\x1e.workfort.armory.v1.CatalogAppR\x04apps\"\xda\a\n" +
 	"\n" +
 	"CatalogApp\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
@@ -1245,7 +1265,8 @@ const file_workfort_armory_v1_catalog_proto_rawDesc = "" +
 	"\tcontainer\x18\x10 \x01(\v2$.workfort.armory.v1.CatalogContainerR\tcontainer\x12]\n" +
 	"\fverification\x18\x11 \x01(\v24.workfort.armory.v1.CatalogVerificationCompatibilityH\x05R\fverification\x88\x01\x01\x12'\n" +
 	"\fentry_digest\x18\x12 \x01(\tH\x06R\fentry_digest\x88\x01\x01\x12]\n" +
-	"\x11release_artifacts\x18\x13 \x01(\v2*.workfort.armory.v1.ReleaseArtifactBindingH\aR\x11release_artifacts\x88\x01\x01B\v\n" +
+	"\x11release_artifacts\x18\x13 \x01(\v2*.workfort.armory.v1.ReleaseArtifactBindingH\aR\x11release_artifacts\x88\x01\x01\x12\x12\n" +
+	"\x04tags\x18\x14 \x03(\tR\x04tagsB\v\n" +
 	"\t_repo_urlB\v\n" +
 	"\t_docs_urlB\v\n" +
 	"\t_icon_urlB\x12\n" +

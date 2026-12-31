@@ -77,8 +77,11 @@ function jcs(value: JsonValue): string {
   const members = Object.keys(value).sort();
   return `{${members.map((key) => `${JSON.stringify(key)}:${jcs(value[key] as JsonValue)}`).join(",")}}`;
 }
-const entryDigest = (app: JsonObject) =>
-  digestOf(jcs(Object.fromEntries(Object.entries(app).filter(([key]) => manifestKeys.includes(key)))));
+/** An empty tags is not in the digest (catalog.proto). */
+const entryDigest = ({ tags, ...app }: JsonObject) => {
+  const manifest = Array.isArray(tags) && tags.length > 0 ? { ...app, tags } : app;
+  return digestOf(jcs(Object.fromEntries(Object.entries(manifest).filter(([key]) => manifestKeys.includes(key)))));
+};
 
 /** Reads a body, refusing unknown keys, and writes it as Armory does (catalog.proto). */
 function rewrite(schema: DescMessage, body: JsonValue): JsonValue {

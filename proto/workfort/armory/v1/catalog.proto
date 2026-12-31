@@ -84,14 +84,17 @@ message CatalogApp {
   //
   //   - The members of the published app that a manifest can have, and no others: id,
   //     name, label, version, tagline, description, category, author, license,
-  //     repo_url, docs_url, min_voidable_ui, min_scope_version, commands and container,
-  //     with all that is in them. So verification, icon_url, entry_digest and
+  //     repo_url, docs_url, min_voidable_ui, min_scope_version, commands, container and
+  //     tags, with all that is in them. So verification, icon_url, entry_digest and
   //     release_artifacts are not in it, nor is anything beside the app, such as
   //     Catalog.updated_at.
   //   - Written as in catalog.json (see the top of this file): snake_case keys, an
   //     unset optional field left out and never null, a set one kept also if it is
   //     false or empty, and an empty list kept as []. health_path is the published
   //     value, so "/ui/health" if the publisher left it out.
+  //   - Except tags: if it is absent or empty, the key is left out, also when
+  //     catalog.json has "tags": []. So an app without tags keeps the digest that it had
+  //     before the field existed.
   //   - Lists in their published order. JCS sorts only the keys of objects.
   //
   // So it stays the same when only a verification, the icon, release_artifacts, the
@@ -104,8 +107,9 @@ message CatalogApp {
   // digest. How release artifacts are delivered is in ReleaseArtifactBinding.
   //
   // A new manifest field changes the digest only of the apps that set it, so it must be
-  // optional. Whoever computes the digest again needs to know the field: a mismatch can
-  // also mean that the reader is older than the catalog.
+  // optional, and a new list must be left out when it is empty, as tags is. Whoever
+  // computes the digest again needs to know the field: a mismatch can also mean that the
+  // reader is older than the catalog.
   //
   // The first release that writes this field must also change the ETag of catalog.json.
   //
@@ -128,6 +132,15 @@ message CatalogApp {
   //
   // Cases: contract-tests/armory_release_delivery_v1.json.
   optional ReleaseArtifactBinding release_artifacts = 19 [json_name = "release_artifacts"];
+  // Short lowercase tags for the catalog card and search, such as "chat", "matrix" or
+  // "self-hosted", in the order the publisher chose. Optional: absent and empty both
+  // mean that the app has none. They come from the app's manifest and add to category,
+  // which a card always shows first.
+  //
+  // An empty list is not in entry_digest, unlike other empty lists; see there.
+  //
+  // Cases: contract-tests/armory_catalog_entry_v1.json.
+  repeated string tags = 20;
 }
 
 // ReleaseArtifactBinding binds a published release to the exact objects of its image,
