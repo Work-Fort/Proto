@@ -29,7 +29,7 @@ describe("worker tool VM", () => {
     expect([res.vmId, res.vmName, res.node, res.execToken]).toEqual([
       "vm_1",
       "tool-vm-1",
-      "https://nexus.example",
+      "https://nexus.example:8443",
       "nxe_example",
     ]);
     expect(res.execTokenExpiresAt && timestampDate(res.execTokenExpiresAt).toISOString()).toBe(

@@ -75,7 +75,9 @@ type CreateWorkerToolVmResponse struct {
 	// Immutable Nexus ID of the VM. Exec calls take this, not the name.
 	VmId   string `protobuf:"bytes,1,opt,name=vm_id,json=vmId,proto3" json:"vm_id,omitempty"`
 	VmName string `protobuf:"bytes,2,opt,name=vm_name,json=vmName,proto3" json:"vm_name,omitempty"`
-	// Nexus node URL to send exec calls to.
+	// Exact base URL of the Nexus node that has the VM, with http:// or https:// and
+	// without a trailing slash, such as "https://nexus.example:8443". Not a node name.
+	// Exec calls go directly to it: {node}/v1/vms/{vm_id}/exec/stream.
 	Node string `protobuf:"bytes,3,opt,name=node,proto3" json:"node,omitempty"`
 	// SECRET: short-lived single-VM exec token for this tool VM only. Never log or
 	// store it.

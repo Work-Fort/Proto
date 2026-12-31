@@ -12,16 +12,24 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 // REST (Flow):
 //   POST /v1/items/{id}/worker/tool-vm  CreateWorkerToolVmRequest
 //                                       -> CreateWorkerToolVmResponse (201,
-//                                       Cache-Control: no-store)
+//                                       Cache-Control: private, no-store)
 //
 // Who may call: only the active worker key of this item, for the attempt that
-// spawn_attempt_id names. Any other caller, item or attempt is refused with 403
-// or 404.
+// spawn_attempt_id names. The ID says which attempt is meant and is no
+// credential: the key of an older attempt is refused also with the current ID.
+// Any other caller, item or attempt is refused with 403 or 404, which changes
+// nothing about the current tool VM or its token.
 //
-// One tool VM per worker attempt. A repeated call for the same active attempt
-// answers with the same tool VM and a new exec_token, after Flow has revoked the
-// one before. So a caller that lost an answer calls again, and only the token of
-// the latest answer works.
+// One tool VM per worker attempt. Creating the VM is idempotent, the credential
+// isn't: a repeated call for the same active attempt is a 201 too, with the same
+// tool VM and a new exec_token. Flow first revokes the VM's earlier exec tokens,
+// which closes their open exec streams, and then mints the new one. So a repeat
+// recovers a lost answer, or gets a fresh token before the old one expires. Do
+// the latter only between tool steps, while no exec stream has to survive,
+// background jobs included.
+//
+// The workspace in the tool VM is always mounted at /workspace, so no field says
+// where it is.
 //
 // exec_token is a secret for this VM only (workfort/nexus/v1/vm_api.proto, "Exec
 // tokens"). Never log it, never store it in secret_files and never cache it
@@ -39,7 +47,9 @@ message CreateWorkerToolVmResponse {
   // Immutable Nexus ID of the VM. Exec calls take this, not the name.
   string vm_id = 1;
   string vm_name = 2;
-  // Nexus node URL to send exec calls to.
+  // Exact base URL of the Nexus node that has the VM, with http:// or https:// and
+  // without a trailing slash, such as "https://nexus.example:8443". Not a node name.
+  // Exec calls go directly to it: {node}/v1/vms/{vm_id}/exec/stream.
   string node = 3;
   // SECRET: short-lived single-VM exec token for this tool VM only. Never log or
   // store it.

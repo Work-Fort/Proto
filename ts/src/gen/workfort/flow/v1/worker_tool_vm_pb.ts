@@ -55,7 +55,9 @@ export type CreateWorkerToolVmResponse = Message<"workfort.flow.v1.CreateWorkerT
   vmName: string;
 
   /**
-   * Nexus node URL to send exec calls to.
+   * Exact base URL of the Nexus node that has the VM, with http:// or https:// and
+   * without a trailing slash, such as "https://nexus.example:8443". Not a node name.
+   * Exec calls go directly to it: {node}/v1/vms/{vm_id}/exec/stream.
    *
    * @generated from field: string node = 3;
    */
