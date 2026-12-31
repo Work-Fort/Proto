@@ -58,6 +58,13 @@ it.each(["UserStatus", "UserProfileUpdated", "ChatUser", "UserPresence"])("%s ca
   expect(() => fromJson(schema, { appear_offline: true })).toThrow();
 });
 
+it.each(["", "Sam Rivera"])("a chat user has the display name '%s', omitted when empty", (displayName) => {
+  const schema = proto.ChatUserSchema;
+  const body: JsonValue = { username: "sam", ...(displayName === "" ? {} : { display_name: displayName }) };
+  expect(fromJson(schema, body).displayName).toBe(displayName);
+  expect(proto.toWireJson(schema, create(schema, { username: "sam", displayName }))).toEqual(body);
+});
+
 it.each([undefined, false, true])("a status request keeps appear_offline %s", (appearOffline) => {
   const schema = proto.SetMyStatusRequestSchema;
   const body: JsonValue = { text: "Lunch", ...(appearOffline === undefined ? {} : { appear_offline: appearOffline }) };

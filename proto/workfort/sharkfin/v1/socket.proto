@@ -187,6 +187,10 @@ message ChatUser {
   string avatar_ref = 9;
   // Unset when the user has none.
   UserStatus status = 10;
+  // Human-readable display name from the user's identity, for example
+  // "Sam Rivera". Optional and omitted when empty. For display only, never used
+  // for identity or authorization.
+  string display_name = 11;
 }
 
 // SocketSendMessageRequest is the `send_message` request. Unlike
