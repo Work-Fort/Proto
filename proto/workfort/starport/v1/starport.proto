@@ -105,10 +105,10 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/starport/v1;star
 //
 // The fingerprint covers artifact_imports, with every field of every entry. So the
 // same key with another release_id or platform, or with an entry more or less, is
-// 409 IDEMPOTENCY_CONFLICT and transfers nothing. A delivery link is never part of
-// the fingerprint: it is not in the request, and Starport may have got new ones
-// since. The same request gives the original Operation then too, and starts no
-// other transfer.
+// 409 IDEMPOTENCY_CONFLICT and transfers nothing. Where the catalog and its objects
+// are is never part of the fingerprint: neither the URL of the catalog nor its
+// artifact_base_url is in the request, and either may have changed since. The same
+// request gives the original Operation then too, and starts no other transfer.
 //
 // Uninstalled. UNINSTALLED is final: the installation and everything below it can
 // be read, but every new POST is 409 INSTALLATION_UNINSTALLED, whatever generation
@@ -145,13 +145,19 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/starport/v1;star
 //     anything to Factory, also if the release has a catalog_source: a
 //     CatalogSourceRef alone is only for display. The images must then be in
 //     Factory already. No other request imports anything.
-//   - Every entry MUST be authorized before Starport asks Armory for a delivery
-//     link, downloads anything or pushes anything to Factory: the caller may make
-//     the request, the project is enrolled for the catalog, and writing to
-//     target_image_repo_id in Factory is allowed. Otherwise the answer is 403
-//     PERMISSION_DENIED, `field` names catalog_id or target_image_repo_id of the
-//     entry, and nothing is stored or transferred for any entry. A repository that
-//     doesn't exist gets the same answer as one that may not be written to.
+//   - Every entry MUST be authorized before Starport fetches the catalog, downloads
+//     anything or pushes anything to Factory: the caller may make the request, the
+//     Fort approves the catalog, and writing to target_image_repo_id in Factory is
+//     allowed. Otherwise the answer is 403 PERMISSION_DENIED, `field` names
+//     catalog_id or target_image_repo_id of the entry, and nothing is stored or
+//     transferred for any entry. A repository that doesn't exist gets the same
+//     answer as one that may not be written to.
+//   - The Fort approves a catalog if catalog_id is the ID of a CatalogSource that
+//     Pylon lists now (GET /api/catalog-sources,
+//     workfort/pylon/v1/catalog_source.proto). Starport has no list of catalogs of
+//     its own, neither in its configuration nor per project. The approval is for the
+//     whole Fort and replaces no permission: installing in the project and writing
+//     to the repository in Factory are checked apart from it.
 //   - (target_image_repo_id, platform_manifest_digest) of every entry MUST be the
 //     (factory_repository_id, digest) of the image of a component of the release in
 //     the same request. Otherwise the answer is 400 and `field` names the entry,
@@ -167,11 +173,13 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/starport/v1;star
 //     differs, such as "artifact_imports[0].entry_id".
 //   - Starport checks all entries before the first transfer: if one is refused,
 //     nothing is stored or transferred for any of them.
-//   - Starport asks Armory, in batches, for delivery links to the objects that
-//     Factory doesn't have. When links expire it asks again only for the objects
-//     that remain, of the same release_id: it never moves to another release. A
-//     delivery link is a secret that lives briefly. It is never in a request, an
-//     operation, a revision, a log or an error, and Starport never stores one.
+//   - Starport reads the ReleaseArtifactBinding of the release_id
+//     (workfort/armory/v1/catalog.proto) from the catalog at CatalogSource.url, and
+//     downloads only the objects that Factory doesn't have. It makes their URLs
+//     itself, from artifact_base_url and the digests. The objects are public and
+//     immutable: there are no links to ask for, and none expire. artifact_base_url
+//     may be on another host than the catalog, and never comes from a request. If an
+//     object isn't there the import fails: Starport never moves to another release.
 //   - Before it uploads anything Starport checks that the release has the
 //     entry_digest, that the manifest has platform_manifest_digest and is the
 //     manifest of one image, that the config is for the platform, and that the
@@ -524,7 +532,8 @@ enum MigrationCompatibility {
 // CatalogSourceRef says which catalog entry a revision was made from. It is only
 // for display and provenance: it gives no access and changes nothing about how the
 // revision is installed. Its presence alone MUST NEVER make Starport fetch an image
-// or push one to Factory; only a CatalogArtifactImportIntent does that.
+// or push one to Factory; only a CatalogArtifactImportIntent does that. It isn't an
+// approval of the catalog either: that is Pylon's CatalogSource.
 message CatalogSourceRef {
   string catalog_id = 1;
   string entry_id = 2;
@@ -537,11 +546,13 @@ message CatalogSourceRef {
 
 // CatalogArtifactImportIntent asks Starport to copy one image, for one platform,
 // from a published release in an Armory catalog to a repository in Factory. See
-// "Imports" at the top of this file. It has no field for an address: a download URL
-// or delivery link in it is an unknown field, and an ID that is one is 400 too.
+// "Imports" at the top of this file. It has no field for an address: a catalog or
+// artifact URL in it is an unknown field, and an ID that is a URL is 400 too.
 message CatalogArtifactImportIntent {
-  // Required: opaque ID of an Armory catalog that the project is enrolled for. Where
-  // that catalog is comes from Starport's own configuration.
+  // Required: workfort.pylon.v1.CatalogSource.id of a catalog that the Fort approves.
+  // Starport gets the URL of the catalog from Pylon (GET /api/catalog-sources). The
+  // approval doesn't replace the permission to install in the project or to write to
+  // target_image_repo_id.
   string catalog_id = 1;
   // Required: ID of the app in the catalog.
   string entry_id = 2;
@@ -1263,7 +1274,7 @@ enum StarportErrorCode {
 message StarportError {
   StarportErrorCode code = 1;
   // Plain-language explanation; the text may change. Never holds a secret, a
-  // cookie, a delivery link or output of a container, and for a 404 never tells "doesn't exist"
+  // cookie or output of a container, and for a 404 never tells "doesn't exist"
   // from "not yours".
   string message = 2;
   // With INVALID_ARGUMENT, and with PERMISSION_DENIED for a missing approval or an

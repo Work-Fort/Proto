@@ -168,6 +168,7 @@ export * from "./gen/workfort/pylon/v1/settings_pb.js";
 export * from "./gen/workfort/pylon/v1/telemetry_pb.js";
 export * from "./gen/workfort/pylon/v1/update_notices_pb.js";
 export * from "./gen/workfort/pylon/v1/service_admin_pb.js";
+export * from "./gen/workfort/pylon/v1/catalog_source_pb.js";
 export * from "./gen/workfort/pylon/v1/policy_admin_pb.js";
 export * from "./gen/workfort/pylon/v1/endpoint_admin_pb.js";
 export * from "./gen/workfort/pylon/v1/admin_error_pb.js";
