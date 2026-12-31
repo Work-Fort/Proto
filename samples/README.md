@@ -196,6 +196,8 @@ that have no generated bindings (Scope's Android parser tests,
 | `flow/v1/run_worker_job_request_minimal.json` | `workfort.flow.v1.RunWorkerJobRequest` (the item's branch and the first profile) |
 | `flow/v1/worker_job.json` | `workfort.flow.v1.WorkerJob` (`GET /v1/items/{id}/jobs/{job_id}`: succeeded, with an artifact) |
 | `flow/v1/list_worker_jobs_response.json` | `workfort.flow.v1.ListWorkerJobsResponse` (`GET /v1/items/{id}/jobs`: a finished job, one that Nexus refused and one being submitted) |
+| `flow/v1/create_worker_tool_vm_request.json` | `workfort.flow.v1.CreateWorkerToolVmRequest` (`POST /v1/items/{id}/worker/tool-vm`) |
+| `flow/v1/create_worker_tool_vm_response.json` | `workfort.flow.v1.CreateWorkerToolVmResponse` (the attempt's tool VM; the token is a made-up one) |
 | `flow/v1/worker_attempt_lease.json` | `workfort.flow.v1.WorkerAttemptLease` (`GET /v1/worker-attempts/{attempt_id}/lease`: active) |
 | `flow/v1/worker_attempt_lease_inactive.json` | `workfort.flow.v1.WorkerAttemptLease` (stopped: `active` is left out) |
 | `flow/v1/runtime_agent_started.json` | `workfort.flow.v1.RuntimeAgentResponse` (`POST /v1/runtime/agents/{id}/start`: no `was_running`) |

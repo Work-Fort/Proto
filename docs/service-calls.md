@@ -438,6 +438,7 @@ exists here and at least one side still uses a hand-written struct.
 | Adjutant → Flow | wake stream, traces, holds, `/ui/health` | existing Flow and common types | Typed |
 | Adjutant → Flow | `GET /v1/items/{id}/attachments` | `ListWorkItemAttachmentsResponse` (`flow/v1/item_attachments.proto`) | Defined |
 | Workers → Flow | jobs: run, list, get (`/v1/items/{id}/jobs`) | `RunWorkerJobRequest`, `WorkerJob`, `ListWorkerJobsResponse` (`flow/v1/worker_job.proto`) | Defined; new here |
+| Workers → Flow | the attempt's own tool VM, with an exec token for it (`POST /v1/items/{id}/worker/tool-vm`) | `CreateWorkerToolVmRequest`, `CreateWorkerToolVmResponse` (`flow/v1/worker_tool_vm.proto`) | Defined; new here |
 | Adjutant → Hive | own record, provisioning, applied profile, handoff | `agent_api.proto`, `provisioning.proto` | Defined |
 | Adjutant → Hive | catalog accounts, sign-ins | `account_api.proto` | Defined |
 | Scope → Pylon | services, discovery, health | `ServiceList`, `DiscoveryResponse` | Typed |
@@ -1622,7 +1623,7 @@ is that of Nexus.
 Every registered route, read from the source on 2026-12-24: combine b8279bf, flow
 b448145, hive 315d49a, nexus 267bcbc, pylon 76b6938, sharkfin d7fc007. Other
 services' calls and the calls of web UIs and CLIs are listed together. Flow's
-`/v1/items/{id}/jobs` routes, its rule-run retry route, `/v1/instances/{id}/events`,
+`/v1/items/{id}/jobs` routes, its `/v1/items/{id}/worker/tool-vm` route, its rule-run retry route, `/v1/instances/{id}/events`,
 `/v1/instances/{id}/peer-intake...` and `/v1/instances/{id}/peer-intakes...`, `/v1/settings/runtime`,
 `/v1/settings/nexus-origins` and its mobile push routes (`/v1/push/sender-info`, `/v1/me/push-registrations...`, `/v1/me/notifications`),
 Sharkfin's `/api/v1/custom-media`, `/api/v1/admin/custom-media`, `/api/v1/admin/external-identities/deactivate` and `.../reactions/custom/{custom_emoji_id}` routes and its `/api/v1/attachments/{id}/check-access` route,
@@ -1642,13 +1643,13 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 
 | Service | Routes | Typed | No type needed | Missing |
 | --- | --- | --- | --- | --- |
-| Flow | 182 | 152 | 30 | 0 |
+| Flow | 183 | 153 | 30 | 0 |
 | Hive | 219 | 186 | 33 | 0 |
 | Nexus | 272 | 215 | 57 | 0 |
 | Combine | 148 | 135 | 13 | 0 |
 | Sharkfin | 140 | 114 | 26 | 0 |
 | Pylon | 61 | 47 | 14 | 0 |
-| **All** | 1022 | 849 | 173 | 0 |
+| **All** | 1023 | 850 | 173 | 0 |
 
 ### Flow
 
@@ -1747,6 +1748,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/v1/items/{id}/worker/logs` | None: log text |
 | POST | `/v1/items/{id}/worker/restart` | `WorkerActionResponse` |
 | POST | `/v1/items/{id}/worker/stop` | `WorkerActionResponse` |
+| POST | `/v1/items/{id}/worker/tool-vm` | `CreateWorkerToolVmRequest` → `CreateWorkerToolVmResponse` |
 | GET | `/v1/keys` | bare array of `FlowApiKey` |
 | POST | `/v1/keys` | `CreateFlowApiKeyRequest` → `CreateFlowApiKeyResponse` |
 | DELETE | `/v1/keys/{id}` | None: no JSON body |
