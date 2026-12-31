@@ -14,11 +14,13 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 //                                       -> CreateWorkerToolVmResponse (201,
 //                                       Cache-Control: private, no-store)
 //
-// Who may call: only the active worker key of this item, for the attempt that
-// spawn_attempt_id names. The ID says which attempt is meant and is no
-// credential: the key of an older attempt is refused also with the current ID.
-// Any other caller, item or attempt is refused with 403 or 404, which changes
-// nothing about the current tool VM or its token.
+// Who may call: The caller authenticates as a worker authorized for this item and
+// supplies the item's current `spawn_attempt_id`. A missing or stale ID is refused
+// with 403 or 404 without rotating tokens. The ID identifies an attempt; it is not
+// proof of which attempt issued the request. With shared credentials, Flow cannot
+// distinguish callers presenting the same worker identity and current ID
+// (implementations issuing per-attempt worker credentials also refuse older
+// attempts' credentials even with a matching ID).
 //
 // One tool VM per worker attempt. Creating the VM is idempotent, the credential
 // isn't: a repeated call for the same active attempt is a 201 too, with the same
