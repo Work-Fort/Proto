@@ -1100,6 +1100,80 @@ func (x *FileLine) GetTruncated() bool {
 	return false
 }
 
+// ListRepoPathsResponse is the answer of GET .../paths: the files of the whole
+// repository at one commit, for finding a file by its path.
+type ListRepoPathsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// As requested, or the repository's default branch.
+	Ref string `protobuf:"bytes,1,opt,name=ref,proto3" json:"ref,omitempty"`
+	// The resolved commit SHA the paths were read from.
+	CommitSha string `protobuf:"bytes,2,opt,name=commit_sha,json=commitSha,proto3" json:"commit_sha,omitempty"`
+	// Repository-relative file paths matching the query (if any).
+	Paths []string `protobuf:"bytes,3,rep,name=paths,proto3" json:"paths,omitempty"`
+	// True when more matching paths exist beyond the returned limit.
+	Truncated     bool `protobuf:"varint,4,opt,name=truncated,proto3" json:"truncated,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListRepoPathsResponse) Reset() {
+	*x = ListRepoPathsResponse{}
+	mi := &file_workfort_combine_v1_browse_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListRepoPathsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListRepoPathsResponse) ProtoMessage() {}
+
+func (x *ListRepoPathsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_combine_v1_browse_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListRepoPathsResponse.ProtoReflect.Descriptor instead.
+func (*ListRepoPathsResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_combine_v1_browse_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *ListRepoPathsResponse) GetRef() string {
+	if x != nil {
+		return x.Ref
+	}
+	return ""
+}
+
+func (x *ListRepoPathsResponse) GetCommitSha() string {
+	if x != nil {
+		return x.CommitSha
+	}
+	return ""
+}
+
+func (x *ListRepoPathsResponse) GetPaths() []string {
+	if x != nil {
+		return x.Paths
+	}
+	return nil
+}
+
+func (x *ListRepoPathsResponse) GetTruncated() bool {
+	if x != nil {
+		return x.Truncated
+	}
+	return false
+}
+
 var File_workfort_combine_v1_browse_proto protoreflect.FileDescriptor
 
 const file_workfort_combine_v1_browse_proto_rawDesc = "" +
@@ -1190,7 +1264,13 @@ const file_workfort_combine_v1_browse_proto_rawDesc = "" +
 	"\bFileLine\x12\x12\n" +
 	"\x04line\x18\x01 \x01(\x05R\x04line\x12\x18\n" +
 	"\acontent\x18\x02 \x01(\tR\acontent\x12\x1c\n" +
-	"\ttruncated\x18\x03 \x01(\bR\ttruncatedBAZ?github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1b\x06proto3"
+	"\ttruncated\x18\x03 \x01(\bR\ttruncated\"|\n" +
+	"\x15ListRepoPathsResponse\x12\x10\n" +
+	"\x03ref\x18\x01 \x01(\tR\x03ref\x12\x1d\n" +
+	"\n" +
+	"commit_sha\x18\x02 \x01(\tR\tcommitSha\x12\x14\n" +
+	"\x05paths\x18\x03 \x03(\tR\x05paths\x12\x1c\n" +
+	"\ttruncated\x18\x04 \x01(\bR\ttruncatedBAZ?github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1b\x06proto3"
 
 var (
 	file_workfort_combine_v1_browse_proto_rawDescOnce sync.Once
@@ -1204,7 +1284,7 @@ func file_workfort_combine_v1_browse_proto_rawDescGZIP() []byte {
 	return file_workfort_combine_v1_browse_proto_rawDescData
 }
 
-var file_workfort_combine_v1_browse_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
+var file_workfort_combine_v1_browse_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
 var file_workfort_combine_v1_browse_proto_goTypes = []any{
 	(*RepoBranch)(nil),               // 0: workfort.combine.v1.RepoBranch
 	(*ListRepoBranchesResponse)(nil), // 1: workfort.combine.v1.ListRepoBranchesResponse
@@ -1220,12 +1300,13 @@ var file_workfort_combine_v1_browse_proto_goTypes = []any{
 	(*DiffLine)(nil),                 // 11: workfort.combine.v1.DiffLine
 	(*ListFileLinesResponse)(nil),    // 12: workfort.combine.v1.ListFileLinesResponse
 	(*FileLine)(nil),                 // 13: workfort.combine.v1.FileLine
-	(*timestamppb.Timestamp)(nil),    // 14: google.protobuf.Timestamp
+	(*ListRepoPathsResponse)(nil),    // 14: workfort.combine.v1.ListRepoPathsResponse
+	(*timestamppb.Timestamp)(nil),    // 15: google.protobuf.Timestamp
 }
 var file_workfort_combine_v1_browse_proto_depIdxs = []int32{
 	0,  // 0: workfort.combine.v1.ListRepoBranchesResponse.branches:type_name -> workfort.combine.v1.RepoBranch
 	2,  // 1: workfort.combine.v1.ListRepoTagsResponse.tags:type_name -> workfort.combine.v1.RepoTag
-	14, // 2: workfort.combine.v1.RepoCommit.date:type_name -> google.protobuf.Timestamp
+	15, // 2: workfort.combine.v1.RepoCommit.date:type_name -> google.protobuf.Timestamp
 	4,  // 3: workfort.combine.v1.ListRepoCommitsResponse.commits:type_name -> workfort.combine.v1.RepoCommit
 	4,  // 4: workfort.combine.v1.GetRepoCommitResponse.commit:type_name -> workfort.combine.v1.RepoCommit
 	8,  // 5: workfort.combine.v1.GetRepoCommitResponse.diff:type_name -> workfort.combine.v1.RepoDiff
@@ -1253,7 +1334,7 @@ func file_workfort_combine_v1_browse_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_combine_v1_browse_proto_rawDesc), len(file_workfort_combine_v1_browse_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   14,
+			NumMessages:   15,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -6,8 +6,9 @@ import "google/protobuf/timestamp.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1";
 
-// Browsing a repository: branches, tags, commits, diffs and file lines (source:
-// Combine internal/infra/httpapi/api_browse.go, internal/domain/diff.go).
+// Browsing a repository: branches, tags, commits, diffs, file lines and file
+// paths (source: Combine internal/infra/httpapi/api_browse.go,
+// internal/domain/diff.go).
 //
 // REST (Combine), under /api/v1/repos/{repo}:
 //   GET .../branches       -> bare array of RepoBranch
@@ -19,6 +20,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combi
 //                          (?base=, ?head=, ?mode=, ?path=, ?full=true)
 //   GET .../blobs/lines    -> ListFileLinesResponse
 //                          (?ref=, ?path=, ?start=, ?end=, at most 500 lines)
+//   GET .../paths          -> ListRepoPathsResponse
+//                          (?ref=, ?q=, ?limit=)
 //
 // The bare arrays become ListRepoBranchesResponse and ListRepoTagsResponse
 // (docs/service-calls.md, "Bare arrays"). A refused call answers ApiError with
@@ -177,4 +180,17 @@ message FileLine {
   string content = 2;
   // content is only the start of a very long line.
   bool truncated = 3;
+}
+
+// ListRepoPathsResponse is the answer of GET .../paths: the files of the whole
+// repository at one commit, for finding a file by its path.
+message ListRepoPathsResponse {
+  // As requested, or the repository's default branch.
+  string ref = 1;
+  // The resolved commit SHA the paths were read from.
+  string commit_sha = 2;
+  // Repository-relative file paths matching the query (if any).
+  repeated string paths = 3;
+  // True when more matching paths exist beyond the returned limit.
+  bool truncated = 4;
 }

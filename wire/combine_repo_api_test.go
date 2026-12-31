@@ -63,6 +63,10 @@ func combineRepoSamples() map[string]proto.Message {
 				},
 			},
 		},
+		"combine/v1/list_repo_paths_response.json": &combinev1.ListRepoPathsResponse{
+			Ref: "main", CommitSha: "00ff", Paths: []string{"README.md", "docs/read me.md"}, Truncated: true,
+		},
+		"combine/v1/list_repo_paths_response_empty.json": &combinev1.ListRepoPathsResponse{Ref: "main", CommitSha: "00ff"},
 		"combine/v1/list_pull_requests_response.json": &combinev1.ListPullRequestsResponse{PullRequests: []*combinev1.PullRequest{{
 			Number: 7, Title: "Add a file", SourceBranch: "feat/a", TargetBranch: "main", Status: "open",
 			Author: &combinev1.UserRef{Id: "usr_1", Username: "alice"}, CreatedAt: at, UpdatedAt: at, BaseSha: "00ee", HeadSha: "00ff",
@@ -150,6 +154,9 @@ func TestCombineRepoBodies(t *testing.T) {
 		{"commit", `{"commit":` + commit + `,"diff":` + diff + `}`, &combinev1.GetRepoCommitResponse{}, ""},
 		{"compare", `{"base_ref":"a","head_ref":"b","mode":"two_dot","base_sha":"01","head_sha":"02","merge_base_sha":"03","total_commits":300,"commits":[` + commit + `],"diff":` + diff + `}`, &combinev1.CompareRefsResponse{}, ""},
 		{"file lines", `{"ref":"main","resolved_sha":"00ff","path":"a","total_lines":9,"is_binary":true,"eof":true,"lines":[{"line":1,"content":"c","truncated":true}]}`, &combinev1.ListFileLinesResponse{}, ""},
+		{"paths", `{"ref":"main","commit_sha":"00ff","paths":["README.md","docs/a.md"],"truncated":true}`, &combinev1.ListRepoPathsResponse{}, ""},
+		{"paths, all listed", `{"ref":"main","commit_sha":"00ff","paths":["README.md"],"truncated":false}`, &combinev1.ListRepoPathsResponse{}, `{"ref":"main","commit_sha":"00ff","paths":["README.md"]}`},
+		{"paths, no match", `{"ref":"main","commit_sha":"00ff","paths":[],"truncated":false}`, &combinev1.ListRepoPathsResponse{}, `{"ref":"main","commit_sha":"00ff"}`},
 
 		{"pull request of all", `{"repo":"r","number":7,"title":"t","body":"b","source_branch":"s","target_branch":"m","status":"open","author":{"id":"u","username":"n"},` + times + `,"base_sha":"01","head_sha":"02","review_state":"commented","ci_state":"failing"}`, &combinev1.PullRequest{},
 			`{"number":"7","title":"t","body":"b","source_branch":"s","target_branch":"m","status":"open","author":{"id":"u","username":"n"},` + times + `,"base_sha":"01","head_sha":"02","repo":"r","review_state":"commented","ci_state":"failing"}`},

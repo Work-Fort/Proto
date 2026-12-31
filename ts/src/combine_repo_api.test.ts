@@ -10,6 +10,7 @@ import {
   ForgeDiffSchema,
   ImportRepoResponseSchema,
   ListPullRequestsResponseSchema,
+  ListRepoPathsResponseSchema,
   PatchUpstreamPullRequestRequestSchema,
   RepoWebhookSchema,
   SetForgeDesiredRequestSchema,
@@ -29,6 +30,8 @@ describe("Combine's repository, pull request, CI, forge, upstream and webhook en
     ["update_repo_upstream_request", UpdateRepoUpstreamRequestSchema],
     ["patch_upstream_pull_request_request", PatchUpstreamPullRequestRequestSchema],
     ["compare_refs_response", CompareRefsResponseSchema],
+    ["list_repo_paths_response", ListRepoPathsResponseSchema],
+    ["list_repo_paths_response_empty", ListRepoPathsResponseSchema],
     ["list_pull_requests_response", ListPullRequestsResponseSchema],
     ["submit_pull_request_review_request", SubmitPullRequestReviewRequestSchema],
     ["dispatch_ci_workflow_request", DispatchCiWorkflowRequestSchema],
@@ -43,6 +46,21 @@ describe("Combine's repository, pull request, CI, forge, upstream and webhook en
 
   it("reads today's number IDs", () => {
     expect(fromWireJson(RepoWebhookSchema, { id: 5, url: "u" }).id).toBe(5n);
+  });
+
+  it("reads found paths, complete or not, and no match", () => {
+    const found = { ref: "main", commit_sha: "00ff", paths: ["README.md", "docs/a.md"] };
+    const truncated = fromWireJson(ListRepoPathsResponseSchema, { ...found, truncated: true });
+    expect(truncated).toMatchObject({ ref: "main", commitSha: "00ff", paths: found.paths, truncated: true });
+    expect(toWireJson(ListRepoPathsResponseSchema, truncated)).toEqual({ ...found, truncated: true });
+
+    const complete = fromWireJson(ListRepoPathsResponseSchema, { ...found, truncated: false });
+    expect(complete.truncated).toBe(false);
+    expect(toWireJson(ListRepoPathsResponseSchema, complete)).toEqual(found);
+
+    const none = fromWireJson(ListRepoPathsResponseSchema, { ref: "main", commit_sha: "00ff", paths: [], truncated: false });
+    expect(none.paths).toEqual([]);
+    expect(toWireJson(ListRepoPathsResponseSchema, none)).toEqual({ ref: "main", commit_sha: "00ff" });
   });
 
   it("tells missing fields of a change from cleared ones", () => {
