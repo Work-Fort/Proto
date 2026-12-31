@@ -62,6 +62,9 @@ const vectors = JSON.parse(
     page_origin: string;
     elements: string[];
     iframes: Record<string, Document>;
+    multiple?: string[];
+    listing?: JsonValue[];
+    max_frame_bytes?: number;
     steps: Step[];
     executed: string[];
     open: boolean;
@@ -86,6 +89,9 @@ const vectors = JSON.parse(
   fields: Record<string, string[]>;
   enums: Record<string, string[]>;
   forbidden_names: string;
+  /** The names that match forbidden_names all the same, as "Message.field". */
+  forbidden_exceptions: string[];
+  approved_paths: { relative_path: string; valid: boolean }[];
 };
 
 const { BrowserCancelOutcome, BrowserCapability, BrowserErrorCode, BrowserImageFormat } = proto;
@@ -256,6 +262,7 @@ function requestProblem(r: proto.BrowserBridgeRequest, generation: bigint): prot
       case "getCapabilities":
       case "snapshot":
       case "scroll":
+      case "listApprovedFiles":
         return true;
       case "screenshot": {
         const { format, maxWidth, maxHeight, maxBytes } = action.value;
@@ -272,7 +279,7 @@ function requestProblem(r: proto.BrowserBridgeRequest, generation: bigint): prot
       case "select":
         return action.value.elementRef !== "";
       case "uploadApprovedFile":
-        return action.value.elementRef !== "" && action.value.fileId !== "";
+        return action.value.elementRef !== "" && (action.value.fileId !== "") !== action.value.fileIds.length > 0;
       case "wait":
         return Boolean(action.value.until.value);
       case "cancel":
@@ -282,7 +289,15 @@ function requestProblem(r: proto.BrowserBridgeRequest, generation: bigint): prot
   return valid() ? undefined : BrowserErrorCode.INVALID_REQUEST;
 }
 
+/** Whether BrowserApprovedFile.relative_path can have a value. */
+const isRelativePath = (path: string): boolean =>
+  !/^(\\|[A-Za-z]:)/.test(path) && path.split("/").every((part) => !["", ".", ".."].includes(part));
+
 describe("browser bridge messages", () => {
+  it.each(vectors.approved_paths)("path: $relative_path", ({ relative_path, valid }) => {
+    expect(isRelativePath(relative_path)).toBe(valid);
+  });
+
   it.each(vectors.hellos)("hello: $id", ({ body, binary_hex, accepted, limits }) => {
     const got = limitsAfter(roundTrip(helloSchema, body, binary_hex));
     expect(got).toEqual(limits);
@@ -295,7 +310,13 @@ describe("browser bridge messages", () => {
   });
 
   it.each(vectors.responses)("response: $id", ({ body, binary_hex, terminal, effects }) => {
-    const got = effectsOf(roundTrip(responseSchema, body, binary_hex));
+    const msg = roundTrip(responseSchema, body, binary_hex);
+    if (msg.result.case === "approvedFiles") {
+      for (const f of msg.result.value.files) {
+        expect(isRelativePath(f.relativePath) && f.fileId !== "" && f.sizeBytes >= 0n).toBe(true);
+      }
+    }
+    const got = effectsOf(msg);
     expect(got).toBe(effects);
     expect(got !== "pending").toBe(terminal);
   });
@@ -367,6 +388,7 @@ const capabilityOf: Partial<Record<string, proto.BrowserCapability>> = {
   select: BrowserCapability.SELECT,
   scroll: BrowserCapability.SCROLL,
   uploadApprovedFile: BrowserCapability.UPLOAD_APPROVED_FILE,
+  listApprovedFiles: BrowserCapability.UPLOAD_APPROVED_FILE,
   wait: BrowserCapability.WAIT,
 };
 
@@ -402,6 +424,8 @@ class ScopeSession {
   private running: Request | undefined;
   private elements: string[] = [];
   private iframes = new Map<string, Document>();
+  /** Where the page of each cursor of this session starts in `listing`. */
+  private cursors = new Map<string, number>();
 
   constructor(
     private readonly capabilities: proto.BrowserCapability[],
@@ -409,6 +433,11 @@ class ScopeSession {
     private approved: string[],
     private files: Record<string, string[]>,
     private page: string,
+    /** File fields that take several files. */
+    private readonly multiple: string[],
+    /** The shared files in order. Only those in `files` are approved. */
+    private readonly listing: proto.BrowserApprovedFile[],
+    private readonly maxFrame: number,
   ) {
     expect(maxWaiting).toBeGreaterThan(0);
   }
@@ -431,6 +460,7 @@ class ScopeSession {
     this.open = true;
     this.generation = generation;
     this.ids.clear();
+    this.cursors.clear();
   }
 
   private send(requestId: string, result: Result): void {
@@ -511,10 +541,41 @@ class ScopeSession {
       if (origin === undefined) return BrowserErrorCode.INVALID_REQUEST;
       if (!isApproved(this.approved, origin)) return BrowserErrorCode.ORIGIN_APPROVAL_REQUIRED;
     }
+    if (action.case === "listApprovedFiles") {
+      const { cursor } = action.value;
+      return cursor === "" || this.cursors.has(cursor) ? undefined : BrowserErrorCode.INVALID_REQUEST;
+    }
     if (action.case !== "uploadApprovedFile") return undefined;
-    const origins = this.files[action.value.fileId];
-    if (!origins) return BrowserErrorCode.FILE_NOT_APPROVED;
-    return origins.includes(origin) ? undefined : BrowserErrorCode.FILE_ORIGIN_MISMATCH;
+    const { fileId, fileIds } = action.value;
+    if (fileIds.length > 1 && !this.multiple.includes(ref)) return BrowserErrorCode.INVALID_REQUEST;
+    // All files are checked before any is attached.
+    for (const id of fileIds.length > 0 ? fileIds : [fileId]) {
+      const origins = this.files[id];
+      if (!origins) return BrowserErrorCode.FILE_NOT_APPROVED;
+      if (!origins.includes(origin)) return BrowserErrorCode.FILE_ORIGIN_MISMATCH;
+    }
+    return undefined;
+  }
+
+  /** Answers with as many of the files approved now as fit in one frame. */
+  private list(requestId: string, cursor: string): void {
+    const from = this.cursors.get(cursor) ?? 0;
+    const rest = this.listing.map((file, at) => ({ file, at })).filter((f) => f.at >= from && this.files[f.file.fileId]);
+    let result: Result;
+    let count = rest.length;
+    for (; ; count--) {
+      expect(count).toBeGreaterThanOrEqual(0);
+      const next = rest[count];
+      const nextCursor = next ? `bc_${this.generation}_${next.at}` : "";
+      const files = rest.slice(0, count).map((f) => f.file);
+      result = { case: "approvedFiles", value: create(proto.BrowserListApprovedFilesResultSchema, { files, nextCursor }) };
+      const answer = create(responseSchema, { requestId, sessionGeneration: this.generation, result });
+      if (toBinary(responseSchema, answer).length > this.maxFrame) continue;
+      if (next) this.cursors.set(nextCursor, next.at);
+      break;
+    }
+    this.ids.set(requestId, "ended");
+    this.send(requestId, result);
   }
 
   start(): void {
@@ -524,6 +585,10 @@ class ScopeSession {
     const refusal = this.refusal(next);
     if (refusal !== undefined) {
       this.fail(next.requestId, refusal, true);
+      return;
+    }
+    if (next.action.case === "listApprovedFiles") {
+      this.list(next.requestId, next.action.value.cursor);
       return;
     }
     this.running = next;
@@ -552,7 +617,16 @@ class ScopeSession {
 describe("browser bridge sessions", () => {
   it.each(vectors.sessions)("$id", (c) => {
     const { capabilities } = fromJson(proto.BrowserCapabilitiesSchema, { capabilities: c.capabilities });
-    const scope = new ScopeSession(capabilities, c.max_waiting, c.approved_origins, c.files, c.page_origin);
+    const scope = new ScopeSession(
+      capabilities,
+      c.max_waiting,
+      c.approved_origins,
+      c.files,
+      c.page_origin,
+      c.multiple ?? [],
+      (c.listing ?? []).map((f) => fromJson(proto.BrowserApprovedFileSchema, f)),
+      c.max_frame_bytes ?? 0,
+    );
     const terminal: string[] = [];
     for (const step of c.steps) {
       scope.sent = [];
@@ -628,8 +702,12 @@ it("has only the known names in browser_bridge.proto", () => {
   ).toEqual(vectors.enums);
   const forbidden = new RegExp(vectors.forbidden_names);
   expect(forbidden.test("host_path") && forbidden.test("tab_id") && forbidden.test("cdp_method")).toBe(true);
+  // Only the display path of an approved file, and nothing that is in a request.
+  expect(vectors.forbidden_exceptions).toEqual(["BrowserApprovedFile.relative_path"]);
   const names = [
-    ...file.messages.flatMap((m) => m.fields.map((f) => f.name)),
+    ...file.messages.flatMap((m) =>
+      m.fields.filter((f) => !vectors.forbidden_exceptions.includes(`${m.name}.${f.name}`)).map((f) => f.name),
+    ),
     ...file.enums.flatMap((e) => e.values.map((v) => v.name.toLowerCase())),
   ];
   expect(names.filter((n) => forbidden.test(n))).toEqual([]);

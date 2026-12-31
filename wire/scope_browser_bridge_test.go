@@ -100,6 +100,9 @@ type bridgeVectors struct {
 		PageOrigin      string                    `json:"page_origin"`
 		Elements        []string                  `json:"elements"`
 		Iframes         map[string]bridgeDocument `json:"iframes"`
+		Multiple        []string                  `json:"multiple"`
+		Listing         []json.RawMessage         `json:"listing"`
+		MaxFrameBytes   int                       `json:"max_frame_bytes"`
 		Steps           []struct {
 			Op                string              `json:"op"`
 			SessionGeneration uint64              `json:"session_generation,string"`
@@ -135,6 +138,12 @@ type bridgeVectors struct {
 	Fields         map[string][]string `json:"fields"`
 	Enums          map[string][]string `json:"enums"`
 	ForbiddenNames string              `json:"forbidden_names"`
+	// The names that match ForbiddenNames all the same, as "Message.field".
+	ForbiddenExceptions []string `json:"forbidden_exceptions"`
+	ApprovedPaths       []struct {
+		RelativePath string `json:"relative_path"`
+		Valid        bool   `json:"valid"`
+	} `json:"approved_paths"`
 }
 
 func loadBridgeVectors(t *testing.T) bridgeVectors {
@@ -151,6 +160,7 @@ func loadBridgeVectors(t *testing.T) bridgeVectors {
 		"requests": len(v.Requests), "responses": len(v.Responses), "hellos": len(v.Hellos),
 		"request_checks": len(v.RequestChecks), "framing": len(v.Framing), "screenshots": len(v.Screenshots),
 		"sessions": len(v.Sessions), "screenshot_iframes": len(v.ScreenshotIframes), "unknown_values": len(v.UnknownValues), "fields": len(v.Fields), "enums": len(v.Enums),
+		"approved_paths": len(v.ApprovedPaths),
 	} {
 		if n == 0 {
 			t.Fatalf("no vectors in %s", name)
@@ -397,11 +407,16 @@ func TestScopeBrowserBridgeMessages(t *testing.T) {
 			if terminal, effects := bridgeEffects(m); terminal != c.Terminal || effects != c.Effects {
 				t.Errorf("terminal %v and effects %s, want %v and %s", terminal, effects, c.Terminal, c.Effects)
 			}
+			for _, f := range m.GetApprovedFiles().GetFiles() {
+				if !bridgeRelativePath(f.GetRelativePath()) || f.GetFileId() == "" || f.GetSizeBytes() < 0 {
+					t.Errorf("listed %v", f)
+				}
+			}
 			codes[m.GetError().GetCode()] = true
 			results[fmt.Sprintf("%T", m.GetResult())] = true
 		})
 	}
-	if len(actions) != 11 || len(results) != 6 || len(codes) != len(scopev1.BrowserErrorCode_name) {
+	if len(actions) != 12 || len(results) != 7 || len(codes) != len(scopev1.BrowserErrorCode_name) {
 		t.Errorf("vectors for %d actions, %d results and %d codes", len(actions), len(results), len(codes))
 	}
 }
@@ -422,12 +437,30 @@ func bridgeCapability(r *scopev1.BrowserBridgeRequest) scopev1.BrowserCapability
 		return scopev1.BrowserCapability_BROWSER_CAPABILITY_SELECT
 	case *scopev1.BrowserBridgeRequest_Scroll:
 		return scopev1.BrowserCapability_BROWSER_CAPABILITY_SCROLL
-	case *scopev1.BrowserBridgeRequest_UploadApprovedFile:
+	case *scopev1.BrowserBridgeRequest_UploadApprovedFile, *scopev1.BrowserBridgeRequest_ListApprovedFiles:
 		return scopev1.BrowserCapability_BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE
 	case *scopev1.BrowserBridgeRequest_Wait:
 		return scopev1.BrowserCapability_BROWSER_CAPABILITY_WAIT
 	}
 	return scopev1.BrowserCapability_BROWSER_CAPABILITY_UNSPECIFIED
+}
+
+// bridgeRelativePath is whether BrowserApprovedFile.relative_path can have a value.
+func bridgeRelativePath(path string) bool {
+	if strings.HasPrefix(path, `\\`) || regexp.MustCompile(`^[A-Za-z]:`).MatchString(path) {
+		return false
+	}
+	return !slices.ContainsFunc(strings.Split(path, "/"), func(part string) bool {
+		return part == "" || part == "." || part == ".."
+	})
+}
+
+func TestScopeBrowserBridgeApprovedPaths(t *testing.T) {
+	for _, c := range loadBridgeVectors(t).ApprovedPaths {
+		if got := bridgeRelativePath(c.RelativePath); got != c.Valid {
+			t.Errorf("%q: %v, want %v", c.RelativePath, got, c.Valid)
+		}
+	}
 }
 
 // bridgeRequestProblem is what Scope checks when a request arrives.
@@ -452,7 +485,8 @@ func bridgeRequestProblem(r *scopev1.BrowserBridgeRequest, generation uint64) sc
 	case *scopev1.BrowserBridgeRequest_Select:
 		ok = a.Select.GetElementRef() != ""
 	case *scopev1.BrowserBridgeRequest_UploadApprovedFile:
-		ok = a.UploadApprovedFile.GetElementRef() != "" && a.UploadApprovedFile.GetFileId() != ""
+		u := a.UploadApprovedFile
+		ok = u.GetElementRef() != "" && (u.GetFileId() != "") != (len(u.GetFileIds()) > 0)
 	case *scopev1.BrowserBridgeRequest_Wait:
 		ok = a.Wait.GetDurationMs() > 0 || a.Wait.GetVisibleText() != ""
 	case *scopev1.BrowserBridgeRequest_Cancel:
@@ -529,6 +563,13 @@ type bridgeScope struct {
 	page         string
 	elements     []string
 	iframes      map[string]bridgeDocument
+	// File fields that take several files.
+	multiple []string
+	// The shared files in order. Only those in files are approved.
+	listing  []*scopev1.BrowserApprovedFile
+	maxFrame int
+	// Where the page of each cursor of this session starts in listing.
+	cursors map[string]int
 
 	open       bool
 	generation uint64
@@ -681,15 +722,65 @@ func (s *bridgeScope) refusal(r *scopev1.BrowserBridgeRequest) scopev1.BrowserEr
 		}
 	}
 	if upload := r.GetUploadApprovedFile(); upload != nil {
-		origins, known := s.files[upload.GetFileId()]
-		if !known {
-			return bridgeNoFile
+		ids := upload.GetFileIds()
+		if len(ids) == 0 {
+			ids = []string{upload.GetFileId()}
 		}
-		if !slices.Contains(origins, origin) {
-			return bridgeFileOther
+		if len(ids) > 1 && !slices.Contains(s.multiple, upload.GetElementRef()) {
+			return bridgeInvalid
+		}
+		// All files are checked before any is attached.
+		for _, id := range ids {
+			origins, known := s.files[id]
+			if !known {
+				return bridgeNoFile
+			}
+			if !slices.Contains(origins, origin) {
+				return bridgeFileOther
+			}
+		}
+	}
+	if list := r.GetListApprovedFiles(); list.GetCursor() != "" {
+		if _, known := s.cursors[list.GetCursor()]; !known {
+			return bridgeInvalid
 		}
 	}
 	return 0
+}
+
+// list answers with as many of the files approved now as fit in one frame.
+func (s *bridgeScope) list(r *scopev1.BrowserBridgeRequest) {
+	page := &scopev1.BrowserListApprovedFilesResult{}
+	answer := &scopev1.BrowserBridgeResponse{
+		RequestId: r.GetRequestId(), SessionGeneration: s.generation,
+		Result: &scopev1.BrowserBridgeResponse_ApprovedFiles{ApprovedFiles: page},
+	}
+	var approved []int
+	for i := s.cursors[r.GetListApprovedFiles().GetCursor()]; i < len(s.listing); i++ {
+		if _, ok := s.files[s.listing[i].GetFileId()]; ok {
+			approved = append(approved, i)
+		}
+	}
+	// The most files that fit, together with the cursor for the rest.
+	for n := len(approved); n >= 0; n-- {
+		page.Files, page.NextCursor = nil, ""
+		for _, i := range approved[:n] {
+			page.Files = append(page.Files, s.listing[i])
+		}
+		next := 0
+		if n < len(approved) {
+			next = approved[n]
+			page.NextCursor = fmt.Sprintf("bc_%d_%d", s.generation, next)
+		}
+		if proto.Size(answer) <= s.maxFrame {
+			if page.NextCursor != "" {
+				s.cursors[page.NextCursor] = next
+			}
+			break
+		}
+	}
+	s.ended[r.GetRequestId()] = true
+	s.send(r.GetRequestId(), answer)
 }
 
 func (s *bridgeScope) start() {
@@ -700,6 +791,10 @@ func (s *bridgeScope) start() {
 	s.waiting = s.waiting[1:]
 	if code := s.refusal(r); code != 0 {
 		s.fail(r.GetRequestId(), code, true)
+		return
+	}
+	if r.GetListApprovedFiles() != nil {
+		s.list(r)
 		return
 	}
 	s.running = r
@@ -730,7 +825,11 @@ func (s *bridgeScope) complete(code scopev1.BrowserErrorCode, page string) {
 func TestScopeBrowserBridgeSessions(t *testing.T) {
 	for _, c := range loadBridgeVectors(t).Sessions {
 		t.Run(c.ID, func(t *testing.T) {
-			s := &bridgeScope{approved: c.ApprovedOrigins, files: c.Files, maxWaiting: c.MaxWaiting, page: c.PageOrigin, executed: []string{}}
+			s := &bridgeScope{approved: c.ApprovedOrigins, files: c.Files, maxWaiting: c.MaxWaiting, page: c.PageOrigin, executed: []string{}, multiple: c.Multiple, maxFrame: c.MaxFrameBytes}
+			for _, raw := range c.Listing {
+				f := decodeStrict(t, "workfort.scope.v1.BrowserApprovedFile", raw).(*scopev1.BrowserApprovedFile)
+				s.listing = append(s.listing, f)
+			}
 			if c.MaxWaiting < 1 {
 				t.Fatal("at least one action can wait")
 			}
@@ -750,7 +849,7 @@ func TestScopeBrowserBridgeSessions(t *testing.T) {
 						t.Fatal("a generation must be greater than all before it")
 					}
 					s.open, s.generation = true, step.SessionGeneration
-					s.used, s.ended = map[string]bool{}, map[string]bool{}
+					s.used, s.ended, s.cursors = map[string]bool{}, map[string]bool{}, map[string]int{}
 					s.elements, s.iframes = c.Elements, maps.Clone(c.Iframes)
 				case "request":
 					s.request(decodeStrict(t, "workfort.scope.v1.BrowserBridgeRequest", step.Request).(*scopev1.BrowserBridgeRequest))
@@ -878,6 +977,7 @@ func TestScopeBrowserBridgeFields(t *testing.T) {
 			t.Errorf("%s isn't forbidden", name)
 		}
 	}
+	var exceptions []string
 	check := func(name string) {
 		if forbidden.MatchString(strings.ToLower(name)) {
 			t.Errorf("%s must not be in the contract", name)
@@ -891,7 +991,11 @@ func TestScopeBrowserBridgeFields(t *testing.T) {
 		got := []string{}
 		for j := range m.Fields().Len() {
 			f := m.Fields().Get(j)
-			check(string(f.Name()))
+			if full := fmt.Sprintf("%s.%s", m.Name(), f.Name()); slices.Contains(v.ForbiddenExceptions, full) {
+				exceptions = append(exceptions, full)
+			} else {
+				check(string(f.Name()))
+			}
 			// The client never says which origin something has.
 			if strings.HasSuffix(string(m.Name()), "Action") && strings.Contains(string(f.Name()), "origin") {
 				t.Errorf("%s.%s must not be in the contract", m.Name(), f.Name())
@@ -901,6 +1005,10 @@ func TestScopeBrowserBridgeFields(t *testing.T) {
 		if !slices.Equal(got, v.Fields[string(m.Name())]) || m.Messages().Len()+m.Enums().Len() != 0 {
 			t.Errorf("%s has %v, want %v", m.Name(), got, v.Fields[string(m.Name())])
 		}
+	}
+	// Only the display path of an approved file, and nothing that is in a request.
+	if want := []string{"BrowserApprovedFile.relative_path"}; !slices.Equal(exceptions, want) || !slices.Equal(v.ForbiddenExceptions, want) {
+		t.Errorf("exceptions %v, want %v", v.ForbiddenExceptions, want)
 	}
 	for i := range file.Enums().Len() {
 		e := file.Enums().Get(i)

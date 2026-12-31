@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Contract vectors for proto/workfort/scope/v1/browser_bridge.proto, which has the rules. All IDs and origins are synthetic. `requests` and `responses` don't change on the wire, as ProtoJSON or binary. `terminal` says whether a response ends its request, and `effects` what the client then knows about the page: completed, none (never touched), unknown, or pending for a chunk that doesn't end the picture. `hellos` are accepted or not; `limits` are the ones in force after it. `request_checks` give the error code of a request in session 7, null when Scope queues it. `framing` feeds `reads` to a reader with the protocol's limit for that `frame`: `messages` are what it returns before `error`, and `incomplete` means that the stream ended inside a frame. Splitting the same bytes in any other way gives the same result. `screenshots` apply the chunks of one request; `dropped` ends in an error. `sessions` run steps against Scope: `open` starts a stream, `request` receives a request, `start` runs the next waiting action if none runs, `complete` is the page finishing the running action (with `error` when it failed, and `page_origin` when the page has changed), and `stop`, `close_target` and `disconnect` end the session. In a session, `max_waiting` is Scope's budget for waiting actions, `files` has the origins that each file is approved for, `elements` are the elements in the page's own document and `iframes` the documents in it with their elements. `page_origin` in `complete` and the step `load_iframe` load another document, so the elements of the old one are gone. `set_approvals` replaces what the user approved. The origin \"null\" is opaque, and an empty one couldn't be verified. `sends` are the responses of a step, without their messages for people. `executed` are the requests that touched the page, in order, and `open` says whether a session is open at the end. `screenshot_iframes` say which iframes a screenshot `shows`, or the `code` that refuses it with not_executed; `can_isolate` is whether Scope can leave an iframe out, and `inside` the iframe around another one. `unknown_values` come from a newer peer. `fields` and `enums` are everything in the file; `forbidden_names` match no name in it.",
+  "description": "Contract vectors for proto/workfort/scope/v1/browser_bridge.proto, which has the rules. All IDs and origins are synthetic. `requests` and `responses` don't change on the wire, as ProtoJSON or binary. `terminal` says whether a response ends its request, and `effects` what the client then knows about the page: completed, none (never touched), unknown, or pending for a chunk that doesn't end the picture. `hellos` are accepted or not; `limits` are the ones in force after it. `request_checks` give the error code of a request in session 7, null when Scope queues it. `framing` feeds `reads` to a reader with the protocol's limit for that `frame`: `messages` are what it returns before `error`, and `incomplete` means that the stream ended inside a frame. Splitting the same bytes in any other way gives the same result. `screenshots` apply the chunks of one request; `dropped` ends in an error. `sessions` run steps against Scope: `open` starts a stream, `request` receives a request, `start` runs the next waiting action if none runs, `complete` is the page finishing the running action (with `error` when it failed, and `page_origin` when the page has changed), and `stop`, `close_target` and `disconnect` end the session. In a session, `max_waiting` is Scope's budget for waiting actions, `files` has the origins that each file is approved for, `elements` are the elements in the page's own document and `iframes` the documents in it with their elements. `page_origin` in `complete` and the step `load_iframe` load another document, so the elements of the old one are gone. `set_approvals` replaces what the user approved. `multiple` are the file fields that take several files. `listing` are the shared files in Scope's order, of which only those in `files` are approved, and `max_frame_bytes` is the negotiated limit that each page of them fits in, with as many files as possible. The cursors are made up by the test: only their use is part of the contract. The origin \"null\" is opaque, and an empty one couldn't be verified. `sends` are the responses of a step, without their messages for people. `executed` are the requests that touched the page, in order, and `open` says whether a session is open at the end. `screenshot_iframes` say which iframes a screenshot `shows`, or the `code` that refuses it with not_executed; `can_isolate` is whether Scope can leave an iframe out, and `inside` the iframe around another one. `unknown_values` come from a newer peer. `fields` and `enums` are everything in the file; `forbidden_names` match no name in it but the `forbidden_exceptions`. `approved_paths` say which values BrowserApprovedFile.relative_path can have.",
   "limits": {
     "hello_frame": 16384,
     "request_frame": 262144,
@@ -152,6 +152,41 @@
         }
       },
       "binary_hex": "0a04722d323010ffffffffffffffffff0118ffffffff0f9a010308dc0b"
+    },
+    {
+      "id": "list_approved_files, first page",
+      "body": {
+        "request_id": "r-12",
+        "session_generation": "7",
+        "list_approved_files": {}
+      },
+      "binary_hex": "0a04722d31321007aa0100"
+    },
+    {
+      "id": "list_approved_files, next page",
+      "body": {
+        "request_id": "r-13",
+        "session_generation": "7",
+        "list_approved_files": {
+          "cursor": "bc_7_2"
+        }
+      },
+      "binary_hex": "0a04722d31331007aa01080a0662635f375f32"
+    },
+    {
+      "id": "upload_approved_file, several files",
+      "body": {
+        "request_id": "r-14",
+        "session_generation": "7",
+        "upload_approved_file": {
+          "element_ref": "e9",
+          "file_ids": [
+            "bf_7Q2",
+            "bf_8R3"
+          ]
+        }
+      },
+      "binary_hex": "0a04722d313410079201140a0265391a0662665f3751321a0662665f385233"
     }
   ],
   "responses": [
@@ -533,6 +568,60 @@
       "terminal": true,
       "effects": "unknown",
       "binary_hex": "10077202080b"
+    },
+    {
+      "id": "approved files, first page, with a size over 2^53",
+      "body": {
+        "request_id": "r-12",
+        "session_generation": "7",
+        "approved_files": {
+          "files": [
+            {
+              "file_id": "bf_7Q2",
+              "relative_path": "logo.png",
+              "size_bytes": "48213"
+            },
+            {
+              "file_id": "bf_8R3",
+              "relative_path": "Invoices 2026/March/1042.pdf",
+              "size_bytes": "9007199254740993"
+            }
+          ],
+          "next_cursor": "bc_7_2"
+        }
+      },
+      "terminal": true,
+      "effects": "completed",
+      "binary_hex": "0a04722d313210078201510a160a0662665f37513212086c6f676f2e706e6718d5f8020a2f0a0662665f385233121c496e766f6963657320323032362f4d617263682f313034322e706466188180808080808010120662635f375f32"
+    },
+    {
+      "id": "approved files, last page, with an empty file",
+      "body": {
+        "request_id": "r-13",
+        "session_generation": "7",
+        "approved_files": {
+          "files": [
+            {
+              "file_id": "bf_9S4",
+              "relative_path": "Zürich/東京.txt"
+            }
+          ]
+        }
+      },
+      "terminal": true,
+      "effects": "completed",
+      "binary_hex": "0a04722d3133100782011e0a1c0a0662665f39533412125ac3bc726963682fe69db1e4baac2e747874"
+    },
+    {
+      "id": "no approved files",
+      "body": {
+        "request_id": "r-12",
+        "session_generation": "7",
+        "approved_files": {}
+      },
+      "terminal": true,
+      "effects": "completed",
+      "binary_hex": "0a04722d31321007820100"
     }
   ],
   "hellos": [
@@ -971,6 +1060,124 @@
         }
       },
       "code": "BROWSER_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "upload one file by file_id",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "upload_approved_file": {
+          "element_ref": "e9",
+          "file_id": "bf_1"
+        }
+      },
+      "code": null
+    },
+    {
+      "id": "upload one file by file_ids",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "upload_approved_file": {
+          "element_ref": "e9",
+          "file_ids": [
+            "bf_1"
+          ]
+        }
+      },
+      "code": null
+    },
+    {
+      "id": "upload several files",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "upload_approved_file": {
+          "element_ref": "e9",
+          "file_ids": [
+            "bf_1",
+            "bf_2"
+          ]
+        }
+      },
+      "code": null
+    },
+    {
+      "id": "upload with both file_id and file_ids",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "upload_approved_file": {
+          "element_ref": "e9",
+          "file_id": "bf_1",
+          "file_ids": [
+            "bf_2"
+          ]
+        }
+      },
+      "code": "BROWSER_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "upload with the same file in file_id and file_ids",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "upload_approved_file": {
+          "element_ref": "e9",
+          "file_id": "bf_1",
+          "file_ids": [
+            "bf_1"
+          ]
+        }
+      },
+      "code": "BROWSER_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "upload with file_id and file_ids empty",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "upload_approved_file": {
+          "element_ref": "e9",
+          "file_id": "",
+          "file_ids": []
+        }
+      },
+      "code": "BROWSER_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "upload several files without an element",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "upload_approved_file": {
+          "file_ids": [
+            "bf_1",
+            "bf_2"
+          ]
+        }
+      },
+      "code": "BROWSER_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "list approved files",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "list_approved_files": {}
+      },
+      "code": null
+    },
+    {
+      "id": "list approved files from a cursor",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "list_approved_files": {
+          "cursor": "bc_7_2"
+        }
+      },
+      "code": null
     },
     {
       "id": "wait for nothing",
@@ -5297,6 +5504,1553 @@
       "open": true
     },
     {
+      "id": "list approved files: a full page in the negotiated frame, then the last page",
+      "capabilities": [
+        "BROWSER_CAPABILITY_SNAPSHOT",
+        "BROWSER_CAPABILITY_SCREENSHOT",
+        "BROWSER_CAPABILITY_NAVIGATE",
+        "BROWSER_CAPABILITY_CLICK",
+        "BROWSER_CAPABILITY_TYPE",
+        "BROWSER_CAPABILITY_SELECT",
+        "BROWSER_CAPABILITY_SCROLL",
+        "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
+        "BROWSER_CAPABILITY_WAIT"
+      ],
+      "max_waiting": 8,
+      "approved_origins": [
+        "https://shop.example"
+      ],
+      "files": {
+        "bf_1": [
+          "https://shop.example"
+        ],
+        "bf_2": [
+          "https://shop.example"
+        ],
+        "bf_3": [
+          "https://shop.example"
+        ],
+        "bf_4": [
+          "https://shop.example"
+        ]
+      },
+      "listing": [
+        {
+          "file_id": "bf_1",
+          "relative_path": "logo.png",
+          "size_bytes": "48213"
+        },
+        {
+          "file_id": "bf_2",
+          "relative_path": "Invoices 2026/March/1042.pdf",
+          "size_bytes": "120000"
+        },
+        {
+          "file_id": "bf_3",
+          "relative_path": "Invoices 2026/March/1043.pdf",
+          "size_bytes": "9007199254740993"
+        },
+        {
+          "file_id": "bf_4",
+          "relative_path": "Invoices 2026/empty.txt"
+        }
+      ],
+      "max_frame_bytes": 88,
+      "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "list_approved_files": {}
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "approved_files": {
+                "files": [
+                  {
+                    "file_id": "bf_1",
+                    "relative_path": "logo.png",
+                    "size_bytes": "48213"
+                  },
+                  {
+                    "file_id": "bf_2",
+                    "relative_path": "Invoices 2026/March/1042.pdf",
+                    "size_bytes": "120000"
+                  }
+                ],
+                "next_cursor": "bc_7_2"
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "list_approved_files": {
+              "cursor": "bc_7_2"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "approved_files": {
+                "files": [
+                  {
+                    "file_id": "bf_3",
+                    "relative_path": "Invoices 2026/March/1043.pdf",
+                    "size_bytes": "9007199254740993"
+                  },
+                  {
+                    "file_id": "bf_4",
+                    "relative_path": "Invoices 2026/empty.txt"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "c",
+            "session_generation": "7",
+            "cancel": {
+              "target_request_id": "b"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "c",
+              "session_generation": "7",
+              "cancel_result": {
+                "target_request_id": "b",
+                "outcome": "BROWSER_CANCEL_OUTCOME_ALREADY_COMPLETED"
+              }
+            }
+          ]
+        }
+      ],
+      "executed": [],
+      "open": true
+    },
+    {
+      "id": "list approved files: all in one page",
+      "capabilities": [
+        "BROWSER_CAPABILITY_SNAPSHOT",
+        "BROWSER_CAPABILITY_SCREENSHOT",
+        "BROWSER_CAPABILITY_NAVIGATE",
+        "BROWSER_CAPABILITY_CLICK",
+        "BROWSER_CAPABILITY_TYPE",
+        "BROWSER_CAPABILITY_SELECT",
+        "BROWSER_CAPABILITY_SCROLL",
+        "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
+        "BROWSER_CAPABILITY_WAIT"
+      ],
+      "max_waiting": 8,
+      "approved_origins": [
+        "https://shop.example"
+      ],
+      "files": {
+        "bf_1": [
+          "https://shop.example"
+        ],
+        "bf_2": [
+          "https://shop.example"
+        ],
+        "bf_3": [
+          "https://shop.example"
+        ],
+        "bf_4": [
+          "https://shop.example"
+        ]
+      },
+      "listing": [
+        {
+          "file_id": "bf_1",
+          "relative_path": "logo.png",
+          "size_bytes": "48213"
+        },
+        {
+          "file_id": "bf_2",
+          "relative_path": "Invoices 2026/March/1042.pdf",
+          "size_bytes": "120000"
+        },
+        {
+          "file_id": "bf_3",
+          "relative_path": "Invoices 2026/March/1043.pdf",
+          "size_bytes": "9007199254740993"
+        },
+        {
+          "file_id": "bf_4",
+          "relative_path": "Invoices 2026/empty.txt"
+        }
+      ],
+      "max_frame_bytes": 1048576,
+      "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "list_approved_files": {}
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "approved_files": {
+                "files": [
+                  {
+                    "file_id": "bf_1",
+                    "relative_path": "logo.png",
+                    "size_bytes": "48213"
+                  },
+                  {
+                    "file_id": "bf_2",
+                    "relative_path": "Invoices 2026/March/1042.pdf",
+                    "size_bytes": "120000"
+                  },
+                  {
+                    "file_id": "bf_3",
+                    "relative_path": "Invoices 2026/March/1043.pdf",
+                    "size_bytes": "9007199254740993"
+                  },
+                  {
+                    "file_id": "bf_4",
+                    "relative_path": "Invoices 2026/empty.txt"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "executed": [],
+      "open": true
+    },
+    {
+      "id": "list approved files: none shared",
+      "capabilities": [
+        "BROWSER_CAPABILITY_SNAPSHOT",
+        "BROWSER_CAPABILITY_SCREENSHOT",
+        "BROWSER_CAPABILITY_NAVIGATE",
+        "BROWSER_CAPABILITY_CLICK",
+        "BROWSER_CAPABILITY_TYPE",
+        "BROWSER_CAPABILITY_SELECT",
+        "BROWSER_CAPABILITY_SCROLL",
+        "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
+        "BROWSER_CAPABILITY_WAIT"
+      ],
+      "max_waiting": 8,
+      "approved_origins": [
+        "https://shop.example"
+      ],
+      "files": {},
+      "listing": [
+        {
+          "file_id": "bf_1",
+          "relative_path": "logo.png",
+          "size_bytes": "48213"
+        },
+        {
+          "file_id": "bf_2",
+          "relative_path": "Invoices 2026/March/1042.pdf",
+          "size_bytes": "120000"
+        },
+        {
+          "file_id": "bf_3",
+          "relative_path": "Invoices 2026/March/1043.pdf",
+          "size_bytes": "9007199254740993"
+        },
+        {
+          "file_id": "bf_4",
+          "relative_path": "Invoices 2026/empty.txt"
+        }
+      ],
+      "max_frame_bytes": 88,
+      "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "list_approved_files": {}
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "approved_files": {}
+            }
+          ]
+        }
+      ],
+      "executed": [],
+      "open": true
+    },
+    {
+      "id": "list approved files: approvals end between the pages",
+      "capabilities": [
+        "BROWSER_CAPABILITY_SNAPSHOT",
+        "BROWSER_CAPABILITY_SCREENSHOT",
+        "BROWSER_CAPABILITY_NAVIGATE",
+        "BROWSER_CAPABILITY_CLICK",
+        "BROWSER_CAPABILITY_TYPE",
+        "BROWSER_CAPABILITY_SELECT",
+        "BROWSER_CAPABILITY_SCROLL",
+        "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
+        "BROWSER_CAPABILITY_WAIT"
+      ],
+      "max_waiting": 8,
+      "approved_origins": [
+        "https://shop.example"
+      ],
+      "files": {
+        "bf_1": [
+          "https://shop.example"
+        ],
+        "bf_2": [
+          "https://shop.example"
+        ],
+        "bf_3": [
+          "https://shop.example"
+        ],
+        "bf_4": [
+          "https://shop.example"
+        ]
+      },
+      "listing": [
+        {
+          "file_id": "bf_1",
+          "relative_path": "logo.png",
+          "size_bytes": "48213"
+        },
+        {
+          "file_id": "bf_2",
+          "relative_path": "Invoices 2026/March/1042.pdf",
+          "size_bytes": "120000"
+        },
+        {
+          "file_id": "bf_3",
+          "relative_path": "Invoices 2026/March/1043.pdf",
+          "size_bytes": "9007199254740993"
+        },
+        {
+          "file_id": "bf_4",
+          "relative_path": "Invoices 2026/empty.txt"
+        }
+      ],
+      "max_frame_bytes": 88,
+      "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "list_approved_files": {}
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "approved_files": {
+                "files": [
+                  {
+                    "file_id": "bf_1",
+                    "relative_path": "logo.png",
+                    "size_bytes": "48213"
+                  },
+                  {
+                    "file_id": "bf_2",
+                    "relative_path": "Invoices 2026/March/1042.pdf",
+                    "size_bytes": "120000"
+                  }
+                ],
+                "next_cursor": "bc_7_2"
+              }
+            }
+          ]
+        },
+        {
+          "op": "set_approvals",
+          "approved_origins": [
+            "https://shop.example"
+          ],
+          "files": {
+            "bf_1": [
+              "https://shop.example"
+            ],
+            "bf_2": [
+              "https://shop.example"
+            ],
+            "bf_4": [
+              "https://shop.example"
+            ]
+          },
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "list_approved_files": {
+              "cursor": "bc_7_2"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "approved_files": {
+                "files": [
+                  {
+                    "file_id": "bf_4",
+                    "relative_path": "Invoices 2026/empty.txt"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "op": "set_approvals",
+          "approved_origins": [
+            "https://shop.example"
+          ],
+          "files": {
+            "bf_1": [
+              "https://shop.example"
+            ],
+            "bf_2": [
+              "https://shop.example"
+            ]
+          },
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "c",
+            "session_generation": "7",
+            "list_approved_files": {
+              "cursor": "bc_7_2"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "c",
+              "session_generation": "7",
+              "approved_files": {}
+            }
+          ]
+        }
+      ],
+      "executed": [],
+      "open": true
+    },
+    {
+      "id": "list approved files: a cursor that Scope didn't make",
+      "capabilities": [
+        "BROWSER_CAPABILITY_SNAPSHOT",
+        "BROWSER_CAPABILITY_SCREENSHOT",
+        "BROWSER_CAPABILITY_NAVIGATE",
+        "BROWSER_CAPABILITY_CLICK",
+        "BROWSER_CAPABILITY_TYPE",
+        "BROWSER_CAPABILITY_SELECT",
+        "BROWSER_CAPABILITY_SCROLL",
+        "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
+        "BROWSER_CAPABILITY_WAIT"
+      ],
+      "max_waiting": 8,
+      "approved_origins": [
+        "https://shop.example"
+      ],
+      "files": {
+        "bf_1": [
+          "https://shop.example"
+        ],
+        "bf_2": [
+          "https://shop.example"
+        ],
+        "bf_3": [
+          "https://shop.example"
+        ],
+        "bf_4": [
+          "https://shop.example"
+        ]
+      },
+      "listing": [
+        {
+          "file_id": "bf_1",
+          "relative_path": "logo.png",
+          "size_bytes": "48213"
+        },
+        {
+          "file_id": "bf_2",
+          "relative_path": "Invoices 2026/March/1042.pdf",
+          "size_bytes": "120000"
+        },
+        {
+          "file_id": "bf_3",
+          "relative_path": "Invoices 2026/March/1043.pdf",
+          "size_bytes": "9007199254740993"
+        },
+        {
+          "file_id": "bf_4",
+          "relative_path": "Invoices 2026/empty.txt"
+        }
+      ],
+      "max_frame_bytes": 88,
+      "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "list_approved_files": {
+              "cursor": "bc_7_2"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_INVALID_REQUEST",
+                "not_executed": true
+              }
+            }
+          ]
+        }
+      ],
+      "executed": [],
+      "open": true
+    },
+    {
+      "id": "list approved files: a cursor of an earlier session",
+      "capabilities": [
+        "BROWSER_CAPABILITY_SNAPSHOT",
+        "BROWSER_CAPABILITY_SCREENSHOT",
+        "BROWSER_CAPABILITY_NAVIGATE",
+        "BROWSER_CAPABILITY_CLICK",
+        "BROWSER_CAPABILITY_TYPE",
+        "BROWSER_CAPABILITY_SELECT",
+        "BROWSER_CAPABILITY_SCROLL",
+        "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
+        "BROWSER_CAPABILITY_WAIT"
+      ],
+      "max_waiting": 8,
+      "approved_origins": [
+        "https://shop.example"
+      ],
+      "files": {
+        "bf_1": [
+          "https://shop.example"
+        ],
+        "bf_2": [
+          "https://shop.example"
+        ],
+        "bf_3": [
+          "https://shop.example"
+        ],
+        "bf_4": [
+          "https://shop.example"
+        ]
+      },
+      "listing": [
+        {
+          "file_id": "bf_1",
+          "relative_path": "logo.png",
+          "size_bytes": "48213"
+        },
+        {
+          "file_id": "bf_2",
+          "relative_path": "Invoices 2026/March/1042.pdf",
+          "size_bytes": "120000"
+        },
+        {
+          "file_id": "bf_3",
+          "relative_path": "Invoices 2026/March/1043.pdf",
+          "size_bytes": "9007199254740993"
+        },
+        {
+          "file_id": "bf_4",
+          "relative_path": "Invoices 2026/empty.txt"
+        }
+      ],
+      "max_frame_bytes": 88,
+      "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "list_approved_files": {}
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "approved_files": {
+                "files": [
+                  {
+                    "file_id": "bf_1",
+                    "relative_path": "logo.png",
+                    "size_bytes": "48213"
+                  },
+                  {
+                    "file_id": "bf_2",
+                    "relative_path": "Invoices 2026/March/1042.pdf",
+                    "size_bytes": "120000"
+                  }
+                ],
+                "next_cursor": "bc_7_2"
+              }
+            }
+          ]
+        },
+        {
+          "op": "disconnect",
+          "sends": []
+        },
+        {
+          "op": "open",
+          "session_generation": "8",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "8",
+            "list_approved_files": {
+              "cursor": "bc_7_2"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "8",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_INVALID_REQUEST",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "c",
+            "session_generation": "8",
+            "list_approved_files": {}
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "c",
+              "session_generation": "8",
+              "approved_files": {
+                "files": [
+                  {
+                    "file_id": "bf_1",
+                    "relative_path": "logo.png",
+                    "size_bytes": "48213"
+                  },
+                  {
+                    "file_id": "bf_2",
+                    "relative_path": "Invoices 2026/March/1042.pdf",
+                    "size_bytes": "120000"
+                  }
+                ],
+                "next_cursor": "bc_8_2"
+              }
+            }
+          ]
+        }
+      ],
+      "executed": [],
+      "open": true
+    },
+    {
+      "id": "list approved files: denied without the upload capability",
+      "capabilities": [
+        "BROWSER_CAPABILITY_SNAPSHOT",
+        "BROWSER_CAPABILITY_SCREENSHOT",
+        "BROWSER_CAPABILITY_NAVIGATE",
+        "BROWSER_CAPABILITY_CLICK",
+        "BROWSER_CAPABILITY_TYPE",
+        "BROWSER_CAPABILITY_SELECT",
+        "BROWSER_CAPABILITY_SCROLL",
+        "BROWSER_CAPABILITY_WAIT"
+      ],
+      "max_waiting": 8,
+      "approved_origins": [
+        "https://shop.example"
+      ],
+      "files": {
+        "bf_1": [
+          "https://shop.example"
+        ],
+        "bf_2": [
+          "https://shop.example"
+        ],
+        "bf_3": [
+          "https://shop.example"
+        ],
+        "bf_4": [
+          "https://shop.example"
+        ]
+      },
+      "listing": [
+        {
+          "file_id": "bf_1",
+          "relative_path": "logo.png",
+          "size_bytes": "48213"
+        },
+        {
+          "file_id": "bf_2",
+          "relative_path": "Invoices 2026/March/1042.pdf",
+          "size_bytes": "120000"
+        },
+        {
+          "file_id": "bf_3",
+          "relative_path": "Invoices 2026/March/1043.pdf",
+          "size_bytes": "9007199254740993"
+        },
+        {
+          "file_id": "bf_4",
+          "relative_path": "Invoices 2026/empty.txt"
+        }
+      ],
+      "max_frame_bytes": 88,
+      "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "list_approved_files": {}
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_CAPABILITY_DENIED",
+                "not_executed": true
+              }
+            }
+          ]
+        }
+      ],
+      "executed": [],
+      "open": true
+    },
+    {
+      "id": "list approved files: waits for the running action, and can be cancelled",
+      "capabilities": [
+        "BROWSER_CAPABILITY_SNAPSHOT",
+        "BROWSER_CAPABILITY_SCREENSHOT",
+        "BROWSER_CAPABILITY_NAVIGATE",
+        "BROWSER_CAPABILITY_CLICK",
+        "BROWSER_CAPABILITY_TYPE",
+        "BROWSER_CAPABILITY_SELECT",
+        "BROWSER_CAPABILITY_SCROLL",
+        "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
+        "BROWSER_CAPABILITY_WAIT"
+      ],
+      "max_waiting": 8,
+      "approved_origins": [
+        "https://shop.example"
+      ],
+      "files": {
+        "bf_1": [
+          "https://shop.example"
+        ],
+        "bf_2": [
+          "https://shop.example"
+        ],
+        "bf_3": [
+          "https://shop.example"
+        ],
+        "bf_4": [
+          "https://shop.example"
+        ]
+      },
+      "listing": [
+        {
+          "file_id": "bf_1",
+          "relative_path": "logo.png",
+          "size_bytes": "48213"
+        },
+        {
+          "file_id": "bf_2",
+          "relative_path": "Invoices 2026/March/1042.pdf",
+          "size_bytes": "120000"
+        },
+        {
+          "file_id": "bf_3",
+          "relative_path": "Invoices 2026/March/1043.pdf",
+          "size_bytes": "9007199254740993"
+        },
+        {
+          "file_id": "bf_4",
+          "relative_path": "Invoices 2026/empty.txt"
+        }
+      ],
+      "max_frame_bytes": 88,
+      "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "click": {
+              "element_ref": "e12"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "list_approved_files": {}
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "c",
+            "session_generation": "7",
+            "cancel": {
+              "target_request_id": "b"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_CANCELLED",
+                "not_executed": true
+              }
+            },
+            {
+              "request_id": "c",
+              "session_generation": "7",
+              "cancel_result": {
+                "target_request_id": "b",
+                "outcome": "BROWSER_CANCEL_OUTCOME_CANCELLED_BEFORE_EXECUTION"
+              }
+            }
+          ]
+        },
+        {
+          "op": "complete",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "action_ok": {
+                "target_origin": "https://shop.example"
+              }
+            }
+          ]
+        }
+      ],
+      "executed": [
+        "a"
+      ],
+      "open": true
+    },
+    {
+      "id": "upload several files",
+      "capabilities": [
+        "BROWSER_CAPABILITY_SNAPSHOT",
+        "BROWSER_CAPABILITY_SCREENSHOT",
+        "BROWSER_CAPABILITY_NAVIGATE",
+        "BROWSER_CAPABILITY_CLICK",
+        "BROWSER_CAPABILITY_TYPE",
+        "BROWSER_CAPABILITY_SELECT",
+        "BROWSER_CAPABILITY_SCROLL",
+        "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
+        "BROWSER_CAPABILITY_WAIT"
+      ],
+      "max_waiting": 8,
+      "approved_origins": [
+        "https://shop.example"
+      ],
+      "files": {
+        "bf_1": [
+          "https://shop.example"
+        ],
+        "bf_2": [
+          "https://shop.example"
+        ],
+        "bf_3": [
+          "https://shop.example"
+        ],
+        "bf_4": [
+          "https://shop.example"
+        ]
+      },
+      "multiple": [
+        "e9"
+      ],
+      "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "upload_approved_file": {
+              "element_ref": "e9",
+              "file_ids": [
+                "bf_1",
+                "bf_2"
+              ]
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "complete",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "action_ok": {
+                "target_origin": "https://shop.example"
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "upload_approved_file": {
+              "element_ref": "e12",
+              "file_ids": [
+                "bf_3"
+              ]
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "complete",
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "action_ok": {
+                "target_origin": "https://shop.example"
+              }
+            }
+          ]
+        }
+      ],
+      "executed": [
+        "a",
+        "b"
+      ],
+      "open": true
+    },
+    {
+      "id": "upload several files into a field for one",
+      "capabilities": [
+        "BROWSER_CAPABILITY_SNAPSHOT",
+        "BROWSER_CAPABILITY_SCREENSHOT",
+        "BROWSER_CAPABILITY_NAVIGATE",
+        "BROWSER_CAPABILITY_CLICK",
+        "BROWSER_CAPABILITY_TYPE",
+        "BROWSER_CAPABILITY_SELECT",
+        "BROWSER_CAPABILITY_SCROLL",
+        "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
+        "BROWSER_CAPABILITY_WAIT"
+      ],
+      "max_waiting": 8,
+      "approved_origins": [
+        "https://shop.example"
+      ],
+      "files": {
+        "bf_1": [
+          "https://shop.example"
+        ],
+        "bf_2": [
+          "https://shop.example"
+        ],
+        "bf_3": [
+          "https://shop.example"
+        ],
+        "bf_4": [
+          "https://shop.example"
+        ]
+      },
+      "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "upload_approved_file": {
+              "element_ref": "e9",
+              "file_ids": [
+                "bf_1",
+                "bf_2"
+              ]
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_INVALID_REQUEST",
+                "not_executed": true
+              }
+            }
+          ]
+        }
+      ],
+      "executed": [],
+      "open": true
+    },
+    {
+      "id": "upload several files: one that isn't approved refuses all",
+      "capabilities": [
+        "BROWSER_CAPABILITY_SNAPSHOT",
+        "BROWSER_CAPABILITY_SCREENSHOT",
+        "BROWSER_CAPABILITY_NAVIGATE",
+        "BROWSER_CAPABILITY_CLICK",
+        "BROWSER_CAPABILITY_TYPE",
+        "BROWSER_CAPABILITY_SELECT",
+        "BROWSER_CAPABILITY_SCROLL",
+        "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
+        "BROWSER_CAPABILITY_WAIT"
+      ],
+      "max_waiting": 8,
+      "approved_origins": [
+        "https://shop.example"
+      ],
+      "files": {
+        "bf_1": [
+          "https://shop.example"
+        ],
+        "bf_2": [
+          "https://shop.example"
+        ],
+        "bf_3": [
+          "https://shop.example"
+        ],
+        "bf_4": [
+          "https://shop.example"
+        ]
+      },
+      "multiple": [
+        "e9"
+      ],
+      "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "upload_approved_file": {
+              "element_ref": "e9",
+              "file_ids": [
+                "bf_1",
+                "bf_none"
+              ]
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_FILE_NOT_APPROVED",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "upload_approved_file": {
+              "element_ref": "e9",
+              "file_ids": [
+                "bf_none",
+                "bf_1"
+              ]
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_FILE_NOT_APPROVED",
+                "not_executed": true
+              }
+            }
+          ]
+        }
+      ],
+      "executed": [],
+      "open": true
+    },
+    {
+      "id": "upload several files: one for another origin refuses all",
+      "capabilities": [
+        "BROWSER_CAPABILITY_SNAPSHOT",
+        "BROWSER_CAPABILITY_SCREENSHOT",
+        "BROWSER_CAPABILITY_NAVIGATE",
+        "BROWSER_CAPABILITY_CLICK",
+        "BROWSER_CAPABILITY_TYPE",
+        "BROWSER_CAPABILITY_SELECT",
+        "BROWSER_CAPABILITY_SCROLL",
+        "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
+        "BROWSER_CAPABILITY_WAIT"
+      ],
+      "max_waiting": 8,
+      "approved_origins": [
+        "https://shop.example",
+        "https://supplier.example"
+      ],
+      "files": {
+        "bf_1": [
+          "https://shop.example"
+        ],
+        "bf_2": [
+          "https://shop.example"
+        ],
+        "bf_3": [
+          "https://shop.example"
+        ],
+        "bf_4": [
+          "https://shop.example"
+        ],
+        "bf_parts": [
+          "https://supplier.example"
+        ]
+      },
+      "multiple": [
+        "e9",
+        "e20"
+      ],
+      "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {
+        "parts": {
+          "origin": "https://supplier.example",
+          "elements": [
+            "e20"
+          ]
+        }
+      },
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "upload_approved_file": {
+              "element_ref": "e9",
+              "file_ids": [
+                "bf_1",
+                "bf_parts"
+              ]
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_FILE_ORIGIN_MISMATCH",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "upload_approved_file": {
+              "element_ref": "e9",
+              "file_ids": [
+                "bf_parts",
+                "bf_1"
+              ]
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_FILE_ORIGIN_MISMATCH",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "c",
+            "session_generation": "7",
+            "upload_approved_file": {
+              "element_ref": "e20",
+              "file_ids": [
+                "bf_parts",
+                "bf_1"
+              ]
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "c",
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_FILE_ORIGIN_MISMATCH",
+                "not_executed": true
+              }
+            }
+          ]
+        }
+      ],
+      "executed": [],
+      "open": true
+    },
+    {
+      "id": "upload several files: one approval ends while the upload waits",
+      "capabilities": [
+        "BROWSER_CAPABILITY_SNAPSHOT",
+        "BROWSER_CAPABILITY_SCREENSHOT",
+        "BROWSER_CAPABILITY_NAVIGATE",
+        "BROWSER_CAPABILITY_CLICK",
+        "BROWSER_CAPABILITY_TYPE",
+        "BROWSER_CAPABILITY_SELECT",
+        "BROWSER_CAPABILITY_SCROLL",
+        "BROWSER_CAPABILITY_UPLOAD_APPROVED_FILE",
+        "BROWSER_CAPABILITY_WAIT"
+      ],
+      "max_waiting": 8,
+      "approved_origins": [
+        "https://shop.example"
+      ],
+      "files": {
+        "bf_1": [
+          "https://shop.example"
+        ],
+        "bf_2": [
+          "https://shop.example"
+        ],
+        "bf_3": [
+          "https://shop.example"
+        ],
+        "bf_4": [
+          "https://shop.example"
+        ]
+      },
+      "multiple": [
+        "e9"
+      ],
+      "page_origin": "https://shop.example",
+      "elements": [
+        "e9",
+        "e12"
+      ],
+      "iframes": {},
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "upload_approved_file": {
+              "element_ref": "e9",
+              "file_ids": [
+                "bf_1",
+                "bf_2"
+              ]
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "set_approvals",
+          "approved_origins": [
+            "https://shop.example"
+          ],
+          "files": {
+            "bf_1": [
+              "https://shop.example"
+            ],
+            "bf_3": [
+              "https://shop.example"
+            ],
+            "bf_4": [
+              "https://shop.example"
+            ]
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "error": {
+                "code": "BROWSER_ERROR_CODE_FILE_NOT_APPROVED",
+                "not_executed": true
+              }
+            }
+          ]
+        }
+      ],
+      "executed": [],
+      "open": true
+    },
+    {
       "id": "opaque and unverified origins can't be approved",
       "capabilities": [
         "BROWSER_CAPABILITY_SNAPSHOT",
@@ -6323,7 +8077,8 @@
       "scroll=17",
       "upload_approved_file=18",
       "wait=19",
-      "cancel=20"
+      "cancel=20",
+      "list_approved_files=21"
     ],
     "BrowserGetCapabilitiesAction": [],
     "BrowserSnapshotAction": [],
@@ -6356,7 +8111,8 @@
     ],
     "BrowserUploadApprovedFileAction": [
       "element_ref=1",
-      "file_id=2"
+      "file_id=2",
+      "file_ids=3"
     ],
     "BrowserWaitAction": [
       "duration_ms=1",
@@ -6373,7 +8129,8 @@
       "screenshot=12",
       "action_ok=13",
       "error=14",
-      "cancel_result=15"
+      "cancel_result=15",
+      "approved_files=16"
     ],
     "BrowserSnapshot": [
       "target_origin=1",
@@ -6408,6 +8165,18 @@
       "code=1",
       "message=2",
       "not_executed=3"
+    ],
+    "BrowserListApprovedFilesAction": [
+      "cursor=1"
+    ],
+    "BrowserListApprovedFilesResult": [
+      "files=1",
+      "next_cursor=2"
+    ],
+    "BrowserApprovedFile": [
+      "file_id=1",
+      "relative_path=2",
+      "size_bytes=3"
     ]
   },
   "enums": {
@@ -6451,5 +8220,70 @@
       "BROWSER_ERROR_CODE_QUEUE_FULL=12"
     ]
   },
-  "forbidden_names": "(^|_)(cdp|devtools|debugger|command|method|params|script|javascript|expression|path|paths|filename|file_name|directory|tab|tab_id|window|window_id|target|target_id|context_id|frame|iframe|document)($|_id$)"
+  "forbidden_names": "(^|_)(cdp|devtools|debugger|command|method|params|script|javascript|expression|path|paths|filename|file_name|directory|tab|tab_id|window|window_id|target|target_id|context_id|frame|iframe|document)($|_id$)",
+  "approved_paths": [
+    {
+      "relative_path": "logo.png",
+      "valid": true
+    },
+    {
+      "relative_path": "Invoices 2026/March/1042.pdf",
+      "valid": true
+    },
+    {
+      "relative_path": "Zürich/東京.txt",
+      "valid": true
+    },
+    {
+      "relative_path": "..notes/a..b.txt",
+      "valid": true
+    },
+    {
+      "relative_path": "",
+      "valid": false
+    },
+    {
+      "relative_path": "/home/user/logo.png",
+      "valid": false
+    },
+    {
+      "relative_path": "C:\\Users\\user\\logo.png",
+      "valid": false
+    },
+    {
+      "relative_path": "C:/Users/user/logo.png",
+      "valid": false
+    },
+    {
+      "relative_path": "\\\\server\\share\\logo.png",
+      "valid": false
+    },
+    {
+      "relative_path": "..",
+      "valid": false
+    },
+    {
+      "relative_path": "../logo.png",
+      "valid": false
+    },
+    {
+      "relative_path": "Invoices/../../logo.png",
+      "valid": false
+    },
+    {
+      "relative_path": "./logo.png",
+      "valid": false
+    },
+    {
+      "relative_path": "Invoices//1042.pdf",
+      "valid": false
+    },
+    {
+      "relative_path": "Invoices/",
+      "valid": false
+    }
+  ],
+  "forbidden_exceptions": [
+    "BrowserApprovedFile.relative_path"
+  ]
 }
