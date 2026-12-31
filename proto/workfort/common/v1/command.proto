@@ -181,4 +181,11 @@ message SlashCommandMeter {
   string tone = 5;
   // When the meter starts again from 0. Absent when it doesn't or is unknown.
   google.protobuf.Timestamp resets_at = 6;
+  // Short status (for example "Under pace", "On pace", "Over pace" or "Limit
+  // reached"), shown on its own beside the meter in the meter's tone. Empty
+  // when there is none.
+  string state = 7;
+  // Text that explains the bar or its target mark, shown on hover or as a
+  // tooltip (for example "14 points over pace"). Empty when there is none.
+  string target_hint = 8;
 }

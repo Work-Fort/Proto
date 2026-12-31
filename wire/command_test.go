@@ -74,6 +74,21 @@ func commandSamples() map[string]proto.Message {
 				Route:      "/usage",
 			},
 		},
+		"common/v1/slash_command_answer_summary_state.json": &commonv1.SlashCommandAnswer{
+			Title: "Usage", Body: proto.String("**Weekly:** 74% (over pace)\n\n**Daily:** 10%\n"),
+			Summary: &commonv1.SlashCommandSummary{
+				Groups: []*commonv1.SlashCommandGroup{{
+					Title: "Team plan",
+					Meters: []*commonv1.SlashCommandMeter{
+						{
+							Label: "Weekly", Percent: proto.Float64(74), TargetPercent: proto.Float64(60), Tone: "warning",
+							State: "Over pace", TargetHint: "14 points over pace",
+						},
+						{Label: "Daily", Percent: proto.Float64(10)},
+					},
+				}},
+			},
+		},
 		"common/v1/slash_command_completions.json": &commonv1.SlashCommandCompletionsResponse{
 			Items: []*commonv1.SlashCommandCompletion{
 				{Id: "docs#1", Label: "Fix a link", Subtitle: "docs", Badge: "Open", Tone: "success", Route: "/docs/1"},
