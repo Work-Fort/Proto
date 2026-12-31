@@ -115,4 +115,20 @@ describe("slash-command summary vectors", () => {
     expect(proto.toWireJson(schema, create(schema, { percent: 0 }))).toStrictEqual({ percent: 0 });
     expect(proto.toWireJson(schema, create(schema))).toStrictEqual({});
   });
+
+  it.each([
+    [
+      { label: "Weekly", state: "Over pace", targetHint: "14 points over pace" },
+      { label: "Weekly", state: "Over pace", target_hint: "14 points over pace" },
+    ],
+    [{ label: "Weekly", state: "On pace" }, { label: "Weekly", state: "On pace" }],
+    [{ label: "Weekly", targetHint: "On target" }, { label: "Weekly", target_hint: "On target" }],
+    [{ label: "Weekly" }, { label: "Weekly" }],
+  ])("writes a meter's state and target_hint only when set: %j", (init, json) => {
+    const schema = proto.SlashCommandMeterSchema;
+    const meter = create(schema, init);
+    expect(proto.toWireJson(schema, meter)).toStrictEqual(json);
+    expect(proto.fromWireJson(schema, json)).toEqual(meter);
+    checkWritten(schema, meter, json);
+  });
 });

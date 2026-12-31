@@ -706,7 +706,14 @@ type SlashCommandMeter struct {
 	// Readers treat an unknown one as "neutral".
 	Tone string `protobuf:"bytes,5,opt,name=tone,proto3" json:"tone,omitempty"`
 	// When the meter starts again from 0. Absent when it doesn't or is unknown.
-	ResetsAt      *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=resets_at,json=resetsAt,proto3" json:"resets_at,omitempty"`
+	ResetsAt *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=resets_at,json=resetsAt,proto3" json:"resets_at,omitempty"`
+	// Short status (for example "Under pace", "On pace", "Over pace" or "Limit
+	// reached"), shown on its own beside the meter in the meter's tone. Empty
+	// when there is none.
+	State string `protobuf:"bytes,7,opt,name=state,proto3" json:"state,omitempty"`
+	// Text that explains the bar or its target mark, shown on hover or as a
+	// tooltip (for example "14 points over pace"). Empty when there is none.
+	TargetHint    string `protobuf:"bytes,8,opt,name=target_hint,json=targetHint,proto3" json:"target_hint,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -783,6 +790,20 @@ func (x *SlashCommandMeter) GetResetsAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *SlashCommandMeter) GetState() string {
+	if x != nil {
+		return x.State
+	}
+	return ""
+}
+
+func (x *SlashCommandMeter) GetTargetHint() string {
+	if x != nil {
+		return x.TargetHint
+	}
+	return ""
+}
+
 var File_workfort_common_v1_command_proto protoreflect.FileDescriptor
 
 const file_workfort_common_v1_command_proto_rawDesc = "" +
@@ -838,14 +859,17 @@ const file_workfort_common_v1_command_proto_rawDesc = "" +
 	"\x05title\x18\x01 \x01(\tR\x05title\x12\x1a\n" +
 	"\bsubtitle\x18\x02 \x01(\tR\bsubtitle\x12\x14\n" +
 	"\x05stale\x18\x03 \x01(\bR\x05stale\x12=\n" +
-	"\x06meters\x18\x04 \x03(\v2%.workfort.common.v1.SlashCommandMeterR\x06meters\"\xf8\x01\n" +
+	"\x06meters\x18\x04 \x03(\v2%.workfort.common.v1.SlashCommandMeterR\x06meters\"\xaf\x02\n" +
 	"\x11SlashCommandMeter\x12\x14\n" +
 	"\x05label\x18\x01 \x01(\tR\x05label\x12\x1d\n" +
 	"\apercent\x18\x02 \x01(\x01H\x00R\apercent\x88\x01\x01\x12*\n" +
 	"\x0etarget_percent\x18\x03 \x01(\x01H\x01R\rtargetPercent\x88\x01\x01\x12\x16\n" +
 	"\x06detail\x18\x04 \x01(\tR\x06detail\x12\x12\n" +
 	"\x04tone\x18\x05 \x01(\tR\x04tone\x127\n" +
-	"\tresets_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\bresetsAtB\n" +
+	"\tresets_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\bresetsAt\x12\x14\n" +
+	"\x05state\x18\a \x01(\tR\x05state\x12\x1f\n" +
+	"\vtarget_hint\x18\b \x01(\tR\n" +
+	"targetHintB\n" +
 	"\n" +
 	"\b_percentB\x11\n" +
 	"\x0f_target_percentB?Z=github.com/Work-Fort/Proto/gen/go/workfort/common/v1;commonv1b\x06proto3"
