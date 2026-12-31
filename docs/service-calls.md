@@ -453,6 +453,7 @@ exists here and at least one side still uses a hand-written struct.
 | Adjutant → Hive | the agent's resolved pause state, at boot (`ProvisioningResponse.agent_pause`) and as a long poll (`GET /v1/agents/me/pause/watch`) | `AgentPauseState` (`hive/v1/agent_pause.proto`) | Defined; new here |
 | Adjutant → Hive | catalog accounts, sign-ins | `account_api.proto` | Defined |
 | Scope → Pylon | services, discovery, health | `ServiceList`, `DiscoveryResponse` | Typed |
+| Scope → Pylon | the Fort's OIDC audience and key set URL, from `GET /api/services` only, never from `GET /api/discovery` | `ServiceList.oidc_audience`, `ServiceList.oidc_jwks_url` (`pylon/v1/service.proto`) | Defined; new here |
 | Scope, Starport → Pylon | app catalogs that the Fort approves (`GET /api/catalog-sources`); Scope also changes them, for super admins (`/api/admin/catalog-sources`) | `pylon/v1/catalog_source.proto` | Defined; new here |
 | Scope → Pylon | usage telemetry and update notice settings (`/api/admin/telemetry`, `/api/admin/update-notices`) | `pylon/v1/telemetry.proto`, `pylon/v1/update_notices.proto` | Defined; new here |
 | Scope → Pylon | shared WorkFort UI: `GET /api/shared-ui/manifest`, then the files under `/api/shared-ui/builds/{build_id}/` | `SharedUIManifest` (`pylon/v1/shared_ui.proto`); the files are not JSON | Defined; new here |

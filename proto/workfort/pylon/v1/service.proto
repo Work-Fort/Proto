@@ -97,6 +97,22 @@ message ServiceList {
   // the unauthenticated /api/discovery doesn't have it. Omitted when previews
   // are unavailable.
   string preview_origin_pattern = 3;
+  // Primary OIDC JWT audience that services on this Fort accept: the audience
+  // of Pylon's local sign-in under --local-auth, otherwise the first non-empty
+  // entry of --oidc-audiences, or --oidc-client-id without one. Pylon takes it
+  // only from its own configuration, never from a service's /ui/health, and the
+  // unauthenticated /api/discovery doesn't have it. Omitted when empty.
+  string oidc_audience = 4;
+  // URL of the JSON Web Key Set that verifies this Fort's OIDC tokens: http://
+  // or https://, with a host and without userinfo, so it is safe to share.
+  // <issuer>/.well-known/jwks.json under --local-auth, otherwise
+  // --oidc-jwks-url when set, or the jwks_uri that Pylon's OIDC validator last
+  // resolved from <issuer>/.well-known/openid-configuration. Pylon takes it
+  // only from its own configuration and validator, never from a service's
+  // /ui/health, and the unauthenticated /api/discovery doesn't have it. Omitted
+  // when empty, when not resolved yet (for example after an offline start from
+  // cache only) and when the URL has userinfo.
+  string oidc_jwks_url = 5;
 }
 
 // OidcDiscovery is the `oidc` object of `GET /api/discovery`.
