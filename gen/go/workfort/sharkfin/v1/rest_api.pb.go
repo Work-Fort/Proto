@@ -84,7 +84,8 @@ func (ChannelAudienceMode) EnumDescriptor() ([]byte, []int) {
 // SendMessageRequest is the body of POST /api/v1/channels/{channel}/messages.
 type SendMessageRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// GFM Markdown. Required unless there are attachments.
+	// GFM Markdown. Required unless there are attachments, and always with a
+	// service_card.
 	Body          string           `protobuf:"bytes,1,opt,name=body,proto3" json:"body,omitempty"`
 	Metadata      *structpb.Struct `protobuf:"bytes,2,opt,name=metadata,proto3" json:"metadata,omitempty"`
 	ThreadId      *int64           `protobuf:"varint,3,opt,name=thread_id,json=threadId,proto3,oneof" json:"thread_id,omitempty"`
@@ -103,7 +104,10 @@ type SendMessageRequest struct {
 	CustomEmojiSpans []*CustomEmojiSpan `protobuf:"bytes,10,rep,name=custom_emoji_spans,json=customEmojiSpans,proto3" json:"custom_emoji_spans,omitempty"`
 	// Active asset of kind STICKER. The body must then be exactly its :name:, for
 	// readers without images, and custom_emoji_spans empty. Needs emoji:use.
-	StickerId     *string `protobuf:"bytes,11,opt,name=sticker_id,json=stickerId,proto3,oneof" json:"sticker_id,omitempty"`
+	StickerId *string `protobuf:"bytes,11,opt,name=sticker_id,json=stickerId,proto3,oneof" json:"sticker_id,omitempty"`
+	// Read-only card shown instead of the body; service_card.proto has the rules.
+	// Not with a2ui or a question card.
+	ServiceCard   *ServiceCard `protobuf:"bytes,12,opt,name=service_card,json=serviceCard,proto3" json:"service_card,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -213,6 +217,13 @@ func (x *SendMessageRequest) GetStickerId() string {
 		return *x.StickerId
 	}
 	return ""
+}
+
+func (x *SendMessageRequest) GetServiceCard() *ServiceCard {
+	if x != nil {
+		return x.ServiceCard
+	}
+	return nil
 }
 
 // SendMessageResponse is its answer.
@@ -2500,7 +2511,7 @@ var File_workfort_sharkfin_v1_rest_api_proto protoreflect.FileDescriptor
 
 const file_workfort_sharkfin_v1_rest_api_proto_rawDesc = "" +
 	"\n" +
-	"#workfort/sharkfin/v1/rest_api.proto\x12\x14workfort.sharkfin.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a-workfort/sharkfin/v1/attachment_removal.proto\x1a\"workfort/sharkfin/v1/channel.proto\x1a'workfort/sharkfin/v1/custom_media.proto\"\x8f\x04\n" +
+	"#workfort/sharkfin/v1/rest_api.proto\x12\x14workfort.sharkfin.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a-workfort/sharkfin/v1/attachment_removal.proto\x1a\"workfort/sharkfin/v1/channel.proto\x1a'workfort/sharkfin/v1/custom_media.proto\x1a'workfort/sharkfin/v1/service_card.proto\"\xd5\x04\n" +
 	"\x12SendMessageRequest\x12\x12\n" +
 	"\x04body\x18\x01 \x01(\tR\x04body\x123\n" +
 	"\bmetadata\x18\x02 \x01(\v2\x17.google.protobuf.StructR\bmetadata\x12 \n" +
@@ -2514,7 +2525,8 @@ const file_workfort_sharkfin_v1_rest_api_proto_rawDesc = "" +
 	"\x12custom_emoji_spans\x18\n" +
 	" \x03(\v2%.workfort.sharkfin.v1.CustomEmojiSpanR\x10customEmojiSpans\x12\"\n" +
 	"\n" +
-	"sticker_id\x18\v \x01(\tH\x02R\tstickerId\x88\x01\x01B\f\n" +
+	"sticker_id\x18\v \x01(\tH\x02R\tstickerId\x88\x01\x01\x12D\n" +
+	"\fservice_card\x18\f \x01(\v2!.workfort.sharkfin.v1.ServiceCardR\vserviceCardB\f\n" +
 	"\n" +
 	"_thread_idB\x12\n" +
 	"\x10_idempotency_keyB\r\n" +
@@ -2792,44 +2804,46 @@ var file_workfort_sharkfin_v1_rest_api_proto_goTypes = []any{
 	(*structpb.ListValue)(nil),           // 31: google.protobuf.ListValue
 	(*structpb.Value)(nil),               // 32: google.protobuf.Value
 	(*CustomEmojiSpan)(nil),              // 33: workfort.sharkfin.v1.CustomEmojiSpan
-	(*CustomMediaRef)(nil),               // 34: workfort.sharkfin.v1.CustomMediaRef
-	(*ChannelTeam)(nil),                  // 35: workfort.sharkfin.v1.ChannelTeam
-	(*timestamppb.Timestamp)(nil),        // 36: google.protobuf.Timestamp
-	(*AttachmentRemoval)(nil),            // 37: workfort.sharkfin.v1.AttachmentRemoval
+	(*ServiceCard)(nil),                  // 34: workfort.sharkfin.v1.ServiceCard
+	(*CustomMediaRef)(nil),               // 35: workfort.sharkfin.v1.CustomMediaRef
+	(*ChannelTeam)(nil),                  // 36: workfort.sharkfin.v1.ChannelTeam
+	(*timestamppb.Timestamp)(nil),        // 37: google.protobuf.Timestamp
+	(*AttachmentRemoval)(nil),            // 38: workfort.sharkfin.v1.AttachmentRemoval
 }
 var file_workfort_sharkfin_v1_rest_api_proto_depIdxs = []int32{
 	30, // 0: workfort.sharkfin.v1.SendMessageRequest.metadata:type_name -> google.protobuf.Struct
 	31, // 1: workfort.sharkfin.v1.SendMessageRequest.mentions:type_name -> google.protobuf.ListValue
 	32, // 2: workfort.sharkfin.v1.SendMessageRequest.a2ui:type_name -> google.protobuf.Value
 	33, // 3: workfort.sharkfin.v1.SendMessageRequest.custom_emoji_spans:type_name -> workfort.sharkfin.v1.CustomEmojiSpan
-	30, // 4: workfort.sharkfin.v1.SendMessageResponse.metadata:type_name -> google.protobuf.Struct
-	22, // 5: workfort.sharkfin.v1.SendMessageResponse.attachments:type_name -> workfort.sharkfin.v1.Attachment
-	33, // 6: workfort.sharkfin.v1.SendMessageResponse.custom_emoji_spans:type_name -> workfort.sharkfin.v1.CustomEmojiSpan
-	34, // 7: workfort.sharkfin.v1.SendMessageResponse.custom_emojis:type_name -> workfort.sharkfin.v1.CustomMediaRef
-	34, // 8: workfort.sharkfin.v1.SendMessageResponse.sticker:type_name -> workfort.sharkfin.v1.CustomMediaRef
-	0,  // 9: workfort.sharkfin.v1.CreateChannelRequest.audience_mode:type_name -> workfort.sharkfin.v1.ChannelAudienceMode
-	35, // 10: workfort.sharkfin.v1.CreateChannelResponse.team:type_name -> workfort.sharkfin.v1.ChannelTeam
-	7,  // 11: workfort.sharkfin.v1.ListWebhooksResponse.webhooks:type_name -> workfort.sharkfin.v1.MessageWebhook
-	12, // 12: workfort.sharkfin.v1.AddReactionResponse.reactions:type_name -> workfort.sharkfin.v1.ReactionGroup
-	34, // 13: workfort.sharkfin.v1.AddReactionResponse.custom_emoji:type_name -> workfort.sharkfin.v1.CustomMediaRef
-	34, // 14: workfort.sharkfin.v1.ReactionGroup.custom_emoji:type_name -> workfort.sharkfin.v1.CustomMediaRef
-	14, // 15: workfort.sharkfin.v1.AskQuestionRequest.options:type_name -> workfort.sharkfin.v1.QuestionOption
-	30, // 16: workfort.sharkfin.v1.AskQuestionRequest.sender_metadata:type_name -> google.protobuf.Struct
-	14, // 17: workfort.sharkfin.v1.QuestionPrompt.options:type_name -> workfort.sharkfin.v1.QuestionOption
-	15, // 18: workfort.sharkfin.v1.AskQuestionResponse.prompt:type_name -> workfort.sharkfin.v1.QuestionPrompt
-	19, // 19: workfort.sharkfin.v1.ResolveQuestionResponse.response:type_name -> workfort.sharkfin.v1.QuestionAnswer
-	36, // 20: workfort.sharkfin.v1.QuestionAnswer.responded_at:type_name -> google.protobuf.Timestamp
-	22, // 21: workfort.sharkfin.v1.UploadAttachmentResponse.attachment:type_name -> workfort.sharkfin.v1.Attachment
-	37, // 22: workfort.sharkfin.v1.Attachment.removal:type_name -> workfort.sharkfin.v1.AttachmentRemoval
-	29, // 23: workfort.sharkfin.v1.CreateAttachmentUrlsResponse.urls:type_name -> workfort.sharkfin.v1.CreateAttachmentUrlsResponse.UrlsEntry
-	26, // 24: workfort.sharkfin.v1.CreateSessionResponse.identity:type_name -> workfort.sharkfin.v1.SessionIdentity
-	26, // 25: workfort.sharkfin.v1.GetSessionResponse.identity:type_name -> workfort.sharkfin.v1.SessionIdentity
-	25, // 26: workfort.sharkfin.v1.CreateAttachmentUrlsResponse.UrlsEntry.value:type_name -> workfort.sharkfin.v1.AttachmentUrl
-	27, // [27:27] is the sub-list for method output_type
-	27, // [27:27] is the sub-list for method input_type
-	27, // [27:27] is the sub-list for extension type_name
-	27, // [27:27] is the sub-list for extension extendee
-	0,  // [0:27] is the sub-list for field type_name
+	34, // 4: workfort.sharkfin.v1.SendMessageRequest.service_card:type_name -> workfort.sharkfin.v1.ServiceCard
+	30, // 5: workfort.sharkfin.v1.SendMessageResponse.metadata:type_name -> google.protobuf.Struct
+	22, // 6: workfort.sharkfin.v1.SendMessageResponse.attachments:type_name -> workfort.sharkfin.v1.Attachment
+	33, // 7: workfort.sharkfin.v1.SendMessageResponse.custom_emoji_spans:type_name -> workfort.sharkfin.v1.CustomEmojiSpan
+	35, // 8: workfort.sharkfin.v1.SendMessageResponse.custom_emojis:type_name -> workfort.sharkfin.v1.CustomMediaRef
+	35, // 9: workfort.sharkfin.v1.SendMessageResponse.sticker:type_name -> workfort.sharkfin.v1.CustomMediaRef
+	0,  // 10: workfort.sharkfin.v1.CreateChannelRequest.audience_mode:type_name -> workfort.sharkfin.v1.ChannelAudienceMode
+	36, // 11: workfort.sharkfin.v1.CreateChannelResponse.team:type_name -> workfort.sharkfin.v1.ChannelTeam
+	7,  // 12: workfort.sharkfin.v1.ListWebhooksResponse.webhooks:type_name -> workfort.sharkfin.v1.MessageWebhook
+	12, // 13: workfort.sharkfin.v1.AddReactionResponse.reactions:type_name -> workfort.sharkfin.v1.ReactionGroup
+	35, // 14: workfort.sharkfin.v1.AddReactionResponse.custom_emoji:type_name -> workfort.sharkfin.v1.CustomMediaRef
+	35, // 15: workfort.sharkfin.v1.ReactionGroup.custom_emoji:type_name -> workfort.sharkfin.v1.CustomMediaRef
+	14, // 16: workfort.sharkfin.v1.AskQuestionRequest.options:type_name -> workfort.sharkfin.v1.QuestionOption
+	30, // 17: workfort.sharkfin.v1.AskQuestionRequest.sender_metadata:type_name -> google.protobuf.Struct
+	14, // 18: workfort.sharkfin.v1.QuestionPrompt.options:type_name -> workfort.sharkfin.v1.QuestionOption
+	15, // 19: workfort.sharkfin.v1.AskQuestionResponse.prompt:type_name -> workfort.sharkfin.v1.QuestionPrompt
+	19, // 20: workfort.sharkfin.v1.ResolveQuestionResponse.response:type_name -> workfort.sharkfin.v1.QuestionAnswer
+	37, // 21: workfort.sharkfin.v1.QuestionAnswer.responded_at:type_name -> google.protobuf.Timestamp
+	22, // 22: workfort.sharkfin.v1.UploadAttachmentResponse.attachment:type_name -> workfort.sharkfin.v1.Attachment
+	38, // 23: workfort.sharkfin.v1.Attachment.removal:type_name -> workfort.sharkfin.v1.AttachmentRemoval
+	29, // 24: workfort.sharkfin.v1.CreateAttachmentUrlsResponse.urls:type_name -> workfort.sharkfin.v1.CreateAttachmentUrlsResponse.UrlsEntry
+	26, // 25: workfort.sharkfin.v1.CreateSessionResponse.identity:type_name -> workfort.sharkfin.v1.SessionIdentity
+	26, // 26: workfort.sharkfin.v1.GetSessionResponse.identity:type_name -> workfort.sharkfin.v1.SessionIdentity
+	25, // 27: workfort.sharkfin.v1.CreateAttachmentUrlsResponse.UrlsEntry.value:type_name -> workfort.sharkfin.v1.AttachmentUrl
+	28, // [28:28] is the sub-list for method output_type
+	28, // [28:28] is the sub-list for method input_type
+	28, // [28:28] is the sub-list for extension type_name
+	28, // [28:28] is the sub-list for extension extendee
+	0,  // [0:28] is the sub-list for field type_name
 }
 
 func init() { file_workfort_sharkfin_v1_rest_api_proto_init() }
@@ -2840,6 +2854,7 @@ func file_workfort_sharkfin_v1_rest_api_proto_init() {
 	file_workfort_sharkfin_v1_attachment_removal_proto_init()
 	file_workfort_sharkfin_v1_channel_proto_init()
 	file_workfort_sharkfin_v1_custom_media_proto_init()
+	file_workfort_sharkfin_v1_service_card_proto_init()
 	file_workfort_sharkfin_v1_rest_api_proto_msgTypes[0].OneofWrappers = []any{}
 	file_workfort_sharkfin_v1_rest_api_proto_msgTypes[2].OneofWrappers = []any{}
 	file_workfort_sharkfin_v1_rest_api_proto_msgTypes[3].OneofWrappers = []any{}

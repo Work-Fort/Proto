@@ -2040,6 +2040,7 @@ type NewMessage struct {
 	LinkPreviews        []*LinkPreview     `protobuf:"bytes,19,rep,name=link_previews,json=linkPreviews,proto3" json:"link_previews,omitempty"`
 	LinkPreviewsPending bool               `protobuf:"varint,20,opt,name=link_previews_pending,json=linkPreviewsPending,proto3" json:"link_previews_pending,omitempty"`
 	LinkPreviewsRemoved bool               `protobuf:"varint,21,opt,name=link_previews_removed,json=linkPreviewsRemoved,proto3" json:"link_previews_removed,omitempty"`
+	ServiceCard         *ServiceCard       `protobuf:"bytes,22,opt,name=service_card,json=serviceCard,proto3" json:"service_card,omitempty"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
 }
@@ -2219,6 +2220,13 @@ func (x *NewMessage) GetLinkPreviewsRemoved() bool {
 		return x.LinkPreviewsRemoved
 	}
 	return false
+}
+
+func (x *NewMessage) GetServiceCard() *ServiceCard {
+	if x != nil {
+		return x.ServiceCard
+	}
+	return nil
 }
 
 // MessageLinkPreviewsUpdated is the `message.link_previews` event: the link
@@ -3484,7 +3492,7 @@ var File_workfort_sharkfin_v1_socket_proto protoreflect.FileDescriptor
 
 const file_workfort_sharkfin_v1_socket_proto_rawDesc = "" +
 	"\n" +
-	"!workfort/sharkfin/v1/socket.proto\x12\x14workfort.sharkfin.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a#workfort/sharkfin/v1/card_api.proto\x1a'workfort/sharkfin/v1/custom_media.proto\x1a&workfort/sharkfin/v1/message_api.proto\x1a)workfort/sharkfin/v1/profile_status.proto\x1a#workfort/sharkfin/v1/rest_api.proto\"v\n" +
+	"!workfort/sharkfin/v1/socket.proto\x12\x14workfort.sharkfin.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a#workfort/sharkfin/v1/card_api.proto\x1a'workfort/sharkfin/v1/custom_media.proto\x1a&workfort/sharkfin/v1/message_api.proto\x1a)workfort/sharkfin/v1/profile_status.proto\x1a#workfort/sharkfin/v1/rest_api.proto\x1a'workfort/sharkfin/v1/service_card.proto\"v\n" +
 	"\vSocketFrame\x12\x12\n" +
 	"\x04type\x18\x01 \x01(\tR\x04type\x12%\n" +
 	"\x01d\x18\x02 \x01(\v2\x17.google.protobuf.StructR\x01d\x12\x10\n" +
@@ -3629,7 +3637,7 @@ const file_workfort_sharkfin_v1_socket_proto_rawDesc = "" +
 	"\n" +
 	"message_id\x18\x01 \x01(\x03R\tmessageId\x12\x18\n" +
 	"\achannel\x18\x02 \x01(\tR\achannel\x12\x10\n" +
-	"\x03seq\x18\x03 \x01(\x03R\x03seq\"\xff\x06\n" +
+	"\x03seq\x18\x03 \x01(\x03R\x03seq\"\xc5\a\n" +
 	"\n" +
 	"NewMessage\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x10\n" +
@@ -3653,7 +3661,8 @@ const file_workfort_sharkfin_v1_socket_proto_rawDesc = "" +
 	"\asticker\x18\x12 \x01(\v2$.workfort.sharkfin.v1.CustomMediaRefR\asticker\x12F\n" +
 	"\rlink_previews\x18\x13 \x03(\v2!.workfort.sharkfin.v1.LinkPreviewR\flinkPreviews\x122\n" +
 	"\x15link_previews_pending\x18\x14 \x01(\bR\x13linkPreviewsPending\x122\n" +
-	"\x15link_previews_removed\x18\x15 \x01(\bR\x13linkPreviewsRemovedB\f\n" +
+	"\x15link_previews_removed\x18\x15 \x01(\bR\x13linkPreviewsRemoved\x12D\n" +
+	"\fservice_card\x18\x16 \x01(\v2!.workfort.sharkfin.v1.ServiceCardR\vserviceCardB\f\n" +
 	"\n" +
 	"_thread_idB\v\n" +
 	"\t_metadata\"\x97\x02\n" +
@@ -3843,10 +3852,11 @@ var file_workfort_sharkfin_v1_socket_proto_goTypes = []any{
 	(*Attachment)(nil),                     // 56: workfort.sharkfin.v1.Attachment
 	(*CustomMediaRef)(nil),                 // 57: workfort.sharkfin.v1.CustomMediaRef
 	(*LinkPreview)(nil),                    // 58: workfort.sharkfin.v1.LinkPreview
-	(*ReactionGroup)(nil),                  // 59: workfort.sharkfin.v1.ReactionGroup
-	(*QuestionAnswer)(nil),                 // 60: workfort.sharkfin.v1.QuestionAnswer
-	(*ChecklistItemState)(nil),             // 61: workfort.sharkfin.v1.ChecklistItemState
-	(*CallAgentFunctionMessage)(nil),       // 62: workfort.sharkfin.v1.CallAgentFunctionMessage
+	(*ServiceCard)(nil),                    // 59: workfort.sharkfin.v1.ServiceCard
+	(*ReactionGroup)(nil),                  // 60: workfort.sharkfin.v1.ReactionGroup
+	(*QuestionAnswer)(nil),                 // 61: workfort.sharkfin.v1.QuestionAnswer
+	(*ChecklistItemState)(nil),             // 62: workfort.sharkfin.v1.ChecklistItemState
+	(*CallAgentFunctionMessage)(nil),       // 63: workfort.sharkfin.v1.CallAgentFunctionMessage
 }
 var file_workfort_sharkfin_v1_socket_proto_depIdxs = []int32{
 	49, // 0: workfort.sharkfin.v1.SocketFrame.d:type_name -> google.protobuf.Struct
@@ -3870,19 +3880,20 @@ var file_workfort_sharkfin_v1_socket_proto_depIdxs = []int32{
 	57, // 18: workfort.sharkfin.v1.NewMessage.custom_emojis:type_name -> workfort.sharkfin.v1.CustomMediaRef
 	57, // 19: workfort.sharkfin.v1.NewMessage.sticker:type_name -> workfort.sharkfin.v1.CustomMediaRef
 	58, // 20: workfort.sharkfin.v1.NewMessage.link_previews:type_name -> workfort.sharkfin.v1.LinkPreview
-	58, // 21: workfort.sharkfin.v1.MessageLinkPreviewsUpdated.link_previews:type_name -> workfort.sharkfin.v1.LinkPreview
-	49, // 22: workfort.sharkfin.v1.UserUpdated.metadata:type_name -> google.protobuf.Struct
-	59, // 23: workfort.sharkfin.v1.ReactionChanged.reactions:type_name -> workfort.sharkfin.v1.ReactionGroup
-	57, // 24: workfort.sharkfin.v1.ReactionChanged.custom_emoji:type_name -> workfort.sharkfin.v1.CustomMediaRef
-	60, // 25: workfort.sharkfin.v1.QuestionClosed.response:type_name -> workfort.sharkfin.v1.QuestionAnswer
-	61, // 26: workfort.sharkfin.v1.ChecklistUpdated.checklist_state:type_name -> workfort.sharkfin.v1.ChecklistItemState
-	51, // 27: workfort.sharkfin.v1.CardFunctionCalled.deadline_at:type_name -> google.protobuf.Timestamp
-	62, // 28: workfort.sharkfin.v1.CardFunctionCalled.call:type_name -> workfort.sharkfin.v1.CallAgentFunctionMessage
-	29, // [29:29] is the sub-list for method output_type
-	29, // [29:29] is the sub-list for method input_type
-	29, // [29:29] is the sub-list for extension type_name
-	29, // [29:29] is the sub-list for extension extendee
-	0,  // [0:29] is the sub-list for field type_name
+	59, // 21: workfort.sharkfin.v1.NewMessage.service_card:type_name -> workfort.sharkfin.v1.ServiceCard
+	58, // 22: workfort.sharkfin.v1.MessageLinkPreviewsUpdated.link_previews:type_name -> workfort.sharkfin.v1.LinkPreview
+	49, // 23: workfort.sharkfin.v1.UserUpdated.metadata:type_name -> google.protobuf.Struct
+	60, // 24: workfort.sharkfin.v1.ReactionChanged.reactions:type_name -> workfort.sharkfin.v1.ReactionGroup
+	57, // 25: workfort.sharkfin.v1.ReactionChanged.custom_emoji:type_name -> workfort.sharkfin.v1.CustomMediaRef
+	61, // 26: workfort.sharkfin.v1.QuestionClosed.response:type_name -> workfort.sharkfin.v1.QuestionAnswer
+	62, // 27: workfort.sharkfin.v1.ChecklistUpdated.checklist_state:type_name -> workfort.sharkfin.v1.ChecklistItemState
+	51, // 28: workfort.sharkfin.v1.CardFunctionCalled.deadline_at:type_name -> google.protobuf.Timestamp
+	63, // 29: workfort.sharkfin.v1.CardFunctionCalled.call:type_name -> workfort.sharkfin.v1.CallAgentFunctionMessage
+	30, // [30:30] is the sub-list for method output_type
+	30, // [30:30] is the sub-list for method input_type
+	30, // [30:30] is the sub-list for extension type_name
+	30, // [30:30] is the sub-list for extension extendee
+	0,  // [0:30] is the sub-list for field type_name
 }
 
 func init() { file_workfort_sharkfin_v1_socket_proto_init() }
@@ -3895,6 +3906,7 @@ func file_workfort_sharkfin_v1_socket_proto_init() {
 	file_workfort_sharkfin_v1_message_api_proto_init()
 	file_workfort_sharkfin_v1_profile_status_proto_init()
 	file_workfort_sharkfin_v1_rest_api_proto_init()
+	file_workfort_sharkfin_v1_service_card_proto_init()
 	file_workfort_sharkfin_v1_socket_proto_msgTypes[0].OneofWrappers = []any{}
 	file_workfort_sharkfin_v1_socket_proto_msgTypes[6].OneofWrappers = []any{}
 	file_workfort_sharkfin_v1_socket_proto_msgTypes[7].OneofWrappers = []any{}

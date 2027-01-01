@@ -7,6 +7,7 @@ import "google/protobuf/timestamp.proto";
 import "workfort/sharkfin/v1/attachment_removal.proto";
 import "workfort/sharkfin/v1/channel.proto";
 import "workfort/sharkfin/v1/custom_media.proto";
+import "workfort/sharkfin/v1/service_card.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
 
@@ -17,7 +18,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 
 // SendMessageRequest is the body of POST /api/v1/channels/{channel}/messages.
 message SendMessageRequest {
-  // GFM Markdown. Required unless there are attachments.
+  // GFM Markdown. Required unless there are attachments, and always with a
+  // service_card.
   string body = 1;
   google.protobuf.Struct metadata = 2;
   optional int64 thread_id = 3;
@@ -37,6 +39,9 @@ message SendMessageRequest {
   // Active asset of kind STICKER. The body must then be exactly its :name:, for
   // readers without images, and custom_emoji_spans empty. Needs emoji:use.
   optional string sticker_id = 11;
+  // Read-only card shown instead of the body; service_card.proto has the rules.
+  // Not with a2ui or a question card.
+  ServiceCard service_card = 12;
 }
 
 // SendMessageResponse is its answer.

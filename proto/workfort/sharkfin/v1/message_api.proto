@@ -7,6 +7,7 @@ import "google/protobuf/timestamp.proto";
 import "workfort/sharkfin/v1/attachment_removal.proto";
 import "workfort/sharkfin/v1/custom_media.proto";
 import "workfort/sharkfin/v1/rest_api.proto";
+import "workfort/sharkfin/v1/service_card.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
 
@@ -97,6 +98,9 @@ message ChannelMessage {
   bool link_previews_pending = 21;
   // The previews were removed from the message. Show none.
   bool link_previews_removed = 22;
+  // Show it instead of the body, which says the same in plain text; see
+  // service_card.proto. Absent on every other message.
+  ServiceCard service_card = 23;
 }
 
 // LinkPreview is the card of one link in a message. Its texts come from the
