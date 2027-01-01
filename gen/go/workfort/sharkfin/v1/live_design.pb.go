@@ -759,7 +759,8 @@ func (x *CheckLiveDesignAccessResponse) GetSessionId() string {
 }
 
 // CheckLiveDesignOwnerSessionRequest is the body of POST
-// /api/v1/live-designs/owner-check. It names a session, never its owner.
+// /api/v1/live-designs/owner-check. It names a session, and optionally the owner that
+// the caller expects it to have.
 type CheckLiveDesignOwnerSessionRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// LiveDesignSession.id, such as "ld_...". Required.
@@ -767,9 +768,13 @@ type CheckLiveDesignOwnerSessionRequest struct {
 	// The UUID of the session's channel. Required.
 	ChannelId string `protobuf:"bytes,2,opt,name=channel_id,json=channelId,proto3" json:"channel_id,omitempty"`
 	// Optional. When it isn't empty, it must be the session's preview_ref.
-	PreviewRef    string `protobuf:"bytes,3,opt,name=preview_ref,json=previewRef,proto3" json:"preview_ref,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	PreviewRef string `protobuf:"bytes,3,opt,name=preview_ref,json=previewRef,proto3" json:"preview_ref,omitempty"`
+	// Optional. When it isn't empty, it must be the canonical auth_id of the session's
+	// stored owner, such as "mtls:modeler"; otherwise the outcome is "inactive". Never a
+	// username or an owner_identity_id.
+	ExpectedOwnerAuthId string `protobuf:"bytes,4,opt,name=expected_owner_auth_id,json=expectedOwnerAuthId,proto3" json:"expected_owner_auth_id,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *CheckLiveDesignOwnerSessionRequest) Reset() {
@@ -823,6 +828,13 @@ func (x *CheckLiveDesignOwnerSessionRequest) GetPreviewRef() string {
 	return ""
 }
 
+func (x *CheckLiveDesignOwnerSessionRequest) GetExpectedOwnerAuthId() string {
+	if x != nil {
+		return x.ExpectedOwnerAuthId
+	}
+	return ""
+}
+
 // CheckLiveDesignOwnerSessionResponse is its answer. It never gives a reason.
 type CheckLiveDesignOwnerSessionResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -832,7 +844,12 @@ type CheckLiveDesignOwnerSessionResponse struct {
 	// Status of the session, "live". Only when the outcome is "live".
 	Status string `protobuf:"bytes,2,opt,name=status,proto3" json:"status,omitempty"`
 	// LiveDesignSession.id. Only when the outcome is "live".
-	SessionId     string `protobuf:"bytes,3,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
+	SessionId string `protobuf:"bytes,3,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
+	// Whether the session's stored owner, not the caller, may write to the channel now.
+	// True only when the outcome is "live" and it is certain that the owner may send
+	// messages to the channel, and that the channel is writable and not archived.
+	// ProtoJSON leaves false out, so absent is a no.
+	CanWrite      bool `protobuf:"varint,4,opt,name=can_write,json=canWrite,proto3" json:"can_write,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -886,6 +903,13 @@ func (x *CheckLiveDesignOwnerSessionResponse) GetSessionId() string {
 		return x.SessionId
 	}
 	return ""
+}
+
+func (x *CheckLiveDesignOwnerSessionResponse) GetCanWrite() bool {
+	if x != nil {
+		return x.CanWrite
+	}
+	return false
 }
 
 // LiveDesignChanged is the `live_design.changed` event: a session started, has a new
@@ -1079,19 +1103,21 @@ const file_workfort_sharkfin_v1_live_design_proto_rawDesc = "" +
 	"\aallowed\x18\x01 \x01(\bR\aallowed\x12\x16\n" +
 	"\x06status\x18\x02 \x01(\tR\x06status\x12\x1d\n" +
 	"\n" +
-	"session_id\x18\x03 \x01(\tR\tsessionId\"\x83\x01\n" +
+	"session_id\x18\x03 \x01(\tR\tsessionId\"\xb8\x01\n" +
 	"\"CheckLiveDesignOwnerSessionRequest\x12\x1d\n" +
 	"\n" +
 	"session_id\x18\x01 \x01(\tR\tsessionId\x12\x1d\n" +
 	"\n" +
 	"channel_id\x18\x02 \x01(\tR\tchannelId\x12\x1f\n" +
 	"\vpreview_ref\x18\x03 \x01(\tR\n" +
-	"previewRef\"v\n" +
+	"previewRef\x123\n" +
+	"\x16expected_owner_auth_id\x18\x04 \x01(\tR\x13expectedOwnerAuthId\"\x93\x01\n" +
 	"#CheckLiveDesignOwnerSessionResponse\x12\x18\n" +
 	"\aoutcome\x18\x01 \x01(\tR\aoutcome\x12\x16\n" +
 	"\x06status\x18\x02 \x01(\tR\x06status\x12\x1d\n" +
 	"\n" +
-	"session_id\x18\x03 \x01(\tR\tsessionId\"V\n" +
+	"session_id\x18\x03 \x01(\tR\tsessionId\x12\x1b\n" +
+	"\tcan_write\x18\x04 \x01(\bR\bcanWrite\"V\n" +
 	"\x11LiveDesignChanged\x12A\n" +
 	"\asession\x18\x01 \x01(\v2'.workfort.sharkfin.v1.LiveDesignSessionR\asession\"z\n" +
 	"\x0fLiveDesignError\x12\x1d\n" +

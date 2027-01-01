@@ -41,7 +41,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 //
 // can_write tells the caller of GET /api/v1/live-designs/{id} whether they may write
 // to the channel of a live session. It is about that caller only, so no other answer
-// and no event sets it.
+// with a session and no event sets it. The can_write of owner-check is another field,
+// about the session's owner.
 //
 // The source
 // ----------
@@ -84,22 +85,30 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 // With owner-check, a service that keeps a design of its own for a session asks
 // whether that session still stands. The caller is a service of the Fort over mTLS,
 // with the same explicit grant of sharkfin:live_designs:check_access; everyone else
-// gets 403. The request names no person: Sharkfin checks the owner it stored with the
-// session (owner_identity_id), of any type. access-check stays as it is, for people
-// who view a preview.
+// gets 403. Sharkfin always checks the owner it stored with the session
+// (owner_identity_id), of any type. The caller can send the owner it expects in
+// expected_owner_auth_id: that can only turn the answer into "inactive", and never
+// chooses whom Sharkfin checks. access-check stays as it is, for people who view a
+// preview.
 //
 // An answer is a 200 with one of three outcomes:
-//   - "live": the session is live, channel_id and a given preview_ref match it, and
-//     its owner is active and may still read the channel.
-//   - "inactive": it is certain that the session is missing or ended, that channel_id
-//     or a given preview_ref doesn't match it, or that its owner is deactivated or may
-//     no longer read the channel.
+//   - "live": the session is live, channel_id, a given preview_ref and a given
+//     expected_owner_auth_id match it, and its owner is active and may still read the
+//     channel.
+//   - "inactive": it is certain that the session is missing or ended, that channel_id,
+//     a given preview_ref or a given expected_owner_auth_id doesn't match it, or that
+//     its owner is deactivated or may no longer read the channel.
 //   - "indeterminate": Sharkfin can't tell for certain whether the owner may read the
 //     channel now, for example because live claims are unavailable.
 //
 // Only "inactive" lets the caller end the design that depends on the session, and only
 // "live" grants anything. "indeterminate" does neither. Callers treat an empty or
 // unknown outcome, every other status code and a failed call like "indeterminate".
+//
+// can_write says whether the stored owner may also write to the channel now. A session
+// in a read-only or archived channel whose owner may still read it stays "live", with
+// can_write false. So a caller that changes a design for the owner needs both "live"
+// and can_write true, and a can_write that is false never lets it end the design.
 //
 // Every answer, also a refusal, has Cache-Control: private, no-store.
 //
@@ -237,7 +246,8 @@ message CheckLiveDesignAccessResponse {
 }
 
 // CheckLiveDesignOwnerSessionRequest is the body of POST
-// /api/v1/live-designs/owner-check. It names a session, never its owner.
+// /api/v1/live-designs/owner-check. It names a session, and optionally the owner that
+// the caller expects it to have.
 message CheckLiveDesignOwnerSessionRequest {
   // LiveDesignSession.id, such as "ld_...". Required.
   string session_id = 1;
@@ -245,6 +255,10 @@ message CheckLiveDesignOwnerSessionRequest {
   string channel_id = 2;
   // Optional. When it isn't empty, it must be the session's preview_ref.
   string preview_ref = 3;
+  // Optional. When it isn't empty, it must be the canonical auth_id of the session's
+  // stored owner, such as "mtls:modeler"; otherwise the outcome is "inactive". Never a
+  // username or an owner_identity_id.
+  string expected_owner_auth_id = 4;
 }
 
 // CheckLiveDesignOwnerSessionResponse is its answer. It never gives a reason.
@@ -256,6 +270,11 @@ message CheckLiveDesignOwnerSessionResponse {
   string status = 2;
   // LiveDesignSession.id. Only when the outcome is "live".
   string session_id = 3;
+  // Whether the session's stored owner, not the caller, may write to the channel now.
+  // True only when the outcome is "live" and it is certain that the owner may send
+  // messages to the channel, and that the channel is writable and not archived.
+  // ProtoJSON leaves false out, so absent is a no.
+  bool can_write = 4;
 }
 
 // LiveDesignChanged is the `live_design.changed` event: a session started, has a new

@@ -75,6 +75,9 @@ describe("live design sessions", () => {
       const session = fromJson(proto.LiveDesignSessionSchema, body);
       expect(session.canWrite).toBe(false);
       expect(proto.toWireJson(proto.LiveDesignSessionSchema, session)).toEqual({});
+      const answer = fromJson(proto.CheckLiveDesignOwnerSessionResponseSchema, body);
+      expect(answer.canWrite).toBe(false);
+      expect(proto.toWireJson(proto.CheckLiveDesignOwnerSessionResponseSchema, answer)).toEqual({});
     }
   });
 
@@ -118,12 +121,15 @@ it("an access check that isn't a yes is always {}", () => {
   }
 });
 
-it("an owner check has three outcomes, and only live names a session", () => {
+it("an owner check has three outcomes, and only live names a session or lets its owner write", () => {
   const answers = vectors.messages
     .filter((m) => m.type === "CheckLiveDesignOwnerSessionResponse")
     .map((m) => fromJson(proto.CheckLiveDesignOwnerSessionResponseSchema, m.body));
-  expect(answers.map((a) => a.outcome).sort()).toEqual(["inactive", "indeterminate", "live"]);
-  for (const { outcome, status, sessionId } of answers) {
+  expect(new Set(answers.map((a) => a.outcome))).toEqual(new Set(["inactive", "indeterminate", "live"]));
+  const live = answers.filter((a) => a.outcome === "live");
+  expect(new Set(live.map((a) => a.canWrite))).toEqual(new Set([true, false]));
+  for (const { outcome, status, sessionId, canWrite } of answers) {
+    if (outcome !== "live") expect(canWrite).toBe(false);
     expect(status).toBe(outcome === "live" ? "live" : "");
     expect(sessionId !== "").toBe(outcome === "live");
   }

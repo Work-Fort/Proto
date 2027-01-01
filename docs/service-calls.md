@@ -985,7 +985,7 @@ An agent or a person shows a design in a channel while they work on it. The rule
   `cad_live` can keep a last still image in `ended_snapshot_attachment_id`.
 - **`can_write` is for one caller.** Only `GET /api/v1/live-designs/{id}` sets it: true when
   the session is live, its channel isn't archived and the caller may write to the channel.
-  Absent is a no. Lists, events and other answers never have it.
+  Absent is a no. Lists, events and other answers with a session never have it.
 - **Two events.** `live_design.changed` carries the whole session to those who may read the
   channel. `live_design.error` goes only to the owner.
 - **Preview access is asked per person.** A service of the Fort with the explicit capability
@@ -994,9 +994,12 @@ An agent or a person shows a design in a channel while they work on it. The rule
   `session_id` set. Answers are `Cache-Control: private, no-store`.
 - **A service can check a session's owner.** With the same capability, over mTLS,
   `POST /api/v1/live-designs/owner-check` takes the `session_id`, the `channel_id` and an
-  optional `preview_ref`, and checks the owner that Sharkfin stored. The `outcome` is `live`,
-  `inactive` or `indeterminate`. Only `inactive` lets the service end its own design, and
-  only `live` grants anything and sets `status` and `session_id`. A failed call counts as
+  optional `preview_ref`, and checks the owner that Sharkfin stored. An optional
+  `expected_owner_auth_id` that isn't that owner's `auth_id` makes the answer `inactive`. The
+  `outcome` is `live`, `inactive` or `indeterminate`. Only `inactive` lets the service end its
+  own design, and only `live` grants anything and sets `status` and `session_id`. `can_write`
+  is true only when the outcome is `live` and the owner may write to the channel now; absent
+  is a no, for example in a read-only or archived channel. A failed call counts as
   `indeterminate`. Answers are `Cache-Control: private, no-store`.
 
 ### Link previews in Sharkfin

@@ -228,7 +228,22 @@
       "body": { "session_id": "ld_1", "channel_id": "7c0e4f7e-2f0b-4a53-9a55-0d6f0a1b2c31" }
     },
     {
-      "id": "owner session live",
+      "id": "owner check with the expected owner",
+      "type": "CheckLiveDesignOwnerSessionRequest",
+      "body": {
+        "session_id": "ld_3",
+        "channel_id": "7c0e4f7e-2f0b-4a53-9a55-0d6f0a1b2c31",
+        "preview_ref": "pvw_example_2",
+        "expected_owner_auth_id": "mtls:modeler"
+      }
+    },
+    {
+      "id": "owner session live, and the owner may write",
+      "type": "CheckLiveDesignOwnerSessionResponse",
+      "body": { "outcome": "live", "status": "live", "session_id": "ld_3", "can_write": true }
+    },
+    {
+      "id": "owner session live, but the owner may not write",
       "type": "CheckLiveDesignOwnerSessionResponse",
       "body": { "outcome": "live", "status": "live", "session_id": "ld_3" }
     },
@@ -306,8 +321,8 @@
     "ReportLiveDesignErrorResponse": ["recorded"],
     "CheckLiveDesignAccessRequest": ["preview_ref", "issuer", "subject"],
     "CheckLiveDesignAccessResponse": ["allowed", "status", "session_id"],
-    "CheckLiveDesignOwnerSessionRequest": ["session_id", "channel_id", "preview_ref"],
-    "CheckLiveDesignOwnerSessionResponse": ["outcome", "status", "session_id"],
+    "CheckLiveDesignOwnerSessionRequest": ["session_id", "channel_id", "preview_ref", "expected_owner_auth_id"],
+    "CheckLiveDesignOwnerSessionResponse": ["outcome", "status", "session_id", "can_write"],
     "LiveDesignChanged": ["session"],
     "LiveDesignError": ["session_id", "revision", "code", "message"]
   }

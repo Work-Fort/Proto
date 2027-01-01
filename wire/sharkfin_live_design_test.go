@@ -167,13 +167,22 @@ func TestLiveDesignCanWriteFailsClosed(t *testing.T) {
 			t.Errorf("%s may write", raw)
 		}
 		checkWire(t, s, json.RawMessage(`{}`))
+
+		res := &sharkfinv1.CheckLiveDesignOwnerSessionResponse{}
+		if err := wire.Unmarshal(raw, res); err != nil {
+			t.Fatal(err)
+		}
+		if res.GetCanWrite() {
+			t.Errorf("%s: the owner may write", raw)
+		}
+		checkWire(t, res, json.RawMessage(`{}`))
 	}
 }
 
 // TestLiveDesignOwnerSessionOutcomes checks that each outcome has a case, and that
-// only "live" names a session.
+// only "live" names a session or lets its owner write.
 func TestLiveDesignOwnerSessionOutcomes(t *testing.T) {
-	seen := map[string]bool{}
+	seen, liveCanWrite := map[string]bool{}, map[bool]bool{}
 	for _, c := range loadLiveDesignVectors(t).Messages {
 		if c.Type != "CheckLiveDesignOwnerSessionResponse" {
 			continue
@@ -182,6 +191,7 @@ func TestLiveDesignOwnerSessionOutcomes(t *testing.T) {
 		seen[res.GetOutcome()] = true
 		switch res.GetOutcome() {
 		case "live":
+			liveCanWrite[res.GetCanWrite()] = true
 			if res.GetStatus() != "live" || res.GetSessionId() == "" {
 				t.Errorf("%s: status %q, session_id %q", c.ID, res.GetStatus(), res.GetSessionId())
 			}
@@ -189,12 +199,18 @@ func TestLiveDesignOwnerSessionOutcomes(t *testing.T) {
 			if res.GetStatus() != "" || res.GetSessionId() != "" {
 				t.Errorf("%s: names a session", c.ID)
 			}
+			if res.GetCanWrite() {
+				t.Errorf("%s: can_write is set", c.ID)
+			}
 		default:
 			t.Errorf("%s: unknown outcome %q", c.ID, res.GetOutcome())
 		}
 	}
 	if len(seen) != 3 {
 		t.Errorf("only %v have a case", seen)
+	}
+	if len(liveCanWrite) != 2 {
+		t.Errorf("live has cases only for can_write %v", liveCanWrite)
 	}
 }
 
