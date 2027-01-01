@@ -2044,7 +2044,8 @@
       "printer_id",
       "display_name",
       "driver",
-      "link"
+      "link",
+      "management_mode"
     ],
     "PrinterStatus": [
       "printer_id",
@@ -2059,7 +2060,8 @@
       "nozzle_temp",
       "chamber_temp",
       "progress",
-      "exception_codes"
+      "exception_codes",
+      "management_mode"
     ],
     "ListPrintersRequest": [
       "page_size",
