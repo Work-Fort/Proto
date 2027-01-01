@@ -16,7 +16,7 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file workfort/sharkfin/v1/a2ui.proto.
  */
 export const file_workfort_sharkfin_v1_a2ui: GenFile = /*@__PURE__*/
-  fileDesc("Ch93b3JrZm9ydC9zaGFya2Zpbi92MS9hMnVpLnByb3RvEhR3b3JrZm9ydC5zaGFya2Zpbi52MSK3BAoNQTJVSVJlc3BvbmRlZBIrCgRtZXRhGAEgASgLMh0ud29ya2ZvcnQuY29tbW9uLnYxLkV2ZW50TWV0YRIPCgdjaGFubmVsGAIgASgJEhQKDGNoYW5uZWxfdXVpZBgDIAEoCRIUCgxjaGFubmVsX3R5cGUYBCABKAkSFgoOY2hhbm5lbF9wdWJsaWMYBSABKAgSEgoKbWVzc2FnZV9pZBgGIAEoCRILCgNzZXEYByABKAMSLwoJcmVzcG9uZGVyGAggASgLMhwud29ya2ZvcnQuY29tbW9uLnYxLkFjdG9yUmVmEg8KB2Nob2ljZXMYCSADKAkSFwoKb3RoZXJfdGV4dBgKIAEoCUgAiAEBEg8KB3N1bW1hcnkYCyABKAkSHQoQcmVwbHlfbWVzc2FnZV9pZBgMIAEoCUgBiAEBEhYKCXJlcGx5X3NlcRgNIAEoA0gCiAEBEjAKDHJlc3BvbmRlZF9hdBgOIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMQoNYTJ1aV9zdXJmYWNlcxgPIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5MaXN0VmFsdWUSKQoIbWV0YWRhdGEYECABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0EhMKBnNvdXJjZRgRIAEoCUgDiAEBQg0KC19vdGhlcl90ZXh0QhMKEV9yZXBseV9tZXNzYWdlX2lkQgwKCl9yZXBseV9zZXFCCQoHX3NvdXJjZUJDWkFnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvc2hhcmtmaW4vdjE7c2hhcmtmaW52MWIGcHJvdG8z", [file_google_protobuf_struct, file_google_protobuf_timestamp, file_workfort_common_v1_refs, file_workfort_common_v1_webhook]);
+  fileDesc("Ch93b3JrZm9ydC9zaGFya2Zpbi92MS9hMnVpLnByb3RvEhR3b3JrZm9ydC5zaGFya2Zpbi52MSLaBAoNQTJVSVJlc3BvbmRlZBIrCgRtZXRhGAEgASgLMh0ud29ya2ZvcnQuY29tbW9uLnYxLkV2ZW50TWV0YRIPCgdjaGFubmVsGAIgASgJEhQKDGNoYW5uZWxfdXVpZBgDIAEoCRIUCgxjaGFubmVsX3R5cGUYBCABKAkSFgoOY2hhbm5lbF9wdWJsaWMYBSABKAgSEgoKbWVzc2FnZV9pZBgGIAEoCRILCgNzZXEYByABKAMSLwoJcmVzcG9uZGVyGAggASgLMhwud29ya2ZvcnQuY29tbW9uLnYxLkFjdG9yUmVmEg8KB2Nob2ljZXMYCSADKAkSFwoKb3RoZXJfdGV4dBgKIAEoCUgAiAEBEg8KB3N1bW1hcnkYCyABKAkSHQoQcmVwbHlfbWVzc2FnZV9pZBgMIAEoCUgBiAEBEhYKCXJlcGx5X3NlcRgNIAEoA0gCiAEBEjAKDHJlc3BvbmRlZF9hdBgOIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMQoNYTJ1aV9zdXJmYWNlcxgPIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5MaXN0VmFsdWUSKQoIbWV0YWRhdGEYECABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0EhMKBnNvdXJjZRgRIAEoCUgDiAEBEgwKBG5vdGUYEiABKAkSEwoLcmVzcG9uc2VfaWQYEyABKANCDQoLX290aGVyX3RleHRCEwoRX3JlcGx5X21lc3NhZ2VfaWRCDAoKX3JlcGx5X3NlcUIJCgdfc291cmNlQkNaQWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9zaGFya2Zpbi92MTtzaGFya2ZpbnYxYgZwcm90bzM", [file_google_protobuf_struct, file_google_protobuf_timestamp, file_workfort_common_v1_refs, file_workfort_common_v1_webhook]);
 
 /**
  * A2UIResponded is the `a2ui.responded` event, emitted when a question card
@@ -80,7 +80,7 @@ export type A2UIResponded = Message<"workfort.sharkfin.v1.A2UIResponded"> & {
   choices: string[];
 
   /**
-   * Optional free-text answer.
+   * Optional free-text answer. Never the note to a choice.
    *
    * @generated from field: optional string other_text = 10;
    */
@@ -134,6 +134,21 @@ export type A2UIResponded = Message<"workfort.sharkfin.v1.A2UIResponded"> & {
    * @generated from field: optional string source = 17;
    */
   source?: string | undefined;
+
+  /**
+   * Note that came with the choice; see AnswerQuestionRequest.note. Empty: none.
+   *
+   * @generated from field: string note = 18;
+   */
+  note: string;
+
+  /**
+   * QuestionAnswer.id of the answer, for UpdatePromptOutcomeRequest.response_id.
+   * JSON string in ProtoJSON.
+   *
+   * @generated from field: int64 response_id = 19;
+   */
+  responseId: bigint;
 };
 
 /**

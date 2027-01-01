@@ -495,6 +495,7 @@ exists here and at least one side still uses a hand-written struct.
 | Scope → Sharkfin, Factory, Nexus, Flow, Combine, Starport | storage usage (`GET /v1/storage/usage`), as the viewer; see [Storage usage](#storage-usage) | `GetStorageUsageRequest` (query), `StorageUsage` (`common/v1/storage_usage.proto`) | Defined; new here |
 | Clients → Sharkfin | attachment storage: use per channel and kind, preview and run a prune (`/api/v1/storage/attachments...`), retention policy (`/api/v1/admin/storage/retention`); see [Attachment storage in Sharkfin](#attachment-storage-in-sharkfin) | `sharkfin/v1/storage_prune_api.proto`, `sharkfin/v1/attachment_removal.proto` | Defined; new here |
 | Clients → Sharkfin | the open question and checklist cards that wait for the caller or that they sent (`GET /api/v1/me/decisions`), and the `decisions.changed` event of `/ws`; see [Decisions inbox in Sharkfin](#decisions-inbox-in-sharkfin) | `sharkfin/v1/decisions_api.proto`, `DecisionsChangedEvent` (`sharkfin/v1/socket.proto`) | Defined; new here |
+| Flow, agents → Sharkfin | what the answer to a question card led to (`POST /api/v1/messages/{id}/a2ui-outcome`), for its asker; see [Decision cards in Sharkfin](#decision-cards-in-sharkfin) | `UpdatePromptOutcomeRequest`, `UpdatePromptOutcomeResponse` (`sharkfin/v1/rest_api.proto`), `PromptOutcomeUpdated` (`sharkfin/v1/socket.proto`) | Defined; new here |
 | Clients, agents → Sharkfin | functions that an open card calls on the agent that sent it (`POST .../card-function-calls`, `POST /api/v1/card-function-calls/{call_id}/respond`), and their `/ws` frames; see [Card function calls in Sharkfin](#card-function-calls-in-sharkfin) | `sharkfin/v1/card_api.proto`, `CardFunctionCalled` and `SetCardFunctionHandlerRequest` (`sharkfin/v1/socket.proto`) | Defined; new here |
 | Clients, Hive → Sharkfin | full-text search in the messages that the caller can read (`GET /api/v1/messages/search`); see [Message search in Sharkfin](#message-search-in-sharkfin) | `sharkfin/v1/message_search_api.proto` | Defined; new here |
 | Clients → Sharkfin | the caller's own order of sub-channels in the sidebar (`GET /api/v1/me/sidebar-order`, `PUT /api/v1/me/sidebar-order/{parent_channel_id}`); see [Sidebar order in Sharkfin](#sidebar-order-in-sharkfin) | `sharkfin/v1/sidebar_order_api.proto` | Defined; new here |
@@ -880,6 +881,34 @@ UTF-8. The rules are in
   entries that are missing are on no page, so never take that listing as complete.
 - **Routes.** Combine registers these before its greedy `/repos/{repo}` routes, also for
   names with slashes.
+
+### Decision cards in Sharkfin
+
+A question card can say what it is about, take a note with a choice, and show what the
+answer led to. The rules are in
+[`rest_api.proto`](../proto/workfort/sharkfin/v1/rest_api.proto), with cases in
+[`sharkfin_decision_cards.json`](../contract-tests/sharkfin_decision_cards.json):
+
+- **Header and steps are generic.** `PromptHeader` and `PromptStep` name a subject, a link and
+  steps (`done`, `current`, `upcoming`), no work items. Everything is plain text, and
+  `action_url` is `https://` or a path in the Fort.
+- **Several pictures** go in `attachment_ids`: the first is large, the others are thumbnails.
+  `media` stays one attachment.
+- **A note is not a free-text answer.** `note` goes with a chosen option that has `allow_note`
+  or `requires_note`. A service that resolves the card sends the note it took in
+  `ResolveQuestionRequest.note`. `other_text` keeps its rules, and a single-choice question still refuses it
+  with a choice. A reader must never treat one as the other.
+- **The outcome is for display only.** `PromptOutcome` has a verb, a sentence and the new steps.
+  Who answered is `responder`, which Sharkfin verified.
+- **Two ways to set the outcome.** A service that resolves the card sends it with
+  `ResolveQuestionRequest`. When the card was answered in Sharkfin, the asker sends
+  `POST /api/v1/messages/{id}/a2ui-outcome`, with the `response_id` from `a2ui.responded`.
+  Only the asker may (`403`), and only for an answered card (`409`).
+- **The answer never changes.** An outcome update leaves choices, note, responder and time as
+  they are, posts nothing and doesn't send `a2ui.responded` again. Repeating it is harmless.
+- **Open clients follow.** A changed outcome sends `a2ui.outcome_updated`
+  (`PromptOutcomeUpdated`) on `/ws` only, never as a webhook. It has the whole answer, so a
+  client replaces the one it shows.
 
 ### Message search in Sharkfin
 
@@ -1986,6 +2015,7 @@ Sharkfin's `/api/v1/storage/attachments...` and `/api/v1/admin/storage/retention
 its `/api/v1/me/wake-channels...` and `/api/v1/channels/{channel}/wake-agents...` routes and its `/api/v1/wake/check-target` route,
 its `/api/v1/channels/{channel}/messages/{seq}/references` route, its `.../card-function-calls` and `/api/v1/card-function-calls/{call_id}/respond` routes,
 its `/api/v1/live-designs...` and `/api/v1/channels/{channel}/live-designs` routes,
+its `/api/v1/messages/{id}/a2ui-outcome` route,
 its `/api/v1/me/avatar`, `/api/v1/avatars/{avatar_ref}`, `/api/v1/me/status`, `/api/v1/auto-away-policy` and `/api/v1/me/auto-away` routes,
 the `.../policy/setup-grants/...` routes of Flow, Hive, Combine and Sharkfin, Combine's `/api/v1/repos/{repo}/revisions/...` and `/api/v1/repos/{repo}/paths` routes,
 Hive's `/v1/directory/teams/history-checkpoint`, `/v1/authz/invalidations/stream`, `/v1/agents/me/pause/watch`, `/v1/fleet/...`, `/v1/documents/{id}/attachments`, `/v1/me/devices/grants`, `/v1/runtime-env...` and `/v1/settings/keepers` routes, Pylon's `/api/shared-ui/...`, `/v1/preview-targets...`, `/v1/previews...` and `/.well-known/workfort/preview-launch/redeem` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`, `/v1/remote-devices/{id}/session-grants`,
@@ -3098,6 +3128,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/api/v1/messages/search` | `SearchMessagesResponse` (query `SearchMessagesRequest`) |
 | POST | `/api/v1/messages/reactions/batch` | `BatchListReactionsRequest` → `BatchListReactionsResponse` |
 | POST | `/api/v1/messages/{id}/a2ui-checklist` | `ToggleChecklistItemRequest` → `ToggleChecklistItemResponse` |
+| POST | `/api/v1/messages/{id}/a2ui-outcome` | `UpdatePromptOutcomeRequest` → `UpdatePromptOutcomeResponse` |
 | POST | `/api/v1/messages/{id}/a2ui-resolve` | `ResolveQuestionRequest` |
 | POST | `/api/v1/messages/{id}/a2ui-respond` | `AnswerQuestionRequest` → `AnswerQuestionResponse` |
 | POST | `/api/v1/messages/{id}/card-actions` | `ActOnCardRequest` → `ActOnCardResponse` |

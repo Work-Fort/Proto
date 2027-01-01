@@ -26,7 +26,7 @@ message A2UIResponded {
   workfort.common.v1.ActorRef responder = 8;
   // Selected option IDs (for example ["A"]).
   repeated string choices = 9;
-  // Optional free-text answer.
+  // Optional free-text answer. Never the note to a choice.
   optional string other_text = 10;
   // Human-readable answer summary.
   string summary = 11;
@@ -44,4 +44,9 @@ message A2UIResponded {
   // the card was answered in Sharkfin. Unlike `meta.source`, which names the
   // emitting service.
   optional string source = 17;
+  // Note that came with the choice; see AnswerQuestionRequest.note. Empty: none.
+  string note = 18;
+  // QuestionAnswer.id of the answer, for UpdatePromptOutcomeRequest.response_id.
+  // JSON string in ProtoJSON.
+  int64 response_id = 19;
 }

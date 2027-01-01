@@ -42,7 +42,7 @@ type A2UIResponded struct {
 	Responder *v1.ActorRef `protobuf:"bytes,8,opt,name=responder,proto3" json:"responder,omitempty"`
 	// Selected option IDs (for example ["A"]).
 	Choices []string `protobuf:"bytes,9,rep,name=choices,proto3" json:"choices,omitempty"`
-	// Optional free-text answer.
+	// Optional free-text answer. Never the note to a choice.
 	OtherText *string `protobuf:"bytes,10,opt,name=other_text,json=otherText,proto3,oneof" json:"other_text,omitempty"`
 	// Human-readable answer summary.
 	Summary string `protobuf:"bytes,11,opt,name=summary,proto3" json:"summary,omitempty"`
@@ -59,7 +59,12 @@ type A2UIResponded struct {
 	// example "flow"), so that it can recognize its own resolutions. Absent if
 	// the card was answered in Sharkfin. Unlike `meta.source`, which names the
 	// emitting service.
-	Source        *string `protobuf:"bytes,17,opt,name=source,proto3,oneof" json:"source,omitempty"`
+	Source *string `protobuf:"bytes,17,opt,name=source,proto3,oneof" json:"source,omitempty"`
+	// Note that came with the choice; see AnswerQuestionRequest.note. Empty: none.
+	Note string `protobuf:"bytes,18,opt,name=note,proto3" json:"note,omitempty"`
+	// QuestionAnswer.id of the answer, for UpdatePromptOutcomeRequest.response_id.
+	// JSON string in ProtoJSON.
+	ResponseId    int64 `protobuf:"varint,19,opt,name=response_id,json=responseId,proto3" json:"response_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -213,11 +218,25 @@ func (x *A2UIResponded) GetSource() string {
 	return ""
 }
 
+func (x *A2UIResponded) GetNote() string {
+	if x != nil {
+		return x.Note
+	}
+	return ""
+}
+
+func (x *A2UIResponded) GetResponseId() int64 {
+	if x != nil {
+		return x.ResponseId
+	}
+	return 0
+}
+
 var File_workfort_sharkfin_v1_a2ui_proto protoreflect.FileDescriptor
 
 const file_workfort_sharkfin_v1_a2ui_proto_rawDesc = "" +
 	"\n" +
-	"\x1fworkfort/sharkfin/v1/a2ui.proto\x12\x14workfort.sharkfin.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1dworkfort/common/v1/refs.proto\x1a workfort/common/v1/webhook.proto\"\xee\x05\n" +
+	"\x1fworkfort/sharkfin/v1/a2ui.proto\x12\x14workfort.sharkfin.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a\x1dworkfort/common/v1/refs.proto\x1a workfort/common/v1/webhook.proto\"\xa3\x06\n" +
 	"\rA2UIResponded\x121\n" +
 	"\x04meta\x18\x01 \x01(\v2\x1d.workfort.common.v1.EventMetaR\x04meta\x12\x18\n" +
 	"\achannel\x18\x02 \x01(\tR\achannel\x12!\n" +
@@ -238,7 +257,10 @@ const file_workfort_sharkfin_v1_a2ui_proto_rawDesc = "" +
 	"\fresponded_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampR\vrespondedAt\x12?\n" +
 	"\ra2ui_surfaces\x18\x0f \x01(\v2\x1a.google.protobuf.ListValueR\fa2uiSurfaces\x123\n" +
 	"\bmetadata\x18\x10 \x01(\v2\x17.google.protobuf.StructR\bmetadata\x12\x1b\n" +
-	"\x06source\x18\x11 \x01(\tH\x03R\x06source\x88\x01\x01B\r\n" +
+	"\x06source\x18\x11 \x01(\tH\x03R\x06source\x88\x01\x01\x12\x12\n" +
+	"\x04note\x18\x12 \x01(\tR\x04note\x12\x1f\n" +
+	"\vresponse_id\x18\x13 \x01(\x03R\n" +
+	"responseIdB\r\n" +
 	"\v_other_textB\x13\n" +
 	"\x11_reply_message_idB\f\n" +
 	"\n" +

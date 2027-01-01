@@ -111,6 +111,7 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 //   reaction.removed        ReactionChanged
 //   a2ui.responded          QuestionClosed
 //   a2ui.withdrawn          QuestionClosed
+//   a2ui.outcome_updated    PromptOutcomeUpdated
 //   a2ui.checklist_updated  ChecklistUpdated
 //   decisions.changed       DecisionsChangedEvent
 //   card.updated            CardUpdated
@@ -548,7 +549,8 @@ message ReactionChanged {
 
 // QuestionClosed is the `a2ui.responded` and `a2ui.withdrawn` event: a question
 // card was answered, or closed without an answer. The webhook has
-// A2UIResponded.
+// A2UIResponded. An outcome set with the answer is in `response`; one set later
+// (UpdatePromptOutcomeRequest) sends PromptOutcomeUpdated, not this event again.
 message QuestionClosed {
   string channel = 1;
   string channel_uuid = 2;
@@ -559,6 +561,22 @@ message QuestionClosed {
   QuestionAnswer response = 6;
   // System that resolved it (for example "flow"). Empty: answered in Sharkfin.
   string source = 7;
+}
+
+// PromptOutcomeUpdated is the `a2ui.outcome_updated` event: the asker set or
+// changed what the answer to a question card led to (UpdatePromptOutcomeRequest).
+// Who gets a2ui.responded for the card gets this too. Only /ws has it: no webhook
+// is sent, and a request that changes nothing sends no event.
+message PromptOutcomeUpdated {
+  string channel = 1;
+  string channel_uuid = 2;
+  // "channel" or "dm".
+  string channel_type = 3;
+  int64 message_id = 4;
+  int64 seq = 5;
+  // The whole recorded answer. `id` names it and `outcome` is the new outcome;
+  // the rest is as it was.
+  QuestionAnswer response = 6;
 }
 
 // ChecklistUpdated is the `a2ui.checklist_updated` event: an item was ticked or
