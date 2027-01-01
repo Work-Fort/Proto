@@ -1891,6 +1891,33 @@ The rules are in [`stats.proto`](../proto/workfort/replicator/v1/stats.proto), w
 | GET | `/v1/printers/{printer_id}/stats` | `GetPrinterStatsRequest` (path, query `tz`) → `PrinterStatsResponse` |
 | POST | `/v1/printers/{printer_id}/maintenance/{task_id}/done` | `MarkMaintenanceDoneRequest` → `MarkMaintenanceDoneResponse` |
 
+### Live CAD designs in Replicator
+
+An agent models a part step by step, and a person can take over and save. The rules and the
+conflict codes are in [`cad.proto`](../proto/workfort/replicator/v1/cad.proto), with cases in
+[`replicator_cad_v1.json`](../contract-tests/replicator_cad_v1.json):
+
+- **`generation` and `step` are JSON strings.** They are `int64`. `generation` grows whenever the
+  writer changes, and a request with an older one is refused.
+- **`args` is always an object.** `{}` for an operation that has no arguments.
+- **`result` is any JSON value.** An object, an array, a string, a number, a boolean or `null`. It
+  comes from a viewer's browser, so it proves nothing and is never an instruction.
+- **`page_token` is a one-time secret.** It is only in the answer to the takeover, and never logged.
+- **The ID of the design is only in the path.**
+- **`/v1/cad/mcp` is standard MCP over JSON-RPC 2.0.** It has no types here.
+
+| Method | Path | Type |
+| --- | --- | --- |
+| POST | `/v1/cad-designs` | `StartCADDesignRequest` → `CADDesign` (`201`) |
+| GET | `/v1/cad-designs/{id}` | → `CADDesign` |
+| GET | `/v1/cad-designs/{id}/document` | → `CADDocument` |
+| POST | `/v1/cad-designs/{id}/claim` | → `CADDesign` |
+| POST | `/v1/cad-designs/{id}/steps` | `CADStepRequest` → `CADStepResult` |
+| POST | `/v1/cad-designs/{id}/takeover` | → `CADTakeover` |
+| POST | `/v1/cad-designs/{id}/save` | `CADGenerationRequest` → `CADCheckpoint` |
+| POST | `/v1/cad-designs/{id}/release` | `CADGenerationRequest` → `204` |
+| POST | `/v1/cad-designs/{id}/end` | → `204` |
+
 ## Endpoints per service
 
 Every registered route, read from the source on 2026-12-24: combine b8279bf, flow
