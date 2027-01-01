@@ -467,6 +467,7 @@ exists here and at least one side still uses a hand-written struct.
 | Pylon → Combine | web bundles, app state | `web_bundle.proto`, `app_state.proto` | Typed |
 | Pylon → Hive | configured agents as a range (`GET /v1/usage/snapshot`) | `GetHiveUsageSnapshotResponse` (`hive/v1/usage_api.proto`) | Defined; new here |
 | Pylon → Sharkfin | whether a person may see a live preview (`POST /api/v1/live-designs/access-check`); see [Live Design in Sharkfin](#live-design-in-sharkfin) | `CheckLiveDesignAccessRequest`, `CheckLiveDesignAccessResponse` (`sharkfin/v1/live_design.proto`) | Defined; new here |
+| Replicator → Sharkfin | whether the session behind a live design still stands for its owner (`POST /api/v1/live-designs/owner-check`); see [Live Design in Sharkfin](#live-design-in-sharkfin) | `CheckLiveDesignOwnerSessionRequest`, `CheckLiveDesignOwnerSessionResponse` (`sharkfin/v1/live_design.proto`) | Defined; new here |
 | Pylon → Sharkfin | chat senders as ranges (`GET /api/v1/usage/activity`) | `GetSharkfinUsageActivityResponse` (`sharkfin/v1/usage_api.proto`) | Defined; new here |
 | Pylon → Flow | work item activity as ranges (`GET /v1/usage/activity`) | `GetFlowUsageActivityResponse` (`flow/v1/usage_api.proto`) | Defined; new here |
 | Pylon → telemetry receiver | weekly usage report, only after an admin's consent | `TelemetryReport` (`pylon/v1/telemetry.proto`) | Defined; new here |
@@ -980,14 +981,23 @@ An agent or a person shows a design in a channel while they work on it. The rule
   address or a credential.
 - **Revisions only grow.** A publish whose `revision` isn't higher than the current one is
   `409`. Clients ignore older revisions too, and read the current state after a reconnect.
-- **The end is final.** A publish to an ended session is `409`. An ended `web_preview` can keep
-  a last still image in `ended_snapshot_attachment_id`.
+- **The end is final.** A publish to an ended session is `409`. An ended `web_preview` or
+  `cad_live` can keep a last still image in `ended_snapshot_attachment_id`.
+- **`can_write` is for one caller.** Only `GET /api/v1/live-designs/{id}` sets it: true when
+  the session is live, its channel isn't archived and the caller may write to the channel.
+  Absent is a no. Lists, events and other answers never have it.
 - **Two events.** `live_design.changed` carries the whole session to those who may read the
   channel. `live_design.error` goes only to the owner.
 - **Preview access is asked per person.** A service of the Fort with the explicit capability
   `sharkfin:live_designs:check_access` sends the `preview_ref` and the person's exact verified
   `iss` and `sub`. Only `200` with `allowed` true is a yes, and only then are `status` and
   `session_id` set. Answers are `Cache-Control: private, no-store`.
+- **A service can check a session's owner.** With the same capability, over mTLS,
+  `POST /api/v1/live-designs/owner-check` takes the `session_id`, the `channel_id` and an
+  optional `preview_ref`, and checks the owner that Sharkfin stored. The `outcome` is `live`,
+  `inactive` or `indeterminate`. Only `inactive` lets the service end its own design, and
+  only `live` grants anything and sets `status` and `session_id`. A failed call counts as
+  `indeterminate`. Answers are `Cache-Control: private, no-store`.
 
 ### Link previews in Sharkfin
 
@@ -3014,6 +3024,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | POST | `/api/v1/handles/{slug}/release` | `HandleHolderChange` |
 | POST | `/api/v1/live-designs` | `StartLiveDesignRequest` → `LiveDesignSession` |
 | POST | `/api/v1/live-designs/access-check` | `CheckLiveDesignAccessRequest` → `CheckLiveDesignAccessResponse` |
+| POST | `/api/v1/live-designs/owner-check` | `CheckLiveDesignOwnerSessionRequest` → `CheckLiveDesignOwnerSessionResponse` |
 | GET | `/api/v1/live-designs/{id}` | `LiveDesignSession` |
 | PATCH | `/api/v1/live-designs/{id}` | `PublishLiveDesignRevisionRequest` → `LiveDesignSession` |
 | POST | `/api/v1/live-designs/{id}/end` | `EndLiveDesignRequest` → `LiveDesignSession` |

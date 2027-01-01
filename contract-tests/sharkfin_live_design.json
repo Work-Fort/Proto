@@ -84,6 +84,49 @@
       }
     },
     {
+      "id": "live CAD model that the caller may write to",
+      "type": "LiveDesignSession",
+      "body": {
+        "id": "ld_3",
+        "channel_id": "7c0e4f7e-2f0b-4a53-9a55-0d6f0a1b2c31",
+        "channel": "design",
+        "owner_identity_id": "idn_service_1",
+        "owner": "modeler",
+        "owner_type": "service",
+        "title": "Gearbox",
+        "kind": "cad_live",
+        "status": "live",
+        "revision": "12",
+        "message_id": "4203",
+        "started_at": "2026-12-31T05:00:00Z",
+        "updated_at": "2026-12-31T05:09:00Z",
+        "preview_ref": "pvw_example_2",
+        "can_write": true
+      }
+    },
+    {
+      "id": "ended CAD model with a snapshot",
+      "type": "LiveDesignSession",
+      "body": {
+        "id": "ld_3",
+        "channel_id": "7c0e4f7e-2f0b-4a53-9a55-0d6f0a1b2c31",
+        "channel": "design",
+        "owner_identity_id": "idn_service_1",
+        "owner": "modeler",
+        "owner_type": "service",
+        "title": "Gearbox",
+        "kind": "cad_live",
+        "status": "ended",
+        "revision": "12",
+        "message_id": "4203",
+        "started_at": "2026-12-31T05:00:00Z",
+        "updated_at": "2026-12-31T05:30:00Z",
+        "ended_at": "2026-12-31T05:30:00Z",
+        "preview_ref": "pvw_example_2",
+        "ended_snapshot_attachment_id": "att_10"
+      }
+    },
+    {
       "id": "start an artifact",
       "type": "StartLiveDesignRequest",
       "body": {
@@ -171,6 +214,35 @@
     },
     { "id": "access not allowed", "type": "CheckLiveDesignAccessResponse", "body": {} },
     {
+      "id": "owner check",
+      "type": "CheckLiveDesignOwnerSessionRequest",
+      "body": {
+        "session_id": "ld_3",
+        "channel_id": "7c0e4f7e-2f0b-4a53-9a55-0d6f0a1b2c31",
+        "preview_ref": "pvw_example_2"
+      }
+    },
+    {
+      "id": "owner check without a preview_ref",
+      "type": "CheckLiveDesignOwnerSessionRequest",
+      "body": { "session_id": "ld_1", "channel_id": "7c0e4f7e-2f0b-4a53-9a55-0d6f0a1b2c31" }
+    },
+    {
+      "id": "owner session live",
+      "type": "CheckLiveDesignOwnerSessionResponse",
+      "body": { "outcome": "live", "status": "live", "session_id": "ld_3" }
+    },
+    {
+      "id": "owner session inactive",
+      "type": "CheckLiveDesignOwnerSessionResponse",
+      "body": { "outcome": "inactive" }
+    },
+    {
+      "id": "owner session indeterminate",
+      "type": "CheckLiveDesignOwnerSessionResponse",
+      "body": { "outcome": "indeterminate" }
+    },
+    {
       "id": "changed event",
       "type": "LiveDesignChanged",
       "body": {
@@ -218,12 +290,13 @@
     }
   ],
   "not_allowed": [{}, { "allowed": false }],
+  "not_writable": [{}, { "can_write": false }],
   "session_with_two_sources": { "id": "ld_1", "attachment_id": "att_1", "preview_ref": "pvw_example_1" },
   "fields": {
     "LiveDesignSession": [
       "id", "channel_id", "channel", "owner_identity_id", "owner", "owner_type", "title", "kind", "status",
       "revision", "message_id", "started_at", "updated_at", "ended_at", "attachment_id", "preview_ref",
-      "ended_snapshot_attachment_id"
+      "ended_snapshot_attachment_id", "can_write"
     ],
     "StartLiveDesignRequest": ["channel", "title", "kind", "attachment_id", "preview_ref", "message_body"],
     "PublishLiveDesignRevisionRequest": ["revision", "title", "attachment_id", "preview_ref"],
@@ -233,6 +306,8 @@
     "ReportLiveDesignErrorResponse": ["recorded"],
     "CheckLiveDesignAccessRequest": ["preview_ref", "issuer", "subject"],
     "CheckLiveDesignAccessResponse": ["allowed", "status", "session_id"],
+    "CheckLiveDesignOwnerSessionRequest": ["session_id", "channel_id", "preview_ref"],
+    "CheckLiveDesignOwnerSessionResponse": ["outcome", "status", "session_id"],
     "LiveDesignChanged": ["session"],
     "LiveDesignError": ["session_id", "revision", "code", "message"]
   }

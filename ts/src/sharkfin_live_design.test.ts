@@ -11,6 +11,7 @@ const vectors = JSON.parse(
   messages: { id: string; type: string; body: JsonValue }[];
   frames: { type: string; d: JsonValue }[];
   not_allowed: JsonValue[];
+  not_writable: JsonValue[];
   session_with_two_sources: JsonValue;
   fields: Record<string, string[]>;
 };
@@ -25,6 +26,8 @@ const schemas: Record<string, DescMessage> = {
   ReportLiveDesignErrorResponse: proto.ReportLiveDesignErrorResponseSchema,
   CheckLiveDesignAccessRequest: proto.CheckLiveDesignAccessRequestSchema,
   CheckLiveDesignAccessResponse: proto.CheckLiveDesignAccessResponseSchema,
+  CheckLiveDesignOwnerSessionRequest: proto.CheckLiveDesignOwnerSessionRequestSchema,
+  CheckLiveDesignOwnerSessionResponse: proto.CheckLiveDesignOwnerSessionResponseSchema,
   LiveDesignChanged: proto.LiveDesignChangedSchema,
   LiveDesignError: proto.LiveDesignErrorSchema,
 };
@@ -65,6 +68,32 @@ describe("live design sessions", () => {
     expect(session.endedAt !== "").toBe(session.status === "ended");
   });
 
+  it("can_write is only on a live session, and false is left out", () => {
+    const writable = sessions.filter(({ session }) => session.canWrite);
+    expect(writable.map(({ session }) => session.status)).toEqual(["live"]);
+    for (const body of vectors.not_writable) {
+      const session = fromJson(proto.LiveDesignSessionSchema, body);
+      expect(session.canWrite).toBe(false);
+      expect(proto.toWireJson(proto.LiveDesignSessionSchema, session)).toEqual({});
+    }
+  });
+
+  it("can_write is never in a list or an event", () => {
+    const shared = [
+      ...vectors.messages
+        .filter((m) => m.type === "ListLiveDesignsResponse")
+        .flatMap((m) => fromJson(proto.ListLiveDesignsResponseSchema, m.body).sessions),
+      ...vectors.messages
+        .filter((m) => m.type === "LiveDesignChanged")
+        .map((m) => fromJson(proto.LiveDesignChangedSchema, m.body).session),
+      ...vectors.frames
+        .filter((f) => f.type === "live_design.changed")
+        .map((f) => fromJson(proto.LiveDesignChangedSchema, f.d).session),
+    ];
+    expect(shared.length).toBeGreaterThan(0);
+    for (const session of shared) expect(session?.canWrite).toBe(false);
+  });
+
   it("keeps large revisions exact", () => {
     expect(sessions[0]?.session.revision).toBe(9007199254740993n);
   });
@@ -86,6 +115,17 @@ it("an access check that isn't a yes is always {}", () => {
     const res = fromJson(schema, body);
     expect(res.allowed).toBe(false);
     expect(proto.toWireJson(schema, res)).toEqual({});
+  }
+});
+
+it("an owner check has three outcomes, and only live names a session", () => {
+  const answers = vectors.messages
+    .filter((m) => m.type === "CheckLiveDesignOwnerSessionResponse")
+    .map((m) => fromJson(proto.CheckLiveDesignOwnerSessionResponseSchema, m.body));
+  expect(answers.map((a) => a.outcome).sort()).toEqual(["inactive", "indeterminate", "live"]);
+  for (const { outcome, status, sessionId } of answers) {
+    expect(status).toBe(outcome === "live" ? "live" : "");
+    expect(sessionId !== "").toBe(outcome === "live");
   }
 });
 
