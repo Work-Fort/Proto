@@ -391,6 +391,12 @@ Some hand-written readers would misread the generated form without an error:
   - The rules are in [`team_api.proto`](../proto/workfort/hive/v1/team_api.proto),
     "Organization memory", with cases in
     [`hive_team_org_memory.json`](../contract-tests/hive_team_org_memory.json).
+- **Conditional writes of Hive documents and base prompts.** `DocumentRecord.revision` and
+  `BasePrompt.revision` go back as `If-Match` or `base_revision`, so that a write based on an
+  old revision is `409` and changes nothing. Both are optional. The rules are in
+  [`document_api.proto`](../proto/workfort/hive/v1/document_api.proto) and
+  [`base_prompt_api.proto`](../proto/workfort/hive/v1/base_prompt_api.proto), "Conditional
+  writes".
 - **Runtime environment and default keepers.** Hive moves `--runtime-env`,
   `--default-keeper` and `--default-login-keeper` into its database and imports each
   setting once. Afterwards the flags do nothing, so an operator changes the values

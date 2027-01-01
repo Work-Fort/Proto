@@ -22,7 +22,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
 // The bare array becomes SearchMemoryResponse (docs/service-calls.md, "Bare
 // arrays"). A level is "org", "team", "project" or "agent". Level "org" is closed
 // to agents of a team with org_memory "none": see "Organization memory" in
-// team_api.proto.
+// team_api.proto. PATCH .../marks accepts If-Match: see "Conditional writes" in
+// document_api.proto.
 
 // MemorySearchResult is a memory document that matches a search.
 message MemorySearchResult {

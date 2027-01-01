@@ -38,9 +38,14 @@ type BasePrompt struct {
 	// Markdown.
 	Content string `protobuf:"bytes,8,opt,name=content,proto3" json:"content,omitempty"`
 	// Only for members of this team. Empty for a system prompt.
-	TeamId        string                 `protobuf:"bytes,9,opt,name=team_id,json=teamId,proto3" json:"team_id,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	TeamId    string                 `protobuf:"bytes,9,opt,name=team_id,json=teamId,proto3" json:"team_id,omitempty"`
+	CreatedAt *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	// Starts at 1 and goes up with every change. Missing or 0: an older Hive that
+	// doesn't send it, so don't use it as a condition.
+	Revision int32 `protobuf:"varint,12,opt,name=revision,proto3" json:"revision,omitempty"`
+	// Who created it or last changed it.
+	UpdatedBy     string `protobuf:"bytes,13,opt,name=updated_by,json=updatedBy,proto3" json:"updated_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -150,6 +155,20 @@ func (x *BasePrompt) GetUpdatedAt() *timestamppb.Timestamp {
 		return x.UpdatedAt
 	}
 	return nil
+}
+
+func (x *BasePrompt) GetRevision() int32 {
+	if x != nil {
+		return x.Revision
+	}
+	return 0
+}
+
+func (x *BasePrompt) GetUpdatedBy() string {
+	if x != nil {
+		return x.UpdatedBy
+	}
+	return ""
 }
 
 // ListBasePromptsResponse is the wrapper that GET /v1/base-prompts moves to.
@@ -317,7 +336,11 @@ type UpdateBasePromptRequest struct {
 	// Not empty.
 	Content *string `protobuf:"bytes,7,opt,name=content,proto3,oneof" json:"content,omitempty"`
 	// Empty makes it a system prompt.
-	TeamId        *string `protobuf:"bytes,8,opt,name=team_id,json=teamId,proto3,oneof" json:"team_id,omitempty"`
+	TeamId *string `protobuf:"bytes,8,opt,name=team_id,json=teamId,proto3,oneof" json:"team_id,omitempty"`
+	// The revision that the caller's change is based on, with the same meaning as
+	// If-Match. Unset means no condition; an explicit 0 is not unset. See
+	// "Conditional writes" above for the refusals (400, 409).
+	BaseRevision  *int32 `protobuf:"varint,9,opt,name=base_revision,json=baseRevision,proto3,oneof" json:"base_revision,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -408,11 +431,18 @@ func (x *UpdateBasePromptRequest) GetTeamId() string {
 	return ""
 }
 
+func (x *UpdateBasePromptRequest) GetBaseRevision() int32 {
+	if x != nil && x.BaseRevision != nil {
+		return *x.BaseRevision
+	}
+	return 0
+}
+
 var File_workfort_hive_v1_base_prompt_api_proto protoreflect.FileDescriptor
 
 const file_workfort_hive_v1_base_prompt_api_proto_rawDesc = "" +
 	"\n" +
-	"&workfort/hive/v1/base_prompt_api.proto\x12\x10workfort.hive.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x88\x03\n" +
+	"&workfort/hive/v1/base_prompt_api.proto\x12\x10workfort.hive.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc3\x03\n" +
 	"\n" +
 	"BasePrompt\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
@@ -428,7 +458,10 @@ const file_workfort_hive_v1_base_prompt_api_proto_rawDesc = "" +
 	"created_at\x18\n" +
 	" \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\"Z\n" +
+	"updated_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12\x1a\n" +
+	"\brevision\x18\f \x01(\x05R\brevision\x12\x1d\n" +
+	"\n" +
+	"updated_by\x18\r \x01(\tR\tupdatedBy\"Z\n" +
 	"\x17ListBasePromptsResponse\x12?\n" +
 	"\fbase_prompts\x18\x01 \x03(\v2\x1c.workfort.hive.v1.BasePromptR\vbasePrompts\"\xb2\x02\n" +
 	"\x17CreateBasePromptRequest\x12\x12\n" +
@@ -442,7 +475,7 @@ const file_workfort_hive_v1_base_prompt_api_proto_rawDesc = "" +
 	"\ateam_id\x18\b \x01(\tR\x06teamIdB\v\n" +
 	"\t_priorityB\n" +
 	"\n" +
-	"\b_enabled\"\xac\x03\n" +
+	"\b_enabled\"\xe8\x03\n" +
 	"\x17UpdateBasePromptRequest\x12\x17\n" +
 	"\x04name\x18\x01 \x01(\tH\x00R\x04name\x88\x01\x01\x12.\n" +
 	"\x10provider_pattern\x18\x02 \x01(\tH\x01R\x0fproviderPattern\x88\x01\x01\x12,\n" +
@@ -451,7 +484,8 @@ const file_workfort_hive_v1_base_prompt_api_proto_rawDesc = "" +
 	"\bpriority\x18\x05 \x01(\x05H\x04R\bpriority\x88\x01\x01\x12\x1d\n" +
 	"\aenabled\x18\x06 \x01(\bH\x05R\aenabled\x88\x01\x01\x12\x1d\n" +
 	"\acontent\x18\a \x01(\tH\x06R\acontent\x88\x01\x01\x12\x1c\n" +
-	"\ateam_id\x18\b \x01(\tH\aR\x06teamId\x88\x01\x01B\a\n" +
+	"\ateam_id\x18\b \x01(\tH\aR\x06teamId\x88\x01\x01\x12(\n" +
+	"\rbase_revision\x18\t \x01(\x05H\bR\fbaseRevision\x88\x01\x01B\a\n" +
 	"\x05_nameB\x13\n" +
 	"\x11_provider_patternB\x12\n" +
 	"\x10_runtime_patternB\x10\n" +
@@ -462,7 +496,8 @@ const file_workfort_hive_v1_base_prompt_api_proto_rawDesc = "" +
 	"\n" +
 	"\b_contentB\n" +
 	"\n" +
-	"\b_team_idB;Z9github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1b\x06proto3"
+	"\b_team_idB\x10\n" +
+	"\x0e_base_revisionB;Z9github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1b\x06proto3"
 
 var (
 	file_workfort_hive_v1_base_prompt_api_proto_rawDescOnce sync.Once

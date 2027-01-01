@@ -65,9 +65,9 @@ func TestHiveDocumentBodies(t *testing.T) {
 		msg         proto.Message
 		want        string
 	}{
-		{"document", `{"ID":"doc_1","Kind":"project_memory","Title":"T","Content":"C","RoleID":"","AgentID":"","ProjectID":"prj_1","AuthorID":"a","UpdatedBy":"b","Load":"scaffold","GivenBy":"alice","PromotedFrom":[{"document_id":"doc_2","level":"team","owner_id":"tm_1"}],"CreatedAt":` + at + `,"UpdatedAt":` + at + `}`,
+		{"document", `{"ID":"doc_1","Kind":"project_memory","Title":"T","Content":"C","RoleID":"","AgentID":"","ProjectID":"prj_1","AuthorID":"a","UpdatedBy":"b","Load":"scaffold","GivenBy":"alice","PromotedFrom":[{"document_id":"doc_2","level":"team","owner_id":"tm_1"}],"CreatedAt":` + at + `,"UpdatedAt":` + at + `,"Revision":7}`,
 			&hivev1.DocumentRecord{},
-			`{"id":"doc_1","kind":"project_memory","title":"T","content":"C","project_id":"prj_1","author_id":"a","updated_by":"b","load":"scaffold","given_by":"alice","promoted_from":[{"document_id":"doc_2","level":"team","owner_id":"tm_1"}],"created_at":` + at + `,"updated_at":` + at + `}`},
+			`{"id":"doc_1","kind":"project_memory","title":"T","content":"C","project_id":"prj_1","author_id":"a","updated_by":"b","load":"scaffold","given_by":"alice","promoted_from":[{"document_id":"doc_2","level":"team","owner_id":"tm_1"}],"created_at":` + at + `,"updated_at":` + at + `,"revision":7}`},
 		{"document search", `{"items":[{"id":"doc_1","kind":"memory_doc","title":"T","subtitle":"Team: flow","status":"team","tone":"neutral","url":"/hive/documents/doc_1","updated_at":` + at + `}]}`,
 			&hivev1.SearchDocumentsResponse{},
 			`{"items":[{"id":"doc_1","kind":"memory_doc","title":"T","url":"/hive/documents/doc_1","status":"team","subtitle":"Team: flow","tone":"neutral","updated_at":` + at + `}]}`},
@@ -102,9 +102,9 @@ func TestHiveDocumentBodies(t *testing.T) {
 		{"role update, to a root role", `{"name":"dev","parent_id":""}`, &hivev1.UpdateRoleRequest{}, `{"name":"dev","parent_id":""}`},
 		{"role owner, removed", `{"owner_team_id":""}`, &hivev1.SetRoleOwnerRequest{}, `{"owner_team_id":""}`},
 		{"role lock", `{"lock":"inherit"}`, &hivev1.SetRoleLockRequest{}, `{"lock":"inherit"}`},
-		{"base prompt", `{"id":"bp_1","name":"N","provider_pattern":"a|b","runtime_pattern":"","model_pattern":"m*","priority":10,"enabled":true,"content":"C","team_id":"tm_1","created_at":` + at + `,"updated_at":` + at + `}`,
+		{"base prompt", `{"id":"bp_1","name":"N","provider_pattern":"a|b","runtime_pattern":"","model_pattern":"m*","priority":10,"enabled":true,"content":"C","team_id":"tm_1","created_at":` + at + `,"updated_at":` + at + `,"revision":3,"updated_by":"alice"}`,
 			&hivev1.BasePrompt{},
-			`{"id":"bp_1","name":"N","provider_pattern":"a|b","model_pattern":"m*","priority":10,"enabled":true,"content":"C","team_id":"tm_1","created_at":` + at + `,"updated_at":` + at + `}`},
+			`{"id":"bp_1","name":"N","provider_pattern":"a|b","model_pattern":"m*","priority":10,"enabled":true,"content":"C","team_id":"tm_1","created_at":` + at + `,"updated_at":` + at + `,"revision":3,"updated_by":"alice"}`},
 		{"base prompt create, first and off", `{"name":"N","priority":0,"enabled":false,"content":"C"}`,
 			&hivev1.CreateBasePromptRequest{}, `{"name":"N","priority":0,"enabled":false,"content":"C"}`},
 		{"base prompt update, nothing", `{}`, &hivev1.UpdateBasePromptRequest{}, `{}`},
@@ -128,5 +128,47 @@ func TestHiveSampleRoundTrip(t *testing.T) {
 		if err := wire.Unmarshal(raw, got); err != nil || !proto.Equal(got, want) {
 			t.Errorf("%s: err %v, got %v", name, err, got)
 		}
+	}
+}
+
+// The revisions in answers, and base_revision in requests, where unset (no
+// condition) must stay different from an explicit 0.
+func TestHiveConditionalWriteFields(t *testing.T) {
+	for _, c := range []struct {
+		name string
+		msg  proto.Message
+		want string
+	}{
+		{"document", &hivev1.DocumentRecord{Id: "doc_1", Revision: 7}, `{"id":"doc_1","revision":7}`},
+		{"document of an older Hive", &hivev1.DocumentRecord{Id: "doc_1"}, `{"id":"doc_1"}`},
+		{"base prompt", &hivev1.BasePrompt{Id: "bp_1", Revision: 1, UpdatedBy: "alice"}, `{"id":"bp_1","revision":1,"updated_by":"alice"}`},
+		{"document write, unset", &hivev1.WriteDocumentRequest{Title: "T"}, `{"title":"T"}`},
+		{"document write, 0", &hivev1.WriteDocumentRequest{Title: "T", BaseRevision: proto.Int32(0)}, `{"title":"T","base_revision":0}`},
+		{"document write, 7", &hivev1.WriteDocumentRequest{Title: "T", BaseRevision: proto.Int32(7)}, `{"title":"T","base_revision":7}`},
+		{"base prompt update, unset", &hivev1.UpdateBasePromptRequest{}, `{}`},
+		{"base prompt update, 0", &hivev1.UpdateBasePromptRequest{BaseRevision: proto.Int32(0)}, `{"base_revision":0}`},
+		{"base prompt update, 3", &hivev1.UpdateBasePromptRequest{BaseRevision: proto.Int32(3)}, `{"base_revision":3}`},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			decodeReencode(t, c.want, c.msg.ProtoReflect().New().Interface(), c.want)
+
+			raw, err := wire.Marshal(c.msg)
+			if err != nil {
+				t.Fatal(err)
+			}
+			fromJSON := c.msg.ProtoReflect().New().Interface()
+			if err := wire.Unmarshal(raw, fromJSON); err != nil || !proto.Equal(fromJSON, c.msg) {
+				t.Errorf("JSON: err %v, got %v, want %v", err, fromJSON, c.msg)
+			}
+
+			bin, err := proto.Marshal(c.msg)
+			if err != nil {
+				t.Fatal(err)
+			}
+			fromBinary := c.msg.ProtoReflect().New().Interface()
+			if err := proto.Unmarshal(bin, fromBinary); err != nil || !proto.Equal(fromBinary, c.msg) {
+				t.Errorf("binary: err %v, got %v, want %v", err, fromBinary, c.msg)
+			}
+		})
 	}
 }

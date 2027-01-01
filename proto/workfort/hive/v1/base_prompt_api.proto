@@ -19,6 +19,23 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
 //
 // The bare array becomes ListBasePromptsResponse (docs/service-calls.md, "Bare
 // arrays").
+//
+// Conditional writes work as for documents ("Conditional writes" in
+// document_api.proto), with the prompt's own revision. Base prompts keep no old
+// versions.
+//
+//   - Answers. GET of one prompt, POST and PATCH send ETag: "<revision>" and
+//     X-Base-Prompt-Revision: <revision>, for the prompt in the body.
+//   - Condition. PATCH and DELETE accept If-Match: "<revision>". PATCH also accepts
+//     UpdateBasePromptRequest.base_revision, with the same meaning. Without either,
+//     the write is unconditional, as before.
+//   - 400. If-Match or base_revision is malformed or negative, the two disagree, or
+//     the POST has one of them.
+//   - 403 and 404 come first and show no revision, actor or time.
+//   - 409 Conflict. The condition isn't the current revision. Nothing is changed.
+//     Both headers hold the current revision, and the body has current_revision, who
+//     made that revision (BasePrompt.updated_by) and its time, updated_at, in RFC
+//     3339.
 
 // BasePrompt is a base prompt and the agents it is for.
 message BasePrompt {
@@ -38,6 +55,11 @@ message BasePrompt {
   string team_id = 9;
   google.protobuf.Timestamp created_at = 10;
   google.protobuf.Timestamp updated_at = 11;
+  // Starts at 1 and goes up with every change. Missing or 0: an older Hive that
+  // doesn't send it, so don't use it as a condition.
+  int32 revision = 12;
+  // Who created it or last changed it.
+  string updated_by = 13;
 }
 
 // ListBasePromptsResponse is the wrapper that GET /v1/base-prompts moves to.
@@ -76,4 +98,8 @@ message UpdateBasePromptRequest {
   optional string content = 7;
   // Empty makes it a system prompt.
   optional string team_id = 8;
+  // The revision that the caller's change is based on, with the same meaning as
+  // If-Match. Unset means no condition; an explicit 0 is not unset. See
+  // "Conditional writes" above for the refusals (400, 409).
+  optional int32 base_revision = 9;
 }

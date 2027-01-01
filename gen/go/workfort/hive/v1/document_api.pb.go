@@ -47,9 +47,12 @@ type DocumentRecord struct {
 	// never delete such a rule on their own judgment.
 	GivenBy string `protobuf:"bytes,12,opt,name=given_by,json=GivenBy,proto3" json:"given_by,omitempty"`
 	// Lower-level documents that this promoted rule was made from.
-	PromotedFrom  []*MemorySource        `protobuf:"bytes,13,rep,name=promoted_from,json=PromotedFrom,proto3" json:"promoted_from,omitempty"`
-	CreatedAt     *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=created_at,json=CreatedAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=updated_at,json=UpdatedAt,proto3" json:"updated_at,omitempty"`
+	PromotedFrom []*MemorySource        `protobuf:"bytes,13,rep,name=promoted_from,json=PromotedFrom,proto3" json:"promoted_from,omitempty"`
+	CreatedAt    *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=created_at,json=CreatedAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt    *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=updated_at,json=UpdatedAt,proto3" json:"updated_at,omitempty"`
+	// Number of the latest version, from 1: see "Conditional writes" above. Missing
+	// or 0: an older Hive that doesn't send it, so don't use it as a condition.
+	Revision      int32 `protobuf:"varint,16,opt,name=revision,json=Revision,proto3" json:"revision,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -189,6 +192,13 @@ func (x *DocumentRecord) GetUpdatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *DocumentRecord) GetRevision() int32 {
+	if x != nil {
+		return x.Revision
+	}
+	return 0
+}
+
 // MemorySource is a memory document that a promoted rule was made from. Its
 // keys are snake_case everywhere.
 type MemorySource struct {
@@ -312,7 +322,11 @@ type WriteDocumentRequest struct {
 	// "reference" (only counted; fetched on demand) or "scaffold" (reference for
 	// frontier models, at start for the others). Empty in an update keeps it.
 	// Only for memory: leave it out for role documents.
-	Load          string `protobuf:"bytes,3,opt,name=load,proto3" json:"load,omitempty"`
+	Load string `protobuf:"bytes,3,opt,name=load,proto3" json:"load,omitempty"`
+	// Only for updates: the revision that the caller's change is based on, with the
+	// same meaning as If-Match. Unset means no condition; an explicit 0 is not unset.
+	// See "Conditional writes" above for the refusals (400, 409).
+	BaseRevision  *int32 `protobuf:"varint,4,opt,name=base_revision,json=baseRevision,proto3,oneof" json:"base_revision,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -366,6 +380,13 @@ func (x *WriteDocumentRequest) GetLoad() string {
 		return x.Load
 	}
 	return ""
+}
+
+func (x *WriteDocumentRequest) GetBaseRevision() int32 {
+	if x != nil && x.BaseRevision != nil {
+		return *x.BaseRevision
+	}
+	return 0
 }
 
 // SearchDocumentsResponse is the answer of GET /v1/documents: the documents
@@ -1614,7 +1635,7 @@ var File_workfort_hive_v1_document_api_proto protoreflect.FileDescriptor
 
 const file_workfort_hive_v1_document_api_proto_rawDesc = "" +
 	"\n" +
-	"#workfort/hive/v1/document_api.proto\x12\x10workfort.hive.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf6\x03\n" +
+	"#workfort/hive/v1/document_api.proto\x12\x10workfort.hive.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x92\x04\n" +
 	"\x0eDocumentRecord\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02ID\x12\x12\n" +
 	"\x04kind\x18\x02 \x01(\tR\x04Kind\x12\x14\n" +
@@ -1635,20 +1656,23 @@ const file_workfort_hive_v1_document_api_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampR\tCreatedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\tUpdatedAt\"`\n" +
+	"updated_at\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\tUpdatedAt\x12\x1a\n" +
+	"\brevision\x18\x10 \x01(\x05R\bRevision\"`\n" +
 	"\fMemorySource\x12\x1f\n" +
 	"\vdocument_id\x18\x01 \x01(\tR\n" +
 	"documentId\x12\x14\n" +
 	"\x05level\x18\x02 \x01(\tR\x05level\x12\x19\n" +
 	"\bowner_id\x18\x03 \x01(\tR\aownerId\"W\n" +
 	"\x15ListDocumentsResponse\x12>\n" +
-	"\tdocuments\x18\x01 \x03(\v2 .workfort.hive.v1.DocumentRecordR\tdocuments\"k\n" +
+	"\tdocuments\x18\x01 \x03(\v2 .workfort.hive.v1.DocumentRecordR\tdocuments\"\xa7\x01\n" +
 	"\x14WriteDocumentRequest\x12\x14\n" +
 	"\x05title\x18\x01 \x01(\tR\x05title\x12\x1d\n" +
 	"\acontent\x18\x02 \x01(\tH\x00R\acontent\x88\x01\x01\x12\x12\n" +
-	"\x04load\x18\x03 \x01(\tR\x04loadB\n" +
+	"\x04load\x18\x03 \x01(\tR\x04load\x12(\n" +
+	"\rbase_revision\x18\x04 \x01(\x05H\x01R\fbaseRevision\x88\x01\x01B\n" +
 	"\n" +
-	"\b_content\"W\n" +
+	"\b_contentB\x10\n" +
+	"\x0e_base_revision\"W\n" +
 	"\x17SearchDocumentsResponse\x12<\n" +
 	"\x05items\x18\x01 \x03(\v2&.workfort.hive.v1.DocumentSearchResultR\x05items\"\xeb\x01\n" +
 	"\x14DocumentSearchResult\x12\x0e\n" +
