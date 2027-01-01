@@ -365,8 +365,31 @@ type ListAttachmentStorageResponse struct {
 	Channels []*ChannelAttachmentStorage `protobuf:"bytes,1,rep,name=channels,proto3" json:"channels,omitempty"`
 	// Empty on the last page.
 	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// The totals, fields 3 to 5, cover the channel of channel_uuid when it is set,
+	// and otherwise every channel that the caller can read. media_kinds and paging
+	// don't change them. They count as the rows do, and never include a channel that
+	// the caller can't read or show that one was left out. An older server sends
+	// none of fields 3 to 7: without total_live_bytes the totals are unknown, not 0.
+	//
+	// Attachments in all those channels.
+	TotalAttachmentCount int64 `protobuf:"varint,3,opt,name=total_attachment_count,json=totalAttachmentCount,proto3" json:"total_attachment_count,omitempty"`
+	// Always sent, also when 0. Stored bytes of the distinct files, each once, also
+	// when several of those channels or kinds use them. So it can be less than the
+	// sum of the channels or of total_media_kinds.
+	TotalLiveBytes *int64 `protobuf:"varint,4,opt,name=total_live_bytes,json=totalLiveBytes,proto3,oneof" json:"total_live_bytes,omitempty"`
+	// One entry for each kind in those channels, sorted as
+	// ChannelAttachmentStorage.media_kinds is. Within a kind each file counts once.
+	// Never add up their live_bytes: kinds can share files.
+	TotalMediaKinds []*AttachmentKindStorage `protobuf:"bytes,5,rep,name=total_media_kinds,json=totalMediaKinds,proto3" json:"total_media_kinds,omitempty"`
+	// The caller may preview and run a prune of the Fort. Decided from permissions
+	// alone, the same whatever the request selects.
+	CanPruneFort bool `protobuf:"varint,6,opt,name=can_prune_fort,json=canPruneFort,proto3" json:"can_prune_fort,omitempty"`
+	// What the Fort's policy does now; source is always FORT. Always sent, to every
+	// caller who may list, whatever the request selects. It gives no right to read or
+	// write the policy, and has no revision.
+	FortEffectiveRetention *EffectiveAttachmentRetention `protobuf:"bytes,7,opt,name=fort_effective_retention,json=fortEffectiveRetention,proto3" json:"fort_effective_retention,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
 }
 
 func (x *ListAttachmentStorageResponse) Reset() {
@@ -413,6 +436,41 @@ func (x *ListAttachmentStorageResponse) GetNextPageToken() string {
 	return ""
 }
 
+func (x *ListAttachmentStorageResponse) GetTotalAttachmentCount() int64 {
+	if x != nil {
+		return x.TotalAttachmentCount
+	}
+	return 0
+}
+
+func (x *ListAttachmentStorageResponse) GetTotalLiveBytes() int64 {
+	if x != nil && x.TotalLiveBytes != nil {
+		return *x.TotalLiveBytes
+	}
+	return 0
+}
+
+func (x *ListAttachmentStorageResponse) GetTotalMediaKinds() []*AttachmentKindStorage {
+	if x != nil {
+		return x.TotalMediaKinds
+	}
+	return nil
+}
+
+func (x *ListAttachmentStorageResponse) GetCanPruneFort() bool {
+	if x != nil {
+		return x.CanPruneFort
+	}
+	return false
+}
+
+func (x *ListAttachmentStorageResponse) GetFortEffectiveRetention() *EffectiveAttachmentRetention {
+	if x != nil {
+		return x.FortEffectiveRetention
+	}
+	return nil
+}
+
 // ChannelAttachmentStorage is what the attachments of one channel use. It counts
 // what the request selected: attachments on messages, without pending uploads and
 // removed ones.
@@ -437,9 +495,14 @@ type ChannelAttachmentStorage struct {
 	// channel has.
 	MediaKinds []*AttachmentKindStorage `protobuf:"bytes,8,rep,name=media_kinds,json=mediaKinds,proto3" json:"media_kinds,omitempty"`
 	// The caller may preview and run a prune of this channel.
-	CanPrune      bool `protobuf:"varint,9,opt,name=can_prune,json=canPrune,proto3" json:"can_prune,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	CanPrune bool `protobuf:"varint,9,opt,name=can_prune,json=canPrune,proto3" json:"can_prune,omitempty"`
+	// What happens to this channel's attachments now. Always sent, except by an
+	// older server. With source FORT the channel inherits the Fort's policy; with
+	// CHANNEL its own applies. Like fort_effective_retention, it gives no right to
+	// read or write the policy.
+	EffectiveRetention *EffectiveAttachmentRetention `protobuf:"bytes,10,opt,name=effective_retention,json=effectiveRetention,proto3" json:"effective_retention,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *ChannelAttachmentStorage) Reset() {
@@ -535,7 +598,15 @@ func (x *ChannelAttachmentStorage) GetCanPrune() bool {
 	return false
 }
 
-// AttachmentKindStorage is one kind in a channel, counted as the channel is.
+func (x *ChannelAttachmentStorage) GetEffectiveRetention() *EffectiveAttachmentRetention {
+	if x != nil {
+		return x.EffectiveRetention
+	}
+	return nil
+}
+
+// AttachmentKindStorage is one kind in a channel, or in all channels of a total,
+// counted as the channel or total is.
 type AttachmentKindStorage struct {
 	state            protoimpl.MessageState `protogen:"open.v1"`
 	MediaKind        AttachmentMediaKind    `protobuf:"varint,1,opt,name=media_kind,json=mediaKind,proto3,enum=workfort.sharkfin.v1.AttachmentMediaKind" json:"media_kind,omitempty"`
@@ -1202,7 +1273,7 @@ func (x *EffectiveAttachmentRetention) GetSource() AttachmentStorageScopeKind {
 // GetAttachmentRetentionPolicyRequest is the query of GET
 // /api/v1/admin/storage/retention. The fields are those of
 // AttachmentStorageScope. Reading and writing policies are for super-admins and
-// policy admins.
+// policy admins. Others see only what applies, in ListAttachmentStorageResponse.
 type GetAttachmentRetentionPolicyRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required.
@@ -1533,10 +1604,16 @@ const file_workfort_sharkfin_v1_storage_prune_api_proto_rawDesc = "" +
 	"mediaKinds\x12\x1b\n" +
 	"\tpage_size\x18\x03 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x04 \x01(\tR\tpageToken\"\x93\x01\n" +
+	"page_token\x18\x04 \x01(\tR\tpageToken\"\xfa\x03\n" +
 	"\x1dListAttachmentStorageResponse\x12J\n" +
 	"\bchannels\x18\x01 \x03(\v2..workfort.sharkfin.v1.ChannelAttachmentStorageR\bchannels\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\xd7\x03\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x124\n" +
+	"\x16total_attachment_count\x18\x03 \x01(\x03R\x14totalAttachmentCount\x12-\n" +
+	"\x10total_live_bytes\x18\x04 \x01(\x03H\x00R\x0etotalLiveBytes\x88\x01\x01\x12W\n" +
+	"\x11total_media_kinds\x18\x05 \x03(\v2+.workfort.sharkfin.v1.AttachmentKindStorageR\x0ftotalMediaKinds\x12$\n" +
+	"\x0ecan_prune_fort\x18\x06 \x01(\bR\fcanPruneFort\x12l\n" +
+	"\x18fort_effective_retention\x18\a \x01(\v22.workfort.sharkfin.v1.EffectiveAttachmentRetentionR\x16fortEffectiveRetentionB\x13\n" +
+	"\x11_total_live_bytes\"\xbc\x04\n" +
 	"\x18ChannelAttachmentStorage\x12!\n" +
 	"\fchannel_uuid\x18\x01 \x01(\tR\vchannelUuid\x12\x18\n" +
 	"\achannel\x18\x02 \x01(\tR\achannel\x12!\n" +
@@ -1548,7 +1625,9 @@ const file_workfort_sharkfin_v1_storage_prune_api_proto_rawDesc = "" +
 	"\x12newest_attached_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\x10newestAttachedAt\x12L\n" +
 	"\vmedia_kinds\x18\b \x03(\v2+.workfort.sharkfin.v1.AttachmentKindStorageR\n" +
 	"mediaKinds\x12\x1b\n" +
-	"\tcan_prune\x18\t \x01(\bR\bcanPruneB\r\n" +
+	"\tcan_prune\x18\t \x01(\bR\bcanPrune\x12c\n" +
+	"\x13effective_retention\x18\n" +
+	" \x01(\v22.workfort.sharkfin.v1.EffectiveAttachmentRetentionR\x12effectiveRetentionB\r\n" +
 	"\v_live_bytes\"\xd3\x02\n" +
 	"\x15AttachmentKindStorage\x12H\n" +
 	"\n" +
@@ -1700,41 +1779,44 @@ var file_workfort_sharkfin_v1_storage_prune_api_proto_goTypes = []any{
 var file_workfort_sharkfin_v1_storage_prune_api_proto_depIdxs = []int32{
 	0,  // 0: workfort.sharkfin.v1.ListAttachmentStorageRequest.media_kinds:type_name -> workfort.sharkfin.v1.AttachmentMediaKind
 	6,  // 1: workfort.sharkfin.v1.ListAttachmentStorageResponse.channels:type_name -> workfort.sharkfin.v1.ChannelAttachmentStorage
-	21, // 2: workfort.sharkfin.v1.ChannelAttachmentStorage.oldest_attached_at:type_name -> google.protobuf.Timestamp
-	21, // 3: workfort.sharkfin.v1.ChannelAttachmentStorage.newest_attached_at:type_name -> google.protobuf.Timestamp
-	7,  // 4: workfort.sharkfin.v1.ChannelAttachmentStorage.media_kinds:type_name -> workfort.sharkfin.v1.AttachmentKindStorage
-	0,  // 5: workfort.sharkfin.v1.AttachmentKindStorage.media_kind:type_name -> workfort.sharkfin.v1.AttachmentMediaKind
-	21, // 6: workfort.sharkfin.v1.AttachmentKindStorage.oldest_attached_at:type_name -> google.protobuf.Timestamp
-	21, // 7: workfort.sharkfin.v1.AttachmentKindStorage.newest_attached_at:type_name -> google.protobuf.Timestamp
-	1,  // 8: workfort.sharkfin.v1.AttachmentStorageScope.kind:type_name -> workfort.sharkfin.v1.AttachmentStorageScopeKind
-	21, // 9: workfort.sharkfin.v1.AttachmentPruneFilter.older_than:type_name -> google.protobuf.Timestamp
-	0,  // 10: workfort.sharkfin.v1.AttachmentPruneFilter.media_kinds:type_name -> workfort.sharkfin.v1.AttachmentMediaKind
-	8,  // 11: workfort.sharkfin.v1.PreviewAttachmentPruneRequest.scope:type_name -> workfort.sharkfin.v1.AttachmentStorageScope
-	9,  // 12: workfort.sharkfin.v1.PreviewAttachmentPruneRequest.filter:type_name -> workfort.sharkfin.v1.AttachmentPruneFilter
-	8,  // 13: workfort.sharkfin.v1.PreviewAttachmentPruneResponse.scope:type_name -> workfort.sharkfin.v1.AttachmentStorageScope
-	9,  // 14: workfort.sharkfin.v1.PreviewAttachmentPruneResponse.filter:type_name -> workfort.sharkfin.v1.AttachmentPruneFilter
-	21, // 15: workfort.sharkfin.v1.PreviewAttachmentPruneResponse.expires_at:type_name -> google.protobuf.Timestamp
-	21, // 16: workfort.sharkfin.v1.ExecuteAttachmentPruneResponse.removed_at:type_name -> google.protobuf.Timestamp
-	8,  // 17: workfort.sharkfin.v1.AttachmentRetentionPolicy.scope:type_name -> workfort.sharkfin.v1.AttachmentStorageScope
-	2,  // 18: workfort.sharkfin.v1.AttachmentRetentionPolicy.mode:type_name -> workfort.sharkfin.v1.AttachmentRetentionMode
-	21, // 19: workfort.sharkfin.v1.AttachmentRetentionPolicy.updated_at:type_name -> google.protobuf.Timestamp
-	2,  // 20: workfort.sharkfin.v1.EffectiveAttachmentRetention.mode:type_name -> workfort.sharkfin.v1.AttachmentRetentionMode
-	1,  // 21: workfort.sharkfin.v1.EffectiveAttachmentRetention.source:type_name -> workfort.sharkfin.v1.AttachmentStorageScopeKind
-	1,  // 22: workfort.sharkfin.v1.GetAttachmentRetentionPolicyRequest.scope_kind:type_name -> workfort.sharkfin.v1.AttachmentStorageScopeKind
-	14, // 23: workfort.sharkfin.v1.GetAttachmentRetentionPolicyResponse.policy:type_name -> workfort.sharkfin.v1.AttachmentRetentionPolicy
-	15, // 24: workfort.sharkfin.v1.GetAttachmentRetentionPolicyResponse.effective:type_name -> workfort.sharkfin.v1.EffectiveAttachmentRetention
-	14, // 25: workfort.sharkfin.v1.GetAttachmentRetentionPolicyResponse.fort_policy:type_name -> workfort.sharkfin.v1.AttachmentRetentionPolicy
-	8,  // 26: workfort.sharkfin.v1.UpdateAttachmentRetentionPolicyRequest.scope:type_name -> workfort.sharkfin.v1.AttachmentStorageScope
-	2,  // 27: workfort.sharkfin.v1.UpdateAttachmentRetentionPolicyRequest.mode:type_name -> workfort.sharkfin.v1.AttachmentRetentionMode
-	14, // 28: workfort.sharkfin.v1.UpdateAttachmentRetentionPolicyResponse.policy:type_name -> workfort.sharkfin.v1.AttachmentRetentionPolicy
-	15, // 29: workfort.sharkfin.v1.UpdateAttachmentRetentionPolicyResponse.effective:type_name -> workfort.sharkfin.v1.EffectiveAttachmentRetention
-	14, // 30: workfort.sharkfin.v1.UpdateAttachmentRetentionPolicyResponse.fort_policy:type_name -> workfort.sharkfin.v1.AttachmentRetentionPolicy
-	3,  // 31: workfort.sharkfin.v1.AttachmentStorageError.code:type_name -> workfort.sharkfin.v1.AttachmentStorageErrorCode
-	32, // [32:32] is the sub-list for method output_type
-	32, // [32:32] is the sub-list for method input_type
-	32, // [32:32] is the sub-list for extension type_name
-	32, // [32:32] is the sub-list for extension extendee
-	0,  // [0:32] is the sub-list for field type_name
+	7,  // 2: workfort.sharkfin.v1.ListAttachmentStorageResponse.total_media_kinds:type_name -> workfort.sharkfin.v1.AttachmentKindStorage
+	15, // 3: workfort.sharkfin.v1.ListAttachmentStorageResponse.fort_effective_retention:type_name -> workfort.sharkfin.v1.EffectiveAttachmentRetention
+	21, // 4: workfort.sharkfin.v1.ChannelAttachmentStorage.oldest_attached_at:type_name -> google.protobuf.Timestamp
+	21, // 5: workfort.sharkfin.v1.ChannelAttachmentStorage.newest_attached_at:type_name -> google.protobuf.Timestamp
+	7,  // 6: workfort.sharkfin.v1.ChannelAttachmentStorage.media_kinds:type_name -> workfort.sharkfin.v1.AttachmentKindStorage
+	15, // 7: workfort.sharkfin.v1.ChannelAttachmentStorage.effective_retention:type_name -> workfort.sharkfin.v1.EffectiveAttachmentRetention
+	0,  // 8: workfort.sharkfin.v1.AttachmentKindStorage.media_kind:type_name -> workfort.sharkfin.v1.AttachmentMediaKind
+	21, // 9: workfort.sharkfin.v1.AttachmentKindStorage.oldest_attached_at:type_name -> google.protobuf.Timestamp
+	21, // 10: workfort.sharkfin.v1.AttachmentKindStorage.newest_attached_at:type_name -> google.protobuf.Timestamp
+	1,  // 11: workfort.sharkfin.v1.AttachmentStorageScope.kind:type_name -> workfort.sharkfin.v1.AttachmentStorageScopeKind
+	21, // 12: workfort.sharkfin.v1.AttachmentPruneFilter.older_than:type_name -> google.protobuf.Timestamp
+	0,  // 13: workfort.sharkfin.v1.AttachmentPruneFilter.media_kinds:type_name -> workfort.sharkfin.v1.AttachmentMediaKind
+	8,  // 14: workfort.sharkfin.v1.PreviewAttachmentPruneRequest.scope:type_name -> workfort.sharkfin.v1.AttachmentStorageScope
+	9,  // 15: workfort.sharkfin.v1.PreviewAttachmentPruneRequest.filter:type_name -> workfort.sharkfin.v1.AttachmentPruneFilter
+	8,  // 16: workfort.sharkfin.v1.PreviewAttachmentPruneResponse.scope:type_name -> workfort.sharkfin.v1.AttachmentStorageScope
+	9,  // 17: workfort.sharkfin.v1.PreviewAttachmentPruneResponse.filter:type_name -> workfort.sharkfin.v1.AttachmentPruneFilter
+	21, // 18: workfort.sharkfin.v1.PreviewAttachmentPruneResponse.expires_at:type_name -> google.protobuf.Timestamp
+	21, // 19: workfort.sharkfin.v1.ExecuteAttachmentPruneResponse.removed_at:type_name -> google.protobuf.Timestamp
+	8,  // 20: workfort.sharkfin.v1.AttachmentRetentionPolicy.scope:type_name -> workfort.sharkfin.v1.AttachmentStorageScope
+	2,  // 21: workfort.sharkfin.v1.AttachmentRetentionPolicy.mode:type_name -> workfort.sharkfin.v1.AttachmentRetentionMode
+	21, // 22: workfort.sharkfin.v1.AttachmentRetentionPolicy.updated_at:type_name -> google.protobuf.Timestamp
+	2,  // 23: workfort.sharkfin.v1.EffectiveAttachmentRetention.mode:type_name -> workfort.sharkfin.v1.AttachmentRetentionMode
+	1,  // 24: workfort.sharkfin.v1.EffectiveAttachmentRetention.source:type_name -> workfort.sharkfin.v1.AttachmentStorageScopeKind
+	1,  // 25: workfort.sharkfin.v1.GetAttachmentRetentionPolicyRequest.scope_kind:type_name -> workfort.sharkfin.v1.AttachmentStorageScopeKind
+	14, // 26: workfort.sharkfin.v1.GetAttachmentRetentionPolicyResponse.policy:type_name -> workfort.sharkfin.v1.AttachmentRetentionPolicy
+	15, // 27: workfort.sharkfin.v1.GetAttachmentRetentionPolicyResponse.effective:type_name -> workfort.sharkfin.v1.EffectiveAttachmentRetention
+	14, // 28: workfort.sharkfin.v1.GetAttachmentRetentionPolicyResponse.fort_policy:type_name -> workfort.sharkfin.v1.AttachmentRetentionPolicy
+	8,  // 29: workfort.sharkfin.v1.UpdateAttachmentRetentionPolicyRequest.scope:type_name -> workfort.sharkfin.v1.AttachmentStorageScope
+	2,  // 30: workfort.sharkfin.v1.UpdateAttachmentRetentionPolicyRequest.mode:type_name -> workfort.sharkfin.v1.AttachmentRetentionMode
+	14, // 31: workfort.sharkfin.v1.UpdateAttachmentRetentionPolicyResponse.policy:type_name -> workfort.sharkfin.v1.AttachmentRetentionPolicy
+	15, // 32: workfort.sharkfin.v1.UpdateAttachmentRetentionPolicyResponse.effective:type_name -> workfort.sharkfin.v1.EffectiveAttachmentRetention
+	14, // 33: workfort.sharkfin.v1.UpdateAttachmentRetentionPolicyResponse.fort_policy:type_name -> workfort.sharkfin.v1.AttachmentRetentionPolicy
+	3,  // 34: workfort.sharkfin.v1.AttachmentStorageError.code:type_name -> workfort.sharkfin.v1.AttachmentStorageErrorCode
+	35, // [35:35] is the sub-list for method output_type
+	35, // [35:35] is the sub-list for method input_type
+	35, // [35:35] is the sub-list for extension type_name
+	35, // [35:35] is the sub-list for extension extendee
+	0,  // [0:35] is the sub-list for field type_name
 }
 
 func init() { file_workfort_sharkfin_v1_storage_prune_api_proto_init() }
@@ -1742,6 +1824,7 @@ func file_workfort_sharkfin_v1_storage_prune_api_proto_init() {
 	if File_workfort_sharkfin_v1_storage_prune_api_proto != nil {
 		return
 	}
+	file_workfort_sharkfin_v1_storage_prune_api_proto_msgTypes[1].OneofWrappers = []any{}
 	file_workfort_sharkfin_v1_storage_prune_api_proto_msgTypes[2].OneofWrappers = []any{}
 	file_workfort_sharkfin_v1_storage_prune_api_proto_msgTypes[3].OneofWrappers = []any{}
 	file_workfort_sharkfin_v1_storage_prune_api_proto_msgTypes[7].OneofWrappers = []any{}

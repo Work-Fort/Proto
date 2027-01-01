@@ -148,6 +148,11 @@ const validScope = (s?: Scope): s is Scope =>
 const scopeJson = (s: { kind: number; channelUuid: string }) =>
   wire({ kind: enumName(proto.AttachmentStorageScopeKindSchema, s.kind), channel_uuid: s.channelUuid });
 
+const ruleJson = (r: { mode: number; ttl: bigint }) => ({
+  mode: enumName(proto.AttachmentRetentionModeSchema, r.mode),
+  ttl_seconds: r.ttl ? String(r.ttl) : undefined,
+});
+
 function distinctBytes(set: StoredAttachment[]): bigint {
   return [...new Map(set.map((a) => [a.file, BigInt(a.size_bytes)])).values()].reduce((x, y) => x + y, 0n);
 }
@@ -216,28 +221,34 @@ class Server {
         newest_attached_at: sorted.at(-1)!.attached_at,
       };
     };
-    let rows = this.store.channels
-      .filter((ch) => c.read.includes(ch.uuid) && (!q.channelUuid || q.channelUuid === ch.uuid))
+    const byKind = (set: Placed[]) =>
+      [...new Set(set.map(kindNumber))]
+        .sort((a, b) => a - b)
+        .map((k) => ({
+          media_kind: enumName(proto.AttachmentMediaKindSchema, k),
+          ...sums(set.filter((a) => kindNumber(a) === k)),
+        }))
+        .sort((a, b) => Number(BigInt(b.live_bytes) - BigInt(a.live_bytes)));
+    const channels = this.store.channels.filter(
+      (ch) => c.read.includes(ch.uuid) && (!q.channelUuid || q.channelUuid === ch.uuid),
+    );
+    // Of every kind, for the totals.
+    const all = this.attachments.filter((a) => !a.removal && channels.some((ch) => ch.uuid === a.channel));
+    let rows = channels
       .flatMap((ch) => {
-        const set = this.attachments.filter(
-          (a) => a.channel === ch.uuid && !a.removal && (!q.mediaKinds.length || q.mediaKinds.includes(kindNumber(a))),
+        const set = all.filter(
+          (a) => a.channel === ch.uuid && (!q.mediaKinds.length || q.mediaKinds.includes(kindNumber(a))),
         );
         if (!set.length) return [];
-        const kinds = [...new Set(set.map(kindNumber))]
-          .sort((a, b) => a - b)
-          .map((k) => ({
-            media_kind: enumName(proto.AttachmentMediaKindSchema, k),
-            ...sums(set.filter((a) => kindNumber(a) === k)),
-          }))
-          .sort((a, b) => Number(BigInt(b.live_bytes) - BigInt(a.live_bytes)));
         return [
           {
             channel_uuid: ch.uuid,
             channel: ch.name,
             channel_type: ch.type,
             ...sums(set),
-            media_kinds: kinds,
+            media_kinds: byKind(set),
             can_prune: this.mayClean(c, ch.uuid),
+            effective_retention: this.effectiveJson(ch.uuid),
           },
         ];
       })
@@ -254,6 +265,11 @@ class Server {
     return wire({
       channels: page.map(wire),
       next_page_token: page.length < rows.length ? `after:${page.at(-1)!.channel_uuid}` : "",
+      total_attachment_count: count(all.length),
+      total_live_bytes: String(distinctBytes(all)),
+      total_media_kinds: byKind(all),
+      can_prune_fort: c.clean_fort,
+      fort_effective_retention: this.effectiveJson(""),
     });
   }
 
@@ -359,24 +375,24 @@ class Server {
     return { ...(inherits ? this.policy("") : own), source: channel && !inherits ? ScopeKind.CHANNEL : ScopeKind.FORT };
   }
 
-  private policyAnswer(channel: string): JsonObject {
+  private effectiveJson(channel: string): JsonObject {
     const e = this.effective(channel);
-    const rule = (r: { mode: number; ttl: bigint }) => ({
-      mode: enumName(proto.AttachmentRetentionModeSchema, r.mode),
-      ttl_seconds: r.ttl ? String(r.ttl) : undefined,
-    });
+    return wire({ ...ruleJson(e), source: enumName(proto.AttachmentStorageScopeKindSchema, e.source) });
+  }
+
+  private policyAnswer(channel: string): JsonObject {
     const stored = (of: string) => {
       const p = this.policy(of);
       return wire({
         scope: scopeJson({ kind: of ? ScopeKind.CHANNEL : ScopeKind.FORT, channelUuid: of }),
-        ...rule(p),
+        ...ruleJson(p),
         revision: String(p.revision),
         updated_at: p.updatedAt,
       });
     };
     return wire({
       policy: stored(channel),
-      effective: wire({ ...rule(e), source: enumName(proto.AttachmentStorageScopeKindSchema, e.source) }),
+      effective: this.effectiveJson(channel),
       fort_policy: channel ? stored("") : undefined,
     });
   }

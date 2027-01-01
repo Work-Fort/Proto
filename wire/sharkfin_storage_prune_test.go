@@ -315,6 +315,24 @@ func byAge(a, b *pruneAttachment) int {
 	return cmp.Or(a.AttachedAt.Compare(b.AttachedAt), cmp.Compare(a.ID, b.ID))
 }
 
+// storageByKind has each file once within a kind.
+func storageByKind(all []*pruneAttachment) (out []*sharkfinv1.AttachmentKindStorage) {
+	kinds := map[sharkfinv1.AttachmentMediaKind][]*pruneAttachment{}
+	for _, a := range all {
+		kinds[a.kind()] = append(kinds[a.kind()], a)
+	}
+	for kind, set := range kinds {
+		out = append(out, &sharkfinv1.AttachmentKindStorage{MediaKind: kind,
+			AttachmentCount: int64(len(set)), LiveBytes: proto.Int64(distinctBytes(set, nil)),
+			OldestAttachedAt: timestamppb.New(slices.MinFunc(set, byAge).AttachedAt),
+			NewestAttachedAt: timestamppb.New(slices.MaxFunc(set, byAge).AttachedAt)})
+	}
+	slices.SortFunc(out, func(a, b *sharkfinv1.AttachmentKindStorage) int {
+		return cmp.Or(cmp.Compare(b.GetLiveBytes(), a.GetLiveBytes()), cmp.Compare(a.MediaKind, b.MediaKind))
+	})
+	return out
+}
+
 func (s *pruneServer) list(c *pruneCaller, q *sharkfinv1.ListAttachmentStorageRequest) (proto.Message, sharkfinv1.AttachmentStorageErrorCode) {
 	if q.PageSize < 0 || !knownKinds(q.MediaKinds) {
 		return nil, pruneInvalid
@@ -323,35 +341,29 @@ func (s *pruneServer) list(c *pruneCaller, q *sharkfinv1.ListAttachmentStorageRe
 		return nil, pruneNotFound
 	}
 	var rows []*sharkfinv1.ChannelAttachmentStorage
+	var total []*pruneAttachment // of every kind
 	for _, ch := range s.store.Channels {
 		if !slices.Contains(c.Read, ch.UUID) || (q.ChannelUuid != "" && q.ChannelUuid != ch.UUID) {
 			continue
 		}
 		var all []*pruneAttachment
-		kinds := map[sharkfinv1.AttachmentMediaKind][]*pruneAttachment{}
 		for _, a := range s.attachments() {
-			if a.channel == ch.UUID && a.removal == nil && (len(q.MediaKinds) == 0 || slices.Contains(q.MediaKinds, a.kind())) {
+			if a.channel != ch.UUID || a.removal != nil {
+				continue
+			}
+			total = append(total, a)
+			if len(q.MediaKinds) == 0 || slices.Contains(q.MediaKinds, a.kind()) {
 				all = append(all, a)
-				kinds[a.kind()] = append(kinds[a.kind()], a)
 			}
 		}
 		if len(all) == 0 {
 			continue
 		}
-		row := &sharkfinv1.ChannelAttachmentStorage{ChannelUuid: ch.UUID, Channel: ch.Name, ChannelType: ch.Type,
+		rows = append(rows, &sharkfinv1.ChannelAttachmentStorage{ChannelUuid: ch.UUID, Channel: ch.Name, ChannelType: ch.Type,
 			AttachmentCount: int64(len(all)), LiveBytes: proto.Int64(distinctBytes(all, nil)),
 			OldestAttachedAt: timestamppb.New(slices.MinFunc(all, byAge).AttachedAt),
-			NewestAttachedAt: timestamppb.New(slices.MaxFunc(all, byAge).AttachedAt), CanPrune: c.mayClean(ch.UUID)}
-		for kind, set := range kinds {
-			row.MediaKinds = append(row.MediaKinds, &sharkfinv1.AttachmentKindStorage{MediaKind: kind,
-				AttachmentCount: int64(len(set)), LiveBytes: proto.Int64(distinctBytes(set, nil)),
-				OldestAttachedAt: timestamppb.New(slices.MinFunc(set, byAge).AttachedAt),
-				NewestAttachedAt: timestamppb.New(slices.MaxFunc(set, byAge).AttachedAt)})
-		}
-		slices.SortFunc(row.MediaKinds, func(a, b *sharkfinv1.AttachmentKindStorage) int {
-			return cmp.Or(cmp.Compare(b.GetLiveBytes(), a.GetLiveBytes()), cmp.Compare(a.MediaKind, b.MediaKind))
-		})
-		rows = append(rows, row)
+			NewestAttachedAt: timestamppb.New(slices.MaxFunc(all, byAge).AttachedAt), MediaKinds: storageByKind(all),
+			CanPrune: c.mayClean(ch.UUID), EffectiveRetention: s.effective(ch.UUID)})
 	}
 	slices.SortFunc(rows, func(a, b *sharkfinv1.ChannelAttachmentStorage) int {
 		return cmp.Or(cmp.Compare(b.GetLiveBytes(), a.GetLiveBytes()), cmp.Compare(a.ChannelUuid, b.ChannelUuid))
@@ -363,7 +375,9 @@ func (s *pruneServer) list(c *pruneCaller, q *sharkfinv1.ListAttachmentStorageRe
 		}
 		rows = rows[i+1:]
 	}
-	out := &sharkfinv1.ListAttachmentStorageResponse{Channels: rows}
+	out := &sharkfinv1.ListAttachmentStorageResponse{Channels: rows, TotalAttachmentCount: int64(len(total)),
+		TotalLiveBytes: proto.Int64(distinctBytes(total, nil)), TotalMediaKinds: storageByKind(total),
+		CanPruneFort: c.CleanFort, FortEffectiveRetention: s.effective("")}
 	if n := int(q.PageSize); n > 0 && len(rows) > n {
 		out.Channels, out.NextPageToken = rows[:n], "after:"+rows[n-1].ChannelUuid
 	}
