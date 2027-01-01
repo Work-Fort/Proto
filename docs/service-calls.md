@@ -1318,6 +1318,22 @@ connections to Nexus are there too. The rules are in
 - **Not here.** The projects of worker resources stay in `/v1/worker-resources`, and there
   are no forge credentials.
 
+For the worker timeout of the Fort, `worker_timeout_seconds`:
+
+- **`0` is unlimited.** The default is `7200` (2 hours), and there is no upper limit: every
+  `uint32` is valid. The field is `optional`, so a `GET` has an explicit `0`. If it is
+  missing, Flow is older and doesn't know the setting; a client never shows that as unlimited.
+- **Presence.** Left out of a `PATCH`, the stored value is unchanged. `0` sets unlimited, and
+  any other value sets that time in seconds.
+- **Seeded once.** It has a durable mark of its own, so a database that was seeded before the
+  setting existed gets it too, as the next revision. Without the flag that is `7200`; an
+  explicit `0` stays `0`. After that the flag does nothing.
+- **New workers only.** Running workers keep the timeout they started with.
+- **An instance goes first.** Its `runtime.max_duration_sec`, if set, is used instead, also if
+  it is `0` (unlimited).
+- **On Nexus.** Flow adds its buffer for wrapping up to a timeout that isn't `0`, and sends at
+  most `2147483647`, because `max_duration_sec` there is an `int32`. The setting stays as stored.
+
 For workers and jobs on Nexus:
 
 - **Imported once.** A Flow that was seeded before these settings existed stores their flags

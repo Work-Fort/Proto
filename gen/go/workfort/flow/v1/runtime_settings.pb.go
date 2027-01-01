@@ -120,8 +120,15 @@ type RuntimeSettings struct {
 	ScopedNexusJobsUrls []*NexusJobDestination `protobuf:"bytes,9,rep,name=scoped_nexus_jobs_urls,json=scopedNexusJobsUrls,proto3" json:"scoped_nexus_jobs_urls,omitempty"`
 	// Flow's webhook subscriptions, usually one for each Nexus.
 	NexusWebhookSubscriptions []*NexusWebhookSubscription `protobuf:"bytes,10,rep,name=nexus_webhook_subscriptions,json=nexusWebhookSubscriptions,proto3" json:"nexus_webhook_subscriptions,omitempty"`
-	unknownFields             protoimpl.UnknownFields
-	sizeCache                 protoimpl.SizeCache
+	// How long a run of a worker may take, in seconds, unless its instance sets its own
+	// runtime.max_duration_sec; see "Worker timeout" above. 0: unlimited. Any uint32 is
+	// valid, and the default is 7200 (2 hours).
+	// A Flow that knows this setting always sets it, so an unlimited timeout is an
+	// explicit 0 in ProtoJSON. If it is missing, Flow is older and doesn't know the
+	// setting: show it as not available, never as unlimited or as the default.
+	WorkerTimeoutSeconds *uint32 `protobuf:"varint,11,opt,name=worker_timeout_seconds,json=workerTimeoutSeconds,proto3,oneof" json:"worker_timeout_seconds,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *RuntimeSettings) Reset() {
@@ -222,6 +229,13 @@ func (x *RuntimeSettings) GetNexusWebhookSubscriptions() []*NexusWebhookSubscrip
 		return x.NexusWebhookSubscriptions
 	}
 	return nil
+}
+
+func (x *RuntimeSettings) GetWorkerTimeoutSeconds() uint32 {
+	if x != nil && x.WorkerTimeoutSeconds != nil {
+		return *x.WorkerTimeoutSeconds
+	}
+	return 0
 }
 
 // NexusJobDestination is a Nexus that takes the jobs of its scopes only.
@@ -336,9 +350,9 @@ type GetRuntimeSettingsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The saved settings, also while they aren't applied.
 	Settings *RuntimeSettings `protobuf:"bytes,1,opt,name=settings,proto3" json:"settings,omitempty"`
-	// Revision of settings. The seed is 1, and every change adds 1, as does the
-	// later import of the settings for Nexus. It never goes back, also not over a
-	// restart.
+	// Revision of settings. The seed is 1, and every change adds 1, as does each
+	// later import: of the settings for Nexus, and of worker_timeout_seconds. It never
+	// goes back, also not over a restart.
 	SavedRevision uint64 `protobuf:"varint,2,opt,name=saved_revision,json=savedRevision,proto3" json:"saved_revision,omitempty"`
 	// The last revision that this run of Flow applied in full; never above
 	// saved_revision, and never going back during the run. 0, and left out, if it
@@ -356,7 +370,7 @@ type GetRuntimeSettingsResponse struct {
 	Initialized bool `protobuf:"varint,5,opt,name=initialized,proto3" json:"initialized,omitempty"`
 	// When saved_revision was stored.
 	UpdatedAt *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	// Principal that stored saved_revision. Empty for the seed and the import.
+	// Principal that stored saved_revision. Empty for the seed and the imports.
 	UpdatedBy     string `protobuf:"bytes,7,opt,name=updated_by,json=updatedBy,proto3" json:"updated_by,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -443,7 +457,7 @@ func (x *GetRuntimeSettingsResponse) GetUpdatedBy() string {
 
 // PatchRuntimeSettingsRequest is the body of PATCH /v1/settings/runtime. A
 // setting that is left out, or null, is unchanged. One that is present is set,
-// also to false, AUTO_SWITCH_MODE_OFF or "".
+// also to false, 0, AUTO_SWITCH_MODE_OFF or "".
 //
 // A list is in a message of its own, so that leaving it out differs from clearing
 // it: without the message the list is unchanged; with it, the list becomes exactly
@@ -475,8 +489,13 @@ type PatchRuntimeSettingsRequest struct {
 	ScopedNexusJobsUrls *NexusJobDestinationsPatch `protobuf:"bytes,10,opt,name=scoped_nexus_jobs_urls,json=scopedNexusJobsUrls,proto3" json:"scoped_nexus_jobs_urls,omitempty"`
 	// See RuntimeSettings.nexus_webhook_subscriptions.
 	NexusWebhookSubscriptions *NexusWebhookSubscriptionsPatch `protobuf:"bytes,11,opt,name=nexus_webhook_subscriptions,json=nexusWebhookSubscriptions,proto3" json:"nexus_webhook_subscriptions,omitempty"`
-	unknownFields             protoimpl.UnknownFields
-	sizeCache                 protoimpl.SizeCache
+	// See RuntimeSettings.worker_timeout_seconds. 0 sets unlimited, any other value
+	// that time in seconds. Left out, the stored value is unchanged. An older Flow
+	// refuses this field as unknown (422), so a client leaves it out if
+	// RuntimeSettings doesn't have it.
+	WorkerTimeoutSeconds *uint32 `protobuf:"varint,12,opt,name=worker_timeout_seconds,json=workerTimeoutSeconds,proto3,oneof" json:"worker_timeout_seconds,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *PatchRuntimeSettingsRequest) Reset() {
@@ -584,6 +603,13 @@ func (x *PatchRuntimeSettingsRequest) GetNexusWebhookSubscriptions() *NexusWebho
 		return x.NexusWebhookSubscriptions
 	}
 	return nil
+}
+
+func (x *PatchRuntimeSettingsRequest) GetWorkerTimeoutSeconds() uint32 {
+	if x != nil && x.WorkerTimeoutSeconds != nil {
+		return *x.WorkerTimeoutSeconds
+	}
+	return 0
 }
 
 // NexusWorkerSharesPatch replaces RuntimeSettings.nexus_worker_shares.
@@ -775,7 +801,7 @@ var File_workfort_flow_v1_runtime_settings_proto protoreflect.FileDescriptor
 
 const file_workfort_flow_v1_runtime_settings_proto_rawDesc = "" +
 	"\n" +
-	"'workfort/flow/v1/runtime_settings.proto\x12\x10workfort.flow.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd4\x04\n" +
+	"'workfort/flow/v1/runtime_settings.proto\x12\x10workfort.flow.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xaa\x05\n" +
 	"\x0fRuntimeSettings\x12A\n" +
 	"\vauto_switch\x18\x01 \x01(\x0e2 .workfort.flow.v1.AutoSwitchModeR\n" +
 	"autoSwitch\x12'\n" +
@@ -789,7 +815,9 @@ const file_workfort_flow_v1_runtime_settings_proto_rawDesc = "" +
 	"\x16default_nexus_jobs_url\x18\b \x01(\tR\x13defaultNexusJobsUrl\x12Z\n" +
 	"\x16scoped_nexus_jobs_urls\x18\t \x03(\v2%.workfort.flow.v1.NexusJobDestinationR\x13scopedNexusJobsUrls\x12j\n" +
 	"\x1bnexus_webhook_subscriptions\x18\n" +
-	" \x03(\v2*.workfort.flow.v1.NexusWebhookSubscriptionR\x19nexusWebhookSubscriptions\"?\n" +
+	" \x03(\v2*.workfort.flow.v1.NexusWebhookSubscriptionR\x19nexusWebhookSubscriptions\x129\n" +
+	"\x16worker_timeout_seconds\x18\v \x01(\rH\x00R\x14workerTimeoutSeconds\x88\x01\x01B\x19\n" +
+	"\x17_worker_timeout_seconds\"?\n" +
 	"\x13NexusJobDestination\x12\x10\n" +
 	"\x03url\x18\x01 \x01(\tR\x03url\x12\x16\n" +
 	"\x06scopes\x18\x02 \x03(\tR\x06scopes\"C\n" +
@@ -805,7 +833,7 @@ const file_workfort_flow_v1_runtime_settings_proto_rawDesc = "" +
 	"\n" +
 	"updated_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12\x1d\n" +
 	"\n" +
-	"updated_by\x18\a \x01(\tR\tupdatedBy\"\x8e\a\n" +
+	"updated_by\x18\a \x01(\tR\tupdatedBy\"\xe4\a\n" +
 	"\x1bPatchRuntimeSettingsRequest\x12+\n" +
 	"\x11expected_revision\x18\x01 \x01(\x04R\x10expectedRevision\x12F\n" +
 	"\vauto_switch\x18\x02 \x01(\x0e2 .workfort.flow.v1.AutoSwitchModeH\x00R\n" +
@@ -820,13 +848,15 @@ const file_workfort_flow_v1_runtime_settings_proto_rawDesc = "" +
 	"\x16default_nexus_jobs_url\x18\t \x01(\tH\x05R\x13defaultNexusJobsUrl\x88\x01\x01\x12`\n" +
 	"\x16scoped_nexus_jobs_urls\x18\n" +
 	" \x01(\v2+.workfort.flow.v1.NexusJobDestinationsPatchR\x13scopedNexusJobsUrls\x12p\n" +
-	"\x1bnexus_webhook_subscriptions\x18\v \x01(\v20.workfort.flow.v1.NexusWebhookSubscriptionsPatchR\x19nexusWebhookSubscriptionsB\x0e\n" +
+	"\x1bnexus_webhook_subscriptions\x18\v \x01(\v20.workfort.flow.v1.NexusWebhookSubscriptionsPatchR\x19nexusWebhookSubscriptions\x129\n" +
+	"\x16worker_timeout_seconds\x18\f \x01(\rH\x06R\x14workerTimeoutSeconds\x88\x01\x01B\x0e\n" +
 	"\f_auto_switchB\x12\n" +
 	"\x10_wake_controllerB\x1e\n" +
 	"\x1c_advertise_notification_pathB\x11\n" +
 	"\x0f_nexus_vm_imageB\x10\n" +
 	"\x0e_nexus_networkB\x19\n" +
-	"\x17_default_nexus_jobs_url\"0\n" +
+	"\x17_default_nexus_jobs_urlB\x19\n" +
+	"\x17_worker_timeout_seconds\"0\n" +
 	"\x16NexusWorkerSharesPatch\x12\x16\n" +
 	"\x06shares\x18\x01 \x03(\tR\x06shares\"+\n" +
 	"\x15NexusWorkerNodesPatch\x12\x12\n" +
@@ -893,6 +923,7 @@ func file_workfort_flow_v1_runtime_settings_proto_init() {
 	if File_workfort_flow_v1_runtime_settings_proto != nil {
 		return
 	}
+	file_workfort_flow_v1_runtime_settings_proto_msgTypes[0].OneofWrappers = []any{}
 	file_workfort_flow_v1_runtime_settings_proto_msgTypes[4].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

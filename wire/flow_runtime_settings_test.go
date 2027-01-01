@@ -53,6 +53,8 @@ type flowSettingsStep struct {
 	Running     map[string]int     `json:"running"`
 	Started     []string           `json:"started"`
 
+	WithoutWorkerTimeout bool `json:"without_worker_timeout"`
+
 	WithoutNexus  bool      `json:"without_nexus"`
 	Instance      string    `json:"instance"`
 	Project       string    `json:"project"`
@@ -113,6 +115,12 @@ type flowSettingsVectors struct {
 		Body   map[string]json.RawMessage `json:"body"`
 		Status int                        `json:"status"`
 	} `json:"patches"`
+	WorkerTimeouts []struct {
+		ID      string          `json:"id"`
+		Value   json.RawMessage `json:"value"`
+		Seconds *uint32         `json:"seconds"`
+		Stored  *uint32         `json:"stored"`
+	} `json:"worker_timeouts"`
 	Sequences []struct {
 		ID    string             `json:"id"`
 		Steps []flowSettingsStep `json:"steps"`
@@ -302,13 +310,15 @@ type flowSettingsServer struct {
 	waiting     []*flowSettingsWake
 	held        map[string]bool
 	nexusSeeded bool
-	instances   map[string]flowSettingsStep // by instance
-	owners      map[string][]string         // by share, only those with a record
-	references  map[string]flowSettingsStep // by id
-	trusted     []*flowv1.TrustedNexusOrigin
-	trustedRev  uint64
-	trustedAt   time.Time
-	trustedBy   string
+	// worker_timeout_seconds is seeded.
+	timeoutSeeded bool
+	instances     map[string]flowSettingsStep // by instance
+	owners        map[string][]string         // by share, only those with a record
+	references    map[string]flowSettingsStep // by id
+	trusted       []*flowv1.TrustedNexusOrigin
+	trustedRev    uint64
+	trustedAt     time.Time
+	trustedBy     string
 	// Of this run of Flow.
 	applied    uint64
 	connected  map[string]bool
@@ -338,6 +348,12 @@ func (s *flowSettingsServer) start(t *testing.T, step flowSettingsStep) bool {
 	if withoutNexus {
 		copyNexusSettings(seed, &flowv1.RuntimeSettings{})
 	}
+	knowsTimeout := !withoutNexus && !step.WithoutWorkerTimeout
+	if !knowsTimeout {
+		seed.WorkerTimeoutSeconds = nil
+	} else if seed.WorkerTimeoutSeconds == nil {
+		seed.WorkerTimeoutSeconds = proto.Uint32(7200)
+	}
 	uses := map[flowv1.NexusPurpose][]flowv1.NexusCredential{
 		flowv1.NexusPurpose_NEXUS_PURPOSE_WORKERS: {flowv1.NexusCredential_NEXUS_CREDENTIAL_WORKER_KEY},
 		flowv1.NexusPurpose_NEXUS_PURPOSE_JOBS:    {flowv1.NexusCredential_NEXUS_CREDENTIAL_JOBS_KEY},
@@ -366,7 +382,7 @@ func (s *flowSettingsServer) start(t *testing.T, step flowSettingsStep) bool {
 		s.held = map[string]bool{}
 		s.instances, s.owners, s.references = map[string]flowSettingsStep{}, map[string][]string{}, map[string]flowSettingsStep{}
 		s.updatedAt = time.Date(2026, 12, 30, 8, 0, 0, 0, time.UTC)
-		s.nexusSeeded = !withoutNexus
+		s.nexusSeeded, s.timeoutSeeded = !withoutNexus, knowsTimeout
 	} else if !s.nexusSeeded && !withoutNexus {
 		next := proto.Clone(s.settings).(*flowv1.RuntimeSettings)
 		copyNexusSettings(next, seed)
@@ -375,6 +391,13 @@ func (s *flowSettingsServer) start(t *testing.T, step flowSettingsStep) bool {
 		}
 		s.revision++
 		s.settings, s.history[s.revision], s.nexusSeeded = next, next, true
+		s.updatedAt, s.updatedBy = time.Date(2026, 12, 30, 8, 0, 0, 0, time.UTC), ""
+	}
+	if knowsTimeout && !s.timeoutSeeded {
+		next := proto.Clone(s.settings).(*flowv1.RuntimeSettings)
+		next.WorkerTimeoutSeconds = seed.WorkerTimeoutSeconds
+		s.revision++
+		s.settings, s.history[s.revision], s.timeoutSeeded = next, next, true
 		s.updatedAt, s.updatedBy = time.Date(2026, 12, 30, 8, 0, 0, 0, time.UTC), ""
 	}
 	s.uses, s.routing = uses, step.DaemonRoutingShares
@@ -797,6 +820,9 @@ func (s *flowSettingsServer) patch(body json.RawMessage, late bool, reloadError 
 	if req.NexusWebhookSubscriptions != nil {
 		next.NexusWebhookSubscriptions = req.NexusWebhookSubscriptions.Subscriptions
 	}
+	if req.WorkerTimeoutSeconds != nil {
+		next.WorkerTimeoutSeconds = req.WorkerTimeoutSeconds
+	}
 	if !checkFlowSettings(next) {
 		return 422, "", nil
 	}
@@ -822,7 +848,7 @@ func (s *flowSettingsServer) patch(body json.RawMessage, late bool, reloadError 
 	if next.AdvertiseNotificationPath != s.settings.AdvertiseNotificationPath {
 		changes = append(changes, flowSettingsChange{"advertise_notification_path", s.settings.AdvertiseNotificationPath, next.AdvertiseNotificationPath})
 	}
-	for _, name := range flowNexusSettings {
+	for _, name := range append(slices.Clone(flowNexusSettings), "worker_timeout_seconds") {
 		if !reflect.DeepEqual(was[name], will[name]) {
 			changes = append(changes, flowSettingsChange{name, was[name], will[name]})
 		}
@@ -1105,6 +1131,60 @@ func TestFlowRuntimeSettingsPatches(t *testing.T) {
 	}
 }
 
+// An explicit 0 (unlimited) is never the same as an absent field.
+func TestFlowRuntimeSettingsWorkerTimeouts(t *testing.T) {
+	for _, v := range loadFlowSettingsVectors(t).WorkerTimeouts {
+		t.Run(v.ID, func(t *testing.T) {
+			fields := map[string]json.RawMessage{}
+			if v.Value != nil {
+				fields["worker_timeout_seconds"] = v.Value
+			}
+			body, err := json.Marshal(fields)
+			if err != nil {
+				t.Fatal(err)
+			}
+			want := `{}`
+			if v.Seconds != nil {
+				want = `{"worker_timeout_seconds":` + strconv.FormatUint(uint64(*v.Seconds), 10) + `}`
+			}
+			for _, m := range []proto.Message{&flowv1.RuntimeSettings{}, &flowv1.PatchRuntimeSettingsRequest{}} {
+				if err := wire.Unmarshal(body, m); (err == nil) != (v.Stored != nil) {
+					t.Fatalf("%T: reading %s: %v", m, body, err)
+				} else if err != nil {
+					continue
+				}
+				checkBinary(t, m)
+				field := m.ProtoReflect().Descriptor().Fields().ByName("worker_timeout_seconds")
+				if has := m.ProtoReflect().Has(field); has != (v.Seconds != nil) {
+					t.Errorf("%T: present is %v", m, has)
+				}
+				if got, err := wire.Marshal(m); err != nil || string(got) != want {
+					t.Errorf("%T: wrote %s (%v), want %s", m, got, err, want)
+				}
+			}
+
+			s := &flowSettingsServer{}
+			s.start(t, flowSettingsStep{Flags: json.RawMessage(`{"worker_timeout_seconds":3600}`)})
+			fields["expected_revision"] = json.RawMessage(`"1"`)
+			if body, err = json.Marshal(fields); err != nil {
+				t.Fatal(err)
+			}
+			status, stored := 200, uint32(3600)
+			if v.Stored == nil {
+				status = 422
+			} else {
+				stored = *v.Stored
+			}
+			if got, _, _ := s.patch(body, false, ""); got != status {
+				t.Errorf("status is %d, want %d", got, status)
+			}
+			if got := s.settings.WorkerTimeoutSeconds; got == nil || *got != stored {
+				t.Errorf("stored %v, want %d", got, stored)
+			}
+		})
+	}
+}
+
 // No message of the settings has a place for a secret or a path on the host.
 func TestFlowRuntimeSettingsHaveNoSecrets(t *testing.T) {
 	suspect := regexp.MustCompile(`secret|token|password|credential|key|cert|file|path`)
@@ -1140,10 +1220,12 @@ func TestFlowRuntimeSettingsHaveNoSecrets(t *testing.T) {
 	}
 }
 
-// A PATCH writes an explicit false or OFF and leaves out what is unset.
+// A PATCH writes an explicit false, 0 or OFF and leaves out what is unset.
 func TestFlowRuntimeSettingsPatchPresence(t *testing.T) {
 	for want, req := range map[string]*flowv1.PatchRuntimeSettingsRequest{
-		`{"expected_revision":"4"}`: {ExpectedRevision: 4},
+		`{"expected_revision":"4"}`:                               {ExpectedRevision: 4},
+		`{"expected_revision":"4","worker_timeout_seconds":0}`:    {ExpectedRevision: 4, WorkerTimeoutSeconds: proto.Uint32(0)},
+		`{"expected_revision":"4","worker_timeout_seconds":7200}`: {ExpectedRevision: 4, WorkerTimeoutSeconds: proto.Uint32(7200)},
 		`{"expected_revision":"4","auto_switch":"AUTO_SWITCH_MODE_OFF","wake_controller":false,"advertise_notification_path":false}`: {
 			ExpectedRevision: 4, AutoSwitch: flowv1.AutoSwitchMode_AUTO_SWITCH_MODE_OFF.Enum(),
 			WakeController: proto.Bool(false), AdvertiseNotificationPath: proto.Bool(false),

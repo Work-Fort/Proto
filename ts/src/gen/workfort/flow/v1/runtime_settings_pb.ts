@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/flow/v1/runtime_settings.proto.
  */
 export const file_workfort_flow_v1_runtime_settings: GenFile = /*@__PURE__*/
-  fileDesc("Cid3b3JrZm9ydC9mbG93L3YxL3J1bnRpbWVfc2V0dGluZ3MucHJvdG8SEHdvcmtmb3J0LmZsb3cudjEingMKD1J1bnRpbWVTZXR0aW5ncxI1CgthdXRvX3N3aXRjaBgBIAEoDjIgLndvcmtmb3J0LmZsb3cudjEuQXV0b1N3aXRjaE1vZGUSFwoPd2FrZV9jb250cm9sbGVyGAIgASgIEiMKG2FkdmVydGlzZV9ub3RpZmljYXRpb25fcGF0aBgDIAEoCBIWCg5uZXh1c192bV9pbWFnZRgEIAEoCRIVCg1uZXh1c19uZXR3b3JrGAUgASgJEhsKE25leHVzX3dvcmtlcl9zaGFyZXMYBiADKAkSEgoKbmV4dXNfdXJscxgHIAMoCRIeChZkZWZhdWx0X25leHVzX2pvYnNfdXJsGAggASgJEkUKFnNjb3BlZF9uZXh1c19qb2JzX3VybHMYCSADKAsyJS53b3JrZm9ydC5mbG93LnYxLk5leHVzSm9iRGVzdGluYXRpb24STwobbmV4dXNfd2ViaG9va19zdWJzY3JpcHRpb25zGAogAygLMioud29ya2ZvcnQuZmxvdy52MS5OZXh1c1dlYmhvb2tTdWJzY3JpcHRpb24iMgoTTmV4dXNKb2JEZXN0aW5hdGlvbhILCgN1cmwYASABKAkSDgoGc2NvcGVzGAIgAygJIjMKGE5leHVzV2ViaG9va1N1YnNjcmlwdGlvbhIXCg9zdWJzY3JpcHRpb25faWQYASABKAki8QEKGkdldFJ1bnRpbWVTZXR0aW5nc1Jlc3BvbnNlEjMKCHNldHRpbmdzGAEgASgLMiEud29ya2ZvcnQuZmxvdy52MS5SdW50aW1lU2V0dGluZ3MSFgoOc2F2ZWRfcmV2aXNpb24YAiABKAQSGAoQYXBwbGllZF9yZXZpc2lvbhgDIAEoBBITCgthcHBseV9lcnJvchgEIAEoCRITCgtpbml0aWFsaXplZBgFIAEoCBIuCgp1cGRhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBISCgp1cGRhdGVkX2J5GAcgASgJIsYFChtQYXRjaFJ1bnRpbWVTZXR0aW5nc1JlcXVlc3QSGQoRZXhwZWN0ZWRfcmV2aXNpb24YASABKAQSOgoLYXV0b19zd2l0Y2gYAiABKA4yIC53b3JrZm9ydC5mbG93LnYxLkF1dG9Td2l0Y2hNb2RlSACIAQESHAoPd2FrZV9jb250cm9sbGVyGAMgASgISAGIAQESKAobYWR2ZXJ0aXNlX25vdGlmaWNhdGlvbl9wYXRoGAQgASgISAKIAQESGwoObmV4dXNfdm1faW1hZ2UYBSABKAlIA4gBARIaCg1uZXh1c19uZXR3b3JrGAYgASgJSASIAQESRQoTbmV4dXNfd29ya2VyX3NoYXJlcxgHIAEoCzIoLndvcmtmb3J0LmZsb3cudjEuTmV4dXNXb3JrZXJTaGFyZXNQYXRjaBI7CgpuZXh1c191cmxzGAggASgLMicud29ya2ZvcnQuZmxvdy52MS5OZXh1c1dvcmtlck5vZGVzUGF0Y2gSIwoWZGVmYXVsdF9uZXh1c19qb2JzX3VybBgJIAEoCUgFiAEBEksKFnNjb3BlZF9uZXh1c19qb2JzX3VybHMYCiABKAsyKy53b3JrZm9ydC5mbG93LnYxLk5leHVzSm9iRGVzdGluYXRpb25zUGF0Y2gSVQobbmV4dXNfd2ViaG9va19zdWJzY3JpcHRpb25zGAsgASgLMjAud29ya2ZvcnQuZmxvdy52MS5OZXh1c1dlYmhvb2tTdWJzY3JpcHRpb25zUGF0Y2hCDgoMX2F1dG9fc3dpdGNoQhIKEF93YWtlX2NvbnRyb2xsZXJCHgocX2FkdmVydGlzZV9ub3RpZmljYXRpb25fcGF0aEIRCg9fbmV4dXNfdm1faW1hZ2VCEAoOX25leHVzX25ldHdvcmtCGQoXX2RlZmF1bHRfbmV4dXNfam9ic191cmwiKAoWTmV4dXNXb3JrZXJTaGFyZXNQYXRjaBIOCgZzaGFyZXMYASADKAkiJQoVTmV4dXNXb3JrZXJOb2Rlc1BhdGNoEgwKBHVybHMYASADKAkiWAoZTmV4dXNKb2JEZXN0aW5hdGlvbnNQYXRjaBI7CgxkZXN0aW5hdGlvbnMYASADKAsyJS53b3JrZm9ydC5mbG93LnYxLk5leHVzSm9iRGVzdGluYXRpb24iYwoeTmV4dXNXZWJob29rU3Vic2NyaXB0aW9uc1BhdGNoEkEKDXN1YnNjcmlwdGlvbnMYASADKAsyKi53b3JrZm9ydC5mbG93LnYxLk5leHVzV2ViaG9va1N1YnNjcmlwdGlvbiqDAQoOQXV0b1N3aXRjaE1vZGUSIAocQVVUT19TV0lUQ0hfTU9ERV9VTlNQRUNJRklFRBAAEhgKFEFVVE9fU1dJVENIX01PREVfT0ZGEAESHAoYQVVUT19TV0lUQ0hfTU9ERV9EUllfUlVOEAISFwoTQVVUT19TV0lUQ0hfTU9ERV9PThADQjtaOWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9mbG93L3YxO2Zsb3d2MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("Cid3b3JrZm9ydC9mbG93L3YxL3J1bnRpbWVfc2V0dGluZ3MucHJvdG8SEHdvcmtmb3J0LmZsb3cudjEi3gMKD1J1bnRpbWVTZXR0aW5ncxI1CgthdXRvX3N3aXRjaBgBIAEoDjIgLndvcmtmb3J0LmZsb3cudjEuQXV0b1N3aXRjaE1vZGUSFwoPd2FrZV9jb250cm9sbGVyGAIgASgIEiMKG2FkdmVydGlzZV9ub3RpZmljYXRpb25fcGF0aBgDIAEoCBIWCg5uZXh1c192bV9pbWFnZRgEIAEoCRIVCg1uZXh1c19uZXR3b3JrGAUgASgJEhsKE25leHVzX3dvcmtlcl9zaGFyZXMYBiADKAkSEgoKbmV4dXNfdXJscxgHIAMoCRIeChZkZWZhdWx0X25leHVzX2pvYnNfdXJsGAggASgJEkUKFnNjb3BlZF9uZXh1c19qb2JzX3VybHMYCSADKAsyJS53b3JrZm9ydC5mbG93LnYxLk5leHVzSm9iRGVzdGluYXRpb24STwobbmV4dXNfd2ViaG9va19zdWJzY3JpcHRpb25zGAogAygLMioud29ya2ZvcnQuZmxvdy52MS5OZXh1c1dlYmhvb2tTdWJzY3JpcHRpb24SIwoWd29ya2VyX3RpbWVvdXRfc2Vjb25kcxgLIAEoDUgAiAEBQhkKF193b3JrZXJfdGltZW91dF9zZWNvbmRzIjIKE05leHVzSm9iRGVzdGluYXRpb24SCwoDdXJsGAEgASgJEg4KBnNjb3BlcxgCIAMoCSIzChhOZXh1c1dlYmhvb2tTdWJzY3JpcHRpb24SFwoPc3Vic2NyaXB0aW9uX2lkGAEgASgJIvEBChpHZXRSdW50aW1lU2V0dGluZ3NSZXNwb25zZRIzCghzZXR0aW5ncxgBIAEoCzIhLndvcmtmb3J0LmZsb3cudjEuUnVudGltZVNldHRpbmdzEhYKDnNhdmVkX3JldmlzaW9uGAIgASgEEhgKEGFwcGxpZWRfcmV2aXNpb24YAyABKAQSEwoLYXBwbHlfZXJyb3IYBCABKAkSEwoLaW5pdGlhbGl6ZWQYBSABKAgSLgoKdXBkYXRlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEgoKdXBkYXRlZF9ieRgHIAEoCSKGBgobUGF0Y2hSdW50aW1lU2V0dGluZ3NSZXF1ZXN0EhkKEWV4cGVjdGVkX3JldmlzaW9uGAEgASgEEjoKC2F1dG9fc3dpdGNoGAIgASgOMiAud29ya2ZvcnQuZmxvdy52MS5BdXRvU3dpdGNoTW9kZUgAiAEBEhwKD3dha2VfY29udHJvbGxlchgDIAEoCEgBiAEBEigKG2FkdmVydGlzZV9ub3RpZmljYXRpb25fcGF0aBgEIAEoCEgCiAEBEhsKDm5leHVzX3ZtX2ltYWdlGAUgASgJSAOIAQESGgoNbmV4dXNfbmV0d29yaxgGIAEoCUgEiAEBEkUKE25leHVzX3dvcmtlcl9zaGFyZXMYByABKAsyKC53b3JrZm9ydC5mbG93LnYxLk5leHVzV29ya2VyU2hhcmVzUGF0Y2gSOwoKbmV4dXNfdXJscxgIIAEoCzInLndvcmtmb3J0LmZsb3cudjEuTmV4dXNXb3JrZXJOb2Rlc1BhdGNoEiMKFmRlZmF1bHRfbmV4dXNfam9ic191cmwYCSABKAlIBYgBARJLChZzY29wZWRfbmV4dXNfam9ic191cmxzGAogASgLMisud29ya2ZvcnQuZmxvdy52MS5OZXh1c0pvYkRlc3RpbmF0aW9uc1BhdGNoElUKG25leHVzX3dlYmhvb2tfc3Vic2NyaXB0aW9ucxgLIAEoCzIwLndvcmtmb3J0LmZsb3cudjEuTmV4dXNXZWJob29rU3Vic2NyaXB0aW9uc1BhdGNoEiMKFndvcmtlcl90aW1lb3V0X3NlY29uZHMYDCABKA1IBogBAUIOCgxfYXV0b19zd2l0Y2hCEgoQX3dha2VfY29udHJvbGxlckIeChxfYWR2ZXJ0aXNlX25vdGlmaWNhdGlvbl9wYXRoQhEKD19uZXh1c192bV9pbWFnZUIQCg5fbmV4dXNfbmV0d29ya0IZChdfZGVmYXVsdF9uZXh1c19qb2JzX3VybEIZChdfd29ya2VyX3RpbWVvdXRfc2Vjb25kcyIoChZOZXh1c1dvcmtlclNoYXJlc1BhdGNoEg4KBnNoYXJlcxgBIAMoCSIlChVOZXh1c1dvcmtlck5vZGVzUGF0Y2gSDAoEdXJscxgBIAMoCSJYChlOZXh1c0pvYkRlc3RpbmF0aW9uc1BhdGNoEjsKDGRlc3RpbmF0aW9ucxgBIAMoCzIlLndvcmtmb3J0LmZsb3cudjEuTmV4dXNKb2JEZXN0aW5hdGlvbiJjCh5OZXh1c1dlYmhvb2tTdWJzY3JpcHRpb25zUGF0Y2gSQQoNc3Vic2NyaXB0aW9ucxgBIAMoCzIqLndvcmtmb3J0LmZsb3cudjEuTmV4dXNXZWJob29rU3Vic2NyaXB0aW9uKoMBCg5BdXRvU3dpdGNoTW9kZRIgChxBVVRPX1NXSVRDSF9NT0RFX1VOU1BFQ0lGSUVEEAASGAoUQVVUT19TV0lUQ0hfTU9ERV9PRkYQARIcChhBVVRPX1NXSVRDSF9NT0RFX0RSWV9SVU4QAhIXChNBVVRPX1NXSVRDSF9NT0RFX09OEANCO1o5Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2Zsb3cvdjE7Zmxvd3YxYgZwcm90bzM", [file_google_protobuf_timestamp]);
 
 /**
  * RuntimeSettings are all runtime settings. ProtoJSON leaves out false, so a
@@ -103,6 +103,18 @@ export type RuntimeSettings = Message<"workfort.flow.v1.RuntimeSettings"> & {
    * @generated from field: repeated workfort.flow.v1.NexusWebhookSubscription nexus_webhook_subscriptions = 10;
    */
   nexusWebhookSubscriptions: NexusWebhookSubscription[];
+
+  /**
+   * How long a run of a worker may take, in seconds, unless its instance sets its own
+   * runtime.max_duration_sec; see "Worker timeout" above. 0: unlimited. Any uint32 is
+   * valid, and the default is 7200 (2 hours).
+   * A Flow that knows this setting always sets it, so an unlimited timeout is an
+   * explicit 0 in ProtoJSON. If it is missing, Flow is older and doesn't know the
+   * setting: show it as not available, never as unlimited or as the default.
+   *
+   * @generated from field: optional uint32 worker_timeout_seconds = 11;
+   */
+  workerTimeoutSeconds?: number | undefined;
 };
 
 /**
@@ -181,9 +193,9 @@ export type GetRuntimeSettingsResponse = Message<"workfort.flow.v1.GetRuntimeSet
   settings?: RuntimeSettings | undefined;
 
   /**
-   * Revision of settings. The seed is 1, and every change adds 1, as does the
-   * later import of the settings for Nexus. It never goes back, also not over a
-   * restart.
+   * Revision of settings. The seed is 1, and every change adds 1, as does each
+   * later import: of the settings for Nexus, and of worker_timeout_seconds. It never
+   * goes back, also not over a restart.
    *
    * @generated from field: uint64 saved_revision = 2;
    */
@@ -226,7 +238,7 @@ export type GetRuntimeSettingsResponse = Message<"workfort.flow.v1.GetRuntimeSet
   updatedAt?: Timestamp | undefined;
 
   /**
-   * Principal that stored saved_revision. Empty for the seed and the import.
+   * Principal that stored saved_revision. Empty for the seed and the imports.
    *
    * @generated from field: string updated_by = 7;
    */
@@ -243,7 +255,7 @@ export const GetRuntimeSettingsResponseSchema: GenMessage<GetRuntimeSettingsResp
 /**
  * PatchRuntimeSettingsRequest is the body of PATCH /v1/settings/runtime. A
  * setting that is left out, or null, is unchanged. One that is present is set,
- * also to false, AUTO_SWITCH_MODE_OFF or "".
+ * also to false, 0, AUTO_SWITCH_MODE_OFF or "".
  *
  * A list is in a message of its own, so that leaving it out differs from clearing
  * it: without the message the list is unchanged; with it, the list becomes exactly
@@ -331,6 +343,16 @@ export type PatchRuntimeSettingsRequest = Message<"workfort.flow.v1.PatchRuntime
    * @generated from field: workfort.flow.v1.NexusWebhookSubscriptionsPatch nexus_webhook_subscriptions = 11;
    */
   nexusWebhookSubscriptions?: NexusWebhookSubscriptionsPatch | undefined;
+
+  /**
+   * See RuntimeSettings.worker_timeout_seconds. 0 sets unlimited, any other value
+   * that time in seconds. Left out, the stored value is unchanged. An older Flow
+   * refuses this field as unknown (422), so a client leaves it out if
+   * RuntimeSettings doesn't have it.
+   *
+   * @generated from field: optional uint32 worker_timeout_seconds = 12;
+   */
+  workerTimeoutSeconds?: number | undefined;
 };
 
 /**

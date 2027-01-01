@@ -88,6 +88,19 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 // never takes servers from the flags or from --nexus-config-dir again, also not
 // after nexus_urls was cleared.
 //
+// worker_timeout_seconds came later still, and has a durable mark of its own too. A
+// Flow whose database was seeded without it, however long ago, stores it at the
+// first start that knows it, as the next revision, together with that mark, in one
+// transaction. That changes no other setting. If the import for Nexus is due at the
+// same start, each of the two is a revision of its own, Nexus first. On a new
+// database it is part of revision 1. It comes from Flow's flag for the worker
+// timeout:
+//   not given             7200 (2 hours)
+//   given as 0            0 (unlimited)
+//   given and positive    that time in seconds
+// Once the mark is there, the flag does nothing. Only the mark decides that: a stored
+// 0 is never seeded again.
+//
 // Changes
 // -------
 // PATCH works in this order:
@@ -260,6 +273,24 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 // The checks of origins, shares and references are made only for settings that the
 // PATCH changes, so they never stand in the way of another setting.
 //
+// Worker timeout
+// --------------
+// worker_timeout_seconds is how long a run of a worker may take, for the whole Fort.
+// 0 is unlimited: Flow sets no timeout. The default is 7200 (2 hours). There is no
+// upper limit: Flow accepts every uint32 and never lowers it.
+//
+// An instance whose config sets runtime.max_duration_sec uses that instead, also if
+// it is 0, which is unlimited there too. Only an instance that doesn't set it gets
+// the Fort's.
+//
+// A change is for workers that start from then on. A running worker keeps the timeout
+// that it started with.
+//
+// For a worker on Nexus, Flow adds its buffer for wrapping up to a timeout that isn't
+// 0 and sends the sum as max_duration_sec (workfort.nexus.v1), which is an int32. A
+// sum above 2147483647 is sent as 2147483647. The setting itself stays as it was
+// stored.
+//
 // Local workers
 // -------------
 // With --worker-runtime=local Flow needs none of the Nexus settings, and all of
@@ -319,6 +350,13 @@ message RuntimeSettings {
   repeated NexusJobDestination scoped_nexus_jobs_urls = 9;
   // Flow's webhook subscriptions, usually one for each Nexus.
   repeated NexusWebhookSubscription nexus_webhook_subscriptions = 10;
+  // How long a run of a worker may take, in seconds, unless its instance sets its own
+  // runtime.max_duration_sec; see "Worker timeout" above. 0: unlimited. Any uint32 is
+  // valid, and the default is 7200 (2 hours).
+  // A Flow that knows this setting always sets it, so an unlimited timeout is an
+  // explicit 0 in ProtoJSON. If it is missing, Flow is older and doesn't know the
+  // setting: show it as not available, never as unlimited or as the default.
+  optional uint32 worker_timeout_seconds = 11;
 }
 
 // NexusJobDestination is a Nexus that takes the jobs of its scopes only.
@@ -345,9 +383,9 @@ message NexusWebhookSubscription {
 message GetRuntimeSettingsResponse {
   // The saved settings, also while they aren't applied.
   RuntimeSettings settings = 1;
-  // Revision of settings. The seed is 1, and every change adds 1, as does the
-  // later import of the settings for Nexus. It never goes back, also not over a
-  // restart.
+  // Revision of settings. The seed is 1, and every change adds 1, as does each
+  // later import: of the settings for Nexus, and of worker_timeout_seconds. It never
+  // goes back, also not over a restart.
   uint64 saved_revision = 2;
   // The last revision that this run of Flow applied in full; never above
   // saved_revision, and never going back during the run. 0, and left out, if it
@@ -365,13 +403,13 @@ message GetRuntimeSettingsResponse {
   bool initialized = 5;
   // When saved_revision was stored.
   google.protobuf.Timestamp updated_at = 6;
-  // Principal that stored saved_revision. Empty for the seed and the import.
+  // Principal that stored saved_revision. Empty for the seed and the imports.
   string updated_by = 7;
 }
 
 // PatchRuntimeSettingsRequest is the body of PATCH /v1/settings/runtime. A
 // setting that is left out, or null, is unchanged. One that is present is set,
-// also to false, AUTO_SWITCH_MODE_OFF or "".
+// also to false, 0, AUTO_SWITCH_MODE_OFF or "".
 //
 // A list is in a message of its own, so that leaving it out differs from clearing
 // it: without the message the list is unchanged; with it, the list becomes exactly
@@ -402,6 +440,11 @@ message PatchRuntimeSettingsRequest {
   NexusJobDestinationsPatch scoped_nexus_jobs_urls = 10;
   // See RuntimeSettings.nexus_webhook_subscriptions.
   NexusWebhookSubscriptionsPatch nexus_webhook_subscriptions = 11;
+  // See RuntimeSettings.worker_timeout_seconds. 0 sets unlimited, any other value
+  // that time in seconds. Left out, the stored value is unchanged. An older Flow
+  // refuses this field as unknown (422), so a client leaves it out if
+  // RuntimeSettings doesn't have it.
+  optional uint32 worker_timeout_seconds = 12;
 }
 
 // NexusWorkerSharesPatch replaces RuntimeSettings.nexus_worker_shares.
