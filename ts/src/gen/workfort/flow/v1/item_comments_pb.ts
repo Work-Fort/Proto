@@ -93,8 +93,10 @@ export type WorkItemComment = Message<"workfort.flow.v1.WorkItemComment"> & {
   deleted: boolean;
 
   /**
-   * Where the chat notice went. Only in the answer to creating a comment that
-   * asked for one.
+   * Where the chat notice went. Flow keeps the channel and message_id of a
+   * notice it posted, and returns them when listing comments as well as when
+   * creating one. Unset when no notice was asked for, and when listing a comment
+   * that has no stored notice.
    *
    * @generated from field: workfort.flow.v1.CommentNotice sharkfin_notice = 13;
    */
@@ -109,18 +111,26 @@ export const WorkItemCommentSchema: GenMessage<WorkItemComment> = /*@__PURE__*/
   messageDesc(file_workfort_flow_v1_item_comments, 0);
 
 /**
- * CommentNotice is the chat notice of a new comment.
+ * CommentNotice is the chat notice of a comment. channel and message_id are
+ * stored with the comment and name the chat message that carries its
+ * reactions: Flow keeps no reactions of its own, so clients read and toggle them
+ * on that message in Sharkfin, as the current viewer
+ * (/api/v1/messages/{message_id}/reactions, see
+ * workfort/sharkfin/v1/message_api.proto).
  *
  * @generated from message workfort.flow.v1.CommentNotice
  */
 export type CommentNotice = Message<"workfort.flow.v1.CommentNotice"> & {
   /**
+   * Channel the notice is in.
+   *
    * @generated from field: string channel = 1;
    */
   channel: string;
 
   /**
-   * A JSON string in ProtoJSON.
+   * ID of the notice's message, unique across channels; not its number in the
+   * channel. 0 when there is no notice. A JSON string in ProtoJSON.
    *
    * @generated from field: int64 message_id = 2;
    */
