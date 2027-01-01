@@ -22,6 +22,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 //         ReportLiveDesignErrorRequest -> ReportLiveDesignErrorResponse, 202
 //   POST  /api/v1/live-designs/access-check
 //         CheckLiveDesignAccessRequest -> CheckLiveDesignAccessResponse
+//   POST  /api/v1/live-designs/owner-check
+//         CheckLiveDesignOwnerSessionRequest -> CheckLiveDesignOwnerSessionResponse
 //
 // /ws events (socket.proto): `live_design.changed` with LiveDesignChanged, and
 // `live_design.error` with LiveDesignError, only to the session's owner.
@@ -36,6 +38,10 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 //   - Only the owner publishes revisions.
 //   - The owner, an admin of the channel or an admin of the Fort ends a session, so
 //     that one whose owner is gone doesn't stay live.
+//
+// can_write tells the caller of GET /api/v1/live-designs/{id} whether they may write
+// to the channel of a live session. It is about that caller only, so no other answer
+// and no event sets it.
 //
 // The source
 // ----------
@@ -70,6 +76,30 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 // 200 with `allowed` false, without status and session_id: an unknown preview_ref,
 // an ended session, an unknown person or issuer, no access, and anything that isn't
 // certain. For the caller, only a 200 with `allowed` true is a yes.
+//
+// Every answer, also a refusal, has Cache-Control: private, no-store.
+//
+// Owner checks
+// ------------
+// With owner-check, a service that keeps a design of its own for a session asks
+// whether that session still stands. The caller is a service of the Fort over mTLS,
+// with the same explicit grant of sharkfin:live_designs:check_access; everyone else
+// gets 403. The request names no person: Sharkfin checks the owner it stored with the
+// session (owner_identity_id), of any type. access-check stays as it is, for people
+// who view a preview.
+//
+// An answer is a 200 with one of three outcomes:
+//   - "live": the session is live, channel_id and a given preview_ref match it, and
+//     its owner is active and may still read the channel.
+//   - "inactive": it is certain that the session is missing or ended, that channel_id
+//     or a given preview_ref doesn't match it, or that its owner is deactivated or may
+//     no longer read the channel.
+//   - "indeterminate": Sharkfin can't tell for certain whether the owner may read the
+//     channel now, for example because live claims are unavailable.
+//
+// Only "inactive" lets the caller end the design that depends on the session, and only
+// "live" grants anything. "indeterminate" does neither. Callers treat an empty or
+// unknown outcome, every other status code and a failed call like "indeterminate".
 //
 // Every answer, also a refusal, has Cache-Control: private, no-store.
 //
@@ -114,9 +144,15 @@ message LiveDesignSession {
     // "cad_live". Never the address of an upstream or an MCP credential.
     string preview_ref = 16;
   }
-  // Attachment with a last still image of an ended "web_preview", if its owner left
-  // one. An image only: it doesn't bring the preview back.
+  // Attachment with a last still image of an ended "web_preview" or "cad_live", if
+  // its owner left one. An image only: it doesn't bring the preview back.
   string ended_snapshot_attachment_id = 17;
+  // Whether the authenticated caller may write to the channel now. Only in the answer
+  // of GET /api/v1/live-designs/{id}, and true only when the session is "live", its
+  // channel isn't archived and the caller may write to it. ProtoJSON leaves false out,
+  // so absent is a no. Never set in `live_design.changed`, which many people receive,
+  // in ListLiveDesignsResponse, or in any other answer.
+  bool can_write = 18;
 }
 
 // StartLiveDesignRequest is the body of POST /api/v1/live-designs.
@@ -149,8 +185,8 @@ message PublishLiveDesignRevisionRequest {
 
 // EndLiveDesignRequest is the body of POST /api/v1/live-designs/{id}/end.
 message EndLiveDesignRequest {
-  // For "web_preview": an attachment with a last still image, to show once the
-  // preview is gone.
+  // For "web_preview" and "cad_live": an attachment with a last still image, to show
+  // once the preview is gone.
   optional string ended_snapshot_attachment_id = 1;
 }
 
@@ -197,6 +233,28 @@ message CheckLiveDesignAccessResponse {
   // Status of the session. Only when allowed.
   string status = 2;
   // LiveDesignSession.id. Only when allowed.
+  string session_id = 3;
+}
+
+// CheckLiveDesignOwnerSessionRequest is the body of POST
+// /api/v1/live-designs/owner-check. It names a session, never its owner.
+message CheckLiveDesignOwnerSessionRequest {
+  // LiveDesignSession.id, such as "ld_...". Required.
+  string session_id = 1;
+  // The UUID of the session's channel. Required.
+  string channel_id = 2;
+  // Optional. When it isn't empty, it must be the session's preview_ref.
+  string preview_ref = 3;
+}
+
+// CheckLiveDesignOwnerSessionResponse is its answer. It never gives a reason.
+message CheckLiveDesignOwnerSessionResponse {
+  // "live", "inactive" or "indeterminate"; see "Owner checks" above. Always set. Only
+  // "inactive" lets the caller end a design that depends on the session.
+  string outcome = 1;
+  // Status of the session, "live". Only when the outcome is "live".
+  string status = 2;
+  // LiveDesignSession.id. Only when the outcome is "live".
   string session_id = 3;
 }
 

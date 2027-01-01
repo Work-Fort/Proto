@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/sharkfin/v1/live_design.proto.
  */
 export const file_workfort_sharkfin_v1_live_design: GenFile = /*@__PURE__*/
-  fileDesc("CiZ3b3JrZm9ydC9zaGFya2Zpbi92MS9saXZlX2Rlc2lnbi5wcm90bxIUd29ya2ZvcnQuc2hhcmtmaW4udjEi7wIKEUxpdmVEZXNpZ25TZXNzaW9uEgoKAmlkGAEgASgJEhIKCmNoYW5uZWxfaWQYAiABKAkSDwoHY2hhbm5lbBgDIAEoCRIZChFvd25lcl9pZGVudGl0eV9pZBgEIAEoCRINCgVvd25lchgFIAEoCRISCgpvd25lcl90eXBlGAYgASgJEg0KBXRpdGxlGAcgASgJEgwKBGtpbmQYCCABKAkSDgoGc3RhdHVzGAkgASgJEhAKCHJldmlzaW9uGAogASgDEhIKCm1lc3NhZ2VfaWQYCyABKAMSEgoKc3RhcnRlZF9hdBgMIAEoCRISCgp1cGRhdGVkX2F0GA0gASgJEhAKCGVuZGVkX2F0GA4gASgJEhcKDWF0dGFjaG1lbnRfaWQYDyABKAlIABIVCgtwcmV2aWV3X3JlZhgQIAEoCUgAEiQKHGVuZGVkX3NuYXBzaG90X2F0dGFjaG1lbnRfaWQYESABKAlCCAoGc291cmNlIogBChZTdGFydExpdmVEZXNpZ25SZXF1ZXN0Eg8KB2NoYW5uZWwYASABKAkSDQoFdGl0bGUYAiABKAkSDAoEa2luZBgDIAEoCRIVCg1hdHRhY2htZW50X2lkGAQgASgJEhMKC3ByZXZpZXdfcmVmGAUgASgJEhQKDG1lc3NhZ2VfYm9keRgGIAEoCSK8AQogUHVibGlzaExpdmVEZXNpZ25SZXZpc2lvblJlcXVlc3QSFQoIcmV2aXNpb24YASABKANIAIgBARISCgV0aXRsZRgCIAEoCUgBiAEBEhoKDWF0dGFjaG1lbnRfaWQYAyABKAlIAogBARIYCgtwcmV2aWV3X3JlZhgEIAEoCUgDiAEBQgsKCV9yZXZpc2lvbkIICgZfdGl0bGVCEAoOX2F0dGFjaG1lbnRfaWRCDgoMX3ByZXZpZXdfcmVmImIKFEVuZExpdmVEZXNpZ25SZXF1ZXN0EikKHGVuZGVkX3NuYXBzaG90X2F0dGFjaG1lbnRfaWQYASABKAlIAIgBAUIfCh1fZW5kZWRfc25hcHNob3RfYXR0YWNobWVudF9pZCJUChdMaXN0TGl2ZURlc2lnbnNSZXNwb25zZRI5CghzZXNzaW9ucxgBIAMoCzInLndvcmtmb3J0LnNoYXJrZmluLnYxLkxpdmVEZXNpZ25TZXNzaW9uIk8KHFJlcG9ydExpdmVEZXNpZ25FcnJvclJlcXVlc3QSEAoIcmV2aXNpb24YASABKAMSDAoEY29kZRgCIAEoCRIPCgdtZXNzYWdlGAMgASgJIjEKHVJlcG9ydExpdmVEZXNpZ25FcnJvclJlc3BvbnNlEhAKCHJlY29yZGVkGAEgASgIIlQKHENoZWNrTGl2ZURlc2lnbkFjY2Vzc1JlcXVlc3QSEwoLcHJldmlld19yZWYYASABKAkSDgoGaXNzdWVyGAIgASgJEg8KB3N1YmplY3QYAyABKAkiVAodQ2hlY2tMaXZlRGVzaWduQWNjZXNzUmVzcG9uc2USDwoHYWxsb3dlZBgBIAEoCBIOCgZzdGF0dXMYAiABKAkSEgoKc2Vzc2lvbl9pZBgDIAEoCSJNChFMaXZlRGVzaWduQ2hhbmdlZBI4CgdzZXNzaW9uGAEgASgLMicud29ya2ZvcnQuc2hhcmtmaW4udjEuTGl2ZURlc2lnblNlc3Npb24iVgoPTGl2ZURlc2lnbkVycm9yEhIKCnNlc3Npb25faWQYASABKAkSEAoIcmV2aXNpb24YAiABKAMSDAoEY29kZRgDIAEoCRIPCgdtZXNzYWdlGAQgASgJQkNaQWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9zaGFya2Zpbi92MTtzaGFya2ZpbnYxYgZwcm90bzM");
+  fileDesc("CiZ3b3JrZm9ydC9zaGFya2Zpbi92MS9saXZlX2Rlc2lnbi5wcm90bxIUd29ya2ZvcnQuc2hhcmtmaW4udjEiggMKEUxpdmVEZXNpZ25TZXNzaW9uEgoKAmlkGAEgASgJEhIKCmNoYW5uZWxfaWQYAiABKAkSDwoHY2hhbm5lbBgDIAEoCRIZChFvd25lcl9pZGVudGl0eV9pZBgEIAEoCRINCgVvd25lchgFIAEoCRISCgpvd25lcl90eXBlGAYgASgJEg0KBXRpdGxlGAcgASgJEgwKBGtpbmQYCCABKAkSDgoGc3RhdHVzGAkgASgJEhAKCHJldmlzaW9uGAogASgDEhIKCm1lc3NhZ2VfaWQYCyABKAMSEgoKc3RhcnRlZF9hdBgMIAEoCRISCgp1cGRhdGVkX2F0GA0gASgJEhAKCGVuZGVkX2F0GA4gASgJEhcKDWF0dGFjaG1lbnRfaWQYDyABKAlIABIVCgtwcmV2aWV3X3JlZhgQIAEoCUgAEiQKHGVuZGVkX3NuYXBzaG90X2F0dGFjaG1lbnRfaWQYESABKAkSEQoJY2FuX3dyaXRlGBIgASgIQggKBnNvdXJjZSKIAQoWU3RhcnRMaXZlRGVzaWduUmVxdWVzdBIPCgdjaGFubmVsGAEgASgJEg0KBXRpdGxlGAIgASgJEgwKBGtpbmQYAyABKAkSFQoNYXR0YWNobWVudF9pZBgEIAEoCRITCgtwcmV2aWV3X3JlZhgFIAEoCRIUCgxtZXNzYWdlX2JvZHkYBiABKAkivAEKIFB1Ymxpc2hMaXZlRGVzaWduUmV2aXNpb25SZXF1ZXN0EhUKCHJldmlzaW9uGAEgASgDSACIAQESEgoFdGl0bGUYAiABKAlIAYgBARIaCg1hdHRhY2htZW50X2lkGAMgASgJSAKIAQESGAoLcHJldmlld19yZWYYBCABKAlIA4gBAUILCglfcmV2aXNpb25CCAoGX3RpdGxlQhAKDl9hdHRhY2htZW50X2lkQg4KDF9wcmV2aWV3X3JlZiJiChRFbmRMaXZlRGVzaWduUmVxdWVzdBIpChxlbmRlZF9zbmFwc2hvdF9hdHRhY2htZW50X2lkGAEgASgJSACIAQFCHwodX2VuZGVkX3NuYXBzaG90X2F0dGFjaG1lbnRfaWQiVAoXTGlzdExpdmVEZXNpZ25zUmVzcG9uc2USOQoIc2Vzc2lvbnMYASADKAsyJy53b3JrZm9ydC5zaGFya2Zpbi52MS5MaXZlRGVzaWduU2Vzc2lvbiJPChxSZXBvcnRMaXZlRGVzaWduRXJyb3JSZXF1ZXN0EhAKCHJldmlzaW9uGAEgASgDEgwKBGNvZGUYAiABKAkSDwoHbWVzc2FnZRgDIAEoCSIxCh1SZXBvcnRMaXZlRGVzaWduRXJyb3JSZXNwb25zZRIQCghyZWNvcmRlZBgBIAEoCCJUChxDaGVja0xpdmVEZXNpZ25BY2Nlc3NSZXF1ZXN0EhMKC3ByZXZpZXdfcmVmGAEgASgJEg4KBmlzc3VlchgCIAEoCRIPCgdzdWJqZWN0GAMgASgJIlQKHUNoZWNrTGl2ZURlc2lnbkFjY2Vzc1Jlc3BvbnNlEg8KB2FsbG93ZWQYASABKAgSDgoGc3RhdHVzGAIgASgJEhIKCnNlc3Npb25faWQYAyABKAkiYQoiQ2hlY2tMaXZlRGVzaWduT3duZXJTZXNzaW9uUmVxdWVzdBISCgpzZXNzaW9uX2lkGAEgASgJEhIKCmNoYW5uZWxfaWQYAiABKAkSEwoLcHJldmlld19yZWYYAyABKAkiWgojQ2hlY2tMaXZlRGVzaWduT3duZXJTZXNzaW9uUmVzcG9uc2USDwoHb3V0Y29tZRgBIAEoCRIOCgZzdGF0dXMYAiABKAkSEgoKc2Vzc2lvbl9pZBgDIAEoCSJNChFMaXZlRGVzaWduQ2hhbmdlZBI4CgdzZXNzaW9uGAEgASgLMicud29ya2ZvcnQuc2hhcmtmaW4udjEuTGl2ZURlc2lnblNlc3Npb24iVgoPTGl2ZURlc2lnbkVycm9yEhIKCnNlc3Npb25faWQYASABKAkSEAoIcmV2aXNpb24YAiABKAMSDAoEY29kZRgDIAEoCRIPCgdtZXNzYWdlGAQgASgJQkNaQWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9zaGFya2Zpbi92MTtzaGFya2ZpbnYxYgZwcm90bzM");
 
 /**
  * LiveDesignSession is a session in its current state. Times are RFC 3339 text,
@@ -139,12 +139,23 @@ export type LiveDesignSession = Message<"workfort.sharkfin.v1.LiveDesignSession"
   } | { case: undefined; value?: undefined };
 
   /**
-   * Attachment with a last still image of an ended "web_preview", if its owner left
-   * one. An image only: it doesn't bring the preview back.
+   * Attachment with a last still image of an ended "web_preview" or "cad_live", if
+   * its owner left one. An image only: it doesn't bring the preview back.
    *
    * @generated from field: string ended_snapshot_attachment_id = 17;
    */
   endedSnapshotAttachmentId: string;
+
+  /**
+   * Whether the authenticated caller may write to the channel now. Only in the answer
+   * of GET /api/v1/live-designs/{id}, and true only when the session is "live", its
+   * channel isn't archived and the caller may write to it. ProtoJSON leaves false out,
+   * so absent is a no. Never set in `live_design.changed`, which many people receive,
+   * in ListLiveDesignsResponse, or in any other answer.
+   *
+   * @generated from field: bool can_write = 18;
+   */
+  canWrite: boolean;
 };
 
 /**
@@ -256,8 +267,8 @@ export const PublishLiveDesignRevisionRequestSchema: GenMessage<PublishLiveDesig
  */
 export type EndLiveDesignRequest = Message<"workfort.sharkfin.v1.EndLiveDesignRequest"> & {
   /**
-   * For "web_preview": an attachment with a last still image, to show once the
-   * preview is gone.
+   * For "web_preview" and "cad_live": an attachment with a last still image, to show
+   * once the preview is gone.
    *
    * @generated from field: optional string ended_snapshot_attachment_id = 1;
    */
@@ -421,6 +432,78 @@ export const CheckLiveDesignAccessResponseSchema: GenMessage<CheckLiveDesignAcce
   messageDesc(file_workfort_sharkfin_v1_live_design, 8);
 
 /**
+ * CheckLiveDesignOwnerSessionRequest is the body of POST
+ * /api/v1/live-designs/owner-check. It names a session, never its owner.
+ *
+ * @generated from message workfort.sharkfin.v1.CheckLiveDesignOwnerSessionRequest
+ */
+export type CheckLiveDesignOwnerSessionRequest = Message<"workfort.sharkfin.v1.CheckLiveDesignOwnerSessionRequest"> & {
+  /**
+   * LiveDesignSession.id, such as "ld_...". Required.
+   *
+   * @generated from field: string session_id = 1;
+   */
+  sessionId: string;
+
+  /**
+   * The UUID of the session's channel. Required.
+   *
+   * @generated from field: string channel_id = 2;
+   */
+  channelId: string;
+
+  /**
+   * Optional. When it isn't empty, it must be the session's preview_ref.
+   *
+   * @generated from field: string preview_ref = 3;
+   */
+  previewRef: string;
+};
+
+/**
+ * Describes the message workfort.sharkfin.v1.CheckLiveDesignOwnerSessionRequest.
+ * Use `create(CheckLiveDesignOwnerSessionRequestSchema)` to create a new message.
+ */
+export const CheckLiveDesignOwnerSessionRequestSchema: GenMessage<CheckLiveDesignOwnerSessionRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_sharkfin_v1_live_design, 9);
+
+/**
+ * CheckLiveDesignOwnerSessionResponse is its answer. It never gives a reason.
+ *
+ * @generated from message workfort.sharkfin.v1.CheckLiveDesignOwnerSessionResponse
+ */
+export type CheckLiveDesignOwnerSessionResponse = Message<"workfort.sharkfin.v1.CheckLiveDesignOwnerSessionResponse"> & {
+  /**
+   * "live", "inactive" or "indeterminate"; see "Owner checks" above. Always set. Only
+   * "inactive" lets the caller end a design that depends on the session.
+   *
+   * @generated from field: string outcome = 1;
+   */
+  outcome: string;
+
+  /**
+   * Status of the session, "live". Only when the outcome is "live".
+   *
+   * @generated from field: string status = 2;
+   */
+  status: string;
+
+  /**
+   * LiveDesignSession.id. Only when the outcome is "live".
+   *
+   * @generated from field: string session_id = 3;
+   */
+  sessionId: string;
+};
+
+/**
+ * Describes the message workfort.sharkfin.v1.CheckLiveDesignOwnerSessionResponse.
+ * Use `create(CheckLiveDesignOwnerSessionResponseSchema)` to create a new message.
+ */
+export const CheckLiveDesignOwnerSessionResponseSchema: GenMessage<CheckLiveDesignOwnerSessionResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_sharkfin_v1_live_design, 10);
+
+/**
  * LiveDesignChanged is the `live_design.changed` event: a session started, has a new
  * revision or ended. It goes to the connections of those who may read the channel.
  *
@@ -440,7 +523,7 @@ export type LiveDesignChanged = Message<"workfort.sharkfin.v1.LiveDesignChanged"
  * Use `create(LiveDesignChangedSchema)` to create a new message.
  */
 export const LiveDesignChangedSchema: GenMessage<LiveDesignChanged> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_live_design, 9);
+  messageDesc(file_workfort_sharkfin_v1_live_design, 11);
 
 /**
  * LiveDesignError is the `live_design.error` event: a viewer's client reported that
@@ -482,5 +565,5 @@ export type LiveDesignError = Message<"workfort.sharkfin.v1.LiveDesignError"> & 
  * Use `create(LiveDesignErrorSchema)` to create a new message.
  */
 export const LiveDesignErrorSchema: GenMessage<LiveDesignError> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_live_design, 10);
+  messageDesc(file_workfort_sharkfin_v1_live_design, 12);
 

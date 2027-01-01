@@ -59,11 +59,17 @@ type LiveDesignSession struct {
 	//	*LiveDesignSession_AttachmentId
 	//	*LiveDesignSession_PreviewRef
 	Source isLiveDesignSession_Source `protobuf_oneof:"source"`
-	// Attachment with a last still image of an ended "web_preview", if its owner left
-	// one. An image only: it doesn't bring the preview back.
+	// Attachment with a last still image of an ended "web_preview" or "cad_live", if
+	// its owner left one. An image only: it doesn't bring the preview back.
 	EndedSnapshotAttachmentId string `protobuf:"bytes,17,opt,name=ended_snapshot_attachment_id,json=endedSnapshotAttachmentId,proto3" json:"ended_snapshot_attachment_id,omitempty"`
-	unknownFields             protoimpl.UnknownFields
-	sizeCache                 protoimpl.SizeCache
+	// Whether the authenticated caller may write to the channel now. Only in the answer
+	// of GET /api/v1/live-designs/{id}, and true only when the session is "live", its
+	// channel isn't archived and the caller may write to it. ProtoJSON leaves false out,
+	// so absent is a no. Never set in `live_design.changed`, which many people receive,
+	// in ListLiveDesignsResponse, or in any other answer.
+	CanWrite      bool `protobuf:"varint,18,opt,name=can_write,json=canWrite,proto3" json:"can_write,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *LiveDesignSession) Reset() {
@@ -224,6 +230,13 @@ func (x *LiveDesignSession) GetEndedSnapshotAttachmentId() string {
 		return x.EndedSnapshotAttachmentId
 	}
 	return ""
+}
+
+func (x *LiveDesignSession) GetCanWrite() bool {
+	if x != nil {
+		return x.CanWrite
+	}
+	return false
 }
 
 type isLiveDesignSession_Source interface {
@@ -413,8 +426,8 @@ func (x *PublishLiveDesignRevisionRequest) GetPreviewRef() string {
 // EndLiveDesignRequest is the body of POST /api/v1/live-designs/{id}/end.
 type EndLiveDesignRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// For "web_preview": an attachment with a last still image, to show once the
-	// preview is gone.
+	// For "web_preview" and "cad_live": an attachment with a last still image, to show
+	// once the preview is gone.
 	EndedSnapshotAttachmentId *string `protobuf:"bytes,1,opt,name=ended_snapshot_attachment_id,json=endedSnapshotAttachmentId,proto3,oneof" json:"ended_snapshot_attachment_id,omitempty"`
 	unknownFields             protoimpl.UnknownFields
 	sizeCache                 protoimpl.SizeCache
@@ -745,6 +758,136 @@ func (x *CheckLiveDesignAccessResponse) GetSessionId() string {
 	return ""
 }
 
+// CheckLiveDesignOwnerSessionRequest is the body of POST
+// /api/v1/live-designs/owner-check. It names a session, never its owner.
+type CheckLiveDesignOwnerSessionRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// LiveDesignSession.id, such as "ld_...". Required.
+	SessionId string `protobuf:"bytes,1,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
+	// The UUID of the session's channel. Required.
+	ChannelId string `protobuf:"bytes,2,opt,name=channel_id,json=channelId,proto3" json:"channel_id,omitempty"`
+	// Optional. When it isn't empty, it must be the session's preview_ref.
+	PreviewRef    string `protobuf:"bytes,3,opt,name=preview_ref,json=previewRef,proto3" json:"preview_ref,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CheckLiveDesignOwnerSessionRequest) Reset() {
+	*x = CheckLiveDesignOwnerSessionRequest{}
+	mi := &file_workfort_sharkfin_v1_live_design_proto_msgTypes[9]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CheckLiveDesignOwnerSessionRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CheckLiveDesignOwnerSessionRequest) ProtoMessage() {}
+
+func (x *CheckLiveDesignOwnerSessionRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_sharkfin_v1_live_design_proto_msgTypes[9]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CheckLiveDesignOwnerSessionRequest.ProtoReflect.Descriptor instead.
+func (*CheckLiveDesignOwnerSessionRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_sharkfin_v1_live_design_proto_rawDescGZIP(), []int{9}
+}
+
+func (x *CheckLiveDesignOwnerSessionRequest) GetSessionId() string {
+	if x != nil {
+		return x.SessionId
+	}
+	return ""
+}
+
+func (x *CheckLiveDesignOwnerSessionRequest) GetChannelId() string {
+	if x != nil {
+		return x.ChannelId
+	}
+	return ""
+}
+
+func (x *CheckLiveDesignOwnerSessionRequest) GetPreviewRef() string {
+	if x != nil {
+		return x.PreviewRef
+	}
+	return ""
+}
+
+// CheckLiveDesignOwnerSessionResponse is its answer. It never gives a reason.
+type CheckLiveDesignOwnerSessionResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// "live", "inactive" or "indeterminate"; see "Owner checks" above. Always set. Only
+	// "inactive" lets the caller end a design that depends on the session.
+	Outcome string `protobuf:"bytes,1,opt,name=outcome,proto3" json:"outcome,omitempty"`
+	// Status of the session, "live". Only when the outcome is "live".
+	Status string `protobuf:"bytes,2,opt,name=status,proto3" json:"status,omitempty"`
+	// LiveDesignSession.id. Only when the outcome is "live".
+	SessionId     string `protobuf:"bytes,3,opt,name=session_id,json=sessionId,proto3" json:"session_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CheckLiveDesignOwnerSessionResponse) Reset() {
+	*x = CheckLiveDesignOwnerSessionResponse{}
+	mi := &file_workfort_sharkfin_v1_live_design_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CheckLiveDesignOwnerSessionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CheckLiveDesignOwnerSessionResponse) ProtoMessage() {}
+
+func (x *CheckLiveDesignOwnerSessionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_sharkfin_v1_live_design_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CheckLiveDesignOwnerSessionResponse.ProtoReflect.Descriptor instead.
+func (*CheckLiveDesignOwnerSessionResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_sharkfin_v1_live_design_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *CheckLiveDesignOwnerSessionResponse) GetOutcome() string {
+	if x != nil {
+		return x.Outcome
+	}
+	return ""
+}
+
+func (x *CheckLiveDesignOwnerSessionResponse) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *CheckLiveDesignOwnerSessionResponse) GetSessionId() string {
+	if x != nil {
+		return x.SessionId
+	}
+	return ""
+}
+
 // LiveDesignChanged is the `live_design.changed` event: a session started, has a new
 // revision or ended. It goes to the connections of those who may read the channel.
 type LiveDesignChanged struct {
@@ -757,7 +900,7 @@ type LiveDesignChanged struct {
 
 func (x *LiveDesignChanged) Reset() {
 	*x = LiveDesignChanged{}
-	mi := &file_workfort_sharkfin_v1_live_design_proto_msgTypes[9]
+	mi := &file_workfort_sharkfin_v1_live_design_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -769,7 +912,7 @@ func (x *LiveDesignChanged) String() string {
 func (*LiveDesignChanged) ProtoMessage() {}
 
 func (x *LiveDesignChanged) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_live_design_proto_msgTypes[9]
+	mi := &file_workfort_sharkfin_v1_live_design_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -782,7 +925,7 @@ func (x *LiveDesignChanged) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LiveDesignChanged.ProtoReflect.Descriptor instead.
 func (*LiveDesignChanged) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_live_design_proto_rawDescGZIP(), []int{9}
+	return file_workfort_sharkfin_v1_live_design_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *LiveDesignChanged) GetSession() *LiveDesignSession {
@@ -810,7 +953,7 @@ type LiveDesignError struct {
 
 func (x *LiveDesignError) Reset() {
 	*x = LiveDesignError{}
-	mi := &file_workfort_sharkfin_v1_live_design_proto_msgTypes[10]
+	mi := &file_workfort_sharkfin_v1_live_design_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -822,7 +965,7 @@ func (x *LiveDesignError) String() string {
 func (*LiveDesignError) ProtoMessage() {}
 
 func (x *LiveDesignError) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_live_design_proto_msgTypes[10]
+	mi := &file_workfort_sharkfin_v1_live_design_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -835,7 +978,7 @@ func (x *LiveDesignError) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LiveDesignError.ProtoReflect.Descriptor instead.
 func (*LiveDesignError) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_live_design_proto_rawDescGZIP(), []int{10}
+	return file_workfort_sharkfin_v1_live_design_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *LiveDesignError) GetSessionId() string {
@@ -870,7 +1013,7 @@ var File_workfort_sharkfin_v1_live_design_proto protoreflect.FileDescriptor
 
 const file_workfort_sharkfin_v1_live_design_proto_rawDesc = "" +
 	"\n" +
-	"&workfort/sharkfin/v1/live_design.proto\x12\x14workfort.sharkfin.v1\"\xa8\x04\n" +
+	"&workfort/sharkfin/v1/live_design.proto\x12\x14workfort.sharkfin.v1\"\xc5\x04\n" +
 	"\x11LiveDesignSession\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1d\n" +
 	"\n" +
@@ -895,7 +1038,8 @@ const file_workfort_sharkfin_v1_live_design_proto_rawDesc = "" +
 	"\rattachment_id\x18\x0f \x01(\tH\x00R\fattachmentId\x12!\n" +
 	"\vpreview_ref\x18\x10 \x01(\tH\x00R\n" +
 	"previewRef\x12?\n" +
-	"\x1cended_snapshot_attachment_id\x18\x11 \x01(\tR\x19endedSnapshotAttachmentIdB\b\n" +
+	"\x1cended_snapshot_attachment_id\x18\x11 \x01(\tR\x19endedSnapshotAttachmentId\x12\x1b\n" +
+	"\tcan_write\x18\x12 \x01(\bR\bcanWriteB\b\n" +
 	"\x06source\"\xc5\x01\n" +
 	"\x16StartLiveDesignRequest\x12\x18\n" +
 	"\achannel\x18\x01 \x01(\tR\achannel\x12\x14\n" +
@@ -935,6 +1079,18 @@ const file_workfort_sharkfin_v1_live_design_proto_rawDesc = "" +
 	"\aallowed\x18\x01 \x01(\bR\aallowed\x12\x16\n" +
 	"\x06status\x18\x02 \x01(\tR\x06status\x12\x1d\n" +
 	"\n" +
+	"session_id\x18\x03 \x01(\tR\tsessionId\"\x83\x01\n" +
+	"\"CheckLiveDesignOwnerSessionRequest\x12\x1d\n" +
+	"\n" +
+	"session_id\x18\x01 \x01(\tR\tsessionId\x12\x1d\n" +
+	"\n" +
+	"channel_id\x18\x02 \x01(\tR\tchannelId\x12\x1f\n" +
+	"\vpreview_ref\x18\x03 \x01(\tR\n" +
+	"previewRef\"v\n" +
+	"#CheckLiveDesignOwnerSessionResponse\x12\x18\n" +
+	"\aoutcome\x18\x01 \x01(\tR\aoutcome\x12\x16\n" +
+	"\x06status\x18\x02 \x01(\tR\x06status\x12\x1d\n" +
+	"\n" +
 	"session_id\x18\x03 \x01(\tR\tsessionId\"V\n" +
 	"\x11LiveDesignChanged\x12A\n" +
 	"\asession\x18\x01 \x01(\v2'.workfort.sharkfin.v1.LiveDesignSessionR\asession\"z\n" +
@@ -957,19 +1113,21 @@ func file_workfort_sharkfin_v1_live_design_proto_rawDescGZIP() []byte {
 	return file_workfort_sharkfin_v1_live_design_proto_rawDescData
 }
 
-var file_workfort_sharkfin_v1_live_design_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
+var file_workfort_sharkfin_v1_live_design_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
 var file_workfort_sharkfin_v1_live_design_proto_goTypes = []any{
-	(*LiveDesignSession)(nil),                // 0: workfort.sharkfin.v1.LiveDesignSession
-	(*StartLiveDesignRequest)(nil),           // 1: workfort.sharkfin.v1.StartLiveDesignRequest
-	(*PublishLiveDesignRevisionRequest)(nil), // 2: workfort.sharkfin.v1.PublishLiveDesignRevisionRequest
-	(*EndLiveDesignRequest)(nil),             // 3: workfort.sharkfin.v1.EndLiveDesignRequest
-	(*ListLiveDesignsResponse)(nil),          // 4: workfort.sharkfin.v1.ListLiveDesignsResponse
-	(*ReportLiveDesignErrorRequest)(nil),     // 5: workfort.sharkfin.v1.ReportLiveDesignErrorRequest
-	(*ReportLiveDesignErrorResponse)(nil),    // 6: workfort.sharkfin.v1.ReportLiveDesignErrorResponse
-	(*CheckLiveDesignAccessRequest)(nil),     // 7: workfort.sharkfin.v1.CheckLiveDesignAccessRequest
-	(*CheckLiveDesignAccessResponse)(nil),    // 8: workfort.sharkfin.v1.CheckLiveDesignAccessResponse
-	(*LiveDesignChanged)(nil),                // 9: workfort.sharkfin.v1.LiveDesignChanged
-	(*LiveDesignError)(nil),                  // 10: workfort.sharkfin.v1.LiveDesignError
+	(*LiveDesignSession)(nil),                   // 0: workfort.sharkfin.v1.LiveDesignSession
+	(*StartLiveDesignRequest)(nil),              // 1: workfort.sharkfin.v1.StartLiveDesignRequest
+	(*PublishLiveDesignRevisionRequest)(nil),    // 2: workfort.sharkfin.v1.PublishLiveDesignRevisionRequest
+	(*EndLiveDesignRequest)(nil),                // 3: workfort.sharkfin.v1.EndLiveDesignRequest
+	(*ListLiveDesignsResponse)(nil),             // 4: workfort.sharkfin.v1.ListLiveDesignsResponse
+	(*ReportLiveDesignErrorRequest)(nil),        // 5: workfort.sharkfin.v1.ReportLiveDesignErrorRequest
+	(*ReportLiveDesignErrorResponse)(nil),       // 6: workfort.sharkfin.v1.ReportLiveDesignErrorResponse
+	(*CheckLiveDesignAccessRequest)(nil),        // 7: workfort.sharkfin.v1.CheckLiveDesignAccessRequest
+	(*CheckLiveDesignAccessResponse)(nil),       // 8: workfort.sharkfin.v1.CheckLiveDesignAccessResponse
+	(*CheckLiveDesignOwnerSessionRequest)(nil),  // 9: workfort.sharkfin.v1.CheckLiveDesignOwnerSessionRequest
+	(*CheckLiveDesignOwnerSessionResponse)(nil), // 10: workfort.sharkfin.v1.CheckLiveDesignOwnerSessionResponse
+	(*LiveDesignChanged)(nil),                   // 11: workfort.sharkfin.v1.LiveDesignChanged
+	(*LiveDesignError)(nil),                     // 12: workfort.sharkfin.v1.LiveDesignError
 }
 var file_workfort_sharkfin_v1_live_design_proto_depIdxs = []int32{
 	0, // 0: workfort.sharkfin.v1.ListLiveDesignsResponse.sessions:type_name -> workfort.sharkfin.v1.LiveDesignSession
@@ -998,7 +1156,7 @@ func file_workfort_sharkfin_v1_live_design_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_sharkfin_v1_live_design_proto_rawDesc), len(file_workfort_sharkfin_v1_live_design_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   11,
+			NumMessages:   13,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

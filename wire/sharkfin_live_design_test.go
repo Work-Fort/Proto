@@ -24,6 +24,7 @@ type liveDesignVectors struct {
 	} `json:"messages"`
 	Frames                []json.RawMessage   `json:"frames"`
 	NotAllowed            []json.RawMessage   `json:"not_allowed"`
+	NotWritable           []json.RawMessage   `json:"not_writable"`
 	SessionWithTwoSources json.RawMessage     `json:"session_with_two_sources"`
 	Fields                map[string][]string `json:"fields"`
 }
@@ -38,7 +39,7 @@ func loadLiveDesignVectors(t *testing.T) liveDesignVectors {
 	if err := json.Unmarshal(raw, &v); err != nil {
 		t.Fatal(err)
 	}
-	if len(v.Messages) == 0 || len(v.Frames) == 0 || len(v.NotAllowed) == 0 || len(v.Fields) == 0 {
+	if len(v.Messages) == 0 || len(v.Frames) == 0 || len(v.NotAllowed) == 0 || len(v.NotWritable) == 0 || len(v.Fields) == 0 {
 		t.Fatal("a group of vectors is empty")
 	}
 	return v
@@ -66,6 +67,19 @@ func checkLiveDesignSession(t *testing.T, s *sharkfinv1.LiveDesignSession) {
 	if s.GetStatus() == "ended" && s.GetEndedAt() == "" {
 		t.Error("an ended session has no end")
 	}
+	if s.GetCanWrite() && s.GetStatus() != "live" {
+		t.Error("can_write is set on a session that isn't live")
+	}
+}
+
+// checkSharedLiveDesignSession checks a session that isn't the answer to one
+// caller's GET by ID, so it can't say what that caller may do.
+func checkSharedLiveDesignSession(t *testing.T, s *sharkfinv1.LiveDesignSession) {
+	t.Helper()
+	checkLiveDesignSession(t, s)
+	if s.GetCanWrite() {
+		t.Error("can_write is set on a shared session")
+	}
 }
 
 func TestLiveDesignMessages(t *testing.T) {
@@ -91,10 +105,10 @@ func TestLiveDesignMessages(t *testing.T) {
 				checkLiveDesignSession(t, m)
 			case *sharkfinv1.ListLiveDesignsResponse:
 				for _, s := range m.GetSessions() {
-					checkLiveDesignSession(t, s)
+					checkSharedLiveDesignSession(t, s)
 				}
 			case *sharkfinv1.LiveDesignChanged:
-				checkLiveDesignSession(t, m.GetSession())
+				checkSharedLiveDesignSession(t, m.GetSession())
 			}
 		})
 	}
@@ -142,6 +156,48 @@ func TestLiveDesignAccessFailsClosed(t *testing.T) {
 	}
 }
 
+// TestLiveDesignCanWriteFailsClosed checks that no write access is always left out.
+func TestLiveDesignCanWriteFailsClosed(t *testing.T) {
+	for _, raw := range loadLiveDesignVectors(t).NotWritable {
+		s := &sharkfinv1.LiveDesignSession{}
+		if err := wire.Unmarshal(raw, s); err != nil {
+			t.Fatal(err)
+		}
+		if s.GetCanWrite() {
+			t.Errorf("%s may write", raw)
+		}
+		checkWire(t, s, json.RawMessage(`{}`))
+	}
+}
+
+// TestLiveDesignOwnerSessionOutcomes checks that each outcome has a case, and that
+// only "live" names a session.
+func TestLiveDesignOwnerSessionOutcomes(t *testing.T) {
+	seen := map[string]bool{}
+	for _, c := range loadLiveDesignVectors(t).Messages {
+		if c.Type != "CheckLiveDesignOwnerSessionResponse" {
+			continue
+		}
+		res := decodeStrict(t, sharkfinPackage+c.Type, c.Body).(*sharkfinv1.CheckLiveDesignOwnerSessionResponse)
+		seen[res.GetOutcome()] = true
+		switch res.GetOutcome() {
+		case "live":
+			if res.GetStatus() != "live" || res.GetSessionId() == "" {
+				t.Errorf("%s: status %q, session_id %q", c.ID, res.GetStatus(), res.GetSessionId())
+			}
+		case "inactive", "indeterminate":
+			if res.GetStatus() != "" || res.GetSessionId() != "" {
+				t.Errorf("%s: names a session", c.ID)
+			}
+		default:
+			t.Errorf("%s: unknown outcome %q", c.ID, res.GetOutcome())
+		}
+	}
+	if len(seen) != 3 {
+		t.Errorf("only %v have a case", seen)
+	}
+}
+
 func TestLiveDesignFrames(t *testing.T) {
 	types := map[string]string{
 		"live_design.changed": "LiveDesignChanged",
@@ -163,7 +219,9 @@ func TestLiveDesignFrames(t *testing.T) {
 		if !ok {
 			t.Fatalf("unknown event %q", frame.GetType())
 		}
-		decodeStrict(t, sharkfinPackage+name, data.D)
+		if m, ok := decodeStrict(t, sharkfinPackage+name, data.D).(*sharkfinv1.LiveDesignChanged); ok {
+			checkSharedLiveDesignSession(t, m.GetSession())
+		}
 		seen[name] = true
 	}
 	if len(seen) != len(types) {
