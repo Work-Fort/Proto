@@ -99,6 +99,7 @@ func TestSharkfinClientBodies(t *testing.T) {
 		card   = `{"messages":[{"version":"1.0"}],"revision":2,"surfaceId":"main"}`
 		parent = `"parent_id":3,"parent_uuid":"pu","parent_name":"pn"`
 		msg    = `"id":1,"seq":2,"channel":"c","from":"f","from_type":"user","body":"b","metadata":"{}","thread_id":3,"attachments":[{` + file + `}],"sent_at":` + at + `,"mentions":["m"],"mentions_explicit":true,` + images
+		links  = `"link_previews":[{"url":"https://example.com/","site_name":"s","title":"t","description":"d","theme_color":"#1a2b3c","card_type":"large","image_url":"/i","image_width":2,"image_height":1,"image_alt":"a","icon_url":"/c"}],"link_previews_pending":true,"link_previews_removed":true`
 		state  = `"reactions":[` + group + `],"prompt_responses":[` + answer + `],"checklist_state":[` + item + `]`
 		event  = `"channel":"c","channel_uuid":"u","channel_type":"channel","message_id":4821,"seq":12`
 		record = `{"id":1,"uuid":"u","name":"n","display_name":"d",` + parent + `,"public":true,"member":true,"notify_level":"all","notify_critical":true,"archived":true,"archived_at":` + at + `,"archived_by":"a","starred":true,"aliases":["o"],"team":` + team + `,"default":true}`
@@ -135,7 +136,7 @@ func TestSharkfinClientBodies(t *testing.T) {
 		{`{"id":1,"uuid":"u","name":"n","public":false,"team":` + team + `,"default":false,"display_name":"d",` + parent + `}`, &sharkfinv1.ChannelUpdated{}, ""},
 
 		// message_api.proto and rest_api.proto
-		{`{` + msg + `,"channel_type":"channel",` + state + `}`, &sharkfinv1.ChannelMessage{}, ""},
+		{`{` + msg + `,"channel_type":"channel",` + state + `,` + links + `}`, &sharkfinv1.ChannelMessage{}, ""},
 		{`{"channel":"c","before":0,"after":0,"before_seq":0,"after_seq":0,"limit":5,"thread_id":0}`, &sharkfinv1.ListMessagesRequest{}, ""},
 		{`{"channel":"c","messages":[{` + msg + `}]}`, &sharkfinv1.ListMessagesResponse{}, ""},
 		{`{` + target + `,"channel_uuid":"u","reactions":[` + group + `]}`, &sharkfinv1.ListReactionsResponse{}, ""},
@@ -199,7 +200,8 @@ func TestSharkfinClientBodies(t *testing.T) {
 		{`{` + target + `}`, &sharkfinv1.ListReactionsRequest{}, ""},
 
 		// socket.proto: events
-		{`{` + msg + `,"channel_uuid":"u","channel_type":"dm","notify":"none"}`, &sharkfinv1.NewMessage{}, ""},
+		{`{` + msg + `,"channel_uuid":"u","channel_type":"dm","notify":"none",` + links + `}`, &sharkfinv1.NewMessage{}, ""},
+		{`{` + target + `,` + links + `}`, &sharkfinv1.MessageLinkPreviewsUpdated{}, ""},
 		{`{"username":"u","status":"online","state":"idle","work_item":"w","type":"agent"}`, &sharkfinv1.PresenceChanged{}, ""},
 		{`{"username":"u","metadata":{"a":"b"}}`, &sharkfinv1.UserUpdated{}, ""},
 		{`{"id":1,"uuid":"u","old_name":"o","new_name":"n","aliases":["o"]}`, &sharkfinv1.ChannelRenamed{}, ""},

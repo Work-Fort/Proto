@@ -105,6 +105,7 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 //   channel.archived        ChannelArchived
 //   channel.starred         ChannelStar
 //   read_cursor.updated     ReadCursorMoved
+//   message.link_previews   MessageLinkPreviewsUpdated
 //   reaction.added          ReactionChanged
 //   reaction.removed        ReactionChanged
 //   a2ui.responded          QuestionClosed
@@ -441,6 +442,23 @@ message NewMessage {
   repeated CustomEmojiSpan custom_emoji_spans = 16;
   repeated CustomMediaRef custom_emojis = 17;
   CustomMediaRef sticker = 18;
+  repeated LinkPreview link_previews = 19;
+  bool link_previews_pending = 20;
+  bool link_previews_removed = 21;
+}
+
+// MessageLinkPreviewsUpdated is the `message.link_previews` event: the link
+// previews of a message changed. Its last three fields replace those of the
+// message, also when they are absent.
+message MessageLinkPreviewsUpdated {
+  string channel = 1;
+  // Global message ID.
+  int64 message_id = 2;
+  int64 seq = 3;
+  // As in ChannelMessage.
+  repeated LinkPreview link_previews = 4;
+  bool link_previews_pending = 5;
+  bool link_previews_removed = 6;
 }
 
 // PresenceChanged is the `presence` event. The user it is about doesn't get it.

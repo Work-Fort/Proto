@@ -1,0 +1,99 @@
+{
+  "version": 1,
+  "description": "Contract vectors for link previews; the rules are in proto/workfort/sharkfin/v1/message_api.proto and socket.proto. All names are synthetic. `messages`: bodies that are read and written back unchanged. `frames`: events of /ws. `fields`: the number of each field that link previews add.",
+  "messages": [
+    {
+      "id": "large card",
+      "type": "LinkPreview",
+      "body": {
+        "url": "https://example.com/post",
+        "site_name": "Example",
+        "title": "A post",
+        "description": "What the post is about.",
+        "theme_color": "#1A2b3c",
+        "card_type": "large",
+        "image_url": "/api/v1/link-previews/lp_1/image",
+        "image_width": 1200,
+        "image_height": 630,
+        "image_alt": "A lighthouse",
+        "icon_url": "/api/v1/link-previews/lp_1/icon"
+      }
+    },
+    {
+      "id": "text card",
+      "type": "LinkPreview",
+      "body": { "url": "https://example.com/", "title": "Example", "card_type": "text" }
+    },
+    {
+      "id": "stored message with a preview",
+      "type": "ChannelMessage",
+      "body": {
+        "id": "4821",
+        "seq": "12",
+        "body": "https://example.com/",
+        "link_previews": [{ "url": "https://example.com/", "title": "Example", "card_type": "compact" }]
+      }
+    },
+    {
+      "id": "stored message whose previews were removed",
+      "type": "ChannelMessage",
+      "body": { "id": "4821", "seq": "12", "body": "https://example.com/", "link_previews_removed": true }
+    },
+    {
+      "id": "stored message without previews",
+      "type": "ChannelMessage",
+      "body": { "id": "4822", "seq": "13", "body": "hi" }
+    },
+    {
+      "id": "new message, previews pending",
+      "type": "NewMessage",
+      "body": { "id": "4821", "seq": "12", "body": "https://example.com/", "link_previews_pending": true }
+    },
+    {
+      "id": "nothing to preview after all",
+      "type": "MessageLinkPreviewsUpdated",
+      "body": { "channel": "design", "message_id": "4821", "seq": "12" }
+    }
+  ],
+  "frames": [
+    {
+      "type": "message.link_previews",
+      "d": {
+        "channel": "design",
+        "message_id": "4821",
+        "seq": "12",
+        "link_previews": [{ "url": "https://example.com/", "title": "Example", "card_type": "text" }],
+        "link_previews_pending": true
+      }
+    },
+    {
+      "type": "message.link_previews",
+      "d": { "channel": "design", "message_id": "4821", "seq": "12", "link_previews_removed": true }
+    }
+  ],
+  "fields": {
+    "LinkPreview": {
+      "url": 1,
+      "site_name": 2,
+      "title": 3,
+      "description": 4,
+      "theme_color": 5,
+      "card_type": 6,
+      "image_url": 7,
+      "image_width": 8,
+      "image_height": 9,
+      "image_alt": 10,
+      "icon_url": 11
+    },
+    "ChannelMessage": { "link_previews": 20, "link_previews_pending": 21, "link_previews_removed": 22 },
+    "NewMessage": { "link_previews": 19, "link_previews_pending": 20, "link_previews_removed": 21 },
+    "MessageLinkPreviewsUpdated": {
+      "channel": 1,
+      "message_id": 2,
+      "seq": 3,
+      "link_previews": 4,
+      "link_previews_pending": 5,
+      "link_previews_removed": 6
+    }
+  }
+}

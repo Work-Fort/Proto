@@ -2034,11 +2034,14 @@ type NewMessage struct {
 	// the notification.
 	Notify string `protobuf:"bytes,15,opt,name=notify,proto3" json:"notify,omitempty"`
 	// As in ChannelMessage.
-	CustomEmojiSpans []*CustomEmojiSpan `protobuf:"bytes,16,rep,name=custom_emoji_spans,json=customEmojiSpans,proto3" json:"custom_emoji_spans,omitempty"`
-	CustomEmojis     []*CustomMediaRef  `protobuf:"bytes,17,rep,name=custom_emojis,json=customEmojis,proto3" json:"custom_emojis,omitempty"`
-	Sticker          *CustomMediaRef    `protobuf:"bytes,18,opt,name=sticker,proto3" json:"sticker,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	CustomEmojiSpans    []*CustomEmojiSpan `protobuf:"bytes,16,rep,name=custom_emoji_spans,json=customEmojiSpans,proto3" json:"custom_emoji_spans,omitempty"`
+	CustomEmojis        []*CustomMediaRef  `protobuf:"bytes,17,rep,name=custom_emojis,json=customEmojis,proto3" json:"custom_emojis,omitempty"`
+	Sticker             *CustomMediaRef    `protobuf:"bytes,18,opt,name=sticker,proto3" json:"sticker,omitempty"`
+	LinkPreviews        []*LinkPreview     `protobuf:"bytes,19,rep,name=link_previews,json=linkPreviews,proto3" json:"link_previews,omitempty"`
+	LinkPreviewsPending bool               `protobuf:"varint,20,opt,name=link_previews_pending,json=linkPreviewsPending,proto3" json:"link_previews_pending,omitempty"`
+	LinkPreviewsRemoved bool               `protobuf:"varint,21,opt,name=link_previews_removed,json=linkPreviewsRemoved,proto3" json:"link_previews_removed,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *NewMessage) Reset() {
@@ -2197,6 +2200,116 @@ func (x *NewMessage) GetSticker() *CustomMediaRef {
 	return nil
 }
 
+func (x *NewMessage) GetLinkPreviews() []*LinkPreview {
+	if x != nil {
+		return x.LinkPreviews
+	}
+	return nil
+}
+
+func (x *NewMessage) GetLinkPreviewsPending() bool {
+	if x != nil {
+		return x.LinkPreviewsPending
+	}
+	return false
+}
+
+func (x *NewMessage) GetLinkPreviewsRemoved() bool {
+	if x != nil {
+		return x.LinkPreviewsRemoved
+	}
+	return false
+}
+
+// MessageLinkPreviewsUpdated is the `message.link_previews` event: the link
+// previews of a message changed. Its last three fields replace those of the
+// message, also when they are absent.
+type MessageLinkPreviewsUpdated struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Channel string                 `protobuf:"bytes,1,opt,name=channel,proto3" json:"channel,omitempty"`
+	// Global message ID.
+	MessageId int64 `protobuf:"varint,2,opt,name=message_id,json=messageId,proto3" json:"message_id,omitempty"`
+	Seq       int64 `protobuf:"varint,3,opt,name=seq,proto3" json:"seq,omitempty"`
+	// As in ChannelMessage.
+	LinkPreviews        []*LinkPreview `protobuf:"bytes,4,rep,name=link_previews,json=linkPreviews,proto3" json:"link_previews,omitempty"`
+	LinkPreviewsPending bool           `protobuf:"varint,5,opt,name=link_previews_pending,json=linkPreviewsPending,proto3" json:"link_previews_pending,omitempty"`
+	LinkPreviewsRemoved bool           `protobuf:"varint,6,opt,name=link_previews_removed,json=linkPreviewsRemoved,proto3" json:"link_previews_removed,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
+}
+
+func (x *MessageLinkPreviewsUpdated) Reset() {
+	*x = MessageLinkPreviewsUpdated{}
+	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MessageLinkPreviewsUpdated) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MessageLinkPreviewsUpdated) ProtoMessage() {}
+
+func (x *MessageLinkPreviewsUpdated) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MessageLinkPreviewsUpdated.ProtoReflect.Descriptor instead.
+func (*MessageLinkPreviewsUpdated) Descriptor() ([]byte, []int) {
+	return file_workfort_sharkfin_v1_socket_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *MessageLinkPreviewsUpdated) GetChannel() string {
+	if x != nil {
+		return x.Channel
+	}
+	return ""
+}
+
+func (x *MessageLinkPreviewsUpdated) GetMessageId() int64 {
+	if x != nil {
+		return x.MessageId
+	}
+	return 0
+}
+
+func (x *MessageLinkPreviewsUpdated) GetSeq() int64 {
+	if x != nil {
+		return x.Seq
+	}
+	return 0
+}
+
+func (x *MessageLinkPreviewsUpdated) GetLinkPreviews() []*LinkPreview {
+	if x != nil {
+		return x.LinkPreviews
+	}
+	return nil
+}
+
+func (x *MessageLinkPreviewsUpdated) GetLinkPreviewsPending() bool {
+	if x != nil {
+		return x.LinkPreviewsPending
+	}
+	return false
+}
+
+func (x *MessageLinkPreviewsUpdated) GetLinkPreviewsRemoved() bool {
+	if x != nil {
+		return x.LinkPreviewsRemoved
+	}
+	return false
+}
+
 // PresenceChanged is the `presence` event. The user it is about doesn't get it.
 type PresenceChanged struct {
 	state    protoimpl.MessageState `protogen:"open.v1"`
@@ -2215,7 +2328,7 @@ type PresenceChanged struct {
 
 func (x *PresenceChanged) Reset() {
 	*x = PresenceChanged{}
-	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[33]
+	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2227,7 +2340,7 @@ func (x *PresenceChanged) String() string {
 func (*PresenceChanged) ProtoMessage() {}
 
 func (x *PresenceChanged) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[33]
+	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2240,7 +2353,7 @@ func (x *PresenceChanged) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PresenceChanged.ProtoReflect.Descriptor instead.
 func (*PresenceChanged) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_socket_proto_rawDescGZIP(), []int{33}
+	return file_workfort_sharkfin_v1_socket_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *PresenceChanged) GetUsername() string {
@@ -2290,7 +2403,7 @@ type UserUpdated struct {
 
 func (x *UserUpdated) Reset() {
 	*x = UserUpdated{}
-	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[34]
+	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2302,7 +2415,7 @@ func (x *UserUpdated) String() string {
 func (*UserUpdated) ProtoMessage() {}
 
 func (x *UserUpdated) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[34]
+	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2315,7 +2428,7 @@ func (x *UserUpdated) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserUpdated.ProtoReflect.Descriptor instead.
 func (*UserUpdated) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_socket_proto_rawDescGZIP(), []int{34}
+	return file_workfort_sharkfin_v1_socket_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *UserUpdated) GetUsername() string {
@@ -2347,7 +2460,7 @@ type ChannelRenamed struct {
 
 func (x *ChannelRenamed) Reset() {
 	*x = ChannelRenamed{}
-	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[35]
+	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2359,7 +2472,7 @@ func (x *ChannelRenamed) String() string {
 func (*ChannelRenamed) ProtoMessage() {}
 
 func (x *ChannelRenamed) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[35]
+	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2372,7 +2485,7 @@ func (x *ChannelRenamed) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChannelRenamed.ProtoReflect.Descriptor instead.
 func (*ChannelRenamed) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_socket_proto_rawDescGZIP(), []int{35}
+	return file_workfort_sharkfin_v1_socket_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *ChannelRenamed) GetId() int64 {
@@ -2424,7 +2537,7 @@ type ChannelAliasesChanged struct {
 
 func (x *ChannelAliasesChanged) Reset() {
 	*x = ChannelAliasesChanged{}
-	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[36]
+	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2436,7 +2549,7 @@ func (x *ChannelAliasesChanged) String() string {
 func (*ChannelAliasesChanged) ProtoMessage() {}
 
 func (x *ChannelAliasesChanged) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[36]
+	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2449,7 +2562,7 @@ func (x *ChannelAliasesChanged) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChannelAliasesChanged.ProtoReflect.Descriptor instead.
 func (*ChannelAliasesChanged) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_socket_proto_rawDescGZIP(), []int{36}
+	return file_workfort_sharkfin_v1_socket_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *ChannelAliasesChanged) GetId() int64 {
@@ -2498,7 +2611,7 @@ type ChannelArchived struct {
 
 func (x *ChannelArchived) Reset() {
 	*x = ChannelArchived{}
-	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[37]
+	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2510,7 +2623,7 @@ func (x *ChannelArchived) String() string {
 func (*ChannelArchived) ProtoMessage() {}
 
 func (x *ChannelArchived) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[37]
+	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2523,7 +2636,7 @@ func (x *ChannelArchived) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChannelArchived.ProtoReflect.Descriptor instead.
 func (*ChannelArchived) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_socket_proto_rawDescGZIP(), []int{37}
+	return file_workfort_sharkfin_v1_socket_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *ChannelArchived) GetId() int64 {
@@ -2586,7 +2699,7 @@ type ReadCursorMoved struct {
 
 func (x *ReadCursorMoved) Reset() {
 	*x = ReadCursorMoved{}
-	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[38]
+	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2598,7 +2711,7 @@ func (x *ReadCursorMoved) String() string {
 func (*ReadCursorMoved) ProtoMessage() {}
 
 func (x *ReadCursorMoved) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[38]
+	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2611,7 +2724,7 @@ func (x *ReadCursorMoved) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadCursorMoved.ProtoReflect.Descriptor instead.
 func (*ReadCursorMoved) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_socket_proto_rawDescGZIP(), []int{38}
+	return file_workfort_sharkfin_v1_socket_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *ReadCursorMoved) GetChannel() string {
@@ -2679,7 +2792,7 @@ type ReactionChanged struct {
 
 func (x *ReactionChanged) Reset() {
 	*x = ReactionChanged{}
-	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[39]
+	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2691,7 +2804,7 @@ func (x *ReactionChanged) String() string {
 func (*ReactionChanged) ProtoMessage() {}
 
 func (x *ReactionChanged) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[39]
+	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2704,7 +2817,7 @@ func (x *ReactionChanged) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReactionChanged.ProtoReflect.Descriptor instead.
 func (*ReactionChanged) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_socket_proto_rawDescGZIP(), []int{39}
+	return file_workfort_sharkfin_v1_socket_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *ReactionChanged) GetChannel() string {
@@ -2797,7 +2910,7 @@ type QuestionClosed struct {
 
 func (x *QuestionClosed) Reset() {
 	*x = QuestionClosed{}
-	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[40]
+	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2809,7 +2922,7 @@ func (x *QuestionClosed) String() string {
 func (*QuestionClosed) ProtoMessage() {}
 
 func (x *QuestionClosed) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[40]
+	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2822,7 +2935,7 @@ func (x *QuestionClosed) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use QuestionClosed.ProtoReflect.Descriptor instead.
 func (*QuestionClosed) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_socket_proto_rawDescGZIP(), []int{40}
+	return file_workfort_sharkfin_v1_socket_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *QuestionClosed) GetChannel() string {
@@ -2899,7 +3012,7 @@ type ChecklistUpdated struct {
 
 func (x *ChecklistUpdated) Reset() {
 	*x = ChecklistUpdated{}
-	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[41]
+	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2911,7 +3024,7 @@ func (x *ChecklistUpdated) String() string {
 func (*ChecklistUpdated) ProtoMessage() {}
 
 func (x *ChecklistUpdated) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[41]
+	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2924,7 +3037,7 @@ func (x *ChecklistUpdated) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChecklistUpdated.ProtoReflect.Descriptor instead.
 func (*ChecklistUpdated) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_socket_proto_rawDescGZIP(), []int{41}
+	return file_workfort_sharkfin_v1_socket_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *ChecklistUpdated) GetChannel() string {
@@ -3051,7 +3164,7 @@ type DecisionsChangedEvent struct {
 
 func (x *DecisionsChangedEvent) Reset() {
 	*x = DecisionsChangedEvent{}
-	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[42]
+	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3063,7 +3176,7 @@ func (x *DecisionsChangedEvent) String() string {
 func (*DecisionsChangedEvent) ProtoMessage() {}
 
 func (x *DecisionsChangedEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[42]
+	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3076,7 +3189,7 @@ func (x *DecisionsChangedEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DecisionsChangedEvent.ProtoReflect.Descriptor instead.
 func (*DecisionsChangedEvent) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_socket_proto_rawDescGZIP(), []int{42}
+	return file_workfort_sharkfin_v1_socket_proto_rawDescGZIP(), []int{43}
 }
 
 // SetCardFunctionHandlerRequest is the `card_function_handler` request: this
@@ -3095,7 +3208,7 @@ type SetCardFunctionHandlerRequest struct {
 
 func (x *SetCardFunctionHandlerRequest) Reset() {
 	*x = SetCardFunctionHandlerRequest{}
-	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[43]
+	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3107,7 +3220,7 @@ func (x *SetCardFunctionHandlerRequest) String() string {
 func (*SetCardFunctionHandlerRequest) ProtoMessage() {}
 
 func (x *SetCardFunctionHandlerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[43]
+	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3120,7 +3233,7 @@ func (x *SetCardFunctionHandlerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetCardFunctionHandlerRequest.ProtoReflect.Descriptor instead.
 func (*SetCardFunctionHandlerRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_socket_proto_rawDescGZIP(), []int{43}
+	return file_workfort_sharkfin_v1_socket_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *SetCardFunctionHandlerRequest) GetRegistered() bool {
@@ -3141,7 +3254,7 @@ type SetCardFunctionHandlerResponse struct {
 
 func (x *SetCardFunctionHandlerResponse) Reset() {
 	*x = SetCardFunctionHandlerResponse{}
-	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[44]
+	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[45]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3153,7 +3266,7 @@ func (x *SetCardFunctionHandlerResponse) String() string {
 func (*SetCardFunctionHandlerResponse) ProtoMessage() {}
 
 func (x *SetCardFunctionHandlerResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[44]
+	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[45]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3166,7 +3279,7 @@ func (x *SetCardFunctionHandlerResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SetCardFunctionHandlerResponse.ProtoReflect.Descriptor instead.
 func (*SetCardFunctionHandlerResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_socket_proto_rawDescGZIP(), []int{44}
+	return file_workfort_sharkfin_v1_socket_proto_rawDescGZIP(), []int{45}
 }
 
 func (x *SetCardFunctionHandlerResponse) GetRegistered() bool {
@@ -3204,7 +3317,7 @@ type CardFunctionCalled struct {
 
 func (x *CardFunctionCalled) Reset() {
 	*x = CardFunctionCalled{}
-	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[45]
+	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[46]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3216,7 +3329,7 @@ func (x *CardFunctionCalled) String() string {
 func (*CardFunctionCalled) ProtoMessage() {}
 
 func (x *CardFunctionCalled) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[45]
+	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[46]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3229,7 +3342,7 @@ func (x *CardFunctionCalled) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CardFunctionCalled.ProtoReflect.Descriptor instead.
 func (*CardFunctionCalled) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_socket_proto_rawDescGZIP(), []int{45}
+	return file_workfort_sharkfin_v1_socket_proto_rawDescGZIP(), []int{46}
 }
 
 func (x *CardFunctionCalled) GetCallId() string {
@@ -3311,7 +3424,7 @@ type PresenceMessageNotice struct {
 
 func (x *PresenceMessageNotice) Reset() {
 	*x = PresenceMessageNotice{}
-	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[46]
+	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[47]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3323,7 +3436,7 @@ func (x *PresenceMessageNotice) String() string {
 func (*PresenceMessageNotice) ProtoMessage() {}
 
 func (x *PresenceMessageNotice) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[46]
+	mi := &file_workfort_sharkfin_v1_socket_proto_msgTypes[47]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3336,7 +3449,7 @@ func (x *PresenceMessageNotice) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PresenceMessageNotice.ProtoReflect.Descriptor instead.
 func (*PresenceMessageNotice) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_socket_proto_rawDescGZIP(), []int{46}
+	return file_workfort_sharkfin_v1_socket_proto_rawDescGZIP(), []int{47}
 }
 
 func (x *PresenceMessageNotice) GetChannel() string {
@@ -3516,7 +3629,7 @@ const file_workfort_sharkfin_v1_socket_proto_rawDesc = "" +
 	"\n" +
 	"message_id\x18\x01 \x01(\x03R\tmessageId\x12\x18\n" +
 	"\achannel\x18\x02 \x01(\tR\achannel\x12\x10\n" +
-	"\x03seq\x18\x03 \x01(\x03R\x03seq\"\xcf\x05\n" +
+	"\x03seq\x18\x03 \x01(\x03R\x03seq\"\xff\x06\n" +
 	"\n" +
 	"NewMessage\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\x03R\x02id\x12\x10\n" +
@@ -3537,10 +3650,21 @@ const file_workfort_sharkfin_v1_socket_proto_rawDesc = "" +
 	"\x06notify\x18\x0f \x01(\tR\x06notify\x12S\n" +
 	"\x12custom_emoji_spans\x18\x10 \x03(\v2%.workfort.sharkfin.v1.CustomEmojiSpanR\x10customEmojiSpans\x12I\n" +
 	"\rcustom_emojis\x18\x11 \x03(\v2$.workfort.sharkfin.v1.CustomMediaRefR\fcustomEmojis\x12>\n" +
-	"\asticker\x18\x12 \x01(\v2$.workfort.sharkfin.v1.CustomMediaRefR\astickerB\f\n" +
+	"\asticker\x18\x12 \x01(\v2$.workfort.sharkfin.v1.CustomMediaRefR\asticker\x12F\n" +
+	"\rlink_previews\x18\x13 \x03(\v2!.workfort.sharkfin.v1.LinkPreviewR\flinkPreviews\x122\n" +
+	"\x15link_previews_pending\x18\x14 \x01(\bR\x13linkPreviewsPending\x122\n" +
+	"\x15link_previews_removed\x18\x15 \x01(\bR\x13linkPreviewsRemovedB\f\n" +
 	"\n" +
 	"_thread_idB\v\n" +
-	"\t_metadata\"\x8c\x01\n" +
+	"\t_metadata\"\x97\x02\n" +
+	"\x1aMessageLinkPreviewsUpdated\x12\x18\n" +
+	"\achannel\x18\x01 \x01(\tR\achannel\x12\x1d\n" +
+	"\n" +
+	"message_id\x18\x02 \x01(\x03R\tmessageId\x12\x10\n" +
+	"\x03seq\x18\x03 \x01(\x03R\x03seq\x12F\n" +
+	"\rlink_previews\x18\x04 \x03(\v2!.workfort.sharkfin.v1.LinkPreviewR\flinkPreviews\x122\n" +
+	"\x15link_previews_pending\x18\x05 \x01(\bR\x13linkPreviewsPending\x122\n" +
+	"\x15link_previews_removed\x18\x06 \x01(\bR\x13linkPreviewsRemoved\"\x8c\x01\n" +
 	"\x0fPresenceChanged\x12\x1a\n" +
 	"\busername\x18\x01 \x01(\tR\busername\x12\x16\n" +
 	"\x06status\x18\x02 \x01(\tR\x06status\x12\x14\n" +
@@ -3658,7 +3782,7 @@ func file_workfort_sharkfin_v1_socket_proto_rawDescGZIP() []byte {
 	return file_workfort_sharkfin_v1_socket_proto_rawDescData
 }
 
-var file_workfort_sharkfin_v1_socket_proto_msgTypes = make([]protoimpl.MessageInfo, 48)
+var file_workfort_sharkfin_v1_socket_proto_msgTypes = make([]protoimpl.MessageInfo, 49)
 var file_workfort_sharkfin_v1_socket_proto_goTypes = []any{
 	(*SocketFrame)(nil),                    // 0: workfort.sharkfin.v1.SocketFrame
 	(*SocketError)(nil),                    // 1: workfort.sharkfin.v1.SocketError
@@ -3693,68 +3817,72 @@ var file_workfort_sharkfin_v1_socket_proto_goTypes = []any{
 	(*ReactToMessageRequest)(nil),          // 30: workfort.sharkfin.v1.ReactToMessageRequest
 	(*ListReactionsRequest)(nil),           // 31: workfort.sharkfin.v1.ListReactionsRequest
 	(*NewMessage)(nil),                     // 32: workfort.sharkfin.v1.NewMessage
-	(*PresenceChanged)(nil),                // 33: workfort.sharkfin.v1.PresenceChanged
-	(*UserUpdated)(nil),                    // 34: workfort.sharkfin.v1.UserUpdated
-	(*ChannelRenamed)(nil),                 // 35: workfort.sharkfin.v1.ChannelRenamed
-	(*ChannelAliasesChanged)(nil),          // 36: workfort.sharkfin.v1.ChannelAliasesChanged
-	(*ChannelArchived)(nil),                // 37: workfort.sharkfin.v1.ChannelArchived
-	(*ReadCursorMoved)(nil),                // 38: workfort.sharkfin.v1.ReadCursorMoved
-	(*ReactionChanged)(nil),                // 39: workfort.sharkfin.v1.ReactionChanged
-	(*QuestionClosed)(nil),                 // 40: workfort.sharkfin.v1.QuestionClosed
-	(*ChecklistUpdated)(nil),               // 41: workfort.sharkfin.v1.ChecklistUpdated
-	(*DecisionsChangedEvent)(nil),          // 42: workfort.sharkfin.v1.DecisionsChangedEvent
-	(*SetCardFunctionHandlerRequest)(nil),  // 43: workfort.sharkfin.v1.SetCardFunctionHandlerRequest
-	(*SetCardFunctionHandlerResponse)(nil), // 44: workfort.sharkfin.v1.SetCardFunctionHandlerResponse
-	(*CardFunctionCalled)(nil),             // 45: workfort.sharkfin.v1.CardFunctionCalled
-	(*PresenceMessageNotice)(nil),          // 46: workfort.sharkfin.v1.PresenceMessageNotice
-	nil,                                    // 47: workfort.sharkfin.v1.GetServerSettingsResponse.SettingsEntry
-	(*structpb.Struct)(nil),                // 48: google.protobuf.Struct
-	(*CustomMediaError)(nil),               // 49: workfort.sharkfin.v1.CustomMediaError
-	(*timestamppb.Timestamp)(nil),          // 50: google.protobuf.Timestamp
-	(*UserStatus)(nil),                     // 51: workfort.sharkfin.v1.UserStatus
-	(*structpb.Value)(nil),                 // 52: google.protobuf.Value
-	(*CustomEmojiSpan)(nil),                // 53: workfort.sharkfin.v1.CustomEmojiSpan
-	(*ChannelMessage)(nil),                 // 54: workfort.sharkfin.v1.ChannelMessage
-	(*Attachment)(nil),                     // 55: workfort.sharkfin.v1.Attachment
-	(*CustomMediaRef)(nil),                 // 56: workfort.sharkfin.v1.CustomMediaRef
-	(*ReactionGroup)(nil),                  // 57: workfort.sharkfin.v1.ReactionGroup
-	(*QuestionAnswer)(nil),                 // 58: workfort.sharkfin.v1.QuestionAnswer
-	(*ChecklistItemState)(nil),             // 59: workfort.sharkfin.v1.ChecklistItemState
-	(*CallAgentFunctionMessage)(nil),       // 60: workfort.sharkfin.v1.CallAgentFunctionMessage
+	(*MessageLinkPreviewsUpdated)(nil),     // 33: workfort.sharkfin.v1.MessageLinkPreviewsUpdated
+	(*PresenceChanged)(nil),                // 34: workfort.sharkfin.v1.PresenceChanged
+	(*UserUpdated)(nil),                    // 35: workfort.sharkfin.v1.UserUpdated
+	(*ChannelRenamed)(nil),                 // 36: workfort.sharkfin.v1.ChannelRenamed
+	(*ChannelAliasesChanged)(nil),          // 37: workfort.sharkfin.v1.ChannelAliasesChanged
+	(*ChannelArchived)(nil),                // 38: workfort.sharkfin.v1.ChannelArchived
+	(*ReadCursorMoved)(nil),                // 39: workfort.sharkfin.v1.ReadCursorMoved
+	(*ReactionChanged)(nil),                // 40: workfort.sharkfin.v1.ReactionChanged
+	(*QuestionClosed)(nil),                 // 41: workfort.sharkfin.v1.QuestionClosed
+	(*ChecklistUpdated)(nil),               // 42: workfort.sharkfin.v1.ChecklistUpdated
+	(*DecisionsChangedEvent)(nil),          // 43: workfort.sharkfin.v1.DecisionsChangedEvent
+	(*SetCardFunctionHandlerRequest)(nil),  // 44: workfort.sharkfin.v1.SetCardFunctionHandlerRequest
+	(*SetCardFunctionHandlerResponse)(nil), // 45: workfort.sharkfin.v1.SetCardFunctionHandlerResponse
+	(*CardFunctionCalled)(nil),             // 46: workfort.sharkfin.v1.CardFunctionCalled
+	(*PresenceMessageNotice)(nil),          // 47: workfort.sharkfin.v1.PresenceMessageNotice
+	nil,                                    // 48: workfort.sharkfin.v1.GetServerSettingsResponse.SettingsEntry
+	(*structpb.Struct)(nil),                // 49: google.protobuf.Struct
+	(*CustomMediaError)(nil),               // 50: workfort.sharkfin.v1.CustomMediaError
+	(*timestamppb.Timestamp)(nil),          // 51: google.protobuf.Timestamp
+	(*UserStatus)(nil),                     // 52: workfort.sharkfin.v1.UserStatus
+	(*structpb.Value)(nil),                 // 53: google.protobuf.Value
+	(*CustomEmojiSpan)(nil),                // 54: workfort.sharkfin.v1.CustomEmojiSpan
+	(*ChannelMessage)(nil),                 // 55: workfort.sharkfin.v1.ChannelMessage
+	(*Attachment)(nil),                     // 56: workfort.sharkfin.v1.Attachment
+	(*CustomMediaRef)(nil),                 // 57: workfort.sharkfin.v1.CustomMediaRef
+	(*LinkPreview)(nil),                    // 58: workfort.sharkfin.v1.LinkPreview
+	(*ReactionGroup)(nil),                  // 59: workfort.sharkfin.v1.ReactionGroup
+	(*QuestionAnswer)(nil),                 // 60: workfort.sharkfin.v1.QuestionAnswer
+	(*ChecklistItemState)(nil),             // 61: workfort.sharkfin.v1.ChecklistItemState
+	(*CallAgentFunctionMessage)(nil),       // 62: workfort.sharkfin.v1.CallAgentFunctionMessage
 }
 var file_workfort_sharkfin_v1_socket_proto_depIdxs = []int32{
-	48, // 0: workfort.sharkfin.v1.SocketFrame.d:type_name -> google.protobuf.Struct
-	49, // 1: workfort.sharkfin.v1.SocketError.custom_media:type_name -> workfort.sharkfin.v1.CustomMediaError
+	49, // 0: workfort.sharkfin.v1.SocketFrame.d:type_name -> google.protobuf.Struct
+	50, // 1: workfort.sharkfin.v1.SocketError.custom_media:type_name -> workfort.sharkfin.v1.CustomMediaError
 	5,  // 2: workfort.sharkfin.v1.ListChatUsersResponse.users:type_name -> workfort.sharkfin.v1.ChatUser
-	50, // 3: workfort.sharkfin.v1.ChatUser.last_seen:type_name -> google.protobuf.Timestamp
-	48, // 4: workfort.sharkfin.v1.ChatUser.metadata:type_name -> google.protobuf.Struct
-	51, // 5: workfort.sharkfin.v1.ChatUser.status:type_name -> workfort.sharkfin.v1.UserStatus
-	52, // 6: workfort.sharkfin.v1.SocketSendMessageRequest.a2ui:type_name -> google.protobuf.Value
-	53, // 7: workfort.sharkfin.v1.SocketSendMessageRequest.custom_emoji_spans:type_name -> workfort.sharkfin.v1.CustomEmojiSpan
-	54, // 8: workfort.sharkfin.v1.ListFeedResponse.messages:type_name -> workfort.sharkfin.v1.ChannelMessage
-	54, // 9: workfort.sharkfin.v1.ListUnreadMessagesResponse.messages:type_name -> workfort.sharkfin.v1.ChannelMessage
+	51, // 3: workfort.sharkfin.v1.ChatUser.last_seen:type_name -> google.protobuf.Timestamp
+	49, // 4: workfort.sharkfin.v1.ChatUser.metadata:type_name -> google.protobuf.Struct
+	52, // 5: workfort.sharkfin.v1.ChatUser.status:type_name -> workfort.sharkfin.v1.UserStatus
+	53, // 6: workfort.sharkfin.v1.SocketSendMessageRequest.a2ui:type_name -> google.protobuf.Value
+	54, // 7: workfort.sharkfin.v1.SocketSendMessageRequest.custom_emoji_spans:type_name -> workfort.sharkfin.v1.CustomEmojiSpan
+	55, // 8: workfort.sharkfin.v1.ListFeedResponse.messages:type_name -> workfort.sharkfin.v1.ChannelMessage
+	55, // 9: workfort.sharkfin.v1.ListUnreadMessagesResponse.messages:type_name -> workfort.sharkfin.v1.ChannelMessage
 	12, // 10: workfort.sharkfin.v1.ListUnreadCountsResponse.counts:type_name -> workfort.sharkfin.v1.UnreadCount
 	14, // 11: workfort.sharkfin.v1.ListDirectMessagesResponse.dms:type_name -> workfort.sharkfin.v1.DirectMessage
-	47, // 12: workfort.sharkfin.v1.GetServerSettingsResponse.settings:type_name -> workfort.sharkfin.v1.GetServerSettingsResponse.SettingsEntry
-	50, // 13: workfort.sharkfin.v1.MentionGroup.created_at:type_name -> google.protobuf.Timestamp
+	48, // 12: workfort.sharkfin.v1.GetServerSettingsResponse.settings:type_name -> workfort.sharkfin.v1.GetServerSettingsResponse.SettingsEntry
+	51, // 13: workfort.sharkfin.v1.MentionGroup.created_at:type_name -> google.protobuf.Timestamp
 	22, // 14: workfort.sharkfin.v1.ListMentionGroupsResponse.groups:type_name -> workfort.sharkfin.v1.MentionGroup
 	29, // 15: workfort.sharkfin.v1.ListHandlesResponse.handles:type_name -> workfort.sharkfin.v1.Handle
-	55, // 16: workfort.sharkfin.v1.NewMessage.attachments:type_name -> workfort.sharkfin.v1.Attachment
-	53, // 17: workfort.sharkfin.v1.NewMessage.custom_emoji_spans:type_name -> workfort.sharkfin.v1.CustomEmojiSpan
-	56, // 18: workfort.sharkfin.v1.NewMessage.custom_emojis:type_name -> workfort.sharkfin.v1.CustomMediaRef
-	56, // 19: workfort.sharkfin.v1.NewMessage.sticker:type_name -> workfort.sharkfin.v1.CustomMediaRef
-	48, // 20: workfort.sharkfin.v1.UserUpdated.metadata:type_name -> google.protobuf.Struct
-	57, // 21: workfort.sharkfin.v1.ReactionChanged.reactions:type_name -> workfort.sharkfin.v1.ReactionGroup
-	56, // 22: workfort.sharkfin.v1.ReactionChanged.custom_emoji:type_name -> workfort.sharkfin.v1.CustomMediaRef
-	58, // 23: workfort.sharkfin.v1.QuestionClosed.response:type_name -> workfort.sharkfin.v1.QuestionAnswer
-	59, // 24: workfort.sharkfin.v1.ChecklistUpdated.checklist_state:type_name -> workfort.sharkfin.v1.ChecklistItemState
-	50, // 25: workfort.sharkfin.v1.CardFunctionCalled.deadline_at:type_name -> google.protobuf.Timestamp
-	60, // 26: workfort.sharkfin.v1.CardFunctionCalled.call:type_name -> workfort.sharkfin.v1.CallAgentFunctionMessage
-	27, // [27:27] is the sub-list for method output_type
-	27, // [27:27] is the sub-list for method input_type
-	27, // [27:27] is the sub-list for extension type_name
-	27, // [27:27] is the sub-list for extension extendee
-	0,  // [0:27] is the sub-list for field type_name
+	56, // 16: workfort.sharkfin.v1.NewMessage.attachments:type_name -> workfort.sharkfin.v1.Attachment
+	54, // 17: workfort.sharkfin.v1.NewMessage.custom_emoji_spans:type_name -> workfort.sharkfin.v1.CustomEmojiSpan
+	57, // 18: workfort.sharkfin.v1.NewMessage.custom_emojis:type_name -> workfort.sharkfin.v1.CustomMediaRef
+	57, // 19: workfort.sharkfin.v1.NewMessage.sticker:type_name -> workfort.sharkfin.v1.CustomMediaRef
+	58, // 20: workfort.sharkfin.v1.NewMessage.link_previews:type_name -> workfort.sharkfin.v1.LinkPreview
+	58, // 21: workfort.sharkfin.v1.MessageLinkPreviewsUpdated.link_previews:type_name -> workfort.sharkfin.v1.LinkPreview
+	49, // 22: workfort.sharkfin.v1.UserUpdated.metadata:type_name -> google.protobuf.Struct
+	59, // 23: workfort.sharkfin.v1.ReactionChanged.reactions:type_name -> workfort.sharkfin.v1.ReactionGroup
+	57, // 24: workfort.sharkfin.v1.ReactionChanged.custom_emoji:type_name -> workfort.sharkfin.v1.CustomMediaRef
+	60, // 25: workfort.sharkfin.v1.QuestionClosed.response:type_name -> workfort.sharkfin.v1.QuestionAnswer
+	61, // 26: workfort.sharkfin.v1.ChecklistUpdated.checklist_state:type_name -> workfort.sharkfin.v1.ChecklistItemState
+	51, // 27: workfort.sharkfin.v1.CardFunctionCalled.deadline_at:type_name -> google.protobuf.Timestamp
+	62, // 28: workfort.sharkfin.v1.CardFunctionCalled.call:type_name -> workfort.sharkfin.v1.CallAgentFunctionMessage
+	29, // [29:29] is the sub-list for method output_type
+	29, // [29:29] is the sub-list for method input_type
+	29, // [29:29] is the sub-list for extension type_name
+	29, // [29:29] is the sub-list for extension extendee
+	0,  // [0:29] is the sub-list for field type_name
 }
 
 func init() { file_workfort_sharkfin_v1_socket_proto_init() }
@@ -3772,16 +3900,16 @@ func file_workfort_sharkfin_v1_socket_proto_init() {
 	file_workfort_sharkfin_v1_socket_proto_msgTypes[7].OneofWrappers = []any{}
 	file_workfort_sharkfin_v1_socket_proto_msgTypes[9].OneofWrappers = []any{}
 	file_workfort_sharkfin_v1_socket_proto_msgTypes[32].OneofWrappers = []any{}
-	file_workfort_sharkfin_v1_socket_proto_msgTypes[37].OneofWrappers = []any{}
-	file_workfort_sharkfin_v1_socket_proto_msgTypes[43].OneofWrappers = []any{}
+	file_workfort_sharkfin_v1_socket_proto_msgTypes[38].OneofWrappers = []any{}
 	file_workfort_sharkfin_v1_socket_proto_msgTypes[44].OneofWrappers = []any{}
+	file_workfort_sharkfin_v1_socket_proto_msgTypes[45].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_sharkfin_v1_socket_proto_rawDesc), len(file_workfort_sharkfin_v1_socket_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   48,
+			NumMessages:   49,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
