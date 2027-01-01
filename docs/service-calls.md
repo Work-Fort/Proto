@@ -305,6 +305,31 @@ Some hand-written readers would misread the generated form without an error:
   [`agent_api.proto`](../proto/workfort/hive/v1/agent_api.proto), "Owner-lend check", and
   [`authz_invalidation.proto`](../proto/workfort/hive/v1/authz_invalidation.proto), with
   cases in [`hive_authz_invalidation.json`](../contract-tests/hive_authz_invalidation.json).
+- **Session-only devices.** A device registered with `session_only` (a shared browser tab, or
+  a serial port without a hardware ID) has no standing grants. Its owner reads and replaces
+  the list of who may use it with `GET` and `PUT /v1/remote-devices/{id}/session-grants`.
+  Nexus keeps the list in memory for that one registration: it starts empty, and it is gone
+  when the share ends. In a cluster only the `session_only` flag is replicated; other nodes
+  read the current list from the node that has the device (`LocalRemoteDeviceRecord.session_grants`).
+  Nexus sends the list to Hive as `session_grants` in `/v1/authz/check`:
+  - Absent `session_grants` is a standing check against the grants stored in Hive.
+    Present, also as `{}`, checks only that list: `{}` denies everyone and never falls back
+    to stored grants. So Nexus always sets it for a session-only device, and Hive checks
+    whether it is present, not whether its lists are empty. It can't be combined with
+    `owner_lend`.
+  - Hive adopts `session_grants` first. Nexus accepts only `allowed` with the reason
+    `session_agent` or `session_team`. An older Hive ignores the field and answers from stored
+    grants with `granted_agent` or `granted_team`, which Nexus takes as a denial.
+  - An older Nexus ignores `session_only` and registers an ordinary device. A client checks
+    `session_only` in `RemoteDevice` before it treats the share as session-only.
+  - Neither kind of grant has a limit on its number: not the standing ones
+    (`PutDeviceGrantsRequest`, which was documented with at most 256) and not the session ones.
+    Only the general limit on the size of a request applies.
+
+  The rules are in [`agent_api.proto`](../proto/workfort/hive/v1/agent_api.proto),
+  "Session-grant check", and at `RemoteDeviceSessionGrants` in
+  [`vm_api.proto`](../proto/workfort/nexus/v1/vm_api.proto), with cases in
+  [`hive_session_device_grants.json`](../contract-tests/hive_session_device_grants.json).
 - **Agent pauses.** Hive adopts `agent_pause`, `/v1/agents/me/pause/watch` and
   `/v1/fleet/...` first, then Adjutant, and UIs offer a pause last: an older runner
   ignores `agent_pause` and keeps working. The wire helpers leave out `paused` when it
@@ -431,7 +456,7 @@ exists here and at least one side still uses a hand-written struct.
 | Hive → Nexus | VMs, exec, drives, images, peers | `nexus/v1/vm_api.proto` | Defined |
 | Hive → Adjutant | `adjutant drain --status --json`, run through Nexus exec | `DrainStatus` (`adjutant/v1/drain.proto`) | Defined |
 | Agents → Adjutant | `websearch` and `websearch --providers`, run as a command | `WebSearchResponse`, `WebSearchProviders` (`adjutant/v1/web_search.proto`) | Defined |
-| Nexus → Hive | permission check, also of the recipient when an owner lends a device (`owner_lend`) | `CheckAuthzRequest` / `CheckAuthzResponse` | Defined |
+| Nexus → Hive | permission check, also of the recipient when an owner lends a device (`owner_lend`), and against the list of a session-only device (`session_grants`) | `CheckAuthzRequest` / `CheckAuthzResponse` | Defined |
 | Nexus → Hive | feed of authorization changes (`GET /v1/authz/invalidations/stream`, server-sent events) | `StreamAuthzInvalidationsRequest`, `AuthzInvalidationEvent` (`hive/v1/authz_invalidation.proto`) | Defined; new here |
 | Nexus → Pylon | VM lifecycle webhooks (`vm.created`, `vm.started`, `vm.stopped`, `vm.deleted`, `vm.moved`) | `VmEvent` with `VmEndpoint` (`nexus/v1/vm.proto`) | Defined; not sent yet |
 | Nexus → Combine | web bundle upload | `web_bundle.proto` | Typed |
@@ -493,9 +518,9 @@ exists here and at least one side still uses a hand-written struct.
 | Clients → Hive | whether an agent is in the worker pool (`/v1/agents/{agent_id}/worker-pool-eligibility`) | `WorkerPoolEligibility` (`hive/v1/worker_enrollment.proto`) | Defined; new here |
 | Clients → Nexus | run a command in a VM with binary stdin, stdout and stderr (`GET /v1/vms/{id}/exec/stream`, WebSocket); see [Exec stream in Nexus](#exec-stream-in-nexus) | `ExecStreamClientMessage`, `ExecStreamServerMessage` (`nexus/v1/vm_api.proto`) | Defined; new here |
 | Flow and other clients → Nexus | exec tokens for one VM: mint with a keyed create or `POST /v1/vms/{id}/exec-tokens`, revoke one or all (`DELETE`); see [Exec tokens in Nexus](#exec-tokens-in-nexus) | `CreateExecTokenRequest`, `ExecTokenGrant` (`nexus/v1/vm_api.proto`), `CreateVmResponse.exec_token` (`nexus/v1/keyed_create_api.proto`) | Defined; new here |
-| Scope → Nexus | remote devices: list, lend (`POST /v1/remote-devices/{id}/lease`), extend (`PATCH`, new) | `RemoteDeviceList`, `LeaseRemoteDeviceRequest`, `ExtendRemoteDeviceLeaseRequest`, `RemoteDeviceLease` (`nexus/v1/vm_api.proto`) | Defined |
+| Scope → Nexus | remote devices: list, lend (`POST /v1/remote-devices/{id}/lease`), extend (`PATCH`, new); who may use a session-only device (`GET` and `PUT /v1/remote-devices/{id}/session-grants`, new) | `RemoteDeviceList`, `LeaseRemoteDeviceRequest`, `ExtendRemoteDeviceLeaseRequest`, `RemoteDeviceLease`, `PutRemoteDeviceSessionGrantsRequest`, `RemoteDeviceSessionGrants` (`nexus/v1/vm_api.proto`) | Defined |
 | Scope ↔ Nexus | `GET /v1/remote-devices/connect` WebSocket control frames | `RegisterRemoteDevicesFrame`, `RemoteDevicesRegisteredFrame`, `RemoteDeviceLeaseUpdatedFrame`, `RemoteDeviceStreamOpenFrame`, `RemoteDeviceStreamReadyFrame`, `RemoteDeviceStreamCloseFrame`, `RemoteDeviceTunnelErrorFrame` (`nexus/v1/remote_device_tunnel.proto`) | Defined; an ended lease is `"lease": null` today and left out by the wire helpers |
-| Nexus ↔ Nexus (nodes of one cluster) | remote devices of another node: local query, lease, attach to a VM or job that is being created, VM resolution, bridges, lease confirmation (reserved or committed) and end, stream handshake; ownership of devices, recorded by quorum: claim, renew, release, lease projection, cutover coverage (`/v1/peer/remote-devices/...`) | `nexus/v1/remote_device_peer.proto` | Defined; new here |
+| Nexus ↔ Nexus (nodes of one cluster) | remote devices of another node: local query, lease, session grants, attach to a VM or job that is being created, VM resolution, bridges, lease confirmation (reserved or committed) and end, stream handshake; ownership of devices, recorded by quorum: claim, renew, release, lease projection, cutover coverage (`/v1/peer/remote-devices/...`) | `nexus/v1/remote_device_peer.proto` | Defined; new here |
 | Nexus ↔ Nexus (nodes of one cluster) | placement of a job with isolation: list capabilities, admit, resolve or fence, cancel (`/v1/cluster/placements/v2/isolated...`); both sides refuse unknown fields and enum values | `nexus/v1/isolated_placement.proto` | Defined; new here |
 | Nexus → Adjutant (in a VM) | file `/run/nexus/remote-devices/endpoints.json`, read-only in the VM: the devices currently leased to it | `RemoteDeviceEndpointSnapshot` (`nexus/v1/remote_device_endpoints.proto`) | Defined; new here |
 | Scope ↔ Scope's root service | local Unix socket for sudo approvals (Linux), one JSON object per line | `SudoApprovalRequestFrame`, `SudoApprovalAnswerFrame`, `SudoApprovalResolvedFrame`, `SudoApprovalFinishedFrame`, `SudoApprovalFinishedAckFrame`, `SudoApprovalDeviceKeyFrame`, `SudoApprovalSignFrame`, `SudoApprovalSignJobOffFrame`, `SudoApprovalSignedFrame`, `SudoApprovalErrorFrame` (`scope/v1/sudo_approval.proto`) | Defined; new here |
@@ -1799,7 +1824,7 @@ its `/api/v1/channels/{channel}/messages/{seq}/references` route, its `.../card-
 its `/api/v1/live-designs...` and `/api/v1/channels/{channel}/live-designs` routes,
 its `/api/v1/me/avatar`, `/api/v1/avatars/{avatar_ref}`, `/api/v1/me/status`, `/api/v1/auto-away-policy` and `/api/v1/me/auto-away` routes,
 the `.../policy/setup-grants/...` routes of Flow, Hive, Combine and Sharkfin, Combine's `/api/v1/repos/{repo}/revisions/...` and `/api/v1/repos/{repo}/paths` routes,
-Hive's `/v1/directory/teams/history-checkpoint`, `/v1/authz/invalidations/stream`, `/v1/agents/me/pause/watch`, `/v1/fleet/...`, `/v1/documents/{id}/attachments`, `/v1/me/devices/grants`, `/v1/runtime-env...` and `/v1/settings/keepers` routes, Pylon's `/api/shared-ui/...`, `/v1/preview-targets...`, `/v1/previews...` and `/.well-known/workfort/preview-launch/redeem` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`,
+Hive's `/v1/directory/teams/history-checkpoint`, `/v1/authz/invalidations/stream`, `/v1/agents/me/pause/watch`, `/v1/fleet/...`, `/v1/documents/{id}/attachments`, `/v1/me/devices/grants`, `/v1/runtime-env...` and `/v1/settings/keepers` routes, Pylon's `/api/shared-ui/...`, `/v1/preview-targets...`, `/v1/previews...` and `/.well-known/workfort/preview-launch/redeem` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`, `/v1/remote-devices/{id}/session-grants`,
 `GET /v1/vms/{id}/exec/stream`, `/v1/vms/{id}/exec-tokens...`, `/v1/config/exec` and the `/v1/peer/remote-devices/...` and `/v1/delegated/jobs/{id}/...` routes, are newer: their types were added here first.
 
 `A` → `B` is the request and the answer; a single type is the only JSON body. "Typed"
@@ -1812,11 +1837,11 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | --- | --- | --- | --- | --- |
 | Flow | 216 | 185 | 31 | 0 |
 | Hive | 252 | 218 | 34 | 0 |
-| Nexus | 290 | 233 | 57 | 0 |
+| Nexus | 294 | 237 | 57 | 0 |
 | Combine | 178 | 165 | 13 | 0 |
 | Sharkfin | 184 | 152 | 32 | 0 |
 | Pylon | 74 | 55 | 19 | 0 |
-| **All** | 1194 | 1008 | 186 | 0 |
+| **All** | 1198 | 1012 | 186 | 0 |
 
 ### Flow
 
@@ -2482,6 +2507,8 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | POST | `/v1/peer/remote-devices/{id}/lease` | `PeerLeaseRemoteDeviceRequest` → `RemoteDeviceLease` |
 | PATCH | `/v1/peer/remote-devices/{id}/lease` | `PeerExtendRemoteDeviceLeaseRequest` → `RemoteDeviceLease` |
 | DELETE | `/v1/peer/remote-devices/{id}/lease` | `PeerUnleaseRemoteDeviceRequest` |
+| PUT | `/v1/peer/remote-devices/{id}/session-grants` | `PeerPutRemoteDeviceSessionGrantsRequest` → `RemoteDeviceSessionGrants` |
+| POST | `/v1/peer/remote-devices/{id}/session-grants/query` | `PeerGetRemoteDeviceSessionGrantsRequest` → `RemoteDeviceSessionGrants` |
 | GET | `/v1/peers` | `ListPeersResponse` |
 | any | `/v1/peers/{name}/{rest...}` | None: between nodes of one Nexus cluster, so the same service |
 | GET | `/v1/prometheus/targets` | None: read by Prometheus service discovery |
@@ -2502,6 +2529,8 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | POST | `/v1/remote-devices/{id}/lease` | `LeaseRemoteDeviceRequest` → `RemoteDeviceLease` |
 | PATCH | `/v1/remote-devices/{id}/lease` | `ExtendRemoteDeviceLeaseRequest` → `RemoteDeviceLease` |
 | DELETE | `/v1/remote-devices/{id}/lease` | None: no JSON body |
+| GET | `/v1/remote-devices/{id}/session-grants` | `RemoteDeviceSessionGrants` |
+| PUT | `/v1/remote-devices/{id}/session-grants` | `PutRemoteDeviceSessionGrantsRequest` → `RemoteDeviceSessionGrants` |
 | GET | `/v1/resources` | bare array of `MachineResource` |
 | GET | `/v1/sd/prometheus` | None: read by Prometheus service discovery |
 | POST | `/v1/state/apply` | `ApplyServerStateResponse` |

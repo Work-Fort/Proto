@@ -313,4 +313,8 @@ message ClusterRemoteDevice {
   // free or the row is a tombstone.
   RemoteDeviceLease lease = 16;
   int64 updated_at = 17;
+  // See RemoteDevice.session_only. Every claim sets it again. Only this flag is
+  // replicated, never the list of who may use the device: that stays in the memory of
+  // the owner node, which others ask for LocalRemoteDeviceRecord.session_grants.
+  bool session_only = 18;
 }

@@ -1756,7 +1756,12 @@ type CheckAuthzRequest struct {
 	// principal is eligible, without a standing grant. Services with a global
 	// authz:check only. It says nothing about the owner's consent, and is never a
 	// second try after a denial. See "Owner-lend check" at the top.
-	OwnerLend     bool `protobuf:"varint,4,opt,name=owner_lend,json=ownerLend,proto3" json:"owner_lend,omitempty"`
+	OwnerLend bool `protobuf:"varint,4,opt,name=owner_lend,json=ownerLend,proto3" json:"owner_lend,omitempty"`
+	// Who may use a session-only device. Absent: check the stored grants. Present, also
+	// when empty: check only these and never the stored grants, so empty denies
+	// everyone. Services with a global authz:check only, and never together with
+	// owner_lend. See "Session-grant check" at the top.
+	SessionGrants *SessionDeviceGrants `protobuf:"bytes,5,opt,name=session_grants,json=sessionGrants,proto3" json:"session_grants,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1819,6 +1824,70 @@ func (x *CheckAuthzRequest) GetOwnerLend() bool {
 	return false
 }
 
+func (x *CheckAuthzRequest) GetSessionGrants() *SessionDeviceGrants {
+	if x != nil {
+		return x.SessionGrants
+	}
+	return nil
+}
+
+// SessionDeviceGrants is the whole list of who may use one session-only device, as the
+// checking service has it in memory. Hive doesn't store it. There is no limit on the
+// number of IDs.
+type SessionDeviceGrants struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Canonical agent IDs.
+	AgentIds []string `protobuf:"bytes,1,rep,name=agent_ids,json=agentIds,proto3" json:"agent_ids,omitempty"`
+	// Canonical team IDs, never names. Each allows every member of the team.
+	TeamIds       []string `protobuf:"bytes,2,rep,name=team_ids,json=teamIds,proto3" json:"team_ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SessionDeviceGrants) Reset() {
+	*x = SessionDeviceGrants{}
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SessionDeviceGrants) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SessionDeviceGrants) ProtoMessage() {}
+
+func (x *SessionDeviceGrants) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SessionDeviceGrants.ProtoReflect.Descriptor instead.
+func (*SessionDeviceGrants) Descriptor() ([]byte, []int) {
+	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *SessionDeviceGrants) GetAgentIds() []string {
+	if x != nil {
+		return x.AgentIds
+	}
+	return nil
+}
+
+func (x *SessionDeviceGrants) GetTeamIds() []string {
+	if x != nil {
+		return x.TeamIds
+	}
+	return nil
+}
+
 // AuthzResource is what a capability is used on.
 type AuthzResource struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1836,7 +1905,7 @@ type AuthzResource struct {
 
 func (x *AuthzResource) Reset() {
 	*x = AuthzResource{}
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[21]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1848,7 +1917,7 @@ func (x *AuthzResource) String() string {
 func (*AuthzResource) ProtoMessage() {}
 
 func (x *AuthzResource) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[21]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1861,7 +1930,7 @@ func (x *AuthzResource) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuthzResource.ProtoReflect.Descriptor instead.
 func (*AuthzResource) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{21}
+	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *AuthzResource) GetType() string {
@@ -1905,7 +1974,8 @@ type CheckAuthzResponse struct {
 	Allowed bool                   `protobuf:"varint,1,opt,name=allowed,proto3" json:"allowed,omitempty"`
 	// Open reason (for example "owner", "granted_agent", "not_granted",
 	// "unknown_principal", "missing_capability"). "owner_lend" only for an allowed
-	// check with owner_lend.
+	// check with owner_lend. "session_agent" and "session_team" only for an allowed
+	// check with session_grants, which allows with no other reason.
 	Reason        string `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1913,7 +1983,7 @@ type CheckAuthzResponse struct {
 
 func (x *CheckAuthzResponse) Reset() {
 	*x = CheckAuthzResponse{}
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[22]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1925,7 +1995,7 @@ func (x *CheckAuthzResponse) String() string {
 func (*CheckAuthzResponse) ProtoMessage() {}
 
 func (x *CheckAuthzResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[22]
+	mi := &file_workfort_hive_v1_agent_api_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1938,7 +2008,7 @@ func (x *CheckAuthzResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CheckAuthzResponse.ProtoReflect.Descriptor instead.
 func (*CheckAuthzResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{22}
+	return file_workfort_hive_v1_agent_api_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *CheckAuthzResponse) GetAllowed() bool {
@@ -2118,7 +2188,7 @@ const file_workfort_hive_v1_agent_api_proto_rawDesc = "" +
 	"\x03key\x18\n" +
 	" \x01(\tR\x03key\"C\n" +
 	"\x13ListApiKeysResponse\x12,\n" +
-	"\x04keys\x18\x01 \x03(\v2\x18.workfort.hive.v1.ApiKeyR\x04keys\"\xad\x01\n" +
+	"\x04keys\x18\x01 \x03(\v2\x18.workfort.hive.v1.ApiKeyR\x04keys\"\xfb\x01\n" +
 	"\x11CheckAuthzRequest\x12\x1e\n" +
 	"\n" +
 	"capability\x18\x01 \x01(\tR\n" +
@@ -2126,7 +2196,11 @@ const file_workfort_hive_v1_agent_api_proto_rawDesc = "" +
 	"\tprincipal\x18\x02 \x01(\tR\tprincipal\x12;\n" +
 	"\bresource\x18\x03 \x01(\v2\x1f.workfort.hive.v1.AuthzResourceR\bresource\x12\x1d\n" +
 	"\n" +
-	"owner_lend\x18\x04 \x01(\bR\townerLend\"y\n" +
+	"owner_lend\x18\x04 \x01(\bR\townerLend\x12L\n" +
+	"\x0esession_grants\x18\x05 \x01(\v2%.workfort.hive.v1.SessionDeviceGrantsR\rsessionGrants\"M\n" +
+	"\x13SessionDeviceGrants\x12\x1b\n" +
+	"\tagent_ids\x18\x01 \x03(\tR\bagentIds\x12\x19\n" +
+	"\bteam_ids\x18\x02 \x03(\tR\ateamIds\"y\n" +
 	"\rAuthzResource\x12\x12\n" +
 	"\x04type\x18\x01 \x01(\tR\x04type\x12\x12\n" +
 	"\x04kind\x18\x02 \x01(\tR\x04kind\x12\x16\n" +
@@ -2154,7 +2228,7 @@ func file_workfort_hive_v1_agent_api_proto_rawDescGZIP() []byte {
 }
 
 var file_workfort_hive_v1_agent_api_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_workfort_hive_v1_agent_api_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
+var file_workfort_hive_v1_agent_api_proto_msgTypes = make([]protoimpl.MessageInfo, 24)
 var file_workfort_hive_v1_agent_api_proto_goTypes = []any{
 	(AgentAccessState)(0),               // 0: workfort.hive.v1.AgentAccessState
 	(*AgentRecord)(nil),                 // 1: workfort.hive.v1.AgentRecord
@@ -2178,44 +2252,46 @@ var file_workfort_hive_v1_agent_api_proto_goTypes = []any{
 	(*CreateApiKeyResponse)(nil),        // 19: workfort.hive.v1.CreateApiKeyResponse
 	(*ListApiKeysResponse)(nil),         // 20: workfort.hive.v1.ListApiKeysResponse
 	(*CheckAuthzRequest)(nil),           // 21: workfort.hive.v1.CheckAuthzRequest
-	(*AuthzResource)(nil),               // 22: workfort.hive.v1.AuthzResource
-	(*CheckAuthzResponse)(nil),          // 23: workfort.hive.v1.CheckAuthzResponse
-	(*timestamppb.Timestamp)(nil),       // 24: google.protobuf.Timestamp
+	(*SessionDeviceGrants)(nil),         // 22: workfort.hive.v1.SessionDeviceGrants
+	(*AuthzResource)(nil),               // 23: workfort.hive.v1.AuthzResource
+	(*CheckAuthzResponse)(nil),          // 24: workfort.hive.v1.CheckAuthzResponse
+	(*timestamppb.Timestamp)(nil),       // 25: google.protobuf.Timestamp
 }
 var file_workfort_hive_v1_agent_api_proto_depIdxs = []int32{
-	24, // 0: workfort.hive.v1.AgentRecord.lease_expires_at:type_name -> google.protobuf.Timestamp
-	24, // 1: workfort.hive.v1.AgentRecord.created_at:type_name -> google.protobuf.Timestamp
-	24, // 2: workfort.hive.v1.AgentRecord.updated_at:type_name -> google.protobuf.Timestamp
+	25, // 0: workfort.hive.v1.AgentRecord.lease_expires_at:type_name -> google.protobuf.Timestamp
+	25, // 1: workfort.hive.v1.AgentRecord.created_at:type_name -> google.protobuf.Timestamp
+	25, // 2: workfort.hive.v1.AgentRecord.updated_at:type_name -> google.protobuf.Timestamp
 	2,  // 3: workfort.hive.v1.AgentRecord.switch:type_name -> workfort.hive.v1.AgentSwitchState
 	5,  // 4: workfort.hive.v1.AgentRecord.roles:type_name -> workfort.hive.v1.AgentRoleAssignment
 	0,  // 5: workfort.hive.v1.AgentRecord.access_state:type_name -> workfort.hive.v1.AgentAccessState
-	24, // 6: workfort.hive.v1.AgentSwitchState.changed_at:type_name -> google.protobuf.Timestamp
+	25, // 6: workfort.hive.v1.AgentSwitchState.changed_at:type_name -> google.protobuf.Timestamp
 	0,  // 7: workfort.hive.v1.SetAgentAccessRequest.access_state:type_name -> workfort.hive.v1.AgentAccessState
 	0,  // 8: workfort.hive.v1.SetAgentAccessResponse.access_state:type_name -> workfort.hive.v1.AgentAccessState
-	24, // 9: workfort.hive.v1.SetAgentAccessResponse.changed_at:type_name -> google.protobuf.Timestamp
+	25, // 9: workfort.hive.v1.SetAgentAccessResponse.changed_at:type_name -> google.protobuf.Timestamp
 	1,  // 10: workfort.hive.v1.ListAgentsResponse.agents:type_name -> workfort.hive.v1.AgentRecord
-	24, // 11: workfort.hive.v1.RoleRecord.created_at:type_name -> google.protobuf.Timestamp
-	24, // 12: workfort.hive.v1.RoleRecord.updated_at:type_name -> google.protobuf.Timestamp
-	24, // 13: workfort.hive.v1.AppliedProfileStatus.applied_at:type_name -> google.protobuf.Timestamp
-	24, // 14: workfort.hive.v1.AgentHandoff.updated_at:type_name -> google.protobuf.Timestamp
+	25, // 11: workfort.hive.v1.RoleRecord.created_at:type_name -> google.protobuf.Timestamp
+	25, // 12: workfort.hive.v1.RoleRecord.updated_at:type_name -> google.protobuf.Timestamp
+	25, // 13: workfort.hive.v1.AppliedProfileStatus.applied_at:type_name -> google.protobuf.Timestamp
+	25, // 14: workfort.hive.v1.AgentHandoff.updated_at:type_name -> google.protobuf.Timestamp
 	16, // 15: workfort.hive.v1.PrincipalDirectory.principals:type_name -> workfort.hive.v1.DirectoryPrincipal
 	0,  // 16: workfort.hive.v1.DirectoryPrincipal.agent_access_state:type_name -> workfort.hive.v1.AgentAccessState
-	24, // 17: workfort.hive.v1.CreateApiKeyRequest.expires_at:type_name -> google.protobuf.Timestamp
-	24, // 18: workfort.hive.v1.ApiKey.expires_at:type_name -> google.protobuf.Timestamp
-	24, // 19: workfort.hive.v1.ApiKey.revoked_at:type_name -> google.protobuf.Timestamp
-	24, // 20: workfort.hive.v1.ApiKey.last_used_at:type_name -> google.protobuf.Timestamp
-	24, // 21: workfort.hive.v1.ApiKey.created_at:type_name -> google.protobuf.Timestamp
-	24, // 22: workfort.hive.v1.CreateApiKeyResponse.expires_at:type_name -> google.protobuf.Timestamp
-	24, // 23: workfort.hive.v1.CreateApiKeyResponse.revoked_at:type_name -> google.protobuf.Timestamp
-	24, // 24: workfort.hive.v1.CreateApiKeyResponse.last_used_at:type_name -> google.protobuf.Timestamp
-	24, // 25: workfort.hive.v1.CreateApiKeyResponse.created_at:type_name -> google.protobuf.Timestamp
+	25, // 17: workfort.hive.v1.CreateApiKeyRequest.expires_at:type_name -> google.protobuf.Timestamp
+	25, // 18: workfort.hive.v1.ApiKey.expires_at:type_name -> google.protobuf.Timestamp
+	25, // 19: workfort.hive.v1.ApiKey.revoked_at:type_name -> google.protobuf.Timestamp
+	25, // 20: workfort.hive.v1.ApiKey.last_used_at:type_name -> google.protobuf.Timestamp
+	25, // 21: workfort.hive.v1.ApiKey.created_at:type_name -> google.protobuf.Timestamp
+	25, // 22: workfort.hive.v1.CreateApiKeyResponse.expires_at:type_name -> google.protobuf.Timestamp
+	25, // 23: workfort.hive.v1.CreateApiKeyResponse.revoked_at:type_name -> google.protobuf.Timestamp
+	25, // 24: workfort.hive.v1.CreateApiKeyResponse.last_used_at:type_name -> google.protobuf.Timestamp
+	25, // 25: workfort.hive.v1.CreateApiKeyResponse.created_at:type_name -> google.protobuf.Timestamp
 	18, // 26: workfort.hive.v1.ListApiKeysResponse.keys:type_name -> workfort.hive.v1.ApiKey
-	22, // 27: workfort.hive.v1.CheckAuthzRequest.resource:type_name -> workfort.hive.v1.AuthzResource
-	28, // [28:28] is the sub-list for method output_type
-	28, // [28:28] is the sub-list for method input_type
-	28, // [28:28] is the sub-list for extension type_name
-	28, // [28:28] is the sub-list for extension extendee
-	0,  // [0:28] is the sub-list for field type_name
+	23, // 27: workfort.hive.v1.CheckAuthzRequest.resource:type_name -> workfort.hive.v1.AuthzResource
+	22, // 28: workfort.hive.v1.CheckAuthzRequest.session_grants:type_name -> workfort.hive.v1.SessionDeviceGrants
+	29, // [29:29] is the sub-list for method output_type
+	29, // [29:29] is the sub-list for method input_type
+	29, // [29:29] is the sub-list for extension type_name
+	29, // [29:29] is the sub-list for extension extendee
+	0,  // [0:29] is the sub-list for field type_name
 }
 
 func init() { file_workfort_hive_v1_agent_api_proto_init() }
@@ -2230,7 +2306,7 @@ func file_workfort_hive_v1_agent_api_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_hive_v1_agent_api_proto_rawDesc), len(file_workfort_hive_v1_agent_api_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   23,
+			NumMessages:   24,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

@@ -111,6 +111,12 @@ message RemoteDeviceRegistration {
   // Another process on the client's machine holds the device. See
   // RemoteDevice.busy.
   bool busy = 5;
+  // A share without a hardware ID, such as a browser tab or a serial port. serial is
+  // then an ID that the client makes for this one share. Who may use the device is
+  // only in Nexus's memory, for this live registration: the list starts empty, is
+  // gone when the share ends, and is never stored as standing grants in Hive. See
+  // RemoteDeviceSessionGrants.
+  bool session_only = 6;
 }
 
 // RemoteDevicesRegisteredFrame answers "register" with the devices Nexus

@@ -127,6 +127,36 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
 // authz_invalidation.proto.
 //
 // Cases: contract-tests/hive_authz_invalidation.json, "owner_lend".
+//
+// Session-grant check. A session-only device has no standing grants. The service that
+// bridges it (Nexus) keeps the list of who may use it in memory, and sends that list
+// with POST /v1/authz/check as session_grants:
+//
+//   - Absent: a standing check, against the stored grants of the owner (DeviceGrants).
+//   - Present, also without any ID: Hive looks for the principal only in
+//     session_grants and never falls back to stored grants. Present and empty denies
+//     everyone. An empty message is not the same as an absent one: a sender always sets
+//     session_grants for a session-only device, and a reader checks its presence, not
+//     its lists.
+//   - Only an authenticated service with a global authz:check may set it; everyone
+//     else gets 403, as for owner_lend.
+//   - 422 when the request is no session-grant check: principal is empty or the caller
+//     itself, resource is absent or not a "device", its serial (the one of the
+//     registration) is missing, capability is not "device:use", or owner_lend is true.
+//   - Hive checks everything else that a standing check does. An unknown principal is
+//     denied with "unknown_principal". An agent that is not AGENT_ACCESS_STATE_ACTIVE,
+//     and a principal without device:use on its own team, are denied with
+//     "missing_capability". One that the list doesn't have is denied with
+//     "not_granted".
+//   - Allowed has the reason "session_agent" when agent_ids has the principal, or
+//     "session_team" when it is a member of a team in team_ids.
+//   - It writes nothing, and Hive doesn't keep the list.
+//   - An older Hive ignores the field and answers from the stored grants. So the service
+//     accepts the answer only when allowed is true and reason is exactly
+//     "session_agent" or "session_team". It fails closed on every other reason:
+//     "granted_agent", "granted_team", "owner", "owner_lend" or one it doesn't know.
+//
+// Cases: contract-tests/hive_session_device_grants.json.
 
 // AgentAccessState says whether an agent may act. See "Agent access" at the top.
 enum AgentAccessState {
@@ -410,6 +440,21 @@ message CheckAuthzRequest {
   // authz:check only. It says nothing about the owner's consent, and is never a
   // second try after a denial. See "Owner-lend check" at the top.
   bool owner_lend = 4;
+  // Who may use a session-only device. Absent: check the stored grants. Present, also
+  // when empty: check only these and never the stored grants, so empty denies
+  // everyone. Services with a global authz:check only, and never together with
+  // owner_lend. See "Session-grant check" at the top.
+  SessionDeviceGrants session_grants = 5;
+}
+
+// SessionDeviceGrants is the whole list of who may use one session-only device, as the
+// checking service has it in memory. Hive doesn't store it. There is no limit on the
+// number of IDs.
+message SessionDeviceGrants {
+  // Canonical agent IDs.
+  repeated string agent_ids = 1;
+  // Canonical team IDs, never names. Each allows every member of the team.
+  repeated string team_ids = 2;
 }
 
 // AuthzResource is what a capability is used on.
@@ -429,6 +474,7 @@ message CheckAuthzResponse {
   bool allowed = 1;
   // Open reason (for example "owner", "granted_agent", "not_granted",
   // "unknown_principal", "missing_capability"). "owner_lend" only for an allowed
-  // check with owner_lend.
+  // check with owner_lend. "session_agent" and "session_team" only for an allowed
+  // check with session_grants, which allows with no other reason.
   string reason = 2;
 }

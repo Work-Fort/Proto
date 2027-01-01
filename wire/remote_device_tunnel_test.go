@@ -20,6 +20,12 @@ func remoteDeviceTunnelSamples() map[string]proto.Message {
 				{Kind: "adb", Serial: "s2"},
 			},
 		},
+		"nexus/v1/remote_device_register_session_only.json": &nexusv1.RegisterRemoteDevicesFrame{
+			Type: "register",
+			Devices: []*nexusv1.RemoteDeviceRegistration{
+				{Kind: "serial", Serial: "session-1", Label: "Serial port", SessionOnly: true},
+			},
+		},
 		"nexus/v1/remote_device_registered.json": &nexusv1.RemoteDevicesRegisteredFrame{
 			Type: "registered",
 			Devices: []*nexusv1.RegisteredRemoteDevice{

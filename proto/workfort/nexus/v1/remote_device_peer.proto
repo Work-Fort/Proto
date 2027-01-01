@@ -9,8 +9,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1
 
 // The internal contract between the nodes of one Nexus cluster for leasing a
 // remote device on one node to a VM or job on another, and for recording which node
-// owns a device. Only Nexus calls these routes; clients use GET /v1/remote-devices and
-// /v1/remote-devices/{id}/lease (vm_api.proto), whose shapes do not change.
+// owns a device. Only Nexus calls these routes; clients use GET /v1/remote-devices,
+// /v1/remote-devices/{id}/lease and /v1/remote-devices/{id}/session-grants
+// (vm_api.proto), whose shapes do not change.
 //
 // Nodes: C (ingress) took the client's call, A (device node) holds the device's
 // tunnel and owns its lease, B (VM node) runs the VM or job, L is the Raft leader. Any
@@ -21,6 +22,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1
 //   POST   /{id}/lease                      C -> A      PeerLeaseRemoteDeviceRequest -> RemoteDeviceLease
 //   PATCH  /{id}/lease                      C -> A      PeerExtendRemoteDeviceLeaseRequest -> RemoteDeviceLease
 //   DELETE /{id}/lease                      C -> A      PeerUnleaseRemoteDeviceRequest -> 204
+//   POST   /{id}/session-grants/query       C -> A      PeerGetRemoteDeviceSessionGrantsRequest -> RemoteDeviceSessionGrants
+//   PUT    /{id}/session-grants             C -> A      PeerPutRemoteDeviceSessionGrantsRequest -> RemoteDeviceSessionGrants
 //   POST   /{id}/attach                     B -> A      PeerAttachRemoteDeviceRequest -> PeerAttachRemoteDeviceResponse
 //   POST   /resolve-vm                      A -> B      ResolveRemoteDevicePeerVmRequest -> ResolveRemoteDevicePeerVmResponse
 //   POST   /bridges                         A -> B      CreateRemoteDevicePeerBridgeRequest -> CreateRemoteDevicePeerBridgeResponse
@@ -391,6 +394,13 @@ message LocalRemoteDeviceRecord {
   uint64 active_lease_generation = 4;
   // Internal quorum-assigned registration epoch (never exposed publicly).
   uint64 registration_epoch = 5;
+  // Who may use the device now, from Node A's memory, so that another node can
+  // recheck leases with the current list. Node A sets it for every device with
+  // device.session_only, also when the list is empty (nobody is allowed), and for no
+  // other device. Without it a session-only device counts as having an empty list,
+  // never as having standing grants. The receiver does not store it, and it is never
+  // exposed publicly here: clients use /v1/remote-devices/{id}/session-grants.
+  RemoteDeviceSessionGrants session_grants = 6;
 }
 
 // Answer of POST /v1/peer/remote-devices/query.
@@ -574,6 +584,35 @@ message PeerUnleaseRemoteDeviceRequest {
   // with its active registration; mismatch returns 409 STALE_REGISTRATION_EPOCH.
   // Required non-zero after the cutover.
   uint64 expected_registration_epoch = 5;
+}
+
+// Body of POST /v1/peer/remote-devices/{id}/session-grants/query (Ingress C ->
+// Device A), for GET /v1/remote-devices/{id}/session-grants. A POST, because a GET has
+// no body for the caller. The answer is a RemoteDeviceSessionGrants.
+//
+// Node A checks again that caller owns the device (403 FORBIDDEN otherwise) and that
+// the device is session-only (400 VALIDATION otherwise).
+message PeerGetRemoteDeviceSessionGrantsRequest {
+  PeerCallerIdentity caller = 1;
+  // Registration epoch from the ingress node's quorum read. Node A compares it
+  // with its active registration; mismatch returns 409 STALE_REGISTRATION_EPOCH.
+  // Required non-zero after the cutover.
+  uint64 expected_registration_epoch = 2;
+}
+
+// Body of PUT /v1/peer/remote-devices/{id}/session-grants (Ingress C -> Device A).
+// Node A checks the same as for PeerGetRemoteDeviceSessionGrantsRequest, and compares
+// the epoch in one step with the change: a delayed call never changes the list of a
+// later share. The answer is the new RemoteDeviceSessionGrants.
+message PeerPutRemoteDeviceSessionGrantsRequest {
+  PeerCallerIdentity caller = 1;
+  // Required; absent is 400 VALIDATION and changes nothing. Present without grants
+  // clears the list.
+  PutRemoteDeviceSessionGrantsRequest request = 2;
+  // Registration epoch from the ingress node's quorum read. Node A compares it
+  // with its active registration; mismatch returns 409 STALE_REGISTRATION_EPOCH.
+  // Required non-zero after the cutover.
+  uint64 expected_registration_epoch = 3;
 }
 
 // Body of POST /v1/peer/remote-devices/bridges (Device Node A -> VM Node B).
@@ -836,6 +875,9 @@ message ClaimRemoteDeviceOwnershipRequest {
   bool busy = 10;
   // RFC 3339 UTC connection timestamp.
   string connected_at = 11;
+  // From RemoteDeviceRegistration.session_only; the leader records it as
+  // ClusterRemoteDevice.session_only. The claim never carries session grants.
+  bool session_only = 12;
 }
 
 // Answer of POST /v1/peer/remote-devices/ownership/claim.

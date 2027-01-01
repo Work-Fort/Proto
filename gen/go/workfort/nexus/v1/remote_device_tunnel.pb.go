@@ -99,7 +99,13 @@ type RemoteDeviceRegistration struct {
 	LocalId string `protobuf:"bytes,4,opt,name=local_id,json=localId,proto3" json:"local_id,omitempty"`
 	// Another process on the client's machine holds the device. See
 	// RemoteDevice.busy.
-	Busy          bool `protobuf:"varint,5,opt,name=busy,proto3" json:"busy,omitempty"`
+	Busy bool `protobuf:"varint,5,opt,name=busy,proto3" json:"busy,omitempty"`
+	// A share without a hardware ID, such as a browser tab or a serial port. serial is
+	// then an ID that the client makes for this one share. Who may use the device is
+	// only in Nexus's memory, for this live registration: the list starts empty, is
+	// gone when the share ends, and is never stored as standing grants in Hive. See
+	// RemoteDeviceSessionGrants.
+	SessionOnly   bool `protobuf:"varint,6,opt,name=session_only,json=sessionOnly,proto3" json:"session_only,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -165,6 +171,13 @@ func (x *RemoteDeviceRegistration) GetLocalId() string {
 func (x *RemoteDeviceRegistration) GetBusy() bool {
 	if x != nil {
 		return x.Busy
+	}
+	return false
+}
+
+func (x *RemoteDeviceRegistration) GetSessionOnly() bool {
+	if x != nil {
+		return x.SessionOnly
 	}
 	return false
 }
@@ -674,13 +687,14 @@ const file_workfort_nexus_v1_remote_device_tunnel_proto_rawDesc = "" +
 	",workfort/nexus/v1/remote_device_tunnel.proto\x12\x11workfort.nexus.v1\x1a\x1eworkfort/nexus/v1/vm_api.proto\"w\n" +
 	"\x1aRegisterRemoteDevicesFrame\x12\x12\n" +
 	"\x04type\x18\x01 \x01(\tR\x04type\x12E\n" +
-	"\adevices\x18\x02 \x03(\v2+.workfort.nexus.v1.RemoteDeviceRegistrationR\adevices\"\x8b\x01\n" +
+	"\adevices\x18\x02 \x03(\v2+.workfort.nexus.v1.RemoteDeviceRegistrationR\adevices\"\xae\x01\n" +
 	"\x18RemoteDeviceRegistration\x12\x12\n" +
 	"\x04kind\x18\x01 \x01(\tR\x04kind\x12\x16\n" +
 	"\x06serial\x18\x02 \x01(\tR\x06serial\x12\x14\n" +
 	"\x05label\x18\x03 \x01(\tR\x05label\x12\x19\n" +
 	"\blocal_id\x18\x04 \x01(\tR\alocalId\x12\x12\n" +
-	"\x04busy\x18\x05 \x01(\bR\x04busy\"w\n" +
+	"\x04busy\x18\x05 \x01(\bR\x04busy\x12!\n" +
+	"\fsession_only\x18\x06 \x01(\bR\vsessionOnly\"w\n" +
 	"\x1cRemoteDevicesRegisteredFrame\x12\x12\n" +
 	"\x04type\x18\x01 \x01(\tR\x04type\x12C\n" +
 	"\adevices\x18\x02 \x03(\v2).workfort.nexus.v1.RegisteredRemoteDeviceR\adevices\"o\n" +
