@@ -624,6 +624,106 @@ func (x *ListReactionsResponse) GetReactions() []*ReactionGroup {
 	return nil
 }
 
+// BatchListReactionsRequest is the body of POST /api/v1/messages/reactions/batch,
+// which reads the reactions to several messages as the signed-in caller. It changes
+// nothing, and the answer has Cache-Control: private, no-store.
+type BatchListReactionsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Global message IDs, at most 100 as sent, duplicates included. More, or an ID
+	// that isn't positive, refuses the whole request with 400. A duplicate is
+	// answered once. None: the answer is empty.
+	MessageIds    []int64 `protobuf:"varint,1,rep,packed,name=message_ids,json=messageIds,proto3" json:"message_ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchListReactionsRequest) Reset() {
+	*x = BatchListReactionsRequest{}
+	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchListReactionsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchListReactionsRequest) ProtoMessage() {}
+
+func (x *BatchListReactionsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchListReactionsRequest.ProtoReflect.Descriptor instead.
+func (*BatchListReactionsRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_sharkfin_v1_message_api_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *BatchListReactionsRequest) GetMessageIds() []int64 {
+	if x != nil {
+		return x.MessageIds
+	}
+	return nil
+}
+
+// BatchListReactionsResponse is its answer. Cases:
+// contract-tests/sharkfin_batch_list_reactions.json.
+type BatchListReactionsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// One entry for each requested message that the caller can read at that moment, as
+	// from GET /api/v1/messages/{id}/reactions, also when it has no reactions. In no
+	// promised order: match them by message_id. A message that is missing or that the
+	// caller can't read is left out, with nothing that says so or why.
+	Messages      []*ListReactionsResponse `protobuf:"bytes,1,rep,name=messages,proto3" json:"messages,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchListReactionsResponse) Reset() {
+	*x = BatchListReactionsResponse{}
+	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchListReactionsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchListReactionsResponse) ProtoMessage() {}
+
+func (x *BatchListReactionsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchListReactionsResponse.ProtoReflect.Descriptor instead.
+func (*BatchListReactionsResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_sharkfin_v1_message_api_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *BatchListReactionsResponse) GetMessages() []*ListReactionsResponse {
+	if x != nil {
+		return x.Messages
+	}
+	return nil
+}
+
 // MarkReadRequest moves the caller's read cursor forward. It is the body of
 // POST /api/v1/channels/{channel}/read and the `mark_read` WebSocket request,
 // whose reply has no data.
@@ -638,7 +738,7 @@ type MarkReadRequest struct {
 
 func (x *MarkReadRequest) Reset() {
 	*x = MarkReadRequest{}
-	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[5]
+	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -650,7 +750,7 @@ func (x *MarkReadRequest) String() string {
 func (*MarkReadRequest) ProtoMessage() {}
 
 func (x *MarkReadRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[5]
+	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -663,7 +763,7 @@ func (x *MarkReadRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MarkReadRequest.ProtoReflect.Descriptor instead.
 func (*MarkReadRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_message_api_proto_rawDescGZIP(), []int{5}
+	return file_workfort_sharkfin_v1_message_api_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *MarkReadRequest) GetChannel() string {
@@ -694,7 +794,7 @@ type ListReadCursorsResponse struct {
 
 func (x *ListReadCursorsResponse) Reset() {
 	*x = ListReadCursorsResponse{}
-	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[6]
+	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -706,7 +806,7 @@ func (x *ListReadCursorsResponse) String() string {
 func (*ListReadCursorsResponse) ProtoMessage() {}
 
 func (x *ListReadCursorsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[6]
+	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -719,7 +819,7 @@ func (x *ListReadCursorsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListReadCursorsResponse.ProtoReflect.Descriptor instead.
 func (*ListReadCursorsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_message_api_proto_rawDescGZIP(), []int{6}
+	return file_workfort_sharkfin_v1_message_api_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *ListReadCursorsResponse) GetChannel() string {
@@ -767,7 +867,7 @@ type ReadCursor struct {
 
 func (x *ReadCursor) Reset() {
 	*x = ReadCursor{}
-	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[7]
+	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -779,7 +879,7 @@ func (x *ReadCursor) String() string {
 func (*ReadCursor) ProtoMessage() {}
 
 func (x *ReadCursor) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[7]
+	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -792,7 +892,7 @@ func (x *ReadCursor) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReadCursor.ProtoReflect.Descriptor instead.
 func (*ReadCursor) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_message_api_proto_rawDescGZIP(), []int{7}
+	return file_workfort_sharkfin_v1_message_api_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *ReadCursor) GetUsername() string {
@@ -849,7 +949,7 @@ type AnswerQuestionRequest struct {
 
 func (x *AnswerQuestionRequest) Reset() {
 	*x = AnswerQuestionRequest{}
-	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[8]
+	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -861,7 +961,7 @@ func (x *AnswerQuestionRequest) String() string {
 func (*AnswerQuestionRequest) ProtoMessage() {}
 
 func (x *AnswerQuestionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[8]
+	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -874,7 +974,7 @@ func (x *AnswerQuestionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AnswerQuestionRequest.ProtoReflect.Descriptor instead.
 func (*AnswerQuestionRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_message_api_proto_rawDescGZIP(), []int{8}
+	return file_workfort_sharkfin_v1_message_api_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *AnswerQuestionRequest) GetMessageId() int64 {
@@ -938,7 +1038,7 @@ type AnswerQuestionResponse struct {
 
 func (x *AnswerQuestionResponse) Reset() {
 	*x = AnswerQuestionResponse{}
-	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[9]
+	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -950,7 +1050,7 @@ func (x *AnswerQuestionResponse) String() string {
 func (*AnswerQuestionResponse) ProtoMessage() {}
 
 func (x *AnswerQuestionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[9]
+	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -963,7 +1063,7 @@ func (x *AnswerQuestionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AnswerQuestionResponse.ProtoReflect.Descriptor instead.
 func (*AnswerQuestionResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_message_api_proto_rawDescGZIP(), []int{9}
+	return file_workfort_sharkfin_v1_message_api_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *AnswerQuestionResponse) GetMessageId() int64 {
@@ -1036,7 +1136,7 @@ type ChecklistItemState struct {
 
 func (x *ChecklistItemState) Reset() {
 	*x = ChecklistItemState{}
-	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[10]
+	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1048,7 +1148,7 @@ func (x *ChecklistItemState) String() string {
 func (*ChecklistItemState) ProtoMessage() {}
 
 func (x *ChecklistItemState) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[10]
+	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1061,7 +1161,7 @@ func (x *ChecklistItemState) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChecklistItemState.ProtoReflect.Descriptor instead.
 func (*ChecklistItemState) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_message_api_proto_rawDescGZIP(), []int{10}
+	return file_workfort_sharkfin_v1_message_api_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *ChecklistItemState) GetItemId() string {
@@ -1110,7 +1210,7 @@ type ToggleChecklistItemRequest struct {
 
 func (x *ToggleChecklistItemRequest) Reset() {
 	*x = ToggleChecklistItemRequest{}
-	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[11]
+	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1122,7 +1222,7 @@ func (x *ToggleChecklistItemRequest) String() string {
 func (*ToggleChecklistItemRequest) ProtoMessage() {}
 
 func (x *ToggleChecklistItemRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[11]
+	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1135,7 +1235,7 @@ func (x *ToggleChecklistItemRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToggleChecklistItemRequest.ProtoReflect.Descriptor instead.
 func (*ToggleChecklistItemRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_message_api_proto_rawDescGZIP(), []int{11}
+	return file_workfort_sharkfin_v1_message_api_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *ToggleChecklistItemRequest) GetMessageId() int64 {
@@ -1207,7 +1307,7 @@ type ToggleChecklistItemResponse struct {
 
 func (x *ToggleChecklistItemResponse) Reset() {
 	*x = ToggleChecklistItemResponse{}
-	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[12]
+	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1219,7 +1319,7 @@ func (x *ToggleChecklistItemResponse) String() string {
 func (*ToggleChecklistItemResponse) ProtoMessage() {}
 
 func (x *ToggleChecklistItemResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[12]
+	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1232,7 +1332,7 @@ func (x *ToggleChecklistItemResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ToggleChecklistItemResponse.ProtoReflect.Descriptor instead.
 func (*ToggleChecklistItemResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_message_api_proto_rawDescGZIP(), []int{12}
+	return file_workfort_sharkfin_v1_message_api_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *ToggleChecklistItemResponse) GetMessageId() int64 {
@@ -1364,7 +1464,7 @@ type AttachmentDetails struct {
 
 func (x *AttachmentDetails) Reset() {
 	*x = AttachmentDetails{}
-	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[13]
+	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1376,7 +1476,7 @@ func (x *AttachmentDetails) String() string {
 func (*AttachmentDetails) ProtoMessage() {}
 
 func (x *AttachmentDetails) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[13]
+	mi := &file_workfort_sharkfin_v1_message_api_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1389,7 +1489,7 @@ func (x *AttachmentDetails) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AttachmentDetails.ProtoReflect.Descriptor instead.
 func (*AttachmentDetails) Descriptor() ([]byte, []int) {
-	return file_workfort_sharkfin_v1_message_api_proto_rawDescGZIP(), []int{13}
+	return file_workfort_sharkfin_v1_message_api_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *AttachmentDetails) GetId() string {
@@ -1562,7 +1662,12 @@ const file_workfort_sharkfin_v1_message_api_proto_rawDesc = "" +
 	"\x03seq\x18\x02 \x01(\x03R\x03seq\x12\x18\n" +
 	"\achannel\x18\x03 \x01(\tR\achannel\x12!\n" +
 	"\fchannel_uuid\x18\x04 \x01(\tR\vchannelUuid\x12A\n" +
-	"\treactions\x18\x05 \x03(\v2#.workfort.sharkfin.v1.ReactionGroupR\treactions\"^\n" +
+	"\treactions\x18\x05 \x03(\v2#.workfort.sharkfin.v1.ReactionGroupR\treactions\"<\n" +
+	"\x19BatchListReactionsRequest\x12\x1f\n" +
+	"\vmessage_ids\x18\x01 \x03(\x03R\n" +
+	"messageIds\"e\n" +
+	"\x1aBatchListReactionsResponse\x12G\n" +
+	"\bmessages\x18\x01 \x03(\v2+.workfort.sharkfin.v1.ListReactionsResponseR\bmessages\"^\n" +
 	"\x0fMarkReadRequest\x12\x18\n" +
 	"\achannel\x18\x01 \x01(\tR\achannel\x12\"\n" +
 	"\n" +
@@ -1669,55 +1774,58 @@ func file_workfort_sharkfin_v1_message_api_proto_rawDescGZIP() []byte {
 	return file_workfort_sharkfin_v1_message_api_proto_rawDescData
 }
 
-var file_workfort_sharkfin_v1_message_api_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
+var file_workfort_sharkfin_v1_message_api_proto_msgTypes = make([]protoimpl.MessageInfo, 16)
 var file_workfort_sharkfin_v1_message_api_proto_goTypes = []any{
 	(*ChannelMessage)(nil),              // 0: workfort.sharkfin.v1.ChannelMessage
 	(*LinkPreview)(nil),                 // 1: workfort.sharkfin.v1.LinkPreview
 	(*ListMessagesRequest)(nil),         // 2: workfort.sharkfin.v1.ListMessagesRequest
 	(*ListMessagesResponse)(nil),        // 3: workfort.sharkfin.v1.ListMessagesResponse
 	(*ListReactionsResponse)(nil),       // 4: workfort.sharkfin.v1.ListReactionsResponse
-	(*MarkReadRequest)(nil),             // 5: workfort.sharkfin.v1.MarkReadRequest
-	(*ListReadCursorsResponse)(nil),     // 6: workfort.sharkfin.v1.ListReadCursorsResponse
-	(*ReadCursor)(nil),                  // 7: workfort.sharkfin.v1.ReadCursor
-	(*AnswerQuestionRequest)(nil),       // 8: workfort.sharkfin.v1.AnswerQuestionRequest
-	(*AnswerQuestionResponse)(nil),      // 9: workfort.sharkfin.v1.AnswerQuestionResponse
-	(*ChecklistItemState)(nil),          // 10: workfort.sharkfin.v1.ChecklistItemState
-	(*ToggleChecklistItemRequest)(nil),  // 11: workfort.sharkfin.v1.ToggleChecklistItemRequest
-	(*ToggleChecklistItemResponse)(nil), // 12: workfort.sharkfin.v1.ToggleChecklistItemResponse
-	(*AttachmentDetails)(nil),           // 13: workfort.sharkfin.v1.AttachmentDetails
-	(*ReactionGroup)(nil),               // 14: workfort.sharkfin.v1.ReactionGroup
-	(*QuestionAnswer)(nil),              // 15: workfort.sharkfin.v1.QuestionAnswer
-	(*Attachment)(nil),                  // 16: workfort.sharkfin.v1.Attachment
-	(*CustomEmojiSpan)(nil),             // 17: workfort.sharkfin.v1.CustomEmojiSpan
-	(*CustomMediaRef)(nil),              // 18: workfort.sharkfin.v1.CustomMediaRef
-	(*structpb.Struct)(nil),             // 19: google.protobuf.Struct
-	(*timestamppb.Timestamp)(nil),       // 20: google.protobuf.Timestamp
-	(*AttachmentRemoval)(nil),           // 21: workfort.sharkfin.v1.AttachmentRemoval
+	(*BatchListReactionsRequest)(nil),   // 5: workfort.sharkfin.v1.BatchListReactionsRequest
+	(*BatchListReactionsResponse)(nil),  // 6: workfort.sharkfin.v1.BatchListReactionsResponse
+	(*MarkReadRequest)(nil),             // 7: workfort.sharkfin.v1.MarkReadRequest
+	(*ListReadCursorsResponse)(nil),     // 8: workfort.sharkfin.v1.ListReadCursorsResponse
+	(*ReadCursor)(nil),                  // 9: workfort.sharkfin.v1.ReadCursor
+	(*AnswerQuestionRequest)(nil),       // 10: workfort.sharkfin.v1.AnswerQuestionRequest
+	(*AnswerQuestionResponse)(nil),      // 11: workfort.sharkfin.v1.AnswerQuestionResponse
+	(*ChecklistItemState)(nil),          // 12: workfort.sharkfin.v1.ChecklistItemState
+	(*ToggleChecklistItemRequest)(nil),  // 13: workfort.sharkfin.v1.ToggleChecklistItemRequest
+	(*ToggleChecklistItemResponse)(nil), // 14: workfort.sharkfin.v1.ToggleChecklistItemResponse
+	(*AttachmentDetails)(nil),           // 15: workfort.sharkfin.v1.AttachmentDetails
+	(*ReactionGroup)(nil),               // 16: workfort.sharkfin.v1.ReactionGroup
+	(*QuestionAnswer)(nil),              // 17: workfort.sharkfin.v1.QuestionAnswer
+	(*Attachment)(nil),                  // 18: workfort.sharkfin.v1.Attachment
+	(*CustomEmojiSpan)(nil),             // 19: workfort.sharkfin.v1.CustomEmojiSpan
+	(*CustomMediaRef)(nil),              // 20: workfort.sharkfin.v1.CustomMediaRef
+	(*structpb.Struct)(nil),             // 21: google.protobuf.Struct
+	(*timestamppb.Timestamp)(nil),       // 22: google.protobuf.Timestamp
+	(*AttachmentRemoval)(nil),           // 23: workfort.sharkfin.v1.AttachmentRemoval
 }
 var file_workfort_sharkfin_v1_message_api_proto_depIdxs = []int32{
-	14, // 0: workfort.sharkfin.v1.ChannelMessage.reactions:type_name -> workfort.sharkfin.v1.ReactionGroup
-	15, // 1: workfort.sharkfin.v1.ChannelMessage.prompt_responses:type_name -> workfort.sharkfin.v1.QuestionAnswer
-	10, // 2: workfort.sharkfin.v1.ChannelMessage.checklist_state:type_name -> workfort.sharkfin.v1.ChecklistItemState
-	16, // 3: workfort.sharkfin.v1.ChannelMessage.attachments:type_name -> workfort.sharkfin.v1.Attachment
-	17, // 4: workfort.sharkfin.v1.ChannelMessage.custom_emoji_spans:type_name -> workfort.sharkfin.v1.CustomEmojiSpan
-	18, // 5: workfort.sharkfin.v1.ChannelMessage.custom_emojis:type_name -> workfort.sharkfin.v1.CustomMediaRef
-	18, // 6: workfort.sharkfin.v1.ChannelMessage.sticker:type_name -> workfort.sharkfin.v1.CustomMediaRef
+	16, // 0: workfort.sharkfin.v1.ChannelMessage.reactions:type_name -> workfort.sharkfin.v1.ReactionGroup
+	17, // 1: workfort.sharkfin.v1.ChannelMessage.prompt_responses:type_name -> workfort.sharkfin.v1.QuestionAnswer
+	12, // 2: workfort.sharkfin.v1.ChannelMessage.checklist_state:type_name -> workfort.sharkfin.v1.ChecklistItemState
+	18, // 3: workfort.sharkfin.v1.ChannelMessage.attachments:type_name -> workfort.sharkfin.v1.Attachment
+	19, // 4: workfort.sharkfin.v1.ChannelMessage.custom_emoji_spans:type_name -> workfort.sharkfin.v1.CustomEmojiSpan
+	20, // 5: workfort.sharkfin.v1.ChannelMessage.custom_emojis:type_name -> workfort.sharkfin.v1.CustomMediaRef
+	20, // 6: workfort.sharkfin.v1.ChannelMessage.sticker:type_name -> workfort.sharkfin.v1.CustomMediaRef
 	1,  // 7: workfort.sharkfin.v1.ChannelMessage.link_previews:type_name -> workfort.sharkfin.v1.LinkPreview
 	0,  // 8: workfort.sharkfin.v1.ListMessagesResponse.messages:type_name -> workfort.sharkfin.v1.ChannelMessage
-	14, // 9: workfort.sharkfin.v1.ListReactionsResponse.reactions:type_name -> workfort.sharkfin.v1.ReactionGroup
-	7,  // 10: workfort.sharkfin.v1.ListReadCursorsResponse.cursors:type_name -> workfort.sharkfin.v1.ReadCursor
-	19, // 11: workfort.sharkfin.v1.AnswerQuestionRequest.sender_metadata:type_name -> google.protobuf.Struct
-	15, // 12: workfort.sharkfin.v1.AnswerQuestionResponse.response:type_name -> workfort.sharkfin.v1.QuestionAnswer
-	20, // 13: workfort.sharkfin.v1.ChecklistItemState.checked_at:type_name -> google.protobuf.Timestamp
-	19, // 14: workfort.sharkfin.v1.ToggleChecklistItemRequest.sender_metadata:type_name -> google.protobuf.Struct
-	10, // 15: workfort.sharkfin.v1.ToggleChecklistItemResponse.checklist_state:type_name -> workfort.sharkfin.v1.ChecklistItemState
-	15, // 16: workfort.sharkfin.v1.ToggleChecklistItemResponse.response:type_name -> workfort.sharkfin.v1.QuestionAnswer
-	21, // 17: workfort.sharkfin.v1.AttachmentDetails.removal:type_name -> workfort.sharkfin.v1.AttachmentRemoval
-	18, // [18:18] is the sub-list for method output_type
-	18, // [18:18] is the sub-list for method input_type
-	18, // [18:18] is the sub-list for extension type_name
-	18, // [18:18] is the sub-list for extension extendee
-	0,  // [0:18] is the sub-list for field type_name
+	16, // 9: workfort.sharkfin.v1.ListReactionsResponse.reactions:type_name -> workfort.sharkfin.v1.ReactionGroup
+	4,  // 10: workfort.sharkfin.v1.BatchListReactionsResponse.messages:type_name -> workfort.sharkfin.v1.ListReactionsResponse
+	9,  // 11: workfort.sharkfin.v1.ListReadCursorsResponse.cursors:type_name -> workfort.sharkfin.v1.ReadCursor
+	21, // 12: workfort.sharkfin.v1.AnswerQuestionRequest.sender_metadata:type_name -> google.protobuf.Struct
+	17, // 13: workfort.sharkfin.v1.AnswerQuestionResponse.response:type_name -> workfort.sharkfin.v1.QuestionAnswer
+	22, // 14: workfort.sharkfin.v1.ChecklistItemState.checked_at:type_name -> google.protobuf.Timestamp
+	21, // 15: workfort.sharkfin.v1.ToggleChecklistItemRequest.sender_metadata:type_name -> google.protobuf.Struct
+	12, // 16: workfort.sharkfin.v1.ToggleChecklistItemResponse.checklist_state:type_name -> workfort.sharkfin.v1.ChecklistItemState
+	17, // 17: workfort.sharkfin.v1.ToggleChecklistItemResponse.response:type_name -> workfort.sharkfin.v1.QuestionAnswer
+	23, // 18: workfort.sharkfin.v1.AttachmentDetails.removal:type_name -> workfort.sharkfin.v1.AttachmentRemoval
+	19, // [19:19] is the sub-list for method output_type
+	19, // [19:19] is the sub-list for method input_type
+	19, // [19:19] is the sub-list for extension type_name
+	19, // [19:19] is the sub-list for extension extendee
+	0,  // [0:19] is the sub-list for field type_name
 }
 
 func init() { file_workfort_sharkfin_v1_message_api_proto_init() }
@@ -1730,17 +1838,17 @@ func file_workfort_sharkfin_v1_message_api_proto_init() {
 	file_workfort_sharkfin_v1_rest_api_proto_init()
 	file_workfort_sharkfin_v1_message_api_proto_msgTypes[0].OneofWrappers = []any{}
 	file_workfort_sharkfin_v1_message_api_proto_msgTypes[2].OneofWrappers = []any{}
-	file_workfort_sharkfin_v1_message_api_proto_msgTypes[5].OneofWrappers = []any{}
-	file_workfort_sharkfin_v1_message_api_proto_msgTypes[8].OneofWrappers = []any{}
-	file_workfort_sharkfin_v1_message_api_proto_msgTypes[11].OneofWrappers = []any{}
+	file_workfort_sharkfin_v1_message_api_proto_msgTypes[7].OneofWrappers = []any{}
+	file_workfort_sharkfin_v1_message_api_proto_msgTypes[10].OneofWrappers = []any{}
 	file_workfort_sharkfin_v1_message_api_proto_msgTypes[13].OneofWrappers = []any{}
+	file_workfort_sharkfin_v1_message_api_proto_msgTypes[15].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_sharkfin_v1_message_api_proto_rawDesc), len(file_workfort_sharkfin_v1_message_api_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   14,
+			NumMessages:   16,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
