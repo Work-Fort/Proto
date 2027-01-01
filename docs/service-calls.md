@@ -548,6 +548,7 @@ exists here and at least one side still uses a hand-written struct.
 | Clients → Replicator | stored files: list, upload, read and delete (`/v1/artifacts`, `/v1/artifacts/{artifact_id}`), and short-lived links to download them directly from the storage (`POST /v1/artifacts/{artifact_id}/download-link`); see [Stored files in Replicator](#stored-files-in-replicator) | `ListArtifactsRequest` (query), `ListArtifactsResponse`, `ArtifactResponse`, `CreateDownloadLinkRequest`, `DownloadLinkResponse` (`replicator/v1/artifact.proto`); the upload is multipart | Defined; new here |
 | Clients → Replicator | print queue: list and add jobs (`/v1/printers/{printer_id}/jobs`), read, reorder, confirmation by a person before each start, control, emergency stop, and reconciliation of a start with an unknown outcome; requests are read strictly; see [Print queue in Replicator](#print-queue-in-replicator) | `replicator/v1/queue.proto` | Defined; new here. Not cleared for driving a printer |
 | Scope Desktop ↔ Replicator | bridge to a printer on the user's own network, over one WebSocket per printer; see [Printer bridge in Replicator](#printer-bridge-in-replicator) | `BridgeClientFrame`, `BridgeServerFrame` (`replicator/v1/bridge.proto`) | Defined; new here. Not cleared for driving a printer |
+| Clients → Replicator | change the access code of a printer that Replicator connects to itself, write-only (`POST /v1/printers/{printer_id}/credentials`); see [Printer credentials in Replicator](#printer-credentials-in-replicator) | `UpdatePrinterCredentialsRequest`, `UpdatePrinterCredentialsResponse` (`replicator/v1/credentials.proto`) | Defined; new here |
 | Scope → Sharkfin | mobile push: sender key (`/api/v1/push/sender-info`), registrations (`/api/v1/me/push-registrations`), one-shot notifications (`/api/v1/me/notifications`) | `sharkfin/v1/push_api.proto` | Defined; new here |
 | Scope → Flow | mobile push: sender key (`/v1/push/sender-info`), registrations (`/v1/me/push-registrations`), one-shot notifications (`/v1/me/notifications`); see [Mobile push from Flow](#mobile-push-from-flow) | `flow/v1/push_api.proto` | Defined; new here |
 | Scope → push relay | enrollment, token rotation, registrations, revocation (`/v1/enrollments`, `/v1/token-rotations`, `/v1/registrations`, `/v1/device/revoke`) | `pushrelay/v1/relay.proto` | Defined; new here |
@@ -1836,6 +1837,26 @@ rules are in [`bridge.proto`](../proto/workfort/replicator/v1/bridge.proto), wit
 | --- | --- |
 | Scope Desktop → Replicator | `BridgeClientFrame`, the first one with `hello` |
 | Replicator → Scope Desktop | `BridgeServerFrame`, the first one with `welcome` |
+
+### Printer credentials in Replicator
+
+A signed-in person can change the access code that Replicator uses for a printer. The rules and the
+closed error codes are in [`credentials.proto`](../proto/workfort/replicator/v1/credentials.proto),
+with cases in [`replicator_credentials_v1.json`](../contract-tests/replicator_credentials_v1.json):
+
+- **Write-only.** No answer, error or log line has an access code.
+- **Only for `PRINTER_MANAGEMENT_MODE_DIRECT`.** A client reads `management_mode` of the printer
+  before it asks for a code. The code of a `BRIDGED` printer stays in WorkFort Desktop, and
+  `UNSPECIFIED` or an unknown value never counts as `DIRECT`.
+- **Only a verified interactive human with `printer:configure` or `"*"`.** Everybody else gets the
+  `404` of an unknown printer, also for a bridged one. `409` `managed_by_bridge` is only for a
+  person who may configure the printer.
+- **Checked on the printer before it is saved.** `force` gets past `unreachable` only, never past
+  `auth_failed` or `serial_mismatch`. The request can't name an address or serial number.
+
+| Method | Path | Type |
+| --- | --- | --- |
+| POST | `/v1/printers/{printer_id}/credentials` | `UpdatePrinterCredentialsRequest` → `UpdatePrinterCredentialsResponse` |
 
 ## Endpoints per service
 

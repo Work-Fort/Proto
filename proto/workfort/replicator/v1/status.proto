@@ -32,8 +32,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/replicator/v1;re
 // Link and freshness
 // ------------------
 // `link` is Replicator's connection to the printer. `freshness` says whether the
-// observation, which is every field of PrinterStatus from `observed_at` on, can be
-// taken as current:
+// observation, which is every field of PrinterStatus from `observed_at` to
+// `exception_codes`, can be taken as current:
 //
 //   link.phase      observation  freshness             state
 //   UP              current      FRESH                 as observed, never OFFLINE
@@ -78,6 +78,22 @@ enum PrinterDriver {
   PRINTER_DRIVER_FAKE = 2;
 }
 
+// PrinterManagementMode says what connects to a printer, and so where its credentials
+// are kept.
+enum PrinterManagementMode {
+  // Not known, for example from a Replicator that doesn't send it yet. Clients MUST fail
+  // closed: NEVER treat this, or a value that they don't know, as DIRECT, and never ask
+  // for a credential of the printer.
+  PRINTER_MANAGEMENT_MODE_UNSPECIFIED = 0;
+  // Replicator itself connects to the printer on the local network. Its access code can
+  // be changed through Replicator (credentials.proto).
+  PRINTER_MANAGEMENT_MODE_DIRECT = 1;
+  // Connected through the bridge of WorkFort Desktop (bridge.proto), whether or not the
+  // bridge is connected now. The credentials are only in the OS keychain of the user's
+  // machine, and are NEVER sent to Replicator.
+  PRINTER_MANAGEMENT_MODE_BRIDGED = 2;
+}
+
 // LinkPhase is the phase of Replicator's connection to a printer.
 enum LinkPhase {
   // Never sent.
@@ -91,10 +107,13 @@ enum LinkPhase {
 // LinkState is Replicator's connection to a printer.
 message LinkState {
   LinkPhase phase = 1;
-  // Why the link isn't up: an open code that matches ^[a-z][a-z0-9_]{0,63}$, for
-  // example "timeout", "connection_refused" or "auth_failed". Never the text of an
-  // error, which can contain an address. Empty when the link is up or the reason
-  // is not known.
+  // Why the link isn't up: a code that matches ^[a-z][a-z0-9_]{0,63}$, from a closed
+  // set of the sender, for example "timeout", "connection_refused" or "auth_failed".
+  // "credential_unreadable": Replicator can't decrypt the saved access code of the
+  // printer. It then doesn't connect, and never falls back to another access code.
+  // Never the text of an error, a host name, an address or a serial number. A reader
+  // accepts a code that it doesn't know. Empty when the link is up or the reason is
+  // not known.
   string reason = 2;
   // When the link entered this phase, by Replicator's clock. Always sent.
   google.protobuf.Timestamp since = 3;
@@ -164,6 +183,8 @@ message PrinterSummary {
   string display_name = 2;
   PrinterDriver driver = 3;
   LinkState link = 4;
+  // Read this before asking for an access code. UNSPECIFIED is never DIRECT.
+  PrinterManagementMode management_mode = 5;
 }
 
 // PrinterStatus is a printer with its last observation. The table at the top of
@@ -194,6 +215,8 @@ message PrinterStatus {
   // The driver's own codes of the problems that the printer reports, in its order.
   // Empty means that it reports none, but only when freshness is FRESH.
   repeated int32 exception_codes = 13;
+  // As PrinterSummary.management_mode. Not part of the observation.
+  PrinterManagementMode management_mode = 14;
 }
 
 // ListPrintersRequest holds the query parameters of GET /v1/printers, named as
