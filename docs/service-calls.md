@@ -499,6 +499,7 @@ exists here and at least one side still uses a hand-written struct.
 | Clients, Hive → Sharkfin | full-text search in the messages that the caller can read (`GET /api/v1/messages/search`); see [Message search in Sharkfin](#message-search-in-sharkfin) | `sharkfin/v1/message_search_api.proto` | Defined; new here |
 | Clients → Sharkfin | the caller's own order of sub-channels in the sidebar (`GET /api/v1/me/sidebar-order`, `PUT /api/v1/me/sidebar-order/{parent_channel_id}`); see [Sidebar order in Sharkfin](#sidebar-order-in-sharkfin) | `sharkfin/v1/sidebar_order_api.proto` | Defined; new here |
 | Clients, agents → Sharkfin | the later messages that link to a message with `#channel#N` (`GET /api/v1/channels/{channel}/messages/{seq}/references`); see [Message references in Sharkfin](#message-references-in-sharkfin) | `sharkfin/v1/message_references_api.proto` | Defined; new here |
+| Clients, agents → Sharkfin | the reactions to up to 100 messages at once, only those that the caller can read (`POST /api/v1/messages/reactions/batch`); see [Batch reactions in Sharkfin](#batch-reactions-in-sharkfin) | `BatchListReactionsRequest`, `BatchListReactionsResponse` (`sharkfin/v1/message_api.proto`) | Defined; new here |
 | Clients, agents → Sharkfin | Live Design sessions: start, read, publish, end, report an error (`/api/v1/live-designs...`, `GET /api/v1/channels/{channel}/live-designs`), and their `/ws` events; see [Live Design in Sharkfin](#live-design-in-sharkfin) | `sharkfin/v1/live_design.proto` | Defined; new here |
 | Clients → Sharkfin | link previews of messages, in the history and `message.new`, and the `message.link_previews` event of `/ws`; see [Link previews in Sharkfin](#link-previews-in-sharkfin) | `LinkPreview` (`sharkfin/v1/message_api.proto`), `MessageLinkPreviewsUpdated` (`sharkfin/v1/socket.proto`) | Defined; new here |
 | Clients → Sharkfin | profile avatars (`/api/v1/me/avatar`, `GET /api/v1/avatars/{avatar_ref}`), custom status and appearing offline (`/api/v1/me/status`), auto-away (`/api/v1/auto-away-policy`, `/api/v1/me/auto-away`), and their `/ws` events; see [Profiles and auto-away in Sharkfin](#profiles-and-auto-away-in-sharkfin) | `sharkfin/v1/profile_status.proto` | Defined; new here |
@@ -1069,6 +1070,22 @@ with cases in
 - **The cursor is authenticated** and bound to the caller, the target's channel UUID and seq,
   and the order. A changed one, or one of another list, is `400`. The limit may change between
   pages.
+
+### Batch reactions in Sharkfin
+
+`POST /api/v1/messages/reactions/batch` reads the reactions to several messages as the signed-in
+caller. The types are in [`message_api.proto`](../proto/workfort/sharkfin/v1/message_api.proto),
+with cases in
+[`sharkfin_batch_list_reactions.json`](../contract-tests/sharkfin_batch_list_reactions.json):
+
+- **Read-only.** It is a `POST` only to carry the IDs. The answer is
+  `Cache-Control: private, no-store`.
+- **At most 100 global message IDs,** counted as sent. More, or an ID that isn't positive, is
+  `400` for the whole request. A duplicate is answered once.
+- **Hidden messages leave no sign.** A message that is missing or that the caller can't read is
+  left out of a `200`, without an error or a count.
+- **Readable messages are always there,** also without reactions. Match the entries by
+  `message_id`; their order isn't promised.
 
 ### Channel wakes in Sharkfin
 
@@ -3059,6 +3076,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | DELETE | `/api/v1/me/wake-channels/{channel}` | None: no JSON body |
 | GET | `/api/v1/media/config` | `MediaConfig` |
 | GET | `/api/v1/messages/search` | `SearchMessagesResponse` (query `SearchMessagesRequest`) |
+| POST | `/api/v1/messages/reactions/batch` | `BatchListReactionsRequest` → `BatchListReactionsResponse` |
 | POST | `/api/v1/messages/{id}/a2ui-checklist` | `ToggleChecklistItemRequest` → `ToggleChecklistItemResponse` |
 | POST | `/api/v1/messages/{id}/a2ui-resolve` | `ResolveQuestionRequest` |
 | POST | `/api/v1/messages/{id}/a2ui-respond` | `AnswerQuestionRequest` → `AnswerQuestionResponse` |

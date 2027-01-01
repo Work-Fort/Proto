@@ -35,6 +35,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 //   POST   /api/v1/channels/{channel}/read          MarkReadRequest, may be
 //                                                   empty -> no body
 //   GET    /api/v1/attachments/{id}                 -> AttachmentDetails
+//   POST   /api/v1/messages/reactions/batch
+//                               BatchListReactionsRequest
+//                               -> BatchListReactionsResponse
 //
 // The bare array becomes ListMessagesResponse (docs/service-calls.md, "Bare
 // arrays"). {custom_emoji_id} is the ID of a CustomMediaAsset of kind EMOJI, and
@@ -151,6 +154,26 @@ message ListReactionsResponse {
   string channel = 3;
   string channel_uuid = 4;
   repeated ReactionGroup reactions = 5;
+}
+
+// BatchListReactionsRequest is the body of POST /api/v1/messages/reactions/batch,
+// which reads the reactions to several messages as the signed-in caller. It changes
+// nothing, and the answer has Cache-Control: private, no-store.
+message BatchListReactionsRequest {
+  // Global message IDs, at most 100 as sent, duplicates included. More, or an ID
+  // that isn't positive, refuses the whole request with 400. A duplicate is
+  // answered once. None: the answer is empty.
+  repeated int64 message_ids = 1;
+}
+
+// BatchListReactionsResponse is its answer. Cases:
+// contract-tests/sharkfin_batch_list_reactions.json.
+message BatchListReactionsResponse {
+  // One entry for each requested message that the caller can read at that moment, as
+  // from GET /api/v1/messages/{id}/reactions, also when it has no reactions. In no
+  // promised order: match them by message_id. A message that is missing or that the
+  // caller can't read is left out, with nothing that says so or why.
+  repeated ListReactionsResponse messages = 1;
 }
 
 // MarkReadRequest moves the caller's read cursor forward. It is the body of

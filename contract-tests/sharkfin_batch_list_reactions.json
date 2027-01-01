@@ -1,0 +1,66 @@
+{
+  "version": 1,
+  "description": "Contract vectors for POST /api/v1/messages/reactions/batch; the rules are in proto/workfort/sharkfin/v1/message_api.proto. All names are synthetic. `requests`: bodies that are accepted; `distinct` are the messages asked for, each once. `id_counts`: the status of a request with that many IDs, all different or all the same. `invalid_requests`: bodies refused with 400. `responses`: answers, which come back exactly as in `body`. `reads`: `messages` are the IDs that exist, with whether the caller can read each; `answered` are the IDs in the answer, in any order.",
+  "requests": [
+    { "id": "populated", "body": { "message_ids": ["101", "102", "9007199254740993"] }, "distinct": ["101", "102", "9007199254740993"] },
+    { "id": "duplicates", "body": { "message_ids": ["102", "101", "102"] }, "distinct": ["101", "102"] },
+    { "id": "empty", "body": {}, "distinct": [] }
+  ],
+  "id_counts": [
+    { "id": "100 different", "count": 100, "same": false, "status": 200 },
+    { "id": "101 different", "count": 101, "same": false, "status": 400 },
+    { "id": "101 times the same", "count": 101, "same": true, "status": 400 }
+  ],
+  "invalid_requests": [
+    { "id": "zero", "body": { "message_ids": ["101", "0"] } },
+    { "id": "negative", "body": { "message_ids": ["-1"] } },
+    { "id": "not a number", "body": { "message_ids": ["general"] } },
+    { "id": "beyond int64", "body": { "message_ids": ["9223372036854775808"] } }
+  ],
+  "responses": [
+    {
+      "id": "populated",
+      "body": {
+        "messages": [
+          {
+            "message_id": "101",
+            "seq": "12",
+            "channel": "general",
+            "channel_uuid": "11111111-1111-4111-8111-111111111111",
+            "reactions": [
+              { "emoji": "👍", "count": 2, "users": ["sam", "robin"] },
+              {
+                "emoji": ":ship_it:",
+                "count": 1,
+                "users": ["sam"],
+                "custom_emoji_id": "cm_1",
+                "custom_emoji": {
+                  "id": "cm_1",
+                  "kind": "CUSTOM_MEDIA_KIND_EMOJI",
+                  "name": "ship_it",
+                  "alt_text": "Ship",
+                  "media_url": "/api/v1/custom-media/cm_1/content",
+                  "width": 128,
+                  "height": 128
+                }
+              }
+            ]
+          },
+          {
+            "message_id": "9007199254740993",
+            "seq": "3",
+            "channel": "design",
+            "channel_uuid": "22222222-2222-4222-8222-222222222222"
+          }
+        ]
+      }
+    },
+    { "id": "empty", "body": {} }
+  ],
+  "reads": [
+    { "id": "all readable", "message_ids": ["101", "102"], "messages": { "101": true, "102": true }, "answered": ["101", "102"] },
+    { "id": "hidden and missing are left out alike", "message_ids": ["101", "102", "103"], "messages": { "101": true, "102": false }, "answered": ["101"] },
+    { "id": "a duplicate is answered once", "message_ids": ["101", "101"], "messages": { "101": true }, "answered": ["101"] },
+    { "id": "none readable", "message_ids": ["102", "103"], "messages": { "102": false }, "answered": [] }
+  ]
+}
