@@ -883,9 +883,12 @@ describe("flow runtime settings", () => {
 
   const rights = ["settings:read", "settings:write"];
   const isGlobal = (r: Rule) => r.project === "*" && !r.instances?.length;
-  // Only a global rule gives a right, by name or with "*".
+  // Only a global rule gives a right: by name, with "*" or policy:super_admin, or with
+  // policy:operate, which gives all but policy:super_admin.
   const gives = (r: Rule, right: string) =>
-    isGlobal(r) && (r.capabilities.includes(right) || r.capabilities.includes("*"));
+    isGlobal(r) &&
+    (["*", "policy:super_admin", right].some((c) => r.capabilities.includes(c)) ||
+      (r.capabilities.includes("policy:operate") && right !== "policy:super_admin"));
   const naming = (p: Policy) => p.rules.filter((r) => rights.some((right) => r.capabilities.includes(right)));
   /** The rules that give policy:super_admin. */
   const superRules = (p: Policy) => p.rules.filter((r) => gives(r, "policy:super_admin"));

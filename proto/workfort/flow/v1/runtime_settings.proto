@@ -35,17 +35,18 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 // every request.
 //
 // Both capabilities are global only. A policy rule gives them only if its
-// project is "*" and it isn't limited to instances. Such a rule with the
-// capability "*" gives both. A rule for "self", a project ID, a name or a glob
-// never gives them, also not with the capability "*". The two may come from
-// different rules, but each of those has to be global. Nothing else implies
-// them: no role in a project, not policy:operate, not policy:super_admin, and
-// not being a WorkFort service. A service identity needs the same grant as a
-// person.
+// project is "*" and it isn't limited to instances. Such a rule gives the
+// capabilities that it names. With policy:operate, policy:super_admin or "*" it
+// gives both, without naming them: Flow's admins have every right that isn't a
+// super admin's or explicit-only. A rule for "self", a project ID, a name or a glob
+// never gives them, also not with policy:operate, policy:super_admin or "*". The
+// two may come from different rules, but each of those has to be global. Nothing
+// else implies them: no role in a project, and not being a WorkFort service. A
+// service identity needs the same global grant as a person.
 //
 // policy:operate may change who has them, like any other right that isn't a super
-// admin's: with a rule that names them, or with the members of a group that such a
-// rule gives them to. Without policy:operate or policy:super_admin the answer is
+// admin's: with a rule that gives them, or with the members of a group that such a
+// rule gives them to. It doesn't imply policy:super_admin. Without policy:operate or policy:super_admin the answer is
 // 403. A global rule for "*" gives policy:super_admin too, so only
 // policy:super_admin may add, change or remove one, or change the members of a
 // group that has one, else 403. Flow compares who has policy:super_admin before and

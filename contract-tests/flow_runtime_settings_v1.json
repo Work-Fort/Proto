@@ -16395,7 +16395,7 @@
           "project": "*"
         }
       ],
-      "status": 403
+      "status": 200
     },
     {
       "id": "policy_operate_patch",
@@ -16409,7 +16409,7 @@
           "project": "*"
         }
       ],
-      "status": 403
+      "status": 200
     },
     {
       "id": "policy_super_admin_get",
@@ -16423,7 +16423,7 @@
           "project": "*"
         }
       ],
-      "status": 403
+      "status": 200
     },
     {
       "id": "policy_super_admin_patch",
@@ -16435,6 +16435,65 @@
             "policy:super_admin"
           ],
           "project": "*"
+        }
+      ],
+      "status": 200
+    },
+    {
+      "id": "policy_operate_project_get",
+      "method": "GET",
+      "caller": "person",
+      "rules": [
+        {
+          "capabilities": [
+            "policy:operate"
+          ],
+          "project": "prj_1"
+        }
+      ],
+      "status": 403
+    },
+    {
+      "id": "policy_operate_project_patch",
+      "method": "PATCH",
+      "caller": "person",
+      "rules": [
+        {
+          "capabilities": [
+            "policy:operate"
+          ],
+          "project": "prj_1"
+        }
+      ],
+      "status": 403
+    },
+    {
+      "id": "policy_operate_instance_patch",
+      "method": "PATCH",
+      "caller": "person",
+      "rules": [
+        {
+          "capabilities": [
+            "policy:operate"
+          ],
+          "project": "*",
+          "instances": [
+            "ins_1"
+          ]
+        }
+      ],
+      "status": 403
+    },
+    {
+      "id": "policy_super_admin_project_patch",
+      "method": "PATCH",
+      "caller": "person",
+      "rules": [
+        {
+          "capabilities": [
+            "policy:super_admin"
+          ],
+          "project": "prj_1"
         }
       ],
       "status": 403

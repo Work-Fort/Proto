@@ -1251,9 +1251,12 @@ func TestFlowRuntimeSettingsPatchPresence(t *testing.T) {
 var flowSettingsRights = []string{"settings:read", "settings:write"}
 
 // gives reports whether the rule gives a right of the settings or the policy: only
-// a global rule does, by name or with "*".
+// a global rule does, by name, with "*" or policy:super_admin, or with
+// policy:operate, which gives all but policy:super_admin.
 func (r flowSettingsRule) gives(right string) bool {
-	return r.global() && (slices.Contains(r.Capabilities, right) || slices.Contains(r.Capabilities, "*"))
+	has := func(c string) bool { return slices.Contains(r.Capabilities, c) }
+	return r.global() && (has(right) || has("*") || has("policy:super_admin") ||
+		has("policy:operate") && right != "policy:super_admin")
 }
 
 func (r flowSettingsRule) global() bool { return r.Project == "*" && len(r.Instances) == 0 }

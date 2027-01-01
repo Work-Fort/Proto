@@ -1290,11 +1290,12 @@ connections to Nexus are there too. The rules are in
 
 - **Global rights.** `GET /v1/settings/runtime` needs `settings:read`. `PATCH` needs both
   `settings:read` and `settings:write`, because it answers with all settings. Only a rule
-  with the project `*` that isn't limited to instances gives them; with the capability `*`
-  it gives both. No project role, `policy:operate`, `policy:super_admin` or service identity
-  implies them.
+  with the project `*` that isn't limited to instances gives them. Such a rule with
+  `policy:operate`, `policy:super_admin` or `*` gives both, without naming them. A rule for
+  a project or an instance never does, whatever it holds, and neither does a project role or
+  being a WorkFort service: a service identity needs a global grant too.
 - **Admins give these rights.** `policy:operate` may change who has them: with a rule that
-  names them, or with the members of a group that has them. A global rule for `*` also gives
+  gives them, or with the members of a group that has them. A global rule for `*` also gives
   `policy:super_admin`, so only `policy:super_admin` may change such a rule or its groups.
 - **One seed.** The flags and the environment are read once, at the first start, and stored
   as revision 1 with a durable mark. After that they do nothing, also when every setting is
