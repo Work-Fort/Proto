@@ -575,7 +575,8 @@
     "BridgeLinkUpdate": [
       "local_link_gen",
       "link",
-      "allow_control"
+      "allow_control",
+      "control_availability"
     ],
     "BridgeTelemetry": [
       "local_link_gen",
