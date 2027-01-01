@@ -50,15 +50,24 @@ message WorkItemComment {
   // Unset when not deleted.
   google.protobuf.Timestamp deleted_at = 11;
   bool deleted = 12;
-  // Where the chat notice went. Only in the answer to creating a comment that
-  // asked for one.
+  // Where the chat notice went. Flow keeps the channel and message_id of a
+  // notice it posted, and returns them when listing comments as well as when
+  // creating one. Unset when no notice was asked for, and when listing a comment
+  // that has no stored notice.
   CommentNotice sharkfin_notice = 13;
 }
 
-// CommentNotice is the chat notice of a new comment.
+// CommentNotice is the chat notice of a comment. channel and message_id are
+// stored with the comment and name the chat message that carries its
+// reactions: Flow keeps no reactions of its own, so clients read and toggle them
+// on that message in Sharkfin, as the current viewer
+// (/api/v1/messages/{message_id}/reactions, see
+// workfort/sharkfin/v1/message_api.proto).
 message CommentNotice {
+  // Channel the notice is in.
   string channel = 1;
-  // A JSON string in ProtoJSON.
+  // ID of the notice's message, unique across channels; not its number in the
+  // channel. 0 when there is no notice. A JSON string in ProtoJSON.
   int64 message_id = 2;
   // Handles the notice pinged.
   repeated string mentions = 3;

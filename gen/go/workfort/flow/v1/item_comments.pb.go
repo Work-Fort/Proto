@@ -43,8 +43,10 @@ type WorkItemComment struct {
 	// Unset when not deleted.
 	DeletedAt *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=deleted_at,json=deletedAt,proto3" json:"deleted_at,omitempty"`
 	Deleted   bool                   `protobuf:"varint,12,opt,name=deleted,proto3" json:"deleted,omitempty"`
-	// Where the chat notice went. Only in the answer to creating a comment that
-	// asked for one.
+	// Where the chat notice went. Flow keeps the channel and message_id of a
+	// notice it posted, and returns them when listing comments as well as when
+	// creating one. Unset when no notice was asked for, and when listing a comment
+	// that has no stored notice.
 	SharkfinNotice *CommentNotice `protobuf:"bytes,13,opt,name=sharkfin_notice,json=sharkfinNotice,proto3" json:"sharkfin_notice,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
@@ -171,11 +173,18 @@ func (x *WorkItemComment) GetSharkfinNotice() *CommentNotice {
 	return nil
 }
 
-// CommentNotice is the chat notice of a new comment.
+// CommentNotice is the chat notice of a comment. channel and message_id are
+// stored with the comment and name the chat message that carries its
+// reactions: Flow keeps no reactions of its own, so clients read and toggle them
+// on that message in Sharkfin, as the current viewer
+// (/api/v1/messages/{message_id}/reactions, see
+// workfort/sharkfin/v1/message_api.proto).
 type CommentNotice struct {
-	state   protoimpl.MessageState `protogen:"open.v1"`
-	Channel string                 `protobuf:"bytes,1,opt,name=channel,proto3" json:"channel,omitempty"`
-	// A JSON string in ProtoJSON.
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Channel the notice is in.
+	Channel string `protobuf:"bytes,1,opt,name=channel,proto3" json:"channel,omitempty"`
+	// ID of the notice's message, unique across channels; not its number in the
+	// channel. 0 when there is no notice. A JSON string in ProtoJSON.
 	MessageId int64 `protobuf:"varint,2,opt,name=message_id,json=messageId,proto3" json:"message_id,omitempty"`
 	// Handles the notice pinged.
 	Mentions []string `protobuf:"bytes,3,rep,name=mentions,proto3" json:"mentions,omitempty"`
