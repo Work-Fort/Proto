@@ -26,6 +26,7 @@ const vectors = JSON.parse(
 const schemas: Record<string, DescMessage> = {
   StartCADDesignRequest: proto.StartCADDesignRequestSchema,
   CADDesign: proto.CADDesignSchema,
+  BindCADDesignRequest: proto.BindCADDesignRequestSchema,
   CADDocument: proto.CADDocumentSchema,
   CADStepRequest: proto.CADStepRequestSchema,
   CADStepResult: proto.CADStepResultSchema,

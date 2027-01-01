@@ -23,9 +23,12 @@ const (
 )
 
 // StartCADDesignRequest is the body of POST /v1/cad-designs. It starts an empty design.
+// See "Start and bind".
 type StartCADDesignRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The channel to show the design in. Required.
+	// The channel to show the design in. Required for an agent that signs in with OIDC.
+	// Optional for an agent with mTLS: without it the design starts unbound, and the
+	// channel comes with BindCADDesignRequest.
 	Channel string `protobuf:"bytes,1,opt,name=channel,proto3" json:"channel,omitempty"`
 	// Required, 1 to 128 bytes.
 	Title         string `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
@@ -82,9 +85,9 @@ type CADDesign struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	Title string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
-	// The UUID of the channel.
+	// The UUID of the channel. Empty until the design is bound.
 	ChannelId string `protobuf:"bytes,3,opt,name=channel_id,json=channelId,proto3" json:"channel_id,omitempty"`
-	// The ID of the live design in Chat.
+	// The ID of the live design in Chat. Empty until the design is bound.
 	LiveDesignId string `protobuf:"bytes,4,opt,name=live_design_id,json=liveDesignId,proto3" json:"live_design_id,omitempty"`
 	// false once the design has ended, which is for good.
 	Live bool `protobuf:"varint,5,opt,name=live,proto3" json:"live,omitempty"`
@@ -98,7 +101,11 @@ type CADDesign struct {
 	// How many browser pages show the design. With none, no step can be done.
 	Viewers int32 `protobuf:"varint,9,opt,name=viewers,proto3" json:"viewers,omitempty"`
 	// Whether the page of the person who took over is connected.
-	Editing       bool `protobuf:"varint,10,opt,name=editing,proto3" json:"editing,omitempty"`
+	Editing bool `protobuf:"varint,10,opt,name=editing,proto3" json:"editing,omitempty"`
+	// Pylon's reference to the preview of this design, which the agent names when it starts
+	// the live design in Chat. Opaque, and never an address. It gives no access by itself:
+	// Pylon checks every viewer.
+	PreviewRef    string `protobuf:"bytes,11,opt,name=preview_ref,json=previewRef,proto3" json:"preview_ref,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -203,6 +210,69 @@ func (x *CADDesign) GetEditing() bool {
 	return false
 }
 
+func (x *CADDesign) GetPreviewRef() string {
+	if x != nil {
+		return x.PreviewRef
+	}
+	return ""
+}
+
+// BindCADDesignRequest is the body of POST /v1/cad-designs/{id}/bind. It connects a design
+// that was started without a channel to the live design that the agent started in Chat.
+type BindCADDesignRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The ID of the live design in Chat, such as "ld_...". Required.
+	LiveDesignId string `protobuf:"bytes,1,opt,name=live_design_id,json=liveDesignId,proto3" json:"live_design_id,omitempty"`
+	// The UUID of its channel, not the name. Required.
+	ChannelId     string `protobuf:"bytes,2,opt,name=channel_id,json=channelId,proto3" json:"channel_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BindCADDesignRequest) Reset() {
+	*x = BindCADDesignRequest{}
+	mi := &file_workfort_replicator_v1_cad_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BindCADDesignRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BindCADDesignRequest) ProtoMessage() {}
+
+func (x *BindCADDesignRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_replicator_v1_cad_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BindCADDesignRequest.ProtoReflect.Descriptor instead.
+func (*BindCADDesignRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_replicator_v1_cad_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *BindCADDesignRequest) GetLiveDesignId() string {
+	if x != nil {
+		return x.LiveDesignId
+	}
+	return ""
+}
+
+func (x *BindCADDesignRequest) GetChannelId() string {
+	if x != nil {
+		return x.ChannelId
+	}
+	return ""
+}
+
 // CADDocument is the design itself, in the editor's own format.
 type CADDocument struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -216,7 +286,7 @@ type CADDocument struct {
 
 func (x *CADDocument) Reset() {
 	*x = CADDocument{}
-	mi := &file_workfort_replicator_v1_cad_proto_msgTypes[2]
+	mi := &file_workfort_replicator_v1_cad_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -228,7 +298,7 @@ func (x *CADDocument) String() string {
 func (*CADDocument) ProtoMessage() {}
 
 func (x *CADDocument) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_replicator_v1_cad_proto_msgTypes[2]
+	mi := &file_workfort_replicator_v1_cad_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -241,7 +311,7 @@ func (x *CADDocument) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CADDocument.ProtoReflect.Descriptor instead.
 func (*CADDocument) Descriptor() ([]byte, []int) {
-	return file_workfort_replicator_v1_cad_proto_rawDescGZIP(), []int{2}
+	return file_workfort_replicator_v1_cad_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *CADDocument) GetName() string {
@@ -278,7 +348,7 @@ type CADStepRequest struct {
 
 func (x *CADStepRequest) Reset() {
 	*x = CADStepRequest{}
-	mi := &file_workfort_replicator_v1_cad_proto_msgTypes[3]
+	mi := &file_workfort_replicator_v1_cad_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -290,7 +360,7 @@ func (x *CADStepRequest) String() string {
 func (*CADStepRequest) ProtoMessage() {}
 
 func (x *CADStepRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_replicator_v1_cad_proto_msgTypes[3]
+	mi := &file_workfort_replicator_v1_cad_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -303,7 +373,7 @@ func (x *CADStepRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CADStepRequest.ProtoReflect.Descriptor instead.
 func (*CADStepRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_replicator_v1_cad_proto_rawDescGZIP(), []int{3}
+	return file_workfort_replicator_v1_cad_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *CADStepRequest) GetGeneration() int64 {
@@ -351,7 +421,7 @@ type CADStepResult struct {
 
 func (x *CADStepResult) Reset() {
 	*x = CADStepResult{}
-	mi := &file_workfort_replicator_v1_cad_proto_msgTypes[4]
+	mi := &file_workfort_replicator_v1_cad_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -363,7 +433,7 @@ func (x *CADStepResult) String() string {
 func (*CADStepResult) ProtoMessage() {}
 
 func (x *CADStepResult) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_replicator_v1_cad_proto_msgTypes[4]
+	mi := &file_workfort_replicator_v1_cad_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -376,7 +446,7 @@ func (x *CADStepResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CADStepResult.ProtoReflect.Descriptor instead.
 func (*CADStepResult) Descriptor() ([]byte, []int) {
-	return file_workfort_replicator_v1_cad_proto_rawDescGZIP(), []int{4}
+	return file_workfort_replicator_v1_cad_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *CADStepResult) GetStep() int64 {
@@ -415,7 +485,7 @@ type CADTakeover struct {
 
 func (x *CADTakeover) Reset() {
 	*x = CADTakeover{}
-	mi := &file_workfort_replicator_v1_cad_proto_msgTypes[5]
+	mi := &file_workfort_replicator_v1_cad_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -427,7 +497,7 @@ func (x *CADTakeover) String() string {
 func (*CADTakeover) ProtoMessage() {}
 
 func (x *CADTakeover) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_replicator_v1_cad_proto_msgTypes[5]
+	mi := &file_workfort_replicator_v1_cad_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -440,7 +510,7 @@ func (x *CADTakeover) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CADTakeover.ProtoReflect.Descriptor instead.
 func (*CADTakeover) Descriptor() ([]byte, []int) {
-	return file_workfort_replicator_v1_cad_proto_rawDescGZIP(), []int{5}
+	return file_workfort_replicator_v1_cad_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *CADTakeover) GetGeneration() int64 {
@@ -469,7 +539,7 @@ type CADGenerationRequest struct {
 
 func (x *CADGenerationRequest) Reset() {
 	*x = CADGenerationRequest{}
-	mi := &file_workfort_replicator_v1_cad_proto_msgTypes[6]
+	mi := &file_workfort_replicator_v1_cad_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -481,7 +551,7 @@ func (x *CADGenerationRequest) String() string {
 func (*CADGenerationRequest) ProtoMessage() {}
 
 func (x *CADGenerationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_replicator_v1_cad_proto_msgTypes[6]
+	mi := &file_workfort_replicator_v1_cad_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -494,7 +564,7 @@ func (x *CADGenerationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CADGenerationRequest.ProtoReflect.Descriptor instead.
 func (*CADGenerationRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_replicator_v1_cad_proto_rawDescGZIP(), []int{6}
+	return file_workfort_replicator_v1_cad_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *CADGenerationRequest) GetGeneration() int64 {
@@ -516,7 +586,7 @@ type CADCheckpoint struct {
 
 func (x *CADCheckpoint) Reset() {
 	*x = CADCheckpoint{}
-	mi := &file_workfort_replicator_v1_cad_proto_msgTypes[7]
+	mi := &file_workfort_replicator_v1_cad_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -528,7 +598,7 @@ func (x *CADCheckpoint) String() string {
 func (*CADCheckpoint) ProtoMessage() {}
 
 func (x *CADCheckpoint) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_replicator_v1_cad_proto_msgTypes[7]
+	mi := &file_workfort_replicator_v1_cad_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -541,7 +611,7 @@ func (x *CADCheckpoint) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CADCheckpoint.ProtoReflect.Descriptor instead.
 func (*CADCheckpoint) Descriptor() ([]byte, []int) {
-	return file_workfort_replicator_v1_cad_proto_rawDescGZIP(), []int{7}
+	return file_workfort_replicator_v1_cad_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *CADCheckpoint) GetId() string {
@@ -565,7 +635,7 @@ const file_workfort_replicator_v1_cad_proto_rawDesc = "" +
 	" workfort/replicator/v1/cad.proto\x12\x16workfort.replicator.v1\x1a\x1cgoogle/protobuf/struct.proto\"G\n" +
 	"\x15StartCADDesignRequest\x12\x18\n" +
 	"\achannel\x18\x01 \x01(\tR\achannel\x12\x14\n" +
-	"\x05title\x18\x02 \x01(\tR\x05title\"\x8a\x02\n" +
+	"\x05title\x18\x02 \x01(\tR\x05title\"\xab\x02\n" +
 	"\tCADDesign\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x1d\n" +
@@ -580,7 +650,13 @@ const file_workfort_replicator_v1_cad_proto_rawDesc = "" +
 	"\x04step\x18\b \x01(\x03R\x04step\x12\x18\n" +
 	"\aviewers\x18\t \x01(\x05R\aviewers\x12\x18\n" +
 	"\aediting\x18\n" +
-	" \x01(\bR\aediting\"5\n" +
+	" \x01(\bR\aediting\x12\x1f\n" +
+	"\vpreview_ref\x18\v \x01(\tR\n" +
+	"previewRef\"[\n" +
+	"\x14BindCADDesignRequest\x12$\n" +
+	"\x0elive_design_id\x18\x01 \x01(\tR\fliveDesignId\x12\x1d\n" +
+	"\n" +
+	"channel_id\x18\x02 \x01(\tR\tchannelId\"5\n" +
 	"\vCADDocument\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
 	"\x04text\x18\x02 \x01(\tR\x04text\"\x81\x01\n" +
@@ -621,27 +697,28 @@ func file_workfort_replicator_v1_cad_proto_rawDescGZIP() []byte {
 	return file_workfort_replicator_v1_cad_proto_rawDescData
 }
 
-var file_workfort_replicator_v1_cad_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_workfort_replicator_v1_cad_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_workfort_replicator_v1_cad_proto_goTypes = []any{
 	(*StartCADDesignRequest)(nil), // 0: workfort.replicator.v1.StartCADDesignRequest
 	(*CADDesign)(nil),             // 1: workfort.replicator.v1.CADDesign
-	(*CADDocument)(nil),           // 2: workfort.replicator.v1.CADDocument
-	(*CADStepRequest)(nil),        // 3: workfort.replicator.v1.CADStepRequest
-	(*CADStepResult)(nil),         // 4: workfort.replicator.v1.CADStepResult
-	(*CADTakeover)(nil),           // 5: workfort.replicator.v1.CADTakeover
-	(*CADGenerationRequest)(nil),  // 6: workfort.replicator.v1.CADGenerationRequest
-	(*CADCheckpoint)(nil),         // 7: workfort.replicator.v1.CADCheckpoint
-	(*structpb.Struct)(nil),       // 8: google.protobuf.Struct
-	(*structpb.Value)(nil),        // 9: google.protobuf.Value
+	(*BindCADDesignRequest)(nil),  // 2: workfort.replicator.v1.BindCADDesignRequest
+	(*CADDocument)(nil),           // 3: workfort.replicator.v1.CADDocument
+	(*CADStepRequest)(nil),        // 4: workfort.replicator.v1.CADStepRequest
+	(*CADStepResult)(nil),         // 5: workfort.replicator.v1.CADStepResult
+	(*CADTakeover)(nil),           // 6: workfort.replicator.v1.CADTakeover
+	(*CADGenerationRequest)(nil),  // 7: workfort.replicator.v1.CADGenerationRequest
+	(*CADCheckpoint)(nil),         // 8: workfort.replicator.v1.CADCheckpoint
+	(*structpb.Struct)(nil),       // 9: google.protobuf.Struct
+	(*structpb.Value)(nil),        // 10: google.protobuf.Value
 }
 var file_workfort_replicator_v1_cad_proto_depIdxs = []int32{
-	8, // 0: workfort.replicator.v1.CADStepRequest.args:type_name -> google.protobuf.Struct
-	9, // 1: workfort.replicator.v1.CADStepResult.result:type_name -> google.protobuf.Value
-	2, // [2:2] is the sub-list for method output_type
-	2, // [2:2] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	9,  // 0: workfort.replicator.v1.CADStepRequest.args:type_name -> google.protobuf.Struct
+	10, // 1: workfort.replicator.v1.CADStepResult.result:type_name -> google.protobuf.Value
+	2,  // [2:2] is the sub-list for method output_type
+	2,  // [2:2] is the sub-list for method input_type
+	2,  // [2:2] is the sub-list for extension type_name
+	2,  // [2:2] is the sub-list for extension extendee
+	0,  // [0:2] is the sub-list for field type_name
 }
 
 func init() { file_workfort_replicator_v1_cad_proto_init() }
@@ -655,7 +732,7 @@ func file_workfort_replicator_v1_cad_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_replicator_v1_cad_proto_rawDesc), len(file_workfort_replicator_v1_cad_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   8,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

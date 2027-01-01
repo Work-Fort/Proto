@@ -10,6 +10,36 @@
       "binary_hex": "0a08776f726b73686f70120e4d6f756e74696e6720706c617465"
     },
     {
+      "id": "start without a channel, to bind",
+      "type": "StartCADDesignRequest",
+      "body": {
+        "title": "Mounting plate"
+      },
+      "binary_hex": "120e4d6f756e74696e6720706c617465"
+    },
+    {
+      "id": "not bound yet",
+      "type": "CADDesign",
+      "body": {
+        "id": "cad_4k7q2m9x3v8b5n1c6z0pwy",
+        "title": "Mounting plate",
+        "live": true,
+        "writer": "agent",
+        "generation": "1",
+        "preview_ref": "pvw_example_1"
+      },
+      "binary_hex": "0a1a6361645f346b3771326d397833763862356e3163367a30707779120e4d6f756e74696e6720706c617465280132056167656e7438015a0d7076775f6578616d706c655f31"
+    },
+    {
+      "id": "bind",
+      "type": "BindCADDesignRequest",
+      "body": {
+        "live_design_id": "ld_01",
+        "channel_id": "5b0e7c52-3a1d-4f86-9c27-e41d8a6b9f03"
+      },
+      "binary_hex": "0a056c645f3031122435623065376335322d336131642d346638362d396332372d653431643861366239663033"
+    },
+    {
       "id": "just started, zeros left out",
       "type": "CADDesign",
       "body": {
@@ -36,9 +66,10 @@
         "generation": "2",
         "step": "7",
         "viewers": 3,
-        "editing": true
+        "editing": true,
+        "preview_ref": "pvw_example_1"
       },
-      "binary_hex": "0a1a6361645f346b3771326d397833763862356e3163367a30707779120e4d6f756e74696e6720706c6174651a2435623065376335322d336131642d346638362d396332372d65343164386136623966303322056c645f30312801320568756d616e3802400748035001"
+      "binary_hex": "0a1a6361645f346b3771326d397833763862356e3163367a30707779120e4d6f756e74696e6720706c6174651a2435623065376335322d336131642d346638362d396332372d65343164386136623966303322056c645f30312801320568756d616e38024007480350015a0d7076775f6578616d706c655f31"
     },
     {
       "id": "ended, nobody writes",
@@ -483,6 +514,24 @@
         "id": "cad_4k7q2m9x3v8b5n1c6z0pwy",
         "viewers": 2147483648
       }
+    },
+    {
+      "id": "design ID in the body of a bind",
+      "type": "BindCADDesignRequest",
+      "body": {
+        "id": "cad_4k7q2m9x3v8b5n1c6z0pwy",
+        "live_design_id": "ld_01",
+        "channel_id": "5b0e7c52-3a1d-4f86-9c27-e41d8a6b9f03"
+      }
+    },
+    {
+      "id": "preview_ref in the body of a bind",
+      "type": "BindCADDesignRequest",
+      "body": {
+        "live_design_id": "ld_01",
+        "channel_id": "5b0e7c52-3a1d-4f86-9c27-e41d8a6b9f03",
+        "preview_ref": "pvw_example_1"
+      }
     }
   ],
   "fields": {
@@ -500,7 +549,12 @@
       "7 generation int64",
       "8 step int64",
       "9 viewers int32",
-      "10 editing bool"
+      "10 editing bool",
+      "11 preview_ref string"
+    ],
+    "BindCADDesignRequest": [
+      "1 live_design_id string",
+      "2 channel_id string"
     ],
     "CADDocument": [
       "1 name string",
