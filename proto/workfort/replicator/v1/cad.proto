@@ -8,12 +8,14 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/replicator/v1;re
 
 // Live CAD designs of Replicator: an agent models a part step by step, whoever may read
 // the channel watches, and a person who may write there can take over and save.
-// Consensus: #workfort-architecture#3235, #workfort-architecture#3236.
+// Consensus: #workfort-architecture#3235, #workfort-architecture#3236, and for bind
+// #workfort-architecture#3264, #workfort-architecture#3265.
 //
 // REST (Replicator), snake_case ProtoJSON, Cache-Control: no-store:
 //   POST /v1/cad-designs                 StartCADDesignRequest -> CADDesign (201)
 //   GET  /v1/cad-designs/{id}            -> CADDesign
 //   GET  /v1/cad-designs/{id}/document   -> CADDocument
+//   POST /v1/cad-designs/{id}/bind       BindCADDesignRequest -> CADDesign
 //   POST /v1/cad-designs/{id}/claim      no fields -> CADDesign
 //   POST /v1/cad-designs/{id}/steps      CADStepRequest -> CADStepResult
 //   POST /v1/cad-designs/{id}/takeover   no fields -> CADTakeover
@@ -34,10 +36,25 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/replicator/v1;re
 // ------
 // Chat decides who may read and write in the channel, at the time of each request. For
 // whoever may not see a design it doesn't exist: 404.
-//   start, claim, steps  only an agent. claim and steps only the one who started the design
+//   start, bind          only an agent. bind only the one who started the design
+//   claim, steps         only the agent who started the design
 //   takeover, save       only a verified interactive human who may write in the channel
 //   release              only the verified interactive human who took over
 //   end                  the agent who started the design, or an operator
+//
+// Start and bind
+// --------------
+// How an agent starts a design depends on how it signs in to Replicator:
+//   OIDC  one request. StartCADDesignRequest names the channel, and Replicator starts the
+//         live design in Chat for the agent
+//   mTLS  the agent starts the live design in Chat itself, with its own credentials:
+//         1. POST /v1/cad-designs without a channel. The design isn't bound yet: it has a
+//            preview_ref, but no channel_id and no live_design_id
+//         2. POST /api/v1/live-designs in Chat, with that preview_ref and kind "cad_live"
+//         3. POST /v1/cad-designs/{id}/bind with the two IDs that Chat answered
+// Replicator believes none of what a bind says: it asks Chat whether the live design is
+// live, is in that channel, has this design's preview_ref and belongs to the calling
+// agent, and whether that agent may write there. A design that is never bound is removed.
 //
 // Generation and step
 // -------------------
@@ -60,8 +77,11 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/replicator/v1;re
 // Cases: contract-tests/replicator_cad_v1.json.
 
 // StartCADDesignRequest is the body of POST /v1/cad-designs. It starts an empty design.
+// See "Start and bind".
 message StartCADDesignRequest {
-  // The channel to show the design in. Required.
+  // The channel to show the design in. Required for an agent that signs in with OIDC.
+  // Optional for an agent with mTLS: without it the design starts unbound, and the
+  // channel comes with BindCADDesignRequest.
   string channel = 1;
   // Required, 1 to 128 bytes.
   string title = 2;
@@ -71,9 +91,9 @@ message StartCADDesignRequest {
 message CADDesign {
   string id = 1;
   string title = 2;
-  // The UUID of the channel.
+  // The UUID of the channel. Empty until the design is bound.
   string channel_id = 3;
-  // The ID of the live design in Chat.
+  // The ID of the live design in Chat. Empty until the design is bound.
   string live_design_id = 4;
   // false once the design has ended, which is for good.
   bool live = 5;
@@ -88,6 +108,19 @@ message CADDesign {
   int32 viewers = 9;
   // Whether the page of the person who took over is connected.
   bool editing = 10;
+  // Pylon's reference to the preview of this design, which the agent names when it starts
+  // the live design in Chat. Opaque, and never an address. It gives no access by itself:
+  // Pylon checks every viewer.
+  string preview_ref = 11;
+}
+
+// BindCADDesignRequest is the body of POST /v1/cad-designs/{id}/bind. It connects a design
+// that was started without a channel to the live design that the agent started in Chat.
+message BindCADDesignRequest {
+  // The ID of the live design in Chat, such as "ld_...". Required.
+  string live_design_id = 1;
+  // The UUID of its channel, not the name. Required.
+  string channel_id = 2;
 }
 
 // CADDocument is the design itself, in the editor's own format.

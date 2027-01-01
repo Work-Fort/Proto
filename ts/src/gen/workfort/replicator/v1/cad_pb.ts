@@ -12,16 +12,19 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file workfort/replicator/v1/cad.proto.
  */
 export const file_workfort_replicator_v1_cad: GenFile = /*@__PURE__*/
-  fileDesc("CiB3b3JrZm9ydC9yZXBsaWNhdG9yL3YxL2NhZC5wcm90bxIWd29ya2ZvcnQucmVwbGljYXRvci52MSI3ChVTdGFydENBRERlc2lnblJlcXVlc3QSDwoHY2hhbm5lbBgBIAEoCRINCgV0aXRsZRgCIAEoCSK0AQoJQ0FERGVzaWduEgoKAmlkGAEgASgJEg0KBXRpdGxlGAIgASgJEhIKCmNoYW5uZWxfaWQYAyABKAkSFgoObGl2ZV9kZXNpZ25faWQYBCABKAkSDAoEbGl2ZRgFIAEoCBIOCgZ3cml0ZXIYBiABKAkSEgoKZ2VuZXJhdGlvbhgHIAEoAxIMCgRzdGVwGAggASgDEg8KB3ZpZXdlcnMYCSABKAUSDwoHZWRpdGluZxgKIAEoCCIpCgtDQUREb2N1bWVudBIMCgRuYW1lGAEgASgJEgwKBHRleHQYAiABKAkiZQoOQ0FEU3RlcFJlcXVlc3QSEgoKZ2VuZXJhdGlvbhgBIAEoAxIMCgRzdGVwGAIgASgDEgoKAm9wGAMgASgJEiUKBGFyZ3MYBCABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0IlcKDUNBRFN0ZXBSZXN1bHQSDAoEc3RlcBgBIAEoAxIQCghyZXBlYXRlZBgCIAEoCBImCgZyZXN1bHQYAyABKAsyFi5nb29nbGUucHJvdG9idWYuVmFsdWUiOgoLQ0FEVGFrZW92ZXISEgoKZ2VuZXJhdGlvbhgBIAEoAxIXCgpwYWdlX3Rva2VuGAIgASgJQgOAAQEiKgoUQ0FER2VuZXJhdGlvblJlcXVlc3QSEgoKZ2VuZXJhdGlvbhgBIAEoAyIpCg1DQURDaGVja3BvaW50EgoKAmlkGAEgASgJEgwKBHN0ZXAYAiABKANCR1pFZ2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L3JlcGxpY2F0b3IvdjE7cmVwbGljYXRvcnYxYgZwcm90bzM", [file_google_protobuf_struct]);
+  fileDesc("CiB3b3JrZm9ydC9yZXBsaWNhdG9yL3YxL2NhZC5wcm90bxIWd29ya2ZvcnQucmVwbGljYXRvci52MSI3ChVTdGFydENBRERlc2lnblJlcXVlc3QSDwoHY2hhbm5lbBgBIAEoCRINCgV0aXRsZRgCIAEoCSLJAQoJQ0FERGVzaWduEgoKAmlkGAEgASgJEg0KBXRpdGxlGAIgASgJEhIKCmNoYW5uZWxfaWQYAyABKAkSFgoObGl2ZV9kZXNpZ25faWQYBCABKAkSDAoEbGl2ZRgFIAEoCBIOCgZ3cml0ZXIYBiABKAkSEgoKZ2VuZXJhdGlvbhgHIAEoAxIMCgRzdGVwGAggASgDEg8KB3ZpZXdlcnMYCSABKAUSDwoHZWRpdGluZxgKIAEoCBITCgtwcmV2aWV3X3JlZhgLIAEoCSJCChRCaW5kQ0FERGVzaWduUmVxdWVzdBIWCg5saXZlX2Rlc2lnbl9pZBgBIAEoCRISCgpjaGFubmVsX2lkGAIgASgJIikKC0NBRERvY3VtZW50EgwKBG5hbWUYASABKAkSDAoEdGV4dBgCIAEoCSJlCg5DQURTdGVwUmVxdWVzdBISCgpnZW5lcmF0aW9uGAEgASgDEgwKBHN0ZXAYAiABKAMSCgoCb3AYAyABKAkSJQoEYXJncxgEIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QiVwoNQ0FEU3RlcFJlc3VsdBIMCgRzdGVwGAEgASgDEhAKCHJlcGVhdGVkGAIgASgIEiYKBnJlc3VsdBgDIAEoCzIWLmdvb2dsZS5wcm90b2J1Zi5WYWx1ZSI6CgtDQURUYWtlb3ZlchISCgpnZW5lcmF0aW9uGAEgASgDEhcKCnBhZ2VfdG9rZW4YAiABKAlCA4ABASIqChRDQURHZW5lcmF0aW9uUmVxdWVzdBISCgpnZW5lcmF0aW9uGAEgASgDIikKDUNBRENoZWNrcG9pbnQSCgoCaWQYASABKAkSDAoEc3RlcBgCIAEoA0JHWkVnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvcmVwbGljYXRvci92MTtyZXBsaWNhdG9ydjFiBnByb3RvMw", [file_google_protobuf_struct]);
 
 /**
  * StartCADDesignRequest is the body of POST /v1/cad-designs. It starts an empty design.
+ * See "Start and bind".
  *
  * @generated from message workfort.replicator.v1.StartCADDesignRequest
  */
 export type StartCADDesignRequest = Message<"workfort.replicator.v1.StartCADDesignRequest"> & {
   /**
-   * The channel to show the design in. Required.
+   * The channel to show the design in. Required for an agent that signs in with OIDC.
+   * Optional for an agent with mTLS: without it the design starts unbound, and the
+   * channel comes with BindCADDesignRequest.
    *
    * @generated from field: string channel = 1;
    */
@@ -59,14 +62,14 @@ export type CADDesign = Message<"workfort.replicator.v1.CADDesign"> & {
   title: string;
 
   /**
-   * The UUID of the channel.
+   * The UUID of the channel. Empty until the design is bound.
    *
    * @generated from field: string channel_id = 3;
    */
   channelId: string;
 
   /**
-   * The ID of the live design in Chat.
+   * The ID of the live design in Chat. Empty until the design is bound.
    *
    * @generated from field: string live_design_id = 4;
    */
@@ -114,6 +117,15 @@ export type CADDesign = Message<"workfort.replicator.v1.CADDesign"> & {
    * @generated from field: bool editing = 10;
    */
   editing: boolean;
+
+  /**
+   * Pylon's reference to the preview of this design, which the agent names when it starts
+   * the live design in Chat. Opaque, and never an address. It gives no access by itself:
+   * Pylon checks every viewer.
+   *
+   * @generated from field: string preview_ref = 11;
+   */
+  previewRef: string;
 };
 
 /**
@@ -122,6 +134,35 @@ export type CADDesign = Message<"workfort.replicator.v1.CADDesign"> & {
  */
 export const CADDesignSchema: GenMessage<CADDesign> = /*@__PURE__*/
   messageDesc(file_workfort_replicator_v1_cad, 1);
+
+/**
+ * BindCADDesignRequest is the body of POST /v1/cad-designs/{id}/bind. It connects a design
+ * that was started without a channel to the live design that the agent started in Chat.
+ *
+ * @generated from message workfort.replicator.v1.BindCADDesignRequest
+ */
+export type BindCADDesignRequest = Message<"workfort.replicator.v1.BindCADDesignRequest"> & {
+  /**
+   * The ID of the live design in Chat, such as "ld_...". Required.
+   *
+   * @generated from field: string live_design_id = 1;
+   */
+  liveDesignId: string;
+
+  /**
+   * The UUID of its channel, not the name. Required.
+   *
+   * @generated from field: string channel_id = 2;
+   */
+  channelId: string;
+};
+
+/**
+ * Describes the message workfort.replicator.v1.BindCADDesignRequest.
+ * Use `create(BindCADDesignRequestSchema)` to create a new message.
+ */
+export const BindCADDesignRequestSchema: GenMessage<BindCADDesignRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_replicator_v1_cad, 2);
 
 /**
  * CADDocument is the design itself, in the editor's own format.
@@ -148,7 +189,7 @@ export type CADDocument = Message<"workfort.replicator.v1.CADDocument"> & {
  * Use `create(CADDocumentSchema)` to create a new message.
  */
 export const CADDocumentSchema: GenMessage<CADDocument> = /*@__PURE__*/
-  messageDesc(file_workfort_replicator_v1_cad, 2);
+  messageDesc(file_workfort_replicator_v1_cad, 3);
 
 /**
  * CADStepRequest is the body of POST /v1/cad-designs/{id}/steps.
@@ -193,7 +234,7 @@ export type CADStepRequest = Message<"workfort.replicator.v1.CADStepRequest"> & 
  * Use `create(CADStepRequestSchema)` to create a new message.
  */
 export const CADStepRequestSchema: GenMessage<CADStepRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_replicator_v1_cad, 3);
+  messageDesc(file_workfort_replicator_v1_cad, 4);
 
 /**
  * CADStepResult is the answer to a step that was done.
@@ -229,7 +270,7 @@ export type CADStepResult = Message<"workfort.replicator.v1.CADStepResult"> & {
  * Use `create(CADStepResultSchema)` to create a new message.
  */
 export const CADStepResultSchema: GenMessage<CADStepResult> = /*@__PURE__*/
-  messageDesc(file_workfort_replicator_v1_cad, 4);
+  messageDesc(file_workfort_replicator_v1_cad, 5);
 
 /**
  * CADTakeover is the answer to a takeover. The agent was stopped.
@@ -259,7 +300,7 @@ export type CADTakeover = Message<"workfort.replicator.v1.CADTakeover"> & {
  * Use `create(CADTakeoverSchema)` to create a new message.
  */
 export const CADTakeoverSchema: GenMessage<CADTakeover> = /*@__PURE__*/
-  messageDesc(file_workfort_replicator_v1_cad, 5);
+  messageDesc(file_workfort_replicator_v1_cad, 6);
 
 /**
  * CADGenerationRequest is the body of POST /v1/cad-designs/{id}/save and of
@@ -281,7 +322,7 @@ export type CADGenerationRequest = Message<"workfort.replicator.v1.CADGeneration
  * Use `create(CADGenerationRequestSchema)` to create a new message.
  */
 export const CADGenerationRequestSchema: GenMessage<CADGenerationRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_replicator_v1_cad, 6);
+  messageDesc(file_workfort_replicator_v1_cad, 7);
 
 /**
  * CADCheckpoint is what a person saved.
@@ -307,5 +348,5 @@ export type CADCheckpoint = Message<"workfort.replicator.v1.CADCheckpoint"> & {
  * Use `create(CADCheckpointSchema)` to create a new message.
  */
 export const CADCheckpointSchema: GenMessage<CADCheckpoint> = /*@__PURE__*/
-  messageDesc(file_workfort_replicator_v1_cad, 7);
+  messageDesc(file_workfort_replicator_v1_cad, 8);
 

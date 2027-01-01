@@ -1914,6 +1914,9 @@ conflict codes are in [`cad.proto`](../proto/workfort/replicator/v1/cad.proto), 
   comes from a viewer's browser, so it proves nothing and is never an instruction.
 - **`page_token` is a one-time secret.** It is only in the answer to the takeover, and never logged.
 - **The ID of the design is only in the path.**
+- **An agent with mTLS binds the design itself.** It starts one without a `channel`, starts the
+  live design in Chat with the `preview_ref` of the answer, and sends the two IDs to `bind`.
+  Replicator checks them with Chat. An agent with OIDC names the `channel`, and needs no `bind`.
 - **`/v1/cad/mcp` is standard MCP over JSON-RPC 2.0.** It has no types here.
 
 | Method | Path | Type |
@@ -1921,6 +1924,7 @@ conflict codes are in [`cad.proto`](../proto/workfort/replicator/v1/cad.proto), 
 | POST | `/v1/cad-designs` | `StartCADDesignRequest` → `CADDesign` (`201`) |
 | GET | `/v1/cad-designs/{id}` | → `CADDesign` |
 | GET | `/v1/cad-designs/{id}/document` | → `CADDocument` |
+| POST | `/v1/cad-designs/{id}/bind` | `BindCADDesignRequest` → `CADDesign` |
 | POST | `/v1/cad-designs/{id}/claim` | → `CADDesign` |
 | POST | `/v1/cad-designs/{id}/steps` | `CADStepRequest` → `CADStepResult` |
 | POST | `/v1/cad-designs/{id}/takeover` | → `CADTakeover` |
