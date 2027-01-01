@@ -502,6 +502,7 @@ exists here and at least one side still uses a hand-written struct.
 | Clients, agents → Sharkfin | the reactions to up to 100 messages at once, only those that the caller can read (`POST /api/v1/messages/reactions/batch`); see [Batch reactions in Sharkfin](#batch-reactions-in-sharkfin) | `BatchListReactionsRequest`, `BatchListReactionsResponse` (`sharkfin/v1/message_api.proto`) | Defined; new here |
 | Clients, agents → Sharkfin | Live Design sessions: start, read, publish, end, report an error (`/api/v1/live-designs...`, `GET /api/v1/channels/{channel}/live-designs`), and their `/ws` events; see [Live Design in Sharkfin](#live-design-in-sharkfin) | `sharkfin/v1/live_design.proto` | Defined; new here |
 | Clients → Sharkfin | link previews of messages, in the history and `message.new`, and the `message.link_previews` event of `/ws`; see [Link previews in Sharkfin](#link-previews-in-sharkfin) | `LinkPreview` (`sharkfin/v1/message_api.proto`), `MessageLinkPreviewsUpdated` (`sharkfin/v1/socket.proto`) | Defined; new here |
+| Any service → Sharkfin → clients | read-only card of a service's message, sent with `POST /api/v1/channels/{channel}/messages` and read in the history and `message.new`; see [Service cards in Sharkfin](#service-cards-in-sharkfin) | `ServiceCard` (`sharkfin/v1/service_card.proto`) | Defined; new here |
 | Clients → Sharkfin | profile avatars (`/api/v1/me/avatar`, `GET /api/v1/avatars/{avatar_ref}`), custom status and appearing offline (`/api/v1/me/status`), auto-away (`/api/v1/auto-away-policy`, `/api/v1/me/auto-away`), and their `/ws` events; see [Profiles and auto-away in Sharkfin](#profiles-and-auto-away-in-sharkfin) | `sharkfin/v1/profile_status.proto` | Defined; new here |
 | Clients, agents → Sharkfin | which agents a post in a channel wakes (`/api/v1/me/wake-channels...`, `/api/v1/channels/{channel}/wake-agents...`); see [Channel wakes in Sharkfin](#channel-wakes-in-sharkfin) | `sharkfin/v1/wake_channel_api.proto` | Defined; new here |
 | Any service → Pylon → Scope | ID prefixes and icon: `GET /ui/health`, then `GET /api/services` | `entity_prefixes` and `icon` of `ServiceManifest` (`common/v1/service.proto`) and `ServiceEntry` (`pylon/v1/service.proto`) | Defined; new here |
@@ -1019,6 +1020,25 @@ A message can show cards for the links in it. The types are in
   event follows. Its `link_previews`, `link_previews_pending` and `link_previews_removed` replace
   those of the message, also when they are absent.
 - **`link_previews_removed`** means that the previews were removed from the message: show none.
+
+### Service cards in Sharkfin
+
+A service can send a message with a card that clients show instead of the text. The types and
+rules are in [`service_card.proto`](../proto/workfort/sharkfin/v1/service_card.proto), with cases
+in [`sharkfin_service_card.json`](../contract-tests/sharkfin_service_card.json):
+
+- **Three layouts.** `layout` is `full`, `comment` or `slim` (one line). `tone` and `icon` are
+  generic keys, and nothing in the card is specific to the service that sends it.
+- **Read-only.** A card has links and nothing that answers, calls back or changes state. It can't
+  be sent together with `a2ui` or a question card (`a2ui_prompt`).
+- **`body` is always required** and says the same in plain text, for the CLI, MCP, search and push
+  notifications.
+- **Links** are `https://` or a path on the Fort that starts with a single `/`.
+- **The texts are untrusted.** Show them as plain text, except `markdown`, and never as HTML.
+- **Many items.** Clients show the first 3 `items`, then `<N> more` with a link to `action.url`.
+  A sender can send all items, or only some and the number of the others in
+  `items_overflow_count`.
+- **An absent `service_card`** is an ordinary message.
 
 ### Profiles and auto-away in Sharkfin
 

@@ -1,0 +1,102 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// ServiceCard is how a message from a service looks in clients that can show
+// more than text. It is sent with SendMessageRequest.service_card and read from
+// ChannelMessage and NewMessage.
+//
+//   - Read-only. It has links, and no callbacks, inputs or changes of state. A
+//     card that people answer or act on is an A2UI card or a question card.
+//   - The message's body is required, also with attachments, and says the same
+//     in plain text. The CLI, MCP, search and push notifications use only the
+//     body.
+//   - Never together with an A2UI card (SendMessageRequest.a2ui) or a question
+//     card (the metadata `a2ui_prompt`).
+//   - Every url is https:// or a path on the Fort that starts with a single "/".
+//     Anything else is refused, also "//host", http: and javascript:.
+//   - All texts are plain text, never HTML. Only markdown is Markdown.
+//   - The sender decides what the card says. Sharkfin and its clients know
+//     nothing about the service or the things that it names.
+//
+// Empty fields are not shown.
+message ServiceCard {
+  // "full", "comment" or "slim" (one line). Required.
+  string layout = 1;
+  // "neutral", "info", "success", "warning", "danger" or "accent".
+  string tone = 2;
+  // Key of an icon from the list that Sharkfin allows, never a URL or markup:
+  // for example "inbox", "x_circle", "rocket", "alert_triangle",
+  // "check_circle", "git_merge", "play", "lock_open", "server",
+  // "pause_circle", "printer", "spool", "wrench", "info", "clock" (a reminder)
+  // or "paperclip" (a notice with the number of attachments).
+  string icon = 3;
+  // Heading of a full card, or the text of a slim one.
+  string title = 4;
+  // Second line of the header. On a comment card, the title of what the comment
+  // is about.
+  string subtitle = 5;
+  // Where a slim card comes from, at its right edge.
+  string context_label = 6;
+  // Who did it, on a comment card.
+  ServiceCardActor actor = 7;
+  // Main text of a full card.
+  string summary = 8;
+  // Muted line below summary.
+  string detail = 9;
+  // Body of a comment card: Markdown with paragraphs, bold, bullet lists and
+  // @mentions. Line breaks are kept.
+  string markdown = 10;
+  // Callout line.
+  ServiceCardNotice notice = 11;
+  // Rows, in this order. Clients show the first 3, and then "<N> more" as a link
+  // to action.url. N is the number of other rows in items plus
+  // items_overflow_count.
+  repeated ServiceCardItem items = 12;
+  // The card's main link: top right on a full card, bottom left on a comment
+  // card, the whole row on a slim one.
+  ServiceCardLink action = 13;
+  // Muted reference ID beside action, at the bottom of a comment card.
+  string ref_label = 14;
+  // How many more rows there are that are not in items, for a sender that does
+  // not send them all. Never negative; 0 or absent means that items has them all.
+  int32 items_overflow_count = 15;
+}
+
+// ServiceCardActor is the person or agent that a ServiceCard is about. It is
+// what the sender says, not an identity that Sharkfin verified.
+message ServiceCardActor {
+  string username = 1;
+  string display_name = 2;
+  // What they did, for example "commented".
+  string verb = 3;
+}
+
+// ServiceCardNotice is the callout line of a ServiceCard.
+message ServiceCardNotice {
+  // As in ServiceCard.
+  string tone = 1;
+  string icon = 2;
+  string text = 3;
+}
+
+// ServiceCardItem is one row of a ServiceCard.
+message ServiceCardItem {
+  // As in ServiceCard.
+  string tone = 1;
+  string icon = 2;
+  string label = 3;
+  // Text of the row's link. Only with url.
+  string action_label = 4;
+  // As every url of a ServiceCard.
+  string url = 5;
+}
+
+// ServiceCardLink is a link that is shown as a button. It only opens url.
+message ServiceCardLink {
+  string label = 1;
+  // As every url of a ServiceCard.
+  string url = 2;
+}

@@ -1,0 +1,201 @@
+{
+  "version": 1,
+  "description": "Contract vectors for service cards; the rules are in proto/workfort/sharkfin/v1/service_card.proto. All names are synthetic. `messages`: bodies that are read and written back unchanged; `card` is the layout of the service_card, or null when the message has none. `fields`: the number of each field; for the ServiceCard types these are all their fields.",
+  "messages": [
+    {
+      "id": "full card with every part",
+      "type": "SendMessageRequest",
+      "card": "full",
+      "body": {
+        "body": "Deploy failed: example-service 1.2.3. 2 of 3 checks passed. https://example.com/runs/7",
+        "idempotency_key": "run-7-failed",
+        "mentions": ["sam"],
+        "service_card": {
+          "layout": "full",
+          "tone": "danger",
+          "icon": "x_circle",
+          "title": "Deploy failed",
+          "subtitle": "example-service · 1.2.3",
+          "summary": "2 of 3 checks passed.",
+          "detail": "Started by sam",
+          "notice": { "tone": "warning", "icon": "alert_triangle", "text": "The previous version is still running." },
+          "items": [
+            { "tone": "success", "icon": "check_circle", "label": "Build" },
+            {
+              "tone": "danger",
+              "icon": "x_circle",
+              "label": "Health check",
+              "action_label": "Open log",
+              "url": "https://example.com/runs/7/log"
+            }
+          ],
+          "action": { "label": "Open run", "url": "https://example.com/runs/7" }
+        }
+      }
+    },
+    {
+      "id": "full card with only a title and summary",
+      "type": "SendMessageRequest",
+      "card": "full",
+      "body": {
+        "body": "Ready: the result is there.",
+        "service_card": {
+          "layout": "full",
+          "tone": "neutral",
+          "icon": "info",
+          "title": "Ready",
+          "summary": "The result is there."
+        }
+      }
+    },
+    {
+      "id": "full card with 3 items and the number of those left out",
+      "type": "ChannelMessage",
+      "card": "full",
+      "body": {
+        "id": "4820",
+        "seq": "11",
+        "body": "Reminder: 7 reviews are waiting. https://example.com/reviews",
+        "service_card": {
+          "layout": "full",
+          "tone": "info",
+          "icon": "clock",
+          "title": "Reminder",
+          "summary": "7 reviews are waiting.",
+          "notice": { "tone": "neutral", "icon": "paperclip", "text": "2 attachments" },
+          "items": [
+            { "label": "Review 1" },
+            { "label": "Review 2" },
+            { "label": "Review 3" }
+          ],
+          "action": { "label": "Open reviews", "url": "https://example.com/reviews" },
+          "items_overflow_count": 4
+        }
+      }
+    },
+    {
+      "id": "full card with more than 3 items keeps them all",
+      "type": "NewMessage",
+      "card": "full",
+      "body": {
+        "id": "4825",
+        "seq": "16",
+        "body": "5 reviews are waiting. https://example.com/reviews",
+        "service_card": {
+          "layout": "full",
+          "tone": "info",
+          "icon": "inbox",
+          "title": "5 reviews are waiting",
+          "items": [
+            { "label": "Review 1" },
+            { "label": "Review 2" },
+            { "label": "Review 3" },
+            { "label": "Review 4" },
+            { "label": "Review 5" }
+          ],
+          "action": { "label": "Open reviews", "url": "https://example.com/reviews" }
+        }
+      }
+    },
+    {
+      "id": "comment card keeps the lines of its Markdown",
+      "type": "ChannelMessage",
+      "card": "comment",
+      "body": {
+        "id": "4821",
+        "seq": "12",
+        "channel": "design",
+        "from": "service-example",
+        "from_type": "service",
+        "body": "Sam commented on Example item (ref_1): First paragraph.",
+        "sent_at": "2027-01-01T12:00:00Z",
+        "service_card": {
+          "layout": "comment",
+          "tone": "accent",
+          "icon": "inbox",
+          "subtitle": "Example item",
+          "actor": { "username": "sam", "display_name": "Sam", "verb": "commented" },
+          "markdown": "First **paragraph**.\n\n- one\n- two\n\n@alex please look.\n<b>not HTML</b>",
+          "action": { "label": "Open", "url": "/example/items/ref_1" },
+          "ref_label": "ref_1"
+        }
+      }
+    },
+    {
+      "id": "slim card",
+      "type": "NewMessage",
+      "card": "slim",
+      "body": {
+        "id": "4822",
+        "seq": "13",
+        "channel": "design",
+        "from": "service-example",
+        "from_type": "service",
+        "body": "Example item was merged: /example/items/ref_1",
+        "service_card": {
+          "layout": "slim",
+          "tone": "success",
+          "icon": "git_merge",
+          "title": "Example item was merged",
+          "context_label": "Example",
+          "action": { "label": "Open", "url": "/example/items/ref_1" }
+        }
+      }
+    },
+    {
+      "id": "slim card without a link",
+      "type": "ChannelMessage",
+      "card": "slim",
+      "body": {
+        "id": "4823",
+        "seq": "14",
+        "body": "Paused",
+        "service_card": { "layout": "slim", "tone": "info", "icon": "pause_circle", "title": "Paused" }
+      }
+    },
+    {
+      "id": "request without a card",
+      "type": "SendMessageRequest",
+      "card": null,
+      "body": { "body": "hi" }
+    },
+    {
+      "id": "stored message without a card",
+      "type": "ChannelMessage",
+      "card": null,
+      "body": { "id": "4824", "seq": "15", "body": "hi" }
+    },
+    {
+      "id": "new message without a card",
+      "type": "NewMessage",
+      "card": null,
+      "body": { "id": "4824", "seq": "15", "body": "hi" }
+    }
+  ],
+  "fields": {
+    "ServiceCard": {
+      "layout": 1,
+      "tone": 2,
+      "icon": 3,
+      "title": 4,
+      "subtitle": 5,
+      "context_label": 6,
+      "actor": 7,
+      "summary": 8,
+      "detail": 9,
+      "markdown": 10,
+      "notice": 11,
+      "items": 12,
+      "action": 13,
+      "ref_label": 14,
+      "items_overflow_count": 15
+    },
+    "ServiceCardActor": { "username": 1, "display_name": 2, "verb": 3 },
+    "ServiceCardNotice": { "tone": 1, "icon": 2, "text": 3 },
+    "ServiceCardItem": { "tone": 1, "icon": 2, "label": 3, "action_label": 4, "url": 5 },
+    "ServiceCardLink": { "label": 1, "url": 2 },
+    "SendMessageRequest": { "service_card": 12 },
+    "ChannelMessage": { "service_card": 23 },
+    "NewMessage": { "service_card": 22 }
+  }
+}
