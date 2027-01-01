@@ -160,6 +160,29 @@ message ListAttachmentStorageResponse {
   repeated ChannelAttachmentStorage channels = 1;
   // Empty on the last page.
   string next_page_token = 2;
+  // The totals, fields 3 to 5, cover the channel of channel_uuid when it is set,
+  // and otherwise every channel that the caller can read. media_kinds and paging
+  // don't change them. They count as the rows do, and never include a channel that
+  // the caller can't read or show that one was left out. An older server sends
+  // none of fields 3 to 7: without total_live_bytes the totals are unknown, not 0.
+  //
+  // Attachments in all those channels.
+  int64 total_attachment_count = 3;
+  // Always sent, also when 0. Stored bytes of the distinct files, each once, also
+  // when several of those channels or kinds use them. So it can be less than the
+  // sum of the channels or of total_media_kinds.
+  optional int64 total_live_bytes = 4;
+  // One entry for each kind in those channels, sorted as
+  // ChannelAttachmentStorage.media_kinds is. Within a kind each file counts once.
+  // Never add up their live_bytes: kinds can share files.
+  repeated AttachmentKindStorage total_media_kinds = 5;
+  // The caller may preview and run a prune of the Fort. Decided from permissions
+  // alone, the same whatever the request selects.
+  bool can_prune_fort = 6;
+  // What the Fort's policy does now; source is always FORT. Always sent, to every
+  // caller who may list, whatever the request selects. It gives no right to read or
+  // write the policy, and has no revision.
+  EffectiveAttachmentRetention fort_effective_retention = 7;
 }
 
 // ChannelAttachmentStorage is what the attachments of one channel use. It counts
@@ -186,9 +209,15 @@ message ChannelAttachmentStorage {
   repeated AttachmentKindStorage media_kinds = 8;
   // The caller may preview and run a prune of this channel.
   bool can_prune = 9;
+  // What happens to this channel's attachments now. Always sent, except by an
+  // older server. With source FORT the channel inherits the Fort's policy; with
+  // CHANNEL its own applies. Like fort_effective_retention, it gives no right to
+  // read or write the policy.
+  EffectiveAttachmentRetention effective_retention = 10;
 }
 
-// AttachmentKindStorage is one kind in a channel, counted as the channel is.
+// AttachmentKindStorage is one kind in a channel, or in all channels of a total,
+// counted as the channel or total is.
 message AttachmentKindStorage {
   AttachmentMediaKind media_kind = 1;
   int64 attachment_count = 2;
@@ -345,7 +374,7 @@ message EffectiveAttachmentRetention {
 // GetAttachmentRetentionPolicyRequest is the query of GET
 // /api/v1/admin/storage/retention. The fields are those of
 // AttachmentStorageScope. Reading and writing policies are for super-admins and
-// policy admins.
+// policy admins. Others see only what applies, in ListAttachmentStorageResponse.
 message GetAttachmentRetentionPolicyRequest {
   // Required.
   AttachmentStorageScopeKind scope_kind = 1;

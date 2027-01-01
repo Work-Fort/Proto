@@ -610,6 +610,12 @@ with cases in
 
 - **Access comes first.** Channels and DMs that the caller can't read are left out before
   anything is grouped, counted or paged, and nothing shows it.
+- **Totals come from the server.** The list has totals for all channels that the caller can
+  read, or for the one asked for, whatever the kind filter and page. Each file counts once.
+  Rows and kinds can share files, so clients never add them up.
+- **The list says what applies.** `can_prune_fort`, `fort_effective_retention` and each
+  channel's `effective_retention` are for everyone who may list. The policies themselves and
+  their revisions stay with policy admins.
 - **The scope is always explicit.** A prune names the Fort or a channel by UUID. Leaving it
   out is an error. For the Fort it covers the channels that the caller can read and clean up.
 - **Requests are read strictly.** An unknown filter is refused, never ignored: ignoring it
