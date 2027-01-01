@@ -552,7 +552,6 @@ type GetNotificationsResponse struct {
 	//   - It continues with next_cursor, which can be lower than `since`. It
 	//     stores the reset together with the durable handling of the page, under
 	//     the same rules as any next_cursor (ReplayCursorHold).
-	//
 	// It reads its state again when it is opened.
 	ResyncRequired bool `protobuf:"varint,5,opt,name=resync_required,json=resyncRequired,proto3" json:"resync_required,omitempty"`
 	// The list of dismissals is cut off. A channel that isn't in it is unknown;

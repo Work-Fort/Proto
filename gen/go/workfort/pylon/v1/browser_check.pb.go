@@ -111,13 +111,13 @@ type BrowserCheck struct {
 	// Why the check didn't pass, as open lowercase codes (more can be added). Set
 	// only with state FAILED or EXPIRED:
 	//
-	//	secure_context       the page isn't a secure context
-	//	cookie_dropped       a "__Host-" Secure cookie set by Pylon didn't come
-	//	                     back
-	//	storage_unavailable  IndexedDB failed, or lost the value over a reload
-	//	not_reached          the page never loaded at its address, for example
-	//	                     because the browser can't resolve .localhost names.
-	//	                     Only with EXPIRED, 15 seconds after creation
+	//   secure_context       the page isn't a secure context
+	//   cookie_dropped       a "__Host-" Secure cookie set by Pylon didn't come
+	//                        back
+	//   storage_unavailable  IndexedDB failed, or lost the value over a reload
+	//   not_reached          the page never loaded at its address, for example
+	//                        because the browser can't resolve .localhost names.
+	//                        Only with EXPIRED, 15 seconds after creation
 	//
 	// Can be empty with EXPIRED, when the page loaded but never reported a
 	// result.

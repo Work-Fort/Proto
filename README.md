@@ -104,7 +104,7 @@ Fallback: install the GitHub Release tarball. It ships pre-built `dist/`, so no 
 }
 ```
 
-Fallback: install from the git subdirectory. The package's `prepare` script builds `dist/` on install (pnpm 10 may need the package allowed to run build scripts):
+Fallback: install from the git subdirectory. The package's `prepare` script builds `dist/` on install (pnpm 10 and later may need the package allowed to run build scripts):
 
 ```json
 {

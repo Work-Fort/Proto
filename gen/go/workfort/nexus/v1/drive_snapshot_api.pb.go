@@ -1304,7 +1304,7 @@ var file_workfort_nexus_v1_drive_snapshot_api_proto_goTypes = []any{
 	(*ListDriveSnapshotSchedulesResponse)(nil), // 10: workfort.nexus.v1.ListDriveSnapshotSchedulesResponse
 	(*CreateDriveSnapshotScheduleRequest)(nil), // 11: workfort.nexus.v1.CreateDriveSnapshotScheduleRequest
 	(*UpdateDriveSnapshotScheduleRequest)(nil), // 12: workfort.nexus.v1.UpdateDriveSnapshotScheduleRequest
-	(*Drive)(nil), // 13: workfort.nexus.v1.Drive
+	(*Drive)(nil),                              // 13: workfort.nexus.v1.Drive
 }
 var file_workfort_nexus_v1_drive_snapshot_api_proto_depIdxs = []int32{
 	3,  // 0: workfort.nexus.v1.ListDriveSnapshotsResponse.snapshots:type_name -> workfort.nexus.v1.DriveSnapshot

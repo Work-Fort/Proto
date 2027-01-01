@@ -2334,15 +2334,14 @@ func (x *ExecStreamExit) GetTruncated() bool {
 type ExecStreamError struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// One of these; a reader treats any other value as internal, never as success:
-	//
-	//	invalid_argument      a value in start isn't valid, such as an empty cmd or
-	//	                      a max_output_bytes above the daemon's
-	//	not_found             the VM doesn't exist
-	//	failed_precondition   the VM can't run a command now, such as when stopped
-	//	input_limit_exceeded  more stdin than the daemon allows
-	//	message_too_large     one binary message is larger than the daemon allows
-	//	protocol_error        a message that can't be decoded or is out of order
-	//	internal              anything else
+	//   invalid_argument      a value in start isn't valid, such as an empty cmd or
+	//                         a max_output_bytes above the daemon's
+	//   not_found             the VM doesn't exist
+	//   failed_precondition   the VM can't run a command now, such as when stopped
+	//   input_limit_exceeded  more stdin than the daemon allows
+	//   message_too_large     one binary message is larger than the daemon allows
+	//   protocol_error        a message that can't be decoded or is out of order
+	//   internal              anything else
 	Code string `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
 	// For people; programs use code.
 	Message       string `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
