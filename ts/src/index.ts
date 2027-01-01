@@ -15,6 +15,7 @@ export * from "./gen/workfort/common/v1/provisioning_pb.js";
 export * from "./gen/workfort/common/v1/usage_bucket_pb.js";
 export * from "./gen/workfort/common/v1/storage_usage_pb.js";
 export * from "./gen/workfort/common/v1/jwk_pb.js";
+export * from "./gen/workfort/common/v1/certificate_renewal_descriptor_pb.js";
 export * from "./gen/workfort/policy/v1/policy_pb.js";
 export * from "./gen/workfort/flow/v1/schedule_pb.js";
 export * from "./gen/workfort/flow/v1/workflow_pb.js";

@@ -224,6 +224,9 @@ func sampleMessages(t *testing.T) map[string]proto.Message {
 	for name, msg := range ceremonyOriginSamples() {
 		samples[name] = msg
 	}
+	for name, msg := range certificateRenewalDescriptorSamples() {
+		samples[name] = msg
+	}
 	for name, msg := range armorySamples() {
 		samples[name] = msg
 	}

@@ -1,0 +1,118 @@
+syntax = "proto3";
+
+package workfort.common.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/common/v1;commonv1";
+
+// Discovery of certificate renewal with hardware keys. The renewal itself is the
+// contract of workfort/issuer/v1/certificate_renewal.proto: "issuer", "Prepare"
+// and "entry" mean here what they mean there.
+//
+// CertificateRenewalDescriptor lets a client renew without a pin file. The
+// selected Fort serves it to signed-in callers only, apart from the issuer's API
+// (workfort.pylon.v1.ServiceList.certificate_renewal). It says where to renew and
+// what is installed now. It is no trust anchor either: a client checks all of the
+// following before it asks for a renewal bearer token, calls Prepare or asks for
+// a PIN or touch, and stops if one check fails.
+//
+//   1. Binding. fort is the selected Fort, and identity_issuer is the OIDC issuer
+//      configured for it. api, redirect_uri, audience and scopes follow the rules
+//      of their fields.
+//   2. Signing keys. Every issuer_cert_der verifies up to the root CA that the
+//      client already trusts for the selected Fort. A root that only the
+//      descriptor supplies is never accepted.
+//   3. Hardware key. The serial number of the key that is plugged in and the
+//      public point in the metadata of its PIV slot match one of signing_keys.
+//      The slot needs no stored certificate. Any of the keys may sign, whichever
+//      of them signed the current certificate.
+//   4. Profiles. Every current_cert_der verifies against the signing key that
+//      issued it, one of signing_keys, under that same root.
+//
+// The client then derives the pins of each profile from current_cert_der only,
+// never from Prepare. A renewed certificate has:
+//
+//   - exactly the same subject and SubjectPublicKeyInfo, byte for byte in DER. So
+//     the pins have both, which an entry without a CSR needs;
+//   - a path length constraint that is not larger, and not missing if the current
+//     certificate has one;
+//   - exactly the same name constraints, byte for byte in DER, or none if the
+//     current certificate has none;
+//   - a validity that is not longer than that of the current certificate, nor than
+//     max_validity_secs if it is set.
+//
+// A change beyond that, a new key included, needs imported pins.
+
+// CertificateRenewalSigningKey is a hardware key that may sign renewals. See
+// the top of this file.
+message CertificateRenewalSigningKey {
+  // Stable name of the key, as in
+  // workfort.issuer.v1.CertificateRenewalKey.key_id.
+  string key_id = 1;
+  // Name of the hardware key for people, shown in the native review window (for
+  // example "YubiKey 1").
+  string label = 2;
+  // Serial number of the hardware key, as its PIV application reports it
+  // (instruction 0xf8).
+  uint32 serial = 3;
+  // PIV slot of the signing key, in hex without a prefix (for example "83").
+  string slot = 4;
+  // DER of the X.509 certificate of the signing key. Clients verify it up to the
+  // root CA that they already trust for the selected Fort, never up to a root
+  // that only the descriptor supplies, and compare its public point with the one
+  // in the slot's metadata (instruction 0xf7). The slot needs no stored
+  // certificate.
+  bytes issuer_cert_der = 5;
+}
+
+// CertificateRenewalProfileDescriptor is an intermediate CA that can be renewed.
+// See the top of this file.
+message CertificateRenewalProfileDescriptor {
+  // Name of the profile, as in
+  // workfort.issuer.v1.CertificateRenewalEntry.profile (for example "online" or
+  // "agent"). Unique in the descriptor.
+  string name = 1;
+  // DER of the X.509 certificate that is installed for the profile now, signed by
+  // one of the signing keys. Clients verify it under the root CA that they
+  // already trust for the selected Fort, and derive the pins of the profile from
+  // it alone, never from Prepare.
+  bytes current_cert_der = 2;
+  // Longest validity of a renewed certificate, in seconds. Positive if set. It
+  // can only shorten: the validity of the current certificate is always a limit
+  // too, and the only one if this is omitted. A JSON string in ProtoJSON.
+  optional int64 max_validity_secs = 3;
+}
+
+// CertificateRenewalDescriptor says how to renew the CA certificates of a Fort.
+// It has public data only, no private key, PIN or credential. Clients verify it
+// before they use it, as the top of this file says.
+message CertificateRenewalDescriptor {
+  // Name of the Fort. Must match the selected Fort.
+  string fort = 1;
+  // Base URL of the issuer's API, the root that the routes in
+  // workfort/issuer/v1/certificate_renewal.proto are below. https://, or http://
+  // only if the selected Fort itself is a local http:// one. Clients never follow
+  // a redirect with the bearer token.
+  string api = 2;
+  // Name of the certificate issuer, as in
+  // workfort.issuer.v1.PrepareCertificateRenewalRequest.issuer and
+  // CertificateRenewalOperation.issuer.
+  string issuer = 3;
+  // URL of the OIDC issuer that gives out the renewal bearer token. Must match
+  // the OIDC issuer configured for the selected Fort.
+  string identity_issuer = 4;
+  // OIDC client ID for the renewal bearer token.
+  string client_id = 5;
+  // OIDC redirect URI. Loopback only: the host of the http:// URL is exactly
+  // 127.0.0.1 or localhost.
+  string redirect_uri = 6;
+  // OIDC audience of the renewal bearer token. Never empty, and never the same as
+  // client_id.
+  string audience = 7;
+  // OIDC scopes of the renewal bearer token. Never openid or offline_access.
+  repeated string scopes = 8;
+  // Every hardware key that may sign: the primary one and its backups, all under
+  // the same trusted root.
+  repeated CertificateRenewalSigningKey signing_keys = 9;
+  // Every intermediate CA that can be renewed, with its current certificate.
+  repeated CertificateRenewalProfileDescriptor profiles = 10;
+}

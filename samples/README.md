@@ -308,6 +308,7 @@ that have no generated bindings (Scope's Android parser tests,
 | `pylon/v1/service_list_project.json` | `workfort.pylon.v1.ServiceList` (`GET /api/services`, one fort-wide service and one of a project) |
 | `pylon/v1/service_list_route.json` | `workfort.pylon.v1.ServiceList` (`GET /api/services`, one project service the caller may launch, with `route_id`, and one without) |
 | `pylon/v1/service_list_ceremony_origins.json` | `workfort.pylon.v1.ServiceList` (`GET /api/services`, with a registered ceremony origin) |
+| `pylon/v1/service_list_certificate_renewal.json` | `workfort.pylon.v1.ServiceList` (`GET /api/services`, with a certificate renewal descriptor: two signing keys, and two profiles, one without `max_validity_secs`) |
 | `pylon/v1/list_ceremony_origins_response.json` | `workfort.pylon.v1.ListCeremonyOriginsResponse` (`GET /api/admin/ceremony-origins`) |
 | `pylon/v1/get_ceremony_origin_response.json` | `workfort.pylon.v1.GetCeremonyOriginResponse` (`GET /api/admin/ceremony-origins/{id}`) |
 | `pylon/v1/create_ceremony_origin_request.json` | `workfort.pylon.v1.CreateCeremonyOriginRequest` (`POST /api/admin/ceremony-origins`) |

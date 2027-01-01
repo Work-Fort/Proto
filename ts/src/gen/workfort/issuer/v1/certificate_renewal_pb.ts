@@ -973,6 +973,11 @@ export const CertificateRenewalErrorCodeSchema: GenEnum<CertificateRenewalErrorC
  * checks below, and that entry_digest is right. An entry with a profile or key
  * that isn't pinned is never signed.
  *
+ * That source is either pins that the operator imported, or the Fort's
+ * workfort.common.v1.CertificateRenewalDescriptor, once the client has verified
+ * it as certificate_renewal_descriptor.proto says. It is never an answer of the
+ * issuer.
+ *
  * Entries without a CSR
  * ---------------------
  * csr_der is optional, but only for a profile whose pins say which subject and
