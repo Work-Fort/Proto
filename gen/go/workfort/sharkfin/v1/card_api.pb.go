@@ -1226,13 +1226,11 @@ type CallAgentFunction struct {
 	// buf:lint:ignore FIELD_LOWER_SNAKE_CASE
 	FunctionCallId *string `protobuf:"bytes,2,opt,name=functionCallId,proto3,oneof" json:"functionCallId,omitempty"`
 	// The FunctionCall object of the specification, resolved by the renderer:
-	//
-	//	"@call"      function name, not empty. A name that starts with "@" is a
-	//	             system function, which never goes to an agent. Required.
-	//	"catalogId"  the resolved catalog, not empty. Required here, though the
-	//	             schema leaves it optional.
-	//	"args"       an object with the resolved arguments. Optional.
-	//
+	//   "@call"      function name, not empty. A name that starts with "@" is a
+	//                system function, which never goes to an agent. Required.
+	//   "catalogId"  the resolved catalog, not empty. Required here, though the
+	//                schema leaves it optional.
+	//   "args"       an object with the resolved arguments. Optional.
 	// It has no other keys. A Struct, because no field can be named "@call" and the
 	// wire helpers write field names.
 	// buf:lint:ignore FIELD_LOWER_SNAKE_CASE
@@ -1454,13 +1452,12 @@ func (*FunctionResponse_Error) isFunctionResponse_Result() {}
 type FunctionError struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required, can be empty. Open: an agent uses its own codes. Sharkfin sends:
-	//
-	//	AGENT_OFFLINE          no connection of the agent is registered; sent at
-	//	                       once
-	//	TIMEOUT                the agent didn't respond in time
-	//	INVALID_FUNCTION_CALL  this surface of the stored revision has no call of
-	//	                       this function that fits the catalog and arguments. A
-	//	                       separate declaration in a catalog isn't needed.
+	//   AGENT_OFFLINE          no connection of the agent is registered; sent at
+	//                          once
+	//   TIMEOUT                the agent didn't respond in time
+	//   INVALID_FUNCTION_CALL  this surface of the stored revision has no call of
+	//                          this function that fits the catalog and arguments. A
+	//                          separate declaration in a catalog isn't needed.
 	Code *string `protobuf:"bytes,1,opt,name=code,proto3,oneof" json:"code,omitempty"`
 	// Required, can be empty.
 	Message       *string `protobuf:"bytes,2,opt,name=message,proto3,oneof" json:"message,omitempty"`
@@ -1527,18 +1524,18 @@ type CallCardFunctionRequest struct {
 	// example a UUID). Required, not empty. It keeps a retry from asking the agent
 	// twice, for a short time:
 	//
-	//   - Sharkfin compares it within one viewer, session and card. The session is
-	//     the connection on the WebSocket, and the sign-in or API key over REST. The
-	//     card is the same however the request names it.
-	//   - The first request that Sharkfin accepts takes it, together with the
-	//     revision, the surface and the whole call. A request refused with an error
-	//     doesn't take it.
-	//   - Until the call's original deadline (CardFunctionCalled.deadline_at), also
-	//     when the call ended earlier, every other request with it is refused with
-	//     CardFunctionCallConflict. That request never reaches the agent and never
-	//     gets the result, which goes only to the first request.
-	//   - After the deadline, or a restart of Sharkfin, it is forgotten: a request
-	//     with it is a new call. So a function should be safe to run twice.
+	// - Sharkfin compares it within one viewer, session and card. The session is
+	//   the connection on the WebSocket, and the sign-in or API key over REST. The
+	//   card is the same however the request names it.
+	// - The first request that Sharkfin accepts takes it, together with the
+	//   revision, the surface and the whole call. A request refused with an error
+	//   doesn't take it.
+	// - Until the call's original deadline (CardFunctionCalled.deadline_at), also
+	//   when the call ended earlier, every other request with it is refused with
+	//   CardFunctionCallConflict. That request never reaches the agent and never
+	//   gets the result, which goes only to the first request.
+	// - After the deadline, or a restart of Sharkfin, it is forgotten: a request
+	//   with it is a new call. So a function should be safe to run twice.
 	//
 	// To ask again after an answer or a lost connection, send a new one.
 	RequestId string `protobuf:"bytes,5,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
@@ -1682,12 +1679,11 @@ type CardFunctionCallConflict struct {
 	// For people; programs use code.
 	Error string `protobuf:"bytes,1,opt,name=error,proto3" json:"error,omitempty"`
 	// Always set. Open string:
-	//
-	//	call_pending       the same call is still waiting for its answer, which
-	//	                   goes to the first request
-	//	call_finished      the same call has ended, with or without a value, or its
-	//	                   request was dropped. The answer isn't sent again.
-	//	request_id_reused  the first call had another revision, surface or call
+	//   call_pending       the same call is still waiting for its answer, which
+	//                      goes to the first request
+	//   call_finished      the same call has ended, with or without a value, or its
+	//                      request was dropped. The answer isn't sent again.
+	//   request_id_reused  the first call had another revision, surface or call
 	Code          string `protobuf:"bytes,2,opt,name=code,proto3" json:"code,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

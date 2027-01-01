@@ -147,12 +147,12 @@ type ResolveRuntimeImageRequest struct {
 	// and answers with the image of the same tool set for runtime. It matches in
 	// this order:
 	//
-	//  1. An exact match, tag or digest included, wins.
-	//  2. Otherwise only the repository is compared, ignoring the tag and any
-	//     "@sha256:" digest.
-	//  3. If the repository matches no image, or more than one tool set, the
-	//     answer is 404 with an empty tool_set in RuntimeImageNotFound; its
-	//     detail says which case it was.
+	//   1. An exact match, tag or digest included, wins.
+	//   2. Otherwise only the repository is compared, ignoring the tag and any
+	//      "@sha256:" digest.
+	//   3. If the repository matches no image, or more than one tool set, the
+	//      answer is 404 with an empty tool_set in RuntimeImageNotFound; its
+	//      detail says which case it was.
 	//
 	// Tool sets may share a repository and differ only by tag. Once the map moves
 	// to new tags, an image with an old tag then fits more than one tool set and

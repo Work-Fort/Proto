@@ -326,11 +326,11 @@ type ServiceList struct {
 	// Endpoints (with the caller's sign-in or mTLS identity; operators only, super
 	// admins included):
 	//
-	//	GET    /api/admin/certificate-renewal  -> CertificateRenewalDescriptor
-	//	                                          (404 when it isn't configured)
-	//	PUT    /api/admin/certificate-renewal  CertificateRenewalDescriptor
-	//	                                         -> CertificateRenewalDescriptor
-	//	DELETE /api/admin/certificate-renewal  no body (204)
+	//   GET    /api/admin/certificate-renewal  -> CertificateRenewalDescriptor
+	//                                             (404 when it isn't configured)
+	//   PUT    /api/admin/certificate-renewal  CertificateRenewalDescriptor
+	//                                            -> CertificateRenewalDescriptor
+	//   DELETE /api/admin/certificate-renewal  no body (204)
 	//
 	// PUT creates or replaces the whole descriptor. Errors are AdminError.
 	CertificateRenewal *v1.CertificateRenewalDescriptor `protobuf:"bytes,6,opt,name=certificate_renewal,json=certificateRenewal,proto3" json:"certificate_renewal,omitempty"`

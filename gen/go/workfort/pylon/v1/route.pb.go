@@ -651,9 +651,9 @@ type ListenerCertificate struct {
 	// Which kind of CA issues it, both over ACME. Required. An open lowercase
 	// string, the same on every route of the project that shares the host:
 	//
-	//	public    a CA that browsers trust everywhere. Needs an explicit grant
-	//	          and is refused for internal names
-	//	internal  the installation's own CA, for names under the hosted suffix
+	//   public    a CA that browsers trust everywhere. Needs an explicit grant
+	//             and is refused for internal names
+	//   internal  the installation's own CA, for names under the hosted suffix
 	Source        string `protobuf:"bytes,1,opt,name=source,proto3" json:"source,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

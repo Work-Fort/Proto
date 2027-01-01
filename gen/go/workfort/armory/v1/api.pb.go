@@ -1251,13 +1251,13 @@ type VerificationComparison struct {
 	Baseline *VerificationSummary `protobuf:"bytes,2,opt,name=baseline,proto3,oneof" json:"baseline,omitempty"`
 	// An open value: only exactly "unchanged" is a clean result.
 	//
-	//	"passed_to_failed"        the baseline passed and the candidate failed.
-	//	"passed_to_inconclusive"  the baseline passed, and the candidate neither passed
-	//	                          nor failed.
-	//	"unchanged"               both passed.
-	//	"baseline_not_passed"     the baseline didn't pass, so a regression can't be
-	//	                          seen, whatever the candidate did.
-	//	"not_compared"            there is no baseline.
+	//   "passed_to_failed"        the baseline passed and the candidate failed.
+	//   "passed_to_inconclusive"  the baseline passed, and the candidate neither passed
+	//                             nor failed.
+	//   "unchanged"               both passed.
+	//   "baseline_not_passed"     the baseline didn't pass, so a regression can't be
+	//                             seen, whatever the candidate did.
+	//   "not_compared"            there is no baseline.
 	//
 	// The first two are regressions.
 	Result        string `protobuf:"bytes,3,opt,name=result,proto3" json:"result,omitempty"`
@@ -1636,14 +1636,14 @@ type ReviewWarning struct {
 	// About verifications, all for the latest revision, with one warning for each
 	// platform that it applies to:
 	//
-	//	"verification_missing"       a platform in container.platforms has no stable
-	//	                             result. One for another platform doesn't count.
-	//	"verification_failed"        the latest stable result failed.
-	//	"verification_inconclusive"  the latest stable result neither passed nor failed.
-	//	"candidate_regression"       a comparison is a regression. A platform that
-	//	                             wasn't compared has no such warning, which doesn't
-	//	                             mean that it is fine: see
-	//	                             AdminSubmissionReview.verification_comparisons.
+	//   "verification_missing"       a platform in container.platforms has no stable
+	//                                result. One for another platform doesn't count.
+	//   "verification_failed"        the latest stable result failed.
+	//   "verification_inconclusive"  the latest stable result neither passed nor failed.
+	//   "candidate_regression"       a comparison is a regression. A platform that
+	//                                wasn't compared has no such warning, which doesn't
+	//                                mean that it is fine: see
+	//                                AdminSubmissionReview.verification_comparisons.
 	Code string `protobuf:"bytes,1,opt,name=code,proto3" json:"code,omitempty"`
 	// Readable explanation.
 	Message       string `protobuf:"bytes,2,opt,name=message,proto3" json:"message,omitempty"`
