@@ -1,0 +1,375 @@
+syntax = "proto3";
+
+package workfort.replicator.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/replicator/v1/queue.proto";
+import "workfort/replicator/v1/status.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/replicator/v1;replicatorv1";
+
+// Bridge to a 3D printer on a user's own network. Scope Desktop runs the driver of
+// the printer on the user's machine and connects out to Replicator, which keeps the
+// queue, the permissions and the confirmation by a person (queue.proto).
+// Consensus: #workfort-architecture#3105.
+//
+// Frames
+// ------
+// One WebSocket connection is for one printer. Scope finds Replicator's endpoint
+// through the service list of the Fort and authenticates with a bearer token in the
+// Authorization header, never with a cookie and never in a frame. Each WebSocket
+// text message is one frame in snake_case ProtoJSON:
+//   Scope Desktop -> Replicator   BridgeClientFrame, the first one a BridgeHello
+//   Replicator -> Scope Desktop   BridgeServerFrame, the first one a BridgeWelcome
+// Exactly one hello and one welcome per connection. Nothing else is sent before the
+// welcome. Replicator closes the connection when it refuses the hello.
+//
+// Who owns the printer comes only from the authenticated identity of the connection.
+// A printer_id in a frame is no proof: Replicator refuses one that belongs to
+// somebody else.
+//
+// What never crosses the bridge
+// -----------------------------
+// This file has no field for an IP or MAC address, a host name, a serial number, an
+// access code, a password, a token, a path, a request of any protocol or an MQTT
+// topic, and none belongs here. They stay on the user's machine. No string in a frame
+// may contain one either: codes are closed and safe, never the text of an error.
+// The one URL is BridgeUploadCommand.download_url, which is for the storage and never
+// for the printer.
+//
+// The verbs of BridgeCommand are all that Replicator can ask for. There is no generic
+// command, and no way to reach another device or another function of the printer.
+//
+// Registration is not a confirmation
+// ----------------------------------
+// Connecting a bridge, a link that is up, allow_control and every observation here
+// NEVER say that the bed is clear. Only a person does, for one start, as queue.proto
+// describes.
+//
+// Generations
+// -----------
+// local_link_gen numbers the connections between Scope and the printer. Scope
+// increases it with every new one, and never uses a number twice on one WebSocket
+// connection.
+//
+// connection_generation (queue.proto) is Replicator's alone. Replicator increases it
+// with every new WebSocket connection, with every other local_link_gen and whenever
+// either link drops. That ends a confirmation challenge.
+//
+// A command is for one ws_session_id and one local_link_gen. Immediately before the
+// first write to the printer Scope checks that both are still the current ones and
+// that control is still allowed. Otherwise it writes nothing and answers NOT_SENT.
+//
+// Control
+// -------
+// Control is off until the user allows it in Scope. While it is off, Scope itself
+// refuses every verb, also the emergency stop, with NOT_SENT and READ_ONLY, whatever
+// Replicator believes.
+//
+// Commands run in the order received, except for the emergency stop: it overtakes all
+// that wait and never waits for an upload.
+//
+// Outcome
+// -------
+// NOT_SENT is ONLY for a command of which Scope provably never began any write to the
+// printer. Once a write has begun, an outcome that isn't certain MUST be UNKNOWN, also
+// when the write failed. For a start, Replicator then stores DISPATCH_UNKNOWN, which
+// fences the printer.
+//
+// A connection that ends before the reply means the same as UNKNOWN. Neither side ever
+// sends or runs a command again by itself, also not after a reconnect, and Scope never
+// keeps one for later.
+//
+// Unknown values
+// --------------
+// Replicator treats an outcome that it doesn't know, or UNSPECIFIED, like UNKNOWN, and
+// a condition that it doesn't know like BRIDGE_DRIVER_CONDITION_UNKNOWN, which is never
+// ready. Scope writes nothing for a command without a verb that it knows, and answers
+// NOT_SENT.
+//
+// Cases: contract-tests/replicator_bridge_v1.json.
+
+// BridgeClientFrame is one message from Scope Desktop to Replicator.
+message BridgeClientFrame {
+  // Exactly one is set.
+  oneof payload {
+    BridgeHello hello = 1;
+    BridgeLinkUpdate link_update = 2;
+    BridgeTelemetry telemetry = 3;
+    BridgeCommandReply command_reply = 4;
+    BridgeHeartbeat heartbeat = 5;
+  }
+}
+
+// BridgeHello registers the printer for this connection. It is NEVER a confirmation
+// that the bed is clear.
+message BridgeHello {
+  // Replicator's ID of the printer ("prt_..."). Opaque, and never made from a serial
+  // number or address.
+  string printer_id = 1;
+  // Name that the user gave the printer.
+  string display_name = 2;
+  PrinterDriver driver = 3;
+  // The user allows control through this bridge. Default false: read-only.
+  bool allow_control = 4;
+  // See "Generations". The link counts as not up until a BridgeLinkUpdate says so.
+  uint64 local_link_gen = 5;
+}
+
+// BridgeLinkUpdate says that the connection between Scope and the printer, or what the
+// user allows, has changed. Replicator remains authoritative for
+// connection_generation, and increases it with any change of the WebSocket connection
+// or of local_link_gen.
+message BridgeLinkUpdate {
+  uint64 local_link_gen = 1;
+  // Connection between Scope and the printer. `since` is by the clock of the user's
+  // machine.
+  LinkState link = 2;
+  // Replaces the value of the hello or of the update before.
+  bool allow_control = 3;
+}
+
+// BridgeTelemetry is one observation of the printer. Scope sends one when something
+// has changed, not at a fixed high rate.
+message BridgeTelemetry {
+  // Connection that the observation was made on. Replicator drops one of an earlier
+  // connection.
+  uint64 local_link_gen = 1;
+  // When Scope received the observation, by the clock of the user's machine.
+  // Replicator judges freshness by its own clock.
+  google.protobuf.Timestamp observed_at = 2;
+  // For display. Never decides whether the printer is ready.
+  Telemetry telemetry = 3;
+  // What the driver knows. Starts and resumes are decided by this.
+  BridgeDriverObservation observation = 4;
+}
+
+// Telemetry is what one observation says, in the terms of PrinterStatus. What the
+// printer didn't report is absent, and never 0.
+message Telemetry {
+  // Never PRINTER_STATE_OFFLINE: that comes from the link.
+  PrinterState state = 1;
+  // As PrinterStatus.sub_status. NEVER means that the bed is clear.
+  optional int32 sub_status = 2;
+  TemperatureReading bed_temp = 3;
+  TemperatureReading nozzle_temp = 4;
+  TemperatureReading chamber_temp = 5;
+  // Absent when the printer reports no print.
+  PrintProgress progress = 6;
+  // The driver's own codes of the problems that the printer reports, in its order.
+  repeated int32 exception_codes = 7;
+}
+
+// BridgeDriverCondition is what the driver knows the printer to be in, from the exact
+// state and sub-status that it reports. None says that the bed is clear.
+enum BridgeDriverCondition {
+  // Never sent.
+  BRIDGE_DRIVER_CONDITION_UNSPECIFIED = 0;
+  // Not reported in full, or not known to the driver.
+  BRIDGE_DRIVER_CONDITION_UNKNOWN = 1;
+  BRIDGE_DRIVER_CONDITION_IDLE = 2;
+  // The last print completed. The part may still be on the bed.
+  BRIDGE_DRIVER_CONDITION_COMPLETED = 3;
+  // The last print has finished stopping.
+  BRIDGE_DRIVER_CONDITION_STOPPED = 4;
+  BRIDGE_DRIVER_CONDITION_PREPARING = 5;
+  BRIDGE_DRIVER_CONDITION_PRINTING = 6;
+  BRIDGE_DRIVER_CONDITION_PAUSING = 7;
+  BRIDGE_DRIVER_CONDITION_PAUSED = 8;
+  // The print stands still because of something that nobody asked for.
+  BRIDGE_DRIVER_CONDITION_INTERRUPTED = 9;
+  BRIDGE_DRIVER_CONDITION_STOPPING = 10;
+  BRIDGE_DRIVER_CONDITION_RECOVERING = 11;
+  // A file is being transferred to the printer.
+  BRIDGE_DRIVER_CONDITION_UPLOADING = 12;
+  BRIDGE_DRIVER_CONDITION_ERROR = 13;
+}
+
+// BridgePauseCause is why a print is paused.
+enum BridgePauseCause {
+  // Not paused, or the cause is not known. A print can't be resumed from it.
+  BRIDGE_PAUSE_CAUSE_UNSPECIFIED = 0;
+  // The pause was asked for.
+  BRIDGE_PAUSE_CAUSE_REQUESTED = 1;
+  BRIDGE_PAUSE_CAUSE_INTERRUPTION = 2;
+}
+
+// BridgeDriverObservation is one observation as the driver understands it.
+message BridgeDriverObservation {
+  BridgeDriverCondition condition = 1;
+  BridgePauseCause pause_cause = 2;
+  // The same codes as Telemetry.exception_codes.
+  repeated int32 exception_codes = 3;
+  // The driver knows of an unresolved fault.
+  bool fault = 4;
+  // The driver knows the condition to be only its own upload.
+  bool own_upload = 5;
+  // Attempt that the print on the printer belongs to, as the printer reports it. Empty
+  // when it reports none. Never filled in from the last command.
+  string attempt_id = 6;
+  // The printer's own ID of its print. Empty when it reports none.
+  string printer_job_uuid = 7;
+}
+
+// BridgeCommandOutcome is what became of a command.
+enum BridgeCommandOutcome {
+  // Never sent. Counts as UNKNOWN.
+  BRIDGE_COMMAND_OUTCOME_UNSPECIFIED = 0;
+  // The printer accepted the command, or has the whole file.
+  BRIDGE_COMMAND_OUTCOME_ACCEPTED = 1;
+  // The printer refused the command in its answer.
+  BRIDGE_COMMAND_OUTCOME_REFUSED = 2;
+  // Scope provably never began any write to the printer. Never used after a write has
+  // begun.
+  BRIDGE_COMMAND_OUTCOME_NOT_SENT = 3;
+  // A write has begun and its outcome isn't certain: the answer was lost, late or can't
+  // be understood, or the link dropped. Makes a start DISPATCH_UNKNOWN.
+  BRIDGE_COMMAND_OUTCOME_UNKNOWN = 4;
+}
+
+// BridgeNotSentReason is why Scope wrote nothing to the printer.
+enum BridgeNotSentReason {
+  // The outcome isn't NOT_SENT, or no other reason fits.
+  BRIDGE_NOT_SENT_REASON_UNSPECIFIED = 0;
+  // ws_session_id or local_link_gen isn't the current one.
+  BRIDGE_NOT_SENT_REASON_GENERATION_MISMATCH = 1;
+  // The user doesn't allow control.
+  BRIDGE_NOT_SENT_REASON_READ_ONLY = 2;
+  BRIDGE_NOT_SENT_REASON_DOWNLOAD_FAILED = 3;
+  // The bytes of the download aren't those of printable_sha256.
+  BRIDGE_NOT_SENT_REASON_SHA256_MISMATCH = 4;
+  // Scope has no connection to the printer.
+  BRIDGE_NOT_SENT_REASON_DISCONNECTED = 5;
+  // download_url leads to a storage that Scope may not read from.
+  BRIDGE_NOT_SENT_REASON_UNTRUSTED_STORAGE = 6;
+}
+
+// BridgeCommandReply is the one reply to a BridgeCommand.
+message BridgeCommandReply {
+  // As in the command.
+  string command_id = 1;
+  // NOT_SENT is ONLY for a command of which Scope provably never began any write to the
+  // printer. Any uncertain outcome after that MUST be UNKNOWN.
+  BridgeCommandOutcome outcome = 2;
+  // Only with NOT_SENT.
+  BridgeNotSentReason not_sent_reason = 3;
+  // The printer's own ID of the print, in the reply to a start. Empty for the other
+  // verbs, and when the printer gave none.
+  string printer_job_uuid = 4;
+  // Code for diagnosis, from a closed set of the driver, that matches
+  // ^[a-z][a-z0-9_]{0,63}$. Never the text of an error, a host name or an address. Empty
+  // when there is none. Decides nothing: `outcome` does.
+  string error_code = 5;
+}
+
+// BridgeHeartbeat shows that Scope is still there. It is no observation and makes none
+// fresh again.
+message BridgeHeartbeat {
+  uint64 local_link_gen = 1;
+}
+
+// BridgeServerFrame is one message from Replicator to Scope Desktop.
+message BridgeServerFrame {
+  // Exactly one is set.
+  oneof payload {
+    BridgeWelcome welcome = 1;
+    BridgeCommand command = 2;
+    BridgeHeartbeatAck heartbeat_ack = 3;
+  }
+}
+
+// BridgeWelcome accepts the hello.
+message BridgeWelcome {
+  // ID of this WebSocket connection, chosen by Replicator and never used again. Not a
+  // secret, and gives no access.
+  string ws_session_id = 1;
+  // The printer of the hello.
+  string printer_id = 2;
+  // See "Generations".
+  uint64 connection_generation = 3;
+}
+
+// BridgeCommand asks Scope for one action on the printer. Scope answers each with
+// exactly one BridgeCommandReply, as long as the connection is up.
+message BridgeCommand {
+  // Chosen by Replicator, never used again. Scope never runs a command_id twice.
+  string command_id = 1;
+  // ws_session_id of the welcome.
+  string ws_session_id = 2;
+  // Connection between Scope and the printer that the command is for.
+  uint64 local_link_gen = 3;
+  // Replicator's generation when it sent the command, for diagnosis and audit. Scope
+  // compares the two fields above.
+  uint64 connection_generation = 4;
+  // Exactly one is set. These are all the verbs there are, see the top of the file.
+  oneof verb {
+    BridgeUploadCommand upload = 5;
+    BridgeSetAutoRefillCommand set_auto_refill = 6;
+    BridgeStartCommand start = 7;
+    BridgePauseCommand pause = 8;
+    BridgeResumeCommand resume = 9;
+    BridgeCancelCommand cancel = 10;
+    BridgeEmergencyStopCommand emergency_stop = 11;
+  }
+}
+
+// BridgeUploadCommand stores the file of one attempt on the printer. It starts nothing.
+//
+// Scope downloads the whole file directly from the storage and checks its size and
+// digest BEFORE it writes anything to the printer. The checked file is only for this
+// attempt_id and filename.
+message BridgeUploadCommand {
+  string attempt_id = 1;
+  // Name of the file on the printer, without a path. Scope refuses any other.
+  string filename = 2;
+  // SHA-256 of the exact bytes, 64 lowercase hex digits. As PrintJob.printable_sha256.
+  string printable_sha256 = 3;
+  // Exact size. Scope stops a download that is larger. A JSON string in ProtoJSON.
+  int64 size_bytes = 4;
+  // Short-lived signed link directly to the storage. The entire URL is a secret: never
+  // log it. Scope sends no credential of the Fort and no cookie with the request, and
+  // uses no proxy.
+  //
+  // Scope is inside the user's network, so it doesn't trust this URL. It checks the
+  // address that it really connects to, also after a redirect, and allows only public
+  // ones. A private, loopback or link-local address is only for a storage that the user
+  // has trusted in Scope itself: nothing that the Fort sends can allow one. Any other is
+  // NOT_SENT with UNTRUSTED_STORAGE.
+  string download_url = 5;
+}
+
+// BridgeSetAutoRefillCommand changes the setting of the printer: go on with another
+// slot of the same material when one is empty.
+message BridgeSetAutoRefillCommand {
+  bool enabled = 1;
+}
+
+// BridgeStartCommand starts the print that a person has confirmed (queue.proto). It is
+// sent once per confirmation.
+message BridgeStartCommand {
+  string attempt_id = 1;
+  // As in the upload of this attempt.
+  string filename = 2;
+  // Exactly as confirmed. Scope never changes one to make a start work. auto_refill has
+  // its own command before the start.
+  PrintOptions options = 3;
+}
+
+// BridgePauseCommand pauses the running print.
+message BridgePauseCommand {}
+
+// BridgeResumeCommand resumes the paused print. Only a person can ask for it, which
+// Replicator checks.
+message BridgeResumeCommand {}
+
+// BridgeCancelCommand cancels the running print.
+message BridgeCancelCommand {}
+
+// BridgeEmergencyStopCommand stops the printer at once. It overtakes the commands that
+// wait and suppresses them: they are NOT_SENT. Without allow_control it is refused like
+// every other verb, with NOT_SENT and READ_ONLY. ACCEPTED doesn't mean that the printer
+// stands still.
+message BridgeEmergencyStopCommand {}
+
+// BridgeHeartbeatAck answers a BridgeHeartbeat.
+message BridgeHeartbeatAck {}

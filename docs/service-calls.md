@@ -517,6 +517,7 @@ exists here and at least one side still uses a hand-written struct.
 | Clients → Replicator | read-only status of 3D printers: list (`GET /v1/printers`) and status of one (`GET /v1/printers/{printer_id}/status`); see [Printer status in Replicator](#printer-status-in-replicator) | `ListPrintersRequest` (query), `ListPrintersResponse`, `PrinterStatusResponse` (`replicator/v1/status.proto`) | Defined; new here |
 | Clients → Replicator | stored files: list, upload, read and delete (`/v1/artifacts`, `/v1/artifacts/{artifact_id}`), and short-lived links to download them directly from the storage (`POST /v1/artifacts/{artifact_id}/download-link`); see [Stored files in Replicator](#stored-files-in-replicator) | `ListArtifactsRequest` (query), `ListArtifactsResponse`, `ArtifactResponse`, `CreateDownloadLinkRequest`, `DownloadLinkResponse` (`replicator/v1/artifact.proto`); the upload is multipart | Defined; new here |
 | Clients → Replicator | print queue: list and add jobs (`/v1/printers/{printer_id}/jobs`), read, reorder, confirmation by a person before each start, control, emergency stop, and reconciliation of a start with an unknown outcome; requests are read strictly; see [Print queue in Replicator](#print-queue-in-replicator) | `replicator/v1/queue.proto` | Defined; new here. Not cleared for driving a printer |
+| Scope Desktop ↔ Replicator | bridge to a printer on the user's own network, over one WebSocket per printer; see [Printer bridge in Replicator](#printer-bridge-in-replicator) | `BridgeClientFrame`, `BridgeServerFrame` (`replicator/v1/bridge.proto`) | Defined; new here. Not cleared for driving a printer |
 | Scope → Sharkfin | mobile push: sender key (`/api/v1/push/sender-info`), registrations (`/api/v1/me/push-registrations`), one-shot notifications (`/api/v1/me/notifications`) | `sharkfin/v1/push_api.proto` | Defined; new here |
 | Scope → Flow | mobile push: sender key (`/v1/push/sender-info`), registrations (`/v1/me/push-registrations`), one-shot notifications (`/v1/me/notifications`); see [Mobile push from Flow](#mobile-push-from-flow) | `flow/v1/push_api.proto` | Defined; new here |
 | Scope → push relay | enrollment, token rotation, registrations, revocation (`/v1/enrollments`, `/v1/token-rotations`, `/v1/registrations`, `/v1/device/revoke`) | `pushrelay/v1/relay.proto` | Defined; new here |
@@ -1746,6 +1747,35 @@ aren't in the counts of [Endpoints per service](#endpoints-per-service) either. 
 
 TypeScript exports `ListJobsResponse` of Replicator as `ReplicatorListJobsResponse`: the plain name
 is that of Nexus.
+
+### Printer bridge in Replicator
+
+Scope Desktop runs the driver of a printer on the user's own network and connects out to
+Replicator, which keeps the queue, the permissions and the confirmation by a person. The endpoint
+comes from the service list of the Fort, and the connection authenticates with a bearer token. The
+rules are in [`bridge.proto`](../proto/workfort/replicator/v1/bridge.proto), with cases in
+[`replicator_bridge_v1.json`](../contract-tests/replicator_bridge_v1.json):
+
+- **Only the verbs of the print queue.** Upload, auto-refill, start, pause, resume, cancel and
+  emergency stop. There is no generic command and no tunnel to the user's network.
+- **Addresses and credentials stay on the user's machine.** No frame has an IP or MAC address,
+  serial number, access code or text of an error.
+- **Registration is never a confirmation that the bed is clear.** Neither is any observation.
+- **Read-only until the user allows control.** Scope itself refuses every verb before that, also
+  the emergency stop.
+- **Both links count.** A command is for one `ws_session_id` and one `local_link_gen`. Replicator
+  alone sets `connection_generation`, and increases it when either link changes.
+- **`NOT_SENT` only when nothing was written to the printer.** Any uncertain outcome after that is
+  `UNKNOWN`, and so is a missing reply. For a start that is `DISPATCH_UNKNOWN`. Nothing is sent
+  again.
+- **The file comes directly from the storage.** Scope sends no credential of the Fort with the
+  download, connects only to public addresses or a storage that the user has trusted in Scope, and
+  checks the size and digest before it writes to the printer.
+
+| Direction | WebSocket text frame |
+| --- | --- |
+| Scope Desktop → Replicator | `BridgeClientFrame`, the first one with `hello` |
+| Replicator → Scope Desktop | `BridgeServerFrame`, the first one with `welcome` |
 
 ## Endpoints per service
 

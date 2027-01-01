@@ -1,0 +1,658 @@
+{
+  "client_frames": [
+    {
+      "id": "hello, read-only",
+      "body": {
+        "hello": {
+          "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+          "display_name": "Workshop",
+          "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+          "local_link_gen": "1"
+        }
+      },
+      "binary_hex": "0a380a287072745f30633661346630652d366430662d346630612d396435332d3262376331653861396631301208576f726b73686f7018012801"
+    },
+    {
+      "id": "hello, control allowed",
+      "body": {
+        "hello": {
+          "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+          "display_name": "Workshop",
+          "driver": "PRINTER_DRIVER_FAKE",
+          "allow_control": true,
+          "local_link_gen": "18446744073709551615"
+        }
+      },
+      "binary_hex": "0a430a287072745f30633661346630652d366430662d346630612d396435332d3262376331653861396631301208576f726b73686f701802200128ffffffffffffffffff01"
+    },
+    {
+      "id": "link up, control allowed",
+      "body": {
+        "link_update": {
+          "local_link_gen": "2",
+          "link": {
+            "phase": "LINK_PHASE_UP",
+            "since": "2027-01-01T08:00:00Z"
+          },
+          "allow_control": true
+        }
+      },
+      "binary_hex": "12100802120a08021a060880baddd9061801"
+    },
+    {
+      "id": "link down, read-only",
+      "body": {
+        "link_update": {
+          "local_link_gen": "2",
+          "link": {
+            "phase": "LINK_PHASE_DOWN",
+            "reason": "timeout",
+            "since": "2027-01-01T08:00:00Z"
+          }
+        }
+      },
+      "binary_hex": "1217080212130803120774696d656f75741a060880baddd906"
+    },
+    {
+      "id": "telemetry of a running print",
+      "body": {
+        "telemetry": {
+          "local_link_gen": "2",
+          "observed_at": "2027-01-01T08:00:00Z",
+          "telemetry": {
+            "state": "PRINTER_STATE_PRINTING",
+            "sub_status": 2075,
+            "bed_temp": {
+              "current_c": 60.5,
+              "target_c": 60
+            },
+            "nozzle_temp": {
+              "current_c": 219.5,
+              "target_c": 220
+            },
+            "chamber_temp": {
+              "current_c": 31
+            },
+            "progress": {
+              "job_name": "attempt_5b0f6a52-8d0e-4c7b-9a14-3e2f1d0c9b8a.gcode",
+              "percent": 42,
+              "current_layer": 84,
+              "total_layers": 200,
+              "elapsed_seconds": "3600",
+              "remaining_seconds": "4980"
+            }
+          },
+          "observation": {
+            "condition": "BRIDGE_DRIVER_CONDITION_PRINTING",
+            "attempt_id": "attempt_5b0f6a52-8d0e-4c7b-9a14-3e2f1d0c9b8a",
+            "printer_job_uuid": "8c4d2e10-77aa-4b1e-9f3c-6a5b4c3d2e1f"
+          }
+        }
+      },
+      "binary_hex": "1adf01080212060880baddd9061a7b0803109b101a12090000000000404e40110000000000004e402212090000000000706b40110000000000806b402a09090000000000003f4032410a32617474656d70745f35623066366135322d386430652d346337622d396131342d3365326631643063396238612e67636f6465102a185420c80128901c30f42622560806322c617474656d70745f35623066366135322d386430652d346337622d396131342d3365326631643063396238613a2438633464326531302d373761612d346231652d396633632d366135623463336432653166"
+    },
+    {
+      "id": "telemetry, zeros are values",
+      "body": {
+        "telemetry": {
+          "local_link_gen": "2",
+          "observed_at": "2027-01-01T08:00:00Z",
+          "telemetry": {
+            "state": "PRINTER_STATE_IDLE",
+            "sub_status": 0,
+            "bed_temp": {
+              "current_c": 0,
+              "target_c": 0
+            },
+            "progress": {
+              "percent": 0,
+              "elapsed_seconds": "0"
+            }
+          },
+          "observation": {
+            "condition": "BRIDGE_DRIVER_CONDITION_IDLE"
+          }
+        }
+      },
+      "binary_hex": "1a2e080212060880baddd9061a1e080110001a1209000000000000000011000000000000000032041000280022020802"
+    },
+    {
+      "id": "telemetry of a pause that was asked for",
+      "body": {
+        "telemetry": {
+          "local_link_gen": "2",
+          "observed_at": "2027-01-01T08:00:00Z",
+          "telemetry": {
+            "state": "PRINTER_STATE_PAUSED"
+          },
+          "observation": {
+            "condition": "BRIDGE_DRIVER_CONDITION_PAUSED",
+            "pause_cause": "BRIDGE_PAUSE_CAUSE_REQUESTED",
+            "attempt_id": "attempt_5b0f6a52-8d0e-4c7b-9a14-3e2f1d0c9b8a"
+          }
+        }
+      },
+      "binary_hex": "1a42080212060880baddd9061a020804223208081001322c617474656d70745f35623066366135322d386430652d346337622d396131342d336532663164306339623861"
+    },
+    {
+      "id": "telemetry of an interruption with a fault",
+      "body": {
+        "telemetry": {
+          "local_link_gen": "2",
+          "observed_at": "2027-01-01T08:00:00Z",
+          "telemetry": {
+            "state": "PRINTER_STATE_PAUSED",
+            "exception_codes": [
+              109,
+              -1
+            ]
+          },
+          "observation": {
+            "condition": "BRIDGE_DRIVER_CONDITION_INTERRUPTED",
+            "pause_cause": "BRIDGE_PAUSE_CAUSE_INTERRUPTION",
+            "exception_codes": [
+              109,
+              -1
+            ],
+            "fault": true,
+            "printer_job_uuid": "8c4d2e10-77aa-4b1e-9f3c-6a5b4c3d2e1f"
+          }
+        }
+      },
+      "binary_hex": "1a56080212060880baddd9061a0f08043a0b6dffffffffffffffffff012239080910021a0b6dffffffffffffffffff0120013a2438633464326531302d373761612d346231652d396633632d366135623463336432653166"
+    },
+    {
+      "id": "telemetry of its own upload",
+      "body": {
+        "telemetry": {
+          "local_link_gen": "2",
+          "observed_at": "2027-01-01T08:00:00Z",
+          "telemetry": {},
+          "observation": {
+            "condition": "BRIDGE_DRIVER_CONDITION_UPLOADING",
+            "own_upload": true
+          }
+        }
+      },
+      "binary_hex": "1a12080212060880baddd9061a002204080c2801"
+    },
+    {
+      "id": "condition unknown",
+      "body": {
+        "telemetry": {
+          "local_link_gen": "2",
+          "observed_at": "2027-01-01T08:00:00Z",
+          "telemetry": {},
+          "observation": {
+            "condition": "BRIDGE_DRIVER_CONDITION_UNKNOWN"
+          }
+        }
+      },
+      "binary_hex": "1a10080212060880baddd9061a0022020801"
+    },
+    {
+      "id": "condition completed",
+      "body": {
+        "telemetry": {
+          "local_link_gen": "2",
+          "observed_at": "2027-01-01T08:00:00Z",
+          "telemetry": {},
+          "observation": {
+            "condition": "BRIDGE_DRIVER_CONDITION_COMPLETED"
+          }
+        }
+      },
+      "binary_hex": "1a10080212060880baddd9061a0022020803"
+    },
+    {
+      "id": "condition stopped",
+      "body": {
+        "telemetry": {
+          "local_link_gen": "2",
+          "observed_at": "2027-01-01T08:00:00Z",
+          "telemetry": {},
+          "observation": {
+            "condition": "BRIDGE_DRIVER_CONDITION_STOPPED"
+          }
+        }
+      },
+      "binary_hex": "1a10080212060880baddd9061a0022020804"
+    },
+    {
+      "id": "condition preparing",
+      "body": {
+        "telemetry": {
+          "local_link_gen": "2",
+          "observed_at": "2027-01-01T08:00:00Z",
+          "telemetry": {},
+          "observation": {
+            "condition": "BRIDGE_DRIVER_CONDITION_PREPARING"
+          }
+        }
+      },
+      "binary_hex": "1a10080212060880baddd9061a0022020805"
+    },
+    {
+      "id": "condition pausing",
+      "body": {
+        "telemetry": {
+          "local_link_gen": "2",
+          "observed_at": "2027-01-01T08:00:00Z",
+          "telemetry": {},
+          "observation": {
+            "condition": "BRIDGE_DRIVER_CONDITION_PAUSING"
+          }
+        }
+      },
+      "binary_hex": "1a10080212060880baddd9061a0022020807"
+    },
+    {
+      "id": "condition stopping",
+      "body": {
+        "telemetry": {
+          "local_link_gen": "2",
+          "observed_at": "2027-01-01T08:00:00Z",
+          "telemetry": {},
+          "observation": {
+            "condition": "BRIDGE_DRIVER_CONDITION_STOPPING"
+          }
+        }
+      },
+      "binary_hex": "1a10080212060880baddd9061a002202080a"
+    },
+    {
+      "id": "condition recovering",
+      "body": {
+        "telemetry": {
+          "local_link_gen": "2",
+          "observed_at": "2027-01-01T08:00:00Z",
+          "telemetry": {},
+          "observation": {
+            "condition": "BRIDGE_DRIVER_CONDITION_RECOVERING"
+          }
+        }
+      },
+      "binary_hex": "1a10080212060880baddd9061a002202080b"
+    },
+    {
+      "id": "condition error",
+      "body": {
+        "telemetry": {
+          "local_link_gen": "2",
+          "observed_at": "2027-01-01T08:00:00Z",
+          "telemetry": {},
+          "observation": {
+            "condition": "BRIDGE_DRIVER_CONDITION_ERROR"
+          }
+        }
+      },
+      "binary_hex": "1a10080212060880baddd9061a002202080d"
+    },
+    {
+      "id": "reply, start accepted",
+      "body": {
+        "command_reply": {
+          "command_id": "cmd_3",
+          "outcome": "BRIDGE_COMMAND_OUTCOME_ACCEPTED",
+          "printer_job_uuid": "8c4d2e10-77aa-4b1e-9f3c-6a5b4c3d2e1f"
+        }
+      },
+      "binary_hex": "222f0a05636d645f331001222438633464326531302d373761612d346231652d396633632d366135623463336432653166"
+    },
+    {
+      "id": "reply, refused by the printer",
+      "body": {
+        "command_reply": {
+          "command_id": "cmd_3",
+          "outcome": "BRIDGE_COMMAND_OUTCOME_REFUSED",
+          "error_code": "bed_mesh_missing"
+        }
+      },
+      "binary_hex": "221b0a05636d645f3310022a106265645f6d6573685f6d697373696e67"
+    },
+    {
+      "id": "reply, outcome unknown",
+      "body": {
+        "command_reply": {
+          "command_id": "cmd_3",
+          "outcome": "BRIDGE_COMMAND_OUTCOME_UNKNOWN",
+          "error_code": "timeout"
+        }
+      },
+      "binary_hex": "22120a05636d645f3310042a0774696d656f7574"
+    },
+    {
+      "id": "reply, not sent without a reason",
+      "body": {
+        "command_reply": {
+          "command_id": "cmd_9",
+          "outcome": "BRIDGE_COMMAND_OUTCOME_NOT_SENT"
+        }
+      },
+      "binary_hex": "22090a05636d645f391003"
+    },
+    {
+      "id": "reply, not sent: generation_mismatch",
+      "body": {
+        "command_reply": {
+          "command_id": "cmd_1",
+          "outcome": "BRIDGE_COMMAND_OUTCOME_NOT_SENT",
+          "not_sent_reason": "BRIDGE_NOT_SENT_REASON_GENERATION_MISMATCH"
+        }
+      },
+      "binary_hex": "220b0a05636d645f3110031801"
+    },
+    {
+      "id": "reply, not sent: read_only",
+      "body": {
+        "command_reply": {
+          "command_id": "cmd_1",
+          "outcome": "BRIDGE_COMMAND_OUTCOME_NOT_SENT",
+          "not_sent_reason": "BRIDGE_NOT_SENT_REASON_READ_ONLY"
+        }
+      },
+      "binary_hex": "220b0a05636d645f3110031802"
+    },
+    {
+      "id": "reply, not sent: download_failed",
+      "body": {
+        "command_reply": {
+          "command_id": "cmd_1",
+          "outcome": "BRIDGE_COMMAND_OUTCOME_NOT_SENT",
+          "not_sent_reason": "BRIDGE_NOT_SENT_REASON_DOWNLOAD_FAILED"
+        }
+      },
+      "binary_hex": "220b0a05636d645f3110031803"
+    },
+    {
+      "id": "reply, not sent: sha256_mismatch",
+      "body": {
+        "command_reply": {
+          "command_id": "cmd_1",
+          "outcome": "BRIDGE_COMMAND_OUTCOME_NOT_SENT",
+          "not_sent_reason": "BRIDGE_NOT_SENT_REASON_SHA256_MISMATCH"
+        }
+      },
+      "binary_hex": "220b0a05636d645f3110031804"
+    },
+    {
+      "id": "reply, not sent: disconnected",
+      "body": {
+        "command_reply": {
+          "command_id": "cmd_1",
+          "outcome": "BRIDGE_COMMAND_OUTCOME_NOT_SENT",
+          "not_sent_reason": "BRIDGE_NOT_SENT_REASON_DISCONNECTED"
+        }
+      },
+      "binary_hex": "220b0a05636d645f3110031805"
+    },
+    {
+      "id": "reply, not sent: untrusted_storage",
+      "body": {
+        "command_reply": {
+          "command_id": "cmd_1",
+          "outcome": "BRIDGE_COMMAND_OUTCOME_NOT_SENT",
+          "not_sent_reason": "BRIDGE_NOT_SENT_REASON_UNTRUSTED_STORAGE"
+        }
+      },
+      "binary_hex": "220b0a05636d645f3110031806"
+    },
+    {
+      "id": "heartbeat",
+      "body": {
+        "heartbeat": {
+          "local_link_gen": "2"
+        }
+      },
+      "binary_hex": "2a020802"
+    }
+  ],
+  "server_frames": [
+    {
+      "id": "welcome",
+      "body": {
+        "welcome": {
+          "ws_session_id": "ws_2f9c1b7e",
+          "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+          "connection_generation": "7"
+        }
+      },
+      "binary_hex": "0a390a0b77735f326639633162376512287072745f30633661346630652d366430662d346630612d396435332d3262376331653861396631301807"
+    },
+    {
+      "id": "upload",
+      "body": {
+        "command": {
+          "command_id": "cmd_1",
+          "ws_session_id": "ws_2f9c1b7e",
+          "local_link_gen": "2",
+          "connection_generation": "7",
+          "upload": {
+            "attempt_id": "attempt_5b0f6a52-8d0e-4c7b-9a14-3e2f1d0c9b8a",
+            "filename": "attempt_5b0f6a52-8d0e-4c7b-9a14-3e2f1d0c9b8a.gcode",
+            "printable_sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+            "size_bytes": "5368709120",
+            "download_url": "https://storage.example/objects/7a90d4e6?signature=example"
+          }
+        }
+      },
+      "binary_hex": "1281020a05636d645f31120b77735f3266396331623765180220072ae6010a2c617474656d70745f35623066366135322d386430652d346337622d396131342d3365326631643063396238611232617474656d70745f35623066366135322d386430652d346337622d396131342d3365326631643063396238612e67636f64651a40396638366430383138383463376436353961326665616130633535616430313561336266346631623262306238323263643135643663313562306630306130382080808080142a3a68747470733a2f2f73746f726167652e6578616d706c652f6f626a656374732f37613930643465363f7369676e61747572653d6578616d706c65"
+    },
+    {
+      "id": "set auto refill",
+      "body": {
+        "command": {
+          "command_id": "cmd_2",
+          "ws_session_id": "ws_2f9c1b7e",
+          "local_link_gen": "2",
+          "connection_generation": "7",
+          "set_auto_refill": {
+            "enabled": true
+          }
+        }
+      },
+      "binary_hex": "121c0a05636d645f32120b77735f32663963316237651802200732020801"
+    },
+    {
+      "id": "set auto refill off",
+      "body": {
+        "command": {
+          "command_id": "cmd_3",
+          "ws_session_id": "ws_2f9c1b7e",
+          "local_link_gen": "2",
+          "connection_generation": "7",
+          "set_auto_refill": {}
+        }
+      },
+      "binary_hex": "121a0a05636d645f33120b77735f3266396331623765180220073200"
+    },
+    {
+      "id": "start",
+      "body": {
+        "command": {
+          "command_id": "cmd_4",
+          "ws_session_id": "ws_2f9c1b7e",
+          "local_link_gen": "2",
+          "connection_generation": "7",
+          "start": {
+            "attempt_id": "attempt_5b0f6a52-8d0e-4c7b-9a14-3e2f1d0c9b8a",
+            "filename": "attempt_5b0f6a52-8d0e-4c7b-9a14-3e2f1d0c9b8a.gcode",
+            "options": {
+              "bed_type": "Textured PEI Plate",
+              "bed_leveling": true,
+              "timelapse": true,
+              "slot_map": [
+                {
+                  "slot_id": 1
+                },
+                {
+                  "tool": 1,
+                  "slot_id": 3
+                }
+              ],
+              "auto_refill": false
+            }
+          }
+        }
+      },
+      "binary_hex": "12a3010a05636d645f34120b77735f3266396331623765180220073a88010a2c617474656d70745f35623066366135322d386430652d346337622d396131342d3365326631643063396238611232617474656d70745f35623066366135322d386430652d346337622d396131342d3365326631643063396238612e67636f64651a240a1254657874757265642050454920506c617465100120012a0218012a04080118033000"
+    },
+    {
+      "id": "pause",
+      "body": {
+        "command": {
+          "command_id": "cmd_5",
+          "ws_session_id": "ws_2f9c1b7e",
+          "local_link_gen": "2",
+          "connection_generation": "7",
+          "pause": {}
+        }
+      },
+      "binary_hex": "121a0a05636d645f35120b77735f3266396331623765180220074200"
+    },
+    {
+      "id": "resume",
+      "body": {
+        "command": {
+          "command_id": "cmd_6",
+          "ws_session_id": "ws_2f9c1b7e",
+          "local_link_gen": "2",
+          "connection_generation": "7",
+          "resume": {}
+        }
+      },
+      "binary_hex": "121a0a05636d645f36120b77735f3266396331623765180220074a00"
+    },
+    {
+      "id": "cancel",
+      "body": {
+        "command": {
+          "command_id": "cmd_7",
+          "ws_session_id": "ws_2f9c1b7e",
+          "local_link_gen": "2",
+          "connection_generation": "7",
+          "cancel": {}
+        }
+      },
+      "binary_hex": "121a0a05636d645f37120b77735f3266396331623765180220075200"
+    },
+    {
+      "id": "emergency stop",
+      "body": {
+        "command": {
+          "command_id": "cmd_8",
+          "ws_session_id": "ws_2f9c1b7e",
+          "local_link_gen": "2",
+          "connection_generation": "7",
+          "emergency_stop": {}
+        }
+      },
+      "binary_hex": "121a0a05636d645f38120b77735f3266396331623765180220075a00"
+    },
+    {
+      "id": "heartbeat ack",
+      "body": {
+        "heartbeat_ack": {}
+      },
+      "binary_hex": "1a00"
+    }
+  ],
+  "fields": {
+    "BridgeClientFrame": [
+      "hello",
+      "link_update",
+      "telemetry",
+      "command_reply",
+      "heartbeat"
+    ],
+    "BridgeHello": [
+      "printer_id",
+      "display_name",
+      "driver",
+      "allow_control",
+      "local_link_gen"
+    ],
+    "BridgeLinkUpdate": [
+      "local_link_gen",
+      "link",
+      "allow_control"
+    ],
+    "BridgeTelemetry": [
+      "local_link_gen",
+      "observed_at",
+      "telemetry",
+      "observation"
+    ],
+    "Telemetry": [
+      "state",
+      "sub_status",
+      "bed_temp",
+      "nozzle_temp",
+      "chamber_temp",
+      "progress",
+      "exception_codes"
+    ],
+    "BridgeDriverObservation": [
+      "condition",
+      "pause_cause",
+      "exception_codes",
+      "fault",
+      "own_upload",
+      "attempt_id",
+      "printer_job_uuid"
+    ],
+    "BridgeCommandReply": [
+      "command_id",
+      "outcome",
+      "not_sent_reason",
+      "printer_job_uuid",
+      "error_code"
+    ],
+    "BridgeHeartbeat": [
+      "local_link_gen"
+    ],
+    "BridgeServerFrame": [
+      "welcome",
+      "command",
+      "heartbeat_ack"
+    ],
+    "BridgeWelcome": [
+      "ws_session_id",
+      "printer_id",
+      "connection_generation"
+    ],
+    "BridgeCommand": [
+      "command_id",
+      "ws_session_id",
+      "local_link_gen",
+      "connection_generation",
+      "upload",
+      "set_auto_refill",
+      "start",
+      "pause",
+      "resume",
+      "cancel",
+      "emergency_stop"
+    ],
+    "BridgeUploadCommand": [
+      "attempt_id",
+      "filename",
+      "printable_sha256",
+      "size_bytes",
+      "download_url"
+    ],
+    "BridgeSetAutoRefillCommand": [
+      "enabled"
+    ],
+    "BridgeStartCommand": [
+      "attempt_id",
+      "filename",
+      "options"
+    ],
+    "BridgePauseCommand": [],
+    "BridgeResumeCommand": [],
+    "BridgeCancelCommand": [],
+    "BridgeEmergencyStopCommand": [],
+    "BridgeHeartbeatAck": []
+  }
+}
