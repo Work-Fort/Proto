@@ -337,6 +337,246 @@ func (x *MaintenanceItem) GetLastDoneAt() *timestamppb.Timestamp {
 	return nil
 }
 
+// FilamentEfficiency is where the filament of the printer went, in grams. Every gram is in
+// one bucket only. Each is finite, and 0 or more.
+//
+//	efficiency = part_g / (part_g + supports_g + failed_g)
+//
+// purge_g is not in it. When the three are 0 together, the efficiency is not known.
+//
+// A print without G-code or layer data that Replicator could read is left out of all
+// buckets, and never guessed.
+type FilamentEfficiency struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Finished prints, without supports and purge.
+	PartG float64 `protobuf:"fixed64,1,opt,name=part_g,json=partG,proto3" json:"part_g,omitempty"`
+	// Supports, in finished prints only.
+	SupportsG float64 `protobuf:"fixed64,2,opt,name=supports_g,json=supportsG,proto3" json:"supports_g,omitempty"`
+	// Prints that failed or were stopped, up to the layer where they stopped. With their
+	// supports, without purge.
+	FailedG float64 `protobuf:"fixed64,3,opt,name=failed_g,json=failedG,proto3" json:"failed_g,omitempty"`
+	// Flushed at a change of color, and the prime tower. Also that of prints that failed or
+	// were stopped. Apart, so that it never lowers the efficiency unnoticed.
+	PurgeG float64 `protobuf:"fixed64,4,opt,name=purge_g,json=purgeG,proto3" json:"purge_g,omitempty"`
+	// See "Absent is not zero".
+	CountedSince  *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=counted_since,json=countedSince,proto3" json:"counted_since,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FilamentEfficiency) Reset() {
+	*x = FilamentEfficiency{}
+	mi := &file_workfort_replicator_v1_stats_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FilamentEfficiency) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FilamentEfficiency) ProtoMessage() {}
+
+func (x *FilamentEfficiency) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_replicator_v1_stats_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FilamentEfficiency.ProtoReflect.Descriptor instead.
+func (*FilamentEfficiency) Descriptor() ([]byte, []int) {
+	return file_workfort_replicator_v1_stats_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *FilamentEfficiency) GetPartG() float64 {
+	if x != nil {
+		return x.PartG
+	}
+	return 0
+}
+
+func (x *FilamentEfficiency) GetSupportsG() float64 {
+	if x != nil {
+		return x.SupportsG
+	}
+	return 0
+}
+
+func (x *FilamentEfficiency) GetFailedG() float64 {
+	if x != nil {
+		return x.FailedG
+	}
+	return 0
+}
+
+func (x *FilamentEfficiency) GetPurgeG() float64 {
+	if x != nil {
+		return x.PurgeG
+	}
+	return 0
+}
+
+func (x *FilamentEfficiency) GetCountedSince() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CountedSince
+	}
+	return nil
+}
+
+// PrinterSpool is one slot for a spool, also when it is empty. unit_id and slot_number
+// together are unique in an answer.
+type PrinterSpool struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Unit that the slot is in, from 0, for example a Canvas or an AMS.
+	UnitId int32 `protobuf:"varint,1,opt,name=unit_id,json=unitId,proto3" json:"unit_id,omitempty"`
+	// Name of the unit for people, when the printer has several. Otherwise empty.
+	UnitName string `protobuf:"bytes,2,opt,name=unit_name,json=unitName,proto3" json:"unit_name,omitempty"`
+	// Number of the slot in its unit, from 1.
+	SlotNumber int32 `protobuf:"varint,3,opt,name=slot_number,json=slotNumber,proto3" json:"slot_number,omitempty"`
+	// false: the slot is empty.
+	Present bool `protobuf:"varint,4,opt,name=present,proto3" json:"present,omitempty"`
+	// The printer has this spool loaded.
+	InUse bool `protobuf:"varint,5,opt,name=in_use,json=inUse,proto3" json:"in_use,omitempty"`
+	// The next four are as the printer or a person gave them, and empty when not known.
+	Brand string `protobuf:"bytes,6,opt,name=brand,proto3" json:"brand,omitempty"`
+	// For example "PLA" or "PETG".
+	Material string `protobuf:"bytes,7,opt,name=material,proto3" json:"material,omitempty"`
+	// Name of the filament or its color.
+	Name string `protobuf:"bytes,8,opt,name=name,proto3" json:"name,omitempty"`
+	// CSS color, for example "#1e90ff". A client checks it before it uses it in a style.
+	Color string `protobuf:"bytes,9,opt,name=color,proto3" json:"color,omitempty"`
+	// Filament on the full spool, in grams. Finite. 0: not known, and then what remains is
+	// not known either.
+	CapacityG float64 `protobuf:"fixed64,10,opt,name=capacity_g,json=capacityG,proto3" json:"capacity_g,omitempty"`
+	// Used from this spool as far as Replicator tracked it, in grams. Finite, and 0 or
+	// more. May be more than capacity_g: what remains is max(0, capacity_g - used_g).
+	UsedG float64 `protobuf:"fixed64,11,opt,name=used_g,json=usedG,proto3" json:"used_g,omitempty"`
+	// The spool is used up.
+	Finished      bool `protobuf:"varint,12,opt,name=finished,proto3" json:"finished,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PrinterSpool) Reset() {
+	*x = PrinterSpool{}
+	mi := &file_workfort_replicator_v1_stats_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PrinterSpool) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PrinterSpool) ProtoMessage() {}
+
+func (x *PrinterSpool) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_replicator_v1_stats_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PrinterSpool.ProtoReflect.Descriptor instead.
+func (*PrinterSpool) Descriptor() ([]byte, []int) {
+	return file_workfort_replicator_v1_stats_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *PrinterSpool) GetUnitId() int32 {
+	if x != nil {
+		return x.UnitId
+	}
+	return 0
+}
+
+func (x *PrinterSpool) GetUnitName() string {
+	if x != nil {
+		return x.UnitName
+	}
+	return ""
+}
+
+func (x *PrinterSpool) GetSlotNumber() int32 {
+	if x != nil {
+		return x.SlotNumber
+	}
+	return 0
+}
+
+func (x *PrinterSpool) GetPresent() bool {
+	if x != nil {
+		return x.Present
+	}
+	return false
+}
+
+func (x *PrinterSpool) GetInUse() bool {
+	if x != nil {
+		return x.InUse
+	}
+	return false
+}
+
+func (x *PrinterSpool) GetBrand() string {
+	if x != nil {
+		return x.Brand
+	}
+	return ""
+}
+
+func (x *PrinterSpool) GetMaterial() string {
+	if x != nil {
+		return x.Material
+	}
+	return ""
+}
+
+func (x *PrinterSpool) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *PrinterSpool) GetColor() string {
+	if x != nil {
+		return x.Color
+	}
+	return ""
+}
+
+func (x *PrinterSpool) GetCapacityG() float64 {
+	if x != nil {
+		return x.CapacityG
+	}
+	return 0
+}
+
+func (x *PrinterSpool) GetUsedG() float64 {
+	if x != nil {
+		return x.UsedG
+	}
+	return 0
+}
+
+func (x *PrinterSpool) GetFinished() bool {
+	if x != nil {
+		return x.Finished
+	}
+	return false
+}
+
 // PrinterStatsResponse holds the statistics of one printer for the caller.
 type PrinterStatsResponse struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
@@ -372,13 +612,17 @@ type PrinterStatsResponse struct {
 	// "*". Otherwise absent, which doesn't say why. Nothing else about the access code is
 	// ever here: not the encrypted one, no ID of a key (kid) and no hash.
 	CredentialsUpdatedAt *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=credentials_updated_at,json=credentialsUpdatedAt,proto3" json:"credentials_updated_at,omitempty"`
-	unknownFields        protoimpl.UnknownFields
-	sizeCache            protoimpl.SizeCache
+	// Absent: no data yet, which a client shows as not known, and never as 0 %.
+	FilamentEfficiency *FilamentEfficiency `protobuf:"bytes,16,opt,name=filament_efficiency,json=filamentEfficiency,proto3" json:"filament_efficiency,omitempty"`
+	// By unit_id, then slot_number. Empty: the printer reports nothing about spools.
+	Spools        []*PrinterSpool `protobuf:"bytes,17,rep,name=spools,proto3" json:"spools,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *PrinterStatsResponse) Reset() {
 	*x = PrinterStatsResponse{}
-	mi := &file_workfort_replicator_v1_stats_proto_msgTypes[5]
+	mi := &file_workfort_replicator_v1_stats_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -390,7 +634,7 @@ func (x *PrinterStatsResponse) String() string {
 func (*PrinterStatsResponse) ProtoMessage() {}
 
 func (x *PrinterStatsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_replicator_v1_stats_proto_msgTypes[5]
+	mi := &file_workfort_replicator_v1_stats_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -403,7 +647,7 @@ func (x *PrinterStatsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PrinterStatsResponse.ProtoReflect.Descriptor instead.
 func (*PrinterStatsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_replicator_v1_stats_proto_rawDescGZIP(), []int{5}
+	return file_workfort_replicator_v1_stats_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *PrinterStatsResponse) GetPrinterId() string {
@@ -511,6 +755,20 @@ func (x *PrinterStatsResponse) GetCredentialsUpdatedAt() *timestamppb.Timestamp 
 	return nil
 }
 
+func (x *PrinterStatsResponse) GetFilamentEfficiency() *FilamentEfficiency {
+	if x != nil {
+		return x.FilamentEfficiency
+	}
+	return nil
+}
+
+func (x *PrinterStatsResponse) GetSpools() []*PrinterSpool {
+	if x != nil {
+		return x.Spools
+	}
+	return nil
+}
+
 // MarkMaintenanceDoneRequest is the body of
 // POST /v1/printers/{printer_id}/maintenance/{task_id}/done. The path names the printer
 // and the task. Who did it and when come from the authenticated caller and Replicator's
@@ -526,7 +784,7 @@ type MarkMaintenanceDoneRequest struct {
 
 func (x *MarkMaintenanceDoneRequest) Reset() {
 	*x = MarkMaintenanceDoneRequest{}
-	mi := &file_workfort_replicator_v1_stats_proto_msgTypes[6]
+	mi := &file_workfort_replicator_v1_stats_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -538,7 +796,7 @@ func (x *MarkMaintenanceDoneRequest) String() string {
 func (*MarkMaintenanceDoneRequest) ProtoMessage() {}
 
 func (x *MarkMaintenanceDoneRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_replicator_v1_stats_proto_msgTypes[6]
+	mi := &file_workfort_replicator_v1_stats_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -551,7 +809,7 @@ func (x *MarkMaintenanceDoneRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MarkMaintenanceDoneRequest.ProtoReflect.Descriptor instead.
 func (*MarkMaintenanceDoneRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_replicator_v1_stats_proto_rawDescGZIP(), []int{6}
+	return file_workfort_replicator_v1_stats_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *MarkMaintenanceDoneRequest) GetNote() string {
@@ -571,7 +829,7 @@ type MarkMaintenanceDoneResponse struct {
 
 func (x *MarkMaintenanceDoneResponse) Reset() {
 	*x = MarkMaintenanceDoneResponse{}
-	mi := &file_workfort_replicator_v1_stats_proto_msgTypes[7]
+	mi := &file_workfort_replicator_v1_stats_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -583,7 +841,7 @@ func (x *MarkMaintenanceDoneResponse) String() string {
 func (*MarkMaintenanceDoneResponse) ProtoMessage() {}
 
 func (x *MarkMaintenanceDoneResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_replicator_v1_stats_proto_msgTypes[7]
+	mi := &file_workfort_replicator_v1_stats_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -596,7 +854,7 @@ func (x *MarkMaintenanceDoneResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MarkMaintenanceDoneResponse.ProtoReflect.Descriptor instead.
 func (*MarkMaintenanceDoneResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_replicator_v1_stats_proto_rawDescGZIP(), []int{7}
+	return file_workfort_replicator_v1_stats_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *MarkMaintenanceDoneResponse) GetItem() *MaintenanceItem {
@@ -637,7 +895,30 @@ const file_workfort_replicator_v1_stats_proto_rawDesc = "" +
 	"dueInHours\x88\x01\x01\x12<\n" +
 	"\flast_done_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"lastDoneAtB\x0f\n" +
-	"\r_due_in_hours\"\xaa\b\n" +
+	"\r_due_in_hours\"\xbf\x01\n" +
+	"\x12FilamentEfficiency\x12\x15\n" +
+	"\x06part_g\x18\x01 \x01(\x01R\x05partG\x12\x1d\n" +
+	"\n" +
+	"supports_g\x18\x02 \x01(\x01R\tsupportsG\x12\x19\n" +
+	"\bfailed_g\x18\x03 \x01(\x01R\afailedG\x12\x17\n" +
+	"\apurge_g\x18\x04 \x01(\x01R\x06purgeG\x12?\n" +
+	"\rcounted_since\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\fcountedSince\"\xc4\x02\n" +
+	"\fPrinterSpool\x12\x17\n" +
+	"\aunit_id\x18\x01 \x01(\x05R\x06unitId\x12\x1b\n" +
+	"\tunit_name\x18\x02 \x01(\tR\bunitName\x12\x1f\n" +
+	"\vslot_number\x18\x03 \x01(\x05R\n" +
+	"slotNumber\x12\x18\n" +
+	"\apresent\x18\x04 \x01(\bR\apresent\x12\x15\n" +
+	"\x06in_use\x18\x05 \x01(\bR\x05inUse\x12\x14\n" +
+	"\x05brand\x18\x06 \x01(\tR\x05brand\x12\x1a\n" +
+	"\bmaterial\x18\a \x01(\tR\bmaterial\x12\x12\n" +
+	"\x04name\x18\b \x01(\tR\x04name\x12\x14\n" +
+	"\x05color\x18\t \x01(\tR\x05color\x12\x1d\n" +
+	"\n" +
+	"capacity_g\x18\n" +
+	" \x01(\x01R\tcapacityG\x12\x15\n" +
+	"\x06used_g\x18\v \x01(\x01R\x05usedG\x12\x1a\n" +
+	"\bfinished\x18\f \x01(\bR\bfinished\"\xc5\t\n" +
 	"\x14PrinterStatsResponse\x12\x1d\n" +
 	"\n" +
 	"printer_id\x18\x01 \x01(\tR\tprinterId\x120\n" +
@@ -655,7 +936,9 @@ const file_workfort_replicator_v1_stats_proto_rawDesc = "" +
 	"\ttop_users\x18\f \x01(\v2'.workfort.replicator.v1.PrinterTopUsersR\btopUsers\x12I\n" +
 	"\vmaintenance\x18\r \x03(\v2'.workfort.replicator.v1.MaintenanceItemR\vmaintenance\x12#\n" +
 	"\rcan_configure\x18\x0e \x01(\bR\fcanConfigure\x12P\n" +
-	"\x16credentials_updated_at\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\x14credentialsUpdatedAtB\x15\n" +
+	"\x16credentials_updated_at\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\x14credentialsUpdatedAt\x12[\n" +
+	"\x13filament_efficiency\x18\x10 \x01(\v2*.workfort.replicator.v1.FilamentEfficiencyR\x12filamentEfficiency\x12<\n" +
+	"\x06spools\x18\x11 \x03(\v2$.workfort.replicator.v1.PrinterSpoolR\x06spoolsB\x15\n" +
 	"\x13_print_time_total_sB\x13\n" +
 	"\x11_print_time_30d_sB\x0f\n" +
 	"\r_prints_totalB\x12\n" +
@@ -680,35 +963,40 @@ func file_workfort_replicator_v1_stats_proto_rawDescGZIP() []byte {
 	return file_workfort_replicator_v1_stats_proto_rawDescData
 }
 
-var file_workfort_replicator_v1_stats_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
+var file_workfort_replicator_v1_stats_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
 var file_workfort_replicator_v1_stats_proto_goTypes = []any{
 	(*GetPrinterStatsRequest)(nil),      // 0: workfort.replicator.v1.GetPrinterStatsRequest
 	(*DailyPrintTime)(nil),              // 1: workfort.replicator.v1.DailyPrintTime
 	(*UserPrintUsage)(nil),              // 2: workfort.replicator.v1.UserPrintUsage
 	(*PrinterTopUsers)(nil),             // 3: workfort.replicator.v1.PrinterTopUsers
 	(*MaintenanceItem)(nil),             // 4: workfort.replicator.v1.MaintenanceItem
-	(*PrinterStatsResponse)(nil),        // 5: workfort.replicator.v1.PrinterStatsResponse
-	(*MarkMaintenanceDoneRequest)(nil),  // 6: workfort.replicator.v1.MarkMaintenanceDoneRequest
-	(*MarkMaintenanceDoneResponse)(nil), // 7: workfort.replicator.v1.MarkMaintenanceDoneResponse
-	(*timestamppb.Timestamp)(nil),       // 8: google.protobuf.Timestamp
+	(*FilamentEfficiency)(nil),          // 5: workfort.replicator.v1.FilamentEfficiency
+	(*PrinterSpool)(nil),                // 6: workfort.replicator.v1.PrinterSpool
+	(*PrinterStatsResponse)(nil),        // 7: workfort.replicator.v1.PrinterStatsResponse
+	(*MarkMaintenanceDoneRequest)(nil),  // 8: workfort.replicator.v1.MarkMaintenanceDoneRequest
+	(*MarkMaintenanceDoneResponse)(nil), // 9: workfort.replicator.v1.MarkMaintenanceDoneResponse
+	(*timestamppb.Timestamp)(nil),       // 10: google.protobuf.Timestamp
 }
 var file_workfort_replicator_v1_stats_proto_depIdxs = []int32{
 	2,  // 0: workfort.replicator.v1.PrinterTopUsers.entries:type_name -> workfort.replicator.v1.UserPrintUsage
-	8,  // 1: workfort.replicator.v1.PrinterTopUsers.counted_since:type_name -> google.protobuf.Timestamp
-	8,  // 2: workfort.replicator.v1.MaintenanceItem.last_done_at:type_name -> google.protobuf.Timestamp
-	8,  // 3: workfort.replicator.v1.PrinterStatsResponse.print_time_counted_since:type_name -> google.protobuf.Timestamp
-	8,  // 4: workfort.replicator.v1.PrinterStatsResponse.prints_counted_since:type_name -> google.protobuf.Timestamp
-	8,  // 5: workfort.replicator.v1.PrinterStatsResponse.filament_counted_since:type_name -> google.protobuf.Timestamp
-	1,  // 6: workfort.replicator.v1.PrinterStatsResponse.daily_print_time:type_name -> workfort.replicator.v1.DailyPrintTime
-	3,  // 7: workfort.replicator.v1.PrinterStatsResponse.top_users:type_name -> workfort.replicator.v1.PrinterTopUsers
-	4,  // 8: workfort.replicator.v1.PrinterStatsResponse.maintenance:type_name -> workfort.replicator.v1.MaintenanceItem
-	8,  // 9: workfort.replicator.v1.PrinterStatsResponse.credentials_updated_at:type_name -> google.protobuf.Timestamp
-	4,  // 10: workfort.replicator.v1.MarkMaintenanceDoneResponse.item:type_name -> workfort.replicator.v1.MaintenanceItem
-	11, // [11:11] is the sub-list for method output_type
-	11, // [11:11] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	10, // 1: workfort.replicator.v1.PrinterTopUsers.counted_since:type_name -> google.protobuf.Timestamp
+	10, // 2: workfort.replicator.v1.MaintenanceItem.last_done_at:type_name -> google.protobuf.Timestamp
+	10, // 3: workfort.replicator.v1.FilamentEfficiency.counted_since:type_name -> google.protobuf.Timestamp
+	10, // 4: workfort.replicator.v1.PrinterStatsResponse.print_time_counted_since:type_name -> google.protobuf.Timestamp
+	10, // 5: workfort.replicator.v1.PrinterStatsResponse.prints_counted_since:type_name -> google.protobuf.Timestamp
+	10, // 6: workfort.replicator.v1.PrinterStatsResponse.filament_counted_since:type_name -> google.protobuf.Timestamp
+	1,  // 7: workfort.replicator.v1.PrinterStatsResponse.daily_print_time:type_name -> workfort.replicator.v1.DailyPrintTime
+	3,  // 8: workfort.replicator.v1.PrinterStatsResponse.top_users:type_name -> workfort.replicator.v1.PrinterTopUsers
+	4,  // 9: workfort.replicator.v1.PrinterStatsResponse.maintenance:type_name -> workfort.replicator.v1.MaintenanceItem
+	10, // 10: workfort.replicator.v1.PrinterStatsResponse.credentials_updated_at:type_name -> google.protobuf.Timestamp
+	5,  // 11: workfort.replicator.v1.PrinterStatsResponse.filament_efficiency:type_name -> workfort.replicator.v1.FilamentEfficiency
+	6,  // 12: workfort.replicator.v1.PrinterStatsResponse.spools:type_name -> workfort.replicator.v1.PrinterSpool
+	4,  // 13: workfort.replicator.v1.MarkMaintenanceDoneResponse.item:type_name -> workfort.replicator.v1.MaintenanceItem
+	14, // [14:14] is the sub-list for method output_type
+	14, // [14:14] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_workfort_replicator_v1_stats_proto_init() }
@@ -718,15 +1006,15 @@ func file_workfort_replicator_v1_stats_proto_init() {
 	}
 	file_workfort_replicator_v1_stats_proto_msgTypes[0].OneofWrappers = []any{}
 	file_workfort_replicator_v1_stats_proto_msgTypes[4].OneofWrappers = []any{}
-	file_workfort_replicator_v1_stats_proto_msgTypes[5].OneofWrappers = []any{}
-	file_workfort_replicator_v1_stats_proto_msgTypes[6].OneofWrappers = []any{}
+	file_workfort_replicator_v1_stats_proto_msgTypes[7].OneofWrappers = []any{}
+	file_workfort_replicator_v1_stats_proto_msgTypes[8].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_replicator_v1_stats_proto_rawDesc), len(file_workfort_replicator_v1_stats_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   8,
+			NumMessages:   10,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

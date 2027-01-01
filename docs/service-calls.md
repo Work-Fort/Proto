@@ -1875,6 +1875,11 @@ The rules are in [`stats.proto`](../proto/workfort/replicator/v1/stats.proto), w
 - **Absent `top_users` isn't an empty one.** Absent: the caller may not read the queue. Empty: no
   print counts for a person yet.
 - **Absent is not zero.** A number that isn't known is absent, and a day that isn't known is left out.
+- **Every gram is in one bucket of `filament_efficiency`.** The efficiency is
+  `part_g / (part_g + supports_g + failed_g)`. `purge_g` is apart, and prints without readable layer
+  data are left out. Absent: no data yet.
+- **`spools` has the empty slots too.** What remains is `max(0, capacity_g - used_g)`, and isn't known
+  when `capacity_g` is 0. No entries: the printer reports nothing about spools.
 - **Days are those of the viewer.** `tz` is an IANA name, by default UTC.
 - **No identity of a person.** Only a display name that is safe to show: never a user ID, email
   address or token. Services never count.

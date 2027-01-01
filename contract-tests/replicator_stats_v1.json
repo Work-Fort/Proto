@@ -296,10 +296,98 @@
             "label": "Clean the bed",
             "due_in_hours": "0"
           }
+        ],
+        "filament_efficiency": {}
+      },
+      "top_users": null,
+      "binary_hex": "0a287072745f30633661346630652d366430662d346630612d396435332d326237633165386139663130100018002800300038004900000000000000005a0c0a0a323032372d30312d30316a1c0a09636c65616e5f626564120d436c65616e20746865206265642000820100"
+    },
+    {
+      "id": "filament efficiency",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "filament_efficiency": {
+          "part_g": 600,
+          "supports_g": 150,
+          "failed_g": 50,
+          "purge_g": 210.5,
+          "counted_since": "2026-12-30T00:00:00Z"
+        }
+      },
+      "top_users": null,
+      "efficiency": 0.75,
+      "binary_hex": "0a287072745f30633661346630652d366430662d346630612d396435332d32623763316538613966313082012c090000000000c08240110000000000c06240190000000000004940210000000000506a402a06088093d1d906"
+    },
+    {
+      "id": "filament efficiency, only purge so far",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "filament_efficiency": {
+          "purge_g": 12.5
+        }
+      },
+      "top_users": null,
+      "binary_hex": "0a287072745f30633661346630652d366430662d346630612d396435332d326237633165386139663130820109210000000000002940"
+    },
+    {
+      "id": "filament efficiency, only failed prints",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "filament_efficiency": {
+          "failed_g": 84
+        }
+      },
+      "top_users": null,
+      "efficiency": 0,
+      "binary_hex": "0a287072745f30633661346630652d366430662d346630612d396435332d326237633165386139663130820109190000000000005540"
+    },
+    {
+      "id": "spools of two units",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "spools": [
+          {
+            "unit_name": "Left",
+            "slot_number": 1,
+            "present": true,
+            "in_use": true,
+            "brand": "Elegoo",
+            "material": "PLA",
+            "name": "Ocean blue",
+            "color": "#1e90ff",
+            "capacity_g": 1000,
+            "used_g": 360
+          },
+          {
+            "unit_name": "Left",
+            "slot_number": 2
+          },
+          {
+            "unit_id": 1,
+            "unit_name": "Right",
+            "slot_number": 1,
+            "present": true,
+            "material": "PETG",
+            "capacity_g": 1000,
+            "used_g": 1012.5,
+            "finished": true
+          },
+          {
+            "unit_id": 1,
+            "unit_name": "Right",
+            "slot_number": 2,
+            "present": true
+          }
         ]
       },
       "top_users": null,
-      "binary_hex": "0a287072745f30633661346630652d366430662d346630612d396435332d326237633165386139663130100018002800300038004900000000000000005a0c0a0a323032372d30312d30316a1c0a09636c65616e5f626564120d436c65616e20746865206265642000"
+      "remaining_g": [
+        640,
+        null,
+        0,
+        null
+      ],
+      "binary_hex": "0a287072745f30633661346630652d366430662d346630612d396435332d3262376331653861396631308a014012044c6566741801200128013206456c65676f6f3a03504c41420a4f6365616e20626c75654a0723316539306666510000000000408f405900000000008076408a010812044c65667418028a0127080112055269676874180120013a0450455447510000000000408f40590000000000a48f4060018a010d08011205526967687418022001"
     }
   ],
   "invalid_stats": [
@@ -596,6 +684,127 @@
           }
         ]
       }
+    },
+    {
+      "id": "negative part_g",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "filament_efficiency": {
+          "part_g": -1
+        }
+      }
+    },
+    {
+      "id": "negative supports_g",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "filament_efficiency": {
+          "supports_g": -1
+        }
+      }
+    },
+    {
+      "id": "negative failed_g",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "filament_efficiency": {
+          "failed_g": -1
+        }
+      }
+    },
+    {
+      "id": "negative purge_g",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "filament_efficiency": {
+          "purge_g": -1
+        }
+      }
+    },
+    {
+      "id": "efficiency that is no number",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "filament_efficiency": {
+          "part_g": "Infinity"
+        }
+      }
+    },
+    {
+      "id": "slot 0",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "spools": [
+          {
+            "present": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "negative unit",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "spools": [
+          {
+            "unit_id": -1,
+            "slot_number": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "a slot twice",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "spools": [
+          {
+            "slot_number": 1
+          },
+          {
+            "slot_number": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "slots out of order",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "spools": [
+          {
+            "unit_id": 1,
+            "slot_number": 1
+          },
+          {
+            "slot_number": 2
+          }
+        ]
+      }
+    },
+    {
+      "id": "negative capacity",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "spools": [
+          {
+            "slot_number": 1,
+            "capacity_g": -1
+          }
+        ]
+      }
+    },
+    {
+      "id": "negative use",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "spools": [
+          {
+            "slot_number": 1,
+            "used_g": -1
+          }
+        ]
+      }
     }
   ],
   "done_requests": [
@@ -887,6 +1096,27 @@
       "due_in_hours",
       "last_done_at"
     ],
+    "FilamentEfficiency": [
+      "part_g",
+      "supports_g",
+      "failed_g",
+      "purge_g",
+      "counted_since"
+    ],
+    "PrinterSpool": [
+      "unit_id",
+      "unit_name",
+      "slot_number",
+      "present",
+      "in_use",
+      "brand",
+      "material",
+      "name",
+      "color",
+      "capacity_g",
+      "used_g",
+      "finished"
+    ],
     "PrinterStatsResponse": [
       "printer_id",
       "print_time_total_s",
@@ -902,7 +1132,9 @@
       "top_users",
       "maintenance",
       "can_configure",
-      "credentials_updated_at"
+      "credentials_updated_at",
+      "filament_efficiency",
+      "spools"
     ],
     "MarkMaintenanceDoneRequest": [
       "note"
