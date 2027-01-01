@@ -143,13 +143,17 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
 //   - 422 when the request is no session-grant check: principal is empty or the caller
 //     itself, resource is absent or not a "device", its serial (the one of the
 //     registration) is missing, capability is not "device:use", or owner_lend is true.
+//   - The capability "device:use" is required in the request. It is not a policy rule
+//     that the principal needs as well: being on the list is enough, as it is with the
+//     stored grants of a standing check. Only owner_lend checks the policy for
+//     device:use.
+//   - Allowed has the reason "session_agent" when agent_ids has the principal, or
+//     "session_team" when it is now a member of a team in team_ids.
 //   - Hive checks everything else that a standing check does. An unknown principal is
 //     denied with "unknown_principal". An agent that is not AGENT_ACCESS_STATE_ACTIVE,
-//     and a principal without device:use on its own team, are denied with
-//     "missing_capability". One that the list doesn't have is denied with
-//     "not_granted".
-//   - Allowed has the reason "session_agent" when agent_ids has the principal, or
-//     "session_team" when it is a member of a team in team_ids.
+//     and a restricted API key without device:use in its scopes, are denied with
+//     "missing_capability", also when they are on the list. A principal that the list
+//     doesn't have is denied with "not_granted".
 //   - It writes nothing, and Hive doesn't keep the list.
 //   - An older Hive ignores the field and answers from the stored grants. So the service
 //     accepts the answer only when allowed is true and reason is exactly

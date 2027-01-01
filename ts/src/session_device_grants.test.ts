@@ -13,7 +13,7 @@ interface Caller {
 const load = (path: string) => JSON.parse(readFileSync(new URL(`../../${path}`, import.meta.url), "utf8"));
 
 const vectors = load("contract-tests/hive_session_device_grants.json") as {
-  principals: { id: string; kind: string; access?: string; device_use: boolean; teams: string[] }[];
+  principals: { id: string; kind: string; access?: string; teams: string[] }[];
   grants: { owner: string; kind: string; serial: string; agent?: string; team?: string }[];
   checks: { id: string; caller: Caller | null; body: JsonValue; status: number; answer?: JsonValue }[];
   reads: { id: string; body: JsonValue; use: boolean }[];
@@ -48,7 +48,8 @@ function check(caller: Caller | null, req: proto.CheckAuthzRequest): Answer {
   const answer = (allowed: boolean, reason: string) => ({ status: 200, allowed, reason });
   const who = vectors.principals.find((p) => p.id === req.principal);
   if (!who) return answer(false, "unknown_principal");
-  if (!who.device_use || (who.kind === "agent" && who.access !== "AGENT_ACCESS_STATE_ACTIVE")) {
+  // Being listed is enough: the policy (device_use) is not checked.
+  if (who.kind === "agent" && who.access !== "AGENT_ACCESS_STATE_ACTIVE") {
     return answer(false, "missing_capability");
   }
   if (session) {
