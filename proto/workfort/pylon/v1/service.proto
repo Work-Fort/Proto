@@ -4,6 +4,7 @@ package workfort.pylon.v1;
 
 import "google/protobuf/struct.proto";
 import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/certificate_renewal_descriptor.proto";
 import "workfort/common/v1/webhook.proto";
 import "workfort/pylon/v1/ceremony_origin.proto";
 
@@ -113,6 +114,24 @@ message ServiceList {
   // when empty, when not resolved yet (for example after an offline start from
   // cache only) and when the URL has userinfo.
   string oidc_jwks_url = 5;
+  // How to renew the CA certificates of this Fort with a hardware key, for every
+  // authenticated caller. It has public data only, and clients verify it before
+  // they use it (certificate_renewal_descriptor.proto). Only an operator sets it,
+  // and Pylon reads it only from its own database, never from a service's
+  // /ui/health. The unauthenticated /api/discovery doesn't have it.
+  // Omitted when it isn't configured.
+  //
+  // Endpoints (with the caller's sign-in or mTLS identity; operators only, super
+  // admins included):
+  //
+  //   GET    /api/admin/certificate-renewal  -> CertificateRenewalDescriptor
+  //                                             (404 when it isn't configured)
+  //   PUT    /api/admin/certificate-renewal  CertificateRenewalDescriptor
+  //                                            -> CertificateRenewalDescriptor
+  //   DELETE /api/admin/certificate-renewal  no body (204)
+  //
+  // PUT creates or replaces the whole descriptor. Errors are AdminError.
+  workfort.common.v1.CertificateRenewalDescriptor certificate_renewal = 6;
 }
 
 // OidcDiscovery is the `oidc` object of `GET /api/discovery`.

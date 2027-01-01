@@ -483,6 +483,7 @@ exists here and at least one side still uses a hand-written struct.
 | Adjutant → Hive | catalog accounts, sign-ins | `account_api.proto` | Defined |
 | Scope → Pylon | services, discovery, health | `ServiceList`, `DiscoveryResponse` | Typed |
 | Scope → Pylon | the Fort's OIDC audience and key set URL, from `GET /api/services` only, never from `GET /api/discovery` | `ServiceList.oidc_audience`, `ServiceList.oidc_jwks_url` (`pylon/v1/service.proto`) | Defined; new here |
+| Scope → Pylon | how to renew the Fort's CA certificates, from `GET /api/services` only, never from `GET /api/discovery`; operators set it (`/api/admin/certificate-renewal`) | `ServiceList.certificate_renewal` (`common/v1/certificate_renewal_descriptor.proto`) | Defined; new here |
 | Scope, Starport → Pylon | app catalogs that the Fort approves (`GET /api/catalog-sources`); Scope also changes them, for operators (`/api/admin/catalog-sources`) | `pylon/v1/catalog_source.proto` | Defined; new here |
 | Scope → Pylon | usage telemetry and update notice settings (`/api/admin/telemetry`, `/api/admin/update-notices`) | `pylon/v1/telemetry.proto`, `pylon/v1/update_notices.proto` | Defined; new here |
 | Scope → Pylon | shared WorkFort UI: `GET /api/shared-ui/manifest`, then the files under `/api/shared-ui/builds/{build_id}/` | `SharedUIManifest` (`pylon/v1/shared_ui.proto`); the files are not JSON | Defined; new here |
@@ -1147,6 +1148,30 @@ rules are in [`preview.proto`](../proto/workfort/pylon/v1/preview.proto):
   them in Sharkfin's history. The answers that carry or redeem them are `private, no-store`.
 - **Frames.** `ServiceList.preview_origin_pattern` is what Scope puts in `frame-src`. It comes
   from Pylon's own configuration, and is absent when previews are unavailable.
+
+### Certificate renewal without a pin file
+
+`ServiceList.certificate_renewal` tells a client how to renew the Fort's CA certificates with a
+hardware key, so nobody has to download or import a file.
+[`certificate_renewal_descriptor.proto`](../proto/workfort/common/v1/certificate_renewal_descriptor.proto)
+has the full rules; the renewal itself is
+[`certificate_renewal.proto`](../proto/workfort/issuer/v1/certificate_renewal.proto).
+
+- **Source.** An operator sets the descriptor with `PUT /api/admin/certificate-renewal`, and Pylon
+  keeps it in its database. It never comes from a service's `/ui/health`.
+- **Who sees it.** Every signed-in caller, in `GET /api/services`. `GET /api/discovery` doesn't
+  have it. The field is absent when nothing is configured.
+- **No trust anchor.** Every certificate in it must verify up to the root CA that the client
+  already trusts for the selected Fort. A root that only the descriptor supplies is refused.
+- **Check first.** `fort` and `identity_issuer` must match the selected Fort, `redirect_uri` is
+  loopback only, `audience` isn't empty or the `client_id`, and `scopes` has no `openid` or
+  `offline_access`. The plugged-in key must match a signing key by serial number and by the
+  public point of its slot. All of this comes before the client asks for a renewal token, calls
+  Prepare or asks for a PIN or touch.
+- **Pins come from `current_cert_der`,** never from Prepare: the same subject, public key and
+  name constraints, and no larger path length or longer validity. `max_validity_secs` can only
+  shorten the validity; without it the current certificate's validity is the limit.
+- **Other changes,** such as a new key, still need imported pins.
 
 ### Microfrontend verification
 
@@ -3019,6 +3044,9 @@ answers of the route, network policy, endpoint and certificate settings APIs und
 | GET | `/api/admin/ceremony-origins/{id}` | `GetCeremonyOriginResponse` |
 | PUT | `/api/admin/ceremony-origins/{id}` | `UpdateCeremonyOriginRequest` → `UpdateCeremonyOriginResponse` |
 | DELETE | `/api/admin/ceremony-origins/{id}` | `DeleteCeremonyOriginRequest` → `DeleteCeremonyOriginResponse` |
+| GET | `/api/admin/certificate-renewal` | `CertificateRenewalDescriptor` (`404` with `AdminError` when it isn't configured) |
+| PUT | `/api/admin/certificate-renewal` | `CertificateRenewalDescriptor` → `CertificateRenewalDescriptor` |
+| DELETE | `/api/admin/certificate-renewal` | None: no JSON body |
 | GET | `/api/admin/endpoints` | `ListAdminEndpointsResponse` |
 | POST | `/api/admin/endpoints` | `AdminEndpoint` → `AdminEndpoint` |
 | DELETE | `/api/admin/endpoints/{id}` | None: no JSON body |
