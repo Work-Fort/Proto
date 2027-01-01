@@ -89,7 +89,7 @@ function problem(s: proto.PrinterStatsResponse): string | undefined {
 
 /** Share of the filament that became parts, if it is known. */
 function efficiency(e: proto.FilamentEfficiency | undefined): number | undefined {
-  const sum = e ? e.partG + e.supportsG + e.failedG : 0;
+  const sum = e ? e.partG + e.supportsG + e.failedG + e.purgeG : 0;
   return e && sum > 0 ? e.partG / sum : undefined;
 }
 

@@ -139,7 +139,7 @@ func printerStatsProblem(s *replicatorv1.PrinterStatsResponse) string {
 // filamentEfficiency is the share of the filament that became parts, or nil when it is not
 // known.
 func filamentEfficiency(e *replicatorv1.FilamentEfficiency) *float64 {
-	sum := e.GetPartG() + e.GetSupportsG() + e.GetFailedG()
+	sum := e.GetPartG() + e.GetSupportsG() + e.GetFailedG() + e.GetPurgeG()
 	if sum == 0 {
 		return nil
 	}

@@ -1876,8 +1876,8 @@ The rules are in [`stats.proto`](../proto/workfort/replicator/v1/stats.proto), w
   print counts for a person yet.
 - **Absent is not zero.** A number that isn't known is absent, and a day that isn't known is left out.
 - **Every gram is in one bucket of `filament_efficiency`.** The efficiency is
-  `part_g / (part_g + supports_g + failed_g)`. `purge_g` is apart, and prints without readable layer
-  data are left out. Absent: no data yet.
+  `part_g / (part_g + supports_g + failed_g + purge_g)`, and isn't known when all four are 0. Prints
+  without readable layer data are left out. Absent: no data yet.
 - **`spools` has the empty slots too.** What remains is `max(0, capacity_g - used_g)`, and isn't known
   when `capacity_g` is 0. No entries: the printer reports nothing about spools.
 - **Days are those of the viewer.** `tz` is an IANA name, by default UTC.

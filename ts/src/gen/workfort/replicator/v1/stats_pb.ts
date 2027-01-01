@@ -187,9 +187,9 @@ export const MaintenanceItemSchema: GenMessage<MaintenanceItem> = /*@__PURE__*/
  * FilamentEfficiency is where the filament of the printer went, in grams. Every gram is in
  * one bucket only. Each is finite, and 0 or more.
  *
- *   efficiency = part_g / (part_g + supports_g + failed_g)
+ *   efficiency = part_g / (part_g + supports_g + failed_g + purge_g)
  *
- * purge_g is not in it. When the three are 0 together, the efficiency is not known.
+ * Only part_g is not lost. When all four are 0, the efficiency is not known.
  *
  * A print without G-code or layer data that Replicator could read is left out of all
  * buckets, and never guessed.
@@ -221,7 +221,8 @@ export type FilamentEfficiency = Message<"workfort.replicator.v1.FilamentEfficie
 
   /**
    * Flushed at a change of color, and the prime tower. Also that of prints that failed or
-   * were stopped. Apart, so that it never lowers the efficiency unnoticed.
+   * were stopped. Lost too, but in its own bucket, so that a client can show how much of
+   * the loss it is.
    *
    * @generated from field: double purge_g = 4;
    */

@@ -340,9 +340,9 @@ func (x *MaintenanceItem) GetLastDoneAt() *timestamppb.Timestamp {
 // FilamentEfficiency is where the filament of the printer went, in grams. Every gram is in
 // one bucket only. Each is finite, and 0 or more.
 //
-//	efficiency = part_g / (part_g + supports_g + failed_g)
+//	efficiency = part_g / (part_g + supports_g + failed_g + purge_g)
 //
-// purge_g is not in it. When the three are 0 together, the efficiency is not known.
+// Only part_g is not lost. When all four are 0, the efficiency is not known.
 //
 // A print without G-code or layer data that Replicator could read is left out of all
 // buckets, and never guessed.
@@ -356,7 +356,8 @@ type FilamentEfficiency struct {
 	// supports, without purge.
 	FailedG float64 `protobuf:"fixed64,3,opt,name=failed_g,json=failedG,proto3" json:"failed_g,omitempty"`
 	// Flushed at a change of color, and the prime tower. Also that of prints that failed or
-	// were stopped. Apart, so that it never lowers the efficiency unnoticed.
+	// were stopped. Lost too, but in its own bucket, so that a client can show how much of
+	// the loss it is.
 	PurgeG float64 `protobuf:"fixed64,4,opt,name=purge_g,json=purgeG,proto3" json:"purge_g,omitempty"`
 	// See "Absent is not zero".
 	CountedSince  *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=counted_since,json=countedSince,proto3" json:"counted_since,omitempty"`
