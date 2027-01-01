@@ -440,7 +440,8 @@ type BridgeHello struct {
 	Driver      PrinterDriver `protobuf:"varint,3,opt,name=driver,proto3,enum=workfort.replicator.v1.PrinterDriver" json:"driver,omitempty"`
 	// The user allows control through this bridge. Default false: read-only.
 	AllowControl bool `protobuf:"varint,4,opt,name=allow_control,json=allowControl,proto3" json:"allow_control,omitempty"`
-	// See "Generations". The link counts as not up until a BridgeLinkUpdate says so.
+	// See "Generations". The link counts as not up until a BridgeLinkUpdate says so, and
+	// PrinterControlAvailability as UNSPECIFIED.
 	LocalLinkGen  uint64 `protobuf:"varint,5,opt,name=local_link_gen,json=localLinkGen,proto3" json:"local_link_gen,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -522,9 +523,15 @@ type BridgeLinkUpdate struct {
 	// machine.
 	Link *LinkState `protobuf:"bytes,2,opt,name=link,proto3" json:"link,omitempty"`
 	// Replaces the value of the hello or of the update before.
-	AllowControl  bool `protobuf:"varint,3,opt,name=allow_control,json=allowControl,proto3" json:"allow_control,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	AllowControl bool `protobuf:"varint,3,opt,name=allow_control,json=allowControl,proto3" json:"allow_control,omitempty"`
+	// Whether the printer can be controlled, as Scope knows it on this connection to the
+	// printer. Replaces the value of the update before, also with UNSPECIFIED. AVAILABLE
+	// only together with allow_control: without that, Replicator never takes the printer
+	// as controllable, whatever is here. Permits nothing by itself: Scope still checks
+	// every command, see "Control".
+	ControlAvailability PrinterControlAvailability `protobuf:"varint,4,opt,name=control_availability,json=controlAvailability,proto3,enum=workfort.replicator.v1.PrinterControlAvailability" json:"control_availability,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *BridgeLinkUpdate) Reset() {
@@ -576,6 +583,13 @@ func (x *BridgeLinkUpdate) GetAllowControl() bool {
 		return x.AllowControl
 	}
 	return false
+}
+
+func (x *BridgeLinkUpdate) GetControlAvailability() PrinterControlAvailability {
+	if x != nil {
+		return x.ControlAvailability
+	}
+	return PrinterControlAvailability_PRINTER_CONTROL_AVAILABILITY_UNSPECIFIED
 }
 
 // BridgeTelemetry is one observation of the printer. Scope sends one when something
@@ -1764,11 +1778,12 @@ const file_workfort_replicator_v1_bridge_proto_rawDesc = "" +
 	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12=\n" +
 	"\x06driver\x18\x03 \x01(\x0e2%.workfort.replicator.v1.PrinterDriverR\x06driver\x12#\n" +
 	"\rallow_control\x18\x04 \x01(\bR\fallowControl\x12$\n" +
-	"\x0elocal_link_gen\x18\x05 \x01(\x04R\flocalLinkGen\"\x94\x01\n" +
+	"\x0elocal_link_gen\x18\x05 \x01(\x04R\flocalLinkGen\"\xfb\x01\n" +
 	"\x10BridgeLinkUpdate\x12$\n" +
 	"\x0elocal_link_gen\x18\x01 \x01(\x04R\flocalLinkGen\x125\n" +
 	"\x04link\x18\x02 \x01(\v2!.workfort.replicator.v1.LinkStateR\x04link\x12#\n" +
-	"\rallow_control\x18\x03 \x01(\bR\fallowControl\"\x88\x02\n" +
+	"\rallow_control\x18\x03 \x01(\bR\fallowControl\x12e\n" +
+	"\x14control_availability\x18\x04 \x01(\x0e22.workfort.replicator.v1.PrinterControlAvailabilityR\x13controlAvailability\"\x88\x02\n" +
 	"\x0fBridgeTelemetry\x12$\n" +
 	"\x0elocal_link_gen\x18\x01 \x01(\x04R\flocalLinkGen\x12;\n" +
 	"\vobserved_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
@@ -1927,11 +1942,12 @@ var file_workfort_replicator_v1_bridge_proto_goTypes = []any{
 	(*BridgeHeartbeatAck)(nil),         // 22: workfort.replicator.v1.BridgeHeartbeatAck
 	(PrinterDriver)(0),                 // 23: workfort.replicator.v1.PrinterDriver
 	(*LinkState)(nil),                  // 24: workfort.replicator.v1.LinkState
-	(*timestamppb.Timestamp)(nil),      // 25: google.protobuf.Timestamp
-	(PrinterState)(0),                  // 26: workfort.replicator.v1.PrinterState
-	(*TemperatureReading)(nil),         // 27: workfort.replicator.v1.TemperatureReading
-	(*PrintProgress)(nil),              // 28: workfort.replicator.v1.PrintProgress
-	(*PrintOptions)(nil),               // 29: workfort.replicator.v1.PrintOptions
+	(PrinterControlAvailability)(0),    // 25: workfort.replicator.v1.PrinterControlAvailability
+	(*timestamppb.Timestamp)(nil),      // 26: google.protobuf.Timestamp
+	(PrinterState)(0),                  // 27: workfort.replicator.v1.PrinterState
+	(*TemperatureReading)(nil),         // 28: workfort.replicator.v1.TemperatureReading
+	(*PrintProgress)(nil),              // 29: workfort.replicator.v1.PrintProgress
+	(*PrintOptions)(nil),               // 30: workfort.replicator.v1.PrintOptions
 }
 var file_workfort_replicator_v1_bridge_proto_depIdxs = []int32{
 	5,  // 0: workfort.replicator.v1.BridgeClientFrame.hello:type_name -> workfort.replicator.v1.BridgeHello
@@ -1941,34 +1957,35 @@ var file_workfort_replicator_v1_bridge_proto_depIdxs = []int32{
 	11, // 4: workfort.replicator.v1.BridgeClientFrame.heartbeat:type_name -> workfort.replicator.v1.BridgeHeartbeat
 	23, // 5: workfort.replicator.v1.BridgeHello.driver:type_name -> workfort.replicator.v1.PrinterDriver
 	24, // 6: workfort.replicator.v1.BridgeLinkUpdate.link:type_name -> workfort.replicator.v1.LinkState
-	25, // 7: workfort.replicator.v1.BridgeTelemetry.observed_at:type_name -> google.protobuf.Timestamp
-	8,  // 8: workfort.replicator.v1.BridgeTelemetry.telemetry:type_name -> workfort.replicator.v1.Telemetry
-	9,  // 9: workfort.replicator.v1.BridgeTelemetry.observation:type_name -> workfort.replicator.v1.BridgeDriverObservation
-	26, // 10: workfort.replicator.v1.Telemetry.state:type_name -> workfort.replicator.v1.PrinterState
-	27, // 11: workfort.replicator.v1.Telemetry.bed_temp:type_name -> workfort.replicator.v1.TemperatureReading
-	27, // 12: workfort.replicator.v1.Telemetry.nozzle_temp:type_name -> workfort.replicator.v1.TemperatureReading
-	27, // 13: workfort.replicator.v1.Telemetry.chamber_temp:type_name -> workfort.replicator.v1.TemperatureReading
-	28, // 14: workfort.replicator.v1.Telemetry.progress:type_name -> workfort.replicator.v1.PrintProgress
-	0,  // 15: workfort.replicator.v1.BridgeDriverObservation.condition:type_name -> workfort.replicator.v1.BridgeDriverCondition
-	1,  // 16: workfort.replicator.v1.BridgeDriverObservation.pause_cause:type_name -> workfort.replicator.v1.BridgePauseCause
-	2,  // 17: workfort.replicator.v1.BridgeCommandReply.outcome:type_name -> workfort.replicator.v1.BridgeCommandOutcome
-	3,  // 18: workfort.replicator.v1.BridgeCommandReply.not_sent_reason:type_name -> workfort.replicator.v1.BridgeNotSentReason
-	13, // 19: workfort.replicator.v1.BridgeServerFrame.welcome:type_name -> workfort.replicator.v1.BridgeWelcome
-	14, // 20: workfort.replicator.v1.BridgeServerFrame.command:type_name -> workfort.replicator.v1.BridgeCommand
-	22, // 21: workfort.replicator.v1.BridgeServerFrame.heartbeat_ack:type_name -> workfort.replicator.v1.BridgeHeartbeatAck
-	15, // 22: workfort.replicator.v1.BridgeCommand.upload:type_name -> workfort.replicator.v1.BridgeUploadCommand
-	16, // 23: workfort.replicator.v1.BridgeCommand.set_auto_refill:type_name -> workfort.replicator.v1.BridgeSetAutoRefillCommand
-	17, // 24: workfort.replicator.v1.BridgeCommand.start:type_name -> workfort.replicator.v1.BridgeStartCommand
-	18, // 25: workfort.replicator.v1.BridgeCommand.pause:type_name -> workfort.replicator.v1.BridgePauseCommand
-	19, // 26: workfort.replicator.v1.BridgeCommand.resume:type_name -> workfort.replicator.v1.BridgeResumeCommand
-	20, // 27: workfort.replicator.v1.BridgeCommand.cancel:type_name -> workfort.replicator.v1.BridgeCancelCommand
-	21, // 28: workfort.replicator.v1.BridgeCommand.emergency_stop:type_name -> workfort.replicator.v1.BridgeEmergencyStopCommand
-	29, // 29: workfort.replicator.v1.BridgeStartCommand.options:type_name -> workfort.replicator.v1.PrintOptions
-	30, // [30:30] is the sub-list for method output_type
-	30, // [30:30] is the sub-list for method input_type
-	30, // [30:30] is the sub-list for extension type_name
-	30, // [30:30] is the sub-list for extension extendee
-	0,  // [0:30] is the sub-list for field type_name
+	25, // 7: workfort.replicator.v1.BridgeLinkUpdate.control_availability:type_name -> workfort.replicator.v1.PrinterControlAvailability
+	26, // 8: workfort.replicator.v1.BridgeTelemetry.observed_at:type_name -> google.protobuf.Timestamp
+	8,  // 9: workfort.replicator.v1.BridgeTelemetry.telemetry:type_name -> workfort.replicator.v1.Telemetry
+	9,  // 10: workfort.replicator.v1.BridgeTelemetry.observation:type_name -> workfort.replicator.v1.BridgeDriverObservation
+	27, // 11: workfort.replicator.v1.Telemetry.state:type_name -> workfort.replicator.v1.PrinterState
+	28, // 12: workfort.replicator.v1.Telemetry.bed_temp:type_name -> workfort.replicator.v1.TemperatureReading
+	28, // 13: workfort.replicator.v1.Telemetry.nozzle_temp:type_name -> workfort.replicator.v1.TemperatureReading
+	28, // 14: workfort.replicator.v1.Telemetry.chamber_temp:type_name -> workfort.replicator.v1.TemperatureReading
+	29, // 15: workfort.replicator.v1.Telemetry.progress:type_name -> workfort.replicator.v1.PrintProgress
+	0,  // 16: workfort.replicator.v1.BridgeDriverObservation.condition:type_name -> workfort.replicator.v1.BridgeDriverCondition
+	1,  // 17: workfort.replicator.v1.BridgeDriverObservation.pause_cause:type_name -> workfort.replicator.v1.BridgePauseCause
+	2,  // 18: workfort.replicator.v1.BridgeCommandReply.outcome:type_name -> workfort.replicator.v1.BridgeCommandOutcome
+	3,  // 19: workfort.replicator.v1.BridgeCommandReply.not_sent_reason:type_name -> workfort.replicator.v1.BridgeNotSentReason
+	13, // 20: workfort.replicator.v1.BridgeServerFrame.welcome:type_name -> workfort.replicator.v1.BridgeWelcome
+	14, // 21: workfort.replicator.v1.BridgeServerFrame.command:type_name -> workfort.replicator.v1.BridgeCommand
+	22, // 22: workfort.replicator.v1.BridgeServerFrame.heartbeat_ack:type_name -> workfort.replicator.v1.BridgeHeartbeatAck
+	15, // 23: workfort.replicator.v1.BridgeCommand.upload:type_name -> workfort.replicator.v1.BridgeUploadCommand
+	16, // 24: workfort.replicator.v1.BridgeCommand.set_auto_refill:type_name -> workfort.replicator.v1.BridgeSetAutoRefillCommand
+	17, // 25: workfort.replicator.v1.BridgeCommand.start:type_name -> workfort.replicator.v1.BridgeStartCommand
+	18, // 26: workfort.replicator.v1.BridgeCommand.pause:type_name -> workfort.replicator.v1.BridgePauseCommand
+	19, // 27: workfort.replicator.v1.BridgeCommand.resume:type_name -> workfort.replicator.v1.BridgeResumeCommand
+	20, // 28: workfort.replicator.v1.BridgeCommand.cancel:type_name -> workfort.replicator.v1.BridgeCancelCommand
+	21, // 29: workfort.replicator.v1.BridgeCommand.emergency_stop:type_name -> workfort.replicator.v1.BridgeEmergencyStopCommand
+	30, // 30: workfort.replicator.v1.BridgeStartCommand.options:type_name -> workfort.replicator.v1.PrintOptions
+	31, // [31:31] is the sub-list for method output_type
+	31, // [31:31] is the sub-list for method input_type
+	31, // [31:31] is the sub-list for extension type_name
+	31, // [31:31] is the sub-list for extension extendee
+	0,  // [0:31] is the sub-list for field type_name
 }
 
 func init() { file_workfort_replicator_v1_bridge_proto_init() }

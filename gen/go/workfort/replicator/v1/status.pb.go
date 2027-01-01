@@ -31,6 +31,9 @@ const (
 	PrinterDriver_PRINTER_DRIVER_ELEGOO_CC2 PrinterDriver = 1
 	// Simulated, for tests. There is no physical printer behind it.
 	PrinterDriver_PRINTER_DRIVER_FAKE PrinterDriver = 2
+	// Bambu Lab printer in LAN-Only Mode, over the local network and without the
+	// vendor's cloud.
+	PrinterDriver_PRINTER_DRIVER_BAMBU_LAN PrinterDriver = 3
 )
 
 // Enum value maps for PrinterDriver.
@@ -39,11 +42,13 @@ var (
 		0: "PRINTER_DRIVER_UNSPECIFIED",
 		1: "PRINTER_DRIVER_ELEGOO_CC2",
 		2: "PRINTER_DRIVER_FAKE",
+		3: "PRINTER_DRIVER_BAMBU_LAN",
 	}
 	PrinterDriver_value = map[string]int32{
 		"PRINTER_DRIVER_UNSPECIFIED": 0,
 		"PRINTER_DRIVER_ELEGOO_CC2":  1,
 		"PRINTER_DRIVER_FAKE":        2,
+		"PRINTER_DRIVER_BAMBU_LAN":   3,
 	}
 )
 
@@ -133,6 +138,73 @@ func (PrinterManagementMode) EnumDescriptor() ([]byte, []int) {
 	return file_workfort_replicator_v1_status_proto_rawDescGZIP(), []int{1}
 }
 
+// PrinterControlAvailability says whether the printer can be controlled, or only
+// watched. It is about the printer and its configuration, never about the caller: it
+// gives no permission, and never says that the bed is clear or that a print may start.
+//
+// Clients offer control ONLY for AVAILABLE. Every other value, also one that they don't
+// know, means that the printer can only be watched.
+type PrinterControlAvailability int32
+
+const (
+	// Not known, for example not confirmed yet, or from a sender that doesn't send it.
+	// Clients MUST fail closed: watch only.
+	PrinterControlAvailability_PRINTER_CONTROL_AVAILABILITY_UNSPECIFIED PrinterControlAvailability = 0
+	// Control is allowed in the configuration, and the printer was confirmed to accept it.
+	PrinterControlAvailability_PRINTER_CONTROL_AVAILABILITY_AVAILABLE PrinterControlAvailability = 1
+	// Somebody set the printer up to be watched only. Not a fault.
+	PrinterControlAvailability_PRINTER_CONTROL_AVAILABILITY_WATCH_ONLY PrinterControlAvailability = 2
+	// Control is wanted, but Developer Mode is off in the firmware of the printer.
+	PrinterControlAvailability_PRINTER_CONTROL_AVAILABILITY_DEVELOPER_MODE_OFF PrinterControlAvailability = 3
+	// Control isn't available for another reason.
+	PrinterControlAvailability_PRINTER_CONTROL_AVAILABILITY_UNAVAILABLE PrinterControlAvailability = 4
+)
+
+// Enum value maps for PrinterControlAvailability.
+var (
+	PrinterControlAvailability_name = map[int32]string{
+		0: "PRINTER_CONTROL_AVAILABILITY_UNSPECIFIED",
+		1: "PRINTER_CONTROL_AVAILABILITY_AVAILABLE",
+		2: "PRINTER_CONTROL_AVAILABILITY_WATCH_ONLY",
+		3: "PRINTER_CONTROL_AVAILABILITY_DEVELOPER_MODE_OFF",
+		4: "PRINTER_CONTROL_AVAILABILITY_UNAVAILABLE",
+	}
+	PrinterControlAvailability_value = map[string]int32{
+		"PRINTER_CONTROL_AVAILABILITY_UNSPECIFIED":        0,
+		"PRINTER_CONTROL_AVAILABILITY_AVAILABLE":          1,
+		"PRINTER_CONTROL_AVAILABILITY_WATCH_ONLY":         2,
+		"PRINTER_CONTROL_AVAILABILITY_DEVELOPER_MODE_OFF": 3,
+		"PRINTER_CONTROL_AVAILABILITY_UNAVAILABLE":        4,
+	}
+)
+
+func (x PrinterControlAvailability) Enum() *PrinterControlAvailability {
+	p := new(PrinterControlAvailability)
+	*p = x
+	return p
+}
+
+func (x PrinterControlAvailability) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (PrinterControlAvailability) Descriptor() protoreflect.EnumDescriptor {
+	return file_workfort_replicator_v1_status_proto_enumTypes[2].Descriptor()
+}
+
+func (PrinterControlAvailability) Type() protoreflect.EnumType {
+	return &file_workfort_replicator_v1_status_proto_enumTypes[2]
+}
+
+func (x PrinterControlAvailability) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use PrinterControlAvailability.Descriptor instead.
+func (PrinterControlAvailability) EnumDescriptor() ([]byte, []int) {
+	return file_workfort_replicator_v1_status_proto_rawDescGZIP(), []int{2}
+}
+
 // LinkPhase is the phase of Replicator's connection to a printer.
 type LinkPhase int32
 
@@ -172,11 +244,11 @@ func (x LinkPhase) String() string {
 }
 
 func (LinkPhase) Descriptor() protoreflect.EnumDescriptor {
-	return file_workfort_replicator_v1_status_proto_enumTypes[2].Descriptor()
+	return file_workfort_replicator_v1_status_proto_enumTypes[3].Descriptor()
 }
 
 func (LinkPhase) Type() protoreflect.EnumType {
-	return &file_workfort_replicator_v1_status_proto_enumTypes[2]
+	return &file_workfort_replicator_v1_status_proto_enumTypes[3]
 }
 
 func (x LinkPhase) Number() protoreflect.EnumNumber {
@@ -185,7 +257,7 @@ func (x LinkPhase) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use LinkPhase.Descriptor instead.
 func (LinkPhase) EnumDescriptor() ([]byte, []int) {
-	return file_workfort_replicator_v1_status_proto_rawDescGZIP(), []int{2}
+	return file_workfort_replicator_v1_status_proto_rawDescGZIP(), []int{3}
 }
 
 // ObservationFreshness says whether an observation can be taken as current.
@@ -229,11 +301,11 @@ func (x ObservationFreshness) String() string {
 }
 
 func (ObservationFreshness) Descriptor() protoreflect.EnumDescriptor {
-	return file_workfort_replicator_v1_status_proto_enumTypes[3].Descriptor()
+	return file_workfort_replicator_v1_status_proto_enumTypes[4].Descriptor()
 }
 
 func (ObservationFreshness) Type() protoreflect.EnumType {
-	return &file_workfort_replicator_v1_status_proto_enumTypes[3]
+	return &file_workfort_replicator_v1_status_proto_enumTypes[4]
 }
 
 func (x ObservationFreshness) Number() protoreflect.EnumNumber {
@@ -242,7 +314,7 @@ func (x ObservationFreshness) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use ObservationFreshness.Descriptor instead.
 func (ObservationFreshness) EnumDescriptor() ([]byte, []int) {
-	return file_workfort_replicator_v1_status_proto_rawDescGZIP(), []int{3}
+	return file_workfort_replicator_v1_status_proto_rawDescGZIP(), []int{4}
 }
 
 // PrinterState is what a printer does, in terms that all drivers share.
@@ -305,11 +377,11 @@ func (x PrinterState) String() string {
 }
 
 func (PrinterState) Descriptor() protoreflect.EnumDescriptor {
-	return file_workfort_replicator_v1_status_proto_enumTypes[4].Descriptor()
+	return file_workfort_replicator_v1_status_proto_enumTypes[5].Descriptor()
 }
 
 func (PrinterState) Type() protoreflect.EnumType {
-	return &file_workfort_replicator_v1_status_proto_enumTypes[4]
+	return &file_workfort_replicator_v1_status_proto_enumTypes[5]
 }
 
 func (x PrinterState) Number() protoreflect.EnumNumber {
@@ -318,7 +390,7 @@ func (x PrinterState) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use PrinterState.Descriptor instead.
 func (PrinterState) EnumDescriptor() ([]byte, []int) {
-	return file_workfort_replicator_v1_status_proto_rawDescGZIP(), []int{4}
+	return file_workfort_replicator_v1_status_proto_rawDescGZIP(), []int{5}
 }
 
 // LinkState is Replicator's connection to a printer.
@@ -331,7 +403,8 @@ type LinkState struct {
 	// printer. It then doesn't connect, and never falls back to another access code.
 	// Never the text of an error, a host name, an address or a serial number. A reader
 	// accepts a code that it doesn't know. Empty when the link is up or the reason is
-	// not known.
+	// not known. Why a printer with a link that is up can't be controlled is never here,
+	// but in PrinterStatus.control_availability.
 	Reason string `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
 	// When the link entered this phase, by Replicator's clock. Always sent.
 	Since         *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=since,proto3" json:"since,omitempty"`
@@ -546,8 +619,12 @@ type PrinterSummary struct {
 	Link        *LinkState    `protobuf:"bytes,4,opt,name=link,proto3" json:"link,omitempty"`
 	// Read this before asking for an access code. UNSPECIFIED is never DIRECT.
 	ManagementMode PrinterManagementMode `protobuf:"varint,5,opt,name=management_mode,json=managementMode,proto3,enum=workfort.replicator.v1.PrinterManagementMode" json:"management_mode,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Time that the printer has printed in total, in seconds. Absent when not known, and
+	// never 0 for that. As PrinterStatsResponse.print_time_total_s (stats.proto). A JSON
+	// string in ProtoJSON.
+	PrintTimeTotalS *int64 `protobuf:"varint,6,opt,name=print_time_total_s,json=printTimeTotalS,proto3,oneof" json:"print_time_total_s,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *PrinterSummary) Reset() {
@@ -615,6 +692,13 @@ func (x *PrinterSummary) GetManagementMode() PrinterManagementMode {
 	return PrinterManagementMode_PRINTER_MANAGEMENT_MODE_UNSPECIFIED
 }
 
+func (x *PrinterSummary) GetPrintTimeTotalS() int64 {
+	if x != nil && x.PrintTimeTotalS != nil {
+		return *x.PrintTimeTotalS
+	}
+	return 0
+}
+
 // PrinterStatus is a printer with its last observation. The table at the top of
 // the file says which combinations of link, freshness and state exist.
 type PrinterStatus struct {
@@ -646,8 +730,11 @@ type PrinterStatus struct {
 	ExceptionCodes []int32 `protobuf:"varint,13,rep,packed,name=exception_codes,json=exceptionCodes,proto3" json:"exception_codes,omitempty"`
 	// As PrinterSummary.management_mode. Not part of the observation.
 	ManagementMode PrinterManagementMode `protobuf:"varint,14,opt,name=management_mode,json=managementMode,proto3,enum=workfort.replicator.v1.PrinterManagementMode" json:"management_mode,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Whether the printer can be controlled or only watched. Not part of the observation.
+	// UNSPECIFIED is never AVAILABLE.
+	ControlAvailability PrinterControlAvailability `protobuf:"varint,15,opt,name=control_availability,json=controlAvailability,proto3,enum=workfort.replicator.v1.PrinterControlAvailability" json:"control_availability,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *PrinterStatus) Reset() {
@@ -776,6 +863,13 @@ func (x *PrinterStatus) GetManagementMode() PrinterManagementMode {
 		return x.ManagementMode
 	}
 	return PrinterManagementMode_PRINTER_MANAGEMENT_MODE_UNSPECIFIED
+}
+
+func (x *PrinterStatus) GetControlAvailability() PrinterControlAvailability {
+	if x != nil {
+		return x.ControlAvailability
+	}
+	return PrinterControlAvailability_PRINTER_CONTROL_AVAILABILITY_UNSPECIFIED
 }
 
 // ListPrintersRequest holds the query parameters of GET /v1/printers, named as
@@ -1010,14 +1104,16 @@ const file_workfort_replicator_v1_status_proto_rawDesc = "" +
 	"\x0e_current_layerB\x0f\n" +
 	"\r_total_layersB\x12\n" +
 	"\x10_elapsed_secondsB\x14\n" +
-	"\x12_remaining_seconds\"\xa0\x02\n" +
+	"\x12_remaining_seconds\"\xe9\x02\n" +
 	"\x0ePrinterSummary\x12\x1d\n" +
 	"\n" +
 	"printer_id\x18\x01 \x01(\tR\tprinterId\x12!\n" +
 	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12=\n" +
 	"\x06driver\x18\x03 \x01(\x0e2%.workfort.replicator.v1.PrinterDriverR\x06driver\x125\n" +
 	"\x04link\x18\x04 \x01(\v2!.workfort.replicator.v1.LinkStateR\x04link\x12V\n" +
-	"\x0fmanagement_mode\x18\x05 \x01(\x0e2-.workfort.replicator.v1.PrinterManagementModeR\x0emanagementMode\"\xe6\x06\n" +
+	"\x0fmanagement_mode\x18\x05 \x01(\x0e2-.workfort.replicator.v1.PrinterManagementModeR\x0emanagementMode\x120\n" +
+	"\x12print_time_total_s\x18\x06 \x01(\x03H\x00R\x0fprintTimeTotalS\x88\x01\x01B\x15\n" +
+	"\x13_print_time_total_s\"\xcd\a\n" +
 	"\rPrinterStatus\x12\x1d\n" +
 	"\n" +
 	"printer_id\x18\x01 \x01(\tR\tprinterId\x12!\n" +
@@ -1037,7 +1133,8 @@ const file_workfort_replicator_v1_status_proto_rawDesc = "" +
 	"\fchamber_temp\x18\v \x01(\v2*.workfort.replicator.v1.TemperatureReadingR\vchamberTemp\x12A\n" +
 	"\bprogress\x18\f \x01(\v2%.workfort.replicator.v1.PrintProgressR\bprogress\x12'\n" +
 	"\x0fexception_codes\x18\r \x03(\x05R\x0eexceptionCodes\x12V\n" +
-	"\x0fmanagement_mode\x18\x0e \x01(\x0e2-.workfort.replicator.v1.PrinterManagementModeR\x0emanagementModeB\r\n" +
+	"\x0fmanagement_mode\x18\x0e \x01(\x0e2-.workfort.replicator.v1.PrinterManagementModeR\x0emanagementMode\x12e\n" +
+	"\x14control_availability\x18\x0f \x01(\x0e22.workfort.replicator.v1.PrinterControlAvailabilityR\x13controlAvailabilityB\r\n" +
 	"\v_sub_status\"Q\n" +
 	"\x13ListPrintersRequest\x12\x1b\n" +
 	"\tpage_size\x18\x01 \x01(\x05R\bpageSize\x12\x1d\n" +
@@ -1050,15 +1147,22 @@ const file_workfort_replicator_v1_status_proto_rawDesc = "" +
 	"\n" +
 	"printer_id\x18\x01 \x01(\tR\tprinterId\"V\n" +
 	"\x15PrinterStatusResponse\x12=\n" +
-	"\x06status\x18\x01 \x01(\v2%.workfort.replicator.v1.PrinterStatusR\x06status*g\n" +
+	"\x06status\x18\x01 \x01(\v2%.workfort.replicator.v1.PrinterStatusR\x06status*\x85\x01\n" +
 	"\rPrinterDriver\x12\x1e\n" +
 	"\x1aPRINTER_DRIVER_UNSPECIFIED\x10\x00\x12\x1d\n" +
 	"\x19PRINTER_DRIVER_ELEGOO_CC2\x10\x01\x12\x17\n" +
-	"\x13PRINTER_DRIVER_FAKE\x10\x02*\x89\x01\n" +
+	"\x13PRINTER_DRIVER_FAKE\x10\x02\x12\x1c\n" +
+	"\x18PRINTER_DRIVER_BAMBU_LAN\x10\x03*\x89\x01\n" +
 	"\x15PrinterManagementMode\x12'\n" +
 	"#PRINTER_MANAGEMENT_MODE_UNSPECIFIED\x10\x00\x12\"\n" +
 	"\x1ePRINTER_MANAGEMENT_MODE_DIRECT\x10\x01\x12#\n" +
-	"\x1fPRINTER_MANAGEMENT_MODE_BRIDGED\x10\x02*j\n" +
+	"\x1fPRINTER_MANAGEMENT_MODE_BRIDGED\x10\x02*\x86\x02\n" +
+	"\x1aPrinterControlAvailability\x12,\n" +
+	"(PRINTER_CONTROL_AVAILABILITY_UNSPECIFIED\x10\x00\x12*\n" +
+	"&PRINTER_CONTROL_AVAILABILITY_AVAILABLE\x10\x01\x12+\n" +
+	"'PRINTER_CONTROL_AVAILABILITY_WATCH_ONLY\x10\x02\x123\n" +
+	"/PRINTER_CONTROL_AVAILABILITY_DEVELOPER_MODE_OFF\x10\x03\x12,\n" +
+	"(PRINTER_CONTROL_AVAILABILITY_UNAVAILABLE\x10\x04*j\n" +
 	"\tLinkPhase\x12\x1a\n" +
 	"\x16LINK_PHASE_UNSPECIFIED\x10\x00\x12\x19\n" +
 	"\x15LINK_PHASE_CONNECTING\x10\x01\x12\x11\n" +
@@ -1092,48 +1196,50 @@ func file_workfort_replicator_v1_status_proto_rawDescGZIP() []byte {
 	return file_workfort_replicator_v1_status_proto_rawDescData
 }
 
-var file_workfort_replicator_v1_status_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
+var file_workfort_replicator_v1_status_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
 var file_workfort_replicator_v1_status_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_workfort_replicator_v1_status_proto_goTypes = []any{
 	(PrinterDriver)(0),              // 0: workfort.replicator.v1.PrinterDriver
 	(PrinterManagementMode)(0),      // 1: workfort.replicator.v1.PrinterManagementMode
-	(LinkPhase)(0),                  // 2: workfort.replicator.v1.LinkPhase
-	(ObservationFreshness)(0),       // 3: workfort.replicator.v1.ObservationFreshness
-	(PrinterState)(0),               // 4: workfort.replicator.v1.PrinterState
-	(*LinkState)(nil),               // 5: workfort.replicator.v1.LinkState
-	(*TemperatureReading)(nil),      // 6: workfort.replicator.v1.TemperatureReading
-	(*PrintProgress)(nil),           // 7: workfort.replicator.v1.PrintProgress
-	(*PrinterSummary)(nil),          // 8: workfort.replicator.v1.PrinterSummary
-	(*PrinterStatus)(nil),           // 9: workfort.replicator.v1.PrinterStatus
-	(*ListPrintersRequest)(nil),     // 10: workfort.replicator.v1.ListPrintersRequest
-	(*ListPrintersResponse)(nil),    // 11: workfort.replicator.v1.ListPrintersResponse
-	(*GetPrinterStatusRequest)(nil), // 12: workfort.replicator.v1.GetPrinterStatusRequest
-	(*PrinterStatusResponse)(nil),   // 13: workfort.replicator.v1.PrinterStatusResponse
-	(*timestamppb.Timestamp)(nil),   // 14: google.protobuf.Timestamp
+	(PrinterControlAvailability)(0), // 2: workfort.replicator.v1.PrinterControlAvailability
+	(LinkPhase)(0),                  // 3: workfort.replicator.v1.LinkPhase
+	(ObservationFreshness)(0),       // 4: workfort.replicator.v1.ObservationFreshness
+	(PrinterState)(0),               // 5: workfort.replicator.v1.PrinterState
+	(*LinkState)(nil),               // 6: workfort.replicator.v1.LinkState
+	(*TemperatureReading)(nil),      // 7: workfort.replicator.v1.TemperatureReading
+	(*PrintProgress)(nil),           // 8: workfort.replicator.v1.PrintProgress
+	(*PrinterSummary)(nil),          // 9: workfort.replicator.v1.PrinterSummary
+	(*PrinterStatus)(nil),           // 10: workfort.replicator.v1.PrinterStatus
+	(*ListPrintersRequest)(nil),     // 11: workfort.replicator.v1.ListPrintersRequest
+	(*ListPrintersResponse)(nil),    // 12: workfort.replicator.v1.ListPrintersResponse
+	(*GetPrinterStatusRequest)(nil), // 13: workfort.replicator.v1.GetPrinterStatusRequest
+	(*PrinterStatusResponse)(nil),   // 14: workfort.replicator.v1.PrinterStatusResponse
+	(*timestamppb.Timestamp)(nil),   // 15: google.protobuf.Timestamp
 }
 var file_workfort_replicator_v1_status_proto_depIdxs = []int32{
-	2,  // 0: workfort.replicator.v1.LinkState.phase:type_name -> workfort.replicator.v1.LinkPhase
-	14, // 1: workfort.replicator.v1.LinkState.since:type_name -> google.protobuf.Timestamp
+	3,  // 0: workfort.replicator.v1.LinkState.phase:type_name -> workfort.replicator.v1.LinkPhase
+	15, // 1: workfort.replicator.v1.LinkState.since:type_name -> google.protobuf.Timestamp
 	0,  // 2: workfort.replicator.v1.PrinterSummary.driver:type_name -> workfort.replicator.v1.PrinterDriver
-	5,  // 3: workfort.replicator.v1.PrinterSummary.link:type_name -> workfort.replicator.v1.LinkState
+	6,  // 3: workfort.replicator.v1.PrinterSummary.link:type_name -> workfort.replicator.v1.LinkState
 	1,  // 4: workfort.replicator.v1.PrinterSummary.management_mode:type_name -> workfort.replicator.v1.PrinterManagementMode
 	0,  // 5: workfort.replicator.v1.PrinterStatus.driver:type_name -> workfort.replicator.v1.PrinterDriver
-	5,  // 6: workfort.replicator.v1.PrinterStatus.link:type_name -> workfort.replicator.v1.LinkState
-	3,  // 7: workfort.replicator.v1.PrinterStatus.freshness:type_name -> workfort.replicator.v1.ObservationFreshness
-	14, // 8: workfort.replicator.v1.PrinterStatus.observed_at:type_name -> google.protobuf.Timestamp
-	4,  // 9: workfort.replicator.v1.PrinterStatus.state:type_name -> workfort.replicator.v1.PrinterState
-	6,  // 10: workfort.replicator.v1.PrinterStatus.bed_temp:type_name -> workfort.replicator.v1.TemperatureReading
-	6,  // 11: workfort.replicator.v1.PrinterStatus.nozzle_temp:type_name -> workfort.replicator.v1.TemperatureReading
-	6,  // 12: workfort.replicator.v1.PrinterStatus.chamber_temp:type_name -> workfort.replicator.v1.TemperatureReading
-	7,  // 13: workfort.replicator.v1.PrinterStatus.progress:type_name -> workfort.replicator.v1.PrintProgress
+	6,  // 6: workfort.replicator.v1.PrinterStatus.link:type_name -> workfort.replicator.v1.LinkState
+	4,  // 7: workfort.replicator.v1.PrinterStatus.freshness:type_name -> workfort.replicator.v1.ObservationFreshness
+	15, // 8: workfort.replicator.v1.PrinterStatus.observed_at:type_name -> google.protobuf.Timestamp
+	5,  // 9: workfort.replicator.v1.PrinterStatus.state:type_name -> workfort.replicator.v1.PrinterState
+	7,  // 10: workfort.replicator.v1.PrinterStatus.bed_temp:type_name -> workfort.replicator.v1.TemperatureReading
+	7,  // 11: workfort.replicator.v1.PrinterStatus.nozzle_temp:type_name -> workfort.replicator.v1.TemperatureReading
+	7,  // 12: workfort.replicator.v1.PrinterStatus.chamber_temp:type_name -> workfort.replicator.v1.TemperatureReading
+	8,  // 13: workfort.replicator.v1.PrinterStatus.progress:type_name -> workfort.replicator.v1.PrintProgress
 	1,  // 14: workfort.replicator.v1.PrinterStatus.management_mode:type_name -> workfort.replicator.v1.PrinterManagementMode
-	8,  // 15: workfort.replicator.v1.ListPrintersResponse.printers:type_name -> workfort.replicator.v1.PrinterSummary
-	9,  // 16: workfort.replicator.v1.PrinterStatusResponse.status:type_name -> workfort.replicator.v1.PrinterStatus
-	17, // [17:17] is the sub-list for method output_type
-	17, // [17:17] is the sub-list for method input_type
-	17, // [17:17] is the sub-list for extension type_name
-	17, // [17:17] is the sub-list for extension extendee
-	0,  // [0:17] is the sub-list for field type_name
+	2,  // 15: workfort.replicator.v1.PrinterStatus.control_availability:type_name -> workfort.replicator.v1.PrinterControlAvailability
+	9,  // 16: workfort.replicator.v1.ListPrintersResponse.printers:type_name -> workfort.replicator.v1.PrinterSummary
+	10, // 17: workfort.replicator.v1.PrinterStatusResponse.status:type_name -> workfort.replicator.v1.PrinterStatus
+	18, // [18:18] is the sub-list for method output_type
+	18, // [18:18] is the sub-list for method input_type
+	18, // [18:18] is the sub-list for extension type_name
+	18, // [18:18] is the sub-list for extension extendee
+	0,  // [0:18] is the sub-list for field type_name
 }
 
 func init() { file_workfort_replicator_v1_status_proto_init() }
@@ -1143,13 +1249,14 @@ func file_workfort_replicator_v1_status_proto_init() {
 	}
 	file_workfort_replicator_v1_status_proto_msgTypes[1].OneofWrappers = []any{}
 	file_workfort_replicator_v1_status_proto_msgTypes[2].OneofWrappers = []any{}
+	file_workfort_replicator_v1_status_proto_msgTypes[3].OneofWrappers = []any{}
 	file_workfort_replicator_v1_status_proto_msgTypes[4].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_replicator_v1_status_proto_rawDesc), len(file_workfort_replicator_v1_status_proto_rawDesc)),
-			NumEnums:      5,
+			NumEnums:      6,
 			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   0,

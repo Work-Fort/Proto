@@ -112,7 +112,8 @@ message BridgeHello {
   PrinterDriver driver = 3;
   // The user allows control through this bridge. Default false: read-only.
   bool allow_control = 4;
-  // See "Generations". The link counts as not up until a BridgeLinkUpdate says so.
+  // See "Generations". The link counts as not up until a BridgeLinkUpdate says so, and
+  // PrinterControlAvailability as UNSPECIFIED.
   uint64 local_link_gen = 5;
 }
 
@@ -127,6 +128,12 @@ message BridgeLinkUpdate {
   LinkState link = 2;
   // Replaces the value of the hello or of the update before.
   bool allow_control = 3;
+  // Whether the printer can be controlled, as Scope knows it on this connection to the
+  // printer. Replaces the value of the update before, also with UNSPECIFIED. AVAILABLE
+  // only together with allow_control: without that, Replicator never takes the printer
+  // as controllable, whatever is here. Permits nothing by itself: Scope still checks
+  // every command, see "Control".
+  PrinterControlAvailability control_availability = 4;
 }
 
 // BridgeTelemetry is one observation of the printer. Scope sends one when something

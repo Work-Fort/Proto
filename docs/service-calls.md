@@ -549,6 +549,7 @@ exists here and at least one side still uses a hand-written struct.
 | Clients → Replicator | print queue: list and add jobs (`/v1/printers/{printer_id}/jobs`), read, reorder, confirmation by a person before each start, control, emergency stop, and reconciliation of a start with an unknown outcome; requests are read strictly; see [Print queue in Replicator](#print-queue-in-replicator) | `replicator/v1/queue.proto` | Defined; new here. Not cleared for driving a printer |
 | Scope Desktop ↔ Replicator | bridge to a printer on the user's own network, over one WebSocket per printer; see [Printer bridge in Replicator](#printer-bridge-in-replicator) | `BridgeClientFrame`, `BridgeServerFrame` (`replicator/v1/bridge.proto`) | Defined; new here. Not cleared for driving a printer |
 | Clients → Replicator | change the access code of a printer that Replicator connects to itself, write-only (`POST /v1/printers/{printer_id}/credentials`); see [Printer credentials in Replicator](#printer-credentials-in-replicator) | `UpdatePrinterCredentialsRequest`, `UpdatePrinterCredentialsResponse` (`replicator/v1/credentials.proto`) | Defined; new here |
+| Clients → Replicator | statistics of a printer (`GET /v1/printers/{printer_id}/stats`) and marking a maintenance task as done (`POST /v1/printers/{printer_id}/maintenance/{task_id}/done`); see [Printer statistics and maintenance in Replicator](#printer-statistics-and-maintenance-in-replicator) | `GetPrinterStatsRequest` (path and query), `PrinterStatsResponse`, `MarkMaintenanceDoneRequest`, `MarkMaintenanceDoneResponse` (`replicator/v1/stats.proto`) | Defined; new here |
 | Scope → Sharkfin | mobile push: sender key (`/api/v1/push/sender-info`), registrations (`/api/v1/me/push-registrations`), one-shot notifications (`/api/v1/me/notifications`) | `sharkfin/v1/push_api.proto` | Defined; new here |
 | Scope → Flow | mobile push: sender key (`/v1/push/sender-info`), registrations (`/v1/me/push-registrations`), one-shot notifications (`/v1/me/notifications`); see [Mobile push from Flow](#mobile-push-from-flow) | `flow/v1/push_api.proto` | Defined; new here |
 | Scope → push relay | enrollment, token rotation, registrations, revocation (`/v1/enrollments`, `/v1/token-rotations`, `/v1/registrations`, `/v1/device/revoke`) | `pushrelay/v1/relay.proto` | Defined; new here |
@@ -1689,6 +1690,9 @@ Replicator isn't running in a Fort yet, so its routes are here and not in the co
   idle.
 - **Unknown stays unknown.** An enum value that the reader doesn't know counts as
   `UNSPECIFIED`, and an absent temperature or progress number is never 0.
+- **Control is offered only for `PRINTER_CONTROL_AVAILABILITY_AVAILABLE`.** Every other
+  `control_availability`, also an unknown one, means watch only. It gives no permission, and its
+  reason is never in `LinkState.reason`, which stays empty while the link is up.
 
 | Method | Path | Type |
 | --- | --- | --- |
@@ -1824,6 +1828,8 @@ rules are in [`bridge.proto`](../proto/workfort/replicator/v1/bridge.proto), wit
 - **Registration is never a confirmation that the bed is clear.** Neither is any observation.
 - **Read-only until the user allows control.** Scope itself refuses every verb before that, also
   the emergency stop.
+- **`control_availability` comes with the link update.** Until then it is `UNSPECIFIED`, and
+  `AVAILABLE` counts only together with `allow_control`.
 - **Both links count.** A command is for one `ws_session_id` and one `local_link_gen`. Replicator
   alone sets `connection_generation`, and increases it when either link changes.
 - **`NOT_SENT` only when nothing was written to the printer.** Any uncertain outcome after that is
@@ -1857,6 +1863,28 @@ with cases in [`replicator_credentials_v1.json`](../contract-tests/replicator_cr
 | Method | Path | Type |
 | --- | --- | --- |
 | POST | `/v1/printers/{printer_id}/credentials` | `UpdatePrinterCredentialsRequest` → `UpdatePrinterCredentialsResponse` |
+
+### Printer statistics and maintenance in Replicator
+
+The rules are in [`stats.proto`](../proto/workfort/replicator/v1/stats.proto), with cases in
+[`replicator_stats_v1.json`](../contract-tests/replicator_stats_v1.json):
+
+- **`status:read` of the printer for the statistics.** Without it the answer is the `404` of an
+  unknown printer. `top_users` also needs `queue:read`, and `credentials_updated_at` also needs
+  `printer:configure` or `"*"` and a `DIRECT` printer. Otherwise they are absent.
+- **Absent `top_users` isn't an empty one.** Absent: the caller may not read the queue. Empty: no
+  print counts for a person yet.
+- **Absent is not zero.** A number that isn't known is absent, and a day that isn't known is left out.
+- **Days are those of the viewer.** `tz` is an IANA name, by default UTC.
+- **No identity of a person.** Only a display name that is safe to show: never a user ID, email
+  address or token. Services never count.
+- **Only a verified interactive human with `printer:configure` or `"*"` marks maintenance as done.**
+  Everybody else gets the same `404`.
+
+| Method | Path | Type |
+| --- | --- | --- |
+| GET | `/v1/printers/{printer_id}/stats` | `GetPrinterStatsRequest` (path, query `tz`) → `PrinterStatsResponse` |
+| POST | `/v1/printers/{printer_id}/maintenance/{task_id}/done` | `MarkMaintenanceDoneRequest` → `MarkMaintenanceDoneResponse` |
 
 ## Endpoints per service
 

@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/replicator/v1/status.proto.
  */
 export const file_workfort_replicator_v1_status: GenFile = /*@__PURE__*/
-  fileDesc("CiN3b3JrZm9ydC9yZXBsaWNhdG9yL3YxL3N0YXR1cy5wcm90bxIWd29ya2ZvcnQucmVwbGljYXRvci52MSJ4CglMaW5rU3RhdGUSMAoFcGhhc2UYASABKA4yIS53b3JrZm9ydC5yZXBsaWNhdG9yLnYxLkxpbmtQaGFzZRIOCgZyZWFzb24YAiABKAkSKQoFc2luY2UYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIl4KElRlbXBlcmF0dXJlUmVhZGluZxIWCgljdXJyZW50X2MYASABKAFIAIgBARIVCgh0YXJnZXRfYxgCIAEoAUgBiAEBQgwKCl9jdXJyZW50X2NCCwoJX3RhcmdldF9jIoUCCg1QcmludFByb2dyZXNzEhAKCGpvYl9uYW1lGAEgASgJEhQKB3BlcmNlbnQYAiABKAVIAIgBARIaCg1jdXJyZW50X2xheWVyGAMgASgFSAGIAQESGQoMdG90YWxfbGF5ZXJzGAQgASgFSAKIAQESHAoPZWxhcHNlZF9zZWNvbmRzGAUgASgDSAOIAQESHgoRcmVtYWluaW5nX3NlY29uZHMYBiABKANIBIgBAUIKCghfcGVyY2VudEIQCg5fY3VycmVudF9sYXllckIPCg1fdG90YWxfbGF5ZXJzQhIKEF9lbGFwc2VkX3NlY29uZHNCFAoSX3JlbWFpbmluZ19zZWNvbmRzIuoBCg5QcmludGVyU3VtbWFyeRISCgpwcmludGVyX2lkGAEgASgJEhQKDGRpc3BsYXlfbmFtZRgCIAEoCRI1CgZkcml2ZXIYAyABKA4yJS53b3JrZm9ydC5yZXBsaWNhdG9yLnYxLlByaW50ZXJEcml2ZXISLwoEbGluaxgEIAEoCzIhLndvcmtmb3J0LnJlcGxpY2F0b3IudjEuTGlua1N0YXRlEkYKD21hbmFnZW1lbnRfbW9kZRgFIAEoDjItLndvcmtmb3J0LnJlcGxpY2F0b3IudjEuUHJpbnRlck1hbmFnZW1lbnRNb2RlIssFCg1QcmludGVyU3RhdHVzEhIKCnByaW50ZXJfaWQYASABKAkSFAoMZGlzcGxheV9uYW1lGAIgASgJEjUKBmRyaXZlchgDIAEoDjIlLndvcmtmb3J0LnJlcGxpY2F0b3IudjEuUHJpbnRlckRyaXZlchIvCgRsaW5rGAQgASgLMiEud29ya2ZvcnQucmVwbGljYXRvci52MS5MaW5rU3RhdGUSPwoJZnJlc2huZXNzGAUgASgOMiwud29ya2ZvcnQucmVwbGljYXRvci52MS5PYnNlcnZhdGlvbkZyZXNobmVzcxIvCgtvYnNlcnZlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASMwoFc3RhdGUYByABKA4yJC53b3JrZm9ydC5yZXBsaWNhdG9yLnYxLlByaW50ZXJTdGF0ZRIXCgpzdWJfc3RhdHVzGAggASgFSACIAQESPAoIYmVkX3RlbXAYCSABKAsyKi53b3JrZm9ydC5yZXBsaWNhdG9yLnYxLlRlbXBlcmF0dXJlUmVhZGluZxI/Cgtub3p6bGVfdGVtcBgKIAEoCzIqLndvcmtmb3J0LnJlcGxpY2F0b3IudjEuVGVtcGVyYXR1cmVSZWFkaW5nEkAKDGNoYW1iZXJfdGVtcBgLIAEoCzIqLndvcmtmb3J0LnJlcGxpY2F0b3IudjEuVGVtcGVyYXR1cmVSZWFkaW5nEjcKCHByb2dyZXNzGAwgASgLMiUud29ya2ZvcnQucmVwbGljYXRvci52MS5QcmludFByb2dyZXNzEhcKD2V4Y2VwdGlvbl9jb2RlcxgNIAMoBRJGCg9tYW5hZ2VtZW50X21vZGUYDiABKA4yLS53b3JrZm9ydC5yZXBsaWNhdG9yLnYxLlByaW50ZXJNYW5hZ2VtZW50TW9kZUINCgtfc3ViX3N0YXR1cyI8ChNMaXN0UHJpbnRlcnNSZXF1ZXN0EhEKCXBhZ2Vfc2l6ZRgBIAEoBRISCgpwYWdlX3Rva2VuGAIgASgJImkKFExpc3RQcmludGVyc1Jlc3BvbnNlEjgKCHByaW50ZXJzGAEgAygLMiYud29ya2ZvcnQucmVwbGljYXRvci52MS5QcmludGVyU3VtbWFyeRIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiLQoXR2V0UHJpbnRlclN0YXR1c1JlcXVlc3QSEgoKcHJpbnRlcl9pZBgBIAEoCSJOChVQcmludGVyU3RhdHVzUmVzcG9uc2USNQoGc3RhdHVzGAEgASgLMiUud29ya2ZvcnQucmVwbGljYXRvci52MS5QcmludGVyU3RhdHVzKmcKDVByaW50ZXJEcml2ZXISHgoaUFJJTlRFUl9EUklWRVJfVU5TUEVDSUZJRUQQABIdChlQUklOVEVSX0RSSVZFUl9FTEVHT09fQ0MyEAESFwoTUFJJTlRFUl9EUklWRVJfRkFLRRACKokBChVQcmludGVyTWFuYWdlbWVudE1vZGUSJwojUFJJTlRFUl9NQU5BR0VNRU5UX01PREVfVU5TUEVDSUZJRUQQABIiCh5QUklOVEVSX01BTkFHRU1FTlRfTU9ERV9ESVJFQ1QQARIjCh9QUklOVEVSX01BTkFHRU1FTlRfTU9ERV9CUklER0VEEAIqagoJTGlua1BoYXNlEhoKFkxJTktfUEhBU0VfVU5TUEVDSUZJRUQQABIZChVMSU5LX1BIQVNFX0NPTk5FQ1RJTkcQARIRCg1MSU5LX1BIQVNFX1VQEAISEwoPTElOS19QSEFTRV9ET1dOEAMqpgEKFE9ic2VydmF0aW9uRnJlc2huZXNzEiUKIU9CU0VSVkFUSU9OX0ZSRVNITkVTU19VTlNQRUNJRklFRBAAEh8KG09CU0VSVkFUSU9OX0ZSRVNITkVTU19GUkVTSBABEh8KG09CU0VSVkFUSU9OX0ZSRVNITkVTU19TVEFMRRACEiUKIU9CU0VSVkFUSU9OX0ZSRVNITkVTU19VTkFWQUlMQUJMRRADKoQCCgxQcmludGVyU3RhdGUSHQoZUFJJTlRFUl9TVEFURV9VTlNQRUNJRklFRBAAEhYKElBSSU5URVJfU1RBVEVfSURMRRABEhsKF1BSSU5URVJfU1RBVEVfUFJFUEFSSU5HEAISGgoWUFJJTlRFUl9TVEFURV9QUklOVElORxADEhgKFFBSSU5URVJfU1RBVEVfUEFVU0VEEAQSGwoXUFJJTlRFUl9TVEFURV9DT01QTEVURUQQBRIZChVQUklOVEVSX1NUQVRFX1NUT1BQRUQQBhIXChNQUklOVEVSX1NUQVRFX0VSUk9SEAcSGQoVUFJJTlRFUl9TVEFURV9PRkZMSU5FEAhCR1pFZ2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L3JlcGxpY2F0b3IvdjE7cmVwbGljYXRvcnYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("CiN3b3JrZm9ydC9yZXBsaWNhdG9yL3YxL3N0YXR1cy5wcm90bxIWd29ya2ZvcnQucmVwbGljYXRvci52MSJ4CglMaW5rU3RhdGUSMAoFcGhhc2UYASABKA4yIS53b3JrZm9ydC5yZXBsaWNhdG9yLnYxLkxpbmtQaGFzZRIOCgZyZWFzb24YAiABKAkSKQoFc2luY2UYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIl4KElRlbXBlcmF0dXJlUmVhZGluZxIWCgljdXJyZW50X2MYASABKAFIAIgBARIVCgh0YXJnZXRfYxgCIAEoAUgBiAEBQgwKCl9jdXJyZW50X2NCCwoJX3RhcmdldF9jIoUCCg1QcmludFByb2dyZXNzEhAKCGpvYl9uYW1lGAEgASgJEhQKB3BlcmNlbnQYAiABKAVIAIgBARIaCg1jdXJyZW50X2xheWVyGAMgASgFSAGIAQESGQoMdG90YWxfbGF5ZXJzGAQgASgFSAKIAQESHAoPZWxhcHNlZF9zZWNvbmRzGAUgASgDSAOIAQESHgoRcmVtYWluaW5nX3NlY29uZHMYBiABKANIBIgBAUIKCghfcGVyY2VudEIQCg5fY3VycmVudF9sYXllckIPCg1fdG90YWxfbGF5ZXJzQhIKEF9lbGFwc2VkX3NlY29uZHNCFAoSX3JlbWFpbmluZ19zZWNvbmRzIqICCg5QcmludGVyU3VtbWFyeRISCgpwcmludGVyX2lkGAEgASgJEhQKDGRpc3BsYXlfbmFtZRgCIAEoCRI1CgZkcml2ZXIYAyABKA4yJS53b3JrZm9ydC5yZXBsaWNhdG9yLnYxLlByaW50ZXJEcml2ZXISLwoEbGluaxgEIAEoCzIhLndvcmtmb3J0LnJlcGxpY2F0b3IudjEuTGlua1N0YXRlEkYKD21hbmFnZW1lbnRfbW9kZRgFIAEoDjItLndvcmtmb3J0LnJlcGxpY2F0b3IudjEuUHJpbnRlck1hbmFnZW1lbnRNb2RlEh8KEnByaW50X3RpbWVfdG90YWxfcxgGIAEoA0gAiAEBQhUKE19wcmludF90aW1lX3RvdGFsX3MinQYKDVByaW50ZXJTdGF0dXMSEgoKcHJpbnRlcl9pZBgBIAEoCRIUCgxkaXNwbGF5X25hbWUYAiABKAkSNQoGZHJpdmVyGAMgASgOMiUud29ya2ZvcnQucmVwbGljYXRvci52MS5QcmludGVyRHJpdmVyEi8KBGxpbmsYBCABKAsyIS53b3JrZm9ydC5yZXBsaWNhdG9yLnYxLkxpbmtTdGF0ZRI/CglmcmVzaG5lc3MYBSABKA4yLC53b3JrZm9ydC5yZXBsaWNhdG9yLnYxLk9ic2VydmF0aW9uRnJlc2huZXNzEi8KC29ic2VydmVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIzCgVzdGF0ZRgHIAEoDjIkLndvcmtmb3J0LnJlcGxpY2F0b3IudjEuUHJpbnRlclN0YXRlEhcKCnN1Yl9zdGF0dXMYCCABKAVIAIgBARI8CghiZWRfdGVtcBgJIAEoCzIqLndvcmtmb3J0LnJlcGxpY2F0b3IudjEuVGVtcGVyYXR1cmVSZWFkaW5nEj8KC25venpsZV90ZW1wGAogASgLMioud29ya2ZvcnQucmVwbGljYXRvci52MS5UZW1wZXJhdHVyZVJlYWRpbmcSQAoMY2hhbWJlcl90ZW1wGAsgASgLMioud29ya2ZvcnQucmVwbGljYXRvci52MS5UZW1wZXJhdHVyZVJlYWRpbmcSNwoIcHJvZ3Jlc3MYDCABKAsyJS53b3JrZm9ydC5yZXBsaWNhdG9yLnYxLlByaW50UHJvZ3Jlc3MSFwoPZXhjZXB0aW9uX2NvZGVzGA0gAygFEkYKD21hbmFnZW1lbnRfbW9kZRgOIAEoDjItLndvcmtmb3J0LnJlcGxpY2F0b3IudjEuUHJpbnRlck1hbmFnZW1lbnRNb2RlElAKFGNvbnRyb2xfYXZhaWxhYmlsaXR5GA8gASgOMjIud29ya2ZvcnQucmVwbGljYXRvci52MS5QcmludGVyQ29udHJvbEF2YWlsYWJpbGl0eUINCgtfc3ViX3N0YXR1cyI8ChNMaXN0UHJpbnRlcnNSZXF1ZXN0EhEKCXBhZ2Vfc2l6ZRgBIAEoBRISCgpwYWdlX3Rva2VuGAIgASgJImkKFExpc3RQcmludGVyc1Jlc3BvbnNlEjgKCHByaW50ZXJzGAEgAygLMiYud29ya2ZvcnQucmVwbGljYXRvci52MS5QcmludGVyU3VtbWFyeRIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiLQoXR2V0UHJpbnRlclN0YXR1c1JlcXVlc3QSEgoKcHJpbnRlcl9pZBgBIAEoCSJOChVQcmludGVyU3RhdHVzUmVzcG9uc2USNQoGc3RhdHVzGAEgASgLMiUud29ya2ZvcnQucmVwbGljYXRvci52MS5QcmludGVyU3RhdHVzKoUBCg1QcmludGVyRHJpdmVyEh4KGlBSSU5URVJfRFJJVkVSX1VOU1BFQ0lGSUVEEAASHQoZUFJJTlRFUl9EUklWRVJfRUxFR09PX0NDMhABEhcKE1BSSU5URVJfRFJJVkVSX0ZBS0UQAhIcChhQUklOVEVSX0RSSVZFUl9CQU1CVV9MQU4QAyqJAQoVUHJpbnRlck1hbmFnZW1lbnRNb2RlEicKI1BSSU5URVJfTUFOQUdFTUVOVF9NT0RFX1VOU1BFQ0lGSUVEEAASIgoeUFJJTlRFUl9NQU5BR0VNRU5UX01PREVfRElSRUNUEAESIwofUFJJTlRFUl9NQU5BR0VNRU5UX01PREVfQlJJREdFRBACKoYCChpQcmludGVyQ29udHJvbEF2YWlsYWJpbGl0eRIsCihQUklOVEVSX0NPTlRST0xfQVZBSUxBQklMSVRZX1VOU1BFQ0lGSUVEEAASKgomUFJJTlRFUl9DT05UUk9MX0FWQUlMQUJJTElUWV9BVkFJTEFCTEUQARIrCidQUklOVEVSX0NPTlRST0xfQVZBSUxBQklMSVRZX1dBVENIX09OTFkQAhIzCi9QUklOVEVSX0NPTlRST0xfQVZBSUxBQklMSVRZX0RFVkVMT1BFUl9NT0RFX09GRhADEiwKKFBSSU5URVJfQ09OVFJPTF9BVkFJTEFCSUxJVFlfVU5BVkFJTEFCTEUQBCpqCglMaW5rUGhhc2USGgoWTElOS19QSEFTRV9VTlNQRUNJRklFRBAAEhkKFUxJTktfUEhBU0VfQ09OTkVDVElORxABEhEKDUxJTktfUEhBU0VfVVAQAhITCg9MSU5LX1BIQVNFX0RPV04QAyqmAQoUT2JzZXJ2YXRpb25GcmVzaG5lc3MSJQohT0JTRVJWQVRJT05fRlJFU0hORVNTX1VOU1BFQ0lGSUVEEAASHwobT0JTRVJWQVRJT05fRlJFU0hORVNTX0ZSRVNIEAESHwobT0JTRVJWQVRJT05fRlJFU0hORVNTX1NUQUxFEAISJQohT0JTRVJWQVRJT05fRlJFU0hORVNTX1VOQVZBSUxBQkxFEAMqhAIKDFByaW50ZXJTdGF0ZRIdChlQUklOVEVSX1NUQVRFX1VOU1BFQ0lGSUVEEAASFgoSUFJJTlRFUl9TVEFURV9JRExFEAESGwoXUFJJTlRFUl9TVEFURV9QUkVQQVJJTkcQAhIaChZQUklOVEVSX1NUQVRFX1BSSU5USU5HEAMSGAoUUFJJTlRFUl9TVEFURV9QQVVTRUQQBBIbChdQUklOVEVSX1NUQVRFX0NPTVBMRVRFRBAFEhkKFVBSSU5URVJfU1RBVEVfU1RPUFBFRBAGEhcKE1BSSU5URVJfU1RBVEVfRVJST1IQBxIZChVQUklOVEVSX1NUQVRFX09GRkxJTkUQCEJHWkVnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvcmVwbGljYXRvci92MTtyZXBsaWNhdG9ydjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
 
 /**
  * LinkState is Replicator's connection to a printer.
@@ -32,7 +32,8 @@ export type LinkState = Message<"workfort.replicator.v1.LinkState"> & {
    * printer. It then doesn't connect, and never falls back to another access code.
    * Never the text of an error, a host name, an address or a serial number. A reader
    * accepts a code that it doesn't know. Empty when the link is up or the reason is
-   * not known.
+   * not known. Why a printer with a link that is up can't be controlled is never here,
+   * but in PrinterStatus.control_availability.
    *
    * @generated from field: string reason = 2;
    */
@@ -169,6 +170,15 @@ export type PrinterSummary = Message<"workfort.replicator.v1.PrinterSummary"> & 
    * @generated from field: workfort.replicator.v1.PrinterManagementMode management_mode = 5;
    */
   managementMode: PrinterManagementMode;
+
+  /**
+   * Time that the printer has printed in total, in seconds. Absent when not known, and
+   * never 0 for that. As PrinterStatsResponse.print_time_total_s (stats.proto). A JSON
+   * string in ProtoJSON.
+   *
+   * @generated from field: optional int64 print_time_total_s = 6;
+   */
+  printTimeTotalS?: bigint | undefined;
 };
 
 /**
@@ -274,6 +284,14 @@ export type PrinterStatus = Message<"workfort.replicator.v1.PrinterStatus"> & {
    * @generated from field: workfort.replicator.v1.PrinterManagementMode management_mode = 14;
    */
   managementMode: PrinterManagementMode;
+
+  /**
+   * Whether the printer can be controlled or only watched. Not part of the observation.
+   * UNSPECIFIED is never AVAILABLE.
+   *
+   * @generated from field: workfort.replicator.v1.PrinterControlAvailability control_availability = 15;
+   */
+  controlAvailability: PrinterControlAvailability;
 };
 
 /**
@@ -405,6 +423,14 @@ export enum PrinterDriver {
    * @generated from enum value: PRINTER_DRIVER_FAKE = 2;
    */
   FAKE = 2,
+
+  /**
+   * Bambu Lab printer in LAN-Only Mode, over the local network and without the
+   * vendor's cloud.
+   *
+   * @generated from enum value: PRINTER_DRIVER_BAMBU_LAN = 3;
+   */
+  BAMBU_LAN = 3,
 }
 
 /**
@@ -454,6 +480,60 @@ export const PrinterManagementModeSchema: GenEnum<PrinterManagementMode> = /*@__
   enumDesc(file_workfort_replicator_v1_status, 1);
 
 /**
+ * PrinterControlAvailability says whether the printer can be controlled, or only
+ * watched. It is about the printer and its configuration, never about the caller: it
+ * gives no permission, and never says that the bed is clear or that a print may start.
+ *
+ * Clients offer control ONLY for AVAILABLE. Every other value, also one that they don't
+ * know, means that the printer can only be watched.
+ *
+ * @generated from enum workfort.replicator.v1.PrinterControlAvailability
+ */
+export enum PrinterControlAvailability {
+  /**
+   * Not known, for example not confirmed yet, or from a sender that doesn't send it.
+   * Clients MUST fail closed: watch only.
+   *
+   * @generated from enum value: PRINTER_CONTROL_AVAILABILITY_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Control is allowed in the configuration, and the printer was confirmed to accept it.
+   *
+   * @generated from enum value: PRINTER_CONTROL_AVAILABILITY_AVAILABLE = 1;
+   */
+  AVAILABLE = 1,
+
+  /**
+   * Somebody set the printer up to be watched only. Not a fault.
+   *
+   * @generated from enum value: PRINTER_CONTROL_AVAILABILITY_WATCH_ONLY = 2;
+   */
+  WATCH_ONLY = 2,
+
+  /**
+   * Control is wanted, but Developer Mode is off in the firmware of the printer.
+   *
+   * @generated from enum value: PRINTER_CONTROL_AVAILABILITY_DEVELOPER_MODE_OFF = 3;
+   */
+  DEVELOPER_MODE_OFF = 3,
+
+  /**
+   * Control isn't available for another reason.
+   *
+   * @generated from enum value: PRINTER_CONTROL_AVAILABILITY_UNAVAILABLE = 4;
+   */
+  UNAVAILABLE = 4,
+}
+
+/**
+ * Describes the enum workfort.replicator.v1.PrinterControlAvailability.
+ */
+export const PrinterControlAvailabilitySchema: GenEnum<PrinterControlAvailability> = /*@__PURE__*/
+  enumDesc(file_workfort_replicator_v1_status, 2);
+
+/**
  * LinkPhase is the phase of Replicator's connection to a printer.
  *
  * @generated from enum workfort.replicator.v1.LinkPhase
@@ -488,7 +568,7 @@ export enum LinkPhase {
  * Describes the enum workfort.replicator.v1.LinkPhase.
  */
 export const LinkPhaseSchema: GenEnum<LinkPhase> = /*@__PURE__*/
-  enumDesc(file_workfort_replicator_v1_status, 2);
+  enumDesc(file_workfort_replicator_v1_status, 3);
 
 /**
  * ObservationFreshness says whether an observation can be taken as current.
@@ -529,7 +609,7 @@ export enum ObservationFreshness {
  * Describes the enum workfort.replicator.v1.ObservationFreshness.
  */
 export const ObservationFreshnessSchema: GenEnum<ObservationFreshness> = /*@__PURE__*/
-  enumDesc(file_workfort_replicator_v1_status, 3);
+  enumDesc(file_workfort_replicator_v1_status, 4);
 
 /**
  * PrinterState is what a printer does, in terms that all drivers share.
@@ -601,5 +681,5 @@ export enum PrinterState {
  * Describes the enum workfort.replicator.v1.PrinterState.
  */
 export const PrinterStateSchema: GenEnum<PrinterState> = /*@__PURE__*/
-  enumDesc(file_workfort_replicator_v1_status, 4);
+  enumDesc(file_workfort_replicator_v1_status, 5);
 

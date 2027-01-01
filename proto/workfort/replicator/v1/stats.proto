@@ -1,0 +1,165 @@
+syntax = "proto3";
+
+package workfort.replicator.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/replicator/v1;replicatorv1";
+
+// Statistics and maintenance of one 3D printer, for the people who look after it.
+// Nothing here controls the printer.
+// Consensus: #workfort-architecture#3180.
+//
+// REST (Replicator), snake_case ProtoJSON, Cache-Control: private, no-store:
+//   GET  /v1/printers/{printer_id}/stats
+//        GetPrinterStatsRequest (path, and query `tz`) -> PrinterStatsResponse
+//   POST /v1/printers/{printer_id}/maintenance/{task_id}/done
+//        MarkMaintenanceDoneRequest -> MarkMaintenanceDoneResponse
+//
+// Access
+// ------
+// Every permission is given per printer.
+//
+//   GET .../stats           status:read. Without it the answer is the 404 of a printer
+//                           that doesn't exist.
+//     top_users             also queue:read. Without it the field is absent.
+//     credentials_updated_at  also printer:configure or "*". Without it the field is
+//                           absent.
+//   POST .../done           a verified interactive human, as in credentials.proto, AND
+//                           printer:configure or "*". An agent, a service, a worker, a
+//                           static token and a token that acts on behalf of a person are
+//                           refused, also when they have "*". Every refusal is the same
+//                           404 as that of an unknown printer or an unknown task, and
+//                           Replicator looks at the body only after this check.
+//
+// A field that is left out because of a permission is only absent: nothing else in the
+// answer says so, except for top_users, see there.
+//
+// Absent is not zero
+// ------------------
+// A number that Replicator doesn't know is absent, and NEVER 0. 0 is a value: counted,
+// and there was nothing. A client shows an absent number as not known.
+//
+// A `..._counted_since` is when Replicator began to count the numbers that it goes with.
+// Absent: not known.
+//
+// People
+// ------
+// A print counts for a person only through the verified (issuer, subject) of who it was
+// made for, and only for a person that the Fort knows, never for a service. No answer has
+// that issuer or subject, a user ID, an email address or a token.
+//
+// int64 fields are JSON strings in ProtoJSON. All of them are 0 or more.
+//
+// Cases: contract-tests/replicator_stats_v1.json.
+
+// GetPrinterStatsRequest is the path and the query of
+// GET /v1/printers/{printer_id}/stats. There is no body.
+message GetPrinterStatsRequest {
+  // In the path.
+  string printer_id = 1;
+  // IANA name of the viewer's time zone, for example "America/Chicago". The 30 calendar
+  // days begin and end at midnight there, so a day may have 23 or 25 hours, and a print
+  // over midnight counts in part for each day. Absent: UTC. A name that Replicator
+  // doesn't know is refused with 400.
+  optional string tz = 2;
+}
+
+// DailyPrintTime is the print time in one calendar day.
+message DailyPrintTime {
+  // The day in the viewer's time zone, YYYY-MM-DD.
+  string date = 1;
+  // 0: counted, and nothing was printed.
+  int64 duration_s = 2;
+}
+
+// UserPrintUsage is what one person has printed on the printer.
+message UserPrintUsage {
+  // Name that is safe to show, for example "Former member" for somebody who was deleted
+  // or has left. NEVER a user ID, an email address or a token, also not when there is no
+  // name. Not unique, and identifies nobody.
+  string display_name = 1;
+  int64 duration_s = 2;
+  int64 print_count = 3;
+}
+
+// PrinterTopUsers are the people who have used the printer most.
+message PrinterTopUsers {
+  // At most 5, the longest print time first. See "People". Empty: no print counts for a
+  // person yet.
+  repeated UserPrintUsage entries = 1;
+  // See "Absent is not zero".
+  google.protobuf.Timestamp counted_since = 2;
+}
+
+// MaintenanceItem is one maintenance task of the printer.
+message MaintenanceItem {
+  // Stable ID of the task for this printer, for the path of the POST.
+  string task_id = 1;
+  // Name of the task for people.
+  string label = 2;
+  bool due_now = 3;
+  // Hours until the task is due. Absent when not known.
+  optional int64 due_in_hours = 4;
+  // When somebody last marked the task as done. Absent: never, or not known.
+  google.protobuf.Timestamp last_done_at = 5;
+}
+
+// PrinterStatsResponse holds the statistics of one printer for the caller.
+message PrinterStatsResponse {
+  string printer_id = 1;
+
+  // Time that the printer has printed in total.
+  optional int64 print_time_total_s = 2;
+  // In the 30 calendar days of daily_print_time.
+  optional int64 print_time_30d_s = 3;
+  google.protobuf.Timestamp print_time_counted_since = 4;
+
+  // May be more than the two below together: a print that still runs, or whose end is not
+  // known, is in neither.
+  optional int64 prints_total = 5;
+  optional int64 prints_finished = 6;
+  optional int64 prints_stopped_or_failed = 7;
+  google.protobuf.Timestamp prints_counted_since = 8;
+
+  // In grams. Finite, and 0 or more.
+  optional double filament_total_g = 9;
+  google.protobuf.Timestamp filament_counted_since = 10;
+
+  // The last 30 calendar days in the time zone of the request, today included, the
+  // oldest first and each at most once. A day for which the time is not known is left
+  // out, and never 0.
+  repeated DailyPrintTime daily_print_time = 11;
+
+  // ABSENT when the caller may not read the queue of the printer (queue:read). PRESENT
+  // with no entries when they may, and no print counts for a person. A client must keep
+  // the two apart: only the second one means that nobody has printed.
+  PrinterTopUsers top_users = 12;
+
+  repeated MaintenanceItem maintenance = 13;
+
+  // The caller is a verified interactive human and has printer:configure for the
+  // printer, or "*". Only for what a client shows: Replicator checks every call again.
+  bool can_configure = 14;
+
+  // When the saved access code of the printer last changed. Only for a printer with
+  // PRINTER_MANAGEMENT_MODE_DIRECT, and only when the caller has printer:configure or
+  // "*". Otherwise absent, which doesn't say why. Nothing else about the access code is
+  // ever here: not the encrypted one, no ID of a key (kid) and no hash.
+  google.protobuf.Timestamp credentials_updated_at = 15;
+}
+
+// MarkMaintenanceDoneRequest is the body of
+// POST /v1/printers/{printer_id}/maintenance/{task_id}/done. The path names the printer
+// and the task. Who did it and when come from the authenticated caller and Replicator's
+// clock, and never from the body.
+message MarkMaintenanceDoneRequest {
+  // What was done, as plain text by the caller. At most 500 Unicode characters: a longer
+  // one is refused with 400, and never cut.
+  optional string note = 1;
+}
+
+message MarkMaintenanceDoneResponse {
+  // The task after the change, with the new last_done_at. Always sent.
+  MaintenanceItem item = 1;
+}

@@ -1,0 +1,914 @@
+{
+  "summaries": [
+    {
+      "id": "print time known",
+      "body": {
+        "printer_id": "prt_5e21b7c4-93ad-4a53-8a0b-6f2f0d1c7e22",
+        "display_name": "Workshop right",
+        "driver": "PRINTER_DRIVER_BAMBU_LAN",
+        "link": {
+          "phase": "LINK_PHASE_UP",
+          "since": "2026-12-30T05:00:00Z"
+        },
+        "management_mode": "PRINTER_MANAGEMENT_MODE_DIRECT",
+        "print_time_total_s": "4442400"
+      },
+      "print_time_total_s": "4442400",
+      "binary_hex": "0a287072745f35653231623763342d393361642d346135332d386130622d366632663064316337653232120e576f726b73686f702072696768741803220a08021a0608d09fd2d906280130a0928f02"
+    },
+    {
+      "id": "never printed",
+      "body": {
+        "printer_id": "prt_5e21b7c4-93ad-4a53-8a0b-6f2f0d1c7e22",
+        "display_name": "Workshop right",
+        "driver": "PRINTER_DRIVER_BAMBU_LAN",
+        "link": {
+          "phase": "LINK_PHASE_UP",
+          "since": "2026-12-30T05:00:00Z"
+        },
+        "management_mode": "PRINTER_MANAGEMENT_MODE_DIRECT",
+        "print_time_total_s": "0"
+      },
+      "print_time_total_s": "0",
+      "binary_hex": "0a287072745f35653231623763342d393361642d346135332d386130622d366632663064316337653232120e576f726b73686f702072696768741803220a08021a0608d09fd2d90628013000"
+    },
+    {
+      "id": "print time not known",
+      "body": {
+        "printer_id": "prt_5e21b7c4-93ad-4a53-8a0b-6f2f0d1c7e22",
+        "display_name": "Workshop right",
+        "driver": "PRINTER_DRIVER_BAMBU_LAN",
+        "link": {
+          "phase": "LINK_PHASE_UP",
+          "since": "2026-12-30T05:00:00Z"
+        },
+        "management_mode": "PRINTER_MANAGEMENT_MODE_DIRECT"
+      },
+      "print_time_total_s": null,
+      "binary_hex": "0a287072745f35653231623763342d393361642d346135332d386130622d366632663064316337653232120e576f726b73686f702072696768741803220a08021a0608d09fd2d9062801"
+    }
+  ],
+  "stats_requests": [
+    {
+      "id": "UTC by default",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10"
+      },
+      "binary_hex": "0a287072745f30633661346630652d366430662d346630612d396435332d326237633165386139663130"
+    },
+    {
+      "id": "time zone of the viewer",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "tz": "America/Chicago"
+      },
+      "binary_hex": "0a287072745f30633661346630652d366430662d346630612d396435332d326237633165386139663130120f416d65726963612f4368696361676f"
+    }
+  ],
+  "stats": [
+    {
+      "id": "everything, for a person who may configure",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "print_time_total_s": "4442400",
+        "print_time_30d_s": "93600",
+        "print_time_counted_since": "2026-06-01T00:00:00Z",
+        "prints_total": "212",
+        "prints_finished": "190",
+        "prints_stopped_or_failed": "21",
+        "prints_counted_since": "2026-06-01T00:00:00Z",
+        "filament_total_g": 8123.5,
+        "filament_counted_since": "2026-07-15T12:00:00Z",
+        "daily_print_time": [
+          {
+            "date": "2026-12-03"
+          },
+          {
+            "date": "2026-12-04"
+          },
+          {
+            "date": "2026-12-05"
+          },
+          {
+            "date": "2026-12-06",
+            "duration_s": "5400"
+          },
+          {
+            "date": "2026-12-07"
+          },
+          {
+            "date": "2026-12-08"
+          },
+          {
+            "date": "2026-12-09"
+          },
+          {
+            "date": "2026-12-10"
+          },
+          {
+            "date": "2026-12-11"
+          },
+          {
+            "date": "2026-12-12"
+          },
+          {
+            "date": "2026-12-13"
+          },
+          {
+            "date": "2026-12-14"
+          },
+          {
+            "date": "2026-12-15"
+          },
+          {
+            "date": "2026-12-16"
+          },
+          {
+            "date": "2026-12-17"
+          },
+          {
+            "date": "2026-12-18"
+          },
+          {
+            "date": "2026-12-19"
+          },
+          {
+            "date": "2026-12-20"
+          },
+          {
+            "date": "2026-12-21"
+          },
+          {
+            "date": "2026-12-22"
+          },
+          {
+            "date": "2026-12-23"
+          },
+          {
+            "date": "2026-12-24"
+          },
+          {
+            "date": "2026-12-25"
+          },
+          {
+            "date": "2026-12-26"
+          },
+          {
+            "date": "2026-12-27"
+          },
+          {
+            "date": "2026-12-28"
+          },
+          {
+            "date": "2026-12-29"
+          },
+          {
+            "date": "2026-12-30"
+          },
+          {
+            "date": "2026-12-31",
+            "duration_s": "86400"
+          },
+          {
+            "date": "2027-01-01",
+            "duration_s": "1800"
+          }
+        ],
+        "top_users": {
+          "entries": [
+            {
+              "display_name": "Ada",
+              "duration_s": "2000000",
+              "print_count": "90"
+            },
+            {
+              "display_name": "Former member",
+              "duration_s": "1000000",
+              "print_count": "41"
+            }
+          ],
+          "counted_since": "2026-06-01T00:00:00Z"
+        },
+        "maintenance": [
+          {
+            "task_id": "clean_bed",
+            "label": "Clean the bed",
+            "due_now": true,
+            "last_done_at": "2026-12-01T09:00:00Z"
+          },
+          {
+            "task_id": "grease_rods",
+            "label": "Grease the rods",
+            "due_in_hours": "120"
+          },
+          {
+            "task_id": "check_belts",
+            "label": "Check the belts"
+          }
+        ],
+        "can_configure": true,
+        "credentials_updated_at": "2026-12-20T10:30:00Z"
+      },
+      "top_users": 2,
+      "binary_hex": "0a287072745f30633661346630652d366430662d346630612d396435332d32623763316538613966313010a0928f0218a0db052206088097f3d00628d40130be0138154206088097f3d006490000000080bbbf40520608c0ecddd2065a0c0a0a323032362d31322d30335a0c0a0a323032362d31322d30345a0c0a0a323032362d31322d30355a0f0a0a323032362d31322d303610982a5a0c0a0a323032362d31322d30375a0c0a0a323032362d31322d30385a0c0a0a323032362d31322d30395a0c0a0a323032362d31322d31305a0c0a0a323032362d31322d31315a0c0a0a323032362d31322d31325a0c0a0a323032362d31322d31335a0c0a0a323032362d31322d31345a0c0a0a323032362d31322d31355a0c0a0a323032362d31322d31365a0c0a0a323032362d31322d31375a0c0a0a323032362d31322d31385a0c0a0a323032362d31322d31395a0c0a0a323032362d31322d32305a0c0a0a323032362d31322d32315a0c0a0a323032362d31322d32325a0c0a0a323032362d31322d32335a0c0a0a323032362d31322d32345a0c0a0a323032362d31322d32355a0c0a0a323032362d31322d32365a0c0a0a323032362d31322d32375a0c0a0a323032362d31322d32385a0c0a0a323032362d31322d32395a0c0a0a323032362d31322d33305a100a0a323032362d31322d33311080a3055a0f0a0a323032372d30312d303110880e622c0a0b0a034164611080897a185a0a150a0d466f726d6572206d656d62657210c0843d18291206088097f3d0066a240a09636c65616e5f626564120d436c65616e207468652062656418012a06089099bad8066a200a0b6772656173655f726f6473120f4772656173652074686520726f647320786a1e0a0b636865636b5f62656c7473120f436865636b207468652062656c747370017a0608a8dc9ed906"
+    },
+    {
+      "id": "without queue:read and printer:configure",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "print_time_total_s": "4442400"
+      },
+      "top_users": null,
+      "binary_hex": "0a287072745f30633661346630652d366430662d346630612d396435332d32623763316538613966313010a0928f02"
+    },
+    {
+      "id": "with queue:read, no print counts for a person",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "top_users": {}
+      },
+      "top_users": 0,
+      "binary_hex": "0a287072745f30633661346630652d366430662d346630612d396435332d3262376331653861396631306200"
+    },
+    {
+      "id": "five people",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "top_users": {
+          "entries": [
+            {
+              "display_name": "Person 1",
+              "duration_s": "500",
+              "print_count": "1"
+            },
+            {
+              "display_name": "Person 2",
+              "duration_s": "400",
+              "print_count": "1"
+            },
+            {
+              "display_name": "Person 3",
+              "duration_s": "300",
+              "print_count": "1"
+            },
+            {
+              "display_name": "Person 4",
+              "duration_s": "200",
+              "print_count": "1"
+            },
+            {
+              "display_name": "Person 5",
+              "duration_s": "100",
+              "print_count": "1"
+            }
+          ]
+        }
+      },
+      "top_users": 5,
+      "binary_hex": "0a287072745f30633661346630652d366430662d346630612d396435332d32623763316538613966313062540a0f0a08506572736f6e203110f40318010a0f0a08506572736f6e203210900318010a0f0a08506572736f6e203310ac0218010a0f0a08506572736f6e203410c80118010a0e0a08506572736f6e203510641801"
+    },
+    {
+      "id": "nothing known",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10"
+      },
+      "top_users": null,
+      "binary_hex": "0a287072745f30633661346630652d366430662d346630612d396435332d326237633165386139663130"
+    },
+    {
+      "id": "zeros are values",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "print_time_total_s": "0",
+        "print_time_30d_s": "0",
+        "prints_total": "0",
+        "prints_finished": "0",
+        "prints_stopped_or_failed": "0",
+        "filament_total_g": 0,
+        "daily_print_time": [
+          {
+            "date": "2027-01-01"
+          }
+        ],
+        "maintenance": [
+          {
+            "task_id": "clean_bed",
+            "label": "Clean the bed",
+            "due_in_hours": "0"
+          }
+        ]
+      },
+      "top_users": null,
+      "binary_hex": "0a287072745f30633661346630652d366430662d346630612d396435332d326237633165386139663130100018002800300038004900000000000000005a0c0a0a323032372d30312d30316a1c0a09636c65616e5f626564120d436c65616e20746865206265642000"
+    }
+  ],
+  "invalid_stats": [
+    {
+      "id": "no printer_id",
+      "body": {
+        "printer_id": ""
+      }
+    },
+    {
+      "id": "six people",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "top_users": {
+          "entries": [
+            {
+              "display_name": "Person",
+              "duration_s": "1",
+              "print_count": "1"
+            },
+            {
+              "display_name": "Person",
+              "duration_s": "1",
+              "print_count": "1"
+            },
+            {
+              "display_name": "Person",
+              "duration_s": "1",
+              "print_count": "1"
+            },
+            {
+              "display_name": "Person",
+              "duration_s": "1",
+              "print_count": "1"
+            },
+            {
+              "display_name": "Person",
+              "duration_s": "1",
+              "print_count": "1"
+            },
+            {
+              "display_name": "Person",
+              "duration_s": "1",
+              "print_count": "1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "people not by print time",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "top_users": {
+          "entries": [
+            {
+              "display_name": "Person 5",
+              "duration_s": "100",
+              "print_count": "1"
+            },
+            {
+              "display_name": "Person 4",
+              "duration_s": "200",
+              "print_count": "1"
+            },
+            {
+              "display_name": "Person 3",
+              "duration_s": "300",
+              "print_count": "1"
+            },
+            {
+              "display_name": "Person 2",
+              "duration_s": "400",
+              "print_count": "1"
+            },
+            {
+              "display_name": "Person 1",
+              "duration_s": "500",
+              "print_count": "1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "person without a name",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "top_users": {
+          "entries": [
+            {
+              "duration_s": "1",
+              "print_count": "1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "email address as a name",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "top_users": {
+          "entries": [
+            {
+              "display_name": "ada@example.com",
+              "duration_s": "1",
+              "print_count": "1"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "31 days",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "daily_print_time": [
+          {
+            "date": "2026-12-02"
+          },
+          {
+            "date": "2026-12-03"
+          },
+          {
+            "date": "2026-12-04"
+          },
+          {
+            "date": "2026-12-05"
+          },
+          {
+            "date": "2026-12-06",
+            "duration_s": "5400"
+          },
+          {
+            "date": "2026-12-07"
+          },
+          {
+            "date": "2026-12-08"
+          },
+          {
+            "date": "2026-12-09"
+          },
+          {
+            "date": "2026-12-10"
+          },
+          {
+            "date": "2026-12-11"
+          },
+          {
+            "date": "2026-12-12"
+          },
+          {
+            "date": "2026-12-13"
+          },
+          {
+            "date": "2026-12-14"
+          },
+          {
+            "date": "2026-12-15"
+          },
+          {
+            "date": "2026-12-16"
+          },
+          {
+            "date": "2026-12-17"
+          },
+          {
+            "date": "2026-12-18"
+          },
+          {
+            "date": "2026-12-19"
+          },
+          {
+            "date": "2026-12-20"
+          },
+          {
+            "date": "2026-12-21"
+          },
+          {
+            "date": "2026-12-22"
+          },
+          {
+            "date": "2026-12-23"
+          },
+          {
+            "date": "2026-12-24"
+          },
+          {
+            "date": "2026-12-25"
+          },
+          {
+            "date": "2026-12-26"
+          },
+          {
+            "date": "2026-12-27"
+          },
+          {
+            "date": "2026-12-28"
+          },
+          {
+            "date": "2026-12-29"
+          },
+          {
+            "date": "2026-12-30"
+          },
+          {
+            "date": "2026-12-31",
+            "duration_s": "86400"
+          },
+          {
+            "date": "2027-01-01",
+            "duration_s": "1800"
+          }
+        ]
+      }
+    },
+    {
+      "id": "a day twice",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "daily_print_time": [
+          {
+            "date": "2026-12-31"
+          },
+          {
+            "date": "2026-12-31"
+          }
+        ]
+      }
+    },
+    {
+      "id": "newest day first",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "daily_print_time": [
+          {
+            "date": "2027-01-01"
+          },
+          {
+            "date": "2026-12-31"
+          }
+        ]
+      }
+    },
+    {
+      "id": "day that is no date",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "daily_print_time": [
+          {
+            "date": "2026-02-30"
+          }
+        ]
+      }
+    },
+    {
+      "id": "negative print time",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "print_time_total_s": "-1"
+      }
+    },
+    {
+      "id": "negative filament",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "filament_total_g": -0.5
+      }
+    },
+    {
+      "id": "filament that is no number",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "filament_total_g": "NaN"
+      }
+    },
+    {
+      "id": "more ended prints than prints",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "prints_total": "2",
+        "prints_finished": "2",
+        "prints_stopped_or_failed": "1"
+      }
+    },
+    {
+      "id": "task without an ID",
+      "body": {
+        "printer_id": "prt_0c6a4f0e-6d0f-4f0a-9d53-2b7c1e8a9f10",
+        "maintenance": [
+          {
+            "label": "Clean the bed"
+          }
+        ]
+      }
+    }
+  ],
+  "done_requests": [
+    {
+      "id": "without a note",
+      "body": {},
+      "binary_hex": ""
+    },
+    {
+      "id": "with a note",
+      "body": {
+        "note": "Cleaned with IPA"
+      },
+      "binary_hex": "0a10436c65616e6564207769746820495041"
+    },
+    {
+      "id": "longest note",
+      "body": {
+        "note": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+      },
+      "binary_hex": "0ae807c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9"
+    }
+  ],
+  "invalid_done_requests": [
+    {
+      "id": "note too long",
+      "body": {
+        "note": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+      }
+    },
+    {
+      "id": "who did it",
+      "body": {
+        "done_by": "Ada"
+      }
+    },
+    {
+      "id": "when it was done",
+      "body": {
+        "last_done_at": "2026-12-01T09:00:00Z"
+      }
+    }
+  ],
+  "done_responses": [
+    {
+      "id": "done",
+      "body": {
+        "item": {
+          "task_id": "clean_bed",
+          "label": "Clean the bed",
+          "due_in_hours": "200",
+          "last_done_at": "2027-01-01T12:00:00Z"
+        }
+      },
+      "binary_hex": "0a250a09636c65616e5f626564120d436c65616e207468652062656420c8012a0608c0aaded906"
+    }
+  ],
+  "statuses": [
+    {
+      "id": "available",
+      "body": {
+        "printer_id": "prt_5e21b7c4-93ad-4a53-8a0b-6f2f0d1c7e22",
+        "display_name": "Workshop right",
+        "driver": "PRINTER_DRIVER_BAMBU_LAN",
+        "link": {
+          "phase": "LINK_PHASE_UP",
+          "since": "2026-12-30T05:00:00Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_FRESH",
+        "observed_at": "2026-12-30T05:10:00Z",
+        "state": "PRINTER_STATE_IDLE",
+        "management_mode": "PRINTER_MANAGEMENT_MODE_BRIDGED",
+        "control_availability": "PRINTER_CONTROL_AVAILABILITY_AVAILABLE"
+      },
+      "may_control": true,
+      "binary_hex": "0a287072745f35653231623763342d393361642d346135332d386130622d366632663064316337653232120e576f726b73686f702072696768741803220a08021a0608d09fd2d9062801320608a8a4d2d906380170027801"
+    },
+    {
+      "id": "watch only",
+      "body": {
+        "printer_id": "prt_5e21b7c4-93ad-4a53-8a0b-6f2f0d1c7e22",
+        "display_name": "Workshop right",
+        "driver": "PRINTER_DRIVER_BAMBU_LAN",
+        "link": {
+          "phase": "LINK_PHASE_UP",
+          "since": "2026-12-30T05:00:00Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_FRESH",
+        "observed_at": "2026-12-30T05:10:00Z",
+        "state": "PRINTER_STATE_IDLE",
+        "management_mode": "PRINTER_MANAGEMENT_MODE_BRIDGED",
+        "control_availability": "PRINTER_CONTROL_AVAILABILITY_WATCH_ONLY"
+      },
+      "may_control": false,
+      "binary_hex": "0a287072745f35653231623763342d393361642d346135332d386130622d366632663064316337653232120e576f726b73686f702072696768741803220a08021a0608d09fd2d9062801320608a8a4d2d906380170027802"
+    },
+    {
+      "id": "Developer Mode off",
+      "body": {
+        "printer_id": "prt_5e21b7c4-93ad-4a53-8a0b-6f2f0d1c7e22",
+        "display_name": "Workshop right",
+        "driver": "PRINTER_DRIVER_BAMBU_LAN",
+        "link": {
+          "phase": "LINK_PHASE_UP",
+          "since": "2026-12-30T05:00:00Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_FRESH",
+        "observed_at": "2026-12-30T05:10:00Z",
+        "state": "PRINTER_STATE_IDLE",
+        "management_mode": "PRINTER_MANAGEMENT_MODE_BRIDGED",
+        "control_availability": "PRINTER_CONTROL_AVAILABILITY_DEVELOPER_MODE_OFF"
+      },
+      "may_control": false,
+      "binary_hex": "0a287072745f35653231623763342d393361642d346135332d386130622d366632663064316337653232120e576f726b73686f702072696768741803220a08021a0608d09fd2d9062801320608a8a4d2d906380170027803"
+    },
+    {
+      "id": "unavailable",
+      "body": {
+        "printer_id": "prt_5e21b7c4-93ad-4a53-8a0b-6f2f0d1c7e22",
+        "display_name": "Workshop right",
+        "driver": "PRINTER_DRIVER_BAMBU_LAN",
+        "link": {
+          "phase": "LINK_PHASE_UP",
+          "since": "2026-12-30T05:00:00Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_FRESH",
+        "observed_at": "2026-12-30T05:10:00Z",
+        "state": "PRINTER_STATE_IDLE",
+        "management_mode": "PRINTER_MANAGEMENT_MODE_BRIDGED",
+        "control_availability": "PRINTER_CONTROL_AVAILABILITY_UNAVAILABLE"
+      },
+      "may_control": false,
+      "binary_hex": "0a287072745f35653231623763342d393361642d346135332d386130622d366632663064316337653232120e576f726b73686f702072696768741803220a08021a0608d09fd2d9062801320608a8a4d2d906380170027804"
+    },
+    {
+      "id": "not sent",
+      "body": {
+        "printer_id": "prt_5e21b7c4-93ad-4a53-8a0b-6f2f0d1c7e22",
+        "display_name": "Workshop right",
+        "driver": "PRINTER_DRIVER_ELEGOO_CC2",
+        "link": {
+          "phase": "LINK_PHASE_UP",
+          "since": "2026-12-30T05:00:00Z"
+        },
+        "freshness": "OBSERVATION_FRESHNESS_FRESH",
+        "observed_at": "2026-12-30T05:10:00Z",
+        "state": "PRINTER_STATE_IDLE",
+        "management_mode": "PRINTER_MANAGEMENT_MODE_BRIDGED"
+      },
+      "may_control": false,
+      "binary_hex": "0a287072745f35653231623763342d393361642d346135332d386130622d366632663064316337653232120e576f726b73686f702072696768741801220a08021a0608d09fd2d9062801320608a8a4d2d90638017002"
+    }
+  ],
+  "link_updates": [
+    {
+      "id": "available",
+      "body": {
+        "link_update": {
+          "local_link_gen": "2",
+          "link": {
+            "phase": "LINK_PHASE_UP",
+            "since": "2026-12-30T05:00:00Z"
+          },
+          "allow_control": true,
+          "control_availability": "PRINTER_CONTROL_AVAILABILITY_AVAILABLE"
+        }
+      },
+      "may_control": true,
+      "binary_hex": "12120802120a08021a0608d09fd2d90618012001"
+    },
+    {
+      "id": "watch only",
+      "body": {
+        "link_update": {
+          "local_link_gen": "2",
+          "link": {
+            "phase": "LINK_PHASE_UP",
+            "since": "2026-12-30T05:00:00Z"
+          },
+          "control_availability": "PRINTER_CONTROL_AVAILABILITY_WATCH_ONLY"
+        }
+      },
+      "may_control": false,
+      "binary_hex": "12100802120a08021a0608d09fd2d9062002"
+    },
+    {
+      "id": "Developer Mode off",
+      "body": {
+        "link_update": {
+          "local_link_gen": "2",
+          "link": {
+            "phase": "LINK_PHASE_UP",
+            "since": "2026-12-30T05:00:00Z"
+          },
+          "allow_control": true,
+          "control_availability": "PRINTER_CONTROL_AVAILABILITY_DEVELOPER_MODE_OFF"
+        }
+      },
+      "may_control": false,
+      "binary_hex": "12120802120a08021a0608d09fd2d90618012003"
+    },
+    {
+      "id": "unavailable",
+      "body": {
+        "link_update": {
+          "local_link_gen": "2",
+          "link": {
+            "phase": "LINK_PHASE_UP",
+            "since": "2026-12-30T05:00:00Z"
+          },
+          "allow_control": true,
+          "control_availability": "PRINTER_CONTROL_AVAILABILITY_UNAVAILABLE"
+        }
+      },
+      "may_control": false,
+      "binary_hex": "12120802120a08021a0608d09fd2d90618012004"
+    },
+    {
+      "id": "not sent, from an older Scope",
+      "body": {
+        "link_update": {
+          "local_link_gen": "2",
+          "link": {
+            "phase": "LINK_PHASE_UP",
+            "since": "2026-12-30T05:00:00Z"
+          },
+          "allow_control": true
+        }
+      },
+      "may_control": false,
+      "binary_hex": "12100802120a08021a0608d09fd2d9061801"
+    },
+    {
+      "id": "available without allow_control",
+      "body": {
+        "link_update": {
+          "local_link_gen": "2",
+          "link": {
+            "phase": "LINK_PHASE_UP",
+            "since": "2026-12-30T05:00:00Z"
+          },
+          "control_availability": "PRINTER_CONTROL_AVAILABILITY_AVAILABLE"
+        }
+      },
+      "may_control": false,
+      "binary_hex": "12100802120a08021a0608d09fd2d9062001"
+    }
+  ],
+  "unknown_availability": [
+    {
+      "id": "name",
+      "body": {
+        "printer_id": "prt_5e21b7c4-93ad-4a53-8a0b-6f2f0d1c7e22",
+        "control_availability": "PRINTER_CONTROL_AVAILABILITY_NEWER"
+      },
+      "number": 0
+    },
+    {
+      "id": "number",
+      "body": {
+        "printer_id": "prt_5e21b7c4-93ad-4a53-8a0b-6f2f0d1c7e22",
+        "control_availability": 99
+      },
+      "number": 99
+    }
+  ],
+  "fields": {
+    "GetPrinterStatsRequest": [
+      "printer_id",
+      "tz"
+    ],
+    "DailyPrintTime": [
+      "date",
+      "duration_s"
+    ],
+    "UserPrintUsage": [
+      "display_name",
+      "duration_s",
+      "print_count"
+    ],
+    "PrinterTopUsers": [
+      "entries",
+      "counted_since"
+    ],
+    "MaintenanceItem": [
+      "task_id",
+      "label",
+      "due_now",
+      "due_in_hours",
+      "last_done_at"
+    ],
+    "PrinterStatsResponse": [
+      "printer_id",
+      "print_time_total_s",
+      "print_time_30d_s",
+      "print_time_counted_since",
+      "prints_total",
+      "prints_finished",
+      "prints_stopped_or_failed",
+      "prints_counted_since",
+      "filament_total_g",
+      "filament_counted_since",
+      "daily_print_time",
+      "top_users",
+      "maintenance",
+      "can_configure",
+      "credentials_updated_at"
+    ],
+    "MarkMaintenanceDoneRequest": [
+      "note"
+    ],
+    "MarkMaintenanceDoneResponse": [
+      "item"
+    ]
+  }
+}

@@ -76,6 +76,9 @@ enum PrinterDriver {
   PRINTER_DRIVER_ELEGOO_CC2 = 1;
   // Simulated, for tests. There is no physical printer behind it.
   PRINTER_DRIVER_FAKE = 2;
+  // Bambu Lab printer in LAN-Only Mode, over the local network and without the
+  // vendor's cloud.
+  PRINTER_DRIVER_BAMBU_LAN = 3;
 }
 
 // PrinterManagementMode says what connects to a printer, and so where its credentials
@@ -92,6 +95,26 @@ enum PrinterManagementMode {
   // bridge is connected now. The credentials are only in the OS keychain of the user's
   // machine, and are NEVER sent to Replicator.
   PRINTER_MANAGEMENT_MODE_BRIDGED = 2;
+}
+
+// PrinterControlAvailability says whether the printer can be controlled, or only
+// watched. It is about the printer and its configuration, never about the caller: it
+// gives no permission, and never says that the bed is clear or that a print may start.
+//
+// Clients offer control ONLY for AVAILABLE. Every other value, also one that they don't
+// know, means that the printer can only be watched.
+enum PrinterControlAvailability {
+  // Not known, for example not confirmed yet, or from a sender that doesn't send it.
+  // Clients MUST fail closed: watch only.
+  PRINTER_CONTROL_AVAILABILITY_UNSPECIFIED = 0;
+  // Control is allowed in the configuration, and the printer was confirmed to accept it.
+  PRINTER_CONTROL_AVAILABILITY_AVAILABLE = 1;
+  // Somebody set the printer up to be watched only. Not a fault.
+  PRINTER_CONTROL_AVAILABILITY_WATCH_ONLY = 2;
+  // Control is wanted, but Developer Mode is off in the firmware of the printer.
+  PRINTER_CONTROL_AVAILABILITY_DEVELOPER_MODE_OFF = 3;
+  // Control isn't available for another reason.
+  PRINTER_CONTROL_AVAILABILITY_UNAVAILABLE = 4;
 }
 
 // LinkPhase is the phase of Replicator's connection to a printer.
@@ -113,7 +136,8 @@ message LinkState {
   // printer. It then doesn't connect, and never falls back to another access code.
   // Never the text of an error, a host name, an address or a serial number. A reader
   // accepts a code that it doesn't know. Empty when the link is up or the reason is
-  // not known.
+  // not known. Why a printer with a link that is up can't be controlled is never here,
+  // but in PrinterStatus.control_availability.
   string reason = 2;
   // When the link entered this phase, by Replicator's clock. Always sent.
   google.protobuf.Timestamp since = 3;
@@ -185,6 +209,10 @@ message PrinterSummary {
   LinkState link = 4;
   // Read this before asking for an access code. UNSPECIFIED is never DIRECT.
   PrinterManagementMode management_mode = 5;
+  // Time that the printer has printed in total, in seconds. Absent when not known, and
+  // never 0 for that. As PrinterStatsResponse.print_time_total_s (stats.proto). A JSON
+  // string in ProtoJSON.
+  optional int64 print_time_total_s = 6;
 }
 
 // PrinterStatus is a printer with its last observation. The table at the top of
@@ -217,6 +245,9 @@ message PrinterStatus {
   repeated int32 exception_codes = 13;
   // As PrinterSummary.management_mode. Not part of the observation.
   PrinterManagementMode management_mode = 14;
+  // Whether the printer can be controlled or only watched. Not part of the observation.
+  // UNSPECIFIED is never AVAILABLE.
+  PrinterControlAvailability control_availability = 15;
 }
 
 // ListPrintersRequest holds the query parameters of GET /v1/printers, named as
