@@ -44,6 +44,7 @@ interface Step {
   running?: Record<string, number>;
   started?: string[];
   without_nexus?: boolean;
+  without_worker_timeout?: boolean;
   instance?: string;
   project?: string;
   url?: string;
@@ -84,6 +85,7 @@ const vectors = JSON.parse(
   snapshots: { id: string; state: string; body: JsonValue }[];
   urls: { id: string; value: string; stored: string | null }[];
   patches: { id: string; body: JsonObject; status: number }[];
+  worker_timeouts: { id: string; value?: JsonValue; seconds: number | null; stored: number | null }[];
   sequences: { id: string; steps: Step[] }[];
   access: { id: string; method: string; caller: string; rules: Rule[]; status: number }[];
   origin_access: { id: string; method: string; rules: Rule[]; status: number }[];
@@ -217,6 +219,7 @@ class Server {
   private held = new Set<string>();
   private connected = new Set<string>();
   private nexusSeeded = false;
+  private timeoutSeeded = false;
   private instances = new Map<string, Step>();
   /** By share, only those with a record. */
   private owners = new Map<string, string[]>();
@@ -235,6 +238,8 @@ class Server {
     if (seed.nexusUrls.length === 0) seed.nexusUrls = [...(step.config_dir_urls ?? [])];
     const importsNexus = !this.nexusSeeded && !withoutNexus;
     if (withoutNexus) Object.assign(seed, nexusPart(create(proto.RuntimeSettingsSchema)));
+    const knowsTimeout = !withoutNexus && !step.without_worker_timeout;
+    seed.workerTimeoutSeconds = knowsTimeout ? (seed.workerTimeoutSeconds ?? 7200) : undefined;
     if (!this.settings) {
       if (seed.autoSwitch === AutoSwitchMode.UNSPECIFIED) seed.autoSwitch = AutoSwitchMode.OFF;
       if (!checkSettings(seed)) return false;
@@ -243,6 +248,7 @@ class Server {
       this.history.set(1n, seed);
       this.updatedAt = "2026-12-30T08:00:00Z";
       this.nexusSeeded = !withoutNexus;
+      this.timeoutSeeded = knowsTimeout;
     } else if (!this.nexusSeeded && !withoutNexus) {
       const next = Object.assign(clone(proto.RuntimeSettingsSchema, this.settings), nexusPart(seed));
       if (!checkSettings(next)) return false;
@@ -251,6 +257,14 @@ class Server {
       this.updatedAt = "2026-12-30T08:00:00Z";
       this.updatedBy = "";
       this.nexusSeeded = true;
+    }
+    if (knowsTimeout && !this.timeoutSeeded) {
+      this.settings = clone(proto.RuntimeSettingsSchema, this.settings);
+      this.settings.workerTimeoutSeconds = seed.workerTimeoutSeconds;
+      this.history.set(++this.revision, this.settings);
+      this.updatedAt = "2026-12-30T08:00:00Z";
+      this.updatedBy = "";
+      this.timeoutSeeded = true;
     }
     const use = (purpose: string, otherwise: string) =>
       (step.credentials?.[purpose] ?? [otherwise]).map((c) => enumFromJson(proto.NexusCredentialSchema, c));
@@ -581,6 +595,7 @@ class Server {
     next.defaultNexusJobsUrl = req.defaultNexusJobsUrl ?? old.defaultNexusJobsUrl;
     if (req.scopedNexusJobsUrls) next.scopedNexusJobsUrls = req.scopedNexusJobsUrls.destinations;
     if (req.nexusWebhookSubscriptions) next.nexusWebhookSubscriptions = req.nexusWebhookSubscriptions.subscriptions;
+    next.workerTimeoutSeconds = req.workerTimeoutSeconds ?? old.workerTimeoutSeconds;
     if (!checkSettings(next)) return { status: 422 };
     const same = (a: JsonValue, b: JsonValue) => JSON.stringify(a) === JSON.stringify(b);
     // Every setting, also the empty ones.
@@ -595,7 +610,7 @@ class Server {
     }
     if (this.takesAway(next)) return { status: 422, code: "in_use" };
 
-    const nexusChanges = proto.RuntimeSettingsSchema.fields
+    const laterChanges = proto.RuntimeSettingsSchema.fields
       .filter((f) => f.number > 3)
       .map((f) => ({ setting: f.name, from: was[f.name]!, to: will[f.name]! }))
       .filter((c) => !same(c.from, c.to));
@@ -610,7 +625,7 @@ class Server {
         to: next.advertiseNotificationPath,
       },
     ].filter((c) => c.from !== c.to);
-    changes.push(...nexusChanges);
+    changes.push(...laterChanges);
     let audit: Audit | undefined;
     if (changes.length > 0) {
       this.settings = next;
@@ -789,6 +804,25 @@ describe("flow runtime settings", () => {
     expect(emptyServer().patch({ expected_revision: "1", ...body }, false, "").status).toBe(status);
   });
 
+  // An explicit 0 (unlimited) is never the same as an absent field.
+  it.each(vectors.worker_timeouts)("worker timeout $id", ({ value, seconds, stored }) => {
+    const body: JsonObject = value === undefined ? {} : { worker_timeout_seconds: value };
+    for (const schema of [proto.RuntimeSettingsSchema, proto.PatchRuntimeSettingsRequestSchema]) {
+      if (stored === null) {
+        expect(() => proto.fromWireJson(schema, body)).toThrow();
+        continue;
+      }
+      const msg = fromBinary(schema, toBinary(schema, proto.fromWireJson(schema, body)));
+      expect(msg.workerTimeoutSeconds).toBe(seconds ?? undefined);
+      expect(proto.toWireJson(schema, msg)).toEqual(seconds === null ? {} : { worker_timeout_seconds: seconds });
+    }
+    const server = new Server();
+    expect(server.start({ flags: { worker_timeout_seconds: 3600 } })).toBe(true);
+    const { status } = server.patch({ expected_revision: "1", ...body }, false, "");
+    expect(status).toBe(stored === null ? 422 : 200);
+    expect(server.get().settings!.workerTimeoutSeconds).toBe(stored ?? 3600);
+  });
+
   it("has no place for a secret or a path on the host", () => {
     const names = (m: DescMessage): string[] => m.fields.flatMap((f) => [f.name, ...(f.message ? names(f.message) : [])]);
     const all = [...names(proto.GetRuntimeSettingsResponseSchema), ...names(proto.PatchRuntimeSettingsRequestSchema)];
@@ -809,13 +843,18 @@ describe("flow runtime settings", () => {
     expect(proto.NexusWebhookSubscriptionSchema.fields.map((f) => f.name)).toEqual(["subscription_id"]);
   });
 
-  it("writes an explicit false or OFF and leaves out what is unset", () => {
+  it("writes an explicit false, 0 or OFF and leaves out what is unset", () => {
     const write = (init: MessageInitShape<typeof proto.PatchRuntimeSettingsRequestSchema>) =>
       proto.toWireJsonString(
         proto.PatchRuntimeSettingsRequestSchema,
         create(proto.PatchRuntimeSettingsRequestSchema, init),
       );
     expect(write({ expectedRevision: 4n })).toBe('{"expected_revision":"4"}');
+    for (const seconds of [0, 7200]) {
+      expect(write({ expectedRevision: 4n, workerTimeoutSeconds: seconds })).toBe(
+        `{"expected_revision":"4","worker_timeout_seconds":${seconds}}`,
+      );
+    }
     expect(
       write({
         expectedRevision: 4n,
