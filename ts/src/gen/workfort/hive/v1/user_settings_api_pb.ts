@@ -189,7 +189,8 @@ export const DeviceGrantSchema: GenMessage<DeviceGrant> = /*@__PURE__*/
  */
 export type PutDeviceGrantsRequest = Message<"workfort.hive.v1.PutDeviceGrantsRequest"> & {
   /**
-   * Replaces all grants; an empty list removes them. At most 256.
+   * Replaces all grants; an empty list removes them. There is no limit on the number
+   * of grants.
    *
    * @generated from field: repeated workfort.hive.v1.DeviceGrantee grants = 1;
    */

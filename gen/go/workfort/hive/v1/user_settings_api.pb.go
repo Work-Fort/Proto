@@ -341,7 +341,8 @@ func (x *DeviceGrant) GetCreatedAt() *timestamppb.Timestamp {
 // /v1/me/devices/{kind}/{serial}/grants.
 type PutDeviceGrantsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Replaces all grants; an empty list removes them. At most 256.
+	// Replaces all grants; an empty list removes them. There is no limit on the number
+	// of grants.
 	Grants        []*DeviceGrantee `protobuf:"bytes,1,rep,name=grants,proto3" json:"grants,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache

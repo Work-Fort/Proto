@@ -1,0 +1,1 @@
+{"caller":{"subject":"u-1","auth_method":"oidc","email":"u1@example.com","groups":["developers"],"origin_node_id":"node-c"},"request":{"grants":[{"kind":"agent","id":"agt_1"},{"kind":"team","id":"tm_1"}]},"expected_registration_epoch":"3"}

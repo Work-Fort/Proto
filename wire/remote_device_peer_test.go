@@ -43,6 +43,7 @@ func remoteDevicePeerSamples() map[string]proto.Message {
 	vmTarget := &nexusv1.PeerRemoteDeviceTarget{Target: &nexusv1.PeerRemoteDeviceTarget_Vm{
 		Vm: &nexusv1.PeerAttachVMTarget{VmId: "vm-1", VmInstanceId: "run-1"},
 	}}
+	sessionGrantees := []*nexusv1.RemoteDeviceSessionGrantee{{Kind: "agent", Id: "agt_1"}, {Kind: "team", Id: "tm_1"}}
 	const p = "nexus/v1/remote_device_peer_"
 	return map[string]proto.Message{
 		p + "query_request.json": &nexusv1.QueryLocalRemoteDevicesRequest{
@@ -74,6 +75,28 @@ func remoteDevicePeerSamples() map[string]proto.Message {
 			Caller:            caller,
 			Request:           &nexusv1.LeaseRemoteDeviceRequest{VmId: "vm-1", TtlSec: 3600},
 			OidcAuthorization: "Bearer example", ExpectedRegistrationEpoch: 3,
+		},
+		p + "session_grants_get_request.json": &nexusv1.PeerGetRemoteDeviceSessionGrantsRequest{
+			Caller: caller, ExpectedRegistrationEpoch: 3,
+		},
+		p + "session_grants_put_request.json": &nexusv1.PeerPutRemoteDeviceSessionGrantsRequest{
+			Caller: caller, Request: &nexusv1.PutRemoteDeviceSessionGrantsRequest{Grants: sessionGrantees},
+			ExpectedRegistrationEpoch: 3,
+		},
+		p + "session_grants_put_request_clear.json": &nexusv1.PeerPutRemoteDeviceSessionGrantsRequest{
+			Caller: caller, Request: &nexusv1.PutRemoteDeviceSessionGrantsRequest{}, ExpectedRegistrationEpoch: 3,
+		},
+		"nexus/v1/remote_device_session.json": &nexusv1.RemoteDevice{
+			Id: "rdev_3", Kind: "serial", Serial: "session-1", Owner: "u-1", SessionOnly: true,
+		},
+		"nexus/v1/remote_device_session_grants.json": &nexusv1.RemoteDeviceSessionGrants{
+			DeviceId: "rdev_3", Kind: "serial", Serial: "session-1", Grants: sessionGrantees,
+		},
+		"nexus/v1/remote_device_session_grants_empty.json": &nexusv1.RemoteDeviceSessionGrants{
+			DeviceId: "rdev_3", Kind: "serial", Serial: "session-1",
+		},
+		"nexus/v1/put_remote_device_session_grants_request.json": &nexusv1.PutRemoteDeviceSessionGrantsRequest{
+			Grants: sessionGrantees,
 		},
 		p + "attach_request_vm.json": &nexusv1.PeerAttachRemoteDeviceRequest{
 			Caller: attachCaller, WorkerPrincipal: "u-1", ExpectedOwner: "u-1",

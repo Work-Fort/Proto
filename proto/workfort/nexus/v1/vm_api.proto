@@ -650,6 +650,53 @@ message RemoteDevice {
   // Another process on the client's machine holds the device. Advisory: it can
   // be stale, and a busy device can still be leased.
   bool busy = 8;
+  // From RemoteDeviceRegistration.session_only: who may use the device is in
+  // RemoteDeviceSessionGrants and never in standing grants. An older Nexus knows no
+  // such device and leaves it false, also when the client registered it with true.
+  bool session_only = 9;
+}
+
+// RemoteDeviceSessionGrantee is an agent, or every member of a team, that may use a
+// session-only device.
+message RemoteDeviceSessionGrantee {
+  // "agent" or "team".
+  string kind = 1;
+  // Canonical agent ID or team ID, never a name.
+  string id = 2;
+}
+
+// RemoteDeviceSessionGrants says who may use a session-only device
+// (RemoteDevice.session_only), besides its owner. It is the answer of GET and PUT
+// /v1/remote-devices/{id}/session-grants.
+//
+// Only the owner of the device may call these routes; everyone else gets 403, or 404
+// when they may not see the device. A device that isn't session-only has no session
+// grants: 400. Any node takes the calls and routes them to the node that the device is
+// registered to, with the 409 and 503 of RemoteDeviceLease.
+//
+// The list exists only in the memory of that node, for one live registration:
+//   - A new registration starts with an empty list, also one with the same serial.
+//   - It is gone when the share ends, the tunnel disconnects or the node restarts.
+//   - It is never stored in Hive, and standing grants in Hive never add to it.
+//
+// To check a grantee, Nexus sends the whole list to Hive as
+// workfort.hive.v1.CheckAuthzRequest.session_grants, also when it is empty. After a
+// change, rechecks of existing leases use the new list.
+message RemoteDeviceSessionGrants {
+  // RemoteDevice.id.
+  string device_id = 1;
+  string kind = 2;
+  string serial = 3;
+  // Empty means that nobody is allowed. There is no limit on the number of grants.
+  repeated RemoteDeviceSessionGrantee grants = 4;
+}
+
+// PutRemoteDeviceSessionGrantsRequest is the body of PUT
+// /v1/remote-devices/{id}/session-grants. See RemoteDeviceSessionGrants.
+message PutRemoteDeviceSessionGrantsRequest {
+  // Replaces the whole list; an empty one clears it, so that nobody is allowed. There
+  // is no limit on the number of grants, only on the size of a request in general.
+  repeated RemoteDeviceSessionGrantee grants = 1;
 }
 
 // RemoteDeviceList is the answer of GET /v1/remote-devices: the connected
