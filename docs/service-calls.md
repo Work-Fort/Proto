@@ -317,6 +317,10 @@ Some hand-written readers would misread the generated form without an error:
     to stored grants. So Nexus always sets it for a session-only device, and Hive checks
     whether it is present, not whether its lists are empty. It can't be combined with
     `owner_lend`.
+  - `device:use` is the capability in the request, not a policy rule that the listed agent
+    or team member needs as well: being on the list is enough, as with standing grants.
+    Disabled agents, and restricted API keys without `device:use` in their scopes, are still
+    denied. `owner_lend` keeps its policy check for `device:use`.
   - Hive adopts `session_grants` first. Nexus accepts only `allowed` with the reason
     `session_agent` or `session_team`. An older Hive ignores the field and answers from stored
     grants with `granted_agent` or `granted_team`, which Nexus takes as a denial.

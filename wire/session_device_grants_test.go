@@ -17,11 +17,10 @@ import (
 
 type sessionGrantVectors struct {
 	Principals []struct {
-		ID        string   `json:"id"`
-		Kind      string   `json:"kind"`
-		Access    string   `json:"access"`
-		DeviceUse bool     `json:"device_use"`
-		Teams     []string `json:"teams"`
+		ID     string   `json:"id"`
+		Kind   string   `json:"kind"`
+		Access string   `json:"access"`
+		Teams  []string `json:"teams"`
 	} `json:"principals"`
 	Grants []struct {
 		Owner  string `json:"owner"`
@@ -81,7 +80,8 @@ func (v *sessionGrantVectors) check(caller *authzCaller, req *hivev1.CheckAuthzR
 		if p.ID != req.Principal {
 			continue
 		}
-		if !p.DeviceUse || p.Kind == "agent" && p.Access != "AGENT_ACCESS_STATE_ACTIVE" {
+		// Being listed is enough: the policy (device_use) is not checked.
+		if p.Kind == "agent" && p.Access != "AGENT_ACCESS_STATE_ACTIVE" {
 			return answer(false, "missing_capability")
 		}
 		if session != nil {
