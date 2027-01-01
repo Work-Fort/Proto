@@ -469,6 +469,7 @@ exists here and at least one side still uses a hand-written struct.
 | Clients → Sharkfin | the caller's own order of sub-channels in the sidebar (`GET /api/v1/me/sidebar-order`, `PUT /api/v1/me/sidebar-order/{parent_channel_id}`); see [Sidebar order in Sharkfin](#sidebar-order-in-sharkfin) | `sharkfin/v1/sidebar_order_api.proto` | Defined; new here |
 | Clients, agents → Sharkfin | the later messages that link to a message with `#channel#N` (`GET /api/v1/channels/{channel}/messages/{seq}/references`); see [Message references in Sharkfin](#message-references-in-sharkfin) | `sharkfin/v1/message_references_api.proto` | Defined; new here |
 | Clients, agents → Sharkfin | Live Design sessions: start, read, publish, end, report an error (`/api/v1/live-designs...`, `GET /api/v1/channels/{channel}/live-designs`), and their `/ws` events; see [Live Design in Sharkfin](#live-design-in-sharkfin) | `sharkfin/v1/live_design.proto` | Defined; new here |
+| Clients → Sharkfin | link previews of messages, in the history and `message.new`, and the `message.link_previews` event of `/ws`; see [Link previews in Sharkfin](#link-previews-in-sharkfin) | `LinkPreview` (`sharkfin/v1/message_api.proto`), `MessageLinkPreviewsUpdated` (`sharkfin/v1/socket.proto`) | Defined; new here |
 | Clients → Sharkfin | profile avatars (`/api/v1/me/avatar`, `GET /api/v1/avatars/{avatar_ref}`), custom status and appearing offline (`/api/v1/me/status`), auto-away (`/api/v1/auto-away-policy`, `/api/v1/me/auto-away`), and their `/ws` events; see [Profiles and auto-away in Sharkfin](#profiles-and-auto-away-in-sharkfin) | `sharkfin/v1/profile_status.proto` | Defined; new here |
 | Clients, agents → Sharkfin | which agents a post in a channel wakes (`/api/v1/me/wake-channels...`, `/api/v1/channels/{channel}/wake-agents...`); see [Channel wakes in Sharkfin](#channel-wakes-in-sharkfin) | `sharkfin/v1/wake_channel_api.proto` | Defined; new here |
 | Any service → Pylon → Scope | ID prefixes and icon: `GET /ui/health`, then `GET /api/services` | `entity_prefixes` and `icon` of `ServiceManifest` (`common/v1/service.proto`) and `ServiceEntry` (`pylon/v1/service.proto`) | Defined; new here |
@@ -948,6 +949,23 @@ An agent or a person shows a design in a channel while they work on it. The rule
   `sharkfin:live_designs:check_access` sends the `preview_ref` and the person's exact verified
   `iss` and `sub`. Only `200` with `allowed` true is a yes, and only then are `status` and
   `session_id` set. Answers are `Cache-Control: private, no-store`.
+
+### Link previews in Sharkfin
+
+A message can show cards for the links in it. The types are in
+[`message_api.proto`](../proto/workfort/sharkfin/v1/message_api.proto) and
+[`socket.proto`](../proto/workfort/sharkfin/v1/socket.proto), with cases in
+[`sharkfin_link_previews.json`](../contract-tests/sharkfin_link_previews.json):
+
+- **Clients load nothing from the linked site.** `image_url` and `icon_url` are paths that
+  Sharkfin serves, never a third-party URL, and an icon is never a raw SVG. `image_width` and
+  `image_height` are those of the decoded image that is served.
+- **The texts are untrusted.** They come from the linked page, so show them as plain text.
+  `theme_color` is `#` and six hex digits, or empty.
+- **Previews can come later.** With `link_previews_pending` true, the `message.link_previews`
+  event follows. Its `link_previews`, `link_previews_pending` and `link_previews_removed` replace
+  those of the message, also when they are absent.
+- **`link_previews_removed`** means that the previews were removed from the message: show none.
 
 ### Profiles and auto-away in Sharkfin
 

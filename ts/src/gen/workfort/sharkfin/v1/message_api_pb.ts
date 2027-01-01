@@ -18,7 +18,7 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file workfort/sharkfin/v1/message_api.proto.
  */
 export const file_workfort_sharkfin_v1_message_api: GenFile = /*@__PURE__*/
-  fileDesc("CiZ3b3JrZm9ydC9zaGFya2Zpbi92MS9tZXNzYWdlX2FwaS5wcm90bxIUd29ya2ZvcnQuc2hhcmtmaW4udjEisAUKDkNoYW5uZWxNZXNzYWdlEgoKAmlkGAEgASgDEgsKA3NlcRgCIAEoAxIPCgdjaGFubmVsGAMgASgJEhQKDGNoYW5uZWxfdHlwZRgEIAEoCRIMCgRmcm9tGAUgASgJEhEKCWZyb21fdHlwZRgGIAEoCRIMCgRib2R5GAcgASgJEhUKCG1ldGFkYXRhGAggASgJSACIAQESFgoJdGhyZWFkX2lkGAkgASgDSAGIAQESNgoJcmVhY3Rpb25zGAogAygLMiMud29ya2ZvcnQuc2hhcmtmaW4udjEuUmVhY3Rpb25Hcm91cBI+ChBwcm9tcHRfcmVzcG9uc2VzGAsgAygLMiQud29ya2ZvcnQuc2hhcmtmaW4udjEuUXVlc3Rpb25BbnN3ZXISQQoPY2hlY2tsaXN0X3N0YXRlGAwgAygLMigud29ya2ZvcnQuc2hhcmtmaW4udjEuQ2hlY2tsaXN0SXRlbVN0YXRlEjUKC2F0dGFjaG1lbnRzGA0gAygLMiAud29ya2ZvcnQuc2hhcmtmaW4udjEuQXR0YWNobWVudBIPCgdzZW50X2F0GA4gASgJEhAKCG1lbnRpb25zGA8gAygJEhkKEW1lbnRpb25zX2V4cGxpY2l0GBAgASgIEkEKEmN1c3RvbV9lbW9qaV9zcGFucxgRIAMoCzIlLndvcmtmb3J0LnNoYXJrZmluLnYxLkN1c3RvbUVtb2ppU3BhbhI7Cg1jdXN0b21fZW1vamlzGBIgAygLMiQud29ya2ZvcnQuc2hhcmtmaW4udjEuQ3VzdG9tTWVkaWFSZWYSNQoHc3RpY2tlchgTIAEoCzIkLndvcmtmb3J0LnNoYXJrZmluLnYxLkN1c3RvbU1lZGlhUmVmQgsKCV9tZXRhZGF0YUIMCgpfdGhyZWFkX2lkIucBChNMaXN0TWVzc2FnZXNSZXF1ZXN0Eg8KB2NoYW5uZWwYASABKAkSEwoGYmVmb3JlGAIgASgDSACIAQESEgoFYWZ0ZXIYAyABKANIAYgBARIXCgpiZWZvcmVfc2VxGAQgASgDSAKIAQESFgoJYWZ0ZXJfc2VxGAUgASgDSAOIAQESDQoFbGltaXQYBiABKAUSFgoJdGhyZWFkX2lkGAcgASgDSASIAQFCCQoHX2JlZm9yZUIICgZfYWZ0ZXJCDQoLX2JlZm9yZV9zZXFCDAoKX2FmdGVyX3NlcUIMCgpfdGhyZWFkX2lkIl8KFExpc3RNZXNzYWdlc1Jlc3BvbnNlEg8KB2NoYW5uZWwYASABKAkSNgoIbWVzc2FnZXMYAiADKAsyJC53b3JrZm9ydC5zaGFya2Zpbi52MS5DaGFubmVsTWVzc2FnZSKXAQoVTGlzdFJlYWN0aW9uc1Jlc3BvbnNlEhIKCm1lc3NhZ2VfaWQYASABKAMSCwoDc2VxGAIgASgDEg8KB2NoYW5uZWwYAyABKAkSFAoMY2hhbm5lbF91dWlkGAQgASgJEjYKCXJlYWN0aW9ucxgFIAMoCzIjLndvcmtmb3J0LnNoYXJrZmluLnYxLlJlYWN0aW9uR3JvdXAiSgoPTWFya1JlYWRSZXF1ZXN0Eg8KB2NoYW5uZWwYASABKAkSFwoKbWVzc2FnZV9pZBgCIAEoA0gAiAEBQg0KC19tZXNzYWdlX2lkIo4BChdMaXN0UmVhZEN1cnNvcnNSZXNwb25zZRIPCgdjaGFubmVsGAEgASgJEhQKDGNoYW5uZWxfdXVpZBgCIAEoCRIZChFsYXRlc3RfbWVzc2FnZV9pZBgDIAEoAxIxCgdjdXJzb3JzGAQgAygLMiAud29ya2ZvcnQuc2hhcmtmaW4udjEuUmVhZEN1cnNvciJ0CgpSZWFkQ3Vyc29yEhAKCHVzZXJuYW1lGAEgASgJEhQKDGRpc3BsYXlfbmFtZRgCIAEoCRIMCgR0eXBlGAMgASgJEhwKFGxhc3RfcmVhZF9tZXNzYWdlX2lkGAQgASgDEhIKCnVwZGF0ZWRfYXQYBSABKAkitAEKFUFuc3dlclF1ZXN0aW9uUmVxdWVzdBISCgptZXNzYWdlX2lkGAEgASgDEg8KB2NoYW5uZWwYAiABKAkSCwoDc2VxGAMgASgDEg8KB2Nob2ljZXMYBCADKAkSFwoKb3RoZXJfdGV4dBgFIAEoCUgAiAEBEjAKD3NlbmRlcl9tZXRhZGF0YRgGIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3RCDQoLX290aGVyX3RleHQi1AEKFkFuc3dlclF1ZXN0aW9uUmVzcG9uc2USEgoKbWVzc2FnZV9pZBgBIAEoAxILCgNzZXEYAiABKAMSDwoHY2hhbm5lbBgDIAEoCRIUCgxjaGFubmVsX3V1aWQYBCABKAkSDwoHc3VtbWFyeRgFIAEoCRI2CghyZXNwb25zZRgGIAEoCzIkLndvcmtmb3J0LnNoYXJrZmluLnYxLlF1ZXN0aW9uQW5zd2VyEhcKD25vdGVfbWVzc2FnZV9pZBgHIAEoAxIQCghub3RlX3NlcRgIIAEoAyJ6ChJDaGVja2xpc3RJdGVtU3RhdGUSDwoHaXRlbV9pZBgBIAEoCRIPCgdjaGVja2VkGAIgASgIEhIKCmNoZWNrZWRfYnkYAyABKAkSLgoKY2hlY2tlZF9hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiswEKGlRvZ2dsZUNoZWNrbGlzdEl0ZW1SZXF1ZXN0EhIKCm1lc3NhZ2VfaWQYASABKAMSDwoHY2hhbm5lbBgCIAEoCRILCgNzZXEYAyABKAMSDwoHaXRlbV9pZBgEIAEoCRIUCgdjaGVja2VkGAUgASgISACIAQESMAoPc2VuZGVyX21ldGFkYXRhGAYgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdEIKCghfY2hlY2tlZCLoAgobVG9nZ2xlQ2hlY2tsaXN0SXRlbVJlc3BvbnNlEhIKCm1lc3NhZ2VfaWQYASABKAMSCwoDc2VxGAIgASgDEg8KB2NoYW5uZWwYAyABKAkSFAoMY2hhbm5lbF91dWlkGAQgASgJEg8KB2l0ZW1faWQYBSABKAkSDwoHY2hlY2tlZBgGIAEoCBIPCgdjaGFuZ2VkGAcgASgIEgwKBGRvbmUYCCABKAUSDQoFdG90YWwYCSABKAUSEQoJY29tcGxldGVkGAogASgIEkEKD2NoZWNrbGlzdF9zdGF0ZRgLIAMoCzIoLndvcmtmb3J0LnNoYXJrZmluLnYxLkNoZWNrbGlzdEl0ZW1TdGF0ZRIQCghyZXBseV9pZBgMIAEoAxIRCglyZXBseV9zZXEYDSABKAMSNgoIcmVzcG9uc2UYDiABKAsyJC53b3JrZm9ydC5zaGFya2Zpbi52MS5RdWVzdGlvbkFuc3dlciLpAgoRQXR0YWNobWVudERldGFpbHMSCgoCaWQYASABKAkSEAoIZmlsZW5hbWUYAiABKAkSFAoMY29udGVudF90eXBlGAMgASgJEhIKCnNpemVfYnl0ZXMYBCABKAMSEgoFd2lkdGgYBSABKAVIAIgBARITCgZoZWlnaHQYBiABKAVIAYgBARIYCgtkdXJhdGlvbl9tcxgHIAEoA0gCiAEBEg4KBmlubGluZRgIIAEoCBILCgN1cmwYCSABKAkSFgoOdXJsX2V4cGlyZXNfYXQYCiABKAkSDgoGc3RhdHVzGAsgASgJEg8KB2NoYW5uZWwYDCABKAkSFAoMY2hhbm5lbF91dWlkGA0gASgJEjgKB3JlbW92YWwYDiABKAsyJy53b3JrZm9ydC5zaGFya2Zpbi52MS5BdHRhY2htZW50UmVtb3ZhbEIICgZfd2lkdGhCCQoHX2hlaWdodEIOCgxfZHVyYXRpb25fbXNCQ1pBZ2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L3NoYXJrZmluL3YxO3NoYXJrZmludjFiBnByb3RvMw", [file_google_protobuf_struct, file_google_protobuf_timestamp, file_workfort_sharkfin_v1_attachment_removal, file_workfort_sharkfin_v1_custom_media, file_workfort_sharkfin_v1_rest_api]);
+  fileDesc("CiZ3b3JrZm9ydC9zaGFya2Zpbi92MS9tZXNzYWdlX2FwaS5wcm90bxIUd29ya2ZvcnQuc2hhcmtmaW4udjEiqAYKDkNoYW5uZWxNZXNzYWdlEgoKAmlkGAEgASgDEgsKA3NlcRgCIAEoAxIPCgdjaGFubmVsGAMgASgJEhQKDGNoYW5uZWxfdHlwZRgEIAEoCRIMCgRmcm9tGAUgASgJEhEKCWZyb21fdHlwZRgGIAEoCRIMCgRib2R5GAcgASgJEhUKCG1ldGFkYXRhGAggASgJSACIAQESFgoJdGhyZWFkX2lkGAkgASgDSAGIAQESNgoJcmVhY3Rpb25zGAogAygLMiMud29ya2ZvcnQuc2hhcmtmaW4udjEuUmVhY3Rpb25Hcm91cBI+ChBwcm9tcHRfcmVzcG9uc2VzGAsgAygLMiQud29ya2ZvcnQuc2hhcmtmaW4udjEuUXVlc3Rpb25BbnN3ZXISQQoPY2hlY2tsaXN0X3N0YXRlGAwgAygLMigud29ya2ZvcnQuc2hhcmtmaW4udjEuQ2hlY2tsaXN0SXRlbVN0YXRlEjUKC2F0dGFjaG1lbnRzGA0gAygLMiAud29ya2ZvcnQuc2hhcmtmaW4udjEuQXR0YWNobWVudBIPCgdzZW50X2F0GA4gASgJEhAKCG1lbnRpb25zGA8gAygJEhkKEW1lbnRpb25zX2V4cGxpY2l0GBAgASgIEkEKEmN1c3RvbV9lbW9qaV9zcGFucxgRIAMoCzIlLndvcmtmb3J0LnNoYXJrZmluLnYxLkN1c3RvbUVtb2ppU3BhbhI7Cg1jdXN0b21fZW1vamlzGBIgAygLMiQud29ya2ZvcnQuc2hhcmtmaW4udjEuQ3VzdG9tTWVkaWFSZWYSNQoHc3RpY2tlchgTIAEoCzIkLndvcmtmb3J0LnNoYXJrZmluLnYxLkN1c3RvbU1lZGlhUmVmEjgKDWxpbmtfcHJldmlld3MYFCADKAsyIS53b3JrZm9ydC5zaGFya2Zpbi52MS5MaW5rUHJldmlldxIdChVsaW5rX3ByZXZpZXdzX3BlbmRpbmcYFSABKAgSHQoVbGlua19wcmV2aWV3c19yZW1vdmVkGBYgASgIQgsKCV9tZXRhZGF0YUIMCgpfdGhyZWFkX2lkItwBCgtMaW5rUHJldmlldxILCgN1cmwYASABKAkSEQoJc2l0ZV9uYW1lGAIgASgJEg0KBXRpdGxlGAMgASgJEhMKC2Rlc2NyaXB0aW9uGAQgASgJEhMKC3RoZW1lX2NvbG9yGAUgASgJEhEKCWNhcmRfdHlwZRgGIAEoCRIRCglpbWFnZV91cmwYByABKAkSEwoLaW1hZ2Vfd2lkdGgYCCABKAUSFAoMaW1hZ2VfaGVpZ2h0GAkgASgFEhEKCWltYWdlX2FsdBgKIAEoCRIQCghpY29uX3VybBgLIAEoCSLnAQoTTGlzdE1lc3NhZ2VzUmVxdWVzdBIPCgdjaGFubmVsGAEgASgJEhMKBmJlZm9yZRgCIAEoA0gAiAEBEhIKBWFmdGVyGAMgASgDSAGIAQESFwoKYmVmb3JlX3NlcRgEIAEoA0gCiAEBEhYKCWFmdGVyX3NlcRgFIAEoA0gDiAEBEg0KBWxpbWl0GAYgASgFEhYKCXRocmVhZF9pZBgHIAEoA0gEiAEBQgkKB19iZWZvcmVCCAoGX2FmdGVyQg0KC19iZWZvcmVfc2VxQgwKCl9hZnRlcl9zZXFCDAoKX3RocmVhZF9pZCJfChRMaXN0TWVzc2FnZXNSZXNwb25zZRIPCgdjaGFubmVsGAEgASgJEjYKCG1lc3NhZ2VzGAIgAygLMiQud29ya2ZvcnQuc2hhcmtmaW4udjEuQ2hhbm5lbE1lc3NhZ2UilwEKFUxpc3RSZWFjdGlvbnNSZXNwb25zZRISCgptZXNzYWdlX2lkGAEgASgDEgsKA3NlcRgCIAEoAxIPCgdjaGFubmVsGAMgASgJEhQKDGNoYW5uZWxfdXVpZBgEIAEoCRI2CglyZWFjdGlvbnMYBSADKAsyIy53b3JrZm9ydC5zaGFya2Zpbi52MS5SZWFjdGlvbkdyb3VwIkoKD01hcmtSZWFkUmVxdWVzdBIPCgdjaGFubmVsGAEgASgJEhcKCm1lc3NhZ2VfaWQYAiABKANIAIgBAUINCgtfbWVzc2FnZV9pZCKOAQoXTGlzdFJlYWRDdXJzb3JzUmVzcG9uc2USDwoHY2hhbm5lbBgBIAEoCRIUCgxjaGFubmVsX3V1aWQYAiABKAkSGQoRbGF0ZXN0X21lc3NhZ2VfaWQYAyABKAMSMQoHY3Vyc29ycxgEIAMoCzIgLndvcmtmb3J0LnNoYXJrZmluLnYxLlJlYWRDdXJzb3IidAoKUmVhZEN1cnNvchIQCgh1c2VybmFtZRgBIAEoCRIUCgxkaXNwbGF5X25hbWUYAiABKAkSDAoEdHlwZRgDIAEoCRIcChRsYXN0X3JlYWRfbWVzc2FnZV9pZBgEIAEoAxISCgp1cGRhdGVkX2F0GAUgASgJIrQBChVBbnN3ZXJRdWVzdGlvblJlcXVlc3QSEgoKbWVzc2FnZV9pZBgBIAEoAxIPCgdjaGFubmVsGAIgASgJEgsKA3NlcRgDIAEoAxIPCgdjaG9pY2VzGAQgAygJEhcKCm90aGVyX3RleHQYBSABKAlIAIgBARIwCg9zZW5kZXJfbWV0YWRhdGEYBiABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0Qg0KC19vdGhlcl90ZXh0ItQBChZBbnN3ZXJRdWVzdGlvblJlc3BvbnNlEhIKCm1lc3NhZ2VfaWQYASABKAMSCwoDc2VxGAIgASgDEg8KB2NoYW5uZWwYAyABKAkSFAoMY2hhbm5lbF91dWlkGAQgASgJEg8KB3N1bW1hcnkYBSABKAkSNgoIcmVzcG9uc2UYBiABKAsyJC53b3JrZm9ydC5zaGFya2Zpbi52MS5RdWVzdGlvbkFuc3dlchIXCg9ub3RlX21lc3NhZ2VfaWQYByABKAMSEAoIbm90ZV9zZXEYCCABKAMiegoSQ2hlY2tsaXN0SXRlbVN0YXRlEg8KB2l0ZW1faWQYASABKAkSDwoHY2hlY2tlZBgCIAEoCBISCgpjaGVja2VkX2J5GAMgASgJEi4KCmNoZWNrZWRfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIrMBChpUb2dnbGVDaGVja2xpc3RJdGVtUmVxdWVzdBISCgptZXNzYWdlX2lkGAEgASgDEg8KB2NoYW5uZWwYAiABKAkSCwoDc2VxGAMgASgDEg8KB2l0ZW1faWQYBCABKAkSFAoHY2hlY2tlZBgFIAEoCEgAiAEBEjAKD3NlbmRlcl9tZXRhZGF0YRgGIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3RCCgoIX2NoZWNrZWQi6AIKG1RvZ2dsZUNoZWNrbGlzdEl0ZW1SZXNwb25zZRISCgptZXNzYWdlX2lkGAEgASgDEgsKA3NlcRgCIAEoAxIPCgdjaGFubmVsGAMgASgJEhQKDGNoYW5uZWxfdXVpZBgEIAEoCRIPCgdpdGVtX2lkGAUgASgJEg8KB2NoZWNrZWQYBiABKAgSDwoHY2hhbmdlZBgHIAEoCBIMCgRkb25lGAggASgFEg0KBXRvdGFsGAkgASgFEhEKCWNvbXBsZXRlZBgKIAEoCBJBCg9jaGVja2xpc3Rfc3RhdGUYCyADKAsyKC53b3JrZm9ydC5zaGFya2Zpbi52MS5DaGVja2xpc3RJdGVtU3RhdGUSEAoIcmVwbHlfaWQYDCABKAMSEQoJcmVwbHlfc2VxGA0gASgDEjYKCHJlc3BvbnNlGA4gASgLMiQud29ya2ZvcnQuc2hhcmtmaW4udjEuUXVlc3Rpb25BbnN3ZXIi6QIKEUF0dGFjaG1lbnREZXRhaWxzEgoKAmlkGAEgASgJEhAKCGZpbGVuYW1lGAIgASgJEhQKDGNvbnRlbnRfdHlwZRgDIAEoCRISCgpzaXplX2J5dGVzGAQgASgDEhIKBXdpZHRoGAUgASgFSACIAQESEwoGaGVpZ2h0GAYgASgFSAGIAQESGAoLZHVyYXRpb25fbXMYByABKANIAogBARIOCgZpbmxpbmUYCCABKAgSCwoDdXJsGAkgASgJEhYKDnVybF9leHBpcmVzX2F0GAogASgJEg4KBnN0YXR1cxgLIAEoCRIPCgdjaGFubmVsGAwgASgJEhQKDGNoYW5uZWxfdXVpZBgNIAEoCRI4CgdyZW1vdmFsGA4gASgLMicud29ya2ZvcnQuc2hhcmtmaW4udjEuQXR0YWNobWVudFJlbW92YWxCCAoGX3dpZHRoQgkKB19oZWlnaHRCDgoMX2R1cmF0aW9uX21zQkNaQWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9zaGFya2Zpbi92MTtzaGFya2ZpbnYxYgZwcm90bzM", [file_google_protobuf_struct, file_google_protobuf_timestamp, file_workfort_sharkfin_v1_attachment_removal, file_workfort_sharkfin_v1_custom_media, file_workfort_sharkfin_v1_rest_api]);
 
 /**
  * ChannelMessage is a stored message. The `message.new` event is NewMessage.
@@ -156,6 +156,28 @@ export type ChannelMessage = Message<"workfort.sharkfin.v1.ChannelMessage"> & {
    * @generated from field: workfort.sharkfin.v1.CustomMediaRef sticker = 19;
    */
   sticker?: CustomMediaRef | undefined;
+
+  /**
+   * Cards for links in the body.
+   *
+   * @generated from field: repeated workfort.sharkfin.v1.LinkPreview link_previews = 20;
+   */
+  linkPreviews: LinkPreview[];
+
+  /**
+   * Sharkfin is still fetching previews. MessageLinkPreviewsUpdated
+   * (socket.proto) follows.
+   *
+   * @generated from field: bool link_previews_pending = 21;
+   */
+  linkPreviewsPending: boolean;
+
+  /**
+   * The previews were removed from the message. Show none.
+   *
+   * @generated from field: bool link_previews_removed = 22;
+   */
+  linkPreviewsRemoved: boolean;
 };
 
 /**
@@ -164,6 +186,92 @@ export type ChannelMessage = Message<"workfort.sharkfin.v1.ChannelMessage"> & {
  */
 export const ChannelMessageSchema: GenMessage<ChannelMessage> = /*@__PURE__*/
   messageDesc(file_workfort_sharkfin_v1_message_api, 0);
+
+/**
+ * LinkPreview is the card of one link in a message. Its texts come from the
+ * linked page: show them as plain text, never as Markdown or HTML. Clients load
+ * nothing from the linked site: image_url and icon_url are paths that Sharkfin
+ * serves.
+ *
+ * @generated from message workfort.sharkfin.v1.LinkPreview
+ */
+export type LinkPreview = Message<"workfort.sharkfin.v1.LinkPreview"> & {
+  /**
+   * Normalized https:// URL of the link.
+   *
+   * @generated from field: string url = 1;
+   */
+  url: string;
+
+  /**
+   * @generated from field: string site_name = 2;
+   */
+  siteName: string;
+
+  /**
+   * @generated from field: string title = 3;
+   */
+  title: string;
+
+  /**
+   * @generated from field: string description = 4;
+   */
+  description: string;
+
+  /**
+   * Matches ^#[0-9a-fA-F]{6}$, or empty.
+   *
+   * @generated from field: string theme_color = 5;
+   */
+  themeColor: string;
+
+  /**
+   * "large", "compact" or "text".
+   *
+   * @generated from field: string card_type = 6;
+   */
+  cardType: string;
+
+  /**
+   * Path on Sharkfin that resolves to the image, never a third-party URL. Empty
+   * when there is none.
+   *
+   * @generated from field: string image_url = 7;
+   */
+  imageUrl: string;
+
+  /**
+   * Decoded size in pixels of the image that Sharkfin serves, not what the page
+   * claims.
+   *
+   * @generated from field: int32 image_width = 8;
+   */
+  imageWidth: number;
+
+  /**
+   * @generated from field: int32 image_height = 9;
+   */
+  imageHeight: number;
+
+  /**
+   * @generated from field: string image_alt = 10;
+   */
+  imageAlt: string;
+
+  /**
+   * As image_url, for the site's icon. Never a raw SVG.
+   *
+   * @generated from field: string icon_url = 11;
+   */
+  iconUrl: string;
+};
+
+/**
+ * Describes the message workfort.sharkfin.v1.LinkPreview.
+ * Use `create(LinkPreviewSchema)` to create a new message.
+ */
+export const LinkPreviewSchema: GenMessage<LinkPreview> = /*@__PURE__*/
+  messageDesc(file_workfort_sharkfin_v1_message_api, 1);
 
 /**
  * ListMessagesRequest is the `history` WebSocket request. Over REST the same
@@ -217,7 +325,7 @@ export type ListMessagesRequest = Message<"workfort.sharkfin.v1.ListMessagesRequ
  * Use `create(ListMessagesRequestSchema)` to create a new message.
  */
 export const ListMessagesRequestSchema: GenMessage<ListMessagesRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_message_api, 1);
+  messageDesc(file_workfort_sharkfin_v1_message_api, 2);
 
 /**
  * ListMessagesResponse is the answer to `history` and the wrapper for GET
@@ -244,7 +352,7 @@ export type ListMessagesResponse = Message<"workfort.sharkfin.v1.ListMessagesRes
  * Use `create(ListMessagesResponseSchema)` to create a new message.
  */
 export const ListMessagesResponseSchema: GenMessage<ListMessagesResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_message_api, 2);
+  messageDesc(file_workfort_sharkfin_v1_message_api, 3);
 
 /**
  * ListReactionsResponse is everyone's reactions to a message.
@@ -283,7 +391,7 @@ export type ListReactionsResponse = Message<"workfort.sharkfin.v1.ListReactionsR
  * Use `create(ListReactionsResponseSchema)` to create a new message.
  */
 export const ListReactionsResponseSchema: GenMessage<ListReactionsResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_message_api, 3);
+  messageDesc(file_workfort_sharkfin_v1_message_api, 4);
 
 /**
  * MarkReadRequest moves the caller's read cursor forward. It is the body of
@@ -311,7 +419,7 @@ export type MarkReadRequest = Message<"workfort.sharkfin.v1.MarkReadRequest"> & 
  * Use `create(MarkReadRequestSchema)` to create a new message.
  */
 export const MarkReadRequestSchema: GenMessage<MarkReadRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_message_api, 4);
+  messageDesc(file_workfort_sharkfin_v1_message_api, 5);
 
 /**
  * ListReadCursorsResponse is how far each member has read.
@@ -347,7 +455,7 @@ export type ListReadCursorsResponse = Message<"workfort.sharkfin.v1.ListReadCurs
  * Use `create(ListReadCursorsResponseSchema)` to create a new message.
  */
 export const ListReadCursorsResponseSchema: GenMessage<ListReadCursorsResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_message_api, 5);
+  messageDesc(file_workfort_sharkfin_v1_message_api, 6);
 
 /**
  * ReadCursor is how far one member has read.
@@ -392,7 +500,7 @@ export type ReadCursor = Message<"workfort.sharkfin.v1.ReadCursor"> & {
  * Use `create(ReadCursorSchema)` to create a new message.
  */
 export const ReadCursorSchema: GenMessage<ReadCursor> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_message_api, 6);
+  messageDesc(file_workfort_sharkfin_v1_message_api, 7);
 
 /**
  * AnswerQuestionRequest answers a question card, or posts a note on an open
@@ -443,7 +551,7 @@ export type AnswerQuestionRequest = Message<"workfort.sharkfin.v1.AnswerQuestion
  * Use `create(AnswerQuestionRequestSchema)` to create a new message.
  */
 export const AnswerQuestionRequestSchema: GenMessage<AnswerQuestionRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_message_api, 7);
+  messageDesc(file_workfort_sharkfin_v1_message_api, 8);
 
 /**
  * AnswerQuestionResponse is its answer.
@@ -501,7 +609,7 @@ export type AnswerQuestionResponse = Message<"workfort.sharkfin.v1.AnswerQuestio
  * Use `create(AnswerQuestionResponseSchema)` to create a new message.
  */
 export const AnswerQuestionResponseSchema: GenMessage<AnswerQuestionResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_message_api, 8);
+  messageDesc(file_workfort_sharkfin_v1_message_api, 9);
 
 /**
  * ChecklistItemState is a checklist item that someone ticked or unticked.
@@ -537,7 +645,7 @@ export type ChecklistItemState = Message<"workfort.sharkfin.v1.ChecklistItemStat
  * Use `create(ChecklistItemStateSchema)` to create a new message.
  */
 export const ChecklistItemStateSchema: GenMessage<ChecklistItemState> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_message_api, 9);
+  messageDesc(file_workfort_sharkfin_v1_message_api, 10);
 
 /**
  * ToggleChecklistItemRequest ticks or unticks one item. It is also the
@@ -586,7 +694,7 @@ export type ToggleChecklistItemRequest = Message<"workfort.sharkfin.v1.ToggleChe
  * Use `create(ToggleChecklistItemRequestSchema)` to create a new message.
  */
 export const ToggleChecklistItemRequestSchema: GenMessage<ToggleChecklistItemRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_message_api, 10);
+  messageDesc(file_workfort_sharkfin_v1_message_api, 11);
 
 /**
  * ToggleChecklistItemResponse is the checklist after the change.
@@ -678,7 +786,7 @@ export type ToggleChecklistItemResponse = Message<"workfort.sharkfin.v1.ToggleCh
  * Use `create(ToggleChecklistItemResponseSchema)` to create a new message.
  */
 export const ToggleChecklistItemResponseSchema: GenMessage<ToggleChecklistItemResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_message_api, 11);
+  messageDesc(file_workfort_sharkfin_v1_message_api, 12);
 
 /**
  * AttachmentDetails is the answer of GET /api/v1/attachments/{id}. Fields 1 to
@@ -776,5 +884,5 @@ export type AttachmentDetails = Message<"workfort.sharkfin.v1.AttachmentDetails"
  * Use `create(AttachmentDetailsSchema)` to create a new message.
  */
 export const AttachmentDetailsSchema: GenMessage<AttachmentDetails> = /*@__PURE__*/
-  messageDesc(file_workfort_sharkfin_v1_message_api, 12);
+  messageDesc(file_workfort_sharkfin_v1_message_api, 13);
 

@@ -87,6 +87,39 @@ message ChannelMessage {
   // The message is this sticker. Show it instead of the body, which is its :name:
   // when it was sent, or a generic placeholder when the sticker is redacted.
   CustomMediaRef sticker = 19;
+  // Cards for links in the body.
+  repeated LinkPreview link_previews = 20;
+  // Sharkfin is still fetching previews. MessageLinkPreviewsUpdated
+  // (socket.proto) follows.
+  bool link_previews_pending = 21;
+  // The previews were removed from the message. Show none.
+  bool link_previews_removed = 22;
+}
+
+// LinkPreview is the card of one link in a message. Its texts come from the
+// linked page: show them as plain text, never as Markdown or HTML. Clients load
+// nothing from the linked site: image_url and icon_url are paths that Sharkfin
+// serves.
+message LinkPreview {
+  // Normalized https:// URL of the link.
+  string url = 1;
+  string site_name = 2;
+  string title = 3;
+  string description = 4;
+  // Matches ^#[0-9a-fA-F]{6}$, or empty.
+  string theme_color = 5;
+  // "large", "compact" or "text".
+  string card_type = 6;
+  // Path on Sharkfin that resolves to the image, never a third-party URL. Empty
+  // when there is none.
+  string image_url = 7;
+  // Decoded size in pixels of the image that Sharkfin serves, not what the page
+  // claims.
+  int32 image_width = 8;
+  int32 image_height = 9;
+  string image_alt = 10;
+  // As image_url, for the site's icon. Never a raw SVG.
+  string icon_url = 11;
 }
 
 // ListMessagesRequest is the `history` WebSocket request. Over REST the same
