@@ -1798,8 +1798,12 @@ type ClusterRemoteDevice struct {
 	ProjectionRevision uint64 `protobuf:"varint,15,opt,name=projection_revision,json=projectionRevision,proto3" json:"projection_revision,omitempty"`
 	// Copy of the lease with only what callers may see. Absent when the device is
 	// free or the row is a tombstone.
-	Lease         *RemoteDeviceLease `protobuf:"bytes,16,opt,name=lease,proto3" json:"lease,omitempty"`
-	UpdatedAt     int64              `protobuf:"varint,17,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	Lease     *RemoteDeviceLease `protobuf:"bytes,16,opt,name=lease,proto3" json:"lease,omitempty"`
+	UpdatedAt int64              `protobuf:"varint,17,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	// See RemoteDevice.session_only. Every claim sets it again. Only this flag is
+	// replicated, never the list of who may use the device: that stays in the memory of
+	// the owner node, which others ask for LocalRemoteDeviceRecord.session_grants.
+	SessionOnly   bool `protobuf:"varint,18,opt,name=session_only,json=sessionOnly,proto3" json:"session_only,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1951,6 +1955,13 @@ func (x *ClusterRemoteDevice) GetUpdatedAt() int64 {
 		return x.UpdatedAt
 	}
 	return 0
+}
+
+func (x *ClusterRemoteDevice) GetSessionOnly() bool {
+	if x != nil {
+		return x.SessionOnly
+	}
+	return false
 }
 
 var File_workfort_nexus_v1_cluster_api_proto protoreflect.FileDescriptor
@@ -2133,7 +2144,7 @@ const file_workfort_nexus_v1_cluster_api_proto_rawDesc = "" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12,\n" +
 	"\x05value\x18\x02 \x01(\v2\x16.google.protobuf.ValueR\x05value\x12\x1d\n" +
 	"\n" +
-	"updated_at\x18\x03 \x01(\x03R\tupdatedAt\"\xdb\x04\n" +
+	"updated_at\x18\x03 \x01(\x03R\tupdatedAt\"\xfe\x04\n" +
 	"\x13ClusterRemoteDevice\x12\x1d\n" +
 	"\n" +
 	"device_key\x18\x01 \x01(\tR\tdeviceKey\x12\x1b\n" +
@@ -2155,7 +2166,8 @@ const file_workfort_nexus_v1_cluster_api_proto_rawDesc = "" +
 	"\x13projection_revision\x18\x0f \x01(\x04R\x12projectionRevision\x12:\n" +
 	"\x05lease\x18\x10 \x01(\v2$.workfort.nexus.v1.RemoteDeviceLeaseR\x05lease\x12\x1d\n" +
 	"\n" +
-	"updated_at\x18\x11 \x01(\x03R\tupdatedAtB=Z;github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1b\x06proto3"
+	"updated_at\x18\x11 \x01(\x03R\tupdatedAt\x12!\n" +
+	"\fsession_only\x18\x12 \x01(\bR\vsessionOnlyB=Z;github.com/Work-Fort/Proto/gen/go/workfort/nexus/v1;nexusv1b\x06proto3"
 
 var (
 	file_workfort_nexus_v1_cluster_api_proto_rawDescOnce sync.Once

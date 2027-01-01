@@ -65,6 +65,23 @@ func remoteDevicePeerSamples() map[string]proto.Message {
 				},
 			},
 		},
+		p + "query_response_session.json": &nexusv1.QueryLocalRemoteDevicesResponse{
+			NodeId: "node-a",
+			Devices: []*nexusv1.LocalRemoteDeviceRecord{
+				{
+					Device:      &nexusv1.RemoteDevice{Id: "rdev_3", Kind: "serial", Serial: "session-1", Owner: "u-1", SessionOnly: true},
+					OwnerNodeId: "node-a", RegistrationEpoch: 1,
+					SessionGrants: &nexusv1.RemoteDeviceSessionGrants{
+						DeviceId: "rdev_3", Kind: "serial", Serial: "session-1", Grants: sessionGrantees,
+					},
+				},
+				{
+					Device:      &nexusv1.RemoteDevice{Id: "rdev_4", Kind: "serial", Serial: "session-2", Owner: "u-1", SessionOnly: true},
+					OwnerNodeId: "node-a", RegistrationEpoch: 1,
+					SessionGrants: &nexusv1.RemoteDeviceSessionGrants{DeviceId: "rdev_4", Kind: "serial", Serial: "session-2"},
+				},
+			},
+		},
 		p + "resolve_vm_request.json": &nexusv1.ResolveRemoteDevicePeerVmRequest{
 			Caller: caller, VmRef: "build-vm", DeviceNodeId: "node-a",
 		},
@@ -211,6 +228,11 @@ func remoteDevicePeerSamples() map[string]proto.Message {
 			ExpectedPrevEpoch: 2, DeviceOwner: "u-1", Kind: "adb", Serial: "s1",
 			Label: "Test phone", Busy: true, ConnectedAt: "2026-12-27T04:00:00Z",
 		},
+		p + "ownership_claim_request_session.json": &nexusv1.ClaimRemoteDeviceOwnershipRequest{
+			DeviceKey: "key-3", DeviceId: "rdev_3", OwnerNodeId: "node-a", SessionId: "session-3",
+			DeviceOwner: "u-1", Kind: "serial", Serial: "session-1",
+			ConnectedAt: "2026-12-27T04:00:00Z", SessionOnly: true,
+		},
 		p + "ownership_claim_response.json": &nexusv1.ClaimRemoteDeviceOwnershipResponse{
 			DeviceKey: "key-1", DeviceId: "rdev_1", RegistrationEpoch: 3,
 			LivenessExpiresAt: "2026-12-27T04:00:30Z",
@@ -246,6 +268,14 @@ func remoteDevicePeerSamples() map[string]proto.Message {
 		},
 		p + "ownership_coverage_response.json": &nexusv1.RecordRemoteDeviceCoverageResponse{
 			NodeId: "node-a", CutoverId: "cutover-1", CoveredAtIndex: 120,
+		},
+		"nexus/v1/cluster_state_snapshot_remote_device_session.json": &nexusv1.ClusterStateSnapshot{
+			RemoteDevices: []*nexusv1.ClusterRemoteDevice{{
+				DeviceKey: "key-3", DeviceId: "rdev_3", OwnerNodeId: "node-a", SessionId: "session-3",
+				RegistrationEpoch: 1, Active: true, DeviceOwner: "u-1", Kind: "serial", Serial: "session-1",
+				ConnectedAt: 1798344000000, LastRenewedAt: 1798344010000, LivenessExpiresAt: 1798344040000,
+				UpdatedAt: 1798344010000, SessionOnly: true,
+			}},
 		},
 		"nexus/v1/cluster_state_snapshot_remote_devices.json": &nexusv1.ClusterStateSnapshot{
 			RemoteDevices: []*nexusv1.ClusterRemoteDevice{

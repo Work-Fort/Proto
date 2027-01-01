@@ -132,6 +132,20 @@ describe("session-only devices", () => {
     expect(read(schema, {}).request).toBeUndefined();
   });
 
+  it("round-trips the local query, the claim and the cluster row", () => {
+    const { devices } = sample(proto.QueryLocalRemoteDevicesResponseSchema, "remote_device_peer_query_response_session");
+    expect(devices.map((d) => d.device?.sessionOnly)).toEqual([true, true]);
+    expect(devices.map((d) => d.sessionGrants?.grants.length)).toEqual([2, 0]);
+    const record = proto.LocalRemoteDeviceRecordSchema;
+    expect(read(record, { session_grants: {} }).sessionGrants).toBeDefined();
+    expect(read(record, {}).sessionGrants).toBeUndefined();
+    const claim = proto.ClaimRemoteDeviceOwnershipRequestSchema;
+    expect(sample(claim, "remote_device_peer_ownership_claim_request_session").sessionOnly).toBe(true);
+    expect(sample(claim, "remote_device_peer_ownership_claim_request").sessionOnly).toBe(false);
+    const snapshot = sample(proto.ClusterStateSnapshotSchema, "cluster_state_snapshot_remote_device_session");
+    expect(snapshot.remoteDevices.map((d) => d.sessionOnly)).toEqual([true]);
+  });
+
   it("has no limit on the number of grants", () => {
     const grants = Array.from({ length: 1000 }, (_, i) => ({ kind: "agent", id: `agt_${i}` }));
     const ids = grants.map((g) => g.id);

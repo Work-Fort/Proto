@@ -394,6 +394,13 @@ message LocalRemoteDeviceRecord {
   uint64 active_lease_generation = 4;
   // Internal quorum-assigned registration epoch (never exposed publicly).
   uint64 registration_epoch = 5;
+  // Who may use the device now, from Node A's memory, so that another node can
+  // recheck leases with the current list. Node A sets it for every device with
+  // device.session_only, also when the list is empty (nobody is allowed), and for no
+  // other device. Without it a session-only device counts as having an empty list,
+  // never as having standing grants. The receiver does not store it, and it is never
+  // exposed publicly here: clients use /v1/remote-devices/{id}/session-grants.
+  RemoteDeviceSessionGrants session_grants = 6;
 }
 
 // Answer of POST /v1/peer/remote-devices/query.
@@ -868,6 +875,9 @@ message ClaimRemoteDeviceOwnershipRequest {
   bool busy = 10;
   // RFC 3339 UTC connection timestamp.
   string connected_at = 11;
+  // From RemoteDeviceRegistration.session_only; the leader records it as
+  // ClusterRemoteDevice.session_only. The claim never carries session grants.
+  bool session_only = 12;
 }
 
 // Answer of POST /v1/peer/remote-devices/ownership/claim.

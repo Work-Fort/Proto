@@ -1,0 +1,1 @@
+{"remote_devices":[{"device_key":"key-3","device_id":"rdev_3","owner_node_id":"node-a","session_id":"session-3","registration_epoch":"1","active":true,"device_owner":"u-1","kind":"serial","serial":"session-1","connected_at":"1798344000000","last_renewed_at":"1798344010000","liveness_expires_at":"1798344040000","updated_at":"1798344010000","session_only":true}]}

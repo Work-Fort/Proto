@@ -425,8 +425,15 @@ type LocalRemoteDeviceRecord struct {
 	ActiveLeaseGeneration uint64 `protobuf:"varint,4,opt,name=active_lease_generation,json=activeLeaseGeneration,proto3" json:"active_lease_generation,omitempty"`
 	// Internal quorum-assigned registration epoch (never exposed publicly).
 	RegistrationEpoch uint64 `protobuf:"varint,5,opt,name=registration_epoch,json=registrationEpoch,proto3" json:"registration_epoch,omitempty"`
-	unknownFields     protoimpl.UnknownFields
-	sizeCache         protoimpl.SizeCache
+	// Who may use the device now, from Node A's memory, so that another node can
+	// recheck leases with the current list. Node A sets it for every device with
+	// device.session_only, also when the list is empty (nobody is allowed), and for no
+	// other device. Without it a session-only device counts as having an empty list,
+	// never as having standing grants. The receiver does not store it, and it is never
+	// exposed publicly here: clients use /v1/remote-devices/{id}/session-grants.
+	SessionGrants *RemoteDeviceSessionGrants `protobuf:"bytes,6,opt,name=session_grants,json=sessionGrants,proto3" json:"session_grants,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *LocalRemoteDeviceRecord) Reset() {
@@ -492,6 +499,13 @@ func (x *LocalRemoteDeviceRecord) GetRegistrationEpoch() uint64 {
 		return x.RegistrationEpoch
 	}
 	return 0
+}
+
+func (x *LocalRemoteDeviceRecord) GetSessionGrants() *RemoteDeviceSessionGrants {
+	if x != nil {
+		return x.SessionGrants
+	}
+	return nil
 }
 
 // Answer of POST /v1/peer/remote-devices/query.
@@ -2698,7 +2712,10 @@ type ClaimRemoteDeviceOwnershipRequest struct {
 	// See RemoteDevice.busy.
 	Busy bool `protobuf:"varint,10,opt,name=busy,proto3" json:"busy,omitempty"`
 	// RFC 3339 UTC connection timestamp.
-	ConnectedAt   string `protobuf:"bytes,11,opt,name=connected_at,json=connectedAt,proto3" json:"connected_at,omitempty"`
+	ConnectedAt string `protobuf:"bytes,11,opt,name=connected_at,json=connectedAt,proto3" json:"connected_at,omitempty"`
+	// From RemoteDeviceRegistration.session_only; the leader records it as
+	// ClusterRemoteDevice.session_only. The claim never carries session grants.
+	SessionOnly   bool `protobuf:"varint,12,opt,name=session_only,json=sessionOnly,proto3" json:"session_only,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2808,6 +2825,13 @@ func (x *ClaimRemoteDeviceOwnershipRequest) GetConnectedAt() string {
 		return x.ConnectedAt
 	}
 	return ""
+}
+
+func (x *ClaimRemoteDeviceOwnershipRequest) GetSessionOnly() bool {
+	if x != nil {
+		return x.SessionOnly
+	}
+	return false
 }
 
 // Answer of POST /v1/peer/remote-devices/ownership/claim.
@@ -3554,13 +3578,14 @@ const file_workfort_nexus_v1_remote_device_peer_proto_rawDesc = "" +
 	"\x1eQueryLocalRemoteDevicesRequest\x12=\n" +
 	"\x06caller\x18\x01 \x01(\v2%.workfort.nexus.v1.PeerCallerIdentityR\x06caller\x12\x1b\n" +
 	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\x12>\n" +
-	"\x1bexpected_registration_epoch\x18\x03 \x01(\x04R\x19expectedRegistrationEpoch\"\x85\x02\n" +
+	"\x1bexpected_registration_epoch\x18\x03 \x01(\x04R\x19expectedRegistrationEpoch\"\xda\x02\n" +
 	"\x17LocalRemoteDeviceRecord\x127\n" +
 	"\x06device\x18\x01 \x01(\v2\x1f.workfort.nexus.v1.RemoteDeviceR\x06device\x12\"\n" +
 	"\rowner_node_id\x18\x02 \x01(\tR\vownerNodeId\x12&\n" +
 	"\x0factive_lease_id\x18\x03 \x01(\tR\ractiveLeaseId\x126\n" +
 	"\x17active_lease_generation\x18\x04 \x01(\x04R\x15activeLeaseGeneration\x12-\n" +
-	"\x12registration_epoch\x18\x05 \x01(\x04R\x11registrationEpoch\"\x80\x01\n" +
+	"\x12registration_epoch\x18\x05 \x01(\x04R\x11registrationEpoch\x12S\n" +
+	"\x0esession_grants\x18\x06 \x01(\v2,.workfort.nexus.v1.RemoteDeviceSessionGrantsR\rsessionGrants\"\x80\x01\n" +
 	"\x1fQueryLocalRemoteDevicesResponse\x12\x17\n" +
 	"\anode_id\x18\x01 \x01(\tR\x06nodeId\x12D\n" +
 	"\adevices\x18\x02 \x03(\v2*.workfort.nexus.v1.LocalRemoteDeviceRecordR\adevices\"\x9e\x01\n" +
@@ -3730,7 +3755,7 @@ const file_workfort_nexus_v1_remote_device_peer_proto_rawDesc = "" +
 	"\x05error\x18\x03 \x01(\v2(.workfort.nexus.v1.RemoteDevicePeerErrorR\x05error\"N\n" +
 	" RemoteDevicePeerStreamCloseFrame\x12\x16\n" +
 	"\x06reason\x18\x01 \x01(\tR\x06reason\x12\x12\n" +
-	"\x04side\x18\x02 \x01(\tR\x04side\"\xee\x02\n" +
+	"\x04side\x18\x02 \x01(\tR\x04side\"\x91\x03\n" +
 	"!ClaimRemoteDeviceOwnershipRequest\x12\x1d\n" +
 	"\n" +
 	"device_key\x18\x01 \x01(\tR\tdeviceKey\x12\x1b\n" +
@@ -3745,7 +3770,8 @@ const file_workfort_nexus_v1_remote_device_peer_proto_rawDesc = "" +
 	"\x05label\x18\t \x01(\tR\x05label\x12\x12\n" +
 	"\x04busy\x18\n" +
 	" \x01(\bR\x04busy\x12!\n" +
-	"\fconnected_at\x18\v \x01(\tR\vconnectedAt\"\xf0\x01\n" +
+	"\fconnected_at\x18\v \x01(\tR\vconnectedAt\x12!\n" +
+	"\fsession_only\x18\f \x01(\bR\vsessionOnly\"\xf0\x01\n" +
 	"\"ClaimRemoteDeviceOwnershipResponse\x12\x1d\n" +
 	"\n" +
 	"device_key\x18\x01 \x01(\tR\tdeviceKey\x12\x1b\n" +
@@ -3886,46 +3912,48 @@ var file_workfort_nexus_v1_remote_device_peer_proto_goTypes = []any{
 	(*RecordRemoteDeviceCoverageRequest)(nil),       // 37: workfort.nexus.v1.RecordRemoteDeviceCoverageRequest
 	(*RecordRemoteDeviceCoverageResponse)(nil),      // 38: workfort.nexus.v1.RecordRemoteDeviceCoverageResponse
 	(*RemoteDevice)(nil),                            // 39: workfort.nexus.v1.RemoteDevice
-	(*timestamppb.Timestamp)(nil),                   // 40: google.protobuf.Timestamp
-	(*LeaseRemoteDeviceRequest)(nil),                // 41: workfort.nexus.v1.LeaseRemoteDeviceRequest
-	(*ExtendRemoteDeviceLeaseRequest)(nil),          // 42: workfort.nexus.v1.ExtendRemoteDeviceLeaseRequest
-	(*PutRemoteDeviceSessionGrantsRequest)(nil),     // 43: workfort.nexus.v1.PutRemoteDeviceSessionGrantsRequest
-	(*RemoteDeviceLease)(nil),                       // 44: workfort.nexus.v1.RemoteDeviceLease
+	(*RemoteDeviceSessionGrants)(nil),               // 40: workfort.nexus.v1.RemoteDeviceSessionGrants
+	(*timestamppb.Timestamp)(nil),                   // 41: google.protobuf.Timestamp
+	(*LeaseRemoteDeviceRequest)(nil),                // 42: workfort.nexus.v1.LeaseRemoteDeviceRequest
+	(*ExtendRemoteDeviceLeaseRequest)(nil),          // 43: workfort.nexus.v1.ExtendRemoteDeviceLeaseRequest
+	(*PutRemoteDeviceSessionGrantsRequest)(nil),     // 44: workfort.nexus.v1.PutRemoteDeviceSessionGrantsRequest
+	(*RemoteDeviceLease)(nil),                       // 45: workfort.nexus.v1.RemoteDeviceLease
 }
 var file_workfort_nexus_v1_remote_device_peer_proto_depIdxs = []int32{
 	0,  // 0: workfort.nexus.v1.RemoteDevicePeerError.code:type_name -> workfort.nexus.v1.RemoteDevicePeerErrorCode
 	2,  // 1: workfort.nexus.v1.QueryLocalRemoteDevicesRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
 	39, // 2: workfort.nexus.v1.LocalRemoteDeviceRecord.device:type_name -> workfort.nexus.v1.RemoteDevice
-	4,  // 3: workfort.nexus.v1.QueryLocalRemoteDevicesResponse.devices:type_name -> workfort.nexus.v1.LocalRemoteDeviceRecord
-	2,  // 4: workfort.nexus.v1.ResolveRemoteDevicePeerVmRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
-	8,  // 5: workfort.nexus.v1.PeerRemoteDeviceTarget.vm:type_name -> workfort.nexus.v1.PeerAttachVMTarget
-	9,  // 6: workfort.nexus.v1.PeerRemoteDeviceTarget.job:type_name -> workfort.nexus.v1.PeerAttachJobTarget
-	2,  // 7: workfort.nexus.v1.PeerAttachRemoteDeviceRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
-	10, // 8: workfort.nexus.v1.PeerAttachRemoteDeviceRequest.target:type_name -> workfort.nexus.v1.PeerRemoteDeviceTarget
-	40, // 9: workfort.nexus.v1.PeerAttachRemoteDeviceRequest.expires_at:type_name -> google.protobuf.Timestamp
-	2,  // 10: workfort.nexus.v1.PeerLeaseRemoteDeviceRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
-	41, // 11: workfort.nexus.v1.PeerLeaseRemoteDeviceRequest.request:type_name -> workfort.nexus.v1.LeaseRemoteDeviceRequest
-	2,  // 12: workfort.nexus.v1.PeerExtendRemoteDeviceLeaseRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
-	42, // 13: workfort.nexus.v1.PeerExtendRemoteDeviceLeaseRequest.request:type_name -> workfort.nexus.v1.ExtendRemoteDeviceLeaseRequest
-	2,  // 14: workfort.nexus.v1.PeerUnleaseRemoteDeviceRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
-	2,  // 15: workfort.nexus.v1.PeerGetRemoteDeviceSessionGrantsRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
-	2,  // 16: workfort.nexus.v1.PeerPutRemoteDeviceSessionGrantsRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
-	43, // 17: workfort.nexus.v1.PeerPutRemoteDeviceSessionGrantsRequest.request:type_name -> workfort.nexus.v1.PutRemoteDeviceSessionGrantsRequest
-	2,  // 18: workfort.nexus.v1.CreateRemoteDevicePeerBridgeRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
-	10, // 19: workfort.nexus.v1.CreateRemoteDevicePeerBridgeRequest.target:type_name -> workfort.nexus.v1.PeerRemoteDeviceTarget
-	2,  // 20: workfort.nexus.v1.UpdateRemoteDevicePeerBridgeRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
-	10, // 21: workfort.nexus.v1.UpdateRemoteDevicePeerBridgeRequest.target:type_name -> workfort.nexus.v1.PeerRemoteDeviceTarget
-	10, // 22: workfort.nexus.v1.DeleteRemoteDevicePeerBridgeRequest.target:type_name -> workfort.nexus.v1.PeerRemoteDeviceTarget
-	10, // 23: workfort.nexus.v1.ConfirmRemoteDevicePeerLeaseRequest.target:type_name -> workfort.nexus.v1.PeerRemoteDeviceTarget
-	1,  // 24: workfort.nexus.v1.ConfirmRemoteDevicePeerLeaseResponse.error:type_name -> workfort.nexus.v1.RemoteDevicePeerError
-	10, // 25: workfort.nexus.v1.NotifyRemoteDevicePeerLeaseEndedRequest.target:type_name -> workfort.nexus.v1.PeerRemoteDeviceTarget
-	1,  // 26: workfort.nexus.v1.RemoteDevicePeerStreamOpenResponse.error:type_name -> workfort.nexus.v1.RemoteDevicePeerError
-	44, // 27: workfort.nexus.v1.SyncRemoteDeviceLeaseProjectionRequest.lease:type_name -> workfort.nexus.v1.RemoteDeviceLease
-	28, // [28:28] is the sub-list for method output_type
-	28, // [28:28] is the sub-list for method input_type
-	28, // [28:28] is the sub-list for extension type_name
-	28, // [28:28] is the sub-list for extension extendee
-	0,  // [0:28] is the sub-list for field type_name
+	40, // 3: workfort.nexus.v1.LocalRemoteDeviceRecord.session_grants:type_name -> workfort.nexus.v1.RemoteDeviceSessionGrants
+	4,  // 4: workfort.nexus.v1.QueryLocalRemoteDevicesResponse.devices:type_name -> workfort.nexus.v1.LocalRemoteDeviceRecord
+	2,  // 5: workfort.nexus.v1.ResolveRemoteDevicePeerVmRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
+	8,  // 6: workfort.nexus.v1.PeerRemoteDeviceTarget.vm:type_name -> workfort.nexus.v1.PeerAttachVMTarget
+	9,  // 7: workfort.nexus.v1.PeerRemoteDeviceTarget.job:type_name -> workfort.nexus.v1.PeerAttachJobTarget
+	2,  // 8: workfort.nexus.v1.PeerAttachRemoteDeviceRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
+	10, // 9: workfort.nexus.v1.PeerAttachRemoteDeviceRequest.target:type_name -> workfort.nexus.v1.PeerRemoteDeviceTarget
+	41, // 10: workfort.nexus.v1.PeerAttachRemoteDeviceRequest.expires_at:type_name -> google.protobuf.Timestamp
+	2,  // 11: workfort.nexus.v1.PeerLeaseRemoteDeviceRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
+	42, // 12: workfort.nexus.v1.PeerLeaseRemoteDeviceRequest.request:type_name -> workfort.nexus.v1.LeaseRemoteDeviceRequest
+	2,  // 13: workfort.nexus.v1.PeerExtendRemoteDeviceLeaseRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
+	43, // 14: workfort.nexus.v1.PeerExtendRemoteDeviceLeaseRequest.request:type_name -> workfort.nexus.v1.ExtendRemoteDeviceLeaseRequest
+	2,  // 15: workfort.nexus.v1.PeerUnleaseRemoteDeviceRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
+	2,  // 16: workfort.nexus.v1.PeerGetRemoteDeviceSessionGrantsRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
+	2,  // 17: workfort.nexus.v1.PeerPutRemoteDeviceSessionGrantsRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
+	44, // 18: workfort.nexus.v1.PeerPutRemoteDeviceSessionGrantsRequest.request:type_name -> workfort.nexus.v1.PutRemoteDeviceSessionGrantsRequest
+	2,  // 19: workfort.nexus.v1.CreateRemoteDevicePeerBridgeRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
+	10, // 20: workfort.nexus.v1.CreateRemoteDevicePeerBridgeRequest.target:type_name -> workfort.nexus.v1.PeerRemoteDeviceTarget
+	2,  // 21: workfort.nexus.v1.UpdateRemoteDevicePeerBridgeRequest.caller:type_name -> workfort.nexus.v1.PeerCallerIdentity
+	10, // 22: workfort.nexus.v1.UpdateRemoteDevicePeerBridgeRequest.target:type_name -> workfort.nexus.v1.PeerRemoteDeviceTarget
+	10, // 23: workfort.nexus.v1.DeleteRemoteDevicePeerBridgeRequest.target:type_name -> workfort.nexus.v1.PeerRemoteDeviceTarget
+	10, // 24: workfort.nexus.v1.ConfirmRemoteDevicePeerLeaseRequest.target:type_name -> workfort.nexus.v1.PeerRemoteDeviceTarget
+	1,  // 25: workfort.nexus.v1.ConfirmRemoteDevicePeerLeaseResponse.error:type_name -> workfort.nexus.v1.RemoteDevicePeerError
+	10, // 26: workfort.nexus.v1.NotifyRemoteDevicePeerLeaseEndedRequest.target:type_name -> workfort.nexus.v1.PeerRemoteDeviceTarget
+	1,  // 27: workfort.nexus.v1.RemoteDevicePeerStreamOpenResponse.error:type_name -> workfort.nexus.v1.RemoteDevicePeerError
+	45, // 28: workfort.nexus.v1.SyncRemoteDeviceLeaseProjectionRequest.lease:type_name -> workfort.nexus.v1.RemoteDeviceLease
+	29, // [29:29] is the sub-list for method output_type
+	29, // [29:29] is the sub-list for method input_type
+	29, // [29:29] is the sub-list for extension type_name
+	29, // [29:29] is the sub-list for extension extendee
+	0,  // [0:29] is the sub-list for field type_name
 }
 
 func init() { file_workfort_nexus_v1_remote_device_peer_proto_init() }

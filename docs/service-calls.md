@@ -309,8 +309,9 @@ Some hand-written readers would misread the generated form without an error:
   a serial port without a hardware ID) has no standing grants. Its owner reads and replaces
   the list of who may use it with `GET` and `PUT /v1/remote-devices/{id}/session-grants`.
   Nexus keeps the list in memory for that one registration: it starts empty, and it is gone
-  when the share ends. Nexus sends the list to Hive as `session_grants` in
-  `/v1/authz/check`:
+  when the share ends. In a cluster only the `session_only` flag is replicated; other nodes
+  read the current list from the node that has the device (`LocalRemoteDeviceRecord.session_grants`).
+  Nexus sends the list to Hive as `session_grants` in `/v1/authz/check`:
   - Absent `session_grants` is a standing check against the grants stored in Hive.
     Present, also as `{}`, checks only that list: `{}` denies everyone and never falls back
     to stored grants. So Nexus always sets it for a session-only device, and Hive checks

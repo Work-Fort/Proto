@@ -223,6 +223,22 @@ func TestPeerPutSessionGrantsPresence(t *testing.T) {
 	}
 }
 
+// A session-only device with an empty list has session grants in the local query, and a
+// device with standing grants has none.
+func TestLocalRecordSessionGrantsPresence(t *testing.T) {
+	for raw, present := range map[string]bool{
+		`{"device":{"session_only":true},"session_grants":{}}`: true,
+		`{"device":{"id":"rdev_1"}}`:                           false,
+	} {
+		msg := decodeStrict(t, "workfort.nexus.v1.LocalRemoteDeviceRecord", json.RawMessage(raw)).(*nexusv1.LocalRemoteDeviceRecord)
+		checkBinary(t, msg)
+		checkWire(t, msg, json.RawMessage(raw))
+		if (msg.SessionGrants != nil) != present || msg.GetDevice().GetSessionOnly() != present {
+			t.Errorf("%s: session grants %v, device %v", raw, msg.SessionGrants, msg.Device)
+		}
+	}
+}
+
 // No list of grants has a limit on its number, neither standing nor session ones.
 func TestDeviceGrantsHaveNoCountLimit(t *testing.T) {
 	const n = 1000

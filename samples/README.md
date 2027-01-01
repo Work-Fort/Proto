@@ -473,6 +473,17 @@ that have no generated bindings (Scope's Android parser tests,
 | `nexus/v1/remote_device_peer_lease_ended_request_job.json` | `workfort.nexus.v1.NotifyRemoteDevicePeerLeaseEndedRequest` (body of `DELETE /v1/peer/remote-devices/leases/{lease_id}`; attached job) |
 | `nexus/v1/remote_device_peer_error_request_id_conflict.json` | `workfort.nexus.v1.RemoteDevicePeerError` (error answer of `POST /v1/peer/remote-devices/{id}/attach`; the lease of that `request_id` has ended) |
 | `nexus/v1/cluster_state_snapshot_remote_devices.json` | `workfort.nexus.v1.ClusterStateSnapshot` (the nodes' own snapshot, not the answer of `GET /v1/cluster/state`; an owned device and a tombstone) |
+| `nexus/v1/remote_device_register_session_only.json` | `workfort.nexus.v1.RegisterRemoteDevicesFrame` (a text frame of the `GET /v1/remote-devices/connect` WebSocket, sent by the client; a session-only device) |
+| `nexus/v1/remote_device_session.json` | `workfort.nexus.v1.RemoteDevice` (a session-only device in `GET /v1/remote-devices`) |
+| `nexus/v1/remote_device_session_grants.json` | `workfort.nexus.v1.RemoteDeviceSessionGrants` (answer of `GET` and `PUT /v1/remote-devices/{id}/session-grants`; an agent and a team) |
+| `nexus/v1/remote_device_session_grants_empty.json` | `workfort.nexus.v1.RemoteDeviceSessionGrants` (answer of `GET` and `PUT /v1/remote-devices/{id}/session-grants`; nobody is allowed) |
+| `nexus/v1/put_remote_device_session_grants_request.json` | `workfort.nexus.v1.PutRemoteDeviceSessionGrantsRequest` (body of `PUT /v1/remote-devices/{id}/session-grants`) |
+| `nexus/v1/remote_device_peer_session_grants_get_request.json` | `workfort.nexus.v1.PeerGetRemoteDeviceSessionGrantsRequest` (body of `POST /v1/peer/remote-devices/{id}/session-grants/query`) |
+| `nexus/v1/remote_device_peer_session_grants_put_request.json` | `workfort.nexus.v1.PeerPutRemoteDeviceSessionGrantsRequest` (body of `PUT /v1/peer/remote-devices/{id}/session-grants`) |
+| `nexus/v1/remote_device_peer_session_grants_put_request_clear.json` | `workfort.nexus.v1.PeerPutRemoteDeviceSessionGrantsRequest` (body of `PUT /v1/peer/remote-devices/{id}/session-grants`; clears the list, `request` is present and empty) |
+| `nexus/v1/remote_device_peer_query_response_session.json` | `workfort.nexus.v1.QueryLocalRemoteDevicesResponse` (answer of `POST /v1/peer/remote-devices/query`; two session-only devices, the second with an empty list) |
+| `nexus/v1/remote_device_peer_ownership_claim_request_session.json` | `workfort.nexus.v1.ClaimRemoteDeviceOwnershipRequest` (body of `POST /v1/peer/remote-devices/ownership/claim`; a session-only device that was never registered) |
+| `nexus/v1/cluster_state_snapshot_remote_device_session.json` | `workfort.nexus.v1.ClusterStateSnapshot` (the nodes' own snapshot; a session-only device) |
 | `sharkfin/v1/create_channel_request.json` | `workfort.sharkfin.v1.CreateChannelRequest` (`POST /api/v1/channels`, with a display name) |
 | `sharkfin/v1/create_channel_response.json` | `workfort.sharkfin.v1.CreateChannelResponse` (its answer) |
 | `sharkfin/v1/channel_updated.json` | `workfort.sharkfin.v1.ChannelUpdated` (`d` of the `channel.updated` WebSocket event, with a display name) |
