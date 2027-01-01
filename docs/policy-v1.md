@@ -45,7 +45,9 @@ JSON samples: [`samples/policy/v1/`](../samples/policy/v1/).
   names them, by canonical name or alias. **No wildcard form grants one:** not
   the bare `*`, not a wildcard resource (`*:*:<action>`), not a wildcard service
   (`*:bundle:act-for-user`). A bundle never grants one either, even if it names
-  it. `explicit_only` implies `privileged`; validation refuses a capability that
+  it. Neither admin tier implies one: admins and super-admins alike need the rule
+  (see [Admin and super-admin](#admin-and-super-admin)).
+  `explicit_only` implies `privileged`; validation refuses a capability that
   sets it without `privileged` (`explicit_only_not_privileged`). Editors must
   show the flag. An older client that ignores it may wrongly show `*` holders as
   having the permission. That's only a display error, because eval runs on the
@@ -69,8 +71,8 @@ JSON samples: [`samples/policy/v1/`](../samples/policy/v1/).
   A wildcard resource and a scoped `*` never give a privileged permission, a
   bundle gives one only unscoped (`Bundle.privileged`), and one from a bundle
   fails closed when the bundles are stale. The same goes for `explicit_only`: no
-  `*` gives such a permission, not even to a super-admin, without a rule that
-  names it. **Neither flag ever stops an admin** from giving or taking away a
+  `*` gives such a permission, not even to an admin or a super-admin, without a
+  rule that names it. **Neither flag ever stops an admin** from giving or taking away a
   permission by name; only super-admin rights are reserved (see
   [Admin and super-admin](#admin-and-super-admin)). API key scopes still narrow a
   bundle (`denied_reason: "api_key_scope"`).
@@ -265,6 +267,29 @@ Everything else is open to an admin: every other capability, policy section and
 policy operation, and every admin endpoint of the service. No service keeps its
 own list of capabilities or settings that only a super-admin may touch.
 
+**At runtime the tiers give capabilities by themselves** (#adjutant#2865). No rule has
+to name them:
+
+- **Admin:** holding a service's global admin tier authorizes every capability of that
+  service, `privileged` ones included, except super-admin rights and `explicit_only`
+  ones.
+- **Super-admin:** holding global super-admin authorizes every capability that isn't
+  `explicit_only`, super-admin rights included.
+- **Upgrades need no policy edit.** A capability that a new version adds is covered from
+  its first start. For example, Flow's `policy:operate` gives `settings:read` and
+  `settings:write`.
+- **Only the global tier counts.** An admin or super-admin capability that is limited,
+  such as to a project or an instance, isn't the tier and implies no other capability.
+- **`explicit_only` is the same for both tiers.** Neither an admin nor a super-admin has
+  such a capability without a rule that names it. Either may write that rule. The flag is
+  strictly for trust between services, peers and delegates: machine-to-machine
+  delegation, worker leases, ceremony delivery, peer intake or acting for a user
+  (`bundle:act-for-user`). Never set it on an ordinary admin feature, such as runtime
+  settings.
+- **Other checks still apply to both tiers.** A handler still checks the caller's
+  identity, the target and the scope of the credential. An admin tier never makes its
+  holder a service or a peer, and never widens a narrower API key or worker credential.
+
 **Changing super-admin rights** means any of these:
 
 - adding, changing or removing a rule, a grant or a bundle assignment that gives
@@ -395,8 +420,9 @@ in canonical form.
   `resource`.
 - **Explicit-only permissions.** "Who may do X" lists only principals of rules
   that name the permission. Every `GrantSource` for it is such a rule
-  (`kind: "rule"`), never a wildcard rule, a bundle or the super-admin group. A
-  person who holds only `*` gets `allowed: false` for it.
+  (`kind: "rule"`), never a wildcard rule, a bundle, an admin tier or the
+  super-admin group. A person who holds only `*` or an admin tier gets
+  `allowed: false` for it.
 - **Show both scopes.** For a bundle grant, `GrantSource.grant.scope` is the
   grant's own scope and `GrantSource.assignment_scope` is the assignment's. Both
   apply, so the editor needs both to show the full restriction.
