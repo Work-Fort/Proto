@@ -1,0 +1,535 @@
+{
+  "messages": [
+    {
+      "id": "start",
+      "type": "StartCADDesignRequest",
+      "body": {
+        "channel": "workshop",
+        "title": "Mounting plate"
+      },
+      "binary_hex": "0a08776f726b73686f70120e4d6f756e74696e6720706c617465"
+    },
+    {
+      "id": "just started, zeros left out",
+      "type": "CADDesign",
+      "body": {
+        "id": "cad_4k7q2m9x3v8b5n1c6z0pwy",
+        "title": "Mounting plate",
+        "channel_id": "5b0e7c52-3a1d-4f86-9c27-e41d8a6b9f03",
+        "live_design_id": "ld_01",
+        "live": true,
+        "writer": "agent",
+        "generation": "1"
+      },
+      "binary_hex": "0a1a6361645f346b3771326d397833763862356e3163367a30707779120e4d6f756e74696e6720706c6174651a2435623065376335322d336131642d346638362d396332372d65343164386136623966303322056c645f3031280132056167656e743801"
+    },
+    {
+      "id": "a person edits, every field",
+      "type": "CADDesign",
+      "body": {
+        "id": "cad_4k7q2m9x3v8b5n1c6z0pwy",
+        "title": "Mounting plate",
+        "channel_id": "5b0e7c52-3a1d-4f86-9c27-e41d8a6b9f03",
+        "live_design_id": "ld_01",
+        "live": true,
+        "writer": "human",
+        "generation": "2",
+        "step": "7",
+        "viewers": 3,
+        "editing": true
+      },
+      "binary_hex": "0a1a6361645f346b3771326d397833763862356e3163367a30707779120e4d6f756e74696e6720706c6174651a2435623065376335322d336131642d346638362d396332372d65343164386136623966303322056c645f30312801320568756d616e3802400748035001"
+    },
+    {
+      "id": "ended, nobody writes",
+      "type": "CADDesign",
+      "body": {
+        "id": "cad_4k7q2m9x3v8b5n1c6z0pwy",
+        "title": "Mounting plate",
+        "channel_id": "5b0e7c52-3a1d-4f86-9c27-e41d8a6b9f03",
+        "live_design_id": "ld_01",
+        "generation": "3",
+        "step": "7"
+      },
+      "binary_hex": "0a1a6361645f346b3771326d397833763862356e3163367a30707779120e4d6f756e74696e6720706c6174651a2435623065376335322d336131642d346638362d396332372d65343164386136623966303322056c645f303138034007"
+    },
+    {
+      "id": "generation and step over 2^53",
+      "type": "CADDesign",
+      "body": {
+        "id": "cad_4k7q2m9x3v8b5n1c6z0pwy",
+        "live": true,
+        "writer": "agent",
+        "generation": "9007199254740993",
+        "step": "9223372036854775807"
+      },
+      "binary_hex": "0a1a6361645f346b3771326d397833763862356e3163367a30707779280132056167656e7438818080808080801040ffffffffffffffff7f"
+    },
+    {
+      "id": "JSON as text",
+      "type": "CADDocument",
+      "body": {
+        "name": "Mounting plate",
+        "text": "{\"features\":[],\"format\":\"solidcraft/109\",\"name\":\"Mounting plate\",\"next_id\":1,\"params\":[],\"units\":\"mm\"}"
+      },
+      "binary_hex": "0a0e4d6f756e74696e6720706c61746512667b226665617475726573223a5b5d2c22666f726d6174223a22736f6c696463726166742f313039222c226e616d65223a224d6f756e74696e6720706c617465222c226e6578745f6964223a312c22706172616d73223a5b5d2c22756e697473223a226d6d227d"
+    },
+    {
+      "id": "text arguments",
+      "type": "CADStepRequest",
+      "body": {
+        "generation": "1",
+        "step": "1",
+        "op": "sketch_on_plane",
+        "args": {
+          "name": "Base",
+          "plane": "XY"
+        }
+      },
+      "binary_hex": "080110011a0f736b657463685f6f6e5f706c616e65221f0a0e0a046e616d6512061a04426173650a0d0a05706c616e6512041a025859"
+    },
+    {
+      "id": "list arguments, zeros and negatives kept",
+      "type": "CADStepRequest",
+      "body": {
+        "generation": "1",
+        "step": "2",
+        "op": "rectangle",
+        "args": {
+          "center": [
+            0,
+            0
+          ],
+          "corner": [
+            -30.5,
+            20
+          ]
+        }
+      },
+      "binary_hex": "080110021a0972656374616e676c6522480a220a0663656e746572121832160a091100000000000000000a091100000000000000000a220a06636f726e6572121832160a09110000000000803ec00a09110000000000003440"
+    },
+    {
+      "id": "no arguments is an empty object",
+      "type": "CADStepRequest",
+      "body": {
+        "generation": "1",
+        "step": "3",
+        "op": "finish_sketch",
+        "args": {}
+      },
+      "binary_hex": "080110031a0d66696e6973685f736b657463682200"
+    },
+    {
+      "id": "boolean arguments, false kept",
+      "type": "CADStepRequest",
+      "body": {
+        "generation": "9007199254740993",
+        "step": "9007199254740995",
+        "op": "cursor",
+        "args": {
+          "follow_camera": false,
+          "show": true,
+          "speed": 1
+        }
+      },
+      "binary_hex": "0881808080808080101083808080808080101a06637572736f7222350a130a0d666f6c6c6f775f63616d657261120220000a0a0a0473686f77120220010a120a057370656564120911000000000000f03f"
+    },
+    {
+      "id": "result, object",
+      "type": "CADStepResult",
+      "body": {
+        "step": "1",
+        "result": {
+          "bodies": [
+            "body-1"
+          ],
+          "note": null,
+          "ok": true,
+          "size": {
+            "x": 60,
+            "y": 40.5
+          }
+        }
+      },
+      "result_kind": "struct_value",
+      "binary_hex": "08011a5c2a5a0a160a06626f64696573120c320a0a081a06626f64792d310a0a0a046e6f7465120208000a080a026f6b120220010a2a0a0473697a6512222a200a0e0a01781209110000000000004e400a0e0a01791209110000000000404440"
+    },
+    {
+      "id": "result, empty object",
+      "type": "CADStepResult",
+      "body": {
+        "step": "2",
+        "result": {}
+      },
+      "result_kind": "struct_value",
+      "binary_hex": "08021a022a00"
+    },
+    {
+      "id": "result, array",
+      "type": "CADStepResult",
+      "body": {
+        "step": "3",
+        "result": [
+          1,
+          "edge-2",
+          null,
+          false,
+          {
+            "id": "f3"
+          },
+          []
+        ]
+      },
+      "result_kind": "list_value",
+      "binary_hex": "08031a3332310a0911000000000000f03f0a081a06656467652d320a0208000a0220000a0e2a0c0a0a0a02696412041a0266330a023200"
+    },
+    {
+      "id": "result, empty array",
+      "type": "CADStepResult",
+      "body": {
+        "step": "4",
+        "result": []
+      },
+      "result_kind": "list_value",
+      "binary_hex": "08041a023200"
+    },
+    {
+      "id": "result, string",
+      "type": "CADStepResult",
+      "body": {
+        "step": "5",
+        "result": "body-1"
+      },
+      "result_kind": "string_value",
+      "binary_hex": "08051a081a06626f64792d31"
+    },
+    {
+      "id": "result, empty string",
+      "type": "CADStepResult",
+      "body": {
+        "step": "6",
+        "result": ""
+      },
+      "result_kind": "string_value",
+      "binary_hex": "08061a021a00"
+    },
+    {
+      "id": "result, number",
+      "type": "CADStepResult",
+      "body": {
+        "step": "7",
+        "result": 12.25
+      },
+      "result_kind": "number_value",
+      "binary_hex": "08071a09110000000000802840"
+    },
+    {
+      "id": "result, zero",
+      "type": "CADStepResult",
+      "body": {
+        "step": "8",
+        "result": 0
+      },
+      "result_kind": "number_value",
+      "binary_hex": "08081a09110000000000000000"
+    },
+    {
+      "id": "result, true",
+      "type": "CADStepResult",
+      "body": {
+        "step": "9",
+        "result": true
+      },
+      "result_kind": "bool_value",
+      "binary_hex": "08091a022001"
+    },
+    {
+      "id": "result, false",
+      "type": "CADStepResult",
+      "body": {
+        "step": "10",
+        "result": false
+      },
+      "result_kind": "bool_value",
+      "binary_hex": "080a1a022000"
+    },
+    {
+      "id": "result, null",
+      "type": "CADStepResult",
+      "body": {
+        "step": "11",
+        "result": null
+      },
+      "result_kind": "null_value",
+      "binary_hex": "080b1a020800"
+    },
+    {
+      "id": "repeated, over 2^53",
+      "type": "CADStepResult",
+      "body": {
+        "step": "9007199254740993",
+        "repeated": true,
+        "result": {
+          "ok": true
+        }
+      },
+      "result_kind": "struct_value",
+      "binary_hex": "08818080808080801010011a0c2a0a0a080a026f6b12022001"
+    },
+    {
+      "id": "takeover",
+      "type": "CADTakeover",
+      "body": {
+        "generation": "2",
+        "page_token": "EXAMPLE-PAGE-TOKEN"
+      },
+      "binary_hex": "080212124558414d504c452d504147452d544f4b454e"
+    },
+    {
+      "id": "generation over 2^53",
+      "type": "CADTakeover",
+      "body": {
+        "generation": "9007199254740993",
+        "page_token": "EXAMPLE-PAGE-TOKEN"
+      },
+      "binary_hex": "08818080808080801012124558414d504c452d504147452d544f4b454e"
+    },
+    {
+      "id": "save or release",
+      "type": "CADGenerationRequest",
+      "body": {
+        "generation": "2"
+      },
+      "binary_hex": "0802"
+    },
+    {
+      "id": "generation over 2^53",
+      "type": "CADGenerationRequest",
+      "body": {
+        "generation": "9007199254740993"
+      },
+      "binary_hex": "088180808080808010"
+    },
+    {
+      "id": "saved",
+      "type": "CADCheckpoint",
+      "body": {
+        "id": "cadcp_8r3t6w1y4u9i2o5p7a0sdf",
+        "step": "8"
+      },
+      "binary_hex": "0a1c63616463705f387233743677317934753969326f35703761307364661008"
+    },
+    {
+      "id": "step over 2^53",
+      "type": "CADCheckpoint",
+      "body": {
+        "id": "cadcp_8r3t6w1y4u9i2o5p7a0sdf",
+        "step": "9007199254740993"
+      },
+      "binary_hex": "0a1c63616463705f387233743677317934753969326f3570376130736466108180808080808010"
+    }
+  ],
+  "accepted": [
+    {
+      "id": "int64 as JSON numbers",
+      "type": "CADStepRequest",
+      "body": {
+        "generation": 1,
+        "step": 2,
+        "op": "finish_sketch",
+        "args": {}
+      },
+      "canonical": {
+        "generation": "1",
+        "step": "2",
+        "op": "finish_sketch",
+        "args": {}
+      }
+    },
+    {
+      "id": "defaults written out",
+      "type": "CADDesign",
+      "body": {
+        "id": "cad_4k7q2m9x3v8b5n1c6z0pwy",
+        "live": false,
+        "writer": "",
+        "generation": "3",
+        "step": "0",
+        "viewers": 0,
+        "editing": false
+      },
+      "canonical": {
+        "id": "cad_4k7q2m9x3v8b5n1c6z0pwy",
+        "generation": "3"
+      }
+    },
+    {
+      "id": "null args are absent",
+      "type": "CADStepRequest",
+      "body": {
+        "generation": "1",
+        "step": "2",
+        "op": "finish_sketch",
+        "args": null
+      },
+      "canonical": {
+        "generation": "1",
+        "step": "2",
+        "op": "finish_sketch"
+      }
+    },
+    {
+      "id": "absent result stays absent",
+      "type": "CADStepResult",
+      "body": {
+        "step": "1"
+      },
+      "canonical": {
+        "step": "1"
+      }
+    }
+  ],
+  "invalid": [
+    {
+      "id": "args as an array",
+      "type": "CADStepRequest",
+      "body": {
+        "generation": "1",
+        "step": "2",
+        "op": "rectangle",
+        "args": [
+          1
+        ]
+      }
+    },
+    {
+      "id": "args as a string",
+      "type": "CADStepRequest",
+      "body": {
+        "generation": "1",
+        "step": "2",
+        "op": "rectangle",
+        "args": "{}"
+      }
+    },
+    {
+      "id": "args as a number",
+      "type": "CADStepRequest",
+      "body": {
+        "generation": "1",
+        "step": "2",
+        "op": "rectangle",
+        "args": 1
+      }
+    },
+    {
+      "id": "step that is not whole",
+      "type": "CADStepRequest",
+      "body": {
+        "generation": "1",
+        "step": 1.5,
+        "op": "rectangle",
+        "args": {}
+      }
+    },
+    {
+      "id": "step over int64",
+      "type": "CADStepRequest",
+      "body": {
+        "generation": "1",
+        "step": "9223372036854775808",
+        "op": "rectangle",
+        "args": {}
+      }
+    },
+    {
+      "id": "design ID in the body of a step",
+      "type": "CADStepRequest",
+      "body": {
+        "generation": "1",
+        "step": "2",
+        "op": "rectangle",
+        "args": {},
+        "id": "cad_4k7q2m9x3v8b5n1c6z0pwy"
+      }
+    },
+    {
+      "id": "design ID in the body of a save",
+      "type": "CADGenerationRequest",
+      "body": {
+        "id": "cad_4k7q2m9x3v8b5n1c6z0pwy",
+        "generation": "2"
+      }
+    },
+    {
+      "id": "generation that is no number",
+      "type": "CADGenerationRequest",
+      "body": {
+        "generation": "two"
+      }
+    },
+    {
+      "id": "document as an object",
+      "type": "CADDocument",
+      "body": {
+        "name": "Plate",
+        "text": {}
+      }
+    },
+    {
+      "id": "viewers over int32",
+      "type": "CADDesign",
+      "body": {
+        "id": "cad_4k7q2m9x3v8b5n1c6z0pwy",
+        "viewers": 2147483648
+      }
+    }
+  ],
+  "fields": {
+    "StartCADDesignRequest": [
+      "1 channel string",
+      "2 title string"
+    ],
+    "CADDesign": [
+      "1 id string",
+      "2 title string",
+      "3 channel_id string",
+      "4 live_design_id string",
+      "5 live bool",
+      "6 writer string",
+      "7 generation int64",
+      "8 step int64",
+      "9 viewers int32",
+      "10 editing bool"
+    ],
+    "CADDocument": [
+      "1 name string",
+      "2 text string"
+    ],
+    "CADStepRequest": [
+      "1 generation int64",
+      "2 step int64",
+      "3 op string",
+      "4 args google.protobuf.Struct"
+    ],
+    "CADStepResult": [
+      "1 step int64",
+      "2 repeated bool",
+      "3 result google.protobuf.Value"
+    ],
+    "CADTakeover": [
+      "1 generation int64",
+      "2 page_token string"
+    ],
+    "CADGenerationRequest": [
+      "1 generation int64"
+    ],
+    "CADCheckpoint": [
+      "1 id string",
+      "2 step int64"
+    ]
+  },
+  "redacted": [
+    "CADTakeover.page_token"
+  ]
+}
