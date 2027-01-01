@@ -38,7 +38,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/replicator/v1;re
 // Absent is not zero
 // ------------------
 // A number that Replicator doesn't know is absent, and NEVER 0. 0 is a value: counted,
-// and there was nothing. A client shows an absent number as not known.
+// and there was nothing. A client shows an absent number as not known. The one exception
+// is PrinterSpool.capacity_g, where 0 is not known.
 //
 // A `..._counted_since` is when Replicator began to count the numbers that it goes with.
 // Absent: not known.
@@ -105,6 +106,62 @@ message MaintenanceItem {
   google.protobuf.Timestamp last_done_at = 5;
 }
 
+// FilamentEfficiency is where the filament of the printer went, in grams. Every gram is in
+// one bucket only. Each is finite, and 0 or more.
+//
+//   efficiency = part_g / (part_g + supports_g + failed_g + purge_g)
+//
+// Only part_g is not lost. When all four are 0, the efficiency is not known.
+//
+// A print without G-code or layer data that Replicator could read is left out of all
+// buckets, and never guessed.
+message FilamentEfficiency {
+  // Finished prints, without supports and purge.
+  double part_g = 1;
+  // Supports, in finished prints only.
+  double supports_g = 2;
+  // Prints that failed or were stopped, up to the layer where they stopped. With their
+  // supports, without purge.
+  double failed_g = 3;
+  // Flushed at a change of color, and the prime tower. Also that of prints that failed or
+  // were stopped. Lost too, but in its own bucket, so that a client can show how much of
+  // the loss it is.
+  double purge_g = 4;
+  // See "Absent is not zero".
+  google.protobuf.Timestamp counted_since = 5;
+}
+
+// PrinterSpool is one slot for a spool, also when it is empty. unit_id and slot_number
+// together are unique in an answer.
+message PrinterSpool {
+  // Unit that the slot is in, from 0, for example a Canvas or an AMS.
+  int32 unit_id = 1;
+  // Name of the unit for people, when the printer has several. Otherwise empty.
+  string unit_name = 2;
+  // Number of the slot in its unit, from 1.
+  int32 slot_number = 3;
+  // false: the slot is empty.
+  bool present = 4;
+  // The printer has this spool loaded.
+  bool in_use = 5;
+  // The next four are as the printer or a person gave them, and empty when not known.
+  string brand = 6;
+  // For example "PLA" or "PETG".
+  string material = 7;
+  // Name of the filament or its color.
+  string name = 8;
+  // CSS color, for example "#1e90ff". A client checks it before it uses it in a style.
+  string color = 9;
+  // Filament on the full spool, in grams. Finite. 0: not known, and then what remains is
+  // not known either.
+  double capacity_g = 10;
+  // Used from this spool as far as Replicator tracked it, in grams. Finite, and 0 or
+  // more. May be more than capacity_g: what remains is max(0, capacity_g - used_g).
+  double used_g = 11;
+  // The spool is used up.
+  bool finished = 12;
+}
+
 // PrinterStatsResponse holds the statistics of one printer for the caller.
 message PrinterStatsResponse {
   string printer_id = 1;
@@ -147,6 +204,12 @@ message PrinterStatsResponse {
   // "*". Otherwise absent, which doesn't say why. Nothing else about the access code is
   // ever here: not the encrypted one, no ID of a key (kid) and no hash.
   google.protobuf.Timestamp credentials_updated_at = 15;
+
+  // Absent: no data yet, which a client shows as not known, and never as 0 %.
+  FilamentEfficiency filament_efficiency = 16;
+
+  // By unit_id, then slot_number. Empty: the printer reports nothing about spools.
+  repeated PrinterSpool spools = 17;
 }
 
 // MarkMaintenanceDoneRequest is the body of

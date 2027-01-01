@@ -23,7 +23,13 @@ const vectors = JSON.parse(
 ) as {
   summaries: (Case & { print_time_total_s: string | null })[];
   stats_requests: Case[];
-  stats: (Case & { top_users: number | null })[];
+  stats: (Case & {
+    top_users: number | null;
+    /** Share from 0 to 1. Absent: not known. */
+    efficiency?: number;
+    /** Per spool, null when not known. */
+    remaining_g?: (number | null)[];
+  })[];
   invalid_stats: Invalid[];
   done_requests: Case[];
   invalid_done_requests: Invalid[];
@@ -59,8 +65,15 @@ function problem(s: proto.PrinterStatsResponse): string | undefined {
   if (numbers.some((n) => n !== undefined && n < 0n)) return "negative number";
   const ended = (s.printsFinished ?? 0n) + (s.printsStoppedOrFailed ?? 0n);
   if (s.printsTotal !== undefined && ended > s.printsTotal) return "more ended prints than prints";
-  const grams = s.filamentTotalG ?? 0;
-  if (!Number.isFinite(grams) || grams < 0) return "filament out of range";
+  const e = s.filamentEfficiency;
+  const grams = [s.filamentTotalG, e?.partG, e?.supportsG, e?.failedG, e?.purgeG];
+  for (const [i, p] of s.spools.entries()) {
+    grams.push(p.capacityG, p.usedG);
+    if (p.unitId < 0 || p.slotNumber < 1) return "slot";
+    const last = s.spools[i - 1];
+    if (last && (last.unitId - p.unitId || last.slotNumber - p.slotNumber) >= 0) return "order of slots";
+  }
+  if (grams.some((g) => g !== undefined && (!Number.isFinite(g) || g < 0))) return "filament out of range";
   const days = s.dailyPrintTime;
   if (days.length > 30) return "more than 30 days";
   if (days.some((d, i) => !isDate(d.date) || d.durationS < 0n || d.date <= (days[i - 1]?.date ?? ""))) return "day";
@@ -74,6 +87,17 @@ function problem(s: proto.PrinterStatsResponse): string | undefined {
   return undefined;
 }
 
+/** Share of the filament that became parts, if it is known. */
+function efficiency(e: proto.FilamentEfficiency | undefined): number | undefined {
+  const sum = e ? e.partG + e.supportsG + e.failedG + e.purgeG : 0;
+  return e && sum > 0 ? e.partG / sum : undefined;
+}
+
+/** What is left on a spool, or null when it is not known. */
+function remaining(p: proto.PrinterSpool): number | null {
+  return p.capacityG === 0 ? null : Math.max(0, p.capacityG - p.usedG);
+}
+
 describe("printer stats", () => {
   it.each(vectors.stats_requests)("request, $id", (c) => {
     roundTrip(proto.GetPrinterStatsRequestSchema, c);
@@ -84,6 +108,8 @@ describe("printer stats", () => {
     expect(problem(msg)).toBeUndefined();
     // Absent and present without entries stay apart.
     expect(msg.topUsers?.entries.length ?? null).toBe(c.top_users);
+    expect(efficiency(msg.filamentEfficiency)).toBe(c.efficiency);
+    expect(msg.spools.map(remaining)).toEqual(c.remaining_g ?? []);
   });
 
   it.each(vectors.invalid_stats)("never $id", ({ body }) => {
@@ -109,7 +135,11 @@ describe("printer stats", () => {
     const zero = read("zeros are values");
     expect(numbers(zero)).toEqual([0n, 0n, 0n, 0n, 0n, 0]);
     expect(zero.maintenance[0]?.dueInHours).toBe(0n);
-    expect(numbers(read("nothing known")).every((n) => n === undefined)).toBe(true);
+    const none = read("nothing known");
+    expect(numbers(none).every((n) => n === undefined)).toBe(true);
+    // Data without grams isn't the same as no data.
+    expect(zero.filamentEfficiency).toBeDefined();
+    expect(none.filamentEfficiency).toBeUndefined();
   });
 });
 

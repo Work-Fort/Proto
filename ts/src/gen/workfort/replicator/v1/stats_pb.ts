@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/replicator/v1/stats.proto.
  */
 export const file_workfort_replicator_v1_stats: GenFile = /*@__PURE__*/
-  fileDesc("CiJ3b3JrZm9ydC9yZXBsaWNhdG9yL3YxL3N0YXRzLnByb3RvEhZ3b3JrZm9ydC5yZXBsaWNhdG9yLnYxIkQKFkdldFByaW50ZXJTdGF0c1JlcXVlc3QSEgoKcHJpbnRlcl9pZBgBIAEoCRIPCgJ0ehgCIAEoCUgAiAEBQgUKA190eiIyCg5EYWlseVByaW50VGltZRIMCgRkYXRlGAEgASgJEhIKCmR1cmF0aW9uX3MYAiABKAMiTwoOVXNlclByaW50VXNhZ2USFAoMZGlzcGxheV9uYW1lGAEgASgJEhIKCmR1cmF0aW9uX3MYAiABKAMSEwoLcHJpbnRfY291bnQYAyABKAMifQoPUHJpbnRlclRvcFVzZXJzEjcKB2VudHJpZXMYASADKAsyJi53b3JrZm9ydC5yZXBsaWNhdG9yLnYxLlVzZXJQcmludFVzYWdlEjEKDWNvdW50ZWRfc2luY2UYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIqABCg9NYWludGVuYW5jZUl0ZW0SDwoHdGFza19pZBgBIAEoCRINCgVsYWJlbBgCIAEoCRIPCgdkdWVfbm93GAMgASgIEhkKDGR1ZV9pbl9ob3VycxgEIAEoA0gAiAEBEjAKDGxhc3RfZG9uZV9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCDwoNX2R1ZV9pbl9ob3VycyKvBgoUUHJpbnRlclN0YXRzUmVzcG9uc2USEgoKcHJpbnRlcl9pZBgBIAEoCRIfChJwcmludF90aW1lX3RvdGFsX3MYAiABKANIAIgBARIdChBwcmludF90aW1lXzMwZF9zGAMgASgDSAGIAQESPAoYcHJpbnRfdGltZV9jb3VudGVkX3NpbmNlGAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIZCgxwcmludHNfdG90YWwYBSABKANIAogBARIcCg9wcmludHNfZmluaXNoZWQYBiABKANIA4gBARIlChhwcmludHNfc3RvcHBlZF9vcl9mYWlsZWQYByABKANIBIgBARI4ChRwcmludHNfY291bnRlZF9zaW5jZRgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASHQoQZmlsYW1lbnRfdG90YWxfZxgJIAEoAUgFiAEBEjoKFmZpbGFtZW50X2NvdW50ZWRfc2luY2UYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEkAKEGRhaWx5X3ByaW50X3RpbWUYCyADKAsyJi53b3JrZm9ydC5yZXBsaWNhdG9yLnYxLkRhaWx5UHJpbnRUaW1lEjoKCXRvcF91c2VycxgMIAEoCzInLndvcmtmb3J0LnJlcGxpY2F0b3IudjEuUHJpbnRlclRvcFVzZXJzEjwKC21haW50ZW5hbmNlGA0gAygLMicud29ya2ZvcnQucmVwbGljYXRvci52MS5NYWludGVuYW5jZUl0ZW0SFQoNY2FuX2NvbmZpZ3VyZRgOIAEoCBI6ChZjcmVkZW50aWFsc191cGRhdGVkX2F0GA8gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcEIVChNfcHJpbnRfdGltZV90b3RhbF9zQhMKEV9wcmludF90aW1lXzMwZF9zQg8KDV9wcmludHNfdG90YWxCEgoQX3ByaW50c19maW5pc2hlZEIbChlfcHJpbnRzX3N0b3BwZWRfb3JfZmFpbGVkQhMKEV9maWxhbWVudF90b3RhbF9nIjgKGk1hcmtNYWludGVuYW5jZURvbmVSZXF1ZXN0EhEKBG5vdGUYASABKAlIAIgBAUIHCgVfbm90ZSJUChtNYXJrTWFpbnRlbmFuY2VEb25lUmVzcG9uc2USNQoEaXRlbRgBIAEoCzInLndvcmtmb3J0LnJlcGxpY2F0b3IudjEuTWFpbnRlbmFuY2VJdGVtQkdaRWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9yZXBsaWNhdG9yL3YxO3JlcGxpY2F0b3J2MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("CiJ3b3JrZm9ydC9yZXBsaWNhdG9yL3YxL3N0YXRzLnByb3RvEhZ3b3JrZm9ydC5yZXBsaWNhdG9yLnYxIkQKFkdldFByaW50ZXJTdGF0c1JlcXVlc3QSEgoKcHJpbnRlcl9pZBgBIAEoCRIPCgJ0ehgCIAEoCUgAiAEBQgUKA190eiIyCg5EYWlseVByaW50VGltZRIMCgRkYXRlGAEgASgJEhIKCmR1cmF0aW9uX3MYAiABKAMiTwoOVXNlclByaW50VXNhZ2USFAoMZGlzcGxheV9uYW1lGAEgASgJEhIKCmR1cmF0aW9uX3MYAiABKAMSEwoLcHJpbnRfY291bnQYAyABKAMifQoPUHJpbnRlclRvcFVzZXJzEjcKB2VudHJpZXMYASADKAsyJi53b3JrZm9ydC5yZXBsaWNhdG9yLnYxLlVzZXJQcmludFVzYWdlEjEKDWNvdW50ZWRfc2luY2UYAiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIqABCg9NYWludGVuYW5jZUl0ZW0SDwoHdGFza19pZBgBIAEoCRINCgVsYWJlbBgCIAEoCRIPCgdkdWVfbm93GAMgASgIEhkKDGR1ZV9pbl9ob3VycxgEIAEoA0gAiAEBEjAKDGxhc3RfZG9uZV9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCDwoNX2R1ZV9pbl9ob3VycyKOAQoSRmlsYW1lbnRFZmZpY2llbmN5Eg4KBnBhcnRfZxgBIAEoARISCgpzdXBwb3J0c19nGAIgASgBEhAKCGZhaWxlZF9nGAMgASgBEg8KB3B1cmdlX2cYBCABKAESMQoNY291bnRlZF9zaW5jZRgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAi3AEKDFByaW50ZXJTcG9vbBIPCgd1bml0X2lkGAEgASgFEhEKCXVuaXRfbmFtZRgCIAEoCRITCgtzbG90X251bWJlchgDIAEoBRIPCgdwcmVzZW50GAQgASgIEg4KBmluX3VzZRgFIAEoCBINCgVicmFuZBgGIAEoCRIQCghtYXRlcmlhbBgHIAEoCRIMCgRuYW1lGAggASgJEg0KBWNvbG9yGAkgASgJEhIKCmNhcGFjaXR5X2cYCiABKAESDgoGdXNlZF9nGAsgASgBEhAKCGZpbmlzaGVkGAwgASgIIq4HChRQcmludGVyU3RhdHNSZXNwb25zZRISCgpwcmludGVyX2lkGAEgASgJEh8KEnByaW50X3RpbWVfdG90YWxfcxgCIAEoA0gAiAEBEh0KEHByaW50X3RpbWVfMzBkX3MYAyABKANIAYgBARI8ChhwcmludF90aW1lX2NvdW50ZWRfc2luY2UYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhkKDHByaW50c190b3RhbBgFIAEoA0gCiAEBEhwKD3ByaW50c19maW5pc2hlZBgGIAEoA0gDiAEBEiUKGHByaW50c19zdG9wcGVkX29yX2ZhaWxlZBgHIAEoA0gEiAEBEjgKFHByaW50c19jb3VudGVkX3NpbmNlGAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIdChBmaWxhbWVudF90b3RhbF9nGAkgASgBSAWIAQESOgoWZmlsYW1lbnRfY291bnRlZF9zaW5jZRgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASQAoQZGFpbHlfcHJpbnRfdGltZRgLIAMoCzImLndvcmtmb3J0LnJlcGxpY2F0b3IudjEuRGFpbHlQcmludFRpbWUSOgoJdG9wX3VzZXJzGAwgASgLMicud29ya2ZvcnQucmVwbGljYXRvci52MS5QcmludGVyVG9wVXNlcnMSPAoLbWFpbnRlbmFuY2UYDSADKAsyJy53b3JrZm9ydC5yZXBsaWNhdG9yLnYxLk1haW50ZW5hbmNlSXRlbRIVCg1jYW5fY29uZmlndXJlGA4gASgIEjoKFmNyZWRlbnRpYWxzX3VwZGF0ZWRfYXQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEkcKE2ZpbGFtZW50X2VmZmljaWVuY3kYECABKAsyKi53b3JrZm9ydC5yZXBsaWNhdG9yLnYxLkZpbGFtZW50RWZmaWNpZW5jeRI0CgZzcG9vbHMYESADKAsyJC53b3JrZm9ydC5yZXBsaWNhdG9yLnYxLlByaW50ZXJTcG9vbEIVChNfcHJpbnRfdGltZV90b3RhbF9zQhMKEV9wcmludF90aW1lXzMwZF9zQg8KDV9wcmludHNfdG90YWxCEgoQX3ByaW50c19maW5pc2hlZEIbChlfcHJpbnRzX3N0b3BwZWRfb3JfZmFpbGVkQhMKEV9maWxhbWVudF90b3RhbF9nIjgKGk1hcmtNYWludGVuYW5jZURvbmVSZXF1ZXN0EhEKBG5vdGUYASABKAlIAIgBAUIHCgVfbm90ZSJUChtNYXJrTWFpbnRlbmFuY2VEb25lUmVzcG9uc2USNQoEaXRlbRgBIAEoCzInLndvcmtmb3J0LnJlcGxpY2F0b3IudjEuTWFpbnRlbmFuY2VJdGVtQkdaRWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9yZXBsaWNhdG9yL3YxO3JlcGxpY2F0b3J2MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
 
 /**
  * GetPrinterStatsRequest is the path and the query of
@@ -184,6 +184,167 @@ export const MaintenanceItemSchema: GenMessage<MaintenanceItem> = /*@__PURE__*/
   messageDesc(file_workfort_replicator_v1_stats, 4);
 
 /**
+ * FilamentEfficiency is where the filament of the printer went, in grams. Every gram is in
+ * one bucket only. Each is finite, and 0 or more.
+ *
+ *   efficiency = part_g / (part_g + supports_g + failed_g + purge_g)
+ *
+ * Only part_g is not lost. When all four are 0, the efficiency is not known.
+ *
+ * A print without G-code or layer data that Replicator could read is left out of all
+ * buckets, and never guessed.
+ *
+ * @generated from message workfort.replicator.v1.FilamentEfficiency
+ */
+export type FilamentEfficiency = Message<"workfort.replicator.v1.FilamentEfficiency"> & {
+  /**
+   * Finished prints, without supports and purge.
+   *
+   * @generated from field: double part_g = 1;
+   */
+  partG: number;
+
+  /**
+   * Supports, in finished prints only.
+   *
+   * @generated from field: double supports_g = 2;
+   */
+  supportsG: number;
+
+  /**
+   * Prints that failed or were stopped, up to the layer where they stopped. With their
+   * supports, without purge.
+   *
+   * @generated from field: double failed_g = 3;
+   */
+  failedG: number;
+
+  /**
+   * Flushed at a change of color, and the prime tower. Also that of prints that failed or
+   * were stopped. Lost too, but in its own bucket, so that a client can show how much of
+   * the loss it is.
+   *
+   * @generated from field: double purge_g = 4;
+   */
+  purgeG: number;
+
+  /**
+   * See "Absent is not zero".
+   *
+   * @generated from field: google.protobuf.Timestamp counted_since = 5;
+   */
+  countedSince?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message workfort.replicator.v1.FilamentEfficiency.
+ * Use `create(FilamentEfficiencySchema)` to create a new message.
+ */
+export const FilamentEfficiencySchema: GenMessage<FilamentEfficiency> = /*@__PURE__*/
+  messageDesc(file_workfort_replicator_v1_stats, 5);
+
+/**
+ * PrinterSpool is one slot for a spool, also when it is empty. unit_id and slot_number
+ * together are unique in an answer.
+ *
+ * @generated from message workfort.replicator.v1.PrinterSpool
+ */
+export type PrinterSpool = Message<"workfort.replicator.v1.PrinterSpool"> & {
+  /**
+   * Unit that the slot is in, from 0, for example a Canvas or an AMS.
+   *
+   * @generated from field: int32 unit_id = 1;
+   */
+  unitId: number;
+
+  /**
+   * Name of the unit for people, when the printer has several. Otherwise empty.
+   *
+   * @generated from field: string unit_name = 2;
+   */
+  unitName: string;
+
+  /**
+   * Number of the slot in its unit, from 1.
+   *
+   * @generated from field: int32 slot_number = 3;
+   */
+  slotNumber: number;
+
+  /**
+   * false: the slot is empty.
+   *
+   * @generated from field: bool present = 4;
+   */
+  present: boolean;
+
+  /**
+   * The printer has this spool loaded.
+   *
+   * @generated from field: bool in_use = 5;
+   */
+  inUse: boolean;
+
+  /**
+   * The next four are as the printer or a person gave them, and empty when not known.
+   *
+   * @generated from field: string brand = 6;
+   */
+  brand: string;
+
+  /**
+   * For example "PLA" or "PETG".
+   *
+   * @generated from field: string material = 7;
+   */
+  material: string;
+
+  /**
+   * Name of the filament or its color.
+   *
+   * @generated from field: string name = 8;
+   */
+  name: string;
+
+  /**
+   * CSS color, for example "#1e90ff". A client checks it before it uses it in a style.
+   *
+   * @generated from field: string color = 9;
+   */
+  color: string;
+
+  /**
+   * Filament on the full spool, in grams. Finite. 0: not known, and then what remains is
+   * not known either.
+   *
+   * @generated from field: double capacity_g = 10;
+   */
+  capacityG: number;
+
+  /**
+   * Used from this spool as far as Replicator tracked it, in grams. Finite, and 0 or
+   * more. May be more than capacity_g: what remains is max(0, capacity_g - used_g).
+   *
+   * @generated from field: double used_g = 11;
+   */
+  usedG: number;
+
+  /**
+   * The spool is used up.
+   *
+   * @generated from field: bool finished = 12;
+   */
+  finished: boolean;
+};
+
+/**
+ * Describes the message workfort.replicator.v1.PrinterSpool.
+ * Use `create(PrinterSpoolSchema)` to create a new message.
+ */
+export const PrinterSpoolSchema: GenMessage<PrinterSpool> = /*@__PURE__*/
+  messageDesc(file_workfort_replicator_v1_stats, 6);
+
+/**
  * PrinterStatsResponse holds the statistics of one printer for the caller.
  *
  * @generated from message workfort.replicator.v1.PrinterStatsResponse
@@ -288,6 +449,20 @@ export type PrinterStatsResponse = Message<"workfort.replicator.v1.PrinterStatsR
    * @generated from field: google.protobuf.Timestamp credentials_updated_at = 15;
    */
   credentialsUpdatedAt?: Timestamp | undefined;
+
+  /**
+   * Absent: no data yet, which a client shows as not known, and never as 0 %.
+   *
+   * @generated from field: workfort.replicator.v1.FilamentEfficiency filament_efficiency = 16;
+   */
+  filamentEfficiency?: FilamentEfficiency | undefined;
+
+  /**
+   * By unit_id, then slot_number. Empty: the printer reports nothing about spools.
+   *
+   * @generated from field: repeated workfort.replicator.v1.PrinterSpool spools = 17;
+   */
+  spools: PrinterSpool[];
 };
 
 /**
@@ -295,7 +470,7 @@ export type PrinterStatsResponse = Message<"workfort.replicator.v1.PrinterStatsR
  * Use `create(PrinterStatsResponseSchema)` to create a new message.
  */
 export const PrinterStatsResponseSchema: GenMessage<PrinterStatsResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_replicator_v1_stats, 5);
+  messageDesc(file_workfort_replicator_v1_stats, 7);
 
 /**
  * MarkMaintenanceDoneRequest is the body of
@@ -320,7 +495,7 @@ export type MarkMaintenanceDoneRequest = Message<"workfort.replicator.v1.MarkMai
  * Use `create(MarkMaintenanceDoneRequestSchema)` to create a new message.
  */
 export const MarkMaintenanceDoneRequestSchema: GenMessage<MarkMaintenanceDoneRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_replicator_v1_stats, 6);
+  messageDesc(file_workfort_replicator_v1_stats, 8);
 
 /**
  * @generated from message workfort.replicator.v1.MarkMaintenanceDoneResponse
@@ -339,5 +514,5 @@ export type MarkMaintenanceDoneResponse = Message<"workfort.replicator.v1.MarkMa
  * Use `create(MarkMaintenanceDoneResponseSchema)` to create a new message.
  */
 export const MarkMaintenanceDoneResponseSchema: GenMessage<MarkMaintenanceDoneResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_replicator_v1_stats, 7);
+  messageDesc(file_workfort_replicator_v1_stats, 9);
 

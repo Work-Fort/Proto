@@ -1,9 +1,11 @@
 package wire_test
 
 import (
+	"cmp"
 	"encoding/json"
 	"math"
 	"os"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -34,6 +36,10 @@ type printerStatsVectors struct {
 		printerBody
 		// Number of people, or nil when top_users is absent.
 		TopUsers *int `json:"top_users"`
+		// Share from 0 to 1, or nil when it is not known.
+		Efficiency *float64 `json:"efficiency"`
+		// Grams that remain per spool, nil when not known.
+		Remaining []*float64 `json:"remaining_g"`
 	} `json:"stats"`
 	InvalidStats        []printerBody        `json:"invalid_stats"`
 	DoneRequests        []printerBody        `json:"done_requests"`
@@ -83,8 +89,24 @@ func printerStatsProblem(s *replicatorv1.PrinterStatsResponse) string {
 	if s.PrintsTotal != nil && s.GetPrintsFinished()+s.GetPrintsStoppedOrFailed() > s.GetPrintsTotal() {
 		return "more ended prints than prints"
 	}
-	if g := s.GetFilamentTotalG(); math.IsNaN(g) || math.IsInf(g, 0) || g < 0 {
-		return "filament out of range"
+	e := s.GetFilamentEfficiency()
+	grams := []float64{s.GetFilamentTotalG(), e.GetPartG(), e.GetSupportsG(), e.GetFailedG(), e.GetPurgeG()}
+	for i, p := range s.GetSpools() {
+		grams = append(grams, p.GetCapacityG(), p.GetUsedG())
+		if p.GetUnitId() < 0 || p.GetSlotNumber() < 1 {
+			return "slot"
+		}
+		if i > 0 {
+			last := s.GetSpools()[i-1]
+			if cmp.Or(cmp.Compare(last.GetUnitId(), p.GetUnitId()), cmp.Compare(last.GetSlotNumber(), p.GetSlotNumber())) >= 0 {
+				return "order of slots"
+			}
+		}
+	}
+	for _, g := range grams {
+		if math.IsNaN(g) || math.IsInf(g, 0) || g < 0 {
+			return "filament out of range"
+		}
 	}
 	if len(s.GetDailyPrintTime()) > 30 {
 		return "more than 30 days"
@@ -114,6 +136,24 @@ func printerStatsProblem(s *replicatorv1.PrinterStatsResponse) string {
 	return ""
 }
 
+// filamentEfficiency is the share of the filament that became parts, or nil when it is not
+// known.
+func filamentEfficiency(e *replicatorv1.FilamentEfficiency) *float64 {
+	sum := e.GetPartG() + e.GetSupportsG() + e.GetFailedG() + e.GetPurgeG()
+	if sum == 0 {
+		return nil
+	}
+	return proto.Float64(e.GetPartG() / sum)
+}
+
+// remainingGrams is what is left on a spool, or nil when it is not known.
+func remainingGrams(p *replicatorv1.PrinterSpool) *float64 {
+	if p.GetCapacityG() == 0 {
+		return nil
+	}
+	return proto.Float64(max(0, p.GetCapacityG()-p.GetUsedG()))
+}
+
 func TestReplicatorPrinterStats(t *testing.T) {
 	v := loadPrinterStatsVectors(t)
 	for _, c := range v.StatsRequests {
@@ -133,6 +173,16 @@ func TestReplicatorPrinterStats(t *testing.T) {
 			// Absent and present without entries stay apart.
 			if (back.TopUsers != nil) != (c.TopUsers != nil) || c.TopUsers != nil && len(back.GetTopUsers().GetEntries()) != *c.TopUsers {
 				t.Errorf("top_users %v", back.TopUsers)
+			}
+			if got := filamentEfficiency(back.GetFilamentEfficiency()); !reflect.DeepEqual(got, c.Efficiency) {
+				t.Errorf("efficiency of %v is not as in the vector", back.GetFilamentEfficiency())
+			}
+			var remaining []*float64
+			for _, p := range back.GetSpools() {
+				remaining = append(remaining, remainingGrams(p))
+			}
+			if !reflect.DeepEqual(remaining, c.Remaining) {
+				t.Errorf("remaining grams of %v are not as in the vector", back.GetSpools())
 			}
 		})
 	}
@@ -183,6 +233,10 @@ func TestReplicatorPrinterStatsAbsentIsNotZero(t *testing.T) {
 	}
 	if m := zero.GetMaintenance(); len(m) != 1 || m[0].DueInHours == nil {
 		t.Errorf("due_in_hours 0 was lost: %v", m)
+	}
+	// Data without grams isn't the same as no data.
+	if zero.FilamentEfficiency == nil || none.FilamentEfficiency != nil {
+		t.Error("filament_efficiency: zero and absent are the same")
 	}
 }
 
