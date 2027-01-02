@@ -26,6 +26,20 @@ message UserPreferences {
   // Which of Flow's chat notices tag (@mention) the user. Unset: every kind
   // has its default.
   NoticeMentions notice_mentions = 2;
+  // True hides the discussion panel in the work-item quick view by default.
+  // False, which is stored too, shows it. Unset: the user has not chosen.
+  optional bool quick_view_discussion_hidden = 3;
+  // Saved view ID per workflow instance ID (instance_id -> view_id).
+  // On PATCH /v1/me/preferences, maps merge by key: omitted keys keep their
+  // stored value, and an empty string value ("") removes that key. An empty or
+  // omitted map changes nothing. Responses never hold empty values.
+  // Bounds: at most 1000 entries per map, 128-byte keys, 64-byte values.
+  map<string, string> workspace_views = 4;
+  // Saved milestone scope per workflow instance ID
+  // (instance_id -> "active" | "all").
+  // Same PATCH key-merge semantics (empty string removes the key) and bounds
+  // (at most 1000 entries, 128-byte keys, 64-byte values) as workspace_views.
+  map<string, string> workspace_scopes = 5;
 }
 
 // NoticeMentions says, for each kind of chat notice Flow posts, whether the
@@ -59,7 +73,9 @@ message GetMyPreferencesResponse {
 // clear_<field> removes a value.
 message UpdateMyPreferencesRequest {
   // The preferences to set. Fields left unset keep their stored value, also
-  // those within notice_mentions.
+  // those within notice_mentions. workspace_views and workspace_scopes merge by
+  // key: keys left out keep their stored value, and an empty string value ("")
+  // removes that key.
   UserPreferences preferences = 1;
   // True removes the stored badge_due_within, which turns the window off.
   // Refused together with preferences.badge_due_within.

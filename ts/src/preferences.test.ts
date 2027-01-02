@@ -51,6 +51,31 @@ describe("notice mentions", () => {
   });
 });
 
+describe("workspace preferences", () => {
+  it("keeps an explicit false and the maps", () => {
+    for (const [schema, name] of [
+      [GetMyPreferencesResponseSchema, "get_my_preferences_response_workspace.json"],
+      [UpdateMyPreferencesRequestSchema, "update_my_preferences_request_workspace.json"],
+    ] as const) {
+      const { preferences } = read<typeof schema>(schema, name);
+      expect(preferences?.quickViewDiscussionHidden).toBe(false);
+      expect(preferences?.workspaceViews).toEqual({ ins_1: "view_1", ins_2: "view_2" });
+      expect(preferences?.workspaceScopes).toEqual({ ins_1: "active", ins_2: "all" });
+    }
+    const unset = read(GetMyPreferencesResponseSchema, "get_my_preferences_response_unset.json");
+    expect(unset.preferences?.quickViewDiscussionHidden).toBeUndefined();
+    expect(unset.preferences?.workspaceViews).toEqual({});
+    expect(unset.preferences?.workspaceScopes).toEqual({});
+  });
+
+  it("keeps the empty values that remove keys", () => {
+    const { preferences } = read(UpdateMyPreferencesRequestSchema, "update_my_preferences_request_workspace_remove.json");
+    expect(preferences?.quickViewDiscussionHidden).toBeUndefined();
+    expect(preferences?.workspaceViews).toEqual({ ins_1: "" });
+    expect(preferences?.workspaceScopes).toEqual({ ins_1: "", ins_2: "active" });
+  });
+});
+
 describe("action summary", () => {
   it("has due_soon_count only with a window", () => {
     expect(read(ActionSummarySchema, "action_summary.json").dueSoonCount).toBeUndefined();
