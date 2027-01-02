@@ -4111,6 +4111,355 @@ func (x *ListWorkflowReviewsResponse) GetLimit() uint32 {
 	return 0
 }
 
+// WorkflowHandoffMetadata is a draft of what the catalog will say about the workflow, to fill
+// in the form. All of it is meant for the public. The person can change all of it, and Armory
+// checks the submission as any other. It is plain text from outside: show it as that.
+//
+// The characters that a bundle refuses in text are refused here too.
+type WorkflowHandoffMetadata struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// As CatalogWorkflow.label. At most 120 characters.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// As CatalogWorkflow.tagline: one line, at most 240 characters.
+	Summary string `protobuf:"bytes,2,opt,name=summary,proto3" json:"summary,omitempty"`
+	// As CatalogWorkflow.description. At most 4000 characters. May have line feeds.
+	Description string `protobuf:"bytes,3,opt,name=description,proto3" json:"description,omitempty"`
+	// As CatalogApp.category. At most 64 characters.
+	Category string `protobuf:"bytes,4,opt,name=category,proto3" json:"category,omitempty"`
+	// As CatalogApp.tags. At most 32, each with at most 64 characters.
+	Tags []string `protobuf:"bytes,5,rep,name=tags,proto3" json:"tags,omitempty"`
+	// Release version, such as "0.1.0". At most 64 characters.
+	Version *string `protobuf:"bytes,6,opt,name=version,proto3,oneof" json:"version,omitempty"`
+	// Public source repository: an absolute https URL of at most 2048 characters, without a
+	// user, password, query or fragment.
+	SourceRepo    *string `protobuf:"bytes,7,opt,name=source_repo,proto3,oneof" json:"source_repo,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WorkflowHandoffMetadata) Reset() {
+	*x = WorkflowHandoffMetadata{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[55]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WorkflowHandoffMetadata) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WorkflowHandoffMetadata) ProtoMessage() {}
+
+func (x *WorkflowHandoffMetadata) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[55]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WorkflowHandoffMetadata.ProtoReflect.Descriptor instead.
+func (*WorkflowHandoffMetadata) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{55}
+}
+
+func (x *WorkflowHandoffMetadata) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *WorkflowHandoffMetadata) GetSummary() string {
+	if x != nil {
+		return x.Summary
+	}
+	return ""
+}
+
+func (x *WorkflowHandoffMetadata) GetDescription() string {
+	if x != nil {
+		return x.Description
+	}
+	return ""
+}
+
+func (x *WorkflowHandoffMetadata) GetCategory() string {
+	if x != nil {
+		return x.Category
+	}
+	return ""
+}
+
+func (x *WorkflowHandoffMetadata) GetTags() []string {
+	if x != nil {
+		return x.Tags
+	}
+	return nil
+}
+
+func (x *WorkflowHandoffMetadata) GetVersion() string {
+	if x != nil && x.Version != nil {
+		return *x.Version
+	}
+	return ""
+}
+
+func (x *WorkflowHandoffMetadata) GetSourceRepo() string {
+	if x != nil && x.SourceRepo != nil {
+		return *x.SourceRepo
+	}
+	return ""
+}
+
+// CreateWorkflowHandoffRequest leaves a bundle with Armory.
+type CreateWorkflowHandoffRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The exact text of the bundle, as SubmitWorkflowRequest.bundle: canonical JSON of at most
+	// 524288 bytes (512 KiB) in UTF-8. From workfort.flow.v1.ExportTemplateResponse it is
+	// canonical_bundle.
+	Bundle string `protobuf:"bytes,1,opt,name=bundle,proto3" json:"bundle,omitempty"`
+	// Absent: the person fills in the form.
+	Metadata      *WorkflowHandoffMetadata `protobuf:"bytes,2,opt,name=metadata,proto3,oneof" json:"metadata,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateWorkflowHandoffRequest) Reset() {
+	*x = CreateWorkflowHandoffRequest{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[56]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateWorkflowHandoffRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateWorkflowHandoffRequest) ProtoMessage() {}
+
+func (x *CreateWorkflowHandoffRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[56]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateWorkflowHandoffRequest.ProtoReflect.Descriptor instead.
+func (*CreateWorkflowHandoffRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{56}
+}
+
+func (x *CreateWorkflowHandoffRequest) GetBundle() string {
+	if x != nil {
+		return x.Bundle
+	}
+	return ""
+}
+
+func (x *CreateWorkflowHandoffRequest) GetMetadata() *WorkflowHandoffMetadata {
+	if x != nil {
+		return x.Metadata
+	}
+	return nil
+}
+
+// CreateWorkflowHandoffResponse says where the person goes on. Both handoff_token and
+// handoff_url are secret until the handoff is claimed or ends.
+type CreateWorkflowHandoffResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// 256 random bits as base64url without padding: ^[A-Za-z0-9_-]{43}$. Works once.
+	HandoffToken string `protobuf:"bytes,1,opt,name=handoff_token,proto3" json:"handoff_token,omitempty"`
+	// "<base>/submit-workflow#handoff=<handoff_token>", with nothing else after the "#" and no
+	// query. The base is the https address that the Armory is configured with, never one from
+	// the request. Open it in the person's browser, and check first that it is on the Armory
+	// that was asked.
+	HandoffUrl string `protobuf:"bytes,2,opt,name=handoff_url,proto3" json:"handoff_url,omitempty"`
+	// When the handoff ends: 15 minutes after it was made. RFC 3339, UTC.
+	ExpiresAt     string `protobuf:"bytes,3,opt,name=expires_at,proto3" json:"expires_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateWorkflowHandoffResponse) Reset() {
+	*x = CreateWorkflowHandoffResponse{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[57]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateWorkflowHandoffResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateWorkflowHandoffResponse) ProtoMessage() {}
+
+func (x *CreateWorkflowHandoffResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[57]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateWorkflowHandoffResponse.ProtoReflect.Descriptor instead.
+func (*CreateWorkflowHandoffResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{57}
+}
+
+func (x *CreateWorkflowHandoffResponse) GetHandoffToken() string {
+	if x != nil {
+		return x.HandoffToken
+	}
+	return ""
+}
+
+func (x *CreateWorkflowHandoffResponse) GetHandoffUrl() string {
+	if x != nil {
+		return x.HandoffUrl
+	}
+	return ""
+}
+
+func (x *CreateWorkflowHandoffResponse) GetExpiresAt() string {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return ""
+}
+
+// ClaimWorkflowHandoffRequest takes a handoff. The token is only ever in this body.
+type ClaimWorkflowHandoffRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// See CreateWorkflowHandoffResponse.
+	HandoffToken  string `protobuf:"bytes,1,opt,name=handoff_token,proto3" json:"handoff_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ClaimWorkflowHandoffRequest) Reset() {
+	*x = ClaimWorkflowHandoffRequest{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[58]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClaimWorkflowHandoffRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClaimWorkflowHandoffRequest) ProtoMessage() {}
+
+func (x *ClaimWorkflowHandoffRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[58]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ClaimWorkflowHandoffRequest.ProtoReflect.Descriptor instead.
+func (*ClaimWorkflowHandoffRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{58}
+}
+
+func (x *ClaimWorkflowHandoffRequest) GetHandoffToken() string {
+	if x != nil {
+		return x.HandoffToken
+	}
+	return ""
+}
+
+// ClaimWorkflowHandoffResponse is what was left with Armory. It doesn't have the token.
+type ClaimWorkflowHandoffResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Byte for byte what CreateWorkflowHandoffRequest had. Submit exactly this text.
+	Bundle string `protobuf:"bytes,1,opt,name=bundle,proto3" json:"bundle,omitempty"`
+	// Absent if the request had none.
+	Metadata *WorkflowHandoffMetadata `protobuf:"bytes,2,opt,name=metadata,proto3,oneof" json:"metadata,omitempty"`
+	// When the handoff was made. RFC 3339, UTC.
+	CreatedAt string `protobuf:"bytes,3,opt,name=created_at,proto3" json:"created_at,omitempty"`
+	// When it would have ended. RFC 3339, UTC.
+	ExpiresAt     string `protobuf:"bytes,4,opt,name=expires_at,proto3" json:"expires_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ClaimWorkflowHandoffResponse) Reset() {
+	*x = ClaimWorkflowHandoffResponse{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[59]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ClaimWorkflowHandoffResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ClaimWorkflowHandoffResponse) ProtoMessage() {}
+
+func (x *ClaimWorkflowHandoffResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[59]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ClaimWorkflowHandoffResponse.ProtoReflect.Descriptor instead.
+func (*ClaimWorkflowHandoffResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{59}
+}
+
+func (x *ClaimWorkflowHandoffResponse) GetBundle() string {
+	if x != nil {
+		return x.Bundle
+	}
+	return ""
+}
+
+func (x *ClaimWorkflowHandoffResponse) GetMetadata() *WorkflowHandoffMetadata {
+	if x != nil {
+		return x.Metadata
+	}
+	return nil
+}
+
+func (x *ClaimWorkflowHandoffResponse) GetCreatedAt() string {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return ""
+}
+
+func (x *ClaimWorkflowHandoffResponse) GetExpiresAt() string {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return ""
+}
+
 var File_workfort_armory_v1_api_proto protoreflect.FileDescriptor
 
 const file_workfort_armory_v1_api_proto_rawDesc = "" +
@@ -4508,7 +4857,40 @@ const file_workfort_armory_v1_api_proto_rawDesc = "" +
 	"\x05items\x18\x01 \x03(\v2\".workfort.armory.v1.WorkflowReviewR\x05items\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\rR\x05total\x12\x12\n" +
 	"\x04page\x18\x03 \x01(\rR\x04page\x12\x14\n" +
-	"\x05limit\x18\x04 \x01(\rR\x05limitB?Z=github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armoryv1b\x06proto3"
+	"\x05limit\x18\x04 \x01(\rR\x05limit\"\xfb\x01\n" +
+	"\x17WorkflowHandoffMetadata\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x18\n" +
+	"\asummary\x18\x02 \x01(\tR\asummary\x12 \n" +
+	"\vdescription\x18\x03 \x01(\tR\vdescription\x12\x1a\n" +
+	"\bcategory\x18\x04 \x01(\tR\bcategory\x12\x12\n" +
+	"\x04tags\x18\x05 \x03(\tR\x04tags\x12\x1d\n" +
+	"\aversion\x18\x06 \x01(\tH\x00R\aversion\x88\x01\x01\x12%\n" +
+	"\vsource_repo\x18\a \x01(\tH\x01R\vsource_repo\x88\x01\x01B\n" +
+	"\n" +
+	"\b_versionB\x0e\n" +
+	"\f_source_repo\"\x91\x01\n" +
+	"\x1cCreateWorkflowHandoffRequest\x12\x16\n" +
+	"\x06bundle\x18\x01 \x01(\tR\x06bundle\x12L\n" +
+	"\bmetadata\x18\x02 \x01(\v2+.workfort.armory.v1.WorkflowHandoffMetadataH\x00R\bmetadata\x88\x01\x01B\v\n" +
+	"\t_metadata\"\x91\x01\n" +
+	"\x1dCreateWorkflowHandoffResponse\x12)\n" +
+	"\rhandoff_token\x18\x01 \x01(\tB\x03\x80\x01\x01R\rhandoff_token\x12%\n" +
+	"\vhandoff_url\x18\x02 \x01(\tB\x03\x80\x01\x01R\vhandoff_url\x12\x1e\n" +
+	"\n" +
+	"expires_at\x18\x03 \x01(\tR\n" +
+	"expires_at\"H\n" +
+	"\x1bClaimWorkflowHandoffRequest\x12)\n" +
+	"\rhandoff_token\x18\x01 \x01(\tB\x03\x80\x01\x01R\rhandoff_token\"\xd1\x01\n" +
+	"\x1cClaimWorkflowHandoffResponse\x12\x16\n" +
+	"\x06bundle\x18\x01 \x01(\tR\x06bundle\x12L\n" +
+	"\bmetadata\x18\x02 \x01(\v2+.workfort.armory.v1.WorkflowHandoffMetadataH\x00R\bmetadata\x88\x01\x01\x12\x1e\n" +
+	"\n" +
+	"created_at\x18\x03 \x01(\tR\n" +
+	"created_at\x12\x1e\n" +
+	"\n" +
+	"expires_at\x18\x04 \x01(\tR\n" +
+	"expires_atB\v\n" +
+	"\t_metadataB?Z=github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armoryv1b\x06proto3"
 
 var (
 	file_workfort_armory_v1_api_proto_rawDescOnce sync.Once
@@ -4522,7 +4904,7 @@ func file_workfort_armory_v1_api_proto_rawDescGZIP() []byte {
 	return file_workfort_armory_v1_api_proto_rawDescData
 }
 
-var file_workfort_armory_v1_api_proto_msgTypes = make([]protoimpl.MessageInfo, 55)
+var file_workfort_armory_v1_api_proto_msgTypes = make([]protoimpl.MessageInfo, 60)
 var file_workfort_armory_v1_api_proto_goTypes = []any{
 	(*AccountKey)(nil),                        // 0: workfort.armory.v1.AccountKey
 	(*AccountIdentity)(nil),                   // 1: workfort.armory.v1.AccountIdentity
@@ -4579,28 +4961,33 @@ var file_workfort_armory_v1_api_proto_goTypes = []any{
 	(*WorkflowReview)(nil),                    // 52: workfort.armory.v1.WorkflowReview
 	(*WorkflowReviewResponse)(nil),            // 53: workfort.armory.v1.WorkflowReviewResponse
 	(*ListWorkflowReviewsResponse)(nil),       // 54: workfort.armory.v1.ListWorkflowReviewsResponse
-	(*CatalogApp)(nil),                        // 55: workfort.armory.v1.CatalogApp
-	(*CatalogWorkflow)(nil),                   // 56: workfort.armory.v1.CatalogWorkflow
-	(*structpb.Struct)(nil),                   // 57: google.protobuf.Struct
-	(CatalogEntryKind)(0),                     // 58: workfort.armory.v1.CatalogEntryKind
+	(*WorkflowHandoffMetadata)(nil),           // 55: workfort.armory.v1.WorkflowHandoffMetadata
+	(*CreateWorkflowHandoffRequest)(nil),      // 56: workfort.armory.v1.CreateWorkflowHandoffRequest
+	(*CreateWorkflowHandoffResponse)(nil),     // 57: workfort.armory.v1.CreateWorkflowHandoffResponse
+	(*ClaimWorkflowHandoffRequest)(nil),       // 58: workfort.armory.v1.ClaimWorkflowHandoffRequest
+	(*ClaimWorkflowHandoffResponse)(nil),      // 59: workfort.armory.v1.ClaimWorkflowHandoffResponse
+	(*CatalogApp)(nil),                        // 60: workfort.armory.v1.CatalogApp
+	(*CatalogWorkflow)(nil),                   // 61: workfort.armory.v1.CatalogWorkflow
+	(*structpb.Struct)(nil),                   // 62: google.protobuf.Struct
+	(CatalogEntryKind)(0),                     // 63: workfort.armory.v1.CatalogEntryKind
 }
 var file_workfort_armory_v1_api_proto_depIdxs = []int32{
 	0,  // 0: workfort.armory.v1.AccountIdentity.key:type_name -> workfort.armory.v1.AccountKey
-	55, // 1: workfort.armory.v1.AppSummary.app:type_name -> workfort.armory.v1.CatalogApp
-	55, // 2: workfort.armory.v1.AppDetail.app:type_name -> workfort.armory.v1.CatalogApp
+	60, // 1: workfort.armory.v1.AppSummary.app:type_name -> workfort.armory.v1.CatalogApp
+	60, // 2: workfort.armory.v1.AppDetail.app:type_name -> workfort.armory.v1.CatalogApp
 	2,  // 3: workfort.armory.v1.ListAppsResponse.items:type_name -> workfort.armory.v1.AppSummary
 	3,  // 4: workfort.armory.v1.GetAppResponse.app:type_name -> workfort.armory.v1.AppDetail
-	56, // 5: workfort.armory.v1.CatalogWorkflowSummary.workflow:type_name -> workfort.armory.v1.CatalogWorkflow
-	56, // 6: workfort.armory.v1.CatalogWorkflowDetail.workflow:type_name -> workfort.armory.v1.CatalogWorkflow
+	61, // 5: workfort.armory.v1.CatalogWorkflowSummary.workflow:type_name -> workfort.armory.v1.CatalogWorkflow
+	61, // 6: workfort.armory.v1.CatalogWorkflowDetail.workflow:type_name -> workfort.armory.v1.CatalogWorkflow
 	6,  // 7: workfort.armory.v1.ListCatalogWorkflowsResponse.items:type_name -> workfort.armory.v1.CatalogWorkflowSummary
 	7,  // 8: workfort.armory.v1.GetCatalogWorkflowResponse.workflow:type_name -> workfort.armory.v1.CatalogWorkflowDetail
 	10, // 9: workfort.armory.v1.ListCategoriesResponse.categories:type_name -> workfort.armory.v1.CategorySummary
-	55, // 10: workfort.armory.v1.CreateSubmissionRequest.app:type_name -> workfort.armory.v1.CatalogApp
-	55, // 11: workfort.armory.v1.UpdateSubmissionRequest.app:type_name -> workfort.armory.v1.CatalogApp
+	60, // 10: workfort.armory.v1.CreateSubmissionRequest.app:type_name -> workfort.armory.v1.CatalogApp
+	60, // 11: workfort.armory.v1.UpdateSubmissionRequest.app:type_name -> workfort.armory.v1.CatalogApp
 	0,  // 12: workfort.armory.v1.TransferAppOwnerRequest.account:type_name -> workfort.armory.v1.AccountKey
 	0,  // 13: workfort.armory.v1.AddAdminRequest.account:type_name -> workfort.armory.v1.AccountKey
 	0,  // 14: workfort.armory.v1.BlockPublisherRequest.account:type_name -> workfort.armory.v1.AccountKey
-	55, // 15: workfort.armory.v1.Submission.app:type_name -> workfort.armory.v1.CatalogApp
+	60, // 15: workfort.armory.v1.Submission.app:type_name -> workfort.armory.v1.CatalogApp
 	24, // 16: workfort.armory.v1.Submission.verifications:type_name -> workfort.armory.v1.VerificationSummary
 	1,  // 17: workfort.armory.v1.Submission.submitter_account:type_name -> workfort.armory.v1.AccountIdentity
 	24, // 18: workfort.armory.v1.VerificationComparison.candidate:type_name -> workfort.armory.v1.VerificationSummary
@@ -4610,7 +4997,7 @@ var file_workfort_armory_v1_api_proto_depIdxs = []int32{
 	27, // 22: workfort.armory.v1.MeResponse.user:type_name -> workfort.armory.v1.UserProfile
 	23, // 23: workfort.armory.v1.ListMySubmissionsResponse.items:type_name -> workfort.armory.v1.Submission
 	23, // 24: workfort.armory.v1.AdminSubmissionReview.submission:type_name -> workfort.armory.v1.Submission
-	55, // 25: workfort.armory.v1.AdminSubmissionReview.published_app:type_name -> workfort.armory.v1.CatalogApp
+	60, // 25: workfort.armory.v1.AdminSubmissionReview.published_app:type_name -> workfort.armory.v1.CatalogApp
 	31, // 26: workfort.armory.v1.AdminSubmissionReview.warnings:type_name -> workfort.armory.v1.ReviewWarning
 	25, // 27: workfort.armory.v1.AdminSubmissionReview.verification_comparisons:type_name -> workfort.armory.v1.VerificationComparison
 	25, // 28: workfort.armory.v1.CandidateRegression.comparison:type_name -> workfort.armory.v1.VerificationComparison
@@ -4623,29 +5010,31 @@ var file_workfort_armory_v1_api_proto_depIdxs = []int32{
 	1,  // 35: workfort.armory.v1.BlockedPublisher.account:type_name -> workfort.armory.v1.AccountIdentity
 	1,  // 36: workfort.armory.v1.BlockedPublisher.blocked_by_account:type_name -> workfort.armory.v1.AccountIdentity
 	40, // 37: workfort.armory.v1.ListBlockedPublishersResponse.items:type_name -> workfort.armory.v1.BlockedPublisher
-	57, // 38: workfort.armory.v1.AuditLogEntry.details:type_name -> google.protobuf.Struct
+	62, // 38: workfort.armory.v1.AuditLogEntry.details:type_name -> google.protobuf.Struct
 	1,  // 39: workfort.armory.v1.AuditLogEntry.actor_account:type_name -> workfort.armory.v1.AccountIdentity
 	0,  // 40: workfort.armory.v1.AuditLogEntry.target_account:type_name -> workfort.armory.v1.AccountKey
 	42, // 41: workfort.armory.v1.ListAuditLogResponse.items:type_name -> workfort.armory.v1.AuditLogEntry
-	58, // 42: workfort.armory.v1.WatchlistEntry.entry_kind:type_name -> workfort.armory.v1.CatalogEntryKind
+	63, // 42: workfort.armory.v1.WatchlistEntry.entry_kind:type_name -> workfort.armory.v1.CatalogEntryKind
 	44, // 43: workfort.armory.v1.ListWatchlistResponse.items:type_name -> workfort.armory.v1.WatchlistEntry
-	58, // 44: workfort.armory.v1.WatchEntryRequest.entry_kind:type_name -> workfort.armory.v1.CatalogEntryKind
-	58, // 45: workfort.armory.v1.UnwatchEntryRequest.entry_kind:type_name -> workfort.armory.v1.CatalogEntryKind
-	56, // 46: workfort.armory.v1.WorkflowSubmission.workflow:type_name -> workfort.armory.v1.CatalogWorkflow
+	63, // 44: workfort.armory.v1.WatchEntryRequest.entry_kind:type_name -> workfort.armory.v1.CatalogEntryKind
+	63, // 45: workfort.armory.v1.UnwatchEntryRequest.entry_kind:type_name -> workfort.armory.v1.CatalogEntryKind
+	61, // 46: workfort.armory.v1.WorkflowSubmission.workflow:type_name -> workfort.armory.v1.CatalogWorkflow
 	1,  // 47: workfort.armory.v1.WorkflowSubmission.submitter_account:type_name -> workfort.armory.v1.AccountIdentity
-	56, // 48: workfort.armory.v1.SubmitWorkflowRequest.workflow:type_name -> workfort.armory.v1.CatalogWorkflow
+	61, // 48: workfort.armory.v1.SubmitWorkflowRequest.workflow:type_name -> workfort.armory.v1.CatalogWorkflow
 	48, // 49: workfort.armory.v1.WorkflowSubmissionResponse.submission:type_name -> workfort.armory.v1.WorkflowSubmission
 	48, // 50: workfort.armory.v1.ListMyWorkflowSubmissionsResponse.items:type_name -> workfort.armory.v1.WorkflowSubmission
 	48, // 51: workfort.armory.v1.WorkflowReview.submission:type_name -> workfort.armory.v1.WorkflowSubmission
-	56, // 52: workfort.armory.v1.WorkflowReview.published_workflow:type_name -> workfort.armory.v1.CatalogWorkflow
+	61, // 52: workfort.armory.v1.WorkflowReview.published_workflow:type_name -> workfort.armory.v1.CatalogWorkflow
 	31, // 53: workfort.armory.v1.WorkflowReview.warnings:type_name -> workfort.armory.v1.ReviewWarning
 	52, // 54: workfort.armory.v1.WorkflowReviewResponse.review:type_name -> workfort.armory.v1.WorkflowReview
 	52, // 55: workfort.armory.v1.ListWorkflowReviewsResponse.items:type_name -> workfort.armory.v1.WorkflowReview
-	56, // [56:56] is the sub-list for method output_type
-	56, // [56:56] is the sub-list for method input_type
-	56, // [56:56] is the sub-list for extension type_name
-	56, // [56:56] is the sub-list for extension extendee
-	0,  // [0:56] is the sub-list for field type_name
+	55, // 56: workfort.armory.v1.CreateWorkflowHandoffRequest.metadata:type_name -> workfort.armory.v1.WorkflowHandoffMetadata
+	55, // 57: workfort.armory.v1.ClaimWorkflowHandoffResponse.metadata:type_name -> workfort.armory.v1.WorkflowHandoffMetadata
+	58, // [58:58] is the sub-list for method output_type
+	58, // [58:58] is the sub-list for method input_type
+	58, // [58:58] is the sub-list for extension type_name
+	58, // [58:58] is the sub-list for extension extendee
+	0,  // [0:58] is the sub-list for field type_name
 }
 
 func init() { file_workfort_armory_v1_api_proto_init() }
@@ -4678,13 +5067,16 @@ func file_workfort_armory_v1_api_proto_init() {
 	file_workfort_armory_v1_api_proto_msgTypes[50].OneofWrappers = []any{}
 	file_workfort_armory_v1_api_proto_msgTypes[52].OneofWrappers = []any{}
 	file_workfort_armory_v1_api_proto_msgTypes[53].OneofWrappers = []any{}
+	file_workfort_armory_v1_api_proto_msgTypes[55].OneofWrappers = []any{}
+	file_workfort_armory_v1_api_proto_msgTypes[56].OneofWrappers = []any{}
+	file_workfort_armory_v1_api_proto_msgTypes[59].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_armory_v1_api_proto_rawDesc), len(file_workfort_armory_v1_api_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   55,
+			NumMessages:   60,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

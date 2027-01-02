@@ -1,0 +1,2379 @@
+{
+  "version": 1,
+  "description": "Contract vectors for POST /v1/templates/{id}/export. See proto/workfort/flow/v1/template_export.proto. `requests` are for the template of `fort`, whose instance ins_releases the caller can read, with template:write; ins_other is an instance of another template. Each of `responses` is the answer to the request with the same id. `fort` has what the Fort knows: no answer has one of its `ids` or `work_items`, left_out has none of its `names`, and a bundle has none of them once `replaced` changed them. The workflow is release-approval of flow_template_import_v1.json with other texts.",
+  "max_bundle_bytes": 524288,
+  "max_excerpt_characters": 240,
+  "fort": {
+    "ids": [
+      "tpl_4c1d",
+      "ins_releases",
+      "ins_other",
+      "team_ops",
+      "role_release",
+      "agt_77"
+    ],
+    "names": [
+      "Mira Holt",
+      "release-bot",
+      "#releases-internal",
+      "acme/storefront",
+      "ops@corp.example",
+      "https://wiki.corp.example/releases"
+    ],
+    "work_items": [
+      "Move the billing database",
+      "wi_52aa"
+    ]
+  },
+  "requests": [
+    {
+      "id": "template-only",
+      "body": {},
+      "status": 200
+    },
+    {
+      "id": "with-instance",
+      "body": {
+        "instance_id": "ins_releases"
+      },
+      "status": 200
+    },
+    {
+      "id": "with-rules",
+      "body": {
+        "instance_id": "ins_releases",
+        "include_starter_rules": true
+      },
+      "status": 200
+    },
+    {
+      "id": "replaced",
+      "body": {
+        "instance_id": "ins_releases",
+        "include_starter_rules": true,
+        "replacements": [
+          {
+            "location": "steps[0].timed_wake.prompt",
+            "matched_text": "Mira Holt",
+            "replacement": "the lead"
+          },
+          {
+            "location": "steps[0].timed_wake.prompt",
+            "matched_text": "release-bot",
+            "replacement": "the reviewer"
+          },
+          {
+            "location": "steps[0].timed_wake.prompt",
+            "matched_text": " in #releases-internal"
+          },
+          {
+            "location": "hooks[3].text",
+            "matched_text": "https://wiki.corp.example/releases",
+            "replacement": "see the item"
+          },
+          {
+            "location": "starter_rules[0].actions[0].wake.prompt",
+            "matched_text": "acme/storefront",
+            "replacement": "the repository"
+          },
+          {
+            "location": "starter_rules[0].actions[0].wake.prompt",
+            "matched_text": "ops@corp.example",
+            "replacement": "the lead"
+          }
+        ]
+      },
+      "status": 200
+    },
+    {
+      "id": "rules-not-wanted",
+      "body": {
+        "instance_id": "ins_releases",
+        "include_starter_rules": false
+      },
+      "status": 200
+    },
+    {
+      "id": "expression",
+      "body": {
+        "instance_id": "ins_releases",
+        "include_starter_rules": true,
+        "replacements": [
+          {
+            "location": "transitions[1].guard",
+            "matched_text": "high",
+            "replacement": "severe"
+          }
+        ]
+      },
+      "status": 200
+    },
+    {
+      "id": "empty-instance",
+      "body": {
+        "instance_id": ""
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "rules-without-instance",
+      "body": {
+        "include_starter_rules": true
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "unknown-key",
+      "body": {
+        "include_items": true
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "credential",
+      "body": {
+        "publisher_token": "x"
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "instance-of-another-template",
+      "body": {
+        "instance_id": "ins_other"
+      },
+      "status": 404,
+      "code": "instance_not_found"
+    },
+    {
+      "id": "unknown-instance",
+      "body": {
+        "instance_id": "ins_none"
+      },
+      "status": 404,
+      "code": "instance_not_found"
+    },
+    {
+      "id": "replace-nothing",
+      "body": {
+        "instance_id": "ins_releases",
+        "include_starter_rules": true,
+        "replacements": [
+          {
+            "location": "steps[0].timed_wake.prompt",
+            "replacement": "x"
+          }
+        ]
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "replace-what-is-not-there",
+      "body": {
+        "instance_id": "ins_releases",
+        "include_starter_rules": true,
+        "replacements": [
+          {
+            "location": "steps[0].timed_wake.prompt",
+            "matched_text": "Someone Else",
+            "replacement": "x"
+          }
+        ]
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "replace-nowhere",
+      "body": {
+        "instance_id": "ins_releases",
+        "include_starter_rules": true,
+        "replacements": [
+          {
+            "location": "steps[9].name",
+            "matched_text": "x",
+            "replacement": "x"
+          }
+        ]
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "replace-a-key",
+      "body": {
+        "instance_id": "ins_releases",
+        "include_starter_rules": true,
+        "replacements": [
+          {
+            "location": "steps[0].key",
+            "matched_text": "planned",
+            "replacement": "x"
+          }
+        ]
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "replace-a-slot",
+      "body": {
+        "instance_id": "ins_releases",
+        "include_starter_rules": true,
+        "replacements": [
+          {
+            "location": "hooks[3].channel_slot",
+            "matched_text": "news",
+            "replacement": "x"
+          }
+        ]
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "replace-an-action",
+      "body": {
+        "instance_id": "ins_releases",
+        "include_starter_rules": true,
+        "replacements": [
+          {
+            "location": "hooks[3].action",
+            "matched_text": "post_message",
+            "replacement": "x"
+          }
+        ]
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "replace-with-a-hidden-character",
+      "body": {
+        "instance_id": "ins_releases",
+        "include_starter_rules": true,
+        "replacements": [
+          {
+            "location": "steps[0].timed_wake.prompt",
+            "matched_text": "Mira Holt",
+            "replacement": "‮"
+          }
+        ]
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "replace-with-a-template",
+      "body": {
+        "instance_id": "ins_releases",
+        "include_starter_rules": true,
+        "replacements": [
+          {
+            "location": "hooks[3].text",
+            "matched_text": "Released",
+            "replacement": "{{if x}}"
+          }
+        ]
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "replace-a-rule-not-shared",
+      "body": {
+        "replacements": [
+          {
+            "location": "starter_rules[0].actions[0].wake.prompt",
+            "matched_text": "acme/storefront",
+            "replacement": "x"
+          }
+        ]
+      },
+      "status": 422,
+      "code": "invalid_request"
+    }
+  ],
+  "responses": [
+    {
+      "id": "template-only",
+      "body": {
+        "canonical_bundle": "{\"description\":\"Plan a change, review it and release it.\\nA person approves every release.\",\"hooks\":[{\"action\":\"require_commits\",\"adapter_type\":\"git-forge\",\"transition\":\"submit\"},{\"action\":\"submit_job\",\"adapter_type\":\"nexus\",\"job_slot\":\"checks\",\"transition\":\"submit\"},{\"action\":\"merge_pr\",\"adapter_type\":\"git-forge\",\"transition\":\"release\"},{\"action\":\"post_message\",\"adapter_type\":\"chat\",\"channel_slot\":\"news\",\"mention_field\":\"requester\",\"text\":\"Released: {{item.title}}. Notes: https://wiki.corp.example/releases\",\"transition\":\"release\"},{\"action\":\"close_without_publishing\",\"adapter_type\":\"flow\",\"transition\":\"drop\"}],\"key\":\"release-approval\",\"name\":\"Release approval\",\"preview_screens\":[{\"items\":[{\"step\":\"planned\",\"title\":\"Example item 1\"},{\"fields\":[{\"key\":\"risk\",\"text\":\"low\"},{\"key\":\"progress\",\"number\":\"50\"}],\"step\":\"approval\",\"title\":\"Example item 2\"}],\"kind\":\"board\",\"name\":\"Board\"},{\"items\":[{\"fields\":[{\"key\":\"checks\",\"text_list\":{\"items\":[\"Example entry\"]}}],\"step\":\"planned\",\"title\":\"Example item 1\"}],\"kind\":\"item\",\"name\":\"Item\"}],\"schema_version\":1,\"slots\":[{\"key\":\"approvers\",\"kind\":\"role\",\"label\":\"Who approves a release\"},{\"key\":\"reviewer\",\"kind\":\"agent\",\"label\":\"Agent that reviews changes\"},{\"description\":\"Gets a message for every release.\",\"key\":\"news\",\"kind\":\"channel\",\"label\":\"Channel for updates\"},{\"key\":\"checks\",\"kind\":\"job\",\"label\":\"Job that runs the checks\",\"optional\":true}],\"steps\":[{\"key\":\"planned\",\"name\":\"Planned\",\"timed_wake\":{\"at_field\":\"due_on\",\"default_time_utc\":\"08:00\",\"only_in_step\":false,\"prompt\":\"{{item.title}} ({{work_item_id}}) is due today. Ask Mira Holt or release-bot in #releases-internal.\"},\"type\":\"task\"},{\"key\":\"in_progress\",\"name\":\"In progress\",\"timed_wake\":{\"agent_slot\":\"reviewer\",\"at_field\":\"remind_at\",\"prompt\":\"Ask how {{item.title}} is going.\"},\"type\":\"task\"},{\"approval\":{\"approver_role_slot\":\"approvers\",\"human_only\":true,\"mode\":\"any\",\"no_self_approval\":true,\"rejection_step\":\"in_progress\",\"required_approvers\":1,\"subject_kind\":\"work_item_content\"},\"key\":\"approval\",\"name\":\"Approval\",\"type\":\"gate\"},{\"key\":\"released\",\"name\":\"Released\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"planned\",\"key\":\"start\",\"name\":\"Start\",\"to_step\":\"in_progress\"},{\"from_step\":\"in_progress\",\"guard\":\"item.fields.risk != \\\"high\\\" || size(item.fields.checks) > 0\",\"key\":\"submit\",\"name\":\"Submit for approval\",\"to_step\":\"approval\"},{\"from_step\":\"approval\",\"key\":\"release\",\"name\":\"Release\",\"required_role_slot\":\"approvers\",\"to_step\":\"released\"},{\"from_step\":\"planned\",\"key\":\"drop\",\"name\":\"Close\",\"to_step\":\"released\"}],\"ui_config\":{\"card_fields\":[\"priority\",\"risk\"],\"collapsed_steps\":[\"released\"],\"content_blocks\":[{\"fields\":[\"risk\",\"announce\"],\"type\":\"facts\"},{\"label\":\"What to do\",\"text\":\"Fill in the **checks** before you submit.\",\"type\":\"text\"},{\"field\":\"checks\",\"label\":\"Checks\",\"type\":\"checklist\"},{\"field\":\"progress\",\"type\":\"progress\"},{\"type\":\"images\"},{\"links\":[{\"label\":\"Release guide\",\"url\":\"https://example.org/releases\"}],\"type\":\"links\"},{\"field\":\"notes\",\"label\":\"Notes\",\"type\":\"response\"}],\"default_view\":\"kanban\",\"field_hints\":[{\"key\":\"risk\",\"label\":\"Risk\",\"options\":[\"low\",\"high\"],\"required\":true,\"type\":\"enum\"},{\"key\":\"checks\",\"label\":\"Checks\",\"type\":\"string_list\"},{\"key\":\"progress\",\"label\":\"Progress\",\"type\":\"number\"},{\"key\":\"announce\",\"label\":\"Announce it\",\"type\":\"boolean\"},{\"key\":\"notes\",\"label\":\"Notes\",\"type\":\"markdown\"}],\"table_columns\":[\"title\",\"step\",\"risk\"],\"views\":[\"kanban\",\"list\"]}}",
+        "bundle": {
+          "schema_version": 1,
+          "key": "release-approval",
+          "name": "Release approval",
+          "description": "Plan a change, review it and release it.\nA person approves every release.",
+          "steps": [
+            {
+              "key": "planned",
+              "name": "Planned",
+              "type": "task",
+              "timed_wake": {
+                "at_field": "due_on",
+                "default_time_utc": "08:00",
+                "prompt": "{{item.title}} ({{work_item_id}}) is due today. Ask Mira Holt or release-bot in #releases-internal.",
+                "only_in_step": false
+              }
+            },
+            {
+              "key": "in_progress",
+              "name": "In progress",
+              "type": "task",
+              "timed_wake": {
+                "at_field": "remind_at",
+                "agent_slot": "reviewer",
+                "prompt": "Ask how {{item.title}} is going."
+              }
+            },
+            {
+              "key": "approval",
+              "name": "Approval",
+              "type": "gate",
+              "approval": {
+                "mode": "any",
+                "required_approvers": 1,
+                "approver_role_slot": "approvers",
+                "rejection_step": "in_progress",
+                "no_self_approval": true,
+                "human_only": true,
+                "subject_kind": "work_item_content"
+              }
+            },
+            {
+              "key": "released",
+              "name": "Released",
+              "type": "task"
+            }
+          ],
+          "transitions": [
+            {
+              "key": "start",
+              "name": "Start",
+              "from_step": "planned",
+              "to_step": "in_progress"
+            },
+            {
+              "key": "submit",
+              "name": "Submit for approval",
+              "from_step": "in_progress",
+              "to_step": "approval",
+              "guard": "item.fields.risk != \"high\" || size(item.fields.checks) > 0"
+            },
+            {
+              "key": "release",
+              "name": "Release",
+              "from_step": "approval",
+              "to_step": "released",
+              "required_role_slot": "approvers"
+            },
+            {
+              "key": "drop",
+              "name": "Close",
+              "from_step": "planned",
+              "to_step": "released"
+            }
+          ],
+          "slots": [
+            {
+              "key": "approvers",
+              "kind": "role",
+              "label": "Who approves a release"
+            },
+            {
+              "key": "reviewer",
+              "kind": "agent",
+              "label": "Agent that reviews changes"
+            },
+            {
+              "key": "news",
+              "kind": "channel",
+              "label": "Channel for updates",
+              "description": "Gets a message for every release."
+            },
+            {
+              "key": "checks",
+              "kind": "job",
+              "label": "Job that runs the checks",
+              "optional": true
+            }
+          ],
+          "hooks": [
+            {
+              "transition": "submit",
+              "adapter_type": "git-forge",
+              "action": "require_commits"
+            },
+            {
+              "transition": "submit",
+              "adapter_type": "nexus",
+              "action": "submit_job",
+              "job_slot": "checks"
+            },
+            {
+              "transition": "release",
+              "adapter_type": "git-forge",
+              "action": "merge_pr"
+            },
+            {
+              "transition": "release",
+              "adapter_type": "chat",
+              "action": "post_message",
+              "channel_slot": "news",
+              "text": "Released: {{item.title}}. Notes: https://wiki.corp.example/releases",
+              "mention_field": "requester"
+            },
+            {
+              "transition": "drop",
+              "adapter_type": "flow",
+              "action": "close_without_publishing"
+            }
+          ],
+          "ui_config": {
+            "default_view": "kanban",
+            "views": [
+              "kanban",
+              "list"
+            ],
+            "card_fields": [
+              "priority",
+              "risk"
+            ],
+            "table_columns": [
+              "title",
+              "step",
+              "risk"
+            ],
+            "collapsed_steps": [
+              "released"
+            ],
+            "field_hints": [
+              {
+                "key": "risk",
+                "type": "enum",
+                "label": "Risk",
+                "options": [
+                  "low",
+                  "high"
+                ],
+                "required": true
+              },
+              {
+                "key": "checks",
+                "type": "string_list",
+                "label": "Checks"
+              },
+              {
+                "key": "progress",
+                "type": "number",
+                "label": "Progress"
+              },
+              {
+                "key": "announce",
+                "type": "boolean",
+                "label": "Announce it"
+              },
+              {
+                "key": "notes",
+                "type": "markdown",
+                "label": "Notes"
+              }
+            ],
+            "content_blocks": [
+              {
+                "type": "facts",
+                "fields": [
+                  "risk",
+                  "announce"
+                ]
+              },
+              {
+                "type": "text",
+                "label": "What to do",
+                "text": "Fill in the **checks** before you submit."
+              },
+              {
+                "type": "checklist",
+                "label": "Checks",
+                "field": "checks"
+              },
+              {
+                "type": "progress",
+                "field": "progress"
+              },
+              {
+                "type": "images"
+              },
+              {
+                "type": "links",
+                "links": [
+                  {
+                    "label": "Release guide",
+                    "url": "https://example.org/releases"
+                  }
+                ]
+              },
+              {
+                "type": "response",
+                "label": "Notes",
+                "field": "notes"
+              }
+            ]
+          },
+          "preview_screens": [
+            {
+              "name": "Board",
+              "kind": "board",
+              "items": [
+                {
+                  "title": "Example item 1",
+                  "step": "planned"
+                },
+                {
+                  "title": "Example item 2",
+                  "step": "approval",
+                  "fields": [
+                    {
+                      "key": "risk",
+                      "text": "low"
+                    },
+                    {
+                      "key": "progress",
+                      "number": "50"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Item",
+              "kind": "item",
+              "items": [
+                {
+                  "title": "Example item 1",
+                  "step": "planned",
+                  "fields": [
+                    {
+                      "key": "checks",
+                      "text_list": {
+                        "items": [
+                          "Example entry"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "summary": {
+          "name": "Release approval",
+          "description": "Plan a change, review it and release it.\nA person approves every release.",
+          "capabilities": [
+            {
+              "effect": "merge_pr",
+              "permission": "forge:merge",
+              "used_by": [
+                "transition:release"
+              ]
+            },
+            {
+              "effect": "post_message",
+              "used_by": [
+                "transition:release"
+              ]
+            },
+            {
+              "effect": "submit_job",
+              "used_by": [
+                "transition:submit"
+              ]
+            },
+            {
+              "effect": "wake_agent",
+              "used_by": [
+                "step:planned",
+                "step:in_progress",
+                "transition:release"
+              ]
+            }
+          ],
+          "gates": [
+            {
+              "step": "approval",
+              "name": "Approval",
+              "approval": {
+                "mode": "any",
+                "required_approvers": 1,
+                "approver_role_slot": "approvers",
+                "rejection_step": "in_progress",
+                "no_self_approval": true,
+                "human_only": true,
+                "subject_kind": "work_item_content"
+              }
+            }
+          ],
+          "guarded_transitions": [
+            {
+              "key": "submit",
+              "name": "Submit for approval",
+              "from_step": "in_progress",
+              "to_step": "approval",
+              "guard": "item.fields.risk != \"high\" || size(item.fields.checks) > 0"
+            },
+            {
+              "key": "release",
+              "name": "Release",
+              "from_step": "approval",
+              "to_step": "released",
+              "required_role_slot": "approvers"
+            }
+          ],
+          "hooks": [
+            {
+              "transition": "submit",
+              "adapter_type": "git-forge",
+              "action": "require_commits"
+            },
+            {
+              "transition": "submit",
+              "adapter_type": "nexus",
+              "action": "submit_job",
+              "job_slot": "checks"
+            },
+            {
+              "transition": "release",
+              "adapter_type": "git-forge",
+              "action": "merge_pr"
+            },
+            {
+              "transition": "release",
+              "adapter_type": "chat",
+              "action": "post_message",
+              "channel_slot": "news",
+              "text": "Released: {{item.title}}. Notes: https://wiki.corp.example/releases",
+              "mention_field": "requester"
+            },
+            {
+              "transition": "drop",
+              "adapter_type": "flow",
+              "action": "close_without_publishing"
+            }
+          ],
+          "prompts": [
+            {
+              "source": "step:planned",
+              "kind": "timed_wake",
+              "text": "{{item.title}} ({{work_item_id}}) is due today. Ask Mira Holt or release-bot in #releases-internal."
+            },
+            {
+              "source": "step:in_progress",
+              "kind": "timed_wake",
+              "slot": "reviewer",
+              "text": "Ask how {{item.title}} is going."
+            },
+            {
+              "source": "transition:release",
+              "kind": "message",
+              "slot": "news",
+              "text": "Released: {{item.title}}. Notes: https://wiki.corp.example/releases"
+            }
+          ],
+          "slots": [
+            {
+              "key": "approvers",
+              "kind": "role",
+              "label": "Who approves a release"
+            },
+            {
+              "key": "reviewer",
+              "kind": "agent",
+              "label": "Agent that reviews changes"
+            },
+            {
+              "key": "news",
+              "kind": "channel",
+              "label": "Channel for updates",
+              "description": "Gets a message for every release."
+            },
+            {
+              "key": "checks",
+              "kind": "job",
+              "label": "Job that runs the checks",
+              "optional": true
+            }
+          ]
+        },
+        "left_out": [
+          {
+            "part": "team_id",
+            "why": "A team belongs to one Fort."
+          },
+          {
+            "part": "steps[2].approval.approver_role_id",
+            "why": "A role belongs to one Fort. The workflow asks for one instead."
+          },
+          {
+            "part": "steps[2].approval.allowed_approvers",
+            "why": "People and agents belong to one Fort."
+          }
+        ],
+        "findings": [
+          {
+            "location": "steps[0].timed_wake.prompt",
+            "matched_text": "Mira Holt",
+            "kind": "EXPORT_TEXT_FINDING_KIND_PERSON",
+            "excerpt": "{{item.title}} ({{work_item_id}}) is due today. Ask Mira Holt or release-bot in #releases-internal."
+          },
+          {
+            "location": "steps[0].timed_wake.prompt",
+            "matched_text": "release-bot",
+            "kind": "EXPORT_TEXT_FINDING_KIND_AGENT",
+            "suggested_slot_key": "reviewer",
+            "excerpt": "{{item.title}} ({{work_item_id}}) is due today. Ask Mira Holt or release-bot in #releases-internal."
+          },
+          {
+            "location": "steps[0].timed_wake.prompt",
+            "matched_text": "#releases-internal",
+            "kind": "EXPORT_TEXT_FINDING_KIND_CHANNEL",
+            "suggested_slot_key": "news",
+            "excerpt": "{{item.title}} ({{work_item_id}}) is due today. Ask Mira Holt or release-bot in #releases-internal."
+          },
+          {
+            "location": "hooks[3].text",
+            "matched_text": "https://wiki.corp.example/releases",
+            "kind": "EXPORT_TEXT_FINDING_KIND_URL",
+            "excerpt": "Released: {{item.title}}. Notes: https://wiki.corp.example/releases"
+          }
+        ]
+      }
+    },
+    {
+      "id": "with-instance",
+      "body": {
+        "canonical_bundle": "{\"description\":\"Plan a change, review it and release it.\\nA person approves every release.\",\"hooks\":[{\"action\":\"require_commits\",\"adapter_type\":\"git-forge\",\"transition\":\"submit\"},{\"action\":\"submit_job\",\"adapter_type\":\"nexus\",\"job_slot\":\"checks\",\"transition\":\"submit\"},{\"action\":\"merge_pr\",\"adapter_type\":\"git-forge\",\"transition\":\"release\"},{\"action\":\"post_message\",\"adapter_type\":\"chat\",\"channel_slot\":\"news\",\"mention_field\":\"requester\",\"text\":\"Released: {{item.title}}. Notes: https://wiki.corp.example/releases\",\"transition\":\"release\"},{\"action\":\"close_without_publishing\",\"adapter_type\":\"flow\",\"transition\":\"drop\"}],\"key\":\"release-approval\",\"name\":\"Release approval\",\"preview_screens\":[{\"items\":[{\"step\":\"planned\",\"title\":\"Example item 1\"},{\"fields\":[{\"key\":\"risk\",\"text\":\"low\"},{\"key\":\"progress\",\"number\":\"50\"}],\"step\":\"approval\",\"title\":\"Example item 2\"}],\"kind\":\"board\",\"name\":\"Board\"},{\"items\":[{\"fields\":[{\"key\":\"checks\",\"text_list\":{\"items\":[\"Example entry\"]}}],\"step\":\"planned\",\"title\":\"Example item 1\"}],\"kind\":\"item\",\"name\":\"Item\"}],\"schema_version\":1,\"slots\":[{\"key\":\"approvers\",\"kind\":\"role\",\"label\":\"Who approves a release\"},{\"key\":\"reviewer\",\"kind\":\"agent\",\"label\":\"Agent that reviews changes\"},{\"description\":\"Gets a message for every release.\",\"key\":\"news\",\"kind\":\"channel\",\"label\":\"Channel for updates\"},{\"key\":\"checks\",\"kind\":\"job\",\"label\":\"Job that runs the checks\",\"optional\":true}],\"steps\":[{\"key\":\"planned\",\"name\":\"Planned\",\"timed_wake\":{\"at_field\":\"due_on\",\"default_time_utc\":\"08:00\",\"only_in_step\":false,\"prompt\":\"{{item.title}} ({{work_item_id}}) is due today. Ask Mira Holt or release-bot in #releases-internal.\"},\"type\":\"task\"},{\"key\":\"in_progress\",\"name\":\"In progress\",\"timed_wake\":{\"agent_slot\":\"reviewer\",\"at_field\":\"remind_at\",\"prompt\":\"Ask how {{item.title}} is going.\"},\"type\":\"task\"},{\"approval\":{\"approver_role_slot\":\"approvers\",\"human_only\":true,\"mode\":\"any\",\"no_self_approval\":true,\"rejection_step\":\"in_progress\",\"required_approvers\":1,\"subject_kind\":\"work_item_content\"},\"key\":\"approval\",\"name\":\"Approval\",\"type\":\"gate\"},{\"key\":\"released\",\"name\":\"Released\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"planned\",\"key\":\"start\",\"name\":\"Start\",\"to_step\":\"in_progress\"},{\"from_step\":\"in_progress\",\"guard\":\"item.fields.risk != \\\"high\\\" || size(item.fields.checks) > 0\",\"key\":\"submit\",\"name\":\"Submit for approval\",\"to_step\":\"approval\"},{\"from_step\":\"approval\",\"key\":\"release\",\"name\":\"Release\",\"required_role_slot\":\"approvers\",\"to_step\":\"released\"},{\"from_step\":\"planned\",\"key\":\"drop\",\"name\":\"Close\",\"to_step\":\"released\"}],\"ui_config\":{\"card_fields\":[\"priority\",\"risk\"],\"collapsed_steps\":[\"released\"],\"content_blocks\":[{\"fields\":[\"risk\",\"announce\"],\"type\":\"facts\"},{\"label\":\"What to do\",\"text\":\"Fill in the **checks** before you submit.\",\"type\":\"text\"},{\"field\":\"checks\",\"label\":\"Checks\",\"type\":\"checklist\"},{\"field\":\"progress\",\"type\":\"progress\"},{\"type\":\"images\"},{\"links\":[{\"label\":\"Release guide\",\"url\":\"https://example.org/releases\"}],\"type\":\"links\"},{\"field\":\"notes\",\"label\":\"Notes\",\"type\":\"response\"}],\"default_view\":\"kanban\",\"field_hints\":[{\"key\":\"risk\",\"label\":\"Risk\",\"options\":[\"low\",\"high\"],\"required\":true,\"type\":\"enum\"},{\"key\":\"checks\",\"label\":\"Checks\",\"type\":\"string_list\"},{\"key\":\"progress\",\"label\":\"Progress\",\"type\":\"number\"},{\"key\":\"announce\",\"label\":\"Announce it\",\"type\":\"boolean\"},{\"key\":\"notes\",\"label\":\"Notes\",\"type\":\"markdown\"}],\"table_columns\":[\"title\",\"step\",\"risk\"],\"views\":[\"kanban\",\"list\"]}}",
+        "bundle": {
+          "schema_version": 1,
+          "key": "release-approval",
+          "name": "Release approval",
+          "description": "Plan a change, review it and release it.\nA person approves every release.",
+          "steps": [
+            {
+              "key": "planned",
+              "name": "Planned",
+              "type": "task",
+              "timed_wake": {
+                "at_field": "due_on",
+                "default_time_utc": "08:00",
+                "prompt": "{{item.title}} ({{work_item_id}}) is due today. Ask Mira Holt or release-bot in #releases-internal.",
+                "only_in_step": false
+              }
+            },
+            {
+              "key": "in_progress",
+              "name": "In progress",
+              "type": "task",
+              "timed_wake": {
+                "at_field": "remind_at",
+                "agent_slot": "reviewer",
+                "prompt": "Ask how {{item.title}} is going."
+              }
+            },
+            {
+              "key": "approval",
+              "name": "Approval",
+              "type": "gate",
+              "approval": {
+                "mode": "any",
+                "required_approvers": 1,
+                "approver_role_slot": "approvers",
+                "rejection_step": "in_progress",
+                "no_self_approval": true,
+                "human_only": true,
+                "subject_kind": "work_item_content"
+              }
+            },
+            {
+              "key": "released",
+              "name": "Released",
+              "type": "task"
+            }
+          ],
+          "transitions": [
+            {
+              "key": "start",
+              "name": "Start",
+              "from_step": "planned",
+              "to_step": "in_progress"
+            },
+            {
+              "key": "submit",
+              "name": "Submit for approval",
+              "from_step": "in_progress",
+              "to_step": "approval",
+              "guard": "item.fields.risk != \"high\" || size(item.fields.checks) > 0"
+            },
+            {
+              "key": "release",
+              "name": "Release",
+              "from_step": "approval",
+              "to_step": "released",
+              "required_role_slot": "approvers"
+            },
+            {
+              "key": "drop",
+              "name": "Close",
+              "from_step": "planned",
+              "to_step": "released"
+            }
+          ],
+          "slots": [
+            {
+              "key": "approvers",
+              "kind": "role",
+              "label": "Who approves a release"
+            },
+            {
+              "key": "reviewer",
+              "kind": "agent",
+              "label": "Agent that reviews changes"
+            },
+            {
+              "key": "news",
+              "kind": "channel",
+              "label": "Channel for updates",
+              "description": "Gets a message for every release."
+            },
+            {
+              "key": "checks",
+              "kind": "job",
+              "label": "Job that runs the checks",
+              "optional": true
+            }
+          ],
+          "hooks": [
+            {
+              "transition": "submit",
+              "adapter_type": "git-forge",
+              "action": "require_commits"
+            },
+            {
+              "transition": "submit",
+              "adapter_type": "nexus",
+              "action": "submit_job",
+              "job_slot": "checks"
+            },
+            {
+              "transition": "release",
+              "adapter_type": "git-forge",
+              "action": "merge_pr"
+            },
+            {
+              "transition": "release",
+              "adapter_type": "chat",
+              "action": "post_message",
+              "channel_slot": "news",
+              "text": "Released: {{item.title}}. Notes: https://wiki.corp.example/releases",
+              "mention_field": "requester"
+            },
+            {
+              "transition": "drop",
+              "adapter_type": "flow",
+              "action": "close_without_publishing"
+            }
+          ],
+          "ui_config": {
+            "default_view": "kanban",
+            "views": [
+              "kanban",
+              "list"
+            ],
+            "card_fields": [
+              "priority",
+              "risk"
+            ],
+            "table_columns": [
+              "title",
+              "step",
+              "risk"
+            ],
+            "collapsed_steps": [
+              "released"
+            ],
+            "field_hints": [
+              {
+                "key": "risk",
+                "type": "enum",
+                "label": "Risk",
+                "options": [
+                  "low",
+                  "high"
+                ],
+                "required": true
+              },
+              {
+                "key": "checks",
+                "type": "string_list",
+                "label": "Checks"
+              },
+              {
+                "key": "progress",
+                "type": "number",
+                "label": "Progress"
+              },
+              {
+                "key": "announce",
+                "type": "boolean",
+                "label": "Announce it"
+              },
+              {
+                "key": "notes",
+                "type": "markdown",
+                "label": "Notes"
+              }
+            ],
+            "content_blocks": [
+              {
+                "type": "facts",
+                "fields": [
+                  "risk",
+                  "announce"
+                ]
+              },
+              {
+                "type": "text",
+                "label": "What to do",
+                "text": "Fill in the **checks** before you submit."
+              },
+              {
+                "type": "checklist",
+                "label": "Checks",
+                "field": "checks"
+              },
+              {
+                "type": "progress",
+                "field": "progress"
+              },
+              {
+                "type": "images"
+              },
+              {
+                "type": "links",
+                "links": [
+                  {
+                    "label": "Release guide",
+                    "url": "https://example.org/releases"
+                  }
+                ]
+              },
+              {
+                "type": "response",
+                "label": "Notes",
+                "field": "notes"
+              }
+            ]
+          },
+          "preview_screens": [
+            {
+              "name": "Board",
+              "kind": "board",
+              "items": [
+                {
+                  "title": "Example item 1",
+                  "step": "planned"
+                },
+                {
+                  "title": "Example item 2",
+                  "step": "approval",
+                  "fields": [
+                    {
+                      "key": "risk",
+                      "text": "low"
+                    },
+                    {
+                      "key": "progress",
+                      "number": "50"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Item",
+              "kind": "item",
+              "items": [
+                {
+                  "title": "Example item 1",
+                  "step": "planned",
+                  "fields": [
+                    {
+                      "key": "checks",
+                      "text_list": {
+                        "items": [
+                          "Example entry"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "summary": {
+          "name": "Release approval",
+          "description": "Plan a change, review it and release it.\nA person approves every release.",
+          "capabilities": [
+            {
+              "effect": "merge_pr",
+              "permission": "forge:merge",
+              "used_by": [
+                "transition:release"
+              ]
+            },
+            {
+              "effect": "post_message",
+              "used_by": [
+                "transition:release"
+              ]
+            },
+            {
+              "effect": "submit_job",
+              "used_by": [
+                "transition:submit"
+              ]
+            },
+            {
+              "effect": "wake_agent",
+              "used_by": [
+                "step:planned",
+                "step:in_progress",
+                "transition:release"
+              ]
+            }
+          ],
+          "gates": [
+            {
+              "step": "approval",
+              "name": "Approval",
+              "approval": {
+                "mode": "any",
+                "required_approvers": 1,
+                "approver_role_slot": "approvers",
+                "rejection_step": "in_progress",
+                "no_self_approval": true,
+                "human_only": true,
+                "subject_kind": "work_item_content"
+              }
+            }
+          ],
+          "guarded_transitions": [
+            {
+              "key": "submit",
+              "name": "Submit for approval",
+              "from_step": "in_progress",
+              "to_step": "approval",
+              "guard": "item.fields.risk != \"high\" || size(item.fields.checks) > 0"
+            },
+            {
+              "key": "release",
+              "name": "Release",
+              "from_step": "approval",
+              "to_step": "released",
+              "required_role_slot": "approvers"
+            }
+          ],
+          "hooks": [
+            {
+              "transition": "submit",
+              "adapter_type": "git-forge",
+              "action": "require_commits"
+            },
+            {
+              "transition": "submit",
+              "adapter_type": "nexus",
+              "action": "submit_job",
+              "job_slot": "checks"
+            },
+            {
+              "transition": "release",
+              "adapter_type": "git-forge",
+              "action": "merge_pr"
+            },
+            {
+              "transition": "release",
+              "adapter_type": "chat",
+              "action": "post_message",
+              "channel_slot": "news",
+              "text": "Released: {{item.title}}. Notes: https://wiki.corp.example/releases",
+              "mention_field": "requester"
+            },
+            {
+              "transition": "drop",
+              "adapter_type": "flow",
+              "action": "close_without_publishing"
+            }
+          ],
+          "prompts": [
+            {
+              "source": "step:planned",
+              "kind": "timed_wake",
+              "text": "{{item.title}} ({{work_item_id}}) is due today. Ask Mira Holt or release-bot in #releases-internal."
+            },
+            {
+              "source": "step:in_progress",
+              "kind": "timed_wake",
+              "slot": "reviewer",
+              "text": "Ask how {{item.title}} is going."
+            },
+            {
+              "source": "transition:release",
+              "kind": "message",
+              "slot": "news",
+              "text": "Released: {{item.title}}. Notes: https://wiki.corp.example/releases"
+            }
+          ],
+          "slots": [
+            {
+              "key": "approvers",
+              "kind": "role",
+              "label": "Who approves a release"
+            },
+            {
+              "key": "reviewer",
+              "kind": "agent",
+              "label": "Agent that reviews changes"
+            },
+            {
+              "key": "news",
+              "kind": "channel",
+              "label": "Channel for updates",
+              "description": "Gets a message for every release."
+            },
+            {
+              "key": "checks",
+              "kind": "job",
+              "label": "Job that runs the checks",
+              "optional": true
+            }
+          ]
+        },
+        "left_out": [
+          {
+            "part": "team_id",
+            "why": "A team belongs to one Fort."
+          },
+          {
+            "part": "steps[2].approval.approver_role_id",
+            "why": "A role belongs to one Fort. The workflow asks for one instead."
+          },
+          {
+            "part": "steps[2].approval.allowed_approvers",
+            "why": "People and agents belong to one Fort."
+          },
+          {
+            "part": "integration_configs",
+            "why": "Connections to other services belong to one Fort."
+          },
+          {
+            "part": "accepts_items_from",
+            "why": "Other boards belong to one Fort."
+          },
+          {
+            "part": "rules",
+            "why": "Rules are only shared if you choose to."
+          }
+        ],
+        "findings": [
+          {
+            "location": "steps[0].timed_wake.prompt",
+            "matched_text": "Mira Holt",
+            "kind": "EXPORT_TEXT_FINDING_KIND_PERSON",
+            "excerpt": "{{item.title}} ({{work_item_id}}) is due today. Ask Mira Holt or release-bot in #releases-internal."
+          },
+          {
+            "location": "steps[0].timed_wake.prompt",
+            "matched_text": "release-bot",
+            "kind": "EXPORT_TEXT_FINDING_KIND_AGENT",
+            "suggested_slot_key": "reviewer",
+            "excerpt": "{{item.title}} ({{work_item_id}}) is due today. Ask Mira Holt or release-bot in #releases-internal."
+          },
+          {
+            "location": "steps[0].timed_wake.prompt",
+            "matched_text": "#releases-internal",
+            "kind": "EXPORT_TEXT_FINDING_KIND_CHANNEL",
+            "suggested_slot_key": "news",
+            "excerpt": "{{item.title}} ({{work_item_id}}) is due today. Ask Mira Holt or release-bot in #releases-internal."
+          },
+          {
+            "location": "hooks[3].text",
+            "matched_text": "https://wiki.corp.example/releases",
+            "kind": "EXPORT_TEXT_FINDING_KIND_URL",
+            "excerpt": "Released: {{item.title}}. Notes: https://wiki.corp.example/releases"
+          }
+        ]
+      }
+    },
+    {
+      "id": "with-rules",
+      "body": {
+        "canonical_bundle": "{\"description\":\"Plan a change, review it and release it.\\nA person approves every release.\",\"hooks\":[{\"action\":\"require_commits\",\"adapter_type\":\"git-forge\",\"transition\":\"submit\"},{\"action\":\"submit_job\",\"adapter_type\":\"nexus\",\"job_slot\":\"checks\",\"transition\":\"submit\"},{\"action\":\"merge_pr\",\"adapter_type\":\"git-forge\",\"transition\":\"release\"},{\"action\":\"post_message\",\"adapter_type\":\"chat\",\"channel_slot\":\"news\",\"mention_field\":\"requester\",\"text\":\"Released: {{item.title}}. Notes: https://wiki.corp.example/releases\",\"transition\":\"release\"},{\"action\":\"close_without_publishing\",\"adapter_type\":\"flow\",\"transition\":\"drop\"}],\"key\":\"release-approval\",\"name\":\"Release approval\",\"preview_screens\":[{\"items\":[{\"step\":\"planned\",\"title\":\"Example item 1\"},{\"fields\":[{\"key\":\"risk\",\"text\":\"low\"},{\"key\":\"progress\",\"number\":\"50\"}],\"step\":\"approval\",\"title\":\"Example item 2\"}],\"kind\":\"board\",\"name\":\"Board\"},{\"items\":[{\"fields\":[{\"key\":\"checks\",\"text_list\":{\"items\":[\"Example entry\"]}}],\"step\":\"planned\",\"title\":\"Example item 1\"}],\"kind\":\"item\",\"name\":\"Item\"}],\"schema_version\":1,\"slots\":[{\"key\":\"approvers\",\"kind\":\"role\",\"label\":\"Who approves a release\"},{\"key\":\"reviewer\",\"kind\":\"agent\",\"label\":\"Agent that reviews changes\"},{\"description\":\"Gets a message for every release.\",\"key\":\"news\",\"kind\":\"channel\",\"label\":\"Channel for updates\"},{\"key\":\"checks\",\"kind\":\"job\",\"label\":\"Job that runs the checks\",\"optional\":true}],\"starter_rules\":[{\"actions\":[{\"wake\":{\"agent_slot\":\"reviewer\",\"prompt\":\"This item has not moved for a day. Look at acme/storefront and write to ops@corp.example.\"}}],\"after\":\"24h\",\"cooldown\":\"24h\",\"key\":\"nudge\",\"on\":\"item.stale\",\"when\":\"item.step == \\\"in_progress\\\"\"},{\"actions\":[{\"gate_card\":{\"allow_other\":true,\"channel_slot\":\"news\",\"options\":[{\"action\":\"approve\",\"label\":\"Release it\",\"transition\":\"release\"}],\"question\":\"{{team}}: release {{item.title}}?\"}},{\"optional\":true,\"update_fields\":{\"fields\":{\"asked\":\"yes\"}}}],\"failure_notice\":\"Could not ask about {{item.title}}: {{error}}\",\"key\":\"ask\",\"on\":\"item.entered_step\",\"vars\":{\"team\":\"Release\"},\"when\":\"step == \\\"approval\\\"\"}],\"steps\":[{\"key\":\"planned\",\"name\":\"Planned\",\"timed_wake\":{\"at_field\":\"due_on\",\"default_time_utc\":\"08:00\",\"only_in_step\":false,\"prompt\":\"{{item.title}} ({{work_item_id}}) is due today. Ask Mira Holt or release-bot in #releases-internal.\"},\"type\":\"task\"},{\"key\":\"in_progress\",\"name\":\"In progress\",\"timed_wake\":{\"agent_slot\":\"reviewer\",\"at_field\":\"remind_at\",\"prompt\":\"Ask how {{item.title}} is going.\"},\"type\":\"task\"},{\"approval\":{\"approver_role_slot\":\"approvers\",\"human_only\":true,\"mode\":\"any\",\"no_self_approval\":true,\"rejection_step\":\"in_progress\",\"required_approvers\":1,\"subject_kind\":\"work_item_content\"},\"key\":\"approval\",\"name\":\"Approval\",\"type\":\"gate\"},{\"key\":\"released\",\"name\":\"Released\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"planned\",\"key\":\"start\",\"name\":\"Start\",\"to_step\":\"in_progress\"},{\"from_step\":\"in_progress\",\"guard\":\"item.fields.risk != \\\"high\\\" || size(item.fields.checks) > 0\",\"key\":\"submit\",\"name\":\"Submit for approval\",\"to_step\":\"approval\"},{\"from_step\":\"approval\",\"key\":\"release\",\"name\":\"Release\",\"required_role_slot\":\"approvers\",\"to_step\":\"released\"},{\"from_step\":\"planned\",\"key\":\"drop\",\"name\":\"Close\",\"to_step\":\"released\"}],\"ui_config\":{\"card_fields\":[\"priority\",\"risk\"],\"collapsed_steps\":[\"released\"],\"content_blocks\":[{\"fields\":[\"risk\",\"announce\"],\"type\":\"facts\"},{\"label\":\"What to do\",\"text\":\"Fill in the **checks** before you submit.\",\"type\":\"text\"},{\"field\":\"checks\",\"label\":\"Checks\",\"type\":\"checklist\"},{\"field\":\"progress\",\"type\":\"progress\"},{\"type\":\"images\"},{\"links\":[{\"label\":\"Release guide\",\"url\":\"https://example.org/releases\"}],\"type\":\"links\"},{\"field\":\"notes\",\"label\":\"Notes\",\"type\":\"response\"}],\"default_view\":\"kanban\",\"field_hints\":[{\"key\":\"risk\",\"label\":\"Risk\",\"options\":[\"low\",\"high\"],\"required\":true,\"type\":\"enum\"},{\"key\":\"checks\",\"label\":\"Checks\",\"type\":\"string_list\"},{\"key\":\"progress\",\"label\":\"Progress\",\"type\":\"number\"},{\"key\":\"announce\",\"label\":\"Announce it\",\"type\":\"boolean\"},{\"key\":\"notes\",\"label\":\"Notes\",\"type\":\"markdown\"}],\"table_columns\":[\"title\",\"step\",\"risk\"],\"views\":[\"kanban\",\"list\"]}}",
+        "bundle": {
+          "schema_version": 1,
+          "key": "release-approval",
+          "name": "Release approval",
+          "description": "Plan a change, review it and release it.\nA person approves every release.",
+          "steps": [
+            {
+              "key": "planned",
+              "name": "Planned",
+              "type": "task",
+              "timed_wake": {
+                "at_field": "due_on",
+                "default_time_utc": "08:00",
+                "prompt": "{{item.title}} ({{work_item_id}}) is due today. Ask Mira Holt or release-bot in #releases-internal.",
+                "only_in_step": false
+              }
+            },
+            {
+              "key": "in_progress",
+              "name": "In progress",
+              "type": "task",
+              "timed_wake": {
+                "at_field": "remind_at",
+                "agent_slot": "reviewer",
+                "prompt": "Ask how {{item.title}} is going."
+              }
+            },
+            {
+              "key": "approval",
+              "name": "Approval",
+              "type": "gate",
+              "approval": {
+                "mode": "any",
+                "required_approvers": 1,
+                "approver_role_slot": "approvers",
+                "rejection_step": "in_progress",
+                "no_self_approval": true,
+                "human_only": true,
+                "subject_kind": "work_item_content"
+              }
+            },
+            {
+              "key": "released",
+              "name": "Released",
+              "type": "task"
+            }
+          ],
+          "transitions": [
+            {
+              "key": "start",
+              "name": "Start",
+              "from_step": "planned",
+              "to_step": "in_progress"
+            },
+            {
+              "key": "submit",
+              "name": "Submit for approval",
+              "from_step": "in_progress",
+              "to_step": "approval",
+              "guard": "item.fields.risk != \"high\" || size(item.fields.checks) > 0"
+            },
+            {
+              "key": "release",
+              "name": "Release",
+              "from_step": "approval",
+              "to_step": "released",
+              "required_role_slot": "approvers"
+            },
+            {
+              "key": "drop",
+              "name": "Close",
+              "from_step": "planned",
+              "to_step": "released"
+            }
+          ],
+          "slots": [
+            {
+              "key": "approvers",
+              "kind": "role",
+              "label": "Who approves a release"
+            },
+            {
+              "key": "reviewer",
+              "kind": "agent",
+              "label": "Agent that reviews changes"
+            },
+            {
+              "key": "news",
+              "kind": "channel",
+              "label": "Channel for updates",
+              "description": "Gets a message for every release."
+            },
+            {
+              "key": "checks",
+              "kind": "job",
+              "label": "Job that runs the checks",
+              "optional": true
+            }
+          ],
+          "hooks": [
+            {
+              "transition": "submit",
+              "adapter_type": "git-forge",
+              "action": "require_commits"
+            },
+            {
+              "transition": "submit",
+              "adapter_type": "nexus",
+              "action": "submit_job",
+              "job_slot": "checks"
+            },
+            {
+              "transition": "release",
+              "adapter_type": "git-forge",
+              "action": "merge_pr"
+            },
+            {
+              "transition": "release",
+              "adapter_type": "chat",
+              "action": "post_message",
+              "channel_slot": "news",
+              "text": "Released: {{item.title}}. Notes: https://wiki.corp.example/releases",
+              "mention_field": "requester"
+            },
+            {
+              "transition": "drop",
+              "adapter_type": "flow",
+              "action": "close_without_publishing"
+            }
+          ],
+          "starter_rules": [
+            {
+              "key": "nudge",
+              "on": "item.stale",
+              "when": "item.step == \"in_progress\"",
+              "actions": [
+                {
+                  "wake": {
+                    "agent_slot": "reviewer",
+                    "prompt": "This item has not moved for a day. Look at acme/storefront and write to ops@corp.example."
+                  }
+                }
+              ],
+              "cooldown": "24h",
+              "after": "24h"
+            },
+            {
+              "key": "ask",
+              "on": "item.entered_step",
+              "when": "step == \"approval\"",
+              "vars": {
+                "team": "Release"
+              },
+              "actions": [
+                {
+                  "gate_card": {
+                    "channel_slot": "news",
+                    "question": "{{team}}: release {{item.title}}?",
+                    "options": [
+                      {
+                        "label": "Release it",
+                        "action": "approve",
+                        "transition": "release"
+                      }
+                    ],
+                    "allow_other": true
+                  }
+                },
+                {
+                  "update_fields": {
+                    "fields": {
+                      "asked": "yes"
+                    }
+                  },
+                  "optional": true
+                }
+              ],
+              "failure_notice": "Could not ask about {{item.title}}: {{error}}"
+            }
+          ],
+          "ui_config": {
+            "default_view": "kanban",
+            "views": [
+              "kanban",
+              "list"
+            ],
+            "card_fields": [
+              "priority",
+              "risk"
+            ],
+            "table_columns": [
+              "title",
+              "step",
+              "risk"
+            ],
+            "collapsed_steps": [
+              "released"
+            ],
+            "field_hints": [
+              {
+                "key": "risk",
+                "type": "enum",
+                "label": "Risk",
+                "options": [
+                  "low",
+                  "high"
+                ],
+                "required": true
+              },
+              {
+                "key": "checks",
+                "type": "string_list",
+                "label": "Checks"
+              },
+              {
+                "key": "progress",
+                "type": "number",
+                "label": "Progress"
+              },
+              {
+                "key": "announce",
+                "type": "boolean",
+                "label": "Announce it"
+              },
+              {
+                "key": "notes",
+                "type": "markdown",
+                "label": "Notes"
+              }
+            ],
+            "content_blocks": [
+              {
+                "type": "facts",
+                "fields": [
+                  "risk",
+                  "announce"
+                ]
+              },
+              {
+                "type": "text",
+                "label": "What to do",
+                "text": "Fill in the **checks** before you submit."
+              },
+              {
+                "type": "checklist",
+                "label": "Checks",
+                "field": "checks"
+              },
+              {
+                "type": "progress",
+                "field": "progress"
+              },
+              {
+                "type": "images"
+              },
+              {
+                "type": "links",
+                "links": [
+                  {
+                    "label": "Release guide",
+                    "url": "https://example.org/releases"
+                  }
+                ]
+              },
+              {
+                "type": "response",
+                "label": "Notes",
+                "field": "notes"
+              }
+            ]
+          },
+          "preview_screens": [
+            {
+              "name": "Board",
+              "kind": "board",
+              "items": [
+                {
+                  "title": "Example item 1",
+                  "step": "planned"
+                },
+                {
+                  "title": "Example item 2",
+                  "step": "approval",
+                  "fields": [
+                    {
+                      "key": "risk",
+                      "text": "low"
+                    },
+                    {
+                      "key": "progress",
+                      "number": "50"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Item",
+              "kind": "item",
+              "items": [
+                {
+                  "title": "Example item 1",
+                  "step": "planned",
+                  "fields": [
+                    {
+                      "key": "checks",
+                      "text_list": {
+                        "items": [
+                          "Example entry"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "summary": {
+          "name": "Release approval",
+          "description": "Plan a change, review it and release it.\nA person approves every release.",
+          "capabilities": [
+            {
+              "effect": "gate_card",
+              "used_by": [
+                "rule:ask"
+              ]
+            },
+            {
+              "effect": "merge_pr",
+              "permission": "forge:merge",
+              "used_by": [
+                "transition:release"
+              ]
+            },
+            {
+              "effect": "post_message",
+              "used_by": [
+                "transition:release"
+              ]
+            },
+            {
+              "effect": "submit_job",
+              "used_by": [
+                "transition:submit"
+              ]
+            },
+            {
+              "effect": "wake_agent",
+              "used_by": [
+                "step:planned",
+                "step:in_progress",
+                "transition:release",
+                "rule:nudge"
+              ]
+            }
+          ],
+          "gates": [
+            {
+              "step": "approval",
+              "name": "Approval",
+              "approval": {
+                "mode": "any",
+                "required_approvers": 1,
+                "approver_role_slot": "approvers",
+                "rejection_step": "in_progress",
+                "no_self_approval": true,
+                "human_only": true,
+                "subject_kind": "work_item_content"
+              }
+            }
+          ],
+          "guarded_transitions": [
+            {
+              "key": "submit",
+              "name": "Submit for approval",
+              "from_step": "in_progress",
+              "to_step": "approval",
+              "guard": "item.fields.risk != \"high\" || size(item.fields.checks) > 0"
+            },
+            {
+              "key": "release",
+              "name": "Release",
+              "from_step": "approval",
+              "to_step": "released",
+              "required_role_slot": "approvers"
+            }
+          ],
+          "hooks": [
+            {
+              "transition": "submit",
+              "adapter_type": "git-forge",
+              "action": "require_commits"
+            },
+            {
+              "transition": "submit",
+              "adapter_type": "nexus",
+              "action": "submit_job",
+              "job_slot": "checks"
+            },
+            {
+              "transition": "release",
+              "adapter_type": "git-forge",
+              "action": "merge_pr"
+            },
+            {
+              "transition": "release",
+              "adapter_type": "chat",
+              "action": "post_message",
+              "channel_slot": "news",
+              "text": "Released: {{item.title}}. Notes: https://wiki.corp.example/releases",
+              "mention_field": "requester"
+            },
+            {
+              "transition": "drop",
+              "adapter_type": "flow",
+              "action": "close_without_publishing"
+            }
+          ],
+          "prompts": [
+            {
+              "source": "step:planned",
+              "kind": "timed_wake",
+              "text": "{{item.title}} ({{work_item_id}}) is due today. Ask Mira Holt or release-bot in #releases-internal."
+            },
+            {
+              "source": "step:in_progress",
+              "kind": "timed_wake",
+              "slot": "reviewer",
+              "text": "Ask how {{item.title}} is going."
+            },
+            {
+              "source": "transition:release",
+              "kind": "message",
+              "slot": "news",
+              "text": "Released: {{item.title}}. Notes: https://wiki.corp.example/releases"
+            },
+            {
+              "source": "rule:nudge",
+              "kind": "wake",
+              "slot": "reviewer",
+              "text": "This item has not moved for a day. Look at acme/storefront and write to ops@corp.example."
+            },
+            {
+              "source": "rule:ask",
+              "kind": "question",
+              "slot": "news",
+              "text": "{{team}}: release {{item.title}}?"
+            },
+            {
+              "source": "rule:ask",
+              "kind": "failure_notice",
+              "text": "Could not ask about {{item.title}}: {{error}}"
+            }
+          ],
+          "starter_rules": [
+            {
+              "key": "nudge",
+              "on": "item.stale",
+              "when": "item.step == \"in_progress\"",
+              "actions": [
+                {
+                  "wake": {
+                    "agent_slot": "reviewer",
+                    "prompt": "This item has not moved for a day. Look at acme/storefront and write to ops@corp.example."
+                  }
+                }
+              ],
+              "cooldown": "24h",
+              "after": "24h"
+            },
+            {
+              "key": "ask",
+              "on": "item.entered_step",
+              "when": "step == \"approval\"",
+              "vars": {
+                "team": "Release"
+              },
+              "actions": [
+                {
+                  "gate_card": {
+                    "channel_slot": "news",
+                    "question": "{{team}}: release {{item.title}}?",
+                    "options": [
+                      {
+                        "label": "Release it",
+                        "action": "approve",
+                        "transition": "release"
+                      }
+                    ],
+                    "allow_other": true
+                  }
+                },
+                {
+                  "update_fields": {
+                    "fields": {
+                      "asked": "yes"
+                    }
+                  },
+                  "optional": true
+                }
+              ],
+              "failure_notice": "Could not ask about {{item.title}}: {{error}}"
+            }
+          ],
+          "slots": [
+            {
+              "key": "approvers",
+              "kind": "role",
+              "label": "Who approves a release"
+            },
+            {
+              "key": "reviewer",
+              "kind": "agent",
+              "label": "Agent that reviews changes"
+            },
+            {
+              "key": "news",
+              "kind": "channel",
+              "label": "Channel for updates",
+              "description": "Gets a message for every release."
+            },
+            {
+              "key": "checks",
+              "kind": "job",
+              "label": "Job that runs the checks",
+              "optional": true
+            }
+          ]
+        },
+        "left_out": [
+          {
+            "part": "team_id",
+            "why": "A team belongs to one Fort."
+          },
+          {
+            "part": "steps[2].approval.approver_role_id",
+            "why": "A role belongs to one Fort. The workflow asks for one instead."
+          },
+          {
+            "part": "steps[2].approval.allowed_approvers",
+            "why": "People and agents belong to one Fort."
+          },
+          {
+            "part": "integration_configs",
+            "why": "Connections to other services belong to one Fort."
+          },
+          {
+            "part": "accepts_items_from",
+            "why": "Other boards belong to one Fort."
+          }
+        ],
+        "findings": [
+          {
+            "location": "steps[0].timed_wake.prompt",
+            "matched_text": "Mira Holt",
+            "kind": "EXPORT_TEXT_FINDING_KIND_PERSON",
+            "excerpt": "{{item.title}} ({{work_item_id}}) is due today. Ask Mira Holt or release-bot in #releases-internal."
+          },
+          {
+            "location": "steps[0].timed_wake.prompt",
+            "matched_text": "release-bot",
+            "kind": "EXPORT_TEXT_FINDING_KIND_AGENT",
+            "suggested_slot_key": "reviewer",
+            "excerpt": "{{item.title}} ({{work_item_id}}) is due today. Ask Mira Holt or release-bot in #releases-internal."
+          },
+          {
+            "location": "steps[0].timed_wake.prompt",
+            "matched_text": "#releases-internal",
+            "kind": "EXPORT_TEXT_FINDING_KIND_CHANNEL",
+            "suggested_slot_key": "news",
+            "excerpt": "{{item.title}} ({{work_item_id}}) is due today. Ask Mira Holt or release-bot in #releases-internal."
+          },
+          {
+            "location": "hooks[3].text",
+            "matched_text": "https://wiki.corp.example/releases",
+            "kind": "EXPORT_TEXT_FINDING_KIND_URL",
+            "excerpt": "Released: {{item.title}}. Notes: https://wiki.corp.example/releases"
+          },
+          {
+            "location": "starter_rules[0].actions[0].wake.prompt",
+            "matched_text": "acme/storefront",
+            "kind": "EXPORT_TEXT_FINDING_KIND_REPOSITORY",
+            "excerpt": "This item has not moved for a day. Look at acme/storefront and write to ops@corp.example."
+          },
+          {
+            "location": "starter_rules[0].actions[0].wake.prompt",
+            "matched_text": "ops@corp.example",
+            "kind": "EXPORT_TEXT_FINDING_KIND_EMAIL",
+            "excerpt": "This item has not moved for a day. Look at acme/storefront and write to ops@corp.example."
+          }
+        ]
+      }
+    },
+    {
+      "id": "replaced",
+      "body": {
+        "canonical_bundle": "{\"description\":\"Plan a change, review it and release it.\\nA person approves every release.\",\"hooks\":[{\"action\":\"require_commits\",\"adapter_type\":\"git-forge\",\"transition\":\"submit\"},{\"action\":\"submit_job\",\"adapter_type\":\"nexus\",\"job_slot\":\"checks\",\"transition\":\"submit\"},{\"action\":\"merge_pr\",\"adapter_type\":\"git-forge\",\"transition\":\"release\"},{\"action\":\"post_message\",\"adapter_type\":\"chat\",\"channel_slot\":\"news\",\"mention_field\":\"requester\",\"text\":\"Released: {{item.title}}. Notes: see the item\",\"transition\":\"release\"},{\"action\":\"close_without_publishing\",\"adapter_type\":\"flow\",\"transition\":\"drop\"}],\"key\":\"release-approval\",\"name\":\"Release approval\",\"preview_screens\":[{\"items\":[{\"step\":\"planned\",\"title\":\"Example item 1\"},{\"fields\":[{\"key\":\"risk\",\"text\":\"low\"},{\"key\":\"progress\",\"number\":\"50\"}],\"step\":\"approval\",\"title\":\"Example item 2\"}],\"kind\":\"board\",\"name\":\"Board\"},{\"items\":[{\"fields\":[{\"key\":\"checks\",\"text_list\":{\"items\":[\"Example entry\"]}}],\"step\":\"planned\",\"title\":\"Example item 1\"}],\"kind\":\"item\",\"name\":\"Item\"}],\"schema_version\":1,\"slots\":[{\"key\":\"approvers\",\"kind\":\"role\",\"label\":\"Who approves a release\"},{\"key\":\"reviewer\",\"kind\":\"agent\",\"label\":\"Agent that reviews changes\"},{\"description\":\"Gets a message for every release.\",\"key\":\"news\",\"kind\":\"channel\",\"label\":\"Channel for updates\"},{\"key\":\"checks\",\"kind\":\"job\",\"label\":\"Job that runs the checks\",\"optional\":true}],\"starter_rules\":[{\"actions\":[{\"wake\":{\"agent_slot\":\"reviewer\",\"prompt\":\"This item has not moved for a day. Look at the repository and write to the lead.\"}}],\"after\":\"24h\",\"cooldown\":\"24h\",\"key\":\"nudge\",\"on\":\"item.stale\",\"when\":\"item.step == \\\"in_progress\\\"\"},{\"actions\":[{\"gate_card\":{\"allow_other\":true,\"channel_slot\":\"news\",\"options\":[{\"action\":\"approve\",\"label\":\"Release it\",\"transition\":\"release\"}],\"question\":\"{{team}}: release {{item.title}}?\"}},{\"optional\":true,\"update_fields\":{\"fields\":{\"asked\":\"yes\"}}}],\"failure_notice\":\"Could not ask about {{item.title}}: {{error}}\",\"key\":\"ask\",\"on\":\"item.entered_step\",\"vars\":{\"team\":\"Release\"},\"when\":\"step == \\\"approval\\\"\"}],\"steps\":[{\"key\":\"planned\",\"name\":\"Planned\",\"timed_wake\":{\"at_field\":\"due_on\",\"default_time_utc\":\"08:00\",\"only_in_step\":false,\"prompt\":\"{{item.title}} ({{work_item_id}}) is due today. Ask the lead or the reviewer.\"},\"type\":\"task\"},{\"key\":\"in_progress\",\"name\":\"In progress\",\"timed_wake\":{\"agent_slot\":\"reviewer\",\"at_field\":\"remind_at\",\"prompt\":\"Ask how {{item.title}} is going.\"},\"type\":\"task\"},{\"approval\":{\"approver_role_slot\":\"approvers\",\"human_only\":true,\"mode\":\"any\",\"no_self_approval\":true,\"rejection_step\":\"in_progress\",\"required_approvers\":1,\"subject_kind\":\"work_item_content\"},\"key\":\"approval\",\"name\":\"Approval\",\"type\":\"gate\"},{\"key\":\"released\",\"name\":\"Released\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"planned\",\"key\":\"start\",\"name\":\"Start\",\"to_step\":\"in_progress\"},{\"from_step\":\"in_progress\",\"guard\":\"item.fields.risk != \\\"high\\\" || size(item.fields.checks) > 0\",\"key\":\"submit\",\"name\":\"Submit for approval\",\"to_step\":\"approval\"},{\"from_step\":\"approval\",\"key\":\"release\",\"name\":\"Release\",\"required_role_slot\":\"approvers\",\"to_step\":\"released\"},{\"from_step\":\"planned\",\"key\":\"drop\",\"name\":\"Close\",\"to_step\":\"released\"}],\"ui_config\":{\"card_fields\":[\"priority\",\"risk\"],\"collapsed_steps\":[\"released\"],\"content_blocks\":[{\"fields\":[\"risk\",\"announce\"],\"type\":\"facts\"},{\"label\":\"What to do\",\"text\":\"Fill in the **checks** before you submit.\",\"type\":\"text\"},{\"field\":\"checks\",\"label\":\"Checks\",\"type\":\"checklist\"},{\"field\":\"progress\",\"type\":\"progress\"},{\"type\":\"images\"},{\"links\":[{\"label\":\"Release guide\",\"url\":\"https://example.org/releases\"}],\"type\":\"links\"},{\"field\":\"notes\",\"label\":\"Notes\",\"type\":\"response\"}],\"default_view\":\"kanban\",\"field_hints\":[{\"key\":\"risk\",\"label\":\"Risk\",\"options\":[\"low\",\"high\"],\"required\":true,\"type\":\"enum\"},{\"key\":\"checks\",\"label\":\"Checks\",\"type\":\"string_list\"},{\"key\":\"progress\",\"label\":\"Progress\",\"type\":\"number\"},{\"key\":\"announce\",\"label\":\"Announce it\",\"type\":\"boolean\"},{\"key\":\"notes\",\"label\":\"Notes\",\"type\":\"markdown\"}],\"table_columns\":[\"title\",\"step\",\"risk\"],\"views\":[\"kanban\",\"list\"]}}",
+        "bundle": {
+          "schema_version": 1,
+          "key": "release-approval",
+          "name": "Release approval",
+          "description": "Plan a change, review it and release it.\nA person approves every release.",
+          "steps": [
+            {
+              "key": "planned",
+              "name": "Planned",
+              "type": "task",
+              "timed_wake": {
+                "at_field": "due_on",
+                "default_time_utc": "08:00",
+                "prompt": "{{item.title}} ({{work_item_id}}) is due today. Ask the lead or the reviewer.",
+                "only_in_step": false
+              }
+            },
+            {
+              "key": "in_progress",
+              "name": "In progress",
+              "type": "task",
+              "timed_wake": {
+                "at_field": "remind_at",
+                "agent_slot": "reviewer",
+                "prompt": "Ask how {{item.title}} is going."
+              }
+            },
+            {
+              "key": "approval",
+              "name": "Approval",
+              "type": "gate",
+              "approval": {
+                "mode": "any",
+                "required_approvers": 1,
+                "approver_role_slot": "approvers",
+                "rejection_step": "in_progress",
+                "no_self_approval": true,
+                "human_only": true,
+                "subject_kind": "work_item_content"
+              }
+            },
+            {
+              "key": "released",
+              "name": "Released",
+              "type": "task"
+            }
+          ],
+          "transitions": [
+            {
+              "key": "start",
+              "name": "Start",
+              "from_step": "planned",
+              "to_step": "in_progress"
+            },
+            {
+              "key": "submit",
+              "name": "Submit for approval",
+              "from_step": "in_progress",
+              "to_step": "approval",
+              "guard": "item.fields.risk != \"high\" || size(item.fields.checks) > 0"
+            },
+            {
+              "key": "release",
+              "name": "Release",
+              "from_step": "approval",
+              "to_step": "released",
+              "required_role_slot": "approvers"
+            },
+            {
+              "key": "drop",
+              "name": "Close",
+              "from_step": "planned",
+              "to_step": "released"
+            }
+          ],
+          "slots": [
+            {
+              "key": "approvers",
+              "kind": "role",
+              "label": "Who approves a release"
+            },
+            {
+              "key": "reviewer",
+              "kind": "agent",
+              "label": "Agent that reviews changes"
+            },
+            {
+              "key": "news",
+              "kind": "channel",
+              "label": "Channel for updates",
+              "description": "Gets a message for every release."
+            },
+            {
+              "key": "checks",
+              "kind": "job",
+              "label": "Job that runs the checks",
+              "optional": true
+            }
+          ],
+          "hooks": [
+            {
+              "transition": "submit",
+              "adapter_type": "git-forge",
+              "action": "require_commits"
+            },
+            {
+              "transition": "submit",
+              "adapter_type": "nexus",
+              "action": "submit_job",
+              "job_slot": "checks"
+            },
+            {
+              "transition": "release",
+              "adapter_type": "git-forge",
+              "action": "merge_pr"
+            },
+            {
+              "transition": "release",
+              "adapter_type": "chat",
+              "action": "post_message",
+              "channel_slot": "news",
+              "text": "Released: {{item.title}}. Notes: see the item",
+              "mention_field": "requester"
+            },
+            {
+              "transition": "drop",
+              "adapter_type": "flow",
+              "action": "close_without_publishing"
+            }
+          ],
+          "starter_rules": [
+            {
+              "key": "nudge",
+              "on": "item.stale",
+              "when": "item.step == \"in_progress\"",
+              "actions": [
+                {
+                  "wake": {
+                    "agent_slot": "reviewer",
+                    "prompt": "This item has not moved for a day. Look at the repository and write to the lead."
+                  }
+                }
+              ],
+              "cooldown": "24h",
+              "after": "24h"
+            },
+            {
+              "key": "ask",
+              "on": "item.entered_step",
+              "when": "step == \"approval\"",
+              "vars": {
+                "team": "Release"
+              },
+              "actions": [
+                {
+                  "gate_card": {
+                    "channel_slot": "news",
+                    "question": "{{team}}: release {{item.title}}?",
+                    "options": [
+                      {
+                        "label": "Release it",
+                        "action": "approve",
+                        "transition": "release"
+                      }
+                    ],
+                    "allow_other": true
+                  }
+                },
+                {
+                  "update_fields": {
+                    "fields": {
+                      "asked": "yes"
+                    }
+                  },
+                  "optional": true
+                }
+              ],
+              "failure_notice": "Could not ask about {{item.title}}: {{error}}"
+            }
+          ],
+          "ui_config": {
+            "default_view": "kanban",
+            "views": [
+              "kanban",
+              "list"
+            ],
+            "card_fields": [
+              "priority",
+              "risk"
+            ],
+            "table_columns": [
+              "title",
+              "step",
+              "risk"
+            ],
+            "collapsed_steps": [
+              "released"
+            ],
+            "field_hints": [
+              {
+                "key": "risk",
+                "type": "enum",
+                "label": "Risk",
+                "options": [
+                  "low",
+                  "high"
+                ],
+                "required": true
+              },
+              {
+                "key": "checks",
+                "type": "string_list",
+                "label": "Checks"
+              },
+              {
+                "key": "progress",
+                "type": "number",
+                "label": "Progress"
+              },
+              {
+                "key": "announce",
+                "type": "boolean",
+                "label": "Announce it"
+              },
+              {
+                "key": "notes",
+                "type": "markdown",
+                "label": "Notes"
+              }
+            ],
+            "content_blocks": [
+              {
+                "type": "facts",
+                "fields": [
+                  "risk",
+                  "announce"
+                ]
+              },
+              {
+                "type": "text",
+                "label": "What to do",
+                "text": "Fill in the **checks** before you submit."
+              },
+              {
+                "type": "checklist",
+                "label": "Checks",
+                "field": "checks"
+              },
+              {
+                "type": "progress",
+                "field": "progress"
+              },
+              {
+                "type": "images"
+              },
+              {
+                "type": "links",
+                "links": [
+                  {
+                    "label": "Release guide",
+                    "url": "https://example.org/releases"
+                  }
+                ]
+              },
+              {
+                "type": "response",
+                "label": "Notes",
+                "field": "notes"
+              }
+            ]
+          },
+          "preview_screens": [
+            {
+              "name": "Board",
+              "kind": "board",
+              "items": [
+                {
+                  "title": "Example item 1",
+                  "step": "planned"
+                },
+                {
+                  "title": "Example item 2",
+                  "step": "approval",
+                  "fields": [
+                    {
+                      "key": "risk",
+                      "text": "low"
+                    },
+                    {
+                      "key": "progress",
+                      "number": "50"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "name": "Item",
+              "kind": "item",
+              "items": [
+                {
+                  "title": "Example item 1",
+                  "step": "planned",
+                  "fields": [
+                    {
+                      "key": "checks",
+                      "text_list": {
+                        "items": [
+                          "Example entry"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "summary": {
+          "name": "Release approval",
+          "description": "Plan a change, review it and release it.\nA person approves every release.",
+          "capabilities": [
+            {
+              "effect": "gate_card",
+              "used_by": [
+                "rule:ask"
+              ]
+            },
+            {
+              "effect": "merge_pr",
+              "permission": "forge:merge",
+              "used_by": [
+                "transition:release"
+              ]
+            },
+            {
+              "effect": "post_message",
+              "used_by": [
+                "transition:release"
+              ]
+            },
+            {
+              "effect": "submit_job",
+              "used_by": [
+                "transition:submit"
+              ]
+            },
+            {
+              "effect": "wake_agent",
+              "used_by": [
+                "step:planned",
+                "step:in_progress",
+                "transition:release",
+                "rule:nudge"
+              ]
+            }
+          ],
+          "gates": [
+            {
+              "step": "approval",
+              "name": "Approval",
+              "approval": {
+                "mode": "any",
+                "required_approvers": 1,
+                "approver_role_slot": "approvers",
+                "rejection_step": "in_progress",
+                "no_self_approval": true,
+                "human_only": true,
+                "subject_kind": "work_item_content"
+              }
+            }
+          ],
+          "guarded_transitions": [
+            {
+              "key": "submit",
+              "name": "Submit for approval",
+              "from_step": "in_progress",
+              "to_step": "approval",
+              "guard": "item.fields.risk != \"high\" || size(item.fields.checks) > 0"
+            },
+            {
+              "key": "release",
+              "name": "Release",
+              "from_step": "approval",
+              "to_step": "released",
+              "required_role_slot": "approvers"
+            }
+          ],
+          "hooks": [
+            {
+              "transition": "submit",
+              "adapter_type": "git-forge",
+              "action": "require_commits"
+            },
+            {
+              "transition": "submit",
+              "adapter_type": "nexus",
+              "action": "submit_job",
+              "job_slot": "checks"
+            },
+            {
+              "transition": "release",
+              "adapter_type": "git-forge",
+              "action": "merge_pr"
+            },
+            {
+              "transition": "release",
+              "adapter_type": "chat",
+              "action": "post_message",
+              "channel_slot": "news",
+              "text": "Released: {{item.title}}. Notes: see the item",
+              "mention_field": "requester"
+            },
+            {
+              "transition": "drop",
+              "adapter_type": "flow",
+              "action": "close_without_publishing"
+            }
+          ],
+          "prompts": [
+            {
+              "source": "step:planned",
+              "kind": "timed_wake",
+              "text": "{{item.title}} ({{work_item_id}}) is due today. Ask the lead or the reviewer."
+            },
+            {
+              "source": "step:in_progress",
+              "kind": "timed_wake",
+              "slot": "reviewer",
+              "text": "Ask how {{item.title}} is going."
+            },
+            {
+              "source": "transition:release",
+              "kind": "message",
+              "slot": "news",
+              "text": "Released: {{item.title}}. Notes: see the item"
+            },
+            {
+              "source": "rule:nudge",
+              "kind": "wake",
+              "slot": "reviewer",
+              "text": "This item has not moved for a day. Look at the repository and write to the lead."
+            },
+            {
+              "source": "rule:ask",
+              "kind": "question",
+              "slot": "news",
+              "text": "{{team}}: release {{item.title}}?"
+            },
+            {
+              "source": "rule:ask",
+              "kind": "failure_notice",
+              "text": "Could not ask about {{item.title}}: {{error}}"
+            }
+          ],
+          "starter_rules": [
+            {
+              "key": "nudge",
+              "on": "item.stale",
+              "when": "item.step == \"in_progress\"",
+              "actions": [
+                {
+                  "wake": {
+                    "agent_slot": "reviewer",
+                    "prompt": "This item has not moved for a day. Look at the repository and write to the lead."
+                  }
+                }
+              ],
+              "cooldown": "24h",
+              "after": "24h"
+            },
+            {
+              "key": "ask",
+              "on": "item.entered_step",
+              "when": "step == \"approval\"",
+              "vars": {
+                "team": "Release"
+              },
+              "actions": [
+                {
+                  "gate_card": {
+                    "channel_slot": "news",
+                    "question": "{{team}}: release {{item.title}}?",
+                    "options": [
+                      {
+                        "label": "Release it",
+                        "action": "approve",
+                        "transition": "release"
+                      }
+                    ],
+                    "allow_other": true
+                  }
+                },
+                {
+                  "update_fields": {
+                    "fields": {
+                      "asked": "yes"
+                    }
+                  },
+                  "optional": true
+                }
+              ],
+              "failure_notice": "Could not ask about {{item.title}}: {{error}}"
+            }
+          ],
+          "slots": [
+            {
+              "key": "approvers",
+              "kind": "role",
+              "label": "Who approves a release"
+            },
+            {
+              "key": "reviewer",
+              "kind": "agent",
+              "label": "Agent that reviews changes"
+            },
+            {
+              "key": "news",
+              "kind": "channel",
+              "label": "Channel for updates",
+              "description": "Gets a message for every release."
+            },
+            {
+              "key": "checks",
+              "kind": "job",
+              "label": "Job that runs the checks",
+              "optional": true
+            }
+          ]
+        },
+        "left_out": [
+          {
+            "part": "team_id",
+            "why": "A team belongs to one Fort."
+          },
+          {
+            "part": "steps[2].approval.approver_role_id",
+            "why": "A role belongs to one Fort. The workflow asks for one instead."
+          },
+          {
+            "part": "steps[2].approval.allowed_approvers",
+            "why": "People and agents belong to one Fort."
+          },
+          {
+            "part": "integration_configs",
+            "why": "Connections to other services belong to one Fort."
+          },
+          {
+            "part": "accepts_items_from",
+            "why": "Other boards belong to one Fort."
+          }
+        ]
+      }
+    }
+  ]
+}

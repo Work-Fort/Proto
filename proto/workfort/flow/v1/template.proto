@@ -18,7 +18,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 //   PATCH  /v1/templates/{id}  UpdateWorkflowTemplateRequest -> WorkflowTemplateDetail
 //   DELETE /v1/templates/{id}  no bodies
 //
-// POST /v1/templates/import is in template_import.proto.
+// POST /v1/templates/import is in template_import.proto, and
+// POST /v1/templates/{id}/export in template_export.proto.
 //
 // The bare arrays become ListWorkflowTemplatesResponse (docs/service-calls.md, "Bare
 // arrays").
