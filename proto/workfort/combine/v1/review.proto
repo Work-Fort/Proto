@@ -31,6 +31,20 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combi
 //   GET  .../pulls/{number}/reviews    -> bare array of PullRequestReview
 //   POST .../pulls/{number}/reviews    SubmitPullRequestReviewRequest
 //                                      -> PullRequestReview (201)
+//   GET  .../pulls/{number}/review-state  -> PullRequestReviewState
+//   PUT  .../pulls/{number}/review-state  PullRequestReviewState
+//                                         -> PullRequestReviewState
+//
+// The review state is the caller's own: the files they marked as viewed and the
+// comments they have not sent yet. Combine takes the user from the
+// authentication, never from the request, and no call returns the state of
+// another user. Combine keeps it in its database, so it is the same on every
+// device; clients keep none of it in browser storage.
+//   - GET answers an empty state when none is saved. When the head of the pull
+//     request is no longer at the saved head_sha, it leaves out viewed_files
+//     and still has the drafts.
+//   - PUT replaces the whole state: an empty list clears that list.
+//   - POST .../reviews clears the caller's drafts for the pull request.
 //
 // The bare arrays become the List...Response messages (docs/service-calls.md,
 // "Bare arrays").
@@ -132,4 +146,28 @@ message ReviewComment {
 // .../pulls/{number}/reviews.
 message ListPullRequestReviewsResponse {
   repeated PullRequestReview reviews = 1;
+}
+
+// ReviewDraftComment is a comment on a line that its author has not sent yet.
+// NewReviewComment is the same comment when it is sent.
+message ReviewDraftComment {
+  // Identifies the draft in its list. Chosen by the client, and not the ID of a
+  // ReviewComment.
+  string id = 1;
+  string path = 2;
+  int32 line = 3;
+  // As in NewReviewComment.
+  string side = 4;
+  string body = 5;
+}
+
+// PullRequestReviewState is the caller's unfinished review of a pull request:
+// the answer of GET and the body and answer of PUT
+// .../pulls/{number}/review-state.
+message PullRequestReviewState {
+  // Full SHA of the head at which the files were viewed.
+  string head_sha = 1;
+  // Paths, as in PullRequestFile.filename.
+  repeated string viewed_files = 2;
+  repeated ReviewDraftComment drafts = 3;
 }

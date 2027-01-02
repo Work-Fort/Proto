@@ -1,0 +1,70 @@
+{
+  "version": 1,
+  "description": "Contract vectors for GET and PUT /api/v1/repos/{repo}/pulls/{number}/review-state; the rules are in proto/workfort/combine/v1/review.proto. All values are synthetic. `states`: bodies of PullRequestReviewState, the same for the answer of GET and for the body and answer of PUT, with the head, files and drafts they stand for.",
+  "states": [
+    {
+      "id": "nothing-saved",
+      "body": {},
+      "head_sha": "",
+      "viewed_files": [],
+      "drafts": []
+    },
+    {
+      "id": "viewed-files-and-drafts",
+      "body": {
+        "head_sha": "0123456789abcdef0123456789abcdef01234567",
+        "viewed_files": ["README.md", "web/src/größe 1.ts"],
+        "drafts": [
+          {
+            "id": "draft-1",
+            "path": "web/src/main.ts",
+            "line": 42,
+            "side": "right",
+            "body": "First line\nSecond line with `code`"
+          },
+          {
+            "id": "draft-2",
+            "path": "web/src/main.ts",
+            "line": 7,
+            "side": "left",
+            "body": "Why was this removed?"
+          }
+        ]
+      },
+      "head_sha": "0123456789abcdef0123456789abcdef01234567",
+      "viewed_files": ["README.md", "web/src/größe 1.ts"],
+      "drafts": [
+        ["draft-1", "web/src/main.ts", 42, "right", "First line\nSecond line with `code`"],
+        ["draft-2", "web/src/main.ts", 7, "left", "Why was this removed?"]
+      ]
+    },
+    {
+      "id": "viewed-files-only",
+      "body": {
+        "head_sha": "0123456789abcdef0123456789abcdef01234567",
+        "viewed_files": ["README.md"]
+      },
+      "head_sha": "0123456789abcdef0123456789abcdef01234567",
+      "viewed_files": ["README.md"],
+      "drafts": []
+    },
+    {
+      "id": "drafts-only",
+      "body": {
+        "head_sha": "89abcdef0123456789abcdef0123456789abcdef",
+        "drafts": [
+          {
+            "id": "draft-1",
+            "path": "README.md",
+            "line": 1,
+            "side": "right",
+            "body": "Typo"
+          }
+        ]
+      },
+      "head_sha": "89abcdef0123456789abcdef0123456789abcdef",
+      "viewed_files": [],
+      "drafts": [["draft-1", "README.md", 1, "right", "Typo"]]
+    }
+  ]
+}

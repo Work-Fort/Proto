@@ -586,6 +586,7 @@ exists here and at least one side still uses a hand-written struct.
 | Combine → Combine (of another Fort) | confirmation of an offer by the target, as its own configured identity (`GET /api/v1/revision-offers/{offer_id}`) | `RevisionOffer` (`combine/v1/revision_transfer.proto`) | Defined; new here |
 | Clients → Combine | reading one exact revision: resolve a ref, list a directory, read a window of a file (`/api/v1/repos/{repo}/revisions/...`); requests are read strictly; see [Reading a revision from Combine](#reading-a-revision-from-combine) | `combine/v1/revision_read.proto`; refusals are `ApiError` | Defined; new here |
 | Clients → Combine | finding a file by its path in the whole repository (`GET /api/v1/repos/{repo}/paths`, with `ref`, `q` and `limit`) | `ListRepoPathsResponse` (`combine/v1/browse.proto`) | Defined; new here |
+| Clients → Combine | the caller's own unfinished review of a pull request: viewed files and unsent comments (`GET` and `PUT /api/v1/repos/{repo}/pulls/{number}/review-state`); see [Review state in Combine](#review-state-in-combine) | `PullRequestReviewState`, `ReviewDraftComment` (`combine/v1/review.proto`) | Defined; new here |
 | Allot clients → Allot hub | ingest, status, budget, health | `IngestRequest` / `IngestResponse`, `AccountReport`, `CheckBudgetResponse`, `HubHealthResponse` (`allot/v1/hub_api.proto`) | Defined |
 | Report clients → Allot hub | detailed usage reports (`GET /v1/reports/usage`) | `UsageReportRequest` / `UsageReportResponse` (`allot/v1/usage_report.proto`) | Defined; new here |
 | Anvil, Voidable | none found | | |
@@ -919,6 +920,24 @@ UTF-8. The rules are in
   entries that are missing are on no page, so never take that listing as complete.
 - **Routes.** Combine registers these before its greedy `/repos/{repo}` routes, also for
   names with slashes.
+
+### Review state in Combine
+
+Each user can mark the files of a pull request as viewed and write comments before sending
+the review, and finds both again on every device. The rules are in
+[`review.proto`](../proto/workfort/combine/v1/review.proto), with cases in
+[`combine_review_state.json`](../contract-tests/combine_review_state.json).
+
+- **Only the caller's own state.** Combine takes the user from the authentication. Nothing in
+  the messages names a user, and no call returns the state of another one.
+- **Kept in Combine's database.** Clients keep none of it in browser storage.
+- **`GET` always answers a state.** It is empty when none is saved. When the head of the pull
+  request has moved from the saved `head_sha`, `viewed_files` is left out and `drafts` stay.
+- **`PUT` replaces the whole state** and answers what was saved. An empty list clears that
+  list.
+- **Sending the review clears the drafts.** `POST .../reviews` takes the comments as
+  `NewReviewComment`, with the same `path`, `line`, `side` (`left` or `right`) and `body`.
+  The `id` of a draft is the client's own and isn't sent.
 
 ### Decision cards in Sharkfin
 
@@ -3176,6 +3195,8 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/api/v1/repos/{repo}/pulls/{number}/diff` | diff as text; `RepoDiff` with `?format=json` |
 | GET | `/api/v1/repos/{repo}/pulls/{number}/files` | bare array of `PullRequestFile` |
 | POST | `/api/v1/repos/{repo}/pulls/{number}/merge` | `MergePullRequestRequest` → `PullRequest` |
+| GET | `/api/v1/repos/{repo}/pulls/{number}/review-state` | `PullRequestReviewState` |
+| PUT | `/api/v1/repos/{repo}/pulls/{number}/review-state` | `PullRequestReviewState` → `PullRequestReviewState` |
 | GET | `/api/v1/repos/{repo}/pulls/{number}/reviews` | bare array of `PullRequestReview` |
 | POST | `/api/v1/repos/{repo}/pulls/{number}/reviews` | `SubmitPullRequestReviewRequest` → `PullRequestReview` |
 | GET | `/api/v1/repos/{repo}/revisions/resolve` | `ResolveRevisionRequest` (query) → `ResolveRevisionResponse` |
