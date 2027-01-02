@@ -9,11 +9,19 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armory
 
 // Armory's API.
 //
-// Public: needs no sign-in and returns published apps only.
-//   GET /api/v1/apps?q=&category=&page=&limit=  -> ListAppsResponse
-//   GET /api/v1/apps/{id}                       -> GetAppResponse
-//   GET /api/v1/categories                      -> ListCategoriesResponse
-//   GET /health                                 -> HealthResponse
+// Public: needs no sign-in and returns published apps and workflows only.
+//   GET /api/v1/apps?q=&category=&page=&limit=       -> ListAppsResponse
+//   GET /api/v1/apps/{id}                            -> GetAppResponse
+//   GET /api/v1/workflows?q=&category=&page=&limit=  -> ListCatalogWorkflowsResponse
+//   GET /api/v1/workflows/{id}                       -> GetCatalogWorkflowResponse
+//   GET /api/v1/categories                           -> ListCategoriesResponse
+//   GET /health                                      -> HealthResponse
+//
+// GET /api/v1/workflows/{id} says whether a workflow is published NOW. Flow asks it before
+// every import, so Armory answers from its database with "Cache-Control: no-store", and
+// 404 from the moment that the workflow is delisted. A cached catalog.json or list can be
+// older. The routes of apps never return a workflow, nor the other way around, and
+// /api/v1/categories still counts only apps.
 //
 // The caller's own session, also when signed out:
 //   GET /api/v1/me  -> MeResponse
@@ -114,6 +122,46 @@ message ListAppsResponse {
 // GetAppResponse is the response of GET /api/v1/apps/{id}.
 message GetAppResponse {
   AppDetail app = 1;
+}
+
+// CatalogWorkflowSummary is a workflow in a list.
+message CatalogWorkflowSummary {
+  // The workflow as in catalog.json.
+  CatalogWorkflow workflow = 1;
+  // As AppSummary.owner_login.
+  string owner_login = 2 [json_name = "owner_login"];
+  // When the workflow was first published.
+  string created_at = 3 [json_name = "created_at"];
+  // When the published workflow last changed.
+  string updated_at = 4 [json_name = "updated_at"];
+}
+
+// CatalogWorkflowDetail is one workflow on its own page.
+message CatalogWorkflowDetail {
+  // The workflow as in catalog.json.
+  CatalogWorkflow workflow = 1;
+  // As AppSummary.owner_login.
+  string owner_login = 2 [json_name = "owner_login"];
+  // When the workflow was first published.
+  string created_at = 3 [json_name = "created_at"];
+  // When the published workflow last changed.
+  string updated_at = 4 [json_name = "updated_at"];
+}
+
+// ListCatalogWorkflowsResponse is one page of GET /api/v1/workflows.
+message ListCatalogWorkflowsResponse {
+  repeated CatalogWorkflowSummary items = 1;
+  // Workflows that match the search, on all pages.
+  uint32 total = 2;
+  // This page, from 1.
+  uint32 page = 3;
+  // Most items on a page, as applied by the server.
+  uint32 limit = 4;
+}
+
+// GetCatalogWorkflowResponse is the response of GET /api/v1/workflows/{id}.
+message GetCatalogWorkflowResponse {
+  CatalogWorkflowDetail workflow = 1;
 }
 
 // CategorySummary is a category that has published apps.

@@ -57,6 +57,7 @@ describe("app catalog", () => {
       schema_version: 1,
       updated_at: "2026-12-18T06:20:00Z",
       apps: [],
+      workflows: [],
     });
   });
 });

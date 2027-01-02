@@ -1,0 +1,495 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// A portable workflow: one JSON file that a catalog publishes and that any Flow can
+// import as a new template (template_import.proto). Cases:
+// contract-tests/flow_template_import_v1.json.
+//
+// It has its own types and doesn't reuse those of template.proto and instance.proto,
+// which are open: a field or action added there must not get into published workflows
+// before somebody decided that it may.
+//
+// One form, byte for byte
+// -----------------------
+// A bundle is JSON only, never an archive. Its bytes are the RFC 8785 (JCS) form, in
+// UTF-8, of its ProtoJSON as the wire helpers write it: snake_case keys, and a field
+// with its default value left out unless it is optional and set. bundle_digest is the
+// SHA-256 of those bytes, "sha256:<64 lowercase hex characters>".
+//
+// Whoever takes a bundle (a catalog, a scanner, Flow) checks this on the raw bytes:
+//
+//   1. They are at most 524288 bytes (512 KiB), and nest at most 16 deep.
+//   2. They decode with unknown fields REFUSED. wire.Unmarshal drops them, so it can't
+//      be used here.
+//   3. Encoded again as above, the message gives exactly the same bytes.
+//
+// So a repeated key, an unknown or camelCase key, null, a written default, another order
+// or whitespace is refused, never repaired: two readers can't see two workflows in one
+// file. No field is a JSON number with a fraction, and none is an int64.
+//
+// A later version of this contract can add fields. An older Flow refuses a bundle that
+// uses one, rather than import it without that part.
+//
+// What a bundle never has
+// -----------------------
+// Anything that belongs to one Fort: team, project, lead, people, agents, roles,
+// channels, repositories, other instances, integration settings, accepted sources
+// (accepts_items_from), allowed approvers or the protected mark. There is no field for
+// them. Where a workflow needs one, it names a slot (WorkflowBundleSlot), which someone
+// with the permission fills in after the import. Sharing a template leaves them out and
+// says so; real work items are never in it.
+//
+// Nor does it have an address that Flow calls, a job definition, a shell command, HTML,
+// CSS, a script, or a hook, action or trigger that isn't listed here. A reader refuses
+// what it doesn't know. It never drops it.
+//
+// Text
+// ----
+// Every string is refused if it has a control, invisible or text direction character:
+// one of the Unicode classes Cc, Cf, Cs, Zl, Zp or Default_Ignorable_Code_Point, other
+// than U+FE0F. Only fields marked "multiline" may have line feeds (U+000A). Show all
+// of it as plain text, except where a field says Markdown.
+//
+// "Placeholders" means the grammar of Flow's rule templates: {{name}}, {{item.title}},
+// {{item.fields.NAME}} and {{"text"}}, with the filters trimPrefix, trimSuffix,
+// default, truncate, lower, upper, trim and code. It has no conditions, calls or loops:
+// it is NOT Go's text/template, which hooks of other templates use. A field that
+// doesn't say that it takes placeholders has none.
+//
+// Work item fields
+// ----------------
+// A field name is ^[a-z][a-z0-9_]{0,62}$. Flow reads some fields itself to find out
+// where to act, such as combine_repo, github_repo, target_repo, upstream_branch,
+// published_commit, notify_channel and reply_channel. A rule or a preview example that
+// writes one is refused: it would be a fixed target by another way. Flow keeps the
+// full list.
+//
+// Expressions
+// -----------
+// Guards and filters are CEL without any input or output, at most 1000 characters, and
+// checked when the bundle is taken, with a limit on their size and cost. They may not
+// read what only has a meaning in one Fort: actor, instance, item.milestone_id and
+// item.milestone_key.
+//
+// Limits
+// ------
+//   steps 64, transitions 256, slots 32, hooks 128, rules 50, actions of a rule 10,
+//   field hints 64, options of a hint 50, content blocks 32, links of a block 10,
+//   preview screens 8, preview examples 12 on all screens together, fields of an example
+//   32, and 32 entries in any other list or map.
+//   Characters: names and labels 120, descriptions, prompts, messages and other long
+//   texts 4000, values in a preview example 2000, URLs 2048.
+
+// WorkflowBundle is the whole file.
+message WorkflowBundle {
+  // Always 1.
+  uint32 schema_version = 1;
+  // Key that the template gets if the import names no other:
+  // ^[a-z0-9][a-z0-9_-]{0,62}$, and no prefix of an ID of Flow such as "tpl_".
+  string key = 2;
+  string name = 3;
+  // Multiline.
+  string description = 4;
+  // In display order. New items start at the first one. At least one.
+  repeated WorkflowBundleStep steps = 5;
+  repeated WorkflowBundleTransition transitions = 6;
+  // What someone has to choose in their own Fort: the roles of gates, and the agents,
+  // channels and jobs of everything else. Every slot is used, and every name of a slot
+  // in the bundle is one of them with the right kind.
+  repeated WorkflowBundleSlot slots = 7;
+  // In the order in which they run on the same transition.
+  repeated WorkflowBundleHook hooks = 8;
+  // Rules that the author suggests. An import only keeps them with the template: none
+  // runs until someone with the permission adds it to an instance.
+  repeated WorkflowBundleRule starter_rules = 9;
+  // Absent: Flow's standard view.
+  WorkflowUIConfig ui_config = 10;
+  // What a preview shows, with made-up items. In display order: the first one is shown
+  // first. Empty: the author gives no screens. See WorkflowPreviewScreen.
+  repeated WorkflowPreviewScreen preview_screens = 11;
+}
+
+// WorkflowBundleSlot is something that only the importing Fort can name.
+//
+// After an import every slot is empty. Nothing works around an empty slot: a gate whose
+// role is empty can be approved by nobody, a transition whose role is empty can be taken
+// by nobody, and a hook or action with an empty slot doesn't run. In particular Flow
+// never reads an empty role as "anyone". A bundle can't suggest a value; it has only the
+// words here.
+message WorkflowBundleSlot {
+  // ^[a-z][a-z0-9_]{0,62}$, unique in the bundle.
+  string key = 1;
+  // "role", "agent", "channel" or "job".
+  string kind = 2;
+  // Such as "Who approves the release".
+  string label = 3;
+  // Multiline.
+  string description = 4;
+  // The workflow also works while it is empty. Never for "role".
+  bool optional = 5;
+}
+
+// WorkflowBundleStep is one step.
+message WorkflowBundleStep {
+  // ^[a-z0-9][a-z0-9_-]{0,62}$, unique among the steps.
+  string key = 1;
+  string name = 2;
+  // "task" or "gate".
+  string type = 3;
+  // Set exactly if type is "gate".
+  WorkflowBundleApproval approval = 4;
+  WorkflowBundleTimedWake timed_wake = 5;
+}
+
+// WorkflowBundleApproval says how a gate is approved. These are requirements: no import
+// gives anyone a right, and Flow checks every decision as at any other gate.
+message WorkflowBundleApproval {
+  // "any" or "unanimous".
+  string mode = 1;
+  // At least 1.
+  uint32 required_approvers = 2;
+  // Slot of kind "role". Empty: anyone who may decide on items there. Show that.
+  string approver_role_slot = 3;
+  // Key of the step that a rejected item goes to.
+  string rejection_step = 4;
+  bool no_self_approval = 5;
+  // Only people who signed in themselves decide.
+  bool human_only = 6;
+  // See StepApproval.require_signature.
+  bool require_signature = 7;
+  // See StepApproval.allow_non_approver_close.
+  bool allow_non_approver_close = 8;
+  // What an approval is bound to. Empty, or "work_item_content": the item's description
+  // and attachments as they are. No other kind can be in a bundle, because the others
+  // name a target in one Fort.
+  string subject_kind = 9;
+}
+
+// WorkflowBundleTimedWake wakes an agent once while an item is at the step.
+message WorkflowBundleTimedWake {
+  // See StepTimedWake.at_field.
+  string at_field = 1;
+  // See StepTimedWake.default_time_utc.
+  string default_time_utc = 2;
+  // Slot of kind "agent". Empty: the agent that the item is assigned to.
+  string agent_slot = 3;
+  // What the agent is told. Required, so that a preview shows it all. May use only
+  // {{work_item_id}} and {{item.title}}. Multiline.
+  string prompt = 4;
+  // See StepTimedWake.only_in_step.
+  optional bool only_in_step = 5;
+}
+
+// WorkflowBundleTransition is one way from a step to another.
+message WorkflowBundleTransition {
+  // ^[a-z0-9][a-z0-9_-]{0,62}$, unique among the transitions.
+  string key = 1;
+  string name = 2;
+  // Key of a step.
+  string from_step = 3;
+  // Key of a step.
+  string to_step = 4;
+  // CEL. Empty: no guard.
+  string guard = 5;
+  // Slot of kind "role". Empty: anyone who may move items there.
+  string required_role_slot = 6;
+}
+
+// WorkflowBundleHook is something Flow does when an item takes a transition. Only these
+// pairs are allowed, each with only the fields named:
+//
+//   adapter_type      action                     fields
+//   "chat"            "post_message"             channel_slot, text, mention_field
+//   "nexus"           "submit_job"               job_slot
+//   "git-forge"       "require_commits"          -
+//   "git-forge"       "publish_branch"           -
+//   "git-forge"       "open_pr"                  -
+//   "git-forge"       "merge_pr"                 -
+//   "git-forge"       "comment_issue"            text
+//   "git-forge"       "close_issue"              -
+//   "flow"            "close_without_publishing" -
+//   "flow"            "rework_open_pr"           -
+//   "flow"            "rework_from_review"       -
+//   "flow"            "require_reason"           -
+//
+// "git-forge" is whatever forge the instance is set up with, which also gives the
+// repository and the merge method: a bundle names neither. promote_release isn't
+// allowed, as it needs a target in one Fort. Permissions such as forge:merge are checked
+// on every run, as for any hook.
+message WorkflowBundleHook {
+  // Key of the transition.
+  string transition = 1;
+  string adapter_type = 2;
+  string action = 3;
+  // Slot of kind "channel". Required for "post_message".
+  string channel_slot = 4;
+  // Slot of kind "job": a job that the Fort defines. A bundle has no image, command,
+  // input or address of a job. Required for "submit_job".
+  string job_slot = 5;
+  // Takes placeholders, with the item only. Multiline. Required where it is allowed. Flow
+  // renders it with that grammar for as long as the imported template has it, and never
+  // with text/template.
+  string text = 6;
+  // Work item field with the handles to mention, which can wake agents.
+  string mention_field = 7;
+}
+
+// WorkflowBundleRule is a suggested rule. See InstanceRule for what the fields do.
+message WorkflowBundleRule {
+  // ^[a-z0-9][a-z0-9_-]{0,62}$, unique among the rules.
+  string key = 1;
+  // One of "item.created", "item.entered_step", "item.left_step", "item.unblocked",
+  // "item.stale", "gate.approved", "gate.rejected", "instance.idle", "schedule",
+  // "upstream.release.ready", "upstream.release.failed", "upstream.issue.opened",
+  // "upstream.pull_request.<action or *>" and "upstream.ci.<action or *>". Triggers
+  // about the accounts and models of a Fort aren't allowed.
+  string on = 2;
+  // Only for "schedule", and required there.
+  string schedule = 3;
+  // CEL. Empty passes always.
+  string when = 4;
+  // Constants for the filter and the placeholders.
+  map<string, string> vars = 5;
+  // At least one.
+  repeated WorkflowBundleRuleAction actions = 6;
+  // Takes placeholders. Multiline.
+  string failure_notice = 7;
+  string cooldown = 8;
+  // Only for "item.stale", and required there.
+  string after = 9;
+  // Only for "instance.idle".
+  uint32 floor = 10;
+}
+
+// WorkflowBundleRuleAction is one action of a rule. Without a kind it is refused, and so
+// is one that the reader doesn't know.
+message WorkflowBundleRuleAction {
+  oneof kind {
+    WorkflowBundleCreateItem create_item = 1;
+    WorkflowBundleMoveItem transition = 2;
+    WorkflowBundleUpdateFields update_fields = 3;
+    WorkflowBundlePost post = 4;
+    WorkflowBundleLinkItems link = 5;
+    WorkflowBundleGateCard gate_card = 6;
+    WorkflowBundleRestartWorker restart_worker = 7;
+    WorkflowBundleWake wake = 8;
+  }
+  // The run goes on when this action fails.
+  bool optional = 9;
+}
+
+// WorkflowBundleCreateItem creates an item in the rule's own instance, never in another.
+message WorkflowBundleCreateItem {
+  // Takes placeholders.
+  string title = 1;
+  // Takes placeholders. Multiline.
+  string description = 2;
+  // "low", "normal", "high" or "critical". Empty is "normal".
+  string priority = 3;
+  // By field name. Values take placeholders.
+  map<string, string> fields = 4;
+}
+
+// WorkflowBundleMoveItem moves an item through a transition.
+message WorkflowBundleMoveItem {
+  // See RuleTransition.item.
+  string item = 1;
+  // Key of a transition of the bundle. No placeholders.
+  string transition = 2;
+  // See RuleTransition.link_type.
+  string link_type = 3;
+}
+
+// WorkflowBundleUpdateFields merges fields into an item's fields.
+message WorkflowBundleUpdateFields {
+  // See RuleTransition.item.
+  string item = 1;
+  // See RuleTransition.link_type.
+  string link_type = 2;
+  // By field name. Values take placeholders.
+  map<string, string> fields = 3;
+}
+
+// WorkflowBundlePost posts a chat message.
+message WorkflowBundlePost {
+  // Slot of kind "channel". Required.
+  string channel_slot = 1;
+  // Takes placeholders. Multiline.
+  string text = 2;
+  // Slots of kind "agent" to mention, which can wake them. Empty mentions nobody.
+  repeated string mention_slots = 3;
+}
+
+// WorkflowBundleLinkItems links two items both ways.
+message WorkflowBundleLinkItems {
+  // "source" or "created". Empty is "source".
+  string from = 1;
+  // "source" or "created". Empty is "created".
+  string to = 2;
+  // Empty is "related".
+  string type = 3;
+}
+
+// WorkflowBundleGateCard posts a question card for the source item at its gate. Who may
+// answer is decided by the gate alone.
+message WorkflowBundleGateCard {
+  // Slot of kind "channel". Required.
+  string channel_slot = 1;
+  // Takes placeholders. Multiline.
+  string question = 2;
+  repeated WorkflowBundleGateCardOption options = 3;
+  // Allow a free text answer, which rejects with the text as the reason.
+  bool allow_other = 4;
+}
+
+// WorkflowBundleGateCardOption is one answer of a card.
+message WorkflowBundleGateCardOption {
+  string label = 1;
+  // "approve" or "reject". Show it beside the label, which is the author's text.
+  string action = 2;
+  // Key of the transition that an approval takes. Only for "approve".
+  string transition = 3;
+}
+
+// WorkflowBundleRestartWorker starts the source item's worker again.
+message WorkflowBundleRestartWorker {}
+
+// WorkflowBundleWake wakes an agent about the source item.
+message WorkflowBundleWake {
+  // Slot of kind "agent". Required: a bundle can't take the agent from a field.
+  string agent_slot = 1;
+  // What the agent is told, as it is. Multiline. Required.
+  string prompt = 2;
+}
+
+// WorkflowUIConfig is how the items of the workflow look. It is data for components
+// that the reader already has. A reader refuses a view, type or block that isn't listed
+// here. Flow stores it as the template's ui_config, where its keys mean the same.
+message WorkflowUIConfig {
+  // "kanban" or "list". Empty: Flow's choice.
+  string default_view = 1;
+  // The views offered, in order. Empty: all.
+  repeated string views = 2;
+  // "priority", "assigned_agent_id", "id", "updated_at" or a field name.
+  repeated string card_fields = 3;
+  // "title", "step", "priority", "assigned_agent_id", "created_at", "updated_at" or a
+  // field name.
+  repeated string table_columns = 4;
+  // Keys of the steps whose lanes start collapsed.
+  repeated string collapsed_steps = 5;
+  // The form of an item's fields, in order.
+  repeated WorkflowFieldHint field_hints = 6;
+  // What the page of an item shows, in order. Empty: Flow's standard page. The title,
+  // status, buttons and discussion aren't blocks: no workflow can move, hide or imitate
+  // them.
+  repeated WorkflowContentBlock content_blocks = 7;
+}
+
+// WorkflowFieldHint is the editor of one field.
+message WorkflowFieldHint {
+  // Field name, unique among the hints.
+  string key = 1;
+  // "string", "string_list", "enum", "boolean", "number" or "markdown".
+  string type = 2;
+  string label = 3;
+  // Multiline.
+  string description = 4;
+  // The choices. Only for "enum", and required there.
+  repeated string options = 5;
+  bool required = 6;
+}
+
+// WorkflowContentBlock is one part of an item's page:
+//
+//   type         shows                                            fields
+//   "facts"      a strip with up to 4 values                      fields
+//   "text"       the author's text, or the text in a field        text or field
+//   "checklist"  the entries of a list field                      field
+//   "progress"   a number field from 0 to 100                     field
+//   "images"     the pictures attached to the item                -
+//   "files"      the files attached to the item                   -
+//   "links"      the author's links                               links
+//   "response"   an editor for one field                          field
+//
+// A block has only the fields in its row, and may always have a label.
+message WorkflowContentBlock {
+  string type = 1;
+  string label = 2;
+  // Field name.
+  string field = 3;
+  // Field names.
+  repeated string fields = 4;
+  // Markdown, without HTML and images. Its links follow the rule in
+  // WorkflowContentLink.url. Multiline.
+  string text = 5;
+  repeated WorkflowContentLink links = 6;
+}
+
+// WorkflowContentLink is a link that a person can follow.
+message WorkflowContentLink {
+  string label = 1;
+  // Absolute, with the scheme https, a host and no user or password. Never another
+  // scheme. Nothing fetches it: not a catalog, not Flow and not a preview. Show the host
+  // beside the label.
+  string url = 2;
+}
+
+// WorkflowPreviewScreen is one named screen in the preview of a workflow.
+//
+// The author writes it, with its items. Sharing a template never fills it in from real
+// items. It is covered by bundle_digest, and by every check for text, secrets and links.
+// An import ignores it: it creates no item from it, takes no default from it and doesn't
+// keep it with the template. A preview shows it without any action.
+message WorkflowPreviewScreen {
+  // What people choose the screen by, such as "Requests" or "New request". Not blank, and
+  // unique in the bundle.
+  string name = 1;
+  // "list": the items in rows.
+  // "board": the items in a column for each step.
+  // "item": the page of one item.
+  // "form": the form for a new item, filled in with the values of one item.
+  string kind = 2;
+  // Exactly one for "item" and "form". A "list" or "board" can be empty.
+  repeated WorkflowPreviewExample items = 3;
+}
+
+// WorkflowPreviewExample is a made-up item on a screen of the preview. Everything that
+// WorkflowPreviewScreen says about who writes it and what an import does holds for it.
+message WorkflowPreviewExample {
+  string title = 1;
+  // Multiline.
+  string description = 2;
+  // Key of the step that it is at.
+  string step = 3;
+  // As WorkflowBundleCreateItem.priority.
+  string priority = 4;
+  // See WorkItem.tags.
+  repeated string tags = 5;
+  repeated WorkflowPreviewField fields = 6;
+}
+
+// WorkflowPreviewField is the value of one field in an example.
+message WorkflowPreviewField {
+  // Key of a hint in WorkflowUIConfig.field_hints, unique in the example. The kind of
+  // the value is the one for the type of that hint.
+  string key = 1;
+  oneof value {
+    // For "string", "enum" (one of the options) and "markdown". Multiline.
+    string text = 2;
+    // For "string_list".
+    WorkflowPreviewTextList text_list = 3;
+    // For "number": ^-?(0|[1-9][0-9]{0,14})(\.[0-9]{1,6})?$. A string, so that every
+    // language writes the same bytes.
+    string number = 4;
+    // For "boolean".
+    bool boolean = 5;
+  }
+}
+
+// WorkflowPreviewTextList is the value of a list field.
+message WorkflowPreviewTextList {
+  repeated string items = 1;
+}

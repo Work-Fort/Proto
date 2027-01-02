@@ -271,6 +271,10 @@ Some hand-written readers would misread the generated form without an error:
 - **App catalog.** Scope refuses a `catalog.json` without `apps`. The wire helpers
   leave the empty list out, so Armory must write it with the options named in
   `workfort/armory/v1/catalog.proto`.
+- **Workflow bundles.** `wire.Unmarshal` ignores unknown fields, so a bundle with a part
+  that the reader doesn't know would be imported without it. Armory and Flow must check
+  the raw bytes as `workfort/flow/v1/workflow_bundle.proto` says, and Flow must refuse
+  unknown keys in `POST /v1/templates/import`.
 - **Drain status.** Hive takes missing `auth_refs` and `secret_refs` to mean an old
   Adjutant and skips its credential check. The wire helpers leave empty lists out.
 - **Web search.** `websearch` prints `"results": []` when it finds nothing or fails.
