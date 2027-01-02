@@ -1,0 +1,4099 @@
+{
+  "messages": [
+    {
+      "id": "BeginEnrollmentRequest",
+      "type": "workfort.sentinel.v1.BeginEnrollmentRequest",
+      "body": {}
+    },
+    {
+      "id": "BeginEnrollmentRequest_preset",
+      "type": "workfort.sentinel.v1.BeginEnrollmentRequest",
+      "body": {
+        "group_id": "dgr_web",
+        "class_id": "dcl_server"
+      }
+    },
+    {
+      "id": "BeginEnrollmentResponse",
+      "type": "workfort.sentinel.v1.BeginEnrollmentResponse",
+      "body": {
+        "enrollment_id": "enr_1",
+        "enrollment_token": "example-enrollment-token",
+        "expires_at": "2027-01-02T10:15:00Z",
+        "device_api_url": "https://devices.example.com"
+      }
+    },
+    {
+      "id": "ClaimEnrollmentRequest",
+      "type": "workfort.sentinel.v1.ClaimEnrollmentRequest",
+      "body": {
+        "enrollment_token": "example-enrollment-token",
+        "device_key": {
+          "algorithm": "DEVICE_KEY_ALGORITHM_ED25519",
+          "spki_der": "MCowBQYDK2VwAyEAl1jDsMz5LBUpYTTTpszGdwAAbISMhDicGwhyH6EK2ic="
+        },
+        "key_protection": "KEY_PROTECTION_SOFTWARE_ROOT_ONLY",
+        "reported_form_factor": "REPORTED_FORM_FACTOR_LAPTOP",
+        "hostname": "kitchen-laptop",
+        "proof_signature": "zXLdNVoRj9+HhWTnH0PVLnfdCeRxCVMONikHkuS1awmdsOZlw3RZdzQIBFWY/Vm8/S89dmWSbjPPZOgYF1tOBg=="
+      }
+    },
+    {
+      "id": "ClaimEnrollmentResponse",
+      "type": "workfort.sentinel.v1.ClaimEnrollmentResponse",
+      "body": {
+        "claim_id": "clm_1",
+        "binding": {
+          "fort_id": "fort_home",
+          "device_id": "dev_1",
+          "enrollment_generation": "2",
+          "device_key_thumbprint": "b307606bae3ff7d43ad0a243524a1dc93ae57f596358c00a0bd2a649e62c1abe",
+          "scope": "ENROLLMENT_SCOPE_FULL_MACHINE"
+        },
+        "fort_display_name": "Home Fort",
+        "challenge": "LdAL134CIs7YgmZUganB2fkHMJ0W4F7QB6HqY5KEd6k=",
+        "expires_at": "2027-01-02T10:15:00Z"
+      }
+    },
+    {
+      "id": "ConfirmEnrollmentRequest",
+      "type": "workfort.sentinel.v1.ConfirmEnrollmentRequest",
+      "body": {
+        "claim_id": "clm_1",
+        "binding": {
+          "fort_id": "fort_home",
+          "device_id": "dev_1",
+          "enrollment_generation": "2",
+          "device_key_thumbprint": "b307606bae3ff7d43ad0a243524a1dc93ae57f596358c00a0bd2a649e62c1abe",
+          "scope": "ENROLLMENT_SCOPE_FULL_MACHINE"
+        },
+        "challenge_signature": "vVy3i3b3bk0JA5PjeFEieJiS5OJeyBH9UoKdfM3nQ2TxfjJU1VgHL0rVJSLOcHLBKM1vbmAUF29vGDX1uIrWDQ=="
+      }
+    },
+    {
+      "id": "ConfirmEnrollmentResponse",
+      "type": "workfort.sentinel.v1.ConfirmEnrollmentResponse",
+      "body": {
+        "credential": {
+          "credential": "example-device-credential",
+          "binding": {
+            "fort_id": "fort_home",
+            "device_id": "dev_1",
+            "enrollment_generation": "2",
+            "device_key_thumbprint": "b307606bae3ff7d43ad0a243524a1dc93ae57f596358c00a0bd2a649e62c1abe",
+            "scope": "ENROLLMENT_SCOPE_FULL_MACHINE"
+          },
+          "issued_at": "2027-01-02T10:00:00Z",
+          "expires_at": "2027-01-02T11:00:00Z",
+          "renew_after": "2027-01-02T10:40:00Z"
+        }
+      }
+    },
+    {
+      "id": "ReleaseDeviceRequest",
+      "type": "workfort.sentinel.v1.ReleaseDeviceRequest",
+      "body": {
+        "device_id": "dev_2",
+        "expected_enrollment_generation": "1"
+      }
+    },
+    {
+      "id": "ReleaseDeviceResponse",
+      "type": "workfort.sentinel.v1.ReleaseDeviceResponse",
+      "body": {
+        "device": {
+          "device_id": "dev_2",
+          "enrollment_generation": "1",
+          "hostname": "web-1",
+          "os_family": "OS_FAMILY_FEDORA",
+          "os_name": "Fedora Linux",
+          "os_version": "43",
+          "reported_form_factor": "REPORTED_FORM_FACTOR_SERVER",
+          "state": "DEVICE_STATE_RELEASE_PENDING",
+          "key_protection": "KEY_PROTECTION_SOFTWARE_ROOT_ONLY",
+          "enrolled_at": "2027-01-02T00:10:00Z",
+          "last_check_in_at": "2027-01-02T00:20:00Z",
+          "release_requested_at": "2027-01-02T10:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "DeviceRequestProof",
+      "type": "workfort.sentinel.v1.DeviceRequestProof",
+      "body": {
+        "fort_id": "fort_home",
+        "device_id": "dev_1",
+        "enrollment_generation": "2",
+        "nonce": "q83vEjRWeJCrze8SNFZ4kA",
+        "issued_at_unix": "1798862400",
+        "signature": "J/6X61+/8MUOWSN0g01iz9LhnvE5JN6D3w9DLcTE05vQGLoj4kxeGjYBcyWF6O/D1Or65IiqA5TcEAjHu5FWAw=="
+      }
+    },
+    {
+      "id": "RenewDeviceCredentialRequest",
+      "type": "workfort.sentinel.v1.RenewDeviceCredentialRequest",
+      "body": {}
+    },
+    {
+      "id": "RenewDeviceCredentialResponse",
+      "type": "workfort.sentinel.v1.RenewDeviceCredentialResponse",
+      "body": {
+        "credential": {
+          "credential": "example-device-credential",
+          "binding": {
+            "fort_id": "fort_home",
+            "device_id": "dev_1",
+            "enrollment_generation": "2",
+            "device_key_thumbprint": "b307606bae3ff7d43ad0a243524a1dc93ae57f596358c00a0bd2a649e62c1abe",
+            "scope": "ENROLLMENT_SCOPE_FULL_MACHINE"
+          },
+          "issued_at": "2027-01-02T10:00:00Z",
+          "expires_at": "2027-01-02T11:00:00Z",
+          "renew_after": "2027-01-02T10:40:00Z"
+        }
+      }
+    },
+    {
+      "id": "RenewDeviceCredentialResponse_released",
+      "type": "workfort.sentinel.v1.RenewDeviceCredentialResponse",
+      "body": {
+        "release": {
+          "enrollment_generation": "2",
+          "released_at": "2027-01-02T10:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "CheckInRequest_standard",
+      "type": "workfort.sentinel.v1.CheckInRequest",
+      "body": {
+        "facts": {
+          "hostname": "kitchen-laptop",
+          "os_family": "OS_FAMILY_ARCH",
+          "os_name": "Omarchy",
+          "os_version": "3.2",
+          "reported_form_factor": "REPORTED_FORM_FACTOR_LAPTOP",
+          "boot_time": "2027-01-02T01:00:00Z",
+          "disk_usage": {
+            "used_bytes": "240000000000",
+            "total_bytes": "500000000000",
+            "free_bytes": "235000000000"
+          }
+        }
+      }
+    },
+    {
+      "id": "CheckInRequest_full",
+      "type": "workfort.sentinel.v1.CheckInRequest",
+      "body": {
+        "facts": {
+          "hostname": "kitchen-laptop",
+          "os_family": "OS_FAMILY_ARCH",
+          "os_name": "Omarchy",
+          "os_version": "3.2",
+          "reported_form_factor": "REPORTED_FORM_FACTOR_LAPTOP",
+          "boot_time": "2027-01-02T01:00:00Z",
+          "disk_usage": {
+            "used_bytes": "240000000000",
+            "total_bytes": "500000000000",
+            "free_bytes": "235000000000"
+          },
+          "packages": {
+            "package_manager": "PACKAGE_MANAGER_DNF",
+            "installed_count": 1840,
+            "pending_update_count": 0,
+            "pending_security_update_count": 0,
+            "update_check_state": "UPDATE_CHECK_STATE_SUCCEEDED",
+            "updates_checked_at": "2027-01-02T07:50:00Z"
+          }
+        },
+        "reported_posture": {
+          "secure_boot_state": "SECURE_BOOT_STATE_ENABLED",
+          "tpm2_state": "TPM2_STATE_AVAILABLE",
+          "disk_encryption_state": "DISK_ENCRYPTION_STATE_ENCRYPTED",
+          "recovery_escrow_state": "RECOVERY_ESCROW_STATE_NOT_ESCROWED",
+          "firmware_lock_state": "FIRMWARE_LOCK_STATE_LOCKED",
+          "os_family": "OS_FAMILY_FEDORA"
+        },
+        "attestation_report": {
+          "binding": {
+            "fort_id": "fort_home",
+            "device_id": "dev_1",
+            "enrollment_generation": "2",
+            "device_key_thumbprint": "78d446a7cddc42d1a6e3343a7921b35aa21621864f8fb081c9f7d080bab8ad75",
+            "scope": "ENROLLMENT_SCOPE_FULL_MACHINE"
+          },
+          "format": "ATTESTATION_FORMAT_TPM2_QUOTE",
+          "nonce": "LdAL134CIs7YgmZUganB2fkHMJ0W4F7QB6HqY5KEd6k=",
+          "evidence": "ZXZpZGVuY2U=",
+          "signature": "c2lnbmF0dXJl",
+          "certificate_chain": [
+            "Y2VydGlmaWNhdGU="
+          ],
+          "event_log": "bG9n"
+        },
+        "operations": [
+          {
+            "operation_id": "dop_1",
+            "normalized_action_sha256": "b81cd03e7c0d8d6322bdc03f0d56c188ec3eae766094da7627a6dc7c8080466a",
+            "state": "DEVICE_OPERATION_STATE_UNCERTAIN"
+          }
+        ],
+        "notice_deliveries": [
+          {
+            "notice_id": "rno_1",
+            "delivery_channel": "NOTICE_DELIVERY_CHANNEL_TERMINAL_BEST_EFFORT"
+          }
+        ]
+      }
+    },
+    {
+      "id": "CheckInResponse",
+      "type": "workfort.sentinel.v1.CheckInResponse",
+      "body": {
+        "pending_actions": [
+          {
+            "operation_id": "dop_1",
+            "rollout_id": "rol_1",
+            "normalized_action": {
+              "targeted_update": {
+                "package_names": [
+                  "openssl"
+                ]
+              }
+            },
+            "normalized_action_sha256": "b81cd03e7c0d8d6322bdc03f0d56c188ec3eae766094da7627a6dc7c8080466a",
+            "restart_policy": {
+              "reason": "New kernel",
+              "mode": "RESTART_MODE_DEFERRABLE",
+              "defer_window_seconds": 3600
+            }
+          }
+        ],
+        "paused_rollout_ids": [
+          "rol_2"
+        ],
+        "restart_notices": [
+          {
+            "notice_id": "rno_1",
+            "operation_id": "dop_1",
+            "reason": "New kernel",
+            "scheduled_at": "2027-01-02T10:00:00Z",
+            "defer_until": "2027-01-02T20:00:00Z",
+            "delivery_channel": "NOTICE_DELIVERY_CHANNEL_DESKTOP"
+          }
+        ],
+        "acknowledged_operation_ids": [
+          "dop_0"
+        ],
+        "reconcile_operation_ids": [
+          "dop_3"
+        ],
+        "next_check_in_seconds": 60,
+        "attestation_nonce": "LdAL134CIs7YgmZUganB2fkHMJ0W4F7QB6HqY5KEd6k="
+      }
+    },
+    {
+      "id": "CheckInResponse_released",
+      "type": "workfort.sentinel.v1.CheckInResponse",
+      "body": {
+        "release": {
+          "enrollment_generation": "2",
+          "released_at": "2027-01-02T10:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "ClaimActionRequest",
+      "type": "workfort.sentinel.v1.ClaimActionRequest",
+      "body": {
+        "enrollment_generation": "2",
+        "operation_id": "dop_1",
+        "normalized_action_sha256": "b81cd03e7c0d8d6322bdc03f0d56c188ec3eae766094da7627a6dc7c8080466a"
+      }
+    },
+    {
+      "id": "ClaimActionResponse",
+      "type": "workfort.sentinel.v1.ClaimActionResponse",
+      "body": {
+        "operation": {
+          "operation_id": "dop_1",
+          "device_id": "dev_1",
+          "enrollment_generation": "2",
+          "rollout_id": "rol_1",
+          "normalized_action": {
+            "targeted_update": {
+              "package_names": [
+                "openssl"
+              ]
+            }
+          },
+          "normalized_action_sha256": "b81cd03e7c0d8d6322bdc03f0d56c188ec3eae766094da7627a6dc7c8080466a",
+          "state": "DEVICE_OPERATION_STATE_WAITING_FOR_RESTART",
+          "exit_code": 0,
+          "reboot_required": true,
+          "created_at": "2027-01-02T08:00:00Z",
+          "claimed_at": "2027-01-02T08:01:00Z",
+          "started_at": "2027-01-02T08:02:00Z",
+          "updated_at": "2027-01-02T08:10:00Z"
+        },
+        "restart_policy": {
+          "reason": "New kernel",
+          "mode": "RESTART_MODE_DEFERRABLE",
+          "defer_window_seconds": 3600
+        },
+        "already_claimed": true
+      }
+    },
+    {
+      "id": "ReportResultRequest_running",
+      "type": "workfort.sentinel.v1.ReportResultRequest",
+      "body": {
+        "enrollment_generation": "2",
+        "operation_id": "dop_1",
+        "normalized_action_sha256": "b81cd03e7c0d8d6322bdc03f0d56c188ec3eae766094da7627a6dc7c8080466a",
+        "state": "DEVICE_OPERATION_STATE_RUNNING",
+        "progress": {
+          "percent": 0,
+          "step": "Downloading"
+        },
+        "output": [
+          {
+            "sequence": "1",
+            "stream": "OUTPUT_STREAM_STDOUT",
+            "data": "VXBkYXRpbmcgb3BlbnNzbAo="
+          }
+        ]
+      }
+    },
+    {
+      "id": "ReportResultRequest_failed",
+      "type": "workfort.sentinel.v1.ReportResultRequest",
+      "body": {
+        "enrollment_generation": "2",
+        "operation_id": "dop_1",
+        "normalized_action_sha256": "b81cd03e7c0d8d6322bdc03f0d56c188ec3eae766094da7627a6dc7c8080466a",
+        "state": "DEVICE_OPERATION_STATE_FAILED",
+        "failure_reason": "FAILURE_REASON_UNKNOWN",
+        "exit_code": 7
+      }
+    },
+    {
+      "id": "ReportResultRequest_succeeded",
+      "type": "workfort.sentinel.v1.ReportResultRequest",
+      "body": {
+        "enrollment_generation": "2",
+        "operation_id": "dop_1",
+        "normalized_action_sha256": "b81cd03e7c0d8d6322bdc03f0d56c188ec3eae766094da7627a6dc7c8080466a",
+        "state": "DEVICE_OPERATION_STATE_SUCCEEDED",
+        "exit_code": 0,
+        "verification": {
+          "outcome": "OPERATION_VERIFICATION_OUTCOME_PASSED",
+          "checked_at": "2027-01-02T10:20:00Z",
+          "detail": "The new version runs"
+        },
+        "reboot_required": true
+      }
+    },
+    {
+      "id": "ReportResultResponse",
+      "type": "workfort.sentinel.v1.ReportResultResponse",
+      "body": {
+        "operation": {
+          "operation_id": "dop_1",
+          "device_id": "dev_1",
+          "enrollment_generation": "2",
+          "rollout_id": "rol_1",
+          "normalized_action": {
+            "targeted_update": {
+              "package_names": [
+                "openssl"
+              ]
+            }
+          },
+          "normalized_action_sha256": "b81cd03e7c0d8d6322bdc03f0d56c188ec3eae766094da7627a6dc7c8080466a",
+          "state": "DEVICE_OPERATION_STATE_WAITING_FOR_RESTART",
+          "exit_code": 0,
+          "reboot_required": true,
+          "created_at": "2027-01-02T08:00:00Z",
+          "claimed_at": "2027-01-02T08:01:00Z",
+          "started_at": "2027-01-02T08:02:00Z",
+          "updated_at": "2027-01-02T08:10:00Z"
+        },
+        "next_output_sequence": "2",
+        "restart_notice": {
+          "notice_id": "rno_1",
+          "operation_id": "dop_1",
+          "reason": "New kernel",
+          "scheduled_at": "2027-01-02T10:00:00Z",
+          "defer_until": "2027-01-02T20:00:00Z",
+          "delivery_channel": "NOTICE_DELIVERY_CHANNEL_DESKTOP"
+        }
+      }
+    },
+    {
+      "id": "RestartDecisionRequest",
+      "type": "workfort.sentinel.v1.RestartDecisionRequest",
+      "body": {
+        "decision": {
+          "notice_id": "rno_1",
+          "choice": "RESTART_CHOICE_DEFER",
+          "defer_until": "2027-01-02T15:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "RestartDecisionResponse",
+      "type": "workfort.sentinel.v1.RestartDecisionResponse",
+      "body": {
+        "restart_notice": {
+          "notice_id": "rno_1",
+          "operation_id": "dop_1",
+          "reason": "New kernel",
+          "scheduled_at": "2027-01-02T15:00:00Z",
+          "defer_until": "2027-01-02T20:00:00Z",
+          "delivery_channel": "NOTICE_DELIVERY_CHANNEL_DESKTOP"
+        }
+      }
+    },
+    {
+      "id": "ReleaseAckRequest",
+      "type": "workfort.sentinel.v1.ReleaseAckRequest",
+      "body": {
+        "enrollment_generation": "2"
+      }
+    },
+    {
+      "id": "ReleaseAckResponse",
+      "type": "workfort.sentinel.v1.ReleaseAckResponse",
+      "body": {
+        "state": "DEVICE_STATE_RELEASED"
+      }
+    },
+    {
+      "id": "LocalDeviceStatus",
+      "type": "workfort.sentinel.v1.LocalDeviceStatus",
+      "body": {}
+    },
+    {
+      "id": "LocalDeviceStatus_managed",
+      "type": "workfort.sentinel.v1.LocalDeviceStatus",
+      "body": {
+        "fort_id": "fort_home",
+        "fort_display_name": "Home Fort",
+        "state": "DEVICE_STATE_WAITING_FOR_RESTART",
+        "activities": [
+          {
+            "kind": "LOCAL_ACTIVITY_KIND_UPDATE",
+            "summary": "Installing updates",
+            "started_at": "2027-01-02T08:02:00Z"
+          }
+        ],
+        "restart_notice": {
+          "notice_id": "rno_2",
+          "operation_id": "dop_1",
+          "reason": "Security update",
+          "scheduled_at": "2027-01-02T10:00:00Z",
+          "urgent_no_deferral": true,
+          "delivery_channel": "NOTICE_DELIVERY_CHANNEL_DESKTOP"
+        }
+      }
+    },
+    {
+      "id": "ListDevicesRequest",
+      "type": "workfort.sentinel.v1.ListDevicesRequest",
+      "body": {
+        "class_id": "dcl_server",
+        "group_id": "dgr_web",
+        "state": "DEVICE_STATE_ONLINE",
+        "search": "web",
+        "page_size": 100,
+        "page_token": "next"
+      }
+    },
+    {
+      "id": "ListDevicesRequest_no_class",
+      "type": "workfort.sentinel.v1.ListDevicesRequest",
+      "body": {
+        "without_class": true
+      }
+    },
+    {
+      "id": "ListDevicesResponse",
+      "type": "workfort.sentinel.v1.ListDevicesResponse",
+      "body": {
+        "devices": [
+          {
+            "device_id": "dev_1",
+            "enrollment_generation": "2",
+            "hostname": "kitchen-laptop",
+            "os_family": "OS_FAMILY_ARCH",
+            "os_name": "Omarchy",
+            "os_version": "3.2",
+            "reported_form_factor": "REPORTED_FORM_FACTOR_LAPTOP",
+            "class_id": "dcl_laptop",
+            "group_ids": [
+              "dgr_eng"
+            ],
+            "assigned_to": "Alex",
+            "boot_time": "2027-01-02T01:00:00Z",
+            "disk_usage": {
+              "used_bytes": "240000000000",
+              "total_bytes": "500000000000",
+              "free_bytes": "235000000000"
+            },
+            "state": "DEVICE_STATE_ONLINE",
+            "key_protection": "KEY_PROTECTION_TPM2_NON_EXPORTABLE",
+            "reported_posture": {
+              "secure_boot_state": "SECURE_BOOT_STATE_ENABLED",
+              "tpm2_state": "TPM2_STATE_AVAILABLE",
+              "disk_encryption_state": "DISK_ENCRYPTION_STATE_ENCRYPTED",
+              "recovery_escrow_state": "RECOVERY_ESCROW_STATE_NOT_ESCROWED",
+              "firmware_lock_state": "FIRMWARE_LOCK_STATE_LOCKED",
+              "os_family": "OS_FAMILY_FEDORA"
+            },
+            "verified_posture": {
+              "binding": {
+                "fort_id": "fort_home",
+                "device_id": "dev_1",
+                "enrollment_generation": "2",
+                "device_key_thumbprint": "78d446a7cddc42d1a6e3343a7921b35aa21621864f8fb081c9f7d080bab8ad75",
+                "scope": "ENROLLMENT_SCOPE_FULL_MACHINE"
+              },
+              "checks": [
+                {
+                  "check": "POSTURE_CHECK_DEVICE_KEY_IN_TPM2",
+                  "result": "POSTURE_CHECK_RESULT_SATISFIED"
+                },
+                {
+                  "check": "POSTURE_CHECK_SECURE_BOOT",
+                  "result": "POSTURE_CHECK_RESULT_NOT_SATISFIED"
+                },
+                {
+                  "check": "POSTURE_CHECK_DISK_ENCRYPTION"
+                }
+              ],
+              "verified_at": "2027-01-02T08:20:00Z",
+              "expires_at": "2027-01-02T11:40:00Z",
+              "evidence_sha256": "ee8250fb76e094b34b471f13a73dbbe51d1ae142e9df59d7c0d31ec20f0a0a8e"
+            },
+            "packages": {
+              "package_manager": "PACKAGE_MANAGER_DNF",
+              "installed_count": 1840,
+              "pending_update_count": 0,
+              "pending_security_update_count": 0,
+              "update_check_state": "UPDATE_CHECK_STATE_SUCCEEDED",
+              "updates_checked_at": "2027-01-02T07:50:00Z"
+            },
+            "enrolled_at": "2027-01-02T00:10:00Z",
+            "last_check_in_at": "2027-01-02T10:00:00Z",
+            "latest_operation_id": "dop_1",
+            "latest_operation_state": "DEVICE_OPERATION_STATE_WAITING_FOR_RESTART"
+          },
+          {
+            "device_id": "dev_2",
+            "enrollment_generation": "1",
+            "hostname": "web-1",
+            "os_family": "OS_FAMILY_FEDORA",
+            "os_name": "Fedora Linux",
+            "os_version": "43",
+            "reported_form_factor": "REPORTED_FORM_FACTOR_SERVER",
+            "state": "DEVICE_STATE_ENROLLED",
+            "key_protection": "KEY_PROTECTION_SOFTWARE_ROOT_ONLY",
+            "enrolled_at": "2027-01-02T00:10:00Z"
+          }
+        ],
+        "next_page_token": "next",
+        "total_count": 1200,
+        "class_counts": [
+          {
+            "class_id": "dcl_laptop",
+            "device_count": 1199,
+            "state_counts": [
+              {
+                "state": "DEVICE_STATE_ONLINE",
+                "device_count": 1199
+              }
+            ]
+          },
+          {
+            "device_count": 1,
+            "state_counts": [
+              {
+                "state": "DEVICE_STATE_ENROLLED",
+                "device_count": 1
+              }
+            ]
+          }
+        ],
+        "state_counts": [
+          {
+            "state": "DEVICE_STATE_ONLINE",
+            "device_count": 1199
+          },
+          {
+            "state": "DEVICE_STATE_ENROLLED",
+            "device_count": 1
+          }
+        ]
+      }
+    },
+    {
+      "id": "GetDeviceRequest",
+      "type": "workfort.sentinel.v1.GetDeviceRequest",
+      "body": {
+        "device_id": "dev_1"
+      }
+    },
+    {
+      "id": "GetDeviceResponse",
+      "type": "workfort.sentinel.v1.GetDeviceResponse",
+      "body": {
+        "device": {
+          "device_id": "dev_2",
+          "enrollment_generation": "1",
+          "hostname": "web-1",
+          "os_family": "OS_FAMILY_FEDORA",
+          "os_name": "Fedora Linux",
+          "os_version": "43",
+          "reported_form_factor": "REPORTED_FORM_FACTOR_SERVER",
+          "state": "DEVICE_STATE_ENROLLED",
+          "key_protection": "KEY_PROTECTION_SOFTWARE_ROOT_ONLY",
+          "enrolled_at": "2027-01-02T00:10:00Z"
+        }
+      }
+    },
+    {
+      "id": "UpdateDeviceRequest",
+      "type": "workfort.sentinel.v1.UpdateDeviceRequest",
+      "body": {
+        "device_id": "dev_1",
+        "assigned_to": ""
+      }
+    },
+    {
+      "id": "UpdateDeviceResponse",
+      "type": "workfort.sentinel.v1.UpdateDeviceResponse",
+      "body": {
+        "device": {
+          "device_id": "dev_1",
+          "enrollment_generation": "2",
+          "hostname": "kitchen-laptop",
+          "os_family": "OS_FAMILY_ARCH",
+          "os_name": "Omarchy",
+          "os_version": "3.2",
+          "reported_form_factor": "REPORTED_FORM_FACTOR_LAPTOP",
+          "class_id": "dcl_laptop",
+          "group_ids": [
+            "dgr_eng"
+          ],
+          "assigned_to": "Alex",
+          "boot_time": "2027-01-02T01:00:00Z",
+          "disk_usage": {
+            "used_bytes": "240000000000",
+            "total_bytes": "500000000000",
+            "free_bytes": "235000000000"
+          },
+          "state": "DEVICE_STATE_ONLINE",
+          "key_protection": "KEY_PROTECTION_TPM2_NON_EXPORTABLE",
+          "reported_posture": {
+            "secure_boot_state": "SECURE_BOOT_STATE_ENABLED",
+            "tpm2_state": "TPM2_STATE_AVAILABLE",
+            "disk_encryption_state": "DISK_ENCRYPTION_STATE_ENCRYPTED",
+            "recovery_escrow_state": "RECOVERY_ESCROW_STATE_NOT_ESCROWED",
+            "firmware_lock_state": "FIRMWARE_LOCK_STATE_LOCKED",
+            "os_family": "OS_FAMILY_FEDORA"
+          },
+          "verified_posture": {
+            "binding": {
+              "fort_id": "fort_home",
+              "device_id": "dev_1",
+              "enrollment_generation": "2",
+              "device_key_thumbprint": "78d446a7cddc42d1a6e3343a7921b35aa21621864f8fb081c9f7d080bab8ad75",
+              "scope": "ENROLLMENT_SCOPE_FULL_MACHINE"
+            },
+            "checks": [
+              {
+                "check": "POSTURE_CHECK_DEVICE_KEY_IN_TPM2",
+                "result": "POSTURE_CHECK_RESULT_SATISFIED"
+              },
+              {
+                "check": "POSTURE_CHECK_SECURE_BOOT",
+                "result": "POSTURE_CHECK_RESULT_NOT_SATISFIED"
+              },
+              {
+                "check": "POSTURE_CHECK_DISK_ENCRYPTION"
+              }
+            ],
+            "verified_at": "2027-01-02T08:20:00Z",
+            "expires_at": "2027-01-02T11:40:00Z",
+            "evidence_sha256": "ee8250fb76e094b34b471f13a73dbbe51d1ae142e9df59d7c0d31ec20f0a0a8e"
+          },
+          "packages": {
+            "package_manager": "PACKAGE_MANAGER_DNF",
+            "installed_count": 1840,
+            "pending_update_count": 0,
+            "pending_security_update_count": 0,
+            "update_check_state": "UPDATE_CHECK_STATE_SUCCEEDED",
+            "updates_checked_at": "2027-01-02T07:50:00Z"
+          },
+          "enrolled_at": "2027-01-02T00:10:00Z",
+          "last_check_in_at": "2027-01-02T10:00:00Z",
+          "latest_operation_id": "dop_1",
+          "latest_operation_state": "DEVICE_OPERATION_STATE_WAITING_FOR_RESTART"
+        }
+      }
+    },
+    {
+      "id": "AssignDeviceClassRequest",
+      "type": "workfort.sentinel.v1.AssignDeviceClassRequest",
+      "body": {
+        "device_id": "dev_1",
+        "class_id": "dcl_cloud"
+      }
+    },
+    {
+      "id": "AssignDeviceClassRequest_no_type",
+      "type": "workfort.sentinel.v1.AssignDeviceClassRequest",
+      "body": {
+        "device_id": "dev_1"
+      }
+    },
+    {
+      "id": "AssignDeviceClassResponse",
+      "type": "workfort.sentinel.v1.AssignDeviceClassResponse",
+      "body": {
+        "device": {
+          "device_id": "dev_2",
+          "enrollment_generation": "1",
+          "hostname": "web-1",
+          "os_family": "OS_FAMILY_FEDORA",
+          "os_name": "Fedora Linux",
+          "os_version": "43",
+          "reported_form_factor": "REPORTED_FORM_FACTOR_SERVER",
+          "state": "DEVICE_STATE_ENROLLED",
+          "key_protection": "KEY_PROTECTION_SOFTWARE_ROOT_ONLY",
+          "enrolled_at": "2027-01-02T00:10:00Z"
+        }
+      }
+    },
+    {
+      "id": "BulkAssignDeviceClassRequest",
+      "type": "workfort.sentinel.v1.BulkAssignDeviceClassRequest",
+      "body": {
+        "device_ids": [
+          "dev_1",
+          "dev_2"
+        ],
+        "class_id": "dcl_cloud"
+      }
+    },
+    {
+      "id": "BulkAssignDeviceClassResponse",
+      "type": "workfort.sentinel.v1.BulkAssignDeviceClassResponse",
+      "body": {
+        "changed_count": 2
+      }
+    },
+    {
+      "id": "ListDeviceClassesResponse",
+      "type": "workfort.sentinel.v1.ListDeviceClassesResponse",
+      "body": {
+        "classes": [
+          {
+            "id": "dcl_cloud",
+            "name": "Cloud servers",
+            "icon": "cloud",
+            "sort_order": 4,
+            "created_at": "2027-01-02T00:01:00Z",
+            "updated_at": "2027-01-02T00:02:00Z"
+          },
+          {
+            "id": "dcl_bare",
+            "name": "Bare metal servers",
+            "icon": "server-2",
+            "sort_order": 5,
+            "created_at": "2027-01-02T00:01:00Z",
+            "updated_at": "2027-01-02T00:02:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "CreateDeviceClassRequest",
+      "type": "workfort.sentinel.v1.CreateDeviceClassRequest",
+      "body": {
+        "name": "Cloud servers",
+        "icon": "cloud",
+        "sort_order": 0
+      }
+    },
+    {
+      "id": "CreateDeviceClassResponse",
+      "type": "workfort.sentinel.v1.CreateDeviceClassResponse",
+      "body": {
+        "device_class": {
+          "id": "dcl_cloud",
+          "name": "Cloud servers",
+          "icon": "cloud",
+          "sort_order": 4,
+          "created_at": "2027-01-02T00:01:00Z",
+          "updated_at": "2027-01-02T00:02:00Z"
+        }
+      }
+    },
+    {
+      "id": "GetDeviceClassRequest",
+      "type": "workfort.sentinel.v1.GetDeviceClassRequest",
+      "body": {
+        "class_id": "dcl_cloud"
+      }
+    },
+    {
+      "id": "GetDeviceClassResponse",
+      "type": "workfort.sentinel.v1.GetDeviceClassResponse",
+      "body": {
+        "device_class": {
+          "id": "dcl_cloud",
+          "name": "Cloud servers",
+          "icon": "cloud",
+          "sort_order": 4,
+          "created_at": "2027-01-02T00:01:00Z",
+          "updated_at": "2027-01-02T00:02:00Z"
+        }
+      }
+    },
+    {
+      "id": "UpdateDeviceClassRequest",
+      "type": "workfort.sentinel.v1.UpdateDeviceClassRequest",
+      "body": {
+        "class_id": "dcl_cloud",
+        "name": "Rented servers"
+      }
+    },
+    {
+      "id": "UpdateDeviceClassResponse",
+      "type": "workfort.sentinel.v1.UpdateDeviceClassResponse",
+      "body": {
+        "device_class": {
+          "id": "dcl_cloud",
+          "name": "Rented servers",
+          "icon": "cloud",
+          "sort_order": 4,
+          "created_at": "2027-01-02T00:01:00Z",
+          "updated_at": "2027-01-02T00:02:00Z"
+        }
+      }
+    },
+    {
+      "id": "DeleteDeviceClassRequest",
+      "type": "workfort.sentinel.v1.DeleteDeviceClassRequest",
+      "body": {
+        "class_id": "dcl_cloud"
+      }
+    },
+    {
+      "id": "DeleteDeviceClassResponse",
+      "type": "workfort.sentinel.v1.DeleteDeviceClassResponse",
+      "body": {
+        "unassigned_device_count": 12,
+        "cancelled_operation_count": 3
+      }
+    },
+    {
+      "id": "ListDeviceGroupsRequest",
+      "type": "workfort.sentinel.v1.ListDeviceGroupsRequest",
+      "body": {
+        "search": "eng",
+        "page_size": 20,
+        "page_token": "next"
+      }
+    },
+    {
+      "id": "ListDeviceGroupsResponse",
+      "type": "workfort.sentinel.v1.ListDeviceGroupsResponse",
+      "body": {
+        "groups": [
+          {
+            "id": "dgr_eng",
+            "name": "Engineering",
+            "description": "The engineering team",
+            "device_count": 42,
+            "created_at": "2027-01-02T00:01:00Z",
+            "updated_at": "2027-01-02T00:02:00Z"
+          }
+        ],
+        "next_page_token": "next"
+      }
+    },
+    {
+      "id": "CreateDeviceGroupRequest",
+      "type": "workfort.sentinel.v1.CreateDeviceGroupRequest",
+      "body": {
+        "name": "Engineering",
+        "description": "The engineering team"
+      }
+    },
+    {
+      "id": "CreateDeviceGroupResponse",
+      "type": "workfort.sentinel.v1.CreateDeviceGroupResponse",
+      "body": {
+        "group": {
+          "id": "dgr_eng",
+          "name": "Engineering",
+          "description": "The engineering team",
+          "device_count": 42,
+          "created_at": "2027-01-02T00:01:00Z",
+          "updated_at": "2027-01-02T00:02:00Z"
+        }
+      }
+    },
+    {
+      "id": "GetDeviceGroupRequest",
+      "type": "workfort.sentinel.v1.GetDeviceGroupRequest",
+      "body": {
+        "group_id": "dgr_eng"
+      }
+    },
+    {
+      "id": "GetDeviceGroupResponse",
+      "type": "workfort.sentinel.v1.GetDeviceGroupResponse",
+      "body": {
+        "group": {
+          "id": "dgr_eng",
+          "name": "Engineering",
+          "description": "The engineering team",
+          "device_count": 42,
+          "created_at": "2027-01-02T00:01:00Z",
+          "updated_at": "2027-01-02T00:02:00Z"
+        }
+      }
+    },
+    {
+      "id": "UpdateDeviceGroupRequest",
+      "type": "workfort.sentinel.v1.UpdateDeviceGroupRequest",
+      "body": {
+        "group_id": "dgr_eng",
+        "description": ""
+      }
+    },
+    {
+      "id": "UpdateDeviceGroupResponse",
+      "type": "workfort.sentinel.v1.UpdateDeviceGroupResponse",
+      "body": {
+        "group": {
+          "id": "dgr_eng",
+          "name": "Engineering",
+          "description": "The engineering team",
+          "device_count": 42,
+          "created_at": "2027-01-02T00:01:00Z",
+          "updated_at": "2027-01-02T00:02:00Z"
+        }
+      }
+    },
+    {
+      "id": "DeleteDeviceGroupRequest",
+      "type": "workfort.sentinel.v1.DeleteDeviceGroupRequest",
+      "body": {
+        "group_id": "dgr_eng"
+      }
+    },
+    {
+      "id": "DeleteDeviceGroupResponse",
+      "type": "workfort.sentinel.v1.DeleteDeviceGroupResponse",
+      "body": {
+        "removed_device_count": 42,
+        "cancelled_operation_count": 1
+      }
+    },
+    {
+      "id": "ChangeDeviceGroupMembersRequest",
+      "type": "workfort.sentinel.v1.ChangeDeviceGroupMembersRequest",
+      "body": {
+        "group_id": "dgr_eng",
+        "add_device_ids": [
+          "dev_1"
+        ],
+        "remove_device_ids": [
+          "dev_2"
+        ]
+      }
+    },
+    {
+      "id": "ChangeDeviceGroupMembersResponse",
+      "type": "workfort.sentinel.v1.ChangeDeviceGroupMembersResponse",
+      "body": {
+        "group": {
+          "id": "dgr_eng",
+          "name": "Engineering",
+          "description": "The engineering team",
+          "device_count": 42,
+          "created_at": "2027-01-02T00:01:00Z",
+          "updated_at": "2027-01-02T00:02:00Z"
+        }
+      }
+    },
+    {
+      "id": "CreateRolloutRequest",
+      "type": "workfort.sentinel.v1.CreateRolloutRequest",
+      "body": {
+        "idempotency_key": "key-1",
+        "name": "OpenSSL fix",
+        "target": {
+          "class_ids": [
+            "dcl_server"
+          ],
+          "group_ids": [
+            "dgr_web"
+          ],
+          "device_ids": [
+            "dev_1"
+          ]
+        },
+        "action": {
+          "update": {
+            "selection": "UPDATE_SELECTION_NAMED",
+            "package_names": [
+              "openssl"
+            ],
+            "advisory_ids": [
+              "CVE-2026-0001"
+            ]
+          }
+        },
+        "restart_policy": {
+          "reason": "New kernel",
+          "mode": "RESTART_MODE_DEFERRABLE",
+          "defer_window_seconds": 3600
+        }
+      }
+    },
+    {
+      "id": "CreateRolloutRequest_managed",
+      "type": "workfort.sentinel.v1.CreateRolloutRequest",
+      "body": {
+        "idempotency_key": "key-1",
+        "name": "OpenSSL fix",
+        "target": {
+          "class_ids": [
+            "dcl_server"
+          ],
+          "group_ids": [
+            "dgr_web"
+          ],
+          "device_ids": [
+            "dev_1"
+          ]
+        },
+        "action": {
+          "managed": {
+            "action_id": "act_1",
+            "definition_sha256": "4c4ed1afbfdaa1e4c3bf7bbb82d730cecb7e384da91eea4f3cc093fd545524d6",
+            "parameters": {
+              "zone": "Europe/Berlin",
+              "locale": "de <DE> & ü"
+            }
+          }
+        },
+        "restart_policy": {
+          "reason": "New kernel",
+          "mode": "RESTART_MODE_WINDOW",
+          "maintenance_window": {
+            "start_minute": 120,
+            "end_minute": 240
+          }
+        }
+      }
+    },
+    {
+      "id": "CreateRolloutRequest_diagnostic",
+      "type": "workfort.sentinel.v1.CreateRolloutRequest",
+      "body": {
+        "idempotency_key": "key-2",
+        "name": "Versions",
+        "target": {
+          "class_ids": [
+            "dcl_server"
+          ]
+        },
+        "action": {
+          "diagnostic": {
+            "kind": "DIAGNOSTIC_KIND_PACKAGE_VERSIONS",
+            "package_names": [
+              "openssl"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "CreateRolloutRequest_restart",
+      "type": "workfort.sentinel.v1.CreateRolloutRequest",
+      "body": {
+        "idempotency_key": "key-1",
+        "name": "OpenSSL fix",
+        "target": {
+          "class_ids": [
+            "dcl_server"
+          ],
+          "group_ids": [
+            "dgr_web"
+          ],
+          "device_ids": [
+            "dev_1"
+          ]
+        },
+        "action": {
+          "restart": {}
+        },
+        "restart_policy": {
+          "reason": "New kernel",
+          "mode": "RESTART_MODE_DEFERRABLE",
+          "defer_window_seconds": 3600
+        }
+      }
+    },
+    {
+      "id": "CreateRolloutResponse",
+      "type": "workfort.sentinel.v1.CreateRolloutResponse",
+      "body": {
+        "rollout": {
+          "rollout_id": "rol_1",
+          "name": "OpenSSL fix",
+          "target": {
+            "class_ids": [
+              "dcl_server"
+            ],
+            "group_ids": [
+              "dgr_web"
+            ],
+            "device_ids": [
+              "dev_1"
+            ]
+          },
+          "action": {
+            "update": {
+              "selection": "UPDATE_SELECTION_NAMED",
+              "package_names": [
+                "openssl"
+              ],
+              "advisory_ids": [
+                "CVE-2026-0001"
+              ]
+            }
+          },
+          "restart_policy": {
+            "reason": "New kernel",
+            "mode": "RESTART_MODE_DEFERRABLE",
+            "defer_window_seconds": 3600
+          },
+          "state": "ROLLOUT_STATE_ACTIVE",
+          "counts": {
+            "succeeded": 1,
+            "offline": 1,
+            "waiting_for_restart": 1,
+            "device_count": 3,
+            "still_exposed": 2
+          },
+          "class_counts": [
+            {
+              "class_id": "dcl_server",
+              "counts": {
+                "succeeded": 1,
+                "waiting_for_restart": 1,
+                "device_count": 2,
+                "still_exposed": 1
+              }
+            },
+            {
+              "counts": {
+                "offline": 1,
+                "device_count": 1,
+                "still_exposed": 1
+              }
+            }
+          ],
+          "initiator": {
+            "id": "agt_7",
+            "username": "fleet-security",
+            "kind": "agent"
+          },
+          "governing_policy": {
+            "capability": "devices:admin_autonomous",
+            "policy_revision": "14",
+            "source": {
+              "kind": "rule",
+              "rule": "fleet-security",
+              "matched_principal": "fleet-security",
+              "grant": {
+                "permission": "devices:admin_autonomous",
+                "scope": {
+                  "class": "dcl_server"
+                }
+              }
+            }
+          },
+          "created_at": "2027-01-02T08:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "GetRolloutResponse",
+      "type": "workfort.sentinel.v1.GetRolloutResponse",
+      "body": {
+        "rollout": {
+          "rollout_id": "rol_1",
+          "name": "OpenSSL fix",
+          "target": {
+            "class_ids": [
+              "dcl_server"
+            ],
+            "group_ids": [
+              "dgr_web"
+            ],
+            "device_ids": [
+              "dev_1"
+            ]
+          },
+          "action": {
+            "update": {
+              "selection": "UPDATE_SELECTION_NAMED",
+              "package_names": [
+                "openssl"
+              ],
+              "advisory_ids": [
+                "CVE-2026-0001"
+              ]
+            }
+          },
+          "restart_policy": {
+            "reason": "New kernel",
+            "mode": "RESTART_MODE_DEFERRABLE",
+            "defer_window_seconds": 3600
+          },
+          "state": "ROLLOUT_STATE_ACTIVE",
+          "counts": {
+            "succeeded": 1,
+            "offline": 1,
+            "waiting_for_restart": 1,
+            "device_count": 3,
+            "still_exposed": 2
+          },
+          "class_counts": [
+            {
+              "class_id": "dcl_server",
+              "counts": {
+                "succeeded": 1,
+                "waiting_for_restart": 1,
+                "device_count": 2,
+                "still_exposed": 1
+              }
+            },
+            {
+              "counts": {
+                "offline": 1,
+                "device_count": 1,
+                "still_exposed": 1
+              }
+            }
+          ],
+          "initiator": {
+            "id": "agt_7",
+            "username": "fleet-security",
+            "kind": "agent"
+          },
+          "governing_policy": {
+            "capability": "devices:admin_autonomous",
+            "policy_revision": "14",
+            "source": {
+              "kind": "rule",
+              "rule": "fleet-security",
+              "matched_principal": "fleet-security",
+              "grant": {
+                "permission": "devices:admin_autonomous",
+                "scope": {
+                  "class": "dcl_server"
+                }
+              }
+            }
+          },
+          "created_at": "2027-01-02T08:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "PauseRolloutResponse",
+      "type": "workfort.sentinel.v1.PauseRolloutResponse",
+      "body": {
+        "rollout": {
+          "rollout_id": "rol_1",
+          "name": "OpenSSL fix",
+          "target": {
+            "class_ids": [
+              "dcl_server"
+            ],
+            "group_ids": [
+              "dgr_web"
+            ],
+            "device_ids": [
+              "dev_1"
+            ]
+          },
+          "action": {
+            "update": {
+              "selection": "UPDATE_SELECTION_NAMED",
+              "package_names": [
+                "openssl"
+              ],
+              "advisory_ids": [
+                "CVE-2026-0001"
+              ]
+            }
+          },
+          "restart_policy": {
+            "reason": "New kernel",
+            "mode": "RESTART_MODE_DEFERRABLE",
+            "defer_window_seconds": 3600
+          },
+          "state": "ROLLOUT_STATE_PAUSED",
+          "counts": {
+            "succeeded": 1,
+            "offline": 1,
+            "waiting_for_restart": 1,
+            "device_count": 3,
+            "still_exposed": 2
+          },
+          "class_counts": [
+            {
+              "class_id": "dcl_server",
+              "counts": {
+                "succeeded": 1,
+                "waiting_for_restart": 1,
+                "device_count": 2,
+                "still_exposed": 1
+              }
+            },
+            {
+              "counts": {
+                "offline": 1,
+                "device_count": 1,
+                "still_exposed": 1
+              }
+            }
+          ],
+          "initiator": {
+            "id": "agt_7",
+            "username": "fleet-security",
+            "kind": "agent"
+          },
+          "governing_policy": {
+            "capability": "devices:admin_autonomous",
+            "policy_revision": "14",
+            "source": {
+              "kind": "rule",
+              "rule": "fleet-security",
+              "matched_principal": "fleet-security",
+              "grant": {
+                "permission": "devices:admin_autonomous",
+                "scope": {
+                  "class": "dcl_server"
+                }
+              }
+            }
+          },
+          "created_at": "2027-01-02T08:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "ResumeRolloutResponse",
+      "type": "workfort.sentinel.v1.ResumeRolloutResponse",
+      "body": {
+        "rollout": {
+          "rollout_id": "rol_1",
+          "name": "OpenSSL fix",
+          "target": {
+            "class_ids": [
+              "dcl_server"
+            ],
+            "group_ids": [
+              "dgr_web"
+            ],
+            "device_ids": [
+              "dev_1"
+            ]
+          },
+          "action": {
+            "update": {
+              "selection": "UPDATE_SELECTION_NAMED",
+              "package_names": [
+                "openssl"
+              ],
+              "advisory_ids": [
+                "CVE-2026-0001"
+              ]
+            }
+          },
+          "restart_policy": {
+            "reason": "New kernel",
+            "mode": "RESTART_MODE_DEFERRABLE",
+            "defer_window_seconds": 3600
+          },
+          "state": "ROLLOUT_STATE_ACTIVE",
+          "counts": {
+            "succeeded": 1,
+            "offline": 1,
+            "waiting_for_restart": 1,
+            "device_count": 3,
+            "still_exposed": 2
+          },
+          "class_counts": [
+            {
+              "class_id": "dcl_server",
+              "counts": {
+                "succeeded": 1,
+                "waiting_for_restart": 1,
+                "device_count": 2,
+                "still_exposed": 1
+              }
+            },
+            {
+              "counts": {
+                "offline": 1,
+                "device_count": 1,
+                "still_exposed": 1
+              }
+            }
+          ],
+          "initiator": {
+            "id": "agt_7",
+            "username": "fleet-security",
+            "kind": "agent"
+          },
+          "governing_policy": {
+            "capability": "devices:admin_autonomous",
+            "policy_revision": "14",
+            "source": {
+              "kind": "rule",
+              "rule": "fleet-security",
+              "matched_principal": "fleet-security",
+              "grant": {
+                "permission": "devices:admin_autonomous",
+                "scope": {
+                  "class": "dcl_server"
+                }
+              }
+            }
+          },
+          "created_at": "2027-01-02T08:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "GetRolloutRequest",
+      "type": "workfort.sentinel.v1.GetRolloutRequest",
+      "body": {
+        "rollout_id": "rol_1"
+      }
+    },
+    {
+      "id": "ListRolloutsRequest",
+      "type": "workfort.sentinel.v1.ListRolloutsRequest",
+      "body": {
+        "state": "ROLLOUT_STATE_PAUSED",
+        "page_size": 10,
+        "page_token": "next"
+      }
+    },
+    {
+      "id": "ListRolloutsResponse",
+      "type": "workfort.sentinel.v1.ListRolloutsResponse",
+      "body": {
+        "rollouts": [
+          {
+            "rollout_id": "rol_1",
+            "name": "OpenSSL fix",
+            "target": {
+              "class_ids": [
+                "dcl_server"
+              ],
+              "group_ids": [
+                "dgr_web"
+              ],
+              "device_ids": [
+                "dev_1"
+              ]
+            },
+            "action": {
+              "update": {
+                "selection": "UPDATE_SELECTION_NAMED",
+                "package_names": [
+                  "openssl"
+                ],
+                "advisory_ids": [
+                  "CVE-2026-0001"
+                ]
+              }
+            },
+            "restart_policy": {
+              "reason": "New kernel",
+              "mode": "RESTART_MODE_DEFERRABLE",
+              "defer_window_seconds": 3600
+            },
+            "state": "ROLLOUT_STATE_COMPLETED",
+            "counts": {
+              "succeeded": 1,
+              "offline": 1,
+              "waiting_for_restart": 1,
+              "device_count": 3,
+              "still_exposed": 2
+            },
+            "class_counts": [
+              {
+                "class_id": "dcl_server",
+                "counts": {
+                  "succeeded": 1,
+                  "waiting_for_restart": 1,
+                  "device_count": 2,
+                  "still_exposed": 1
+                }
+              },
+              {
+                "counts": {
+                  "offline": 1,
+                  "device_count": 1,
+                  "still_exposed": 1
+                }
+              }
+            ],
+            "initiator": {
+              "id": "usr_1",
+              "username": "alex",
+              "kind": "user"
+            },
+            "governing_policy": {
+              "capability": "devices:admin_autonomous",
+              "policy_revision": "14",
+              "source": {
+                "kind": "rule",
+                "rule": "fleet-security",
+                "matched_principal": "fleet-security",
+                "grant": {
+                  "permission": "devices:admin_autonomous",
+                  "scope": {
+                    "class": "dcl_server"
+                  }
+                }
+              }
+            },
+            "created_at": "2027-01-02T08:00:00Z",
+            "finished_at": "2027-01-02T11:40:00Z"
+          }
+        ],
+        "next_page_token": "next"
+      }
+    },
+    {
+      "id": "PauseRolloutRequest",
+      "type": "workfort.sentinel.v1.PauseRolloutRequest",
+      "body": {
+        "rollout_id": "rol_1",
+        "reason": "Two failures"
+      }
+    },
+    {
+      "id": "ResumeRolloutRequest",
+      "type": "workfort.sentinel.v1.ResumeRolloutRequest",
+      "body": {
+        "rollout_id": "rol_1"
+      }
+    },
+    {
+      "id": "RetryFailedOperationsRequest",
+      "type": "workfort.sentinel.v1.RetryFailedOperationsRequest",
+      "body": {
+        "rollout_id": "rol_1",
+        "idempotency_key": "key-3",
+        "device_ids": [
+          "dev_1"
+        ]
+      }
+    },
+    {
+      "id": "RetryFailedOperationsResponse",
+      "type": "workfort.sentinel.v1.RetryFailedOperationsResponse",
+      "body": {
+        "rollout": {
+          "rollout_id": "rol_1",
+          "name": "OpenSSL fix",
+          "target": {
+            "class_ids": [
+              "dcl_server"
+            ],
+            "group_ids": [
+              "dgr_web"
+            ],
+            "device_ids": [
+              "dev_1"
+            ]
+          },
+          "action": {
+            "update": {
+              "selection": "UPDATE_SELECTION_NAMED",
+              "package_names": [
+                "openssl"
+              ],
+              "advisory_ids": [
+                "CVE-2026-0001"
+              ]
+            }
+          },
+          "restart_policy": {
+            "reason": "New kernel",
+            "mode": "RESTART_MODE_DEFERRABLE",
+            "defer_window_seconds": 3600
+          },
+          "state": "ROLLOUT_STATE_ACTIVE",
+          "counts": {
+            "succeeded": 1,
+            "offline": 1,
+            "waiting_for_restart": 1,
+            "device_count": 3,
+            "still_exposed": 2
+          },
+          "class_counts": [
+            {
+              "class_id": "dcl_server",
+              "counts": {
+                "succeeded": 1,
+                "waiting_for_restart": 1,
+                "device_count": 2,
+                "still_exposed": 1
+              }
+            },
+            {
+              "counts": {
+                "offline": 1,
+                "device_count": 1,
+                "still_exposed": 1
+              }
+            }
+          ],
+          "initiator": {
+            "id": "agt_7",
+            "username": "fleet-security",
+            "kind": "agent"
+          },
+          "governing_policy": {
+            "capability": "devices:admin_autonomous",
+            "policy_revision": "14",
+            "source": {
+              "kind": "rule",
+              "rule": "fleet-security",
+              "matched_principal": "fleet-security",
+              "grant": {
+                "permission": "devices:admin_autonomous",
+                "scope": {
+                  "class": "dcl_server"
+                }
+              }
+            }
+          },
+          "created_at": "2027-01-02T08:00:00Z"
+        },
+        "retried_count": 3,
+        "uncertain_count": 2
+      }
+    },
+    {
+      "id": "ListDeviceOperationsRequest",
+      "type": "workfort.sentinel.v1.ListDeviceOperationsRequest",
+      "body": {
+        "rollout_id": "rol_1",
+        "device_id": "dev_1",
+        "group_id": "dgr_web",
+        "class_id": "dcl_server",
+        "state": "DEVICE_OPERATION_STATE_FAILED",
+        "page_size": 10,
+        "page_token": "next"
+      }
+    },
+    {
+      "id": "ListDeviceOperationsResponse",
+      "type": "workfort.sentinel.v1.ListDeviceOperationsResponse",
+      "body": {
+        "operations": [
+          {
+            "operation_id": "dop_1",
+            "device_id": "dev_1",
+            "enrollment_generation": "2",
+            "rollout_id": "rol_1",
+            "normalized_action": {
+              "targeted_update": {
+                "package_names": [
+                  "openssl"
+                ]
+              }
+            },
+            "normalized_action_sha256": "b81cd03e7c0d8d6322bdc03f0d56c188ec3eae766094da7627a6dc7c8080466a",
+            "state": "DEVICE_OPERATION_STATE_SUCCEEDED",
+            "exit_code": 0,
+            "reboot_required": true,
+            "created_at": "2027-01-02T08:00:00Z",
+            "claimed_at": "2027-01-02T08:01:00Z",
+            "started_at": "2027-01-02T08:02:00Z",
+            "updated_at": "2027-01-02T10:20:00Z",
+            "verification": {
+              "outcome": "OPERATION_VERIFICATION_OUTCOME_PASSED",
+              "checked_at": "2027-01-02T10:20:00Z",
+              "detail": "The new version runs"
+            },
+            "finished_at": "2027-01-02T10:20:00Z"
+          },
+          {
+            "operation_id": "dop_2",
+            "device_id": "dev_1",
+            "enrollment_generation": "2",
+            "rollout_id": "rol_1",
+            "normalized_action": {
+              "targeted_update": {
+                "package_names": [
+                  "openssl"
+                ]
+              }
+            },
+            "normalized_action_sha256": "b81cd03e7c0d8d6322bdc03f0d56c188ec3eae766094da7627a6dc7c8080466a",
+            "state": "DEVICE_OPERATION_STATE_FAILED",
+            "exit_code": 1,
+            "created_at": "2027-01-02T08:00:00Z",
+            "claimed_at": "2027-01-02T08:01:00Z",
+            "started_at": "2027-01-02T08:02:00Z",
+            "updated_at": "2027-01-02T08:10:00Z",
+            "failure_reason": "FAILURE_REASON_DISK_FULL",
+            "retry_of_operation_id": "dop_0",
+            "finished_at": "2027-01-02T08:11:00Z"
+          }
+        ],
+        "next_page_token": "next",
+        "counts": {
+          "succeeded": 150,
+          "failed": 3,
+          "offline": 12,
+          "waiting_for_restart": 20,
+          "in_progress": 9,
+          "queued": 17,
+          "cancelled": 1,
+          "uncertain": 2,
+          "device_count": 214,
+          "still_exposed": 64
+        }
+      }
+    },
+    {
+      "id": "GetDeviceOperationRequest",
+      "type": "workfort.sentinel.v1.GetDeviceOperationRequest",
+      "body": {
+        "operation_id": "dop_1"
+      }
+    },
+    {
+      "id": "GetDeviceOperationResponse",
+      "type": "workfort.sentinel.v1.GetDeviceOperationResponse",
+      "body": {
+        "operation": {
+          "operation_id": "dop_1",
+          "device_id": "dev_1",
+          "enrollment_generation": "2",
+          "rollout_id": "rol_1",
+          "normalized_action": {
+            "full_upgrade": {}
+          },
+          "normalized_action_sha256": "3895442fe11df54ab0a5c50c5dd9fb6ed3101b5b75556be12c3ec3bdbfe96ae4",
+          "state": "DEVICE_OPERATION_STATE_WAITING_FOR_RESTART",
+          "exit_code": 0,
+          "reboot_required": true,
+          "created_at": "2027-01-02T08:00:00Z",
+          "claimed_at": "2027-01-02T08:01:00Z",
+          "started_at": "2027-01-02T08:02:00Z",
+          "updated_at": "2027-01-02T08:10:00Z"
+        },
+        "restart_notice": {
+          "notice_id": "rno_1",
+          "operation_id": "dop_1",
+          "reason": "New kernel",
+          "scheduled_at": "2027-01-02T10:00:00Z",
+          "defer_until": "2027-01-02T20:00:00Z",
+          "delivery_channel": "NOTICE_DELIVERY_CHANNEL_DESKTOP"
+        }
+      }
+    },
+    {
+      "id": "GetOperationOutputRequest",
+      "type": "workfort.sentinel.v1.GetOperationOutputRequest",
+      "body": {
+        "operation_id": "dop_1",
+        "after_sequence": "1"
+      }
+    },
+    {
+      "id": "GetOperationOutputResponse",
+      "type": "workfort.sentinel.v1.GetOperationOutputResponse",
+      "body": {
+        "chunks": [
+          {
+            "sequence": "1",
+            "stream": "OUTPUT_STREAM_STDOUT",
+            "data": "VXBkYXRpbmcgb3BlbnNzbAo="
+          }
+        ],
+        "complete": true
+      }
+    },
+    {
+      "id": "ListDeviceAuditEventsRequest",
+      "type": "workfort.sentinel.v1.ListDeviceAuditEventsRequest",
+      "body": {
+        "device_id": "dev_1",
+        "rollout_id": "rol_1",
+        "operation_id": "dop_1",
+        "actor_id": "agt_7",
+        "page_size": 10,
+        "page_token": "next"
+      }
+    },
+    {
+      "id": "ListDeviceAuditEventsResponse",
+      "type": "workfort.sentinel.v1.ListDeviceAuditEventsResponse",
+      "body": {
+        "events": [
+          {
+            "event_id": "dae_2",
+            "occurred_at": "2027-01-02T10:20:00Z",
+            "actor": {
+              "id": "dev_1",
+              "kind": "device"
+            },
+            "action": "operation.finish",
+            "device_id": "dev_1",
+            "enrollment_generation": "2",
+            "operation_id": "dop_1",
+            "rollout_id": "rol_1",
+            "outcome": "DEVICE_AUDIT_OUTCOME_SUCCEEDED",
+            "detail": "openssl updated"
+          },
+          {
+            "event_id": "dae_1",
+            "occurred_at": "2027-01-02T08:00:00Z",
+            "actor": {
+              "id": "agt_7",
+              "username": "fleet-security",
+              "kind": "agent"
+            },
+            "governing_policy": {
+              "capability": "devices:admin_autonomous",
+              "policy_revision": "14",
+              "source": {
+                "kind": "rule",
+                "rule": "fleet-security",
+                "matched_principal": "fleet-security",
+                "grant": {
+                  "permission": "devices:admin_autonomous",
+                  "scope": {
+                    "class": "dcl_server"
+                  }
+                }
+              }
+            },
+            "action": "rollout.create",
+            "rollout_id": "rol_1",
+            "outcome": "DEVICE_AUDIT_OUTCOME_SUCCEEDED"
+          }
+        ],
+        "next_page_token": "next"
+      }
+    }
+  ],
+  "refused_bodies": [
+    {
+      "id": "check_in_verified_posture",
+      "type": "workfort.sentinel.v1.CheckInRequest",
+      "body": {
+        "facts": {
+          "hostname": "kitchen-laptop",
+          "os_family": "OS_FAMILY_ARCH",
+          "os_name": "Omarchy",
+          "os_version": "3.2",
+          "reported_form_factor": "REPORTED_FORM_FACTOR_LAPTOP",
+          "boot_time": "2027-01-02T01:00:00Z",
+          "disk_usage": {
+            "used_bytes": "240000000000",
+            "total_bytes": "500000000000",
+            "free_bytes": "235000000000"
+          },
+          "packages": {
+            "package_manager": "PACKAGE_MANAGER_DNF",
+            "installed_count": 1840,
+            "pending_update_count": 0,
+            "pending_security_update_count": 0,
+            "update_check_state": "UPDATE_CHECK_STATE_SUCCEEDED",
+            "updates_checked_at": "2027-01-02T07:50:00Z"
+          }
+        },
+        "verified_posture": {
+          "binding": {
+            "fort_id": "fort_home",
+            "device_id": "dev_1",
+            "enrollment_generation": "2",
+            "device_key_thumbprint": "78d446a7cddc42d1a6e3343a7921b35aa21621864f8fb081c9f7d080bab8ad75",
+            "scope": "ENROLLMENT_SCOPE_FULL_MACHINE"
+          },
+          "checks": [
+            {
+              "check": "POSTURE_CHECK_DEVICE_KEY_IN_TPM2",
+              "result": "POSTURE_CHECK_RESULT_SATISFIED"
+            },
+            {
+              "check": "POSTURE_CHECK_SECURE_BOOT",
+              "result": "POSTURE_CHECK_RESULT_NOT_SATISFIED"
+            },
+            {
+              "check": "POSTURE_CHECK_DISK_ENCRYPTION"
+            }
+          ],
+          "verified_at": "2027-01-02T08:20:00Z",
+          "expires_at": "2027-01-02T11:40:00Z",
+          "evidence_sha256": "ee8250fb76e094b34b471f13a73dbbe51d1ae142e9df59d7c0d31ec20f0a0a8e"
+        }
+      }
+    },
+    {
+      "id": "check_in_class",
+      "type": "workfort.sentinel.v1.CheckInRequest",
+      "body": {
+        "facts": {
+          "hostname": "kitchen-laptop",
+          "os_family": "OS_FAMILY_ARCH",
+          "os_name": "Omarchy",
+          "os_version": "3.2",
+          "reported_form_factor": "REPORTED_FORM_FACTOR_LAPTOP",
+          "boot_time": "2027-01-02T01:00:00Z",
+          "disk_usage": {
+            "used_bytes": "240000000000",
+            "total_bytes": "500000000000",
+            "free_bytes": "235000000000"
+          },
+          "packages": {
+            "package_manager": "PACKAGE_MANAGER_DNF",
+            "installed_count": 1840,
+            "pending_update_count": 0,
+            "pending_security_update_count": 0,
+            "update_check_state": "UPDATE_CHECK_STATE_SUCCEEDED",
+            "updates_checked_at": "2027-01-02T07:50:00Z"
+          },
+          "class_id": "dcl_server"
+        }
+      }
+    },
+    {
+      "id": "posture_verified",
+      "type": "workfort.sentinel.v1.CheckInRequest",
+      "body": {
+        "reported_posture": {
+          "secure_boot_state": "SECURE_BOOT_STATE_ENABLED",
+          "tpm2_state": "TPM2_STATE_AVAILABLE",
+          "disk_encryption_state": "DISK_ENCRYPTION_STATE_ENCRYPTED",
+          "recovery_escrow_state": "RECOVERY_ESCROW_STATE_NOT_ESCROWED",
+          "firmware_lock_state": "FIRMWARE_LOCK_STATE_LOCKED",
+          "os_family": "OS_FAMILY_FEDORA",
+          "verified": true
+        }
+      }
+    },
+    {
+      "id": "posture_recovery_key",
+      "type": "workfort.sentinel.v1.CheckInRequest",
+      "body": {
+        "reported_posture": {
+          "secure_boot_state": "SECURE_BOOT_STATE_ENABLED",
+          "tpm2_state": "TPM2_STATE_AVAILABLE",
+          "disk_encryption_state": "DISK_ENCRYPTION_STATE_ENCRYPTED",
+          "recovery_escrow_state": "RECOVERY_ESCROW_STATE_NOT_ESCROWED",
+          "firmware_lock_state": "FIRMWARE_LOCK_STATE_LOCKED",
+          "os_family": "OS_FAMILY_FEDORA",
+          "recovery_key": "x"
+        }
+      }
+    },
+    {
+      "id": "claim_subject",
+      "type": "workfort.sentinel.v1.ClaimEnrollmentRequest",
+      "body": {
+        "enrollment_token": "example-enrollment-token",
+        "device_key": {
+          "algorithm": "DEVICE_KEY_ALGORITHM_ED25519",
+          "spki_der": "MCowBQYDK2VwAyEAl1jDsMz5LBUpYTTTpszGdwAAbISMhDicGwhyH6EK2ic="
+        },
+        "key_protection": "KEY_PROTECTION_SOFTWARE_ROOT_ONLY",
+        "reported_form_factor": "REPORTED_FORM_FACTOR_LAPTOP",
+        "hostname": "kitchen-laptop",
+        "proof_signature": "zXLdNVoRj9+HhWTnH0PVLnfdCeRxCVMONikHkuS1awmdsOZlw3RZdzQIBFWY/Vm8/S89dmWSbjPPZOgYF1tOBg==",
+        "subject": "admin"
+      }
+    },
+    {
+      "id": "claim_class",
+      "type": "workfort.sentinel.v1.ClaimEnrollmentRequest",
+      "body": {
+        "enrollment_token": "example-enrollment-token",
+        "device_key": {
+          "algorithm": "DEVICE_KEY_ALGORITHM_ED25519",
+          "spki_der": "MCowBQYDK2VwAyEAl1jDsMz5LBUpYTTTpszGdwAAbISMhDicGwhyH6EK2ic="
+        },
+        "key_protection": "KEY_PROTECTION_SOFTWARE_ROOT_ONLY",
+        "reported_form_factor": "REPORTED_FORM_FACTOR_LAPTOP",
+        "hostname": "kitchen-laptop",
+        "proof_signature": "zXLdNVoRj9+HhWTnH0PVLnfdCeRxCVMONikHkuS1awmdsOZlw3RZdzQIBFWY/Vm8/S89dmWSbjPPZOgYF1tOBg==",
+        "class_id": "dcl_server"
+      }
+    },
+    {
+      "id": "claim_device_id",
+      "type": "workfort.sentinel.v1.ClaimEnrollmentRequest",
+      "body": {
+        "enrollment_token": "example-enrollment-token",
+        "device_key": {
+          "algorithm": "DEVICE_KEY_ALGORITHM_ED25519",
+          "spki_der": "MCowBQYDK2VwAyEAl1jDsMz5LBUpYTTTpszGdwAAbISMhDicGwhyH6EK2ic="
+        },
+        "key_protection": "KEY_PROTECTION_SOFTWARE_ROOT_ONLY",
+        "reported_form_factor": "REPORTED_FORM_FACTOR_LAPTOP",
+        "hostname": "kitchen-laptop",
+        "proof_signature": "zXLdNVoRj9+HhWTnH0PVLnfdCeRxCVMONikHkuS1awmdsOZlw3RZdzQIBFWY/Vm8/S89dmWSbjPPZOgYF1tOBg==",
+        "device_id": "dev_9"
+      }
+    },
+    {
+      "id": "begin_managers",
+      "type": "workfort.sentinel.v1.BeginEnrollmentResponse",
+      "body": {
+        "enrollment_id": "enr_1",
+        "managers": [
+          "alex"
+        ]
+      }
+    },
+    {
+      "id": "claim_managers",
+      "type": "workfort.sentinel.v1.ClaimEnrollmentResponse",
+      "body": {
+        "claim_id": "clm_1",
+        "managers": [
+          "alex"
+        ]
+      }
+    },
+    {
+      "id": "rollout_initiator",
+      "type": "workfort.sentinel.v1.CreateRolloutRequest",
+      "body": {
+        "idempotency_key": "key-1",
+        "name": "OpenSSL fix",
+        "target": {
+          "class_ids": [
+            "dcl_server"
+          ],
+          "group_ids": [
+            "dgr_web"
+          ],
+          "device_ids": [
+            "dev_1"
+          ]
+        },
+        "action": {
+          "update": {
+            "selection": "UPDATE_SELECTION_NAMED",
+            "package_names": [
+              "openssl"
+            ],
+            "advisory_ids": [
+              "CVE-2026-0001"
+            ]
+          }
+        },
+        "restart_policy": {
+          "reason": "New kernel",
+          "mode": "RESTART_MODE_DEFERRABLE",
+          "defer_window_seconds": 3600
+        },
+        "initiator": {
+          "id": "usr_1",
+          "username": "alex",
+          "kind": "user"
+        }
+      }
+    },
+    {
+      "id": "class_fixed_type",
+      "type": "workfort.sentinel.v1.DeviceClass",
+      "body": {
+        "id": "dcl_1",
+        "type": "SERVER"
+      }
+    },
+    {
+      "id": "local_release",
+      "type": "workfort.sentinel.v1.RestartDecision",
+      "body": {
+        "notice_id": "rno_1",
+        "release": true
+      }
+    },
+    {
+      "id": "unknown_choice",
+      "type": "workfort.sentinel.v1.RestartDecision",
+      "body": {
+        "notice_id": "rno_1",
+        "choice": "RESTART_CHOICE_CANCEL"
+      }
+    },
+    {
+      "id": "two_actions",
+      "type": "workfort.sentinel.v1.CreateRolloutRequest",
+      "body": {
+        "idempotency_key": "key-1",
+        "name": "OpenSSL fix",
+        "target": {
+          "class_ids": [
+            "dcl_server"
+          ],
+          "group_ids": [
+            "dgr_web"
+          ],
+          "device_ids": [
+            "dev_1"
+          ]
+        },
+        "action": {
+          "restart": {},
+          "diagnostic": {
+            "kind": "DIAGNOSTIC_KIND_PACKAGE_VERSIONS",
+            "package_names": [
+              "openssl"
+            ]
+          }
+        },
+        "restart_policy": {
+          "reason": "New kernel",
+          "mode": "RESTART_MODE_DEFERRABLE",
+          "defer_window_seconds": 3600
+        }
+      }
+    }
+  ],
+  "absent_fields": {
+    "workfort.sentinel.v1.BeginEnrollmentResponse": [
+      "managers",
+      "admins",
+      "roster",
+      "principals"
+    ],
+    "workfort.sentinel.v1.ClaimEnrollmentRequest": [
+      "device_id",
+      "subject",
+      "scope",
+      "capabilities",
+      "group_id",
+      "class_id"
+    ],
+    "workfort.sentinel.v1.ClaimEnrollmentResponse": [
+      "managers",
+      "admins",
+      "roster",
+      "principals"
+    ],
+    "workfort.sentinel.v1.CheckInRequest": [
+      "verified_posture",
+      "class_id",
+      "group_ids"
+    ],
+    "workfort.sentinel.v1.DeviceFacts": [
+      "class_id",
+      "group_ids",
+      "assigned_to",
+      "verified_posture"
+    ],
+    "workfort.sentinel.v1.HardwarePosture": [
+      "verified",
+      "compliant",
+      "recovery_key"
+    ],
+    "workfort.sentinel.v1.VerifiedPosture": [
+      "recovery_key",
+      "recovery_escrow_state"
+    ],
+    "workfort.sentinel.v1.AttestationReport": [
+      "recovery_key"
+    ],
+    "workfort.sentinel.v1.DeviceAuditEvent": [
+      "recovery_key",
+      "credential",
+      "enrollment_token"
+    ],
+    "workfort.sentinel.v1.LocalDeviceStatus": [
+      "credential",
+      "device_id",
+      "enrollment_token",
+      "release",
+      "unenroll"
+    ],
+    "workfort.sentinel.v1.RestartDecision": [
+      "release",
+      "unenroll",
+      "cancel"
+    ],
+    "workfort.sentinel.v1.CreateRolloutRequest": [
+      "initiator",
+      "governing_policy"
+    ]
+  },
+  "capabilities": [
+    "devices:read",
+    "devices:diagnose",
+    "devices:exec",
+    "devices:propose_admin",
+    "devices:approve",
+    "devices:run_managed",
+    "devices:admin_autonomous",
+    "devices:manage_enrollment"
+  ],
+  "signatures": [
+    {
+      "id": "claim_ed25519",
+      "purpose": "claim",
+      "key": {
+        "algorithm": "DEVICE_KEY_ALGORITHM_ED25519",
+        "spki_der": "MCowBQYDK2VwAyEAl1jDsMz5LBUpYTTTpszGdwAAbISMhDicGwhyH6EK2ic="
+      },
+      "valid": true,
+      "request": {
+        "enrollment_token": "example-enrollment-token",
+        "device_key": {
+          "algorithm": "DEVICE_KEY_ALGORITHM_ED25519",
+          "spki_der": "MCowBQYDK2VwAyEAl1jDsMz5LBUpYTTTpszGdwAAbISMhDicGwhyH6EK2ic="
+        },
+        "key_protection": "KEY_PROTECTION_SOFTWARE_ROOT_ONLY",
+        "reported_form_factor": "REPORTED_FORM_FACTOR_LAPTOP",
+        "hostname": "kitchen-laptop",
+        "proof_signature": "zXLdNVoRj9+HhWTnH0PVLnfdCeRxCVMONikHkuS1awmdsOZlw3RZdzQIBFWY/Vm8/S89dmWSbjPPZOgYF1tOBg=="
+      },
+      "lines": [
+        "workfort.sentinel.v1.claim",
+        "2ff0ff8cabe082ca9b667090071b2f438a8c1665b25f655d7b305293a75fef7f",
+        "b307606bae3ff7d43ad0a243524a1dc93ae57f596358c00a0bd2a649e62c1abe",
+        "KEY_PROTECTION_SOFTWARE_ROOT_ONLY"
+      ]
+    },
+    {
+      "id": "claim_p256_tpm",
+      "purpose": "claim",
+      "key": {
+        "algorithm": "DEVICE_KEY_ALGORITHM_ECDSA_P256_SHA256",
+        "spki_der": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEvZoD9aoyapPFW3Nf1a91xjznyEL/slPg5XBmY53bjEWLzKYbnTNrRHjcvi763j6Ds/1JdHPhX6STAx4zoPm63Q=="
+      },
+      "valid": true,
+      "request": {
+        "enrollment_token": "example-enrollment-token",
+        "device_key": {
+          "algorithm": "DEVICE_KEY_ALGORITHM_ECDSA_P256_SHA256",
+          "spki_der": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEvZoD9aoyapPFW3Nf1a91xjznyEL/slPg5XBmY53bjEWLzKYbnTNrRHjcvi763j6Ds/1JdHPhX6STAx4zoPm63Q=="
+        },
+        "key_protection": "KEY_PROTECTION_TPM2_NON_EXPORTABLE",
+        "reported_form_factor": "REPORTED_FORM_FACTOR_LAPTOP",
+        "hostname": "kitchen-laptop",
+        "proof_signature": "q3jtrfGC4UUkMNNwmmovn2qp/jUR+PJ/UgklB3DBzkJuWDbHPBK70NEFeQeFyX7+1f974P9MWv/eLHgyGMcNKg=="
+      },
+      "lines": [
+        "workfort.sentinel.v1.claim",
+        "2ff0ff8cabe082ca9b667090071b2f438a8c1665b25f655d7b305293a75fef7f",
+        "78d446a7cddc42d1a6e3343a7921b35aa21621864f8fb081c9f7d080bab8ad75",
+        "KEY_PROTECTION_TPM2_NON_EXPORTABLE"
+      ]
+    },
+    {
+      "id": "claim_other_protection",
+      "purpose": "claim",
+      "key": {
+        "algorithm": "DEVICE_KEY_ALGORITHM_ED25519",
+        "spki_der": "MCowBQYDK2VwAyEAl1jDsMz5LBUpYTTTpszGdwAAbISMhDicGwhyH6EK2ic="
+      },
+      "valid": false,
+      "request": {
+        "enrollment_token": "example-enrollment-token",
+        "device_key": {
+          "algorithm": "DEVICE_KEY_ALGORITHM_ED25519",
+          "spki_der": "MCowBQYDK2VwAyEAl1jDsMz5LBUpYTTTpszGdwAAbISMhDicGwhyH6EK2ic="
+        },
+        "key_protection": "KEY_PROTECTION_TPM2_NON_EXPORTABLE",
+        "reported_form_factor": "REPORTED_FORM_FACTOR_LAPTOP",
+        "hostname": "kitchen-laptop",
+        "proof_signature": "zXLdNVoRj9+HhWTnH0PVLnfdCeRxCVMONikHkuS1awmdsOZlw3RZdzQIBFWY/Vm8/S89dmWSbjPPZOgYF1tOBg=="
+      }
+    },
+    {
+      "id": "claim_other_token",
+      "purpose": "claim",
+      "key": {
+        "algorithm": "DEVICE_KEY_ALGORITHM_ED25519",
+        "spki_der": "MCowBQYDK2VwAyEAl1jDsMz5LBUpYTTTpszGdwAAbISMhDicGwhyH6EK2ic="
+      },
+      "valid": false,
+      "request": {
+        "enrollment_token": "another-token",
+        "device_key": {
+          "algorithm": "DEVICE_KEY_ALGORITHM_ED25519",
+          "spki_der": "MCowBQYDK2VwAyEAl1jDsMz5LBUpYTTTpszGdwAAbISMhDicGwhyH6EK2ic="
+        },
+        "key_protection": "KEY_PROTECTION_SOFTWARE_ROOT_ONLY",
+        "reported_form_factor": "REPORTED_FORM_FACTOR_LAPTOP",
+        "hostname": "kitchen-laptop",
+        "proof_signature": "zXLdNVoRj9+HhWTnH0PVLnfdCeRxCVMONikHkuS1awmdsOZlw3RZdzQIBFWY/Vm8/S89dmWSbjPPZOgYF1tOBg=="
+      }
+    },
+    {
+      "id": "claim_other_key",
+      "purpose": "claim",
+      "key": {
+        "algorithm": "DEVICE_KEY_ALGORITHM_ED25519",
+        "spki_der": "MCowBQYDK2VwAyEAzCiqEZ9zNfuN7fu1gzbV7kd4A7shBtUxA9qTJ245nAg="
+      },
+      "valid": false,
+      "request": {
+        "enrollment_token": "example-enrollment-token",
+        "device_key": {
+          "algorithm": "DEVICE_KEY_ALGORITHM_ED25519",
+          "spki_der": "MCowBQYDK2VwAyEAzCiqEZ9zNfuN7fu1gzbV7kd4A7shBtUxA9qTJ245nAg="
+        },
+        "key_protection": "KEY_PROTECTION_SOFTWARE_ROOT_ONLY",
+        "reported_form_factor": "REPORTED_FORM_FACTOR_LAPTOP",
+        "hostname": "kitchen-laptop",
+        "proof_signature": "zXLdNVoRj9+HhWTnH0PVLnfdCeRxCVMONikHkuS1awmdsOZlw3RZdzQIBFWY/Vm8/S89dmWSbjPPZOgYF1tOBg=="
+      }
+    },
+    {
+      "id": "confirm_ed25519",
+      "purpose": "confirm",
+      "key": {
+        "algorithm": "DEVICE_KEY_ALGORITHM_ED25519",
+        "spki_der": "MCowBQYDK2VwAyEAl1jDsMz5LBUpYTTTpszGdwAAbISMhDicGwhyH6EK2ic="
+      },
+      "valid": true,
+      "challenge": "LdAL134CIs7YgmZUganB2fkHMJ0W4F7QB6HqY5KEd6k=",
+      "request": {
+        "claim_id": "clm_1",
+        "binding": {
+          "fort_id": "fort_home",
+          "device_id": "dev_1",
+          "enrollment_generation": "2",
+          "device_key_thumbprint": "b307606bae3ff7d43ad0a243524a1dc93ae57f596358c00a0bd2a649e62c1abe",
+          "scope": "ENROLLMENT_SCOPE_FULL_MACHINE"
+        },
+        "challenge_signature": "vVy3i3b3bk0JA5PjeFEieJiS5OJeyBH9UoKdfM3nQ2TxfjJU1VgHL0rVJSLOcHLBKM1vbmAUF29vGDX1uIrWDQ=="
+      },
+      "lines": [
+        "workfort.sentinel.v1.confirm",
+        "clm_1",
+        "5aec56b282fb8582d1a040c81196699d9a8f07c971b4bc5c771c0aa39032776b",
+        "fort_home",
+        "dev_1",
+        "2",
+        "b307606bae3ff7d43ad0a243524a1dc93ae57f596358c00a0bd2a649e62c1abe",
+        "ENROLLMENT_SCOPE_FULL_MACHINE"
+      ]
+    },
+    {
+      "id": "confirm_p256",
+      "purpose": "confirm",
+      "key": {
+        "algorithm": "DEVICE_KEY_ALGORITHM_ECDSA_P256_SHA256",
+        "spki_der": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEvZoD9aoyapPFW3Nf1a91xjznyEL/slPg5XBmY53bjEWLzKYbnTNrRHjcvi763j6Ds/1JdHPhX6STAx4zoPm63Q=="
+      },
+      "valid": true,
+      "challenge": "LdAL134CIs7YgmZUganB2fkHMJ0W4F7QB6HqY5KEd6k=",
+      "request": {
+        "claim_id": "clm_1",
+        "binding": {
+          "fort_id": "fort_home",
+          "device_id": "dev_1",
+          "enrollment_generation": "2",
+          "device_key_thumbprint": "78d446a7cddc42d1a6e3343a7921b35aa21621864f8fb081c9f7d080bab8ad75",
+          "scope": "ENROLLMENT_SCOPE_FULL_MACHINE"
+        },
+        "challenge_signature": "t6W4B/pCUo1oOxnF9u/a44lc5AkMwoFn0jJwnpjp91gUNX+i08fZISoiq1jCIvIIIdugvbjG9oFoIjb8aj9pKQ=="
+      },
+      "lines": [
+        "workfort.sentinel.v1.confirm",
+        "clm_1",
+        "5aec56b282fb8582d1a040c81196699d9a8f07c971b4bc5c771c0aa39032776b",
+        "fort_home",
+        "dev_1",
+        "2",
+        "78d446a7cddc42d1a6e3343a7921b35aa21621864f8fb081c9f7d080bab8ad75",
+        "ENROLLMENT_SCOPE_FULL_MACHINE"
+      ]
+    },
+    {
+      "id": "confirm_other_fort",
+      "purpose": "confirm",
+      "key": {
+        "algorithm": "DEVICE_KEY_ALGORITHM_ED25519",
+        "spki_der": "MCowBQYDK2VwAyEAl1jDsMz5LBUpYTTTpszGdwAAbISMhDicGwhyH6EK2ic="
+      },
+      "valid": false,
+      "challenge": "LdAL134CIs7YgmZUganB2fkHMJ0W4F7QB6HqY5KEd6k=",
+      "request": {
+        "claim_id": "clm_1",
+        "binding": {
+          "fort_id": "fort_other",
+          "device_id": "dev_1",
+          "enrollment_generation": "2",
+          "device_key_thumbprint": "b307606bae3ff7d43ad0a243524a1dc93ae57f596358c00a0bd2a649e62c1abe",
+          "scope": "ENROLLMENT_SCOPE_FULL_MACHINE"
+        },
+        "challenge_signature": "vVy3i3b3bk0JA5PjeFEieJiS5OJeyBH9UoKdfM3nQ2TxfjJU1VgHL0rVJSLOcHLBKM1vbmAUF29vGDX1uIrWDQ=="
+      }
+    },
+    {
+      "id": "confirm_other_device",
+      "purpose": "confirm",
+      "key": {
+        "algorithm": "DEVICE_KEY_ALGORITHM_ED25519",
+        "spki_der": "MCowBQYDK2VwAyEAl1jDsMz5LBUpYTTTpszGdwAAbISMhDicGwhyH6EK2ic="
+      },
+      "valid": false,
+      "challenge": "LdAL134CIs7YgmZUganB2fkHMJ0W4F7QB6HqY5KEd6k=",
+      "request": {
+        "claim_id": "clm_1",
+        "binding": {
+          "fort_id": "fort_home",
+          "device_id": "dev_2",
+          "enrollment_generation": "2",
+          "device_key_thumbprint": "b307606bae3ff7d43ad0a243524a1dc93ae57f596358c00a0bd2a649e62c1abe",
+          "scope": "ENROLLMENT_SCOPE_FULL_MACHINE"
+        },
+        "challenge_signature": "vVy3i3b3bk0JA5PjeFEieJiS5OJeyBH9UoKdfM3nQ2TxfjJU1VgHL0rVJSLOcHLBKM1vbmAUF29vGDX1uIrWDQ=="
+      }
+    },
+    {
+      "id": "confirm_other_generation",
+      "purpose": "confirm",
+      "key": {
+        "algorithm": "DEVICE_KEY_ALGORITHM_ED25519",
+        "spki_der": "MCowBQYDK2VwAyEAl1jDsMz5LBUpYTTTpszGdwAAbISMhDicGwhyH6EK2ic="
+      },
+      "valid": false,
+      "challenge": "LdAL134CIs7YgmZUganB2fkHMJ0W4F7QB6HqY5KEd6k=",
+      "request": {
+        "claim_id": "clm_1",
+        "binding": {
+          "fort_id": "fort_home",
+          "device_id": "dev_1",
+          "enrollment_generation": "1",
+          "device_key_thumbprint": "b307606bae3ff7d43ad0a243524a1dc93ae57f596358c00a0bd2a649e62c1abe",
+          "scope": "ENROLLMENT_SCOPE_FULL_MACHINE"
+        },
+        "challenge_signature": "vVy3i3b3bk0JA5PjeFEieJiS5OJeyBH9UoKdfM3nQ2TxfjJU1VgHL0rVJSLOcHLBKM1vbmAUF29vGDX1uIrWDQ=="
+      }
+    },
+    {
+      "id": "confirm_other_challenge",
+      "purpose": "confirm",
+      "key": {
+        "algorithm": "DEVICE_KEY_ALGORITHM_ED25519",
+        "spki_der": "MCowBQYDK2VwAyEAl1jDsMz5LBUpYTTTpszGdwAAbISMhDicGwhyH6EK2ic="
+      },
+      "valid": false,
+      "challenge": "eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHg=",
+      "request": {
+        "claim_id": "clm_1",
+        "binding": {
+          "fort_id": "fort_home",
+          "device_id": "dev_1",
+          "enrollment_generation": "2",
+          "device_key_thumbprint": "b307606bae3ff7d43ad0a243524a1dc93ae57f596358c00a0bd2a649e62c1abe",
+          "scope": "ENROLLMENT_SCOPE_FULL_MACHINE"
+        },
+        "challenge_signature": "vVy3i3b3bk0JA5PjeFEieJiS5OJeyBH9UoKdfM3nQ2TxfjJU1VgHL0rVJSLOcHLBKM1vbmAUF29vGDX1uIrWDQ=="
+      }
+    },
+    {
+      "id": "request_check_in",
+      "purpose": "request",
+      "key": {
+        "algorithm": "DEVICE_KEY_ALGORITHM_ED25519",
+        "spki_der": "MCowBQYDK2VwAyEAl1jDsMz5LBUpYTTTpszGdwAAbISMhDicGwhyH6EK2ic="
+      },
+      "valid": true,
+      "type": "workfort.sentinel.v1.CheckInRequest",
+      "body": "{\"facts\":{\"hostname\":\"kitchen-laptop\"}}",
+      "credential": "example-device-credential",
+      "proof": {
+        "fort_id": "fort_home",
+        "device_id": "dev_1",
+        "enrollment_generation": "2",
+        "nonce": "q83vEjRWeJCrze8SNFZ4kA",
+        "issued_at_unix": "1798862400",
+        "signature": "J/6X61+/8MUOWSN0g01iz9LhnvE5JN6D3w9DLcTE05vQGLoj4kxeGjYBcyWF6O/D1Or65IiqA5TcEAjHu5FWAw=="
+      },
+      "lines": [
+        "workfort.sentinel.v1.request",
+        "workfort.sentinel.v1.CheckInRequest",
+        "fort_home",
+        "dev_1",
+        "2",
+        "3cea398410cdc4855f214b08368874ec0bc270132c1824903441eaa8b77ad16c",
+        "4f79ab08873aa279e8e0804ee4c9228c156e190919dff2ebb78fcc1f974c58e0",
+        "q83vEjRWeJCrze8SNFZ4kA",
+        "1798862400"
+      ]
+    },
+    {
+      "id": "request_p256",
+      "purpose": "request",
+      "key": {
+        "algorithm": "DEVICE_KEY_ALGORITHM_ECDSA_P256_SHA256",
+        "spki_der": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEvZoD9aoyapPFW3Nf1a91xjznyEL/slPg5XBmY53bjEWLzKYbnTNrRHjcvi763j6Ds/1JdHPhX6STAx4zoPm63Q=="
+      },
+      "valid": true,
+      "type": "workfort.sentinel.v1.CheckInRequest",
+      "body": "{\"facts\":{\"hostname\":\"kitchen-laptop\"}}",
+      "credential": "example-device-credential",
+      "proof": {
+        "fort_id": "fort_home",
+        "device_id": "dev_1",
+        "enrollment_generation": "2",
+        "nonce": "q83vEjRWeJCrze8SNFZ4kA",
+        "issued_at_unix": "1798862400",
+        "signature": "Qh0niMbNahEgQGAf3HqDcgfkq7geLKCrQRqYm4Z9K1ozMHO/r9FHqJrfVNTKsnDU5Ajel9vA6zGrL7N+L5ocOg=="
+      },
+      "lines": [
+        "workfort.sentinel.v1.request",
+        "workfort.sentinel.v1.CheckInRequest",
+        "fort_home",
+        "dev_1",
+        "2",
+        "3cea398410cdc4855f214b08368874ec0bc270132c1824903441eaa8b77ad16c",
+        "4f79ab08873aa279e8e0804ee4c9228c156e190919dff2ebb78fcc1f974c58e0",
+        "q83vEjRWeJCrze8SNFZ4kA",
+        "1798862400"
+      ]
+    },
+    {
+      "id": "request_renew_without_credential",
+      "purpose": "request",
+      "key": {
+        "algorithm": "DEVICE_KEY_ALGORITHM_ED25519",
+        "spki_der": "MCowBQYDK2VwAyEAl1jDsMz5LBUpYTTTpszGdwAAbISMhDicGwhyH6EK2ic="
+      },
+      "valid": true,
+      "type": "workfort.sentinel.v1.RenewDeviceCredentialRequest",
+      "body": "{}",
+      "credential": "",
+      "proof": {
+        "fort_id": "fort_home",
+        "device_id": "dev_1",
+        "enrollment_generation": "2",
+        "nonce": "q83vEjRWeJCrze8SNFZ4kA",
+        "issued_at_unix": "1798862400",
+        "signature": "Tw0iNM9tRg3f5Vc8b8upRAcDQwbGkNIfgbG0TGB6UBBBmslLlqVjRQHD9ll/4hkeO/rmIa2MnWftv4zxWwKnCQ=="
+      },
+      "lines": [
+        "workfort.sentinel.v1.request",
+        "workfort.sentinel.v1.RenewDeviceCredentialRequest",
+        "fort_home",
+        "dev_1",
+        "2",
+        "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+        "",
+        "q83vEjRWeJCrze8SNFZ4kA",
+        "1798862400"
+      ]
+    },
+    {
+      "id": "request_release_ack",
+      "purpose": "request",
+      "key": {
+        "algorithm": "DEVICE_KEY_ALGORITHM_ED25519",
+        "spki_der": "MCowBQYDK2VwAyEAl1jDsMz5LBUpYTTTpszGdwAAbISMhDicGwhyH6EK2ic="
+      },
+      "valid": true,
+      "type": "workfort.sentinel.v1.ReleaseAckRequest",
+      "body": "{\"enrollment_generation\":\"2\"}",
+      "credential": "",
+      "proof": {
+        "fort_id": "fort_home",
+        "device_id": "dev_1",
+        "enrollment_generation": "2",
+        "nonce": "q83vEjRWeJCrze8SNFZ4kA",
+        "issued_at_unix": "1798862400",
+        "signature": "rpzcFdJaCELJ0ZXHA8qPnTBEraZzC9Hvnhh3MNUBZQnCopW1T8AesjWoGkALR7POwcSimSEBWgL6h31ofSovAg=="
+      },
+      "lines": [
+        "workfort.sentinel.v1.request",
+        "workfort.sentinel.v1.ReleaseAckRequest",
+        "fort_home",
+        "dev_1",
+        "2",
+        "df863202e0d003a5f22a7ef7edad0914cf5ff3c8f320d0b4f9078cbcc683a4ba",
+        "",
+        "q83vEjRWeJCrze8SNFZ4kA",
+        "1798862400"
+      ]
+    },
+    {
+      "id": "request_other_body",
+      "purpose": "request",
+      "key": {
+        "algorithm": "DEVICE_KEY_ALGORITHM_ED25519",
+        "spki_der": "MCowBQYDK2VwAyEAl1jDsMz5LBUpYTTTpszGdwAAbISMhDicGwhyH6EK2ic="
+      },
+      "valid": false,
+      "type": "workfort.sentinel.v1.CheckInRequest",
+      "body": "{\"facts\":{\"hostname\":\"kitchen-laptop\"}} ",
+      "credential": "example-device-credential",
+      "proof": {
+        "fort_id": "fort_home",
+        "device_id": "dev_1",
+        "enrollment_generation": "2",
+        "nonce": "q83vEjRWeJCrze8SNFZ4kA",
+        "issued_at_unix": "1798862400",
+        "signature": "J/6X61+/8MUOWSN0g01iz9LhnvE5JN6D3w9DLcTE05vQGLoj4kxeGjYBcyWF6O/D1Or65IiqA5TcEAjHu5FWAw=="
+      }
+    },
+    {
+      "id": "request_other_credential",
+      "purpose": "request",
+      "key": {
+        "algorithm": "DEVICE_KEY_ALGORITHM_ED25519",
+        "spki_der": "MCowBQYDK2VwAyEAl1jDsMz5LBUpYTTTpszGdwAAbISMhDicGwhyH6EK2ic="
+      },
+      "valid": false,
+      "type": "workfort.sentinel.v1.CheckInRequest",
+      "body": "{\"facts\":{\"hostname\":\"kitchen-laptop\"}}",
+      "credential": "another-credential",
+      "proof": {
+        "fort_id": "fort_home",
+        "device_id": "dev_1",
+        "enrollment_generation": "2",
+        "nonce": "q83vEjRWeJCrze8SNFZ4kA",
+        "issued_at_unix": "1798862400",
+        "signature": "J/6X61+/8MUOWSN0g01iz9LhnvE5JN6D3w9DLcTE05vQGLoj4kxeGjYBcyWF6O/D1Or65IiqA5TcEAjHu5FWAw=="
+      }
+    },
+    {
+      "id": "request_other_type",
+      "purpose": "request",
+      "key": {
+        "algorithm": "DEVICE_KEY_ALGORITHM_ED25519",
+        "spki_der": "MCowBQYDK2VwAyEAl1jDsMz5LBUpYTTTpszGdwAAbISMhDicGwhyH6EK2ic="
+      },
+      "valid": false,
+      "type": "workfort.sentinel.v1.ReportResultRequest",
+      "body": "{\"facts\":{\"hostname\":\"kitchen-laptop\"}}",
+      "credential": "example-device-credential",
+      "proof": {
+        "fort_id": "fort_home",
+        "device_id": "dev_1",
+        "enrollment_generation": "2",
+        "nonce": "q83vEjRWeJCrze8SNFZ4kA",
+        "issued_at_unix": "1798862400",
+        "signature": "J/6X61+/8MUOWSN0g01iz9LhnvE5JN6D3w9DLcTE05vQGLoj4kxeGjYBcyWF6O/D1Or65IiqA5TcEAjHu5FWAw=="
+      }
+    },
+    {
+      "id": "request_other_key",
+      "purpose": "request",
+      "key": {
+        "algorithm": "DEVICE_KEY_ALGORITHM_ED25519",
+        "spki_der": "MCowBQYDK2VwAyEAzCiqEZ9zNfuN7fu1gzbV7kd4A7shBtUxA9qTJ245nAg="
+      },
+      "valid": false,
+      "type": "workfort.sentinel.v1.CheckInRequest",
+      "body": "{\"facts\":{\"hostname\":\"kitchen-laptop\"}}",
+      "credential": "example-device-credential",
+      "proof": {
+        "fort_id": "fort_home",
+        "device_id": "dev_1",
+        "enrollment_generation": "2",
+        "nonce": "q83vEjRWeJCrze8SNFZ4kA",
+        "issued_at_unix": "1798862400",
+        "signature": "J/6X61+/8MUOWSN0g01iz9LhnvE5JN6D3w9DLcTE05vQGLoj4kxeGjYBcyWF6O/D1Or65IiqA5TcEAjHu5FWAw=="
+      }
+    },
+    {
+      "id": "request_other_fort",
+      "purpose": "request",
+      "key": {
+        "algorithm": "DEVICE_KEY_ALGORITHM_ED25519",
+        "spki_der": "MCowBQYDK2VwAyEAl1jDsMz5LBUpYTTTpszGdwAAbISMhDicGwhyH6EK2ic="
+      },
+      "valid": false,
+      "type": "workfort.sentinel.v1.CheckInRequest",
+      "body": "{\"facts\":{\"hostname\":\"kitchen-laptop\"}}",
+      "credential": "example-device-credential",
+      "proof": {
+        "fort_id": "fort_other",
+        "device_id": "dev_1",
+        "enrollment_generation": "2",
+        "nonce": "q83vEjRWeJCrze8SNFZ4kA",
+        "issued_at_unix": "1798862400",
+        "signature": "J/6X61+/8MUOWSN0g01iz9LhnvE5JN6D3w9DLcTE05vQGLoj4kxeGjYBcyWF6O/D1Or65IiqA5TcEAjHu5FWAw=="
+      }
+    },
+    {
+      "id": "request_other_device",
+      "purpose": "request",
+      "key": {
+        "algorithm": "DEVICE_KEY_ALGORITHM_ED25519",
+        "spki_der": "MCowBQYDK2VwAyEAl1jDsMz5LBUpYTTTpszGdwAAbISMhDicGwhyH6EK2ic="
+      },
+      "valid": false,
+      "type": "workfort.sentinel.v1.CheckInRequest",
+      "body": "{\"facts\":{\"hostname\":\"kitchen-laptop\"}}",
+      "credential": "example-device-credential",
+      "proof": {
+        "fort_id": "fort_home",
+        "device_id": "dev_2",
+        "enrollment_generation": "2",
+        "nonce": "q83vEjRWeJCrze8SNFZ4kA",
+        "issued_at_unix": "1798862400",
+        "signature": "J/6X61+/8MUOWSN0g01iz9LhnvE5JN6D3w9DLcTE05vQGLoj4kxeGjYBcyWF6O/D1Or65IiqA5TcEAjHu5FWAw=="
+      }
+    },
+    {
+      "id": "request_other_generation",
+      "purpose": "request",
+      "key": {
+        "algorithm": "DEVICE_KEY_ALGORITHM_ED25519",
+        "spki_der": "MCowBQYDK2VwAyEAl1jDsMz5LBUpYTTTpszGdwAAbISMhDicGwhyH6EK2ic="
+      },
+      "valid": false,
+      "type": "workfort.sentinel.v1.CheckInRequest",
+      "body": "{\"facts\":{\"hostname\":\"kitchen-laptop\"}}",
+      "credential": "example-device-credential",
+      "proof": {
+        "fort_id": "fort_home",
+        "device_id": "dev_1",
+        "enrollment_generation": "3",
+        "nonce": "q83vEjRWeJCrze8SNFZ4kA",
+        "issued_at_unix": "1798862400",
+        "signature": "J/6X61+/8MUOWSN0g01iz9LhnvE5JN6D3w9DLcTE05vQGLoj4kxeGjYBcyWF6O/D1Or65IiqA5TcEAjHu5FWAw=="
+      }
+    },
+    {
+      "id": "request_other_nonce",
+      "purpose": "request",
+      "key": {
+        "algorithm": "DEVICE_KEY_ALGORITHM_ED25519",
+        "spki_der": "MCowBQYDK2VwAyEAl1jDsMz5LBUpYTTTpszGdwAAbISMhDicGwhyH6EK2ic="
+      },
+      "valid": false,
+      "type": "workfort.sentinel.v1.CheckInRequest",
+      "body": "{\"facts\":{\"hostname\":\"kitchen-laptop\"}}",
+      "credential": "example-device-credential",
+      "proof": {
+        "fort_id": "fort_home",
+        "device_id": "dev_1",
+        "enrollment_generation": "2",
+        "nonce": "AAAAAAAAAAAAAAAAAAAAAA",
+        "issued_at_unix": "1798862400",
+        "signature": "J/6X61+/8MUOWSN0g01iz9LhnvE5JN6D3w9DLcTE05vQGLoj4kxeGjYBcyWF6O/D1Or65IiqA5TcEAjHu5FWAw=="
+      }
+    },
+    {
+      "id": "request_other_time",
+      "purpose": "request",
+      "key": {
+        "algorithm": "DEVICE_KEY_ALGORITHM_ED25519",
+        "spki_der": "MCowBQYDK2VwAyEAl1jDsMz5LBUpYTTTpszGdwAAbISMhDicGwhyH6EK2ic="
+      },
+      "valid": false,
+      "type": "workfort.sentinel.v1.CheckInRequest",
+      "body": "{\"facts\":{\"hostname\":\"kitchen-laptop\"}}",
+      "credential": "example-device-credential",
+      "proof": {
+        "fort_id": "fort_home",
+        "device_id": "dev_1",
+        "enrollment_generation": "2",
+        "nonce": "q83vEjRWeJCrze8SNFZ4kA",
+        "issued_at_unix": "1798862401",
+        "signature": "J/6X61+/8MUOWSN0g01iz9LhnvE5JN6D3w9DLcTE05vQGLoj4kxeGjYBcyWF6O/D1Or65IiqA5TcEAjHu5FWAw=="
+      }
+    },
+    {
+      "id": "request_with_claim_signature",
+      "purpose": "request",
+      "key": {
+        "algorithm": "DEVICE_KEY_ALGORITHM_ED25519",
+        "spki_der": "MCowBQYDK2VwAyEAl1jDsMz5LBUpYTTTpszGdwAAbISMhDicGwhyH6EK2ic="
+      },
+      "valid": false,
+      "type": "workfort.sentinel.v1.CheckInRequest",
+      "body": "{\"facts\":{\"hostname\":\"kitchen-laptop\"}}",
+      "credential": "example-device-credential",
+      "proof": {
+        "fort_id": "fort_home",
+        "device_id": "dev_1",
+        "enrollment_generation": "2",
+        "nonce": "q83vEjRWeJCrze8SNFZ4kA",
+        "issued_at_unix": "1798862400",
+        "signature": "zXLdNVoRj9+HhWTnH0PVLnfdCeRxCVMONikHkuS1awmdsOZlw3RZdzQIBFWY/Vm8/S89dmWSbjPPZOgYF1tOBg=="
+      }
+    }
+  ],
+  "actions": [
+    {
+      "id": "fedora_all",
+      "os_family": "OS_FAMILY_FEDORA",
+      "action": {
+        "update": {
+          "selection": "UPDATE_SELECTION_ALL"
+        }
+      },
+      "normalized": {
+        "full_upgrade": {}
+      },
+      "sha256": "3895442fe11df54ab0a5c50c5dd9fb6ed3101b5b75556be12c3ec3bdbfe96ae4"
+    },
+    {
+      "id": "fedora_security",
+      "os_family": "OS_FAMILY_FEDORA",
+      "action": {
+        "update": {
+          "selection": "UPDATE_SELECTION_SECURITY"
+        }
+      },
+      "normalized": {
+        "targeted_update": {
+          "security_only": true
+        }
+      },
+      "sha256": "af7e37359294e58ab4cc3dbfda3b4e8f65be15d38821efefb5d95e9032024ac0"
+    },
+    {
+      "id": "fedora_named",
+      "os_family": "OS_FAMILY_FEDORA",
+      "action": {
+        "update": {
+          "selection": "UPDATE_SELECTION_NAMED",
+          "package_names": [
+            "openssl",
+            "curl",
+            "openssl"
+          ],
+          "advisory_ids": [
+            "CVE-2026-0001"
+          ]
+        }
+      },
+      "normalized": {
+        "targeted_update": {
+          "package_names": [
+            "curl",
+            "openssl"
+          ],
+          "advisory_ids": [
+            "CVE-2026-0001"
+          ]
+        }
+      },
+      "sha256": "8cf8e6a6f0e1ff8717e6ccc71381102157893970e52791b9598c218b465a1632"
+    },
+    {
+      "id": "arch_all",
+      "os_family": "OS_FAMILY_ARCH",
+      "action": {
+        "update": {
+          "selection": "UPDATE_SELECTION_ALL"
+        }
+      },
+      "normalized": {
+        "full_upgrade": {}
+      },
+      "sha256": "3895442fe11df54ab0a5c50c5dd9fb6ed3101b5b75556be12c3ec3bdbfe96ae4"
+    },
+    {
+      "id": "arch_security",
+      "os_family": "OS_FAMILY_ARCH",
+      "action": {
+        "update": {
+          "selection": "UPDATE_SELECTION_SECURITY"
+        }
+      },
+      "normalized": {
+        "full_upgrade": {}
+      },
+      "sha256": "3895442fe11df54ab0a5c50c5dd9fb6ed3101b5b75556be12c3ec3bdbfe96ae4"
+    },
+    {
+      "id": "arch_named",
+      "os_family": "OS_FAMILY_ARCH",
+      "action": {
+        "update": {
+          "selection": "UPDATE_SELECTION_NAMED",
+          "package_names": [
+            "openssl"
+          ]
+        }
+      },
+      "normalized": {
+        "full_upgrade": {}
+      },
+      "sha256": "3895442fe11df54ab0a5c50c5dd9fb6ed3101b5b75556be12c3ec3bdbfe96ae4"
+    },
+    {
+      "id": "other_update",
+      "os_family": "OS_FAMILY_OTHER",
+      "action": {
+        "update": {
+          "selection": "UPDATE_SELECTION_SECURITY"
+        }
+      }
+    },
+    {
+      "id": "unknown_update",
+      "os_family": "OS_FAMILY_UNSPECIFIED",
+      "action": {
+        "update": {
+          "selection": "UPDATE_SELECTION_ALL"
+        }
+      }
+    },
+    {
+      "id": "named_without_names",
+      "os_family": "OS_FAMILY_FEDORA",
+      "action": {
+        "update": {
+          "selection": "UPDATE_SELECTION_NAMED"
+        }
+      }
+    },
+    {
+      "id": "names_without_named",
+      "os_family": "OS_FAMILY_FEDORA",
+      "action": {
+        "update": {
+          "selection": "UPDATE_SELECTION_SECURITY",
+          "package_names": [
+            "openssl"
+          ]
+        }
+      }
+    },
+    {
+      "id": "no_selection",
+      "os_family": "OS_FAMILY_FEDORA",
+      "action": {
+        "update": {}
+      }
+    },
+    {
+      "id": "no_action",
+      "os_family": "OS_FAMILY_FEDORA",
+      "action": {}
+    },
+    {
+      "id": "diagnostic",
+      "os_family": "OS_FAMILY_ARCH",
+      "action": {
+        "diagnostic": {
+          "kind": "DIAGNOSTIC_KIND_PACKAGE_VERSIONS",
+          "package_names": [
+            "openssl"
+          ]
+        }
+      },
+      "normalized": {
+        "diagnostic": {
+          "kind": "DIAGNOSTIC_KIND_PACKAGE_VERSIONS",
+          "package_names": [
+            "openssl"
+          ]
+        }
+      },
+      "sha256": "f1984704275ff8007bc7744edcf4808affb08f22d0bc3e119abc3ced663cd016"
+    },
+    {
+      "id": "managed",
+      "os_family": "OS_FAMILY_FEDORA",
+      "action": {
+        "managed": {
+          "action_id": "act_1",
+          "definition_sha256": "4c4ed1afbfdaa1e4c3bf7bbb82d730cecb7e384da91eea4f3cc093fd545524d6",
+          "parameters": {
+            "zone": "Europe/Berlin",
+            "locale": "de <DE> & ü"
+          }
+        }
+      },
+      "normalized": {
+        "managed": {
+          "action_id": "act_1",
+          "definition_sha256": "4c4ed1afbfdaa1e4c3bf7bbb82d730cecb7e384da91eea4f3cc093fd545524d6",
+          "parameters": {
+            "zone": "Europe/Berlin",
+            "locale": "de <DE> & ü"
+          }
+        }
+      },
+      "sha256": "230e01053031ee642f89f0634e4abee1c5a2b25a2f0c0f7998b3803fcebb4520"
+    },
+    {
+      "id": "restart",
+      "os_family": "OS_FAMILY_ARCH",
+      "action": {
+        "restart": {}
+      },
+      "normalized": {
+        "restart": {}
+      },
+      "sha256": "e7a45127c381423b2301b960d60d2b7ee5b7ba8bccba70b6d1ac5fe699254cb3"
+    },
+    {
+      "id": "diagnostic_without_packages",
+      "os_family": "OS_FAMILY_FEDORA",
+      "action": {
+        "diagnostic": {
+          "kind": "DIAGNOSTIC_KIND_PACKAGE_VERSIONS"
+        }
+      }
+    }
+  ],
+  "claim_operation": {
+    "operation_id": "dop_1",
+    "enrollment_generation": "2",
+    "normalized_action": {
+      "targeted_update": {
+        "package_names": [
+          "openssl"
+        ]
+      }
+    },
+    "normalized_action_sha256": "b81cd03e7c0d8d6322bdc03f0d56c188ec3eae766094da7627a6dc7c8080466a"
+  },
+  "claims": [
+    {
+      "id": "same",
+      "operation_state": "DEVICE_OPERATION_STATE_QUEUED",
+      "request": {
+        "enrollment_generation": "2",
+        "operation_id": "dop_1",
+        "normalized_action_sha256": "b81cd03e7c0d8d6322bdc03f0d56c188ec3eae766094da7627a6dc7c8080466a"
+      },
+      "result": "granted"
+    },
+    {
+      "id": "again",
+      "operation_state": "DEVICE_OPERATION_STATE_RUNNING",
+      "request": {
+        "enrollment_generation": "2",
+        "operation_id": "dop_1",
+        "normalized_action_sha256": "b81cd03e7c0d8d6322bdc03f0d56c188ec3eae766094da7627a6dc7c8080466a"
+      },
+      "result": "already_claimed"
+    },
+    {
+      "id": "again_claimed",
+      "operation_state": "DEVICE_OPERATION_STATE_CLAIMED",
+      "request": {
+        "enrollment_generation": "2",
+        "operation_id": "dop_1",
+        "normalized_action_sha256": "b81cd03e7c0d8d6322bdc03f0d56c188ec3eae766094da7627a6dc7c8080466a"
+      },
+      "result": "already_claimed"
+    },
+    {
+      "id": "other_action",
+      "operation_state": "DEVICE_OPERATION_STATE_QUEUED",
+      "request": {
+        "enrollment_generation": "2",
+        "operation_id": "dop_1",
+        "normalized_action_sha256": "3895442fe11df54ab0a5c50c5dd9fb6ed3101b5b75556be12c3ec3bdbfe96ae4"
+      },
+      "result": "operation_conflict"
+    },
+    {
+      "id": "old_generation",
+      "operation_state": "DEVICE_OPERATION_STATE_QUEUED",
+      "request": {
+        "enrollment_generation": "1",
+        "operation_id": "dop_1",
+        "normalized_action_sha256": "b81cd03e7c0d8d6322bdc03f0d56c188ec3eae766094da7627a6dc7c8080466a"
+      },
+      "result": "operation_conflict"
+    },
+    {
+      "id": "new_generation",
+      "operation_state": "DEVICE_OPERATION_STATE_QUEUED",
+      "request": {
+        "enrollment_generation": "3",
+        "operation_id": "dop_1",
+        "normalized_action_sha256": "b81cd03e7c0d8d6322bdc03f0d56c188ec3eae766094da7627a6dc7c8080466a"
+      },
+      "result": "operation_conflict"
+    },
+    {
+      "id": "cancelled",
+      "operation_state": "DEVICE_OPERATION_STATE_CANCELLED",
+      "request": {
+        "enrollment_generation": "2",
+        "operation_id": "dop_1",
+        "normalized_action_sha256": "b81cd03e7c0d8d6322bdc03f0d56c188ec3eae766094da7627a6dc7c8080466a"
+      },
+      "result": "operation_not_startable"
+    },
+    {
+      "id": "succeeded",
+      "operation_state": "DEVICE_OPERATION_STATE_SUCCEEDED",
+      "request": {
+        "enrollment_generation": "2",
+        "operation_id": "dop_1",
+        "normalized_action_sha256": "b81cd03e7c0d8d6322bdc03f0d56c188ec3eae766094da7627a6dc7c8080466a"
+      },
+      "result": "operation_not_startable"
+    },
+    {
+      "id": "failed",
+      "operation_state": "DEVICE_OPERATION_STATE_FAILED",
+      "request": {
+        "enrollment_generation": "2",
+        "operation_id": "dop_1",
+        "normalized_action_sha256": "b81cd03e7c0d8d6322bdc03f0d56c188ec3eae766094da7627a6dc7c8080466a"
+      },
+      "result": "operation_not_startable"
+    },
+    {
+      "id": "uncertain",
+      "operation_state": "DEVICE_OPERATION_STATE_UNCERTAIN",
+      "request": {
+        "enrollment_generation": "2",
+        "operation_id": "dop_1",
+        "normalized_action_sha256": "b81cd03e7c0d8d6322bdc03f0d56c188ec3eae766094da7627a6dc7c8080466a"
+      },
+      "result": "already_claimed"
+    }
+  ],
+  "target_devices": [
+    {
+      "device_id": "dev_1",
+      "class_id": "dcl_server",
+      "group_ids": [
+        "dgr_web"
+      ]
+    },
+    {
+      "device_id": "dev_2",
+      "class_id": "dcl_server",
+      "group_ids": [
+        "dgr_db"
+      ]
+    },
+    {
+      "device_id": "dev_3",
+      "class_id": "dcl_laptop",
+      "group_ids": [
+        "dgr_web",
+        "dgr_eng"
+      ]
+    },
+    {
+      "device_id": "dev_4",
+      "group_ids": [
+        "dgr_eng"
+      ]
+    },
+    {
+      "device_id": "dev_5"
+    }
+  ],
+  "targets": [
+    {
+      "id": "class",
+      "target": {
+        "class_ids": [
+          "dcl_server"
+        ]
+      },
+      "matches": [
+        "dev_1",
+        "dev_2"
+      ]
+    },
+    {
+      "id": "classes",
+      "target": {
+        "class_ids": [
+          "dcl_server",
+          "dcl_laptop"
+        ]
+      },
+      "matches": [
+        "dev_1",
+        "dev_2",
+        "dev_3"
+      ]
+    },
+    {
+      "id": "group_of_several_classes",
+      "target": {
+        "group_ids": [
+          "dgr_eng"
+        ]
+      },
+      "matches": [
+        "dev_3",
+        "dev_4"
+      ]
+    },
+    {
+      "id": "class_and_group",
+      "target": {
+        "class_ids": [
+          "dcl_server"
+        ],
+        "group_ids": [
+          "dgr_web"
+        ]
+      },
+      "matches": [
+        "dev_1"
+      ]
+    },
+    {
+      "id": "devices",
+      "target": {
+        "device_ids": [
+          "dev_5",
+          "dev_1"
+        ]
+      },
+      "matches": [
+        "dev_1",
+        "dev_5"
+      ]
+    },
+    {
+      "id": "class_and_device",
+      "target": {
+        "class_ids": [
+          "dcl_laptop"
+        ],
+        "device_ids": [
+          "dev_1",
+          "dev_3"
+        ]
+      },
+      "matches": [
+        "dev_3"
+      ]
+    },
+    {
+      "id": "deleted_class",
+      "target": {
+        "class_ids": [
+          "dcl_deleted"
+        ]
+      },
+      "matches": []
+    },
+    {
+      "id": "empty_class_id",
+      "target": {
+        "class_ids": [
+          ""
+        ]
+      },
+      "matches": []
+    },
+    {
+      "id": "nothing",
+      "target": {},
+      "matches": []
+    }
+  ],
+  "restart_policies": [
+    {
+      "id": "no_restart",
+      "valid": true,
+      "body": {
+        "mode": "RESTART_MODE_NO_RESTART"
+      }
+    },
+    {
+      "id": "deferrable_default",
+      "valid": true,
+      "body": {
+        "reason": "New kernel",
+        "mode": "RESTART_MODE_DEFERRABLE"
+      }
+    },
+    {
+      "id": "deferrable",
+      "valid": true,
+      "body": {
+        "reason": "New kernel",
+        "mode": "RESTART_MODE_DEFERRABLE",
+        "defer_window_seconds": 3600
+      }
+    },
+    {
+      "id": "urgent",
+      "valid": true,
+      "body": {
+        "reason": "Security update",
+        "mode": "RESTART_MODE_URGENT",
+        "urgent_no_deferral": true,
+        "notice_seconds": 900
+      }
+    },
+    {
+      "id": "urgent_once",
+      "valid": true,
+      "body": {
+        "reason": "Security update",
+        "mode": "RESTART_MODE_URGENT"
+      }
+    },
+    {
+      "id": "window",
+      "valid": true,
+      "body": {
+        "reason": "New kernel",
+        "mode": "RESTART_MODE_WINDOW",
+        "maintenance_window": {
+          "start_minute": 120,
+          "end_minute": 240
+        }
+      }
+    },
+    {
+      "id": "window_over_midnight",
+      "valid": true,
+      "body": {
+        "reason": "New kernel",
+        "mode": "RESTART_MODE_WINDOW",
+        "maintenance_window": {
+          "start_minute": 1380,
+          "end_minute": 0
+        }
+      }
+    },
+    {
+      "id": "unspecified",
+      "valid": false,
+      "body": {
+        "reason": "New kernel"
+      }
+    },
+    {
+      "id": "no_reason",
+      "valid": false,
+      "body": {
+        "mode": "RESTART_MODE_DEFERRABLE"
+      }
+    },
+    {
+      "id": "defer_zero",
+      "valid": false,
+      "body": {
+        "reason": "x",
+        "mode": "RESTART_MODE_DEFERRABLE",
+        "defer_window_seconds": 0
+      }
+    },
+    {
+      "id": "deferrable_without_deferral",
+      "valid": false,
+      "body": {
+        "reason": "x",
+        "mode": "RESTART_MODE_DEFERRABLE",
+        "urgent_no_deferral": true
+      }
+    },
+    {
+      "id": "urgent_with_defer_window",
+      "valid": false,
+      "body": {
+        "reason": "x",
+        "mode": "RESTART_MODE_URGENT",
+        "defer_window_seconds": 60
+      }
+    },
+    {
+      "id": "window_missing",
+      "valid": false,
+      "body": {
+        "reason": "x",
+        "mode": "RESTART_MODE_WINDOW"
+      }
+    },
+    {
+      "id": "window_half",
+      "valid": false,
+      "body": {
+        "reason": "x",
+        "mode": "RESTART_MODE_WINDOW",
+        "maintenance_window": {
+          "start_minute": 120
+        }
+      }
+    },
+    {
+      "id": "window_empty",
+      "valid": false,
+      "body": {
+        "reason": "x",
+        "mode": "RESTART_MODE_WINDOW",
+        "maintenance_window": {
+          "start_minute": 120,
+          "end_minute": 120
+        }
+      }
+    },
+    {
+      "id": "window_out_of_day",
+      "valid": false,
+      "body": {
+        "reason": "x",
+        "mode": "RESTART_MODE_WINDOW",
+        "maintenance_window": {
+          "start_minute": 120,
+          "end_minute": 1440
+        }
+      }
+    },
+    {
+      "id": "notice_without_urgent",
+      "valid": false,
+      "body": {
+        "reason": "x",
+        "mode": "RESTART_MODE_DEFERRABLE",
+        "notice_seconds": 60
+      }
+    }
+  ],
+  "restart_decisions": [
+    {
+      "id": "now",
+      "notice": {
+        "notice_id": "rno_1",
+        "operation_id": "dop_1",
+        "reason": "New kernel",
+        "scheduled_at": "2027-01-02T10:00:00Z",
+        "defer_until": "2027-01-02T20:00:00Z",
+        "delivery_channel": "NOTICE_DELIVERY_CHANNEL_DESKTOP"
+      },
+      "decision": {
+        "notice_id": "rno_1",
+        "choice": "RESTART_CHOICE_RESTART_NOW"
+      },
+      "valid": true
+    },
+    {
+      "id": "defer",
+      "notice": {
+        "notice_id": "rno_1",
+        "operation_id": "dop_1",
+        "reason": "New kernel",
+        "scheduled_at": "2027-01-02T10:00:00Z",
+        "defer_until": "2027-01-02T20:00:00Z",
+        "delivery_channel": "NOTICE_DELIVERY_CHANNEL_DESKTOP"
+      },
+      "decision": {
+        "notice_id": "rno_1",
+        "choice": "RESTART_CHOICE_DEFER",
+        "defer_until": "2027-01-02T15:00:00Z"
+      },
+      "valid": true
+    },
+    {
+      "id": "defer_to_the_end",
+      "notice": {
+        "notice_id": "rno_1",
+        "operation_id": "dop_1",
+        "reason": "New kernel",
+        "scheduled_at": "2027-01-02T10:00:00Z",
+        "defer_until": "2027-01-02T20:00:00Z",
+        "delivery_channel": "NOTICE_DELIVERY_CHANNEL_DESKTOP"
+      },
+      "decision": {
+        "notice_id": "rno_1",
+        "choice": "RESTART_CHOICE_DEFER",
+        "defer_until": "2027-01-02T20:00:00Z"
+      },
+      "valid": true
+    },
+    {
+      "id": "defer_too_long",
+      "notice": {
+        "notice_id": "rno_1",
+        "operation_id": "dop_1",
+        "reason": "New kernel",
+        "scheduled_at": "2027-01-02T10:00:00Z",
+        "defer_until": "2027-01-02T20:00:00Z",
+        "delivery_channel": "NOTICE_DELIVERY_CHANNEL_DESKTOP"
+      },
+      "decision": {
+        "notice_id": "rno_1",
+        "choice": "RESTART_CHOICE_DEFER",
+        "defer_until": "2027-01-02T20:01:00Z"
+      },
+      "valid": false
+    },
+    {
+      "id": "defer_to_earlier",
+      "notice": {
+        "notice_id": "rno_1",
+        "operation_id": "dop_1",
+        "reason": "New kernel",
+        "scheduled_at": "2027-01-02T10:00:00Z",
+        "defer_until": "2027-01-02T20:00:00Z",
+        "delivery_channel": "NOTICE_DELIVERY_CHANNEL_DESKTOP"
+      },
+      "decision": {
+        "notice_id": "rno_1",
+        "choice": "RESTART_CHOICE_DEFER",
+        "defer_until": "2027-01-02T09:59:00Z"
+      },
+      "valid": false
+    },
+    {
+      "id": "defer_without_time",
+      "notice": {
+        "notice_id": "rno_1",
+        "operation_id": "dop_1",
+        "reason": "New kernel",
+        "scheduled_at": "2027-01-02T10:00:00Z",
+        "defer_until": "2027-01-02T20:00:00Z",
+        "delivery_channel": "NOTICE_DELIVERY_CHANNEL_DESKTOP"
+      },
+      "decision": {
+        "notice_id": "rno_1",
+        "choice": "RESTART_CHOICE_DEFER"
+      },
+      "valid": false
+    },
+    {
+      "id": "now_with_time",
+      "notice": {
+        "notice_id": "rno_1",
+        "operation_id": "dop_1",
+        "reason": "New kernel",
+        "scheduled_at": "2027-01-02T10:00:00Z",
+        "defer_until": "2027-01-02T20:00:00Z",
+        "delivery_channel": "NOTICE_DELIVERY_CHANNEL_DESKTOP"
+      },
+      "decision": {
+        "notice_id": "rno_1",
+        "choice": "RESTART_CHOICE_RESTART_NOW",
+        "defer_until": "2027-01-02T15:00:00Z"
+      },
+      "valid": false
+    },
+    {
+      "id": "no_choice",
+      "notice": {
+        "notice_id": "rno_1",
+        "operation_id": "dop_1",
+        "reason": "New kernel",
+        "scheduled_at": "2027-01-02T10:00:00Z",
+        "defer_until": "2027-01-02T20:00:00Z",
+        "delivery_channel": "NOTICE_DELIVERY_CHANNEL_DESKTOP"
+      },
+      "decision": {
+        "notice_id": "rno_1"
+      },
+      "valid": false
+    },
+    {
+      "id": "old_notice",
+      "notice": {
+        "notice_id": "rno_1",
+        "operation_id": "dop_1",
+        "reason": "New kernel",
+        "scheduled_at": "2027-01-02T10:00:00Z",
+        "defer_until": "2027-01-02T20:00:00Z",
+        "delivery_channel": "NOTICE_DELIVERY_CHANNEL_DESKTOP"
+      },
+      "decision": {
+        "notice_id": "rno_0",
+        "choice": "RESTART_CHOICE_RESTART_NOW"
+      },
+      "valid": false
+    },
+    {
+      "id": "urgent_defer",
+      "notice": {
+        "notice_id": "rno_2",
+        "operation_id": "dop_1",
+        "reason": "Security update",
+        "scheduled_at": "2027-01-02T10:00:00Z",
+        "urgent_no_deferral": true,
+        "delivery_channel": "NOTICE_DELIVERY_CHANNEL_DESKTOP"
+      },
+      "decision": {
+        "notice_id": "rno_2",
+        "choice": "RESTART_CHOICE_DEFER",
+        "defer_until": "2027-01-02T15:00:00Z"
+      },
+      "valid": false
+    },
+    {
+      "id": "urgent_now",
+      "notice": {
+        "notice_id": "rno_2",
+        "operation_id": "dop_1",
+        "reason": "Security update",
+        "scheduled_at": "2027-01-02T10:00:00Z",
+        "urgent_no_deferral": true,
+        "delivery_channel": "NOTICE_DELIVERY_CHANNEL_DESKTOP"
+      },
+      "decision": {
+        "notice_id": "rno_2",
+        "choice": "RESTART_CHOICE_RESTART_NOW"
+      },
+      "valid": true
+    }
+  ],
+  "postures": [
+    {
+      "id": "standard",
+      "binding": {
+        "fort_id": "fort_home",
+        "device_id": "dev_1",
+        "enrollment_generation": "2",
+        "device_key_thumbprint": "78d446a7cddc42d1a6e3343a7921b35aa21621864f8fb081c9f7d080bab8ad75",
+        "scope": "ENROLLMENT_SCOPE_FULL_MACHINE"
+      },
+      "now": "2027-01-02T10:00:00Z",
+      "device": {
+        "device_id": "dev_1",
+        "enrollment_generation": "2",
+        "hostname": "kitchen-laptop",
+        "state": "DEVICE_STATE_ONLINE",
+        "key_protection": "KEY_PROTECTION_SOFTWARE_ROOT_ONLY"
+      },
+      "satisfied": []
+    },
+    {
+      "id": "reported_only",
+      "binding": {
+        "fort_id": "fort_home",
+        "device_id": "dev_1",
+        "enrollment_generation": "2",
+        "device_key_thumbprint": "78d446a7cddc42d1a6e3343a7921b35aa21621864f8fb081c9f7d080bab8ad75",
+        "scope": "ENROLLMENT_SCOPE_FULL_MACHINE"
+      },
+      "now": "2027-01-02T10:00:00Z",
+      "device": {
+        "device_id": "dev_1",
+        "enrollment_generation": "2",
+        "hostname": "kitchen-laptop",
+        "state": "DEVICE_STATE_ONLINE",
+        "key_protection": "KEY_PROTECTION_TPM2_NON_EXPORTABLE",
+        "reported_posture": {
+          "secure_boot_state": "SECURE_BOOT_STATE_ENABLED",
+          "tpm2_state": "TPM2_STATE_AVAILABLE",
+          "disk_encryption_state": "DISK_ENCRYPTION_STATE_ENCRYPTED",
+          "recovery_escrow_state": "RECOVERY_ESCROW_STATE_NOT_ESCROWED",
+          "firmware_lock_state": "FIRMWARE_LOCK_STATE_LOCKED",
+          "os_family": "OS_FAMILY_FEDORA"
+        }
+      },
+      "satisfied": []
+    },
+    {
+      "id": "verified",
+      "binding": {
+        "fort_id": "fort_home",
+        "device_id": "dev_1",
+        "enrollment_generation": "2",
+        "device_key_thumbprint": "78d446a7cddc42d1a6e3343a7921b35aa21621864f8fb081c9f7d080bab8ad75",
+        "scope": "ENROLLMENT_SCOPE_FULL_MACHINE"
+      },
+      "now": "2027-01-02T10:00:00Z",
+      "device": {
+        "device_id": "dev_1",
+        "enrollment_generation": "2",
+        "hostname": "kitchen-laptop",
+        "state": "DEVICE_STATE_ONLINE",
+        "key_protection": "KEY_PROTECTION_TPM2_NON_EXPORTABLE",
+        "reported_posture": {
+          "secure_boot_state": "SECURE_BOOT_STATE_ENABLED",
+          "tpm2_state": "TPM2_STATE_AVAILABLE",
+          "disk_encryption_state": "DISK_ENCRYPTION_STATE_ENCRYPTED",
+          "recovery_escrow_state": "RECOVERY_ESCROW_STATE_NOT_ESCROWED",
+          "firmware_lock_state": "FIRMWARE_LOCK_STATE_LOCKED",
+          "os_family": "OS_FAMILY_FEDORA"
+        },
+        "verified_posture": {
+          "binding": {
+            "fort_id": "fort_home",
+            "device_id": "dev_1",
+            "enrollment_generation": "2",
+            "device_key_thumbprint": "78d446a7cddc42d1a6e3343a7921b35aa21621864f8fb081c9f7d080bab8ad75",
+            "scope": "ENROLLMENT_SCOPE_FULL_MACHINE"
+          },
+          "checks": [
+            {
+              "check": "POSTURE_CHECK_DEVICE_KEY_IN_TPM2",
+              "result": "POSTURE_CHECK_RESULT_SATISFIED"
+            },
+            {
+              "check": "POSTURE_CHECK_SECURE_BOOT",
+              "result": "POSTURE_CHECK_RESULT_NOT_SATISFIED"
+            },
+            {
+              "check": "POSTURE_CHECK_DISK_ENCRYPTION"
+            }
+          ],
+          "verified_at": "2027-01-02T08:20:00Z",
+          "expires_at": "2027-01-02T11:40:00Z",
+          "evidence_sha256": "ee8250fb76e094b34b471f13a73dbbe51d1ae142e9df59d7c0d31ec20f0a0a8e"
+        }
+      },
+      "satisfied": [
+        "POSTURE_CHECK_DEVICE_KEY_IN_TPM2"
+      ]
+    },
+    {
+      "id": "verified_expired",
+      "binding": {
+        "fort_id": "fort_home",
+        "device_id": "dev_1",
+        "enrollment_generation": "2",
+        "device_key_thumbprint": "78d446a7cddc42d1a6e3343a7921b35aa21621864f8fb081c9f7d080bab8ad75",
+        "scope": "ENROLLMENT_SCOPE_FULL_MACHINE"
+      },
+      "now": "2027-01-02T10:00:00Z",
+      "device": {
+        "device_id": "dev_1",
+        "enrollment_generation": "2",
+        "hostname": "kitchen-laptop",
+        "state": "DEVICE_STATE_ONLINE",
+        "verified_posture": {
+          "binding": {
+            "fort_id": "fort_home",
+            "device_id": "dev_1",
+            "enrollment_generation": "2",
+            "device_key_thumbprint": "78d446a7cddc42d1a6e3343a7921b35aa21621864f8fb081c9f7d080bab8ad75",
+            "scope": "ENROLLMENT_SCOPE_FULL_MACHINE"
+          },
+          "checks": [
+            {
+              "check": "POSTURE_CHECK_DEVICE_KEY_IN_TPM2",
+              "result": "POSTURE_CHECK_RESULT_SATISFIED"
+            },
+            {
+              "check": "POSTURE_CHECK_SECURE_BOOT",
+              "result": "POSTURE_CHECK_RESULT_NOT_SATISFIED"
+            },
+            {
+              "check": "POSTURE_CHECK_DISK_ENCRYPTION"
+            }
+          ],
+          "verified_at": "2027-01-02T08:20:00Z",
+          "expires_at": "2027-01-02T10:00:00Z",
+          "evidence_sha256": "ee8250fb76e094b34b471f13a73dbbe51d1ae142e9df59d7c0d31ec20f0a0a8e"
+        }
+      },
+      "satisfied": []
+    },
+    {
+      "id": "other_device",
+      "binding": {
+        "fort_id": "fort_home",
+        "device_id": "dev_1",
+        "enrollment_generation": "2",
+        "device_key_thumbprint": "78d446a7cddc42d1a6e3343a7921b35aa21621864f8fb081c9f7d080bab8ad75",
+        "scope": "ENROLLMENT_SCOPE_FULL_MACHINE"
+      },
+      "now": "2027-01-02T10:00:00Z",
+      "device": {
+        "device_id": "dev_1",
+        "enrollment_generation": "2",
+        "hostname": "kitchen-laptop",
+        "state": "DEVICE_STATE_ONLINE",
+        "verified_posture": {
+          "binding": {
+            "fort_id": "fort_home",
+            "device_id": "dev_2",
+            "enrollment_generation": "2",
+            "device_key_thumbprint": "78d446a7cddc42d1a6e3343a7921b35aa21621864f8fb081c9f7d080bab8ad75",
+            "scope": "ENROLLMENT_SCOPE_FULL_MACHINE"
+          },
+          "checks": [
+            {
+              "check": "POSTURE_CHECK_DEVICE_KEY_IN_TPM2",
+              "result": "POSTURE_CHECK_RESULT_SATISFIED"
+            },
+            {
+              "check": "POSTURE_CHECK_SECURE_BOOT",
+              "result": "POSTURE_CHECK_RESULT_NOT_SATISFIED"
+            },
+            {
+              "check": "POSTURE_CHECK_DISK_ENCRYPTION"
+            }
+          ],
+          "verified_at": "2027-01-02T08:20:00Z",
+          "expires_at": "2027-01-02T11:40:00Z",
+          "evidence_sha256": "ee8250fb76e094b34b471f13a73dbbe51d1ae142e9df59d7c0d31ec20f0a0a8e"
+        }
+      },
+      "satisfied": []
+    },
+    {
+      "id": "other_fort",
+      "binding": {
+        "fort_id": "fort_home",
+        "device_id": "dev_1",
+        "enrollment_generation": "2",
+        "device_key_thumbprint": "78d446a7cddc42d1a6e3343a7921b35aa21621864f8fb081c9f7d080bab8ad75",
+        "scope": "ENROLLMENT_SCOPE_FULL_MACHINE"
+      },
+      "now": "2027-01-02T10:00:00Z",
+      "device": {
+        "device_id": "dev_1",
+        "enrollment_generation": "2",
+        "hostname": "kitchen-laptop",
+        "state": "DEVICE_STATE_ONLINE",
+        "verified_posture": {
+          "binding": {
+            "fort_id": "fort_other",
+            "device_id": "dev_1",
+            "enrollment_generation": "2",
+            "device_key_thumbprint": "78d446a7cddc42d1a6e3343a7921b35aa21621864f8fb081c9f7d080bab8ad75",
+            "scope": "ENROLLMENT_SCOPE_FULL_MACHINE"
+          },
+          "checks": [
+            {
+              "check": "POSTURE_CHECK_DEVICE_KEY_IN_TPM2",
+              "result": "POSTURE_CHECK_RESULT_SATISFIED"
+            },
+            {
+              "check": "POSTURE_CHECK_SECURE_BOOT",
+              "result": "POSTURE_CHECK_RESULT_NOT_SATISFIED"
+            },
+            {
+              "check": "POSTURE_CHECK_DISK_ENCRYPTION"
+            }
+          ],
+          "verified_at": "2027-01-02T08:20:00Z",
+          "expires_at": "2027-01-02T11:40:00Z",
+          "evidence_sha256": "ee8250fb76e094b34b471f13a73dbbe51d1ae142e9df59d7c0d31ec20f0a0a8e"
+        }
+      },
+      "satisfied": []
+    },
+    {
+      "id": "old_generation",
+      "binding": {
+        "fort_id": "fort_home",
+        "device_id": "dev_1",
+        "enrollment_generation": "2",
+        "device_key_thumbprint": "78d446a7cddc42d1a6e3343a7921b35aa21621864f8fb081c9f7d080bab8ad75",
+        "scope": "ENROLLMENT_SCOPE_FULL_MACHINE"
+      },
+      "now": "2027-01-02T10:00:00Z",
+      "device": {
+        "device_id": "dev_1",
+        "enrollment_generation": "2",
+        "hostname": "kitchen-laptop",
+        "state": "DEVICE_STATE_ONLINE",
+        "verified_posture": {
+          "binding": {
+            "fort_id": "fort_home",
+            "device_id": "dev_1",
+            "enrollment_generation": "1",
+            "device_key_thumbprint": "78d446a7cddc42d1a6e3343a7921b35aa21621864f8fb081c9f7d080bab8ad75",
+            "scope": "ENROLLMENT_SCOPE_FULL_MACHINE"
+          },
+          "checks": [
+            {
+              "check": "POSTURE_CHECK_DEVICE_KEY_IN_TPM2",
+              "result": "POSTURE_CHECK_RESULT_SATISFIED"
+            },
+            {
+              "check": "POSTURE_CHECK_SECURE_BOOT",
+              "result": "POSTURE_CHECK_RESULT_NOT_SATISFIED"
+            },
+            {
+              "check": "POSTURE_CHECK_DISK_ENCRYPTION"
+            }
+          ],
+          "verified_at": "2027-01-02T08:20:00Z",
+          "expires_at": "2027-01-02T11:40:00Z",
+          "evidence_sha256": "ee8250fb76e094b34b471f13a73dbbe51d1ae142e9df59d7c0d31ec20f0a0a8e"
+        }
+      },
+      "satisfied": []
+    },
+    {
+      "id": "other_key",
+      "binding": {
+        "fort_id": "fort_home",
+        "device_id": "dev_1",
+        "enrollment_generation": "2",
+        "device_key_thumbprint": "78d446a7cddc42d1a6e3343a7921b35aa21621864f8fb081c9f7d080bab8ad75",
+        "scope": "ENROLLMENT_SCOPE_FULL_MACHINE"
+      },
+      "now": "2027-01-02T10:00:00Z",
+      "device": {
+        "device_id": "dev_1",
+        "enrollment_generation": "2",
+        "hostname": "kitchen-laptop",
+        "state": "DEVICE_STATE_ONLINE",
+        "verified_posture": {
+          "binding": {
+            "fort_id": "fort_home",
+            "device_id": "dev_1",
+            "enrollment_generation": "2",
+            "device_key_thumbprint": "b307606bae3ff7d43ad0a243524a1dc93ae57f596358c00a0bd2a649e62c1abe",
+            "scope": "ENROLLMENT_SCOPE_FULL_MACHINE"
+          },
+          "checks": [
+            {
+              "check": "POSTURE_CHECK_DEVICE_KEY_IN_TPM2",
+              "result": "POSTURE_CHECK_RESULT_SATISFIED"
+            },
+            {
+              "check": "POSTURE_CHECK_SECURE_BOOT",
+              "result": "POSTURE_CHECK_RESULT_NOT_SATISFIED"
+            },
+            {
+              "check": "POSTURE_CHECK_DISK_ENCRYPTION"
+            }
+          ],
+          "verified_at": "2027-01-02T08:20:00Z",
+          "expires_at": "2027-01-02T11:40:00Z",
+          "evidence_sha256": "ee8250fb76e094b34b471f13a73dbbe51d1ae142e9df59d7c0d31ec20f0a0a8e"
+        }
+      },
+      "satisfied": []
+    },
+    {
+      "id": "no_expiry",
+      "binding": {
+        "fort_id": "fort_home",
+        "device_id": "dev_1",
+        "enrollment_generation": "2",
+        "device_key_thumbprint": "78d446a7cddc42d1a6e3343a7921b35aa21621864f8fb081c9f7d080bab8ad75",
+        "scope": "ENROLLMENT_SCOPE_FULL_MACHINE"
+      },
+      "now": "2027-01-02T10:00:00Z",
+      "device": {
+        "device_id": "dev_1",
+        "enrollment_generation": "2",
+        "hostname": "kitchen-laptop",
+        "state": "DEVICE_STATE_ONLINE",
+        "verified_posture": {
+          "binding": {
+            "fort_id": "fort_home",
+            "device_id": "dev_1",
+            "enrollment_generation": "2",
+            "device_key_thumbprint": "78d446a7cddc42d1a6e3343a7921b35aa21621864f8fb081c9f7d080bab8ad75",
+            "scope": "ENROLLMENT_SCOPE_FULL_MACHINE"
+          },
+          "checks": [
+            {
+              "check": "POSTURE_CHECK_DEVICE_KEY_IN_TPM2",
+              "result": "POSTURE_CHECK_RESULT_SATISFIED"
+            },
+            {
+              "check": "POSTURE_CHECK_SECURE_BOOT",
+              "result": "POSTURE_CHECK_RESULT_NOT_SATISFIED"
+            },
+            {
+              "check": "POSTURE_CHECK_DISK_ENCRYPTION"
+            }
+          ],
+          "verified_at": "2027-01-02T08:20:00Z",
+          "evidence_sha256": "ee8250fb76e094b34b471f13a73dbbe51d1ae142e9df59d7c0d31ec20f0a0a8e"
+        }
+      },
+      "satisfied": []
+    }
+  ],
+  "rollout_counts": [
+    {
+      "id": "update",
+      "update": true,
+      "valid": true,
+      "body": {
+        "succeeded": 150,
+        "failed": 3,
+        "offline": 12,
+        "waiting_for_restart": 20,
+        "in_progress": 9,
+        "queued": 17,
+        "cancelled": 1,
+        "uncertain": 2,
+        "device_count": 214,
+        "still_exposed": 64
+      }
+    },
+    {
+      "id": "diagnostic",
+      "update": false,
+      "valid": true,
+      "body": {
+        "succeeded": 4,
+        "offline": 1,
+        "device_count": 5
+      }
+    },
+    {
+      "id": "sum",
+      "update": true,
+      "valid": false,
+      "body": {
+        "succeeded": 150,
+        "failed": 3,
+        "offline": 12,
+        "waiting_for_restart": 20,
+        "in_progress": 9,
+        "queued": 17,
+        "cancelled": 1,
+        "uncertain": 2,
+        "device_count": 215,
+        "still_exposed": 65
+      }
+    },
+    {
+      "id": "hidden_exposure",
+      "update": true,
+      "valid": false,
+      "body": {
+        "succeeded": 150,
+        "failed": 3,
+        "offline": 12,
+        "waiting_for_restart": 20,
+        "in_progress": 9,
+        "queued": 17,
+        "cancelled": 1,
+        "uncertain": 2,
+        "device_count": 214
+      }
+    },
+    {
+      "id": "exposure_without_update",
+      "update": false,
+      "valid": false,
+      "body": {
+        "succeeded": 4,
+        "offline": 1,
+        "device_count": 5,
+        "still_exposed": 1
+      }
+    }
+  ]
+}

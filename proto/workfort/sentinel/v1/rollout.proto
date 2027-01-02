@@ -1,0 +1,634 @@
+syntax = "proto3";
+
+package workfort.sentinel.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/refs.proto";
+import "workfort/policy/v1/policy.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sentinel/v1;sentinelv1";
+
+// Rollouts, what each device does for them, restarts and the audit. Permissions and
+// refusals are in enrollment.proto.
+//
+// REST, snake_case ProtoJSON, Cache-Control: private, no-store:
+//   GET  /v1/rollouts                         query ListRolloutsRequest
+//                                             -> ListRolloutsResponse
+//   POST /v1/rollouts                         CreateRolloutRequest
+//                                             -> CreateRolloutResponse (201)
+//   GET  /v1/rollouts/{rollout_id}            GetRolloutRequest (path)
+//                                             -> GetRolloutResponse
+//   POST /v1/rollouts/{rollout_id}/pause      PauseRolloutRequest
+//                                             -> PauseRolloutResponse
+//   POST /v1/rollouts/{rollout_id}/resume     ResumeRolloutRequest
+//                                             -> ResumeRolloutResponse
+//   POST /v1/rollouts/{rollout_id}/retry-failed  RetryFailedOperationsRequest
+//                                             -> RetryFailedOperationsResponse
+//   GET  /v1/operations                       query ListDeviceOperationsRequest
+//                                             -> ListDeviceOperationsResponse
+//   GET  /v1/operations/{operation_id}        GetDeviceOperationRequest (path)
+//                                             -> GetDeviceOperationResponse
+//   GET  /v1/operations/{operation_id}/output query GetOperationOutputRequest
+//                                             -> GetOperationOutputResponse
+//   GET  /v1/audit-events                     query ListDeviceAuditEventsRequest
+//                                             -> ListDeviceAuditEventsResponse
+//
+// Reading needs devices:read. Starting a rollout needs, for every device in it,
+// devices:diagnose for a DiagnosticAction, and devices:run_managed or
+// devices:admin_autonomous for everything else. If the caller lacks it for one device,
+// the whole rollout is refused. Pause, resume and retry need devices:manage_enrollment;
+// whoever started a rollout may also pause it.
+//
+// More refusals, as a workfort.common.v1.Problem:
+//   400 target_empty            no target, or no device matches
+//   404 rollout_not_found       also operation_not_found
+//   409 idempotency_conflict    the key was used for another request
+//   409 rollout_finished        it ended, so it can't be paused or resumed
+//   409 operation_conflict      the operation ID belongs to another action or generation
+//
+// An operation runs at most once
+// ------------------------------
+// An operation ID belongs to one device, one enrollment_generation and one normalized
+// action, by the digest of that. The device writes the ID to its own disk before it
+// starts anything. The same ID with the same action is the operation that exists already,
+// also after a reconnect, and the same ID with another action or generation is a 409.
+//
+// If nobody can tell whether an action ran, for example after a crash, it is UNCERTAIN.
+// It is reconciled first, by looking at the device, and never just started again. Only
+// what is FAILED for certain can be retried, as a new operation with a new ID.
+//
+// Done means verified
+// -------------------
+// An update is SUCCEEDED only after the device checked that the new version is what runs.
+// If that needs a restart, it is WAITING_FOR_RESTART until after it, also when the
+// RestartPolicy forbids a restart.
+//
+// Flow's events are only hints to look. The state here is what counts.
+
+// RolloutTarget chooses devices. Inside one list any entry may match, and every list
+// that isn't empty must match: a class and a group mean the devices of that class in that
+// group. At least one list has an entry: there is no way to mean all devices by leaving
+// everything out.
+//
+// An unknown or deleted ID is refused in a new rollout. If a group or class is deleted
+// later, its ID matches nothing. What hasn't started by then is CANCELLED, and it never
+// turns into the devices without a class.
+message RolloutTarget {
+  repeated string group_ids = 1;
+  repeated string class_ids = 2;
+  repeated string device_ids = 3;
+}
+
+// UpdateSelection is which updates a rollout is about.
+enum UpdateSelection {
+  // Refused.
+  UPDATE_SELECTION_UNSPECIFIED = 0;
+  // Everything that has an update.
+  UPDATE_SELECTION_ALL = 1;
+  // Security updates.
+  UPDATE_SELECTION_SECURITY = 2;
+  // The packages and advisories that are named.
+  UPDATE_SELECTION_NAMED = 3;
+}
+
+// UpdateAction updates packages. What a device really does depends on its OsFamily:
+//
+//   FEDORA   ALL: FullSystemUpgrade. Otherwise a TargetedPackageUpdate
+//   ARCH     always a FullSystemUpgrade, because updating single packages breaks it. A
+//            client says so before the rollout starts
+//   other    nothing: the operation is FAILED with UNKNOWN, and never guessed
+message UpdateAction {
+  UpdateSelection selection = 1;
+  // Only with NAMED, which needs at least one of these two lists.
+  repeated string package_names = 2;
+  // For example "CVE-2026-0001" or the distribution's own ID.
+  repeated string advisory_ids = 3;
+}
+
+// DiagnosticKind is one of the questions that a device answers without changing
+// anything.
+enum DiagnosticKind {
+  // Refused.
+  DIAGNOSTIC_KIND_UNSPECIFIED = 0;
+  // Installed versions of package_names.
+  DIAGNOSTIC_KIND_PACKAGE_VERSIONS = 1;
+  // Updates that could be installed now.
+  DIAGNOSTIC_KIND_PENDING_UPDATES = 2;
+  // State of the services of the system.
+  DIAGNOSTIC_KIND_SERVICE_STATUS = 3;
+  // Latest lines of the system log.
+  DIAGNOSTIC_KIND_SYSTEM_LOG = 4;
+  // Space on the filesystems.
+  DIAGNOSTIC_KIND_DISK_SPACE = 5;
+}
+
+// DiagnosticAction reads something. It is never a command line.
+message DiagnosticAction {
+  DiagnosticKind kind = 1;
+  // Only with PACKAGE_VERSIONS, which needs at least one.
+  repeated string package_names = 2;
+}
+
+// ManagedAction runs something that an admin authorized before, by name and exact
+// version.
+message ManagedAction {
+  // Opaque ID of the authorized action.
+  string action_id = 1;
+  // SHA-256 of its definition, 64 lowercase hex digits. If the definition changed, the
+  // device refuses.
+  string definition_sha256 = 2;
+  // Only names that the definition has. Never a secret: they are shown and recorded.
+  map<string, string> parameters = 3;
+}
+
+// RestartAction restarts the device and does nothing else. When follows from the
+// RestartPolicy, which may not be NO_RESTART.
+message RestartAction {}
+
+// RolloutAction is what somebody asks for.
+message RolloutAction {
+  // Exactly one is set.
+  oneof action {
+    UpdateAction update = 1;
+    DiagnosticAction diagnostic = 2;
+    ManagedAction managed = 3;
+    RestartAction restart = 4;
+  }
+}
+
+// TargetedPackageUpdate updates some packages, with what they need. Only for a system
+// that supports it.
+message TargetedPackageUpdate {
+  // Only security updates.
+  bool security_only = 1;
+  // Sorted, each once. Empty, with advisory_ids empty too: every package with a security
+  // update. Then security_only is true.
+  repeated string package_names = 2;
+  // Sorted, each once.
+  repeated string advisory_ids = 3;
+}
+
+// FullSystemUpgrade updates the whole system.
+message FullSystemUpgrade {}
+
+// NormalizedAction is exactly what one device does. Sentinel makes it from the
+// RolloutAction and the OsFamily of the device, and the device runs nothing else.
+//
+// Its digest is the SHA-256, as 64 lowercase hex digits, of the message as snake_case
+// ProtoJSON without unset fields, in the form of RFC 8785 (JCS).
+message NormalizedAction {
+  // Exactly one is set.
+  oneof action {
+    TargetedPackageUpdate targeted_update = 1;
+    FullSystemUpgrade full_upgrade = 2;
+    DiagnosticAction diagnostic = 3;
+    ManagedAction managed = 4;
+    RestartAction restart = 5;
+  }
+}
+
+// RestartMode is what happens when an action needs a restart.
+enum RestartMode {
+  // Refused.
+  RESTART_MODE_UNSPECIFIED = 0;
+  // Never restarts by itself. The operation stays WAITING_FOR_RESTART until somebody
+  // restarts the device.
+  RESTART_MODE_NO_RESTART = 1;
+  // A person at the device may put it off, up to defer_window_seconds.
+  RESTART_MODE_DEFERRABLE = 2;
+  // Soon, after notice_seconds.
+  RESTART_MODE_URGENT = 3;
+  // In the next maintenance_window.
+  RESTART_MODE_WINDOW = 4;
+}
+
+// LocalMaintenanceWindow is a time of every day, in the time zone of the device.
+message LocalMaintenanceWindow {
+  // Minutes after midnight, 0 to 1439. Both always sent: 0 is midnight.
+  optional int32 start_minute = 1;
+  // Not included. Before start_minute: the window ends on the next day. The same value as
+  // start_minute is refused.
+  optional int32 end_minute = 2;
+}
+
+// RestartPolicy is when a device may restart for an action.
+message RestartPolicy {
+  // Why, for the people at the device. Safe to show. Required, except with NO_RESTART.
+  string reason = 1;
+  RestartMode mode = 2;
+  // Only with DEFERRABLE: how long after the first notice a person may put the restart
+  // off. At least 1. Absent: 86400, a day.
+  optional int32 defer_window_seconds = 3;
+  // Only with URGENT: nobody may put it off. It is announced all the same. An URGENT
+  // restart without this may be put off once, by notice_seconds.
+  bool urgent_no_deferral = 4;
+  // Only with WINDOW, and required there.
+  LocalMaintenanceWindow maintenance_window = 5;
+  // Only with URGENT: time between the notice and the restart. At least 1. Absent: 900,
+  // a quarter of an hour.
+  optional int32 notice_seconds = 6;
+}
+
+// RolloutState is the state of a whole rollout.
+enum RolloutState {
+  ROLLOUT_STATE_UNSPECIFIED = 0;
+  // Devices may start.
+  ROLLOUT_STATE_ACTIVE = 1;
+  // Nothing new starts, also no retry and no device that comes back online. What runs
+  // finishes.
+  ROLLOUT_STATE_PAUSED = 2;
+  // Final. Every operation ended, and none FAILED.
+  ROLLOUT_STATE_COMPLETED = 3;
+  // Every operation ended, and at least one FAILED. A retry makes it ACTIVE again.
+  ROLLOUT_STATE_FAILED = 4;
+}
+
+// RolloutCounts counts devices. Each is in exactly one of the first eight numbers, which
+// add up to device_count. A device that was retried counts by its latest operation.
+message RolloutCounts {
+  // SUCCEEDED.
+  int32 succeeded = 1;
+  // FAILED.
+  int32 failed = 2;
+  // QUEUED, and the device is offline.
+  int32 offline = 3;
+  // WAITING_FOR_RESTART.
+  int32 waiting_for_restart = 4;
+  // CLAIMED, RUNNING or VERIFYING.
+  int32 in_progress = 5;
+  // QUEUED, and the device is online.
+  int32 queued = 6;
+  // CANCELLED.
+  int32 cancelled = 7;
+  // UNCERTAIN.
+  int32 uncertain = 8;
+  // All devices of the rollout.
+  int32 device_count = 9;
+  // Only for an UpdateAction, otherwise 0: devices that aren't proven to have the update,
+  // for whatever reason. It is device_count - succeeded, and overlaps the other numbers.
+  int32 still_exposed = 10;
+}
+
+// RolloutClassCounts is the part of a rollout in one device class.
+message RolloutClassCounts {
+  // Absent: the devices without a class.
+  optional string class_id = 1;
+  RolloutCounts counts = 2;
+}
+
+// GoverningPolicy is the rule that allowed something, as it was at that moment.
+message GoverningPolicy {
+  // Capability that was needed, for example "devices:admin_autonomous".
+  string capability = 1;
+  // workfort.policy.v1.PolicyRevision.revision of Sentinel's policy.
+  int64 policy_revision = 2;
+  // Grant that gave it.
+  workfort.policy.v1.GrantSource source = 3;
+}
+
+// Rollout is one action on many devices. It is also used for a single one.
+message Rollout {
+  // Opaque ("rol_...").
+  string rollout_id = 1;
+  // For people.
+  string name = 2;
+  RolloutTarget target = 3;
+  RolloutAction action = 4;
+  RestartPolicy restart_policy = 5;
+  RolloutState state = 6;
+  RolloutCounts counts = 7;
+  // One for each class that has a device in it, and one without class_id if a device has
+  // none. Their counts add up to counts.
+  repeated RolloutClassCounts class_counts = 8;
+  // Who really started it: kind is "user", "agent" or "service". An agent is recorded as
+  // itself, and never under the name of a person.
+  workfort.common.v1.ActorRef initiator = 9;
+  GoverningPolicy governing_policy = 10;
+  google.protobuf.Timestamp created_at = 11;
+  // Absent until it is COMPLETED or FAILED.
+  google.protobuf.Timestamp finished_at = 12;
+}
+
+// DeviceOperationState is the state of one action on one device.
+enum DeviceOperationState {
+  DEVICE_OPERATION_STATE_UNSPECIFIED = 0;
+  // The device hasn't taken it.
+  DEVICE_OPERATION_STATE_QUEUED = 1;
+  // The device took it, and hasn't said that it started.
+  DEVICE_OPERATION_STATE_CLAIMED = 2;
+  DEVICE_OPERATION_STATE_RUNNING = 3;
+  // Installed, but the old version still runs.
+  DEVICE_OPERATION_STATE_WAITING_FOR_RESTART = 4;
+  // Checking that it worked.
+  DEVICE_OPERATION_STATE_VERIFYING = 5;
+  // Final. It worked, and that was checked.
+  DEVICE_OPERATION_STATE_SUCCEEDED = 6;
+  // Final. It is certain that it didn't work.
+  DEVICE_OPERATION_STATE_FAILED = 7;
+  // Final. It never started.
+  DEVICE_OPERATION_STATE_CANCELLED = 8;
+  // It may have run. Must be reconciled before anything else, and can't be retried.
+  DEVICE_OPERATION_STATE_UNCERTAIN = 9;
+}
+
+// FailureReason is why an operation failed, if the device knows for certain.
+enum FailureReason {
+  // Not failed, or not said.
+  FAILURE_REASON_UNSPECIFIED = 0;
+  FAILURE_REASON_DISK_FULL = 1;
+  FAILURE_REASON_DOWNLOAD_FAILED = 2;
+  FAILURE_REASON_PACKAGE_CONFLICT = 3;
+  // It ran, but the check afterwards found that it didn't work.
+  FAILURE_REASON_VERIFICATION_FAILED = 4;
+  FAILURE_REASON_TIMED_OUT = 5;
+  // Not clear. A client shows the exit code and the output, and no guess.
+  FAILURE_REASON_UNKNOWN = 6;
+}
+
+// OperationVerificationOutcome is the result of a VerificationResult.
+enum OperationVerificationOutcome {
+  // Not checked yet.
+  OPERATION_VERIFICATION_OUTCOME_UNSPECIFIED = 0;
+  OPERATION_VERIFICATION_OUTCOME_PASSED = 1;
+  OPERATION_VERIFICATION_OUTCOME_FAILED = 2;
+}
+
+// VerificationResult is the check of the device after the action, and after the restart
+// if it needed one.
+message VerificationResult {
+  OperationVerificationOutcome outcome = 1;
+  // By the clock of the device.
+  google.protobuf.Timestamp checked_at = 2;
+  // Short, safe to show.
+  string detail = 3;
+}
+
+// DeviceOperation is one action on one device.
+message DeviceOperation {
+  // Opaque ("dop_..."). See "An operation runs at most once".
+  string operation_id = 1;
+  string device_id = 2;
+  // The enrollment that it is for. It ends with it.
+  int64 enrollment_generation = 3;
+  string rollout_id = 4;
+  NormalizedAction normalized_action = 5;
+  // Digest of normalized_action, as described there.
+  string normalized_action_sha256 = 6;
+  DeviceOperationState state = 7;
+  // Only with FAILED, and never UNSPECIFIED there.
+  FailureReason failure_reason = 8;
+  // Exit code of what ran. Absent when there is none. 0 alone is no success.
+  optional int32 exit_code = 9;
+  // The action works only after a restart.
+  bool reboot_required = 10;
+  // Absent until the device checked. SUCCEEDED always has one that PASSED.
+  VerificationResult verification = 11;
+  // The FAILED operation that this one repeats. Absent for the first one.
+  optional string retry_of_operation_id = 12;
+  // Always sent. The times below are absent until they happen.
+  google.protobuf.Timestamp created_at = 13;
+  google.protobuf.Timestamp claimed_at = 14;
+  google.protobuf.Timestamp started_at = 15;
+  google.protobuf.Timestamp finished_at = 16;
+  // Last report of the device about it.
+  google.protobuf.Timestamp updated_at = 17;
+}
+
+// OutputStream says where output came from.
+enum OutputStream {
+  OUTPUT_STREAM_UNSPECIFIED = 0;
+  OUTPUT_STREAM_STDOUT = 1;
+  OUTPUT_STREAM_STDERR = 2;
+}
+
+// OutputChunk is a piece of the output of an operation.
+message OutputChunk {
+  // 1 for the first chunk of an operation, then always one more. The same sequence always
+  // has the same bytes, so a chunk that is sent again is dropped.
+  int64 sequence = 1;
+  OutputStream stream = 2;
+  // At most 65536 bytes, not empty. Untrusted, and may end in the middle of a character:
+  // a client joins the chunks of a stream before it decodes them, and never runs or
+  // renders what is in them.
+  bytes data = 3;
+}
+
+// NoticeDeliveryChannel is how a RestartNotice reached the people at the device.
+enum NoticeDeliveryChannel {
+  // Not known yet. Never shown as delivered.
+  NOTICE_DELIVERY_CHANNEL_UNSPECIFIED = 0;
+  // Shown by WorkFort Desktop, where a person can answer.
+  NOTICE_DELIVERY_CHANNEL_DESKTOP = 1;
+  // Written to the open terminals. Nobody may have seen it, and nobody can answer.
+  NOTICE_DELIVERY_CHANNEL_TERMINAL_BEST_EFFORT = 2;
+  // There was no way to show it. Nobody was warned.
+  NOTICE_DELIVERY_CHANNEL_NONE = 3;
+}
+
+// RestartNotice announces a restart. Also an urgent one is announced.
+message RestartNotice {
+  // Opaque ("rno_...").
+  string notice_id = 1;
+  string operation_id = 2;
+  // RestartPolicy.reason.
+  string reason = 3;
+  // When the device restarts, if nobody decides otherwise. Always sent.
+  google.protobuf.Timestamp scheduled_at = 4;
+  // Latest time that a person may put it off to. Absent: it can't be put off.
+  google.protobuf.Timestamp defer_until = 5;
+  // Then defer_until is absent.
+  bool urgent_no_deferral = 6;
+  NoticeDeliveryChannel delivery_channel = 7;
+}
+
+// CreateRolloutRequest starts a rollout at once. Who starts it, and by which policy, is
+// from the login of the caller: the request has no field for it.
+message CreateRolloutRequest {
+  // Required, at most 128 characters. The same key and request gets the same rollout.
+  string idempotency_key = 1;
+  // Required.
+  string name = 2;
+  RolloutTarget target = 3;
+  RolloutAction action = 4;
+  // Required, except for a DiagnosticAction, which may not have one.
+  RestartPolicy restart_policy = 5;
+}
+
+message CreateRolloutResponse {
+  Rollout rollout = 1;
+}
+
+// GetRolloutRequest names the rollout in the path.
+message GetRolloutRequest {
+  string rollout_id = 1;
+}
+
+message GetRolloutResponse {
+  Rollout rollout = 1;
+}
+
+// ListRolloutsRequest has the query parameters.
+message ListRolloutsRequest {
+  // UNSPECIFIED: all.
+  RolloutState state = 1;
+  // Absent or 0: 50. At most 200.
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+// ListRolloutsResponse is one page, newest first.
+message ListRolloutsResponse {
+  repeated Rollout rollouts = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+// PauseRolloutRequest stops everything of a rollout that hasn't started, also on devices
+// that are offline now. Pausing a paused one changes nothing.
+message PauseRolloutRequest {
+  // From the path. Optional in the body, where it must match.
+  string rollout_id = 1;
+  // For the audit.
+  string reason = 2;
+}
+
+message PauseRolloutResponse {
+  Rollout rollout = 1;
+}
+
+// ResumeRolloutRequest lets the devices of a paused rollout start again.
+message ResumeRolloutRequest {
+  // From the path. Optional in the body, where it must match.
+  string rollout_id = 1;
+}
+
+message ResumeRolloutResponse {
+  Rollout rollout = 1;
+}
+
+// RetryFailedOperationsRequest starts a new operation for each device whose latest one
+// is FAILED. Never for one that is UNCERTAIN.
+message RetryFailedOperationsRequest {
+  // From the path. Optional in the body, where it must match.
+  string rollout_id = 1;
+  // As in CreateRolloutRequest.
+  string idempotency_key = 2;
+  // Only these devices. One whose latest operation isn't FAILED refuses the whole
+  // request. Empty: all that failed.
+  repeated string device_ids = 3;
+}
+
+message RetryFailedOperationsResponse {
+  Rollout rollout = 1;
+  // Devices that got a new operation.
+  int32 retried_count = 2;
+  // Devices that were left out because their latest operation is UNCERTAIN.
+  int32 uncertain_count = 3;
+}
+
+// ListDeviceOperationsRequest has the query parameters. All that are set must match.
+message ListDeviceOperationsRequest {
+  string rollout_id = 1;
+  string device_id = 2;
+  string group_id = 3;
+  string class_id = 4;
+  // UNSPECIFIED: all.
+  DeviceOperationState state = 5;
+  // Absent or 0: 50. At most 200.
+  int32 page_size = 6;
+  string page_token = 7;
+}
+
+// ListDeviceOperationsResponse is one page, newest first.
+message ListDeviceOperationsResponse {
+  repeated DeviceOperation operations = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+  // Only with rollout_id: counts of its devices that match group_id and class_id,
+  // whatever state was asked for.
+  RolloutCounts counts = 3;
+}
+
+// GetDeviceOperationRequest names the operation in the path.
+message GetDeviceOperationRequest {
+  string operation_id = 1;
+}
+
+message GetDeviceOperationResponse {
+  DeviceOperation operation = 1;
+  // The current notice. Absent if no restart is planned.
+  RestartNotice restart_notice = 2;
+}
+
+// GetOperationOutputRequest reads output, also while the operation runs.
+message GetOperationOutputRequest {
+  // From the path.
+  string operation_id = 1;
+  // Query. Only chunks after this one. 0: from the start.
+  int64 after_sequence = 2;
+}
+
+message GetOperationOutputResponse {
+  // In order. Not always all there are: ask again with the last sequence.
+  repeated OutputChunk chunks = 1;
+  // The operation ended, and there is nothing after these chunks.
+  bool complete = 2;
+}
+
+// DeviceAuditOutcome is how something ended.
+enum DeviceAuditOutcome {
+  DEVICE_AUDIT_OUTCOME_UNSPECIFIED = 0;
+  DEVICE_AUDIT_OUTCOME_SUCCEEDED = 1;
+  DEVICE_AUDIT_OUTCOME_FAILED = 2;
+  // Refused by a check, so nothing happened.
+  DEVICE_AUDIT_OUTCOME_DENIED = 3;
+  // Not known whether it happened.
+  DEVICE_AUDIT_OUTCOME_UNCERTAIN = 4;
+}
+
+// DeviceAuditEvent is one entry of the audit. It never changes, and has no token,
+// credential, key or recovery key.
+message DeviceAuditEvent {
+  // Opaque ("dae_...").
+  string event_id = 1;
+  google.protobuf.Timestamp occurred_at = 2;
+  // Who really did it: kind is "user", "agent", "service" or "device". An agent is never
+  // recorded as a person, also when it acts alone.
+  workfort.common.v1.ActorRef actor = 3;
+  // Absent for what a device did by itself, and for what no policy allowed.
+  GoverningPolicy governing_policy = 4;
+  // Open name of what was done, for example "rollout.create", "operation.finish" or
+  // "device.release".
+  string action = 5;
+  // Empty when it is about no device.
+  string device_id = 6;
+  // 0 without a device.
+  int64 enrollment_generation = 7;
+  // Empty when it is about no operation.
+  string operation_id = 8;
+  // Empty when it is about no rollout.
+  string rollout_id = 9;
+  DeviceAuditOutcome outcome = 10;
+  // Short, safe to show.
+  string detail = 11;
+}
+
+// ListDeviceAuditEventsRequest has the query parameters. All that are set must match.
+message ListDeviceAuditEventsRequest {
+  string device_id = 1;
+  string rollout_id = 2;
+  string operation_id = 3;
+  // ActorRef.id.
+  string actor_id = 4;
+  // Absent or 0: 50. At most 200.
+  int32 page_size = 5;
+  string page_token = 6;
+}
+
+// ListDeviceAuditEventsResponse is one page, newest first. Only events about devices that
+// the caller may read.
+message ListDeviceAuditEventsResponse {
+  repeated DeviceAuditEvent events = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}

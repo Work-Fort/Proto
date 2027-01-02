@@ -1,0 +1,342 @@
+import { create, equals, fromBinary, fromJson, toBinary, type DescMessage, type JsonValue, type MessageShape } from "@bufbuild/protobuf";
+import { timestampDate } from "@bufbuild/protobuf/wkt";
+import { createHash, createPublicKey, verify } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+
+import * as proto from "./index.js";
+import { file_workfort_sentinel_v1_binding } from "./gen/workfort/sentinel/v1/binding_pb.js";
+import { file_workfort_sentinel_v1_device_protocol } from "./gen/workfort/sentinel/v1/device_protocol_pb.js";
+import { file_workfort_sentinel_v1_enrollment } from "./gen/workfort/sentinel/v1/enrollment_pb.js";
+import { file_workfort_sentinel_v1_inventory } from "./gen/workfort/sentinel/v1/inventory_pb.js";
+import { file_workfort_sentinel_v1_posture } from "./gen/workfort/sentinel/v1/posture_pb.js";
+import { file_workfort_sentinel_v1_rollout } from "./gen/workfort/sentinel/v1/rollout_pb.js";
+
+const {
+  DeviceKeyAlgorithm,
+  DeviceOperationState: State,
+  DiagnosticKind,
+  OsFamily,
+  PostureCheck,
+  PostureCheckResult,
+  RestartChoice,
+  RestartMode,
+  UpdateSelection,
+} = proto;
+
+interface Body {
+  id: string;
+  type: string;
+  body: JsonValue;
+}
+
+interface Checked {
+  id: string;
+  valid: boolean;
+  body: JsonValue;
+}
+
+type Signature = { id: string; key: JsonValue; valid: boolean; lines?: string[] } & (
+  | { purpose: "claim"; request: JsonValue }
+  | { purpose: "confirm"; request: JsonValue; challenge: string }
+  | { purpose: "request"; type: string; body: string; credential: string; proof: JsonValue }
+);
+
+interface Vectors {
+  messages: Body[];
+  refused_bodies: Body[];
+  absent_fields: Record<string, string[]>;
+  signatures: Signature[];
+  actions: { id: string; os_family: keyof typeof OsFamilyNames; action: JsonValue; normalized?: JsonValue; sha256?: string }[];
+  claim_operation: JsonValue;
+  claims: { id: string; operation_state: string; request: JsonValue; result: string }[];
+  target_devices: JsonValue[];
+  targets: { id: string; target: JsonValue; matches: string[] }[];
+  restart_policies: Checked[];
+  restart_decisions: { id: string; notice: JsonValue; decision: JsonValue; valid: boolean }[];
+  postures: { id: string; binding: JsonValue; now: string; device: JsonValue; satisfied: string[] }[];
+  rollout_counts: (Checked & { update: boolean })[];
+}
+
+const OsFamilyNames = {
+  OS_FAMILY_UNSPECIFIED: OsFamily.UNSPECIFIED,
+  OS_FAMILY_FEDORA: OsFamily.FEDORA,
+  OS_FAMILY_ARCH: OsFamily.ARCH,
+  OS_FAMILY_OTHER: OsFamily.OTHER,
+};
+
+const vectors = JSON.parse(
+  readFileSync(new URL("../../contract-tests/sentinel_v1.json", import.meta.url), "utf8"),
+) as Vectors;
+
+const files = [
+  file_workfort_sentinel_v1_binding,
+  file_workfort_sentinel_v1_posture,
+  file_workfort_sentinel_v1_enrollment,
+  file_workfort_sentinel_v1_inventory,
+  file_workfort_sentinel_v1_rollout,
+  file_workfort_sentinel_v1_device_protocol,
+];
+const schemas = new Map<string, DescMessage>(files.flatMap((f) => f.messages.map((m) => [m.typeName, m] as const)));
+
+function schemaOf(type: string): DescMessage {
+  const schema = schemas.get(type);
+  if (!schema) throw new Error(`no message ${type}`);
+  return schema;
+}
+
+// Strict, and the same again when it is written.
+function read<Desc extends DescMessage>(schema: Desc, body: JsonValue): MessageShape<Desc> {
+  const m = fromJson(schema, body);
+  expect(proto.toWireJson(schema, m)).toEqual(body);
+  return m;
+}
+
+const sha256 = (b: string | Uint8Array) => createHash("sha256").update(b).digest("hex");
+const enumName = (schema: { values: readonly { number: number; name: string }[] }, n: number) =>
+  schema.values.find((v) => v.number === n)?.name ?? "";
+
+function verifies(key: proto.DevicePublicKey, lines: string[], signature: Uint8Array): boolean {
+  if (lines.some((l) => /[\r\n]/.test(l)) || signature.length !== 64) return false;
+  const publicKey = createPublicKey({ key: Buffer.from(key.spkiDer), format: "der", type: "spki" });
+  const message = Buffer.from(lines.join("\n"));
+  switch (key.algorithm) {
+    case DeviceKeyAlgorithm.ED25519:
+      return publicKey.asymmetricKeyType === "ed25519" && verify(null, message, publicKey, signature);
+    case DeviceKeyAlgorithm.ECDSA_P256_SHA256:
+      return (
+        publicKey.asymmetricKeyDetails?.namedCurve === "prime256v1" &&
+        verify("sha256", message, { key: publicKey, dsaEncoding: "ieee-p1363" }, signature)
+      );
+    default:
+      return false;
+  }
+}
+
+function signed(v: Signature): { lines: string[]; signature: Uint8Array } {
+  switch (v.purpose) {
+    case "claim": {
+      const r = read(proto.ClaimEnrollmentRequestSchema, v.request);
+      return {
+        lines: [
+          "workfort.sentinel.v1.claim",
+          sha256(r.enrollmentToken),
+          sha256(r.deviceKey!.spkiDer),
+          enumName(proto.KeyProtectionSchema, r.keyProtection),
+        ],
+        signature: r.proofSignature,
+      };
+    }
+    case "confirm": {
+      const r = read(proto.ConfirmEnrollmentRequestSchema, v.request);
+      const b = r.binding!;
+      return {
+        lines: [
+          "workfort.sentinel.v1.confirm",
+          r.claimId,
+          sha256(Buffer.from(v.challenge, "base64")),
+          b.fortId,
+          b.deviceId,
+          String(b.enrollmentGeneration),
+          b.deviceKeyThumbprint,
+          enumName(proto.EnrollmentScopeSchema, b.scope),
+        ],
+        signature: r.challengeSignature,
+      };
+    }
+    case "request": {
+      const p = read(proto.DeviceRequestProofSchema, v.proof);
+      return {
+        lines: [
+          "workfort.sentinel.v1.request",
+          schemaOf(v.type).typeName,
+          p.fortId,
+          p.deviceId,
+          String(p.enrollmentGeneration),
+          sha256(v.body),
+          v.credential ? sha256(v.credential) : "",
+          p.nonce,
+          String(p.issuedAtUnix),
+        ],
+        signature: p.signature,
+      };
+    }
+  }
+}
+
+// RFC 8785 for what a NormalizedAction can have.
+function jcs(v: JsonValue): string {
+  if (Array.isArray(v)) return `[${v.map(jcs).join(",")}]`;
+  if (v === null || typeof v !== "object") return JSON.stringify(v);
+  return `{${Object.keys(v)
+    .sort()
+    .map((k) => `${JSON.stringify(k)}:${jcs(v[k]!)}`)
+    .join(",")}}`;
+}
+const digest = (a: proto.NormalizedAction) => sha256(jcs(proto.toWireJson(proto.NormalizedActionSchema, a)));
+
+const sorted = (names: string[]) => [...new Set(names)].sort();
+
+function normalize(family: proto.OsFamily, { action }: proto.RolloutAction): proto.NormalizedAction | undefined {
+  const full = create(proto.NormalizedActionSchema, { action: { case: "fullUpgrade", value: {} } });
+  switch (action.case) {
+    case "update": {
+      const { selection, packageNames, advisoryIds } = action.value;
+      const named = packageNames.length + advisoryIds.length > 0;
+      if (selection === UpdateSelection.UNSPECIFIED || named !== (selection === UpdateSelection.NAMED)) return undefined;
+      if (family === OsFamily.ARCH) return full;
+      if (family !== OsFamily.FEDORA) return undefined;
+      if (selection === UpdateSelection.ALL) return full;
+      return create(proto.NormalizedActionSchema, {
+        action: {
+          case: "targetedUpdate",
+          value: { securityOnly: !named, packageNames: sorted(packageNames), advisoryIds: sorted(advisoryIds) },
+        },
+      });
+    }
+    case "diagnostic": {
+      const { kind, packageNames } = action.value;
+      if (kind === DiagnosticKind.UNSPECIFIED) return undefined;
+      if (packageNames.length > 0 !== (kind === DiagnosticKind.PACKAGE_VERSIONS)) return undefined;
+      return create(proto.NormalizedActionSchema, { action });
+    }
+    case "managed":
+    case "restart":
+      return create(proto.NormalizedActionSchema, { action });
+    default:
+      return undefined;
+  }
+}
+
+function claim(op: proto.DeviceOperation, r: proto.ClaimActionRequest): string {
+  if (
+    r.operationId !== op.operationId ||
+    r.enrollmentGeneration !== op.enrollmentGeneration ||
+    r.normalizedActionSha256 !== op.normalizedActionSha256
+  )
+    return "operation_conflict";
+  switch (op.state) {
+    case State.QUEUED:
+      return "granted";
+    case State.CLAIMED:
+    case State.RUNNING:
+    case State.WAITING_FOR_RESTART:
+    case State.VERIFYING:
+    case State.UNCERTAIN:
+      return "already_claimed";
+    default:
+      return "operation_not_startable";
+  }
+}
+
+function targets(t: proto.RolloutTarget, d: proto.Device): boolean {
+  if (t.groupIds.length + t.classIds.length + t.deviceIds.length === 0) return false;
+  return (
+    (t.groupIds.length === 0 || t.groupIds.some((id) => d.groupIds.includes(id))) &&
+    (t.classIds.length === 0 || (d.classId !== undefined && t.classIds.includes(d.classId))) &&
+    (t.deviceIds.length === 0 || t.deviceIds.includes(d.deviceId))
+  );
+}
+
+function policyValid(p: proto.RestartPolicy): boolean {
+  const { mode, maintenanceWindow: w } = p;
+  const urgent = mode === RestartMode.URGENT;
+  if (mode === RestartMode.UNSPECIFIED || (p.reason === "" && mode !== RestartMode.NO_RESTART)) return false;
+  if (p.deferWindowSeconds !== undefined && (mode !== RestartMode.DEFERRABLE || p.deferWindowSeconds < 1)) return false;
+  if (p.noticeSeconds !== undefined && (!urgent || p.noticeSeconds < 1)) return false;
+  if (p.urgentNoDeferral && !urgent) return false;
+  if (!w) return mode !== RestartMode.WINDOW;
+  if (mode !== RestartMode.WINDOW || w.startMinute === undefined || w.endMinute === undefined) return false;
+  return w.startMinute !== w.endMinute && [w.startMinute, w.endMinute].every((m) => m >= 0 && m <= 1439);
+}
+
+function decisionValid(n: proto.RestartNotice, d: proto.RestartDecision): boolean {
+  if (d.noticeId !== n.noticeId) return false;
+  if (d.choice === RestartChoice.RESTART_NOW) return d.deferUntil === undefined;
+  if (d.choice !== RestartChoice.DEFER || !d.deferUntil || !n.deferUntil || n.urgentNoDeferral) return false;
+  const until = timestampDate(d.deferUntil);
+  return until > timestampDate(n.scheduledAt!) && until <= timestampDate(n.deferUntil);
+}
+
+// Never looks at what the device reported.
+function satisfied(d: proto.Device, current: proto.EnrollmentBinding, now: Date): string[] {
+  const p = d.verifiedPosture;
+  if (!p?.binding || !equals(proto.EnrollmentBindingSchema, p.binding, current)) return [];
+  if (!p.expiresAt || now >= timestampDate(p.expiresAt)) return [];
+  return p.checks
+    .filter((c) => c.result === PostureCheckResult.SATISFIED)
+    .map((c) => `POSTURE_CHECK_${PostureCheck[c.check]}`);
+}
+
+describe("workfort.sentinel.v1", () => {
+  it.each(vectors.messages)("keeps $id", ({ type, body }) => {
+    const schema = schemaOf(type);
+    const m = read(schema, body);
+    expect(equals(schema, fromBinary(schema, toBinary(schema, m)), m)).toBe(true);
+  });
+
+  it.each(vectors.refused_bodies)("refuses $id", ({ type, body }) => {
+    expect(() => fromJson(schemaOf(type), body)).toThrow();
+  });
+
+  it("has no fields that don't belong there", () => {
+    for (const [type, names] of Object.entries(vectors.absent_fields)) {
+      const fields = schemaOf(type).fields.map((f) => f.name);
+      expect(fields.filter((f) => names.includes(f)), type).toEqual([]);
+    }
+  });
+
+  it("exports every message and enum", () => {
+    const exported = new Set<unknown>(Object.values(proto));
+    for (const f of files) for (const d of [...f.messages, ...f.enums]) expect(exported.has(d), d.typeName).toBe(true);
+    expect(proto.SentinelBeginEnrollmentRequestSchema.typeName).toBe("workfort.sentinel.v1.BeginEnrollmentRequest");
+    expect(proto.BeginEnrollmentRequestSchema.typeName).toBe("workfort.pushrelay.v1.BeginEnrollmentRequest");
+  });
+
+  it.each(vectors.signatures)("signature $id", (v) => {
+    const { lines, signature } = signed(v);
+    if (v.valid) expect(lines).toEqual(v.lines);
+    expect(verifies(read(proto.DevicePublicKeySchema, v.key), lines, signature)).toBe(v.valid);
+  });
+
+  it.each(vectors.actions)("action $id", (v) => {
+    const got = normalize(OsFamilyNames[v.os_family], read(proto.RolloutActionSchema, v.action));
+    expect(got && proto.toWireJson(proto.NormalizedActionSchema, got)).toEqual(v.normalized);
+    expect(got && digest(got)).toBe(v.sha256);
+  });
+
+  it.each(vectors.claims)("claim $id", (v) => {
+    const op = read(proto.DeviceOperationSchema, vectors.claim_operation);
+    expect(digest(op.normalizedAction!)).toBe(op.normalizedActionSha256);
+    op.state = proto.DeviceOperationStateSchema.values.find((s) => s.name === v.operation_state)!.number;
+    expect(claim(op, read(proto.ClaimActionRequestSchema, v.request))).toBe(v.result);
+  });
+
+  it.each(vectors.targets)("target $id", (v) => {
+    const target = read(proto.RolloutTargetSchema, v.target);
+    const devices = vectors.target_devices.map((d) => read(proto.DeviceSchema, d));
+    expect(devices.filter((d) => targets(target, d)).map((d) => d.deviceId)).toEqual(v.matches);
+  });
+
+  it.each(vectors.restart_policies)("restart policy $id", (v) => {
+    expect(policyValid(read(proto.RestartPolicySchema, v.body))).toBe(v.valid);
+  });
+
+  it.each(vectors.restart_decisions)("restart decision $id", (v) => {
+    const notice = read(proto.RestartNoticeSchema, v.notice);
+    expect(decisionValid(notice, read(proto.RestartDecisionSchema, v.decision))).toBe(v.valid);
+  });
+
+  it.each(vectors.postures)("posture $id", (v) => {
+    const device = read(proto.DeviceSchema, v.device);
+    expect(satisfied(device, read(proto.EnrollmentBindingSchema, v.binding), new Date(v.now))).toEqual(v.satisfied);
+  });
+
+  it.each(vectors.rollout_counts)("rollout counts $id", (v) => {
+    const c = read(proto.RolloutCountsSchema, v.body);
+    const sum =
+      c.succeeded + c.failed + c.offline + c.waitingForRestart + c.inProgress + c.queued + c.cancelled + c.uncertain;
+    const exposed = v.update ? c.deviceCount - c.succeeded : 0;
+    expect(sum === c.deviceCount && c.stillExposed === exposed).toBe(v.valid);
+  });
+});

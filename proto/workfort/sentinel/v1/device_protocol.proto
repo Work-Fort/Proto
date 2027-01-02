@@ -1,0 +1,317 @@
+syntax = "proto3";
+
+package workfort.sentinel.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/sentinel/v1/enrollment.proto";
+import "workfort/sentinel/v1/inventory.proto";
+import "workfort/sentinel/v1/posture.proto";
+import "workfort/sentinel/v1/rollout.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sentinel/v1;sentinelv1";
+
+// What an enrolled device and Sentinel say to each other, and what the device shows to
+// the people who use it. The device always connects out, so it works behind NAT.
+//
+// REST, snake_case ProtoJSON over HTTPS, Cache-Control: no-store:
+//   POST /v1/device/credential/renew    RenewDeviceCredentialRequest
+//                                       -> RenewDeviceCredentialResponse
+//   POST /v1/device/check-in            CheckInRequest -> CheckInResponse
+//   POST /v1/device/actions/claim       ClaimActionRequest -> ClaimActionResponse
+//   POST /v1/device/actions/result      ReportResultRequest -> ReportResultResponse
+//   POST /v1/device/restart-decision    RestartDecisionRequest
+//                                       -> RestartDecisionResponse
+//   POST /v1/device/release/ack         ReleaseAckRequest -> ReleaseAckResponse
+//
+// Authentication
+// --------------
+// Every request has two headers:
+//   Authorization           Bearer, a space and DeviceCredential.credential
+//   Sentinel-Device-Proof   a DeviceRequestProof as snake_case ProtoJSON, in base64url
+//                           without padding
+// Sentinel itself checks, before it looks at the body:
+//   1. the fort_id is its own, and the enrollment with this device_id and generation is
+//      the current one
+//   2. the signature, with the key that it recorded at the enrollment
+//   3. issued_at_unix is at most 300 seconds away from its own clock
+//   4. the nonce wasn't used by this device in the last 600 seconds
+//   5. the credential is its own, not expired, and bound to the same enrollment and key
+// Nothing else says who the device is: not a certificate or header from a gateway, such
+// as X-WorkFort-*, and not an ID in the body. A device has no other rights in the Fort.
+//
+// Two requests need no credential that is still valid, and may leave out Authorization:
+// renewing, so that a laptop can come back after weeks, and acknowledging a release. All
+// other checks are the same. If Authorization is there, the signature covers it.
+//
+// Refusals, as a workfort.common.v1.Problem:
+//   401 device_proof_invalid     the signature, binding or nonce is wrong, or the
+//                                enrollment is unknown. Doesn't say which
+//   401 device_clock_skew        only the time is wrong, and the signature is right. The
+//                                device corrects its offset with the Date header and
+//                                signs again, once
+//   401 device_credential_expired  renew
+//   409 operation_conflict       the operation ID is for another action or generation
+//   409 operation_not_startable  it is paused, cancelled, finished or not allowed any more
+//   409 notice_not_current       also defer_not_allowed: see RestartDecision
+//
+// Release
+// -------
+// For a released enrollment that isn't acknowledged, renewing and check-in answer only
+// with a ReleaseDirective, and all other requests but the ReleaseAckRequest are refused.
+// The device then stops managed shells, starts nothing new, lets a running installation
+// finish, removes its credential and the state of the enrollment, and acknowledges. It
+// keeps its key until it has the answer. After that, and for every older generation, only
+// the same ReleaseAckRequest still gets an answer.
+
+// DeviceRequestProof shows that a request is from the device with the enrolled key, and
+// that it is new. It is in the header Sentinel-Device-Proof.
+message DeviceRequestProof {
+  string fort_id = 1;
+  string device_id = 2;
+  int64 enrollment_generation = 3;
+  // Random for every request, also when it is sent again: 22 to 64 characters of
+  // base64url, from at least 16 bytes.
+  string nonce = 4;
+  // Seconds since 1970-01-01T00:00:00Z. A JSON string, and a number so that there is only
+  // one way to write it in the signature.
+  int64 issued_at_unix = 5;
+  // Signature of the device key over the Request lines of binding.proto.
+  bytes signature = 6;
+}
+
+// RenewDeviceCredentialRequest asks for a new credential for the same enrollment. The old
+// one works until it expires.
+message RenewDeviceCredentialRequest {}
+
+message RenewDeviceCredentialResponse {
+  // Exactly one is set.
+  oneof result {
+    DeviceCredential credential = 1;
+    // The Fort released the device. It gets no credential any more.
+    ReleaseDirective release = 2;
+  }
+}
+
+// DeviceFacts is what a device says about itself. Nothing here is proven. An absent field
+// means that the device doesn't know, and replaces what it said before.
+message DeviceFacts {
+  string hostname = 1;
+  OsFamily os_family = 2;
+  string os_name = 3;
+  string os_version = 4;
+  // Only for display: never changes the class of the device.
+  ReportedFormFactor reported_form_factor = 5;
+  google.protobuf.Timestamp boot_time = 6;
+  // Of the filesystem at "/".
+  DiskUsage disk_usage = 7;
+  PackageInventorySummary packages = 8;
+}
+
+// OperationStatus is an operation as the device has it on its own disk.
+message OperationStatus {
+  string operation_id = 1;
+  string normalized_action_sha256 = 2;
+  DeviceOperationState state = 3;
+}
+
+// NoticeDelivery is how the device showed a RestartNotice.
+message NoticeDelivery {
+  string notice_id = 1;
+  NoticeDeliveryChannel delivery_channel = 2;
+}
+
+// CheckInRequest is the regular report of a device. It proves that the device has its key,
+// and nothing about its hardware. There is no field for VerifiedPosture, a class or a
+// group, and a request that tries to send one is refused.
+message CheckInRequest {
+  DeviceFacts facts = 1;
+  // REPORTED only. Absent on a Standard device, which is fine.
+  HardwarePosture reported_posture = 2;
+  // Evidence for Sentinel to check. Absent on a Standard device.
+  AttestationReport attestation_report = 3;
+  // All operations that the device took and that haven't ended, or whose end Sentinel
+  // hasn't acknowledged. Sentinel reconciles with them.
+  repeated OperationStatus operations = 4;
+  // Notices whose delivery_channel changed since the last check-in.
+  repeated NoticeDelivery notice_deliveries = 5;
+}
+
+// PendingAction is something that the device may take with a ClaimActionRequest. It may
+// not run it only because it is here.
+message PendingAction {
+  string operation_id = 1;
+  string rollout_id = 2;
+  NormalizedAction normalized_action = 3;
+  // The device works it out itself, and takes nothing if it differs.
+  string normalized_action_sha256 = 4;
+  // Absent for a diagnostic.
+  RestartPolicy restart_policy = 5;
+}
+
+// ReleaseDirective tells the device that the Fort released it. See "Release".
+message ReleaseDirective {
+  // The enrollment that ended. The device ignores one that isn't its own.
+  int64 enrollment_generation = 1;
+  google.protobuf.Timestamp released_at = 2;
+}
+
+message CheckInResponse {
+  // If it is there, all other fields are empty.
+  ReleaseDirective release = 1;
+  repeated PendingAction pending_actions = 2;
+  // Rollouts of this device that are paused. It starts nothing of them, also if it took it
+  // already, and lets finish what runs.
+  repeated string paused_rollout_ids = 3;
+  // All current notices. One that isn't here any more no longer counts.
+  repeated RestartNotice restart_notices = 4;
+  // Operations whose result Sentinel has. The device may forget them.
+  repeated string acknowledged_operation_ids = 5;
+  // Operations that the device must look at and report about before it takes anything
+  // else.
+  repeated string reconcile_operation_ids = 6;
+  // When to check in again. At least 1.
+  int32 next_check_in_seconds = 7;
+  // For the next AttestationReport. Empty: Sentinel wants none.
+  bytes attestation_nonce = 8;
+}
+
+// ClaimActionRequest takes one action, right before the device starts it. Sentinel checks
+// again that the rollout isn't paused and that the policy still allows it.
+message ClaimActionRequest {
+  // All three must be those of the operation. The generation is also that of the proof.
+  int64 enrollment_generation = 1;
+  string operation_id = 2;
+  string normalized_action_sha256 = 3;
+}
+
+message ClaimActionResponse {
+  // State CLAIMED, or further if the device had taken it before.
+  DeviceOperation operation = 1;
+  // Absent for a diagnostic.
+  RestartPolicy restart_policy = 2;
+  // The device took it before. It must find out what became of it, and may run it only if
+  // it is certain that it never started.
+  bool already_claimed = 3;
+}
+
+// OperationProgress is for display only.
+message OperationProgress {
+  // 0 to 100. Absent: not known.
+  optional int32 percent = 1;
+  // What it does now. Short, safe to show.
+  string step = 2;
+}
+
+// ReportResultRequest reports on an operation that the device took: while it runs, and
+// when it ended. The same report again changes nothing. A state that ended never changes,
+// except that UNCERTAIN becomes SUCCEEDED, FAILED or WAITING_FOR_RESTART when it is clear
+// what happened.
+message ReportResultRequest {
+  // As in ClaimActionRequest.
+  int64 enrollment_generation = 1;
+  string operation_id = 2;
+  string normalized_action_sha256 = 3;
+  // RUNNING, WAITING_FOR_RESTART, VERIFYING, SUCCEEDED, FAILED or UNCERTAIN. Others are
+  // refused.
+  DeviceOperationState state = 4;
+  OperationProgress progress = 5;
+  // New output, in order.
+  repeated OutputChunk output = 6;
+  // With FAILED, and only then. UNKNOWN if the device isn't certain.
+  FailureReason failure_reason = 7;
+  optional int32 exit_code = 8;
+  // Required and PASSED with SUCCEEDED.
+  VerificationResult verification = 9;
+  bool reboot_required = 10;
+}
+
+message ReportResultResponse {
+  DeviceOperation operation = 1;
+  // First sequence that Sentinel doesn't have. The device sends from there.
+  int64 next_output_sequence = 2;
+  // The restart that the operation needs now. Absent: none is planned.
+  RestartNotice restart_notice = 3;
+}
+
+// RestartChoice is all that a person at the device can decide.
+enum RestartChoice {
+  // Refused.
+  RESTART_CHOICE_UNSPECIFIED = 0;
+  RESTART_CHOICE_RESTART_NOW = 1;
+  RESTART_CHOICE_DEFER = 2;
+}
+
+// RestartDecision is the answer of a person at the device to a RestartNotice. Everybody who
+// uses the device may give it. It is no administration: it can't refuse or cancel a
+// restart, or change anything else.
+message RestartDecision {
+  // The current notice. Another one is refused.
+  string notice_id = 1;
+  RestartChoice choice = 2;
+  // With DEFER, and only then: the new time. After scheduled_at, and not after defer_until
+  // of the notice. Refused if that is absent.
+  google.protobuf.Timestamp defer_until = 3;
+}
+
+// RestartDecisionRequest passes the decision on from the device to Sentinel.
+message RestartDecisionRequest {
+  RestartDecision decision = 1;
+}
+
+message RestartDecisionResponse {
+  // With the new scheduled_at.
+  RestartNotice restart_notice = 1;
+}
+
+// ReleaseAckRequest says that the device removed the state of a released enrollment. Only
+// for one that the Fort released: a device can't release itself. The same again gets the
+// same answer.
+message ReleaseAckRequest {
+  // That of the ReleaseDirective, and of the proof.
+  int64 enrollment_generation = 1;
+}
+
+message ReleaseAckResponse {
+  // RELEASED. The device deletes its key now.
+  DeviceState state = 1;
+}
+
+// Local status
+// ------------
+// The daemon has a Unix socket that every user of the device may open. It sends a
+// LocalDeviceStatus as one line of snake_case ProtoJSON when somebody connects and after
+// every change. The only thing that it reads is a RestartDecision, also as one line; the
+// answer is the next status. Nothing else can be asked for: no release, no command, no
+// enrollment.
+
+// LocalActivityKind is what the Fort does on the device.
+enum LocalActivityKind {
+  LOCAL_ACTIVITY_KIND_UNSPECIFIED = 0;
+  // Somebody helps: a shell or a diagnostic.
+  LOCAL_ACTIVITY_KIND_SUPPORT = 1;
+  LOCAL_ACTIVITY_KIND_UPDATE = 2;
+  // Another managed action.
+  LOCAL_ACTIVITY_KIND_MANAGED_ACTION = 3;
+}
+
+// LocalActivity is something that runs on the device now.
+message LocalActivity {
+  LocalActivityKind kind = 1;
+  // Short, safe to show to everybody who uses the device. No command line or output.
+  string summary = 2;
+  google.protobuf.Timestamp started_at = 3;
+}
+
+// LocalDeviceStatus is what everybody who uses the device may know. Read-only. It has no
+// credential, token, key or output.
+message LocalDeviceStatus {
+  // Empty when no Fort manages the device. Then the rest is empty too.
+  string fort_id = 1;
+  // For "Managed by ...".
+  string fort_display_name = 2;
+  // As the device last knew it.
+  DeviceState state = 3;
+  repeated LocalActivity activities = 4;
+  // Absent: no restart is planned.
+  RestartNotice restart_notice = 5;
+}

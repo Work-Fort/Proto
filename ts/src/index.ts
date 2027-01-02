@@ -253,6 +253,12 @@ export * from "./gen/workfort/replicator/v1/bridge_pb.js";
 export * from "./gen/workfort/replicator/v1/credentials_pb.js";
 export * from "./gen/workfort/replicator/v1/stats_pb.js";
 export * from "./gen/workfort/replicator/v1/cad_pb.js";
+export * from "./gen/workfort/sentinel/v1/binding_pb.js";
+export * from "./gen/workfort/sentinel/v1/posture_pb.js";
+export * from "./gen/workfort/sentinel/v1/enrollment_pb.js";
+export * from "./gen/workfort/sentinel/v1/inventory_pb.js";
+export * from "./gen/workfort/sentinel/v1/rollout_pb.js";
+export * from "./gen/workfort/sentinel/v1/device_protocol_pb.js";
 
 // Nexus and Factory both have a ListImagesResponse. The plain name stays
 // Nexus's; Factory's has a prefix here.
@@ -275,6 +281,21 @@ export {
   type ListJobsResponse as ReplicatorListJobsResponse,
   ListJobsResponseSchema as ReplicatorListJobsResponseSchema,
 } from "./gen/workfort/replicator/v1/queue_pb.js";
+
+// The push relay and Sentinel both enroll devices. The plain names stay the push
+// relay's; Sentinel's have a prefix here.
+export {
+  type BeginEnrollmentRequest,
+  BeginEnrollmentRequestSchema,
+  type BeginEnrollmentResponse,
+  BeginEnrollmentResponseSchema,
+} from "./gen/workfort/pushrelay/v1/relay_pb.js";
+export {
+  type BeginEnrollmentRequest as SentinelBeginEnrollmentRequest,
+  BeginEnrollmentRequestSchema as SentinelBeginEnrollmentRequestSchema,
+  type BeginEnrollmentResponse as SentinelBeginEnrollmentResponse,
+  BeginEnrollmentResponseSchema as SentinelBeginEnrollmentResponseSchema,
+} from "./gen/workfort/sentinel/v1/enrollment_pb.js";
 
 // Armory and Uplink both have a Submission. The plain name stays Armory's;
 // Uplink's has a prefix here.
