@@ -38,6 +38,26 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/scope/v1;scopev1
 // It uses only the key of the admin at the other end of the socket, whom it
 // takes from the socket's peer credentials.
 
+// FortRequester is the agent of a Fort that asks for a command, when the request came over
+// the shell bridge (shell_bridge.proto) and not from an account of the machine. All fields
+// are verified and always set: WorkFort on the user's machine takes the Fort from its own
+// connection and the rest from Nexus's RemoteDeviceStreamOpenFrame, and nothing from what
+// the agent sent. Refuse a request where one is missing.
+message FortRequester {
+  // Identifies the Fort.
+  string fort_id = 1;
+  // The Fort's name for people, as the user's WorkFort has it. Decide nothing by it.
+  string fort_name = 2;
+  // The agent: the principal that its VM or job runs as
+  // (RemoteDeviceStreamOpenFrame.recipient). Unique only within the Fort.
+  string principal = 3;
+  // The lease that the request came over (RemoteDeviceStreamOpenFrame.lease_id).
+  string lease_id = 4;
+  // Generation of that lease (RemoteDeviceStreamOpenFrame.lease_generation). Never 0. A
+  // JSON string in ProtoJSON ("7").
+  uint64 lease_generation = 5;
+}
+
 // SudoApprovalRequestFrame asks the machine's admins to approve one command.
 message SudoApprovalRequestFrame {
   // Frame discriminator, always "request".
@@ -46,7 +66,8 @@ message SudoApprovalRequestFrame {
   string id = 2;
   // The machine that would run the command.
   string host = 3;
-  // The Linux account that ran the wrapper.
+  // The Linux account that ran the wrapper. With fort_requester it is only the local
+  // account that passed the request on, not who asks.
   string requester = 4;
   // The directory the command would run in.
   string cwd = 5;
@@ -76,7 +97,8 @@ message SudoApprovalRequestFrame {
   // When the request was made, to show how long ago that was.
   google.protobuf.Timestamp created_at = 12;
   // The Hive agent to wake when the request is finished. Only a claim by the
-  // requester. Absent means that no SudoApprovalFinishedFrame is sent.
+  // requester; with fort_requester, WorkFort sets it for the verified principal, never
+  // from what the agent sent. Absent means that no SudoApprovalFinishedFrame is sent.
   optional string notify_agent_id = 13;
   // The output of a preparation step that the root service ran before asking
   // (for example a preview of the changes), for people to read. Show it as plain
@@ -86,6 +108,16 @@ message SudoApprovalRequestFrame {
   // set, inline_approve is false. Absent when there was no preparation step; an
   // empty output is present and "".
   optional string details = 14;
+  // The agent of a Fort that asks. WorkFort shows the Fort and the agent wherever it shows
+  // the request and its history, and never requester in their place. When it is set,
+  // inline_approve is false: approving always requires Review, and a reader treats true as
+  // false. Absent when an account of the machine asks.
+  FortRequester fort_requester = 15;
+  // Why the requester asks, in its own words. Nobody verified it: show it as plain text,
+  // never as Markdown or HTML, marked as the requester's words, with hidden characters made
+  // visible, and never as who asks. At most 1024 bytes as UTF-8. Absent when none was
+  // given.
+  optional string reason = 16;
 }
 
 // SudoApprovalAnswerFrame is an admin's answer to a request. It names no user:

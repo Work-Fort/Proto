@@ -1,0 +1,206 @@
+{
+  "version": 2,
+  "description": "Contract vectors for versions 1 and 2 of RemoteApprovalRequest (proto/workfort/scope/v1/remote_approval.proto) and for fort_requester in SudoApprovalRequestFrame (sudo_approval.proto), which have the rules. All IDs and names are synthetic. `request` is the exact serialized request and `request_sha256` its hash. `v1_approver` and `v2_approver` say why an approver that knows only version 1, or both, doesn't show or sign it; empty when it does. An approver that knows only version 1 can't see fort_requester or reason, so a root service never sends them in version 1. `statement` is what is signed to approve the request: its own version is 1 for both, and the hash covers fort_requester and reason. In `frames`, `inline_approve` says whether WorkFort offers Approve on the notification.",
+  "requests": [
+    {
+      "id": "version 1, from an account of the machine",
+      "request": "{\"version\":1,\"machine_id\":\"machine-1\",\"id\":\"req-5\",\"host\":\"server\",\"requester\":\"helper\",\"cwd\":\"/\",\"executable\":\"/usr/bin/pacman\",\"argv\":[\"pacman\",\"-Syu\"],\"created_at\":\"2026-12-25T04:00:00Z\"}",
+      "request_sha256": "1612bbd71f3214e3fe936249c5abd1b26f9929b4b0f925d838d7e779700bd69f",
+      "v1_approver": "",
+      "v2_approver": "",
+      "statement": "{\"version\":1,\"purpose\":\"workfort-remote-approval\",\"machine_id\":\"machine-1\",\"request_id\":\"req-5\",\"request_sha256\":\"1612bbd71f3214e3fe936249c5abd1b26f9929b4b0f925d838d7e779700bd69f\",\"decision\":\"approve\"}"
+    },
+    {
+      "id": "version 1, approved from the notification",
+      "request": "{\"version\":1,\"machine_id\":\"machine-1\",\"id\":\"req-5\",\"host\":\"server\",\"requester\":\"helper\",\"cwd\":\"/\",\"executable\":\"/usr/bin/pacman\",\"argv\":[\"pacman\",\"-Syu\"],\"inline_approve\":true,\"created_at\":\"2026-12-25T04:00:00Z\"}",
+      "request_sha256": "d147f278f5fd8b48491a6ebaa5353b2eda6102bdaad8bd18c3caa09bb4f9cbb6",
+      "v1_approver": "",
+      "v2_approver": "",
+      "statement": "{\"version\":1,\"purpose\":\"workfort-remote-approval\",\"machine_id\":\"machine-1\",\"request_id\":\"req-5\",\"request_sha256\":\"d147f278f5fd8b48491a6ebaa5353b2eda6102bdaad8bd18c3caa09bb4f9cbb6\",\"decision\":\"approve\"}"
+    },
+    {
+      "id": "version 2, from an agent of a Fort",
+      "request": "{\"version\":2,\"machine_id\":\"machine-1\",\"id\":\"req-5\",\"host\":\"server\",\"requester\":\"helper\",\"cwd\":\"/\",\"executable\":\"/usr/bin/pacman\",\"argv\":[\"pacman\",\"-Syu\"],\"created_at\":\"2026-12-25T04:00:00Z\",\"notify_agent_id\":\"demo-lead\",\"fort_requester\":{\"fort_id\":\"fort-1\",\"fort_name\":\"Home Fort\",\"principal\":\"demo-lead\",\"lease_id\":\"lease-1\",\"lease_generation\":\"7\"},\"reason\":\"Install the <b>update</b>\"}",
+      "request_sha256": "42a40fa02a4463d7eea4b5857ae18036db75221d37f5ea5d69101af22f5049d0",
+      "v1_approver": "version",
+      "v2_approver": "",
+      "statement": "{\"version\":1,\"purpose\":\"workfort-remote-approval\",\"machine_id\":\"machine-1\",\"request_id\":\"req-5\",\"request_sha256\":\"42a40fa02a4463d7eea4b5857ae18036db75221d37f5ea5d69101af22f5049d0\",\"decision\":\"approve\"}"
+    },
+    {
+      "id": "version 2, from an agent of a Fort without a reason",
+      "request": "{\"version\":2,\"machine_id\":\"machine-1\",\"id\":\"req-5\",\"host\":\"server\",\"requester\":\"helper\",\"cwd\":\"/\",\"executable\":\"/usr/bin/pacman\",\"argv\":[\"pacman\",\"-Syu\"],\"created_at\":\"2026-12-25T04:00:00Z\",\"fort_requester\":{\"fort_id\":\"fort-1\",\"fort_name\":\"Home Fort\",\"principal\":\"demo-lead\",\"lease_id\":\"lease-1\",\"lease_generation\":\"7\"}}",
+      "request_sha256": "495f525ee09747763e8a494cec545a576cb782676d3c12bde77efdb3ab764c17",
+      "v1_approver": "version",
+      "v2_approver": "",
+      "statement": "{\"version\":1,\"purpose\":\"workfort-remote-approval\",\"machine_id\":\"machine-1\",\"request_id\":\"req-5\",\"request_sha256\":\"495f525ee09747763e8a494cec545a576cb782676d3c12bde77efdb3ab764c17\",\"decision\":\"approve\"}"
+    },
+    {
+      "id": "version 2, from an account of the machine with a reason",
+      "request": "{\"version\":2,\"machine_id\":\"machine-1\",\"id\":\"req-5\",\"host\":\"server\",\"requester\":\"helper\",\"cwd\":\"/\",\"executable\":\"/usr/bin/pacman\",\"argv\":[\"pacman\",\"-Syu\"],\"created_at\":\"2026-12-25T04:00:00Z\",\"reason\":\"Install the <b>update</b>\"}",
+      "request_sha256": "b6142dc39c735ecebeb076ca0ee98d5c1a424e7f6eda53048afab71061ebcad2",
+      "v1_approver": "version",
+      "v2_approver": "",
+      "statement": "{\"version\":1,\"purpose\":\"workfort-remote-approval\",\"machine_id\":\"machine-1\",\"request_id\":\"req-5\",\"request_sha256\":\"b6142dc39c735ecebeb076ca0ee98d5c1a424e7f6eda53048afab71061ebcad2\",\"decision\":\"approve\"}"
+    },
+    {
+      "id": "version 2, an agent of a Fort and approving from the notification",
+      "request": "{\"version\":2,\"machine_id\":\"machine-1\",\"id\":\"req-5\",\"host\":\"server\",\"requester\":\"helper\",\"cwd\":\"/\",\"executable\":\"/usr/bin/pacman\",\"argv\":[\"pacman\",\"-Syu\"],\"inline_approve\":true,\"created_at\":\"2026-12-25T04:00:00Z\",\"fort_requester\":{\"fort_id\":\"fort-1\",\"fort_name\":\"Home Fort\",\"principal\":\"demo-lead\",\"lease_id\":\"lease-1\",\"lease_generation\":\"7\"}}",
+      "request_sha256": "8103d27a26a9170ada4bc76ab78e5a804f1fe66a7f986b75f2fd322d138d9641",
+      "v1_approver": "version",
+      "v2_approver": "inline_approve"
+    },
+    {
+      "id": "version 1 with an agent of a Fort, which an older approver would not show",
+      "request": "{\"version\":1,\"machine_id\":\"machine-1\",\"id\":\"req-5\",\"host\":\"server\",\"requester\":\"helper\",\"cwd\":\"/\",\"executable\":\"/usr/bin/pacman\",\"argv\":[\"pacman\",\"-Syu\"],\"created_at\":\"2026-12-25T04:00:00Z\",\"fort_requester\":{\"fort_id\":\"fort-1\",\"fort_name\":\"Home Fort\",\"principal\":\"demo-lead\",\"lease_id\":\"lease-1\",\"lease_generation\":\"7\"}}",
+      "request_sha256": "5c71e0c02e68ab9218a82caa4fa00bf3a0b9a3315999adf594a349d66dee7ff9",
+      "v1_approver": "",
+      "v2_approver": "attribution in version 1"
+    },
+    {
+      "id": "version 1 with a reason",
+      "request": "{\"version\":1,\"machine_id\":\"machine-1\",\"id\":\"req-5\",\"host\":\"server\",\"requester\":\"helper\",\"cwd\":\"/\",\"executable\":\"/usr/bin/pacman\",\"argv\":[\"pacman\",\"-Syu\"],\"created_at\":\"2026-12-25T04:00:00Z\",\"reason\":\"Install the <b>update</b>\"}",
+      "request_sha256": "1804b42ebe44cd2310b385cbc9d268f126fce889882aa609692e259a8d2b113f",
+      "v1_approver": "",
+      "v2_approver": "attribution in version 1"
+    },
+    {
+      "id": "version 1 with an empty reason",
+      "request": "{\"version\":1,\"machine_id\":\"machine-1\",\"id\":\"req-5\",\"host\":\"server\",\"requester\":\"helper\",\"cwd\":\"/\",\"executable\":\"/usr/bin/pacman\",\"argv\":[\"pacman\",\"-Syu\"],\"created_at\":\"2026-12-25T04:00:00Z\",\"reason\":\"\"}",
+      "request_sha256": "7ddc7f675e56732a20ebabede7b8e92c469a1952fc63dda75a809be685499b62",
+      "v1_approver": "",
+      "v2_approver": "attribution in version 1"
+    },
+    {
+      "id": "version 2 without fort_id",
+      "request": "{\"version\":2,\"machine_id\":\"machine-1\",\"id\":\"req-5\",\"host\":\"server\",\"requester\":\"helper\",\"cwd\":\"/\",\"executable\":\"/usr/bin/pacman\",\"argv\":[\"pacman\",\"-Syu\"],\"created_at\":\"2026-12-25T04:00:00Z\",\"fort_requester\":{\"fort_name\":\"Home Fort\",\"principal\":\"demo-lead\",\"lease_id\":\"lease-1\",\"lease_generation\":\"7\"}}",
+      "request_sha256": "5242c31a3c9d5cd3c3bcc4e34d03e1a955f24341d7ee2008efb3e8724dcdc406",
+      "v1_approver": "version",
+      "v2_approver": "incomplete fort_requester"
+    },
+    {
+      "id": "version 2 without fort_name",
+      "request": "{\"version\":2,\"machine_id\":\"machine-1\",\"id\":\"req-5\",\"host\":\"server\",\"requester\":\"helper\",\"cwd\":\"/\",\"executable\":\"/usr/bin/pacman\",\"argv\":[\"pacman\",\"-Syu\"],\"created_at\":\"2026-12-25T04:00:00Z\",\"fort_requester\":{\"fort_id\":\"fort-1\",\"principal\":\"demo-lead\",\"lease_id\":\"lease-1\",\"lease_generation\":\"7\"}}",
+      "request_sha256": "52efe322a5c6d6634bdd45ca2051215d72ae48c38d4cbc5d0dfbf97da386716e",
+      "v1_approver": "version",
+      "v2_approver": "incomplete fort_requester"
+    },
+    {
+      "id": "version 2 without principal",
+      "request": "{\"version\":2,\"machine_id\":\"machine-1\",\"id\":\"req-5\",\"host\":\"server\",\"requester\":\"helper\",\"cwd\":\"/\",\"executable\":\"/usr/bin/pacman\",\"argv\":[\"pacman\",\"-Syu\"],\"created_at\":\"2026-12-25T04:00:00Z\",\"fort_requester\":{\"fort_id\":\"fort-1\",\"fort_name\":\"Home Fort\",\"lease_id\":\"lease-1\",\"lease_generation\":\"7\"}}",
+      "request_sha256": "498b114c946e68ebc6243672cd3c4fad98dc413afaf265212d09a672d2cf7740",
+      "v1_approver": "version",
+      "v2_approver": "incomplete fort_requester"
+    },
+    {
+      "id": "version 2 without lease_id",
+      "request": "{\"version\":2,\"machine_id\":\"machine-1\",\"id\":\"req-5\",\"host\":\"server\",\"requester\":\"helper\",\"cwd\":\"/\",\"executable\":\"/usr/bin/pacman\",\"argv\":[\"pacman\",\"-Syu\"],\"created_at\":\"2026-12-25T04:00:00Z\",\"fort_requester\":{\"fort_id\":\"fort-1\",\"fort_name\":\"Home Fort\",\"principal\":\"demo-lead\",\"lease_generation\":\"7\"}}",
+      "request_sha256": "b1d1884d28f13e35a74f66105cee9a37a50fb5e6cdfb8d3feaff34916b375a21",
+      "v1_approver": "version",
+      "v2_approver": "incomplete fort_requester"
+    },
+    {
+      "id": "version 2 without lease_generation",
+      "request": "{\"version\":2,\"machine_id\":\"machine-1\",\"id\":\"req-5\",\"host\":\"server\",\"requester\":\"helper\",\"cwd\":\"/\",\"executable\":\"/usr/bin/pacman\",\"argv\":[\"pacman\",\"-Syu\"],\"created_at\":\"2026-12-25T04:00:00Z\",\"fort_requester\":{\"fort_id\":\"fort-1\",\"fort_name\":\"Home Fort\",\"principal\":\"demo-lead\",\"lease_id\":\"lease-1\"}}",
+      "request_sha256": "82b12ebcfe203540e7cff2bbdd6ef5810fa021a10e6d03362349e005a1096262",
+      "v1_approver": "version",
+      "v2_approver": "incomplete fort_requester"
+    },
+    {
+      "id": "no version",
+      "request": "{\"machine_id\":\"machine-1\",\"id\":\"req-5\",\"host\":\"server\",\"requester\":\"helper\",\"cwd\":\"/\",\"executable\":\"/usr/bin/pacman\",\"argv\":[\"pacman\",\"-Syu\"],\"created_at\":\"2026-12-25T04:00:00Z\"}",
+      "request_sha256": "2d2b22082975086e99ac36075288912bc5530a355723e8a50527e2f04cbab29b",
+      "v1_approver": "version",
+      "v2_approver": "version"
+    },
+    {
+      "id": "later version",
+      "request": "{\"version\":3,\"machine_id\":\"machine-1\",\"id\":\"req-5\",\"host\":\"server\",\"requester\":\"helper\",\"cwd\":\"/\",\"executable\":\"/usr/bin/pacman\",\"argv\":[\"pacman\",\"-Syu\"],\"created_at\":\"2026-12-25T04:00:00Z\"}",
+      "request_sha256": "739f6a4e7a8f3faef0467fca3e4d33439a6705d90934442ad5fff97cac463d53",
+      "v1_approver": "version",
+      "v2_approver": "version"
+    }
+  ],
+  "frames": [
+    {
+      "id": "an account of the machine",
+      "body": {
+        "type": "request",
+        "id": "req-5",
+        "host": "workstation",
+        "requester": "helper",
+        "cwd": "/",
+        "executable": "/usr/bin/pacman",
+        "argv": [
+          "pacman",
+          "-Syu"
+        ],
+        "inline_approve": true
+      },
+      "inline_approve": true
+    },
+    {
+      "id": "an account of the machine, with Review",
+      "body": {
+        "type": "request",
+        "id": "req-5",
+        "host": "workstation",
+        "requester": "helper",
+        "cwd": "/",
+        "executable": "/usr/bin/pacman",
+        "argv": [
+          "pacman",
+          "-Syu"
+        ]
+      },
+      "inline_approve": false
+    },
+    {
+      "id": "an agent of a Fort",
+      "body": {
+        "type": "request",
+        "id": "req-5",
+        "host": "workstation",
+        "requester": "helper",
+        "cwd": "/",
+        "executable": "/usr/bin/pacman",
+        "argv": [
+          "pacman",
+          "-Syu"
+        ],
+        "fort_requester": {
+          "fort_id": "fort-1",
+          "fort_name": "Home Fort",
+          "principal": "demo-lead",
+          "lease_id": "lease-1",
+          "lease_generation": "7"
+        },
+        "reason": "Install the <b>update</b>"
+      },
+      "inline_approve": false
+    },
+    {
+      "id": "an agent of a Fort never skips Review",
+      "body": {
+        "type": "request",
+        "id": "req-5",
+        "host": "workstation",
+        "requester": "helper",
+        "cwd": "/",
+        "executable": "/usr/bin/pacman",
+        "argv": [
+          "pacman",
+          "-Syu"
+        ],
+        "inline_approve": true,
+        "fort_requester": {
+          "fort_id": "fort-1",
+          "fort_name": "Home Fort",
+          "principal": "demo-lead",
+          "lease_id": "lease-1",
+          "lease_generation": "7"
+        }
+      },
+      "inline_approve": false
+    }
+  ]
+}

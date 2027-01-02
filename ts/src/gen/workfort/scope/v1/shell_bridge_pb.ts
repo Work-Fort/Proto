@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/scope/v1/shell_bridge.proto.
  */
 export const file_workfort_scope_v1_shell_bridge: GenFile = /*@__PURE__*/
-  fileDesc("CiR3b3JrZm9ydC9zY29wZS92MS9zaGVsbF9icmlkZ2UucHJvdG8SEXdvcmtmb3J0LnNjb3BlLnYxIk0KEVNoZWxsQ2FwYWJpbGl0aWVzEjgKDGNhcGFiaWxpdGllcxgBIAMoDjIiLndvcmtmb3J0LnNjb3BlLnYxLlNoZWxsQ2FwYWJpbGl0eSLpAQoQU2hlbGxCcmlkZ2VIZWxsbxIYChBwcm90b2NvbF92ZXJzaW9uGAEgASgNEhoKEnNlc3Npb25fZ2VuZXJhdGlvbhgCIAEoBBI6CgxjYXBhYmlsaXRpZXMYAyABKAsyJC53b3JrZm9ydC5zY29wZS52MS5TaGVsbENhcGFiaWxpdGllcxIXCg9tYXhfZnJhbWVfYnl0ZXMYBCABKA0SGQoRbWF4X2NvbW1hbmRfYnl0ZXMYBSABKA0SHgoWbWF4X291dHB1dF9jaHVua19ieXRlcxgGIAEoDRIPCgdkaWFsZWN0GAcgASgJIokCChJTaGVsbEJyaWRnZVJlcXVlc3QSEgoKcmVxdWVzdF9pZBgBIAEoCRIaChJzZXNzaW9uX2dlbmVyYXRpb24YAiABKAQSSgoQZ2V0X2NhcGFiaWxpdGllcxgKIAEoCzIuLndvcmtmb3J0LnNjb3BlLnYxLlNoZWxsR2V0Q2FwYWJpbGl0aWVzUmVxdWVzdEgAEjMKBGV4ZWMYCyABKAsyIy53b3JrZm9ydC5zY29wZS52MS5TaGVsbEV4ZWNSZXF1ZXN0SAASNwoGY2FuY2VsGAwgASgLMiUud29ya2ZvcnQuc2NvcGUudjEuU2hlbGxDYW5jZWxSZXF1ZXN0SABCCQoHcGF5bG9hZCIdChtTaGVsbEdldENhcGFiaWxpdGllc1JlcXVlc3QiqwEKEFNoZWxsRXhlY1JlcXVlc3QSDwoHY29tbWFuZBgBIAEoCRILCgNjd2QYAiABKAkSEgoKdGltZW91dF9tcxgDIAEoBBI5CgNlbnYYBCADKAsyLC53b3JrZm9ydC5zY29wZS52MS5TaGVsbEV4ZWNSZXF1ZXN0LkVudkVudHJ5GioKCEVudkVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiLwoSU2hlbGxDYW5jZWxSZXF1ZXN0EhkKEXRhcmdldF9yZXF1ZXN0X2lkGAEgASgJIvsCChNTaGVsbEJyaWRnZVJlc3BvbnNlEhIKCnJlcXVlc3RfaWQYASABKAkSGgoSc2Vzc2lvbl9nZW5lcmF0aW9uGAIgASgEEkIKDGNhcGFiaWxpdGllcxgKIAEoCzIqLndvcmtmb3J0LnNjb3BlLnYxLlNoZWxsQ2FwYWJpbGl0aWVzUmVzdWx0SAASNQoGb3V0cHV0GAsgASgLMiMud29ya2ZvcnQuc2NvcGUudjEuU2hlbGxPdXRwdXRDaHVua0gAEjkKC2V4ZWNfcmVzdWx0GAwgASgLMiIud29ya2ZvcnQuc2NvcGUudjEuU2hlbGxFeGVjUmVzdWx0SAASPQoNY2FuY2VsX3Jlc3VsdBgNIAEoCzIkLndvcmtmb3J0LnNjb3BlLnYxLlNoZWxsQ2FuY2VsUmVzdWx0SAASNAoFZXJyb3IYDiABKAsyIy53b3JrZm9ydC5zY29wZS52MS5TaGVsbEJyaWRnZUVycm9ySABCCQoHcGF5bG9hZCJVChdTaGVsbENhcGFiaWxpdGllc1Jlc3VsdBI6CgxjYXBhYmlsaXRpZXMYASABKAsyJC53b3JrZm9ydC5zY29wZS52MS5TaGVsbENhcGFiaWxpdGllcyJjChBTaGVsbE91dHB1dENodW5rEjQKBnN0cmVhbRgBIAEoDjIkLndvcmtmb3J0LnNjb3BlLnYxLlNoZWxsT3V0cHV0U3RyZWFtEgwKBGRhdGEYAiABKAwSCwoDc2VxGAMgASgEIoIBCg9TaGVsbEV4ZWNSZXN1bHQSFgoJZXhpdF9jb2RlGAEgASgFSACIAQESEQoJdGltZWRfb3V0GAIgASgIEhEKCWNhbmNlbGxlZBgDIAEoCBIOCgZzaWduYWwYBCABKAkSEwoLZHVyYXRpb25fbXMYBSABKARCDAoKX2V4aXRfY29kZSJmChFTaGVsbENhbmNlbFJlc3VsdBIZChF0YXJnZXRfcmVxdWVzdF9pZBgBIAEoCRI2CgdvdXRjb21lGAIgASgOMiUud29ya2ZvcnQuc2NvcGUudjEuU2hlbGxDYW5jZWxPdXRjb21lImoKEFNoZWxsQnJpZGdlRXJyb3ISLwoEY29kZRgBIAEoDjIhLndvcmtmb3J0LnNjb3BlLnYxLlNoZWxsRXJyb3JDb2RlEg8KB21lc3NhZ2UYAiABKAkSFAoMbm90X2V4ZWN1dGVkGAMgASgIKk4KD1NoZWxsQ2FwYWJpbGl0eRIgChxTSEVMTF9DQVBBQklMSVRZX1VOU1BFQ0lGSUVEEAASGQoVU0hFTExfQ0FQQUJJTElUWV9FWEVDEAEqeAoRU2hlbGxPdXRwdXRTdHJlYW0SIwofU0hFTExfT1VUUFVUX1NUUkVBTV9VTlNQRUNJRklFRBAAEh4KGlNIRUxMX09VVFBVVF9TVFJFQU1fU1RET1VUEAESHgoaU0hFTExfT1VUUFVUX1NUUkVBTV9TVERFUlIQAirtAQoSU2hlbGxDYW5jZWxPdXRjb21lEiQKIFNIRUxMX0NBTkNFTF9PVVRDT01FX1VOU1BFQ0lGSUVEEAASMwovU0hFTExfQ0FOQ0VMX09VVENPTUVfQ0FOQ0VMTEVEX0JFRk9SRV9FWEVDVVRJT04QARIsCihTSEVMTF9DQU5DRUxfT1VUQ09NRV9DQU5DRUxMRURfSU5fRkxJR0hUEAISKgomU0hFTExfQ0FOQ0VMX09VVENPTUVfQUxSRUFEWV9DT01QTEVURUQQAxIiCh5TSEVMTF9DQU5DRUxfT1VUQ09NRV9OT1RfRk9VTkQQBCqEAwoOU2hlbGxFcnJvckNvZGUSIAocU0hFTExfRVJST1JfQ09ERV9VTlNQRUNJRklFRBAAEiQKIFNIRUxMX0VSUk9SX0NPREVfSU5WQUxJRF9SRVFVRVNUEAESJAogU0hFTExfRVJST1JfQ09ERV9GUkFNRV9UT09fTEFSR0UQAhItCilTSEVMTF9FUlJPUl9DT0RFX1NUQUxFX1NFU1NJT05fR0VORVJBVElPThADEiIKHlNIRUxMX0VSUk9SX0NPREVfVEFSR0VUX0NMT1NFRBAEEh4KGlNIRUxMX0VSUk9SX0NPREVfQ0FOQ0VMTEVEEAUSHwobU0hFTExfRVJST1JfQ09ERV9RVUVVRV9GVUxMEAYSJQohU0hFTExfRVJST1JfQ09ERV9JU09MQVRJT05fREVOSUVEEAcSJwojU0hFTExfRVJST1JfQ09ERV9IRUxQRVJfVU5BVkFJTEFCTEUQCBIgChxTSEVMTF9FUlJPUl9DT0RFX0VYRUNfRkFJTEVEEAlCPVo7Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L3Njb3BlL3YxO3Njb3BldjFiBnByb3RvMw");
+  fileDesc("CiR3b3JrZm9ydC9zY29wZS92MS9zaGVsbF9icmlkZ2UucHJvdG8SEXdvcmtmb3J0LnNjb3BlLnYxIk0KEVNoZWxsQ2FwYWJpbGl0aWVzEjgKDGNhcGFiaWxpdGllcxgBIAMoDjIiLndvcmtmb3J0LnNjb3BlLnYxLlNoZWxsQ2FwYWJpbGl0eSLEAgoQU2hlbGxCcmlkZ2VIZWxsbxIYChBwcm90b2NvbF92ZXJzaW9uGAEgASgNEhoKEnNlc3Npb25fZ2VuZXJhdGlvbhgCIAEoBBI6CgxjYXBhYmlsaXRpZXMYAyABKAsyJC53b3JrZm9ydC5zY29wZS52MS5TaGVsbENhcGFiaWxpdGllcxIXCg9tYXhfZnJhbWVfYnl0ZXMYBCABKA0SGQoRbWF4X2NvbW1hbmRfYnl0ZXMYBSABKA0SHgoWbWF4X291dHB1dF9jaHVua19ieXRlcxgGIAEoDRIPCgdkaWFsZWN0GAcgASgJEhsKE21heF9zdWRvX2FyZ3ZfYnl0ZXMYCCABKA0SHQoVbWF4X3N1ZG9fc2NyaXB0X2J5dGVzGAkgASgNEh0KFW1heF9zdWRvX3JlYXNvbl9ieXRlcxgKIAEoDSL9AwoSU2hlbGxCcmlkZ2VSZXF1ZXN0EhIKCnJlcXVlc3RfaWQYASABKAkSGgoSc2Vzc2lvbl9nZW5lcmF0aW9uGAIgASgEEkoKEGdldF9jYXBhYmlsaXRpZXMYCiABKAsyLi53b3JrZm9ydC5zY29wZS52MS5TaGVsbEdldENhcGFiaWxpdGllc1JlcXVlc3RIABIzCgRleGVjGAsgASgLMiMud29ya2ZvcnQuc2NvcGUudjEuU2hlbGxFeGVjUmVxdWVzdEgAEjcKBmNhbmNlbBgMIAEoCzIlLndvcmtmb3J0LnNjb3BlLnYxLlNoZWxsQ2FuY2VsUmVxdWVzdEgAEjsKC3N1ZG9fc3VibWl0GA0gASgLMiQud29ya2ZvcnQuc2NvcGUudjEuU3Vkb1N1Ym1pdFJlcXVlc3RIABI7CgtzdWRvX3N0YXR1cxgOIAEoCzIkLndvcmtmb3J0LnNjb3BlLnYxLlN1ZG9TdGF0dXNSZXF1ZXN0SAASOwoLc3Vkb19vdXRwdXQYDyABKAsyJC53b3JrZm9ydC5zY29wZS52MS5TdWRvT3V0cHV0UmVxdWVzdEgAEjsKC3N1ZG9fY2FuY2VsGBAgASgLMiQud29ya2ZvcnQuc2NvcGUudjEuU3Vkb0NhbmNlbFJlcXVlc3RIAEIJCgdwYXlsb2FkIh0KG1NoZWxsR2V0Q2FwYWJpbGl0aWVzUmVxdWVzdCKrAQoQU2hlbGxFeGVjUmVxdWVzdBIPCgdjb21tYW5kGAEgASgJEgsKA2N3ZBgCIAEoCRISCgp0aW1lb3V0X21zGAMgASgEEjkKA2VudhgEIAMoCzIsLndvcmtmb3J0LnNjb3BlLnYxLlNoZWxsRXhlY1JlcXVlc3QuRW52RW50cnkaKgoIRW52RW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ASIvChJTaGVsbENhbmNlbFJlcXVlc3QSGQoRdGFyZ2V0X3JlcXVlc3RfaWQYASABKAkihwUKE1NoZWxsQnJpZGdlUmVzcG9uc2USEgoKcmVxdWVzdF9pZBgBIAEoCRIaChJzZXNzaW9uX2dlbmVyYXRpb24YAiABKAQSQgoMY2FwYWJpbGl0aWVzGAogASgLMioud29ya2ZvcnQuc2NvcGUudjEuU2hlbGxDYXBhYmlsaXRpZXNSZXN1bHRIABI1CgZvdXRwdXQYCyABKAsyIy53b3JrZm9ydC5zY29wZS52MS5TaGVsbE91dHB1dENodW5rSAASOQoLZXhlY19yZXN1bHQYDCABKAsyIi53b3JrZm9ydC5zY29wZS52MS5TaGVsbEV4ZWNSZXN1bHRIABI9Cg1jYW5jZWxfcmVzdWx0GA0gASgLMiQud29ya2ZvcnQuc2NvcGUudjEuU2hlbGxDYW5jZWxSZXN1bHRIABI0CgVlcnJvchgOIAEoCzIjLndvcmtmb3J0LnNjb3BlLnYxLlNoZWxsQnJpZGdlRXJyb3JIABJBChJzdWRvX3N1Ym1pdF9yZXN1bHQYDyABKAsyIy53b3JrZm9ydC5zY29wZS52MS5TdWRvU3VibWl0UmVzdWx0SAASQQoSc3Vkb19zdGF0dXNfcmVzdWx0GBAgASgLMiMud29ya2ZvcnQuc2NvcGUudjEuU3Vkb1N0YXR1c1Jlc3VsdEgAEkEKEnN1ZG9fb3V0cHV0X3Jlc3VsdBgRIAEoCzIjLndvcmtmb3J0LnNjb3BlLnYxLlN1ZG9PdXRwdXRSZXN1bHRIABJBChJzdWRvX2NhbmNlbF9yZXN1bHQYEiABKAsyIy53b3JrZm9ydC5zY29wZS52MS5TdWRvQ2FuY2VsUmVzdWx0SABCCQoHcGF5bG9hZCJVChdTaGVsbENhcGFiaWxpdGllc1Jlc3VsdBI6CgxjYXBhYmlsaXRpZXMYASABKAsyJC53b3JrZm9ydC5zY29wZS52MS5TaGVsbENhcGFiaWxpdGllcyJjChBTaGVsbE91dHB1dENodW5rEjQKBnN0cmVhbRgBIAEoDjIkLndvcmtmb3J0LnNjb3BlLnYxLlNoZWxsT3V0cHV0U3RyZWFtEgwKBGRhdGEYAiABKAwSCwoDc2VxGAMgASgEIoIBCg9TaGVsbEV4ZWNSZXN1bHQSFgoJZXhpdF9jb2RlGAEgASgFSACIAQESEQoJdGltZWRfb3V0GAIgASgIEhEKCWNhbmNlbGxlZBgDIAEoCBIOCgZzaWduYWwYBCABKAkSEwoLZHVyYXRpb25fbXMYBSABKARCDAoKX2V4aXRfY29kZSJmChFTaGVsbENhbmNlbFJlc3VsdBIZChF0YXJnZXRfcmVxdWVzdF9pZBgBIAEoCRI2CgdvdXRjb21lGAIgASgOMiUud29ya2ZvcnQuc2NvcGUudjEuU2hlbGxDYW5jZWxPdXRjb21lImoKEFNoZWxsQnJpZGdlRXJyb3ISLwoEY29kZRgBIAEoDjIhLndvcmtmb3J0LnNjb3BlLnYxLlNoZWxsRXJyb3JDb2RlEg8KB21lc3NhZ2UYAiABKAkSFAoMbm90X2V4ZWN1dGVkGAMgASgIIm4KEVN1ZG9TdWJtaXRSZXF1ZXN0EgwKBGFyZ3YYASADKAkSCwoDY3dkGAIgASgJEhMKBnNjcmlwdBgDIAEoCUgAiAEBEhMKBnJlYXNvbhgEIAEoCUgBiAEBQgkKB19zY3JpcHRCCQoHX3JlYXNvbiJaChBTdWRvU3VibWl0UmVzdWx0EhIKCnJlcXVlc3RfaWQYASABKAkSMgoFc3RhdGUYAiABKA4yIy53b3JrZm9ydC5zY29wZS52MS5TdWRvUmVxdWVzdFN0YXRlIjgKEVN1ZG9TdGF0dXNSZXF1ZXN0EhIKCnJlcXVlc3RfaWQYASABKAkSDwoHd2FpdF9tcxgCIAEoDSLSAQoQU3Vkb1N0YXR1c1Jlc3VsdBISCgpyZXF1ZXN0X2lkGAEgASgJEjIKBXN0YXRlGAIgASgOMiMud29ya2ZvcnQuc2NvcGUudjEuU3Vkb1JlcXVlc3RTdGF0ZRIWCglleGl0X2NvZGUYAyABKAVIAIgBARIOCgZzaWduYWwYBCABKAkSFAoMc3Rkb3V0X2J5dGVzGAUgASgEEhQKDHN0ZGVycl9ieXRlcxgGIAEoBBIUCgxlcnJvcl9yZWFzb24YByABKAlCDAoKX2V4aXRfY29kZSKAAQoRU3Vkb091dHB1dFJlcXVlc3QSEgoKcmVxdWVzdF9pZBgBIAEoCRI0CgZzdHJlYW0YAiABKA4yJC53b3JrZm9ydC5zY29wZS52MS5TaGVsbE91dHB1dFN0cmVhbRIOCgZvZmZzZXQYAyABKAQSEQoJbWF4X2J5dGVzGAQgASgNIowBChBTdWRvT3V0cHV0UmVzdWx0EhIKCnJlcXVlc3RfaWQYASABKAkSNAoGc3RyZWFtGAIgASgOMiQud29ya2ZvcnQuc2NvcGUudjEuU2hlbGxPdXRwdXRTdHJlYW0SDAoEZGF0YRgDIAEoDBITCgtuZXh0X29mZnNldBgEIAEoBBILCgNlb2YYBSABKAgiJwoRU3Vkb0NhbmNlbFJlcXVlc3QSEgoKcmVxdWVzdF9pZBgBIAEoCSJtChBTdWRvQ2FuY2VsUmVzdWx0EhIKCnJlcXVlc3RfaWQYASABKAkSMgoFc3RhdGUYAiABKA4yIy53b3JrZm9ydC5zY29wZS52MS5TdWRvUmVxdWVzdFN0YXRlEhEKCWNhbmNlbGxlZBgDIAEoCCppCg9TaGVsbENhcGFiaWxpdHkSIAocU0hFTExfQ0FQQUJJTElUWV9VTlNQRUNJRklFRBAAEhkKFVNIRUxMX0NBUEFCSUxJVFlfRVhFQxABEhkKFVNIRUxMX0NBUEFCSUxJVFlfU1VETxACKngKEVNoZWxsT3V0cHV0U3RyZWFtEiMKH1NIRUxMX09VVFBVVF9TVFJFQU1fVU5TUEVDSUZJRUQQABIeChpTSEVMTF9PVVRQVVRfU1RSRUFNX1NURE9VVBABEh4KGlNIRUxMX09VVFBVVF9TVFJFQU1fU1RERVJSEAIq7QEKElNoZWxsQ2FuY2VsT3V0Y29tZRIkCiBTSEVMTF9DQU5DRUxfT1VUQ09NRV9VTlNQRUNJRklFRBAAEjMKL1NIRUxMX0NBTkNFTF9PVVRDT01FX0NBTkNFTExFRF9CRUZPUkVfRVhFQ1VUSU9OEAESLAooU0hFTExfQ0FOQ0VMX09VVENPTUVfQ0FOQ0VMTEVEX0lOX0ZMSUdIVBACEioKJlNIRUxMX0NBTkNFTF9PVVRDT01FX0FMUkVBRFlfQ09NUExFVEVEEAMSIgoeU0hFTExfQ0FOQ0VMX09VVENPTUVfTk9UX0ZPVU5EEAQqoAQKDlNoZWxsRXJyb3JDb2RlEiAKHFNIRUxMX0VSUk9SX0NPREVfVU5TUEVDSUZJRUQQABIkCiBTSEVMTF9FUlJPUl9DT0RFX0lOVkFMSURfUkVRVUVTVBABEiQKIFNIRUxMX0VSUk9SX0NPREVfRlJBTUVfVE9PX0xBUkdFEAISLQopU0hFTExfRVJST1JfQ09ERV9TVEFMRV9TRVNTSU9OX0dFTkVSQVRJT04QAxIiCh5TSEVMTF9FUlJPUl9DT0RFX1RBUkdFVF9DTE9TRUQQBBIeChpTSEVMTF9FUlJPUl9DT0RFX0NBTkNFTExFRBAFEh8KG1NIRUxMX0VSUk9SX0NPREVfUVVFVUVfRlVMTBAGEiUKIVNIRUxMX0VSUk9SX0NPREVfSVNPTEFUSU9OX0RFTklFRBAHEicKI1NIRUxMX0VSUk9SX0NPREVfSEVMUEVSX1VOQVZBSUxBQkxFEAgSIAocU0hFTExfRVJST1JfQ09ERV9FWEVDX0ZBSUxFRBAJEiYKIlNIRUxMX0VSUk9SX0NPREVfQ0FQQUJJTElUWV9ERU5JRUQQChIlCiFTSEVMTF9FUlJPUl9DT0RFX1NVRE9fVU5BVkFJTEFCTEUQCxImCiJTSEVMTF9FUlJPUl9DT0RFX1NVRE9fUkFURV9MSU1JVEVEEAwSIwofU0hFTExfRVJST1JfQ09ERV9TVURPX05PVF9GT1VORBANKrYCChBTdWRvUmVxdWVzdFN0YXRlEiIKHlNVRE9fUkVRVUVTVF9TVEFURV9VTlNQRUNJRklFRBAAEh4KGlNVRE9fUkVRVUVTVF9TVEFURV9QRU5ESU5HEAESHwobU1VET19SRVFVRVNUX1NUQVRFX0FQUFJPVkVEEAISHgoaU1VET19SRVFVRVNUX1NUQVRFX1JVTk5JTkcQAxIdChlTVURPX1JFUVVFU1RfU1RBVEVfRVhJVEVEEAQSHQoZU1VET19SRVFVRVNUX1NUQVRFX0RFTklFRBAFEiAKHFNVRE9fUkVRVUVTVF9TVEFURV9DQU5DRUxMRUQQBhIeChpTVURPX1JFUVVFU1RfU1RBVEVfRVhQSVJFRBAHEh0KGVNVRE9fUkVRVUVTVF9TVEFURV9GQUlMRUQQCEI9WjtnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvc2NvcGUvdjE7c2NvcGV2MWIGcHJvdG8z");
 
 /**
  * ShellCapabilities is what this session can do.
@@ -41,8 +41,7 @@ export const ShellCapabilitiesSchema: GenMessage<ShellCapabilities> = /*@__PURE_
  */
 export type ShellBridgeHello = Message<"workfort.scope.v1.ShellBridgeHello"> & {
   /**
-   * Version of this protocol, 1. Refuse any other. New fields, requests and
-   * capabilities don't change it.
+   * Version of this protocol, 1 or 2, see "Versions" above. Refuse any other.
    *
    * @generated from field: uint32 protocol_version = 1;
    */
@@ -56,7 +55,8 @@ export type ShellBridgeHello = Message<"workfort.scope.v1.ShellBridgeHello"> & {
   sessionGeneration: bigint;
 
   /**
-   * Always sent.
+   * Always sent, with only what the agent may do now. Refuse one without EXEC in version
+   * 1, and one without any known capability in version 2.
    *
    * @generated from field: workfort.scope.v1.ShellCapabilities capabilities = 3;
    */
@@ -72,14 +72,16 @@ export type ShellBridgeHello = Message<"workfort.scope.v1.ShellBridgeHello"> & {
 
   /**
    * Most bytes in ShellExecRequest.command, as UTF-8: what the target can take. The
-   * whole request has to be within the limit for a frame too. Refuse 0.
+   * whole request has to be within the limit for a frame too. Refuse 0 with EXEC, and
+   * anything else than 0 without it.
    *
    * @generated from field: uint32 max_command_bytes = 5;
    */
   maxCommandBytes: number;
 
   /**
-   * Most bytes in ShellOutputChunk.data. It only lowers the limit there. Refuse 0.
+   * Most bytes in ShellOutputChunk.data and SudoOutputResult.data. It only lowers the
+   * limit there. Refuse 0.
    *
    * @generated from field: uint32 max_output_chunk_bytes = 6;
    */
@@ -93,11 +95,38 @@ export type ShellBridgeHello = Message<"workfort.scope.v1.ShellBridgeHello"> & {
    *                   it can have spaces and colons. Paths are those in the distro.
    *   "powershell"    PowerShell on Windows
    * Refuse any other. It describes the target and is never sent back: no request
-   * chooses one.
+   * chooses one. Without EXEC there is no shell to write for: it is empty, and refuse
+   * anything else.
    *
    * @generated from field: string dialect = 7;
    */
   dialect: string;
+
+  /**
+   * The next three are for SUDO in version 2, and only lower the limits given here.
+   * Refuse 0 with SUDO, and anything else than 0 without it. Ignore them in version 1.
+   * The whole request has to be within the limit for a frame too.
+   *
+   * Most bytes in SudoSubmitRequest.argv, as UTF-8, with 1 more for each argument. At
+   * most 65536 (64 KiB).
+   *
+   * @generated from field: uint32 max_sudo_argv_bytes = 8;
+   */
+  maxSudoArgvBytes: number;
+
+  /**
+   * Most bytes in SudoSubmitRequest.script, as UTF-8. At most 1048576 (1 MiB).
+   *
+   * @generated from field: uint32 max_sudo_script_bytes = 9;
+   */
+  maxSudoScriptBytes: number;
+
+  /**
+   * Most bytes in SudoSubmitRequest.reason, as UTF-8. At most 1024 (1 KiB).
+   *
+   * @generated from field: uint32 max_sudo_reason_bytes = 10;
+   */
+  maxSudoReasonBytes: number;
 };
 
 /**
@@ -150,6 +179,30 @@ export type ShellBridgeRequest = Message<"workfort.scope.v1.ShellBridgeRequest">
      */
     value: ShellCancelRequest;
     case: "cancel";
+  } | {
+    /**
+     * @generated from field: workfort.scope.v1.SudoSubmitRequest sudo_submit = 13;
+     */
+    value: SudoSubmitRequest;
+    case: "sudoSubmit";
+  } | {
+    /**
+     * @generated from field: workfort.scope.v1.SudoStatusRequest sudo_status = 14;
+     */
+    value: SudoStatusRequest;
+    case: "sudoStatus";
+  } | {
+    /**
+     * @generated from field: workfort.scope.v1.SudoOutputRequest sudo_output = 15;
+     */
+    value: SudoOutputRequest;
+    case: "sudoOutput";
+  } | {
+    /**
+     * @generated from field: workfort.scope.v1.SudoCancelRequest sudo_cancel = 16;
+     */
+    value: SudoCancelRequest;
+    case: "sudoCancel";
   } | { case: undefined; value?: undefined };
 };
 
@@ -233,7 +286,7 @@ export const ShellExecRequestSchema: GenMessage<ShellExecRequest> = /*@__PURE__*
 
 /**
  * ShellCancelRequest cancels one earlier exec of this session, waiting or running.
- * Answer: `cancel_result`.
+ * Answer: `cancel_result`. It never cancels a sudo request: SudoCancelRequest does.
  *
  * Either the command completes or the cancel takes effect, whichever Scope sees
  * first, never both. The exec gets its own terminal response first: an exec_result
@@ -317,6 +370,30 @@ export type ShellBridgeResponse = Message<"workfort.scope.v1.ShellBridgeResponse
      */
     value: ShellBridgeError;
     case: "error";
+  } | {
+    /**
+     * @generated from field: workfort.scope.v1.SudoSubmitResult sudo_submit_result = 15;
+     */
+    value: SudoSubmitResult;
+    case: "sudoSubmitResult";
+  } | {
+    /**
+     * @generated from field: workfort.scope.v1.SudoStatusResult sudo_status_result = 16;
+     */
+    value: SudoStatusResult;
+    case: "sudoStatusResult";
+  } | {
+    /**
+     * @generated from field: workfort.scope.v1.SudoOutputResult sudo_output_result = 17;
+     */
+    value: SudoOutputResult;
+    case: "sudoOutputResult";
+  } | {
+    /**
+     * @generated from field: workfort.scope.v1.SudoCancelResult sudo_cancel_result = 18;
+     */
+    value: SudoCancelResult;
+    case: "sudoCancelResult";
   } | { case: undefined; value?: undefined };
 };
 
@@ -501,6 +578,10 @@ export type ShellBridgeError = Message<"workfort.scope.v1.ShellBridgeError"> & {
    * absent, means that its effects are not known. True is no permission to send it
    * again automatically.
    *
+   * For a sudo request it is about this frame only: true means that a sudo_submit made no
+   * request, and that the others changed nothing. It NEVER says that the command of a
+   * request that was made before hasn't started.
+   *
    * @generated from field: bool not_executed = 3;
    */
   notExecuted: boolean;
@@ -512,6 +593,331 @@ export type ShellBridgeError = Message<"workfort.scope.v1.ShellBridgeError"> & {
  */
 export const ShellBridgeErrorSchema: GenMessage<ShellBridgeError> = /*@__PURE__*/
   messageDesc(file_workfort_scope_v1_shell_bridge, 11);
+
+/**
+ * SudoSubmitRequest asks for one command to run as root. Answer: `sudo_submit_result`, at
+ * once: it doesn't wait for a decision.
+ *
+ * A NUL in any string here, or anything over a limit, is
+ * SHELL_ERROR_CODE_INVALID_REQUEST. Nothing is ever cut off.
+ *
+ * @generated from message workfort.scope.v1.SudoSubmitRequest
+ */
+export type SudoSubmitRequest = Message<"workfort.scope.v1.SudoSubmitRequest"> & {
+  /**
+   * The command as an argument vector, the program first: never a line for a shell to
+   * read. Empty arguments stay. The root service looks up the program, and the admin sees
+   * what it found. With `script` these are only the arguments of the script, and there can
+   * be none. Otherwise an empty list or an empty program is
+   * SHELL_ERROR_CODE_INVALID_REQUEST. At most ShellBridgeHello.max_sudo_argv_bytes.
+   *
+   * @generated from field: repeated string argv = 1;
+   */
+  argv: string[];
+
+  /**
+   * Directory to run in, as an absolute path of at most 4096 bytes. Empty: "/". A relative
+   * one is SHELL_ERROR_CODE_INVALID_REQUEST.
+   *
+   * @generated from field: string cwd = 2;
+   */
+  cwd: string;
+
+  /**
+   * Full text of a script to run instead of a program, starting with its "#!" line. The
+   * root service keeps its own copy, shows it to the admin and runs that copy. Absent: no
+   * script. Present and empty is SHELL_ERROR_CODE_INVALID_REQUEST. At most
+   * ShellBridgeHello.max_sudo_script_bytes.
+   *
+   * @generated from field: optional string script = 3;
+   */
+  script?: string | undefined;
+
+  /**
+   * Why the agent asks, for the admin to read. Plain text that nobody verified: it is
+   * shown as the agent's words, never as Markdown or HTML, and nothing is decided by it.
+   * At most ShellBridgeHello.max_sudo_reason_bytes.
+   *
+   * @generated from field: optional string reason = 4;
+   */
+  reason?: string | undefined;
+};
+
+/**
+ * Describes the message workfort.scope.v1.SudoSubmitRequest.
+ * Use `create(SudoSubmitRequestSchema)` to create a new message.
+ */
+export const SudoSubmitRequestSchema: GenMessage<SudoSubmitRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_scope_v1_shell_bridge, 12);
+
+/**
+ * SudoSubmitResult says that the request was made. It is no approval.
+ *
+ * @generated from message workfort.scope.v1.SudoSubmitResult
+ */
+export type SudoSubmitResult = Message<"workfort.scope.v1.SudoSubmitResult"> & {
+  /**
+   * ID of the sudo request, for the other sudo requests. Random and never empty. It is
+   * not ShellBridgeRequest.request_id.
+   *
+   * @generated from field: string request_id = 1;
+   */
+  requestId: string;
+
+  /**
+   * PENDING, or already a later one.
+   *
+   * @generated from field: workfort.scope.v1.SudoRequestState state = 2;
+   */
+  state: SudoRequestState;
+};
+
+/**
+ * Describes the message workfort.scope.v1.SudoSubmitResult.
+ * Use `create(SudoSubmitResultSchema)` to create a new message.
+ */
+export const SudoSubmitResultSchema: GenMessage<SudoSubmitResult> = /*@__PURE__*/
+  messageDesc(file_workfort_scope_v1_shell_bridge, 13);
+
+/**
+ * SudoStatusRequest asks where a sudo request stands. Answer: `sudo_status_result`.
+ *
+ * @generated from message workfort.scope.v1.SudoStatusRequest
+ */
+export type SudoStatusRequest = Message<"workfort.scope.v1.SudoStatusRequest"> & {
+  /**
+   * SudoSubmitResult.request_id. Required.
+   *
+   * @generated from field: string request_id = 1;
+   */
+  requestId: string;
+
+  /**
+   * Most time that Scope may wait for the state to change before it answers, in
+   * milliseconds. 0: answer at once. Scope never waits longer than 5000 and treats more
+   * as that, and it can always answer sooner. To wait for people, ask again later
+   * instead of keeping the stream. The end of the stream during the wait cancels nothing.
+   *
+   * @generated from field: uint32 wait_ms = 2;
+   */
+  waitMs: number;
+};
+
+/**
+ * Describes the message workfort.scope.v1.SudoStatusRequest.
+ * Use `create(SudoStatusRequestSchema)` to create a new message.
+ */
+export const SudoStatusRequestSchema: GenMessage<SudoStatusRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_scope_v1_shell_bridge, 14);
+
+/**
+ * SudoStatusResult is where a sudo request stands. It doesn't say who decided.
+ *
+ * @generated from message workfort.scope.v1.SudoStatusResult
+ */
+export type SudoStatusResult = Message<"workfort.scope.v1.SudoStatusResult"> & {
+  /**
+   * @generated from field: string request_id = 1;
+   */
+  requestId: string;
+
+  /**
+   * @generated from field: workfort.scope.v1.SudoRequestState state = 2;
+   */
+  state: SudoRequestState;
+
+  /**
+   * Exit code of the command, only with EXITED. Absent when there is none, for example
+   * because a signal ended it. Absent is never 0.
+   *
+   * @generated from field: optional int32 exit_code = 3;
+   */
+  exitCode?: number | undefined;
+
+  /**
+   * Name of the signal that ended the command, for example "SIGKILL", only with EXITED.
+   * Empty when none did or it isn't known.
+   *
+   * @generated from field: string signal = 4;
+   */
+  signal: string;
+
+  /**
+   * How many bytes of each stream can be read with sudo_output so far.
+   *
+   * @generated from field: uint64 stdout_bytes = 5;
+   */
+  stdoutBytes: bigint;
+
+  /**
+   * @generated from field: uint64 stderr_bytes = 6;
+   */
+  stderrBytes: bigint;
+
+  /**
+   * Why there is no result, for people, only with FAILED. Plain text of at most 1024
+   * bytes as UTF-8, without an account of the machine. Decide nothing by it.
+   *
+   * @generated from field: string error_reason = 7;
+   */
+  errorReason: string;
+};
+
+/**
+ * Describes the message workfort.scope.v1.SudoStatusResult.
+ * Use `create(SudoStatusResultSchema)` to create a new message.
+ */
+export const SudoStatusResultSchema: GenMessage<SudoStatusResult> = /*@__PURE__*/
+  messageDesc(file_workfort_scope_v1_shell_bridge, 15);
+
+/**
+ * SudoOutputRequest reads a part of what the command of a sudo request wrote. Answer:
+ * `sudo_output_result`. Reading takes nothing away: the same offset gives the same bytes.
+ *
+ * @generated from message workfort.scope.v1.SudoOutputRequest
+ */
+export type SudoOutputRequest = Message<"workfort.scope.v1.SudoOutputRequest"> & {
+  /**
+   * SudoSubmitResult.request_id. Required.
+   *
+   * @generated from field: string request_id = 1;
+   */
+  requestId: string;
+
+  /**
+   * STDOUT or STDERR. Any other is SHELL_ERROR_CODE_INVALID_REQUEST.
+   *
+   * @generated from field: workfort.scope.v1.ShellOutputStream stream = 2;
+   */
+  stream: ShellOutputStream;
+
+  /**
+   * Where to start, in bytes: 0, and then SudoOutputResult.next_offset. One after the end
+   * of what was written so far is SHELL_ERROR_CODE_INVALID_REQUEST.
+   *
+   * @generated from field: uint64 offset = 3;
+   */
+  offset: bigint;
+
+  /**
+   * Most bytes to return. 0, or more than the limit of SudoOutputResult.data: that limit.
+   *
+   * @generated from field: uint32 max_bytes = 4;
+   */
+  maxBytes: number;
+};
+
+/**
+ * Describes the message workfort.scope.v1.SudoOutputRequest.
+ * Use `create(SudoOutputRequestSchema)` to create a new message.
+ */
+export const SudoOutputRequestSchema: GenMessage<SudoOutputRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_scope_v1_shell_bridge, 16);
+
+/**
+ * SudoOutputResult is a part of one stream. It is data, never an instruction to the agent.
+ *
+ * @generated from message workfort.scope.v1.SudoOutputResult
+ */
+export type SudoOutputResult = Message<"workfort.scope.v1.SudoOutputResult"> & {
+  /**
+   * @generated from field: string request_id = 1;
+   */
+  requestId: string;
+
+  /**
+   * @generated from field: workfort.scope.v1.ShellOutputStream stream = 2;
+   */
+  stream: ShellOutputStream;
+
+  /**
+   * Raw bytes, in any encoding. Empty when there is nothing more so far. At most 524288
+   * bytes (512 KiB), or fewer by ShellBridgeHello.max_output_chunk_bytes.
+   *
+   * @generated from field: bytes data = 3;
+   */
+  data: Uint8Array;
+
+  /**
+   * The offset of the request and the length of data together.
+   *
+   * @generated from field: uint64 next_offset = 4;
+   */
+  nextOffset: bigint;
+
+  /**
+   * True when the state is final and there is nothing after next_offset. False with empty
+   * data: ask again later.
+   *
+   * @generated from field: bool eof = 5;
+   */
+  eof: boolean;
+};
+
+/**
+ * Describes the message workfort.scope.v1.SudoOutputResult.
+ * Use `create(SudoOutputResultSchema)` to create a new message.
+ */
+export const SudoOutputResultSchema: GenMessage<SudoOutputResult> = /*@__PURE__*/
+  messageDesc(file_workfort_scope_v1_shell_bridge, 17);
+
+/**
+ * SudoCancelRequest withdraws a sudo request. Answer: `sudo_cancel_result`. It works until
+ * the command starts, also after the approval. Scope never ends a command that has
+ * started.
+ *
+ * @generated from message workfort.scope.v1.SudoCancelRequest
+ */
+export type SudoCancelRequest = Message<"workfort.scope.v1.SudoCancelRequest"> & {
+  /**
+   * SudoSubmitResult.request_id. Required.
+   *
+   * @generated from field: string request_id = 1;
+   */
+  requestId: string;
+};
+
+/**
+ * Describes the message workfort.scope.v1.SudoCancelRequest.
+ * Use `create(SudoCancelRequestSchema)` to create a new message.
+ */
+export const SudoCancelRequestSchema: GenMessage<SudoCancelRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_scope_v1_shell_bridge, 18);
+
+/**
+ * SudoCancelResult says what a sudo_cancel did.
+ *
+ * @generated from message workfort.scope.v1.SudoCancelResult
+ */
+export type SudoCancelResult = Message<"workfort.scope.v1.SudoCancelResult"> & {
+  /**
+   * @generated from field: string request_id = 1;
+   */
+  requestId: string;
+
+  /**
+   * Where the request stands now.
+   *
+   * @generated from field: workfort.scope.v1.SudoRequestState state = 2;
+   */
+  state: SudoRequestState;
+
+  /**
+   * True when this cancel withdrew the request: the state is CANCELLED, and the command
+   * never started and never will. False when the command had started, or the request had
+   * already ended, also by an earlier cancel.
+   *
+   * @generated from field: bool cancelled = 3;
+   */
+  cancelled: boolean;
+};
+
+/**
+ * Describes the message workfort.scope.v1.SudoCancelResult.
+ * Use `create(SudoCancelResultSchema)` to create a new message.
+ */
+export const SudoCancelResultSchema: GenMessage<SudoCancelResult> = /*@__PURE__*/
+  messageDesc(file_workfort_scope_v1_shell_bridge, 19);
 
 /**
  * ShellCapability is something that this session can do. Reading the capabilities
@@ -528,11 +934,20 @@ export enum ShellCapability {
   UNSPECIFIED = 0,
 
   /**
-   * Run a command with pipes: ShellExecRequest. Always there in version 1.
+   * Run a command with pipes: ShellExecRequest. Always there in version 1, and not
+   * implied in version 2.
    *
    * @generated from enum value: SHELL_CAPABILITY_EXEC = 1;
    */
   EXEC = 1,
+
+  /**
+   * Ask for a command to run as root: the sudo requests. Only in version 2, also
+   * without EXEC. In version 1 a client treats it as absent.
+   *
+   * @generated from enum value: SHELL_CAPABILITY_SUDO = 2;
+   */
+  SUDO = 2,
 }
 
 /**
@@ -608,7 +1023,7 @@ export enum ShellCancelOutcome {
 
   /**
    * This session has no such exec. Requests of an earlier session,
-   * get_capabilities and cancel are never found.
+   * get_capabilities, cancel and the sudo requests are never found.
    *
    * @generated from enum value: SHELL_CANCEL_OUTCOME_NOT_FOUND = 4;
    */
@@ -702,6 +1117,39 @@ export enum ShellErrorCode {
    * @generated from enum value: SHELL_ERROR_CODE_EXEC_FAILED = 9;
    */
   EXEC_FAILED = 9,
+
+  /**
+   * The agent doesn't have the right for this request: exec without EXEC, or a sudo
+   * request without SUDO, also when the user took it back during the session. Always with
+   * not_executed. Only this request ended.
+   *
+   * @generated from enum value: SHELL_ERROR_CODE_CAPABILITY_DENIED = 10;
+   */
+  CAPABILITY_DENIED = 10,
+
+  /**
+   * The machine's root service for sudo requests is missing or stopped, or it isn't set
+   * up to take requests from agents of a Fort. Only the user can change this.
+   *
+   * @generated from enum value: SHELL_ERROR_CODE_SUDO_UNAVAILABLE = 11;
+   */
+  SUDO_UNAVAILABLE = 11,
+
+  /**
+   * The agent has an open request already, or made too many in a short time. Always with
+   * not_executed. Only for sudo_submit.
+   *
+   * @generated from enum value: SHELL_ERROR_CODE_SUDO_RATE_LIMITED = 12;
+   */
+  SUDO_RATE_LIMITED = 12,
+
+  /**
+   * There is no sudo request with this ID, or it belongs to another Fort or agent: the
+   * answer is the same for both. Always with not_executed.
+   *
+   * @generated from enum value: SHELL_ERROR_CODE_SUDO_NOT_FOUND = 13;
+   */
+  SUDO_NOT_FOUND = 13,
 }
 
 /**
@@ -709,4 +1157,83 @@ export enum ShellErrorCode {
  */
 export const ShellErrorCodeSchema: GenEnum<ShellErrorCode> = /*@__PURE__*/
   enumDesc(file_workfort_scope_v1_shell_bridge, 3);
+
+/**
+ * SudoRequestState is where a sudo request stands. EXITED, DENIED, CANCELLED, EXPIRED and
+ * FAILED are final.
+ *
+ * @generated from enum workfort.scope.v1.SudoRequestState
+ */
+export enum SudoRequestState {
+  /**
+   * Never sent.
+   *
+   * @generated from enum value: SUDO_REQUEST_STATE_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Nobody has decided yet.
+   *
+   * @generated from enum value: SUDO_REQUEST_STATE_PENDING = 1;
+   */
+  PENDING = 1,
+
+  /**
+   * Approved, and the command hasn't started yet.
+   *
+   * @generated from enum value: SUDO_REQUEST_STATE_APPROVED = 2;
+   */
+  APPROVED = 2,
+
+  /**
+   * The command has started. It can't be cancelled any more.
+   *
+   * @generated from enum value: SUDO_REQUEST_STATE_RUNNING = 3;
+   */
+  RUNNING = 3,
+
+  /**
+   * The command has ended. It succeeded only when exit_code is there and 0.
+   *
+   * @generated from enum value: SUDO_REQUEST_STATE_EXITED = 4;
+   */
+  EXITED = 4,
+
+  /**
+   * An admin said no. The command never started.
+   *
+   * @generated from enum value: SUDO_REQUEST_STATE_DENIED = 5;
+   */
+  DENIED = 5,
+
+  /**
+   * Withdrawn before the command started, by sudo_cancel or because the agent lost the
+   * right.
+   *
+   * @generated from enum value: SUDO_REQUEST_STATE_CANCELLED = 6;
+   */
+  CANCELLED = 6,
+
+  /**
+   * Nobody decided in time. The command never started.
+   *
+   * @generated from enum value: SUDO_REQUEST_STATE_EXPIRED = 7;
+   */
+  EXPIRED = 7,
+
+  /**
+   * Approved, but the command couldn't be started or nobody knows how it ended:
+   * error_reason. Its effects are not known.
+   *
+   * @generated from enum value: SUDO_REQUEST_STATE_FAILED = 8;
+   */
+  FAILED = 8,
+}
+
+/**
+ * Describes the enum workfort.scope.v1.SudoRequestState.
+ */
+export const SudoRequestStateSchema: GenEnum<SudoRequestState> = /*@__PURE__*/
+  enumDesc(file_workfort_scope_v1_shell_bridge, 4);
 

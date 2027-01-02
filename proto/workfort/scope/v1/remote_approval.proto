@@ -3,6 +3,7 @@ syntax = "proto3";
 package workfort.scope.v1;
 
 import "google/protobuf/timestamp.proto";
+import "workfort/scope/v1/sudo_approval.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/scope/v1;scopev1";
 
@@ -30,9 +31,13 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/scope/v1;scopev1
 // came with them. It has the fields of SudoApprovalRequestFrame, without the
 // frame's "type".
 message RemoteApprovalRequest {
-  // Version of this format, 1. Don't show or sign a request with another one.
-  // Readers ignore unknown fields, so any field that an approver must see comes
-  // with a new version.
+  // Version of this format. Don't show or sign a request with one that you don't
+  // know. Readers ignore unknown fields, so any field that an approver must see
+  // comes with a new version.
+  //   1   Without fort_requester and reason.
+  //   2   With fort_requester, reason or both.
+  // The root service sends 1 whenever neither is there, so older approvers still
+  // work. Refuse 1 with either of them: an older approver wouldn't have seen it.
   int32 version = 1;
   // Identifies the machine that would run the command, to approvers and to the
   // machine itself. host is only its name for people.
@@ -41,7 +46,8 @@ message RemoteApprovalRequest {
   string id = 3;
   // The machine that would run the command.
   string host = 4;
-  // The Linux account that ran the wrapper.
+  // The Linux account that ran the wrapper. With fort_requester it is only the local
+  // account that passed the request on, not who asks.
   string requester = 5;
   // The directory the command would run in.
   string cwd = 6;
@@ -67,7 +73,7 @@ message RemoteApprovalRequest {
   // When the request was made.
   google.protobuf.Timestamp created_at = 13;
   // The Hive agent to wake when the request is finished. Only a claim by the
-  // requester. Absent means none.
+  // requester; with fort_requester, set for the verified principal. Absent means none.
   optional string notify_agent_id = 14;
   // The output of a preparation step that the root service ran before asking
   // (for example a preview of the changes), for people to read. Show it as plain
@@ -77,13 +83,22 @@ message RemoteApprovalRequest {
   // set, inline_approve is false. Absent when there was no preparation step; an
   // empty output is present and "".
   optional string details = 15;
+  // The agent of a Fort that asks. Show the Fort and the agent, and never requester in
+  // their place. Only in version 2. When it is set, inline_approve is false: don't show or
+  // sign a request where it is true, or where a field of fort_requester is missing. Absent
+  // when an account of the machine asks.
+  FortRequester fort_requester = 16;
+  // Why the requester asks, as in SudoApprovalRequestFrame.reason: nobody verified it. Only
+  // in version 2.
+  optional string reason = 17;
 }
 
 // RemoteApprovalStatement is what the approver's device signs. The root service
 // acts on it only when the signature is valid for an enrolled key and every
 // field matches a request that is still open there. That holds for "deny" too.
 message RemoteApprovalStatement {
-  // Version of this format, 1. Refuse any other.
+  // Version of this format, 1. Refuse any other. It is 1 for every version of the
+  // request: request_sha256 covers all that the request says.
   int32 version = 1;
   // Always "workfort-remote-approval", so that a signature made for something
   // else can't pass as an approval. Refuse any other value.

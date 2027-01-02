@@ -38,6 +38,12 @@ func sudoApprovalSamples() map[string]proto.Message {
 			Argv:      []string{"deploy", "web"},
 			CreatedAt: createdAt, Details: proto.String(preparationOutput),
 		},
+		"scope/v1/sudo_approval_request_fort.json": &scopev1.SudoApprovalRequestFrame{
+			Type: "request", Id: "req-5", Host: "workstation", Requester: "helper",
+			Cwd: "/", Executable: "/usr/bin/pacman", Argv: []string{"pacman", "-Syu"},
+			CreatedAt: createdAt, NotifyAgentId: proto.String("demo-lead"),
+			FortRequester: fortRequester(), Reason: proto.String(requestReason),
+		},
 		"scope/v1/sudo_approval_answer.json": &scopev1.SudoApprovalAnswerFrame{
 			Type: "answer", Id: "req-1", Decision: "approve",
 		},

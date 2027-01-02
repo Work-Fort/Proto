@@ -28,8 +28,12 @@ type ShellCapability int32
 const (
 	// Never sent.
 	ShellCapability_SHELL_CAPABILITY_UNSPECIFIED ShellCapability = 0
-	// Run a command with pipes: ShellExecRequest. Always there in version 1.
+	// Run a command with pipes: ShellExecRequest. Always there in version 1, and not
+	// implied in version 2.
 	ShellCapability_SHELL_CAPABILITY_EXEC ShellCapability = 1
+	// Ask for a command to run as root: the sudo requests. Only in version 2, also
+	// without EXEC. In version 1 a client treats it as absent.
+	ShellCapability_SHELL_CAPABILITY_SUDO ShellCapability = 2
 )
 
 // Enum value maps for ShellCapability.
@@ -37,10 +41,12 @@ var (
 	ShellCapability_name = map[int32]string{
 		0: "SHELL_CAPABILITY_UNSPECIFIED",
 		1: "SHELL_CAPABILITY_EXEC",
+		2: "SHELL_CAPABILITY_SUDO",
 	}
 	ShellCapability_value = map[string]int32{
 		"SHELL_CAPABILITY_UNSPECIFIED": 0,
 		"SHELL_CAPABILITY_EXEC":        1,
+		"SHELL_CAPABILITY_SUDO":        2,
 	}
 )
 
@@ -136,7 +142,7 @@ const (
 	// The exec already had its terminal response, which stands.
 	ShellCancelOutcome_SHELL_CANCEL_OUTCOME_ALREADY_COMPLETED ShellCancelOutcome = 3
 	// This session has no such exec. Requests of an earlier session,
-	// get_capabilities and cancel are never found.
+	// get_capabilities, cancel and the sudo requests are never found.
 	ShellCancelOutcome_SHELL_CANCEL_OUTCOME_NOT_FOUND ShellCancelOutcome = 4
 )
 
@@ -215,21 +221,38 @@ const (
 	// or Scope can't say how the command ended (not_executed false). A command that
 	// ran and failed is an exec_result.
 	ShellErrorCode_SHELL_ERROR_CODE_EXEC_FAILED ShellErrorCode = 9
+	// The agent doesn't have the right for this request: exec without EXEC, or a sudo
+	// request without SUDO, also when the user took it back during the session. Always with
+	// not_executed. Only this request ended.
+	ShellErrorCode_SHELL_ERROR_CODE_CAPABILITY_DENIED ShellErrorCode = 10
+	// The machine's root service for sudo requests is missing or stopped, or it isn't set
+	// up to take requests from agents of a Fort. Only the user can change this.
+	ShellErrorCode_SHELL_ERROR_CODE_SUDO_UNAVAILABLE ShellErrorCode = 11
+	// The agent has an open request already, or made too many in a short time. Always with
+	// not_executed. Only for sudo_submit.
+	ShellErrorCode_SHELL_ERROR_CODE_SUDO_RATE_LIMITED ShellErrorCode = 12
+	// There is no sudo request with this ID, or it belongs to another Fort or agent: the
+	// answer is the same for both. Always with not_executed.
+	ShellErrorCode_SHELL_ERROR_CODE_SUDO_NOT_FOUND ShellErrorCode = 13
 )
 
 // Enum value maps for ShellErrorCode.
 var (
 	ShellErrorCode_name = map[int32]string{
-		0: "SHELL_ERROR_CODE_UNSPECIFIED",
-		1: "SHELL_ERROR_CODE_INVALID_REQUEST",
-		2: "SHELL_ERROR_CODE_FRAME_TOO_LARGE",
-		3: "SHELL_ERROR_CODE_STALE_SESSION_GENERATION",
-		4: "SHELL_ERROR_CODE_TARGET_CLOSED",
-		5: "SHELL_ERROR_CODE_CANCELLED",
-		6: "SHELL_ERROR_CODE_QUEUE_FULL",
-		7: "SHELL_ERROR_CODE_ISOLATION_DENIED",
-		8: "SHELL_ERROR_CODE_HELPER_UNAVAILABLE",
-		9: "SHELL_ERROR_CODE_EXEC_FAILED",
+		0:  "SHELL_ERROR_CODE_UNSPECIFIED",
+		1:  "SHELL_ERROR_CODE_INVALID_REQUEST",
+		2:  "SHELL_ERROR_CODE_FRAME_TOO_LARGE",
+		3:  "SHELL_ERROR_CODE_STALE_SESSION_GENERATION",
+		4:  "SHELL_ERROR_CODE_TARGET_CLOSED",
+		5:  "SHELL_ERROR_CODE_CANCELLED",
+		6:  "SHELL_ERROR_CODE_QUEUE_FULL",
+		7:  "SHELL_ERROR_CODE_ISOLATION_DENIED",
+		8:  "SHELL_ERROR_CODE_HELPER_UNAVAILABLE",
+		9:  "SHELL_ERROR_CODE_EXEC_FAILED",
+		10: "SHELL_ERROR_CODE_CAPABILITY_DENIED",
+		11: "SHELL_ERROR_CODE_SUDO_UNAVAILABLE",
+		12: "SHELL_ERROR_CODE_SUDO_RATE_LIMITED",
+		13: "SHELL_ERROR_CODE_SUDO_NOT_FOUND",
 	}
 	ShellErrorCode_value = map[string]int32{
 		"SHELL_ERROR_CODE_UNSPECIFIED":              0,
@@ -242,6 +265,10 @@ var (
 		"SHELL_ERROR_CODE_ISOLATION_DENIED":         7,
 		"SHELL_ERROR_CODE_HELPER_UNAVAILABLE":       8,
 		"SHELL_ERROR_CODE_EXEC_FAILED":              9,
+		"SHELL_ERROR_CODE_CAPABILITY_DENIED":        10,
+		"SHELL_ERROR_CODE_SUDO_UNAVAILABLE":         11,
+		"SHELL_ERROR_CODE_SUDO_RATE_LIMITED":        12,
+		"SHELL_ERROR_CODE_SUDO_NOT_FOUND":           13,
 	}
 )
 
@@ -270,6 +297,86 @@ func (x ShellErrorCode) Number() protoreflect.EnumNumber {
 // Deprecated: Use ShellErrorCode.Descriptor instead.
 func (ShellErrorCode) EnumDescriptor() ([]byte, []int) {
 	return file_workfort_scope_v1_shell_bridge_proto_rawDescGZIP(), []int{3}
+}
+
+// SudoRequestState is where a sudo request stands. EXITED, DENIED, CANCELLED, EXPIRED and
+// FAILED are final.
+type SudoRequestState int32
+
+const (
+	// Never sent.
+	SudoRequestState_SUDO_REQUEST_STATE_UNSPECIFIED SudoRequestState = 0
+	// Nobody has decided yet.
+	SudoRequestState_SUDO_REQUEST_STATE_PENDING SudoRequestState = 1
+	// Approved, and the command hasn't started yet.
+	SudoRequestState_SUDO_REQUEST_STATE_APPROVED SudoRequestState = 2
+	// The command has started. It can't be cancelled any more.
+	SudoRequestState_SUDO_REQUEST_STATE_RUNNING SudoRequestState = 3
+	// The command has ended. It succeeded only when exit_code is there and 0.
+	SudoRequestState_SUDO_REQUEST_STATE_EXITED SudoRequestState = 4
+	// An admin said no. The command never started.
+	SudoRequestState_SUDO_REQUEST_STATE_DENIED SudoRequestState = 5
+	// Withdrawn before the command started, by sudo_cancel or because the agent lost the
+	// right.
+	SudoRequestState_SUDO_REQUEST_STATE_CANCELLED SudoRequestState = 6
+	// Nobody decided in time. The command never started.
+	SudoRequestState_SUDO_REQUEST_STATE_EXPIRED SudoRequestState = 7
+	// Approved, but the command couldn't be started or nobody knows how it ended:
+	// error_reason. Its effects are not known.
+	SudoRequestState_SUDO_REQUEST_STATE_FAILED SudoRequestState = 8
+)
+
+// Enum value maps for SudoRequestState.
+var (
+	SudoRequestState_name = map[int32]string{
+		0: "SUDO_REQUEST_STATE_UNSPECIFIED",
+		1: "SUDO_REQUEST_STATE_PENDING",
+		2: "SUDO_REQUEST_STATE_APPROVED",
+		3: "SUDO_REQUEST_STATE_RUNNING",
+		4: "SUDO_REQUEST_STATE_EXITED",
+		5: "SUDO_REQUEST_STATE_DENIED",
+		6: "SUDO_REQUEST_STATE_CANCELLED",
+		7: "SUDO_REQUEST_STATE_EXPIRED",
+		8: "SUDO_REQUEST_STATE_FAILED",
+	}
+	SudoRequestState_value = map[string]int32{
+		"SUDO_REQUEST_STATE_UNSPECIFIED": 0,
+		"SUDO_REQUEST_STATE_PENDING":     1,
+		"SUDO_REQUEST_STATE_APPROVED":    2,
+		"SUDO_REQUEST_STATE_RUNNING":     3,
+		"SUDO_REQUEST_STATE_EXITED":      4,
+		"SUDO_REQUEST_STATE_DENIED":      5,
+		"SUDO_REQUEST_STATE_CANCELLED":   6,
+		"SUDO_REQUEST_STATE_EXPIRED":     7,
+		"SUDO_REQUEST_STATE_FAILED":      8,
+	}
+)
+
+func (x SudoRequestState) Enum() *SudoRequestState {
+	p := new(SudoRequestState)
+	*p = x
+	return p
+}
+
+func (x SudoRequestState) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (SudoRequestState) Descriptor() protoreflect.EnumDescriptor {
+	return file_workfort_scope_v1_shell_bridge_proto_enumTypes[4].Descriptor()
+}
+
+func (SudoRequestState) Type() protoreflect.EnumType {
+	return &file_workfort_scope_v1_shell_bridge_proto_enumTypes[4]
+}
+
+func (x SudoRequestState) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use SudoRequestState.Descriptor instead.
+func (SudoRequestState) EnumDescriptor() ([]byte, []int) {
+	return file_workfort_scope_v1_shell_bridge_proto_rawDescGZIP(), []int{4}
 }
 
 // ShellCapabilities is what this session can do.
@@ -322,20 +429,22 @@ func (x *ShellCapabilities) GetCapabilities() []ShellCapability {
 // can't accept it closes the stream.
 type ShellBridgeHello struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Version of this protocol, 1. Refuse any other. New fields, requests and
-	// capabilities don't change it.
+	// Version of this protocol, 1 or 2, see "Versions" above. Refuse any other.
 	ProtocolVersion uint32 `protobuf:"varint,1,opt,name=protocol_version,json=protocolVersion,proto3" json:"protocol_version,omitempty"`
 	// The generation of this session, for every request. Never 0.
 	SessionGeneration uint64 `protobuf:"varint,2,opt,name=session_generation,json=sessionGeneration,proto3" json:"session_generation,omitempty"`
-	// Always sent.
+	// Always sent, with only what the agent may do now. Refuse one without EXEC in version
+	// 1, and one without any known capability in version 2.
 	Capabilities *ShellCapabilities `protobuf:"bytes,3,opt,name=capabilities,proto3" json:"capabilities,omitempty"`
 	// Largest message in either direction after this one. It only lowers the limits
 	// at the top of the file. Refuse 0.
 	MaxFrameBytes uint32 `protobuf:"varint,4,opt,name=max_frame_bytes,json=maxFrameBytes,proto3" json:"max_frame_bytes,omitempty"`
 	// Most bytes in ShellExecRequest.command, as UTF-8: what the target can take. The
-	// whole request has to be within the limit for a frame too. Refuse 0.
+	// whole request has to be within the limit for a frame too. Refuse 0 with EXEC, and
+	// anything else than 0 without it.
 	MaxCommandBytes uint32 `protobuf:"varint,5,opt,name=max_command_bytes,json=maxCommandBytes,proto3" json:"max_command_bytes,omitempty"`
-	// Most bytes in ShellOutputChunk.data. It only lowers the limit there. Refuse 0.
+	// Most bytes in ShellOutputChunk.data and SudoOutputResult.data. It only lowers the
+	// limit there. Refuse 0.
 	MaxOutputChunkBytes uint32 `protobuf:"varint,6,opt,name=max_output_chunk_bytes,json=maxOutputChunkBytes,proto3" json:"max_output_chunk_bytes,omitempty"`
 	// How to write commands for this target. Exactly one of these, case-sensitive:
 	//   "posix"         a POSIX shell on Linux or macOS
@@ -344,10 +453,22 @@ type ShellBridgeHello struct {
 	//                   it can have spaces and colons. Paths are those in the distro.
 	//   "powershell"    PowerShell on Windows
 	// Refuse any other. It describes the target and is never sent back: no request
-	// chooses one.
-	Dialect       string `protobuf:"bytes,7,opt,name=dialect,proto3" json:"dialect,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// chooses one. Without EXEC there is no shell to write for: it is empty, and refuse
+	// anything else.
+	Dialect string `protobuf:"bytes,7,opt,name=dialect,proto3" json:"dialect,omitempty"`
+	// The next three are for SUDO in version 2, and only lower the limits given here.
+	// Refuse 0 with SUDO, and anything else than 0 without it. Ignore them in version 1.
+	// The whole request has to be within the limit for a frame too.
+	//
+	// Most bytes in SudoSubmitRequest.argv, as UTF-8, with 1 more for each argument. At
+	// most 65536 (64 KiB).
+	MaxSudoArgvBytes uint32 `protobuf:"varint,8,opt,name=max_sudo_argv_bytes,json=maxSudoArgvBytes,proto3" json:"max_sudo_argv_bytes,omitempty"`
+	// Most bytes in SudoSubmitRequest.script, as UTF-8. At most 1048576 (1 MiB).
+	MaxSudoScriptBytes uint32 `protobuf:"varint,9,opt,name=max_sudo_script_bytes,json=maxSudoScriptBytes,proto3" json:"max_sudo_script_bytes,omitempty"`
+	// Most bytes in SudoSubmitRequest.reason, as UTF-8. At most 1024 (1 KiB).
+	MaxSudoReasonBytes uint32 `protobuf:"varint,10,opt,name=max_sudo_reason_bytes,json=maxSudoReasonBytes,proto3" json:"max_sudo_reason_bytes,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *ShellBridgeHello) Reset() {
@@ -429,6 +550,27 @@ func (x *ShellBridgeHello) GetDialect() string {
 	return ""
 }
 
+func (x *ShellBridgeHello) GetMaxSudoArgvBytes() uint32 {
+	if x != nil {
+		return x.MaxSudoArgvBytes
+	}
+	return 0
+}
+
+func (x *ShellBridgeHello) GetMaxSudoScriptBytes() uint32 {
+	if x != nil {
+		return x.MaxSudoScriptBytes
+	}
+	return 0
+}
+
+func (x *ShellBridgeHello) GetMaxSudoReasonBytes() uint32 {
+	if x != nil {
+		return x.MaxSudoReasonBytes
+	}
+	return 0
+}
+
 // ShellBridgeRequest is every frame from the client.
 type ShellBridgeRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -443,6 +585,10 @@ type ShellBridgeRequest struct {
 	//	*ShellBridgeRequest_GetCapabilities
 	//	*ShellBridgeRequest_Exec
 	//	*ShellBridgeRequest_Cancel
+	//	*ShellBridgeRequest_SudoSubmit
+	//	*ShellBridgeRequest_SudoStatus
+	//	*ShellBridgeRequest_SudoOutput
+	//	*ShellBridgeRequest_SudoCancel
 	Payload       isShellBridgeRequest_Payload `protobuf_oneof:"payload"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -526,6 +672,42 @@ func (x *ShellBridgeRequest) GetCancel() *ShellCancelRequest {
 	return nil
 }
 
+func (x *ShellBridgeRequest) GetSudoSubmit() *SudoSubmitRequest {
+	if x != nil {
+		if x, ok := x.Payload.(*ShellBridgeRequest_SudoSubmit); ok {
+			return x.SudoSubmit
+		}
+	}
+	return nil
+}
+
+func (x *ShellBridgeRequest) GetSudoStatus() *SudoStatusRequest {
+	if x != nil {
+		if x, ok := x.Payload.(*ShellBridgeRequest_SudoStatus); ok {
+			return x.SudoStatus
+		}
+	}
+	return nil
+}
+
+func (x *ShellBridgeRequest) GetSudoOutput() *SudoOutputRequest {
+	if x != nil {
+		if x, ok := x.Payload.(*ShellBridgeRequest_SudoOutput); ok {
+			return x.SudoOutput
+		}
+	}
+	return nil
+}
+
+func (x *ShellBridgeRequest) GetSudoCancel() *SudoCancelRequest {
+	if x != nil {
+		if x, ok := x.Payload.(*ShellBridgeRequest_SudoCancel); ok {
+			return x.SudoCancel
+		}
+	}
+	return nil
+}
+
 type isShellBridgeRequest_Payload interface {
 	isShellBridgeRequest_Payload()
 }
@@ -542,11 +724,35 @@ type ShellBridgeRequest_Cancel struct {
 	Cancel *ShellCancelRequest `protobuf:"bytes,12,opt,name=cancel,proto3,oneof"`
 }
 
+type ShellBridgeRequest_SudoSubmit struct {
+	SudoSubmit *SudoSubmitRequest `protobuf:"bytes,13,opt,name=sudo_submit,json=sudoSubmit,proto3,oneof"`
+}
+
+type ShellBridgeRequest_SudoStatus struct {
+	SudoStatus *SudoStatusRequest `protobuf:"bytes,14,opt,name=sudo_status,json=sudoStatus,proto3,oneof"`
+}
+
+type ShellBridgeRequest_SudoOutput struct {
+	SudoOutput *SudoOutputRequest `protobuf:"bytes,15,opt,name=sudo_output,json=sudoOutput,proto3,oneof"`
+}
+
+type ShellBridgeRequest_SudoCancel struct {
+	SudoCancel *SudoCancelRequest `protobuf:"bytes,16,opt,name=sudo_cancel,json=sudoCancel,proto3,oneof"`
+}
+
 func (*ShellBridgeRequest_GetCapabilities) isShellBridgeRequest_Payload() {}
 
 func (*ShellBridgeRequest_Exec) isShellBridgeRequest_Payload() {}
 
 func (*ShellBridgeRequest_Cancel) isShellBridgeRequest_Payload() {}
+
+func (*ShellBridgeRequest_SudoSubmit) isShellBridgeRequest_Payload() {}
+
+func (*ShellBridgeRequest_SudoStatus) isShellBridgeRequest_Payload() {}
+
+func (*ShellBridgeRequest_SudoOutput) isShellBridgeRequest_Payload() {}
+
+func (*ShellBridgeRequest_SudoCancel) isShellBridgeRequest_Payload() {}
 
 // ShellGetCapabilitiesRequest reads what this session can do. Answer:
 // `capabilities`.
@@ -673,7 +879,7 @@ func (x *ShellExecRequest) GetEnv() map[string]string {
 }
 
 // ShellCancelRequest cancels one earlier exec of this session, waiting or running.
-// Answer: `cancel_result`.
+// Answer: `cancel_result`. It never cancels a sudo request: SudoCancelRequest does.
 //
 // Either the command completes or the cancel takes effect, whichever Scope sees
 // first, never both. The exec gets its own terminal response first: an exec_result
@@ -742,6 +948,10 @@ type ShellBridgeResponse struct {
 	//	*ShellBridgeResponse_ExecResult
 	//	*ShellBridgeResponse_CancelResult
 	//	*ShellBridgeResponse_Error
+	//	*ShellBridgeResponse_SudoSubmitResult
+	//	*ShellBridgeResponse_SudoStatusResult
+	//	*ShellBridgeResponse_SudoOutputResult
+	//	*ShellBridgeResponse_SudoCancelResult
 	Payload       isShellBridgeResponse_Payload `protobuf_oneof:"payload"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -843,6 +1053,42 @@ func (x *ShellBridgeResponse) GetError() *ShellBridgeError {
 	return nil
 }
 
+func (x *ShellBridgeResponse) GetSudoSubmitResult() *SudoSubmitResult {
+	if x != nil {
+		if x, ok := x.Payload.(*ShellBridgeResponse_SudoSubmitResult); ok {
+			return x.SudoSubmitResult
+		}
+	}
+	return nil
+}
+
+func (x *ShellBridgeResponse) GetSudoStatusResult() *SudoStatusResult {
+	if x != nil {
+		if x, ok := x.Payload.(*ShellBridgeResponse_SudoStatusResult); ok {
+			return x.SudoStatusResult
+		}
+	}
+	return nil
+}
+
+func (x *ShellBridgeResponse) GetSudoOutputResult() *SudoOutputResult {
+	if x != nil {
+		if x, ok := x.Payload.(*ShellBridgeResponse_SudoOutputResult); ok {
+			return x.SudoOutputResult
+		}
+	}
+	return nil
+}
+
+func (x *ShellBridgeResponse) GetSudoCancelResult() *SudoCancelResult {
+	if x != nil {
+		if x, ok := x.Payload.(*ShellBridgeResponse_SudoCancelResult); ok {
+			return x.SudoCancelResult
+		}
+	}
+	return nil
+}
+
 type isShellBridgeResponse_Payload interface {
 	isShellBridgeResponse_Payload()
 }
@@ -868,6 +1114,22 @@ type ShellBridgeResponse_Error struct {
 	Error *ShellBridgeError `protobuf:"bytes,14,opt,name=error,proto3,oneof"`
 }
 
+type ShellBridgeResponse_SudoSubmitResult struct {
+	SudoSubmitResult *SudoSubmitResult `protobuf:"bytes,15,opt,name=sudo_submit_result,json=sudoSubmitResult,proto3,oneof"`
+}
+
+type ShellBridgeResponse_SudoStatusResult struct {
+	SudoStatusResult *SudoStatusResult `protobuf:"bytes,16,opt,name=sudo_status_result,json=sudoStatusResult,proto3,oneof"`
+}
+
+type ShellBridgeResponse_SudoOutputResult struct {
+	SudoOutputResult *SudoOutputResult `protobuf:"bytes,17,opt,name=sudo_output_result,json=sudoOutputResult,proto3,oneof"`
+}
+
+type ShellBridgeResponse_SudoCancelResult struct {
+	SudoCancelResult *SudoCancelResult `protobuf:"bytes,18,opt,name=sudo_cancel_result,json=sudoCancelResult,proto3,oneof"`
+}
+
 func (*ShellBridgeResponse_Capabilities) isShellBridgeResponse_Payload() {}
 
 func (*ShellBridgeResponse_Output) isShellBridgeResponse_Payload() {}
@@ -877,6 +1139,14 @@ func (*ShellBridgeResponse_ExecResult) isShellBridgeResponse_Payload() {}
 func (*ShellBridgeResponse_CancelResult) isShellBridgeResponse_Payload() {}
 
 func (*ShellBridgeResponse_Error) isShellBridgeResponse_Payload() {}
+
+func (*ShellBridgeResponse_SudoSubmitResult) isShellBridgeResponse_Payload() {}
+
+func (*ShellBridgeResponse_SudoStatusResult) isShellBridgeResponse_Payload() {}
+
+func (*ShellBridgeResponse_SudoOutputResult) isShellBridgeResponse_Payload() {}
+
+func (*ShellBridgeResponse_SudoCancelResult) isShellBridgeResponse_Payload() {}
 
 // ShellCapabilitiesResult answers get_capabilities.
 type ShellCapabilitiesResult struct {
@@ -1154,6 +1424,10 @@ type ShellBridgeError struct {
 	// True only when Scope is certain that the command never started. False, also when
 	// absent, means that its effects are not known. True is no permission to send it
 	// again automatically.
+	//
+	// For a sudo request it is about this frame only: true means that a sudo_submit made no
+	// request, and that the others changed nothing. It NEVER says that the command of a
+	// request that was made before hasn't started.
 	NotExecuted   bool `protobuf:"varint,3,opt,name=not_executed,json=notExecuted,proto3" json:"not_executed,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1210,13 +1484,584 @@ func (x *ShellBridgeError) GetNotExecuted() bool {
 	return false
 }
 
+// SudoSubmitRequest asks for one command to run as root. Answer: `sudo_submit_result`, at
+// once: it doesn't wait for a decision.
+//
+// A NUL in any string here, or anything over a limit, is
+// SHELL_ERROR_CODE_INVALID_REQUEST. Nothing is ever cut off.
+type SudoSubmitRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The command as an argument vector, the program first: never a line for a shell to
+	// read. Empty arguments stay. The root service looks up the program, and the admin sees
+	// what it found. With `script` these are only the arguments of the script, and there can
+	// be none. Otherwise an empty list or an empty program is
+	// SHELL_ERROR_CODE_INVALID_REQUEST. At most ShellBridgeHello.max_sudo_argv_bytes.
+	Argv []string `protobuf:"bytes,1,rep,name=argv,proto3" json:"argv,omitempty"`
+	// Directory to run in, as an absolute path of at most 4096 bytes. Empty: "/". A relative
+	// one is SHELL_ERROR_CODE_INVALID_REQUEST.
+	Cwd string `protobuf:"bytes,2,opt,name=cwd,proto3" json:"cwd,omitempty"`
+	// Full text of a script to run instead of a program, starting with its "#!" line. The
+	// root service keeps its own copy, shows it to the admin and runs that copy. Absent: no
+	// script. Present and empty is SHELL_ERROR_CODE_INVALID_REQUEST. At most
+	// ShellBridgeHello.max_sudo_script_bytes.
+	Script *string `protobuf:"bytes,3,opt,name=script,proto3,oneof" json:"script,omitempty"`
+	// Why the agent asks, for the admin to read. Plain text that nobody verified: it is
+	// shown as the agent's words, never as Markdown or HTML, and nothing is decided by it.
+	// At most ShellBridgeHello.max_sudo_reason_bytes.
+	Reason        *string `protobuf:"bytes,4,opt,name=reason,proto3,oneof" json:"reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SudoSubmitRequest) Reset() {
+	*x = SudoSubmitRequest{}
+	mi := &file_workfort_scope_v1_shell_bridge_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SudoSubmitRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SudoSubmitRequest) ProtoMessage() {}
+
+func (x *SudoSubmitRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_scope_v1_shell_bridge_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SudoSubmitRequest.ProtoReflect.Descriptor instead.
+func (*SudoSubmitRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_scope_v1_shell_bridge_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *SudoSubmitRequest) GetArgv() []string {
+	if x != nil {
+		return x.Argv
+	}
+	return nil
+}
+
+func (x *SudoSubmitRequest) GetCwd() string {
+	if x != nil {
+		return x.Cwd
+	}
+	return ""
+}
+
+func (x *SudoSubmitRequest) GetScript() string {
+	if x != nil && x.Script != nil {
+		return *x.Script
+	}
+	return ""
+}
+
+func (x *SudoSubmitRequest) GetReason() string {
+	if x != nil && x.Reason != nil {
+		return *x.Reason
+	}
+	return ""
+}
+
+// SudoSubmitResult says that the request was made. It is no approval.
+type SudoSubmitResult struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// ID of the sudo request, for the other sudo requests. Random and never empty. It is
+	// not ShellBridgeRequest.request_id.
+	RequestId string `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	// PENDING, or already a later one.
+	State         SudoRequestState `protobuf:"varint,2,opt,name=state,proto3,enum=workfort.scope.v1.SudoRequestState" json:"state,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SudoSubmitResult) Reset() {
+	*x = SudoSubmitResult{}
+	mi := &file_workfort_scope_v1_shell_bridge_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SudoSubmitResult) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SudoSubmitResult) ProtoMessage() {}
+
+func (x *SudoSubmitResult) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_scope_v1_shell_bridge_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SudoSubmitResult.ProtoReflect.Descriptor instead.
+func (*SudoSubmitResult) Descriptor() ([]byte, []int) {
+	return file_workfort_scope_v1_shell_bridge_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *SudoSubmitResult) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+func (x *SudoSubmitResult) GetState() SudoRequestState {
+	if x != nil {
+		return x.State
+	}
+	return SudoRequestState_SUDO_REQUEST_STATE_UNSPECIFIED
+}
+
+// SudoStatusRequest asks where a sudo request stands. Answer: `sudo_status_result`.
+type SudoStatusRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// SudoSubmitResult.request_id. Required.
+	RequestId string `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	// Most time that Scope may wait for the state to change before it answers, in
+	// milliseconds. 0: answer at once. Scope never waits longer than 5000 and treats more
+	// as that, and it can always answer sooner. To wait for people, ask again later
+	// instead of keeping the stream. The end of the stream during the wait cancels nothing.
+	WaitMs        uint32 `protobuf:"varint,2,opt,name=wait_ms,json=waitMs,proto3" json:"wait_ms,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SudoStatusRequest) Reset() {
+	*x = SudoStatusRequest{}
+	mi := &file_workfort_scope_v1_shell_bridge_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SudoStatusRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SudoStatusRequest) ProtoMessage() {}
+
+func (x *SudoStatusRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_scope_v1_shell_bridge_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SudoStatusRequest.ProtoReflect.Descriptor instead.
+func (*SudoStatusRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_scope_v1_shell_bridge_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *SudoStatusRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+func (x *SudoStatusRequest) GetWaitMs() uint32 {
+	if x != nil {
+		return x.WaitMs
+	}
+	return 0
+}
+
+// SudoStatusResult is where a sudo request stands. It doesn't say who decided.
+type SudoStatusResult struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	RequestId string                 `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	State     SudoRequestState       `protobuf:"varint,2,opt,name=state,proto3,enum=workfort.scope.v1.SudoRequestState" json:"state,omitempty"`
+	// Exit code of the command, only with EXITED. Absent when there is none, for example
+	// because a signal ended it. Absent is never 0.
+	ExitCode *int32 `protobuf:"varint,3,opt,name=exit_code,json=exitCode,proto3,oneof" json:"exit_code,omitempty"`
+	// Name of the signal that ended the command, for example "SIGKILL", only with EXITED.
+	// Empty when none did or it isn't known.
+	Signal string `protobuf:"bytes,4,opt,name=signal,proto3" json:"signal,omitempty"`
+	// How many bytes of each stream can be read with sudo_output so far.
+	StdoutBytes uint64 `protobuf:"varint,5,opt,name=stdout_bytes,json=stdoutBytes,proto3" json:"stdout_bytes,omitempty"`
+	StderrBytes uint64 `protobuf:"varint,6,opt,name=stderr_bytes,json=stderrBytes,proto3" json:"stderr_bytes,omitempty"`
+	// Why there is no result, for people, only with FAILED. Plain text of at most 1024
+	// bytes as UTF-8, without an account of the machine. Decide nothing by it.
+	ErrorReason   string `protobuf:"bytes,7,opt,name=error_reason,json=errorReason,proto3" json:"error_reason,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SudoStatusResult) Reset() {
+	*x = SudoStatusResult{}
+	mi := &file_workfort_scope_v1_shell_bridge_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SudoStatusResult) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SudoStatusResult) ProtoMessage() {}
+
+func (x *SudoStatusResult) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_scope_v1_shell_bridge_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SudoStatusResult.ProtoReflect.Descriptor instead.
+func (*SudoStatusResult) Descriptor() ([]byte, []int) {
+	return file_workfort_scope_v1_shell_bridge_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *SudoStatusResult) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+func (x *SudoStatusResult) GetState() SudoRequestState {
+	if x != nil {
+		return x.State
+	}
+	return SudoRequestState_SUDO_REQUEST_STATE_UNSPECIFIED
+}
+
+func (x *SudoStatusResult) GetExitCode() int32 {
+	if x != nil && x.ExitCode != nil {
+		return *x.ExitCode
+	}
+	return 0
+}
+
+func (x *SudoStatusResult) GetSignal() string {
+	if x != nil {
+		return x.Signal
+	}
+	return ""
+}
+
+func (x *SudoStatusResult) GetStdoutBytes() uint64 {
+	if x != nil {
+		return x.StdoutBytes
+	}
+	return 0
+}
+
+func (x *SudoStatusResult) GetStderrBytes() uint64 {
+	if x != nil {
+		return x.StderrBytes
+	}
+	return 0
+}
+
+func (x *SudoStatusResult) GetErrorReason() string {
+	if x != nil {
+		return x.ErrorReason
+	}
+	return ""
+}
+
+// SudoOutputRequest reads a part of what the command of a sudo request wrote. Answer:
+// `sudo_output_result`. Reading takes nothing away: the same offset gives the same bytes.
+type SudoOutputRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// SudoSubmitResult.request_id. Required.
+	RequestId string `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	// STDOUT or STDERR. Any other is SHELL_ERROR_CODE_INVALID_REQUEST.
+	Stream ShellOutputStream `protobuf:"varint,2,opt,name=stream,proto3,enum=workfort.scope.v1.ShellOutputStream" json:"stream,omitempty"`
+	// Where to start, in bytes: 0, and then SudoOutputResult.next_offset. One after the end
+	// of what was written so far is SHELL_ERROR_CODE_INVALID_REQUEST.
+	Offset uint64 `protobuf:"varint,3,opt,name=offset,proto3" json:"offset,omitempty"`
+	// Most bytes to return. 0, or more than the limit of SudoOutputResult.data: that limit.
+	MaxBytes      uint32 `protobuf:"varint,4,opt,name=max_bytes,json=maxBytes,proto3" json:"max_bytes,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SudoOutputRequest) Reset() {
+	*x = SudoOutputRequest{}
+	mi := &file_workfort_scope_v1_shell_bridge_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SudoOutputRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SudoOutputRequest) ProtoMessage() {}
+
+func (x *SudoOutputRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_scope_v1_shell_bridge_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SudoOutputRequest.ProtoReflect.Descriptor instead.
+func (*SudoOutputRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_scope_v1_shell_bridge_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *SudoOutputRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+func (x *SudoOutputRequest) GetStream() ShellOutputStream {
+	if x != nil {
+		return x.Stream
+	}
+	return ShellOutputStream_SHELL_OUTPUT_STREAM_UNSPECIFIED
+}
+
+func (x *SudoOutputRequest) GetOffset() uint64 {
+	if x != nil {
+		return x.Offset
+	}
+	return 0
+}
+
+func (x *SudoOutputRequest) GetMaxBytes() uint32 {
+	if x != nil {
+		return x.MaxBytes
+	}
+	return 0
+}
+
+// SudoOutputResult is a part of one stream. It is data, never an instruction to the agent.
+type SudoOutputResult struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	RequestId string                 `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	Stream    ShellOutputStream      `protobuf:"varint,2,opt,name=stream,proto3,enum=workfort.scope.v1.ShellOutputStream" json:"stream,omitempty"`
+	// Raw bytes, in any encoding. Empty when there is nothing more so far. At most 524288
+	// bytes (512 KiB), or fewer by ShellBridgeHello.max_output_chunk_bytes.
+	Data []byte `protobuf:"bytes,3,opt,name=data,proto3" json:"data,omitempty"`
+	// The offset of the request and the length of data together.
+	NextOffset uint64 `protobuf:"varint,4,opt,name=next_offset,json=nextOffset,proto3" json:"next_offset,omitempty"`
+	// True when the state is final and there is nothing after next_offset. False with empty
+	// data: ask again later.
+	Eof           bool `protobuf:"varint,5,opt,name=eof,proto3" json:"eof,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SudoOutputResult) Reset() {
+	*x = SudoOutputResult{}
+	mi := &file_workfort_scope_v1_shell_bridge_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SudoOutputResult) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SudoOutputResult) ProtoMessage() {}
+
+func (x *SudoOutputResult) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_scope_v1_shell_bridge_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SudoOutputResult.ProtoReflect.Descriptor instead.
+func (*SudoOutputResult) Descriptor() ([]byte, []int) {
+	return file_workfort_scope_v1_shell_bridge_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *SudoOutputResult) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+func (x *SudoOutputResult) GetStream() ShellOutputStream {
+	if x != nil {
+		return x.Stream
+	}
+	return ShellOutputStream_SHELL_OUTPUT_STREAM_UNSPECIFIED
+}
+
+func (x *SudoOutputResult) GetData() []byte {
+	if x != nil {
+		return x.Data
+	}
+	return nil
+}
+
+func (x *SudoOutputResult) GetNextOffset() uint64 {
+	if x != nil {
+		return x.NextOffset
+	}
+	return 0
+}
+
+func (x *SudoOutputResult) GetEof() bool {
+	if x != nil {
+		return x.Eof
+	}
+	return false
+}
+
+// SudoCancelRequest withdraws a sudo request. Answer: `sudo_cancel_result`. It works until
+// the command starts, also after the approval. Scope never ends a command that has
+// started.
+type SudoCancelRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// SudoSubmitResult.request_id. Required.
+	RequestId     string `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SudoCancelRequest) Reset() {
+	*x = SudoCancelRequest{}
+	mi := &file_workfort_scope_v1_shell_bridge_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SudoCancelRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SudoCancelRequest) ProtoMessage() {}
+
+func (x *SudoCancelRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_scope_v1_shell_bridge_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SudoCancelRequest.ProtoReflect.Descriptor instead.
+func (*SudoCancelRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_scope_v1_shell_bridge_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *SudoCancelRequest) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+// SudoCancelResult says what a sudo_cancel did.
+type SudoCancelResult struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	RequestId string                 `protobuf:"bytes,1,opt,name=request_id,json=requestId,proto3" json:"request_id,omitempty"`
+	// Where the request stands now.
+	State SudoRequestState `protobuf:"varint,2,opt,name=state,proto3,enum=workfort.scope.v1.SudoRequestState" json:"state,omitempty"`
+	// True when this cancel withdrew the request: the state is CANCELLED, and the command
+	// never started and never will. False when the command had started, or the request had
+	// already ended, also by an earlier cancel.
+	Cancelled     bool `protobuf:"varint,3,opt,name=cancelled,proto3" json:"cancelled,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SudoCancelResult) Reset() {
+	*x = SudoCancelResult{}
+	mi := &file_workfort_scope_v1_shell_bridge_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SudoCancelResult) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SudoCancelResult) ProtoMessage() {}
+
+func (x *SudoCancelResult) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_scope_v1_shell_bridge_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SudoCancelResult.ProtoReflect.Descriptor instead.
+func (*SudoCancelResult) Descriptor() ([]byte, []int) {
+	return file_workfort_scope_v1_shell_bridge_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *SudoCancelResult) GetRequestId() string {
+	if x != nil {
+		return x.RequestId
+	}
+	return ""
+}
+
+func (x *SudoCancelResult) GetState() SudoRequestState {
+	if x != nil {
+		return x.State
+	}
+	return SudoRequestState_SUDO_REQUEST_STATE_UNSPECIFIED
+}
+
+func (x *SudoCancelResult) GetCancelled() bool {
+	if x != nil {
+		return x.Cancelled
+	}
+	return false
+}
+
 var File_workfort_scope_v1_shell_bridge_proto protoreflect.FileDescriptor
 
 const file_workfort_scope_v1_shell_bridge_proto_rawDesc = "" +
 	"\n" +
 	"$workfort/scope/v1/shell_bridge.proto\x12\x11workfort.scope.v1\"[\n" +
 	"\x11ShellCapabilities\x12F\n" +
-	"\fcapabilities\x18\x01 \x03(\x0e2\".workfort.scope.v1.ShellCapabilityR\fcapabilities\"\xd9\x02\n" +
+	"\fcapabilities\x18\x01 \x03(\x0e2\".workfort.scope.v1.ShellCapabilityR\fcapabilities\"\xee\x03\n" +
 	"\x10ShellBridgeHello\x12)\n" +
 	"\x10protocol_version\x18\x01 \x01(\rR\x0fprotocolVersion\x12-\n" +
 	"\x12session_generation\x18\x02 \x01(\x04R\x11sessionGeneration\x12H\n" +
@@ -1224,7 +2069,11 @@ const file_workfort_scope_v1_shell_bridge_proto_rawDesc = "" +
 	"\x0fmax_frame_bytes\x18\x04 \x01(\rR\rmaxFrameBytes\x12*\n" +
 	"\x11max_command_bytes\x18\x05 \x01(\rR\x0fmaxCommandBytes\x123\n" +
 	"\x16max_output_chunk_bytes\x18\x06 \x01(\rR\x13maxOutputChunkBytes\x12\x18\n" +
-	"\adialect\x18\a \x01(\tR\adialect\"\xc6\x02\n" +
+	"\adialect\x18\a \x01(\tR\adialect\x12-\n" +
+	"\x13max_sudo_argv_bytes\x18\b \x01(\rR\x10maxSudoArgvBytes\x121\n" +
+	"\x15max_sudo_script_bytes\x18\t \x01(\rR\x12maxSudoScriptBytes\x121\n" +
+	"\x15max_sudo_reason_bytes\x18\n" +
+	" \x01(\rR\x12maxSudoReasonBytes\"\xea\x04\n" +
 	"\x12ShellBridgeRequest\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12-\n" +
@@ -1232,7 +2081,15 @@ const file_workfort_scope_v1_shell_bridge_proto_rawDesc = "" +
 	"\x10get_capabilities\x18\n" +
 	" \x01(\v2..workfort.scope.v1.ShellGetCapabilitiesRequestH\x00R\x0fgetCapabilities\x129\n" +
 	"\x04exec\x18\v \x01(\v2#.workfort.scope.v1.ShellExecRequestH\x00R\x04exec\x12?\n" +
-	"\x06cancel\x18\f \x01(\v2%.workfort.scope.v1.ShellCancelRequestH\x00R\x06cancelB\t\n" +
+	"\x06cancel\x18\f \x01(\v2%.workfort.scope.v1.ShellCancelRequestH\x00R\x06cancel\x12G\n" +
+	"\vsudo_submit\x18\r \x01(\v2$.workfort.scope.v1.SudoSubmitRequestH\x00R\n" +
+	"sudoSubmit\x12G\n" +
+	"\vsudo_status\x18\x0e \x01(\v2$.workfort.scope.v1.SudoStatusRequestH\x00R\n" +
+	"sudoStatus\x12G\n" +
+	"\vsudo_output\x18\x0f \x01(\v2$.workfort.scope.v1.SudoOutputRequestH\x00R\n" +
+	"sudoOutput\x12G\n" +
+	"\vsudo_cancel\x18\x10 \x01(\v2$.workfort.scope.v1.SudoCancelRequestH\x00R\n" +
+	"sudoCancelB\t\n" +
 	"\apayload\"\x1d\n" +
 	"\x1bShellGetCapabilitiesRequest\"\xd5\x01\n" +
 	"\x10ShellExecRequest\x12\x18\n" +
@@ -1245,7 +2102,7 @@ const file_workfort_scope_v1_shell_bridge_proto_rawDesc = "" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"@\n" +
 	"\x12ShellCancelRequest\x12*\n" +
-	"\x11target_request_id\x18\x01 \x01(\tR\x0ftargetRequestId\"\xd0\x03\n" +
+	"\x11target_request_id\x18\x01 \x01(\tR\x0ftargetRequestId\"\xa4\x06\n" +
 	"\x13ShellBridgeResponse\x12\x1d\n" +
 	"\n" +
 	"request_id\x18\x01 \x01(\tR\trequestId\x12-\n" +
@@ -1256,7 +2113,11 @@ const file_workfort_scope_v1_shell_bridge_proto_rawDesc = "" +
 	"\vexec_result\x18\f \x01(\v2\".workfort.scope.v1.ShellExecResultH\x00R\n" +
 	"execResult\x12K\n" +
 	"\rcancel_result\x18\r \x01(\v2$.workfort.scope.v1.ShellCancelResultH\x00R\fcancelResult\x12;\n" +
-	"\x05error\x18\x0e \x01(\v2#.workfort.scope.v1.ShellBridgeErrorH\x00R\x05errorB\t\n" +
+	"\x05error\x18\x0e \x01(\v2#.workfort.scope.v1.ShellBridgeErrorH\x00R\x05error\x12S\n" +
+	"\x12sudo_submit_result\x18\x0f \x01(\v2#.workfort.scope.v1.SudoSubmitResultH\x00R\x10sudoSubmitResult\x12S\n" +
+	"\x12sudo_status_result\x18\x10 \x01(\v2#.workfort.scope.v1.SudoStatusResultH\x00R\x10sudoStatusResult\x12S\n" +
+	"\x12sudo_output_result\x18\x11 \x01(\v2#.workfort.scope.v1.SudoOutputResultH\x00R\x10sudoOutputResult\x12S\n" +
+	"\x12sudo_cancel_result\x18\x12 \x01(\v2#.workfort.scope.v1.SudoCancelResultH\x00R\x10sudoCancelResultB\t\n" +
 	"\apayload\"c\n" +
 	"\x17ShellCapabilitiesResult\x12H\n" +
 	"\fcapabilities\x18\x01 \x01(\v2$.workfort.scope.v1.ShellCapabilitiesR\fcapabilities\"v\n" +
@@ -1279,10 +2140,59 @@ const file_workfort_scope_v1_shell_bridge_proto_rawDesc = "" +
 	"\x10ShellBridgeError\x125\n" +
 	"\x04code\x18\x01 \x01(\x0e2!.workfort.scope.v1.ShellErrorCodeR\x04code\x12\x18\n" +
 	"\amessage\x18\x02 \x01(\tR\amessage\x12!\n" +
-	"\fnot_executed\x18\x03 \x01(\bR\vnotExecuted*N\n" +
+	"\fnot_executed\x18\x03 \x01(\bR\vnotExecuted\"\x89\x01\n" +
+	"\x11SudoSubmitRequest\x12\x12\n" +
+	"\x04argv\x18\x01 \x03(\tR\x04argv\x12\x10\n" +
+	"\x03cwd\x18\x02 \x01(\tR\x03cwd\x12\x1b\n" +
+	"\x06script\x18\x03 \x01(\tH\x00R\x06script\x88\x01\x01\x12\x1b\n" +
+	"\x06reason\x18\x04 \x01(\tH\x01R\x06reason\x88\x01\x01B\t\n" +
+	"\a_scriptB\t\n" +
+	"\a_reason\"l\n" +
+	"\x10SudoSubmitResult\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x01 \x01(\tR\trequestId\x129\n" +
+	"\x05state\x18\x02 \x01(\x0e2#.workfort.scope.v1.SudoRequestStateR\x05state\"K\n" +
+	"\x11SudoStatusRequest\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x01 \x01(\tR\trequestId\x12\x17\n" +
+	"\await_ms\x18\x02 \x01(\rR\x06waitMs\"\x9d\x02\n" +
+	"\x10SudoStatusResult\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x01 \x01(\tR\trequestId\x129\n" +
+	"\x05state\x18\x02 \x01(\x0e2#.workfort.scope.v1.SudoRequestStateR\x05state\x12 \n" +
+	"\texit_code\x18\x03 \x01(\x05H\x00R\bexitCode\x88\x01\x01\x12\x16\n" +
+	"\x06signal\x18\x04 \x01(\tR\x06signal\x12!\n" +
+	"\fstdout_bytes\x18\x05 \x01(\x04R\vstdoutBytes\x12!\n" +
+	"\fstderr_bytes\x18\x06 \x01(\x04R\vstderrBytes\x12!\n" +
+	"\ferror_reason\x18\a \x01(\tR\verrorReasonB\f\n" +
+	"\n" +
+	"_exit_code\"\xa5\x01\n" +
+	"\x11SudoOutputRequest\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x01 \x01(\tR\trequestId\x12<\n" +
+	"\x06stream\x18\x02 \x01(\x0e2$.workfort.scope.v1.ShellOutputStreamR\x06stream\x12\x16\n" +
+	"\x06offset\x18\x03 \x01(\x04R\x06offset\x12\x1b\n" +
+	"\tmax_bytes\x18\x04 \x01(\rR\bmaxBytes\"\xb6\x01\n" +
+	"\x10SudoOutputResult\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x01 \x01(\tR\trequestId\x12<\n" +
+	"\x06stream\x18\x02 \x01(\x0e2$.workfort.scope.v1.ShellOutputStreamR\x06stream\x12\x12\n" +
+	"\x04data\x18\x03 \x01(\fR\x04data\x12\x1f\n" +
+	"\vnext_offset\x18\x04 \x01(\x04R\n" +
+	"nextOffset\x12\x10\n" +
+	"\x03eof\x18\x05 \x01(\bR\x03eof\"2\n" +
+	"\x11SudoCancelRequest\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x01 \x01(\tR\trequestId\"\x8a\x01\n" +
+	"\x10SudoCancelResult\x12\x1d\n" +
+	"\n" +
+	"request_id\x18\x01 \x01(\tR\trequestId\x129\n" +
+	"\x05state\x18\x02 \x01(\x0e2#.workfort.scope.v1.SudoRequestStateR\x05state\x12\x1c\n" +
+	"\tcancelled\x18\x03 \x01(\bR\tcancelled*i\n" +
 	"\x0fShellCapability\x12 \n" +
 	"\x1cSHELL_CAPABILITY_UNSPECIFIED\x10\x00\x12\x19\n" +
-	"\x15SHELL_CAPABILITY_EXEC\x10\x01*x\n" +
+	"\x15SHELL_CAPABILITY_EXEC\x10\x01\x12\x19\n" +
+	"\x15SHELL_CAPABILITY_SUDO\x10\x02*x\n" +
 	"\x11ShellOutputStream\x12#\n" +
 	"\x1fSHELL_OUTPUT_STREAM_UNSPECIFIED\x10\x00\x12\x1e\n" +
 	"\x1aSHELL_OUTPUT_STREAM_STDOUT\x10\x01\x12\x1e\n" +
@@ -1292,7 +2202,7 @@ const file_workfort_scope_v1_shell_bridge_proto_rawDesc = "" +
 	"/SHELL_CANCEL_OUTCOME_CANCELLED_BEFORE_EXECUTION\x10\x01\x12,\n" +
 	"(SHELL_CANCEL_OUTCOME_CANCELLED_IN_FLIGHT\x10\x02\x12*\n" +
 	"&SHELL_CANCEL_OUTCOME_ALREADY_COMPLETED\x10\x03\x12\"\n" +
-	"\x1eSHELL_CANCEL_OUTCOME_NOT_FOUND\x10\x04*\x84\x03\n" +
+	"\x1eSHELL_CANCEL_OUTCOME_NOT_FOUND\x10\x04*\xa0\x04\n" +
 	"\x0eShellErrorCode\x12 \n" +
 	"\x1cSHELL_ERROR_CODE_UNSPECIFIED\x10\x00\x12$\n" +
 	" SHELL_ERROR_CODE_INVALID_REQUEST\x10\x01\x12$\n" +
@@ -1303,7 +2213,22 @@ const file_workfort_scope_v1_shell_bridge_proto_rawDesc = "" +
 	"\x1bSHELL_ERROR_CODE_QUEUE_FULL\x10\x06\x12%\n" +
 	"!SHELL_ERROR_CODE_ISOLATION_DENIED\x10\a\x12'\n" +
 	"#SHELL_ERROR_CODE_HELPER_UNAVAILABLE\x10\b\x12 \n" +
-	"\x1cSHELL_ERROR_CODE_EXEC_FAILED\x10\tB=Z;github.com/Work-Fort/Proto/gen/go/workfort/scope/v1;scopev1b\x06proto3"
+	"\x1cSHELL_ERROR_CODE_EXEC_FAILED\x10\t\x12&\n" +
+	"\"SHELL_ERROR_CODE_CAPABILITY_DENIED\x10\n" +
+	"\x12%\n" +
+	"!SHELL_ERROR_CODE_SUDO_UNAVAILABLE\x10\v\x12&\n" +
+	"\"SHELL_ERROR_CODE_SUDO_RATE_LIMITED\x10\f\x12#\n" +
+	"\x1fSHELL_ERROR_CODE_SUDO_NOT_FOUND\x10\r*\xb6\x02\n" +
+	"\x10SudoRequestState\x12\"\n" +
+	"\x1eSUDO_REQUEST_STATE_UNSPECIFIED\x10\x00\x12\x1e\n" +
+	"\x1aSUDO_REQUEST_STATE_PENDING\x10\x01\x12\x1f\n" +
+	"\x1bSUDO_REQUEST_STATE_APPROVED\x10\x02\x12\x1e\n" +
+	"\x1aSUDO_REQUEST_STATE_RUNNING\x10\x03\x12\x1d\n" +
+	"\x19SUDO_REQUEST_STATE_EXITED\x10\x04\x12\x1d\n" +
+	"\x19SUDO_REQUEST_STATE_DENIED\x10\x05\x12 \n" +
+	"\x1cSUDO_REQUEST_STATE_CANCELLED\x10\x06\x12\x1e\n" +
+	"\x1aSUDO_REQUEST_STATE_EXPIRED\x10\a\x12\x1d\n" +
+	"\x19SUDO_REQUEST_STATE_FAILED\x10\bB=Z;github.com/Work-Fort/Proto/gen/go/workfort/scope/v1;scopev1b\x06proto3"
 
 var (
 	file_workfort_scope_v1_shell_bridge_proto_rawDescOnce sync.Once
@@ -1317,48 +2242,70 @@ func file_workfort_scope_v1_shell_bridge_proto_rawDescGZIP() []byte {
 	return file_workfort_scope_v1_shell_bridge_proto_rawDescData
 }
 
-var file_workfort_scope_v1_shell_bridge_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_workfort_scope_v1_shell_bridge_proto_msgTypes = make([]protoimpl.MessageInfo, 13)
+var file_workfort_scope_v1_shell_bridge_proto_enumTypes = make([]protoimpl.EnumInfo, 5)
+var file_workfort_scope_v1_shell_bridge_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
 var file_workfort_scope_v1_shell_bridge_proto_goTypes = []any{
 	(ShellCapability)(0),                // 0: workfort.scope.v1.ShellCapability
 	(ShellOutputStream)(0),              // 1: workfort.scope.v1.ShellOutputStream
 	(ShellCancelOutcome)(0),             // 2: workfort.scope.v1.ShellCancelOutcome
 	(ShellErrorCode)(0),                 // 3: workfort.scope.v1.ShellErrorCode
-	(*ShellCapabilities)(nil),           // 4: workfort.scope.v1.ShellCapabilities
-	(*ShellBridgeHello)(nil),            // 5: workfort.scope.v1.ShellBridgeHello
-	(*ShellBridgeRequest)(nil),          // 6: workfort.scope.v1.ShellBridgeRequest
-	(*ShellGetCapabilitiesRequest)(nil), // 7: workfort.scope.v1.ShellGetCapabilitiesRequest
-	(*ShellExecRequest)(nil),            // 8: workfort.scope.v1.ShellExecRequest
-	(*ShellCancelRequest)(nil),          // 9: workfort.scope.v1.ShellCancelRequest
-	(*ShellBridgeResponse)(nil),         // 10: workfort.scope.v1.ShellBridgeResponse
-	(*ShellCapabilitiesResult)(nil),     // 11: workfort.scope.v1.ShellCapabilitiesResult
-	(*ShellOutputChunk)(nil),            // 12: workfort.scope.v1.ShellOutputChunk
-	(*ShellExecResult)(nil),             // 13: workfort.scope.v1.ShellExecResult
-	(*ShellCancelResult)(nil),           // 14: workfort.scope.v1.ShellCancelResult
-	(*ShellBridgeError)(nil),            // 15: workfort.scope.v1.ShellBridgeError
-	nil,                                 // 16: workfort.scope.v1.ShellExecRequest.EnvEntry
+	(SudoRequestState)(0),               // 4: workfort.scope.v1.SudoRequestState
+	(*ShellCapabilities)(nil),           // 5: workfort.scope.v1.ShellCapabilities
+	(*ShellBridgeHello)(nil),            // 6: workfort.scope.v1.ShellBridgeHello
+	(*ShellBridgeRequest)(nil),          // 7: workfort.scope.v1.ShellBridgeRequest
+	(*ShellGetCapabilitiesRequest)(nil), // 8: workfort.scope.v1.ShellGetCapabilitiesRequest
+	(*ShellExecRequest)(nil),            // 9: workfort.scope.v1.ShellExecRequest
+	(*ShellCancelRequest)(nil),          // 10: workfort.scope.v1.ShellCancelRequest
+	(*ShellBridgeResponse)(nil),         // 11: workfort.scope.v1.ShellBridgeResponse
+	(*ShellCapabilitiesResult)(nil),     // 12: workfort.scope.v1.ShellCapabilitiesResult
+	(*ShellOutputChunk)(nil),            // 13: workfort.scope.v1.ShellOutputChunk
+	(*ShellExecResult)(nil),             // 14: workfort.scope.v1.ShellExecResult
+	(*ShellCancelResult)(nil),           // 15: workfort.scope.v1.ShellCancelResult
+	(*ShellBridgeError)(nil),            // 16: workfort.scope.v1.ShellBridgeError
+	(*SudoSubmitRequest)(nil),           // 17: workfort.scope.v1.SudoSubmitRequest
+	(*SudoSubmitResult)(nil),            // 18: workfort.scope.v1.SudoSubmitResult
+	(*SudoStatusRequest)(nil),           // 19: workfort.scope.v1.SudoStatusRequest
+	(*SudoStatusResult)(nil),            // 20: workfort.scope.v1.SudoStatusResult
+	(*SudoOutputRequest)(nil),           // 21: workfort.scope.v1.SudoOutputRequest
+	(*SudoOutputResult)(nil),            // 22: workfort.scope.v1.SudoOutputResult
+	(*SudoCancelRequest)(nil),           // 23: workfort.scope.v1.SudoCancelRequest
+	(*SudoCancelResult)(nil),            // 24: workfort.scope.v1.SudoCancelResult
+	nil,                                 // 25: workfort.scope.v1.ShellExecRequest.EnvEntry
 }
 var file_workfort_scope_v1_shell_bridge_proto_depIdxs = []int32{
 	0,  // 0: workfort.scope.v1.ShellCapabilities.capabilities:type_name -> workfort.scope.v1.ShellCapability
-	4,  // 1: workfort.scope.v1.ShellBridgeHello.capabilities:type_name -> workfort.scope.v1.ShellCapabilities
-	7,  // 2: workfort.scope.v1.ShellBridgeRequest.get_capabilities:type_name -> workfort.scope.v1.ShellGetCapabilitiesRequest
-	8,  // 3: workfort.scope.v1.ShellBridgeRequest.exec:type_name -> workfort.scope.v1.ShellExecRequest
-	9,  // 4: workfort.scope.v1.ShellBridgeRequest.cancel:type_name -> workfort.scope.v1.ShellCancelRequest
-	16, // 5: workfort.scope.v1.ShellExecRequest.env:type_name -> workfort.scope.v1.ShellExecRequest.EnvEntry
-	11, // 6: workfort.scope.v1.ShellBridgeResponse.capabilities:type_name -> workfort.scope.v1.ShellCapabilitiesResult
-	12, // 7: workfort.scope.v1.ShellBridgeResponse.output:type_name -> workfort.scope.v1.ShellOutputChunk
-	13, // 8: workfort.scope.v1.ShellBridgeResponse.exec_result:type_name -> workfort.scope.v1.ShellExecResult
-	14, // 9: workfort.scope.v1.ShellBridgeResponse.cancel_result:type_name -> workfort.scope.v1.ShellCancelResult
-	15, // 10: workfort.scope.v1.ShellBridgeResponse.error:type_name -> workfort.scope.v1.ShellBridgeError
-	4,  // 11: workfort.scope.v1.ShellCapabilitiesResult.capabilities:type_name -> workfort.scope.v1.ShellCapabilities
-	1,  // 12: workfort.scope.v1.ShellOutputChunk.stream:type_name -> workfort.scope.v1.ShellOutputStream
-	2,  // 13: workfort.scope.v1.ShellCancelResult.outcome:type_name -> workfort.scope.v1.ShellCancelOutcome
-	3,  // 14: workfort.scope.v1.ShellBridgeError.code:type_name -> workfort.scope.v1.ShellErrorCode
-	15, // [15:15] is the sub-list for method output_type
-	15, // [15:15] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	5,  // 1: workfort.scope.v1.ShellBridgeHello.capabilities:type_name -> workfort.scope.v1.ShellCapabilities
+	8,  // 2: workfort.scope.v1.ShellBridgeRequest.get_capabilities:type_name -> workfort.scope.v1.ShellGetCapabilitiesRequest
+	9,  // 3: workfort.scope.v1.ShellBridgeRequest.exec:type_name -> workfort.scope.v1.ShellExecRequest
+	10, // 4: workfort.scope.v1.ShellBridgeRequest.cancel:type_name -> workfort.scope.v1.ShellCancelRequest
+	17, // 5: workfort.scope.v1.ShellBridgeRequest.sudo_submit:type_name -> workfort.scope.v1.SudoSubmitRequest
+	19, // 6: workfort.scope.v1.ShellBridgeRequest.sudo_status:type_name -> workfort.scope.v1.SudoStatusRequest
+	21, // 7: workfort.scope.v1.ShellBridgeRequest.sudo_output:type_name -> workfort.scope.v1.SudoOutputRequest
+	23, // 8: workfort.scope.v1.ShellBridgeRequest.sudo_cancel:type_name -> workfort.scope.v1.SudoCancelRequest
+	25, // 9: workfort.scope.v1.ShellExecRequest.env:type_name -> workfort.scope.v1.ShellExecRequest.EnvEntry
+	12, // 10: workfort.scope.v1.ShellBridgeResponse.capabilities:type_name -> workfort.scope.v1.ShellCapabilitiesResult
+	13, // 11: workfort.scope.v1.ShellBridgeResponse.output:type_name -> workfort.scope.v1.ShellOutputChunk
+	14, // 12: workfort.scope.v1.ShellBridgeResponse.exec_result:type_name -> workfort.scope.v1.ShellExecResult
+	15, // 13: workfort.scope.v1.ShellBridgeResponse.cancel_result:type_name -> workfort.scope.v1.ShellCancelResult
+	16, // 14: workfort.scope.v1.ShellBridgeResponse.error:type_name -> workfort.scope.v1.ShellBridgeError
+	18, // 15: workfort.scope.v1.ShellBridgeResponse.sudo_submit_result:type_name -> workfort.scope.v1.SudoSubmitResult
+	20, // 16: workfort.scope.v1.ShellBridgeResponse.sudo_status_result:type_name -> workfort.scope.v1.SudoStatusResult
+	22, // 17: workfort.scope.v1.ShellBridgeResponse.sudo_output_result:type_name -> workfort.scope.v1.SudoOutputResult
+	24, // 18: workfort.scope.v1.ShellBridgeResponse.sudo_cancel_result:type_name -> workfort.scope.v1.SudoCancelResult
+	5,  // 19: workfort.scope.v1.ShellCapabilitiesResult.capabilities:type_name -> workfort.scope.v1.ShellCapabilities
+	1,  // 20: workfort.scope.v1.ShellOutputChunk.stream:type_name -> workfort.scope.v1.ShellOutputStream
+	2,  // 21: workfort.scope.v1.ShellCancelResult.outcome:type_name -> workfort.scope.v1.ShellCancelOutcome
+	3,  // 22: workfort.scope.v1.ShellBridgeError.code:type_name -> workfort.scope.v1.ShellErrorCode
+	4,  // 23: workfort.scope.v1.SudoSubmitResult.state:type_name -> workfort.scope.v1.SudoRequestState
+	4,  // 24: workfort.scope.v1.SudoStatusResult.state:type_name -> workfort.scope.v1.SudoRequestState
+	1,  // 25: workfort.scope.v1.SudoOutputRequest.stream:type_name -> workfort.scope.v1.ShellOutputStream
+	1,  // 26: workfort.scope.v1.SudoOutputResult.stream:type_name -> workfort.scope.v1.ShellOutputStream
+	4,  // 27: workfort.scope.v1.SudoCancelResult.state:type_name -> workfort.scope.v1.SudoRequestState
+	28, // [28:28] is the sub-list for method output_type
+	28, // [28:28] is the sub-list for method input_type
+	28, // [28:28] is the sub-list for extension type_name
+	28, // [28:28] is the sub-list for extension extendee
+	0,  // [0:28] is the sub-list for field type_name
 }
 
 func init() { file_workfort_scope_v1_shell_bridge_proto_init() }
@@ -1370,6 +2317,10 @@ func file_workfort_scope_v1_shell_bridge_proto_init() {
 		(*ShellBridgeRequest_GetCapabilities)(nil),
 		(*ShellBridgeRequest_Exec)(nil),
 		(*ShellBridgeRequest_Cancel)(nil),
+		(*ShellBridgeRequest_SudoSubmit)(nil),
+		(*ShellBridgeRequest_SudoStatus)(nil),
+		(*ShellBridgeRequest_SudoOutput)(nil),
+		(*ShellBridgeRequest_SudoCancel)(nil),
 	}
 	file_workfort_scope_v1_shell_bridge_proto_msgTypes[6].OneofWrappers = []any{
 		(*ShellBridgeResponse_Capabilities)(nil),
@@ -1377,15 +2328,21 @@ func file_workfort_scope_v1_shell_bridge_proto_init() {
 		(*ShellBridgeResponse_ExecResult)(nil),
 		(*ShellBridgeResponse_CancelResult)(nil),
 		(*ShellBridgeResponse_Error)(nil),
+		(*ShellBridgeResponse_SudoSubmitResult)(nil),
+		(*ShellBridgeResponse_SudoStatusResult)(nil),
+		(*ShellBridgeResponse_SudoOutputResult)(nil),
+		(*ShellBridgeResponse_SudoCancelResult)(nil),
 	}
 	file_workfort_scope_v1_shell_bridge_proto_msgTypes[9].OneofWrappers = []any{}
+	file_workfort_scope_v1_shell_bridge_proto_msgTypes[12].OneofWrappers = []any{}
+	file_workfort_scope_v1_shell_bridge_proto_msgTypes[15].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_scope_v1_shell_bridge_proto_rawDesc), len(file_workfort_scope_v1_shell_bridge_proto_rawDesc)),
-			NumEnums:      4,
-			NumMessages:   13,
+			NumEnums:      5,
+			NumMessages:   21,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

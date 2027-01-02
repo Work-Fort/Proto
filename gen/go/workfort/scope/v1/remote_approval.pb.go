@@ -28,9 +28,13 @@ const (
 // frame's "type".
 type RemoteApprovalRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Version of this format, 1. Don't show or sign a request with another one.
-	// Readers ignore unknown fields, so any field that an approver must see comes
-	// with a new version.
+	// Version of this format. Don't show or sign a request with one that you don't
+	// know. Readers ignore unknown fields, so any field that an approver must see
+	// comes with a new version.
+	//   1   Without fort_requester and reason.
+	//   2   With fort_requester, reason or both.
+	// The root service sends 1 whenever neither is there, so older approvers still
+	// work. Refuse 1 with either of them: an older approver wouldn't have seen it.
 	Version int32 `protobuf:"varint,1,opt,name=version,proto3" json:"version,omitempty"`
 	// Identifies the machine that would run the command, to approvers and to the
 	// machine itself. host is only its name for people.
@@ -39,7 +43,8 @@ type RemoteApprovalRequest struct {
 	Id string `protobuf:"bytes,3,opt,name=id,proto3" json:"id,omitempty"`
 	// The machine that would run the command.
 	Host string `protobuf:"bytes,4,opt,name=host,proto3" json:"host,omitempty"`
-	// The Linux account that ran the wrapper.
+	// The Linux account that ran the wrapper. With fort_requester it is only the local
+	// account that passed the request on, not who asks.
 	Requester string `protobuf:"bytes,5,opt,name=requester,proto3" json:"requester,omitempty"`
 	// The directory the command would run in.
 	Cwd string `protobuf:"bytes,6,opt,name=cwd,proto3" json:"cwd,omitempty"`
@@ -65,7 +70,7 @@ type RemoteApprovalRequest struct {
 	// When the request was made.
 	CreatedAt *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	// The Hive agent to wake when the request is finished. Only a claim by the
-	// requester. Absent means none.
+	// requester; with fort_requester, set for the verified principal. Absent means none.
 	NotifyAgentId *string `protobuf:"bytes,14,opt,name=notify_agent_id,json=notifyAgentId,proto3,oneof" json:"notify_agent_id,omitempty"`
 	// The output of a preparation step that the root service ran before asking
 	// (for example a preview of the changes), for people to read. Show it as plain
@@ -74,7 +79,15 @@ type RemoteApprovalRequest struct {
 	// the request when the output is too large, and never cuts it off. When it is
 	// set, inline_approve is false. Absent when there was no preparation step; an
 	// empty output is present and "".
-	Details       *string `protobuf:"bytes,15,opt,name=details,proto3,oneof" json:"details,omitempty"`
+	Details *string `protobuf:"bytes,15,opt,name=details,proto3,oneof" json:"details,omitempty"`
+	// The agent of a Fort that asks. Show the Fort and the agent, and never requester in
+	// their place. Only in version 2. When it is set, inline_approve is false: don't show or
+	// sign a request where it is true, or where a field of fort_requester is missing. Absent
+	// when an account of the machine asks.
+	FortRequester *FortRequester `protobuf:"bytes,16,opt,name=fort_requester,json=fortRequester,proto3" json:"fort_requester,omitempty"`
+	// Why the requester asks, as in SudoApprovalRequestFrame.reason: nobody verified it. Only
+	// in version 2.
+	Reason        *string `protobuf:"bytes,17,opt,name=reason,proto3,oneof" json:"reason,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -214,12 +227,27 @@ func (x *RemoteApprovalRequest) GetDetails() string {
 	return ""
 }
 
+func (x *RemoteApprovalRequest) GetFortRequester() *FortRequester {
+	if x != nil {
+		return x.FortRequester
+	}
+	return nil
+}
+
+func (x *RemoteApprovalRequest) GetReason() string {
+	if x != nil && x.Reason != nil {
+		return *x.Reason
+	}
+	return ""
+}
+
 // RemoteApprovalStatement is what the approver's device signs. The root service
 // acts on it only when the signature is valid for an enrolled key and every
 // field matches a request that is still open there. That holds for "deny" too.
 type RemoteApprovalStatement struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Version of this format, 1. Refuse any other.
+	// Version of this format, 1. Refuse any other. It is 1 for every version of the
+	// request: request_sha256 covers all that the request says.
 	Version int32 `protobuf:"varint,1,opt,name=version,proto3" json:"version,omitempty"`
 	// Always "workfort-remote-approval", so that a signature made for something
 	// else can't pass as an approval. Refuse any other value.
@@ -314,7 +342,7 @@ var File_workfort_scope_v1_remote_approval_proto protoreflect.FileDescriptor
 
 const file_workfort_scope_v1_remote_approval_proto_rawDesc = "" +
 	"\n" +
-	"'workfort/scope/v1/remote_approval.proto\x12\x11workfort.scope.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa5\x04\n" +
+	"'workfort/scope/v1/remote_approval.proto\x12\x11workfort.scope.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a%workfort/scope/v1/sudo_approval.proto\"\x96\x05\n" +
 	"\x15RemoteApprovalRequest\x12\x18\n" +
 	"\aversion\x18\x01 \x01(\x05R\aversion\x12\x1d\n" +
 	"\n" +
@@ -336,11 +364,14 @@ const file_workfort_scope_v1_remote_approval_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12+\n" +
 	"\x0fnotify_agent_id\x18\x0e \x01(\tH\x01R\rnotifyAgentId\x88\x01\x01\x12\x1d\n" +
-	"\adetails\x18\x0f \x01(\tH\x02R\adetails\x88\x01\x01B\t\n" +
+	"\adetails\x18\x0f \x01(\tH\x02R\adetails\x88\x01\x01\x12G\n" +
+	"\x0efort_requester\x18\x10 \x01(\v2 .workfort.scope.v1.FortRequesterR\rfortRequester\x12\x1b\n" +
+	"\x06reason\x18\x11 \x01(\tH\x03R\x06reason\x88\x01\x01B\t\n" +
 	"\a_scriptB\x12\n" +
 	"\x10_notify_agent_idB\n" +
 	"\n" +
-	"\b_details\"\xce\x01\n" +
+	"\b_detailsB\t\n" +
+	"\a_reason\"\xce\x01\n" +
 	"\x17RemoteApprovalStatement\x12\x18\n" +
 	"\aversion\x18\x01 \x01(\x05R\aversion\x12\x18\n" +
 	"\apurpose\x18\x02 \x01(\tR\apurpose\x12\x1d\n" +
@@ -368,15 +399,17 @@ var file_workfort_scope_v1_remote_approval_proto_goTypes = []any{
 	(*RemoteApprovalRequest)(nil),   // 0: workfort.scope.v1.RemoteApprovalRequest
 	(*RemoteApprovalStatement)(nil), // 1: workfort.scope.v1.RemoteApprovalStatement
 	(*timestamppb.Timestamp)(nil),   // 2: google.protobuf.Timestamp
+	(*FortRequester)(nil),           // 3: workfort.scope.v1.FortRequester
 }
 var file_workfort_scope_v1_remote_approval_proto_depIdxs = []int32{
 	2, // 0: workfort.scope.v1.RemoteApprovalRequest.expires_at:type_name -> google.protobuf.Timestamp
 	2, // 1: workfort.scope.v1.RemoteApprovalRequest.created_at:type_name -> google.protobuf.Timestamp
-	2, // [2:2] is the sub-list for method output_type
-	2, // [2:2] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	3, // 2: workfort.scope.v1.RemoteApprovalRequest.fort_requester:type_name -> workfort.scope.v1.FortRequester
+	3, // [3:3] is the sub-list for method output_type
+	3, // [3:3] is the sub-list for method input_type
+	3, // [3:3] is the sub-list for extension type_name
+	3, // [3:3] is the sub-list for extension extendee
+	0, // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_workfort_scope_v1_remote_approval_proto_init() }
@@ -384,6 +417,7 @@ func file_workfort_scope_v1_remote_approval_proto_init() {
 	if File_workfort_scope_v1_remote_approval_proto != nil {
 		return
 	}
+	file_workfort_scope_v1_sudo_approval_proto_init()
 	file_workfort_scope_v1_remote_approval_proto_msgTypes[0].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
