@@ -1,0 +1,505 @@
+syntax = "proto3";
+
+package workfort.sentinel.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/sentinel/v1/posture.proto";
+import "workfort/sentinel/v1/rollout.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sentinel/v1;sentinelv1";
+
+// The devices of a Fort, and their classes and groups. Permissions and refusals are in
+// enrollment.proto.
+//
+// REST, snake_case ProtoJSON, Cache-Control: private, no-store:
+//   GET    /v1/devices                        query ListDevicesRequest
+//                                             -> ListDevicesResponse
+//   GET    /v1/devices/{device_id}            GetDeviceRequest (path)
+//                                             -> GetDeviceResponse
+//   PATCH  /v1/devices/{device_id}            UpdateDeviceRequest
+//                                             -> UpdateDeviceResponse
+//   PUT    /v1/devices/{device_id}/class      AssignDeviceClassRequest
+//                                             -> AssignDeviceClassResponse
+//   POST   /v1/devices/assign-class           BulkAssignDeviceClassRequest
+//                                             -> BulkAssignDeviceClassResponse
+//   GET    /v1/device-classes                 -> ListDeviceClassesResponse
+//   POST   /v1/device-classes                 CreateDeviceClassRequest
+//                                             -> CreateDeviceClassResponse (201)
+//   GET    /v1/device-classes/{class_id}      GetDeviceClassRequest (path)
+//                                             -> GetDeviceClassResponse
+//   PATCH  /v1/device-classes/{class_id}      UpdateDeviceClassRequest
+//                                             -> UpdateDeviceClassResponse
+//   DELETE /v1/device-classes/{class_id}      DeleteDeviceClassRequest (path)
+//                                             -> DeleteDeviceClassResponse
+//   GET    /v1/device-groups                  query ListDeviceGroupsRequest
+//                                             -> ListDeviceGroupsResponse
+//   POST   /v1/device-groups                  CreateDeviceGroupRequest
+//                                             -> CreateDeviceGroupResponse (201)
+//   GET    /v1/device-groups/{group_id}       GetDeviceGroupRequest (path)
+//                                             -> GetDeviceGroupResponse
+//   PATCH  /v1/device-groups/{group_id}       UpdateDeviceGroupRequest
+//                                             -> UpdateDeviceGroupResponse
+//   DELETE /v1/device-groups/{group_id}       DeleteDeviceGroupRequest (path)
+//                                             -> DeleteDeviceGroupResponse
+//   POST   /v1/device-groups/{group_id}/members  ChangeDeviceGroupMembersRequest
+//                                             -> ChangeDeviceGroupMembersResponse
+//
+// Reading needs devices:read, and every change devices:manage_enrollment: for the
+// device, and for the class or group that it gets or loses.
+//
+// Classes
+// -------
+// A class is an entry of the Fort with a name and icon that people choose, such as
+// "Cloud servers". There is no fixed list and no limit to how many. A new Fort starts
+// with Server, Laptop and Desktop, which are ordinary classes that can be renamed and
+// deleted. A device has one class or none.
+//
+// What a device reports about its form is only a hint for its first class. A later
+// check-in never changes the class.
+//
+// A class keeps its ID when it is renamed, and so its devices. Deleting one leaves its
+// devices without a class and changes nothing else about them. Its ID is never used again.
+// A permission or rollout for a deleted class matches nothing, and never the devices
+// without a class.
+//
+// Groups are separate from classes: a device can be in several, and a group can have
+// devices of every class.
+
+// ReportedFormFactor is what kind of machine a device thinks it is, from its hardware.
+// Only a hint: "server" is often a use and not a form. It is not the class.
+enum ReportedFormFactor {
+  // Not reported.
+  REPORTED_FORM_FACTOR_UNSPECIFIED = 0;
+  REPORTED_FORM_FACTOR_LAPTOP = 1;
+  REPORTED_FORM_FACTOR_DESKTOP = 2;
+  REPORTED_FORM_FACTOR_SERVER = 3;
+  // The device looked, and can't tell.
+  REPORTED_FORM_FACTOR_UNKNOWN = 4;
+}
+
+// DeviceState is the state of a device in the Fort. It doesn't say whether updates are
+// missing: see PackageInventorySummary.
+enum DeviceState {
+  DEVICE_STATE_UNSPECIFIED = 0;
+  // Enrolled, and never checked in yet.
+  DEVICE_STATE_ENROLLED = 1;
+  DEVICE_STATE_ONLINE = 2;
+  // No check-in for longer than expected.
+  DEVICE_STATE_OFFLINE = 3;
+  // Online, and an operation is WAITING_FOR_RESTART.
+  DEVICE_STATE_WAITING_FOR_RESTART = 4;
+  // Released by the Fort, and not yet acknowledged by the device. The Fort can't do
+  // anything with it any more, but local state may still be there.
+  DEVICE_STATE_RELEASE_PENDING = 5;
+  // Final for this enrollment: the device acknowledged.
+  DEVICE_STATE_RELEASED = 6;
+}
+
+// DiskUsage is the space of the filesystem at "/", and of no other disk. int64, so JSON
+// strings.
+message DiskUsage {
+  int64 used_bytes = 1;
+  int64 total_bytes = 2;
+  // What is left for use. With space that the system reserves, used and free are less than
+  // total.
+  int64 free_bytes = 3;
+}
+
+// PackageManager is what installs packages on a device.
+enum PackageManager {
+  PACKAGE_MANAGER_UNSPECIFIED = 0;
+  PACKAGE_MANAGER_DNF = 1;
+  PACKAGE_MANAGER_PACMAN = 2;
+}
+
+// PackageCheckResult is how the last look of a device for updates ended.
+enum PackageCheckResult {
+  // Never looked, or not known.
+  PACKAGE_CHECK_RESULT_UNSPECIFIED = 0;
+  PACKAGE_CHECK_RESULT_SUCCEEDED = 1;
+  PACKAGE_CHECK_RESULT_FAILED = 2;
+}
+
+// UpdateCheckState says whether a device has all updates. Sentinel works it out from the
+// last check and the newest update of the device. A check-in alone is no check.
+enum UpdateCheckState {
+  // Not known, also when the last check that worked is too old. A client then shows how
+  // old it is, and never that the device is up to date.
+  UPDATE_CHECK_STATE_UNSPECIFIED = 0;
+  UPDATE_CHECK_STATE_NOT_CHECKED_YET = 1;
+  // The last check worked, is recent and found nothing.
+  UPDATE_CHECK_STATE_UP_TO_DATE = 2;
+  UPDATE_CHECK_STATE_UPDATE_WAITING = 3;
+  UPDATE_CHECK_STATE_UPDATING = 4;
+  // The newest update FAILED.
+  UPDATE_CHECK_STATE_UPDATE_FAILED = 5;
+  // The last look for updates didn't work.
+  UPDATE_CHECK_STATE_CHECK_FAILED = 6;
+}
+
+// UpdateCurrency says whether an app is the newest version.
+enum UpdateCurrency {
+  // Not known. Never shown as up to date.
+  UPDATE_CURRENCY_UNSPECIFIED = 0;
+  UPDATE_CURRENCY_UP_TO_DATE = 1;
+  UPDATE_CURRENCY_UPDATE_AVAILABLE = 2;
+}
+
+// ScopeClientInfo is the WorkFort app that is installed on an enrolled device, as the
+// device reports it. It is apart from the daemon, and gives no rights. Apps on devices that
+// aren't enrolled have no place here.
+message ScopeClientInfo {
+  // Absent: not known.
+  optional string scope_client_version = 1;
+  // Open name of where it was installed from, for example "aur" or "appimage". Absent: not
+  // known.
+  optional string scope_install_channel = 2;
+  UpdateCurrency scope_version_currency = 3;
+  // When the device last looked for a newer version. Absent: never, and then the currency is
+  // UNSPECIFIED.
+  google.protobuf.Timestamp scope_version_checked_at = 4;
+}
+
+// PackageInventorySummary is a summary of the packages on a device. An absent
+// number, an old or failed check and a check-in alone never mean that a device is up to
+// date: see UpdateCheckState.
+message PackageInventorySummary {
+  PackageManager package_manager = 1;
+  // Absent when it isn't known, as the next two.
+  optional int32 installed_count = 2;
+  optional int32 pending_update_count = 3;
+  // Part of pending_update_count. Absent also when the system can't tell them apart.
+  optional int32 pending_security_update_count = 4;
+  PackageCheckResult last_check_result = 5;
+  // When the last check that SUCCEEDED was, by the clock of the device. The numbers of
+  // updates are from then. Absent: never.
+  google.protobuf.Timestamp last_update_check_at = 6;
+}
+
+// Device is one enrolled device. What the device reported is as it was at
+// last_seen_at, and not live.
+message Device {
+  string device_id = 1;
+  // Of the current or last enrollment.
+  int64 enrollment_generation = 2;
+  // Reported.
+  string hostname = 3;
+  // Reported.
+  OsFamily os_family = 4;
+  // Name of the distribution for people, for example "Fedora Linux 43". Reported.
+  string os_pretty_name = 5;
+  // Reported. Empty for a system without versions.
+  string os_version = 6;
+  // Reported. Never changes class_id.
+  ReportedFormFactor reported_form_factor = 7;
+  // Absent: "No type". Never sent empty.
+  optional string class_id = 8;
+  repeated string group_ids = 9;
+  // Who uses it, as somebody in the Fort wrote it. Never taken from the logins on the
+  // device. Empty for none, such as a shared server.
+  string assigned_to = 10;
+  // Reported. A client works out from it how long the device has been running. Absent: not
+  // known.
+  google.protobuf.Timestamp boot_time = 11;
+  // Reported. Absent: not known.
+  DiskUsage disk_usage = 12;
+  DeviceState state = 13;
+  // Reported at enrollment. VerifiedPosture says whether it is proven.
+  KeyProtection key_protection = 14;
+  // REPORTED by the device, and proves nothing. Absent: the device doesn't report it.
+  HardwarePosture reported_posture = 15;
+  // VERIFIED by Sentinel. Absent: nothing is verified, whatever reported_posture says.
+  VerifiedPosture verified_posture = 16;
+  // Reported. Absent: not known.
+  PackageInventorySummary packages = 17;
+  google.protobuf.Timestamp enrolled_at = 18;
+  // By Sentinel's clock. Absent: never.
+  google.protobuf.Timestamp last_seen_at = 19;
+  // When the Fort released it. Absent before.
+  google.protobuf.Timestamp release_requested_at = 20;
+  // When the device acknowledged the release. Absent until RELEASED.
+  google.protobuf.Timestamp released_at = 21;
+  // The newest operation of this enrollment, for lists. Absent: none yet.
+  optional string latest_operation_id = 22;
+  // Its state. Absent exactly when latest_operation_id is.
+  optional DeviceOperationState latest_operation_state = 23;
+  // When disk_usage was measured. Absent exactly when that is.
+  google.protobuf.Timestamp disk_usage_reported_at = 24;
+  // Worked out by Sentinel. packages has the numbers and the time of the check.
+  UpdateCheckState update_check_state = 25;
+  // The next six are reported, as in DeviceFacts.
+  string boot_id = 26;
+  string kernel_version = 27;
+  string arch = 28;
+  string daemon_version = 29;
+  optional bool supports_partial_security_updates = 30;
+  // Only to show. Apart from assigned_to, and never a user of the Fort.
+  repeated string local_active_sessions = 31;
+  // Reported. Absent: not known, or the app isn't installed.
+  ScopeClientInfo scope_client = 32;
+}
+
+// ListDevicesRequest has the query parameters. All that are set must match.
+message ListDevicesRequest {
+  // Not together with without_class.
+  string class_id = 1;
+  // Only devices without a class.
+  bool without_class = 2;
+  string group_id = 3;
+  // UNSPECIFIED: all but RELEASED.
+  DeviceState state = 4;
+  // Part of the hostname or of assigned_to, in any case.
+  string search = 5;
+  // Absent or 0: 50. At most 200. A negative or larger number is a 400.
+  int32 page_size = 6;
+  // next_page_token of the page before, with the same other parameters.
+  string page_token = 7;
+}
+
+// ListDevicesResponse is one page of the devices that the caller may read, by hostname
+// and then device_id.
+//
+// The counts cover only devices that the caller may read, on all pages, and never ones
+// that are RELEASED unless state asks for them.
+message ListDevicesResponse {
+  repeated Device devices = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+  // Devices that match the whole request, on all pages.
+  int32 total_count = 3;
+  // Of the devices that match group_id and search, whatever class and state were asked
+  // for. So a client can show every class beside the one that is open.
+  repeated DeviceClassCount class_counts = 4;
+  // Of the devices that match everything but state.
+  repeated DeviceStateCount state_counts = 5;
+  // As class_counts, for each group within each class.
+  repeated DeviceClassGroupCount class_group_counts = 6;
+}
+
+// DeviceClassGroupCount is the number of devices of one group within one class. Pairs with
+// none are left out. A device in several groups is in several, so these don't add up.
+message DeviceClassGroupCount {
+  // Absent: the devices without a class.
+  optional string class_id = 1;
+  // Absent: the devices of that class that are in no group.
+  optional string group_id = 2;
+  int32 device_count = 3;
+  // Adds up to device_count.
+  repeated DeviceStateCount state_counts = 4;
+}
+
+// DeviceStateCount is the number of devices in one state. States with none are left out.
+message DeviceStateCount {
+  DeviceState state = 1;
+  int32 device_count = 2;
+}
+
+// DeviceClassCount is the number of devices of one class. Classes with none are left out.
+message DeviceClassCount {
+  // Absent: the devices without a class.
+  optional string class_id = 1;
+  int32 device_count = 2;
+  // Adds up to device_count.
+  repeated DeviceStateCount state_counts = 3;
+}
+
+// GetDeviceRequest names the device in the path.
+message GetDeviceRequest {
+  string device_id = 1;
+}
+
+message GetDeviceResponse {
+  Device device = 1;
+}
+
+// UpdateDeviceRequest changes what people wrote about a device. An absent field stays.
+message UpdateDeviceRequest {
+  // From the path. Optional in the body, where it must match.
+  string device_id = 1;
+  // Empty: nobody.
+  optional string assigned_to = 2;
+}
+
+message UpdateDeviceResponse {
+  Device device = 1;
+}
+
+// DeviceClass is a kind of device that the Fort made up.
+message DeviceClass {
+  // Opaque and never changes ("dcl_...").
+  string id = 1;
+  // Any name, 1 to 100 characters. Unique in the Fort, in any case.
+  string name = 2;
+  // Name of an icon from the Tabler set, for example "server-2": lowercase letters,
+  // digits and hyphens. Sentinel accepts only names on its list. Never a URL, a file or
+  // markup.
+  string icon = 3;
+  // Smaller first, then by name.
+  int32 sort_order = 4;
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp updated_at = 6;
+}
+
+// ListDeviceClassesResponse has all classes, in their order. ListDevicesResponse has the
+// counts.
+message ListDeviceClassesResponse {
+  repeated DeviceClass classes = 1;
+}
+
+message CreateDeviceClassRequest {
+  string name = 1;
+  string icon = 2;
+  // Absent: after all others.
+  optional int32 sort_order = 3;
+}
+
+message CreateDeviceClassResponse {
+  DeviceClass device_class = 1;
+}
+
+// GetDeviceClassRequest names the class in the path.
+message GetDeviceClassRequest {
+  string class_id = 1;
+}
+
+message GetDeviceClassResponse {
+  DeviceClass device_class = 1;
+}
+
+// UpdateDeviceClassRequest changes a class. An absent field stays. Its devices stay too.
+message UpdateDeviceClassRequest {
+  // From the path. Optional in the body, where it must match.
+  string class_id = 1;
+  optional string name = 2;
+  optional string icon = 3;
+  optional int32 sort_order = 4;
+}
+
+message UpdateDeviceClassResponse {
+  DeviceClass device_class = 1;
+}
+
+// DeleteDeviceClassRequest names the class in the path.
+message DeleteDeviceClassRequest {
+  string class_id = 1;
+}
+
+message DeleteDeviceClassResponse {
+  // Devices that have no class now.
+  int32 unassigned_device_count = 1;
+  // Operations that hadn't started and were only for this class.
+  int32 cancelled_operation_count = 2;
+}
+
+// AssignDeviceClassRequest sets the class of one device.
+message AssignDeviceClassRequest {
+  // From the path. Optional in the body, where it must match.
+  string device_id = 1;
+  // Absent or null: "No type". An empty string is refused.
+  optional string class_id = 2;
+}
+
+message AssignDeviceClassResponse {
+  Device device = 1;
+}
+
+// BulkAssignDeviceClassRequest sets the class of many devices: all of them or, if one is
+// unknown or not allowed, none.
+message BulkAssignDeviceClassRequest {
+  // 1 to 1000, each once. More devices take more requests.
+  repeated string device_ids = 1;
+  // As in AssignDeviceClassRequest.
+  optional string class_id = 2;
+}
+
+message BulkAssignDeviceClassResponse {
+  // Devices that had another class before.
+  int32 changed_count = 1;
+}
+
+// DeviceGroup is a set of devices, for example of a team.
+message DeviceGroup {
+  // Opaque and never changes ("dgr_...").
+  string id = 1;
+  // 1 to 100 characters. Unique in the Fort, in any case.
+  string name = 2;
+  string description = 3;
+  // Devices in it that the caller may read, without RELEASED ones.
+  int32 device_count = 4;
+  google.protobuf.Timestamp created_at = 5;
+  google.protobuf.Timestamp updated_at = 6;
+}
+
+// ListDeviceGroupsRequest has the query parameters.
+message ListDeviceGroupsRequest {
+  // Part of the name, in any case.
+  string search = 1;
+  // Absent or 0: 50. At most 200.
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+// ListDeviceGroupsResponse is one page, by name.
+message ListDeviceGroupsResponse {
+  repeated DeviceGroup groups = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}
+
+message CreateDeviceGroupRequest {
+  string name = 1;
+  string description = 2;
+}
+
+message CreateDeviceGroupResponse {
+  DeviceGroup group = 1;
+}
+
+// GetDeviceGroupRequest names the group in the path.
+message GetDeviceGroupRequest {
+  string group_id = 1;
+}
+
+message GetDeviceGroupResponse {
+  DeviceGroup group = 1;
+}
+
+// UpdateDeviceGroupRequest changes a group. An absent field stays.
+message UpdateDeviceGroupRequest {
+  // From the path. Optional in the body, where it must match.
+  string group_id = 1;
+  optional string name = 2;
+  optional string description = 3;
+}
+
+message UpdateDeviceGroupResponse {
+  DeviceGroup group = 1;
+}
+
+// DeleteDeviceGroupRequest names the group in the path. Its devices stay enrolled. A
+// permission or rollout for it matches nothing afterwards.
+message DeleteDeviceGroupRequest {
+  string group_id = 1;
+}
+
+message DeleteDeviceGroupResponse {
+  // Devices that were in it.
+  int32 removed_device_count = 1;
+  // Operations that hadn't started and were only for this group.
+  int32 cancelled_operation_count = 2;
+}
+
+// ChangeDeviceGroupMembersRequest adds and removes devices: all of it or, if one device is
+// unknown or not allowed, nothing. Adding one that is in the group changes nothing, as
+// does removing one that isn't.
+message ChangeDeviceGroupMembersRequest {
+  // From the path. Optional in the body, where it must match.
+  string group_id = 1;
+  // At most 1000 in both lists together, at least 1, and none in both.
+  repeated string add_device_ids = 2;
+  repeated string remove_device_ids = 3;
+}
+
+message ChangeDeviceGroupMembersResponse {
+  DeviceGroup group = 1;
+}

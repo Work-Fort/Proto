@@ -2142,6 +2142,65 @@ conflict codes are in [`cad.proto`](../proto/workfort/replicator/v1/cad.proto), 
 | POST | `/v1/cad-designs/{id}/release` | `CADGenerationRequest` → `204` |
 | POST | `/v1/cad-designs/{id}/end` | → `204` |
 
+### Devices in Sentinel
+
+Sentinel enrolls and manages the persistent devices of a Fort. The rules, permissions and error codes
+are in [`enrollment.proto`](../proto/workfort/sentinel/v1/enrollment.proto), with cases in
+[`sentinel_v1.json`](../contract-tests/sentinel_v1.json):
+
+- **A device proves itself with its own key.** The routes under `/v1/device/` have no login of the
+  Fort. Each request after the enrollment has a `DeviceRequestProof` in the header
+  `Sentinel-Device-Proof`, and Sentinel trusts no certificate or `X-WorkFort-*` header of a gateway.
+- **Renewing and acknowledging a release work with an expired credential.** The key is enough.
+- **Reported is not verified.** `HardwarePosture` is the device's own claim. Absent, `UNSPECIFIED` and
+  unknown never count as compliant.
+- **Classes are entries of the Fort.** An absent `class_id` is "No type". A deleted class matches
+  nothing, and never the devices without one.
+- **An operation ID belongs to one generation and one action.** The same ID with another digest is a
+  `409`. An `UNCERTAIN` operation is reconciled and never retried.
+- **A restart is proven by `boot_id`.** An update that needs one is `SUCCEEDED` only with a
+  `post_boot_id` that differs from `pre_boot_id`.
+- **`enrollment_generation`, `sequence`, `policy_revision` and sizes in bytes are JSON strings.**
+
+| Method | Path | Type |
+| --- | --- | --- |
+| POST | `/v1/enrollments` | `BeginEnrollmentRequest` → `BeginEnrollmentResponse` (201) |
+| POST | `/v1/device/enrollment/claim` | `ClaimEnrollmentRequest` → `ClaimEnrollmentResponse` |
+| POST | `/v1/device/enrollment/confirm` | `ConfirmEnrollmentRequest` → `ConfirmEnrollmentResponse` |
+| POST | `/v1/devices/{device_id}/release` | `ReleaseDeviceRequest` → `ReleaseDeviceResponse` |
+| POST | `/v1/device/credential/renew` | `RenewDeviceCredentialRequest` → `RenewDeviceCredentialResponse` |
+| POST | `/v1/device/check-in` | `CheckInRequest` → `CheckInResponse` |
+| POST | `/v1/device/actions/claim` | `ClaimActionRequest` → `ClaimActionResponse` |
+| POST | `/v1/device/actions/result` | `ReportResultRequest` → `ReportResultResponse` |
+| POST | `/v1/device/restart-decision` | `RestartDecisionRequest` → `RestartDecisionResponse` |
+| POST | `/v1/device/release/ack` | `ReleaseAckRequest` → `ReleaseAckResponse` |
+| GET | `/v1/devices` | query `ListDevicesRequest` → `ListDevicesResponse` |
+| GET | `/v1/devices/{device_id}` | `GetDeviceRequest` (path) → `GetDeviceResponse` |
+| PATCH | `/v1/devices/{device_id}` | `UpdateDeviceRequest` → `UpdateDeviceResponse` |
+| PUT | `/v1/devices/{device_id}/class` | `AssignDeviceClassRequest` → `AssignDeviceClassResponse` |
+| POST | `/v1/devices/assign-class` | `BulkAssignDeviceClassRequest` → `BulkAssignDeviceClassResponse` |
+| GET | `/v1/device-classes` | → `ListDeviceClassesResponse` |
+| POST | `/v1/device-classes` | `CreateDeviceClassRequest` → `CreateDeviceClassResponse` (201) |
+| GET | `/v1/device-classes/{class_id}` | `GetDeviceClassRequest` (path) → `GetDeviceClassResponse` |
+| PATCH | `/v1/device-classes/{class_id}` | `UpdateDeviceClassRequest` → `UpdateDeviceClassResponse` |
+| DELETE | `/v1/device-classes/{class_id}` | `DeleteDeviceClassRequest` (path) → `DeleteDeviceClassResponse` |
+| GET | `/v1/device-groups` | query `ListDeviceGroupsRequest` → `ListDeviceGroupsResponse` |
+| POST | `/v1/device-groups` | `CreateDeviceGroupRequest` → `CreateDeviceGroupResponse` (201) |
+| GET | `/v1/device-groups/{group_id}` | `GetDeviceGroupRequest` (path) → `GetDeviceGroupResponse` |
+| PATCH | `/v1/device-groups/{group_id}` | `UpdateDeviceGroupRequest` → `UpdateDeviceGroupResponse` |
+| DELETE | `/v1/device-groups/{group_id}` | `DeleteDeviceGroupRequest` (path) → `DeleteDeviceGroupResponse` |
+| POST | `/v1/device-groups/{group_id}/members` | `ChangeDeviceGroupMembersRequest` → `ChangeDeviceGroupMembersResponse` |
+| GET | `/v1/rollouts` | query `ListRolloutsRequest` → `ListRolloutsResponse` |
+| POST | `/v1/rollouts` | `CreateRolloutRequest` → `CreateRolloutResponse` (201) |
+| GET | `/v1/rollouts/{rollout_id}` | `GetRolloutRequest` (path) → `GetRolloutResponse` |
+| POST | `/v1/rollouts/{rollout_id}/pause` | `PauseRolloutRequest` → `PauseRolloutResponse` |
+| POST | `/v1/rollouts/{rollout_id}/resume` | `ResumeRolloutRequest` → `ResumeRolloutResponse` |
+| POST | `/v1/rollouts/{rollout_id}/retry-failed` | `RetryFailedOperationsRequest` → `RetryFailedOperationsResponse` |
+| GET | `/v1/operations` | query `ListDeviceOperationsRequest` → `ListDeviceOperationsResponse` |
+| GET | `/v1/operations/{operation_id}` | `GetDeviceOperationRequest` (path) → `GetDeviceOperationResponse` |
+| GET | `/v1/operations/{operation_id}/output` | query `GetOperationOutputRequest` → `GetOperationOutputResponse` |
+| GET | `/v1/audit-events` | query `ListDeviceAuditEventsRequest` → `ListDeviceAuditEventsResponse` |
+
 ## Endpoints per service
 
 Every registered route, read from the source on 2026-12-24: combine b8279bf, flow

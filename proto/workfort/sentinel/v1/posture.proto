@@ -1,0 +1,189 @@
+syntax = "proto3";
+
+package workfort.sentinel.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/sentinel/v1/binding.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sentinel/v1;sentinelv1";
+
+// Hardware posture: what a device says about itself, and what Sentinel has proven.
+// The two are separate messages and never mixed:
+//
+//   HardwarePosture   REPORTED. The device's own claim. It is for display and never
+//                     satisfies a requirement, whatever it says.
+//   VerifiedPosture   VERIFIED. Only Sentinel writes it, and only from an
+//                     AttestationReport that it checked. No request has one.
+//
+// An ordinary check-in proves only that the device has its key. It doesn't prove
+// Secure Boot, a firmware lock, disk encryption or where a recovery key is.
+//
+// All of it is optional. A device without any of it enrolls, renews, updates and is
+// released as any other (Standard). A Fort asks for more only where it chose to.
+//
+// UNSPECIFIED, an absent field and a value that the reader doesn't know all mean "not
+// known". None of them ever counts as compliant.
+//
+// Recovery keys
+// -------------
+// No message of this package has a recovery key, a passphrase or a part of one, and
+// none belongs in check-ins, output, inventory or audit. Keeping recovery keys for a
+// device is not part of v1. If that comes, its state is from whoever keeps the key,
+// never from the device.
+
+// KeyProtection is how the private key of a device is protected, as the device
+// reports it. Only PostureCheck DEVICE_KEY_IN_TPM2 proves it.
+enum KeyProtection {
+  // Not known. Refused in a claim.
+  KEY_PROTECTION_UNSPECIFIED = 0;
+  // In a file that only root can read. Standard.
+  KEY_PROTECTION_SOFTWARE_ROOT_ONLY = 1;
+  // Made in the TPM 2.0 of the device, which doesn't let it out.
+  KEY_PROTECTION_TPM2_NON_EXPORTABLE = 2;
+}
+
+// SecureBootState is UEFI Secure Boot, as reported.
+enum SecureBootState {
+  SECURE_BOOT_STATE_UNSPECIFIED = 0;
+  SECURE_BOOT_STATE_ENABLED = 1;
+  SECURE_BOOT_STATE_DISABLED = 2;
+  // The firmware doesn't have it.
+  SECURE_BOOT_STATE_UNSUPPORTED = 3;
+}
+
+// Tpm2State is the TPM 2.0, as reported.
+enum Tpm2State {
+  TPM2_STATE_UNSPECIFIED = 0;
+  // There, and the system can use it.
+  TPM2_STATE_AVAILABLE = 1;
+  // There, but turned off or not usable.
+  TPM2_STATE_DISABLED = 2;
+  TPM2_STATE_ABSENT = 3;
+}
+
+// DiskEncryptionState is the encryption of the disk with the root filesystem, as
+// reported.
+enum DiskEncryptionState {
+  DISK_ENCRYPTION_STATE_UNSPECIFIED = 0;
+  DISK_ENCRYPTION_STATE_ENCRYPTED = 1;
+  DISK_ENCRYPTION_STATE_NOT_ENCRYPTED = 2;
+}
+
+// RecoveryEscrowState is whether somebody else keeps a recovery key for the disk, as
+// the device believes. It is no proof that anybody has one.
+enum RecoveryEscrowState {
+  RECOVERY_ESCROW_STATE_UNSPECIFIED = 0;
+  RECOVERY_ESCROW_STATE_NOT_ESCROWED = 1;
+  RECOVERY_ESCROW_STATE_ESCROWED = 2;
+}
+
+// FirmwareLockState is whether changing the firmware settings needs a password, as
+// reported.
+enum FirmwareLockState {
+  FIRMWARE_LOCK_STATE_UNSPECIFIED = 0;
+  FIRMWARE_LOCK_STATE_LOCKED = 1;
+  FIRMWARE_LOCK_STATE_UNLOCKED = 2;
+}
+
+// OsFamily is the distribution that a device runs. How it updates is described at
+// UpdateAction (rollout.proto).
+enum OsFamily {
+  // Not known.
+  OS_FAMILY_UNSPECIFIED = 0;
+  OS_FAMILY_FEDORA = 1;
+  // Arch Linux. Always updates as a whole, as OMARCHY.
+  OS_FAMILY_ARCH = 2;
+  OS_FAMILY_OMARCHY = 3;
+  OS_FAMILY_DEBIAN = 4;
+  OS_FAMILY_UBUNTU = 5;
+  // Another one.
+  OS_FAMILY_OTHER = 6;
+}
+
+// HardwarePosture is SELF-REPORTED by the device, and proves nothing. Any program with
+// root on the device can make it say anything.
+message HardwarePosture {
+  SecureBootState secure_boot_state = 1;
+  Tpm2State tpm2_state = 2;
+  DiskEncryptionState disk_encryption_state = 3;
+  RecoveryEscrowState recovery_escrow_state = 4;
+  FirmwareLockState firmware_lock_state = 5;
+  OsFamily os_family = 6;
+}
+
+// AttestationFormat is the kind of evidence in an AttestationReport.
+enum AttestationFormat {
+  // Refused.
+  ATTESTATION_FORMAT_UNSPECIFIED = 0;
+  // evidence is a TPMS_ATTEST of a TPM 2.0 quote, whose extraData is the
+  // qualifying data described at AttestationReport.nonce.
+  ATTESTATION_FORMAT_TPM2_QUOTE = 1;
+}
+
+// AttestationReport is cryptographic evidence from the hardware of a device. It is
+// still a claim until Sentinel has checked it: the signature, the certificates, the
+// nonce and that the binding is the one of the authenticated request. Evidence of
+// another device, Fort, generation or key, and evidence with an old or used nonce,
+// verifies nothing.
+message AttestationReport {
+  EnrollmentBinding binding = 1;
+  AttestationFormat format = 2;
+  // CheckInResponse.attestation_nonce, valid once and only for a short time. The
+  // qualifying data in the evidence is the SHA-256 (32 bytes) of these lines, joined
+  // as in binding.proto: workfort.sentinel.v1.attestation, the SHA-256 of the nonce,
+  // fort_id, device_id, enrollment_generation, device_key_thumbprint.
+  bytes nonce = 3;
+  // The signed statement, as the hardware made it.
+  bytes evidence = 4;
+  // Signature over evidence, as the hardware made it.
+  bytes signature = 5;
+  // DER certificates of the key that signed, its own first.
+  repeated bytes certificate_chain = 6;
+  // Measured boot log, to explain the measurements. Empty if there is none.
+  bytes event_log = 7;
+}
+
+// PostureCheck is one thing that evidence can prove.
+enum PostureCheck {
+  POSTURE_CHECK_UNSPECIFIED = 0;
+  // The device key was made in a TPM 2.0 and can't leave it.
+  POSTURE_CHECK_DEVICE_KEY_IN_TPM2 = 1;
+  // The device started with Secure Boot.
+  POSTURE_CHECK_SECURE_BOOT = 2;
+  POSTURE_CHECK_DISK_ENCRYPTION = 3;
+  POSTURE_CHECK_FIRMWARE_LOCK = 4;
+}
+
+// PostureCheckResult is what the evidence said about one check.
+enum PostureCheckResult {
+  // Not verified. Never compliant.
+  POSTURE_CHECK_RESULT_UNSPECIFIED = 0;
+  // Proven to be so.
+  POSTURE_CHECK_RESULT_SATISFIED = 1;
+  // Proven not to be so.
+  POSTURE_CHECK_RESULT_NOT_SATISFIED = 2;
+}
+
+// VerifiedPostureCheck is the result of one check.
+message VerifiedPostureCheck {
+  PostureCheck check = 1;
+  PostureCheckResult result = 2;
+}
+
+// VerifiedPosture is what Sentinel has proven about a device. SERVER-ONLY: it comes
+// only from fresh evidence that Sentinel checked, never from HardwarePosture,
+// KeyProtection or another field that a device sent.
+message VerifiedPosture {
+  // What the evidence was bound to. If it isn't the current enrollment of the device,
+  // nothing here counts.
+  EnrollmentBinding binding = 1;
+  // At most one for each check. Evidence satisfies only what it proves: a check that
+  // isn't here is not verified.
+  repeated VerifiedPostureCheck checks = 2;
+  // When Sentinel checked the evidence, by its own clock.
+  google.protobuf.Timestamp verified_at = 3;
+  // From then on nothing here counts, until there is new evidence. Always sent.
+  google.protobuf.Timestamp expires_at = 4;
+  // SHA-256 of AttestationReport.evidence, 64 lowercase hex digits.
+  string evidence_sha256 = 5;
+}

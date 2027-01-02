@@ -1,0 +1,91 @@
+syntax = "proto3";
+
+package workfort.sentinel.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sentinel/v1;sentinelv1";
+
+// What an enrolled device is bound to, and how its key signs. Used by enrollment
+// (enrollment.proto), by every later request of a device (device_protocol.proto)
+// and by hardware evidence (posture.proto).
+//
+// Signatures
+// ----------
+// The key is made on the device by its root-level daemon, and the private key
+// never leaves the device. Every signature is over the UTF-8 bytes of some lines,
+// joined with one line feed (U+000A), without one at the end. The first line says
+// what is signed, so a signature for one purpose is never valid for another:
+//
+//   Claim     workfort.sentinel.v1.claim
+//             SHA-256 of the UTF-8 enrollment_code
+//             thumbprint of the device key
+//             full name of the KeyProtection
+//   Confirm   workfort.sentinel.v1.confirm
+//             claim_id
+//             SHA-256 of the challenge bytes
+//             fort_id
+//             device_id
+//             enrollment_generation, in decimal
+//             thumbprint of the device key
+//             full name of the EnrollmentScope
+//   Request   workfort.sentinel.v1.request
+//             full name of the request message, for example
+//             workfort.sentinel.v1.CheckInRequest
+//             fort_id
+//             device_id
+//             enrollment_generation, in decimal
+//             SHA-256 of the exact bytes of the HTTP body
+//             SHA-256 of the UTF-8 device credential, or an empty line without one
+//             nonce
+//             issued_at_unix, in decimal
+//
+// Every SHA-256 is 64 lowercase hex digits. A value with a line feed or carriage
+// return is refused before anything is signed or checked. The name of the message
+// stands for the route, because a gateway may change the path.
+//
+// Cases, with real signatures: contract-tests/sentinel_v1.json.
+
+// DeviceKeyAlgorithm is the kind of a device key, and how it signs.
+enum DeviceKeyAlgorithm {
+  // Refused.
+  DEVICE_KEY_ALGORITHM_UNSPECIFIED = 0;
+  // Ed25519 (RFC 8032). Signatures have 64 bytes.
+  DEVICE_KEY_ALGORITHM_ED25519 = 1;
+  // ECDSA on P-256 with SHA-256. Signatures are r and s, 32 bytes each, big-endian,
+  // as in a JWS with ES256 (not DER). For hardware without Ed25519, such as a TPM.
+  DEVICE_KEY_ALGORITHM_ECDSA_P256_SHA256 = 2;
+}
+
+// DevicePublicKey is the public key that a device made for one enrollment. Every
+// enrollment has a new one.
+message DevicePublicKey {
+  DeviceKeyAlgorithm algorithm = 1;
+  // DER SubjectPublicKeyInfo (RFC 5280). Its thumbprint is the SHA-256 of these
+  // bytes, 64 lowercase hex digits. A key that doesn't match the algorithm is
+  // refused.
+  bytes spki_der = 2;
+}
+
+// EnrollmentScope is how much of a device its enrollment covers. The Fort decides
+// it, and a device can't ask for another one.
+enum EnrollmentScope {
+  // Refused.
+  ENROLLMENT_SCOPE_UNSPECIFIED = 0;
+  // The whole machine, as root.
+  ENROLLMENT_SCOPE_FULL_MACHINE = 1;
+}
+
+// EnrollmentBinding is what one enrollment is bound to. Sentinel chooses all of it
+// except the key. A device only repeats it, and another value is refused.
+message EnrollmentBinding {
+  // Opaque ID of the Fort. A device has at most one managing Fort.
+  string fort_id = 1;
+  // Opaque ID of the device ("dev_...").
+  string device_id = 2;
+  // At least 1, and never used twice for a device. After a release, the old
+  // generation never becomes valid again. A JSON string in ProtoJSON, as every
+  // int64.
+  int64 enrollment_generation = 3;
+  // SHA-256 of DevicePublicKey.spki_der, 64 lowercase hex digits.
+  string device_key_thumbprint = 4;
+  EnrollmentScope scope = 5;
+}

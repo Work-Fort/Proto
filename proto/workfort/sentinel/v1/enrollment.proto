@@ -1,0 +1,225 @@
+syntax = "proto3";
+
+package workfort.sentinel.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/sentinel/v1/binding.proto";
+import "workfort/sentinel/v1/inventory.proto";
+import "workfort/sentinel/v1/posture.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sentinel/v1;sentinelv1";
+
+// Enrolling a device into a Fort, and releasing it. Sentinel manages the persistent
+// devices of a Fort: computers and servers that the Fort controls until it releases
+// them. Consensus: #workfort-architecture#3666 to #workfort-architecture#3707.
+//
+// REST, snake_case ProtoJSON over HTTPS, Cache-Control: no-store:
+//   POST /v1/enrollments                    BeginEnrollmentRequest
+//                                           -> BeginEnrollmentResponse (201)
+//   POST /v1/device/enrollment/claim        ClaimEnrollmentRequest
+//                                           -> ClaimEnrollmentResponse
+//   POST /v1/device/enrollment/confirm      ConfirmEnrollmentRequest
+//                                           -> ConfirmEnrollmentResponse
+//   POST /v1/devices/{device_id}/release    ReleaseDeviceRequest
+//                                           -> ReleaseDeviceResponse
+// The release is finished by the device: ReleaseAckRequest (device_protocol.proto).
+//
+// Permissions
+// -----------
+// Sentinel has eight capabilities in the shared model (workfort.policy.v1). Each can
+// be given to people, agents and teams, and narrowed with the scope keys "device",
+// "group" and "class", whose values are exact IDs. Several keys in one grant must all
+// match. An admin may give and take away every one of them.
+//
+//   devices:read              inventory, states, rollouts, output and audit
+//   devices:diagnose          typed read-only diagnostics (DiagnosticAction)
+//   devices:exec              a shell without root. No message here starts one
+//   devices:propose_admin     ask for one action as root, for somebody to approve
+//   devices:approve           decide such a request, as a person or an agent
+//   devices:run_managed       start and attend managed actions, updates and restarts
+//                             that an admin has authorized
+//   devices:admin_autonomous  decide, start, attend and verify rollouts as root,
+//                             without a person. Recorded as the agent that did it
+//   devices:manage_enrollment enroll and release, groups, classes and who has which,
+//                             and pause, resume and retry rollouts
+//
+// As docs/policy-v1.md asks, ListCapabilitiesResponse has the three-part names
+// ("sentinel:devices:read") and these as their aliases.
+//
+// A scope with the ID of a deleted group or class matches nothing. In particular it
+// never matches the devices without a class. Permissions are checked when something is
+// asked for and again right before a device may start it. A conversation in Chat gives
+// no permission.
+//
+// A device that the caller may not read is the same 404 as one that doesn't exist.
+//
+// The three steps
+// ---------------
+//  1. Begin. Somebody with devices:manage_enrollment gets a code that works once,
+//     for 15 minutes, and only for this Fort. It is the enrollment token.
+//  2. Claim. The daemon on the device, run as root, makes a new key and sends the
+//     code, the public key and a signature with it. The code is used up, and bound
+//     to that key. The device gets the name of the Fort, to show it locally.
+//  3. Confirm. After the person at the device agreed, the device signs the challenge.
+//     Only now is it enrolled, and gets its first credential.
+//
+// So it takes both: a right in the Fort, and root on the device. The device chooses no
+// ID, group, class, subject or right. Who manages the devices is up to the Fort, and no
+// answer here lists them.
+//
+// The same claim again, with the same code and key, gets the same claim and challenge
+// until it expires. With another key it is refused. The same confirm again gets a new
+// credential for the same enrollment, as long as the claim hasn't expired. A claim that
+// is never confirmed enrolls nothing.
+//
+// A device that is already enrolled, in this Fort or another, must be released first.
+// Its daemon refuses to claim. Enrolling doesn't change what a user shares by
+// themselves, and sharing never enrolls.
+//
+// Release
+// -------
+// Releasing takes the Fort's authority away at once: the credential stops working,
+// nothing new starts, and what hasn't started is cancelled. An installation that
+// already runs may finish, so that the packages stay intact. The device itself may
+// still have local state, so it is RELEASE_PENDING until it acknowledges, also when that
+// takes weeks. It is never shown as cleaned up before. The old generation never becomes
+// valid again: managing the device again needs a new enrollment.
+//
+// Refusals
+// --------
+// A workfort.common.v1.Problem with one of these codes:
+//   400 invalid_request          a field is missing, unknown or not allowed
+//   400 class_not_found          also group_not_found: it doesn't exist (any more)
+//   401 enrollment_code_invalid  the code is unknown, expired, used with another key,
+//                                withdrawn or of another Fort. Doesn't say which
+//   401 device_proof_invalid     a signature or binding is wrong
+//   403 permission_denied
+//   404 device_not_found
+//   409 generation_changed       the device was enrolled again since
+//   410 claim_expired            begin again
+//
+// Servers read requests strictly: an unknown field or enum value is a 400. Readers of
+// answers ignore unknown fields, and take an enum value that they don't know as
+// UNSPECIFIED.
+//
+// Cases: contract-tests/sentinel_v1.json.
+
+// BeginEnrollmentRequest asks for an enrollment code. Needs devices:manage_enrollment
+// for the group and class that it names, or unscoped if it names none.
+message BeginEnrollmentRequest {
+  // Group that the device joins when it is enrolled. Absent: none.
+  optional string group_id = 1;
+  // Class that the device gets when it is enrolled. Absent: Sentinel may choose one from
+  // the reported form factor, or none.
+  optional string class_id = 2;
+}
+
+// BeginEnrollmentResponse has the code, and what the command on the device needs. It
+// doesn't say who can manage the device.
+message BeginEnrollmentResponse {
+  // Opaque ID for the audit ("enr_..."). Not secret, and enrolls nothing.
+  string enrollment_id = 1;
+  // SECRET. Works once, and only for this Fort. Shown once and never logged. Short enough
+  // to type: 12 random characters of 0123456789ABCDEFGHJKMNPQRSTVWXYZ (60 bits). A client
+  // may show it in groups with hyphens. A person types it in or it is piped: never an
+  // argument of a command, where the shell history and other users could see it. Sentinel
+  // limits how often anybody may try one.
+  string enrollment_code = 2;
+  // 15 minutes after it was made. Always sent.
+  google.protobuf.Timestamp expires_at = 3;
+  // Base https URL for the routes under /v1/device/, without a path. It may be another
+  // host than that of this API, because devices have no login of the Fort.
+  string sentinel_endpoint = 4;
+  // Host of sentinel_endpoint, with the port if it isn't 443: what a person types into the
+  // command on the device.
+  string fort_host = 5;
+  string fort_id = 6;
+  string fort_display_name = 7;
+}
+
+// ClaimEnrollmentRequest is sent by the daemon on the device. It has no other
+// authentication than the code and the signature.
+message ClaimEnrollmentRequest {
+  // SECRET. As in BeginEnrollmentResponse: the device removes spaces and hyphens and
+  // makes the letters uppercase before it signs and sends it.
+  string enrollment_code = 1;
+  // Made on the device for this enrollment.
+  DevicePublicKey device_key = 2;
+  // As the device reports it. UNSPECIFIED is refused.
+  KeyProtection key_protection = 3;
+  // A hint, for the first class of the device. See Device.reported_form_factor.
+  ReportedFormFactor reported_form_factor = 4;
+  // For display until the first check-in.
+  string hostname = 5;
+  // Signature of device_key over the Claim lines of binding.proto: proof that the sender
+  // has the private key.
+  bytes proof_signature = 6;
+}
+
+// ClaimEnrollmentResponse is what the device will be bound to. It is not enrolled yet.
+message ClaimEnrollmentResponse {
+  // Opaque ID of this claim ("clm_...").
+  string claim_id = 1;
+  // Chosen by Sentinel. The device checks that device_key_thumbprint is that of its key.
+  EnrollmentBinding binding = 2;
+  // Name of the Fort, to show before the person agrees.
+  string fort_display_name = 3;
+  // Random, at least 32 bytes, for this claim only.
+  bytes challenge = 4;
+  // Until when it can be confirmed. Always sent.
+  google.protobuf.Timestamp expires_at = 5;
+  // The one to use from now on, as in BeginEnrollmentResponse.
+  string sentinel_endpoint = 6;
+}
+
+// ConfirmEnrollmentRequest enrolls the device. Sent only after the person with root on
+// the device agreed.
+message ConfirmEnrollmentRequest {
+  string claim_id = 1;
+  // Exactly as in the ClaimEnrollmentResponse. Any difference is refused.
+  EnrollmentBinding binding = 2;
+  // Signature of the device key over the Confirm lines of binding.proto.
+  bytes challenge_signature = 3;
+}
+
+// ConfirmEnrollmentResponse is the first credential of the enrolled device.
+message ConfirmEnrollmentResponse {
+  DeviceCredential credential = 1;
+  // As in the ClaimEnrollmentResponse, for the daemon to keep.
+  string fort_display_name = 2;
+  string sentinel_endpoint = 3;
+}
+
+// DeviceCredential lets a device make requests, together with its key: a request without
+// a signature of that key is refused, so the credential alone is worth nothing. It gives
+// no right in the Fort other than being this device.
+message DeviceCredential {
+  // SECRET. Opaque, and never logged.
+  string credential = 1;
+  // What Sentinel bound it to. Read from Sentinel's own record when it is used, never
+  // from the request.
+  EnrollmentBinding binding = 2;
+  // Always sent.
+  google.protobuf.Timestamp issued_at = 3;
+  // Short, for example an hour. Always sent.
+  google.protobuf.Timestamp expires_at = 4;
+  // The device renews before then. Earlier than expires_at, so that there is time to try
+  // again. Always sent.
+  google.protobuf.Timestamp renew_before = 5;
+}
+
+// ReleaseDeviceRequest ends the management of a device. Needs devices:manage_enrollment
+// for it. There is no way to do this from the device.
+message ReleaseDeviceRequest {
+  // From the path. Optional in the body, where it must match.
+  string device_id = 1;
+  // Generation that the caller saw. Another one is a 409, so that a late request doesn't
+  // release a new enrollment. The same release again gets the same answer.
+  int64 expected_enrollment_generation = 2;
+}
+
+// ReleaseDeviceResponse is the device afterwards: RELEASE_PENDING, or RELEASED if it
+// acknowledged before.
+message ReleaseDeviceResponse {
+  Device device = 1;
+}
