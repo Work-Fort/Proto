@@ -7,6 +7,7 @@ import "google/protobuf/timestamp.proto";
 import "workfort/common/v1/certificate_renewal_descriptor.proto";
 import "workfort/common/v1/webhook.proto";
 import "workfort/pylon/v1/ceremony_origin.proto";
+import "workfort/pylon/v1/maintenance_notices.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1";
 
@@ -138,6 +139,14 @@ message ServiceList {
   // unauthenticated /api/discovery doesn't have it. Absent only from a Pylon that
   // doesn't support fort icons.
   FortIconInfo fort_icon = 7;
+  // Maintenance notices from the operator of this Fort (maintenance_notices.proto):
+  // active, non-revoked and non-expired, and not dismissed by the calling
+  // principal. Passive plain text, which never starts an action. Whoever asks for
+  // somebody else must use that person's credentials, never its own or a shared
+  // answer. Pylon takes them only from its own database, never from a service's
+  // /ui/health, and the unauthenticated /api/discovery doesn't have them. Omitted
+  // when there are none.
+  repeated MaintenanceNotice maintenance_notices = 8;
 }
 
 // FortIconInfo describes the fort's custom icon to one caller. It is

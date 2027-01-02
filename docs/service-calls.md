@@ -503,6 +503,8 @@ exists here and at least one side still uses a hand-written struct.
 | Scope → Pylon | the Fort's custom icon: its description from `GET /api/services` only, never from `GET /api/discovery`, and the picture (`/api/fort-icon`) | `ServiceList.fort_icon`, `FortIconInfo` (`pylon/v1/service.proto`), `FortIconUpdated` (`pylon/v1/fort_icon.proto`); the picture is not JSON | Defined; new here |
 | Scope, Starport → Pylon | app catalogs that the Fort approves (`GET /api/catalog-sources`); Scope also changes them, for operators (`/api/admin/catalog-sources`) | `pylon/v1/catalog_source.proto` | Defined; new here |
 | Scope → Pylon | usage telemetry and update notice settings (`/api/admin/telemetry`, `/api/admin/update-notices`) | `pylon/v1/telemetry.proto`, `pylon/v1/update_notices.proto` | Defined; new here |
+| Operator's control plane → Pylon | publish and revoke signed maintenance notices (`PUT /api/admin/maintenance-notices/{id}`); see [Maintenance notices](#maintenance-notices) | `SignedMaintenanceNotice` with a `MaintenanceNoticePayload` inside, `PutMaintenanceNoticeResponse` (`pylon/v1/maintenance_notices.proto`) | Defined; new here |
+| Scope → Pylon | the active maintenance notices of the viewer, from `GET /api/services` or `GET /api/maintenance-notices`, never from `GET /api/discovery`, and dismissing one (`POST /api/maintenance-notices/{id}/dismiss`), always with the viewer's own credentials | `ServiceList.maintenance_notices` (`pylon/v1/service.proto`), `ListMaintenanceNoticesResponse`, `DismissMaintenanceNoticeRequest` (`pylon/v1/maintenance_notices.proto`) | Defined; new here |
 | Scope → Pylon | shared WorkFort UI: `GET /api/shared-ui/manifest`, then the files under `/api/shared-ui/builds/{build_id}/` | `SharedUIManifest` (`pylon/v1/shared_ui.proto`); the files are not JSON | Defined; new here |
 | Service or VM owner → Pylon | register and revoke what a Live Design preview shows (`POST /v1/preview-targets`, `DELETE /v1/preview-targets/{preview_ref}`); see [Live Design previews in Pylon](#live-design-previews-in-pylon) | `CreatePreviewTargetRequest`, `CreatePreviewTargetResponse` (`pylon/v1/preview.proto`) | Defined; new here |
 | Scope → Pylon | open and end a Live Design preview as the viewer (`/v1/previews...`), and the CSP `frame-src` pattern of preview origins from `GET /api/services` | `CreatePreviewRequest`, `CreatePreviewResponse` (`pylon/v1/preview.proto`), `ServiceList.preview_origin_pattern`; the proxy carries the target's own traffic | Defined; new here |
@@ -1287,6 +1289,36 @@ packaged into its own build. The rules, all in
   over unsaved edits.
 - **Nothing else breaks.** With a missing manifest, an offline Pylon or an incompatible
   bundle, sign-in, local bootstrap, recovery and all other apps keep working.
+
+### Maintenance notices
+
+The operator of a Fort tells its people about a planned rollout, a security patch or an
+incident. The rules are in
+[`maintenance_notices.proto`](../proto/workfort/pylon/v1/maintenance_notices.proto), with cases in
+[`pylon_maintenance_notices_v1.json`](../contract-tests/pylon_maintenance_notices_v1.json):
+
+- **Passive plain text.** A notice has no action, link or private Fort data. Clients show `title`
+  and `body` as text only.
+- **Always signed.** Publishing and revoking are the same call,
+  `PUT /api/admin/maintenance-notices/{id}`, with an Ed25519 signature over
+  `"workfort-maintenance-notice-v1\n"` and the exact `payload` bytes as they arrived. There is no
+  unsigned fallback, also not for operators, and no `DELETE`.
+- **Verify, then decode strictly.** `payload` holds the ProtoJSON of a `MaintenanceNoticePayload`.
+  Pylon verifies and hashes the bytes as they arrived, never written again, and only then decodes
+  them with `protojson.UnmarshalOptions{DiscardUnknown: false}`. It refuses unknown fields,
+  unknown enum values, an `UNSPECIFIED` `action`, and a publication with an `UNSPECIFIED` `kind` or
+  `severity`; a revocation leaves the content out. `wire.Unmarshal` ignores unknown fields, so don't
+  use it for the payload.
+- **The sender can only send.** The role `maintenance_notice` allows nothing but that `PUT`.
+- **Old notices don't come back.** Revoking takes a higher `revision`. Pylon keeps the highest one
+  for each issuer and ID, also after the notice was revoked or expired. A lower one is refused
+  with `409`, and so is the same one with another payload.
+- **Who sees it.** Every other signed-in caller, in `GET /api/services` and
+  `GET /api/maintenance-notices`, also before `starts_at`. `GET /api/discovery` has none.
+- **Dismissing** (`POST /api/maintenance-notices/{id}/dismiss`) hides exactly the active revision
+  from the caller, on every device, and from nobody else. Pylon keeps it in its database, never the
+  browser, and takes the viewer's identity only from the credentials; `issuer` in the request is the
+  notice's. A higher revision shows again.
 
 ### Live Design previews in Pylon
 
@@ -2356,7 +2388,7 @@ its `/api/v1/live-designs...` and `/api/v1/channels/{channel}/live-designs` rout
 its `/api/v1/messages/{id}/a2ui-outcome` route,
 its `/api/v1/me/avatar`, `/api/v1/avatars/{avatar_ref}`, `/api/v1/me/status`, `/api/v1/auto-away-policy` and `/api/v1/me/auto-away` routes,
 the `.../policy/setup-grants/...` routes of Flow, Hive, Combine and Sharkfin, Combine's `/api/v1/repos/{repo}/revisions/...` and `/api/v1/repos/{repo}/paths` routes,
-Hive's `/v1/directory/teams/history-checkpoint`, `/v1/authz/invalidations/stream`, `/v1/agents/me/pause/watch`, `/v1/fleet/...`, `/v1/documents/{id}/attachments...`, `/v1/me/devices/grants`, `/v1/runtime-env...` and `/v1/settings/keepers` routes, Pylon's `/api/shared-ui/...`, `/v1/preview-targets...`, `/v1/previews...` and `/.well-known/workfort/preview-launch/redeem` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`, `/v1/remote-devices/{id}/session-grants`,
+Hive's `/v1/directory/teams/history-checkpoint`, `/v1/authz/invalidations/stream`, `/v1/agents/me/pause/watch`, `/v1/fleet/...`, `/v1/documents/{id}/attachments...`, `/v1/me/devices/grants`, `/v1/runtime-env...` and `/v1/settings/keepers` routes, Pylon's `/api/admin/maintenance-notices/{id}`, `/api/maintenance-notices...`, `/api/shared-ui/...`, `/v1/preview-targets...`, `/v1/previews...` and `/.well-known/workfort/preview-launch/redeem` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`, `/v1/remote-devices/{id}/session-grants`,
 `GET /v1/vms/{id}/exec/stream`, `/v1/vms/{id}/exec-tokens...`, `/v1/config/exec` and the `/v1/peer/remote-devices/...` and `/v1/delegated/jobs/{id}/...` routes, are newer: their types were added here first.
 
 `A` → `B` is the request and the answer; a single type is the only JSON body. "Typed"
@@ -3543,7 +3575,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 
 ### Pylon
 
-Errors of the calls under `/api/admin/` and of `/api/fort-icon`, sign-in errors (`401`) on every path, and the `500`
+Errors of the calls under `/api/admin/`, of `/api/fort-icon` and of `/api/maintenance-notices`, sign-in errors (`401`) on every path, and the `500`
 answers of the route, network policy, endpoint and certificate settings APIs under `/v1` are
 `AdminError` ([`admin_error.proto`](../proto/workfort/pylon/v1/admin_error.proto)).
 
@@ -3570,6 +3602,7 @@ answers of the route, network policy, endpoint and certificate settings APIs und
 | GET | `/api/admin/endpoints` | `ListAdminEndpointsResponse` |
 | POST | `/api/admin/endpoints` | `AdminEndpoint` → `AdminEndpoint` |
 | DELETE | `/api/admin/endpoints/{id}` | None: no JSON body |
+| PUT | `/api/admin/maintenance-notices/{id}` | `SignedMaintenanceNotice` → `PutMaintenanceNoticeResponse` |
 | any | `/api/admin/policy/` | None: answers 404 for unknown policy paths |
 | GET | `/api/admin/policy/grants` | `ListPolicyGrantsResponse` |
 | POST | `/api/admin/policy/grants` | `CreatePolicyGrantRequest` → `PolicyGrant` |
@@ -3595,6 +3628,8 @@ answers of the route, network policy, endpoint and certificate settings APIs und
 | GET | `/api/fort-icon` | None: PNG picture |
 | PUT | `/api/fort-icon` | Raw picture bytes → `FortIconInfo` |
 | DELETE | `/api/fort-icon` | None: no JSON body |
+| GET | `/api/maintenance-notices` | `ListMaintenanceNoticesResponse` |
+| POST | `/api/maintenance-notices/{id}/dismiss` | `DismissMaintenanceNoticeRequest` → no JSON body (`204`) |
 | GET | `/api/services` | `ServiceList` |
 | GET | `/api/shared-ui/builds/{build_id}/{path...}` | None: web assets |
 | GET | `/api/shared-ui/manifest` | `SharedUIManifest` |
