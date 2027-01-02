@@ -779,6 +779,167 @@ func (x *ReadRevisionFileResponse) GetPathBytes() []byte {
 	return nil
 }
 
+// RevisionSearchMatch is one line of a file that has the text searched for.
+type RevisionSearchMatch struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The file, from the top of the repository, for display.
+	Path string `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
+	// The exact path. Always set. Use it to read the file, see "Paths".
+	PathBytes []byte `protobuf:"bytes,2,opt,name=path_bytes,json=pathBytes,proto3" json:"path_bytes,omitempty"`
+	// Counted from 1.
+	LineNumber int32 `protobuf:"varint,3,opt,name=line_number,json=lineNumber,proto3" json:"line_number,omitempty"`
+	// The line, for display: bytes that aren't valid UTF-8 are replaced. Of a long line
+	// only a bounded excerpt. For the exact bytes, read the file.
+	Line          string `protobuf:"bytes,4,opt,name=line,proto3" json:"line,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RevisionSearchMatch) Reset() {
+	*x = RevisionSearchMatch{}
+	mi := &file_workfort_combine_v1_revision_read_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RevisionSearchMatch) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RevisionSearchMatch) ProtoMessage() {}
+
+func (x *RevisionSearchMatch) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_combine_v1_revision_read_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RevisionSearchMatch.ProtoReflect.Descriptor instead.
+func (*RevisionSearchMatch) Descriptor() ([]byte, []int) {
+	return file_workfort_combine_v1_revision_read_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *RevisionSearchMatch) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *RevisionSearchMatch) GetPathBytes() []byte {
+	if x != nil {
+		return x.PathBytes
+	}
+	return nil
+}
+
+func (x *RevisionSearchMatch) GetLineNumber() int32 {
+	if x != nil {
+		return x.LineNumber
+	}
+	return 0
+}
+
+func (x *RevisionSearchMatch) GetLine() string {
+	if x != nil {
+		return x.Line
+	}
+	return ""
+}
+
+// SearchRevisionResponse is one page of the matches in one revision.
+type SearchRevisionResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// As asked.
+	RepoId    string `protobuf:"bytes,1,opt,name=repo_id,json=repoId,proto3" json:"repo_id,omitempty"`
+	CommitSha string `protobuf:"bytes,2,opt,name=commit_sha,json=commitSha,proto3" json:"commit_sha,omitempty"`
+	// Can be empty on any page. That alone doesn't mean that nothing matches: see
+	// `truncated` and next_page_token.
+	Matches []*RevisionSearchMatch `protobuf:"bytes,3,rep,name=matches,proto3" json:"matches,omitempty"`
+	// Opaque. Empty if there is no further page. It is bound to repo_id, commit_sha,
+	// `query`, path_prefix and case_sensitive: with any other of these, or if it was
+	// changed, it is 400. It gives no access: the caller needs the same as without it.
+	NextPageToken string `protobuf:"bytes,4,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	// Combine stopped at a limit on work, so this page doesn't cover all that it should
+	// and matches can be missing. If there are just more pages, this is false. Only if it
+	// is false on every page, up to one without next_page_token, was everything searched,
+	// and then no matches means that there are none.
+	Truncated     bool `protobuf:"varint,5,opt,name=truncated,proto3" json:"truncated,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SearchRevisionResponse) Reset() {
+	*x = SearchRevisionResponse{}
+	mi := &file_workfort_combine_v1_revision_read_proto_msgTypes[8]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SearchRevisionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SearchRevisionResponse) ProtoMessage() {}
+
+func (x *SearchRevisionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_combine_v1_revision_read_proto_msgTypes[8]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SearchRevisionResponse.ProtoReflect.Descriptor instead.
+func (*SearchRevisionResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_combine_v1_revision_read_proto_rawDescGZIP(), []int{8}
+}
+
+func (x *SearchRevisionResponse) GetRepoId() string {
+	if x != nil {
+		return x.RepoId
+	}
+	return ""
+}
+
+func (x *SearchRevisionResponse) GetCommitSha() string {
+	if x != nil {
+		return x.CommitSha
+	}
+	return ""
+}
+
+func (x *SearchRevisionResponse) GetMatches() []*RevisionSearchMatch {
+	if x != nil {
+		return x.Matches
+	}
+	return nil
+}
+
+func (x *SearchRevisionResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+func (x *SearchRevisionResponse) GetTruncated() bool {
+	if x != nil {
+		return x.Truncated
+	}
+	return false
+}
+
 var File_workfort_combine_v1_revision_read_proto protoreflect.FileDescriptor
 
 const file_workfort_combine_v1_revision_read_proto_rawDesc = "" +
@@ -852,7 +1013,21 @@ const file_workfort_combine_v1_revision_read_proto_rawDesc = "" +
 	"\tis_binary\x18\t \x01(\bR\bisBinary\x12\x1d\n" +
 	"\n" +
 	"path_bytes\x18\n" +
-	" \x01(\fR\tpathBytes*\x83\x02\n" +
+	" \x01(\fR\tpathBytes\"}\n" +
+	"\x13RevisionSearchMatch\x12\x12\n" +
+	"\x04path\x18\x01 \x01(\tR\x04path\x12\x1d\n" +
+	"\n" +
+	"path_bytes\x18\x02 \x01(\fR\tpathBytes\x12\x1f\n" +
+	"\vline_number\x18\x03 \x01(\x05R\n" +
+	"lineNumber\x12\x12\n" +
+	"\x04line\x18\x04 \x01(\tR\x04line\"\xda\x01\n" +
+	"\x16SearchRevisionResponse\x12\x17\n" +
+	"\arepo_id\x18\x01 \x01(\tR\x06repoId\x12\x1d\n" +
+	"\n" +
+	"commit_sha\x18\x02 \x01(\tR\tcommitSha\x12B\n" +
+	"\amatches\x18\x03 \x03(\v2(.workfort.combine.v1.RevisionSearchMatchR\amatches\x12&\n" +
+	"\x0fnext_page_token\x18\x04 \x01(\tR\rnextPageToken\x12\x1c\n" +
+	"\ttruncated\x18\x05 \x01(\bR\ttruncated*\x83\x02\n" +
 	"\x15RevisionTreeEntryKind\x12(\n" +
 	"$REVISION_TREE_ENTRY_KIND_UNSPECIFIED\x10\x00\x12!\n" +
 	"\x1dREVISION_TREE_ENTRY_KIND_FILE\x10\x01\x12'\n" +
@@ -874,7 +1049,7 @@ func file_workfort_combine_v1_revision_read_proto_rawDescGZIP() []byte {
 }
 
 var file_workfort_combine_v1_revision_read_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_workfort_combine_v1_revision_read_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
+var file_workfort_combine_v1_revision_read_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_workfort_combine_v1_revision_read_proto_goTypes = []any{
 	(RevisionTreeEntryKind)(0),       // 0: workfort.combine.v1.RevisionTreeEntryKind
 	(*ResolveRevisionRequest)(nil),   // 1: workfort.combine.v1.ResolveRevisionRequest
@@ -884,15 +1059,18 @@ var file_workfort_combine_v1_revision_read_proto_goTypes = []any{
 	(*ListRevisionTreeResponse)(nil), // 5: workfort.combine.v1.ListRevisionTreeResponse
 	(*ReadRevisionFileRequest)(nil),  // 6: workfort.combine.v1.ReadRevisionFileRequest
 	(*ReadRevisionFileResponse)(nil), // 7: workfort.combine.v1.ReadRevisionFileResponse
+	(*RevisionSearchMatch)(nil),      // 8: workfort.combine.v1.RevisionSearchMatch
+	(*SearchRevisionResponse)(nil),   // 9: workfort.combine.v1.SearchRevisionResponse
 }
 var file_workfort_combine_v1_revision_read_proto_depIdxs = []int32{
 	0, // 0: workfort.combine.v1.RevisionTreeEntry.kind:type_name -> workfort.combine.v1.RevisionTreeEntryKind
 	4, // 1: workfort.combine.v1.ListRevisionTreeResponse.entries:type_name -> workfort.combine.v1.RevisionTreeEntry
-	2, // [2:2] is the sub-list for method output_type
-	2, // [2:2] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	8, // 2: workfort.combine.v1.SearchRevisionResponse.matches:type_name -> workfort.combine.v1.RevisionSearchMatch
+	3, // [3:3] is the sub-list for method output_type
+	3, // [3:3] is the sub-list for method input_type
+	3, // [3:3] is the sub-list for extension type_name
+	3, // [3:3] is the sub-list for extension extendee
+	0, // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_workfort_combine_v1_revision_read_proto_init() }
@@ -907,7 +1085,7 @@ func file_workfort_combine_v1_revision_read_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_combine_v1_revision_read_proto_rawDesc), len(file_workfort_combine_v1_revision_read_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   7,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

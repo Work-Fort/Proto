@@ -12,6 +12,8 @@ import (
 	"github.com/Work-Fort/Proto/wire"
 )
 
+const searchedSha = "044005971c8b880429ec10f5ed87a73f3e4b713a"
+
 // combineRepoSamples are bodies of Combine's repository, pull request, CI,
 // forge, upstream and webhook endpoints.
 func combineRepoSamples() map[string]proto.Message {
@@ -67,6 +69,15 @@ func combineRepoSamples() map[string]proto.Message {
 			Ref: "main", CommitSha: "00ff", Paths: []string{"README.md", "docs/read me.md"}, Truncated: true,
 		},
 		"combine/v1/list_repo_paths_response_empty.json": &combinev1.ListRepoPathsResponse{Ref: "main", CommitSha: "00ff"},
+		"combine/v1/search_revision_response.json": &combinev1.SearchRevisionResponse{
+			RepoId: "repo_1", CommitSha: searchedSha, NextPageToken: "page_2",
+			Matches: []*combinev1.RevisionSearchMatch{
+				{Path: "docs/read me.md", PathBytes: []byte("docs/read me.md"), LineNumber: 12, Line: "Say hello to the reader."},
+				{Path: "caf\ufffd.txt", PathBytes: []byte("caf\xe9.txt"), LineNumber: 1, Line: "hello"},
+			},
+		},
+		"combine/v1/search_revision_response_empty.json":     &combinev1.SearchRevisionResponse{RepoId: "repo_1", CommitSha: searchedSha},
+		"combine/v1/search_revision_response_truncated.json": &combinev1.SearchRevisionResponse{RepoId: "repo_1", CommitSha: searchedSha, Truncated: true},
 		"combine/v1/list_pull_requests_response.json": &combinev1.ListPullRequestsResponse{PullRequests: []*combinev1.PullRequest{{
 			Number: 7, Title: "Add a file", SourceBranch: "feat/a", TargetBranch: "main", Status: "open",
 			Author: &combinev1.UserRef{Id: "usr_1", Username: "alice"}, CreatedAt: at, UpdatedAt: at, BaseSha: "00ee", HeadSha: "00ff",

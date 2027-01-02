@@ -13,6 +13,7 @@ import {
   ListRepoPathsResponseSchema,
   PatchUpstreamPullRequestRequestSchema,
   RepoWebhookSchema,
+  SearchRevisionResponseSchema,
   SetForgeDesiredRequestSchema,
   SubmitPullRequestReviewRequestSchema,
   UpdateRepoUpstreamRequestSchema,
@@ -32,6 +33,9 @@ describe("Combine's repository, pull request, CI, forge, upstream and webhook en
     ["compare_refs_response", CompareRefsResponseSchema],
     ["list_repo_paths_response", ListRepoPathsResponseSchema],
     ["list_repo_paths_response_empty", ListRepoPathsResponseSchema],
+    ["search_revision_response", SearchRevisionResponseSchema],
+    ["search_revision_response_empty", SearchRevisionResponseSchema],
+    ["search_revision_response_truncated", SearchRevisionResponseSchema],
     ["list_pull_requests_response", ListPullRequestsResponseSchema],
     ["submit_pull_request_review_request", SubmitPullRequestReviewRequestSchema],
     ["dispatch_ci_workflow_request", DispatchCiWorkflowRequestSchema],
@@ -61,6 +65,18 @@ describe("Combine's repository, pull request, CI, forge, upstream and webhook en
     const none = fromWireJson(ListRepoPathsResponseSchema, { ref: "main", commit_sha: "00ff", paths: [], truncated: false });
     expect(none.paths).toEqual([]);
     expect(toWireJson(ListRepoPathsResponseSchema, none)).toEqual({ ref: "main", commit_sha: "00ff" });
+  });
+
+  it("tells a search that stopped early from one without matches", () => {
+    const read = (name: string) => fromJsonString(SearchRevisionResponseSchema, sample(name));
+    expect(read("search_revision_response_empty")).toMatchObject({ matches: [], nextPageToken: "", truncated: false });
+    expect(read("search_revision_response_truncated")).toMatchObject({ matches: [], nextPageToken: "", truncated: true });
+  });
+
+  it("keeps the exact path of a match that isn't valid UTF-8", () => {
+    const [, match] = fromJsonString(SearchRevisionResponseSchema, sample("search_revision_response")).matches;
+    expect(match.path).toBe("caf\ufffd.txt");
+    expect(Buffer.from(match.pathBytes).toString("latin1")).toBe("caf\xe9.txt");
   });
 
   it("tells missing fields of a change from cleared ones", () => {
