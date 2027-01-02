@@ -147,6 +147,7 @@ export * from "./gen/workfort/sharkfin/v1/message_references_api_pb.js";
 export * from "./gen/workfort/sharkfin/v1/custom_media_pb.js";
 export * from "./gen/workfort/sharkfin/v1/decisions_api_pb.js";
 export * from "./gen/workfort/sharkfin/v1/sidebar_order_api_pb.js";
+export * from "./gen/workfort/sharkfin/v1/user_preferences_pb.js";
 export * from "./gen/workfort/sharkfin/v1/card_api_pb.js";
 export * from "./gen/workfort/sharkfin/v1/live_design_pb.js";
 export * from "./gen/workfort/sharkfin/v1/profile_status_pb.js";
@@ -309,13 +310,22 @@ export {
   SubmissionSchema as UplinkSubmissionSchema,
 } from "./gen/workfort/uplink/v1/mail_pb.js";
 
-// Flow and Uplink both have UserPreferences. The plain name stays Flow's;
-// Uplink's has a prefix here.
+// Flow, Uplink and Sharkfin all have UserPreferences, and Uplink and Sharkfin both
+// have UpdateUserPreferencesRequest. The plain names stay Flow's and Uplink's; the
+// others have a prefix here.
 export { type UserPreferences, UserPreferencesSchema } from "./gen/workfort/flow/v1/preferences_pb.js";
 export {
   type UserPreferences as UplinkUserPreferences,
   UserPreferencesSchema as UplinkUserPreferencesSchema,
+  type UpdateUserPreferencesRequest,
+  UpdateUserPreferencesRequestSchema,
 } from "./gen/workfort/uplink/v1/preferences_pb.js";
+export {
+  type UserPreferences as SharkfinUserPreferences,
+  UserPreferencesSchema as SharkfinUserPreferencesSchema,
+  type UpdateUserPreferencesRequest as SharkfinUpdateUserPreferencesRequest,
+  UpdateUserPreferencesRequestSchema as SharkfinUpdateUserPreferencesRequestSchema,
+} from "./gen/workfort/sharkfin/v1/user_preferences_pb.js";
 
 // Sharkfin and Flow are separate push senders with contracts of the same form.
 // The plain names stay Sharkfin's; Flow's have a prefix here.

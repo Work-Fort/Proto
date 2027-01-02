@@ -515,6 +515,7 @@ exists here and at least one side still uses a hand-written struct.
 | Clients, agents → Sharkfin | functions that an open card calls on the agent that sent it (`POST .../card-function-calls`, `POST /api/v1/card-function-calls/{call_id}/respond`), and their `/ws` frames; see [Card function calls in Sharkfin](#card-function-calls-in-sharkfin) | `sharkfin/v1/card_api.proto`, `CardFunctionCalled` and `SetCardFunctionHandlerRequest` (`sharkfin/v1/socket.proto`) | Defined; new here |
 | Clients, Hive → Sharkfin | full-text search in the messages that the caller can read (`GET /api/v1/messages/search`); see [Message search in Sharkfin](#message-search-in-sharkfin) | `sharkfin/v1/message_search_api.proto` | Defined; new here |
 | Clients → Sharkfin | the caller's own order of sub-channels in the sidebar (`GET /api/v1/me/sidebar-order`, `PUT /api/v1/me/sidebar-order/{parent_channel_id}`); see [Sidebar order in Sharkfin](#sidebar-order-in-sharkfin) | `sharkfin/v1/sidebar_order_api.proto` | Defined; new here |
+| Clients → Sharkfin | the caller's own UI preferences, the same on all their devices (`GET`, `PATCH /api/v1/me/preferences`), and the `user_preferences.updated` event of `/ws`; see [User preferences in Sharkfin](#user-preferences-in-sharkfin) | `sharkfin/v1/user_preferences.proto` | Defined; new here |
 | Clients, agents → Sharkfin | the later messages that link to a message with `#channel#N` (`GET /api/v1/channels/{channel}/messages/{seq}/references`); see [Message references in Sharkfin](#message-references-in-sharkfin) | `sharkfin/v1/message_references_api.proto` | Defined; new here |
 | Clients, agents → Sharkfin | the reactions to up to 100 messages at once, only those that the caller can read (`POST /api/v1/messages/reactions/batch`); see [Batch reactions in Sharkfin](#batch-reactions-in-sharkfin) | `BatchListReactionsRequest`, `BatchListReactionsResponse` (`sharkfin/v1/message_api.proto`) | Defined; new here |
 | Clients, agents → Sharkfin | attachment uploads straight to the object store (`POST /api/v1/channels/{channel}/attachments/direct-uploads`, `POST .../direct-uploads/{upload_id}/commit`); see [Direct uploads in Sharkfin](#direct-uploads-in-sharkfin) | `sharkfin/v1/media.proto`; `MediaConfig`, `UploadAttachmentResponse` (`sharkfin/v1/rest_api.proto`) | Defined; new here |
@@ -1055,6 +1056,23 @@ in [`sharkfin_sidebar_order.json`](../contract-tests/sharkfin_sidebar_order.json
 - **Hidden channels stay hidden.** Reads leave them out without a sign. A write that lists
   anything but a visible direct child gets the same `400`, and one for a parent that isn't
   visible the same `404`, whatever the reason.
+
+### User preferences in Sharkfin
+
+Each user's UI preferences are stored in Sharkfin, so they are the same on every device. The
+rules are in
+[`user_preferences.proto`](../proto/workfort/sharkfin/v1/user_preferences.proto), with cases in
+[`sharkfin_user_preferences.json`](../contract-tests/sharkfin_user_preferences.json):
+
+- **Sharkfin fills in the defaults.** `decisions_newest_first` is true until the user saves
+  another value. Sharkfin writes every field, also when it is false.
+- **`PATCH` changes only the fields that are set.** False is a value; absent keeps what is
+  there. The answer has all preferences.
+- **Other sessions follow.** `user_preferences.updated` goes only to the user's own other
+  sessions and has all preferences. Read them again after a reconnect.
+- **In TypeScript the names have a prefix:** `SharkfinUserPreferences` and
+  `SharkfinUpdateUserPreferencesRequest`. In `@workfort/proto` the plain `UserPreferences` is
+  Flow's, and the plain `UpdateUserPreferencesRequest` is Uplink's.
 
 ### Live Design in Sharkfin
 
@@ -3435,6 +3453,8 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | PATCH | `/api/v1/me/metadata` | `google.protobuf.Struct` (a merge patch of `PublishedMetadata`: null removes a key) → `MyMetadataResponse` |
 | GET | `/api/v1/me/notification-preferences` | `NotificationModes` |
 | PUT | `/api/v1/me/notification-preferences` | `NotificationModes` → `NotificationModes` |
+| GET | `/api/v1/me/preferences` | `UserPreferences` |
+| PATCH | `/api/v1/me/preferences` | `UpdateUserPreferencesRequest` → `UserPreferences` |
 | GET | `/api/v1/me/reaction-wakes` | `ReactionWakeModes` |
 | PUT | `/api/v1/me/reaction-wakes` | `SetReactionWakeModeRequest` → `ReactionWakeModes` |
 | GET | `/api/v1/me/sidebar-order` | `GetSidebarOrderResponse` |
