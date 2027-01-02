@@ -1,0 +1,157 @@
+syntax = "proto3";
+
+package workfort.comsat.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/comsat/v1;comsatv1";
+
+// Named opening hours and shifts. Call flows, people and, through people, escalation
+// policies share them. connection.proto has the rules for requests, permissions and
+// refusals.
+//
+// REST, snake_case ProtoJSON, Cache-Control: private, no-store:
+//   GET    /v1/schedules                query ListSchedulesRequest
+//                                       -> ListSchedulesResponse
+//   POST   /v1/schedules                CreateScheduleRequest -> 201 Schedule
+//   GET    /v1/schedules/{schedule_id}  -> Schedule
+//   PUT    /v1/schedules/{schedule_id}  UpdateScheduleRequest -> Schedule
+//   DELETE /v1/schedules/{schedule_id}  -> 204; 409 while something uses it
+//   PUT    /v1/schedules/{schedule_id}/emergency-override
+//                                       SetEmergencyOverrideRequest -> Schedule
+//
+// What holds at a moment, in the schedule's own time zone. The first match wins:
+//   1. emergency_override, when its mode isn't NONE and it hasn't expired
+//   2. the HolidayOverride of the local date
+//   3. the first ShiftWindow in the list that contains the local time
+//   4. nothing: closed. A call flow goes to otherwise_node_id.
+// A person with a schedule is available during any shift, and not when it is closed.
+
+enum Weekday {
+  // Refused in a request.
+  WEEKDAY_UNSPECIFIED = 0;
+  WEEKDAY_MONDAY = 1;
+  WEEKDAY_TUESDAY = 2;
+  WEEKDAY_WEDNESDAY = 3;
+  WEEKDAY_THURSDAY = 4;
+  WEEKDAY_FRIDAY = 5;
+  WEEKDAY_SATURDAY = 6;
+  WEEKDAY_SUNDAY = 7;
+}
+
+enum ScheduleOverrideMode {
+  // Refused in a request.
+  SCHEDULE_OVERRIDE_MODE_UNSPECIFIED = 0;
+  // No override.
+  SCHEDULE_OVERRIDE_MODE_NONE = 1;
+  // Closed, whatever the rules say.
+  SCHEDULE_OVERRIDE_MODE_FORCE_CLOSED = 2;
+  // Open, as in the first ShiftWindow of the list.
+  SCHEDULE_OVERRIDE_MODE_FORCE_OPEN = 3;
+  // Open, as in the shift that EmergencyOverride.branch_key names.
+  SCHEDULE_OVERRIDE_MODE_FORCE_BRANCH = 4;
+}
+
+// EmergencyOverride overrules the schedule at once, without a change of its rules.
+message EmergencyOverride {
+  // Required.
+  ScheduleOverrideMode override_mode = 1;
+  // Required for FORCE_BRANCH, and refused for any other mode. A branch_key of the
+  // schedule.
+  string branch_key = 2;
+  // Why, for the people who manage the schedule. Never spoken.
+  string override_note = 3;
+  // Spoken by a SCHEDULE_CHECK node while the override holds, before the call goes on.
+  // Empty: nothing.
+  string override_greeting_text = 4;
+  // From then on it no longer holds. Empty: until somebody changes it.
+  string expires_at = 5;
+}
+
+// ShiftWindow is a time that repeats every week.
+message ShiftWindow {
+  // Required. Name of the shift for call flows, such as "day_shift": lowercase letters,
+  // digits and "_". Several windows can have the same.
+  string branch_key = 1;
+  // Required, at least one. For a window past midnight: the days on which it starts.
+  repeated Weekday days_of_week = 2;
+  // Required. Local time as "HH:MM", from "00:00" to "23:59". Included.
+  string start_time = 3;
+  // Required. The same form. Not included. When it isn't later than start_time, the
+  // window ends at this time on the next day: "22:00" to "06:00" is a night shift, and
+  // "00:00" to "00:00" a whole day.
+  string end_time = 4;
+}
+
+// HolidayWindow is a time at which a holiday is open.
+message HolidayWindow {
+  // Required. As in ShiftWindow.
+  string branch_key = 1;
+  // Required. Local time as "HH:MM", from "00:00" to "23:59". Included.
+  string start_time = 2;
+  // Required. Later than start_time, up to "24:00". Not included.
+  string end_time = 3;
+}
+
+// HolidayOverride replaces the weekly rules on one date, from midnight to midnight in
+// the schedule's time zone. That includes the rest of a shift that began the day before.
+message HolidayOverride {
+  // Required. Local date as "YYYY-MM-DD", once in a schedule.
+  string date = 1;
+  // Every year on that month and day. An entry with exactly the date goes first.
+  bool annual_recurrence = 2;
+  string label = 3;
+  // Empty: closed the whole day.
+  repeated HolidayWindow windows = 4;
+}
+
+message Schedule {
+  string id = 1;
+  string name = 2;
+  // IANA name, such as "America/Edmonton". Comsat follows its clock changes.
+  string time_zone = 3;
+  // Absent, or NONE: no override. In an answer also once it has expired.
+  EmergencyOverride emergency_override = 4;
+  repeated HolidayOverride holidays = 5;
+  // In this order.
+  repeated ShiftWindow shifts = 6;
+  string created_at = 7;
+  string updated_at = 8;
+}
+
+// ListSchedulesRequest is the query of GET /v1/schedules.
+message ListSchedulesRequest {
+  int32 page_size = 1;
+  string cursor = 2;
+}
+
+message ListSchedulesResponse {
+  repeated Schedule schedules = 1;
+  string next_cursor = 2;
+}
+
+message CreateScheduleRequest {
+  // Required.
+  string name = 1;
+  // Required. Empty, "Local" and a name that isn't in the IANA database are refused.
+  string time_zone = 2;
+  repeated HolidayOverride holidays = 3;
+  // None: always closed, except in an open holiday or override.
+  repeated ShiftWindow shifts = 4;
+}
+
+// UpdateScheduleRequest is a PUT: it replaces everything except the override, and what
+// is left out is cleared.
+message UpdateScheduleRequest {
+  // Required.
+  string name = 1;
+  // Required, as in CreateScheduleRequest.
+  string time_zone = 2;
+  repeated HolidayOverride holidays = 3;
+  repeated ShiftWindow shifts = 4;
+}
+
+// SetEmergencyOverrideRequest replaces the override of a schedule and changes nothing
+// else. It works at once, also for calls that are running.
+message SetEmergencyOverrideRequest {
+  // Required. NONE ends the override.
+  EmergencyOverride emergency_override = 1;
+}

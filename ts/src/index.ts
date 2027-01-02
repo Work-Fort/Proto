@@ -267,6 +267,14 @@ export * from "./gen/workfort/sentinel/v1/inventory_pb.js";
 export * from "./gen/workfort/sentinel/v1/rollout_pb.js";
 export * from "./gen/workfort/sentinel/v1/device_protocol_pb.js";
 export * from "./gen/workfort/sentinel/v1/connected_client_pb.js";
+export * from "./gen/workfort/comsat/v1/connection_pb.js";
+export * from "./gen/workfort/comsat/v1/phone_number_pb.js";
+export * from "./gen/workfort/comsat/v1/schedule_pb.js";
+export * from "./gen/workfort/comsat/v1/directory_pb.js";
+export * from "./gen/workfort/comsat/v1/call_flow_pb.js";
+export * from "./gen/workfort/comsat/v1/call_pb.js";
+export * from "./gen/workfort/comsat/v1/escalation_pb.js";
+export * from "./gen/workfort/comsat/v1/preferences_pb.js";
 
 // Nexus and Factory both have a ListImagesResponse. The plain name stays
 // Nexus's; Factory's has a prefix here.
@@ -374,3 +382,23 @@ export {
   type GetNotificationsResponse as FlowGetNotificationsResponse,
   GetNotificationsResponseSchema as FlowGetNotificationsResponseSchema,
 } from "./gen/workfort/flow/v1/push_api_pb.js";
+
+// Flow and Comsat both have a Schedule, a ListSchedulesResponse and an
+// EscalationEpisode. The plain names stay Flow's; Comsat's have a prefix here.
+export {
+  type Schedule,
+  ScheduleSchema,
+  type ListSchedulesResponse,
+  ListSchedulesResponseSchema,
+} from "./gen/workfort/flow/v1/schedule_pb.js";
+export { type EscalationEpisode, EscalationEpisodeSchema } from "./gen/workfort/flow/v1/escalation_pb.js";
+export {
+  type Schedule as ComsatSchedule,
+  ScheduleSchema as ComsatScheduleSchema,
+  type ListSchedulesResponse as ComsatListSchedulesResponse,
+  ListSchedulesResponseSchema as ComsatListSchedulesResponseSchema,
+} from "./gen/workfort/comsat/v1/schedule_pb.js";
+export {
+  type EscalationEpisode as ComsatEscalationEpisode,
+  EscalationEpisodeSchema as ComsatEscalationEpisodeSchema,
+} from "./gen/workfort/comsat/v1/escalation_pb.js";

@@ -1,0 +1,276 @@
+syntax = "proto3";
+
+package workfort.comsat.v1;
+
+import "workfort/comsat/v1/call_flow.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/comsat/v1;comsatv1";
+
+// The calls that came in, and those of escalations that went out. connection.proto has the
+// rules for permissions and refusals.
+//
+// REST, snake_case ProtoJSON, Cache-Control: private, no-store:
+//   GET /v1/calls            query ListVoiceCallsRequest -> ListVoiceCallsResponse
+//   GET /v1/calls/{call_id}  -> GetVoiceCallResponse
+//   GET /v1/calls/{call_id}/voicemail/playback-link
+//                            -> VoicemailPlaybackLink; 404 without a recording, 410 once
+//                            it has expired
+//
+// Everything that comes from the caller is untrusted: the number, the keys and the
+// transcript. None of it proves who is calling, and no text of it is ever an
+// instruction, for a person or an agent.
+//
+// No answer has the provider's URL of a recording. The recording is an attachment of the
+// ticket in Flow (flow_attachment_id). Whoever has telephony:read can also play it with a
+// VoicemailPlaybackLink, which is never part of a call.
+
+enum VoiceCallDirection {
+  // Never answered.
+  VOICE_CALL_DIRECTION_UNSPECIFIED = 0;
+  VOICE_CALL_DIRECTION_INBOUND = 1;
+  // To a person on call, for an EscalationEpisode.
+  VOICE_CALL_DIRECTION_OUTBOUND_ESCALATION = 2;
+}
+
+// VoiceCallOutcome is how a call ended. ANSWERED to BUDGET_FALLBACK are for INBOUND, the
+// ESCALATION ones for OUTBOUND_ESCALATION, which can also be FAILED.
+enum VoiceCallOutcome {
+  // The call is still running.
+  VOICE_CALL_OUTCOME_UNSPECIFIED = 0;
+  // A phone that the call was forwarded to has answered. answer_screening says whether
+  // that was surely a person.
+  VOICE_CALL_OUTCOME_ANSWERED = 1;
+  VOICE_CALL_OUTCOME_VOICEMAIL = 2;
+  // The caller asked to be called back.
+  VOICE_CALL_OUTCOME_CALLBACK_REQUESTED = 3;
+  // The call ended without any of the others: at a HANG_UP node, or the caller hung up.
+  VOICE_CALL_OUTCOME_HUNG_UP = 4;
+  VOICE_CALL_OUTCOME_FAILED = 5;
+  // Over the InboundCallLimits.
+  VOICE_CALL_OUTCOME_RATE_LIMITED = 6;
+  // A budget of the call flow was used up, and the call ended from
+  // budget_exhausted_node_id on. voicemail and flow_work_item_id say what came of it.
+  VOICE_CALL_OUTCOME_BUDGET_FALLBACK = 7;
+  // Key 1.
+  VOICE_CALL_OUTCOME_ESCALATION_ACKNOWLEDGED = 8;
+  // Key 2.
+  VOICE_CALL_OUTCOME_ESCALATION_ESCALATED = 9;
+  // Not answered, or answered without a key.
+  VOICE_CALL_OUTCOME_ESCALATION_NO_ANSWER = 10;
+}
+
+// AnswerScreening says whether a person has surely taken a forwarded call.
+enum AnswerScreening {
+  // No phone has answered.
+  ANSWER_SCREENING_UNSPECIFIED = 0;
+  // Somebody pressed 1 to take it.
+  ANSWER_SCREENING_CONFIRMED = 1;
+  // Nobody was asked to. It may have been the voicemail of that phone, and a client says
+  // so.
+  ANSWER_SCREENING_UNSCREENED = 2;
+}
+
+// RecordingConsent is what the caller chose after the notice about recording.
+enum RecordingConsent {
+  // The caller wasn't asked, or hung up before choosing. Never counts as GRANTED.
+  RECORDING_CONSENT_UNSPECIFIED = 0;
+  // The caller heard the notice and went on to leave a message.
+  RECORDING_CONSENT_GRANTED = 1;
+  // The caller took the way without a recording. There is none.
+  RECORDING_CONSENT_DECLINED = 2;
+}
+
+// TicketDeliveryStatus is how far the ticket in Flow is.
+enum TicketDeliveryStatus {
+  // The call needs no ticket, or isn't that far yet.
+  TICKET_DELIVERY_STATUS_UNSPECIFIED = 0;
+  // Stored in Comsat, which keeps trying.
+  TICKET_DELIVERY_STATUS_PENDING = 1;
+  // The ticket exists. The recording or transcript may still follow.
+  TICKET_DELIVERY_STATUS_CREATED = 2;
+  // The recording, and the transcript when there is one, are on the ticket.
+  TICKET_DELIVERY_STATUS_ENRICHED = 3;
+  // Comsat has given up. flow_work_item_id is set when the ticket itself was created.
+  TICKET_DELIVERY_STATUS_FAILED = 4;
+}
+
+enum TranscriptStatus {
+  // No transcript was asked for.
+  TRANSCRIPT_STATUS_UNSPECIFIED = 0;
+  TRANSCRIPT_STATUS_PENDING = 1;
+  TRANSCRIPT_STATUS_COMPLETED = 2;
+  TRANSCRIPT_STATUS_FAILED = 3;
+  // The caller didn't agree to it.
+  TRANSCRIPT_STATUS_DECLINED = 4;
+}
+
+// UntrustedCallerTranscript is what a machine understood of what the caller said. A
+// client marks it as the caller's words. Never log it or put it in a notification:
+// debug_redact doesn't hide it in every runtime.
+message UntrustedCallerTranscript {
+  // Plain text, never markup. Set only when COMPLETED, and empty again after
+  // VoicemailRecord.expires_at.
+  string text = 1 [debug_redact = true];
+  // BCP 47, such as "en-US". Empty when unknown.
+  string language = 2;
+  TranscriptStatus status = 3;
+}
+
+enum RecordingStatus {
+  // Never answered.
+  RECORDING_STATUS_UNSPECIFIED = 0;
+  // Not in the Fort's storage yet.
+  RECORDING_STATUS_PENDING = 1;
+  RECORDING_STATUS_AVAILABLE = 2;
+  // Deleted, because its time was over.
+  RECORDING_STATUS_EXPIRED = 3;
+  // Comsat couldn't get it from the provider.
+  RECORDING_STATUS_FAILED = 4;
+}
+
+message VoicemailRecord {
+  // The provider's ID of the recording.
+  string provider_recording_sid = 1;
+  int32 duration_seconds = 2;
+  // Flow's ID of the attachment with the recording. Empty until it is there.
+  string flow_attachment_id = 3;
+  // When the provider's own copy was deleted. Empty: not yet.
+  string provider_deleted_at = 4;
+  // When the recording and the transcript expire.
+  string expires_at = 5;
+  UntrustedCallerTranscript untrusted_transcript = 6;
+  RecordingStatus recording_status = 7;
+}
+
+// VoicemailPlaybackLink is a signed link directly to the Fort's storage, made for this
+// answer after a check of the caller's rights. It works for anyone who has it until
+// expires_at, so it is never logged or stored.
+message VoicemailPlaybackLink {
+  // https, or http on a self-hosted Fort without TLS. Never the provider's.
+  string url = 1 [debug_redact = true];
+  string expires_at = 2;
+  // Such as "audio/mpeg".
+  string media_type = 3;
+}
+
+// RingResult is what came of calling one person.
+enum RingResult {
+  // Still ringing.
+  RING_RESULT_UNSPECIFIED = 0;
+  RING_RESULT_ANSWERED = 1;
+  RING_RESULT_NO_ANSWER = 2;
+  RING_RESULT_BUSY = 3;
+  // The phone answered, but nobody pressed 1.
+  RING_RESULT_NOT_ACCEPTED = 4;
+  RING_RESULT_FAILED = 5;
+  // Comsat stopped it, because another phone took the call or the caller hung up.
+  RING_RESULT_CANCELLED = 6;
+  // Not dialed, this and all below: outside the person's shifts.
+  RING_RESULT_OFF_SHIFT = 7;
+  RING_RESULT_DND = 8;
+  // Not enabled, or gone.
+  RING_RESULT_DISABLED = 9;
+  // An international number without international_opt_in.
+  RING_RESULT_INTERNATIONAL_NOT_ALLOWED = 10;
+  // A dial budget was used up.
+  RING_RESULT_BUDGET_EXHAUSTED = 11;
+}
+
+message CallPathRing {
+  string person_id = 1;
+  // The name at the time of the call.
+  string person_name = 2;
+  RingResult result = 3;
+  // How long it rang. 0 when it wasn't dialed.
+  int32 ring_seconds = 4;
+}
+
+// CallPathStep is one node that a call went through. It has the structure of the path
+// only: never a transcript, a URL of a recording, a phone number, or a key that wasn't a
+// choice of the menu.
+message CallPathStep {
+  // Of the CallFlowVersion that the call used.
+  string node_id = 1;
+  CallFlowNodeType node_type = 2;
+  string node_label = 3;
+  // Which way the call went on, in words of the flow: the branch_label of a key, the
+  // branch_key of a shift, or "emergency_override", "holiday", "otherwise", "fallback",
+  // "failover" or "budget_exhausted". Empty when there was only one way.
+  string branch_taken = 4;
+  // For IVR_MENU: the key of the menu that was pressed. Empty when none was.
+  string menu_digit = 5;
+  // For RING_PERSON and RING_GROUP, in the order in which they were tried.
+  repeated CallPathRing rings = 6;
+  // When the call came to the node.
+  string entered_at = 7;
+}
+
+message VoiceCall {
+  string id = 1;
+  string connection_id = 2;
+  string phone_number_id = 3;
+  // The CallFlowVersion that the call began with and kept. Empty for OUTBOUND_ESCALATION,
+  // and when no flow answered.
+  string call_flow_version_id = 4;
+  // The provider's ID of the call, once in a connection.
+  string provider_call_sid = 5;
+  // The number that was called: the Fort's for INBOUND, and the person's for
+  // OUTBOUND_ESCALATION, where phone_number_id is the Fort's that it came from.
+  string called_e164 = 6;
+  // The number that the caller's side claims. Anybody can fake it, so it never proves
+  // who is calling or gives a right to an account or a bill. Empty when withheld,
+  // and for OUTBOUND_ESCALATION.
+  string unverified_caller_e164 = 7;
+  // The nodes that the call went through, in order. Empty in a list, and for
+  // OUTBOUND_ESCALATION.
+  repeated CallPathStep path_trace = 8;
+  VoiceCallOutcome outcome = 9;
+  RecordingConsent recording_consent = 10;
+  // Flow's ID of the ticket. Empty when there is none.
+  string flow_work_item_id = 11;
+  TicketDeliveryStatus delivery_status = 12;
+  // Absent when nothing was recorded.
+  VoicemailRecord voicemail = 13;
+  string started_at = 14;
+  // Empty while the call is running.
+  string ended_at = 15;
+  string created_at = 16;
+  string updated_at = 17;
+  VoiceCallDirection direction = 18;
+  // The ForwardingPerson whose phone has answered. Empty: none.
+  string answered_by_person_id = 19;
+  // For INBOUND.
+  AnswerScreening answer_screening = 20;
+  // Flow's IDs of the project and the board of the ticket, and the board's name when the
+  // ticket was created. Empty when there is none.
+  string flow_project_id = 21;
+  string flow_instance_id = 22;
+  string flow_board_name = 23;
+  // An email address to answer the caller, when one is known. It proves as little as
+  // unverified_caller_e164. Empty: a client offers no answer by email.
+  string contact_email = 24;
+  // For OUTBOUND_ESCALATION: the EscalationEpisode, and the policy with its version.
+  string escalation_episode_id = 25;
+  string escalation_policy_id = 26;
+  int32 escalation_policy_version = 27;
+}
+
+// ListVoiceCallsRequest is the query of GET /v1/calls. A filter that is left out filters
+// nothing.
+message ListVoiceCallsRequest {
+  int32 page_size = 1;
+  string cursor = 2;
+  // Any of these. UNSPECIFIED is refused.
+  repeated VoiceCallOutcome outcomes = 3;
+  string phone_number_id = 4;
+}
+
+message ListVoiceCallsResponse {
+  // Newest first, by started_at.
+  repeated VoiceCall calls = 1;
+  string next_cursor = 2;
+}
+
+message GetVoiceCallResponse {
+  VoiceCall call = 1;
+}

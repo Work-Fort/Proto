@@ -1,0 +1,321 @@
+syntax = "proto3";
+
+package workfort.comsat.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/comsat/v1;comsatv1";
+
+// Calls to the people on call, until one of them acknowledges. connection.proto has the
+// rules for requests, permissions and refusals, and directory.proto whom Comsat may call.
+//
+// REST, snake_case ProtoJSON, Cache-Control: private, no-store:
+//   GET    /v1/escalation-policies              query ListEscalationPoliciesRequest
+//                                               -> ListEscalationPoliciesResponse
+//   POST   /v1/escalation-policies              CreateEscalationPolicyRequest
+//                                               -> 201 EscalationPolicy
+//   GET    /v1/escalation-policies/{escalation_policy_id}
+//                                               -> EscalationPolicy
+//   PUT    /v1/escalation-policies/{escalation_policy_id}
+//                                               UpdateEscalationPolicyRequest
+//                                               -> EscalationPolicy
+//   DELETE /v1/escalation-policies/{escalation_policy_id}
+//                                               -> 204; 409 while an episode is active
+//   GET    /v1/escalation-episodes              query ListEscalationEpisodesRequest
+//                                               -> ListEscalationEpisodesResponse
+//   GET    /v1/escalation-episodes/{episode_id} -> GetEscalationEpisodeResponse
+//   POST   /v1/escalation-episodes/trigger      TriggerEscalationRequest
+//                                               -> TriggerEscalationResponse
+//   POST   /v1/escalation-episodes/acknowledge  AcknowledgeEscalationRequest
+//                                               -> AcknowledgeEscalationResponse
+//   POST   /v1/escalation-episodes/cancel       CancelEscalationRequest
+//                                               -> CancelEscalationResponse
+//
+// Episodes
+// --------
+// The key of an episode is the authenticated caller that triggers it, with
+// escalation_policy_id, dedup_key and episode_generation. Two callers never share one.
+//   - The same trigger again gives the episode that is there, and no call more. With
+//     another summary, source_work_item_id or callback_episode_id it is refused with 409.
+//   - An episode_generation that is lower than the latest one for that policy and
+//     dedup_key is refused with 409, in all three requests. A higher one is a new
+//     episode.
+//   - An acknowledge or cancel that comes before its trigger is stored as an episode
+//     that has ended. The late trigger gets that episode, and nobody is called.
+//   - An episode that has ended never changes again. Another acknowledge or cancel gets
+//     it as it is.
+//   - A new episode within cooldown_sec after the last one of that policy and dedup_key
+//     ended, or over a limit of calls, ends as RATE_LIMITED.
+//
+// An episode stops the calls, and never changes or closes the ticket it came from.
+//
+// On the phone
+// ------------
+// The person hears the summary. Only key 1 acknowledges: voicemail, silence and hanging
+// up don't. Key 2 goes to the next level at once, one level however often it is pressed.
+// A call that is busy or fails doesn't end a level while others of it still ring.
+
+// EscalationLevel is who is called, and for how long.
+message EscalationLevel {
+  // Required.
+  oneof target {
+    // A ForwardingPerson.
+    string person_id = 1;
+    string ring_group_id = 2;
+  }
+  // When nobody has acknowledged after this time, the next level follows. A level with
+  // nobody available is skipped at once. 0: 300.
+  int32 level_timeout_sec = 3;
+  // How long each phone rings, 10 to 60. 0: 25.
+  int32 ring_timeout_sec = 4;
+}
+
+// EscalationPolicy is whom to call, in which order. Each change gives the next version.
+// An episode keeps the version with which it began.
+message EscalationPolicy {
+  string id = 1;
+  // 1 for the first, then one more with each change.
+  int32 version = 2;
+  string name = 3;
+  string description = 4;
+  // When false (or left out), a trigger is refused with 409.
+  bool enabled = 5;
+  // The PhoneNumber that the calls come from. Its connection has the
+  // domestic_country_codes and the OutboundCallLimits that hold.
+  string phone_number_id = 6;
+  // In this order.
+  repeated EscalationLevel levels = 7;
+  // How often the levels are gone through.
+  int32 max_cycles = 8;
+  // Numbers dialed in an episode. In a SIMULTANEOUS group each one counts.
+  int32 max_outbound_legs_per_episode = 9;
+  // After an episode has ended, for the same dedup_key.
+  int32 cooldown_sec = 10;
+  // Of this policy, besides those of the connection.
+  int32 max_concurrent_outbound_calls = 11;
+  int32 max_outbound_calls_per_hour = 12;
+  string created_at = 13;
+  string updated_at = 14;
+}
+
+// ListEscalationPoliciesRequest is the query of GET /v1/escalation-policies.
+message ListEscalationPoliciesRequest {
+  int32 page_size = 1;
+  string cursor = 2;
+}
+
+message ListEscalationPoliciesResponse {
+  repeated EscalationPolicy policies = 1;
+  string next_cursor = 2;
+}
+
+// CreateEscalationPolicyRequest has the fields of EscalationPolicy, with the same
+// meaning.
+message CreateEscalationPolicyRequest {
+  // Required.
+  string name = 1;
+  string description = 2;
+  bool enabled = 3;
+  // Required.
+  string phone_number_id = 4;
+  // Required, at least one.
+  repeated EscalationLevel levels = 5;
+  // 0: 2.
+  int32 max_cycles = 6;
+  // 0: 15.
+  int32 max_outbound_legs_per_episode = 7;
+  // Absent: 300. 0: no cooldown.
+  optional int32 cooldown_sec = 8;
+  // 0: Comsat's default, here and below.
+  int32 max_concurrent_outbound_calls = 9;
+  int32 max_outbound_calls_per_hour = 10;
+}
+
+// UpdateEscalationPolicyRequest is a PUT: it replaces everything, and what is left out
+// is as in CreateEscalationPolicyRequest.
+message UpdateEscalationPolicyRequest {
+  // Required.
+  string name = 1;
+  string description = 2;
+  bool enabled = 3;
+  // Required.
+  string phone_number_id = 4;
+  // Required, at least one.
+  repeated EscalationLevel levels = 5;
+  // 0: 2.
+  int32 max_cycles = 6;
+  // 0: 15.
+  int32 max_outbound_legs_per_episode = 7;
+  // Absent: 300. 0: no cooldown.
+  optional int32 cooldown_sec = 8;
+  // 0: Comsat's default, here and below.
+  int32 max_concurrent_outbound_calls = 9;
+  int32 max_outbound_calls_per_hour = 10;
+}
+
+enum EscalationState {
+  // Never answered.
+  ESCALATION_STATE_UNSPECIFIED = 0;
+  // Stored, and nobody has been called yet.
+  ESCALATION_STATE_PENDING = 1;
+  ESCALATION_STATE_PAGING = 2;
+  // Ended: this and every state below.
+  ESCALATION_STATE_ACKNOWLEDGED = 3;
+  ESCALATION_STATE_CANCELLED = 4;
+  // All cycles are through, or max_outbound_legs_per_episode is used up, and nobody has
+  // acknowledged.
+  ESCALATION_STATE_EXHAUSTED = 5;
+  // Stopped by the cooldown or a limit of calls.
+  ESCALATION_STATE_RATE_LIMITED = 6;
+}
+
+enum EscalationAttemptStatus {
+  // Never answered.
+  ESCALATION_ATTEMPT_STATUS_UNSPECIFIED = 0;
+  // Stored before the provider is asked to call.
+  ESCALATION_ATTEMPT_STATUS_PENDING = 1;
+  // The provider's answer was lost. Comsat finds out whether there is a call, and
+  // doesn't dial again before it knows.
+  ESCALATION_ATTEMPT_STATUS_DISPATCH_UNKNOWN = 2;
+  ESCALATION_ATTEMPT_STATUS_RINGING = 3;
+  // Somebody or something has answered. This acknowledges nothing.
+  ESCALATION_ATTEMPT_STATUS_ANSWERED = 4;
+  // Key 1.
+  ESCALATION_ATTEMPT_STATUS_ACKNOWLEDGED = 5;
+  // Key 2.
+  ESCALATION_ATTEMPT_STATUS_ESCALATED = 6;
+  // Not answered, or answered without a key.
+  ESCALATION_ATTEMPT_STATUS_NO_ANSWER = 7;
+  ESCALATION_ATTEMPT_STATUS_BUSY = 8;
+  ESCALATION_ATTEMPT_STATUS_FAILED = 9;
+  // Comsat ended it, because the episode or its level was over.
+  ESCALATION_ATTEMPT_STATUS_CANCELLED = 10;
+}
+
+// EscalationAttempt is one call to one person.
+message EscalationAttempt {
+  // 1 for the first of an episode, then one more each time.
+  int32 attempt_seq = 1;
+  // As in EscalationEpisode.
+  int32 level = 2;
+  int32 cycle = 3;
+  string person_id = 4;
+  // The VoiceCall of it. Empty until there is one.
+  string call_id = 5;
+  // The provider's ID of the call. Empty until it is known.
+  string provider_call_sid = 6;
+  EscalationAttemptStatus status = 7;
+  string started_at = 8;
+  // Empty while it isn't over.
+  string ended_at = 9;
+}
+
+message EscalationEpisode {
+  string episode_id = 1;
+  string escalation_policy_id = 2;
+  // The version that it began with. 0 when it ended before its trigger came.
+  int32 policy_version = 3;
+  string dedup_key = 4;
+  // A JSON string in ProtoJSON, like every uint64.
+  uint64 episode_generation = 5;
+  EscalationState state = 6;
+  // 1 is the first of EscalationPolicy.levels. 0: none yet.
+  int32 current_level = 7;
+  // 1 is the first time through the levels. 0: none yet.
+  int32 cycle = 8;
+  // Numbers dialed so far, counted against max_outbound_legs_per_episode.
+  int32 attempts_used = 9;
+  // The ForwardingPerson on whose phone key 1 was pressed. Empty when it was
+  // acknowledged with a request, or not at all.
+  string acknowledged_by_person_id = 10;
+  // True when it was acknowledged on the phone. The key proves only that somebody had
+  // that phone, not who.
+  bool unverified_dtmf_ack = 11;
+  string summary = 12;
+  string source_work_item_id = 13;
+  string callback_episode_id = 14;
+  // When Comsat does something next by itself. Empty once it has ended.
+  string next_step_at = 15;
+  string created_at = 16;
+  string updated_at = 17;
+  // In the order of attempt_seq. Empty in a list.
+  repeated EscalationAttempt attempts = 18;
+}
+
+// TriggerEscalationRequest starts an episode. It names no person, phone number, URL or
+// credential: those are only in the policy.
+message TriggerEscalationRequest {
+  // Required.
+  string escalation_policy_id = 1;
+  // Required. The caller's own name for what is wrong, the same for every episode of it.
+  string dedup_key = 2;
+  // Required, from 1. The caller adds 1 when the same thing needs calls again.
+  uint64 episode_generation = 3;
+  // Required. What the person hears, and perhaps their voicemail too: plain text of at
+  // most 280 characters that anybody may hear. Never the text of a ticket, a stack trace
+  // or a secret. Control characters are removed, and it is never read as markup.
+  string summary = 4;
+  // Flow's ID of the ticket that it is about.
+  string source_work_item_id = 5;
+  // The caller's own ID of the episode. Comsat only gives it back. Never a URL.
+  string callback_episode_id = 6;
+}
+
+message TriggerEscalationResponse {
+  EscalationEpisode episode = 1;
+}
+
+// EscalationEpisodeKey names an episode of the authenticated caller, also one whose
+// trigger hasn't come yet.
+message EscalationEpisodeKey {
+  // Required, all three.
+  string escalation_policy_id = 1;
+  string dedup_key = 2;
+  uint64 episode_generation = 3;
+}
+
+// AcknowledgeEscalationRequest stops the calls because somebody looks after it.
+message AcknowledgeEscalationRequest {
+  // Required.
+  oneof episode {
+    // An episode that is there, whoever triggered it.
+    string episode_id = 1;
+    EscalationEpisodeKey key = 2;
+  }
+}
+
+message AcknowledgeEscalationResponse {
+  EscalationEpisode episode = 1;
+}
+
+// CancelEscalationRequest stops the calls because they are no longer needed.
+message CancelEscalationRequest {
+  // Required.
+  oneof episode {
+    // An episode that is there, whoever triggered it.
+    string episode_id = 1;
+    EscalationEpisodeKey key = 2;
+  }
+}
+
+message CancelEscalationResponse {
+  EscalationEpisode episode = 1;
+}
+
+message GetEscalationEpisodeResponse {
+  EscalationEpisode episode = 1;
+}
+
+// ListEscalationEpisodesRequest is the query of GET /v1/escalation-episodes. A filter
+// that is left out filters nothing.
+message ListEscalationEpisodesRequest {
+  int32 page_size = 1;
+  string cursor = 2;
+  string escalation_policy_id = 3;
+  string dedup_key = 4;
+  repeated EscalationState states = 5;
+}
+
+message ListEscalationEpisodesResponse {
+  // Newest first, by created_at.
+  repeated EscalationEpisode episodes = 1;
+  string next_cursor = 2;
+}
