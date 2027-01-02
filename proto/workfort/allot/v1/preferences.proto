@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package workfort.allot.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/allot/v1;allotv1";
+
+// UserPreferences holds a caller's own UI display preferences in Supply Depot.
+// Stored per-principal in the database so settings sync across devices and
+// survive WebView resets. Read-only display metadata only; never limits usage.
+message UserPreferences {
+  // Optional read-only monthly reference target in USD micros (1 USD = 1_000_000).
+  // Unset when no target is configured. Purely visual; does not limit usage.
+  optional int64 monthly_target_usd_micros = 1;
+}
+
+// GetUserPreferencesResponse is returned by GET /v1/preferences.
+message GetUserPreferencesResponse {
+  UserPreferences preferences = 1;
+}
+
+// UpdateUserPreferencesRequest is sent to PUT /v1/preferences.
+message UpdateUserPreferencesRequest {
+  // Optional read-only monthly reference target in USD micros (1 USD = 1_000_000).
+  // Must be > 0 when set; omit to clear.
+  optional int64 monthly_target_usd_micros = 1;
+}
+
+// UpdateUserPreferencesResponse is returned by PUT /v1/preferences.
+message UpdateUserPreferencesResponse {
+  UserPreferences preferences = 1;
+}

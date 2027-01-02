@@ -61,6 +61,7 @@ export * from "./gen/workfort/flow/v1/nexus_origins_pb.js";
 export * from "./gen/workfort/allot/v1/quota_pb.js";
 export * from "./gen/workfort/allot/v1/hub_api_pb.js";
 export * from "./gen/workfort/allot/v1/usage_report_pb.js";
+export * from "./gen/workfort/allot/v1/preferences_pb.js";
 export * from "./gen/workfort/arcade/v1/save_pb.js";
 export * from "./gen/workfort/arcade/v1/player_pb.js";
 export * from "./gen/workfort/arcade/v1/runtime_pb.js";
@@ -310,9 +311,9 @@ export {
   SubmissionSchema as UplinkSubmissionSchema,
 } from "./gen/workfort/uplink/v1/mail_pb.js";
 
-// Flow, Uplink and Sharkfin all have UserPreferences, and Uplink and Sharkfin both
-// have UpdateUserPreferencesRequest. The plain names stay Flow's and Uplink's; the
-// others have a prefix here.
+// Flow, Uplink, Sharkfin and Allot all have UserPreferences, and Uplink, Sharkfin
+// and Allot all have UpdateUserPreferencesRequest. The plain names stay Flow's and
+// Uplink's; the others have a prefix here.
 export { type UserPreferences, UserPreferencesSchema } from "./gen/workfort/flow/v1/preferences_pb.js";
 export {
   type UserPreferences as UplinkUserPreferences,
@@ -326,6 +327,12 @@ export {
   type UpdateUserPreferencesRequest as SharkfinUpdateUserPreferencesRequest,
   UpdateUserPreferencesRequestSchema as SharkfinUpdateUserPreferencesRequestSchema,
 } from "./gen/workfort/sharkfin/v1/user_preferences_pb.js";
+export {
+  type UserPreferences as AllotUserPreferences,
+  UserPreferencesSchema as AllotUserPreferencesSchema,
+  type UpdateUserPreferencesRequest as AllotUpdateUserPreferencesRequest,
+  UpdateUserPreferencesRequestSchema as AllotUpdateUserPreferencesRequestSchema,
+} from "./gen/workfort/allot/v1/preferences_pb.js";
 
 // Sharkfin and Flow are separate push senders with contracts of the same form.
 // The plain names stay Sharkfin's; Flow's have a prefix here.
