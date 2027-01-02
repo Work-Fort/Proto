@@ -404,6 +404,9 @@ message MediaConfig {
   int64 av_url_ttl_seconds = 7;
   int32 upload_rate_per_minute = 8;
   bool supports_range_requests = 9;
+  // Upload straight to the object store, as in media.proto. False, also from an
+  // older Sharkfin: send the file to Sharkfin.
+  bool direct_upload = 10;
 }
 
 // UploadAttachmentResponse is the answer of POST

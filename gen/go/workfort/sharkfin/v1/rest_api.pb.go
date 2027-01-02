@@ -2320,8 +2320,11 @@ type MediaConfig struct {
 	AvUrlTtlSeconds       int64                  `protobuf:"varint,7,opt,name=av_url_ttl_seconds,json=avUrlTtlSeconds,proto3" json:"av_url_ttl_seconds,omitempty"`
 	UploadRatePerMinute   int32                  `protobuf:"varint,8,opt,name=upload_rate_per_minute,json=uploadRatePerMinute,proto3" json:"upload_rate_per_minute,omitempty"`
 	SupportsRangeRequests bool                   `protobuf:"varint,9,opt,name=supports_range_requests,json=supportsRangeRequests,proto3" json:"supports_range_requests,omitempty"`
-	unknownFields         protoimpl.UnknownFields
-	sizeCache             protoimpl.SizeCache
+	// Upload straight to the object store, as in media.proto. False, also from an
+	// older Sharkfin: send the file to Sharkfin.
+	DirectUpload  bool `protobuf:"varint,10,opt,name=direct_upload,json=directUpload,proto3" json:"direct_upload,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *MediaConfig) Reset() {
@@ -2413,6 +2416,13 @@ func (x *MediaConfig) GetUploadRatePerMinute() int32 {
 func (x *MediaConfig) GetSupportsRangeRequests() bool {
 	if x != nil {
 		return x.SupportsRangeRequests
+	}
+	return false
+}
+
+func (x *MediaConfig) GetDirectUpload() bool {
+	if x != nil {
+		return x.DirectUpload
 	}
 	return false
 }
@@ -3185,7 +3195,7 @@ const file_workfort_sharkfin_v1_rest_api_proto_rawDesc = "" +
 	"\x03seq\x18\x02 \x01(\x03R\x03seq\x12\x18\n" +
 	"\achannel\x18\x03 \x01(\tR\achannel\x12!\n" +
 	"\fchannel_uuid\x18\x04 \x01(\tR\vchannelUuid\x12@\n" +
-	"\bresponse\x18\x05 \x01(\v2$.workfort.sharkfin.v1.QuestionAnswerR\bresponse\"\x9a\x03\n" +
+	"\bresponse\x18\x05 \x01(\v2$.workfort.sharkfin.v1.QuestionAnswerR\bresponse\"\xbf\x03\n" +
 	"\vMediaConfig\x12\x18\n" +
 	"\aenabled\x18\x01 \x01(\bR\aenabled\x12(\n" +
 	"\x10max_upload_bytes\x18\x02 \x01(\x03R\x0emaxUploadBytes\x12'\n" +
@@ -3195,7 +3205,9 @@ const file_workfort_sharkfin_v1_rest_api_proto_rawDesc = "" +
 	"\x15image_url_ttl_seconds\x18\x06 \x01(\x03R\x12imageUrlTtlSeconds\x12+\n" +
 	"\x12av_url_ttl_seconds\x18\a \x01(\x03R\x0favUrlTtlSeconds\x123\n" +
 	"\x16upload_rate_per_minute\x18\b \x01(\x05R\x13uploadRatePerMinute\x126\n" +
-	"\x17supports_range_requests\x18\t \x01(\bR\x15supportsRangeRequests\"\\\n" +
+	"\x17supports_range_requests\x18\t \x01(\bR\x15supportsRangeRequests\x12#\n" +
+	"\rdirect_upload\x18\n" +
+	" \x01(\bR\fdirectUpload\"\\\n" +
 	"\x18UploadAttachmentResponse\x12@\n" +
 	"\n" +
 	"attachment\x18\x01 \x01(\v2 .workfort.sharkfin.v1.AttachmentR\n" +
