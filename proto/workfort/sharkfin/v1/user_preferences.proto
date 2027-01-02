@@ -1,0 +1,53 @@
+syntax = "proto3";
+
+package workfort.sharkfin.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;sharkfinv1";
+
+// How the caller wants Sharkfin's UI to behave. Every user has their own, the
+// same on all their devices and in all their apps.
+//
+// REST (Sharkfin), snake_case ProtoJSON:
+//   GET   /api/v1/me/preferences   -> UserPreferences
+//   PATCH /api/v1/me/preferences   UpdateUserPreferencesRequest
+//                                  -> UserPreferences
+//
+// The preferences are always those of the signed-in caller: nothing names
+// another user. 401 when not signed in, 400 when the body isn't an
+// UpdateUserPreferencesRequest. Errors are plain text.
+//
+// A user who never saved any gets the defaults below. Sharkfin fills them in;
+// they are not the defaults of Protobuf. So Sharkfin always writes every field of
+// UserPreferences, also when it is false (protojson's EmitDefaultValues), and a
+// reader takes the value as it is.
+//
+// `user_preferences.updated` (UserPreferencesUpdatedEvent) on /ws tells the
+// caller's other sessions about a change. It isn't repeated after a reconnect, so
+// read the preferences again then.
+//
+// Cases: contract-tests/sharkfin_user_preferences.json.
+
+// UserPreferences are all preferences of the caller, saved or default.
+message UserPreferences {
+  // Show the newest card first in the decisions inbox (decisions_api.proto).
+  // True until the user saves another value. Always written, also when false. It
+  // doesn't change the default of ListMyDecisionsRequest.order: the client still
+  // sends the order it wants.
+  bool decisions_newest_first = 1;
+}
+
+// UpdateUserPreferencesRequest is the body of PATCH /api/v1/me/preferences. Only
+// the fields that are set change, also when set to false; absent ones stay as they
+// are. The answer has all preferences after the change.
+message UpdateUserPreferencesRequest {
+  // See UserPreferences.decisions_newest_first.
+  optional bool decisions_newest_first = 1;
+}
+
+// UserPreferencesUpdatedEvent is the `user_preferences.updated` event of /ws
+// (socket.proto). Only the user's own other connected sessions get it, after a
+// PATCH.
+message UserPreferencesUpdatedEvent {
+  // Always set: all preferences after the change, not only the changed ones.
+  UserPreferences preferences = 1;
+}
