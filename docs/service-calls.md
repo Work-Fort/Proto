@@ -2316,6 +2316,19 @@ are in [`enrollment.proto`](../proto/workfort/sentinel/v1/enrollment.proto), wit
 - **A connected app is not a device.** `/v1/connected-clients` has the normal login of the Fort.
   Sentinel takes `user_id` from it and `last_seen_at` from its own clock, and refuses a report with
   either. An `UpdateCurrency` that is `UNSPECIFIED` is never shown as up to date.
+- **An enrolled computer isn't listed twice.** A connected app is left out of the list while its
+  `enrollment_binding` is also in the `DeviceFacts.enrollment_bindings` of a device that is enrolled
+  in the same Fort now, for its current `enrollment_generation`. Never on `android`. Releasing the
+  device brings the app back without a new report. This only filters what is shown: it proves
+  nothing and gives no right.
+- **Enrollment bindings are write-only.** No answer, error, event or log has one. `debug_redact` marks
+  them, but not every logger honors it: never log a `ReportConnectedClientRequest` or a
+  `CheckInRequest` whole.
+- **`latest_known_version` needs `version_checked_at`**, from a check that worked. It is optional, also
+  with `UPDATE_CURRENCY_UPDATE_AVAILABLE`: Google Play doesn't say which version it has.
+- **The summary of connected apps is about all pages.** It counts exactly the apps that the caller's
+  request lists, so nobody learns a number or version from apps that they may not read. The list is
+  by currency (`UPDATE_AVAILABLE`, `UNSPECIFIED`, `UP_TO_DATE`), then `user_id`, then `client_id`.
 - **Pins are the caller's own.** `customized: true` without `class_ids` means that the user wants none.
   With `customized: false`, `class_ids` has the first three classes of the Fort.
 - **An operation ID belongs to one generation and one action.** The same ID with another digest is a

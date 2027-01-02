@@ -377,9 +377,20 @@ type DeviceFacts struct {
 	LocalSignInState LocalSignInState `protobuf:"varint,17,opt,name=local_sign_in_state,json=localSignInState,proto3,enum=workfort.sentinel.v1.LocalSignInState" json:"local_sign_in_state,omitempty"`
 	// IANA name of the time zone that the device is set to, for example "America/Edmonton".
 	// Empty: not known. Sentinel needs it for a RestartNotice at a local time.
-	TimeZone      string `protobuf:"bytes,18,opt,name=time_zone,json=timeZone,proto3" json:"time_zone,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	TimeZone string `protobuf:"bytes,18,opt,name=time_zone,json=timeZone,proto3" json:"time_zone,omitempty"`
+	// The bindings that apps on this device have registered with the daemon for this Fort and
+	// that are active now, each once: see "Enrollment binding" in connected_client.proto. Each is
+	// 22 to 64 characters of base64url, from at least 16 bytes.
+	//
+	// They count only for the enrollment_generation of the DeviceRequestProof that signs this
+	// check-in, and replace those of the check-in before, so none clears them. Releasing the
+	// device clears them too. They only keep the same computer from being shown twice: they are
+	// no proof of who the device or an app is, and give no right.
+	//
+	// Write-only: a Device and all other answers never have them. Never log them.
+	EnrollmentBindings []string `protobuf:"bytes,19,rep,name=enrollment_bindings,json=enrollmentBindings,proto3" json:"enrollment_bindings,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *DeviceFacts) Reset() {
@@ -536,6 +547,13 @@ func (x *DeviceFacts) GetTimeZone() string {
 		return x.TimeZone
 	}
 	return ""
+}
+
+func (x *DeviceFacts) GetEnrollmentBindings() []string {
+	if x != nil {
+		return x.EnrollmentBindings
+	}
+	return nil
 }
 
 // OperationStatus is an operation as the device has it on its own disk.
@@ -1691,7 +1709,7 @@ func (x *LocalActivity) GetStartedAt() *timestamppb.Timestamp {
 }
 
 // LocalDeviceStatus is what everybody who uses the device may know. Read-only. It has no
-// credential, token, key or output.
+// credential, token, key, enrollment binding or output.
 type LocalDeviceStatus struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Empty when no Fort manages the device. Then the rest is empty too.
@@ -1798,7 +1816,7 @@ const file_workfort_sentinel_v1_device_protocol_proto_rawDesc = "" +
 	"credential\x18\x01 \x01(\v2&.workfort.sentinel.v1.DeviceCredentialH\x00R\n" +
 	"credential\x12B\n" +
 	"\arelease\x18\x02 \x01(\v2&.workfort.sentinel.v1.ReleaseDirectiveH\x00R\areleaseB\b\n" +
-	"\x06result\"\xff\a\n" +
+	"\x06result\"\xb5\b\n" +
 	"\vDeviceFacts\x12\x1a\n" +
 	"\bhostname\x18\x01 \x01(\tR\bhostname\x12;\n" +
 	"\tos_family\x18\x02 \x01(\x0e2\x1e.workfort.sentinel.v1.OsFamilyR\bosFamily\x12$\n" +
@@ -1820,7 +1838,8 @@ const file_workfort_sentinel_v1_device_protocol_proto_rawDesc = "" +
 	"\x15local_active_sessions\x18\x0f \x03(\tR\x13localActiveSessions\x12H\n" +
 	"\fscope_client\x18\x10 \x01(\v2%.workfort.sentinel.v1.ScopeClientInfoR\vscopeClient\x12U\n" +
 	"\x13local_sign_in_state\x18\x11 \x01(\x0e2&.workfort.sentinel.v1.LocalSignInStateR\x10localSignInState\x12\x1b\n" +
-	"\ttime_zone\x18\x12 \x01(\tR\btimeZoneB$\n" +
+	"\ttime_zone\x18\x12 \x01(\tR\btimeZone\x124\n" +
+	"\x13enrollment_bindings\x18\x13 \x03(\tB\x03\x80\x01\x01R\x12enrollmentBindingsB$\n" +
 	"\"_supports_partial_security_updates\"\xb0\x01\n" +
 	"\x0fOperationStatus\x12!\n" +
 	"\foperation_id\x18\x01 \x01(\tR\voperationId\x128\n" +
