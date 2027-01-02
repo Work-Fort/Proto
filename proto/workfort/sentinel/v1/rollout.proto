@@ -61,7 +61,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sentinel/v1;sent
 // -------------------
 // An update is SUCCEEDED only after the device checked that the new version is what runs.
 // If that needs a restart, it is WAITING_FOR_RESTART until after it, also when the
-// RestartPolicy forbids a restart.
+// RestartPolicy forbids a restart. That the device really restarted is known from its boot
+// ID, which is another one afterwards, and never guessed from how long it has been running.
 //
 // Flow's events are only hints to look. The state here is what counts.
 
@@ -91,12 +92,15 @@ enum UpdateSelection {
   UPDATE_SELECTION_NAMED = 3;
 }
 
-// UpdateAction updates packages. What a device really does depends on its OsFamily:
+// UpdateAction updates packages. What a device really does depends on
+// DeviceFacts.supports_partial_security_updates (device_protocol.proto):
 //
-//   FEDORA   ALL: FullSystemUpgrade. Otherwise a TargetedPackageUpdate
-//   ARCH     always a FullSystemUpgrade, because updating single packages breaks it. A
-//            client says so before the rollout starts
-//   other    nothing: the operation is FAILED with UNKNOWN, and never guessed
+//   true     ALL: FullSystemUpgrade. Otherwise a TargetedPackageUpdate
+//   false    always a FullSystemUpgrade, because updating single packages breaks the
+//            system. A client says so before the rollout starts
+//   absent   nothing: the operation is FAILED with UNKNOWN, and never guessed
+//
+// A device with the OsFamily ARCH or OMARCHY counts as false, whatever it reports.
 message UpdateAction {
   UpdateSelection selection = 1;
   // Only with NAMED, which needs at least one of these two lists.
@@ -172,7 +176,7 @@ message TargetedPackageUpdate {
 message FullSystemUpgrade {}
 
 // NormalizedAction is exactly what one device does. Sentinel makes it from the
-// RolloutAction and the OsFamily of the device, and the device runs nothing else.
+// RolloutAction and the facts of the device, and the device runs nothing else.
 //
 // Its digest is the SHA-256, as 64 lowercase hex digits, of the message as snake_case
 // ProtoJSON without unset fields, in the form of RFC 8785 (JCS).
@@ -276,6 +280,15 @@ message RolloutClassCounts {
   RolloutCounts counts = 2;
 }
 
+// RolloutClassGroupCounts is the part of a rollout in one group within one class.
+message RolloutClassGroupCounts {
+  // Absent: the devices without a class.
+  optional string class_id = 1;
+  // Absent: the devices of that class that are in no group.
+  optional string group_id = 2;
+  RolloutCounts counts = 3;
+}
+
 // GoverningPolicy is the rule that allowed something, as it was at that moment.
 message GoverningPolicy {
   // Capability that was needed, for example "devices:admin_autonomous".
@@ -307,6 +320,9 @@ message Rollout {
   google.protobuf.Timestamp created_at = 11;
   // Absent until it is COMPLETED or FAILED.
   google.protobuf.Timestamp finished_at = 12;
+  // One for each pair of class and group that has a device in it. A device in several
+  // groups is in several, so these don't add up. Empty in a ListRolloutsResponse.
+  repeated RolloutClassGroupCounts class_group_counts = 13;
 }
 
 // DeviceOperationState is the state of one action on one device.
@@ -392,6 +408,10 @@ message DeviceOperation {
   google.protobuf.Timestamp finished_at = 16;
   // Last report of the device about it.
   google.protobuf.Timestamp updated_at = 17;
+  // As in ReportResultRequest, all three.
+  string failure_detail = 18;
+  string pre_boot_id = 19;
+  string post_boot_id = 20;
 }
 
 // OutputStream says where output came from.

@@ -16,7 +16,7 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sentinel/v1;sent
 // what is signed, so a signature for one purpose is never valid for another:
 //
 //   Claim     workfort.sentinel.v1.claim
-//             SHA-256 of the UTF-8 enrollment token
+//             SHA-256 of the UTF-8 enrollment_code
 //             thumbprint of the device key
 //             full name of the KeyProtection
 //   Confirm   workfort.sentinel.v1.confirm

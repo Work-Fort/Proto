@@ -55,10 +55,10 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sentinel/v1;sent
 //
 // The three steps
 // ---------------
-//  1. Begin. Somebody with devices:manage_enrollment gets a token that works once,
-//     for 15 minutes, and only for this Fort.
+//  1. Begin. Somebody with devices:manage_enrollment gets a code that works once,
+//     for 15 minutes, and only for this Fort. It is the enrollment token.
 //  2. Claim. The daemon on the device, run as root, makes a new key and sends the
-//     token, the public key and a signature with it. The token is used up, and bound
+//     code, the public key and a signature with it. The code is used up, and bound
 //     to that key. The device gets the name of the Fort, to show it locally.
 //  3. Confirm. After the person at the device agreed, the device signs the challenge.
 //     Only now is it enrolled, and gets its first credential.
@@ -67,7 +67,7 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sentinel/v1;sent
 // ID, group, class, subject or right. Who manages the devices is up to the Fort, and no
 // answer here lists them.
 //
-// The same claim again, with the same token and key, gets the same claim and challenge
+// The same claim again, with the same code and key, gets the same claim and challenge
 // until it expires. With another key it is refused. The same confirm again gets a new
 // credential for the same enrollment, as long as the claim hasn't expired. A claim that
 // is never confirmed enrolls nothing.
@@ -90,7 +90,7 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sentinel/v1;sent
 // A workfort.common.v1.Problem with one of these codes:
 //   400 invalid_request          a field is missing, unknown or not allowed
 //   400 class_not_found          also group_not_found: it doesn't exist (any more)
-//   401 enrollment_token_invalid the token is unknown, expired, used with another key,
+//   401 enrollment_code_invalid  the code is unknown, expired, used with another key,
 //                                withdrawn or of another Fort. Doesn't say which
 //   401 device_proof_invalid     a signature or binding is wrong
 //   403 permission_denied
@@ -104,7 +104,7 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sentinel/v1;sent
 //
 // Cases: contract-tests/sentinel_v1.json.
 
-// BeginEnrollmentRequest asks for an enrollment token. Needs devices:manage_enrollment
+// BeginEnrollmentRequest asks for an enrollment code. Needs devices:manage_enrollment
 // for the group and class that it names, or unscoped if it names none.
 message BeginEnrollmentRequest {
   // Group that the device joins when it is enrolled. Absent: none.
@@ -114,26 +114,35 @@ message BeginEnrollmentRequest {
   optional string class_id = 2;
 }
 
-// BeginEnrollmentResponse has the token. It doesn't say who can manage the device.
+// BeginEnrollmentResponse has the code, and what the command on the device needs. It
+// doesn't say who can manage the device.
 message BeginEnrollmentResponse {
   // Opaque ID for the audit ("enr_..."). Not secret, and enrolls nothing.
   string enrollment_id = 1;
-  // SECRET. Works once, and only for this Fort. Shown once and never logged. A person
-  // types it in or it is piped: never an argument of a command, where the shell history
-  // and other users could see it.
-  string enrollment_token = 2;
+  // SECRET. Works once, and only for this Fort. Shown once and never logged. Short enough
+  // to type: 12 random characters of 0123456789ABCDEFGHJKMNPQRSTVWXYZ (60 bits). A client
+  // may show it in groups with hyphens. A person types it in or it is piped: never an
+  // argument of a command, where the shell history and other users could see it. Sentinel
+  // limits how often anybody may try one.
+  string enrollment_code = 2;
   // 15 minutes after it was made. Always sent.
   google.protobuf.Timestamp expires_at = 3;
   // Base https URL for the routes under /v1/device/, without a path. It may be another
   // host than that of this API, because devices have no login of the Fort.
-  string device_api_url = 4;
+  string sentinel_endpoint = 4;
+  // Host of sentinel_endpoint, with the port if it isn't 443: what a person types into the
+  // command on the device.
+  string fort_host = 5;
+  string fort_id = 6;
+  string fort_display_name = 7;
 }
 
 // ClaimEnrollmentRequest is sent by the daemon on the device. It has no other
-// authentication than the token and the signature.
+// authentication than the code and the signature.
 message ClaimEnrollmentRequest {
-  // SECRET. As in BeginEnrollmentResponse.
-  string enrollment_token = 1;
+  // SECRET. As in BeginEnrollmentResponse: the device removes spaces and hyphens and
+  // makes the letters uppercase before it signs and sends it.
+  string enrollment_code = 1;
   // Made on the device for this enrollment.
   DevicePublicKey device_key = 2;
   // As the device reports it. UNSPECIFIED is refused.
@@ -159,6 +168,8 @@ message ClaimEnrollmentResponse {
   bytes challenge = 4;
   // Until when it can be confirmed. Always sent.
   google.protobuf.Timestamp expires_at = 5;
+  // The one to use from now on, as in BeginEnrollmentResponse.
+  string sentinel_endpoint = 6;
 }
 
 // ConfirmEnrollmentRequest enrolls the device. Sent only after the person with root on
@@ -174,6 +185,9 @@ message ConfirmEnrollmentRequest {
 // ConfirmEnrollmentResponse is the first credential of the enrolled device.
 message ConfirmEnrollmentResponse {
   DeviceCredential credential = 1;
+  // As in the ClaimEnrollmentResponse, for the daemon to keep.
+  string fort_display_name = 2;
+  string sentinel_endpoint = 3;
 }
 
 // DeviceCredential lets a device make requests, together with its key: a request without
@@ -189,8 +203,9 @@ message DeviceCredential {
   google.protobuf.Timestamp issued_at = 3;
   // Short, for example an hour. Always sent.
   google.protobuf.Timestamp expires_at = 4;
-  // When the device should renew. Before expires_at.
-  google.protobuf.Timestamp renew_after = 5;
+  // The device renews before then. Earlier than expires_at, so that there is time to try
+  // again. Always sent.
+  google.protobuf.Timestamp renew_before = 5;
 }
 
 // ReleaseDeviceRequest ends the management of a device. Needs devices:manage_enrollment

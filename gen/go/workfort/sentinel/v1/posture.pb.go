@@ -338,20 +338,21 @@ func (FirmwareLockState) EnumDescriptor() ([]byte, []int) {
 	return file_workfort_sentinel_v1_posture_proto_rawDescGZIP(), []int{5}
 }
 
-// OsFamily is the family of the operating system. It decides how updates work: see
+// OsFamily is the distribution that a device runs. How it updates is described at
 // UpdateAction (rollout.proto).
 type OsFamily int32
 
 const (
-	// Not known. Gets no update.
+	// Not known.
 	OsFamily_OS_FAMILY_UNSPECIFIED OsFamily = 0
-	// Fedora. Updates with dnf, also of single packages.
-	OsFamily_OS_FAMILY_FEDORA OsFamily = 1
-	// Arch Linux and what is based on it, such as Omarchy. Updates with pacman, always
-	// the whole system.
-	OsFamily_OS_FAMILY_ARCH OsFamily = 2
-	// Another one, which Sentinel can't update.
-	OsFamily_OS_FAMILY_OTHER OsFamily = 3
+	OsFamily_OS_FAMILY_FEDORA      OsFamily = 1
+	// Arch Linux. Always updates as a whole, as OMARCHY.
+	OsFamily_OS_FAMILY_ARCH    OsFamily = 2
+	OsFamily_OS_FAMILY_OMARCHY OsFamily = 3
+	OsFamily_OS_FAMILY_DEBIAN  OsFamily = 4
+	OsFamily_OS_FAMILY_UBUNTU  OsFamily = 5
+	// Another one.
+	OsFamily_OS_FAMILY_OTHER OsFamily = 6
 )
 
 // Enum value maps for OsFamily.
@@ -360,13 +361,19 @@ var (
 		0: "OS_FAMILY_UNSPECIFIED",
 		1: "OS_FAMILY_FEDORA",
 		2: "OS_FAMILY_ARCH",
-		3: "OS_FAMILY_OTHER",
+		3: "OS_FAMILY_OMARCHY",
+		4: "OS_FAMILY_DEBIAN",
+		5: "OS_FAMILY_UBUNTU",
+		6: "OS_FAMILY_OTHER",
 	}
 	OsFamily_value = map[string]int32{
 		"OS_FAMILY_UNSPECIFIED": 0,
 		"OS_FAMILY_FEDORA":      1,
 		"OS_FAMILY_ARCH":        2,
-		"OS_FAMILY_OTHER":       3,
+		"OS_FAMILY_OMARCHY":     3,
+		"OS_FAMILY_DEBIAN":      4,
+		"OS_FAMILY_UBUNTU":      5,
+		"OS_FAMILY_OTHER":       6,
 	}
 )
 
@@ -945,12 +952,15 @@ const file_workfort_sentinel_v1_posture_proto_rawDesc = "" +
 	"\x11FirmwareLockState\x12#\n" +
 	"\x1fFIRMWARE_LOCK_STATE_UNSPECIFIED\x10\x00\x12\x1e\n" +
 	"\x1aFIRMWARE_LOCK_STATE_LOCKED\x10\x01\x12 \n" +
-	"\x1cFIRMWARE_LOCK_STATE_UNLOCKED\x10\x02*d\n" +
+	"\x1cFIRMWARE_LOCK_STATE_UNLOCKED\x10\x02*\xa7\x01\n" +
 	"\bOsFamily\x12\x19\n" +
 	"\x15OS_FAMILY_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10OS_FAMILY_FEDORA\x10\x01\x12\x12\n" +
-	"\x0eOS_FAMILY_ARCH\x10\x02\x12\x13\n" +
-	"\x0fOS_FAMILY_OTHER\x10\x03*Z\n" +
+	"\x0eOS_FAMILY_ARCH\x10\x02\x12\x15\n" +
+	"\x11OS_FAMILY_OMARCHY\x10\x03\x12\x14\n" +
+	"\x10OS_FAMILY_DEBIAN\x10\x04\x12\x14\n" +
+	"\x10OS_FAMILY_UBUNTU\x10\x05\x12\x13\n" +
+	"\x0fOS_FAMILY_OTHER\x10\x06*Z\n" +
 	"\x11AttestationFormat\x12\"\n" +
 	"\x1eATTESTATION_FORMAT_UNSPECIFIED\x10\x00\x12!\n" +
 	"\x1dATTESTATION_FORMAT_TPM2_QUOTE\x10\x01*\xb6\x01\n" +

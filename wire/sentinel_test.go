@@ -57,6 +57,7 @@ type sentinelVectors struct {
 	Actions []struct {
 		ID         string          `json:"id"`
 		OsFamily   string          `json:"os_family"`
+		Partial    *bool           `json:"supports_partial_security_updates"`
 		Action     json.RawMessage `json:"action"`
 		Normalized json.RawMessage `json:"normalized"`
 		SHA256     string          `json:"sha256"`
@@ -89,6 +90,7 @@ type sentinelVectors struct {
 		Satisfied []string        `json:"satisfied"`
 	} `json:"postures"`
 	RolloutCounts []sentinelBody `json:"rollout_counts"`
+	Results       []sentinelBody `json:"results"`
 }
 
 func loadSentinelVectors(t *testing.T) sentinelVectors {
@@ -108,6 +110,7 @@ func loadSentinelVectors(t *testing.T) sentinelVectors {
 		"capabilities": len(v.Capabilities), "signatures": len(v.Signatures), "actions": len(v.Actions),
 		"claims": len(v.Claims), "targets": len(v.Targets), "restart_policies": len(v.RestartPolicies),
 		"restart_decisions": len(v.RestartDecisions), "postures": len(v.Postures), "rollout_counts": len(v.RolloutCounts),
+		"results": len(v.Results),
 	} {
 		if n == 0 {
 			t.Fatalf("no vectors in %s", name)
@@ -231,7 +234,7 @@ func TestSentinelCapabilities(t *testing.T) {
 func sentinelHash(b []byte) string { return fmt.Sprintf("%x", sha256.Sum256(b)) }
 
 func sentinelClaimLines(r *sentinelv1.ClaimEnrollmentRequest) []string {
-	return []string{"workfort.sentinel.v1.claim", sentinelHash([]byte(r.EnrollmentToken)),
+	return []string{"workfort.sentinel.v1.claim", sentinelHash([]byte(r.EnrollmentCode)),
 		sentinelHash(r.DeviceKey.GetSpkiDer()), r.KeyProtection.String()}
 }
 
@@ -327,8 +330,8 @@ func sentinelSorted(names []string) []string {
 	return slices.Compact(slices.Sorted(slices.Values(names)))
 }
 
-// sentinelNormalize is what a device of the family does, or nil if that is nothing.
-func sentinelNormalize(family sentinelv1.OsFamily, a *sentinelv1.RolloutAction) *sentinelv1.NormalizedAction {
+// sentinelNormalize is what a device with these facts does, or nil if that is nothing.
+func sentinelNormalize(facts *sentinelv1.DeviceFacts, a *sentinelv1.RolloutAction) *sentinelv1.NormalizedAction {
 	switch a := a.Action.(type) {
 	case *sentinelv1.RolloutAction_Update:
 		u := a.Update
@@ -339,11 +342,11 @@ func sentinelNormalize(family sentinelv1.OsFamily, a *sentinelv1.RolloutAction) 
 		}
 		full := &sentinelv1.NormalizedAction{Action: &sentinelv1.NormalizedAction_FullUpgrade{FullUpgrade: &sentinelv1.FullSystemUpgrade{}}}
 		switch {
-		case family == sentinelv1.OsFamily_OS_FAMILY_ARCH:
+		case facts.OsFamily == sentinelv1.OsFamily_OS_FAMILY_ARCH, facts.OsFamily == sentinelv1.OsFamily_OS_FAMILY_OMARCHY:
 			return full
-		case family != sentinelv1.OsFamily_OS_FAMILY_FEDORA:
+		case facts.SupportsPartialSecurityUpdates == nil:
 			return nil
-		case u.Selection == sentinelv1.UpdateSelection_UPDATE_SELECTION_ALL:
+		case !*facts.SupportsPartialSecurityUpdates, u.Selection == sentinelv1.UpdateSelection_UPDATE_SELECTION_ALL:
 			return full
 		}
 		return &sentinelv1.NormalizedAction{Action: &sentinelv1.NormalizedAction_TargetedUpdate{TargetedUpdate: &sentinelv1.TargetedPackageUpdate{
@@ -367,8 +370,12 @@ func sentinelNormalize(family sentinelv1.OsFamily, a *sentinelv1.RolloutAction) 
 func TestSentinelNormalizedActions(t *testing.T) {
 	for _, v := range loadSentinelVectors(t).Actions {
 		t.Run(v.ID, func(t *testing.T) {
-			family := sentinelv1.OsFamily(sentinelv1.OsFamily_value[v.OsFamily])
-			got := sentinelNormalize(family, sentinelRead[*sentinelv1.RolloutAction](t, v.Action))
+			family, ok := sentinelv1.OsFamily_value[v.OsFamily]
+			if !ok {
+				t.Fatalf("unknown family %s", v.OsFamily)
+			}
+			facts := &sentinelv1.DeviceFacts{OsFamily: sentinelv1.OsFamily(family), SupportsPartialSecurityUpdates: v.Partial}
+			got := sentinelNormalize(facts, sentinelRead[*sentinelv1.RolloutAction](t, v.Action))
 			if v.Normalized == nil {
 				if got != nil {
 					t.Errorf("does %v, want nothing", got)
@@ -532,6 +539,34 @@ func TestSentinelRolloutCounts(t *testing.T) {
 		got := c.Succeeded+c.Failed+c.Offline+c.WaitingForRestart+c.InProgress+c.Queued+c.Cancelled+c.Uncertain == c.DeviceCount &&
 			c.StillExposed == exposed
 		if got != v.Valid {
+			t.Errorf("%s: valid is %v, want %v", v.ID, got, v.Valid)
+		}
+	}
+}
+
+// sentinelResultValid is what a report says by itself. Done means verified, and after a
+// restart that it needed.
+func sentinelResultValid(r *sentinelv1.ReportResultRequest) bool {
+	failed := r.State == sentinelv1.DeviceOperationState_DEVICE_OPERATION_STATE_FAILED
+	if failed != (r.FailureReason != sentinelv1.FailureReason_FAILURE_REASON_UNSPECIFIED) || r.RebootRequired && r.PreBootId == "" {
+		return false
+	}
+	switch r.State {
+	case sentinelv1.DeviceOperationState_DEVICE_OPERATION_STATE_SUCCEEDED:
+		return r.Verification.GetOutcome() == sentinelv1.OperationVerificationOutcome_OPERATION_VERIFICATION_OUTCOME_PASSED &&
+			(!r.RebootRequired || r.PostBootId != "" && r.PostBootId != r.PreBootId)
+	case sentinelv1.DeviceOperationState_DEVICE_OPERATION_STATE_UNSPECIFIED,
+		sentinelv1.DeviceOperationState_DEVICE_OPERATION_STATE_QUEUED,
+		sentinelv1.DeviceOperationState_DEVICE_OPERATION_STATE_CLAIMED,
+		sentinelv1.DeviceOperationState_DEVICE_OPERATION_STATE_CANCELLED:
+		return false
+	}
+	return true
+}
+
+func TestSentinelResults(t *testing.T) {
+	for _, v := range loadSentinelVectors(t).Results {
+		if got := sentinelResultValid(sentinelRead[*sentinelv1.ReportResultRequest](t, v.Body)); got != v.Valid {
 			t.Errorf("%s: valid is %v, want %v", v.ID, got, v.Valid)
 		}
 	}

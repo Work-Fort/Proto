@@ -2134,6 +2134,8 @@ are in [`enrollment.proto`](../proto/workfort/sentinel/v1/enrollment.proto), wit
   nothing, and never the devices without one.
 - **An operation ID belongs to one generation and one action.** The same ID with another digest is a
   `409`. An `UNCERTAIN` operation is reconciled and never retried.
+- **A restart is proven by `boot_id`.** An update that needs one is `SUCCEEDED` only with a
+  `post_boot_id` that differs from `pre_boot_id`.
 - **`enrollment_generation`, `sequence`, `policy_revision` and sizes in bytes are JSON strings.**
 
 | Method | Path | Type |

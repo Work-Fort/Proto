@@ -345,19 +345,35 @@ func (*RenewDeviceCredentialResponse_Release) isRenewDeviceCredentialResponse_Re
 // DeviceFacts is what a device says about itself. Nothing here is proven. An absent field
 // means that the device doesn't know, and replaces what it said before.
 type DeviceFacts struct {
-	state     protoimpl.MessageState `protogen:"open.v1"`
-	Hostname  string                 `protobuf:"bytes,1,opt,name=hostname,proto3" json:"hostname,omitempty"`
-	OsFamily  OsFamily               `protobuf:"varint,2,opt,name=os_family,json=osFamily,proto3,enum=workfort.sentinel.v1.OsFamily" json:"os_family,omitempty"`
-	OsName    string                 `protobuf:"bytes,3,opt,name=os_name,json=osName,proto3" json:"os_name,omitempty"`
-	OsVersion string                 `protobuf:"bytes,4,opt,name=os_version,json=osVersion,proto3" json:"os_version,omitempty"`
+	state        protoimpl.MessageState `protogen:"open.v1"`
+	Hostname     string                 `protobuf:"bytes,1,opt,name=hostname,proto3" json:"hostname,omitempty"`
+	OsFamily     OsFamily               `protobuf:"varint,2,opt,name=os_family,json=osFamily,proto3,enum=workfort.sentinel.v1.OsFamily" json:"os_family,omitempty"`
+	OsPrettyName string                 `protobuf:"bytes,3,opt,name=os_pretty_name,json=osPrettyName,proto3" json:"os_pretty_name,omitempty"`
+	OsVersion    string                 `protobuf:"bytes,4,opt,name=os_version,json=osVersion,proto3" json:"os_version,omitempty"`
 	// Only for display: never changes the class of the device.
 	ReportedFormFactor ReportedFormFactor     `protobuf:"varint,5,opt,name=reported_form_factor,json=reportedFormFactor,proto3,enum=workfort.sentinel.v1.ReportedFormFactor" json:"reported_form_factor,omitempty"`
 	BootTime           *timestamppb.Timestamp `protobuf:"bytes,6,opt,name=boot_time,json=bootTime,proto3" json:"boot_time,omitempty"`
 	// Of the filesystem at "/".
-	DiskUsage     *DiskUsage               `protobuf:"bytes,7,opt,name=disk_usage,json=diskUsage,proto3" json:"disk_usage,omitempty"`
-	Packages      *PackageInventorySummary `protobuf:"bytes,8,opt,name=packages,proto3" json:"packages,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	DiskUsage *DiskUsage               `protobuf:"bytes,7,opt,name=disk_usage,json=diskUsage,proto3" json:"disk_usage,omitempty"`
+	Packages  *PackageInventorySummary `protobuf:"bytes,8,opt,name=packages,proto3" json:"packages,omitempty"`
+	// When disk_usage was measured. Always with it.
+	DiskUsageMeasuredAt *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=disk_usage_measured_at,json=diskUsageMeasuredAt,proto3" json:"disk_usage_measured_at,omitempty"`
+	// Linux /proc/sys/kernel/random/boot_id: another one after every start. Empty: not known.
+	BootId        string `protobuf:"bytes,10,opt,name=boot_id,json=bootId,proto3" json:"boot_id,omitempty"`
+	KernelVersion string `protobuf:"bytes,11,opt,name=kernel_version,json=kernelVersion,proto3" json:"kernel_version,omitempty"`
+	// Machine name of the processor architecture, for example "x86_64".
+	Arch string `protobuf:"bytes,12,opt,name=arch,proto3" json:"arch,omitempty"`
+	// Version of the daemon that sends this.
+	DaemonVersion string `protobuf:"bytes,13,opt,name=daemon_version,json=daemonVersion,proto3" json:"daemon_version,omitempty"`
+	// Whether single packages can be updated: true with dnf, false with pacman. Absent: the
+	// daemon can't update this system. See UpdateAction (rollout.proto).
+	SupportsPartialSecurityUpdates *bool `protobuf:"varint,14,opt,name=supports_partial_security_updates,json=supportsPartialSecurityUpdates,proto3,oneof" json:"supports_partial_security_updates,omitempty"`
+	// Names of the local users who are logged in now, on the desktop or in a terminal, each
+	// once.
+	LocalActiveSessions []string         `protobuf:"bytes,15,rep,name=local_active_sessions,json=localActiveSessions,proto3" json:"local_active_sessions,omitempty"`
+	ScopeClient         *ScopeClientInfo `protobuf:"bytes,16,opt,name=scope_client,json=scopeClient,proto3" json:"scope_client,omitempty"`
+	unknownFields       protoimpl.UnknownFields
+	sizeCache           protoimpl.SizeCache
 }
 
 func (x *DeviceFacts) Reset() {
@@ -404,9 +420,9 @@ func (x *DeviceFacts) GetOsFamily() OsFamily {
 	return OsFamily_OS_FAMILY_UNSPECIFIED
 }
 
-func (x *DeviceFacts) GetOsName() string {
+func (x *DeviceFacts) GetOsPrettyName() string {
 	if x != nil {
-		return x.OsName
+		return x.OsPrettyName
 	}
 	return ""
 }
@@ -442,6 +458,62 @@ func (x *DeviceFacts) GetDiskUsage() *DiskUsage {
 func (x *DeviceFacts) GetPackages() *PackageInventorySummary {
 	if x != nil {
 		return x.Packages
+	}
+	return nil
+}
+
+func (x *DeviceFacts) GetDiskUsageMeasuredAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.DiskUsageMeasuredAt
+	}
+	return nil
+}
+
+func (x *DeviceFacts) GetBootId() string {
+	if x != nil {
+		return x.BootId
+	}
+	return ""
+}
+
+func (x *DeviceFacts) GetKernelVersion() string {
+	if x != nil {
+		return x.KernelVersion
+	}
+	return ""
+}
+
+func (x *DeviceFacts) GetArch() string {
+	if x != nil {
+		return x.Arch
+	}
+	return ""
+}
+
+func (x *DeviceFacts) GetDaemonVersion() string {
+	if x != nil {
+		return x.DaemonVersion
+	}
+	return ""
+}
+
+func (x *DeviceFacts) GetSupportsPartialSecurityUpdates() bool {
+	if x != nil && x.SupportsPartialSecurityUpdates != nil {
+		return *x.SupportsPartialSecurityUpdates
+	}
+	return false
+}
+
+func (x *DeviceFacts) GetLocalActiveSessions() []string {
+	if x != nil {
+		return x.LocalActiveSessions
+	}
+	return nil
+}
+
+func (x *DeviceFacts) GetScopeClient() *ScopeClientInfo {
+	if x != nil {
+		return x.ScopeClient
 	}
 	return nil
 }
@@ -1091,8 +1163,16 @@ type ReportResultRequest struct {
 	// Required and PASSED with SUCCEEDED.
 	Verification   *VerificationResult `protobuf:"bytes,9,opt,name=verification,proto3" json:"verification,omitempty"`
 	RebootRequired bool                `protobuf:"varint,10,opt,name=reboot_required,json=rebootRequired,proto3" json:"reboot_required,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// With FAILED or UNCERTAIN: what went wrong, at most 1000 characters, safe to show. Not
+	// the output.
+	FailureDetail string `protobuf:"bytes,11,opt,name=failure_detail,json=failureDetail,proto3" json:"failure_detail,omitempty"`
+	// DeviceFacts.boot_id when the action ran. Required if reboot_required is true.
+	PreBootId string `protobuf:"bytes,12,opt,name=pre_boot_id,json=preBootId,proto3" json:"pre_boot_id,omitempty"`
+	// DeviceFacts.boot_id when the device checked the result. If reboot_required is true,
+	// SUCCEEDED needs one, and it must differ from pre_boot_id.
+	PostBootId    string `protobuf:"bytes,13,opt,name=post_boot_id,json=postBootId,proto3" json:"post_boot_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ReportResultRequest) Reset() {
@@ -1193,6 +1273,27 @@ func (x *ReportResultRequest) GetRebootRequired() bool {
 		return x.RebootRequired
 	}
 	return false
+}
+
+func (x *ReportResultRequest) GetFailureDetail() string {
+	if x != nil {
+		return x.FailureDetail
+	}
+	return ""
+}
+
+func (x *ReportResultRequest) GetPreBootId() string {
+	if x != nil {
+		return x.PreBootId
+	}
+	return ""
+}
+
+func (x *ReportResultRequest) GetPostBootId() string {
+	if x != nil {
+		return x.PostBootId
+	}
+	return ""
 }
 
 type ReportResultResponse struct {
@@ -1581,6 +1682,7 @@ type LocalDeviceStatus struct {
 	Activities []*LocalActivity `protobuf:"bytes,4,rep,name=activities,proto3" json:"activities,omitempty"`
 	// Absent: no restart is planned.
 	RestartNotice *RestartNotice `protobuf:"bytes,5,opt,name=restart_notice,json=restartNotice,proto3" json:"restart_notice,omitempty"`
+	DeviceId      string         `protobuf:"bytes,6,opt,name=device_id,json=deviceId,proto3" json:"device_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1650,6 +1752,13 @@ func (x *LocalDeviceStatus) GetRestartNotice() *RestartNotice {
 	return nil
 }
 
+func (x *LocalDeviceStatus) GetDeviceId() string {
+	if x != nil {
+		return x.DeviceId
+	}
+	return ""
+}
+
 var File_workfort_sentinel_v1_device_protocol_proto protoreflect.FileDescriptor
 
 const file_workfort_sentinel_v1_device_protocol_proto_rawDesc = "" +
@@ -1668,18 +1777,28 @@ const file_workfort_sentinel_v1_device_protocol_proto_rawDesc = "" +
 	"credential\x18\x01 \x01(\v2&.workfort.sentinel.v1.DeviceCredentialH\x00R\n" +
 	"credential\x12B\n" +
 	"\arelease\x18\x02 \x01(\v2&.workfort.sentinel.v1.ReleaseDirectiveH\x00R\areleaseB\b\n" +
-	"\x06result\"\xbe\x03\n" +
+	"\x06result\"\x8b\a\n" +
 	"\vDeviceFacts\x12\x1a\n" +
 	"\bhostname\x18\x01 \x01(\tR\bhostname\x12;\n" +
-	"\tos_family\x18\x02 \x01(\x0e2\x1e.workfort.sentinel.v1.OsFamilyR\bosFamily\x12\x17\n" +
-	"\aos_name\x18\x03 \x01(\tR\x06osName\x12\x1d\n" +
+	"\tos_family\x18\x02 \x01(\x0e2\x1e.workfort.sentinel.v1.OsFamilyR\bosFamily\x12$\n" +
+	"\x0eos_pretty_name\x18\x03 \x01(\tR\fosPrettyName\x12\x1d\n" +
 	"\n" +
 	"os_version\x18\x04 \x01(\tR\tosVersion\x12Z\n" +
 	"\x14reported_form_factor\x18\x05 \x01(\x0e2(.workfort.sentinel.v1.ReportedFormFactorR\x12reportedFormFactor\x127\n" +
 	"\tboot_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\bbootTime\x12>\n" +
 	"\n" +
 	"disk_usage\x18\a \x01(\v2\x1f.workfort.sentinel.v1.DiskUsageR\tdiskUsage\x12I\n" +
-	"\bpackages\x18\b \x01(\v2-.workfort.sentinel.v1.PackageInventorySummaryR\bpackages\"\xb0\x01\n" +
+	"\bpackages\x18\b \x01(\v2-.workfort.sentinel.v1.PackageInventorySummaryR\bpackages\x12O\n" +
+	"\x16disk_usage_measured_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\x13diskUsageMeasuredAt\x12\x17\n" +
+	"\aboot_id\x18\n" +
+	" \x01(\tR\x06bootId\x12%\n" +
+	"\x0ekernel_version\x18\v \x01(\tR\rkernelVersion\x12\x12\n" +
+	"\x04arch\x18\f \x01(\tR\x04arch\x12%\n" +
+	"\x0edaemon_version\x18\r \x01(\tR\rdaemonVersion\x12N\n" +
+	"!supports_partial_security_updates\x18\x0e \x01(\bH\x00R\x1esupportsPartialSecurityUpdates\x88\x01\x01\x122\n" +
+	"\x15local_active_sessions\x18\x0f \x03(\tR\x13localActiveSessions\x12H\n" +
+	"\fscope_client\x18\x10 \x01(\v2%.workfort.sentinel.v1.ScopeClientInfoR\vscopeClientB$\n" +
+	"\"_supports_partial_security_updates\"\xb0\x01\n" +
 	"\x0fOperationStatus\x12!\n" +
 	"\foperation_id\x18\x01 \x01(\tR\voperationId\x128\n" +
 	"\x18normalized_action_sha256\x18\x02 \x01(\tR\x16normalizedActionSha256\x12@\n" +
@@ -1727,7 +1846,7 @@ const file_workfort_sentinel_v1_device_protocol_proto_rawDesc = "" +
 	"\apercent\x18\x01 \x01(\x05H\x00R\apercent\x88\x01\x01\x12\x12\n" +
 	"\x04step\x18\x02 \x01(\tR\x04stepB\n" +
 	"\n" +
-	"\b_percent\"\xdc\x04\n" +
+	"\b_percent\"\xc5\x05\n" +
 	"\x13ReportResultRequest\x123\n" +
 	"\x15enrollment_generation\x18\x01 \x01(\x03R\x14enrollmentGeneration\x12!\n" +
 	"\foperation_id\x18\x02 \x01(\tR\voperationId\x128\n" +
@@ -1739,7 +1858,11 @@ const file_workfort_sentinel_v1_device_protocol_proto_rawDesc = "" +
 	"\texit_code\x18\b \x01(\x05H\x00R\bexitCode\x88\x01\x01\x12L\n" +
 	"\fverification\x18\t \x01(\v2(.workfort.sentinel.v1.VerificationResultR\fverification\x12'\n" +
 	"\x0freboot_required\x18\n" +
-	" \x01(\bR\x0erebootRequiredB\f\n" +
+	" \x01(\bR\x0erebootRequired\x12%\n" +
+	"\x0efailure_detail\x18\v \x01(\tR\rfailureDetail\x12\x1e\n" +
+	"\vpre_boot_id\x18\f \x01(\tR\tpreBootId\x12 \n" +
+	"\fpost_boot_id\x18\r \x01(\tR\n" +
+	"postBootIdB\f\n" +
 	"\n" +
 	"_exit_code\"\xd9\x01\n" +
 	"\x14ReportResultResponse\x12C\n" +
@@ -1763,7 +1886,7 @@ const file_workfort_sentinel_v1_device_protocol_proto_rawDesc = "" +
 	"\x04kind\x18\x01 \x01(\x0e2'.workfort.sentinel.v1.LocalActivityKindR\x04kind\x12\x18\n" +
 	"\asummary\x18\x02 \x01(\tR\asummary\x129\n" +
 	"\n" +
-	"started_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tstartedAt\"\xa2\x02\n" +
+	"started_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\tstartedAt\"\xbf\x02\n" +
 	"\x11LocalDeviceStatus\x12\x17\n" +
 	"\afort_id\x18\x01 \x01(\tR\x06fortId\x12*\n" +
 	"\x11fort_display_name\x18\x02 \x01(\tR\x0ffortDisplayName\x127\n" +
@@ -1771,7 +1894,8 @@ const file_workfort_sentinel_v1_device_protocol_proto_rawDesc = "" +
 	"\n" +
 	"activities\x18\x04 \x03(\v2#.workfort.sentinel.v1.LocalActivityR\n" +
 	"activities\x12J\n" +
-	"\x0erestart_notice\x18\x05 \x01(\v2#.workfort.sentinel.v1.RestartNoticeR\rrestartNotice*i\n" +
+	"\x0erestart_notice\x18\x05 \x01(\v2#.workfort.sentinel.v1.RestartNoticeR\rrestartNotice\x12\x1b\n" +
+	"\tdevice_id\x18\x06 \x01(\tR\bdeviceId*i\n" +
 	"\rRestartChoice\x12\x1e\n" +
 	"\x1aRESTART_CHOICE_UNSPECIFIED\x10\x00\x12\x1e\n" +
 	"\x1aRESTART_CHOICE_RESTART_NOW\x10\x01\x12\x18\n" +
@@ -1827,18 +1951,19 @@ var file_workfort_sentinel_v1_device_protocol_proto_goTypes = []any{
 	(*timestamppb.Timestamp)(nil),         // 27: google.protobuf.Timestamp
 	(*DiskUsage)(nil),                     // 28: workfort.sentinel.v1.DiskUsage
 	(*PackageInventorySummary)(nil),       // 29: workfort.sentinel.v1.PackageInventorySummary
-	(DeviceOperationState)(0),             // 30: workfort.sentinel.v1.DeviceOperationState
-	(NoticeDeliveryChannel)(0),            // 31: workfort.sentinel.v1.NoticeDeliveryChannel
-	(*HardwarePosture)(nil),               // 32: workfort.sentinel.v1.HardwarePosture
-	(*AttestationReport)(nil),             // 33: workfort.sentinel.v1.AttestationReport
-	(*NormalizedAction)(nil),              // 34: workfort.sentinel.v1.NormalizedAction
-	(*RestartPolicy)(nil),                 // 35: workfort.sentinel.v1.RestartPolicy
-	(*RestartNotice)(nil),                 // 36: workfort.sentinel.v1.RestartNotice
-	(*DeviceOperation)(nil),               // 37: workfort.sentinel.v1.DeviceOperation
-	(*OutputChunk)(nil),                   // 38: workfort.sentinel.v1.OutputChunk
-	(FailureReason)(0),                    // 39: workfort.sentinel.v1.FailureReason
-	(*VerificationResult)(nil),            // 40: workfort.sentinel.v1.VerificationResult
-	(DeviceState)(0),                      // 41: workfort.sentinel.v1.DeviceState
+	(*ScopeClientInfo)(nil),               // 30: workfort.sentinel.v1.ScopeClientInfo
+	(DeviceOperationState)(0),             // 31: workfort.sentinel.v1.DeviceOperationState
+	(NoticeDeliveryChannel)(0),            // 32: workfort.sentinel.v1.NoticeDeliveryChannel
+	(*HardwarePosture)(nil),               // 33: workfort.sentinel.v1.HardwarePosture
+	(*AttestationReport)(nil),             // 34: workfort.sentinel.v1.AttestationReport
+	(*NormalizedAction)(nil),              // 35: workfort.sentinel.v1.NormalizedAction
+	(*RestartPolicy)(nil),                 // 36: workfort.sentinel.v1.RestartPolicy
+	(*RestartNotice)(nil),                 // 37: workfort.sentinel.v1.RestartNotice
+	(*DeviceOperation)(nil),               // 38: workfort.sentinel.v1.DeviceOperation
+	(*OutputChunk)(nil),                   // 39: workfort.sentinel.v1.OutputChunk
+	(FailureReason)(0),                    // 40: workfort.sentinel.v1.FailureReason
+	(*VerificationResult)(nil),            // 41: workfort.sentinel.v1.VerificationResult
+	(DeviceState)(0),                      // 42: workfort.sentinel.v1.DeviceState
 }
 var file_workfort_sentinel_v1_device_protocol_proto_depIdxs = []int32{
 	24, // 0: workfort.sentinel.v1.RenewDeviceCredentialResponse.credential:type_name -> workfort.sentinel.v1.DeviceCredential
@@ -1848,43 +1973,45 @@ var file_workfort_sentinel_v1_device_protocol_proto_depIdxs = []int32{
 	27, // 4: workfort.sentinel.v1.DeviceFacts.boot_time:type_name -> google.protobuf.Timestamp
 	28, // 5: workfort.sentinel.v1.DeviceFacts.disk_usage:type_name -> workfort.sentinel.v1.DiskUsage
 	29, // 6: workfort.sentinel.v1.DeviceFacts.packages:type_name -> workfort.sentinel.v1.PackageInventorySummary
-	30, // 7: workfort.sentinel.v1.OperationStatus.state:type_name -> workfort.sentinel.v1.DeviceOperationState
-	31, // 8: workfort.sentinel.v1.NoticeDelivery.delivery_channel:type_name -> workfort.sentinel.v1.NoticeDeliveryChannel
-	5,  // 9: workfort.sentinel.v1.CheckInRequest.facts:type_name -> workfort.sentinel.v1.DeviceFacts
-	32, // 10: workfort.sentinel.v1.CheckInRequest.reported_posture:type_name -> workfort.sentinel.v1.HardwarePosture
-	33, // 11: workfort.sentinel.v1.CheckInRequest.attestation_report:type_name -> workfort.sentinel.v1.AttestationReport
-	6,  // 12: workfort.sentinel.v1.CheckInRequest.operations:type_name -> workfort.sentinel.v1.OperationStatus
-	7,  // 13: workfort.sentinel.v1.CheckInRequest.notice_deliveries:type_name -> workfort.sentinel.v1.NoticeDelivery
-	34, // 14: workfort.sentinel.v1.PendingAction.normalized_action:type_name -> workfort.sentinel.v1.NormalizedAction
-	35, // 15: workfort.sentinel.v1.PendingAction.restart_policy:type_name -> workfort.sentinel.v1.RestartPolicy
-	27, // 16: workfort.sentinel.v1.ReleaseDirective.released_at:type_name -> google.protobuf.Timestamp
-	10, // 17: workfort.sentinel.v1.CheckInResponse.release:type_name -> workfort.sentinel.v1.ReleaseDirective
-	9,  // 18: workfort.sentinel.v1.CheckInResponse.pending_actions:type_name -> workfort.sentinel.v1.PendingAction
-	36, // 19: workfort.sentinel.v1.CheckInResponse.restart_notices:type_name -> workfort.sentinel.v1.RestartNotice
-	37, // 20: workfort.sentinel.v1.ClaimActionResponse.operation:type_name -> workfort.sentinel.v1.DeviceOperation
-	35, // 21: workfort.sentinel.v1.ClaimActionResponse.restart_policy:type_name -> workfort.sentinel.v1.RestartPolicy
-	30, // 22: workfort.sentinel.v1.ReportResultRequest.state:type_name -> workfort.sentinel.v1.DeviceOperationState
-	14, // 23: workfort.sentinel.v1.ReportResultRequest.progress:type_name -> workfort.sentinel.v1.OperationProgress
-	38, // 24: workfort.sentinel.v1.ReportResultRequest.output:type_name -> workfort.sentinel.v1.OutputChunk
-	39, // 25: workfort.sentinel.v1.ReportResultRequest.failure_reason:type_name -> workfort.sentinel.v1.FailureReason
-	40, // 26: workfort.sentinel.v1.ReportResultRequest.verification:type_name -> workfort.sentinel.v1.VerificationResult
-	37, // 27: workfort.sentinel.v1.ReportResultResponse.operation:type_name -> workfort.sentinel.v1.DeviceOperation
-	36, // 28: workfort.sentinel.v1.ReportResultResponse.restart_notice:type_name -> workfort.sentinel.v1.RestartNotice
-	0,  // 29: workfort.sentinel.v1.RestartDecision.choice:type_name -> workfort.sentinel.v1.RestartChoice
-	27, // 30: workfort.sentinel.v1.RestartDecision.defer_until:type_name -> google.protobuf.Timestamp
-	17, // 31: workfort.sentinel.v1.RestartDecisionRequest.decision:type_name -> workfort.sentinel.v1.RestartDecision
-	36, // 32: workfort.sentinel.v1.RestartDecisionResponse.restart_notice:type_name -> workfort.sentinel.v1.RestartNotice
-	41, // 33: workfort.sentinel.v1.ReleaseAckResponse.state:type_name -> workfort.sentinel.v1.DeviceState
-	1,  // 34: workfort.sentinel.v1.LocalActivity.kind:type_name -> workfort.sentinel.v1.LocalActivityKind
-	27, // 35: workfort.sentinel.v1.LocalActivity.started_at:type_name -> google.protobuf.Timestamp
-	41, // 36: workfort.sentinel.v1.LocalDeviceStatus.state:type_name -> workfort.sentinel.v1.DeviceState
-	22, // 37: workfort.sentinel.v1.LocalDeviceStatus.activities:type_name -> workfort.sentinel.v1.LocalActivity
-	36, // 38: workfort.sentinel.v1.LocalDeviceStatus.restart_notice:type_name -> workfort.sentinel.v1.RestartNotice
-	39, // [39:39] is the sub-list for method output_type
-	39, // [39:39] is the sub-list for method input_type
-	39, // [39:39] is the sub-list for extension type_name
-	39, // [39:39] is the sub-list for extension extendee
-	0,  // [0:39] is the sub-list for field type_name
+	27, // 7: workfort.sentinel.v1.DeviceFacts.disk_usage_measured_at:type_name -> google.protobuf.Timestamp
+	30, // 8: workfort.sentinel.v1.DeviceFacts.scope_client:type_name -> workfort.sentinel.v1.ScopeClientInfo
+	31, // 9: workfort.sentinel.v1.OperationStatus.state:type_name -> workfort.sentinel.v1.DeviceOperationState
+	32, // 10: workfort.sentinel.v1.NoticeDelivery.delivery_channel:type_name -> workfort.sentinel.v1.NoticeDeliveryChannel
+	5,  // 11: workfort.sentinel.v1.CheckInRequest.facts:type_name -> workfort.sentinel.v1.DeviceFacts
+	33, // 12: workfort.sentinel.v1.CheckInRequest.reported_posture:type_name -> workfort.sentinel.v1.HardwarePosture
+	34, // 13: workfort.sentinel.v1.CheckInRequest.attestation_report:type_name -> workfort.sentinel.v1.AttestationReport
+	6,  // 14: workfort.sentinel.v1.CheckInRequest.operations:type_name -> workfort.sentinel.v1.OperationStatus
+	7,  // 15: workfort.sentinel.v1.CheckInRequest.notice_deliveries:type_name -> workfort.sentinel.v1.NoticeDelivery
+	35, // 16: workfort.sentinel.v1.PendingAction.normalized_action:type_name -> workfort.sentinel.v1.NormalizedAction
+	36, // 17: workfort.sentinel.v1.PendingAction.restart_policy:type_name -> workfort.sentinel.v1.RestartPolicy
+	27, // 18: workfort.sentinel.v1.ReleaseDirective.released_at:type_name -> google.protobuf.Timestamp
+	10, // 19: workfort.sentinel.v1.CheckInResponse.release:type_name -> workfort.sentinel.v1.ReleaseDirective
+	9,  // 20: workfort.sentinel.v1.CheckInResponse.pending_actions:type_name -> workfort.sentinel.v1.PendingAction
+	37, // 21: workfort.sentinel.v1.CheckInResponse.restart_notices:type_name -> workfort.sentinel.v1.RestartNotice
+	38, // 22: workfort.sentinel.v1.ClaimActionResponse.operation:type_name -> workfort.sentinel.v1.DeviceOperation
+	36, // 23: workfort.sentinel.v1.ClaimActionResponse.restart_policy:type_name -> workfort.sentinel.v1.RestartPolicy
+	31, // 24: workfort.sentinel.v1.ReportResultRequest.state:type_name -> workfort.sentinel.v1.DeviceOperationState
+	14, // 25: workfort.sentinel.v1.ReportResultRequest.progress:type_name -> workfort.sentinel.v1.OperationProgress
+	39, // 26: workfort.sentinel.v1.ReportResultRequest.output:type_name -> workfort.sentinel.v1.OutputChunk
+	40, // 27: workfort.sentinel.v1.ReportResultRequest.failure_reason:type_name -> workfort.sentinel.v1.FailureReason
+	41, // 28: workfort.sentinel.v1.ReportResultRequest.verification:type_name -> workfort.sentinel.v1.VerificationResult
+	38, // 29: workfort.sentinel.v1.ReportResultResponse.operation:type_name -> workfort.sentinel.v1.DeviceOperation
+	37, // 30: workfort.sentinel.v1.ReportResultResponse.restart_notice:type_name -> workfort.sentinel.v1.RestartNotice
+	0,  // 31: workfort.sentinel.v1.RestartDecision.choice:type_name -> workfort.sentinel.v1.RestartChoice
+	27, // 32: workfort.sentinel.v1.RestartDecision.defer_until:type_name -> google.protobuf.Timestamp
+	17, // 33: workfort.sentinel.v1.RestartDecisionRequest.decision:type_name -> workfort.sentinel.v1.RestartDecision
+	37, // 34: workfort.sentinel.v1.RestartDecisionResponse.restart_notice:type_name -> workfort.sentinel.v1.RestartNotice
+	42, // 35: workfort.sentinel.v1.ReleaseAckResponse.state:type_name -> workfort.sentinel.v1.DeviceState
+	1,  // 36: workfort.sentinel.v1.LocalActivity.kind:type_name -> workfort.sentinel.v1.LocalActivityKind
+	27, // 37: workfort.sentinel.v1.LocalActivity.started_at:type_name -> google.protobuf.Timestamp
+	42, // 38: workfort.sentinel.v1.LocalDeviceStatus.state:type_name -> workfort.sentinel.v1.DeviceState
+	22, // 39: workfort.sentinel.v1.LocalDeviceStatus.activities:type_name -> workfort.sentinel.v1.LocalActivity
+	37, // 40: workfort.sentinel.v1.LocalDeviceStatus.restart_notice:type_name -> workfort.sentinel.v1.RestartNotice
+	41, // [41:41] is the sub-list for method output_type
+	41, // [41:41] is the sub-list for method input_type
+	41, // [41:41] is the sub-list for extension type_name
+	41, // [41:41] is the sub-list for extension extendee
+	0,  // [0:41] is the sub-list for field type_name
 }
 
 func init() { file_workfort_sentinel_v1_device_protocol_proto_init() }
@@ -1900,6 +2027,7 @@ func file_workfort_sentinel_v1_device_protocol_proto_init() {
 		(*RenewDeviceCredentialResponse_Credential)(nil),
 		(*RenewDeviceCredentialResponse_Release)(nil),
 	}
+	file_workfort_sentinel_v1_device_protocol_proto_msgTypes[3].OneofWrappers = []any{}
 	file_workfort_sentinel_v1_device_protocol_proto_msgTypes[12].OneofWrappers = []any{}
 	file_workfort_sentinel_v1_device_protocol_proto_msgTypes[13].OneofWrappers = []any{}
 	type x struct{}

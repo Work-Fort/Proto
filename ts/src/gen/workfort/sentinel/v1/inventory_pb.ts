@@ -16,7 +16,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/sentinel/v1/inventory.proto.
  */
 export const file_workfort_sentinel_v1_inventory: GenFile = /*@__PURE__*/
-  fileDesc("CiR3b3JrZm9ydC9zZW50aW5lbC92MS9pbnZlbnRvcnkucHJvdG8SFHdvcmtmb3J0LnNlbnRpbmVsLnYxIkgKCURpc2tVc2FnZRISCgp1c2VkX2J5dGVzGAEgASgDEhMKC3RvdGFsX2J5dGVzGAIgASgDEhIKCmZyZWVfYnl0ZXMYAyABKAMikAMKF1BhY2thZ2VJbnZlbnRvcnlTdW1tYXJ5Ej0KD3BhY2thZ2VfbWFuYWdlchgBIAEoDjIkLndvcmtmb3J0LnNlbnRpbmVsLnYxLlBhY2thZ2VNYW5hZ2VyEhwKD2luc3RhbGxlZF9jb3VudBgCIAEoBUgAiAEBEiEKFHBlbmRpbmdfdXBkYXRlX2NvdW50GAMgASgFSAGIAQESKgodcGVuZGluZ19zZWN1cml0eV91cGRhdGVfY291bnQYBCABKAVIAogBARJCChJ1cGRhdGVfY2hlY2tfc3RhdGUYBSABKA4yJi53b3JrZm9ydC5zZW50aW5lbC52MS5VcGRhdGVDaGVja1N0YXRlEjYKEnVwZGF0ZXNfY2hlY2tlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCEgoQX2luc3RhbGxlZF9jb3VudEIXChVfcGVuZGluZ191cGRhdGVfY291bnRCIAoeX3BlbmRpbmdfc2VjdXJpdHlfdXBkYXRlX2NvdW50IsYICgZEZXZpY2USEQoJZGV2aWNlX2lkGAEgASgJEh0KFWVucm9sbG1lbnRfZ2VuZXJhdGlvbhgCIAEoAxIQCghob3N0bmFtZRgDIAEoCRIxCglvc19mYW1pbHkYBCABKA4yHi53b3JrZm9ydC5zZW50aW5lbC52MS5Pc0ZhbWlseRIPCgdvc19uYW1lGAUgASgJEhIKCm9zX3ZlcnNpb24YBiABKAkSRgoUcmVwb3J0ZWRfZm9ybV9mYWN0b3IYByABKA4yKC53b3JrZm9ydC5zZW50aW5lbC52MS5SZXBvcnRlZEZvcm1GYWN0b3ISFQoIY2xhc3NfaWQYCCABKAlIAIgBARIRCglncm91cF9pZHMYCSADKAkSEwoLYXNzaWduZWRfdG8YCiABKAkSLQoJYm9vdF90aW1lGAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIzCgpkaXNrX3VzYWdlGAwgASgLMh8ud29ya2ZvcnQuc2VudGluZWwudjEuRGlza1VzYWdlEjAKBXN0YXRlGA0gASgOMiEud29ya2ZvcnQuc2VudGluZWwudjEuRGV2aWNlU3RhdGUSOwoOa2V5X3Byb3RlY3Rpb24YDiABKA4yIy53b3JrZm9ydC5zZW50aW5lbC52MS5LZXlQcm90ZWN0aW9uEj8KEHJlcG9ydGVkX3Bvc3R1cmUYDyABKAsyJS53b3JrZm9ydC5zZW50aW5lbC52MS5IYXJkd2FyZVBvc3R1cmUSPwoQdmVyaWZpZWRfcG9zdHVyZRgQIAEoCzIlLndvcmtmb3J0LnNlbnRpbmVsLnYxLlZlcmlmaWVkUG9zdHVyZRI/CghwYWNrYWdlcxgRIAEoCzItLndvcmtmb3J0LnNlbnRpbmVsLnYxLlBhY2thZ2VJbnZlbnRvcnlTdW1tYXJ5Ei8KC2Vucm9sbGVkX2F0GBIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI0ChBsYXN0X2NoZWNrX2luX2F0GBMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI4ChRyZWxlYXNlX3JlcXVlc3RlZF9hdBgUIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoLcmVsZWFzZWRfYXQYFSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEiAKE2xhdGVzdF9vcGVyYXRpb25faWQYFiABKAlIAYgBARJPChZsYXRlc3Rfb3BlcmF0aW9uX3N0YXRlGBcgASgOMioud29ya2ZvcnQuc2VudGluZWwudjEuRGV2aWNlT3BlcmF0aW9uU3RhdGVIAogBAUILCglfY2xhc3NfaWRCFgoUX2xhdGVzdF9vcGVyYXRpb25faWRCGQoXX2xhdGVzdF9vcGVyYXRpb25fc3RhdGUiuAEKEkxpc3REZXZpY2VzUmVxdWVzdBIQCghjbGFzc19pZBgBIAEoCRIVCg13aXRob3V0X2NsYXNzGAIgASgIEhAKCGdyb3VwX2lkGAMgASgJEjAKBXN0YXRlGAQgASgOMiEud29ya2ZvcnQuc2VudGluZWwudjEuRGV2aWNlU3RhdGUSDgoGc2VhcmNoGAUgASgJEhEKCXBhZ2Vfc2l6ZRgGIAEoBRISCgpwYWdlX3Rva2VuGAcgASgJIu4BChNMaXN0RGV2aWNlc1Jlc3BvbnNlEi0KB2RldmljZXMYASADKAsyHC53b3JrZm9ydC5zZW50aW5lbC52MS5EZXZpY2USFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJEhMKC3RvdGFsX2NvdW50GAMgASgFEjwKDGNsYXNzX2NvdW50cxgEIAMoCzImLndvcmtmb3J0LnNlbnRpbmVsLnYxLkRldmljZUNsYXNzQ291bnQSPAoMc3RhdGVfY291bnRzGAUgAygLMiYud29ya2ZvcnQuc2VudGluZWwudjEuRGV2aWNlU3RhdGVDb3VudCJaChBEZXZpY2VTdGF0ZUNvdW50EjAKBXN0YXRlGAEgASgOMiEud29ya2ZvcnQuc2VudGluZWwudjEuRGV2aWNlU3RhdGUSFAoMZGV2aWNlX2NvdW50GAIgASgFIooBChBEZXZpY2VDbGFzc0NvdW50EhUKCGNsYXNzX2lkGAEgASgJSACIAQESFAoMZGV2aWNlX2NvdW50GAIgASgFEjwKDHN0YXRlX2NvdW50cxgDIAMoCzImLndvcmtmb3J0LnNlbnRpbmVsLnYxLkRldmljZVN0YXRlQ291bnRCCwoJX2NsYXNzX2lkIiUKEEdldERldmljZVJlcXVlc3QSEQoJZGV2aWNlX2lkGAEgASgJIkEKEUdldERldmljZVJlc3BvbnNlEiwKBmRldmljZRgBIAEoCzIcLndvcmtmb3J0LnNlbnRpbmVsLnYxLkRldmljZSJSChNVcGRhdGVEZXZpY2VSZXF1ZXN0EhEKCWRldmljZV9pZBgBIAEoCRIYCgthc3NpZ25lZF90bxgCIAEoCUgAiAEBQg4KDF9hc3NpZ25lZF90byJEChRVcGRhdGVEZXZpY2VSZXNwb25zZRIsCgZkZXZpY2UYASABKAsyHC53b3JrZm9ydC5zZW50aW5lbC52MS5EZXZpY2UiqQEKC0RldmljZUNsYXNzEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDAoEaWNvbhgDIAEoCRISCgpzb3J0X29yZGVyGAQgASgFEi4KCmNyZWF0ZWRfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCnVwZGF0ZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIk8KGUxpc3REZXZpY2VDbGFzc2VzUmVzcG9uc2USMgoHY2xhc3NlcxgBIAMoCzIhLndvcmtmb3J0LnNlbnRpbmVsLnYxLkRldmljZUNsYXNzIl4KGENyZWF0ZURldmljZUNsYXNzUmVxdWVzdBIMCgRuYW1lGAEgASgJEgwKBGljb24YAiABKAkSFwoKc29ydF9vcmRlchgDIAEoBUgAiAEBQg0KC19zb3J0X29yZGVyIlQKGUNyZWF0ZURldmljZUNsYXNzUmVzcG9uc2USNwoMZGV2aWNlX2NsYXNzGAEgASgLMiEud29ya2ZvcnQuc2VudGluZWwudjEuRGV2aWNlQ2xhc3MiKQoVR2V0RGV2aWNlQ2xhc3NSZXF1ZXN0EhAKCGNsYXNzX2lkGAEgASgJIlEKFkdldERldmljZUNsYXNzUmVzcG9uc2USNwoMZGV2aWNlX2NsYXNzGAEgASgLMiEud29ya2ZvcnQuc2VudGluZWwudjEuRGV2aWNlQ2xhc3MijAEKGFVwZGF0ZURldmljZUNsYXNzUmVxdWVzdBIQCghjbGFzc19pZBgBIAEoCRIRCgRuYW1lGAIgASgJSACIAQESEQoEaWNvbhgDIAEoCUgBiAEBEhcKCnNvcnRfb3JkZXIYBCABKAVIAogBAUIHCgVfbmFtZUIHCgVfaWNvbkINCgtfc29ydF9vcmRlciJUChlVcGRhdGVEZXZpY2VDbGFzc1Jlc3BvbnNlEjcKDGRldmljZV9jbGFzcxgBIAEoCzIhLndvcmtmb3J0LnNlbnRpbmVsLnYxLkRldmljZUNsYXNzIiwKGERlbGV0ZURldmljZUNsYXNzUmVxdWVzdBIQCghjbGFzc19pZBgBIAEoCSJfChlEZWxldGVEZXZpY2VDbGFzc1Jlc3BvbnNlEh8KF3VuYXNzaWduZWRfZGV2aWNlX2NvdW50GAEgASgFEiEKGWNhbmNlbGxlZF9vcGVyYXRpb25fY291bnQYAiABKAUiUQoYQXNzaWduRGV2aWNlQ2xhc3NSZXF1ZXN0EhEKCWRldmljZV9pZBgBIAEoCRIVCghjbGFzc19pZBgCIAEoCUgAiAEBQgsKCV9jbGFzc19pZCJJChlBc3NpZ25EZXZpY2VDbGFzc1Jlc3BvbnNlEiwKBmRldmljZRgBIAEoCzIcLndvcmtmb3J0LnNlbnRpbmVsLnYxLkRldmljZSJWChxCdWxrQXNzaWduRGV2aWNlQ2xhc3NSZXF1ZXN0EhIKCmRldmljZV9pZHMYASADKAkSFQoIY2xhc3NfaWQYAiABKAlIAIgBAUILCglfY2xhc3NfaWQiNgodQnVsa0Fzc2lnbkRldmljZUNsYXNzUmVzcG9uc2USFQoNY2hhbmdlZF9jb3VudBgBIAEoBSKyAQoLRGV2aWNlR3JvdXASCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRITCgtkZXNjcmlwdGlvbhgDIAEoCRIUCgxkZXZpY2VfY291bnQYBCABKAUSLgoKY3JlYXRlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiUAoXTGlzdERldmljZUdyb3Vwc1JlcXVlc3QSDgoGc2VhcmNoGAEgASgJEhEKCXBhZ2Vfc2l6ZRgCIAEoBRISCgpwYWdlX3Rva2VuGAMgASgJImYKGExpc3REZXZpY2VHcm91cHNSZXNwb25zZRIxCgZncm91cHMYASADKAsyIS53b3JrZm9ydC5zZW50aW5lbC52MS5EZXZpY2VHcm91cBIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiPQoYQ3JlYXRlRGV2aWNlR3JvdXBSZXF1ZXN0EgwKBG5hbWUYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkiTQoZQ3JlYXRlRGV2aWNlR3JvdXBSZXNwb25zZRIwCgVncm91cBgBIAEoCzIhLndvcmtmb3J0LnNlbnRpbmVsLnYxLkRldmljZUdyb3VwIikKFUdldERldmljZUdyb3VwUmVxdWVzdBIQCghncm91cF9pZBgBIAEoCSJKChZHZXREZXZpY2VHcm91cFJlc3BvbnNlEjAKBWdyb3VwGAEgASgLMiEud29ya2ZvcnQuc2VudGluZWwudjEuRGV2aWNlR3JvdXAicgoYVXBkYXRlRGV2aWNlR3JvdXBSZXF1ZXN0EhAKCGdyb3VwX2lkGAEgASgJEhEKBG5hbWUYAiABKAlIAIgBARIYCgtkZXNjcmlwdGlvbhgDIAEoCUgBiAEBQgcKBV9uYW1lQg4KDF9kZXNjcmlwdGlvbiJNChlVcGRhdGVEZXZpY2VHcm91cFJlc3BvbnNlEjAKBWdyb3VwGAEgASgLMiEud29ya2ZvcnQuc2VudGluZWwudjEuRGV2aWNlR3JvdXAiLAoYRGVsZXRlRGV2aWNlR3JvdXBSZXF1ZXN0EhAKCGdyb3VwX2lkGAEgASgJIlwKGURlbGV0ZURldmljZUdyb3VwUmVzcG9uc2USHAoUcmVtb3ZlZF9kZXZpY2VfY291bnQYASABKAUSIQoZY2FuY2VsbGVkX29wZXJhdGlvbl9jb3VudBgCIAEoBSJmCh9DaGFuZ2VEZXZpY2VHcm91cE1lbWJlcnNSZXF1ZXN0EhAKCGdyb3VwX2lkGAEgASgJEhYKDmFkZF9kZXZpY2VfaWRzGAIgAygJEhkKEXJlbW92ZV9kZXZpY2VfaWRzGAMgAygJIlQKIENoYW5nZURldmljZUdyb3VwTWVtYmVyc1Jlc3BvbnNlEjAKBWdyb3VwGAEgASgLMiEud29ya2ZvcnQuc2VudGluZWwudjEuRGV2aWNlR3JvdXAqwAEKElJlcG9ydGVkRm9ybUZhY3RvchIkCiBSRVBPUlRFRF9GT1JNX0ZBQ1RPUl9VTlNQRUNJRklFRBAAEh8KG1JFUE9SVEVEX0ZPUk1fRkFDVE9SX0xBUFRPUBABEiAKHFJFUE9SVEVEX0ZPUk1fRkFDVE9SX0RFU0tUT1AQAhIfChtSRVBPUlRFRF9GT1JNX0ZBQ1RPUl9TRVJWRVIQAxIgChxSRVBPUlRFRF9GT1JNX0ZBQ1RPUl9VTktOT1dOEAQq3AEKC0RldmljZVN0YXRlEhwKGERFVklDRV9TVEFURV9VTlNQRUNJRklFRBAAEhkKFURFVklDRV9TVEFURV9FTlJPTExFRBABEhcKE0RFVklDRV9TVEFURV9PTkxJTkUQAhIYChRERVZJQ0VfU1RBVEVfT0ZGTElORRADEiQKIERFVklDRV9TVEFURV9XQUlUSU5HX0ZPUl9SRVNUQVJUEAQSIAocREVWSUNFX1NUQVRFX1JFTEVBU0VfUEVORElORxAFEhkKFURFVklDRV9TVEFURV9SRUxFQVNFRBAGKmYKDlBhY2thZ2VNYW5hZ2VyEh8KG1BBQ0tBR0VfTUFOQUdFUl9VTlNQRUNJRklFRBAAEhcKE1BBQ0tBR0VfTUFOQUdFUl9ETkYQARIaChZQQUNLQUdFX01BTkFHRVJfUEFDTUFOEAIqdwoQVXBkYXRlQ2hlY2tTdGF0ZRIiCh5VUERBVEVfQ0hFQ0tfU1RBVEVfVU5TUEVDSUZJRUQQABIgChxVUERBVEVfQ0hFQ0tfU1RBVEVfU1VDQ0VFREVEEAESHQoZVVBEQVRFX0NIRUNLX1NUQVRFX0ZBSUxFRBACQkNaQWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9zZW50aW5lbC92MTtzZW50aW5lbHYxYgZwcm90bzM", [file_google_protobuf_timestamp, file_workfort_sentinel_v1_posture, file_workfort_sentinel_v1_rollout]);
+  fileDesc("CiR3b3JrZm9ydC9zZW50aW5lbC92MS9pbnZlbnRvcnkucHJvdG8SFHdvcmtmb3J0LnNlbnRpbmVsLnYxIkgKCURpc2tVc2FnZRISCgp1c2VkX2J5dGVzGAEgASgDEhMKC3RvdGFsX2J5dGVzGAIgASgDEhIKCmZyZWVfYnl0ZXMYAyABKAMijwIKD1Njb3BlQ2xpZW50SW5mbxIhChRzY29wZV9jbGllbnRfdmVyc2lvbhgBIAEoCUgAiAEBEiIKFXNjb3BlX2luc3RhbGxfY2hhbm5lbBgCIAEoCUgBiAEBEkQKFnNjb3BlX3ZlcnNpb25fY3VycmVuY3kYAyABKA4yJC53b3JrZm9ydC5zZW50aW5lbC52MS5VcGRhdGVDdXJyZW5jeRI8ChhzY29wZV92ZXJzaW9uX2NoZWNrZWRfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQhcKFV9zY29wZV9jbGllbnRfdmVyc2lvbkIYChZfc2NvcGVfaW5zdGFsbF9jaGFubmVsIpMDChdQYWNrYWdlSW52ZW50b3J5U3VtbWFyeRI9Cg9wYWNrYWdlX21hbmFnZXIYASABKA4yJC53b3JrZm9ydC5zZW50aW5lbC52MS5QYWNrYWdlTWFuYWdlchIcCg9pbnN0YWxsZWRfY291bnQYAiABKAVIAIgBARIhChRwZW5kaW5nX3VwZGF0ZV9jb3VudBgDIAEoBUgBiAEBEioKHXBlbmRpbmdfc2VjdXJpdHlfdXBkYXRlX2NvdW50GAQgASgFSAKIAQESQwoRbGFzdF9jaGVja19yZXN1bHQYBSABKA4yKC53b3JrZm9ydC5zZW50aW5lbC52MS5QYWNrYWdlQ2hlY2tSZXN1bHQSOAoUbGFzdF91cGRhdGVfY2hlY2tfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wQhIKEF9pbnN0YWxsZWRfY291bnRCFwoVX3BlbmRpbmdfdXBkYXRlX2NvdW50QiAKHl9wZW5kaW5nX3NlY3VyaXR5X3VwZGF0ZV9jb3VudCLKCwoGRGV2aWNlEhEKCWRldmljZV9pZBgBIAEoCRIdChVlbnJvbGxtZW50X2dlbmVyYXRpb24YAiABKAMSEAoIaG9zdG5hbWUYAyABKAkSMQoJb3NfZmFtaWx5GAQgASgOMh4ud29ya2ZvcnQuc2VudGluZWwudjEuT3NGYW1pbHkSFgoOb3NfcHJldHR5X25hbWUYBSABKAkSEgoKb3NfdmVyc2lvbhgGIAEoCRJGChRyZXBvcnRlZF9mb3JtX2ZhY3RvchgHIAEoDjIoLndvcmtmb3J0LnNlbnRpbmVsLnYxLlJlcG9ydGVkRm9ybUZhY3RvchIVCghjbGFzc19pZBgIIAEoCUgAiAEBEhEKCWdyb3VwX2lkcxgJIAMoCRITCgthc3NpZ25lZF90bxgKIAEoCRItCglib290X3RpbWUYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjMKCmRpc2tfdXNhZ2UYDCABKAsyHy53b3JrZm9ydC5zZW50aW5lbC52MS5EaXNrVXNhZ2USMAoFc3RhdGUYDSABKA4yIS53b3JrZm9ydC5zZW50aW5lbC52MS5EZXZpY2VTdGF0ZRI7Cg5rZXlfcHJvdGVjdGlvbhgOIAEoDjIjLndvcmtmb3J0LnNlbnRpbmVsLnYxLktleVByb3RlY3Rpb24SPwoQcmVwb3J0ZWRfcG9zdHVyZRgPIAEoCzIlLndvcmtmb3J0LnNlbnRpbmVsLnYxLkhhcmR3YXJlUG9zdHVyZRI/ChB2ZXJpZmllZF9wb3N0dXJlGBAgASgLMiUud29ya2ZvcnQuc2VudGluZWwudjEuVmVyaWZpZWRQb3N0dXJlEj8KCHBhY2thZ2VzGBEgASgLMi0ud29ya2ZvcnQuc2VudGluZWwudjEuUGFja2FnZUludmVudG9yeVN1bW1hcnkSLwoLZW5yb2xsZWRfYXQYEiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjAKDGxhc3Rfc2Vlbl9hdBgTIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASOAoUcmVsZWFzZV9yZXF1ZXN0ZWRfYXQYFCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KC3JlbGVhc2VkX2F0GBUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIgChNsYXRlc3Rfb3BlcmF0aW9uX2lkGBYgASgJSAGIAQESTwoWbGF0ZXN0X29wZXJhdGlvbl9zdGF0ZRgXIAEoDjIqLndvcmtmb3J0LnNlbnRpbmVsLnYxLkRldmljZU9wZXJhdGlvblN0YXRlSAKIAQESOgoWZGlza191c2FnZV9yZXBvcnRlZF9hdBgYIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASQgoSdXBkYXRlX2NoZWNrX3N0YXRlGBkgASgOMiYud29ya2ZvcnQuc2VudGluZWwudjEuVXBkYXRlQ2hlY2tTdGF0ZRIPCgdib290X2lkGBogASgJEhYKDmtlcm5lbF92ZXJzaW9uGBsgASgJEgwKBGFyY2gYHCABKAkSFgoOZGFlbW9uX3ZlcnNpb24YHSABKAkSLgohc3VwcG9ydHNfcGFydGlhbF9zZWN1cml0eV91cGRhdGVzGB4gASgISAOIAQESHQoVbG9jYWxfYWN0aXZlX3Nlc3Npb25zGB8gAygJEjsKDHNjb3BlX2NsaWVudBggIAEoCzIlLndvcmtmb3J0LnNlbnRpbmVsLnYxLlNjb3BlQ2xpZW50SW5mb0ILCglfY2xhc3NfaWRCFgoUX2xhdGVzdF9vcGVyYXRpb25faWRCGQoXX2xhdGVzdF9vcGVyYXRpb25fc3RhdGVCJAoiX3N1cHBvcnRzX3BhcnRpYWxfc2VjdXJpdHlfdXBkYXRlcyK4AQoSTGlzdERldmljZXNSZXF1ZXN0EhAKCGNsYXNzX2lkGAEgASgJEhUKDXdpdGhvdXRfY2xhc3MYAiABKAgSEAoIZ3JvdXBfaWQYAyABKAkSMAoFc3RhdGUYBCABKA4yIS53b3JrZm9ydC5zZW50aW5lbC52MS5EZXZpY2VTdGF0ZRIOCgZzZWFyY2gYBSABKAkSEQoJcGFnZV9zaXplGAYgASgFEhIKCnBhZ2VfdG9rZW4YByABKAkitwIKE0xpc3REZXZpY2VzUmVzcG9uc2USLQoHZGV2aWNlcxgBIAMoCzIcLndvcmtmb3J0LnNlbnRpbmVsLnYxLkRldmljZRIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkSEwoLdG90YWxfY291bnQYAyABKAUSPAoMY2xhc3NfY291bnRzGAQgAygLMiYud29ya2ZvcnQuc2VudGluZWwudjEuRGV2aWNlQ2xhc3NDb3VudBI8CgxzdGF0ZV9jb3VudHMYBSADKAsyJi53b3JrZm9ydC5zZW50aW5lbC52MS5EZXZpY2VTdGF0ZUNvdW50EkcKEmNsYXNzX2dyb3VwX2NvdW50cxgGIAMoCzIrLndvcmtmb3J0LnNlbnRpbmVsLnYxLkRldmljZUNsYXNzR3JvdXBDb3VudCKzAQoVRGV2aWNlQ2xhc3NHcm91cENvdW50EhUKCGNsYXNzX2lkGAEgASgJSACIAQESFQoIZ3JvdXBfaWQYAiABKAlIAYgBARIUCgxkZXZpY2VfY291bnQYAyABKAUSPAoMc3RhdGVfY291bnRzGAQgAygLMiYud29ya2ZvcnQuc2VudGluZWwudjEuRGV2aWNlU3RhdGVDb3VudEILCglfY2xhc3NfaWRCCwoJX2dyb3VwX2lkIloKEERldmljZVN0YXRlQ291bnQSMAoFc3RhdGUYASABKA4yIS53b3JrZm9ydC5zZW50aW5lbC52MS5EZXZpY2VTdGF0ZRIUCgxkZXZpY2VfY291bnQYAiABKAUiigEKEERldmljZUNsYXNzQ291bnQSFQoIY2xhc3NfaWQYASABKAlIAIgBARIUCgxkZXZpY2VfY291bnQYAiABKAUSPAoMc3RhdGVfY291bnRzGAMgAygLMiYud29ya2ZvcnQuc2VudGluZWwudjEuRGV2aWNlU3RhdGVDb3VudEILCglfY2xhc3NfaWQiJQoQR2V0RGV2aWNlUmVxdWVzdBIRCglkZXZpY2VfaWQYASABKAkiQQoRR2V0RGV2aWNlUmVzcG9uc2USLAoGZGV2aWNlGAEgASgLMhwud29ya2ZvcnQuc2VudGluZWwudjEuRGV2aWNlIlIKE1VwZGF0ZURldmljZVJlcXVlc3QSEQoJZGV2aWNlX2lkGAEgASgJEhgKC2Fzc2lnbmVkX3RvGAIgASgJSACIAQFCDgoMX2Fzc2lnbmVkX3RvIkQKFFVwZGF0ZURldmljZVJlc3BvbnNlEiwKBmRldmljZRgBIAEoCzIcLndvcmtmb3J0LnNlbnRpbmVsLnYxLkRldmljZSKpAQoLRGV2aWNlQ2xhc3MSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRIMCgRpY29uGAMgASgJEhIKCnNvcnRfb3JkZXIYBCABKAUSLgoKY3JlYXRlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiTwoZTGlzdERldmljZUNsYXNzZXNSZXNwb25zZRIyCgdjbGFzc2VzGAEgAygLMiEud29ya2ZvcnQuc2VudGluZWwudjEuRGV2aWNlQ2xhc3MiXgoYQ3JlYXRlRGV2aWNlQ2xhc3NSZXF1ZXN0EgwKBG5hbWUYASABKAkSDAoEaWNvbhgCIAEoCRIXCgpzb3J0X29yZGVyGAMgASgFSACIAQFCDQoLX3NvcnRfb3JkZXIiVAoZQ3JlYXRlRGV2aWNlQ2xhc3NSZXNwb25zZRI3CgxkZXZpY2VfY2xhc3MYASABKAsyIS53b3JrZm9ydC5zZW50aW5lbC52MS5EZXZpY2VDbGFzcyIpChVHZXREZXZpY2VDbGFzc1JlcXVlc3QSEAoIY2xhc3NfaWQYASABKAkiUQoWR2V0RGV2aWNlQ2xhc3NSZXNwb25zZRI3CgxkZXZpY2VfY2xhc3MYASABKAsyIS53b3JrZm9ydC5zZW50aW5lbC52MS5EZXZpY2VDbGFzcyKMAQoYVXBkYXRlRGV2aWNlQ2xhc3NSZXF1ZXN0EhAKCGNsYXNzX2lkGAEgASgJEhEKBG5hbWUYAiABKAlIAIgBARIRCgRpY29uGAMgASgJSAGIAQESFwoKc29ydF9vcmRlchgEIAEoBUgCiAEBQgcKBV9uYW1lQgcKBV9pY29uQg0KC19zb3J0X29yZGVyIlQKGVVwZGF0ZURldmljZUNsYXNzUmVzcG9uc2USNwoMZGV2aWNlX2NsYXNzGAEgASgLMiEud29ya2ZvcnQuc2VudGluZWwudjEuRGV2aWNlQ2xhc3MiLAoYRGVsZXRlRGV2aWNlQ2xhc3NSZXF1ZXN0EhAKCGNsYXNzX2lkGAEgASgJIl8KGURlbGV0ZURldmljZUNsYXNzUmVzcG9uc2USHwoXdW5hc3NpZ25lZF9kZXZpY2VfY291bnQYASABKAUSIQoZY2FuY2VsbGVkX29wZXJhdGlvbl9jb3VudBgCIAEoBSJRChhBc3NpZ25EZXZpY2VDbGFzc1JlcXVlc3QSEQoJZGV2aWNlX2lkGAEgASgJEhUKCGNsYXNzX2lkGAIgASgJSACIAQFCCwoJX2NsYXNzX2lkIkkKGUFzc2lnbkRldmljZUNsYXNzUmVzcG9uc2USLAoGZGV2aWNlGAEgASgLMhwud29ya2ZvcnQuc2VudGluZWwudjEuRGV2aWNlIlYKHEJ1bGtBc3NpZ25EZXZpY2VDbGFzc1JlcXVlc3QSEgoKZGV2aWNlX2lkcxgBIAMoCRIVCghjbGFzc19pZBgCIAEoCUgAiAEBQgsKCV9jbGFzc19pZCI2Ch1CdWxrQXNzaWduRGV2aWNlQ2xhc3NSZXNwb25zZRIVCg1jaGFuZ2VkX2NvdW50GAEgASgFIrIBCgtEZXZpY2VHcm91cBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhMKC2Rlc2NyaXB0aW9uGAMgASgJEhQKDGRldmljZV9jb3VudBgEIAEoBRIuCgpjcmVhdGVkX2F0GAUgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgp1cGRhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJQChdMaXN0RGV2aWNlR3JvdXBzUmVxdWVzdBIOCgZzZWFyY2gYASABKAkSEQoJcGFnZV9zaXplGAIgASgFEhIKCnBhZ2VfdG9rZW4YAyABKAkiZgoYTGlzdERldmljZUdyb3Vwc1Jlc3BvbnNlEjEKBmdyb3VwcxgBIAMoCzIhLndvcmtmb3J0LnNlbnRpbmVsLnYxLkRldmljZUdyb3VwEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSI9ChhDcmVhdGVEZXZpY2VHcm91cFJlcXVlc3QSDAoEbmFtZRgBIAEoCRITCgtkZXNjcmlwdGlvbhgCIAEoCSJNChlDcmVhdGVEZXZpY2VHcm91cFJlc3BvbnNlEjAKBWdyb3VwGAEgASgLMiEud29ya2ZvcnQuc2VudGluZWwudjEuRGV2aWNlR3JvdXAiKQoVR2V0RGV2aWNlR3JvdXBSZXF1ZXN0EhAKCGdyb3VwX2lkGAEgASgJIkoKFkdldERldmljZUdyb3VwUmVzcG9uc2USMAoFZ3JvdXAYASABKAsyIS53b3JrZm9ydC5zZW50aW5lbC52MS5EZXZpY2VHcm91cCJyChhVcGRhdGVEZXZpY2VHcm91cFJlcXVlc3QSEAoIZ3JvdXBfaWQYASABKAkSEQoEbmFtZRgCIAEoCUgAiAEBEhgKC2Rlc2NyaXB0aW9uGAMgASgJSAGIAQFCBwoFX25hbWVCDgoMX2Rlc2NyaXB0aW9uIk0KGVVwZGF0ZURldmljZUdyb3VwUmVzcG9uc2USMAoFZ3JvdXAYASABKAsyIS53b3JrZm9ydC5zZW50aW5lbC52MS5EZXZpY2VHcm91cCIsChhEZWxldGVEZXZpY2VHcm91cFJlcXVlc3QSEAoIZ3JvdXBfaWQYASABKAkiXAoZRGVsZXRlRGV2aWNlR3JvdXBSZXNwb25zZRIcChRyZW1vdmVkX2RldmljZV9jb3VudBgBIAEoBRIhChljYW5jZWxsZWRfb3BlcmF0aW9uX2NvdW50GAIgASgFImYKH0NoYW5nZURldmljZUdyb3VwTWVtYmVyc1JlcXVlc3QSEAoIZ3JvdXBfaWQYASABKAkSFgoOYWRkX2RldmljZV9pZHMYAiADKAkSGQoRcmVtb3ZlX2RldmljZV9pZHMYAyADKAkiVAogQ2hhbmdlRGV2aWNlR3JvdXBNZW1iZXJzUmVzcG9uc2USMAoFZ3JvdXAYASABKAsyIS53b3JrZm9ydC5zZW50aW5lbC52MS5EZXZpY2VHcm91cCrAAQoSUmVwb3J0ZWRGb3JtRmFjdG9yEiQKIFJFUE9SVEVEX0ZPUk1fRkFDVE9SX1VOU1BFQ0lGSUVEEAASHwobUkVQT1JURURfRk9STV9GQUNUT1JfTEFQVE9QEAESIAocUkVQT1JURURfRk9STV9GQUNUT1JfREVTS1RPUBACEh8KG1JFUE9SVEVEX0ZPUk1fRkFDVE9SX1NFUlZFUhADEiAKHFJFUE9SVEVEX0ZPUk1fRkFDVE9SX1VOS05PV04QBCrcAQoLRGV2aWNlU3RhdGUSHAoYREVWSUNFX1NUQVRFX1VOU1BFQ0lGSUVEEAASGQoVREVWSUNFX1NUQVRFX0VOUk9MTEVEEAESFwoTREVWSUNFX1NUQVRFX09OTElORRACEhgKFERFVklDRV9TVEFURV9PRkZMSU5FEAMSJAogREVWSUNFX1NUQVRFX1dBSVRJTkdfRk9SX1JFU1RBUlQQBBIgChxERVZJQ0VfU1RBVEVfUkVMRUFTRV9QRU5ESU5HEAUSGQoVREVWSUNFX1NUQVRFX1JFTEVBU0VEEAYqZgoOUGFja2FnZU1hbmFnZXISHwobUEFDS0FHRV9NQU5BR0VSX1VOU1BFQ0lGSUVEEAASFwoTUEFDS0FHRV9NQU5BR0VSX0RORhABEhoKFlBBQ0tBR0VfTUFOQUdFUl9QQUNNQU4QAip/ChJQYWNrYWdlQ2hlY2tSZXN1bHQSJAogUEFDS0FHRV9DSEVDS19SRVNVTFRfVU5TUEVDSUZJRUQQABIiCh5QQUNLQUdFX0NIRUNLX1JFU1VMVF9TVUNDRUVERUQQARIfChtQQUNLQUdFX0NIRUNLX1JFU1VMVF9GQUlMRUQQAiqUAgoQVXBkYXRlQ2hlY2tTdGF0ZRIiCh5VUERBVEVfQ0hFQ0tfU1RBVEVfVU5TUEVDSUZJRUQQABImCiJVUERBVEVfQ0hFQ0tfU1RBVEVfTk9UX0NIRUNLRURfWUVUEAESIQodVVBEQVRFX0NIRUNLX1NUQVRFX1VQX1RPX0RBVEUQAhIlCiFVUERBVEVfQ0hFQ0tfU1RBVEVfVVBEQVRFX1dBSVRJTkcQAxIfChtVUERBVEVfQ0hFQ0tfU1RBVEVfVVBEQVRJTkcQBBIkCiBVUERBVEVfQ0hFQ0tfU1RBVEVfVVBEQVRFX0ZBSUxFRBAFEiMKH1VQREFURV9DSEVDS19TVEFURV9DSEVDS19GQUlMRUQQBip3Cg5VcGRhdGVDdXJyZW5jeRIfChtVUERBVEVfQ1VSUkVOQ1lfVU5TUEVDSUZJRUQQABIeChpVUERBVEVfQ1VSUkVOQ1lfVVBfVE9fREFURRABEiQKIFVQREFURV9DVVJSRU5DWV9VUERBVEVfQVZBSUxBQkxFEAJCQ1pBZ2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L3NlbnRpbmVsL3YxO3NlbnRpbmVsdjFiBnByb3RvMw", [file_google_protobuf_timestamp, file_workfort_sentinel_v1_posture, file_workfort_sentinel_v1_rollout]);
 
 /**
  * DiskUsage is the space of the filesystem at "/", and of no other disk. int64, so JSON
@@ -52,9 +52,53 @@ export const DiskUsageSchema: GenMessage<DiskUsage> = /*@__PURE__*/
   messageDesc(file_workfort_sentinel_v1_inventory, 0);
 
 /**
- * PackageInventorySummary is a summary of the packages on a device. A device is up to
- * date only if the last check SUCCEEDED, is recent and found nothing. An absent number,
- * an old or failed check and a check-in alone never mean that.
+ * ScopeClientInfo is the WorkFort app that is installed on an enrolled device, as the
+ * device reports it. It is apart from the daemon, and gives no rights. Apps on devices that
+ * aren't enrolled have no place here.
+ *
+ * @generated from message workfort.sentinel.v1.ScopeClientInfo
+ */
+export type ScopeClientInfo = Message<"workfort.sentinel.v1.ScopeClientInfo"> & {
+  /**
+   * Absent: not known.
+   *
+   * @generated from field: optional string scope_client_version = 1;
+   */
+  scopeClientVersion?: string | undefined;
+
+  /**
+   * Open name of where it was installed from, for example "aur" or "appimage". Absent: not
+   * known.
+   *
+   * @generated from field: optional string scope_install_channel = 2;
+   */
+  scopeInstallChannel?: string | undefined;
+
+  /**
+   * @generated from field: workfort.sentinel.v1.UpdateCurrency scope_version_currency = 3;
+   */
+  scopeVersionCurrency: UpdateCurrency;
+
+  /**
+   * When the device last looked for a newer version. Absent: never, and then the currency is
+   * UNSPECIFIED.
+   *
+   * @generated from field: google.protobuf.Timestamp scope_version_checked_at = 4;
+   */
+  scopeVersionCheckedAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message workfort.sentinel.v1.ScopeClientInfo.
+ * Use `create(ScopeClientInfoSchema)` to create a new message.
+ */
+export const ScopeClientInfoSchema: GenMessage<ScopeClientInfo> = /*@__PURE__*/
+  messageDesc(file_workfort_sentinel_v1_inventory, 1);
+
+/**
+ * PackageInventorySummary is a summary of the packages on a device. An absent
+ * number, an old or failed check and a check-in alone never mean that a device is up to
+ * date: see UpdateCheckState.
  *
  * @generated from message workfort.sentinel.v1.PackageInventorySummary
  */
@@ -84,17 +128,17 @@ export type PackageInventorySummary = Message<"workfort.sentinel.v1.PackageInven
   pendingSecurityUpdateCount?: number | undefined;
 
   /**
-   * @generated from field: workfort.sentinel.v1.UpdateCheckState update_check_state = 5;
+   * @generated from field: workfort.sentinel.v1.PackageCheckResult last_check_result = 5;
    */
-  updateCheckState: UpdateCheckState;
+  lastCheckResult: PackageCheckResult;
 
   /**
    * When the last check that SUCCEEDED was, by the clock of the device. The numbers of
    * updates are from then. Absent: never.
    *
-   * @generated from field: google.protobuf.Timestamp updates_checked_at = 6;
+   * @generated from field: google.protobuf.Timestamp last_update_check_at = 6;
    */
-  updatesCheckedAt?: Timestamp | undefined;
+  lastUpdateCheckAt?: Timestamp | undefined;
 };
 
 /**
@@ -102,11 +146,11 @@ export type PackageInventorySummary = Message<"workfort.sentinel.v1.PackageInven
  * Use `create(PackageInventorySummarySchema)` to create a new message.
  */
 export const PackageInventorySummarySchema: GenMessage<PackageInventorySummary> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 1);
+  messageDesc(file_workfort_sentinel_v1_inventory, 2);
 
 /**
  * Device is one enrolled device. What the device reported is as it was at
- * last_check_in_at, and not live.
+ * last_seen_at, and not live.
  *
  * @generated from message workfort.sentinel.v1.Device
  */
@@ -138,11 +182,11 @@ export type Device = Message<"workfort.sentinel.v1.Device"> & {
   osFamily: OsFamily;
 
   /**
-   * Name of the distribution for people, for example "Omarchy". Reported.
+   * Name of the distribution for people, for example "Fedora Linux 43". Reported.
    *
-   * @generated from field: string os_name = 5;
+   * @generated from field: string os_pretty_name = 5;
    */
-  osName: string;
+  osPrettyName: string;
 
   /**
    * Reported. Empty for a system without versions.
@@ -234,9 +278,9 @@ export type Device = Message<"workfort.sentinel.v1.Device"> & {
   /**
    * By Sentinel's clock. Absent: never.
    *
-   * @generated from field: google.protobuf.Timestamp last_check_in_at = 19;
+   * @generated from field: google.protobuf.Timestamp last_seen_at = 19;
    */
-  lastCheckInAt?: Timestamp | undefined;
+  lastSeenAt?: Timestamp | undefined;
 
   /**
    * When the Fort released it. Absent before.
@@ -265,6 +309,61 @@ export type Device = Message<"workfort.sentinel.v1.Device"> & {
    * @generated from field: optional workfort.sentinel.v1.DeviceOperationState latest_operation_state = 23;
    */
   latestOperationState?: DeviceOperationState | undefined;
+
+  /**
+   * When disk_usage was measured. Absent exactly when that is.
+   *
+   * @generated from field: google.protobuf.Timestamp disk_usage_reported_at = 24;
+   */
+  diskUsageReportedAt?: Timestamp | undefined;
+
+  /**
+   * Worked out by Sentinel. packages has the numbers and the time of the check.
+   *
+   * @generated from field: workfort.sentinel.v1.UpdateCheckState update_check_state = 25;
+   */
+  updateCheckState: UpdateCheckState;
+
+  /**
+   * The next six are reported, as in DeviceFacts.
+   *
+   * @generated from field: string boot_id = 26;
+   */
+  bootId: string;
+
+  /**
+   * @generated from field: string kernel_version = 27;
+   */
+  kernelVersion: string;
+
+  /**
+   * @generated from field: string arch = 28;
+   */
+  arch: string;
+
+  /**
+   * @generated from field: string daemon_version = 29;
+   */
+  daemonVersion: string;
+
+  /**
+   * @generated from field: optional bool supports_partial_security_updates = 30;
+   */
+  supportsPartialSecurityUpdates?: boolean | undefined;
+
+  /**
+   * Only to show. Apart from assigned_to, and never a user of the Fort.
+   *
+   * @generated from field: repeated string local_active_sessions = 31;
+   */
+  localActiveSessions: string[];
+
+  /**
+   * Reported. Absent: not known, or the app isn't installed.
+   *
+   * @generated from field: workfort.sentinel.v1.ScopeClientInfo scope_client = 32;
+   */
+  scopeClient?: ScopeClientInfo | undefined;
 };
 
 /**
@@ -272,7 +371,7 @@ export type Device = Message<"workfort.sentinel.v1.Device"> & {
  * Use `create(DeviceSchema)` to create a new message.
  */
 export const DeviceSchema: GenMessage<Device> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 2);
+  messageDesc(file_workfort_sentinel_v1_inventory, 3);
 
 /**
  * ListDevicesRequest has the query parameters. All that are set must match.
@@ -333,7 +432,7 @@ export type ListDevicesRequest = Message<"workfort.sentinel.v1.ListDevicesReques
  * Use `create(ListDevicesRequestSchema)` to create a new message.
  */
 export const ListDevicesRequestSchema: GenMessage<ListDevicesRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 3);
+  messageDesc(file_workfort_sentinel_v1_inventory, 4);
 
 /**
  * ListDevicesResponse is one page of the devices that the caller may read, by hostname
@@ -378,6 +477,13 @@ export type ListDevicesResponse = Message<"workfort.sentinel.v1.ListDevicesRespo
    * @generated from field: repeated workfort.sentinel.v1.DeviceStateCount state_counts = 5;
    */
   stateCounts: DeviceStateCount[];
+
+  /**
+   * As class_counts, for each group within each class.
+   *
+   * @generated from field: repeated workfort.sentinel.v1.DeviceClassGroupCount class_group_counts = 6;
+   */
+  classGroupCounts: DeviceClassGroupCount[];
 };
 
 /**
@@ -385,7 +491,48 @@ export type ListDevicesResponse = Message<"workfort.sentinel.v1.ListDevicesRespo
  * Use `create(ListDevicesResponseSchema)` to create a new message.
  */
 export const ListDevicesResponseSchema: GenMessage<ListDevicesResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 4);
+  messageDesc(file_workfort_sentinel_v1_inventory, 5);
+
+/**
+ * DeviceClassGroupCount is the number of devices of one group within one class. Pairs with
+ * none are left out. A device in several groups is in several, so these don't add up.
+ *
+ * @generated from message workfort.sentinel.v1.DeviceClassGroupCount
+ */
+export type DeviceClassGroupCount = Message<"workfort.sentinel.v1.DeviceClassGroupCount"> & {
+  /**
+   * Absent: the devices without a class.
+   *
+   * @generated from field: optional string class_id = 1;
+   */
+  classId?: string | undefined;
+
+  /**
+   * Absent: the devices of that class that are in no group.
+   *
+   * @generated from field: optional string group_id = 2;
+   */
+  groupId?: string | undefined;
+
+  /**
+   * @generated from field: int32 device_count = 3;
+   */
+  deviceCount: number;
+
+  /**
+   * Adds up to device_count.
+   *
+   * @generated from field: repeated workfort.sentinel.v1.DeviceStateCount state_counts = 4;
+   */
+  stateCounts: DeviceStateCount[];
+};
+
+/**
+ * Describes the message workfort.sentinel.v1.DeviceClassGroupCount.
+ * Use `create(DeviceClassGroupCountSchema)` to create a new message.
+ */
+export const DeviceClassGroupCountSchema: GenMessage<DeviceClassGroupCount> = /*@__PURE__*/
+  messageDesc(file_workfort_sentinel_v1_inventory, 6);
 
 /**
  * DeviceStateCount is the number of devices in one state. States with none are left out.
@@ -409,7 +556,7 @@ export type DeviceStateCount = Message<"workfort.sentinel.v1.DeviceStateCount"> 
  * Use `create(DeviceStateCountSchema)` to create a new message.
  */
 export const DeviceStateCountSchema: GenMessage<DeviceStateCount> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 5);
+  messageDesc(file_workfort_sentinel_v1_inventory, 7);
 
 /**
  * DeviceClassCount is the number of devices of one class. Classes with none are left out.
@@ -442,7 +589,7 @@ export type DeviceClassCount = Message<"workfort.sentinel.v1.DeviceClassCount"> 
  * Use `create(DeviceClassCountSchema)` to create a new message.
  */
 export const DeviceClassCountSchema: GenMessage<DeviceClassCount> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 6);
+  messageDesc(file_workfort_sentinel_v1_inventory, 8);
 
 /**
  * GetDeviceRequest names the device in the path.
@@ -461,7 +608,7 @@ export type GetDeviceRequest = Message<"workfort.sentinel.v1.GetDeviceRequest"> 
  * Use `create(GetDeviceRequestSchema)` to create a new message.
  */
 export const GetDeviceRequestSchema: GenMessage<GetDeviceRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 7);
+  messageDesc(file_workfort_sentinel_v1_inventory, 9);
 
 /**
  * @generated from message workfort.sentinel.v1.GetDeviceResponse
@@ -478,7 +625,7 @@ export type GetDeviceResponse = Message<"workfort.sentinel.v1.GetDeviceResponse"
  * Use `create(GetDeviceResponseSchema)` to create a new message.
  */
 export const GetDeviceResponseSchema: GenMessage<GetDeviceResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 8);
+  messageDesc(file_workfort_sentinel_v1_inventory, 10);
 
 /**
  * UpdateDeviceRequest changes what people wrote about a device. An absent field stays.
@@ -506,7 +653,7 @@ export type UpdateDeviceRequest = Message<"workfort.sentinel.v1.UpdateDeviceRequ
  * Use `create(UpdateDeviceRequestSchema)` to create a new message.
  */
 export const UpdateDeviceRequestSchema: GenMessage<UpdateDeviceRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 9);
+  messageDesc(file_workfort_sentinel_v1_inventory, 11);
 
 /**
  * @generated from message workfort.sentinel.v1.UpdateDeviceResponse
@@ -523,7 +670,7 @@ export type UpdateDeviceResponse = Message<"workfort.sentinel.v1.UpdateDeviceRes
  * Use `create(UpdateDeviceResponseSchema)` to create a new message.
  */
 export const UpdateDeviceResponseSchema: GenMessage<UpdateDeviceResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 10);
+  messageDesc(file_workfort_sentinel_v1_inventory, 12);
 
 /**
  * DeviceClass is a kind of device that the Fort made up.
@@ -577,7 +724,7 @@ export type DeviceClass = Message<"workfort.sentinel.v1.DeviceClass"> & {
  * Use `create(DeviceClassSchema)` to create a new message.
  */
 export const DeviceClassSchema: GenMessage<DeviceClass> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 11);
+  messageDesc(file_workfort_sentinel_v1_inventory, 13);
 
 /**
  * ListDeviceClassesResponse has all classes, in their order. ListDevicesResponse has the
@@ -597,7 +744,7 @@ export type ListDeviceClassesResponse = Message<"workfort.sentinel.v1.ListDevice
  * Use `create(ListDeviceClassesResponseSchema)` to create a new message.
  */
 export const ListDeviceClassesResponseSchema: GenMessage<ListDeviceClassesResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 12);
+  messageDesc(file_workfort_sentinel_v1_inventory, 14);
 
 /**
  * @generated from message workfort.sentinel.v1.CreateDeviceClassRequest
@@ -626,7 +773,7 @@ export type CreateDeviceClassRequest = Message<"workfort.sentinel.v1.CreateDevic
  * Use `create(CreateDeviceClassRequestSchema)` to create a new message.
  */
 export const CreateDeviceClassRequestSchema: GenMessage<CreateDeviceClassRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 13);
+  messageDesc(file_workfort_sentinel_v1_inventory, 15);
 
 /**
  * @generated from message workfort.sentinel.v1.CreateDeviceClassResponse
@@ -643,7 +790,7 @@ export type CreateDeviceClassResponse = Message<"workfort.sentinel.v1.CreateDevi
  * Use `create(CreateDeviceClassResponseSchema)` to create a new message.
  */
 export const CreateDeviceClassResponseSchema: GenMessage<CreateDeviceClassResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 14);
+  messageDesc(file_workfort_sentinel_v1_inventory, 16);
 
 /**
  * GetDeviceClassRequest names the class in the path.
@@ -662,7 +809,7 @@ export type GetDeviceClassRequest = Message<"workfort.sentinel.v1.GetDeviceClass
  * Use `create(GetDeviceClassRequestSchema)` to create a new message.
  */
 export const GetDeviceClassRequestSchema: GenMessage<GetDeviceClassRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 15);
+  messageDesc(file_workfort_sentinel_v1_inventory, 17);
 
 /**
  * @generated from message workfort.sentinel.v1.GetDeviceClassResponse
@@ -679,7 +826,7 @@ export type GetDeviceClassResponse = Message<"workfort.sentinel.v1.GetDeviceClas
  * Use `create(GetDeviceClassResponseSchema)` to create a new message.
  */
 export const GetDeviceClassResponseSchema: GenMessage<GetDeviceClassResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 16);
+  messageDesc(file_workfort_sentinel_v1_inventory, 18);
 
 /**
  * UpdateDeviceClassRequest changes a class. An absent field stays. Its devices stay too.
@@ -715,7 +862,7 @@ export type UpdateDeviceClassRequest = Message<"workfort.sentinel.v1.UpdateDevic
  * Use `create(UpdateDeviceClassRequestSchema)` to create a new message.
  */
 export const UpdateDeviceClassRequestSchema: GenMessage<UpdateDeviceClassRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 17);
+  messageDesc(file_workfort_sentinel_v1_inventory, 19);
 
 /**
  * @generated from message workfort.sentinel.v1.UpdateDeviceClassResponse
@@ -732,7 +879,7 @@ export type UpdateDeviceClassResponse = Message<"workfort.sentinel.v1.UpdateDevi
  * Use `create(UpdateDeviceClassResponseSchema)` to create a new message.
  */
 export const UpdateDeviceClassResponseSchema: GenMessage<UpdateDeviceClassResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 18);
+  messageDesc(file_workfort_sentinel_v1_inventory, 20);
 
 /**
  * DeleteDeviceClassRequest names the class in the path.
@@ -751,7 +898,7 @@ export type DeleteDeviceClassRequest = Message<"workfort.sentinel.v1.DeleteDevic
  * Use `create(DeleteDeviceClassRequestSchema)` to create a new message.
  */
 export const DeleteDeviceClassRequestSchema: GenMessage<DeleteDeviceClassRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 19);
+  messageDesc(file_workfort_sentinel_v1_inventory, 21);
 
 /**
  * @generated from message workfort.sentinel.v1.DeleteDeviceClassResponse
@@ -777,7 +924,7 @@ export type DeleteDeviceClassResponse = Message<"workfort.sentinel.v1.DeleteDevi
  * Use `create(DeleteDeviceClassResponseSchema)` to create a new message.
  */
 export const DeleteDeviceClassResponseSchema: GenMessage<DeleteDeviceClassResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 20);
+  messageDesc(file_workfort_sentinel_v1_inventory, 22);
 
 /**
  * AssignDeviceClassRequest sets the class of one device.
@@ -805,7 +952,7 @@ export type AssignDeviceClassRequest = Message<"workfort.sentinel.v1.AssignDevic
  * Use `create(AssignDeviceClassRequestSchema)` to create a new message.
  */
 export const AssignDeviceClassRequestSchema: GenMessage<AssignDeviceClassRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 21);
+  messageDesc(file_workfort_sentinel_v1_inventory, 23);
 
 /**
  * @generated from message workfort.sentinel.v1.AssignDeviceClassResponse
@@ -822,7 +969,7 @@ export type AssignDeviceClassResponse = Message<"workfort.sentinel.v1.AssignDevi
  * Use `create(AssignDeviceClassResponseSchema)` to create a new message.
  */
 export const AssignDeviceClassResponseSchema: GenMessage<AssignDeviceClassResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 22);
+  messageDesc(file_workfort_sentinel_v1_inventory, 24);
 
 /**
  * BulkAssignDeviceClassRequest sets the class of many devices: all of them or, if one is
@@ -851,7 +998,7 @@ export type BulkAssignDeviceClassRequest = Message<"workfort.sentinel.v1.BulkAss
  * Use `create(BulkAssignDeviceClassRequestSchema)` to create a new message.
  */
 export const BulkAssignDeviceClassRequestSchema: GenMessage<BulkAssignDeviceClassRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 23);
+  messageDesc(file_workfort_sentinel_v1_inventory, 25);
 
 /**
  * @generated from message workfort.sentinel.v1.BulkAssignDeviceClassResponse
@@ -870,7 +1017,7 @@ export type BulkAssignDeviceClassResponse = Message<"workfort.sentinel.v1.BulkAs
  * Use `create(BulkAssignDeviceClassResponseSchema)` to create a new message.
  */
 export const BulkAssignDeviceClassResponseSchema: GenMessage<BulkAssignDeviceClassResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 24);
+  messageDesc(file_workfort_sentinel_v1_inventory, 26);
 
 /**
  * DeviceGroup is a set of devices, for example of a team.
@@ -920,7 +1067,7 @@ export type DeviceGroup = Message<"workfort.sentinel.v1.DeviceGroup"> & {
  * Use `create(DeviceGroupSchema)` to create a new message.
  */
 export const DeviceGroupSchema: GenMessage<DeviceGroup> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 25);
+  messageDesc(file_workfort_sentinel_v1_inventory, 27);
 
 /**
  * ListDeviceGroupsRequest has the query parameters.
@@ -953,7 +1100,7 @@ export type ListDeviceGroupsRequest = Message<"workfort.sentinel.v1.ListDeviceGr
  * Use `create(ListDeviceGroupsRequestSchema)` to create a new message.
  */
 export const ListDeviceGroupsRequestSchema: GenMessage<ListDeviceGroupsRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 26);
+  messageDesc(file_workfort_sentinel_v1_inventory, 28);
 
 /**
  * ListDeviceGroupsResponse is one page, by name.
@@ -979,7 +1126,7 @@ export type ListDeviceGroupsResponse = Message<"workfort.sentinel.v1.ListDeviceG
  * Use `create(ListDeviceGroupsResponseSchema)` to create a new message.
  */
 export const ListDeviceGroupsResponseSchema: GenMessage<ListDeviceGroupsResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 27);
+  messageDesc(file_workfort_sentinel_v1_inventory, 29);
 
 /**
  * @generated from message workfort.sentinel.v1.CreateDeviceGroupRequest
@@ -1001,7 +1148,7 @@ export type CreateDeviceGroupRequest = Message<"workfort.sentinel.v1.CreateDevic
  * Use `create(CreateDeviceGroupRequestSchema)` to create a new message.
  */
 export const CreateDeviceGroupRequestSchema: GenMessage<CreateDeviceGroupRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 28);
+  messageDesc(file_workfort_sentinel_v1_inventory, 30);
 
 /**
  * @generated from message workfort.sentinel.v1.CreateDeviceGroupResponse
@@ -1018,7 +1165,7 @@ export type CreateDeviceGroupResponse = Message<"workfort.sentinel.v1.CreateDevi
  * Use `create(CreateDeviceGroupResponseSchema)` to create a new message.
  */
 export const CreateDeviceGroupResponseSchema: GenMessage<CreateDeviceGroupResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 29);
+  messageDesc(file_workfort_sentinel_v1_inventory, 31);
 
 /**
  * GetDeviceGroupRequest names the group in the path.
@@ -1037,7 +1184,7 @@ export type GetDeviceGroupRequest = Message<"workfort.sentinel.v1.GetDeviceGroup
  * Use `create(GetDeviceGroupRequestSchema)` to create a new message.
  */
 export const GetDeviceGroupRequestSchema: GenMessage<GetDeviceGroupRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 30);
+  messageDesc(file_workfort_sentinel_v1_inventory, 32);
 
 /**
  * @generated from message workfort.sentinel.v1.GetDeviceGroupResponse
@@ -1054,7 +1201,7 @@ export type GetDeviceGroupResponse = Message<"workfort.sentinel.v1.GetDeviceGrou
  * Use `create(GetDeviceGroupResponseSchema)` to create a new message.
  */
 export const GetDeviceGroupResponseSchema: GenMessage<GetDeviceGroupResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 31);
+  messageDesc(file_workfort_sentinel_v1_inventory, 33);
 
 /**
  * UpdateDeviceGroupRequest changes a group. An absent field stays.
@@ -1085,7 +1232,7 @@ export type UpdateDeviceGroupRequest = Message<"workfort.sentinel.v1.UpdateDevic
  * Use `create(UpdateDeviceGroupRequestSchema)` to create a new message.
  */
 export const UpdateDeviceGroupRequestSchema: GenMessage<UpdateDeviceGroupRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 32);
+  messageDesc(file_workfort_sentinel_v1_inventory, 34);
 
 /**
  * @generated from message workfort.sentinel.v1.UpdateDeviceGroupResponse
@@ -1102,7 +1249,7 @@ export type UpdateDeviceGroupResponse = Message<"workfort.sentinel.v1.UpdateDevi
  * Use `create(UpdateDeviceGroupResponseSchema)` to create a new message.
  */
 export const UpdateDeviceGroupResponseSchema: GenMessage<UpdateDeviceGroupResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 33);
+  messageDesc(file_workfort_sentinel_v1_inventory, 35);
 
 /**
  * DeleteDeviceGroupRequest names the group in the path. Its devices stay enrolled. A
@@ -1122,7 +1269,7 @@ export type DeleteDeviceGroupRequest = Message<"workfort.sentinel.v1.DeleteDevic
  * Use `create(DeleteDeviceGroupRequestSchema)` to create a new message.
  */
 export const DeleteDeviceGroupRequestSchema: GenMessage<DeleteDeviceGroupRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 34);
+  messageDesc(file_workfort_sentinel_v1_inventory, 36);
 
 /**
  * @generated from message workfort.sentinel.v1.DeleteDeviceGroupResponse
@@ -1148,7 +1295,7 @@ export type DeleteDeviceGroupResponse = Message<"workfort.sentinel.v1.DeleteDevi
  * Use `create(DeleteDeviceGroupResponseSchema)` to create a new message.
  */
 export const DeleteDeviceGroupResponseSchema: GenMessage<DeleteDeviceGroupResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 35);
+  messageDesc(file_workfort_sentinel_v1_inventory, 37);
 
 /**
  * ChangeDeviceGroupMembersRequest adds and removes devices: all of it or, if one device is
@@ -1183,7 +1330,7 @@ export type ChangeDeviceGroupMembersRequest = Message<"workfort.sentinel.v1.Chan
  * Use `create(ChangeDeviceGroupMembersRequestSchema)` to create a new message.
  */
 export const ChangeDeviceGroupMembersRequestSchema: GenMessage<ChangeDeviceGroupMembersRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 36);
+  messageDesc(file_workfort_sentinel_v1_inventory, 38);
 
 /**
  * @generated from message workfort.sentinel.v1.ChangeDeviceGroupMembersResponse
@@ -1200,7 +1347,7 @@ export type ChangeDeviceGroupMembersResponse = Message<"workfort.sentinel.v1.Cha
  * Use `create(ChangeDeviceGroupMembersResponseSchema)` to create a new message.
  */
 export const ChangeDeviceGroupMembersResponseSchema: GenMessage<ChangeDeviceGroupMembersResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_inventory, 37);
+  messageDesc(file_workfort_sentinel_v1_inventory, 39);
 
 /**
  * ReportedFormFactor is what kind of machine a device thinks it is, from its hardware.
@@ -1334,32 +1481,120 @@ export const PackageManagerSchema: GenEnum<PackageManager> = /*@__PURE__*/
   enumDesc(file_workfort_sentinel_v1_inventory, 2);
 
 /**
- * UpdateCheckState is how the last look for updates ended.
+ * PackageCheckResult is how the last look of a device for updates ended.
+ *
+ * @generated from enum workfort.sentinel.v1.PackageCheckResult
+ */
+export enum PackageCheckResult {
+  /**
+   * Never looked, or not known.
+   *
+   * @generated from enum value: PACKAGE_CHECK_RESULT_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: PACKAGE_CHECK_RESULT_SUCCEEDED = 1;
+   */
+  SUCCEEDED = 1,
+
+  /**
+   * @generated from enum value: PACKAGE_CHECK_RESULT_FAILED = 2;
+   */
+  FAILED = 2,
+}
+
+/**
+ * Describes the enum workfort.sentinel.v1.PackageCheckResult.
+ */
+export const PackageCheckResultSchema: GenEnum<PackageCheckResult> = /*@__PURE__*/
+  enumDesc(file_workfort_sentinel_v1_inventory, 3);
+
+/**
+ * UpdateCheckState says whether a device has all updates. Sentinel works it out from the
+ * last check and the newest update of the device. A check-in alone is no check.
  *
  * @generated from enum workfort.sentinel.v1.UpdateCheckState
  */
 export enum UpdateCheckState {
   /**
-   * Never looked, or not known.
+   * Not known, also when the last check that worked is too old. A client then shows how
+   * old it is, and never that the device is up to date.
    *
    * @generated from enum value: UPDATE_CHECK_STATE_UNSPECIFIED = 0;
    */
   UNSPECIFIED = 0,
 
   /**
-   * @generated from enum value: UPDATE_CHECK_STATE_SUCCEEDED = 1;
+   * @generated from enum value: UPDATE_CHECK_STATE_NOT_CHECKED_YET = 1;
    */
-  SUCCEEDED = 1,
+  NOT_CHECKED_YET = 1,
 
   /**
-   * @generated from enum value: UPDATE_CHECK_STATE_FAILED = 2;
+   * The last check worked, is recent and found nothing.
+   *
+   * @generated from enum value: UPDATE_CHECK_STATE_UP_TO_DATE = 2;
    */
-  FAILED = 2,
+  UP_TO_DATE = 2,
+
+  /**
+   * @generated from enum value: UPDATE_CHECK_STATE_UPDATE_WAITING = 3;
+   */
+  UPDATE_WAITING = 3,
+
+  /**
+   * @generated from enum value: UPDATE_CHECK_STATE_UPDATING = 4;
+   */
+  UPDATING = 4,
+
+  /**
+   * The newest update FAILED.
+   *
+   * @generated from enum value: UPDATE_CHECK_STATE_UPDATE_FAILED = 5;
+   */
+  UPDATE_FAILED = 5,
+
+  /**
+   * The last look for updates didn't work.
+   *
+   * @generated from enum value: UPDATE_CHECK_STATE_CHECK_FAILED = 6;
+   */
+  CHECK_FAILED = 6,
 }
 
 /**
  * Describes the enum workfort.sentinel.v1.UpdateCheckState.
  */
 export const UpdateCheckStateSchema: GenEnum<UpdateCheckState> = /*@__PURE__*/
-  enumDesc(file_workfort_sentinel_v1_inventory, 3);
+  enumDesc(file_workfort_sentinel_v1_inventory, 4);
+
+/**
+ * UpdateCurrency says whether an app is the newest version.
+ *
+ * @generated from enum workfort.sentinel.v1.UpdateCurrency
+ */
+export enum UpdateCurrency {
+  /**
+   * Not known. Never shown as up to date.
+   *
+   * @generated from enum value: UPDATE_CURRENCY_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: UPDATE_CURRENCY_UP_TO_DATE = 1;
+   */
+  UP_TO_DATE = 1,
+
+  /**
+   * @generated from enum value: UPDATE_CURRENCY_UPDATE_AVAILABLE = 2;
+   */
+  UPDATE_AVAILABLE = 2,
+}
+
+/**
+ * Describes the enum workfort.sentinel.v1.UpdateCurrency.
+ */
+export const UpdateCurrencySchema: GenEnum<UpdateCurrency> = /*@__PURE__*/
+  enumDesc(file_workfort_sentinel_v1_inventory, 5);
 

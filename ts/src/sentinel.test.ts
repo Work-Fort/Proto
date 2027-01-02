@@ -47,7 +47,7 @@ interface Vectors {
   refused_bodies: Body[];
   absent_fields: Record<string, string[]>;
   signatures: Signature[];
-  actions: { id: string; os_family: keyof typeof OsFamilyNames; action: JsonValue; normalized?: JsonValue; sha256?: string }[];
+  actions: { id: string; os_family: string; supports_partial_security_updates?: boolean; action: JsonValue; normalized?: JsonValue; sha256?: string }[];
   claim_operation: JsonValue;
   claims: { id: string; operation_state: string; request: JsonValue; result: string }[];
   target_devices: JsonValue[];
@@ -56,14 +56,8 @@ interface Vectors {
   restart_decisions: { id: string; notice: JsonValue; decision: JsonValue; valid: boolean }[];
   postures: { id: string; binding: JsonValue; now: string; device: JsonValue; satisfied: string[] }[];
   rollout_counts: (Checked & { update: boolean })[];
+  results: Checked[];
 }
-
-const OsFamilyNames = {
-  OS_FAMILY_UNSPECIFIED: OsFamily.UNSPECIFIED,
-  OS_FAMILY_FEDORA: OsFamily.FEDORA,
-  OS_FAMILY_ARCH: OsFamily.ARCH,
-  OS_FAMILY_OTHER: OsFamily.OTHER,
-};
 
 const vectors = JSON.parse(
   readFileSync(new URL("../../contract-tests/sentinel_v1.json", import.meta.url), "utf8"),
@@ -120,7 +114,7 @@ function signed(v: Signature): { lines: string[]; signature: Uint8Array } {
       return {
         lines: [
           "workfort.sentinel.v1.claim",
-          sha256(r.enrollmentToken),
+          sha256(r.enrollmentCode),
           sha256(r.deviceKey!.spkiDer),
           enumName(proto.KeyProtectionSchema, r.keyProtection),
         ],
@@ -177,16 +171,16 @@ const digest = (a: proto.NormalizedAction) => sha256(jcs(proto.toWireJson(proto.
 
 const sorted = (names: string[]) => [...new Set(names)].sort();
 
-function normalize(family: proto.OsFamily, { action }: proto.RolloutAction): proto.NormalizedAction | undefined {
+function normalize(facts: proto.DeviceFacts, { action }: proto.RolloutAction): proto.NormalizedAction | undefined {
   const full = create(proto.NormalizedActionSchema, { action: { case: "fullUpgrade", value: {} } });
   switch (action.case) {
     case "update": {
       const { selection, packageNames, advisoryIds } = action.value;
       const named = packageNames.length + advisoryIds.length > 0;
       if (selection === UpdateSelection.UNSPECIFIED || named !== (selection === UpdateSelection.NAMED)) return undefined;
-      if (family === OsFamily.ARCH) return full;
-      if (family !== OsFamily.FEDORA) return undefined;
-      if (selection === UpdateSelection.ALL) return full;
+      if (facts.osFamily === OsFamily.ARCH || facts.osFamily === OsFamily.OMARCHY) return full;
+      if (facts.supportsPartialSecurityUpdates === undefined) return undefined;
+      if (!facts.supportsPartialSecurityUpdates || selection === UpdateSelection.ALL) return full;
       return create(proto.NormalizedActionSchema, {
         action: {
           case: "targetedUpdate",
@@ -258,6 +252,18 @@ function decisionValid(n: proto.RestartNotice, d: proto.RestartDecision): boolea
   return until > timestampDate(n.scheduledAt!) && until <= timestampDate(n.deferUntil);
 }
 
+// Done means verified, and after a restart that it needed.
+function resultValid(r: proto.ReportResultRequest): boolean {
+  if ((r.state === State.FAILED) !== (r.failureReason !== proto.FailureReason.UNSPECIFIED)) return false;
+  if (r.rebootRequired && r.preBootId === "") return false;
+  if (r.state === State.SUCCEEDED)
+    return (
+      r.verification?.outcome === proto.OperationVerificationOutcome.PASSED &&
+      (!r.rebootRequired || (r.postBootId !== "" && r.postBootId !== r.preBootId))
+    );
+  return [State.RUNNING, State.WAITING_FOR_RESTART, State.VERIFYING, State.FAILED, State.UNCERTAIN].includes(r.state);
+}
+
 // Never looks at what the device reported.
 function satisfied(d: proto.Device, current: proto.EnrollmentBinding, now: Date): string[] {
   const p = d.verifiedPosture;
@@ -300,7 +306,12 @@ describe("workfort.sentinel.v1", () => {
   });
 
   it.each(vectors.actions)("action $id", (v) => {
-    const got = normalize(OsFamilyNames[v.os_family], read(proto.RolloutActionSchema, v.action));
+    const { os_family, supports_partial_security_updates: partial } = v;
+    const facts = fromJson(proto.DeviceFactsSchema, {
+      os_family,
+      ...(partial === undefined ? {} : { supports_partial_security_updates: partial }),
+    });
+    const got = normalize(facts, read(proto.RolloutActionSchema, v.action));
     expect(got && proto.toWireJson(proto.NormalizedActionSchema, got)).toEqual(v.normalized);
     expect(got && digest(got)).toBe(v.sha256);
   });
@@ -330,6 +341,10 @@ describe("workfort.sentinel.v1", () => {
   it.each(vectors.postures)("posture $id", (v) => {
     const device = read(proto.DeviceSchema, v.device);
     expect(satisfied(device, read(proto.EnrollmentBindingSchema, v.binding), new Date(v.now))).toEqual(v.satisfied);
+  });
+
+  it.each(vectors.results)("result $id", (v) => {
+    expect(resultValid(read(proto.ReportResultRequestSchema, v.body))).toBe(v.valid);
   });
 
   it.each(vectors.rollout_counts)("rollout counts $id", (v) => {

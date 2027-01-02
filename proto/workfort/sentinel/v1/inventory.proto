@@ -112,17 +112,57 @@ enum PackageManager {
   PACKAGE_MANAGER_PACMAN = 2;
 }
 
-// UpdateCheckState is how the last look for updates ended.
-enum UpdateCheckState {
+// PackageCheckResult is how the last look of a device for updates ended.
+enum PackageCheckResult {
   // Never looked, or not known.
-  UPDATE_CHECK_STATE_UNSPECIFIED = 0;
-  UPDATE_CHECK_STATE_SUCCEEDED = 1;
-  UPDATE_CHECK_STATE_FAILED = 2;
+  PACKAGE_CHECK_RESULT_UNSPECIFIED = 0;
+  PACKAGE_CHECK_RESULT_SUCCEEDED = 1;
+  PACKAGE_CHECK_RESULT_FAILED = 2;
 }
 
-// PackageInventorySummary is a summary of the packages on a device. A device is up to
-// date only if the last check SUCCEEDED, is recent and found nothing. An absent number,
-// an old or failed check and a check-in alone never mean that.
+// UpdateCheckState says whether a device has all updates. Sentinel works it out from the
+// last check and the newest update of the device. A check-in alone is no check.
+enum UpdateCheckState {
+  // Not known, also when the last check that worked is too old. A client then shows how
+  // old it is, and never that the device is up to date.
+  UPDATE_CHECK_STATE_UNSPECIFIED = 0;
+  UPDATE_CHECK_STATE_NOT_CHECKED_YET = 1;
+  // The last check worked, is recent and found nothing.
+  UPDATE_CHECK_STATE_UP_TO_DATE = 2;
+  UPDATE_CHECK_STATE_UPDATE_WAITING = 3;
+  UPDATE_CHECK_STATE_UPDATING = 4;
+  // The newest update FAILED.
+  UPDATE_CHECK_STATE_UPDATE_FAILED = 5;
+  // The last look for updates didn't work.
+  UPDATE_CHECK_STATE_CHECK_FAILED = 6;
+}
+
+// UpdateCurrency says whether an app is the newest version.
+enum UpdateCurrency {
+  // Not known. Never shown as up to date.
+  UPDATE_CURRENCY_UNSPECIFIED = 0;
+  UPDATE_CURRENCY_UP_TO_DATE = 1;
+  UPDATE_CURRENCY_UPDATE_AVAILABLE = 2;
+}
+
+// ScopeClientInfo is the WorkFort app that is installed on an enrolled device, as the
+// device reports it. It is apart from the daemon, and gives no rights. Apps on devices that
+// aren't enrolled have no place here.
+message ScopeClientInfo {
+  // Absent: not known.
+  optional string scope_client_version = 1;
+  // Open name of where it was installed from, for example "aur" or "appimage". Absent: not
+  // known.
+  optional string scope_install_channel = 2;
+  UpdateCurrency scope_version_currency = 3;
+  // When the device last looked for a newer version. Absent: never, and then the currency is
+  // UNSPECIFIED.
+  google.protobuf.Timestamp scope_version_checked_at = 4;
+}
+
+// PackageInventorySummary is a summary of the packages on a device. An absent
+// number, an old or failed check and a check-in alone never mean that a device is up to
+// date: see UpdateCheckState.
 message PackageInventorySummary {
   PackageManager package_manager = 1;
   // Absent when it isn't known, as the next two.
@@ -130,14 +170,14 @@ message PackageInventorySummary {
   optional int32 pending_update_count = 3;
   // Part of pending_update_count. Absent also when the system can't tell them apart.
   optional int32 pending_security_update_count = 4;
-  UpdateCheckState update_check_state = 5;
+  PackageCheckResult last_check_result = 5;
   // When the last check that SUCCEEDED was, by the clock of the device. The numbers of
   // updates are from then. Absent: never.
-  google.protobuf.Timestamp updates_checked_at = 6;
+  google.protobuf.Timestamp last_update_check_at = 6;
 }
 
 // Device is one enrolled device. What the device reported is as it was at
-// last_check_in_at, and not live.
+// last_seen_at, and not live.
 message Device {
   string device_id = 1;
   // Of the current or last enrollment.
@@ -146,8 +186,8 @@ message Device {
   string hostname = 3;
   // Reported.
   OsFamily os_family = 4;
-  // Name of the distribution for people, for example "Omarchy". Reported.
-  string os_name = 5;
+  // Name of the distribution for people, for example "Fedora Linux 43". Reported.
+  string os_pretty_name = 5;
   // Reported. Empty for a system without versions.
   string os_version = 6;
   // Reported. Never changes class_id.
@@ -174,7 +214,7 @@ message Device {
   PackageInventorySummary packages = 17;
   google.protobuf.Timestamp enrolled_at = 18;
   // By Sentinel's clock. Absent: never.
-  google.protobuf.Timestamp last_check_in_at = 19;
+  google.protobuf.Timestamp last_seen_at = 19;
   // When the Fort released it. Absent before.
   google.protobuf.Timestamp release_requested_at = 20;
   // When the device acknowledged the release. Absent until RELEASED.
@@ -183,6 +223,20 @@ message Device {
   optional string latest_operation_id = 22;
   // Its state. Absent exactly when latest_operation_id is.
   optional DeviceOperationState latest_operation_state = 23;
+  // When disk_usage was measured. Absent exactly when that is.
+  google.protobuf.Timestamp disk_usage_reported_at = 24;
+  // Worked out by Sentinel. packages has the numbers and the time of the check.
+  UpdateCheckState update_check_state = 25;
+  // The next six are reported, as in DeviceFacts.
+  string boot_id = 26;
+  string kernel_version = 27;
+  string arch = 28;
+  string daemon_version = 29;
+  optional bool supports_partial_security_updates = 30;
+  // Only to show. Apart from assigned_to, and never a user of the Fort.
+  repeated string local_active_sessions = 31;
+  // Reported. Absent: not known, or the app isn't installed.
+  ScopeClientInfo scope_client = 32;
 }
 
 // ListDevicesRequest has the query parameters. All that are set must match.
@@ -218,6 +272,20 @@ message ListDevicesResponse {
   repeated DeviceClassCount class_counts = 4;
   // Of the devices that match everything but state.
   repeated DeviceStateCount state_counts = 5;
+  // As class_counts, for each group within each class.
+  repeated DeviceClassGroupCount class_group_counts = 6;
+}
+
+// DeviceClassGroupCount is the number of devices of one group within one class. Pairs with
+// none are left out. A device in several groups is in several, so these don't add up.
+message DeviceClassGroupCount {
+  // Absent: the devices without a class.
+  optional string class_id = 1;
+  // Absent: the devices of that class that are in no group.
+  optional string group_id = 2;
+  int32 device_count = 3;
+  // Adds up to device_count.
+  repeated DeviceStateCount state_counts = 4;
 }
 
 // DeviceStateCount is the number of devices in one state. States with none are left out.

@@ -97,7 +97,7 @@ message RenewDeviceCredentialResponse {
 message DeviceFacts {
   string hostname = 1;
   OsFamily os_family = 2;
-  string os_name = 3;
+  string os_pretty_name = 3;
   string os_version = 4;
   // Only for display: never changes the class of the device.
   ReportedFormFactor reported_form_factor = 5;
@@ -105,6 +105,22 @@ message DeviceFacts {
   // Of the filesystem at "/".
   DiskUsage disk_usage = 7;
   PackageInventorySummary packages = 8;
+  // When disk_usage was measured. Always with it.
+  google.protobuf.Timestamp disk_usage_measured_at = 9;
+  // Linux /proc/sys/kernel/random/boot_id: another one after every start. Empty: not known.
+  string boot_id = 10;
+  string kernel_version = 11;
+  // Machine name of the processor architecture, for example "x86_64".
+  string arch = 12;
+  // Version of the daemon that sends this.
+  string daemon_version = 13;
+  // Whether single packages can be updated: true with dnf, false with pacman. Absent: the
+  // daemon can't update this system. See UpdateAction (rollout.proto).
+  optional bool supports_partial_security_updates = 14;
+  // Names of the local users who are logged in now, on the desktop or in a terminal, each
+  // once.
+  repeated string local_active_sessions = 15;
+  ScopeClientInfo scope_client = 16;
 }
 
 // OperationStatus is an operation as the device has it on its own disk.
@@ -223,6 +239,14 @@ message ReportResultRequest {
   // Required and PASSED with SUCCEEDED.
   VerificationResult verification = 9;
   bool reboot_required = 10;
+  // With FAILED or UNCERTAIN: what went wrong, at most 1000 characters, safe to show. Not
+  // the output.
+  string failure_detail = 11;
+  // DeviceFacts.boot_id when the action ran. Required if reboot_required is true.
+  string pre_boot_id = 12;
+  // DeviceFacts.boot_id when the device checked the result. If reboot_required is true,
+  // SUCCEEDED needs one, and it must differ from pre_boot_id.
+  string post_boot_id = 13;
 }
 
 message ReportResultResponse {
@@ -278,7 +302,8 @@ message ReleaseAckResponse {
 
 // Local status
 // ------------
-// The daemon has a Unix socket that every user of the device may open. It sends a
+// The daemon has a Unix socket that every user of the device may open, and takes the local
+// user from the socket itself (SO_PEERCRED). It sends a
 // LocalDeviceStatus as one line of snake_case ProtoJSON when somebody connects and after
 // every change. The only thing that it reads is a RestartDecision, also as one line; the
 // answer is the next status. Nothing else can be asked for: no release, no command, no
@@ -314,4 +339,5 @@ message LocalDeviceStatus {
   repeated LocalActivity activities = 4;
   // Absent: no restart is planned.
   RestartNotice restart_notice = 5;
+  string device_id = 6;
 }

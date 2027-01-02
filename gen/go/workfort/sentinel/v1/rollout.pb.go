@@ -698,12 +698,15 @@ func (x *RolloutTarget) GetDeviceIds() []string {
 	return nil
 }
 
-// UpdateAction updates packages. What a device really does depends on its OsFamily:
+// UpdateAction updates packages. What a device really does depends on
+// DeviceFacts.supports_partial_security_updates (device_protocol.proto):
 //
-//	FEDORA   ALL: FullSystemUpgrade. Otherwise a TargetedPackageUpdate
-//	ARCH     always a FullSystemUpgrade, because updating single packages breaks it. A
-//	         client says so before the rollout starts
-//	other    nothing: the operation is FAILED with UNKNOWN, and never guessed
+//	true     ALL: FullSystemUpgrade. Otherwise a TargetedPackageUpdate
+//	false    always a FullSystemUpgrade, because updating single packages breaks the
+//	         system. A client says so before the rollout starts
+//	absent   nothing: the operation is FAILED with UNKNOWN, and never guessed
+//
+// A device with the OsFamily ARCH or OMARCHY counts as false, whatever it reports.
 type UpdateAction struct {
 	state     protoimpl.MessageState `protogen:"open.v1"`
 	Selection UpdateSelection        `protobuf:"varint,1,opt,name=selection,proto3,enum=workfort.sentinel.v1.UpdateSelection" json:"selection,omitempty"`
@@ -1145,7 +1148,7 @@ func (*FullSystemUpgrade) Descriptor() ([]byte, []int) {
 }
 
 // NormalizedAction is exactly what one device does. Sentinel makes it from the
-// RolloutAction and the OsFamily of the device, and the device runs nothing else.
+// RolloutAction and the facts of the device, and the device runs nothing else.
 //
 // Its digest is the SHA-256, as 64 lowercase hex digits, of the message as snake_case
 // ProtoJSON without unset fields, in the form of RFC 8785 (JCS).
@@ -1613,6 +1616,69 @@ func (x *RolloutClassCounts) GetCounts() *RolloutCounts {
 	return nil
 }
 
+// RolloutClassGroupCounts is the part of a rollout in one group within one class.
+type RolloutClassGroupCounts struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Absent: the devices without a class.
+	ClassId *string `protobuf:"bytes,1,opt,name=class_id,json=classId,proto3,oneof" json:"class_id,omitempty"`
+	// Absent: the devices of that class that are in no group.
+	GroupId       *string        `protobuf:"bytes,2,opt,name=group_id,json=groupId,proto3,oneof" json:"group_id,omitempty"`
+	Counts        *RolloutCounts `protobuf:"bytes,3,opt,name=counts,proto3" json:"counts,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RolloutClassGroupCounts) Reset() {
+	*x = RolloutClassGroupCounts{}
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RolloutClassGroupCounts) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RolloutClassGroupCounts) ProtoMessage() {}
+
+func (x *RolloutClassGroupCounts) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RolloutClassGroupCounts.ProtoReflect.Descriptor instead.
+func (*RolloutClassGroupCounts) Descriptor() ([]byte, []int) {
+	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *RolloutClassGroupCounts) GetClassId() string {
+	if x != nil && x.ClassId != nil {
+		return *x.ClassId
+	}
+	return ""
+}
+
+func (x *RolloutClassGroupCounts) GetGroupId() string {
+	if x != nil && x.GroupId != nil {
+		return *x.GroupId
+	}
+	return ""
+}
+
+func (x *RolloutClassGroupCounts) GetCounts() *RolloutCounts {
+	if x != nil {
+		return x.Counts
+	}
+	return nil
+}
+
 // GoverningPolicy is the rule that allowed something, as it was at that moment.
 type GoverningPolicy struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1628,7 +1694,7 @@ type GoverningPolicy struct {
 
 func (x *GoverningPolicy) Reset() {
 	*x = GoverningPolicy{}
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[13]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1640,7 +1706,7 @@ func (x *GoverningPolicy) String() string {
 func (*GoverningPolicy) ProtoMessage() {}
 
 func (x *GoverningPolicy) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[13]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1653,7 +1719,7 @@ func (x *GoverningPolicy) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GoverningPolicy.ProtoReflect.Descriptor instead.
 func (*GoverningPolicy) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{13}
+	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *GoverningPolicy) GetCapability() string {
@@ -1698,14 +1764,17 @@ type Rollout struct {
 	GoverningPolicy *GoverningPolicy       `protobuf:"bytes,10,opt,name=governing_policy,json=governingPolicy,proto3" json:"governing_policy,omitempty"`
 	CreatedAt       *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	// Absent until it is COMPLETED or FAILED.
-	FinishedAt    *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=finished_at,json=finishedAt,proto3" json:"finished_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	FinishedAt *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=finished_at,json=finishedAt,proto3" json:"finished_at,omitempty"`
+	// One for each pair of class and group that has a device in it. A device in several
+	// groups is in several, so these don't add up. Empty in a ListRolloutsResponse.
+	ClassGroupCounts []*RolloutClassGroupCounts `protobuf:"bytes,13,rep,name=class_group_counts,json=classGroupCounts,proto3" json:"class_group_counts,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *Rollout) Reset() {
 	*x = Rollout{}
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[14]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1717,7 +1786,7 @@ func (x *Rollout) String() string {
 func (*Rollout) ProtoMessage() {}
 
 func (x *Rollout) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[14]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1730,7 +1799,7 @@ func (x *Rollout) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Rollout.ProtoReflect.Descriptor instead.
 func (*Rollout) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{14}
+	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *Rollout) GetRolloutId() string {
@@ -1817,6 +1886,13 @@ func (x *Rollout) GetFinishedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *Rollout) GetClassGroupCounts() []*RolloutClassGroupCounts {
+	if x != nil {
+		return x.ClassGroupCounts
+	}
+	return nil
+}
+
 // VerificationResult is the check of the device after the action, and after the restart
 // if it needed one.
 type VerificationResult struct {
@@ -1832,7 +1908,7 @@ type VerificationResult struct {
 
 func (x *VerificationResult) Reset() {
 	*x = VerificationResult{}
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[15]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1844,7 +1920,7 @@ func (x *VerificationResult) String() string {
 func (*VerificationResult) ProtoMessage() {}
 
 func (x *VerificationResult) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[15]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1857,7 +1933,7 @@ func (x *VerificationResult) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerificationResult.ProtoReflect.Descriptor instead.
 func (*VerificationResult) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{15}
+	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *VerificationResult) GetOutcome() OperationVerificationOutcome {
@@ -1910,14 +1986,18 @@ type DeviceOperation struct {
 	StartedAt  *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=started_at,json=startedAt,proto3" json:"started_at,omitempty"`
 	FinishedAt *timestamppb.Timestamp `protobuf:"bytes,16,opt,name=finished_at,json=finishedAt,proto3" json:"finished_at,omitempty"`
 	// Last report of the device about it.
-	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,17,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	UpdatedAt *timestamppb.Timestamp `protobuf:"bytes,17,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	// As in ReportResultRequest, all three.
+	FailureDetail string `protobuf:"bytes,18,opt,name=failure_detail,json=failureDetail,proto3" json:"failure_detail,omitempty"`
+	PreBootId     string `protobuf:"bytes,19,opt,name=pre_boot_id,json=preBootId,proto3" json:"pre_boot_id,omitempty"`
+	PostBootId    string `protobuf:"bytes,20,opt,name=post_boot_id,json=postBootId,proto3" json:"post_boot_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *DeviceOperation) Reset() {
 	*x = DeviceOperation{}
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[16]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1929,7 +2009,7 @@ func (x *DeviceOperation) String() string {
 func (*DeviceOperation) ProtoMessage() {}
 
 func (x *DeviceOperation) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[16]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1942,7 +2022,7 @@ func (x *DeviceOperation) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeviceOperation.ProtoReflect.Descriptor instead.
 func (*DeviceOperation) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{16}
+	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *DeviceOperation) GetOperationId() string {
@@ -2064,6 +2144,27 @@ func (x *DeviceOperation) GetUpdatedAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *DeviceOperation) GetFailureDetail() string {
+	if x != nil {
+		return x.FailureDetail
+	}
+	return ""
+}
+
+func (x *DeviceOperation) GetPreBootId() string {
+	if x != nil {
+		return x.PreBootId
+	}
+	return ""
+}
+
+func (x *DeviceOperation) GetPostBootId() string {
+	if x != nil {
+		return x.PostBootId
+	}
+	return ""
+}
+
 // OutputChunk is a piece of the output of an operation.
 type OutputChunk struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -2081,7 +2182,7 @@ type OutputChunk struct {
 
 func (x *OutputChunk) Reset() {
 	*x = OutputChunk{}
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[17]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2093,7 +2194,7 @@ func (x *OutputChunk) String() string {
 func (*OutputChunk) ProtoMessage() {}
 
 func (x *OutputChunk) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[17]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2106,7 +2207,7 @@ func (x *OutputChunk) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OutputChunk.ProtoReflect.Descriptor instead.
 func (*OutputChunk) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{17}
+	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *OutputChunk) GetSequence() int64 {
@@ -2151,7 +2252,7 @@ type RestartNotice struct {
 
 func (x *RestartNotice) Reset() {
 	*x = RestartNotice{}
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[18]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2163,7 +2264,7 @@ func (x *RestartNotice) String() string {
 func (*RestartNotice) ProtoMessage() {}
 
 func (x *RestartNotice) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[18]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2176,7 +2277,7 @@ func (x *RestartNotice) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RestartNotice.ProtoReflect.Descriptor instead.
 func (*RestartNotice) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{18}
+	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *RestartNotice) GetNoticeId() string {
@@ -2246,7 +2347,7 @@ type CreateRolloutRequest struct {
 
 func (x *CreateRolloutRequest) Reset() {
 	*x = CreateRolloutRequest{}
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[19]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2258,7 +2359,7 @@ func (x *CreateRolloutRequest) String() string {
 func (*CreateRolloutRequest) ProtoMessage() {}
 
 func (x *CreateRolloutRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[19]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2271,7 +2372,7 @@ func (x *CreateRolloutRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateRolloutRequest.ProtoReflect.Descriptor instead.
 func (*CreateRolloutRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{19}
+	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *CreateRolloutRequest) GetIdempotencyKey() string {
@@ -2318,7 +2419,7 @@ type CreateRolloutResponse struct {
 
 func (x *CreateRolloutResponse) Reset() {
 	*x = CreateRolloutResponse{}
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[20]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2330,7 +2431,7 @@ func (x *CreateRolloutResponse) String() string {
 func (*CreateRolloutResponse) ProtoMessage() {}
 
 func (x *CreateRolloutResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[20]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2343,7 +2444,7 @@ func (x *CreateRolloutResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateRolloutResponse.ProtoReflect.Descriptor instead.
 func (*CreateRolloutResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{20}
+	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *CreateRolloutResponse) GetRollout() *Rollout {
@@ -2363,7 +2464,7 @@ type GetRolloutRequest struct {
 
 func (x *GetRolloutRequest) Reset() {
 	*x = GetRolloutRequest{}
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[21]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2375,7 +2476,7 @@ func (x *GetRolloutRequest) String() string {
 func (*GetRolloutRequest) ProtoMessage() {}
 
 func (x *GetRolloutRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[21]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2388,7 +2489,7 @@ func (x *GetRolloutRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRolloutRequest.ProtoReflect.Descriptor instead.
 func (*GetRolloutRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{21}
+	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *GetRolloutRequest) GetRolloutId() string {
@@ -2407,7 +2508,7 @@ type GetRolloutResponse struct {
 
 func (x *GetRolloutResponse) Reset() {
 	*x = GetRolloutResponse{}
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[22]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2419,7 +2520,7 @@ func (x *GetRolloutResponse) String() string {
 func (*GetRolloutResponse) ProtoMessage() {}
 
 func (x *GetRolloutResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[22]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2432,7 +2533,7 @@ func (x *GetRolloutResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetRolloutResponse.ProtoReflect.Descriptor instead.
 func (*GetRolloutResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{22}
+	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *GetRolloutResponse) GetRollout() *Rollout {
@@ -2456,7 +2557,7 @@ type ListRolloutsRequest struct {
 
 func (x *ListRolloutsRequest) Reset() {
 	*x = ListRolloutsRequest{}
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[23]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2468,7 +2569,7 @@ func (x *ListRolloutsRequest) String() string {
 func (*ListRolloutsRequest) ProtoMessage() {}
 
 func (x *ListRolloutsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[23]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2481,7 +2582,7 @@ func (x *ListRolloutsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRolloutsRequest.ProtoReflect.Descriptor instead.
 func (*ListRolloutsRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{23}
+	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *ListRolloutsRequest) GetState() RolloutState {
@@ -2517,7 +2618,7 @@ type ListRolloutsResponse struct {
 
 func (x *ListRolloutsResponse) Reset() {
 	*x = ListRolloutsResponse{}
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[24]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2529,7 +2630,7 @@ func (x *ListRolloutsResponse) String() string {
 func (*ListRolloutsResponse) ProtoMessage() {}
 
 func (x *ListRolloutsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[24]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2542,7 +2643,7 @@ func (x *ListRolloutsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListRolloutsResponse.ProtoReflect.Descriptor instead.
 func (*ListRolloutsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{24}
+	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *ListRolloutsResponse) GetRollouts() []*Rollout {
@@ -2573,7 +2674,7 @@ type PauseRolloutRequest struct {
 
 func (x *PauseRolloutRequest) Reset() {
 	*x = PauseRolloutRequest{}
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[25]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2585,7 +2686,7 @@ func (x *PauseRolloutRequest) String() string {
 func (*PauseRolloutRequest) ProtoMessage() {}
 
 func (x *PauseRolloutRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[25]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2598,7 +2699,7 @@ func (x *PauseRolloutRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PauseRolloutRequest.ProtoReflect.Descriptor instead.
 func (*PauseRolloutRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{25}
+	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *PauseRolloutRequest) GetRolloutId() string {
@@ -2624,7 +2725,7 @@ type PauseRolloutResponse struct {
 
 func (x *PauseRolloutResponse) Reset() {
 	*x = PauseRolloutResponse{}
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[26]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2636,7 +2737,7 @@ func (x *PauseRolloutResponse) String() string {
 func (*PauseRolloutResponse) ProtoMessage() {}
 
 func (x *PauseRolloutResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[26]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2649,7 +2750,7 @@ func (x *PauseRolloutResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PauseRolloutResponse.ProtoReflect.Descriptor instead.
 func (*PauseRolloutResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{26}
+	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *PauseRolloutResponse) GetRollout() *Rollout {
@@ -2670,7 +2771,7 @@ type ResumeRolloutRequest struct {
 
 func (x *ResumeRolloutRequest) Reset() {
 	*x = ResumeRolloutRequest{}
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[27]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2682,7 +2783,7 @@ func (x *ResumeRolloutRequest) String() string {
 func (*ResumeRolloutRequest) ProtoMessage() {}
 
 func (x *ResumeRolloutRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[27]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2695,7 +2796,7 @@ func (x *ResumeRolloutRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResumeRolloutRequest.ProtoReflect.Descriptor instead.
 func (*ResumeRolloutRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{27}
+	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *ResumeRolloutRequest) GetRolloutId() string {
@@ -2714,7 +2815,7 @@ type ResumeRolloutResponse struct {
 
 func (x *ResumeRolloutResponse) Reset() {
 	*x = ResumeRolloutResponse{}
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[28]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2726,7 +2827,7 @@ func (x *ResumeRolloutResponse) String() string {
 func (*ResumeRolloutResponse) ProtoMessage() {}
 
 func (x *ResumeRolloutResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[28]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2739,7 +2840,7 @@ func (x *ResumeRolloutResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ResumeRolloutResponse.ProtoReflect.Descriptor instead.
 func (*ResumeRolloutResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{28}
+	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *ResumeRolloutResponse) GetRollout() *Rollout {
@@ -2766,7 +2867,7 @@ type RetryFailedOperationsRequest struct {
 
 func (x *RetryFailedOperationsRequest) Reset() {
 	*x = RetryFailedOperationsRequest{}
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[29]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2778,7 +2879,7 @@ func (x *RetryFailedOperationsRequest) String() string {
 func (*RetryFailedOperationsRequest) ProtoMessage() {}
 
 func (x *RetryFailedOperationsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[29]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2791,7 +2892,7 @@ func (x *RetryFailedOperationsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RetryFailedOperationsRequest.ProtoReflect.Descriptor instead.
 func (*RetryFailedOperationsRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{29}
+	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *RetryFailedOperationsRequest) GetRolloutId() string {
@@ -2828,7 +2929,7 @@ type RetryFailedOperationsResponse struct {
 
 func (x *RetryFailedOperationsResponse) Reset() {
 	*x = RetryFailedOperationsResponse{}
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[30]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2840,7 +2941,7 @@ func (x *RetryFailedOperationsResponse) String() string {
 func (*RetryFailedOperationsResponse) ProtoMessage() {}
 
 func (x *RetryFailedOperationsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[30]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2853,7 +2954,7 @@ func (x *RetryFailedOperationsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RetryFailedOperationsResponse.ProtoReflect.Descriptor instead.
 func (*RetryFailedOperationsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{30}
+	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *RetryFailedOperationsResponse) GetRollout() *Rollout {
@@ -2895,7 +2996,7 @@ type ListDeviceOperationsRequest struct {
 
 func (x *ListDeviceOperationsRequest) Reset() {
 	*x = ListDeviceOperationsRequest{}
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[31]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2907,7 +3008,7 @@ func (x *ListDeviceOperationsRequest) String() string {
 func (*ListDeviceOperationsRequest) ProtoMessage() {}
 
 func (x *ListDeviceOperationsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[31]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2920,7 +3021,7 @@ func (x *ListDeviceOperationsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDeviceOperationsRequest.ProtoReflect.Descriptor instead.
 func (*ListDeviceOperationsRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{31}
+	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *ListDeviceOperationsRequest) GetRolloutId() string {
@@ -2987,7 +3088,7 @@ type ListDeviceOperationsResponse struct {
 
 func (x *ListDeviceOperationsResponse) Reset() {
 	*x = ListDeviceOperationsResponse{}
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[32]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2999,7 +3100,7 @@ func (x *ListDeviceOperationsResponse) String() string {
 func (*ListDeviceOperationsResponse) ProtoMessage() {}
 
 func (x *ListDeviceOperationsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[32]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3012,7 +3113,7 @@ func (x *ListDeviceOperationsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDeviceOperationsResponse.ProtoReflect.Descriptor instead.
 func (*ListDeviceOperationsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{32}
+	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *ListDeviceOperationsResponse) GetOperations() []*DeviceOperation {
@@ -3046,7 +3147,7 @@ type GetDeviceOperationRequest struct {
 
 func (x *GetDeviceOperationRequest) Reset() {
 	*x = GetDeviceOperationRequest{}
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[33]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3058,7 +3159,7 @@ func (x *GetDeviceOperationRequest) String() string {
 func (*GetDeviceOperationRequest) ProtoMessage() {}
 
 func (x *GetDeviceOperationRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[33]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3071,7 +3172,7 @@ func (x *GetDeviceOperationRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDeviceOperationRequest.ProtoReflect.Descriptor instead.
 func (*GetDeviceOperationRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{33}
+	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *GetDeviceOperationRequest) GetOperationId() string {
@@ -3092,7 +3193,7 @@ type GetDeviceOperationResponse struct {
 
 func (x *GetDeviceOperationResponse) Reset() {
 	*x = GetDeviceOperationResponse{}
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[34]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3104,7 +3205,7 @@ func (x *GetDeviceOperationResponse) String() string {
 func (*GetDeviceOperationResponse) ProtoMessage() {}
 
 func (x *GetDeviceOperationResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[34]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3117,7 +3218,7 @@ func (x *GetDeviceOperationResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDeviceOperationResponse.ProtoReflect.Descriptor instead.
 func (*GetDeviceOperationResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{34}
+	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *GetDeviceOperationResponse) GetOperation() *DeviceOperation {
@@ -3147,7 +3248,7 @@ type GetOperationOutputRequest struct {
 
 func (x *GetOperationOutputRequest) Reset() {
 	*x = GetOperationOutputRequest{}
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[35]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3159,7 +3260,7 @@ func (x *GetOperationOutputRequest) String() string {
 func (*GetOperationOutputRequest) ProtoMessage() {}
 
 func (x *GetOperationOutputRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[35]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3172,7 +3273,7 @@ func (x *GetOperationOutputRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetOperationOutputRequest.ProtoReflect.Descriptor instead.
 func (*GetOperationOutputRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{35}
+	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *GetOperationOutputRequest) GetOperationId() string {
@@ -3201,7 +3302,7 @@ type GetOperationOutputResponse struct {
 
 func (x *GetOperationOutputResponse) Reset() {
 	*x = GetOperationOutputResponse{}
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[36]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3213,7 +3314,7 @@ func (x *GetOperationOutputResponse) String() string {
 func (*GetOperationOutputResponse) ProtoMessage() {}
 
 func (x *GetOperationOutputResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[36]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3226,7 +3327,7 @@ func (x *GetOperationOutputResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetOperationOutputResponse.ProtoReflect.Descriptor instead.
 func (*GetOperationOutputResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{36}
+	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *GetOperationOutputResponse) GetChunks() []*OutputChunk {
@@ -3275,7 +3376,7 @@ type DeviceAuditEvent struct {
 
 func (x *DeviceAuditEvent) Reset() {
 	*x = DeviceAuditEvent{}
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[37]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3287,7 +3388,7 @@ func (x *DeviceAuditEvent) String() string {
 func (*DeviceAuditEvent) ProtoMessage() {}
 
 func (x *DeviceAuditEvent) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[37]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3300,7 +3401,7 @@ func (x *DeviceAuditEvent) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeviceAuditEvent.ProtoReflect.Descriptor instead.
 func (*DeviceAuditEvent) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{37}
+	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *DeviceAuditEvent) GetEventId() string {
@@ -3397,7 +3498,7 @@ type ListDeviceAuditEventsRequest struct {
 
 func (x *ListDeviceAuditEventsRequest) Reset() {
 	*x = ListDeviceAuditEventsRequest{}
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[38]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3409,7 +3510,7 @@ func (x *ListDeviceAuditEventsRequest) String() string {
 func (*ListDeviceAuditEventsRequest) ProtoMessage() {}
 
 func (x *ListDeviceAuditEventsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[38]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3422,7 +3523,7 @@ func (x *ListDeviceAuditEventsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDeviceAuditEventsRequest.ProtoReflect.Descriptor instead.
 func (*ListDeviceAuditEventsRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{38}
+	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *ListDeviceAuditEventsRequest) GetDeviceId() string {
@@ -3480,7 +3581,7 @@ type ListDeviceAuditEventsResponse struct {
 
 func (x *ListDeviceAuditEventsResponse) Reset() {
 	*x = ListDeviceAuditEventsResponse{}
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[39]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -3492,7 +3593,7 @@ func (x *ListDeviceAuditEventsResponse) String() string {
 func (*ListDeviceAuditEventsResponse) ProtoMessage() {}
 
 func (x *ListDeviceAuditEventsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[39]
+	mi := &file_workfort_sentinel_v1_rollout_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -3505,7 +3606,7 @@ func (x *ListDeviceAuditEventsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDeviceAuditEventsResponse.ProtoReflect.Descriptor instead.
 func (*ListDeviceAuditEventsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{39}
+	return file_workfort_sentinel_v1_rollout_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *ListDeviceAuditEventsResponse) GetEvents() []*DeviceAuditEvent {
@@ -3602,13 +3703,19 @@ const file_workfort_sentinel_v1_rollout_proto_rawDesc = "" +
 	"\x12RolloutClassCounts\x12\x1e\n" +
 	"\bclass_id\x18\x01 \x01(\tH\x00R\aclassId\x88\x01\x01\x12;\n" +
 	"\x06counts\x18\x02 \x01(\v2#.workfort.sentinel.v1.RolloutCountsR\x06countsB\v\n" +
-	"\t_class_id\"\x93\x01\n" +
+	"\t_class_id\"\xb0\x01\n" +
+	"\x17RolloutClassGroupCounts\x12\x1e\n" +
+	"\bclass_id\x18\x01 \x01(\tH\x00R\aclassId\x88\x01\x01\x12\x1e\n" +
+	"\bgroup_id\x18\x02 \x01(\tH\x01R\agroupId\x88\x01\x01\x12;\n" +
+	"\x06counts\x18\x03 \x01(\v2#.workfort.sentinel.v1.RolloutCountsR\x06countsB\v\n" +
+	"\t_class_idB\v\n" +
+	"\t_group_id\"\x93\x01\n" +
 	"\x0fGoverningPolicy\x12\x1e\n" +
 	"\n" +
 	"capability\x18\x01 \x01(\tR\n" +
 	"capability\x12'\n" +
 	"\x0fpolicy_revision\x18\x02 \x01(\x03R\x0epolicyRevision\x127\n" +
-	"\x06source\x18\x03 \x01(\v2\x1f.workfort.policy.v1.GrantSourceR\x06source\"\xcc\x05\n" +
+	"\x06source\x18\x03 \x01(\v2\x1f.workfort.policy.v1.GrantSourceR\x06source\"\xa9\x06\n" +
 	"\aRollout\x12\x1d\n" +
 	"\n" +
 	"rollout_id\x18\x01 \x01(\tR\trolloutId\x12\x12\n" +
@@ -3625,12 +3732,13 @@ const file_workfort_sentinel_v1_rollout_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12;\n" +
 	"\vfinished_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"finishedAt\"\xb5\x01\n" +
+	"finishedAt\x12[\n" +
+	"\x12class_group_counts\x18\r \x03(\v2-.workfort.sentinel.v1.RolloutClassGroupCountsR\x10classGroupCounts\"\xb5\x01\n" +
 	"\x12VerificationResult\x12L\n" +
 	"\aoutcome\x18\x01 \x01(\x0e22.workfort.sentinel.v1.OperationVerificationOutcomeR\aoutcome\x129\n" +
 	"\n" +
 	"checked_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\tcheckedAt\x12\x16\n" +
-	"\x06detail\x18\x03 \x01(\tR\x06detail\"\xe4\a\n" +
+	"\x06detail\x18\x03 \x01(\tR\x06detail\"\xcd\b\n" +
 	"\x0fDeviceOperation\x12!\n" +
 	"\foperation_id\x18\x01 \x01(\tR\voperationId\x12\x1b\n" +
 	"\tdevice_id\x18\x02 \x01(\tR\bdeviceId\x123\n" +
@@ -3655,7 +3763,11 @@ const file_workfort_sentinel_v1_rollout_proto_rawDesc = "" +
 	"\vfinished_at\x18\x10 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"finishedAt\x129\n" +
 	"\n" +
-	"updated_at\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAtB\f\n" +
+	"updated_at\x18\x11 \x01(\v2\x1a.google.protobuf.TimestampR\tupdatedAt\x12%\n" +
+	"\x0efailure_detail\x18\x12 \x01(\tR\rfailureDetail\x12\x1e\n" +
+	"\vpre_boot_id\x18\x13 \x01(\tR\tpreBootId\x12 \n" +
+	"\fpost_boot_id\x18\x14 \x01(\tR\n" +
+	"postBootIdB\f\n" +
 	"\n" +
 	"_exit_codeB\x18\n" +
 	"\x16_retry_of_operation_id\"y\n" +
@@ -3844,7 +3956,7 @@ func file_workfort_sentinel_v1_rollout_proto_rawDescGZIP() []byte {
 }
 
 var file_workfort_sentinel_v1_rollout_proto_enumTypes = make([]protoimpl.EnumInfo, 10)
-var file_workfort_sentinel_v1_rollout_proto_msgTypes = make([]protoimpl.MessageInfo, 41)
+var file_workfort_sentinel_v1_rollout_proto_msgTypes = make([]protoimpl.MessageInfo, 42)
 var file_workfort_sentinel_v1_rollout_proto_goTypes = []any{
 	(UpdateSelection)(0),                  // 0: workfort.sentinel.v1.UpdateSelection
 	(DiagnosticKind)(0),                   // 1: workfort.sentinel.v1.DiagnosticKind
@@ -3869,42 +3981,43 @@ var file_workfort_sentinel_v1_rollout_proto_goTypes = []any{
 	(*RestartPolicy)(nil),                 // 20: workfort.sentinel.v1.RestartPolicy
 	(*RolloutCounts)(nil),                 // 21: workfort.sentinel.v1.RolloutCounts
 	(*RolloutClassCounts)(nil),            // 22: workfort.sentinel.v1.RolloutClassCounts
-	(*GoverningPolicy)(nil),               // 23: workfort.sentinel.v1.GoverningPolicy
-	(*Rollout)(nil),                       // 24: workfort.sentinel.v1.Rollout
-	(*VerificationResult)(nil),            // 25: workfort.sentinel.v1.VerificationResult
-	(*DeviceOperation)(nil),               // 26: workfort.sentinel.v1.DeviceOperation
-	(*OutputChunk)(nil),                   // 27: workfort.sentinel.v1.OutputChunk
-	(*RestartNotice)(nil),                 // 28: workfort.sentinel.v1.RestartNotice
-	(*CreateRolloutRequest)(nil),          // 29: workfort.sentinel.v1.CreateRolloutRequest
-	(*CreateRolloutResponse)(nil),         // 30: workfort.sentinel.v1.CreateRolloutResponse
-	(*GetRolloutRequest)(nil),             // 31: workfort.sentinel.v1.GetRolloutRequest
-	(*GetRolloutResponse)(nil),            // 32: workfort.sentinel.v1.GetRolloutResponse
-	(*ListRolloutsRequest)(nil),           // 33: workfort.sentinel.v1.ListRolloutsRequest
-	(*ListRolloutsResponse)(nil),          // 34: workfort.sentinel.v1.ListRolloutsResponse
-	(*PauseRolloutRequest)(nil),           // 35: workfort.sentinel.v1.PauseRolloutRequest
-	(*PauseRolloutResponse)(nil),          // 36: workfort.sentinel.v1.PauseRolloutResponse
-	(*ResumeRolloutRequest)(nil),          // 37: workfort.sentinel.v1.ResumeRolloutRequest
-	(*ResumeRolloutResponse)(nil),         // 38: workfort.sentinel.v1.ResumeRolloutResponse
-	(*RetryFailedOperationsRequest)(nil),  // 39: workfort.sentinel.v1.RetryFailedOperationsRequest
-	(*RetryFailedOperationsResponse)(nil), // 40: workfort.sentinel.v1.RetryFailedOperationsResponse
-	(*ListDeviceOperationsRequest)(nil),   // 41: workfort.sentinel.v1.ListDeviceOperationsRequest
-	(*ListDeviceOperationsResponse)(nil),  // 42: workfort.sentinel.v1.ListDeviceOperationsResponse
-	(*GetDeviceOperationRequest)(nil),     // 43: workfort.sentinel.v1.GetDeviceOperationRequest
-	(*GetDeviceOperationResponse)(nil),    // 44: workfort.sentinel.v1.GetDeviceOperationResponse
-	(*GetOperationOutputRequest)(nil),     // 45: workfort.sentinel.v1.GetOperationOutputRequest
-	(*GetOperationOutputResponse)(nil),    // 46: workfort.sentinel.v1.GetOperationOutputResponse
-	(*DeviceAuditEvent)(nil),              // 47: workfort.sentinel.v1.DeviceAuditEvent
-	(*ListDeviceAuditEventsRequest)(nil),  // 48: workfort.sentinel.v1.ListDeviceAuditEventsRequest
-	(*ListDeviceAuditEventsResponse)(nil), // 49: workfort.sentinel.v1.ListDeviceAuditEventsResponse
-	nil,                                   // 50: workfort.sentinel.v1.ManagedAction.ParametersEntry
-	(*v1.GrantSource)(nil),                // 51: workfort.policy.v1.GrantSource
-	(*v11.ActorRef)(nil),                  // 52: workfort.common.v1.ActorRef
-	(*timestamppb.Timestamp)(nil),         // 53: google.protobuf.Timestamp
+	(*RolloutClassGroupCounts)(nil),       // 23: workfort.sentinel.v1.RolloutClassGroupCounts
+	(*GoverningPolicy)(nil),               // 24: workfort.sentinel.v1.GoverningPolicy
+	(*Rollout)(nil),                       // 25: workfort.sentinel.v1.Rollout
+	(*VerificationResult)(nil),            // 26: workfort.sentinel.v1.VerificationResult
+	(*DeviceOperation)(nil),               // 27: workfort.sentinel.v1.DeviceOperation
+	(*OutputChunk)(nil),                   // 28: workfort.sentinel.v1.OutputChunk
+	(*RestartNotice)(nil),                 // 29: workfort.sentinel.v1.RestartNotice
+	(*CreateRolloutRequest)(nil),          // 30: workfort.sentinel.v1.CreateRolloutRequest
+	(*CreateRolloutResponse)(nil),         // 31: workfort.sentinel.v1.CreateRolloutResponse
+	(*GetRolloutRequest)(nil),             // 32: workfort.sentinel.v1.GetRolloutRequest
+	(*GetRolloutResponse)(nil),            // 33: workfort.sentinel.v1.GetRolloutResponse
+	(*ListRolloutsRequest)(nil),           // 34: workfort.sentinel.v1.ListRolloutsRequest
+	(*ListRolloutsResponse)(nil),          // 35: workfort.sentinel.v1.ListRolloutsResponse
+	(*PauseRolloutRequest)(nil),           // 36: workfort.sentinel.v1.PauseRolloutRequest
+	(*PauseRolloutResponse)(nil),          // 37: workfort.sentinel.v1.PauseRolloutResponse
+	(*ResumeRolloutRequest)(nil),          // 38: workfort.sentinel.v1.ResumeRolloutRequest
+	(*ResumeRolloutResponse)(nil),         // 39: workfort.sentinel.v1.ResumeRolloutResponse
+	(*RetryFailedOperationsRequest)(nil),  // 40: workfort.sentinel.v1.RetryFailedOperationsRequest
+	(*RetryFailedOperationsResponse)(nil), // 41: workfort.sentinel.v1.RetryFailedOperationsResponse
+	(*ListDeviceOperationsRequest)(nil),   // 42: workfort.sentinel.v1.ListDeviceOperationsRequest
+	(*ListDeviceOperationsResponse)(nil),  // 43: workfort.sentinel.v1.ListDeviceOperationsResponse
+	(*GetDeviceOperationRequest)(nil),     // 44: workfort.sentinel.v1.GetDeviceOperationRequest
+	(*GetDeviceOperationResponse)(nil),    // 45: workfort.sentinel.v1.GetDeviceOperationResponse
+	(*GetOperationOutputRequest)(nil),     // 46: workfort.sentinel.v1.GetOperationOutputRequest
+	(*GetOperationOutputResponse)(nil),    // 47: workfort.sentinel.v1.GetOperationOutputResponse
+	(*DeviceAuditEvent)(nil),              // 48: workfort.sentinel.v1.DeviceAuditEvent
+	(*ListDeviceAuditEventsRequest)(nil),  // 49: workfort.sentinel.v1.ListDeviceAuditEventsRequest
+	(*ListDeviceAuditEventsResponse)(nil), // 50: workfort.sentinel.v1.ListDeviceAuditEventsResponse
+	nil,                                   // 51: workfort.sentinel.v1.ManagedAction.ParametersEntry
+	(*v1.GrantSource)(nil),                // 52: workfort.policy.v1.GrantSource
+	(*v11.ActorRef)(nil),                  // 53: workfort.common.v1.ActorRef
+	(*timestamppb.Timestamp)(nil),         // 54: google.protobuf.Timestamp
 }
 var file_workfort_sentinel_v1_rollout_proto_depIdxs = []int32{
 	0,  // 0: workfort.sentinel.v1.UpdateAction.selection:type_name -> workfort.sentinel.v1.UpdateSelection
 	1,  // 1: workfort.sentinel.v1.DiagnosticAction.kind:type_name -> workfort.sentinel.v1.DiagnosticKind
-	50, // 2: workfort.sentinel.v1.ManagedAction.parameters:type_name -> workfort.sentinel.v1.ManagedAction.ParametersEntry
+	51, // 2: workfort.sentinel.v1.ManagedAction.parameters:type_name -> workfort.sentinel.v1.ManagedAction.ParametersEntry
 	11, // 3: workfort.sentinel.v1.RolloutAction.update:type_name -> workfort.sentinel.v1.UpdateAction
 	12, // 4: workfort.sentinel.v1.RolloutAction.diagnostic:type_name -> workfort.sentinel.v1.DiagnosticAction
 	13, // 5: workfort.sentinel.v1.RolloutAction.managed:type_name -> workfort.sentinel.v1.ManagedAction
@@ -3917,58 +4030,60 @@ var file_workfort_sentinel_v1_rollout_proto_depIdxs = []int32{
 	2,  // 12: workfort.sentinel.v1.RestartPolicy.mode:type_name -> workfort.sentinel.v1.RestartMode
 	19, // 13: workfort.sentinel.v1.RestartPolicy.maintenance_window:type_name -> workfort.sentinel.v1.LocalMaintenanceWindow
 	21, // 14: workfort.sentinel.v1.RolloutClassCounts.counts:type_name -> workfort.sentinel.v1.RolloutCounts
-	51, // 15: workfort.sentinel.v1.GoverningPolicy.source:type_name -> workfort.policy.v1.GrantSource
-	10, // 16: workfort.sentinel.v1.Rollout.target:type_name -> workfort.sentinel.v1.RolloutTarget
-	15, // 17: workfort.sentinel.v1.Rollout.action:type_name -> workfort.sentinel.v1.RolloutAction
-	20, // 18: workfort.sentinel.v1.Rollout.restart_policy:type_name -> workfort.sentinel.v1.RestartPolicy
-	3,  // 19: workfort.sentinel.v1.Rollout.state:type_name -> workfort.sentinel.v1.RolloutState
-	21, // 20: workfort.sentinel.v1.Rollout.counts:type_name -> workfort.sentinel.v1.RolloutCounts
-	22, // 21: workfort.sentinel.v1.Rollout.class_counts:type_name -> workfort.sentinel.v1.RolloutClassCounts
-	52, // 22: workfort.sentinel.v1.Rollout.initiator:type_name -> workfort.common.v1.ActorRef
-	23, // 23: workfort.sentinel.v1.Rollout.governing_policy:type_name -> workfort.sentinel.v1.GoverningPolicy
-	53, // 24: workfort.sentinel.v1.Rollout.created_at:type_name -> google.protobuf.Timestamp
-	53, // 25: workfort.sentinel.v1.Rollout.finished_at:type_name -> google.protobuf.Timestamp
-	6,  // 26: workfort.sentinel.v1.VerificationResult.outcome:type_name -> workfort.sentinel.v1.OperationVerificationOutcome
-	53, // 27: workfort.sentinel.v1.VerificationResult.checked_at:type_name -> google.protobuf.Timestamp
-	18, // 28: workfort.sentinel.v1.DeviceOperation.normalized_action:type_name -> workfort.sentinel.v1.NormalizedAction
-	4,  // 29: workfort.sentinel.v1.DeviceOperation.state:type_name -> workfort.sentinel.v1.DeviceOperationState
-	5,  // 30: workfort.sentinel.v1.DeviceOperation.failure_reason:type_name -> workfort.sentinel.v1.FailureReason
-	25, // 31: workfort.sentinel.v1.DeviceOperation.verification:type_name -> workfort.sentinel.v1.VerificationResult
-	53, // 32: workfort.sentinel.v1.DeviceOperation.created_at:type_name -> google.protobuf.Timestamp
-	53, // 33: workfort.sentinel.v1.DeviceOperation.claimed_at:type_name -> google.protobuf.Timestamp
-	53, // 34: workfort.sentinel.v1.DeviceOperation.started_at:type_name -> google.protobuf.Timestamp
-	53, // 35: workfort.sentinel.v1.DeviceOperation.finished_at:type_name -> google.protobuf.Timestamp
-	53, // 36: workfort.sentinel.v1.DeviceOperation.updated_at:type_name -> google.protobuf.Timestamp
-	7,  // 37: workfort.sentinel.v1.OutputChunk.stream:type_name -> workfort.sentinel.v1.OutputStream
-	53, // 38: workfort.sentinel.v1.RestartNotice.scheduled_at:type_name -> google.protobuf.Timestamp
-	53, // 39: workfort.sentinel.v1.RestartNotice.defer_until:type_name -> google.protobuf.Timestamp
-	8,  // 40: workfort.sentinel.v1.RestartNotice.delivery_channel:type_name -> workfort.sentinel.v1.NoticeDeliveryChannel
-	10, // 41: workfort.sentinel.v1.CreateRolloutRequest.target:type_name -> workfort.sentinel.v1.RolloutTarget
-	15, // 42: workfort.sentinel.v1.CreateRolloutRequest.action:type_name -> workfort.sentinel.v1.RolloutAction
-	20, // 43: workfort.sentinel.v1.CreateRolloutRequest.restart_policy:type_name -> workfort.sentinel.v1.RestartPolicy
-	24, // 44: workfort.sentinel.v1.CreateRolloutResponse.rollout:type_name -> workfort.sentinel.v1.Rollout
-	24, // 45: workfort.sentinel.v1.GetRolloutResponse.rollout:type_name -> workfort.sentinel.v1.Rollout
-	3,  // 46: workfort.sentinel.v1.ListRolloutsRequest.state:type_name -> workfort.sentinel.v1.RolloutState
-	24, // 47: workfort.sentinel.v1.ListRolloutsResponse.rollouts:type_name -> workfort.sentinel.v1.Rollout
-	24, // 48: workfort.sentinel.v1.PauseRolloutResponse.rollout:type_name -> workfort.sentinel.v1.Rollout
-	24, // 49: workfort.sentinel.v1.ResumeRolloutResponse.rollout:type_name -> workfort.sentinel.v1.Rollout
-	24, // 50: workfort.sentinel.v1.RetryFailedOperationsResponse.rollout:type_name -> workfort.sentinel.v1.Rollout
-	4,  // 51: workfort.sentinel.v1.ListDeviceOperationsRequest.state:type_name -> workfort.sentinel.v1.DeviceOperationState
-	26, // 52: workfort.sentinel.v1.ListDeviceOperationsResponse.operations:type_name -> workfort.sentinel.v1.DeviceOperation
-	21, // 53: workfort.sentinel.v1.ListDeviceOperationsResponse.counts:type_name -> workfort.sentinel.v1.RolloutCounts
-	26, // 54: workfort.sentinel.v1.GetDeviceOperationResponse.operation:type_name -> workfort.sentinel.v1.DeviceOperation
-	28, // 55: workfort.sentinel.v1.GetDeviceOperationResponse.restart_notice:type_name -> workfort.sentinel.v1.RestartNotice
-	27, // 56: workfort.sentinel.v1.GetOperationOutputResponse.chunks:type_name -> workfort.sentinel.v1.OutputChunk
-	53, // 57: workfort.sentinel.v1.DeviceAuditEvent.occurred_at:type_name -> google.protobuf.Timestamp
-	52, // 58: workfort.sentinel.v1.DeviceAuditEvent.actor:type_name -> workfort.common.v1.ActorRef
-	23, // 59: workfort.sentinel.v1.DeviceAuditEvent.governing_policy:type_name -> workfort.sentinel.v1.GoverningPolicy
-	9,  // 60: workfort.sentinel.v1.DeviceAuditEvent.outcome:type_name -> workfort.sentinel.v1.DeviceAuditOutcome
-	47, // 61: workfort.sentinel.v1.ListDeviceAuditEventsResponse.events:type_name -> workfort.sentinel.v1.DeviceAuditEvent
-	62, // [62:62] is the sub-list for method output_type
-	62, // [62:62] is the sub-list for method input_type
-	62, // [62:62] is the sub-list for extension type_name
-	62, // [62:62] is the sub-list for extension extendee
-	0,  // [0:62] is the sub-list for field type_name
+	21, // 15: workfort.sentinel.v1.RolloutClassGroupCounts.counts:type_name -> workfort.sentinel.v1.RolloutCounts
+	52, // 16: workfort.sentinel.v1.GoverningPolicy.source:type_name -> workfort.policy.v1.GrantSource
+	10, // 17: workfort.sentinel.v1.Rollout.target:type_name -> workfort.sentinel.v1.RolloutTarget
+	15, // 18: workfort.sentinel.v1.Rollout.action:type_name -> workfort.sentinel.v1.RolloutAction
+	20, // 19: workfort.sentinel.v1.Rollout.restart_policy:type_name -> workfort.sentinel.v1.RestartPolicy
+	3,  // 20: workfort.sentinel.v1.Rollout.state:type_name -> workfort.sentinel.v1.RolloutState
+	21, // 21: workfort.sentinel.v1.Rollout.counts:type_name -> workfort.sentinel.v1.RolloutCounts
+	22, // 22: workfort.sentinel.v1.Rollout.class_counts:type_name -> workfort.sentinel.v1.RolloutClassCounts
+	53, // 23: workfort.sentinel.v1.Rollout.initiator:type_name -> workfort.common.v1.ActorRef
+	24, // 24: workfort.sentinel.v1.Rollout.governing_policy:type_name -> workfort.sentinel.v1.GoverningPolicy
+	54, // 25: workfort.sentinel.v1.Rollout.created_at:type_name -> google.protobuf.Timestamp
+	54, // 26: workfort.sentinel.v1.Rollout.finished_at:type_name -> google.protobuf.Timestamp
+	23, // 27: workfort.sentinel.v1.Rollout.class_group_counts:type_name -> workfort.sentinel.v1.RolloutClassGroupCounts
+	6,  // 28: workfort.sentinel.v1.VerificationResult.outcome:type_name -> workfort.sentinel.v1.OperationVerificationOutcome
+	54, // 29: workfort.sentinel.v1.VerificationResult.checked_at:type_name -> google.protobuf.Timestamp
+	18, // 30: workfort.sentinel.v1.DeviceOperation.normalized_action:type_name -> workfort.sentinel.v1.NormalizedAction
+	4,  // 31: workfort.sentinel.v1.DeviceOperation.state:type_name -> workfort.sentinel.v1.DeviceOperationState
+	5,  // 32: workfort.sentinel.v1.DeviceOperation.failure_reason:type_name -> workfort.sentinel.v1.FailureReason
+	26, // 33: workfort.sentinel.v1.DeviceOperation.verification:type_name -> workfort.sentinel.v1.VerificationResult
+	54, // 34: workfort.sentinel.v1.DeviceOperation.created_at:type_name -> google.protobuf.Timestamp
+	54, // 35: workfort.sentinel.v1.DeviceOperation.claimed_at:type_name -> google.protobuf.Timestamp
+	54, // 36: workfort.sentinel.v1.DeviceOperation.started_at:type_name -> google.protobuf.Timestamp
+	54, // 37: workfort.sentinel.v1.DeviceOperation.finished_at:type_name -> google.protobuf.Timestamp
+	54, // 38: workfort.sentinel.v1.DeviceOperation.updated_at:type_name -> google.protobuf.Timestamp
+	7,  // 39: workfort.sentinel.v1.OutputChunk.stream:type_name -> workfort.sentinel.v1.OutputStream
+	54, // 40: workfort.sentinel.v1.RestartNotice.scheduled_at:type_name -> google.protobuf.Timestamp
+	54, // 41: workfort.sentinel.v1.RestartNotice.defer_until:type_name -> google.protobuf.Timestamp
+	8,  // 42: workfort.sentinel.v1.RestartNotice.delivery_channel:type_name -> workfort.sentinel.v1.NoticeDeliveryChannel
+	10, // 43: workfort.sentinel.v1.CreateRolloutRequest.target:type_name -> workfort.sentinel.v1.RolloutTarget
+	15, // 44: workfort.sentinel.v1.CreateRolloutRequest.action:type_name -> workfort.sentinel.v1.RolloutAction
+	20, // 45: workfort.sentinel.v1.CreateRolloutRequest.restart_policy:type_name -> workfort.sentinel.v1.RestartPolicy
+	25, // 46: workfort.sentinel.v1.CreateRolloutResponse.rollout:type_name -> workfort.sentinel.v1.Rollout
+	25, // 47: workfort.sentinel.v1.GetRolloutResponse.rollout:type_name -> workfort.sentinel.v1.Rollout
+	3,  // 48: workfort.sentinel.v1.ListRolloutsRequest.state:type_name -> workfort.sentinel.v1.RolloutState
+	25, // 49: workfort.sentinel.v1.ListRolloutsResponse.rollouts:type_name -> workfort.sentinel.v1.Rollout
+	25, // 50: workfort.sentinel.v1.PauseRolloutResponse.rollout:type_name -> workfort.sentinel.v1.Rollout
+	25, // 51: workfort.sentinel.v1.ResumeRolloutResponse.rollout:type_name -> workfort.sentinel.v1.Rollout
+	25, // 52: workfort.sentinel.v1.RetryFailedOperationsResponse.rollout:type_name -> workfort.sentinel.v1.Rollout
+	4,  // 53: workfort.sentinel.v1.ListDeviceOperationsRequest.state:type_name -> workfort.sentinel.v1.DeviceOperationState
+	27, // 54: workfort.sentinel.v1.ListDeviceOperationsResponse.operations:type_name -> workfort.sentinel.v1.DeviceOperation
+	21, // 55: workfort.sentinel.v1.ListDeviceOperationsResponse.counts:type_name -> workfort.sentinel.v1.RolloutCounts
+	27, // 56: workfort.sentinel.v1.GetDeviceOperationResponse.operation:type_name -> workfort.sentinel.v1.DeviceOperation
+	29, // 57: workfort.sentinel.v1.GetDeviceOperationResponse.restart_notice:type_name -> workfort.sentinel.v1.RestartNotice
+	28, // 58: workfort.sentinel.v1.GetOperationOutputResponse.chunks:type_name -> workfort.sentinel.v1.OutputChunk
+	54, // 59: workfort.sentinel.v1.DeviceAuditEvent.occurred_at:type_name -> google.protobuf.Timestamp
+	53, // 60: workfort.sentinel.v1.DeviceAuditEvent.actor:type_name -> workfort.common.v1.ActorRef
+	24, // 61: workfort.sentinel.v1.DeviceAuditEvent.governing_policy:type_name -> workfort.sentinel.v1.GoverningPolicy
+	9,  // 62: workfort.sentinel.v1.DeviceAuditEvent.outcome:type_name -> workfort.sentinel.v1.DeviceAuditOutcome
+	48, // 63: workfort.sentinel.v1.ListDeviceAuditEventsResponse.events:type_name -> workfort.sentinel.v1.DeviceAuditEvent
+	64, // [64:64] is the sub-list for method output_type
+	64, // [64:64] is the sub-list for method input_type
+	64, // [64:64] is the sub-list for extension type_name
+	64, // [64:64] is the sub-list for extension extendee
+	0,  // [0:64] is the sub-list for field type_name
 }
 
 func init() { file_workfort_sentinel_v1_rollout_proto_init() }
@@ -3992,14 +4107,15 @@ func file_workfort_sentinel_v1_rollout_proto_init() {
 	file_workfort_sentinel_v1_rollout_proto_msgTypes[9].OneofWrappers = []any{}
 	file_workfort_sentinel_v1_rollout_proto_msgTypes[10].OneofWrappers = []any{}
 	file_workfort_sentinel_v1_rollout_proto_msgTypes[12].OneofWrappers = []any{}
-	file_workfort_sentinel_v1_rollout_proto_msgTypes[16].OneofWrappers = []any{}
+	file_workfort_sentinel_v1_rollout_proto_msgTypes[13].OneofWrappers = []any{}
+	file_workfort_sentinel_v1_rollout_proto_msgTypes[17].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_sentinel_v1_rollout_proto_rawDesc), len(file_workfort_sentinel_v1_rollout_proto_rawDesc)),
 			NumEnums:      10,
-			NumMessages:   41,
+			NumMessages:   42,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

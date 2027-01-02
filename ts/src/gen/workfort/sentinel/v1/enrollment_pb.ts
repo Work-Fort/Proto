@@ -18,10 +18,10 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/sentinel/v1/enrollment.proto.
  */
 export const file_workfort_sentinel_v1_enrollment: GenFile = /*@__PURE__*/
-  fileDesc("CiV3b3JrZm9ydC9zZW50aW5lbC92MS9lbnJvbGxtZW50LnByb3RvEhR3b3JrZm9ydC5zZW50aW5lbC52MSJgChZCZWdpbkVucm9sbG1lbnRSZXF1ZXN0EhUKCGdyb3VwX2lkGAEgASgJSACIAQESFQoIY2xhc3NfaWQYAiABKAlIAYgBAUILCglfZ3JvdXBfaWRCCwoJX2NsYXNzX2lkIpIBChdCZWdpbkVucm9sbG1lbnRSZXNwb25zZRIVCg1lbnJvbGxtZW50X2lkGAEgASgJEhgKEGVucm9sbG1lbnRfdG9rZW4YAiABKAkSLgoKZXhwaXJlc19hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFgoOZGV2aWNlX2FwaV91cmwYBCABKAkinQIKFkNsYWltRW5yb2xsbWVudFJlcXVlc3QSGAoQZW5yb2xsbWVudF90b2tlbhgBIAEoCRI5CgpkZXZpY2Vfa2V5GAIgASgLMiUud29ya2ZvcnQuc2VudGluZWwudjEuRGV2aWNlUHVibGljS2V5EjsKDmtleV9wcm90ZWN0aW9uGAMgASgOMiMud29ya2ZvcnQuc2VudGluZWwudjEuS2V5UHJvdGVjdGlvbhJGChRyZXBvcnRlZF9mb3JtX2ZhY3RvchgEIAEoDjIoLndvcmtmb3J0LnNlbnRpbmVsLnYxLlJlcG9ydGVkRm9ybUZhY3RvchIQCghob3N0bmFtZRgFIAEoCRIXCg9wcm9vZl9zaWduYXR1cmUYBiABKAwiwwEKF0NsYWltRW5yb2xsbWVudFJlc3BvbnNlEhAKCGNsYWltX2lkGAEgASgJEjgKB2JpbmRpbmcYAiABKAsyJy53b3JrZm9ydC5zZW50aW5lbC52MS5FbnJvbGxtZW50QmluZGluZxIZChFmb3J0X2Rpc3BsYXlfbmFtZRgDIAEoCRIRCgljaGFsbGVuZ2UYBCABKAwSLgoKZXhwaXJlc19hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAigwEKGENvbmZpcm1FbnJvbGxtZW50UmVxdWVzdBIQCghjbGFpbV9pZBgBIAEoCRI4CgdiaW5kaW5nGAIgASgLMicud29ya2ZvcnQuc2VudGluZWwudjEuRW5yb2xsbWVudEJpbmRpbmcSGwoTY2hhbGxlbmdlX3NpZ25hdHVyZRgDIAEoDCJXChlDb25maXJtRW5yb2xsbWVudFJlc3BvbnNlEjoKCmNyZWRlbnRpYWwYASABKAsyJi53b3JrZm9ydC5zZW50aW5lbC52MS5EZXZpY2VDcmVkZW50aWFsIvABChBEZXZpY2VDcmVkZW50aWFsEhIKCmNyZWRlbnRpYWwYASABKAkSOAoHYmluZGluZxgCIAEoCzInLndvcmtmb3J0LnNlbnRpbmVsLnYxLkVucm9sbG1lbnRCaW5kaW5nEi0KCWlzc3VlZF9hdBgDIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKZXhwaXJlc19hdBgEIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoLcmVuZXdfYWZ0ZXIYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIlEKFFJlbGVhc2VEZXZpY2VSZXF1ZXN0EhEKCWRldmljZV9pZBgBIAEoCRImCh5leHBlY3RlZF9lbnJvbGxtZW50X2dlbmVyYXRpb24YAiABKAMiRQoVUmVsZWFzZURldmljZVJlc3BvbnNlEiwKBmRldmljZRgBIAEoCzIcLndvcmtmb3J0LnNlbnRpbmVsLnYxLkRldmljZUJDWkFnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvc2VudGluZWwvdjE7c2VudGluZWx2MWIGcHJvdG8z", [file_google_protobuf_timestamp, file_workfort_sentinel_v1_binding, file_workfort_sentinel_v1_inventory, file_workfort_sentinel_v1_posture]);
+  fileDesc("CiV3b3JrZm9ydC9zZW50aW5lbC92MS9lbnJvbGxtZW50LnByb3RvEhR3b3JrZm9ydC5zZW50aW5lbC52MSJgChZCZWdpbkVucm9sbG1lbnRSZXF1ZXN0EhUKCGdyb3VwX2lkGAEgASgJSACIAQESFQoIY2xhc3NfaWQYAiABKAlIAYgBAUILCglfZ3JvdXBfaWRCCwoJX2NsYXNzX2lkItMBChdCZWdpbkVucm9sbG1lbnRSZXNwb25zZRIVCg1lbnJvbGxtZW50X2lkGAEgASgJEhcKD2Vucm9sbG1lbnRfY29kZRgCIAEoCRIuCgpleHBpcmVzX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIZChFzZW50aW5lbF9lbmRwb2ludBgEIAEoCRIRCglmb3J0X2hvc3QYBSABKAkSDwoHZm9ydF9pZBgGIAEoCRIZChFmb3J0X2Rpc3BsYXlfbmFtZRgHIAEoCSKcAgoWQ2xhaW1FbnJvbGxtZW50UmVxdWVzdBIXCg9lbnJvbGxtZW50X2NvZGUYASABKAkSOQoKZGV2aWNlX2tleRgCIAEoCzIlLndvcmtmb3J0LnNlbnRpbmVsLnYxLkRldmljZVB1YmxpY0tleRI7Cg5rZXlfcHJvdGVjdGlvbhgDIAEoDjIjLndvcmtmb3J0LnNlbnRpbmVsLnYxLktleVByb3RlY3Rpb24SRgoUcmVwb3J0ZWRfZm9ybV9mYWN0b3IYBCABKA4yKC53b3JrZm9ydC5zZW50aW5lbC52MS5SZXBvcnRlZEZvcm1GYWN0b3ISEAoIaG9zdG5hbWUYBSABKAkSFwoPcHJvb2Zfc2lnbmF0dXJlGAYgASgMIt4BChdDbGFpbUVucm9sbG1lbnRSZXNwb25zZRIQCghjbGFpbV9pZBgBIAEoCRI4CgdiaW5kaW5nGAIgASgLMicud29ya2ZvcnQuc2VudGluZWwudjEuRW5yb2xsbWVudEJpbmRpbmcSGQoRZm9ydF9kaXNwbGF5X25hbWUYAyABKAkSEQoJY2hhbGxlbmdlGAQgASgMEi4KCmV4cGlyZXNfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEhkKEXNlbnRpbmVsX2VuZHBvaW50GAYgASgJIoMBChhDb25maXJtRW5yb2xsbWVudFJlcXVlc3QSEAoIY2xhaW1faWQYASABKAkSOAoHYmluZGluZxgCIAEoCzInLndvcmtmb3J0LnNlbnRpbmVsLnYxLkVucm9sbG1lbnRCaW5kaW5nEhsKE2NoYWxsZW5nZV9zaWduYXR1cmUYAyABKAwijQEKGUNvbmZpcm1FbnJvbGxtZW50UmVzcG9uc2USOgoKY3JlZGVudGlhbBgBIAEoCzImLndvcmtmb3J0LnNlbnRpbmVsLnYxLkRldmljZUNyZWRlbnRpYWwSGQoRZm9ydF9kaXNwbGF5X25hbWUYAiABKAkSGQoRc2VudGluZWxfZW5kcG9pbnQYAyABKAki8QEKEERldmljZUNyZWRlbnRpYWwSEgoKY3JlZGVudGlhbBgBIAEoCRI4CgdiaW5kaW5nGAIgASgLMicud29ya2ZvcnQuc2VudGluZWwudjEuRW5yb2xsbWVudEJpbmRpbmcSLQoJaXNzdWVkX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgpleHBpcmVzX2F0GAQgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCgxyZW5ld19iZWZvcmUYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIlEKFFJlbGVhc2VEZXZpY2VSZXF1ZXN0EhEKCWRldmljZV9pZBgBIAEoCRImCh5leHBlY3RlZF9lbnJvbGxtZW50X2dlbmVyYXRpb24YAiABKAMiRQoVUmVsZWFzZURldmljZVJlc3BvbnNlEiwKBmRldmljZRgBIAEoCzIcLndvcmtmb3J0LnNlbnRpbmVsLnYxLkRldmljZUJDWkFnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvc2VudGluZWwvdjE7c2VudGluZWx2MWIGcHJvdG8z", [file_google_protobuf_timestamp, file_workfort_sentinel_v1_binding, file_workfort_sentinel_v1_inventory, file_workfort_sentinel_v1_posture]);
 
 /**
- * BeginEnrollmentRequest asks for an enrollment token. Needs devices:manage_enrollment
+ * BeginEnrollmentRequest asks for an enrollment code. Needs devices:manage_enrollment
  * for the group and class that it names, or unscoped if it names none.
  *
  * @generated from message workfort.sentinel.v1.BeginEnrollmentRequest
@@ -51,7 +51,8 @@ export const BeginEnrollmentRequestSchema: GenMessage<BeginEnrollmentRequest> = 
   messageDesc(file_workfort_sentinel_v1_enrollment, 0);
 
 /**
- * BeginEnrollmentResponse has the token. It doesn't say who can manage the device.
+ * BeginEnrollmentResponse has the code, and what the command on the device needs. It
+ * doesn't say who can manage the device.
  *
  * @generated from message workfort.sentinel.v1.BeginEnrollmentResponse
  */
@@ -64,13 +65,15 @@ export type BeginEnrollmentResponse = Message<"workfort.sentinel.v1.BeginEnrollm
   enrollmentId: string;
 
   /**
-   * SECRET. Works once, and only for this Fort. Shown once and never logged. A person
-   * types it in or it is piped: never an argument of a command, where the shell history
-   * and other users could see it.
+   * SECRET. Works once, and only for this Fort. Shown once and never logged. Short enough
+   * to type: 12 random characters of 0123456789ABCDEFGHJKMNPQRSTVWXYZ (60 bits). A client
+   * may show it in groups with hyphens. A person types it in or it is piped: never an
+   * argument of a command, where the shell history and other users could see it. Sentinel
+   * limits how often anybody may try one.
    *
-   * @generated from field: string enrollment_token = 2;
+   * @generated from field: string enrollment_code = 2;
    */
-  enrollmentToken: string;
+  enrollmentCode: string;
 
   /**
    * 15 minutes after it was made. Always sent.
@@ -83,9 +86,27 @@ export type BeginEnrollmentResponse = Message<"workfort.sentinel.v1.BeginEnrollm
    * Base https URL for the routes under /v1/device/, without a path. It may be another
    * host than that of this API, because devices have no login of the Fort.
    *
-   * @generated from field: string device_api_url = 4;
+   * @generated from field: string sentinel_endpoint = 4;
    */
-  deviceApiUrl: string;
+  sentinelEndpoint: string;
+
+  /**
+   * Host of sentinel_endpoint, with the port if it isn't 443: what a person types into the
+   * command on the device.
+   *
+   * @generated from field: string fort_host = 5;
+   */
+  fortHost: string;
+
+  /**
+   * @generated from field: string fort_id = 6;
+   */
+  fortId: string;
+
+  /**
+   * @generated from field: string fort_display_name = 7;
+   */
+  fortDisplayName: string;
 };
 
 /**
@@ -97,17 +118,18 @@ export const BeginEnrollmentResponseSchema: GenMessage<BeginEnrollmentResponse> 
 
 /**
  * ClaimEnrollmentRequest is sent by the daemon on the device. It has no other
- * authentication than the token and the signature.
+ * authentication than the code and the signature.
  *
  * @generated from message workfort.sentinel.v1.ClaimEnrollmentRequest
  */
 export type ClaimEnrollmentRequest = Message<"workfort.sentinel.v1.ClaimEnrollmentRequest"> & {
   /**
-   * SECRET. As in BeginEnrollmentResponse.
+   * SECRET. As in BeginEnrollmentResponse: the device removes spaces and hyphens and
+   * makes the letters uppercase before it signs and sends it.
    *
-   * @generated from field: string enrollment_token = 1;
+   * @generated from field: string enrollment_code = 1;
    */
-  enrollmentToken: string;
+  enrollmentCode: string;
 
   /**
    * Made on the device for this enrollment.
@@ -193,6 +215,13 @@ export type ClaimEnrollmentResponse = Message<"workfort.sentinel.v1.ClaimEnrollm
    * @generated from field: google.protobuf.Timestamp expires_at = 5;
    */
   expiresAt?: Timestamp | undefined;
+
+  /**
+   * The one to use from now on, as in BeginEnrollmentResponse.
+   *
+   * @generated from field: string sentinel_endpoint = 6;
+   */
+  sentinelEndpoint: string;
 };
 
 /**
@@ -246,6 +275,18 @@ export type ConfirmEnrollmentResponse = Message<"workfort.sentinel.v1.ConfirmEnr
    * @generated from field: workfort.sentinel.v1.DeviceCredential credential = 1;
    */
   credential?: DeviceCredential | undefined;
+
+  /**
+   * As in the ClaimEnrollmentResponse, for the daemon to keep.
+   *
+   * @generated from field: string fort_display_name = 2;
+   */
+  fortDisplayName: string;
+
+  /**
+   * @generated from field: string sentinel_endpoint = 3;
+   */
+  sentinelEndpoint: string;
 };
 
 /**
@@ -293,11 +334,12 @@ export type DeviceCredential = Message<"workfort.sentinel.v1.DeviceCredential"> 
   expiresAt?: Timestamp | undefined;
 
   /**
-   * When the device should renew. Before expires_at.
+   * The device renews before then. Earlier than expires_at, so that there is time to try
+   * again. Always sent.
    *
-   * @generated from field: google.protobuf.Timestamp renew_after = 5;
+   * @generated from field: google.protobuf.Timestamp renew_before = 5;
    */
-  renewAfter?: Timestamp | undefined;
+  renewBefore?: Timestamp | undefined;
 };
 
 /**

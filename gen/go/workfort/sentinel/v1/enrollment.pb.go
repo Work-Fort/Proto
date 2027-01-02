@@ -22,7 +22,7 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// BeginEnrollmentRequest asks for an enrollment token. Needs devices:manage_enrollment
+// BeginEnrollmentRequest asks for an enrollment code. Needs devices:manage_enrollment
 // for the group and class that it names, or unscoped if it names none.
 type BeginEnrollmentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -79,22 +79,30 @@ func (x *BeginEnrollmentRequest) GetClassId() string {
 	return ""
 }
 
-// BeginEnrollmentResponse has the token. It doesn't say who can manage the device.
+// BeginEnrollmentResponse has the code, and what the command on the device needs. It
+// doesn't say who can manage the device.
 type BeginEnrollmentResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Opaque ID for the audit ("enr_..."). Not secret, and enrolls nothing.
 	EnrollmentId string `protobuf:"bytes,1,opt,name=enrollment_id,json=enrollmentId,proto3" json:"enrollment_id,omitempty"`
-	// SECRET. Works once, and only for this Fort. Shown once and never logged. A person
-	// types it in or it is piped: never an argument of a command, where the shell history
-	// and other users could see it.
-	EnrollmentToken string `protobuf:"bytes,2,opt,name=enrollment_token,json=enrollmentToken,proto3" json:"enrollment_token,omitempty"`
+	// SECRET. Works once, and only for this Fort. Shown once and never logged. Short enough
+	// to type: 12 random characters of 0123456789ABCDEFGHJKMNPQRSTVWXYZ (60 bits). A client
+	// may show it in groups with hyphens. A person types it in or it is piped: never an
+	// argument of a command, where the shell history and other users could see it. Sentinel
+	// limits how often anybody may try one.
+	EnrollmentCode string `protobuf:"bytes,2,opt,name=enrollment_code,json=enrollmentCode,proto3" json:"enrollment_code,omitempty"`
 	// 15 minutes after it was made. Always sent.
 	ExpiresAt *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
 	// Base https URL for the routes under /v1/device/, without a path. It may be another
 	// host than that of this API, because devices have no login of the Fort.
-	DeviceApiUrl  string `protobuf:"bytes,4,opt,name=device_api_url,json=deviceApiUrl,proto3" json:"device_api_url,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	SentinelEndpoint string `protobuf:"bytes,4,opt,name=sentinel_endpoint,json=sentinelEndpoint,proto3" json:"sentinel_endpoint,omitempty"`
+	// Host of sentinel_endpoint, with the port if it isn't 443: what a person types into the
+	// command on the device.
+	FortHost        string `protobuf:"bytes,5,opt,name=fort_host,json=fortHost,proto3" json:"fort_host,omitempty"`
+	FortId          string `protobuf:"bytes,6,opt,name=fort_id,json=fortId,proto3" json:"fort_id,omitempty"`
+	FortDisplayName string `protobuf:"bytes,7,opt,name=fort_display_name,json=fortDisplayName,proto3" json:"fort_display_name,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *BeginEnrollmentResponse) Reset() {
@@ -134,9 +142,9 @@ func (x *BeginEnrollmentResponse) GetEnrollmentId() string {
 	return ""
 }
 
-func (x *BeginEnrollmentResponse) GetEnrollmentToken() string {
+func (x *BeginEnrollmentResponse) GetEnrollmentCode() string {
 	if x != nil {
-		return x.EnrollmentToken
+		return x.EnrollmentCode
 	}
 	return ""
 }
@@ -148,19 +156,41 @@ func (x *BeginEnrollmentResponse) GetExpiresAt() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *BeginEnrollmentResponse) GetDeviceApiUrl() string {
+func (x *BeginEnrollmentResponse) GetSentinelEndpoint() string {
 	if x != nil {
-		return x.DeviceApiUrl
+		return x.SentinelEndpoint
+	}
+	return ""
+}
+
+func (x *BeginEnrollmentResponse) GetFortHost() string {
+	if x != nil {
+		return x.FortHost
+	}
+	return ""
+}
+
+func (x *BeginEnrollmentResponse) GetFortId() string {
+	if x != nil {
+		return x.FortId
+	}
+	return ""
+}
+
+func (x *BeginEnrollmentResponse) GetFortDisplayName() string {
+	if x != nil {
+		return x.FortDisplayName
 	}
 	return ""
 }
 
 // ClaimEnrollmentRequest is sent by the daemon on the device. It has no other
-// authentication than the token and the signature.
+// authentication than the code and the signature.
 type ClaimEnrollmentRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// SECRET. As in BeginEnrollmentResponse.
-	EnrollmentToken string `protobuf:"bytes,1,opt,name=enrollment_token,json=enrollmentToken,proto3" json:"enrollment_token,omitempty"`
+	// SECRET. As in BeginEnrollmentResponse: the device removes spaces and hyphens and
+	// makes the letters uppercase before it signs and sends it.
+	EnrollmentCode string `protobuf:"bytes,1,opt,name=enrollment_code,json=enrollmentCode,proto3" json:"enrollment_code,omitempty"`
 	// Made on the device for this enrollment.
 	DeviceKey *DevicePublicKey `protobuf:"bytes,2,opt,name=device_key,json=deviceKey,proto3" json:"device_key,omitempty"`
 	// As the device reports it. UNSPECIFIED is refused.
@@ -206,9 +236,9 @@ func (*ClaimEnrollmentRequest) Descriptor() ([]byte, []int) {
 	return file_workfort_sentinel_v1_enrollment_proto_rawDescGZIP(), []int{2}
 }
 
-func (x *ClaimEnrollmentRequest) GetEnrollmentToken() string {
+func (x *ClaimEnrollmentRequest) GetEnrollmentCode() string {
 	if x != nil {
-		return x.EnrollmentToken
+		return x.EnrollmentCode
 	}
 	return ""
 }
@@ -260,9 +290,11 @@ type ClaimEnrollmentResponse struct {
 	// Random, at least 32 bytes, for this claim only.
 	Challenge []byte `protobuf:"bytes,4,opt,name=challenge,proto3" json:"challenge,omitempty"`
 	// Until when it can be confirmed. Always sent.
-	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	ExpiresAt *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	// The one to use from now on, as in BeginEnrollmentResponse.
+	SentinelEndpoint string `protobuf:"bytes,6,opt,name=sentinel_endpoint,json=sentinelEndpoint,proto3" json:"sentinel_endpoint,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *ClaimEnrollmentResponse) Reset() {
@@ -328,6 +360,13 @@ func (x *ClaimEnrollmentResponse) GetExpiresAt() *timestamppb.Timestamp {
 		return x.ExpiresAt
 	}
 	return nil
+}
+
+func (x *ClaimEnrollmentResponse) GetSentinelEndpoint() string {
+	if x != nil {
+		return x.SentinelEndpoint
+	}
+	return ""
 }
 
 // ConfirmEnrollmentRequest enrolls the device. Sent only after the person with root on
@@ -396,10 +435,13 @@ func (x *ConfirmEnrollmentRequest) GetChallengeSignature() []byte {
 
 // ConfirmEnrollmentResponse is the first credential of the enrolled device.
 type ConfirmEnrollmentResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Credential    *DeviceCredential      `protobuf:"bytes,1,opt,name=credential,proto3" json:"credential,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	Credential *DeviceCredential      `protobuf:"bytes,1,opt,name=credential,proto3" json:"credential,omitempty"`
+	// As in the ClaimEnrollmentResponse, for the daemon to keep.
+	FortDisplayName  string `protobuf:"bytes,2,opt,name=fort_display_name,json=fortDisplayName,proto3" json:"fort_display_name,omitempty"`
+	SentinelEndpoint string `protobuf:"bytes,3,opt,name=sentinel_endpoint,json=sentinelEndpoint,proto3" json:"sentinel_endpoint,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *ConfirmEnrollmentResponse) Reset() {
@@ -439,6 +481,20 @@ func (x *ConfirmEnrollmentResponse) GetCredential() *DeviceCredential {
 	return nil
 }
 
+func (x *ConfirmEnrollmentResponse) GetFortDisplayName() string {
+	if x != nil {
+		return x.FortDisplayName
+	}
+	return ""
+}
+
+func (x *ConfirmEnrollmentResponse) GetSentinelEndpoint() string {
+	if x != nil {
+		return x.SentinelEndpoint
+	}
+	return ""
+}
+
 // DeviceCredential lets a device make requests, together with its key: a request without
 // a signature of that key is refused, so the credential alone is worth nothing. It gives
 // no right in the Fort other than being this device.
@@ -453,8 +509,9 @@ type DeviceCredential struct {
 	IssuedAt *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=issued_at,json=issuedAt,proto3" json:"issued_at,omitempty"`
 	// Short, for example an hour. Always sent.
 	ExpiresAt *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
-	// When the device should renew. Before expires_at.
-	RenewAfter    *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=renew_after,json=renewAfter,proto3" json:"renew_after,omitempty"`
+	// The device renews before then. Earlier than expires_at, so that there is time to try
+	// again. Always sent.
+	RenewBefore   *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=renew_before,json=renewBefore,proto3" json:"renew_before,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -517,9 +574,9 @@ func (x *DeviceCredential) GetExpiresAt() *timestamppb.Timestamp {
 	return nil
 }
 
-func (x *DeviceCredential) GetRenewAfter() *timestamppb.Timestamp {
+func (x *DeviceCredential) GetRenewBefore() *timestamppb.Timestamp {
 	if x != nil {
-		return x.RenewAfter
+		return x.RenewBefore
 	}
 	return nil
 }
@@ -636,36 +693,42 @@ const file_workfort_sentinel_v1_enrollment_proto_rawDesc = "" +
 	"\bgroup_id\x18\x01 \x01(\tH\x00R\agroupId\x88\x01\x01\x12\x1e\n" +
 	"\bclass_id\x18\x02 \x01(\tH\x01R\aclassId\x88\x01\x01B\v\n" +
 	"\t_group_idB\v\n" +
-	"\t_class_id\"\xca\x01\n" +
+	"\t_class_id\"\xb1\x02\n" +
 	"\x17BeginEnrollmentResponse\x12#\n" +
-	"\renrollment_id\x18\x01 \x01(\tR\fenrollmentId\x12)\n" +
-	"\x10enrollment_token\x18\x02 \x01(\tR\x0fenrollmentToken\x129\n" +
+	"\renrollment_id\x18\x01 \x01(\tR\fenrollmentId\x12'\n" +
+	"\x0fenrollment_code\x18\x02 \x01(\tR\x0eenrollmentCode\x129\n" +
 	"\n" +
-	"expires_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12$\n" +
-	"\x0edevice_api_url\x18\x04 \x01(\tR\fdeviceApiUrl\"\xf6\x02\n" +
-	"\x16ClaimEnrollmentRequest\x12)\n" +
-	"\x10enrollment_token\x18\x01 \x01(\tR\x0fenrollmentToken\x12D\n" +
+	"expires_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12+\n" +
+	"\x11sentinel_endpoint\x18\x04 \x01(\tR\x10sentinelEndpoint\x12\x1b\n" +
+	"\tfort_host\x18\x05 \x01(\tR\bfortHost\x12\x17\n" +
+	"\afort_id\x18\x06 \x01(\tR\x06fortId\x12*\n" +
+	"\x11fort_display_name\x18\a \x01(\tR\x0ffortDisplayName\"\xf4\x02\n" +
+	"\x16ClaimEnrollmentRequest\x12'\n" +
+	"\x0fenrollment_code\x18\x01 \x01(\tR\x0eenrollmentCode\x12D\n" +
 	"\n" +
 	"device_key\x18\x02 \x01(\v2%.workfort.sentinel.v1.DevicePublicKeyR\tdeviceKey\x12J\n" +
 	"\x0ekey_protection\x18\x03 \x01(\x0e2#.workfort.sentinel.v1.KeyProtectionR\rkeyProtection\x12Z\n" +
 	"\x14reported_form_factor\x18\x04 \x01(\x0e2(.workfort.sentinel.v1.ReportedFormFactorR\x12reportedFormFactor\x12\x1a\n" +
 	"\bhostname\x18\x05 \x01(\tR\bhostname\x12'\n" +
-	"\x0fproof_signature\x18\x06 \x01(\fR\x0eproofSignature\"\xfc\x01\n" +
+	"\x0fproof_signature\x18\x06 \x01(\fR\x0eproofSignature\"\xa9\x02\n" +
 	"\x17ClaimEnrollmentResponse\x12\x19\n" +
 	"\bclaim_id\x18\x01 \x01(\tR\aclaimId\x12A\n" +
 	"\abinding\x18\x02 \x01(\v2'.workfort.sentinel.v1.EnrollmentBindingR\abinding\x12*\n" +
 	"\x11fort_display_name\x18\x03 \x01(\tR\x0ffortDisplayName\x12\x1c\n" +
 	"\tchallenge\x18\x04 \x01(\fR\tchallenge\x129\n" +
 	"\n" +
-	"expires_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"\xa9\x01\n" +
+	"expires_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12+\n" +
+	"\x11sentinel_endpoint\x18\x06 \x01(\tR\x10sentinelEndpoint\"\xa9\x01\n" +
 	"\x18ConfirmEnrollmentRequest\x12\x19\n" +
 	"\bclaim_id\x18\x01 \x01(\tR\aclaimId\x12A\n" +
 	"\abinding\x18\x02 \x01(\v2'.workfort.sentinel.v1.EnrollmentBindingR\abinding\x12/\n" +
-	"\x13challenge_signature\x18\x03 \x01(\fR\x12challengeSignature\"c\n" +
+	"\x13challenge_signature\x18\x03 \x01(\fR\x12challengeSignature\"\xbc\x01\n" +
 	"\x19ConfirmEnrollmentResponse\x12F\n" +
 	"\n" +
 	"credential\x18\x01 \x01(\v2&.workfort.sentinel.v1.DeviceCredentialR\n" +
-	"credential\"\xa6\x02\n" +
+	"credential\x12*\n" +
+	"\x11fort_display_name\x18\x02 \x01(\tR\x0ffortDisplayName\x12+\n" +
+	"\x11sentinel_endpoint\x18\x03 \x01(\tR\x10sentinelEndpoint\"\xa8\x02\n" +
 	"\x10DeviceCredential\x12\x1e\n" +
 	"\n" +
 	"credential\x18\x01 \x01(\tR\n" +
@@ -673,9 +736,8 @@ const file_workfort_sentinel_v1_enrollment_proto_rawDesc = "" +
 	"\abinding\x18\x02 \x01(\v2'.workfort.sentinel.v1.EnrollmentBindingR\abinding\x127\n" +
 	"\tissued_at\x18\x03 \x01(\v2\x1a.google.protobuf.TimestampR\bissuedAt\x129\n" +
 	"\n" +
-	"expires_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12;\n" +
-	"\vrenew_after\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"renewAfter\"y\n" +
+	"expires_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x12=\n" +
+	"\frenew_before\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\vrenewBefore\"y\n" +
 	"\x14ReleaseDeviceRequest\x12\x1b\n" +
 	"\tdevice_id\x18\x01 \x01(\tR\bdeviceId\x12D\n" +
 	"\x1eexpected_enrollment_generation\x18\x02 \x01(\x03R\x1cexpectedEnrollmentGeneration\"M\n" +
@@ -724,7 +786,7 @@ var file_workfort_sentinel_v1_enrollment_proto_depIdxs = []int32{
 	13, // 8: workfort.sentinel.v1.DeviceCredential.binding:type_name -> workfort.sentinel.v1.EnrollmentBinding
 	9,  // 9: workfort.sentinel.v1.DeviceCredential.issued_at:type_name -> google.protobuf.Timestamp
 	9,  // 10: workfort.sentinel.v1.DeviceCredential.expires_at:type_name -> google.protobuf.Timestamp
-	9,  // 11: workfort.sentinel.v1.DeviceCredential.renew_after:type_name -> google.protobuf.Timestamp
+	9,  // 11: workfort.sentinel.v1.DeviceCredential.renew_before:type_name -> google.protobuf.Timestamp
 	14, // 12: workfort.sentinel.v1.ReleaseDeviceResponse.device:type_name -> workfort.sentinel.v1.Device
 	13, // [13:13] is the sub-list for method output_type
 	13, // [13:13] is the sub-list for method input_type
