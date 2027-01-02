@@ -1,0 +1,248 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// Escalations: Flow asks another service of the same Fort to get a person's
+// attention for a work item, and records how that ended. Flow owns the episode.
+// The other service, the adapter, decides whom to reach and how. Flow knows
+// neither: no field here names a channel, a recipient or an address.
+//
+// REST (Flow):
+//   POST /v1/escalation-episodes/{episode_id}/receipt
+//                                      RecordEscalationReceiptRequest
+//                                      -> RecordEscalationReceiptResponse
+//   POST /v1/items/{id}/escalation/acknowledge
+//                                      AcknowledgeWorkItemEscalationRequest
+//                                      -> EscalationEpisode
+//   GET  /v1/items/{id}/escalations    -> ListWorkItemEscalationsResponse
+//
+// Commands. Flow stores each EscalationAdapterCommand in its durable webhook
+// outbox together with the change that causes it, and delivers the commands of
+// one episode in order. It sends them only to a service of the same Fort that an
+// admin registered as an adapter and that Flow finds through the Fort's service
+// discovery: never to a URL from a work item, template or request.
+//   - Delivery is at least once. A repeated command has the same content and has
+//     no further effect.
+//   - The adapter ignores a command with an older episode_generation than the
+//     newest it knows.
+//   - ACKNOWLEDGE and CANCEL stop the generation that they name for good, also
+//     when they arrive before its TRIGGER.
+//
+// Generations. An episode starts at generation 1. Only a genuine reopen, when
+// the work item needs attention again after the episode closed, adds one: the
+// episode is ACTIVE again and keeps its id, and acknowledged_by, last_receipt_*
+// and closed_at are cleared. Generations are never reused.
+//
+// Receipts. The receipt route is the only thing an adapter may do with an
+// episode:
+//   - It is scoped to (episode_id, episode_generation), for the authenticated
+//     service of this Fort that the stored episode names as adapter_service. Flow
+//     takes the service from the caller's credentials; no field names it.
+//   - It gives no work_item:transition right, and no right to read or write
+//     items, comments or anything else. A receipt can't name a work item or URL.
+//   - Flow records each receipt and its audit entry exactly once. An
+//     ACKNOWLEDGED receipt stops the paging. No receipt resolves, transitions or
+//     otherwise changes the work item.
+//   - A receipt moves an ACTIVE episode to the state of its outcome. When the
+//     generation is already closed, for example because a person acknowledged it
+//     first, the receipt is recorded in last_receipt_* but the state,
+//     acknowledged_by and closed_at stay.
+//
+// Refusals of the receipt route, with a workfort.common.v1.Problem body, checked
+// in this order. None of them records a receipt or changes the episode:
+//   400  a required field is missing or invalid
+//   401  the caller isn't authenticated
+//   404  no such episode
+//   403  the caller isn't the service that owns the episode
+//   409  episode_generation isn't the current one (code "stale_generation"), also
+//        for a retry of a receipt that was recorded before a reopen; or the
+//        idempotency_key was used for another receipt (code
+//        "idempotency_conflict"). Sending the same request again doesn't help.
+//
+// People. A person acknowledges through Flow, which checks that person's own
+// right on the work item. A chat client may offer a button that makes this call
+// as the signed-in person, but Flow never reads an acknowledgement out of the
+// text of a message. Agents and services are refused with 403. Acknowledging
+// stops the paging and never resolves or transitions the work item.
+
+// EscalationEpisodeState is where the current generation of an episode is. All
+// states but ACTIVE are closed: nobody is paged any more.
+enum EscalationEpisodeState {
+  // Never sent. Readers treat it, and any value they don't know, as unknown and
+  // not as closed.
+  ESCALATION_EPISODE_STATE_UNSPECIFIED = 0;
+  // The adapter is asked to get someone's attention.
+  ESCALATION_EPISODE_STATE_ACTIVE = 1;
+  // Someone acknowledged it. The work item is still open.
+  ESCALATION_EPISODE_STATE_ACKNOWLEDGED = 2;
+  // Attention is no longer needed, for example because the work item left the
+  // step.
+  ESCALATION_EPISODE_STATE_CANCELLED = 3;
+  // The adapter tried everything that its policy allows, and nobody
+  // acknowledged.
+  ESCALATION_EPISODE_STATE_EXHAUSTED = 4;
+  // The adapter stopped because of its rate limit.
+  ESCALATION_EPISODE_STATE_RATE_LIMITED = 5;
+}
+
+// EscalationCommandKind is what Flow asks of the adapter.
+enum EscalationCommandKind {
+  // Never sent. An adapter refuses it, and any value it doesn't know.
+  ESCALATION_COMMAND_KIND_UNSPECIFIED = 0;
+  // Start to get someone's attention, as policy_ref says.
+  ESCALATION_COMMAND_KIND_TRIGGER = 1;
+  // Stop: a person acknowledged through Flow.
+  ESCALATION_COMMAND_KIND_ACKNOWLEDGE = 2;
+  // Stop: attention is no longer needed.
+  ESCALATION_COMMAND_KIND_CANCEL = 3;
+}
+
+// EscalationReceiptOutcome is how the adapter's work on one generation ended.
+// There is none for progress.
+enum EscalationReceiptOutcome {
+  // No receipt yet. Refused with 400 in a request.
+  ESCALATION_RECEIPT_OUTCOME_UNSPECIFIED = 0;
+  // A responder explicitly acknowledged to the adapter. Merely reaching someone
+  // isn't enough.
+  ESCALATION_RECEIPT_OUTCOME_ACKNOWLEDGED = 1;
+  // Everything that the policy allows was tried without an acknowledgement.
+  ESCALATION_RECEIPT_OUTCOME_EXHAUSTED = 2;
+  // The adapter's rate limit stopped it.
+  ESCALATION_RECEIPT_OUTCOME_RATE_LIMITED = 3;
+  // The adapter stopped without an acknowledgement because it was cancelled.
+  ESCALATION_RECEIPT_OUTCOME_CANCELLED = 4;
+}
+
+// EscalationEpisode is Flow's record of one escalation of a work item.
+message EscalationEpisode {
+  // Opaque ID chosen by Flow ("esc_..."). Stays the same over a reopen.
+  string id = 1;
+  string work_item_id = 2;
+  // Workflow instance of the work item.
+  string instance_id = 3;
+  string project_id = 4;
+  // Opaque key by which Flow recognizes the same cause, so that it reopens this
+  // episode instead of creating a second one.
+  string dedup_key = 5;
+  // Starts at 1 and grows by one with each genuine reopen, never otherwise. A
+  // JSON string in ProtoJSON.
+  uint64 episode_generation = 6;
+  // Service ID of the adapter in this Fort, for example "comsat", as registered
+  // by an admin and found through the Fort's service discovery. Never a URL.
+  string adapter_service = 7;
+  // Opaque ID of a policy of the adapter, which alone understands it. Flow
+  // passes it on unchanged.
+  string policy_ref = 8;
+  // What needs attention, in plain text that is safe to show or read out
+  // anywhere: 1 to 280 characters (Unicode code points), without control
+  // characters. Never the text of the work item's description or comments, a
+  // secret or a URL.
+  string summary = 9;
+  EscalationEpisodeState state = 10;
+  // Label of who acknowledged the current generation: the person who did it
+  // through Flow, or the receipt's responder_label. Plain text for information
+  // only. It never authenticates a Fort user, gives no right and resolves
+  // nothing. Empty unless state is ACKNOWLEDGED.
+  string acknowledged_by = 11;
+  // Outcome of the last receipt of the current generation. It can differ from
+  // state when the receipt came after the generation was closed. Unspecified,
+  // and so absent in JSON, without a receipt.
+  EscalationReceiptOutcome last_receipt_outcome = 12;
+  // RecordEscalationReceiptRequest.detail of that receipt.
+  string last_receipt_detail = 13;
+  google.protobuf.Timestamp created_at = 14;
+  // Time of the last change, a recorded receipt included.
+  google.protobuf.Timestamp updated_at = 15;
+  // When the current generation was closed. Unset while state is ACTIVE.
+  google.protobuf.Timestamp closed_at = 16;
+}
+
+// EscalationAdapterCommand is what Flow sends to the adapter of an episode. It
+// has no callback URL: the adapter answers only on the receipt route of Flow.
+message EscalationAdapterCommand {
+  EscalationCommandKind command = 1;
+  // EscalationEpisode.id.
+  string episode_id = 2;
+  // The generation that the command is for. The adapter returns it in its
+  // receipt. A JSON string in ProtoJSON.
+  uint64 episode_generation = 3;
+  // EscalationEpisode.dedup_key.
+  string dedup_key = 4;
+  // EscalationEpisode.policy_ref.
+  string policy_ref = 5;
+  // EscalationEpisode.summary. The only text that the adapter may show or read
+  // out.
+  string summary = 6;
+  // For correlation and links only. Gives no right on the work item.
+  string work_item_id = 7;
+  // For correlation only.
+  string instance_id = 8;
+  // When Flow issued the command. A repeated delivery has the same time.
+  google.protobuf.Timestamp issued_at = 9;
+}
+
+// RecordEscalationReceiptRequest is the body of
+// POST /v1/escalation-episodes/{episode_id}/receipt, sent by the adapter.
+message RecordEscalationReceiptRequest {
+  // EscalationAdapterCommand.episode_generation. Required, at least 1. Any other
+  // than the episode's current one is refused with 409. A JSON string in
+  // ProtoJSON.
+  uint64 episode_generation = 1;
+  // Key that the adapter makes up once per receipt and sends again with each
+  // retry. Required, at most 128 bytes, without control characters. It counts
+  // per (episode_id, episode_generation): the same key with the same request
+  // records nothing and answers duplicate, and with another request is 409.
+  string idempotency_key = 2;
+  // Required.
+  EscalationReceiptOutcome outcome = 3;
+  // Label of the responder, for example a contact's name in the adapter, for
+  // information only: Flow never looks up a user by it. Plain text of at most
+  // 128 characters, without control characters. Never an address or a number at
+  // which someone can be reached.
+  string responder_label = 4;
+  // Short explanation for the audit trail, sanitized by the adapter. Plain text
+  // of at most 500 characters, without control characters. Never a secret, a
+  // URL, or anything that a responder said or wrote.
+  string detail = 5;
+  // When the outcome happened at the adapter. Required. RFC 3339 in ProtoJSON.
+  // For information: it never decides which of two receipts counts.
+  google.protobuf.Timestamp occurred_at = 6;
+}
+
+// RecordEscalationReceiptResponse is the answer (200) of
+// POST /v1/escalation-episodes/{episode_id}/receipt.
+message RecordEscalationReceiptResponse {
+  // The episode as it is now.
+  EscalationEpisode episode = 1;
+  // True if this receipt had already been recorded, so that this call changed
+  // nothing. Absent in JSON when false.
+  bool duplicate = 2;
+}
+
+// AcknowledgeWorkItemEscalationRequest is the body of
+// POST /v1/items/{id}/escalation/acknowledge, sent by a person. The answer is
+// the EscalationEpisode. It closes an ACTIVE episode as ACKNOWLEDGED and sends
+// ACKNOWLEDGE to the adapter; the work item stays as it is. An episode that is
+// already ACKNOWLEDGED is returned unchanged, and one closed otherwise is
+// refused with 409.
+message AcknowledgeWorkItemEscalationRequest {
+  // EscalationEpisode.id. Required. 404 if it isn't an episode of the work item
+  // in the path.
+  string episode_id = 1;
+  // Optional remark for the audit trail. Plain text of at most 500 characters,
+  // without control characters. Flow doesn't send it to the adapter and never
+  // interprets it.
+  string note = 2;
+}
+
+// ListWorkItemEscalationsResponse is the answer of
+// GET /v1/items/{id}/escalations, for callers who may read the work item.
+message ListWorkItemEscalationsResponse {
+  // Each episode once, in its current generation, newest created_at first.
+  // Absent in JSON when the work item has none.
+  repeated EscalationEpisode episodes = 1;
+}

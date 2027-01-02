@@ -1,0 +1,840 @@
+{
+  "version": 1,
+  "description": "Contract vectors for escalation episodes. See proto/workfort/flow/v1/escalation.proto. `steps` run in this order against one Flow: \"trigger\" and \"cancel\" are changes of Flow itself, \"receipt\" is POST /v1/escalation-episodes/{episode_id}/receipt and \"acknowledge\" is POST /v1/items/{id}/escalation/acknowledge. A refused call has no `response` and changes nothing; `code` is the code of its Problem. `commands` are bodies that Flow sends to the adapter. `texts` says which texts are allowed: max_chars counts Unicode code points, max_key_bytes bytes.",
+  "enums": {
+    "EscalationEpisodeState": {
+      "ESCALATION_EPISODE_STATE_UNSPECIFIED": 0,
+      "ESCALATION_EPISODE_STATE_ACTIVE": 1,
+      "ESCALATION_EPISODE_STATE_ACKNOWLEDGED": 2,
+      "ESCALATION_EPISODE_STATE_CANCELLED": 3,
+      "ESCALATION_EPISODE_STATE_EXHAUSTED": 4,
+      "ESCALATION_EPISODE_STATE_RATE_LIMITED": 5
+    },
+    "EscalationCommandKind": {
+      "ESCALATION_COMMAND_KIND_UNSPECIFIED": 0,
+      "ESCALATION_COMMAND_KIND_TRIGGER": 1,
+      "ESCALATION_COMMAND_KIND_ACKNOWLEDGE": 2,
+      "ESCALATION_COMMAND_KIND_CANCEL": 3
+    },
+    "EscalationReceiptOutcome": {
+      "ESCALATION_RECEIPT_OUTCOME_UNSPECIFIED": 0,
+      "ESCALATION_RECEIPT_OUTCOME_ACKNOWLEDGED": 1,
+      "ESCALATION_RECEIPT_OUTCOME_EXHAUSTED": 2,
+      "ESCALATION_RECEIPT_OUTCOME_RATE_LIMITED": 3,
+      "ESCALATION_RECEIPT_OUTCOME_CANCELLED": 4
+    }
+  },
+  "max_chars": {
+    "summary": 280,
+    "responder_label": 128,
+    "detail": 500,
+    "note": 500
+  },
+  "max_key_bytes": 128,
+  "commands": [
+    {
+      "id": "trigger",
+      "body": {
+        "command": "ESCALATION_COMMAND_KIND_TRIGGER",
+        "episode_id": "esc_1",
+        "episode_generation": "1",
+        "dedup_key": "wi_1:step_review",
+        "policy_ref": "pol_primary",
+        "summary": "Urgent work item wi_1 needs a response",
+        "work_item_id": "wi_1",
+        "instance_id": "ins_1",
+        "issued_at": "2027-01-02T09:00:00Z"
+      }
+    },
+    {
+      "id": "acknowledge",
+      "body": {
+        "command": "ESCALATION_COMMAND_KIND_ACKNOWLEDGE",
+        "episode_id": "esc_1",
+        "episode_generation": "2",
+        "dedup_key": "wi_1:step_review",
+        "policy_ref": "pol_primary",
+        "summary": "Urgent work item wi_1 needs a response",
+        "work_item_id": "wi_1",
+        "instance_id": "ins_1",
+        "issued_at": "2027-01-02T09:14:00Z"
+      }
+    },
+    {
+      "id": "cancel",
+      "body": {
+        "command": "ESCALATION_COMMAND_KIND_CANCEL",
+        "episode_id": "esc_1",
+        "episode_generation": "4",
+        "dedup_key": "wi_1:step_review",
+        "policy_ref": "pol_primary",
+        "summary": "Urgent work item wi_1 needs a response",
+        "work_item_id": "wi_1",
+        "instance_id": "ins_1",
+        "issued_at": "2027-01-02T09:31:00Z"
+      }
+    },
+    {
+      "id": "generation above 2^53",
+      "body": {
+        "command": "ESCALATION_COMMAND_KIND_TRIGGER",
+        "episode_id": "esc_1",
+        "episode_generation": "9007199254740993",
+        "dedup_key": "wi_1:step_review",
+        "policy_ref": "pol_primary",
+        "summary": "Urgent work item wi_1 needs a response",
+        "work_item_id": "wi_1",
+        "instance_id": "ins_1",
+        "issued_at": "2027-01-02T09:00:00Z"
+      }
+    }
+  ],
+  "steps": [
+    {
+      "id": "the work item needs attention",
+      "kind": "trigger",
+      "at": "2027-01-02T09:00:00Z",
+      "episode": {
+        "id": "esc_1",
+        "work_item_id": "wi_1",
+        "instance_id": "ins_1",
+        "project_id": "prj_1",
+        "dedup_key": "wi_1:step_review",
+        "episode_generation": "1",
+        "adapter_service": "comsat",
+        "policy_ref": "pol_primary",
+        "summary": "Urgent work item wi_1 needs a response",
+        "state": "ESCALATION_EPISODE_STATE_ACTIVE",
+        "created_at": "2027-01-02T09:00:00Z",
+        "updated_at": "2027-01-02T09:00:00Z"
+      }
+    },
+    {
+      "id": "another service",
+      "kind": "receipt",
+      "at": "2027-01-02T09:01:00Z",
+      "caller": "printer-service",
+      "episode_id": "esc_1",
+      "request": {
+        "episode_generation": "1",
+        "idempotency_key": "r-1",
+        "outcome": "ESCALATION_RECEIPT_OUTCOME_ACKNOWLEDGED",
+        "responder_label": "On-call contact",
+        "detail": "Acknowledged at level 1",
+        "occurred_at": "2027-01-02T09:04:00Z"
+      },
+      "status": 403
+    },
+    {
+      "id": "unknown episode",
+      "kind": "receipt",
+      "at": "2027-01-02T09:01:00Z",
+      "caller": "comsat",
+      "episode_id": "esc_9",
+      "request": {
+        "episode_generation": "1",
+        "idempotency_key": "r-1",
+        "outcome": "ESCALATION_RECEIPT_OUTCOME_ACKNOWLEDGED",
+        "responder_label": "On-call contact",
+        "detail": "Acknowledged at level 1",
+        "occurred_at": "2027-01-02T09:04:00Z"
+      },
+      "status": 404
+    },
+    {
+      "id": "generation that does not exist yet",
+      "kind": "receipt",
+      "at": "2027-01-02T09:02:00Z",
+      "caller": "comsat",
+      "episode_id": "esc_1",
+      "request": {
+        "episode_generation": "2",
+        "idempotency_key": "r-0",
+        "outcome": "ESCALATION_RECEIPT_OUTCOME_ACKNOWLEDGED",
+        "occurred_at": "2027-01-02T09:02:00Z"
+      },
+      "status": 409,
+      "code": "stale_generation"
+    },
+    {
+      "id": "acknowledged at the adapter",
+      "kind": "receipt",
+      "at": "2027-01-02T09:05:00Z",
+      "caller": "comsat",
+      "episode_id": "esc_1",
+      "request": {
+        "episode_generation": "1",
+        "idempotency_key": "r-1",
+        "outcome": "ESCALATION_RECEIPT_OUTCOME_ACKNOWLEDGED",
+        "responder_label": "On-call contact",
+        "detail": "Acknowledged at level 1",
+        "occurred_at": "2027-01-02T09:04:00Z"
+      },
+      "status": 200,
+      "response": {
+        "episode": {
+          "id": "esc_1",
+          "work_item_id": "wi_1",
+          "instance_id": "ins_1",
+          "project_id": "prj_1",
+          "dedup_key": "wi_1:step_review",
+          "episode_generation": "1",
+          "adapter_service": "comsat",
+          "policy_ref": "pol_primary",
+          "summary": "Urgent work item wi_1 needs a response",
+          "state": "ESCALATION_EPISODE_STATE_ACKNOWLEDGED",
+          "acknowledged_by": "On-call contact",
+          "last_receipt_outcome": "ESCALATION_RECEIPT_OUTCOME_ACKNOWLEDGED",
+          "last_receipt_detail": "Acknowledged at level 1",
+          "created_at": "2027-01-02T09:00:00Z",
+          "updated_at": "2027-01-02T09:05:00Z",
+          "closed_at": "2027-01-02T09:05:00Z"
+        }
+      }
+    },
+    {
+      "id": "retry after a lost answer",
+      "kind": "receipt",
+      "at": "2027-01-02T09:06:00Z",
+      "caller": "comsat",
+      "episode_id": "esc_1",
+      "request": {
+        "episode_generation": "1",
+        "idempotency_key": "r-1",
+        "outcome": "ESCALATION_RECEIPT_OUTCOME_ACKNOWLEDGED",
+        "responder_label": "On-call contact",
+        "detail": "Acknowledged at level 1",
+        "occurred_at": "2027-01-02T09:04:00Z"
+      },
+      "status": 200,
+      "response": {
+        "episode": {
+          "id": "esc_1",
+          "work_item_id": "wi_1",
+          "instance_id": "ins_1",
+          "project_id": "prj_1",
+          "dedup_key": "wi_1:step_review",
+          "episode_generation": "1",
+          "adapter_service": "comsat",
+          "policy_ref": "pol_primary",
+          "summary": "Urgent work item wi_1 needs a response",
+          "state": "ESCALATION_EPISODE_STATE_ACKNOWLEDGED",
+          "acknowledged_by": "On-call contact",
+          "last_receipt_outcome": "ESCALATION_RECEIPT_OUTCOME_ACKNOWLEDGED",
+          "last_receipt_detail": "Acknowledged at level 1",
+          "created_at": "2027-01-02T09:00:00Z",
+          "updated_at": "2027-01-02T09:05:00Z",
+          "closed_at": "2027-01-02T09:05:00Z"
+        },
+        "duplicate": true
+      }
+    },
+    {
+      "id": "same key with another outcome",
+      "kind": "receipt",
+      "at": "2027-01-02T09:07:00Z",
+      "caller": "comsat",
+      "episode_id": "esc_1",
+      "request": {
+        "episode_generation": "1",
+        "idempotency_key": "r-1",
+        "outcome": "ESCALATION_RECEIPT_OUTCOME_EXHAUSTED",
+        "occurred_at": "2027-01-02T09:04:00Z"
+      },
+      "status": 409,
+      "code": "idempotency_conflict"
+    },
+    {
+      "id": "genuine reopen",
+      "kind": "trigger",
+      "at": "2027-01-02T09:10:00Z",
+      "episode": {
+        "id": "esc_1",
+        "work_item_id": "wi_1",
+        "instance_id": "ins_1",
+        "project_id": "prj_1",
+        "dedup_key": "wi_1:step_review",
+        "episode_generation": "2",
+        "adapter_service": "comsat",
+        "policy_ref": "pol_primary",
+        "summary": "Urgent work item wi_1 needs a response",
+        "state": "ESCALATION_EPISODE_STATE_ACTIVE",
+        "created_at": "2027-01-02T09:00:00Z",
+        "updated_at": "2027-01-02T09:10:00Z"
+      }
+    },
+    {
+      "id": "retry from before the reopen",
+      "kind": "receipt",
+      "at": "2027-01-02T09:11:00Z",
+      "caller": "comsat",
+      "episode_id": "esc_1",
+      "request": {
+        "episode_generation": "1",
+        "idempotency_key": "r-1",
+        "outcome": "ESCALATION_RECEIPT_OUTCOME_ACKNOWLEDGED",
+        "responder_label": "On-call contact",
+        "detail": "Acknowledged at level 1",
+        "occurred_at": "2027-01-02T09:04:00Z"
+      },
+      "status": 409,
+      "code": "stale_generation"
+    },
+    {
+      "id": "late receipt with a new key and the old generation",
+      "kind": "receipt",
+      "at": "2027-01-02T09:12:00Z",
+      "caller": "comsat",
+      "episode_id": "esc_1",
+      "request": {
+        "episode_generation": "1",
+        "idempotency_key": "r-2",
+        "outcome": "ESCALATION_RECEIPT_OUTCOME_EXHAUSTED",
+        "occurred_at": "2027-01-02T09:09:00Z"
+      },
+      "status": 409,
+      "code": "stale_generation"
+    },
+    {
+      "id": "a person acknowledges through Flow",
+      "kind": "acknowledge",
+      "at": "2027-01-02T09:14:00Z",
+      "caller": "person-1",
+      "item_id": "wi_1",
+      "request": {
+        "episode_id": "esc_1",
+        "note": "Looking at it"
+      },
+      "status": 200,
+      "response": {
+        "id": "esc_1",
+        "work_item_id": "wi_1",
+        "instance_id": "ins_1",
+        "project_id": "prj_1",
+        "dedup_key": "wi_1:step_review",
+        "episode_generation": "2",
+        "adapter_service": "comsat",
+        "policy_ref": "pol_primary",
+        "summary": "Urgent work item wi_1 needs a response",
+        "state": "ESCALATION_EPISODE_STATE_ACKNOWLEDGED",
+        "acknowledged_by": "person-1",
+        "created_at": "2027-01-02T09:00:00Z",
+        "updated_at": "2027-01-02T09:14:00Z",
+        "closed_at": "2027-01-02T09:14:00Z"
+      }
+    },
+    {
+      "id": "the person acknowledges again",
+      "kind": "acknowledge",
+      "at": "2027-01-02T09:14:00Z",
+      "caller": "person-1",
+      "item_id": "wi_1",
+      "request": {
+        "episode_id": "esc_1"
+      },
+      "status": 200,
+      "response": {
+        "id": "esc_1",
+        "work_item_id": "wi_1",
+        "instance_id": "ins_1",
+        "project_id": "prj_1",
+        "dedup_key": "wi_1:step_review",
+        "episode_generation": "2",
+        "adapter_service": "comsat",
+        "policy_ref": "pol_primary",
+        "summary": "Urgent work item wi_1 needs a response",
+        "state": "ESCALATION_EPISODE_STATE_ACKNOWLEDGED",
+        "acknowledged_by": "person-1",
+        "created_at": "2027-01-02T09:00:00Z",
+        "updated_at": "2027-01-02T09:14:00Z",
+        "closed_at": "2027-01-02T09:14:00Z"
+      }
+    },
+    {
+      "id": "the adapter was done at the same time",
+      "kind": "receipt",
+      "at": "2027-01-02T09:15:00Z",
+      "caller": "comsat",
+      "episode_id": "esc_1",
+      "request": {
+        "episode_generation": "2",
+        "idempotency_key": "r-3",
+        "outcome": "ESCALATION_RECEIPT_OUTCOME_EXHAUSTED",
+        "detail": "No response at any level",
+        "occurred_at": "2027-01-02T09:14:00Z"
+      },
+      "status": 200,
+      "response": {
+        "episode": {
+          "id": "esc_1",
+          "work_item_id": "wi_1",
+          "instance_id": "ins_1",
+          "project_id": "prj_1",
+          "dedup_key": "wi_1:step_review",
+          "episode_generation": "2",
+          "adapter_service": "comsat",
+          "policy_ref": "pol_primary",
+          "summary": "Urgent work item wi_1 needs a response",
+          "state": "ESCALATION_EPISODE_STATE_ACKNOWLEDGED",
+          "acknowledged_by": "person-1",
+          "last_receipt_outcome": "ESCALATION_RECEIPT_OUTCOME_EXHAUSTED",
+          "last_receipt_detail": "No response at any level",
+          "created_at": "2027-01-02T09:00:00Z",
+          "updated_at": "2027-01-02T09:15:00Z",
+          "closed_at": "2027-01-02T09:14:00Z"
+        }
+      }
+    },
+    {
+      "id": "retry of the late receipt",
+      "kind": "receipt",
+      "at": "2027-01-02T09:16:00Z",
+      "caller": "comsat",
+      "episode_id": "esc_1",
+      "request": {
+        "episode_generation": "2",
+        "idempotency_key": "r-3",
+        "outcome": "ESCALATION_RECEIPT_OUTCOME_EXHAUSTED",
+        "detail": "No response at any level",
+        "occurred_at": "2027-01-02T09:14:00Z"
+      },
+      "status": 200,
+      "response": {
+        "episode": {
+          "id": "esc_1",
+          "work_item_id": "wi_1",
+          "instance_id": "ins_1",
+          "project_id": "prj_1",
+          "dedup_key": "wi_1:step_review",
+          "episode_generation": "2",
+          "adapter_service": "comsat",
+          "policy_ref": "pol_primary",
+          "summary": "Urgent work item wi_1 needs a response",
+          "state": "ESCALATION_EPISODE_STATE_ACKNOWLEDGED",
+          "acknowledged_by": "person-1",
+          "last_receipt_outcome": "ESCALATION_RECEIPT_OUTCOME_EXHAUSTED",
+          "last_receipt_detail": "No response at any level",
+          "created_at": "2027-01-02T09:00:00Z",
+          "updated_at": "2027-01-02T09:15:00Z",
+          "closed_at": "2027-01-02T09:14:00Z"
+        },
+        "duplicate": true
+      }
+    },
+    {
+      "id": "second reopen",
+      "kind": "trigger",
+      "at": "2027-01-02T09:20:00Z",
+      "episode": {
+        "id": "esc_1",
+        "work_item_id": "wi_1",
+        "instance_id": "ins_1",
+        "project_id": "prj_1",
+        "dedup_key": "wi_1:step_review",
+        "episode_generation": "3",
+        "adapter_service": "comsat",
+        "policy_ref": "pol_primary",
+        "summary": "Urgent work item wi_1 needs a response",
+        "state": "ESCALATION_EPISODE_STATE_ACTIVE",
+        "created_at": "2027-01-02T09:00:00Z",
+        "updated_at": "2027-01-02T09:20:00Z"
+      }
+    },
+    {
+      "id": "same key as in an older generation",
+      "kind": "receipt",
+      "at": "2027-01-02T09:21:00Z",
+      "caller": "comsat",
+      "episode_id": "esc_1",
+      "request": {
+        "episode_generation": "3",
+        "idempotency_key": "r-1",
+        "outcome": "ESCALATION_RECEIPT_OUTCOME_RATE_LIMITED",
+        "occurred_at": "2027-01-02T09:21:00Z"
+      },
+      "status": 200,
+      "response": {
+        "episode": {
+          "id": "esc_1",
+          "work_item_id": "wi_1",
+          "instance_id": "ins_1",
+          "project_id": "prj_1",
+          "dedup_key": "wi_1:step_review",
+          "episode_generation": "3",
+          "adapter_service": "comsat",
+          "policy_ref": "pol_primary",
+          "summary": "Urgent work item wi_1 needs a response",
+          "state": "ESCALATION_EPISODE_STATE_RATE_LIMITED",
+          "last_receipt_outcome": "ESCALATION_RECEIPT_OUTCOME_RATE_LIMITED",
+          "created_at": "2027-01-02T09:00:00Z",
+          "updated_at": "2027-01-02T09:21:00Z",
+          "closed_at": "2027-01-02T09:21:00Z"
+        }
+      }
+    },
+    {
+      "id": "a person acknowledges a closed episode",
+      "kind": "acknowledge",
+      "at": "2027-01-02T09:22:00Z",
+      "caller": "person-1",
+      "item_id": "wi_1",
+      "request": {
+        "episode_id": "esc_1"
+      },
+      "status": 409
+    },
+    {
+      "id": "third reopen",
+      "kind": "trigger",
+      "at": "2027-01-02T09:30:00Z",
+      "episode": {
+        "id": "esc_1",
+        "work_item_id": "wi_1",
+        "instance_id": "ins_1",
+        "project_id": "prj_1",
+        "dedup_key": "wi_1:step_review",
+        "episode_generation": "4",
+        "adapter_service": "comsat",
+        "policy_ref": "pol_primary",
+        "summary": "Urgent work item wi_1 needs a response",
+        "state": "ESCALATION_EPISODE_STATE_ACTIVE",
+        "created_at": "2027-01-02T09:00:00Z",
+        "updated_at": "2027-01-02T09:30:00Z"
+      }
+    },
+    {
+      "id": "the work item left the step",
+      "kind": "cancel",
+      "at": "2027-01-02T09:31:00Z",
+      "episode": {
+        "id": "esc_1",
+        "work_item_id": "wi_1",
+        "instance_id": "ins_1",
+        "project_id": "prj_1",
+        "dedup_key": "wi_1:step_review",
+        "episode_generation": "4",
+        "adapter_service": "comsat",
+        "policy_ref": "pol_primary",
+        "summary": "Urgent work item wi_1 needs a response",
+        "state": "ESCALATION_EPISODE_STATE_CANCELLED",
+        "created_at": "2027-01-02T09:00:00Z",
+        "updated_at": "2027-01-02T09:31:00Z",
+        "closed_at": "2027-01-02T09:31:00Z"
+      }
+    },
+    {
+      "id": "the adapter confirms the cancellation",
+      "kind": "receipt",
+      "at": "2027-01-02T09:33:00Z",
+      "caller": "comsat",
+      "episode_id": "esc_1",
+      "request": {
+        "episode_generation": "4",
+        "idempotency_key": "r-5",
+        "outcome": "ESCALATION_RECEIPT_OUTCOME_CANCELLED",
+        "occurred_at": "2027-01-02T09:32:00Z"
+      },
+      "status": 200,
+      "response": {
+        "episode": {
+          "id": "esc_1",
+          "work_item_id": "wi_1",
+          "instance_id": "ins_1",
+          "project_id": "prj_1",
+          "dedup_key": "wi_1:step_review",
+          "episode_generation": "4",
+          "adapter_service": "comsat",
+          "policy_ref": "pol_primary",
+          "summary": "Urgent work item wi_1 needs a response",
+          "state": "ESCALATION_EPISODE_STATE_CANCELLED",
+          "last_receipt_outcome": "ESCALATION_RECEIPT_OUTCOME_CANCELLED",
+          "created_at": "2027-01-02T09:00:00Z",
+          "updated_at": "2027-01-02T09:33:00Z",
+          "closed_at": "2027-01-02T09:31:00Z"
+        }
+      }
+    },
+    {
+      "id": "fourth reopen",
+      "kind": "trigger",
+      "at": "2027-01-02T09:40:00Z",
+      "episode": {
+        "id": "esc_1",
+        "work_item_id": "wi_1",
+        "instance_id": "ins_1",
+        "project_id": "prj_1",
+        "dedup_key": "wi_1:step_review",
+        "episode_generation": "5",
+        "adapter_service": "comsat",
+        "policy_ref": "pol_primary",
+        "summary": "Urgent work item wi_1 needs a response",
+        "state": "ESCALATION_EPISODE_STATE_ACTIVE",
+        "created_at": "2027-01-02T09:00:00Z",
+        "updated_at": "2027-01-02T09:40:00Z"
+      }
+    },
+    {
+      "id": "nobody responded",
+      "kind": "receipt",
+      "at": "2027-01-02T09:41:00Z",
+      "caller": "comsat",
+      "episode_id": "esc_1",
+      "request": {
+        "episode_generation": "5",
+        "idempotency_key": "r-6",
+        "outcome": "ESCALATION_RECEIPT_OUTCOME_EXHAUSTED",
+        "occurred_at": "2027-01-02T09:41:00Z"
+      },
+      "status": 200,
+      "response": {
+        "episode": {
+          "id": "esc_1",
+          "work_item_id": "wi_1",
+          "instance_id": "ins_1",
+          "project_id": "prj_1",
+          "dedup_key": "wi_1:step_review",
+          "episode_generation": "5",
+          "adapter_service": "comsat",
+          "policy_ref": "pol_primary",
+          "summary": "Urgent work item wi_1 needs a response",
+          "state": "ESCALATION_EPISODE_STATE_EXHAUSTED",
+          "last_receipt_outcome": "ESCALATION_RECEIPT_OUTCOME_EXHAUSTED",
+          "created_at": "2027-01-02T09:00:00Z",
+          "updated_at": "2027-01-02T09:41:00Z",
+          "closed_at": "2027-01-02T09:41:00Z"
+        }
+      }
+    }
+  ],
+  "lists": [
+    {
+      "id": "none",
+      "body": {}
+    },
+    {
+      "id": "one",
+      "body": {
+        "episodes": [
+          {
+            "id": "esc_1",
+            "work_item_id": "wi_1",
+            "instance_id": "ins_1",
+            "project_id": "prj_1",
+            "dedup_key": "wi_1:step_review",
+            "episode_generation": "5",
+            "adapter_service": "comsat",
+            "policy_ref": "pol_primary",
+            "summary": "Urgent work item wi_1 needs a response",
+            "state": "ESCALATION_EPISODE_STATE_EXHAUSTED",
+            "last_receipt_outcome": "ESCALATION_RECEIPT_OUTCOME_EXHAUSTED",
+            "created_at": "2027-01-02T09:00:00Z",
+            "updated_at": "2027-01-02T09:41:00Z",
+            "closed_at": "2027-01-02T09:41:00Z"
+          }
+        ]
+      }
+    }
+  ],
+  "invalid_receipts": [
+    {
+      "id": "no generation",
+      "body": {
+        "idempotency_key": "r-1",
+        "outcome": "ESCALATION_RECEIPT_OUTCOME_ACKNOWLEDGED",
+        "responder_label": "On-call contact",
+        "detail": "Acknowledged at level 1",
+        "occurred_at": "2027-01-02T09:04:00Z"
+      }
+    },
+    {
+      "id": "no key",
+      "body": {
+        "episode_generation": "1",
+        "outcome": "ESCALATION_RECEIPT_OUTCOME_ACKNOWLEDGED",
+        "responder_label": "On-call contact",
+        "detail": "Acknowledged at level 1",
+        "occurred_at": "2027-01-02T09:04:00Z"
+      }
+    },
+    {
+      "id": "no outcome",
+      "body": {
+        "episode_generation": "1",
+        "idempotency_key": "r-1",
+        "responder_label": "On-call contact",
+        "detail": "Acknowledged at level 1",
+        "occurred_at": "2027-01-02T09:04:00Z"
+      }
+    },
+    {
+      "id": "no time",
+      "body": {
+        "episode_generation": "1",
+        "idempotency_key": "r-1",
+        "outcome": "ESCALATION_RECEIPT_OUTCOME_ACKNOWLEDGED",
+        "responder_label": "On-call contact",
+        "detail": "Acknowledged at level 1"
+      }
+    }
+  ],
+  "texts": [
+    {
+      "id": "summary: longest",
+      "field": "summary",
+      "text": "a",
+      "repeat": 280,
+      "valid": true
+    },
+    {
+      "id": "summary: too long",
+      "field": "summary",
+      "text": "a",
+      "repeat": 281,
+      "valid": false
+    },
+    {
+      "id": "summary: longest outside the BMP",
+      "field": "summary",
+      "text": "🚨",
+      "repeat": 280,
+      "valid": true
+    },
+    {
+      "id": "summary: line break",
+      "field": "summary",
+      "text": "a\nb",
+      "valid": false
+    },
+    {
+      "id": "summary: empty",
+      "field": "summary",
+      "text": "",
+      "valid": false
+    },
+    {
+      "id": "responder_label: longest",
+      "field": "responder_label",
+      "text": "a",
+      "repeat": 128,
+      "valid": true
+    },
+    {
+      "id": "responder_label: too long",
+      "field": "responder_label",
+      "text": "a",
+      "repeat": 129,
+      "valid": false
+    },
+    {
+      "id": "responder_label: longest outside the BMP",
+      "field": "responder_label",
+      "text": "🚨",
+      "repeat": 128,
+      "valid": true
+    },
+    {
+      "id": "responder_label: line break",
+      "field": "responder_label",
+      "text": "a\nb",
+      "valid": false
+    },
+    {
+      "id": "responder_label: empty",
+      "field": "responder_label",
+      "text": "",
+      "valid": true
+    },
+    {
+      "id": "detail: longest",
+      "field": "detail",
+      "text": "a",
+      "repeat": 500,
+      "valid": true
+    },
+    {
+      "id": "detail: too long",
+      "field": "detail",
+      "text": "a",
+      "repeat": 501,
+      "valid": false
+    },
+    {
+      "id": "detail: longest outside the BMP",
+      "field": "detail",
+      "text": "🚨",
+      "repeat": 500,
+      "valid": true
+    },
+    {
+      "id": "detail: line break",
+      "field": "detail",
+      "text": "a\nb",
+      "valid": false
+    },
+    {
+      "id": "detail: empty",
+      "field": "detail",
+      "text": "",
+      "valid": true
+    },
+    {
+      "id": "note: longest",
+      "field": "note",
+      "text": "a",
+      "repeat": 500,
+      "valid": true
+    },
+    {
+      "id": "note: too long",
+      "field": "note",
+      "text": "a",
+      "repeat": 501,
+      "valid": false
+    },
+    {
+      "id": "note: longest outside the BMP",
+      "field": "note",
+      "text": "🚨",
+      "repeat": 500,
+      "valid": true
+    },
+    {
+      "id": "note: line break",
+      "field": "note",
+      "text": "a\nb",
+      "valid": false
+    },
+    {
+      "id": "note: empty",
+      "field": "note",
+      "text": "",
+      "valid": true
+    },
+    {
+      "id": "idempotency_key: longest",
+      "field": "idempotency_key",
+      "text": "k",
+      "repeat": 128,
+      "valid": true
+    },
+    {
+      "id": "idempotency_key: too long in bytes only",
+      "field": "idempotency_key",
+      "text": "é",
+      "repeat": 65,
+      "valid": false
+    },
+    {
+      "id": "idempotency_key: null character",
+      "field": "idempotency_key",
+      "text": "r\u0000",
+      "valid": false
+    },
+    {
+      "id": "idempotency_key: empty",
+      "field": "idempotency_key",
+      "text": "",
+      "valid": false
+    }
+  ]
+}

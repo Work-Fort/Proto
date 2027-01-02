@@ -49,6 +49,7 @@ export * from "./gen/workfort/flow/v1/agent_provider_pb.js";
 export * from "./gen/workfort/flow/v1/milestone_api_pb.js";
 export * from "./gen/workfort/flow/v1/schedule_api_pb.js";
 export * from "./gen/workfort/flow/v1/resource_share_api_pb.js";
+export * from "./gen/workfort/flow/v1/escalation_pb.js";
 export * from "./gen/workfort/flow/v1/policy_api_pb.js";
 export * from "./gen/workfort/flow/v1/access_pb.js";
 export * from "./gen/workfort/flow/v1/publication_pb.js";

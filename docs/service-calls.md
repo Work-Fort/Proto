@@ -449,6 +449,9 @@ exists here and at least one side still uses a hand-written struct.
 | Flow → Hive | model issues, team directory | `ListModelIssuesResponse`, `TeamDirectory` | Defined; Flow still decodes by hand |
 | Clients → Hive | the caller's device grants (`GET /v1/me/devices/grants`), environment of runtimes (`/v1/runtime-env...`), default keepers (`/v1/settings/keepers`) | `user_settings_api.proto`, `runtime_env.proto`, `keeper_settings.proto` | Defined; new here |
 | Nexus → Flow | a resource was shared with an agent or taken back (`POST /v1/resource-share-events`); see [Shared resources in Flow](#shared-resources-in-flow) | `CreateResourceShareEventRequest` / `CreateResourceShareEventResponse` (`flow/v1/resource_share_api.proto`) | Defined; new here |
+| Flow → escalation adapter (for example Comsat) | get a person's attention for a work item, or stop; see [Escalations in Flow](#escalations-in-flow) | `EscalationAdapterCommand` (`flow/v1/escalation.proto`) | Defined; new here |
+| Escalation adapter → Flow | how an escalation ended (`POST /v1/escalation-episodes/{episode_id}/receipt`); see [Escalations in Flow](#escalations-in-flow) | `RecordEscalationReceiptRequest` / `RecordEscalationReceiptResponse` (`flow/v1/escalation.proto`) | Defined; new here |
+| Clients → Flow | acknowledge and list the escalations of a work item (`POST /v1/items/{id}/escalation/acknowledge`, `GET /v1/items/{id}/escalations`); see [Escalations in Flow](#escalations-in-flow) | `AcknowledgeWorkItemEscalationRequest`, `EscalationEpisode`, `ListWorkItemEscalationsResponse` (`flow/v1/escalation.proto`) | Defined; new here |
 | Clients → Flow | runtime settings (`GET` and `PATCH /v1/settings/runtime`); see [Runtime settings of Flow](#runtime-settings-of-flow) | `flow/v1/runtime_settings.proto` | Defined; new here |
 | Clients → Flow | Nexus servers trusted with credentials (`GET` and `PATCH /v1/settings/nexus-origins`); see [Runtime settings of Flow](#runtime-settings-of-flow) | `flow/v1/nexus_origins.proto` | Defined; new here |
 | Clients → Hive | upload a file of a document straight to the object storage (`/v1/documents/{id}/attachments/uploads...`); see [Direct uploads in Hive](#direct-uploads-in-hive) | `InitDocumentAttachmentUploadRequest`, `InitDocumentAttachmentUploadResponse`, `CommitDocumentAttachmentUploadRequest` (`hive/v1/document_api.proto`) | Defined; new here |
@@ -1683,6 +1686,31 @@ in [`flow_resource_share_events.json`](../contract-tests/flow_resource_share_eve
   directly: never teams, never agents that were in the list, and nobody if it adds more than 5.
   An older Nexus ignores the field and stays quiet.
 
+### Escalations in Flow
+
+When a work item needs a person's attention, Flow opens an episode and asks an adapter, another
+service of the same Fort, to reach someone. Flow doesn't know how or whom. The rules are in
+[`escalation.proto`](../proto/workfort/flow/v1/escalation.proto), with cases in
+[`flow_escalation_v1.json`](../contract-tests/flow_escalation_v1.json):
+
+- **Commands go only to a registered adapter.** An admin registers it, and Flow finds it through
+  Pylon. `adapter_service` is a service ID, never a URL. Flow's durable outbox delivers the
+  commands of an episode in order and at least once.
+- **Stop wins.** `ACKNOWLEDGE` and `CANCEL` stop their generation for good, even when they arrive
+  before its `TRIGGER`.
+- **A receipt is all an adapter can send.** It counts for one `(episode_id, episode_generation)`,
+  and only from the service that the episode names (`403` otherwise). It gives no
+  `work_item:transition` and no other right on items or comments.
+- **Each receipt is recorded once.** A retry with the same `idempotency_key` answers
+  `duplicate`. An old generation, or the same key with another request, is `409`: don't retry.
+- **The first close wins.** A receipt for a generation that is already closed is recorded, but
+  doesn't change the episode's state.
+- **Acknowledging never resolves the work item.** It only stops the paging.
+- **People acknowledge through Flow's own authorization**, never by text in a chat. Names in
+  `acknowledged_by` and `responder_label` are labels: they prove nothing.
+- **`summary` is the only text an adapter may show or read out.** It has no item text, secret or
+  URL.
+
 ### Direct uploads in Flow
 
 When Flow keeps its files in an object storage, clients send the bytes of a work item's file
@@ -2391,7 +2419,7 @@ b448145, hive 315d49a, nexus 267bcbc, pylon 76b6938, sharkfin d7fc007. Other
 services' calls and the calls of web UIs and CLIs are listed together. Flow's
 `/v1/items/{id}/jobs` routes, its `/v1/items/{id}/attachments/uploads...` routes, its `/v1/items/{id}/worker/tool-vm` route, its rule-run retry route, `/v1/instances/{id}/events`,
 `/v1/instances/{id}/peer-intake...` and `/v1/instances/{id}/peer-intakes...`, `/v1/settings/runtime`,
-`/v1/settings/nexus-origins` its `/v1/resource-share-events` route and its mobile push routes (`/v1/push/sender-info`, `/v1/me/push-registrations...`, `/v1/me/notifications`),
+`/v1/settings/nexus-origins` its `/v1/resource-share-events` route, its escalation routes (`/v1/escalation-episodes/{episode_id}/receipt`, `/v1/items/{id}/escalation/acknowledge`, `/v1/items/{id}/escalations`) and its mobile push routes (`/v1/push/sender-info`, `/v1/me/push-registrations...`, `/v1/me/notifications`),
 Sharkfin's `/api/v1/custom-media`, `/api/v1/admin/custom-media`, `/api/v1/admin/external-identities/deactivate` and `.../reactions/custom/{custom_emoji_id}` routes and its `/api/v1/attachments/{id}/check-access` route,
 the `/v1/storage/usage` route of Flow, Nexus, Combine and Sharkfin,
 Sharkfin's `/api/v1/storage/attachments...` and `/api/v1/admin/storage/retention` routes, its `/api/v1/messages/search` route,
@@ -2412,13 +2440,13 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 
 | Service | Routes | Typed | No type needed | Missing |
 | --- | --- | --- | --- | --- |
-| Flow | 219 | 188 | 31 | 0 |
+| Flow | 222 | 191 | 31 | 0 |
 | Hive | 254 | 220 | 34 | 0 |
 | Nexus | 294 | 237 | 57 | 0 |
 | Combine | 179 | 166 | 13 | 0 |
 | Sharkfin | 184 | 152 | 32 | 0 |
 | Pylon | 74 | 55 | 19 | 0 |
-| **All** | 1204 | 1018 | 186 | 0 |
+| **All** | 1207 | 1021 | 186 | 0 |
 
 ### Flow
 
@@ -2457,6 +2485,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | POST | `/v1/config/deployed` | `MarkConfigDeployedRequest` → `MarkConfigDeployedResponse` |
 | POST | `/v1/delegated/holds` | `CreateDelegatedHoldRequest` → `Hold`. Older Flows don't have it: `404` or `405`, never a retry on `/v1/holds` |
 | POST | `/v1/delegated/holds/{id}/release` | `ReleaseDelegatedHoldRequest` → `Hold`, or `HoldConflict` (409). As above |
+| POST | `/v1/escalation-episodes/{episode_id}/receipt` | `RecordEscalationReceiptRequest` → `RecordEscalationReceiptResponse` |
 | GET | `/v1/health` | `FlowHealth` |
 | GET | `/v1/holds` | `ActiveHoldResponse` |
 | POST | `/v1/holds` | `CreateHoldRequest` → `Hold` |
@@ -2497,6 +2526,8 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | POST | `/v1/items/{id}/comments` | `CreateWorkItemCommentRequest` → `WorkItemComment` |
 | PATCH | `/v1/items/{id}/comments/{cmt_id}` | `UpdateWorkItemCommentRequest` → `WorkItemComment` |
 | DELETE | `/v1/items/{id}/comments/{cmt_id}` | `WorkItemComment` |
+| POST | `/v1/items/{id}/escalation/acknowledge` | `AcknowledgeWorkItemEscalationRequest` → `EscalationEpisode` |
+| GET | `/v1/items/{id}/escalations` | `ListWorkItemEscalationsResponse` |
 | GET | `/v1/items/{id}/gate` | `ItemGate` |
 | POST | `/v1/items/{id}/gate-card` | `CreateGateCardRequest` → `GateCard` |
 | GET | `/v1/items/{id}/gate-cards` | bare array of `GateCard` |
