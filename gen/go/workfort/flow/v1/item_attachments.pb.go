@@ -41,11 +41,18 @@ type WorkItemAttachment struct {
 	// Who attached the file; empty when unknown.
 	CreatedBy string                 `protobuf:"bytes,8,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
 	CreatedAt *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	// Signed URL that shows the file inline, relative to Flow's base URL. It
-	// needs no Authorization, so whoever has it can read the file until
-	// url_expires_at: don't log it or put it in prompts. Empty when not signed.
+	// Signed URL that shows the file inline, when its type was verified as safe for
+	// that; otherwise it downloads the file. Empty when not signed. It is one of:
+	//   - relative to Flow's base URL ("/media/..."). Flow answers with the bytes, or
+	//     redirects (302 or 307) to a presigned URL of the object storage.
+	//   - absolute ("https://..."), a presigned URL of the object storage itself.
+	// Readers accept both: resolve it against Flow's base URL, which leaves an absolute
+	// URL as it is, and follow redirects. It needs no Authorization, so never send
+	// Flow's credentials to an absolute URL. Whoever has it can read the file until
+	// url_expires_at: don't log it or put it in prompts.
 	Url string `protobuf:"bytes,10,opt,name=url,proto3" json:"url,omitempty"`
-	// Like url, but downloads the file (Content-Disposition: attachment).
+	// Like url, also in its two forms, but always downloads the file
+	// (Content-Disposition: attachment).
 	DownloadUrl string `protobuf:"bytes,11,opt,name=download_url,json=downloadUrl,proto3" json:"download_url,omitempty"`
 	// When url and download_url stop working; unset when they are empty.
 	UrlExpiresAt  *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=url_expires_at,json=urlExpiresAt,proto3" json:"url_expires_at,omitempty"`
@@ -214,11 +221,218 @@ func (x *ListWorkItemAttachmentsResponse) GetAttachments() []*WorkItemAttachment
 	return nil
 }
 
+// InitWorkItemAttachmentUploadRequest is the body of
+// POST /v1/items/{id}/attachments/uploads.
+type InitWorkItemAttachmentUploadRequest struct {
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	Filename string                 `protobuf:"bytes,1,opt,name=filename,proto3" json:"filename,omitempty"`
+	// MIME type as the caller declares it. Flow never trusts it to show the file inline:
+	// that takes a check of the stored bytes at commit.
+	ContentType string `protobuf:"bytes,2,opt,name=content_type,json=contentType,proto3" json:"content_type,omitempty"`
+	// Exact size in bytes. upload_url takes a body of this size only. A JSON string in
+	// ProtoJSON; readers accept a number.
+	SizeBytes int64 `protobuf:"varint,3,opt,name=size_bytes,json=sizeBytes,proto3" json:"size_bytes,omitempty"`
+	// Optional SHA-256 of the exact bytes: lowercase hex, 64 characters. It is the
+	// caller's claim, not proof of what is stored.
+	Sha256        string `protobuf:"bytes,4,opt,name=sha256,proto3" json:"sha256,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *InitWorkItemAttachmentUploadRequest) Reset() {
+	*x = InitWorkItemAttachmentUploadRequest{}
+	mi := &file_workfort_flow_v1_item_attachments_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InitWorkItemAttachmentUploadRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InitWorkItemAttachmentUploadRequest) ProtoMessage() {}
+
+func (x *InitWorkItemAttachmentUploadRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_flow_v1_item_attachments_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InitWorkItemAttachmentUploadRequest.ProtoReflect.Descriptor instead.
+func (*InitWorkItemAttachmentUploadRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_flow_v1_item_attachments_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *InitWorkItemAttachmentUploadRequest) GetFilename() string {
+	if x != nil {
+		return x.Filename
+	}
+	return ""
+}
+
+func (x *InitWorkItemAttachmentUploadRequest) GetContentType() string {
+	if x != nil {
+		return x.ContentType
+	}
+	return ""
+}
+
+func (x *InitWorkItemAttachmentUploadRequest) GetSizeBytes() int64 {
+	if x != nil {
+		return x.SizeBytes
+	}
+	return 0
+}
+
+func (x *InitWorkItemAttachmentUploadRequest) GetSha256() string {
+	if x != nil {
+		return x.Sha256
+	}
+	return ""
+}
+
+// InitWorkItemAttachmentUploadResponse is where to send the bytes. Whoever has
+// upload_url can upload until expires_at: the answer is never cached.
+type InitWorkItemAttachmentUploadResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Opaque ID of the pending upload ("upl_..."), for the commit. It isn't the ID of
+	// the attachment.
+	UploadId string `protobuf:"bytes,1,opt,name=upload_id,json=uploadId,proto3" json:"upload_id,omitempty"`
+	// Short-lived presigned https URL of the object storage. A secret: never log it,
+	// store it or put it in prompts.
+	UploadUrl string `protobuf:"bytes,2,opt,name=upload_url,json=uploadUrl,proto3" json:"upload_url,omitempty"`
+	// HTTP method for upload_url: "PUT".
+	Method string `protobuf:"bytes,3,opt,name=method,proto3" json:"method,omitempty"`
+	// The signed headers of the PUT. Send all of them exactly as they are, without an
+	// Authorization header or cookies (fetch: credentials: 'omit'); the storage refuses
+	// the PUT otherwise. Content-Type can differ from content_type of the request.
+	// Browsers don't let a script set Content-Length: leave it out there, and send a
+	// Blob of exactly size_bytes, from which the browser sets the same value.
+	Headers map[string]string `protobuf:"bytes,4,rep,name=headers,proto3" json:"headers,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// When upload_url stops working.
+	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *InitWorkItemAttachmentUploadResponse) Reset() {
+	*x = InitWorkItemAttachmentUploadResponse{}
+	mi := &file_workfort_flow_v1_item_attachments_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InitWorkItemAttachmentUploadResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InitWorkItemAttachmentUploadResponse) ProtoMessage() {}
+
+func (x *InitWorkItemAttachmentUploadResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_flow_v1_item_attachments_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InitWorkItemAttachmentUploadResponse.ProtoReflect.Descriptor instead.
+func (*InitWorkItemAttachmentUploadResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_flow_v1_item_attachments_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *InitWorkItemAttachmentUploadResponse) GetUploadId() string {
+	if x != nil {
+		return x.UploadId
+	}
+	return ""
+}
+
+func (x *InitWorkItemAttachmentUploadResponse) GetUploadUrl() string {
+	if x != nil {
+		return x.UploadUrl
+	}
+	return ""
+}
+
+func (x *InitWorkItemAttachmentUploadResponse) GetMethod() string {
+	if x != nil {
+		return x.Method
+	}
+	return ""
+}
+
+func (x *InitWorkItemAttachmentUploadResponse) GetHeaders() map[string]string {
+	if x != nil {
+		return x.Headers
+	}
+	return nil
+}
+
+func (x *InitWorkItemAttachmentUploadResponse) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
+// CommitWorkItemAttachmentUploadRequest is the body of
+// POST /v1/items/{id}/attachments/uploads/{upload_id}/commit. It has no fields: the
+// path names the upload. The answer is the WorkItemAttachment.
+//
+// Commit is idempotent per upload_id: after a lost answer, send it again. The answer is
+// the same attachment, never a second one; only its signed URLs can be new.
+type CommitWorkItemAttachmentUploadRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CommitWorkItemAttachmentUploadRequest) Reset() {
+	*x = CommitWorkItemAttachmentUploadRequest{}
+	mi := &file_workfort_flow_v1_item_attachments_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CommitWorkItemAttachmentUploadRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CommitWorkItemAttachmentUploadRequest) ProtoMessage() {}
+
+func (x *CommitWorkItemAttachmentUploadRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_flow_v1_item_attachments_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CommitWorkItemAttachmentUploadRequest.ProtoReflect.Descriptor instead.
+func (*CommitWorkItemAttachmentUploadRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_flow_v1_item_attachments_proto_rawDescGZIP(), []int{4}
+}
+
 var File_workfort_flow_v1_item_attachments_proto protoreflect.FileDescriptor
 
 const file_workfort_flow_v1_item_attachments_proto_rawDesc = "" +
 	"\n" +
-	"'workfort/flow/v1/item_attachments.proto\x12\x10workfort.flow.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc3\x03\n" +
+	"'workfort/flow/v1/item_attachments.proto\x12\x10workfort.flow.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xcd\x03\n" +
 	"\x12WorkItemAttachment\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12 \n" +
 	"\fwork_item_id\x18\x02 \x01(\tR\n" +
@@ -232,13 +446,31 @@ const file_workfort_flow_v1_item_attachments_proto_rawDesc = "" +
 	"\n" +
 	"created_by\x18\b \x01(\tR\tcreatedBy\x129\n" +
 	"\n" +
-	"created_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12\x10\n" +
+	"created_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12\x15\n" +
 	"\x03url\x18\n" +
-	" \x01(\tR\x03url\x12!\n" +
-	"\fdownload_url\x18\v \x01(\tR\vdownloadUrl\x12@\n" +
+	" \x01(\tB\x03\x80\x01\x01R\x03url\x12&\n" +
+	"\fdownload_url\x18\v \x01(\tB\x03\x80\x01\x01R\vdownloadUrl\x12@\n" +
 	"\x0eurl_expires_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\furlExpiresAt\"i\n" +
 	"\x1fListWorkItemAttachmentsResponse\x12F\n" +
-	"\vattachments\x18\x01 \x03(\v2$.workfort.flow.v1.WorkItemAttachmentR\vattachmentsB;Z9github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1b\x06proto3"
+	"\vattachments\x18\x01 \x03(\v2$.workfort.flow.v1.WorkItemAttachmentR\vattachments\"\x9b\x01\n" +
+	"#InitWorkItemAttachmentUploadRequest\x12\x1a\n" +
+	"\bfilename\x18\x01 \x01(\tR\bfilename\x12!\n" +
+	"\fcontent_type\x18\x02 \x01(\tR\vcontentType\x12\x1d\n" +
+	"\n" +
+	"size_bytes\x18\x03 \x01(\x03R\tsizeBytes\x12\x16\n" +
+	"\x06sha256\x18\x04 \x01(\tR\x06sha256\"\xd5\x02\n" +
+	"$InitWorkItemAttachmentUploadResponse\x12\x1b\n" +
+	"\tupload_id\x18\x01 \x01(\tR\buploadId\x12\"\n" +
+	"\n" +
+	"upload_url\x18\x02 \x01(\tB\x03\x80\x01\x01R\tuploadUrl\x12\x16\n" +
+	"\x06method\x18\x03 \x01(\tR\x06method\x12]\n" +
+	"\aheaders\x18\x04 \x03(\v2C.workfort.flow.v1.InitWorkItemAttachmentUploadResponse.HeadersEntryR\aheaders\x129\n" +
+	"\n" +
+	"expires_at\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\x1a:\n" +
+	"\fHeadersEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"'\n" +
+	"%CommitWorkItemAttachmentUploadRequestB;Z9github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1b\x06proto3"
 
 var (
 	file_workfort_flow_v1_item_attachments_proto_rawDescOnce sync.Once
@@ -252,21 +484,27 @@ func file_workfort_flow_v1_item_attachments_proto_rawDescGZIP() []byte {
 	return file_workfort_flow_v1_item_attachments_proto_rawDescData
 }
 
-var file_workfort_flow_v1_item_attachments_proto_msgTypes = make([]protoimpl.MessageInfo, 2)
+var file_workfort_flow_v1_item_attachments_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_workfort_flow_v1_item_attachments_proto_goTypes = []any{
-	(*WorkItemAttachment)(nil),              // 0: workfort.flow.v1.WorkItemAttachment
-	(*ListWorkItemAttachmentsResponse)(nil), // 1: workfort.flow.v1.ListWorkItemAttachmentsResponse
-	(*timestamppb.Timestamp)(nil),           // 2: google.protobuf.Timestamp
+	(*WorkItemAttachment)(nil),                    // 0: workfort.flow.v1.WorkItemAttachment
+	(*ListWorkItemAttachmentsResponse)(nil),       // 1: workfort.flow.v1.ListWorkItemAttachmentsResponse
+	(*InitWorkItemAttachmentUploadRequest)(nil),   // 2: workfort.flow.v1.InitWorkItemAttachmentUploadRequest
+	(*InitWorkItemAttachmentUploadResponse)(nil),  // 3: workfort.flow.v1.InitWorkItemAttachmentUploadResponse
+	(*CommitWorkItemAttachmentUploadRequest)(nil), // 4: workfort.flow.v1.CommitWorkItemAttachmentUploadRequest
+	nil,                           // 5: workfort.flow.v1.InitWorkItemAttachmentUploadResponse.HeadersEntry
+	(*timestamppb.Timestamp)(nil), // 6: google.protobuf.Timestamp
 }
 var file_workfort_flow_v1_item_attachments_proto_depIdxs = []int32{
-	2, // 0: workfort.flow.v1.WorkItemAttachment.created_at:type_name -> google.protobuf.Timestamp
-	2, // 1: workfort.flow.v1.WorkItemAttachment.url_expires_at:type_name -> google.protobuf.Timestamp
+	6, // 0: workfort.flow.v1.WorkItemAttachment.created_at:type_name -> google.protobuf.Timestamp
+	6, // 1: workfort.flow.v1.WorkItemAttachment.url_expires_at:type_name -> google.protobuf.Timestamp
 	0, // 2: workfort.flow.v1.ListWorkItemAttachmentsResponse.attachments:type_name -> workfort.flow.v1.WorkItemAttachment
-	3, // [3:3] is the sub-list for method output_type
-	3, // [3:3] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	5, // 3: workfort.flow.v1.InitWorkItemAttachmentUploadResponse.headers:type_name -> workfort.flow.v1.InitWorkItemAttachmentUploadResponse.HeadersEntry
+	6, // 4: workfort.flow.v1.InitWorkItemAttachmentUploadResponse.expires_at:type_name -> google.protobuf.Timestamp
+	5, // [5:5] is the sub-list for method output_type
+	5, // [5:5] is the sub-list for method input_type
+	5, // [5:5] is the sub-list for extension type_name
+	5, // [5:5] is the sub-list for extension extendee
+	0, // [0:5] is the sub-list for field type_name
 }
 
 func init() { file_workfort_flow_v1_item_attachments_proto_init() }
@@ -280,7 +518,7 @@ func file_workfort_flow_v1_item_attachments_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_flow_v1_item_attachments_proto_rawDesc), len(file_workfort_flow_v1_item_attachments_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   2,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

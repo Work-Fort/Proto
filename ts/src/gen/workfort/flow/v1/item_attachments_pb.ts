@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/flow/v1/item_attachments.proto.
  */
 export const file_workfort_flow_v1_item_attachments: GenFile = /*@__PURE__*/
-  fileDesc("Cid3b3JrZm9ydC9mbG93L3YxL2l0ZW1fYXR0YWNobWVudHMucHJvdG8SEHdvcmtmb3J0LmZsb3cudjEivQIKEldvcmtJdGVtQXR0YWNobWVudBIKCgJpZBgBIAEoCRIUCgx3b3JrX2l0ZW1faWQYAiABKAkSEAoIZmlsZW5hbWUYAyABKAkSFAoMY29udGVudF90eXBlGAQgASgJEhIKCnNpemVfYnl0ZXMYBSABKAMSDgoGc291cmNlGAYgASgJEh4KFnNoYXJrZmluX2F0dGFjaG1lbnRfaWQYByABKAkSEgoKY3JlYXRlZF9ieRgIIAEoCRIuCgpjcmVhdGVkX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBILCgN1cmwYCiABKAkSFAoMZG93bmxvYWRfdXJsGAsgASgJEjIKDnVybF9leHBpcmVzX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCJcCh9MaXN0V29ya0l0ZW1BdHRhY2htZW50c1Jlc3BvbnNlEjkKC2F0dGFjaG1lbnRzGAEgAygLMiQud29ya2ZvcnQuZmxvdy52MS5Xb3JrSXRlbUF0dGFjaG1lbnRCO1o5Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2Zsb3cvdjE7Zmxvd3YxYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("Cid3b3JrZm9ydC9mbG93L3YxL2l0ZW1fYXR0YWNobWVudHMucHJvdG8SEHdvcmtmb3J0LmZsb3cudjEixwIKEldvcmtJdGVtQXR0YWNobWVudBIKCgJpZBgBIAEoCRIUCgx3b3JrX2l0ZW1faWQYAiABKAkSEAoIZmlsZW5hbWUYAyABKAkSFAoMY29udGVudF90eXBlGAQgASgJEhIKCnNpemVfYnl0ZXMYBSABKAMSDgoGc291cmNlGAYgASgJEh4KFnNoYXJrZmluX2F0dGFjaG1lbnRfaWQYByABKAkSEgoKY3JlYXRlZF9ieRgIIAEoCRIuCgpjcmVhdGVkX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIQCgN1cmwYCiABKAlCA4ABARIZCgxkb3dubG9hZF91cmwYCyABKAlCA4ABARIyCg51cmxfZXhwaXJlc19hdBgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiXAofTGlzdFdvcmtJdGVtQXR0YWNobWVudHNSZXNwb25zZRI5CgthdHRhY2htZW50cxgBIAMoCzIkLndvcmtmb3J0LmZsb3cudjEuV29ya0l0ZW1BdHRhY2htZW50InEKI0luaXRXb3JrSXRlbUF0dGFjaG1lbnRVcGxvYWRSZXF1ZXN0EhAKCGZpbGVuYW1lGAEgASgJEhQKDGNvbnRlbnRfdHlwZRgCIAEoCRISCgpzaXplX2J5dGVzGAMgASgDEg4KBnNoYTI1NhgEIAEoCSKYAgokSW5pdFdvcmtJdGVtQXR0YWNobWVudFVwbG9hZFJlc3BvbnNlEhEKCXVwbG9hZF9pZBgBIAEoCRIXCgp1cGxvYWRfdXJsGAIgASgJQgOAAQESDgoGbWV0aG9kGAMgASgJElQKB2hlYWRlcnMYBCADKAsyQy53b3JrZm9ydC5mbG93LnYxLkluaXRXb3JrSXRlbUF0dGFjaG1lbnRVcGxvYWRSZXNwb25zZS5IZWFkZXJzRW50cnkSLgoKZXhwaXJlc19hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAaLgoMSGVhZGVyc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiJwolQ29tbWl0V29ya0l0ZW1BdHRhY2htZW50VXBsb2FkUmVxdWVzdEI7WjlnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvZmxvdy92MTtmbG93djFiBnByb3RvMw", [file_google_protobuf_timestamp]);
 
 /**
  * WorkItemAttachment is a file attached to a work item: its metadata and, in
@@ -79,16 +79,23 @@ export type WorkItemAttachment = Message<"workfort.flow.v1.WorkItemAttachment"> 
   createdAt?: Timestamp | undefined;
 
   /**
-   * Signed URL that shows the file inline, relative to Flow's base URL. It
-   * needs no Authorization, so whoever has it can read the file until
-   * url_expires_at: don't log it or put it in prompts. Empty when not signed.
+   * Signed URL that shows the file inline, when its type was verified as safe for
+   * that; otherwise it downloads the file. Empty when not signed. It is one of:
+   *   - relative to Flow's base URL ("/media/..."). Flow answers with the bytes, or
+   *     redirects (302 or 307) to a presigned URL of the object storage.
+   *   - absolute ("https://..."), a presigned URL of the object storage itself.
+   * Readers accept both: resolve it against Flow's base URL, which leaves an absolute
+   * URL as it is, and follow redirects. It needs no Authorization, so never send
+   * Flow's credentials to an absolute URL. Whoever has it can read the file until
+   * url_expires_at: don't log it or put it in prompts.
    *
    * @generated from field: string url = 10;
    */
   url: string;
 
   /**
-   * Like url, but downloads the file (Content-Disposition: attachment).
+   * Like url, also in its two forms, but always downloads the file
+   * (Content-Disposition: attachment).
    *
    * @generated from field: string download_url = 11;
    */
@@ -130,4 +137,124 @@ export type ListWorkItemAttachmentsResponse = Message<"workfort.flow.v1.ListWork
  */
 export const ListWorkItemAttachmentsResponseSchema: GenMessage<ListWorkItemAttachmentsResponse> = /*@__PURE__*/
   messageDesc(file_workfort_flow_v1_item_attachments, 1);
+
+/**
+ * InitWorkItemAttachmentUploadRequest is the body of
+ * POST /v1/items/{id}/attachments/uploads.
+ *
+ * @generated from message workfort.flow.v1.InitWorkItemAttachmentUploadRequest
+ */
+export type InitWorkItemAttachmentUploadRequest = Message<"workfort.flow.v1.InitWorkItemAttachmentUploadRequest"> & {
+  /**
+   * @generated from field: string filename = 1;
+   */
+  filename: string;
+
+  /**
+   * MIME type as the caller declares it. Flow never trusts it to show the file inline:
+   * that takes a check of the stored bytes at commit.
+   *
+   * @generated from field: string content_type = 2;
+   */
+  contentType: string;
+
+  /**
+   * Exact size in bytes. upload_url takes a body of this size only. A JSON string in
+   * ProtoJSON; readers accept a number.
+   *
+   * @generated from field: int64 size_bytes = 3;
+   */
+  sizeBytes: bigint;
+
+  /**
+   * Optional SHA-256 of the exact bytes: lowercase hex, 64 characters. It is the
+   * caller's claim, not proof of what is stored.
+   *
+   * @generated from field: string sha256 = 4;
+   */
+  sha256: string;
+};
+
+/**
+ * Describes the message workfort.flow.v1.InitWorkItemAttachmentUploadRequest.
+ * Use `create(InitWorkItemAttachmentUploadRequestSchema)` to create a new message.
+ */
+export const InitWorkItemAttachmentUploadRequestSchema: GenMessage<InitWorkItemAttachmentUploadRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_flow_v1_item_attachments, 2);
+
+/**
+ * InitWorkItemAttachmentUploadResponse is where to send the bytes. Whoever has
+ * upload_url can upload until expires_at: the answer is never cached.
+ *
+ * @generated from message workfort.flow.v1.InitWorkItemAttachmentUploadResponse
+ */
+export type InitWorkItemAttachmentUploadResponse = Message<"workfort.flow.v1.InitWorkItemAttachmentUploadResponse"> & {
+  /**
+   * Opaque ID of the pending upload ("upl_..."), for the commit. It isn't the ID of
+   * the attachment.
+   *
+   * @generated from field: string upload_id = 1;
+   */
+  uploadId: string;
+
+  /**
+   * Short-lived presigned https URL of the object storage. A secret: never log it,
+   * store it or put it in prompts.
+   *
+   * @generated from field: string upload_url = 2;
+   */
+  uploadUrl: string;
+
+  /**
+   * HTTP method for upload_url: "PUT".
+   *
+   * @generated from field: string method = 3;
+   */
+  method: string;
+
+  /**
+   * The signed headers of the PUT. Send all of them exactly as they are, without an
+   * Authorization header or cookies (fetch: credentials: 'omit'); the storage refuses
+   * the PUT otherwise. Content-Type can differ from content_type of the request.
+   * Browsers don't let a script set Content-Length: leave it out there, and send a
+   * Blob of exactly size_bytes, from which the browser sets the same value.
+   *
+   * @generated from field: map<string, string> headers = 4;
+   */
+  headers: { [key: string]: string };
+
+  /**
+   * When upload_url stops working.
+   *
+   * @generated from field: google.protobuf.Timestamp expires_at = 5;
+   */
+  expiresAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message workfort.flow.v1.InitWorkItemAttachmentUploadResponse.
+ * Use `create(InitWorkItemAttachmentUploadResponseSchema)` to create a new message.
+ */
+export const InitWorkItemAttachmentUploadResponseSchema: GenMessage<InitWorkItemAttachmentUploadResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_flow_v1_item_attachments, 3);
+
+/**
+ * CommitWorkItemAttachmentUploadRequest is the body of
+ * POST /v1/items/{id}/attachments/uploads/{upload_id}/commit. It has no fields: the
+ * path names the upload. The answer is the WorkItemAttachment.
+ *
+ * Commit is idempotent per upload_id: after a lost answer, send it again. The answer is
+ * the same attachment, never a second one; only its signed URLs can be new.
+ *
+ * @generated from message workfort.flow.v1.CommitWorkItemAttachmentUploadRequest
+ */
+export type CommitWorkItemAttachmentUploadRequest = Message<"workfort.flow.v1.CommitWorkItemAttachmentUploadRequest"> & {
+};
+
+/**
+ * Describes the message workfort.flow.v1.CommitWorkItemAttachmentUploadRequest.
+ * Use `create(CommitWorkItemAttachmentUploadRequestSchema)` to create a new message.
+ */
+export const CommitWorkItemAttachmentUploadRequestSchema: GenMessage<CommitWorkItemAttachmentUploadRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_flow_v1_item_attachments, 4);
 

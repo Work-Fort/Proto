@@ -106,8 +106,8 @@ message UpdateWorkItemCommentRequest {
 // WorkItemAttachmentUrl is a URL that needs no Authorization, so whoever has it can read
 // the file until it expires: don't log it or put it in prompts.
 message WorkItemAttachmentUrl {
-  // Relative to Flow's base URL.
-  string url = 1;
+  // Relative to Flow's base URL or absolute, like WorkItemAttachment.url.
+  string url = 1 [debug_redact = true];
   google.protobuf.Timestamp url_expires_at = 2;
 }
 

@@ -12,9 +12,31 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 //   GET  /v1/items/{id}/attachments           ListWorkItemAttachmentsResponse
 //   POST /v1/items/{id}/attachments           -> WorkItemAttachment
 //   GET  /v1/items/{id}/attachments/{att_id}  -> WorkItemAttachment
+//   POST /v1/items/{id}/attachments/uploads   InitWorkItemAttachmentUploadRequest
+//                                             -> InitWorkItemAttachmentUploadResponse
+//   POST /v1/items/{id}/attachments/uploads/{upload_id}/commit
+//                                             CommitWorkItemAttachmentUploadRequest
+//                                             -> WorkItemAttachment
 //
 // Before it adopted these types, Flow answered the list with a bare JSON array
 // of attachments. Readers that must work with an older Flow accept both.
+//
+// Direct uploads
+// --------------
+// When Flow keeps its files in an object storage, the bytes go straight there and
+// never through Flow:
+//   1. Init checks that the caller may add files to the item, and the limits, and
+//      gives a pending upload with a presigned URL.
+//   2. The client sends the bytes to upload_url, as
+//      InitWorkItemAttachmentUploadResponse says.
+//   3. Commit checks the caller's rights again and what is really stored, and makes
+//      the attachment. Only the caller of init can commit the upload.
+// Until the commit the file is in no list. An upload that is never committed is
+// removed after it expires. A PUT that comes after the commit, while upload_url is
+// still valid, can't change the attachment.
+//
+// Without such a storage, and on an older Flow, clients send the file to
+// POST /v1/items/{id}/attachments.
 
 // WorkItemAttachment is a file attached to a work item: its metadata and, in
 // Flow's REST answers, short-lived signed URLs of its bytes.
@@ -34,12 +56,19 @@ message WorkItemAttachment {
   // Who attached the file; empty when unknown.
   string created_by = 8;
   google.protobuf.Timestamp created_at = 9;
-  // Signed URL that shows the file inline, relative to Flow's base URL. It
-  // needs no Authorization, so whoever has it can read the file until
-  // url_expires_at: don't log it or put it in prompts. Empty when not signed.
-  string url = 10;
-  // Like url, but downloads the file (Content-Disposition: attachment).
-  string download_url = 11;
+  // Signed URL that shows the file inline, when its type was verified as safe for
+  // that; otherwise it downloads the file. Empty when not signed. It is one of:
+  //   - relative to Flow's base URL ("/media/..."). Flow answers with the bytes, or
+  //     redirects (302 or 307) to a presigned URL of the object storage.
+  //   - absolute ("https://..."), a presigned URL of the object storage itself.
+  // Readers accept both: resolve it against Flow's base URL, which leaves an absolute
+  // URL as it is, and follow redirects. It needs no Authorization, so never send
+  // Flow's credentials to an absolute URL. Whoever has it can read the file until
+  // url_expires_at: don't log it or put it in prompts.
+  string url = 10 [debug_redact = true];
+  // Like url, also in its two forms, but always downloads the file
+  // (Content-Disposition: attachment).
+  string download_url = 11 [debug_redact = true];
   // When url and download_url stop working; unset when they are empty.
   google.protobuf.Timestamp url_expires_at = 12;
 }
@@ -50,3 +79,47 @@ message ListWorkItemAttachmentsResponse {
   // Oldest first. Left out of ProtoJSON when the item has none.
   repeated WorkItemAttachment attachments = 1;
 }
+
+// InitWorkItemAttachmentUploadRequest is the body of
+// POST /v1/items/{id}/attachments/uploads.
+message InitWorkItemAttachmentUploadRequest {
+  string filename = 1;
+  // MIME type as the caller declares it. Flow never trusts it to show the file inline:
+  // that takes a check of the stored bytes at commit.
+  string content_type = 2;
+  // Exact size in bytes. upload_url takes a body of this size only. A JSON string in
+  // ProtoJSON; readers accept a number.
+  int64 size_bytes = 3;
+  // Optional SHA-256 of the exact bytes: lowercase hex, 64 characters. It is the
+  // caller's claim, not proof of what is stored.
+  string sha256 = 4;
+}
+
+// InitWorkItemAttachmentUploadResponse is where to send the bytes. Whoever has
+// upload_url can upload until expires_at: the answer is never cached.
+message InitWorkItemAttachmentUploadResponse {
+  // Opaque ID of the pending upload ("upl_..."), for the commit. It isn't the ID of
+  // the attachment.
+  string upload_id = 1;
+  // Short-lived presigned https URL of the object storage. A secret: never log it,
+  // store it or put it in prompts.
+  string upload_url = 2 [debug_redact = true];
+  // HTTP method for upload_url: "PUT".
+  string method = 3;
+  // The signed headers of the PUT. Send all of them exactly as they are, without an
+  // Authorization header or cookies (fetch: credentials: 'omit'); the storage refuses
+  // the PUT otherwise. Content-Type can differ from content_type of the request.
+  // Browsers don't let a script set Content-Length: leave it out there, and send a
+  // Blob of exactly size_bytes, from which the browser sets the same value.
+  map<string, string> headers = 4;
+  // When upload_url stops working.
+  google.protobuf.Timestamp expires_at = 5;
+}
+
+// CommitWorkItemAttachmentUploadRequest is the body of
+// POST /v1/items/{id}/attachments/uploads/{upload_id}/commit. It has no fields: the
+// path names the upload. The answer is the WorkItemAttachment.
+//
+// Commit is idempotent per upload_id: after a lost answer, send it again. The answer is
+// the same attachment, never a second one; only its signed URLs can be new.
+message CommitWorkItemAttachmentUploadRequest {}
