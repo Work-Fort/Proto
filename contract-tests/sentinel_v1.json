@@ -2129,6 +2129,150 @@
         ],
         "next_page_token": "next"
       }
+    },
+    {
+      "id": "ReportConnectedClientRequest",
+      "type": "workfort.sentinel.v1.ReportConnectedClientRequest",
+      "body": {
+        "client_id": "Jm3vK8sQ2xT7pLw9RbYc4A",
+        "client_platform": "android",
+        "client_version": "0.82.0",
+        "os_version": "16",
+        "install_channel": "play-store",
+        "version_currency": "UPDATE_CURRENCY_UP_TO_DATE",
+        "version_checked_at": "2027-01-02T09:55:00Z"
+      }
+    },
+    {
+      "id": "ReportConnectedClientRequest_unknown",
+      "type": "workfort.sentinel.v1.ReportConnectedClientRequest",
+      "body": {
+        "client_id": "Zq6nH1dF5gUe0XoVi8MtSw",
+        "client_platform": "linux",
+        "client_version": "0.81.0"
+      }
+    },
+    {
+      "id": "ReportConnectedClientResponse",
+      "type": "workfort.sentinel.v1.ReportConnectedClientResponse",
+      "body": {
+        "client": {
+          "client_id": "Jm3vK8sQ2xT7pLw9RbYc4A",
+          "client_platform": "android",
+          "client_version": "0.82.0",
+          "os_version": "16",
+          "install_channel": "play-store",
+          "version_currency": "UPDATE_CURRENCY_UP_TO_DATE",
+          "version_checked_at": "2027-01-02T09:55:00Z",
+          "user_id": "usr_1",
+          "last_seen_at": "2027-01-02T10:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "ListConnectedClientsRequest",
+      "type": "workfort.sentinel.v1.ListConnectedClientsRequest",
+      "body": {}
+    },
+    {
+      "id": "ListConnectedClientsRequest_user",
+      "type": "workfort.sentinel.v1.ListConnectedClientsRequest",
+      "body": {
+        "user_id": "usr_1",
+        "page_size": 50,
+        "page_token": "p2"
+      }
+    },
+    {
+      "id": "ListConnectedClientsResponse",
+      "type": "workfort.sentinel.v1.ListConnectedClientsResponse",
+      "body": {
+        "clients": [
+          {
+            "client_id": "Jm3vK8sQ2xT7pLw9RbYc4A",
+            "client_platform": "android",
+            "client_version": "0.82.0",
+            "os_version": "16",
+            "install_channel": "play-store",
+            "version_currency": "UPDATE_CURRENCY_UP_TO_DATE",
+            "version_checked_at": "2027-01-02T09:55:00Z",
+            "user_id": "usr_1",
+            "last_seen_at": "2027-01-02T10:00:00Z"
+          },
+          {
+            "client_id": "Zq6nH1dF5gUe0XoVi8MtSw",
+            "client_platform": "linux",
+            "client_version": "0.81.0",
+            "version_currency": "UPDATE_CURRENCY_UPDATE_AVAILABLE",
+            "version_checked_at": "2026-12-20T08:00:00Z",
+            "user_id": "usr_1",
+            "last_seen_at": "2026-12-20T08:01:00Z"
+          }
+        ],
+        "next_page_token": "p2"
+      }
+    },
+    {
+      "id": "GetDeviceClassPinsRequest",
+      "type": "workfort.sentinel.v1.GetDeviceClassPinsRequest",
+      "body": {}
+    },
+    {
+      "id": "GetDeviceClassPinsResponse_default",
+      "type": "workfort.sentinel.v1.GetDeviceClassPinsResponse",
+      "body": {
+        "pins": {
+          "class_ids": [
+            "dcl_server",
+            "dcl_laptop",
+            "dcl_desktop"
+          ]
+        }
+      }
+    },
+    {
+      "id": "GetDeviceClassPinsResponse_none",
+      "type": "workfort.sentinel.v1.GetDeviceClassPinsResponse",
+      "body": {
+        "pins": {
+          "customized": true
+        }
+      }
+    },
+    {
+      "id": "SetDeviceClassPinsRequest",
+      "type": "workfort.sentinel.v1.SetDeviceClassPinsRequest",
+      "body": {
+        "class_ids": [
+          "dcl_laptop",
+          "dcl_kiosk"
+        ]
+      }
+    },
+    {
+      "id": "SetDeviceClassPinsRequest_none",
+      "type": "workfort.sentinel.v1.SetDeviceClassPinsRequest",
+      "body": {}
+    },
+    {
+      "id": "SetDeviceClassPinsRequest_reset",
+      "type": "workfort.sentinel.v1.SetDeviceClassPinsRequest",
+      "body": {
+        "reset_to_default": true
+      }
+    },
+    {
+      "id": "SetDeviceClassPinsResponse",
+      "type": "workfort.sentinel.v1.SetDeviceClassPinsResponse",
+      "body": {
+        "pins": {
+          "customized": true,
+          "class_ids": [
+            "dcl_laptop",
+            "dcl_kiosk"
+          ]
+        }
+      }
     }
   ],
   "refused_bodies": [
@@ -2436,6 +2580,86 @@
           "defer_window_seconds": 3600
         }
       }
+    },
+    {
+      "id": "report_client_user",
+      "type": "workfort.sentinel.v1.ReportConnectedClientRequest",
+      "body": {
+        "client_id": "Jm3vK8sQ2xT7pLw9RbYc4A",
+        "client_platform": "android",
+        "client_version": "0.82.0",
+        "os_version": "16",
+        "install_channel": "play-store",
+        "version_currency": "UPDATE_CURRENCY_UP_TO_DATE",
+        "version_checked_at": "2027-01-02T09:55:00Z",
+        "user_id": "usr_2"
+      }
+    },
+    {
+      "id": "report_client_last_seen",
+      "type": "workfort.sentinel.v1.ReportConnectedClientRequest",
+      "body": {
+        "client_id": "Jm3vK8sQ2xT7pLw9RbYc4A",
+        "client_platform": "android",
+        "client_version": "0.82.0",
+        "os_version": "16",
+        "install_channel": "play-store",
+        "version_currency": "UPDATE_CURRENCY_UP_TO_DATE",
+        "version_checked_at": "2027-01-02T09:55:00Z",
+        "last_seen_at": "2027-01-02T10:00:00Z"
+      }
+    },
+    {
+      "id": "report_client_bool_currency",
+      "type": "workfort.sentinel.v1.ReportConnectedClientRequest",
+      "body": {
+        "client_id": "Jm3vK8sQ2xT7pLw9RbYc4A",
+        "client_platform": "android",
+        "client_version": "0.82.0",
+        "os_version": "16",
+        "install_channel": "play-store",
+        "version_currency": true,
+        "version_checked_at": "2027-01-02T09:55:00Z"
+      }
+    },
+    {
+      "id": "report_client_device",
+      "type": "workfort.sentinel.v1.ReportConnectedClientRequest",
+      "body": {
+        "client_id": "Jm3vK8sQ2xT7pLw9RbYc4A",
+        "client_platform": "android",
+        "client_version": "0.82.0",
+        "os_version": "16",
+        "install_channel": "play-store",
+        "version_currency": "UPDATE_CURRENCY_UP_TO_DATE",
+        "version_checked_at": "2027-01-02T09:55:00Z",
+        "device_id": "dev_1"
+      }
+    },
+    {
+      "id": "scope_client_bool_currency",
+      "type": "workfort.sentinel.v1.ScopeClientInfo",
+      "body": {
+        "scope_client_version": "0.81.0",
+        "scope_version_currency": false
+      }
+    },
+    {
+      "id": "get_pins_user",
+      "type": "workfort.sentinel.v1.GetDeviceClassPinsRequest",
+      "body": {
+        "user_id": "usr_2"
+      }
+    },
+    {
+      "id": "set_pins_user",
+      "type": "workfort.sentinel.v1.SetDeviceClassPinsRequest",
+      "body": {
+        "class_ids": [
+          "dcl_server"
+        ],
+        "user_id": "usr_2"
+      }
     }
   ],
   "absent_fields": {
@@ -2501,6 +2725,79 @@
     "workfort.sentinel.v1.CreateRolloutRequest": [
       "initiator",
       "governing_policy"
+    ],
+    "workfort.sentinel.v1.ReportConnectedClientRequest": [
+      "user_id",
+      "username",
+      "owner",
+      "principal",
+      "last_seen_at",
+      "device_id",
+      "enrollment_generation",
+      "class_id",
+      "group_ids",
+      "operations",
+      "pending_actions",
+      "credential",
+      "capabilities"
+    ],
+    "workfort.sentinel.v1.ReportConnectedClientResponse": [
+      "device_id",
+      "enrollment_generation",
+      "class_id",
+      "group_ids",
+      "operations",
+      "pending_actions",
+      "credential",
+      "capabilities"
+    ],
+    "workfort.sentinel.v1.ConnectedClient": [
+      "device_id",
+      "enrollment_generation",
+      "class_id",
+      "group_ids",
+      "operations",
+      "pending_actions",
+      "credential",
+      "capabilities",
+      "update_available",
+      "up_to_date"
+    ],
+    "workfort.sentinel.v1.ScopeClientInfo": [
+      "update_available",
+      "up_to_date"
+    ],
+    "workfort.sentinel.v1.DeviceClassPins": [
+      "user_id",
+      "username",
+      "owner",
+      "principal",
+      "sort_order"
+    ],
+    "workfort.sentinel.v1.GetDeviceClassPinsRequest": [
+      "user_id",
+      "username",
+      "owner",
+      "principal"
+    ],
+    "workfort.sentinel.v1.GetDeviceClassPinsResponse": [
+      "user_id",
+      "username",
+      "owner",
+      "principal"
+    ],
+    "workfort.sentinel.v1.SetDeviceClassPinsRequest": [
+      "user_id",
+      "username",
+      "owner",
+      "principal",
+      "customized"
+    ],
+    "workfort.sentinel.v1.SetDeviceClassPinsResponse": [
+      "user_id",
+      "username",
+      "owner",
+      "principal"
     ]
   },
   "capabilities": [
@@ -4622,6 +4919,236 @@
         "enrollment_generation": "2",
         "operation_id": "dop_1",
         "normalized_action_sha256": "b81cd03e7c0d8d6322bdc03f0d56c188ec3eae766094da7627a6dc7c8080466a"
+      }
+    }
+  ],
+  "class_pins": [
+    {
+      "id": "never_set",
+      "classes": [
+        "dcl_server",
+        "dcl_laptop",
+        "dcl_desktop",
+        "dcl_kiosk"
+      ],
+      "pins": {
+        "class_ids": [
+          "dcl_server",
+          "dcl_laptop",
+          "dcl_desktop"
+        ]
+      }
+    },
+    {
+      "id": "never_set_two_classes",
+      "classes": [
+        "dcl_server",
+        "dcl_laptop"
+      ],
+      "pins": {
+        "class_ids": [
+          "dcl_server",
+          "dcl_laptop"
+        ]
+      }
+    },
+    {
+      "id": "never_set_no_classes",
+      "classes": [],
+      "pins": {}
+    },
+    {
+      "id": "never_set_first_deleted",
+      "classes": [
+        "dcl_server",
+        "dcl_laptop",
+        "dcl_desktop",
+        "dcl_kiosk"
+      ],
+      "classes_now": [
+        "dcl_laptop",
+        "dcl_desktop",
+        "dcl_kiosk"
+      ],
+      "pins": {
+        "class_ids": [
+          "dcl_laptop",
+          "dcl_desktop",
+          "dcl_kiosk"
+        ]
+      }
+    },
+    {
+      "id": "set_order_of_fort",
+      "classes": [
+        "dcl_server",
+        "dcl_laptop",
+        "dcl_desktop",
+        "dcl_kiosk"
+      ],
+      "request": {
+        "class_ids": [
+          "dcl_kiosk",
+          "dcl_server"
+        ]
+      },
+      "pins": {
+        "customized": true,
+        "class_ids": [
+          "dcl_server",
+          "dcl_kiosk"
+        ]
+      }
+    },
+    {
+      "id": "set_same_as_default",
+      "classes": [
+        "dcl_server",
+        "dcl_laptop",
+        "dcl_desktop",
+        "dcl_kiosk"
+      ],
+      "request": {
+        "class_ids": [
+          "dcl_server",
+          "dcl_laptop",
+          "dcl_desktop"
+        ]
+      },
+      "pins": {
+        "customized": true,
+        "class_ids": [
+          "dcl_server",
+          "dcl_laptop",
+          "dcl_desktop"
+        ]
+      }
+    },
+    {
+      "id": "set_none",
+      "classes": [
+        "dcl_server",
+        "dcl_laptop",
+        "dcl_desktop",
+        "dcl_kiosk"
+      ],
+      "request": {
+        "class_ids": []
+      },
+      "pins": {
+        "customized": true
+      }
+    },
+    {
+      "id": "set_one_deleted",
+      "classes": [
+        "dcl_server",
+        "dcl_laptop",
+        "dcl_desktop",
+        "dcl_kiosk"
+      ],
+      "request": {
+        "class_ids": [
+          "dcl_server",
+          "dcl_kiosk"
+        ]
+      },
+      "classes_now": [
+        "dcl_laptop",
+        "dcl_desktop",
+        "dcl_kiosk"
+      ],
+      "pins": {
+        "customized": true,
+        "class_ids": [
+          "dcl_kiosk"
+        ]
+      }
+    },
+    {
+      "id": "set_all_deleted",
+      "classes": [
+        "dcl_server",
+        "dcl_laptop",
+        "dcl_desktop",
+        "dcl_kiosk"
+      ],
+      "request": {
+        "class_ids": [
+          "dcl_server"
+        ]
+      },
+      "classes_now": [
+        "dcl_laptop",
+        "dcl_desktop",
+        "dcl_kiosk"
+      ],
+      "pins": {
+        "customized": true
+      }
+    },
+    {
+      "id": "reset",
+      "classes": [
+        "dcl_server",
+        "dcl_laptop",
+        "dcl_desktop",
+        "dcl_kiosk"
+      ],
+      "request": {
+        "reset_to_default": true
+      },
+      "pins": {
+        "class_ids": [
+          "dcl_server",
+          "dcl_laptop",
+          "dcl_desktop"
+        ]
+      }
+    },
+    {
+      "id": "reset_with_classes",
+      "classes": [
+        "dcl_server",
+        "dcl_laptop",
+        "dcl_desktop",
+        "dcl_kiosk"
+      ],
+      "request": {
+        "class_ids": [
+          "dcl_server"
+        ],
+        "reset_to_default": true
+      }
+    },
+    {
+      "id": "unknown_class",
+      "classes": [
+        "dcl_server",
+        "dcl_laptop",
+        "dcl_desktop",
+        "dcl_kiosk"
+      ],
+      "request": {
+        "class_ids": [
+          "dcl_server",
+          "dcl_gone"
+        ]
+      }
+    },
+    {
+      "id": "class_twice",
+      "classes": [
+        "dcl_server",
+        "dcl_laptop",
+        "dcl_desktop",
+        "dcl_kiosk"
+      ],
+      "request": {
+        "class_ids": [
+          "dcl_server",
+          "dcl_server"
+        ]
       }
     }
   ]

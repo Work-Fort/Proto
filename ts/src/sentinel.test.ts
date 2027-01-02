@@ -6,6 +6,7 @@ import { describe, expect, it } from "vitest";
 
 import * as proto from "./index.js";
 import { file_workfort_sentinel_v1_binding } from "./gen/workfort/sentinel/v1/binding_pb.js";
+import { file_workfort_sentinel_v1_connected_client } from "./gen/workfort/sentinel/v1/connected_client_pb.js";
 import { file_workfort_sentinel_v1_device_protocol } from "./gen/workfort/sentinel/v1/device_protocol_pb.js";
 import { file_workfort_sentinel_v1_enrollment } from "./gen/workfort/sentinel/v1/enrollment_pb.js";
 import { file_workfort_sentinel_v1_inventory } from "./gen/workfort/sentinel/v1/inventory_pb.js";
@@ -21,6 +22,7 @@ const {
   PostureCheckResult,
   RestartChoice,
   RestartMode,
+  UpdateCurrency,
   UpdateSelection,
 } = proto;
 
@@ -57,6 +59,9 @@ interface Vectors {
   postures: { id: string; binding: JsonValue; now: string; device: JsonValue; satisfied: string[] }[];
   rollout_counts: (Checked & { update: boolean })[];
   results: Checked[];
+  // classes are in the order of the Fort. Without a request the user never set pins, and
+  // without pins the request is refused.
+  class_pins: { id: string; classes: string[]; request?: JsonValue; classes_now?: string[]; pins?: JsonValue }[];
 }
 
 const vectors = JSON.parse(
@@ -70,6 +75,7 @@ const files = [
   file_workfort_sentinel_v1_inventory,
   file_workfort_sentinel_v1_rollout,
   file_workfort_sentinel_v1_device_protocol,
+  file_workfort_sentinel_v1_connected_client,
 ];
 const schemas = new Map<string, DescMessage>(files.flatMap((f) => f.messages.map((m) => [m.typeName, m] as const)));
 
@@ -274,6 +280,16 @@ function satisfied(d: proto.Device, current: proto.EnrollmentBinding, now: Date)
     .map((c) => `POSTURE_CHECK_${PostureCheck[c.check]}`);
 }
 
+function pinsAfter(classes: string[], now: string[], r?: proto.SetDeviceClassPinsRequest): proto.DeviceClassPins | undefined {
+  if (!r || r.resetToDefault) {
+    if (r?.classIds.length) return undefined;
+    return create(proto.DeviceClassPinsSchema, { classIds: now.slice(0, 3) });
+  }
+  const { classIds } = r;
+  if (new Set(classIds).size !== classIds.length || classIds.some((id) => !classes.includes(id))) return undefined;
+  return create(proto.DeviceClassPinsSchema, { customized: true, classIds: now.filter((id) => classIds.includes(id)) });
+}
+
 describe("workfort.sentinel.v1", () => {
   it.each(vectors.messages)("keeps $id", ({ type, body }) => {
     const schema = schemaOf(type);
@@ -345,6 +361,29 @@ describe("workfort.sentinel.v1", () => {
 
   it.each(vectors.results)("result $id", (v) => {
     expect(resultValid(read(proto.ReportResultRequestSchema, v.body))).toBe(v.valid);
+  });
+
+  it("never takes an app that says nothing as up to date", () => {
+    const enrolled = read(proto.ScopeClientInfoSchema, { scope_client_version: "0.81.0" });
+    expect(enrolled.scopeVersionCurrency).toBe(UpdateCurrency.UNSPECIFIED);
+    expect(enrolled.scopeInstallChannel).toBeUndefined();
+    const connected = read(proto.ReportConnectedClientRequestSchema, { client_version: "0.81.0" });
+    expect(connected.versionCurrency).toBe(UpdateCurrency.UNSPECIFIED);
+    expect(connected.installChannel).toBeUndefined();
+    expect(connected.versionCheckedAt).toBeUndefined();
+  });
+
+  it("adds only the user and the time to the report of a connected client", () => {
+    const reported = proto.ReportConnectedClientRequestSchema.fields.map((f) => f.name);
+    const client = proto.ConnectedClientSchema.fields.map((f) => f.name);
+    expect(client.filter((f) => !reported.includes(f))).toEqual(["user_id", "last_seen_at"]);
+    expect(reported.filter((f) => !client.includes(f))).toEqual([]);
+  });
+
+  it.each(vectors.class_pins)("class pins $id", (v) => {
+    const request = v.request === undefined ? undefined : fromJson(proto.SetDeviceClassPinsRequestSchema, v.request);
+    const got = pinsAfter(v.classes, v.classes_now ?? v.classes, request);
+    expect(got).toEqual(v.pins === undefined ? undefined : read(proto.DeviceClassPinsSchema, v.pins));
   });
 
   it.each(vectors.rollout_counts)("rollout counts $id", (v) => {

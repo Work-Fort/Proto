@@ -91,6 +91,13 @@ type sentinelVectors struct {
 	} `json:"postures"`
 	RolloutCounts []sentinelBody `json:"rollout_counts"`
 	Results       []sentinelBody `json:"results"`
+	ClassPins     []struct {
+		ID         string          `json:"id"`
+		Classes    []string        `json:"classes"`     // in the order of the Fort
+		Request    json.RawMessage `json:"request"`     // absent: the user never set pins
+		ClassesNow []string        `json:"classes_now"` // absent: as classes
+		Pins       json.RawMessage `json:"pins"`        // absent: the request is refused
+	} `json:"class_pins"`
 }
 
 func loadSentinelVectors(t *testing.T) sentinelVectors {
@@ -110,7 +117,7 @@ func loadSentinelVectors(t *testing.T) sentinelVectors {
 		"capabilities": len(v.Capabilities), "signatures": len(v.Signatures), "actions": len(v.Actions),
 		"claims": len(v.Claims), "targets": len(v.Targets), "restart_policies": len(v.RestartPolicies),
 		"restart_decisions": len(v.RestartDecisions), "postures": len(v.Postures), "rollout_counts": len(v.RolloutCounts),
-		"results": len(v.Results),
+		"results": len(v.Results), "class_pins": len(v.ClassPins),
 	} {
 		if n == 0 {
 			t.Fatalf("no vectors in %s", name)
@@ -135,6 +142,7 @@ func sentinelFiles() []protoreflect.FileDescriptor {
 		sentinelv1.File_workfort_sentinel_v1_inventory_proto,
 		sentinelv1.File_workfort_sentinel_v1_rollout_proto,
 		sentinelv1.File_workfort_sentinel_v1_device_protocol_proto,
+		sentinelv1.File_workfort_sentinel_v1_connected_client_proto,
 	}
 }
 
@@ -569,5 +577,97 @@ func TestSentinelResults(t *testing.T) {
 		if got := sentinelResultValid(sentinelRead[*sentinelv1.ReportResultRequest](t, v.Body)); got != v.Valid {
 			t.Errorf("%s: valid is %v, want %v", v.ID, got, v.Valid)
 		}
+	}
+}
+
+// TestSentinelUpdateCurrency checks that an app that says nothing isn't up to date, on an
+// enrolled device and on any other.
+func TestSentinelUpdateCurrency(t *testing.T) {
+	values := sentinelv1.UpdateCurrency(0).Descriptor().Values()
+	var names []string
+	for i := range values.Len() {
+		names = append(names, string(values.Get(i).Name()))
+	}
+	want := []string{"UPDATE_CURRENCY_UNSPECIFIED", "UPDATE_CURRENCY_UP_TO_DATE", "UPDATE_CURRENCY_UPDATE_AVAILABLE"}
+	if !slices.Equal(names, want) || values.Get(0).Number() != 0 {
+		t.Errorf("UpdateCurrency has %v, want %v", names, want)
+	}
+	client := sentinelRead[*sentinelv1.ScopeClientInfo](t, json.RawMessage(`{"scope_client_version":"0.81.0"}`))
+	if c := client.GetScopeVersionCurrency(); c != sentinelv1.UpdateCurrency_UPDATE_CURRENCY_UNSPECIFIED {
+		t.Errorf("enrolled: %v", c)
+	}
+	report := sentinelRead[*sentinelv1.ReportConnectedClientRequest](t, json.RawMessage(`{"client_version":"0.81.0"}`))
+	if c := report.GetVersionCurrency(); c != sentinelv1.UpdateCurrency_UPDATE_CURRENCY_UNSPECIFIED {
+		t.Errorf("connected: %v", c)
+	}
+	if report.InstallChannel != nil || report.VersionCheckedAt != nil || client.ScopeInstallChannel != nil || client.ScopeVersionCheckedAt != nil {
+		t.Error("an absent field is there")
+	}
+}
+
+// TestSentinelConnectedClientIsReported checks that a ConnectedClient is the report, and
+// only the user and the time from Sentinel.
+func TestSentinelConnectedClientIsReported(t *testing.T) {
+	report := (&sentinelv1.ReportConnectedClientRequest{}).ProtoReflect().Descriptor().Fields()
+	client := (&sentinelv1.ConnectedClient{}).ProtoReflect().Descriptor().Fields()
+	var added []string
+	for i := range client.Len() {
+		if f := client.Get(i); report.ByName(f.Name()) == nil {
+			added = append(added, string(f.Name()))
+		}
+	}
+	if want := []string{"user_id", "last_seen_at"}; !slices.Equal(added, want) || client.Len() != report.Len()+len(want) {
+		t.Errorf("Sentinel adds %v, want %v", added, want)
+	}
+}
+
+// sentinelPins are the pins after the request, or nil if it is refused. Without a request the
+// user never set any.
+func sentinelPins(classes, now []string, r *sentinelv1.SetDeviceClassPinsRequest) *sentinelv1.DeviceClassPins {
+	if r == nil || r.ResetToDefault {
+		if len(r.GetClassIds()) > 0 {
+			return nil
+		}
+		return &sentinelv1.DeviceClassPins{ClassIds: now[:min(3, len(now))]}
+	}
+	for i, id := range r.ClassIds {
+		if !slices.Contains(classes, id) || slices.Contains(r.ClassIds[:i], id) {
+			return nil
+		}
+	}
+	pins := &sentinelv1.DeviceClassPins{Customized: true}
+	for _, id := range now {
+		if slices.Contains(r.ClassIds, id) {
+			pins.ClassIds = append(pins.ClassIds, id)
+		}
+	}
+	return pins
+}
+
+func TestSentinelClassPins(t *testing.T) {
+	for _, v := range loadSentinelVectors(t).ClassPins {
+		t.Run(v.ID, func(t *testing.T) {
+			var r *sentinelv1.SetDeviceClassPinsRequest
+			if v.Request != nil {
+				r = &sentinelv1.SetDeviceClassPinsRequest{}
+				if err := protojson.Unmarshal(v.Request, r); err != nil {
+					t.Fatal(err)
+				}
+			}
+			now := v.ClassesNow
+			if now == nil {
+				now = v.Classes
+			}
+			got := sentinelPins(v.Classes, now, r)
+			if v.Pins == nil {
+				if got != nil {
+					t.Errorf("got %v, want a refusal", got)
+				}
+				return
+			}
+			if want := sentinelRead[*sentinelv1.DeviceClassPins](t, v.Pins); got == nil || !proto.Equal(got, want) {
+				t.Errorf("got %v, want %v", got, want)
+			}
+		})
 	}
 }

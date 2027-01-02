@@ -259,6 +259,7 @@ export * from "./gen/workfort/sentinel/v1/enrollment_pb.js";
 export * from "./gen/workfort/sentinel/v1/inventory_pb.js";
 export * from "./gen/workfort/sentinel/v1/rollout_pb.js";
 export * from "./gen/workfort/sentinel/v1/device_protocol_pb.js";
+export * from "./gen/workfort/sentinel/v1/connected_client_pb.js";
 
 // Nexus and Factory both have a ListImagesResponse. The plain name stays
 // Nexus's; Factory's has a prefix here.

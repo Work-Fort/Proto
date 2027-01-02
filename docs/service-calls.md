@@ -2156,6 +2156,11 @@ are in [`enrollment.proto`](../proto/workfort/sentinel/v1/enrollment.proto), wit
   unknown never count as compliant.
 - **Classes are entries of the Fort.** An absent `class_id` is "No type". A deleted class matches
   nothing, and never the devices without one.
+- **A connected app is not a device.** `/v1/connected-clients` has the normal login of the Fort.
+  Sentinel takes `user_id` from it and `last_seen_at` from its own clock, and refuses a report with
+  either. An `UpdateCurrency` that is `UNSPECIFIED` is never shown as up to date.
+- **Pins are the caller's own.** `customized: true` without `class_ids` means that the user wants none.
+  With `customized: false`, `class_ids` has the first three classes of the Fort.
 - **An operation ID belongs to one generation and one action.** The same ID with another digest is a
   `409`. An `UNCERTAIN` operation is reconciled and never retried.
 - **A restart is proven by `boot_id`.** An update that needs one is `SUCCEEDED` only with a
@@ -2184,6 +2189,10 @@ are in [`enrollment.proto`](../proto/workfort/sentinel/v1/enrollment.proto), wit
 | GET | `/v1/device-classes/{class_id}` | `GetDeviceClassRequest` (path) → `GetDeviceClassResponse` |
 | PATCH | `/v1/device-classes/{class_id}` | `UpdateDeviceClassRequest` → `UpdateDeviceClassResponse` |
 | DELETE | `/v1/device-classes/{class_id}` | `DeleteDeviceClassRequest` (path) → `DeleteDeviceClassResponse` |
+| GET | `/v1/me/device-class-pins` | `GetDeviceClassPinsRequest` (empty) → `GetDeviceClassPinsResponse` |
+| PUT | `/v1/me/device-class-pins` | `SetDeviceClassPinsRequest` → `SetDeviceClassPinsResponse` |
+| POST | `/v1/connected-clients` | `ReportConnectedClientRequest` → `ReportConnectedClientResponse` |
+| GET | `/v1/connected-clients` | query `ListConnectedClientsRequest` → `ListConnectedClientsResponse` |
 | GET | `/v1/device-groups` | query `ListDeviceGroupsRequest` → `ListDeviceGroupsResponse` |
 | POST | `/v1/device-groups` | `CreateDeviceGroupRequest` → `CreateDeviceGroupResponse` (201) |
 | GET | `/v1/device-groups/{group_id}` | `GetDeviceGroupRequest` (path) → `GetDeviceGroupResponse` |
