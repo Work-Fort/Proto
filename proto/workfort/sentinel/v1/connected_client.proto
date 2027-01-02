@@ -1,0 +1,119 @@
+syntax = "proto3";
+
+package workfort.sentinel.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/sentinel/v1/inventory.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sentinel/v1;sentinelv1";
+
+// The native apps that people use with the Fort, on computers and phones, and which
+// version each one runs. Consensus: #workfort-architecture#3727 to
+// #workfort-architecture#3735.
+//
+// REST, snake_case ProtoJSON, Cache-Control: private, no-store:
+//   POST /v1/connected-clients    ReportConnectedClientRequest
+//                                 -> ReportConnectedClientResponse
+//   GET  /v1/connected-clients    query ListConnectedClientsRequest
+//                                 -> ListConnectedClientsResponse
+//
+// Not enrolled
+// ------------
+// A connected client is not a Device. Signing in and reporting enroll nothing, and give the
+// Fort no right over the machine: nothing can be started, changed or released with a
+// client_id, and no permission, group, class or rollout names one. An enrolled device
+// reports its app in CheckInRequest instead (ScopeClientInfo). The same machine can be in
+// both lists, and nothing here links them.
+//
+// Both routes are part of the normal API of the Fort, with the login of the user. They are
+// not under /v1/device/, and take no DeviceCredential or DeviceRequestProof.
+//
+// Everybody who is signed in may report their own clients and read them. Reading those of
+// others needs devices:read without a scope, because a client is in no group or class.
+//
+// An app signs in and works the same in a Fort without Sentinel. It then reports nothing.
+//
+// What it says
+// ------------
+// A client reports about itself, and nothing of it is proven. client_version is the version
+// that ran at last_seen_at. After a crash, an update or a removal, that is no proof of what
+// is installed now: a client shows it together with last_seen_at. Sentinel sends nothing of
+// this out of the Fort.
+//
+// This contract sets no limit to how many clients a user has or how long they are kept.
+//
+// Refusals, as a workfort.common.v1.Problem, are as in enrollment.proto:
+//   400 invalid_request     also a user_id or last_seen_at in a report
+//   403 permission_denied   user_id is somebody else, and the caller may not read them
+
+// ConnectedClient is one installed app of one user, as it last reported. Read-only.
+message ConnectedClient {
+  // See ReportConnectedClientRequest. Unique only together with user_id.
+  string client_id = 1;
+  // Whose it is. Sentinel takes it from the login of the report, and from nothing else.
+  string user_id = 2;
+  // The next six are reported, as in ReportConnectedClientRequest.
+  string client_platform = 3;
+  string client_version = 4;
+  // Empty: not known.
+  string os_version = 5;
+  // Absent: not known.
+  optional string install_channel = 6;
+  UpdateCurrency version_currency = 7;
+  // Absent: never, or not known.
+  google.protobuf.Timestamp version_checked_at = 8;
+  // When Sentinel got the last report, by its own clock. Always there.
+  google.protobuf.Timestamp last_seen_at = 9;
+}
+
+// ReportConnectedClientRequest says which version an app runs, when it connects to the Fort
+// and now and then after that. It replaces the last report with the same client_id of the
+// same user, so an absent field is not known any more.
+//
+// It has no field for the user or the time, and a request that tries to send one is
+// refused.
+message ReportConnectedClientRequest {
+  // Random, made by the app when it first starts, and kept until it is removed: 22 to 64
+  // characters of base64url, from at least 16 bytes. So a phone and a laptop of one user
+  // are two clients. Never an ID of the hardware. The same one from another user is another
+  // client, and changes nothing about this one.
+  string client_id = 1;
+  // Open name in lowercase, for example "linux", "macos", "windows" or "android". Required.
+  string client_platform = 2;
+  // Version of the app that is running and sends this. Required.
+  string client_version = 3;
+  // Empty: not known.
+  string os_version = 4;
+  // Open name of where it was installed from, for example "aur", "dmg", "msi", "appimage" or
+  // "play-store". Absent: not known.
+  optional string install_channel = 5;
+  // UNSPECIFIED when the app can't tell, and after a check that failed.
+  UpdateCurrency version_currency = 6;
+  // When the app last looked for a newer version, by its own clock. Absent: never, and then
+  // the currency is UNSPECIFIED.
+  google.protobuf.Timestamp version_checked_at = 7;
+}
+
+message ReportConnectedClientResponse {
+  // As it is stored now.
+  ConnectedClient client = 1;
+}
+
+// ListConnectedClientsRequest has the query parameters.
+message ListConnectedClientsRequest {
+  // Only clients of this user. Absent: all that the caller may read, which are their own
+  // without devices:read. Somebody else without that permission is a 403, whether or not the
+  // user exists. Never sent empty.
+  optional string user_id = 1;
+  // Absent or 0: 50. At most 200. A negative or larger number is a 400.
+  int32 page_size = 2;
+  // next_page_token of the page before, with the same user_id.
+  string page_token = 3;
+}
+
+// ListConnectedClientsResponse is one page, by user_id and then client_id.
+message ListConnectedClientsResponse {
+  repeated ConnectedClient clients = 1;
+  // Empty on the last page.
+  string next_page_token = 2;
+}

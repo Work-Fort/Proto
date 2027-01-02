@@ -51,6 +51,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sentinel/v1;sent
 // asked for and again right before a device may start it. A conversation in Chat gives
 // no permission.
 //
+// Two things are the caller's own, and have no capability of their own: their connected
+// apps (connected_client.proto) and their pinned classes (DeviceClassPins).
+//
 // A device that the caller may not read is the same 404 as one that doesn't exist.
 //
 // The three steps

@@ -31,6 +31,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sentinel/v1;sent
 //                                             -> UpdateDeviceClassResponse
 //   DELETE /v1/device-classes/{class_id}      DeleteDeviceClassRequest (path)
 //                                             -> DeleteDeviceClassResponse
+//   GET    /v1/me/device-class-pins           -> GetDeviceClassPinsResponse
+//   PUT    /v1/me/device-class-pins           SetDeviceClassPinsRequest
+//                                             -> SetDeviceClassPinsResponse
 //   GET    /v1/device-groups                  query ListDeviceGroupsRequest
 //                                             -> ListDeviceGroupsResponse
 //   POST   /v1/device-groups                  CreateDeviceGroupRequest
@@ -45,7 +48,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sentinel/v1;sent
 //                                             -> ChangeDeviceGroupMembersResponse
 //
 // Reading needs devices:read, and every change devices:manage_enrollment: for the
-// device, and for the class or group that it gets or loses.
+// device, and for the class or group that it gets or loses. Pins are the caller's own, and
+// need only devices:read.
 //
 // Classes
 // -------
@@ -61,6 +65,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sentinel/v1;sent
 // devices without a class and changes nothing else about them. Its ID is never used again.
 // A permission or rollout for a deleted class matches nothing, and never the devices
 // without a class.
+//
+// Each user pins the classes that they want at hand, for example in a sidebar: see
+// DeviceClassPins. The order of the classes is the Fort's, and the same for everybody.
 //
 // Groups are separate from classes: a device can be in several, and a group can have
 // devices of every class.
@@ -147,7 +154,7 @@ enum UpdateCurrency {
 
 // ScopeClientInfo is the WorkFort app that is installed on an enrolled device, as the
 // device reports it. It is apart from the daemon, and gives no rights. Apps on devices that
-// aren't enrolled have no place here.
+// aren't enrolled have no place here: see ConnectedClient (connected_client.proto).
 message ScopeClientInfo {
   // Absent: not known.
   optional string scope_client_version = 1;
@@ -389,6 +396,44 @@ message DeleteDeviceClassResponse {
   int32 unassigned_device_count = 1;
   // Operations that hadn't started and were only for this class.
   int32 cancelled_operation_count = 2;
+}
+
+// DeviceClassPins are the classes that one user has pinned in this Fort, on all of their
+// clients. They are only for display, and give no rights. The user is always the caller:
+// nobody reads or changes the pins of somebody else, and no message has a field for it.
+message DeviceClassPins {
+  // False: the user never chose, or went back to the default. class_ids are then the first
+  // three classes of the Fort, and change with them.
+  // True: the user chose class_ids. If that is empty, they want no pins, and a client shows
+  // none. It never falls back to the default.
+  bool customized = 1;
+  // DeviceClass.id of the pinned classes, each once, in the order of
+  // ListDeviceClassesResponse. Sentinel fills them in also when customized is false. A
+  // deleted class is gone from here, and customized stays as it was.
+  repeated string class_ids = 2;
+}
+
+// GetDeviceClassPinsRequest asks for the pins of the caller.
+message GetDeviceClassPinsRequest {}
+
+message GetDeviceClassPinsResponse {
+  // Always there.
+  DeviceClassPins pins = 1;
+}
+
+// SetDeviceClassPinsRequest replaces all pins of the caller.
+message SetDeviceClassPinsRequest {
+  // All classes to pin, each once, in any order: the Fort has the order. Empty: none. Then
+  // customized is true, also when these are the same as the default. An unknown class is
+  // refused with class_not_found, and nothing changes.
+  repeated string class_ids = 1;
+  // Back to the default: customized is false. Refused together with class_ids.
+  bool reset_to_default = 2;
+}
+
+message SetDeviceClassPinsResponse {
+  // As they are now.
+  DeviceClassPins pins = 1;
 }
 
 // AssignDeviceClassRequest sets the class of one device.

@@ -436,7 +436,7 @@ func (x *DiskUsage) GetFreeBytes() int64 {
 
 // ScopeClientInfo is the WorkFort app that is installed on an enrolled device, as the
 // device reports it. It is apart from the daemon, and gives no rights. Apps on devices that
-// aren't enrolled have no place here.
+// aren't enrolled have no place here: see ConnectedClient (connected_client.proto).
 type ScopeClientInfo struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Absent: not known.
@@ -2036,6 +2036,252 @@ func (x *DeleteDeviceClassResponse) GetCancelledOperationCount() int32 {
 	return 0
 }
 
+// DeviceClassPins are the classes that one user has pinned in this Fort, on all of their
+// clients. They are only for display, and give no rights. The user is always the caller:
+// nobody reads or changes the pins of somebody else, and no message has a field for it.
+type DeviceClassPins struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// False: the user never chose, or went back to the default. class_ids are then the first
+	// three classes of the Fort, and change with them.
+	// True: the user chose class_ids. If that is empty, they want no pins, and a client shows
+	// none. It never falls back to the default.
+	Customized bool `protobuf:"varint,1,opt,name=customized,proto3" json:"customized,omitempty"`
+	// DeviceClass.id of the pinned classes, each once, in the order of
+	// ListDeviceClassesResponse. Sentinel fills them in also when customized is false. A
+	// deleted class is gone from here, and customized stays as it was.
+	ClassIds      []string `protobuf:"bytes,2,rep,name=class_ids,json=classIds,proto3" json:"class_ids,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeviceClassPins) Reset() {
+	*x = DeviceClassPins{}
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeviceClassPins) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeviceClassPins) ProtoMessage() {}
+
+func (x *DeviceClassPins) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeviceClassPins.ProtoReflect.Descriptor instead.
+func (*DeviceClassPins) Descriptor() ([]byte, []int) {
+	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *DeviceClassPins) GetCustomized() bool {
+	if x != nil {
+		return x.Customized
+	}
+	return false
+}
+
+func (x *DeviceClassPins) GetClassIds() []string {
+	if x != nil {
+		return x.ClassIds
+	}
+	return nil
+}
+
+// GetDeviceClassPinsRequest asks for the pins of the caller.
+type GetDeviceClassPinsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetDeviceClassPinsRequest) Reset() {
+	*x = GetDeviceClassPinsRequest{}
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetDeviceClassPinsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetDeviceClassPinsRequest) ProtoMessage() {}
+
+func (x *GetDeviceClassPinsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetDeviceClassPinsRequest.ProtoReflect.Descriptor instead.
+func (*GetDeviceClassPinsRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{24}
+}
+
+type GetDeviceClassPinsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Always there.
+	Pins          *DeviceClassPins `protobuf:"bytes,1,opt,name=pins,proto3" json:"pins,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetDeviceClassPinsResponse) Reset() {
+	*x = GetDeviceClassPinsResponse{}
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetDeviceClassPinsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetDeviceClassPinsResponse) ProtoMessage() {}
+
+func (x *GetDeviceClassPinsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetDeviceClassPinsResponse.ProtoReflect.Descriptor instead.
+func (*GetDeviceClassPinsResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *GetDeviceClassPinsResponse) GetPins() *DeviceClassPins {
+	if x != nil {
+		return x.Pins
+	}
+	return nil
+}
+
+// SetDeviceClassPinsRequest replaces all pins of the caller.
+type SetDeviceClassPinsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// All classes to pin, each once, in any order: the Fort has the order. Empty: none. Then
+	// customized is true, also when these are the same as the default. An unknown class is
+	// refused with class_not_found, and nothing changes.
+	ClassIds []string `protobuf:"bytes,1,rep,name=class_ids,json=classIds,proto3" json:"class_ids,omitempty"`
+	// Back to the default: customized is false. Refused together with class_ids.
+	ResetToDefault bool `protobuf:"varint,2,opt,name=reset_to_default,json=resetToDefault,proto3" json:"reset_to_default,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *SetDeviceClassPinsRequest) Reset() {
+	*x = SetDeviceClassPinsRequest{}
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetDeviceClassPinsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetDeviceClassPinsRequest) ProtoMessage() {}
+
+func (x *SetDeviceClassPinsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetDeviceClassPinsRequest.ProtoReflect.Descriptor instead.
+func (*SetDeviceClassPinsRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *SetDeviceClassPinsRequest) GetClassIds() []string {
+	if x != nil {
+		return x.ClassIds
+	}
+	return nil
+}
+
+func (x *SetDeviceClassPinsRequest) GetResetToDefault() bool {
+	if x != nil {
+		return x.ResetToDefault
+	}
+	return false
+}
+
+type SetDeviceClassPinsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// As they are now.
+	Pins          *DeviceClassPins `protobuf:"bytes,1,opt,name=pins,proto3" json:"pins,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *SetDeviceClassPinsResponse) Reset() {
+	*x = SetDeviceClassPinsResponse{}
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SetDeviceClassPinsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SetDeviceClassPinsResponse) ProtoMessage() {}
+
+func (x *SetDeviceClassPinsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SetDeviceClassPinsResponse.ProtoReflect.Descriptor instead.
+func (*SetDeviceClassPinsResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *SetDeviceClassPinsResponse) GetPins() *DeviceClassPins {
+	if x != nil {
+		return x.Pins
+	}
+	return nil
+}
+
 // AssignDeviceClassRequest sets the class of one device.
 type AssignDeviceClassRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -2049,7 +2295,7 @@ type AssignDeviceClassRequest struct {
 
 func (x *AssignDeviceClassRequest) Reset() {
 	*x = AssignDeviceClassRequest{}
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[23]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2061,7 +2307,7 @@ func (x *AssignDeviceClassRequest) String() string {
 func (*AssignDeviceClassRequest) ProtoMessage() {}
 
 func (x *AssignDeviceClassRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[23]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2074,7 +2320,7 @@ func (x *AssignDeviceClassRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AssignDeviceClassRequest.ProtoReflect.Descriptor instead.
 func (*AssignDeviceClassRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{23}
+	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *AssignDeviceClassRequest) GetDeviceId() string {
@@ -2100,7 +2346,7 @@ type AssignDeviceClassResponse struct {
 
 func (x *AssignDeviceClassResponse) Reset() {
 	*x = AssignDeviceClassResponse{}
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[24]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2112,7 +2358,7 @@ func (x *AssignDeviceClassResponse) String() string {
 func (*AssignDeviceClassResponse) ProtoMessage() {}
 
 func (x *AssignDeviceClassResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[24]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2125,7 +2371,7 @@ func (x *AssignDeviceClassResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AssignDeviceClassResponse.ProtoReflect.Descriptor instead.
 func (*AssignDeviceClassResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{24}
+	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *AssignDeviceClassResponse) GetDevice() *Device {
@@ -2149,7 +2395,7 @@ type BulkAssignDeviceClassRequest struct {
 
 func (x *BulkAssignDeviceClassRequest) Reset() {
 	*x = BulkAssignDeviceClassRequest{}
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[25]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2161,7 +2407,7 @@ func (x *BulkAssignDeviceClassRequest) String() string {
 func (*BulkAssignDeviceClassRequest) ProtoMessage() {}
 
 func (x *BulkAssignDeviceClassRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[25]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2174,7 +2420,7 @@ func (x *BulkAssignDeviceClassRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BulkAssignDeviceClassRequest.ProtoReflect.Descriptor instead.
 func (*BulkAssignDeviceClassRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{25}
+	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *BulkAssignDeviceClassRequest) GetDeviceIds() []string {
@@ -2201,7 +2447,7 @@ type BulkAssignDeviceClassResponse struct {
 
 func (x *BulkAssignDeviceClassResponse) Reset() {
 	*x = BulkAssignDeviceClassResponse{}
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[26]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2213,7 +2459,7 @@ func (x *BulkAssignDeviceClassResponse) String() string {
 func (*BulkAssignDeviceClassResponse) ProtoMessage() {}
 
 func (x *BulkAssignDeviceClassResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[26]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2226,7 +2472,7 @@ func (x *BulkAssignDeviceClassResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BulkAssignDeviceClassResponse.ProtoReflect.Descriptor instead.
 func (*BulkAssignDeviceClassResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{26}
+	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *BulkAssignDeviceClassResponse) GetChangedCount() int32 {
@@ -2254,7 +2500,7 @@ type DeviceGroup struct {
 
 func (x *DeviceGroup) Reset() {
 	*x = DeviceGroup{}
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[27]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2266,7 +2512,7 @@ func (x *DeviceGroup) String() string {
 func (*DeviceGroup) ProtoMessage() {}
 
 func (x *DeviceGroup) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[27]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2279,7 +2525,7 @@ func (x *DeviceGroup) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeviceGroup.ProtoReflect.Descriptor instead.
 func (*DeviceGroup) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{27}
+	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *DeviceGroup) GetId() string {
@@ -2338,7 +2584,7 @@ type ListDeviceGroupsRequest struct {
 
 func (x *ListDeviceGroupsRequest) Reset() {
 	*x = ListDeviceGroupsRequest{}
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[28]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2350,7 +2596,7 @@ func (x *ListDeviceGroupsRequest) String() string {
 func (*ListDeviceGroupsRequest) ProtoMessage() {}
 
 func (x *ListDeviceGroupsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[28]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2363,7 +2609,7 @@ func (x *ListDeviceGroupsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDeviceGroupsRequest.ProtoReflect.Descriptor instead.
 func (*ListDeviceGroupsRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{28}
+	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *ListDeviceGroupsRequest) GetSearch() string {
@@ -2399,7 +2645,7 @@ type ListDeviceGroupsResponse struct {
 
 func (x *ListDeviceGroupsResponse) Reset() {
 	*x = ListDeviceGroupsResponse{}
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[29]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2411,7 +2657,7 @@ func (x *ListDeviceGroupsResponse) String() string {
 func (*ListDeviceGroupsResponse) ProtoMessage() {}
 
 func (x *ListDeviceGroupsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[29]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2424,7 +2670,7 @@ func (x *ListDeviceGroupsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDeviceGroupsResponse.ProtoReflect.Descriptor instead.
 func (*ListDeviceGroupsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{29}
+	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *ListDeviceGroupsResponse) GetGroups() []*DeviceGroup {
@@ -2451,7 +2697,7 @@ type CreateDeviceGroupRequest struct {
 
 func (x *CreateDeviceGroupRequest) Reset() {
 	*x = CreateDeviceGroupRequest{}
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[30]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2463,7 +2709,7 @@ func (x *CreateDeviceGroupRequest) String() string {
 func (*CreateDeviceGroupRequest) ProtoMessage() {}
 
 func (x *CreateDeviceGroupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[30]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2476,7 +2722,7 @@ func (x *CreateDeviceGroupRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateDeviceGroupRequest.ProtoReflect.Descriptor instead.
 func (*CreateDeviceGroupRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{30}
+	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *CreateDeviceGroupRequest) GetName() string {
@@ -2502,7 +2748,7 @@ type CreateDeviceGroupResponse struct {
 
 func (x *CreateDeviceGroupResponse) Reset() {
 	*x = CreateDeviceGroupResponse{}
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[31]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2514,7 +2760,7 @@ func (x *CreateDeviceGroupResponse) String() string {
 func (*CreateDeviceGroupResponse) ProtoMessage() {}
 
 func (x *CreateDeviceGroupResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[31]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2527,7 +2773,7 @@ func (x *CreateDeviceGroupResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateDeviceGroupResponse.ProtoReflect.Descriptor instead.
 func (*CreateDeviceGroupResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{31}
+	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *CreateDeviceGroupResponse) GetGroup() *DeviceGroup {
@@ -2547,7 +2793,7 @@ type GetDeviceGroupRequest struct {
 
 func (x *GetDeviceGroupRequest) Reset() {
 	*x = GetDeviceGroupRequest{}
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[32]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2559,7 +2805,7 @@ func (x *GetDeviceGroupRequest) String() string {
 func (*GetDeviceGroupRequest) ProtoMessage() {}
 
 func (x *GetDeviceGroupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[32]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2572,7 +2818,7 @@ func (x *GetDeviceGroupRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDeviceGroupRequest.ProtoReflect.Descriptor instead.
 func (*GetDeviceGroupRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{32}
+	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *GetDeviceGroupRequest) GetGroupId() string {
@@ -2591,7 +2837,7 @@ type GetDeviceGroupResponse struct {
 
 func (x *GetDeviceGroupResponse) Reset() {
 	*x = GetDeviceGroupResponse{}
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[33]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2603,7 +2849,7 @@ func (x *GetDeviceGroupResponse) String() string {
 func (*GetDeviceGroupResponse) ProtoMessage() {}
 
 func (x *GetDeviceGroupResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[33]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2616,7 +2862,7 @@ func (x *GetDeviceGroupResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDeviceGroupResponse.ProtoReflect.Descriptor instead.
 func (*GetDeviceGroupResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{33}
+	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *GetDeviceGroupResponse) GetGroup() *DeviceGroup {
@@ -2639,7 +2885,7 @@ type UpdateDeviceGroupRequest struct {
 
 func (x *UpdateDeviceGroupRequest) Reset() {
 	*x = UpdateDeviceGroupRequest{}
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[34]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2651,7 +2897,7 @@ func (x *UpdateDeviceGroupRequest) String() string {
 func (*UpdateDeviceGroupRequest) ProtoMessage() {}
 
 func (x *UpdateDeviceGroupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[34]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2664,7 +2910,7 @@ func (x *UpdateDeviceGroupRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateDeviceGroupRequest.ProtoReflect.Descriptor instead.
 func (*UpdateDeviceGroupRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{34}
+	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *UpdateDeviceGroupRequest) GetGroupId() string {
@@ -2697,7 +2943,7 @@ type UpdateDeviceGroupResponse struct {
 
 func (x *UpdateDeviceGroupResponse) Reset() {
 	*x = UpdateDeviceGroupResponse{}
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[35]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2709,7 +2955,7 @@ func (x *UpdateDeviceGroupResponse) String() string {
 func (*UpdateDeviceGroupResponse) ProtoMessage() {}
 
 func (x *UpdateDeviceGroupResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[35]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2722,7 +2968,7 @@ func (x *UpdateDeviceGroupResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateDeviceGroupResponse.ProtoReflect.Descriptor instead.
 func (*UpdateDeviceGroupResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{35}
+	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *UpdateDeviceGroupResponse) GetGroup() *DeviceGroup {
@@ -2743,7 +2989,7 @@ type DeleteDeviceGroupRequest struct {
 
 func (x *DeleteDeviceGroupRequest) Reset() {
 	*x = DeleteDeviceGroupRequest{}
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[36]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2755,7 +3001,7 @@ func (x *DeleteDeviceGroupRequest) String() string {
 func (*DeleteDeviceGroupRequest) ProtoMessage() {}
 
 func (x *DeleteDeviceGroupRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[36]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2768,7 +3014,7 @@ func (x *DeleteDeviceGroupRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteDeviceGroupRequest.ProtoReflect.Descriptor instead.
 func (*DeleteDeviceGroupRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{36}
+	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *DeleteDeviceGroupRequest) GetGroupId() string {
@@ -2790,7 +3036,7 @@ type DeleteDeviceGroupResponse struct {
 
 func (x *DeleteDeviceGroupResponse) Reset() {
 	*x = DeleteDeviceGroupResponse{}
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[37]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2802,7 +3048,7 @@ func (x *DeleteDeviceGroupResponse) String() string {
 func (*DeleteDeviceGroupResponse) ProtoMessage() {}
 
 func (x *DeleteDeviceGroupResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[37]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2815,7 +3061,7 @@ func (x *DeleteDeviceGroupResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteDeviceGroupResponse.ProtoReflect.Descriptor instead.
 func (*DeleteDeviceGroupResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{37}
+	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *DeleteDeviceGroupResponse) GetRemovedDeviceCount() int32 {
@@ -2848,7 +3094,7 @@ type ChangeDeviceGroupMembersRequest struct {
 
 func (x *ChangeDeviceGroupMembersRequest) Reset() {
 	*x = ChangeDeviceGroupMembersRequest{}
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[38]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2860,7 +3106,7 @@ func (x *ChangeDeviceGroupMembersRequest) String() string {
 func (*ChangeDeviceGroupMembersRequest) ProtoMessage() {}
 
 func (x *ChangeDeviceGroupMembersRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[38]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2873,7 +3119,7 @@ func (x *ChangeDeviceGroupMembersRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChangeDeviceGroupMembersRequest.ProtoReflect.Descriptor instead.
 func (*ChangeDeviceGroupMembersRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{38}
+	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *ChangeDeviceGroupMembersRequest) GetGroupId() string {
@@ -2906,7 +3152,7 @@ type ChangeDeviceGroupMembersResponse struct {
 
 func (x *ChangeDeviceGroupMembersResponse) Reset() {
 	*x = ChangeDeviceGroupMembersResponse{}
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[39]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[44]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2918,7 +3164,7 @@ func (x *ChangeDeviceGroupMembersResponse) String() string {
 func (*ChangeDeviceGroupMembersResponse) ProtoMessage() {}
 
 func (x *ChangeDeviceGroupMembersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[39]
+	mi := &file_workfort_sentinel_v1_inventory_proto_msgTypes[44]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2931,7 +3177,7 @@ func (x *ChangeDeviceGroupMembersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChangeDeviceGroupMembersResponse.ProtoReflect.Descriptor instead.
 func (*ChangeDeviceGroupMembersResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{39}
+	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{44}
 }
 
 func (x *ChangeDeviceGroupMembersResponse) GetGroup() *DeviceGroup {
@@ -3096,7 +3342,20 @@ const file_workfort_sentinel_v1_inventory_proto_rawDesc = "" +
 	"\bclass_id\x18\x01 \x01(\tR\aclassId\"\x8f\x01\n" +
 	"\x19DeleteDeviceClassResponse\x126\n" +
 	"\x17unassigned_device_count\x18\x01 \x01(\x05R\x15unassignedDeviceCount\x12:\n" +
-	"\x19cancelled_operation_count\x18\x02 \x01(\x05R\x17cancelledOperationCount\"d\n" +
+	"\x19cancelled_operation_count\x18\x02 \x01(\x05R\x17cancelledOperationCount\"N\n" +
+	"\x0fDeviceClassPins\x12\x1e\n" +
+	"\n" +
+	"customized\x18\x01 \x01(\bR\n" +
+	"customized\x12\x1b\n" +
+	"\tclass_ids\x18\x02 \x03(\tR\bclassIds\"\x1b\n" +
+	"\x19GetDeviceClassPinsRequest\"W\n" +
+	"\x1aGetDeviceClassPinsResponse\x129\n" +
+	"\x04pins\x18\x01 \x01(\v2%.workfort.sentinel.v1.DeviceClassPinsR\x04pins\"b\n" +
+	"\x19SetDeviceClassPinsRequest\x12\x1b\n" +
+	"\tclass_ids\x18\x01 \x03(\tR\bclassIds\x12(\n" +
+	"\x10reset_to_default\x18\x02 \x01(\bR\x0eresetToDefault\"W\n" +
+	"\x1aSetDeviceClassPinsResponse\x129\n" +
+	"\x04pins\x18\x01 \x01(\v2%.workfort.sentinel.v1.DeviceClassPinsR\x04pins\"d\n" +
 	"\x18AssignDeviceClassRequest\x12\x1b\n" +
 	"\tdevice_id\x18\x01 \x01(\tR\bdeviceId\x12\x1e\n" +
 	"\bclass_id\x18\x02 \x01(\tH\x00R\aclassId\x88\x01\x01B\v\n" +
@@ -3203,7 +3462,7 @@ func file_workfort_sentinel_v1_inventory_proto_rawDescGZIP() []byte {
 }
 
 var file_workfort_sentinel_v1_inventory_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
-var file_workfort_sentinel_v1_inventory_proto_msgTypes = make([]protoimpl.MessageInfo, 40)
+var file_workfort_sentinel_v1_inventory_proto_msgTypes = make([]protoimpl.MessageInfo, 45)
 var file_workfort_sentinel_v1_inventory_proto_goTypes = []any{
 	(ReportedFormFactor)(0),                  // 0: workfort.sentinel.v1.ReportedFormFactor
 	(DeviceState)(0),                         // 1: workfort.sentinel.v1.DeviceState
@@ -3234,51 +3493,56 @@ var file_workfort_sentinel_v1_inventory_proto_goTypes = []any{
 	(*UpdateDeviceClassResponse)(nil),        // 26: workfort.sentinel.v1.UpdateDeviceClassResponse
 	(*DeleteDeviceClassRequest)(nil),         // 27: workfort.sentinel.v1.DeleteDeviceClassRequest
 	(*DeleteDeviceClassResponse)(nil),        // 28: workfort.sentinel.v1.DeleteDeviceClassResponse
-	(*AssignDeviceClassRequest)(nil),         // 29: workfort.sentinel.v1.AssignDeviceClassRequest
-	(*AssignDeviceClassResponse)(nil),        // 30: workfort.sentinel.v1.AssignDeviceClassResponse
-	(*BulkAssignDeviceClassRequest)(nil),     // 31: workfort.sentinel.v1.BulkAssignDeviceClassRequest
-	(*BulkAssignDeviceClassResponse)(nil),    // 32: workfort.sentinel.v1.BulkAssignDeviceClassResponse
-	(*DeviceGroup)(nil),                      // 33: workfort.sentinel.v1.DeviceGroup
-	(*ListDeviceGroupsRequest)(nil),          // 34: workfort.sentinel.v1.ListDeviceGroupsRequest
-	(*ListDeviceGroupsResponse)(nil),         // 35: workfort.sentinel.v1.ListDeviceGroupsResponse
-	(*CreateDeviceGroupRequest)(nil),         // 36: workfort.sentinel.v1.CreateDeviceGroupRequest
-	(*CreateDeviceGroupResponse)(nil),        // 37: workfort.sentinel.v1.CreateDeviceGroupResponse
-	(*GetDeviceGroupRequest)(nil),            // 38: workfort.sentinel.v1.GetDeviceGroupRequest
-	(*GetDeviceGroupResponse)(nil),           // 39: workfort.sentinel.v1.GetDeviceGroupResponse
-	(*UpdateDeviceGroupRequest)(nil),         // 40: workfort.sentinel.v1.UpdateDeviceGroupRequest
-	(*UpdateDeviceGroupResponse)(nil),        // 41: workfort.sentinel.v1.UpdateDeviceGroupResponse
-	(*DeleteDeviceGroupRequest)(nil),         // 42: workfort.sentinel.v1.DeleteDeviceGroupRequest
-	(*DeleteDeviceGroupResponse)(nil),        // 43: workfort.sentinel.v1.DeleteDeviceGroupResponse
-	(*ChangeDeviceGroupMembersRequest)(nil),  // 44: workfort.sentinel.v1.ChangeDeviceGroupMembersRequest
-	(*ChangeDeviceGroupMembersResponse)(nil), // 45: workfort.sentinel.v1.ChangeDeviceGroupMembersResponse
-	(*timestamppb.Timestamp)(nil),            // 46: google.protobuf.Timestamp
-	(OsFamily)(0),                            // 47: workfort.sentinel.v1.OsFamily
-	(KeyProtection)(0),                       // 48: workfort.sentinel.v1.KeyProtection
-	(*HardwarePosture)(nil),                  // 49: workfort.sentinel.v1.HardwarePosture
-	(*VerifiedPosture)(nil),                  // 50: workfort.sentinel.v1.VerifiedPosture
-	(DeviceOperationState)(0),                // 51: workfort.sentinel.v1.DeviceOperationState
+	(*DeviceClassPins)(nil),                  // 29: workfort.sentinel.v1.DeviceClassPins
+	(*GetDeviceClassPinsRequest)(nil),        // 30: workfort.sentinel.v1.GetDeviceClassPinsRequest
+	(*GetDeviceClassPinsResponse)(nil),       // 31: workfort.sentinel.v1.GetDeviceClassPinsResponse
+	(*SetDeviceClassPinsRequest)(nil),        // 32: workfort.sentinel.v1.SetDeviceClassPinsRequest
+	(*SetDeviceClassPinsResponse)(nil),       // 33: workfort.sentinel.v1.SetDeviceClassPinsResponse
+	(*AssignDeviceClassRequest)(nil),         // 34: workfort.sentinel.v1.AssignDeviceClassRequest
+	(*AssignDeviceClassResponse)(nil),        // 35: workfort.sentinel.v1.AssignDeviceClassResponse
+	(*BulkAssignDeviceClassRequest)(nil),     // 36: workfort.sentinel.v1.BulkAssignDeviceClassRequest
+	(*BulkAssignDeviceClassResponse)(nil),    // 37: workfort.sentinel.v1.BulkAssignDeviceClassResponse
+	(*DeviceGroup)(nil),                      // 38: workfort.sentinel.v1.DeviceGroup
+	(*ListDeviceGroupsRequest)(nil),          // 39: workfort.sentinel.v1.ListDeviceGroupsRequest
+	(*ListDeviceGroupsResponse)(nil),         // 40: workfort.sentinel.v1.ListDeviceGroupsResponse
+	(*CreateDeviceGroupRequest)(nil),         // 41: workfort.sentinel.v1.CreateDeviceGroupRequest
+	(*CreateDeviceGroupResponse)(nil),        // 42: workfort.sentinel.v1.CreateDeviceGroupResponse
+	(*GetDeviceGroupRequest)(nil),            // 43: workfort.sentinel.v1.GetDeviceGroupRequest
+	(*GetDeviceGroupResponse)(nil),           // 44: workfort.sentinel.v1.GetDeviceGroupResponse
+	(*UpdateDeviceGroupRequest)(nil),         // 45: workfort.sentinel.v1.UpdateDeviceGroupRequest
+	(*UpdateDeviceGroupResponse)(nil),        // 46: workfort.sentinel.v1.UpdateDeviceGroupResponse
+	(*DeleteDeviceGroupRequest)(nil),         // 47: workfort.sentinel.v1.DeleteDeviceGroupRequest
+	(*DeleteDeviceGroupResponse)(nil),        // 48: workfort.sentinel.v1.DeleteDeviceGroupResponse
+	(*ChangeDeviceGroupMembersRequest)(nil),  // 49: workfort.sentinel.v1.ChangeDeviceGroupMembersRequest
+	(*ChangeDeviceGroupMembersResponse)(nil), // 50: workfort.sentinel.v1.ChangeDeviceGroupMembersResponse
+	(*timestamppb.Timestamp)(nil),            // 51: google.protobuf.Timestamp
+	(OsFamily)(0),                            // 52: workfort.sentinel.v1.OsFamily
+	(KeyProtection)(0),                       // 53: workfort.sentinel.v1.KeyProtection
+	(*HardwarePosture)(nil),                  // 54: workfort.sentinel.v1.HardwarePosture
+	(*VerifiedPosture)(nil),                  // 55: workfort.sentinel.v1.VerifiedPosture
+	(DeviceOperationState)(0),                // 56: workfort.sentinel.v1.DeviceOperationState
 }
 var file_workfort_sentinel_v1_inventory_proto_depIdxs = []int32{
 	5,  // 0: workfort.sentinel.v1.ScopeClientInfo.scope_version_currency:type_name -> workfort.sentinel.v1.UpdateCurrency
-	46, // 1: workfort.sentinel.v1.ScopeClientInfo.scope_version_checked_at:type_name -> google.protobuf.Timestamp
+	51, // 1: workfort.sentinel.v1.ScopeClientInfo.scope_version_checked_at:type_name -> google.protobuf.Timestamp
 	2,  // 2: workfort.sentinel.v1.PackageInventorySummary.package_manager:type_name -> workfort.sentinel.v1.PackageManager
 	3,  // 3: workfort.sentinel.v1.PackageInventorySummary.last_check_result:type_name -> workfort.sentinel.v1.PackageCheckResult
-	46, // 4: workfort.sentinel.v1.PackageInventorySummary.last_update_check_at:type_name -> google.protobuf.Timestamp
-	47, // 5: workfort.sentinel.v1.Device.os_family:type_name -> workfort.sentinel.v1.OsFamily
+	51, // 4: workfort.sentinel.v1.PackageInventorySummary.last_update_check_at:type_name -> google.protobuf.Timestamp
+	52, // 5: workfort.sentinel.v1.Device.os_family:type_name -> workfort.sentinel.v1.OsFamily
 	0,  // 6: workfort.sentinel.v1.Device.reported_form_factor:type_name -> workfort.sentinel.v1.ReportedFormFactor
-	46, // 7: workfort.sentinel.v1.Device.boot_time:type_name -> google.protobuf.Timestamp
+	51, // 7: workfort.sentinel.v1.Device.boot_time:type_name -> google.protobuf.Timestamp
 	6,  // 8: workfort.sentinel.v1.Device.disk_usage:type_name -> workfort.sentinel.v1.DiskUsage
 	1,  // 9: workfort.sentinel.v1.Device.state:type_name -> workfort.sentinel.v1.DeviceState
-	48, // 10: workfort.sentinel.v1.Device.key_protection:type_name -> workfort.sentinel.v1.KeyProtection
-	49, // 11: workfort.sentinel.v1.Device.reported_posture:type_name -> workfort.sentinel.v1.HardwarePosture
-	50, // 12: workfort.sentinel.v1.Device.verified_posture:type_name -> workfort.sentinel.v1.VerifiedPosture
+	53, // 10: workfort.sentinel.v1.Device.key_protection:type_name -> workfort.sentinel.v1.KeyProtection
+	54, // 11: workfort.sentinel.v1.Device.reported_posture:type_name -> workfort.sentinel.v1.HardwarePosture
+	55, // 12: workfort.sentinel.v1.Device.verified_posture:type_name -> workfort.sentinel.v1.VerifiedPosture
 	8,  // 13: workfort.sentinel.v1.Device.packages:type_name -> workfort.sentinel.v1.PackageInventorySummary
-	46, // 14: workfort.sentinel.v1.Device.enrolled_at:type_name -> google.protobuf.Timestamp
-	46, // 15: workfort.sentinel.v1.Device.last_seen_at:type_name -> google.protobuf.Timestamp
-	46, // 16: workfort.sentinel.v1.Device.release_requested_at:type_name -> google.protobuf.Timestamp
-	46, // 17: workfort.sentinel.v1.Device.released_at:type_name -> google.protobuf.Timestamp
-	51, // 18: workfort.sentinel.v1.Device.latest_operation_state:type_name -> workfort.sentinel.v1.DeviceOperationState
-	46, // 19: workfort.sentinel.v1.Device.disk_usage_reported_at:type_name -> google.protobuf.Timestamp
+	51, // 14: workfort.sentinel.v1.Device.enrolled_at:type_name -> google.protobuf.Timestamp
+	51, // 15: workfort.sentinel.v1.Device.last_seen_at:type_name -> google.protobuf.Timestamp
+	51, // 16: workfort.sentinel.v1.Device.release_requested_at:type_name -> google.protobuf.Timestamp
+	51, // 17: workfort.sentinel.v1.Device.released_at:type_name -> google.protobuf.Timestamp
+	56, // 18: workfort.sentinel.v1.Device.latest_operation_state:type_name -> workfort.sentinel.v1.DeviceOperationState
+	51, // 19: workfort.sentinel.v1.Device.disk_usage_reported_at:type_name -> google.protobuf.Timestamp
 	4,  // 20: workfort.sentinel.v1.Device.update_check_state:type_name -> workfort.sentinel.v1.UpdateCheckState
 	7,  // 21: workfort.sentinel.v1.Device.scope_client:type_name -> workfort.sentinel.v1.ScopeClientInfo
 	1,  // 22: workfort.sentinel.v1.ListDevicesRequest.state:type_name -> workfort.sentinel.v1.DeviceState
@@ -3291,25 +3555,27 @@ var file_workfort_sentinel_v1_inventory_proto_depIdxs = []int32{
 	13, // 29: workfort.sentinel.v1.DeviceClassCount.state_counts:type_name -> workfort.sentinel.v1.DeviceStateCount
 	9,  // 30: workfort.sentinel.v1.GetDeviceResponse.device:type_name -> workfort.sentinel.v1.Device
 	9,  // 31: workfort.sentinel.v1.UpdateDeviceResponse.device:type_name -> workfort.sentinel.v1.Device
-	46, // 32: workfort.sentinel.v1.DeviceClass.created_at:type_name -> google.protobuf.Timestamp
-	46, // 33: workfort.sentinel.v1.DeviceClass.updated_at:type_name -> google.protobuf.Timestamp
+	51, // 32: workfort.sentinel.v1.DeviceClass.created_at:type_name -> google.protobuf.Timestamp
+	51, // 33: workfort.sentinel.v1.DeviceClass.updated_at:type_name -> google.protobuf.Timestamp
 	19, // 34: workfort.sentinel.v1.ListDeviceClassesResponse.classes:type_name -> workfort.sentinel.v1.DeviceClass
 	19, // 35: workfort.sentinel.v1.CreateDeviceClassResponse.device_class:type_name -> workfort.sentinel.v1.DeviceClass
 	19, // 36: workfort.sentinel.v1.GetDeviceClassResponse.device_class:type_name -> workfort.sentinel.v1.DeviceClass
 	19, // 37: workfort.sentinel.v1.UpdateDeviceClassResponse.device_class:type_name -> workfort.sentinel.v1.DeviceClass
-	9,  // 38: workfort.sentinel.v1.AssignDeviceClassResponse.device:type_name -> workfort.sentinel.v1.Device
-	46, // 39: workfort.sentinel.v1.DeviceGroup.created_at:type_name -> google.protobuf.Timestamp
-	46, // 40: workfort.sentinel.v1.DeviceGroup.updated_at:type_name -> google.protobuf.Timestamp
-	33, // 41: workfort.sentinel.v1.ListDeviceGroupsResponse.groups:type_name -> workfort.sentinel.v1.DeviceGroup
-	33, // 42: workfort.sentinel.v1.CreateDeviceGroupResponse.group:type_name -> workfort.sentinel.v1.DeviceGroup
-	33, // 43: workfort.sentinel.v1.GetDeviceGroupResponse.group:type_name -> workfort.sentinel.v1.DeviceGroup
-	33, // 44: workfort.sentinel.v1.UpdateDeviceGroupResponse.group:type_name -> workfort.sentinel.v1.DeviceGroup
-	33, // 45: workfort.sentinel.v1.ChangeDeviceGroupMembersResponse.group:type_name -> workfort.sentinel.v1.DeviceGroup
-	46, // [46:46] is the sub-list for method output_type
-	46, // [46:46] is the sub-list for method input_type
-	46, // [46:46] is the sub-list for extension type_name
-	46, // [46:46] is the sub-list for extension extendee
-	0,  // [0:46] is the sub-list for field type_name
+	29, // 38: workfort.sentinel.v1.GetDeviceClassPinsResponse.pins:type_name -> workfort.sentinel.v1.DeviceClassPins
+	29, // 39: workfort.sentinel.v1.SetDeviceClassPinsResponse.pins:type_name -> workfort.sentinel.v1.DeviceClassPins
+	9,  // 40: workfort.sentinel.v1.AssignDeviceClassResponse.device:type_name -> workfort.sentinel.v1.Device
+	51, // 41: workfort.sentinel.v1.DeviceGroup.created_at:type_name -> google.protobuf.Timestamp
+	51, // 42: workfort.sentinel.v1.DeviceGroup.updated_at:type_name -> google.protobuf.Timestamp
+	38, // 43: workfort.sentinel.v1.ListDeviceGroupsResponse.groups:type_name -> workfort.sentinel.v1.DeviceGroup
+	38, // 44: workfort.sentinel.v1.CreateDeviceGroupResponse.group:type_name -> workfort.sentinel.v1.DeviceGroup
+	38, // 45: workfort.sentinel.v1.GetDeviceGroupResponse.group:type_name -> workfort.sentinel.v1.DeviceGroup
+	38, // 46: workfort.sentinel.v1.UpdateDeviceGroupResponse.group:type_name -> workfort.sentinel.v1.DeviceGroup
+	38, // 47: workfort.sentinel.v1.ChangeDeviceGroupMembersResponse.group:type_name -> workfort.sentinel.v1.DeviceGroup
+	48, // [48:48] is the sub-list for method output_type
+	48, // [48:48] is the sub-list for method input_type
+	48, // [48:48] is the sub-list for extension type_name
+	48, // [48:48] is the sub-list for extension extendee
+	0,  // [0:48] is the sub-list for field type_name
 }
 
 func init() { file_workfort_sentinel_v1_inventory_proto_init() }
@@ -3327,16 +3593,16 @@ func file_workfort_sentinel_v1_inventory_proto_init() {
 	file_workfort_sentinel_v1_inventory_proto_msgTypes[11].OneofWrappers = []any{}
 	file_workfort_sentinel_v1_inventory_proto_msgTypes[15].OneofWrappers = []any{}
 	file_workfort_sentinel_v1_inventory_proto_msgTypes[19].OneofWrappers = []any{}
-	file_workfort_sentinel_v1_inventory_proto_msgTypes[23].OneofWrappers = []any{}
-	file_workfort_sentinel_v1_inventory_proto_msgTypes[25].OneofWrappers = []any{}
-	file_workfort_sentinel_v1_inventory_proto_msgTypes[34].OneofWrappers = []any{}
+	file_workfort_sentinel_v1_inventory_proto_msgTypes[28].OneofWrappers = []any{}
+	file_workfort_sentinel_v1_inventory_proto_msgTypes[30].OneofWrappers = []any{}
+	file_workfort_sentinel_v1_inventory_proto_msgTypes[39].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_sentinel_v1_inventory_proto_rawDesc), len(file_workfort_sentinel_v1_inventory_proto_rawDesc)),
 			NumEnums:      6,
-			NumMessages:   40,
+			NumMessages:   45,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
