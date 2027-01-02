@@ -3234,7 +3234,18 @@ type PutRemoteDeviceSessionGrantsRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Replaces the whole list; an empty one clears it, so that nobody is allowed. There
 	// is no limit on the number of grants, only on the size of a request in general.
-	Grants        []*RemoteDeviceSessionGrantee `protobuf:"bytes,1,rep,name=grants,proto3" json:"grants,omitempty"`
+	Grants []*RemoteDeviceSessionGrantee `protobuf:"bytes,1,rep,name=grants,proto3" json:"grants,omitempty"`
+	// Tell the agents that this request adds that the device was shared with them.
+	// False, the default, is quiet. When true, Nexus sends a private
+	// workfort.flow.v1.CreateResourceShareEventRequest to Flow for each grantee of kind
+	// "agent" that wasn't in the list before. Teams and their members, and agents that
+	// were in the list already, are never notified. Nexus notifies at most 5 added agents
+	// per request: if there are more, it notifies none of them. That limits only the
+	// notices, never the grants, and a failed notice doesn't fail the request.
+	//
+	// Clients set it when a person shares with individual agents, and leave it out for
+	// teams and "Select all".
+	NotifyDirect  bool `protobuf:"varint,2,opt,name=notify_direct,json=notifyDirect,proto3" json:"notify_direct,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3274,6 +3285,13 @@ func (x *PutRemoteDeviceSessionGrantsRequest) GetGrants() []*RemoteDeviceSession
 		return x.Grants
 	}
 	return nil
+}
+
+func (x *PutRemoteDeviceSessionGrantsRequest) GetNotifyDirect() bool {
+	if x != nil {
+		return x.NotifyDirect
+	}
+	return false
 }
 
 // RemoteDeviceList is the answer of GET /v1/remote-devices: the connected
@@ -5116,9 +5134,10 @@ const file_workfort_nexus_v1_vm_api_proto_rawDesc = "" +
 	"\tdevice_id\x18\x01 \x01(\tR\bdeviceId\x12\x12\n" +
 	"\x04kind\x18\x02 \x01(\tR\x04kind\x12\x16\n" +
 	"\x06serial\x18\x03 \x01(\tR\x06serial\x12E\n" +
-	"\x06grants\x18\x04 \x03(\v2-.workfort.nexus.v1.RemoteDeviceSessionGranteeR\x06grants\"l\n" +
+	"\x06grants\x18\x04 \x03(\v2-.workfort.nexus.v1.RemoteDeviceSessionGranteeR\x06grants\"\x91\x01\n" +
 	"#PutRemoteDeviceSessionGrantsRequest\x12E\n" +
-	"\x06grants\x18\x01 \x03(\v2-.workfort.nexus.v1.RemoteDeviceSessionGranteeR\x06grants\"M\n" +
+	"\x06grants\x18\x01 \x03(\v2-.workfort.nexus.v1.RemoteDeviceSessionGranteeR\x06grants\x12#\n" +
+	"\rnotify_direct\x18\x02 \x01(\bR\fnotifyDirect\"M\n" +
 	"\x10RemoteDeviceList\x129\n" +
 	"\adevices\x18\x01 \x03(\v2\x1f.workfort.nexus.v1.RemoteDeviceR\adevices\"\xfd\x02\n" +
 	"\x11RemoteDeviceLease\x12\x19\n" +

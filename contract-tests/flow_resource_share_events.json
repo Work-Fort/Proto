@@ -1,0 +1,181 @@
+{
+  "version": 1,
+  "description": "Contract vectors for workfort.flow.v1.CreateResourceShareEventRequest and CreateResourceShareEventResponse (POST /v1/resource-share-events) and for workfort.nexus.v1.PutRemoteDeviceSessionGrantsRequest.notify_direct. The rules are in proto/workfort/flow/v1/resource_share_api.proto and proto/workfort/nexus/v1/vm_api.proto. All names and values are synthetic. The fields beside `body` are what a reader gets from it; `expires_at` null is unset. `written` is the body when it is written again, if it differs.",
+  "requests": [
+    {
+      "id": "shared-until-revoked",
+      "title": "Without expires_at, the access lasts until it is revoked",
+      "body": {
+        "action": "shared",
+        "resource_kind": "browser",
+        "resource_id": "rdev_0a1b2c3d",
+        "recipient_agent_id": "agt_1",
+        "sharer": "sam",
+        "scope": "session",
+        "version": "grant-7"
+      },
+      "action": "shared",
+      "expires_at": null,
+      "online_only": false
+    },
+    {
+      "id": "shared-with-expiry",
+      "title": "A lease that ends by itself; its lease ID is the version",
+      "body": {
+        "action": "shared",
+        "resource_kind": "adb",
+        "resource_id": "rdev_0a1b2c3d",
+        "recipient_agent_id": "agt_1",
+        "sharer": "sam",
+        "scope": "lease",
+        "version": "lease_42",
+        "expires_at": "2027-01-02T12:00:00Z"
+      },
+      "action": "shared",
+      "expires_at": "2027-01-02T12:00:00Z",
+      "online_only": false
+    },
+    {
+      "id": "shared-explicit-false",
+      "title": "online_only false means the same as absent and is not written",
+      "body": {
+        "action": "shared",
+        "resource_kind": "browser",
+        "resource_id": "rdev_0a1b2c3d",
+        "recipient_agent_id": "agt_1",
+        "sharer": "sam",
+        "scope": "session",
+        "version": "grant-7",
+        "online_only": false
+      },
+      "written": {
+        "action": "shared",
+        "resource_kind": "browser",
+        "resource_id": "rdev_0a1b2c3d",
+        "recipient_agent_id": "agt_1",
+        "sharer": "sam",
+        "scope": "session",
+        "version": "grant-7"
+      },
+      "action": "shared",
+      "expires_at": null,
+      "online_only": false
+    },
+    {
+      "id": "revoked",
+      "title": "A revocation is only for a connected recipient, with the version of the share that it ends",
+      "body": {
+        "action": "revoked",
+        "resource_kind": "browser",
+        "resource_id": "rdev_0a1b2c3d",
+        "recipient_agent_id": "agt_1",
+        "sharer": "sam",
+        "scope": "session",
+        "version": "grant-7",
+        "online_only": true
+      },
+      "action": "revoked",
+      "expires_at": null,
+      "online_only": true
+    }
+  ],
+  "responses": [
+    {
+      "id": "delivered",
+      "body": {
+        "status": "delivered",
+        "wake_id": "wake_1"
+      },
+      "status": "delivered",
+      "wake_id": "wake_1"
+    },
+    {
+      "id": "queued",
+      "body": {
+        "status": "queued",
+        "wake_id": "wake_1"
+      },
+      "status": "queued",
+      "wake_id": "wake_1"
+    },
+    {
+      "id": "coalesced",
+      "body": {
+        "status": "coalesced"
+      },
+      "status": "coalesced",
+      "wake_id": ""
+    },
+    {
+      "id": "suppressed",
+      "body": {
+        "status": "suppressed"
+      },
+      "status": "suppressed",
+      "wake_id": ""
+    },
+    {
+      "id": "ignored-offline",
+      "body": {
+        "status": "ignored_offline"
+      },
+      "status": "ignored_offline",
+      "wake_id": ""
+    }
+  ],
+  "session_grants": [
+    {
+      "id": "omitted",
+      "title": "Quiet by default",
+      "body": {
+        "grants": [
+          {
+            "kind": "agent",
+            "id": "agt_1"
+          }
+        ]
+      },
+      "notify_direct": false
+    },
+    {
+      "id": "explicit-false",
+      "title": "False means the same as absent and is not written",
+      "body": {
+        "grants": [
+          {
+            "kind": "agent",
+            "id": "agt_1"
+          }
+        ],
+        "notify_direct": false
+      },
+      "written": {
+        "grants": [
+          {
+            "kind": "agent",
+            "id": "agt_1"
+          }
+        ]
+      },
+      "notify_direct": false
+    },
+    {
+      "id": "notify",
+      "title": "Agents that the request adds directly are notified; the team is not",
+      "body": {
+        "grants": [
+          {
+            "kind": "agent",
+            "id": "agt_1"
+          },
+          {
+            "kind": "team",
+            "id": "tm_1"
+          }
+        ],
+        "notify_direct": true
+      },
+      "notify_direct": true
+    }
+  ]
+}

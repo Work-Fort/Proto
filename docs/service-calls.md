@@ -442,6 +442,7 @@ exists here and at least one side still uses a hand-written struct.
 | Flow, clients → Hive | pauses of the Fort, teams and agents: read, watch, pause, resume (`/v1/fleet/...`) | `FleetPauseSnapshot`, `PauseAgentsRequest`, `ResumeAgentsRequest` (`hive/v1/agent_pause.proto`) | Defined; new here |
 | Flow → Hive | model issues, team directory | `ListModelIssuesResponse`, `TeamDirectory` | Defined; Flow still decodes by hand |
 | Clients → Hive | the caller's device grants (`GET /v1/me/devices/grants`), environment of runtimes (`/v1/runtime-env...`), default keepers (`/v1/settings/keepers`) | `user_settings_api.proto`, `runtime_env.proto`, `keeper_settings.proto` | Defined; new here |
+| Nexus → Flow | a resource was shared with an agent or taken back (`POST /v1/resource-share-events`); see [Shared resources in Flow](#shared-resources-in-flow) | `CreateResourceShareEventRequest` / `CreateResourceShareEventResponse` (`flow/v1/resource_share_api.proto`) | Defined; new here |
 | Clients → Flow | runtime settings (`GET` and `PATCH /v1/settings/runtime`); see [Runtime settings of Flow](#runtime-settings-of-flow) | `flow/v1/runtime_settings.proto` | Defined; new here |
 | Clients → Flow | Nexus servers trusted with credentials (`GET` and `PATCH /v1/settings/nexus-origins`); see [Runtime settings of Flow](#runtime-settings-of-flow) | `flow/v1/nexus_origins.proto` | Defined; new here |
 | Flow → Hive | runtime images | `runtime_image.proto` | Typed |
@@ -1446,6 +1447,27 @@ the same form in their own packages. The rules for Flow, all in
 - **Secrets.** `wake_token` and `endpoint_url` are marked `debug_redact` and are in no
   answer, log or UI.
 
+### Shared resources in Flow
+
+The service that owns a live resource tells Flow when it was shared with an agent or taken
+back, and Flow wakes that agent. The rules are in
+[`resource_share_api.proto`](../proto/workfort/flow/v1/resource_share_api.proto), with cases
+in [`flow_resource_share_events.json`](../contract-tests/flow_resource_share_events.json):
+
+- **Flow knows the source and writes the notice.** `source_service` comes from the caller's
+  credentials, and the text from a fixed template. There is no prompt, and no tab title, URL,
+  serial, IP address, access code or endpoint in any field.
+- **A notice is neither an instruction nor access.** The owner of the resource still checks
+  every use. If Flow is missing or fails, sharing and revoking work as before.
+- **One notice per `(source_service, resource_id, recipient_agent_id, version)`.** Retries
+  are coalesced, and `revoked` cancels a `shared` notice that is still undelivered.
+- **A revocation never wakes a dormant VM.** Callers send `online_only` with it, and Flow
+  applies it to every `revoked` event.
+- **Session-only devices are quiet by default.** With `notify_direct` in
+  `PutRemoteDeviceSessionGrantsRequest`, Nexus notifies the agents that the request adds
+  directly: never teams, never agents that were in the list, and nobody if it adds more than 5.
+  An older Nexus ignores the field and stays quiet.
+
 ### Runtime settings of Flow
 
 Flow keeps its operational toggles in its database: auto switch, the wake controller and
@@ -2014,7 +2036,7 @@ b448145, hive 315d49a, nexus 267bcbc, pylon 76b6938, sharkfin d7fc007. Other
 services' calls and the calls of web UIs and CLIs are listed together. Flow's
 `/v1/items/{id}/jobs` routes, its `/v1/items/{id}/worker/tool-vm` route, its rule-run retry route, `/v1/instances/{id}/events`,
 `/v1/instances/{id}/peer-intake...` and `/v1/instances/{id}/peer-intakes...`, `/v1/settings/runtime`,
-`/v1/settings/nexus-origins` and its mobile push routes (`/v1/push/sender-info`, `/v1/me/push-registrations...`, `/v1/me/notifications`),
+`/v1/settings/nexus-origins` its `/v1/resource-share-events` route and its mobile push routes (`/v1/push/sender-info`, `/v1/me/push-registrations...`, `/v1/me/notifications`),
 Sharkfin's `/api/v1/custom-media`, `/api/v1/admin/custom-media`, `/api/v1/admin/external-identities/deactivate` and `.../reactions/custom/{custom_emoji_id}` routes and its `/api/v1/attachments/{id}/check-access` route,
 the `/v1/storage/usage` route of Flow, Nexus, Combine and Sharkfin,
 Sharkfin's `/api/v1/storage/attachments...` and `/api/v1/admin/storage/retention` routes, its `/api/v1/messages/search` route,
@@ -2035,13 +2057,13 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 
 | Service | Routes | Typed | No type needed | Missing |
 | --- | --- | --- | --- | --- |
-| Flow | 216 | 185 | 31 | 0 |
+| Flow | 217 | 186 | 31 | 0 |
 | Hive | 252 | 218 | 34 | 0 |
 | Nexus | 294 | 237 | 57 | 0 |
 | Combine | 178 | 165 | 13 | 0 |
 | Sharkfin | 184 | 152 | 32 | 0 |
 | Pylon | 74 | 55 | 19 | 0 |
-| **All** | 1198 | 1012 | 186 | 0 |
+| **All** | 1199 | 1013 | 186 | 0 |
 
 ### Flow
 
@@ -2206,6 +2228,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/v1/projects/{id}/work-items` | bare array of `WorkItem` |
 | GET | `/v1/push/sender-info` | `GetPushSenderInfoResponse` |
 | POST | `/v1/refs` | `ResolveRefsRequest` → `ResolveRefsResponse` |
+| POST | `/v1/resource-share-events` | `CreateResourceShareEventRequest` → `CreateResourceShareEventResponse` |
 | POST | `/v1/runtime/_diag/start` | None: only for Flow's own end-to-end tests |
 | POST | `/v1/runtime/_diag/stop` | None: only for Flow's own end-to-end tests |
 | POST | `/v1/runtime/agents/{id}/start` | `StartRuntimeAgentRequest` → `RuntimeAgentResponse` |
