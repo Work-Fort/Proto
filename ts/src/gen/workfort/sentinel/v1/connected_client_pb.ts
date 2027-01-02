@@ -14,10 +14,11 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/sentinel/v1/connected_client.proto.
  */
 export const file_workfort_sentinel_v1_connected_client: GenFile = /*@__PURE__*/
-  fileDesc("Cit3b3JrZm9ydC9zZW50aW5lbC92MS9jb25uZWN0ZWRfY2xpZW50LnByb3RvEhR3b3JrZm9ydC5zZW50aW5lbC52MSLWAgoPQ29ubmVjdGVkQ2xpZW50EhEKCWNsaWVudF9pZBgBIAEoCRIPCgd1c2VyX2lkGAIgASgJEhcKD2NsaWVudF9wbGF0Zm9ybRgDIAEoCRIWCg5jbGllbnRfdmVyc2lvbhgEIAEoCRISCgpvc192ZXJzaW9uGAUgASgJEhwKD2luc3RhbGxfY2hhbm5lbBgGIAEoCUgAiAEBEj4KEHZlcnNpb25fY3VycmVuY3kYByABKA4yJC53b3JrZm9ydC5zZW50aW5lbC52MS5VcGRhdGVDdXJyZW5jeRI2ChJ2ZXJzaW9uX2NoZWNrZWRfYXQYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjAKDGxhc3Rfc2Vlbl9hdBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCEgoQX2luc3RhbGxfY2hhbm5lbCKgAgocUmVwb3J0Q29ubmVjdGVkQ2xpZW50UmVxdWVzdBIRCgljbGllbnRfaWQYASABKAkSFwoPY2xpZW50X3BsYXRmb3JtGAIgASgJEhYKDmNsaWVudF92ZXJzaW9uGAMgASgJEhIKCm9zX3ZlcnNpb24YBCABKAkSHAoPaW5zdGFsbF9jaGFubmVsGAUgASgJSACIAQESPgoQdmVyc2lvbl9jdXJyZW5jeRgGIAEoDjIkLndvcmtmb3J0LnNlbnRpbmVsLnYxLlVwZGF0ZUN1cnJlbmN5EjYKEnZlcnNpb25fY2hlY2tlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBCEgoQX2luc3RhbGxfY2hhbm5lbCJWCh1SZXBvcnRDb25uZWN0ZWRDbGllbnRSZXNwb25zZRI1CgZjbGllbnQYASABKAsyJS53b3JrZm9ydC5zZW50aW5lbC52MS5Db25uZWN0ZWRDbGllbnQiZgobTGlzdENvbm5lY3RlZENsaWVudHNSZXF1ZXN0EhQKB3VzZXJfaWQYASABKAlIAIgBARIRCglwYWdlX3NpemUYAiABKAUSEgoKcGFnZV90b2tlbhgDIAEoCUIKCghfdXNlcl9pZCJvChxMaXN0Q29ubmVjdGVkQ2xpZW50c1Jlc3BvbnNlEjYKB2NsaWVudHMYASADKAsyJS53b3JrZm9ydC5zZW50aW5lbC52MS5Db25uZWN0ZWRDbGllbnQSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJQkNaQWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9zZW50aW5lbC92MTtzZW50aW5lbHYxYgZwcm90bzM", [file_google_protobuf_timestamp, file_workfort_sentinel_v1_inventory]);
+  fileDesc("Cit3b3JrZm9ydC9zZW50aW5lbC92MS9jb25uZWN0ZWRfY2xpZW50LnByb3RvEhR3b3JrZm9ydC5zZW50aW5lbC52MSKnAwoPQ29ubmVjdGVkQ2xpZW50EhEKCWNsaWVudF9pZBgBIAEoCRIPCgd1c2VyX2lkGAIgASgJEhcKD2NsaWVudF9wbGF0Zm9ybRgDIAEoCRIWCg5jbGllbnRfdmVyc2lvbhgEIAEoCRISCgpvc192ZXJzaW9uGAUgASgJEhwKD2luc3RhbGxfY2hhbm5lbBgGIAEoCUgAiAEBEj4KEHZlcnNpb25fY3VycmVuY3kYByABKA4yJC53b3JrZm9ydC5zZW50aW5lbC52MS5VcGRhdGVDdXJyZW5jeRI2ChJ2ZXJzaW9uX2NoZWNrZWRfYXQYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjAKDGxhc3Rfc2Vlbl9hdBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEwoLY2xpZW50X25hbWUYCiABKAkSIQoUbGF0ZXN0X2tub3duX3ZlcnNpb24YCyABKAlIAYgBAUISChBfaW5zdGFsbF9jaGFubmVsQhcKFV9sYXRlc3Rfa25vd25fdmVyc2lvbiKuAwocUmVwb3J0Q29ubmVjdGVkQ2xpZW50UmVxdWVzdBIRCgljbGllbnRfaWQYASABKAkSFwoPY2xpZW50X3BsYXRmb3JtGAIgASgJEhYKDmNsaWVudF92ZXJzaW9uGAMgASgJEhIKCm9zX3ZlcnNpb24YBCABKAkSHAoPaW5zdGFsbF9jaGFubmVsGAUgASgJSACIAQESPgoQdmVyc2lvbl9jdXJyZW5jeRgGIAEoDjIkLndvcmtmb3J0LnNlbnRpbmVsLnYxLlVwZGF0ZUN1cnJlbmN5EjYKEnZlcnNpb25fY2hlY2tlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEwoLY2xpZW50X25hbWUYCCABKAkSIQoUbGF0ZXN0X2tub3duX3ZlcnNpb24YCSABKAlIAYgBARIkChJlbnJvbGxtZW50X2JpbmRpbmcYCiABKAlCA4ABAUgCiAEBQhIKEF9pbnN0YWxsX2NoYW5uZWxCFwoVX2xhdGVzdF9rbm93bl92ZXJzaW9uQhUKE19lbnJvbGxtZW50X2JpbmRpbmciVgodUmVwb3J0Q29ubmVjdGVkQ2xpZW50UmVzcG9uc2USNQoGY2xpZW50GAEgASgLMiUud29ya2ZvcnQuc2VudGluZWwudjEuQ29ubmVjdGVkQ2xpZW50ImYKG0xpc3RDb25uZWN0ZWRDbGllbnRzUmVxdWVzdBIUCgd1c2VyX2lkGAEgASgJSACIAQESEQoJcGFnZV9zaXplGAIgASgFEhIKCnBhZ2VfdG9rZW4YAyABKAlCCgoIX3VzZXJfaWQiowEKFkNvbm5lY3RlZENsaWVudFN1bW1hcnkSDgoGcGhvbmVzGAEgASgFEhEKCWNvbXB1dGVycxgCIAEoBRIZChF1cGRhdGVzX2F2YWlsYWJsZRgDIAEoBRIPCgd1bmtub3duGAQgASgFEiEKFG5ld2VzdF9rbm93bl92ZXJzaW9uGAUgASgJSACIAQFCFwoVX25ld2VzdF9rbm93bl92ZXJzaW9uIq4BChxMaXN0Q29ubmVjdGVkQ2xpZW50c1Jlc3BvbnNlEjYKB2NsaWVudHMYASADKAsyJS53b3JrZm9ydC5zZW50aW5lbC52MS5Db25uZWN0ZWRDbGllbnQSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJEj0KB3N1bW1hcnkYAyABKAsyLC53b3JrZm9ydC5zZW50aW5lbC52MS5Db25uZWN0ZWRDbGllbnRTdW1tYXJ5QkNaQWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9zZW50aW5lbC92MTtzZW50aW5lbHYxYgZwcm90bzM", [file_google_protobuf_timestamp, file_workfort_sentinel_v1_inventory]);
 
 /**
- * ConnectedClient is one installed app of one user, as it last reported. Read-only.
+ * ConnectedClient is one installed app of one user, as it last reported. Read-only. It never
+ * has the enrollment_binding of the report, and doesn't say whether there was one.
  *
  * @generated from message workfort.sentinel.v1.ConnectedClient
  */
@@ -80,6 +81,21 @@ export type ConnectedClient = Message<"workfort.sentinel.v1.ConnectedClient"> & 
    * @generated from field: google.protobuf.Timestamp last_seen_at = 9;
    */
   lastSeenAt?: Timestamp | undefined;
+
+  /**
+   * Reported, as in ReportConnectedClientRequest. Only to show. Empty: not known.
+   *
+   * @generated from field: string client_name = 10;
+   */
+  clientName: string;
+
+  /**
+   * Reported, as in ReportConnectedClientRequest. Absent: not known, also when
+   * version_currency is UPDATE_AVAILABLE.
+   *
+   * @generated from field: optional string latest_known_version = 11;
+   */
+  latestKnownVersion?: string | undefined;
 };
 
 /**
@@ -153,6 +169,39 @@ export type ReportConnectedClientRequest = Message<"workfort.sentinel.v1.ReportC
    * @generated from field: google.protobuf.Timestamp version_checked_at = 7;
    */
   versionCheckedAt?: Timestamp | undefined;
+
+  /**
+   * Name of the computer or phone for people, for example its hostname, or Build.MODEL on
+   * Android. One line of plain text without control characters, at most 200 characters. Only
+   * to show: it identifies nothing, and two clients can have the same. Empty: not known.
+   *
+   * @generated from field: string client_name = 8;
+   */
+  clientName: string;
+
+  /**
+   * The newest version that the last successful check found, in the channel that the app was
+   * installed from. Only together with the version_checked_at of that check: without it, this
+   * is refused. Never guessed, and never from another channel whose versions can't be compared
+   * with client_version.
+   *
+   * Absent: not known. That is also fine with UPDATE_AVAILABLE, because some channels only say
+   * that there is an update: Google Play gives an availableVersionCode, and no version name.
+   * Never sent empty.
+   *
+   * @generated from field: optional string latest_known_version = 9;
+   */
+  latestKnownVersion?: string | undefined;
+
+  /**
+   * See "Enrollment binding". Random, made by the app for this Fort only: 22 to 64 characters
+   * of base64url, from at least 16 bytes. Never the client_id, and never an ID of the
+   * hardware. Write-only: no answer has it. Absent: the app registered none with a daemon, and
+   * the client is always listed. Never sent empty, and ignored on "android".
+   *
+   * @generated from field: optional string enrollment_binding = 10;
+   */
+  enrollmentBinding?: string | undefined;
 };
 
 /**
@@ -219,7 +268,69 @@ export const ListConnectedClientsRequestSchema: GenMessage<ListConnectedClientsR
   messageDesc(file_workfort_sentinel_v1_connected_client, 3);
 
 /**
- * ListConnectedClientsResponse is one page, by user_id and then client_id.
+ * ConnectedClientSummary counts clients for the top of the list.
+ *
+ * It is about exactly the clients that the same request lists on all its pages together: only
+ * those that the caller may read, without those that an enrollment binding leaves out, and
+ * only those of user_id if that is set. Sentinel works it out before it cuts the pages, and
+ * never from more. So a caller without devices:read learns no number or version from the
+ * clients of others.
+ *
+ * @generated from message workfort.sentinel.v1.ConnectedClientSummary
+ */
+export type ConnectedClientSummary = Message<"workfort.sentinel.v1.ConnectedClientSummary"> & {
+  /**
+   * Clients on a phone: client_platform is "android".
+   *
+   * @generated from field: int32 phones = 1;
+   */
+  phones: number;
+
+  /**
+   * All others. phones and computers add up to all clients.
+   *
+   * @generated from field: int32 computers = 2;
+   */
+  computers: number;
+
+  /**
+   * version_currency is UPDATE_AVAILABLE.
+   *
+   * @generated from field: int32 updates_available = 3;
+   */
+  updatesAvailable: number;
+
+  /**
+   * version_currency is UNSPECIFIED. The clients that are in neither this nor
+   * updates_available are UP_TO_DATE.
+   *
+   * @generated from field: int32 unknown = 4;
+   */
+  unknown: number;
+
+  /**
+   * The newest latest_known_version of these clients. Absent when none has one, and when they
+   * are from channels whose versions can't be compared. Never worked out from client_version.
+   *
+   * @generated from field: optional string newest_known_version = 5;
+   */
+  newestKnownVersion?: string | undefined;
+};
+
+/**
+ * Describes the message workfort.sentinel.v1.ConnectedClientSummary.
+ * Use `create(ConnectedClientSummarySchema)` to create a new message.
+ */
+export const ConnectedClientSummarySchema: GenMessage<ConnectedClientSummary> = /*@__PURE__*/
+  messageDesc(file_workfort_sentinel_v1_connected_client, 4);
+
+/**
+ * ListConnectedClientsResponse is one page. The order is always by version_currency, then
+ * user_id, then client_id, and page_token continues in it. The currencies are in this order,
+ * which isn't the one of their numbers:
+ *   1. UPDATE_AVAILABLE
+ *   2. UNSPECIFIED, which is not known
+ *   3. UP_TO_DATE
  *
  * @generated from message workfort.sentinel.v1.ListConnectedClientsResponse
  */
@@ -235,6 +346,14 @@ export type ListConnectedClientsResponse = Message<"workfort.sentinel.v1.ListCon
    * @generated from field: string next_page_token = 2;
    */
   nextPageToken: string;
+
+  /**
+   * Always there, on every page, and never only about the page. The same on all pages, unless
+   * a client or device changed in between.
+   *
+   * @generated from field: workfort.sentinel.v1.ConnectedClientSummary summary = 3;
+   */
+  summary?: ConnectedClientSummary | undefined;
 };
 
 /**
@@ -242,5 +361,5 @@ export type ListConnectedClientsResponse = Message<"workfort.sentinel.v1.ListCon
  * Use `create(ListConnectedClientsResponseSchema)` to create a new message.
  */
 export const ListConnectedClientsResponseSchema: GenMessage<ListConnectedClientsResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_sentinel_v1_connected_client, 4);
+  messageDesc(file_workfort_sentinel_v1_connected_client, 5);
 

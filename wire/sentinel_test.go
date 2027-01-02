@@ -2,6 +2,7 @@ package wire_test
 
 import (
 	"bytes"
+	"cmp"
 	"crypto/ecdsa"
 	"crypto/ed25519"
 	"crypto/elliptic"
@@ -17,11 +18,14 @@ import (
 	"strings"
 	"testing"
 	"time"
+	"unicode"
+	"unicode/utf8"
 
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/reflect/protoregistry"
+	"google.golang.org/protobuf/types/descriptorpb"
 
 	sentinelv1 "github.com/Work-Fort/Proto/gen/go/workfort/sentinel/v1"
 	"github.com/Work-Fort/Proto/wire"
@@ -98,6 +102,24 @@ type sentinelVectors struct {
 		ClassesNow []string        `json:"classes_now"` // absent: as classes
 		Pins       json.RawMessage `json:"pins"`        // absent: the request is refused
 	} `json:"class_pins"`
+	ClientReports    []sentinelBody `json:"client_reports"`
+	ConnectedClients []struct {
+		UserID string          `json:"user_id"`
+		Report json.RawMessage `json:"report"`
+	} `json:"connected_clients"`
+	ClientLists []struct {
+		ID      string `json:"id"`
+		Devices []struct {
+			State                string          `json:"state"`
+			EnrollmentGeneration int64           `json:"enrollment_generation"`
+			FactsGeneration      int64           `json:"facts_generation"` // of the last check-in with facts
+			Facts                json.RawMessage `json:"facts"`
+		} `json:"devices"`
+		ReadsAll bool            `json:"reads_all"` // has devices:read. Otherwise the caller is usr_1
+		UserID   string          `json:"user_id"`
+		Clients  []string        `json:"clients"` // user_id/client_id, on all pages
+		Summary  json.RawMessage `json:"summary"`
+	} `json:"client_lists"`
 }
 
 func loadSentinelVectors(t *testing.T) sentinelVectors {
@@ -118,6 +140,7 @@ func loadSentinelVectors(t *testing.T) sentinelVectors {
 		"claims": len(v.Claims), "targets": len(v.Targets), "restart_policies": len(v.RestartPolicies),
 		"restart_decisions": len(v.RestartDecisions), "postures": len(v.Postures), "rollout_counts": len(v.RolloutCounts),
 		"results": len(v.Results), "class_pins": len(v.ClassPins),
+		"client_reports": len(v.ClientReports), "connected_clients": len(v.ConnectedClients), "client_lists": len(v.ClientLists),
 	} {
 		if n == 0 {
 			t.Fatalf("no vectors in %s", name)
@@ -635,7 +658,7 @@ func TestSentinelUpdateCurrency(t *testing.T) {
 }
 
 // TestSentinelConnectedClientIsReported checks that a ConnectedClient is the report, and
-// only the user and the time from Sentinel.
+// only the user and the time from Sentinel. Only the enrollment binding isn't shown.
 func TestSentinelConnectedClientIsReported(t *testing.T) {
 	report := (&sentinelv1.ReportConnectedClientRequest{}).ProtoReflect().Descriptor().Fields()
 	client := (&sentinelv1.ConnectedClient{}).ProtoReflect().Descriptor().Fields()
@@ -645,8 +668,174 @@ func TestSentinelConnectedClientIsReported(t *testing.T) {
 			added = append(added, string(f.Name()))
 		}
 	}
-	if want := []string{"user_id", "last_seen_at"}; !slices.Equal(added, want) || client.Len() != report.Len()+len(want) {
+	if want := []string{"user_id", "last_seen_at"}; !slices.Equal(added, want) {
 		t.Errorf("Sentinel adds %v, want %v", added, want)
+	}
+	var hidden []string
+	for i := range report.Len() {
+		if f := report.Get(i); client.ByName(f.Name()) == nil {
+			hidden = append(hidden, string(f.Name()))
+		}
+	}
+	if want := []string{"enrollment_binding"}; !slices.Equal(hidden, want) {
+		t.Errorf("a client leaves out %v, want %v", hidden, want)
+	}
+}
+
+// TestSentinelEnrollmentBindingIsWriteOnly checks that only the two requests have a binding,
+// marked for redaction, and that no other message reaches one.
+func TestSentinelEnrollmentBindingIsWriteOnly(t *testing.T) {
+	carriers := map[protoreflect.FullName]bool{
+		"workfort.sentinel.v1.ReportConnectedClientRequest.enrollment_binding": true,
+		"workfort.sentinel.v1.DeviceFacts.enrollment_bindings":                 true,
+	}
+	mayReach := map[protoreflect.Name]bool{"ReportConnectedClientRequest": true, "DeviceFacts": true, "CheckInRequest": true}
+	found := 0
+	var reaches func(m protoreflect.MessageDescriptor, seen map[protoreflect.FullName]bool) bool
+	reaches = func(m protoreflect.MessageDescriptor, seen map[protoreflect.FullName]bool) bool {
+		if seen[m.FullName()] {
+			return false
+		}
+		seen[m.FullName()] = true
+		for i := range m.Fields().Len() {
+			f := m.Fields().Get(i)
+			if strings.Contains(string(f.Name()), "enrollment_binding") || f.Message() != nil && reaches(f.Message(), seen) {
+				return true
+			}
+		}
+		return false
+	}
+	for _, file := range sentinelFiles() {
+		for i := range file.Messages().Len() {
+			m := file.Messages().Get(i)
+			for j := range m.Fields().Len() {
+				f := m.Fields().Get(j)
+				if !strings.Contains(string(f.Name()), "enrollment_binding") {
+					continue
+				}
+				found++
+				if !carriers[f.FullName()] {
+					t.Errorf("%s must not be there", f.FullName())
+				}
+				if opts, _ := f.Options().(*descriptorpb.FieldOptions); !opts.GetDebugRedact() {
+					t.Errorf("%s isn't debug_redact", f.FullName())
+				}
+			}
+			if got := reaches(m, map[protoreflect.FullName]bool{}); got != mayReach[m.Name()] {
+				t.Errorf("%s reaches a binding: %v, want %v", m.FullName(), got, mayReach[m.Name()])
+			}
+		}
+	}
+	if found != len(carriers) {
+		t.Errorf("%d fields have a binding, want %d", found, len(carriers))
+	}
+}
+
+var sentinelBindingFormat = regexp.MustCompile(`^[A-Za-z0-9_-]{22,64}$`)
+
+func sentinelReportValid(r *sentinelv1.ReportConnectedClientRequest) bool {
+	if r.LatestKnownVersion != nil && (*r.LatestKnownVersion == "" || r.VersionCheckedAt == nil) {
+		return false
+	}
+	if utf8.RuneCountInString(r.ClientName) > 200 || strings.ContainsFunc(r.ClientName, unicode.IsControl) {
+		return false
+	}
+	b := r.EnrollmentBinding
+	return b == nil || sentinelBindingFormat.MatchString(*b) && *b != r.ClientId
+}
+
+func TestSentinelClientReports(t *testing.T) {
+	for _, v := range loadSentinelVectors(t).ClientReports {
+		r := &sentinelv1.ReportConnectedClientRequest{}
+		if err := protojson.Unmarshal(v.Body, r); err != nil {
+			t.Fatalf("%s: %v", v.ID, err)
+		}
+		if got := sentinelReportValid(r); got != v.Valid {
+			t.Errorf("%s: valid is %v, want %v", v.ID, got, v.Valid)
+		}
+	}
+}
+
+// sentinelVersion reads a version like 0.82.0. All in the vectors can be compared.
+func sentinelVersion(t *testing.T, s string) []int {
+	t.Helper()
+	var out []int
+	for p := range strings.SplitSeq(s, ".") {
+		n, err := strconv.Atoi(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		out = append(out, n)
+	}
+	return out
+}
+
+// TestSentinelClientLists checks which clients a list has, their order, and that the summary
+// is about exactly these.
+func TestSentinelClientLists(t *testing.T) {
+	type client struct {
+		user string
+		*sentinelv1.ReportConnectedClientRequest
+	}
+	rank := map[sentinelv1.UpdateCurrency]int{
+		sentinelv1.UpdateCurrency_UPDATE_CURRENCY_UPDATE_AVAILABLE: 0,
+		sentinelv1.UpdateCurrency_UPDATE_CURRENCY_UNSPECIFIED:      1,
+		sentinelv1.UpdateCurrency_UPDATE_CURRENCY_UP_TO_DATE:       2,
+	}
+	vectors := loadSentinelVectors(t)
+	for _, v := range vectors.ClientLists {
+		t.Run(v.ID, func(t *testing.T) {
+			bindings := map[string]bool{}
+			for _, d := range v.Devices {
+				facts := sentinelRead[*sentinelv1.DeviceFacts](t, d.Facts)
+				if d.State == "DEVICE_STATE_RELEASE_PENDING" || d.State == "DEVICE_STATE_RELEASED" || d.FactsGeneration != d.EnrollmentGeneration {
+					continue
+				}
+				for _, b := range facts.EnrollmentBindings {
+					bindings[b] = true
+				}
+			}
+			var list []client
+			summary := &sentinelv1.ConnectedClientSummary{}
+			for _, c := range vectors.ConnectedClients {
+				r := sentinelRead[*sentinelv1.ReportConnectedClientRequest](t, c.Report)
+				phone := r.ClientPlatform == "android"
+				if !v.ReadsAll && c.UserID != "usr_1" || v.UserID != "" && c.UserID != v.UserID ||
+					!phone && r.EnrollmentBinding != nil && bindings[*r.EnrollmentBinding] {
+					continue
+				}
+				list = append(list, client{c.UserID, r})
+				if phone {
+					summary.Phones++
+				} else {
+					summary.Computers++
+				}
+				switch r.VersionCurrency {
+				case sentinelv1.UpdateCurrency_UPDATE_CURRENCY_UPDATE_AVAILABLE:
+					summary.UpdatesAvailable++
+				case sentinelv1.UpdateCurrency_UPDATE_CURRENCY_UNSPECIFIED:
+					summary.Unknown++
+				}
+				if l := r.LatestKnownVersion; l != nil && (summary.NewestKnownVersion == nil ||
+					slices.Compare(sentinelVersion(t, *l), sentinelVersion(t, *summary.NewestKnownVersion)) > 0) {
+					summary.NewestKnownVersion = l
+				}
+			}
+			slices.SortFunc(list, func(a, b client) int {
+				return cmp.Or(cmp.Compare(rank[a.VersionCurrency], rank[b.VersionCurrency]),
+					cmp.Compare(a.user, b.user), cmp.Compare(a.ClientId, b.ClientId))
+			})
+			var got []string
+			for _, c := range list {
+				got = append(got, c.user+"/"+c.ClientId)
+			}
+			if !slices.Equal(got, v.Clients) {
+				t.Errorf("clients %v, want %v", got, v.Clients)
+			}
+			if want := sentinelRead[*sentinelv1.ConnectedClientSummary](t, v.Summary); !proto.Equal(summary, want) {
+				t.Errorf("summary %v, want %v", summary, want)
+			}
+		})
 	}
 }
 

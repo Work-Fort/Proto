@@ -22,7 +22,8 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// ConnectedClient is one installed app of one user, as it last reported. Read-only.
+// ConnectedClient is one installed app of one user, as it last reported. Read-only. It never
+// has the enrollment_binding of the report, and doesn't say whether there was one.
 type ConnectedClient struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// See ReportConnectedClientRequest. Unique only together with user_id.
@@ -40,9 +41,14 @@ type ConnectedClient struct {
 	// Absent: never, or not known.
 	VersionCheckedAt *timestamppb.Timestamp `protobuf:"bytes,8,opt,name=version_checked_at,json=versionCheckedAt,proto3" json:"version_checked_at,omitempty"`
 	// When Sentinel got the last report, by its own clock. Always there.
-	LastSeenAt    *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=last_seen_at,json=lastSeenAt,proto3" json:"last_seen_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	LastSeenAt *timestamppb.Timestamp `protobuf:"bytes,9,opt,name=last_seen_at,json=lastSeenAt,proto3" json:"last_seen_at,omitempty"`
+	// Reported, as in ReportConnectedClientRequest. Only to show. Empty: not known.
+	ClientName string `protobuf:"bytes,10,opt,name=client_name,json=clientName,proto3" json:"client_name,omitempty"`
+	// Reported, as in ReportConnectedClientRequest. Absent: not known, also when
+	// version_currency is UPDATE_AVAILABLE.
+	LatestKnownVersion *string `protobuf:"bytes,11,opt,name=latest_known_version,json=latestKnownVersion,proto3,oneof" json:"latest_known_version,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *ConnectedClient) Reset() {
@@ -138,6 +144,20 @@ func (x *ConnectedClient) GetLastSeenAt() *timestamppb.Timestamp {
 	return nil
 }
 
+func (x *ConnectedClient) GetClientName() string {
+	if x != nil {
+		return x.ClientName
+	}
+	return ""
+}
+
+func (x *ConnectedClient) GetLatestKnownVersion() string {
+	if x != nil && x.LatestKnownVersion != nil {
+		return *x.LatestKnownVersion
+	}
+	return ""
+}
+
 // ReportConnectedClientRequest says which version an app runs, when it connects to the Fort
 // and now and then after that. It replaces the last report with the same client_id of the
 // same user, so an absent field is not known any more.
@@ -165,8 +185,26 @@ type ReportConnectedClientRequest struct {
 	// When the app last looked for a newer version, by its own clock. Absent: never, and then
 	// the currency is UNSPECIFIED.
 	VersionCheckedAt *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=version_checked_at,json=versionCheckedAt,proto3" json:"version_checked_at,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Name of the computer or phone for people, for example its hostname, or Build.MODEL on
+	// Android. One line of plain text without control characters, at most 200 characters. Only
+	// to show: it identifies nothing, and two clients can have the same. Empty: not known.
+	ClientName string `protobuf:"bytes,8,opt,name=client_name,json=clientName,proto3" json:"client_name,omitempty"`
+	// The newest version that the last successful check found, in the channel that the app was
+	// installed from. Only together with the version_checked_at of that check: without it, this
+	// is refused. Never guessed, and never from another channel whose versions can't be compared
+	// with client_version.
+	//
+	// Absent: not known. That is also fine with UPDATE_AVAILABLE, because some channels only say
+	// that there is an update: Google Play gives an availableVersionCode, and no version name.
+	// Never sent empty.
+	LatestKnownVersion *string `protobuf:"bytes,9,opt,name=latest_known_version,json=latestKnownVersion,proto3,oneof" json:"latest_known_version,omitempty"`
+	// See "Enrollment binding". Random, made by the app for this Fort only: 22 to 64 characters
+	// of base64url, from at least 16 bytes. Never the client_id, and never an ID of the
+	// hardware. Write-only: no answer has it. Absent: the app registered none with a daemon, and
+	// the client is always listed. Never sent empty, and ignored on "android".
+	EnrollmentBinding *string `protobuf:"bytes,10,opt,name=enrollment_binding,json=enrollmentBinding,proto3,oneof" json:"enrollment_binding,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *ReportConnectedClientRequest) Reset() {
@@ -246,6 +284,27 @@ func (x *ReportConnectedClientRequest) GetVersionCheckedAt() *timestamppb.Timest
 		return x.VersionCheckedAt
 	}
 	return nil
+}
+
+func (x *ReportConnectedClientRequest) GetClientName() string {
+	if x != nil {
+		return x.ClientName
+	}
+	return ""
+}
+
+func (x *ReportConnectedClientRequest) GetLatestKnownVersion() string {
+	if x != nil && x.LatestKnownVersion != nil {
+		return *x.LatestKnownVersion
+	}
+	return ""
+}
+
+func (x *ReportConnectedClientRequest) GetEnrollmentBinding() string {
+	if x != nil && x.EnrollmentBinding != nil {
+		return *x.EnrollmentBinding
+	}
+	return ""
 }
 
 type ReportConnectedClientResponse struct {
@@ -359,19 +418,117 @@ func (x *ListConnectedClientsRequest) GetPageToken() string {
 	return ""
 }
 
-// ListConnectedClientsResponse is one page, by user_id and then client_id.
+// ConnectedClientSummary counts clients for the top of the list.
+//
+// It is about exactly the clients that the same request lists on all its pages together: only
+// those that the caller may read, without those that an enrollment binding leaves out, and
+// only those of user_id if that is set. Sentinel works it out before it cuts the pages, and
+// never from more. So a caller without devices:read learns no number or version from the
+// clients of others.
+type ConnectedClientSummary struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Clients on a phone: client_platform is "android".
+	Phones int32 `protobuf:"varint,1,opt,name=phones,proto3" json:"phones,omitempty"`
+	// All others. phones and computers add up to all clients.
+	Computers int32 `protobuf:"varint,2,opt,name=computers,proto3" json:"computers,omitempty"`
+	// version_currency is UPDATE_AVAILABLE.
+	UpdatesAvailable int32 `protobuf:"varint,3,opt,name=updates_available,json=updatesAvailable,proto3" json:"updates_available,omitempty"`
+	// version_currency is UNSPECIFIED. The clients that are in neither this nor
+	// updates_available are UP_TO_DATE.
+	Unknown int32 `protobuf:"varint,4,opt,name=unknown,proto3" json:"unknown,omitempty"`
+	// The newest latest_known_version of these clients. Absent when none has one, and when they
+	// are from channels whose versions can't be compared. Never worked out from client_version.
+	NewestKnownVersion *string `protobuf:"bytes,5,opt,name=newest_known_version,json=newestKnownVersion,proto3,oneof" json:"newest_known_version,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *ConnectedClientSummary) Reset() {
+	*x = ConnectedClientSummary{}
+	mi := &file_workfort_sentinel_v1_connected_client_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ConnectedClientSummary) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ConnectedClientSummary) ProtoMessage() {}
+
+func (x *ConnectedClientSummary) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_sentinel_v1_connected_client_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ConnectedClientSummary.ProtoReflect.Descriptor instead.
+func (*ConnectedClientSummary) Descriptor() ([]byte, []int) {
+	return file_workfort_sentinel_v1_connected_client_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *ConnectedClientSummary) GetPhones() int32 {
+	if x != nil {
+		return x.Phones
+	}
+	return 0
+}
+
+func (x *ConnectedClientSummary) GetComputers() int32 {
+	if x != nil {
+		return x.Computers
+	}
+	return 0
+}
+
+func (x *ConnectedClientSummary) GetUpdatesAvailable() int32 {
+	if x != nil {
+		return x.UpdatesAvailable
+	}
+	return 0
+}
+
+func (x *ConnectedClientSummary) GetUnknown() int32 {
+	if x != nil {
+		return x.Unknown
+	}
+	return 0
+}
+
+func (x *ConnectedClientSummary) GetNewestKnownVersion() string {
+	if x != nil && x.NewestKnownVersion != nil {
+		return *x.NewestKnownVersion
+	}
+	return ""
+}
+
+// ListConnectedClientsResponse is one page. The order is always by version_currency, then
+// user_id, then client_id, and page_token continues in it. The currencies are in this order,
+// which isn't the one of their numbers:
+//  1. UPDATE_AVAILABLE
+//  2. UNSPECIFIED, which is not known
+//  3. UP_TO_DATE
 type ListConnectedClientsResponse struct {
 	state   protoimpl.MessageState `protogen:"open.v1"`
 	Clients []*ConnectedClient     `protobuf:"bytes,1,rep,name=clients,proto3" json:"clients,omitempty"`
 	// Empty on the last page.
 	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	// Always there, on every page, and never only about the page. The same on all pages, unless
+	// a client or device changed in between.
+	Summary       *ConnectedClientSummary `protobuf:"bytes,3,opt,name=summary,proto3" json:"summary,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListConnectedClientsResponse) Reset() {
 	*x = ListConnectedClientsResponse{}
-	mi := &file_workfort_sentinel_v1_connected_client_proto_msgTypes[4]
+	mi := &file_workfort_sentinel_v1_connected_client_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -383,7 +540,7 @@ func (x *ListConnectedClientsResponse) String() string {
 func (*ListConnectedClientsResponse) ProtoMessage() {}
 
 func (x *ListConnectedClientsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_sentinel_v1_connected_client_proto_msgTypes[4]
+	mi := &file_workfort_sentinel_v1_connected_client_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -396,7 +553,7 @@ func (x *ListConnectedClientsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListConnectedClientsResponse.ProtoReflect.Descriptor instead.
 func (*ListConnectedClientsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_connected_client_proto_rawDescGZIP(), []int{4}
+	return file_workfort_sentinel_v1_connected_client_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *ListConnectedClientsResponse) GetClients() []*ConnectedClient {
@@ -413,11 +570,18 @@ func (x *ListConnectedClientsResponse) GetNextPageToken() string {
 	return ""
 }
 
+func (x *ListConnectedClientsResponse) GetSummary() *ConnectedClientSummary {
+	if x != nil {
+		return x.Summary
+	}
+	return nil
+}
+
 var File_workfort_sentinel_v1_connected_client_proto protoreflect.FileDescriptor
 
 const file_workfort_sentinel_v1_connected_client_proto_rawDesc = "" +
 	"\n" +
-	"+workfort/sentinel/v1/connected_client.proto\x12\x14workfort.sentinel.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a$workfort/sentinel/v1/inventory.proto\"\xd1\x03\n" +
+	"+workfort/sentinel/v1/connected_client.proto\x12\x14workfort.sentinel.v1\x1a\x1fgoogle/protobuf/timestamp.proto\x1a$workfort/sentinel/v1/inventory.proto\"\xc2\x04\n" +
 	"\x0fConnectedClient\x12\x1b\n" +
 	"\tclient_id\x18\x01 \x01(\tR\bclientId\x12\x17\n" +
 	"\auser_id\x18\x02 \x01(\tR\x06userId\x12'\n" +
@@ -429,8 +593,13 @@ const file_workfort_sentinel_v1_connected_client_proto_rawDesc = "" +
 	"\x10version_currency\x18\a \x01(\x0e2$.workfort.sentinel.v1.UpdateCurrencyR\x0fversionCurrency\x12H\n" +
 	"\x12version_checked_at\x18\b \x01(\v2\x1a.google.protobuf.TimestampR\x10versionCheckedAt\x12<\n" +
 	"\flast_seen_at\x18\t \x01(\v2\x1a.google.protobuf.TimestampR\n" +
-	"lastSeenAtB\x12\n" +
-	"\x10_install_channel\"\x87\x03\n" +
+	"lastSeenAt\x12\x1f\n" +
+	"\vclient_name\x18\n" +
+	" \x01(\tR\n" +
+	"clientName\x125\n" +
+	"\x14latest_known_version\x18\v \x01(\tH\x01R\x12latestKnownVersion\x88\x01\x01B\x12\n" +
+	"\x10_install_channelB\x17\n" +
+	"\x15_latest_known_version\"\xc8\x04\n" +
 	"\x1cReportConnectedClientRequest\x12\x1b\n" +
 	"\tclient_id\x18\x01 \x01(\tR\bclientId\x12'\n" +
 	"\x0fclient_platform\x18\x02 \x01(\tR\x0eclientPlatform\x12%\n" +
@@ -439,8 +608,15 @@ const file_workfort_sentinel_v1_connected_client_proto_rawDesc = "" +
 	"os_version\x18\x04 \x01(\tR\tosVersion\x12,\n" +
 	"\x0finstall_channel\x18\x05 \x01(\tH\x00R\x0einstallChannel\x88\x01\x01\x12O\n" +
 	"\x10version_currency\x18\x06 \x01(\x0e2$.workfort.sentinel.v1.UpdateCurrencyR\x0fversionCurrency\x12H\n" +
-	"\x12version_checked_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\x10versionCheckedAtB\x12\n" +
-	"\x10_install_channel\"^\n" +
+	"\x12version_checked_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\x10versionCheckedAt\x12\x1f\n" +
+	"\vclient_name\x18\b \x01(\tR\n" +
+	"clientName\x125\n" +
+	"\x14latest_known_version\x18\t \x01(\tH\x01R\x12latestKnownVersion\x88\x01\x01\x127\n" +
+	"\x12enrollment_binding\x18\n" +
+	" \x01(\tB\x03\x80\x01\x01H\x02R\x11enrollmentBinding\x88\x01\x01B\x12\n" +
+	"\x10_install_channelB\x17\n" +
+	"\x15_latest_known_versionB\x15\n" +
+	"\x13_enrollment_binding\"^\n" +
 	"\x1dReportConnectedClientResponse\x12=\n" +
 	"\x06client\x18\x01 \x01(\v2%.workfort.sentinel.v1.ConnectedClientR\x06client\"\x83\x01\n" +
 	"\x1bListConnectedClientsRequest\x12\x1c\n" +
@@ -449,10 +625,18 @@ const file_workfort_sentinel_v1_connected_client_proto_rawDesc = "" +
 	"\n" +
 	"page_token\x18\x03 \x01(\tR\tpageTokenB\n" +
 	"\n" +
-	"\b_user_id\"\x87\x01\n" +
+	"\b_user_id\"\xe5\x01\n" +
+	"\x16ConnectedClientSummary\x12\x16\n" +
+	"\x06phones\x18\x01 \x01(\x05R\x06phones\x12\x1c\n" +
+	"\tcomputers\x18\x02 \x01(\x05R\tcomputers\x12+\n" +
+	"\x11updates_available\x18\x03 \x01(\x05R\x10updatesAvailable\x12\x18\n" +
+	"\aunknown\x18\x04 \x01(\x05R\aunknown\x125\n" +
+	"\x14newest_known_version\x18\x05 \x01(\tH\x00R\x12newestKnownVersion\x88\x01\x01B\x17\n" +
+	"\x15_newest_known_version\"\xcf\x01\n" +
 	"\x1cListConnectedClientsResponse\x12?\n" +
 	"\aclients\x18\x01 \x03(\v2%.workfort.sentinel.v1.ConnectedClientR\aclients\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageTokenBCZAgithub.com/Work-Fort/Proto/gen/go/workfort/sentinel/v1;sentinelv1b\x06proto3"
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\x12F\n" +
+	"\asummary\x18\x03 \x01(\v2,.workfort.sentinel.v1.ConnectedClientSummaryR\asummaryBCZAgithub.com/Work-Fort/Proto/gen/go/workfort/sentinel/v1;sentinelv1b\x06proto3"
 
 var (
 	file_workfort_sentinel_v1_connected_client_proto_rawDescOnce sync.Once
@@ -466,29 +650,31 @@ func file_workfort_sentinel_v1_connected_client_proto_rawDescGZIP() []byte {
 	return file_workfort_sentinel_v1_connected_client_proto_rawDescData
 }
 
-var file_workfort_sentinel_v1_connected_client_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_workfort_sentinel_v1_connected_client_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_workfort_sentinel_v1_connected_client_proto_goTypes = []any{
 	(*ConnectedClient)(nil),               // 0: workfort.sentinel.v1.ConnectedClient
 	(*ReportConnectedClientRequest)(nil),  // 1: workfort.sentinel.v1.ReportConnectedClientRequest
 	(*ReportConnectedClientResponse)(nil), // 2: workfort.sentinel.v1.ReportConnectedClientResponse
 	(*ListConnectedClientsRequest)(nil),   // 3: workfort.sentinel.v1.ListConnectedClientsRequest
-	(*ListConnectedClientsResponse)(nil),  // 4: workfort.sentinel.v1.ListConnectedClientsResponse
-	(UpdateCurrency)(0),                   // 5: workfort.sentinel.v1.UpdateCurrency
-	(*timestamppb.Timestamp)(nil),         // 6: google.protobuf.Timestamp
+	(*ConnectedClientSummary)(nil),        // 4: workfort.sentinel.v1.ConnectedClientSummary
+	(*ListConnectedClientsResponse)(nil),  // 5: workfort.sentinel.v1.ListConnectedClientsResponse
+	(UpdateCurrency)(0),                   // 6: workfort.sentinel.v1.UpdateCurrency
+	(*timestamppb.Timestamp)(nil),         // 7: google.protobuf.Timestamp
 }
 var file_workfort_sentinel_v1_connected_client_proto_depIdxs = []int32{
-	5, // 0: workfort.sentinel.v1.ConnectedClient.version_currency:type_name -> workfort.sentinel.v1.UpdateCurrency
-	6, // 1: workfort.sentinel.v1.ConnectedClient.version_checked_at:type_name -> google.protobuf.Timestamp
-	6, // 2: workfort.sentinel.v1.ConnectedClient.last_seen_at:type_name -> google.protobuf.Timestamp
-	5, // 3: workfort.sentinel.v1.ReportConnectedClientRequest.version_currency:type_name -> workfort.sentinel.v1.UpdateCurrency
-	6, // 4: workfort.sentinel.v1.ReportConnectedClientRequest.version_checked_at:type_name -> google.protobuf.Timestamp
+	6, // 0: workfort.sentinel.v1.ConnectedClient.version_currency:type_name -> workfort.sentinel.v1.UpdateCurrency
+	7, // 1: workfort.sentinel.v1.ConnectedClient.version_checked_at:type_name -> google.protobuf.Timestamp
+	7, // 2: workfort.sentinel.v1.ConnectedClient.last_seen_at:type_name -> google.protobuf.Timestamp
+	6, // 3: workfort.sentinel.v1.ReportConnectedClientRequest.version_currency:type_name -> workfort.sentinel.v1.UpdateCurrency
+	7, // 4: workfort.sentinel.v1.ReportConnectedClientRequest.version_checked_at:type_name -> google.protobuf.Timestamp
 	0, // 5: workfort.sentinel.v1.ReportConnectedClientResponse.client:type_name -> workfort.sentinel.v1.ConnectedClient
 	0, // 6: workfort.sentinel.v1.ListConnectedClientsResponse.clients:type_name -> workfort.sentinel.v1.ConnectedClient
-	7, // [7:7] is the sub-list for method output_type
-	7, // [7:7] is the sub-list for method input_type
-	7, // [7:7] is the sub-list for extension type_name
-	7, // [7:7] is the sub-list for extension extendee
-	0, // [0:7] is the sub-list for field type_name
+	4, // 7: workfort.sentinel.v1.ListConnectedClientsResponse.summary:type_name -> workfort.sentinel.v1.ConnectedClientSummary
+	8, // [8:8] is the sub-list for method output_type
+	8, // [8:8] is the sub-list for method input_type
+	8, // [8:8] is the sub-list for extension type_name
+	8, // [8:8] is the sub-list for extension extendee
+	0, // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_workfort_sentinel_v1_connected_client_proto_init() }
@@ -500,13 +686,14 @@ func file_workfort_sentinel_v1_connected_client_proto_init() {
 	file_workfort_sentinel_v1_connected_client_proto_msgTypes[0].OneofWrappers = []any{}
 	file_workfort_sentinel_v1_connected_client_proto_msgTypes[1].OneofWrappers = []any{}
 	file_workfort_sentinel_v1_connected_client_proto_msgTypes[3].OneofWrappers = []any{}
+	file_workfort_sentinel_v1_connected_client_proto_msgTypes[4].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_sentinel_v1_connected_client_proto_rawDesc), len(file_workfort_sentinel_v1_connected_client_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

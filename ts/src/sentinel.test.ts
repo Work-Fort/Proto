@@ -63,6 +63,17 @@ interface Vectors {
   // classes are in the order of the Fort. Without a request the user never set pins, and
   // without pins the request is refused.
   class_pins: { id: string; classes: string[]; request?: JsonValue; classes_now?: string[]; pins?: JsonValue }[];
+  client_reports: Checked[];
+  connected_clients: { user_id: string; report: JsonValue }[];
+  // Without reads_all the caller is usr_1. facts_generation is that of the last check-in.
+  client_lists: {
+    id: string;
+    devices: { state: string; enrollment_generation: number; facts_generation: number; facts: JsonValue }[];
+    reads_all: boolean;
+    user_id?: string;
+    clients: string[];
+    summary: JsonValue;
+  }[];
 }
 
 const vectors = JSON.parse(
@@ -291,6 +302,50 @@ function pinsAfter(classes: string[], now: string[], r?: proto.SetDeviceClassPin
   return create(proto.DeviceClassPinsSchema, { customized: true, classIds: now.filter((id) => classIds.includes(id)) });
 }
 
+function reportValid(r: proto.ReportConnectedClientRequest): boolean {
+  if (r.latestKnownVersion !== undefined && (r.latestKnownVersion === "" || !r.versionCheckedAt)) return false;
+  if ([...r.clientName].length > 200 || /\p{Cc}/u.test(r.clientName)) return false;
+  const b = r.enrollmentBinding;
+  return b === undefined || (/^[A-Za-z0-9_-]{22,64}$/.test(b) && b !== r.clientId);
+}
+
+const currencyOrder = [UpdateCurrency.UPDATE_AVAILABLE, UpdateCurrency.UNSPECIFIED, UpdateCurrency.UP_TO_DATE];
+const compareText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
+
+// All versions in the vectors can be compared.
+const compareVersions = (a: string, b: string) => a.localeCompare(b, "en", { numeric: true });
+
+function listClients(v: Vectors["client_lists"][number]): { clients: string[]; summary: proto.ConnectedClientSummary } {
+  const bindings = new Set(
+    v.devices
+      .filter((d) => !["DEVICE_STATE_RELEASE_PENDING", "DEVICE_STATE_RELEASED"].includes(d.state))
+      .filter((d) => d.facts_generation === d.enrollment_generation)
+      .flatMap((d) => read(proto.DeviceFactsSchema, d.facts).enrollmentBindings),
+  );
+  const list = vectors.connected_clients
+    .map((c) => ({ user: c.user_id, r: read(proto.ReportConnectedClientRequestSchema, c.report) }))
+    .filter((c) => (v.reads_all || c.user === "usr_1") && (v.user_id === undefined || c.user === v.user_id))
+    .filter(({ r }) => r.clientPlatform === "android" || !r.enrollmentBinding || !bindings.has(r.enrollmentBinding))
+    .sort(
+      (a, b) =>
+        currencyOrder.indexOf(a.r.versionCurrency) - currencyOrder.indexOf(b.r.versionCurrency) ||
+        compareText(a.user, b.user) ||
+        compareText(a.r.clientId, b.r.clientId),
+    );
+  const count = (is: (r: proto.ReportConnectedClientRequest) => boolean) => list.filter(({ r }) => is(r)).length;
+  const versions = list.flatMap(({ r }) => r.latestKnownVersion ?? []).sort(compareVersions);
+  return {
+    clients: list.map((c) => `${c.user}/${c.r.clientId}`),
+    summary: create(proto.ConnectedClientSummarySchema, {
+      phones: count((r) => r.clientPlatform === "android"),
+      computers: count((r) => r.clientPlatform !== "android"),
+      updatesAvailable: count((r) => r.versionCurrency === UpdateCurrency.UPDATE_AVAILABLE),
+      unknown: count((r) => r.versionCurrency === UpdateCurrency.UNSPECIFIED),
+      newestKnownVersion: versions.at(-1),
+    }),
+  };
+}
+
 describe("workfort.sentinel.v1", () => {
   it.each(vectors.messages)("keeps $id", ({ type, body }) => {
     const schema = schemaOf(type);
@@ -394,7 +449,30 @@ describe("workfort.sentinel.v1", () => {
     const reported = proto.ReportConnectedClientRequestSchema.fields.map((f) => f.name);
     const client = proto.ConnectedClientSchema.fields.map((f) => f.name);
     expect(client.filter((f) => !reported.includes(f))).toEqual(["user_id", "last_seen_at"]);
-    expect(reported.filter((f) => !client.includes(f))).toEqual([]);
+    expect(reported.filter((f) => !client.includes(f))).toEqual(["enrollment_binding"]);
+  });
+
+  it("has an enrollment binding only in the two requests, and marks it debug_redact", () => {
+    const fields = files.flatMap((f) => f.messages).flatMap((m) => m.fields);
+    const bindings = fields.filter((f) => f.name.includes("enrollment_binding"));
+    expect(bindings.map((f) => `${f.parent.name}.${f.name}`).sort()).toEqual([
+      "DeviceFacts.enrollment_bindings",
+      "ReportConnectedClientRequest.enrollment_binding",
+    ]);
+    for (const f of bindings) expect(f.proto.options?.debugRedact, f.name).toBe(true);
+    // The facts are only ever sent to Sentinel.
+    const holders = fields.filter((f) => f.message === proto.DeviceFactsSchema);
+    expect(holders.map((f) => f.parent.name)).toEqual(["CheckInRequest"]);
+  });
+
+  it.each(vectors.client_reports)("client report $id", (v) => {
+    expect(reportValid(fromJson(proto.ReportConnectedClientRequestSchema, v.body))).toBe(v.valid);
+  });
+
+  it.each(vectors.client_lists)("client list $id", (v) => {
+    const got = listClients(v);
+    expect(got.clients).toEqual(v.clients);
+    expect(got.summary).toEqual(read(proto.ConnectedClientSummarySchema, v.summary));
   });
 
   it.each(vectors.class_pins)("class pins $id", (v) => {

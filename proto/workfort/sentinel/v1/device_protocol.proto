@@ -127,6 +127,17 @@ message DeviceFacts {
   // IANA name of the time zone that the device is set to, for example "America/Edmonton".
   // Empty: not known. Sentinel needs it for a RestartNotice at a local time.
   string time_zone = 18;
+  // The bindings that apps on this device have registered with the daemon for this Fort and
+  // that are active now, each once: see "Enrollment binding" in connected_client.proto. Each is
+  // 22 to 64 characters of base64url, from at least 16 bytes.
+  //
+  // They count only for the enrollment_generation of the DeviceRequestProof that signs this
+  // check-in, and replace those of the check-in before, so none clears them. Releasing the
+  // device clears them too. They only keep the same computer from being shown twice: they are
+  // no proof of who the device or an app is, and give no right.
+  //
+  // Write-only: a Device and all other answers never have them. Never log them.
+  repeated string enrollment_bindings = 19 [debug_redact = true];
 }
 
 // OperationStatus is an operation as the device has it on its own disk.
@@ -312,9 +323,10 @@ message ReleaseAckResponse {
 // The daemon has a Unix socket that every user of the device may open, and takes the local
 // user from the socket itself (SO_PEERCRED). It sends a
 // LocalDeviceStatus as one line of snake_case ProtoJSON when somebody connects and after
-// every change. The only thing that it reads is a RestartDecision, also as one line; the
-// answer is the next status. Nothing else can be asked for: no release, no command, no
-// enrollment.
+// every change. It reads a RestartDecision, also as one line; the answer is the next status.
+// An app can also register its enrollment binding (DeviceFacts.enrollment_bindings) here. How
+// it does that is between the app and the daemon, and not part of this contract. Nothing else
+// can be asked for: no release, no command, no enrollment.
 
 // LocalActivityKind is what the Fort does on the device.
 enum LocalActivityKind {
@@ -335,7 +347,7 @@ message LocalActivity {
 }
 
 // LocalDeviceStatus is what everybody who uses the device may know. Read-only. It has no
-// credential, token, key or output.
+// credential, token, key, enrollment binding or output.
 message LocalDeviceStatus {
   // Empty when no Fort manages the device. Then the rest is empty too.
   string fort_id = 1;
