@@ -959,6 +959,10 @@ message WorkflowHandoffMetadata {
   // Public source repository: an absolute https URL of at most 2048 characters, without a
   // user, password, query or fragment.
   optional string source_repo = 7 [json_name = "source_repo"];
+  // As CatalogWorkflow.license: the SPDX license identifier that the person chose in the Fort,
+  // such as "Apache-2.0". At most 64 characters. Absent: they choose it in the form. An older
+  // Armory refuses a request that has it, so Armory is updated before a Fort sends it.
+  optional string license = 8;
 }
 
 // CreateWorkflowHandoffRequest leaves a bundle with Armory.

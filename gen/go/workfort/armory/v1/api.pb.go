@@ -4186,7 +4186,11 @@ type WorkflowHandoffMetadata struct {
 	Version *string `protobuf:"bytes,6,opt,name=version,proto3,oneof" json:"version,omitempty"`
 	// Public source repository: an absolute https URL of at most 2048 characters, without a
 	// user, password, query or fragment.
-	SourceRepo    *string `protobuf:"bytes,7,opt,name=source_repo,proto3,oneof" json:"source_repo,omitempty"`
+	SourceRepo *string `protobuf:"bytes,7,opt,name=source_repo,proto3,oneof" json:"source_repo,omitempty"`
+	// As CatalogWorkflow.license: the SPDX license identifier that the person chose in the Fort,
+	// such as "Apache-2.0". At most 64 characters. Absent: they choose it in the form. An older
+	// Armory refuses a request that has it, so Armory is updated before a Fort sends it.
+	License       *string `protobuf:"bytes,8,opt,name=license,proto3,oneof" json:"license,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -4266,6 +4270,13 @@ func (x *WorkflowHandoffMetadata) GetVersion() string {
 func (x *WorkflowHandoffMetadata) GetSourceRepo() string {
 	if x != nil && x.SourceRepo != nil {
 		return *x.SourceRepo
+	}
+	return ""
+}
+
+func (x *WorkflowHandoffMetadata) GetLicense() string {
+	if x != nil && x.License != nil {
+		return *x.License
 	}
 	return ""
 }
@@ -4921,7 +4932,7 @@ const file_workfort_armory_v1_api_proto_rawDesc = "" +
 	"\x05items\x18\x01 \x03(\v2\".workfort.armory.v1.WorkflowReviewR\x05items\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\rR\x05total\x12\x12\n" +
 	"\x04page\x18\x03 \x01(\rR\x04page\x12\x14\n" +
-	"\x05limit\x18\x04 \x01(\rR\x05limit\"\xfb\x01\n" +
+	"\x05limit\x18\x04 \x01(\rR\x05limit\"\xa6\x02\n" +
 	"\x17WorkflowHandoffMetadata\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x18\n" +
 	"\asummary\x18\x02 \x01(\tR\asummary\x12 \n" +
@@ -4929,10 +4940,13 @@ const file_workfort_armory_v1_api_proto_rawDesc = "" +
 	"\bcategory\x18\x04 \x01(\tR\bcategory\x12\x12\n" +
 	"\x04tags\x18\x05 \x03(\tR\x04tags\x12\x1d\n" +
 	"\aversion\x18\x06 \x01(\tH\x00R\aversion\x88\x01\x01\x12%\n" +
-	"\vsource_repo\x18\a \x01(\tH\x01R\vsource_repo\x88\x01\x01B\n" +
+	"\vsource_repo\x18\a \x01(\tH\x01R\vsource_repo\x88\x01\x01\x12\x1d\n" +
+	"\alicense\x18\b \x01(\tH\x02R\alicense\x88\x01\x01B\n" +
 	"\n" +
 	"\b_versionB\x0e\n" +
-	"\f_source_repo\"\x91\x01\n" +
+	"\f_source_repoB\n" +
+	"\n" +
+	"\b_license\"\x91\x01\n" +
 	"\x1cCreateWorkflowHandoffRequest\x12\x16\n" +
 	"\x06bundle\x18\x01 \x01(\tR\x06bundle\x12L\n" +
 	"\bmetadata\x18\x02 \x01(\v2+.workfort.armory.v1.WorkflowHandoffMetadataH\x00R\bmetadata\x88\x01\x01B\v\n" +

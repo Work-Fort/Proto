@@ -40,6 +40,7 @@ describe("workflow handoffs", () => {
     const taken = fromJson(proto.ClaimWorkflowHandoffResponseSchema, bodyOf("claimed"));
     expect(taken.bundle).toBe(left.bundle);
     expect(taken.metadata).toEqual(left.metadata);
+    expect(taken.metadata?.license).toBe("Apache-2.0");
     for (const id of ["create", "claimed"]) expect(JSON.stringify(bodyOf(id))).not.toContain(vectors.token);
   });
 
