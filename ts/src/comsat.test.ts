@@ -41,8 +41,8 @@ function schemaOf(type: string): DescMessage {
 
 describe("Comsat", () => {
   // Two packages with the same name would both drop out of `export *`.
-  // Flow has these two names, so here they have a prefix.
-  const prefixed = ["Schedule", "ListSchedulesResponse"];
+  // Flow has these names, so here they have a prefix.
+  const prefixed = ["Schedule", "ListSchedulesResponse", "EscalationEpisode"];
 
   it("exports every message and enum", () => {
     const exported = proto as unknown as Record<string, unknown>;
@@ -52,6 +52,7 @@ describe("Comsat", () => {
     }
     expect(proto.ScheduleSchema.typeName).toBe("workfort.flow.v1.Schedule");
     expect(proto.ListSchedulesResponseSchema.typeName).toBe("workfort.flow.v1.ListSchedulesResponse");
+    expect(proto.EscalationEpisodeSchema.typeName).toBe("workfort.flow.v1.EscalationEpisode");
   });
 
   it.each(vectors.messages)("keeps $id", ({ type, body }) => {

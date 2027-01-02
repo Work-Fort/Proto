@@ -383,17 +383,22 @@ export {
   GetNotificationsResponseSchema as FlowGetNotificationsResponseSchema,
 } from "./gen/workfort/flow/v1/push_api_pb.js";
 
-// Flow and Comsat both have a Schedule and a ListSchedulesResponse. The plain names
-// stay Flow's; Comsat's have a prefix here.
+// Flow and Comsat both have a Schedule, a ListSchedulesResponse and an
+// EscalationEpisode. The plain names stay Flow's; Comsat's have a prefix here.
 export {
   type Schedule,
   ScheduleSchema,
   type ListSchedulesResponse,
   ListSchedulesResponseSchema,
 } from "./gen/workfort/flow/v1/schedule_pb.js";
+export { type EscalationEpisode, EscalationEpisodeSchema } from "./gen/workfort/flow/v1/escalation_pb.js";
 export {
   type Schedule as ComsatSchedule,
   ScheduleSchema as ComsatScheduleSchema,
   type ListSchedulesResponse as ComsatListSchedulesResponse,
   ListSchedulesResponseSchema as ComsatListSchedulesResponseSchema,
 } from "./gen/workfort/comsat/v1/schedule_pb.js";
+export {
+  type EscalationEpisode as ComsatEscalationEpisode,
+  EscalationEpisodeSchema as ComsatEscalationEpisodeSchema,
+} from "./gen/workfort/comsat/v1/escalation_pb.js";
