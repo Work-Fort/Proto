@@ -44,6 +44,14 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armory
 // Withdrawing takes no body and sets the status to "withdrawn". If the
 // submission is no longer pending, Armory answers 409.
 //
+// Workflows have submissions of their own, with the same rules, and the routes of one kind
+// never return the other (see WorkflowSubmission):
+//   GET  /api/v1/workflow-submissions/mine?page=&limit=  -> ListMyWorkflowSubmissionsResponse
+//   GET  /api/v1/workflow-submissions/{id}               -> WorkflowSubmissionResponse
+//   POST /api/v1/workflow-submissions                    SubmitWorkflowRequest -> WorkflowSubmissionResponse
+//   PUT  /api/v1/workflow-submissions/{id}               SubmitWorkflowRequest -> WorkflowSubmissionResponse
+//   POST /api/v1/workflow-submissions/{id}/withdraw      -> WorkflowSubmissionResponse
+//
 // Signed-in users, for their own watchlist only (see WatchlistEntry):
 //   GET    /api/v1/watchlist?page=&limit=            -> ListWatchlistResponse
 //   POST   /api/v1/watchlist                         WatchEntryRequest (204)
@@ -52,6 +60,12 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armory
 // Admins:
 //   GET  /api/v1/admin/submissions?status=&page=&limit=  -> ListAdminSubmissionsResponse
 //   GET  /api/v1/admin/submissions/{id}            -> GetAdminSubmissionResponse
+//   GET  /api/v1/admin/workflow-submissions?status=&page=&limit=  -> ListWorkflowReviewsResponse
+//   GET  /api/v1/admin/workflow-submissions/{id}   -> WorkflowReviewResponse
+//   POST /api/v1/admin/workflow-submissions/{id}/approve
+//                             ApproveSubmissionRequest -> WorkflowSubmissionResponse
+//   POST /api/v1/admin/workflow-submissions/{id}/reject
+//                             RejectSubmissionRequest -> WorkflowSubmissionResponse
 //   GET  /api/v1/admin/verifications/regressions?shell_version=&page=&limit=
 //                             ListCandidateRegressionsRequest -> ListCandidateRegressionsResponse
 //   POST /api/v1/admin/submissions/{id}/approve    ApproveSubmissionRequest -> SubmissionResponse
@@ -734,4 +748,121 @@ message WatchEntryRequest {
 message UnwatchEntryRequest {
   CatalogEntryKind entry_kind = 1 [json_name = "entry_kind"];
   string entry_id = 2 [json_name = "entry_id"];
+}
+
+// WorkflowSubmission is a workflow waiting for review, or the result of the review. It is
+// a Submission for a workflow.
+//
+// Cases for this message and those below: contract-tests/armory_workflow_submissions_v1.json.
+message WorkflowSubmission {
+  string id = 1;
+  // As Submission.status: "pending", "approved", "rejected" or "withdrawn". An open value:
+  // treat an unknown one as not pending.
+  string status = 2;
+  // The latest revision, from 1. An approval or rejection must name it.
+  uint32 revision = 3;
+  // The workflow in that revision, with what Armory writes itself: the digest, size and
+  // summary of the bundle, entry_digest, and icon_url if the revision has an icon. Nobody can
+  // download from bundle_url before the workflow is published: the text is in
+  // WorkflowSubmissionResponse.bundle.
+  CatalogWorkflow workflow = 4;
+  // The publisher's note on that revision.
+  optional string note = 5;
+  // The note of an approval or the reason of a rejection.
+  optional string review_note = 6 [json_name = "review_note"];
+  // When revision 1 was submitted.
+  string created_at = 7 [json_name = "created_at"];
+  // When the submission last changed.
+  string updated_at = 8 [json_name = "updated_at"];
+  // Who submitted it, as in Submission.
+  uint64 submitter_github_id = 9 [json_name = "submitter_github_id"];
+  // The submitter's login when submitting. For display only.
+  string submitter_github_login = 10 [json_name = "submitter_github_login"];
+  // The icon in that revision, as in SubmitWorkflowRequest. An edit has to send it again to
+  // keep the icon.
+  optional string icon_sha256 = 11 [json_name = "icon_sha256"];
+  // 12 is Submission.verifications. Workflows have none.
+  reserved 12;
+  // As Submission.submitter_account.
+  optional AccountIdentity submitter_account = 13 [json_name = "submitter_account"];
+}
+
+// SubmitWorkflowRequest submits a new workflow or a new version of one that the caller owns
+// (POST), or edits a pending submission by adding a revision (PUT). As in
+// UpdateSubmissionRequest, the new revision replaces the last one as a whole.
+message SubmitWorkflowRequest {
+  // What the publisher writes about the workflow. Leave icon_url, bundle_digest,
+  // bundle_size_bytes, bundle_url, preview_summary, entry_digest and security_scan unset, and
+  // media_type and url of a preview asset too: Armory writes them, and refuses a request that
+  // has one of them, whatever its value (422 "invalid_manifest"). So write the request with
+  // the wire helpers, which leave out what is unset, and not with the options for catalog.json.
+  // An edit can't change the workflow's id.
+  CatalogWorkflow workflow = 1;
+  // The exact text of the bundle, a workfort.flow.v1.WorkflowBundle as canonical JSON, of at
+  // most 524288 bytes (512 KiB) in UTF-8. It is a string and not an object, because
+  // CatalogWorkflow.bundle_digest is that of these bytes: never parse it and write it again.
+  string bundle = 2;
+  // SHA-256 of an icon uploaded to Armory, as 64 lowercase hex characters.
+  // Absent means the generic icon.
+  optional string icon_sha256 = 3 [json_name = "icon_sha256"];
+  // Message to the reviewer. Never published.
+  optional string note = 4;
+  // Only for an edit: the revision that it is based on. If it is no longer the latest, Armory
+  // answers 409. Absent skips this check. Armory refuses a new submission that has it.
+  optional uint32 expected_revision = 5 [json_name = "expected_revision"];
+}
+
+// WorkflowSubmissionResponse is one submission, as read or after a change.
+message WorkflowSubmissionResponse {
+  WorkflowSubmission submission = 1;
+  // The exact text of the bundle in the latest revision, as in SubmitWorkflowRequest. Only in
+  // the response of GET /api/v1/workflow-submissions/{id}: absent after a change. Publishers
+  // wrote it: show it as plain text.
+  optional string bundle = 2;
+}
+
+// ListMyWorkflowSubmissionsResponse is one page of GET /api/v1/workflow-submissions/mine: the
+// caller's submissions with any status, newest first, without their bundles.
+message ListMyWorkflowSubmissionsResponse {
+  repeated WorkflowSubmission items = 1;
+  // The caller's submissions of workflows, on all pages.
+  uint32 total = 2;
+  // This page, from 1.
+  uint32 page = 3;
+  // Most items on a page, as applied by the server.
+  uint32 limit = 4;
+}
+
+// WorkflowReview is a submission with what an admin needs to review it, as
+// AdminSubmissionReview is for an app.
+message WorkflowReview {
+  // With the workflow and icon of the latest revision.
+  WorkflowSubmission submission = 1;
+  // The workflow as published now, to compare with submission.workflow. Absent if it is not
+  // published: a new workflow, or a delisted one. Without security_scan.
+  optional CatalogWorkflow published_workflow = 2 [json_name = "published_workflow"];
+  // About the latest revision, such as "previously_delisted" or "icon_changed". Never one
+  // about verifications.
+  repeated ReviewWarning warnings = 3;
+}
+
+// WorkflowReviewResponse is the response of GET /api/v1/admin/workflow-submissions/{id}.
+message WorkflowReviewResponse {
+  WorkflowReview review = 1;
+  // The exact text of the bundle in the latest revision, as in SubmitWorkflowRequest.
+  optional string bundle = 2;
+  // The exact text of the bundle of review.published_workflow. Absent if that is.
+  optional string published_bundle = 3 [json_name = "published_bundle"];
+}
+
+// ListWorkflowReviewsResponse is one page of GET /api/v1/admin/workflow-submissions, without
+// the bundles.
+message ListWorkflowReviewsResponse {
+  repeated WorkflowReview items = 1;
+  // Submissions that match the status, on all pages.
+  uint32 total = 2;
+  // This page, from 1.
+  uint32 page = 3;
+  // Most items on a page, as applied by the server.
+  uint32 limit = 4;
 }

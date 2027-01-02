@@ -15,7 +15,7 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file workfort/armory/v1/api.proto.
  */
 export const file_workfort_armory_v1_api: GenFile = /*@__PURE__*/
-  fileDesc("Chx3b3JrZm9ydC9hcm1vcnkvdjEvYXBpLnByb3RvEhJ3b3JrZm9ydC5hcm1vcnkudjEiLQoKQWNjb3VudEtleRIOCgZpc3N1ZXIYASABKAkSDwoHc3ViamVjdBgCIAEoCSKYAQoPQWNjb3VudElkZW50aXR5EisKA2tleRgBIAEoCzIeLndvcmtmb3J0LmFybW9yeS52MS5BY2NvdW50S2V5EhMKBmhhbmRsZRgCIAEoCUgAiAEBEicKDGRpc3BsYXlfbmFtZRgDIAEoCUgBUgxkaXNwbGF5X25hbWWIAQFCCQoHX2hhbmRsZUIPCg1fZGlzcGxheV9uYW1lIqECCgpBcHBTdW1tYXJ5EisKA2FwcBgBIAEoCzIeLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQXBwEiAKC293bmVyX2xvZ2luGAIgASgJUgtvd25lcl9sb2dpbhIeCgpjcmVhdGVkX2F0GAMgASgJUgpjcmVhdGVkX2F0Eh4KCnVwZGF0ZWRfYXQYBCABKAlSCnVwZGF0ZWRfYXQSJwoMb3duZXJfaGFuZGxlGAUgASgJSABSDG93bmVyX2hhbmRsZYgBARIzChJvd25lcl9kaXNwbGF5X25hbWUYBiABKAlIAVISb3duZXJfZGlzcGxheV9uYW1liAEBQg8KDV9vd25lcl9oYW5kbGVCFQoTX293bmVyX2Rpc3BsYXlfbmFtZSKgAgoJQXBwRGV0YWlsEisKA2FwcBgBIAEoCzIeLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQXBwEiAKC293bmVyX2xvZ2luGAIgASgJUgtvd25lcl9sb2dpbhIeCgpjcmVhdGVkX2F0GAMgASgJUgpjcmVhdGVkX2F0Eh4KCnVwZGF0ZWRfYXQYBCABKAlSCnVwZGF0ZWRfYXQSJwoMb3duZXJfaGFuZGxlGAUgASgJSABSDG93bmVyX2hhbmRsZYgBARIzChJvd25lcl9kaXNwbGF5X25hbWUYBiABKAlIAVISb3duZXJfZGlzcGxheV9uYW1liAEBQg8KDV9vd25lcl9oYW5kbGVCFQoTX293bmVyX2Rpc3BsYXlfbmFtZSJtChBMaXN0QXBwc1Jlc3BvbnNlEi0KBWl0ZW1zGAEgAygLMh4ud29ya2ZvcnQuYXJtb3J5LnYxLkFwcFN1bW1hcnkSDQoFdG90YWwYAiABKA0SDAoEcGFnZRgDIAEoDRINCgVsaW1pdBgEIAEoDSI8Cg5HZXRBcHBSZXNwb25zZRIqCgNhcHAYASABKAsyHS53b3JrZm9ydC5hcm1vcnkudjEuQXBwRGV0YWlsIrcCChZDYXRhbG9nV29ya2Zsb3dTdW1tYXJ5EjUKCHdvcmtmbG93GAEgASgLMiMud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dXb3JrZmxvdxIgCgtvd25lcl9sb2dpbhgCIAEoCVILb3duZXJfbG9naW4SHgoKY3JlYXRlZF9hdBgDIAEoCVIKY3JlYXRlZF9hdBIeCgp1cGRhdGVkX2F0GAQgASgJUgp1cGRhdGVkX2F0EicKDG93bmVyX2hhbmRsZRgFIAEoCUgAUgxvd25lcl9oYW5kbGWIAQESMwoSb3duZXJfZGlzcGxheV9uYW1lGAYgASgJSAFSEm93bmVyX2Rpc3BsYXlfbmFtZYgBAUIPCg1fb3duZXJfaGFuZGxlQhUKE19vd25lcl9kaXNwbGF5X25hbWUitgIKFUNhdGFsb2dXb3JrZmxvd0RldGFpbBI1Cgh3b3JrZmxvdxgBIAEoCzIjLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nV29ya2Zsb3cSIAoLb3duZXJfbG9naW4YAiABKAlSC293bmVyX2xvZ2luEh4KCmNyZWF0ZWRfYXQYAyABKAlSCmNyZWF0ZWRfYXQSHgoKdXBkYXRlZF9hdBgEIAEoCVIKdXBkYXRlZF9hdBInCgxvd25lcl9oYW5kbGUYBSABKAlIAFIMb3duZXJfaGFuZGxliAEBEjMKEm93bmVyX2Rpc3BsYXlfbmFtZRgGIAEoCUgBUhJvd25lcl9kaXNwbGF5X25hbWWIAQFCDwoNX293bmVyX2hhbmRsZUIVChNfb3duZXJfZGlzcGxheV9uYW1lIoUBChxMaXN0Q2F0YWxvZ1dvcmtmbG93c1Jlc3BvbnNlEjkKBWl0ZW1zGAEgAygLMioud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dXb3JrZmxvd1N1bW1hcnkSDQoFdG90YWwYAiABKA0SDAoEcGFnZRgDIAEoDRINCgVsaW1pdBgEIAEoDSJZChpHZXRDYXRhbG9nV29ya2Zsb3dSZXNwb25zZRI7Cgh3b3JrZmxvdxgBIAEoCzIpLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nV29ya2Zsb3dEZXRhaWwiLgoPQ2F0ZWdvcnlTdW1tYXJ5EgwKBG5hbWUYASABKAkSDQoFY291bnQYAiABKA0iUQoWTGlzdENhdGVnb3JpZXNSZXNwb25zZRI3CgpjYXRlZ29yaWVzGAEgAygLMiMud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGVnb3J5U3VtbWFyeSJACg5IZWFsdGhSZXNwb25zZRIOCgZzdGF0dXMYASABKAkSHgoKdXBkYXRlZF9hdBgCIAEoCVIKdXBkYXRlZF9hdCKZAQoXQ3JlYXRlU3VibWlzc2lvblJlcXVlc3QSKwoDYXBwGAEgASgLMh4ud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dBcHASJQoLaWNvbl9zaGEyNTYYAiABKAlIAFILaWNvbl9zaGEyNTaIAQESEQoEbm90ZRgDIAEoCUgBiAEBQg4KDF9pY29uX3NoYTI1NkIHCgVfbm90ZSLiAQoXVXBkYXRlU3VibWlzc2lvblJlcXVlc3QSKwoDYXBwGAEgASgLMh4ud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dBcHASJQoLaWNvbl9zaGEyNTYYAiABKAlIAFILaWNvbl9zaGEyNTaIAQESEQoEbm90ZRgDIAEoCUgBiAEBEjEKEWV4cGVjdGVkX3JldmlzaW9uGAQgASgNSAJSEWV4cGVjdGVkX3JldmlzaW9uiAEBQg4KDF9pY29uX3NoYTI1NkIHCgVfbm90ZUIUChJfZXhwZWN0ZWRfcmV2aXNpb24iSAoYQXBwcm92ZVN1Ym1pc3Npb25SZXF1ZXN0EhAKCHJldmlzaW9uGAEgASgNEhEKBG5vdGUYAiABKAlIAIgBAUIHCgVfbm90ZSI7ChdSZWplY3RTdWJtaXNzaW9uUmVxdWVzdBIQCghyZXZpc2lvbhgBIAEoDRIOCgZyZWFzb24YAiABKAkiIgoQRGVsaXN0QXBwUmVxdWVzdBIOCgZyZWFzb24YASABKAkipwEKF1RyYW5zZmVyQXBwT3duZXJSZXF1ZXN0EiYKDmdpdGh1Yl91c2VyX2lkGAEgASgEUg5naXRodWJfdXNlcl9pZBIiCgxnaXRodWJfbG9naW4YAiABKAlSDGdpdGh1Yl9sb2dpbhI0CgdhY2NvdW50GAMgASgLMh4ud29ya2ZvcnQuYXJtb3J5LnYxLkFjY291bnRLZXlIAIgBAUIKCghfYWNjb3VudCKfAQoPQWRkQWRtaW5SZXF1ZXN0EiYKDmdpdGh1Yl91c2VyX2lkGAEgASgEUg5naXRodWJfdXNlcl9pZBIiCgxnaXRodWJfbG9naW4YAiABKAlSDGdpdGh1Yl9sb2dpbhI0CgdhY2NvdW50GAMgASgLMh4ud29ya2ZvcnQuYXJtb3J5LnYxLkFjY291bnRLZXlIAIgBAUIKCghfYWNjb3VudCI1ChJSZW1vdmVBZG1pblJlcXVlc3QSDgoGaXNzdWVyGAEgASgJEg8KB3N1YmplY3QYAiABKAkitQEKFUJsb2NrUHVibGlzaGVyUmVxdWVzdBImCg5naXRodWJfdXNlcl9pZBgBIAEoBFIOZ2l0aHViX3VzZXJfaWQSIgoMZ2l0aHViX2xvZ2luGAIgASgJUgxnaXRodWJfbG9naW4SDgoGcmVhc29uGAMgASgJEjQKB2FjY291bnQYBCABKAsyHi53b3JrZm9ydC5hcm1vcnkudjEuQWNjb3VudEtleUgAiAEBQgoKCF9hY2NvdW50IjoKF1VuYmxvY2tQdWJsaXNoZXJSZXF1ZXN0Eg4KBmlzc3VlchgBIAEoCRIPCgdzdWJqZWN0GAIgASgJIskECgpTdWJtaXNzaW9uEgoKAmlkGAEgASgJEg4KBnN0YXR1cxgCIAEoCRIQCghyZXZpc2lvbhgDIAEoDRIrCgNhcHAYBCABKAsyHi53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ0FwcBIRCgRub3RlGAUgASgJSACIAQESJQoLcmV2aWV3X25vdGUYBiABKAlIAVILcmV2aWV3X25vdGWIAQESHgoKY3JlYXRlZF9hdBgHIAEoCVIKY3JlYXRlZF9hdBIeCgp1cGRhdGVkX2F0GAggASgJUgp1cGRhdGVkX2F0EjAKE3N1Ym1pdHRlcl9naXRodWJfaWQYCSABKARSE3N1Ym1pdHRlcl9naXRodWJfaWQSNgoWc3VibWl0dGVyX2dpdGh1Yl9sb2dpbhgKIAEoCVIWc3VibWl0dGVyX2dpdGh1Yl9sb2dpbhIlCgtpY29uX3NoYTI1NhgLIAEoCUgCUgtpY29uX3NoYTI1NogBARI+Cg12ZXJpZmljYXRpb25zGAwgAygLMicud29ya2ZvcnQuYXJtb3J5LnYxLlZlcmlmaWNhdGlvblN1bW1hcnkSVgoRc3VibWl0dGVyX2FjY291bnQYDSABKAsyIy53b3JrZm9ydC5hcm1vcnkudjEuQWNjb3VudElkZW50aXR5SANSEXN1Ym1pdHRlcl9hY2NvdW50iAEBQgcKBV9ub3RlQg4KDF9yZXZpZXdfbm90ZUIOCgxfaWNvbl9zaGEyNTZCFAoSX3N1Ym1pdHRlcl9hY2NvdW50IogEChNWZXJpZmljYXRpb25TdW1tYXJ5EgoKAmlkGAEgASgJEhAKCHJldmlzaW9uGAIgASgNEg8KB291dGNvbWUYAyABKAkSJAoNc2hlbGxfY2hhbm5lbBgEIAEoCVINc2hlbGxfY2hhbm5lbBIkCg1zaGVsbF92ZXJzaW9uGAUgASgJUg1zaGVsbF92ZXJzaW9uEiIKDHNoZWxsX2RpZ2VzdBgGIAEoCVIMc2hlbGxfZGlnZXN0EiQKDXN1aXRlX3ZlcnNpb24YByABKAlSDXN1aXRlX3ZlcnNpb24SIgoMc3VpdGVfZGlnZXN0GAggASgJUgxzdWl0ZV9kaWdlc3QSEAoIcGxhdGZvcm0YCSABKAkSOgoYcGxhdGZvcm1fbWFuaWZlc3RfZGlnZXN0GAogASgJUhhwbGF0Zm9ybV9tYW5pZmVzdF9kaWdlc3QSOAoXbWlzc2luZ19jb3ZlcmFnZV9jaGVja3MYCyADKAlSF21pc3NpbmdfY292ZXJhZ2VfY2hlY2tzEjoKGHJlcGVhdGFibGVfZmFpbHVyZV9jb3VudBgMIAEoDVIYcmVwZWF0YWJsZV9mYWlsdXJlX2NvdW50EiQKDXdhcm5pbmdfY291bnQYDSABKA1SDXdhcm5pbmdfY291bnQSHgoKY3JlYXRlZF9hdBgOIAEoCVIKY3JlYXRlZF9hdCKxAQoWVmVyaWZpY2F0aW9uQ29tcGFyaXNvbhI6CgljYW5kaWRhdGUYASABKAsyJy53b3JrZm9ydC5hcm1vcnkudjEuVmVyaWZpY2F0aW9uU3VtbWFyeRI+CghiYXNlbGluZRgCIAEoCzInLndvcmtmb3J0LmFybW9yeS52MS5WZXJpZmljYXRpb25TdW1tYXJ5SACIAQESDgoGcmVzdWx0GAMgASgJQgsKCV9iYXNlbGluZSJIChJTdWJtaXNzaW9uUmVzcG9uc2USMgoKc3VibWlzc2lvbhgBIAEoCzIeLndvcmtmb3J0LmFybW9yeS52MS5TdWJtaXNzaW9uIoQCCgtVc2VyUHJvZmlsZRImCg5naXRodWJfdXNlcl9pZBgBIAEoBFIOZ2l0aHViX3VzZXJfaWQSIgoMZ2l0aHViX2xvZ2luGAIgASgJUgxnaXRodWJfbG9naW4SGgoIaXNfYWRtaW4YAyABKAhSCGlzX2FkbWluEh4KCmlzX2Jsb2NrZWQYBCABKAhSCmlzX2Jsb2NrZWQSOQoHYWNjb3VudBgFIAEoCzIjLndvcmtmb3J0LmFybW9yeS52MS5BY2NvdW50SWRlbnRpdHlIAIgBARImCg5lbWFpbF92ZXJpZmllZBgGIAEoCFIOZW1haWxfdmVyaWZpZWRCCgoIX2FjY291bnQiUgoKTWVSZXNwb25zZRIVCg1hdXRoZW50aWNhdGVkGAEgASgIEi0KBHVzZXIYAiABKAsyHy53b3JrZm9ydC5hcm1vcnkudjEuVXNlclByb2ZpbGUidgoZTGlzdE15U3VibWlzc2lvbnNSZXNwb25zZRItCgVpdGVtcxgBIAMoCzIeLndvcmtmb3J0LmFybW9yeS52MS5TdWJtaXNzaW9uEg0KBXRvdGFsGAIgASgNEgwKBHBhZ2UYAyABKA0SDQoFbGltaXQYBCABKA0iPgoSVXBsb2FkSWNvblJlc3BvbnNlEg4KBnNoYTI1NhgBIAEoCRILCgNleHQYAiABKAkSCwoDdXJsGAMgASgJIi4KDVJldmlld1dhcm5pbmcSDAoEY29kZRgBIAEoCRIPCgdtZXNzYWdlGAIgASgJIq4CChVBZG1pblN1Ym1pc3Npb25SZXZpZXcSMgoKc3VibWlzc2lvbhgBIAEoCzIeLndvcmtmb3J0LmFybW9yeS52MS5TdWJtaXNzaW9uEkQKDXB1Ymxpc2hlZF9hcHAYAiABKAsyHi53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ0FwcFINcHVibGlzaGVkX2FwcBIzCgh3YXJuaW5ncxgDIAMoCzIhLndvcmtmb3J0LmFybW9yeS52MS5SZXZpZXdXYXJuaW5nEmYKGHZlcmlmaWNhdGlvbl9jb21wYXJpc29ucxgEIAMoCzIqLndvcmtmb3J0LmFybW9yeS52MS5WZXJpZmljYXRpb25Db21wYXJpc29uUhh2ZXJpZmljYXRpb25fY29tcGFyaXNvbnMimAEKH0xpc3RDYW5kaWRhdGVSZWdyZXNzaW9uc1JlcXVlc3QSKQoNc2hlbGxfdmVyc2lvbhgBIAEoCUgAUg1zaGVsbF92ZXJzaW9uiAEBEhEKBHBhZ2UYAiABKA1IAYgBARISCgVsaW1pdBgDIAEoDUgCiAEBQhAKDl9zaGVsbF92ZXJzaW9uQgcKBV9wYWdlQggKBl9saW1pdCKlAQoTQ2FuZGlkYXRlUmVncmVzc2lvbhIWCgZhcHBfaWQYASABKAlSBmFwcF9pZBIkCg1zdWJtaXNzaW9uX2lkGAIgASgJUg1zdWJtaXNzaW9uX2lkEhAKCHJldmlzaW9uGAMgASgNEj4KCmNvbXBhcmlzb24YBCABKAsyKi53b3JrZm9ydC5hcm1vcnkudjEuVmVyaWZpY2F0aW9uQ29tcGFyaXNvbiKqAQogTGlzdENhbmRpZGF0ZVJlZ3Jlc3Npb25zUmVzcG9uc2USNgoFaXRlbXMYASADKAsyJy53b3JrZm9ydC5hcm1vcnkudjEuQ2FuZGlkYXRlUmVncmVzc2lvbhINCgV0b3RhbBgCIAEoDRIMCgRwYWdlGAMgASgNEg0KBWxpbWl0GAQgASgNEiIKDG5vdF9jb21wYXJlZBgFIAEoDVIMbm90X2NvbXBhcmVkIoQBChxMaXN0QWRtaW5TdWJtaXNzaW9uc1Jlc3BvbnNlEjgKBWl0ZW1zGAEgAygLMikud29ya2ZvcnQuYXJtb3J5LnYxLkFkbWluU3VibWlzc2lvblJldmlldxINCgV0b3RhbBgCIAEoDRIMCgRwYWdlGAMgASgNEg0KBWxpbWl0GAQgASgNIlcKGkdldEFkbWluU3VibWlzc2lvblJlc3BvbnNlEjkKBnJldmlldxgBIAEoCzIpLndvcmtmb3J0LmFybW9yeS52MS5BZG1pblN1Ym1pc3Npb25SZXZpZXcixAMKCkFkbWluRW50cnkSJgoOZ2l0aHViX3VzZXJfaWQYASABKARSDmdpdGh1Yl91c2VyX2lkEicKDGdpdGh1Yl9sb2dpbhgCIAEoCUgAUgxnaXRodWJfbG9naW6IAQESIgoMaXNfYm9vdHN0cmFwGAMgASgIUgxpc19ib290c3RyYXASMwoSYWRkZWRfYnlfZ2l0aHViX2lkGAQgASgESAFSEmFkZGVkX2J5X2dpdGh1Yl9pZIgBARIjCgpjcmVhdGVkX2F0GAUgASgJSAJSCmNyZWF0ZWRfYXSIAQESOQoHYWNjb3VudBgGIAEoCzIjLndvcmtmb3J0LmFybW9yeS52MS5BY2NvdW50SWRlbnRpdHlIA4gBARJUChBhZGRlZF9ieV9hY2NvdW50GAcgASgLMiMud29ya2ZvcnQuYXJtb3J5LnYxLkFjY291bnRJZGVudGl0eUgEUhBhZGRlZF9ieV9hY2NvdW50iAEBQg8KDV9naXRodWJfbG9naW5CFQoTX2FkZGVkX2J5X2dpdGh1Yl9pZEINCgtfY3JlYXRlZF9hdEIKCghfYWNjb3VudEITChFfYWRkZWRfYnlfYWNjb3VudCJvChJMaXN0QWRtaW5zUmVzcG9uc2USLQoFaXRlbXMYASADKAsyHi53b3JrZm9ydC5hcm1vcnkudjEuQWRtaW5FbnRyeRINCgV0b3RhbBgCIAEoDRIMCgRwYWdlGAMgASgNEg0KBWxpbWl0GAQgASgNIvoCChBCbG9ja2VkUHVibGlzaGVyEiYKDmdpdGh1Yl91c2VyX2lkGAEgASgEUg5naXRodWJfdXNlcl9pZBIiCgxnaXRodWJfbG9naW4YAiABKAlSDGdpdGh1Yl9sb2dpbhIOCgZyZWFzb24YAyABKAkSMgoUYmxvY2tlZF9ieV9naXRodWJfaWQYBCABKARSFGJsb2NrZWRfYnlfZ2l0aHViX2lkEh4KCmNyZWF0ZWRfYXQYBSABKAlSCmNyZWF0ZWRfYXQSOQoHYWNjb3VudBgGIAEoCzIjLndvcmtmb3J0LmFybW9yeS52MS5BY2NvdW50SWRlbnRpdHlIAIgBARJYChJibG9ja2VkX2J5X2FjY291bnQYByABKAsyIy53b3JrZm9ydC5hcm1vcnkudjEuQWNjb3VudElkZW50aXR5SAFSEmJsb2NrZWRfYnlfYWNjb3VudIgBAUIKCghfYWNjb3VudEIVChNfYmxvY2tlZF9ieV9hY2NvdW50IoABCh1MaXN0QmxvY2tlZFB1Ymxpc2hlcnNSZXNwb25zZRIzCgVpdGVtcxgBIAMoCzIkLndvcmtmb3J0LmFybW9yeS52MS5CbG9ja2VkUHVibGlzaGVyEg0KBXRvdGFsGAIgASgNEgwKBHBhZ2UYAyABKA0SDQoFbGltaXQYBCABKA0i0QMKDUF1ZGl0TG9nRW50cnkSCgoCaWQYASABKAkSKAoPYWN0b3JfZ2l0aHViX2lkGAIgASgEUg9hY3Rvcl9naXRodWJfaWQSLgoSYWN0b3JfZ2l0aHViX2xvZ2luGAMgASgJUhJhY3Rvcl9naXRodWJfbG9naW4SDgoGYWN0aW9uGAQgASgJEiAKC3RhcmdldF90eXBlGAUgASgJUgt0YXJnZXRfdHlwZRIcCgl0YXJnZXRfaWQYBiABKAlSCXRhcmdldF9pZBIoCgdkZXRhaWxzGAcgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdBIeCgpjcmVhdGVkX2F0GAggASgJUgpjcmVhdGVkX2F0Ek4KDWFjdG9yX2FjY291bnQYCSABKAsyIy53b3JrZm9ydC5hcm1vcnkudjEuQWNjb3VudElkZW50aXR5SABSDWFjdG9yX2FjY291bnSIAQESSwoOdGFyZ2V0X2FjY291bnQYCiABKAsyHi53b3JrZm9ydC5hcm1vcnkudjEuQWNjb3VudEtleUgBUg50YXJnZXRfYWNjb3VudIgBAUIQCg5fYWN0b3JfYWNjb3VudEIRCg9fdGFyZ2V0X2FjY291bnQidAoUTGlzdEF1ZGl0TG9nUmVzcG9uc2USMAoFaXRlbXMYASADKAsyIS53b3JrZm9ydC5hcm1vcnkudjEuQXVkaXRMb2dFbnRyeRINCgV0b3RhbBgCIAEoDRIMCgRwYWdlGAMgASgNEg0KBWxpbWl0GAQgASgNIpIBCg5XYXRjaGxpc3RFbnRyeRJECgplbnRyeV9raW5kGAEgASgOMiQud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dFbnRyeUtpbmRSCmVudHJ5X2tpbmQSGgoIZW50cnlfaWQYAiABKAlSCGVudHJ5X2lkEh4KCmNyZWF0ZWRfYXQYAyABKAlSCmNyZWF0ZWRfYXQidgoVTGlzdFdhdGNobGlzdFJlc3BvbnNlEjEKBWl0ZW1zGAEgAygLMiIud29ya2ZvcnQuYXJtb3J5LnYxLldhdGNobGlzdEVudHJ5Eg0KBXRvdGFsGAIgASgNEgwKBHBhZ2UYAyABKA0SDQoFbGltaXQYBCABKA0idQoRV2F0Y2hFbnRyeVJlcXVlc3QSRAoKZW50cnlfa2luZBgBIAEoDjIkLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nRW50cnlLaW5kUgplbnRyeV9raW5kEhoKCGVudHJ5X2lkGAIgASgJUghlbnRyeV9pZCJ3ChNVbndhdGNoRW50cnlSZXF1ZXN0EkQKCmVudHJ5X2tpbmQYASABKA4yJC53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ0VudHJ5S2luZFIKZW50cnlfa2luZBIaCghlbnRyeV9pZBgCIAEoCVIIZW50cnlfaWRCP1o9Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2FybW9yeS92MTthcm1vcnl2MWIGcHJvdG8z", [file_google_protobuf_struct, file_workfort_armory_v1_advisory, file_workfort_armory_v1_catalog]);
+  fileDesc("Chx3b3JrZm9ydC9hcm1vcnkvdjEvYXBpLnByb3RvEhJ3b3JrZm9ydC5hcm1vcnkudjEiLQoKQWNjb3VudEtleRIOCgZpc3N1ZXIYASABKAkSDwoHc3ViamVjdBgCIAEoCSKYAQoPQWNjb3VudElkZW50aXR5EisKA2tleRgBIAEoCzIeLndvcmtmb3J0LmFybW9yeS52MS5BY2NvdW50S2V5EhMKBmhhbmRsZRgCIAEoCUgAiAEBEicKDGRpc3BsYXlfbmFtZRgDIAEoCUgBUgxkaXNwbGF5X25hbWWIAQFCCQoHX2hhbmRsZUIPCg1fZGlzcGxheV9uYW1lIqECCgpBcHBTdW1tYXJ5EisKA2FwcBgBIAEoCzIeLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQXBwEiAKC293bmVyX2xvZ2luGAIgASgJUgtvd25lcl9sb2dpbhIeCgpjcmVhdGVkX2F0GAMgASgJUgpjcmVhdGVkX2F0Eh4KCnVwZGF0ZWRfYXQYBCABKAlSCnVwZGF0ZWRfYXQSJwoMb3duZXJfaGFuZGxlGAUgASgJSABSDG93bmVyX2hhbmRsZYgBARIzChJvd25lcl9kaXNwbGF5X25hbWUYBiABKAlIAVISb3duZXJfZGlzcGxheV9uYW1liAEBQg8KDV9vd25lcl9oYW5kbGVCFQoTX293bmVyX2Rpc3BsYXlfbmFtZSKgAgoJQXBwRGV0YWlsEisKA2FwcBgBIAEoCzIeLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQXBwEiAKC293bmVyX2xvZ2luGAIgASgJUgtvd25lcl9sb2dpbhIeCgpjcmVhdGVkX2F0GAMgASgJUgpjcmVhdGVkX2F0Eh4KCnVwZGF0ZWRfYXQYBCABKAlSCnVwZGF0ZWRfYXQSJwoMb3duZXJfaGFuZGxlGAUgASgJSABSDG93bmVyX2hhbmRsZYgBARIzChJvd25lcl9kaXNwbGF5X25hbWUYBiABKAlIAVISb3duZXJfZGlzcGxheV9uYW1liAEBQg8KDV9vd25lcl9oYW5kbGVCFQoTX293bmVyX2Rpc3BsYXlfbmFtZSJtChBMaXN0QXBwc1Jlc3BvbnNlEi0KBWl0ZW1zGAEgAygLMh4ud29ya2ZvcnQuYXJtb3J5LnYxLkFwcFN1bW1hcnkSDQoFdG90YWwYAiABKA0SDAoEcGFnZRgDIAEoDRINCgVsaW1pdBgEIAEoDSI8Cg5HZXRBcHBSZXNwb25zZRIqCgNhcHAYASABKAsyHS53b3JrZm9ydC5hcm1vcnkudjEuQXBwRGV0YWlsIrcCChZDYXRhbG9nV29ya2Zsb3dTdW1tYXJ5EjUKCHdvcmtmbG93GAEgASgLMiMud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dXb3JrZmxvdxIgCgtvd25lcl9sb2dpbhgCIAEoCVILb3duZXJfbG9naW4SHgoKY3JlYXRlZF9hdBgDIAEoCVIKY3JlYXRlZF9hdBIeCgp1cGRhdGVkX2F0GAQgASgJUgp1cGRhdGVkX2F0EicKDG93bmVyX2hhbmRsZRgFIAEoCUgAUgxvd25lcl9oYW5kbGWIAQESMwoSb3duZXJfZGlzcGxheV9uYW1lGAYgASgJSAFSEm93bmVyX2Rpc3BsYXlfbmFtZYgBAUIPCg1fb3duZXJfaGFuZGxlQhUKE19vd25lcl9kaXNwbGF5X25hbWUitgIKFUNhdGFsb2dXb3JrZmxvd0RldGFpbBI1Cgh3b3JrZmxvdxgBIAEoCzIjLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nV29ya2Zsb3cSIAoLb3duZXJfbG9naW4YAiABKAlSC293bmVyX2xvZ2luEh4KCmNyZWF0ZWRfYXQYAyABKAlSCmNyZWF0ZWRfYXQSHgoKdXBkYXRlZF9hdBgEIAEoCVIKdXBkYXRlZF9hdBInCgxvd25lcl9oYW5kbGUYBSABKAlIAFIMb3duZXJfaGFuZGxliAEBEjMKEm93bmVyX2Rpc3BsYXlfbmFtZRgGIAEoCUgBUhJvd25lcl9kaXNwbGF5X25hbWWIAQFCDwoNX293bmVyX2hhbmRsZUIVChNfb3duZXJfZGlzcGxheV9uYW1lIoUBChxMaXN0Q2F0YWxvZ1dvcmtmbG93c1Jlc3BvbnNlEjkKBWl0ZW1zGAEgAygLMioud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dXb3JrZmxvd1N1bW1hcnkSDQoFdG90YWwYAiABKA0SDAoEcGFnZRgDIAEoDRINCgVsaW1pdBgEIAEoDSJZChpHZXRDYXRhbG9nV29ya2Zsb3dSZXNwb25zZRI7Cgh3b3JrZmxvdxgBIAEoCzIpLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nV29ya2Zsb3dEZXRhaWwiLgoPQ2F0ZWdvcnlTdW1tYXJ5EgwKBG5hbWUYASABKAkSDQoFY291bnQYAiABKA0iUQoWTGlzdENhdGVnb3JpZXNSZXNwb25zZRI3CgpjYXRlZ29yaWVzGAEgAygLMiMud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGVnb3J5U3VtbWFyeSJACg5IZWFsdGhSZXNwb25zZRIOCgZzdGF0dXMYASABKAkSHgoKdXBkYXRlZF9hdBgCIAEoCVIKdXBkYXRlZF9hdCKZAQoXQ3JlYXRlU3VibWlzc2lvblJlcXVlc3QSKwoDYXBwGAEgASgLMh4ud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dBcHASJQoLaWNvbl9zaGEyNTYYAiABKAlIAFILaWNvbl9zaGEyNTaIAQESEQoEbm90ZRgDIAEoCUgBiAEBQg4KDF9pY29uX3NoYTI1NkIHCgVfbm90ZSLiAQoXVXBkYXRlU3VibWlzc2lvblJlcXVlc3QSKwoDYXBwGAEgASgLMh4ud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dBcHASJQoLaWNvbl9zaGEyNTYYAiABKAlIAFILaWNvbl9zaGEyNTaIAQESEQoEbm90ZRgDIAEoCUgBiAEBEjEKEWV4cGVjdGVkX3JldmlzaW9uGAQgASgNSAJSEWV4cGVjdGVkX3JldmlzaW9uiAEBQg4KDF9pY29uX3NoYTI1NkIHCgVfbm90ZUIUChJfZXhwZWN0ZWRfcmV2aXNpb24iSAoYQXBwcm92ZVN1Ym1pc3Npb25SZXF1ZXN0EhAKCHJldmlzaW9uGAEgASgNEhEKBG5vdGUYAiABKAlIAIgBAUIHCgVfbm90ZSI7ChdSZWplY3RTdWJtaXNzaW9uUmVxdWVzdBIQCghyZXZpc2lvbhgBIAEoDRIOCgZyZWFzb24YAiABKAkiIgoQRGVsaXN0QXBwUmVxdWVzdBIOCgZyZWFzb24YASABKAkipwEKF1RyYW5zZmVyQXBwT3duZXJSZXF1ZXN0EiYKDmdpdGh1Yl91c2VyX2lkGAEgASgEUg5naXRodWJfdXNlcl9pZBIiCgxnaXRodWJfbG9naW4YAiABKAlSDGdpdGh1Yl9sb2dpbhI0CgdhY2NvdW50GAMgASgLMh4ud29ya2ZvcnQuYXJtb3J5LnYxLkFjY291bnRLZXlIAIgBAUIKCghfYWNjb3VudCKfAQoPQWRkQWRtaW5SZXF1ZXN0EiYKDmdpdGh1Yl91c2VyX2lkGAEgASgEUg5naXRodWJfdXNlcl9pZBIiCgxnaXRodWJfbG9naW4YAiABKAlSDGdpdGh1Yl9sb2dpbhI0CgdhY2NvdW50GAMgASgLMh4ud29ya2ZvcnQuYXJtb3J5LnYxLkFjY291bnRLZXlIAIgBAUIKCghfYWNjb3VudCI1ChJSZW1vdmVBZG1pblJlcXVlc3QSDgoGaXNzdWVyGAEgASgJEg8KB3N1YmplY3QYAiABKAkitQEKFUJsb2NrUHVibGlzaGVyUmVxdWVzdBImCg5naXRodWJfdXNlcl9pZBgBIAEoBFIOZ2l0aHViX3VzZXJfaWQSIgoMZ2l0aHViX2xvZ2luGAIgASgJUgxnaXRodWJfbG9naW4SDgoGcmVhc29uGAMgASgJEjQKB2FjY291bnQYBCABKAsyHi53b3JrZm9ydC5hcm1vcnkudjEuQWNjb3VudEtleUgAiAEBQgoKCF9hY2NvdW50IjoKF1VuYmxvY2tQdWJsaXNoZXJSZXF1ZXN0Eg4KBmlzc3VlchgBIAEoCRIPCgdzdWJqZWN0GAIgASgJIskECgpTdWJtaXNzaW9uEgoKAmlkGAEgASgJEg4KBnN0YXR1cxgCIAEoCRIQCghyZXZpc2lvbhgDIAEoDRIrCgNhcHAYBCABKAsyHi53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ0FwcBIRCgRub3RlGAUgASgJSACIAQESJQoLcmV2aWV3X25vdGUYBiABKAlIAVILcmV2aWV3X25vdGWIAQESHgoKY3JlYXRlZF9hdBgHIAEoCVIKY3JlYXRlZF9hdBIeCgp1cGRhdGVkX2F0GAggASgJUgp1cGRhdGVkX2F0EjAKE3N1Ym1pdHRlcl9naXRodWJfaWQYCSABKARSE3N1Ym1pdHRlcl9naXRodWJfaWQSNgoWc3VibWl0dGVyX2dpdGh1Yl9sb2dpbhgKIAEoCVIWc3VibWl0dGVyX2dpdGh1Yl9sb2dpbhIlCgtpY29uX3NoYTI1NhgLIAEoCUgCUgtpY29uX3NoYTI1NogBARI+Cg12ZXJpZmljYXRpb25zGAwgAygLMicud29ya2ZvcnQuYXJtb3J5LnYxLlZlcmlmaWNhdGlvblN1bW1hcnkSVgoRc3VibWl0dGVyX2FjY291bnQYDSABKAsyIy53b3JrZm9ydC5hcm1vcnkudjEuQWNjb3VudElkZW50aXR5SANSEXN1Ym1pdHRlcl9hY2NvdW50iAEBQgcKBV9ub3RlQg4KDF9yZXZpZXdfbm90ZUIOCgxfaWNvbl9zaGEyNTZCFAoSX3N1Ym1pdHRlcl9hY2NvdW50IogEChNWZXJpZmljYXRpb25TdW1tYXJ5EgoKAmlkGAEgASgJEhAKCHJldmlzaW9uGAIgASgNEg8KB291dGNvbWUYAyABKAkSJAoNc2hlbGxfY2hhbm5lbBgEIAEoCVINc2hlbGxfY2hhbm5lbBIkCg1zaGVsbF92ZXJzaW9uGAUgASgJUg1zaGVsbF92ZXJzaW9uEiIKDHNoZWxsX2RpZ2VzdBgGIAEoCVIMc2hlbGxfZGlnZXN0EiQKDXN1aXRlX3ZlcnNpb24YByABKAlSDXN1aXRlX3ZlcnNpb24SIgoMc3VpdGVfZGlnZXN0GAggASgJUgxzdWl0ZV9kaWdlc3QSEAoIcGxhdGZvcm0YCSABKAkSOgoYcGxhdGZvcm1fbWFuaWZlc3RfZGlnZXN0GAogASgJUhhwbGF0Zm9ybV9tYW5pZmVzdF9kaWdlc3QSOAoXbWlzc2luZ19jb3ZlcmFnZV9jaGVja3MYCyADKAlSF21pc3NpbmdfY292ZXJhZ2VfY2hlY2tzEjoKGHJlcGVhdGFibGVfZmFpbHVyZV9jb3VudBgMIAEoDVIYcmVwZWF0YWJsZV9mYWlsdXJlX2NvdW50EiQKDXdhcm5pbmdfY291bnQYDSABKA1SDXdhcm5pbmdfY291bnQSHgoKY3JlYXRlZF9hdBgOIAEoCVIKY3JlYXRlZF9hdCKxAQoWVmVyaWZpY2F0aW9uQ29tcGFyaXNvbhI6CgljYW5kaWRhdGUYASABKAsyJy53b3JrZm9ydC5hcm1vcnkudjEuVmVyaWZpY2F0aW9uU3VtbWFyeRI+CghiYXNlbGluZRgCIAEoCzInLndvcmtmb3J0LmFybW9yeS52MS5WZXJpZmljYXRpb25TdW1tYXJ5SACIAQESDgoGcmVzdWx0GAMgASgJQgsKCV9iYXNlbGluZSJIChJTdWJtaXNzaW9uUmVzcG9uc2USMgoKc3VibWlzc2lvbhgBIAEoCzIeLndvcmtmb3J0LmFybW9yeS52MS5TdWJtaXNzaW9uIoQCCgtVc2VyUHJvZmlsZRImCg5naXRodWJfdXNlcl9pZBgBIAEoBFIOZ2l0aHViX3VzZXJfaWQSIgoMZ2l0aHViX2xvZ2luGAIgASgJUgxnaXRodWJfbG9naW4SGgoIaXNfYWRtaW4YAyABKAhSCGlzX2FkbWluEh4KCmlzX2Jsb2NrZWQYBCABKAhSCmlzX2Jsb2NrZWQSOQoHYWNjb3VudBgFIAEoCzIjLndvcmtmb3J0LmFybW9yeS52MS5BY2NvdW50SWRlbnRpdHlIAIgBARImCg5lbWFpbF92ZXJpZmllZBgGIAEoCFIOZW1haWxfdmVyaWZpZWRCCgoIX2FjY291bnQiUgoKTWVSZXNwb25zZRIVCg1hdXRoZW50aWNhdGVkGAEgASgIEi0KBHVzZXIYAiABKAsyHy53b3JrZm9ydC5hcm1vcnkudjEuVXNlclByb2ZpbGUidgoZTGlzdE15U3VibWlzc2lvbnNSZXNwb25zZRItCgVpdGVtcxgBIAMoCzIeLndvcmtmb3J0LmFybW9yeS52MS5TdWJtaXNzaW9uEg0KBXRvdGFsGAIgASgNEgwKBHBhZ2UYAyABKA0SDQoFbGltaXQYBCABKA0iPgoSVXBsb2FkSWNvblJlc3BvbnNlEg4KBnNoYTI1NhgBIAEoCRILCgNleHQYAiABKAkSCwoDdXJsGAMgASgJIi4KDVJldmlld1dhcm5pbmcSDAoEY29kZRgBIAEoCRIPCgdtZXNzYWdlGAIgASgJIq4CChVBZG1pblN1Ym1pc3Npb25SZXZpZXcSMgoKc3VibWlzc2lvbhgBIAEoCzIeLndvcmtmb3J0LmFybW9yeS52MS5TdWJtaXNzaW9uEkQKDXB1Ymxpc2hlZF9hcHAYAiABKAsyHi53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ0FwcFINcHVibGlzaGVkX2FwcBIzCgh3YXJuaW5ncxgDIAMoCzIhLndvcmtmb3J0LmFybW9yeS52MS5SZXZpZXdXYXJuaW5nEmYKGHZlcmlmaWNhdGlvbl9jb21wYXJpc29ucxgEIAMoCzIqLndvcmtmb3J0LmFybW9yeS52MS5WZXJpZmljYXRpb25Db21wYXJpc29uUhh2ZXJpZmljYXRpb25fY29tcGFyaXNvbnMimAEKH0xpc3RDYW5kaWRhdGVSZWdyZXNzaW9uc1JlcXVlc3QSKQoNc2hlbGxfdmVyc2lvbhgBIAEoCUgAUg1zaGVsbF92ZXJzaW9uiAEBEhEKBHBhZ2UYAiABKA1IAYgBARISCgVsaW1pdBgDIAEoDUgCiAEBQhAKDl9zaGVsbF92ZXJzaW9uQgcKBV9wYWdlQggKBl9saW1pdCKlAQoTQ2FuZGlkYXRlUmVncmVzc2lvbhIWCgZhcHBfaWQYASABKAlSBmFwcF9pZBIkCg1zdWJtaXNzaW9uX2lkGAIgASgJUg1zdWJtaXNzaW9uX2lkEhAKCHJldmlzaW9uGAMgASgNEj4KCmNvbXBhcmlzb24YBCABKAsyKi53b3JrZm9ydC5hcm1vcnkudjEuVmVyaWZpY2F0aW9uQ29tcGFyaXNvbiKqAQogTGlzdENhbmRpZGF0ZVJlZ3Jlc3Npb25zUmVzcG9uc2USNgoFaXRlbXMYASADKAsyJy53b3JrZm9ydC5hcm1vcnkudjEuQ2FuZGlkYXRlUmVncmVzc2lvbhINCgV0b3RhbBgCIAEoDRIMCgRwYWdlGAMgASgNEg0KBWxpbWl0GAQgASgNEiIKDG5vdF9jb21wYXJlZBgFIAEoDVIMbm90X2NvbXBhcmVkIoQBChxMaXN0QWRtaW5TdWJtaXNzaW9uc1Jlc3BvbnNlEjgKBWl0ZW1zGAEgAygLMikud29ya2ZvcnQuYXJtb3J5LnYxLkFkbWluU3VibWlzc2lvblJldmlldxINCgV0b3RhbBgCIAEoDRIMCgRwYWdlGAMgASgNEg0KBWxpbWl0GAQgASgNIlcKGkdldEFkbWluU3VibWlzc2lvblJlc3BvbnNlEjkKBnJldmlldxgBIAEoCzIpLndvcmtmb3J0LmFybW9yeS52MS5BZG1pblN1Ym1pc3Npb25SZXZpZXcixAMKCkFkbWluRW50cnkSJgoOZ2l0aHViX3VzZXJfaWQYASABKARSDmdpdGh1Yl91c2VyX2lkEicKDGdpdGh1Yl9sb2dpbhgCIAEoCUgAUgxnaXRodWJfbG9naW6IAQESIgoMaXNfYm9vdHN0cmFwGAMgASgIUgxpc19ib290c3RyYXASMwoSYWRkZWRfYnlfZ2l0aHViX2lkGAQgASgESAFSEmFkZGVkX2J5X2dpdGh1Yl9pZIgBARIjCgpjcmVhdGVkX2F0GAUgASgJSAJSCmNyZWF0ZWRfYXSIAQESOQoHYWNjb3VudBgGIAEoCzIjLndvcmtmb3J0LmFybW9yeS52MS5BY2NvdW50SWRlbnRpdHlIA4gBARJUChBhZGRlZF9ieV9hY2NvdW50GAcgASgLMiMud29ya2ZvcnQuYXJtb3J5LnYxLkFjY291bnRJZGVudGl0eUgEUhBhZGRlZF9ieV9hY2NvdW50iAEBQg8KDV9naXRodWJfbG9naW5CFQoTX2FkZGVkX2J5X2dpdGh1Yl9pZEINCgtfY3JlYXRlZF9hdEIKCghfYWNjb3VudEITChFfYWRkZWRfYnlfYWNjb3VudCJvChJMaXN0QWRtaW5zUmVzcG9uc2USLQoFaXRlbXMYASADKAsyHi53b3JrZm9ydC5hcm1vcnkudjEuQWRtaW5FbnRyeRINCgV0b3RhbBgCIAEoDRIMCgRwYWdlGAMgASgNEg0KBWxpbWl0GAQgASgNIvoCChBCbG9ja2VkUHVibGlzaGVyEiYKDmdpdGh1Yl91c2VyX2lkGAEgASgEUg5naXRodWJfdXNlcl9pZBIiCgxnaXRodWJfbG9naW4YAiABKAlSDGdpdGh1Yl9sb2dpbhIOCgZyZWFzb24YAyABKAkSMgoUYmxvY2tlZF9ieV9naXRodWJfaWQYBCABKARSFGJsb2NrZWRfYnlfZ2l0aHViX2lkEh4KCmNyZWF0ZWRfYXQYBSABKAlSCmNyZWF0ZWRfYXQSOQoHYWNjb3VudBgGIAEoCzIjLndvcmtmb3J0LmFybW9yeS52MS5BY2NvdW50SWRlbnRpdHlIAIgBARJYChJibG9ja2VkX2J5X2FjY291bnQYByABKAsyIy53b3JrZm9ydC5hcm1vcnkudjEuQWNjb3VudElkZW50aXR5SAFSEmJsb2NrZWRfYnlfYWNjb3VudIgBAUIKCghfYWNjb3VudEIVChNfYmxvY2tlZF9ieV9hY2NvdW50IoABCh1MaXN0QmxvY2tlZFB1Ymxpc2hlcnNSZXNwb25zZRIzCgVpdGVtcxgBIAMoCzIkLndvcmtmb3J0LmFybW9yeS52MS5CbG9ja2VkUHVibGlzaGVyEg0KBXRvdGFsGAIgASgNEgwKBHBhZ2UYAyABKA0SDQoFbGltaXQYBCABKA0i0QMKDUF1ZGl0TG9nRW50cnkSCgoCaWQYASABKAkSKAoPYWN0b3JfZ2l0aHViX2lkGAIgASgEUg9hY3Rvcl9naXRodWJfaWQSLgoSYWN0b3JfZ2l0aHViX2xvZ2luGAMgASgJUhJhY3Rvcl9naXRodWJfbG9naW4SDgoGYWN0aW9uGAQgASgJEiAKC3RhcmdldF90eXBlGAUgASgJUgt0YXJnZXRfdHlwZRIcCgl0YXJnZXRfaWQYBiABKAlSCXRhcmdldF9pZBIoCgdkZXRhaWxzGAcgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdBIeCgpjcmVhdGVkX2F0GAggASgJUgpjcmVhdGVkX2F0Ek4KDWFjdG9yX2FjY291bnQYCSABKAsyIy53b3JrZm9ydC5hcm1vcnkudjEuQWNjb3VudElkZW50aXR5SABSDWFjdG9yX2FjY291bnSIAQESSwoOdGFyZ2V0X2FjY291bnQYCiABKAsyHi53b3JrZm9ydC5hcm1vcnkudjEuQWNjb3VudEtleUgBUg50YXJnZXRfYWNjb3VudIgBAUIQCg5fYWN0b3JfYWNjb3VudEIRCg9fdGFyZ2V0X2FjY291bnQidAoUTGlzdEF1ZGl0TG9nUmVzcG9uc2USMAoFaXRlbXMYASADKAsyIS53b3JrZm9ydC5hcm1vcnkudjEuQXVkaXRMb2dFbnRyeRINCgV0b3RhbBgCIAEoDRIMCgRwYWdlGAMgASgNEg0KBWxpbWl0GAQgASgNIpIBCg5XYXRjaGxpc3RFbnRyeRJECgplbnRyeV9raW5kGAEgASgOMiQud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dFbnRyeUtpbmRSCmVudHJ5X2tpbmQSGgoIZW50cnlfaWQYAiABKAlSCGVudHJ5X2lkEh4KCmNyZWF0ZWRfYXQYAyABKAlSCmNyZWF0ZWRfYXQidgoVTGlzdFdhdGNobGlzdFJlc3BvbnNlEjEKBWl0ZW1zGAEgAygLMiIud29ya2ZvcnQuYXJtb3J5LnYxLldhdGNobGlzdEVudHJ5Eg0KBXRvdGFsGAIgASgNEgwKBHBhZ2UYAyABKA0SDQoFbGltaXQYBCABKA0idQoRV2F0Y2hFbnRyeVJlcXVlc3QSRAoKZW50cnlfa2luZBgBIAEoDjIkLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nRW50cnlLaW5kUgplbnRyeV9raW5kEhoKCGVudHJ5X2lkGAIgASgJUghlbnRyeV9pZCJ3ChNVbndhdGNoRW50cnlSZXF1ZXN0EkQKCmVudHJ5X2tpbmQYASABKA4yJC53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ0VudHJ5S2luZFIKZW50cnlfa2luZBIaCghlbnRyeV9pZBgCIAEoCVIIZW50cnlfaWQioQQKEldvcmtmbG93U3VibWlzc2lvbhIKCgJpZBgBIAEoCRIOCgZzdGF0dXMYAiABKAkSEAoIcmV2aXNpb24YAyABKA0SNQoId29ya2Zsb3cYBCABKAsyIy53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ1dvcmtmbG93EhEKBG5vdGUYBSABKAlIAIgBARIlCgtyZXZpZXdfbm90ZRgGIAEoCUgBUgtyZXZpZXdfbm90ZYgBARIeCgpjcmVhdGVkX2F0GAcgASgJUgpjcmVhdGVkX2F0Eh4KCnVwZGF0ZWRfYXQYCCABKAlSCnVwZGF0ZWRfYXQSMAoTc3VibWl0dGVyX2dpdGh1Yl9pZBgJIAEoBFITc3VibWl0dGVyX2dpdGh1Yl9pZBI2ChZzdWJtaXR0ZXJfZ2l0aHViX2xvZ2luGAogASgJUhZzdWJtaXR0ZXJfZ2l0aHViX2xvZ2luEiUKC2ljb25fc2hhMjU2GAsgASgJSAJSC2ljb25fc2hhMjU2iAEBElYKEXN1Ym1pdHRlcl9hY2NvdW50GA0gASgLMiMud29ya2ZvcnQuYXJtb3J5LnYxLkFjY291bnRJZGVudGl0eUgDUhFzdWJtaXR0ZXJfYWNjb3VudIgBAUIHCgVfbm90ZUIOCgxfcmV2aWV3X25vdGVCDgoMX2ljb25fc2hhMjU2QhQKEl9zdWJtaXR0ZXJfYWNjb3VudEoECAwQDSL6AQoVU3VibWl0V29ya2Zsb3dSZXF1ZXN0EjUKCHdvcmtmbG93GAEgASgLMiMud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dXb3JrZmxvdxIOCgZidW5kbGUYAiABKAkSJQoLaWNvbl9zaGEyNTYYAyABKAlIAFILaWNvbl9zaGEyNTaIAQESEQoEbm90ZRgEIAEoCUgBiAEBEjEKEWV4cGVjdGVkX3JldmlzaW9uGAUgASgNSAJSEWV4cGVjdGVkX3JldmlzaW9uiAEBQg4KDF9pY29uX3NoYTI1NkIHCgVfbm90ZUIUChJfZXhwZWN0ZWRfcmV2aXNpb24ieAoaV29ya2Zsb3dTdWJtaXNzaW9uUmVzcG9uc2USOgoKc3VibWlzc2lvbhgBIAEoCzImLndvcmtmb3J0LmFybW9yeS52MS5Xb3JrZmxvd1N1Ym1pc3Npb24SEwoGYnVuZGxlGAIgASgJSACIAQFCCQoHX2J1bmRsZSKGAQohTGlzdE15V29ya2Zsb3dTdWJtaXNzaW9uc1Jlc3BvbnNlEjUKBWl0ZW1zGAEgAygLMiYud29ya2ZvcnQuYXJtb3J5LnYxLldvcmtmbG93U3VibWlzc2lvbhINCgV0b3RhbBgCIAEoDRIMCgRwYWdlGAMgASgNEg0KBWxpbWl0GAQgASgNIvIBCg5Xb3JrZmxvd1JldmlldxI6CgpzdWJtaXNzaW9uGAEgASgLMiYud29ya2ZvcnQuYXJtb3J5LnYxLldvcmtmbG93U3VibWlzc2lvbhJYChJwdWJsaXNoZWRfd29ya2Zsb3cYAiABKAsyIy53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ1dvcmtmbG93SABSEnB1Ymxpc2hlZF93b3JrZmxvd4gBARIzCgh3YXJuaW5ncxgDIAMoCzIhLndvcmtmb3J0LmFybW9yeS52MS5SZXZpZXdXYXJuaW5nQhUKE19wdWJsaXNoZWRfd29ya2Zsb3cisgEKFldvcmtmbG93UmV2aWV3UmVzcG9uc2USMgoGcmV2aWV3GAEgASgLMiIud29ya2ZvcnQuYXJtb3J5LnYxLldvcmtmbG93UmV2aWV3EhMKBmJ1bmRsZRgCIAEoCUgAiAEBEi8KEHB1Ymxpc2hlZF9idW5kbGUYAyABKAlIAVIQcHVibGlzaGVkX2J1bmRsZYgBAUIJCgdfYnVuZGxlQhMKEV9wdWJsaXNoZWRfYnVuZGxlInwKG0xpc3RXb3JrZmxvd1Jldmlld3NSZXNwb25zZRIxCgVpdGVtcxgBIAMoCzIiLndvcmtmb3J0LmFybW9yeS52MS5Xb3JrZmxvd1JldmlldxINCgV0b3RhbBgCIAEoDRIMCgRwYWdlGAMgASgNEg0KBWxpbWl0GAQgASgNQj9aPWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9hcm1vcnkvdjE7YXJtb3J5djFiBnByb3RvMw", [file_google_protobuf_struct, file_workfort_armory_v1_advisory, file_workfort_armory_v1_catalog]);
 
 /**
  * AccountKey identifies a user: both fields together, compared byte for byte. Both are
@@ -2006,4 +2006,349 @@ export type UnwatchEntryRequest = Message<"workfort.armory.v1.UnwatchEntryReques
  */
 export const UnwatchEntryRequestSchema: GenMessage<UnwatchEntryRequest> = /*@__PURE__*/
   messageDesc(file_workfort_armory_v1_api, 47);
+
+/**
+ * WorkflowSubmission is a workflow waiting for review, or the result of the review. It is
+ * a Submission for a workflow.
+ *
+ * Cases for this message and those below: contract-tests/armory_workflow_submissions_v1.json.
+ *
+ * @generated from message workfort.armory.v1.WorkflowSubmission
+ */
+export type WorkflowSubmission = Message<"workfort.armory.v1.WorkflowSubmission"> & {
+  /**
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * As Submission.status: "pending", "approved", "rejected" or "withdrawn". An open value:
+   * treat an unknown one as not pending.
+   *
+   * @generated from field: string status = 2;
+   */
+  status: string;
+
+  /**
+   * The latest revision, from 1. An approval or rejection must name it.
+   *
+   * @generated from field: uint32 revision = 3;
+   */
+  revision: number;
+
+  /**
+   * The workflow in that revision, with what Armory writes itself: the digest, size and
+   * summary of the bundle, entry_digest, and icon_url if the revision has an icon. Nobody can
+   * download from bundle_url before the workflow is published: the text is in
+   * WorkflowSubmissionResponse.bundle.
+   *
+   * @generated from field: workfort.armory.v1.CatalogWorkflow workflow = 4;
+   */
+  workflow?: CatalogWorkflow | undefined;
+
+  /**
+   * The publisher's note on that revision.
+   *
+   * @generated from field: optional string note = 5;
+   */
+  note?: string | undefined;
+
+  /**
+   * The note of an approval or the reason of a rejection.
+   *
+   * @generated from field: optional string review_note = 6 [json_name = "review_note"];
+   */
+  reviewNote?: string | undefined;
+
+  /**
+   * When revision 1 was submitted.
+   *
+   * @generated from field: string created_at = 7 [json_name = "created_at"];
+   */
+  createdAt: string;
+
+  /**
+   * When the submission last changed.
+   *
+   * @generated from field: string updated_at = 8 [json_name = "updated_at"];
+   */
+  updatedAt: string;
+
+  /**
+   * Who submitted it, as in Submission.
+   *
+   * @generated from field: uint64 submitter_github_id = 9 [json_name = "submitter_github_id"];
+   */
+  submitterGithubId: bigint;
+
+  /**
+   * The submitter's login when submitting. For display only.
+   *
+   * @generated from field: string submitter_github_login = 10 [json_name = "submitter_github_login"];
+   */
+  submitterGithubLogin: string;
+
+  /**
+   * The icon in that revision, as in SubmitWorkflowRequest. An edit has to send it again to
+   * keep the icon.
+   *
+   * @generated from field: optional string icon_sha256 = 11 [json_name = "icon_sha256"];
+   */
+  iconSha256?: string | undefined;
+
+  /**
+   * As Submission.submitter_account.
+   *
+   * @generated from field: optional workfort.armory.v1.AccountIdentity submitter_account = 13 [json_name = "submitter_account"];
+   */
+  submitterAccount?: AccountIdentity | undefined;
+};
+
+/**
+ * Describes the message workfort.armory.v1.WorkflowSubmission.
+ * Use `create(WorkflowSubmissionSchema)` to create a new message.
+ */
+export const WorkflowSubmissionSchema: GenMessage<WorkflowSubmission> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_api, 48);
+
+/**
+ * SubmitWorkflowRequest submits a new workflow or a new version of one that the caller owns
+ * (POST), or edits a pending submission by adding a revision (PUT). As in
+ * UpdateSubmissionRequest, the new revision replaces the last one as a whole.
+ *
+ * @generated from message workfort.armory.v1.SubmitWorkflowRequest
+ */
+export type SubmitWorkflowRequest = Message<"workfort.armory.v1.SubmitWorkflowRequest"> & {
+  /**
+   * What the publisher writes about the workflow. Leave icon_url, bundle_digest,
+   * bundle_size_bytes, bundle_url, preview_summary, entry_digest and security_scan unset, and
+   * media_type and url of a preview asset too: Armory writes them, and refuses a request that
+   * has one of them, whatever its value (422 "invalid_manifest"). So write the request with
+   * the wire helpers, which leave out what is unset, and not with the options for catalog.json.
+   * An edit can't change the workflow's id.
+   *
+   * @generated from field: workfort.armory.v1.CatalogWorkflow workflow = 1;
+   */
+  workflow?: CatalogWorkflow | undefined;
+
+  /**
+   * The exact text of the bundle, a workfort.flow.v1.WorkflowBundle as canonical JSON, of at
+   * most 524288 bytes (512 KiB) in UTF-8. It is a string and not an object, because
+   * CatalogWorkflow.bundle_digest is that of these bytes: never parse it and write it again.
+   *
+   * @generated from field: string bundle = 2;
+   */
+  bundle: string;
+
+  /**
+   * SHA-256 of an icon uploaded to Armory, as 64 lowercase hex characters.
+   * Absent means the generic icon.
+   *
+   * @generated from field: optional string icon_sha256 = 3 [json_name = "icon_sha256"];
+   */
+  iconSha256?: string | undefined;
+
+  /**
+   * Message to the reviewer. Never published.
+   *
+   * @generated from field: optional string note = 4;
+   */
+  note?: string | undefined;
+
+  /**
+   * Only for an edit: the revision that it is based on. If it is no longer the latest, Armory
+   * answers 409. Absent skips this check. Armory refuses a new submission that has it.
+   *
+   * @generated from field: optional uint32 expected_revision = 5 [json_name = "expected_revision"];
+   */
+  expectedRevision?: number | undefined;
+};
+
+/**
+ * Describes the message workfort.armory.v1.SubmitWorkflowRequest.
+ * Use `create(SubmitWorkflowRequestSchema)` to create a new message.
+ */
+export const SubmitWorkflowRequestSchema: GenMessage<SubmitWorkflowRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_api, 49);
+
+/**
+ * WorkflowSubmissionResponse is one submission, as read or after a change.
+ *
+ * @generated from message workfort.armory.v1.WorkflowSubmissionResponse
+ */
+export type WorkflowSubmissionResponse = Message<"workfort.armory.v1.WorkflowSubmissionResponse"> & {
+  /**
+   * @generated from field: workfort.armory.v1.WorkflowSubmission submission = 1;
+   */
+  submission?: WorkflowSubmission | undefined;
+
+  /**
+   * The exact text of the bundle in the latest revision, as in SubmitWorkflowRequest. Only in
+   * the response of GET /api/v1/workflow-submissions/{id}: absent after a change. Publishers
+   * wrote it: show it as plain text.
+   *
+   * @generated from field: optional string bundle = 2;
+   */
+  bundle?: string | undefined;
+};
+
+/**
+ * Describes the message workfort.armory.v1.WorkflowSubmissionResponse.
+ * Use `create(WorkflowSubmissionResponseSchema)` to create a new message.
+ */
+export const WorkflowSubmissionResponseSchema: GenMessage<WorkflowSubmissionResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_api, 50);
+
+/**
+ * ListMyWorkflowSubmissionsResponse is one page of GET /api/v1/workflow-submissions/mine: the
+ * caller's submissions with any status, newest first, without their bundles.
+ *
+ * @generated from message workfort.armory.v1.ListMyWorkflowSubmissionsResponse
+ */
+export type ListMyWorkflowSubmissionsResponse = Message<"workfort.armory.v1.ListMyWorkflowSubmissionsResponse"> & {
+  /**
+   * @generated from field: repeated workfort.armory.v1.WorkflowSubmission items = 1;
+   */
+  items: WorkflowSubmission[];
+
+  /**
+   * The caller's submissions of workflows, on all pages.
+   *
+   * @generated from field: uint32 total = 2;
+   */
+  total: number;
+
+  /**
+   * This page, from 1.
+   *
+   * @generated from field: uint32 page = 3;
+   */
+  page: number;
+
+  /**
+   * Most items on a page, as applied by the server.
+   *
+   * @generated from field: uint32 limit = 4;
+   */
+  limit: number;
+};
+
+/**
+ * Describes the message workfort.armory.v1.ListMyWorkflowSubmissionsResponse.
+ * Use `create(ListMyWorkflowSubmissionsResponseSchema)` to create a new message.
+ */
+export const ListMyWorkflowSubmissionsResponseSchema: GenMessage<ListMyWorkflowSubmissionsResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_api, 51);
+
+/**
+ * WorkflowReview is a submission with what an admin needs to review it, as
+ * AdminSubmissionReview is for an app.
+ *
+ * @generated from message workfort.armory.v1.WorkflowReview
+ */
+export type WorkflowReview = Message<"workfort.armory.v1.WorkflowReview"> & {
+  /**
+   * With the workflow and icon of the latest revision.
+   *
+   * @generated from field: workfort.armory.v1.WorkflowSubmission submission = 1;
+   */
+  submission?: WorkflowSubmission | undefined;
+
+  /**
+   * The workflow as published now, to compare with submission.workflow. Absent if it is not
+   * published: a new workflow, or a delisted one. Without security_scan.
+   *
+   * @generated from field: optional workfort.armory.v1.CatalogWorkflow published_workflow = 2 [json_name = "published_workflow"];
+   */
+  publishedWorkflow?: CatalogWorkflow | undefined;
+
+  /**
+   * About the latest revision, such as "previously_delisted" or "icon_changed". Never one
+   * about verifications.
+   *
+   * @generated from field: repeated workfort.armory.v1.ReviewWarning warnings = 3;
+   */
+  warnings: ReviewWarning[];
+};
+
+/**
+ * Describes the message workfort.armory.v1.WorkflowReview.
+ * Use `create(WorkflowReviewSchema)` to create a new message.
+ */
+export const WorkflowReviewSchema: GenMessage<WorkflowReview> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_api, 52);
+
+/**
+ * WorkflowReviewResponse is the response of GET /api/v1/admin/workflow-submissions/{id}.
+ *
+ * @generated from message workfort.armory.v1.WorkflowReviewResponse
+ */
+export type WorkflowReviewResponse = Message<"workfort.armory.v1.WorkflowReviewResponse"> & {
+  /**
+   * @generated from field: workfort.armory.v1.WorkflowReview review = 1;
+   */
+  review?: WorkflowReview | undefined;
+
+  /**
+   * The exact text of the bundle in the latest revision, as in SubmitWorkflowRequest.
+   *
+   * @generated from field: optional string bundle = 2;
+   */
+  bundle?: string | undefined;
+
+  /**
+   * The exact text of the bundle of review.published_workflow. Absent if that is.
+   *
+   * @generated from field: optional string published_bundle = 3 [json_name = "published_bundle"];
+   */
+  publishedBundle?: string | undefined;
+};
+
+/**
+ * Describes the message workfort.armory.v1.WorkflowReviewResponse.
+ * Use `create(WorkflowReviewResponseSchema)` to create a new message.
+ */
+export const WorkflowReviewResponseSchema: GenMessage<WorkflowReviewResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_api, 53);
+
+/**
+ * ListWorkflowReviewsResponse is one page of GET /api/v1/admin/workflow-submissions, without
+ * the bundles.
+ *
+ * @generated from message workfort.armory.v1.ListWorkflowReviewsResponse
+ */
+export type ListWorkflowReviewsResponse = Message<"workfort.armory.v1.ListWorkflowReviewsResponse"> & {
+  /**
+   * @generated from field: repeated workfort.armory.v1.WorkflowReview items = 1;
+   */
+  items: WorkflowReview[];
+
+  /**
+   * Submissions that match the status, on all pages.
+   *
+   * @generated from field: uint32 total = 2;
+   */
+  total: number;
+
+  /**
+   * This page, from 1.
+   *
+   * @generated from field: uint32 page = 3;
+   */
+  page: number;
+
+  /**
+   * Most items on a page, as applied by the server.
+   *
+   * @generated from field: uint32 limit = 4;
+   */
+  limit: number;
+};
+
+/**
+ * Describes the message workfort.armory.v1.ListWorkflowReviewsResponse.
+ * Use `create(ListWorkflowReviewsResponseSchema)` to create a new message.
+ */
+export const ListWorkflowReviewsResponseSchema: GenMessage<ListWorkflowReviewsResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_api, 54);
 

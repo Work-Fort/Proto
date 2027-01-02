@@ -3534,6 +3534,583 @@ func (x *UnwatchEntryRequest) GetEntryId() string {
 	return ""
 }
 
+// WorkflowSubmission is a workflow waiting for review, or the result of the review. It is
+// a Submission for a workflow.
+//
+// Cases for this message and those below: contract-tests/armory_workflow_submissions_v1.json.
+type WorkflowSubmission struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	// As Submission.status: "pending", "approved", "rejected" or "withdrawn". An open value:
+	// treat an unknown one as not pending.
+	Status string `protobuf:"bytes,2,opt,name=status,proto3" json:"status,omitempty"`
+	// The latest revision, from 1. An approval or rejection must name it.
+	Revision uint32 `protobuf:"varint,3,opt,name=revision,proto3" json:"revision,omitempty"`
+	// The workflow in that revision, with what Armory writes itself: the digest, size and
+	// summary of the bundle, entry_digest, and icon_url if the revision has an icon. Nobody can
+	// download from bundle_url before the workflow is published: the text is in
+	// WorkflowSubmissionResponse.bundle.
+	Workflow *CatalogWorkflow `protobuf:"bytes,4,opt,name=workflow,proto3" json:"workflow,omitempty"`
+	// The publisher's note on that revision.
+	Note *string `protobuf:"bytes,5,opt,name=note,proto3,oneof" json:"note,omitempty"`
+	// The note of an approval or the reason of a rejection.
+	ReviewNote *string `protobuf:"bytes,6,opt,name=review_note,proto3,oneof" json:"review_note,omitempty"`
+	// When revision 1 was submitted.
+	CreatedAt string `protobuf:"bytes,7,opt,name=created_at,proto3" json:"created_at,omitempty"`
+	// When the submission last changed.
+	UpdatedAt string `protobuf:"bytes,8,opt,name=updated_at,proto3" json:"updated_at,omitempty"`
+	// Who submitted it, as in Submission.
+	SubmitterGithubId uint64 `protobuf:"varint,9,opt,name=submitter_github_id,proto3" json:"submitter_github_id,omitempty"`
+	// The submitter's login when submitting. For display only.
+	SubmitterGithubLogin string `protobuf:"bytes,10,opt,name=submitter_github_login,proto3" json:"submitter_github_login,omitempty"`
+	// The icon in that revision, as in SubmitWorkflowRequest. An edit has to send it again to
+	// keep the icon.
+	IconSha256 *string `protobuf:"bytes,11,opt,name=icon_sha256,proto3,oneof" json:"icon_sha256,omitempty"`
+	// As Submission.submitter_account.
+	SubmitterAccount *AccountIdentity `protobuf:"bytes,13,opt,name=submitter_account,proto3,oneof" json:"submitter_account,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *WorkflowSubmission) Reset() {
+	*x = WorkflowSubmission{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[48]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WorkflowSubmission) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WorkflowSubmission) ProtoMessage() {}
+
+func (x *WorkflowSubmission) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[48]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WorkflowSubmission.ProtoReflect.Descriptor instead.
+func (*WorkflowSubmission) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{48}
+}
+
+func (x *WorkflowSubmission) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *WorkflowSubmission) GetStatus() string {
+	if x != nil {
+		return x.Status
+	}
+	return ""
+}
+
+func (x *WorkflowSubmission) GetRevision() uint32 {
+	if x != nil {
+		return x.Revision
+	}
+	return 0
+}
+
+func (x *WorkflowSubmission) GetWorkflow() *CatalogWorkflow {
+	if x != nil {
+		return x.Workflow
+	}
+	return nil
+}
+
+func (x *WorkflowSubmission) GetNote() string {
+	if x != nil && x.Note != nil {
+		return *x.Note
+	}
+	return ""
+}
+
+func (x *WorkflowSubmission) GetReviewNote() string {
+	if x != nil && x.ReviewNote != nil {
+		return *x.ReviewNote
+	}
+	return ""
+}
+
+func (x *WorkflowSubmission) GetCreatedAt() string {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return ""
+}
+
+func (x *WorkflowSubmission) GetUpdatedAt() string {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return ""
+}
+
+func (x *WorkflowSubmission) GetSubmitterGithubId() uint64 {
+	if x != nil {
+		return x.SubmitterGithubId
+	}
+	return 0
+}
+
+func (x *WorkflowSubmission) GetSubmitterGithubLogin() string {
+	if x != nil {
+		return x.SubmitterGithubLogin
+	}
+	return ""
+}
+
+func (x *WorkflowSubmission) GetIconSha256() string {
+	if x != nil && x.IconSha256 != nil {
+		return *x.IconSha256
+	}
+	return ""
+}
+
+func (x *WorkflowSubmission) GetSubmitterAccount() *AccountIdentity {
+	if x != nil {
+		return x.SubmitterAccount
+	}
+	return nil
+}
+
+// SubmitWorkflowRequest submits a new workflow or a new version of one that the caller owns
+// (POST), or edits a pending submission by adding a revision (PUT). As in
+// UpdateSubmissionRequest, the new revision replaces the last one as a whole.
+type SubmitWorkflowRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// What the publisher writes about the workflow. Leave icon_url, bundle_digest,
+	// bundle_size_bytes, bundle_url, preview_summary, entry_digest and security_scan unset, and
+	// media_type and url of a preview asset too: Armory writes them, and refuses a request that
+	// has one of them, whatever its value (422 "invalid_manifest"). So write the request with
+	// the wire helpers, which leave out what is unset, and not with the options for catalog.json.
+	// An edit can't change the workflow's id.
+	Workflow *CatalogWorkflow `protobuf:"bytes,1,opt,name=workflow,proto3" json:"workflow,omitempty"`
+	// The exact text of the bundle, a workfort.flow.v1.WorkflowBundle as canonical JSON, of at
+	// most 524288 bytes (512 KiB) in UTF-8. It is a string and not an object, because
+	// CatalogWorkflow.bundle_digest is that of these bytes: never parse it and write it again.
+	Bundle string `protobuf:"bytes,2,opt,name=bundle,proto3" json:"bundle,omitempty"`
+	// SHA-256 of an icon uploaded to Armory, as 64 lowercase hex characters.
+	// Absent means the generic icon.
+	IconSha256 *string `protobuf:"bytes,3,opt,name=icon_sha256,proto3,oneof" json:"icon_sha256,omitempty"`
+	// Message to the reviewer. Never published.
+	Note *string `protobuf:"bytes,4,opt,name=note,proto3,oneof" json:"note,omitempty"`
+	// Only for an edit: the revision that it is based on. If it is no longer the latest, Armory
+	// answers 409. Absent skips this check. Armory refuses a new submission that has it.
+	ExpectedRevision *uint32 `protobuf:"varint,5,opt,name=expected_revision,proto3,oneof" json:"expected_revision,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+}
+
+func (x *SubmitWorkflowRequest) Reset() {
+	*x = SubmitWorkflowRequest{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[49]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *SubmitWorkflowRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*SubmitWorkflowRequest) ProtoMessage() {}
+
+func (x *SubmitWorkflowRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[49]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use SubmitWorkflowRequest.ProtoReflect.Descriptor instead.
+func (*SubmitWorkflowRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{49}
+}
+
+func (x *SubmitWorkflowRequest) GetWorkflow() *CatalogWorkflow {
+	if x != nil {
+		return x.Workflow
+	}
+	return nil
+}
+
+func (x *SubmitWorkflowRequest) GetBundle() string {
+	if x != nil {
+		return x.Bundle
+	}
+	return ""
+}
+
+func (x *SubmitWorkflowRequest) GetIconSha256() string {
+	if x != nil && x.IconSha256 != nil {
+		return *x.IconSha256
+	}
+	return ""
+}
+
+func (x *SubmitWorkflowRequest) GetNote() string {
+	if x != nil && x.Note != nil {
+		return *x.Note
+	}
+	return ""
+}
+
+func (x *SubmitWorkflowRequest) GetExpectedRevision() uint32 {
+	if x != nil && x.ExpectedRevision != nil {
+		return *x.ExpectedRevision
+	}
+	return 0
+}
+
+// WorkflowSubmissionResponse is one submission, as read or after a change.
+type WorkflowSubmissionResponse struct {
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	Submission *WorkflowSubmission    `protobuf:"bytes,1,opt,name=submission,proto3" json:"submission,omitempty"`
+	// The exact text of the bundle in the latest revision, as in SubmitWorkflowRequest. Only in
+	// the response of GET /api/v1/workflow-submissions/{id}: absent after a change. Publishers
+	// wrote it: show it as plain text.
+	Bundle        *string `protobuf:"bytes,2,opt,name=bundle,proto3,oneof" json:"bundle,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WorkflowSubmissionResponse) Reset() {
+	*x = WorkflowSubmissionResponse{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[50]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WorkflowSubmissionResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WorkflowSubmissionResponse) ProtoMessage() {}
+
+func (x *WorkflowSubmissionResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[50]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WorkflowSubmissionResponse.ProtoReflect.Descriptor instead.
+func (*WorkflowSubmissionResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{50}
+}
+
+func (x *WorkflowSubmissionResponse) GetSubmission() *WorkflowSubmission {
+	if x != nil {
+		return x.Submission
+	}
+	return nil
+}
+
+func (x *WorkflowSubmissionResponse) GetBundle() string {
+	if x != nil && x.Bundle != nil {
+		return *x.Bundle
+	}
+	return ""
+}
+
+// ListMyWorkflowSubmissionsResponse is one page of GET /api/v1/workflow-submissions/mine: the
+// caller's submissions with any status, newest first, without their bundles.
+type ListMyWorkflowSubmissionsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Items []*WorkflowSubmission  `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	// The caller's submissions of workflows, on all pages.
+	Total uint32 `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
+	// This page, from 1.
+	Page uint32 `protobuf:"varint,3,opt,name=page,proto3" json:"page,omitempty"`
+	// Most items on a page, as applied by the server.
+	Limit         uint32 `protobuf:"varint,4,opt,name=limit,proto3" json:"limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListMyWorkflowSubmissionsResponse) Reset() {
+	*x = ListMyWorkflowSubmissionsResponse{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[51]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListMyWorkflowSubmissionsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListMyWorkflowSubmissionsResponse) ProtoMessage() {}
+
+func (x *ListMyWorkflowSubmissionsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[51]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListMyWorkflowSubmissionsResponse.ProtoReflect.Descriptor instead.
+func (*ListMyWorkflowSubmissionsResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{51}
+}
+
+func (x *ListMyWorkflowSubmissionsResponse) GetItems() []*WorkflowSubmission {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+func (x *ListMyWorkflowSubmissionsResponse) GetTotal() uint32 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+func (x *ListMyWorkflowSubmissionsResponse) GetPage() uint32 {
+	if x != nil {
+		return x.Page
+	}
+	return 0
+}
+
+func (x *ListMyWorkflowSubmissionsResponse) GetLimit() uint32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+// WorkflowReview is a submission with what an admin needs to review it, as
+// AdminSubmissionReview is for an app.
+type WorkflowReview struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// With the workflow and icon of the latest revision.
+	Submission *WorkflowSubmission `protobuf:"bytes,1,opt,name=submission,proto3" json:"submission,omitempty"`
+	// The workflow as published now, to compare with submission.workflow. Absent if it is not
+	// published: a new workflow, or a delisted one. Without security_scan.
+	PublishedWorkflow *CatalogWorkflow `protobuf:"bytes,2,opt,name=published_workflow,proto3,oneof" json:"published_workflow,omitempty"`
+	// About the latest revision, such as "previously_delisted" or "icon_changed". Never one
+	// about verifications.
+	Warnings      []*ReviewWarning `protobuf:"bytes,3,rep,name=warnings,proto3" json:"warnings,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WorkflowReview) Reset() {
+	*x = WorkflowReview{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[52]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WorkflowReview) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WorkflowReview) ProtoMessage() {}
+
+func (x *WorkflowReview) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[52]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WorkflowReview.ProtoReflect.Descriptor instead.
+func (*WorkflowReview) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{52}
+}
+
+func (x *WorkflowReview) GetSubmission() *WorkflowSubmission {
+	if x != nil {
+		return x.Submission
+	}
+	return nil
+}
+
+func (x *WorkflowReview) GetPublishedWorkflow() *CatalogWorkflow {
+	if x != nil {
+		return x.PublishedWorkflow
+	}
+	return nil
+}
+
+func (x *WorkflowReview) GetWarnings() []*ReviewWarning {
+	if x != nil {
+		return x.Warnings
+	}
+	return nil
+}
+
+// WorkflowReviewResponse is the response of GET /api/v1/admin/workflow-submissions/{id}.
+type WorkflowReviewResponse struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Review *WorkflowReview        `protobuf:"bytes,1,opt,name=review,proto3" json:"review,omitempty"`
+	// The exact text of the bundle in the latest revision, as in SubmitWorkflowRequest.
+	Bundle *string `protobuf:"bytes,2,opt,name=bundle,proto3,oneof" json:"bundle,omitempty"`
+	// The exact text of the bundle of review.published_workflow. Absent if that is.
+	PublishedBundle *string `protobuf:"bytes,3,opt,name=published_bundle,proto3,oneof" json:"published_bundle,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *WorkflowReviewResponse) Reset() {
+	*x = WorkflowReviewResponse{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[53]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WorkflowReviewResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WorkflowReviewResponse) ProtoMessage() {}
+
+func (x *WorkflowReviewResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[53]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WorkflowReviewResponse.ProtoReflect.Descriptor instead.
+func (*WorkflowReviewResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{53}
+}
+
+func (x *WorkflowReviewResponse) GetReview() *WorkflowReview {
+	if x != nil {
+		return x.Review
+	}
+	return nil
+}
+
+func (x *WorkflowReviewResponse) GetBundle() string {
+	if x != nil && x.Bundle != nil {
+		return *x.Bundle
+	}
+	return ""
+}
+
+func (x *WorkflowReviewResponse) GetPublishedBundle() string {
+	if x != nil && x.PublishedBundle != nil {
+		return *x.PublishedBundle
+	}
+	return ""
+}
+
+// ListWorkflowReviewsResponse is one page of GET /api/v1/admin/workflow-submissions, without
+// the bundles.
+type ListWorkflowReviewsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Items []*WorkflowReview      `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	// Submissions that match the status, on all pages.
+	Total uint32 `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
+	// This page, from 1.
+	Page uint32 `protobuf:"varint,3,opt,name=page,proto3" json:"page,omitempty"`
+	// Most items on a page, as applied by the server.
+	Limit         uint32 `protobuf:"varint,4,opt,name=limit,proto3" json:"limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListWorkflowReviewsResponse) Reset() {
+	*x = ListWorkflowReviewsResponse{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[54]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListWorkflowReviewsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListWorkflowReviewsResponse) ProtoMessage() {}
+
+func (x *ListWorkflowReviewsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[54]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListWorkflowReviewsResponse.ProtoReflect.Descriptor instead.
+func (*ListWorkflowReviewsResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{54}
+}
+
+func (x *ListWorkflowReviewsResponse) GetItems() []*WorkflowReview {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+func (x *ListWorkflowReviewsResponse) GetTotal() uint32 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+func (x *ListWorkflowReviewsResponse) GetPage() uint32 {
+	if x != nil {
+		return x.Page
+	}
+	return 0
+}
+
+func (x *ListWorkflowReviewsResponse) GetLimit() uint32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
 var File_workfort_armory_v1_api_proto protoreflect.FileDescriptor
 
 const file_workfort_armory_v1_api_proto_rawDesc = "" +
@@ -3871,7 +4448,67 @@ const file_workfort_armory_v1_api_proto_rawDesc = "" +
 	"\n" +
 	"entry_kind\x18\x01 \x01(\x0e2$.workfort.armory.v1.CatalogEntryKindR\n" +
 	"entry_kind\x12\x1a\n" +
-	"\bentry_id\x18\x02 \x01(\tR\bentry_idB?Z=github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armoryv1b\x06proto3"
+	"\bentry_id\x18\x02 \x01(\tR\bentry_id\"\xc7\x04\n" +
+	"\x12WorkflowSubmission\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n" +
+	"\x06status\x18\x02 \x01(\tR\x06status\x12\x1a\n" +
+	"\brevision\x18\x03 \x01(\rR\brevision\x12?\n" +
+	"\bworkflow\x18\x04 \x01(\v2#.workfort.armory.v1.CatalogWorkflowR\bworkflow\x12\x17\n" +
+	"\x04note\x18\x05 \x01(\tH\x00R\x04note\x88\x01\x01\x12%\n" +
+	"\vreview_note\x18\x06 \x01(\tH\x01R\vreview_note\x88\x01\x01\x12\x1e\n" +
+	"\n" +
+	"created_at\x18\a \x01(\tR\n" +
+	"created_at\x12\x1e\n" +
+	"\n" +
+	"updated_at\x18\b \x01(\tR\n" +
+	"updated_at\x120\n" +
+	"\x13submitter_github_id\x18\t \x01(\x04R\x13submitter_github_id\x126\n" +
+	"\x16submitter_github_login\x18\n" +
+	" \x01(\tR\x16submitter_github_login\x12%\n" +
+	"\vicon_sha256\x18\v \x01(\tH\x02R\vicon_sha256\x88\x01\x01\x12V\n" +
+	"\x11submitter_account\x18\r \x01(\v2#.workfort.armory.v1.AccountIdentityH\x03R\x11submitter_account\x88\x01\x01B\a\n" +
+	"\x05_noteB\x0e\n" +
+	"\f_review_noteB\x0e\n" +
+	"\f_icon_sha256B\x14\n" +
+	"\x12_submitter_accountJ\x04\b\f\x10\r\"\x92\x02\n" +
+	"\x15SubmitWorkflowRequest\x12?\n" +
+	"\bworkflow\x18\x01 \x01(\v2#.workfort.armory.v1.CatalogWorkflowR\bworkflow\x12\x16\n" +
+	"\x06bundle\x18\x02 \x01(\tR\x06bundle\x12%\n" +
+	"\vicon_sha256\x18\x03 \x01(\tH\x00R\vicon_sha256\x88\x01\x01\x12\x17\n" +
+	"\x04note\x18\x04 \x01(\tH\x01R\x04note\x88\x01\x01\x121\n" +
+	"\x11expected_revision\x18\x05 \x01(\rH\x02R\x11expected_revision\x88\x01\x01B\x0e\n" +
+	"\f_icon_sha256B\a\n" +
+	"\x05_noteB\x14\n" +
+	"\x12_expected_revision\"\x8c\x01\n" +
+	"\x1aWorkflowSubmissionResponse\x12F\n" +
+	"\n" +
+	"submission\x18\x01 \x01(\v2&.workfort.armory.v1.WorkflowSubmissionR\n" +
+	"submission\x12\x1b\n" +
+	"\x06bundle\x18\x02 \x01(\tH\x00R\x06bundle\x88\x01\x01B\t\n" +
+	"\a_bundle\"\xa1\x01\n" +
+	"!ListMyWorkflowSubmissionsResponse\x12<\n" +
+	"\x05items\x18\x01 \x03(\v2&.workfort.armory.v1.WorkflowSubmissionR\x05items\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\rR\x05total\x12\x12\n" +
+	"\x04page\x18\x03 \x01(\rR\x04page\x12\x14\n" +
+	"\x05limit\x18\x04 \x01(\rR\x05limit\"\x88\x02\n" +
+	"\x0eWorkflowReview\x12F\n" +
+	"\n" +
+	"submission\x18\x01 \x01(\v2&.workfort.armory.v1.WorkflowSubmissionR\n" +
+	"submission\x12X\n" +
+	"\x12published_workflow\x18\x02 \x01(\v2#.workfort.armory.v1.CatalogWorkflowH\x00R\x12published_workflow\x88\x01\x01\x12=\n" +
+	"\bwarnings\x18\x03 \x03(\v2!.workfort.armory.v1.ReviewWarningR\bwarningsB\x15\n" +
+	"\x13_published_workflow\"\xc2\x01\n" +
+	"\x16WorkflowReviewResponse\x12:\n" +
+	"\x06review\x18\x01 \x01(\v2\".workfort.armory.v1.WorkflowReviewR\x06review\x12\x1b\n" +
+	"\x06bundle\x18\x02 \x01(\tH\x00R\x06bundle\x88\x01\x01\x12/\n" +
+	"\x10published_bundle\x18\x03 \x01(\tH\x01R\x10published_bundle\x88\x01\x01B\t\n" +
+	"\a_bundleB\x13\n" +
+	"\x11_published_bundle\"\x97\x01\n" +
+	"\x1bListWorkflowReviewsResponse\x128\n" +
+	"\x05items\x18\x01 \x03(\v2\".workfort.armory.v1.WorkflowReviewR\x05items\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\rR\x05total\x12\x12\n" +
+	"\x04page\x18\x03 \x01(\rR\x04page\x12\x14\n" +
+	"\x05limit\x18\x04 \x01(\rR\x05limitB?Z=github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armoryv1b\x06proto3"
 
 var (
 	file_workfort_armory_v1_api_proto_rawDescOnce sync.Once
@@ -3885,78 +4522,85 @@ func file_workfort_armory_v1_api_proto_rawDescGZIP() []byte {
 	return file_workfort_armory_v1_api_proto_rawDescData
 }
 
-var file_workfort_armory_v1_api_proto_msgTypes = make([]protoimpl.MessageInfo, 48)
+var file_workfort_armory_v1_api_proto_msgTypes = make([]protoimpl.MessageInfo, 55)
 var file_workfort_armory_v1_api_proto_goTypes = []any{
-	(*AccountKey)(nil),                       // 0: workfort.armory.v1.AccountKey
-	(*AccountIdentity)(nil),                  // 1: workfort.armory.v1.AccountIdentity
-	(*AppSummary)(nil),                       // 2: workfort.armory.v1.AppSummary
-	(*AppDetail)(nil),                        // 3: workfort.armory.v1.AppDetail
-	(*ListAppsResponse)(nil),                 // 4: workfort.armory.v1.ListAppsResponse
-	(*GetAppResponse)(nil),                   // 5: workfort.armory.v1.GetAppResponse
-	(*CatalogWorkflowSummary)(nil),           // 6: workfort.armory.v1.CatalogWorkflowSummary
-	(*CatalogWorkflowDetail)(nil),            // 7: workfort.armory.v1.CatalogWorkflowDetail
-	(*ListCatalogWorkflowsResponse)(nil),     // 8: workfort.armory.v1.ListCatalogWorkflowsResponse
-	(*GetCatalogWorkflowResponse)(nil),       // 9: workfort.armory.v1.GetCatalogWorkflowResponse
-	(*CategorySummary)(nil),                  // 10: workfort.armory.v1.CategorySummary
-	(*ListCategoriesResponse)(nil),           // 11: workfort.armory.v1.ListCategoriesResponse
-	(*HealthResponse)(nil),                   // 12: workfort.armory.v1.HealthResponse
-	(*CreateSubmissionRequest)(nil),          // 13: workfort.armory.v1.CreateSubmissionRequest
-	(*UpdateSubmissionRequest)(nil),          // 14: workfort.armory.v1.UpdateSubmissionRequest
-	(*ApproveSubmissionRequest)(nil),         // 15: workfort.armory.v1.ApproveSubmissionRequest
-	(*RejectSubmissionRequest)(nil),          // 16: workfort.armory.v1.RejectSubmissionRequest
-	(*DelistAppRequest)(nil),                 // 17: workfort.armory.v1.DelistAppRequest
-	(*TransferAppOwnerRequest)(nil),          // 18: workfort.armory.v1.TransferAppOwnerRequest
-	(*AddAdminRequest)(nil),                  // 19: workfort.armory.v1.AddAdminRequest
-	(*RemoveAdminRequest)(nil),               // 20: workfort.armory.v1.RemoveAdminRequest
-	(*BlockPublisherRequest)(nil),            // 21: workfort.armory.v1.BlockPublisherRequest
-	(*UnblockPublisherRequest)(nil),          // 22: workfort.armory.v1.UnblockPublisherRequest
-	(*Submission)(nil),                       // 23: workfort.armory.v1.Submission
-	(*VerificationSummary)(nil),              // 24: workfort.armory.v1.VerificationSummary
-	(*VerificationComparison)(nil),           // 25: workfort.armory.v1.VerificationComparison
-	(*SubmissionResponse)(nil),               // 26: workfort.armory.v1.SubmissionResponse
-	(*UserProfile)(nil),                      // 27: workfort.armory.v1.UserProfile
-	(*MeResponse)(nil),                       // 28: workfort.armory.v1.MeResponse
-	(*ListMySubmissionsResponse)(nil),        // 29: workfort.armory.v1.ListMySubmissionsResponse
-	(*UploadIconResponse)(nil),               // 30: workfort.armory.v1.UploadIconResponse
-	(*ReviewWarning)(nil),                    // 31: workfort.armory.v1.ReviewWarning
-	(*AdminSubmissionReview)(nil),            // 32: workfort.armory.v1.AdminSubmissionReview
-	(*ListCandidateRegressionsRequest)(nil),  // 33: workfort.armory.v1.ListCandidateRegressionsRequest
-	(*CandidateRegression)(nil),              // 34: workfort.armory.v1.CandidateRegression
-	(*ListCandidateRegressionsResponse)(nil), // 35: workfort.armory.v1.ListCandidateRegressionsResponse
-	(*ListAdminSubmissionsResponse)(nil),     // 36: workfort.armory.v1.ListAdminSubmissionsResponse
-	(*GetAdminSubmissionResponse)(nil),       // 37: workfort.armory.v1.GetAdminSubmissionResponse
-	(*AdminEntry)(nil),                       // 38: workfort.armory.v1.AdminEntry
-	(*ListAdminsResponse)(nil),               // 39: workfort.armory.v1.ListAdminsResponse
-	(*BlockedPublisher)(nil),                 // 40: workfort.armory.v1.BlockedPublisher
-	(*ListBlockedPublishersResponse)(nil),    // 41: workfort.armory.v1.ListBlockedPublishersResponse
-	(*AuditLogEntry)(nil),                    // 42: workfort.armory.v1.AuditLogEntry
-	(*ListAuditLogResponse)(nil),             // 43: workfort.armory.v1.ListAuditLogResponse
-	(*WatchlistEntry)(nil),                   // 44: workfort.armory.v1.WatchlistEntry
-	(*ListWatchlistResponse)(nil),            // 45: workfort.armory.v1.ListWatchlistResponse
-	(*WatchEntryRequest)(nil),                // 46: workfort.armory.v1.WatchEntryRequest
-	(*UnwatchEntryRequest)(nil),              // 47: workfort.armory.v1.UnwatchEntryRequest
-	(*CatalogApp)(nil),                       // 48: workfort.armory.v1.CatalogApp
-	(*CatalogWorkflow)(nil),                  // 49: workfort.armory.v1.CatalogWorkflow
-	(*structpb.Struct)(nil),                  // 50: google.protobuf.Struct
-	(CatalogEntryKind)(0),                    // 51: workfort.armory.v1.CatalogEntryKind
+	(*AccountKey)(nil),                        // 0: workfort.armory.v1.AccountKey
+	(*AccountIdentity)(nil),                   // 1: workfort.armory.v1.AccountIdentity
+	(*AppSummary)(nil),                        // 2: workfort.armory.v1.AppSummary
+	(*AppDetail)(nil),                         // 3: workfort.armory.v1.AppDetail
+	(*ListAppsResponse)(nil),                  // 4: workfort.armory.v1.ListAppsResponse
+	(*GetAppResponse)(nil),                    // 5: workfort.armory.v1.GetAppResponse
+	(*CatalogWorkflowSummary)(nil),            // 6: workfort.armory.v1.CatalogWorkflowSummary
+	(*CatalogWorkflowDetail)(nil),             // 7: workfort.armory.v1.CatalogWorkflowDetail
+	(*ListCatalogWorkflowsResponse)(nil),      // 8: workfort.armory.v1.ListCatalogWorkflowsResponse
+	(*GetCatalogWorkflowResponse)(nil),        // 9: workfort.armory.v1.GetCatalogWorkflowResponse
+	(*CategorySummary)(nil),                   // 10: workfort.armory.v1.CategorySummary
+	(*ListCategoriesResponse)(nil),            // 11: workfort.armory.v1.ListCategoriesResponse
+	(*HealthResponse)(nil),                    // 12: workfort.armory.v1.HealthResponse
+	(*CreateSubmissionRequest)(nil),           // 13: workfort.armory.v1.CreateSubmissionRequest
+	(*UpdateSubmissionRequest)(nil),           // 14: workfort.armory.v1.UpdateSubmissionRequest
+	(*ApproveSubmissionRequest)(nil),          // 15: workfort.armory.v1.ApproveSubmissionRequest
+	(*RejectSubmissionRequest)(nil),           // 16: workfort.armory.v1.RejectSubmissionRequest
+	(*DelistAppRequest)(nil),                  // 17: workfort.armory.v1.DelistAppRequest
+	(*TransferAppOwnerRequest)(nil),           // 18: workfort.armory.v1.TransferAppOwnerRequest
+	(*AddAdminRequest)(nil),                   // 19: workfort.armory.v1.AddAdminRequest
+	(*RemoveAdminRequest)(nil),                // 20: workfort.armory.v1.RemoveAdminRequest
+	(*BlockPublisherRequest)(nil),             // 21: workfort.armory.v1.BlockPublisherRequest
+	(*UnblockPublisherRequest)(nil),           // 22: workfort.armory.v1.UnblockPublisherRequest
+	(*Submission)(nil),                        // 23: workfort.armory.v1.Submission
+	(*VerificationSummary)(nil),               // 24: workfort.armory.v1.VerificationSummary
+	(*VerificationComparison)(nil),            // 25: workfort.armory.v1.VerificationComparison
+	(*SubmissionResponse)(nil),                // 26: workfort.armory.v1.SubmissionResponse
+	(*UserProfile)(nil),                       // 27: workfort.armory.v1.UserProfile
+	(*MeResponse)(nil),                        // 28: workfort.armory.v1.MeResponse
+	(*ListMySubmissionsResponse)(nil),         // 29: workfort.armory.v1.ListMySubmissionsResponse
+	(*UploadIconResponse)(nil),                // 30: workfort.armory.v1.UploadIconResponse
+	(*ReviewWarning)(nil),                     // 31: workfort.armory.v1.ReviewWarning
+	(*AdminSubmissionReview)(nil),             // 32: workfort.armory.v1.AdminSubmissionReview
+	(*ListCandidateRegressionsRequest)(nil),   // 33: workfort.armory.v1.ListCandidateRegressionsRequest
+	(*CandidateRegression)(nil),               // 34: workfort.armory.v1.CandidateRegression
+	(*ListCandidateRegressionsResponse)(nil),  // 35: workfort.armory.v1.ListCandidateRegressionsResponse
+	(*ListAdminSubmissionsResponse)(nil),      // 36: workfort.armory.v1.ListAdminSubmissionsResponse
+	(*GetAdminSubmissionResponse)(nil),        // 37: workfort.armory.v1.GetAdminSubmissionResponse
+	(*AdminEntry)(nil),                        // 38: workfort.armory.v1.AdminEntry
+	(*ListAdminsResponse)(nil),                // 39: workfort.armory.v1.ListAdminsResponse
+	(*BlockedPublisher)(nil),                  // 40: workfort.armory.v1.BlockedPublisher
+	(*ListBlockedPublishersResponse)(nil),     // 41: workfort.armory.v1.ListBlockedPublishersResponse
+	(*AuditLogEntry)(nil),                     // 42: workfort.armory.v1.AuditLogEntry
+	(*ListAuditLogResponse)(nil),              // 43: workfort.armory.v1.ListAuditLogResponse
+	(*WatchlistEntry)(nil),                    // 44: workfort.armory.v1.WatchlistEntry
+	(*ListWatchlistResponse)(nil),             // 45: workfort.armory.v1.ListWatchlistResponse
+	(*WatchEntryRequest)(nil),                 // 46: workfort.armory.v1.WatchEntryRequest
+	(*UnwatchEntryRequest)(nil),               // 47: workfort.armory.v1.UnwatchEntryRequest
+	(*WorkflowSubmission)(nil),                // 48: workfort.armory.v1.WorkflowSubmission
+	(*SubmitWorkflowRequest)(nil),             // 49: workfort.armory.v1.SubmitWorkflowRequest
+	(*WorkflowSubmissionResponse)(nil),        // 50: workfort.armory.v1.WorkflowSubmissionResponse
+	(*ListMyWorkflowSubmissionsResponse)(nil), // 51: workfort.armory.v1.ListMyWorkflowSubmissionsResponse
+	(*WorkflowReview)(nil),                    // 52: workfort.armory.v1.WorkflowReview
+	(*WorkflowReviewResponse)(nil),            // 53: workfort.armory.v1.WorkflowReviewResponse
+	(*ListWorkflowReviewsResponse)(nil),       // 54: workfort.armory.v1.ListWorkflowReviewsResponse
+	(*CatalogApp)(nil),                        // 55: workfort.armory.v1.CatalogApp
+	(*CatalogWorkflow)(nil),                   // 56: workfort.armory.v1.CatalogWorkflow
+	(*structpb.Struct)(nil),                   // 57: google.protobuf.Struct
+	(CatalogEntryKind)(0),                     // 58: workfort.armory.v1.CatalogEntryKind
 }
 var file_workfort_armory_v1_api_proto_depIdxs = []int32{
 	0,  // 0: workfort.armory.v1.AccountIdentity.key:type_name -> workfort.armory.v1.AccountKey
-	48, // 1: workfort.armory.v1.AppSummary.app:type_name -> workfort.armory.v1.CatalogApp
-	48, // 2: workfort.armory.v1.AppDetail.app:type_name -> workfort.armory.v1.CatalogApp
+	55, // 1: workfort.armory.v1.AppSummary.app:type_name -> workfort.armory.v1.CatalogApp
+	55, // 2: workfort.armory.v1.AppDetail.app:type_name -> workfort.armory.v1.CatalogApp
 	2,  // 3: workfort.armory.v1.ListAppsResponse.items:type_name -> workfort.armory.v1.AppSummary
 	3,  // 4: workfort.armory.v1.GetAppResponse.app:type_name -> workfort.armory.v1.AppDetail
-	49, // 5: workfort.armory.v1.CatalogWorkflowSummary.workflow:type_name -> workfort.armory.v1.CatalogWorkflow
-	49, // 6: workfort.armory.v1.CatalogWorkflowDetail.workflow:type_name -> workfort.armory.v1.CatalogWorkflow
+	56, // 5: workfort.armory.v1.CatalogWorkflowSummary.workflow:type_name -> workfort.armory.v1.CatalogWorkflow
+	56, // 6: workfort.armory.v1.CatalogWorkflowDetail.workflow:type_name -> workfort.armory.v1.CatalogWorkflow
 	6,  // 7: workfort.armory.v1.ListCatalogWorkflowsResponse.items:type_name -> workfort.armory.v1.CatalogWorkflowSummary
 	7,  // 8: workfort.armory.v1.GetCatalogWorkflowResponse.workflow:type_name -> workfort.armory.v1.CatalogWorkflowDetail
 	10, // 9: workfort.armory.v1.ListCategoriesResponse.categories:type_name -> workfort.armory.v1.CategorySummary
-	48, // 10: workfort.armory.v1.CreateSubmissionRequest.app:type_name -> workfort.armory.v1.CatalogApp
-	48, // 11: workfort.armory.v1.UpdateSubmissionRequest.app:type_name -> workfort.armory.v1.CatalogApp
+	55, // 10: workfort.armory.v1.CreateSubmissionRequest.app:type_name -> workfort.armory.v1.CatalogApp
+	55, // 11: workfort.armory.v1.UpdateSubmissionRequest.app:type_name -> workfort.armory.v1.CatalogApp
 	0,  // 12: workfort.armory.v1.TransferAppOwnerRequest.account:type_name -> workfort.armory.v1.AccountKey
 	0,  // 13: workfort.armory.v1.AddAdminRequest.account:type_name -> workfort.armory.v1.AccountKey
 	0,  // 14: workfort.armory.v1.BlockPublisherRequest.account:type_name -> workfort.armory.v1.AccountKey
-	48, // 15: workfort.armory.v1.Submission.app:type_name -> workfort.armory.v1.CatalogApp
+	55, // 15: workfort.armory.v1.Submission.app:type_name -> workfort.armory.v1.CatalogApp
 	24, // 16: workfort.armory.v1.Submission.verifications:type_name -> workfort.armory.v1.VerificationSummary
 	1,  // 17: workfort.armory.v1.Submission.submitter_account:type_name -> workfort.armory.v1.AccountIdentity
 	24, // 18: workfort.armory.v1.VerificationComparison.candidate:type_name -> workfort.armory.v1.VerificationSummary
@@ -3966,7 +4610,7 @@ var file_workfort_armory_v1_api_proto_depIdxs = []int32{
 	27, // 22: workfort.armory.v1.MeResponse.user:type_name -> workfort.armory.v1.UserProfile
 	23, // 23: workfort.armory.v1.ListMySubmissionsResponse.items:type_name -> workfort.armory.v1.Submission
 	23, // 24: workfort.armory.v1.AdminSubmissionReview.submission:type_name -> workfort.armory.v1.Submission
-	48, // 25: workfort.armory.v1.AdminSubmissionReview.published_app:type_name -> workfort.armory.v1.CatalogApp
+	55, // 25: workfort.armory.v1.AdminSubmissionReview.published_app:type_name -> workfort.armory.v1.CatalogApp
 	31, // 26: workfort.armory.v1.AdminSubmissionReview.warnings:type_name -> workfort.armory.v1.ReviewWarning
 	25, // 27: workfort.armory.v1.AdminSubmissionReview.verification_comparisons:type_name -> workfort.armory.v1.VerificationComparison
 	25, // 28: workfort.armory.v1.CandidateRegression.comparison:type_name -> workfort.armory.v1.VerificationComparison
@@ -3979,19 +4623,29 @@ var file_workfort_armory_v1_api_proto_depIdxs = []int32{
 	1,  // 35: workfort.armory.v1.BlockedPublisher.account:type_name -> workfort.armory.v1.AccountIdentity
 	1,  // 36: workfort.armory.v1.BlockedPublisher.blocked_by_account:type_name -> workfort.armory.v1.AccountIdentity
 	40, // 37: workfort.armory.v1.ListBlockedPublishersResponse.items:type_name -> workfort.armory.v1.BlockedPublisher
-	50, // 38: workfort.armory.v1.AuditLogEntry.details:type_name -> google.protobuf.Struct
+	57, // 38: workfort.armory.v1.AuditLogEntry.details:type_name -> google.protobuf.Struct
 	1,  // 39: workfort.armory.v1.AuditLogEntry.actor_account:type_name -> workfort.armory.v1.AccountIdentity
 	0,  // 40: workfort.armory.v1.AuditLogEntry.target_account:type_name -> workfort.armory.v1.AccountKey
 	42, // 41: workfort.armory.v1.ListAuditLogResponse.items:type_name -> workfort.armory.v1.AuditLogEntry
-	51, // 42: workfort.armory.v1.WatchlistEntry.entry_kind:type_name -> workfort.armory.v1.CatalogEntryKind
+	58, // 42: workfort.armory.v1.WatchlistEntry.entry_kind:type_name -> workfort.armory.v1.CatalogEntryKind
 	44, // 43: workfort.armory.v1.ListWatchlistResponse.items:type_name -> workfort.armory.v1.WatchlistEntry
-	51, // 44: workfort.armory.v1.WatchEntryRequest.entry_kind:type_name -> workfort.armory.v1.CatalogEntryKind
-	51, // 45: workfort.armory.v1.UnwatchEntryRequest.entry_kind:type_name -> workfort.armory.v1.CatalogEntryKind
-	46, // [46:46] is the sub-list for method output_type
-	46, // [46:46] is the sub-list for method input_type
-	46, // [46:46] is the sub-list for extension type_name
-	46, // [46:46] is the sub-list for extension extendee
-	0,  // [0:46] is the sub-list for field type_name
+	58, // 44: workfort.armory.v1.WatchEntryRequest.entry_kind:type_name -> workfort.armory.v1.CatalogEntryKind
+	58, // 45: workfort.armory.v1.UnwatchEntryRequest.entry_kind:type_name -> workfort.armory.v1.CatalogEntryKind
+	56, // 46: workfort.armory.v1.WorkflowSubmission.workflow:type_name -> workfort.armory.v1.CatalogWorkflow
+	1,  // 47: workfort.armory.v1.WorkflowSubmission.submitter_account:type_name -> workfort.armory.v1.AccountIdentity
+	56, // 48: workfort.armory.v1.SubmitWorkflowRequest.workflow:type_name -> workfort.armory.v1.CatalogWorkflow
+	48, // 49: workfort.armory.v1.WorkflowSubmissionResponse.submission:type_name -> workfort.armory.v1.WorkflowSubmission
+	48, // 50: workfort.armory.v1.ListMyWorkflowSubmissionsResponse.items:type_name -> workfort.armory.v1.WorkflowSubmission
+	48, // 51: workfort.armory.v1.WorkflowReview.submission:type_name -> workfort.armory.v1.WorkflowSubmission
+	56, // 52: workfort.armory.v1.WorkflowReview.published_workflow:type_name -> workfort.armory.v1.CatalogWorkflow
+	31, // 53: workfort.armory.v1.WorkflowReview.warnings:type_name -> workfort.armory.v1.ReviewWarning
+	52, // 54: workfort.armory.v1.WorkflowReviewResponse.review:type_name -> workfort.armory.v1.WorkflowReview
+	52, // 55: workfort.armory.v1.ListWorkflowReviewsResponse.items:type_name -> workfort.armory.v1.WorkflowReview
+	56, // [56:56] is the sub-list for method output_type
+	56, // [56:56] is the sub-list for method input_type
+	56, // [56:56] is the sub-list for extension type_name
+	56, // [56:56] is the sub-list for extension extendee
+	0,  // [0:56] is the sub-list for field type_name
 }
 
 func init() { file_workfort_armory_v1_api_proto_init() }
@@ -4019,13 +4673,18 @@ func file_workfort_armory_v1_api_proto_init() {
 	file_workfort_armory_v1_api_proto_msgTypes[38].OneofWrappers = []any{}
 	file_workfort_armory_v1_api_proto_msgTypes[40].OneofWrappers = []any{}
 	file_workfort_armory_v1_api_proto_msgTypes[42].OneofWrappers = []any{}
+	file_workfort_armory_v1_api_proto_msgTypes[48].OneofWrappers = []any{}
+	file_workfort_armory_v1_api_proto_msgTypes[49].OneofWrappers = []any{}
+	file_workfort_armory_v1_api_proto_msgTypes[50].OneofWrappers = []any{}
+	file_workfort_armory_v1_api_proto_msgTypes[52].OneofWrappers = []any{}
+	file_workfort_armory_v1_api_proto_msgTypes[53].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_armory_v1_api_proto_rawDesc), len(file_workfort_armory_v1_api_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   48,
+			NumMessages:   55,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
