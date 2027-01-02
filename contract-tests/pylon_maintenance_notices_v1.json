@@ -1,0 +1,279 @@
+{
+  "version": 1,
+  "description": "Contract vectors for workfort.pylon.v1 maintenance notices. The rules are in proto/workfort/pylon/v1/maintenance_notices.proto. All names, values and the key are synthetic; the private key was thrown away. `written` is the body when it is written again, if it differs. `signed` tests only which bytes are signed: the payloads' content is an example, not its definition. `verifies` is whether the signature is valid for `public_key` (raw Ed25519, base64) over `domain_prefix` followed by the payload bytes.",
+  "domain_prefix": "workfort-maintenance-notice-v1\n",
+  "public_key": "kK++uJBcCT1W26UbABhd9+NpPmAZ14vvGJEP48uqYLU=",
+  "signed": [
+    {
+      "id": "publish",
+      "title": "Publishes revision 3",
+      "body": {
+        "key_id": "ops-2027-01",
+        "payload": "eyJ2ZXJzaW9uIjoxLCJrZXlfaWQiOiJvcHMtMjAyNy0wMSIsImlzc3VlciI6ImV4YW1wbGUtb3BlcmF0aW9ucyIsImZvcnRfaWQiOiJmb3J0LWV4YW1wbGUiLCJub3RpY2VfaWQiOiJyb2xsb3V0LTAxMDIiLCJyZXZpc2lvbiI6IjMiLCJhY3Rpb24iOiJwdWJsaXNoIiwia2luZCI6Ik1BSU5URU5BTkNFX05PVElDRV9LSU5EX1NDSEVEVUxFRF9ST0xMT1VUIiwic2V2ZXJpdHkiOiJNQUlOVEVOQU5DRV9OT1RJQ0VfU0VWRVJJVFlfSU5GTyIsInRpdGxlIjoiUGxhbm5lZCB1cGRhdGUgdG9uaWdodCIsImJvZHkiOiJUaGUgRm9ydCByZXN0YXJ0cyBvbmNlLiBSdW5uaW5nIHdvcmsgY29udGludWVzIGFmdGVyIGl0LiIsInN0YXJ0c19hdCI6IjIwMjctMDEtMDJUMjI6MDA6MDBaIiwiZW5kc19hdCI6IjIwMjctMDEtMDJUMjI6MzA6MDBaIiwicHVibGlzaGVkX2F0IjoiMjAyNy0wMS0wMlQwOTowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNy0wMS0wMlQyMzowMDowMFoifQ==",
+        "signature": "5KDWSoIhjDLwFCUqnqWD2wnbD2V1BaUCqneRd+fovcTZ5L/c7U953JJh68nJi3V6YqH/3yaBc3pO3VojjsQ7Bw=="
+      },
+      "verifies": true
+    },
+    {
+      "id": "revoke",
+      "title": "Revokes with the higher revision 4",
+      "body": {
+        "key_id": "ops-2027-01",
+        "payload": "eyJ2ZXJzaW9uIjoxLCJrZXlfaWQiOiJvcHMtMjAyNy0wMSIsImlzc3VlciI6ImV4YW1wbGUtb3BlcmF0aW9ucyIsImZvcnRfaWQiOiJmb3J0LWV4YW1wbGUiLCJub3RpY2VfaWQiOiJyb2xsb3V0LTAxMDIiLCJyZXZpc2lvbiI6IjQiLCJhY3Rpb24iOiJyZXZva2UiLCJwdWJsaXNoZWRfYXQiOiIyMDI3LTAxLTAyVDEwOjAwOjAwWiIsImV4cGlyZXNfYXQiOiIyMDI3LTAxLTAyVDIzOjAwOjAwWiJ9",
+        "signature": "AfXlZpvfOjPY/0ZKT6hPGmfJoQnQHXLXkSw9PdualyZBK2RqUZFhST4O2nOPbWrPEyhQga5EbFxb7+czQLZmBA=="
+      },
+      "verifies": true
+    },
+    {
+      "id": "no-domain-prefix",
+      "title": "Signed without the domain prefix",
+      "body": {
+        "key_id": "ops-2027-01",
+        "payload": "eyJ2ZXJzaW9uIjoxLCJrZXlfaWQiOiJvcHMtMjAyNy0wMSIsImlzc3VlciI6ImV4YW1wbGUtb3BlcmF0aW9ucyIsImZvcnRfaWQiOiJmb3J0LWV4YW1wbGUiLCJub3RpY2VfaWQiOiJyb2xsb3V0LTAxMDIiLCJyZXZpc2lvbiI6IjMiLCJhY3Rpb24iOiJwdWJsaXNoIiwia2luZCI6Ik1BSU5URU5BTkNFX05PVElDRV9LSU5EX1NDSEVEVUxFRF9ST0xMT1VUIiwic2V2ZXJpdHkiOiJNQUlOVEVOQU5DRV9OT1RJQ0VfU0VWRVJJVFlfSU5GTyIsInRpdGxlIjoiUGxhbm5lZCB1cGRhdGUgdG9uaWdodCIsImJvZHkiOiJUaGUgRm9ydCByZXN0YXJ0cyBvbmNlLiBSdW5uaW5nIHdvcmsgY29udGludWVzIGFmdGVyIGl0LiIsInN0YXJ0c19hdCI6IjIwMjctMDEtMDJUMjI6MDA6MDBaIiwiZW5kc19hdCI6IjIwMjctMDEtMDJUMjI6MzA6MDBaIiwicHVibGlzaGVkX2F0IjoiMjAyNy0wMS0wMlQwOTowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNy0wMS0wMlQyMzowMDowMFoifQ==",
+        "signature": "Yv7Bi7YhhJ6fVujzkiV5I+XtoFChLwHtWtsK4hWeRwV/+I+cWMecws8TzqRkexeKSinyeaWV05SFA2fpnnhcDw=="
+      },
+      "verifies": false
+    },
+    {
+      "id": "prefix-without-newline",
+      "title": "Signed with a prefix that lacks its newline",
+      "body": {
+        "key_id": "ops-2027-01",
+        "payload": "eyJ2ZXJzaW9uIjoxLCJrZXlfaWQiOiJvcHMtMjAyNy0wMSIsImlzc3VlciI6ImV4YW1wbGUtb3BlcmF0aW9ucyIsImZvcnRfaWQiOiJmb3J0LWV4YW1wbGUiLCJub3RpY2VfaWQiOiJyb2xsb3V0LTAxMDIiLCJyZXZpc2lvbiI6IjMiLCJhY3Rpb24iOiJwdWJsaXNoIiwia2luZCI6Ik1BSU5URU5BTkNFX05PVElDRV9LSU5EX1NDSEVEVUxFRF9ST0xMT1VUIiwic2V2ZXJpdHkiOiJNQUlOVEVOQU5DRV9OT1RJQ0VfU0VWRVJJVFlfSU5GTyIsInRpdGxlIjoiUGxhbm5lZCB1cGRhdGUgdG9uaWdodCIsImJvZHkiOiJUaGUgRm9ydCByZXN0YXJ0cyBvbmNlLiBSdW5uaW5nIHdvcmsgY29udGludWVzIGFmdGVyIGl0LiIsInN0YXJ0c19hdCI6IjIwMjctMDEtMDJUMjI6MDA6MDBaIiwiZW5kc19hdCI6IjIwMjctMDEtMDJUMjI6MzA6MDBaIiwicHVibGlzaGVkX2F0IjoiMjAyNy0wMS0wMlQwOTowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNy0wMS0wMlQyMzowMDowMFoifQ==",
+        "signature": "Pj+tBs2exHFZCZH6O5IXQEiVaZfxrKsVSDttqTEGwo+1djESRI5C64b/WAKMcpKqYKR8WiydI+pwInQTt68OAg=="
+      },
+      "verifies": false
+    },
+    {
+      "id": "payload-written-again",
+      "title": "The same JSON with other white space isn't what was signed",
+      "body": {
+        "key_id": "ops-2027-01",
+        "payload": "ewogInZlcnNpb24iOiAxLAogImtleV9pZCI6ICJvcHMtMjAyNy0wMSIsCiAiaXNzdWVyIjogImV4YW1wbGUtb3BlcmF0aW9ucyIsCiAiZm9ydF9pZCI6ICJmb3J0LWV4YW1wbGUiLAogIm5vdGljZV9pZCI6ICJyb2xsb3V0LTAxMDIiLAogInJldmlzaW9uIjogIjMiLAogImFjdGlvbiI6ICJwdWJsaXNoIiwKICJraW5kIjogIk1BSU5URU5BTkNFX05PVElDRV9LSU5EX1NDSEVEVUxFRF9ST0xMT1VUIiwKICJzZXZlcml0eSI6ICJNQUlOVEVOQU5DRV9OT1RJQ0VfU0VWRVJJVFlfSU5GTyIsCiAidGl0bGUiOiAiUGxhbm5lZCB1cGRhdGUgdG9uaWdodCIsCiAiYm9keSI6ICJUaGUgRm9ydCByZXN0YXJ0cyBvbmNlLiBSdW5uaW5nIHdvcmsgY29udGludWVzIGFmdGVyIGl0LiIsCiAic3RhcnRzX2F0IjogIjIwMjctMDEtMDJUMjI6MDA6MDBaIiwKICJlbmRzX2F0IjogIjIwMjctMDEtMDJUMjI6MzA6MDBaIiwKICJwdWJsaXNoZWRfYXQiOiAiMjAyNy0wMS0wMlQwOTowMDowMFoiLAogImV4cGlyZXNfYXQiOiAiMjAyNy0wMS0wMlQyMzowMDowMFoiCn0=",
+        "signature": "5KDWSoIhjDLwFCUqnqWD2wnbD2V1BaUCqneRd+fovcTZ5L/c7U953JJh68nJi3V6YqH/3yaBc3pO3VojjsQ7Bw=="
+      },
+      "verifies": false
+    },
+    {
+      "id": "short-signature",
+      "title": "63 bytes instead of 64",
+      "body": {
+        "key_id": "ops-2027-01",
+        "payload": "eyJ2ZXJzaW9uIjoxLCJrZXlfaWQiOiJvcHMtMjAyNy0wMSIsImlzc3VlciI6ImV4YW1wbGUtb3BlcmF0aW9ucyIsImZvcnRfaWQiOiJmb3J0LWV4YW1wbGUiLCJub3RpY2VfaWQiOiJyb2xsb3V0LTAxMDIiLCJyZXZpc2lvbiI6IjMiLCJhY3Rpb24iOiJwdWJsaXNoIiwia2luZCI6Ik1BSU5URU5BTkNFX05PVElDRV9LSU5EX1NDSEVEVUxFRF9ST0xMT1VUIiwic2V2ZXJpdHkiOiJNQUlOVEVOQU5DRV9OT1RJQ0VfU0VWRVJJVFlfSU5GTyIsInRpdGxlIjoiUGxhbm5lZCB1cGRhdGUgdG9uaWdodCIsImJvZHkiOiJUaGUgRm9ydCByZXN0YXJ0cyBvbmNlLiBSdW5uaW5nIHdvcmsgY29udGludWVzIGFmdGVyIGl0LiIsInN0YXJ0c19hdCI6IjIwMjctMDEtMDJUMjI6MDA6MDBaIiwiZW5kc19hdCI6IjIwMjctMDEtMDJUMjI6MzA6MDBaIiwicHVibGlzaGVkX2F0IjoiMjAyNy0wMS0wMlQwOTowMDowMFoiLCJleHBpcmVzX2F0IjoiMjAyNy0wMS0wMlQyMzowMDowMFoifQ==",
+        "signature": "5KDWSoIhjDLwFCUqnqWD2wnbD2V1BaUCqneRd+fovcTZ5L/c7U953JJh68nJi3V6YqH/3yaBc3pO3VojjsQ7"
+      },
+      "verifies": false
+    }
+  ],
+  "messages": [
+    {
+      "id": "put-published",
+      "title": "The answer to a publication",
+      "type": "PutMaintenanceNoticeResponse",
+      "body": {
+        "id": "rollout-0102",
+        "issuer": "example-operations",
+        "revision": "3",
+        "notice": {
+          "id": "rollout-0102",
+          "issuer": "example-operations",
+          "revision": "3",
+          "kind": "MAINTENANCE_NOTICE_KIND_SCHEDULED_ROLLOUT",
+          "severity": "MAINTENANCE_NOTICE_SEVERITY_INFO",
+          "title": "Planned update tonight",
+          "body": "The Fort restarts once. Running work continues after it.",
+          "starts_at": "2027-01-02T22:00:00Z",
+          "ends_at": "2027-01-02T22:30:00Z",
+          "published_at": "2027-01-02T09:00:00Z",
+          "expires_at": "2027-01-02T23:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "put-published-explicit-false",
+      "title": "revoked false is not written",
+      "type": "PutMaintenanceNoticeResponse",
+      "body": {
+        "id": "rollout-0102",
+        "issuer": "example-operations",
+        "revision": "3",
+        "revoked": false,
+        "notice": {
+          "id": "rollout-0102",
+          "issuer": "example-operations",
+          "revision": "3",
+          "kind": "MAINTENANCE_NOTICE_KIND_SCHEDULED_ROLLOUT",
+          "severity": "MAINTENANCE_NOTICE_SEVERITY_INFO",
+          "title": "Planned update tonight",
+          "body": "The Fort restarts once. Running work continues after it.",
+          "starts_at": "2027-01-02T22:00:00Z",
+          "ends_at": "2027-01-02T22:30:00Z",
+          "published_at": "2027-01-02T09:00:00Z",
+          "expires_at": "2027-01-02T23:00:00Z"
+        }
+      },
+      "written": {
+        "id": "rollout-0102",
+        "issuer": "example-operations",
+        "revision": "3",
+        "notice": {
+          "id": "rollout-0102",
+          "issuer": "example-operations",
+          "revision": "3",
+          "kind": "MAINTENANCE_NOTICE_KIND_SCHEDULED_ROLLOUT",
+          "severity": "MAINTENANCE_NOTICE_SEVERITY_INFO",
+          "title": "Planned update tonight",
+          "body": "The Fort restarts once. Running work continues after it.",
+          "starts_at": "2027-01-02T22:00:00Z",
+          "ends_at": "2027-01-02T22:30:00Z",
+          "published_at": "2027-01-02T09:00:00Z",
+          "expires_at": "2027-01-02T23:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "put-revoked",
+      "title": "The answer to a revocation has no notice",
+      "type": "PutMaintenanceNoticeResponse",
+      "body": {
+        "id": "rollout-0102",
+        "issuer": "example-operations",
+        "revision": "4",
+        "revoked": true
+      }
+    },
+    {
+      "id": "list",
+      "title": "Every kind and severity; two issuers may use the same id; the largest revision keeps every digit",
+      "type": "ListMaintenanceNoticesResponse",
+      "body": {
+        "notices": [
+          {
+            "id": "patch-7",
+            "issuer": "example-operations",
+            "revision": "18446744073709551615",
+            "kind": "MAINTENANCE_NOTICE_KIND_SECURITY_PATCH",
+            "severity": "MAINTENANCE_NOTICE_SEVERITY_URGENT",
+            "title": "Security patch",
+            "body": "Installed today.\nNobody has to do anything.",
+            "published_at": "2027-01-02T09:00:00Z",
+            "expires_at": "2027-01-03T09:00:00Z"
+          },
+          {
+            "id": "rollout-0102",
+            "issuer": "example-hosting",
+            "revision": "1",
+            "kind": "MAINTENANCE_NOTICE_KIND_INCIDENT",
+            "severity": "MAINTENANCE_NOTICE_SEVERITY_WARNING",
+            "title": "Uploads are slow",
+            "body": "Example Hosting is working on it.",
+            "published_at": "2027-01-02T09:00:00Z",
+            "expires_at": "2027-01-02T21:00:00Z"
+          },
+          {
+            "id": "rollout-0102",
+            "issuer": "example-operations",
+            "revision": "3",
+            "kind": "MAINTENANCE_NOTICE_KIND_SCHEDULED_ROLLOUT",
+            "severity": "MAINTENANCE_NOTICE_SEVERITY_INFO",
+            "title": "Planned update tonight",
+            "body": "The Fort restarts once. Running work continues after it.",
+            "starts_at": "2027-01-02T22:00:00Z",
+            "ends_at": "2027-01-02T22:30:00Z",
+            "published_at": "2027-01-02T09:00:00Z",
+            "expires_at": "2027-01-02T23:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "list-empty",
+      "title": "No active notices",
+      "type": "ListMaintenanceNoticesResponse",
+      "body": {
+        "notices": []
+      },
+      "written": {}
+    },
+    {
+      "id": "dismiss",
+      "title": "The issuer is the notice's, and nothing names the caller",
+      "type": "DismissMaintenanceNoticeRequest",
+      "body": {
+        "issuer": "example-operations",
+        "revision": "3"
+      }
+    },
+    {
+      "id": "dismiss-large-revision",
+      "title": "A revision above 2^53 keeps every digit",
+      "type": "DismissMaintenanceNoticeRequest",
+      "body": {
+        "issuer": "example-operations",
+        "revision": "9007199254740993"
+      }
+    },
+    {
+      "id": "services",
+      "title": "GET /api/services with notices",
+      "type": "ServiceList",
+      "body": {
+        "services": [
+          {
+            "name": "wiki",
+            "label": "Wiki",
+            "route": "/wiki",
+            "base_url": "https://wiki.example.com",
+            "ui": true,
+            "connected": true
+          }
+        ],
+        "maintenance_notices": [
+          {
+            "id": "rollout-0102",
+            "issuer": "example-operations",
+            "revision": "3",
+            "kind": "MAINTENANCE_NOTICE_KIND_SCHEDULED_ROLLOUT",
+            "severity": "MAINTENANCE_NOTICE_SEVERITY_INFO",
+            "title": "Planned update tonight",
+            "body": "The Fort restarts once. Running work continues after it.",
+            "starts_at": "2027-01-02T22:00:00Z",
+            "ends_at": "2027-01-02T22:30:00Z",
+            "published_at": "2027-01-02T09:00:00Z",
+            "expires_at": "2027-01-02T23:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "services-none",
+      "title": "GET /api/services without notices",
+      "type": "ServiceList",
+      "body": {
+        "services": [
+          {
+            "name": "wiki",
+            "label": "Wiki",
+            "route": "/wiki",
+            "base_url": "https://wiki.example.com",
+            "ui": true,
+            "connected": true
+          }
+        ],
+        "maintenance_notices": []
+      },
+      "written": {
+        "services": [
+          {
+            "name": "wiki",
+            "label": "Wiki",
+            "route": "/wiki",
+            "base_url": "https://wiki.example.com",
+            "ui": true,
+            "connected": true
+          }
+        ]
+      }
+    }
+  ]
+}

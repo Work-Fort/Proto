@@ -1,0 +1,184 @@
+syntax = "proto3";
+
+package workfort.pylon.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1";
+
+// Maintenance notices: signed messages from the operator of a Fort to the people
+// who use it, about a planned rollout, a security patch or an incident. Bodies
+// are snake_case ProtoJSON, so a uint64 revision is a JSON string and bytes are
+// base64.
+//
+// A notice is passive plain text. It never carries an action, a link or other
+// URL, markup, or private data of the Fort, and nothing may run because of it.
+// Clients show title and body as text only: no HTML, no Markdown, and no links
+// made from their content.
+//
+// This has nothing to do with the opt-in release feed (update_notices.proto).
+//
+// Endpoints (with the caller's sign-in or mTLS identity; never anonymous):
+//
+//   PUT  /api/admin/maintenance-notices/{id}
+//          SignedMaintenanceNotice -> PutMaintenanceNoticeResponse
+//   GET  /api/maintenance-notices
+//          -> ListMaintenanceNoticesResponse
+//   POST /api/maintenance-notices/{id}/dismiss
+//          DismissMaintenanceNoticeRequest -> no body (204)
+//   GET  /api/services
+//          -> ServiceList.maintenance_notices (service.proto)
+//
+// The unauthenticated GET /api/discovery has nothing about notices. Errors are
+// AdminError (admin_error.proto).
+//
+// Who may do what
+// ---------------
+// PUT needs the role operator, super_admin or maintenance_notice, and always a
+// valid signature as well. Without a configured key it is off: there is no
+// unsigned fallback, also not for operators. The role maintenance_notice allows
+// only the PUT: a caller with no other role gets 403 from every other call here
+// and from GET /api/services. Every other authenticated caller may read and
+// dismiss.
+//
+// Publishing and revoking
+// -----------------------
+// Both are the same signed PUT; there is no DELETE. A notice is identified by
+// its issuer and id together, and the issuer stays the same when its keys are
+// rotated. Pylon keeps the highest revision that it accepted for each, also after
+// the notice was revoked or expired, so an old signed notice can't come back:
+//
+//   higher revision                     accepted; replaces the notice, or
+//                                       revokes it
+//   same revision, same payload bytes   200 again, and nothing changes
+//   same revision, other payload bytes  409
+//   lower revision                      409
+//
+// So revoking a notice takes a signed revocation with a higher revision than the
+// notice has.
+//
+// Reading
+// -------
+// Callers get the notices that are active: not revoked, not expired, and not
+// dismissed by this caller. A notice shows before its starts_at, so that people
+// know what is coming.
+//
+// Dismissing
+// ----------
+// Pylon stores dismissals in its database, never in the browser, so they follow
+// the person to every device:
+//
+//   (principal_key, issuer, notice_id) -> dismissed_revision
+//
+// principal_key is the caller's verified identity, which Pylon takes only from
+// the credentials of the request. A dismissal hides that revision from that
+// caller and from nobody else. A higher revision shows again by itself.
+
+// MaintenanceNoticeKind is what a notice is about.
+enum MaintenanceNoticeKind {
+  // Never sent. Clients show a kind they don't know as a general notice.
+  MAINTENANCE_NOTICE_KIND_UNSPECIFIED = 0;
+  // A planned rollout of a new version.
+  MAINTENANCE_NOTICE_KIND_SCHEDULED_ROLLOUT = 1;
+  // A security patch.
+  MAINTENANCE_NOTICE_KIND_SECURITY_PATCH = 2;
+  // A problem that is going on now.
+  MAINTENANCE_NOTICE_KIND_INCIDENT = 3;
+}
+
+// MaintenanceNoticeSeverity is how urgent a notice is, in ascending order.
+enum MaintenanceNoticeSeverity {
+  // Never sent. Clients treat a severity they don't know as INFO.
+  MAINTENANCE_NOTICE_SEVERITY_UNSPECIFIED = 0;
+  MAINTENANCE_NOTICE_SEVERITY_INFO = 1;
+  MAINTENANCE_NOTICE_SEVERITY_WARNING = 2;
+  MAINTENANCE_NOTICE_SEVERITY_URGENT = 3;
+}
+
+// MaintenanceNotice is one published notice as Pylon shows it, after it verified
+// the signature. It is passive plain text and has no action, link or URL field.
+message MaintenanceNotice {
+  // ID of the notice, unique for its issuer. The {id} of the paths.
+  string id = 1;
+  // Who published the notice: the stable name that Pylon's configuration gives
+  // the signing key, the same for all keys of one issuer. Not an identity of the
+  // reader.
+  string issuer = 2;
+  // Version of the notice, at least 1. Every change, and a revocation, has a
+  // higher one. A JSON string in ProtoJSON.
+  uint64 revision = 3;
+  MaintenanceNoticeKind kind = 4;
+  MaintenanceNoticeSeverity severity = 5;
+  // Plain text on one line.
+  string title = 6;
+  // Plain text.
+  string body = 7;
+  // When the maintenance starts. Unset: not known. Not when the notice starts to
+  // show; see "Reading".
+  google.protobuf.Timestamp starts_at = 8;
+  // When the maintenance ends. Unset: not known. Never before starts_at.
+  google.protobuf.Timestamp ends_at = 9;
+  // When the issuer published this revision.
+  google.protobuf.Timestamp published_at = 10;
+  // From this time on the notice is no longer shown. Clients hide it then
+  // themselves, without asking again.
+  google.protobuf.Timestamp expires_at = 11;
+}
+
+// SignedMaintenanceNotice is the body of the PUT, for publishing and revoking.
+message SignedMaintenanceNotice {
+  // Which of the operator keys in Pylon's configuration signed it. An unknown
+  // one is refused.
+  string key_id = 1;
+  // The canonical bytes of the notice, exactly as they were signed. The signature
+  // is over the domain prefix "workfort-maintenance-notice-v1\n" (one newline at
+  // the end, no zero byte) followed directly by these bytes. Verify them as they
+  // arrived, before reading them, and never over a copy that was read and written
+  // again: that can lose what the reader doesn't know.
+  //
+  // The payload says itself which key signed it, the issuer, the Fort it is for,
+  // the notice ID, the revision, and whether it publishes or revokes. Pylon
+  // refuses one that doesn't match key_id, the issuer of that key, this Fort or
+  // the {id} of the path, and one with a field that it doesn't know.
+  bytes payload = 2;
+  // Ed25519 signature (RFC 8032, not Ed25519ph), 64 bytes.
+  bytes signature = 3;
+}
+
+// PutMaintenanceNoticeResponse says what Pylon stored.
+message PutMaintenanceNoticeResponse {
+  string id = 1;
+  string issuer = 2;
+  // The accepted revision. A JSON string in ProtoJSON.
+  uint64 revision = 3;
+  // Whether this revision revoked the notice. False is left out of the JSON.
+  bool revoked = 4;
+  // The notice as readers get it. Omitted when revoked is true.
+  MaintenanceNotice notice = 5;
+}
+
+// ListMaintenanceNoticesResponse is the body of GET /api/maintenance-notices:
+// the same notices as ServiceList.maintenance_notices.
+message ListMaintenanceNoticesResponse {
+  // Active, non-revoked and non-expired notices that the calling principal
+  // didn't dismiss. Omitted when there are none.
+  repeated MaintenanceNotice notices = 1;
+}
+
+// DismissMaintenanceNoticeRequest hides one revision of the notice in the path
+// from the caller. It never says who the caller is: Pylon takes the viewer's
+// verified identity (claims.Issuer, claims.Subject) only from the credentials of
+// the request.
+//
+// A dismissal never changes the signed notice or the highest revision that Pylon
+// keeps against replays, and it is stored apart from both.
+message DismissMaintenanceNoticeRequest {
+  // MaintenanceNotice.issuer: the issuer of the notice. Not the issuer of the
+  // viewer's identity (claims.Issuer).
+  string issuer = 1;
+  // MaintenanceNotice.revision: exactly the active revision of the notice with
+  // this issuer and the {id} of the path. Pylon refuses any other, also a higher
+  // one, and a notice that is unknown, revoked or expired, so nobody can dismiss
+  // a revision that isn't published yet. A JSON string in ProtoJSON.
+  uint64 revision = 2;
+}

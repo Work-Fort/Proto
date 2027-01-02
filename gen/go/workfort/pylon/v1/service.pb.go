@@ -339,9 +339,17 @@ type ServiceList struct {
 	// only from its own database, never from a service's /ui/health. The
 	// unauthenticated /api/discovery doesn't have it. Absent only from a Pylon that
 	// doesn't support fort icons.
-	FortIcon      *FortIconInfo `protobuf:"bytes,7,opt,name=fort_icon,json=fortIcon,proto3" json:"fort_icon,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	FortIcon *FortIconInfo `protobuf:"bytes,7,opt,name=fort_icon,json=fortIcon,proto3" json:"fort_icon,omitempty"`
+	// Maintenance notices from the operator of this Fort (maintenance_notices.proto):
+	// active, non-revoked and non-expired, and not dismissed by the calling
+	// principal. Passive plain text, which never starts an action. Whoever asks for
+	// somebody else must use that person's credentials, never its own or a shared
+	// answer. Pylon takes them only from its own database, never from a service's
+	// /ui/health, and the unauthenticated /api/discovery doesn't have them. Omitted
+	// when there are none.
+	MaintenanceNotices []*MaintenanceNotice `protobuf:"bytes,8,rep,name=maintenance_notices,json=maintenanceNotices,proto3" json:"maintenance_notices,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
 }
 
 func (x *ServiceList) Reset() {
@@ -419,6 +427,13 @@ func (x *ServiceList) GetCertificateRenewal() *v1.CertificateRenewalDescriptor {
 func (x *ServiceList) GetFortIcon() *FortIconInfo {
 	if x != nil {
 		return x.FortIcon
+	}
+	return nil
+}
+
+func (x *ServiceList) GetMaintenanceNotices() []*MaintenanceNotice {
+	if x != nil {
+		return x.MaintenanceNotices
 	}
 	return nil
 }
@@ -833,7 +848,7 @@ var File_workfort_pylon_v1_service_proto protoreflect.FileDescriptor
 
 const file_workfort_pylon_v1_service_proto_rawDesc = "" +
 	"\n" +
-	"\x1fworkfort/pylon/v1/service.proto\x12\x11workfort.pylon.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a7workfort/common/v1/certificate_renewal_descriptor.proto\x1a workfort/common/v1/webhook.proto\x1a'workfort/pylon/v1/ceremony_origin.proto\"\xc0\b\n" +
+	"\x1fworkfort/pylon/v1/service.proto\x12\x11workfort.pylon.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a7workfort/common/v1/certificate_renewal_descriptor.proto\x1a workfort/common/v1/webhook.proto\x1a'workfort/pylon/v1/ceremony_origin.proto\x1a+workfort/pylon/v1/maintenance_notices.proto\"\xc0\b\n" +
 	"\fServiceEntry\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05label\x18\x02 \x01(\tR\x05label\x12\x14\n" +
@@ -874,7 +889,7 @@ const file_workfort_pylon_v1_service_proto_rawDesc = "" +
 	"\b_ui_hashB\x10\n" +
 	"\x0e_commands_pathB\r\n" +
 	"\v_project_idB\v\n" +
-	"\t_route_id\"\xb8\x03\n" +
+	"\t_route_id\"\x8f\x04\n" +
 	"\vServiceList\x12;\n" +
 	"\bservices\x18\x01 \x03(\v2\x1f.workfort.pylon.v1.ServiceEntryR\bservices\x12L\n" +
 	"\x10ceremony_origins\x18\x02 \x03(\v2!.workfort.pylon.v1.CeremonyOriginR\x0fceremonyOrigins\x124\n" +
@@ -882,7 +897,8 @@ const file_workfort_pylon_v1_service_proto_rawDesc = "" +
 	"\roidc_audience\x18\x04 \x01(\tR\foidcAudience\x12\"\n" +
 	"\roidc_jwks_url\x18\x05 \x01(\tR\voidcJwksUrl\x12a\n" +
 	"\x13certificate_renewal\x18\x06 \x01(\v20.workfort.common.v1.CertificateRenewalDescriptorR\x12certificateRenewal\x12<\n" +
-	"\tfort_icon\x18\a \x01(\v2\x1f.workfort.pylon.v1.FortIconInfoR\bfortIcon\"\xb6\x01\n" +
+	"\tfort_icon\x18\a \x01(\v2\x1f.workfort.pylon.v1.FortIconInfoR\bfortIcon\x12U\n" +
+	"\x13maintenance_notices\x18\b \x03(\v2$.workfort.pylon.v1.MaintenanceNoticeR\x12maintenanceNotices\"\xb6\x01\n" +
 	"\fFortIconInfo\x12\x1b\n" +
 	"\x06sha256\x18\x01 \x01(\tH\x00R\x06sha256\x88\x01\x01\x12\x14\n" +
 	"\x05sizes\x18\x02 \x03(\rR\x05sizes\x12\x19\n" +
@@ -961,8 +977,9 @@ var file_workfort_pylon_v1_service_proto_goTypes = []any{
 	(*structpb.Struct)(nil),                 // 11: google.protobuf.Struct
 	(*CeremonyOrigin)(nil),                  // 12: workfort.pylon.v1.CeremonyOrigin
 	(*v1.CertificateRenewalDescriptor)(nil), // 13: workfort.common.v1.CertificateRenewalDescriptor
-	(*timestamppb.Timestamp)(nil),           // 14: google.protobuf.Timestamp
-	(*v1.EventMeta)(nil),                    // 15: workfort.common.v1.EventMeta
+	(*MaintenanceNotice)(nil),               // 14: workfort.pylon.v1.MaintenanceNotice
+	(*timestamppb.Timestamp)(nil),           // 15: google.protobuf.Timestamp
+	(*v1.EventMeta)(nil),                    // 16: workfort.common.v1.EventMeta
 }
 var file_workfort_pylon_v1_service_proto_depIdxs = []int32{
 	11, // 0: workfort.pylon.v1.ServiceEntry.metadata:type_name -> google.protobuf.Struct
@@ -972,22 +989,23 @@ var file_workfort_pylon_v1_service_proto_depIdxs = []int32{
 	12, // 4: workfort.pylon.v1.ServiceList.ceremony_origins:type_name -> workfort.pylon.v1.CeremonyOrigin
 	13, // 5: workfort.pylon.v1.ServiceList.certificate_renewal:type_name -> workfort.common.v1.CertificateRenewalDescriptor
 	2,  // 6: workfort.pylon.v1.ServiceList.fort_icon:type_name -> workfort.pylon.v1.FortIconInfo
-	14, // 7: workfort.pylon.v1.FortIconInfo.updated_at:type_name -> google.protobuf.Timestamp
-	3,  // 8: workfort.pylon.v1.DiscoveryResponse.oidc:type_name -> workfort.pylon.v1.OidcDiscovery
-	15, // 9: workfort.pylon.v1.ServiceConnected.meta:type_name -> workfort.common.v1.EventMeta
-	0,  // 10: workfort.pylon.v1.ServiceConnected.service:type_name -> workfort.pylon.v1.ServiceEntry
-	14, // 11: workfort.pylon.v1.ServiceConnected.occurred_at:type_name -> google.protobuf.Timestamp
-	9,  // 12: workfort.pylon.v1.ServiceConnected.labels:type_name -> workfort.pylon.v1.ServiceConnected.LabelsEntry
-	11, // 13: workfort.pylon.v1.ServiceConnected.metadata:type_name -> google.protobuf.Struct
-	15, // 14: workfort.pylon.v1.ServiceDisconnected.meta:type_name -> workfort.common.v1.EventMeta
-	14, // 15: workfort.pylon.v1.ServiceDisconnected.occurred_at:type_name -> google.protobuf.Timestamp
-	10, // 16: workfort.pylon.v1.ServiceDisconnected.labels:type_name -> workfort.pylon.v1.ServiceDisconnected.LabelsEntry
-	11, // 17: workfort.pylon.v1.ServiceDisconnected.metadata:type_name -> google.protobuf.Struct
-	18, // [18:18] is the sub-list for method output_type
-	18, // [18:18] is the sub-list for method input_type
-	18, // [18:18] is the sub-list for extension type_name
-	18, // [18:18] is the sub-list for extension extendee
-	0,  // [0:18] is the sub-list for field type_name
+	14, // 7: workfort.pylon.v1.ServiceList.maintenance_notices:type_name -> workfort.pylon.v1.MaintenanceNotice
+	15, // 8: workfort.pylon.v1.FortIconInfo.updated_at:type_name -> google.protobuf.Timestamp
+	3,  // 9: workfort.pylon.v1.DiscoveryResponse.oidc:type_name -> workfort.pylon.v1.OidcDiscovery
+	16, // 10: workfort.pylon.v1.ServiceConnected.meta:type_name -> workfort.common.v1.EventMeta
+	0,  // 11: workfort.pylon.v1.ServiceConnected.service:type_name -> workfort.pylon.v1.ServiceEntry
+	15, // 12: workfort.pylon.v1.ServiceConnected.occurred_at:type_name -> google.protobuf.Timestamp
+	9,  // 13: workfort.pylon.v1.ServiceConnected.labels:type_name -> workfort.pylon.v1.ServiceConnected.LabelsEntry
+	11, // 14: workfort.pylon.v1.ServiceConnected.metadata:type_name -> google.protobuf.Struct
+	16, // 15: workfort.pylon.v1.ServiceDisconnected.meta:type_name -> workfort.common.v1.EventMeta
+	15, // 16: workfort.pylon.v1.ServiceDisconnected.occurred_at:type_name -> google.protobuf.Timestamp
+	10, // 17: workfort.pylon.v1.ServiceDisconnected.labels:type_name -> workfort.pylon.v1.ServiceDisconnected.LabelsEntry
+	11, // 18: workfort.pylon.v1.ServiceDisconnected.metadata:type_name -> google.protobuf.Struct
+	19, // [19:19] is the sub-list for method output_type
+	19, // [19:19] is the sub-list for method input_type
+	19, // [19:19] is the sub-list for extension type_name
+	19, // [19:19] is the sub-list for extension extendee
+	0,  // [0:19] is the sub-list for field type_name
 }
 
 func init() { file_workfort_pylon_v1_service_proto_init() }
@@ -996,6 +1014,7 @@ func file_workfort_pylon_v1_service_proto_init() {
 		return
 	}
 	file_workfort_pylon_v1_ceremony_origin_proto_init()
+	file_workfort_pylon_v1_maintenance_notices_proto_init()
 	file_workfort_pylon_v1_service_proto_msgTypes[0].OneofWrappers = []any{}
 	file_workfort_pylon_v1_service_proto_msgTypes[2].OneofWrappers = []any{}
 	file_workfort_pylon_v1_service_proto_msgTypes[4].OneofWrappers = []any{}
