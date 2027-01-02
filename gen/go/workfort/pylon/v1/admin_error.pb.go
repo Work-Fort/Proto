@@ -21,7 +21,8 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// AdminError is the JSON body of a refused or failed call under /api/admin/.
+// AdminError is the JSON body of a refused or failed call under /api/admin/ and
+// of /api/fort-icon.
 // The HTTP status gives the kind of error; there is no code. An unknown path is
 // a plain-text 404, without this body.
 //

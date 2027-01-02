@@ -13,7 +13,8 @@ export const file_workfort_pylon_v1_admin_error: GenFile = /*@__PURE__*/
   fileDesc("CiN3b3JrZm9ydC9weWxvbi92MS9hZG1pbl9lcnJvci5wcm90bxIRd29ya2ZvcnQucHlsb24udjEiMgoKQWRtaW5FcnJvchINCgVlcnJvchgBIAEoCRIVCg1kaXNjb3ZlcnlfdXJsGAIgASgJQj1aO2dpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9weWxvbi92MTtweWxvbnYxYgZwcm90bzM");
 
 /**
- * AdminError is the JSON body of a refused or failed call under /api/admin/.
+ * AdminError is the JSON body of a refused or failed call under /api/admin/ and
+ * of /api/fort-icon.
  * The HTTP status gives the kind of error; there is no code. An unknown path is
  * a plain-text 404, without this body.
  *

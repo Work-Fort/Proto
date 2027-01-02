@@ -4,7 +4,8 @@ package workfort.pylon.v1;
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1";
 
-// AdminError is the JSON body of a refused or failed call under /api/admin/.
+// AdminError is the JSON body of a refused or failed call under /api/admin/ and
+// of /api/fort-icon.
 // The HTTP status gives the kind of error; there is no code. An unknown path is
 // a plain-text 404, without this body.
 //

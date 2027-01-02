@@ -6,7 +6,8 @@ import "google/protobuf/timestamp.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1";
 
-// Access policy of Pylon's own admin API: who is an operator or a super admin.
+// Access policy of Pylon's own admin API: who is an operator or a super admin, and
+// who may change the fort's icon.
 // It isn't the shared policy of workfort.policy.v1. Bodies are snake_case
 // ProtoJSON.
 //
@@ -28,10 +29,18 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1
 // Pylon refuses a request with a key it doesn't know (400), and a DELETE that
 // would leave no super admin (409).
 //
+// Roles
+// -----
+//   operator     everything in Pylon except changing super admin rights
+//   super_admin  everything an operator may do, and changing super admin rights
+//   fort_icon    only PUT and DELETE /api/fort-icon (fort_icon.proto). Everything
+//                under /api/admin/ stays 403. Operators and super admins may do
+//                this without the role
+//
 // Who may change what
 // -------------------
-// Operators read everything here, give and take away the role operator, and manage
-// the members of groups. Only a super admin may change super admin rights:
+// Operators read everything here, give and take away the roles operator and
+// fort_icon, and manage the members of groups. Only a super admin may change super admin rights:
 //
 //   - create or delete a grant with the role "super_admin"
 //   - add or remove a member of a group that has that role, by a grant or by
@@ -56,7 +65,7 @@ message PolicyGrant {
   // "user", "mtls" or "group".
   string principal_type = 2;
   string principal = 3;
-  // "operator" or "super_admin".
+  // "operator", "super_admin" or "fort_icon"; see "Roles" at the top of this file.
   string role = 4;
   google.protobuf.Timestamp created_at = 5;
 }
@@ -82,7 +91,8 @@ message CreatePolicyGrantRequest {
   string principal_type = 1;
   // Pylon drops a leading "group:" or "mtls:" that repeats the type.
   string principal = 2;
-  // "operator" or "super_admin". Only a super admin may give "super_admin".
+  // "operator", "super_admin" or "fort_icon". Only a super admin may give
+  // "super_admin".
   string role = 3;
 }
 

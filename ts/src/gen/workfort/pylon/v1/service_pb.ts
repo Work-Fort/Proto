@@ -18,7 +18,7 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file workfort/pylon/v1/service.proto.
  */
 export const file_workfort_pylon_v1_service: GenFile = /*@__PURE__*/
-  fileDesc("Ch93b3JrZm9ydC9weWxvbi92MS9zZXJ2aWNlLnByb3RvEhF3b3JrZm9ydC5weWxvbi52MSK4BgoMU2VydmljZUVudHJ5EgwKBG5hbWUYASABKAkSDQoFbGFiZWwYAiABKAkSDQoFcm91dGUYAyABKAkSEAoIYmFzZV91cmwYBCABKAkSCgoCdWkYBSABKAgSEQoJY29ubmVjdGVkGAYgASgIEhIKCnNldHVwX21vZGUYByABKAgSEgoKYWRtaW5fb25seRgIIAEoCBIPCgdkaXNwbGF5GAkgASgJEhAKCHdzX3BhdGhzGAogAygJEh4KEW5vdGlmaWNhdGlvbl9wYXRoGAsgASgJSACIAQESFAoHdmVyc2lvbhgMIAEoCUgBiAEBEhQKB3VpX2hhc2gYDSABKAlIAogBARIpCghtZXRhZGF0YRgOIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QSGgoNY29tbWFuZHNfcGF0aBgPIAEoCUgDiAEBElQKE25vdGlmaWNhdGlvbl9zb3VuZHMYECADKAsyNy53b3JrZm9ydC5weWxvbi52MS5TZXJ2aWNlRW50cnkuTm90aWZpY2F0aW9uU291bmRzRW50cnkSFAoMY2FwYWJpbGl0aWVzGBEgAygJElcKFWNhcGFiaWxpdHlfYmFzZV9wYXRocxgSIAMoCzI4Lndvcmtmb3J0LnB5bG9uLnYxLlNlcnZpY2VFbnRyeS5DYXBhYmlsaXR5QmFzZVBhdGhzRW50cnkSFwoKcHJvamVjdF9pZBgTIAEoCUgEiAEBEhUKCHJvdXRlX2lkGBQgASgJSAWIAQESFwoPZW50aXR5X3ByZWZpeGVzGBUgAygJEgwKBGljb24YFiABKAkaOQoXTm90aWZpY2F0aW9uU291bmRzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ARo6ChhDYXBhYmlsaXR5QmFzZVBhdGhzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIUChJfbm90aWZpY2F0aW9uX3BhdGhCCgoIX3ZlcnNpb25CCgoIX3VpX2hhc2hCEAoOX2NvbW1hbmRzX3BhdGhCDQoLX3Byb2plY3RfaWRCCwoJX3JvdXRlX2lkIpoCCgtTZXJ2aWNlTGlzdBIxCghzZXJ2aWNlcxgBIAMoCzIfLndvcmtmb3J0LnB5bG9uLnYxLlNlcnZpY2VFbnRyeRI7ChBjZXJlbW9ueV9vcmlnaW5zGAIgAygLMiEud29ya2ZvcnQucHlsb24udjEuQ2VyZW1vbnlPcmlnaW4SHgoWcHJldmlld19vcmlnaW5fcGF0dGVybhgDIAEoCRIVCg1vaWRjX2F1ZGllbmNlGAQgASgJEhUKDW9pZGNfandrc191cmwYBSABKAkSTQoTY2VydGlmaWNhdGVfcmVuZXdhbBgGIAEoCzIwLndvcmtmb3J0LmNvbW1vbi52MS5DZXJ0aWZpY2F0ZVJlbmV3YWxEZXNjcmlwdG9yIkYKDU9pZGNEaXNjb3ZlcnkSEgoKaXNzdWVyX3VybBgBIAEoCRIRCgljbGllbnRfaWQYAiABKAkSDgoGc2NvcGVzGAMgAygJIl8KEURpc2NvdmVyeVJlc3BvbnNlEhEKBGZvcnQYASABKAlIAIgBARIuCgRvaWRjGAIgASgLMiAud29ya2ZvcnQucHlsb24udjEuT2lkY0Rpc2NvdmVyeUIHCgVfZm9ydCL7AgoQU2VydmljZUNvbm5lY3RlZBIrCgRtZXRhGAEgASgLMh0ud29ya2ZvcnQuY29tbW9uLnYxLkV2ZW50TWV0YRISCgpzZXJ2aWNlX2lkGAIgASgJEjAKB3NlcnZpY2UYAyABKAsyHy53b3JrZm9ydC5weWxvbi52MS5TZXJ2aWNlRW50cnkSGAoLaHR0cF9zdGF0dXMYBCABKA1IAIgBARIvCgtvY2N1cnJlZF9hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASPwoGbGFiZWxzGAYgAygLMi8ud29ya2ZvcnQucHlsb24udjEuU2VydmljZUNvbm5lY3RlZC5MYWJlbHNFbnRyeRIpCghtZXRhZGF0YRgHIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIOCgxfaHR0cF9zdGF0dXMi/wIKE1NlcnZpY2VEaXNjb25uZWN0ZWQSKwoEbWV0YRgBIAEoCzIdLndvcmtmb3J0LmNvbW1vbi52MS5FdmVudE1ldGESEgoKc2VydmljZV9pZBgCIAEoCRIMCgRuYW1lGAMgASgJEhAKCGJhc2VfdXJsGAQgASgJEg4KBnJlYXNvbhgFIAEoCRIYCgtodHRwX3N0YXR1cxgGIAEoDUgAiAEBEi8KC29jY3VycmVkX2F0GAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBJCCgZsYWJlbHMYCCADKAsyMi53b3JrZm9ydC5weWxvbi52MS5TZXJ2aWNlRGlzY29ubmVjdGVkLkxhYmVsc0VudHJ5EikKCG1ldGFkYXRhGAkgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdBotCgtMYWJlbHNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBQg4KDF9odHRwX3N0YXR1c0I9WjtnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvcHlsb24vdjE7cHlsb252MWIGcHJvdG8z", [file_google_protobuf_struct, file_google_protobuf_timestamp, file_workfort_common_v1_certificate_renewal_descriptor, file_workfort_common_v1_webhook, file_workfort_pylon_v1_ceremony_origin]);
+  fileDesc("Ch93b3JrZm9ydC9weWxvbi92MS9zZXJ2aWNlLnByb3RvEhF3b3JrZm9ydC5weWxvbi52MSK4BgoMU2VydmljZUVudHJ5EgwKBG5hbWUYASABKAkSDQoFbGFiZWwYAiABKAkSDQoFcm91dGUYAyABKAkSEAoIYmFzZV91cmwYBCABKAkSCgoCdWkYBSABKAgSEQoJY29ubmVjdGVkGAYgASgIEhIKCnNldHVwX21vZGUYByABKAgSEgoKYWRtaW5fb25seRgIIAEoCBIPCgdkaXNwbGF5GAkgASgJEhAKCHdzX3BhdGhzGAogAygJEh4KEW5vdGlmaWNhdGlvbl9wYXRoGAsgASgJSACIAQESFAoHdmVyc2lvbhgMIAEoCUgBiAEBEhQKB3VpX2hhc2gYDSABKAlIAogBARIpCghtZXRhZGF0YRgOIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QSGgoNY29tbWFuZHNfcGF0aBgPIAEoCUgDiAEBElQKE25vdGlmaWNhdGlvbl9zb3VuZHMYECADKAsyNy53b3JrZm9ydC5weWxvbi52MS5TZXJ2aWNlRW50cnkuTm90aWZpY2F0aW9uU291bmRzRW50cnkSFAoMY2FwYWJpbGl0aWVzGBEgAygJElcKFWNhcGFiaWxpdHlfYmFzZV9wYXRocxgSIAMoCzI4Lndvcmtmb3J0LnB5bG9uLnYxLlNlcnZpY2VFbnRyeS5DYXBhYmlsaXR5QmFzZVBhdGhzRW50cnkSFwoKcHJvamVjdF9pZBgTIAEoCUgEiAEBEhUKCHJvdXRlX2lkGBQgASgJSAWIAQESFwoPZW50aXR5X3ByZWZpeGVzGBUgAygJEgwKBGljb24YFiABKAkaOQoXTm90aWZpY2F0aW9uU291bmRzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4ARo6ChhDYXBhYmlsaXR5QmFzZVBhdGhzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIUChJfbm90aWZpY2F0aW9uX3BhdGhCCgoIX3ZlcnNpb25CCgoIX3VpX2hhc2hCEAoOX2NvbW1hbmRzX3BhdGhCDQoLX3Byb2plY3RfaWRCCwoJX3JvdXRlX2lkIs4CCgtTZXJ2aWNlTGlzdBIxCghzZXJ2aWNlcxgBIAMoCzIfLndvcmtmb3J0LnB5bG9uLnYxLlNlcnZpY2VFbnRyeRI7ChBjZXJlbW9ueV9vcmlnaW5zGAIgAygLMiEud29ya2ZvcnQucHlsb24udjEuQ2VyZW1vbnlPcmlnaW4SHgoWcHJldmlld19vcmlnaW5fcGF0dGVybhgDIAEoCRIVCg1vaWRjX2F1ZGllbmNlGAQgASgJEhUKDW9pZGNfandrc191cmwYBSABKAkSTQoTY2VydGlmaWNhdGVfcmVuZXdhbBgGIAEoCzIwLndvcmtmb3J0LmNvbW1vbi52MS5DZXJ0aWZpY2F0ZVJlbmV3YWxEZXNjcmlwdG9yEjIKCWZvcnRfaWNvbhgHIAEoCzIfLndvcmtmb3J0LnB5bG9uLnYxLkZvcnRJY29uSW5mbyKTAQoMRm9ydEljb25JbmZvEhMKBnNoYTI1NhgBIAEoCUgAiAEBEg0KBXNpemVzGAIgAygNEhAKCGNhbl9lZGl0GAMgASgIEjMKCnVwZGF0ZWRfYXQYBCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wSAGIAQFCCQoHX3NoYTI1NkINCgtfdXBkYXRlZF9hdCJGCg1PaWRjRGlzY292ZXJ5EhIKCmlzc3Vlcl91cmwYASABKAkSEQoJY2xpZW50X2lkGAIgASgJEg4KBnNjb3BlcxgDIAMoCSJfChFEaXNjb3ZlcnlSZXNwb25zZRIRCgRmb3J0GAEgASgJSACIAQESLgoEb2lkYxgCIAEoCzIgLndvcmtmb3J0LnB5bG9uLnYxLk9pZGNEaXNjb3ZlcnlCBwoFX2ZvcnQi+wIKEFNlcnZpY2VDb25uZWN0ZWQSKwoEbWV0YRgBIAEoCzIdLndvcmtmb3J0LmNvbW1vbi52MS5FdmVudE1ldGESEgoKc2VydmljZV9pZBgCIAEoCRIwCgdzZXJ2aWNlGAMgASgLMh8ud29ya2ZvcnQucHlsb24udjEuU2VydmljZUVudHJ5EhgKC2h0dHBfc3RhdHVzGAQgASgNSACIAQESLwoLb2NjdXJyZWRfYXQYBSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEj8KBmxhYmVscxgGIAMoCzIvLndvcmtmb3J0LnB5bG9uLnYxLlNlcnZpY2VDb25uZWN0ZWQuTGFiZWxzRW50cnkSKQoIbWV0YWRhdGEYByABKAsyFy5nb29nbGUucHJvdG9idWYuU3RydWN0Gi0KC0xhYmVsc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAFCDgoMX2h0dHBfc3RhdHVzIv8CChNTZXJ2aWNlRGlzY29ubmVjdGVkEisKBG1ldGEYASABKAsyHS53b3JrZm9ydC5jb21tb24udjEuRXZlbnRNZXRhEhIKCnNlcnZpY2VfaWQYAiABKAkSDAoEbmFtZRgDIAEoCRIQCghiYXNlX3VybBgEIAEoCRIOCgZyZWFzb24YBSABKAkSGAoLaHR0cF9zdGF0dXMYBiABKA1IAIgBARIvCgtvY2N1cnJlZF9hdBgHIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASQgoGbGFiZWxzGAggAygLMjIud29ya2ZvcnQucHlsb24udjEuU2VydmljZURpc2Nvbm5lY3RlZC5MYWJlbHNFbnRyeRIpCghtZXRhZGF0YRgJIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QaLQoLTGFiZWxzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIOCgxfaHR0cF9zdGF0dXNCPVo7Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L3B5bG9uL3YxO3B5bG9udjFiBnByb3RvMw", [file_google_protobuf_struct, file_google_protobuf_timestamp, file_workfort_common_v1_certificate_renewal_descriptor, file_workfort_common_v1_webhook, file_workfort_pylon_v1_ceremony_origin]);
 
 /**
  * ServiceEntry is one item of `GET /api/services`: a service discovered and
@@ -287,6 +287,17 @@ export type ServiceList = Message<"workfort.pylon.v1.ServiceList"> & {
    * @generated from field: workfort.common.v1.CertificateRenewalDescriptor certificate_renewal = 6;
    */
   certificateRenewal?: CertificateRenewalDescriptor | undefined;
+
+  /**
+   * The fort's custom icon, and whether this caller may change it
+   * (fort_icon.proto). Pylon always sends it, also without an icon, and takes it
+   * only from its own database, never from a service's /ui/health. The
+   * unauthenticated /api/discovery doesn't have it. Absent only from a Pylon that
+   * doesn't support fort icons.
+   *
+   * @generated from field: workfort.pylon.v1.FortIconInfo fort_icon = 7;
+   */
+  fortIcon?: FortIconInfo | undefined;
 };
 
 /**
@@ -295,6 +306,59 @@ export type ServiceList = Message<"workfort.pylon.v1.ServiceList"> & {
  */
 export const ServiceListSchema: GenMessage<ServiceList> = /*@__PURE__*/
   messageDesc(file_workfort_pylon_v1_service, 1);
+
+/**
+ * FortIconInfo describes the fort's custom icon to one caller. It is
+ * ServiceList.fort_icon and the answer of `PUT /api/fort-icon`; the routes and
+ * rules are in fort_icon.proto.
+ *
+ * @generated from message workfort.pylon.v1.FortIconInfo
+ */
+export type FortIconInfo = Message<"workfort.pylon.v1.FortIconInfo"> & {
+  /**
+   * SHA-256 that identifies the icon, as 64 lowercase hex digits. It changes
+   * when the icon does. Omitted when no icon is set: clients then show the
+   * default WorkFort icon.
+   *
+   * @generated from field: optional string sha256 = 1;
+   */
+  sha256?: string | undefined;
+
+  /**
+   * Sizes that `GET /api/fort-icon?size=<N>` has, in pixels, ascending: 16, 24,
+   * 32, 48, 64, 128, 256 and 512. Empty when no icon is set.
+   *
+   * @generated from field: repeated uint32 sizes = 2;
+   */
+  sizes: number[];
+
+  /**
+   * Whether the caller who asked may set and remove the icon: true for the roles
+   * operator, super_admin and fort_icon (policy_admin.proto). Pylon works it out
+   * from that caller's own credentials, also when no icon is set, so a client
+   * knows whether to offer adding one. A service that asks for somebody else must
+   * use that person's credentials, never its own. False is left out of the JSON,
+   * so read a missing can_edit as false. Only a hint for the UI: Pylon checks
+   * every PUT and DELETE itself.
+   *
+   * @generated from field: bool can_edit = 3;
+   */
+  canEdit: boolean;
+
+  /**
+   * When the icon was last set. Omitted when no icon is set.
+   *
+   * @generated from field: optional google.protobuf.Timestamp updated_at = 4;
+   */
+  updatedAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message workfort.pylon.v1.FortIconInfo.
+ * Use `create(FortIconInfoSchema)` to create a new message.
+ */
+export const FortIconInfoSchema: GenMessage<FortIconInfo> = /*@__PURE__*/
+  messageDesc(file_workfort_pylon_v1_service, 2);
 
 /**
  * OidcDiscovery is the `oidc` object of `GET /api/discovery`.
@@ -323,7 +387,7 @@ export type OidcDiscovery = Message<"workfort.pylon.v1.OidcDiscovery"> & {
  * Use `create(OidcDiscoverySchema)` to create a new message.
  */
 export const OidcDiscoverySchema: GenMessage<OidcDiscovery> = /*@__PURE__*/
-  messageDesc(file_workfort_pylon_v1_service, 2);
+  messageDesc(file_workfort_pylon_v1_service, 3);
 
 /**
  * DiscoveryResponse is the body of `GET /api/discovery`.
@@ -347,7 +411,7 @@ export type DiscoveryResponse = Message<"workfort.pylon.v1.DiscoveryResponse"> &
  * Use `create(DiscoveryResponseSchema)` to create a new message.
  */
 export const DiscoveryResponseSchema: GenMessage<DiscoveryResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_pylon_v1_service, 3);
+  messageDesc(file_workfort_pylon_v1_service, 4);
 
 /**
  * ServiceConnected is the `service.connected` event.
@@ -400,7 +464,7 @@ export type ServiceConnected = Message<"workfort.pylon.v1.ServiceConnected"> & {
  * Use `create(ServiceConnectedSchema)` to create a new message.
  */
 export const ServiceConnectedSchema: GenMessage<ServiceConnected> = /*@__PURE__*/
-  messageDesc(file_workfort_pylon_v1_service, 4);
+  messageDesc(file_workfort_pylon_v1_service, 5);
 
 /**
  * ServiceDisconnected is the `service.disconnected` event.
@@ -466,5 +530,5 @@ export type ServiceDisconnected = Message<"workfort.pylon.v1.ServiceDisconnected
  * Use `create(ServiceDisconnectedSchema)` to create a new message.
  */
 export const ServiceDisconnectedSchema: GenMessage<ServiceDisconnected> = /*@__PURE__*/
-  messageDesc(file_workfort_pylon_v1_service, 5);
+  messageDesc(file_workfort_pylon_v1_service, 6);
 
