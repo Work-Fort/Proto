@@ -4,7 +4,8 @@ package workfort.combine.v1;
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1";
 
-// Reading one exact revision: the directories and files of one commit, as bytes.
+// Reading one exact revision: the directories and files of one commit, as bytes, and
+// a search for text in them.
 // browse.proto is for people and follows refs; here a caller resolves a ref once and
 // then reads only the commit it got, so that everything it reads fits together.
 //
@@ -15,6 +16,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combi
 //       ListRevisionTreeRequest -> ListRevisionTreeResponse
 //   GET /{commit_sha}/file?repo_id=&path=&path_bytes=&offset_bytes=&max_bytes=
 //       ReadRevisionFileRequest -> ReadRevisionFileResponse
+//   GET /{commit_sha}/search?repo_id=&query=&path_prefix=&case_sensitive=&limit=&page_token=
+//       -> SearchRevisionResponse. `query` is literal text, never a pattern.
 //
 // Routing. {repo} is the repository's name and may have slashes. So Combine registers
 // these routes before its greedy routes, such as /repos/{repo}, or they are taken for
@@ -28,8 +31,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combi
 //
 // Pinning. A revision is an immutable Repo.id with a commit ID, both from
 // ResolveRevision. The name alone isn't enough: a repository can be deleted and made
-// again with the same name, even with the same commits. Listing and reading need
-// repo_id, and if {repo} now has another one, the answer is 404 not_found. They take
+// again with the same name, even with the same commits. Listing, reading and searching
+// need repo_id, and if {repo} now has another one, the answer is 404 not_found. They take
 // no ref and never follow one that moved. To see newer commits, resolve again.
 //
 // Access. Every call, also one with a page_token and one answered from a cache, checks
@@ -68,6 +71,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combi
 //     start of the file to the end of the window, not just the window. More is 413
 //     limit_exceeded, and Combine finds that out from the numbers before it reads. It
 //     never keeps the whole file in memory.
+// A search that reaches a limit on work isn't refused: it has the matches found so far
+// and `truncated`.
 //
 // Refusals are an ApiError (repo_api.proto) with one of these codes (open strings; for
 // one you don't know, go by the status). Checked in this order:
@@ -236,4 +241,36 @@ message ReadRevisionFileResponse {
   bool is_binary = 9;
   // The exact path of the file.
   bytes path_bytes = 10;
+}
+
+// RevisionSearchMatch is one line of a file that has the text searched for.
+message RevisionSearchMatch {
+  // The file, from the top of the repository, for display.
+  string path = 1;
+  // The exact path. Always set. Use it to read the file, see "Paths".
+  bytes path_bytes = 2;
+  // Counted from 1.
+  int32 line_number = 3;
+  // The line, for display: bytes that aren't valid UTF-8 are replaced. Of a long line
+  // only a bounded excerpt. For the exact bytes, read the file.
+  string line = 4;
+}
+
+// SearchRevisionResponse is one page of the matches in one revision.
+message SearchRevisionResponse {
+  // As asked.
+  string repo_id = 1;
+  string commit_sha = 2;
+  // Can be empty on any page. That alone doesn't mean that nothing matches: see
+  // `truncated` and next_page_token.
+  repeated RevisionSearchMatch matches = 3;
+  // Opaque. Empty if there is no further page. It is bound to repo_id, commit_sha,
+  // `query`, path_prefix and case_sensitive: with any other of these, or if it was
+  // changed, it is 400. It gives no access: the caller needs the same as without it.
+  string next_page_token = 4;
+  // Combine stopped at a limit on work, so this page doesn't cover all that it should
+  // and matches can be missing. If there are just more pages, this is false. Only if it
+  // is false on every page, up to one without next_page_token, was everything searched,
+  // and then no matches means that there are none.
+  bool truncated = 5;
 }

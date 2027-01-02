@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/combine/v1/revision_read.proto.
  */
 export const file_workfort_combine_v1_revision_read: GenFile = /*@__PURE__*/
-  fileDesc("Cid3b3JrZm9ydC9jb21iaW5lL3YxL3JldmlzaW9uX3JlYWQucHJvdG8SE3dvcmtmb3J0LmNvbWJpbmUudjEiMwoWUmVzb2x2ZVJldmlzaW9uUmVxdWVzdBIMCgRyZXBvGAEgASgJEgsKA3JlZhgCIAEoCSJrChdSZXNvbHZlUmV2aXNpb25SZXNwb25zZRIPCgdyZXBvX2lkGAEgASgJEgwKBHJlcG8YAiABKAkSCwoDcmVmGAMgASgJEhIKCmNvbW1pdF9zaGEYBCABKAkSEAoIdHJlZV9zaGEYBSABKAkikQEKF0xpc3RSZXZpc2lvblRyZWVSZXF1ZXN0EgwKBHJlcG8YASABKAkSDwoHcmVwb19pZBgCIAEoCRISCgpjb21taXRfc2hhGAMgASgJEgwKBHBhdGgYBCABKAkSDQoFbGltaXQYBSABKAUSEgoKcGFnZV90b2tlbhgGIAEoCRISCgpwYXRoX2J5dGVzGAcgASgMItQBChFSZXZpc2lvblRyZWVFbnRyeRIMCgRwYXRoGAEgASgJEgwKBG5hbWUYAiABKAkSOAoEa2luZBgDIAEoDjIqLndvcmtmb3J0LmNvbWJpbmUudjEuUmV2aXNpb25UcmVlRW50cnlLaW5kEgwKBG1vZGUYBCABKAkSCwoDb2lkGAUgASgJEhcKCnNpemVfYnl0ZXMYBiABKANIAIgBARISCgpwYXRoX2J5dGVzGAcgASgMEhIKCm5hbWVfYnl0ZXMYCCABKAxCDQoLX3NpemVfYnl0ZXMi2AEKGExpc3RSZXZpc2lvblRyZWVSZXNwb25zZRIPCgdyZXBvX2lkGAEgASgJEhIKCmNvbW1pdF9zaGEYAiABKAkSEAoIdHJlZV9zaGEYAyABKAkSDAoEcGF0aBgEIAEoCRI3CgdlbnRyaWVzGAUgAygLMiYud29ya2ZvcnQuY29tYmluZS52MS5SZXZpc2lvblRyZWVFbnRyeRIXCg9uZXh0X3BhZ2VfdG9rZW4YBiABKAkSEQoJdHJ1bmNhdGVkGAcgASgIEhIKCnBhdGhfYnl0ZXMYCCABKAwilwEKF1JlYWRSZXZpc2lvbkZpbGVSZXF1ZXN0EgwKBHJlcG8YASABKAkSDwoHcmVwb19pZBgCIAEoCRISCgpjb21taXRfc2hhGAMgASgJEgwKBHBhdGgYBCABKAkSFAoMb2Zmc2V0X2J5dGVzGAUgASgDEhEKCW1heF9ieXRlcxgGIAEoBRISCgpwYXRoX2J5dGVzGAcgASgMItQBChhSZWFkUmV2aXNpb25GaWxlUmVzcG9uc2USDwoHcmVwb19pZBgBIAEoCRISCgpjb21taXRfc2hhGAIgASgJEgwKBHBhdGgYAyABKAkSEAoIYmxvYl9vaWQYBCABKAkSGAoQdG90YWxfc2l6ZV9ieXRlcxgFIAEoAxIUCgxvZmZzZXRfYnl0ZXMYBiABKAMSDwoHY29udGVudBgHIAEoDBILCgNlb2YYCCABKAgSEQoJaXNfYmluYXJ5GAkgASgIEhIKCnBhdGhfYnl0ZXMYCiABKAwqgwIKFVJldmlzaW9uVHJlZUVudHJ5S2luZBIoCiRSRVZJU0lPTl9UUkVFX0VOVFJZX0tJTkRfVU5TUEVDSUZJRUQQABIhCh1SRVZJU0lPTl9UUkVFX0VOVFJZX0tJTkRfRklMRRABEicKI1JFVklTSU9OX1RSRUVfRU5UUllfS0lORF9FWEVDVVRBQkxFEAISJgoiUkVWSVNJT05fVFJFRV9FTlRSWV9LSU5EX0RJUkVDVE9SWRADEiQKIFJFVklTSU9OX1RSRUVfRU5UUllfS0lORF9TWU1MSU5LEAQSJgoiUkVWSVNJT05fVFJFRV9FTlRSWV9LSU5EX1NVQk1PRFVMRRAFQkFaP2dpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9jb21iaW5lL3YxO2NvbWJpbmV2MWIGcHJvdG8z");
+  fileDesc("Cid3b3JrZm9ydC9jb21iaW5lL3YxL3JldmlzaW9uX3JlYWQucHJvdG8SE3dvcmtmb3J0LmNvbWJpbmUudjEiMwoWUmVzb2x2ZVJldmlzaW9uUmVxdWVzdBIMCgRyZXBvGAEgASgJEgsKA3JlZhgCIAEoCSJrChdSZXNvbHZlUmV2aXNpb25SZXNwb25zZRIPCgdyZXBvX2lkGAEgASgJEgwKBHJlcG8YAiABKAkSCwoDcmVmGAMgASgJEhIKCmNvbW1pdF9zaGEYBCABKAkSEAoIdHJlZV9zaGEYBSABKAkikQEKF0xpc3RSZXZpc2lvblRyZWVSZXF1ZXN0EgwKBHJlcG8YASABKAkSDwoHcmVwb19pZBgCIAEoCRISCgpjb21taXRfc2hhGAMgASgJEgwKBHBhdGgYBCABKAkSDQoFbGltaXQYBSABKAUSEgoKcGFnZV90b2tlbhgGIAEoCRISCgpwYXRoX2J5dGVzGAcgASgMItQBChFSZXZpc2lvblRyZWVFbnRyeRIMCgRwYXRoGAEgASgJEgwKBG5hbWUYAiABKAkSOAoEa2luZBgDIAEoDjIqLndvcmtmb3J0LmNvbWJpbmUudjEuUmV2aXNpb25UcmVlRW50cnlLaW5kEgwKBG1vZGUYBCABKAkSCwoDb2lkGAUgASgJEhcKCnNpemVfYnl0ZXMYBiABKANIAIgBARISCgpwYXRoX2J5dGVzGAcgASgMEhIKCm5hbWVfYnl0ZXMYCCABKAxCDQoLX3NpemVfYnl0ZXMi2AEKGExpc3RSZXZpc2lvblRyZWVSZXNwb25zZRIPCgdyZXBvX2lkGAEgASgJEhIKCmNvbW1pdF9zaGEYAiABKAkSEAoIdHJlZV9zaGEYAyABKAkSDAoEcGF0aBgEIAEoCRI3CgdlbnRyaWVzGAUgAygLMiYud29ya2ZvcnQuY29tYmluZS52MS5SZXZpc2lvblRyZWVFbnRyeRIXCg9uZXh0X3BhZ2VfdG9rZW4YBiABKAkSEQoJdHJ1bmNhdGVkGAcgASgIEhIKCnBhdGhfYnl0ZXMYCCABKAwilwEKF1JlYWRSZXZpc2lvbkZpbGVSZXF1ZXN0EgwKBHJlcG8YASABKAkSDwoHcmVwb19pZBgCIAEoCRISCgpjb21taXRfc2hhGAMgASgJEgwKBHBhdGgYBCABKAkSFAoMb2Zmc2V0X2J5dGVzGAUgASgDEhEKCW1heF9ieXRlcxgGIAEoBRISCgpwYXRoX2J5dGVzGAcgASgMItQBChhSZWFkUmV2aXNpb25GaWxlUmVzcG9uc2USDwoHcmVwb19pZBgBIAEoCRISCgpjb21taXRfc2hhGAIgASgJEgwKBHBhdGgYAyABKAkSEAoIYmxvYl9vaWQYBCABKAkSGAoQdG90YWxfc2l6ZV9ieXRlcxgFIAEoAxIUCgxvZmZzZXRfYnl0ZXMYBiABKAMSDwoHY29udGVudBgHIAEoDBILCgNlb2YYCCABKAgSEQoJaXNfYmluYXJ5GAkgASgIEhIKCnBhdGhfYnl0ZXMYCiABKAwiWgoTUmV2aXNpb25TZWFyY2hNYXRjaBIMCgRwYXRoGAEgASgJEhIKCnBhdGhfYnl0ZXMYAiABKAwSEwoLbGluZV9udW1iZXIYAyABKAUSDAoEbGluZRgEIAEoCSKkAQoWU2VhcmNoUmV2aXNpb25SZXNwb25zZRIPCgdyZXBvX2lkGAEgASgJEhIKCmNvbW1pdF9zaGEYAiABKAkSOQoHbWF0Y2hlcxgDIAMoCzIoLndvcmtmb3J0LmNvbWJpbmUudjEuUmV2aXNpb25TZWFyY2hNYXRjaBIXCg9uZXh0X3BhZ2VfdG9rZW4YBCABKAkSEQoJdHJ1bmNhdGVkGAUgASgIKoMCChVSZXZpc2lvblRyZWVFbnRyeUtpbmQSKAokUkVWSVNJT05fVFJFRV9FTlRSWV9LSU5EX1VOU1BFQ0lGSUVEEAASIQodUkVWSVNJT05fVFJFRV9FTlRSWV9LSU5EX0ZJTEUQARInCiNSRVZJU0lPTl9UUkVFX0VOVFJZX0tJTkRfRVhFQ1VUQUJMRRACEiYKIlJFVklTSU9OX1RSRUVfRU5UUllfS0lORF9ESVJFQ1RPUlkQAxIkCiBSRVZJU0lPTl9UUkVFX0VOVFJZX0tJTkRfU1lNTElOSxAEEiYKIlJFVklTSU9OX1RSRUVfRU5UUllfS0lORF9TVUJNT0RVTEUQBUJBWj9naXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvY29tYmluZS92MTtjb21iaW5ldjFiBnByb3RvMw");
 
 /**
  * ResolveRevisionRequest asks which commit a ref points to now.
@@ -445,6 +445,102 @@ export type ReadRevisionFileResponse = Message<"workfort.combine.v1.ReadRevision
  */
 export const ReadRevisionFileResponseSchema: GenMessage<ReadRevisionFileResponse> = /*@__PURE__*/
   messageDesc(file_workfort_combine_v1_revision_read, 6);
+
+/**
+ * RevisionSearchMatch is one line of a file that has the text searched for.
+ *
+ * @generated from message workfort.combine.v1.RevisionSearchMatch
+ */
+export type RevisionSearchMatch = Message<"workfort.combine.v1.RevisionSearchMatch"> & {
+  /**
+   * The file, from the top of the repository, for display.
+   *
+   * @generated from field: string path = 1;
+   */
+  path: string;
+
+  /**
+   * The exact path. Always set. Use it to read the file, see "Paths".
+   *
+   * @generated from field: bytes path_bytes = 2;
+   */
+  pathBytes: Uint8Array;
+
+  /**
+   * Counted from 1.
+   *
+   * @generated from field: int32 line_number = 3;
+   */
+  lineNumber: number;
+
+  /**
+   * The line, for display: bytes that aren't valid UTF-8 are replaced. Of a long line
+   * only a bounded excerpt. For the exact bytes, read the file.
+   *
+   * @generated from field: string line = 4;
+   */
+  line: string;
+};
+
+/**
+ * Describes the message workfort.combine.v1.RevisionSearchMatch.
+ * Use `create(RevisionSearchMatchSchema)` to create a new message.
+ */
+export const RevisionSearchMatchSchema: GenMessage<RevisionSearchMatch> = /*@__PURE__*/
+  messageDesc(file_workfort_combine_v1_revision_read, 7);
+
+/**
+ * SearchRevisionResponse is one page of the matches in one revision.
+ *
+ * @generated from message workfort.combine.v1.SearchRevisionResponse
+ */
+export type SearchRevisionResponse = Message<"workfort.combine.v1.SearchRevisionResponse"> & {
+  /**
+   * As asked.
+   *
+   * @generated from field: string repo_id = 1;
+   */
+  repoId: string;
+
+  /**
+   * @generated from field: string commit_sha = 2;
+   */
+  commitSha: string;
+
+  /**
+   * Can be empty on any page. That alone doesn't mean that nothing matches: see
+   * `truncated` and next_page_token.
+   *
+   * @generated from field: repeated workfort.combine.v1.RevisionSearchMatch matches = 3;
+   */
+  matches: RevisionSearchMatch[];
+
+  /**
+   * Opaque. Empty if there is no further page. It is bound to repo_id, commit_sha,
+   * `query`, path_prefix and case_sensitive: with any other of these, or if it was
+   * changed, it is 400. It gives no access: the caller needs the same as without it.
+   *
+   * @generated from field: string next_page_token = 4;
+   */
+  nextPageToken: string;
+
+  /**
+   * Combine stopped at a limit on work, so this page doesn't cover all that it should
+   * and matches can be missing. If there are just more pages, this is false. Only if it
+   * is false on every page, up to one without next_page_token, was everything searched,
+   * and then no matches means that there are none.
+   *
+   * @generated from field: bool truncated = 5;
+   */
+  truncated: boolean;
+};
+
+/**
+ * Describes the message workfort.combine.v1.SearchRevisionResponse.
+ * Use `create(SearchRevisionResponseSchema)` to create a new message.
+ */
+export const SearchRevisionResponseSchema: GenMessage<SearchRevisionResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_combine_v1_revision_read, 8);
 
 /**
  * RevisionTreeEntryKind is what a tree entry is. Read one that you don't know as
