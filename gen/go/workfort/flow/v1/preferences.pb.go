@@ -35,8 +35,22 @@ type UserPreferences struct {
 	// Which of Flow's chat notices tag (@mention) the user. Unset: every kind
 	// has its default.
 	NoticeMentions *NoticeMentions `protobuf:"bytes,2,opt,name=notice_mentions,json=noticeMentions,proto3" json:"notice_mentions,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// True hides the discussion panel in the work-item quick view by default.
+	// False, which is stored too, shows it. Unset: the user has not chosen.
+	QuickViewDiscussionHidden *bool `protobuf:"varint,3,opt,name=quick_view_discussion_hidden,json=quickViewDiscussionHidden,proto3,oneof" json:"quick_view_discussion_hidden,omitempty"`
+	// Saved view ID per workflow instance ID (instance_id -> view_id).
+	// On PATCH /v1/me/preferences, maps merge by key: omitted keys keep their
+	// stored value, and an empty string value ("") removes that key. An empty or
+	// omitted map changes nothing. Responses never hold empty values.
+	// Bounds: at most 1000 entries per map, 128-byte keys, 64-byte values.
+	WorkspaceViews map[string]string `protobuf:"bytes,4,rep,name=workspace_views,json=workspaceViews,proto3" json:"workspace_views,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Saved milestone scope per workflow instance ID
+	// (instance_id -> "active" | "all").
+	// Same PATCH key-merge semantics (empty string removes the key) and bounds
+	// (at most 1000 entries, 128-byte keys, 64-byte values) as workspace_views.
+	WorkspaceScopes map[string]string `protobuf:"bytes,5,rep,name=workspace_scopes,json=workspaceScopes,proto3" json:"workspace_scopes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *UserPreferences) Reset() {
@@ -79,6 +93,27 @@ func (x *UserPreferences) GetBadgeDueWithin() *durationpb.Duration {
 func (x *UserPreferences) GetNoticeMentions() *NoticeMentions {
 	if x != nil {
 		return x.NoticeMentions
+	}
+	return nil
+}
+
+func (x *UserPreferences) GetQuickViewDiscussionHidden() bool {
+	if x != nil && x.QuickViewDiscussionHidden != nil {
+		return *x.QuickViewDiscussionHidden
+	}
+	return false
+}
+
+func (x *UserPreferences) GetWorkspaceViews() map[string]string {
+	if x != nil {
+		return x.WorkspaceViews
+	}
+	return nil
+}
+
+func (x *UserPreferences) GetWorkspaceScopes() map[string]string {
+	if x != nil {
+		return x.WorkspaceScopes
 	}
 	return nil
 }
@@ -216,7 +251,9 @@ func (x *GetMyPreferencesResponse) GetPreferences() *UserPreferences {
 type UpdateMyPreferencesRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The preferences to set. Fields left unset keep their stored value, also
-	// those within notice_mentions.
+	// those within notice_mentions. workspace_views and workspace_scopes merge by
+	// key: keys left out keep their stored value, and an empty string value ("")
+	// removes that key.
 	Preferences *UserPreferences `protobuf:"bytes,1,opt,name=preferences,proto3" json:"preferences,omitempty"`
 	// True removes the stored badge_due_within, which turns the window off.
 	// Refused together with preferences.badge_due_within.
@@ -329,10 +366,20 @@ var File_workfort_flow_v1_preferences_proto protoreflect.FileDescriptor
 
 const file_workfort_flow_v1_preferences_proto_rawDesc = "" +
 	"\n" +
-	"\"workfort/flow/v1/preferences.proto\x12\x10workfort.flow.v1\x1a\x1egoogle/protobuf/duration.proto\"\xa1\x01\n" +
+	"\"workfort/flow/v1/preferences.proto\x12\x10workfort.flow.v1\x1a\x1egoogle/protobuf/duration.proto\"\xd2\x04\n" +
 	"\x0fUserPreferences\x12C\n" +
 	"\x10badge_due_within\x18\x01 \x01(\v2\x19.google.protobuf.DurationR\x0ebadgeDueWithin\x12I\n" +
-	"\x0fnotice_mentions\x18\x02 \x01(\v2 .workfort.flow.v1.NoticeMentionsR\x0enoticeMentions\"\xc4\x01\n" +
+	"\x0fnotice_mentions\x18\x02 \x01(\v2 .workfort.flow.v1.NoticeMentionsR\x0enoticeMentions\x12D\n" +
+	"\x1cquick_view_discussion_hidden\x18\x03 \x01(\bH\x00R\x19quickViewDiscussionHidden\x88\x01\x01\x12^\n" +
+	"\x0fworkspace_views\x18\x04 \x03(\v25.workfort.flow.v1.UserPreferences.WorkspaceViewsEntryR\x0eworkspaceViews\x12a\n" +
+	"\x10workspace_scopes\x18\x05 \x03(\v26.workfort.flow.v1.UserPreferences.WorkspaceScopesEntryR\x0fworkspaceScopes\x1aA\n" +
+	"\x13WorkspaceViewsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1aB\n" +
+	"\x14WorkspaceScopesEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01B\x1f\n" +
+	"\x1d_quick_view_discussion_hidden\"\xc4\x01\n" +
 	"\x0eNoticeMentions\x12\x1f\n" +
 	"\bcomments\x18\x01 \x01(\bH\x00R\bcomments\x88\x01\x01\x12\x1d\n" +
 	"\areviews\x18\x02 \x01(\bH\x01R\areviews\x88\x01\x01\x12\x1b\n" +
@@ -365,26 +412,30 @@ func file_workfort_flow_v1_preferences_proto_rawDescGZIP() []byte {
 	return file_workfort_flow_v1_preferences_proto_rawDescData
 }
 
-var file_workfort_flow_v1_preferences_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_workfort_flow_v1_preferences_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_workfort_flow_v1_preferences_proto_goTypes = []any{
 	(*UserPreferences)(nil),             // 0: workfort.flow.v1.UserPreferences
 	(*NoticeMentions)(nil),              // 1: workfort.flow.v1.NoticeMentions
 	(*GetMyPreferencesResponse)(nil),    // 2: workfort.flow.v1.GetMyPreferencesResponse
 	(*UpdateMyPreferencesRequest)(nil),  // 3: workfort.flow.v1.UpdateMyPreferencesRequest
 	(*UpdateMyPreferencesResponse)(nil), // 4: workfort.flow.v1.UpdateMyPreferencesResponse
-	(*durationpb.Duration)(nil),         // 5: google.protobuf.Duration
+	nil,                                 // 5: workfort.flow.v1.UserPreferences.WorkspaceViewsEntry
+	nil,                                 // 6: workfort.flow.v1.UserPreferences.WorkspaceScopesEntry
+	(*durationpb.Duration)(nil),         // 7: google.protobuf.Duration
 }
 var file_workfort_flow_v1_preferences_proto_depIdxs = []int32{
-	5, // 0: workfort.flow.v1.UserPreferences.badge_due_within:type_name -> google.protobuf.Duration
+	7, // 0: workfort.flow.v1.UserPreferences.badge_due_within:type_name -> google.protobuf.Duration
 	1, // 1: workfort.flow.v1.UserPreferences.notice_mentions:type_name -> workfort.flow.v1.NoticeMentions
-	0, // 2: workfort.flow.v1.GetMyPreferencesResponse.preferences:type_name -> workfort.flow.v1.UserPreferences
-	0, // 3: workfort.flow.v1.UpdateMyPreferencesRequest.preferences:type_name -> workfort.flow.v1.UserPreferences
-	0, // 4: workfort.flow.v1.UpdateMyPreferencesResponse.preferences:type_name -> workfort.flow.v1.UserPreferences
-	5, // [5:5] is the sub-list for method output_type
-	5, // [5:5] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	5, // 2: workfort.flow.v1.UserPreferences.workspace_views:type_name -> workfort.flow.v1.UserPreferences.WorkspaceViewsEntry
+	6, // 3: workfort.flow.v1.UserPreferences.workspace_scopes:type_name -> workfort.flow.v1.UserPreferences.WorkspaceScopesEntry
+	0, // 4: workfort.flow.v1.GetMyPreferencesResponse.preferences:type_name -> workfort.flow.v1.UserPreferences
+	0, // 5: workfort.flow.v1.UpdateMyPreferencesRequest.preferences:type_name -> workfort.flow.v1.UserPreferences
+	0, // 6: workfort.flow.v1.UpdateMyPreferencesResponse.preferences:type_name -> workfort.flow.v1.UserPreferences
+	7, // [7:7] is the sub-list for method output_type
+	7, // [7:7] is the sub-list for method input_type
+	7, // [7:7] is the sub-list for extension type_name
+	7, // [7:7] is the sub-list for extension extendee
+	0, // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_workfort_flow_v1_preferences_proto_init() }
@@ -392,6 +443,7 @@ func file_workfort_flow_v1_preferences_proto_init() {
 	if File_workfort_flow_v1_preferences_proto != nil {
 		return
 	}
+	file_workfort_flow_v1_preferences_proto_msgTypes[0].OneofWrappers = []any{}
 	file_workfort_flow_v1_preferences_proto_msgTypes[1].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
@@ -399,7 +451,7 @@ func file_workfort_flow_v1_preferences_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_flow_v1_preferences_proto_rawDesc), len(file_workfort_flow_v1_preferences_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

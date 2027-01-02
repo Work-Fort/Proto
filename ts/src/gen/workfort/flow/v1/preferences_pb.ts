@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/flow/v1/preferences.proto.
  */
 export const file_workfort_flow_v1_preferences: GenFile = /*@__PURE__*/
-  fileDesc("CiJ3b3JrZm9ydC9mbG93L3YxL3ByZWZlcmVuY2VzLnByb3RvEhB3b3JrZm9ydC5mbG93LnYxIoEBCg9Vc2VyUHJlZmVyZW5jZXMSMwoQYmFkZ2VfZHVlX3dpdGhpbhgBIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlvbhI5Cg9ub3RpY2VfbWVudGlvbnMYAiABKAsyIC53b3JrZm9ydC5mbG93LnYxLk5vdGljZU1lbnRpb25zIp4BCg5Ob3RpY2VNZW50aW9ucxIVCghjb21tZW50cxgBIAEoCEgAiAEBEhQKB3Jldmlld3MYAiABKAhIAYgBARITCgZzdGF0dXMYAyABKAhIAogBARIXCgpnYXRlX2NhcmRzGAQgASgISAOIAQFCCwoJX2NvbW1lbnRzQgoKCF9yZXZpZXdzQgkKB19zdGF0dXNCDQoLX2dhdGVfY2FyZHMiUgoYR2V0TXlQcmVmZXJlbmNlc1Jlc3BvbnNlEjYKC3ByZWZlcmVuY2VzGAEgASgLMiEud29ya2ZvcnQuZmxvdy52MS5Vc2VyUHJlZmVyZW5jZXMikwEKGlVwZGF0ZU15UHJlZmVyZW5jZXNSZXF1ZXN0EjYKC3ByZWZlcmVuY2VzGAEgASgLMiEud29ya2ZvcnQuZmxvdy52MS5Vc2VyUHJlZmVyZW5jZXMSHgoWY2xlYXJfYmFkZ2VfZHVlX3dpdGhpbhgCIAEoCBIdChVjbGVhcl9ub3RpY2VfbWVudGlvbnMYAyABKAgiVQobVXBkYXRlTXlQcmVmZXJlbmNlc1Jlc3BvbnNlEjYKC3ByZWZlcmVuY2VzGAEgASgLMiEud29ya2ZvcnQuZmxvdy52MS5Vc2VyUHJlZmVyZW5jZXNCO1o5Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2Zsb3cvdjE7Zmxvd3YxYgZwcm90bzM", [file_google_protobuf_duration]);
+  fileDesc("CiJ3b3JrZm9ydC9mbG93L3YxL3ByZWZlcmVuY2VzLnByb3RvEhB3b3JrZm9ydC5mbG93LnYxIt4DCg9Vc2VyUHJlZmVyZW5jZXMSMwoQYmFkZ2VfZHVlX3dpdGhpbhgBIAEoCzIZLmdvb2dsZS5wcm90b2J1Zi5EdXJhdGlvbhI5Cg9ub3RpY2VfbWVudGlvbnMYAiABKAsyIC53b3JrZm9ydC5mbG93LnYxLk5vdGljZU1lbnRpb25zEikKHHF1aWNrX3ZpZXdfZGlzY3Vzc2lvbl9oaWRkZW4YAyABKAhIAIgBARJOCg93b3Jrc3BhY2Vfdmlld3MYBCADKAsyNS53b3JrZm9ydC5mbG93LnYxLlVzZXJQcmVmZXJlbmNlcy5Xb3Jrc3BhY2VWaWV3c0VudHJ5ElAKEHdvcmtzcGFjZV9zY29wZXMYBSADKAsyNi53b3JrZm9ydC5mbG93LnYxLlVzZXJQcmVmZXJlbmNlcy5Xb3Jrc3BhY2VTY29wZXNFbnRyeRo1ChNXb3Jrc3BhY2VWaWV3c0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEaNgoUV29ya3NwYWNlU2NvcGVzRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUIfCh1fcXVpY2tfdmlld19kaXNjdXNzaW9uX2hpZGRlbiKeAQoOTm90aWNlTWVudGlvbnMSFQoIY29tbWVudHMYASABKAhIAIgBARIUCgdyZXZpZXdzGAIgASgISAGIAQESEwoGc3RhdHVzGAMgASgISAKIAQESFwoKZ2F0ZV9jYXJkcxgEIAEoCEgDiAEBQgsKCV9jb21tZW50c0IKCghfcmV2aWV3c0IJCgdfc3RhdHVzQg0KC19nYXRlX2NhcmRzIlIKGEdldE15UHJlZmVyZW5jZXNSZXNwb25zZRI2CgtwcmVmZXJlbmNlcxgBIAEoCzIhLndvcmtmb3J0LmZsb3cudjEuVXNlclByZWZlcmVuY2VzIpMBChpVcGRhdGVNeVByZWZlcmVuY2VzUmVxdWVzdBI2CgtwcmVmZXJlbmNlcxgBIAEoCzIhLndvcmtmb3J0LmZsb3cudjEuVXNlclByZWZlcmVuY2VzEh4KFmNsZWFyX2JhZGdlX2R1ZV93aXRoaW4YAiABKAgSHQoVY2xlYXJfbm90aWNlX21lbnRpb25zGAMgASgIIlUKG1VwZGF0ZU15UHJlZmVyZW5jZXNSZXNwb25zZRI2CgtwcmVmZXJlbmNlcxgBIAEoCzIhLndvcmtmb3J0LmZsb3cudjEuVXNlclByZWZlcmVuY2VzQjtaOWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9mbG93L3YxO2Zsb3d2MWIGcHJvdG8z", [file_google_protobuf_duration]);
 
 /**
  * UserPreferences are one user's preferences. An unset field means the user
@@ -39,6 +39,35 @@ export type UserPreferences = Message<"workfort.flow.v1.UserPreferences"> & {
    * @generated from field: workfort.flow.v1.NoticeMentions notice_mentions = 2;
    */
   noticeMentions?: NoticeMentions | undefined;
+
+  /**
+   * True hides the discussion panel in the work-item quick view by default.
+   * False, which is stored too, shows it. Unset: the user has not chosen.
+   *
+   * @generated from field: optional bool quick_view_discussion_hidden = 3;
+   */
+  quickViewDiscussionHidden?: boolean | undefined;
+
+  /**
+   * Saved view ID per workflow instance ID (instance_id -> view_id).
+   * On PATCH /v1/me/preferences, maps merge by key: omitted keys keep their
+   * stored value, and an empty string value ("") removes that key. An empty or
+   * omitted map changes nothing. Responses never hold empty values.
+   * Bounds: at most 1000 entries per map, 128-byte keys, 64-byte values.
+   *
+   * @generated from field: map<string, string> workspace_views = 4;
+   */
+  workspaceViews: { [key: string]: string };
+
+  /**
+   * Saved milestone scope per workflow instance ID
+   * (instance_id -> "active" | "all").
+   * Same PATCH key-merge semantics (empty string removes the key) and bounds
+   * (at most 1000 entries, 128-byte keys, 64-byte values) as workspace_views.
+   *
+   * @generated from field: map<string, string> workspace_scopes = 5;
+   */
+  workspaceScopes: { [key: string]: string };
 };
 
 /**
@@ -129,7 +158,9 @@ export const GetMyPreferencesResponseSchema: GenMessage<GetMyPreferencesResponse
 export type UpdateMyPreferencesRequest = Message<"workfort.flow.v1.UpdateMyPreferencesRequest"> & {
   /**
    * The preferences to set. Fields left unset keep their stored value, also
-   * those within notice_mentions.
+   * those within notice_mentions. workspace_views and workspace_scopes merge by
+   * key: keys left out keep their stored value, and an empty string value ("")
+   * removes that key.
    *
    * @generated from field: workfort.flow.v1.UserPreferences preferences = 1;
    */
