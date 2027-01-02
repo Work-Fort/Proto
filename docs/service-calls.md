@@ -451,6 +451,7 @@ exists here and at least one side still uses a hand-written struct.
 | Nexus → Flow | a resource was shared with an agent or taken back (`POST /v1/resource-share-events`); see [Shared resources in Flow](#shared-resources-in-flow) | `CreateResourceShareEventRequest` / `CreateResourceShareEventResponse` (`flow/v1/resource_share_api.proto`) | Defined; new here |
 | Clients → Flow | runtime settings (`GET` and `PATCH /v1/settings/runtime`); see [Runtime settings of Flow](#runtime-settings-of-flow) | `flow/v1/runtime_settings.proto` | Defined; new here |
 | Clients → Flow | Nexus servers trusted with credentials (`GET` and `PATCH /v1/settings/nexus-origins`); see [Runtime settings of Flow](#runtime-settings-of-flow) | `flow/v1/nexus_origins.proto` | Defined; new here |
+| Clients → Hive | upload a file of a document straight to the object storage (`/v1/documents/{id}/attachments/uploads...`); see [Direct uploads in Hive](#direct-uploads-in-hive) | `InitDocumentAttachmentUploadRequest`, `InitDocumentAttachmentUploadResponse`, `CommitDocumentAttachmentUploadRequest` (`hive/v1/document_api.proto`) | Defined; new here |
 | Flow → Hive | runtime images | `runtime_image.proto` | Typed |
 | Flow → Nexus | VMs, drives, heartbeat, webhook replay | `nexus/v1/vm_api.proto` | Defined |
 | Flow, Hive → Nexus | node status (`GET /v1/node/status`), before a create with `device_classes` | `NodeStatus.supports_vm_device_classes` (`nexus/v1/node_api.proto`) | Defined; not called yet. Nexus binds the route as a typed service call when the first service uses it |
@@ -1627,6 +1628,30 @@ straight there. The rules are in
 - **The old upload stays.** Without an object storage, and on an older Flow, clients use
   `POST /v1/items/{id}/attachments`.
 
+### Direct uploads in Hive
+
+When Hive keeps its attachments in an object storage, clients send the bytes of a document's
+file straight there. The rules are in
+[`document_api.proto`](../proto/workfort/hive/v1/document_api.proto), "Direct uploads", with
+cases in [`hive_attachment_uploads.json`](../contract-tests/hive_attachment_uploads.json):
+
+- **Init, `PUT`, commit.** Init gives an `upload_id` and a presigned `upload_url`. The client
+  sends the bytes there, then commits the upload and gets the `DocumentAttachment`. Hive checks
+  the caller's rights at init and again at commit.
+- **Send `headers` exactly as they are**, without Hive's credentials (`credentials: 'omit'`).
+  Scripts in a browser can't set `Content-Length`; the browser sets it from the body, so the
+  body must have exactly `size_bytes`.
+- **The declared type is a claim.** `content_type` never makes a file show inline; only a check
+  of the stored bytes does.
+- **`DocumentAttachment.sha256` can be empty.** Hive fills it only when the hash was verified
+  against the stored bytes, never from the hash that the client declared or from an ETag.
+  Readers that compare hashes must treat an empty one as unknown.
+- **Commit is idempotent.** After a lost answer, send it again: it is the same attachment.
+- **`upload_url` is a secret while it works.** `debug_redact` marks it, but not every logger
+  honors it: never log the answer of init whole.
+- **The old upload stays.** Without an object storage, and on an older Hive, clients use
+  `POST /v1/documents/{id}/attachments`.
+
 ### Runtime settings of Flow
 
 Flow keeps its operational toggles in its database: auto switch, the wake controller and
@@ -2281,7 +2306,7 @@ its `/api/v1/live-designs...` and `/api/v1/channels/{channel}/live-designs` rout
 its `/api/v1/messages/{id}/a2ui-outcome` route,
 its `/api/v1/me/avatar`, `/api/v1/avatars/{avatar_ref}`, `/api/v1/me/status`, `/api/v1/auto-away-policy` and `/api/v1/me/auto-away` routes,
 the `.../policy/setup-grants/...` routes of Flow, Hive, Combine and Sharkfin, Combine's `/api/v1/repos/{repo}/revisions/...` and `/api/v1/repos/{repo}/paths` routes,
-Hive's `/v1/directory/teams/history-checkpoint`, `/v1/authz/invalidations/stream`, `/v1/agents/me/pause/watch`, `/v1/fleet/...`, `/v1/documents/{id}/attachments`, `/v1/me/devices/grants`, `/v1/runtime-env...` and `/v1/settings/keepers` routes, Pylon's `/api/shared-ui/...`, `/v1/preview-targets...`, `/v1/previews...` and `/.well-known/workfort/preview-launch/redeem` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`, `/v1/remote-devices/{id}/session-grants`,
+Hive's `/v1/directory/teams/history-checkpoint`, `/v1/authz/invalidations/stream`, `/v1/agents/me/pause/watch`, `/v1/fleet/...`, `/v1/documents/{id}/attachments...`, `/v1/me/devices/grants`, `/v1/runtime-env...` and `/v1/settings/keepers` routes, Pylon's `/api/shared-ui/...`, `/v1/preview-targets...`, `/v1/previews...` and `/.well-known/workfort/preview-launch/redeem` routes, and Nexus's `PATCH /v1/remote-devices/{id}/lease`, `/v1/remote-devices/{id}/session-grants`,
 `GET /v1/vms/{id}/exec/stream`, `/v1/vms/{id}/exec-tokens...`, `/v1/config/exec` and the `/v1/peer/remote-devices/...` and `/v1/delegated/jobs/{id}/...` routes, are newer: their types were added here first.
 
 `A` → `B` is the request and the answer; a single type is the only JSON body. "Typed"
@@ -2293,12 +2318,12 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | Service | Routes | Typed | No type needed | Missing |
 | --- | --- | --- | --- | --- |
 | Flow | 219 | 188 | 31 | 0 |
-| Hive | 252 | 218 | 34 | 0 |
+| Hive | 254 | 220 | 34 | 0 |
 | Nexus | 294 | 237 | 57 | 0 |
 | Combine | 178 | 165 | 13 | 0 |
 | Sharkfin | 184 | 152 | 32 | 0 |
 | Pylon | 74 | 55 | 19 | 0 |
-| **All** | 1201 | 1015 | 186 | 0 |
+| **All** | 1203 | 1017 | 186 | 0 |
 
 ### Flow
 
@@ -2633,6 +2658,8 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | DELETE | `/v1/documents/{id}` | None: no JSON body |
 | GET | `/v1/documents/{id}/attachments` | `ListDocumentAttachmentsResponse` |
 | POST | `/v1/documents/{id}/attachments` | multipart form with the file → `DocumentAttachment` |
+| POST | `/v1/documents/{id}/attachments/uploads` | `InitDocumentAttachmentUploadRequest` → `InitDocumentAttachmentUploadResponse` |
+| POST | `/v1/documents/{id}/attachments/uploads/{upload_id}/commit` | `CommitDocumentAttachmentUploadRequest` → `DocumentAttachment` |
 | GET | `/v1/documents/{id}/attachments/{att_id}` | None: file bytes |
 | DELETE | `/v1/documents/{id}/attachments/{att_id}` | None: no JSON body |
 | GET | `/v1/documents/{id}/revisions` | `ListDocumentRevisionsResponse` |

@@ -1,0 +1,178 @@
+{
+  "version": 1,
+  "description": "Contract vectors for direct uploads of document attachments; the rules are in proto/workfort/hive/v1/document_api.proto, \"Direct uploads\". All names and signatures are synthetic. `uploads`: `init` is the first call, then the client sends the bytes to `upload_url` with `headers`, then it commits. More than one entry in `commits` is the same commit sent again after a lost answer: the answer is the same. `sha256_verified`: whether the storage verified the declared hash against the stored bytes; if not, the attachment has no `sha256`.",
+  "uploads": [
+    {
+      "id": "unverified-sha256",
+      "title": "A declared hash that the storage doesn't verify is left out of the attachment, and a commit sent again gives the same one",
+      "init": {
+        "route": "POST /v1/documents/doc_1/attachments/uploads",
+        "request": {
+          "filename": "diagram.png",
+          "content_type": "image/png",
+          "size_bytes": "48213",
+          "sha256": "af2bdbe1aa9b6ec1e2ade1d694f41fc71a831d0268e9891562113d8a62add1bf"
+        },
+        "response": {
+          "upload_id": "upl_unverified_sha256",
+          "upload_url": "https://storage.example.com/hive/pending/upl_unverified_sha256?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=900&X-Amz-Signature=example-put",
+          "method": "PUT",
+          "headers": {
+            "Content-Length": "48213",
+            "Content-Type": "application/octet-stream",
+            "If-None-Match": "*"
+          },
+          "expires_at": "2027-01-02T12:15:00Z"
+        }
+      },
+      "sha256_verified": false,
+      "commits": [
+        {
+          "route": "POST /v1/documents/doc_1/attachments/uploads/upl_unverified_sha256/commit",
+          "request": {},
+          "response": {
+            "id": "att_1",
+            "document_id": "doc_1",
+            "filename": "diagram.png",
+            "content_type": "image/png",
+            "size_bytes": "48213",
+            "created_by": "sample-dev",
+            "created_at": "2027-01-02T12:01:00Z"
+          }
+        },
+        {
+          "route": "POST /v1/documents/doc_1/attachments/uploads/upl_unverified_sha256/commit",
+          "request": {},
+          "response": {
+            "id": "att_1",
+            "document_id": "doc_1",
+            "filename": "diagram.png",
+            "content_type": "image/png",
+            "size_bytes": "48213",
+            "created_by": "sample-dev",
+            "created_at": "2027-01-02T12:01:00Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "verified-sha256",
+      "title": "The storage verified the signed checksum, so the attachment has the hash",
+      "init": {
+        "route": "POST /v1/documents/doc_1/attachments/uploads",
+        "request": {
+          "filename": "diagram.png",
+          "content_type": "image/png",
+          "size_bytes": "48213",
+          "sha256": "af2bdbe1aa9b6ec1e2ade1d694f41fc71a831d0268e9891562113d8a62add1bf"
+        },
+        "response": {
+          "upload_id": "upl_verified_sha256",
+          "upload_url": "https://storage.example.com/hive/pending/upl_verified_sha256?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=900&X-Amz-Signature=example-put",
+          "method": "PUT",
+          "headers": {
+            "Content-Length": "48213",
+            "Content-Type": "application/octet-stream",
+            "If-None-Match": "*",
+            "x-amz-checksum-sha256": "ryvb4aqbbsHireHWlPQfxxqDHQJo6YkVYhE9imKt0b8="
+          },
+          "expires_at": "2027-01-02T12:15:00Z"
+        }
+      },
+      "sha256_verified": true,
+      "commits": [
+        {
+          "route": "POST /v1/documents/doc_1/attachments/uploads/upl_verified_sha256/commit",
+          "request": {},
+          "response": {
+            "id": "att_2",
+            "document_id": "doc_1",
+            "filename": "diagram.png",
+            "content_type": "image/png",
+            "size_bytes": "48213",
+            "sha256": "af2bdbe1aa9b6ec1e2ade1d694f41fc71a831d0268e9891562113d8a62add1bf",
+            "created_by": "sample-dev",
+            "created_at": "2027-01-02T12:01:00Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "large-without-sha256",
+      "title": "No hash, and a size over 32 bits",
+      "init": {
+        "route": "POST /v1/documents/doc_1/attachments/uploads",
+        "request": {
+          "filename": "recording.mp4",
+          "content_type": "video/mp4",
+          "size_bytes": "5368709120"
+        },
+        "response": {
+          "upload_id": "upl_large_without_sha256",
+          "upload_url": "https://storage.example.com/hive/pending/upl_large_without_sha256?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=900&X-Amz-Signature=example-put",
+          "method": "PUT",
+          "headers": {
+            "Content-Length": "5368709120",
+            "Content-Type": "application/octet-stream",
+            "If-None-Match": "*"
+          },
+          "expires_at": "2027-01-02T12:15:00Z"
+        }
+      },
+      "sha256_verified": false,
+      "commits": [
+        {
+          "route": "POST /v1/documents/doc_1/attachments/uploads/upl_large_without_sha256/commit",
+          "request": {},
+          "response": {
+            "id": "att_3",
+            "document_id": "doc_1",
+            "filename": "recording.mp4",
+            "content_type": "video/mp4",
+            "size_bytes": "5368709120",
+            "created_by": "sample-dev",
+            "created_at": "2027-01-02T12:01:00Z"
+          }
+        }
+      ]
+    },
+    {
+      "id": "spoofed-image",
+      "title": "Declared as an image, but the stored bytes are not one: the type is not kept, so it only downloads",
+      "init": {
+        "route": "POST /v1/documents/doc_1/attachments/uploads",
+        "request": {
+          "filename": "picture.png",
+          "content_type": "image/png",
+          "size_bytes": "512"
+        },
+        "response": {
+          "upload_id": "upl_spoofed_image",
+          "upload_url": "https://storage.example.com/hive/pending/upl_spoofed_image?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Expires=900&X-Amz-Signature=example-put",
+          "method": "PUT",
+          "headers": {
+            "Content-Length": "512",
+            "Content-Type": "application/octet-stream"
+          },
+          "expires_at": "2027-01-02T12:15:00Z"
+        }
+      },
+      "sha256_verified": false,
+      "commits": [
+        {
+          "route": "POST /v1/documents/doc_1/attachments/uploads/upl_spoofed_image/commit",
+          "request": {},
+          "response": {
+            "id": "att_4",
+            "document_id": "doc_1",
+            "filename": "picture.png",
+            "content_type": "application/octet-stream",
+            "size_bytes": "512",
+            "created_by": "sample-dev",
+            "created_at": "2027-01-02T12:01:00Z"
+          }
+        }
+      ]
+    }
+  ]
+}
