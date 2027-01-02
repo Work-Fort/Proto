@@ -1,0 +1,197 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "google/protobuf/timestamp.proto";
+import "workfort/flow/v1/template.proto";
+import "workfort/flow/v1/workflow_bundle.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// Importing a published workflow as a new template.
+//
+// REST (Flow):
+//   POST /v1/templates/import  ImportTemplateRequest -> ImportTemplateResponse
+//
+// It takes template:write, also for a dry run. Who has it is decided as for any other
+// call: people, agents and workers alike. Cases:
+// contract-tests/flow_template_import_v1.json.
+//
+// Flow finds the workflow itself
+// ------------------------------
+// The caller names a catalog and an entry, and the digest of the entry that they looked
+// at. They never send the workflow, an address or a credential: a bundle with a matching
+// hash only shows that the two belong together, not that the catalog published it. Flow
+// refuses a body with any other key (422), such as "url" or "bundle".
+//
+//   1. Flow looks source_id up in the Fort's list of approved catalogs, which Pylon
+//      keeps, on every call. If the list is empty, can't be read or doesn't have it, the
+//      import is refused. There is no built-in catalog to fall back to.
+//   2. It reads the entry from that catalog, past every cache: the JSON at
+//      "api/v1/workflows/<entry_id>", relative to the catalog's URL. A copy of
+//      catalog.json, or what the caller saw a minute ago, doesn't show that the entry is
+//      still published. A 404 means that it isn't.
+//   3. It computes the entry's digest and compares it with the one in the entry and with
+//      expected_digest.
+//   4. It reads the bundle that the entry names, at most bundle_size_bytes, and compares
+//      its size and the digest of its exact bytes with the entry, and with
+//      expected_bundle_digest if there is one.
+//   5. It checks the whole bundle by the rules in workflow_bundle.proto.
+//
+// Flow sends no credentials in 2 and 4 and refuses every redirect. An address on another
+// host than the catalog's must be https, and must not lead to a private, loopback,
+// link-local or other internal address.
+//
+// A dry run does all of this and answers what an import would do. It writes nothing. Then
+// the import does it all again: send back entry_digest and bundle_digest of the dry run,
+// so that what is added is what was reviewed.
+//
+// What an import creates
+// ----------------------
+// One new template with new IDs, in one transaction, and its provenance. Nothing else:
+// no instance, item, schedule, grant or secret, no approver, and nothing runs. It is
+// never protected, and starter rules stay with it until someone adds them to an
+// instance. Every slot is empty and blocks what needs it (WorkflowBundleSlot). Where the
+// template of the answer has an ID for what a slot stands for, it has "slot:<key>", which
+// Flow never takes for an ID.
+//
+// It never changes a template that exists. If the key is taken, the import is refused and
+// the caller can choose another one with key_override. So a new version of a workflow is
+// a new template, and never changes a gate that is in use.
+//
+// The same import again (source_id, entry_id, entry digest and key) gives the template
+// that it created, as it is now, as long as that exists: a retry after a lost answer
+// makes no second one.
+//
+// Status: 201 if the template was created, 200 for a dry run or the same import again.
+// Errors are a workfort.common.v1.Problem:
+//
+//   403  -                            the caller lacks template:write
+//   404  "source_not_approved"        step 1
+//   404  "entry_not_found"            the entry isn't published, or no longer
+//   409  "entry_digest_mismatch"      the published entry isn't the one reviewed
+//   409  "bundle_digest_mismatch"     the bundle isn't the one reviewed, or not the one
+//                                     in the entry
+//   409  "key_taken"                  another template has the key (not for a dry run,
+//                                     see key_taken in the answer)
+//   422  "invalid_request"            a field is missing or malformed, or unknown
+//   422  "invalid_bundle"             step 5, with an entry in errors for each problem
+//   422  "unsupported_flow_version"   the entry needs a newer Flow
+//   502  "source_unavailable"         the catalog or Pylon didn't give a usable answer
+
+// ImportTemplateRequest is the body of POST /v1/templates/import.
+message ImportTemplateRequest {
+  // ID of an approved catalog: workfort.pylon.v1.CatalogSource.id. Required.
+  string source_id = 1;
+  // ID of the workflow in it: workfort.armory.v1.CatalogWorkflow.id. Required.
+  string entry_id = 2;
+  // entry_digest of the entry that the caller looked at,
+  // "sha256:<64 lowercase hex characters>". Required, also for a dry run.
+  string expected_digest = 3;
+  // Digest of the bundle that the caller looked at, in the same form. The entry's digest
+  // already covers it; this is a second check for a caller who read the bundle.
+  optional string expected_bundle_digest = 4;
+  // Check everything and answer what would happen, but write nothing.
+  bool dry_run = 5;
+  // Key for the template instead of WorkflowBundle.key, with the same rules. Empty is
+  // refused.
+  optional string key_override = 6;
+}
+
+// ImportTemplateResponse is the answer to an import or a dry run.
+message ImportTemplateResponse {
+  // The digest that Flow computed from the published entry.
+  string entry_digest = 1;
+  // The digest that Flow computed from the bytes of the bundle.
+  string bundle_digest = 2;
+  TemplateProvenance provenance = 3;
+  // What the workflow can do. Show it before the import.
+  TemplateImportSummary summary = 4;
+  // The template. Absent exactly for a dry run.
+  optional WorkflowTemplateDetail template = 5;
+  // Key that the template has, or would get.
+  string template_key = 6;
+  // Only for a dry run: a template has that key already, so this import would be
+  // refused. False if that template is from the same import.
+  bool key_taken = 7;
+}
+
+// TemplateProvenance says where a template came from, as Flow checked it at that time.
+// The digests name the exact bytes. They don't prove who wrote them, and say nothing
+// about later changes to the template here.
+message TemplateProvenance {
+  // See ImportTemplateRequest.
+  string source_id = 1;
+  // CatalogSource.name at that time.
+  string source_name = 2;
+  string entry_id = 3;
+  // The entry's label and version.
+  string entry_label = 4;
+  string entry_version = 5;
+  string entry_digest = 6;
+  string bundle_digest = 7;
+  // Absent for a dry run.
+  google.protobuf.Timestamp imported_at = 8;
+}
+
+// TemplateImportSummary is what a workflow can do. Flow works it out from the bundle that
+// it checked, never from words of the author. The names, labels, prompts and messages in
+// it are the author's: show them as plain text, in full, and never as part of the page
+// itself.
+message TemplateImportSummary {
+  string name = 1;
+  string description = 2;
+  // What it can do outside its own steps. Sorted by the bytes of effect. Empty: nothing.
+  repeated TemplateImportCapability capabilities = 3;
+  // Every gate, in the order of the steps.
+  repeated TemplateImportGate gates = 4;
+  // The transitions with a guard or a role, in order.
+  repeated WorkflowBundleTransition guarded_transitions = 5;
+  // Every hook, in order.
+  repeated WorkflowBundleHook hooks = 6;
+  // Every text that Flow would send to an agent or into a chat, in full.
+  repeated TemplateImportPrompt prompts = 7;
+  // Every suggested rule, in order. None runs because of the import.
+  repeated WorkflowBundleRule starter_rules = 8;
+  // What has to be chosen before the workflow can be used.
+  repeated WorkflowBundleSlot slots = 9;
+}
+
+// TemplateImportCapability is one kind of effect.
+message TemplateImportCapability {
+  // An open value: "wake_agent", or the action of a hook or rule that reaches beyond the
+  // item itself: "post_message" (a rule's post as well), "submit_job", "publish_branch",
+  // "open_pr", "merge_pr", "comment_issue", "close_issue", "create_item", "gate_card" or
+  // "restart_worker". A mention in a message counts as "wake_agent" too. Show an unknown
+  // one as it is, never hide it.
+  string effect = 1;
+  // Permission that whoever moves the item needs for it, beyond moving the item, such as
+  // "forge:merge". The import doesn't give it to anyone. Empty if there is none. Adding
+  // a suggested rule to an instance has checks of its own.
+  string permission = 2;
+  // Where it comes from: "step:<key>", "transition:<key>" or "rule:<key>". In the order
+  // of the bundle: steps, then transitions, then rules.
+  repeated string used_by = 3;
+}
+
+// TemplateImportGate is a gate and how it is approved.
+message TemplateImportGate {
+  // Key of the step.
+  string step = 1;
+  string name = 2;
+  WorkflowBundleApproval approval = 3;
+}
+
+// TemplateImportPrompt is a text that Flow would send.
+message TemplateImportPrompt {
+  // As in TemplateImportCapability.used_by.
+  string source = 1;
+  // "timed_wake", "wake", "message", "issue_comment", "question" or "failure_notice".
+  string kind = 2;
+  // Slot of the agent or channel that gets it. Empty: the agent that the item is assigned
+  // to, for "timed_wake"; the linked issue, for "issue_comment"; the instance's own
+  // channel, for "failure_notice".
+  string slot = 3;
+  // As written, with its placeholders. Never shortened.
+  string text = 4;
+}

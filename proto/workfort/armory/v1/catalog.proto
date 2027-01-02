@@ -27,6 +27,13 @@ message Catalog {
   string updated_at = 2 [json_name = "updated_at"];
   // The published apps. Always written, also when empty.
   repeated CatalogApp apps = 3;
+  // The published workflows, which Flow imports as templates. They are beside the apps and
+  // never in them, because every entry of apps has a container: a Scope or Starport from
+  // before this field ignores it and sees the same apps as ever. schema_version stays 1.
+  //
+  // Absent means the same as empty: an older Armory doesn't write it. The first release
+  // that writes it must also change the ETag.
+  repeated CatalogWorkflow workflows = 4;
 }
 
 // CatalogApp is one published app. Fields that are not optional or repeated
@@ -141,6 +148,117 @@ message CatalogApp {
   //
   // Cases: contract-tests/armory_catalog_entry_v1.json.
   repeated string tags = 20;
+}
+
+// CatalogWorkflow is one published workflow. Fields that are not optional or repeated are
+// required and not empty.
+//
+// The workflow itself is a file of its own, the bundle: a
+// workfort.flow.v1.WorkflowBundle, whose rules are in
+// workfort/flow/v1/workflow_bundle.proto. Nothing in an entry runs, and an entry has no
+// container. Scope gives Flow the ID and entry_digest of an entry, and Flow reads the
+// entry and the bundle itself (workfort/flow/v1/template_import.proto).
+//
+// Cases: contract-tests/armory_workflows_v1.json.
+message CatalogWorkflow {
+  // Unique among the workflows. An app can have the same ID.
+  string id = 1;
+  // ^[a-z0-9][a-z0-9-]*$.
+  string name = 2;
+  // Display name.
+  string label = 3;
+  // Release version, such as "0.1.0".
+  string version = 4;
+  // One line for the catalog card.
+  string tagline = 5;
+  // Full text for the workflow's page.
+  string description = 6;
+  // As CatalogApp.category.
+  string category = 7;
+  CatalogAuthor author = 8;
+  // SPDX license, such as "Apache-2.0".
+  string license = 9;
+  optional string repo_url = 10 [json_name = "repo_url"];
+  optional string docs_url = 11 [json_name = "docs_url"];
+  // Only Armory writes it. Not in entry_digest.
+  optional string icon_url = 12 [json_name = "icon_url"];
+  // As CatalogApp.tags.
+  repeated string tags = 13;
+  // Lowest Flow version that can import it, a semantic version such as "0.210.0". An
+  // older Flow refuses it.
+  optional string min_flow_version = 14 [json_name = "min_flow_version"];
+  // SHA-256 of the exact bytes of the bundle, "sha256:<64 lowercase hex characters>". The
+  // bytes of a published version never change: other bytes are another version.
+  string bundle_digest = 15 [json_name = "bundle_digest"];
+  // Size of the bundle in bytes, from 1 to 524288 (512 KiB). A JSON number.
+  uint32 bundle_size_bytes = 16 [json_name = "bundle_size_bytes"];
+  // Where the bundle is: an absolute https URL, or a path that starts with exactly one "/",
+  // on the host of the catalog. Without a user, query or fragment. A GET needs no
+  // credentials and is never answered with a redirect.
+  //
+  // Only Armory writes it. Not in entry_digest: the bundle is the same wherever it is, and
+  // a reader takes only bytes with bundle_digest.
+  string bundle_url = 17 [json_name = "bundle_url"];
+  // Pictures for the workflow's page, in order. At most 8.
+  repeated CatalogPreviewAsset preview_assets = 18 [json_name = "preview_assets"];
+  // What is in the bundle, in short, for the card. Only Armory writes it, from the bundle
+  // and never from the publisher's words. Not in entry_digest. Absent means that it isn't
+  // known. It is no basis for a decision to import: Flow's dry run is.
+  optional WorkflowPreviewSummary preview_summary = 19 [json_name = "preview_summary"];
+  // Digest of the published entry, "sha256:<64 lowercase hex characters>". It pins what a
+  // person looked at, with the bundle and the pictures.
+  //
+  // Only Armory writes it, for every workflow in GET /catalog.json, GET /api/v1/workflows
+  // and GET /api/v1/workflows/{id}, with the same value in all three. A reader refuses to
+  // import an entry without it.
+  //
+  // It is the SHA-256 of the RFC 8785 (JCS) form, in UTF-8, of this object:
+  //
+  //   - These members of the workflow, and no others: id, name, label, version, tagline,
+  //     description, category, author, license, repo_url, docs_url, tags,
+  //     min_flow_version, bundle_digest, bundle_size_bytes and preview_assets. Of a
+  //     preview asset only digest, media_type and alt.
+  //   - Written as in catalog.json (see the top of this file): snake_case keys, and an
+  //     unset optional field left out and never null.
+  //   - EVERY empty list is left out, unlike in CatalogApp.entry_digest. So a list that
+  //     this contract adds later changes no digest of a workflow that doesn't use it.
+  //   - Lists in their published order. JCS sorts only the keys of objects.
+  //
+  // So it doesn't change when only an address, the icon or the summary does. Results of
+  // checks that change over time must NEVER be in it. A new member must be optional or a
+  // list. Whoever computes the digest again needs to know the member: a mismatch can also
+  // mean that the reader is older than the catalog.
+  string entry_digest = 20 [json_name = "entry_digest"];
+}
+
+// CatalogPreviewAsset is a picture that Armory checked and stores.
+message CatalogPreviewAsset {
+  // SHA-256 of the exact bytes, "sha256:<64 lowercase hex characters>".
+  string digest = 1;
+  // "image/png" or "image/webp".
+  string media_type = 2 [json_name = "media_type"];
+  // What the picture shows, for those who can't see it. At most 240 characters.
+  string alt = 3;
+  // Where it is, in the form of CatalogWorkflow.bundle_url. Only Armory writes it. Not in
+  // entry_digest.
+  string url = 4;
+}
+
+// WorkflowPreviewSummary says what is in a bundle, in numbers. A missing number is 0.
+message WorkflowPreviewSummary {
+  uint32 step_count = 1 [json_name = "step_count"];
+  // Steps that need an approval.
+  uint32 gate_count = 2 [json_name = "gate_count"];
+  uint32 transition_count = 3 [json_name = "transition_count"];
+  uint32 hook_count = 4 [json_name = "hook_count"];
+  // Rules that the author suggests. None runs because of an import.
+  uint32 starter_rule_count = 5 [json_name = "starter_rule_count"];
+  // What someone has to choose in their own Fort after the import.
+  uint32 slot_count = 6 [json_name = "slot_count"];
+  // What it can do outside its own steps: the values of
+  // workfort.flow.v1.TemplateImportCapability.effect, such as "merge_pr" or "wake_agent",
+  // unique and sorted by their bytes. An open value: show an unknown one as it is.
+  repeated string effects = 7;
 }
 
 // ReleaseArtifactBinding binds a published release to the exact objects of its image,

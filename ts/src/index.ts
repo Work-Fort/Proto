@@ -33,6 +33,8 @@ export * from "./gen/workfort/flow/v1/action_summary_pb.js";
 export * from "./gen/workfort/flow/v1/notification_stream_pb.js";
 export * from "./gen/workfort/flow/v1/runtime_agent_pb.js";
 export * from "./gen/workfort/flow/v1/template_pb.js";
+export * from "./gen/workfort/flow/v1/workflow_bundle_pb.js";
+export * from "./gen/workfort/flow/v1/template_import_pb.js";
 export * from "./gen/workfort/flow/v1/instance_pb.js";
 export * from "./gen/workfort/flow/v1/project_pb.js";
 export * from "./gen/workfort/flow/v1/item_api_pb.js";

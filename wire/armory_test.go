@@ -187,7 +187,7 @@ func TestArmoryCatalogContract(t *testing.T) {
 func TestArmoryCatalogDefaults(t *testing.T) {
 	opts := protojson.MarshalOptions{UseProtoNames: true, EmitDefaultValues: true}
 	for want, msg := range map[string]proto.Message{
-		`{"schema_version":1,"updated_at":"2026-12-18T06:20:00Z","apps":[]}`:                     &armoryv1.Catalog{SchemaVersion: 1, UpdatedAt: "2026-12-18T06:20:00Z"},
+		`{"schema_version":1,"updated_at":"2026-12-18T06:20:00Z","apps":[],"workflows":[]}`:      &armoryv1.Catalog{SchemaVersion: 1, UpdatedAt: "2026-12-18T06:20:00Z"},
 		`{"name":"x","mount_path":"/x","kind":"bind","required":false,"description":"Optional"}`: &armoryv1.CatalogVolume{Name: "x", MountPath: "/x", Kind: "bind", Required: proto.Bool(false), Description: "Optional"},
 	} {
 		raw, err := opts.Marshal(msg)

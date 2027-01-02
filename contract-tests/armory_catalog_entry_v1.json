@@ -3621,7 +3621,8 @@
             },
             "entry_digest": "sha256:72b134075785c0da41790f163b622d0bba243078ab55bc793562ab4f925b3c34"
           }
-        ]
+        ],
+        "workflows": []
       }
     },
     {
@@ -3784,7 +3785,8 @@
             },
             "entry_digest": "sha256:72b134075785c0da41790f163b622d0bba243078ab55bc793562ab4f925b3c34"
           }
-        ]
+        ],
+        "workflows": []
       }
     },
     {

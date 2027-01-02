@@ -5,7 +5,7 @@
 import type { GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
 import { file_google_protobuf_struct } from "@bufbuild/protobuf/wkt";
-import type { CatalogApp } from "./catalog_pb.js";
+import type { CatalogApp, CatalogWorkflow } from "./catalog_pb.js";
 import { file_workfort_armory_v1_catalog } from "./catalog_pb.js";
 import type { JsonObject, Message } from "@bufbuild/protobuf";
 
@@ -13,7 +13,7 @@ import type { JsonObject, Message } from "@bufbuild/protobuf";
  * Describes the file workfort/armory/v1/api.proto.
  */
 export const file_workfort_armory_v1_api: GenFile = /*@__PURE__*/
-  fileDesc("Chx3b3JrZm9ydC9hcm1vcnkvdjEvYXBpLnByb3RvEhJ3b3JrZm9ydC5hcm1vcnkudjEimwEKCkFwcFN1bW1hcnkSKwoDYXBwGAEgASgLMh4ud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dBcHASIAoLb3duZXJfbG9naW4YAiABKAlSC293bmVyX2xvZ2luEh4KCmNyZWF0ZWRfYXQYAyABKAlSCmNyZWF0ZWRfYXQSHgoKdXBkYXRlZF9hdBgEIAEoCVIKdXBkYXRlZF9hdCKaAQoJQXBwRGV0YWlsEisKA2FwcBgBIAEoCzIeLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQXBwEiAKC293bmVyX2xvZ2luGAIgASgJUgtvd25lcl9sb2dpbhIeCgpjcmVhdGVkX2F0GAMgASgJUgpjcmVhdGVkX2F0Eh4KCnVwZGF0ZWRfYXQYBCABKAlSCnVwZGF0ZWRfYXQibQoQTGlzdEFwcHNSZXNwb25zZRItCgVpdGVtcxgBIAMoCzIeLndvcmtmb3J0LmFybW9yeS52MS5BcHBTdW1tYXJ5Eg0KBXRvdGFsGAIgASgNEgwKBHBhZ2UYAyABKA0SDQoFbGltaXQYBCABKA0iPAoOR2V0QXBwUmVzcG9uc2USKgoDYXBwGAEgASgLMh0ud29ya2ZvcnQuYXJtb3J5LnYxLkFwcERldGFpbCIuCg9DYXRlZ29yeVN1bW1hcnkSDAoEbmFtZRgBIAEoCRINCgVjb3VudBgCIAEoDSJRChZMaXN0Q2F0ZWdvcmllc1Jlc3BvbnNlEjcKCmNhdGVnb3JpZXMYASADKAsyIy53b3JrZm9ydC5hcm1vcnkudjEuQ2F0ZWdvcnlTdW1tYXJ5IkAKDkhlYWx0aFJlc3BvbnNlEg4KBnN0YXR1cxgBIAEoCRIeCgp1cGRhdGVkX2F0GAIgASgJUgp1cGRhdGVkX2F0IpkBChdDcmVhdGVTdWJtaXNzaW9uUmVxdWVzdBIrCgNhcHAYASABKAsyHi53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ0FwcBIlCgtpY29uX3NoYTI1NhgCIAEoCUgAUgtpY29uX3NoYTI1NogBARIRCgRub3RlGAMgASgJSAGIAQFCDgoMX2ljb25fc2hhMjU2QgcKBV9ub3RlIuIBChdVcGRhdGVTdWJtaXNzaW9uUmVxdWVzdBIrCgNhcHAYASABKAsyHi53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ0FwcBIlCgtpY29uX3NoYTI1NhgCIAEoCUgAUgtpY29uX3NoYTI1NogBARIRCgRub3RlGAMgASgJSAGIAQESMQoRZXhwZWN0ZWRfcmV2aXNpb24YBCABKA1IAlIRZXhwZWN0ZWRfcmV2aXNpb26IAQFCDgoMX2ljb25fc2hhMjU2QgcKBV9ub3RlQhQKEl9leHBlY3RlZF9yZXZpc2lvbiJIChhBcHByb3ZlU3VibWlzc2lvblJlcXVlc3QSEAoIcmV2aXNpb24YASABKA0SEQoEbm90ZRgCIAEoCUgAiAEBQgcKBV9ub3RlIjsKF1JlamVjdFN1Ym1pc3Npb25SZXF1ZXN0EhAKCHJldmlzaW9uGAEgASgNEg4KBnJlYXNvbhgCIAEoCSIiChBEZWxpc3RBcHBSZXF1ZXN0Eg4KBnJlYXNvbhgBIAEoCSJlChdUcmFuc2ZlckFwcE93bmVyUmVxdWVzdBImCg5naXRodWJfdXNlcl9pZBgBIAEoBFIOZ2l0aHViX3VzZXJfaWQSIgoMZ2l0aHViX2xvZ2luGAIgASgJUgxnaXRodWJfbG9naW4iXQoPQWRkQWRtaW5SZXF1ZXN0EiYKDmdpdGh1Yl91c2VyX2lkGAEgASgEUg5naXRodWJfdXNlcl9pZBIiCgxnaXRodWJfbG9naW4YAiABKAlSDGdpdGh1Yl9sb2dpbiJzChVCbG9ja1B1Ymxpc2hlclJlcXVlc3QSJgoOZ2l0aHViX3VzZXJfaWQYASABKARSDmdpdGh1Yl91c2VyX2lkEiIKDGdpdGh1Yl9sb2dpbhgCIAEoCVIMZ2l0aHViX2xvZ2luEg4KBnJlYXNvbhgDIAEoCSLbAwoKU3VibWlzc2lvbhIKCgJpZBgBIAEoCRIOCgZzdGF0dXMYAiABKAkSEAoIcmV2aXNpb24YAyABKA0SKwoDYXBwGAQgASgLMh4ud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dBcHASEQoEbm90ZRgFIAEoCUgAiAEBEiUKC3Jldmlld19ub3RlGAYgASgJSAFSC3Jldmlld19ub3RliAEBEh4KCmNyZWF0ZWRfYXQYByABKAlSCmNyZWF0ZWRfYXQSHgoKdXBkYXRlZF9hdBgIIAEoCVIKdXBkYXRlZF9hdBIwChNzdWJtaXR0ZXJfZ2l0aHViX2lkGAkgASgEUhNzdWJtaXR0ZXJfZ2l0aHViX2lkEjYKFnN1Ym1pdHRlcl9naXRodWJfbG9naW4YCiABKAlSFnN1Ym1pdHRlcl9naXRodWJfbG9naW4SJQoLaWNvbl9zaGEyNTYYCyABKAlIAlILaWNvbl9zaGEyNTaIAQESPgoNdmVyaWZpY2F0aW9ucxgMIAMoCzInLndvcmtmb3J0LmFybW9yeS52MS5WZXJpZmljYXRpb25TdW1tYXJ5QgcKBV9ub3RlQg4KDF9yZXZpZXdfbm90ZUIOCgxfaWNvbl9zaGEyNTYiiAQKE1ZlcmlmaWNhdGlvblN1bW1hcnkSCgoCaWQYASABKAkSEAoIcmV2aXNpb24YAiABKA0SDwoHb3V0Y29tZRgDIAEoCRIkCg1zaGVsbF9jaGFubmVsGAQgASgJUg1zaGVsbF9jaGFubmVsEiQKDXNoZWxsX3ZlcnNpb24YBSABKAlSDXNoZWxsX3ZlcnNpb24SIgoMc2hlbGxfZGlnZXN0GAYgASgJUgxzaGVsbF9kaWdlc3QSJAoNc3VpdGVfdmVyc2lvbhgHIAEoCVINc3VpdGVfdmVyc2lvbhIiCgxzdWl0ZV9kaWdlc3QYCCABKAlSDHN1aXRlX2RpZ2VzdBIQCghwbGF0Zm9ybRgJIAEoCRI6ChhwbGF0Zm9ybV9tYW5pZmVzdF9kaWdlc3QYCiABKAlSGHBsYXRmb3JtX21hbmlmZXN0X2RpZ2VzdBI4ChdtaXNzaW5nX2NvdmVyYWdlX2NoZWNrcxgLIAMoCVIXbWlzc2luZ19jb3ZlcmFnZV9jaGVja3MSOgoYcmVwZWF0YWJsZV9mYWlsdXJlX2NvdW50GAwgASgNUhhyZXBlYXRhYmxlX2ZhaWx1cmVfY291bnQSJAoNd2FybmluZ19jb3VudBgNIAEoDVINd2FybmluZ19jb3VudBIeCgpjcmVhdGVkX2F0GA4gASgJUgpjcmVhdGVkX2F0IrEBChZWZXJpZmljYXRpb25Db21wYXJpc29uEjoKCWNhbmRpZGF0ZRgBIAEoCzInLndvcmtmb3J0LmFybW9yeS52MS5WZXJpZmljYXRpb25TdW1tYXJ5Ej4KCGJhc2VsaW5lGAIgASgLMicud29ya2ZvcnQuYXJtb3J5LnYxLlZlcmlmaWNhdGlvblN1bW1hcnlIAIgBARIOCgZyZXN1bHQYAyABKAlCCwoJX2Jhc2VsaW5lIkgKElN1Ym1pc3Npb25SZXNwb25zZRIyCgpzdWJtaXNzaW9uGAEgASgLMh4ud29ya2ZvcnQuYXJtb3J5LnYxLlN1Ym1pc3Npb24ilQEKC1VzZXJQcm9maWxlEiYKDmdpdGh1Yl91c2VyX2lkGAEgASgEUg5naXRodWJfdXNlcl9pZBIiCgxnaXRodWJfbG9naW4YAiABKAlSDGdpdGh1Yl9sb2dpbhIaCghpc19hZG1pbhgDIAEoCFIIaXNfYWRtaW4SHgoKaXNfYmxvY2tlZBgEIAEoCFIKaXNfYmxvY2tlZCJSCgpNZVJlc3BvbnNlEhUKDWF1dGhlbnRpY2F0ZWQYASABKAgSLQoEdXNlchgCIAEoCzIfLndvcmtmb3J0LmFybW9yeS52MS5Vc2VyUHJvZmlsZSJ2ChlMaXN0TXlTdWJtaXNzaW9uc1Jlc3BvbnNlEi0KBWl0ZW1zGAEgAygLMh4ud29ya2ZvcnQuYXJtb3J5LnYxLlN1Ym1pc3Npb24SDQoFdG90YWwYAiABKA0SDAoEcGFnZRgDIAEoDRINCgVsaW1pdBgEIAEoDSI+ChJVcGxvYWRJY29uUmVzcG9uc2USDgoGc2hhMjU2GAEgASgJEgsKA2V4dBgCIAEoCRILCgN1cmwYAyABKAkiLgoNUmV2aWV3V2FybmluZxIMCgRjb2RlGAEgASgJEg8KB21lc3NhZ2UYAiABKAkirgIKFUFkbWluU3VibWlzc2lvblJldmlldxIyCgpzdWJtaXNzaW9uGAEgASgLMh4ud29ya2ZvcnQuYXJtb3J5LnYxLlN1Ym1pc3Npb24SRAoNcHVibGlzaGVkX2FwcBgCIAEoCzIeLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQXBwUg1wdWJsaXNoZWRfYXBwEjMKCHdhcm5pbmdzGAMgAygLMiEud29ya2ZvcnQuYXJtb3J5LnYxLlJldmlld1dhcm5pbmcSZgoYdmVyaWZpY2F0aW9uX2NvbXBhcmlzb25zGAQgAygLMioud29ya2ZvcnQuYXJtb3J5LnYxLlZlcmlmaWNhdGlvbkNvbXBhcmlzb25SGHZlcmlmaWNhdGlvbl9jb21wYXJpc29ucyKYAQofTGlzdENhbmRpZGF0ZVJlZ3Jlc3Npb25zUmVxdWVzdBIpCg1zaGVsbF92ZXJzaW9uGAEgASgJSABSDXNoZWxsX3ZlcnNpb26IAQESEQoEcGFnZRgCIAEoDUgBiAEBEhIKBWxpbWl0GAMgASgNSAKIAQFCEAoOX3NoZWxsX3ZlcnNpb25CBwoFX3BhZ2VCCAoGX2xpbWl0IqUBChNDYW5kaWRhdGVSZWdyZXNzaW9uEhYKBmFwcF9pZBgBIAEoCVIGYXBwX2lkEiQKDXN1Ym1pc3Npb25faWQYAiABKAlSDXN1Ym1pc3Npb25faWQSEAoIcmV2aXNpb24YAyABKA0SPgoKY29tcGFyaXNvbhgEIAEoCzIqLndvcmtmb3J0LmFybW9yeS52MS5WZXJpZmljYXRpb25Db21wYXJpc29uIqoBCiBMaXN0Q2FuZGlkYXRlUmVncmVzc2lvbnNSZXNwb25zZRI2CgVpdGVtcxgBIAMoCzInLndvcmtmb3J0LmFybW9yeS52MS5DYW5kaWRhdGVSZWdyZXNzaW9uEg0KBXRvdGFsGAIgASgNEgwKBHBhZ2UYAyABKA0SDQoFbGltaXQYBCABKA0SIgoMbm90X2NvbXBhcmVkGAUgASgNUgxub3RfY29tcGFyZWQihAEKHExpc3RBZG1pblN1Ym1pc3Npb25zUmVzcG9uc2USOAoFaXRlbXMYASADKAsyKS53b3JrZm9ydC5hcm1vcnkudjEuQWRtaW5TdWJtaXNzaW9uUmV2aWV3Eg0KBXRvdGFsGAIgASgNEgwKBHBhZ2UYAyABKA0SDQoFbGltaXQYBCABKA0iVwoaR2V0QWRtaW5TdWJtaXNzaW9uUmVzcG9uc2USOQoGcmV2aWV3GAEgASgLMikud29ya2ZvcnQuYXJtb3J5LnYxLkFkbWluU3VibWlzc2lvblJldmlldyKSAgoKQWRtaW5FbnRyeRImCg5naXRodWJfdXNlcl9pZBgBIAEoBFIOZ2l0aHViX3VzZXJfaWQSJwoMZ2l0aHViX2xvZ2luGAIgASgJSABSDGdpdGh1Yl9sb2dpbogBARIiCgxpc19ib290c3RyYXAYAyABKAhSDGlzX2Jvb3RzdHJhcBIzChJhZGRlZF9ieV9naXRodWJfaWQYBCABKARIAVISYWRkZWRfYnlfZ2l0aHViX2lkiAEBEiMKCmNyZWF0ZWRfYXQYBSABKAlIAlIKY3JlYXRlZF9hdIgBAUIPCg1fZ2l0aHViX2xvZ2luQhUKE19hZGRlZF9ieV9naXRodWJfaWRCDQoLX2NyZWF0ZWRfYXQibwoSTGlzdEFkbWluc1Jlc3BvbnNlEi0KBWl0ZW1zGAEgAygLMh4ud29ya2ZvcnQuYXJtb3J5LnYxLkFkbWluRW50cnkSDQoFdG90YWwYAiABKA0SDAoEcGFnZRgDIAEoDRINCgVsaW1pdBgEIAEoDSLCAQoQQmxvY2tlZFB1Ymxpc2hlchImCg5naXRodWJfdXNlcl9pZBgBIAEoBFIOZ2l0aHViX3VzZXJfaWQSIgoMZ2l0aHViX2xvZ2luGAIgASgJUgxnaXRodWJfbG9naW4SDgoGcmVhc29uGAMgASgJEjIKFGJsb2NrZWRfYnlfZ2l0aHViX2lkGAQgASgEUhRibG9ja2VkX2J5X2dpdGh1Yl9pZBIeCgpjcmVhdGVkX2F0GAUgASgJUgpjcmVhdGVkX2F0IoABCh1MaXN0QmxvY2tlZFB1Ymxpc2hlcnNSZXNwb25zZRIzCgVpdGVtcxgBIAMoCzIkLndvcmtmb3J0LmFybW9yeS52MS5CbG9ja2VkUHVibGlzaGVyEg0KBXRvdGFsGAIgASgNEgwKBHBhZ2UYAyABKA0SDQoFbGltaXQYBCABKA0ijwIKDUF1ZGl0TG9nRW50cnkSCgoCaWQYASABKAkSKAoPYWN0b3JfZ2l0aHViX2lkGAIgASgEUg9hY3Rvcl9naXRodWJfaWQSLgoSYWN0b3JfZ2l0aHViX2xvZ2luGAMgASgJUhJhY3Rvcl9naXRodWJfbG9naW4SDgoGYWN0aW9uGAQgASgJEiAKC3RhcmdldF90eXBlGAUgASgJUgt0YXJnZXRfdHlwZRIcCgl0YXJnZXRfaWQYBiABKAlSCXRhcmdldF9pZBIoCgdkZXRhaWxzGAcgASgLMhcuZ29vZ2xlLnByb3RvYnVmLlN0cnVjdBIeCgpjcmVhdGVkX2F0GAggASgJUgpjcmVhdGVkX2F0InQKFExpc3RBdWRpdExvZ1Jlc3BvbnNlEjAKBWl0ZW1zGAEgAygLMiEud29ya2ZvcnQuYXJtb3J5LnYxLkF1ZGl0TG9nRW50cnkSDQoFdG90YWwYAiABKA0SDAoEcGFnZRgDIAEoDRINCgVsaW1pdBgEIAEoDUI/Wj1naXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvYXJtb3J5L3YxO2FybW9yeXYxYgZwcm90bzM", [file_google_protobuf_struct, file_workfort_armory_v1_catalog]);
+  fileDesc("Chx3b3JrZm9ydC9hcm1vcnkvdjEvYXBpLnByb3RvEhJ3b3JrZm9ydC5hcm1vcnkudjEimwEKCkFwcFN1bW1hcnkSKwoDYXBwGAEgASgLMh4ud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dBcHASIAoLb3duZXJfbG9naW4YAiABKAlSC293bmVyX2xvZ2luEh4KCmNyZWF0ZWRfYXQYAyABKAlSCmNyZWF0ZWRfYXQSHgoKdXBkYXRlZF9hdBgEIAEoCVIKdXBkYXRlZF9hdCKaAQoJQXBwRGV0YWlsEisKA2FwcBgBIAEoCzIeLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQXBwEiAKC293bmVyX2xvZ2luGAIgASgJUgtvd25lcl9sb2dpbhIeCgpjcmVhdGVkX2F0GAMgASgJUgpjcmVhdGVkX2F0Eh4KCnVwZGF0ZWRfYXQYBCABKAlSCnVwZGF0ZWRfYXQibQoQTGlzdEFwcHNSZXNwb25zZRItCgVpdGVtcxgBIAMoCzIeLndvcmtmb3J0LmFybW9yeS52MS5BcHBTdW1tYXJ5Eg0KBXRvdGFsGAIgASgNEgwKBHBhZ2UYAyABKA0SDQoFbGltaXQYBCABKA0iPAoOR2V0QXBwUmVzcG9uc2USKgoDYXBwGAEgASgLMh0ud29ya2ZvcnQuYXJtb3J5LnYxLkFwcERldGFpbCKxAQoWQ2F0YWxvZ1dvcmtmbG93U3VtbWFyeRI1Cgh3b3JrZmxvdxgBIAEoCzIjLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nV29ya2Zsb3cSIAoLb3duZXJfbG9naW4YAiABKAlSC293bmVyX2xvZ2luEh4KCmNyZWF0ZWRfYXQYAyABKAlSCmNyZWF0ZWRfYXQSHgoKdXBkYXRlZF9hdBgEIAEoCVIKdXBkYXRlZF9hdCKwAQoVQ2F0YWxvZ1dvcmtmbG93RGV0YWlsEjUKCHdvcmtmbG93GAEgASgLMiMud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dXb3JrZmxvdxIgCgtvd25lcl9sb2dpbhgCIAEoCVILb3duZXJfbG9naW4SHgoKY3JlYXRlZF9hdBgDIAEoCVIKY3JlYXRlZF9hdBIeCgp1cGRhdGVkX2F0GAQgASgJUgp1cGRhdGVkX2F0IoUBChxMaXN0Q2F0YWxvZ1dvcmtmbG93c1Jlc3BvbnNlEjkKBWl0ZW1zGAEgAygLMioud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dXb3JrZmxvd1N1bW1hcnkSDQoFdG90YWwYAiABKA0SDAoEcGFnZRgDIAEoDRINCgVsaW1pdBgEIAEoDSJZChpHZXRDYXRhbG9nV29ya2Zsb3dSZXNwb25zZRI7Cgh3b3JrZmxvdxgBIAEoCzIpLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nV29ya2Zsb3dEZXRhaWwiLgoPQ2F0ZWdvcnlTdW1tYXJ5EgwKBG5hbWUYASABKAkSDQoFY291bnQYAiABKA0iUQoWTGlzdENhdGVnb3JpZXNSZXNwb25zZRI3CgpjYXRlZ29yaWVzGAEgAygLMiMud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGVnb3J5U3VtbWFyeSJACg5IZWFsdGhSZXNwb25zZRIOCgZzdGF0dXMYASABKAkSHgoKdXBkYXRlZF9hdBgCIAEoCVIKdXBkYXRlZF9hdCKZAQoXQ3JlYXRlU3VibWlzc2lvblJlcXVlc3QSKwoDYXBwGAEgASgLMh4ud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dBcHASJQoLaWNvbl9zaGEyNTYYAiABKAlIAFILaWNvbl9zaGEyNTaIAQESEQoEbm90ZRgDIAEoCUgBiAEBQg4KDF9pY29uX3NoYTI1NkIHCgVfbm90ZSLiAQoXVXBkYXRlU3VibWlzc2lvblJlcXVlc3QSKwoDYXBwGAEgASgLMh4ud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dBcHASJQoLaWNvbl9zaGEyNTYYAiABKAlIAFILaWNvbl9zaGEyNTaIAQESEQoEbm90ZRgDIAEoCUgBiAEBEjEKEWV4cGVjdGVkX3JldmlzaW9uGAQgASgNSAJSEWV4cGVjdGVkX3JldmlzaW9uiAEBQg4KDF9pY29uX3NoYTI1NkIHCgVfbm90ZUIUChJfZXhwZWN0ZWRfcmV2aXNpb24iSAoYQXBwcm92ZVN1Ym1pc3Npb25SZXF1ZXN0EhAKCHJldmlzaW9uGAEgASgNEhEKBG5vdGUYAiABKAlIAIgBAUIHCgVfbm90ZSI7ChdSZWplY3RTdWJtaXNzaW9uUmVxdWVzdBIQCghyZXZpc2lvbhgBIAEoDRIOCgZyZWFzb24YAiABKAkiIgoQRGVsaXN0QXBwUmVxdWVzdBIOCgZyZWFzb24YASABKAkiZQoXVHJhbnNmZXJBcHBPd25lclJlcXVlc3QSJgoOZ2l0aHViX3VzZXJfaWQYASABKARSDmdpdGh1Yl91c2VyX2lkEiIKDGdpdGh1Yl9sb2dpbhgCIAEoCVIMZ2l0aHViX2xvZ2luIl0KD0FkZEFkbWluUmVxdWVzdBImCg5naXRodWJfdXNlcl9pZBgBIAEoBFIOZ2l0aHViX3VzZXJfaWQSIgoMZ2l0aHViX2xvZ2luGAIgASgJUgxnaXRodWJfbG9naW4icwoVQmxvY2tQdWJsaXNoZXJSZXF1ZXN0EiYKDmdpdGh1Yl91c2VyX2lkGAEgASgEUg5naXRodWJfdXNlcl9pZBIiCgxnaXRodWJfbG9naW4YAiABKAlSDGdpdGh1Yl9sb2dpbhIOCgZyZWFzb24YAyABKAki2wMKClN1Ym1pc3Npb24SCgoCaWQYASABKAkSDgoGc3RhdHVzGAIgASgJEhAKCHJldmlzaW9uGAMgASgNEisKA2FwcBgEIAEoCzIeLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQXBwEhEKBG5vdGUYBSABKAlIAIgBARIlCgtyZXZpZXdfbm90ZRgGIAEoCUgBUgtyZXZpZXdfbm90ZYgBARIeCgpjcmVhdGVkX2F0GAcgASgJUgpjcmVhdGVkX2F0Eh4KCnVwZGF0ZWRfYXQYCCABKAlSCnVwZGF0ZWRfYXQSMAoTc3VibWl0dGVyX2dpdGh1Yl9pZBgJIAEoBFITc3VibWl0dGVyX2dpdGh1Yl9pZBI2ChZzdWJtaXR0ZXJfZ2l0aHViX2xvZ2luGAogASgJUhZzdWJtaXR0ZXJfZ2l0aHViX2xvZ2luEiUKC2ljb25fc2hhMjU2GAsgASgJSAJSC2ljb25fc2hhMjU2iAEBEj4KDXZlcmlmaWNhdGlvbnMYDCADKAsyJy53b3JrZm9ydC5hcm1vcnkudjEuVmVyaWZpY2F0aW9uU3VtbWFyeUIHCgVfbm90ZUIOCgxfcmV2aWV3X25vdGVCDgoMX2ljb25fc2hhMjU2IogEChNWZXJpZmljYXRpb25TdW1tYXJ5EgoKAmlkGAEgASgJEhAKCHJldmlzaW9uGAIgASgNEg8KB291dGNvbWUYAyABKAkSJAoNc2hlbGxfY2hhbm5lbBgEIAEoCVINc2hlbGxfY2hhbm5lbBIkCg1zaGVsbF92ZXJzaW9uGAUgASgJUg1zaGVsbF92ZXJzaW9uEiIKDHNoZWxsX2RpZ2VzdBgGIAEoCVIMc2hlbGxfZGlnZXN0EiQKDXN1aXRlX3ZlcnNpb24YByABKAlSDXN1aXRlX3ZlcnNpb24SIgoMc3VpdGVfZGlnZXN0GAggASgJUgxzdWl0ZV9kaWdlc3QSEAoIcGxhdGZvcm0YCSABKAkSOgoYcGxhdGZvcm1fbWFuaWZlc3RfZGlnZXN0GAogASgJUhhwbGF0Zm9ybV9tYW5pZmVzdF9kaWdlc3QSOAoXbWlzc2luZ19jb3ZlcmFnZV9jaGVja3MYCyADKAlSF21pc3NpbmdfY292ZXJhZ2VfY2hlY2tzEjoKGHJlcGVhdGFibGVfZmFpbHVyZV9jb3VudBgMIAEoDVIYcmVwZWF0YWJsZV9mYWlsdXJlX2NvdW50EiQKDXdhcm5pbmdfY291bnQYDSABKA1SDXdhcm5pbmdfY291bnQSHgoKY3JlYXRlZF9hdBgOIAEoCVIKY3JlYXRlZF9hdCKxAQoWVmVyaWZpY2F0aW9uQ29tcGFyaXNvbhI6CgljYW5kaWRhdGUYASABKAsyJy53b3JrZm9ydC5hcm1vcnkudjEuVmVyaWZpY2F0aW9uU3VtbWFyeRI+CghiYXNlbGluZRgCIAEoCzInLndvcmtmb3J0LmFybW9yeS52MS5WZXJpZmljYXRpb25TdW1tYXJ5SACIAQESDgoGcmVzdWx0GAMgASgJQgsKCV9iYXNlbGluZSJIChJTdWJtaXNzaW9uUmVzcG9uc2USMgoKc3VibWlzc2lvbhgBIAEoCzIeLndvcmtmb3J0LmFybW9yeS52MS5TdWJtaXNzaW9uIpUBCgtVc2VyUHJvZmlsZRImCg5naXRodWJfdXNlcl9pZBgBIAEoBFIOZ2l0aHViX3VzZXJfaWQSIgoMZ2l0aHViX2xvZ2luGAIgASgJUgxnaXRodWJfbG9naW4SGgoIaXNfYWRtaW4YAyABKAhSCGlzX2FkbWluEh4KCmlzX2Jsb2NrZWQYBCABKAhSCmlzX2Jsb2NrZWQiUgoKTWVSZXNwb25zZRIVCg1hdXRoZW50aWNhdGVkGAEgASgIEi0KBHVzZXIYAiABKAsyHy53b3JrZm9ydC5hcm1vcnkudjEuVXNlclByb2ZpbGUidgoZTGlzdE15U3VibWlzc2lvbnNSZXNwb25zZRItCgVpdGVtcxgBIAMoCzIeLndvcmtmb3J0LmFybW9yeS52MS5TdWJtaXNzaW9uEg0KBXRvdGFsGAIgASgNEgwKBHBhZ2UYAyABKA0SDQoFbGltaXQYBCABKA0iPgoSVXBsb2FkSWNvblJlc3BvbnNlEg4KBnNoYTI1NhgBIAEoCRILCgNleHQYAiABKAkSCwoDdXJsGAMgASgJIi4KDVJldmlld1dhcm5pbmcSDAoEY29kZRgBIAEoCRIPCgdtZXNzYWdlGAIgASgJIq4CChVBZG1pblN1Ym1pc3Npb25SZXZpZXcSMgoKc3VibWlzc2lvbhgBIAEoCzIeLndvcmtmb3J0LmFybW9yeS52MS5TdWJtaXNzaW9uEkQKDXB1Ymxpc2hlZF9hcHAYAiABKAsyHi53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ0FwcFINcHVibGlzaGVkX2FwcBIzCgh3YXJuaW5ncxgDIAMoCzIhLndvcmtmb3J0LmFybW9yeS52MS5SZXZpZXdXYXJuaW5nEmYKGHZlcmlmaWNhdGlvbl9jb21wYXJpc29ucxgEIAMoCzIqLndvcmtmb3J0LmFybW9yeS52MS5WZXJpZmljYXRpb25Db21wYXJpc29uUhh2ZXJpZmljYXRpb25fY29tcGFyaXNvbnMimAEKH0xpc3RDYW5kaWRhdGVSZWdyZXNzaW9uc1JlcXVlc3QSKQoNc2hlbGxfdmVyc2lvbhgBIAEoCUgAUg1zaGVsbF92ZXJzaW9uiAEBEhEKBHBhZ2UYAiABKA1IAYgBARISCgVsaW1pdBgDIAEoDUgCiAEBQhAKDl9zaGVsbF92ZXJzaW9uQgcKBV9wYWdlQggKBl9saW1pdCKlAQoTQ2FuZGlkYXRlUmVncmVzc2lvbhIWCgZhcHBfaWQYASABKAlSBmFwcF9pZBIkCg1zdWJtaXNzaW9uX2lkGAIgASgJUg1zdWJtaXNzaW9uX2lkEhAKCHJldmlzaW9uGAMgASgNEj4KCmNvbXBhcmlzb24YBCABKAsyKi53b3JrZm9ydC5hcm1vcnkudjEuVmVyaWZpY2F0aW9uQ29tcGFyaXNvbiKqAQogTGlzdENhbmRpZGF0ZVJlZ3Jlc3Npb25zUmVzcG9uc2USNgoFaXRlbXMYASADKAsyJy53b3JrZm9ydC5hcm1vcnkudjEuQ2FuZGlkYXRlUmVncmVzc2lvbhINCgV0b3RhbBgCIAEoDRIMCgRwYWdlGAMgASgNEg0KBWxpbWl0GAQgASgNEiIKDG5vdF9jb21wYXJlZBgFIAEoDVIMbm90X2NvbXBhcmVkIoQBChxMaXN0QWRtaW5TdWJtaXNzaW9uc1Jlc3BvbnNlEjgKBWl0ZW1zGAEgAygLMikud29ya2ZvcnQuYXJtb3J5LnYxLkFkbWluU3VibWlzc2lvblJldmlldxINCgV0b3RhbBgCIAEoDRIMCgRwYWdlGAMgASgNEg0KBWxpbWl0GAQgASgNIlcKGkdldEFkbWluU3VibWlzc2lvblJlc3BvbnNlEjkKBnJldmlldxgBIAEoCzIpLndvcmtmb3J0LmFybW9yeS52MS5BZG1pblN1Ym1pc3Npb25SZXZpZXcikgIKCkFkbWluRW50cnkSJgoOZ2l0aHViX3VzZXJfaWQYASABKARSDmdpdGh1Yl91c2VyX2lkEicKDGdpdGh1Yl9sb2dpbhgCIAEoCUgAUgxnaXRodWJfbG9naW6IAQESIgoMaXNfYm9vdHN0cmFwGAMgASgIUgxpc19ib290c3RyYXASMwoSYWRkZWRfYnlfZ2l0aHViX2lkGAQgASgESAFSEmFkZGVkX2J5X2dpdGh1Yl9pZIgBARIjCgpjcmVhdGVkX2F0GAUgASgJSAJSCmNyZWF0ZWRfYXSIAQFCDwoNX2dpdGh1Yl9sb2dpbkIVChNfYWRkZWRfYnlfZ2l0aHViX2lkQg0KC19jcmVhdGVkX2F0Im8KEkxpc3RBZG1pbnNSZXNwb25zZRItCgVpdGVtcxgBIAMoCzIeLndvcmtmb3J0LmFybW9yeS52MS5BZG1pbkVudHJ5Eg0KBXRvdGFsGAIgASgNEgwKBHBhZ2UYAyABKA0SDQoFbGltaXQYBCABKA0iwgEKEEJsb2NrZWRQdWJsaXNoZXISJgoOZ2l0aHViX3VzZXJfaWQYASABKARSDmdpdGh1Yl91c2VyX2lkEiIKDGdpdGh1Yl9sb2dpbhgCIAEoCVIMZ2l0aHViX2xvZ2luEg4KBnJlYXNvbhgDIAEoCRIyChRibG9ja2VkX2J5X2dpdGh1Yl9pZBgEIAEoBFIUYmxvY2tlZF9ieV9naXRodWJfaWQSHgoKY3JlYXRlZF9hdBgFIAEoCVIKY3JlYXRlZF9hdCKAAQodTGlzdEJsb2NrZWRQdWJsaXNoZXJzUmVzcG9uc2USMwoFaXRlbXMYASADKAsyJC53b3JrZm9ydC5hcm1vcnkudjEuQmxvY2tlZFB1Ymxpc2hlchINCgV0b3RhbBgCIAEoDRIMCgRwYWdlGAMgASgNEg0KBWxpbWl0GAQgASgNIo8CCg1BdWRpdExvZ0VudHJ5EgoKAmlkGAEgASgJEigKD2FjdG9yX2dpdGh1Yl9pZBgCIAEoBFIPYWN0b3JfZ2l0aHViX2lkEi4KEmFjdG9yX2dpdGh1Yl9sb2dpbhgDIAEoCVISYWN0b3JfZ2l0aHViX2xvZ2luEg4KBmFjdGlvbhgEIAEoCRIgCgt0YXJnZXRfdHlwZRgFIAEoCVILdGFyZ2V0X3R5cGUSHAoJdGFyZ2V0X2lkGAYgASgJUgl0YXJnZXRfaWQSKAoHZGV0YWlscxgHIAEoCzIXLmdvb2dsZS5wcm90b2J1Zi5TdHJ1Y3QSHgoKY3JlYXRlZF9hdBgIIAEoCVIKY3JlYXRlZF9hdCJ0ChRMaXN0QXVkaXRMb2dSZXNwb25zZRIwCgVpdGVtcxgBIAMoCzIhLndvcmtmb3J0LmFybW9yeS52MS5BdWRpdExvZ0VudHJ5Eg0KBXRvdGFsGAIgASgNEgwKBHBhZ2UYAyABKA0SDQoFbGltaXQYBCABKA1CP1o9Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2FybW9yeS92MTthcm1vcnl2MWIGcHJvdG8z", [file_google_protobuf_struct, file_workfort_armory_v1_catalog]);
 
 /**
  * AppSummary is an app in a list.
@@ -161,6 +161,149 @@ export const GetAppResponseSchema: GenMessage<GetAppResponse> = /*@__PURE__*/
   messageDesc(file_workfort_armory_v1_api, 3);
 
 /**
+ * CatalogWorkflowSummary is a workflow in a list.
+ *
+ * @generated from message workfort.armory.v1.CatalogWorkflowSummary
+ */
+export type CatalogWorkflowSummary = Message<"workfort.armory.v1.CatalogWorkflowSummary"> & {
+  /**
+   * The workflow as in catalog.json.
+   *
+   * @generated from field: workfort.armory.v1.CatalogWorkflow workflow = 1;
+   */
+  workflow?: CatalogWorkflow | undefined;
+
+  /**
+   * As AppSummary.owner_login.
+   *
+   * @generated from field: string owner_login = 2 [json_name = "owner_login"];
+   */
+  ownerLogin: string;
+
+  /**
+   * When the workflow was first published.
+   *
+   * @generated from field: string created_at = 3 [json_name = "created_at"];
+   */
+  createdAt: string;
+
+  /**
+   * When the published workflow last changed.
+   *
+   * @generated from field: string updated_at = 4 [json_name = "updated_at"];
+   */
+  updatedAt: string;
+};
+
+/**
+ * Describes the message workfort.armory.v1.CatalogWorkflowSummary.
+ * Use `create(CatalogWorkflowSummarySchema)` to create a new message.
+ */
+export const CatalogWorkflowSummarySchema: GenMessage<CatalogWorkflowSummary> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_api, 4);
+
+/**
+ * CatalogWorkflowDetail is one workflow on its own page.
+ *
+ * @generated from message workfort.armory.v1.CatalogWorkflowDetail
+ */
+export type CatalogWorkflowDetail = Message<"workfort.armory.v1.CatalogWorkflowDetail"> & {
+  /**
+   * The workflow as in catalog.json.
+   *
+   * @generated from field: workfort.armory.v1.CatalogWorkflow workflow = 1;
+   */
+  workflow?: CatalogWorkflow | undefined;
+
+  /**
+   * As AppSummary.owner_login.
+   *
+   * @generated from field: string owner_login = 2 [json_name = "owner_login"];
+   */
+  ownerLogin: string;
+
+  /**
+   * When the workflow was first published.
+   *
+   * @generated from field: string created_at = 3 [json_name = "created_at"];
+   */
+  createdAt: string;
+
+  /**
+   * When the published workflow last changed.
+   *
+   * @generated from field: string updated_at = 4 [json_name = "updated_at"];
+   */
+  updatedAt: string;
+};
+
+/**
+ * Describes the message workfort.armory.v1.CatalogWorkflowDetail.
+ * Use `create(CatalogWorkflowDetailSchema)` to create a new message.
+ */
+export const CatalogWorkflowDetailSchema: GenMessage<CatalogWorkflowDetail> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_api, 5);
+
+/**
+ * ListCatalogWorkflowsResponse is one page of GET /api/v1/workflows.
+ *
+ * @generated from message workfort.armory.v1.ListCatalogWorkflowsResponse
+ */
+export type ListCatalogWorkflowsResponse = Message<"workfort.armory.v1.ListCatalogWorkflowsResponse"> & {
+  /**
+   * @generated from field: repeated workfort.armory.v1.CatalogWorkflowSummary items = 1;
+   */
+  items: CatalogWorkflowSummary[];
+
+  /**
+   * Workflows that match the search, on all pages.
+   *
+   * @generated from field: uint32 total = 2;
+   */
+  total: number;
+
+  /**
+   * This page, from 1.
+   *
+   * @generated from field: uint32 page = 3;
+   */
+  page: number;
+
+  /**
+   * Most items on a page, as applied by the server.
+   *
+   * @generated from field: uint32 limit = 4;
+   */
+  limit: number;
+};
+
+/**
+ * Describes the message workfort.armory.v1.ListCatalogWorkflowsResponse.
+ * Use `create(ListCatalogWorkflowsResponseSchema)` to create a new message.
+ */
+export const ListCatalogWorkflowsResponseSchema: GenMessage<ListCatalogWorkflowsResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_api, 6);
+
+/**
+ * GetCatalogWorkflowResponse is the response of GET /api/v1/workflows/{id}.
+ *
+ * @generated from message workfort.armory.v1.GetCatalogWorkflowResponse
+ */
+export type GetCatalogWorkflowResponse = Message<"workfort.armory.v1.GetCatalogWorkflowResponse"> & {
+  /**
+   * @generated from field: workfort.armory.v1.CatalogWorkflowDetail workflow = 1;
+   */
+  workflow?: CatalogWorkflowDetail | undefined;
+};
+
+/**
+ * Describes the message workfort.armory.v1.GetCatalogWorkflowResponse.
+ * Use `create(GetCatalogWorkflowResponseSchema)` to create a new message.
+ */
+export const GetCatalogWorkflowResponseSchema: GenMessage<GetCatalogWorkflowResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_api, 7);
+
+/**
  * CategorySummary is a category that has published apps.
  *
  * @generated from message workfort.armory.v1.CategorySummary
@@ -186,7 +329,7 @@ export type CategorySummary = Message<"workfort.armory.v1.CategorySummary"> & {
  * Use `create(CategorySummarySchema)` to create a new message.
  */
 export const CategorySummarySchema: GenMessage<CategorySummary> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 4);
+  messageDesc(file_workfort_armory_v1_api, 8);
 
 /**
  * ListCategoriesResponse is the response of GET /api/v1/categories.
@@ -205,7 +348,7 @@ export type ListCategoriesResponse = Message<"workfort.armory.v1.ListCategoriesR
  * Use `create(ListCategoriesResponseSchema)` to create a new message.
  */
 export const ListCategoriesResponseSchema: GenMessage<ListCategoriesResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 5);
+  messageDesc(file_workfort_armory_v1_api, 9);
 
 /**
  * HealthResponse is the response of GET /health.
@@ -233,7 +376,7 @@ export type HealthResponse = Message<"workfort.armory.v1.HealthResponse"> & {
  * Use `create(HealthResponseSchema)` to create a new message.
  */
 export const HealthResponseSchema: GenMessage<HealthResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 6);
+  messageDesc(file_workfort_armory_v1_api, 10);
 
 /**
  * CreateSubmissionRequest submits a new app, or a new version of an app the
@@ -274,7 +417,7 @@ export type CreateSubmissionRequest = Message<"workfort.armory.v1.CreateSubmissi
  * Use `create(CreateSubmissionRequestSchema)` to create a new message.
  */
 export const CreateSubmissionRequestSchema: GenMessage<CreateSubmissionRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 7);
+  messageDesc(file_workfort_armory_v1_api, 11);
 
 /**
  * UpdateSubmissionRequest edits a pending submission by adding a revision. The
@@ -319,7 +462,7 @@ export type UpdateSubmissionRequest = Message<"workfort.armory.v1.UpdateSubmissi
  * Use `create(UpdateSubmissionRequestSchema)` to create a new message.
  */
 export const UpdateSubmissionRequestSchema: GenMessage<UpdateSubmissionRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 8);
+  messageDesc(file_workfort_armory_v1_api, 12);
 
 /**
  * ApproveSubmissionRequest publishes one exact revision.
@@ -348,7 +491,7 @@ export type ApproveSubmissionRequest = Message<"workfort.armory.v1.ApproveSubmis
  * Use `create(ApproveSubmissionRequestSchema)` to create a new message.
  */
 export const ApproveSubmissionRequestSchema: GenMessage<ApproveSubmissionRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 9);
+  messageDesc(file_workfort_armory_v1_api, 13);
 
 /**
  * RejectSubmissionRequest refuses one exact revision.
@@ -376,7 +519,7 @@ export type RejectSubmissionRequest = Message<"workfort.armory.v1.RejectSubmissi
  * Use `create(RejectSubmissionRequestSchema)` to create a new message.
  */
 export const RejectSubmissionRequestSchema: GenMessage<RejectSubmissionRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 10);
+  messageDesc(file_workfort_armory_v1_api, 14);
 
 /**
  * DelistAppRequest removes a published app from the catalog. Its name stays
@@ -396,7 +539,7 @@ export type DelistAppRequest = Message<"workfort.armory.v1.DelistAppRequest"> & 
  * Use `create(DelistAppRequestSchema)` to create a new message.
  */
 export const DelistAppRequestSchema: GenMessage<DelistAppRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 11);
+  messageDesc(file_workfort_armory_v1_api, 15);
 
 /**
  * TransferAppOwnerRequest gives an app to another publisher.
@@ -422,7 +565,7 @@ export type TransferAppOwnerRequest = Message<"workfort.armory.v1.TransferAppOwn
  * Use `create(TransferAppOwnerRequestSchema)` to create a new message.
  */
 export const TransferAppOwnerRequestSchema: GenMessage<TransferAppOwnerRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 12);
+  messageDesc(file_workfort_armory_v1_api, 16);
 
 /**
  * AddAdminRequest makes a user an admin.
@@ -448,7 +591,7 @@ export type AddAdminRequest = Message<"workfort.armory.v1.AddAdminRequest"> & {
  * Use `create(AddAdminRequestSchema)` to create a new message.
  */
 export const AddAdminRequestSchema: GenMessage<AddAdminRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 13);
+  messageDesc(file_workfort_armory_v1_api, 17);
 
 /**
  * BlockPublisherRequest stops a user from submitting and editing apps.
@@ -479,7 +622,7 @@ export type BlockPublisherRequest = Message<"workfort.armory.v1.BlockPublisherRe
  * Use `create(BlockPublisherRequestSchema)` to create a new message.
  */
 export const BlockPublisherRequestSchema: GenMessage<BlockPublisherRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 14);
+  messageDesc(file_workfort_armory_v1_api, 18);
 
 /**
  * Submission is an app waiting for review, or the result of the review.
@@ -583,7 +726,7 @@ export type Submission = Message<"workfort.armory.v1.Submission"> & {
  * Use `create(SubmissionSchema)` to create a new message.
  */
 export const SubmissionSchema: GenMessage<Submission> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 15);
+  messageDesc(file_workfort_armory_v1_api, 19);
 
 /**
  * VerificationSummary is a stored result in short. It is private, like the report
@@ -691,7 +834,7 @@ export type VerificationSummary = Message<"workfort.armory.v1.VerificationSummar
  * Use `create(VerificationSummarySchema)` to create a new message.
  */
 export const VerificationSummarySchema: GenMessage<VerificationSummary> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 16);
+  messageDesc(file_workfort_armory_v1_api, 20);
 
 /**
  * VerificationComparison compares a result in a candidate shell with the one in the
@@ -749,7 +892,7 @@ export type VerificationComparison = Message<"workfort.armory.v1.VerificationCom
  * Use `create(VerificationComparisonSchema)` to create a new message.
  */
 export const VerificationComparisonSchema: GenMessage<VerificationComparison> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 17);
+  messageDesc(file_workfort_armory_v1_api, 21);
 
 /**
  * SubmissionResponse is one submission, as read or after a change.
@@ -768,7 +911,7 @@ export type SubmissionResponse = Message<"workfort.armory.v1.SubmissionResponse"
  * Use `create(SubmissionResponseSchema)` to create a new message.
  */
 export const SubmissionResponseSchema: GenMessage<SubmissionResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 18);
+  messageDesc(file_workfort_armory_v1_api, 22);
 
 /**
  * UserProfile is the signed-in user.
@@ -807,7 +950,7 @@ export type UserProfile = Message<"workfort.armory.v1.UserProfile"> & {
  * Use `create(UserProfileSchema)` to create a new message.
  */
 export const UserProfileSchema: GenMessage<UserProfile> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 19);
+  messageDesc(file_workfort_armory_v1_api, 23);
 
 /**
  * MeResponse is the response of GET /api/v1/me.
@@ -835,7 +978,7 @@ export type MeResponse = Message<"workfort.armory.v1.MeResponse"> & {
  * Use `create(MeResponseSchema)` to create a new message.
  */
 export const MeResponseSchema: GenMessage<MeResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 20);
+  messageDesc(file_workfort_armory_v1_api, 24);
 
 /**
  * ListMySubmissionsResponse is one page of GET /api/v1/submissions/mine: the
@@ -876,7 +1019,7 @@ export type ListMySubmissionsResponse = Message<"workfort.armory.v1.ListMySubmis
  * Use `create(ListMySubmissionsResponseSchema)` to create a new message.
  */
 export const ListMySubmissionsResponseSchema: GenMessage<ListMySubmissionsResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 21);
+  messageDesc(file_workfort_armory_v1_api, 25);
 
 /**
  * UploadIconResponse is a stored icon. Send its sha256 as icon_sha256 in a
@@ -912,7 +1055,7 @@ export type UploadIconResponse = Message<"workfort.armory.v1.UploadIconResponse"
  * Use `create(UploadIconResponseSchema)` to create a new message.
  */
 export const UploadIconResponseSchema: GenMessage<UploadIconResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 22);
+  messageDesc(file_workfort_armory_v1_api, 26);
 
 /**
  * ReviewWarning is something the admin should check before approving. It does
@@ -954,7 +1097,7 @@ export type ReviewWarning = Message<"workfort.armory.v1.ReviewWarning"> & {
  * Use `create(ReviewWarningSchema)` to create a new message.
  */
 export const ReviewWarningSchema: GenMessage<ReviewWarning> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 23);
+  messageDesc(file_workfort_armory_v1_api, 27);
 
 /**
  * AdminSubmissionReview is a submission with what an admin needs to review it.
@@ -1000,7 +1143,7 @@ export type AdminSubmissionReview = Message<"workfort.armory.v1.AdminSubmissionR
  * Use `create(AdminSubmissionReviewSchema)` to create a new message.
  */
 export const AdminSubmissionReviewSchema: GenMessage<AdminSubmissionReview> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 24);
+  messageDesc(file_workfort_armory_v1_api, 28);
 
 /**
  * ListCandidateRegressionsRequest asks which published apps got worse in a candidate
@@ -1037,7 +1180,7 @@ export type ListCandidateRegressionsRequest = Message<"workfort.armory.v1.ListCa
  * Use `create(ListCandidateRegressionsRequestSchema)` to create a new message.
  */
 export const ListCandidateRegressionsRequestSchema: GenMessage<ListCandidateRegressionsRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 25);
+  messageDesc(file_workfort_armory_v1_api, 29);
 
 /**
  * CandidateRegression is a published app that got worse on one platform.
@@ -1078,7 +1221,7 @@ export type CandidateRegression = Message<"workfort.armory.v1.CandidateRegressio
  * Use `create(CandidateRegressionSchema)` to create a new message.
  */
 export const CandidateRegressionSchema: GenMessage<CandidateRegression> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 26);
+  messageDesc(file_workfort_armory_v1_api, 30);
 
 /**
  * ListCandidateRegressionsResponse is one page of
@@ -1130,7 +1273,7 @@ export type ListCandidateRegressionsResponse = Message<"workfort.armory.v1.ListC
  * Use `create(ListCandidateRegressionsResponseSchema)` to create a new message.
  */
 export const ListCandidateRegressionsResponseSchema: GenMessage<ListCandidateRegressionsResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 27);
+  messageDesc(file_workfort_armory_v1_api, 31);
 
 /**
  * ListAdminSubmissionsResponse is one page of GET /api/v1/admin/submissions.
@@ -1170,7 +1313,7 @@ export type ListAdminSubmissionsResponse = Message<"workfort.armory.v1.ListAdmin
  * Use `create(ListAdminSubmissionsResponseSchema)` to create a new message.
  */
 export const ListAdminSubmissionsResponseSchema: GenMessage<ListAdminSubmissionsResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 28);
+  messageDesc(file_workfort_armory_v1_api, 32);
 
 /**
  * GetAdminSubmissionResponse is the response of
@@ -1190,7 +1333,7 @@ export type GetAdminSubmissionResponse = Message<"workfort.armory.v1.GetAdminSub
  * Use `create(GetAdminSubmissionResponseSchema)` to create a new message.
  */
 export const GetAdminSubmissionResponseSchema: GenMessage<GetAdminSubmissionResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 29);
+  messageDesc(file_workfort_armory_v1_api, 33);
 
 /**
  * AdminEntry is one admin.
@@ -1238,7 +1381,7 @@ export type AdminEntry = Message<"workfort.armory.v1.AdminEntry"> & {
  * Use `create(AdminEntrySchema)` to create a new message.
  */
 export const AdminEntrySchema: GenMessage<AdminEntry> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 30);
+  messageDesc(file_workfort_armory_v1_api, 34);
 
 /**
  * ListAdminsResponse is one page of GET /api/v1/admin/admins.
@@ -1278,7 +1421,7 @@ export type ListAdminsResponse = Message<"workfort.armory.v1.ListAdminsResponse"
  * Use `create(ListAdminsResponseSchema)` to create a new message.
  */
 export const ListAdminsResponseSchema: GenMessage<ListAdminsResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 31);
+  messageDesc(file_workfort_armory_v1_api, 35);
 
 /**
  * BlockedPublisher is a user who may not submit or edit apps.
@@ -1321,7 +1464,7 @@ export type BlockedPublisher = Message<"workfort.armory.v1.BlockedPublisher"> & 
  * Use `create(BlockedPublisherSchema)` to create a new message.
  */
 export const BlockedPublisherSchema: GenMessage<BlockedPublisher> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 32);
+  messageDesc(file_workfort_armory_v1_api, 36);
 
 /**
  * ListBlockedPublishersResponse is one page of
@@ -1362,7 +1505,7 @@ export type ListBlockedPublishersResponse = Message<"workfort.armory.v1.ListBloc
  * Use `create(ListBlockedPublishersResponseSchema)` to create a new message.
  */
 export const ListBlockedPublishersResponseSchema: GenMessage<ListBlockedPublishersResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 33);
+  messageDesc(file_workfort_armory_v1_api, 37);
 
 /**
  * AuditLogEntry is one admin action. Entries never change.
@@ -1432,7 +1575,7 @@ export type AuditLogEntry = Message<"workfort.armory.v1.AuditLogEntry"> & {
  * Use `create(AuditLogEntrySchema)` to create a new message.
  */
 export const AuditLogEntrySchema: GenMessage<AuditLogEntry> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 34);
+  messageDesc(file_workfort_armory_v1_api, 38);
 
 /**
  * ListAuditLogResponse is one page of GET /api/v1/admin/audit-log, newest
@@ -1473,5 +1616,5 @@ export type ListAuditLogResponse = Message<"workfort.armory.v1.ListAuditLogRespo
  * Use `create(ListAuditLogResponseSchema)` to create a new message.
  */
 export const ListAuditLogResponseSchema: GenMessage<ListAuditLogResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_api, 35);
+  messageDesc(file_workfort_armory_v1_api, 39);
 
