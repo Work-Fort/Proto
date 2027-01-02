@@ -1,0 +1,624 @@
+{
+  "version": 1,
+  "description": "Contract vectors for handing a workflow from a Fort to Armory. See \"Handoffs\" in proto/workfort/armory/v1/api.proto. `bodies` are requests and responses as the wire helpers write them. `requests` go to POST /api/v1/workflow-handoffs of the Armory at `base_url`, without credentials. `handoff_urls` say whether a URL is one for `token`. `claims` are calls of POST /api/v1/workflow-handoffs/claim in this order, `at_sec` seconds after the handoffs `token` and `other_token` were made. The bundles are those of flow_template_export_v1.json and flow_template_import_v1.json.",
+  "base_url": "https://armory.example.com",
+  "max_bundle_bytes": 524288,
+  "ttl_sec": 900,
+  "token": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+  "other_token": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8",
+  "bodies": [
+    {
+      "id": "create",
+      "type": "workfort.armory.v1.CreateWorkflowHandoffRequest",
+      "body": {
+        "bundle": "{\"description\":\"Plan a change, review it and release it.\\nA person approves every release.\",\"hooks\":[{\"action\":\"require_commits\",\"adapter_type\":\"git-forge\",\"transition\":\"submit\"},{\"action\":\"submit_job\",\"adapter_type\":\"nexus\",\"job_slot\":\"checks\",\"transition\":\"submit\"},{\"action\":\"merge_pr\",\"adapter_type\":\"git-forge\",\"transition\":\"release\"},{\"action\":\"post_message\",\"adapter_type\":\"chat\",\"channel_slot\":\"news\",\"mention_field\":\"requester\",\"text\":\"Released: {{item.title}}. Notes: see the item\",\"transition\":\"release\"},{\"action\":\"close_without_publishing\",\"adapter_type\":\"flow\",\"transition\":\"drop\"}],\"key\":\"release-approval\",\"name\":\"Release approval\",\"preview_screens\":[{\"items\":[{\"step\":\"planned\",\"title\":\"Example item 1\"},{\"fields\":[{\"key\":\"risk\",\"text\":\"low\"},{\"key\":\"progress\",\"number\":\"50\"}],\"step\":\"approval\",\"title\":\"Example item 2\"}],\"kind\":\"board\",\"name\":\"Board\"},{\"items\":[{\"fields\":[{\"key\":\"checks\",\"text_list\":{\"items\":[\"Example entry\"]}}],\"step\":\"planned\",\"title\":\"Example item 1\"}],\"kind\":\"item\",\"name\":\"Item\"}],\"schema_version\":1,\"slots\":[{\"key\":\"approvers\",\"kind\":\"role\",\"label\":\"Who approves a release\"},{\"key\":\"reviewer\",\"kind\":\"agent\",\"label\":\"Agent that reviews changes\"},{\"description\":\"Gets a message for every release.\",\"key\":\"news\",\"kind\":\"channel\",\"label\":\"Channel for updates\"},{\"key\":\"checks\",\"kind\":\"job\",\"label\":\"Job that runs the checks\",\"optional\":true}],\"starter_rules\":[{\"actions\":[{\"wake\":{\"agent_slot\":\"reviewer\",\"prompt\":\"This item has not moved for a day. Look at the repository and write to the lead.\"}}],\"after\":\"24h\",\"cooldown\":\"24h\",\"key\":\"nudge\",\"on\":\"item.stale\",\"when\":\"item.step == \\\"in_progress\\\"\"},{\"actions\":[{\"gate_card\":{\"allow_other\":true,\"channel_slot\":\"news\",\"options\":[{\"action\":\"approve\",\"label\":\"Release it\",\"transition\":\"release\"}],\"question\":\"{{team}}: release {{item.title}}?\"}},{\"optional\":true,\"update_fields\":{\"fields\":{\"asked\":\"yes\"}}}],\"failure_notice\":\"Could not ask about {{item.title}}: {{error}}\",\"key\":\"ask\",\"on\":\"item.entered_step\",\"vars\":{\"team\":\"Release\"},\"when\":\"step == \\\"approval\\\"\"}],\"steps\":[{\"key\":\"planned\",\"name\":\"Planned\",\"timed_wake\":{\"at_field\":\"due_on\",\"default_time_utc\":\"08:00\",\"only_in_step\":false,\"prompt\":\"{{item.title}} ({{work_item_id}}) is due today. Ask the lead or the reviewer.\"},\"type\":\"task\"},{\"key\":\"in_progress\",\"name\":\"In progress\",\"timed_wake\":{\"agent_slot\":\"reviewer\",\"at_field\":\"remind_at\",\"prompt\":\"Ask how {{item.title}} is going.\"},\"type\":\"task\"},{\"approval\":{\"approver_role_slot\":\"approvers\",\"human_only\":true,\"mode\":\"any\",\"no_self_approval\":true,\"rejection_step\":\"in_progress\",\"required_approvers\":1,\"subject_kind\":\"work_item_content\"},\"key\":\"approval\",\"name\":\"Approval\",\"type\":\"gate\"},{\"key\":\"released\",\"name\":\"Released\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"planned\",\"key\":\"start\",\"name\":\"Start\",\"to_step\":\"in_progress\"},{\"from_step\":\"in_progress\",\"guard\":\"item.fields.risk != \\\"high\\\" || size(item.fields.checks) > 0\",\"key\":\"submit\",\"name\":\"Submit for approval\",\"to_step\":\"approval\"},{\"from_step\":\"approval\",\"key\":\"release\",\"name\":\"Release\",\"required_role_slot\":\"approvers\",\"to_step\":\"released\"},{\"from_step\":\"planned\",\"key\":\"drop\",\"name\":\"Close\",\"to_step\":\"released\"}],\"ui_config\":{\"card_fields\":[\"priority\",\"risk\"],\"collapsed_steps\":[\"released\"],\"content_blocks\":[{\"fields\":[\"risk\",\"announce\"],\"type\":\"facts\"},{\"label\":\"What to do\",\"text\":\"Fill in the **checks** before you submit.\",\"type\":\"text\"},{\"field\":\"checks\",\"label\":\"Checks\",\"type\":\"checklist\"},{\"field\":\"progress\",\"type\":\"progress\"},{\"type\":\"images\"},{\"links\":[{\"label\":\"Release guide\",\"url\":\"https://example.org/releases\"}],\"type\":\"links\"},{\"field\":\"notes\",\"label\":\"Notes\",\"type\":\"response\"}],\"default_view\":\"kanban\",\"field_hints\":[{\"key\":\"risk\",\"label\":\"Risk\",\"options\":[\"low\",\"high\"],\"required\":true,\"type\":\"enum\"},{\"key\":\"checks\",\"label\":\"Checks\",\"type\":\"string_list\"},{\"key\":\"progress\",\"label\":\"Progress\",\"type\":\"number\"},{\"key\":\"announce\",\"label\":\"Announce it\",\"type\":\"boolean\"},{\"key\":\"notes\",\"label\":\"Notes\",\"type\":\"markdown\"}],\"table_columns\":[\"title\",\"step\",\"risk\"],\"views\":[\"kanban\",\"list\"]}}",
+        "metadata": {
+          "name": "Release approval",
+          "summary": "Plan, review and release with one approval",
+          "description": "Plan a change.\nA person approves every release.",
+          "category": "productivity",
+          "tags": [
+            "release",
+            "approval"
+          ],
+          "version": "1.2.0",
+          "source_repo": "https://git.example.com/workflows/release-approval"
+        }
+      }
+    },
+    {
+      "id": "create-minimal",
+      "type": "workfort.armory.v1.CreateWorkflowHandoffRequest",
+      "body": {
+        "bundle": "{\"key\":\"todo\",\"name\":\"To do\",\"schema_version\":1,\"steps\":[{\"key\":\"open\",\"name\":\"Open\",\"type\":\"task\"},{\"key\":\"done\",\"name\":\"Done\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"open\",\"key\":\"finish\",\"name\":\"Finish\",\"to_step\":\"done\"}]}"
+      }
+    },
+    {
+      "id": "created",
+      "type": "workfort.armory.v1.CreateWorkflowHandoffResponse",
+      "body": {
+        "handoff_token": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "handoff_url": "https://armory.example.com/submit-workflow#handoff=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "expires_at": "2027-01-02T10:15:00Z"
+      }
+    },
+    {
+      "id": "claim",
+      "type": "workfort.armory.v1.ClaimWorkflowHandoffRequest",
+      "body": {
+        "handoff_token": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      }
+    },
+    {
+      "id": "claimed",
+      "type": "workfort.armory.v1.ClaimWorkflowHandoffResponse",
+      "body": {
+        "bundle": "{\"description\":\"Plan a change, review it and release it.\\nA person approves every release.\",\"hooks\":[{\"action\":\"require_commits\",\"adapter_type\":\"git-forge\",\"transition\":\"submit\"},{\"action\":\"submit_job\",\"adapter_type\":\"nexus\",\"job_slot\":\"checks\",\"transition\":\"submit\"},{\"action\":\"merge_pr\",\"adapter_type\":\"git-forge\",\"transition\":\"release\"},{\"action\":\"post_message\",\"adapter_type\":\"chat\",\"channel_slot\":\"news\",\"mention_field\":\"requester\",\"text\":\"Released: {{item.title}}. Notes: see the item\",\"transition\":\"release\"},{\"action\":\"close_without_publishing\",\"adapter_type\":\"flow\",\"transition\":\"drop\"}],\"key\":\"release-approval\",\"name\":\"Release approval\",\"preview_screens\":[{\"items\":[{\"step\":\"planned\",\"title\":\"Example item 1\"},{\"fields\":[{\"key\":\"risk\",\"text\":\"low\"},{\"key\":\"progress\",\"number\":\"50\"}],\"step\":\"approval\",\"title\":\"Example item 2\"}],\"kind\":\"board\",\"name\":\"Board\"},{\"items\":[{\"fields\":[{\"key\":\"checks\",\"text_list\":{\"items\":[\"Example entry\"]}}],\"step\":\"planned\",\"title\":\"Example item 1\"}],\"kind\":\"item\",\"name\":\"Item\"}],\"schema_version\":1,\"slots\":[{\"key\":\"approvers\",\"kind\":\"role\",\"label\":\"Who approves a release\"},{\"key\":\"reviewer\",\"kind\":\"agent\",\"label\":\"Agent that reviews changes\"},{\"description\":\"Gets a message for every release.\",\"key\":\"news\",\"kind\":\"channel\",\"label\":\"Channel for updates\"},{\"key\":\"checks\",\"kind\":\"job\",\"label\":\"Job that runs the checks\",\"optional\":true}],\"starter_rules\":[{\"actions\":[{\"wake\":{\"agent_slot\":\"reviewer\",\"prompt\":\"This item has not moved for a day. Look at the repository and write to the lead.\"}}],\"after\":\"24h\",\"cooldown\":\"24h\",\"key\":\"nudge\",\"on\":\"item.stale\",\"when\":\"item.step == \\\"in_progress\\\"\"},{\"actions\":[{\"gate_card\":{\"allow_other\":true,\"channel_slot\":\"news\",\"options\":[{\"action\":\"approve\",\"label\":\"Release it\",\"transition\":\"release\"}],\"question\":\"{{team}}: release {{item.title}}?\"}},{\"optional\":true,\"update_fields\":{\"fields\":{\"asked\":\"yes\"}}}],\"failure_notice\":\"Could not ask about {{item.title}}: {{error}}\",\"key\":\"ask\",\"on\":\"item.entered_step\",\"vars\":{\"team\":\"Release\"},\"when\":\"step == \\\"approval\\\"\"}],\"steps\":[{\"key\":\"planned\",\"name\":\"Planned\",\"timed_wake\":{\"at_field\":\"due_on\",\"default_time_utc\":\"08:00\",\"only_in_step\":false,\"prompt\":\"{{item.title}} ({{work_item_id}}) is due today. Ask the lead or the reviewer.\"},\"type\":\"task\"},{\"key\":\"in_progress\",\"name\":\"In progress\",\"timed_wake\":{\"agent_slot\":\"reviewer\",\"at_field\":\"remind_at\",\"prompt\":\"Ask how {{item.title}} is going.\"},\"type\":\"task\"},{\"approval\":{\"approver_role_slot\":\"approvers\",\"human_only\":true,\"mode\":\"any\",\"no_self_approval\":true,\"rejection_step\":\"in_progress\",\"required_approvers\":1,\"subject_kind\":\"work_item_content\"},\"key\":\"approval\",\"name\":\"Approval\",\"type\":\"gate\"},{\"key\":\"released\",\"name\":\"Released\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"planned\",\"key\":\"start\",\"name\":\"Start\",\"to_step\":\"in_progress\"},{\"from_step\":\"in_progress\",\"guard\":\"item.fields.risk != \\\"high\\\" || size(item.fields.checks) > 0\",\"key\":\"submit\",\"name\":\"Submit for approval\",\"to_step\":\"approval\"},{\"from_step\":\"approval\",\"key\":\"release\",\"name\":\"Release\",\"required_role_slot\":\"approvers\",\"to_step\":\"released\"},{\"from_step\":\"planned\",\"key\":\"drop\",\"name\":\"Close\",\"to_step\":\"released\"}],\"ui_config\":{\"card_fields\":[\"priority\",\"risk\"],\"collapsed_steps\":[\"released\"],\"content_blocks\":[{\"fields\":[\"risk\",\"announce\"],\"type\":\"facts\"},{\"label\":\"What to do\",\"text\":\"Fill in the **checks** before you submit.\",\"type\":\"text\"},{\"field\":\"checks\",\"label\":\"Checks\",\"type\":\"checklist\"},{\"field\":\"progress\",\"type\":\"progress\"},{\"type\":\"images\"},{\"links\":[{\"label\":\"Release guide\",\"url\":\"https://example.org/releases\"}],\"type\":\"links\"},{\"field\":\"notes\",\"label\":\"Notes\",\"type\":\"response\"}],\"default_view\":\"kanban\",\"field_hints\":[{\"key\":\"risk\",\"label\":\"Risk\",\"options\":[\"low\",\"high\"],\"required\":true,\"type\":\"enum\"},{\"key\":\"checks\",\"label\":\"Checks\",\"type\":\"string_list\"},{\"key\":\"progress\",\"label\":\"Progress\",\"type\":\"number\"},{\"key\":\"announce\",\"label\":\"Announce it\",\"type\":\"boolean\"},{\"key\":\"notes\",\"label\":\"Notes\",\"type\":\"markdown\"}],\"table_columns\":[\"title\",\"step\",\"risk\"],\"views\":[\"kanban\",\"list\"]}}",
+        "metadata": {
+          "name": "Release approval",
+          "summary": "Plan, review and release with one approval",
+          "description": "Plan a change.\nA person approves every release.",
+          "category": "productivity",
+          "tags": [
+            "release",
+            "approval"
+          ],
+          "version": "1.2.0",
+          "source_repo": "https://git.example.com/workflows/release-approval"
+        },
+        "created_at": "2027-01-02T10:00:00Z",
+        "expires_at": "2027-01-02T10:15:00Z"
+      }
+    },
+    {
+      "id": "claimed-minimal",
+      "type": "workfort.armory.v1.ClaimWorkflowHandoffResponse",
+      "body": {
+        "bundle": "{\"key\":\"todo\",\"name\":\"To do\",\"schema_version\":1,\"steps\":[{\"key\":\"open\",\"name\":\"Open\",\"type\":\"task\"},{\"key\":\"done\",\"name\":\"Done\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"open\",\"key\":\"finish\",\"name\":\"Finish\",\"to_step\":\"done\"}]}",
+        "created_at": "2027-01-02T10:00:00Z",
+        "expires_at": "2027-01-02T10:15:00Z"
+      }
+    }
+  ],
+  "requests": [
+    {
+      "id": "bundle-only",
+      "body": {
+        "bundle": "{\"key\":\"todo\",\"name\":\"To do\",\"schema_version\":1,\"steps\":[{\"key\":\"open\",\"name\":\"Open\",\"type\":\"task\"},{\"key\":\"done\",\"name\":\"Done\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"open\",\"key\":\"finish\",\"name\":\"Finish\",\"to_step\":\"done\"}]}"
+      },
+      "status": 201
+    },
+    {
+      "id": "least-metadata",
+      "body": {
+        "bundle": "{\"key\":\"todo\",\"name\":\"To do\",\"schema_version\":1,\"steps\":[{\"key\":\"open\",\"name\":\"Open\",\"type\":\"task\"},{\"key\":\"done\",\"name\":\"Done\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"open\",\"key\":\"finish\",\"name\":\"Finish\",\"to_step\":\"done\"}]}",
+        "metadata": {
+          "name": "Release approval",
+          "summary": "Plan, review and release with one approval",
+          "description": "Plan a change.\nA person approves every release.",
+          "category": "productivity"
+        }
+      },
+      "status": 201
+    },
+    {
+      "id": "all-metadata",
+      "body": {
+        "bundle": "{\"description\":\"Plan a change, review it and release it.\\nA person approves every release.\",\"hooks\":[{\"action\":\"require_commits\",\"adapter_type\":\"git-forge\",\"transition\":\"submit\"},{\"action\":\"submit_job\",\"adapter_type\":\"nexus\",\"job_slot\":\"checks\",\"transition\":\"submit\"},{\"action\":\"merge_pr\",\"adapter_type\":\"git-forge\",\"transition\":\"release\"},{\"action\":\"post_message\",\"adapter_type\":\"chat\",\"channel_slot\":\"news\",\"mention_field\":\"requester\",\"text\":\"Released: {{item.title}}. Notes: see the item\",\"transition\":\"release\"},{\"action\":\"close_without_publishing\",\"adapter_type\":\"flow\",\"transition\":\"drop\"}],\"key\":\"release-approval\",\"name\":\"Release approval\",\"preview_screens\":[{\"items\":[{\"step\":\"planned\",\"title\":\"Example item 1\"},{\"fields\":[{\"key\":\"risk\",\"text\":\"low\"},{\"key\":\"progress\",\"number\":\"50\"}],\"step\":\"approval\",\"title\":\"Example item 2\"}],\"kind\":\"board\",\"name\":\"Board\"},{\"items\":[{\"fields\":[{\"key\":\"checks\",\"text_list\":{\"items\":[\"Example entry\"]}}],\"step\":\"planned\",\"title\":\"Example item 1\"}],\"kind\":\"item\",\"name\":\"Item\"}],\"schema_version\":1,\"slots\":[{\"key\":\"approvers\",\"kind\":\"role\",\"label\":\"Who approves a release\"},{\"key\":\"reviewer\",\"kind\":\"agent\",\"label\":\"Agent that reviews changes\"},{\"description\":\"Gets a message for every release.\",\"key\":\"news\",\"kind\":\"channel\",\"label\":\"Channel for updates\"},{\"key\":\"checks\",\"kind\":\"job\",\"label\":\"Job that runs the checks\",\"optional\":true}],\"starter_rules\":[{\"actions\":[{\"wake\":{\"agent_slot\":\"reviewer\",\"prompt\":\"This item has not moved for a day. Look at the repository and write to the lead.\"}}],\"after\":\"24h\",\"cooldown\":\"24h\",\"key\":\"nudge\",\"on\":\"item.stale\",\"when\":\"item.step == \\\"in_progress\\\"\"},{\"actions\":[{\"gate_card\":{\"allow_other\":true,\"channel_slot\":\"news\",\"options\":[{\"action\":\"approve\",\"label\":\"Release it\",\"transition\":\"release\"}],\"question\":\"{{team}}: release {{item.title}}?\"}},{\"optional\":true,\"update_fields\":{\"fields\":{\"asked\":\"yes\"}}}],\"failure_notice\":\"Could not ask about {{item.title}}: {{error}}\",\"key\":\"ask\",\"on\":\"item.entered_step\",\"vars\":{\"team\":\"Release\"},\"when\":\"step == \\\"approval\\\"\"}],\"steps\":[{\"key\":\"planned\",\"name\":\"Planned\",\"timed_wake\":{\"at_field\":\"due_on\",\"default_time_utc\":\"08:00\",\"only_in_step\":false,\"prompt\":\"{{item.title}} ({{work_item_id}}) is due today. Ask the lead or the reviewer.\"},\"type\":\"task\"},{\"key\":\"in_progress\",\"name\":\"In progress\",\"timed_wake\":{\"agent_slot\":\"reviewer\",\"at_field\":\"remind_at\",\"prompt\":\"Ask how {{item.title}} is going.\"},\"type\":\"task\"},{\"approval\":{\"approver_role_slot\":\"approvers\",\"human_only\":true,\"mode\":\"any\",\"no_self_approval\":true,\"rejection_step\":\"in_progress\",\"required_approvers\":1,\"subject_kind\":\"work_item_content\"},\"key\":\"approval\",\"name\":\"Approval\",\"type\":\"gate\"},{\"key\":\"released\",\"name\":\"Released\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"planned\",\"key\":\"start\",\"name\":\"Start\",\"to_step\":\"in_progress\"},{\"from_step\":\"in_progress\",\"guard\":\"item.fields.risk != \\\"high\\\" || size(item.fields.checks) > 0\",\"key\":\"submit\",\"name\":\"Submit for approval\",\"to_step\":\"approval\"},{\"from_step\":\"approval\",\"key\":\"release\",\"name\":\"Release\",\"required_role_slot\":\"approvers\",\"to_step\":\"released\"},{\"from_step\":\"planned\",\"key\":\"drop\",\"name\":\"Close\",\"to_step\":\"released\"}],\"ui_config\":{\"card_fields\":[\"priority\",\"risk\"],\"collapsed_steps\":[\"released\"],\"content_blocks\":[{\"fields\":[\"risk\",\"announce\"],\"type\":\"facts\"},{\"label\":\"What to do\",\"text\":\"Fill in the **checks** before you submit.\",\"type\":\"text\"},{\"field\":\"checks\",\"label\":\"Checks\",\"type\":\"checklist\"},{\"field\":\"progress\",\"type\":\"progress\"},{\"type\":\"images\"},{\"links\":[{\"label\":\"Release guide\",\"url\":\"https://example.org/releases\"}],\"type\":\"links\"},{\"field\":\"notes\",\"label\":\"Notes\",\"type\":\"response\"}],\"default_view\":\"kanban\",\"field_hints\":[{\"key\":\"risk\",\"label\":\"Risk\",\"options\":[\"low\",\"high\"],\"required\":true,\"type\":\"enum\"},{\"key\":\"checks\",\"label\":\"Checks\",\"type\":\"string_list\"},{\"key\":\"progress\",\"label\":\"Progress\",\"type\":\"number\"},{\"key\":\"announce\",\"label\":\"Announce it\",\"type\":\"boolean\"},{\"key\":\"notes\",\"label\":\"Notes\",\"type\":\"markdown\"}],\"table_columns\":[\"title\",\"step\",\"risk\"],\"views\":[\"kanban\",\"list\"]}}",
+        "metadata": {
+          "name": "Release approval",
+          "summary": "Plan, review and release with one approval",
+          "description": "Plan a change.\nA person approves every release.",
+          "category": "productivity",
+          "tags": [
+            "release",
+            "approval"
+          ],
+          "version": "1.2.0",
+          "source_repo": "https://git.example.com/workflows/release-approval"
+        }
+      },
+      "status": 201
+    },
+    {
+      "id": "no-bundle",
+      "body": {
+        "metadata": {
+          "name": "Release approval",
+          "summary": "Plan, review and release with one approval",
+          "description": "Plan a change.\nA person approves every release.",
+          "category": "productivity"
+        }
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "bundle-as-object",
+      "body": {
+        "bundle": {
+          "key": "todo",
+          "name": "To do",
+          "schema_version": 1,
+          "steps": [
+            {
+              "key": "open",
+              "name": "Open",
+              "type": "task"
+            },
+            {
+              "key": "done",
+              "name": "Done",
+              "type": "task"
+            }
+          ],
+          "transitions": [
+            {
+              "from_step": "open",
+              "key": "finish",
+              "name": "Finish",
+              "to_step": "done"
+            }
+          ]
+        }
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "unknown-key",
+      "body": {
+        "bundle": "{\"key\":\"todo\",\"name\":\"To do\",\"schema_version\":1,\"steps\":[{\"key\":\"open\",\"name\":\"Open\",\"type\":\"task\"},{\"key\":\"done\",\"name\":\"Done\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"open\",\"key\":\"finish\",\"name\":\"Finish\",\"to_step\":\"done\"}]}",
+        "publisher_token": "x"
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "credential-in-metadata",
+      "body": {
+        "bundle": "{\"key\":\"todo\",\"name\":\"To do\",\"schema_version\":1,\"steps\":[{\"key\":\"open\",\"name\":\"Open\",\"type\":\"task\"},{\"key\":\"done\",\"name\":\"Done\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"open\",\"key\":\"finish\",\"name\":\"Finish\",\"to_step\":\"done\"}]}",
+        "metadata": {
+          "name": "Release approval",
+          "summary": "Plan, review and release with one approval",
+          "description": "Plan a change.\nA person approves every release.",
+          "category": "productivity",
+          "api_key": "x"
+        }
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "open-metadata",
+      "body": {
+        "bundle": "{\"key\":\"todo\",\"name\":\"To do\",\"schema_version\":1,\"steps\":[{\"key\":\"open\",\"name\":\"Open\",\"type\":\"task\"},{\"key\":\"done\",\"name\":\"Done\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"open\",\"key\":\"finish\",\"name\":\"Finish\",\"to_step\":\"done\"}]}",
+        "metadata": {
+          "name": "Release approval",
+          "summary": "Plan, review and release with one approval",
+          "description": "Plan a change.\nA person approves every release.",
+          "category": "productivity",
+          "extra": {
+            "a": 1
+          }
+        }
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "no-name",
+      "body": {
+        "bundle": "{\"key\":\"todo\",\"name\":\"To do\",\"schema_version\":1,\"steps\":[{\"key\":\"open\",\"name\":\"Open\",\"type\":\"task\"},{\"key\":\"done\",\"name\":\"Done\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"open\",\"key\":\"finish\",\"name\":\"Finish\",\"to_step\":\"done\"}]}",
+        "metadata": {
+          "summary": "Plan, review and release with one approval",
+          "description": "Plan a change.\nA person approves every release.",
+          "category": "productivity"
+        }
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "no-summary",
+      "body": {
+        "bundle": "{\"key\":\"todo\",\"name\":\"To do\",\"schema_version\":1,\"steps\":[{\"key\":\"open\",\"name\":\"Open\",\"type\":\"task\"},{\"key\":\"done\",\"name\":\"Done\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"open\",\"key\":\"finish\",\"name\":\"Finish\",\"to_step\":\"done\"}]}",
+        "metadata": {
+          "name": "Release approval",
+          "description": "Plan a change.\nA person approves every release.",
+          "category": "productivity"
+        }
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "no-description",
+      "body": {
+        "bundle": "{\"key\":\"todo\",\"name\":\"To do\",\"schema_version\":1,\"steps\":[{\"key\":\"open\",\"name\":\"Open\",\"type\":\"task\"},{\"key\":\"done\",\"name\":\"Done\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"open\",\"key\":\"finish\",\"name\":\"Finish\",\"to_step\":\"done\"}]}",
+        "metadata": {
+          "name": "Release approval",
+          "summary": "Plan, review and release with one approval",
+          "category": "productivity"
+        }
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "no-category",
+      "body": {
+        "bundle": "{\"key\":\"todo\",\"name\":\"To do\",\"schema_version\":1,\"steps\":[{\"key\":\"open\",\"name\":\"Open\",\"type\":\"task\"},{\"key\":\"done\",\"name\":\"Done\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"open\",\"key\":\"finish\",\"name\":\"Finish\",\"to_step\":\"done\"}]}",
+        "metadata": {
+          "name": "Release approval",
+          "summary": "Plan, review and release with one approval",
+          "description": "Plan a change.\nA person approves every release."
+        }
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "name-too-long",
+      "body": {
+        "bundle": "{\"key\":\"todo\",\"name\":\"To do\",\"schema_version\":1,\"steps\":[{\"key\":\"open\",\"name\":\"Open\",\"type\":\"task\"},{\"key\":\"done\",\"name\":\"Done\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"open\",\"key\":\"finish\",\"name\":\"Finish\",\"to_step\":\"done\"}]}",
+        "metadata": {
+          "name": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "summary": "Plan, review and release with one approval",
+          "description": "Plan a change.\nA person approves every release.",
+          "category": "productivity"
+        }
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "summary-in-two-lines",
+      "body": {
+        "bundle": "{\"key\":\"todo\",\"name\":\"To do\",\"schema_version\":1,\"steps\":[{\"key\":\"open\",\"name\":\"Open\",\"type\":\"task\"},{\"key\":\"done\",\"name\":\"Done\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"open\",\"key\":\"finish\",\"name\":\"Finish\",\"to_step\":\"done\"}]}",
+        "metadata": {
+          "name": "Release approval",
+          "summary": "a\nb",
+          "description": "Plan a change.\nA person approves every release.",
+          "category": "productivity"
+        }
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "hidden-character",
+      "body": {
+        "bundle": "{\"key\":\"todo\",\"name\":\"To do\",\"schema_version\":1,\"steps\":[{\"key\":\"open\",\"name\":\"Open\",\"type\":\"task\"},{\"key\":\"done\",\"name\":\"Done\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"open\",\"key\":\"finish\",\"name\":\"Finish\",\"to_step\":\"done\"}]}",
+        "metadata": {
+          "name": "Release‮",
+          "summary": "Plan, review and release with one approval",
+          "description": "Plan a change.\nA person approves every release.",
+          "category": "productivity"
+        }
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "too-many-tags",
+      "body": {
+        "bundle": "{\"key\":\"todo\",\"name\":\"To do\",\"schema_version\":1,\"steps\":[{\"key\":\"open\",\"name\":\"Open\",\"type\":\"task\"},{\"key\":\"done\",\"name\":\"Done\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"open\",\"key\":\"finish\",\"name\":\"Finish\",\"to_step\":\"done\"}]}",
+        "metadata": {
+          "name": "Release approval",
+          "summary": "Plan, review and release with one approval",
+          "description": "Plan a change.\nA person approves every release.",
+          "category": "productivity",
+          "tags": [
+            "t0",
+            "t1",
+            "t2",
+            "t3",
+            "t4",
+            "t5",
+            "t6",
+            "t7",
+            "t8",
+            "t9",
+            "t10",
+            "t11",
+            "t12",
+            "t13",
+            "t14",
+            "t15",
+            "t16",
+            "t17",
+            "t18",
+            "t19",
+            "t20",
+            "t21",
+            "t22",
+            "t23",
+            "t24",
+            "t25",
+            "t26",
+            "t27",
+            "t28",
+            "t29",
+            "t30",
+            "t31",
+            "t32"
+          ]
+        }
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "empty-tag",
+      "body": {
+        "bundle": "{\"key\":\"todo\",\"name\":\"To do\",\"schema_version\":1,\"steps\":[{\"key\":\"open\",\"name\":\"Open\",\"type\":\"task\"},{\"key\":\"done\",\"name\":\"Done\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"open\",\"key\":\"finish\",\"name\":\"Finish\",\"to_step\":\"done\"}]}",
+        "metadata": {
+          "name": "Release approval",
+          "summary": "Plan, review and release with one approval",
+          "description": "Plan a change.\nA person approves every release.",
+          "category": "productivity",
+          "tags": [
+            ""
+          ]
+        }
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "empty-version",
+      "body": {
+        "bundle": "{\"key\":\"todo\",\"name\":\"To do\",\"schema_version\":1,\"steps\":[{\"key\":\"open\",\"name\":\"Open\",\"type\":\"task\"},{\"key\":\"done\",\"name\":\"Done\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"open\",\"key\":\"finish\",\"name\":\"Finish\",\"to_step\":\"done\"}]}",
+        "metadata": {
+          "name": "Release approval",
+          "summary": "Plan, review and release with one approval",
+          "description": "Plan a change.\nA person approves every release.",
+          "category": "productivity",
+          "version": ""
+        }
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "repo-with-http",
+      "body": {
+        "bundle": "{\"key\":\"todo\",\"name\":\"To do\",\"schema_version\":1,\"steps\":[{\"key\":\"open\",\"name\":\"Open\",\"type\":\"task\"},{\"key\":\"done\",\"name\":\"Done\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"open\",\"key\":\"finish\",\"name\":\"Finish\",\"to_step\":\"done\"}]}",
+        "metadata": {
+          "name": "Release approval",
+          "summary": "Plan, review and release with one approval",
+          "description": "Plan a change.\nA person approves every release.",
+          "category": "productivity",
+          "source_repo": "http://git.example.com/a"
+        }
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "repo-with-password",
+      "body": {
+        "bundle": "{\"key\":\"todo\",\"name\":\"To do\",\"schema_version\":1,\"steps\":[{\"key\":\"open\",\"name\":\"Open\",\"type\":\"task\"},{\"key\":\"done\",\"name\":\"Done\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"open\",\"key\":\"finish\",\"name\":\"Finish\",\"to_step\":\"done\"}]}",
+        "metadata": {
+          "name": "Release approval",
+          "summary": "Plan, review and release with one approval",
+          "description": "Plan a change.\nA person approves every release.",
+          "category": "productivity",
+          "source_repo": "https://user:pass@git.example.com/a"
+        }
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "repo-with-query",
+      "body": {
+        "bundle": "{\"key\":\"todo\",\"name\":\"To do\",\"schema_version\":1,\"steps\":[{\"key\":\"open\",\"name\":\"Open\",\"type\":\"task\"},{\"key\":\"done\",\"name\":\"Done\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"open\",\"key\":\"finish\",\"name\":\"Finish\",\"to_step\":\"done\"}]}",
+        "metadata": {
+          "name": "Release approval",
+          "summary": "Plan, review and release with one approval",
+          "description": "Plan a change.\nA person approves every release.",
+          "category": "productivity",
+          "source_repo": "https://git.example.com/a?token=x"
+        }
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "repo-with-fragment",
+      "body": {
+        "bundle": "{\"key\":\"todo\",\"name\":\"To do\",\"schema_version\":1,\"steps\":[{\"key\":\"open\",\"name\":\"Open\",\"type\":\"task\"},{\"key\":\"done\",\"name\":\"Done\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"open\",\"key\":\"finish\",\"name\":\"Finish\",\"to_step\":\"done\"}]}",
+        "metadata": {
+          "name": "Release approval",
+          "summary": "Plan, review and release with one approval",
+          "description": "Plan a change.\nA person approves every release.",
+          "category": "productivity",
+          "source_repo": "https://git.example.com/a#x"
+        }
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "bundle-with-whitespace",
+      "body": {
+        "bundle": "{\"key\":\"todo\",\"name\":\"To do\",\"schema_version\":1,\"steps\":[{\"key\":\"open\",\"name\":\"Open\",\"type\":\"task\"},{\"key\":\"done\",\"name\":\"Done\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"open\",\"key\":\"finish\",\"name\":\"Finish\",\"to_step\":\"done\"}]}\n"
+      },
+      "status": 422,
+      "code": "invalid_bundle"
+    },
+    {
+      "id": "bundle-with-unknown-key",
+      "body": {
+        "bundle": "{\"api_key\":\"x\",\"key\":\"todo\",\"name\":\"To do\",\"schema_version\":1,\"steps\":[{\"key\":\"open\",\"name\":\"Open\",\"type\":\"task\"},{\"key\":\"done\",\"name\":\"Done\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"open\",\"key\":\"finish\",\"name\":\"Finish\",\"to_step\":\"done\"}]}"
+      },
+      "status": 422,
+      "code": "invalid_bundle"
+    },
+    {
+      "id": "bundle-breaks-a-rule",
+      "body": {
+        "bundle": "{\"key\":\"todo\",\"name\":\"To do\",\"schema_version\":2,\"steps\":[{\"key\":\"open\",\"name\":\"Open\",\"type\":\"task\"},{\"key\":\"done\",\"name\":\"Done\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"open\",\"key\":\"finish\",\"name\":\"Finish\",\"to_step\":\"done\"}]}"
+      },
+      "status": 422,
+      "code": "invalid_bundle"
+    }
+  ],
+  "handoff_urls": [
+    {
+      "id": "fragment",
+      "url": "https://armory.example.com/submit-workflow#handoff=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "valid": true
+    },
+    {
+      "id": "query",
+      "url": "https://armory.example.com/submit-workflow?handoff=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "valid": false
+    },
+    {
+      "id": "query-and-fragment",
+      "url": "https://armory.example.com/submit-workflow?from=fort#handoff=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "valid": false
+    },
+    {
+      "id": "path",
+      "url": "https://armory.example.com/submit-workflow/AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "valid": false
+    },
+    {
+      "id": "more-in-fragment",
+      "url": "https://armory.example.com/submit-workflow#handoff=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&next=/",
+      "valid": false
+    },
+    {
+      "id": "other-page",
+      "url": "https://armory.example.com/login#handoff=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "valid": false
+    },
+    {
+      "id": "other-host",
+      "url": "https://armory.example.net/submit-workflow#handoff=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "valid": false
+    },
+    {
+      "id": "http",
+      "url": "http://armory.example.com/submit-workflow#handoff=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "valid": false
+    },
+    {
+      "id": "user",
+      "url": "https://user@armory.example.com/submit-workflow#handoff=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "valid": false
+    },
+    {
+      "id": "other-token",
+      "url": "https://armory.example.com/submit-workflow#handoff=ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8",
+      "valid": false
+    },
+    {
+      "id": "no-token",
+      "url": "https://armory.example.com/submit-workflow",
+      "valid": false
+    }
+  ],
+  "claims": [
+    {
+      "at_sec": 5,
+      "signed_in": false,
+      "origin": "https://armory.example.com",
+      "body": {
+        "handoff_token": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "status": 401
+    },
+    {
+      "at_sec": 6,
+      "signed_in": true,
+      "origin": "https://other.example.com",
+      "body": {
+        "handoff_token": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "status": 403,
+      "code": "origin_refused"
+    },
+    {
+      "at_sec": 7,
+      "signed_in": true,
+      "body": {
+        "handoff_token": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "status": 403,
+      "code": "origin_refused"
+    },
+    {
+      "at_sec": 8,
+      "signed_in": true,
+      "origin": "https://armory.example.com",
+      "body": {},
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "at_sec": 9,
+      "signed_in": true,
+      "origin": "https://armory.example.com",
+      "body": {
+        "handoff_token": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh"
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "at_sec": 10,
+      "signed_in": true,
+      "origin": "https://armory.example.com",
+      "body": {
+        "handoff_token": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+        "bundle": "{\"key\":\"todo\",\"name\":\"To do\",\"schema_version\":1,\"steps\":[{\"key\":\"open\",\"name\":\"Open\",\"type\":\"task\"},{\"key\":\"done\",\"name\":\"Done\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"open\",\"key\":\"finish\",\"name\":\"Finish\",\"to_step\":\"done\"}]}"
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "at_sec": 11,
+      "signed_in": true,
+      "origin": "https://armory.example.com",
+      "body": {
+        "handoff_token": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+      },
+      "status": 404,
+      "code": "handoff_not_found"
+    },
+    {
+      "at_sec": 12,
+      "signed_in": true,
+      "origin": "https://armory.example.com",
+      "body": {
+        "handoff_token": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "status": 200
+    },
+    {
+      "at_sec": 13,
+      "signed_in": true,
+      "origin": "https://armory.example.com",
+      "body": {
+        "handoff_token": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+      },
+      "status": 404,
+      "code": "handoff_not_found"
+    },
+    {
+      "at_sec": 900,
+      "signed_in": true,
+      "origin": "https://armory.example.com",
+      "body": {
+        "handoff_token": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8"
+      },
+      "status": 404,
+      "code": "handoff_not_found"
+    }
+  ]
+}

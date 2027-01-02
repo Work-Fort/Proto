@@ -1142,10 +1142,11 @@ export const WorkflowContentLinkSchema: GenMessage<WorkflowContentLink> = /*@__P
 /**
  * WorkflowPreviewScreen is one named screen in the preview of a workflow.
  *
- * The author writes it, with its items. Sharing a template never fills it in from real
- * items. It is covered by bundle_digest, and by every check for text, secrets and links.
- * An import ignores it: it creates no item from it, takes no default from it and doesn't
- * keep it with the template. A preview shows it without any action.
+ * The author writes it, with its items, or Flow makes it up when a template is shared
+ * (template_export.proto). Sharing never fills it in from real items. It is covered by
+ * bundle_digest, and by every check for text, secrets and links. An import ignores it: it
+ * creates no item from it, takes no default from it and doesn't keep it with the template.
+ * A preview shows it without any action.
  *
  * @generated from message workfort.flow.v1.WorkflowPreviewScreen
  */

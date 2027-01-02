@@ -1,0 +1,140 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "workfort/flow/v1/template_import.proto";
+import "workfort/flow/v1/workflow_bundle.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// Sharing a template as a portable workflow.
+//
+// REST (Flow):
+//   POST /v1/templates/{id}/export  ExportTemplateRequest -> ExportTemplateResponse
+//
+// It takes template:write. It changes nothing in Flow and sends nothing anywhere: the
+// answer is a preview for the person who shares, and only they pass the bundle on. Neither
+// the request nor the answer has a credential, and Flow never has one of a publisher.
+// Every answer, also an error, has "Cache-Control: no-store". Cases:
+// contract-tests/flow_template_export_v1.json.
+//
+// What gets into the bundle
+// -------------------------
+// The bundle has the one form and follows every rule of workflow_bundle.proto, so an
+// import of it would be accepted. Flow builds it part by part from what that contract
+// allows, and never copies an object as a whole:
+//
+//   - What names something in the Fort becomes an empty slot, such as the role of a gate
+//     or the channel of a hook. The slot's words are neutral and don't have the name.
+//   - What a bundle has no field for is left out and listed in left_out.
+//   - preview_screens are made up by Flow, with neutral items. Flow never reads work
+//     items for an export, also not to count them or to look for names.
+//
+// What people wrote, such as names, prompts and messages, is kept as it is and can name
+// someone or something in the Fort. Flow looks for that and lists it in findings. The
+// person changes it with replacements, in a second call.
+//
+// Status: 200. Errors are a workfort.common.v1.Problem. They never repeat a value from
+// the template or the instance, only where it is:
+//
+//   403  -                     the caller lacks template:write
+//   404  "template_not_found"  no such template, or the caller can't read it
+//   404  "instance_not_found"  instance_id isn't an instance of this template, or the
+//                              caller can't read it: the same answer for both
+//   422  "invalid_request"     a field is malformed or unknown, or a replacement doesn't
+//                              fit, with an entry in errors for each problem
+//   422  "invalid_bundle"      the template can't be a bundle, such as one over a limit,
+//                              with an entry in errors for each problem
+
+// ExportTemplateRequest is the body of POST /v1/templates/{id}/export. The path names the
+// template. An empty object is a valid request.
+message ExportTemplateRequest {
+  // ID of an instance (a board) of this template. Flow reads its rules, if
+  // include_starter_rules is true, and the names of the channels and repositories it is
+  // set up with, to look for them in the text. Nothing else of it, and never its items.
+  // Absent: only the template. Empty is refused.
+  optional string instance_id = 1;
+  // Put the rules of the instance into the bundle as starter_rules. Absent or false: none,
+  // and left_out says so if there are any. True needs instance_id (422).
+  optional bool include_starter_rules = 2;
+  // Changes to the text, made in this order. Each call starts from the template again, so
+  // send all of them every time.
+  repeated ExportTextReplacement replacements = 3;
+}
+
+// ExportTextReplacement changes a piece of text in the bundle. It never changes the
+// template or the instance.
+message ExportTextReplacement {
+  // Where the text is, as in ExportTextFinding.location. Refused where a value has a fixed
+  // meaning: a key, the name of a slot, step, transition or field, a type, an action or a
+  // trigger. An expression can be changed, and is checked again.
+  string location = 1;
+  // What to replace: every occurrence of exactly this there. Required. Refused if it
+  // doesn't occur there.
+  string matched_text = 2;
+  // What to write instead, as it is. Empty removes the text. The result has to follow the
+  // rules for that field.
+  string replacement = 3;
+}
+
+// ExportTemplateResponse is the answer to an export.
+message ExportTemplateResponse {
+  // The whole bundle as text, in the one form of workflow_bundle.proto and at most 524288
+  // bytes (512 KiB) in UTF-8. Pass on exactly this text: never write it again from bundle.
+  string canonical_bundle = 1;
+  // The same bundle to show. Decoding canonical_bundle gives exactly this.
+  WorkflowBundle bundle = 2;
+  // What the workflow can do, as an import of canonical_bundle would show it.
+  TemplateImportSummary summary = 3;
+  // What isn't in the bundle. Empty: nothing was left out.
+  repeated ExportLeftOut left_out = 4;
+  // Text in the bundle that seems to name something in the Fort, in the order of the
+  // bundle and after the replacements. This is a help and no guarantee: an empty list
+  // doesn't mean that the text is safe to share.
+  //
+  // Findings are private. They are only for the person who shares: never put them in a
+  // log, a handoff or a submission.
+  repeated ExportTextFinding findings = 5;
+}
+
+// ExportLeftOut is a part that Flow left out. It never has the value that was there, nor
+// the name or ID of anything in the Fort.
+message ExportLeftOut {
+  // Which part, by the name of its field in the template or the instance, such as
+  // "allowed_approvers", or "steps[2].approval.allowed_approvers" for one step.
+  string part = 1;
+  // Why, in a sentence to show. One of Flow's own, the same for every Fort.
+  string why = 2;
+}
+
+// ExportTextFindingKind is what a piece of text seems to name.
+enum ExportTextFindingKind {
+  // Never sent. A reader that doesn't know a kind shows the finding without one, and never
+  // hides it.
+  EXPORT_TEXT_FINDING_KIND_UNSPECIFIED = 0;
+  EXPORT_TEXT_FINDING_KIND_PERSON = 1;
+  EXPORT_TEXT_FINDING_KIND_AGENT = 2;
+  EXPORT_TEXT_FINDING_KIND_CHANNEL = 3;
+  EXPORT_TEXT_FINDING_KIND_REPOSITORY = 4;
+  // By its form, whoever it belongs to.
+  EXPORT_TEXT_FINDING_KIND_EMAIL = 5;
+  // By its form, whatever it leads to.
+  EXPORT_TEXT_FINDING_KIND_URL = 6;
+}
+
+// ExportTextFinding is a piece of text that the person should look at.
+message ExportTextFinding {
+  // Path of the string in the bundle, such as "steps[0].timed_wake.prompt" or
+  // "starter_rules[1].vars.team". Replacements don't change it.
+  string location = 1;
+  // The text, exactly as it is there.
+  string matched_text = 2;
+  ExportTextFindingKind kind = 3;
+  // Key of a slot in the bundle that stands for the same thing, to help with the words.
+  // Empty if there is none. Text can't refer to a slot, so this is no replacement by
+  // itself.
+  string suggested_slot_key = 4;
+  // The text with a little of what is around it, at most 240 characters. Show it as plain
+  // text.
+  string excerpt = 5;
+}

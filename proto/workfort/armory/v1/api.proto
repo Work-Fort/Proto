@@ -52,6 +52,10 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armory
 //   PUT  /api/v1/workflow-submissions/{id}               SubmitWorkflowRequest -> WorkflowSubmissionResponse
 //   POST /api/v1/workflow-submissions/{id}/withdraw      -> WorkflowSubmissionResponse
 //
+// A workflow on its way from a Fort to the form for a new submission (see "Handoffs"):
+//   POST /api/v1/workflow-handoffs        CreateWorkflowHandoffRequest -> CreateWorkflowHandoffResponse (201)
+//   POST /api/v1/workflow-handoffs/claim  ClaimWorkflowHandoffRequest -> ClaimWorkflowHandoffResponse
+//
 // Signed-in users, for their own watchlist only (see WatchlistEntry):
 //   GET    /api/v1/watchlist?page=&limit=            -> ListWatchlistResponse
 //   POST   /api/v1/watchlist                         WatchEntryRequest (204)
@@ -865,4 +869,124 @@ message ListWorkflowReviewsResponse {
   uint32 page = 3;
   // Most items on a page, as applied by the server.
   uint32 limit = 4;
+}
+
+// Handoffs
+// --------
+// Someone shares a workflow from their Fort. The Fort must never hold a credential of a
+// publisher, so it leaves the bundle with Armory for a few minutes and opens Armory's own
+// page in the person's browser. The person signs in there and submits it themselves, with
+// SubmitWorkflowRequest. A handoff is no submission: it is never listed, reviewed or
+// published, and gives nobody a right.
+//
+// Cases: contract-tests/armory_workflow_handoffs_v1.json.
+//
+// Leaving a bundle (POST /api/v1/workflow-handoffs) needs no credentials. The caller sends
+// none, and Armory reads none. Armory checks the whole request before it stores anything:
+// unknown fields are refused, and the bundle goes through the same checks as one in a
+// submission, on its raw bytes (workfort/flow/v1/workflow_bundle.proto). It limits for each
+// client address how often it takes a handoff and how much it stores. A handoff ends 15
+// minutes after it was made, or as soon as it is claimed. Then Armory deletes the bundle.
+//
+// The token is the only way to a handoff, so whoever has it can read the bundle:
+//
+//   - It is in handoff_url only after the "#", which a browser sends to no server. Never put
+//     it in a path, a query, a header, a log or an error, nor in the return address or state
+//     of a sign-in.
+//   - The page takes it out of the address bar at once, before it loads or sends anything
+//     else, and keeps it in its own tab while the person signs in.
+//   - Armory stores only its SHA-256.
+//
+// Claiming (POST /api/v1/workflow-handoffs/claim) needs the session of a signed-in user and
+// works only from Armory's own pages: a request without that Origin is refused. It works
+// once. Armory checks the session and the origin first, so that a refused call uses nothing
+// up, and then takes the handoff in one atomic step: of two calls at the same time, one gets
+// it. Whoever loses the answer shares the workflow again.
+//
+// Both answers have "Cache-Control: no-store", also errors. Errors never repeat the token, or
+// a value from the bundle or the metadata:
+//
+//   401  -                    claim: nobody is signed in
+//   403  "origin_refused"     claim: not from Armory's own pages
+//   404  "handoff_not_found"  claim: unknown, expired or already claimed. Armory doesn't say
+//                             which
+//   413  -                    the request is too large
+//   422  "invalid_request"    a field is missing, malformed or unknown
+//   422  "invalid_bundle"     the bundle breaks a rule, with an entry in errors for each
+//                             problem
+//   429  "rate_limited"       too many handoffs, or too much stored, from that address. With
+//                             Retry-After
+
+// WorkflowHandoffMetadata is a draft of what the catalog will say about the workflow, to fill
+// in the form. All of it is meant for the public. The person can change all of it, and Armory
+// checks the submission as any other. It is plain text from outside: show it as that.
+//
+// The characters that a bundle refuses in text are refused here too.
+message WorkflowHandoffMetadata {
+  // As CatalogWorkflow.label. At most 120 characters.
+  string name = 1;
+  // As CatalogWorkflow.tagline: one line, at most 240 characters.
+  string summary = 2;
+  // As CatalogWorkflow.description. At most 4000 characters. May have line feeds.
+  string description = 3;
+  // As CatalogApp.category. At most 64 characters.
+  string category = 4;
+  // As CatalogApp.tags. At most 32, each with at most 64 characters.
+  repeated string tags = 5;
+  // Release version, such as "0.1.0". At most 64 characters.
+  optional string version = 6;
+  // Public source repository: an absolute https URL of at most 2048 characters, without a
+  // user, password, query or fragment.
+  optional string source_repo = 7 [json_name = "source_repo"];
+}
+
+// CreateWorkflowHandoffRequest leaves a bundle with Armory.
+message CreateWorkflowHandoffRequest {
+  // The exact text of the bundle, as SubmitWorkflowRequest.bundle: canonical JSON of at most
+  // 524288 bytes (512 KiB) in UTF-8. From workfort.flow.v1.ExportTemplateResponse it is
+  // canonical_bundle.
+  string bundle = 1;
+  // Absent: the person fills in the form.
+  optional WorkflowHandoffMetadata metadata = 2;
+}
+
+// CreateWorkflowHandoffResponse says where the person goes on. Both handoff_token and
+// handoff_url are secret until the handoff is claimed or ends.
+message CreateWorkflowHandoffResponse {
+  // 256 random bits as base64url without padding: ^[A-Za-z0-9_-]{43}$. Works once.
+  string handoff_token = 1 [
+    json_name = "handoff_token",
+    debug_redact = true
+  ];
+  // "<base>/submit-workflow#handoff=<handoff_token>", with nothing else after the "#" and no
+  // query. The base is the https address that the Armory is configured with, never one from
+  // the request. Open it in the person's browser, and check first that it is on the Armory
+  // that was asked.
+  string handoff_url = 2 [
+    json_name = "handoff_url",
+    debug_redact = true
+  ];
+  // When the handoff ends: 15 minutes after it was made. RFC 3339, UTC.
+  string expires_at = 3 [json_name = "expires_at"];
+}
+
+// ClaimWorkflowHandoffRequest takes a handoff. The token is only ever in this body.
+message ClaimWorkflowHandoffRequest {
+  // See CreateWorkflowHandoffResponse.
+  string handoff_token = 1 [
+    json_name = "handoff_token",
+    debug_redact = true
+  ];
+}
+
+// ClaimWorkflowHandoffResponse is what was left with Armory. It doesn't have the token.
+message ClaimWorkflowHandoffResponse {
+  // Byte for byte what CreateWorkflowHandoffRequest had. Submit exactly this text.
+  string bundle = 1;
+  // Absent if the request had none.
+  optional WorkflowHandoffMetadata metadata = 2;
+  // When the handoff was made. RFC 3339, UTC.
+  string created_at = 3 [json_name = "created_at"];
+  // When it would have ended. RFC 3339, UTC.
+  string expires_at = 4 [json_name = "expires_at"];
 }

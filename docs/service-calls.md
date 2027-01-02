@@ -275,6 +275,8 @@ Some hand-written readers would misread the generated form without an error:
   that the reader doesn't know would be imported without it. Armory and Flow must check
   the raw bytes as `workfort/flow/v1/workflow_bundle.proto` says, and Flow must refuse
   unknown keys in `POST /v1/templates/import`.
+  Armory must refuse unknown keys in `POST /api/v1/workflow-handoffs` too, and Flow in
+  `POST /v1/templates/{id}/export`.
 - **Drain status.** Hive takes missing `auth_refs` and `secret_refs` to mean an old
   Adjutant and skips its credential check. The wire helpers leave empty lists out.
 - **Web search.** `websearch` prints `"results": []` when it finds nothing or fails.
@@ -552,6 +554,8 @@ exists here and at least one side still uses a hand-written struct.
 | Scope → Armory | `GET /catalog.json` | `Catalog` (`armory/v1/catalog.proto`) | Defined; new here |
 | Scope, Starport, Flow → Armory | `GET /advisories.json`, without credentials: known problems in everything that was published, to match locally; see [Security advisories](#security-advisories) | `AdvisoryFeed` (`armory/v1/advisory.proto`) | Defined; new here |
 | Clients → Armory | public read API (`/api/v1/apps`, `/api/v1/categories`), session (`/api/v1/me`), submissions of apps (`/api/v1/submissions`) and workflows (`/api/v1/workflow-submissions`), icon upload (`/api/v1/icons`), the caller's watchlist (`/api/v1/watchlist`), administration (`/api/v1/admin/...`), `/health` | `armory/v1/api.proto` | Defined; new here |
+| Clients → Flow | a template as a bundle to share, with what was left out and text to look at (`POST /v1/templates/{id}/export`), `Cache-Control: no-store` | `ExportTemplateRequest`, `ExportTemplateResponse` (`flow/v1/template_export.proto`) | Defined; new here |
+| Clients → Armory | a bundle on its way to the submission form, without credentials (`POST /api/v1/workflow-handoffs`); Armory's own page takes it once, as the signed-in user (`POST /api/v1/workflow-handoffs/claim`). The token is never in a path, query or log | `CreateWorkflowHandoffRequest`, `CreateWorkflowHandoffResponse`, `ClaimWorkflowHandoffRequest`, `ClaimWorkflowHandoffResponse` (`armory/v1/api.proto`) | Defined; new here |
 | Agent's browser client ↔ Scope | control of one browser tab over a leased remote-device stream of kind `browser`: binary Protobuf frames with a 4-byte big-endian length; see [Browser control](#browser-control) | `BrowserBridgeHello`, `BrowserBridgeRequest`, `BrowserBridgeResponse` (`scope/v1/browser_bridge.proto`) | Defined; new here |
 | Agent's shell client ↔ Scope | commands in one shell, and requests for commands as root, over a leased remote-device stream of kind `shell`: binary Protobuf frames with a 4-byte big-endian length; see [Shell commands](#shell-commands) | `ShellBridgeHello`, `ShellBridgeRequest`, `ShellBridgeResponse` (`scope/v1/shell_bridge.proto`) | Defined; new here |
 | Flow → Scope's verifier, and back | one attempt to verify a microfrontend: the request goes into an offline job without credentials, the report comes out as a file | `MicrofrontendVerificationRequest`, `MicrofrontendVerificationReport` (`scope/v1/microfrontend_verification.proto`) | Defined; new here |
@@ -2419,10 +2423,12 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | GET | `/v1/storage/usage` | `StorageUsage` |
 | GET | `/v1/templates` | bare array of `WorkflowTemplate` |
 | POST | `/v1/templates` | `CreateWorkflowTemplateRequest` → `WorkflowTemplateDetail` |
+| POST | `/v1/templates/import` | `ImportTemplateRequest` → `ImportTemplateResponse`, or `Problem` |
 | POST | `/v1/templates/seed` | bare array of `WorkflowTemplate` |
 | GET | `/v1/templates/{id}` | `WorkflowTemplateDetail` |
 | PATCH | `/v1/templates/{id}` | `UpdateWorkflowTemplateRequest` → `WorkflowTemplateDetail` |
 | DELETE | `/v1/templates/{id}` | None: no JSON body |
+| POST | `/v1/templates/{id}/export` | `ExportTemplateRequest` → `ExportTemplateResponse`, or `Problem` |
 | GET | `/v1/vocabularies` | bare array of `Vocabulary` |
 | POST | `/v1/vocabularies` | `CreateVocabularyRequest` → `Vocabulary` |
 | GET | `/v1/vocabularies/{id}` | `Vocabulary` |
