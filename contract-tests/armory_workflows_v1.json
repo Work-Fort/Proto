@@ -66,9 +66,9 @@
           "approval"
         ],
         "min_flow_version": "0.210.0",
-        "bundle_digest": "sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b",
-        "bundle_size_bytes": 4033,
-        "bundle_url": "/workflows/sha256/1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b.json",
+        "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
+        "bundle_size_bytes": 4492,
+        "bundle_url": "/workflows/sha256/fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8.json",
         "preview_assets": [
           {
             "digest": "sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd",
@@ -98,10 +98,10 @@
             "wake_agent"
           ]
         },
-        "entry_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4"
+        "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6"
       },
-      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"bundle_digest\":\"sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b\",\"bundle_size_bytes\":4033,\"category\":\"productivity\",\"description\":\"Plan a change, review it and release it.\\nA person approves every release — Größe 😀.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"release-approval\",\"label\":\"Release approval\",\"license\":\"Apache-2.0\",\"min_flow_version\":\"0.210.0\",\"name\":\"release-approval\",\"preview_assets\":[{\"alt\":\"The board with four steps\",\"digest\":\"sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd\",\"media_type\":\"image/png\"},{\"alt\":\"One item at the approval\",\"digest\":\"sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0\",\"media_type\":\"image/webp\"}],\"repo_url\":\"https://github.com/example-org/release-approval\",\"tagline\":\"Plan, review and release with one approval\",\"tags\":[\"release\",\"approval\"],\"version\":\"1.2.0\"}",
-      "entry_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4"
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"bundle_digest\":\"sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8\",\"bundle_size_bytes\":4492,\"category\":\"productivity\",\"description\":\"Plan a change, review it and release it.\\nA person approves every release — Größe 😀.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"release-approval\",\"label\":\"Release approval\",\"license\":\"Apache-2.0\",\"min_flow_version\":\"0.210.0\",\"name\":\"release-approval\",\"preview_assets\":[{\"alt\":\"The board with four steps\",\"digest\":\"sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd\",\"media_type\":\"image/png\"},{\"alt\":\"One item at the approval\",\"digest\":\"sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0\",\"media_type\":\"image/webp\"}],\"repo_url\":\"https://github.com/example-org/release-approval\",\"tagline\":\"Plan, review and release with one approval\",\"tags\":[\"release\",\"approval\"],\"version\":\"1.2.0\"}",
+      "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6"
     },
     {
       "id": "minimal",
@@ -197,9 +197,9 @@
           "approval"
         ],
         "min_flow_version": "0.210.0",
-        "bundle_digest": "sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b",
-        "bundle_size_bytes": 4033,
-        "bundle_url": "https://files.example.org/workflows/sha256/1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b.json",
+        "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
+        "bundle_size_bytes": 4492,
+        "bundle_url": "https://files.example.org/workflows/sha256/fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8.json",
         "preview_assets": [
           {
             "digest": "sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd",
@@ -229,10 +229,10 @@
             "wake_agent"
           ]
         },
-        "entry_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4"
+        "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6"
       },
-      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"bundle_digest\":\"sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b\",\"bundle_size_bytes\":4033,\"category\":\"productivity\",\"description\":\"Plan a change, review it and release it.\\nA person approves every release — Größe 😀.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"release-approval\",\"label\":\"Release approval\",\"license\":\"Apache-2.0\",\"min_flow_version\":\"0.210.0\",\"name\":\"release-approval\",\"preview_assets\":[{\"alt\":\"The board with four steps\",\"digest\":\"sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd\",\"media_type\":\"image/png\"},{\"alt\":\"One item at the approval\",\"digest\":\"sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0\",\"media_type\":\"image/webp\"}],\"repo_url\":\"https://github.com/example-org/release-approval\",\"tagline\":\"Plan, review and release with one approval\",\"tags\":[\"release\",\"approval\"],\"version\":\"1.2.0\"}",
-      "entry_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4"
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"bundle_digest\":\"sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8\",\"bundle_size_bytes\":4492,\"category\":\"productivity\",\"description\":\"Plan a change, review it and release it.\\nA person approves every release — Größe 😀.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"release-approval\",\"label\":\"Release approval\",\"license\":\"Apache-2.0\",\"min_flow_version\":\"0.210.0\",\"name\":\"release-approval\",\"preview_assets\":[{\"alt\":\"The board with four steps\",\"digest\":\"sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd\",\"media_type\":\"image/png\"},{\"alt\":\"One item at the approval\",\"digest\":\"sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0\",\"media_type\":\"image/webp\"}],\"repo_url\":\"https://github.com/example-org/release-approval\",\"tagline\":\"Plan, review and release with one approval\",\"tags\":[\"release\",\"approval\"],\"version\":\"1.2.0\"}",
+      "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6"
     },
     {
       "id": "no-summary-or-icon",
@@ -259,9 +259,9 @@
           "approval"
         ],
         "min_flow_version": "0.210.0",
-        "bundle_digest": "sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b",
-        "bundle_size_bytes": 4033,
-        "bundle_url": "/workflows/sha256/1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b.json",
+        "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
+        "bundle_size_bytes": 4492,
+        "bundle_url": "/workflows/sha256/fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8.json",
         "preview_assets": [
           {
             "digest": "sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd",
@@ -276,10 +276,10 @@
             "url": "/workflows/sha256/5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0.webp"
           }
         ],
-        "entry_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4"
+        "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6"
       },
-      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"bundle_digest\":\"sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b\",\"bundle_size_bytes\":4033,\"category\":\"productivity\",\"description\":\"Plan a change, review it and release it.\\nA person approves every release — Größe 😀.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"release-approval\",\"label\":\"Release approval\",\"license\":\"Apache-2.0\",\"min_flow_version\":\"0.210.0\",\"name\":\"release-approval\",\"preview_assets\":[{\"alt\":\"The board with four steps\",\"digest\":\"sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd\",\"media_type\":\"image/png\"},{\"alt\":\"One item at the approval\",\"digest\":\"sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0\",\"media_type\":\"image/webp\"}],\"repo_url\":\"https://github.com/example-org/release-approval\",\"tagline\":\"Plan, review and release with one approval\",\"tags\":[\"release\",\"approval\"],\"version\":\"1.2.0\"}",
-      "entry_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4"
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"bundle_digest\":\"sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8\",\"bundle_size_bytes\":4492,\"category\":\"productivity\",\"description\":\"Plan a change, review it and release it.\\nA person approves every release — Größe 😀.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"release-approval\",\"label\":\"Release approval\",\"license\":\"Apache-2.0\",\"min_flow_version\":\"0.210.0\",\"name\":\"release-approval\",\"preview_assets\":[{\"alt\":\"The board with four steps\",\"digest\":\"sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd\",\"media_type\":\"image/png\"},{\"alt\":\"One item at the approval\",\"digest\":\"sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0\",\"media_type\":\"image/webp\"}],\"repo_url\":\"https://github.com/example-org/release-approval\",\"tagline\":\"Plan, review and release with one approval\",\"tags\":[\"release\",\"approval\"],\"version\":\"1.2.0\"}",
+      "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6"
     },
     {
       "id": "summary-changed",
@@ -307,9 +307,9 @@
           "approval"
         ],
         "min_flow_version": "0.210.0",
-        "bundle_digest": "sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b",
-        "bundle_size_bytes": 4033,
-        "bundle_url": "/workflows/sha256/1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b.json",
+        "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
+        "bundle_size_bytes": 4492,
+        "bundle_url": "/workflows/sha256/fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8.json",
         "preview_assets": [
           {
             "digest": "sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd",
@@ -335,10 +335,10 @@
             "something_new"
           ]
         },
-        "entry_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4"
+        "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6"
       },
-      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"bundle_digest\":\"sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b\",\"bundle_size_bytes\":4033,\"category\":\"productivity\",\"description\":\"Plan a change, review it and release it.\\nA person approves every release — Größe 😀.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"release-approval\",\"label\":\"Release approval\",\"license\":\"Apache-2.0\",\"min_flow_version\":\"0.210.0\",\"name\":\"release-approval\",\"preview_assets\":[{\"alt\":\"The board with four steps\",\"digest\":\"sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd\",\"media_type\":\"image/png\"},{\"alt\":\"One item at the approval\",\"digest\":\"sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0\",\"media_type\":\"image/webp\"}],\"repo_url\":\"https://github.com/example-org/release-approval\",\"tagline\":\"Plan, review and release with one approval\",\"tags\":[\"release\",\"approval\"],\"version\":\"1.2.0\"}",
-      "entry_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4"
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"bundle_digest\":\"sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8\",\"bundle_size_bytes\":4492,\"category\":\"productivity\",\"description\":\"Plan a change, review it and release it.\\nA person approves every release — Größe 😀.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"release-approval\",\"label\":\"Release approval\",\"license\":\"Apache-2.0\",\"min_flow_version\":\"0.210.0\",\"name\":\"release-approval\",\"preview_assets\":[{\"alt\":\"The board with four steps\",\"digest\":\"sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd\",\"media_type\":\"image/png\"},{\"alt\":\"One item at the approval\",\"digest\":\"sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0\",\"media_type\":\"image/webp\"}],\"repo_url\":\"https://github.com/example-org/release-approval\",\"tagline\":\"Plan, review and release with one approval\",\"tags\":[\"release\",\"approval\"],\"version\":\"1.2.0\"}",
+      "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6"
     },
     {
       "id": "bundle-changed",
@@ -367,8 +367,8 @@
         ],
         "min_flow_version": "0.210.0",
         "bundle_digest": "sha256:4e3dcfbe40c5a23915048c97bf049c582309ce94dd50cd21211c787df399d625",
-        "bundle_size_bytes": 4033,
-        "bundle_url": "/workflows/sha256/1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b.json",
+        "bundle_size_bytes": 4492,
+        "bundle_url": "/workflows/sha256/fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8.json",
         "preview_assets": [
           {
             "digest": "sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd",
@@ -398,10 +398,10 @@
             "wake_agent"
           ]
         },
-        "entry_digest": "sha256:869b2bd856ee71310512fe722afeda6823bbc80fb1fb2ef27327e809ffb86ff1"
+        "entry_digest": "sha256:eaa1a682ea7746a7f856cf951bcd1bde3aa520107db3ff9d629cc9e7dbc042cc"
       },
-      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"bundle_digest\":\"sha256:4e3dcfbe40c5a23915048c97bf049c582309ce94dd50cd21211c787df399d625\",\"bundle_size_bytes\":4033,\"category\":\"productivity\",\"description\":\"Plan a change, review it and release it.\\nA person approves every release — Größe 😀.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"release-approval\",\"label\":\"Release approval\",\"license\":\"Apache-2.0\",\"min_flow_version\":\"0.210.0\",\"name\":\"release-approval\",\"preview_assets\":[{\"alt\":\"The board with four steps\",\"digest\":\"sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd\",\"media_type\":\"image/png\"},{\"alt\":\"One item at the approval\",\"digest\":\"sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0\",\"media_type\":\"image/webp\"}],\"repo_url\":\"https://github.com/example-org/release-approval\",\"tagline\":\"Plan, review and release with one approval\",\"tags\":[\"release\",\"approval\"],\"version\":\"1.2.0\"}",
-      "entry_digest": "sha256:869b2bd856ee71310512fe722afeda6823bbc80fb1fb2ef27327e809ffb86ff1"
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"bundle_digest\":\"sha256:4e3dcfbe40c5a23915048c97bf049c582309ce94dd50cd21211c787df399d625\",\"bundle_size_bytes\":4492,\"category\":\"productivity\",\"description\":\"Plan a change, review it and release it.\\nA person approves every release — Größe 😀.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"release-approval\",\"label\":\"Release approval\",\"license\":\"Apache-2.0\",\"min_flow_version\":\"0.210.0\",\"name\":\"release-approval\",\"preview_assets\":[{\"alt\":\"The board with four steps\",\"digest\":\"sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd\",\"media_type\":\"image/png\"},{\"alt\":\"One item at the approval\",\"digest\":\"sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0\",\"media_type\":\"image/webp\"}],\"repo_url\":\"https://github.com/example-org/release-approval\",\"tagline\":\"Plan, review and release with one approval\",\"tags\":[\"release\",\"approval\"],\"version\":\"1.2.0\"}",
+      "entry_digest": "sha256:eaa1a682ea7746a7f856cf951bcd1bde3aa520107db3ff9d629cc9e7dbc042cc"
     },
     {
       "id": "size-changed",
@@ -429,9 +429,9 @@
           "approval"
         ],
         "min_flow_version": "0.210.0",
-        "bundle_digest": "sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b",
-        "bundle_size_bytes": 4034,
-        "bundle_url": "/workflows/sha256/1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b.json",
+        "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
+        "bundle_size_bytes": 4493,
+        "bundle_url": "/workflows/sha256/fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8.json",
         "preview_assets": [
           {
             "digest": "sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd",
@@ -461,10 +461,10 @@
             "wake_agent"
           ]
         },
-        "entry_digest": "sha256:88b53e36b01bbe3882f6ed20f696256e8e0746c22deaf21952a84fb21cd66a70"
+        "entry_digest": "sha256:372e4c733593f25b6b71dee902cabba1323abe08a3dc12dc4a7a2c86d1ad56cf"
       },
-      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"bundle_digest\":\"sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b\",\"bundle_size_bytes\":4034,\"category\":\"productivity\",\"description\":\"Plan a change, review it and release it.\\nA person approves every release — Größe 😀.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"release-approval\",\"label\":\"Release approval\",\"license\":\"Apache-2.0\",\"min_flow_version\":\"0.210.0\",\"name\":\"release-approval\",\"preview_assets\":[{\"alt\":\"The board with four steps\",\"digest\":\"sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd\",\"media_type\":\"image/png\"},{\"alt\":\"One item at the approval\",\"digest\":\"sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0\",\"media_type\":\"image/webp\"}],\"repo_url\":\"https://github.com/example-org/release-approval\",\"tagline\":\"Plan, review and release with one approval\",\"tags\":[\"release\",\"approval\"],\"version\":\"1.2.0\"}",
-      "entry_digest": "sha256:88b53e36b01bbe3882f6ed20f696256e8e0746c22deaf21952a84fb21cd66a70"
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"bundle_digest\":\"sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8\",\"bundle_size_bytes\":4493,\"category\":\"productivity\",\"description\":\"Plan a change, review it and release it.\\nA person approves every release — Größe 😀.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"release-approval\",\"label\":\"Release approval\",\"license\":\"Apache-2.0\",\"min_flow_version\":\"0.210.0\",\"name\":\"release-approval\",\"preview_assets\":[{\"alt\":\"The board with four steps\",\"digest\":\"sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd\",\"media_type\":\"image/png\"},{\"alt\":\"One item at the approval\",\"digest\":\"sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0\",\"media_type\":\"image/webp\"}],\"repo_url\":\"https://github.com/example-org/release-approval\",\"tagline\":\"Plan, review and release with one approval\",\"tags\":[\"release\",\"approval\"],\"version\":\"1.2.0\"}",
+      "entry_digest": "sha256:372e4c733593f25b6b71dee902cabba1323abe08a3dc12dc4a7a2c86d1ad56cf"
     },
     {
       "id": "version-changed",
@@ -492,9 +492,9 @@
           "approval"
         ],
         "min_flow_version": "0.210.0",
-        "bundle_digest": "sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b",
-        "bundle_size_bytes": 4033,
-        "bundle_url": "/workflows/sha256/1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b.json",
+        "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
+        "bundle_size_bytes": 4492,
+        "bundle_url": "/workflows/sha256/fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8.json",
         "preview_assets": [
           {
             "digest": "sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd",
@@ -524,10 +524,10 @@
             "wake_agent"
           ]
         },
-        "entry_digest": "sha256:362df94d5cc949ecf7983e4d43fbc4aa326d6df987fbdbe3462eaee86dd43a4c"
+        "entry_digest": "sha256:8b59d74519032478f25af8e3b4f4c0a3df847ce48b75fdbea4cbc6fa11b040ae"
       },
-      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"bundle_digest\":\"sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b\",\"bundle_size_bytes\":4033,\"category\":\"productivity\",\"description\":\"Plan a change, review it and release it.\\nA person approves every release — Größe 😀.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"release-approval\",\"label\":\"Release approval\",\"license\":\"Apache-2.0\",\"min_flow_version\":\"0.210.0\",\"name\":\"release-approval\",\"preview_assets\":[{\"alt\":\"The board with four steps\",\"digest\":\"sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd\",\"media_type\":\"image/png\"},{\"alt\":\"One item at the approval\",\"digest\":\"sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0\",\"media_type\":\"image/webp\"}],\"repo_url\":\"https://github.com/example-org/release-approval\",\"tagline\":\"Plan, review and release with one approval\",\"tags\":[\"release\",\"approval\"],\"version\":\"1.2.1\"}",
-      "entry_digest": "sha256:362df94d5cc949ecf7983e4d43fbc4aa326d6df987fbdbe3462eaee86dd43a4c"
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"bundle_digest\":\"sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8\",\"bundle_size_bytes\":4492,\"category\":\"productivity\",\"description\":\"Plan a change, review it and release it.\\nA person approves every release — Größe 😀.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"release-approval\",\"label\":\"Release approval\",\"license\":\"Apache-2.0\",\"min_flow_version\":\"0.210.0\",\"name\":\"release-approval\",\"preview_assets\":[{\"alt\":\"The board with four steps\",\"digest\":\"sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd\",\"media_type\":\"image/png\"},{\"alt\":\"One item at the approval\",\"digest\":\"sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0\",\"media_type\":\"image/webp\"}],\"repo_url\":\"https://github.com/example-org/release-approval\",\"tagline\":\"Plan, review and release with one approval\",\"tags\":[\"release\",\"approval\"],\"version\":\"1.2.1\"}",
+      "entry_digest": "sha256:8b59d74519032478f25af8e3b4f4c0a3df847ce48b75fdbea4cbc6fa11b040ae"
     },
     {
       "id": "needs-newer-flow",
@@ -555,9 +555,9 @@
           "approval"
         ],
         "min_flow_version": "0.211.0",
-        "bundle_digest": "sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b",
-        "bundle_size_bytes": 4033,
-        "bundle_url": "/workflows/sha256/1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b.json",
+        "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
+        "bundle_size_bytes": 4492,
+        "bundle_url": "/workflows/sha256/fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8.json",
         "preview_assets": [
           {
             "digest": "sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd",
@@ -587,10 +587,10 @@
             "wake_agent"
           ]
         },
-        "entry_digest": "sha256:5724f0ca75c46884730045d9eda7db34fe25d6c80309ae3ffa9c97054269b074"
+        "entry_digest": "sha256:ff3cffe819e8d5d32936a7b0f2494ec0d444ae25205e55b1a44562bb97bab824"
       },
-      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"bundle_digest\":\"sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b\",\"bundle_size_bytes\":4033,\"category\":\"productivity\",\"description\":\"Plan a change, review it and release it.\\nA person approves every release — Größe 😀.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"release-approval\",\"label\":\"Release approval\",\"license\":\"Apache-2.0\",\"min_flow_version\":\"0.211.0\",\"name\":\"release-approval\",\"preview_assets\":[{\"alt\":\"The board with four steps\",\"digest\":\"sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd\",\"media_type\":\"image/png\"},{\"alt\":\"One item at the approval\",\"digest\":\"sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0\",\"media_type\":\"image/webp\"}],\"repo_url\":\"https://github.com/example-org/release-approval\",\"tagline\":\"Plan, review and release with one approval\",\"tags\":[\"release\",\"approval\"],\"version\":\"1.2.0\"}",
-      "entry_digest": "sha256:5724f0ca75c46884730045d9eda7db34fe25d6c80309ae3ffa9c97054269b074"
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"bundle_digest\":\"sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8\",\"bundle_size_bytes\":4492,\"category\":\"productivity\",\"description\":\"Plan a change, review it and release it.\\nA person approves every release — Größe 😀.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"release-approval\",\"label\":\"Release approval\",\"license\":\"Apache-2.0\",\"min_flow_version\":\"0.211.0\",\"name\":\"release-approval\",\"preview_assets\":[{\"alt\":\"The board with four steps\",\"digest\":\"sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd\",\"media_type\":\"image/png\"},{\"alt\":\"One item at the approval\",\"digest\":\"sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0\",\"media_type\":\"image/webp\"}],\"repo_url\":\"https://github.com/example-org/release-approval\",\"tagline\":\"Plan, review and release with one approval\",\"tags\":[\"release\",\"approval\"],\"version\":\"1.2.0\"}",
+      "entry_digest": "sha256:ff3cffe819e8d5d32936a7b0f2494ec0d444ae25205e55b1a44562bb97bab824"
     },
     {
       "id": "picture-changed",
@@ -618,9 +618,9 @@
           "approval"
         ],
         "min_flow_version": "0.210.0",
-        "bundle_digest": "sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b",
-        "bundle_size_bytes": 4033,
-        "bundle_url": "/workflows/sha256/1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b.json",
+        "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
+        "bundle_size_bytes": 4492,
+        "bundle_url": "/workflows/sha256/fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8.json",
         "preview_assets": [
           {
             "digest": "sha256:505682640f9e9074d89260b47c94965bb4c613808ef3cf63ee3efdd35c530a1e",
@@ -650,10 +650,10 @@
             "wake_agent"
           ]
         },
-        "entry_digest": "sha256:49b93860a411838804923d88909098da14f6d5398eb12df66b670bd6fe76fcf7"
+        "entry_digest": "sha256:8cf1dfc8621173f4cfeec9e017556e6d1442b5e7f3b9244cb73483a84f8fec49"
       },
-      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"bundle_digest\":\"sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b\",\"bundle_size_bytes\":4033,\"category\":\"productivity\",\"description\":\"Plan a change, review it and release it.\\nA person approves every release — Größe 😀.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"release-approval\",\"label\":\"Release approval\",\"license\":\"Apache-2.0\",\"min_flow_version\":\"0.210.0\",\"name\":\"release-approval\",\"preview_assets\":[{\"alt\":\"The board with four steps\",\"digest\":\"sha256:505682640f9e9074d89260b47c94965bb4c613808ef3cf63ee3efdd35c530a1e\",\"media_type\":\"image/png\"},{\"alt\":\"One item at the approval\",\"digest\":\"sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0\",\"media_type\":\"image/webp\"}],\"repo_url\":\"https://github.com/example-org/release-approval\",\"tagline\":\"Plan, review and release with one approval\",\"tags\":[\"release\",\"approval\"],\"version\":\"1.2.0\"}",
-      "entry_digest": "sha256:49b93860a411838804923d88909098da14f6d5398eb12df66b670bd6fe76fcf7"
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"bundle_digest\":\"sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8\",\"bundle_size_bytes\":4492,\"category\":\"productivity\",\"description\":\"Plan a change, review it and release it.\\nA person approves every release — Größe 😀.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"release-approval\",\"label\":\"Release approval\",\"license\":\"Apache-2.0\",\"min_flow_version\":\"0.210.0\",\"name\":\"release-approval\",\"preview_assets\":[{\"alt\":\"The board with four steps\",\"digest\":\"sha256:505682640f9e9074d89260b47c94965bb4c613808ef3cf63ee3efdd35c530a1e\",\"media_type\":\"image/png\"},{\"alt\":\"One item at the approval\",\"digest\":\"sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0\",\"media_type\":\"image/webp\"}],\"repo_url\":\"https://github.com/example-org/release-approval\",\"tagline\":\"Plan, review and release with one approval\",\"tags\":[\"release\",\"approval\"],\"version\":\"1.2.0\"}",
+      "entry_digest": "sha256:8cf1dfc8621173f4cfeec9e017556e6d1442b5e7f3b9244cb73483a84f8fec49"
     },
     {
       "id": "picture-text-changed",
@@ -681,9 +681,9 @@
           "approval"
         ],
         "min_flow_version": "0.210.0",
-        "bundle_digest": "sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b",
-        "bundle_size_bytes": 4033,
-        "bundle_url": "/workflows/sha256/1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b.json",
+        "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
+        "bundle_size_bytes": 4492,
+        "bundle_url": "/workflows/sha256/fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8.json",
         "preview_assets": [
           {
             "digest": "sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd",
@@ -713,10 +713,10 @@
             "wake_agent"
           ]
         },
-        "entry_digest": "sha256:592ba1bbd55e65722daf7998cb752c1e21f081e4d436301e59a7698d5c331d1d"
+        "entry_digest": "sha256:5484d234a9dfd0f7d17c98ba2540a102575b6d0ad45fb0a3d5383b489fa2d4e0"
       },
-      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"bundle_digest\":\"sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b\",\"bundle_size_bytes\":4033,\"category\":\"productivity\",\"description\":\"Plan a change, review it and release it.\\nA person approves every release — Größe 😀.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"release-approval\",\"label\":\"Release approval\",\"license\":\"Apache-2.0\",\"min_flow_version\":\"0.210.0\",\"name\":\"release-approval\",\"preview_assets\":[{\"alt\":\"The board\",\"digest\":\"sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd\",\"media_type\":\"image/png\"},{\"alt\":\"One item at the approval\",\"digest\":\"sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0\",\"media_type\":\"image/webp\"}],\"repo_url\":\"https://github.com/example-org/release-approval\",\"tagline\":\"Plan, review and release with one approval\",\"tags\":[\"release\",\"approval\"],\"version\":\"1.2.0\"}",
-      "entry_digest": "sha256:592ba1bbd55e65722daf7998cb752c1e21f081e4d436301e59a7698d5c331d1d"
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"bundle_digest\":\"sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8\",\"bundle_size_bytes\":4492,\"category\":\"productivity\",\"description\":\"Plan a change, review it and release it.\\nA person approves every release — Größe 😀.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"release-approval\",\"label\":\"Release approval\",\"license\":\"Apache-2.0\",\"min_flow_version\":\"0.210.0\",\"name\":\"release-approval\",\"preview_assets\":[{\"alt\":\"The board\",\"digest\":\"sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd\",\"media_type\":\"image/png\"},{\"alt\":\"One item at the approval\",\"digest\":\"sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0\",\"media_type\":\"image/webp\"}],\"repo_url\":\"https://github.com/example-org/release-approval\",\"tagline\":\"Plan, review and release with one approval\",\"tags\":[\"release\",\"approval\"],\"version\":\"1.2.0\"}",
+      "entry_digest": "sha256:5484d234a9dfd0f7d17c98ba2540a102575b6d0ad45fb0a3d5383b489fa2d4e0"
     },
     {
       "id": "pictures-reordered",
@@ -744,9 +744,9 @@
           "approval"
         ],
         "min_flow_version": "0.210.0",
-        "bundle_digest": "sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b",
-        "bundle_size_bytes": 4033,
-        "bundle_url": "/workflows/sha256/1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b.json",
+        "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
+        "bundle_size_bytes": 4492,
+        "bundle_url": "/workflows/sha256/fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8.json",
         "preview_assets": [
           {
             "digest": "sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0",
@@ -776,10 +776,10 @@
             "wake_agent"
           ]
         },
-        "entry_digest": "sha256:da3ae6e8a58a84706ae9c2fc96703533508964722c86c47ac36647dc6fa2c26d"
+        "entry_digest": "sha256:ce78f9dd5a751fe5cc9c4d124ab588f79648e07ddecaaebbaf93d2eeb5cbbb2e"
       },
-      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"bundle_digest\":\"sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b\",\"bundle_size_bytes\":4033,\"category\":\"productivity\",\"description\":\"Plan a change, review it and release it.\\nA person approves every release — Größe 😀.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"release-approval\",\"label\":\"Release approval\",\"license\":\"Apache-2.0\",\"min_flow_version\":\"0.210.0\",\"name\":\"release-approval\",\"preview_assets\":[{\"alt\":\"One item at the approval\",\"digest\":\"sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0\",\"media_type\":\"image/webp\"},{\"alt\":\"The board with four steps\",\"digest\":\"sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd\",\"media_type\":\"image/png\"}],\"repo_url\":\"https://github.com/example-org/release-approval\",\"tagline\":\"Plan, review and release with one approval\",\"tags\":[\"release\",\"approval\"],\"version\":\"1.2.0\"}",
-      "entry_digest": "sha256:da3ae6e8a58a84706ae9c2fc96703533508964722c86c47ac36647dc6fa2c26d"
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"bundle_digest\":\"sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8\",\"bundle_size_bytes\":4492,\"category\":\"productivity\",\"description\":\"Plan a change, review it and release it.\\nA person approves every release — Größe 😀.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"release-approval\",\"label\":\"Release approval\",\"license\":\"Apache-2.0\",\"min_flow_version\":\"0.210.0\",\"name\":\"release-approval\",\"preview_assets\":[{\"alt\":\"One item at the approval\",\"digest\":\"sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0\",\"media_type\":\"image/webp\"},{\"alt\":\"The board with four steps\",\"digest\":\"sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd\",\"media_type\":\"image/png\"}],\"repo_url\":\"https://github.com/example-org/release-approval\",\"tagline\":\"Plan, review and release with one approval\",\"tags\":[\"release\",\"approval\"],\"version\":\"1.2.0\"}",
+      "entry_digest": "sha256:ce78f9dd5a751fe5cc9c4d124ab588f79648e07ddecaaebbaf93d2eeb5cbbb2e"
     },
     {
       "id": "tags-reordered",
@@ -807,9 +807,9 @@
           "release"
         ],
         "min_flow_version": "0.210.0",
-        "bundle_digest": "sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b",
-        "bundle_size_bytes": 4033,
-        "bundle_url": "/workflows/sha256/1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b.json",
+        "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
+        "bundle_size_bytes": 4492,
+        "bundle_url": "/workflows/sha256/fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8.json",
         "preview_assets": [
           {
             "digest": "sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd",
@@ -839,10 +839,10 @@
             "wake_agent"
           ]
         },
-        "entry_digest": "sha256:5a25644129aa75d2b61725dc411550121d311259c78d5a1f95a9683e78d86a83"
+        "entry_digest": "sha256:dade469362337f7753a813f07ea0b05accb12c91c169424604486b04a4f8bf72"
       },
-      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"bundle_digest\":\"sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b\",\"bundle_size_bytes\":4033,\"category\":\"productivity\",\"description\":\"Plan a change, review it and release it.\\nA person approves every release — Größe 😀.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"release-approval\",\"label\":\"Release approval\",\"license\":\"Apache-2.0\",\"min_flow_version\":\"0.210.0\",\"name\":\"release-approval\",\"preview_assets\":[{\"alt\":\"The board with four steps\",\"digest\":\"sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd\",\"media_type\":\"image/png\"},{\"alt\":\"One item at the approval\",\"digest\":\"sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0\",\"media_type\":\"image/webp\"}],\"repo_url\":\"https://github.com/example-org/release-approval\",\"tagline\":\"Plan, review and release with one approval\",\"tags\":[\"approval\",\"release\"],\"version\":\"1.2.0\"}",
-      "entry_digest": "sha256:5a25644129aa75d2b61725dc411550121d311259c78d5a1f95a9683e78d86a83"
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"bundle_digest\":\"sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8\",\"bundle_size_bytes\":4492,\"category\":\"productivity\",\"description\":\"Plan a change, review it and release it.\\nA person approves every release — Größe 😀.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"release-approval\",\"label\":\"Release approval\",\"license\":\"Apache-2.0\",\"min_flow_version\":\"0.210.0\",\"name\":\"release-approval\",\"preview_assets\":[{\"alt\":\"The board with four steps\",\"digest\":\"sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd\",\"media_type\":\"image/png\"},{\"alt\":\"One item at the approval\",\"digest\":\"sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0\",\"media_type\":\"image/webp\"}],\"repo_url\":\"https://github.com/example-org/release-approval\",\"tagline\":\"Plan, review and release with one approval\",\"tags\":[\"approval\",\"release\"],\"version\":\"1.2.0\"}",
+      "entry_digest": "sha256:dade469362337f7753a813f07ea0b05accb12c91c169424604486b04a4f8bf72"
     },
     {
       "id": "tags-removed",
@@ -867,9 +867,9 @@
         "icon_url": "https://apps.workfort.dev/icons/release-approval.png",
         "tags": [],
         "min_flow_version": "0.210.0",
-        "bundle_digest": "sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b",
-        "bundle_size_bytes": 4033,
-        "bundle_url": "/workflows/sha256/1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b.json",
+        "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
+        "bundle_size_bytes": 4492,
+        "bundle_url": "/workflows/sha256/fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8.json",
         "preview_assets": [
           {
             "digest": "sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd",
@@ -899,10 +899,10 @@
             "wake_agent"
           ]
         },
-        "entry_digest": "sha256:c3e95ec31f24b256f820bd4cd269f3ddbcf7d54386792793769edd895903e236"
+        "entry_digest": "sha256:e9da3b211beb922d5e09f416e4178ab19c659fe8b17e1c503a8461ed8112c598"
       },
-      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"bundle_digest\":\"sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b\",\"bundle_size_bytes\":4033,\"category\":\"productivity\",\"description\":\"Plan a change, review it and release it.\\nA person approves every release — Größe 😀.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"release-approval\",\"label\":\"Release approval\",\"license\":\"Apache-2.0\",\"min_flow_version\":\"0.210.0\",\"name\":\"release-approval\",\"preview_assets\":[{\"alt\":\"The board with four steps\",\"digest\":\"sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd\",\"media_type\":\"image/png\"},{\"alt\":\"One item at the approval\",\"digest\":\"sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0\",\"media_type\":\"image/webp\"}],\"repo_url\":\"https://github.com/example-org/release-approval\",\"tagline\":\"Plan, review and release with one approval\",\"version\":\"1.2.0\"}",
-      "entry_digest": "sha256:c3e95ec31f24b256f820bd4cd269f3ddbcf7d54386792793769edd895903e236"
+      "canonical": "{\"author\":{\"name\":\"Example Org\",\"url\":\"https://example.org\"},\"bundle_digest\":\"sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8\",\"bundle_size_bytes\":4492,\"category\":\"productivity\",\"description\":\"Plan a change, review it and release it.\\nA person approves every release — Größe 😀.\",\"docs_url\":\"https://example.org/docs\",\"id\":\"release-approval\",\"label\":\"Release approval\",\"license\":\"Apache-2.0\",\"min_flow_version\":\"0.210.0\",\"name\":\"release-approval\",\"preview_assets\":[{\"alt\":\"The board with four steps\",\"digest\":\"sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd\",\"media_type\":\"image/png\"},{\"alt\":\"One item at the approval\",\"digest\":\"sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0\",\"media_type\":\"image/webp\"}],\"repo_url\":\"https://github.com/example-org/release-approval\",\"tagline\":\"Plan, review and release with one approval\",\"version\":\"1.2.0\"}",
+      "entry_digest": "sha256:e9da3b211beb922d5e09f416e4178ab19c659fe8b17e1c503a8461ed8112c598"
     }
   ],
   "catalogs": [
@@ -1043,9 +1043,9 @@
               "approval"
             ],
             "min_flow_version": "0.210.0",
-            "bundle_digest": "sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b",
-            "bundle_size_bytes": 4033,
-            "bundle_url": "/workflows/sha256/1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b.json",
+            "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
+            "bundle_size_bytes": 4492,
+            "bundle_url": "/workflows/sha256/fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8.json",
             "preview_assets": [
               {
                 "digest": "sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd",
@@ -1075,7 +1075,7 @@
                 "wake_agent"
               ]
             },
-            "entry_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4"
+            "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6"
           },
           {
             "id": "todo",
@@ -1136,9 +1136,9 @@
               "approval"
             ],
             "min_flow_version": "0.210.0",
-            "bundle_digest": "sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b",
-            "bundle_size_bytes": 4033,
-            "bundle_url": "/workflows/sha256/1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b.json",
+            "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
+            "bundle_size_bytes": 4492,
+            "bundle_url": "/workflows/sha256/fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8.json",
             "preview_assets": [
               {
                 "digest": "sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd",
@@ -1168,7 +1168,7 @@
                 "wake_agent"
               ]
             },
-            "entry_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4"
+            "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6"
           }
         ]
       }
@@ -1446,9 +1446,9 @@
                 "approval"
               ],
               "min_flow_version": "0.210.0",
-              "bundle_digest": "sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b",
-              "bundle_size_bytes": 4033,
-              "bundle_url": "/workflows/sha256/1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b.json",
+              "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
+              "bundle_size_bytes": 4492,
+              "bundle_url": "/workflows/sha256/fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8.json",
               "preview_assets": [
                 {
                   "digest": "sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd",
@@ -1478,7 +1478,7 @@
                   "wake_agent"
                 ]
               },
-              "entry_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4"
+              "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6"
             },
             "owner_login": "example-org",
             "created_at": "2027-01-01T00:00:00Z",
@@ -1559,9 +1559,9 @@
               "approval"
             ],
             "min_flow_version": "0.210.0",
-            "bundle_digest": "sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b",
-            "bundle_size_bytes": 4033,
-            "bundle_url": "/workflows/sha256/1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b.json",
+            "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
+            "bundle_size_bytes": 4492,
+            "bundle_url": "/workflows/sha256/fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8.json",
             "preview_assets": [
               {
                 "digest": "sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd",
@@ -1591,7 +1591,7 @@
                 "wake_agent"
               ]
             },
-            "entry_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4"
+            "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6"
           },
           "owner_login": "example-org",
           "created_at": "2027-01-01T00:00:00Z",

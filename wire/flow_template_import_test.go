@@ -356,7 +356,6 @@ func bundleProblems(b *flowv1.WorkflowBundle, reserved []string) []string {
 	bad(!bundleKeyRE.MatchString(b.Key) || flowIDRE.MatchString(b.Key), "key")
 	bad(strings.TrimSpace(b.Name) == "", "name")
 	bad(len(b.Steps) == 0 || len(b.Steps) > 64, "steps")
-	bad(len(b.PreviewExamples) > 12, "preview_examples")
 
 	steps, transitions, kinds, usedSlots := map[string]bool{}, map[string]bool{}, map[string]string{}, map[string]bool{}
 	for i, s := range b.Steps {
@@ -509,8 +508,7 @@ func bundleProblems(b *flowv1.WorkflowBundle, reserved []string) []string {
 			}
 		}
 	}
-	for i, e := range b.PreviewExamples {
-		at := fmt.Sprintf("preview_examples[%d]", i)
+	example := func(e *flowv1.WorkflowPreviewExample, at string) {
 		bad(!steps[e.Step], "%s.step", at)
 		for j, f := range e.Fields {
 			h := hints[f.Key]
@@ -532,6 +530,19 @@ func bundleProblems(b *flowv1.WorkflowBundle, reserved []string) []string {
 			bad(!ok, "%s.fields[%d]", at, j)
 		}
 	}
+	screens, examples := map[string]bool{}, 0
+	for i, s := range b.PreviewScreens {
+		at := fmt.Sprintf("preview_screens[%d]", i)
+		bad(strings.TrimSpace(s.Name) == "" || len([]rune(s.Name)) > 120 || screens[s.Name], "%s.name", at)
+		screens[s.Name] = true
+		bad(!slices.Contains([]string{"list", "board", "item", "form"}, s.Kind), "%s.kind", at)
+		bad((s.Kind == "item" || s.Kind == "form") && len(s.Items) != 1, "%s.items", at)
+		examples += len(s.Items)
+		for j, e := range s.Items {
+			example(e, fmt.Sprintf("%s.items[%d]", at, j))
+		}
+	}
+	bad(len(b.PreviewScreens) > 8 || examples > 12, "preview_screens")
 	return out
 }
 
@@ -727,10 +738,16 @@ func TestImportTemplateResponses(t *testing.T) {
 					t.Errorf("transition %s: role %q", tr.Key, r.Template.Transitions[i].RequiredRoleId)
 				}
 			}
-			// Examples never get into the template.
-			for _, e := range decoded.PreviewExamples {
-				if title, _ := json.Marshal(e.Title); bytes.Contains(raw, title) {
-					t.Errorf("the template has the example %s", title)
+			// Preview screens and their items never get into the template.
+			for _, s := range decoded.PreviewScreens {
+				texts := []string{s.Name}
+				for _, e := range s.Items {
+					texts = append(texts, e.Title)
+				}
+				for _, text := range texts {
+					if quoted, _ := json.Marshal(text); bytes.Contains(raw, quoted) {
+						t.Errorf("the template has %s of the preview", quoted)
+					}
 				}
 			}
 		})

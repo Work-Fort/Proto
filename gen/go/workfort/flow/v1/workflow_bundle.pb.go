@@ -46,10 +46,11 @@ type WorkflowBundle struct {
 	StarterRules []*WorkflowBundleRule `protobuf:"bytes,9,rep,name=starter_rules,json=starterRules,proto3" json:"starter_rules,omitempty"`
 	// Absent: Flow's standard view.
 	UiConfig *WorkflowUIConfig `protobuf:"bytes,10,opt,name=ui_config,json=uiConfig,proto3" json:"ui_config,omitempty"`
-	// Made-up items, so that a preview isn't empty. See WorkflowPreviewExample.
-	PreviewExamples []*WorkflowPreviewExample `protobuf:"bytes,11,rep,name=preview_examples,json=previewExamples,proto3" json:"preview_examples,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// What a preview shows, with made-up items. In display order: the first one is shown
+	// first. Empty: the author gives no screens. See WorkflowPreviewScreen.
+	PreviewScreens []*WorkflowPreviewScreen `protobuf:"bytes,11,rep,name=preview_screens,json=previewScreens,proto3" json:"preview_screens,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *WorkflowBundle) Reset() {
@@ -152,9 +153,9 @@ func (x *WorkflowBundle) GetUiConfig() *WorkflowUIConfig {
 	return nil
 }
 
-func (x *WorkflowBundle) GetPreviewExamples() []*WorkflowPreviewExample {
+func (x *WorkflowBundle) GetPreviewScreens() []*WorkflowPreviewScreen {
 	if x != nil {
-		return x.PreviewExamples
+		return x.PreviewScreens
 	}
 	return nil
 }
@@ -1968,12 +1969,81 @@ func (x *WorkflowContentLink) GetUrl() string {
 	return ""
 }
 
-// WorkflowPreviewExample is a made-up item for the preview of a workflow.
+// WorkflowPreviewScreen is one named screen in the preview of a workflow.
 //
-// The author writes it. Sharing a template never fills it in from real items. It is
-// covered by bundle_digest, and by every check for text, secrets and links. An import
-// ignores it: it creates no item from it, takes no default from it and doesn't keep it
-// with the template. A preview shows it without any action.
+// The author writes it, with its items. Sharing a template never fills it in from real
+// items. It is covered by bundle_digest, and by every check for text, secrets and links.
+// An import ignores it: it creates no item from it, takes no default from it and doesn't
+// keep it with the template. A preview shows it without any action.
+type WorkflowPreviewScreen struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// What people choose the screen by, such as "Requests" or "New request". Not blank, and
+	// unique in the bundle.
+	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	// "list": the items in rows.
+	// "board": the items in a column for each step.
+	// "item": the page of one item.
+	// "form": the form for a new item, filled in with the values of one item.
+	Kind string `protobuf:"bytes,2,opt,name=kind,proto3" json:"kind,omitempty"`
+	// Exactly one for "item" and "form". A "list" or "board" can be empty.
+	Items         []*WorkflowPreviewExample `protobuf:"bytes,3,rep,name=items,proto3" json:"items,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WorkflowPreviewScreen) Reset() {
+	*x = WorkflowPreviewScreen{}
+	mi := &file_workfort_flow_v1_workflow_bundle_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WorkflowPreviewScreen) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WorkflowPreviewScreen) ProtoMessage() {}
+
+func (x *WorkflowPreviewScreen) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_flow_v1_workflow_bundle_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WorkflowPreviewScreen.ProtoReflect.Descriptor instead.
+func (*WorkflowPreviewScreen) Descriptor() ([]byte, []int) {
+	return file_workfort_flow_v1_workflow_bundle_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *WorkflowPreviewScreen) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *WorkflowPreviewScreen) GetKind() string {
+	if x != nil {
+		return x.Kind
+	}
+	return ""
+}
+
+func (x *WorkflowPreviewScreen) GetItems() []*WorkflowPreviewExample {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+// WorkflowPreviewExample is a made-up item on a screen of the preview. Everything that
+// WorkflowPreviewScreen says about who writes it and what an import does holds for it.
 type WorkflowPreviewExample struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Title string                 `protobuf:"bytes,1,opt,name=title,proto3" json:"title,omitempty"`
@@ -1992,7 +2062,7 @@ type WorkflowPreviewExample struct {
 
 func (x *WorkflowPreviewExample) Reset() {
 	*x = WorkflowPreviewExample{}
-	mi := &file_workfort_flow_v1_workflow_bundle_proto_msgTypes[22]
+	mi := &file_workfort_flow_v1_workflow_bundle_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2004,7 +2074,7 @@ func (x *WorkflowPreviewExample) String() string {
 func (*WorkflowPreviewExample) ProtoMessage() {}
 
 func (x *WorkflowPreviewExample) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_flow_v1_workflow_bundle_proto_msgTypes[22]
+	mi := &file_workfort_flow_v1_workflow_bundle_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2017,7 +2087,7 @@ func (x *WorkflowPreviewExample) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkflowPreviewExample.ProtoReflect.Descriptor instead.
 func (*WorkflowPreviewExample) Descriptor() ([]byte, []int) {
-	return file_workfort_flow_v1_workflow_bundle_proto_rawDescGZIP(), []int{22}
+	return file_workfort_flow_v1_workflow_bundle_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *WorkflowPreviewExample) GetTitle() string {
@@ -2081,7 +2151,7 @@ type WorkflowPreviewField struct {
 
 func (x *WorkflowPreviewField) Reset() {
 	*x = WorkflowPreviewField{}
-	mi := &file_workfort_flow_v1_workflow_bundle_proto_msgTypes[23]
+	mi := &file_workfort_flow_v1_workflow_bundle_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2093,7 +2163,7 @@ func (x *WorkflowPreviewField) String() string {
 func (*WorkflowPreviewField) ProtoMessage() {}
 
 func (x *WorkflowPreviewField) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_flow_v1_workflow_bundle_proto_msgTypes[23]
+	mi := &file_workfort_flow_v1_workflow_bundle_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2106,7 +2176,7 @@ func (x *WorkflowPreviewField) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkflowPreviewField.ProtoReflect.Descriptor instead.
 func (*WorkflowPreviewField) Descriptor() ([]byte, []int) {
-	return file_workfort_flow_v1_workflow_bundle_proto_rawDescGZIP(), []int{23}
+	return file_workfort_flow_v1_workflow_bundle_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *WorkflowPreviewField) GetKey() string {
@@ -2202,7 +2272,7 @@ type WorkflowPreviewTextList struct {
 
 func (x *WorkflowPreviewTextList) Reset() {
 	*x = WorkflowPreviewTextList{}
-	mi := &file_workfort_flow_v1_workflow_bundle_proto_msgTypes[24]
+	mi := &file_workfort_flow_v1_workflow_bundle_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2214,7 +2284,7 @@ func (x *WorkflowPreviewTextList) String() string {
 func (*WorkflowPreviewTextList) ProtoMessage() {}
 
 func (x *WorkflowPreviewTextList) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_flow_v1_workflow_bundle_proto_msgTypes[24]
+	mi := &file_workfort_flow_v1_workflow_bundle_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2227,7 +2297,7 @@ func (x *WorkflowPreviewTextList) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use WorkflowPreviewTextList.ProtoReflect.Descriptor instead.
 func (*WorkflowPreviewTextList) Descriptor() ([]byte, []int) {
-	return file_workfort_flow_v1_workflow_bundle_proto_rawDescGZIP(), []int{24}
+	return file_workfort_flow_v1_workflow_bundle_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *WorkflowPreviewTextList) GetItems() []string {
@@ -2241,7 +2311,7 @@ var File_workfort_flow_v1_workflow_bundle_proto protoreflect.FileDescriptor
 
 const file_workfort_flow_v1_workflow_bundle_proto_rawDesc = "" +
 	"\n" +
-	"&workfort/flow/v1/workflow_bundle.proto\x12\x10workfort.flow.v1\"\xe2\x04\n" +
+	"&workfort/flow/v1/workflow_bundle.proto\x12\x10workfort.flow.v1\"\xdf\x04\n" +
 	"\x0eWorkflowBundle\x12%\n" +
 	"\x0eschema_version\x18\x01 \x01(\rR\rschemaVersion\x12\x10\n" +
 	"\x03key\x18\x02 \x01(\tR\x03key\x12\x12\n" +
@@ -2253,8 +2323,8 @@ const file_workfort_flow_v1_workflow_bundle_proto_rawDesc = "" +
 	"\x05hooks\x18\b \x03(\v2$.workfort.flow.v1.WorkflowBundleHookR\x05hooks\x12I\n" +
 	"\rstarter_rules\x18\t \x03(\v2$.workfort.flow.v1.WorkflowBundleRuleR\fstarterRules\x12?\n" +
 	"\tui_config\x18\n" +
-	" \x01(\v2\".workfort.flow.v1.WorkflowUIConfigR\buiConfig\x12S\n" +
-	"\x10preview_examples\x18\v \x03(\v2(.workfort.flow.v1.WorkflowPreviewExampleR\x0fpreviewExamples\"\x8e\x01\n" +
+	" \x01(\v2\".workfort.flow.v1.WorkflowUIConfigR\buiConfig\x12P\n" +
+	"\x0fpreview_screens\x18\v \x03(\v2'.workfort.flow.v1.WorkflowPreviewScreenR\x0epreviewScreens\"\x8e\x01\n" +
 	"\x12WorkflowBundleSlot\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x12\n" +
 	"\x04kind\x18\x02 \x01(\tR\x04kind\x12\x14\n" +
@@ -2406,7 +2476,11 @@ const file_workfort_flow_v1_workflow_bundle_proto_rawDesc = "" +
 	"\x05links\x18\x06 \x03(\v2%.workfort.flow.v1.WorkflowContentLinkR\x05links\"=\n" +
 	"\x13WorkflowContentLink\x12\x14\n" +
 	"\x05label\x18\x01 \x01(\tR\x05label\x12\x10\n" +
-	"\x03url\x18\x02 \x01(\tR\x03url\"\xd4\x01\n" +
+	"\x03url\x18\x02 \x01(\tR\x03url\"\x7f\n" +
+	"\x15WorkflowPreviewScreen\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x12\n" +
+	"\x04kind\x18\x02 \x01(\tR\x04kind\x12>\n" +
+	"\x05items\x18\x03 \x03(\v2(.workfort.flow.v1.WorkflowPreviewExampleR\x05items\"\xd4\x01\n" +
 	"\x16WorkflowPreviewExample\x12\x14\n" +
 	"\x05title\x18\x01 \x01(\tR\x05title\x12 \n" +
 	"\vdescription\x18\x02 \x01(\tR\vdescription\x12\x12\n" +
@@ -2436,7 +2510,7 @@ func file_workfort_flow_v1_workflow_bundle_proto_rawDescGZIP() []byte {
 	return file_workfort_flow_v1_workflow_bundle_proto_rawDescData
 }
 
-var file_workfort_flow_v1_workflow_bundle_proto_msgTypes = make([]protoimpl.MessageInfo, 28)
+var file_workfort_flow_v1_workflow_bundle_proto_msgTypes = make([]protoimpl.MessageInfo, 29)
 var file_workfort_flow_v1_workflow_bundle_proto_goTypes = []any{
 	(*WorkflowBundle)(nil),               // 0: workfort.flow.v1.WorkflowBundle
 	(*WorkflowBundleSlot)(nil),           // 1: workfort.flow.v1.WorkflowBundleSlot
@@ -2460,12 +2534,13 @@ var file_workfort_flow_v1_workflow_bundle_proto_goTypes = []any{
 	(*WorkflowFieldHint)(nil),            // 19: workfort.flow.v1.WorkflowFieldHint
 	(*WorkflowContentBlock)(nil),         // 20: workfort.flow.v1.WorkflowContentBlock
 	(*WorkflowContentLink)(nil),          // 21: workfort.flow.v1.WorkflowContentLink
-	(*WorkflowPreviewExample)(nil),       // 22: workfort.flow.v1.WorkflowPreviewExample
-	(*WorkflowPreviewField)(nil),         // 23: workfort.flow.v1.WorkflowPreviewField
-	(*WorkflowPreviewTextList)(nil),      // 24: workfort.flow.v1.WorkflowPreviewTextList
-	nil,                                  // 25: workfort.flow.v1.WorkflowBundleRule.VarsEntry
-	nil,                                  // 26: workfort.flow.v1.WorkflowBundleCreateItem.FieldsEntry
-	nil,                                  // 27: workfort.flow.v1.WorkflowBundleUpdateFields.FieldsEntry
+	(*WorkflowPreviewScreen)(nil),        // 22: workfort.flow.v1.WorkflowPreviewScreen
+	(*WorkflowPreviewExample)(nil),       // 23: workfort.flow.v1.WorkflowPreviewExample
+	(*WorkflowPreviewField)(nil),         // 24: workfort.flow.v1.WorkflowPreviewField
+	(*WorkflowPreviewTextList)(nil),      // 25: workfort.flow.v1.WorkflowPreviewTextList
+	nil,                                  // 26: workfort.flow.v1.WorkflowBundleRule.VarsEntry
+	nil,                                  // 27: workfort.flow.v1.WorkflowBundleCreateItem.FieldsEntry
+	nil,                                  // 28: workfort.flow.v1.WorkflowBundleUpdateFields.FieldsEntry
 }
 var file_workfort_flow_v1_workflow_bundle_proto_depIdxs = []int32{
 	2,  // 0: workfort.flow.v1.WorkflowBundle.steps:type_name -> workfort.flow.v1.WorkflowBundleStep
@@ -2474,10 +2549,10 @@ var file_workfort_flow_v1_workflow_bundle_proto_depIdxs = []int32{
 	6,  // 3: workfort.flow.v1.WorkflowBundle.hooks:type_name -> workfort.flow.v1.WorkflowBundleHook
 	7,  // 4: workfort.flow.v1.WorkflowBundle.starter_rules:type_name -> workfort.flow.v1.WorkflowBundleRule
 	18, // 5: workfort.flow.v1.WorkflowBundle.ui_config:type_name -> workfort.flow.v1.WorkflowUIConfig
-	22, // 6: workfort.flow.v1.WorkflowBundle.preview_examples:type_name -> workfort.flow.v1.WorkflowPreviewExample
+	22, // 6: workfort.flow.v1.WorkflowBundle.preview_screens:type_name -> workfort.flow.v1.WorkflowPreviewScreen
 	3,  // 7: workfort.flow.v1.WorkflowBundleStep.approval:type_name -> workfort.flow.v1.WorkflowBundleApproval
 	4,  // 8: workfort.flow.v1.WorkflowBundleStep.timed_wake:type_name -> workfort.flow.v1.WorkflowBundleTimedWake
-	25, // 9: workfort.flow.v1.WorkflowBundleRule.vars:type_name -> workfort.flow.v1.WorkflowBundleRule.VarsEntry
+	26, // 9: workfort.flow.v1.WorkflowBundleRule.vars:type_name -> workfort.flow.v1.WorkflowBundleRule.VarsEntry
 	8,  // 10: workfort.flow.v1.WorkflowBundleRule.actions:type_name -> workfort.flow.v1.WorkflowBundleRuleAction
 	9,  // 11: workfort.flow.v1.WorkflowBundleRuleAction.create_item:type_name -> workfort.flow.v1.WorkflowBundleCreateItem
 	10, // 12: workfort.flow.v1.WorkflowBundleRuleAction.transition:type_name -> workfort.flow.v1.WorkflowBundleMoveItem
@@ -2487,19 +2562,20 @@ var file_workfort_flow_v1_workflow_bundle_proto_depIdxs = []int32{
 	14, // 16: workfort.flow.v1.WorkflowBundleRuleAction.gate_card:type_name -> workfort.flow.v1.WorkflowBundleGateCard
 	16, // 17: workfort.flow.v1.WorkflowBundleRuleAction.restart_worker:type_name -> workfort.flow.v1.WorkflowBundleRestartWorker
 	17, // 18: workfort.flow.v1.WorkflowBundleRuleAction.wake:type_name -> workfort.flow.v1.WorkflowBundleWake
-	26, // 19: workfort.flow.v1.WorkflowBundleCreateItem.fields:type_name -> workfort.flow.v1.WorkflowBundleCreateItem.FieldsEntry
-	27, // 20: workfort.flow.v1.WorkflowBundleUpdateFields.fields:type_name -> workfort.flow.v1.WorkflowBundleUpdateFields.FieldsEntry
+	27, // 19: workfort.flow.v1.WorkflowBundleCreateItem.fields:type_name -> workfort.flow.v1.WorkflowBundleCreateItem.FieldsEntry
+	28, // 20: workfort.flow.v1.WorkflowBundleUpdateFields.fields:type_name -> workfort.flow.v1.WorkflowBundleUpdateFields.FieldsEntry
 	15, // 21: workfort.flow.v1.WorkflowBundleGateCard.options:type_name -> workfort.flow.v1.WorkflowBundleGateCardOption
 	19, // 22: workfort.flow.v1.WorkflowUIConfig.field_hints:type_name -> workfort.flow.v1.WorkflowFieldHint
 	20, // 23: workfort.flow.v1.WorkflowUIConfig.content_blocks:type_name -> workfort.flow.v1.WorkflowContentBlock
 	21, // 24: workfort.flow.v1.WorkflowContentBlock.links:type_name -> workfort.flow.v1.WorkflowContentLink
-	23, // 25: workfort.flow.v1.WorkflowPreviewExample.fields:type_name -> workfort.flow.v1.WorkflowPreviewField
-	24, // 26: workfort.flow.v1.WorkflowPreviewField.text_list:type_name -> workfort.flow.v1.WorkflowPreviewTextList
-	27, // [27:27] is the sub-list for method output_type
-	27, // [27:27] is the sub-list for method input_type
-	27, // [27:27] is the sub-list for extension type_name
-	27, // [27:27] is the sub-list for extension extendee
-	0,  // [0:27] is the sub-list for field type_name
+	23, // 25: workfort.flow.v1.WorkflowPreviewScreen.items:type_name -> workfort.flow.v1.WorkflowPreviewExample
+	24, // 26: workfort.flow.v1.WorkflowPreviewExample.fields:type_name -> workfort.flow.v1.WorkflowPreviewField
+	25, // 27: workfort.flow.v1.WorkflowPreviewField.text_list:type_name -> workfort.flow.v1.WorkflowPreviewTextList
+	28, // [28:28] is the sub-list for method output_type
+	28, // [28:28] is the sub-list for method input_type
+	28, // [28:28] is the sub-list for extension type_name
+	28, // [28:28] is the sub-list for extension extendee
+	0,  // [0:28] is the sub-list for field type_name
 }
 
 func init() { file_workfort_flow_v1_workflow_bundle_proto_init() }
@@ -2518,7 +2594,7 @@ func file_workfort_flow_v1_workflow_bundle_proto_init() {
 		(*WorkflowBundleRuleAction_RestartWorker)(nil),
 		(*WorkflowBundleRuleAction_Wake)(nil),
 	}
-	file_workfort_flow_v1_workflow_bundle_proto_msgTypes[23].OneofWrappers = []any{
+	file_workfort_flow_v1_workflow_bundle_proto_msgTypes[24].OneofWrappers = []any{
 		(*WorkflowPreviewField_Text)(nil),
 		(*WorkflowPreviewField_TextList)(nil),
 		(*WorkflowPreviewField_Number)(nil),
@@ -2530,7 +2606,7 @@ func file_workfort_flow_v1_workflow_bundle_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_flow_v1_workflow_bundle_proto_rawDesc), len(file_workfort_flow_v1_workflow_bundle_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   28,
+			NumMessages:   29,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

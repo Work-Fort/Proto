@@ -78,8 +78,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
 // ------
 //   steps 64, transitions 256, slots 32, hooks 128, rules 50, actions of a rule 10,
 //   field hints 64, options of a hint 50, content blocks 32, links of a block 10,
-//   preview examples 12, fields of an example 32, and 32 entries in any other list or
-//   map.
+//   preview screens 8, preview examples 12 on all screens together, fields of an example
+//   32, and 32 entries in any other list or map.
 //   Characters: names and labels 120, descriptions, prompts, messages and other long
 //   texts 4000, values in a preview example 2000, URLs 2048.
 
@@ -107,8 +107,9 @@ message WorkflowBundle {
   repeated WorkflowBundleRule starter_rules = 9;
   // Absent: Flow's standard view.
   WorkflowUIConfig ui_config = 10;
-  // Made-up items, so that a preview isn't empty. See WorkflowPreviewExample.
-  repeated WorkflowPreviewExample preview_examples = 11;
+  // What a preview shows, with made-up items. In display order: the first one is shown
+  // first. Empty: the author gives no screens. See WorkflowPreviewScreen.
+  repeated WorkflowPreviewScreen preview_screens = 11;
 }
 
 // WorkflowBundleSlot is something that only the importing Fort can name.
@@ -436,12 +437,27 @@ message WorkflowContentLink {
   string url = 2;
 }
 
-// WorkflowPreviewExample is a made-up item for the preview of a workflow.
+// WorkflowPreviewScreen is one named screen in the preview of a workflow.
 //
-// The author writes it. Sharing a template never fills it in from real items. It is
-// covered by bundle_digest, and by every check for text, secrets and links. An import
-// ignores it: it creates no item from it, takes no default from it and doesn't keep it
-// with the template. A preview shows it without any action.
+// The author writes it, with its items. Sharing a template never fills it in from real
+// items. It is covered by bundle_digest, and by every check for text, secrets and links.
+// An import ignores it: it creates no item from it, takes no default from it and doesn't
+// keep it with the template. A preview shows it without any action.
+message WorkflowPreviewScreen {
+  // What people choose the screen by, such as "Requests" or "New request". Not blank, and
+  // unique in the bundle.
+  string name = 1;
+  // "list": the items in rows.
+  // "board": the items in a column for each step.
+  // "item": the page of one item.
+  // "form": the form for a new item, filled in with the values of one item.
+  string kind = 2;
+  // Exactly one for "item" and "form". A "list" or "board" can be empty.
+  repeated WorkflowPreviewExample items = 3;
+}
+
+// WorkflowPreviewExample is a made-up item on a screen of the preview. Everything that
+// WorkflowPreviewScreen says about who writes it and what an import does holds for it.
 message WorkflowPreviewExample {
   string title = 1;
   // Multiline.

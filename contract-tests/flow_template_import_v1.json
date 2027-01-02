@@ -318,47 +318,95 @@
             }
           ]
         },
-        "preview_examples": [
+        "preview_screens": [
           {
-            "title": "Faster search — Größe 😀",
-            "step": "approval",
-            "priority": "high",
-            "tags": [
-              "search"
-            ],
-            "fields": [
+            "name": "All releases",
+            "kind": "board",
+            "items": [
               {
-                "key": "risk",
-                "text": "low"
+                "title": "Faster search — Größe 😀",
+                "step": "approval",
+                "priority": "high",
+                "tags": [
+                  "search"
+                ],
+                "fields": [
+                  {
+                    "key": "risk",
+                    "text": "low"
+                  },
+                  {
+                    "key": "checks",
+                    "text_list": {
+                      "items": [
+                        "Tests pass",
+                        "Notes written"
+                      ]
+                    }
+                  },
+                  {
+                    "key": "progress",
+                    "number": "87.5"
+                  },
+                  {
+                    "key": "announce",
+                    "boolean": false
+                  }
+                ]
               },
               {
-                "key": "checks",
-                "text_list": {
-                  "items": [
-                    "Tests pass",
-                    "Notes written"
-                  ]
-                }
-              },
-              {
-                "key": "progress",
-                "number": "87.5"
-              },
-              {
-                "key": "announce",
-                "boolean": false
+                "title": "New sign-in page",
+                "step": "planned"
               }
             ]
           },
           {
-            "title": "New sign-in page",
-            "step": "planned"
+            "name": "Waiting for approval",
+            "kind": "list",
+            "items": [
+              {
+                "title": "Shorter start page",
+                "step": "approval"
+              }
+            ]
+          },
+          {
+            "name": "One release",
+            "kind": "item",
+            "items": [
+              {
+                "title": "Export as a table",
+                "step": "in_progress",
+                "fields": [
+                  {
+                    "key": "notes",
+                    "text": "Works with **large** files.\nNeeds a guide."
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "New release",
+            "kind": "form",
+            "items": [
+              {
+                "title": "Dark colors",
+                "step": "planned",
+                "fields": [
+                  {
+                    "key": "risk",
+                    "text": "high"
+                  }
+                ]
+              }
+            ]
           }
         ]
       },
-      "canonical": "{\"description\":\"Plan a change, review it and release it.\\nA person approves every release.\",\"hooks\":[{\"action\":\"require_commits\",\"adapter_type\":\"git-forge\",\"transition\":\"submit\"},{\"action\":\"submit_job\",\"adapter_type\":\"nexus\",\"job_slot\":\"checks\",\"transition\":\"submit\"},{\"action\":\"merge_pr\",\"adapter_type\":\"git-forge\",\"transition\":\"release\"},{\"action\":\"post_message\",\"adapter_type\":\"chat\",\"channel_slot\":\"news\",\"mention_field\":\"requester\",\"text\":\"Released: {{item.title}} ({{item.fields.risk | default('no')}} risk)\",\"transition\":\"release\"},{\"action\":\"close_without_publishing\",\"adapter_type\":\"flow\",\"transition\":\"drop\"}],\"key\":\"release-approval\",\"name\":\"Release approval\",\"preview_examples\":[{\"fields\":[{\"key\":\"risk\",\"text\":\"low\"},{\"key\":\"checks\",\"text_list\":{\"items\":[\"Tests pass\",\"Notes written\"]}},{\"key\":\"progress\",\"number\":\"87.5\"},{\"boolean\":false,\"key\":\"announce\"}],\"priority\":\"high\",\"step\":\"approval\",\"tags\":[\"search\"],\"title\":\"Faster search — Größe 😀\"},{\"step\":\"planned\",\"title\":\"New sign-in page\"}],\"schema_version\":1,\"slots\":[{\"key\":\"approvers\",\"kind\":\"role\",\"label\":\"Who approves a release\"},{\"key\":\"reviewer\",\"kind\":\"agent\",\"label\":\"Agent that reviews changes\"},{\"description\":\"Gets a message for every release.\",\"key\":\"news\",\"kind\":\"channel\",\"label\":\"Channel for updates\"},{\"key\":\"checks\",\"kind\":\"job\",\"label\":\"Job that runs the checks\",\"optional\":true}],\"starter_rules\":[{\"actions\":[{\"wake\":{\"agent_slot\":\"reviewer\",\"prompt\":\"This item has not moved for a day. Find out why.\"}}],\"after\":\"24h\",\"cooldown\":\"24h\",\"key\":\"nudge\",\"on\":\"item.stale\",\"when\":\"item.step == \\\"in_progress\\\"\"},{\"actions\":[{\"gate_card\":{\"allow_other\":true,\"channel_slot\":\"news\",\"options\":[{\"action\":\"approve\",\"label\":\"Release it\",\"transition\":\"release\"}],\"question\":\"{{team}}: release {{item.title}}?\"}},{\"optional\":true,\"update_fields\":{\"fields\":{\"asked\":\"yes\"}}}],\"failure_notice\":\"Could not ask about {{item.title}}: {{error}}\",\"key\":\"ask\",\"on\":\"item.entered_step\",\"vars\":{\"team\":\"Release\"},\"when\":\"step == \\\"approval\\\"\"}],\"steps\":[{\"key\":\"planned\",\"name\":\"Planned\",\"timed_wake\":{\"at_field\":\"due_on\",\"default_time_utc\":\"08:00\",\"only_in_step\":false,\"prompt\":\"{{item.title}} ({{work_item_id}}) is due today. Start it or say why not.\"},\"type\":\"task\"},{\"key\":\"in_progress\",\"name\":\"In progress\",\"timed_wake\":{\"agent_slot\":\"reviewer\",\"at_field\":\"remind_at\",\"prompt\":\"Ask how {{item.title}} is going.\"},\"type\":\"task\"},{\"approval\":{\"approver_role_slot\":\"approvers\",\"human_only\":true,\"mode\":\"any\",\"no_self_approval\":true,\"rejection_step\":\"in_progress\",\"required_approvers\":1,\"subject_kind\":\"work_item_content\"},\"key\":\"approval\",\"name\":\"Approval\",\"type\":\"gate\"},{\"key\":\"released\",\"name\":\"Released\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"planned\",\"key\":\"start\",\"name\":\"Start\",\"to_step\":\"in_progress\"},{\"from_step\":\"in_progress\",\"guard\":\"item.fields.risk != \\\"high\\\" || size(item.fields.checks) > 0\",\"key\":\"submit\",\"name\":\"Submit for approval\",\"to_step\":\"approval\"},{\"from_step\":\"approval\",\"key\":\"release\",\"name\":\"Release\",\"required_role_slot\":\"approvers\",\"to_step\":\"released\"},{\"from_step\":\"planned\",\"key\":\"drop\",\"name\":\"Close\",\"to_step\":\"released\"}],\"ui_config\":{\"card_fields\":[\"priority\",\"risk\"],\"collapsed_steps\":[\"released\"],\"content_blocks\":[{\"fields\":[\"risk\",\"announce\"],\"type\":\"facts\"},{\"label\":\"What to do\",\"text\":\"Fill in the **checks** before you submit.\",\"type\":\"text\"},{\"field\":\"checks\",\"label\":\"Checks\",\"type\":\"checklist\"},{\"field\":\"progress\",\"type\":\"progress\"},{\"type\":\"images\"},{\"links\":[{\"label\":\"Release guide\",\"url\":\"https://example.org/releases\"}],\"type\":\"links\"},{\"field\":\"notes\",\"label\":\"Notes\",\"type\":\"response\"}],\"default_view\":\"kanban\",\"field_hints\":[{\"key\":\"risk\",\"label\":\"Risk\",\"options\":[\"low\",\"high\"],\"required\":true,\"type\":\"enum\"},{\"key\":\"checks\",\"label\":\"Checks\",\"type\":\"string_list\"},{\"key\":\"progress\",\"label\":\"Progress\",\"type\":\"number\"},{\"key\":\"announce\",\"label\":\"Announce it\",\"type\":\"boolean\"},{\"key\":\"notes\",\"label\":\"Notes\",\"type\":\"markdown\"}],\"table_columns\":[\"title\",\"step\",\"risk\"],\"views\":[\"kanban\",\"list\"]}}",
-      "bundle_digest": "sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b",
-      "bundle_size_bytes": 4033
+      "canonical": "{\"description\":\"Plan a change, review it and release it.\\nA person approves every release.\",\"hooks\":[{\"action\":\"require_commits\",\"adapter_type\":\"git-forge\",\"transition\":\"submit\"},{\"action\":\"submit_job\",\"adapter_type\":\"nexus\",\"job_slot\":\"checks\",\"transition\":\"submit\"},{\"action\":\"merge_pr\",\"adapter_type\":\"git-forge\",\"transition\":\"release\"},{\"action\":\"post_message\",\"adapter_type\":\"chat\",\"channel_slot\":\"news\",\"mention_field\":\"requester\",\"text\":\"Released: {{item.title}} ({{item.fields.risk | default('no')}} risk)\",\"transition\":\"release\"},{\"action\":\"close_without_publishing\",\"adapter_type\":\"flow\",\"transition\":\"drop\"}],\"key\":\"release-approval\",\"name\":\"Release approval\",\"preview_screens\":[{\"items\":[{\"fields\":[{\"key\":\"risk\",\"text\":\"low\"},{\"key\":\"checks\",\"text_list\":{\"items\":[\"Tests pass\",\"Notes written\"]}},{\"key\":\"progress\",\"number\":\"87.5\"},{\"boolean\":false,\"key\":\"announce\"}],\"priority\":\"high\",\"step\":\"approval\",\"tags\":[\"search\"],\"title\":\"Faster search — Größe 😀\"},{\"step\":\"planned\",\"title\":\"New sign-in page\"}],\"kind\":\"board\",\"name\":\"All releases\"},{\"items\":[{\"step\":\"approval\",\"title\":\"Shorter start page\"}],\"kind\":\"list\",\"name\":\"Waiting for approval\"},{\"items\":[{\"fields\":[{\"key\":\"notes\",\"text\":\"Works with **large** files.\\nNeeds a guide.\"}],\"step\":\"in_progress\",\"title\":\"Export as a table\"}],\"kind\":\"item\",\"name\":\"One release\"},{\"items\":[{\"fields\":[{\"key\":\"risk\",\"text\":\"high\"}],\"step\":\"planned\",\"title\":\"Dark colors\"}],\"kind\":\"form\",\"name\":\"New release\"}],\"schema_version\":1,\"slots\":[{\"key\":\"approvers\",\"kind\":\"role\",\"label\":\"Who approves a release\"},{\"key\":\"reviewer\",\"kind\":\"agent\",\"label\":\"Agent that reviews changes\"},{\"description\":\"Gets a message for every release.\",\"key\":\"news\",\"kind\":\"channel\",\"label\":\"Channel for updates\"},{\"key\":\"checks\",\"kind\":\"job\",\"label\":\"Job that runs the checks\",\"optional\":true}],\"starter_rules\":[{\"actions\":[{\"wake\":{\"agent_slot\":\"reviewer\",\"prompt\":\"This item has not moved for a day. Find out why.\"}}],\"after\":\"24h\",\"cooldown\":\"24h\",\"key\":\"nudge\",\"on\":\"item.stale\",\"when\":\"item.step == \\\"in_progress\\\"\"},{\"actions\":[{\"gate_card\":{\"allow_other\":true,\"channel_slot\":\"news\",\"options\":[{\"action\":\"approve\",\"label\":\"Release it\",\"transition\":\"release\"}],\"question\":\"{{team}}: release {{item.title}}?\"}},{\"optional\":true,\"update_fields\":{\"fields\":{\"asked\":\"yes\"}}}],\"failure_notice\":\"Could not ask about {{item.title}}: {{error}}\",\"key\":\"ask\",\"on\":\"item.entered_step\",\"vars\":{\"team\":\"Release\"},\"when\":\"step == \\\"approval\\\"\"}],\"steps\":[{\"key\":\"planned\",\"name\":\"Planned\",\"timed_wake\":{\"at_field\":\"due_on\",\"default_time_utc\":\"08:00\",\"only_in_step\":false,\"prompt\":\"{{item.title}} ({{work_item_id}}) is due today. Start it or say why not.\"},\"type\":\"task\"},{\"key\":\"in_progress\",\"name\":\"In progress\",\"timed_wake\":{\"agent_slot\":\"reviewer\",\"at_field\":\"remind_at\",\"prompt\":\"Ask how {{item.title}} is going.\"},\"type\":\"task\"},{\"approval\":{\"approver_role_slot\":\"approvers\",\"human_only\":true,\"mode\":\"any\",\"no_self_approval\":true,\"rejection_step\":\"in_progress\",\"required_approvers\":1,\"subject_kind\":\"work_item_content\"},\"key\":\"approval\",\"name\":\"Approval\",\"type\":\"gate\"},{\"key\":\"released\",\"name\":\"Released\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"planned\",\"key\":\"start\",\"name\":\"Start\",\"to_step\":\"in_progress\"},{\"from_step\":\"in_progress\",\"guard\":\"item.fields.risk != \\\"high\\\" || size(item.fields.checks) > 0\",\"key\":\"submit\",\"name\":\"Submit for approval\",\"to_step\":\"approval\"},{\"from_step\":\"approval\",\"key\":\"release\",\"name\":\"Release\",\"required_role_slot\":\"approvers\",\"to_step\":\"released\"},{\"from_step\":\"planned\",\"key\":\"drop\",\"name\":\"Close\",\"to_step\":\"released\"}],\"ui_config\":{\"card_fields\":[\"priority\",\"risk\"],\"collapsed_steps\":[\"released\"],\"content_blocks\":[{\"fields\":[\"risk\",\"announce\"],\"type\":\"facts\"},{\"label\":\"What to do\",\"text\":\"Fill in the **checks** before you submit.\",\"type\":\"text\"},{\"field\":\"checks\",\"label\":\"Checks\",\"type\":\"checklist\"},{\"field\":\"progress\",\"type\":\"progress\"},{\"type\":\"images\"},{\"links\":[{\"label\":\"Release guide\",\"url\":\"https://example.org/releases\"}],\"type\":\"links\"},{\"field\":\"notes\",\"label\":\"Notes\",\"type\":\"response\"}],\"default_view\":\"kanban\",\"field_hints\":[{\"key\":\"risk\",\"label\":\"Risk\",\"options\":[\"low\",\"high\"],\"required\":true,\"type\":\"enum\"},{\"key\":\"checks\",\"label\":\"Checks\",\"type\":\"string_list\"},{\"key\":\"progress\",\"label\":\"Progress\",\"type\":\"number\"},{\"key\":\"announce\",\"label\":\"Announce it\",\"type\":\"boolean\"},{\"key\":\"notes\",\"label\":\"Notes\",\"type\":\"markdown\"}],\"table_columns\":[\"title\",\"step\",\"risk\"],\"views\":[\"kanban\",\"list\"]}}",
+      "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
+      "bundle_size_bytes": 4492
     }
   ],
   "refused_bytes": [
@@ -868,17 +916,21 @@
     {
       "id": "example-at-no-step",
       "path": [
-        "preview_examples",
+        "preview_screens",
+        0,
+        "items",
         1,
         "step"
       ],
       "value": "nowhere",
-      "location": "preview_examples[1].step"
+      "location": "preview_screens[0].items[1].step"
     },
     {
       "id": "example-of-another-type",
       "path": [
-        "preview_examples",
+        "preview_screens",
+        0,
+        "items",
         0,
         "fields",
         2
@@ -887,36 +939,250 @@
         "key": "progress",
         "text": "half"
       },
-      "location": "preview_examples[0].fields[2]"
+      "location": "preview_screens[0].items[0].fields[2]"
     },
     {
       "id": "example-with-an-unknown-option",
       "path": [
-        "preview_examples",
+        "preview_screens",
+        0,
+        "items",
         0,
         "fields",
         0,
         "text"
       ],
       "value": "medium",
-      "location": "preview_examples[0].fields[0]"
+      "location": "preview_screens[0].items[0].fields[0]"
     },
     {
       "id": "example-with-an-unknown-field",
       "path": [
-        "preview_examples",
+        "preview_screens",
+        0,
+        "items",
         0,
         "fields",
         0,
         "key"
       ],
       "value": "owner",
-      "location": "preview_examples[0].fields[0].key"
+      "location": "preview_screens[0].items[0].fields[0].key"
     },
     {
-      "id": "too-many-examples",
+      "id": "too-many-examples-on-all-screens",
       "path": [
-        "preview_examples"
+        "preview_screens"
+      ],
+      "value": [
+        {
+          "name": "One",
+          "kind": "list",
+          "items": [
+            {
+              "title": "x",
+              "step": "planned"
+            },
+            {
+              "title": "x",
+              "step": "planned"
+            },
+            {
+              "title": "x",
+              "step": "planned"
+            },
+            {
+              "title": "x",
+              "step": "planned"
+            },
+            {
+              "title": "x",
+              "step": "planned"
+            },
+            {
+              "title": "x",
+              "step": "planned"
+            },
+            {
+              "title": "x",
+              "step": "planned"
+            }
+          ]
+        },
+        {
+          "name": "Two",
+          "kind": "board",
+          "items": [
+            {
+              "title": "x",
+              "step": "planned"
+            },
+            {
+              "title": "x",
+              "step": "planned"
+            },
+            {
+              "title": "x",
+              "step": "planned"
+            },
+            {
+              "title": "x",
+              "step": "planned"
+            },
+            {
+              "title": "x",
+              "step": "planned"
+            },
+            {
+              "title": "x",
+              "step": "planned"
+            }
+          ]
+        }
+      ],
+      "location": "preview_screens"
+    },
+    {
+      "id": "too-many-screens",
+      "path": [
+        "preview_screens"
+      ],
+      "value": [
+        {
+          "name": "Screen 1",
+          "kind": "list"
+        },
+        {
+          "name": "Screen 2",
+          "kind": "list"
+        },
+        {
+          "name": "Screen 3",
+          "kind": "list"
+        },
+        {
+          "name": "Screen 4",
+          "kind": "list"
+        },
+        {
+          "name": "Screen 5",
+          "kind": "list"
+        },
+        {
+          "name": "Screen 6",
+          "kind": "list"
+        },
+        {
+          "name": "Screen 7",
+          "kind": "list"
+        },
+        {
+          "name": "Screen 8",
+          "kind": "list"
+        },
+        {
+          "name": "Screen 9",
+          "kind": "list"
+        }
+      ],
+      "location": "preview_screens"
+    },
+    {
+      "id": "screen-without-a-name",
+      "path": [
+        "preview_screens",
+        0,
+        "name"
+      ],
+      "location": "preview_screens[0].name"
+    },
+    {
+      "id": "screen-with-a-blank-name",
+      "path": [
+        "preview_screens",
+        0,
+        "name"
+      ],
+      "value": " ",
+      "location": "preview_screens[0].name"
+    },
+    {
+      "id": "screen-with-a-long-name",
+      "path": [
+        "preview_screens",
+        0,
+        "name"
+      ],
+      "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "location": "preview_screens[0].name"
+    },
+    {
+      "id": "screen-name-used-twice",
+      "path": [
+        "preview_screens",
+        1,
+        "name"
+      ],
+      "value": "All releases",
+      "location": "preview_screens[1].name"
+    },
+    {
+      "id": "hidden-in-a-screen-name",
+      "path": [
+        "preview_screens",
+        0,
+        "name"
+      ],
+      "value": "All​ releases",
+      "location": "preview_screens[0].name"
+    },
+    {
+      "id": "line-feed-in-a-screen-name",
+      "path": [
+        "preview_screens",
+        0,
+        "name"
+      ],
+      "value": "All\nreleases",
+      "location": "preview_screens[0].name"
+    },
+    {
+      "id": "hidden-in-an-example",
+      "path": [
+        "preview_screens",
+        3,
+        "items",
+        0,
+        "title"
+      ],
+      "value": "Dark‮ colors",
+      "location": "preview_screens[3].items[0].title"
+    },
+    {
+      "id": "screen-without-a-kind",
+      "path": [
+        "preview_screens",
+        0,
+        "kind"
+      ],
+      "location": "preview_screens[0].kind"
+    },
+    {
+      "id": "screen-of-an-unknown-kind",
+      "path": [
+        "preview_screens",
+        0,
+        "kind"
+      ],
+      "value": "chart",
+      "location": "preview_screens[0].kind"
+    },
+    {
+      "id": "item-screen-with-two-items",
+      "path": [
+        "preview_screens",
+        2,
+        "items"
       ],
       "value": [
         {
@@ -926,53 +1192,18 @@
         {
           "title": "x",
           "step": "planned"
-        },
-        {
-          "title": "x",
-          "step": "planned"
-        },
-        {
-          "title": "x",
-          "step": "planned"
-        },
-        {
-          "title": "x",
-          "step": "planned"
-        },
-        {
-          "title": "x",
-          "step": "planned"
-        },
-        {
-          "title": "x",
-          "step": "planned"
-        },
-        {
-          "title": "x",
-          "step": "planned"
-        },
-        {
-          "title": "x",
-          "step": "planned"
-        },
-        {
-          "title": "x",
-          "step": "planned"
-        },
-        {
-          "title": "x",
-          "step": "planned"
-        },
-        {
-          "title": "x",
-          "step": "planned"
-        },
-        {
-          "title": "x",
-          "step": "planned"
         }
       ],
-      "location": "preview_examples"
+      "location": "preview_screens[2].items"
+    },
+    {
+      "id": "form-screen-without-an-item",
+      "path": [
+        "preview_screens",
+        3,
+        "items"
+      ],
+      "location": "preview_screens[3].items"
     }
   ],
   "requests": [
@@ -981,7 +1212,7 @@
       "body": {
         "source_id": "cat_7f3a",
         "entry_id": "release-approval",
-        "expected_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4",
+        "expected_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6",
         "dry_run": true
       },
       "status": 200
@@ -991,8 +1222,8 @@
       "body": {
         "source_id": "cat_7f3a",
         "entry_id": "release-approval",
-        "expected_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4",
-        "expected_bundle_digest": "sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b"
+        "expected_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6",
+        "expected_bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8"
       },
       "status": 201
     },
@@ -1001,7 +1232,7 @@
       "body": {
         "source_id": "cat_7f3a",
         "entry_id": "release-approval",
-        "expected_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4",
+        "expected_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6",
         "key_override": "my-releases"
       },
       "status": 201
@@ -1010,7 +1241,7 @@
       "id": "no-source",
       "body": {
         "entry_id": "release-approval",
-        "expected_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4"
+        "expected_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6"
       },
       "status": 422,
       "code": "invalid_request"
@@ -1019,7 +1250,7 @@
       "id": "no-entry",
       "body": {
         "source_id": "cat_7f3a",
-        "expected_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4"
+        "expected_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6"
       },
       "status": 422,
       "code": "invalid_request"
@@ -1048,7 +1279,7 @@
       "body": {
         "source_id": "cat_7f3a",
         "entry_id": "release-approval",
-        "expected_digest": "fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4"
+        "expected_digest": "c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6"
       },
       "status": 422,
       "code": "invalid_request"
@@ -1058,7 +1289,7 @@
       "body": {
         "source_id": "cat_7f3a",
         "entry_id": "release-approval",
-        "expected_digest": "sha256:FD53F16BE53AA9804FB47231DDCB4FDCA09FC2A1D8653534C2AF94EFA70F2EE4"
+        "expected_digest": "sha256:C554A4536C1B32D7CD8749361996F38FE3716FD7FEB40E512E9A61DB641CD1E6"
       },
       "status": 422,
       "code": "invalid_request"
@@ -1068,7 +1299,7 @@
       "body": {
         "source_id": "cat_7f3a",
         "entry_id": "release-approval",
-        "expected_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4",
+        "expected_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6",
         "key_override": ""
       },
       "status": 422,
@@ -1079,7 +1310,7 @@
       "body": {
         "source_id": "cat_7f3a",
         "entry_id": "release-approval",
-        "expected_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4",
+        "expected_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6",
         "key_override": "tpl_mine"
       },
       "status": 422,
@@ -1090,7 +1321,7 @@
       "body": {
         "source_id": "cat_7f3a",
         "entry_id": "release-approval",
-        "expected_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4",
+        "expected_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6",
         "expected_bundle_digest": ""
       },
       "status": 422,
@@ -1101,7 +1332,7 @@
       "body": {
         "source_id": "cat_7f3a",
         "entry_id": "release-approval",
-        "expected_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4",
+        "expected_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6",
         "url": "https://example.org/catalog.json"
       },
       "status": 422,
@@ -1112,7 +1343,7 @@
       "body": {
         "source_id": "cat_7f3a",
         "entry_id": "release-approval",
-        "expected_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4",
+        "expected_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6",
         "bundle": {
           "schema_version": 1,
           "key": "todo",
@@ -1147,7 +1378,7 @@
       "body": {
         "source_id": "cat_unknown",
         "entry_id": "release-approval",
-        "expected_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4"
+        "expected_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6"
       },
       "status": 404,
       "code": "source_not_approved"
@@ -1157,7 +1388,7 @@
       "body": {
         "source_id": "cat_7f3a",
         "entry_id": "withdrawn",
-        "expected_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4"
+        "expected_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6"
       },
       "status": 404,
       "code": "entry_not_found"
@@ -1177,7 +1408,7 @@
       "body": {
         "source_id": "cat_7f3a",
         "entry_id": "release-approval",
-        "expected_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4",
+        "expected_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6",
         "expected_bundle_digest": "sha256:4e3dcfbe40c5a23915048c97bf049c582309ce94dd50cd21211c787df399d625"
       },
       "status": 409,
@@ -1188,7 +1419,7 @@
       "body": {
         "source_id": "cat_7f3a",
         "entry_id": "release-approval",
-        "expected_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4",
+        "expected_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6",
         "key_override": "taken"
       },
       "status": 409,
@@ -1199,7 +1430,7 @@
       "body": {
         "source_id": "cat_7f3a",
         "entry_id": "release-approval",
-        "expected_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4",
+        "expected_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6",
         "key_override": "taken",
         "dry_run": true
       },
@@ -1212,16 +1443,16 @@
       "bundle": "release-approval",
       "status": 200,
       "body": {
-        "entry_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4",
-        "bundle_digest": "sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b",
+        "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6",
+        "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
         "provenance": {
           "source_id": "cat_7f3a",
           "source_name": "Armory",
           "entry_id": "release-approval",
           "entry_label": "Release approval",
           "entry_version": "1.2.0",
-          "entry_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4",
-          "bundle_digest": "sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b"
+          "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6",
+          "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8"
         },
         "summary": {
           "name": "Release approval",
@@ -1443,16 +1674,16 @@
       "bundle": "release-approval",
       "status": 200,
       "body": {
-        "entry_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4",
-        "bundle_digest": "sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b",
+        "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6",
+        "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
         "provenance": {
           "source_id": "cat_7f3a",
           "source_name": "Armory",
           "entry_id": "release-approval",
           "entry_label": "Release approval",
           "entry_version": "1.2.0",
-          "entry_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4",
-          "bundle_digest": "sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b"
+          "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6",
+          "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8"
         },
         "summary": {
           "name": "Release approval",
@@ -1675,16 +1906,16 @@
       "bundle": "release-approval",
       "status": 201,
       "body": {
-        "entry_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4",
-        "bundle_digest": "sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b",
+        "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6",
+        "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
         "provenance": {
           "source_id": "cat_7f3a",
           "source_name": "Armory",
           "entry_id": "release-approval",
           "entry_label": "Release approval",
           "entry_version": "1.2.0",
-          "entry_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4",
-          "bundle_digest": "sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b",
+          "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6",
+          "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
           "imported_at": "2027-01-02T00:00:00Z"
         },
         "summary": {
@@ -2150,16 +2381,16 @@
       "bundle": "release-approval",
       "status": 200,
       "body": {
-        "entry_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4",
-        "bundle_digest": "sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b",
+        "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6",
+        "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
         "provenance": {
           "source_id": "cat_7f3a",
           "source_name": "Armory",
           "entry_id": "release-approval",
           "entry_label": "Release approval",
           "entry_version": "1.2.0",
-          "entry_digest": "sha256:fd53f16be53aa9804fb47231ddcb4fdca09fc2a1d8653534c2af94efa70f2ee4",
-          "bundle_digest": "sha256:1255045c340e5a0a02841aa4536445a30ea45e6e7ff9d12b26a09716ee53f35b",
+          "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6",
+          "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
           "imported_at": "2027-01-02T00:00:00Z"
         },
         "summary": {

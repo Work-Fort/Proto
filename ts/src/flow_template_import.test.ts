@@ -94,8 +94,10 @@ describe("POST /v1/templates/import", () => {
       if (step.timedWake) expect(texts).toContain(step.timedWake.prompt);
     }
     // Made-up items never leave the preview.
-    for (const { title } of readBundle(imported.canonical).previewExamples) {
-      expect(JSON.stringify(body)).not.toContain(title);
+    for (const { name, items } of readBundle(imported.canonical).previewScreens) {
+      for (const text of [name, ...items.map((item) => item.title)]) {
+        expect(JSON.stringify(body)).not.toContain(JSON.stringify(text));
+      }
     }
   });
 });

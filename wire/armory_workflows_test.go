@@ -195,6 +195,9 @@ func TestArmoryWorkflowResponses(t *testing.T) {
 			if b.BundleSizeBytes != w.BundleSizeBytes {
 				t.Errorf("%s: size %d, want %d", w.Id, w.BundleSizeBytes, b.BundleSizeBytes)
 			}
+			if hex := strings.TrimPrefix(b.BundleDigest, "sha256:"); !strings.HasSuffix(w.BundleUrl, "/"+hex+".json") {
+				t.Errorf("%s: %s is the address of another bundle", w.Id, w.BundleUrl)
+			}
 			if want := previewSummary(decodeBundle(t, b.Canonical)); !proto.Equal(w.PreviewSummary, want) {
 				t.Errorf("%s: summary\n got %v\nwant %v", w.Id, w.PreviewSummary, want)
 			}
