@@ -22,7 +22,8 @@
             "approval"
           ],
           "version": "1.2.0",
-          "source_repo": "https://git.example.com/workflows/release-approval"
+          "source_repo": "https://git.example.com/workflows/release-approval",
+          "license": "Apache-2.0"
         }
       }
     },
@@ -64,7 +65,8 @@
             "approval"
           ],
           "version": "1.2.0",
-          "source_repo": "https://git.example.com/workflows/release-approval"
+          "source_repo": "https://git.example.com/workflows/release-approval",
+          "license": "Apache-2.0"
         },
         "created_at": "2027-01-02T10:00:00Z",
         "expires_at": "2027-01-02T10:15:00Z"
@@ -115,7 +117,8 @@
             "approval"
           ],
           "version": "1.2.0",
-          "source_repo": "https://git.example.com/workflows/release-approval"
+          "source_repo": "https://git.example.com/workflows/release-approval",
+          "license": "Apache-2.0"
         }
       },
       "status": 201
@@ -376,6 +379,36 @@
           "description": "Plan a change.\nA person approves every release.",
           "category": "productivity",
           "version": ""
+        }
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "empty-license",
+      "body": {
+        "bundle": "{\"key\":\"todo\",\"name\":\"To do\",\"schema_version\":1,\"steps\":[{\"key\":\"open\",\"name\":\"Open\",\"type\":\"task\"},{\"key\":\"done\",\"name\":\"Done\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"open\",\"key\":\"finish\",\"name\":\"Finish\",\"to_step\":\"done\"}]}",
+        "metadata": {
+          "name": "Release approval",
+          "summary": "Plan, review and release with one approval",
+          "description": "Plan a change.\nA person approves every release.",
+          "category": "productivity",
+          "license": ""
+        }
+      },
+      "status": 422,
+      "code": "invalid_request"
+    },
+    {
+      "id": "license-too-long",
+      "body": {
+        "bundle": "{\"key\":\"todo\",\"name\":\"To do\",\"schema_version\":1,\"steps\":[{\"key\":\"open\",\"name\":\"Open\",\"type\":\"task\"},{\"key\":\"done\",\"name\":\"Done\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"open\",\"key\":\"finish\",\"name\":\"Finish\",\"to_step\":\"done\"}]}",
+        "metadata": {
+          "name": "Release approval",
+          "summary": "Plan, review and release with one approval",
+          "description": "Plan a change.\nA person approves every release.",
+          "category": "productivity",
+          "license": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
         }
       },
       "status": 422,

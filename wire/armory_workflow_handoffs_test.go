@@ -143,7 +143,8 @@ func validHandoffMetadata(m *armoryv1.WorkflowHandoffMetadata) bool {
 		return strings.TrimSpace(s) != "" && len([]rune(s)) <= limit && !hiddenCharacter(s, multiline)
 	}
 	if !text(m.Name, 120, false) || !text(m.Summary, 240, false) || !text(m.Description, 4000, true) || !text(m.Category, 64, false) ||
-		len(m.Tags) > 32 || m.Version != nil && !text(m.GetVersion(), 64, false) {
+		len(m.Tags) > 32 || m.Version != nil && !text(m.GetVersion(), 64, false) ||
+		m.License != nil && !text(m.GetLicense(), 64, false) {
 		return false
 	}
 	for _, tag := range m.Tags {

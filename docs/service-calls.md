@@ -277,6 +277,7 @@ Some hand-written readers would misread the generated form without an error:
   unknown keys in `POST /v1/templates/import`.
   Armory must refuse unknown keys in `POST /api/v1/workflow-handoffs` too, and Flow in
   `POST /v1/templates/{id}/export`.
+  So Armory adopts `WorkflowHandoffMetadata.license` before Flow sends it.
 - **Drain status.** Hive takes missing `auth_refs` and `secret_refs` to mean an old
   Adjutant and skips its credential check. The wire helpers leave empty lists out.
 - **Web search.** `websearch` prints `"results": []` when it finds nothing or fails.
