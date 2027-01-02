@@ -35,6 +35,12 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
 //                                                shows the file inline
 //   DELETE /v1/documents/{id}/attachments/{att_id}
 //                                                no bodies (204)
+//   POST   /v1/documents/{id}/attachments/uploads
+//                                                InitDocumentAttachmentUploadRequest
+//                                                -> InitDocumentAttachmentUploadResponse
+//   POST   /v1/documents/{id}/attachments/uploads/{upload_id}/commit
+//                                                CommitDocumentAttachmentUploadRequest
+//                                                -> DocumentAttachment
 //   POST   /v1/document-revisions/purge          PurgeDocumentRevisionsRequest
 //                                                -> PurgeDocumentRevisionsResponse
 //   GET    /v1/memory/{id}                       -> DocumentRecord
@@ -83,6 +89,23 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
 //     updated_at, in RFC 3339.
 //   - PUT on a deleted document is 404, with or without a condition. It never brings
 //     the document back; only a restore does.
+//
+// Direct uploads. When Hive keeps its attachments in an object storage, the bytes go
+// straight there and never through Hive.
+//
+//   1. Init checks that the caller may add files to the document, and the limits, and
+//      gives a pending upload with a presigned URL.
+//   2. The client sends the bytes to upload_url, as
+//      InitDocumentAttachmentUploadResponse says.
+//   3. Commit checks the caller's rights again and what is really stored, and makes
+//      the attachment.
+//
+// Until the commit the file is in no list. An upload that is never committed is
+// removed after it expires. A PUT that comes after the commit, while upload_url is
+// still valid, can't change the attachment.
+//
+// Without such a storage, and on an older Hive, clients send the file to
+// POST /v1/documents/{id}/attachments.
 
 // DocumentRecord is a role document or a memory document.
 message DocumentRecord {
@@ -243,7 +266,9 @@ message DocumentAttachment {
   string content_type = 4;
   // Size in bytes. A JSON string in ProtoJSON; readers accept a number.
   int64 size_bytes = 5;
-  // SHA-256 digest of the stored bytes, in lowercase hex.
+  // SHA-256 digest of the stored bytes, in lowercase hex. Empty when neither Hive nor
+  // the storage verified it against those bytes: it is never a hash that a client only
+  // declared, nor an ETag of the storage. Readers must accept an empty one.
   string sha256 = 6;
   // Canonical actor who uploaded the file; empty when unknown.
   string created_by = 7;
@@ -256,6 +281,52 @@ message ListDocumentAttachmentsResponse {
   // Oldest first. Left out of ProtoJSON when the document has none.
   repeated DocumentAttachment attachments = 1;
 }
+
+// InitDocumentAttachmentUploadRequest is the body of
+// POST /v1/documents/{id}/attachments/uploads. See "Direct uploads" above.
+message InitDocumentAttachmentUploadRequest {
+  string filename = 1;
+  // MIME type as the caller declares it. Hive never trusts it to show the file inline:
+  // that takes a check of the first stored bytes at commit.
+  string content_type = 2;
+  // Exact size in bytes. It is signed as the Content-Length of the PUT, so upload_url
+  // takes a body of this size only. A JSON string in ProtoJSON; readers accept a
+  // number.
+  int64 size_bytes = 3;
+  // Optional SHA-256 of the exact bytes: lowercase hex, 64 characters. It is the
+  // caller's claim: see DocumentAttachment.sha256.
+  string sha256 = 4;
+}
+
+// InitDocumentAttachmentUploadResponse is where to send the bytes. Whoever has
+// upload_url can upload until expires_at: the answer is never cached.
+message InitDocumentAttachmentUploadResponse {
+  // Opaque ID of the pending upload ("upl_..."), for the commit. It isn't the ID of
+  // the attachment.
+  string upload_id = 1;
+  // Short-lived presigned https URL of the object storage. A secret: never log it,
+  // store it or put it in prompts.
+  string upload_url = 2 [debug_redact = true];
+  // HTTP method for upload_url: "PUT".
+  string method = 3;
+  // The signed headers of the PUT, such as Content-Length, Content-Type and, when
+  // used, If-None-Match or a checksum. Send all of them exactly as they are, without
+  // an Authorization header or cookies (fetch: credentials: 'omit'); the storage
+  // refuses the PUT otherwise. Content-Type can differ from content_type of the
+  // request. Browsers don't let a script set Content-Length: leave it out there, and
+  // send a Blob of exactly size_bytes, from which the browser sets the same value.
+  map<string, string> headers = 4;
+  // When upload_url stops working.
+  google.protobuf.Timestamp expires_at = 5;
+}
+
+// CommitDocumentAttachmentUploadRequest is the body of
+// POST /v1/documents/{id}/attachments/uploads/{upload_id}/commit. It has no fields:
+// the path names the upload. The answer is the DocumentAttachment.
+//
+// Commit is idempotent per upload_id: after a lost answer, send it again. The answer is
+// the same attachment, never a second one.
+message CommitDocumentAttachmentUploadRequest {}
 
 // PurgeDocumentRevisionsRequest is the body of POST
 // /v1/document-revisions/purge. It removes the title and content of old

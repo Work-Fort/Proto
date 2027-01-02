@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/hive/v1/document_api.proto.
  */
 export const file_workfort_hive_v1_document_api: GenFile = /*@__PURE__*/
-  fileDesc("CiN3b3JrZm9ydC9oaXZlL3YxL2RvY3VtZW50X2FwaS5wcm90bxIQd29ya2ZvcnQuaGl2ZS52MSKSBAoORG9jdW1lbnRSZWNvcmQSDgoCaWQYASABKAlSAklEEhIKBGtpbmQYAiABKAlSBEtpbmQSFAoFdGl0bGUYAyABKAlSBVRpdGxlEhgKB2NvbnRlbnQYBCABKAlSB0NvbnRlbnQSFwoHcm9sZV9pZBgFIAEoCVIGUm9sZUlEEhkKCGFnZW50X2lkGAYgASgJUgdBZ2VudElEEhcKB3RlYW1faWQYByABKAlSBlRlYW1JRBIdCgpwcm9qZWN0X2lkGAggASgJUglQcm9qZWN0SUQSGwoJYXV0aG9yX2lkGAkgASgJUghBdXRob3JJRBIdCgp1cGRhdGVkX2J5GAogASgJUglVcGRhdGVkQnkSEgoEbG9hZBgLIAEoCVIETG9hZBIZCghnaXZlbl9ieRgMIAEoCVIHR2l2ZW5CeRJDCg1wcm9tb3RlZF9mcm9tGA0gAygLMh4ud29ya2ZvcnQuaGl2ZS52MS5NZW1vcnlTb3VyY2VSDFByb21vdGVkRnJvbRI5CgpjcmVhdGVkX2F0GA4gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIJQ3JlYXRlZEF0EjkKCnVwZGF0ZWRfYXQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUglVcGRhdGVkQXQSGgoIcmV2aXNpb24YECABKAVSCFJldmlzaW9uIkQKDE1lbW9yeVNvdXJjZRITCgtkb2N1bWVudF9pZBgBIAEoCRINCgVsZXZlbBgCIAEoCRIQCghvd25lcl9pZBgDIAEoCSJMChVMaXN0RG9jdW1lbnRzUmVzcG9uc2USMwoJZG9jdW1lbnRzGAEgAygLMiAud29ya2ZvcnQuaGl2ZS52MS5Eb2N1bWVudFJlY29yZCKDAQoUV3JpdGVEb2N1bWVudFJlcXVlc3QSDQoFdGl0bGUYASABKAkSFAoHY29udGVudBgCIAEoCUgAiAEBEgwKBGxvYWQYAyABKAkSGgoNYmFzZV9yZXZpc2lvbhgEIAEoBUgBiAEBQgoKCF9jb250ZW50QhAKDl9iYXNlX3JldmlzaW9uIlAKF1NlYXJjaERvY3VtZW50c1Jlc3BvbnNlEjUKBWl0ZW1zGAEgAygLMiYud29ya2ZvcnQuaGl2ZS52MS5Eb2N1bWVudFNlYXJjaFJlc3VsdCKyAQoURG9jdW1lbnRTZWFyY2hSZXN1bHQSCgoCaWQYASABKAkSDAoEa2luZBgCIAEoCRINCgV0aXRsZRgDIAEoCRILCgN1cmwYBCABKAkSDgoGc3RhdHVzGAUgASgJEhAKCHN1YnRpdGxlGAYgASgJEgwKBHRvbmUYByABKAkSLgoKdXBkYXRlZF9hdBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBKBAgIEAkiggMKF0RvY3VtZW50UmV2aXNpb25TdW1tYXJ5Eh8KC2RvY3VtZW50X2lkGAEgASgJUgpEb2N1bWVudElEEhYKBm51bWJlchgCIAEoBVIGTnVtYmVyEhIKBGtpbmQYAyABKAlSBEtpbmQSGQoIb3duZXJfaWQYBCABKAlSB093bmVySUQSFAoFdGl0bGUYBSABKAlSBVRpdGxlEhIKBGxvYWQYBiABKAlSBExvYWQSFgoGYWN0aW9uGAcgASgJUgZBY3Rpb24SFAoFYWN0b3IYCCABKAlSBUFjdG9yEjkKCmNyZWF0ZWRfYXQYCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUglDcmVhdGVkQXQSFgoGcHVyZ2VkGAogASgIUgZQdXJnZWQSNwoJcHVyZ2VkX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIIUHVyZ2VkQXQSGwoJcHVyZ2VkX2J5GAwgASgJUghQdXJnZWRCeSKVAwoQRG9jdW1lbnRSZXZpc2lvbhIfCgtkb2N1bWVudF9pZBgBIAEoCVIKRG9jdW1lbnRJRBIWCgZudW1iZXIYAiABKAVSBk51bWJlchISCgRraW5kGAMgASgJUgRLaW5kEhkKCG93bmVyX2lkGAQgASgJUgdPd25lcklEEhQKBXRpdGxlGAUgASgJUgVUaXRsZRISCgRsb2FkGAYgASgJUgRMb2FkEhYKBmFjdGlvbhgHIAEoCVIGQWN0aW9uEhQKBWFjdG9yGAggASgJUgVBY3RvchI5CgpjcmVhdGVkX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIJQ3JlYXRlZEF0EhYKBnB1cmdlZBgKIAEoCFIGUHVyZ2VkEjcKCXB1cmdlZF9hdBgLIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCFB1cmdlZEF0EhsKCXB1cmdlZF9ieRgMIAEoCVIIUHVyZ2VkQnkSGAoHY29udGVudBgNIAEoCVIHQ29udGVudCKJAQodTGlzdERvY3VtZW50UmV2aXNpb25zUmVzcG9uc2USRwoJcmV2aXNpb25zGAEgAygLMikud29ya2ZvcnQuaGl2ZS52MS5Eb2N1bWVudFJldmlzaW9uU3VtbWFyeVIJUmV2aXNpb25zEh8KC25leHRfYmVmb3JlGAIgASgFUgpOZXh0QmVmb3JlIsUBChJEb2N1bWVudEF0dGFjaG1lbnQSCgoCaWQYASABKAkSEwoLZG9jdW1lbnRfaWQYAiABKAkSEAoIZmlsZW5hbWUYAyABKAkSFAoMY29udGVudF90eXBlGAQgASgJEhIKCnNpemVfYnl0ZXMYBSABKAMSDgoGc2hhMjU2GAYgASgJEhIKCmNyZWF0ZWRfYnkYByABKAkSLgoKY3JlYXRlZF9hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiXAofTGlzdERvY3VtZW50QXR0YWNobWVudHNSZXNwb25zZRI5CgthdHRhY2htZW50cxgBIAMoCzIkLndvcmtmb3J0LmhpdmUudjEuRG9jdW1lbnRBdHRhY2htZW50ItwBCh1QdXJnZURvY3VtZW50UmV2aXNpb25zUmVxdWVzdBI1CgZ0YXJnZXQYASABKAsyJS53b3JrZm9ydC5oaXZlLnYxLkRvY3VtZW50UHVyZ2VUYXJnZXQSKgoGYmVmb3JlGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIWCglrZWVwX2xhc3QYAyABKAVIAIgBARIRCglyZXZpc2lvbnMYBCADKAUSDgoGcmVhc29uGAUgASgJEg8KB2RyeV9ydW4YBiABKAhCDAoKX2tlZXBfbGFzdCJwChNEb2N1bWVudFB1cmdlVGFyZ2V0EhAKCGRvY3VtZW50GAEgASgJEg0KBWFnZW50GAIgASgJEgwKBHRlYW0YAyABKAkSDwoHcHJvamVjdBgEIAEoCRIMCgRyb2xlGAUgASgJEgsKA29yZxgGIAEoCCJ1Ch5QdXJnZURvY3VtZW50UmV2aXNpb25zUmVzcG9uc2USHAoJZG9jdW1lbnRzGAEgASgFUglEb2N1bWVudHMSHAoJcmV2aXNpb25zGAIgASgFUglSZXZpc2lvbnMSFwoHZHJ5X3J1bhgDIAEoCFIGRHJ5UnVuIoABChxMaXN0RGVsZXRlZERvY3VtZW50c1Jlc3BvbnNlEj8KCWRvY3VtZW50cxgBIAMoCzIhLndvcmtmb3J0LmhpdmUudjEuRGVsZXRlZERvY3VtZW50UglEb2N1bWVudHMSHwoLbmV4dF9jdXJzb3IYAiABKAVSCk5leHRDdXJzb3IiuAIKD0RlbGV0ZWREb2N1bWVudBIfCgtkb2N1bWVudF9pZBgBIAEoCVIKRG9jdW1lbnRJRBISCgRraW5kGAIgASgJUgRLaW5kEhkKCG93bmVyX2lkGAMgASgJUgdPd25lcklEEiEKDG93bmVyX2V4aXN0cxgEIAEoCFILT3duZXJFeGlzdHMSFAoFdGl0bGUYBSABKAlSBVRpdGxlEhIKBGxvYWQYBiABKAlSBExvYWQSFgoGbnVtYmVyGAcgASgFUgZOdW1iZXISOQoKZGVsZXRlZF9hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCURlbGV0ZWRBdBIdCgpkZWxldGVkX2J5GAkgASgJUglEZWxldGVkQnkSFgoGcHVyZ2VkGAogASgIUgZQdXJnZWQi8gEKFEFnZW50TG9hZGVkRG9jdW1lbnRzEhkKCGFnZW50X2lkGAEgASgJUgdBZ2VudElEEioKAmF0GAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFICQXQSOwoLcmVjb3JkZWRfYXQYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUgpSZWNvcmRlZEF0Ej4KCWRvY3VtZW50cxgEIAMoCzIgLndvcmtmb3J0LmhpdmUudjEuTG9hZGVkRG9jdW1lbnRSCURvY3VtZW50cxIWCgZoaWRkZW4YBSABKAVSBkhpZGRlbiKUAQoOTG9hZGVkRG9jdW1lbnQSHwoLZG9jdW1lbnRfaWQYASABKAlSCkRvY3VtZW50SUQSFgoGbnVtYmVyGAIgASgFUgZOdW1iZXISEgoEa2luZBgDIAEoCVIES2luZBIUCgV0aXRsZRgEIAEoCVIFVGl0bGUSHwoLaGFzX2NvbnRlbnQYBSABKAhSCkhhc0NvbnRlbnRCO1o5Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2hpdmUvdjE7aGl2ZXYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("CiN3b3JrZm9ydC9oaXZlL3YxL2RvY3VtZW50X2FwaS5wcm90bxIQd29ya2ZvcnQuaGl2ZS52MSKSBAoORG9jdW1lbnRSZWNvcmQSDgoCaWQYASABKAlSAklEEhIKBGtpbmQYAiABKAlSBEtpbmQSFAoFdGl0bGUYAyABKAlSBVRpdGxlEhgKB2NvbnRlbnQYBCABKAlSB0NvbnRlbnQSFwoHcm9sZV9pZBgFIAEoCVIGUm9sZUlEEhkKCGFnZW50X2lkGAYgASgJUgdBZ2VudElEEhcKB3RlYW1faWQYByABKAlSBlRlYW1JRBIdCgpwcm9qZWN0X2lkGAggASgJUglQcm9qZWN0SUQSGwoJYXV0aG9yX2lkGAkgASgJUghBdXRob3JJRBIdCgp1cGRhdGVkX2J5GAogASgJUglVcGRhdGVkQnkSEgoEbG9hZBgLIAEoCVIETG9hZBIZCghnaXZlbl9ieRgMIAEoCVIHR2l2ZW5CeRJDCg1wcm9tb3RlZF9mcm9tGA0gAygLMh4ud29ya2ZvcnQuaGl2ZS52MS5NZW1vcnlTb3VyY2VSDFByb21vdGVkRnJvbRI5CgpjcmVhdGVkX2F0GA4gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIJQ3JlYXRlZEF0EjkKCnVwZGF0ZWRfYXQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUglVcGRhdGVkQXQSGgoIcmV2aXNpb24YECABKAVSCFJldmlzaW9uIkQKDE1lbW9yeVNvdXJjZRITCgtkb2N1bWVudF9pZBgBIAEoCRINCgVsZXZlbBgCIAEoCRIQCghvd25lcl9pZBgDIAEoCSJMChVMaXN0RG9jdW1lbnRzUmVzcG9uc2USMwoJZG9jdW1lbnRzGAEgAygLMiAud29ya2ZvcnQuaGl2ZS52MS5Eb2N1bWVudFJlY29yZCKDAQoUV3JpdGVEb2N1bWVudFJlcXVlc3QSDQoFdGl0bGUYASABKAkSFAoHY29udGVudBgCIAEoCUgAiAEBEgwKBGxvYWQYAyABKAkSGgoNYmFzZV9yZXZpc2lvbhgEIAEoBUgBiAEBQgoKCF9jb250ZW50QhAKDl9iYXNlX3JldmlzaW9uIlAKF1NlYXJjaERvY3VtZW50c1Jlc3BvbnNlEjUKBWl0ZW1zGAEgAygLMiYud29ya2ZvcnQuaGl2ZS52MS5Eb2N1bWVudFNlYXJjaFJlc3VsdCKyAQoURG9jdW1lbnRTZWFyY2hSZXN1bHQSCgoCaWQYASABKAkSDAoEa2luZBgCIAEoCRINCgV0aXRsZRgDIAEoCRILCgN1cmwYBCABKAkSDgoGc3RhdHVzGAUgASgJEhAKCHN1YnRpdGxlGAYgASgJEgwKBHRvbmUYByABKAkSLgoKdXBkYXRlZF9hdBgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBKBAgIEAkiggMKF0RvY3VtZW50UmV2aXNpb25TdW1tYXJ5Eh8KC2RvY3VtZW50X2lkGAEgASgJUgpEb2N1bWVudElEEhYKBm51bWJlchgCIAEoBVIGTnVtYmVyEhIKBGtpbmQYAyABKAlSBEtpbmQSGQoIb3duZXJfaWQYBCABKAlSB093bmVySUQSFAoFdGl0bGUYBSABKAlSBVRpdGxlEhIKBGxvYWQYBiABKAlSBExvYWQSFgoGYWN0aW9uGAcgASgJUgZBY3Rpb24SFAoFYWN0b3IYCCABKAlSBUFjdG9yEjkKCmNyZWF0ZWRfYXQYCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUglDcmVhdGVkQXQSFgoGcHVyZ2VkGAogASgIUgZQdXJnZWQSNwoJcHVyZ2VkX2F0GAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIIUHVyZ2VkQXQSGwoJcHVyZ2VkX2J5GAwgASgJUghQdXJnZWRCeSKVAwoQRG9jdW1lbnRSZXZpc2lvbhIfCgtkb2N1bWVudF9pZBgBIAEoCVIKRG9jdW1lbnRJRBIWCgZudW1iZXIYAiABKAVSBk51bWJlchISCgRraW5kGAMgASgJUgRLaW5kEhkKCG93bmVyX2lkGAQgASgJUgdPd25lcklEEhQKBXRpdGxlGAUgASgJUgVUaXRsZRISCgRsb2FkGAYgASgJUgRMb2FkEhYKBmFjdGlvbhgHIAEoCVIGQWN0aW9uEhQKBWFjdG9yGAggASgJUgVBY3RvchI5CgpjcmVhdGVkX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIJQ3JlYXRlZEF0EhYKBnB1cmdlZBgKIAEoCFIGUHVyZ2VkEjcKCXB1cmdlZF9hdBgLIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCFB1cmdlZEF0EhsKCXB1cmdlZF9ieRgMIAEoCVIIUHVyZ2VkQnkSGAoHY29udGVudBgNIAEoCVIHQ29udGVudCKJAQodTGlzdERvY3VtZW50UmV2aXNpb25zUmVzcG9uc2USRwoJcmV2aXNpb25zGAEgAygLMikud29ya2ZvcnQuaGl2ZS52MS5Eb2N1bWVudFJldmlzaW9uU3VtbWFyeVIJUmV2aXNpb25zEh8KC25leHRfYmVmb3JlGAIgASgFUgpOZXh0QmVmb3JlIsUBChJEb2N1bWVudEF0dGFjaG1lbnQSCgoCaWQYASABKAkSEwoLZG9jdW1lbnRfaWQYAiABKAkSEAoIZmlsZW5hbWUYAyABKAkSFAoMY29udGVudF90eXBlGAQgASgJEhIKCnNpemVfYnl0ZXMYBSABKAMSDgoGc2hhMjU2GAYgASgJEhIKCmNyZWF0ZWRfYnkYByABKAkSLgoKY3JlYXRlZF9hdBgIIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiXAofTGlzdERvY3VtZW50QXR0YWNobWVudHNSZXNwb25zZRI5CgthdHRhY2htZW50cxgBIAMoCzIkLndvcmtmb3J0LmhpdmUudjEuRG9jdW1lbnRBdHRhY2htZW50InEKI0luaXREb2N1bWVudEF0dGFjaG1lbnRVcGxvYWRSZXF1ZXN0EhAKCGZpbGVuYW1lGAEgASgJEhQKDGNvbnRlbnRfdHlwZRgCIAEoCRISCgpzaXplX2J5dGVzGAMgASgDEg4KBnNoYTI1NhgEIAEoCSKYAgokSW5pdERvY3VtZW50QXR0YWNobWVudFVwbG9hZFJlc3BvbnNlEhEKCXVwbG9hZF9pZBgBIAEoCRIXCgp1cGxvYWRfdXJsGAIgASgJQgOAAQESDgoGbWV0aG9kGAMgASgJElQKB2hlYWRlcnMYBCADKAsyQy53b3JrZm9ydC5oaXZlLnYxLkluaXREb2N1bWVudEF0dGFjaG1lbnRVcGxvYWRSZXNwb25zZS5IZWFkZXJzRW50cnkSLgoKZXhwaXJlc19hdBgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAaLgoMSGVhZGVyc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiJwolQ29tbWl0RG9jdW1lbnRBdHRhY2htZW50VXBsb2FkUmVxdWVzdCLcAQodUHVyZ2VEb2N1bWVudFJldmlzaW9uc1JlcXVlc3QSNQoGdGFyZ2V0GAEgASgLMiUud29ya2ZvcnQuaGl2ZS52MS5Eb2N1bWVudFB1cmdlVGFyZ2V0EioKBmJlZm9yZRgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASFgoJa2VlcF9sYXN0GAMgASgFSACIAQESEQoJcmV2aXNpb25zGAQgAygFEg4KBnJlYXNvbhgFIAEoCRIPCgdkcnlfcnVuGAYgASgIQgwKCl9rZWVwX2xhc3QicAoTRG9jdW1lbnRQdXJnZVRhcmdldBIQCghkb2N1bWVudBgBIAEoCRINCgVhZ2VudBgCIAEoCRIMCgR0ZWFtGAMgASgJEg8KB3Byb2plY3QYBCABKAkSDAoEcm9sZRgFIAEoCRILCgNvcmcYBiABKAgidQoeUHVyZ2VEb2N1bWVudFJldmlzaW9uc1Jlc3BvbnNlEhwKCWRvY3VtZW50cxgBIAEoBVIJRG9jdW1lbnRzEhwKCXJldmlzaW9ucxgCIAEoBVIJUmV2aXNpb25zEhcKB2RyeV9ydW4YAyABKAhSBkRyeVJ1biKAAQocTGlzdERlbGV0ZWREb2N1bWVudHNSZXNwb25zZRI/Cglkb2N1bWVudHMYASADKAsyIS53b3JrZm9ydC5oaXZlLnYxLkRlbGV0ZWREb2N1bWVudFIJRG9jdW1lbnRzEh8KC25leHRfY3Vyc29yGAIgASgFUgpOZXh0Q3Vyc29yIrgCCg9EZWxldGVkRG9jdW1lbnQSHwoLZG9jdW1lbnRfaWQYASABKAlSCkRvY3VtZW50SUQSEgoEa2luZBgCIAEoCVIES2luZBIZCghvd25lcl9pZBgDIAEoCVIHT3duZXJJRBIhCgxvd25lcl9leGlzdHMYBCABKAhSC093bmVyRXhpc3RzEhQKBXRpdGxlGAUgASgJUgVUaXRsZRISCgRsb2FkGAYgASgJUgRMb2FkEhYKBm51bWJlchgHIAEoBVIGTnVtYmVyEjkKCmRlbGV0ZWRfYXQYCCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUglEZWxldGVkQXQSHQoKZGVsZXRlZF9ieRgJIAEoCVIJRGVsZXRlZEJ5EhYKBnB1cmdlZBgKIAEoCFIGUHVyZ2VkIvIBChRBZ2VudExvYWRlZERvY3VtZW50cxIZCghhZ2VudF9pZBgBIAEoCVIHQWdlbnRJRBIqCgJhdBgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSAkF0EjsKC3JlY29yZGVkX2F0GAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIKUmVjb3JkZWRBdBI+Cglkb2N1bWVudHMYBCADKAsyIC53b3JrZm9ydC5oaXZlLnYxLkxvYWRlZERvY3VtZW50UglEb2N1bWVudHMSFgoGaGlkZGVuGAUgASgFUgZIaWRkZW4ilAEKDkxvYWRlZERvY3VtZW50Eh8KC2RvY3VtZW50X2lkGAEgASgJUgpEb2N1bWVudElEEhYKBm51bWJlchgCIAEoBVIGTnVtYmVyEhIKBGtpbmQYAyABKAlSBEtpbmQSFAoFdGl0bGUYBCABKAlSBVRpdGxlEh8KC2hhc19jb250ZW50GAUgASgIUgpIYXNDb250ZW50QjtaOWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9oaXZlL3YxO2hpdmV2MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
 
 /**
  * DocumentRecord is a role document or a memory document.
@@ -559,7 +559,9 @@ export type DocumentAttachment = Message<"workfort.hive.v1.DocumentAttachment"> 
   sizeBytes: bigint;
 
   /**
-   * SHA-256 digest of the stored bytes, in lowercase hex.
+   * SHA-256 digest of the stored bytes, in lowercase hex. Empty when neither Hive nor
+   * the storage verified it against those bytes: it is never a hash that a client only
+   * declared, nor an ETag of the storage. Readers must accept an empty one.
    *
    * @generated from field: string sha256 = 6;
    */
@@ -606,6 +608,128 @@ export type ListDocumentAttachmentsResponse = Message<"workfort.hive.v1.ListDocu
  */
 export const ListDocumentAttachmentsResponseSchema: GenMessage<ListDocumentAttachmentsResponse> = /*@__PURE__*/
   messageDesc(file_workfort_hive_v1_document_api, 10);
+
+/**
+ * InitDocumentAttachmentUploadRequest is the body of
+ * POST /v1/documents/{id}/attachments/uploads. See "Direct uploads" above.
+ *
+ * @generated from message workfort.hive.v1.InitDocumentAttachmentUploadRequest
+ */
+export type InitDocumentAttachmentUploadRequest = Message<"workfort.hive.v1.InitDocumentAttachmentUploadRequest"> & {
+  /**
+   * @generated from field: string filename = 1;
+   */
+  filename: string;
+
+  /**
+   * MIME type as the caller declares it. Hive never trusts it to show the file inline:
+   * that takes a check of the first stored bytes at commit.
+   *
+   * @generated from field: string content_type = 2;
+   */
+  contentType: string;
+
+  /**
+   * Exact size in bytes. It is signed as the Content-Length of the PUT, so upload_url
+   * takes a body of this size only. A JSON string in ProtoJSON; readers accept a
+   * number.
+   *
+   * @generated from field: int64 size_bytes = 3;
+   */
+  sizeBytes: bigint;
+
+  /**
+   * Optional SHA-256 of the exact bytes: lowercase hex, 64 characters. It is the
+   * caller's claim: see DocumentAttachment.sha256.
+   *
+   * @generated from field: string sha256 = 4;
+   */
+  sha256: string;
+};
+
+/**
+ * Describes the message workfort.hive.v1.InitDocumentAttachmentUploadRequest.
+ * Use `create(InitDocumentAttachmentUploadRequestSchema)` to create a new message.
+ */
+export const InitDocumentAttachmentUploadRequestSchema: GenMessage<InitDocumentAttachmentUploadRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_hive_v1_document_api, 11);
+
+/**
+ * InitDocumentAttachmentUploadResponse is where to send the bytes. Whoever has
+ * upload_url can upload until expires_at: the answer is never cached.
+ *
+ * @generated from message workfort.hive.v1.InitDocumentAttachmentUploadResponse
+ */
+export type InitDocumentAttachmentUploadResponse = Message<"workfort.hive.v1.InitDocumentAttachmentUploadResponse"> & {
+  /**
+   * Opaque ID of the pending upload ("upl_..."), for the commit. It isn't the ID of
+   * the attachment.
+   *
+   * @generated from field: string upload_id = 1;
+   */
+  uploadId: string;
+
+  /**
+   * Short-lived presigned https URL of the object storage. A secret: never log it,
+   * store it or put it in prompts.
+   *
+   * @generated from field: string upload_url = 2;
+   */
+  uploadUrl: string;
+
+  /**
+   * HTTP method for upload_url: "PUT".
+   *
+   * @generated from field: string method = 3;
+   */
+  method: string;
+
+  /**
+   * The signed headers of the PUT, such as Content-Length, Content-Type and, when
+   * used, If-None-Match or a checksum. Send all of them exactly as they are, without
+   * an Authorization header or cookies (fetch: credentials: 'omit'); the storage
+   * refuses the PUT otherwise. Content-Type can differ from content_type of the
+   * request. Browsers don't let a script set Content-Length: leave it out there, and
+   * send a Blob of exactly size_bytes, from which the browser sets the same value.
+   *
+   * @generated from field: map<string, string> headers = 4;
+   */
+  headers: { [key: string]: string };
+
+  /**
+   * When upload_url stops working.
+   *
+   * @generated from field: google.protobuf.Timestamp expires_at = 5;
+   */
+  expiresAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message workfort.hive.v1.InitDocumentAttachmentUploadResponse.
+ * Use `create(InitDocumentAttachmentUploadResponseSchema)` to create a new message.
+ */
+export const InitDocumentAttachmentUploadResponseSchema: GenMessage<InitDocumentAttachmentUploadResponse> = /*@__PURE__*/
+  messageDesc(file_workfort_hive_v1_document_api, 12);
+
+/**
+ * CommitDocumentAttachmentUploadRequest is the body of
+ * POST /v1/documents/{id}/attachments/uploads/{upload_id}/commit. It has no fields:
+ * the path names the upload. The answer is the DocumentAttachment.
+ *
+ * Commit is idempotent per upload_id: after a lost answer, send it again. The answer is
+ * the same attachment, never a second one.
+ *
+ * @generated from message workfort.hive.v1.CommitDocumentAttachmentUploadRequest
+ */
+export type CommitDocumentAttachmentUploadRequest = Message<"workfort.hive.v1.CommitDocumentAttachmentUploadRequest"> & {
+};
+
+/**
+ * Describes the message workfort.hive.v1.CommitDocumentAttachmentUploadRequest.
+ * Use `create(CommitDocumentAttachmentUploadRequestSchema)` to create a new message.
+ */
+export const CommitDocumentAttachmentUploadRequestSchema: GenMessage<CommitDocumentAttachmentUploadRequest> = /*@__PURE__*/
+  messageDesc(file_workfort_hive_v1_document_api, 13);
 
 /**
  * PurgeDocumentRevisionsRequest is the body of POST
@@ -663,7 +787,7 @@ export type PurgeDocumentRevisionsRequest = Message<"workfort.hive.v1.PurgeDocum
  * Use `create(PurgeDocumentRevisionsRequestSchema)` to create a new message.
  */
 export const PurgeDocumentRevisionsRequestSchema: GenMessage<PurgeDocumentRevisionsRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_hive_v1_document_api, 11);
+  messageDesc(file_workfort_hive_v1_document_api, 14);
 
 /**
  * DocumentPurgeTarget says whose versions to purge. Set exactly one field; all
@@ -714,7 +838,7 @@ export type DocumentPurgeTarget = Message<"workfort.hive.v1.DocumentPurgeTarget"
  * Use `create(DocumentPurgeTargetSchema)` to create a new message.
  */
 export const DocumentPurgeTargetSchema: GenMessage<DocumentPurgeTarget> = /*@__PURE__*/
-  messageDesc(file_workfort_hive_v1_document_api, 12);
+  messageDesc(file_workfort_hive_v1_document_api, 15);
 
 /**
  * PurgeDocumentRevisionsResponse says what was purged, or would be.
@@ -749,7 +873,7 @@ export type PurgeDocumentRevisionsResponse = Message<"workfort.hive.v1.PurgeDocu
  * Use `create(PurgeDocumentRevisionsResponseSchema)` to create a new message.
  */
 export const PurgeDocumentRevisionsResponseSchema: GenMessage<PurgeDocumentRevisionsResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_hive_v1_document_api, 13);
+  messageDesc(file_workfort_hive_v1_document_api, 16);
 
 /**
  * ListDeletedDocumentsResponse is the answer of GET /v1/documents/deleted.
@@ -778,7 +902,7 @@ export type ListDeletedDocumentsResponse = Message<"workfort.hive.v1.ListDeleted
  * Use `create(ListDeletedDocumentsResponseSchema)` to create a new message.
  */
 export const ListDeletedDocumentsResponseSchema: GenMessage<ListDeletedDocumentsResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_hive_v1_document_api, 14);
+  messageDesc(file_workfort_hive_v1_document_api, 17);
 
 /**
  * DeletedDocument is a deleted document, as its last version says.
@@ -856,7 +980,7 @@ export type DeletedDocument = Message<"workfort.hive.v1.DeletedDocument"> & {
  * Use `create(DeletedDocumentSchema)` to create a new message.
  */
 export const DeletedDocumentSchema: GenMessage<DeletedDocument> = /*@__PURE__*/
-  messageDesc(file_workfort_hive_v1_document_api, 15);
+  messageDesc(file_workfort_hive_v1_document_api, 18);
 
 /**
  * AgentLoadedDocuments is the answer of GET /v1/agents/{id}/loaded-documents:
@@ -907,7 +1031,7 @@ export type AgentLoadedDocuments = Message<"workfort.hive.v1.AgentLoadedDocument
  * Use `create(AgentLoadedDocumentsSchema)` to create a new message.
  */
 export const AgentLoadedDocumentsSchema: GenMessage<AgentLoadedDocuments> = /*@__PURE__*/
-  messageDesc(file_workfort_hive_v1_document_api, 16);
+  messageDesc(file_workfort_hive_v1_document_api, 19);
 
 /**
  * LoadedDocument is one served version.
@@ -952,5 +1076,5 @@ export type LoadedDocument = Message<"workfort.hive.v1.LoadedDocument"> & {
  * Use `create(LoadedDocumentSchema)` to create a new message.
  */
 export const LoadedDocumentSchema: GenMessage<LoadedDocument> = /*@__PURE__*/
-  messageDesc(file_workfort_hive_v1_document_api, 17);
+  messageDesc(file_workfort_hive_v1_document_api, 20);
 
