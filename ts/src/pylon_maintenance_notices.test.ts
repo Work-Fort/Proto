@@ -1,4 +1,4 @@
-import { fromBinary, fromJson, toBinary, type DescMessage, type JsonValue, type MessageShape } from "@bufbuild/protobuf";
+import { fromBinary, fromJson, fromJsonString, toBinary, type DescMessage, type JsonValue, type MessageShape } from "@bufbuild/protobuf";
 import { createPublicKey, verify } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -10,7 +10,7 @@ const { domain_prefix, public_key, signed, messages } = JSON.parse(
 ) as {
   domain_prefix: string;
   public_key: string;
-  signed: { id: string; body: JsonValue; verifies: boolean }[];
+  signed: { id: string; body: JsonValue; verifies: boolean; payload?: JsonValue; unknown_field?: string }[];
   messages: { id: string; type: keyof typeof schemas; body: JsonValue; written?: JsonValue }[];
 };
 
@@ -40,11 +40,34 @@ describe("maintenance notice vectors", () => {
     key: { kty: "OKP", crv: "Ed25519", x: Buffer.from(public_key, "base64").toString("base64url") },
   });
 
-  it.each(signed)("signed $id", ({ body, verifies }) => {
+  it.each(signed)("signed $id", ({ body, verifies, payload: content, unknown_field }) => {
     const { keyId, payload, signature } = read(proto.SignedMaintenanceNoticeSchema, body);
     expect(keyId).not.toBe("");
     const bytes = Buffer.concat([Buffer.from(domain_prefix), payload]);
     expect(signature.length === 64 && verify(null, bytes, key, signature)).toBe(verifies);
+    if (!verifies) return;
+
+    // Decoded only after verifying, and strictly: fromWireJson ignores unknown fields.
+    const schema = proto.MaintenanceNoticePayloadSchema;
+    const text = Buffer.from(payload).toString("utf8");
+    if (unknown_field !== undefined) {
+      expect(() => fromJsonString(schema, text)).toThrow(unknown_field);
+      expect(() => proto.fromWireJson(schema, JSON.parse(text) as JsonValue)).not.toThrow();
+      return;
+    }
+    if (content === undefined) throw new Error("the vector has no payload");
+    const want = read(schema, content);
+    expect(fromJsonString(schema, text)).toEqual(want);
+    // What a signer writes is these bytes.
+    expect(proto.toWireJsonString(schema, want)).toBe(text);
+    expect(want.keyId).toBe(keyId);
+  });
+
+  it("publishes and revokes", () => {
+    const actions = signed.flatMap(({ payload }) =>
+      payload === undefined ? [] : [read(proto.MaintenanceNoticePayloadSchema, payload).action],
+    );
+    expect(actions).toEqual([proto.MaintenanceNoticeAction.PUBLISH, proto.MaintenanceNoticeAction.REVOKE]);
   });
 
   it.each(messages)("$type $id", ({ type, body, written }) => {

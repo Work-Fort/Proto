@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/pylon/v1/maintenance_notices.proto.
  */
 export const file_workfort_pylon_v1_maintenance_notices: GenFile = /*@__PURE__*/
-  fileDesc("Cit3b3JrZm9ydC9weWxvbi92MS9tYWludGVuYW5jZV9ub3RpY2VzLnByb3RvEhF3b3JrZm9ydC5weWxvbi52MSKUAwoRTWFpbnRlbmFuY2VOb3RpY2USCgoCaWQYASABKAkSDgoGaXNzdWVyGAIgASgJEhAKCHJldmlzaW9uGAMgASgEEjYKBGtpbmQYBCABKA4yKC53b3JrZm9ydC5weWxvbi52MS5NYWludGVuYW5jZU5vdGljZUtpbmQSPgoIc2V2ZXJpdHkYBSABKA4yLC53b3JrZm9ydC5weWxvbi52MS5NYWludGVuYW5jZU5vdGljZVNldmVyaXR5Eg0KBXRpdGxlGAYgASgJEgwKBGJvZHkYByABKAkSLQoJc3RhcnRzX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIrCgdlbmRzX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCgxwdWJsaXNoZWRfYXQYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmV4cGlyZXNfYXQYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIk0KF1NpZ25lZE1haW50ZW5hbmNlTm90aWNlEg4KBmtleV9pZBgBIAEoCRIPCgdwYXlsb2FkGAIgASgMEhEKCXNpZ25hdHVyZRgDIAEoDCKTAQocUHV0TWFpbnRlbmFuY2VOb3RpY2VSZXNwb25zZRIKCgJpZBgBIAEoCRIOCgZpc3N1ZXIYAiABKAkSEAoIcmV2aXNpb24YAyABKAQSDwoHcmV2b2tlZBgEIAEoCBI0CgZub3RpY2UYBSABKAsyJC53b3JrZm9ydC5weWxvbi52MS5NYWludGVuYW5jZU5vdGljZSJXCh5MaXN0TWFpbnRlbmFuY2VOb3RpY2VzUmVzcG9uc2USNQoHbm90aWNlcxgBIAMoCzIkLndvcmtmb3J0LnB5bG9uLnYxLk1haW50ZW5hbmNlTm90aWNlIkMKH0Rpc21pc3NNYWludGVuYW5jZU5vdGljZVJlcXVlc3QSDgoGaXNzdWVyGAEgASgJEhAKCHJldmlzaW9uGAIgASgEKsEBChVNYWludGVuYW5jZU5vdGljZUtpbmQSJwojTUFJTlRFTkFOQ0VfTk9USUNFX0tJTkRfVU5TUEVDSUZJRUQQABItCilNQUlOVEVOQU5DRV9OT1RJQ0VfS0lORF9TQ0hFRFVMRURfUk9MTE9VVBABEioKJk1BSU5URU5BTkNFX05PVElDRV9LSU5EX1NFQ1VSSVRZX1BBVENIEAISJAogTUFJTlRFTkFOQ0VfTk9USUNFX0tJTkRfSU5DSURFTlQQAyq/AQoZTWFpbnRlbmFuY2VOb3RpY2VTZXZlcml0eRIrCidNQUlOVEVOQU5DRV9OT1RJQ0VfU0VWRVJJVFlfVU5TUEVDSUZJRUQQABIkCiBNQUlOVEVOQU5DRV9OT1RJQ0VfU0VWRVJJVFlfSU5GTxABEicKI01BSU5URU5BTkNFX05PVElDRV9TRVZFUklUWV9XQVJOSU5HEAISJgoiTUFJTlRFTkFOQ0VfTk9USUNFX1NFVkVSSVRZX1VSR0VOVBADQj1aO2dpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9weWxvbi92MTtweWxvbnYxYgZwcm90bzM", [file_google_protobuf_timestamp]);
+  fileDesc("Cit3b3JrZm9ydC9weWxvbi92MS9tYWludGVuYW5jZV9ub3RpY2VzLnByb3RvEhF3b3JrZm9ydC5weWxvbi52MSKUAwoRTWFpbnRlbmFuY2VOb3RpY2USCgoCaWQYASABKAkSDgoGaXNzdWVyGAIgASgJEhAKCHJldmlzaW9uGAMgASgEEjYKBGtpbmQYBCABKA4yKC53b3JrZm9ydC5weWxvbi52MS5NYWludGVuYW5jZU5vdGljZUtpbmQSPgoIc2V2ZXJpdHkYBSABKA4yLC53b3JrZm9ydC5weWxvbi52MS5NYWludGVuYW5jZU5vdGljZVNldmVyaXR5Eg0KBXRpdGxlGAYgASgJEgwKBGJvZHkYByABKAkSLQoJc3RhcnRzX2F0GAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIrCgdlbmRzX2F0GAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCgxwdWJsaXNoZWRfYXQYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmV4cGlyZXNfYXQYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIpAEChhNYWludGVuYW5jZU5vdGljZVBheWxvYWQSDwoHdmVyc2lvbhgBIAEoDRIOCgZrZXlfaWQYAiABKAkSDgoGaXNzdWVyGAMgASgJEg8KB2ZvcnRfaWQYBCABKAkSEQoJbm90aWNlX2lkGAUgASgJEhAKCHJldmlzaW9uGAYgASgEEjoKBmFjdGlvbhgHIAEoDjIqLndvcmtmb3J0LnB5bG9uLnYxLk1haW50ZW5hbmNlTm90aWNlQWN0aW9uEjYKBGtpbmQYCCABKA4yKC53b3JrZm9ydC5weWxvbi52MS5NYWludGVuYW5jZU5vdGljZUtpbmQSPgoIc2V2ZXJpdHkYCSABKA4yLC53b3JrZm9ydC5weWxvbi52MS5NYWludGVuYW5jZU5vdGljZVNldmVyaXR5Eg0KBXRpdGxlGAogASgJEgwKBGJvZHkYCyABKAkSLQoJc3RhcnRzX2F0GAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIrCgdlbmRzX2F0GA0gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIwCgxwdWJsaXNoZWRfYXQYDiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi4KCmV4cGlyZXNfYXQYDyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIk0KF1NpZ25lZE1haW50ZW5hbmNlTm90aWNlEg4KBmtleV9pZBgBIAEoCRIPCgdwYXlsb2FkGAIgASgMEhEKCXNpZ25hdHVyZRgDIAEoDCKTAQocUHV0TWFpbnRlbmFuY2VOb3RpY2VSZXNwb25zZRIKCgJpZBgBIAEoCRIOCgZpc3N1ZXIYAiABKAkSEAoIcmV2aXNpb24YAyABKAQSDwoHcmV2b2tlZBgEIAEoCBI0CgZub3RpY2UYBSABKAsyJC53b3JrZm9ydC5weWxvbi52MS5NYWludGVuYW5jZU5vdGljZSJXCh5MaXN0TWFpbnRlbmFuY2VOb3RpY2VzUmVzcG9uc2USNQoHbm90aWNlcxgBIAMoCzIkLndvcmtmb3J0LnB5bG9uLnYxLk1haW50ZW5hbmNlTm90aWNlIkMKH0Rpc21pc3NNYWludGVuYW5jZU5vdGljZVJlcXVlc3QSDgoGaXNzdWVyGAEgASgJEhAKCHJldmlzaW9uGAIgASgEKsEBChVNYWludGVuYW5jZU5vdGljZUtpbmQSJwojTUFJTlRFTkFOQ0VfTk9USUNFX0tJTkRfVU5TUEVDSUZJRUQQABItCilNQUlOVEVOQU5DRV9OT1RJQ0VfS0lORF9TQ0hFRFVMRURfUk9MTE9VVBABEioKJk1BSU5URU5BTkNFX05PVElDRV9LSU5EX1NFQ1VSSVRZX1BBVENIEAISJAogTUFJTlRFTkFOQ0VfTk9USUNFX0tJTkRfSU5DSURFTlQQAyq/AQoZTWFpbnRlbmFuY2VOb3RpY2VTZXZlcml0eRIrCidNQUlOVEVOQU5DRV9OT1RJQ0VfU0VWRVJJVFlfVU5TUEVDSUZJRUQQABIkCiBNQUlOVEVOQU5DRV9OT1RJQ0VfU0VWRVJJVFlfSU5GTxABEicKI01BSU5URU5BTkNFX05PVElDRV9TRVZFUklUWV9XQVJOSU5HEAISJgoiTUFJTlRFTkFOQ0VfTk9USUNFX1NFVkVSSVRZX1VSR0VOVBADKpEBChdNYWludGVuYW5jZU5vdGljZUFjdGlvbhIpCiVNQUlOVEVOQU5DRV9OT1RJQ0VfQUNUSU9OX1VOU1BFQ0lGSUVEEAASJQohTUFJTlRFTkFOQ0VfTk9USUNFX0FDVElPTl9QVUJMSVNIEAESJAogTUFJTlRFTkFOQ0VfTk9USUNFX0FDVElPTl9SRVZPS0UQAkI9WjtnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvcHlsb24vdjE7cHlsb252MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
 
 /**
  * MaintenanceNotice is one published notice as Pylon shows it, after it verified
@@ -108,6 +108,123 @@ export const MaintenanceNoticeSchema: GenMessage<MaintenanceNotice> = /*@__PURE_
   messageDesc(file_workfort_pylon_v1_maintenance_notices, 0);
 
 /**
+ * MaintenanceNoticePayload is what the operator signs: the content of
+ * SignedMaintenanceNotice.payload. Like the notice, it is passive plain text with
+ * no link or URL field. Readers never get it; they get a MaintenanceNotice.
+ *
+ * Pylon refuses a payload with a field or an enum value that it doesn't know, so a
+ * new field needs a Pylon that knows it before a signer may send it.
+ *
+ * @generated from message workfort.pylon.v1.MaintenanceNoticePayload
+ */
+export type MaintenanceNoticePayload = Message<"workfort.pylon.v1.MaintenanceNoticePayload"> & {
+  /**
+   * Version of this format: 1. Pylon refuses any other.
+   *
+   * @generated from field: uint32 version = 1;
+   */
+  version: number;
+
+  /**
+   * The same as SignedMaintenanceNotice.key_id, which the signature doesn't cover.
+   *
+   * @generated from field: string key_id = 2;
+   */
+  keyId: string;
+
+  /**
+   * MaintenanceNotice.issuer: the issuer that Pylon's configuration gives the key.
+   *
+   * @generated from field: string issuer = 3;
+   */
+  issuer: string;
+
+  /**
+   * ID of the Fort that the notice is for. "*" means every Fort, and only works
+   * with a key whose configuration has allow_wildcard: true. A Fort without a
+   * configured ID refuses every payload.
+   *
+   * @generated from field: string fort_id = 4;
+   */
+  fortId: string;
+
+  /**
+   * MaintenanceNotice.id, the same as the {id} of the path.
+   *
+   * @generated from field: string notice_id = 5;
+   */
+  noticeId: string;
+
+  /**
+   * MaintenanceNotice.revision, at least 1. A JSON string in ProtoJSON.
+   *
+   * @generated from field: uint64 revision = 6;
+   */
+  revision: bigint;
+
+  /**
+   * PUBLISH or REVOKE. A revocation leaves out the content, which is kind,
+   * severity, title, body, starts_at and ends_at.
+   *
+   * @generated from field: workfort.pylon.v1.MaintenanceNoticeAction action = 7;
+   */
+  action: MaintenanceNoticeAction;
+
+  /**
+   * To publish, a known kind other than UNSPECIFIED.
+   *
+   * @generated from field: workfort.pylon.v1.MaintenanceNoticeKind kind = 8;
+   */
+  kind: MaintenanceNoticeKind;
+
+  /**
+   * To publish, a known severity other than UNSPECIFIED.
+   *
+   * @generated from field: workfort.pylon.v1.MaintenanceNoticeSeverity severity = 9;
+   */
+  severity: MaintenanceNoticeSeverity;
+
+  /**
+   * The rest is as in MaintenanceNotice.
+   *
+   * @generated from field: string title = 10;
+   */
+  title: string;
+
+  /**
+   * @generated from field: string body = 11;
+   */
+  body: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp starts_at = 12;
+   */
+  startsAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp ends_at = 13;
+   */
+  endsAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp published_at = 14;
+   */
+  publishedAt?: Timestamp | undefined;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp expires_at = 15;
+   */
+  expiresAt?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message workfort.pylon.v1.MaintenanceNoticePayload.
+ * Use `create(MaintenanceNoticePayloadSchema)` to create a new message.
+ */
+export const MaintenanceNoticePayloadSchema: GenMessage<MaintenanceNoticePayload> = /*@__PURE__*/
+  messageDesc(file_workfort_pylon_v1_maintenance_notices, 1);
+
+/**
  * SignedMaintenanceNotice is the body of the PUT, for publishing and revoking.
  *
  * @generated from message workfort.pylon.v1.SignedMaintenanceNotice
@@ -122,23 +239,17 @@ export type SignedMaintenanceNotice = Message<"workfort.pylon.v1.SignedMaintenan
   keyId: string;
 
   /**
-   * The canonical bytes of the notice, exactly as they were signed. The signature
-   * is over the domain prefix "workfort-maintenance-notice-v1\n" (one newline at
-   * the end, no zero byte) followed directly by these bytes. Verify them as they
-   * arrived, before reading them, and never over a copy that was read and written
-   * again: that can lose what the reader doesn't know.
-   *
-   * The payload says itself which key signed it, the issuer, the Fort it is for,
-   * the notice ID, the revision, and whether it publishes or revokes. Pylon
-   * refuses one that doesn't match key_id, the issuer of that key, this Fort or
-   * the {id} of the path, and one with a field that it doesn't know.
+   * The raw ProtoJSON bytes of a MaintenanceNoticePayload, exactly as they were
+   * signed. Verify them as they arrived, before decoding them, then decode them
+   * strictly; see "Signing and verifying".
    *
    * @generated from field: bytes payload = 2;
    */
   payload: Uint8Array;
 
   /**
-   * Ed25519 signature (RFC 8032, not Ed25519ph), 64 bytes.
+   * Ed25519 signature (RFC 8032, not Ed25519ph), 64 bytes, over
+   * "workfort-maintenance-notice-v1\n" followed by payload.
    *
    * @generated from field: bytes signature = 3;
    */
@@ -150,7 +261,7 @@ export type SignedMaintenanceNotice = Message<"workfort.pylon.v1.SignedMaintenan
  * Use `create(SignedMaintenanceNoticeSchema)` to create a new message.
  */
 export const SignedMaintenanceNoticeSchema: GenMessage<SignedMaintenanceNotice> = /*@__PURE__*/
-  messageDesc(file_workfort_pylon_v1_maintenance_notices, 1);
+  messageDesc(file_workfort_pylon_v1_maintenance_notices, 2);
 
 /**
  * PutMaintenanceNoticeResponse says what Pylon stored.
@@ -195,7 +306,7 @@ export type PutMaintenanceNoticeResponse = Message<"workfort.pylon.v1.PutMainten
  * Use `create(PutMaintenanceNoticeResponseSchema)` to create a new message.
  */
 export const PutMaintenanceNoticeResponseSchema: GenMessage<PutMaintenanceNoticeResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_pylon_v1_maintenance_notices, 2);
+  messageDesc(file_workfort_pylon_v1_maintenance_notices, 3);
 
 /**
  * ListMaintenanceNoticesResponse is the body of GET /api/maintenance-notices:
@@ -218,7 +329,7 @@ export type ListMaintenanceNoticesResponse = Message<"workfort.pylon.v1.ListMain
  * Use `create(ListMaintenanceNoticesResponseSchema)` to create a new message.
  */
 export const ListMaintenanceNoticesResponseSchema: GenMessage<ListMaintenanceNoticesResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_pylon_v1_maintenance_notices, 3);
+  messageDesc(file_workfort_pylon_v1_maintenance_notices, 4);
 
 /**
  * DismissMaintenanceNoticeRequest hides one revision of the notice in the path
@@ -256,7 +367,7 @@ export type DismissMaintenanceNoticeRequest = Message<"workfort.pylon.v1.Dismiss
  * Use `create(DismissMaintenanceNoticeRequestSchema)` to create a new message.
  */
 export const DismissMaintenanceNoticeRequestSchema: GenMessage<DismissMaintenanceNoticeRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_pylon_v1_maintenance_notices, 4);
+  messageDesc(file_workfort_pylon_v1_maintenance_notices, 5);
 
 /**
  * MaintenanceNoticeKind is what a notice is about.
@@ -333,4 +444,39 @@ export enum MaintenanceNoticeSeverity {
  */
 export const MaintenanceNoticeSeveritySchema: GenEnum<MaintenanceNoticeSeverity> = /*@__PURE__*/
   enumDesc(file_workfort_pylon_v1_maintenance_notices, 1);
+
+/**
+ * MaintenanceNoticeAction is what a signed payload does to the notice. It is
+ * nothing that a reader or a client can run.
+ *
+ * @generated from enum workfort.pylon.v1.MaintenanceNoticeAction
+ */
+export enum MaintenanceNoticeAction {
+  /**
+   * Never valid. Pylon refuses it.
+   *
+   * @generated from enum value: MAINTENANCE_NOTICE_ACTION_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Publishes the notice, or replaces its earlier revision.
+   *
+   * @generated from enum value: MAINTENANCE_NOTICE_ACTION_PUBLISH = 1;
+   */
+  PUBLISH = 1,
+
+  /**
+   * Revokes the notice.
+   *
+   * @generated from enum value: MAINTENANCE_NOTICE_ACTION_REVOKE = 2;
+   */
+  REVOKE = 2,
+}
+
+/**
+ * Describes the enum workfort.pylon.v1.MaintenanceNoticeAction.
+ */
+export const MaintenanceNoticeActionSchema: GenEnum<MaintenanceNoticeAction> = /*@__PURE__*/
+  enumDesc(file_workfort_pylon_v1_maintenance_notices, 2);
 

@@ -57,6 +57,27 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1
 // So revoking a notice takes a signed revocation with a higher revision than the
 // notice has.
 //
+// Signing and verifying
+// ---------------------
+// The signer writes a MaintenanceNoticePayload as ProtoJSON once, signs those
+// bytes and sends the same bytes in SignedMaintenanceNotice.payload. Pylon, in
+// this order:
+//
+//   1. verifies the Ed25519 signature over the domain prefix
+//      "workfort-maintenance-notice-v1\n" (one newline at the end, no zero byte)
+//      followed directly by the payload bytes exactly as they arrived;
+//   2. computes its payload hash, which tells the same payload from another one,
+//      over the same prefix and bytes;
+//   3. only then decodes the payload, strictly: a field that it doesn't know is an
+//      error. In Go that is protojson.UnmarshalOptions{DiscardUnknown: false}.
+//      wire.Unmarshal (TypeScript: fromWireJson) is wrong here, because it ignores
+//      unknown fields;
+//   4. checks the values, as MaintenanceNoticePayload says. Decoding alone accepts
+//      an enum value that is missing, UNSPECIFIED or an unknown number.
+//
+// Never verify or hash a payload that was decoded and written again: ProtoJSON has
+// no canonical form, so the bytes can differ.
+//
 // Reading
 // -------
 // Callers get the notices that are active: not revoked, not expired, and not
@@ -95,6 +116,17 @@ enum MaintenanceNoticeSeverity {
   MAINTENANCE_NOTICE_SEVERITY_URGENT = 3;
 }
 
+// MaintenanceNoticeAction is what a signed payload does to the notice. It is
+// nothing that a reader or a client can run.
+enum MaintenanceNoticeAction {
+  // Never valid. Pylon refuses it.
+  MAINTENANCE_NOTICE_ACTION_UNSPECIFIED = 0;
+  // Publishes the notice, or replaces its earlier revision.
+  MAINTENANCE_NOTICE_ACTION_PUBLISH = 1;
+  // Revokes the notice.
+  MAINTENANCE_NOTICE_ACTION_REVOKE = 2;
+}
+
 // MaintenanceNotice is one published notice as Pylon shows it, after it verified
 // the signature. It is passive plain text and has no action, link or URL field.
 message MaintenanceNotice {
@@ -125,23 +157,54 @@ message MaintenanceNotice {
   google.protobuf.Timestamp expires_at = 11;
 }
 
+// MaintenanceNoticePayload is what the operator signs: the content of
+// SignedMaintenanceNotice.payload. Like the notice, it is passive plain text with
+// no link or URL field. Readers never get it; they get a MaintenanceNotice.
+//
+// Pylon refuses a payload with a field or an enum value that it doesn't know, so a
+// new field needs a Pylon that knows it before a signer may send it.
+message MaintenanceNoticePayload {
+  // Version of this format: 1. Pylon refuses any other.
+  uint32 version = 1;
+  // The same as SignedMaintenanceNotice.key_id, which the signature doesn't cover.
+  string key_id = 2;
+  // MaintenanceNotice.issuer: the issuer that Pylon's configuration gives the key.
+  string issuer = 3;
+  // ID of the Fort that the notice is for. "*" means every Fort, and only works
+  // with a key whose configuration has allow_wildcard: true. A Fort without a
+  // configured ID refuses every payload.
+  string fort_id = 4;
+  // MaintenanceNotice.id, the same as the {id} of the path.
+  string notice_id = 5;
+  // MaintenanceNotice.revision, at least 1. A JSON string in ProtoJSON.
+  uint64 revision = 6;
+  // PUBLISH or REVOKE. A revocation leaves out the content, which is kind,
+  // severity, title, body, starts_at and ends_at.
+  MaintenanceNoticeAction action = 7;
+  // To publish, a known kind other than UNSPECIFIED.
+  MaintenanceNoticeKind kind = 8;
+  // To publish, a known severity other than UNSPECIFIED.
+  MaintenanceNoticeSeverity severity = 9;
+  // The rest is as in MaintenanceNotice.
+  string title = 10;
+  string body = 11;
+  google.protobuf.Timestamp starts_at = 12;
+  google.protobuf.Timestamp ends_at = 13;
+  google.protobuf.Timestamp published_at = 14;
+  google.protobuf.Timestamp expires_at = 15;
+}
+
 // SignedMaintenanceNotice is the body of the PUT, for publishing and revoking.
 message SignedMaintenanceNotice {
   // Which of the operator keys in Pylon's configuration signed it. An unknown
   // one is refused.
   string key_id = 1;
-  // The canonical bytes of the notice, exactly as they were signed. The signature
-  // is over the domain prefix "workfort-maintenance-notice-v1\n" (one newline at
-  // the end, no zero byte) followed directly by these bytes. Verify them as they
-  // arrived, before reading them, and never over a copy that was read and written
-  // again: that can lose what the reader doesn't know.
-  //
-  // The payload says itself which key signed it, the issuer, the Fort it is for,
-  // the notice ID, the revision, and whether it publishes or revokes. Pylon
-  // refuses one that doesn't match key_id, the issuer of that key, this Fort or
-  // the {id} of the path, and one with a field that it doesn't know.
+  // The raw ProtoJSON bytes of a MaintenanceNoticePayload, exactly as they were
+  // signed. Verify them as they arrived, before decoding them, then decode them
+  // strictly; see "Signing and verifying".
   bytes payload = 2;
-  // Ed25519 signature (RFC 8032, not Ed25519ph), 64 bytes.
+  // Ed25519 signature (RFC 8032, not Ed25519ph), 64 bytes, over
+  // "workfort-maintenance-notice-v1\n" followed by payload.
   bytes signature = 3;
 }
 

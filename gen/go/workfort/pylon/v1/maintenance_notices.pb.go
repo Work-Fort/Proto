@@ -133,6 +133,60 @@ func (MaintenanceNoticeSeverity) EnumDescriptor() ([]byte, []int) {
 	return file_workfort_pylon_v1_maintenance_notices_proto_rawDescGZIP(), []int{1}
 }
 
+// MaintenanceNoticeAction is what a signed payload does to the notice. It is
+// nothing that a reader or a client can run.
+type MaintenanceNoticeAction int32
+
+const (
+	// Never valid. Pylon refuses it.
+	MaintenanceNoticeAction_MAINTENANCE_NOTICE_ACTION_UNSPECIFIED MaintenanceNoticeAction = 0
+	// Publishes the notice, or replaces its earlier revision.
+	MaintenanceNoticeAction_MAINTENANCE_NOTICE_ACTION_PUBLISH MaintenanceNoticeAction = 1
+	// Revokes the notice.
+	MaintenanceNoticeAction_MAINTENANCE_NOTICE_ACTION_REVOKE MaintenanceNoticeAction = 2
+)
+
+// Enum value maps for MaintenanceNoticeAction.
+var (
+	MaintenanceNoticeAction_name = map[int32]string{
+		0: "MAINTENANCE_NOTICE_ACTION_UNSPECIFIED",
+		1: "MAINTENANCE_NOTICE_ACTION_PUBLISH",
+		2: "MAINTENANCE_NOTICE_ACTION_REVOKE",
+	}
+	MaintenanceNoticeAction_value = map[string]int32{
+		"MAINTENANCE_NOTICE_ACTION_UNSPECIFIED": 0,
+		"MAINTENANCE_NOTICE_ACTION_PUBLISH":     1,
+		"MAINTENANCE_NOTICE_ACTION_REVOKE":      2,
+	}
+)
+
+func (x MaintenanceNoticeAction) Enum() *MaintenanceNoticeAction {
+	p := new(MaintenanceNoticeAction)
+	*p = x
+	return p
+}
+
+func (x MaintenanceNoticeAction) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (MaintenanceNoticeAction) Descriptor() protoreflect.EnumDescriptor {
+	return file_workfort_pylon_v1_maintenance_notices_proto_enumTypes[2].Descriptor()
+}
+
+func (MaintenanceNoticeAction) Type() protoreflect.EnumType {
+	return &file_workfort_pylon_v1_maintenance_notices_proto_enumTypes[2]
+}
+
+func (x MaintenanceNoticeAction) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use MaintenanceNoticeAction.Descriptor instead.
+func (MaintenanceNoticeAction) EnumDescriptor() ([]byte, []int) {
+	return file_workfort_pylon_v1_maintenance_notices_proto_rawDescGZIP(), []int{2}
+}
+
 // MaintenanceNotice is one published notice as Pylon shows it, after it verified
 // the signature. It is passive plain text and has no action, link or URL field.
 type MaintenanceNotice struct {
@@ -273,24 +327,193 @@ func (x *MaintenanceNotice) GetExpiresAt() *timestamppb.Timestamp {
 	return nil
 }
 
+// MaintenanceNoticePayload is what the operator signs: the content of
+// SignedMaintenanceNotice.payload. Like the notice, it is passive plain text with
+// no link or URL field. Readers never get it; they get a MaintenanceNotice.
+//
+// Pylon refuses a payload with a field or an enum value that it doesn't know, so a
+// new field needs a Pylon that knows it before a signer may send it.
+type MaintenanceNoticePayload struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Version of this format: 1. Pylon refuses any other.
+	Version uint32 `protobuf:"varint,1,opt,name=version,proto3" json:"version,omitempty"`
+	// The same as SignedMaintenanceNotice.key_id, which the signature doesn't cover.
+	KeyId string `protobuf:"bytes,2,opt,name=key_id,json=keyId,proto3" json:"key_id,omitempty"`
+	// MaintenanceNotice.issuer: the issuer that Pylon's configuration gives the key.
+	Issuer string `protobuf:"bytes,3,opt,name=issuer,proto3" json:"issuer,omitempty"`
+	// ID of the Fort that the notice is for. "*" means every Fort, and only works
+	// with a key whose configuration has allow_wildcard: true. A Fort without a
+	// configured ID refuses every payload.
+	FortId string `protobuf:"bytes,4,opt,name=fort_id,json=fortId,proto3" json:"fort_id,omitempty"`
+	// MaintenanceNotice.id, the same as the {id} of the path.
+	NoticeId string `protobuf:"bytes,5,opt,name=notice_id,json=noticeId,proto3" json:"notice_id,omitempty"`
+	// MaintenanceNotice.revision, at least 1. A JSON string in ProtoJSON.
+	Revision uint64 `protobuf:"varint,6,opt,name=revision,proto3" json:"revision,omitempty"`
+	// PUBLISH or REVOKE. A revocation leaves out the content, which is kind,
+	// severity, title, body, starts_at and ends_at.
+	Action MaintenanceNoticeAction `protobuf:"varint,7,opt,name=action,proto3,enum=workfort.pylon.v1.MaintenanceNoticeAction" json:"action,omitempty"`
+	// To publish, a known kind other than UNSPECIFIED.
+	Kind MaintenanceNoticeKind `protobuf:"varint,8,opt,name=kind,proto3,enum=workfort.pylon.v1.MaintenanceNoticeKind" json:"kind,omitempty"`
+	// To publish, a known severity other than UNSPECIFIED.
+	Severity MaintenanceNoticeSeverity `protobuf:"varint,9,opt,name=severity,proto3,enum=workfort.pylon.v1.MaintenanceNoticeSeverity" json:"severity,omitempty"`
+	// The rest is as in MaintenanceNotice.
+	Title         string                 `protobuf:"bytes,10,opt,name=title,proto3" json:"title,omitempty"`
+	Body          string                 `protobuf:"bytes,11,opt,name=body,proto3" json:"body,omitempty"`
+	StartsAt      *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=starts_at,json=startsAt,proto3" json:"starts_at,omitempty"`
+	EndsAt        *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=ends_at,json=endsAt,proto3" json:"ends_at,omitempty"`
+	PublishedAt   *timestamppb.Timestamp `protobuf:"bytes,14,opt,name=published_at,json=publishedAt,proto3" json:"published_at,omitempty"`
+	ExpiresAt     *timestamppb.Timestamp `protobuf:"bytes,15,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *MaintenanceNoticePayload) Reset() {
+	*x = MaintenanceNoticePayload{}
+	mi := &file_workfort_pylon_v1_maintenance_notices_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *MaintenanceNoticePayload) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*MaintenanceNoticePayload) ProtoMessage() {}
+
+func (x *MaintenanceNoticePayload) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_pylon_v1_maintenance_notices_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use MaintenanceNoticePayload.ProtoReflect.Descriptor instead.
+func (*MaintenanceNoticePayload) Descriptor() ([]byte, []int) {
+	return file_workfort_pylon_v1_maintenance_notices_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *MaintenanceNoticePayload) GetVersion() uint32 {
+	if x != nil {
+		return x.Version
+	}
+	return 0
+}
+
+func (x *MaintenanceNoticePayload) GetKeyId() string {
+	if x != nil {
+		return x.KeyId
+	}
+	return ""
+}
+
+func (x *MaintenanceNoticePayload) GetIssuer() string {
+	if x != nil {
+		return x.Issuer
+	}
+	return ""
+}
+
+func (x *MaintenanceNoticePayload) GetFortId() string {
+	if x != nil {
+		return x.FortId
+	}
+	return ""
+}
+
+func (x *MaintenanceNoticePayload) GetNoticeId() string {
+	if x != nil {
+		return x.NoticeId
+	}
+	return ""
+}
+
+func (x *MaintenanceNoticePayload) GetRevision() uint64 {
+	if x != nil {
+		return x.Revision
+	}
+	return 0
+}
+
+func (x *MaintenanceNoticePayload) GetAction() MaintenanceNoticeAction {
+	if x != nil {
+		return x.Action
+	}
+	return MaintenanceNoticeAction_MAINTENANCE_NOTICE_ACTION_UNSPECIFIED
+}
+
+func (x *MaintenanceNoticePayload) GetKind() MaintenanceNoticeKind {
+	if x != nil {
+		return x.Kind
+	}
+	return MaintenanceNoticeKind_MAINTENANCE_NOTICE_KIND_UNSPECIFIED
+}
+
+func (x *MaintenanceNoticePayload) GetSeverity() MaintenanceNoticeSeverity {
+	if x != nil {
+		return x.Severity
+	}
+	return MaintenanceNoticeSeverity_MAINTENANCE_NOTICE_SEVERITY_UNSPECIFIED
+}
+
+func (x *MaintenanceNoticePayload) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *MaintenanceNoticePayload) GetBody() string {
+	if x != nil {
+		return x.Body
+	}
+	return ""
+}
+
+func (x *MaintenanceNoticePayload) GetStartsAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.StartsAt
+	}
+	return nil
+}
+
+func (x *MaintenanceNoticePayload) GetEndsAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.EndsAt
+	}
+	return nil
+}
+
+func (x *MaintenanceNoticePayload) GetPublishedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.PublishedAt
+	}
+	return nil
+}
+
+func (x *MaintenanceNoticePayload) GetExpiresAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return nil
+}
+
 // SignedMaintenanceNotice is the body of the PUT, for publishing and revoking.
 type SignedMaintenanceNotice struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Which of the operator keys in Pylon's configuration signed it. An unknown
 	// one is refused.
 	KeyId string `protobuf:"bytes,1,opt,name=key_id,json=keyId,proto3" json:"key_id,omitempty"`
-	// The canonical bytes of the notice, exactly as they were signed. The signature
-	// is over the domain prefix "workfort-maintenance-notice-v1\n" (one newline at
-	// the end, no zero byte) followed directly by these bytes. Verify them as they
-	// arrived, before reading them, and never over a copy that was read and written
-	// again: that can lose what the reader doesn't know.
-	//
-	// The payload says itself which key signed it, the issuer, the Fort it is for,
-	// the notice ID, the revision, and whether it publishes or revokes. Pylon
-	// refuses one that doesn't match key_id, the issuer of that key, this Fort or
-	// the {id} of the path, and one with a field that it doesn't know.
+	// The raw ProtoJSON bytes of a MaintenanceNoticePayload, exactly as they were
+	// signed. Verify them as they arrived, before decoding them, then decode them
+	// strictly; see "Signing and verifying".
 	Payload []byte `protobuf:"bytes,2,opt,name=payload,proto3" json:"payload,omitempty"`
-	// Ed25519 signature (RFC 8032, not Ed25519ph), 64 bytes.
+	// Ed25519 signature (RFC 8032, not Ed25519ph), 64 bytes, over
+	// "workfort-maintenance-notice-v1\n" followed by payload.
 	Signature     []byte `protobuf:"bytes,3,opt,name=signature,proto3" json:"signature,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -298,7 +521,7 @@ type SignedMaintenanceNotice struct {
 
 func (x *SignedMaintenanceNotice) Reset() {
 	*x = SignedMaintenanceNotice{}
-	mi := &file_workfort_pylon_v1_maintenance_notices_proto_msgTypes[1]
+	mi := &file_workfort_pylon_v1_maintenance_notices_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -310,7 +533,7 @@ func (x *SignedMaintenanceNotice) String() string {
 func (*SignedMaintenanceNotice) ProtoMessage() {}
 
 func (x *SignedMaintenanceNotice) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_pylon_v1_maintenance_notices_proto_msgTypes[1]
+	mi := &file_workfort_pylon_v1_maintenance_notices_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -323,7 +546,7 @@ func (x *SignedMaintenanceNotice) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SignedMaintenanceNotice.ProtoReflect.Descriptor instead.
 func (*SignedMaintenanceNotice) Descriptor() ([]byte, []int) {
-	return file_workfort_pylon_v1_maintenance_notices_proto_rawDescGZIP(), []int{1}
+	return file_workfort_pylon_v1_maintenance_notices_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *SignedMaintenanceNotice) GetKeyId() string {
@@ -364,7 +587,7 @@ type PutMaintenanceNoticeResponse struct {
 
 func (x *PutMaintenanceNoticeResponse) Reset() {
 	*x = PutMaintenanceNoticeResponse{}
-	mi := &file_workfort_pylon_v1_maintenance_notices_proto_msgTypes[2]
+	mi := &file_workfort_pylon_v1_maintenance_notices_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -376,7 +599,7 @@ func (x *PutMaintenanceNoticeResponse) String() string {
 func (*PutMaintenanceNoticeResponse) ProtoMessage() {}
 
 func (x *PutMaintenanceNoticeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_pylon_v1_maintenance_notices_proto_msgTypes[2]
+	mi := &file_workfort_pylon_v1_maintenance_notices_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -389,7 +612,7 @@ func (x *PutMaintenanceNoticeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PutMaintenanceNoticeResponse.ProtoReflect.Descriptor instead.
 func (*PutMaintenanceNoticeResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_pylon_v1_maintenance_notices_proto_rawDescGZIP(), []int{2}
+	return file_workfort_pylon_v1_maintenance_notices_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *PutMaintenanceNoticeResponse) GetId() string {
@@ -440,7 +663,7 @@ type ListMaintenanceNoticesResponse struct {
 
 func (x *ListMaintenanceNoticesResponse) Reset() {
 	*x = ListMaintenanceNoticesResponse{}
-	mi := &file_workfort_pylon_v1_maintenance_notices_proto_msgTypes[3]
+	mi := &file_workfort_pylon_v1_maintenance_notices_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -452,7 +675,7 @@ func (x *ListMaintenanceNoticesResponse) String() string {
 func (*ListMaintenanceNoticesResponse) ProtoMessage() {}
 
 func (x *ListMaintenanceNoticesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_pylon_v1_maintenance_notices_proto_msgTypes[3]
+	mi := &file_workfort_pylon_v1_maintenance_notices_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -465,7 +688,7 @@ func (x *ListMaintenanceNoticesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMaintenanceNoticesResponse.ProtoReflect.Descriptor instead.
 func (*ListMaintenanceNoticesResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_pylon_v1_maintenance_notices_proto_rawDescGZIP(), []int{3}
+	return file_workfort_pylon_v1_maintenance_notices_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ListMaintenanceNoticesResponse) GetNotices() []*MaintenanceNotice {
@@ -498,7 +721,7 @@ type DismissMaintenanceNoticeRequest struct {
 
 func (x *DismissMaintenanceNoticeRequest) Reset() {
 	*x = DismissMaintenanceNoticeRequest{}
-	mi := &file_workfort_pylon_v1_maintenance_notices_proto_msgTypes[4]
+	mi := &file_workfort_pylon_v1_maintenance_notices_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -510,7 +733,7 @@ func (x *DismissMaintenanceNoticeRequest) String() string {
 func (*DismissMaintenanceNoticeRequest) ProtoMessage() {}
 
 func (x *DismissMaintenanceNoticeRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_pylon_v1_maintenance_notices_proto_msgTypes[4]
+	mi := &file_workfort_pylon_v1_maintenance_notices_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -523,7 +746,7 @@ func (x *DismissMaintenanceNoticeRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DismissMaintenanceNoticeRequest.ProtoReflect.Descriptor instead.
 func (*DismissMaintenanceNoticeRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_pylon_v1_maintenance_notices_proto_rawDescGZIP(), []int{4}
+	return file_workfort_pylon_v1_maintenance_notices_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *DismissMaintenanceNoticeRequest) GetIssuer() string {
@@ -558,7 +781,25 @@ const file_workfort_pylon_v1_maintenance_notices_proto_rawDesc = "" +
 	"\fpublished_at\x18\n" +
 	" \x01(\v2\x1a.google.protobuf.TimestampR\vpublishedAt\x129\n" +
 	"\n" +
-	"expires_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"h\n" +
+	"expires_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"\x93\x05\n" +
+	"\x18MaintenanceNoticePayload\x12\x18\n" +
+	"\aversion\x18\x01 \x01(\rR\aversion\x12\x15\n" +
+	"\x06key_id\x18\x02 \x01(\tR\x05keyId\x12\x16\n" +
+	"\x06issuer\x18\x03 \x01(\tR\x06issuer\x12\x17\n" +
+	"\afort_id\x18\x04 \x01(\tR\x06fortId\x12\x1b\n" +
+	"\tnotice_id\x18\x05 \x01(\tR\bnoticeId\x12\x1a\n" +
+	"\brevision\x18\x06 \x01(\x04R\brevision\x12B\n" +
+	"\x06action\x18\a \x01(\x0e2*.workfort.pylon.v1.MaintenanceNoticeActionR\x06action\x12<\n" +
+	"\x04kind\x18\b \x01(\x0e2(.workfort.pylon.v1.MaintenanceNoticeKindR\x04kind\x12H\n" +
+	"\bseverity\x18\t \x01(\x0e2,.workfort.pylon.v1.MaintenanceNoticeSeverityR\bseverity\x12\x14\n" +
+	"\x05title\x18\n" +
+	" \x01(\tR\x05title\x12\x12\n" +
+	"\x04body\x18\v \x01(\tR\x04body\x127\n" +
+	"\tstarts_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\bstartsAt\x123\n" +
+	"\aends_at\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\x06endsAt\x12=\n" +
+	"\fpublished_at\x18\x0e \x01(\v2\x1a.google.protobuf.TimestampR\vpublishedAt\x129\n" +
+	"\n" +
+	"expires_at\x18\x0f \x01(\v2\x1a.google.protobuf.TimestampR\texpiresAt\"h\n" +
 	"\x17SignedMaintenanceNotice\x12\x15\n" +
 	"\x06key_id\x18\x01 \x01(\tR\x05keyId\x12\x18\n" +
 	"\apayload\x18\x02 \x01(\fR\apayload\x12\x1c\n" +
@@ -583,7 +824,11 @@ const file_workfort_pylon_v1_maintenance_notices_proto_rawDesc = "" +
 	"'MAINTENANCE_NOTICE_SEVERITY_UNSPECIFIED\x10\x00\x12$\n" +
 	" MAINTENANCE_NOTICE_SEVERITY_INFO\x10\x01\x12'\n" +
 	"#MAINTENANCE_NOTICE_SEVERITY_WARNING\x10\x02\x12&\n" +
-	"\"MAINTENANCE_NOTICE_SEVERITY_URGENT\x10\x03B=Z;github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1b\x06proto3"
+	"\"MAINTENANCE_NOTICE_SEVERITY_URGENT\x10\x03*\x91\x01\n" +
+	"\x17MaintenanceNoticeAction\x12)\n" +
+	"%MAINTENANCE_NOTICE_ACTION_UNSPECIFIED\x10\x00\x12%\n" +
+	"!MAINTENANCE_NOTICE_ACTION_PUBLISH\x10\x01\x12$\n" +
+	" MAINTENANCE_NOTICE_ACTION_REVOKE\x10\x02B=Z;github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1b\x06proto3"
 
 var (
 	file_workfort_pylon_v1_maintenance_notices_proto_rawDescOnce sync.Once
@@ -597,32 +842,41 @@ func file_workfort_pylon_v1_maintenance_notices_proto_rawDescGZIP() []byte {
 	return file_workfort_pylon_v1_maintenance_notices_proto_rawDescData
 }
 
-var file_workfort_pylon_v1_maintenance_notices_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
-var file_workfort_pylon_v1_maintenance_notices_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_workfort_pylon_v1_maintenance_notices_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_workfort_pylon_v1_maintenance_notices_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_workfort_pylon_v1_maintenance_notices_proto_goTypes = []any{
 	(MaintenanceNoticeKind)(0),              // 0: workfort.pylon.v1.MaintenanceNoticeKind
 	(MaintenanceNoticeSeverity)(0),          // 1: workfort.pylon.v1.MaintenanceNoticeSeverity
-	(*MaintenanceNotice)(nil),               // 2: workfort.pylon.v1.MaintenanceNotice
-	(*SignedMaintenanceNotice)(nil),         // 3: workfort.pylon.v1.SignedMaintenanceNotice
-	(*PutMaintenanceNoticeResponse)(nil),    // 4: workfort.pylon.v1.PutMaintenanceNoticeResponse
-	(*ListMaintenanceNoticesResponse)(nil),  // 5: workfort.pylon.v1.ListMaintenanceNoticesResponse
-	(*DismissMaintenanceNoticeRequest)(nil), // 6: workfort.pylon.v1.DismissMaintenanceNoticeRequest
-	(*timestamppb.Timestamp)(nil),           // 7: google.protobuf.Timestamp
+	(MaintenanceNoticeAction)(0),            // 2: workfort.pylon.v1.MaintenanceNoticeAction
+	(*MaintenanceNotice)(nil),               // 3: workfort.pylon.v1.MaintenanceNotice
+	(*MaintenanceNoticePayload)(nil),        // 4: workfort.pylon.v1.MaintenanceNoticePayload
+	(*SignedMaintenanceNotice)(nil),         // 5: workfort.pylon.v1.SignedMaintenanceNotice
+	(*PutMaintenanceNoticeResponse)(nil),    // 6: workfort.pylon.v1.PutMaintenanceNoticeResponse
+	(*ListMaintenanceNoticesResponse)(nil),  // 7: workfort.pylon.v1.ListMaintenanceNoticesResponse
+	(*DismissMaintenanceNoticeRequest)(nil), // 8: workfort.pylon.v1.DismissMaintenanceNoticeRequest
+	(*timestamppb.Timestamp)(nil),           // 9: google.protobuf.Timestamp
 }
 var file_workfort_pylon_v1_maintenance_notices_proto_depIdxs = []int32{
-	0, // 0: workfort.pylon.v1.MaintenanceNotice.kind:type_name -> workfort.pylon.v1.MaintenanceNoticeKind
-	1, // 1: workfort.pylon.v1.MaintenanceNotice.severity:type_name -> workfort.pylon.v1.MaintenanceNoticeSeverity
-	7, // 2: workfort.pylon.v1.MaintenanceNotice.starts_at:type_name -> google.protobuf.Timestamp
-	7, // 3: workfort.pylon.v1.MaintenanceNotice.ends_at:type_name -> google.protobuf.Timestamp
-	7, // 4: workfort.pylon.v1.MaintenanceNotice.published_at:type_name -> google.protobuf.Timestamp
-	7, // 5: workfort.pylon.v1.MaintenanceNotice.expires_at:type_name -> google.protobuf.Timestamp
-	2, // 6: workfort.pylon.v1.PutMaintenanceNoticeResponse.notice:type_name -> workfort.pylon.v1.MaintenanceNotice
-	2, // 7: workfort.pylon.v1.ListMaintenanceNoticesResponse.notices:type_name -> workfort.pylon.v1.MaintenanceNotice
-	8, // [8:8] is the sub-list for method output_type
-	8, // [8:8] is the sub-list for method input_type
-	8, // [8:8] is the sub-list for extension type_name
-	8, // [8:8] is the sub-list for extension extendee
-	0, // [0:8] is the sub-list for field type_name
+	0,  // 0: workfort.pylon.v1.MaintenanceNotice.kind:type_name -> workfort.pylon.v1.MaintenanceNoticeKind
+	1,  // 1: workfort.pylon.v1.MaintenanceNotice.severity:type_name -> workfort.pylon.v1.MaintenanceNoticeSeverity
+	9,  // 2: workfort.pylon.v1.MaintenanceNotice.starts_at:type_name -> google.protobuf.Timestamp
+	9,  // 3: workfort.pylon.v1.MaintenanceNotice.ends_at:type_name -> google.protobuf.Timestamp
+	9,  // 4: workfort.pylon.v1.MaintenanceNotice.published_at:type_name -> google.protobuf.Timestamp
+	9,  // 5: workfort.pylon.v1.MaintenanceNotice.expires_at:type_name -> google.protobuf.Timestamp
+	2,  // 6: workfort.pylon.v1.MaintenanceNoticePayload.action:type_name -> workfort.pylon.v1.MaintenanceNoticeAction
+	0,  // 7: workfort.pylon.v1.MaintenanceNoticePayload.kind:type_name -> workfort.pylon.v1.MaintenanceNoticeKind
+	1,  // 8: workfort.pylon.v1.MaintenanceNoticePayload.severity:type_name -> workfort.pylon.v1.MaintenanceNoticeSeverity
+	9,  // 9: workfort.pylon.v1.MaintenanceNoticePayload.starts_at:type_name -> google.protobuf.Timestamp
+	9,  // 10: workfort.pylon.v1.MaintenanceNoticePayload.ends_at:type_name -> google.protobuf.Timestamp
+	9,  // 11: workfort.pylon.v1.MaintenanceNoticePayload.published_at:type_name -> google.protobuf.Timestamp
+	9,  // 12: workfort.pylon.v1.MaintenanceNoticePayload.expires_at:type_name -> google.protobuf.Timestamp
+	3,  // 13: workfort.pylon.v1.PutMaintenanceNoticeResponse.notice:type_name -> workfort.pylon.v1.MaintenanceNotice
+	3,  // 14: workfort.pylon.v1.ListMaintenanceNoticesResponse.notices:type_name -> workfort.pylon.v1.MaintenanceNotice
+	15, // [15:15] is the sub-list for method output_type
+	15, // [15:15] is the sub-list for method input_type
+	15, // [15:15] is the sub-list for extension type_name
+	15, // [15:15] is the sub-list for extension extendee
+	0,  // [0:15] is the sub-list for field type_name
 }
 
 func init() { file_workfort_pylon_v1_maintenance_notices_proto_init() }
@@ -635,8 +889,8 @@ func file_workfort_pylon_v1_maintenance_notices_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_pylon_v1_maintenance_notices_proto_rawDesc), len(file_workfort_pylon_v1_maintenance_notices_proto_rawDesc)),
-			NumEnums:      2,
-			NumMessages:   5,
+			NumEnums:      3,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

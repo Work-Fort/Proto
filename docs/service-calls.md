@@ -503,7 +503,7 @@ exists here and at least one side still uses a hand-written struct.
 | Scope → Pylon | the Fort's custom icon: its description from `GET /api/services` only, never from `GET /api/discovery`, and the picture (`/api/fort-icon`) | `ServiceList.fort_icon`, `FortIconInfo` (`pylon/v1/service.proto`), `FortIconUpdated` (`pylon/v1/fort_icon.proto`); the picture is not JSON | Defined; new here |
 | Scope, Starport → Pylon | app catalogs that the Fort approves (`GET /api/catalog-sources`); Scope also changes them, for operators (`/api/admin/catalog-sources`) | `pylon/v1/catalog_source.proto` | Defined; new here |
 | Scope → Pylon | usage telemetry and update notice settings (`/api/admin/telemetry`, `/api/admin/update-notices`) | `pylon/v1/telemetry.proto`, `pylon/v1/update_notices.proto` | Defined; new here |
-| Operator's control plane → Pylon | publish and revoke signed maintenance notices (`PUT /api/admin/maintenance-notices/{id}`); see [Maintenance notices](#maintenance-notices) | `SignedMaintenanceNotice`, `PutMaintenanceNoticeResponse` (`pylon/v1/maintenance_notices.proto`) | Defined; new here |
+| Operator's control plane → Pylon | publish and revoke signed maintenance notices (`PUT /api/admin/maintenance-notices/{id}`); see [Maintenance notices](#maintenance-notices) | `SignedMaintenanceNotice` with a `MaintenanceNoticePayload` inside, `PutMaintenanceNoticeResponse` (`pylon/v1/maintenance_notices.proto`) | Defined; new here |
 | Scope → Pylon | the active maintenance notices of the viewer, from `GET /api/services` or `GET /api/maintenance-notices`, never from `GET /api/discovery`, and dismissing one (`POST /api/maintenance-notices/{id}/dismiss`), always with the viewer's own credentials | `ServiceList.maintenance_notices` (`pylon/v1/service.proto`), `ListMaintenanceNoticesResponse`, `DismissMaintenanceNoticeRequest` (`pylon/v1/maintenance_notices.proto`) | Defined; new here |
 | Scope → Pylon | shared WorkFort UI: `GET /api/shared-ui/manifest`, then the files under `/api/shared-ui/builds/{build_id}/` | `SharedUIManifest` (`pylon/v1/shared_ui.proto`); the files are not JSON | Defined; new here |
 | Service or VM owner → Pylon | register and revoke what a Live Design preview shows (`POST /v1/preview-targets`, `DELETE /v1/preview-targets/{preview_ref}`); see [Live Design previews in Pylon](#live-design-previews-in-pylon) | `CreatePreviewTargetRequest`, `CreatePreviewTargetResponse` (`pylon/v1/preview.proto`) | Defined; new here |
@@ -1299,6 +1299,12 @@ incident. The rules are in
   `PUT /api/admin/maintenance-notices/{id}`, with an Ed25519 signature over
   `"workfort-maintenance-notice-v1\n"` and the exact `payload` bytes as they arrived. There is no
   unsigned fallback, also not for operators, and no `DELETE`.
+- **Verify, then decode strictly.** `payload` holds the ProtoJSON of a `MaintenanceNoticePayload`.
+  Pylon verifies and hashes the bytes as they arrived, never written again, and only then decodes
+  them with `protojson.UnmarshalOptions{DiscardUnknown: false}`. It refuses unknown fields,
+  unknown enum values, an `UNSPECIFIED` `action`, and a publication with an `UNSPECIFIED` `kind` or
+  `severity`; a revocation leaves the content out. `wire.Unmarshal` ignores unknown fields, so don't
+  use it for the payload.
 - **The sender can only send.** The role `maintenance_notice` allows nothing but that `PUT`.
 - **Old notices don't come back.** Revoking takes a higher `revision`. Pylon keeps the highest one
   for each issuer and ID, also after the notice was revoked or expired. A lower one is refused
