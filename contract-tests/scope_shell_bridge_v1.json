@@ -1,0 +1,3689 @@
+{
+  "version": 1,
+  "description": "Contract vectors for proto/workfort/scope/v1/shell_bridge.proto, which has the rules. All IDs, names and paths are synthetic. `requests` and `responses` don't change on the wire, as ProtoJSON or binary. `terminal` says whether a response ends its request, and `effects` what the client then knows: pending for output, succeeded or failed for a command that ran, none when it never started, unknown, or answered for the other requests. `hellos` are accepted or not; `limits` are the ones in force after it. `request_checks` give the error code of a request in session 7 with a max_command_bytes of 16, null when Scope takes it. `framing` feeds `reads` to a reader with the protocol's limit for that `frame`: `messages` are what it returns before `error`, and `incomplete` means that the stream ended inside a frame. Splitting the same bytes in any other way gives the same result. `outputs` give the chunks of one exec to a client, and what it then has of stdout and stderr. `sessions` run steps against Scope: `open` starts a stream, `request` receives a request, `start` runs the next waiting command if none runs (with `error` when it can't), `output` is the running command writing, `complete` is its end with its `result`, `lose` is Scope losing track of it, and `stop`, `close_target` and `disconnect` end the session. `max_waiting` is Scope's budget for waiting commands. `sends` are the responses of a step, without their messages for people, and without the signal and duration of a command that Scope ended. `started` are the commands that started, in order, and `open` says whether a session is open at the end. `unknown_values` come from a newer peer. `fields` and `enums` are everything in the file; `forbidden_names` match no name in it but the `forbidden_exceptions`.",
+  "limits": {
+    "hello_frame": 16384,
+    "request_frame": 262144,
+    "response_frame": 1048576,
+    "output_chunk": 524288,
+    "request_id": 128
+  },
+  "hellos": [
+    {
+      "id": "posix",
+      "body": {
+        "protocol_version": 1,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC"
+          ]
+        },
+        "max_frame_bytes": 1048576,
+        "max_command_bytes": 131072,
+        "max_output_chunk_bytes": 524288,
+        "dialect": "posix"
+      },
+      "accepted": true,
+      "limits": {
+        "request": 262144,
+        "response": 1048576,
+        "command": 131072,
+        "output_chunk": 524288
+      },
+      "binary_hex": "080110071a030a01012080804028808008308080203a05706f736978"
+    },
+    {
+      "id": "wsl with a distro",
+      "body": {
+        "protocol_version": 1,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC"
+          ]
+        },
+        "max_frame_bytes": 1048576,
+        "max_command_bytes": 131072,
+        "max_output_chunk_bytes": 524288,
+        "dialect": "wsl:Ubuntu-24.04"
+      },
+      "accepted": true,
+      "limits": {
+        "request": 262144,
+        "response": 1048576,
+        "command": 131072,
+        "output_chunk": 524288
+      },
+      "binary_hex": "080110071a030a01012080804028808008308080203a1077736c3a5562756e74752d32342e3034"
+    },
+    {
+      "id": "wsl with spaces and a colon in the distro",
+      "body": {
+        "protocol_version": 1,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC"
+          ]
+        },
+        "max_frame_bytes": 1048576,
+        "max_command_bytes": 131072,
+        "max_output_chunk_bytes": 524288,
+        "dialect": "wsl:My distro: test"
+      },
+      "accepted": true,
+      "limits": {
+        "request": 262144,
+        "response": 1048576,
+        "command": 131072,
+        "output_chunk": 524288
+      },
+      "binary_hex": "080110071a030a01012080804028808008308080203a1377736c3a4d792064697374726f3a2074657374"
+    },
+    {
+      "id": "powershell",
+      "body": {
+        "protocol_version": 1,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC"
+          ]
+        },
+        "max_frame_bytes": 1048576,
+        "max_command_bytes": 24000,
+        "max_output_chunk_bytes": 524288,
+        "dialect": "powershell"
+      },
+      "accepted": true,
+      "limits": {
+        "request": 262144,
+        "response": 1048576,
+        "command": 24000,
+        "output_chunk": 524288
+      },
+      "binary_hex": "080110071a030a01012080804028c0bb01308080203a0a706f7765727368656c6c"
+    },
+    {
+      "id": "lower limits",
+      "body": {
+        "protocol_version": 1,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC"
+          ]
+        },
+        "max_frame_bytes": 65536,
+        "max_command_bytes": 32768,
+        "max_output_chunk_bytes": 16384,
+        "dialect": "posix"
+      },
+      "accepted": true,
+      "limits": {
+        "request": 65536,
+        "response": 65536,
+        "command": 32768,
+        "output_chunk": 16384
+      },
+      "binary_hex": "080110071a030a01012080800428808002308080013a05706f736978"
+    },
+    {
+      "id": "a limit between those of the two directions",
+      "body": {
+        "protocol_version": 1,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC"
+          ]
+        },
+        "max_frame_bytes": 300000,
+        "max_command_bytes": 131072,
+        "max_output_chunk_bytes": 200000,
+        "dialect": "posix"
+      },
+      "accepted": true,
+      "limits": {
+        "request": 262144,
+        "response": 300000,
+        "command": 131072,
+        "output_chunk": 200000
+      },
+      "binary_hex": "080110071a030a010120e0a7122880800830c09a0c3a05706f736978"
+    },
+    {
+      "id": "higher limits raise nothing",
+      "body": {
+        "protocol_version": 1,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC"
+          ]
+        },
+        "max_frame_bytes": 4294967295,
+        "max_command_bytes": 4294967295,
+        "max_output_chunk_bytes": 4294967295,
+        "dialect": "posix"
+      },
+      "accepted": true,
+      "limits": {
+        "request": 262144,
+        "response": 1048576,
+        "command": 262144,
+        "output_chunk": 524288
+      },
+      "binary_hex": "080110071a030a010120ffffffff0f28ffffffff0f30ffffffff0f3a05706f736978"
+    },
+    {
+      "id": "greatest generation",
+      "body": {
+        "protocol_version": 1,
+        "session_generation": "18446744073709551615",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC"
+          ]
+        },
+        "max_frame_bytes": 1048576,
+        "max_command_bytes": 131072,
+        "max_output_chunk_bytes": 524288,
+        "dialect": "posix"
+      },
+      "accepted": true,
+      "limits": {
+        "request": 262144,
+        "response": 1048576,
+        "command": 131072,
+        "output_chunk": 524288
+      },
+      "binary_hex": "080110ffffffffffffffffff011a030a01012080804028808008308080203a05706f736978"
+    },
+    {
+      "id": "later version",
+      "body": {
+        "protocol_version": 2,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC"
+          ]
+        },
+        "max_frame_bytes": 1048576,
+        "max_command_bytes": 131072,
+        "max_output_chunk_bytes": 524288,
+        "dialect": "posix"
+      },
+      "accepted": false,
+      "binary_hex": "080210071a030a01012080804028808008308080203a05706f736978"
+    },
+    {
+      "id": "no version",
+      "body": {
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC"
+          ]
+        },
+        "max_frame_bytes": 1048576,
+        "max_command_bytes": 131072,
+        "max_output_chunk_bytes": 524288,
+        "dialect": "posix"
+      },
+      "accepted": false,
+      "binary_hex": "10071a030a01012080804028808008308080203a05706f736978"
+    },
+    {
+      "id": "no generation",
+      "body": {
+        "protocol_version": 1,
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC"
+          ]
+        },
+        "max_frame_bytes": 1048576,
+        "max_command_bytes": 131072,
+        "max_output_chunk_bytes": 524288,
+        "dialect": "posix"
+      },
+      "accepted": false,
+      "binary_hex": "08011a030a01012080804028808008308080203a05706f736978"
+    },
+    {
+      "id": "no capabilities",
+      "body": {
+        "protocol_version": 1,
+        "session_generation": "7",
+        "max_frame_bytes": 1048576,
+        "max_command_bytes": 131072,
+        "max_output_chunk_bytes": 524288,
+        "dialect": "posix"
+      },
+      "accepted": false,
+      "binary_hex": "080110072080804028808008308080203a05706f736978"
+    },
+    {
+      "id": "no frame limit",
+      "body": {
+        "protocol_version": 1,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC"
+          ]
+        },
+        "max_command_bytes": 131072,
+        "max_output_chunk_bytes": 524288,
+        "dialect": "posix"
+      },
+      "accepted": false,
+      "binary_hex": "080110071a030a010128808008308080203a05706f736978"
+    },
+    {
+      "id": "no command limit",
+      "body": {
+        "protocol_version": 1,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC"
+          ]
+        },
+        "max_frame_bytes": 1048576,
+        "max_output_chunk_bytes": 524288,
+        "dialect": "posix"
+      },
+      "accepted": false,
+      "binary_hex": "080110071a030a010120808040308080203a05706f736978"
+    },
+    {
+      "id": "no chunk limit",
+      "body": {
+        "protocol_version": 1,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC"
+          ]
+        },
+        "max_frame_bytes": 1048576,
+        "max_command_bytes": 131072,
+        "dialect": "posix"
+      },
+      "accepted": false,
+      "binary_hex": "080110071a030a010120808040288080083a05706f736978"
+    },
+    {
+      "id": "no dialect",
+      "body": {
+        "protocol_version": 1,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC"
+          ]
+        },
+        "max_frame_bytes": 1048576,
+        "max_command_bytes": 131072,
+        "max_output_chunk_bytes": 524288
+      },
+      "accepted": false,
+      "binary_hex": "080110071a030a0101208080402880800830808020"
+    },
+    {
+      "id": "wsl without a distro",
+      "body": {
+        "protocol_version": 1,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC"
+          ]
+        },
+        "max_frame_bytes": 1048576,
+        "max_command_bytes": 131072,
+        "max_output_chunk_bytes": 524288,
+        "dialect": "wsl"
+      },
+      "accepted": false,
+      "binary_hex": "080110071a030a01012080804028808008308080203a0377736c"
+    },
+    {
+      "id": "wsl with an empty distro",
+      "body": {
+        "protocol_version": 1,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC"
+          ]
+        },
+        "max_frame_bytes": 1048576,
+        "max_command_bytes": 131072,
+        "max_output_chunk_bytes": 524288,
+        "dialect": "wsl:"
+      },
+      "accepted": false,
+      "binary_hex": "080110071a030a01012080804028808008308080203a0477736c3a"
+    },
+    {
+      "id": "dialect in capitals",
+      "body": {
+        "protocol_version": 1,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC"
+          ]
+        },
+        "max_frame_bytes": 1048576,
+        "max_command_bytes": 131072,
+        "max_output_chunk_bytes": 524288,
+        "dialect": "PowerShell"
+      },
+      "accepted": false,
+      "binary_hex": "080110071a030a01012080804028808008308080203a0a506f7765725368656c6c"
+    },
+    {
+      "id": "space after the dialect",
+      "body": {
+        "protocol_version": 1,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC"
+          ]
+        },
+        "max_frame_bytes": 1048576,
+        "max_command_bytes": 131072,
+        "max_output_chunk_bytes": 524288,
+        "dialect": "posix "
+      },
+      "accepted": false,
+      "binary_hex": "080110071a030a01012080804028808008308080203a06706f73697820"
+    },
+    {
+      "id": "distro for another dialect",
+      "body": {
+        "protocol_version": 1,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC"
+          ]
+        },
+        "max_frame_bytes": 1048576,
+        "max_command_bytes": 131072,
+        "max_output_chunk_bytes": 524288,
+        "dialect": "posix:Debian"
+      },
+      "accepted": false,
+      "binary_hex": "080110071a030a01012080804028808008308080203a0c706f7369783a44656269616e"
+    },
+    {
+      "id": "unknown dialect",
+      "body": {
+        "protocol_version": 1,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC"
+          ]
+        },
+        "max_frame_bytes": 1048576,
+        "max_command_bytes": 131072,
+        "max_output_chunk_bytes": 524288,
+        "dialect": "cmd"
+      },
+      "accepted": false,
+      "binary_hex": "080110071a030a01012080804028808008308080203a03636d64"
+    }
+  ],
+  "requests": [
+    {
+      "id": "get_capabilities",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "get_capabilities": {}
+      },
+      "binary_hex": "0a03722d3110075200"
+    },
+    {
+      "id": "exec",
+      "body": {
+        "request_id": "r-2",
+        "session_generation": "7",
+        "exec": {
+          "command": "git status --short"
+        }
+      },
+      "binary_hex": "0a03722d3210075a140a1267697420737461747573202d2d73686f7274"
+    },
+    {
+      "id": "exec with everything",
+      "body": {
+        "request_id": "r-3",
+        "session_generation": "7",
+        "exec": {
+          "command": "make test",
+          "cwd": "/srv/demo",
+          "timeout_ms": "600000",
+          "env": {
+            "CI": "1",
+            "EMPTY": "",
+            "GREETING": "a=b c"
+          }
+        }
+      },
+      "binary_hex": "0a03722d3310075a410a096d616b65207465737412092f7372762f64656d6f18c0cf2422070a02434912013122090a05454d505459120022110a084752454554494e471205613d622063"
+    },
+    {
+      "id": "exec of several lines, not only ASCII",
+      "body": {
+        "request_id": "r-4",
+        "session_generation": "7",
+        "exec": {
+          "command": "set -e\nprintf \"%s\\n\" \"grüezi 🦈\"\n"
+        }
+      },
+      "binary_hex": "0a03722d3410075a260a24736574202d650a7072696e7466202225735c6e2220226772c3bc657a6920f09fa688220a"
+    },
+    {
+      "id": "exec in a WSL distro",
+      "body": {
+        "request_id": "r-5",
+        "session_generation": "7",
+        "exec": {
+          "command": "uname -r",
+          "cwd": "/home/demo"
+        }
+      },
+      "binary_hex": "0a03722d3510075a160a08756e616d65202d72120a2f686f6d652f64656d6f"
+    },
+    {
+      "id": "exec in PowerShell",
+      "body": {
+        "request_id": "r-6",
+        "session_generation": "7",
+        "exec": {
+          "command": "Get-ChildItem | Select-Object Name",
+          "cwd": "C:\\demo"
+        }
+      },
+      "binary_hex": "0a03722d3610075a2d0a224765742d4368696c644974656d207c2053656c6563742d4f626a656374204e616d651207433a5c64656d6f"
+    },
+    {
+      "id": "exec with the longest timeout",
+      "body": {
+        "request_id": "r-7",
+        "session_generation": "7",
+        "exec": {
+          "command": "sleep 1",
+          "timeout_ms": "18446744073709551615"
+        }
+      },
+      "binary_hex": "0a03722d3710075a140a07736c656570203118ffffffffffffffffff01"
+    },
+    {
+      "id": "cancel",
+      "body": {
+        "request_id": "r-8",
+        "session_generation": "7",
+        "cancel": {
+          "target_request_id": "r-2"
+        }
+      },
+      "binary_hex": "0a03722d38100762050a03722d32"
+    }
+  ],
+  "responses": [
+    {
+      "id": "capabilities",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": {
+            "capabilities": [
+              "SHELL_CAPABILITY_EXEC"
+            ]
+          }
+        }
+      },
+      "terminal": true,
+      "effects": "answered",
+      "binary_hex": "0a03722d31100752050a030a0101"
+    },
+    {
+      "id": "stdout",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "output": {
+          "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+          "data": "b2sK",
+          "seq": "1"
+        }
+      },
+      "terminal": false,
+      "effects": "pending",
+      "binary_hex": "0a03722d3110075a09080112036f6b0a1801"
+    },
+    {
+      "id": "stderr",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "output": {
+          "stream": "SHELL_OUTPUT_STREAM_STDERR",
+          "data": "d2FybmluZwo=",
+          "seq": "2"
+        }
+      },
+      "terminal": false,
+      "effects": "pending",
+      "binary_hex": "0a03722d3110075a0e080212087761726e696e670a1802"
+    },
+    {
+      "id": "output that is no text",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "output": {
+          "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+          "data": "AP/+gA==",
+          "seq": "3"
+        }
+      },
+      "terminal": false,
+      "effects": "pending",
+      "binary_hex": "0a03722d3110075a0a0801120400fffe801803"
+    },
+    {
+      "id": "exit code 0",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec_result": {
+          "exit_code": 0,
+          "duration_ms": "1250"
+        }
+      },
+      "terminal": true,
+      "effects": "succeeded",
+      "binary_hex": "0a03722d3110076205080028e209"
+    },
+    {
+      "id": "exit code 1",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec_result": {
+          "exit_code": 1,
+          "duration_ms": "12"
+        }
+      },
+      "terminal": true,
+      "effects": "failed",
+      "binary_hex": "0a03722d31100762040801280c"
+    },
+    {
+      "id": "negative exit code",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec_result": {
+          "exit_code": -1073741819,
+          "duration_ms": "40"
+        }
+      },
+      "terminal": true,
+      "effects": "failed",
+      "binary_hex": "0a03722d311007620d0885808080fcffffffff012828"
+    },
+    {
+      "id": "ended by a signal",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec_result": {
+          "signal": "SIGSEGV",
+          "duration_ms": "8"
+        }
+      },
+      "terminal": true,
+      "effects": "failed",
+      "binary_hex": "0a03722d311007620b2207534947534547562808"
+    },
+    {
+      "id": "no exit code is not 0",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec_result": {}
+      },
+      "terminal": true,
+      "effects": "failed",
+      "binary_hex": "0a03722d3110076200"
+    },
+    {
+      "id": "timed out",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec_result": {
+          "timed_out": true,
+          "signal": "SIGKILL",
+          "duration_ms": "600000"
+        }
+      },
+      "terminal": true,
+      "effects": "failed",
+      "binary_hex": "0a03722d311007620f100122075349474b494c4c28c0cf24"
+    },
+    {
+      "id": "cancelled",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec_result": {
+          "cancelled": true,
+          "signal": "SIGKILL",
+          "duration_ms": "90"
+        }
+      },
+      "terminal": true,
+      "effects": "failed",
+      "binary_hex": "0a03722d311007620d180122075349474b494c4c285a"
+    },
+    {
+      "id": "timed out with exit code 0",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec_result": {
+          "exit_code": 0,
+          "timed_out": true
+        }
+      },
+      "terminal": true,
+      "effects": "failed",
+      "binary_hex": "0a03722d311007620408001001"
+    },
+    {
+      "id": "cancelled with exit code 0",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec_result": {
+          "exit_code": 0,
+          "cancelled": true
+        }
+      },
+      "terminal": true,
+      "effects": "failed",
+      "binary_hex": "0a03722d311007620408001801"
+    },
+    {
+      "id": "cancel: cancelled_before_execution",
+      "body": {
+        "request_id": "r-8",
+        "session_generation": "7",
+        "cancel_result": {
+          "target_request_id": "r-2",
+          "outcome": "SHELL_CANCEL_OUTCOME_CANCELLED_BEFORE_EXECUTION"
+        }
+      },
+      "terminal": true,
+      "effects": "answered",
+      "binary_hex": "0a03722d3810076a070a03722d321001"
+    },
+    {
+      "id": "cancel: cancelled_in_flight",
+      "body": {
+        "request_id": "r-8",
+        "session_generation": "7",
+        "cancel_result": {
+          "target_request_id": "r-2",
+          "outcome": "SHELL_CANCEL_OUTCOME_CANCELLED_IN_FLIGHT"
+        }
+      },
+      "terminal": true,
+      "effects": "answered",
+      "binary_hex": "0a03722d3810076a070a03722d321002"
+    },
+    {
+      "id": "cancel: already_completed",
+      "body": {
+        "request_id": "r-8",
+        "session_generation": "7",
+        "cancel_result": {
+          "target_request_id": "r-2",
+          "outcome": "SHELL_CANCEL_OUTCOME_ALREADY_COMPLETED"
+        }
+      },
+      "terminal": true,
+      "effects": "answered",
+      "binary_hex": "0a03722d3810076a070a03722d321003"
+    },
+    {
+      "id": "cancel: not_found",
+      "body": {
+        "request_id": "r-8",
+        "session_generation": "7",
+        "cancel_result": {
+          "target_request_id": "r-2",
+          "outcome": "SHELL_CANCEL_OUTCOME_NOT_FOUND"
+        }
+      },
+      "terminal": true,
+      "effects": "answered",
+      "binary_hex": "0a03722d3810076a070a03722d321004"
+    },
+    {
+      "id": "invalid_request, never started",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "error": {
+          "code": "SHELL_ERROR_CODE_INVALID_REQUEST",
+          "message": "For people.",
+          "not_executed": true
+        }
+      },
+      "terminal": true,
+      "effects": "none",
+      "binary_hex": "0a03722d31100772110801120b466f722070656f706c652e1801"
+    },
+    {
+      "id": "stale_session_generation, never started",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "error": {
+          "code": "SHELL_ERROR_CODE_STALE_SESSION_GENERATION",
+          "message": "For people.",
+          "not_executed": true
+        }
+      },
+      "terminal": true,
+      "effects": "none",
+      "binary_hex": "0a03722d31100772110803120b466f722070656f706c652e1801"
+    },
+    {
+      "id": "target_closed, never started",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "error": {
+          "code": "SHELL_ERROR_CODE_TARGET_CLOSED",
+          "message": "For people.",
+          "not_executed": true
+        }
+      },
+      "terminal": true,
+      "effects": "none",
+      "binary_hex": "0a03722d31100772110804120b466f722070656f706c652e1801"
+    },
+    {
+      "id": "cancelled, never started",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "error": {
+          "code": "SHELL_ERROR_CODE_CANCELLED",
+          "message": "For people.",
+          "not_executed": true
+        }
+      },
+      "terminal": true,
+      "effects": "none",
+      "binary_hex": "0a03722d31100772110805120b466f722070656f706c652e1801"
+    },
+    {
+      "id": "queue_full, never started",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "error": {
+          "code": "SHELL_ERROR_CODE_QUEUE_FULL",
+          "message": "For people.",
+          "not_executed": true
+        }
+      },
+      "terminal": true,
+      "effects": "none",
+      "binary_hex": "0a03722d31100772110806120b466f722070656f706c652e1801"
+    },
+    {
+      "id": "isolation_denied, never started",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "error": {
+          "code": "SHELL_ERROR_CODE_ISOLATION_DENIED",
+          "message": "For people.",
+          "not_executed": true
+        }
+      },
+      "terminal": true,
+      "effects": "none",
+      "binary_hex": "0a03722d31100772110807120b466f722070656f706c652e1801"
+    },
+    {
+      "id": "helper_unavailable, never started",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "error": {
+          "code": "SHELL_ERROR_CODE_HELPER_UNAVAILABLE",
+          "message": "For people.",
+          "not_executed": true
+        }
+      },
+      "terminal": true,
+      "effects": "none",
+      "binary_hex": "0a03722d31100772110808120b466f722070656f706c652e1801"
+    },
+    {
+      "id": "helper_unavailable, effects not known",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "error": {
+          "code": "SHELL_ERROR_CODE_HELPER_UNAVAILABLE",
+          "message": "For people."
+        }
+      },
+      "terminal": true,
+      "effects": "unknown",
+      "binary_hex": "0a03722d311007720f0808120b466f722070656f706c652e"
+    },
+    {
+      "id": "exec_failed, never started",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "error": {
+          "code": "SHELL_ERROR_CODE_EXEC_FAILED",
+          "message": "For people.",
+          "not_executed": true
+        }
+      },
+      "terminal": true,
+      "effects": "none",
+      "binary_hex": "0a03722d31100772110809120b466f722070656f706c652e1801"
+    },
+    {
+      "id": "exec_failed, effects not known",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "error": {
+          "code": "SHELL_ERROR_CODE_EXEC_FAILED",
+          "message": "For people."
+        }
+      },
+      "terminal": true,
+      "effects": "unknown",
+      "binary_hex": "0a03722d311007720f0809120b466f722070656f706c652e"
+    },
+    {
+      "id": "session: frame_too_large",
+      "body": {
+        "session_generation": "7",
+        "error": {
+          "code": "SHELL_ERROR_CODE_FRAME_TOO_LARGE"
+        }
+      },
+      "terminal": true,
+      "effects": "unknown",
+      "binary_hex": "100772020802"
+    },
+    {
+      "id": "session: invalid_request",
+      "body": {
+        "session_generation": "7",
+        "error": {
+          "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+        }
+      },
+      "terminal": true,
+      "effects": "unknown",
+      "binary_hex": "100772020801"
+    },
+    {
+      "id": "session: target_closed",
+      "body": {
+        "session_generation": "7",
+        "error": {
+          "code": "SHELL_ERROR_CODE_TARGET_CLOSED"
+        }
+      },
+      "terminal": true,
+      "effects": "unknown",
+      "binary_hex": "100772020804"
+    },
+    {
+      "id": "session: cancelled",
+      "body": {
+        "session_generation": "7",
+        "error": {
+          "code": "SHELL_ERROR_CODE_CANCELLED"
+        }
+      },
+      "terminal": true,
+      "effects": "unknown",
+      "binary_hex": "100772020805"
+    }
+  ],
+  "request_checks": [
+    {
+      "id": "current generation",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec": {
+          "command": "true"
+        }
+      },
+      "code": null
+    },
+    {
+      "id": "earlier generation",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "6",
+        "exec": {
+          "command": "true"
+        }
+      },
+      "code": "SHELL_ERROR_CODE_STALE_SESSION_GENERATION"
+    },
+    {
+      "id": "later generation",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "8",
+        "exec": {
+          "command": "true"
+        }
+      },
+      "code": "SHELL_ERROR_CODE_STALE_SESSION_GENERATION"
+    },
+    {
+      "id": "no generation",
+      "body": {
+        "request_id": "r-1",
+        "exec": {
+          "command": "true"
+        }
+      },
+      "code": "SHELL_ERROR_CODE_STALE_SESSION_GENERATION"
+    },
+    {
+      "id": "stale cancel",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "6",
+        "cancel": {
+          "target_request_id": "r-0"
+        }
+      },
+      "code": "SHELL_ERROR_CODE_STALE_SESSION_GENERATION"
+    },
+    {
+      "id": "stale get_capabilities",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "6",
+        "get_capabilities": {}
+      },
+      "code": "SHELL_ERROR_CODE_STALE_SESSION_GENERATION"
+    },
+    {
+      "id": "stale and invalid",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "6",
+        "exec": {}
+      },
+      "code": "SHELL_ERROR_CODE_STALE_SESSION_GENERATION"
+    },
+    {
+      "id": "no payload",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7"
+      },
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "no command",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec": {}
+      },
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "command with a NUL",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec": {
+          "command": "a\u0000b"
+        }
+      },
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "command of only spaces",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec": {
+          "command": " "
+        }
+      },
+      "code": null
+    },
+    {
+      "id": "command at the limit, 16 bytes",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec": {
+          "command": "echo 1234567890a"
+        }
+      },
+      "code": null
+    },
+    {
+      "id": "command over the limit",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec": {
+          "command": "echo 1234567890ab"
+        }
+      },
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "command over the limit in bytes, not in characters",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec": {
+          "command": "echo üüüüüü"
+        }
+      },
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "no timeout",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec": {
+          "command": "true"
+        }
+      },
+      "code": null
+    },
+    {
+      "id": "a timeout of 30 days",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec": {
+          "command": "true",
+          "timeout_ms": "2592000000"
+        }
+      },
+      "code": null
+    },
+    {
+      "id": "relative directory",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec": {
+          "command": "true",
+          "cwd": "src"
+        }
+      },
+      "code": null
+    },
+    {
+      "id": "directory with a NUL",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec": {
+          "command": "true",
+          "cwd": "/a\u0000"
+        }
+      },
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "variable with an empty value",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec": {
+          "command": "true",
+          "env": {
+            "A": ""
+          }
+        }
+      },
+      "code": null
+    },
+    {
+      "id": "variable without a name",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec": {
+          "command": "true",
+          "env": {
+            "": "1"
+          }
+        }
+      },
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "\"=\" in a name",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec": {
+          "command": "true",
+          "env": {
+            "A=B": "1"
+          }
+        }
+      },
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "\"=\" in a value",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec": {
+          "command": "true",
+          "env": {
+            "A": "B=1"
+          }
+        }
+      },
+      "code": null
+    },
+    {
+      "id": "NUL in a name",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec": {
+          "command": "true",
+          "env": {
+            "A\u0000": "1"
+          }
+        }
+      },
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "NUL in a value",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec": {
+          "command": "true",
+          "env": {
+            "A": "\u0000"
+          }
+        }
+      },
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "cancel",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "cancel": {
+          "target_request_id": "r-0"
+        }
+      },
+      "code": null
+    },
+    {
+      "id": "cancel of nothing",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "cancel": {}
+      },
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+    }
+  ],
+  "framing": [
+    {
+      "id": "one frame in one read",
+      "frame": "request",
+      "reads": [
+        "000000050a03722d31"
+      ],
+      "messages": [
+        "0a03722d31"
+      ],
+      "error": null,
+      "incomplete": false
+    },
+    {
+      "id": "split inside the length",
+      "frame": "request",
+      "reads": [
+        "00",
+        "0000",
+        "050a03722d31"
+      ],
+      "messages": [
+        "0a03722d31"
+      ],
+      "error": null,
+      "incomplete": false
+    },
+    {
+      "id": "split between length and message",
+      "frame": "request",
+      "reads": [
+        "00000005",
+        "0a03722d31"
+      ],
+      "messages": [
+        "0a03722d31"
+      ],
+      "error": null,
+      "incomplete": false
+    },
+    {
+      "id": "split inside the message",
+      "frame": "response",
+      "reads": [
+        "000000050a03",
+        "722d31"
+      ],
+      "messages": [
+        "0a03722d31"
+      ],
+      "error": null,
+      "incomplete": false
+    },
+    {
+      "id": "three frames in one read",
+      "frame": "request",
+      "reads": [
+        "000000050a03722d31000000050a03722d32000000010a"
+      ],
+      "messages": [
+        "0a03722d31",
+        "0a03722d32",
+        "0a"
+      ],
+      "error": null,
+      "incomplete": false
+    },
+    {
+      "id": "reads that end inside the next frame",
+      "frame": "response",
+      "reads": [
+        "000000050a03722d31000000",
+        "050a03722d3200000001",
+        "0a"
+      ],
+      "messages": [
+        "0a03722d31",
+        "0a03722d32",
+        "0a"
+      ],
+      "error": null,
+      "incomplete": false
+    },
+    {
+      "id": "empty reads",
+      "frame": "request",
+      "reads": [
+        "",
+        "00000005",
+        "",
+        "0a03722d31",
+        ""
+      ],
+      "messages": [
+        "0a03722d31"
+      ],
+      "error": null,
+      "incomplete": false
+    },
+    {
+      "id": "stream ends inside the length",
+      "frame": "request",
+      "reads": [
+        "000000050a03722d310000"
+      ],
+      "messages": [
+        "0a03722d31"
+      ],
+      "error": null,
+      "incomplete": true
+    },
+    {
+      "id": "stream ends inside the message",
+      "frame": "request",
+      "reads": [
+        "000000050a03722d31000000050a03"
+      ],
+      "messages": [
+        "0a03722d31"
+      ],
+      "error": null,
+      "incomplete": true
+    },
+    {
+      "id": "empty frame",
+      "frame": "request",
+      "reads": [
+        "00000000"
+      ],
+      "messages": [],
+      "error": "SHELL_ERROR_CODE_INVALID_REQUEST",
+      "incomplete": false
+    },
+    {
+      "id": "empty frame after a good one, and a good one behind it",
+      "frame": "request",
+      "reads": [
+        "000000050a03722d3100000000000000050a03722d32"
+      ],
+      "messages": [
+        "0a03722d31"
+      ],
+      "error": "SHELL_ERROR_CODE_INVALID_REQUEST",
+      "incomplete": false
+    },
+    {
+      "id": "hello one byte over the limit",
+      "frame": "hello",
+      "reads": [
+        "00004001"
+      ],
+      "messages": [],
+      "error": "SHELL_ERROR_CODE_FRAME_TOO_LARGE",
+      "incomplete": false
+    },
+    {
+      "id": "request one byte over the limit",
+      "frame": "request",
+      "reads": [
+        "00040001"
+      ],
+      "messages": [],
+      "error": "SHELL_ERROR_CODE_FRAME_TOO_LARGE",
+      "incomplete": false
+    },
+    {
+      "id": "a length for a response is too much for a request",
+      "frame": "request",
+      "reads": [
+        "00100000"
+      ],
+      "messages": [],
+      "error": "SHELL_ERROR_CODE_FRAME_TOO_LARGE",
+      "incomplete": false
+    },
+    {
+      "id": "response one byte over the limit",
+      "frame": "response",
+      "reads": [
+        "00100001"
+      ],
+      "messages": [],
+      "error": "SHELL_ERROR_CODE_FRAME_TOO_LARGE",
+      "incomplete": false
+    },
+    {
+      "id": "highest bit set",
+      "frame": "request",
+      "reads": [
+        "80000000"
+      ],
+      "messages": [],
+      "error": "SHELL_ERROR_CODE_FRAME_TOO_LARGE",
+      "incomplete": false
+    },
+    {
+      "id": "greatest length, split",
+      "frame": "response",
+      "reads": [
+        "ffff",
+        "ffff"
+      ],
+      "messages": [],
+      "error": "SHELL_ERROR_CODE_FRAME_TOO_LARGE",
+      "incomplete": false
+    },
+    {
+      "id": "little-endian length",
+      "frame": "request",
+      "reads": [
+        "050000000a03722d31"
+      ],
+      "messages": [],
+      "error": "SHELL_ERROR_CODE_FRAME_TOO_LARGE",
+      "incomplete": false
+    },
+    {
+      "id": "nothing after a refused frame is read",
+      "frame": "request",
+      "reads": [
+        "000000050a03722d3100040001",
+        "000000050a03722d32"
+      ],
+      "messages": [
+        "0a03722d31"
+      ],
+      "error": "SHELL_ERROR_CODE_FRAME_TOO_LARGE",
+      "incomplete": false
+    }
+  ],
+  "outputs": [
+    {
+      "id": "none",
+      "max_output_chunk_bytes": 8,
+      "chunks": [],
+      "result": "accepted",
+      "stdout_hex": "",
+      "stderr_hex": ""
+    },
+    {
+      "id": "both streams share one seq",
+      "max_output_chunk_bytes": 8,
+      "chunks": [
+        {
+          "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+          "data": "b25lCg==",
+          "seq": "1"
+        },
+        {
+          "stream": "SHELL_OUTPUT_STREAM_STDERR",
+          "data": "b29wcwo=",
+          "seq": "2"
+        },
+        {
+          "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+          "data": "dHdvCg==",
+          "seq": "3"
+        }
+      ],
+      "result": "accepted",
+      "stdout_hex": "6f6e650a74776f0a",
+      "stderr_hex": "6f6f70730a"
+    },
+    {
+      "id": "a character split between chunks",
+      "max_output_chunk_bytes": 8,
+      "chunks": [
+        {
+          "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+          "data": "ww==",
+          "seq": "1"
+        },
+        {
+          "stream": "SHELL_OUTPUT_STREAM_STDERR",
+          "data": "eA==",
+          "seq": "2"
+        },
+        {
+          "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+          "data": "vA==",
+          "seq": "3"
+        }
+      ],
+      "result": "accepted",
+      "stdout_hex": "c3bc",
+      "stderr_hex": "78"
+    },
+    {
+      "id": "a chunk of the largest size",
+      "max_output_chunk_bytes": 8,
+      "chunks": [
+        {
+          "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+          "data": "MTIzNDU2Nzg=",
+          "seq": "1"
+        }
+      ],
+      "result": "accepted",
+      "stdout_hex": "3132333435363738",
+      "stderr_hex": ""
+    },
+    {
+      "id": "a chunk over the limit",
+      "max_output_chunk_bytes": 8,
+      "chunks": [
+        {
+          "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+          "data": "MTIzNDU2Nzg5",
+          "seq": "1"
+        }
+      ],
+      "result": "refused"
+    },
+    {
+      "id": "an empty chunk",
+      "max_output_chunk_bytes": 8,
+      "chunks": [
+        {
+          "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+          "seq": "1"
+        }
+      ],
+      "result": "refused"
+    },
+    {
+      "id": "no stream",
+      "max_output_chunk_bytes": 8,
+      "chunks": [
+        {
+          "data": "YQ==",
+          "seq": "1"
+        }
+      ],
+      "result": "refused"
+    },
+    {
+      "id": "unknown stream",
+      "max_output_chunk_bytes": 8,
+      "chunks": [
+        {
+          "stream": 99,
+          "data": "YQ==",
+          "seq": "1"
+        }
+      ],
+      "result": "refused"
+    },
+    {
+      "id": "no seq",
+      "max_output_chunk_bytes": 8,
+      "chunks": [
+        {
+          "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+          "data": "YQ=="
+        }
+      ],
+      "result": "refused"
+    },
+    {
+      "id": "first seq is not 1",
+      "max_output_chunk_bytes": 8,
+      "chunks": [
+        {
+          "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+          "data": "YQ==",
+          "seq": "2"
+        }
+      ],
+      "result": "refused"
+    },
+    {
+      "id": "a gap",
+      "max_output_chunk_bytes": 8,
+      "chunks": [
+        {
+          "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+          "data": "YQ==",
+          "seq": "1"
+        },
+        {
+          "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+          "data": "Yg==",
+          "seq": "3"
+        }
+      ],
+      "result": "refused"
+    },
+    {
+      "id": "the same chunk twice",
+      "max_output_chunk_bytes": 8,
+      "chunks": [
+        {
+          "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+          "data": "YQ==",
+          "seq": "1"
+        },
+        {
+          "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+          "data": "YQ==",
+          "seq": "1"
+        }
+      ],
+      "result": "refused"
+    },
+    {
+      "id": "a seq for each stream",
+      "max_output_chunk_bytes": 8,
+      "chunks": [
+        {
+          "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+          "data": "YQ==",
+          "seq": "1"
+        },
+        {
+          "stream": "SHELL_OUTPUT_STREAM_STDERR",
+          "data": "Yg==",
+          "seq": "1"
+        }
+      ],
+      "result": "refused"
+    }
+  ],
+  "sessions": [
+    {
+      "id": "output, then the result",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "exec": {
+              "command": "make a"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "output",
+          "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+          "data": "MQo=",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "output": {
+                "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+                "data": "MQo=",
+                "seq": "1"
+              }
+            }
+          ]
+        },
+        {
+          "op": "output",
+          "stream": "SHELL_OUTPUT_STREAM_STDERR",
+          "data": "Mgo=",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "output": {
+                "stream": "SHELL_OUTPUT_STREAM_STDERR",
+                "data": "Mgo=",
+                "seq": "2"
+              }
+            }
+          ]
+        },
+        {
+          "op": "output",
+          "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+          "data": "Mwo=",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "output": {
+                "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+                "data": "Mwo=",
+                "seq": "3"
+              }
+            }
+          ]
+        },
+        {
+          "op": "complete",
+          "result": {
+            "exit_code": 0
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "exec_result": {
+                "exit_code": 0
+              }
+            }
+          ]
+        }
+      ],
+      "started": [
+        "a"
+      ],
+      "open": true
+    },
+    {
+      "id": "commands run one at a time, in order, and each has its own seq",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "exec": {
+              "command": "make a"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "exec": {
+              "command": "make b"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "output",
+          "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+          "data": "YQ==",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "output": {
+                "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+                "data": "YQ==",
+                "seq": "1"
+              }
+            }
+          ]
+        },
+        {
+          "op": "complete",
+          "result": {
+            "exit_code": 0
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "exec_result": {
+                "exit_code": 0
+              }
+            }
+          ]
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "output",
+          "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+          "data": "Yg==",
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "output": {
+                "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+                "data": "Yg==",
+                "seq": "1"
+              }
+            }
+          ]
+        },
+        {
+          "op": "complete",
+          "result": {
+            "exit_code": 2
+          },
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "exec_result": {
+                "exit_code": 2
+              }
+            }
+          ]
+        }
+      ],
+      "started": [
+        "a",
+        "b"
+      ],
+      "open": true
+    },
+    {
+      "id": "a command that fails is a result and the session goes on",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "exec": {
+              "command": "make a"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "complete",
+          "result": {
+            "exit_code": 127
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "exec_result": {
+                "exit_code": 127
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "exec": {
+              "command": "make b"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "complete",
+          "result": {
+            "exit_code": 0
+          },
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "exec_result": {
+                "exit_code": 0
+              }
+            }
+          ]
+        }
+      ],
+      "started": [
+        "a",
+        "b"
+      ],
+      "open": true
+    },
+    {
+      "id": "timed out",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "exec": {
+              "command": "make a"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "output",
+          "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+          "data": "eA==",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "output": {
+                "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+                "data": "eA==",
+                "seq": "1"
+              }
+            }
+          ]
+        },
+        {
+          "op": "complete",
+          "result": {
+            "timed_out": true
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "exec_result": {
+                "timed_out": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "exec": {
+              "command": "make b"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        }
+      ],
+      "started": [
+        "a",
+        "b"
+      ],
+      "open": true
+    },
+    {
+      "id": "capabilities are read while a command runs",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "exec": {
+              "command": "make a"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "get_capabilities": {}
+          },
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "capabilities": {
+                "capabilities": {
+                  "capabilities": [
+                    "SHELL_CAPABILITY_EXEC"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "op": "complete",
+          "result": {
+            "exit_code": 0
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "exec_result": {
+                "exit_code": 0
+              }
+            }
+          ]
+        }
+      ],
+      "started": [
+        "a"
+      ],
+      "open": true
+    },
+    {
+      "id": "cancel a running command",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "exec": {
+              "command": "make a"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "exec": {
+              "command": "make b"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "output",
+          "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+          "data": "eA==",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "output": {
+                "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+                "data": "eA==",
+                "seq": "1"
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "c",
+            "session_generation": "7",
+            "cancel": {
+              "target_request_id": "a"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "exec_result": {
+                "cancelled": true
+              }
+            },
+            {
+              "request_id": "c",
+              "session_generation": "7",
+              "cancel_result": {
+                "target_request_id": "a",
+                "outcome": "SHELL_CANCEL_OUTCOME_CANCELLED_IN_FLIGHT"
+              }
+            }
+          ]
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "complete",
+          "result": {
+            "exit_code": 0
+          },
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "exec_result": {
+                "exit_code": 0
+              }
+            }
+          ]
+        }
+      ],
+      "started": [
+        "a",
+        "b"
+      ],
+      "open": true
+    },
+    {
+      "id": "cancel a waiting command",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "exec": {
+              "command": "make a"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "exec": {
+              "command": "make b"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "c",
+            "session_generation": "7",
+            "cancel": {
+              "target_request_id": "b"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "error": {
+                "code": "SHELL_ERROR_CODE_CANCELLED",
+                "not_executed": true
+              }
+            },
+            {
+              "request_id": "c",
+              "session_generation": "7",
+              "cancel_result": {
+                "target_request_id": "b",
+                "outcome": "SHELL_CANCEL_OUTCOME_CANCELLED_BEFORE_EXECUTION"
+              }
+            }
+          ]
+        },
+        {
+          "op": "complete",
+          "result": {
+            "exit_code": 0
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "exec_result": {
+                "exit_code": 0
+              }
+            }
+          ]
+        },
+        {
+          "op": "start",
+          "sends": []
+        }
+      ],
+      "started": [
+        "a"
+      ],
+      "open": true
+    },
+    {
+      "id": "cancel after the result",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "exec": {
+              "command": "make a"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "complete",
+          "result": {
+            "exit_code": 0
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "exec_result": {
+                "exit_code": 0
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "c",
+            "session_generation": "7",
+            "cancel": {
+              "target_request_id": "a"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "c",
+              "session_generation": "7",
+              "cancel_result": {
+                "target_request_id": "a",
+                "outcome": "SHELL_CANCEL_OUTCOME_ALREADY_COMPLETED"
+              }
+            }
+          ]
+        }
+      ],
+      "started": [
+        "a"
+      ],
+      "open": true
+    },
+    {
+      "id": "cancel twice",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "exec": {
+              "command": "make a"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "c",
+            "session_generation": "7",
+            "cancel": {
+              "target_request_id": "a"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "exec_result": {
+                "cancelled": true
+              }
+            },
+            {
+              "request_id": "c",
+              "session_generation": "7",
+              "cancel_result": {
+                "target_request_id": "a",
+                "outcome": "SHELL_CANCEL_OUTCOME_CANCELLED_IN_FLIGHT"
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "d",
+            "session_generation": "7",
+            "cancel": {
+              "target_request_id": "a"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "d",
+              "session_generation": "7",
+              "cancel_result": {
+                "target_request_id": "a",
+                "outcome": "SHELL_CANCEL_OUTCOME_ALREADY_COMPLETED"
+              }
+            }
+          ]
+        }
+      ],
+      "started": [
+        "a"
+      ],
+      "open": true
+    },
+    {
+      "id": "cancel what never was, a cancel and itself",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "cancel": {
+              "target_request_id": "x"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "cancel_result": {
+                "target_request_id": "x",
+                "outcome": "SHELL_CANCEL_OUTCOME_NOT_FOUND"
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "cancel": {
+              "target_request_id": "a"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "cancel_result": {
+                "target_request_id": "a",
+                "outcome": "SHELL_CANCEL_OUTCOME_NOT_FOUND"
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "c",
+            "session_generation": "7",
+            "cancel": {
+              "target_request_id": "c"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "c",
+              "session_generation": "7",
+              "cancel_result": {
+                "target_request_id": "c",
+                "outcome": "SHELL_CANCEL_OUTCOME_NOT_FOUND"
+              }
+            }
+          ]
+        }
+      ],
+      "started": [],
+      "open": true
+    },
+    {
+      "id": "a full queue refuses only the new command",
+      "max_waiting": 1,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "exec": {
+              "command": "make a"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "exec": {
+              "command": "make b"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "c",
+            "session_generation": "7",
+            "exec": {
+              "command": "make c"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "c",
+              "session_generation": "7",
+              "error": {
+                "code": "SHELL_ERROR_CODE_QUEUE_FULL",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "d",
+            "session_generation": "7",
+            "get_capabilities": {}
+          },
+          "sends": [
+            {
+              "request_id": "d",
+              "session_generation": "7",
+              "capabilities": {
+                "capabilities": {
+                  "capabilities": [
+                    "SHELL_CAPABILITY_EXEC"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "f",
+            "session_generation": "7",
+            "cancel": {
+              "target_request_id": "b"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "error": {
+                "code": "SHELL_ERROR_CODE_CANCELLED",
+                "not_executed": true
+              }
+            },
+            {
+              "request_id": "f",
+              "session_generation": "7",
+              "cancel_result": {
+                "target_request_id": "b",
+                "outcome": "SHELL_CANCEL_OUTCOME_CANCELLED_BEFORE_EXECUTION"
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "g",
+            "session_generation": "7",
+            "exec": {
+              "command": "make g"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "complete",
+          "result": {
+            "exit_code": 0
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "exec_result": {
+                "exit_code": 0
+              }
+            }
+          ]
+        },
+        {
+          "op": "start",
+          "sends": []
+        }
+      ],
+      "started": [
+        "a",
+        "g"
+      ],
+      "open": true
+    },
+    {
+      "id": "a stale request does nothing",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "6",
+            "exec": {
+              "command": "make a"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "error": {
+                "code": "SHELL_ERROR_CODE_STALE_SESSION_GENERATION",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "exec": {
+              "command": "make b"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        }
+      ],
+      "started": [
+        "b"
+      ],
+      "open": true
+    },
+    {
+      "id": "an invalid request ends alone",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "exec": {}
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "error": {
+                "code": "SHELL_ERROR_CODE_INVALID_REQUEST",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "exec": {
+              "command": "make b"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        }
+      ],
+      "started": [
+        "b"
+      ],
+      "open": true
+    },
+    {
+      "id": "isolation is checked before each command and nothing else runs instead",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "exec": {
+              "command": "make a"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "exec": {
+              "command": "make b"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "complete",
+          "result": {
+            "exit_code": 0
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "exec_result": {
+                "exit_code": 0
+              }
+            }
+          ]
+        },
+        {
+          "op": "start",
+          "error": "SHELL_ERROR_CODE_ISOLATION_DENIED",
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "error": {
+                "code": "SHELL_ERROR_CODE_ISOLATION_DENIED",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "c",
+            "session_generation": "7",
+            "exec": {
+              "command": "make c"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        }
+      ],
+      "started": [
+        "a",
+        "c"
+      ],
+      "open": true
+    },
+    {
+      "id": "the helper is missing and nothing else runs instead",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "exec": {
+              "command": "make a"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "error": "SHELL_ERROR_CODE_HELPER_UNAVAILABLE",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "error": {
+                "code": "SHELL_ERROR_CODE_HELPER_UNAVAILABLE",
+                "not_executed": true
+              }
+            }
+          ]
+        }
+      ],
+      "started": [],
+      "open": true
+    },
+    {
+      "id": "the shell cannot be started",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "exec": {
+              "command": "make a"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "error": "SHELL_ERROR_CODE_EXEC_FAILED",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "error": {
+                "code": "SHELL_ERROR_CODE_EXEC_FAILED",
+                "not_executed": true
+              }
+            }
+          ]
+        }
+      ],
+      "started": [],
+      "open": true
+    },
+    {
+      "id": "the helper is lost while a command runs",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "exec": {
+              "command": "make a"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "output",
+          "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+          "data": "eA==",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "output": {
+                "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+                "data": "eA==",
+                "seq": "1"
+              }
+            }
+          ]
+        },
+        {
+          "op": "lose",
+          "error": "SHELL_ERROR_CODE_HELPER_UNAVAILABLE",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "error": {
+                "code": "SHELL_ERROR_CODE_HELPER_UNAVAILABLE"
+              }
+            }
+          ]
+        }
+      ],
+      "started": [
+        "a"
+      ],
+      "open": true
+    },
+    {
+      "id": "Stop",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "exec": {
+              "command": "make a"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "exec": {
+              "command": "make b"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "stop",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "exec_result": {
+                "cancelled": true
+              }
+            },
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "error": {
+                "code": "SHELL_ERROR_CODE_CANCELLED",
+                "not_executed": true
+              }
+            },
+            {
+              "session_generation": "7",
+              "error": {
+                "code": "SHELL_ERROR_CODE_CANCELLED"
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "c",
+            "session_generation": "7",
+            "exec": {
+              "command": "make c"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        }
+      ],
+      "started": [
+        "a"
+      ],
+      "open": false
+    },
+    {
+      "id": "the shell is no longer shared, or the target has changed",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "exec": {
+              "command": "make a"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "exec": {
+              "command": "make b"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "close_target",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "exec_result": {
+                "cancelled": true
+              }
+            },
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "error": {
+                "code": "SHELL_ERROR_CODE_TARGET_CLOSED",
+                "not_executed": true
+              }
+            },
+            {
+              "session_generation": "7",
+              "error": {
+                "code": "SHELL_ERROR_CODE_TARGET_CLOSED"
+              }
+            }
+          ]
+        },
+        {
+          "op": "start",
+          "sends": []
+        }
+      ],
+      "started": [
+        "a"
+      ],
+      "open": false
+    },
+    {
+      "id": "nothing is replayed after a reconnect",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "exec": {
+              "command": "make a"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "exec": {
+              "command": "make b"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "disconnect",
+          "sends": []
+        },
+        {
+          "op": "open",
+          "session_generation": "9",
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "9",
+            "exec": {
+              "command": "make a"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "output",
+          "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+          "data": "eA==",
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "9",
+              "output": {
+                "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+                "data": "eA==",
+                "seq": "1"
+              }
+            }
+          ]
+        },
+        {
+          "op": "complete",
+          "result": {
+            "exit_code": 0
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "9",
+              "exec_result": {
+                "exit_code": 0
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "c",
+            "session_generation": "7",
+            "cancel": {
+              "target_request_id": "b"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "c",
+              "session_generation": "9",
+              "error": {
+                "code": "SHELL_ERROR_CODE_STALE_SESSION_GENERATION",
+                "not_executed": true
+              }
+            }
+          ]
+        }
+      ],
+      "started": [
+        "a",
+        "a"
+      ],
+      "open": true
+    },
+    {
+      "id": "commands of an earlier session are not found",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "exec": {
+              "command": "make a"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "disconnect",
+          "sends": []
+        },
+        {
+          "op": "open",
+          "session_generation": "8",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "c",
+            "session_generation": "8",
+            "cancel": {
+              "target_request_id": "a"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "c",
+              "session_generation": "8",
+              "cancel_result": {
+                "target_request_id": "a",
+                "outcome": "SHELL_CANCEL_OUTCOME_NOT_FOUND"
+              }
+            }
+          ]
+        }
+      ],
+      "started": [
+        "a"
+      ],
+      "open": true
+    },
+    {
+      "id": "a request_id used twice ends the session",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "exec": {
+              "command": "make a"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "complete",
+          "result": {
+            "exit_code": 0
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "exec_result": {
+                "exit_code": 0
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "exec": {
+              "command": "make a"
+            }
+          },
+          "sends": [
+            {
+              "session_generation": "7",
+              "error": {
+                "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+              }
+            }
+          ]
+        }
+      ],
+      "started": [
+        "a"
+      ],
+      "open": false
+    },
+    {
+      "id": "no request_id ends the session",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "session_generation": "7",
+            "exec": {
+              "command": "true"
+            }
+          },
+          "sends": [
+            {
+              "session_generation": "7",
+              "error": {
+                "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+              }
+            }
+          ]
+        }
+      ],
+      "started": [],
+      "open": false
+    },
+    {
+      "id": "a request_id of 128 bytes",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+            "session_generation": "7",
+            "exec": {
+              "command": "make iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        }
+      ],
+      "started": [
+        "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii"
+      ],
+      "open": true
+    },
+    {
+      "id": "a request_id of 129 bytes ends the session",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii",
+            "session_generation": "7",
+            "exec": {
+              "command": "make iiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii"
+            }
+          },
+          "sends": [
+            {
+              "session_generation": "7",
+              "error": {
+                "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+              }
+            }
+          ]
+        }
+      ],
+      "started": [],
+      "open": false
+    }
+  ],
+  "unknown_values": [
+    {
+      "id": "error code",
+      "type": "workfort.scope.v1.ShellBridgeResponse",
+      "json": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "error": {
+          "code": 99
+        }
+      },
+      "binary_hex": "0a03722d31100772020863",
+      "effects": "unknown"
+    },
+    {
+      "id": "error code, never started",
+      "type": "workfort.scope.v1.ShellBridgeResponse",
+      "json": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "error": {
+          "code": 99,
+          "not_executed": true
+        }
+      },
+      "binary_hex": "0a03722d311007720408631801",
+      "effects": "none"
+    },
+    {
+      "id": "cancel outcome",
+      "type": "workfort.scope.v1.ShellBridgeResponse",
+      "json": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "cancel_result": {
+          "target_request_id": "r-0",
+          "outcome": 99
+        }
+      },
+      "binary_hex": "0a03722d3110076a070a03722d301063",
+      "effects": "unknown"
+    },
+    {
+      "id": "capability beside a known one",
+      "type": "workfort.scope.v1.ShellBridgeResponse",
+      "json": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": {
+            "capabilities": [
+              "SHELL_CAPABILITY_EXEC",
+              99
+            ]
+          }
+        }
+      },
+      "binary_hex": "0a03722d31100752060a040a020163",
+      "effects": "answered"
+    },
+    {
+      "id": "payload of a response",
+      "type": "workfort.scope.v1.ShellBridgeResponse",
+      "json": {
+        "request_id": "r-1",
+        "session_generation": "7"
+      },
+      "binary_hex": "0a03722d311007a20600",
+      "effects": "unknown"
+    },
+    {
+      "id": "field of a response",
+      "type": "workfort.scope.v1.ShellBridgeResponse",
+      "json": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec_result": {
+          "exit_code": 0
+        }
+      },
+      "binary_hex": "0a03722d31100762020800a00601",
+      "effects": "succeeded"
+    },
+    {
+      "id": "payload of a request",
+      "type": "workfort.scope.v1.ShellBridgeRequest",
+      "json": {
+        "request_id": "r-1",
+        "session_generation": "7"
+      },
+      "binary_hex": "0a03722d311007a20600",
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "field of a request",
+      "type": "workfort.scope.v1.ShellBridgeRequest",
+      "json": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec": {
+          "command": "true"
+        }
+      },
+      "binary_hex": "0a03722d3110075a060a0474727565a00601",
+      "code": null
+    }
+  ],
+  "fields": {
+    "ShellCapabilities": [
+      "capabilities=1"
+    ],
+    "ShellBridgeHello": [
+      "protocol_version=1",
+      "session_generation=2",
+      "capabilities=3",
+      "max_frame_bytes=4",
+      "max_command_bytes=5",
+      "max_output_chunk_bytes=6",
+      "dialect=7"
+    ],
+    "ShellBridgeRequest": [
+      "request_id=1",
+      "session_generation=2",
+      "get_capabilities=10",
+      "exec=11",
+      "cancel=12"
+    ],
+    "ShellGetCapabilitiesRequest": [],
+    "ShellExecRequest": [
+      "command=1",
+      "cwd=2",
+      "timeout_ms=3",
+      "env=4"
+    ],
+    "ShellCancelRequest": [
+      "target_request_id=1"
+    ],
+    "ShellBridgeResponse": [
+      "request_id=1",
+      "session_generation=2",
+      "capabilities=10",
+      "output=11",
+      "exec_result=12",
+      "cancel_result=13",
+      "error=14"
+    ],
+    "ShellCapabilitiesResult": [
+      "capabilities=1"
+    ],
+    "ShellOutputChunk": [
+      "stream=1",
+      "data=2",
+      "seq=3"
+    ],
+    "ShellExecResult": [
+      "exit_code=1",
+      "timed_out=2",
+      "cancelled=3",
+      "signal=4",
+      "duration_ms=5"
+    ],
+    "ShellCancelResult": [
+      "target_request_id=1",
+      "outcome=2"
+    ],
+    "ShellBridgeError": [
+      "code=1",
+      "message=2",
+      "not_executed=3"
+    ]
+  },
+  "enums": {
+    "ShellCapability": [
+      "SHELL_CAPABILITY_UNSPECIFIED=0",
+      "SHELL_CAPABILITY_EXEC=1"
+    ],
+    "ShellOutputStream": [
+      "SHELL_OUTPUT_STREAM_UNSPECIFIED=0",
+      "SHELL_OUTPUT_STREAM_STDOUT=1",
+      "SHELL_OUTPUT_STREAM_STDERR=2"
+    ],
+    "ShellCancelOutcome": [
+      "SHELL_CANCEL_OUTCOME_UNSPECIFIED=0",
+      "SHELL_CANCEL_OUTCOME_CANCELLED_BEFORE_EXECUTION=1",
+      "SHELL_CANCEL_OUTCOME_CANCELLED_IN_FLIGHT=2",
+      "SHELL_CANCEL_OUTCOME_ALREADY_COMPLETED=3",
+      "SHELL_CANCEL_OUTCOME_NOT_FOUND=4"
+    ],
+    "ShellErrorCode": [
+      "SHELL_ERROR_CODE_UNSPECIFIED=0",
+      "SHELL_ERROR_CODE_INVALID_REQUEST=1",
+      "SHELL_ERROR_CODE_FRAME_TOO_LARGE=2",
+      "SHELL_ERROR_CODE_STALE_SESSION_GENERATION=3",
+      "SHELL_ERROR_CODE_TARGET_CLOSED=4",
+      "SHELL_ERROR_CODE_CANCELLED=5",
+      "SHELL_ERROR_CODE_QUEUE_FULL=6",
+      "SHELL_ERROR_CODE_ISOLATION_DENIED=7",
+      "SHELL_ERROR_CODE_HELPER_UNAVAILABLE=8",
+      "SHELL_ERROR_CODE_EXEC_FAILED=9"
+    ]
+  },
+  "forbidden_names": "(^|_)(mode|isolation|isolate|sandbox|account|user|username|owner|uid|gid|sid|principal|identity|sudo|admin|root|elevated|approver|approval|host|hostname|address|port|listen|listener|tunnel|forward|socket|pipe|pty|tty|terminal|conpty|stdin|columns|rows)($|_)",
+  "forbidden_exceptions": [
+    "SHELL_ERROR_CODE_ISOLATION_DENIED"
+  ]
+}
