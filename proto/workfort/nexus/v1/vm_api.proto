@@ -697,6 +697,17 @@ message PutRemoteDeviceSessionGrantsRequest {
   // Replaces the whole list; an empty one clears it, so that nobody is allowed. There
   // is no limit on the number of grants, only on the size of a request in general.
   repeated RemoteDeviceSessionGrantee grants = 1;
+  // Tell the agents that this request adds that the device was shared with them.
+  // False, the default, is quiet. When true, Nexus sends a private
+  // workfort.flow.v1.CreateResourceShareEventRequest to Flow for each grantee of kind
+  // "agent" that wasn't in the list before. Teams and their members, and agents that
+  // were in the list already, are never notified. Nexus notifies at most 5 added agents
+  // per request: if there are more, it notifies none of them. That limits only the
+  // notices, never the grants, and a failed notice doesn't fail the request.
+  //
+  // Clients set it when a person shares with individual agents, and leave it out for
+  // teams and "Select all".
+  bool notify_direct = 2;
 }
 
 // RemoteDeviceList is the answer of GET /v1/remote-devices: the connected

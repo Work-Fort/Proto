@@ -1,0 +1,77 @@
+syntax = "proto3";
+
+package workfort.flow.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/flow/v1;flowv1";
+
+// Telling an agent that a resource was shared with it, or taken back.
+//
+// REST (Flow):
+//   POST /v1/resource-share-events  CreateResourceShareEventRequest -> CreateResourceShareEventResponse
+//
+// The service that owns the live resource calls this after it committed the
+// grant or lease. Flow turns the event into a private AgentWake for the one
+// recipient.
+//
+// Rules:
+//   - The source is the authenticated caller. Flow takes source_service from the
+//     caller's credentials, and a service may only report resources that it
+//     owns. There is no field for it.
+//   - Flow writes the text of the notice itself, from a fixed template and these
+//     fields. There is no free-text prompt, and every value is shown as plain
+//     text.
+//   - No field holds a browser tab title, URL, serial, IP address, access code
+//     or endpoint.
+//   - A notice is not an instruction, and it is not access. The source service
+//     alone decides who may use the resource, at the time of use.
+//   - One notice per (source_service, resource_id, recipient_agent_id, version).
+//     A repeated event is coalesced, so a retry is safe.
+//   - "revoked" cancels a "shared" notice with the same key that is still
+//     undelivered. It never wakes a dormant VM.
+//   - Ephemeral workers are never woken or started again.
+//   - A failed call must not block or undo the sharing or the revocation.
+
+// CreateResourceShareEventRequest is the body of POST /v1/resource-share-events.
+message CreateResourceShareEventRequest {
+  // Required: "shared" or "revoked". Any other value is refused with 400.
+  string action = 1;
+  // Generic kind of the resource, from Flow's allowlist (for example "browser",
+  // "adb", "serial", "printer").
+  string resource_kind = 2;
+  // Opaque correlation ID of the source service (for example "rdev_..."). Never
+  // a raw serial, LAN IP address, tab title or URL.
+  string resource_id = 3;
+  // Canonical Hive agent ID from the committed grant or lease, never a name.
+  string recipient_agent_id = 4;
+  // Identity or handle of who shared it, as verified by the source service.
+  // Plain text.
+  string sharer = 5;
+  // Short token for the scope of the access (for example "lease", "session",
+  // "standing").
+  string scope = 6;
+  // Opaque version of the grant or lease, or its lease ID. "revoked" has the
+  // version of the "shared" event that it ends.
+  string version = 7;
+  // When the access ends. Unset means until it is revoked ("until_revoked").
+  optional google.protobuf.Timestamp expires_at = 8;
+  // Deliver only if the recipient is connected now, and never wake a dormant
+  // VM. Callers set it on "revoked"; Flow treats every "revoked" event as if it
+  // were true, because false and a missing value look the same.
+  bool online_only = 9;
+}
+
+// CreateResourceShareEventResponse is the answer of
+// POST /v1/resource-share-events.
+message CreateResourceShareEventResponse {
+  // What Flow did with the event:
+  //   "delivered"        the connected recipient got the notice
+  //   "queued"           the notice waits for the recipient, who is being woken
+  //   "coalesced"        merged with an earlier event with the same key
+  //   "suppressed"       deliberately not sent (for example to an ephemeral worker)
+  //   "ignored_offline"  online_only, and the recipient isn't connected
+  string status = 1;
+  // Wake.wake_id when status is "queued" or "delivered"; empty otherwise.
+  string wake_id = 2;
+}
