@@ -262,7 +262,7 @@ func TestUplinkMessages(t *testing.T) {
 	}
 	for _, f := range []protoreflect.FileDescriptor{
 		uplinkv1.File_workfort_uplink_v1_admin_proto, uplinkv1.File_workfort_uplink_v1_mail_proto,
-		uplinkv1.File_workfort_uplink_v1_events_proto,
+		uplinkv1.File_workfort_uplink_v1_events_proto, uplinkv1.File_workfort_uplink_v1_preferences_proto,
 	} {
 		for i := range f.Messages().Len() {
 			if name := f.Messages().Get(i).FullName(); !types[name] {
@@ -372,6 +372,41 @@ func TestUplinkDeliveryImportant(t *testing.T) {
 	}
 }
 
+// TestUplinkPreferences checks that never saved, none folded and folded sections are
+// told apart.
+func TestUplinkPreferences(t *testing.T) {
+	bodies := map[string]json.RawMessage{}
+	for _, v := range loadUplinkVectors(t).Messages {
+		bodies[v.ID] = v.Body
+	}
+	const (
+		important = uplinkv1.PriorityInboxSection_PRIORITY_INBOX_SECTION_IMPORTANT
+		starred   = uplinkv1.PriorityInboxSection_PRIORITY_INBOX_SECTION_STARRED
+		rest      = uplinkv1.PriorityInboxSection_PRIORITY_INBOX_SECTION_REST
+	)
+	for _, c := range []struct {
+		id     string
+		saved  bool
+		folded []uplinkv1.PriorityInboxSection
+	}{
+		{"preferences-never-saved", false, nil},
+		{"preferences-none-folded", true, nil},
+		{"preferences", true, []uplinkv1.PriorityInboxSection{important, rest}},
+	} {
+		p := readAccess[*uplinkv1.UserPreferences](t, bodies[c.id])
+		if (p.UpdatedAt != nil) != c.saved || !slices.Equal(p.FoldedPrioritySections, c.folded) {
+			t.Errorf("%s: %v", c.id, p)
+		}
+	}
+	for id, want := range map[string][]uplinkv1.PriorityInboxSection{
+		"preferences-put": {important, starred, rest}, "preferences-put-none": nil,
+	} {
+		if r := readAccess[*uplinkv1.UpdateUserPreferencesRequest](t, bodies[id]); !slices.Equal(r.FoldedPrioritySections, want) {
+			t.Errorf("%s: %v", id, r)
+		}
+	}
+}
+
 func TestUplinkRefusedBodies(t *testing.T) {
 	for _, v := range loadUplinkVectors(t).RefusedBodies {
 		mt, err := protoregistry.GlobalTypes.FindMessageByName(protoreflect.FullName(v.Type))
@@ -400,7 +435,8 @@ func TestUplinkAbsentFields(t *testing.T) {
 
 // uplinkEnumsValid is the check that a server makes after it has decoded a
 // request: every enum that is sent, or required, is a known value and not
-// UNSPECIFIED. Enums in requests without presence are the required ones.
+// UNSPECIFIED, also in a list. Enums in requests without presence are the required
+// ones.
 func uplinkEnumsValid(m protoreflect.Message) bool {
 	fields := m.Descriptor().Fields()
 	for i := range fields.Len() {
@@ -408,7 +444,17 @@ func uplinkEnumsValid(m protoreflect.Message) bool {
 		if f.Enum() == nil || f.HasPresence() && !m.Has(f) {
 			continue
 		}
-		if n := m.Get(f).Enum(); n == 0 || f.Enum().Values().ByNumber(n) == nil {
+		known := func(v protoreflect.Value) bool {
+			return v.Enum() != 0 && f.Enum().Values().ByNumber(v.Enum()) != nil
+		}
+		if f.IsList() {
+			list := m.Get(f).List()
+			for j := range list.Len() {
+				if !known(list.Get(j)) {
+					return false
+				}
+			}
+		} else if !known(m.Get(f)) {
 			return false
 		}
 	}

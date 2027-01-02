@@ -246,6 +246,7 @@ export * from "./gen/workfort/uplink/v1/admin_pb.js";
 export * from "./gen/workfort/uplink/v1/mail_pb.js";
 export * from "./gen/workfort/uplink/v1/inbox_import_pb.js";
 export * from "./gen/workfort/uplink/v1/events_pb.js";
+export * from "./gen/workfort/uplink/v1/preferences_pb.js";
 export * from "./gen/workfort/replicator/v1/status_pb.js";
 export * from "./gen/workfort/replicator/v1/artifact_pb.js";
 export * from "./gen/workfort/replicator/v1/queue_pb.js";
@@ -304,6 +305,14 @@ export {
   type Submission as UplinkSubmission,
   SubmissionSchema as UplinkSubmissionSchema,
 } from "./gen/workfort/uplink/v1/mail_pb.js";
+
+// Flow and Uplink both have UserPreferences. The plain name stays Flow's;
+// Uplink's has a prefix here.
+export { type UserPreferences, UserPreferencesSchema } from "./gen/workfort/flow/v1/preferences_pb.js";
+export {
+  type UserPreferences as UplinkUserPreferences,
+  UserPreferencesSchema as UplinkUserPreferencesSchema,
+} from "./gen/workfort/uplink/v1/preferences_pb.js";
 
 // Sharkfin and Flow are separate push senders with contracts of the same form.
 // The plain names stay Sharkfin's; Flow's have a prefix here.

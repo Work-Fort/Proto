@@ -560,7 +560,7 @@ exists here and at least one side still uses a hand-written struct.
 | Scan coordinator → Armory | `POST /api/v1/security-scans`: the security report for one submission revision; see [Security scans](#security-scans) | `IngestSecurityScanRequest`, `IngestSecurityScanResponse`, `SecurityScanReport` (`armory/v1/security_scan.proto`) | Defined; new here |
 | Clients → Factory | container registry control API: namespaces, image repositories, images, pins, tag policy, retention policy with preview and apply, repository storage, garbage collection (`/api/v1/...`); `/v2/` is standard OCI and needs no type here | `factory/v1/registry.proto`, `factory/v1/retention.proto` | Defined; new here |
 | Clients → Starport | hosted apps: installations, revisions, rollouts, database backup and restore, one-shot jobs, operations (`/api/v1/projects/{project_id}/installations...`); requests are read strictly. Creating and rolling out copy images from an Armory catalog to Factory only for the entries in `artifact_imports` (`CatalogArtifactImportIntent`), never because of a `catalog_source`; the catalog must be one that the Fort approves in Pylon | `starport/v1/starport.proto` | Defined; new here |
-| Clients → Uplink | mail: providers, domains, sender identities, suppressions, mailboxes, quotas, send authorizations of agents and quarantine; the import of a whole IMAP or POP3 inbox into one mailbox; deliveries, drafts and submissions; change events (`/v1/events`, WebSocket `/v1/events/stream`); requests are read strictly; see [Mail in Uplink](#mail-in-uplink) | `uplink/v1/admin.proto`, `uplink/v1/inbox_import.proto`, `uplink/v1/mail.proto`, `uplink/v1/events.proto` | Defined; new here |
+| Clients → Uplink | mail: providers, domains, sender identities, suppressions, mailboxes, quotas, send authorizations of agents and quarantine; the import of a whole IMAP or POP3 inbox into one mailbox; deliveries, drafts and submissions; change events (`/v1/events`, WebSocket `/v1/events/stream`); a user's own preferences (`/v1/preferences`); requests are read strictly; see [Mail in Uplink](#mail-in-uplink) | `uplink/v1/admin.proto`, `uplink/v1/inbox_import.proto`, `uplink/v1/mail.proto`, `uplink/v1/events.proto`, `uplink/v1/preferences.proto` | Defined; new here |
 | Mail providers → Uplink | signed webhooks: inbound mail (`POST /v1/webhooks/inbound/{connection_id}`), and delivery, bounce and complaint events (`POST /v1/webhooks/delivery/{connection_id}`) | None: the bodies are the provider's own. The rules are in `uplink/v1/events.proto` | No type needed |
 | Uplink → Hive | principals with `agent_access_state`, teams, shared bundles | `PrincipalDirectory`, `TeamDirectory` (Hive), `ListBundlesResponse` (`policy/v1/policy.proto`) | Defined |
 | Clients → Replicator | read-only status of 3D printers: list (`GET /v1/printers`) and status of one (`GET /v1/printers/{printer_id}/status`); see [Printer status in Replicator](#printer-status-in-replicator) | `ListPrintersRequest` (query), `ListPrintersResponse`, `PrinterStatusResponse` (`replicator/v1/status.proto`) | Defined; new here |
@@ -1695,14 +1695,16 @@ Uplink isn't running yet, so its routes are here and not in the counts of
 [Endpoints per service](#endpoints-per-service). The rules, all in
 [`admin.proto`](../proto/workfort/uplink/v1/admin.proto),
 [`inbox_import.proto`](../proto/workfort/uplink/v1/inbox_import.proto),
-[`mail.proto`](../proto/workfort/uplink/v1/mail.proto) and
-[`events.proto`](../proto/workfort/uplink/v1/events.proto), with cases in
+[`mail.proto`](../proto/workfort/uplink/v1/mail.proto),
+[`events.proto`](../proto/workfort/uplink/v1/events.proto) and
+[`preferences.proto`](../proto/workfort/uplink/v1/preferences.proto), with cases in
 [`uplink_v1.json`](../contract-tests/uplink_v1.json) and
 [`uplink_inbox_import_v1.json`](../contract-tests/uplink_inbox_import_v1.json):
 
 - **Requests are read strictly.** An unknown field, parameter or enum value is a `400`, also
   an enum sent as a number. No request names a Fort or an actor. Refusals are `Problem`.
-- **Every change needs `expected_revision`,** also a `DELETE` (in the query). A stale one is a
+- **Every change of a resource with a `revision` needs `expected_revision`,** also a `DELETE`
+  (in the query). A stale one is a
   `409`. In a `PATCH`, left out means unchanged; lists and caps are inside a message, and `{}`
   clears them.
 - **Administration never gives content.** A sensitive mailbox opens only with a direct grant
@@ -1819,6 +1821,10 @@ Uplink isn't running yet, so its routes are here and not in the counts of
   and only queued and deferred ones are tried again.
 - **Events are IDs only.** Uplink checks the right to the resource before each one, on an open
   stream too.
+- **Preferences are the caller's own.** `/v1/preferences` is for users only and needs no
+  permission; no request names a user. `folded_priority_sections` are the folded sections of
+  the Priority Inbox, empty when nothing was ever saved. A `PUT` replaces the whole list
+  without a revision; a repeated section counts once, and `UNSPECIFIED` is a `400`.
 
 Webhooks from providers have two routes, for inbound mail and for delivery, deferral, bounce
 and complaint events. A provider with only one webhook may use either for both. Both check
@@ -1888,6 +1894,8 @@ once by its event ID, and only then answer `200`.
 | GET | `/v1/mailboxes/{mailbox_id}/submissions/{submission_id}` | `Submission` |
 | GET | `/v1/events` | `ListMailboxEventsRequest` (query) → `ListMailboxEventsResponse` |
 | GET | `/v1/events/stream` | `StreamMailboxEventsRequest` (query); each WebSocket text frame is a `MailboxEvent` |
+| GET | `/v1/preferences` | `GetUserPreferencesRequest` (no parameters) → `UserPreferences` |
+| PUT | `/v1/preferences` | `UpdateUserPreferencesRequest` → `UserPreferences` |
 | POST | `/v1/webhooks/inbound/{connection_id}` | None: the provider's own body |
 | POST | `/v1/webhooks/delivery/{connection_id}` | None: the provider's own body |
 

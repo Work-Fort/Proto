@@ -12,8 +12,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplink
 // administration: provider connections, domains, sender identities,
 // suppressions, mailboxes, quotas, send authorizations of agents, and quarantine.
 // mail.proto has deliveries, drafts and submissions, events.proto has change
-// events and the webhooks that providers call, and inbox_import.proto has the import
-// of a whole IMAP or POP3 inbox into one mailbox.
+// events and the webhooks that providers call, inbox_import.proto has the import
+// of a whole IMAP or POP3 inbox into one mailbox, and preferences.proto has what a
+// user has set for their own view.
 //
 // Shared contracts that Uplink serves as they are:
 //   GET /ui/health             workfort.common.v1.ServiceManifest, with ui_hash,
