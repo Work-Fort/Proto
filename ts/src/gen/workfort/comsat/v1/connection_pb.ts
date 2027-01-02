@@ -10,15 +10,70 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/comsat/v1/connection.proto.
  */
 export const file_workfort_comsat_v1_connection: GenFile = /*@__PURE__*/
-  fileDesc("CiN3b3JrZm9ydC9jb21zYXQvdjEvY29ubmVjdGlvbi5wcm90bxISd29ya2ZvcnQuY29tc2F0LnYxIs0CChNUZWxlcGhvbnlDb25uZWN0aW9uEgoKAmlkGAEgASgJEhAKCHByb3ZpZGVyGAIgASgJEhQKDGRpc3BsYXlfbmFtZRgDIAEoCRITCgthY2NvdW50X3NpZBgEIAEoCRIiChpjYW5vbmljYWxfd2ViaG9va19iYXNlX3VybBgFIAEoCRIeChZoYXNfcHJpbWFyeV9hdXRoX3Rva2VuGAYgASgIEiAKGGhhc19zZWNvbmRhcnlfYXV0aF90b2tlbhgHIAEoCBIcChRhcGlfb3JpZ2luX2FsbG93bGlzdBgIIAMoCRIPCgdlbmFibGVkGAkgASgIEhIKCmNyZWF0ZWRfYXQYCiABKAkSEgoKdXBkYXRlZF9hdBgLIAEoCRIwCgRtb2RlGAwgASgOMiIud29ya2ZvcnQuY29tc2F0LnYxLkNvbm5lY3Rpb25Nb2RlImAKIExpc3RUZWxlcGhvbnlDb25uZWN0aW9uc1Jlc3BvbnNlEjwKC2Nvbm5lY3Rpb25zGAEgAygLMicud29ya2ZvcnQuY29tc2F0LnYxLlRlbGVwaG9ueUNvbm5lY3Rpb24ingIKIENyZWF0ZVRlbGVwaG9ueUNvbm5lY3Rpb25SZXF1ZXN0EhAKCHByb3ZpZGVyGAEgASgJEhQKDGRpc3BsYXlfbmFtZRgCIAEoCRITCgthY2NvdW50X3NpZBgDIAEoCRIiChpjYW5vbmljYWxfd2ViaG9va19iYXNlX3VybBgEIAEoCRIXCgphdXRoX3Rva2VuGAUgASgJQgOAAQESIQoUc2Vjb25kYXJ5X2F1dGhfdG9rZW4YBiABKAlCA4ABARIbCg5jcmVkZW50aWFsX3JlZhgHIAEoCUgAiAEBEhwKFGFwaV9vcmlnaW5fYWxsb3dsaXN0GAggAygJEg8KB2VuYWJsZWQYCSABKAhCEQoPX2NyZWRlbnRpYWxfcmVmItYBCiBVcGRhdGVUZWxlcGhvbnlDb25uZWN0aW9uUmVxdWVzdBIZCgxkaXNwbGF5X25hbWUYASABKAlIAIgBARInChpjYW5vbmljYWxfd2ViaG9va19iYXNlX3VybBgCIAEoCUgBiAEBEhwKFGFwaV9vcmlnaW5fYWxsb3dsaXN0GAMgAygJEhQKB2VuYWJsZWQYBCABKAhIAogBAUIPCg1fZGlzcGxheV9uYW1lQh0KG19jYW5vbmljYWxfd2ViaG9va19iYXNlX3VybEIKCghfZW5hYmxlZCKuAQolUm90YXRlVGVsZXBob255Q29ubmVjdGlvblRva2VuUmVxdWVzdBIhChRzZWNvbmRhcnlfYXV0aF90b2tlbhgBIAEoCUIDgAEBEhsKDmNyZWRlbnRpYWxfcmVmGAIgASgJSACIAQESGQoRcHJvbW90ZV9zZWNvbmRhcnkYAyABKAgSFwoPY2xlYXJfc2Vjb25kYXJ5GAQgASgIQhEKD19jcmVkZW50aWFsX3JlZipnCg5Db25uZWN0aW9uTW9kZRIfChtDT05ORUNUSU9OX01PREVfVU5TUEVDSUZJRUQQABIXChNDT05ORUNUSU9OX01PREVfQllPEAESGwoXQ09OTkVDVElPTl9NT0RFX01BTkFHRUQQAkI/Wj1naXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvY29tc2F0L3YxO2NvbXNhdHYxYgZwcm90bzM");
+  fileDesc("CiN3b3JrZm9ydC9jb21zYXQvdjEvY29ubmVjdGlvbi5wcm90bxISd29ya2ZvcnQuY29tc2F0LnYxIlEKEUluYm91bmRDYWxsTGltaXRzEhsKE3Blcl9jYWxsZXJfcGVyX2hvdXIYASABKAUSHwoXcGVyX2Nvbm5lY3Rpb25fcGVyX2hvdXIYAiABKAUiYAoST3V0Ym91bmRDYWxsTGltaXRzEiUKHW1heF9jb25jdXJyZW50X291dGJvdW5kX2NhbGxzGAEgASgFEiMKG21heF9vdXRib3VuZF9jYWxsc19wZXJfaG91chgCIAEoBSKyBQoTVGVsZXBob255Q29ubmVjdGlvbhIKCgJpZBgBIAEoCRIQCghwcm92aWRlchgCIAEoCRIUCgxkaXNwbGF5X25hbWUYAyABKAkSEwoLYWNjb3VudF9zaWQYBCABKAkSIgoaY2Fub25pY2FsX3dlYmhvb2tfYmFzZV91cmwYBSABKAkSHgoWaGFzX3ByaW1hcnlfYXV0aF90b2tlbhgGIAEoCBIgChhoYXNfc2Vjb25kYXJ5X2F1dGhfdG9rZW4YByABKAgSHAoUYXBpX29yaWdpbl9hbGxvd2xpc3QYCCADKAkSDwoHZW5hYmxlZBgJIAEoCBISCgpjcmVhdGVkX2F0GAogASgJEhIKCnVwZGF0ZWRfYXQYCyABKAkSMAoEbW9kZRgMIAEoDjIiLndvcmtmb3J0LmNvbXNhdC52MS5Db25uZWN0aW9uTW9kZRI9CgZzdGF0dXMYDSABKA4yLS53b3JrZm9ydC5jb21zYXQudjEuVGVsZXBob255Q29ubmVjdGlvblN0YXR1cxIYChB0b2tlbl91cGRhdGVkX2F0GA4gASgJEhcKD2xhc3Rfd2ViaG9va19hdBgPIAEoCRISCgpsYXN0X2Vycm9yGBAgASgJEhsKE2luYm91bmRfd2ViaG9va191cmwYESABKAkSHgoWZG9tZXN0aWNfY291bnRyeV9jb2RlcxgSIAMoCRIgChh2b2ljZW1haWxfcmV0ZW50aW9uX2RheXMYEyABKAUSPQoOaW5ib3VuZF9saW1pdHMYFCABKAsyJS53b3JrZm9ydC5jb21zYXQudjEuSW5ib3VuZENhbGxMaW1pdHMSPwoPb3V0Ym91bmRfbGltaXRzGBUgASgLMiYud29ya2ZvcnQuY29tc2F0LnYxLk91dGJvdW5kQ2FsbExpbWl0cyJgCiBMaXN0VGVsZXBob255Q29ubmVjdGlvbnNSZXNwb25zZRI8Cgtjb25uZWN0aW9ucxgBIAMoCzInLndvcmtmb3J0LmNvbXNhdC52MS5UZWxlcGhvbnlDb25uZWN0aW9uIoIECiBDcmVhdGVUZWxlcGhvbnlDb25uZWN0aW9uUmVxdWVzdBIQCghwcm92aWRlchgBIAEoCRIUCgxkaXNwbGF5X25hbWUYAiABKAkSEwoLYWNjb3VudF9zaWQYAyABKAkSIgoaY2Fub25pY2FsX3dlYmhvb2tfYmFzZV91cmwYBCABKAkSFwoKYXV0aF90b2tlbhgFIAEoCUIDgAEBEiEKFHNlY29uZGFyeV9hdXRoX3Rva2VuGAYgASgJQgOAAQESGwoOY3JlZGVudGlhbF9yZWYYByABKAlIAIgBARIcChRhcGlfb3JpZ2luX2FsbG93bGlzdBgIIAMoCRIPCgdlbmFibGVkGAkgASgIEh4KFmRvbWVzdGljX2NvdW50cnlfY29kZXMYCiADKAkSJQoYdm9pY2VtYWlsX3JldGVudGlvbl9kYXlzGAsgASgFSAGIAQESPQoOaW5ib3VuZF9saW1pdHMYDCABKAsyJS53b3JrZm9ydC5jb21zYXQudjEuSW5ib3VuZENhbGxMaW1pdHMSPwoPb3V0Ym91bmRfbGltaXRzGA0gASgLMiYud29ya2ZvcnQuY29tc2F0LnYxLk91dGJvdW5kQ2FsbExpbWl0c0IRCg9fY3JlZGVudGlhbF9yZWZCGwoZX3ZvaWNlbWFpbF9yZXRlbnRpb25fZGF5cyK6AwogVXBkYXRlVGVsZXBob255Q29ubmVjdGlvblJlcXVlc3QSGQoMZGlzcGxheV9uYW1lGAEgASgJSACIAQESJwoaY2Fub25pY2FsX3dlYmhvb2tfYmFzZV91cmwYAiABKAlIAYgBARIcChRhcGlfb3JpZ2luX2FsbG93bGlzdBgDIAMoCRIUCgdlbmFibGVkGAQgASgISAKIAQESHgoWZG9tZXN0aWNfY291bnRyeV9jb2RlcxgFIAMoCRIlChh2b2ljZW1haWxfcmV0ZW50aW9uX2RheXMYBiABKAVIA4gBARI9Cg5pbmJvdW5kX2xpbWl0cxgHIAEoCzIlLndvcmtmb3J0LmNvbXNhdC52MS5JbmJvdW5kQ2FsbExpbWl0cxI/Cg9vdXRib3VuZF9saW1pdHMYCCABKAsyJi53b3JrZm9ydC5jb21zYXQudjEuT3V0Ym91bmRDYWxsTGltaXRzQg8KDV9kaXNwbGF5X25hbWVCHQobX2Nhbm9uaWNhbF93ZWJob29rX2Jhc2VfdXJsQgoKCF9lbmFibGVkQhsKGV92b2ljZW1haWxfcmV0ZW50aW9uX2RheXMirgEKJVJvdGF0ZVRlbGVwaG9ueUNvbm5lY3Rpb25Ub2tlblJlcXVlc3QSIQoUc2Vjb25kYXJ5X2F1dGhfdG9rZW4YASABKAlCA4ABARIbCg5jcmVkZW50aWFsX3JlZhgCIAEoCUgAiAEBEhkKEXByb21vdGVfc2Vjb25kYXJ5GAMgASgIEhcKD2NsZWFyX3NlY29uZGFyeRgEIAEoCEIRCg9fY3JlZGVudGlhbF9yZWYqZwoOQ29ubmVjdGlvbk1vZGUSHwobQ09OTkVDVElPTl9NT0RFX1VOU1BFQ0lGSUVEEAASFwoTQ09OTkVDVElPTl9NT0RFX0JZTxABEhsKF0NPTk5FQ1RJT05fTU9ERV9NQU5BR0VEEAIq7QEKGVRlbGVwaG9ueUNvbm5lY3Rpb25TdGF0dXMSKwonVEVMRVBIT05ZX0NPTk5FQ1RJT05fU1RBVFVTX1VOU1BFQ0lGSUVEEAASJgoiVEVMRVBIT05ZX0NPTk5FQ1RJT05fU1RBVFVTX0FDVElWRRABEioKJlRFTEVQSE9OWV9DT05ORUNUSU9OX1NUQVRVU19VTlZFUklGSUVEEAISJQohVEVMRVBIT05ZX0NPTk5FQ1RJT05fU1RBVFVTX0VSUk9SEAMSKAokVEVMRVBIT05ZX0NPTk5FQ1RJT05fU1RBVFVTX0RJU0FCTEVEEARCP1o9Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2NvbXNhdC92MTtjb21zYXR2MWIGcHJvdG8z");
+
+/**
+ * InboundCallLimits is how many calls are taken. Calls over it end as
+ * VOICE_CALL_OUTCOME_RATE_LIMITED, without a ticket. 0 or left out in a request means
+ * Comsat's default.
+ *
+ * @generated from message workfort.comsat.v1.InboundCallLimits
+ */
+export type InboundCallLimits = Message<"workfort.comsat.v1.InboundCallLimits"> & {
+  /**
+   * For each calling number. Calls without a number count together.
+   *
+   * @generated from field: int32 per_caller_per_hour = 1;
+   */
+  perCallerPerHour: number;
+
+  /**
+   * For the whole connection.
+   *
+   * @generated from field: int32 per_connection_per_hour = 2;
+   */
+  perConnectionPerHour: number;
+};
+
+/**
+ * Describes the message workfort.comsat.v1.InboundCallLimits.
+ * Use `create(InboundCallLimitsSchema)` to create a new message.
+ */
+export const InboundCallLimitsSchema: GenMessage<InboundCallLimits> = /*@__PURE__*/
+  messageDesc(file_workfort_comsat_v1_connection, 0);
+
+/**
+ * OutboundCallLimits is how many calls escalations may make, for all policies of a
+ * connection together. 0 or left out in a request means Comsat's default.
+ *
+ * @generated from message workfort.comsat.v1.OutboundCallLimits
+ */
+export type OutboundCallLimits = Message<"workfort.comsat.v1.OutboundCallLimits"> & {
+  /**
+   * @generated from field: int32 max_concurrent_outbound_calls = 1;
+   */
+  maxConcurrentOutboundCalls: number;
+
+  /**
+   * @generated from field: int32 max_outbound_calls_per_hour = 2;
+   */
+  maxOutboundCallsPerHour: number;
+};
+
+/**
+ * Describes the message workfort.comsat.v1.OutboundCallLimits.
+ * Use `create(OutboundCallLimitsSchema)` to create a new message.
+ */
+export const OutboundCallLimitsSchema: GenMessage<OutboundCallLimits> = /*@__PURE__*/
+  messageDesc(file_workfort_comsat_v1_connection, 1);
 
 /**
  * TelephonyConnection is an account at a telephony provider.
  *
- * For a MANAGED one account_sid, canonical_webhook_base_url and api_origin_allowlist
- * are empty and both has_ fields are false. A client shows no credential fields for it.
- * Only its display_name and enabled can be changed through this API; a change of
- * anything else, a token rotation and a DELETE are refused with 409.
+ * For a MANAGED one account_sid, canonical_webhook_base_url, inbound_webhook_url,
+ * token_updated_at and api_origin_allowlist are empty and both has_ fields are false. A
+ * client shows no credential fields for it. A change of canonical_webhook_base_url or
+ * api_origin_allowlist, a token rotation and a DELETE are refused with 409.
  *
  * @generated from message workfort.comsat.v1.TelephonyConnection
  */
@@ -100,6 +155,67 @@ export type TelephonyConnection = Message<"workfort.comsat.v1.TelephonyConnectio
    * @generated from field: workfort.comsat.v1.ConnectionMode mode = 12;
    */
   mode: ConnectionMode;
+
+  /**
+   * @generated from field: workfort.comsat.v1.TelephonyConnectionStatus status = 13;
+   */
+  status: TelephonyConnectionStatus;
+
+  /**
+   * When the tokens last changed.
+   *
+   * @generated from field: string token_updated_at = 14;
+   */
+  tokenUpdatedAt: string;
+
+  /**
+   * The last webhook with a valid signature.
+   *
+   * @generated from field: string last_webhook_at = 15;
+   */
+  lastWebhookAt: string;
+
+  /**
+   * What last went wrong, in short. Never a secret, a phone number or a provider's URL.
+   * Empty: nothing.
+   *
+   * @generated from field: string last_error = 16;
+   */
+  lastError: string;
+
+  /**
+   * What to enter at the provider for calls that come in:
+   * {canonical_webhook_base_url}/v1/webhooks/voice/{id}/inbound
+   *
+   * @generated from field: string inbound_webhook_url = 17;
+   */
+  inboundWebhookUrl: string;
+
+  /**
+   * Countries whose numbers aren't international, as ISO 3166-1 alpha-2, such as "CA".
+   * Not calling codes: "+1" belongs to many countries. Never empty.
+   *
+   * @generated from field: repeated string domestic_country_codes = 18;
+   */
+  domesticCountryCodes: string[];
+
+  /**
+   * After this many days a recording and its transcript expire, unless the voicemail node
+   * says something else.
+   *
+   * @generated from field: int32 voicemail_retention_days = 19;
+   */
+  voicemailRetentionDays: number;
+
+  /**
+   * @generated from field: workfort.comsat.v1.InboundCallLimits inbound_limits = 20;
+   */
+  inboundLimits?: InboundCallLimits | undefined;
+
+  /**
+   * @generated from field: workfort.comsat.v1.OutboundCallLimits outbound_limits = 21;
+   */
+  outboundLimits?: OutboundCallLimits | undefined;
 };
 
 /**
@@ -107,7 +223,7 @@ export type TelephonyConnection = Message<"workfort.comsat.v1.TelephonyConnectio
  * Use `create(TelephonyConnectionSchema)` to create a new message.
  */
 export const TelephonyConnectionSchema: GenMessage<TelephonyConnection> = /*@__PURE__*/
-  messageDesc(file_workfort_comsat_v1_connection, 0);
+  messageDesc(file_workfort_comsat_v1_connection, 2);
 
 /**
  * @generated from message workfort.comsat.v1.ListTelephonyConnectionsResponse
@@ -124,7 +240,7 @@ export type ListTelephonyConnectionsResponse = Message<"workfort.comsat.v1.ListT
  * Use `create(ListTelephonyConnectionsResponseSchema)` to create a new message.
  */
 export const ListTelephonyConnectionsResponseSchema: GenMessage<ListTelephonyConnectionsResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_comsat_v1_connection, 1);
+  messageDesc(file_workfort_comsat_v1_connection, 3);
 
 /**
  * CreateTelephonyConnectionRequest creates a BYO connection. A MANAGED one can't be
@@ -195,6 +311,30 @@ export type CreateTelephonyConnectionRequest = Message<"workfort.comsat.v1.Creat
    * @generated from field: bool enabled = 9;
    */
   enabled: boolean;
+
+  /**
+   * Empty: "US" and "CA".
+   *
+   * @generated from field: repeated string domestic_country_codes = 10;
+   */
+  domesticCountryCodes: string[];
+
+  /**
+   * Absent: 30. There is always a limit: 0 is refused.
+   *
+   * @generated from field: optional int32 voicemail_retention_days = 11;
+   */
+  voicemailRetentionDays?: number | undefined;
+
+  /**
+   * @generated from field: workfort.comsat.v1.InboundCallLimits inbound_limits = 12;
+   */
+  inboundLimits?: InboundCallLimits | undefined;
+
+  /**
+   * @generated from field: workfort.comsat.v1.OutboundCallLimits outbound_limits = 13;
+   */
+  outboundLimits?: OutboundCallLimits | undefined;
 };
 
 /**
@@ -202,7 +342,7 @@ export type CreateTelephonyConnectionRequest = Message<"workfort.comsat.v1.Creat
  * Use `create(CreateTelephonyConnectionRequestSchema)` to create a new message.
  */
 export const CreateTelephonyConnectionRequestSchema: GenMessage<CreateTelephonyConnectionRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_comsat_v1_connection, 2);
+  messageDesc(file_workfort_comsat_v1_connection, 4);
 
 /**
  * UpdateTelephonyConnectionRequest is a PATCH. It has no tokens: those change only
@@ -237,6 +377,32 @@ export type UpdateTelephonyConnectionRequest = Message<"workfort.comsat.v1.Updat
    * @generated from field: optional bool enabled = 4;
    */
   enabled?: boolean | undefined;
+
+  /**
+   * Replaces the whole list. Empty is the same as left out.
+   *
+   * @generated from field: repeated string domestic_country_codes = 5;
+   */
+  domesticCountryCodes: string[];
+
+  /**
+   * 0 is refused. Recordings that are already there keep their expires_at.
+   *
+   * @generated from field: optional int32 voicemail_retention_days = 6;
+   */
+  voicemailRetentionDays?: number | undefined;
+
+  /**
+   * Each replaces both of its numbers.
+   *
+   * @generated from field: workfort.comsat.v1.InboundCallLimits inbound_limits = 7;
+   */
+  inboundLimits?: InboundCallLimits | undefined;
+
+  /**
+   * @generated from field: workfort.comsat.v1.OutboundCallLimits outbound_limits = 8;
+   */
+  outboundLimits?: OutboundCallLimits | undefined;
 };
 
 /**
@@ -244,7 +410,7 @@ export type UpdateTelephonyConnectionRequest = Message<"workfort.comsat.v1.Updat
  * Use `create(UpdateTelephonyConnectionRequestSchema)` to create a new message.
  */
 export const UpdateTelephonyConnectionRequestSchema: GenMessage<UpdateTelephonyConnectionRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_comsat_v1_connection, 3);
+  messageDesc(file_workfort_comsat_v1_connection, 5);
 
 /**
  * RotateTelephonyConnectionTokenRequest changes the tokens of a connection in one
@@ -294,7 +460,7 @@ export type RotateTelephonyConnectionTokenRequest = Message<"workfort.comsat.v1.
  * Use `create(RotateTelephonyConnectionTokenRequestSchema)` to create a new message.
  */
 export const RotateTelephonyConnectionTokenRequestSchema: GenMessage<RotateTelephonyConnectionTokenRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_comsat_v1_connection, 4);
+  messageDesc(file_workfort_comsat_v1_connection, 6);
 
 /**
  * ConnectionMode says who looks after the provider account of a connection.
@@ -330,4 +496,50 @@ export enum ConnectionMode {
  */
 export const ConnectionModeSchema: GenEnum<ConnectionMode> = /*@__PURE__*/
   enumDesc(file_workfort_comsat_v1_connection, 0);
+
+/**
+ * TelephonyConnectionStatus is how a connection is doing. Comsat sets it.
+ *
+ * @generated from enum workfort.comsat.v1.TelephonyConnectionStatus
+ */
+export enum TelephonyConnectionStatus {
+  /**
+   * Never answered.
+   *
+   * @generated from enum value: TELEPHONY_CONNECTION_STATUS_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: TELEPHONY_CONNECTION_STATUS_ACTIVE = 1;
+   */
+  ACTIVE = 1,
+
+  /**
+   * No webhook with a valid signature has come yet.
+   *
+   * @generated from enum value: TELEPHONY_CONNECTION_STATUS_UNVERIFIED = 2;
+   */
+  UNVERIFIED = 2,
+
+  /**
+   * last_error says what is wrong.
+   *
+   * @generated from enum value: TELEPHONY_CONNECTION_STATUS_ERROR = 3;
+   */
+  ERROR = 3,
+
+  /**
+   * enabled is false.
+   *
+   * @generated from enum value: TELEPHONY_CONNECTION_STATUS_DISABLED = 4;
+   */
+  DISABLED = 4,
+}
+
+/**
+ * Describes the enum workfort.comsat.v1.TelephonyConnectionStatus.
+ */
+export const TelephonyConnectionStatusSchema: GenEnum<TelephonyConnectionStatus> = /*@__PURE__*/
+  enumDesc(file_workfort_comsat_v1_connection, 1);
 

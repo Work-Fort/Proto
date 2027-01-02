@@ -23,8 +23,11 @@ const vectors = JSON.parse(
 const files = [
   proto.file_workfort_comsat_v1_connection,
   proto.file_workfort_comsat_v1_phone_number,
-  proto.file_workfort_comsat_v1_route,
+  proto.file_workfort_comsat_v1_schedule,
+  proto.file_workfort_comsat_v1_directory,
+  proto.file_workfort_comsat_v1_call_flow,
   proto.file_workfort_comsat_v1_call,
+  proto.file_workfort_comsat_v1_escalation,
   proto.file_workfort_comsat_v1_preferences,
 ];
 const messages = files.flatMap((f) => f.messages);
@@ -38,11 +41,17 @@ function schemaOf(type: string): DescMessage {
 
 describe("Comsat", () => {
   // Two packages with the same name would both drop out of `export *`.
-  it("exports every message and enum under its plain name", () => {
+  // Flow has these two names, so here they have a prefix.
+  const prefixed = ["Schedule", "ListSchedulesResponse"];
+
+  it("exports every message and enum", () => {
     const exported = proto as unknown as Record<string, unknown>;
     for (const desc of [...messages, ...files.flatMap((f) => f.enums)]) {
-      expect(exported[`${desc.name}Schema`], desc.typeName).toBe(desc);
+      const name = prefixed.includes(desc.name) ? `Comsat${desc.name}` : desc.name;
+      expect(exported[`${name}Schema`], desc.typeName).toBe(desc);
     }
+    expect(proto.ScheduleSchema.typeName).toBe("workfort.flow.v1.Schedule");
+    expect(proto.ListSchedulesResponseSchema.typeName).toBe("workfort.flow.v1.ListSchedulesResponse");
   });
 
   it.each(vectors.messages)("keeps $id", ({ type, body }) => {
@@ -63,10 +72,10 @@ describe("Comsat", () => {
       ),
     ).toEqual(vectors.enums);
     expect(proto.ConnectionMode.MANAGED).toBe(2);
-    expect(proto.VoiceCallOutcome.FORWARDED).toBe(3);
+    expect(proto.VoiceCallOutcome.ANSWERED).toBe(1);
   });
 
-  it("redacts the secrets and the transcript", () => {
+  it("redacts the secrets, the transcript and the playback link", () => {
     const redacted = fields.filter(({ field }) => field.proto.options?.debugRedact).map(({ message, field }) => `${message}.${field.name}`);
     expect(redacted.sort()).toEqual(vectors.redacted_fields);
   });

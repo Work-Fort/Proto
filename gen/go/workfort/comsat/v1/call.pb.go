@@ -21,45 +21,113 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// VoiceCallOutcome is how a call ended.
+type VoiceCallDirection int32
+
+const (
+	// Never answered.
+	VoiceCallDirection_VOICE_CALL_DIRECTION_UNSPECIFIED VoiceCallDirection = 0
+	VoiceCallDirection_VOICE_CALL_DIRECTION_INBOUND     VoiceCallDirection = 1
+	// To a person on call, for an EscalationEpisode.
+	VoiceCallDirection_VOICE_CALL_DIRECTION_OUTBOUND_ESCALATION VoiceCallDirection = 2
+)
+
+// Enum value maps for VoiceCallDirection.
+var (
+	VoiceCallDirection_name = map[int32]string{
+		0: "VOICE_CALL_DIRECTION_UNSPECIFIED",
+		1: "VOICE_CALL_DIRECTION_INBOUND",
+		2: "VOICE_CALL_DIRECTION_OUTBOUND_ESCALATION",
+	}
+	VoiceCallDirection_value = map[string]int32{
+		"VOICE_CALL_DIRECTION_UNSPECIFIED":         0,
+		"VOICE_CALL_DIRECTION_INBOUND":             1,
+		"VOICE_CALL_DIRECTION_OUTBOUND_ESCALATION": 2,
+	}
+)
+
+func (x VoiceCallDirection) Enum() *VoiceCallDirection {
+	p := new(VoiceCallDirection)
+	*p = x
+	return p
+}
+
+func (x VoiceCallDirection) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (VoiceCallDirection) Descriptor() protoreflect.EnumDescriptor {
+	return file_workfort_comsat_v1_call_proto_enumTypes[0].Descriptor()
+}
+
+func (VoiceCallDirection) Type() protoreflect.EnumType {
+	return &file_workfort_comsat_v1_call_proto_enumTypes[0]
+}
+
+func (x VoiceCallDirection) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use VoiceCallDirection.Descriptor instead.
+func (VoiceCallDirection) EnumDescriptor() ([]byte, []int) {
+	return file_workfort_comsat_v1_call_proto_rawDescGZIP(), []int{0}
+}
+
+// VoiceCallOutcome is how a call ended. ANSWERED to BUDGET_FALLBACK are for INBOUND, the
+// ESCALATION ones for OUTBOUND_ESCALATION, which can also be FAILED.
 type VoiceCallOutcome int32
 
 const (
 	// The call is still running.
 	VoiceCallOutcome_VOICE_CALL_OUTCOME_UNSPECIFIED VoiceCallOutcome = 0
-	VoiceCallOutcome_VOICE_CALL_OUTCOME_VOICEMAIL   VoiceCallOutcome = 1
+	// A phone that the call was forwarded to has answered. answer_screening says whether
+	// that was surely a person.
+	VoiceCallOutcome_VOICE_CALL_OUTCOME_ANSWERED  VoiceCallOutcome = 1
+	VoiceCallOutcome_VOICE_CALL_OUTCOME_VOICEMAIL VoiceCallOutcome = 2
 	// The caller asked to be called back.
-	VoiceCallOutcome_VOICE_CALL_OUTCOME_CALLBACK VoiceCallOutcome = 2
-	// The forwarded call was answered. When it wasn't, the outcome is that of the
-	// fallback_action.
-	VoiceCallOutcome_VOICE_CALL_OUTCOME_FORWARDED VoiceCallOutcome = 3
-	// The call ended without a message, a request or an answered forward: no valid key,
-	// a key that hangs up, or the caller hung up before.
-	VoiceCallOutcome_VOICE_CALL_OUTCOME_NO_INPUT VoiceCallOutcome = 4
-	// Over the VoiceRateLimit.
-	VoiceCallOutcome_VOICE_CALL_OUTCOME_RATE_LIMITED VoiceCallOutcome = 5
-	VoiceCallOutcome_VOICE_CALL_OUTCOME_FAILED       VoiceCallOutcome = 6
+	VoiceCallOutcome_VOICE_CALL_OUTCOME_CALLBACK_REQUESTED VoiceCallOutcome = 3
+	// The call ended without any of the others: at a HANG_UP node, or the caller hung up.
+	VoiceCallOutcome_VOICE_CALL_OUTCOME_HUNG_UP VoiceCallOutcome = 4
+	VoiceCallOutcome_VOICE_CALL_OUTCOME_FAILED  VoiceCallOutcome = 5
+	// Over the InboundCallLimits.
+	VoiceCallOutcome_VOICE_CALL_OUTCOME_RATE_LIMITED VoiceCallOutcome = 6
+	// A budget of the call flow was used up, and the call ended from
+	// budget_exhausted_node_id on. voicemail and flow_work_item_id say what came of it.
+	VoiceCallOutcome_VOICE_CALL_OUTCOME_BUDGET_FALLBACK VoiceCallOutcome = 7
+	// Key 1.
+	VoiceCallOutcome_VOICE_CALL_OUTCOME_ESCALATION_ACKNOWLEDGED VoiceCallOutcome = 8
+	// Key 2.
+	VoiceCallOutcome_VOICE_CALL_OUTCOME_ESCALATION_ESCALATED VoiceCallOutcome = 9
+	// Not answered, or answered without a key.
+	VoiceCallOutcome_VOICE_CALL_OUTCOME_ESCALATION_NO_ANSWER VoiceCallOutcome = 10
 )
 
 // Enum value maps for VoiceCallOutcome.
 var (
 	VoiceCallOutcome_name = map[int32]string{
-		0: "VOICE_CALL_OUTCOME_UNSPECIFIED",
-		1: "VOICE_CALL_OUTCOME_VOICEMAIL",
-		2: "VOICE_CALL_OUTCOME_CALLBACK",
-		3: "VOICE_CALL_OUTCOME_FORWARDED",
-		4: "VOICE_CALL_OUTCOME_NO_INPUT",
-		5: "VOICE_CALL_OUTCOME_RATE_LIMITED",
-		6: "VOICE_CALL_OUTCOME_FAILED",
+		0:  "VOICE_CALL_OUTCOME_UNSPECIFIED",
+		1:  "VOICE_CALL_OUTCOME_ANSWERED",
+		2:  "VOICE_CALL_OUTCOME_VOICEMAIL",
+		3:  "VOICE_CALL_OUTCOME_CALLBACK_REQUESTED",
+		4:  "VOICE_CALL_OUTCOME_HUNG_UP",
+		5:  "VOICE_CALL_OUTCOME_FAILED",
+		6:  "VOICE_CALL_OUTCOME_RATE_LIMITED",
+		7:  "VOICE_CALL_OUTCOME_BUDGET_FALLBACK",
+		8:  "VOICE_CALL_OUTCOME_ESCALATION_ACKNOWLEDGED",
+		9:  "VOICE_CALL_OUTCOME_ESCALATION_ESCALATED",
+		10: "VOICE_CALL_OUTCOME_ESCALATION_NO_ANSWER",
 	}
 	VoiceCallOutcome_value = map[string]int32{
-		"VOICE_CALL_OUTCOME_UNSPECIFIED":  0,
-		"VOICE_CALL_OUTCOME_VOICEMAIL":    1,
-		"VOICE_CALL_OUTCOME_CALLBACK":     2,
-		"VOICE_CALL_OUTCOME_FORWARDED":    3,
-		"VOICE_CALL_OUTCOME_NO_INPUT":     4,
-		"VOICE_CALL_OUTCOME_RATE_LIMITED": 5,
-		"VOICE_CALL_OUTCOME_FAILED":       6,
+		"VOICE_CALL_OUTCOME_UNSPECIFIED":             0,
+		"VOICE_CALL_OUTCOME_ANSWERED":                1,
+		"VOICE_CALL_OUTCOME_VOICEMAIL":               2,
+		"VOICE_CALL_OUTCOME_CALLBACK_REQUESTED":      3,
+		"VOICE_CALL_OUTCOME_HUNG_UP":                 4,
+		"VOICE_CALL_OUTCOME_FAILED":                  5,
+		"VOICE_CALL_OUTCOME_RATE_LIMITED":            6,
+		"VOICE_CALL_OUTCOME_BUDGET_FALLBACK":         7,
+		"VOICE_CALL_OUTCOME_ESCALATION_ACKNOWLEDGED": 8,
+		"VOICE_CALL_OUTCOME_ESCALATION_ESCALATED":    9,
+		"VOICE_CALL_OUTCOME_ESCALATION_NO_ANSWER":    10,
 	}
 )
 
@@ -74,11 +142,11 @@ func (x VoiceCallOutcome) String() string {
 }
 
 func (VoiceCallOutcome) Descriptor() protoreflect.EnumDescriptor {
-	return file_workfort_comsat_v1_call_proto_enumTypes[0].Descriptor()
+	return file_workfort_comsat_v1_call_proto_enumTypes[1].Descriptor()
 }
 
 func (VoiceCallOutcome) Type() protoreflect.EnumType {
-	return &file_workfort_comsat_v1_call_proto_enumTypes[0]
+	return &file_workfort_comsat_v1_call_proto_enumTypes[1]
 }
 
 func (x VoiceCallOutcome) Number() protoreflect.EnumNumber {
@@ -87,7 +155,61 @@ func (x VoiceCallOutcome) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use VoiceCallOutcome.Descriptor instead.
 func (VoiceCallOutcome) EnumDescriptor() ([]byte, []int) {
-	return file_workfort_comsat_v1_call_proto_rawDescGZIP(), []int{0}
+	return file_workfort_comsat_v1_call_proto_rawDescGZIP(), []int{1}
+}
+
+// AnswerScreening says whether a person has surely taken a forwarded call.
+type AnswerScreening int32
+
+const (
+	// No phone has answered.
+	AnswerScreening_ANSWER_SCREENING_UNSPECIFIED AnswerScreening = 0
+	// Somebody pressed 1 to take it.
+	AnswerScreening_ANSWER_SCREENING_CONFIRMED AnswerScreening = 1
+	// Nobody was asked to. It may have been the voicemail of that phone, and a client says
+	// so.
+	AnswerScreening_ANSWER_SCREENING_UNSCREENED AnswerScreening = 2
+)
+
+// Enum value maps for AnswerScreening.
+var (
+	AnswerScreening_name = map[int32]string{
+		0: "ANSWER_SCREENING_UNSPECIFIED",
+		1: "ANSWER_SCREENING_CONFIRMED",
+		2: "ANSWER_SCREENING_UNSCREENED",
+	}
+	AnswerScreening_value = map[string]int32{
+		"ANSWER_SCREENING_UNSPECIFIED": 0,
+		"ANSWER_SCREENING_CONFIRMED":   1,
+		"ANSWER_SCREENING_UNSCREENED":  2,
+	}
+)
+
+func (x AnswerScreening) Enum() *AnswerScreening {
+	p := new(AnswerScreening)
+	*p = x
+	return p
+}
+
+func (x AnswerScreening) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (AnswerScreening) Descriptor() protoreflect.EnumDescriptor {
+	return file_workfort_comsat_v1_call_proto_enumTypes[2].Descriptor()
+}
+
+func (AnswerScreening) Type() protoreflect.EnumType {
+	return &file_workfort_comsat_v1_call_proto_enumTypes[2]
+}
+
+func (x AnswerScreening) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use AnswerScreening.Descriptor instead.
+func (AnswerScreening) EnumDescriptor() ([]byte, []int) {
+	return file_workfort_comsat_v1_call_proto_rawDescGZIP(), []int{2}
 }
 
 // RecordingConsent is what the caller chose after the notice about recording.
@@ -127,11 +249,11 @@ func (x RecordingConsent) String() string {
 }
 
 func (RecordingConsent) Descriptor() protoreflect.EnumDescriptor {
-	return file_workfort_comsat_v1_call_proto_enumTypes[1].Descriptor()
+	return file_workfort_comsat_v1_call_proto_enumTypes[3].Descriptor()
 }
 
 func (RecordingConsent) Type() protoreflect.EnumType {
-	return &file_workfort_comsat_v1_call_proto_enumTypes[1]
+	return &file_workfort_comsat_v1_call_proto_enumTypes[3]
 }
 
 func (x RecordingConsent) Number() protoreflect.EnumNumber {
@@ -140,7 +262,7 @@ func (x RecordingConsent) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use RecordingConsent.Descriptor instead.
 func (RecordingConsent) EnumDescriptor() ([]byte, []int) {
-	return file_workfort_comsat_v1_call_proto_rawDescGZIP(), []int{1}
+	return file_workfort_comsat_v1_call_proto_rawDescGZIP(), []int{3}
 }
 
 // TicketDeliveryStatus is how far the ticket in Flow is.
@@ -188,11 +310,11 @@ func (x TicketDeliveryStatus) String() string {
 }
 
 func (TicketDeliveryStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_workfort_comsat_v1_call_proto_enumTypes[2].Descriptor()
+	return file_workfort_comsat_v1_call_proto_enumTypes[4].Descriptor()
 }
 
 func (TicketDeliveryStatus) Type() protoreflect.EnumType {
-	return &file_workfort_comsat_v1_call_proto_enumTypes[2]
+	return &file_workfort_comsat_v1_call_proto_enumTypes[4]
 }
 
 func (x TicketDeliveryStatus) Number() protoreflect.EnumNumber {
@@ -201,7 +323,7 @@ func (x TicketDeliveryStatus) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use TicketDeliveryStatus.Descriptor instead.
 func (TicketDeliveryStatus) EnumDescriptor() ([]byte, []int) {
-	return file_workfort_comsat_v1_call_proto_rawDescGZIP(), []int{2}
+	return file_workfort_comsat_v1_call_proto_rawDescGZIP(), []int{4}
 }
 
 type TranscriptStatus int32
@@ -245,11 +367,11 @@ func (x TranscriptStatus) String() string {
 }
 
 func (TranscriptStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_workfort_comsat_v1_call_proto_enumTypes[3].Descriptor()
+	return file_workfort_comsat_v1_call_proto_enumTypes[5].Descriptor()
 }
 
 func (TranscriptStatus) Type() protoreflect.EnumType {
-	return &file_workfort_comsat_v1_call_proto_enumTypes[3]
+	return &file_workfort_comsat_v1_call_proto_enumTypes[5]
 }
 
 func (x TranscriptStatus) Number() protoreflect.EnumNumber {
@@ -258,7 +380,150 @@ func (x TranscriptStatus) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use TranscriptStatus.Descriptor instead.
 func (TranscriptStatus) EnumDescriptor() ([]byte, []int) {
-	return file_workfort_comsat_v1_call_proto_rawDescGZIP(), []int{3}
+	return file_workfort_comsat_v1_call_proto_rawDescGZIP(), []int{5}
+}
+
+type RecordingStatus int32
+
+const (
+	// Never answered.
+	RecordingStatus_RECORDING_STATUS_UNSPECIFIED RecordingStatus = 0
+	// Not in the Fort's storage yet.
+	RecordingStatus_RECORDING_STATUS_PENDING   RecordingStatus = 1
+	RecordingStatus_RECORDING_STATUS_AVAILABLE RecordingStatus = 2
+	// Deleted, because its time was over.
+	RecordingStatus_RECORDING_STATUS_EXPIRED RecordingStatus = 3
+	// Comsat couldn't get it from the provider.
+	RecordingStatus_RECORDING_STATUS_FAILED RecordingStatus = 4
+)
+
+// Enum value maps for RecordingStatus.
+var (
+	RecordingStatus_name = map[int32]string{
+		0: "RECORDING_STATUS_UNSPECIFIED",
+		1: "RECORDING_STATUS_PENDING",
+		2: "RECORDING_STATUS_AVAILABLE",
+		3: "RECORDING_STATUS_EXPIRED",
+		4: "RECORDING_STATUS_FAILED",
+	}
+	RecordingStatus_value = map[string]int32{
+		"RECORDING_STATUS_UNSPECIFIED": 0,
+		"RECORDING_STATUS_PENDING":     1,
+		"RECORDING_STATUS_AVAILABLE":   2,
+		"RECORDING_STATUS_EXPIRED":     3,
+		"RECORDING_STATUS_FAILED":      4,
+	}
+)
+
+func (x RecordingStatus) Enum() *RecordingStatus {
+	p := new(RecordingStatus)
+	*p = x
+	return p
+}
+
+func (x RecordingStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (RecordingStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_workfort_comsat_v1_call_proto_enumTypes[6].Descriptor()
+}
+
+func (RecordingStatus) Type() protoreflect.EnumType {
+	return &file_workfort_comsat_v1_call_proto_enumTypes[6]
+}
+
+func (x RecordingStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use RecordingStatus.Descriptor instead.
+func (RecordingStatus) EnumDescriptor() ([]byte, []int) {
+	return file_workfort_comsat_v1_call_proto_rawDescGZIP(), []int{6}
+}
+
+// RingResult is what came of calling one person.
+type RingResult int32
+
+const (
+	// Still ringing.
+	RingResult_RING_RESULT_UNSPECIFIED RingResult = 0
+	RingResult_RING_RESULT_ANSWERED    RingResult = 1
+	RingResult_RING_RESULT_NO_ANSWER   RingResult = 2
+	RingResult_RING_RESULT_BUSY        RingResult = 3
+	// The phone answered, but nobody pressed 1.
+	RingResult_RING_RESULT_NOT_ACCEPTED RingResult = 4
+	RingResult_RING_RESULT_FAILED       RingResult = 5
+	// Comsat stopped it, because another phone took the call or the caller hung up.
+	RingResult_RING_RESULT_CANCELLED RingResult = 6
+	// Not dialed, this and all below: outside the person's shifts.
+	RingResult_RING_RESULT_OFF_SHIFT RingResult = 7
+	RingResult_RING_RESULT_DND       RingResult = 8
+	// Not enabled, or gone.
+	RingResult_RING_RESULT_DISABLED RingResult = 9
+	// An international number without international_opt_in.
+	RingResult_RING_RESULT_INTERNATIONAL_NOT_ALLOWED RingResult = 10
+	// A dial budget was used up.
+	RingResult_RING_RESULT_BUDGET_EXHAUSTED RingResult = 11
+)
+
+// Enum value maps for RingResult.
+var (
+	RingResult_name = map[int32]string{
+		0:  "RING_RESULT_UNSPECIFIED",
+		1:  "RING_RESULT_ANSWERED",
+		2:  "RING_RESULT_NO_ANSWER",
+		3:  "RING_RESULT_BUSY",
+		4:  "RING_RESULT_NOT_ACCEPTED",
+		5:  "RING_RESULT_FAILED",
+		6:  "RING_RESULT_CANCELLED",
+		7:  "RING_RESULT_OFF_SHIFT",
+		8:  "RING_RESULT_DND",
+		9:  "RING_RESULT_DISABLED",
+		10: "RING_RESULT_INTERNATIONAL_NOT_ALLOWED",
+		11: "RING_RESULT_BUDGET_EXHAUSTED",
+	}
+	RingResult_value = map[string]int32{
+		"RING_RESULT_UNSPECIFIED":               0,
+		"RING_RESULT_ANSWERED":                  1,
+		"RING_RESULT_NO_ANSWER":                 2,
+		"RING_RESULT_BUSY":                      3,
+		"RING_RESULT_NOT_ACCEPTED":              4,
+		"RING_RESULT_FAILED":                    5,
+		"RING_RESULT_CANCELLED":                 6,
+		"RING_RESULT_OFF_SHIFT":                 7,
+		"RING_RESULT_DND":                       8,
+		"RING_RESULT_DISABLED":                  9,
+		"RING_RESULT_INTERNATIONAL_NOT_ALLOWED": 10,
+		"RING_RESULT_BUDGET_EXHAUSTED":          11,
+	}
+)
+
+func (x RingResult) Enum() *RingResult {
+	p := new(RingResult)
+	*p = x
+	return p
+}
+
+func (x RingResult) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (RingResult) Descriptor() protoreflect.EnumDescriptor {
+	return file_workfort_comsat_v1_call_proto_enumTypes[7].Descriptor()
+}
+
+func (RingResult) Type() protoreflect.EnumType {
+	return &file_workfort_comsat_v1_call_proto_enumTypes[7]
+}
+
+func (x RingResult) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use RingResult.Descriptor instead.
+func (RingResult) EnumDescriptor() ([]byte, []int) {
+	return file_workfort_comsat_v1_call_proto_rawDescGZIP(), []int{7}
 }
 
 // UntrustedCallerTranscript is what a machine understood of what the caller said. A
@@ -339,6 +604,7 @@ type VoicemailRecord struct {
 	// When the recording and the transcript expire.
 	ExpiresAt           string                     `protobuf:"bytes,5,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
 	UntrustedTranscript *UntrustedCallerTranscript `protobuf:"bytes,6,opt,name=untrusted_transcript,json=untrustedTranscript,proto3" json:"untrusted_transcript,omitempty"`
+	RecordingStatus     RecordingStatus            `protobuf:"varint,7,opt,name=recording_status,json=recordingStatus,proto3,enum=workfort.comsat.v1.RecordingStatus" json:"recording_status,omitempty"`
 	unknownFields       protoimpl.UnknownFields
 	sizeCache           protoimpl.SizeCache
 }
@@ -415,22 +681,270 @@ func (x *VoicemailRecord) GetUntrustedTranscript() *UntrustedCallerTranscript {
 	return nil
 }
 
+func (x *VoicemailRecord) GetRecordingStatus() RecordingStatus {
+	if x != nil {
+		return x.RecordingStatus
+	}
+	return RecordingStatus_RECORDING_STATUS_UNSPECIFIED
+}
+
+// VoicemailPlaybackLink is a signed link directly to the Fort's storage, made for this
+// answer after a check of the caller's rights. It works for anyone who has it until
+// expires_at, so it is never logged or stored.
+type VoicemailPlaybackLink struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// https, or http on a self-hosted Fort without TLS. Never the provider's.
+	Url       string `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
+	ExpiresAt string `protobuf:"bytes,2,opt,name=expires_at,json=expiresAt,proto3" json:"expires_at,omitempty"`
+	// Such as "audio/mpeg".
+	MediaType     string `protobuf:"bytes,3,opt,name=media_type,json=mediaType,proto3" json:"media_type,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *VoicemailPlaybackLink) Reset() {
+	*x = VoicemailPlaybackLink{}
+	mi := &file_workfort_comsat_v1_call_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *VoicemailPlaybackLink) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*VoicemailPlaybackLink) ProtoMessage() {}
+
+func (x *VoicemailPlaybackLink) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_comsat_v1_call_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use VoicemailPlaybackLink.ProtoReflect.Descriptor instead.
+func (*VoicemailPlaybackLink) Descriptor() ([]byte, []int) {
+	return file_workfort_comsat_v1_call_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *VoicemailPlaybackLink) GetUrl() string {
+	if x != nil {
+		return x.Url
+	}
+	return ""
+}
+
+func (x *VoicemailPlaybackLink) GetExpiresAt() string {
+	if x != nil {
+		return x.ExpiresAt
+	}
+	return ""
+}
+
+func (x *VoicemailPlaybackLink) GetMediaType() string {
+	if x != nil {
+		return x.MediaType
+	}
+	return ""
+}
+
+type CallPathRing struct {
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	PersonId string                 `protobuf:"bytes,1,opt,name=person_id,json=personId,proto3" json:"person_id,omitempty"`
+	// The name at the time of the call.
+	PersonName string     `protobuf:"bytes,2,opt,name=person_name,json=personName,proto3" json:"person_name,omitempty"`
+	Result     RingResult `protobuf:"varint,3,opt,name=result,proto3,enum=workfort.comsat.v1.RingResult" json:"result,omitempty"`
+	// How long it rang. 0 when it wasn't dialed.
+	RingSeconds   int32 `protobuf:"varint,4,opt,name=ring_seconds,json=ringSeconds,proto3" json:"ring_seconds,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CallPathRing) Reset() {
+	*x = CallPathRing{}
+	mi := &file_workfort_comsat_v1_call_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CallPathRing) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CallPathRing) ProtoMessage() {}
+
+func (x *CallPathRing) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_comsat_v1_call_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CallPathRing.ProtoReflect.Descriptor instead.
+func (*CallPathRing) Descriptor() ([]byte, []int) {
+	return file_workfort_comsat_v1_call_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *CallPathRing) GetPersonId() string {
+	if x != nil {
+		return x.PersonId
+	}
+	return ""
+}
+
+func (x *CallPathRing) GetPersonName() string {
+	if x != nil {
+		return x.PersonName
+	}
+	return ""
+}
+
+func (x *CallPathRing) GetResult() RingResult {
+	if x != nil {
+		return x.Result
+	}
+	return RingResult_RING_RESULT_UNSPECIFIED
+}
+
+func (x *CallPathRing) GetRingSeconds() int32 {
+	if x != nil {
+		return x.RingSeconds
+	}
+	return 0
+}
+
+// CallPathStep is one node that a call went through. It has the structure of the path
+// only: never a transcript, a URL of a recording, a phone number, or a key that wasn't a
+// choice of the menu.
+type CallPathStep struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Of the CallFlowVersion that the call used.
+	NodeId    string           `protobuf:"bytes,1,opt,name=node_id,json=nodeId,proto3" json:"node_id,omitempty"`
+	NodeType  CallFlowNodeType `protobuf:"varint,2,opt,name=node_type,json=nodeType,proto3,enum=workfort.comsat.v1.CallFlowNodeType" json:"node_type,omitempty"`
+	NodeLabel string           `protobuf:"bytes,3,opt,name=node_label,json=nodeLabel,proto3" json:"node_label,omitempty"`
+	// Which way the call went on, in words of the flow: the branch_label of a key, the
+	// branch_key of a shift, or "emergency_override", "holiday", "otherwise", "fallback",
+	// "failover" or "budget_exhausted". Empty when there was only one way.
+	BranchTaken string `protobuf:"bytes,4,opt,name=branch_taken,json=branchTaken,proto3" json:"branch_taken,omitempty"`
+	// For IVR_MENU: the key of the menu that was pressed. Empty when none was.
+	MenuDigit string `protobuf:"bytes,5,opt,name=menu_digit,json=menuDigit,proto3" json:"menu_digit,omitempty"`
+	// For RING_PERSON and RING_GROUP, in the order in which they were tried.
+	Rings []*CallPathRing `protobuf:"bytes,6,rep,name=rings,proto3" json:"rings,omitempty"`
+	// When the call came to the node.
+	EnteredAt     string `protobuf:"bytes,7,opt,name=entered_at,json=enteredAt,proto3" json:"entered_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CallPathStep) Reset() {
+	*x = CallPathStep{}
+	mi := &file_workfort_comsat_v1_call_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CallPathStep) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CallPathStep) ProtoMessage() {}
+
+func (x *CallPathStep) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_comsat_v1_call_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CallPathStep.ProtoReflect.Descriptor instead.
+func (*CallPathStep) Descriptor() ([]byte, []int) {
+	return file_workfort_comsat_v1_call_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *CallPathStep) GetNodeId() string {
+	if x != nil {
+		return x.NodeId
+	}
+	return ""
+}
+
+func (x *CallPathStep) GetNodeType() CallFlowNodeType {
+	if x != nil {
+		return x.NodeType
+	}
+	return CallFlowNodeType_CALL_FLOW_NODE_TYPE_UNSPECIFIED
+}
+
+func (x *CallPathStep) GetNodeLabel() string {
+	if x != nil {
+		return x.NodeLabel
+	}
+	return ""
+}
+
+func (x *CallPathStep) GetBranchTaken() string {
+	if x != nil {
+		return x.BranchTaken
+	}
+	return ""
+}
+
+func (x *CallPathStep) GetMenuDigit() string {
+	if x != nil {
+		return x.MenuDigit
+	}
+	return ""
+}
+
+func (x *CallPathStep) GetRings() []*CallPathRing {
+	if x != nil {
+		return x.Rings
+	}
+	return nil
+}
+
+func (x *CallPathStep) GetEnteredAt() string {
+	if x != nil {
+		return x.EnteredAt
+	}
+	return ""
+}
+
 type VoiceCall struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	ConnectionId  string                 `protobuf:"bytes,2,opt,name=connection_id,json=connectionId,proto3" json:"connection_id,omitempty"`
 	PhoneNumberId string                 `protobuf:"bytes,3,opt,name=phone_number_id,json=phoneNumberId,proto3" json:"phone_number_id,omitempty"`
-	// The route that answered. It may have changed or be gone since.
-	RouteId string `protobuf:"bytes,4,opt,name=route_id,json=routeId,proto3" json:"route_id,omitempty"`
+	// The CallFlowVersion that the call began with and kept. Empty for OUTBOUND_ESCALATION,
+	// and when no flow answered.
+	CallFlowVersionId string `protobuf:"bytes,4,opt,name=call_flow_version_id,json=callFlowVersionId,proto3" json:"call_flow_version_id,omitempty"`
 	// The provider's ID of the call, once in a connection.
 	ProviderCallSid string `protobuf:"bytes,5,opt,name=provider_call_sid,json=providerCallSid,proto3" json:"provider_call_sid,omitempty"`
-	// The number of the Fort that was called.
+	// The number that was called: the Fort's for INBOUND, and the person's for
+	// OUTBOUND_ESCALATION, where phone_number_id is the Fort's that it came from.
 	CalledE164 string `protobuf:"bytes,6,opt,name=called_e164,json=calledE164,proto3" json:"called_e164,omitempty"`
 	// The number that the caller's side claims. Anybody can fake it, so it never proves
-	// who is calling or gives a right to an account or a bill. Empty when withheld.
+	// who is calling or gives a right to an account or a bill. Empty when withheld,
+	// and for OUTBOUND_ESCALATION.
 	UnverifiedCallerE164 string `protobuf:"bytes,7,opt,name=unverified_caller_e164,json=unverifiedCallerE164,proto3" json:"unverified_caller_e164,omitempty"`
-	// The keys that were pressed in the menus, in order, such as ["2", "1"].
-	IvrPath          []string         `protobuf:"bytes,8,rep,name=ivr_path,json=ivrPath,proto3" json:"ivr_path,omitempty"`
+	// The nodes that the call went through, in order. Empty in a list, and for
+	// OUTBOUND_ESCALATION.
+	PathTrace        []*CallPathStep  `protobuf:"bytes,8,rep,name=path_trace,json=pathTrace,proto3" json:"path_trace,omitempty"`
 	Outcome          VoiceCallOutcome `protobuf:"varint,9,opt,name=outcome,proto3,enum=workfort.comsat.v1.VoiceCallOutcome" json:"outcome,omitempty"`
 	RecordingConsent RecordingConsent `protobuf:"varint,10,opt,name=recording_consent,json=recordingConsent,proto3,enum=workfort.comsat.v1.RecordingConsent" json:"recording_consent,omitempty"`
 	// Flow's ID of the ticket. Empty when there is none.
@@ -440,16 +954,33 @@ type VoiceCall struct {
 	Voicemail *VoicemailRecord `protobuf:"bytes,13,opt,name=voicemail,proto3" json:"voicemail,omitempty"`
 	StartedAt string           `protobuf:"bytes,14,opt,name=started_at,json=startedAt,proto3" json:"started_at,omitempty"`
 	// Empty while the call is running.
-	EndedAt       string `protobuf:"bytes,15,opt,name=ended_at,json=endedAt,proto3" json:"ended_at,omitempty"`
-	CreatedAt     string `protobuf:"bytes,16,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     string `protobuf:"bytes,17,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	EndedAt   string             `protobuf:"bytes,15,opt,name=ended_at,json=endedAt,proto3" json:"ended_at,omitempty"`
+	CreatedAt string             `protobuf:"bytes,16,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt string             `protobuf:"bytes,17,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	Direction VoiceCallDirection `protobuf:"varint,18,opt,name=direction,proto3,enum=workfort.comsat.v1.VoiceCallDirection" json:"direction,omitempty"`
+	// The ForwardingPerson whose phone has answered. Empty: none.
+	AnsweredByPersonId string `protobuf:"bytes,19,opt,name=answered_by_person_id,json=answeredByPersonId,proto3" json:"answered_by_person_id,omitempty"`
+	// For INBOUND.
+	AnswerScreening AnswerScreening `protobuf:"varint,20,opt,name=answer_screening,json=answerScreening,proto3,enum=workfort.comsat.v1.AnswerScreening" json:"answer_screening,omitempty"`
+	// Flow's IDs of the project and the board of the ticket, and the board's name when the
+	// ticket was created. Empty when there is none.
+	FlowProjectId  string `protobuf:"bytes,21,opt,name=flow_project_id,json=flowProjectId,proto3" json:"flow_project_id,omitempty"`
+	FlowInstanceId string `protobuf:"bytes,22,opt,name=flow_instance_id,json=flowInstanceId,proto3" json:"flow_instance_id,omitempty"`
+	FlowBoardName  string `protobuf:"bytes,23,opt,name=flow_board_name,json=flowBoardName,proto3" json:"flow_board_name,omitempty"`
+	// An email address to answer the caller, when one is known. It proves as little as
+	// unverified_caller_e164. Empty: a client offers no answer by email.
+	ContactEmail string `protobuf:"bytes,24,opt,name=contact_email,json=contactEmail,proto3" json:"contact_email,omitempty"`
+	// For OUTBOUND_ESCALATION: the EscalationEpisode, and the policy with its version.
+	EscalationEpisodeId     string `protobuf:"bytes,25,opt,name=escalation_episode_id,json=escalationEpisodeId,proto3" json:"escalation_episode_id,omitempty"`
+	EscalationPolicyId      string `protobuf:"bytes,26,opt,name=escalation_policy_id,json=escalationPolicyId,proto3" json:"escalation_policy_id,omitempty"`
+	EscalationPolicyVersion int32  `protobuf:"varint,27,opt,name=escalation_policy_version,json=escalationPolicyVersion,proto3" json:"escalation_policy_version,omitempty"`
+	unknownFields           protoimpl.UnknownFields
+	sizeCache               protoimpl.SizeCache
 }
 
 func (x *VoiceCall) Reset() {
 	*x = VoiceCall{}
-	mi := &file_workfort_comsat_v1_call_proto_msgTypes[2]
+	mi := &file_workfort_comsat_v1_call_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -461,7 +992,7 @@ func (x *VoiceCall) String() string {
 func (*VoiceCall) ProtoMessage() {}
 
 func (x *VoiceCall) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_comsat_v1_call_proto_msgTypes[2]
+	mi := &file_workfort_comsat_v1_call_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -474,7 +1005,7 @@ func (x *VoiceCall) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VoiceCall.ProtoReflect.Descriptor instead.
 func (*VoiceCall) Descriptor() ([]byte, []int) {
-	return file_workfort_comsat_v1_call_proto_rawDescGZIP(), []int{2}
+	return file_workfort_comsat_v1_call_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *VoiceCall) GetId() string {
@@ -498,9 +1029,9 @@ func (x *VoiceCall) GetPhoneNumberId() string {
 	return ""
 }
 
-func (x *VoiceCall) GetRouteId() string {
+func (x *VoiceCall) GetCallFlowVersionId() string {
 	if x != nil {
-		return x.RouteId
+		return x.CallFlowVersionId
 	}
 	return ""
 }
@@ -526,9 +1057,9 @@ func (x *VoiceCall) GetUnverifiedCallerE164() string {
 	return ""
 }
 
-func (x *VoiceCall) GetIvrPath() []string {
+func (x *VoiceCall) GetPathTrace() []*CallPathStep {
 	if x != nil {
-		return x.IvrPath
+		return x.PathTrace
 	}
 	return nil
 }
@@ -596,20 +1127,92 @@ func (x *VoiceCall) GetUpdatedAt() string {
 	return ""
 }
 
-// ListVoiceCallsRequest is the query of GET /v1/calls.
+func (x *VoiceCall) GetDirection() VoiceCallDirection {
+	if x != nil {
+		return x.Direction
+	}
+	return VoiceCallDirection_VOICE_CALL_DIRECTION_UNSPECIFIED
+}
+
+func (x *VoiceCall) GetAnsweredByPersonId() string {
+	if x != nil {
+		return x.AnsweredByPersonId
+	}
+	return ""
+}
+
+func (x *VoiceCall) GetAnswerScreening() AnswerScreening {
+	if x != nil {
+		return x.AnswerScreening
+	}
+	return AnswerScreening_ANSWER_SCREENING_UNSPECIFIED
+}
+
+func (x *VoiceCall) GetFlowProjectId() string {
+	if x != nil {
+		return x.FlowProjectId
+	}
+	return ""
+}
+
+func (x *VoiceCall) GetFlowInstanceId() string {
+	if x != nil {
+		return x.FlowInstanceId
+	}
+	return ""
+}
+
+func (x *VoiceCall) GetFlowBoardName() string {
+	if x != nil {
+		return x.FlowBoardName
+	}
+	return ""
+}
+
+func (x *VoiceCall) GetContactEmail() string {
+	if x != nil {
+		return x.ContactEmail
+	}
+	return ""
+}
+
+func (x *VoiceCall) GetEscalationEpisodeId() string {
+	if x != nil {
+		return x.EscalationEpisodeId
+	}
+	return ""
+}
+
+func (x *VoiceCall) GetEscalationPolicyId() string {
+	if x != nil {
+		return x.EscalationPolicyId
+	}
+	return ""
+}
+
+func (x *VoiceCall) GetEscalationPolicyVersion() int32 {
+	if x != nil {
+		return x.EscalationPolicyVersion
+	}
+	return 0
+}
+
+// ListVoiceCallsRequest is the query of GET /v1/calls. A filter that is left out filters
+// nothing.
 type ListVoiceCallsRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// 0: Comsat's default. Comsat caps it, and refuses a negative one.
-	PageSize int32 `protobuf:"varint,1,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	// next_cursor of the page before. Empty: the first page.
-	Cursor        string `protobuf:"bytes,2,opt,name=cursor,proto3" json:"cursor,omitempty"`
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	PageSize int32                  `protobuf:"varint,1,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	Cursor   string                 `protobuf:"bytes,2,opt,name=cursor,proto3" json:"cursor,omitempty"`
+	// Any of these. UNSPECIFIED is refused.
+	Outcomes      []VoiceCallOutcome `protobuf:"varint,3,rep,packed,name=outcomes,proto3,enum=workfort.comsat.v1.VoiceCallOutcome" json:"outcomes,omitempty"`
+	PhoneNumberId string             `protobuf:"bytes,4,opt,name=phone_number_id,json=phoneNumberId,proto3" json:"phone_number_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListVoiceCallsRequest) Reset() {
 	*x = ListVoiceCallsRequest{}
-	mi := &file_workfort_comsat_v1_call_proto_msgTypes[3]
+	mi := &file_workfort_comsat_v1_call_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -621,7 +1224,7 @@ func (x *ListVoiceCallsRequest) String() string {
 func (*ListVoiceCallsRequest) ProtoMessage() {}
 
 func (x *ListVoiceCallsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_comsat_v1_call_proto_msgTypes[3]
+	mi := &file_workfort_comsat_v1_call_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -634,7 +1237,7 @@ func (x *ListVoiceCallsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListVoiceCallsRequest.ProtoReflect.Descriptor instead.
 func (*ListVoiceCallsRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_comsat_v1_call_proto_rawDescGZIP(), []int{3}
+	return file_workfort_comsat_v1_call_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *ListVoiceCallsRequest) GetPageSize() int32 {
@@ -651,19 +1254,32 @@ func (x *ListVoiceCallsRequest) GetCursor() string {
 	return ""
 }
 
+func (x *ListVoiceCallsRequest) GetOutcomes() []VoiceCallOutcome {
+	if x != nil {
+		return x.Outcomes
+	}
+	return nil
+}
+
+func (x *ListVoiceCallsRequest) GetPhoneNumberId() string {
+	if x != nil {
+		return x.PhoneNumberId
+	}
+	return ""
+}
+
 type ListVoiceCallsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Newest first, by started_at.
-	Calls []*VoiceCall `protobuf:"bytes,1,rep,name=calls,proto3" json:"calls,omitempty"`
-	// Opaque. Empty on the last page.
-	NextCursor    string `protobuf:"bytes,2,opt,name=next_cursor,json=nextCursor,proto3" json:"next_cursor,omitempty"`
+	Calls         []*VoiceCall `protobuf:"bytes,1,rep,name=calls,proto3" json:"calls,omitempty"`
+	NextCursor    string       `protobuf:"bytes,2,opt,name=next_cursor,json=nextCursor,proto3" json:"next_cursor,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ListVoiceCallsResponse) Reset() {
 	*x = ListVoiceCallsResponse{}
-	mi := &file_workfort_comsat_v1_call_proto_msgTypes[4]
+	mi := &file_workfort_comsat_v1_call_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -675,7 +1291,7 @@ func (x *ListVoiceCallsResponse) String() string {
 func (*ListVoiceCallsResponse) ProtoMessage() {}
 
 func (x *ListVoiceCallsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_comsat_v1_call_proto_msgTypes[4]
+	mi := &file_workfort_comsat_v1_call_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -688,7 +1304,7 @@ func (x *ListVoiceCallsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListVoiceCallsResponse.ProtoReflect.Descriptor instead.
 func (*ListVoiceCallsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_comsat_v1_call_proto_rawDescGZIP(), []int{4}
+	return file_workfort_comsat_v1_call_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *ListVoiceCallsResponse) GetCalls() []*VoiceCall {
@@ -714,7 +1330,7 @@ type GetVoiceCallResponse struct {
 
 func (x *GetVoiceCallResponse) Reset() {
 	*x = GetVoiceCallResponse{}
-	mi := &file_workfort_comsat_v1_call_proto_msgTypes[5]
+	mi := &file_workfort_comsat_v1_call_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -726,7 +1342,7 @@ func (x *GetVoiceCallResponse) String() string {
 func (*GetVoiceCallResponse) ProtoMessage() {}
 
 func (x *GetVoiceCallResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_comsat_v1_call_proto_msgTypes[5]
+	mi := &file_workfort_comsat_v1_call_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -739,7 +1355,7 @@ func (x *GetVoiceCallResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetVoiceCallResponse.ProtoReflect.Descriptor instead.
 func (*GetVoiceCallResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_comsat_v1_call_proto_rawDescGZIP(), []int{5}
+	return file_workfort_comsat_v1_call_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *GetVoiceCallResponse) GetCall() *VoiceCall {
@@ -753,11 +1369,11 @@ var File_workfort_comsat_v1_call_proto protoreflect.FileDescriptor
 
 const file_workfort_comsat_v1_call_proto_rawDesc = "" +
 	"\n" +
-	"\x1dworkfort/comsat/v1/call.proto\x12\x12workfort.comsat.v1\"\x8e\x01\n" +
+	"\x1dworkfort/comsat/v1/call.proto\x12\x12workfort.comsat.v1\x1a\"workfort/comsat/v1/call_flow.proto\"\x8e\x01\n" +
 	"\x19UntrustedCallerTranscript\x12\x17\n" +
 	"\x04text\x18\x01 \x01(\tB\x03\x80\x01\x01R\x04text\x12\x1a\n" +
 	"\blanguage\x18\x02 \x01(\tR\blanguage\x12<\n" +
-	"\x06status\x18\x03 \x01(\x0e2$.workfort.comsat.v1.TranscriptStatusR\x06status\"\xd1\x02\n" +
+	"\x06status\x18\x03 \x01(\x0e2$.workfort.comsat.v1.TranscriptStatusR\x06status\"\xa1\x03\n" +
 	"\x0fVoicemailRecord\x124\n" +
 	"\x16provider_recording_sid\x18\x01 \x01(\tR\x14providerRecordingSid\x12)\n" +
 	"\x10duration_seconds\x18\x02 \x01(\x05R\x0fdurationSeconds\x12,\n" +
@@ -765,17 +1381,43 @@ const file_workfort_comsat_v1_call_proto_rawDesc = "" +
 	"\x13provider_deleted_at\x18\x04 \x01(\tR\x11providerDeletedAt\x12\x1d\n" +
 	"\n" +
 	"expires_at\x18\x05 \x01(\tR\texpiresAt\x12`\n" +
-	"\x14untrusted_transcript\x18\x06 \x01(\v2-.workfort.comsat.v1.UntrustedCallerTranscriptR\x13untrustedTranscript\"\xed\x05\n" +
+	"\x14untrusted_transcript\x18\x06 \x01(\v2-.workfort.comsat.v1.UntrustedCallerTranscriptR\x13untrustedTranscript\x12N\n" +
+	"\x10recording_status\x18\a \x01(\x0e2#.workfort.comsat.v1.RecordingStatusR\x0frecordingStatus\"l\n" +
+	"\x15VoicemailPlaybackLink\x12\x15\n" +
+	"\x03url\x18\x01 \x01(\tB\x03\x80\x01\x01R\x03url\x12\x1d\n" +
+	"\n" +
+	"expires_at\x18\x02 \x01(\tR\texpiresAt\x12\x1d\n" +
+	"\n" +
+	"media_type\x18\x03 \x01(\tR\tmediaType\"\xa7\x01\n" +
+	"\fCallPathRing\x12\x1b\n" +
+	"\tperson_id\x18\x01 \x01(\tR\bpersonId\x12\x1f\n" +
+	"\vperson_name\x18\x02 \x01(\tR\n" +
+	"personName\x126\n" +
+	"\x06result\x18\x03 \x01(\x0e2\x1e.workfort.comsat.v1.RingResultR\x06result\x12!\n" +
+	"\fring_seconds\x18\x04 \x01(\x05R\vringSeconds\"\xa2\x02\n" +
+	"\fCallPathStep\x12\x17\n" +
+	"\anode_id\x18\x01 \x01(\tR\x06nodeId\x12A\n" +
+	"\tnode_type\x18\x02 \x01(\x0e2$.workfort.comsat.v1.CallFlowNodeTypeR\bnodeType\x12\x1d\n" +
+	"\n" +
+	"node_label\x18\x03 \x01(\tR\tnodeLabel\x12!\n" +
+	"\fbranch_taken\x18\x04 \x01(\tR\vbranchTaken\x12\x1d\n" +
+	"\n" +
+	"menu_digit\x18\x05 \x01(\tR\tmenuDigit\x126\n" +
+	"\x05rings\x18\x06 \x03(\v2 .workfort.comsat.v1.CallPathRingR\x05rings\x12\x1d\n" +
+	"\n" +
+	"entered_at\x18\a \x01(\tR\tenteredAt\"\xb3\n" +
+	"\n" +
 	"\tVoiceCall\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12#\n" +
 	"\rconnection_id\x18\x02 \x01(\tR\fconnectionId\x12&\n" +
-	"\x0fphone_number_id\x18\x03 \x01(\tR\rphoneNumberId\x12\x19\n" +
-	"\broute_id\x18\x04 \x01(\tR\arouteId\x12*\n" +
+	"\x0fphone_number_id\x18\x03 \x01(\tR\rphoneNumberId\x12/\n" +
+	"\x14call_flow_version_id\x18\x04 \x01(\tR\x11callFlowVersionId\x12*\n" +
 	"\x11provider_call_sid\x18\x05 \x01(\tR\x0fproviderCallSid\x12\x1f\n" +
 	"\vcalled_e164\x18\x06 \x01(\tR\n" +
 	"calledE164\x124\n" +
-	"\x16unverified_caller_e164\x18\a \x01(\tR\x14unverifiedCallerE164\x12\x19\n" +
-	"\bivr_path\x18\b \x03(\tR\aivrPath\x12>\n" +
+	"\x16unverified_caller_e164\x18\a \x01(\tR\x14unverifiedCallerE164\x12?\n" +
+	"\n" +
+	"path_trace\x18\b \x03(\v2 .workfort.comsat.v1.CallPathStepR\tpathTrace\x12>\n" +
 	"\aoutcome\x18\t \x01(\x0e2$.workfort.comsat.v1.VoiceCallOutcomeR\aoutcome\x12Q\n" +
 	"\x11recording_consent\x18\n" +
 	" \x01(\x0e2$.workfort.comsat.v1.RecordingConsentR\x10recordingConsent\x12)\n" +
@@ -788,24 +1430,49 @@ const file_workfort_comsat_v1_call_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\x10 \x01(\tR\tcreatedAt\x12\x1d\n" +
 	"\n" +
-	"updated_at\x18\x11 \x01(\tR\tupdatedAt\"L\n" +
+	"updated_at\x18\x11 \x01(\tR\tupdatedAt\x12D\n" +
+	"\tdirection\x18\x12 \x01(\x0e2&.workfort.comsat.v1.VoiceCallDirectionR\tdirection\x121\n" +
+	"\x15answered_by_person_id\x18\x13 \x01(\tR\x12answeredByPersonId\x12N\n" +
+	"\x10answer_screening\x18\x14 \x01(\x0e2#.workfort.comsat.v1.AnswerScreeningR\x0fanswerScreening\x12&\n" +
+	"\x0fflow_project_id\x18\x15 \x01(\tR\rflowProjectId\x12(\n" +
+	"\x10flow_instance_id\x18\x16 \x01(\tR\x0eflowInstanceId\x12&\n" +
+	"\x0fflow_board_name\x18\x17 \x01(\tR\rflowBoardName\x12#\n" +
+	"\rcontact_email\x18\x18 \x01(\tR\fcontactEmail\x122\n" +
+	"\x15escalation_episode_id\x18\x19 \x01(\tR\x13escalationEpisodeId\x120\n" +
+	"\x14escalation_policy_id\x18\x1a \x01(\tR\x12escalationPolicyId\x12:\n" +
+	"\x19escalation_policy_version\x18\x1b \x01(\x05R\x17escalationPolicyVersion\"\xb6\x01\n" +
 	"\x15ListVoiceCallsRequest\x12\x1b\n" +
 	"\tpage_size\x18\x01 \x01(\x05R\bpageSize\x12\x16\n" +
-	"\x06cursor\x18\x02 \x01(\tR\x06cursor\"n\n" +
+	"\x06cursor\x18\x02 \x01(\tR\x06cursor\x12@\n" +
+	"\boutcomes\x18\x03 \x03(\x0e2$.workfort.comsat.v1.VoiceCallOutcomeR\boutcomes\x12&\n" +
+	"\x0fphone_number_id\x18\x04 \x01(\tR\rphoneNumberId\"n\n" +
 	"\x16ListVoiceCallsResponse\x123\n" +
 	"\x05calls\x18\x01 \x03(\v2\x1d.workfort.comsat.v1.VoiceCallR\x05calls\x12\x1f\n" +
 	"\vnext_cursor\x18\x02 \x01(\tR\n" +
 	"nextCursor\"I\n" +
 	"\x14GetVoiceCallResponse\x121\n" +
-	"\x04call\x18\x01 \x01(\v2\x1d.workfort.comsat.v1.VoiceCallR\x04call*\x80\x02\n" +
+	"\x04call\x18\x01 \x01(\v2\x1d.workfort.comsat.v1.VoiceCallR\x04call*\x8a\x01\n" +
+	"\x12VoiceCallDirection\x12$\n" +
+	" VOICE_CALL_DIRECTION_UNSPECIFIED\x10\x00\x12 \n" +
+	"\x1cVOICE_CALL_DIRECTION_INBOUND\x10\x01\x12,\n" +
+	"(VOICE_CALL_DIRECTION_OUTBOUND_ESCALATION\x10\x02*\xba\x03\n" +
 	"\x10VoiceCallOutcome\x12\"\n" +
-	"\x1eVOICE_CALL_OUTCOME_UNSPECIFIED\x10\x00\x12 \n" +
-	"\x1cVOICE_CALL_OUTCOME_VOICEMAIL\x10\x01\x12\x1f\n" +
-	"\x1bVOICE_CALL_OUTCOME_CALLBACK\x10\x02\x12 \n" +
-	"\x1cVOICE_CALL_OUTCOME_FORWARDED\x10\x03\x12\x1f\n" +
-	"\x1bVOICE_CALL_OUTCOME_NO_INPUT\x10\x04\x12#\n" +
-	"\x1fVOICE_CALL_OUTCOME_RATE_LIMITED\x10\x05\x12\x1d\n" +
-	"\x19VOICE_CALL_OUTCOME_FAILED\x10\x06*t\n" +
+	"\x1eVOICE_CALL_OUTCOME_UNSPECIFIED\x10\x00\x12\x1f\n" +
+	"\x1bVOICE_CALL_OUTCOME_ANSWERED\x10\x01\x12 \n" +
+	"\x1cVOICE_CALL_OUTCOME_VOICEMAIL\x10\x02\x12)\n" +
+	"%VOICE_CALL_OUTCOME_CALLBACK_REQUESTED\x10\x03\x12\x1e\n" +
+	"\x1aVOICE_CALL_OUTCOME_HUNG_UP\x10\x04\x12\x1d\n" +
+	"\x19VOICE_CALL_OUTCOME_FAILED\x10\x05\x12#\n" +
+	"\x1fVOICE_CALL_OUTCOME_RATE_LIMITED\x10\x06\x12&\n" +
+	"\"VOICE_CALL_OUTCOME_BUDGET_FALLBACK\x10\a\x12.\n" +
+	"*VOICE_CALL_OUTCOME_ESCALATION_ACKNOWLEDGED\x10\b\x12+\n" +
+	"'VOICE_CALL_OUTCOME_ESCALATION_ESCALATED\x10\t\x12+\n" +
+	"'VOICE_CALL_OUTCOME_ESCALATION_NO_ANSWER\x10\n" +
+	"*t\n" +
+	"\x0fAnswerScreening\x12 \n" +
+	"\x1cANSWER_SCREENING_UNSPECIFIED\x10\x00\x12\x1e\n" +
+	"\x1aANSWER_SCREENING_CONFIRMED\x10\x01\x12\x1f\n" +
+	"\x1bANSWER_SCREENING_UNSCREENED\x10\x02*t\n" +
 	"\x10RecordingConsent\x12!\n" +
 	"\x1dRECORDING_CONSENT_UNSPECIFIED\x10\x00\x12\x1d\n" +
 	"\x19RECORDING_CONSENT_GRANTED\x10\x01\x12\x1e\n" +
@@ -821,7 +1488,28 @@ const file_workfort_comsat_v1_call_proto_rawDesc = "" +
 	"\x19TRANSCRIPT_STATUS_PENDING\x10\x01\x12\x1f\n" +
 	"\x1bTRANSCRIPT_STATUS_COMPLETED\x10\x02\x12\x1c\n" +
 	"\x18TRANSCRIPT_STATUS_FAILED\x10\x03\x12\x1e\n" +
-	"\x1aTRANSCRIPT_STATUS_DECLINED\x10\x04B?Z=github.com/Work-Fort/Proto/gen/go/workfort/comsat/v1;comsatv1b\x06proto3"
+	"\x1aTRANSCRIPT_STATUS_DECLINED\x10\x04*\xac\x01\n" +
+	"\x0fRecordingStatus\x12 \n" +
+	"\x1cRECORDING_STATUS_UNSPECIFIED\x10\x00\x12\x1c\n" +
+	"\x18RECORDING_STATUS_PENDING\x10\x01\x12\x1e\n" +
+	"\x1aRECORDING_STATUS_AVAILABLE\x10\x02\x12\x1c\n" +
+	"\x18RECORDING_STATUS_EXPIRED\x10\x03\x12\x1b\n" +
+	"\x17RECORDING_STATUS_FAILED\x10\x04*\xdc\x02\n" +
+	"\n" +
+	"RingResult\x12\x1b\n" +
+	"\x17RING_RESULT_UNSPECIFIED\x10\x00\x12\x18\n" +
+	"\x14RING_RESULT_ANSWERED\x10\x01\x12\x19\n" +
+	"\x15RING_RESULT_NO_ANSWER\x10\x02\x12\x14\n" +
+	"\x10RING_RESULT_BUSY\x10\x03\x12\x1c\n" +
+	"\x18RING_RESULT_NOT_ACCEPTED\x10\x04\x12\x16\n" +
+	"\x12RING_RESULT_FAILED\x10\x05\x12\x19\n" +
+	"\x15RING_RESULT_CANCELLED\x10\x06\x12\x19\n" +
+	"\x15RING_RESULT_OFF_SHIFT\x10\a\x12\x13\n" +
+	"\x0fRING_RESULT_DND\x10\b\x12\x18\n" +
+	"\x14RING_RESULT_DISABLED\x10\t\x12)\n" +
+	"%RING_RESULT_INTERNATIONAL_NOT_ALLOWED\x10\n" +
+	"\x12 \n" +
+	"\x1cRING_RESULT_BUDGET_EXHAUSTED\x10\vB?Z=github.com/Work-Fort/Proto/gen/go/workfort/comsat/v1;comsatv1b\x06proto3"
 
 var (
 	file_workfort_comsat_v1_call_proto_rawDescOnce sync.Once
@@ -835,34 +1523,50 @@ func file_workfort_comsat_v1_call_proto_rawDescGZIP() []byte {
 	return file_workfort_comsat_v1_call_proto_rawDescData
 }
 
-var file_workfort_comsat_v1_call_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_workfort_comsat_v1_call_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
+var file_workfort_comsat_v1_call_proto_enumTypes = make([]protoimpl.EnumInfo, 8)
+var file_workfort_comsat_v1_call_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_workfort_comsat_v1_call_proto_goTypes = []any{
-	(VoiceCallOutcome)(0),             // 0: workfort.comsat.v1.VoiceCallOutcome
-	(RecordingConsent)(0),             // 1: workfort.comsat.v1.RecordingConsent
-	(TicketDeliveryStatus)(0),         // 2: workfort.comsat.v1.TicketDeliveryStatus
-	(TranscriptStatus)(0),             // 3: workfort.comsat.v1.TranscriptStatus
-	(*UntrustedCallerTranscript)(nil), // 4: workfort.comsat.v1.UntrustedCallerTranscript
-	(*VoicemailRecord)(nil),           // 5: workfort.comsat.v1.VoicemailRecord
-	(*VoiceCall)(nil),                 // 6: workfort.comsat.v1.VoiceCall
-	(*ListVoiceCallsRequest)(nil),     // 7: workfort.comsat.v1.ListVoiceCallsRequest
-	(*ListVoiceCallsResponse)(nil),    // 8: workfort.comsat.v1.ListVoiceCallsResponse
-	(*GetVoiceCallResponse)(nil),      // 9: workfort.comsat.v1.GetVoiceCallResponse
+	(VoiceCallDirection)(0),           // 0: workfort.comsat.v1.VoiceCallDirection
+	(VoiceCallOutcome)(0),             // 1: workfort.comsat.v1.VoiceCallOutcome
+	(AnswerScreening)(0),              // 2: workfort.comsat.v1.AnswerScreening
+	(RecordingConsent)(0),             // 3: workfort.comsat.v1.RecordingConsent
+	(TicketDeliveryStatus)(0),         // 4: workfort.comsat.v1.TicketDeliveryStatus
+	(TranscriptStatus)(0),             // 5: workfort.comsat.v1.TranscriptStatus
+	(RecordingStatus)(0),              // 6: workfort.comsat.v1.RecordingStatus
+	(RingResult)(0),                   // 7: workfort.comsat.v1.RingResult
+	(*UntrustedCallerTranscript)(nil), // 8: workfort.comsat.v1.UntrustedCallerTranscript
+	(*VoicemailRecord)(nil),           // 9: workfort.comsat.v1.VoicemailRecord
+	(*VoicemailPlaybackLink)(nil),     // 10: workfort.comsat.v1.VoicemailPlaybackLink
+	(*CallPathRing)(nil),              // 11: workfort.comsat.v1.CallPathRing
+	(*CallPathStep)(nil),              // 12: workfort.comsat.v1.CallPathStep
+	(*VoiceCall)(nil),                 // 13: workfort.comsat.v1.VoiceCall
+	(*ListVoiceCallsRequest)(nil),     // 14: workfort.comsat.v1.ListVoiceCallsRequest
+	(*ListVoiceCallsResponse)(nil),    // 15: workfort.comsat.v1.ListVoiceCallsResponse
+	(*GetVoiceCallResponse)(nil),      // 16: workfort.comsat.v1.GetVoiceCallResponse
+	(CallFlowNodeType)(0),             // 17: workfort.comsat.v1.CallFlowNodeType
 }
 var file_workfort_comsat_v1_call_proto_depIdxs = []int32{
-	3, // 0: workfort.comsat.v1.UntrustedCallerTranscript.status:type_name -> workfort.comsat.v1.TranscriptStatus
-	4, // 1: workfort.comsat.v1.VoicemailRecord.untrusted_transcript:type_name -> workfort.comsat.v1.UntrustedCallerTranscript
-	0, // 2: workfort.comsat.v1.VoiceCall.outcome:type_name -> workfort.comsat.v1.VoiceCallOutcome
-	1, // 3: workfort.comsat.v1.VoiceCall.recording_consent:type_name -> workfort.comsat.v1.RecordingConsent
-	2, // 4: workfort.comsat.v1.VoiceCall.delivery_status:type_name -> workfort.comsat.v1.TicketDeliveryStatus
-	5, // 5: workfort.comsat.v1.VoiceCall.voicemail:type_name -> workfort.comsat.v1.VoicemailRecord
-	6, // 6: workfort.comsat.v1.ListVoiceCallsResponse.calls:type_name -> workfort.comsat.v1.VoiceCall
-	6, // 7: workfort.comsat.v1.GetVoiceCallResponse.call:type_name -> workfort.comsat.v1.VoiceCall
-	8, // [8:8] is the sub-list for method output_type
-	8, // [8:8] is the sub-list for method input_type
-	8, // [8:8] is the sub-list for extension type_name
-	8, // [8:8] is the sub-list for extension extendee
-	0, // [0:8] is the sub-list for field type_name
+	5,  // 0: workfort.comsat.v1.UntrustedCallerTranscript.status:type_name -> workfort.comsat.v1.TranscriptStatus
+	8,  // 1: workfort.comsat.v1.VoicemailRecord.untrusted_transcript:type_name -> workfort.comsat.v1.UntrustedCallerTranscript
+	6,  // 2: workfort.comsat.v1.VoicemailRecord.recording_status:type_name -> workfort.comsat.v1.RecordingStatus
+	7,  // 3: workfort.comsat.v1.CallPathRing.result:type_name -> workfort.comsat.v1.RingResult
+	17, // 4: workfort.comsat.v1.CallPathStep.node_type:type_name -> workfort.comsat.v1.CallFlowNodeType
+	11, // 5: workfort.comsat.v1.CallPathStep.rings:type_name -> workfort.comsat.v1.CallPathRing
+	12, // 6: workfort.comsat.v1.VoiceCall.path_trace:type_name -> workfort.comsat.v1.CallPathStep
+	1,  // 7: workfort.comsat.v1.VoiceCall.outcome:type_name -> workfort.comsat.v1.VoiceCallOutcome
+	3,  // 8: workfort.comsat.v1.VoiceCall.recording_consent:type_name -> workfort.comsat.v1.RecordingConsent
+	4,  // 9: workfort.comsat.v1.VoiceCall.delivery_status:type_name -> workfort.comsat.v1.TicketDeliveryStatus
+	9,  // 10: workfort.comsat.v1.VoiceCall.voicemail:type_name -> workfort.comsat.v1.VoicemailRecord
+	0,  // 11: workfort.comsat.v1.VoiceCall.direction:type_name -> workfort.comsat.v1.VoiceCallDirection
+	2,  // 12: workfort.comsat.v1.VoiceCall.answer_screening:type_name -> workfort.comsat.v1.AnswerScreening
+	1,  // 13: workfort.comsat.v1.ListVoiceCallsRequest.outcomes:type_name -> workfort.comsat.v1.VoiceCallOutcome
+	13, // 14: workfort.comsat.v1.ListVoiceCallsResponse.calls:type_name -> workfort.comsat.v1.VoiceCall
+	13, // 15: workfort.comsat.v1.GetVoiceCallResponse.call:type_name -> workfort.comsat.v1.VoiceCall
+	16, // [16:16] is the sub-list for method output_type
+	16, // [16:16] is the sub-list for method input_type
+	16, // [16:16] is the sub-list for extension type_name
+	16, // [16:16] is the sub-list for extension extendee
+	0,  // [0:16] is the sub-list for field type_name
 }
 
 func init() { file_workfort_comsat_v1_call_proto_init() }
@@ -870,13 +1574,14 @@ func file_workfort_comsat_v1_call_proto_init() {
 	if File_workfort_comsat_v1_call_proto != nil {
 		return
 	}
+	file_workfort_comsat_v1_call_flow_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_comsat_v1_call_proto_rawDesc), len(file_workfort_comsat_v1_call_proto_rawDesc)),
-			NumEnums:      4,
-			NumMessages:   6,
+			NumEnums:      8,
+			NumMessages:   9,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

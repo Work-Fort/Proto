@@ -4,13 +4,18 @@ package workfort.comsat.v1;
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/comsat/v1;comsatv1";
 
-// Comsat's API: inbound phone calls of a Fort, through a telephony provider. A call
-// hears a greeting and a key menu, and ends as a ticket in Flow (a voicemail or a
-// request to be called back) or is forwarded to a number that an admin has entered.
+// Comsat's API: the phone calls of a Fort, through a telephony provider. A call that
+// comes in follows a call flow, and ends as a ticket in Flow (a voicemail or a request to
+// be called back) or with a person whom an admin has entered. Calls that go out reach the
+// people on call when something escalates.
 // This file has the rules for every route, and the provider connections.
-// phone_number.proto has the numbers, route.proto what a caller hears and where each
-// key leads, call.proto the calls, and preferences.proto what a user has set for
-// their own view.
+//   phone_number.proto  the numbers, and the notices that callers hear
+//   schedule.proto      opening hours, shifts and holidays
+//   directory.proto     the people whom Comsat may call, and groups of them
+//   call_flow.proto     what a caller hears and where the call goes
+//   call.proto          the calls
+//   escalation.proto    escalation policies and their episodes
+//   preferences.proto   what a user has set for their own view
 //
 // Shared contracts that Comsat serves as they are:
 //   GET /ui/health             workfort.common.v1.ServiceManifest
@@ -39,23 +44,37 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/comsat/v1;comsat
 // -----------
 // Capabilities of workfort.policy.v1. A Fort can give each to people and agents; none
 // needs a super-admin and none is explicit_only.
-//   telephony:read                every GET of connections, numbers, routes and calls
-//   telephony:manage_routes       change routes, with the numbers that calls are
-//                                 forwarded to, and PATCH a phone number
-//   telephony:manage_connections  change connections and their tokens, and add or
-//                                 remove phone numbers
+//   telephony:read                every GET, with recordings and transcripts
+//   telephony:manage_routes       change call flows, schedules, people, ring groups and
+//                                 escalation policies, PATCH a phone number, and
+//                                 acknowledge or cancel an episode
+//   telephony:manage_connections  change connections with their tokens, retention and
+//                                 limits, and add or remove phone numbers
+//   telephony:trigger_escalation  trigger, acknowledge, cancel and GET the episodes of
+//                                 the escalation policies that the grant allows, and
+//                                 nothing else. Its scope key is escalation_policy_id.
+//                                 A list has only the episodes of those policies.
 // The preferences of a user need none of them.
 //
 // Requests
 // --------
 // Requests are read strictly: an unknown field or enum value, and UNSPECIFIED where a
-// value is required, is refused with 400. Refusals are workfort.common.v1.Problem and
-// never repeat a secret. No request names a Fort or an actor; both come from the
-// authenticated caller.
+// value is required, is refused with 400, and a call flow that breaks a rule of its graph
+// with 422. Refusals are workfort.common.v1.Problem and never repeat a secret. No request
+// names a Fort or an actor; both come from the authenticated caller.
 //
-// In a PATCH a field that is left out stays as it is. Times (`*_at`) are RFC 3339
-// strings in UTC, and empty when there is none. IDs are Comsat's own and opaque,
-// unless a comment says otherwise. Phone numbers are E.164, such as "+15550100001".
+// In a PATCH a field that is left out stays as it is. A number for which a comment gives
+// a default is always the one that holds in an answer, and never 0 for the default. The
+// nodes and budgets of a call flow are answered as they were sent. Negative numbers are
+// refused.
+//
+// Lists: page_size 0 means Comsat's default. Comsat caps it. cursor is the next_cursor of
+// the page before, and empty for the first page. next_cursor is opaque, and empty on the
+// last page.
+//
+// Times (`*_at`) are RFC 3339 strings in UTC, and empty when there is none. IDs are
+// Comsat's own and opaque, unless a comment says otherwise. Phone numbers are E.164, such
+// as "+15550100001".
 //
 // Secrets go in and never come out: no answer, event, log line or error has an auth
 // token or a credential_ref. debug_redact marks the fields, but not every runtime
@@ -74,12 +93,42 @@ enum ConnectionMode {
   CONNECTION_MODE_MANAGED = 2;
 }
 
+// TelephonyConnectionStatus is how a connection is doing. Comsat sets it.
+enum TelephonyConnectionStatus {
+  // Never answered.
+  TELEPHONY_CONNECTION_STATUS_UNSPECIFIED = 0;
+  TELEPHONY_CONNECTION_STATUS_ACTIVE = 1;
+  // No webhook with a valid signature has come yet.
+  TELEPHONY_CONNECTION_STATUS_UNVERIFIED = 2;
+  // last_error says what is wrong.
+  TELEPHONY_CONNECTION_STATUS_ERROR = 3;
+  // enabled is false.
+  TELEPHONY_CONNECTION_STATUS_DISABLED = 4;
+}
+
+// InboundCallLimits is how many calls are taken. Calls over it end as
+// VOICE_CALL_OUTCOME_RATE_LIMITED, without a ticket. 0 or left out in a request means
+// Comsat's default.
+message InboundCallLimits {
+  // For each calling number. Calls without a number count together.
+  int32 per_caller_per_hour = 1;
+  // For the whole connection.
+  int32 per_connection_per_hour = 2;
+}
+
+// OutboundCallLimits is how many calls escalations may make, for all policies of a
+// connection together. 0 or left out in a request means Comsat's default.
+message OutboundCallLimits {
+  int32 max_concurrent_outbound_calls = 1;
+  int32 max_outbound_calls_per_hour = 2;
+}
+
 // TelephonyConnection is an account at a telephony provider.
 //
-// For a MANAGED one account_sid, canonical_webhook_base_url and api_origin_allowlist
-// are empty and both has_ fields are false. A client shows no credential fields for it.
-// Only its display_name and enabled can be changed through this API; a change of
-// anything else, a token rotation and a DELETE are refused with 409.
+// For a MANAGED one account_sid, canonical_webhook_base_url, inbound_webhook_url,
+// token_updated_at and api_origin_allowlist are empty and both has_ fields are false. A
+// client shows no credential fields for it. A change of canonical_webhook_base_url or
+// api_origin_allowlist, a token rotation and a DELETE are refused with 409.
 message TelephonyConnection {
   string id = 1;
   // Lowercase name of the provider's adapter, such as "twilio". Open: a reader shows
@@ -104,6 +153,25 @@ message TelephonyConnection {
   string created_at = 10;
   string updated_at = 11;
   ConnectionMode mode = 12;
+  TelephonyConnectionStatus status = 13;
+  // When the tokens last changed.
+  string token_updated_at = 14;
+  // The last webhook with a valid signature.
+  string last_webhook_at = 15;
+  // What last went wrong, in short. Never a secret, a phone number or a provider's URL.
+  // Empty: nothing.
+  string last_error = 16;
+  // What to enter at the provider for calls that come in:
+  // {canonical_webhook_base_url}/v1/webhooks/voice/{id}/inbound
+  string inbound_webhook_url = 17;
+  // Countries whose numbers aren't international, as ISO 3166-1 alpha-2, such as "CA".
+  // Not calling codes: "+1" belongs to many countries. Never empty.
+  repeated string domestic_country_codes = 18;
+  // After this many days a recording and its transcript expire, unless the voicemail node
+  // says something else.
+  int32 voicemail_retention_days = 19;
+  InboundCallLimits inbound_limits = 20;
+  OutboundCallLimits outbound_limits = 21;
 }
 
 message ListTelephonyConnectionsResponse {
@@ -132,6 +200,12 @@ message CreateTelephonyConnectionRequest {
   // Empty: the default origin of the provider's adapter.
   repeated string api_origin_allowlist = 8;
   bool enabled = 9;
+  // Empty: "US" and "CA".
+  repeated string domestic_country_codes = 10;
+  // Absent: 30. There is always a limit: 0 is refused.
+  optional int32 voicemail_retention_days = 11;
+  InboundCallLimits inbound_limits = 12;
+  OutboundCallLimits outbound_limits = 13;
 }
 
 // UpdateTelephonyConnectionRequest is a PATCH. It has no tokens: those change only
@@ -145,6 +219,13 @@ message UpdateTelephonyConnectionRequest {
   // an origin. Set enabled to false to stop using it.
   repeated string api_origin_allowlist = 3;
   optional bool enabled = 4;
+  // Replaces the whole list. Empty is the same as left out.
+  repeated string domestic_country_codes = 5;
+  // 0 is refused. Recordings that are already there keep their expires_at.
+  optional int32 voicemail_retention_days = 6;
+  // Each replaces both of its numbers.
+  InboundCallLimits inbound_limits = 7;
+  OutboundCallLimits outbound_limits = 8;
 }
 
 // RotateTelephonyConnectionTokenRequest changes the tokens of a connection in one

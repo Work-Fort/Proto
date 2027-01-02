@@ -29,14 +29,22 @@ type PhoneNumber struct {
 	ConnectionId string                 `protobuf:"bytes,2,opt,name=connection_id,json=connectionId,proto3" json:"connection_id,omitempty"`
 	E164         string                 `protobuf:"bytes,3,opt,name=e164,proto3" json:"e164,omitempty"`
 	Label        string                 `protobuf:"bytes,4,opt,name=label,proto3" json:"label,omitempty"`
-	// The VoiceRoute that answers its calls. Empty: none, and calls are refused.
-	RouteId string `protobuf:"bytes,5,opt,name=route_id,json=routeId,proto3" json:"route_id,omitempty"`
+	// The CallFlow that answers its calls. Several numbers can share one. Empty: none, and
+	// calls are refused.
+	CallFlowId string `protobuf:"bytes,5,opt,name=call_flow_id,json=callFlowId,proto3" json:"call_flow_id,omitempty"`
 	// When false (or left out), calls are refused.
-	Enabled       bool   `protobuf:"varint,6,opt,name=enabled,proto3" json:"enabled,omitempty"`
-	CreatedAt     string `protobuf:"bytes,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     string `protobuf:"bytes,8,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Enabled   bool   `protobuf:"varint,6,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	CreatedAt string `protobuf:"bytes,7,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt string `protobuf:"bytes,8,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	// Always sent in an answer, like pci_warning_enabled.
+	RecordingConsentEnabled *bool `protobuf:"varint,9,opt,name=recording_consent_enabled,json=recordingConsentEnabled,proto3,oneof" json:"recording_consent_enabled,omitempty"`
+	// Empty: Comsat's own text.
+	RecordingConsentText string `protobuf:"bytes,10,opt,name=recording_consent_text,json=recordingConsentText,proto3" json:"recording_consent_text,omitempty"`
+	PciWarningEnabled    *bool  `protobuf:"varint,11,opt,name=pci_warning_enabled,json=pciWarningEnabled,proto3,oneof" json:"pci_warning_enabled,omitempty"`
+	// Empty: Comsat's own text.
+	PciWarningText string `protobuf:"bytes,12,opt,name=pci_warning_text,json=pciWarningText,proto3" json:"pci_warning_text,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *PhoneNumber) Reset() {
@@ -97,9 +105,9 @@ func (x *PhoneNumber) GetLabel() string {
 	return ""
 }
 
-func (x *PhoneNumber) GetRouteId() string {
+func (x *PhoneNumber) GetCallFlowId() string {
 	if x != nil {
-		return x.RouteId
+		return x.CallFlowId
 	}
 	return ""
 }
@@ -121,6 +129,34 @@ func (x *PhoneNumber) GetCreatedAt() string {
 func (x *PhoneNumber) GetUpdatedAt() string {
 	if x != nil {
 		return x.UpdatedAt
+	}
+	return ""
+}
+
+func (x *PhoneNumber) GetRecordingConsentEnabled() bool {
+	if x != nil && x.RecordingConsentEnabled != nil {
+		return *x.RecordingConsentEnabled
+	}
+	return false
+}
+
+func (x *PhoneNumber) GetRecordingConsentText() string {
+	if x != nil {
+		return x.RecordingConsentText
+	}
+	return ""
+}
+
+func (x *PhoneNumber) GetPciWarningEnabled() bool {
+	if x != nil && x.PciWarningEnabled != nil {
+		return *x.PciWarningEnabled
+	}
+	return false
+}
+
+func (x *PhoneNumber) GetPciWarningText() string {
+	if x != nil {
+		return x.PciWarningText
 	}
 	return ""
 }
@@ -175,12 +211,18 @@ type CreatePhoneNumberRequest struct {
 	ConnectionId string `protobuf:"bytes,1,opt,name=connection_id,json=connectionId,proto3" json:"connection_id,omitempty"`
 	// Required. Can't change later. A number that the Fort already has is refused with
 	// 409.
-	E164          string `protobuf:"bytes,2,opt,name=e164,proto3" json:"e164,omitempty"`
-	Label         string `protobuf:"bytes,3,opt,name=label,proto3" json:"label,omitempty"`
-	RouteId       string `protobuf:"bytes,4,opt,name=route_id,json=routeId,proto3" json:"route_id,omitempty"`
-	Enabled       bool   `protobuf:"varint,5,opt,name=enabled,proto3" json:"enabled,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	E164       string `protobuf:"bytes,2,opt,name=e164,proto3" json:"e164,omitempty"`
+	Label      string `protobuf:"bytes,3,opt,name=label,proto3" json:"label,omitempty"`
+	CallFlowId string `protobuf:"bytes,4,opt,name=call_flow_id,json=callFlowId,proto3" json:"call_flow_id,omitempty"`
+	Enabled    bool   `protobuf:"varint,5,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	// Absent: true.
+	RecordingConsentEnabled *bool  `protobuf:"varint,6,opt,name=recording_consent_enabled,json=recordingConsentEnabled,proto3,oneof" json:"recording_consent_enabled,omitempty"`
+	RecordingConsentText    string `protobuf:"bytes,7,opt,name=recording_consent_text,json=recordingConsentText,proto3" json:"recording_consent_text,omitempty"`
+	// Absent: true.
+	PciWarningEnabled *bool  `protobuf:"varint,8,opt,name=pci_warning_enabled,json=pciWarningEnabled,proto3,oneof" json:"pci_warning_enabled,omitempty"`
+	PciWarningText    string `protobuf:"bytes,9,opt,name=pci_warning_text,json=pciWarningText,proto3" json:"pci_warning_text,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *CreatePhoneNumberRequest) Reset() {
@@ -234,9 +276,9 @@ func (x *CreatePhoneNumberRequest) GetLabel() string {
 	return ""
 }
 
-func (x *CreatePhoneNumberRequest) GetRouteId() string {
+func (x *CreatePhoneNumberRequest) GetCallFlowId() string {
 	if x != nil {
-		return x.RouteId
+		return x.CallFlowId
 	}
 	return ""
 }
@@ -248,15 +290,49 @@ func (x *CreatePhoneNumberRequest) GetEnabled() bool {
 	return false
 }
 
+func (x *CreatePhoneNumberRequest) GetRecordingConsentEnabled() bool {
+	if x != nil && x.RecordingConsentEnabled != nil {
+		return *x.RecordingConsentEnabled
+	}
+	return false
+}
+
+func (x *CreatePhoneNumberRequest) GetRecordingConsentText() string {
+	if x != nil {
+		return x.RecordingConsentText
+	}
+	return ""
+}
+
+func (x *CreatePhoneNumberRequest) GetPciWarningEnabled() bool {
+	if x != nil && x.PciWarningEnabled != nil {
+		return *x.PciWarningEnabled
+	}
+	return false
+}
+
+func (x *CreatePhoneNumberRequest) GetPciWarningText() string {
+	if x != nil {
+		return x.PciWarningText
+	}
+	return ""
+}
+
 // UpdatePhoneNumberRequest is a PATCH.
 type UpdatePhoneNumberRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Label *string                `protobuf:"bytes,1,opt,name=label,proto3,oneof" json:"label,omitempty"`
-	// Empty: no route any more.
-	RouteId       *string `protobuf:"bytes,2,opt,name=route_id,json=routeId,proto3,oneof" json:"route_id,omitempty"`
-	Enabled       *bool   `protobuf:"varint,3,opt,name=enabled,proto3,oneof" json:"enabled,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// Empty: no call flow any more.
+	CallFlowId              *string `protobuf:"bytes,2,opt,name=call_flow_id,json=callFlowId,proto3,oneof" json:"call_flow_id,omitempty"`
+	Enabled                 *bool   `protobuf:"varint,3,opt,name=enabled,proto3,oneof" json:"enabled,omitempty"`
+	RecordingConsentEnabled *bool   `protobuf:"varint,4,opt,name=recording_consent_enabled,json=recordingConsentEnabled,proto3,oneof" json:"recording_consent_enabled,omitempty"`
+	// Empty: Comsat's own text again.
+	RecordingConsentText *string `protobuf:"bytes,5,opt,name=recording_consent_text,json=recordingConsentText,proto3,oneof" json:"recording_consent_text,omitempty"`
+	PciWarningEnabled    *bool   `protobuf:"varint,6,opt,name=pci_warning_enabled,json=pciWarningEnabled,proto3,oneof" json:"pci_warning_enabled,omitempty"`
+	// Empty: Comsat's own text again.
+	PciWarningText *string `protobuf:"bytes,7,opt,name=pci_warning_text,json=pciWarningText,proto3,oneof" json:"pci_warning_text,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *UpdatePhoneNumberRequest) Reset() {
@@ -296,9 +372,9 @@ func (x *UpdatePhoneNumberRequest) GetLabel() string {
 	return ""
 }
 
-func (x *UpdatePhoneNumberRequest) GetRouteId() string {
-	if x != nil && x.RouteId != nil {
-		return *x.RouteId
+func (x *UpdatePhoneNumberRequest) GetCallFlowId() string {
+	if x != nil && x.CallFlowId != nil {
+		return *x.CallFlowId
 	}
 	return ""
 }
@@ -310,38 +386,90 @@ func (x *UpdatePhoneNumberRequest) GetEnabled() bool {
 	return false
 }
 
+func (x *UpdatePhoneNumberRequest) GetRecordingConsentEnabled() bool {
+	if x != nil && x.RecordingConsentEnabled != nil {
+		return *x.RecordingConsentEnabled
+	}
+	return false
+}
+
+func (x *UpdatePhoneNumberRequest) GetRecordingConsentText() string {
+	if x != nil && x.RecordingConsentText != nil {
+		return *x.RecordingConsentText
+	}
+	return ""
+}
+
+func (x *UpdatePhoneNumberRequest) GetPciWarningEnabled() bool {
+	if x != nil && x.PciWarningEnabled != nil {
+		return *x.PciWarningEnabled
+	}
+	return false
+}
+
+func (x *UpdatePhoneNumberRequest) GetPciWarningText() string {
+	if x != nil && x.PciWarningText != nil {
+		return *x.PciWarningText
+	}
+	return ""
+}
+
 var File_workfort_comsat_v1_phone_number_proto protoreflect.FileDescriptor
 
 const file_workfort_comsat_v1_phone_number_proto_rawDesc = "" +
 	"\n" +
-	"%workfort/comsat/v1/phone_number.proto\x12\x12workfort.comsat.v1\"\xdf\x01\n" +
+	"%workfort/comsat/v1/phone_number.proto\x12\x12workfort.comsat.v1\"\xf2\x03\n" +
 	"\vPhoneNumber\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12#\n" +
 	"\rconnection_id\x18\x02 \x01(\tR\fconnectionId\x12\x12\n" +
 	"\x04e164\x18\x03 \x01(\tR\x04e164\x12\x14\n" +
-	"\x05label\x18\x04 \x01(\tR\x05label\x12\x19\n" +
-	"\broute_id\x18\x05 \x01(\tR\arouteId\x12\x18\n" +
+	"\x05label\x18\x04 \x01(\tR\x05label\x12 \n" +
+	"\fcall_flow_id\x18\x05 \x01(\tR\n" +
+	"callFlowId\x12\x18\n" +
 	"\aenabled\x18\x06 \x01(\bR\aenabled\x12\x1d\n" +
 	"\n" +
 	"created_at\x18\a \x01(\tR\tcreatedAt\x12\x1d\n" +
 	"\n" +
-	"updated_at\x18\b \x01(\tR\tupdatedAt\"`\n" +
+	"updated_at\x18\b \x01(\tR\tupdatedAt\x12?\n" +
+	"\x19recording_consent_enabled\x18\t \x01(\bH\x00R\x17recordingConsentEnabled\x88\x01\x01\x124\n" +
+	"\x16recording_consent_text\x18\n" +
+	" \x01(\tR\x14recordingConsentText\x123\n" +
+	"\x13pci_warning_enabled\x18\v \x01(\bH\x01R\x11pciWarningEnabled\x88\x01\x01\x12(\n" +
+	"\x10pci_warning_text\x18\f \x01(\tR\x0epciWarningTextB\x1c\n" +
+	"\x1a_recording_consent_enabledB\x16\n" +
+	"\x14_pci_warning_enabled\"`\n" +
 	"\x18ListPhoneNumbersResponse\x12D\n" +
-	"\rphone_numbers\x18\x01 \x03(\v2\x1f.workfort.comsat.v1.PhoneNumberR\fphoneNumbers\"\x9e\x01\n" +
+	"\rphone_numbers\x18\x01 \x03(\v2\x1f.workfort.comsat.v1.PhoneNumberR\fphoneNumbers\"\xb1\x03\n" +
 	"\x18CreatePhoneNumberRequest\x12#\n" +
 	"\rconnection_id\x18\x01 \x01(\tR\fconnectionId\x12\x12\n" +
 	"\x04e164\x18\x02 \x01(\tR\x04e164\x12\x14\n" +
-	"\x05label\x18\x03 \x01(\tR\x05label\x12\x19\n" +
-	"\broute_id\x18\x04 \x01(\tR\arouteId\x12\x18\n" +
-	"\aenabled\x18\x05 \x01(\bR\aenabled\"\x97\x01\n" +
+	"\x05label\x18\x03 \x01(\tR\x05label\x12 \n" +
+	"\fcall_flow_id\x18\x04 \x01(\tR\n" +
+	"callFlowId\x12\x18\n" +
+	"\aenabled\x18\x05 \x01(\bR\aenabled\x12?\n" +
+	"\x19recording_consent_enabled\x18\x06 \x01(\bH\x00R\x17recordingConsentEnabled\x88\x01\x01\x124\n" +
+	"\x16recording_consent_text\x18\a \x01(\tR\x14recordingConsentText\x123\n" +
+	"\x13pci_warning_enabled\x18\b \x01(\bH\x01R\x11pciWarningEnabled\x88\x01\x01\x12(\n" +
+	"\x10pci_warning_text\x18\t \x01(\tR\x0epciWarningTextB\x1c\n" +
+	"\x1a_recording_consent_enabledB\x16\n" +
+	"\x14_pci_warning_enabled\"\xe8\x03\n" +
 	"\x18UpdatePhoneNumberRequest\x12\x19\n" +
-	"\x05label\x18\x01 \x01(\tH\x00R\x05label\x88\x01\x01\x12\x1e\n" +
-	"\broute_id\x18\x02 \x01(\tH\x01R\arouteId\x88\x01\x01\x12\x1d\n" +
-	"\aenabled\x18\x03 \x01(\bH\x02R\aenabled\x88\x01\x01B\b\n" +
-	"\x06_labelB\v\n" +
-	"\t_route_idB\n" +
+	"\x05label\x18\x01 \x01(\tH\x00R\x05label\x88\x01\x01\x12%\n" +
+	"\fcall_flow_id\x18\x02 \x01(\tH\x01R\n" +
+	"callFlowId\x88\x01\x01\x12\x1d\n" +
+	"\aenabled\x18\x03 \x01(\bH\x02R\aenabled\x88\x01\x01\x12?\n" +
+	"\x19recording_consent_enabled\x18\x04 \x01(\bH\x03R\x17recordingConsentEnabled\x88\x01\x01\x129\n" +
+	"\x16recording_consent_text\x18\x05 \x01(\tH\x04R\x14recordingConsentText\x88\x01\x01\x123\n" +
+	"\x13pci_warning_enabled\x18\x06 \x01(\bH\x05R\x11pciWarningEnabled\x88\x01\x01\x12-\n" +
+	"\x10pci_warning_text\x18\a \x01(\tH\x06R\x0epciWarningText\x88\x01\x01B\b\n" +
+	"\x06_labelB\x0f\n" +
+	"\r_call_flow_idB\n" +
 	"\n" +
-	"\b_enabledB?Z=github.com/Work-Fort/Proto/gen/go/workfort/comsat/v1;comsatv1b\x06proto3"
+	"\b_enabledB\x1c\n" +
+	"\x1a_recording_consent_enabledB\x19\n" +
+	"\x17_recording_consent_textB\x16\n" +
+	"\x14_pci_warning_enabledB\x13\n" +
+	"\x11_pci_warning_textB?Z=github.com/Work-Fort/Proto/gen/go/workfort/comsat/v1;comsatv1b\x06proto3"
 
 var (
 	file_workfort_comsat_v1_phone_number_proto_rawDescOnce sync.Once
@@ -376,6 +504,8 @@ func file_workfort_comsat_v1_phone_number_proto_init() {
 	if File_workfort_comsat_v1_phone_number_proto != nil {
 		return
 	}
+	file_workfort_comsat_v1_phone_number_proto_msgTypes[0].OneofWrappers = []any{}
+	file_workfort_comsat_v1_phone_number_proto_msgTypes[2].OneofWrappers = []any{}
 	file_workfort_comsat_v1_phone_number_proto_msgTypes[3].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

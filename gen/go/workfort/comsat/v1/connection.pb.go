@@ -75,12 +75,183 @@ func (ConnectionMode) EnumDescriptor() ([]byte, []int) {
 	return file_workfort_comsat_v1_connection_proto_rawDescGZIP(), []int{0}
 }
 
+// TelephonyConnectionStatus is how a connection is doing. Comsat sets it.
+type TelephonyConnectionStatus int32
+
+const (
+	// Never answered.
+	TelephonyConnectionStatus_TELEPHONY_CONNECTION_STATUS_UNSPECIFIED TelephonyConnectionStatus = 0
+	TelephonyConnectionStatus_TELEPHONY_CONNECTION_STATUS_ACTIVE      TelephonyConnectionStatus = 1
+	// No webhook with a valid signature has come yet.
+	TelephonyConnectionStatus_TELEPHONY_CONNECTION_STATUS_UNVERIFIED TelephonyConnectionStatus = 2
+	// last_error says what is wrong.
+	TelephonyConnectionStatus_TELEPHONY_CONNECTION_STATUS_ERROR TelephonyConnectionStatus = 3
+	// enabled is false.
+	TelephonyConnectionStatus_TELEPHONY_CONNECTION_STATUS_DISABLED TelephonyConnectionStatus = 4
+)
+
+// Enum value maps for TelephonyConnectionStatus.
+var (
+	TelephonyConnectionStatus_name = map[int32]string{
+		0: "TELEPHONY_CONNECTION_STATUS_UNSPECIFIED",
+		1: "TELEPHONY_CONNECTION_STATUS_ACTIVE",
+		2: "TELEPHONY_CONNECTION_STATUS_UNVERIFIED",
+		3: "TELEPHONY_CONNECTION_STATUS_ERROR",
+		4: "TELEPHONY_CONNECTION_STATUS_DISABLED",
+	}
+	TelephonyConnectionStatus_value = map[string]int32{
+		"TELEPHONY_CONNECTION_STATUS_UNSPECIFIED": 0,
+		"TELEPHONY_CONNECTION_STATUS_ACTIVE":      1,
+		"TELEPHONY_CONNECTION_STATUS_UNVERIFIED":  2,
+		"TELEPHONY_CONNECTION_STATUS_ERROR":       3,
+		"TELEPHONY_CONNECTION_STATUS_DISABLED":    4,
+	}
+)
+
+func (x TelephonyConnectionStatus) Enum() *TelephonyConnectionStatus {
+	p := new(TelephonyConnectionStatus)
+	*p = x
+	return p
+}
+
+func (x TelephonyConnectionStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (TelephonyConnectionStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_workfort_comsat_v1_connection_proto_enumTypes[1].Descriptor()
+}
+
+func (TelephonyConnectionStatus) Type() protoreflect.EnumType {
+	return &file_workfort_comsat_v1_connection_proto_enumTypes[1]
+}
+
+func (x TelephonyConnectionStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use TelephonyConnectionStatus.Descriptor instead.
+func (TelephonyConnectionStatus) EnumDescriptor() ([]byte, []int) {
+	return file_workfort_comsat_v1_connection_proto_rawDescGZIP(), []int{1}
+}
+
+// InboundCallLimits is how many calls are taken. Calls over it end as
+// VOICE_CALL_OUTCOME_RATE_LIMITED, without a ticket. 0 or left out in a request means
+// Comsat's default.
+type InboundCallLimits struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// For each calling number. Calls without a number count together.
+	PerCallerPerHour int32 `protobuf:"varint,1,opt,name=per_caller_per_hour,json=perCallerPerHour,proto3" json:"per_caller_per_hour,omitempty"`
+	// For the whole connection.
+	PerConnectionPerHour int32 `protobuf:"varint,2,opt,name=per_connection_per_hour,json=perConnectionPerHour,proto3" json:"per_connection_per_hour,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
+}
+
+func (x *InboundCallLimits) Reset() {
+	*x = InboundCallLimits{}
+	mi := &file_workfort_comsat_v1_connection_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InboundCallLimits) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InboundCallLimits) ProtoMessage() {}
+
+func (x *InboundCallLimits) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_comsat_v1_connection_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InboundCallLimits.ProtoReflect.Descriptor instead.
+func (*InboundCallLimits) Descriptor() ([]byte, []int) {
+	return file_workfort_comsat_v1_connection_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *InboundCallLimits) GetPerCallerPerHour() int32 {
+	if x != nil {
+		return x.PerCallerPerHour
+	}
+	return 0
+}
+
+func (x *InboundCallLimits) GetPerConnectionPerHour() int32 {
+	if x != nil {
+		return x.PerConnectionPerHour
+	}
+	return 0
+}
+
+// OutboundCallLimits is how many calls escalations may make, for all policies of a
+// connection together. 0 or left out in a request means Comsat's default.
+type OutboundCallLimits struct {
+	state                      protoimpl.MessageState `protogen:"open.v1"`
+	MaxConcurrentOutboundCalls int32                  `protobuf:"varint,1,opt,name=max_concurrent_outbound_calls,json=maxConcurrentOutboundCalls,proto3" json:"max_concurrent_outbound_calls,omitempty"`
+	MaxOutboundCallsPerHour    int32                  `protobuf:"varint,2,opt,name=max_outbound_calls_per_hour,json=maxOutboundCallsPerHour,proto3" json:"max_outbound_calls_per_hour,omitempty"`
+	unknownFields              protoimpl.UnknownFields
+	sizeCache                  protoimpl.SizeCache
+}
+
+func (x *OutboundCallLimits) Reset() {
+	*x = OutboundCallLimits{}
+	mi := &file_workfort_comsat_v1_connection_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *OutboundCallLimits) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*OutboundCallLimits) ProtoMessage() {}
+
+func (x *OutboundCallLimits) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_comsat_v1_connection_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use OutboundCallLimits.ProtoReflect.Descriptor instead.
+func (*OutboundCallLimits) Descriptor() ([]byte, []int) {
+	return file_workfort_comsat_v1_connection_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *OutboundCallLimits) GetMaxConcurrentOutboundCalls() int32 {
+	if x != nil {
+		return x.MaxConcurrentOutboundCalls
+	}
+	return 0
+}
+
+func (x *OutboundCallLimits) GetMaxOutboundCallsPerHour() int32 {
+	if x != nil {
+		return x.MaxOutboundCallsPerHour
+	}
+	return 0
+}
+
 // TelephonyConnection is an account at a telephony provider.
 //
-// For a MANAGED one account_sid, canonical_webhook_base_url and api_origin_allowlist
-// are empty and both has_ fields are false. A client shows no credential fields for it.
-// Only its display_name and enabled can be changed through this API; a change of
-// anything else, a token rotation and a DELETE are refused with 409.
+// For a MANAGED one account_sid, canonical_webhook_base_url, inbound_webhook_url,
+// token_updated_at and api_origin_allowlist are empty and both has_ fields are false. A
+// client shows no credential fields for it. A change of canonical_webhook_base_url or
+// api_origin_allowlist, a token rotation and a DELETE are refused with 409.
 type TelephonyConnection struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	Id    string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -102,17 +273,36 @@ type TelephonyConnection struct {
 	// (and port), no path and no wildcard.
 	ApiOriginAllowlist []string `protobuf:"bytes,8,rep,name=api_origin_allowlist,json=apiOriginAllowlist,proto3" json:"api_origin_allowlist,omitempty"`
 	// When false (or left out), its webhooks are refused.
-	Enabled       bool           `protobuf:"varint,9,opt,name=enabled,proto3" json:"enabled,omitempty"`
-	CreatedAt     string         `protobuf:"bytes,10,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
-	UpdatedAt     string         `protobuf:"bytes,11,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
-	Mode          ConnectionMode `protobuf:"varint,12,opt,name=mode,proto3,enum=workfort.comsat.v1.ConnectionMode" json:"mode,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Enabled   bool                      `protobuf:"varint,9,opt,name=enabled,proto3" json:"enabled,omitempty"`
+	CreatedAt string                    `protobuf:"bytes,10,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
+	UpdatedAt string                    `protobuf:"bytes,11,opt,name=updated_at,json=updatedAt,proto3" json:"updated_at,omitempty"`
+	Mode      ConnectionMode            `protobuf:"varint,12,opt,name=mode,proto3,enum=workfort.comsat.v1.ConnectionMode" json:"mode,omitempty"`
+	Status    TelephonyConnectionStatus `protobuf:"varint,13,opt,name=status,proto3,enum=workfort.comsat.v1.TelephonyConnectionStatus" json:"status,omitempty"`
+	// When the tokens last changed.
+	TokenUpdatedAt string `protobuf:"bytes,14,opt,name=token_updated_at,json=tokenUpdatedAt,proto3" json:"token_updated_at,omitempty"`
+	// The last webhook with a valid signature.
+	LastWebhookAt string `protobuf:"bytes,15,opt,name=last_webhook_at,json=lastWebhookAt,proto3" json:"last_webhook_at,omitempty"`
+	// What last went wrong, in short. Never a secret, a phone number or a provider's URL.
+	// Empty: nothing.
+	LastError string `protobuf:"bytes,16,opt,name=last_error,json=lastError,proto3" json:"last_error,omitempty"`
+	// What to enter at the provider for calls that come in:
+	// {canonical_webhook_base_url}/v1/webhooks/voice/{id}/inbound
+	InboundWebhookUrl string `protobuf:"bytes,17,opt,name=inbound_webhook_url,json=inboundWebhookUrl,proto3" json:"inbound_webhook_url,omitempty"`
+	// Countries whose numbers aren't international, as ISO 3166-1 alpha-2, such as "CA".
+	// Not calling codes: "+1" belongs to many countries. Never empty.
+	DomesticCountryCodes []string `protobuf:"bytes,18,rep,name=domestic_country_codes,json=domesticCountryCodes,proto3" json:"domestic_country_codes,omitempty"`
+	// After this many days a recording and its transcript expire, unless the voicemail node
+	// says something else.
+	VoicemailRetentionDays int32               `protobuf:"varint,19,opt,name=voicemail_retention_days,json=voicemailRetentionDays,proto3" json:"voicemail_retention_days,omitempty"`
+	InboundLimits          *InboundCallLimits  `protobuf:"bytes,20,opt,name=inbound_limits,json=inboundLimits,proto3" json:"inbound_limits,omitempty"`
+	OutboundLimits         *OutboundCallLimits `protobuf:"bytes,21,opt,name=outbound_limits,json=outboundLimits,proto3" json:"outbound_limits,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
 }
 
 func (x *TelephonyConnection) Reset() {
 	*x = TelephonyConnection{}
-	mi := &file_workfort_comsat_v1_connection_proto_msgTypes[0]
+	mi := &file_workfort_comsat_v1_connection_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -124,7 +314,7 @@ func (x *TelephonyConnection) String() string {
 func (*TelephonyConnection) ProtoMessage() {}
 
 func (x *TelephonyConnection) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_comsat_v1_connection_proto_msgTypes[0]
+	mi := &file_workfort_comsat_v1_connection_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -137,7 +327,7 @@ func (x *TelephonyConnection) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TelephonyConnection.ProtoReflect.Descriptor instead.
 func (*TelephonyConnection) Descriptor() ([]byte, []int) {
-	return file_workfort_comsat_v1_connection_proto_rawDescGZIP(), []int{0}
+	return file_workfort_comsat_v1_connection_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *TelephonyConnection) GetId() string {
@@ -224,6 +414,69 @@ func (x *TelephonyConnection) GetMode() ConnectionMode {
 	return ConnectionMode_CONNECTION_MODE_UNSPECIFIED
 }
 
+func (x *TelephonyConnection) GetStatus() TelephonyConnectionStatus {
+	if x != nil {
+		return x.Status
+	}
+	return TelephonyConnectionStatus_TELEPHONY_CONNECTION_STATUS_UNSPECIFIED
+}
+
+func (x *TelephonyConnection) GetTokenUpdatedAt() string {
+	if x != nil {
+		return x.TokenUpdatedAt
+	}
+	return ""
+}
+
+func (x *TelephonyConnection) GetLastWebhookAt() string {
+	if x != nil {
+		return x.LastWebhookAt
+	}
+	return ""
+}
+
+func (x *TelephonyConnection) GetLastError() string {
+	if x != nil {
+		return x.LastError
+	}
+	return ""
+}
+
+func (x *TelephonyConnection) GetInboundWebhookUrl() string {
+	if x != nil {
+		return x.InboundWebhookUrl
+	}
+	return ""
+}
+
+func (x *TelephonyConnection) GetDomesticCountryCodes() []string {
+	if x != nil {
+		return x.DomesticCountryCodes
+	}
+	return nil
+}
+
+func (x *TelephonyConnection) GetVoicemailRetentionDays() int32 {
+	if x != nil {
+		return x.VoicemailRetentionDays
+	}
+	return 0
+}
+
+func (x *TelephonyConnection) GetInboundLimits() *InboundCallLimits {
+	if x != nil {
+		return x.InboundLimits
+	}
+	return nil
+}
+
+func (x *TelephonyConnection) GetOutboundLimits() *OutboundCallLimits {
+	if x != nil {
+		return x.OutboundLimits
+	}
+	return nil
+}
+
 type ListTelephonyConnectionsResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Connections   []*TelephonyConnection `protobuf:"bytes,1,rep,name=connections,proto3" json:"connections,omitempty"`
@@ -233,7 +486,7 @@ type ListTelephonyConnectionsResponse struct {
 
 func (x *ListTelephonyConnectionsResponse) Reset() {
 	*x = ListTelephonyConnectionsResponse{}
-	mi := &file_workfort_comsat_v1_connection_proto_msgTypes[1]
+	mi := &file_workfort_comsat_v1_connection_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -245,7 +498,7 @@ func (x *ListTelephonyConnectionsResponse) String() string {
 func (*ListTelephonyConnectionsResponse) ProtoMessage() {}
 
 func (x *ListTelephonyConnectionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_comsat_v1_connection_proto_msgTypes[1]
+	mi := &file_workfort_comsat_v1_connection_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -258,7 +511,7 @@ func (x *ListTelephonyConnectionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListTelephonyConnectionsResponse.ProtoReflect.Descriptor instead.
 func (*ListTelephonyConnectionsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_comsat_v1_connection_proto_rawDescGZIP(), []int{1}
+	return file_workfort_comsat_v1_connection_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *ListTelephonyConnectionsResponse) GetConnections() []*TelephonyConnection {
@@ -291,13 +544,19 @@ type CreateTelephonyConnectionRequest struct {
 	// Empty: the default origin of the provider's adapter.
 	ApiOriginAllowlist []string `protobuf:"bytes,8,rep,name=api_origin_allowlist,json=apiOriginAllowlist,proto3" json:"api_origin_allowlist,omitempty"`
 	Enabled            bool     `protobuf:"varint,9,opt,name=enabled,proto3" json:"enabled,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// Empty: "US" and "CA".
+	DomesticCountryCodes []string `protobuf:"bytes,10,rep,name=domestic_country_codes,json=domesticCountryCodes,proto3" json:"domestic_country_codes,omitempty"`
+	// Absent: 30. There is always a limit: 0 is refused.
+	VoicemailRetentionDays *int32              `protobuf:"varint,11,opt,name=voicemail_retention_days,json=voicemailRetentionDays,proto3,oneof" json:"voicemail_retention_days,omitempty"`
+	InboundLimits          *InboundCallLimits  `protobuf:"bytes,12,opt,name=inbound_limits,json=inboundLimits,proto3" json:"inbound_limits,omitempty"`
+	OutboundLimits         *OutboundCallLimits `protobuf:"bytes,13,opt,name=outbound_limits,json=outboundLimits,proto3" json:"outbound_limits,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
 }
 
 func (x *CreateTelephonyConnectionRequest) Reset() {
 	*x = CreateTelephonyConnectionRequest{}
-	mi := &file_workfort_comsat_v1_connection_proto_msgTypes[2]
+	mi := &file_workfort_comsat_v1_connection_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -309,7 +568,7 @@ func (x *CreateTelephonyConnectionRequest) String() string {
 func (*CreateTelephonyConnectionRequest) ProtoMessage() {}
 
 func (x *CreateTelephonyConnectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_comsat_v1_connection_proto_msgTypes[2]
+	mi := &file_workfort_comsat_v1_connection_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -322,7 +581,7 @@ func (x *CreateTelephonyConnectionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateTelephonyConnectionRequest.ProtoReflect.Descriptor instead.
 func (*CreateTelephonyConnectionRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_comsat_v1_connection_proto_rawDescGZIP(), []int{2}
+	return file_workfort_comsat_v1_connection_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *CreateTelephonyConnectionRequest) GetProvider() string {
@@ -388,6 +647,34 @@ func (x *CreateTelephonyConnectionRequest) GetEnabled() bool {
 	return false
 }
 
+func (x *CreateTelephonyConnectionRequest) GetDomesticCountryCodes() []string {
+	if x != nil {
+		return x.DomesticCountryCodes
+	}
+	return nil
+}
+
+func (x *CreateTelephonyConnectionRequest) GetVoicemailRetentionDays() int32 {
+	if x != nil && x.VoicemailRetentionDays != nil {
+		return *x.VoicemailRetentionDays
+	}
+	return 0
+}
+
+func (x *CreateTelephonyConnectionRequest) GetInboundLimits() *InboundCallLimits {
+	if x != nil {
+		return x.InboundLimits
+	}
+	return nil
+}
+
+func (x *CreateTelephonyConnectionRequest) GetOutboundLimits() *OutboundCallLimits {
+	if x != nil {
+		return x.OutboundLimits
+	}
+	return nil
+}
+
 // UpdateTelephonyConnectionRequest is a PATCH. It has no tokens: those change only
 // with RotateTelephonyConnectionTokenRequest.
 type UpdateTelephonyConnectionRequest struct {
@@ -400,13 +687,20 @@ type UpdateTelephonyConnectionRequest struct {
 	// an origin. Set enabled to false to stop using it.
 	ApiOriginAllowlist []string `protobuf:"bytes,3,rep,name=api_origin_allowlist,json=apiOriginAllowlist,proto3" json:"api_origin_allowlist,omitempty"`
 	Enabled            *bool    `protobuf:"varint,4,opt,name=enabled,proto3,oneof" json:"enabled,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// Replaces the whole list. Empty is the same as left out.
+	DomesticCountryCodes []string `protobuf:"bytes,5,rep,name=domestic_country_codes,json=domesticCountryCodes,proto3" json:"domestic_country_codes,omitempty"`
+	// 0 is refused. Recordings that are already there keep their expires_at.
+	VoicemailRetentionDays *int32 `protobuf:"varint,6,opt,name=voicemail_retention_days,json=voicemailRetentionDays,proto3,oneof" json:"voicemail_retention_days,omitempty"`
+	// Each replaces both of its numbers.
+	InboundLimits  *InboundCallLimits  `protobuf:"bytes,7,opt,name=inbound_limits,json=inboundLimits,proto3" json:"inbound_limits,omitempty"`
+	OutboundLimits *OutboundCallLimits `protobuf:"bytes,8,opt,name=outbound_limits,json=outboundLimits,proto3" json:"outbound_limits,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *UpdateTelephonyConnectionRequest) Reset() {
 	*x = UpdateTelephonyConnectionRequest{}
-	mi := &file_workfort_comsat_v1_connection_proto_msgTypes[3]
+	mi := &file_workfort_comsat_v1_connection_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -418,7 +712,7 @@ func (x *UpdateTelephonyConnectionRequest) String() string {
 func (*UpdateTelephonyConnectionRequest) ProtoMessage() {}
 
 func (x *UpdateTelephonyConnectionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_comsat_v1_connection_proto_msgTypes[3]
+	mi := &file_workfort_comsat_v1_connection_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -431,7 +725,7 @@ func (x *UpdateTelephonyConnectionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateTelephonyConnectionRequest.ProtoReflect.Descriptor instead.
 func (*UpdateTelephonyConnectionRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_comsat_v1_connection_proto_rawDescGZIP(), []int{3}
+	return file_workfort_comsat_v1_connection_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *UpdateTelephonyConnectionRequest) GetDisplayName() string {
@@ -462,6 +756,34 @@ func (x *UpdateTelephonyConnectionRequest) GetEnabled() bool {
 	return false
 }
 
+func (x *UpdateTelephonyConnectionRequest) GetDomesticCountryCodes() []string {
+	if x != nil {
+		return x.DomesticCountryCodes
+	}
+	return nil
+}
+
+func (x *UpdateTelephonyConnectionRequest) GetVoicemailRetentionDays() int32 {
+	if x != nil && x.VoicemailRetentionDays != nil {
+		return *x.VoicemailRetentionDays
+	}
+	return 0
+}
+
+func (x *UpdateTelephonyConnectionRequest) GetInboundLimits() *InboundCallLimits {
+	if x != nil {
+		return x.InboundLimits
+	}
+	return nil
+}
+
+func (x *UpdateTelephonyConnectionRequest) GetOutboundLimits() *OutboundCallLimits {
+	if x != nil {
+		return x.OutboundLimits
+	}
+	return nil
+}
+
 // RotateTelephonyConnectionTokenRequest changes the tokens of a connection in one
 // transaction. What is set is done in this order:
 //  1. secondary_auth_token or credential_ref is stored as the secondary token, in
@@ -490,7 +812,7 @@ type RotateTelephonyConnectionTokenRequest struct {
 
 func (x *RotateTelephonyConnectionTokenRequest) Reset() {
 	*x = RotateTelephonyConnectionTokenRequest{}
-	mi := &file_workfort_comsat_v1_connection_proto_msgTypes[4]
+	mi := &file_workfort_comsat_v1_connection_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -502,7 +824,7 @@ func (x *RotateTelephonyConnectionTokenRequest) String() string {
 func (*RotateTelephonyConnectionTokenRequest) ProtoMessage() {}
 
 func (x *RotateTelephonyConnectionTokenRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_comsat_v1_connection_proto_msgTypes[4]
+	mi := &file_workfort_comsat_v1_connection_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -515,7 +837,7 @@ func (x *RotateTelephonyConnectionTokenRequest) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use RotateTelephonyConnectionTokenRequest.ProtoReflect.Descriptor instead.
 func (*RotateTelephonyConnectionTokenRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_comsat_v1_connection_proto_rawDescGZIP(), []int{4}
+	return file_workfort_comsat_v1_connection_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *RotateTelephonyConnectionTokenRequest) GetSecondaryAuthToken() string {
@@ -550,7 +872,13 @@ var File_workfort_comsat_v1_connection_proto protoreflect.FileDescriptor
 
 const file_workfort_comsat_v1_connection_proto_rawDesc = "" +
 	"\n" +
-	"#workfort/comsat/v1/connection.proto\x12\x12workfort.comsat.v1\"\xf2\x03\n" +
+	"#workfort/comsat/v1/connection.proto\x12\x12workfort.comsat.v1\"y\n" +
+	"\x11InboundCallLimits\x12-\n" +
+	"\x13per_caller_per_hour\x18\x01 \x01(\x05R\x10perCallerPerHour\x125\n" +
+	"\x17per_connection_per_hour\x18\x02 \x01(\x05R\x14perConnectionPerHour\"\x95\x01\n" +
+	"\x12OutboundCallLimits\x12A\n" +
+	"\x1dmax_concurrent_outbound_calls\x18\x01 \x01(\x05R\x1amaxConcurrentOutboundCalls\x12<\n" +
+	"\x1bmax_outbound_calls_per_hour\x18\x02 \x01(\x05R\x17maxOutboundCallsPerHour\"\xe9\a\n" +
 	"\x13TelephonyConnection\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1a\n" +
 	"\bprovider\x18\x02 \x01(\tR\bprovider\x12!\n" +
@@ -567,9 +895,19 @@ const file_workfort_comsat_v1_connection_proto_rawDesc = "" +
 	" \x01(\tR\tcreatedAt\x12\x1d\n" +
 	"\n" +
 	"updated_at\x18\v \x01(\tR\tupdatedAt\x126\n" +
-	"\x04mode\x18\f \x01(\x0e2\".workfort.comsat.v1.ConnectionModeR\x04mode\"m\n" +
+	"\x04mode\x18\f \x01(\x0e2\".workfort.comsat.v1.ConnectionModeR\x04mode\x12E\n" +
+	"\x06status\x18\r \x01(\x0e2-.workfort.comsat.v1.TelephonyConnectionStatusR\x06status\x12(\n" +
+	"\x10token_updated_at\x18\x0e \x01(\tR\x0etokenUpdatedAt\x12&\n" +
+	"\x0flast_webhook_at\x18\x0f \x01(\tR\rlastWebhookAt\x12\x1d\n" +
+	"\n" +
+	"last_error\x18\x10 \x01(\tR\tlastError\x12.\n" +
+	"\x13inbound_webhook_url\x18\x11 \x01(\tR\x11inboundWebhookUrl\x124\n" +
+	"\x16domestic_country_codes\x18\x12 \x03(\tR\x14domesticCountryCodes\x128\n" +
+	"\x18voicemail_retention_days\x18\x13 \x01(\x05R\x16voicemailRetentionDays\x12L\n" +
+	"\x0einbound_limits\x18\x14 \x01(\v2%.workfort.comsat.v1.InboundCallLimitsR\rinboundLimits\x12O\n" +
+	"\x0foutbound_limits\x18\x15 \x01(\v2&.workfort.comsat.v1.OutboundCallLimitsR\x0eoutboundLimits\"m\n" +
 	" ListTelephonyConnectionsResponse\x12I\n" +
-	"\vconnections\x18\x01 \x03(\v2'.workfort.comsat.v1.TelephonyConnectionR\vconnections\"\xa5\x03\n" +
+	"\vconnections\x18\x01 \x03(\v2'.workfort.comsat.v1.TelephonyConnectionR\vconnections\"\xd6\x05\n" +
 	" CreateTelephonyConnectionRequest\x12\x1a\n" +
 	"\bprovider\x18\x01 \x01(\tR\bprovider\x12!\n" +
 	"\fdisplay_name\x18\x02 \x01(\tR\vdisplayName\x12\x1f\n" +
@@ -581,17 +919,28 @@ const file_workfort_comsat_v1_connection_proto_rawDesc = "" +
 	"\x14secondary_auth_token\x18\x06 \x01(\tB\x03\x80\x01\x01R\x12secondaryAuthToken\x12*\n" +
 	"\x0ecredential_ref\x18\a \x01(\tH\x00R\rcredentialRef\x88\x01\x01\x120\n" +
 	"\x14api_origin_allowlist\x18\b \x03(\tR\x12apiOriginAllowlist\x12\x18\n" +
-	"\aenabled\x18\t \x01(\bR\aenabledB\x11\n" +
-	"\x0f_credential_ref\"\x99\x02\n" +
+	"\aenabled\x18\t \x01(\bR\aenabled\x124\n" +
+	"\x16domestic_country_codes\x18\n" +
+	" \x03(\tR\x14domesticCountryCodes\x12=\n" +
+	"\x18voicemail_retention_days\x18\v \x01(\x05H\x01R\x16voicemailRetentionDays\x88\x01\x01\x12L\n" +
+	"\x0einbound_limits\x18\f \x01(\v2%.workfort.comsat.v1.InboundCallLimitsR\rinboundLimits\x12O\n" +
+	"\x0foutbound_limits\x18\r \x01(\v2&.workfort.comsat.v1.OutboundCallLimitsR\x0eoutboundLimitsB\x11\n" +
+	"\x0f_credential_refB\x1b\n" +
+	"\x19_voicemail_retention_days\"\xca\x04\n" +
 	" UpdateTelephonyConnectionRequest\x12&\n" +
 	"\fdisplay_name\x18\x01 \x01(\tH\x00R\vdisplayName\x88\x01\x01\x12@\n" +
 	"\x1acanonical_webhook_base_url\x18\x02 \x01(\tH\x01R\x17canonicalWebhookBaseUrl\x88\x01\x01\x120\n" +
 	"\x14api_origin_allowlist\x18\x03 \x03(\tR\x12apiOriginAllowlist\x12\x1d\n" +
-	"\aenabled\x18\x04 \x01(\bH\x02R\aenabled\x88\x01\x01B\x0f\n" +
+	"\aenabled\x18\x04 \x01(\bH\x02R\aenabled\x88\x01\x01\x124\n" +
+	"\x16domestic_country_codes\x18\x05 \x03(\tR\x14domesticCountryCodes\x12=\n" +
+	"\x18voicemail_retention_days\x18\x06 \x01(\x05H\x03R\x16voicemailRetentionDays\x88\x01\x01\x12L\n" +
+	"\x0einbound_limits\x18\a \x01(\v2%.workfort.comsat.v1.InboundCallLimitsR\rinboundLimits\x12O\n" +
+	"\x0foutbound_limits\x18\b \x01(\v2&.workfort.comsat.v1.OutboundCallLimitsR\x0eoutboundLimitsB\x0f\n" +
 	"\r_display_nameB\x1d\n" +
 	"\x1b_canonical_webhook_base_urlB\n" +
 	"\n" +
-	"\b_enabled\"\xf3\x01\n" +
+	"\b_enabledB\x1b\n" +
+	"\x19_voicemail_retention_days\"\xf3\x01\n" +
 	"%RotateTelephonyConnectionTokenRequest\x125\n" +
 	"\x14secondary_auth_token\x18\x01 \x01(\tB\x03\x80\x01\x01R\x12secondaryAuthToken\x12*\n" +
 	"\x0ecredential_ref\x18\x02 \x01(\tH\x00R\rcredentialRef\x88\x01\x01\x12+\n" +
@@ -601,7 +950,13 @@ const file_workfort_comsat_v1_connection_proto_rawDesc = "" +
 	"\x0eConnectionMode\x12\x1f\n" +
 	"\x1bCONNECTION_MODE_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13CONNECTION_MODE_BYO\x10\x01\x12\x1b\n" +
-	"\x17CONNECTION_MODE_MANAGED\x10\x02B?Z=github.com/Work-Fort/Proto/gen/go/workfort/comsat/v1;comsatv1b\x06proto3"
+	"\x17CONNECTION_MODE_MANAGED\x10\x02*\xed\x01\n" +
+	"\x19TelephonyConnectionStatus\x12+\n" +
+	"'TELEPHONY_CONNECTION_STATUS_UNSPECIFIED\x10\x00\x12&\n" +
+	"\"TELEPHONY_CONNECTION_STATUS_ACTIVE\x10\x01\x12*\n" +
+	"&TELEPHONY_CONNECTION_STATUS_UNVERIFIED\x10\x02\x12%\n" +
+	"!TELEPHONY_CONNECTION_STATUS_ERROR\x10\x03\x12(\n" +
+	"$TELEPHONY_CONNECTION_STATUS_DISABLED\x10\x04B?Z=github.com/Work-Fort/Proto/gen/go/workfort/comsat/v1;comsatv1b\x06proto3"
 
 var (
 	file_workfort_comsat_v1_connection_proto_rawDescOnce sync.Once
@@ -615,24 +970,34 @@ func file_workfort_comsat_v1_connection_proto_rawDescGZIP() []byte {
 	return file_workfort_comsat_v1_connection_proto_rawDescData
 }
 
-var file_workfort_comsat_v1_connection_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_workfort_comsat_v1_connection_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_workfort_comsat_v1_connection_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
+var file_workfort_comsat_v1_connection_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_workfort_comsat_v1_connection_proto_goTypes = []any{
 	(ConnectionMode)(0),                           // 0: workfort.comsat.v1.ConnectionMode
-	(*TelephonyConnection)(nil),                   // 1: workfort.comsat.v1.TelephonyConnection
-	(*ListTelephonyConnectionsResponse)(nil),      // 2: workfort.comsat.v1.ListTelephonyConnectionsResponse
-	(*CreateTelephonyConnectionRequest)(nil),      // 3: workfort.comsat.v1.CreateTelephonyConnectionRequest
-	(*UpdateTelephonyConnectionRequest)(nil),      // 4: workfort.comsat.v1.UpdateTelephonyConnectionRequest
-	(*RotateTelephonyConnectionTokenRequest)(nil), // 5: workfort.comsat.v1.RotateTelephonyConnectionTokenRequest
+	(TelephonyConnectionStatus)(0),                // 1: workfort.comsat.v1.TelephonyConnectionStatus
+	(*InboundCallLimits)(nil),                     // 2: workfort.comsat.v1.InboundCallLimits
+	(*OutboundCallLimits)(nil),                    // 3: workfort.comsat.v1.OutboundCallLimits
+	(*TelephonyConnection)(nil),                   // 4: workfort.comsat.v1.TelephonyConnection
+	(*ListTelephonyConnectionsResponse)(nil),      // 5: workfort.comsat.v1.ListTelephonyConnectionsResponse
+	(*CreateTelephonyConnectionRequest)(nil),      // 6: workfort.comsat.v1.CreateTelephonyConnectionRequest
+	(*UpdateTelephonyConnectionRequest)(nil),      // 7: workfort.comsat.v1.UpdateTelephonyConnectionRequest
+	(*RotateTelephonyConnectionTokenRequest)(nil), // 8: workfort.comsat.v1.RotateTelephonyConnectionTokenRequest
 }
 var file_workfort_comsat_v1_connection_proto_depIdxs = []int32{
 	0, // 0: workfort.comsat.v1.TelephonyConnection.mode:type_name -> workfort.comsat.v1.ConnectionMode
-	1, // 1: workfort.comsat.v1.ListTelephonyConnectionsResponse.connections:type_name -> workfort.comsat.v1.TelephonyConnection
-	2, // [2:2] is the sub-list for method output_type
-	2, // [2:2] is the sub-list for method input_type
-	2, // [2:2] is the sub-list for extension type_name
-	2, // [2:2] is the sub-list for extension extendee
-	0, // [0:2] is the sub-list for field type_name
+	1, // 1: workfort.comsat.v1.TelephonyConnection.status:type_name -> workfort.comsat.v1.TelephonyConnectionStatus
+	2, // 2: workfort.comsat.v1.TelephonyConnection.inbound_limits:type_name -> workfort.comsat.v1.InboundCallLimits
+	3, // 3: workfort.comsat.v1.TelephonyConnection.outbound_limits:type_name -> workfort.comsat.v1.OutboundCallLimits
+	4, // 4: workfort.comsat.v1.ListTelephonyConnectionsResponse.connections:type_name -> workfort.comsat.v1.TelephonyConnection
+	2, // 5: workfort.comsat.v1.CreateTelephonyConnectionRequest.inbound_limits:type_name -> workfort.comsat.v1.InboundCallLimits
+	3, // 6: workfort.comsat.v1.CreateTelephonyConnectionRequest.outbound_limits:type_name -> workfort.comsat.v1.OutboundCallLimits
+	2, // 7: workfort.comsat.v1.UpdateTelephonyConnectionRequest.inbound_limits:type_name -> workfort.comsat.v1.InboundCallLimits
+	3, // 8: workfort.comsat.v1.UpdateTelephonyConnectionRequest.outbound_limits:type_name -> workfort.comsat.v1.OutboundCallLimits
+	9, // [9:9] is the sub-list for method output_type
+	9, // [9:9] is the sub-list for method input_type
+	9, // [9:9] is the sub-list for extension type_name
+	9, // [9:9] is the sub-list for extension extendee
+	0, // [0:9] is the sub-list for field type_name
 }
 
 func init() { file_workfort_comsat_v1_connection_proto_init() }
@@ -640,16 +1005,16 @@ func file_workfort_comsat_v1_connection_proto_init() {
 	if File_workfort_comsat_v1_connection_proto != nil {
 		return
 	}
-	file_workfort_comsat_v1_connection_proto_msgTypes[2].OneofWrappers = []any{}
-	file_workfort_comsat_v1_connection_proto_msgTypes[3].OneofWrappers = []any{}
 	file_workfort_comsat_v1_connection_proto_msgTypes[4].OneofWrappers = []any{}
+	file_workfort_comsat_v1_connection_proto_msgTypes[5].OneofWrappers = []any{}
+	file_workfort_comsat_v1_connection_proto_msgTypes[6].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_comsat_v1_connection_proto_rawDesc), len(file_workfort_comsat_v1_connection_proto_rawDesc)),
-			NumEnums:      1,
-			NumMessages:   5,
+			NumEnums:      2,
+			NumMessages:   7,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

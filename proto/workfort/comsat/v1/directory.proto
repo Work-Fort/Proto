@@ -1,0 +1,175 @@
+syntax = "proto3";
+
+package workfort.comsat.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/comsat/v1;comsatv1";
+
+// The people whom Comsat may call, and groups of them. connection.proto has the rules
+// for requests, permissions and refusals.
+//
+// REST, snake_case ProtoJSON, Cache-Control: private, no-store:
+//   GET    /v1/people                       query ListForwardingPeopleRequest
+//                                           -> ListForwardingPeopleResponse
+//   POST   /v1/people                       CreateForwardingPersonRequest
+//                                           -> 201 ForwardingPerson
+//   GET    /v1/people/{person_id}           -> ForwardingPerson
+//   PATCH  /v1/people/{person_id}           UpdateForwardingPersonRequest
+//                                           -> ForwardingPerson
+//   DELETE /v1/people/{person_id}           -> 204; 409 while something uses it
+//   GET    /v1/ring-groups                  query ListRingGroupsRequest
+//                                           -> ListRingGroupsResponse
+//   POST   /v1/ring-groups                  CreateRingGroupRequest -> 201 RingGroup
+//   GET    /v1/ring-groups/{ring_group_id}  -> RingGroup
+//   PUT    /v1/ring-groups/{ring_group_id}  UpdateRingGroupRequest -> RingGroup
+//   DELETE /v1/ring-groups/{ring_group_id}  -> 204; 409 while something uses it
+//
+// The numbers here are the only ones that Comsat ever dials. Nothing that a caller
+// types, says or sends, and nothing in a ticket or an escalation, becomes a number to
+// dial. The number shown to the person is always one of the Fort's own.
+//
+// Right before each dial Comsat checks the person again: still there, enabled, not in
+// do-not-disturb, in a shift, and allowed when the number is international. Somebody who
+// fails that is skipped.
+
+// ForwardingPerson is a person whom an admin has entered with a number.
+message ForwardingPerson {
+  string id = 1;
+  string display_name = 2;
+  string e164 = 3;
+  // The user of the Fort that this is. Only informative: it gives no right. Empty: none.
+  string workfort_user_id = 4;
+  // When false (or left out), never called.
+  bool enabled = 5;
+  // Do not disturb: not called for now.
+  bool dnd = 6;
+  // Called only during a shift of this Schedule. Empty: at any time.
+  string schedule_id = 7;
+  // How long the phone rings, when a node or group says nothing else. 5 to 60.
+  int32 default_ring_timeout_sec = 8;
+  // Set by Comsat: the number is in none of the domestic_country_codes of the connection
+  // that would dial it. With several connections, true when that holds for any.
+  bool is_international = 9;
+  // An admin allows calls to this number although it is international. Without it an
+  // international number is stored but never dialed.
+  bool international_opt_in = 10;
+  // The person must press 1 to take the call, so that the voicemail of their own phone
+  // can't. Always sent in an answer.
+  optional bool screen_calls = 11;
+  string created_at = 12;
+  string updated_at = 13;
+}
+
+// ListForwardingPeopleRequest is the query of GET /v1/people.
+message ListForwardingPeopleRequest {
+  int32 page_size = 1;
+  string cursor = 2;
+}
+
+message ListForwardingPeopleResponse {
+  repeated ForwardingPerson people = 1;
+  string next_cursor = 2;
+}
+
+message CreateForwardingPersonRequest {
+  // Required.
+  string display_name = 1;
+  // Required.
+  string e164 = 2;
+  string workfort_user_id = 3;
+  bool enabled = 4;
+  bool dnd = 5;
+  string schedule_id = 6;
+  // 0: 20.
+  int32 default_ring_timeout_sec = 7;
+  bool international_opt_in = 8;
+  // Absent: true.
+  optional bool screen_calls = 9;
+}
+
+// UpdateForwardingPersonRequest is a PATCH.
+message UpdateForwardingPersonRequest {
+  // Empty is refused.
+  optional string display_name = 1;
+  // Empty is refused.
+  optional string e164 = 2;
+  // Empty: none any more.
+  optional string workfort_user_id = 3;
+  optional bool enabled = 4;
+  optional bool dnd = 5;
+  // Empty: none any more.
+  optional string schedule_id = 6;
+  // 0: 20.
+  optional int32 default_ring_timeout_sec = 7;
+  optional bool international_opt_in = 8;
+  optional bool screen_calls = 9;
+}
+
+// RingStrategy is the order in which the available members of a group are called.
+enum RingStrategy {
+  // Refused in a request.
+  RING_STRATEGY_UNSPECIFIED = 0;
+  // All at once, up to 10. Each counts against max_dial_legs.
+  RING_STRATEGY_SIMULTANEOUS = 1;
+  // One after the other, in the order of the list.
+  RING_STRATEGY_SEQUENTIAL = 2;
+  // One after the other, and each call starts with the next member. Comsat stores whose
+  // turn it is, so a restart or a repeated webhook changes nothing.
+  RING_STRATEGY_ROUND_ROBIN = 3;
+}
+
+// RingGroup is a flat list of people. A group can't contain a group.
+message RingGroup {
+  string id = 1;
+  string name = 2;
+  RingStrategy strategy = 3;
+  // IDs of ForwardingPerson, in order, each once.
+  repeated string member_person_ids = 4;
+  // Spoken to the caller before the phones ring. Empty: nothing.
+  string announcement_text = 5;
+  // How long each phone rings. 0: default_ring_timeout_sec of each person, and for
+  // SIMULTANEOUS the longest of them.
+  int32 ring_timeout_sec = 6;
+  // Instead of screen_calls of each person. Absent, also in an answer: as each person
+  // says.
+  optional bool screen_calls = 7;
+  string created_at = 8;
+  string updated_at = 9;
+}
+
+// ListRingGroupsRequest is the query of GET /v1/ring-groups.
+message ListRingGroupsRequest {
+  int32 page_size = 1;
+  string cursor = 2;
+}
+
+message ListRingGroupsResponse {
+  repeated RingGroup ring_groups = 1;
+  string next_cursor = 2;
+}
+
+// CreateRingGroupRequest has the fields of RingGroup, with the same meaning.
+message CreateRingGroupRequest {
+  // Required.
+  string name = 1;
+  // Required.
+  RingStrategy strategy = 2;
+  // SIMULTANEOUS: at most 10.
+  repeated string member_person_ids = 3;
+  string announcement_text = 4;
+  int32 ring_timeout_sec = 5;
+  optional bool screen_calls = 6;
+}
+
+// UpdateRingGroupRequest is a PUT: it replaces everything, and what is left out is as
+// in CreateRingGroupRequest.
+message UpdateRingGroupRequest {
+  // Required.
+  string name = 1;
+  // Required.
+  RingStrategy strategy = 2;
+  // SIMULTANEOUS: at most 10.
+  repeated string member_person_ids = 3;
+  string announcement_text = 4;
+  int32 ring_timeout_sec = 5;
+  optional bool screen_calls = 6;
+}

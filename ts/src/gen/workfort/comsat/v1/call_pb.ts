@@ -4,13 +4,15 @@
 
 import type { GenEnum, GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { enumDesc, fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
+import type { CallFlowNodeType } from "./call_flow_pb.js";
+import { file_workfort_comsat_v1_call_flow } from "./call_flow_pb.js";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file workfort/comsat/v1/call.proto.
  */
 export const file_workfort_comsat_v1_call: GenFile = /*@__PURE__*/
-  fileDesc("Ch13b3JrZm9ydC9jb21zYXQvdjEvY2FsbC5wcm90bxISd29ya2ZvcnQuY29tc2F0LnYxInYKGVVudHJ1c3RlZENhbGxlclRyYW5zY3JpcHQSEQoEdGV4dBgBIAEoCUIDgAEBEhAKCGxhbmd1YWdlGAIgASgJEjQKBnN0YXR1cxgDIAEoDjIkLndvcmtmb3J0LmNvbXNhdC52MS5UcmFuc2NyaXB0U3RhdHVzIuUBCg9Wb2ljZW1haWxSZWNvcmQSHgoWcHJvdmlkZXJfcmVjb3JkaW5nX3NpZBgBIAEoCRIYChBkdXJhdGlvbl9zZWNvbmRzGAIgASgFEhoKEmZsb3dfYXR0YWNobWVudF9pZBgDIAEoCRIbChNwcm92aWRlcl9kZWxldGVkX2F0GAQgASgJEhIKCmV4cGlyZXNfYXQYBSABKAkSSwoUdW50cnVzdGVkX3RyYW5zY3JpcHQYBiABKAsyLS53b3JrZm9ydC5jb21zYXQudjEuVW50cnVzdGVkQ2FsbGVyVHJhbnNjcmlwdCKXBAoJVm9pY2VDYWxsEgoKAmlkGAEgASgJEhUKDWNvbm5lY3Rpb25faWQYAiABKAkSFwoPcGhvbmVfbnVtYmVyX2lkGAMgASgJEhAKCHJvdXRlX2lkGAQgASgJEhkKEXByb3ZpZGVyX2NhbGxfc2lkGAUgASgJEhMKC2NhbGxlZF9lMTY0GAYgASgJEh4KFnVudmVyaWZpZWRfY2FsbGVyX2UxNjQYByABKAkSEAoIaXZyX3BhdGgYCCADKAkSNQoHb3V0Y29tZRgJIAEoDjIkLndvcmtmb3J0LmNvbXNhdC52MS5Wb2ljZUNhbGxPdXRjb21lEj8KEXJlY29yZGluZ19jb25zZW50GAogASgOMiQud29ya2ZvcnQuY29tc2F0LnYxLlJlY29yZGluZ0NvbnNlbnQSGQoRZmxvd193b3JrX2l0ZW1faWQYCyABKAkSQQoPZGVsaXZlcnlfc3RhdHVzGAwgASgOMigud29ya2ZvcnQuY29tc2F0LnYxLlRpY2tldERlbGl2ZXJ5U3RhdHVzEjYKCXZvaWNlbWFpbBgNIAEoCzIjLndvcmtmb3J0LmNvbXNhdC52MS5Wb2ljZW1haWxSZWNvcmQSEgoKc3RhcnRlZF9hdBgOIAEoCRIQCghlbmRlZF9hdBgPIAEoCRISCgpjcmVhdGVkX2F0GBAgASgJEhIKCnVwZGF0ZWRfYXQYESABKAkiOgoVTGlzdFZvaWNlQ2FsbHNSZXF1ZXN0EhEKCXBhZ2Vfc2l6ZRgBIAEoBRIOCgZjdXJzb3IYAiABKAkiWwoWTGlzdFZvaWNlQ2FsbHNSZXNwb25zZRIsCgVjYWxscxgBIAMoCzIdLndvcmtmb3J0LmNvbXNhdC52MS5Wb2ljZUNhbGwSEwoLbmV4dF9jdXJzb3IYAiABKAkiQwoUR2V0Vm9pY2VDYWxsUmVzcG9uc2USKwoEY2FsbBgBIAEoCzIdLndvcmtmb3J0LmNvbXNhdC52MS5Wb2ljZUNhbGwqgAIKEFZvaWNlQ2FsbE91dGNvbWUSIgoeVk9JQ0VfQ0FMTF9PVVRDT01FX1VOU1BFQ0lGSUVEEAASIAocVk9JQ0VfQ0FMTF9PVVRDT01FX1ZPSUNFTUFJTBABEh8KG1ZPSUNFX0NBTExfT1VUQ09NRV9DQUxMQkFDSxACEiAKHFZPSUNFX0NBTExfT1VUQ09NRV9GT1JXQVJERUQQAxIfChtWT0lDRV9DQUxMX09VVENPTUVfTk9fSU5QVVQQBBIjCh9WT0lDRV9DQUxMX09VVENPTUVfUkFURV9MSU1JVEVEEAUSHQoZVk9JQ0VfQ0FMTF9PVVRDT01FX0ZBSUxFRBAGKnQKEFJlY29yZGluZ0NvbnNlbnQSIQodUkVDT1JESU5HX0NPTlNFTlRfVU5TUEVDSUZJRUQQABIdChlSRUNPUkRJTkdfQ09OU0VOVF9HUkFOVEVEEAESHgoaUkVDT1JESU5HX0NPTlNFTlRfREVDTElORUQQAirOAQoUVGlja2V0RGVsaXZlcnlTdGF0dXMSJgoiVElDS0VUX0RFTElWRVJZX1NUQVRVU19VTlNQRUNJRklFRBAAEiIKHlRJQ0tFVF9ERUxJVkVSWV9TVEFUVVNfUEVORElORxABEiIKHlRJQ0tFVF9ERUxJVkVSWV9TVEFUVVNfQ1JFQVRFRBACEiMKH1RJQ0tFVF9ERUxJVkVSWV9TVEFUVVNfRU5SSUNIRUQQAxIhCh1USUNLRVRfREVMSVZFUllfU1RBVFVTX0ZBSUxFRBAEKrMBChBUcmFuc2NyaXB0U3RhdHVzEiEKHVRSQU5TQ1JJUFRfU1RBVFVTX1VOU1BFQ0lGSUVEEAASHQoZVFJBTlNDUklQVF9TVEFUVVNfUEVORElORxABEh8KG1RSQU5TQ1JJUFRfU1RBVFVTX0NPTVBMRVRFRBACEhwKGFRSQU5TQ1JJUFRfU1RBVFVTX0ZBSUxFRBADEh4KGlRSQU5TQ1JJUFRfU1RBVFVTX0RFQ0xJTkVEEARCP1o9Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2NvbXNhdC92MTtjb21zYXR2MWIGcHJvdG8z");
+  fileDesc("Ch13b3JrZm9ydC9jb21zYXQvdjEvY2FsbC5wcm90bxISd29ya2ZvcnQuY29tc2F0LnYxInYKGVVudHJ1c3RlZENhbGxlclRyYW5zY3JpcHQSEQoEdGV4dBgBIAEoCUIDgAEBEhAKCGxhbmd1YWdlGAIgASgJEjQKBnN0YXR1cxgDIAEoDjIkLndvcmtmb3J0LmNvbXNhdC52MS5UcmFuc2NyaXB0U3RhdHVzIqQCCg9Wb2ljZW1haWxSZWNvcmQSHgoWcHJvdmlkZXJfcmVjb3JkaW5nX3NpZBgBIAEoCRIYChBkdXJhdGlvbl9zZWNvbmRzGAIgASgFEhoKEmZsb3dfYXR0YWNobWVudF9pZBgDIAEoCRIbChNwcm92aWRlcl9kZWxldGVkX2F0GAQgASgJEhIKCmV4cGlyZXNfYXQYBSABKAkSSwoUdW50cnVzdGVkX3RyYW5zY3JpcHQYBiABKAsyLS53b3JrZm9ydC5jb21zYXQudjEuVW50cnVzdGVkQ2FsbGVyVHJhbnNjcmlwdBI9ChByZWNvcmRpbmdfc3RhdHVzGAcgASgOMiMud29ya2ZvcnQuY29tc2F0LnYxLlJlY29yZGluZ1N0YXR1cyJRChVWb2ljZW1haWxQbGF5YmFja0xpbmsSEAoDdXJsGAEgASgJQgOAAQESEgoKZXhwaXJlc19hdBgCIAEoCRISCgptZWRpYV90eXBlGAMgASgJInwKDENhbGxQYXRoUmluZxIRCglwZXJzb25faWQYASABKAkSEwoLcGVyc29uX25hbWUYAiABKAkSLgoGcmVzdWx0GAMgASgOMh4ud29ya2ZvcnQuY29tc2F0LnYxLlJpbmdSZXN1bHQSFAoMcmluZ19zZWNvbmRzGAQgASgFItsBCgxDYWxsUGF0aFN0ZXASDwoHbm9kZV9pZBgBIAEoCRI3Cglub2RlX3R5cGUYAiABKA4yJC53b3JrZm9ydC5jb21zYXQudjEuQ2FsbEZsb3dOb2RlVHlwZRISCgpub2RlX2xhYmVsGAMgASgJEhQKDGJyYW5jaF90YWtlbhgEIAEoCRISCgptZW51X2RpZ2l0GAUgASgJEi8KBXJpbmdzGAYgAygLMiAud29ya2ZvcnQuY29tc2F0LnYxLkNhbGxQYXRoUmluZxISCgplbnRlcmVkX2F0GAcgASgJIqMHCglWb2ljZUNhbGwSCgoCaWQYASABKAkSFQoNY29ubmVjdGlvbl9pZBgCIAEoCRIXCg9waG9uZV9udW1iZXJfaWQYAyABKAkSHAoUY2FsbF9mbG93X3ZlcnNpb25faWQYBCABKAkSGQoRcHJvdmlkZXJfY2FsbF9zaWQYBSABKAkSEwoLY2FsbGVkX2UxNjQYBiABKAkSHgoWdW52ZXJpZmllZF9jYWxsZXJfZTE2NBgHIAEoCRI0CgpwYXRoX3RyYWNlGAggAygLMiAud29ya2ZvcnQuY29tc2F0LnYxLkNhbGxQYXRoU3RlcBI1CgdvdXRjb21lGAkgASgOMiQud29ya2ZvcnQuY29tc2F0LnYxLlZvaWNlQ2FsbE91dGNvbWUSPwoRcmVjb3JkaW5nX2NvbnNlbnQYCiABKA4yJC53b3JrZm9ydC5jb21zYXQudjEuUmVjb3JkaW5nQ29uc2VudBIZChFmbG93X3dvcmtfaXRlbV9pZBgLIAEoCRJBCg9kZWxpdmVyeV9zdGF0dXMYDCABKA4yKC53b3JrZm9ydC5jb21zYXQudjEuVGlja2V0RGVsaXZlcnlTdGF0dXMSNgoJdm9pY2VtYWlsGA0gASgLMiMud29ya2ZvcnQuY29tc2F0LnYxLlZvaWNlbWFpbFJlY29yZBISCgpzdGFydGVkX2F0GA4gASgJEhAKCGVuZGVkX2F0GA8gASgJEhIKCmNyZWF0ZWRfYXQYECABKAkSEgoKdXBkYXRlZF9hdBgRIAEoCRI5CglkaXJlY3Rpb24YEiABKA4yJi53b3JrZm9ydC5jb21zYXQudjEuVm9pY2VDYWxsRGlyZWN0aW9uEh0KFWFuc3dlcmVkX2J5X3BlcnNvbl9pZBgTIAEoCRI9ChBhbnN3ZXJfc2NyZWVuaW5nGBQgASgOMiMud29ya2ZvcnQuY29tc2F0LnYxLkFuc3dlclNjcmVlbmluZxIXCg9mbG93X3Byb2plY3RfaWQYFSABKAkSGAoQZmxvd19pbnN0YW5jZV9pZBgWIAEoCRIXCg9mbG93X2JvYXJkX25hbWUYFyABKAkSFQoNY29udGFjdF9lbWFpbBgYIAEoCRIdChVlc2NhbGF0aW9uX2VwaXNvZGVfaWQYGSABKAkSHAoUZXNjYWxhdGlvbl9wb2xpY3lfaWQYGiABKAkSIQoZZXNjYWxhdGlvbl9wb2xpY3lfdmVyc2lvbhgbIAEoBSKLAQoVTGlzdFZvaWNlQ2FsbHNSZXF1ZXN0EhEKCXBhZ2Vfc2l6ZRgBIAEoBRIOCgZjdXJzb3IYAiABKAkSNgoIb3V0Y29tZXMYAyADKA4yJC53b3JrZm9ydC5jb21zYXQudjEuVm9pY2VDYWxsT3V0Y29tZRIXCg9waG9uZV9udW1iZXJfaWQYBCABKAkiWwoWTGlzdFZvaWNlQ2FsbHNSZXNwb25zZRIsCgVjYWxscxgBIAMoCzIdLndvcmtmb3J0LmNvbXNhdC52MS5Wb2ljZUNhbGwSEwoLbmV4dF9jdXJzb3IYAiABKAkiQwoUR2V0Vm9pY2VDYWxsUmVzcG9uc2USKwoEY2FsbBgBIAEoCzIdLndvcmtmb3J0LmNvbXNhdC52MS5Wb2ljZUNhbGwqigEKElZvaWNlQ2FsbERpcmVjdGlvbhIkCiBWT0lDRV9DQUxMX0RJUkVDVElPTl9VTlNQRUNJRklFRBAAEiAKHFZPSUNFX0NBTExfRElSRUNUSU9OX0lOQk9VTkQQARIsCihWT0lDRV9DQUxMX0RJUkVDVElPTl9PVVRCT1VORF9FU0NBTEFUSU9OEAIqugMKEFZvaWNlQ2FsbE91dGNvbWUSIgoeVk9JQ0VfQ0FMTF9PVVRDT01FX1VOU1BFQ0lGSUVEEAASHwobVk9JQ0VfQ0FMTF9PVVRDT01FX0FOU1dFUkVEEAESIAocVk9JQ0VfQ0FMTF9PVVRDT01FX1ZPSUNFTUFJTBACEikKJVZPSUNFX0NBTExfT1VUQ09NRV9DQUxMQkFDS19SRVFVRVNURUQQAxIeChpWT0lDRV9DQUxMX09VVENPTUVfSFVOR19VUBAEEh0KGVZPSUNFX0NBTExfT1VUQ09NRV9GQUlMRUQQBRIjCh9WT0lDRV9DQUxMX09VVENPTUVfUkFURV9MSU1JVEVEEAYSJgoiVk9JQ0VfQ0FMTF9PVVRDT01FX0JVREdFVF9GQUxMQkFDSxAHEi4KKlZPSUNFX0NBTExfT1VUQ09NRV9FU0NBTEFUSU9OX0FDS05PV0xFREdFRBAIEisKJ1ZPSUNFX0NBTExfT1VUQ09NRV9FU0NBTEFUSU9OX0VTQ0FMQVRFRBAJEisKJ1ZPSUNFX0NBTExfT1VUQ09NRV9FU0NBTEFUSU9OX05PX0FOU1dFUhAKKnQKD0Fuc3dlclNjcmVlbmluZxIgChxBTlNXRVJfU0NSRUVOSU5HX1VOU1BFQ0lGSUVEEAASHgoaQU5TV0VSX1NDUkVFTklOR19DT05GSVJNRUQQARIfChtBTlNXRVJfU0NSRUVOSU5HX1VOU0NSRUVORUQQAip0ChBSZWNvcmRpbmdDb25zZW50EiEKHVJFQ09SRElOR19DT05TRU5UX1VOU1BFQ0lGSUVEEAASHQoZUkVDT1JESU5HX0NPTlNFTlRfR1JBTlRFRBABEh4KGlJFQ09SRElOR19DT05TRU5UX0RFQ0xJTkVEEAIqzgEKFFRpY2tldERlbGl2ZXJ5U3RhdHVzEiYKIlRJQ0tFVF9ERUxJVkVSWV9TVEFUVVNfVU5TUEVDSUZJRUQQABIiCh5USUNLRVRfREVMSVZFUllfU1RBVFVTX1BFTkRJTkcQARIiCh5USUNLRVRfREVMSVZFUllfU1RBVFVTX0NSRUFURUQQAhIjCh9USUNLRVRfREVMSVZFUllfU1RBVFVTX0VOUklDSEVEEAMSIQodVElDS0VUX0RFTElWRVJZX1NUQVRVU19GQUlMRUQQBCqzAQoQVHJhbnNjcmlwdFN0YXR1cxIhCh1UUkFOU0NSSVBUX1NUQVRVU19VTlNQRUNJRklFRBAAEh0KGVRSQU5TQ1JJUFRfU1RBVFVTX1BFTkRJTkcQARIfChtUUkFOU0NSSVBUX1NUQVRVU19DT01QTEVURUQQAhIcChhUUkFOU0NSSVBUX1NUQVRVU19GQUlMRUQQAxIeChpUUkFOU0NSSVBUX1NUQVRVU19ERUNMSU5FRBAEKqwBCg9SZWNvcmRpbmdTdGF0dXMSIAocUkVDT1JESU5HX1NUQVRVU19VTlNQRUNJRklFRBAAEhwKGFJFQ09SRElOR19TVEFUVVNfUEVORElORxABEh4KGlJFQ09SRElOR19TVEFUVVNfQVZBSUxBQkxFEAISHAoYUkVDT1JESU5HX1NUQVRVU19FWFBJUkVEEAMSGwoXUkVDT1JESU5HX1NUQVRVU19GQUlMRUQQBCrcAgoKUmluZ1Jlc3VsdBIbChdSSU5HX1JFU1VMVF9VTlNQRUNJRklFRBAAEhgKFFJJTkdfUkVTVUxUX0FOU1dFUkVEEAESGQoVUklOR19SRVNVTFRfTk9fQU5TV0VSEAISFAoQUklOR19SRVNVTFRfQlVTWRADEhwKGFJJTkdfUkVTVUxUX05PVF9BQ0NFUFRFRBAEEhYKElJJTkdfUkVTVUxUX0ZBSUxFRBAFEhkKFVJJTkdfUkVTVUxUX0NBTkNFTExFRBAGEhkKFVJJTkdfUkVTVUxUX09GRl9TSElGVBAHEhMKD1JJTkdfUkVTVUxUX0RORBAIEhgKFFJJTkdfUkVTVUxUX0RJU0FCTEVEEAkSKQolUklOR19SRVNVTFRfSU5URVJOQVRJT05BTF9OT1RfQUxMT1dFRBAKEiAKHFJJTkdfUkVTVUxUX0JVREdFVF9FWEhBVVNURUQQC0I/Wj1naXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvY29tc2F0L3YxO2NvbXNhdHYxYgZwcm90bzM", [file_workfort_comsat_v1_call_flow]);
 
 /**
  * UntrustedCallerTranscript is what a machine understood of what the caller said. A
@@ -89,6 +91,11 @@ export type VoicemailRecord = Message<"workfort.comsat.v1.VoicemailRecord"> & {
    * @generated from field: workfort.comsat.v1.UntrustedCallerTranscript untrusted_transcript = 6;
    */
   untrustedTranscript?: UntrustedCallerTranscript | undefined;
+
+  /**
+   * @generated from field: workfort.comsat.v1.RecordingStatus recording_status = 7;
+   */
+  recordingStatus: RecordingStatus;
 };
 
 /**
@@ -97,6 +104,140 @@ export type VoicemailRecord = Message<"workfort.comsat.v1.VoicemailRecord"> & {
  */
 export const VoicemailRecordSchema: GenMessage<VoicemailRecord> = /*@__PURE__*/
   messageDesc(file_workfort_comsat_v1_call, 1);
+
+/**
+ * VoicemailPlaybackLink is a signed link directly to the Fort's storage, made for this
+ * answer after a check of the caller's rights. It works for anyone who has it until
+ * expires_at, so it is never logged or stored.
+ *
+ * @generated from message workfort.comsat.v1.VoicemailPlaybackLink
+ */
+export type VoicemailPlaybackLink = Message<"workfort.comsat.v1.VoicemailPlaybackLink"> & {
+  /**
+   * https, or http on a self-hosted Fort without TLS. Never the provider's.
+   *
+   * @generated from field: string url = 1;
+   */
+  url: string;
+
+  /**
+   * @generated from field: string expires_at = 2;
+   */
+  expiresAt: string;
+
+  /**
+   * Such as "audio/mpeg".
+   *
+   * @generated from field: string media_type = 3;
+   */
+  mediaType: string;
+};
+
+/**
+ * Describes the message workfort.comsat.v1.VoicemailPlaybackLink.
+ * Use `create(VoicemailPlaybackLinkSchema)` to create a new message.
+ */
+export const VoicemailPlaybackLinkSchema: GenMessage<VoicemailPlaybackLink> = /*@__PURE__*/
+  messageDesc(file_workfort_comsat_v1_call, 2);
+
+/**
+ * @generated from message workfort.comsat.v1.CallPathRing
+ */
+export type CallPathRing = Message<"workfort.comsat.v1.CallPathRing"> & {
+  /**
+   * @generated from field: string person_id = 1;
+   */
+  personId: string;
+
+  /**
+   * The name at the time of the call.
+   *
+   * @generated from field: string person_name = 2;
+   */
+  personName: string;
+
+  /**
+   * @generated from field: workfort.comsat.v1.RingResult result = 3;
+   */
+  result: RingResult;
+
+  /**
+   * How long it rang. 0 when it wasn't dialed.
+   *
+   * @generated from field: int32 ring_seconds = 4;
+   */
+  ringSeconds: number;
+};
+
+/**
+ * Describes the message workfort.comsat.v1.CallPathRing.
+ * Use `create(CallPathRingSchema)` to create a new message.
+ */
+export const CallPathRingSchema: GenMessage<CallPathRing> = /*@__PURE__*/
+  messageDesc(file_workfort_comsat_v1_call, 3);
+
+/**
+ * CallPathStep is one node that a call went through. It has the structure of the path
+ * only: never a transcript, a URL of a recording, a phone number, or a key that wasn't a
+ * choice of the menu.
+ *
+ * @generated from message workfort.comsat.v1.CallPathStep
+ */
+export type CallPathStep = Message<"workfort.comsat.v1.CallPathStep"> & {
+  /**
+   * Of the CallFlowVersion that the call used.
+   *
+   * @generated from field: string node_id = 1;
+   */
+  nodeId: string;
+
+  /**
+   * @generated from field: workfort.comsat.v1.CallFlowNodeType node_type = 2;
+   */
+  nodeType: CallFlowNodeType;
+
+  /**
+   * @generated from field: string node_label = 3;
+   */
+  nodeLabel: string;
+
+  /**
+   * Which way the call went on, in words of the flow: the branch_label of a key, the
+   * branch_key of a shift, or "emergency_override", "holiday", "otherwise", "fallback",
+   * "failover" or "budget_exhausted". Empty when there was only one way.
+   *
+   * @generated from field: string branch_taken = 4;
+   */
+  branchTaken: string;
+
+  /**
+   * For IVR_MENU: the key of the menu that was pressed. Empty when none was.
+   *
+   * @generated from field: string menu_digit = 5;
+   */
+  menuDigit: string;
+
+  /**
+   * For RING_PERSON and RING_GROUP, in the order in which they were tried.
+   *
+   * @generated from field: repeated workfort.comsat.v1.CallPathRing rings = 6;
+   */
+  rings: CallPathRing[];
+
+  /**
+   * When the call came to the node.
+   *
+   * @generated from field: string entered_at = 7;
+   */
+  enteredAt: string;
+};
+
+/**
+ * Describes the message workfort.comsat.v1.CallPathStep.
+ * Use `create(CallPathStepSchema)` to create a new message.
+ */
+export const CallPathStepSchema: GenMessage<CallPathStep> = /*@__PURE__*/
+  messageDesc(file_workfort_comsat_v1_call, 4);
 
 /**
  * @generated from message workfort.comsat.v1.VoiceCall
@@ -118,11 +259,12 @@ export type VoiceCall = Message<"workfort.comsat.v1.VoiceCall"> & {
   phoneNumberId: string;
 
   /**
-   * The route that answered. It may have changed or be gone since.
+   * The CallFlowVersion that the call began with and kept. Empty for OUTBOUND_ESCALATION,
+   * and when no flow answered.
    *
-   * @generated from field: string route_id = 4;
+   * @generated from field: string call_flow_version_id = 4;
    */
-  routeId: string;
+  callFlowVersionId: string;
 
   /**
    * The provider's ID of the call, once in a connection.
@@ -132,7 +274,8 @@ export type VoiceCall = Message<"workfort.comsat.v1.VoiceCall"> & {
   providerCallSid: string;
 
   /**
-   * The number of the Fort that was called.
+   * The number that was called: the Fort's for INBOUND, and the person's for
+   * OUTBOUND_ESCALATION, where phone_number_id is the Fort's that it came from.
    *
    * @generated from field: string called_e164 = 6;
    */
@@ -140,18 +283,20 @@ export type VoiceCall = Message<"workfort.comsat.v1.VoiceCall"> & {
 
   /**
    * The number that the caller's side claims. Anybody can fake it, so it never proves
-   * who is calling or gives a right to an account or a bill. Empty when withheld.
+   * who is calling or gives a right to an account or a bill. Empty when withheld,
+   * and for OUTBOUND_ESCALATION.
    *
    * @generated from field: string unverified_caller_e164 = 7;
    */
   unverifiedCallerE164: string;
 
   /**
-   * The keys that were pressed in the menus, in order, such as ["2", "1"].
+   * The nodes that the call went through, in order. Empty in a list, and for
+   * OUTBOUND_ESCALATION.
    *
-   * @generated from field: repeated string ivr_path = 8;
+   * @generated from field: repeated workfort.comsat.v1.CallPathStep path_trace = 8;
    */
-  ivrPath: string[];
+  pathTrace: CallPathStep[];
 
   /**
    * @generated from field: workfort.comsat.v1.VoiceCallOutcome outcome = 9;
@@ -203,6 +348,68 @@ export type VoiceCall = Message<"workfort.comsat.v1.VoiceCall"> & {
    * @generated from field: string updated_at = 17;
    */
   updatedAt: string;
+
+  /**
+   * @generated from field: workfort.comsat.v1.VoiceCallDirection direction = 18;
+   */
+  direction: VoiceCallDirection;
+
+  /**
+   * The ForwardingPerson whose phone has answered. Empty: none.
+   *
+   * @generated from field: string answered_by_person_id = 19;
+   */
+  answeredByPersonId: string;
+
+  /**
+   * For INBOUND.
+   *
+   * @generated from field: workfort.comsat.v1.AnswerScreening answer_screening = 20;
+   */
+  answerScreening: AnswerScreening;
+
+  /**
+   * Flow's IDs of the project and the board of the ticket, and the board's name when the
+   * ticket was created. Empty when there is none.
+   *
+   * @generated from field: string flow_project_id = 21;
+   */
+  flowProjectId: string;
+
+  /**
+   * @generated from field: string flow_instance_id = 22;
+   */
+  flowInstanceId: string;
+
+  /**
+   * @generated from field: string flow_board_name = 23;
+   */
+  flowBoardName: string;
+
+  /**
+   * An email address to answer the caller, when one is known. It proves as little as
+   * unverified_caller_e164. Empty: a client offers no answer by email.
+   *
+   * @generated from field: string contact_email = 24;
+   */
+  contactEmail: string;
+
+  /**
+   * For OUTBOUND_ESCALATION: the EscalationEpisode, and the policy with its version.
+   *
+   * @generated from field: string escalation_episode_id = 25;
+   */
+  escalationEpisodeId: string;
+
+  /**
+   * @generated from field: string escalation_policy_id = 26;
+   */
+  escalationPolicyId: string;
+
+  /**
+   * @generated from field: int32 escalation_policy_version = 27;
+   */
+  escalationPolicyVersion: number;
 };
 
 /**
@@ -210,27 +417,36 @@ export type VoiceCall = Message<"workfort.comsat.v1.VoiceCall"> & {
  * Use `create(VoiceCallSchema)` to create a new message.
  */
 export const VoiceCallSchema: GenMessage<VoiceCall> = /*@__PURE__*/
-  messageDesc(file_workfort_comsat_v1_call, 2);
+  messageDesc(file_workfort_comsat_v1_call, 5);
 
 /**
- * ListVoiceCallsRequest is the query of GET /v1/calls.
+ * ListVoiceCallsRequest is the query of GET /v1/calls. A filter that is left out filters
+ * nothing.
  *
  * @generated from message workfort.comsat.v1.ListVoiceCallsRequest
  */
 export type ListVoiceCallsRequest = Message<"workfort.comsat.v1.ListVoiceCallsRequest"> & {
   /**
-   * 0: Comsat's default. Comsat caps it, and refuses a negative one.
-   *
    * @generated from field: int32 page_size = 1;
    */
   pageSize: number;
 
   /**
-   * next_cursor of the page before. Empty: the first page.
-   *
    * @generated from field: string cursor = 2;
    */
   cursor: string;
+
+  /**
+   * Any of these. UNSPECIFIED is refused.
+   *
+   * @generated from field: repeated workfort.comsat.v1.VoiceCallOutcome outcomes = 3;
+   */
+  outcomes: VoiceCallOutcome[];
+
+  /**
+   * @generated from field: string phone_number_id = 4;
+   */
+  phoneNumberId: string;
 };
 
 /**
@@ -238,7 +454,7 @@ export type ListVoiceCallsRequest = Message<"workfort.comsat.v1.ListVoiceCallsRe
  * Use `create(ListVoiceCallsRequestSchema)` to create a new message.
  */
 export const ListVoiceCallsRequestSchema: GenMessage<ListVoiceCallsRequest> = /*@__PURE__*/
-  messageDesc(file_workfort_comsat_v1_call, 3);
+  messageDesc(file_workfort_comsat_v1_call, 6);
 
 /**
  * @generated from message workfort.comsat.v1.ListVoiceCallsResponse
@@ -252,8 +468,6 @@ export type ListVoiceCallsResponse = Message<"workfort.comsat.v1.ListVoiceCallsR
   calls: VoiceCall[];
 
   /**
-   * Opaque. Empty on the last page.
-   *
    * @generated from field: string next_cursor = 2;
    */
   nextCursor: string;
@@ -264,7 +478,7 @@ export type ListVoiceCallsResponse = Message<"workfort.comsat.v1.ListVoiceCallsR
  * Use `create(ListVoiceCallsResponseSchema)` to create a new message.
  */
 export const ListVoiceCallsResponseSchema: GenMessage<ListVoiceCallsResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_comsat_v1_call, 4);
+  messageDesc(file_workfort_comsat_v1_call, 7);
 
 /**
  * @generated from message workfort.comsat.v1.GetVoiceCallResponse
@@ -281,10 +495,41 @@ export type GetVoiceCallResponse = Message<"workfort.comsat.v1.GetVoiceCallRespo
  * Use `create(GetVoiceCallResponseSchema)` to create a new message.
  */
 export const GetVoiceCallResponseSchema: GenMessage<GetVoiceCallResponse> = /*@__PURE__*/
-  messageDesc(file_workfort_comsat_v1_call, 5);
+  messageDesc(file_workfort_comsat_v1_call, 8);
 
 /**
- * VoiceCallOutcome is how a call ended.
+ * @generated from enum workfort.comsat.v1.VoiceCallDirection
+ */
+export enum VoiceCallDirection {
+  /**
+   * Never answered.
+   *
+   * @generated from enum value: VOICE_CALL_DIRECTION_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: VOICE_CALL_DIRECTION_INBOUND = 1;
+   */
+  INBOUND = 1,
+
+  /**
+   * To a person on call, for an EscalationEpisode.
+   *
+   * @generated from enum value: VOICE_CALL_DIRECTION_OUTBOUND_ESCALATION = 2;
+   */
+  OUTBOUND_ESCALATION = 2,
+}
+
+/**
+ * Describes the enum workfort.comsat.v1.VoiceCallDirection.
+ */
+export const VoiceCallDirectionSchema: GenEnum<VoiceCallDirection> = /*@__PURE__*/
+  enumDesc(file_workfort_comsat_v1_call, 0);
+
+/**
+ * VoiceCallOutcome is how a call ended. ANSWERED to BUDGET_FALLBACK are for INBOUND, the
+ * ESCALATION ones for OUTBOUND_ESCALATION, which can also be FAILED.
  *
  * @generated from enum workfort.comsat.v1.VoiceCallOutcome
  */
@@ -297,51 +542,114 @@ export enum VoiceCallOutcome {
   UNSPECIFIED = 0,
 
   /**
-   * @generated from enum value: VOICE_CALL_OUTCOME_VOICEMAIL = 1;
+   * A phone that the call was forwarded to has answered. answer_screening says whether
+   * that was surely a person.
+   *
+   * @generated from enum value: VOICE_CALL_OUTCOME_ANSWERED = 1;
    */
-  VOICEMAIL = 1,
+  ANSWERED = 1,
+
+  /**
+   * @generated from enum value: VOICE_CALL_OUTCOME_VOICEMAIL = 2;
+   */
+  VOICEMAIL = 2,
 
   /**
    * The caller asked to be called back.
    *
-   * @generated from enum value: VOICE_CALL_OUTCOME_CALLBACK = 2;
+   * @generated from enum value: VOICE_CALL_OUTCOME_CALLBACK_REQUESTED = 3;
    */
-  CALLBACK = 2,
+  CALLBACK_REQUESTED = 3,
 
   /**
-   * The forwarded call was answered. When it wasn't, the outcome is that of the
-   * fallback_action.
+   * The call ended without any of the others: at a HANG_UP node, or the caller hung up.
    *
-   * @generated from enum value: VOICE_CALL_OUTCOME_FORWARDED = 3;
+   * @generated from enum value: VOICE_CALL_OUTCOME_HUNG_UP = 4;
    */
-  FORWARDED = 3,
+  HUNG_UP = 4,
 
   /**
-   * The call ended without a message, a request or an answered forward: no valid key,
-   * a key that hangs up, or the caller hung up before.
+   * @generated from enum value: VOICE_CALL_OUTCOME_FAILED = 5;
+   */
+  FAILED = 5,
+
+  /**
+   * Over the InboundCallLimits.
    *
-   * @generated from enum value: VOICE_CALL_OUTCOME_NO_INPUT = 4;
+   * @generated from enum value: VOICE_CALL_OUTCOME_RATE_LIMITED = 6;
    */
-  NO_INPUT = 4,
+  RATE_LIMITED = 6,
 
   /**
-   * Over the VoiceRateLimit.
+   * A budget of the call flow was used up, and the call ended from
+   * budget_exhausted_node_id on. voicemail and flow_work_item_id say what came of it.
    *
-   * @generated from enum value: VOICE_CALL_OUTCOME_RATE_LIMITED = 5;
+   * @generated from enum value: VOICE_CALL_OUTCOME_BUDGET_FALLBACK = 7;
    */
-  RATE_LIMITED = 5,
+  BUDGET_FALLBACK = 7,
 
   /**
-   * @generated from enum value: VOICE_CALL_OUTCOME_FAILED = 6;
+   * Key 1.
+   *
+   * @generated from enum value: VOICE_CALL_OUTCOME_ESCALATION_ACKNOWLEDGED = 8;
    */
-  FAILED = 6,
+  ESCALATION_ACKNOWLEDGED = 8,
+
+  /**
+   * Key 2.
+   *
+   * @generated from enum value: VOICE_CALL_OUTCOME_ESCALATION_ESCALATED = 9;
+   */
+  ESCALATION_ESCALATED = 9,
+
+  /**
+   * Not answered, or answered without a key.
+   *
+   * @generated from enum value: VOICE_CALL_OUTCOME_ESCALATION_NO_ANSWER = 10;
+   */
+  ESCALATION_NO_ANSWER = 10,
 }
 
 /**
  * Describes the enum workfort.comsat.v1.VoiceCallOutcome.
  */
 export const VoiceCallOutcomeSchema: GenEnum<VoiceCallOutcome> = /*@__PURE__*/
-  enumDesc(file_workfort_comsat_v1_call, 0);
+  enumDesc(file_workfort_comsat_v1_call, 1);
+
+/**
+ * AnswerScreening says whether a person has surely taken a forwarded call.
+ *
+ * @generated from enum workfort.comsat.v1.AnswerScreening
+ */
+export enum AnswerScreening {
+  /**
+   * No phone has answered.
+   *
+   * @generated from enum value: ANSWER_SCREENING_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Somebody pressed 1 to take it.
+   *
+   * @generated from enum value: ANSWER_SCREENING_CONFIRMED = 1;
+   */
+  CONFIRMED = 1,
+
+  /**
+   * Nobody was asked to. It may have been the voicemail of that phone, and a client says
+   * so.
+   *
+   * @generated from enum value: ANSWER_SCREENING_UNSCREENED = 2;
+   */
+  UNSCREENED = 2,
+}
+
+/**
+ * Describes the enum workfort.comsat.v1.AnswerScreening.
+ */
+export const AnswerScreeningSchema: GenEnum<AnswerScreening> = /*@__PURE__*/
+  enumDesc(file_workfort_comsat_v1_call, 2);
 
 /**
  * RecordingConsent is what the caller chose after the notice about recording.
@@ -375,7 +683,7 @@ export enum RecordingConsent {
  * Describes the enum workfort.comsat.v1.RecordingConsent.
  */
 export const RecordingConsentSchema: GenEnum<RecordingConsent> = /*@__PURE__*/
-  enumDesc(file_workfort_comsat_v1_call, 1);
+  enumDesc(file_workfort_comsat_v1_call, 3);
 
 /**
  * TicketDeliveryStatus is how far the ticket in Flow is.
@@ -423,7 +731,7 @@ export enum TicketDeliveryStatus {
  * Describes the enum workfort.comsat.v1.TicketDeliveryStatus.
  */
 export const TicketDeliveryStatusSchema: GenEnum<TicketDeliveryStatus> = /*@__PURE__*/
-  enumDesc(file_workfort_comsat_v1_call, 2);
+  enumDesc(file_workfort_comsat_v1_call, 4);
 
 /**
  * @generated from enum workfort.comsat.v1.TranscriptStatus
@@ -463,5 +771,136 @@ export enum TranscriptStatus {
  * Describes the enum workfort.comsat.v1.TranscriptStatus.
  */
 export const TranscriptStatusSchema: GenEnum<TranscriptStatus> = /*@__PURE__*/
-  enumDesc(file_workfort_comsat_v1_call, 3);
+  enumDesc(file_workfort_comsat_v1_call, 5);
+
+/**
+ * @generated from enum workfort.comsat.v1.RecordingStatus
+ */
+export enum RecordingStatus {
+  /**
+   * Never answered.
+   *
+   * @generated from enum value: RECORDING_STATUS_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * Not in the Fort's storage yet.
+   *
+   * @generated from enum value: RECORDING_STATUS_PENDING = 1;
+   */
+  PENDING = 1,
+
+  /**
+   * @generated from enum value: RECORDING_STATUS_AVAILABLE = 2;
+   */
+  AVAILABLE = 2,
+
+  /**
+   * Deleted, because its time was over.
+   *
+   * @generated from enum value: RECORDING_STATUS_EXPIRED = 3;
+   */
+  EXPIRED = 3,
+
+  /**
+   * Comsat couldn't get it from the provider.
+   *
+   * @generated from enum value: RECORDING_STATUS_FAILED = 4;
+   */
+  FAILED = 4,
+}
+
+/**
+ * Describes the enum workfort.comsat.v1.RecordingStatus.
+ */
+export const RecordingStatusSchema: GenEnum<RecordingStatus> = /*@__PURE__*/
+  enumDesc(file_workfort_comsat_v1_call, 6);
+
+/**
+ * RingResult is what came of calling one person.
+ *
+ * @generated from enum workfort.comsat.v1.RingResult
+ */
+export enum RingResult {
+  /**
+   * Still ringing.
+   *
+   * @generated from enum value: RING_RESULT_UNSPECIFIED = 0;
+   */
+  UNSPECIFIED = 0,
+
+  /**
+   * @generated from enum value: RING_RESULT_ANSWERED = 1;
+   */
+  ANSWERED = 1,
+
+  /**
+   * @generated from enum value: RING_RESULT_NO_ANSWER = 2;
+   */
+  NO_ANSWER = 2,
+
+  /**
+   * @generated from enum value: RING_RESULT_BUSY = 3;
+   */
+  BUSY = 3,
+
+  /**
+   * The phone answered, but nobody pressed 1.
+   *
+   * @generated from enum value: RING_RESULT_NOT_ACCEPTED = 4;
+   */
+  NOT_ACCEPTED = 4,
+
+  /**
+   * @generated from enum value: RING_RESULT_FAILED = 5;
+   */
+  FAILED = 5,
+
+  /**
+   * Comsat stopped it, because another phone took the call or the caller hung up.
+   *
+   * @generated from enum value: RING_RESULT_CANCELLED = 6;
+   */
+  CANCELLED = 6,
+
+  /**
+   * Not dialed, this and all below: outside the person's shifts.
+   *
+   * @generated from enum value: RING_RESULT_OFF_SHIFT = 7;
+   */
+  OFF_SHIFT = 7,
+
+  /**
+   * @generated from enum value: RING_RESULT_DND = 8;
+   */
+  DND = 8,
+
+  /**
+   * Not enabled, or gone.
+   *
+   * @generated from enum value: RING_RESULT_DISABLED = 9;
+   */
+  DISABLED = 9,
+
+  /**
+   * An international number without international_opt_in.
+   *
+   * @generated from enum value: RING_RESULT_INTERNATIONAL_NOT_ALLOWED = 10;
+   */
+  INTERNATIONAL_NOT_ALLOWED = 10,
+
+  /**
+   * A dial budget was used up.
+   *
+   * @generated from enum value: RING_RESULT_BUDGET_EXHAUSTED = 11;
+   */
+  BUDGET_EXHAUSTED = 11,
+}
+
+/**
+ * Describes the enum workfort.comsat.v1.RingResult.
+ */
+export const RingResultSchema: GenEnum<RingResult> = /*@__PURE__*/
+  enumDesc(file_workfort_comsat_v1_call, 7);
 

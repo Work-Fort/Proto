@@ -1,0 +1,292 @@
+syntax = "proto3";
+
+package workfort.comsat.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/comsat/v1;comsatv1";
+
+// What a caller hears, and where the call goes. connection.proto has the rules for
+// requests, permissions and refusals.
+//
+// REST, snake_case ProtoJSON, Cache-Control: private, no-store:
+//   GET    /v1/call-flows                          query ListCallFlowsRequest
+//                                                  -> ListCallFlowsResponse
+//   POST   /v1/call-flows                          CreateCallFlowRequest
+//                                                  -> 201 CallFlow
+//   GET    /v1/call-flows/{call_flow_id}           -> CallFlow
+//   PUT    /v1/call-flows/{call_flow_id}           UpdateCallFlowRequest -> CallFlow
+//   DELETE /v1/call-flows/{call_flow_id}           -> 204; 409 while a phone number
+//                                                  uses it
+//   POST   /v1/call-flows/{call_flow_id}/publish   PublishCallFlowRequest
+//                                                  -> CallFlowVersion
+//   GET    /v1/call-flows/{call_flow_id}/versions  query ListCallFlowVersionsRequest
+//                                                  -> ListCallFlowVersionsResponse
+//   GET    /v1/call-flows/{call_flow_id}/versions/{call_flow_version_id}
+//                                                  -> CallFlowVersion
+//
+// A flow has a draft, which can change, and versions, which never do. Calls use the
+// version that was published last. A call keeps the version with which it began, also
+// when another is published while it runs. Schedules, people and groups have no
+// versions: a call uses them as they are at that moment.
+//
+// A definition is refused with 422, when it is saved and when it is published, unless:
+//   - node IDs are unique, and every *_node_id that is set names a node of it
+//   - every node has exactly one config, with its required fields
+//   - no path leads back to a node, counting every *_node_id, budget_exhausted_node_id
+//     and the keys of menus
+//   - neither budget_exhausted_node_id nor a node that can be reached from it is a
+//     RING_PERSON or RING_GROUP
+//   - keys lead at most three menus deep: the first menu is level 1
+//   - every schedule, person and group that it names exists
+//
+// Texts are spoken as plain text, never read as markup.
+
+enum CallFlowNodeType {
+  CALL_FLOW_NODE_TYPE_UNSPECIFIED = 0;
+  CALL_FLOW_NODE_TYPE_ANNOUNCEMENT = 1;
+  CALL_FLOW_NODE_TYPE_SCHEDULE_CHECK = 2;
+  CALL_FLOW_NODE_TYPE_IVR_MENU = 3;
+  CALL_FLOW_NODE_TYPE_RING_PERSON = 4;
+  CALL_FLOW_NODE_TYPE_RING_GROUP = 5;
+  CALL_FLOW_NODE_TYPE_VOICEMAIL = 6;
+  CALL_FLOW_NODE_TYPE_CALLBACK_REQUEST = 7;
+  CALL_FLOW_NODE_TYPE_HANG_UP = 8;
+}
+
+// FlowTicketTarget is where a node creates its ticket in Flow. Only an admin sets it;
+// nothing from a caller changes it.
+message FlowTicketTarget {
+  // Required. Flow's ID of the project.
+  string project_id = 1;
+  // Required. Flow's ID of the workflow instance, its board. It is in that project.
+  string instance_id = 2;
+  // A priority of Flow, such as "high". Empty: Flow's default.
+  string priority = 3;
+  repeated string tags = 4;
+  // Put before the title of the ticket. Empty: nothing.
+  string title_prefix = 5;
+}
+
+// AnnouncementNode speaks a text and goes on.
+message AnnouncementNode {
+  // Required.
+  string text = 1;
+  // The provider's name of a voice. Empty: Comsat's default.
+  string voice = 2;
+  // BCP 47, such as "en-US". Empty: Comsat's default.
+  string language = 3;
+  // Required.
+  string next_node_id = 4;
+}
+
+// ScheduleBranchKind is which answer of a schedule a branch is for.
+enum ScheduleBranchKind {
+  // Refused in a request.
+  SCHEDULE_BRANCH_KIND_UNSPECIFIED = 0;
+  // FORCE_CLOSED holds.
+  SCHEDULE_BRANCH_KIND_EMERGENCY_OVERRIDE = 1;
+  // A holiday, outside its open windows.
+  SCHEDULE_BRANCH_KIND_HOLIDAY = 2;
+  // The shift that branch_key names, also in a holiday's window, FORCE_OPEN and
+  // FORCE_BRANCH.
+  SCHEDULE_BRANCH_KIND_SHIFT = 3;
+}
+
+message ScheduleBranch {
+  // Required. EMERGENCY_OVERRIDE and HOLIDAY at most once in a node.
+  ScheduleBranchKind kind = 1;
+  // Required for SHIFT, once in a node, and refused for any other kind.
+  string branch_key = 2;
+  // Required.
+  string target_node_id = 3;
+}
+
+// ScheduleCheckNode goes on as a Schedule says. It can be anywhere in a flow.
+message ScheduleCheckNode {
+  // Required.
+  string schedule_id = 1;
+  repeated ScheduleBranch branches = 2;
+  // Required. When the schedule is closed, or no branch is for its answer.
+  string otherwise_node_id = 3;
+}
+
+message IvrMenuKey {
+  // Required. One of "0" to "9", "*" and "#", once in a menu.
+  string digit = 1;
+  string branch_label = 2;
+  // Required. Another IVR_MENU is a submenu.
+  string target_node_id = 3;
+}
+
+message IvrMenuNode {
+  // Required.
+  string prompt_text = 1;
+  // Required, at least one.
+  repeated IvrMenuKey keys = 2;
+  // How long Comsat waits for a key. 0: 6.
+  int32 timeout_sec = 3;
+  // How often the prompt is repeated after no key or a wrong one, 0 to 5. Absent: 2.
+  optional int32 max_retries = 4;
+  // Spoken after a wrong key. Empty: nothing.
+  string invalid_prompt_text = 5;
+  // Required. After the last retry.
+  string fallback_node_id = 6;
+}
+
+message RingPersonNode {
+  // Required. A ForwardingPerson.
+  string person_id = 1;
+  // 5 to 60. 0: default_ring_timeout_sec of the person.
+  int32 ring_timeout_sec = 2;
+  // Absent: as the person says.
+  optional bool screen_calls = 3;
+  // Required. When the person isn't available or doesn't take the call.
+  string failover_node_id = 4;
+}
+
+message RingGroupNode {
+  // Required.
+  string ring_group_id = 1;
+  // Required. When nobody is available or takes the call.
+  string failover_node_id = 2;
+}
+
+// VoicemailNode records a message and creates a ticket.
+message VoicemailNode {
+  string prompt_text = 1;
+  // Required.
+  FlowTicketTarget flow_target = 2;
+  // 0: 120.
+  int32 max_duration_seconds = 3;
+  // Absent: true.
+  optional bool transcription_enabled = 4;
+  // After this many days the recording and the transcript expire. Absent:
+  // voicemail_retention_days of the connection. There is always a limit: 0 is refused.
+  optional int32 retention_days = 5;
+  // Empty: a confirmation, and the call ends.
+  string after_record_node_id = 6;
+}
+
+// CallbackRequestNode creates a ticket that asks to call back. Nothing is recorded, so
+// it is the way for callers who don't agree to a recording.
+message CallbackRequestNode {
+  string prompt_text = 1;
+  // Required.
+  FlowTicketTarget flow_target = 2;
+  // Empty: a confirmation, and the call ends.
+  string after_node_id = 3;
+}
+
+message HangUpNode {
+  // Spoken before the call ends. Empty: nothing.
+  string closing_text = 1;
+}
+
+// CallFlowNode is one step. Its type is the config that is set.
+message CallFlowNode {
+  // Required. Chosen by the client: 1 to 64 letters, digits, "_" and "-".
+  string node_id = 1;
+  // Name for people, also in the path_trace of a call.
+  string label = 2;
+  // Required.
+  oneof config {
+    AnnouncementNode announcement = 3;
+    ScheduleCheckNode schedule_check = 4;
+    IvrMenuNode ivr_menu = 5;
+    RingPersonNode ring_person = 6;
+    RingGroupNode ring_group = 7;
+    VoicemailNode voicemail = 8;
+    CallbackRequestNode callback_request = 9;
+    HangUpNode hang_up = 10;
+  }
+}
+
+// CallFlowBudgets is how much one call may use. When one is used up, the call goes on at
+// budget_exhausted_node_id. 0 or left out means the default.
+message CallFlowBudgets {
+  // Nodes that the call enters. Default 25.
+  int32 max_hops = 1;
+  // Prompts that wait for a key, with their repeats. Default 5.
+  int32 max_gathers = 2;
+  // Numbers dialed. In a SIMULTANEOUS group each one counts. Default 10.
+  int32 max_dial_legs = 3;
+  // Sum of the ring times. Default 120.
+  int32 max_cumulative_dial_timeout_sec = 4;
+}
+
+// CallFlowDefinition is the graph of a flow.
+message CallFlowDefinition {
+  // Required.
+  string entry_node_id = 1;
+  // Required. Where a call goes that has used up a budget.
+  string budget_exhausted_node_id = 2;
+  // Absent: the defaults.
+  CallFlowBudgets budgets = 3;
+  // Required. The order means nothing.
+  repeated CallFlowNode nodes = 4;
+}
+
+message CallFlow {
+  string id = 1;
+  string name = 2;
+  // What a publish would publish. Absent in a list.
+  CallFlowDefinition draft = 3;
+  // The CallFlowVersion that calls use. Empty: never published, and calls to its phone
+  // numbers are refused.
+  string published_version_id = 4;
+  string created_at = 5;
+  string updated_at = 6;
+}
+
+// CallFlowVersion never changes.
+message CallFlowVersion {
+  string id = 1;
+  string call_flow_id = 2;
+  // 1 for the first of a flow, then one more each time.
+  int32 version = 3;
+  // Absent in a list.
+  CallFlowDefinition definition = 4;
+  string published_at = 5;
+}
+
+// ListCallFlowsRequest is the query of GET /v1/call-flows.
+message ListCallFlowsRequest {
+  int32 page_size = 1;
+  string cursor = 2;
+}
+
+message ListCallFlowsResponse {
+  repeated CallFlow call_flows = 1;
+  string next_cursor = 2;
+}
+
+message CreateCallFlowRequest {
+  // Required.
+  string name = 1;
+  // Required. Nothing is published yet.
+  CallFlowDefinition draft = 2;
+}
+
+// UpdateCallFlowRequest is a PUT: it replaces the name and the whole draft. Calls don't
+// change until the draft is published.
+message UpdateCallFlowRequest {
+  // Required.
+  string name = 1;
+  // Required.
+  CallFlowDefinition draft = 2;
+}
+
+// PublishCallFlowRequest makes the draft a new version, which new calls use from then
+// on. A draft that is the same as the published version gives that version again.
+message PublishCallFlowRequest {}
+
+// ListCallFlowVersionsRequest is the query of GET /v1/call-flows/{call_flow_id}/versions.
+message ListCallFlowVersionsRequest {
+  int32 page_size = 1;
+  string cursor = 2;
+}
+
+message ListCallFlowVersionsResponse {
+  // Newest first.
+  repeated CallFlowVersion versions = 1;
+  string next_cursor = 2;
+}

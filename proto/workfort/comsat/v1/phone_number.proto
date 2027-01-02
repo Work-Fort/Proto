@@ -14,7 +14,18 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/comsat/v1;comsat
 //   GET    /v1/phone-numbers/{phone_number_id}  -> PhoneNumber
 //   PATCH  /v1/phone-numbers/{phone_number_id}  UpdatePhoneNumberRequest
 //                                               -> PhoneNumber
-//   DELETE /v1/phone-numbers/{phone_number_id}  -> 204
+//   DELETE /v1/phone-numbers/{phone_number_id}  -> 204;
+//                                               409 while an escalation policy uses it
+//
+// Notices
+// -------
+// Each number has two notices, both on unless an admin switches them off. A caller hears
+// them once in a call, before the first menu or recording.
+//   recording consent  that the call may be recorded
+//   PCI warning        not to say card numbers or passwords
+// An empty text means Comsat's own. In recording_consent_text "{callback_key}" becomes the
+// key of the first menu that leads to a CALLBACK_REQUEST node. When there is none, the
+// sentence with it is left out.
 
 // PhoneNumber is a number that the provider account of a connection already has.
 // Comsat doesn't buy or release numbers.
@@ -23,12 +34,20 @@ message PhoneNumber {
   string connection_id = 2;
   string e164 = 3;
   string label = 4;
-  // The VoiceRoute that answers its calls. Empty: none, and calls are refused.
-  string route_id = 5;
+  // The CallFlow that answers its calls. Several numbers can share one. Empty: none, and
+  // calls are refused.
+  string call_flow_id = 5;
   // When false (or left out), calls are refused.
   bool enabled = 6;
   string created_at = 7;
   string updated_at = 8;
+  // Always sent in an answer, like pci_warning_enabled.
+  optional bool recording_consent_enabled = 9;
+  // Empty: Comsat's own text.
+  string recording_consent_text = 10;
+  optional bool pci_warning_enabled = 11;
+  // Empty: Comsat's own text.
+  string pci_warning_text = 12;
 }
 
 message ListPhoneNumbersResponse {
@@ -42,14 +61,26 @@ message CreatePhoneNumberRequest {
   // 409.
   string e164 = 2;
   string label = 3;
-  string route_id = 4;
+  string call_flow_id = 4;
   bool enabled = 5;
+  // Absent: true.
+  optional bool recording_consent_enabled = 6;
+  string recording_consent_text = 7;
+  // Absent: true.
+  optional bool pci_warning_enabled = 8;
+  string pci_warning_text = 9;
 }
 
 // UpdatePhoneNumberRequest is a PATCH.
 message UpdatePhoneNumberRequest {
   optional string label = 1;
-  // Empty: no route any more.
-  optional string route_id = 2;
+  // Empty: no call flow any more.
+  optional string call_flow_id = 2;
   optional bool enabled = 3;
+  optional bool recording_consent_enabled = 4;
+  // Empty: Comsat's own text again.
+  optional string recording_consent_text = 5;
+  optional bool pci_warning_enabled = 6;
+  // Empty: Comsat's own text again.
+  optional string pci_warning_text = 7;
 }

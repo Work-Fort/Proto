@@ -19,7 +19,24 @@
         "enabled": true,
         "created_at": "2027-01-02T09:00:00Z",
         "updated_at": "2027-01-02T09:00:00Z",
-        "mode": "CONNECTION_MODE_BYO"
+        "mode": "CONNECTION_MODE_BYO",
+        "status": "TELEPHONY_CONNECTION_STATUS_ACTIVE",
+        "token_updated_at": "2027-01-02T09:00:00Z",
+        "last_webhook_at": "2027-01-02T09:00:00Z",
+        "inbound_webhook_url": "https://phone.example.com/v1/webhooks/voice/con_1/inbound",
+        "domestic_country_codes": [
+          "US",
+          "CA"
+        ],
+        "voicemail_retention_days": 30,
+        "inbound_limits": {
+          "per_caller_per_hour": 10,
+          "per_connection_per_hour": 200
+        },
+        "outbound_limits": {
+          "max_concurrent_outbound_calls": 5,
+          "max_outbound_calls_per_hour": 60
+        }
       }
     },
     {
@@ -32,7 +49,22 @@
         "enabled": true,
         "created_at": "2027-01-02T09:00:00Z",
         "updated_at": "2027-01-02T09:00:00Z",
-        "mode": "CONNECTION_MODE_MANAGED"
+        "mode": "CONNECTION_MODE_MANAGED",
+        "status": "TELEPHONY_CONNECTION_STATUS_ERROR",
+        "last_error": "The provider refused the last call.",
+        "domestic_country_codes": [
+          "US",
+          "CA"
+        ],
+        "voicemail_retention_days": 30,
+        "inbound_limits": {
+          "per_caller_per_hour": 10,
+          "per_connection_per_hour": 200
+        },
+        "outbound_limits": {
+          "max_concurrent_outbound_calls": 5,
+          "max_outbound_calls_per_hour": 60
+        }
       }
     },
     {
@@ -54,7 +86,24 @@
             "enabled": true,
             "created_at": "2027-01-02T09:00:00Z",
             "updated_at": "2027-01-02T09:00:00Z",
-            "mode": "CONNECTION_MODE_BYO"
+            "mode": "CONNECTION_MODE_BYO",
+            "status": "TELEPHONY_CONNECTION_STATUS_ACTIVE",
+            "token_updated_at": "2027-01-02T09:00:00Z",
+            "last_webhook_at": "2027-01-02T09:00:00Z",
+            "inbound_webhook_url": "https://phone.example.com/v1/webhooks/voice/con_1/inbound",
+            "domestic_country_codes": [
+              "US",
+              "CA"
+            ],
+            "voicemail_retention_days": 30,
+            "inbound_limits": {
+              "per_caller_per_hour": 10,
+              "per_connection_per_hour": 200
+            },
+            "outbound_limits": {
+              "max_concurrent_outbound_calls": 5,
+              "max_outbound_calls_per_hour": 60
+            }
           },
           {
             "id": "con_2",
@@ -63,7 +112,22 @@
             "enabled": true,
             "created_at": "2027-01-02T09:00:00Z",
             "updated_at": "2027-01-02T09:00:00Z",
-            "mode": "CONNECTION_MODE_MANAGED"
+            "mode": "CONNECTION_MODE_MANAGED",
+            "status": "TELEPHONY_CONNECTION_STATUS_ERROR",
+            "last_error": "The provider refused the last call.",
+            "domestic_country_codes": [
+              "US",
+              "CA"
+            ],
+            "voicemail_retention_days": 30,
+            "inbound_limits": {
+              "per_caller_per_hour": 10,
+              "per_connection_per_hour": 200
+            },
+            "outbound_limits": {
+              "max_concurrent_outbound_calls": 5,
+              "max_outbound_calls_per_hour": 60
+            }
           }
         ]
       }
@@ -81,7 +145,20 @@
         "api_origin_allowlist": [
           "https://api.twilio.com"
         ],
-        "enabled": true
+        "enabled": true,
+        "domestic_country_codes": [
+          "US",
+          "CA"
+        ],
+        "voicemail_retention_days": 30,
+        "inbound_limits": {
+          "per_caller_per_hour": 10,
+          "per_connection_per_hour": 200
+        },
+        "outbound_limits": {
+          "max_concurrent_outbound_calls": 5,
+          "max_outbound_calls_per_hour": 60
+        }
       }
     },
     {
@@ -131,6 +208,24 @@
       }
     },
     {
+      "id": "change countries, retention and limits",
+      "type": "workfort.comsat.v1.UpdateTelephonyConnectionRequest",
+      "body": {
+        "domestic_country_codes": [
+          "DE"
+        ],
+        "voicemail_retention_days": 90,
+        "inbound_limits": {
+          "per_caller_per_hour": 10,
+          "per_connection_per_hour": 200
+        },
+        "outbound_limits": {
+          "max_concurrent_outbound_calls": 5,
+          "max_outbound_calls_per_hour": 60
+        }
+      }
+    },
+    {
       "id": "a phone number",
       "type": "workfort.comsat.v1.PhoneNumber",
       "body": {
@@ -138,8 +233,11 @@
         "connection_id": "con_1",
         "e164": "+15550100001",
         "label": "Support",
-        "route_id": "vrt_1",
+        "call_flow_id": "cfl_1",
         "enabled": true,
+        "recording_consent_enabled": true,
+        "recording_consent_text": "This call may be recorded. Press {callback_key} to be called back instead.",
+        "pci_warning_enabled": false,
         "created_at": "2027-01-02T09:00:00Z",
         "updated_at": "2027-01-02T09:00:00Z"
       }
@@ -154,8 +252,11 @@
             "connection_id": "con_1",
             "e164": "+15550100001",
             "label": "Support",
-            "route_id": "vrt_1",
+            "call_flow_id": "cfl_1",
             "enabled": true,
+            "recording_consent_enabled": true,
+            "recording_consent_text": "This call may be recorded. Press {callback_key} to be called back instead.",
+            "pci_warning_enabled": false,
             "created_at": "2027-01-02T09:00:00Z",
             "updated_at": "2027-01-02T09:00:00Z"
           }
@@ -163,516 +264,1028 @@
       }
     },
     {
-      "id": "add a number",
+      "id": "add a number with the default notices",
       "type": "workfort.comsat.v1.CreatePhoneNumberRequest",
       "body": {
         "connection_id": "con_1",
         "e164": "+15550100001",
         "label": "Support",
-        "route_id": "vrt_1",
+        "call_flow_id": "cfl_1",
         "enabled": true
       }
     },
     {
-      "id": "take the route away and switch off",
+      "id": "add a number without notices",
+      "type": "workfort.comsat.v1.CreatePhoneNumberRequest",
+      "body": {
+        "connection_id": "con_1",
+        "e164": "+15550100002",
+        "recording_consent_enabled": false,
+        "pci_warning_enabled": false
+      }
+    },
+    {
+      "id": "take the call flow away and switch off",
       "type": "workfort.comsat.v1.UpdatePhoneNumberRequest",
       "body": {
-        "route_id": "",
+        "call_flow_id": "",
         "enabled": false
       }
     },
     {
-      "id": "a full route",
-      "type": "workfort.comsat.v1.VoiceRoute",
+      "id": "the default text again",
+      "type": "workfort.comsat.v1.UpdatePhoneNumberRequest",
       "body": {
-        "id": "vrt_1",
-        "name": "Support",
-        "greeting_text": "Welcome.",
-        "greeting_audio_url": "https://media.example.com/hello.mp3",
-        "consent_announcement_text": "This call may be recorded.",
-        "pci_warning_text": "",
-        "callback_option_digit": "9",
-        "business_hours": {
-          "time_zone": "Europe/Berlin",
-          "windows": [
-            {
-              "weekday": "WEEKDAY_MONDAY",
-              "start_time": "09:00",
-              "end_time": "12:30"
-            },
-            {
-              "weekday": "WEEKDAY_SUNDAY",
-              "start_time": "13:00",
-              "end_time": "24:00"
-            }
-          ],
-          "after_hours_action": "IVR_BRANCH_ACTION_CALLBACK",
-          "closed_greeting_text": "We are closed."
+        "recording_consent_enabled": true,
+        "recording_consent_text": "",
+        "pci_warning_enabled": true,
+        "pci_warning_text": "Please do not say card numbers."
+      }
+    },
+    {
+      "id": "a schedule with an override",
+      "type": "workfort.comsat.v1.Schedule",
+      "body": {
+        "id": "sch_1",
+        "name": "Support hours",
+        "time_zone": "America/Edmonton",
+        "emergency_override": {
+          "override_mode": "SCHEDULE_OVERRIDE_MODE_FORCE_CLOSED",
+          "override_note": "Storm",
+          "override_greeting_text": "We are closed today because of the weather.",
+          "expires_at": "2027-01-03T09:00:00Z"
         },
-        "ivr_menu": {
-          "max_retries": 2,
-          "timeout_seconds": 6,
-          "branches": [
-            {
-              "digit": "1",
-              "label": "Billing",
-              "action": "IVR_BRANCH_ACTION_VOICEMAIL",
-              "flow_tags": [
-                "billing"
-              ],
-              "flow_target": {
-                "project_id": "prj_1",
-                "instance_id": "ins_2"
+        "holidays": [
+          {
+            "date": "2027-12-25",
+            "annual_recurrence": true,
+            "label": "Christmas"
+          },
+          {
+            "date": "2027-12-24",
+            "label": "Short day",
+            "windows": [
+              {
+                "branch_key": "day_shift",
+                "start_time": "09:00",
+                "end_time": "12:00"
               }
-            },
-            {
-              "digit": "2",
-              "label": "A person",
-              "action": "IVR_BRANCH_ACTION_FORWARD",
-              "forwarding": {
-                "destination_e164": "+15550100002",
-                "allow_international": true,
-                "allowed_country_codes": [
-                  "US",
-                  "CA"
-                ],
-                "dial_timeout_seconds": 20,
-                "fallback_action": "IVR_BRANCH_ACTION_VOICEMAIL"
-              },
-              "prompt_text": "Please hold."
-            },
-            {
-              "digit": "3",
-              "label": "More",
-              "action": "IVR_BRANCH_ACTION_SUBMENU",
-              "prompt_text": "Press 1 for hardware.",
-              "submenu": {
-                "max_retries": 1,
-                "timeout_seconds": 5,
-                "branches": [
-                  {
-                    "digit": "1",
-                    "label": "Hardware",
-                    "action": "IVR_BRANCH_ACTION_SUBMENU",
-                    "submenu": {
-                      "branches": [
-                        {
-                          "digit": "#",
-                          "action": "IVR_BRANCH_ACTION_HANGUP"
-                        }
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "digit": "9",
-              "label": "Call me back",
-              "action": "IVR_BRANCH_ACTION_CALLBACK"
-            }
-          ]
-        },
-        "voicemail_config": {
-          "max_duration_seconds": 120,
-          "transcription_enabled": true,
-          "retention_days": 30
-        },
-        "flow_target": {
-          "project_id": "prj_1",
-          "instance_id": "ins_1",
-          "priority": "high",
-          "tags": [
-            "phone"
-          ]
-        },
-        "rate_limit": {
-          "per_caller_per_hour": 5,
-          "per_connection_per_hour": 100
-        },
-        "enabled": true,
+            ]
+          }
+        ],
+        "shifts": [
+          {
+            "branch_key": "day_shift",
+            "days_of_week": [
+              "WEEKDAY_MONDAY",
+              "WEEKDAY_TUESDAY",
+              "WEEKDAY_WEDNESDAY",
+              "WEEKDAY_THURSDAY",
+              "WEEKDAY_FRIDAY"
+            ],
+            "start_time": "09:00",
+            "end_time": "17:00"
+          },
+          {
+            "branch_key": "night_shift",
+            "days_of_week": [
+              "WEEKDAY_MONDAY",
+              "WEEKDAY_TUESDAY",
+              "WEEKDAY_WEDNESDAY",
+              "WEEKDAY_THURSDAY",
+              "WEEKDAY_FRIDAY"
+            ],
+            "start_time": "22:00",
+            "end_time": "06:00"
+          },
+          {
+            "branch_key": "weekend",
+            "days_of_week": [
+              "WEEKDAY_SATURDAY",
+              "WEEKDAY_SUNDAY"
+            ],
+            "start_time": "00:00",
+            "end_time": "00:00"
+          }
+        ],
         "created_at": "2027-01-02T09:00:00Z",
         "updated_at": "2027-01-02T09:00:00Z"
       }
     },
     {
-      "id": "routes",
-      "type": "workfort.comsat.v1.ListVoiceRoutesResponse",
+      "id": "next page of schedules",
+      "type": "workfort.comsat.v1.ListSchedulesRequest",
       "body": {
-        "routes": [
+        "page_size": 50,
+        "cursor": "opaque-1"
+      }
+    },
+    {
+      "id": "schedules",
+      "type": "workfort.comsat.v1.ListSchedulesResponse",
+      "body": {
+        "schedules": [
           {
-            "id": "vrt_1",
-            "name": "Support",
-            "greeting_text": "Welcome.",
-            "greeting_audio_url": "https://media.example.com/hello.mp3",
-            "consent_announcement_text": "This call may be recorded.",
-            "pci_warning_text": "",
-            "callback_option_digit": "9",
-            "business_hours": {
-              "time_zone": "Europe/Berlin",
-              "windows": [
-                {
-                  "weekday": "WEEKDAY_MONDAY",
-                  "start_time": "09:00",
-                  "end_time": "12:30"
-                },
-                {
-                  "weekday": "WEEKDAY_SUNDAY",
-                  "start_time": "13:00",
-                  "end_time": "24:00"
-                }
-              ],
-              "after_hours_action": "IVR_BRANCH_ACTION_CALLBACK",
-              "closed_greeting_text": "We are closed."
+            "id": "sch_1",
+            "name": "Support hours",
+            "time_zone": "America/Edmonton",
+            "emergency_override": {
+              "override_mode": "SCHEDULE_OVERRIDE_MODE_FORCE_CLOSED",
+              "override_note": "Storm",
+              "override_greeting_text": "We are closed today because of the weather.",
+              "expires_at": "2027-01-03T09:00:00Z"
             },
-            "ivr_menu": {
-              "max_retries": 2,
-              "timeout_seconds": 6,
-              "branches": [
-                {
-                  "digit": "1",
-                  "label": "Billing",
-                  "action": "IVR_BRANCH_ACTION_VOICEMAIL",
-                  "flow_tags": [
-                    "billing"
-                  ],
-                  "flow_target": {
-                    "project_id": "prj_1",
-                    "instance_id": "ins_2"
+            "holidays": [
+              {
+                "date": "2027-12-25",
+                "annual_recurrence": true,
+                "label": "Christmas"
+              },
+              {
+                "date": "2027-12-24",
+                "label": "Short day",
+                "windows": [
+                  {
+                    "branch_key": "day_shift",
+                    "start_time": "09:00",
+                    "end_time": "12:00"
                   }
-                },
-                {
-                  "digit": "2",
-                  "label": "A person",
-                  "action": "IVR_BRANCH_ACTION_FORWARD",
-                  "forwarding": {
-                    "destination_e164": "+15550100002",
-                    "allow_international": true,
-                    "allowed_country_codes": [
-                      "US",
-                      "CA"
-                    ],
-                    "dial_timeout_seconds": 20,
-                    "fallback_action": "IVR_BRANCH_ACTION_VOICEMAIL"
-                  },
-                  "prompt_text": "Please hold."
-                },
-                {
-                  "digit": "3",
-                  "label": "More",
-                  "action": "IVR_BRANCH_ACTION_SUBMENU",
-                  "prompt_text": "Press 1 for hardware.",
-                  "submenu": {
-                    "max_retries": 1,
-                    "timeout_seconds": 5,
-                    "branches": [
-                      {
-                        "digit": "1",
-                        "label": "Hardware",
-                        "action": "IVR_BRANCH_ACTION_SUBMENU",
-                        "submenu": {
-                          "branches": [
-                            {
-                              "digit": "#",
-                              "action": "IVR_BRANCH_ACTION_HANGUP"
-                            }
-                          ]
-                        }
-                      }
-                    ]
-                  }
-                },
-                {
-                  "digit": "9",
-                  "label": "Call me back",
-                  "action": "IVR_BRANCH_ACTION_CALLBACK"
-                }
-              ]
-            },
-            "voicemail_config": {
-              "max_duration_seconds": 120,
-              "transcription_enabled": true,
-              "retention_days": 30
-            },
-            "flow_target": {
-              "project_id": "prj_1",
-              "instance_id": "ins_1",
-              "priority": "high",
-              "tags": [
-                "phone"
-              ]
-            },
-            "rate_limit": {
-              "per_caller_per_hour": 5,
-              "per_connection_per_hour": 100
-            },
-            "enabled": true,
+                ]
+              }
+            ],
+            "shifts": [
+              {
+                "branch_key": "day_shift",
+                "days_of_week": [
+                  "WEEKDAY_MONDAY",
+                  "WEEKDAY_TUESDAY",
+                  "WEEKDAY_WEDNESDAY",
+                  "WEEKDAY_THURSDAY",
+                  "WEEKDAY_FRIDAY"
+                ],
+                "start_time": "09:00",
+                "end_time": "17:00"
+              },
+              {
+                "branch_key": "night_shift",
+                "days_of_week": [
+                  "WEEKDAY_MONDAY",
+                  "WEEKDAY_TUESDAY",
+                  "WEEKDAY_WEDNESDAY",
+                  "WEEKDAY_THURSDAY",
+                  "WEEKDAY_FRIDAY"
+                ],
+                "start_time": "22:00",
+                "end_time": "06:00"
+              },
+              {
+                "branch_key": "weekend",
+                "days_of_week": [
+                  "WEEKDAY_SATURDAY",
+                  "WEEKDAY_SUNDAY"
+                ],
+                "start_time": "00:00",
+                "end_time": "00:00"
+              }
+            ],
             "created_at": "2027-01-02T09:00:00Z",
             "updated_at": "2027-01-02T09:00:00Z"
+          }
+        ],
+        "next_cursor": "opaque-1"
+      }
+    },
+    {
+      "id": "create a schedule",
+      "type": "workfort.comsat.v1.CreateScheduleRequest",
+      "body": {
+        "name": "Support hours",
+        "time_zone": "America/Edmonton",
+        "holidays": [
+          {
+            "date": "2027-12-25",
+            "annual_recurrence": true,
+            "label": "Christmas"
+          },
+          {
+            "date": "2027-12-24",
+            "label": "Short day",
+            "windows": [
+              {
+                "branch_key": "day_shift",
+                "start_time": "09:00",
+                "end_time": "12:00"
+              }
+            ]
+          }
+        ],
+        "shifts": [
+          {
+            "branch_key": "day_shift",
+            "days_of_week": [
+              "WEEKDAY_MONDAY",
+              "WEEKDAY_TUESDAY",
+              "WEEKDAY_WEDNESDAY",
+              "WEEKDAY_THURSDAY",
+              "WEEKDAY_FRIDAY"
+            ],
+            "start_time": "09:00",
+            "end_time": "17:00"
+          },
+          {
+            "branch_key": "night_shift",
+            "days_of_week": [
+              "WEEKDAY_MONDAY",
+              "WEEKDAY_TUESDAY",
+              "WEEKDAY_WEDNESDAY",
+              "WEEKDAY_THURSDAY",
+              "WEEKDAY_FRIDAY"
+            ],
+            "start_time": "22:00",
+            "end_time": "06:00"
+          },
+          {
+            "branch_key": "weekend",
+            "days_of_week": [
+              "WEEKDAY_SATURDAY",
+              "WEEKDAY_SUNDAY"
+            ],
+            "start_time": "00:00",
+            "end_time": "00:00"
           }
         ]
       }
     },
     {
-      "id": "create a full route",
-      "type": "workfort.comsat.v1.CreateVoiceRouteRequest",
+      "id": "replace a schedule",
+      "type": "workfort.comsat.v1.UpdateScheduleRequest",
       "body": {
-        "name": "Support",
-        "greeting_text": "Welcome.",
-        "greeting_audio_url": "https://media.example.com/hello.mp3",
-        "consent_announcement_text": "This call may be recorded.",
-        "pci_warning_text": "",
-        "callback_option_digit": "9",
-        "business_hours": {
-          "time_zone": "Europe/Berlin",
-          "windows": [
-            {
-              "weekday": "WEEKDAY_MONDAY",
-              "start_time": "09:00",
-              "end_time": "12:30"
-            },
-            {
-              "weekday": "WEEKDAY_SUNDAY",
-              "start_time": "13:00",
-              "end_time": "24:00"
-            }
-          ],
-          "after_hours_action": "IVR_BRANCH_ACTION_CALLBACK",
-          "closed_greeting_text": "We are closed."
-        },
-        "ivr_menu": {
-          "max_retries": 2,
-          "timeout_seconds": 6,
-          "branches": [
-            {
-              "digit": "1",
-              "label": "Billing",
-              "action": "IVR_BRANCH_ACTION_VOICEMAIL",
-              "flow_tags": [
-                "billing"
-              ],
-              "flow_target": {
-                "project_id": "prj_1",
-                "instance_id": "ins_2"
+        "name": "Support hours",
+        "time_zone": "America/Edmonton",
+        "holidays": [
+          {
+            "date": "2027-12-25",
+            "annual_recurrence": true,
+            "label": "Christmas"
+          },
+          {
+            "date": "2027-12-24",
+            "label": "Short day",
+            "windows": [
+              {
+                "branch_key": "day_shift",
+                "start_time": "09:00",
+                "end_time": "12:00"
               }
-            },
-            {
-              "digit": "2",
-              "label": "A person",
-              "action": "IVR_BRANCH_ACTION_FORWARD",
-              "forwarding": {
-                "destination_e164": "+15550100002",
-                "allow_international": true,
-                "allowed_country_codes": [
-                  "US",
-                  "CA"
-                ],
-                "dial_timeout_seconds": 20,
-                "fallback_action": "IVR_BRANCH_ACTION_VOICEMAIL"
-              },
-              "prompt_text": "Please hold."
-            },
-            {
-              "digit": "3",
-              "label": "More",
-              "action": "IVR_BRANCH_ACTION_SUBMENU",
-              "prompt_text": "Press 1 for hardware.",
-              "submenu": {
-                "max_retries": 1,
-                "timeout_seconds": 5,
-                "branches": [
-                  {
-                    "digit": "1",
-                    "label": "Hardware",
-                    "action": "IVR_BRANCH_ACTION_SUBMENU",
-                    "submenu": {
-                      "branches": [
-                        {
-                          "digit": "#",
-                          "action": "IVR_BRANCH_ACTION_HANGUP"
-                        }
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "digit": "9",
-              "label": "Call me back",
-              "action": "IVR_BRANCH_ACTION_CALLBACK"
-            }
-          ]
-        },
-        "voicemail_config": {
-          "max_duration_seconds": 120,
-          "transcription_enabled": true,
-          "retention_days": 30
-        },
-        "flow_target": {
-          "project_id": "prj_1",
-          "instance_id": "ins_1",
-          "priority": "high",
-          "tags": [
-            "phone"
-          ]
-        },
-        "rate_limit": {
-          "per_caller_per_hour": 5,
-          "per_connection_per_hour": 100
-        },
-        "enabled": true
+            ]
+          }
+        ],
+        "shifts": [
+          {
+            "branch_key": "day_shift",
+            "days_of_week": [
+              "WEEKDAY_MONDAY",
+              "WEEKDAY_TUESDAY",
+              "WEEKDAY_WEDNESDAY",
+              "WEEKDAY_THURSDAY",
+              "WEEKDAY_FRIDAY"
+            ],
+            "start_time": "09:00",
+            "end_time": "17:00"
+          },
+          {
+            "branch_key": "night_shift",
+            "days_of_week": [
+              "WEEKDAY_MONDAY",
+              "WEEKDAY_TUESDAY",
+              "WEEKDAY_WEDNESDAY",
+              "WEEKDAY_THURSDAY",
+              "WEEKDAY_FRIDAY"
+            ],
+            "start_time": "22:00",
+            "end_time": "06:00"
+          },
+          {
+            "branch_key": "weekend",
+            "days_of_week": [
+              "WEEKDAY_SATURDAY",
+              "WEEKDAY_SUNDAY"
+            ],
+            "start_time": "00:00",
+            "end_time": "00:00"
+          }
+        ]
       }
     },
     {
-      "id": "replace a route",
-      "type": "workfort.comsat.v1.UpdateVoiceRouteRequest",
+      "id": "close now",
+      "type": "workfort.comsat.v1.SetEmergencyOverrideRequest",
       "body": {
-        "name": "Support",
-        "greeting_text": "Welcome.",
-        "greeting_audio_url": "https://media.example.com/hello.mp3",
-        "consent_announcement_text": "This call may be recorded.",
-        "pci_warning_text": "",
-        "callback_option_digit": "9",
-        "business_hours": {
-          "time_zone": "Europe/Berlin",
-          "windows": [
-            {
-              "weekday": "WEEKDAY_MONDAY",
-              "start_time": "09:00",
-              "end_time": "12:30"
-            },
-            {
-              "weekday": "WEEKDAY_SUNDAY",
-              "start_time": "13:00",
-              "end_time": "24:00"
-            }
-          ],
-          "after_hours_action": "IVR_BRANCH_ACTION_CALLBACK",
-          "closed_greeting_text": "We are closed."
-        },
-        "ivr_menu": {
-          "max_retries": 2,
-          "timeout_seconds": 6,
-          "branches": [
-            {
-              "digit": "1",
-              "label": "Billing",
-              "action": "IVR_BRANCH_ACTION_VOICEMAIL",
-              "flow_tags": [
-                "billing"
-              ],
-              "flow_target": {
-                "project_id": "prj_1",
-                "instance_id": "ins_2"
-              }
-            },
-            {
-              "digit": "2",
-              "label": "A person",
-              "action": "IVR_BRANCH_ACTION_FORWARD",
-              "forwarding": {
-                "destination_e164": "+15550100002",
-                "allow_international": true,
-                "allowed_country_codes": [
-                  "US",
-                  "CA"
-                ],
-                "dial_timeout_seconds": 20,
-                "fallback_action": "IVR_BRANCH_ACTION_VOICEMAIL"
-              },
-              "prompt_text": "Please hold."
-            },
-            {
-              "digit": "3",
-              "label": "More",
-              "action": "IVR_BRANCH_ACTION_SUBMENU",
-              "prompt_text": "Press 1 for hardware.",
-              "submenu": {
-                "max_retries": 1,
-                "timeout_seconds": 5,
-                "branches": [
-                  {
-                    "digit": "1",
-                    "label": "Hardware",
-                    "action": "IVR_BRANCH_ACTION_SUBMENU",
-                    "submenu": {
-                      "branches": [
-                        {
-                          "digit": "#",
-                          "action": "IVR_BRANCH_ACTION_HANGUP"
-                        }
-                      ]
-                    }
-                  }
-                ]
-              }
-            },
-            {
-              "digit": "9",
-              "label": "Call me back",
-              "action": "IVR_BRANCH_ACTION_CALLBACK"
-            }
-          ]
-        },
-        "voicemail_config": {
-          "max_duration_seconds": 120,
-          "transcription_enabled": true,
-          "retention_days": 30
-        },
-        "flow_target": {
-          "project_id": "prj_1",
-          "instance_id": "ins_1",
-          "priority": "high",
-          "tags": [
-            "phone"
-          ]
-        },
-        "rate_limit": {
-          "per_caller_per_hour": 5,
-          "per_connection_per_hour": 100
-        },
-        "enabled": true
-      }
-    },
-    {
-      "id": "default notices are absent",
-      "type": "workfort.comsat.v1.CreateVoiceRouteRequest",
-      "body": {
-        "name": "Plain",
-        "flow_target": {
-          "instance_id": "ins_1"
+        "emergency_override": {
+          "override_mode": "SCHEDULE_OVERRIDE_MODE_FORCE_CLOSED",
+          "override_note": "Storm",
+          "override_greeting_text": "We are closed today because of the weather.",
+          "expires_at": "2027-01-03T09:00:00Z"
         }
       }
     },
     {
-      "id": "notices and callback key switched off",
-      "type": "workfort.comsat.v1.UpdateVoiceRouteRequest",
+      "id": "force one shift",
+      "type": "workfort.comsat.v1.SetEmergencyOverrideRequest",
       "body": {
-        "name": "Plain",
-        "flow_target": {
-          "instance_id": "ins_1"
-        },
-        "consent_announcement_text": "",
-        "pci_warning_text": "",
-        "callback_option_digit": ""
+        "emergency_override": {
+          "override_mode": "SCHEDULE_OVERRIDE_MODE_FORCE_BRANCH",
+          "branch_key": "night_shift"
+        }
       }
     },
     {
-      "id": "a voicemail",
+      "id": "end the override",
+      "type": "workfort.comsat.v1.SetEmergencyOverrideRequest",
+      "body": {
+        "emergency_override": {
+          "override_mode": "SCHEDULE_OVERRIDE_MODE_NONE"
+        }
+      }
+    },
+    {
+      "id": "a person",
+      "type": "workfort.comsat.v1.ForwardingPerson",
+      "body": {
+        "id": "per_1",
+        "display_name": "Person 1",
+        "e164": "+15550100004",
+        "workfort_user_id": "u_1",
+        "enabled": true,
+        "dnd": true,
+        "schedule_id": "sch_1",
+        "default_ring_timeout_sec": 20,
+        "is_international": true,
+        "international_opt_in": true,
+        "screen_calls": false,
+        "created_at": "2027-01-02T09:00:00Z",
+        "updated_at": "2027-01-02T09:00:00Z"
+      }
+    },
+    {
+      "id": "first page of people",
+      "type": "workfort.comsat.v1.ListForwardingPeopleRequest",
+      "body": {
+        "page_size": 50
+      }
+    },
+    {
+      "id": "people",
+      "type": "workfort.comsat.v1.ListForwardingPeopleResponse",
+      "body": {
+        "people": [
+          {
+            "id": "per_1",
+            "display_name": "Person 1",
+            "e164": "+15550100004",
+            "workfort_user_id": "u_1",
+            "enabled": true,
+            "dnd": true,
+            "schedule_id": "sch_1",
+            "default_ring_timeout_sec": 20,
+            "is_international": true,
+            "international_opt_in": true,
+            "screen_calls": false,
+            "created_at": "2027-01-02T09:00:00Z",
+            "updated_at": "2027-01-02T09:00:00Z"
+          }
+        ],
+        "next_cursor": "opaque-1"
+      }
+    },
+    {
+      "id": "add a person with the defaults",
+      "type": "workfort.comsat.v1.CreateForwardingPersonRequest",
+      "body": {
+        "display_name": "Person 1",
+        "e164": "+15550100004",
+        "enabled": true
+      }
+    },
+    {
+      "id": "add a person with everything",
+      "type": "workfort.comsat.v1.CreateForwardingPersonRequest",
+      "body": {
+        "display_name": "Person 1",
+        "e164": "+15550100004",
+        "workfort_user_id": "u_1",
+        "enabled": true,
+        "dnd": true,
+        "schedule_id": "sch_1",
+        "default_ring_timeout_sec": 20,
+        "international_opt_in": true,
+        "screen_calls": false
+      }
+    },
+    {
+      "id": "do not disturb off, and no schedule",
+      "type": "workfort.comsat.v1.UpdateForwardingPersonRequest",
+      "body": {
+        "schedule_id": "",
+        "dnd": false
+      }
+    },
+    {
+      "id": "a ring group",
+      "type": "workfort.comsat.v1.RingGroup",
+      "body": {
+        "id": "grp_1",
+        "name": "Billing on call",
+        "strategy": "RING_STRATEGY_ROUND_ROBIN",
+        "member_person_ids": [
+          "per_2",
+          "per_1"
+        ],
+        "announcement_text": "One moment, please.",
+        "ring_timeout_sec": 25,
+        "screen_calls": true,
+        "created_at": "2027-01-02T09:00:00Z",
+        "updated_at": "2027-01-02T09:00:00Z"
+      }
+    },
+    {
+      "id": "first page of ring groups",
+      "type": "workfort.comsat.v1.ListRingGroupsRequest",
+      "body": {
+        "page_size": 50
+      }
+    },
+    {
+      "id": "ring groups",
+      "type": "workfort.comsat.v1.ListRingGroupsResponse",
+      "body": {
+        "ring_groups": [
+          {
+            "id": "grp_1",
+            "name": "Billing on call",
+            "strategy": "RING_STRATEGY_ROUND_ROBIN",
+            "member_person_ids": [
+              "per_2",
+              "per_1"
+            ],
+            "announcement_text": "One moment, please.",
+            "ring_timeout_sec": 25,
+            "screen_calls": true,
+            "created_at": "2027-01-02T09:00:00Z",
+            "updated_at": "2027-01-02T09:00:00Z"
+          }
+        ],
+        "next_cursor": "opaque-1"
+      }
+    },
+    {
+      "id": "create a ring group",
+      "type": "workfort.comsat.v1.CreateRingGroupRequest",
+      "body": {
+        "name": "Billing on call",
+        "strategy": "RING_STRATEGY_ROUND_ROBIN",
+        "member_person_ids": [
+          "per_2",
+          "per_1"
+        ],
+        "announcement_text": "One moment, please.",
+        "ring_timeout_sec": 25
+      }
+    },
+    {
+      "id": "replace a ring group",
+      "type": "workfort.comsat.v1.UpdateRingGroupRequest",
+      "body": {
+        "name": "Billing on call",
+        "strategy": "RING_STRATEGY_SIMULTANEOUS",
+        "member_person_ids": [
+          "per_2",
+          "per_1"
+        ],
+        "announcement_text": "One moment, please.",
+        "ring_timeout_sec": 25,
+        "screen_calls": false
+      }
+    },
+    {
+      "id": "a call flow with every node type",
+      "type": "workfort.comsat.v1.CallFlow",
+      "body": {
+        "id": "cfl_1",
+        "name": "Main line",
+        "draft": {
+          "entry_node_id": "hours",
+          "budget_exhausted_node_id": "message",
+          "budgets": {
+            "max_hops": 25,
+            "max_gathers": 5,
+            "max_dial_legs": 10,
+            "max_cumulative_dial_timeout_sec": 120
+          },
+          "nodes": [
+            {
+              "node_id": "hours",
+              "label": "Support hours",
+              "schedule_check": {
+                "schedule_id": "sch_1",
+                "branches": [
+                  {
+                    "kind": "SCHEDULE_BRANCH_KIND_EMERGENCY_OVERRIDE",
+                    "target_node_id": "bye"
+                  },
+                  {
+                    "kind": "SCHEDULE_BRANCH_KIND_HOLIDAY",
+                    "target_node_id": "closed"
+                  },
+                  {
+                    "kind": "SCHEDULE_BRANCH_KIND_SHIFT",
+                    "branch_key": "day_shift",
+                    "target_node_id": "menu"
+                  }
+                ],
+                "otherwise_node_id": "closed"
+              }
+            },
+            {
+              "node_id": "closed",
+              "announcement": {
+                "text": "We are closed.",
+                "voice": "voice-1",
+                "language": "en-US",
+                "next_node_id": "message"
+              }
+            },
+            {
+              "node_id": "menu",
+              "label": "Main menu",
+              "ivr_menu": {
+                "prompt_text": "Press 1 for billing, 2 for more, or 9 to be called back.",
+                "keys": [
+                  {
+                    "digit": "1",
+                    "branch_label": "Billing",
+                    "target_node_id": "group"
+                  },
+                  {
+                    "digit": "2",
+                    "branch_label": "More",
+                    "target_node_id": "submenu"
+                  },
+                  {
+                    "digit": "9",
+                    "branch_label": "Callback",
+                    "target_node_id": "callback"
+                  }
+                ],
+                "timeout_sec": 6,
+                "max_retries": 0,
+                "invalid_prompt_text": "That key does nothing.",
+                "fallback_node_id": "message"
+              }
+            },
+            {
+              "node_id": "submenu",
+              "ivr_menu": {
+                "prompt_text": "Press star to talk to somebody.",
+                "keys": [
+                  {
+                    "digit": "*",
+                    "target_node_id": "person"
+                  }
+                ],
+                "fallback_node_id": "bye"
+              }
+            },
+            {
+              "node_id": "group",
+              "ring_group": {
+                "ring_group_id": "grp_1",
+                "failover_node_id": "person"
+              }
+            },
+            {
+              "node_id": "person",
+              "ring_person": {
+                "person_id": "per_1",
+                "ring_timeout_sec": 30,
+                "screen_calls": false,
+                "failover_node_id": "message"
+              }
+            },
+            {
+              "node_id": "message",
+              "voicemail": {
+                "prompt_text": "Please leave a message.",
+                "flow_target": {
+                  "project_id": "prj_1",
+                  "instance_id": "ins_1",
+                  "priority": "high",
+                  "tags": [
+                    "phone",
+                    "billing"
+                  ],
+                  "title_prefix": "Phone: "
+                },
+                "max_duration_seconds": 120,
+                "transcription_enabled": false,
+                "retention_days": 14,
+                "after_record_node_id": "bye"
+              }
+            },
+            {
+              "node_id": "callback",
+              "callback_request": {
+                "prompt_text": "We will call you back.",
+                "flow_target": {
+                  "project_id": "prj_1",
+                  "instance_id": "ins_2"
+                },
+                "after_node_id": "bye"
+              }
+            },
+            {
+              "node_id": "bye",
+              "hang_up": {
+                "closing_text": "Goodbye."
+              }
+            }
+          ]
+        },
+        "published_version_id": "cfv_1",
+        "created_at": "2027-01-02T09:00:00Z",
+        "updated_at": "2027-01-02T09:00:00Z"
+      }
+    },
+    {
+      "id": "a published version",
+      "type": "workfort.comsat.v1.CallFlowVersion",
+      "body": {
+        "id": "cfv_1",
+        "call_flow_id": "cfl_1",
+        "version": 1,
+        "definition": {
+          "entry_node_id": "hours",
+          "budget_exhausted_node_id": "message",
+          "budgets": {
+            "max_hops": 25,
+            "max_gathers": 5,
+            "max_dial_legs": 10,
+            "max_cumulative_dial_timeout_sec": 120
+          },
+          "nodes": [
+            {
+              "node_id": "hours",
+              "label": "Support hours",
+              "schedule_check": {
+                "schedule_id": "sch_1",
+                "branches": [
+                  {
+                    "kind": "SCHEDULE_BRANCH_KIND_EMERGENCY_OVERRIDE",
+                    "target_node_id": "bye"
+                  },
+                  {
+                    "kind": "SCHEDULE_BRANCH_KIND_HOLIDAY",
+                    "target_node_id": "closed"
+                  },
+                  {
+                    "kind": "SCHEDULE_BRANCH_KIND_SHIFT",
+                    "branch_key": "day_shift",
+                    "target_node_id": "menu"
+                  }
+                ],
+                "otherwise_node_id": "closed"
+              }
+            },
+            {
+              "node_id": "closed",
+              "announcement": {
+                "text": "We are closed.",
+                "voice": "voice-1",
+                "language": "en-US",
+                "next_node_id": "message"
+              }
+            },
+            {
+              "node_id": "menu",
+              "label": "Main menu",
+              "ivr_menu": {
+                "prompt_text": "Press 1 for billing, 2 for more, or 9 to be called back.",
+                "keys": [
+                  {
+                    "digit": "1",
+                    "branch_label": "Billing",
+                    "target_node_id": "group"
+                  },
+                  {
+                    "digit": "2",
+                    "branch_label": "More",
+                    "target_node_id": "submenu"
+                  },
+                  {
+                    "digit": "9",
+                    "branch_label": "Callback",
+                    "target_node_id": "callback"
+                  }
+                ],
+                "timeout_sec": 6,
+                "max_retries": 0,
+                "invalid_prompt_text": "That key does nothing.",
+                "fallback_node_id": "message"
+              }
+            },
+            {
+              "node_id": "submenu",
+              "ivr_menu": {
+                "prompt_text": "Press star to talk to somebody.",
+                "keys": [
+                  {
+                    "digit": "*",
+                    "target_node_id": "person"
+                  }
+                ],
+                "fallback_node_id": "bye"
+              }
+            },
+            {
+              "node_id": "group",
+              "ring_group": {
+                "ring_group_id": "grp_1",
+                "failover_node_id": "person"
+              }
+            },
+            {
+              "node_id": "person",
+              "ring_person": {
+                "person_id": "per_1",
+                "ring_timeout_sec": 30,
+                "screen_calls": false,
+                "failover_node_id": "message"
+              }
+            },
+            {
+              "node_id": "message",
+              "voicemail": {
+                "prompt_text": "Please leave a message.",
+                "flow_target": {
+                  "project_id": "prj_1",
+                  "instance_id": "ins_1",
+                  "priority": "high",
+                  "tags": [
+                    "phone",
+                    "billing"
+                  ],
+                  "title_prefix": "Phone: "
+                },
+                "max_duration_seconds": 120,
+                "transcription_enabled": false,
+                "retention_days": 14,
+                "after_record_node_id": "bye"
+              }
+            },
+            {
+              "node_id": "callback",
+              "callback_request": {
+                "prompt_text": "We will call you back.",
+                "flow_target": {
+                  "project_id": "prj_1",
+                  "instance_id": "ins_2"
+                },
+                "after_node_id": "bye"
+              }
+            },
+            {
+              "node_id": "bye",
+              "hang_up": {
+                "closing_text": "Goodbye."
+              }
+            }
+          ]
+        },
+        "published_at": "2027-01-02T09:00:00Z"
+      }
+    },
+    {
+      "id": "first page of call flows",
+      "type": "workfort.comsat.v1.ListCallFlowsRequest",
+      "body": {
+        "page_size": 50
+      }
+    },
+    {
+      "id": "call flows without their drafts",
+      "type": "workfort.comsat.v1.ListCallFlowsResponse",
+      "body": {
+        "call_flows": [
+          {
+            "id": "cfl_1",
+            "name": "Main line",
+            "published_version_id": "cfv_1",
+            "created_at": "2027-01-02T09:00:00Z",
+            "updated_at": "2027-01-02T09:00:00Z"
+          }
+        ],
+        "next_cursor": "opaque-1"
+      }
+    },
+    {
+      "id": "create the smallest call flow",
+      "type": "workfort.comsat.v1.CreateCallFlowRequest",
+      "body": {
+        "name": "Goodbye",
+        "draft": {
+          "entry_node_id": "bye",
+          "budget_exhausted_node_id": "bye",
+          "nodes": [
+            {
+              "node_id": "bye",
+              "hang_up": {}
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "replace a draft",
+      "type": "workfort.comsat.v1.UpdateCallFlowRequest",
+      "body": {
+        "name": "Main line",
+        "draft": {
+          "entry_node_id": "hours",
+          "budget_exhausted_node_id": "message",
+          "budgets": {
+            "max_hops": 25,
+            "max_gathers": 5,
+            "max_dial_legs": 10,
+            "max_cumulative_dial_timeout_sec": 120
+          },
+          "nodes": [
+            {
+              "node_id": "hours",
+              "label": "Support hours",
+              "schedule_check": {
+                "schedule_id": "sch_1",
+                "branches": [
+                  {
+                    "kind": "SCHEDULE_BRANCH_KIND_EMERGENCY_OVERRIDE",
+                    "target_node_id": "bye"
+                  },
+                  {
+                    "kind": "SCHEDULE_BRANCH_KIND_HOLIDAY",
+                    "target_node_id": "closed"
+                  },
+                  {
+                    "kind": "SCHEDULE_BRANCH_KIND_SHIFT",
+                    "branch_key": "day_shift",
+                    "target_node_id": "menu"
+                  }
+                ],
+                "otherwise_node_id": "closed"
+              }
+            },
+            {
+              "node_id": "closed",
+              "announcement": {
+                "text": "We are closed.",
+                "voice": "voice-1",
+                "language": "en-US",
+                "next_node_id": "message"
+              }
+            },
+            {
+              "node_id": "menu",
+              "label": "Main menu",
+              "ivr_menu": {
+                "prompt_text": "Press 1 for billing, 2 for more, or 9 to be called back.",
+                "keys": [
+                  {
+                    "digit": "1",
+                    "branch_label": "Billing",
+                    "target_node_id": "group"
+                  },
+                  {
+                    "digit": "2",
+                    "branch_label": "More",
+                    "target_node_id": "submenu"
+                  },
+                  {
+                    "digit": "9",
+                    "branch_label": "Callback",
+                    "target_node_id": "callback"
+                  }
+                ],
+                "timeout_sec": 6,
+                "max_retries": 0,
+                "invalid_prompt_text": "That key does nothing.",
+                "fallback_node_id": "message"
+              }
+            },
+            {
+              "node_id": "submenu",
+              "ivr_menu": {
+                "prompt_text": "Press star to talk to somebody.",
+                "keys": [
+                  {
+                    "digit": "*",
+                    "target_node_id": "person"
+                  }
+                ],
+                "fallback_node_id": "bye"
+              }
+            },
+            {
+              "node_id": "group",
+              "ring_group": {
+                "ring_group_id": "grp_1",
+                "failover_node_id": "person"
+              }
+            },
+            {
+              "node_id": "person",
+              "ring_person": {
+                "person_id": "per_1",
+                "ring_timeout_sec": 30,
+                "screen_calls": false,
+                "failover_node_id": "message"
+              }
+            },
+            {
+              "node_id": "message",
+              "voicemail": {
+                "prompt_text": "Please leave a message.",
+                "flow_target": {
+                  "project_id": "prj_1",
+                  "instance_id": "ins_1",
+                  "priority": "high",
+                  "tags": [
+                    "phone",
+                    "billing"
+                  ],
+                  "title_prefix": "Phone: "
+                },
+                "max_duration_seconds": 120,
+                "transcription_enabled": false,
+                "retention_days": 14,
+                "after_record_node_id": "bye"
+              }
+            },
+            {
+              "node_id": "callback",
+              "callback_request": {
+                "prompt_text": "We will call you back.",
+                "flow_target": {
+                  "project_id": "prj_1",
+                  "instance_id": "ins_2"
+                },
+                "after_node_id": "bye"
+              }
+            },
+            {
+              "node_id": "bye",
+              "hang_up": {
+                "closing_text": "Goodbye."
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "publish",
+      "type": "workfort.comsat.v1.PublishCallFlowRequest",
+      "body": {}
+    },
+    {
+      "id": "first page of versions",
+      "type": "workfort.comsat.v1.ListCallFlowVersionsRequest",
+      "body": {
+        "page_size": 50
+      }
+    },
+    {
+      "id": "versions without their definitions",
+      "type": "workfort.comsat.v1.ListCallFlowVersionsResponse",
+      "body": {
+        "versions": [
+          {
+            "id": "cfv_1",
+            "call_flow_id": "cfl_1",
+            "version": 1,
+            "published_at": "2027-01-02T09:00:00Z"
+          }
+        ],
+        "next_cursor": "opaque-1"
+      }
+    },
+    {
+      "id": "a voicemail with its path",
       "type": "workfort.comsat.v1.VoiceCall",
       "body": {
         "id": "call_1",
         "connection_id": "con_1",
         "phone_number_id": "num_1",
-        "route_id": "vrt_1",
         "provider_call_sid": "CA_synthetic",
         "called_e164": "+15550100001",
         "unverified_caller_e164": "+15550100003",
-        "ivr_path": [
-          "3",
-          "1"
-        ],
         "outcome": "VOICE_CALL_OUTCOME_VOICEMAIL",
         "recording_consent": "RECORDING_CONSENT_GRANTED",
         "flow_work_item_id": "wi_1",
@@ -687,12 +1300,61 @@
             "text": "Please call me.",
             "language": "en-US",
             "status": "TRANSCRIPT_STATUS_COMPLETED"
-          }
+          },
+          "recording_status": "RECORDING_STATUS_AVAILABLE"
         },
         "started_at": "2027-01-02T09:00:00Z",
         "ended_at": "2027-01-02T09:01:00Z",
         "created_at": "2027-01-02T09:00:00Z",
-        "updated_at": "2027-01-02T09:00:00Z"
+        "updated_at": "2027-01-02T09:00:00Z",
+        "call_flow_version_id": "cfv_1",
+        "path_trace": [
+          {
+            "node_id": "hours",
+            "node_type": "CALL_FLOW_NODE_TYPE_SCHEDULE_CHECK",
+            "node_label": "Support hours",
+            "branch_taken": "day_shift",
+            "entered_at": "2027-01-02T09:00:00Z"
+          },
+          {
+            "node_id": "menu",
+            "node_type": "CALL_FLOW_NODE_TYPE_IVR_MENU",
+            "node_label": "Main menu",
+            "branch_taken": "Billing",
+            "menu_digit": "1",
+            "entered_at": "2027-01-02T09:00:00Z"
+          },
+          {
+            "node_id": "group",
+            "node_type": "CALL_FLOW_NODE_TYPE_RING_GROUP",
+            "node_label": "Billing on call",
+            "branch_taken": "failover",
+            "rings": [
+              {
+                "person_id": "per_2",
+                "person_name": "Person 2",
+                "result": "RING_RESULT_NO_ANSWER",
+                "ring_seconds": 20
+              },
+              {
+                "person_id": "per_1",
+                "person_name": "Person 1",
+                "result": "RING_RESULT_OFF_SHIFT"
+              }
+            ],
+            "entered_at": "2027-01-02T09:00:00Z"
+          },
+          {
+            "node_id": "message",
+            "node_type": "CALL_FLOW_NODE_TYPE_VOICEMAIL",
+            "entered_at": "2027-01-02T09:00:00Z"
+          }
+        ],
+        "direction": "VOICE_CALL_DIRECTION_INBOUND",
+        "flow_project_id": "prj_1",
+        "flow_instance_id": "ins_1",
+        "flow_board_name": "Billing Support",
+        "contact_email": "caller@example.com"
       }
     },
     {
@@ -701,9 +1363,38 @@
       "body": {
         "id": "call_2",
         "provider_call_sid": "CA_other",
-        "outcome": "VOICE_CALL_OUTCOME_CALLBACK",
+        "outcome": "VOICE_CALL_OUTCOME_CALLBACK_REQUESTED",
         "recording_consent": "RECORDING_CONSENT_DECLINED",
         "delivery_status": "TICKET_DELIVERY_STATUS_PENDING",
+        "started_at": "2027-01-02T09:00:00Z",
+        "direction": "VOICE_CALL_DIRECTION_INBOUND"
+      }
+    },
+    {
+      "id": "an answer that may have been a voicemail",
+      "type": "workfort.comsat.v1.VoiceCall",
+      "body": {
+        "id": "call_3",
+        "outcome": "VOICE_CALL_OUTCOME_ANSWERED",
+        "direction": "VOICE_CALL_DIRECTION_INBOUND",
+        "answered_by_person_id": "per_1",
+        "answer_screening": "ANSWER_SCREENING_UNSCREENED",
+        "started_at": "2027-01-02T09:00:00Z"
+      }
+    },
+    {
+      "id": "a call of an escalation",
+      "type": "workfort.comsat.v1.VoiceCall",
+      "body": {
+        "id": "call_4",
+        "phone_number_id": "num_1",
+        "called_e164": "+15550100004",
+        "outcome": "VOICE_CALL_OUTCOME_ESCALATION_ACKNOWLEDGED",
+        "direction": "VOICE_CALL_DIRECTION_OUTBOUND_ESCALATION",
+        "answered_by_person_id": "per_1",
+        "escalation_episode_id": "epi_1",
+        "escalation_policy_id": "esc_1",
+        "escalation_policy_version": 3,
         "started_at": "2027-01-02T09:00:00Z"
       }
     },
@@ -723,6 +1414,17 @@
       }
     },
     {
+      "id": "filtered calls",
+      "type": "workfort.comsat.v1.ListVoiceCallsRequest",
+      "body": {
+        "outcomes": [
+          "VOICE_CALL_OUTCOME_VOICEMAIL",
+          "VOICE_CALL_OUTCOME_BUDGET_FALLBACK"
+        ],
+        "phone_number_id": "num_1"
+      }
+    },
+    {
       "id": "calls",
       "type": "workfort.comsat.v1.ListVoiceCallsResponse",
       "body": {
@@ -731,14 +1433,9 @@
             "id": "call_1",
             "connection_id": "con_1",
             "phone_number_id": "num_1",
-            "route_id": "vrt_1",
             "provider_call_sid": "CA_synthetic",
             "called_e164": "+15550100001",
             "unverified_caller_e164": "+15550100003",
-            "ivr_path": [
-              "3",
-              "1"
-            ],
             "outcome": "VOICE_CALL_OUTCOME_VOICEMAIL",
             "recording_consent": "RECORDING_CONSENT_GRANTED",
             "flow_work_item_id": "wi_1",
@@ -753,19 +1450,47 @@
                 "text": "Please call me.",
                 "language": "en-US",
                 "status": "TRANSCRIPT_STATUS_COMPLETED"
-              }
+              },
+              "recording_status": "RECORDING_STATUS_AVAILABLE"
             },
             "started_at": "2027-01-02T09:00:00Z",
             "ended_at": "2027-01-02T09:01:00Z",
             "created_at": "2027-01-02T09:00:00Z",
-            "updated_at": "2027-01-02T09:00:00Z"
+            "updated_at": "2027-01-02T09:00:00Z",
+            "call_flow_version_id": "cfv_1",
+            "direction": "VOICE_CALL_DIRECTION_INBOUND",
+            "flow_project_id": "prj_1",
+            "flow_instance_id": "ins_1",
+            "flow_board_name": "Billing Support",
+            "contact_email": "caller@example.com"
           },
           {
             "id": "call_2",
             "provider_call_sid": "CA_other",
-            "outcome": "VOICE_CALL_OUTCOME_CALLBACK",
+            "outcome": "VOICE_CALL_OUTCOME_CALLBACK_REQUESTED",
             "recording_consent": "RECORDING_CONSENT_DECLINED",
             "delivery_status": "TICKET_DELIVERY_STATUS_PENDING",
+            "started_at": "2027-01-02T09:00:00Z",
+            "direction": "VOICE_CALL_DIRECTION_INBOUND"
+          },
+          {
+            "id": "call_3",
+            "outcome": "VOICE_CALL_OUTCOME_ANSWERED",
+            "direction": "VOICE_CALL_DIRECTION_INBOUND",
+            "answered_by_person_id": "per_1",
+            "answer_screening": "ANSWER_SCREENING_UNSCREENED",
+            "started_at": "2027-01-02T09:00:00Z"
+          },
+          {
+            "id": "call_4",
+            "phone_number_id": "num_1",
+            "called_e164": "+15550100004",
+            "outcome": "VOICE_CALL_OUTCOME_ESCALATION_ACKNOWLEDGED",
+            "direction": "VOICE_CALL_DIRECTION_OUTBOUND_ESCALATION",
+            "answered_by_person_id": "per_1",
+            "escalation_episode_id": "epi_1",
+            "escalation_policy_id": "esc_1",
+            "escalation_policy_version": 3,
             "started_at": "2027-01-02T09:00:00Z"
           }
         ],
@@ -780,14 +1505,9 @@
           "id": "call_1",
           "connection_id": "con_1",
           "phone_number_id": "num_1",
-          "route_id": "vrt_1",
           "provider_call_sid": "CA_synthetic",
           "called_e164": "+15550100001",
           "unverified_caller_e164": "+15550100003",
-          "ivr_path": [
-            "3",
-            "1"
-          ],
           "outcome": "VOICE_CALL_OUTCOME_VOICEMAIL",
           "recording_consent": "RECORDING_CONSENT_GRANTED",
           "flow_work_item_id": "wi_1",
@@ -802,13 +1522,437 @@
               "text": "Please call me.",
               "language": "en-US",
               "status": "TRANSCRIPT_STATUS_COMPLETED"
-            }
+            },
+            "recording_status": "RECORDING_STATUS_AVAILABLE"
           },
           "started_at": "2027-01-02T09:00:00Z",
           "ended_at": "2027-01-02T09:01:00Z",
           "created_at": "2027-01-02T09:00:00Z",
+          "updated_at": "2027-01-02T09:00:00Z",
+          "call_flow_version_id": "cfv_1",
+          "path_trace": [
+            {
+              "node_id": "hours",
+              "node_type": "CALL_FLOW_NODE_TYPE_SCHEDULE_CHECK",
+              "node_label": "Support hours",
+              "branch_taken": "day_shift",
+              "entered_at": "2027-01-02T09:00:00Z"
+            },
+            {
+              "node_id": "menu",
+              "node_type": "CALL_FLOW_NODE_TYPE_IVR_MENU",
+              "node_label": "Main menu",
+              "branch_taken": "Billing",
+              "menu_digit": "1",
+              "entered_at": "2027-01-02T09:00:00Z"
+            },
+            {
+              "node_id": "group",
+              "node_type": "CALL_FLOW_NODE_TYPE_RING_GROUP",
+              "node_label": "Billing on call",
+              "branch_taken": "failover",
+              "rings": [
+                {
+                  "person_id": "per_2",
+                  "person_name": "Person 2",
+                  "result": "RING_RESULT_NO_ANSWER",
+                  "ring_seconds": 20
+                },
+                {
+                  "person_id": "per_1",
+                  "person_name": "Person 1",
+                  "result": "RING_RESULT_OFF_SHIFT"
+                }
+              ],
+              "entered_at": "2027-01-02T09:00:00Z"
+            },
+            {
+              "node_id": "message",
+              "node_type": "CALL_FLOW_NODE_TYPE_VOICEMAIL",
+              "entered_at": "2027-01-02T09:00:00Z"
+            }
+          ],
+          "direction": "VOICE_CALL_DIRECTION_INBOUND",
+          "flow_project_id": "prj_1",
+          "flow_instance_id": "ins_1",
+          "flow_board_name": "Billing Support",
+          "contact_email": "caller@example.com"
+        }
+      }
+    },
+    {
+      "id": "a playback link",
+      "type": "workfort.comsat.v1.VoicemailPlaybackLink",
+      "body": {
+        "url": "https://storage.example.com/rec_1?signature=synthetic",
+        "expires_at": "2027-01-02T09:05:00Z",
+        "media_type": "audio/mpeg"
+      }
+    },
+    {
+      "id": "an escalation policy",
+      "type": "workfort.comsat.v1.EscalationPolicy",
+      "body": {
+        "id": "esc_1",
+        "version": 3,
+        "name": "Production",
+        "description": "Nights and weekends",
+        "enabled": true,
+        "phone_number_id": "num_1",
+        "levels": [
+          {
+            "ring_group_id": "grp_1",
+            "level_timeout_sec": 300,
+            "ring_timeout_sec": 25
+          },
+          {
+            "person_id": "per_1",
+            "level_timeout_sec": 600,
+            "ring_timeout_sec": 60
+          }
+        ],
+        "max_cycles": 2,
+        "max_outbound_legs_per_episode": 15,
+        "cooldown_sec": 300,
+        "max_concurrent_outbound_calls": 3,
+        "max_outbound_calls_per_hour": 30,
+        "created_at": "2027-01-02T09:00:00Z",
+        "updated_at": "2027-01-02T09:00:00Z"
+      }
+    },
+    {
+      "id": "first page of policies",
+      "type": "workfort.comsat.v1.ListEscalationPoliciesRequest",
+      "body": {
+        "page_size": 50
+      }
+    },
+    {
+      "id": "escalation policies",
+      "type": "workfort.comsat.v1.ListEscalationPoliciesResponse",
+      "body": {
+        "policies": [
+          {
+            "id": "esc_1",
+            "version": 3,
+            "name": "Production",
+            "description": "Nights and weekends",
+            "enabled": true,
+            "phone_number_id": "num_1",
+            "levels": [
+              {
+                "ring_group_id": "grp_1",
+                "level_timeout_sec": 300,
+                "ring_timeout_sec": 25
+              },
+              {
+                "person_id": "per_1",
+                "level_timeout_sec": 600,
+                "ring_timeout_sec": 60
+              }
+            ],
+            "max_cycles": 2,
+            "max_outbound_legs_per_episode": 15,
+            "cooldown_sec": 300,
+            "max_concurrent_outbound_calls": 3,
+            "max_outbound_calls_per_hour": 30,
+            "created_at": "2027-01-02T09:00:00Z",
+            "updated_at": "2027-01-02T09:00:00Z"
+          }
+        ],
+        "next_cursor": "opaque-1"
+      }
+    },
+    {
+      "id": "create a policy with the defaults",
+      "type": "workfort.comsat.v1.CreateEscalationPolicyRequest",
+      "body": {
+        "name": "Production",
+        "enabled": true,
+        "phone_number_id": "num_1",
+        "levels": [
+          {
+            "person_id": "per_1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "replace a policy, without a cooldown",
+      "type": "workfort.comsat.v1.UpdateEscalationPolicyRequest",
+      "body": {
+        "name": "Production",
+        "description": "Nights and weekends",
+        "enabled": true,
+        "phone_number_id": "num_1",
+        "levels": [
+          {
+            "ring_group_id": "grp_1",
+            "level_timeout_sec": 300,
+            "ring_timeout_sec": 25
+          },
+          {
+            "person_id": "per_1",
+            "level_timeout_sec": 600,
+            "ring_timeout_sec": 60
+          }
+        ],
+        "max_cycles": 2,
+        "max_outbound_legs_per_episode": 15,
+        "cooldown_sec": 0,
+        "max_concurrent_outbound_calls": 3,
+        "max_outbound_calls_per_hour": 30
+      }
+    },
+    {
+      "id": "an acknowledged episode",
+      "type": "workfort.comsat.v1.EscalationEpisode",
+      "body": {
+        "episode_id": "epi_1",
+        "policy_version": 3,
+        "escalation_policy_id": "esc_1",
+        "dedup_key": "disk-full",
+        "episode_generation": "2",
+        "state": "ESCALATION_STATE_ACKNOWLEDGED",
+        "current_level": 2,
+        "cycle": 1,
+        "attempts_used": 2,
+        "acknowledged_by_person_id": "per_1",
+        "unverified_dtmf_ack": true,
+        "summary": "A disk is almost full.",
+        "source_work_item_id": "wi_2",
+        "callback_episode_id": "flow-episode-1",
+        "created_at": "2027-01-02T09:00:00Z",
+        "updated_at": "2027-01-02T09:00:00Z",
+        "attempts": [
+          {
+            "attempt_seq": 1,
+            "level": 1,
+            "cycle": 1,
+            "person_id": "per_2",
+            "call_id": "call_5",
+            "provider_call_sid": "CA_first",
+            "status": "ESCALATION_ATTEMPT_STATUS_NO_ANSWER",
+            "started_at": "2027-01-02T09:00:00Z",
+            "ended_at": "2027-01-02T09:00:00Z"
+          },
+          {
+            "attempt_seq": 2,
+            "level": 2,
+            "cycle": 1,
+            "person_id": "per_1",
+            "call_id": "call_4",
+            "provider_call_sid": "CA_second",
+            "status": "ESCALATION_ATTEMPT_STATUS_ACKNOWLEDGED",
+            "started_at": "2027-01-02T09:00:00Z",
+            "ended_at": "2027-01-02T09:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trigger",
+      "type": "workfort.comsat.v1.TriggerEscalationRequest",
+      "body": {
+        "escalation_policy_id": "esc_1",
+        "dedup_key": "disk-full",
+        "episode_generation": "2",
+        "summary": "A disk is almost full.",
+        "source_work_item_id": "wi_2",
+        "callback_episode_id": "flow-episode-1"
+      }
+    },
+    {
+      "id": "triggered, with the largest generation",
+      "type": "workfort.comsat.v1.TriggerEscalationResponse",
+      "body": {
+        "episode": {
+          "episode_id": "epi_2",
+          "escalation_policy_id": "esc_1",
+          "dedup_key": "disk-full",
+          "episode_generation": "18446744073709551615",
+          "policy_version": 3,
+          "state": "ESCALATION_STATE_PENDING",
+          "summary": "A disk is almost full.",
+          "next_step_at": "2027-01-02T09:00:00Z",
+          "created_at": "2027-01-02T09:00:00Z",
           "updated_at": "2027-01-02T09:00:00Z"
         }
+      }
+    },
+    {
+      "id": "acknowledge by ID",
+      "type": "workfort.comsat.v1.AcknowledgeEscalationRequest",
+      "body": {
+        "episode_id": "epi_1"
+      }
+    },
+    {
+      "id": "acknowledge by key",
+      "type": "workfort.comsat.v1.AcknowledgeEscalationRequest",
+      "body": {
+        "key": {
+          "escalation_policy_id": "esc_1",
+          "dedup_key": "disk-full",
+          "episode_generation": "2"
+        }
+      }
+    },
+    {
+      "id": "acknowledged",
+      "type": "workfort.comsat.v1.AcknowledgeEscalationResponse",
+      "body": {
+        "episode": {
+          "episode_id": "epi_1",
+          "policy_version": 3,
+          "escalation_policy_id": "esc_1",
+          "dedup_key": "disk-full",
+          "episode_generation": "2",
+          "state": "ESCALATION_STATE_ACKNOWLEDGED",
+          "current_level": 2,
+          "cycle": 1,
+          "attempts_used": 2,
+          "acknowledged_by_person_id": "per_1",
+          "unverified_dtmf_ack": true,
+          "summary": "A disk is almost full.",
+          "source_work_item_id": "wi_2",
+          "callback_episode_id": "flow-episode-1",
+          "created_at": "2027-01-02T09:00:00Z",
+          "updated_at": "2027-01-02T09:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "cancel by ID",
+      "type": "workfort.comsat.v1.CancelEscalationRequest",
+      "body": {
+        "episode_id": "epi_1"
+      }
+    },
+    {
+      "id": "cancel before the trigger",
+      "type": "workfort.comsat.v1.CancelEscalationRequest",
+      "body": {
+        "key": {
+          "escalation_policy_id": "esc_1",
+          "dedup_key": "disk-full",
+          "episode_generation": "2"
+        }
+      }
+    },
+    {
+      "id": "cancelled before the trigger",
+      "type": "workfort.comsat.v1.CancelEscalationResponse",
+      "body": {
+        "episode": {
+          "episode_id": "epi_3",
+          "escalation_policy_id": "esc_1",
+          "dedup_key": "disk-full",
+          "episode_generation": "2",
+          "state": "ESCALATION_STATE_CANCELLED",
+          "created_at": "2027-01-02T09:00:00Z",
+          "updated_at": "2027-01-02T09:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "one episode",
+      "type": "workfort.comsat.v1.GetEscalationEpisodeResponse",
+      "body": {
+        "episode": {
+          "episode_id": "epi_1",
+          "policy_version": 3,
+          "escalation_policy_id": "esc_1",
+          "dedup_key": "disk-full",
+          "episode_generation": "2",
+          "state": "ESCALATION_STATE_ACKNOWLEDGED",
+          "current_level": 2,
+          "cycle": 1,
+          "attempts_used": 2,
+          "acknowledged_by_person_id": "per_1",
+          "unverified_dtmf_ack": true,
+          "summary": "A disk is almost full.",
+          "source_work_item_id": "wi_2",
+          "callback_episode_id": "flow-episode-1",
+          "created_at": "2027-01-02T09:00:00Z",
+          "updated_at": "2027-01-02T09:00:00Z",
+          "attempts": [
+            {
+              "attempt_seq": 1,
+              "level": 1,
+              "cycle": 1,
+              "person_id": "per_2",
+              "call_id": "call_5",
+              "provider_call_sid": "CA_first",
+              "status": "ESCALATION_ATTEMPT_STATUS_NO_ANSWER",
+              "started_at": "2027-01-02T09:00:00Z",
+              "ended_at": "2027-01-02T09:00:00Z"
+            },
+            {
+              "attempt_seq": 2,
+              "level": 2,
+              "cycle": 1,
+              "person_id": "per_1",
+              "call_id": "call_4",
+              "provider_call_sid": "CA_second",
+              "status": "ESCALATION_ATTEMPT_STATUS_ACKNOWLEDGED",
+              "started_at": "2027-01-02T09:00:00Z",
+              "ended_at": "2027-01-02T09:00:00Z"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "filtered episodes",
+      "type": "workfort.comsat.v1.ListEscalationEpisodesRequest",
+      "body": {
+        "page_size": 50,
+        "escalation_policy_id": "esc_1",
+        "dedup_key": "disk-full",
+        "states": [
+          "ESCALATION_STATE_PENDING",
+          "ESCALATION_STATE_PAGING"
+        ]
+      }
+    },
+    {
+      "id": "episodes",
+      "type": "workfort.comsat.v1.ListEscalationEpisodesResponse",
+      "body": {
+        "episodes": [
+          {
+            "episode_id": "epi_2",
+            "escalation_policy_id": "esc_1",
+            "dedup_key": "disk-full",
+            "episode_generation": "18446744073709551615",
+            "policy_version": 3,
+            "state": "ESCALATION_STATE_PENDING",
+            "summary": "A disk is almost full.",
+            "next_step_at": "2027-01-02T09:00:00Z",
+            "created_at": "2027-01-02T09:00:00Z",
+            "updated_at": "2027-01-02T09:00:00Z"
+          },
+          {
+            "episode_id": "epi_1",
+            "policy_version": 3,
+            "escalation_policy_id": "esc_1",
+            "dedup_key": "disk-full",
+            "episode_generation": "2",
+            "state": "ESCALATION_STATE_ACKNOWLEDGED",
+            "current_level": 2,
+            "cycle": 1,
+            "attempts_used": 2,
+            "acknowledged_by_person_id": "per_1",
+            "unverified_dtmf_ack": true,
+            "summary": "A disk is almost full.",
+            "source_work_item_id": "wi_2",
+            "callback_episode_id": "flow-episode-1",
+            "created_at": "2027-01-02T09:00:00Z",
+            "updated_at": "2027-01-02T09:00:00Z"
+          }
+        ],
+        "next_cursor": "opaque-1"
       }
     },
     {
@@ -818,7 +1962,7 @@
         "preferences": {
           "call_outcome_filter": [
             "VOICE_CALL_OUTCOME_VOICEMAIL",
-            "VOICE_CALL_OUTCOME_CALLBACK"
+            "VOICE_CALL_OUTCOME_CALLBACK_REQUESTED"
           ],
           "phone_number_id_filter": "num_1",
           "updated_at": "2027-01-02T09:00:00Z"
@@ -838,7 +1982,7 @@
       "body": {
         "call_outcome_filter": [
           "VOICE_CALL_OUTCOME_VOICEMAIL",
-          "VOICE_CALL_OUTCOME_CALLBACK"
+          "VOICE_CALL_OUTCOME_CALLBACK_REQUESTED"
         ],
         "phone_number_id_filter": "num_1"
       }
@@ -855,7 +1999,7 @@
         "preferences": {
           "call_outcome_filter": [
             "VOICE_CALL_OUTCOME_VOICEMAIL",
-            "VOICE_CALL_OUTCOME_CALLBACK"
+            "VOICE_CALL_OUTCOME_CALLBACK_REQUESTED"
           ],
           "phone_number_id_filter": "num_1",
           "updated_at": "2027-01-02T09:00:00Z"
@@ -914,53 +2058,134 @@
       }
     },
     {
-      "id": "an unknown action",
-      "type": "workfort.comsat.v1.IvrBranch",
-      "body": {
-        "digit": "1",
-        "action": "IVR_BRANCH_ACTION_DIAL_CALLER"
-      }
-    },
-    {
       "id": "another user's preferences",
       "type": "workfort.comsat.v1.UpdateComsatUserPreferencesRequest",
       "body": {
         "user_id": "u_2"
       }
+    },
+    {
+      "id": "a provider's URL in a playback link",
+      "type": "workfort.comsat.v1.VoicemailPlaybackLink",
+      "body": {
+        "recording_url": "https://api.twilio.com/r"
+      }
+    },
+    {
+      "id": "a transcript in the path",
+      "type": "workfort.comsat.v1.CallPathStep",
+      "body": {
+        "transcript": "synthetic"
+      }
+    },
+    {
+      "id": "a phone number in the path",
+      "type": "workfort.comsat.v1.CallPathRing",
+      "body": {
+        "e164": "+15550100004"
+      }
+    },
+    {
+      "id": "a phone number in a trigger",
+      "type": "workfort.comsat.v1.TriggerEscalationRequest",
+      "body": {
+        "e164": "+15550100003"
+      }
+    },
+    {
+      "id": "a callback URL in a trigger",
+      "type": "workfort.comsat.v1.TriggerEscalationRequest",
+      "body": {
+        "callback_url": "https://example.com/r"
+      }
+    },
+    {
+      "id": "a phone number in a level",
+      "type": "workfort.comsat.v1.EscalationLevel",
+      "body": {
+        "e164": "+15550100003"
+      }
+    },
+    {
+      "id": "a level with two targets",
+      "type": "workfort.comsat.v1.EscalationLevel",
+      "body": {
+        "person_id": "per_1",
+        "ring_group_id": "grp_1"
+      }
+    },
+    {
+      "id": "a phone number in a ring node",
+      "type": "workfort.comsat.v1.RingPersonNode",
+      "body": {
+        "destination_e164": "+15550100003"
+      }
+    },
+    {
+      "id": "a node with two types",
+      "type": "workfort.comsat.v1.CallFlowNode",
+      "body": {
+        "node_id": "n",
+        "hang_up": {},
+        "announcement": {
+          "text": "Hello"
+        }
+      }
+    },
+    {
+      "id": "a group in a group",
+      "type": "workfort.comsat.v1.RingGroup",
+      "body": {
+        "member_group_ids": [
+          "grp_2"
+        ]
+      }
+    },
+    {
+      "id": "a written is_international",
+      "type": "workfort.comsat.v1.CreateForwardingPersonRequest",
+      "body": {
+        "is_international": false
+      }
+    },
+    {
+      "id": "a negative generation",
+      "type": "workfort.comsat.v1.TriggerEscalationRequest",
+      "body": {
+        "episode_generation": "-1"
+      }
+    },
+    {
+      "id": "an unknown strategy",
+      "type": "workfort.comsat.v1.RingGroup",
+      "body": {
+        "strategy": "RING_STRATEGY_RANDOM"
+      }
     }
   ],
   "enums": {
-    "ConnectionMode": {
-      "CONNECTION_MODE_UNSPECIFIED": 0,
-      "CONNECTION_MODE_BYO": 1,
-      "CONNECTION_MODE_MANAGED": 2
-    },
-    "IvrBranchAction": {
-      "IVR_BRANCH_ACTION_UNSPECIFIED": 0,
-      "IVR_BRANCH_ACTION_VOICEMAIL": 1,
-      "IVR_BRANCH_ACTION_CALLBACK": 2,
-      "IVR_BRANCH_ACTION_FORWARD": 3,
-      "IVR_BRANCH_ACTION_SUBMENU": 4,
-      "IVR_BRANCH_ACTION_HANGUP": 5
-    },
-    "Weekday": {
-      "WEEKDAY_UNSPECIFIED": 0,
-      "WEEKDAY_MONDAY": 1,
-      "WEEKDAY_TUESDAY": 2,
-      "WEEKDAY_WEDNESDAY": 3,
-      "WEEKDAY_THURSDAY": 4,
-      "WEEKDAY_FRIDAY": 5,
-      "WEEKDAY_SATURDAY": 6,
-      "WEEKDAY_SUNDAY": 7
+    "VoiceCallDirection": {
+      "VOICE_CALL_DIRECTION_UNSPECIFIED": 0,
+      "VOICE_CALL_DIRECTION_INBOUND": 1,
+      "VOICE_CALL_DIRECTION_OUTBOUND_ESCALATION": 2
     },
     "VoiceCallOutcome": {
       "VOICE_CALL_OUTCOME_UNSPECIFIED": 0,
-      "VOICE_CALL_OUTCOME_VOICEMAIL": 1,
-      "VOICE_CALL_OUTCOME_CALLBACK": 2,
-      "VOICE_CALL_OUTCOME_FORWARDED": 3,
-      "VOICE_CALL_OUTCOME_NO_INPUT": 4,
-      "VOICE_CALL_OUTCOME_RATE_LIMITED": 5,
-      "VOICE_CALL_OUTCOME_FAILED": 6
+      "VOICE_CALL_OUTCOME_ANSWERED": 1,
+      "VOICE_CALL_OUTCOME_VOICEMAIL": 2,
+      "VOICE_CALL_OUTCOME_CALLBACK_REQUESTED": 3,
+      "VOICE_CALL_OUTCOME_HUNG_UP": 4,
+      "VOICE_CALL_OUTCOME_FAILED": 5,
+      "VOICE_CALL_OUTCOME_RATE_LIMITED": 6,
+      "VOICE_CALL_OUTCOME_BUDGET_FALLBACK": 7,
+      "VOICE_CALL_OUTCOME_ESCALATION_ACKNOWLEDGED": 8,
+      "VOICE_CALL_OUTCOME_ESCALATION_ESCALATED": 9,
+      "VOICE_CALL_OUTCOME_ESCALATION_NO_ANSWER": 10
+    },
+    "AnswerScreening": {
+      "ANSWER_SCREENING_UNSPECIFIED": 0,
+      "ANSWER_SCREENING_CONFIRMED": 1,
+      "ANSWER_SCREENING_UNSCREENED": 2
     },
     "RecordingConsent": {
       "RECORDING_CONSENT_UNSPECIFIED": 0,
@@ -980,13 +2205,109 @@
       "TRANSCRIPT_STATUS_COMPLETED": 2,
       "TRANSCRIPT_STATUS_FAILED": 3,
       "TRANSCRIPT_STATUS_DECLINED": 4
+    },
+    "RecordingStatus": {
+      "RECORDING_STATUS_UNSPECIFIED": 0,
+      "RECORDING_STATUS_PENDING": 1,
+      "RECORDING_STATUS_AVAILABLE": 2,
+      "RECORDING_STATUS_EXPIRED": 3,
+      "RECORDING_STATUS_FAILED": 4
+    },
+    "RingResult": {
+      "RING_RESULT_UNSPECIFIED": 0,
+      "RING_RESULT_ANSWERED": 1,
+      "RING_RESULT_NO_ANSWER": 2,
+      "RING_RESULT_BUSY": 3,
+      "RING_RESULT_NOT_ACCEPTED": 4,
+      "RING_RESULT_FAILED": 5,
+      "RING_RESULT_CANCELLED": 6,
+      "RING_RESULT_OFF_SHIFT": 7,
+      "RING_RESULT_DND": 8,
+      "RING_RESULT_DISABLED": 9,
+      "RING_RESULT_INTERNATIONAL_NOT_ALLOWED": 10,
+      "RING_RESULT_BUDGET_EXHAUSTED": 11
+    },
+    "ConnectionMode": {
+      "CONNECTION_MODE_UNSPECIFIED": 0,
+      "CONNECTION_MODE_BYO": 1,
+      "CONNECTION_MODE_MANAGED": 2
+    },
+    "TelephonyConnectionStatus": {
+      "TELEPHONY_CONNECTION_STATUS_UNSPECIFIED": 0,
+      "TELEPHONY_CONNECTION_STATUS_ACTIVE": 1,
+      "TELEPHONY_CONNECTION_STATUS_UNVERIFIED": 2,
+      "TELEPHONY_CONNECTION_STATUS_ERROR": 3,
+      "TELEPHONY_CONNECTION_STATUS_DISABLED": 4
+    },
+    "Weekday": {
+      "WEEKDAY_UNSPECIFIED": 0,
+      "WEEKDAY_MONDAY": 1,
+      "WEEKDAY_TUESDAY": 2,
+      "WEEKDAY_WEDNESDAY": 3,
+      "WEEKDAY_THURSDAY": 4,
+      "WEEKDAY_FRIDAY": 5,
+      "WEEKDAY_SATURDAY": 6,
+      "WEEKDAY_SUNDAY": 7
+    },
+    "ScheduleOverrideMode": {
+      "SCHEDULE_OVERRIDE_MODE_UNSPECIFIED": 0,
+      "SCHEDULE_OVERRIDE_MODE_NONE": 1,
+      "SCHEDULE_OVERRIDE_MODE_FORCE_CLOSED": 2,
+      "SCHEDULE_OVERRIDE_MODE_FORCE_OPEN": 3,
+      "SCHEDULE_OVERRIDE_MODE_FORCE_BRANCH": 4
+    },
+    "RingStrategy": {
+      "RING_STRATEGY_UNSPECIFIED": 0,
+      "RING_STRATEGY_SIMULTANEOUS": 1,
+      "RING_STRATEGY_SEQUENTIAL": 2,
+      "RING_STRATEGY_ROUND_ROBIN": 3
+    },
+    "CallFlowNodeType": {
+      "CALL_FLOW_NODE_TYPE_UNSPECIFIED": 0,
+      "CALL_FLOW_NODE_TYPE_ANNOUNCEMENT": 1,
+      "CALL_FLOW_NODE_TYPE_SCHEDULE_CHECK": 2,
+      "CALL_FLOW_NODE_TYPE_IVR_MENU": 3,
+      "CALL_FLOW_NODE_TYPE_RING_PERSON": 4,
+      "CALL_FLOW_NODE_TYPE_RING_GROUP": 5,
+      "CALL_FLOW_NODE_TYPE_VOICEMAIL": 6,
+      "CALL_FLOW_NODE_TYPE_CALLBACK_REQUEST": 7,
+      "CALL_FLOW_NODE_TYPE_HANG_UP": 8
+    },
+    "ScheduleBranchKind": {
+      "SCHEDULE_BRANCH_KIND_UNSPECIFIED": 0,
+      "SCHEDULE_BRANCH_KIND_EMERGENCY_OVERRIDE": 1,
+      "SCHEDULE_BRANCH_KIND_HOLIDAY": 2,
+      "SCHEDULE_BRANCH_KIND_SHIFT": 3
+    },
+    "EscalationState": {
+      "ESCALATION_STATE_UNSPECIFIED": 0,
+      "ESCALATION_STATE_PENDING": 1,
+      "ESCALATION_STATE_PAGING": 2,
+      "ESCALATION_STATE_ACKNOWLEDGED": 3,
+      "ESCALATION_STATE_CANCELLED": 4,
+      "ESCALATION_STATE_EXHAUSTED": 5,
+      "ESCALATION_STATE_RATE_LIMITED": 6
+    },
+    "EscalationAttemptStatus": {
+      "ESCALATION_ATTEMPT_STATUS_UNSPECIFIED": 0,
+      "ESCALATION_ATTEMPT_STATUS_PENDING": 1,
+      "ESCALATION_ATTEMPT_STATUS_DISPATCH_UNKNOWN": 2,
+      "ESCALATION_ATTEMPT_STATUS_RINGING": 3,
+      "ESCALATION_ATTEMPT_STATUS_ANSWERED": 4,
+      "ESCALATION_ATTEMPT_STATUS_ACKNOWLEDGED": 5,
+      "ESCALATION_ATTEMPT_STATUS_ESCALATED": 6,
+      "ESCALATION_ATTEMPT_STATUS_NO_ANSWER": 7,
+      "ESCALATION_ATTEMPT_STATUS_BUSY": 8,
+      "ESCALATION_ATTEMPT_STATUS_FAILED": 9,
+      "ESCALATION_ATTEMPT_STATUS_CANCELLED": 10
     }
   },
   "redacted_fields": [
     "CreateTelephonyConnectionRequest.auth_token",
     "CreateTelephonyConnectionRequest.secondary_auth_token",
     "RotateTelephonyConnectionTokenRequest.secondary_auth_token",
-    "UntrustedCallerTranscript.text"
+    "UntrustedCallerTranscript.text",
+    "VoicemailPlaybackLink.url"
   ],
   "request_only_fields": [
     "auth_token",

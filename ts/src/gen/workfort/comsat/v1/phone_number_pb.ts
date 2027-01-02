@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/comsat/v1/phone_number.proto.
  */
 export const file_workfort_comsat_v1_phone_number: GenFile = /*@__PURE__*/
-  fileDesc("CiV3b3JrZm9ydC9jb21zYXQvdjEvcGhvbmVfbnVtYmVyLnByb3RvEhJ3b3JrZm9ydC5jb21zYXQudjEimAEKC1Bob25lTnVtYmVyEgoKAmlkGAEgASgJEhUKDWNvbm5lY3Rpb25faWQYAiABKAkSDAoEZTE2NBgDIAEoCRINCgVsYWJlbBgEIAEoCRIQCghyb3V0ZV9pZBgFIAEoCRIPCgdlbmFibGVkGAYgASgIEhIKCmNyZWF0ZWRfYXQYByABKAkSEgoKdXBkYXRlZF9hdBgIIAEoCSJSChhMaXN0UGhvbmVOdW1iZXJzUmVzcG9uc2USNgoNcGhvbmVfbnVtYmVycxgBIAMoCzIfLndvcmtmb3J0LmNvbXNhdC52MS5QaG9uZU51bWJlciJxChhDcmVhdGVQaG9uZU51bWJlclJlcXVlc3QSFQoNY29ubmVjdGlvbl9pZBgBIAEoCRIMCgRlMTY0GAIgASgJEg0KBWxhYmVsGAMgASgJEhAKCHJvdXRlX2lkGAQgASgJEg8KB2VuYWJsZWQYBSABKAgifgoYVXBkYXRlUGhvbmVOdW1iZXJSZXF1ZXN0EhIKBWxhYmVsGAEgASgJSACIAQESFQoIcm91dGVfaWQYAiABKAlIAYgBARIUCgdlbmFibGVkGAMgASgISAKIAQFCCAoGX2xhYmVsQgsKCV9yb3V0ZV9pZEIKCghfZW5hYmxlZEI/Wj1naXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvY29tc2F0L3YxO2NvbXNhdHYxYgZwcm90bzM");
+  fileDesc("CiV3b3JrZm9ydC9jb21zYXQvdjEvcGhvbmVfbnVtYmVyLnByb3RvEhJ3b3JrZm9ydC5jb21zYXQudjEi1gIKC1Bob25lTnVtYmVyEgoKAmlkGAEgASgJEhUKDWNvbm5lY3Rpb25faWQYAiABKAkSDAoEZTE2NBgDIAEoCRINCgVsYWJlbBgEIAEoCRIUCgxjYWxsX2Zsb3dfaWQYBSABKAkSDwoHZW5hYmxlZBgGIAEoCBISCgpjcmVhdGVkX2F0GAcgASgJEhIKCnVwZGF0ZWRfYXQYCCABKAkSJgoZcmVjb3JkaW5nX2NvbnNlbnRfZW5hYmxlZBgJIAEoCEgAiAEBEh4KFnJlY29yZGluZ19jb25zZW50X3RleHQYCiABKAkSIAoTcGNpX3dhcm5pbmdfZW5hYmxlZBgLIAEoCEgBiAEBEhgKEHBjaV93YXJuaW5nX3RleHQYDCABKAlCHAoaX3JlY29yZGluZ19jb25zZW50X2VuYWJsZWRCFgoUX3BjaV93YXJuaW5nX2VuYWJsZWQiUgoYTGlzdFBob25lTnVtYmVyc1Jlc3BvbnNlEjYKDXBob25lX251bWJlcnMYASADKAsyHy53b3JrZm9ydC5jb21zYXQudjEuUGhvbmVOdW1iZXIirwIKGENyZWF0ZVBob25lTnVtYmVyUmVxdWVzdBIVCg1jb25uZWN0aW9uX2lkGAEgASgJEgwKBGUxNjQYAiABKAkSDQoFbGFiZWwYAyABKAkSFAoMY2FsbF9mbG93X2lkGAQgASgJEg8KB2VuYWJsZWQYBSABKAgSJgoZcmVjb3JkaW5nX2NvbnNlbnRfZW5hYmxlZBgGIAEoCEgAiAEBEh4KFnJlY29yZGluZ19jb25zZW50X3RleHQYByABKAkSIAoTcGNpX3dhcm5pbmdfZW5hYmxlZBgIIAEoCEgBiAEBEhgKEHBjaV93YXJuaW5nX3RleHQYCSABKAlCHAoaX3JlY29yZGluZ19jb25zZW50X2VuYWJsZWRCFgoUX3BjaV93YXJuaW5nX2VuYWJsZWQi+gIKGFVwZGF0ZVBob25lTnVtYmVyUmVxdWVzdBISCgVsYWJlbBgBIAEoCUgAiAEBEhkKDGNhbGxfZmxvd19pZBgCIAEoCUgBiAEBEhQKB2VuYWJsZWQYAyABKAhIAogBARImChlyZWNvcmRpbmdfY29uc2VudF9lbmFibGVkGAQgASgISAOIAQESIwoWcmVjb3JkaW5nX2NvbnNlbnRfdGV4dBgFIAEoCUgEiAEBEiAKE3BjaV93YXJuaW5nX2VuYWJsZWQYBiABKAhIBYgBARIdChBwY2lfd2FybmluZ190ZXh0GAcgASgJSAaIAQFCCAoGX2xhYmVsQg8KDV9jYWxsX2Zsb3dfaWRCCgoIX2VuYWJsZWRCHAoaX3JlY29yZGluZ19jb25zZW50X2VuYWJsZWRCGQoXX3JlY29yZGluZ19jb25zZW50X3RleHRCFgoUX3BjaV93YXJuaW5nX2VuYWJsZWRCEwoRX3BjaV93YXJuaW5nX3RleHRCP1o9Z2l0aHViLmNvbS9Xb3JrLUZvcnQvUHJvdG8vZ2VuL2dvL3dvcmtmb3J0L2NvbXNhdC92MTtjb21zYXR2MWIGcHJvdG8z");
 
 /**
  * PhoneNumber is a number that the provider account of a connection already has.
@@ -40,11 +40,12 @@ export type PhoneNumber = Message<"workfort.comsat.v1.PhoneNumber"> & {
   label: string;
 
   /**
-   * The VoiceRoute that answers its calls. Empty: none, and calls are refused.
+   * The CallFlow that answers its calls. Several numbers can share one. Empty: none, and
+   * calls are refused.
    *
-   * @generated from field: string route_id = 5;
+   * @generated from field: string call_flow_id = 5;
    */
-  routeId: string;
+  callFlowId: string;
 
   /**
    * When false (or left out), calls are refused.
@@ -62,6 +63,32 @@ export type PhoneNumber = Message<"workfort.comsat.v1.PhoneNumber"> & {
    * @generated from field: string updated_at = 8;
    */
   updatedAt: string;
+
+  /**
+   * Always sent in an answer, like pci_warning_enabled.
+   *
+   * @generated from field: optional bool recording_consent_enabled = 9;
+   */
+  recordingConsentEnabled?: boolean | undefined;
+
+  /**
+   * Empty: Comsat's own text.
+   *
+   * @generated from field: string recording_consent_text = 10;
+   */
+  recordingConsentText: string;
+
+  /**
+   * @generated from field: optional bool pci_warning_enabled = 11;
+   */
+  pciWarningEnabled?: boolean | undefined;
+
+  /**
+   * Empty: Comsat's own text.
+   *
+   * @generated from field: string pci_warning_text = 12;
+   */
+  pciWarningText: string;
 };
 
 /**
@@ -113,14 +140,38 @@ export type CreatePhoneNumberRequest = Message<"workfort.comsat.v1.CreatePhoneNu
   label: string;
 
   /**
-   * @generated from field: string route_id = 4;
+   * @generated from field: string call_flow_id = 4;
    */
-  routeId: string;
+  callFlowId: string;
 
   /**
    * @generated from field: bool enabled = 5;
    */
   enabled: boolean;
+
+  /**
+   * Absent: true.
+   *
+   * @generated from field: optional bool recording_consent_enabled = 6;
+   */
+  recordingConsentEnabled?: boolean | undefined;
+
+  /**
+   * @generated from field: string recording_consent_text = 7;
+   */
+  recordingConsentText: string;
+
+  /**
+   * Absent: true.
+   *
+   * @generated from field: optional bool pci_warning_enabled = 8;
+   */
+  pciWarningEnabled?: boolean | undefined;
+
+  /**
+   * @generated from field: string pci_warning_text = 9;
+   */
+  pciWarningText: string;
 };
 
 /**
@@ -142,16 +193,40 @@ export type UpdatePhoneNumberRequest = Message<"workfort.comsat.v1.UpdatePhoneNu
   label?: string | undefined;
 
   /**
-   * Empty: no route any more.
+   * Empty: no call flow any more.
    *
-   * @generated from field: optional string route_id = 2;
+   * @generated from field: optional string call_flow_id = 2;
    */
-  routeId?: string | undefined;
+  callFlowId?: string | undefined;
 
   /**
    * @generated from field: optional bool enabled = 3;
    */
   enabled?: boolean | undefined;
+
+  /**
+   * @generated from field: optional bool recording_consent_enabled = 4;
+   */
+  recordingConsentEnabled?: boolean | undefined;
+
+  /**
+   * Empty: Comsat's own text again.
+   *
+   * @generated from field: optional string recording_consent_text = 5;
+   */
+  recordingConsentText?: string | undefined;
+
+  /**
+   * @generated from field: optional bool pci_warning_enabled = 6;
+   */
+  pciWarningEnabled?: boolean | undefined;
+
+  /**
+   * Empty: Comsat's own text again.
+   *
+   * @generated from field: optional string pci_warning_text = 7;
+   */
+  pciWarningText?: string | undefined;
 };
 
 /**

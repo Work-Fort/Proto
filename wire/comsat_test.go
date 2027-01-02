@@ -33,8 +33,11 @@ type comsatVectors struct {
 var comsatFiles = []protoreflect.FileDescriptor{
 	comsatv1.File_workfort_comsat_v1_connection_proto,
 	comsatv1.File_workfort_comsat_v1_phone_number_proto,
-	comsatv1.File_workfort_comsat_v1_route_proto,
+	comsatv1.File_workfort_comsat_v1_schedule_proto,
+	comsatv1.File_workfort_comsat_v1_directory_proto,
+	comsatv1.File_workfort_comsat_v1_call_flow_proto,
 	comsatv1.File_workfort_comsat_v1_call_proto,
+	comsatv1.File_workfort_comsat_v1_escalation_proto,
 	comsatv1.File_workfort_comsat_v1_preferences_proto,
 }
 
@@ -108,18 +111,64 @@ func TestComsatEnums(t *testing.T) {
 
 // Absent, empty and false are different in these fields, and stay different.
 func TestComsatPresence(t *testing.T) {
-	def, off := &comsatv1.VoiceRoute{}, &comsatv1.VoiceRoute{ConsentAnnouncementText: proto.String(""), PciWarningText: proto.String("")}
-	for body, want := range map[string]*comsatv1.VoiceRoute{
-		`{}`: def,
-		`{"consent_announcement_text":"","pci_warning_text":""}`: off,
+	for body, want := range map[string]proto.Message{
+		`{}`: &comsatv1.CreatePhoneNumberRequest{},
+		`{"recording_consent_enabled":false,"pci_warning_enabled":false}`: &comsatv1.CreatePhoneNumberRequest{RecordingConsentEnabled: proto.Bool(false), PciWarningEnabled: proto.Bool(false)},
+		`{"screen_calls":false}`:                  &comsatv1.CreateForwardingPersonRequest{ScreenCalls: proto.Bool(false)},
+		`{"name":"On call","screen_calls":false}`: &comsatv1.CreateRingGroupRequest{Name: "On call", ScreenCalls: proto.Bool(false)},
+		`{"max_retries":0}`:                       &comsatv1.IvrMenuNode{MaxRetries: proto.Int32(0)},
+		`{"transcription_enabled":false}`:         &comsatv1.VoicemailNode{TranscriptionEnabled: proto.Bool(false)},
+		`{"cooldown_sec":0}`:                      &comsatv1.CreateEscalationPolicyRequest{CooldownSec: proto.Int32(0)},
 	} {
-		if got := decodeStrict(t, "workfort.comsat.v1.VoiceRoute", json.RawMessage(body)); !proto.Equal(got, want) {
+		if got := decodeStrict(t, string(want.ProtoReflect().Descriptor().FullName()), json.RawMessage(body)); !proto.Equal(got, want) {
 			t.Errorf("%s is %v", body, got)
 		}
 	}
-	patch := decodeStrict(t, "workfort.comsat.v1.UpdatePhoneNumberRequest", json.RawMessage(`{"route_id":"","enabled":false}`)).(*comsatv1.UpdatePhoneNumberRequest)
-	if patch.Label != nil || patch.RouteId == nil || patch.Enabled == nil {
+	patch := decodeStrict(t, "workfort.comsat.v1.UpdatePhoneNumberRequest", json.RawMessage(`{"call_flow_id":"","enabled":false}`)).(*comsatv1.UpdatePhoneNumberRequest)
+	if patch.Label != nil || patch.CallFlowId == nil || patch.Enabled == nil || patch.RecordingConsentEnabled != nil {
 		t.Errorf("lost presence: %v", patch)
+	}
+}
+
+// Every type of node has a config and a CallFlowNodeType with the same name.
+func TestComsatNodeTypes(t *testing.T) {
+	var want []string
+	values := comsatv1.CallFlowNodeType(0).Descriptor().Values()
+	for i := 1; i < values.Len(); i++ {
+		want = append(want, strings.ToLower(strings.TrimPrefix(string(values.Get(i).Name()), "CALL_FLOW_NODE_TYPE_")))
+	}
+	var got []string
+	configs := (&comsatv1.CallFlowNode{}).ProtoReflect().Descriptor().Oneofs().ByName("config").Fields()
+	for i := range configs.Len() {
+		got = append(got, string(configs.Get(i).Name()))
+	}
+	if len(got) != 8 || !slices.Equal(got, want) {
+		t.Errorf("configs are %v, types are %v", got, want)
+	}
+}
+
+// Only a person whom an admin enters has a number to dial.
+func TestComsatDialableNumbers(t *testing.T) {
+	want := []string{
+		"PhoneNumber.e164", "CreatePhoneNumberRequest.e164",
+		"ForwardingPerson.e164", "CreateForwardingPersonRequest.e164", "UpdateForwardingPersonRequest.e164",
+		"VoiceCall.called_e164", "VoiceCall.unverified_caller_e164",
+	}
+	var got []string
+	for _, f := range comsatFiles {
+		for i := range f.Messages().Len() {
+			m := f.Messages().Get(i)
+			for j := range m.Fields().Len() {
+				if name := string(m.Fields().Get(j).Name()); strings.Contains(name, "e164") {
+					got = append(got, string(m.Name())+"."+name)
+				}
+			}
+		}
+	}
+	slices.Sort(got)
+	slices.Sort(want)
+	if !slices.Equal(got, want) {
+		t.Errorf("phone numbers in %v, want %v", got, want)
 	}
 }
 
