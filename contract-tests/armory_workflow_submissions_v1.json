@@ -1,0 +1,957 @@
+{
+  "version": 1,
+  "description": "Contract vectors for submitting and reviewing workflows. See WorkflowSubmission in proto/workfort/armory/v1/api.proto. `bodies` are requests and responses as the wire helpers write them, without what is unset or empty. `armory_written` are the members that a request must not have. A `bundle` or `published_bundle` is the exact text whose SHA-256 and size in UTF-8 the workflow beside it has. The workflows are those of armory_workflows_v1.json, and the bundles those of flow_template_import_v1.json.",
+  "armory_written": {
+    "workflow": [
+      "bundle_digest",
+      "bundle_size_bytes",
+      "bundle_url",
+      "entry_digest",
+      "icon_url",
+      "preview_summary",
+      "security_scan"
+    ],
+    "preview_asset": [
+      "media_type",
+      "url"
+    ]
+  },
+  "bodies": [
+    {
+      "id": "submit",
+      "type": "workfort.armory.v1.SubmitWorkflowRequest",
+      "body": {
+        "workflow": {
+          "id": "release-approval",
+          "name": "release-approval",
+          "label": "Release approval",
+          "version": "1.2.0",
+          "tagline": "Plan, review and release with one approval",
+          "description": "Plan a change, review it and release it.\nA person approves every release — Größe 😀.",
+          "category": "productivity",
+          "author": {
+            "name": "Example Org",
+            "url": "https://example.org"
+          },
+          "license": "Apache-2.0",
+          "repo_url": "https://github.com/example-org/release-approval",
+          "docs_url": "https://example.org/docs",
+          "tags": [
+            "release",
+            "approval"
+          ],
+          "min_flow_version": "0.210.0",
+          "preview_assets": [
+            {
+              "digest": "sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd",
+              "alt": "The board with four steps"
+            },
+            {
+              "digest": "sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0",
+              "alt": "One item at the approval"
+            }
+          ]
+        },
+        "bundle": "{\"description\":\"Plan a change, review it and release it.\\nA person approves every release.\",\"hooks\":[{\"action\":\"require_commits\",\"adapter_type\":\"git-forge\",\"transition\":\"submit\"},{\"action\":\"submit_job\",\"adapter_type\":\"nexus\",\"job_slot\":\"checks\",\"transition\":\"submit\"},{\"action\":\"merge_pr\",\"adapter_type\":\"git-forge\",\"transition\":\"release\"},{\"action\":\"post_message\",\"adapter_type\":\"chat\",\"channel_slot\":\"news\",\"mention_field\":\"requester\",\"text\":\"Released: {{item.title}} ({{item.fields.risk | default('no')}} risk)\",\"transition\":\"release\"},{\"action\":\"close_without_publishing\",\"adapter_type\":\"flow\",\"transition\":\"drop\"}],\"key\":\"release-approval\",\"name\":\"Release approval\",\"preview_screens\":[{\"items\":[{\"fields\":[{\"key\":\"risk\",\"text\":\"low\"},{\"key\":\"checks\",\"text_list\":{\"items\":[\"Tests pass\",\"Notes written\"]}},{\"key\":\"progress\",\"number\":\"87.5\"},{\"boolean\":false,\"key\":\"announce\"}],\"priority\":\"high\",\"step\":\"approval\",\"tags\":[\"search\"],\"title\":\"Faster search — Größe 😀\"},{\"step\":\"planned\",\"title\":\"New sign-in page\"}],\"kind\":\"board\",\"name\":\"All releases\"},{\"items\":[{\"step\":\"approval\",\"title\":\"Shorter start page\"}],\"kind\":\"list\",\"name\":\"Waiting for approval\"},{\"items\":[{\"fields\":[{\"key\":\"notes\",\"text\":\"Works with **large** files.\\nNeeds a guide.\"}],\"step\":\"in_progress\",\"title\":\"Export as a table\"}],\"kind\":\"item\",\"name\":\"One release\"},{\"items\":[{\"fields\":[{\"key\":\"risk\",\"text\":\"high\"}],\"step\":\"planned\",\"title\":\"Dark colors\"}],\"kind\":\"form\",\"name\":\"New release\"}],\"schema_version\":1,\"slots\":[{\"key\":\"approvers\",\"kind\":\"role\",\"label\":\"Who approves a release\"},{\"key\":\"reviewer\",\"kind\":\"agent\",\"label\":\"Agent that reviews changes\"},{\"description\":\"Gets a message for every release.\",\"key\":\"news\",\"kind\":\"channel\",\"label\":\"Channel for updates\"},{\"key\":\"checks\",\"kind\":\"job\",\"label\":\"Job that runs the checks\",\"optional\":true}],\"starter_rules\":[{\"actions\":[{\"wake\":{\"agent_slot\":\"reviewer\",\"prompt\":\"This item has not moved for a day. Find out why.\"}}],\"after\":\"24h\",\"cooldown\":\"24h\",\"key\":\"nudge\",\"on\":\"item.stale\",\"when\":\"item.step == \\\"in_progress\\\"\"},{\"actions\":[{\"gate_card\":{\"allow_other\":true,\"channel_slot\":\"news\",\"options\":[{\"action\":\"approve\",\"label\":\"Release it\",\"transition\":\"release\"}],\"question\":\"{{team}}: release {{item.title}}?\"}},{\"optional\":true,\"update_fields\":{\"fields\":{\"asked\":\"yes\"}}}],\"failure_notice\":\"Could not ask about {{item.title}}: {{error}}\",\"key\":\"ask\",\"on\":\"item.entered_step\",\"vars\":{\"team\":\"Release\"},\"when\":\"step == \\\"approval\\\"\"}],\"steps\":[{\"key\":\"planned\",\"name\":\"Planned\",\"timed_wake\":{\"at_field\":\"due_on\",\"default_time_utc\":\"08:00\",\"only_in_step\":false,\"prompt\":\"{{item.title}} ({{work_item_id}}) is due today. Start it or say why not.\"},\"type\":\"task\"},{\"key\":\"in_progress\",\"name\":\"In progress\",\"timed_wake\":{\"agent_slot\":\"reviewer\",\"at_field\":\"remind_at\",\"prompt\":\"Ask how {{item.title}} is going.\"},\"type\":\"task\"},{\"approval\":{\"approver_role_slot\":\"approvers\",\"human_only\":true,\"mode\":\"any\",\"no_self_approval\":true,\"rejection_step\":\"in_progress\",\"required_approvers\":1,\"subject_kind\":\"work_item_content\"},\"key\":\"approval\",\"name\":\"Approval\",\"type\":\"gate\"},{\"key\":\"released\",\"name\":\"Released\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"planned\",\"key\":\"start\",\"name\":\"Start\",\"to_step\":\"in_progress\"},{\"from_step\":\"in_progress\",\"guard\":\"item.fields.risk != \\\"high\\\" || size(item.fields.checks) > 0\",\"key\":\"submit\",\"name\":\"Submit for approval\",\"to_step\":\"approval\"},{\"from_step\":\"approval\",\"key\":\"release\",\"name\":\"Release\",\"required_role_slot\":\"approvers\",\"to_step\":\"released\"},{\"from_step\":\"planned\",\"key\":\"drop\",\"name\":\"Close\",\"to_step\":\"released\"}],\"ui_config\":{\"card_fields\":[\"priority\",\"risk\"],\"collapsed_steps\":[\"released\"],\"content_blocks\":[{\"fields\":[\"risk\",\"announce\"],\"type\":\"facts\"},{\"label\":\"What to do\",\"text\":\"Fill in the **checks** before you submit.\",\"type\":\"text\"},{\"field\":\"checks\",\"label\":\"Checks\",\"type\":\"checklist\"},{\"field\":\"progress\",\"type\":\"progress\"},{\"type\":\"images\"},{\"links\":[{\"label\":\"Release guide\",\"url\":\"https://example.org/releases\"}],\"type\":\"links\"},{\"field\":\"notes\",\"label\":\"Notes\",\"type\":\"response\"}],\"default_view\":\"kanban\",\"field_hints\":[{\"key\":\"risk\",\"label\":\"Risk\",\"options\":[\"low\",\"high\"],\"required\":true,\"type\":\"enum\"},{\"key\":\"checks\",\"label\":\"Checks\",\"type\":\"string_list\"},{\"key\":\"progress\",\"label\":\"Progress\",\"type\":\"number\"},{\"key\":\"announce\",\"label\":\"Announce it\",\"type\":\"boolean\"},{\"key\":\"notes\",\"label\":\"Notes\",\"type\":\"markdown\"}],\"table_columns\":[\"title\",\"step\",\"risk\"],\"views\":[\"kanban\",\"list\"]}}",
+        "icon_sha256": "89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567",
+        "note": "First release"
+      }
+    },
+    {
+      "id": "submit-minimal",
+      "type": "workfort.armory.v1.SubmitWorkflowRequest",
+      "body": {
+        "workflow": {
+          "id": "todo",
+          "name": "todo",
+          "label": "To do",
+          "version": "0.1.0",
+          "tagline": "Open and done",
+          "description": "The smallest workflow.",
+          "category": "productivity",
+          "author": {
+            "name": "Example Org"
+          },
+          "license": "MIT"
+        },
+        "bundle": "{\"key\":\"todo\",\"name\":\"To do\",\"schema_version\":1,\"steps\":[{\"key\":\"open\",\"name\":\"Open\",\"type\":\"task\"},{\"key\":\"done\",\"name\":\"Done\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"open\",\"key\":\"finish\",\"name\":\"Finish\",\"to_step\":\"done\"}]}"
+      }
+    },
+    {
+      "id": "edit",
+      "type": "workfort.armory.v1.SubmitWorkflowRequest",
+      "body": {
+        "workflow": {
+          "id": "release-approval",
+          "name": "release-approval",
+          "label": "Release approval",
+          "version": "1.2.0",
+          "tagline": "Plan, review and release with one approval",
+          "description": "Plan a change, review it and release it.\nA person approves every release — Größe 😀.",
+          "category": "productivity",
+          "author": {
+            "name": "Example Org",
+            "url": "https://example.org"
+          },
+          "license": "Apache-2.0",
+          "repo_url": "https://github.com/example-org/release-approval",
+          "docs_url": "https://example.org/docs",
+          "tags": [
+            "release",
+            "approval"
+          ],
+          "min_flow_version": "0.210.0",
+          "preview_assets": [
+            {
+              "digest": "sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd",
+              "alt": "The board with four steps"
+            },
+            {
+              "digest": "sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0",
+              "alt": "One item at the approval"
+            }
+          ]
+        },
+        "bundle": "{\"description\":\"Plan a change, review it and release it.\\nA person approves every release.\",\"hooks\":[{\"action\":\"require_commits\",\"adapter_type\":\"git-forge\",\"transition\":\"submit\"},{\"action\":\"submit_job\",\"adapter_type\":\"nexus\",\"job_slot\":\"checks\",\"transition\":\"submit\"},{\"action\":\"merge_pr\",\"adapter_type\":\"git-forge\",\"transition\":\"release\"},{\"action\":\"post_message\",\"adapter_type\":\"chat\",\"channel_slot\":\"news\",\"mention_field\":\"requester\",\"text\":\"Released: {{item.title}} ({{item.fields.risk | default('no')}} risk)\",\"transition\":\"release\"},{\"action\":\"close_without_publishing\",\"adapter_type\":\"flow\",\"transition\":\"drop\"}],\"key\":\"release-approval\",\"name\":\"Release approval\",\"preview_screens\":[{\"items\":[{\"fields\":[{\"key\":\"risk\",\"text\":\"low\"},{\"key\":\"checks\",\"text_list\":{\"items\":[\"Tests pass\",\"Notes written\"]}},{\"key\":\"progress\",\"number\":\"87.5\"},{\"boolean\":false,\"key\":\"announce\"}],\"priority\":\"high\",\"step\":\"approval\",\"tags\":[\"search\"],\"title\":\"Faster search — Größe 😀\"},{\"step\":\"planned\",\"title\":\"New sign-in page\"}],\"kind\":\"board\",\"name\":\"All releases\"},{\"items\":[{\"step\":\"approval\",\"title\":\"Shorter start page\"}],\"kind\":\"list\",\"name\":\"Waiting for approval\"},{\"items\":[{\"fields\":[{\"key\":\"notes\",\"text\":\"Works with **large** files.\\nNeeds a guide.\"}],\"step\":\"in_progress\",\"title\":\"Export as a table\"}],\"kind\":\"item\",\"name\":\"One release\"},{\"items\":[{\"fields\":[{\"key\":\"risk\",\"text\":\"high\"}],\"step\":\"planned\",\"title\":\"Dark colors\"}],\"kind\":\"form\",\"name\":\"New release\"}],\"schema_version\":1,\"slots\":[{\"key\":\"approvers\",\"kind\":\"role\",\"label\":\"Who approves a release\"},{\"key\":\"reviewer\",\"kind\":\"agent\",\"label\":\"Agent that reviews changes\"},{\"description\":\"Gets a message for every release.\",\"key\":\"news\",\"kind\":\"channel\",\"label\":\"Channel for updates\"},{\"key\":\"checks\",\"kind\":\"job\",\"label\":\"Job that runs the checks\",\"optional\":true}],\"starter_rules\":[{\"actions\":[{\"wake\":{\"agent_slot\":\"reviewer\",\"prompt\":\"This item has not moved for a day. Find out why.\"}}],\"after\":\"24h\",\"cooldown\":\"24h\",\"key\":\"nudge\",\"on\":\"item.stale\",\"when\":\"item.step == \\\"in_progress\\\"\"},{\"actions\":[{\"gate_card\":{\"allow_other\":true,\"channel_slot\":\"news\",\"options\":[{\"action\":\"approve\",\"label\":\"Release it\",\"transition\":\"release\"}],\"question\":\"{{team}}: release {{item.title}}?\"}},{\"optional\":true,\"update_fields\":{\"fields\":{\"asked\":\"yes\"}}}],\"failure_notice\":\"Could not ask about {{item.title}}: {{error}}\",\"key\":\"ask\",\"on\":\"item.entered_step\",\"vars\":{\"team\":\"Release\"},\"when\":\"step == \\\"approval\\\"\"}],\"steps\":[{\"key\":\"planned\",\"name\":\"Planned\",\"timed_wake\":{\"at_field\":\"due_on\",\"default_time_utc\":\"08:00\",\"only_in_step\":false,\"prompt\":\"{{item.title}} ({{work_item_id}}) is due today. Start it or say why not.\"},\"type\":\"task\"},{\"key\":\"in_progress\",\"name\":\"In progress\",\"timed_wake\":{\"agent_slot\":\"reviewer\",\"at_field\":\"remind_at\",\"prompt\":\"Ask how {{item.title}} is going.\"},\"type\":\"task\"},{\"approval\":{\"approver_role_slot\":\"approvers\",\"human_only\":true,\"mode\":\"any\",\"no_self_approval\":true,\"rejection_step\":\"in_progress\",\"required_approvers\":1,\"subject_kind\":\"work_item_content\"},\"key\":\"approval\",\"name\":\"Approval\",\"type\":\"gate\"},{\"key\":\"released\",\"name\":\"Released\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"planned\",\"key\":\"start\",\"name\":\"Start\",\"to_step\":\"in_progress\"},{\"from_step\":\"in_progress\",\"guard\":\"item.fields.risk != \\\"high\\\" || size(item.fields.checks) > 0\",\"key\":\"submit\",\"name\":\"Submit for approval\",\"to_step\":\"approval\"},{\"from_step\":\"approval\",\"key\":\"release\",\"name\":\"Release\",\"required_role_slot\":\"approvers\",\"to_step\":\"released\"},{\"from_step\":\"planned\",\"key\":\"drop\",\"name\":\"Close\",\"to_step\":\"released\"}],\"ui_config\":{\"card_fields\":[\"priority\",\"risk\"],\"collapsed_steps\":[\"released\"],\"content_blocks\":[{\"fields\":[\"risk\",\"announce\"],\"type\":\"facts\"},{\"label\":\"What to do\",\"text\":\"Fill in the **checks** before you submit.\",\"type\":\"text\"},{\"field\":\"checks\",\"label\":\"Checks\",\"type\":\"checklist\"},{\"field\":\"progress\",\"type\":\"progress\"},{\"type\":\"images\"},{\"links\":[{\"label\":\"Release guide\",\"url\":\"https://example.org/releases\"}],\"type\":\"links\"},{\"field\":\"notes\",\"label\":\"Notes\",\"type\":\"response\"}],\"default_view\":\"kanban\",\"field_hints\":[{\"key\":\"risk\",\"label\":\"Risk\",\"options\":[\"low\",\"high\"],\"required\":true,\"type\":\"enum\"},{\"key\":\"checks\",\"label\":\"Checks\",\"type\":\"string_list\"},{\"key\":\"progress\",\"label\":\"Progress\",\"type\":\"number\"},{\"key\":\"announce\",\"label\":\"Announce it\",\"type\":\"boolean\"},{\"key\":\"notes\",\"label\":\"Notes\",\"type\":\"markdown\"}],\"table_columns\":[\"title\",\"step\",\"risk\"],\"views\":[\"kanban\",\"list\"]}}",
+        "note": "Added the approval",
+        "expected_revision": 1
+      }
+    },
+    {
+      "id": "changed",
+      "type": "workfort.armory.v1.WorkflowSubmissionResponse",
+      "body": {
+        "submission": {
+          "id": "wsub_2",
+          "status": "pending",
+          "revision": 2,
+          "workflow": {
+            "id": "release-approval",
+            "name": "release-approval",
+            "label": "Release approval",
+            "version": "1.2.0",
+            "tagline": "Plan, review and release with one approval",
+            "description": "Plan a change, review it and release it.\nA person approves every release — Größe 😀.",
+            "category": "productivity",
+            "author": {
+              "name": "Example Org",
+              "url": "https://example.org"
+            },
+            "license": "Apache-2.0",
+            "repo_url": "https://github.com/example-org/release-approval",
+            "docs_url": "https://example.org/docs",
+            "icon_url": "https://apps.workfort.dev/icons/release-approval.png",
+            "tags": [
+              "release",
+              "approval"
+            ],
+            "min_flow_version": "0.210.0",
+            "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
+            "bundle_size_bytes": 4492,
+            "bundle_url": "/workflows/sha256/fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8.json",
+            "preview_assets": [
+              {
+                "digest": "sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd",
+                "media_type": "image/png",
+                "alt": "The board with four steps",
+                "url": "/workflows/sha256/7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd.png"
+              },
+              {
+                "digest": "sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0",
+                "media_type": "image/webp",
+                "alt": "One item at the approval",
+                "url": "/workflows/sha256/5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0.webp"
+              }
+            ],
+            "preview_summary": {
+              "step_count": 4,
+              "gate_count": 1,
+              "transition_count": 4,
+              "hook_count": 5,
+              "starter_rule_count": 2,
+              "slot_count": 4,
+              "effects": [
+                "gate_card",
+                "merge_pr",
+                "post_message",
+                "submit_job",
+                "wake_agent"
+              ]
+            },
+            "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6"
+          },
+          "note": "Added the approval",
+          "created_at": "2027-01-02T03:04:05Z",
+          "updated_at": "2027-01-03T03:04:05Z",
+          "submitter_account": {
+            "key": {
+              "issuer": "https://id.example.org",
+              "subject": "5f0c8a7e-user"
+            },
+            "handle": "example-user",
+            "display_name": "Example User"
+          },
+          "icon_sha256": "89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567"
+        }
+      }
+    },
+    {
+      "id": "read",
+      "type": "workfort.armory.v1.WorkflowSubmissionResponse",
+      "body": {
+        "submission": {
+          "id": "wsub_2",
+          "status": "pending",
+          "revision": 2,
+          "workflow": {
+            "id": "release-approval",
+            "name": "release-approval",
+            "label": "Release approval",
+            "version": "1.2.0",
+            "tagline": "Plan, review and release with one approval",
+            "description": "Plan a change, review it and release it.\nA person approves every release — Größe 😀.",
+            "category": "productivity",
+            "author": {
+              "name": "Example Org",
+              "url": "https://example.org"
+            },
+            "license": "Apache-2.0",
+            "repo_url": "https://github.com/example-org/release-approval",
+            "docs_url": "https://example.org/docs",
+            "icon_url": "https://apps.workfort.dev/icons/release-approval.png",
+            "tags": [
+              "release",
+              "approval"
+            ],
+            "min_flow_version": "0.210.0",
+            "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
+            "bundle_size_bytes": 4492,
+            "bundle_url": "/workflows/sha256/fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8.json",
+            "preview_assets": [
+              {
+                "digest": "sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd",
+                "media_type": "image/png",
+                "alt": "The board with four steps",
+                "url": "/workflows/sha256/7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd.png"
+              },
+              {
+                "digest": "sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0",
+                "media_type": "image/webp",
+                "alt": "One item at the approval",
+                "url": "/workflows/sha256/5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0.webp"
+              }
+            ],
+            "preview_summary": {
+              "step_count": 4,
+              "gate_count": 1,
+              "transition_count": 4,
+              "hook_count": 5,
+              "starter_rule_count": 2,
+              "slot_count": 4,
+              "effects": [
+                "gate_card",
+                "merge_pr",
+                "post_message",
+                "submit_job",
+                "wake_agent"
+              ]
+            },
+            "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6"
+          },
+          "note": "Added the approval",
+          "created_at": "2027-01-02T03:04:05Z",
+          "updated_at": "2027-01-03T03:04:05Z",
+          "submitter_account": {
+            "key": {
+              "issuer": "https://id.example.org",
+              "subject": "5f0c8a7e-user"
+            },
+            "handle": "example-user",
+            "display_name": "Example User"
+          },
+          "icon_sha256": "89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567"
+        },
+        "bundle": "{\"description\":\"Plan a change, review it and release it.\\nA person approves every release.\",\"hooks\":[{\"action\":\"require_commits\",\"adapter_type\":\"git-forge\",\"transition\":\"submit\"},{\"action\":\"submit_job\",\"adapter_type\":\"nexus\",\"job_slot\":\"checks\",\"transition\":\"submit\"},{\"action\":\"merge_pr\",\"adapter_type\":\"git-forge\",\"transition\":\"release\"},{\"action\":\"post_message\",\"adapter_type\":\"chat\",\"channel_slot\":\"news\",\"mention_field\":\"requester\",\"text\":\"Released: {{item.title}} ({{item.fields.risk | default('no')}} risk)\",\"transition\":\"release\"},{\"action\":\"close_without_publishing\",\"adapter_type\":\"flow\",\"transition\":\"drop\"}],\"key\":\"release-approval\",\"name\":\"Release approval\",\"preview_screens\":[{\"items\":[{\"fields\":[{\"key\":\"risk\",\"text\":\"low\"},{\"key\":\"checks\",\"text_list\":{\"items\":[\"Tests pass\",\"Notes written\"]}},{\"key\":\"progress\",\"number\":\"87.5\"},{\"boolean\":false,\"key\":\"announce\"}],\"priority\":\"high\",\"step\":\"approval\",\"tags\":[\"search\"],\"title\":\"Faster search — Größe 😀\"},{\"step\":\"planned\",\"title\":\"New sign-in page\"}],\"kind\":\"board\",\"name\":\"All releases\"},{\"items\":[{\"step\":\"approval\",\"title\":\"Shorter start page\"}],\"kind\":\"list\",\"name\":\"Waiting for approval\"},{\"items\":[{\"fields\":[{\"key\":\"notes\",\"text\":\"Works with **large** files.\\nNeeds a guide.\"}],\"step\":\"in_progress\",\"title\":\"Export as a table\"}],\"kind\":\"item\",\"name\":\"One release\"},{\"items\":[{\"fields\":[{\"key\":\"risk\",\"text\":\"high\"}],\"step\":\"planned\",\"title\":\"Dark colors\"}],\"kind\":\"form\",\"name\":\"New release\"}],\"schema_version\":1,\"slots\":[{\"key\":\"approvers\",\"kind\":\"role\",\"label\":\"Who approves a release\"},{\"key\":\"reviewer\",\"kind\":\"agent\",\"label\":\"Agent that reviews changes\"},{\"description\":\"Gets a message for every release.\",\"key\":\"news\",\"kind\":\"channel\",\"label\":\"Channel for updates\"},{\"key\":\"checks\",\"kind\":\"job\",\"label\":\"Job that runs the checks\",\"optional\":true}],\"starter_rules\":[{\"actions\":[{\"wake\":{\"agent_slot\":\"reviewer\",\"prompt\":\"This item has not moved for a day. Find out why.\"}}],\"after\":\"24h\",\"cooldown\":\"24h\",\"key\":\"nudge\",\"on\":\"item.stale\",\"when\":\"item.step == \\\"in_progress\\\"\"},{\"actions\":[{\"gate_card\":{\"allow_other\":true,\"channel_slot\":\"news\",\"options\":[{\"action\":\"approve\",\"label\":\"Release it\",\"transition\":\"release\"}],\"question\":\"{{team}}: release {{item.title}}?\"}},{\"optional\":true,\"update_fields\":{\"fields\":{\"asked\":\"yes\"}}}],\"failure_notice\":\"Could not ask about {{item.title}}: {{error}}\",\"key\":\"ask\",\"on\":\"item.entered_step\",\"vars\":{\"team\":\"Release\"},\"when\":\"step == \\\"approval\\\"\"}],\"steps\":[{\"key\":\"planned\",\"name\":\"Planned\",\"timed_wake\":{\"at_field\":\"due_on\",\"default_time_utc\":\"08:00\",\"only_in_step\":false,\"prompt\":\"{{item.title}} ({{work_item_id}}) is due today. Start it or say why not.\"},\"type\":\"task\"},{\"key\":\"in_progress\",\"name\":\"In progress\",\"timed_wake\":{\"agent_slot\":\"reviewer\",\"at_field\":\"remind_at\",\"prompt\":\"Ask how {{item.title}} is going.\"},\"type\":\"task\"},{\"approval\":{\"approver_role_slot\":\"approvers\",\"human_only\":true,\"mode\":\"any\",\"no_self_approval\":true,\"rejection_step\":\"in_progress\",\"required_approvers\":1,\"subject_kind\":\"work_item_content\"},\"key\":\"approval\",\"name\":\"Approval\",\"type\":\"gate\"},{\"key\":\"released\",\"name\":\"Released\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"planned\",\"key\":\"start\",\"name\":\"Start\",\"to_step\":\"in_progress\"},{\"from_step\":\"in_progress\",\"guard\":\"item.fields.risk != \\\"high\\\" || size(item.fields.checks) > 0\",\"key\":\"submit\",\"name\":\"Submit for approval\",\"to_step\":\"approval\"},{\"from_step\":\"approval\",\"key\":\"release\",\"name\":\"Release\",\"required_role_slot\":\"approvers\",\"to_step\":\"released\"},{\"from_step\":\"planned\",\"key\":\"drop\",\"name\":\"Close\",\"to_step\":\"released\"}],\"ui_config\":{\"card_fields\":[\"priority\",\"risk\"],\"collapsed_steps\":[\"released\"],\"content_blocks\":[{\"fields\":[\"risk\",\"announce\"],\"type\":\"facts\"},{\"label\":\"What to do\",\"text\":\"Fill in the **checks** before you submit.\",\"type\":\"text\"},{\"field\":\"checks\",\"label\":\"Checks\",\"type\":\"checklist\"},{\"field\":\"progress\",\"type\":\"progress\"},{\"type\":\"images\"},{\"links\":[{\"label\":\"Release guide\",\"url\":\"https://example.org/releases\"}],\"type\":\"links\"},{\"field\":\"notes\",\"label\":\"Notes\",\"type\":\"response\"}],\"default_view\":\"kanban\",\"field_hints\":[{\"key\":\"risk\",\"label\":\"Risk\",\"options\":[\"low\",\"high\"],\"required\":true,\"type\":\"enum\"},{\"key\":\"checks\",\"label\":\"Checks\",\"type\":\"string_list\"},{\"key\":\"progress\",\"label\":\"Progress\",\"type\":\"number\"},{\"key\":\"announce\",\"label\":\"Announce it\",\"type\":\"boolean\"},{\"key\":\"notes\",\"label\":\"Notes\",\"type\":\"markdown\"}],\"table_columns\":[\"title\",\"step\",\"risk\"],\"views\":[\"kanban\",\"list\"]}}"
+      }
+    },
+    {
+      "id": "read-github-submitter",
+      "type": "workfort.armory.v1.WorkflowSubmissionResponse",
+      "body": {
+        "submission": {
+          "id": "wsub_1",
+          "status": "pending",
+          "revision": 1,
+          "workflow": {
+            "id": "todo",
+            "name": "todo",
+            "label": "To do",
+            "version": "0.1.0",
+            "tagline": "Open and done",
+            "description": "The smallest workflow.",
+            "category": "productivity",
+            "author": {
+              "name": "Example Org"
+            },
+            "license": "MIT",
+            "bundle_digest": "sha256:4e3dcfbe40c5a23915048c97bf049c582309ce94dd50cd21211c787df399d625",
+            "bundle_size_bytes": 229,
+            "bundle_url": "/workflows/sha256/4e3dcfbe40c5a23915048c97bf049c582309ce94dd50cd21211c787df399d625.json",
+            "preview_summary": {
+              "step_count": 2,
+              "transition_count": 1
+            },
+            "entry_digest": "sha256:aef343f373a534856dad9aa802ea7e154f8ea014e88f6111d1a9ba439bb4f4cc"
+          },
+          "created_at": "2027-01-02T03:04:05Z",
+          "updated_at": "2027-01-02T03:04:05Z",
+          "submitter_github_id": "583231",
+          "submitter_github_login": "example-user"
+        },
+        "bundle": "{\"key\":\"todo\",\"name\":\"To do\",\"schema_version\":1,\"steps\":[{\"key\":\"open\",\"name\":\"Open\",\"type\":\"task\"},{\"key\":\"done\",\"name\":\"Done\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"open\",\"key\":\"finish\",\"name\":\"Finish\",\"to_step\":\"done\"}]}"
+      }
+    },
+    {
+      "id": "approved",
+      "type": "workfort.armory.v1.WorkflowSubmissionResponse",
+      "body": {
+        "submission": {
+          "id": "wsub_1",
+          "status": "approved",
+          "revision": 1,
+          "workflow": {
+            "id": "todo",
+            "name": "todo",
+            "label": "To do",
+            "version": "0.1.0",
+            "tagline": "Open and done",
+            "description": "The smallest workflow.",
+            "category": "productivity",
+            "author": {
+              "name": "Example Org"
+            },
+            "license": "MIT",
+            "bundle_digest": "sha256:4e3dcfbe40c5a23915048c97bf049c582309ce94dd50cd21211c787df399d625",
+            "bundle_size_bytes": 229,
+            "bundle_url": "/workflows/sha256/4e3dcfbe40c5a23915048c97bf049c582309ce94dd50cd21211c787df399d625.json",
+            "preview_summary": {
+              "step_count": 2,
+              "transition_count": 1
+            },
+            "entry_digest": "sha256:aef343f373a534856dad9aa802ea7e154f8ea014e88f6111d1a9ba439bb4f4cc"
+          },
+          "created_at": "2027-01-02T03:04:05Z",
+          "updated_at": "2027-01-03T03:04:05Z",
+          "submitter_github_id": "583231",
+          "submitter_github_login": "example-user",
+          "review_note": "Welcome"
+        }
+      }
+    },
+    {
+      "id": "rejected",
+      "type": "workfort.armory.v1.WorkflowSubmissionResponse",
+      "body": {
+        "submission": {
+          "id": "wsub_1",
+          "status": "rejected",
+          "revision": 1,
+          "workflow": {
+            "id": "todo",
+            "name": "todo",
+            "label": "To do",
+            "version": "0.1.0",
+            "tagline": "Open and done",
+            "description": "The smallest workflow.",
+            "category": "productivity",
+            "author": {
+              "name": "Example Org"
+            },
+            "license": "MIT",
+            "bundle_digest": "sha256:4e3dcfbe40c5a23915048c97bf049c582309ce94dd50cd21211c787df399d625",
+            "bundle_size_bytes": 229,
+            "bundle_url": "/workflows/sha256/4e3dcfbe40c5a23915048c97bf049c582309ce94dd50cd21211c787df399d625.json",
+            "preview_summary": {
+              "step_count": 2,
+              "transition_count": 1
+            },
+            "entry_digest": "sha256:aef343f373a534856dad9aa802ea7e154f8ea014e88f6111d1a9ba439bb4f4cc"
+          },
+          "created_at": "2027-01-02T03:04:05Z",
+          "updated_at": "2027-01-03T03:04:05Z",
+          "submitter_github_id": "583231",
+          "submitter_github_login": "example-user",
+          "review_note": "The description is too short"
+        }
+      }
+    },
+    {
+      "id": "withdrawn",
+      "type": "workfort.armory.v1.WorkflowSubmissionResponse",
+      "body": {
+        "submission": {
+          "id": "wsub_1",
+          "status": "withdrawn",
+          "revision": 1,
+          "workflow": {
+            "id": "todo",
+            "name": "todo",
+            "label": "To do",
+            "version": "0.1.0",
+            "tagline": "Open and done",
+            "description": "The smallest workflow.",
+            "category": "productivity",
+            "author": {
+              "name": "Example Org"
+            },
+            "license": "MIT",
+            "bundle_digest": "sha256:4e3dcfbe40c5a23915048c97bf049c582309ce94dd50cd21211c787df399d625",
+            "bundle_size_bytes": 229,
+            "bundle_url": "/workflows/sha256/4e3dcfbe40c5a23915048c97bf049c582309ce94dd50cd21211c787df399d625.json",
+            "preview_summary": {
+              "step_count": 2,
+              "transition_count": 1
+            },
+            "entry_digest": "sha256:aef343f373a534856dad9aa802ea7e154f8ea014e88f6111d1a9ba439bb4f4cc"
+          },
+          "created_at": "2027-01-02T03:04:05Z",
+          "updated_at": "2027-01-03T03:04:05Z",
+          "submitter_github_id": "583231",
+          "submitter_github_login": "example-user"
+        }
+      }
+    },
+    {
+      "id": "mine",
+      "type": "workfort.armory.v1.ListMyWorkflowSubmissionsResponse",
+      "body": {
+        "items": [
+          {
+            "id": "wsub_2",
+            "status": "pending",
+            "revision": 2,
+            "workflow": {
+              "id": "release-approval",
+              "name": "release-approval",
+              "label": "Release approval",
+              "version": "1.2.0",
+              "tagline": "Plan, review and release with one approval",
+              "description": "Plan a change, review it and release it.\nA person approves every release — Größe 😀.",
+              "category": "productivity",
+              "author": {
+                "name": "Example Org",
+                "url": "https://example.org"
+              },
+              "license": "Apache-2.0",
+              "repo_url": "https://github.com/example-org/release-approval",
+              "docs_url": "https://example.org/docs",
+              "icon_url": "https://apps.workfort.dev/icons/release-approval.png",
+              "tags": [
+                "release",
+                "approval"
+              ],
+              "min_flow_version": "0.210.0",
+              "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
+              "bundle_size_bytes": 4492,
+              "bundle_url": "/workflows/sha256/fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8.json",
+              "preview_assets": [
+                {
+                  "digest": "sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd",
+                  "media_type": "image/png",
+                  "alt": "The board with four steps",
+                  "url": "/workflows/sha256/7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd.png"
+                },
+                {
+                  "digest": "sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0",
+                  "media_type": "image/webp",
+                  "alt": "One item at the approval",
+                  "url": "/workflows/sha256/5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0.webp"
+                }
+              ],
+              "preview_summary": {
+                "step_count": 4,
+                "gate_count": 1,
+                "transition_count": 4,
+                "hook_count": 5,
+                "starter_rule_count": 2,
+                "slot_count": 4,
+                "effects": [
+                  "gate_card",
+                  "merge_pr",
+                  "post_message",
+                  "submit_job",
+                  "wake_agent"
+                ]
+              },
+              "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6"
+            },
+            "note": "Added the approval",
+            "created_at": "2027-01-02T03:04:05Z",
+            "updated_at": "2027-01-03T03:04:05Z",
+            "submitter_account": {
+              "key": {
+                "issuer": "https://id.example.org",
+                "subject": "5f0c8a7e-user"
+              },
+              "handle": "example-user",
+              "display_name": "Example User"
+            },
+            "icon_sha256": "89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567"
+          },
+          {
+            "id": "wsub_1",
+            "status": "pending",
+            "revision": 1,
+            "workflow": {
+              "id": "todo",
+              "name": "todo",
+              "label": "To do",
+              "version": "0.1.0",
+              "tagline": "Open and done",
+              "description": "The smallest workflow.",
+              "category": "productivity",
+              "author": {
+                "name": "Example Org"
+              },
+              "license": "MIT",
+              "bundle_digest": "sha256:4e3dcfbe40c5a23915048c97bf049c582309ce94dd50cd21211c787df399d625",
+              "bundle_size_bytes": 229,
+              "bundle_url": "/workflows/sha256/4e3dcfbe40c5a23915048c97bf049c582309ce94dd50cd21211c787df399d625.json",
+              "preview_summary": {
+                "step_count": 2,
+                "transition_count": 1
+              },
+              "entry_digest": "sha256:aef343f373a534856dad9aa802ea7e154f8ea014e88f6111d1a9ba439bb4f4cc"
+            },
+            "created_at": "2027-01-02T03:04:05Z",
+            "updated_at": "2027-01-02T03:04:05Z",
+            "submitter_github_id": "583231",
+            "submitter_github_login": "example-user"
+          }
+        ],
+        "total": 22,
+        "page": 2,
+        "limit": 20
+      }
+    },
+    {
+      "id": "mine-empty",
+      "type": "workfort.armory.v1.ListMyWorkflowSubmissionsResponse",
+      "body": {
+        "page": 1,
+        "limit": 20
+      }
+    },
+    {
+      "id": "review-update",
+      "type": "workfort.armory.v1.WorkflowReviewResponse",
+      "body": {
+        "review": {
+          "submission": {
+            "id": "wsub_2",
+            "status": "pending",
+            "revision": 2,
+            "workflow": {
+              "id": "release-approval",
+              "name": "release-approval",
+              "label": "Release approval",
+              "version": "1.2.0",
+              "tagline": "Plan, review and release with one approval",
+              "description": "Plan a change, review it and release it.\nA person approves every release — Größe 😀.",
+              "category": "productivity",
+              "author": {
+                "name": "Example Org",
+                "url": "https://example.org"
+              },
+              "license": "Apache-2.0",
+              "repo_url": "https://github.com/example-org/release-approval",
+              "docs_url": "https://example.org/docs",
+              "icon_url": "https://apps.workfort.dev/icons/release-approval.png",
+              "tags": [
+                "release",
+                "approval"
+              ],
+              "min_flow_version": "0.210.0",
+              "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
+              "bundle_size_bytes": 4492,
+              "bundle_url": "/workflows/sha256/fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8.json",
+              "preview_assets": [
+                {
+                  "digest": "sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd",
+                  "media_type": "image/png",
+                  "alt": "The board with four steps",
+                  "url": "/workflows/sha256/7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd.png"
+                },
+                {
+                  "digest": "sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0",
+                  "media_type": "image/webp",
+                  "alt": "One item at the approval",
+                  "url": "/workflows/sha256/5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0.webp"
+                }
+              ],
+              "preview_summary": {
+                "step_count": 4,
+                "gate_count": 1,
+                "transition_count": 4,
+                "hook_count": 5,
+                "starter_rule_count": 2,
+                "slot_count": 4,
+                "effects": [
+                  "gate_card",
+                  "merge_pr",
+                  "post_message",
+                  "submit_job",
+                  "wake_agent"
+                ]
+              },
+              "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6"
+            },
+            "note": "Added the approval",
+            "created_at": "2027-01-02T03:04:05Z",
+            "updated_at": "2027-01-03T03:04:05Z",
+            "submitter_account": {
+              "key": {
+                "issuer": "https://id.example.org",
+                "subject": "5f0c8a7e-user"
+              },
+              "handle": "example-user",
+              "display_name": "Example User"
+            },
+            "icon_sha256": "89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567"
+          },
+          "published_workflow": {
+            "id": "release-approval",
+            "name": "release-approval",
+            "label": "Release approval",
+            "version": "1.2.0",
+            "tagline": "Plan, review and release with one approval",
+            "description": "Plan a change, review it and release it.\nA person approves every release — Größe 😀.",
+            "category": "productivity",
+            "author": {
+              "name": "Example Org",
+              "url": "https://example.org"
+            },
+            "license": "Apache-2.0",
+            "repo_url": "https://github.com/example-org/release-approval",
+            "docs_url": "https://example.org/docs",
+            "tags": [
+              "release",
+              "approval"
+            ],
+            "min_flow_version": "0.210.0",
+            "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
+            "bundle_size_bytes": 4492,
+            "bundle_url": "/workflows/sha256/fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8.json",
+            "preview_assets": [
+              {
+                "digest": "sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd",
+                "media_type": "image/png",
+                "alt": "The board with four steps",
+                "url": "/workflows/sha256/7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd.png"
+              },
+              {
+                "digest": "sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0",
+                "media_type": "image/webp",
+                "alt": "One item at the approval",
+                "url": "/workflows/sha256/5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0.webp"
+              }
+            ],
+            "preview_summary": {
+              "step_count": 4,
+              "gate_count": 1,
+              "transition_count": 4,
+              "hook_count": 5,
+              "starter_rule_count": 2,
+              "slot_count": 4,
+              "effects": [
+                "gate_card",
+                "merge_pr",
+                "post_message",
+                "submit_job",
+                "wake_agent"
+              ]
+            },
+            "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6"
+          },
+          "warnings": [
+            {
+              "code": "icon_changed",
+              "message": "icon: added"
+            }
+          ]
+        },
+        "bundle": "{\"description\":\"Plan a change, review it and release it.\\nA person approves every release.\",\"hooks\":[{\"action\":\"require_commits\",\"adapter_type\":\"git-forge\",\"transition\":\"submit\"},{\"action\":\"submit_job\",\"adapter_type\":\"nexus\",\"job_slot\":\"checks\",\"transition\":\"submit\"},{\"action\":\"merge_pr\",\"adapter_type\":\"git-forge\",\"transition\":\"release\"},{\"action\":\"post_message\",\"adapter_type\":\"chat\",\"channel_slot\":\"news\",\"mention_field\":\"requester\",\"text\":\"Released: {{item.title}} ({{item.fields.risk | default('no')}} risk)\",\"transition\":\"release\"},{\"action\":\"close_without_publishing\",\"adapter_type\":\"flow\",\"transition\":\"drop\"}],\"key\":\"release-approval\",\"name\":\"Release approval\",\"preview_screens\":[{\"items\":[{\"fields\":[{\"key\":\"risk\",\"text\":\"low\"},{\"key\":\"checks\",\"text_list\":{\"items\":[\"Tests pass\",\"Notes written\"]}},{\"key\":\"progress\",\"number\":\"87.5\"},{\"boolean\":false,\"key\":\"announce\"}],\"priority\":\"high\",\"step\":\"approval\",\"tags\":[\"search\"],\"title\":\"Faster search — Größe 😀\"},{\"step\":\"planned\",\"title\":\"New sign-in page\"}],\"kind\":\"board\",\"name\":\"All releases\"},{\"items\":[{\"step\":\"approval\",\"title\":\"Shorter start page\"}],\"kind\":\"list\",\"name\":\"Waiting for approval\"},{\"items\":[{\"fields\":[{\"key\":\"notes\",\"text\":\"Works with **large** files.\\nNeeds a guide.\"}],\"step\":\"in_progress\",\"title\":\"Export as a table\"}],\"kind\":\"item\",\"name\":\"One release\"},{\"items\":[{\"fields\":[{\"key\":\"risk\",\"text\":\"high\"}],\"step\":\"planned\",\"title\":\"Dark colors\"}],\"kind\":\"form\",\"name\":\"New release\"}],\"schema_version\":1,\"slots\":[{\"key\":\"approvers\",\"kind\":\"role\",\"label\":\"Who approves a release\"},{\"key\":\"reviewer\",\"kind\":\"agent\",\"label\":\"Agent that reviews changes\"},{\"description\":\"Gets a message for every release.\",\"key\":\"news\",\"kind\":\"channel\",\"label\":\"Channel for updates\"},{\"key\":\"checks\",\"kind\":\"job\",\"label\":\"Job that runs the checks\",\"optional\":true}],\"starter_rules\":[{\"actions\":[{\"wake\":{\"agent_slot\":\"reviewer\",\"prompt\":\"This item has not moved for a day. Find out why.\"}}],\"after\":\"24h\",\"cooldown\":\"24h\",\"key\":\"nudge\",\"on\":\"item.stale\",\"when\":\"item.step == \\\"in_progress\\\"\"},{\"actions\":[{\"gate_card\":{\"allow_other\":true,\"channel_slot\":\"news\",\"options\":[{\"action\":\"approve\",\"label\":\"Release it\",\"transition\":\"release\"}],\"question\":\"{{team}}: release {{item.title}}?\"}},{\"optional\":true,\"update_fields\":{\"fields\":{\"asked\":\"yes\"}}}],\"failure_notice\":\"Could not ask about {{item.title}}: {{error}}\",\"key\":\"ask\",\"on\":\"item.entered_step\",\"vars\":{\"team\":\"Release\"},\"when\":\"step == \\\"approval\\\"\"}],\"steps\":[{\"key\":\"planned\",\"name\":\"Planned\",\"timed_wake\":{\"at_field\":\"due_on\",\"default_time_utc\":\"08:00\",\"only_in_step\":false,\"prompt\":\"{{item.title}} ({{work_item_id}}) is due today. Start it or say why not.\"},\"type\":\"task\"},{\"key\":\"in_progress\",\"name\":\"In progress\",\"timed_wake\":{\"agent_slot\":\"reviewer\",\"at_field\":\"remind_at\",\"prompt\":\"Ask how {{item.title}} is going.\"},\"type\":\"task\"},{\"approval\":{\"approver_role_slot\":\"approvers\",\"human_only\":true,\"mode\":\"any\",\"no_self_approval\":true,\"rejection_step\":\"in_progress\",\"required_approvers\":1,\"subject_kind\":\"work_item_content\"},\"key\":\"approval\",\"name\":\"Approval\",\"type\":\"gate\"},{\"key\":\"released\",\"name\":\"Released\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"planned\",\"key\":\"start\",\"name\":\"Start\",\"to_step\":\"in_progress\"},{\"from_step\":\"in_progress\",\"guard\":\"item.fields.risk != \\\"high\\\" || size(item.fields.checks) > 0\",\"key\":\"submit\",\"name\":\"Submit for approval\",\"to_step\":\"approval\"},{\"from_step\":\"approval\",\"key\":\"release\",\"name\":\"Release\",\"required_role_slot\":\"approvers\",\"to_step\":\"released\"},{\"from_step\":\"planned\",\"key\":\"drop\",\"name\":\"Close\",\"to_step\":\"released\"}],\"ui_config\":{\"card_fields\":[\"priority\",\"risk\"],\"collapsed_steps\":[\"released\"],\"content_blocks\":[{\"fields\":[\"risk\",\"announce\"],\"type\":\"facts\"},{\"label\":\"What to do\",\"text\":\"Fill in the **checks** before you submit.\",\"type\":\"text\"},{\"field\":\"checks\",\"label\":\"Checks\",\"type\":\"checklist\"},{\"field\":\"progress\",\"type\":\"progress\"},{\"type\":\"images\"},{\"links\":[{\"label\":\"Release guide\",\"url\":\"https://example.org/releases\"}],\"type\":\"links\"},{\"field\":\"notes\",\"label\":\"Notes\",\"type\":\"response\"}],\"default_view\":\"kanban\",\"field_hints\":[{\"key\":\"risk\",\"label\":\"Risk\",\"options\":[\"low\",\"high\"],\"required\":true,\"type\":\"enum\"},{\"key\":\"checks\",\"label\":\"Checks\",\"type\":\"string_list\"},{\"key\":\"progress\",\"label\":\"Progress\",\"type\":\"number\"},{\"key\":\"announce\",\"label\":\"Announce it\",\"type\":\"boolean\"},{\"key\":\"notes\",\"label\":\"Notes\",\"type\":\"markdown\"}],\"table_columns\":[\"title\",\"step\",\"risk\"],\"views\":[\"kanban\",\"list\"]}}",
+        "published_bundle": "{\"description\":\"Plan a change, review it and release it.\\nA person approves every release.\",\"hooks\":[{\"action\":\"require_commits\",\"adapter_type\":\"git-forge\",\"transition\":\"submit\"},{\"action\":\"submit_job\",\"adapter_type\":\"nexus\",\"job_slot\":\"checks\",\"transition\":\"submit\"},{\"action\":\"merge_pr\",\"adapter_type\":\"git-forge\",\"transition\":\"release\"},{\"action\":\"post_message\",\"adapter_type\":\"chat\",\"channel_slot\":\"news\",\"mention_field\":\"requester\",\"text\":\"Released: {{item.title}} ({{item.fields.risk | default('no')}} risk)\",\"transition\":\"release\"},{\"action\":\"close_without_publishing\",\"adapter_type\":\"flow\",\"transition\":\"drop\"}],\"key\":\"release-approval\",\"name\":\"Release approval\",\"preview_screens\":[{\"items\":[{\"fields\":[{\"key\":\"risk\",\"text\":\"low\"},{\"key\":\"checks\",\"text_list\":{\"items\":[\"Tests pass\",\"Notes written\"]}},{\"key\":\"progress\",\"number\":\"87.5\"},{\"boolean\":false,\"key\":\"announce\"}],\"priority\":\"high\",\"step\":\"approval\",\"tags\":[\"search\"],\"title\":\"Faster search — Größe 😀\"},{\"step\":\"planned\",\"title\":\"New sign-in page\"}],\"kind\":\"board\",\"name\":\"All releases\"},{\"items\":[{\"step\":\"approval\",\"title\":\"Shorter start page\"}],\"kind\":\"list\",\"name\":\"Waiting for approval\"},{\"items\":[{\"fields\":[{\"key\":\"notes\",\"text\":\"Works with **large** files.\\nNeeds a guide.\"}],\"step\":\"in_progress\",\"title\":\"Export as a table\"}],\"kind\":\"item\",\"name\":\"One release\"},{\"items\":[{\"fields\":[{\"key\":\"risk\",\"text\":\"high\"}],\"step\":\"planned\",\"title\":\"Dark colors\"}],\"kind\":\"form\",\"name\":\"New release\"}],\"schema_version\":1,\"slots\":[{\"key\":\"approvers\",\"kind\":\"role\",\"label\":\"Who approves a release\"},{\"key\":\"reviewer\",\"kind\":\"agent\",\"label\":\"Agent that reviews changes\"},{\"description\":\"Gets a message for every release.\",\"key\":\"news\",\"kind\":\"channel\",\"label\":\"Channel for updates\"},{\"key\":\"checks\",\"kind\":\"job\",\"label\":\"Job that runs the checks\",\"optional\":true}],\"starter_rules\":[{\"actions\":[{\"wake\":{\"agent_slot\":\"reviewer\",\"prompt\":\"This item has not moved for a day. Find out why.\"}}],\"after\":\"24h\",\"cooldown\":\"24h\",\"key\":\"nudge\",\"on\":\"item.stale\",\"when\":\"item.step == \\\"in_progress\\\"\"},{\"actions\":[{\"gate_card\":{\"allow_other\":true,\"channel_slot\":\"news\",\"options\":[{\"action\":\"approve\",\"label\":\"Release it\",\"transition\":\"release\"}],\"question\":\"{{team}}: release {{item.title}}?\"}},{\"optional\":true,\"update_fields\":{\"fields\":{\"asked\":\"yes\"}}}],\"failure_notice\":\"Could not ask about {{item.title}}: {{error}}\",\"key\":\"ask\",\"on\":\"item.entered_step\",\"vars\":{\"team\":\"Release\"},\"when\":\"step == \\\"approval\\\"\"}],\"steps\":[{\"key\":\"planned\",\"name\":\"Planned\",\"timed_wake\":{\"at_field\":\"due_on\",\"default_time_utc\":\"08:00\",\"only_in_step\":false,\"prompt\":\"{{item.title}} ({{work_item_id}}) is due today. Start it or say why not.\"},\"type\":\"task\"},{\"key\":\"in_progress\",\"name\":\"In progress\",\"timed_wake\":{\"agent_slot\":\"reviewer\",\"at_field\":\"remind_at\",\"prompt\":\"Ask how {{item.title}} is going.\"},\"type\":\"task\"},{\"approval\":{\"approver_role_slot\":\"approvers\",\"human_only\":true,\"mode\":\"any\",\"no_self_approval\":true,\"rejection_step\":\"in_progress\",\"required_approvers\":1,\"subject_kind\":\"work_item_content\"},\"key\":\"approval\",\"name\":\"Approval\",\"type\":\"gate\"},{\"key\":\"released\",\"name\":\"Released\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"planned\",\"key\":\"start\",\"name\":\"Start\",\"to_step\":\"in_progress\"},{\"from_step\":\"in_progress\",\"guard\":\"item.fields.risk != \\\"high\\\" || size(item.fields.checks) > 0\",\"key\":\"submit\",\"name\":\"Submit for approval\",\"to_step\":\"approval\"},{\"from_step\":\"approval\",\"key\":\"release\",\"name\":\"Release\",\"required_role_slot\":\"approvers\",\"to_step\":\"released\"},{\"from_step\":\"planned\",\"key\":\"drop\",\"name\":\"Close\",\"to_step\":\"released\"}],\"ui_config\":{\"card_fields\":[\"priority\",\"risk\"],\"collapsed_steps\":[\"released\"],\"content_blocks\":[{\"fields\":[\"risk\",\"announce\"],\"type\":\"facts\"},{\"label\":\"What to do\",\"text\":\"Fill in the **checks** before you submit.\",\"type\":\"text\"},{\"field\":\"checks\",\"label\":\"Checks\",\"type\":\"checklist\"},{\"field\":\"progress\",\"type\":\"progress\"},{\"type\":\"images\"},{\"links\":[{\"label\":\"Release guide\",\"url\":\"https://example.org/releases\"}],\"type\":\"links\"},{\"field\":\"notes\",\"label\":\"Notes\",\"type\":\"response\"}],\"default_view\":\"kanban\",\"field_hints\":[{\"key\":\"risk\",\"label\":\"Risk\",\"options\":[\"low\",\"high\"],\"required\":true,\"type\":\"enum\"},{\"key\":\"checks\",\"label\":\"Checks\",\"type\":\"string_list\"},{\"key\":\"progress\",\"label\":\"Progress\",\"type\":\"number\"},{\"key\":\"announce\",\"label\":\"Announce it\",\"type\":\"boolean\"},{\"key\":\"notes\",\"label\":\"Notes\",\"type\":\"markdown\"}],\"table_columns\":[\"title\",\"step\",\"risk\"],\"views\":[\"kanban\",\"list\"]}}"
+      }
+    },
+    {
+      "id": "review-new",
+      "type": "workfort.armory.v1.WorkflowReviewResponse",
+      "body": {
+        "review": {
+          "submission": {
+            "id": "wsub_1",
+            "status": "pending",
+            "revision": 1,
+            "workflow": {
+              "id": "todo",
+              "name": "todo",
+              "label": "To do",
+              "version": "0.1.0",
+              "tagline": "Open and done",
+              "description": "The smallest workflow.",
+              "category": "productivity",
+              "author": {
+                "name": "Example Org"
+              },
+              "license": "MIT",
+              "bundle_digest": "sha256:4e3dcfbe40c5a23915048c97bf049c582309ce94dd50cd21211c787df399d625",
+              "bundle_size_bytes": 229,
+              "bundle_url": "/workflows/sha256/4e3dcfbe40c5a23915048c97bf049c582309ce94dd50cd21211c787df399d625.json",
+              "preview_summary": {
+                "step_count": 2,
+                "transition_count": 1
+              },
+              "entry_digest": "sha256:aef343f373a534856dad9aa802ea7e154f8ea014e88f6111d1a9ba439bb4f4cc"
+            },
+            "created_at": "2027-01-02T03:04:05Z",
+            "updated_at": "2027-01-02T03:04:05Z",
+            "submitter_github_id": "583231",
+            "submitter_github_login": "example-user"
+          }
+        },
+        "bundle": "{\"key\":\"todo\",\"name\":\"To do\",\"schema_version\":1,\"steps\":[{\"key\":\"open\",\"name\":\"Open\",\"type\":\"task\"},{\"key\":\"done\",\"name\":\"Done\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"open\",\"key\":\"finish\",\"name\":\"Finish\",\"to_step\":\"done\"}]}"
+      }
+    },
+    {
+      "id": "review-delisted",
+      "type": "workfort.armory.v1.WorkflowReviewResponse",
+      "body": {
+        "review": {
+          "submission": {
+            "id": "wsub_1",
+            "status": "pending",
+            "revision": 1,
+            "workflow": {
+              "id": "todo",
+              "name": "todo",
+              "label": "To do",
+              "version": "0.1.0",
+              "tagline": "Open and done",
+              "description": "The smallest workflow.",
+              "category": "productivity",
+              "author": {
+                "name": "Example Org"
+              },
+              "license": "MIT",
+              "bundle_digest": "sha256:4e3dcfbe40c5a23915048c97bf049c582309ce94dd50cd21211c787df399d625",
+              "bundle_size_bytes": 229,
+              "bundle_url": "/workflows/sha256/4e3dcfbe40c5a23915048c97bf049c582309ce94dd50cd21211c787df399d625.json",
+              "preview_summary": {
+                "step_count": 2,
+                "transition_count": 1
+              },
+              "entry_digest": "sha256:aef343f373a534856dad9aa802ea7e154f8ea014e88f6111d1a9ba439bb4f4cc"
+            },
+            "created_at": "2027-01-02T03:04:05Z",
+            "updated_at": "2027-01-02T03:04:05Z",
+            "submitter_github_id": "583231",
+            "submitter_github_login": "example-user"
+          },
+          "warnings": [
+            {
+              "code": "previously_delisted",
+              "message": "This workflow was delisted: No longer maintained"
+            }
+          ]
+        },
+        "bundle": "{\"key\":\"todo\",\"name\":\"To do\",\"schema_version\":1,\"steps\":[{\"key\":\"open\",\"name\":\"Open\",\"type\":\"task\"},{\"key\":\"done\",\"name\":\"Done\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"open\",\"key\":\"finish\",\"name\":\"Finish\",\"to_step\":\"done\"}]}"
+      }
+    },
+    {
+      "id": "reviews",
+      "type": "workfort.armory.v1.ListWorkflowReviewsResponse",
+      "body": {
+        "items": [
+          {
+            "submission": {
+              "id": "wsub_1",
+              "status": "pending",
+              "revision": 1,
+              "workflow": {
+                "id": "todo",
+                "name": "todo",
+                "label": "To do",
+                "version": "0.1.0",
+                "tagline": "Open and done",
+                "description": "The smallest workflow.",
+                "category": "productivity",
+                "author": {
+                  "name": "Example Org"
+                },
+                "license": "MIT",
+                "bundle_digest": "sha256:4e3dcfbe40c5a23915048c97bf049c582309ce94dd50cd21211c787df399d625",
+                "bundle_size_bytes": 229,
+                "bundle_url": "/workflows/sha256/4e3dcfbe40c5a23915048c97bf049c582309ce94dd50cd21211c787df399d625.json",
+                "preview_summary": {
+                  "step_count": 2,
+                  "transition_count": 1
+                },
+                "entry_digest": "sha256:aef343f373a534856dad9aa802ea7e154f8ea014e88f6111d1a9ba439bb4f4cc"
+              },
+              "created_at": "2027-01-02T03:04:05Z",
+              "updated_at": "2027-01-02T03:04:05Z",
+              "submitter_github_id": "583231",
+              "submitter_github_login": "example-user"
+            }
+          },
+          {
+            "submission": {
+              "id": "wsub_2",
+              "status": "pending",
+              "revision": 2,
+              "workflow": {
+                "id": "release-approval",
+                "name": "release-approval",
+                "label": "Release approval",
+                "version": "1.2.0",
+                "tagline": "Plan, review and release with one approval",
+                "description": "Plan a change, review it and release it.\nA person approves every release — Größe 😀.",
+                "category": "productivity",
+                "author": {
+                  "name": "Example Org",
+                  "url": "https://example.org"
+                },
+                "license": "Apache-2.0",
+                "repo_url": "https://github.com/example-org/release-approval",
+                "docs_url": "https://example.org/docs",
+                "icon_url": "https://apps.workfort.dev/icons/release-approval.png",
+                "tags": [
+                  "release",
+                  "approval"
+                ],
+                "min_flow_version": "0.210.0",
+                "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
+                "bundle_size_bytes": 4492,
+                "bundle_url": "/workflows/sha256/fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8.json",
+                "preview_assets": [
+                  {
+                    "digest": "sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd",
+                    "media_type": "image/png",
+                    "alt": "The board with four steps",
+                    "url": "/workflows/sha256/7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd.png"
+                  },
+                  {
+                    "digest": "sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0",
+                    "media_type": "image/webp",
+                    "alt": "One item at the approval",
+                    "url": "/workflows/sha256/5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0.webp"
+                  }
+                ],
+                "preview_summary": {
+                  "step_count": 4,
+                  "gate_count": 1,
+                  "transition_count": 4,
+                  "hook_count": 5,
+                  "starter_rule_count": 2,
+                  "slot_count": 4,
+                  "effects": [
+                    "gate_card",
+                    "merge_pr",
+                    "post_message",
+                    "submit_job",
+                    "wake_agent"
+                  ]
+                },
+                "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6"
+              },
+              "note": "Added the approval",
+              "created_at": "2027-01-02T03:04:05Z",
+              "updated_at": "2027-01-03T03:04:05Z",
+              "submitter_account": {
+                "key": {
+                  "issuer": "https://id.example.org",
+                  "subject": "5f0c8a7e-user"
+                },
+                "handle": "example-user",
+                "display_name": "Example User"
+              },
+              "icon_sha256": "89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567"
+            },
+            "published_workflow": {
+              "id": "release-approval",
+              "name": "release-approval",
+              "label": "Release approval",
+              "version": "1.2.0",
+              "tagline": "Plan, review and release with one approval",
+              "description": "Plan a change, review it and release it.\nA person approves every release — Größe 😀.",
+              "category": "productivity",
+              "author": {
+                "name": "Example Org",
+                "url": "https://example.org"
+              },
+              "license": "Apache-2.0",
+              "repo_url": "https://github.com/example-org/release-approval",
+              "docs_url": "https://example.org/docs",
+              "tags": [
+                "release",
+                "approval"
+              ],
+              "min_flow_version": "0.210.0",
+              "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
+              "bundle_size_bytes": 4492,
+              "bundle_url": "/workflows/sha256/fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8.json",
+              "preview_assets": [
+                {
+                  "digest": "sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd",
+                  "media_type": "image/png",
+                  "alt": "The board with four steps",
+                  "url": "/workflows/sha256/7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd.png"
+                },
+                {
+                  "digest": "sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0",
+                  "media_type": "image/webp",
+                  "alt": "One item at the approval",
+                  "url": "/workflows/sha256/5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0.webp"
+                }
+              ],
+              "preview_summary": {
+                "step_count": 4,
+                "gate_count": 1,
+                "transition_count": 4,
+                "hook_count": 5,
+                "starter_rule_count": 2,
+                "slot_count": 4,
+                "effects": [
+                  "gate_card",
+                  "merge_pr",
+                  "post_message",
+                  "submit_job",
+                  "wake_agent"
+                ]
+              },
+              "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6"
+            },
+            "warnings": [
+              {
+                "code": "icon_changed",
+                "message": "icon: added"
+              }
+            ]
+          }
+        ],
+        "total": 2,
+        "page": 1,
+        "limit": 20
+      }
+    },
+    {
+      "id": "reviews-empty",
+      "type": "workfort.armory.v1.ListWorkflowReviewsResponse",
+      "body": {
+        "page": 1,
+        "limit": 20
+      }
+    }
+  ]
+}
