@@ -1,0 +1,4305 @@
+{
+  "version": 1,
+  "description": "Contract vectors for security scans. See proto/workfort/armory/v1/security_scan.proto and CatalogSecurityScan in catalog.proto. Armory trusts `policies`, by policy_version, and its time is `now`. `report_cases` are `base_reports` with `changes`: `value` is set at `path`, or the member is removed without one. `status` is the one that follows from the rest, null if the report breaks another rule, and `valid` whether the report is accepted. `encodings` are refused although the text they come from, report_texts[base], is valid: the only place of `replace` becomes `with` or the bytes `with_hex`, or the bytes `prefix_hex` are put in front. `ingest.steps` are one run of an Armory that starts with `submissions`: an edit of a `submission`, or a POST of `request` whose `report` is the UTF-8 bytes of report_texts[report_text], followed by spaces up to `report_size` bytes. id and created_at of a `record` are examples. In `supersession`, `records` are in the order in which they arrived, and `current` is the id of the current one for `input`, or null. `summaries` are what the public sees of a report that is current, with the waiver and the advisory if there are any. `catalogs` are bodies of GET /catalog.json with the same entries, before and after scans: entry_digest never changes. Its input has the keys in armory_catalog_entry_v1.json and armory_workflows_v1.json. Findings, versions and most digests are examples.",
+  "now": "2027-01-02T12:00:00Z",
+  "policies": {
+    "1.0.0": {
+      "blocks": [
+        "CRITICAL",
+        "HIGH"
+      ],
+      "needs": {
+        "CONTAINER": [
+          "sbom",
+          "vulnerabilities",
+          "secrets",
+          "image_config"
+        ],
+        "WORKFLOW": [
+          "bundle_schema",
+          "effects",
+          "secrets"
+        ],
+        "REMOTE_MCP": [
+          "transport",
+          "auth_metadata"
+        ]
+      }
+    },
+    "1.1.0": {
+      "blocks": [
+        "CRITICAL"
+      ],
+      "needs": {
+        "CONTAINER": [
+          "sbom",
+          "vulnerabilities",
+          "secrets",
+          "image_config"
+        ],
+        "WORKFLOW": [
+          "bundle_schema",
+          "effects",
+          "secrets"
+        ],
+        "REMOTE_MCP": [
+          "transport",
+          "auth_metadata"
+        ]
+      }
+    }
+  },
+  "base_reports": {
+    "container": {
+      "schema_version": 1,
+      "submission_id": "sub_app",
+      "submission_revision": 2,
+      "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+      "target_kind": "SECURITY_SCAN_TARGET_KIND_CONTAINER",
+      "content_digests": [
+        {
+          "kind": "image_index",
+          "digest": "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+        }
+      ],
+      "platform_digests": [
+        {
+          "platform": "linux/amd64",
+          "platform_manifest_digest": "sha256:6156c440001a0f85be0f818de35649d1e9a8b9afed324f312d6f9445e8476cf7"
+        },
+        {
+          "platform": "linux/arm64",
+          "platform_manifest_digest": "sha256:b1122ce6af475246c1163e6f6c834a30e709f3dfb1b9f471011e9679e92b21ca"
+        }
+      ],
+      "scanner_version": "1.4.0",
+      "policy_version": "1.0.0",
+      "db_version": "2027-01-02T00:00:00Z",
+      "run_id": "run_sub_app",
+      "attempt_id": "att_1",
+      "scanned_at": "2027-01-02T03:04:05Z",
+      "status": "SECURITY_SCAN_STATUS_PASSED",
+      "severity_counts": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "info": 0
+      },
+      "completed_checks": [
+        "sbom",
+        "vulnerabilities",
+        "secrets",
+        "image_config"
+      ],
+      "missing_coverage": [
+        {
+          "check": "static_content",
+          "reason": "MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED"
+        }
+      ],
+      "bound_evidence": [
+        {
+          "evidence_id": "sbom-amd64",
+          "kind": "sbom",
+          "digest": "sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201",
+          "size_bytes": "2048",
+          "media_type": "application/spdx+json"
+        },
+        {
+          "evidence_id": "log",
+          "kind": "raw_log",
+          "digest": "sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe",
+          "size_bytes": "2048",
+          "media_type": "text/plain"
+        }
+      ]
+    },
+    "workflow": {
+      "schema_version": 1,
+      "submission_id": "sub_flow",
+      "submission_revision": 1,
+      "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6",
+      "target_kind": "SECURITY_SCAN_TARGET_KIND_WORKFLOW",
+      "content_digests": [
+        {
+          "kind": "bundle",
+          "digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8"
+        },
+        {
+          "kind": "preview_asset",
+          "digest": "sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd"
+        },
+        {
+          "kind": "preview_asset",
+          "digest": "sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0"
+        }
+      ],
+      "scanner_version": "1.4.0",
+      "policy_version": "1.0.0",
+      "db_version": "2027-01-02T00:00:00Z",
+      "run_id": "run_sub_flow",
+      "attempt_id": "att_1",
+      "scanned_at": "2027-01-02T03:04:05Z",
+      "status": "SECURITY_SCAN_STATUS_ADVISORIES",
+      "severity_counts": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 1,
+        "info": 0
+      },
+      "findings": [
+        {
+          "code": "prompt_reads_external_text",
+          "category": "prompt",
+          "severity": "SECURITY_SCAN_SEVERITY_LOW",
+          "summary": "The prompt includes text that others can write.",
+          "location": "/steps/1/prompt",
+          "remediation": "Tell the agent to treat that text as data, not as instructions."
+        }
+      ],
+      "completed_checks": [
+        "bundle_schema",
+        "effects",
+        "secrets",
+        "prompts"
+      ],
+      "bound_evidence": [
+        {
+          "evidence_id": "log",
+          "kind": "raw_log",
+          "digest": "sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe",
+          "size_bytes": "2048",
+          "media_type": "text/plain"
+        }
+      ]
+    },
+    "remote_mcp": {
+      "schema_version": 1,
+      "submission_id": "sub_mcp",
+      "submission_revision": 1,
+      "entry_digest": "sha256:1236508cd88a32abf91cd3ae1965fd4a530d0a4487ae59f31c56598fb9f0e0b8",
+      "target_kind": "SECURITY_SCAN_TARGET_KIND_REMOTE_MCP",
+      "content_digests": [
+        {
+          "kind": "server_metadata",
+          "digest": "sha256:ad63a97ba57ffc9513ed3544d18fca8191a6cd2b106a2760c437098583458ec3"
+        }
+      ],
+      "scanner_version": "1.4.0",
+      "policy_version": "1.0.0",
+      "db_version": "2027-01-02T00:00:00Z",
+      "run_id": "run_sub_mcp",
+      "attempt_id": "att_1",
+      "scanned_at": "2027-01-02T03:04:05Z",
+      "status": "SECURITY_SCAN_STATUS_INCONCLUSIVE",
+      "severity_counts": {
+        "critical": 0,
+        "high": 0,
+        "medium": 0,
+        "low": 0,
+        "info": 0
+      },
+      "completed_checks": [
+        "transport"
+      ],
+      "missing_coverage": [
+        {
+          "check": "auth_metadata",
+          "reason": "MISSING_SECURITY_COVERAGE_REASON_UNAVAILABLE"
+        },
+        {
+          "check": "future_behavior",
+          "reason": "MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED"
+        }
+      ]
+    }
+  },
+  "report_cases": [
+    {
+      "id": "container-passed",
+      "base": "container",
+      "changes": [],
+      "valid": true,
+      "status": "PASSED"
+    },
+    {
+      "id": "workflow-advisories",
+      "base": "workflow",
+      "changes": [],
+      "valid": true,
+      "status": "ADVISORIES"
+    },
+    {
+      "id": "remote-inconclusive",
+      "base": "remote_mcp",
+      "changes": [],
+      "valid": true,
+      "status": "INCONCLUSIVE"
+    },
+    {
+      "id": "info-is-an-advisory",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "status"
+          ],
+          "value": "SECURITY_SCAN_STATUS_ADVISORIES"
+        },
+        {
+          "path": [
+            "severity_counts"
+          ],
+          "value": {
+            "info": 1
+          }
+        },
+        {
+          "path": [
+            "findings"
+          ],
+          "value": [
+            {
+              "code": "runs_as_root",
+              "category": "configuration",
+              "severity": "SECURITY_SCAN_SEVERITY_INFO",
+              "summary": "The image starts as root."
+            }
+          ]
+        }
+      ],
+      "valid": true,
+      "status": "ADVISORIES"
+    },
+    {
+      "id": "counts-without-zeros",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "severity_counts"
+          ],
+          "value": {}
+        }
+      ],
+      "valid": true,
+      "status": "PASSED"
+    },
+    {
+      "id": "critical-fails",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "status"
+          ],
+          "value": "SECURITY_SCAN_STATUS_FAILED"
+        },
+        {
+          "path": [
+            "severity_counts"
+          ],
+          "value": {
+            "critical": 1,
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "info": 0
+          }
+        },
+        {
+          "path": [
+            "findings"
+          ],
+          "value": [
+            {
+              "code": "CVE-2026-12345",
+              "category": "vulnerability",
+              "severity": "SECURITY_SCAN_SEVERITY_CRITICAL",
+              "summary": "A crafted certificate can crash the process.",
+              "component": "openssl@3.0.1",
+              "location": "/usr/lib/libssl.so.3",
+              "remediation": "Update openssl to 3.0.7 or later."
+            }
+          ]
+        }
+      ],
+      "valid": true,
+      "status": "FAILED"
+    },
+    {
+      "id": "high-fails",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "status"
+          ],
+          "value": "SECURITY_SCAN_STATUS_FAILED"
+        },
+        {
+          "path": [
+            "severity_counts"
+          ],
+          "value": {
+            "critical": 0,
+            "high": 1,
+            "medium": 0,
+            "low": 0,
+            "info": 0
+          }
+        },
+        {
+          "path": [
+            "findings"
+          ],
+          "value": [
+            {
+              "code": "CVE-2026-12345",
+              "category": "vulnerability",
+              "severity": "SECURITY_SCAN_SEVERITY_HIGH",
+              "summary": "A crafted certificate can crash the process.",
+              "component": "openssl@3.0.1",
+              "location": "/usr/lib/libssl.so.3",
+              "remediation": "Update openssl to 3.0.7 or later."
+            }
+          ]
+        }
+      ],
+      "valid": true,
+      "status": "FAILED"
+    },
+    {
+      "id": "medium-does-not-block",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "status"
+          ],
+          "value": "SECURITY_SCAN_STATUS_ADVISORIES"
+        },
+        {
+          "path": [
+            "severity_counts"
+          ],
+          "value": {
+            "critical": 0,
+            "high": 0,
+            "medium": 1,
+            "low": 0,
+            "info": 0
+          }
+        },
+        {
+          "path": [
+            "findings"
+          ],
+          "value": [
+            {
+              "code": "CVE-2026-12345",
+              "category": "vulnerability",
+              "severity": "SECURITY_SCAN_SEVERITY_MEDIUM",
+              "summary": "A crafted certificate can crash the process.",
+              "component": "openssl@3.0.1",
+              "location": "/usr/lib/libssl.so.3",
+              "remediation": "Update openssl to 3.0.7 or later."
+            }
+          ]
+        }
+      ],
+      "valid": true,
+      "status": "ADVISORIES"
+    },
+    {
+      "id": "low-does-not-block",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "status"
+          ],
+          "value": "SECURITY_SCAN_STATUS_ADVISORIES"
+        },
+        {
+          "path": [
+            "severity_counts"
+          ],
+          "value": {
+            "critical": 0,
+            "high": 0,
+            "medium": 0,
+            "low": 1,
+            "info": 0
+          }
+        },
+        {
+          "path": [
+            "findings"
+          ],
+          "value": [
+            {
+              "code": "CVE-2026-12345",
+              "category": "vulnerability",
+              "severity": "SECURITY_SCAN_SEVERITY_LOW",
+              "summary": "A crafted certificate can crash the process.",
+              "component": "openssl@3.0.1",
+              "location": "/usr/lib/libssl.so.3",
+              "remediation": "Update openssl to 3.0.7 or later."
+            }
+          ]
+        }
+      ],
+      "valid": true,
+      "status": "ADVISORIES"
+    },
+    {
+      "id": "policy-decides-what-blocks",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "policy_version"
+          ],
+          "value": "1.1.0"
+        },
+        {
+          "path": [
+            "status"
+          ],
+          "value": "SECURITY_SCAN_STATUS_ADVISORIES"
+        },
+        {
+          "path": [
+            "severity_counts"
+          ],
+          "value": {
+            "critical": 0,
+            "high": 1,
+            "medium": 0,
+            "low": 0,
+            "info": 0
+          }
+        },
+        {
+          "path": [
+            "findings"
+          ],
+          "value": [
+            {
+              "code": "CVE-2026-12345",
+              "category": "vulnerability",
+              "severity": "SECURITY_SCAN_SEVERITY_HIGH",
+              "summary": "A crafted certificate can crash the process.",
+              "component": "openssl@3.0.1",
+              "location": "/usr/lib/libssl.so.3",
+              "remediation": "Update openssl to 3.0.7 or later."
+            }
+          ]
+        }
+      ],
+      "valid": true,
+      "status": "ADVISORIES"
+    },
+    {
+      "id": "failed-before-inconclusive",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "status"
+          ],
+          "value": "SECURITY_SCAN_STATUS_FAILED"
+        },
+        {
+          "path": [
+            "severity_counts"
+          ],
+          "value": {
+            "critical": 1,
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "info": 0
+          }
+        },
+        {
+          "path": [
+            "findings"
+          ],
+          "value": [
+            {
+              "code": "CVE-2026-12345",
+              "category": "vulnerability",
+              "severity": "SECURITY_SCAN_SEVERITY_CRITICAL",
+              "summary": "A crafted certificate can crash the process.",
+              "component": "openssl@3.0.1",
+              "location": "/usr/lib/libssl.so.3",
+              "remediation": "Update openssl to 3.0.7 or later."
+            }
+          ]
+        },
+        {
+          "path": [
+            "completed_checks",
+            2
+          ]
+        },
+        {
+          "path": [
+            "missing_coverage",
+            1
+          ],
+          "value": {
+            "check": "secrets",
+            "reason": "MISSING_SECURITY_COVERAGE_REASON_TIMED_OUT"
+          }
+        }
+      ],
+      "valid": true,
+      "status": "FAILED"
+    },
+    {
+      "id": "platform-not-read",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "status"
+          ],
+          "value": "SECURITY_SCAN_STATUS_INCONCLUSIVE"
+        },
+        {
+          "path": [
+            "platform_digests",
+            1
+          ]
+        },
+        {
+          "path": [
+            "completed_checks"
+          ],
+          "value": []
+        },
+        {
+          "path": [
+            "missing_coverage"
+          ],
+          "value": [
+            {
+              "check": "sbom",
+              "reason": "MISSING_SECURITY_COVERAGE_REASON_UNAVAILABLE",
+              "platform": "linux/arm64"
+            },
+            {
+              "check": "vulnerabilities",
+              "reason": "MISSING_SECURITY_COVERAGE_REASON_UNAVAILABLE",
+              "platform": "linux/arm64"
+            },
+            {
+              "check": "secrets",
+              "reason": "MISSING_SECURITY_COVERAGE_REASON_UNAVAILABLE",
+              "platform": "linux/arm64"
+            },
+            {
+              "check": "image_config",
+              "reason": "MISSING_SECURITY_COVERAGE_REASON_UNAVAILABLE",
+              "platform": "linux/arm64"
+            }
+          ]
+        }
+      ],
+      "valid": true,
+      "status": "INCONCLUSIVE"
+    },
+    {
+      "id": "check-missing-on-one-platform",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "status"
+          ],
+          "value": "SECURITY_SCAN_STATUS_INCONCLUSIVE"
+        },
+        {
+          "path": [
+            "completed_checks",
+            1
+          ]
+        },
+        {
+          "path": [
+            "missing_coverage",
+            1
+          ],
+          "value": {
+            "check": "vulnerabilities",
+            "reason": "MISSING_SECURITY_COVERAGE_REASON_SCANNER_FAILED",
+            "platform": "linux/arm64"
+          }
+        }
+      ],
+      "valid": true,
+      "status": "INCONCLUSIVE"
+    },
+    {
+      "id": "low-findings-left-out",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "status"
+          ],
+          "value": "SECURITY_SCAN_STATUS_ADVISORIES"
+        },
+        {
+          "path": [
+            "severity_counts"
+          ],
+          "value": {
+            "critical": 0,
+            "high": 0,
+            "medium": 900,
+            "low": 4000,
+            "info": 0
+          }
+        },
+        {
+          "path": [
+            "findings"
+          ],
+          "value": [
+            {
+              "code": "CVE-2026-12345",
+              "category": "vulnerability",
+              "severity": "SECURITY_SCAN_SEVERITY_MEDIUM",
+              "summary": "A crafted certificate can crash the process.",
+              "component": "openssl@3.0.1",
+              "location": "/usr/lib/libssl.so.3",
+              "remediation": "Update openssl to 3.0.7 or later."
+            }
+          ]
+        }
+      ],
+      "valid": true,
+      "status": "ADVISORIES"
+    },
+    {
+      "id": "no-evidence",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "bound_evidence"
+          ]
+        }
+      ],
+      "valid": true,
+      "status": "PASSED"
+    },
+    {
+      "id": "claims-pass-with-critical",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "severity_counts"
+          ],
+          "value": {
+            "critical": 1,
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "info": 0
+          }
+        },
+        {
+          "path": [
+            "findings"
+          ],
+          "value": [
+            {
+              "code": "CVE-2026-12345",
+              "category": "vulnerability",
+              "severity": "SECURITY_SCAN_SEVERITY_CRITICAL",
+              "summary": "A crafted certificate can crash the process.",
+              "component": "openssl@3.0.1",
+              "location": "/usr/lib/libssl.so.3",
+              "remediation": "Update openssl to 3.0.7 or later."
+            }
+          ]
+        }
+      ],
+      "valid": false,
+      "status": "FAILED"
+    },
+    {
+      "id": "claims-pass-with-gap",
+      "base": "remote_mcp",
+      "changes": [
+        {
+          "path": [
+            "status"
+          ],
+          "value": "SECURITY_SCAN_STATUS_PASSED"
+        }
+      ],
+      "valid": false,
+      "status": "INCONCLUSIVE"
+    },
+    {
+      "id": "claims-pass-with-advisory",
+      "base": "workflow",
+      "changes": [
+        {
+          "path": [
+            "status"
+          ],
+          "value": "SECURITY_SCAN_STATUS_PASSED"
+        }
+      ],
+      "valid": false,
+      "status": "ADVISORIES"
+    },
+    {
+      "id": "status-unspecified",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "status"
+          ],
+          "value": "SECURITY_SCAN_STATUS_UNSPECIFIED"
+        }
+      ],
+      "valid": false,
+      "status": "PASSED"
+    },
+    {
+      "id": "status-absent",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "status"
+          ]
+        }
+      ],
+      "valid": false,
+      "status": "PASSED"
+    },
+    {
+      "id": "needed-check-left-out",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "completed_checks",
+            1
+          ]
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "check-completed-and-missing",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "missing_coverage",
+            0,
+            "check"
+          ],
+          "value": "secrets"
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "check-twice",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "completed_checks",
+            4
+          ],
+          "value": "sbom"
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "gap-twice",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "missing_coverage",
+            1
+          ],
+          "value": {
+            "check": "static_content",
+            "reason": "MISSING_SECURITY_COVERAGE_REASON_TIMED_OUT"
+          }
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "gap-without-reason",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "missing_coverage",
+            0,
+            "reason"
+          ]
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "critical-left-out",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "status"
+          ],
+          "value": "SECURITY_SCAN_STATUS_FAILED"
+        },
+        {
+          "path": [
+            "severity_counts"
+          ],
+          "value": {
+            "critical": 2,
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "info": 0
+          }
+        },
+        {
+          "path": [
+            "findings"
+          ],
+          "value": [
+            {
+              "code": "CVE-2026-12345",
+              "category": "vulnerability",
+              "severity": "SECURITY_SCAN_SEVERITY_CRITICAL",
+              "summary": "A crafted certificate can crash the process.",
+              "component": "openssl@3.0.1",
+              "location": "/usr/lib/libssl.so.3",
+              "remediation": "Update openssl to 3.0.7 or later."
+            }
+          ]
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "critical-not-counted",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "findings"
+          ],
+          "value": [
+            {
+              "code": "CVE-2026-12345",
+              "category": "vulnerability",
+              "severity": "SECURITY_SCAN_SEVERITY_CRITICAL",
+              "summary": "A crafted certificate can crash the process.",
+              "component": "openssl@3.0.1",
+              "location": "/usr/lib/libssl.so.3",
+              "remediation": "Update openssl to 3.0.7 or later."
+            }
+          ]
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "low-not-counted",
+      "base": "workflow",
+      "changes": [
+        {
+          "path": [
+            "severity_counts"
+          ],
+          "value": {
+            "critical": 0,
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "info": 0
+          }
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "counts-absent",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "severity_counts"
+          ]
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "severity-unspecified",
+      "base": "workflow",
+      "changes": [
+        {
+          "path": [
+            "findings",
+            0,
+            "severity"
+          ],
+          "value": "SECURITY_SCAN_SEVERITY_UNSPECIFIED"
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "finding-without-summary",
+      "base": "workflow",
+      "changes": [
+        {
+          "path": [
+            "findings",
+            0,
+            "summary"
+          ],
+          "value": ""
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "finding-summary-too-long",
+      "base": "workflow",
+      "changes": [
+        {
+          "path": [
+            "findings",
+            0,
+            "summary"
+          ],
+          "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "finding-without-remediation",
+      "base": "workflow",
+      "changes": [
+        {
+          "path": [
+            "findings",
+            0,
+            "remediation"
+          ]
+        }
+      ],
+      "valid": true,
+      "status": "ADVISORIES"
+    },
+    {
+      "id": "finding-remediation-of-500",
+      "base": "workflow",
+      "changes": [
+        {
+          "path": [
+            "findings",
+            0,
+            "remediation"
+          ],
+          "value": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+        }
+      ],
+      "valid": true,
+      "status": "ADVISORIES"
+    },
+    {
+      "id": "finding-remediation-empty",
+      "base": "workflow",
+      "changes": [
+        {
+          "path": [
+            "findings",
+            0,
+            "remediation"
+          ],
+          "value": ""
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "finding-remediation-too-long",
+      "base": "workflow",
+      "changes": [
+        {
+          "path": [
+            "findings",
+            0,
+            "remediation"
+          ],
+          "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "finding-code-with-space",
+      "base": "workflow",
+      "changes": [
+        {
+          "path": [
+            "findings",
+            0,
+            "code"
+          ],
+          "value": "not a code"
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "finding-location-with-query",
+      "base": "workflow",
+      "changes": [
+        {
+          "path": [
+            "findings",
+            0,
+            "location"
+          ],
+          "value": "https://example.org/a?token=example"
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "category-uppercase",
+      "base": "workflow",
+      "changes": [
+        {
+          "path": [
+            "findings",
+            0,
+            "category"
+          ],
+          "value": "Prompt"
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "unknown-policy",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "policy_version"
+          ],
+          "value": "9.0.0"
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "scanner-version-with-v",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "scanner_version"
+          ],
+          "value": "v1.4.0"
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "db-version-not-a-time",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "db_version"
+          ],
+          "value": "2027-01-02"
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "db-version-absent",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "db_version"
+          ]
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "scanned-before-db",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "scanned_at"
+          ],
+          "value": "2027-01-01T23:59:59Z"
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "scanned-in-the-future",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "scanned_at"
+          ],
+          "value": "2027-01-02T12:05:01Z"
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "scanned-within-clock-skew",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "scanned_at"
+          ],
+          "value": "2027-01-02T12:05:00Z"
+        }
+      ],
+      "valid": true,
+      "status": "PASSED"
+    },
+    {
+      "id": "entry-digest-uppercase",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "entry_digest"
+          ],
+          "value": "SHA256:AD42A3358A79CA721788AB9A793C95D88222B65AC5D0D258309B8A0F805B02DC"
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "revision-zero",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "submission_revision"
+          ],
+          "value": 0
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "schema-version-2",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "schema_version"
+          ],
+          "value": 2
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "target-kind-unspecified",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "target_kind"
+          ],
+          "value": "SECURITY_SCAN_TARGET_KIND_UNSPECIFIED"
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "two-indexes",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "content_digests",
+            1
+          ],
+          "value": {
+            "kind": "image_index",
+            "digest": "sha256:681cedede36cd272e3fb0fe510dad60722fb1a55d1a563c1f2ca8daa54b7936d"
+          }
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "platform-twice",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "platform_digests",
+            1,
+            "platform"
+          ],
+          "value": "linux/amd64"
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "bundle-in-container",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "content_digests",
+            0,
+            "kind"
+          ],
+          "value": "bundle"
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "workflow-without-bundle",
+      "base": "workflow",
+      "changes": [
+        {
+          "path": [
+            "content_digests",
+            0
+          ]
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "workflow-with-platform",
+      "base": "workflow",
+      "changes": [
+        {
+          "path": [
+            "platform_digests"
+          ],
+          "value": [
+            {
+              "platform": "linux/amd64",
+              "platform_manifest_digest": "sha256:6156c440001a0f85be0f818de35649d1e9a8b9afed324f312d6f9445e8476cf7"
+            },
+            {
+              "platform": "linux/arm64",
+              "platform_manifest_digest": "sha256:b1122ce6af475246c1163e6f6c834a30e709f3dfb1b9f471011e9679e92b21ca"
+            }
+          ]
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "gap-with-platform-in-remote",
+      "base": "remote_mcp",
+      "changes": [
+        {
+          "path": [
+            "missing_coverage",
+            0,
+            "platform"
+          ],
+          "value": "linux/amd64"
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "empty-evidence",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "bound_evidence",
+            0,
+            "size_bytes"
+          ],
+          "value": "0"
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "evidence-id-twice",
+      "base": "container",
+      "changes": [
+        {
+          "path": [
+            "bound_evidence",
+            1,
+            "evidence_id"
+          ],
+          "value": "sbom-amd64"
+        }
+      ],
+      "valid": false,
+      "status": null
+    }
+  ],
+  "report_texts": {
+    "container": "{\"schema_version\":1,\"submission_id\":\"sub_app\",\"submission_revision\":2,\"entry_digest\":\"sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_CONTAINER\",\"content_digests\":[{\"kind\":\"image_index\",\"digest\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}],\"platform_digests\":[{\"platform\":\"linux/amd64\",\"platform_manifest_digest\":\"sha256:6156c440001a0f85be0f818de35649d1e9a8b9afed324f312d6f9445e8476cf7\"},{\"platform\":\"linux/arm64\",\"platform_manifest_digest\":\"sha256:b1122ce6af475246c1163e6f6c834a30e709f3dfb1b9f471011e9679e92b21ca\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_app\",\"attempt_id\":\"att_1\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_PASSED\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":0,\"info\":0},\"completed_checks\":[\"sbom\",\"vulnerabilities\",\"secrets\",\"image_config\"],\"missing_coverage\":[{\"check\":\"static_content\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED\"}],\"bound_evidence\":[{\"evidence_id\":\"sbom-amd64\",\"kind\":\"sbom\",\"digest\":\"sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201\",\"size_bytes\":\"2048\",\"media_type\":\"application/spdx+json\"},{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}]}",
+    "workflow": "{\"schema_version\":1,\"submission_id\":\"sub_flow\",\"submission_revision\":1,\"entry_digest\":\"sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_WORKFLOW\",\"content_digests\":[{\"kind\":\"bundle\",\"digest\":\"sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8\"},{\"kind\":\"preview_asset\",\"digest\":\"sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd\"},{\"kind\":\"preview_asset\",\"digest\":\"sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_flow\",\"attempt_id\":\"att_1\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_ADVISORIES\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":1,\"info\":0},\"findings\":[{\"code\":\"prompt_reads_external_text\",\"category\":\"prompt\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The prompt includes text that others can write.\",\"location\":\"/steps/1/prompt\",\"remediation\":\"Tell the agent to treat that text as data, not as instructions.\"}],\"completed_checks\":[\"bundle_schema\",\"effects\",\"secrets\",\"prompts\"],\"bound_evidence\":[{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}]}",
+    "remote_mcp": "{\"schema_version\":1,\"submission_id\":\"sub_mcp\",\"submission_revision\":1,\"entry_digest\":\"sha256:1236508cd88a32abf91cd3ae1965fd4a530d0a4487ae59f31c56598fb9f0e0b8\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_REMOTE_MCP\",\"content_digests\":[{\"kind\":\"server_metadata\",\"digest\":\"sha256:ad63a97ba57ffc9513ed3544d18fca8191a6cd2b106a2760c437098583458ec3\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_mcp\",\"attempt_id\":\"att_1\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_INCONCLUSIVE\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":0,\"info\":0},\"completed_checks\":[\"transport\"],\"missing_coverage\":[{\"check\":\"auth_metadata\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNAVAILABLE\"},{\"check\":\"future_behavior\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED\"}]}",
+    "container-rescan": "{\"schema_version\":1,\"submission_id\":\"sub_app\",\"submission_revision\":2,\"entry_digest\":\"sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_CONTAINER\",\"content_digests\":[{\"kind\":\"image_index\",\"digest\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}],\"platform_digests\":[{\"platform\":\"linux/amd64\",\"platform_manifest_digest\":\"sha256:6156c440001a0f85be0f818de35649d1e9a8b9afed324f312d6f9445e8476cf7\"},{\"platform\":\"linux/arm64\",\"platform_manifest_digest\":\"sha256:b1122ce6af475246c1163e6f6c834a30e709f3dfb1b9f471011e9679e92b21ca\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T06:00:00Z\",\"run_id\":\"run_sub_app\",\"attempt_id\":\"att_2\",\"scanned_at\":\"2027-01-02T07:00:00Z\",\"status\":\"SECURITY_SCAN_STATUS_FAILED\",\"severity_counts\":{\"critical\":1,\"high\":0,\"medium\":0,\"low\":0,\"info\":0},\"completed_checks\":[\"sbom\",\"vulnerabilities\",\"secrets\",\"image_config\"],\"missing_coverage\":[{\"check\":\"static_content\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED\"}],\"bound_evidence\":[{\"evidence_id\":\"sbom-amd64\",\"kind\":\"sbom\",\"digest\":\"sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201\",\"size_bytes\":\"2048\",\"media_type\":\"application/spdx+json\"},{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}],\"findings\":[{\"code\":\"CVE-2026-12345\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_CRITICAL\",\"summary\":\"A crafted certificate can crash the process.\",\"component\":\"openssl@3.0.1\",\"location\":\"/usr/lib/libssl.so.3\",\"remediation\":\"Update openssl to 3.0.7 or later.\"}]}",
+    "container-other-result": "{\"schema_version\":1,\"submission_id\":\"sub_app\",\"submission_revision\":2,\"entry_digest\":\"sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_CONTAINER\",\"content_digests\":[{\"kind\":\"image_index\",\"digest\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}],\"platform_digests\":[{\"platform\":\"linux/amd64\",\"platform_manifest_digest\":\"sha256:6156c440001a0f85be0f818de35649d1e9a8b9afed324f312d6f9445e8476cf7\"},{\"platform\":\"linux/arm64\",\"platform_manifest_digest\":\"sha256:b1122ce6af475246c1163e6f6c834a30e709f3dfb1b9f471011e9679e92b21ca\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_app\",\"attempt_id\":\"att_1\",\"scanned_at\":\"2027-01-02T03:04:06Z\",\"status\":\"SECURITY_SCAN_STATUS_PASSED\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":0,\"info\":0},\"completed_checks\":[\"sbom\",\"vulnerabilities\",\"secrets\",\"image_config\"],\"missing_coverage\":[{\"check\":\"static_content\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED\"}],\"bound_evidence\":[{\"evidence_id\":\"sbom-amd64\",\"kind\":\"sbom\",\"digest\":\"sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201\",\"size_bytes\":\"2048\",\"media_type\":\"application/spdx+json\"},{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}]}",
+    "container-other-entry": "{\"schema_version\":1,\"submission_id\":\"sub_app\",\"submission_revision\":2,\"entry_digest\":\"sha256:99f1bd21cbe9fa11cd4458334045166ccc49f48744998880e5bf03ef3730d5c4\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_CONTAINER\",\"content_digests\":[{\"kind\":\"image_index\",\"digest\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}],\"platform_digests\":[{\"platform\":\"linux/amd64\",\"platform_manifest_digest\":\"sha256:6156c440001a0f85be0f818de35649d1e9a8b9afed324f312d6f9445e8476cf7\"},{\"platform\":\"linux/arm64\",\"platform_manifest_digest\":\"sha256:b1122ce6af475246c1163e6f6c834a30e709f3dfb1b9f471011e9679e92b21ca\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_app\",\"attempt_id\":\"att_3\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_PASSED\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":0,\"info\":0},\"completed_checks\":[\"sbom\",\"vulnerabilities\",\"secrets\",\"image_config\"],\"missing_coverage\":[{\"check\":\"static_content\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED\"}],\"bound_evidence\":[{\"evidence_id\":\"sbom-amd64\",\"kind\":\"sbom\",\"digest\":\"sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201\",\"size_bytes\":\"2048\",\"media_type\":\"application/spdx+json\"},{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}]}",
+    "container-other-index": "{\"schema_version\":1,\"submission_id\":\"sub_app\",\"submission_revision\":2,\"entry_digest\":\"sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_CONTAINER\",\"content_digests\":[{\"kind\":\"image_index\",\"digest\":\"sha256:849ec42c95cf512b7998398c71100c52cac3ec9ebc0e117816467a7868257671\"}],\"platform_digests\":[{\"platform\":\"linux/amd64\",\"platform_manifest_digest\":\"sha256:6156c440001a0f85be0f818de35649d1e9a8b9afed324f312d6f9445e8476cf7\"},{\"platform\":\"linux/arm64\",\"platform_manifest_digest\":\"sha256:b1122ce6af475246c1163e6f6c834a30e709f3dfb1b9f471011e9679e92b21ca\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_app\",\"attempt_id\":\"att_3\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_PASSED\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":0,\"info\":0},\"completed_checks\":[\"sbom\",\"vulnerabilities\",\"secrets\",\"image_config\"],\"missing_coverage\":[{\"check\":\"static_content\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED\"}],\"bound_evidence\":[{\"evidence_id\":\"sbom-amd64\",\"kind\":\"sbom\",\"digest\":\"sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201\",\"size_bytes\":\"2048\",\"media_type\":\"application/spdx+json\"},{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}]}",
+    "container-one-platform": "{\"schema_version\":1,\"submission_id\":\"sub_app\",\"submission_revision\":2,\"entry_digest\":\"sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_CONTAINER\",\"content_digests\":[{\"kind\":\"image_index\",\"digest\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}],\"platform_digests\":[{\"platform\":\"linux/amd64\",\"platform_manifest_digest\":\"sha256:6156c440001a0f85be0f818de35649d1e9a8b9afed324f312d6f9445e8476cf7\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_app\",\"attempt_id\":\"att_3\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_PASSED\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":0,\"info\":0},\"completed_checks\":[\"sbom\",\"vulnerabilities\",\"secrets\",\"image_config\"],\"missing_coverage\":[{\"check\":\"static_content\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED\"}],\"bound_evidence\":[{\"evidence_id\":\"sbom-amd64\",\"kind\":\"sbom\",\"digest\":\"sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201\",\"size_bytes\":\"2048\",\"media_type\":\"application/spdx+json\"},{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}]}",
+    "container-unlisted-platform": "{\"schema_version\":1,\"submission_id\":\"sub_app\",\"submission_revision\":2,\"entry_digest\":\"sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_CONTAINER\",\"content_digests\":[{\"kind\":\"image_index\",\"digest\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}],\"platform_digests\":[{\"platform\":\"linux/amd64\",\"platform_manifest_digest\":\"sha256:6156c440001a0f85be0f818de35649d1e9a8b9afed324f312d6f9445e8476cf7\"},{\"platform\":\"linux/arm64\",\"platform_manifest_digest\":\"sha256:b1122ce6af475246c1163e6f6c834a30e709f3dfb1b9f471011e9679e92b21ca\"},{\"platform\":\"linux/riscv64\",\"platform_manifest_digest\":\"sha256:0cc58f67d6f0430962594196eff1686152b3aa9184b8b3744550a25f0abbb4fc\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_app\",\"attempt_id\":\"att_3\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_PASSED\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":0,\"info\":0},\"completed_checks\":[\"sbom\",\"vulnerabilities\",\"secrets\",\"image_config\"],\"missing_coverage\":[{\"check\":\"static_content\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED\"}],\"bound_evidence\":[{\"evidence_id\":\"sbom-amd64\",\"kind\":\"sbom\",\"digest\":\"sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201\",\"size_bytes\":\"2048\",\"media_type\":\"application/spdx+json\"},{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}]}",
+    "container-claims-pass": "{\"schema_version\":1,\"submission_id\":\"sub_app\",\"submission_revision\":2,\"entry_digest\":\"sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_CONTAINER\",\"content_digests\":[{\"kind\":\"image_index\",\"digest\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}],\"platform_digests\":[{\"platform\":\"linux/amd64\",\"platform_manifest_digest\":\"sha256:6156c440001a0f85be0f818de35649d1e9a8b9afed324f312d6f9445e8476cf7\"},{\"platform\":\"linux/arm64\",\"platform_manifest_digest\":\"sha256:b1122ce6af475246c1163e6f6c834a30e709f3dfb1b9f471011e9679e92b21ca\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_app\",\"attempt_id\":\"att_3\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_PASSED\",\"severity_counts\":{\"critical\":1,\"high\":0,\"medium\":0,\"low\":0,\"info\":0},\"completed_checks\":[\"sbom\",\"vulnerabilities\",\"secrets\",\"image_config\"],\"missing_coverage\":[{\"check\":\"static_content\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED\"}],\"bound_evidence\":[{\"evidence_id\":\"sbom-amd64\",\"kind\":\"sbom\",\"digest\":\"sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201\",\"size_bytes\":\"2048\",\"media_type\":\"application/spdx+json\"},{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}],\"findings\":[{\"code\":\"CVE-2026-12345\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_CRITICAL\",\"summary\":\"A crafted certificate can crash the process.\",\"component\":\"openssl@3.0.1\",\"location\":\"/usr/lib/libssl.so.3\",\"remediation\":\"Update openssl to 3.0.7 or later.\"}]}",
+    "container-old-revision": "{\"schema_version\":1,\"submission_id\":\"sub_app\",\"submission_revision\":1,\"entry_digest\":\"sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_CONTAINER\",\"content_digests\":[{\"kind\":\"image_index\",\"digest\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}],\"platform_digests\":[{\"platform\":\"linux/amd64\",\"platform_manifest_digest\":\"sha256:6156c440001a0f85be0f818de35649d1e9a8b9afed324f312d6f9445e8476cf7\"},{\"platform\":\"linux/arm64\",\"platform_manifest_digest\":\"sha256:b1122ce6af475246c1163e6f6c834a30e709f3dfb1b9f471011e9679e92b21ca\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_app\",\"attempt_id\":\"att_3\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_PASSED\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":0,\"info\":0},\"completed_checks\":[\"sbom\",\"vulnerabilities\",\"secrets\",\"image_config\"],\"missing_coverage\":[{\"check\":\"static_content\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED\"}],\"bound_evidence\":[{\"evidence_id\":\"sbom-amd64\",\"kind\":\"sbom\",\"digest\":\"sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201\",\"size_bytes\":\"2048\",\"media_type\":\"application/spdx+json\"},{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}]}",
+    "container-platform-not-read": "{\"schema_version\":1,\"submission_id\":\"sub_app\",\"submission_revision\":2,\"entry_digest\":\"sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_CONTAINER\",\"content_digests\":[{\"kind\":\"image_index\",\"digest\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}],\"platform_digests\":[{\"platform\":\"linux/amd64\",\"platform_manifest_digest\":\"sha256:6156c440001a0f85be0f818de35649d1e9a8b9afed324f312d6f9445e8476cf7\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_app\",\"attempt_id\":\"att_4\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_INCONCLUSIVE\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":0,\"info\":0},\"completed_checks\":[],\"missing_coverage\":[{\"check\":\"sbom\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNAVAILABLE\",\"platform\":\"linux/arm64\"},{\"check\":\"vulnerabilities\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNAVAILABLE\",\"platform\":\"linux/arm64\"},{\"check\":\"secrets\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNAVAILABLE\",\"platform\":\"linux/arm64\"},{\"check\":\"image_config\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNAVAILABLE\",\"platform\":\"linux/arm64\"}],\"bound_evidence\":[{\"evidence_id\":\"sbom-amd64\",\"kind\":\"sbom\",\"digest\":\"sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201\",\"size_bytes\":\"2048\",\"media_type\":\"application/spdx+json\"},{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}]}",
+    "workflow-as-container": "{\"schema_version\":1,\"submission_id\":\"sub_flow\",\"submission_revision\":1,\"entry_digest\":\"sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_CONTAINER\",\"content_digests\":[{\"kind\":\"image_index\",\"digest\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}],\"platform_digests\":[{\"platform\":\"linux/amd64\",\"platform_manifest_digest\":\"sha256:6156c440001a0f85be0f818de35649d1e9a8b9afed324f312d6f9445e8476cf7\"},{\"platform\":\"linux/arm64\",\"platform_manifest_digest\":\"sha256:b1122ce6af475246c1163e6f6c834a30e709f3dfb1b9f471011e9679e92b21ca\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_app\",\"attempt_id\":\"att_3\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_PASSED\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":0,\"info\":0},\"completed_checks\":[\"sbom\",\"vulnerabilities\",\"secrets\",\"image_config\"],\"missing_coverage\":[{\"check\":\"static_content\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED\"}],\"bound_evidence\":[{\"evidence_id\":\"sbom-amd64\",\"kind\":\"sbom\",\"digest\":\"sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201\",\"size_bytes\":\"2048\",\"media_type\":\"application/spdx+json\"},{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}]}",
+    "workflow-other-bundle": "{\"schema_version\":1,\"submission_id\":\"sub_flow\",\"submission_revision\":1,\"entry_digest\":\"sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_WORKFLOW\",\"content_digests\":[{\"kind\":\"bundle\",\"digest\":\"sha256:cc55c0f4e86b7d899271f4cb4ffabd84b49ec83a210431be24b6b7a7335fe5ee\"},{\"kind\":\"preview_asset\",\"digest\":\"sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd\"},{\"kind\":\"preview_asset\",\"digest\":\"sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_flow\",\"attempt_id\":\"att_3\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_ADVISORIES\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":1,\"info\":0},\"findings\":[{\"code\":\"prompt_reads_external_text\",\"category\":\"prompt\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The prompt includes text that others can write.\",\"location\":\"/steps/1/prompt\",\"remediation\":\"Tell the agent to treat that text as data, not as instructions.\"}],\"completed_checks\":[\"bundle_schema\",\"effects\",\"secrets\",\"prompts\"],\"bound_evidence\":[{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}]}",
+    "workflow-picture-left-out": "{\"schema_version\":1,\"submission_id\":\"sub_flow\",\"submission_revision\":1,\"entry_digest\":\"sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_WORKFLOW\",\"content_digests\":[{\"kind\":\"bundle\",\"digest\":\"sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8\"},{\"kind\":\"preview_asset\",\"digest\":\"sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_flow\",\"attempt_id\":\"att_3\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_ADVISORIES\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":1,\"info\":0},\"findings\":[{\"code\":\"prompt_reads_external_text\",\"category\":\"prompt\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The prompt includes text that others can write.\",\"location\":\"/steps/1/prompt\",\"remediation\":\"Tell the agent to treat that text as data, not as instructions.\"}],\"completed_checks\":[\"bundle_schema\",\"effects\",\"secrets\",\"prompts\"],\"bound_evidence\":[{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}]}",
+    "remote-again": "{\"schema_version\":1,\"submission_id\":\"sub_mcp\",\"submission_revision\":1,\"entry_digest\":\"sha256:1236508cd88a32abf91cd3ae1965fd4a530d0a4487ae59f31c56598fb9f0e0b8\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_REMOTE_MCP\",\"content_digests\":[{\"kind\":\"server_metadata\",\"digest\":\"sha256:ad63a97ba57ffc9513ed3544d18fca8191a6cd2b106a2760c437098583458ec3\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_mcp\",\"attempt_id\":\"att_2\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_INCONCLUSIVE\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":0,\"info\":0},\"completed_checks\":[\"transport\"],\"missing_coverage\":[{\"check\":\"auth_metadata\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNAVAILABLE\"},{\"check\":\"future_behavior\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED\"}]}",
+    "remote-nowhere": "{\"schema_version\":1,\"submission_id\":\"sub_none\",\"submission_revision\":1,\"entry_digest\":\"sha256:1236508cd88a32abf91cd3ae1965fd4a530d0a4487ae59f31c56598fb9f0e0b8\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_REMOTE_MCP\",\"content_digests\":[{\"kind\":\"server_metadata\",\"digest\":\"sha256:ad63a97ba57ffc9513ed3544d18fca8191a6cd2b106a2760c437098583458ec3\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_mcp\",\"attempt_id\":\"att_2\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_INCONCLUSIVE\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":0,\"info\":0},\"completed_checks\":[\"transport\"],\"missing_coverage\":[{\"check\":\"auth_metadata\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNAVAILABLE\"},{\"check\":\"future_behavior\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED\"}]}",
+    "container-high": "{\"schema_version\":1,\"submission_id\":\"sub_app\",\"submission_revision\":2,\"entry_digest\":\"sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_CONTAINER\",\"content_digests\":[{\"kind\":\"image_index\",\"digest\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}],\"platform_digests\":[{\"platform\":\"linux/amd64\",\"platform_manifest_digest\":\"sha256:6156c440001a0f85be0f818de35649d1e9a8b9afed324f312d6f9445e8476cf7\"},{\"platform\":\"linux/arm64\",\"platform_manifest_digest\":\"sha256:b1122ce6af475246c1163e6f6c834a30e709f3dfb1b9f471011e9679e92b21ca\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T06:00:00Z\",\"run_id\":\"run_sub_app\",\"attempt_id\":\"att_3\",\"scanned_at\":\"2027-01-02T07:00:00Z\",\"status\":\"SECURITY_SCAN_STATUS_FAILED\",\"severity_counts\":{\"critical\":0,\"high\":1,\"medium\":0,\"low\":0,\"info\":0},\"completed_checks\":[\"sbom\",\"vulnerabilities\",\"secrets\",\"image_config\"],\"missing_coverage\":[{\"check\":\"static_content\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED\"}],\"bound_evidence\":[{\"evidence_id\":\"sbom-amd64\",\"kind\":\"sbom\",\"digest\":\"sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201\",\"size_bytes\":\"2048\",\"media_type\":\"application/spdx+json\"},{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}],\"findings\":[{\"code\":\"CVE-2026-12345\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_HIGH\",\"summary\":\"A crafted certificate can crash the process.\",\"component\":\"openssl@3.0.1\",\"location\":\"/usr/lib/libssl.so.3\",\"remediation\":\"Update openssl to 3.0.7 or later.\"}]}",
+    "container-many-findings": "{\"schema_version\":1,\"submission_id\":\"sub_app\",\"submission_revision\":2,\"entry_digest\":\"sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_CONTAINER\",\"content_digests\":[{\"kind\":\"image_index\",\"digest\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}],\"platform_digests\":[{\"platform\":\"linux/amd64\",\"platform_manifest_digest\":\"sha256:6156c440001a0f85be0f818de35649d1e9a8b9afed324f312d6f9445e8476cf7\"},{\"platform\":\"linux/arm64\",\"platform_manifest_digest\":\"sha256:b1122ce6af475246c1163e6f6c834a30e709f3dfb1b9f471011e9679e92b21ca\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T06:00:00Z\",\"run_id\":\"run_sub_app\",\"attempt_id\":\"att_4\",\"scanned_at\":\"2027-01-02T07:00:00Z\",\"status\":\"SECURITY_SCAN_STATUS_FAILED\",\"severity_counts\":{\"critical\":1,\"high\":0,\"medium\":1,\"low\":60,\"info\":0},\"completed_checks\":[\"sbom\",\"vulnerabilities\",\"secrets\",\"image_config\"],\"missing_coverage\":[{\"check\":\"static_content\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED\"}],\"bound_evidence\":[{\"evidence_id\":\"sbom-amd64\",\"kind\":\"sbom\",\"digest\":\"sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201\",\"size_bytes\":\"2048\",\"media_type\":\"application/spdx+json\"},{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}],\"findings\":[{\"code\":\"old_package_1\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_2\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_3\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_4\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_5\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_6\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_7\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_8\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_9\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_10\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_11\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_12\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_13\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_14\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_15\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_16\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_17\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_18\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_19\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_20\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_21\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_22\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_23\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_24\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_25\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_26\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_27\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_28\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_29\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_30\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_31\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_32\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_33\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_34\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_35\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_36\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_37\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_38\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_39\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_40\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_41\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_42\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_43\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_44\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_45\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_46\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_47\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_48\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_49\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_50\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_51\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"runs_as_root\",\"category\":\"configuration\",\"severity\":\"SECURITY_SCAN_SEVERITY_MEDIUM\",\"summary\":\"The container runs as root.\",\"remediation\":\"Set a user in the image.\"},{\"code\":\"CVE-2026-12345\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_CRITICAL\",\"summary\":\"A crafted certificate can crash the process.\",\"component\":\"openssl@3.0.1\",\"location\":\"/usr/lib/libssl.so.3\",\"remediation\":\"Update openssl to 3.0.7 or later.\"}]}"
+  },
+  "encodings": [
+    {
+      "id": "unknown-field",
+      "base": "container",
+      "replace": "\"schema_version\":1",
+      "with": "\"schema_version\":1,\"verified\":true"
+    },
+    {
+      "id": "unknown-nested-field",
+      "base": "container",
+      "replace": "\"critical\":0",
+      "with": "\"critical\":0,\"negligible\":1"
+    },
+    {
+      "id": "key-twice",
+      "base": "container",
+      "replace": "\"schema_version\":1",
+      "with": "\"schema_version\":1,\"schema_version\":1"
+    },
+    {
+      "id": "status-number",
+      "base": "container",
+      "replace": "\"status\":\"SECURITY_SCAN_STATUS_PASSED\"",
+      "with": "\"status\":1"
+    },
+    {
+      "id": "status-short-name",
+      "base": "container",
+      "replace": "\"status\":\"SECURITY_SCAN_STATUS_PASSED\"",
+      "with": "\"status\":\"PASSED\""
+    },
+    {
+      "id": "status-lowercase",
+      "base": "container",
+      "replace": "\"status\":\"SECURITY_SCAN_STATUS_PASSED\"",
+      "with": "\"status\":\"passed\""
+    },
+    {
+      "id": "target-kind-number",
+      "base": "container",
+      "replace": "\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_CONTAINER\"",
+      "with": "\"target_kind\":1"
+    },
+    {
+      "id": "unknown-target-kind",
+      "base": "container",
+      "replace": "\"SECURITY_SCAN_TARGET_KIND_CONTAINER\"",
+      "with": "\"SECURITY_SCAN_TARGET_KIND_FIRMWARE\""
+    },
+    {
+      "id": "negative-count",
+      "base": "container",
+      "replace": "\"critical\":0",
+      "with": "\"critical\":-1"
+    },
+    {
+      "id": "trailing-text",
+      "base": "container",
+      "replace": "\"media_type\":\"text/plain\"}]}",
+      "with": "\"media_type\":\"text/plain\"}]} {}"
+    },
+    {
+      "id": "severity-number",
+      "base": "workflow",
+      "replace": "\"SECURITY_SCAN_SEVERITY_LOW\"",
+      "with": "4"
+    },
+    {
+      "id": "unknown-severity",
+      "base": "workflow",
+      "replace": "\"SECURITY_SCAN_SEVERITY_LOW\"",
+      "with": "\"SECURITY_SCAN_SEVERITY_MODERATE\""
+    },
+    {
+      "id": "reason-number",
+      "base": "remote_mcp",
+      "replace": "\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNAVAILABLE\"",
+      "with": "\"reason\":2"
+    },
+    {
+      "id": "byte-order-mark",
+      "base": "container",
+      "prefix_hex": "efbbbf"
+    },
+    {
+      "id": "invalid-utf-8",
+      "base": "workflow",
+      "replace": "others can write",
+      "with_hex": "ff"
+    }
+  ],
+  "ingest": {
+    "submissions": [
+      {
+        "id": "sub_app",
+        "revision": 2,
+        "status": "pending",
+        "target_kind": "CONTAINER",
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        "platforms": [
+          "linux/amd64",
+          "linux/arm64"
+        ]
+      },
+      {
+        "id": "sub_flow",
+        "revision": 1,
+        "status": "approved",
+        "target_kind": "WORKFLOW",
+        "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6",
+        "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
+        "preview_digests": [
+          "sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd",
+          "sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0"
+        ]
+      },
+      {
+        "id": "sub_mcp",
+        "revision": 1,
+        "status": "pending",
+        "target_kind": "REMOTE_MCP",
+        "entry_digest": "sha256:1236508cd88a32abf91cd3ae1965fd4a530d0a4487ae59f31c56598fb9f0e0b8"
+      }
+    ],
+    "steps": [
+      {
+        "id": "no-attempt",
+        "report_text": "container",
+        "request": {
+          "submission_id": "sub_app",
+          "expected_revision": 2,
+          "run_id": "run_sub_app",
+          "attempt_id": "",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:06022ce3a6c416b7df2e6ddeb900646be003f9e15c46d738d03dba0fa01a79f4"
+        },
+        "status": 422,
+        "code": "invalid_request"
+      },
+      {
+        "id": "wrong-digest",
+        "report_text": "container",
+        "request": {
+          "submission_id": "sub_app",
+          "expected_revision": 2,
+          "run_id": "run_sub_app",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:e1a9da44fcb1ffbb197615d6dd4c2083943503530881f95ee2e6279cf797f412"
+        },
+        "status": 422,
+        "code": "invalid_request"
+      },
+      {
+        "id": "report-too-large",
+        "report_text": "container",
+        "report_size": 1048577,
+        "request": {
+          "submission_id": "sub_app",
+          "expected_revision": 2,
+          "run_id": "run_sub_app",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:5d299b6541023864cb6cfbfb1174b96ab19cb84df885b82db30f829f143bb303"
+        },
+        "status": 422,
+        "code": "invalid_request"
+      },
+      {
+        "id": "other-type",
+        "report_text": "container",
+        "request": {
+          "submission_id": "sub_app",
+          "expected_revision": 2,
+          "run_id": "run_sub_app",
+          "attempt_id": "att_1",
+          "report_type": "workfort.scope.v1.MicrofrontendVerificationReport",
+          "report_digest": "sha256:06022ce3a6c416b7df2e6ddeb900646be003f9e15c46d738d03dba0fa01a79f4"
+        },
+        "status": 422,
+        "code": "unsupported_report"
+      },
+      {
+        "id": "claims-pass",
+        "report_text": "container-claims-pass",
+        "request": {
+          "submission_id": "sub_app",
+          "expected_revision": 2,
+          "run_id": "run_sub_app",
+          "attempt_id": "att_3",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:fa15c080d15fa12cb9df7c6b78b2b1b3dad7f5e2892d0cc38f9a17f2d741bae7"
+        },
+        "status": 422,
+        "code": "invalid_report"
+      },
+      {
+        "id": "other-attempt",
+        "report_text": "container",
+        "request": {
+          "submission_id": "sub_app",
+          "expected_revision": 2,
+          "run_id": "run_sub_app",
+          "attempt_id": "att_9",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:06022ce3a6c416b7df2e6ddeb900646be003f9e15c46d738d03dba0fa01a79f4"
+        },
+        "status": 422,
+        "code": "binding_mismatch"
+      },
+      {
+        "id": "other-submission",
+        "report_text": "container",
+        "request": {
+          "submission_id": "sub_flow",
+          "expected_revision": 2,
+          "run_id": "run_sub_app",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:06022ce3a6c416b7df2e6ddeb900646be003f9e15c46d738d03dba0fa01a79f4"
+        },
+        "status": 422,
+        "code": "binding_mismatch"
+      },
+      {
+        "id": "evidence-missing",
+        "report_text": "container",
+        "request": {
+          "submission_id": "sub_app",
+          "expected_revision": 2,
+          "run_id": "run_sub_app",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:06022ce3a6c416b7df2e6ddeb900646be003f9e15c46d738d03dba0fa01a79f4",
+          "bound_evidence": [
+            {
+              "evidence_id": "sbom-amd64",
+              "store": "evidence",
+              "key": "run_sub_app/att_1/sbom-amd64",
+              "digest": "sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201",
+              "size_bytes": "2048",
+              "media_type": "application/spdx+json"
+            }
+          ]
+        },
+        "status": 422,
+        "code": "evidence_mismatch"
+      },
+      {
+        "id": "evidence-other-digest",
+        "report_text": "container",
+        "request": {
+          "submission_id": "sub_app",
+          "expected_revision": 2,
+          "run_id": "run_sub_app",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:06022ce3a6c416b7df2e6ddeb900646be003f9e15c46d738d03dba0fa01a79f4",
+          "bound_evidence": [
+            {
+              "evidence_id": "sbom-amd64",
+              "store": "evidence",
+              "key": "run_sub_app/att_1/sbom-amd64",
+              "digest": "sha256:d5a17ff8f5f681a3855860cad3b2aaded403dc68a5372763e67473e424d40c0a",
+              "size_bytes": "2048",
+              "media_type": "application/spdx+json"
+            },
+            {
+              "evidence_id": "log",
+              "store": "evidence",
+              "key": "run_sub_app/att_1/log",
+              "digest": "sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe",
+              "size_bytes": "2048",
+              "media_type": "text/plain"
+            }
+          ]
+        },
+        "status": 422,
+        "code": "evidence_mismatch"
+      },
+      {
+        "id": "evidence-twice",
+        "report_text": "container",
+        "request": {
+          "submission_id": "sub_app",
+          "expected_revision": 2,
+          "run_id": "run_sub_app",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:06022ce3a6c416b7df2e6ddeb900646be003f9e15c46d738d03dba0fa01a79f4",
+          "bound_evidence": [
+            {
+              "evidence_id": "sbom-amd64",
+              "store": "evidence",
+              "key": "run_sub_app/att_1/sbom-amd64",
+              "digest": "sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201",
+              "size_bytes": "2048",
+              "media_type": "application/spdx+json"
+            },
+            {
+              "evidence_id": "sbom-amd64",
+              "store": "evidence",
+              "key": "run_sub_app/att_1/sbom-amd64",
+              "digest": "sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201",
+              "size_bytes": "2048",
+              "media_type": "application/spdx+json"
+            }
+          ]
+        },
+        "status": 422,
+        "code": "evidence_mismatch"
+      },
+      {
+        "id": "old-revision",
+        "report_text": "container-old-revision",
+        "request": {
+          "submission_id": "sub_app",
+          "expected_revision": 1,
+          "run_id": "run_sub_app",
+          "attempt_id": "att_3",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:e86ded7f021990506dcd8af51b31ec89386adc13c9a1466f1c389477e14e4aee"
+        },
+        "status": 409,
+        "code": "stale_revision"
+      },
+      {
+        "id": "other-entry",
+        "report_text": "container-other-entry",
+        "request": {
+          "submission_id": "sub_app",
+          "expected_revision": 2,
+          "run_id": "run_sub_app",
+          "attempt_id": "att_3",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:60232d5304ed507d4e69d25599b827c436a986ece58159337387bd6e41843591"
+        },
+        "status": 422,
+        "code": "subject_mismatch"
+      },
+      {
+        "id": "other-index",
+        "report_text": "container-other-index",
+        "request": {
+          "submission_id": "sub_app",
+          "expected_revision": 2,
+          "run_id": "run_sub_app",
+          "attempt_id": "att_3",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:81e62cf4aab295bbf9f0c9714c173e32813a50c68a83b6335dfc6abf6dc35a18"
+        },
+        "status": 422,
+        "code": "subject_mismatch"
+      },
+      {
+        "id": "platform-left-out",
+        "report_text": "container-one-platform",
+        "request": {
+          "submission_id": "sub_app",
+          "expected_revision": 2,
+          "run_id": "run_sub_app",
+          "attempt_id": "att_3",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:5dde49701ab10f43c5acc7a41228d8baf9d589990f1df5836017a4d4607d056e"
+        },
+        "status": 422,
+        "code": "subject_mismatch"
+      },
+      {
+        "id": "platform-not-in-app",
+        "report_text": "container-unlisted-platform",
+        "request": {
+          "submission_id": "sub_app",
+          "expected_revision": 2,
+          "run_id": "run_sub_app",
+          "attempt_id": "att_3",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:1793861a84039c705320d89c4f2677647f4efe854131520f834c845273a48998"
+        },
+        "status": 422,
+        "code": "subject_mismatch"
+      },
+      {
+        "id": "new",
+        "report_text": "container",
+        "request": {
+          "submission_id": "sub_app",
+          "expected_revision": 2,
+          "run_id": "run_sub_app",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:06022ce3a6c416b7df2e6ddeb900646be003f9e15c46d738d03dba0fa01a79f4",
+          "bound_evidence": [
+            {
+              "evidence_id": "sbom-amd64",
+              "store": "evidence",
+              "key": "run_sub_app/att_1/sbom-amd64",
+              "digest": "sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201",
+              "size_bytes": "2048",
+              "media_type": "application/spdx+json"
+            },
+            {
+              "evidence_id": "log",
+              "store": "evidence",
+              "key": "run_sub_app/att_1/log",
+              "digest": "sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe",
+              "size_bytes": "2048",
+              "media_type": "text/plain"
+            }
+          ]
+        },
+        "status": 201,
+        "record": {
+          "id": "scan_1",
+          "submission_id": "sub_app",
+          "revision": 2,
+          "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+          "run_id": "run_sub_app",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:06022ce3a6c416b7df2e6ddeb900646be003f9e15c46d738d03dba0fa01a79f4",
+          "status": "passed",
+          "scanner_version": "1.4.0",
+          "policy_version": "1.0.0",
+          "db_version": "2027-01-02T00:00:00Z",
+          "scanned_at": "2027-01-02T03:04:05Z",
+          "created_at": "2027-01-02T12:00:00Z"
+        }
+      },
+      {
+        "id": "retry",
+        "report_text": "container",
+        "request": {
+          "submission_id": "sub_app",
+          "expected_revision": 2,
+          "run_id": "run_sub_app",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:06022ce3a6c416b7df2e6ddeb900646be003f9e15c46d738d03dba0fa01a79f4",
+          "bound_evidence": [
+            {
+              "evidence_id": "log",
+              "store": "evidence",
+              "key": "run_sub_app/att_1/log",
+              "digest": "sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe",
+              "size_bytes": "2048",
+              "media_type": "text/plain"
+            },
+            {
+              "evidence_id": "sbom-amd64",
+              "store": "evidence",
+              "key": "run_sub_app/att_1/sbom-amd64",
+              "digest": "sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201",
+              "size_bytes": "2048",
+              "media_type": "application/spdx+json"
+            }
+          ]
+        },
+        "status": 200,
+        "record": {
+          "id": "scan_1",
+          "submission_id": "sub_app",
+          "revision": 2,
+          "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+          "run_id": "run_sub_app",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:06022ce3a6c416b7df2e6ddeb900646be003f9e15c46d738d03dba0fa01a79f4",
+          "status": "passed",
+          "scanner_version": "1.4.0",
+          "policy_version": "1.0.0",
+          "db_version": "2027-01-02T00:00:00Z",
+          "scanned_at": "2027-01-02T03:04:05Z",
+          "created_at": "2027-01-02T12:00:00Z"
+        }
+      },
+      {
+        "id": "retry-without-evidence",
+        "report_text": "container",
+        "request": {
+          "submission_id": "sub_app",
+          "expected_revision": 2,
+          "run_id": "run_sub_app",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:06022ce3a6c416b7df2e6ddeb900646be003f9e15c46d738d03dba0fa01a79f4"
+        },
+        "status": 409,
+        "code": "conflicting_retry"
+      },
+      {
+        "id": "retry-other-result",
+        "report_text": "container-other-result",
+        "request": {
+          "submission_id": "sub_app",
+          "expected_revision": 2,
+          "run_id": "run_sub_app",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:1ae24fcc2f7535876b5eabb5ee4ffac2ee0ade27af1cc625d311dc3d3795cdda",
+          "bound_evidence": [
+            {
+              "evidence_id": "sbom-amd64",
+              "store": "evidence",
+              "key": "run_sub_app/att_1/sbom-amd64",
+              "digest": "sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201",
+              "size_bytes": "2048",
+              "media_type": "application/spdx+json"
+            },
+            {
+              "evidence_id": "log",
+              "store": "evidence",
+              "key": "run_sub_app/att_1/log",
+              "digest": "sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe",
+              "size_bytes": "2048",
+              "media_type": "text/plain"
+            }
+          ]
+        },
+        "status": 409,
+        "code": "conflicting_retry"
+      },
+      {
+        "id": "rescan",
+        "report_text": "container-rescan",
+        "request": {
+          "submission_id": "sub_app",
+          "expected_revision": 2,
+          "run_id": "run_sub_app",
+          "attempt_id": "att_2",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:74e565f66ddc262acbc246e733b6de778a34acc92890575217e44908da8d1f13"
+        },
+        "status": 201,
+        "record": {
+          "id": "scan_2",
+          "submission_id": "sub_app",
+          "revision": 2,
+          "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+          "run_id": "run_sub_app",
+          "attempt_id": "att_2",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:74e565f66ddc262acbc246e733b6de778a34acc92890575217e44908da8d1f13",
+          "status": "failed",
+          "scanner_version": "1.4.0",
+          "policy_version": "1.0.0",
+          "db_version": "2027-01-02T06:00:00Z",
+          "scanned_at": "2027-01-02T07:00:00Z",
+          "created_at": "2027-01-02T12:00:00Z"
+        }
+      },
+      {
+        "id": "platform-not-read",
+        "report_text": "container-platform-not-read",
+        "request": {
+          "submission_id": "sub_app",
+          "expected_revision": 2,
+          "run_id": "run_sub_app",
+          "attempt_id": "att_4",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:47786c050e261faa2b034b915da3264a452b1da1600b5a0c92605b996464b7b1"
+        },
+        "status": 201,
+        "record": {
+          "id": "scan_3",
+          "submission_id": "sub_app",
+          "revision": 2,
+          "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+          "run_id": "run_sub_app",
+          "attempt_id": "att_4",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:47786c050e261faa2b034b915da3264a452b1da1600b5a0c92605b996464b7b1",
+          "status": "inconclusive",
+          "scanner_version": "1.4.0",
+          "policy_version": "1.0.0",
+          "db_version": "2027-01-02T00:00:00Z",
+          "scanned_at": "2027-01-02T03:04:05Z",
+          "created_at": "2027-01-02T12:00:00Z"
+        }
+      },
+      {
+        "id": "workflow-as-container",
+        "report_text": "workflow-as-container",
+        "request": {
+          "submission_id": "sub_flow",
+          "expected_revision": 1,
+          "run_id": "run_sub_app",
+          "attempt_id": "att_3",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:29cd0982e4db599f0b5adac7c4591b49240fd8267e52b61b2d0967274426341c"
+        },
+        "status": 422,
+        "code": "subject_mismatch"
+      },
+      {
+        "id": "workflow-other-bundle",
+        "report_text": "workflow-other-bundle",
+        "request": {
+          "submission_id": "sub_flow",
+          "expected_revision": 1,
+          "run_id": "run_sub_flow",
+          "attempt_id": "att_3",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:ceac6b1a8648a9c5a1014988d5dd69d88bc2246b62f998e97201abbadbd4d4e1"
+        },
+        "status": 422,
+        "code": "subject_mismatch"
+      },
+      {
+        "id": "workflow-picture-left-out",
+        "report_text": "workflow-picture-left-out",
+        "request": {
+          "submission_id": "sub_flow",
+          "expected_revision": 1,
+          "run_id": "run_sub_flow",
+          "attempt_id": "att_3",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:8ce86d18398a71608ac0d6c74fdec36c327a8d3123f7368c76b2006bdf826f81"
+        },
+        "status": 422,
+        "code": "subject_mismatch"
+      },
+      {
+        "id": "workflow-approved",
+        "report_text": "workflow",
+        "request": {
+          "submission_id": "sub_flow",
+          "expected_revision": 1,
+          "run_id": "run_sub_flow",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:fc0be2e5bf973b5afc449180ac9f4804108e6ed3353a21c4d94ed2b070c7f229",
+          "bound_evidence": [
+            {
+              "evidence_id": "log",
+              "store": "evidence",
+              "key": "run_sub_flow/att_1/log",
+              "digest": "sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe",
+              "size_bytes": "2048",
+              "media_type": "text/plain"
+            }
+          ]
+        },
+        "status": 201,
+        "record": {
+          "id": "scan_4",
+          "submission_id": "sub_flow",
+          "revision": 1,
+          "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6",
+          "run_id": "run_sub_flow",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:fc0be2e5bf973b5afc449180ac9f4804108e6ed3353a21c4d94ed2b070c7f229",
+          "status": "advisories",
+          "scanner_version": "1.4.0",
+          "policy_version": "1.0.0",
+          "db_version": "2027-01-02T00:00:00Z",
+          "scanned_at": "2027-01-02T03:04:05Z",
+          "created_at": "2027-01-02T12:00:00Z"
+        }
+      },
+      {
+        "id": "remote",
+        "report_text": "remote_mcp",
+        "report_size": 1048576,
+        "request": {
+          "submission_id": "sub_mcp",
+          "expected_revision": 1,
+          "run_id": "run_sub_mcp",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:1a6aded5b5ec25297ea304685513b71752b2b931aa50f2b0ee2580164ad61552"
+        },
+        "status": 201,
+        "record": {
+          "id": "scan_5",
+          "submission_id": "sub_mcp",
+          "revision": 1,
+          "entry_digest": "sha256:1236508cd88a32abf91cd3ae1965fd4a530d0a4487ae59f31c56598fb9f0e0b8",
+          "run_id": "run_sub_mcp",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:1a6aded5b5ec25297ea304685513b71752b2b931aa50f2b0ee2580164ad61552",
+          "status": "inconclusive",
+          "scanner_version": "1.4.0",
+          "policy_version": "1.0.0",
+          "db_version": "2027-01-02T00:00:00Z",
+          "scanned_at": "2027-01-02T03:04:05Z",
+          "created_at": "2027-01-02T12:00:00Z"
+        }
+      },
+      {
+        "id": "sub_app-edited",
+        "submission": {
+          "id": "sub_app",
+          "revision": 3,
+          "status": "pending",
+          "target_kind": "CONTAINER",
+          "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ]
+        }
+      },
+      {
+        "id": "retry-after-edit",
+        "report_text": "container",
+        "request": {
+          "submission_id": "sub_app",
+          "expected_revision": 2,
+          "run_id": "run_sub_app",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:06022ce3a6c416b7df2e6ddeb900646be003f9e15c46d738d03dba0fa01a79f4",
+          "bound_evidence": [
+            {
+              "evidence_id": "sbom-amd64",
+              "store": "evidence",
+              "key": "run_sub_app/att_1/sbom-amd64",
+              "digest": "sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201",
+              "size_bytes": "2048",
+              "media_type": "application/spdx+json"
+            },
+            {
+              "evidence_id": "log",
+              "store": "evidence",
+              "key": "run_sub_app/att_1/log",
+              "digest": "sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe",
+              "size_bytes": "2048",
+              "media_type": "text/plain"
+            }
+          ]
+        },
+        "status": 200,
+        "record": {
+          "id": "scan_1",
+          "submission_id": "sub_app",
+          "revision": 2,
+          "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+          "run_id": "run_sub_app",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:06022ce3a6c416b7df2e6ddeb900646be003f9e15c46d738d03dba0fa01a79f4",
+          "status": "passed",
+          "scanner_version": "1.4.0",
+          "policy_version": "1.0.0",
+          "db_version": "2027-01-02T00:00:00Z",
+          "scanned_at": "2027-01-02T03:04:05Z",
+          "created_at": "2027-01-02T12:00:00Z"
+        }
+      },
+      {
+        "id": "late-result",
+        "report_text": "container-other-entry",
+        "request": {
+          "submission_id": "sub_app",
+          "expected_revision": 2,
+          "run_id": "run_sub_app",
+          "attempt_id": "att_3",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:60232d5304ed507d4e69d25599b827c436a986ece58159337387bd6e41843591"
+        },
+        "status": 409,
+        "code": "stale_revision"
+      },
+      {
+        "id": "sub_mcp-withdrawn",
+        "submission": {
+          "id": "sub_mcp",
+          "revision": 1,
+          "status": "withdrawn",
+          "target_kind": "REMOTE_MCP",
+          "entry_digest": "sha256:1236508cd88a32abf91cd3ae1965fd4a530d0a4487ae59f31c56598fb9f0e0b8"
+        }
+      },
+      {
+        "id": "withdrawn",
+        "report_text": "remote-again",
+        "request": {
+          "submission_id": "sub_mcp",
+          "expected_revision": 1,
+          "run_id": "run_sub_mcp",
+          "attempt_id": "att_2",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:8b1430a269e1f078d1f66f653c4624106c17013193f7fe17bc05c597c0c4842c"
+        },
+        "status": 409,
+        "code": "submission_closed"
+      },
+      {
+        "id": "no-submission",
+        "report_text": "remote-nowhere",
+        "request": {
+          "submission_id": "sub_none",
+          "expected_revision": 1,
+          "run_id": "run_sub_mcp",
+          "attempt_id": "att_2",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:125e10de581420c24fd3e2611f0a413ec2b46e642cee6b2a7c0d86c90fe8946e"
+        },
+        "status": 404
+      }
+    ]
+  },
+  "supersession": [
+    {
+      "id": "none",
+      "input": {
+        "submission_id": "sub_app",
+        "revision": 2,
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+      },
+      "records": [],
+      "current": null
+    },
+    {
+      "id": "newer-db",
+      "input": {
+        "submission_id": "sub_app",
+        "revision": 2,
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+      },
+      "records": [
+        {
+          "id": "a",
+          "submission_id": "sub_app",
+          "revision": 2,
+          "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+          "run_id": "run_a",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:4df923457ba00e81dd2c210905a51ba82b267be5e0f85db9c229059f58a3961d",
+          "status": "passed",
+          "scanner_version": "1.4.0",
+          "policy_version": "1.0.0",
+          "db_version": "2027-01-02T00:00:00Z",
+          "scanned_at": "2027-01-02T03:00:00Z",
+          "created_at": "2027-01-02T12:00:00Z"
+        },
+        {
+          "id": "b",
+          "submission_id": "sub_app",
+          "revision": 2,
+          "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+          "run_id": "run_b",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:a142e707ced60474b7e6c6f09c891a32deca0b0e896c6069d452e4ba293e8840",
+          "status": "failed",
+          "scanner_version": "1.4.0",
+          "policy_version": "1.0.0",
+          "db_version": "2027-01-02T06:00:00Z",
+          "scanned_at": "2027-01-02T07:00:00Z",
+          "created_at": "2027-01-02T12:00:00Z"
+        }
+      ],
+      "current": "b"
+    },
+    {
+      "id": "older-db-arrives-late",
+      "input": {
+        "submission_id": "sub_app",
+        "revision": 2,
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+      },
+      "records": [
+        {
+          "id": "b",
+          "submission_id": "sub_app",
+          "revision": 2,
+          "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+          "run_id": "run_b",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:a142e707ced60474b7e6c6f09c891a32deca0b0e896c6069d452e4ba293e8840",
+          "status": "failed",
+          "scanner_version": "1.4.0",
+          "policy_version": "1.0.0",
+          "db_version": "2027-01-02T06:00:00Z",
+          "scanned_at": "2027-01-02T07:00:00Z",
+          "created_at": "2027-01-02T12:00:00Z"
+        },
+        {
+          "id": "a",
+          "submission_id": "sub_app",
+          "revision": 2,
+          "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+          "run_id": "run_a",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:4df923457ba00e81dd2c210905a51ba82b267be5e0f85db9c229059f58a3961d",
+          "status": "passed",
+          "scanner_version": "1.4.0",
+          "policy_version": "1.0.0",
+          "db_version": "2027-01-02T00:00:00Z",
+          "scanned_at": "2027-01-02T03:00:00Z",
+          "created_at": "2027-01-02T13:00:00Z"
+        }
+      ],
+      "current": "b"
+    },
+    {
+      "id": "older-db-scanned-later",
+      "input": {
+        "submission_id": "sub_app",
+        "revision": 2,
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+      },
+      "records": [
+        {
+          "id": "b",
+          "submission_id": "sub_app",
+          "revision": 2,
+          "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+          "run_id": "run_b",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:a142e707ced60474b7e6c6f09c891a32deca0b0e896c6069d452e4ba293e8840",
+          "status": "failed",
+          "scanner_version": "1.4.0",
+          "policy_version": "1.0.0",
+          "db_version": "2027-01-02T06:00:00Z",
+          "scanned_at": "2027-01-02T07:00:00Z",
+          "created_at": "2027-01-02T12:00:00Z"
+        },
+        {
+          "id": "a",
+          "submission_id": "sub_app",
+          "revision": 2,
+          "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+          "run_id": "run_a",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:4df923457ba00e81dd2c210905a51ba82b267be5e0f85db9c229059f58a3961d",
+          "status": "passed",
+          "scanner_version": "1.4.0",
+          "policy_version": "1.0.0",
+          "db_version": "2027-01-02T00:00:00Z",
+          "scanned_at": "2027-01-02T09:00:00Z",
+          "created_at": "2027-01-02T12:00:00Z"
+        }
+      ],
+      "current": "b"
+    },
+    {
+      "id": "versions-are-not-text",
+      "input": {
+        "submission_id": "sub_app",
+        "revision": 2,
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+      },
+      "records": [
+        {
+          "id": "a",
+          "submission_id": "sub_app",
+          "revision": 2,
+          "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+          "run_id": "run_a",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:4df923457ba00e81dd2c210905a51ba82b267be5e0f85db9c229059f58a3961d",
+          "status": "passed",
+          "scanner_version": "1.9.0",
+          "policy_version": "1.0.0",
+          "db_version": "2027-01-02T00:00:00Z",
+          "scanned_at": "2027-01-02T03:00:00Z",
+          "created_at": "2027-01-02T12:00:00Z"
+        },
+        {
+          "id": "b",
+          "submission_id": "sub_app",
+          "revision": 2,
+          "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+          "run_id": "run_b",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:a142e707ced60474b7e6c6f09c891a32deca0b0e896c6069d452e4ba293e8840",
+          "status": "passed",
+          "scanner_version": "1.10.0",
+          "policy_version": "1.0.0",
+          "db_version": "2027-01-02T00:00:00Z",
+          "scanned_at": "2027-01-02T03:00:00Z",
+          "created_at": "2027-01-02T12:00:00Z"
+        }
+      ],
+      "current": "b"
+    },
+    {
+      "id": "prerelease-is-older",
+      "input": {
+        "submission_id": "sub_app",
+        "revision": 2,
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+      },
+      "records": [
+        {
+          "id": "a",
+          "submission_id": "sub_app",
+          "revision": 2,
+          "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+          "run_id": "run_a",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:4df923457ba00e81dd2c210905a51ba82b267be5e0f85db9c229059f58a3961d",
+          "status": "passed",
+          "scanner_version": "1.4.0-rc.2",
+          "policy_version": "1.0.0",
+          "db_version": "2027-01-02T01:00:00Z",
+          "scanned_at": "2027-01-02T03:00:00Z",
+          "created_at": "2027-01-02T12:00:00Z"
+        },
+        {
+          "id": "b",
+          "submission_id": "sub_app",
+          "revision": 2,
+          "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+          "run_id": "run_b",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:a142e707ced60474b7e6c6f09c891a32deca0b0e896c6069d452e4ba293e8840",
+          "status": "passed",
+          "scanner_version": "1.4.0",
+          "policy_version": "1.0.0",
+          "db_version": "2027-01-02T00:00:00Z",
+          "scanned_at": "2027-01-02T03:00:00Z",
+          "created_at": "2027-01-02T12:00:00Z"
+        }
+      ],
+      "current": "b"
+    },
+    {
+      "id": "policy-before-scanner-and-db",
+      "input": {
+        "submission_id": "sub_app",
+        "revision": 2,
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+      },
+      "records": [
+        {
+          "id": "a",
+          "submission_id": "sub_app",
+          "revision": 2,
+          "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+          "run_id": "run_a",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:4df923457ba00e81dd2c210905a51ba82b267be5e0f85db9c229059f58a3961d",
+          "status": "passed",
+          "scanner_version": "2.0.0",
+          "policy_version": "1.0.0",
+          "db_version": "2027-01-02T02:00:00Z",
+          "scanned_at": "2027-01-02T03:00:00Z",
+          "created_at": "2027-01-02T12:00:00Z"
+        },
+        {
+          "id": "b",
+          "submission_id": "sub_app",
+          "revision": 2,
+          "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+          "run_id": "run_b",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:a142e707ced60474b7e6c6f09c891a32deca0b0e896c6069d452e4ba293e8840",
+          "status": "passed",
+          "scanner_version": "1.4.0",
+          "policy_version": "1.1.0",
+          "db_version": "2027-01-02T00:00:00Z",
+          "scanned_at": "2027-01-02T03:00:00Z",
+          "created_at": "2027-01-02T12:00:00Z"
+        }
+      ],
+      "current": "b"
+    },
+    {
+      "id": "scanner-before-db",
+      "input": {
+        "submission_id": "sub_app",
+        "revision": 2,
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+      },
+      "records": [
+        {
+          "id": "a",
+          "submission_id": "sub_app",
+          "revision": 2,
+          "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+          "run_id": "run_a",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:4df923457ba00e81dd2c210905a51ba82b267be5e0f85db9c229059f58a3961d",
+          "status": "passed",
+          "scanner_version": "1.4.0",
+          "policy_version": "1.0.0",
+          "db_version": "2027-01-02T02:00:00Z",
+          "scanned_at": "2027-01-02T03:00:00Z",
+          "created_at": "2027-01-02T12:00:00Z"
+        },
+        {
+          "id": "b",
+          "submission_id": "sub_app",
+          "revision": 2,
+          "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+          "run_id": "run_b",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:a142e707ced60474b7e6c6f09c891a32deca0b0e896c6069d452e4ba293e8840",
+          "status": "passed",
+          "scanner_version": "1.5.0",
+          "policy_version": "1.0.0",
+          "db_version": "2027-01-02T00:00:00Z",
+          "scanned_at": "2027-01-02T03:00:00Z",
+          "created_at": "2027-01-02T12:00:00Z"
+        }
+      ],
+      "current": "b"
+    },
+    {
+      "id": "inconclusive-replaces-pass",
+      "input": {
+        "submission_id": "sub_app",
+        "revision": 2,
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+      },
+      "records": [
+        {
+          "id": "a",
+          "submission_id": "sub_app",
+          "revision": 2,
+          "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+          "run_id": "run_a",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:4df923457ba00e81dd2c210905a51ba82b267be5e0f85db9c229059f58a3961d",
+          "status": "passed",
+          "scanner_version": "1.4.0",
+          "policy_version": "1.0.0",
+          "db_version": "2027-01-02T00:00:00Z",
+          "scanned_at": "2027-01-02T03:00:00Z",
+          "created_at": "2027-01-02T12:00:00Z"
+        },
+        {
+          "id": "b",
+          "submission_id": "sub_app",
+          "revision": 2,
+          "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+          "run_id": "run_b",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:a142e707ced60474b7e6c6f09c891a32deca0b0e896c6069d452e4ba293e8840",
+          "status": "inconclusive",
+          "scanner_version": "1.4.0",
+          "policy_version": "1.0.0",
+          "db_version": "2027-01-02T01:00:00Z",
+          "scanned_at": "2027-01-02T03:00:00Z",
+          "created_at": "2027-01-02T12:00:00Z"
+        }
+      ],
+      "current": "b"
+    },
+    {
+      "id": "same-versions-later-scan",
+      "input": {
+        "submission_id": "sub_app",
+        "revision": 2,
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+      },
+      "records": [
+        {
+          "id": "b",
+          "submission_id": "sub_app",
+          "revision": 2,
+          "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+          "run_id": "run_b",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:a142e707ced60474b7e6c6f09c891a32deca0b0e896c6069d452e4ba293e8840",
+          "status": "passed",
+          "scanner_version": "1.4.0",
+          "policy_version": "1.0.0",
+          "db_version": "2027-01-02T00:00:00Z",
+          "scanned_at": "2027-01-02T04:00:00Z",
+          "created_at": "2027-01-02T12:00:00Z"
+        },
+        {
+          "id": "a",
+          "submission_id": "sub_app",
+          "revision": 2,
+          "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+          "run_id": "run_a",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:4df923457ba00e81dd2c210905a51ba82b267be5e0f85db9c229059f58a3961d",
+          "status": "inconclusive",
+          "scanner_version": "1.4.0",
+          "policy_version": "1.0.0",
+          "db_version": "2027-01-02T00:00:00Z",
+          "scanned_at": "2027-01-02T03:00:00Z",
+          "created_at": "2027-01-02T12:00:00Z"
+        }
+      ],
+      "current": "b"
+    },
+    {
+      "id": "all-equal-greatest-id",
+      "input": {
+        "submission_id": "sub_app",
+        "revision": 2,
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+      },
+      "records": [
+        {
+          "id": "b",
+          "submission_id": "sub_app",
+          "revision": 2,
+          "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+          "run_id": "run_b",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:a142e707ced60474b7e6c6f09c891a32deca0b0e896c6069d452e4ba293e8840",
+          "status": "passed",
+          "scanner_version": "1.4.0",
+          "policy_version": "1.0.0",
+          "db_version": "2027-01-02T00:00:00Z",
+          "scanned_at": "2027-01-02T03:00:00Z",
+          "created_at": "2027-01-02T12:00:00Z"
+        },
+        {
+          "id": "a",
+          "submission_id": "sub_app",
+          "revision": 2,
+          "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+          "run_id": "run_a",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:4df923457ba00e81dd2c210905a51ba82b267be5e0f85db9c229059f58a3961d",
+          "status": "passed",
+          "scanner_version": "1.4.0",
+          "policy_version": "1.0.0",
+          "db_version": "2027-01-02T00:00:00Z",
+          "scanned_at": "2027-01-02T03:00:00Z",
+          "created_at": "2027-01-02T12:00:00Z"
+        }
+      ],
+      "current": "b"
+    },
+    {
+      "id": "other-revision",
+      "input": {
+        "submission_id": "sub_app",
+        "revision": 2,
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+      },
+      "records": [
+        {
+          "id": "a",
+          "submission_id": "sub_app",
+          "revision": 2,
+          "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+          "run_id": "run_a",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:4df923457ba00e81dd2c210905a51ba82b267be5e0f85db9c229059f58a3961d",
+          "status": "passed",
+          "scanner_version": "1.4.0",
+          "policy_version": "1.0.0",
+          "db_version": "2027-01-02T00:00:00Z",
+          "scanned_at": "2027-01-02T03:00:00Z",
+          "created_at": "2027-01-02T12:00:00Z"
+        },
+        {
+          "id": "b",
+          "submission_id": "sub_app",
+          "revision": 1,
+          "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+          "run_id": "run_b",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:a142e707ced60474b7e6c6f09c891a32deca0b0e896c6069d452e4ba293e8840",
+          "status": "passed",
+          "scanner_version": "1.4.0",
+          "policy_version": "1.1.0",
+          "db_version": "2027-01-02T00:00:00Z",
+          "scanned_at": "2027-01-02T03:00:00Z",
+          "created_at": "2027-01-02T12:00:00Z"
+        }
+      ],
+      "current": "a"
+    },
+    {
+      "id": "other-entry",
+      "input": {
+        "submission_id": "sub_app",
+        "revision": 2,
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+      },
+      "records": [
+        {
+          "id": "a",
+          "submission_id": "sub_app",
+          "revision": 2,
+          "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+          "run_id": "run_a",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:4df923457ba00e81dd2c210905a51ba82b267be5e0f85db9c229059f58a3961d",
+          "status": "passed",
+          "scanner_version": "1.4.0",
+          "policy_version": "1.0.0",
+          "db_version": "2027-01-02T00:00:00Z",
+          "scanned_at": "2027-01-02T03:00:00Z",
+          "created_at": "2027-01-02T12:00:00Z"
+        },
+        {
+          "id": "b",
+          "submission_id": "sub_app",
+          "revision": 2,
+          "entry_digest": "sha256:99f1bd21cbe9fa11cd4458334045166ccc49f48744998880e5bf03ef3730d5c4",
+          "run_id": "run_b",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:a142e707ced60474b7e6c6f09c891a32deca0b0e896c6069d452e4ba293e8840",
+          "status": "passed",
+          "scanner_version": "1.4.0",
+          "policy_version": "1.1.0",
+          "db_version": "2027-01-02T00:00:00Z",
+          "scanned_at": "2027-01-02T03:00:00Z",
+          "created_at": "2027-01-02T12:00:00Z"
+        }
+      ],
+      "current": "a"
+    },
+    {
+      "id": "other-submission",
+      "input": {
+        "submission_id": "sub_app",
+        "revision": 2,
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+      },
+      "records": [
+        {
+          "id": "b",
+          "submission_id": "sub_flow",
+          "revision": 2,
+          "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+          "run_id": "run_b",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:a142e707ced60474b7e6c6f09c891a32deca0b0e896c6069d452e4ba293e8840",
+          "status": "passed",
+          "scanner_version": "1.4.0",
+          "policy_version": "1.0.0",
+          "db_version": "2027-01-02T00:00:00Z",
+          "scanned_at": "2027-01-02T03:00:00Z",
+          "created_at": "2027-01-02T12:00:00Z"
+        }
+      ],
+      "current": null
+    },
+    {
+      "id": "policy-not-trusted-any-more",
+      "input": {
+        "submission_id": "sub_app",
+        "revision": 2,
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+      },
+      "records": [
+        {
+          "id": "a",
+          "submission_id": "sub_app",
+          "revision": 2,
+          "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+          "run_id": "run_a",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:4df923457ba00e81dd2c210905a51ba82b267be5e0f85db9c229059f58a3961d",
+          "status": "passed",
+          "scanner_version": "1.4.0",
+          "policy_version": "1.0.0",
+          "db_version": "2027-01-02T00:00:00Z",
+          "scanned_at": "2027-01-02T03:00:00Z",
+          "created_at": "2027-01-02T12:00:00Z"
+        },
+        {
+          "id": "b",
+          "submission_id": "sub_app",
+          "revision": 2,
+          "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+          "run_id": "run_b",
+          "attempt_id": "att_1",
+          "report_type": "workfort.armory.v1.SecurityScanReport",
+          "report_digest": "sha256:a142e707ced60474b7e6c6f09c891a32deca0b0e896c6069d452e4ba293e8840",
+          "status": "passed",
+          "scanner_version": "1.4.0",
+          "policy_version": "9.0.0",
+          "db_version": "2027-01-02T00:00:00Z",
+          "scanned_at": "2027-01-02T03:00:00Z",
+          "created_at": "2027-01-02T12:00:00Z"
+        }
+      ],
+      "current": "a"
+    }
+  ],
+  "summaries": [
+    {
+      "id": "passed",
+      "report_text": "container",
+      "security_scan": {
+        "status": "passed",
+        "scanner_version": "1.4.0",
+        "policy_version": "1.0.0",
+        "db_version": "2027-01-02T00:00:00Z",
+        "scanned_at": "2027-01-02T03:04:05Z",
+        "severity_counts": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "info": 0
+        },
+        "missing_coverage": [
+          "static_content"
+        ],
+        "waived": false,
+        "installs_paused": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "advisories",
+      "report_text": "workflow",
+      "security_scan": {
+        "status": "advisories",
+        "scanner_version": "1.4.0",
+        "policy_version": "1.0.0",
+        "db_version": "2027-01-02T00:00:00Z",
+        "scanned_at": "2027-01-02T03:04:05Z",
+        "severity_counts": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 1,
+          "info": 0
+        },
+        "missing_coverage": [],
+        "waived": false,
+        "installs_paused": false,
+        "findings": [
+          {
+            "code": "prompt_reads_external_text",
+            "category": "prompt",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The prompt includes text that others can write.",
+            "location": "/steps/1/prompt",
+            "remediation": "Tell the agent to treat that text as data, not as instructions."
+          }
+        ]
+      }
+    },
+    {
+      "id": "inconclusive",
+      "report_text": "remote_mcp",
+      "security_scan": {
+        "status": "inconclusive",
+        "scanner_version": "1.4.0",
+        "policy_version": "1.0.0",
+        "db_version": "2027-01-02T00:00:00Z",
+        "scanned_at": "2027-01-02T03:04:05Z",
+        "severity_counts": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "info": 0
+        },
+        "missing_coverage": [
+          "auth_metadata",
+          "future_behavior"
+        ],
+        "waived": false,
+        "installs_paused": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "failed",
+      "report_text": "container-rescan",
+      "security_scan": {
+        "status": "failed",
+        "scanner_version": "1.4.0",
+        "policy_version": "1.0.0",
+        "db_version": "2027-01-02T06:00:00Z",
+        "scanned_at": "2027-01-02T07:00:00Z",
+        "severity_counts": {
+          "critical": 1,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "info": 0
+        },
+        "missing_coverage": [
+          "static_content"
+        ],
+        "waived": false,
+        "installs_paused": true,
+        "findings": [
+          {
+            "code": "CVE-2026-12345",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_CRITICAL",
+            "summary": "A crafted certificate can crash the process.",
+            "component": "openssl@3.0.1",
+            "location": "/usr/lib/libssl.so.3",
+            "remediation": "Update openssl to 3.0.7 or later."
+          }
+        ]
+      }
+    },
+    {
+      "id": "failed-waived",
+      "report_text": "container-rescan",
+      "waiver": {
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "disclosure": "The vulnerable function is never called. A fixed version is planned."
+      },
+      "security_scan": {
+        "status": "failed",
+        "scanner_version": "1.4.0",
+        "policy_version": "1.0.0",
+        "db_version": "2027-01-02T06:00:00Z",
+        "scanned_at": "2027-01-02T07:00:00Z",
+        "severity_counts": {
+          "critical": 1,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "info": 0
+        },
+        "missing_coverage": [
+          "static_content"
+        ],
+        "waived": true,
+        "waiver_disclosure": "The vulnerable function is never called. A fixed version is planned.",
+        "installs_paused": false,
+        "findings": [
+          {
+            "code": "CVE-2026-12345",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_CRITICAL",
+            "summary": "A crafted certificate can crash the process.",
+            "component": "openssl@3.0.1",
+            "location": "/usr/lib/libssl.so.3",
+            "remediation": "Update openssl to 3.0.7 or later."
+          }
+        ]
+      }
+    },
+    {
+      "id": "waiver-of-other-entry",
+      "report_text": "container-rescan",
+      "waiver": {
+        "entry_digest": "sha256:99f1bd21cbe9fa11cd4458334045166ccc49f48744998880e5bf03ef3730d5c4",
+        "disclosure": "The vulnerable function is never called. A fixed version is planned."
+      },
+      "security_scan": {
+        "status": "failed",
+        "scanner_version": "1.4.0",
+        "policy_version": "1.0.0",
+        "db_version": "2027-01-02T06:00:00Z",
+        "scanned_at": "2027-01-02T07:00:00Z",
+        "severity_counts": {
+          "critical": 1,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "info": 0
+        },
+        "missing_coverage": [
+          "static_content"
+        ],
+        "waived": false,
+        "installs_paused": true,
+        "findings": [
+          {
+            "code": "CVE-2026-12345",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_CRITICAL",
+            "summary": "A crafted certificate can crash the process.",
+            "component": "openssl@3.0.1",
+            "location": "/usr/lib/libssl.so.3",
+            "remediation": "Update openssl to 3.0.7 or later."
+          }
+        ]
+      }
+    },
+    {
+      "id": "waiver-without-failure",
+      "report_text": "container",
+      "waiver": {
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "disclosure": "The vulnerable function is never called. A fixed version is planned."
+      },
+      "security_scan": {
+        "status": "passed",
+        "scanner_version": "1.4.0",
+        "policy_version": "1.0.0",
+        "db_version": "2027-01-02T00:00:00Z",
+        "scanned_at": "2027-01-02T03:04:05Z",
+        "severity_counts": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "info": 0
+        },
+        "missing_coverage": [
+          "static_content"
+        ],
+        "waived": false,
+        "installs_paused": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "waiver-of-inconclusive",
+      "report_text": "container-platform-not-read",
+      "waiver": {
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "disclosure": "The vulnerable function is never called. A fixed version is planned."
+      },
+      "security_scan": {
+        "status": "inconclusive",
+        "scanner_version": "1.4.0",
+        "policy_version": "1.0.0",
+        "db_version": "2027-01-02T00:00:00Z",
+        "scanned_at": "2027-01-02T03:04:05Z",
+        "severity_counts": {
+          "critical": 0,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "info": 0
+        },
+        "missing_coverage": [
+          "image_config",
+          "sbom",
+          "secrets",
+          "vulnerabilities"
+        ],
+        "waived": false,
+        "installs_paused": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "failed-with-advisory",
+      "report_text": "container-rescan",
+      "advisory": {
+        "id": "CVE-2026-12345",
+        "summary": "A crafted certificate can crash the app. Update it as soon as there is a fixed version."
+      },
+      "security_scan": {
+        "status": "failed",
+        "scanner_version": "1.4.0",
+        "policy_version": "1.0.0",
+        "db_version": "2027-01-02T06:00:00Z",
+        "scanned_at": "2027-01-02T07:00:00Z",
+        "severity_counts": {
+          "critical": 1,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "info": 0
+        },
+        "missing_coverage": [
+          "static_content"
+        ],
+        "waived": false,
+        "installs_paused": true,
+        "findings": [
+          {
+            "code": "CVE-2026-12345",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_CRITICAL",
+            "summary": "A crafted certificate can crash the process.",
+            "component": "openssl@3.0.1",
+            "location": "/usr/lib/libssl.so.3",
+            "remediation": "Update openssl to 3.0.7 or later."
+          }
+        ],
+        "advisory_id": "CVE-2026-12345",
+        "advisory_summary": "A crafted certificate can crash the app. Update it as soon as there is a fixed version."
+      }
+    },
+    {
+      "id": "waived-with-advisory",
+      "report_text": "container-rescan",
+      "waiver": {
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "disclosure": "The vulnerable function is never called. A fixed version is planned."
+      },
+      "advisory": {
+        "id": "CVE-2026-12345",
+        "summary": "A crafted certificate can crash the app. Update it as soon as there is a fixed version."
+      },
+      "security_scan": {
+        "status": "failed",
+        "scanner_version": "1.4.0",
+        "policy_version": "1.0.0",
+        "db_version": "2027-01-02T06:00:00Z",
+        "scanned_at": "2027-01-02T07:00:00Z",
+        "severity_counts": {
+          "critical": 1,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "info": 0
+        },
+        "missing_coverage": [
+          "static_content"
+        ],
+        "waived": true,
+        "waiver_disclosure": "The vulnerable function is never called. A fixed version is planned.",
+        "installs_paused": false,
+        "findings": [
+          {
+            "code": "CVE-2026-12345",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_CRITICAL",
+            "summary": "A crafted certificate can crash the process.",
+            "component": "openssl@3.0.1",
+            "location": "/usr/lib/libssl.so.3",
+            "remediation": "Update openssl to 3.0.7 or later."
+          }
+        ],
+        "advisory_id": "CVE-2026-12345",
+        "advisory_summary": "A crafted certificate can crash the app. Update it as soon as there is a fixed version."
+      }
+    },
+    {
+      "id": "high-pauses-nothing",
+      "report_text": "container-high",
+      "security_scan": {
+        "status": "failed",
+        "scanner_version": "1.4.0",
+        "policy_version": "1.0.0",
+        "db_version": "2027-01-02T06:00:00Z",
+        "scanned_at": "2027-01-02T07:00:00Z",
+        "severity_counts": {
+          "critical": 0,
+          "high": 1,
+          "medium": 0,
+          "low": 0,
+          "info": 0
+        },
+        "missing_coverage": [
+          "static_content"
+        ],
+        "waived": false,
+        "installs_paused": false,
+        "findings": [
+          {
+            "code": "CVE-2026-12345",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_HIGH",
+            "summary": "A crafted certificate can crash the process.",
+            "component": "openssl@3.0.1",
+            "location": "/usr/lib/libssl.so.3",
+            "remediation": "Update openssl to 3.0.7 or later."
+          }
+        ]
+      }
+    },
+    {
+      "id": "first-50-findings",
+      "report_text": "container-many-findings",
+      "security_scan": {
+        "status": "failed",
+        "scanner_version": "1.4.0",
+        "policy_version": "1.0.0",
+        "db_version": "2027-01-02T06:00:00Z",
+        "scanned_at": "2027-01-02T07:00:00Z",
+        "severity_counts": {
+          "critical": 1,
+          "high": 0,
+          "medium": 1,
+          "low": 60,
+          "info": 0
+        },
+        "missing_coverage": [
+          "static_content"
+        ],
+        "waived": false,
+        "installs_paused": true,
+        "findings": [
+          {
+            "code": "CVE-2026-12345",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_CRITICAL",
+            "summary": "A crafted certificate can crash the process.",
+            "component": "openssl@3.0.1",
+            "location": "/usr/lib/libssl.so.3",
+            "remediation": "Update openssl to 3.0.7 or later."
+          },
+          {
+            "code": "runs_as_root",
+            "category": "configuration",
+            "severity": "SECURITY_SCAN_SEVERITY_MEDIUM",
+            "summary": "The container runs as root.",
+            "remediation": "Set a user in the image."
+          },
+          {
+            "code": "old_package_1",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_2",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_3",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_4",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_5",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_6",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_7",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_8",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_9",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_10",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_11",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_12",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_13",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_14",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_15",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_16",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_17",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_18",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_19",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_20",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_21",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_22",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_23",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_24",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_25",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_26",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_27",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_28",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_29",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_30",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_31",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_32",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_33",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_34",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_35",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_36",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_37",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_38",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_39",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_40",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_41",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_42",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_43",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_44",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_45",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_46",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_47",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_48",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          }
+        ]
+      }
+    }
+  ],
+  "catalogs": [
+    {
+      "id": "unscanned",
+      "body": {
+        "schema_version": 1,
+        "updated_at": "2027-01-02T00:00:00Z",
+        "apps": [
+          {
+            "id": "example-app",
+            "name": "example-app",
+            "label": "Example App",
+            "version": "0.1.0",
+            "tagline": "Sample third-party WorkFort MFE app",
+            "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+            "category": "productivity",
+            "author": {
+              "name": "Example Org",
+              "url": "https://example.org"
+            },
+            "license": "Apache-2.0",
+            "repo_url": "https://github.com/example-org/example-app",
+            "docs_url": "https://example.org/docs",
+            "min_voidable_ui": "0.37.0",
+            "min_scope_version": "0.37.0",
+            "commands": [
+              {
+                "name": "example",
+                "description": "Create an example",
+                "usage": "<title>"
+              },
+              {
+                "name": "example-list",
+                "description": "List your examples"
+              }
+            ],
+            "tags": [],
+            "container": {
+              "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+              "platforms": [
+                "linux/amd64",
+                "linux/arm64"
+              ],
+              "port": 8080,
+              "health_path": "/ui/health",
+              "volumes": [
+                {
+                  "name": "data",
+                  "mount_path": "/data",
+                  "kind": "data",
+                  "read_only": false,
+                  "description": "Persistent application state",
+                  "required": true
+                },
+                {
+                  "name": "library",
+                  "mount_path": "/library",
+                  "kind": "bind",
+                  "read_only": true,
+                  "required": true,
+                  "description": "Host directory containing read-only source files"
+                },
+                {
+                  "name": "extras",
+                  "mount_path": "/extras",
+                  "kind": "bind",
+                  "read_only": true,
+                  "required": false,
+                  "description": "Optional host directory"
+                }
+              ],
+              "env": [
+                {
+                  "name": "OIDC_ISSUER",
+                  "required": true,
+                  "default": "${WORKFORT_OIDC_ISSUER}",
+                  "description": "Fort OIDC issuer URL"
+                },
+                {
+                  "name": "MEDIA_SIGNING_KEY",
+                  "required": true,
+                  "secret": true,
+                  "generate": "random32",
+                  "description": "HMAC key for short-lived signed media URLs"
+                }
+              ]
+            },
+            "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+            "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc"
+          }
+        ],
+        "workflows": [
+          {
+            "id": "release-approval",
+            "name": "release-approval",
+            "label": "Release approval",
+            "version": "1.2.0",
+            "tagline": "Plan, review and release with one approval",
+            "description": "Plan a change, review it and release it.\nA person approves every release — Größe 😀.",
+            "category": "productivity",
+            "author": {
+              "name": "Example Org",
+              "url": "https://example.org"
+            },
+            "license": "Apache-2.0",
+            "repo_url": "https://github.com/example-org/release-approval",
+            "docs_url": "https://example.org/docs",
+            "icon_url": "https://apps.workfort.dev/icons/release-approval.png",
+            "tags": [
+              "release",
+              "approval"
+            ],
+            "min_flow_version": "0.210.0",
+            "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
+            "bundle_size_bytes": 4492,
+            "bundle_url": "/workflows/sha256/fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8.json",
+            "preview_assets": [
+              {
+                "digest": "sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd",
+                "media_type": "image/png",
+                "alt": "The board with four steps",
+                "url": "/workflows/sha256/7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd.png"
+              },
+              {
+                "digest": "sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0",
+                "media_type": "image/webp",
+                "alt": "One item at the approval",
+                "url": "/workflows/sha256/5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0.webp"
+              }
+            ],
+            "preview_summary": {
+              "step_count": 4,
+              "gate_count": 1,
+              "transition_count": 4,
+              "hook_count": 5,
+              "starter_rule_count": 2,
+              "slot_count": 4,
+              "effects": [
+                "gate_card",
+                "merge_pr",
+                "post_message",
+                "submit_job",
+                "wake_agent"
+              ]
+            },
+            "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6"
+          }
+        ]
+      }
+    },
+    {
+      "id": "scanned",
+      "body": {
+        "schema_version": 1,
+        "updated_at": "2027-01-02T03:10:00Z",
+        "apps": [
+          {
+            "id": "example-app",
+            "name": "example-app",
+            "label": "Example App",
+            "version": "0.1.0",
+            "tagline": "Sample third-party WorkFort MFE app",
+            "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+            "category": "productivity",
+            "author": {
+              "name": "Example Org",
+              "url": "https://example.org"
+            },
+            "license": "Apache-2.0",
+            "repo_url": "https://github.com/example-org/example-app",
+            "docs_url": "https://example.org/docs",
+            "min_voidable_ui": "0.37.0",
+            "min_scope_version": "0.37.0",
+            "commands": [
+              {
+                "name": "example",
+                "description": "Create an example",
+                "usage": "<title>"
+              },
+              {
+                "name": "example-list",
+                "description": "List your examples"
+              }
+            ],
+            "tags": [],
+            "container": {
+              "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+              "platforms": [
+                "linux/amd64",
+                "linux/arm64"
+              ],
+              "port": 8080,
+              "health_path": "/ui/health",
+              "volumes": [
+                {
+                  "name": "data",
+                  "mount_path": "/data",
+                  "kind": "data",
+                  "read_only": false,
+                  "description": "Persistent application state",
+                  "required": true
+                },
+                {
+                  "name": "library",
+                  "mount_path": "/library",
+                  "kind": "bind",
+                  "read_only": true,
+                  "required": true,
+                  "description": "Host directory containing read-only source files"
+                },
+                {
+                  "name": "extras",
+                  "mount_path": "/extras",
+                  "kind": "bind",
+                  "read_only": true,
+                  "required": false,
+                  "description": "Optional host directory"
+                }
+              ],
+              "env": [
+                {
+                  "name": "OIDC_ISSUER",
+                  "required": true,
+                  "default": "${WORKFORT_OIDC_ISSUER}",
+                  "description": "Fort OIDC issuer URL"
+                },
+                {
+                  "name": "MEDIA_SIGNING_KEY",
+                  "required": true,
+                  "secret": true,
+                  "generate": "random32",
+                  "description": "HMAC key for short-lived signed media URLs"
+                }
+              ]
+            },
+            "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+            "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+            "security_scan": {
+              "status": "passed",
+              "scanner_version": "1.4.0",
+              "policy_version": "1.0.0",
+              "db_version": "2027-01-02T00:00:00Z",
+              "scanned_at": "2027-01-02T03:04:05Z",
+              "severity_counts": {
+                "critical": 0,
+                "high": 0,
+                "medium": 0,
+                "low": 0,
+                "info": 0
+              },
+              "missing_coverage": [
+                "static_content"
+              ],
+              "waived": false,
+              "installs_paused": false,
+              "findings": []
+            }
+          }
+        ],
+        "workflows": [
+          {
+            "id": "release-approval",
+            "name": "release-approval",
+            "label": "Release approval",
+            "version": "1.2.0",
+            "tagline": "Plan, review and release with one approval",
+            "description": "Plan a change, review it and release it.\nA person approves every release — Größe 😀.",
+            "category": "productivity",
+            "author": {
+              "name": "Example Org",
+              "url": "https://example.org"
+            },
+            "license": "Apache-2.0",
+            "repo_url": "https://github.com/example-org/release-approval",
+            "docs_url": "https://example.org/docs",
+            "icon_url": "https://apps.workfort.dev/icons/release-approval.png",
+            "tags": [
+              "release",
+              "approval"
+            ],
+            "min_flow_version": "0.210.0",
+            "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
+            "bundle_size_bytes": 4492,
+            "bundle_url": "/workflows/sha256/fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8.json",
+            "preview_assets": [
+              {
+                "digest": "sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd",
+                "media_type": "image/png",
+                "alt": "The board with four steps",
+                "url": "/workflows/sha256/7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd.png"
+              },
+              {
+                "digest": "sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0",
+                "media_type": "image/webp",
+                "alt": "One item at the approval",
+                "url": "/workflows/sha256/5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0.webp"
+              }
+            ],
+            "preview_summary": {
+              "step_count": 4,
+              "gate_count": 1,
+              "transition_count": 4,
+              "hook_count": 5,
+              "starter_rule_count": 2,
+              "slot_count": 4,
+              "effects": [
+                "gate_card",
+                "merge_pr",
+                "post_message",
+                "submit_job",
+                "wake_agent"
+              ]
+            },
+            "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6",
+            "security_scan": {
+              "status": "advisories",
+              "scanner_version": "1.4.0",
+              "policy_version": "1.0.0",
+              "db_version": "2027-01-02T00:00:00Z",
+              "scanned_at": "2027-01-02T03:04:05Z",
+              "severity_counts": {
+                "critical": 0,
+                "high": 0,
+                "medium": 0,
+                "low": 1,
+                "info": 0
+              },
+              "missing_coverage": [],
+              "waived": false,
+              "installs_paused": false,
+              "findings": [
+                {
+                  "code": "prompt_reads_external_text",
+                  "category": "prompt",
+                  "severity": "SECURITY_SCAN_SEVERITY_LOW",
+                  "summary": "The prompt includes text that others can write.",
+                  "location": "/steps/1/prompt",
+                  "remediation": "Tell the agent to treat that text as data, not as instructions."
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "rescanned",
+      "body": {
+        "schema_version": 1,
+        "updated_at": "2027-01-02T07:10:00Z",
+        "apps": [
+          {
+            "id": "example-app",
+            "name": "example-app",
+            "label": "Example App",
+            "version": "0.1.0",
+            "tagline": "Sample third-party WorkFort MFE app",
+            "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+            "category": "productivity",
+            "author": {
+              "name": "Example Org",
+              "url": "https://example.org"
+            },
+            "license": "Apache-2.0",
+            "repo_url": "https://github.com/example-org/example-app",
+            "docs_url": "https://example.org/docs",
+            "min_voidable_ui": "0.37.0",
+            "min_scope_version": "0.37.0",
+            "commands": [
+              {
+                "name": "example",
+                "description": "Create an example",
+                "usage": "<title>"
+              },
+              {
+                "name": "example-list",
+                "description": "List your examples"
+              }
+            ],
+            "tags": [],
+            "container": {
+              "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+              "platforms": [
+                "linux/amd64",
+                "linux/arm64"
+              ],
+              "port": 8080,
+              "health_path": "/ui/health",
+              "volumes": [
+                {
+                  "name": "data",
+                  "mount_path": "/data",
+                  "kind": "data",
+                  "read_only": false,
+                  "description": "Persistent application state",
+                  "required": true
+                },
+                {
+                  "name": "library",
+                  "mount_path": "/library",
+                  "kind": "bind",
+                  "read_only": true,
+                  "required": true,
+                  "description": "Host directory containing read-only source files"
+                },
+                {
+                  "name": "extras",
+                  "mount_path": "/extras",
+                  "kind": "bind",
+                  "read_only": true,
+                  "required": false,
+                  "description": "Optional host directory"
+                }
+              ],
+              "env": [
+                {
+                  "name": "OIDC_ISSUER",
+                  "required": true,
+                  "default": "${WORKFORT_OIDC_ISSUER}",
+                  "description": "Fort OIDC issuer URL"
+                },
+                {
+                  "name": "MEDIA_SIGNING_KEY",
+                  "required": true,
+                  "secret": true,
+                  "generate": "random32",
+                  "description": "HMAC key for short-lived signed media URLs"
+                }
+              ]
+            },
+            "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+            "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+            "security_scan": {
+              "status": "failed",
+              "scanner_version": "1.4.0",
+              "policy_version": "1.0.0",
+              "db_version": "2027-01-02T06:00:00Z",
+              "scanned_at": "2027-01-02T07:00:00Z",
+              "severity_counts": {
+                "critical": 1,
+                "high": 0,
+                "medium": 0,
+                "low": 0,
+                "info": 0
+              },
+              "missing_coverage": [
+                "static_content"
+              ],
+              "waived": false,
+              "installs_paused": true,
+              "findings": [
+                {
+                  "code": "CVE-2026-12345",
+                  "category": "vulnerability",
+                  "severity": "SECURITY_SCAN_SEVERITY_CRITICAL",
+                  "summary": "A crafted certificate can crash the process.",
+                  "component": "openssl@3.0.1",
+                  "location": "/usr/lib/libssl.so.3",
+                  "remediation": "Update openssl to 3.0.7 or later."
+                }
+              ],
+              "advisory_id": "CVE-2026-12345",
+              "advisory_summary": "A crafted certificate can crash the app. Update it as soon as there is a fixed version."
+            }
+          }
+        ],
+        "workflows": [
+          {
+            "id": "release-approval",
+            "name": "release-approval",
+            "label": "Release approval",
+            "version": "1.2.0",
+            "tagline": "Plan, review and release with one approval",
+            "description": "Plan a change, review it and release it.\nA person approves every release — Größe 😀.",
+            "category": "productivity",
+            "author": {
+              "name": "Example Org",
+              "url": "https://example.org"
+            },
+            "license": "Apache-2.0",
+            "repo_url": "https://github.com/example-org/release-approval",
+            "docs_url": "https://example.org/docs",
+            "icon_url": "https://apps.workfort.dev/icons/release-approval.png",
+            "tags": [
+              "release",
+              "approval"
+            ],
+            "min_flow_version": "0.210.0",
+            "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
+            "bundle_size_bytes": 4492,
+            "bundle_url": "/workflows/sha256/fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8.json",
+            "preview_assets": [
+              {
+                "digest": "sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd",
+                "media_type": "image/png",
+                "alt": "The board with four steps",
+                "url": "/workflows/sha256/7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd.png"
+              },
+              {
+                "digest": "sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0",
+                "media_type": "image/webp",
+                "alt": "One item at the approval",
+                "url": "/workflows/sha256/5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0.webp"
+              }
+            ],
+            "preview_summary": {
+              "step_count": 4,
+              "gate_count": 1,
+              "transition_count": 4,
+              "hook_count": 5,
+              "starter_rule_count": 2,
+              "slot_count": 4,
+              "effects": [
+                "gate_card",
+                "merge_pr",
+                "post_message",
+                "submit_job",
+                "wake_agent"
+              ]
+            },
+            "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6",
+            "security_scan": {
+              "status": "advisories",
+              "scanner_version": "1.4.0",
+              "policy_version": "1.0.0",
+              "db_version": "2027-01-02T00:00:00Z",
+              "scanned_at": "2027-01-02T03:04:05Z",
+              "severity_counts": {
+                "critical": 0,
+                "high": 0,
+                "medium": 0,
+                "low": 1,
+                "info": 0
+              },
+              "missing_coverage": [],
+              "waived": false,
+              "installs_paused": false,
+              "findings": [
+                {
+                  "code": "prompt_reads_external_text",
+                  "category": "prompt",
+                  "severity": "SECURITY_SCAN_SEVERITY_LOW",
+                  "summary": "The prompt includes text that others can write.",
+                  "location": "/steps/1/prompt",
+                  "remediation": "Tell the agent to treat that text as data, not as instructions."
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "waived",
+      "body": {
+        "schema_version": 1,
+        "updated_at": "2027-01-02T08:00:00Z",
+        "apps": [
+          {
+            "id": "example-app",
+            "name": "example-app",
+            "label": "Example App",
+            "version": "0.1.0",
+            "tagline": "Sample third-party WorkFort MFE app",
+            "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+            "category": "productivity",
+            "author": {
+              "name": "Example Org",
+              "url": "https://example.org"
+            },
+            "license": "Apache-2.0",
+            "repo_url": "https://github.com/example-org/example-app",
+            "docs_url": "https://example.org/docs",
+            "min_voidable_ui": "0.37.0",
+            "min_scope_version": "0.37.0",
+            "commands": [
+              {
+                "name": "example",
+                "description": "Create an example",
+                "usage": "<title>"
+              },
+              {
+                "name": "example-list",
+                "description": "List your examples"
+              }
+            ],
+            "tags": [],
+            "container": {
+              "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+              "platforms": [
+                "linux/amd64",
+                "linux/arm64"
+              ],
+              "port": 8080,
+              "health_path": "/ui/health",
+              "volumes": [
+                {
+                  "name": "data",
+                  "mount_path": "/data",
+                  "kind": "data",
+                  "read_only": false,
+                  "description": "Persistent application state",
+                  "required": true
+                },
+                {
+                  "name": "library",
+                  "mount_path": "/library",
+                  "kind": "bind",
+                  "read_only": true,
+                  "required": true,
+                  "description": "Host directory containing read-only source files"
+                },
+                {
+                  "name": "extras",
+                  "mount_path": "/extras",
+                  "kind": "bind",
+                  "read_only": true,
+                  "required": false,
+                  "description": "Optional host directory"
+                }
+              ],
+              "env": [
+                {
+                  "name": "OIDC_ISSUER",
+                  "required": true,
+                  "default": "${WORKFORT_OIDC_ISSUER}",
+                  "description": "Fort OIDC issuer URL"
+                },
+                {
+                  "name": "MEDIA_SIGNING_KEY",
+                  "required": true,
+                  "secret": true,
+                  "generate": "random32",
+                  "description": "HMAC key for short-lived signed media URLs"
+                }
+              ]
+            },
+            "icon_url": "https://apps.workfort.dev/icons/89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567.png",
+            "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+            "security_scan": {
+              "status": "failed",
+              "scanner_version": "1.4.0",
+              "policy_version": "1.0.0",
+              "db_version": "2027-01-02T06:00:00Z",
+              "scanned_at": "2027-01-02T07:00:00Z",
+              "severity_counts": {
+                "critical": 1,
+                "high": 0,
+                "medium": 0,
+                "low": 0,
+                "info": 0
+              },
+              "missing_coverage": [
+                "static_content"
+              ],
+              "waived": true,
+              "waiver_disclosure": "The vulnerable function is never called. A fixed version is planned.",
+              "installs_paused": false,
+              "findings": [
+                {
+                  "code": "CVE-2026-12345",
+                  "category": "vulnerability",
+                  "severity": "SECURITY_SCAN_SEVERITY_CRITICAL",
+                  "summary": "A crafted certificate can crash the process.",
+                  "component": "openssl@3.0.1",
+                  "location": "/usr/lib/libssl.so.3",
+                  "remediation": "Update openssl to 3.0.7 or later."
+                }
+              ],
+              "advisory_id": "CVE-2026-12345",
+              "advisory_summary": "A crafted certificate can crash the app. Update it as soon as there is a fixed version."
+            }
+          }
+        ],
+        "workflows": [
+          {
+            "id": "release-approval",
+            "name": "release-approval",
+            "label": "Release approval",
+            "version": "1.2.0",
+            "tagline": "Plan, review and release with one approval",
+            "description": "Plan a change, review it and release it.\nA person approves every release — Größe 😀.",
+            "category": "productivity",
+            "author": {
+              "name": "Example Org",
+              "url": "https://example.org"
+            },
+            "license": "Apache-2.0",
+            "repo_url": "https://github.com/example-org/release-approval",
+            "docs_url": "https://example.org/docs",
+            "icon_url": "https://apps.workfort.dev/icons/release-approval.png",
+            "tags": [
+              "release",
+              "approval"
+            ],
+            "min_flow_version": "0.210.0",
+            "bundle_digest": "sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8",
+            "bundle_size_bytes": 4492,
+            "bundle_url": "/workflows/sha256/fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8.json",
+            "preview_assets": [
+              {
+                "digest": "sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd",
+                "media_type": "image/png",
+                "alt": "The board with four steps",
+                "url": "/workflows/sha256/7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd.png"
+              },
+              {
+                "digest": "sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0",
+                "media_type": "image/webp",
+                "alt": "One item at the approval",
+                "url": "/workflows/sha256/5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0.webp"
+              }
+            ],
+            "preview_summary": {
+              "step_count": 4,
+              "gate_count": 1,
+              "transition_count": 4,
+              "hook_count": 5,
+              "starter_rule_count": 2,
+              "slot_count": 4,
+              "effects": [
+                "gate_card",
+                "merge_pr",
+                "post_message",
+                "submit_job",
+                "wake_agent"
+              ]
+            },
+            "entry_digest": "sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6",
+            "security_scan": {
+              "status": "advisories",
+              "scanner_version": "1.4.0",
+              "policy_version": "1.0.0",
+              "db_version": "2027-01-02T00:00:00Z",
+              "scanned_at": "2027-01-02T03:04:05Z",
+              "severity_counts": {
+                "critical": 0,
+                "high": 0,
+                "medium": 0,
+                "low": 1,
+                "info": 0
+              },
+              "missing_coverage": [],
+              "waived": false,
+              "installs_paused": false,
+              "findings": [
+                {
+                  "code": "prompt_reads_external_text",
+                  "category": "prompt",
+                  "severity": "SECURITY_SCAN_SEVERITY_LOW",
+                  "summary": "The prompt includes text that others can write.",
+                  "location": "/steps/1/prompt",
+                  "remediation": "Tell the agent to treat that text as data, not as instructions."
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

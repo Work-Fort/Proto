@@ -1,0 +1,385 @@
+syntax = "proto3";
+
+package workfort.armory.v1;
+
+import "workfort/armory/v1/verification.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armoryv1";
+
+// Results of security scans of submissions, handed in by the service that coordinated
+// the scan:
+//
+//   POST /api/v1/security-scans  IngestSecurityScanRequest -> IngestSecurityScanResponse
+//
+// A scan is not a test of compatibility. Its report is a type of its own, and neither
+// result ever stands in for the other: see verification.proto for those tests.
+//
+// Trust
+// -----
+// The scan runs in an isolated job without any credential. The coordinator, outside that
+// job, writes the report from what it measured itself, and only the coordinator has the
+// machine credential for this route. The session of a publisher or an admin is never
+// accepted. A publisher can't state a result: the submission requests have no field for
+// one, and a manifest with the key "security_scan" is refused, see
+// CatalogApp.security_scan.
+//
+// A report approves nothing, and a pass is no promise that something is safe. What is
+// missing, unknown or out of date is never a pass.
+//
+// Format of a report
+// ------------------
+// A report is written once, as snake_case ProtoJSON in strict UTF-8 without a byte order
+// mark. Its digest is that of those exact bytes, which are never encoded again. Armory
+// refuses a report with an unknown field, a key that is there twice, an enum that isn't
+// one of the defined names (a number never is), or another schema_version. The `wire`
+// helpers of this repo ignore unknown fields, so don't read reports with them.
+//
+// Every digest is "sha256:" and 64 lowercase hex digits. A semantic version is one that
+// SemVer 2.0.0 allows, without a "v" in front. A time is RFC 3339 in UTC with whole
+// seconds: "2027-01-02T03:04:05Z". An open key, such as a check, a category or a code, is
+// ^[a-z][a-z0-9_]{0,63}$.
+//
+// Policies
+// --------
+// Armory keeps the policies that it trusts in its own configuration, by policy_version.
+// A policy says which checks each target_kind needs and which severities block: critical
+// and high, unless the policy says otherwise. It never comes with a report.
+//
+// Validity
+// --------
+// Armory makes these checks itself. A report that fails one is "invalid_report":
+//
+//   1. Every field marked "Required" is set and has its form.
+//   2. Armory trusts policy_version.
+//   3. The digests fit target_kind, see ScannedContentDigest and platform_digests.
+//   4. Every check that the policy needs is either in completed_checks or in
+//      missing_coverage. No check is in both. So a check that a scanner leaves out is
+//      never taken for a clean one.
+//   5. severity_counts has all findings. The numbers of critical and high are exactly
+//      those in findings, which always has each of them. If the report would be too large,
+//      it can leave out others: then their numbers are larger than what is in findings,
+//      never smaller. All of them are in the raw log.
+//   6. scanned_at isn't before db_version, and isn't more than 5 minutes after the time
+//      at Armory.
+//   7. status is the one that follows from the rest, as below.
+//
+// Status
+// ------
+// The first that applies:
+//
+//   FAILED        severity_counts has a severity that the policy blocks.
+//   INCONCLUSIVE  a check that the policy needs is in missing_coverage.
+//   ADVISORIES    severity_counts has any other finding, also one of severity INFO.
+//   PASSED        otherwise.
+//
+// Checks of a request
+// -------------------
+// In this order. Nothing is stored unless all of them pass:
+//
+//   401, 403  the credential.
+//   413       "too_large": the body has more than 4 MiB (4194304 bytes), counted as in
+//             "Size limits" in verification.proto.
+//   422       "invalid_request": a field is missing, report has more than 1 MiB
+//             (1048576 bytes, decoded), or report_digest isn't the digest of the bytes in
+//             report.
+//   200, 409  there is a record for (run_id, attempt_id). If every field of the request
+//             equals the one that made the record, the answer is that record with 200, also
+//             when the submission has changed since. Otherwise it is 409
+//             "conflicting_retry", and the record stays as it is. The order of
+//             bound_evidence doesn't count.
+//   422       "unsupported_report": report_type isn't that of SecurityScanReport.
+//   422       "invalid_report": see "Format of a report" and "Validity".
+//   422       "binding_mismatch": submission, revision, run or attempt in the report isn't
+//             the one in the request.
+//   422       "evidence_mismatch": bound_evidence in the request isn't empty and isn't
+//             exactly the evidence in the report, see "Evidence".
+//   404       there is no such submission.
+//   409       "stale_revision": expected_revision isn't the latest revision.
+//   409       "submission_closed": the submission is rejected or withdrawn. An approved one
+//             takes results, so that published entries can be scanned again.
+//   422       "subject_mismatch": target_kind, entry_digest or a digest of the content isn't
+//             that of the revision as Armory has it.
+//   201       the new record.
+//
+// The check of the revision and the write of the record are one transaction. Records never
+// change and are never deleted for a newer one: another scan has another attempt_id and a
+// record of its own. Errors are a workfort.common.v1.Problem with the codes above.
+//
+// Evidence
+// --------
+// The report names its evidence, such as the SBOM and the raw logs, by digest and never
+// says where it is. IngestSecurityScanRequest.bound_evidence has the place of each object,
+// with what the coordinator measured itself from the immutable object there. As in "Bound
+// evidence" in verification.proto it is all or nothing: none, or exactly one entry for each
+// piece of evidence, matched by evidence_id, in any order, with the same digest, size_bytes
+// and media_type. None means that the result counts, but that its evidence has no links.
+//
+// Which scan is current
+// ---------------------
+// A record counts only for its own submission, revision, entry_digest and content. Among
+// the records for the same input whose policy_version Armory still trusts, the current one
+// is the greatest by, in this order:
+//
+//   1. policy_version, by the precedence of semantic versions,
+//   2. scanner_version, in the same way,
+//   3. db_version, as a time,
+//   4. scanned_at, as a time,
+//   5. SecurityScanRecord.id, by its bytes.
+//
+// When a record arrived never counts: a late result of an older scanner or database
+// replaces nothing. The status doesn't count either: a current result that is FAILED or
+// INCONCLUSIVE replaces a pass.
+//
+// Whether a revision may be published is decided from the current record in the transaction
+// that publishes it, never from an earlier look at it.
+//
+// Who may see what
+// ----------------
+// Reports, records and evidence are only for the owner of the submission and admins.
+// Everyone sees CatalogSecurityScan in catalog.proto, and nothing else. It has the findings
+// of the current report, so a scanner writes every finding for the public.
+//
+// Cases: contract-tests/armory_security_scan_v1.json.
+
+// SecurityScanTargetKind is what kind of thing was scanned.
+enum SecurityScanTargetKind {
+  // Refuse the report.
+  SECURITY_SCAN_TARGET_KIND_UNSPECIFIED = 0;
+  // A container image, on all of its platforms.
+  SECURITY_SCAN_TARGET_KIND_CONTAINER = 1;
+  // A workflow bundle.
+  SECURITY_SCAN_TARGET_KIND_WORKFLOW = 2;
+  // A server that somebody else runs. Only what it published at the time was scanned. That
+  // says nothing about what it does later.
+  SECURITY_SCAN_TARGET_KIND_REMOTE_MCP = 3;
+}
+
+// SecurityScanStatus is the result of a whole report. See "Status".
+enum SecurityScanStatus {
+  // Never in a valid report, and never a pass.
+  SECURITY_SCAN_STATUS_UNSPECIFIED = 0;
+  // All that the policy needs was checked, and there is no finding.
+  SECURITY_SCAN_STATUS_PASSED = 1;
+  // All that the policy needs was checked, and no finding blocks.
+  SECURITY_SCAN_STATUS_ADVISORIES = 2;
+  // There is a finding that blocks.
+  SECURITY_SCAN_STATUS_FAILED = 3;
+  // Not enough was checked to tell. Not a pass.
+  SECURITY_SCAN_STATUS_INCONCLUSIVE = 4;
+}
+
+// SecurityScanSeverity is how bad a finding is. The numbers are no order.
+enum SecurityScanSeverity {
+  // Refuse the report. A scanner that doesn't know the severity chooses one.
+  SECURITY_SCAN_SEVERITY_UNSPECIFIED = 0;
+  SECURITY_SCAN_SEVERITY_CRITICAL = 1;
+  SECURITY_SCAN_SEVERITY_HIGH = 2;
+  SECURITY_SCAN_SEVERITY_MEDIUM = 3;
+  SECURITY_SCAN_SEVERITY_LOW = 4;
+  SECURITY_SCAN_SEVERITY_INFO = 5;
+}
+
+// SecurityScanSeverityCounts is how many findings there are of each severity. In JSON a
+// missing number is 0.
+message SecurityScanSeverityCounts {
+  uint32 critical = 1;
+  uint32 high = 2;
+  uint32 medium = 3;
+  uint32 low = 4;
+  uint32 info = 5;
+}
+
+// SecurityScanReport is the result of one attempt. See the rules at the top of this file.
+message SecurityScanReport {
+  // Always 1. Refuse any other.
+  uint32 schema_version = 1 [json_name = "schema_version"];
+  // Required. Submission.id.
+  string submission_id = 2 [json_name = "submission_id"];
+  // Required. The only revision that the result counts for, from 1.
+  uint32 submission_revision = 3 [json_name = "submission_revision"];
+  // Required. The entry_digest that the revision has in the catalog, or would have if it
+  // were published, as in CatalogApp.entry_digest or CatalogWorkflow.entry_digest. It pins
+  // what the entry says. The digests below pin the bytes that were scanned.
+  string entry_digest = 4 [json_name = "entry_digest"];
+  // Required.
+  SecurityScanTargetKind target_kind = 5 [json_name = "target_kind"];
+  // What was scanned besides the platforms of an image. See ScannedContentDigest.
+  repeated ScannedContentDigest content_digests = 6 [json_name = "content_digests"];
+  // Only for CONTAINER, and empty otherwise: each platform in container.platforms that was
+  // read, exactly once. If one couldn't be read, missing_coverage has every check that the
+  // policy needs, for that platform or for all of the target.
+  repeated ScannedPlatformDigest platform_digests = 7 [json_name = "platform_digests"];
+  // Required. Version of the scanner, a semantic version.
+  string scanner_version = 8 [json_name = "scanner_version"];
+  // Required. Version of the policy, a semantic version. See "Policies".
+  string policy_version = 9 [json_name = "policy_version"];
+  // Required. Version of the data about known vulnerabilities and rules: the time it was
+  // published. So versions can be compared.
+  string db_version = 10 [json_name = "db_version"];
+  // Required. Opaque IDs of the run and of the attempt at the coordinating service. An
+  // attempt has at most one report.
+  string run_id = 11 [json_name = "run_id"];
+  string attempt_id = 12 [json_name = "attempt_id"];
+  // Required. When the scan ended.
+  string scanned_at = 13 [json_name = "scanned_at"];
+  // Required. See "Status".
+  SecurityScanStatus status = 14;
+  // Required, also if all numbers are 0.
+  SecurityScanSeverityCounts severity_counts = 15 [json_name = "severity_counts"];
+  // See rule 5 of "Validity" for what can be left out.
+  repeated SecurityScanFinding findings = 16;
+  // The checks that ran to their end on all of the target, unique, such as
+  // "vulnerabilities", "secrets" or "bundle_schema". With or without findings.
+  repeated string completed_checks = 17 [json_name = "completed_checks"];
+  // Everything that should have been checked, or could have been, and wasn't. Unique by
+  // check and platform.
+  repeated MissingSecurityCoverage missing_coverage = 18 [json_name = "missing_coverage"];
+  // The files that back the report, such as the SBOM and the raw logs. See "Evidence".
+  repeated SecurityScanEvidence bound_evidence = 19 [json_name = "bound_evidence"];
+}
+
+// ScannedContentDigest is one immutable piece of content that was scanned. Both fields are
+// required, and no two entries are equal. For each target_kind:
+//
+//   CONTAINER   "image_index": the index of the image, exactly once if it has one. The
+//               digest in CatalogContainer.image must be this one or, without an index,
+//               that of the only platform. If nothing could be read there is neither. An
+//               image with a tag alone is a "subject_mismatch".
+//   WORKFLOW    "bundle": CatalogWorkflow.bundle_digest, exactly once; and "preview_asset"
+//               for each picture in CatalogWorkflow.preview_assets.
+//   REMOTE_MCP  "server_metadata": the exact bytes of each document that the server
+//               answered and that was scanned. Armory has none to compare them with.
+//
+// Any other kind is refused.
+message ScannedContentDigest {
+  string kind = 1;
+  string digest = 2;
+}
+
+// ScannedPlatformDigest is the image of one platform. Both fields are required.
+message ScannedPlatformDigest {
+  // One of container.platforms, such as "linux/amd64". Unique in the report.
+  string platform = 1;
+  // Digest of the exact bytes of this platform's manifest, as in
+  // ReleaseArtifactPlatform.platform_manifest_digest.
+  string platform_manifest_digest = 2 [json_name = "platform_manifest_digest"];
+}
+
+// SecurityScanFinding is one thing that the scanner found. It is public, see
+// CatalogSecurityScan.findings: it never has a secret that was found, nor part of one, a
+// credential, a signed URL, a storage key, a line of a raw log or a piece of the content. It
+// says what kind of secret is where. Its text is untrusted all the same: show it as plain
+// text.
+message SecurityScanFinding {
+  // Required. Name of the finding for programs, such as "CVE-2026-12345" or
+  // "private_key": ^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$.
+  string code = 1;
+  // Required. Open key, such as "vulnerability", "secret", "configuration" or "prompt".
+  string category = 2;
+  // Required.
+  SecurityScanSeverity severity = 3;
+  // Required. What is wrong, in at most 500 characters.
+  string summary = 4;
+  // What has it, such as a package with its version: "openssl@3.0.1". At most 200
+  // characters. Absent if it is about the target as a whole.
+  optional string component = 5;
+  // Where it is in the target, such as a path in the image or a JSON Pointer in the bundle,
+  // in at most 500 characters. Never a URL with a user, query or fragment.
+  optional string location = 6;
+  // What the publisher or the user can do to resolve or mitigate it, such as "Update openssl
+  // to 3.0.7 or later.", in at most 500 characters. Plain text. Absent if the scanner knows
+  // of nothing.
+  optional string remediation = 7;
+}
+
+// MissingSecurityCoverageReason is why something wasn't checked.
+enum MissingSecurityCoverageReason {
+  // Refuse the report.
+  MISSING_SECURITY_COVERAGE_REASON_UNSPECIFIED = 0;
+  // The scanner can't check this for the target.
+  MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED = 1;
+  // The content, or the data to check it with, couldn't be read.
+  MISSING_SECURITY_COVERAGE_REASON_UNAVAILABLE = 2;
+  // The scanner failed.
+  MISSING_SECURITY_COVERAGE_REASON_SCANNER_FAILED = 3;
+  // The time for the attempt ran out.
+  MISSING_SECURITY_COVERAGE_REASON_TIMED_OUT = 4;
+}
+
+// MissingSecurityCoverage is a check that didn't run to its end.
+message MissingSecurityCoverage {
+  // Required. Open key, as in SecurityScanReport.completed_checks.
+  string check = 1;
+  // Required.
+  MissingSecurityCoverageReason reason = 2;
+  // The platform it is missing for, one of container.platforms. Absent means all of the
+  // target. Always absent if the target isn't a CONTAINER.
+  optional string platform = 3;
+}
+
+// SecurityScanEvidence is a file that backs the report. All fields are required. Where the
+// file is, is only in IngestSecurityScanRequest.bound_evidence.
+message SecurityScanEvidence {
+  // Unique in the report.
+  string evidence_id = 1 [json_name = "evidence_id"];
+  // Open key, such as "sbom" or "raw_log".
+  string kind = 2;
+  // Digest of the content.
+  string digest = 3;
+  // At least 1. A JSON string.
+  uint64 size_bytes = 4 [json_name = "size_bytes"];
+  // Such as "application/spdx+json".
+  string media_type = 5 [json_name = "media_type"];
+}
+
+// IngestSecurityScanRequest hands in the report of one attempt. All fields but
+// bound_evidence are required.
+message IngestSecurityScanRequest {
+  // Submission.id.
+  string submission_id = 1 [json_name = "submission_id"];
+  // The revision that was scanned, from 1.
+  uint32 expected_revision = 2 [json_name = "expected_revision"];
+  // As in the report.
+  string run_id = 3 [json_name = "run_id"];
+  string attempt_id = 4 [json_name = "attempt_id"];
+  // Full name of the report's message type: "workfort.armory.v1.SecurityScanReport".
+  string report_type = 5 [json_name = "report_type"];
+  // "sha256:" and the lowercase hex SHA-256 of the bytes in report.
+  string report_digest = 6 [json_name = "report_digest"];
+  // The report exactly as it was written: ProtoJSON in UTF-8, at most 1 MiB (1048576
+  // bytes). In JSON this is base64; the limit and the digest are of the decoded bytes. Never
+  // encode it again, or a retry is a conflict.
+  bytes report = 7;
+  // Where the evidence in the report is, as the coordinator measured it: all of it or none.
+  // See "Evidence".
+  repeated BoundVerificationEvidence bound_evidence = 8 [json_name = "bound_evidence"];
+}
+
+// SecurityScanRecord is a result that Armory stored. All fields are required.
+message SecurityScanRecord {
+  string id = 1;
+  string submission_id = 2 [json_name = "submission_id"];
+  // The only revision that it counts for.
+  uint32 revision = 3;
+  // As in the report.
+  string entry_digest = 4 [json_name = "entry_digest"];
+  string run_id = 5 [json_name = "run_id"];
+  string attempt_id = 6 [json_name = "attempt_id"];
+  string report_type = 7 [json_name = "report_type"];
+  string report_digest = 8 [json_name = "report_digest"];
+  // "passed", "advisories", "failed" or "inconclusive", as Armory worked it out from the
+  // report. An open value: an unknown one is no pass.
+  string status = 9;
+  // As in the report. See "Which scan is current".
+  string scanner_version = 10 [json_name = "scanner_version"];
+  string policy_version = 11 [json_name = "policy_version"];
+  string db_version = 12 [json_name = "db_version"];
+  string scanned_at = 13 [json_name = "scanned_at"];
+  // When it was stored. It decides nothing.
+  string created_at = 14 [json_name = "created_at"];
+}
+
+// IngestSecurityScanResponse is the record of the attempt, new or as it was.
+message IngestSecurityScanResponse {
+  SecurityScanRecord security_scan = 1 [json_name = "security_scan"];
+}

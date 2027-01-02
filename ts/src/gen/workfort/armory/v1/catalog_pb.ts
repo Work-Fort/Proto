@@ -4,13 +4,15 @@
 
 import type { GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
+import type { SecurityScanFinding, SecurityScanSeverityCounts } from "./security_scan_pb.js";
+import { file_workfort_armory_v1_security_scan } from "./security_scan_pb.js";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file workfort/armory/v1/catalog.proto.
  */
 export const file_workfort_armory_v1_catalog: GenFile = /*@__PURE__*/
-  fileDesc("CiB3b3JrZm9ydC9hcm1vcnkvdjEvY2F0YWxvZy5wcm90bxISd29ya2ZvcnQuYXJtb3J5LnYxIrcBCgdDYXRhbG9nEiYKDnNjaGVtYV92ZXJzaW9uGAEgASgNUg5zY2hlbWFfdmVyc2lvbhIeCgp1cGRhdGVkX2F0GAIgASgJUgp1cGRhdGVkX2F0EiwKBGFwcHMYAyADKAsyHi53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ0FwcBI2Cgl3b3JrZmxvd3MYBCADKAsyIy53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ1dvcmtmbG93IuYGCgpDYXRhbG9nQXBwEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDQoFbGFiZWwYAyABKAkSDwoHdmVyc2lvbhgEIAEoCRIPCgd0YWdsaW5lGAUgASgJEhMKC2Rlc2NyaXB0aW9uGAYgASgJEhAKCGNhdGVnb3J5GAcgASgJEjEKBmF1dGhvchgIIAEoCzIhLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQXV0aG9yEg8KB2xpY2Vuc2UYCSABKAkSHwoIcmVwb191cmwYCiABKAlIAFIIcmVwb191cmyIAQESHwoIZG9jc191cmwYCyABKAlIAVIIZG9jc191cmyIAQESHwoIaWNvbl91cmwYDCABKAlIAlIIaWNvbl91cmyIAQESLQoPbWluX3ZvaWRhYmxlX3VpGA0gASgJSANSD21pbl92b2lkYWJsZV91aYgBARIxChFtaW5fc2NvcGVfdmVyc2lvbhgOIAEoCUgEUhFtaW5fc2NvcGVfdmVyc2lvbogBARI0Cghjb21tYW5kcxgPIAMoCzIiLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQ29tbWFuZBI3Cgljb250YWluZXIYECABKAsyJC53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ0NvbnRhaW5lchJPCgx2ZXJpZmljYXRpb24YESABKAsyNC53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ1ZlcmlmaWNhdGlvbkNvbXBhdGliaWxpdHlIBYgBARInCgxlbnRyeV9kaWdlc3QYEiABKAlIBlIMZW50cnlfZGlnZXN0iAEBEl0KEXJlbGVhc2VfYXJ0aWZhY3RzGBMgASgLMioud29ya2ZvcnQuYXJtb3J5LnYxLlJlbGVhc2VBcnRpZmFjdEJpbmRpbmdIB1IRcmVsZWFzZV9hcnRpZmFjdHOIAQESDAoEdGFncxgUIAMoCUILCglfcmVwb191cmxCCwoJX2RvY3NfdXJsQgsKCV9pY29uX3VybEISChBfbWluX3ZvaWRhYmxlX3VpQhQKEl9taW5fc2NvcGVfdmVyc2lvbkIPCg1fdmVyaWZpY2F0aW9uQg8KDV9lbnRyeV9kaWdlc3RCFAoSX3JlbGVhc2VfYXJ0aWZhY3RzIv0FCg9DYXRhbG9nV29ya2Zsb3cSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRINCgVsYWJlbBgDIAEoCRIPCgd2ZXJzaW9uGAQgASgJEg8KB3RhZ2xpbmUYBSABKAkSEwoLZGVzY3JpcHRpb24YBiABKAkSEAoIY2F0ZWdvcnkYByABKAkSMQoGYXV0aG9yGAggASgLMiEud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dBdXRob3ISDwoHbGljZW5zZRgJIAEoCRIfCghyZXBvX3VybBgKIAEoCUgAUghyZXBvX3VybIgBARIfCghkb2NzX3VybBgLIAEoCUgBUghkb2NzX3VybIgBARIfCghpY29uX3VybBgMIAEoCUgCUghpY29uX3VybIgBARIMCgR0YWdzGA0gAygJEi8KEG1pbl9mbG93X3ZlcnNpb24YDiABKAlIA1IQbWluX2Zsb3dfdmVyc2lvbogBARIkCg1idW5kbGVfZGlnZXN0GA8gASgJUg1idW5kbGVfZGlnZXN0EiwKEWJ1bmRsZV9zaXplX2J5dGVzGBAgASgNUhFidW5kbGVfc2l6ZV9ieXRlcxIeCgpidW5kbGVfdXJsGBEgASgJUgpidW5kbGVfdXJsEk8KDnByZXZpZXdfYXNzZXRzGBIgAygLMicud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dQcmV2aWV3QXNzZXRSDnByZXZpZXdfYXNzZXRzElkKD3ByZXZpZXdfc3VtbWFyeRgTIAEoCzIqLndvcmtmb3J0LmFybW9yeS52MS5Xb3JrZmxvd1ByZXZpZXdTdW1tYXJ5SARSD3ByZXZpZXdfc3VtbWFyeYgBARIiCgxlbnRyeV9kaWdlc3QYFCABKAlSDGVudHJ5X2RpZ2VzdEILCglfcmVwb191cmxCCwoJX2RvY3NfdXJsQgsKCV9pY29uX3VybEITChFfbWluX2Zsb3dfdmVyc2lvbkISChBfcHJldmlld19zdW1tYXJ5Il8KE0NhdGFsb2dQcmV2aWV3QXNzZXQSDgoGZGlnZXN0GAEgASgJEh4KCm1lZGlhX3R5cGUYAiABKAlSCm1lZGlhX3R5cGUSCwoDYWx0GAMgASgJEgsKA3VybBgEIAEoCSKFAgoWV29ya2Zsb3dQcmV2aWV3U3VtbWFyeRIeCgpzdGVwX2NvdW50GAEgASgNUgpzdGVwX2NvdW50Eh4KCmdhdGVfY291bnQYAiABKA1SCmdhdGVfY291bnQSKgoQdHJhbnNpdGlvbl9jb3VudBgDIAEoDVIQdHJhbnNpdGlvbl9jb3VudBIeCgpob29rX2NvdW50GAQgASgNUgpob29rX2NvdW50Ei4KEnN0YXJ0ZXJfcnVsZV9jb3VudBgFIAEoDVISc3RhcnRlcl9ydWxlX2NvdW50Eh4KCnNsb3RfY291bnQYBiABKA1SCnNsb3RfY291bnQSDwoHZWZmZWN0cxgHIAMoCSL1AQoWUmVsZWFzZUFydGlmYWN0QmluZGluZxIeCgpyZWxlYXNlX2lkGAEgASgJUgpyZWxlYXNlX2lkEiwKEWFydGlmYWN0X2Jhc2VfdXJsGAIgASgJUhFhcnRpZmFjdF9iYXNlX3VybBI1ChNzb3VyY2VfaW5kZXhfZGlnZXN0GAMgASgJSABSE3NvdXJjZV9pbmRleF9kaWdlc3SIAQESPgoJcGxhdGZvcm1zGAQgAygLMisud29ya2ZvcnQuYXJtb3J5LnYxLlJlbGVhc2VBcnRpZmFjdFBsYXRmb3JtQhYKFF9zb3VyY2VfaW5kZXhfZGlnZXN0IssCChdSZWxlYXNlQXJ0aWZhY3RQbGF0Zm9ybRIQCghwbGF0Zm9ybRgBIAEoCRI6ChhwbGF0Zm9ybV9tYW5pZmVzdF9kaWdlc3QYAiABKAlSGHBsYXRmb3JtX21hbmlmZXN0X2RpZ2VzdBIwChNtYW5pZmVzdF9tZWRpYV90eXBlGAMgASgJUhNtYW5pZmVzdF9tZWRpYV90eXBlEjAKE21hbmlmZXN0X3NpemVfYnl0ZXMYBCABKANSE21hbmlmZXN0X3NpemVfYnl0ZXMSJAoNY29uZmlnX2RpZ2VzdBgFIAEoCVINY29uZmlnX2RpZ2VzdBIsChFjb25maWdfc2l6ZV9ieXRlcxgGIAEoA1IRY29uZmlnX3NpemVfYnl0ZXMSKgoQdG90YWxfc2l6ZV9ieXRlcxgHIAEoA1IQdG90YWxfc2l6ZV9ieXRlcyJmCiBDYXRhbG9nVmVyaWZpY2F0aW9uQ29tcGF0aWJpbGl0eRJCCglwbGF0Zm9ybXMYASADKAsyLy53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ1BsYXRmb3JtVmVyaWZpY2F0aW9uIrACChtDYXRhbG9nUGxhdGZvcm1WZXJpZmljYXRpb24SEAoIcGxhdGZvcm0YASABKAkSDwoHb3V0Y29tZRgCIAEoCRIkCg1zaGVsbF92ZXJzaW9uGAMgASgJUg1zaGVsbF92ZXJzaW9uEiQKDXN1aXRlX3ZlcnNpb24YBCABKAlSDXN1aXRlX3ZlcnNpb24SVAoPc2hhcmVkX3BhY2thZ2VzGAUgAygLMioud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dWZXJpZmllZFBhY2thZ2VSD3NoYXJlZF9wYWNrYWdlcxIqChBtaXNzaW5nX2NvdmVyYWdlGAYgAygJUhBtaXNzaW5nX2NvdmVyYWdlEiAKC3ZlcmlmaWVkX2F0GAcgASgJUgt2ZXJpZmllZF9hdCJOChZDYXRhbG9nVmVyaWZpZWRQYWNrYWdlEgwKBG5hbWUYASABKAkSJgoObG9hZGVkX3ZlcnNpb24YAiABKAlSDmxvYWRlZF92ZXJzaW9uIjcKDUNhdGFsb2dBdXRob3ISDAoEbmFtZRgBIAEoCRIQCgN1cmwYAiABKAlIAIgBAUIGCgRfdXJsIlEKDkNhdGFsb2dDb21tYW5kEgwKBG5hbWUYASABKAkSEwoLZGVzY3JpcHRpb24YAiABKAkSEgoFdXNhZ2UYAyABKAlIAIgBAUIICgZfdXNhZ2UiyAEKEENhdGFsb2dDb250YWluZXISDQoFaW1hZ2UYASABKAkSEQoJcGxhdGZvcm1zGAIgAygJEgwKBHBvcnQYAyABKA0SIAoLaGVhbHRoX3BhdGgYBCABKAlSC2hlYWx0aF9wYXRoEjIKB3ZvbHVtZXMYBSADKAsyIS53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ1ZvbHVtZRIuCgNlbnYYBiADKAsyIS53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ0VudlZhciK1AQoNQ2F0YWxvZ1ZvbHVtZRIMCgRuYW1lGAEgASgJEh4KCm1vdW50X3BhdGgYAiABKAlSCm1vdW50X3BhdGgSDAoEa2luZBgDIAEoCRIhCglyZWFkX29ubHkYBCABKAhIAFIJcmVhZF9vbmx5iAEBEhUKCHJlcXVpcmVkGAUgASgISAGIAQESEwoLZGVzY3JpcHRpb24YBiABKAlCDAoKX3JlYWRfb25seUILCglfcmVxdWlyZWQivAEKDUNhdGFsb2dFbnZWYXISDAoEbmFtZRgBIAEoCRIVCghyZXF1aXJlZBgCIAEoCEgAiAEBEhQKB2RlZmF1bHQYAyABKAlIAYgBARITCgZzZWNyZXQYBCABKAhIAogBARIVCghnZW5lcmF0ZRgFIAEoCUgDiAEBEhMKC2Rlc2NyaXB0aW9uGAYgASgJQgsKCV9yZXF1aXJlZEIKCghfZGVmYXVsdEIJCgdfc2VjcmV0QgsKCV9nZW5lcmF0ZUI/Wj1naXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvYXJtb3J5L3YxO2FybW9yeXYxYgZwcm90bzM");
+  fileDesc("CiB3b3JrZm9ydC9hcm1vcnkvdjEvY2F0YWxvZy5wcm90bxISd29ya2ZvcnQuYXJtb3J5LnYxIrcBCgdDYXRhbG9nEiYKDnNjaGVtYV92ZXJzaW9uGAEgASgNUg5zY2hlbWFfdmVyc2lvbhIeCgp1cGRhdGVkX2F0GAIgASgJUgp1cGRhdGVkX2F0EiwKBGFwcHMYAyADKAsyHi53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ0FwcBI2Cgl3b3JrZmxvd3MYBCADKAsyIy53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ1dvcmtmbG93IswHCgpDYXRhbG9nQXBwEgoKAmlkGAEgASgJEgwKBG5hbWUYAiABKAkSDQoFbGFiZWwYAyABKAkSDwoHdmVyc2lvbhgEIAEoCRIPCgd0YWdsaW5lGAUgASgJEhMKC2Rlc2NyaXB0aW9uGAYgASgJEhAKCGNhdGVnb3J5GAcgASgJEjEKBmF1dGhvchgIIAEoCzIhLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQXV0aG9yEg8KB2xpY2Vuc2UYCSABKAkSHwoIcmVwb191cmwYCiABKAlIAFIIcmVwb191cmyIAQESHwoIZG9jc191cmwYCyABKAlIAVIIZG9jc191cmyIAQESHwoIaWNvbl91cmwYDCABKAlIAlIIaWNvbl91cmyIAQESLQoPbWluX3ZvaWRhYmxlX3VpGA0gASgJSANSD21pbl92b2lkYWJsZV91aYgBARIxChFtaW5fc2NvcGVfdmVyc2lvbhgOIAEoCUgEUhFtaW5fc2NvcGVfdmVyc2lvbogBARI0Cghjb21tYW5kcxgPIAMoCzIiLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nQ29tbWFuZBI3Cgljb250YWluZXIYECABKAsyJC53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ0NvbnRhaW5lchJPCgx2ZXJpZmljYXRpb24YESABKAsyNC53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ1ZlcmlmaWNhdGlvbkNvbXBhdGliaWxpdHlIBYgBARInCgxlbnRyeV9kaWdlc3QYEiABKAlIBlIMZW50cnlfZGlnZXN0iAEBEl0KEXJlbGVhc2VfYXJ0aWZhY3RzGBMgASgLMioud29ya2ZvcnQuYXJtb3J5LnYxLlJlbGVhc2VBcnRpZmFjdEJpbmRpbmdIB1IRcmVsZWFzZV9hcnRpZmFjdHOIAQESDAoEdGFncxgUIAMoCRJSCg1zZWN1cml0eV9zY2FuGBUgASgLMicud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dTZWN1cml0eVNjYW5ICFINc2VjdXJpdHlfc2NhbogBAUILCglfcmVwb191cmxCCwoJX2RvY3NfdXJsQgsKCV9pY29uX3VybEISChBfbWluX3ZvaWRhYmxlX3VpQhQKEl9taW5fc2NvcGVfdmVyc2lvbkIPCg1fdmVyaWZpY2F0aW9uQg8KDV9lbnRyeV9kaWdlc3RCFAoSX3JlbGVhc2VfYXJ0aWZhY3RzQhAKDl9zZWN1cml0eV9zY2FuIuMGCg9DYXRhbG9nV29ya2Zsb3cSCgoCaWQYASABKAkSDAoEbmFtZRgCIAEoCRINCgVsYWJlbBgDIAEoCRIPCgd2ZXJzaW9uGAQgASgJEg8KB3RhZ2xpbmUYBSABKAkSEwoLZGVzY3JpcHRpb24YBiABKAkSEAoIY2F0ZWdvcnkYByABKAkSMQoGYXV0aG9yGAggASgLMiEud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dBdXRob3ISDwoHbGljZW5zZRgJIAEoCRIfCghyZXBvX3VybBgKIAEoCUgAUghyZXBvX3VybIgBARIfCghkb2NzX3VybBgLIAEoCUgBUghkb2NzX3VybIgBARIfCghpY29uX3VybBgMIAEoCUgCUghpY29uX3VybIgBARIMCgR0YWdzGA0gAygJEi8KEG1pbl9mbG93X3ZlcnNpb24YDiABKAlIA1IQbWluX2Zsb3dfdmVyc2lvbogBARIkCg1idW5kbGVfZGlnZXN0GA8gASgJUg1idW5kbGVfZGlnZXN0EiwKEWJ1bmRsZV9zaXplX2J5dGVzGBAgASgNUhFidW5kbGVfc2l6ZV9ieXRlcxIeCgpidW5kbGVfdXJsGBEgASgJUgpidW5kbGVfdXJsEk8KDnByZXZpZXdfYXNzZXRzGBIgAygLMicud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dQcmV2aWV3QXNzZXRSDnByZXZpZXdfYXNzZXRzElkKD3ByZXZpZXdfc3VtbWFyeRgTIAEoCzIqLndvcmtmb3J0LmFybW9yeS52MS5Xb3JrZmxvd1ByZXZpZXdTdW1tYXJ5SARSD3ByZXZpZXdfc3VtbWFyeYgBARIiCgxlbnRyeV9kaWdlc3QYFCABKAlSDGVudHJ5X2RpZ2VzdBJSCg1zZWN1cml0eV9zY2FuGBUgASgLMicud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dTZWN1cml0eVNjYW5IBVINc2VjdXJpdHlfc2NhbogBAUILCglfcmVwb191cmxCCwoJX2RvY3NfdXJsQgsKCV9pY29uX3VybEITChFfbWluX2Zsb3dfdmVyc2lvbkISChBfcHJldmlld19zdW1tYXJ5QhAKDl9zZWN1cml0eV9zY2FuIl8KE0NhdGFsb2dQcmV2aWV3QXNzZXQSDgoGZGlnZXN0GAEgASgJEh4KCm1lZGlhX3R5cGUYAiABKAlSCm1lZGlhX3R5cGUSCwoDYWx0GAMgASgJEgsKA3VybBgEIAEoCSKFAgoWV29ya2Zsb3dQcmV2aWV3U3VtbWFyeRIeCgpzdGVwX2NvdW50GAEgASgNUgpzdGVwX2NvdW50Eh4KCmdhdGVfY291bnQYAiABKA1SCmdhdGVfY291bnQSKgoQdHJhbnNpdGlvbl9jb3VudBgDIAEoDVIQdHJhbnNpdGlvbl9jb3VudBIeCgpob29rX2NvdW50GAQgASgNUgpob29rX2NvdW50Ei4KEnN0YXJ0ZXJfcnVsZV9jb3VudBgFIAEoDVISc3RhcnRlcl9ydWxlX2NvdW50Eh4KCnNsb3RfY291bnQYBiABKA1SCnNsb3RfY291bnQSDwoHZWZmZWN0cxgHIAMoCSL1AQoWUmVsZWFzZUFydGlmYWN0QmluZGluZxIeCgpyZWxlYXNlX2lkGAEgASgJUgpyZWxlYXNlX2lkEiwKEWFydGlmYWN0X2Jhc2VfdXJsGAIgASgJUhFhcnRpZmFjdF9iYXNlX3VybBI1ChNzb3VyY2VfaW5kZXhfZGlnZXN0GAMgASgJSABSE3NvdXJjZV9pbmRleF9kaWdlc3SIAQESPgoJcGxhdGZvcm1zGAQgAygLMisud29ya2ZvcnQuYXJtb3J5LnYxLlJlbGVhc2VBcnRpZmFjdFBsYXRmb3JtQhYKFF9zb3VyY2VfaW5kZXhfZGlnZXN0IssCChdSZWxlYXNlQXJ0aWZhY3RQbGF0Zm9ybRIQCghwbGF0Zm9ybRgBIAEoCRI6ChhwbGF0Zm9ybV9tYW5pZmVzdF9kaWdlc3QYAiABKAlSGHBsYXRmb3JtX21hbmlmZXN0X2RpZ2VzdBIwChNtYW5pZmVzdF9tZWRpYV90eXBlGAMgASgJUhNtYW5pZmVzdF9tZWRpYV90eXBlEjAKE21hbmlmZXN0X3NpemVfYnl0ZXMYBCABKANSE21hbmlmZXN0X3NpemVfYnl0ZXMSJAoNY29uZmlnX2RpZ2VzdBgFIAEoCVINY29uZmlnX2RpZ2VzdBIsChFjb25maWdfc2l6ZV9ieXRlcxgGIAEoA1IRY29uZmlnX3NpemVfYnl0ZXMSKgoQdG90YWxfc2l6ZV9ieXRlcxgHIAEoA1IQdG90YWxfc2l6ZV9ieXRlcyJmCiBDYXRhbG9nVmVyaWZpY2F0aW9uQ29tcGF0aWJpbGl0eRJCCglwbGF0Zm9ybXMYASADKAsyLy53b3JrZm9ydC5hcm1vcnkudjEuQ2F0YWxvZ1BsYXRmb3JtVmVyaWZpY2F0aW9uIrACChtDYXRhbG9nUGxhdGZvcm1WZXJpZmljYXRpb24SEAoIcGxhdGZvcm0YASABKAkSDwoHb3V0Y29tZRgCIAEoCRIkCg1zaGVsbF92ZXJzaW9uGAMgASgJUg1zaGVsbF92ZXJzaW9uEiQKDXN1aXRlX3ZlcnNpb24YBCABKAlSDXN1aXRlX3ZlcnNpb24SVAoPc2hhcmVkX3BhY2thZ2VzGAUgAygLMioud29ya2ZvcnQuYXJtb3J5LnYxLkNhdGFsb2dWZXJpZmllZFBhY2thZ2VSD3NoYXJlZF9wYWNrYWdlcxIqChBtaXNzaW5nX2NvdmVyYWdlGAYgAygJUhBtaXNzaW5nX2NvdmVyYWdlEiAKC3ZlcmlmaWVkX2F0GAcgASgJUgt2ZXJpZmllZF9hdCJOChZDYXRhbG9nVmVyaWZpZWRQYWNrYWdlEgwKBG5hbWUYASABKAkSJgoObG9hZGVkX3ZlcnNpb24YAiABKAlSDmxvYWRlZF92ZXJzaW9uIvgEChNDYXRhbG9nU2VjdXJpdHlTY2FuEg4KBnN0YXR1cxgBIAEoCRIoCg9zY2FubmVyX3ZlcnNpb24YAiABKAlSD3NjYW5uZXJfdmVyc2lvbhImCg5wb2xpY3lfdmVyc2lvbhgDIAEoCVIOcG9saWN5X3ZlcnNpb24SHgoKZGJfdmVyc2lvbhgEIAEoCVIKZGJfdmVyc2lvbhIeCgpzY2FubmVkX2F0GAUgASgJUgpzY2FubmVkX2F0ElgKD3NldmVyaXR5X2NvdW50cxgGIAEoCzIuLndvcmtmb3J0LmFybW9yeS52MS5TZWN1cml0eVNjYW5TZXZlcml0eUNvdW50c1IPc2V2ZXJpdHlfY291bnRzEioKEG1pc3NpbmdfY292ZXJhZ2UYByADKAlSEG1pc3NpbmdfY292ZXJhZ2USDgoGd2FpdmVkGAggASgIEjEKEXdhaXZlcl9kaXNjbG9zdXJlGAkgASgJSABSEXdhaXZlcl9kaXNjbG9zdXJliAEBEigKD2luc3RhbGxzX3BhdXNlZBgKIAEoCFIPaW5zdGFsbHNfcGF1c2VkEiUKC2Fkdmlzb3J5X2lkGAsgASgJSAFSC2Fkdmlzb3J5X2lkiAEBEi8KEGFkdmlzb3J5X3N1bW1hcnkYDCABKAlIAlIQYWR2aXNvcnlfc3VtbWFyeYgBARI5CghmaW5kaW5ncxgNIAMoCzInLndvcmtmb3J0LmFybW9yeS52MS5TZWN1cml0eVNjYW5GaW5kaW5nQhQKEl93YWl2ZXJfZGlzY2xvc3VyZUIOCgxfYWR2aXNvcnlfaWRCEwoRX2Fkdmlzb3J5X3N1bW1hcnkiNwoNQ2F0YWxvZ0F1dGhvchIMCgRuYW1lGAEgASgJEhAKA3VybBgCIAEoCUgAiAEBQgYKBF91cmwiUQoOQ2F0YWxvZ0NvbW1hbmQSDAoEbmFtZRgBIAEoCRITCgtkZXNjcmlwdGlvbhgCIAEoCRISCgV1c2FnZRgDIAEoCUgAiAEBQggKBl91c2FnZSLIAQoQQ2F0YWxvZ0NvbnRhaW5lchINCgVpbWFnZRgBIAEoCRIRCglwbGF0Zm9ybXMYAiADKAkSDAoEcG9ydBgDIAEoDRIgCgtoZWFsdGhfcGF0aBgEIAEoCVILaGVhbHRoX3BhdGgSMgoHdm9sdW1lcxgFIAMoCzIhLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nVm9sdW1lEi4KA2VudhgGIAMoCzIhLndvcmtmb3J0LmFybW9yeS52MS5DYXRhbG9nRW52VmFyIrUBCg1DYXRhbG9nVm9sdW1lEgwKBG5hbWUYASABKAkSHgoKbW91bnRfcGF0aBgCIAEoCVIKbW91bnRfcGF0aBIMCgRraW5kGAMgASgJEiEKCXJlYWRfb25seRgEIAEoCEgAUglyZWFkX29ubHmIAQESFQoIcmVxdWlyZWQYBSABKAhIAYgBARITCgtkZXNjcmlwdGlvbhgGIAEoCUIMCgpfcmVhZF9vbmx5QgsKCV9yZXF1aXJlZCK8AQoNQ2F0YWxvZ0VudlZhchIMCgRuYW1lGAEgASgJEhUKCHJlcXVpcmVkGAIgASgISACIAQESFAoHZGVmYXVsdBgDIAEoCUgBiAEBEhMKBnNlY3JldBgEIAEoCEgCiAEBEhUKCGdlbmVyYXRlGAUgASgJSAOIAQESEwoLZGVzY3JpcHRpb24YBiABKAlCCwoJX3JlcXVpcmVkQgoKCF9kZWZhdWx0QgkKB19zZWNyZXRCCwoJX2dlbmVyYXRlQj9aPWdpdGh1Yi5jb20vV29yay1Gb3J0L1Byb3RvL2dlbi9nby93b3JrZm9ydC9hcm1vcnkvdjE7YXJtb3J5djFiBnByb3RvMw", [file_workfort_armory_v1_security_scan]);
 
 /**
  * Catalog is the body of GET /catalog.json.
@@ -201,9 +203,9 @@ export type CatalogApp = Message<"workfort.armory.v1.CatalogApp"> & {
    *   - The members of the published app that a manifest can have, and no others: id,
    *     name, label, version, tagline, description, category, author, license,
    *     repo_url, docs_url, min_voidable_ui, min_scope_version, commands, container and
-   *     tags, with all that is in them. So verification, icon_url, entry_digest and
-   *     release_artifacts are not in it, nor is anything beside the app, such as
-   *     Catalog.updated_at.
+   *     tags, with all that is in them. So verification, security_scan, icon_url,
+   *     entry_digest and release_artifacts are not in it, nor is anything beside the app,
+   *     such as Catalog.updated_at.
    *   - Written as in catalog.json (see the top of this file): snake_case keys, an
    *     unset optional field left out and never null, a set one kept also if it is
    *     false or empty, and an empty list kept as []. health_path is the published
@@ -213,14 +215,14 @@ export type CatalogApp = Message<"workfort.armory.v1.CatalogApp"> & {
    *     before the field existed.
    *   - Lists in their published order. JCS sorts only the keys of objects.
    *
-   * So it stays the same when only a verification, the icon, release_artifacts, the
-   * catalog's updated_at or Armory's address changes, and it changes with any change to
-   * the published manifest. Two revisions with the same manifest have the same digest:
+   * So it stays the same when only a verification, a security scan, the icon,
+   * release_artifacts, the catalog's updated_at or Armory's address changes, and it changes
+   * with any change to the published manifest. Two revisions with the same manifest have the same digest:
    * it doesn't identify a revision.
    *
    * A temporary download URL must NEVER be in the public catalog or in this digest,
-   * and verification metadata, which changes, must NEVER be in a manifest or in this
-   * digest. How release artifacts are delivered is in ReleaseArtifactBinding.
+   * and results of verifications and security scans, which change, must NEVER be in a
+   * manifest or in this digest. How release artifacts are delivered is in ReleaseArtifactBinding.
    *
    * A new manifest field changes the digest only of the apps that set it, so it must be
    * optional, and a new list must be left out when it is empty, as tags is. Whoever
@@ -270,6 +272,24 @@ export type CatalogApp = Message<"workfort.armory.v1.CatalogApp"> & {
    * @generated from field: repeated string tags = 20;
    */
   tags: string[];
+
+  /**
+   * What the current security scan of the published revision found. Absent means that
+   * there is none: unscanned, never "passed". It says nothing about verification, nor the
+   * other way around.
+   *
+   * Only Armory writes it, in GET /catalog.json, GET /api/v1/apps and
+   * GET /api/v1/apps/{id}, the same in all three. Armory refuses a manifest that has the
+   * key "security_scan", whatever its value (422 "invalid_manifest"), as it does with
+   * "verification", and never stores it in a manifest. So it is not in entry_digest, and a
+   * new scan doesn't change that. It is absent in Submission.app and
+   * AdminSubmissionReview.published_app.
+   *
+   * Cases: contract-tests/armory_security_scan_v1.json.
+   *
+   * @generated from field: optional workfort.armory.v1.CatalogSecurityScan security_scan = 21 [json_name = "security_scan"];
+   */
+  securityScan?: CatalogSecurityScan | undefined;
 };
 
 /**
@@ -450,14 +470,28 @@ export type CatalogWorkflow = Message<"workfort.armory.v1.CatalogWorkflow"> & {
    *     this contract adds later changes no digest of a workflow that doesn't use it.
    *   - Lists in their published order. JCS sorts only the keys of objects.
    *
-   * So it doesn't change when only an address, the icon or the summary does. Results of
-   * checks that change over time must NEVER be in it. A new member must be optional or a
+   * So it doesn't change when only an address, the icon, the summary or security_scan does.
+   * Results of checks that change over time must NEVER be in it. A new member must be optional or a
    * list. Whoever computes the digest again needs to know the member: a mismatch can also
    * mean that the reader is older than the catalog.
    *
    * @generated from field: string entry_digest = 20 [json_name = "entry_digest"];
    */
   entryDigest: string;
+
+  /**
+   * What the current security scan of the published revision found. Absent means that
+   * there is none: unscanned, never "passed".
+   *
+   * Only Armory writes it, in GET /catalog.json, GET /api/v1/workflows and
+   * GET /api/v1/workflows/{id}, the same in all three, and never takes it from a publisher.
+   * Not in entry_digest: a new scan doesn't change that.
+   *
+   * Cases: contract-tests/armory_security_scan_v1.json.
+   *
+   * @generated from field: optional workfort.armory.v1.CatalogSecurityScan security_scan = 21 [json_name = "security_scan"];
+   */
+  securityScan?: CatalogSecurityScan | undefined;
 };
 
 /**
@@ -880,6 +914,137 @@ export const CatalogVerifiedPackageSchema: GenMessage<CatalogVerifiedPackage> = 
   messageDesc(file_workfort_armory_v1_catalog, 9);
 
 /**
+ * CatalogSecurityScan is the public summary of a security scan, with its findings. It is no
+ * promise that something is safe. It can pause new installs, see installs_paused, but never
+ * removes or stops anything that is installed.
+ *
+ * Armory derives it from the current record of the exact published revision ("Which scan is
+ * current" in security_scan.proto), the waiver and the advisory. It has only the fields
+ * below. Of the report's text it has only the findings, which are written for the public:
+ * never a secret, a credential, a raw log or a storage key. It has no ID of a record, run
+ * or attempt, and no evidence.
+ *
+ * To warn about what is installed, a client compares the entry_digest of its installation
+ * with that of the entry, and tells nobody what it has installed.
+ *
+ * catalog_meta.version, which the ETag of catalog.json comes from, and
+ * catalog_meta.updated_at change in the same transaction as the record, waiver or advisory,
+ * and only if this message changes for an entry that is published. The first release that
+ * writes this message must also change the ETag.
+ *
+ * @generated from message workfort.armory.v1.CatalogSecurityScan
+ */
+export type CatalogSecurityScan = Message<"workfort.armory.v1.CatalogSecurityScan"> & {
+  /**
+   * "passed", "advisories", "failed" or "inconclusive", as SecurityScanStatus. An open
+   * value: only exactly "passed" is a pass, and an unknown one is none. A waiver never
+   * changes it. Show it with missing_coverage and scanned_at.
+   *
+   * @generated from field: string status = 1;
+   */
+  status: string;
+
+  /**
+   * The versions and the time in the report, in the forms given there.
+   *
+   * @generated from field: string scanner_version = 2 [json_name = "scanner_version"];
+   */
+  scannerVersion: string;
+
+  /**
+   * @generated from field: string policy_version = 3 [json_name = "policy_version"];
+   */
+  policyVersion: string;
+
+  /**
+   * @generated from field: string db_version = 4 [json_name = "db_version"];
+   */
+  dbVersion: string;
+
+  /**
+   * @generated from field: string scanned_at = 5 [json_name = "scanned_at"];
+   */
+  scannedAt: string;
+
+  /**
+   * Always set, also if all numbers are 0.
+   *
+   * @generated from field: workfort.armory.v1.SecurityScanSeverityCounts severity_counts = 6 [json_name = "severity_counts"];
+   */
+  severityCounts?: SecurityScanSeverityCounts | undefined;
+
+  /**
+   * What wasn't checked: the checks in the report's missing_coverage, unique and sorted by
+   * their bytes. Also there if the status isn't "inconclusive", because the policy doesn't
+   * need every check.
+   *
+   * @generated from field: repeated string missing_coverage = 7 [json_name = "missing_coverage"];
+   */
+  missingCoverage: string[];
+
+  /**
+   * Whether an admin published the entry although its status is "failed". Always false with
+   * another status. A waiver counts only for the exact entry_digest that it was given for.
+   *
+   * @generated from field: bool waived = 8;
+   */
+  waived: boolean;
+
+  /**
+   * Why, in words for the public. Set and not empty exactly if waived is true. At most 500
+   * characters. Show it as plain text wherever the status is shown.
+   *
+   * @generated from field: optional string waiver_disclosure = 9 [json_name = "waiver_disclosure"];
+   */
+  waiverDisclosure?: string | undefined;
+
+  /**
+   * Whether new installs of the entry are paused, because a scan after it was published found
+   * something critical. True exactly if severity_counts.critical isn't 0 and waived is false;
+   * nothing else pauses them, such as a finding of another severity or the status
+   * "inconclusive". It ends with a waiver or with a current scan without a critical finding.
+   * While it is true, don't start a new install, and show a warning. What is installed stays
+   * and keeps running.
+   *
+   * @generated from field: bool installs_paused = 10 [json_name = "installs_paused"];
+   */
+  installsPaused: boolean;
+
+  /**
+   * Public name of the advisory that the warning is about, such as "CVE-2026-12345", in the
+   * form of SecurityScanFinding.code. Absent if there is none, also while installs_paused is
+   * true: only that field says whether they are.
+   *
+   * @generated from field: optional string advisory_id = 11 [json_name = "advisory_id"];
+   */
+  advisoryId?: string | undefined;
+
+  /**
+   * What the advisory says, for the warning: not empty, at most 500 characters, with nothing
+   * that a finding must not have. Show it as plain text. Absent if there is none.
+   *
+   * @generated from field: optional string advisory_summary = 12 [json_name = "advisory_summary"];
+   */
+  advisorySummary?: string | undefined;
+
+  /**
+   * The findings in the current report, unchanged: by severity from CRITICAL to INFO, and in
+   * the order of the report within one. Only the first 50, so severity_counts can have more.
+   * Show a severity that you don't know as unknown, never as harmless.
+   *
+   * @generated from field: repeated workfort.armory.v1.SecurityScanFinding findings = 13;
+   */
+  findings: SecurityScanFinding[];
+};
+
+/**
+ * Describes the message workfort.armory.v1.CatalogSecurityScan.
+ * Use `create(CatalogSecurityScanSchema)` to create a new message.
+ */
+export const CatalogSecurityScanSchema: GenMessage<CatalogSecurityScan> = /*@__PURE__*/
+  messageDesc(file_workfort_armory_v1_catalog, 10);
+
+/**
  * CatalogAuthor is who publishes an app.
  *
  * @generated from message workfort.armory.v1.CatalogAuthor
@@ -901,7 +1066,7 @@ export type CatalogAuthor = Message<"workfort.armory.v1.CatalogAuthor"> & {
  * Use `create(CatalogAuthorSchema)` to create a new message.
  */
 export const CatalogAuthorSchema: GenMessage<CatalogAuthor> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_catalog, 10);
+  messageDesc(file_workfort_armory_v1_catalog, 11);
 
 /**
  * CatalogCommand is a slash command shown on the app's page. Nothing runs it
@@ -937,7 +1102,7 @@ export type CatalogCommand = Message<"workfort.armory.v1.CatalogCommand"> & {
  * Use `create(CatalogCommandSchema)` to create a new message.
  */
 export const CatalogCommandSchema: GenMessage<CatalogCommand> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_catalog, 11);
+  messageDesc(file_workfort_armory_v1_catalog, 12);
 
 /**
  * CatalogContainer is how to run an app.
@@ -990,7 +1155,7 @@ export type CatalogContainer = Message<"workfort.armory.v1.CatalogContainer"> & 
  * Use `create(CatalogContainerSchema)` to create a new message.
  */
 export const CatalogContainerSchema: GenMessage<CatalogContainer> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_catalog, 12);
+  messageDesc(file_workfort_armory_v1_catalog, 13);
 
 /**
  * CatalogVolume is a volume or host directory mounted in the container.
@@ -1046,7 +1211,7 @@ export type CatalogVolume = Message<"workfort.armory.v1.CatalogVolume"> & {
  * Use `create(CatalogVolumeSchema)` to create a new message.
  */
 export const CatalogVolumeSchema: GenMessage<CatalogVolume> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_catalog, 13);
+  messageDesc(file_workfort_armory_v1_catalog, 14);
 
 /**
  * CatalogEnvVar is an environment variable of the container.
@@ -1100,5 +1265,5 @@ export type CatalogEnvVar = Message<"workfort.armory.v1.CatalogEnvVar"> & {
  * Use `create(CatalogEnvVarSchema)` to create a new message.
  */
 export const CatalogEnvVarSchema: GenMessage<CatalogEnvVar> = /*@__PURE__*/
-  messageDesc(file_workfort_armory_v1_catalog, 14);
+  messageDesc(file_workfort_armory_v1_catalog, 15);
 

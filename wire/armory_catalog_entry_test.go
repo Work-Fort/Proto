@@ -334,7 +334,7 @@ func TestArmoryEntryDigestResponses(t *testing.T) {
 			t.Errorf("%s has no app", r.ID)
 		}
 		for _, app := range apps {
-			if app.EntryDigest != nil || app.Verification != nil || app.ReleaseArtifacts != nil {
+			if app.EntryDigest != nil || app.Verification != nil || app.SecurityScan != nil || app.ReleaseArtifacts != nil {
 				t.Errorf("%s has what only the public catalog has", r.ID)
 			}
 		}

@@ -388,7 +388,7 @@ export const HealthResponseSchema: GenMessage<HealthResponse> = /*@__PURE__*/
 export type CreateSubmissionRequest = Message<"workfort.armory.v1.CreateSubmissionRequest"> & {
   /**
    * The app as it should appear in catalog.json. Leave icon_url unset: Armory
-   * sets it from icon_sha256. Leave verification, entry_digest and
+   * sets it from icon_sha256. Leave verification, security_scan, entry_digest and
    * release_artifacts unset too: Armory refuses a manifest that has one of them,
    * whatever its value (422 "invalid_manifest").
    *
@@ -652,7 +652,7 @@ export type Submission = Message<"workfort.armory.v1.Submission"> & {
 
   /**
    * The app in that revision. icon_url is set if the revision has an icon.
-   * verification, entry_digest and release_artifacts are always absent.
+   * verification, security_scan, entry_digest and release_artifacts are always absent.
    *
    * @generated from field: workfort.armory.v1.CatalogApp app = 4;
    */
@@ -1115,7 +1115,7 @@ export type AdminSubmissionReview = Message<"workfort.armory.v1.AdminSubmissionR
   /**
    * The app as published now, to compare with submission.app. Absent if it is
    * not published: a new app, or a delisted one. Without verification,
-   * entry_digest and release_artifacts.
+   * security_scan, entry_digest and release_artifacts.
    *
    * @generated from field: workfort.armory.v1.CatalogApp published_app = 2 [json_name = "published_app"];
    */

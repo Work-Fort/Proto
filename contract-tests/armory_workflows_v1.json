@@ -35,7 +35,8 @@
       "icon_url",
       "bundle_url",
       "preview_summary",
-      "entry_digest"
+      "entry_digest",
+      "security_scan"
     ],
     "preview_asset": [
       "url"

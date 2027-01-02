@@ -2,6 +2,8 @@ syntax = "proto3";
 
 package workfort.armory.v1;
 
+import "workfort/armory/v1/security_scan.proto";
+
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armoryv1";
 
 // The app catalog, catalog.json v1: a frozen contract that installed Scope
@@ -92,9 +94,9 @@ message CatalogApp {
   //   - The members of the published app that a manifest can have, and no others: id,
   //     name, label, version, tagline, description, category, author, license,
   //     repo_url, docs_url, min_voidable_ui, min_scope_version, commands, container and
-  //     tags, with all that is in them. So verification, icon_url, entry_digest and
-  //     release_artifacts are not in it, nor is anything beside the app, such as
-  //     Catalog.updated_at.
+  //     tags, with all that is in them. So verification, security_scan, icon_url,
+  //     entry_digest and release_artifacts are not in it, nor is anything beside the app,
+  //     such as Catalog.updated_at.
   //   - Written as in catalog.json (see the top of this file): snake_case keys, an
   //     unset optional field left out and never null, a set one kept also if it is
   //     false or empty, and an empty list kept as []. health_path is the published
@@ -104,14 +106,14 @@ message CatalogApp {
   //     before the field existed.
   //   - Lists in their published order. JCS sorts only the keys of objects.
   //
-  // So it stays the same when only a verification, the icon, release_artifacts, the
-  // catalog's updated_at or Armory's address changes, and it changes with any change to
-  // the published manifest. Two revisions with the same manifest have the same digest:
+  // So it stays the same when only a verification, a security scan, the icon,
+  // release_artifacts, the catalog's updated_at or Armory's address changes, and it changes
+  // with any change to the published manifest. Two revisions with the same manifest have the same digest:
   // it doesn't identify a revision.
   //
   // A temporary download URL must NEVER be in the public catalog or in this digest,
-  // and verification metadata, which changes, must NEVER be in a manifest or in this
-  // digest. How release artifacts are delivered is in ReleaseArtifactBinding.
+  // and results of verifications and security scans, which change, must NEVER be in a
+  // manifest or in this digest. How release artifacts are delivered is in ReleaseArtifactBinding.
   //
   // A new manifest field changes the digest only of the apps that set it, so it must be
   // optional, and a new list must be left out when it is empty, as tags is. Whoever
@@ -148,6 +150,19 @@ message CatalogApp {
   //
   // Cases: contract-tests/armory_catalog_entry_v1.json.
   repeated string tags = 20;
+  // What the current security scan of the published revision found. Absent means that
+  // there is none: unscanned, never "passed". It says nothing about verification, nor the
+  // other way around.
+  //
+  // Only Armory writes it, in GET /catalog.json, GET /api/v1/apps and
+  // GET /api/v1/apps/{id}, the same in all three. Armory refuses a manifest that has the
+  // key "security_scan", whatever its value (422 "invalid_manifest"), as it does with
+  // "verification", and never stores it in a manifest. So it is not in entry_digest, and a
+  // new scan doesn't change that. It is absent in Submission.app and
+  // AdminSubmissionReview.published_app.
+  //
+  // Cases: contract-tests/armory_security_scan_v1.json.
+  optional CatalogSecurityScan security_scan = 21 [json_name = "security_scan"];
 }
 
 // CatalogWorkflow is one published workflow. Fields that are not optional or repeated are
@@ -224,11 +239,20 @@ message CatalogWorkflow {
   //     this contract adds later changes no digest of a workflow that doesn't use it.
   //   - Lists in their published order. JCS sorts only the keys of objects.
   //
-  // So it doesn't change when only an address, the icon or the summary does. Results of
-  // checks that change over time must NEVER be in it. A new member must be optional or a
+  // So it doesn't change when only an address, the icon, the summary or security_scan does.
+  // Results of checks that change over time must NEVER be in it. A new member must be optional or a
   // list. Whoever computes the digest again needs to know the member: a mismatch can also
   // mean that the reader is older than the catalog.
   string entry_digest = 20 [json_name = "entry_digest"];
+  // What the current security scan of the published revision found. Absent means that
+  // there is none: unscanned, never "passed".
+  //
+  // Only Armory writes it, in GET /catalog.json, GET /api/v1/workflows and
+  // GET /api/v1/workflows/{id}, the same in all three, and never takes it from a publisher.
+  // Not in entry_digest: a new scan doesn't change that.
+  //
+  // Cases: contract-tests/armory_security_scan_v1.json.
+  optional CatalogSecurityScan security_scan = 21 [json_name = "security_scan"];
 }
 
 // CatalogPreviewAsset is a picture that Armory checked and stores.
@@ -415,6 +439,65 @@ message CatalogVerifiedPackage {
   string name = 1;
   // The exact version, such as "0.72.2".
   string loaded_version = 2 [json_name = "loaded_version"];
+}
+
+// CatalogSecurityScan is the public summary of a security scan, with its findings. It is no
+// promise that something is safe. It can pause new installs, see installs_paused, but never
+// removes or stops anything that is installed.
+//
+// Armory derives it from the current record of the exact published revision ("Which scan is
+// current" in security_scan.proto), the waiver and the advisory. It has only the fields
+// below. Of the report's text it has only the findings, which are written for the public:
+// never a secret, a credential, a raw log or a storage key. It has no ID of a record, run
+// or attempt, and no evidence.
+//
+// To warn about what is installed, a client compares the entry_digest of its installation
+// with that of the entry, and tells nobody what it has installed.
+//
+// catalog_meta.version, which the ETag of catalog.json comes from, and
+// catalog_meta.updated_at change in the same transaction as the record, waiver or advisory,
+// and only if this message changes for an entry that is published. The first release that
+// writes this message must also change the ETag.
+message CatalogSecurityScan {
+  // "passed", "advisories", "failed" or "inconclusive", as SecurityScanStatus. An open
+  // value: only exactly "passed" is a pass, and an unknown one is none. A waiver never
+  // changes it. Show it with missing_coverage and scanned_at.
+  string status = 1;
+  // The versions and the time in the report, in the forms given there.
+  string scanner_version = 2 [json_name = "scanner_version"];
+  string policy_version = 3 [json_name = "policy_version"];
+  string db_version = 4 [json_name = "db_version"];
+  string scanned_at = 5 [json_name = "scanned_at"];
+  // Always set, also if all numbers are 0.
+  SecurityScanSeverityCounts severity_counts = 6 [json_name = "severity_counts"];
+  // What wasn't checked: the checks in the report's missing_coverage, unique and sorted by
+  // their bytes. Also there if the status isn't "inconclusive", because the policy doesn't
+  // need every check.
+  repeated string missing_coverage = 7 [json_name = "missing_coverage"];
+  // Whether an admin published the entry although its status is "failed". Always false with
+  // another status. A waiver counts only for the exact entry_digest that it was given for.
+  bool waived = 8;
+  // Why, in words for the public. Set and not empty exactly if waived is true. At most 500
+  // characters. Show it as plain text wherever the status is shown.
+  optional string waiver_disclosure = 9 [json_name = "waiver_disclosure"];
+  // Whether new installs of the entry are paused, because a scan after it was published found
+  // something critical. True exactly if severity_counts.critical isn't 0 and waived is false;
+  // nothing else pauses them, such as a finding of another severity or the status
+  // "inconclusive". It ends with a waiver or with a current scan without a critical finding.
+  // While it is true, don't start a new install, and show a warning. What is installed stays
+  // and keeps running.
+  bool installs_paused = 10 [json_name = "installs_paused"];
+  // Public name of the advisory that the warning is about, such as "CVE-2026-12345", in the
+  // form of SecurityScanFinding.code. Absent if there is none, also while installs_paused is
+  // true: only that field says whether they are.
+  optional string advisory_id = 11 [json_name = "advisory_id"];
+  // What the advisory says, for the warning: not empty, at most 500 characters, with nothing
+  // that a finding must not have. Show it as plain text. Absent if there is none.
+  optional string advisory_summary = 12 [json_name = "advisory_summary"];
+  // The findings in the current report, unchanged: by severity from CRITICAL to INFO, and in
+  // the order of the report within one. Only the first 50, so severity_counts can have more.
+  // Show a severity that you don't know as unknown, never as harmless.
+  repeated SecurityScanFinding findings = 13;
 }
 
 // CatalogAuthor is who publishes an app.
