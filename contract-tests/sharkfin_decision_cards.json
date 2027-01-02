@@ -1,0 +1,817 @@
+{
+  "version": 1,
+  "description": "Contract vectors for decision cards: the header, steps, notes and outcome of a question card; the rules are in proto/workfort/sharkfin/v1/rest_api.proto and message_api.proto. All names are synthetic. `messages`: bodies that are read and written back unchanged. `outcome_updates`: the stored QuestionAnswer before and after an UpdatePromptOutcomeRequest from the asker; only its outcome changes. `fields`: the number of each field that decision cards add or depend on.",
+  "messages": [
+    {
+      "id": "header with a path in the Fort",
+      "type": "PromptHeader",
+      "body": {
+        "title": "New window for a work item",
+        "subtitle": "Design review",
+        "icon": "workflow",
+        "action_label": "Open",
+        "action_url": "/flow/items/item_1"
+      }
+    },
+    {
+      "id": "header with an https link",
+      "type": "PromptHeader",
+      "body": {
+        "title": "Plan",
+        "action_label": "Open",
+        "action_url": "https://example.com/plan"
+      }
+    },
+    {
+      "id": "step done",
+      "type": "PromptStep",
+      "body": {
+        "label": "Design",
+        "state": "done"
+      }
+    },
+    {
+      "id": "step current",
+      "type": "PromptStep",
+      "body": {
+        "label": "Review",
+        "state": "current"
+      }
+    },
+    {
+      "id": "step upcoming",
+      "type": "PromptStep",
+      "body": {
+        "label": "Build",
+        "state": "upcoming"
+      }
+    },
+    {
+      "id": "outcome with steps",
+      "type": "PromptOutcome",
+      "body": {
+        "verb": "approved",
+        "detail": "The work moved to Build.",
+        "steps": [
+          {
+            "label": "Design",
+            "state": "done"
+          },
+          {
+            "label": "Review",
+            "state": "done"
+          },
+          {
+            "label": "Build",
+            "state": "current"
+          }
+        ]
+      }
+    },
+    {
+      "id": "outcome without steps",
+      "type": "PromptOutcome",
+      "body": {
+        "verb": "sent back",
+        "detail": "The work moved to Design."
+      }
+    },
+    {
+      "id": "option with an optional note",
+      "type": "QuestionOption",
+      "body": {
+        "id": "A",
+        "label": "Approve",
+        "allow_note": true
+      }
+    },
+    {
+      "id": "option with a required note",
+      "type": "QuestionOption",
+      "body": {
+        "id": "B",
+        "label": "Send back",
+        "requires_note": true
+      }
+    },
+    {
+      "id": "option without a note",
+      "type": "QuestionOption",
+      "body": {
+        "id": "C",
+        "label": "Later"
+      }
+    },
+    {
+      "id": "decision card with a gallery",
+      "type": "AskQuestionRequest",
+      "body": {
+        "question": "Is this right?",
+        "options": [
+          {
+            "id": "A",
+            "label": "Approve",
+            "allow_note": true
+          },
+          {
+            "id": "B",
+            "label": "Send back",
+            "requires_note": true
+          }
+        ],
+        "for": [
+          "alice"
+        ],
+        "attachment_ids": [
+          "att_1",
+          "att_2",
+          "att_3"
+        ],
+        "header": {
+          "title": "New window for a work item",
+          "subtitle": "Design review",
+          "icon": "workflow",
+          "action_label": "Open",
+          "action_url": "/flow/items/item_1"
+        },
+        "steps": [
+          {
+            "label": "Design",
+            "state": "done"
+          },
+          {
+            "label": "Review",
+            "state": "current"
+          },
+          {
+            "label": "Build",
+            "state": "upcoming"
+          }
+        ]
+      }
+    },
+    {
+      "id": "plain question",
+      "type": "AskQuestionRequest",
+      "body": {
+        "question": "Ship?",
+        "options": [
+          {
+            "id": "A",
+            "label": "Yes"
+          },
+          {
+            "id": "B",
+            "label": "No"
+          }
+        ],
+        "attachment_ids": [
+          "att_1"
+        ],
+        "media": "att_1"
+      }
+    },
+    {
+      "id": "posted decision card",
+      "type": "QuestionPrompt",
+      "body": {
+        "kind": "question",
+        "mode": "single",
+        "question": "Is this right?",
+        "options": [
+          {
+            "id": "A",
+            "label": "Approve",
+            "allow_note": true
+          },
+          {
+            "id": "B",
+            "label": "Send back",
+            "requires_note": true
+          }
+        ],
+        "for": [
+          "alice"
+        ],
+        "header": {
+          "title": "New window for a work item",
+          "subtitle": "Design review",
+          "icon": "workflow",
+          "action_label": "Open",
+          "action_url": "/flow/items/item_1"
+        },
+        "steps": [
+          {
+            "label": "Design",
+            "state": "done"
+          },
+          {
+            "label": "Review",
+            "state": "current"
+          },
+          {
+            "label": "Build",
+            "state": "upcoming"
+          }
+        ]
+      }
+    },
+    {
+      "id": "choice with a note",
+      "type": "AnswerQuestionRequest",
+      "body": {
+        "choices": [
+          "B"
+        ],
+        "note": "The title is cut off."
+      }
+    },
+    {
+      "id": "choice without a note",
+      "type": "AnswerQuestionRequest",
+      "body": {
+        "choices": [
+          "A"
+        ]
+      }
+    },
+    {
+      "id": "free-text answer",
+      "type": "AnswerQuestionRequest",
+      "body": {
+        "other_text": "Neither"
+      }
+    },
+    {
+      "id": "resolved by a service, with the outcome",
+      "type": "ResolveQuestionRequest",
+      "body": {
+        "resolved_by": "alice",
+        "choices": [
+          "A"
+        ],
+        "source": "flow",
+        "outcome": {
+          "verb": "approved",
+          "detail": "The work moved to Build.",
+          "steps": [
+            {
+              "label": "Design",
+              "state": "done"
+            },
+            {
+              "label": "Review",
+              "state": "done"
+            },
+            {
+              "label": "Build",
+              "state": "current"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "resolved by a service, sent back with a note",
+      "type": "ResolveQuestionRequest",
+      "body": {
+        "resolved_by": "alice",
+        "choices": [
+          "B"
+        ],
+        "source": "flow",
+        "note": "The header is too tall on a phone",
+        "outcome": {
+          "verb": "sent back",
+          "detail": "The work moved back to Design."
+        }
+      }
+    },
+    {
+      "id": "answer without an outcome yet",
+      "type": "QuestionAnswer",
+      "body": {
+        "message_id": "4821",
+        "responder": "alice",
+        "choices": [
+          "A"
+        ],
+        "reply_message_id": "4830",
+        "reply_seq": "14",
+        "responded_at": "2027-01-01T12:00:00Z",
+        "note": "Looks good",
+        "id": "9007199254740993"
+      }
+    },
+    {
+      "id": "answer with an outcome",
+      "type": "QuestionAnswer",
+      "body": {
+        "message_id": "4821",
+        "responder": "alice",
+        "choices": [
+          "A"
+        ],
+        "reply_message_id": "4830",
+        "reply_seq": "14",
+        "responded_at": "2027-01-01T12:00:00Z",
+        "note": "Looks good",
+        "id": "9007199254740993",
+        "outcome": {
+          "verb": "approved",
+          "detail": "The work moved to Build.",
+          "steps": [
+            {
+              "label": "Design",
+              "state": "done"
+            },
+            {
+              "label": "Review",
+              "state": "done"
+            },
+            {
+              "label": "Build",
+              "state": "current"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "free-text answer as stored",
+      "type": "QuestionAnswer",
+      "body": {
+        "message_id": "4821",
+        "responder": "alice",
+        "other_text": "Neither",
+        "responded_at": "2027-01-01T12:00:00Z",
+        "id": "7"
+      }
+    },
+    {
+      "id": "outcome for one answer",
+      "type": "UpdatePromptOutcomeRequest",
+      "body": {
+        "outcome": {
+          "verb": "approved",
+          "detail": "The work moved to Build.",
+          "steps": [
+            {
+              "label": "Design",
+              "state": "done"
+            },
+            {
+              "label": "Review",
+              "state": "done"
+            },
+            {
+              "label": "Build",
+              "state": "current"
+            }
+          ]
+        },
+        "response_id": "9007199254740993"
+      }
+    },
+    {
+      "id": "outcome for whichever answer there is",
+      "type": "UpdatePromptOutcomeRequest",
+      "body": {
+        "outcome": {
+          "verb": "sent back",
+          "detail": "The work moved to Design."
+        }
+      }
+    },
+    {
+      "id": "outcome was set",
+      "type": "UpdatePromptOutcomeResponse",
+      "body": {
+        "message_id": "4821",
+        "seq": "12",
+        "channel": "design",
+        "channel_uuid": "00000000-0000-4000-8000-00000000000a",
+        "response": {
+          "message_id": "4821",
+          "responder": "alice",
+          "choices": [
+            "A"
+          ],
+          "reply_message_id": "4830",
+          "reply_seq": "14",
+          "responded_at": "2027-01-01T12:00:00Z",
+          "note": "Looks good",
+          "id": "9007199254740993",
+          "outcome": {
+            "verb": "approved",
+            "detail": "The work moved to Build.",
+            "steps": [
+              {
+                "label": "Design",
+                "state": "done"
+              },
+              {
+                "label": "Review",
+                "state": "done"
+              },
+              {
+                "label": "Build",
+                "state": "current"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "closed with the outcome",
+      "type": "QuestionClosed",
+      "body": {
+        "channel": "design",
+        "channel_uuid": "00000000-0000-4000-8000-00000000000a",
+        "channel_type": "channel",
+        "message_id": "4821",
+        "seq": "12",
+        "response": {
+          "message_id": "4821",
+          "responder": "alice",
+          "choices": [
+            "A"
+          ],
+          "reply_message_id": "4830",
+          "reply_seq": "14",
+          "responded_at": "2027-01-01T12:00:00Z",
+          "note": "Looks good",
+          "id": "9007199254740993",
+          "outcome": {
+            "verb": "approved",
+            "detail": "The work moved to Build.",
+            "steps": [
+              {
+                "label": "Design",
+                "state": "done"
+              },
+              {
+                "label": "Review",
+                "state": "done"
+              },
+              {
+                "label": "Build",
+                "state": "current"
+              }
+            ]
+          }
+        },
+        "source": "flow"
+      }
+    },
+    {
+      "id": "outcome set after the answer, for open clients",
+      "type": "PromptOutcomeUpdated",
+      "body": {
+        "channel": "design",
+        "channel_uuid": "00000000-0000-4000-8000-00000000000a",
+        "channel_type": "channel",
+        "message_id": "4821",
+        "seq": "12",
+        "response": {
+          "message_id": "4821",
+          "responder": "alice",
+          "choices": [
+            "A"
+          ],
+          "reply_message_id": "4830",
+          "reply_seq": "14",
+          "responded_at": "2027-01-01T12:00:00Z",
+          "note": "Looks good",
+          "id": "9007199254740993",
+          "outcome": {
+            "verb": "approved",
+            "detail": "The work moved to Build.",
+            "steps": [
+              {
+                "label": "Design",
+                "state": "done"
+              },
+              {
+                "label": "Review",
+                "state": "done"
+              },
+              {
+                "label": "Build",
+                "state": "current"
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "webhook of a choice with a note",
+      "type": "A2UIResponded",
+      "body": {
+        "message_id": "4821",
+        "seq": "12",
+        "choices": [
+          "B"
+        ],
+        "summary": "B - Send back",
+        "responded_at": "2027-01-01T12:00:00Z",
+        "note": "The title is cut off.",
+        "response_id": "9007199254740993"
+      }
+    },
+    {
+      "id": "webhook of a free-text answer",
+      "type": "A2UIResponded",
+      "body": {
+        "message_id": "4821",
+        "seq": "12",
+        "other_text": "Neither",
+        "summary": "Neither",
+        "responded_at": "2027-01-01T12:00:00Z",
+        "response_id": "7"
+      }
+    }
+  ],
+  "outcome_updates": [
+    {
+      "id": "first outcome",
+      "before": {
+        "message_id": "4821",
+        "responder": "alice",
+        "choices": [
+          "A"
+        ],
+        "reply_message_id": "4830",
+        "reply_seq": "14",
+        "responded_at": "2027-01-01T12:00:00Z",
+        "note": "Looks good",
+        "id": "9007199254740993"
+      },
+      "request": {
+        "outcome": {
+          "verb": "approved",
+          "detail": "The work moved to Build.",
+          "steps": [
+            {
+              "label": "Design",
+              "state": "done"
+            },
+            {
+              "label": "Review",
+              "state": "done"
+            },
+            {
+              "label": "Build",
+              "state": "current"
+            }
+          ]
+        },
+        "response_id": "9007199254740993"
+      },
+      "after": {
+        "message_id": "4821",
+        "responder": "alice",
+        "choices": [
+          "A"
+        ],
+        "reply_message_id": "4830",
+        "reply_seq": "14",
+        "responded_at": "2027-01-01T12:00:00Z",
+        "note": "Looks good",
+        "id": "9007199254740993",
+        "outcome": {
+          "verb": "approved",
+          "detail": "The work moved to Build.",
+          "steps": [
+            {
+              "label": "Design",
+              "state": "done"
+            },
+            {
+              "label": "Review",
+              "state": "done"
+            },
+            {
+              "label": "Build",
+              "state": "current"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "the same again",
+      "before": {
+        "message_id": "4821",
+        "responder": "alice",
+        "choices": [
+          "A"
+        ],
+        "reply_message_id": "4830",
+        "reply_seq": "14",
+        "responded_at": "2027-01-01T12:00:00Z",
+        "note": "Looks good",
+        "id": "9007199254740993",
+        "outcome": {
+          "verb": "approved",
+          "detail": "The work moved to Build.",
+          "steps": [
+            {
+              "label": "Design",
+              "state": "done"
+            },
+            {
+              "label": "Review",
+              "state": "done"
+            },
+            {
+              "label": "Build",
+              "state": "current"
+            }
+          ]
+        }
+      },
+      "request": {
+        "outcome": {
+          "verb": "approved",
+          "detail": "The work moved to Build.",
+          "steps": [
+            {
+              "label": "Design",
+              "state": "done"
+            },
+            {
+              "label": "Review",
+              "state": "done"
+            },
+            {
+              "label": "Build",
+              "state": "current"
+            }
+          ]
+        },
+        "response_id": "9007199254740993"
+      },
+      "after": {
+        "message_id": "4821",
+        "responder": "alice",
+        "choices": [
+          "A"
+        ],
+        "reply_message_id": "4830",
+        "reply_seq": "14",
+        "responded_at": "2027-01-01T12:00:00Z",
+        "note": "Looks good",
+        "id": "9007199254740993",
+        "outcome": {
+          "verb": "approved",
+          "detail": "The work moved to Build.",
+          "steps": [
+            {
+              "label": "Design",
+              "state": "done"
+            },
+            {
+              "label": "Review",
+              "state": "done"
+            },
+            {
+              "label": "Build",
+              "state": "current"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "another outcome replaces all of it",
+      "before": {
+        "message_id": "4821",
+        "responder": "alice",
+        "choices": [
+          "A"
+        ],
+        "reply_message_id": "4830",
+        "reply_seq": "14",
+        "responded_at": "2027-01-01T12:00:00Z",
+        "note": "Looks good",
+        "id": "9007199254740993",
+        "outcome": {
+          "verb": "approved",
+          "detail": "The work moved to Build.",
+          "steps": [
+            {
+              "label": "Design",
+              "state": "done"
+            },
+            {
+              "label": "Review",
+              "state": "done"
+            },
+            {
+              "label": "Build",
+              "state": "current"
+            }
+          ]
+        }
+      },
+      "request": {
+        "outcome": {
+          "verb": "sent back",
+          "detail": "The work moved to Design."
+        }
+      },
+      "after": {
+        "message_id": "4821",
+        "responder": "alice",
+        "choices": [
+          "A"
+        ],
+        "reply_message_id": "4830",
+        "reply_seq": "14",
+        "responded_at": "2027-01-01T12:00:00Z",
+        "note": "Looks good",
+        "id": "9007199254740993",
+        "outcome": {
+          "verb": "sent back",
+          "detail": "The work moved to Design."
+        }
+      }
+    }
+  ],
+  "fields": {
+    "PromptHeader": {
+      "title": 1,
+      "subtitle": 2,
+      "icon": 3,
+      "action_label": 4,
+      "action_url": 5
+    },
+    "PromptStep": {
+      "label": 1,
+      "state": 2
+    },
+    "PromptOutcome": {
+      "verb": 1,
+      "detail": 2,
+      "steps": 3
+    },
+    "QuestionOption": {
+      "allow_note": 5,
+      "requires_note": 6
+    },
+    "AskQuestionRequest": {
+      "attachment_ids": 8,
+      "media": 9,
+      "header": 13,
+      "steps": 14
+    },
+    "QuestionPrompt": {
+      "header": 9,
+      "steps": 10
+    },
+    "AnswerQuestionRequest": {
+      "other_text": 5,
+      "note": 7
+    },
+    "ResolveQuestionRequest": {
+      "outcome": 7,
+      "note": 8
+    },
+    "QuestionAnswer": {
+      "other_text": 4,
+      "note": 10,
+      "outcome": 11,
+      "id": 12
+    },
+    "UpdatePromptOutcomeRequest": {
+      "outcome": 1,
+      "response_id": 2
+    },
+    "UpdatePromptOutcomeResponse": {
+      "message_id": 1,
+      "seq": 2,
+      "channel": 3,
+      "channel_uuid": 4,
+      "response": 5
+    },
+    "QuestionClosed": {
+      "response": 6
+    },
+    "PromptOutcomeUpdated": {
+      "channel": 1,
+      "channel_uuid": 2,
+      "channel_type": 3,
+      "message_id": 4,
+      "seq": 5,
+      "response": 6
+    },
+    "A2UIResponded": {
+      "other_text": 10,
+      "note": 18,
+      "response_id": 19
+    }
+  }
+}

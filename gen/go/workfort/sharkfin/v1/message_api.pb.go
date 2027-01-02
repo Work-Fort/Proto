@@ -949,12 +949,17 @@ type AnswerQuestionRequest struct {
 	Seq       int64                  `protobuf:"varint,3,opt,name=seq,proto3" json:"seq,omitempty"`
 	// Option IDs.
 	Choices []string `protobuf:"bytes,4,rep,name=choices,proto3" json:"choices,omitempty"`
-	// Free text, where the question allows it.
+	// Free text, where the question allows it. An answer of its own: together with
+	// a choice it is refused unless the question takes several.
 	OtherText *string `protobuf:"bytes,5,opt,name=other_text,json=otherText,proto3,oneof" json:"other_text,omitempty"`
 	// Replaces the caller's own metadata in the posted answer.
 	SenderMetadata *structpb.Struct `protobuf:"bytes,6,opt,name=sender_metadata,json=senderMetadata,proto3" json:"sender_metadata,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Note to the chosen option, by its allow_note and requires_note. It never
+	// stands for other_text, nor the other way around, and is no answer without a
+	// choice. Not the note on a checklist, which is other_text.
+	Note          string `protobuf:"bytes,7,opt,name=note,proto3" json:"note,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *AnswerQuestionRequest) Reset() {
@@ -1027,6 +1032,13 @@ func (x *AnswerQuestionRequest) GetSenderMetadata() *structpb.Struct {
 		return x.SenderMetadata
 	}
 	return nil
+}
+
+func (x *AnswerQuestionRequest) GetNote() string {
+	if x != nil {
+		return x.Note
+	}
+	return ""
 }
 
 // AnswerQuestionResponse is its answer.
@@ -1696,7 +1708,7 @@ const file_workfort_sharkfin_v1_message_api_proto_rawDesc = "" +
 	"\x04type\x18\x03 \x01(\tR\x04type\x12/\n" +
 	"\x14last_read_message_id\x18\x04 \x01(\x03R\x11lastReadMessageId\x12\x1d\n" +
 	"\n" +
-	"updated_at\x18\x05 \x01(\tR\tupdatedAt\"\xf1\x01\n" +
+	"updated_at\x18\x05 \x01(\tR\tupdatedAt\"\x85\x02\n" +
 	"\x15AnswerQuestionRequest\x12\x1d\n" +
 	"\n" +
 	"message_id\x18\x01 \x01(\x03R\tmessageId\x12\x18\n" +
@@ -1705,7 +1717,8 @@ const file_workfort_sharkfin_v1_message_api_proto_rawDesc = "" +
 	"\achoices\x18\x04 \x03(\tR\achoices\x12\"\n" +
 	"\n" +
 	"other_text\x18\x05 \x01(\tH\x00R\totherText\x88\x01\x01\x12@\n" +
-	"\x0fsender_metadata\x18\x06 \x01(\v2\x17.google.protobuf.StructR\x0esenderMetadataB\r\n" +
+	"\x0fsender_metadata\x18\x06 \x01(\v2\x17.google.protobuf.StructR\x0esenderMetadata\x12\x12\n" +
+	"\x04note\x18\a \x01(\tR\x04noteB\r\n" +
 	"\v_other_text\"\xa5\x02\n" +
 	"\x16AnswerQuestionResponse\x12\x1d\n" +
 	"\n" +

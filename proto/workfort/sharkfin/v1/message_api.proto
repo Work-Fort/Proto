@@ -14,8 +14,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sharkfin/v1;shar
 // Reading messages, reactions, read cursors, answers to question cards and
 // attachments (source: Sharkfin pkg/daemon/rest_handlers.go, ws_handler.go,
 // reactions.go, read_cursors.go, prompts.go, checklist.go and media.go).
-// Sending a message, asking and resolving a question, adding a reaction with
-// POST, and uploads are in rest_api.proto.
+// Sending a message, asking and resolving a question, setting the outcome of an
+// answer, adding a reaction with POST, and uploads are in rest_api.proto.
 //
 // REST (Sharkfin). Each path below that starts with M is served as
 // /api/v1/channels/{channel}/messages/{seq} and as /api/v1/messages/{id}:
@@ -218,10 +218,15 @@ message AnswerQuestionRequest {
   int64 seq = 3;
   // Option IDs.
   repeated string choices = 4;
-  // Free text, where the question allows it.
+  // Free text, where the question allows it. An answer of its own: together with
+  // a choice it is refused unless the question takes several.
   optional string other_text = 5;
   // Replaces the caller's own metadata in the posted answer.
   google.protobuf.Struct sender_metadata = 6;
+  // Note to the chosen option, by its allow_note and requires_note. It never
+  // stands for other_text, nor the other way around, and is no answer without a
+  // choice. Not the note on a checklist, which is other_text.
+  string note = 7;
 }
 
 // AnswerQuestionResponse is its answer.

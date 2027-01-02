@@ -208,14 +208,59 @@ message AskQuestionRequest {
   string other_label = 6;
   // Usernames that may answer; empty: any person.
   repeated string for = 7;
+  // Every attachment of the question, in order. With several pictures that
+  // neither media nor an option names, the card shows a gallery: the first one
+  // large, the others as thumbnails below it.
   repeated string attachment_ids = 8;
-  // Attachment shown above the options.
+  // One attachment shown above the options. Stays single: a gallery is
+  // attachment_ids.
   string media = 9;
   google.protobuf.Struct sender_metadata = 10;
   // Who the answers mention instead of the asker.
   repeated string reply_to = 11;
   // Channel name or UUID. Left out over REST, where the path names it.
   string channel = 12;
+  // What the question is about, shown above it. Absent: a plain question card.
+  PromptHeader header = 13;
+  // Where the subject is now, in order. Empty: none are shown.
+  repeated PromptStep steps = 14;
+}
+
+// PromptHeader names the subject of a question card. All of it is plain text,
+// never Markdown or HTML.
+message PromptHeader {
+  string title = 1;
+  string subtitle = 2;
+  // Name of an icon, never a URL. Sharkfin refuses names it doesn't know.
+  string icon = 3;
+  // Label of the link to the subject. Goes with action_url.
+  string action_label = 4;
+  // An https:// URL, or a path in the Fort that starts with one "/" (not "//").
+  // Anything else is refused. Following it never answers the question.
+  string action_url = 5;
+}
+
+// PromptStep is one step of the subject of a question card.
+message PromptStep {
+  // Plain text.
+  string label = 1;
+  // "done", "current" or "upcoming". Any other value is refused.
+  string state = 2;
+}
+
+// PromptOutcome says what an answer led to. It is for display only: it is no part
+// of the answer, and nothing may be decided from it. All text is plain.
+//
+// It doesn't name who answered. That is QuestionAnswer.responder, which Sharkfin
+// verified, so a client can write "You approved this. The work moved to Build."
+// for the responder and use their name for everyone else.
+message PromptOutcome {
+  // What the responder did, to follow "You" or a name: "approved", "sent back".
+  string verb = 1;
+  // One sentence, for example "The work moved to Build."
+  string detail = 2;
+  // Shown instead of the steps of the question. Empty: those stay.
+  repeated PromptStep steps = 3;
 }
 
 // QuestionOption is one choice.
@@ -226,6 +271,12 @@ message QuestionOption {
   // The keys are "image" and "media", not "attachment_id".
   string image = 3;
   string media = 4;
+  // The choice may come with AnswerQuestionRequest.note. Without this or
+  // requires_note, a note is refused.
+  bool allow_note = 5;
+  // The choice needs a note that isn't blank; Sharkfin refuses the answer
+  // otherwise, also from clients that don't know the field. Implies allow_note.
+  bool requires_note = 6;
 }
 
 // QuestionPrompt is a posted question.
@@ -238,6 +289,10 @@ message QuestionPrompt {
   bool other = 6;
   string media = 7;
   string other_label = 8;
+  // As in AskQuestionRequest. Stays as it was asked; what came after the answer
+  // is QuestionAnswer.outcome.
+  PromptHeader header = 9;
+  repeated PromptStep steps = 10;
 }
 
 // AskQuestionResponse is the posted question message.
@@ -265,6 +320,12 @@ message ResolveQuestionRequest {
   repeated string choices = 5;
   // System that resolved it, for example "flow".
   string source = 6;
+  // What the answer led to, stored with it as QuestionAnswer.outcome.
+  PromptOutcome outcome = 7;
+  // Note that the responder gave with the choice in the other system, stored as
+  // QuestionAnswer.note. Refused without choices. The service that resolves it
+  // checked the note, so allow_note and requires_note don't apply here.
+  string note = 8;
 }
 
 // ResolveQuestionResponse is its answer.
@@ -291,6 +352,44 @@ message QuestionAnswer {
   google.protobuf.Timestamp responded_at = 7;
   bool withdrawn = 8;
   optional string reason = 9;
+  // Note that came with the choice. Never the free-text answer, which is
+  // other_text. Empty: none.
+  string note = 10;
+  // Absent until a service says what the answer led to.
+  PromptOutcome outcome = 11;
+  // ID of this answer, for UpdatePromptOutcomeRequest.response_id.
+  int64 id = 12;
+}
+
+// UpdatePromptOutcomeRequest is the body of POST
+// /api/v1/messages/{id}/a2ui-outcome. It sets what an answer led to, once the
+// asker knows: a question answered in Sharkfin can't be resolved again with
+// ResolveQuestionRequest (409).
+//
+// Only the asker may send it, by the stable identity that posted the question;
+// anyone else gets 403, prompt resolvers included. A question without an answer
+// gets 409.
+//
+// It replaces the whole outcome and nothing else: the choices, note, responder and
+// time of the answer stay, no message is posted, and a2ui.responded isn't sent
+// again. Open clients get PromptOutcomeUpdated on /ws; there is no webhook. The same
+// request again changes nothing, gets the same answer and sends no event.
+message UpdatePromptOutcomeRequest {
+  // Required.
+  PromptOutcome outcome = 1;
+  // QuestionAnswer.id of the answer that the outcome is for. 409 when the question
+  // has another one. 0: whichever answer it has.
+  int64 response_id = 2;
+}
+
+// UpdatePromptOutcomeResponse is its answer.
+message UpdatePromptOutcomeResponse {
+  int64 message_id = 1;
+  int64 seq = 2;
+  string channel = 3;
+  string channel_uuid = 4;
+  // The recorded answer with the new outcome.
+  QuestionAnswer response = 5;
 }
 
 // MediaConfig is the answer of GET /api/v1/media/config. Only enabled is sent
