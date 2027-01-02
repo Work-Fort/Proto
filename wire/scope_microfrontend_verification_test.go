@@ -636,8 +636,9 @@ func TestVerificationIngest(t *testing.T) {
 	}
 }
 
-// A publisher has no field to state a result in. CatalogApp.verification is only for
-// Armory to write, and a manifest that has it is refused (TestArmoryManifestInput).
+// A publisher has no field to state a result in. verification and security_scan are only
+// for Armory to write, and a manifest that has one is refused (TestArmoryManifestInput,
+// TestArmoryEntryDigestRefusedInManifest).
 func TestPublishersCannotStateVerification(t *testing.T) {
 	seen := map[protoreflect.FullName]bool{}
 	var walk func(protoreflect.MessageDescriptor)
@@ -648,10 +649,14 @@ func TestPublishersCannotStateVerification(t *testing.T) {
 		seen[md.FullName()] = true
 		for i := range md.Fields().Len() {
 			fd := md.Fields().Get(i)
-			if fd.FullName() == "workfort.armory.v1.CatalogApp.verification" {
+			if slices.Contains([]protoreflect.FullName{
+				"workfort.armory.v1.CatalogApp.verification",
+				"workfort.armory.v1.CatalogApp.security_scan",
+				"workfort.armory.v1.CatalogWorkflow.security_scan",
+			}, fd.FullName()) {
 				continue
 			}
-			for _, word := range []string{"verif", "report", "outcome", "verdict", "evidence", "attempt"} {
+			for _, word := range []string{"scan", "verif", "report", "outcome", "verdict", "evidence", "attempt"} {
 				if strings.Contains(string(fd.Name()), word) {
 					t.Errorf("%s", fd.FullName())
 				}

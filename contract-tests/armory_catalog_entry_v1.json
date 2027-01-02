@@ -58,7 +58,8 @@
     "icon_url",
     "verification",
     "entry_digest",
-    "release_artifacts"
+    "release_artifacts",
+    "security_scan"
   ],
   "entries": [
     {
@@ -3389,6 +3390,197 @@
             }
           ]
         }
+      },
+      "status": 422,
+      "code": "invalid_manifest"
+    },
+    {
+      "id": "security-scan",
+      "title": "With a security scan",
+      "request": "CreateSubmissionRequest",
+      "app": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "security_scan": {
+          "status": "passed",
+          "scanner_version": "1.4.0",
+          "policy_version": "1.0.0",
+          "db_version": "2027-01-02T00:00:00Z",
+          "scanned_at": "2027-01-02T03:04:05Z",
+          "severity_counts": {
+            "critical": 0,
+            "high": 0,
+            "medium": 0,
+            "low": 0,
+            "info": 0
+          },
+          "missing_coverage": [
+            "static_content"
+          ],
+          "waived": false
+        }
+      },
+      "status": 422,
+      "code": "invalid_manifest"
+    },
+    {
+      "id": "null-security-scan",
+      "title": "With a security scan that is null",
+      "request": "CreateSubmissionRequest",
+      "app": {
+        "id": "example-app",
+        "name": "example-app",
+        "label": "Example App",
+        "version": "0.1.0",
+        "tagline": "Sample third-party WorkFort MFE app",
+        "description": "Demonstrates pinned OCI images, data + bind mounts, OIDC placeholders, and generated secrets.",
+        "category": "productivity",
+        "author": {
+          "name": "Example Org",
+          "url": "https://example.org"
+        },
+        "license": "Apache-2.0",
+        "repo_url": "https://github.com/example-org/example-app",
+        "docs_url": "https://example.org/docs",
+        "min_voidable_ui": "0.37.0",
+        "min_scope_version": "0.37.0",
+        "commands": [
+          {
+            "name": "example",
+            "description": "Create an example",
+            "usage": "<title>"
+          },
+          {
+            "name": "example-list",
+            "description": "List your examples"
+          }
+        ],
+        "container": {
+          "image": "ghcr.io/example-org/example-app:0.1.0@sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+          "platforms": [
+            "linux/amd64",
+            "linux/arm64"
+          ],
+          "port": 8080,
+          "health_path": "/ui/health",
+          "volumes": [
+            {
+              "name": "data",
+              "mount_path": "/data",
+              "kind": "data",
+              "read_only": false,
+              "description": "Persistent application state",
+              "required": true
+            },
+            {
+              "name": "library",
+              "mount_path": "/library",
+              "kind": "bind",
+              "read_only": true,
+              "required": true,
+              "description": "Host directory containing read-only source files"
+            },
+            {
+              "name": "extras",
+              "mount_path": "/extras",
+              "kind": "bind",
+              "read_only": true,
+              "required": false,
+              "description": "Optional host directory"
+            }
+          ],
+          "env": [
+            {
+              "name": "OIDC_ISSUER",
+              "required": true,
+              "default": "${WORKFORT_OIDC_ISSUER}",
+              "description": "Fort OIDC issuer URL"
+            },
+            {
+              "name": "MEDIA_SIGNING_KEY",
+              "required": true,
+              "secret": true,
+              "generate": "random32",
+              "description": "HMAC key for short-lived signed media URLs"
+            }
+          ]
+        },
+        "security_scan": null
       },
       "status": 422,
       "code": "invalid_manifest"

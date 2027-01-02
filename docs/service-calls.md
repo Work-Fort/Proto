@@ -556,6 +556,7 @@ exists here and at least one side still uses a hand-written struct.
 | Flow → Scope's verifier, and back | one attempt to verify a microfrontend: the request goes into an offline job without credentials, the report comes out as a file | `MicrofrontendVerificationRequest`, `MicrofrontendVerificationReport` (`scope/v1/microfrontend_verification.proto`) | Defined; new here |
 | Clients → Armory | verification results, for the owner and admins: `GET /api/v1/submissions/{id}/verifications`, `GET /api/v1/admin/submissions/{id}/verifications`, `GET /api/v1/verifications/{id}`, `POST /api/v1/verifications/{id}/evidence/{evidence_id}/url`; for admins `GET /api/v1/admin/verifications/regressions`; see [Reading verification results](#reading-verification-results) | `ListVerificationsRequest`, `ListVerificationsResponse`, `GetVerificationRequest`, `GetVerificationResponse`, `CreateEvidenceDownloadUrlRequest`, `EvidenceDownloadUrlResponse` (`armory/v1/verification.proto`), `ListCandidateRegressionsRequest`, `ListCandidateRegressionsResponse` (`armory/v1/api.proto`) | Defined; new here |
 | Flow → Armory | `POST /api/v1/verifications`: the report for one submission revision | `IngestVerificationRequest`, `IngestVerificationResponse` (`armory/v1/verification.proto`) | Defined; new here |
+| Scan coordinator → Armory | `POST /api/v1/security-scans`: the security report for one submission revision; see [Security scans](#security-scans) | `IngestSecurityScanRequest`, `IngestSecurityScanResponse`, `SecurityScanReport` (`armory/v1/security_scan.proto`) | Defined; new here |
 | Clients → Factory | container registry control API: namespaces, image repositories, images, pins, tag policy, retention policy with preview and apply, repository storage, garbage collection (`/api/v1/...`); `/v2/` is standard OCI and needs no type here | `factory/v1/registry.proto`, `factory/v1/retention.proto` | Defined; new here |
 | Clients → Starport | hosted apps: installations, revisions, rollouts, database backup and restore, one-shot jobs, operations (`/api/v1/projects/{project_id}/installations...`); requests are read strictly. Creating and rolling out copy images from an Armory catalog to Factory only for the entries in `artifact_imports` (`CatalogArtifactImportIntent`), never because of a `catalog_source`; the catalog must be one that the Fort approves in Pylon | `starport/v1/starport.proto` | Defined; new here |
 | Clients → Uplink | mail: providers, domains, sender identities, suppressions, mailboxes, quotas, send authorizations of agents and quarantine; the import of a whole IMAP or POP3 inbox into one mailbox; deliveries, drafts and submissions; change events (`/v1/events`, WebSocket `/v1/events/stream`); requests are read strictly; see [Mail in Uplink](#mail-in-uplink) | `uplink/v1/admin.proto`, `uplink/v1/inbox_import.proto`, `uplink/v1/mail.proto`, `uplink/v1/events.proto` | Defined; new here |
@@ -1364,6 +1365,33 @@ everyone. The rules are in
   it is `null`, and never stores it in one, so no manifest digest changes. The version
   behind the catalog's `ETag` rises in the same transaction as the record, and only if the
   public facts change.
+
+### Security scans
+
+Armory decides about publication with security scans too. They are apart from the tests
+above: neither result stands in for the other. The rules are in
+[`security_scan.proto`](../proto/workfort/armory/v1/security_scan.proto) and
+`CatalogSecurityScan` in [`catalog.proto`](../proto/workfort/armory/v1/catalog.proto), with
+cases in [`armory_security_scan_v1.json`](../contract-tests/armory_security_scan_v1.json):
+
+- **Only the coordinator hands in.** The scan runs in an isolated job without a credential.
+  Publishers have no field for a result, and a manifest with the key `security_scan` is
+  refused (`422`, `invalid_manifest`).
+- **Bound to the bytes.** A report names the submission revision, its `entry_digest`, and
+  the digests of every platform of an image or of a workflow's bundle and pictures. Armory
+  compares them with what it has (`subject_mismatch`).
+- **Fail closed.** Armory works the status out again with the policy that it trusts itself. A
+  check that the policy needs is either completed or in `missing_coverage`, and then the
+  result is no pass. Critical and high findings are always in the report.
+- **Newer versions win, not later arrivals.** The current record is the one with the newest
+  policy, scanner and data, and then the latest scan. An old result that comes late replaces
+  nothing, and a failure replaces a pass.
+- **Redacted.** A finding says what kind of secret is where, never the secret. Reports and
+  evidence are only for the owner and admins.
+- **Public summary.** `security_scan` of an app or workflow has the status, versions, time,
+  counts and what wasn't checked. Absent means unscanned, never passed. A waiver is shown
+  with its reason and leaves the status "failed". It is in no `entry_digest`, so a new scan
+  changes the `ETag` but not what an installation is pinned to. It uninstalls nothing.
 
 ### Release artifact delivery
 
