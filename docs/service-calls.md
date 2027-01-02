@@ -496,6 +496,7 @@ exists here and at least one side still uses a hand-written struct.
 | Scope → Pylon | services, discovery, health | `ServiceList`, `DiscoveryResponse` | Typed |
 | Scope → Pylon | the Fort's OIDC audience and key set URL, from `GET /api/services` only, never from `GET /api/discovery` | `ServiceList.oidc_audience`, `ServiceList.oidc_jwks_url` (`pylon/v1/service.proto`) | Defined; new here |
 | Scope → Pylon | how to renew the Fort's CA certificates, from `GET /api/services` only, never from `GET /api/discovery`; operators set it (`/api/admin/certificate-renewal`) | `ServiceList.certificate_renewal` (`common/v1/certificate_renewal_descriptor.proto`) | Defined; new here |
+| Scope → Pylon | the Fort's custom icon: its description from `GET /api/services` only, never from `GET /api/discovery`, and the picture (`/api/fort-icon`) | `ServiceList.fort_icon`, `FortIconInfo` (`pylon/v1/service.proto`), `FortIconUpdated` (`pylon/v1/fort_icon.proto`); the picture is not JSON | Defined; new here |
 | Scope, Starport → Pylon | app catalogs that the Fort approves (`GET /api/catalog-sources`); Scope also changes them, for operators (`/api/admin/catalog-sources`) | `pylon/v1/catalog_source.proto` | Defined; new here |
 | Scope → Pylon | usage telemetry and update notice settings (`/api/admin/telemetry`, `/api/admin/update-notices`) | `pylon/v1/telemetry.proto`, `pylon/v1/update_notices.proto` | Defined; new here |
 | Scope → Pylon | shared WorkFort UI: `GET /api/shared-ui/manifest`, then the files under `/api/shared-ui/builds/{build_id}/` | `SharedUIManifest` (`pylon/v1/shared_ui.proto`); the files are not JSON | Defined; new here |
@@ -3249,7 +3250,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 
 ### Pylon
 
-Errors of the calls under `/api/admin/`, sign-in errors (`401`) on every path, and the `500`
+Errors of the calls under `/api/admin/` and of `/api/fort-icon`, sign-in errors (`401`) on every path, and the `500`
 answers of the route, network policy, endpoint and certificate settings APIs under `/v1` are
 `AdminError` ([`admin_error.proto`](../proto/workfort/pylon/v1/admin_error.proto)).
 
@@ -3298,6 +3299,9 @@ answers of the route, network policy, endpoint and certificate settings APIs und
 | POST | `/api/arcade/launch` | `CreateGameLaunchRequest` → `CreateGameLaunchResponse` |
 | GET | `/api/catalog-sources` | `ListCatalogSourcesResponse` |
 | GET | `/api/discovery` | `DiscoveryResponse` |
+| GET | `/api/fort-icon` | None: PNG picture |
+| PUT | `/api/fort-icon` | Raw picture bytes → `FortIconInfo` |
+| DELETE | `/api/fort-icon` | None: no JSON body |
 | GET | `/api/services` | `ServiceList` |
 | GET | `/api/shared-ui/builds/{build_id}/{path...}` | None: web assets |
 | GET | `/api/shared-ui/manifest` | `SharedUIManifest` |

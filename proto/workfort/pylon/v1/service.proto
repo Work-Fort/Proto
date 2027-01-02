@@ -132,6 +132,35 @@ message ServiceList {
   //
   // PUT creates or replaces the whole descriptor. Errors are AdminError.
   workfort.common.v1.CertificateRenewalDescriptor certificate_renewal = 6;
+  // The fort's custom icon, and whether this caller may change it
+  // (fort_icon.proto). Pylon always sends it, also without an icon, and takes it
+  // only from its own database, never from a service's /ui/health. The
+  // unauthenticated /api/discovery doesn't have it. Absent only from a Pylon that
+  // doesn't support fort icons.
+  FortIconInfo fort_icon = 7;
+}
+
+// FortIconInfo describes the fort's custom icon to one caller. It is
+// ServiceList.fort_icon and the answer of `PUT /api/fort-icon`; the routes and
+// rules are in fort_icon.proto.
+message FortIconInfo {
+  // SHA-256 that identifies the icon, as 64 lowercase hex digits. It changes
+  // when the icon does. Omitted when no icon is set: clients then show the
+  // default WorkFort icon.
+  optional string sha256 = 1;
+  // Sizes that `GET /api/fort-icon?size=<N>` has, in pixels, ascending: 16, 24,
+  // 32, 48, 64, 128, 256 and 512. Empty when no icon is set.
+  repeated uint32 sizes = 2;
+  // Whether the caller who asked may set and remove the icon: true for the roles
+  // operator, super_admin and fort_icon (policy_admin.proto). Pylon works it out
+  // from that caller's own credentials, also when no icon is set, so a client
+  // knows whether to offer adding one. A service that asks for somebody else must
+  // use that person's credentials, never its own. False is left out of the JSON,
+  // so read a missing can_edit as false. Only a hint for the UI: Pylon checks
+  // every PUT and DELETE itself.
+  bool can_edit = 3;
+  // When the icon was last set. Omitted when no icon is set.
+  optional google.protobuf.Timestamp updated_at = 4;
 }
 
 // OidcDiscovery is the `oidc` object of `GET /api/discovery`.

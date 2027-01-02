@@ -1,0 +1,212 @@
+{
+  "version": 1,
+  "description": "Contract vectors for workfort.pylon.v1.ServiceList.fort_icon, FortIconInfo and FortIconUpdated (event fort_icon.updated). The rules are in proto/workfort/pylon/v1/service.proto and fort_icon.proto. All names and values are synthetic. `has_icon` and `can_edit` are what a reader gets from `body`. `written` is the body when it is written again, if it differs.",
+  "sizes": [16, 24, 32, 48, 64, 128, 256, 512],
+  "service_lists": [
+    {
+      "id": "set-editor",
+      "title": "An icon is set and the caller may change it",
+      "body": {
+        "services": [
+          {
+            "name": "wiki",
+            "label": "Wiki",
+            "route": "/wiki",
+            "base_url": "https://wiki.example.com",
+            "ui": true,
+            "connected": true
+          }
+        ],
+        "fort_icon": {
+          "sha256": "3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c",
+          "sizes": [16, 24, 32, 48, 64, 128, 256, 512],
+          "can_edit": true,
+          "updated_at": "2027-01-02T09:30:00Z"
+        }
+      },
+      "has_icon": true,
+      "can_edit": true
+    },
+    {
+      "id": "set-viewer",
+      "title": "An icon is set and the caller may only see it",
+      "body": {
+        "services": [
+          {
+            "name": "wiki",
+            "label": "Wiki",
+            "route": "/wiki",
+            "base_url": "https://wiki.example.com",
+            "ui": true,
+            "connected": true
+          }
+        ],
+        "fort_icon": {
+          "sha256": "3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c",
+          "sizes": [16, 24, 32, 48, 64, 128, 256, 512],
+          "updated_at": "2027-01-02T09:30:00Z"
+        }
+      },
+      "has_icon": true,
+      "can_edit": false
+    },
+    {
+      "id": "unset-editor",
+      "title": "No icon yet; the caller may add one",
+      "body": {
+        "services": [
+          {
+            "name": "wiki",
+            "label": "Wiki",
+            "route": "/wiki",
+            "base_url": "https://wiki.example.com",
+            "ui": true,
+            "connected": true
+          }
+        ],
+        "fort_icon": {
+          "can_edit": true
+        }
+      },
+      "has_icon": false,
+      "can_edit": true
+    },
+    {
+      "id": "unset-viewer",
+      "title": "No icon, and the caller may not add one; fort_icon is still there",
+      "body": {
+        "services": [
+          {
+            "name": "wiki",
+            "label": "Wiki",
+            "route": "/wiki",
+            "base_url": "https://wiki.example.com",
+            "ui": true,
+            "connected": true
+          }
+        ],
+        "fort_icon": {}
+      },
+      "has_icon": false,
+      "can_edit": false
+    },
+    {
+      "id": "unset-viewer-explicit",
+      "title": "False and empty mean the same as absent and are not written",
+      "body": {
+        "services": [
+          {
+            "name": "wiki",
+            "label": "Wiki",
+            "route": "/wiki",
+            "base_url": "https://wiki.example.com",
+            "ui": true,
+            "connected": true
+          }
+        ],
+        "fort_icon": {
+          "sizes": [],
+          "can_edit": false
+        }
+      },
+      "written": {
+        "services": [
+          {
+            "name": "wiki",
+            "label": "Wiki",
+            "route": "/wiki",
+            "base_url": "https://wiki.example.com",
+            "ui": true,
+            "connected": true
+          }
+        ],
+        "fort_icon": {}
+      },
+      "has_icon": false,
+      "can_edit": false
+    }
+  ],
+  "icon_infos": [
+    {
+      "id": "put-answer",
+      "title": "The answer of PUT /api/fort-icon",
+      "body": {
+        "sha256": "3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c",
+        "sizes": [16, 24, 32, 48, 64, 128, 256, 512],
+        "can_edit": true,
+        "updated_at": "2027-01-02T09:30:00Z"
+      },
+      "has_icon": true,
+      "can_edit": true
+    },
+    {
+      "id": "set-explicit-false",
+      "title": "can_edit false is not written",
+      "body": {
+        "sha256": "3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c",
+        "sizes": [16, 24, 32, 48, 64, 128, 256, 512],
+        "can_edit": false,
+        "updated_at": "2027-01-02T09:30:00Z"
+      },
+      "written": {
+        "sha256": "3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c",
+        "sizes": [16, 24, 32, 48, 64, 128, 256, 512],
+        "updated_at": "2027-01-02T09:30:00Z"
+      },
+      "has_icon": true,
+      "can_edit": false
+    }
+  ],
+  "events": [
+    {
+      "id": "updated",
+      "title": "A new icon",
+      "body": {
+        "type": "fort_icon.updated",
+        "timestamp": "2027-01-02T09:30:00Z",
+        "data": {
+          "meta": {
+            "source": "pylon",
+            "subject": "home"
+          },
+          "fort": "home",
+          "sha256": "3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c3b0c",
+          "sizes": [16, 24, 32, 48, 64, 128, 256, 512],
+          "actor": {
+            "id": "u_1",
+            "username": "sam",
+            "kind": "user"
+          },
+          "occurred_at": "2027-01-02T09:30:00Z",
+          "metadata": {
+            "via": "api"
+          }
+        }
+      },
+      "cleared": false
+    },
+    {
+      "id": "cleared",
+      "title": "The icon was removed",
+      "body": {
+        "type": "fort_icon.updated",
+        "timestamp": "2027-01-02T09:30:00Z",
+        "data": {
+          "meta": {
+            "source": "pylon",
+            "subject": "home"
+          },
+          "fort": "home",
+          "cleared": true,
+          "actor": {
+            "id": "u_1",
+            "username": "sam",
+            "kind": "user"
+          },
+          "occurred_at": "2027-01-02T09:30:00Z"
+        }
+      },
+      "cleared": true
+    }
+  ]
+}

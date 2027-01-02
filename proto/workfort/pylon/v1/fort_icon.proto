@@ -1,0 +1,77 @@
+syntax = "proto3";
+
+package workfort.pylon.v1;
+
+import "google/protobuf/struct.proto";
+import "google/protobuf/timestamp.proto";
+import "workfort/common/v1/refs.proto";
+import "workfort/common/v1/webhook.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/pylon/v1;pylonv1";
+
+// Fort icon: a custom picture for the whole fort, kept in Pylon's database.
+// Without one, clients show the default WorkFort icon.
+//
+// Endpoints (with the caller's sign-in or mTLS identity; never anonymous):
+//
+//   GET    /api/services              -> ServiceList.fort_icon (service.proto)
+//   GET    /api/fort-icon?size=<N>    -> the PNG in that size, not JSON
+//   PUT    /api/fort-icon             the picture's raw bytes, not JSON
+//                                       -> FortIconInfo
+//   DELETE /api/fort-icon             no body (204)
+//
+// The unauthenticated GET /api/discovery has nothing about the icon.
+//
+// Who may do what
+// ---------------
+// Every authenticated caller may read the icon. PUT and DELETE need the role
+// operator, super_admin or fort_icon (policy_admin.proto); anyone else gets 403.
+// The role fort_icon allows only these two calls, and nothing under /api/admin/.
+// FortIconInfo.can_edit tells the caller whether they have one of these roles.
+//
+// Reading
+// -------
+// size is required and is one of 16, 24, 32, 48, 64, 128, 256 and 512: the width
+// and height in pixels. Any other value gets 400. Without an icon the answer is
+// 404. Every answer with the picture has:
+//
+//   Content-Type: image/png
+//   Cache-Control: private, no-cache
+//   ETag: a strong validator of this size's bytes
+//   X-Content-Type-Options: nosniff
+//   Content-Security-Policy: default-src 'none'; sandbox
+//
+// Pylon checks the caller's sign-in before it looks at If-None-Match. So a caller
+// who isn't signed in gets 401, never 304, also for a picture that the browser
+// still has. The answer is never "immutable", because a cached copy must not
+// outlive a sign-out or a change of account.
+//
+// Writing
+// -------
+// PUT takes one PNG, JPEG or WebP picture. Pylon goes by the bytes, not by the
+// request's Content-Type, and refuses everything else, such as SVG, and a
+// picture that is too large, before it decodes the pixels. It crops the picture
+// to a square and encodes it again as a new PNG in each size, without the
+// original's metadata. The new icon replaces the old one in one step; after a
+// refused PUT the old one is unchanged.
+//
+// Every change sends the event fort_icon.updated (FortIconUpdated).
+//
+// Errors are AdminError (admin_error.proto).
+
+// FortIconUpdated is the `fort_icon.updated` event. It has no can_edit, which
+// depends on who asks: read ServiceList.fort_icon for that.
+message FortIconUpdated {
+  workfort.common.v1.EventMeta meta = 1;
+  optional string fort = 2;
+  // True when `DELETE /api/fort-icon` removed the icon.
+  bool cleared = 3;
+  // FortIconInfo.sha256 of the new icon; set when cleared is false.
+  optional string sha256 = 4;
+  // FortIconInfo.sizes of the new icon; empty when cleared is true.
+  repeated uint32 sizes = 5;
+  workfort.common.v1.ActorRef actor = 6;
+  google.protobuf.Timestamp occurred_at = 7;
+  // Schemaless escape hatch.
+  google.protobuf.Struct metadata = 8;
+}

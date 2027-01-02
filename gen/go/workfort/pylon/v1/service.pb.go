@@ -334,8 +334,14 @@ type ServiceList struct {
 	//
 	// PUT creates or replaces the whole descriptor. Errors are AdminError.
 	CertificateRenewal *v1.CertificateRenewalDescriptor `protobuf:"bytes,6,opt,name=certificate_renewal,json=certificateRenewal,proto3" json:"certificate_renewal,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// The fort's custom icon, and whether this caller may change it
+	// (fort_icon.proto). Pylon always sends it, also without an icon, and takes it
+	// only from its own database, never from a service's /ui/health. The
+	// unauthenticated /api/discovery doesn't have it. Absent only from a Pylon that
+	// doesn't support fort icons.
+	FortIcon      *FortIconInfo `protobuf:"bytes,7,opt,name=fort_icon,json=fortIcon,proto3" json:"fort_icon,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *ServiceList) Reset() {
@@ -410,6 +416,97 @@ func (x *ServiceList) GetCertificateRenewal() *v1.CertificateRenewalDescriptor {
 	return nil
 }
 
+func (x *ServiceList) GetFortIcon() *FortIconInfo {
+	if x != nil {
+		return x.FortIcon
+	}
+	return nil
+}
+
+// FortIconInfo describes the fort's custom icon to one caller. It is
+// ServiceList.fort_icon and the answer of `PUT /api/fort-icon`; the routes and
+// rules are in fort_icon.proto.
+type FortIconInfo struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// SHA-256 that identifies the icon, as 64 lowercase hex digits. It changes
+	// when the icon does. Omitted when no icon is set: clients then show the
+	// default WorkFort icon.
+	Sha256 *string `protobuf:"bytes,1,opt,name=sha256,proto3,oneof" json:"sha256,omitempty"`
+	// Sizes that `GET /api/fort-icon?size=<N>` has, in pixels, ascending: 16, 24,
+	// 32, 48, 64, 128, 256 and 512. Empty when no icon is set.
+	Sizes []uint32 `protobuf:"varint,2,rep,packed,name=sizes,proto3" json:"sizes,omitempty"`
+	// Whether the caller who asked may set and remove the icon: true for the roles
+	// operator, super_admin and fort_icon (policy_admin.proto). Pylon works it out
+	// from that caller's own credentials, also when no icon is set, so a client
+	// knows whether to offer adding one. A service that asks for somebody else must
+	// use that person's credentials, never its own. False is left out of the JSON,
+	// so read a missing can_edit as false. Only a hint for the UI: Pylon checks
+	// every PUT and DELETE itself.
+	CanEdit bool `protobuf:"varint,3,opt,name=can_edit,json=canEdit,proto3" json:"can_edit,omitempty"`
+	// When the icon was last set. Omitted when no icon is set.
+	UpdatedAt     *timestamppb.Timestamp `protobuf:"bytes,4,opt,name=updated_at,json=updatedAt,proto3,oneof" json:"updated_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *FortIconInfo) Reset() {
+	*x = FortIconInfo{}
+	mi := &file_workfort_pylon_v1_service_proto_msgTypes[2]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FortIconInfo) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FortIconInfo) ProtoMessage() {}
+
+func (x *FortIconInfo) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_pylon_v1_service_proto_msgTypes[2]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FortIconInfo.ProtoReflect.Descriptor instead.
+func (*FortIconInfo) Descriptor() ([]byte, []int) {
+	return file_workfort_pylon_v1_service_proto_rawDescGZIP(), []int{2}
+}
+
+func (x *FortIconInfo) GetSha256() string {
+	if x != nil && x.Sha256 != nil {
+		return *x.Sha256
+	}
+	return ""
+}
+
+func (x *FortIconInfo) GetSizes() []uint32 {
+	if x != nil {
+		return x.Sizes
+	}
+	return nil
+}
+
+func (x *FortIconInfo) GetCanEdit() bool {
+	if x != nil {
+		return x.CanEdit
+	}
+	return false
+}
+
+func (x *FortIconInfo) GetUpdatedAt() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdatedAt
+	}
+	return nil
+}
+
 // OidcDiscovery is the `oidc` object of `GET /api/discovery`.
 type OidcDiscovery struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -422,7 +519,7 @@ type OidcDiscovery struct {
 
 func (x *OidcDiscovery) Reset() {
 	*x = OidcDiscovery{}
-	mi := &file_workfort_pylon_v1_service_proto_msgTypes[2]
+	mi := &file_workfort_pylon_v1_service_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -434,7 +531,7 @@ func (x *OidcDiscovery) String() string {
 func (*OidcDiscovery) ProtoMessage() {}
 
 func (x *OidcDiscovery) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_pylon_v1_service_proto_msgTypes[2]
+	mi := &file_workfort_pylon_v1_service_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -447,7 +544,7 @@ func (x *OidcDiscovery) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use OidcDiscovery.ProtoReflect.Descriptor instead.
 func (*OidcDiscovery) Descriptor() ([]byte, []int) {
-	return file_workfort_pylon_v1_service_proto_rawDescGZIP(), []int{2}
+	return file_workfort_pylon_v1_service_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *OidcDiscovery) GetIssuerUrl() string {
@@ -482,7 +579,7 @@ type DiscoveryResponse struct {
 
 func (x *DiscoveryResponse) Reset() {
 	*x = DiscoveryResponse{}
-	mi := &file_workfort_pylon_v1_service_proto_msgTypes[3]
+	mi := &file_workfort_pylon_v1_service_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -494,7 +591,7 @@ func (x *DiscoveryResponse) String() string {
 func (*DiscoveryResponse) ProtoMessage() {}
 
 func (x *DiscoveryResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_pylon_v1_service_proto_msgTypes[3]
+	mi := &file_workfort_pylon_v1_service_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -507,7 +604,7 @@ func (x *DiscoveryResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DiscoveryResponse.ProtoReflect.Descriptor instead.
 func (*DiscoveryResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_pylon_v1_service_proto_rawDescGZIP(), []int{3}
+	return file_workfort_pylon_v1_service_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *DiscoveryResponse) GetFort() string {
@@ -542,7 +639,7 @@ type ServiceConnected struct {
 
 func (x *ServiceConnected) Reset() {
 	*x = ServiceConnected{}
-	mi := &file_workfort_pylon_v1_service_proto_msgTypes[4]
+	mi := &file_workfort_pylon_v1_service_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -554,7 +651,7 @@ func (x *ServiceConnected) String() string {
 func (*ServiceConnected) ProtoMessage() {}
 
 func (x *ServiceConnected) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_pylon_v1_service_proto_msgTypes[4]
+	mi := &file_workfort_pylon_v1_service_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -567,7 +664,7 @@ func (x *ServiceConnected) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ServiceConnected.ProtoReflect.Descriptor instead.
 func (*ServiceConnected) Descriptor() ([]byte, []int) {
-	return file_workfort_pylon_v1_service_proto_rawDescGZIP(), []int{4}
+	return file_workfort_pylon_v1_service_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *ServiceConnected) GetMeta() *v1.EventMeta {
@@ -641,7 +738,7 @@ type ServiceDisconnected struct {
 
 func (x *ServiceDisconnected) Reset() {
 	*x = ServiceDisconnected{}
-	mi := &file_workfort_pylon_v1_service_proto_msgTypes[5]
+	mi := &file_workfort_pylon_v1_service_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -653,7 +750,7 @@ func (x *ServiceDisconnected) String() string {
 func (*ServiceDisconnected) ProtoMessage() {}
 
 func (x *ServiceDisconnected) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_pylon_v1_service_proto_msgTypes[5]
+	mi := &file_workfort_pylon_v1_service_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -666,7 +763,7 @@ func (x *ServiceDisconnected) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ServiceDisconnected.ProtoReflect.Descriptor instead.
 func (*ServiceDisconnected) Descriptor() ([]byte, []int) {
-	return file_workfort_pylon_v1_service_proto_rawDescGZIP(), []int{5}
+	return file_workfort_pylon_v1_service_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *ServiceDisconnected) GetMeta() *v1.EventMeta {
@@ -777,14 +874,23 @@ const file_workfort_pylon_v1_service_proto_rawDesc = "" +
 	"\b_ui_hashB\x10\n" +
 	"\x0e_commands_pathB\r\n" +
 	"\v_project_idB\v\n" +
-	"\t_route_id\"\xfa\x02\n" +
+	"\t_route_id\"\xb8\x03\n" +
 	"\vServiceList\x12;\n" +
 	"\bservices\x18\x01 \x03(\v2\x1f.workfort.pylon.v1.ServiceEntryR\bservices\x12L\n" +
 	"\x10ceremony_origins\x18\x02 \x03(\v2!.workfort.pylon.v1.CeremonyOriginR\x0fceremonyOrigins\x124\n" +
 	"\x16preview_origin_pattern\x18\x03 \x01(\tR\x14previewOriginPattern\x12#\n" +
 	"\roidc_audience\x18\x04 \x01(\tR\foidcAudience\x12\"\n" +
 	"\roidc_jwks_url\x18\x05 \x01(\tR\voidcJwksUrl\x12a\n" +
-	"\x13certificate_renewal\x18\x06 \x01(\v20.workfort.common.v1.CertificateRenewalDescriptorR\x12certificateRenewal\"c\n" +
+	"\x13certificate_renewal\x18\x06 \x01(\v20.workfort.common.v1.CertificateRenewalDescriptorR\x12certificateRenewal\x12<\n" +
+	"\tfort_icon\x18\a \x01(\v2\x1f.workfort.pylon.v1.FortIconInfoR\bfortIcon\"\xb6\x01\n" +
+	"\fFortIconInfo\x12\x1b\n" +
+	"\x06sha256\x18\x01 \x01(\tH\x00R\x06sha256\x88\x01\x01\x12\x14\n" +
+	"\x05sizes\x18\x02 \x03(\rR\x05sizes\x12\x19\n" +
+	"\bcan_edit\x18\x03 \x01(\bR\acanEdit\x12>\n" +
+	"\n" +
+	"updated_at\x18\x04 \x01(\v2\x1a.google.protobuf.TimestampH\x01R\tupdatedAt\x88\x01\x01B\t\n" +
+	"\a_sha256B\r\n" +
+	"\v_updated_at\"c\n" +
 	"\rOidcDiscovery\x12\x1d\n" +
 	"\n" +
 	"issuer_url\x18\x01 \x01(\tR\tissuerUrl\x12\x1b\n" +
@@ -839,46 +945,49 @@ func file_workfort_pylon_v1_service_proto_rawDescGZIP() []byte {
 	return file_workfort_pylon_v1_service_proto_rawDescData
 }
 
-var file_workfort_pylon_v1_service_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_workfort_pylon_v1_service_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_workfort_pylon_v1_service_proto_goTypes = []any{
 	(*ServiceEntry)(nil),                    // 0: workfort.pylon.v1.ServiceEntry
 	(*ServiceList)(nil),                     // 1: workfort.pylon.v1.ServiceList
-	(*OidcDiscovery)(nil),                   // 2: workfort.pylon.v1.OidcDiscovery
-	(*DiscoveryResponse)(nil),               // 3: workfort.pylon.v1.DiscoveryResponse
-	(*ServiceConnected)(nil),                // 4: workfort.pylon.v1.ServiceConnected
-	(*ServiceDisconnected)(nil),             // 5: workfort.pylon.v1.ServiceDisconnected
-	nil,                                     // 6: workfort.pylon.v1.ServiceEntry.NotificationSoundsEntry
-	nil,                                     // 7: workfort.pylon.v1.ServiceEntry.CapabilityBasePathsEntry
-	nil,                                     // 8: workfort.pylon.v1.ServiceConnected.LabelsEntry
-	nil,                                     // 9: workfort.pylon.v1.ServiceDisconnected.LabelsEntry
-	(*structpb.Struct)(nil),                 // 10: google.protobuf.Struct
-	(*CeremonyOrigin)(nil),                  // 11: workfort.pylon.v1.CeremonyOrigin
-	(*v1.CertificateRenewalDescriptor)(nil), // 12: workfort.common.v1.CertificateRenewalDescriptor
-	(*v1.EventMeta)(nil),                    // 13: workfort.common.v1.EventMeta
+	(*FortIconInfo)(nil),                    // 2: workfort.pylon.v1.FortIconInfo
+	(*OidcDiscovery)(nil),                   // 3: workfort.pylon.v1.OidcDiscovery
+	(*DiscoveryResponse)(nil),               // 4: workfort.pylon.v1.DiscoveryResponse
+	(*ServiceConnected)(nil),                // 5: workfort.pylon.v1.ServiceConnected
+	(*ServiceDisconnected)(nil),             // 6: workfort.pylon.v1.ServiceDisconnected
+	nil,                                     // 7: workfort.pylon.v1.ServiceEntry.NotificationSoundsEntry
+	nil,                                     // 8: workfort.pylon.v1.ServiceEntry.CapabilityBasePathsEntry
+	nil,                                     // 9: workfort.pylon.v1.ServiceConnected.LabelsEntry
+	nil,                                     // 10: workfort.pylon.v1.ServiceDisconnected.LabelsEntry
+	(*structpb.Struct)(nil),                 // 11: google.protobuf.Struct
+	(*CeremonyOrigin)(nil),                  // 12: workfort.pylon.v1.CeremonyOrigin
+	(*v1.CertificateRenewalDescriptor)(nil), // 13: workfort.common.v1.CertificateRenewalDescriptor
 	(*timestamppb.Timestamp)(nil),           // 14: google.protobuf.Timestamp
+	(*v1.EventMeta)(nil),                    // 15: workfort.common.v1.EventMeta
 }
 var file_workfort_pylon_v1_service_proto_depIdxs = []int32{
-	10, // 0: workfort.pylon.v1.ServiceEntry.metadata:type_name -> google.protobuf.Struct
-	6,  // 1: workfort.pylon.v1.ServiceEntry.notification_sounds:type_name -> workfort.pylon.v1.ServiceEntry.NotificationSoundsEntry
-	7,  // 2: workfort.pylon.v1.ServiceEntry.capability_base_paths:type_name -> workfort.pylon.v1.ServiceEntry.CapabilityBasePathsEntry
+	11, // 0: workfort.pylon.v1.ServiceEntry.metadata:type_name -> google.protobuf.Struct
+	7,  // 1: workfort.pylon.v1.ServiceEntry.notification_sounds:type_name -> workfort.pylon.v1.ServiceEntry.NotificationSoundsEntry
+	8,  // 2: workfort.pylon.v1.ServiceEntry.capability_base_paths:type_name -> workfort.pylon.v1.ServiceEntry.CapabilityBasePathsEntry
 	0,  // 3: workfort.pylon.v1.ServiceList.services:type_name -> workfort.pylon.v1.ServiceEntry
-	11, // 4: workfort.pylon.v1.ServiceList.ceremony_origins:type_name -> workfort.pylon.v1.CeremonyOrigin
-	12, // 5: workfort.pylon.v1.ServiceList.certificate_renewal:type_name -> workfort.common.v1.CertificateRenewalDescriptor
-	2,  // 6: workfort.pylon.v1.DiscoveryResponse.oidc:type_name -> workfort.pylon.v1.OidcDiscovery
-	13, // 7: workfort.pylon.v1.ServiceConnected.meta:type_name -> workfort.common.v1.EventMeta
-	0,  // 8: workfort.pylon.v1.ServiceConnected.service:type_name -> workfort.pylon.v1.ServiceEntry
-	14, // 9: workfort.pylon.v1.ServiceConnected.occurred_at:type_name -> google.protobuf.Timestamp
-	8,  // 10: workfort.pylon.v1.ServiceConnected.labels:type_name -> workfort.pylon.v1.ServiceConnected.LabelsEntry
-	10, // 11: workfort.pylon.v1.ServiceConnected.metadata:type_name -> google.protobuf.Struct
-	13, // 12: workfort.pylon.v1.ServiceDisconnected.meta:type_name -> workfort.common.v1.EventMeta
-	14, // 13: workfort.pylon.v1.ServiceDisconnected.occurred_at:type_name -> google.protobuf.Timestamp
-	9,  // 14: workfort.pylon.v1.ServiceDisconnected.labels:type_name -> workfort.pylon.v1.ServiceDisconnected.LabelsEntry
-	10, // 15: workfort.pylon.v1.ServiceDisconnected.metadata:type_name -> google.protobuf.Struct
-	16, // [16:16] is the sub-list for method output_type
-	16, // [16:16] is the sub-list for method input_type
-	16, // [16:16] is the sub-list for extension type_name
-	16, // [16:16] is the sub-list for extension extendee
-	0,  // [0:16] is the sub-list for field type_name
+	12, // 4: workfort.pylon.v1.ServiceList.ceremony_origins:type_name -> workfort.pylon.v1.CeremonyOrigin
+	13, // 5: workfort.pylon.v1.ServiceList.certificate_renewal:type_name -> workfort.common.v1.CertificateRenewalDescriptor
+	2,  // 6: workfort.pylon.v1.ServiceList.fort_icon:type_name -> workfort.pylon.v1.FortIconInfo
+	14, // 7: workfort.pylon.v1.FortIconInfo.updated_at:type_name -> google.protobuf.Timestamp
+	3,  // 8: workfort.pylon.v1.DiscoveryResponse.oidc:type_name -> workfort.pylon.v1.OidcDiscovery
+	15, // 9: workfort.pylon.v1.ServiceConnected.meta:type_name -> workfort.common.v1.EventMeta
+	0,  // 10: workfort.pylon.v1.ServiceConnected.service:type_name -> workfort.pylon.v1.ServiceEntry
+	14, // 11: workfort.pylon.v1.ServiceConnected.occurred_at:type_name -> google.protobuf.Timestamp
+	9,  // 12: workfort.pylon.v1.ServiceConnected.labels:type_name -> workfort.pylon.v1.ServiceConnected.LabelsEntry
+	11, // 13: workfort.pylon.v1.ServiceConnected.metadata:type_name -> google.protobuf.Struct
+	15, // 14: workfort.pylon.v1.ServiceDisconnected.meta:type_name -> workfort.common.v1.EventMeta
+	14, // 15: workfort.pylon.v1.ServiceDisconnected.occurred_at:type_name -> google.protobuf.Timestamp
+	10, // 16: workfort.pylon.v1.ServiceDisconnected.labels:type_name -> workfort.pylon.v1.ServiceDisconnected.LabelsEntry
+	11, // 17: workfort.pylon.v1.ServiceDisconnected.metadata:type_name -> google.protobuf.Struct
+	18, // [18:18] is the sub-list for method output_type
+	18, // [18:18] is the sub-list for method input_type
+	18, // [18:18] is the sub-list for extension type_name
+	18, // [18:18] is the sub-list for extension extendee
+	0,  // [0:18] is the sub-list for field type_name
 }
 
 func init() { file_workfort_pylon_v1_service_proto_init() }
@@ -888,16 +997,17 @@ func file_workfort_pylon_v1_service_proto_init() {
 	}
 	file_workfort_pylon_v1_ceremony_origin_proto_init()
 	file_workfort_pylon_v1_service_proto_msgTypes[0].OneofWrappers = []any{}
-	file_workfort_pylon_v1_service_proto_msgTypes[3].OneofWrappers = []any{}
+	file_workfort_pylon_v1_service_proto_msgTypes[2].OneofWrappers = []any{}
 	file_workfort_pylon_v1_service_proto_msgTypes[4].OneofWrappers = []any{}
 	file_workfort_pylon_v1_service_proto_msgTypes[5].OneofWrappers = []any{}
+	file_workfort_pylon_v1_service_proto_msgTypes[6].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_pylon_v1_service_proto_rawDesc), len(file_workfort_pylon_v1_service_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
