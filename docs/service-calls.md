@@ -1386,12 +1386,17 @@ cases in [`armory_security_scan_v1.json`](../contract-tests/armory_security_scan
 - **Newer versions win, not later arrivals.** The current record is the one with the newest
   policy, scanner and data, and then the latest scan. An old result that comes late replaces
   nothing, and a failure replaces a pass.
-- **Redacted.** A finding says what kind of secret is where, never the secret. Reports and
-  evidence are only for the owner and admins.
+- **Redacted.** A finding says what kind of secret is where, never the secret, and what can
+  be done about it (`remediation`). Findings are public. Reports and evidence are only for
+  the owner and admins.
 - **Public summary.** `security_scan` of an app or workflow has the status, versions, time,
-  counts and what wasn't checked. Absent means unscanned, never passed. A waiver is shown
-  with its reason and leaves the status "failed". It is in no `entry_digest`, so a new scan
-  changes the `ETag` but not what an installation is pinned to. It uninstalls nothing.
+  counts, the first 50 findings and what wasn't checked. Absent means unscanned, never
+  passed. A waiver is shown with its reason and leaves the status "failed". It is in no
+  `entry_digest`, so a new scan changes the `ETag` but not what an installation is pinned
+  to. It uninstalls nothing.
+- **Paused installs.** `installs_paused` is true while a published entry has a critical
+  finding without a waiver. Then installers start no new install and show a warning, with
+  `advisory_id` and `advisory_summary` if they are set. What is installed keeps running.
 
 ### Release artifact delivery
 

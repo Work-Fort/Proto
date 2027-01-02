@@ -675,10 +675,11 @@ func (x *ScannedPlatformDigest) GetPlatformManifestDigest() string {
 	return ""
 }
 
-// SecurityScanFinding is one thing that the scanner found. It is safe to show to those who
-// may read the report: it never has a secret that was found, nor part of one, a credential,
-// a signed URL or a piece of the content. It says what kind of secret is where. Its text is
-// untrusted all the same: show it as plain text.
+// SecurityScanFinding is one thing that the scanner found. It is public, see
+// CatalogSecurityScan.findings: it never has a secret that was found, nor part of one, a
+// credential, a signed URL, a storage key, a line of a raw log or a piece of the content. It
+// says what kind of secret is where. Its text is untrusted all the same: show it as plain
+// text.
 type SecurityScanFinding struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// Required. Name of the finding for programs, such as "CVE-2026-12345" or
@@ -695,7 +696,11 @@ type SecurityScanFinding struct {
 	Component *string `protobuf:"bytes,5,opt,name=component,proto3,oneof" json:"component,omitempty"`
 	// Where it is in the target, such as a path in the image or a JSON Pointer in the bundle,
 	// in at most 500 characters. Never a URL with a user, query or fragment.
-	Location      *string `protobuf:"bytes,6,opt,name=location,proto3,oneof" json:"location,omitempty"`
+	Location *string `protobuf:"bytes,6,opt,name=location,proto3,oneof" json:"location,omitempty"`
+	// What the publisher or the user can do to resolve or mitigate it, such as "Update openssl
+	// to 3.0.7 or later.", in at most 500 characters. Plain text. Absent if the scanner knows
+	// of nothing.
+	Remediation   *string `protobuf:"bytes,7,opt,name=remediation,proto3,oneof" json:"remediation,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -768,6 +773,13 @@ func (x *SecurityScanFinding) GetComponent() string {
 func (x *SecurityScanFinding) GetLocation() string {
 	if x != nil && x.Location != nil {
 		return *x.Location
+	}
+	return ""
+}
+
+func (x *SecurityScanFinding) GetRemediation() string {
+	if x != nil && x.Remediation != nil {
+		return *x.Remediation
 	}
 	return ""
 }
@@ -1275,17 +1287,19 @@ const file_workfort_armory_v1_security_scan_proto_rawDesc = "" +
 	"\x06digest\x18\x02 \x01(\tR\x06digest\"o\n" +
 	"\x15ScannedPlatformDigest\x12\x1a\n" +
 	"\bplatform\x18\x01 \x01(\tR\bplatform\x12:\n" +
-	"\x18platform_manifest_digest\x18\x02 \x01(\tR\x18platform_manifest_digest\"\x84\x02\n" +
+	"\x18platform_manifest_digest\x18\x02 \x01(\tR\x18platform_manifest_digest\"\xbb\x02\n" +
 	"\x13SecurityScanFinding\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\tR\x04code\x12\x1a\n" +
 	"\bcategory\x18\x02 \x01(\tR\bcategory\x12D\n" +
 	"\bseverity\x18\x03 \x01(\x0e2(.workfort.armory.v1.SecurityScanSeverityR\bseverity\x12\x18\n" +
 	"\asummary\x18\x04 \x01(\tR\asummary\x12!\n" +
 	"\tcomponent\x18\x05 \x01(\tH\x00R\tcomponent\x88\x01\x01\x12\x1f\n" +
-	"\blocation\x18\x06 \x01(\tH\x01R\blocation\x88\x01\x01B\f\n" +
+	"\blocation\x18\x06 \x01(\tH\x01R\blocation\x88\x01\x01\x12%\n" +
+	"\vremediation\x18\a \x01(\tH\x02R\vremediation\x88\x01\x01B\f\n" +
 	"\n" +
 	"_componentB\v\n" +
-	"\t_location\"\xa8\x01\n" +
+	"\t_locationB\x0e\n" +
+	"\f_remediation\"\xa8\x01\n" +
 	"\x17MissingSecurityCoverage\x12\x14\n" +
 	"\x05check\x18\x01 \x01(\tR\x05check\x12I\n" +
 	"\x06reason\x18\x02 \x01(\x0e21.workfort.armory.v1.MissingSecurityCoverageReasonR\x06reason\x12\x1f\n" +

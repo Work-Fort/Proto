@@ -84,6 +84,7 @@ type scanVectors struct {
 		ID         string
 		ReportText string `json:"report_text"`
 		Waiver     *scanWaiver
+		Advisory   *scanAdvisory
 		Scan       json.RawMessage `json:"security_scan"`
 	}
 	Catalogs []catalogEntryBody
@@ -93,6 +94,8 @@ type scanWaiver struct {
 	EntryDigest string `json:"entry_digest"`
 	Disclosure  string
 }
+
+type scanAdvisory struct{ ID, Summary string }
 
 func loadScanVectors(t *testing.T) scanVectors {
 	t.Helper()
@@ -180,7 +183,8 @@ func validFinding(f *armoryv1.SecurityScanFinding) bool {
 		return s == nil || *s != "" && utf8.RuneCountInString(*s) <= limit
 	}
 	return codeRE.MatchString(f.GetCode()) && openKeyRE.MatchString(f.GetCategory()) && f.GetSeverity() != 0 &&
-		within(&f.Summary, 500) && within(f.Component, 200) && within(f.Location, 500) && !urlRE.MatchString(f.GetLocation())
+		within(&f.Summary, 500) && within(f.Component, 200) && within(f.Location, 500) &&
+		within(f.Remediation, 500) && !urlRE.MatchString(f.GetLocation())
 }
 
 // validContent says whether the digests fit the kind of target (rule 3).
@@ -564,7 +568,7 @@ func TestArmorySecurityScanSupersession(t *testing.T) {
 	}
 }
 
-func catalogScan(r *armoryv1.SecurityScanReport, w *scanWaiver) *armoryv1.CatalogSecurityScan {
+func catalogScan(r *armoryv1.SecurityScanReport, w *scanWaiver, a *scanAdvisory) *armoryv1.CatalogSecurityScan {
 	s := &armoryv1.CatalogSecurityScan{
 		Status: strings.ToLower(short(r.GetStatus())), ScannerVersion: r.GetScannerVersion(), PolicyVersion: r.GetPolicyVersion(),
 		DbVersion: r.GetDbVersion(), ScannedAt: r.GetScannedAt(), SeverityCounts: r.GetSeverityCounts(),
@@ -577,6 +581,15 @@ func catalogScan(r *armoryv1.SecurityScanReport, w *scanWaiver) *armoryv1.Catalo
 	if w != nil && s.Status == "failed" && w.EntryDigest == r.GetEntryDigest() {
 		s.Waived, s.WaiverDisclosure = true, &w.Disclosure
 	}
+	s.InstallsPaused = s.GetSeverityCounts().GetCritical() > 0 && !s.Waived
+	if a != nil {
+		s.AdvisoryId, s.AdvisorySummary = &a.ID, &a.Summary
+	}
+	// The numbers of the severities go from CRITICAL to INFO.
+	s.Findings = slices.SortedStableFunc(slices.Values(r.GetFindings()), func(a, b *armoryv1.SecurityScanFinding) int {
+		return cmp.Compare(a.GetSeverity(), b.GetSeverity())
+	})
+	s.Findings = s.Findings[:min(len(s.Findings), 50)]
 	return s
 }
 
@@ -587,7 +600,7 @@ func TestArmorySecurityScanSummaries(t *testing.T) {
 		if !v.validScan(r) {
 			t.Fatalf("%s: invalid report", c.ID)
 		}
-		got := catalogScan(r, c.Waiver)
+		got := catalogScan(r, c.Waiver, c.Advisory)
 		checkBinary(t, got)
 		// Written as in catalog.json: with the zeros and with waived.
 		if out := writeCatalogJSON(t, got); !sameJSON(t, out, c.Scan) {
@@ -604,7 +617,7 @@ func TestArmorySecurityScanOutsideEntryDigest(t *testing.T) {
 		t.Fatal("security_scan is in the digest")
 	}
 	var before *armoryv1.Catalog
-	seen := map[string]bool{}
+	seen, paused := map[string]bool{}, map[bool]bool{}
 	for _, c := range v.Catalogs {
 		var catalog armoryv1.Catalog
 		if err := protojson.Unmarshal(c.Body, &catalog); err != nil {
@@ -625,6 +638,7 @@ func TestArmorySecurityScanOutsideEntryDigest(t *testing.T) {
 			t.Errorf("%s: wrong scans", c.ID)
 		}
 		seen[app.GetSecurityScan().GetStatus()] = true
+		paused[app.GetSecurityScan().GetInstallsPaused()] = true
 		app.SecurityScan, workflow.SecurityScan, catalog.UpdatedAt = nil, nil, ""
 		if before == nil {
 			before = &catalog
@@ -634,6 +648,9 @@ func TestArmorySecurityScanOutsideEntryDigest(t *testing.T) {
 	}
 	if !seen[""] || !seen["passed"] || !seen["failed"] {
 		t.Errorf("statuses %v", seen)
+	}
+	if !paused[true] || !paused[false] {
+		t.Errorf("paused %v", paused)
 	}
 }
 

@@ -1319,17 +1319,22 @@ func (x *CatalogVerifiedPackage) GetLoadedVersion() string {
 	return ""
 }
 
-// CatalogSecurityScan is the public summary of a security scan. It is information for
-// people. It is no promise that something is safe, and it neither installs nor removes
-// anything.
+// CatalogSecurityScan is the public summary of a security scan, with its findings. It is no
+// promise that something is safe. It can pause new installs, see installs_paused, but never
+// removes or stops anything that is installed.
 //
 // Armory derives it from the current record of the exact published revision ("Which scan is
-// current" in security_scan.proto). It has only the fields below: no finding, no text from
-// the report, no ID, no storage key and no evidence.
+// current" in security_scan.proto), the waiver and the advisory. It has only the fields
+// below. Of the report's text it has only the findings, which are written for the public:
+// never a secret, a credential, a raw log or a storage key. It has no ID of a record, run
+// or attempt, and no evidence.
+//
+// To warn about what is installed, a client compares the entry_digest of its installation
+// with that of the entry, and tells nobody what it has installed.
 //
 // catalog_meta.version, which the ETag of catalog.json comes from, and
-// catalog_meta.updated_at change in the same transaction as the record or the waiver, and
-// only if this message changes for an entry that is published. The first release that
+// catalog_meta.updated_at change in the same transaction as the record, waiver or advisory,
+// and only if this message changes for an entry that is published. The first release that
 // writes this message must also change the ETag.
 type CatalogSecurityScan struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1354,8 +1359,26 @@ type CatalogSecurityScan struct {
 	// Why, in words for the public. Set and not empty exactly if waived is true. At most 500
 	// characters. Show it as plain text wherever the status is shown.
 	WaiverDisclosure *string `protobuf:"bytes,9,opt,name=waiver_disclosure,proto3,oneof" json:"waiver_disclosure,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Whether new installs of the entry are paused, because a scan after it was published found
+	// something critical. True exactly if severity_counts.critical isn't 0 and waived is false;
+	// nothing else pauses them, such as a finding of another severity or the status
+	// "inconclusive". It ends with a waiver or with a current scan without a critical finding.
+	// While it is true, don't start a new install, and show a warning. What is installed stays
+	// and keeps running.
+	InstallsPaused bool `protobuf:"varint,10,opt,name=installs_paused,proto3" json:"installs_paused,omitempty"`
+	// Public name of the advisory that the warning is about, such as "CVE-2026-12345", in the
+	// form of SecurityScanFinding.code. Absent if there is none, also while installs_paused is
+	// true: only that field says whether they are.
+	AdvisoryId *string `protobuf:"bytes,11,opt,name=advisory_id,proto3,oneof" json:"advisory_id,omitempty"`
+	// What the advisory says, for the warning: not empty, at most 500 characters, with nothing
+	// that a finding must not have. Show it as plain text. Absent if there is none.
+	AdvisorySummary *string `protobuf:"bytes,12,opt,name=advisory_summary,proto3,oneof" json:"advisory_summary,omitempty"`
+	// The findings in the current report, unchanged: by severity from CRITICAL to INFO, and in
+	// the order of the report within one. Only the first 50, so severity_counts can have more.
+	// Show a severity that you don't know as unknown, never as harmless.
+	Findings      []*SecurityScanFinding `protobuf:"bytes,13,rep,name=findings,proto3" json:"findings,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *CatalogSecurityScan) Reset() {
@@ -1449,6 +1472,34 @@ func (x *CatalogSecurityScan) GetWaiverDisclosure() string {
 		return *x.WaiverDisclosure
 	}
 	return ""
+}
+
+func (x *CatalogSecurityScan) GetInstallsPaused() bool {
+	if x != nil {
+		return x.InstallsPaused
+	}
+	return false
+}
+
+func (x *CatalogSecurityScan) GetAdvisoryId() string {
+	if x != nil && x.AdvisoryId != nil {
+		return *x.AdvisoryId
+	}
+	return ""
+}
+
+func (x *CatalogSecurityScan) GetAdvisorySummary() string {
+	if x != nil && x.AdvisorySummary != nil {
+		return *x.AdvisorySummary
+	}
+	return ""
+}
+
+func (x *CatalogSecurityScan) GetFindings() []*SecurityScanFinding {
+	if x != nil {
+		return x.Findings
+	}
+	return nil
 }
 
 // CatalogAuthor is who publishes an app.
@@ -1969,7 +2020,7 @@ const file_workfort_armory_v1_catalog_proto_rawDesc = "" +
 	"\vverified_at\x18\a \x01(\tR\vverified_at\"T\n" +
 	"\x16CatalogVerifiedPackage\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12&\n" +
-	"\x0eloaded_version\x18\x02 \x01(\tR\x0eloaded_version\"\xa6\x03\n" +
+	"\x0eloaded_version\x18\x02 \x01(\tR\x0eloaded_version\"\x92\x05\n" +
 	"\x13CatalogSecurityScan\x12\x16\n" +
 	"\x06status\x18\x01 \x01(\tR\x06status\x12(\n" +
 	"\x0fscanner_version\x18\x02 \x01(\tR\x0fscanner_version\x12&\n" +
@@ -1983,8 +2034,15 @@ const file_workfort_armory_v1_catalog_proto_rawDesc = "" +
 	"\x0fseverity_counts\x18\x06 \x01(\v2..workfort.armory.v1.SecurityScanSeverityCountsR\x0fseverity_counts\x12*\n" +
 	"\x10missing_coverage\x18\a \x03(\tR\x10missing_coverage\x12\x16\n" +
 	"\x06waived\x18\b \x01(\bR\x06waived\x121\n" +
-	"\x11waiver_disclosure\x18\t \x01(\tH\x00R\x11waiver_disclosure\x88\x01\x01B\x14\n" +
-	"\x12_waiver_disclosure\"B\n" +
+	"\x11waiver_disclosure\x18\t \x01(\tH\x00R\x11waiver_disclosure\x88\x01\x01\x12(\n" +
+	"\x0finstalls_paused\x18\n" +
+	" \x01(\bR\x0finstalls_paused\x12%\n" +
+	"\vadvisory_id\x18\v \x01(\tH\x01R\vadvisory_id\x88\x01\x01\x12/\n" +
+	"\x10advisory_summary\x18\f \x01(\tH\x02R\x10advisory_summary\x88\x01\x01\x12C\n" +
+	"\bfindings\x18\r \x03(\v2'.workfort.armory.v1.SecurityScanFindingR\bfindingsB\x14\n" +
+	"\x12_waiver_disclosureB\x0e\n" +
+	"\f_advisory_idB\x13\n" +
+	"\x11_advisory_summary\"B\n" +
 	"\rCatalogAuthor\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x15\n" +
 	"\x03url\x18\x02 \x01(\tH\x00R\x03url\x88\x01\x01B\x06\n" +
@@ -2057,6 +2115,7 @@ var file_workfort_armory_v1_catalog_proto_goTypes = []any{
 	(*CatalogVolume)(nil),                    // 14: workfort.armory.v1.CatalogVolume
 	(*CatalogEnvVar)(nil),                    // 15: workfort.armory.v1.CatalogEnvVar
 	(*SecurityScanSeverityCounts)(nil),       // 16: workfort.armory.v1.SecurityScanSeverityCounts
+	(*SecurityScanFinding)(nil),              // 17: workfort.armory.v1.SecurityScanFinding
 }
 var file_workfort_armory_v1_catalog_proto_depIdxs = []int32{
 	1,  // 0: workfort.armory.v1.Catalog.apps:type_name -> workfort.armory.v1.CatalogApp
@@ -2075,13 +2134,14 @@ var file_workfort_armory_v1_catalog_proto_depIdxs = []int32{
 	8,  // 13: workfort.armory.v1.CatalogVerificationCompatibility.platforms:type_name -> workfort.armory.v1.CatalogPlatformVerification
 	9,  // 14: workfort.armory.v1.CatalogPlatformVerification.shared_packages:type_name -> workfort.armory.v1.CatalogVerifiedPackage
 	16, // 15: workfort.armory.v1.CatalogSecurityScan.severity_counts:type_name -> workfort.armory.v1.SecurityScanSeverityCounts
-	14, // 16: workfort.armory.v1.CatalogContainer.volumes:type_name -> workfort.armory.v1.CatalogVolume
-	15, // 17: workfort.armory.v1.CatalogContainer.env:type_name -> workfort.armory.v1.CatalogEnvVar
-	18, // [18:18] is the sub-list for method output_type
-	18, // [18:18] is the sub-list for method input_type
-	18, // [18:18] is the sub-list for extension type_name
-	18, // [18:18] is the sub-list for extension extendee
-	0,  // [0:18] is the sub-list for field type_name
+	17, // 16: workfort.armory.v1.CatalogSecurityScan.findings:type_name -> workfort.armory.v1.SecurityScanFinding
+	14, // 17: workfort.armory.v1.CatalogContainer.volumes:type_name -> workfort.armory.v1.CatalogVolume
+	15, // 18: workfort.armory.v1.CatalogContainer.env:type_name -> workfort.armory.v1.CatalogEnvVar
+	19, // [19:19] is the sub-list for method output_type
+	19, // [19:19] is the sub-list for method input_type
+	19, // [19:19] is the sub-list for extension type_name
+	19, // [19:19] is the sub-list for extension extendee
+	0,  // [0:19] is the sub-list for field type_name
 }
 
 func init() { file_workfort_armory_v1_catalog_proto_init() }

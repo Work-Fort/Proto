@@ -62,7 +62,13 @@ interface Vectors {
     records: JsonObject[];
     current: string | null;
   }[];
-  summaries: { id: string; report_text: string; waiver?: Waiver; security_scan: JsonObject }[];
+  summaries: {
+    id: string;
+    report_text: string;
+    waiver?: Waiver;
+    advisory?: { id: string; summary: string };
+    security_scan: JsonObject;
+  }[];
   catalogs: { id: string; body: JsonObject }[];
 }
 
@@ -132,6 +138,7 @@ const validFinding = (f: proto.SecurityScanFinding) =>
   within(f.summary, 500) &&
   within(f.component, 200) &&
   within(f.location, 500) &&
+  within(f.remediation, 500) &&
   !/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\/[^?#]*[@?#]/.test(f.location ?? "");
 
 /** Whether the digests fit the kind of target (rule 3). */
@@ -419,7 +426,7 @@ function rewrite(schema: DescMessage, body: JsonValue): JsonObject {
 }
 
 describe("CatalogSecurityScan", () => {
-  it.each(vectors.summaries)("$id", ({ report_text, waiver, security_scan }) => {
+  it.each(vectors.summaries)("$id", ({ report_text, waiver, advisory, security_scan }) => {
     const r = parseScan(Buffer.from(vectors.report_texts[report_text]!))!;
     expect(validScan(r)).toBe(true);
     const status = statusOf(r).toLowerCase();
@@ -434,6 +441,13 @@ describe("CatalogSecurityScan", () => {
       missing_coverage: [...new Set(r.missingCoverage.map((m) => m.check))].sort(byBytes),
       waived,
       ...(waived ? { waiver_disclosure: waiver!.disclosure } : {}),
+      installs_paused: r.severityCounts!.critical > 0 && !waived,
+      ...(advisory ? { advisory_id: advisory.id, advisory_summary: advisory.summary } : {}),
+      // The numbers of the severities go from CRITICAL to INFO, and sort() is stable.
+      findings: [...r.findings]
+        .sort((a, b) => a.severity - b.severity)
+        .slice(0, 50)
+        .map((f) => toJson(proto.SecurityScanFindingSchema, f, { useProtoFieldName: true })),
     };
     expect(summary).toEqual(security_scan);
     expect(rewrite(proto.CatalogSecurityScanSchema, security_scan)).toEqual(security_scan);

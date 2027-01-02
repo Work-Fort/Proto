@@ -441,17 +441,22 @@ message CatalogVerifiedPackage {
   string loaded_version = 2 [json_name = "loaded_version"];
 }
 
-// CatalogSecurityScan is the public summary of a security scan. It is information for
-// people. It is no promise that something is safe, and it neither installs nor removes
-// anything.
+// CatalogSecurityScan is the public summary of a security scan, with its findings. It is no
+// promise that something is safe. It can pause new installs, see installs_paused, but never
+// removes or stops anything that is installed.
 //
 // Armory derives it from the current record of the exact published revision ("Which scan is
-// current" in security_scan.proto). It has only the fields below: no finding, no text from
-// the report, no ID, no storage key and no evidence.
+// current" in security_scan.proto), the waiver and the advisory. It has only the fields
+// below. Of the report's text it has only the findings, which are written for the public:
+// never a secret, a credential, a raw log or a storage key. It has no ID of a record, run
+// or attempt, and no evidence.
+//
+// To warn about what is installed, a client compares the entry_digest of its installation
+// with that of the entry, and tells nobody what it has installed.
 //
 // catalog_meta.version, which the ETag of catalog.json comes from, and
-// catalog_meta.updated_at change in the same transaction as the record or the waiver, and
-// only if this message changes for an entry that is published. The first release that
+// catalog_meta.updated_at change in the same transaction as the record, waiver or advisory,
+// and only if this message changes for an entry that is published. The first release that
 // writes this message must also change the ETag.
 message CatalogSecurityScan {
   // "passed", "advisories", "failed" or "inconclusive", as SecurityScanStatus. An open
@@ -475,6 +480,24 @@ message CatalogSecurityScan {
   // Why, in words for the public. Set and not empty exactly if waived is true. At most 500
   // characters. Show it as plain text wherever the status is shown.
   optional string waiver_disclosure = 9 [json_name = "waiver_disclosure"];
+  // Whether new installs of the entry are paused, because a scan after it was published found
+  // something critical. True exactly if severity_counts.critical isn't 0 and waived is false;
+  // nothing else pauses them, such as a finding of another severity or the status
+  // "inconclusive". It ends with a waiver or with a current scan without a critical finding.
+  // While it is true, don't start a new install, and show a warning. What is installed stays
+  // and keeps running.
+  bool installs_paused = 10 [json_name = "installs_paused"];
+  // Public name of the advisory that the warning is about, such as "CVE-2026-12345", in the
+  // form of SecurityScanFinding.code. Absent if there is none, also while installs_paused is
+  // true: only that field says whether they are.
+  optional string advisory_id = 11 [json_name = "advisory_id"];
+  // What the advisory says, for the warning: not empty, at most 500 characters, with nothing
+  // that a finding must not have. Show it as plain text. Absent if there is none.
+  optional string advisory_summary = 12 [json_name = "advisory_summary"];
+  // The findings in the current report, unchanged: by severity from CRITICAL to INFO, and in
+  // the order of the report within one. Only the first 50, so severity_counts can have more.
+  // Show a severity that you don't know as unknown, never as harmless.
+  repeated SecurityScanFinding findings = 13;
 }
 
 // CatalogAuthor is who publishes an app.

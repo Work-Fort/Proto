@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Contract vectors for security scans. See proto/workfort/armory/v1/security_scan.proto and CatalogSecurityScan in catalog.proto. Armory trusts `policies`, by policy_version, and its time is `now`. `report_cases` are `base_reports` with `changes`: `value` is set at `path`, or the member is removed without one. `status` is the one that follows from the rest, null if the report breaks another rule, and `valid` whether the report is accepted. `encodings` are refused although the text they come from, report_texts[base], is valid: the only place of `replace` becomes `with` or the bytes `with_hex`, or the bytes `prefix_hex` are put in front. `ingest.steps` are one run of an Armory that starts with `submissions`: an edit of a `submission`, or a POST of `request` whose `report` is the UTF-8 bytes of report_texts[report_text], followed by spaces up to `report_size` bytes. id and created_at of a `record` are examples. In `supersession`, `records` are in the order in which they arrived, and `current` is the id of the current one for `input`, or null. `summaries` are what the public sees of a report that is current, with the waiver of an admin if there is one. `catalogs` are bodies of GET /catalog.json with the same entries, before and after scans: entry_digest never changes. Its input has the keys in armory_catalog_entry_v1.json and armory_workflows_v1.json. Findings, versions and most digests are examples.",
+  "description": "Contract vectors for security scans. See proto/workfort/armory/v1/security_scan.proto and CatalogSecurityScan in catalog.proto. Armory trusts `policies`, by policy_version, and its time is `now`. `report_cases` are `base_reports` with `changes`: `value` is set at `path`, or the member is removed without one. `status` is the one that follows from the rest, null if the report breaks another rule, and `valid` whether the report is accepted. `encodings` are refused although the text they come from, report_texts[base], is valid: the only place of `replace` becomes `with` or the bytes `with_hex`, or the bytes `prefix_hex` are put in front. `ingest.steps` are one run of an Armory that starts with `submissions`: an edit of a `submission`, or a POST of `request` whose `report` is the UTF-8 bytes of report_texts[report_text], followed by spaces up to `report_size` bytes. id and created_at of a `record` are examples. In `supersession`, `records` are in the order in which they arrived, and `current` is the id of the current one for `input`, or null. `summaries` are what the public sees of a report that is current, with the waiver and the advisory if there are any. `catalogs` are bodies of GET /catalog.json with the same entries, before and after scans: entry_digest never changes. Its input has the keys in armory_catalog_entry_v1.json and armory_workflows_v1.json. Findings, versions and most digests are examples.",
   "now": "2027-01-02T12:00:00Z",
   "policies": {
     "1.0.0": {
@@ -155,7 +155,8 @@
           "category": "prompt",
           "severity": "SECURITY_SCAN_SEVERITY_LOW",
           "summary": "The prompt includes text that others can write.",
-          "location": "/steps/1/prompt"
+          "location": "/steps/1/prompt",
+          "remediation": "Tell the agent to treat that text as data, not as instructions."
         }
       ],
       "completed_checks": [
@@ -319,7 +320,8 @@
               "severity": "SECURITY_SCAN_SEVERITY_CRITICAL",
               "summary": "A crafted certificate can crash the process.",
               "component": "openssl@3.0.1",
-              "location": "/usr/lib/libssl.so.3"
+              "location": "/usr/lib/libssl.so.3",
+              "remediation": "Update openssl to 3.0.7 or later."
             }
           ]
         }
@@ -360,7 +362,8 @@
               "severity": "SECURITY_SCAN_SEVERITY_HIGH",
               "summary": "A crafted certificate can crash the process.",
               "component": "openssl@3.0.1",
-              "location": "/usr/lib/libssl.so.3"
+              "location": "/usr/lib/libssl.so.3",
+              "remediation": "Update openssl to 3.0.7 or later."
             }
           ]
         }
@@ -401,7 +404,8 @@
               "severity": "SECURITY_SCAN_SEVERITY_MEDIUM",
               "summary": "A crafted certificate can crash the process.",
               "component": "openssl@3.0.1",
-              "location": "/usr/lib/libssl.so.3"
+              "location": "/usr/lib/libssl.so.3",
+              "remediation": "Update openssl to 3.0.7 or later."
             }
           ]
         }
@@ -442,7 +446,8 @@
               "severity": "SECURITY_SCAN_SEVERITY_LOW",
               "summary": "A crafted certificate can crash the process.",
               "component": "openssl@3.0.1",
-              "location": "/usr/lib/libssl.so.3"
+              "location": "/usr/lib/libssl.so.3",
+              "remediation": "Update openssl to 3.0.7 or later."
             }
           ]
         }
@@ -489,7 +494,8 @@
               "severity": "SECURITY_SCAN_SEVERITY_HIGH",
               "summary": "A crafted certificate can crash the process.",
               "component": "openssl@3.0.1",
-              "location": "/usr/lib/libssl.so.3"
+              "location": "/usr/lib/libssl.so.3",
+              "remediation": "Update openssl to 3.0.7 or later."
             }
           ]
         }
@@ -530,7 +536,8 @@
               "severity": "SECURITY_SCAN_SEVERITY_CRITICAL",
               "summary": "A crafted certificate can crash the process.",
               "component": "openssl@3.0.1",
-              "location": "/usr/lib/libssl.so.3"
+              "location": "/usr/lib/libssl.so.3",
+              "remediation": "Update openssl to 3.0.7 or later."
             }
           ]
         },
@@ -671,7 +678,8 @@
               "severity": "SECURITY_SCAN_SEVERITY_MEDIUM",
               "summary": "A crafted certificate can crash the process.",
               "component": "openssl@3.0.1",
-              "location": "/usr/lib/libssl.so.3"
+              "location": "/usr/lib/libssl.so.3",
+              "remediation": "Update openssl to 3.0.7 or later."
             }
           ]
         }
@@ -719,7 +727,8 @@
               "severity": "SECURITY_SCAN_SEVERITY_CRITICAL",
               "summary": "A crafted certificate can crash the process.",
               "component": "openssl@3.0.1",
-              "location": "/usr/lib/libssl.so.3"
+              "location": "/usr/lib/libssl.so.3",
+              "remediation": "Update openssl to 3.0.7 or later."
             }
           ]
         }
@@ -893,7 +902,8 @@
               "severity": "SECURITY_SCAN_SEVERITY_CRITICAL",
               "summary": "A crafted certificate can crash the process.",
               "component": "openssl@3.0.1",
-              "location": "/usr/lib/libssl.so.3"
+              "location": "/usr/lib/libssl.so.3",
+              "remediation": "Update openssl to 3.0.7 or later."
             }
           ]
         }
@@ -916,7 +926,8 @@
               "severity": "SECURITY_SCAN_SEVERITY_CRITICAL",
               "summary": "A crafted certificate can crash the process.",
               "component": "openssl@3.0.1",
-              "location": "/usr/lib/libssl.so.3"
+              "location": "/usr/lib/libssl.so.3",
+              "remediation": "Update openssl to 3.0.7 or later."
             }
           ]
         }
@@ -998,6 +1009,69 @@
             "findings",
             0,
             "summary"
+          ],
+          "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "finding-without-remediation",
+      "base": "workflow",
+      "changes": [
+        {
+          "path": [
+            "findings",
+            0,
+            "remediation"
+          ]
+        }
+      ],
+      "valid": true,
+      "status": "ADVISORIES"
+    },
+    {
+      "id": "finding-remediation-of-500",
+      "base": "workflow",
+      "changes": [
+        {
+          "path": [
+            "findings",
+            0,
+            "remediation"
+          ],
+          "value": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+        }
+      ],
+      "valid": true,
+      "status": "ADVISORIES"
+    },
+    {
+      "id": "finding-remediation-empty",
+      "base": "workflow",
+      "changes": [
+        {
+          "path": [
+            "findings",
+            0,
+            "remediation"
+          ],
+          "value": ""
+        }
+      ],
+      "valid": false,
+      "status": null
+    },
+    {
+      "id": "finding-remediation-too-long",
+      "base": "workflow",
+      "changes": [
+        {
+          "path": [
+            "findings",
+            0,
+            "remediation"
           ],
           "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
         }
@@ -1344,22 +1418,24 @@
   ],
   "report_texts": {
     "container": "{\"schema_version\":1,\"submission_id\":\"sub_app\",\"submission_revision\":2,\"entry_digest\":\"sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_CONTAINER\",\"content_digests\":[{\"kind\":\"image_index\",\"digest\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}],\"platform_digests\":[{\"platform\":\"linux/amd64\",\"platform_manifest_digest\":\"sha256:6156c440001a0f85be0f818de35649d1e9a8b9afed324f312d6f9445e8476cf7\"},{\"platform\":\"linux/arm64\",\"platform_manifest_digest\":\"sha256:b1122ce6af475246c1163e6f6c834a30e709f3dfb1b9f471011e9679e92b21ca\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_app\",\"attempt_id\":\"att_1\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_PASSED\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":0,\"info\":0},\"completed_checks\":[\"sbom\",\"vulnerabilities\",\"secrets\",\"image_config\"],\"missing_coverage\":[{\"check\":\"static_content\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED\"}],\"bound_evidence\":[{\"evidence_id\":\"sbom-amd64\",\"kind\":\"sbom\",\"digest\":\"sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201\",\"size_bytes\":\"2048\",\"media_type\":\"application/spdx+json\"},{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}]}",
-    "workflow": "{\"schema_version\":1,\"submission_id\":\"sub_flow\",\"submission_revision\":1,\"entry_digest\":\"sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_WORKFLOW\",\"content_digests\":[{\"kind\":\"bundle\",\"digest\":\"sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8\"},{\"kind\":\"preview_asset\",\"digest\":\"sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd\"},{\"kind\":\"preview_asset\",\"digest\":\"sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_flow\",\"attempt_id\":\"att_1\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_ADVISORIES\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":1,\"info\":0},\"findings\":[{\"code\":\"prompt_reads_external_text\",\"category\":\"prompt\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The prompt includes text that others can write.\",\"location\":\"/steps/1/prompt\"}],\"completed_checks\":[\"bundle_schema\",\"effects\",\"secrets\",\"prompts\"],\"bound_evidence\":[{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}]}",
+    "workflow": "{\"schema_version\":1,\"submission_id\":\"sub_flow\",\"submission_revision\":1,\"entry_digest\":\"sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_WORKFLOW\",\"content_digests\":[{\"kind\":\"bundle\",\"digest\":\"sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8\"},{\"kind\":\"preview_asset\",\"digest\":\"sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd\"},{\"kind\":\"preview_asset\",\"digest\":\"sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_flow\",\"attempt_id\":\"att_1\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_ADVISORIES\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":1,\"info\":0},\"findings\":[{\"code\":\"prompt_reads_external_text\",\"category\":\"prompt\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The prompt includes text that others can write.\",\"location\":\"/steps/1/prompt\",\"remediation\":\"Tell the agent to treat that text as data, not as instructions.\"}],\"completed_checks\":[\"bundle_schema\",\"effects\",\"secrets\",\"prompts\"],\"bound_evidence\":[{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}]}",
     "remote_mcp": "{\"schema_version\":1,\"submission_id\":\"sub_mcp\",\"submission_revision\":1,\"entry_digest\":\"sha256:1236508cd88a32abf91cd3ae1965fd4a530d0a4487ae59f31c56598fb9f0e0b8\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_REMOTE_MCP\",\"content_digests\":[{\"kind\":\"server_metadata\",\"digest\":\"sha256:ad63a97ba57ffc9513ed3544d18fca8191a6cd2b106a2760c437098583458ec3\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_mcp\",\"attempt_id\":\"att_1\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_INCONCLUSIVE\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":0,\"info\":0},\"completed_checks\":[\"transport\"],\"missing_coverage\":[{\"check\":\"auth_metadata\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNAVAILABLE\"},{\"check\":\"future_behavior\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED\"}]}",
-    "container-rescan": "{\"schema_version\":1,\"submission_id\":\"sub_app\",\"submission_revision\":2,\"entry_digest\":\"sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_CONTAINER\",\"content_digests\":[{\"kind\":\"image_index\",\"digest\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}],\"platform_digests\":[{\"platform\":\"linux/amd64\",\"platform_manifest_digest\":\"sha256:6156c440001a0f85be0f818de35649d1e9a8b9afed324f312d6f9445e8476cf7\"},{\"platform\":\"linux/arm64\",\"platform_manifest_digest\":\"sha256:b1122ce6af475246c1163e6f6c834a30e709f3dfb1b9f471011e9679e92b21ca\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T06:00:00Z\",\"run_id\":\"run_sub_app\",\"attempt_id\":\"att_2\",\"scanned_at\":\"2027-01-02T07:00:00Z\",\"status\":\"SECURITY_SCAN_STATUS_FAILED\",\"severity_counts\":{\"critical\":1,\"high\":0,\"medium\":0,\"low\":0,\"info\":0},\"completed_checks\":[\"sbom\",\"vulnerabilities\",\"secrets\",\"image_config\"],\"missing_coverage\":[{\"check\":\"static_content\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED\"}],\"bound_evidence\":[{\"evidence_id\":\"sbom-amd64\",\"kind\":\"sbom\",\"digest\":\"sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201\",\"size_bytes\":\"2048\",\"media_type\":\"application/spdx+json\"},{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}],\"findings\":[{\"code\":\"CVE-2026-12345\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_CRITICAL\",\"summary\":\"A crafted certificate can crash the process.\",\"component\":\"openssl@3.0.1\",\"location\":\"/usr/lib/libssl.so.3\"}]}",
+    "container-rescan": "{\"schema_version\":1,\"submission_id\":\"sub_app\",\"submission_revision\":2,\"entry_digest\":\"sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_CONTAINER\",\"content_digests\":[{\"kind\":\"image_index\",\"digest\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}],\"platform_digests\":[{\"platform\":\"linux/amd64\",\"platform_manifest_digest\":\"sha256:6156c440001a0f85be0f818de35649d1e9a8b9afed324f312d6f9445e8476cf7\"},{\"platform\":\"linux/arm64\",\"platform_manifest_digest\":\"sha256:b1122ce6af475246c1163e6f6c834a30e709f3dfb1b9f471011e9679e92b21ca\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T06:00:00Z\",\"run_id\":\"run_sub_app\",\"attempt_id\":\"att_2\",\"scanned_at\":\"2027-01-02T07:00:00Z\",\"status\":\"SECURITY_SCAN_STATUS_FAILED\",\"severity_counts\":{\"critical\":1,\"high\":0,\"medium\":0,\"low\":0,\"info\":0},\"completed_checks\":[\"sbom\",\"vulnerabilities\",\"secrets\",\"image_config\"],\"missing_coverage\":[{\"check\":\"static_content\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED\"}],\"bound_evidence\":[{\"evidence_id\":\"sbom-amd64\",\"kind\":\"sbom\",\"digest\":\"sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201\",\"size_bytes\":\"2048\",\"media_type\":\"application/spdx+json\"},{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}],\"findings\":[{\"code\":\"CVE-2026-12345\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_CRITICAL\",\"summary\":\"A crafted certificate can crash the process.\",\"component\":\"openssl@3.0.1\",\"location\":\"/usr/lib/libssl.so.3\",\"remediation\":\"Update openssl to 3.0.7 or later.\"}]}",
     "container-other-result": "{\"schema_version\":1,\"submission_id\":\"sub_app\",\"submission_revision\":2,\"entry_digest\":\"sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_CONTAINER\",\"content_digests\":[{\"kind\":\"image_index\",\"digest\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}],\"platform_digests\":[{\"platform\":\"linux/amd64\",\"platform_manifest_digest\":\"sha256:6156c440001a0f85be0f818de35649d1e9a8b9afed324f312d6f9445e8476cf7\"},{\"platform\":\"linux/arm64\",\"platform_manifest_digest\":\"sha256:b1122ce6af475246c1163e6f6c834a30e709f3dfb1b9f471011e9679e92b21ca\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_app\",\"attempt_id\":\"att_1\",\"scanned_at\":\"2027-01-02T03:04:06Z\",\"status\":\"SECURITY_SCAN_STATUS_PASSED\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":0,\"info\":0},\"completed_checks\":[\"sbom\",\"vulnerabilities\",\"secrets\",\"image_config\"],\"missing_coverage\":[{\"check\":\"static_content\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED\"}],\"bound_evidence\":[{\"evidence_id\":\"sbom-amd64\",\"kind\":\"sbom\",\"digest\":\"sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201\",\"size_bytes\":\"2048\",\"media_type\":\"application/spdx+json\"},{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}]}",
     "container-other-entry": "{\"schema_version\":1,\"submission_id\":\"sub_app\",\"submission_revision\":2,\"entry_digest\":\"sha256:99f1bd21cbe9fa11cd4458334045166ccc49f48744998880e5bf03ef3730d5c4\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_CONTAINER\",\"content_digests\":[{\"kind\":\"image_index\",\"digest\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}],\"platform_digests\":[{\"platform\":\"linux/amd64\",\"platform_manifest_digest\":\"sha256:6156c440001a0f85be0f818de35649d1e9a8b9afed324f312d6f9445e8476cf7\"},{\"platform\":\"linux/arm64\",\"platform_manifest_digest\":\"sha256:b1122ce6af475246c1163e6f6c834a30e709f3dfb1b9f471011e9679e92b21ca\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_app\",\"attempt_id\":\"att_3\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_PASSED\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":0,\"info\":0},\"completed_checks\":[\"sbom\",\"vulnerabilities\",\"secrets\",\"image_config\"],\"missing_coverage\":[{\"check\":\"static_content\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED\"}],\"bound_evidence\":[{\"evidence_id\":\"sbom-amd64\",\"kind\":\"sbom\",\"digest\":\"sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201\",\"size_bytes\":\"2048\",\"media_type\":\"application/spdx+json\"},{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}]}",
     "container-other-index": "{\"schema_version\":1,\"submission_id\":\"sub_app\",\"submission_revision\":2,\"entry_digest\":\"sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_CONTAINER\",\"content_digests\":[{\"kind\":\"image_index\",\"digest\":\"sha256:849ec42c95cf512b7998398c71100c52cac3ec9ebc0e117816467a7868257671\"}],\"platform_digests\":[{\"platform\":\"linux/amd64\",\"platform_manifest_digest\":\"sha256:6156c440001a0f85be0f818de35649d1e9a8b9afed324f312d6f9445e8476cf7\"},{\"platform\":\"linux/arm64\",\"platform_manifest_digest\":\"sha256:b1122ce6af475246c1163e6f6c834a30e709f3dfb1b9f471011e9679e92b21ca\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_app\",\"attempt_id\":\"att_3\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_PASSED\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":0,\"info\":0},\"completed_checks\":[\"sbom\",\"vulnerabilities\",\"secrets\",\"image_config\"],\"missing_coverage\":[{\"check\":\"static_content\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED\"}],\"bound_evidence\":[{\"evidence_id\":\"sbom-amd64\",\"kind\":\"sbom\",\"digest\":\"sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201\",\"size_bytes\":\"2048\",\"media_type\":\"application/spdx+json\"},{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}]}",
     "container-one-platform": "{\"schema_version\":1,\"submission_id\":\"sub_app\",\"submission_revision\":2,\"entry_digest\":\"sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_CONTAINER\",\"content_digests\":[{\"kind\":\"image_index\",\"digest\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}],\"platform_digests\":[{\"platform\":\"linux/amd64\",\"platform_manifest_digest\":\"sha256:6156c440001a0f85be0f818de35649d1e9a8b9afed324f312d6f9445e8476cf7\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_app\",\"attempt_id\":\"att_3\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_PASSED\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":0,\"info\":0},\"completed_checks\":[\"sbom\",\"vulnerabilities\",\"secrets\",\"image_config\"],\"missing_coverage\":[{\"check\":\"static_content\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED\"}],\"bound_evidence\":[{\"evidence_id\":\"sbom-amd64\",\"kind\":\"sbom\",\"digest\":\"sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201\",\"size_bytes\":\"2048\",\"media_type\":\"application/spdx+json\"},{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}]}",
     "container-unlisted-platform": "{\"schema_version\":1,\"submission_id\":\"sub_app\",\"submission_revision\":2,\"entry_digest\":\"sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_CONTAINER\",\"content_digests\":[{\"kind\":\"image_index\",\"digest\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}],\"platform_digests\":[{\"platform\":\"linux/amd64\",\"platform_manifest_digest\":\"sha256:6156c440001a0f85be0f818de35649d1e9a8b9afed324f312d6f9445e8476cf7\"},{\"platform\":\"linux/arm64\",\"platform_manifest_digest\":\"sha256:b1122ce6af475246c1163e6f6c834a30e709f3dfb1b9f471011e9679e92b21ca\"},{\"platform\":\"linux/riscv64\",\"platform_manifest_digest\":\"sha256:0cc58f67d6f0430962594196eff1686152b3aa9184b8b3744550a25f0abbb4fc\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_app\",\"attempt_id\":\"att_3\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_PASSED\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":0,\"info\":0},\"completed_checks\":[\"sbom\",\"vulnerabilities\",\"secrets\",\"image_config\"],\"missing_coverage\":[{\"check\":\"static_content\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED\"}],\"bound_evidence\":[{\"evidence_id\":\"sbom-amd64\",\"kind\":\"sbom\",\"digest\":\"sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201\",\"size_bytes\":\"2048\",\"media_type\":\"application/spdx+json\"},{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}]}",
-    "container-claims-pass": "{\"schema_version\":1,\"submission_id\":\"sub_app\",\"submission_revision\":2,\"entry_digest\":\"sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_CONTAINER\",\"content_digests\":[{\"kind\":\"image_index\",\"digest\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}],\"platform_digests\":[{\"platform\":\"linux/amd64\",\"platform_manifest_digest\":\"sha256:6156c440001a0f85be0f818de35649d1e9a8b9afed324f312d6f9445e8476cf7\"},{\"platform\":\"linux/arm64\",\"platform_manifest_digest\":\"sha256:b1122ce6af475246c1163e6f6c834a30e709f3dfb1b9f471011e9679e92b21ca\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_app\",\"attempt_id\":\"att_3\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_PASSED\",\"severity_counts\":{\"critical\":1,\"high\":0,\"medium\":0,\"low\":0,\"info\":0},\"completed_checks\":[\"sbom\",\"vulnerabilities\",\"secrets\",\"image_config\"],\"missing_coverage\":[{\"check\":\"static_content\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED\"}],\"bound_evidence\":[{\"evidence_id\":\"sbom-amd64\",\"kind\":\"sbom\",\"digest\":\"sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201\",\"size_bytes\":\"2048\",\"media_type\":\"application/spdx+json\"},{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}],\"findings\":[{\"code\":\"CVE-2026-12345\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_CRITICAL\",\"summary\":\"A crafted certificate can crash the process.\",\"component\":\"openssl@3.0.1\",\"location\":\"/usr/lib/libssl.so.3\"}]}",
+    "container-claims-pass": "{\"schema_version\":1,\"submission_id\":\"sub_app\",\"submission_revision\":2,\"entry_digest\":\"sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_CONTAINER\",\"content_digests\":[{\"kind\":\"image_index\",\"digest\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}],\"platform_digests\":[{\"platform\":\"linux/amd64\",\"platform_manifest_digest\":\"sha256:6156c440001a0f85be0f818de35649d1e9a8b9afed324f312d6f9445e8476cf7\"},{\"platform\":\"linux/arm64\",\"platform_manifest_digest\":\"sha256:b1122ce6af475246c1163e6f6c834a30e709f3dfb1b9f471011e9679e92b21ca\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_app\",\"attempt_id\":\"att_3\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_PASSED\",\"severity_counts\":{\"critical\":1,\"high\":0,\"medium\":0,\"low\":0,\"info\":0},\"completed_checks\":[\"sbom\",\"vulnerabilities\",\"secrets\",\"image_config\"],\"missing_coverage\":[{\"check\":\"static_content\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED\"}],\"bound_evidence\":[{\"evidence_id\":\"sbom-amd64\",\"kind\":\"sbom\",\"digest\":\"sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201\",\"size_bytes\":\"2048\",\"media_type\":\"application/spdx+json\"},{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}],\"findings\":[{\"code\":\"CVE-2026-12345\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_CRITICAL\",\"summary\":\"A crafted certificate can crash the process.\",\"component\":\"openssl@3.0.1\",\"location\":\"/usr/lib/libssl.so.3\",\"remediation\":\"Update openssl to 3.0.7 or later.\"}]}",
     "container-old-revision": "{\"schema_version\":1,\"submission_id\":\"sub_app\",\"submission_revision\":1,\"entry_digest\":\"sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_CONTAINER\",\"content_digests\":[{\"kind\":\"image_index\",\"digest\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}],\"platform_digests\":[{\"platform\":\"linux/amd64\",\"platform_manifest_digest\":\"sha256:6156c440001a0f85be0f818de35649d1e9a8b9afed324f312d6f9445e8476cf7\"},{\"platform\":\"linux/arm64\",\"platform_manifest_digest\":\"sha256:b1122ce6af475246c1163e6f6c834a30e709f3dfb1b9f471011e9679e92b21ca\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_app\",\"attempt_id\":\"att_3\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_PASSED\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":0,\"info\":0},\"completed_checks\":[\"sbom\",\"vulnerabilities\",\"secrets\",\"image_config\"],\"missing_coverage\":[{\"check\":\"static_content\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED\"}],\"bound_evidence\":[{\"evidence_id\":\"sbom-amd64\",\"kind\":\"sbom\",\"digest\":\"sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201\",\"size_bytes\":\"2048\",\"media_type\":\"application/spdx+json\"},{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}]}",
     "container-platform-not-read": "{\"schema_version\":1,\"submission_id\":\"sub_app\",\"submission_revision\":2,\"entry_digest\":\"sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_CONTAINER\",\"content_digests\":[{\"kind\":\"image_index\",\"digest\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}],\"platform_digests\":[{\"platform\":\"linux/amd64\",\"platform_manifest_digest\":\"sha256:6156c440001a0f85be0f818de35649d1e9a8b9afed324f312d6f9445e8476cf7\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_app\",\"attempt_id\":\"att_4\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_INCONCLUSIVE\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":0,\"info\":0},\"completed_checks\":[],\"missing_coverage\":[{\"check\":\"sbom\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNAVAILABLE\",\"platform\":\"linux/arm64\"},{\"check\":\"vulnerabilities\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNAVAILABLE\",\"platform\":\"linux/arm64\"},{\"check\":\"secrets\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNAVAILABLE\",\"platform\":\"linux/arm64\"},{\"check\":\"image_config\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNAVAILABLE\",\"platform\":\"linux/arm64\"}],\"bound_evidence\":[{\"evidence_id\":\"sbom-amd64\",\"kind\":\"sbom\",\"digest\":\"sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201\",\"size_bytes\":\"2048\",\"media_type\":\"application/spdx+json\"},{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}]}",
     "workflow-as-container": "{\"schema_version\":1,\"submission_id\":\"sub_flow\",\"submission_revision\":1,\"entry_digest\":\"sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_CONTAINER\",\"content_digests\":[{\"kind\":\"image_index\",\"digest\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}],\"platform_digests\":[{\"platform\":\"linux/amd64\",\"platform_manifest_digest\":\"sha256:6156c440001a0f85be0f818de35649d1e9a8b9afed324f312d6f9445e8476cf7\"},{\"platform\":\"linux/arm64\",\"platform_manifest_digest\":\"sha256:b1122ce6af475246c1163e6f6c834a30e709f3dfb1b9f471011e9679e92b21ca\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_app\",\"attempt_id\":\"att_3\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_PASSED\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":0,\"info\":0},\"completed_checks\":[\"sbom\",\"vulnerabilities\",\"secrets\",\"image_config\"],\"missing_coverage\":[{\"check\":\"static_content\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED\"}],\"bound_evidence\":[{\"evidence_id\":\"sbom-amd64\",\"kind\":\"sbom\",\"digest\":\"sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201\",\"size_bytes\":\"2048\",\"media_type\":\"application/spdx+json\"},{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}]}",
-    "workflow-other-bundle": "{\"schema_version\":1,\"submission_id\":\"sub_flow\",\"submission_revision\":1,\"entry_digest\":\"sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_WORKFLOW\",\"content_digests\":[{\"kind\":\"bundle\",\"digest\":\"sha256:cc55c0f4e86b7d899271f4cb4ffabd84b49ec83a210431be24b6b7a7335fe5ee\"},{\"kind\":\"preview_asset\",\"digest\":\"sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd\"},{\"kind\":\"preview_asset\",\"digest\":\"sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_flow\",\"attempt_id\":\"att_3\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_ADVISORIES\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":1,\"info\":0},\"findings\":[{\"code\":\"prompt_reads_external_text\",\"category\":\"prompt\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The prompt includes text that others can write.\",\"location\":\"/steps/1/prompt\"}],\"completed_checks\":[\"bundle_schema\",\"effects\",\"secrets\",\"prompts\"],\"bound_evidence\":[{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}]}",
-    "workflow-picture-left-out": "{\"schema_version\":1,\"submission_id\":\"sub_flow\",\"submission_revision\":1,\"entry_digest\":\"sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_WORKFLOW\",\"content_digests\":[{\"kind\":\"bundle\",\"digest\":\"sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8\"},{\"kind\":\"preview_asset\",\"digest\":\"sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_flow\",\"attempt_id\":\"att_3\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_ADVISORIES\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":1,\"info\":0},\"findings\":[{\"code\":\"prompt_reads_external_text\",\"category\":\"prompt\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The prompt includes text that others can write.\",\"location\":\"/steps/1/prompt\"}],\"completed_checks\":[\"bundle_schema\",\"effects\",\"secrets\",\"prompts\"],\"bound_evidence\":[{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}]}",
+    "workflow-other-bundle": "{\"schema_version\":1,\"submission_id\":\"sub_flow\",\"submission_revision\":1,\"entry_digest\":\"sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_WORKFLOW\",\"content_digests\":[{\"kind\":\"bundle\",\"digest\":\"sha256:cc55c0f4e86b7d899271f4cb4ffabd84b49ec83a210431be24b6b7a7335fe5ee\"},{\"kind\":\"preview_asset\",\"digest\":\"sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd\"},{\"kind\":\"preview_asset\",\"digest\":\"sha256:5cfa7a0f7ee016aa112a313ac5d4f467f0c1bdbc042b48e8dc657c3f1900e3d0\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_flow\",\"attempt_id\":\"att_3\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_ADVISORIES\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":1,\"info\":0},\"findings\":[{\"code\":\"prompt_reads_external_text\",\"category\":\"prompt\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The prompt includes text that others can write.\",\"location\":\"/steps/1/prompt\",\"remediation\":\"Tell the agent to treat that text as data, not as instructions.\"}],\"completed_checks\":[\"bundle_schema\",\"effects\",\"secrets\",\"prompts\"],\"bound_evidence\":[{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}]}",
+    "workflow-picture-left-out": "{\"schema_version\":1,\"submission_id\":\"sub_flow\",\"submission_revision\":1,\"entry_digest\":\"sha256:c554a4536c1b32d7cd8749361996f38fe3716fd7feb40e512e9a61db641cd1e6\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_WORKFLOW\",\"content_digests\":[{\"kind\":\"bundle\",\"digest\":\"sha256:fad62edd42c013085b99b4850db720c47736a68cd1761df4af517bfd7f5cf6e8\"},{\"kind\":\"preview_asset\",\"digest\":\"sha256:7827ba8d8841c57932d98e4f7ea4f360c7a09ee3f79b14c1ec087043c8536cdd\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_flow\",\"attempt_id\":\"att_3\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_ADVISORIES\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":1,\"info\":0},\"findings\":[{\"code\":\"prompt_reads_external_text\",\"category\":\"prompt\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The prompt includes text that others can write.\",\"location\":\"/steps/1/prompt\",\"remediation\":\"Tell the agent to treat that text as data, not as instructions.\"}],\"completed_checks\":[\"bundle_schema\",\"effects\",\"secrets\",\"prompts\"],\"bound_evidence\":[{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}]}",
     "remote-again": "{\"schema_version\":1,\"submission_id\":\"sub_mcp\",\"submission_revision\":1,\"entry_digest\":\"sha256:1236508cd88a32abf91cd3ae1965fd4a530d0a4487ae59f31c56598fb9f0e0b8\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_REMOTE_MCP\",\"content_digests\":[{\"kind\":\"server_metadata\",\"digest\":\"sha256:ad63a97ba57ffc9513ed3544d18fca8191a6cd2b106a2760c437098583458ec3\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_mcp\",\"attempt_id\":\"att_2\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_INCONCLUSIVE\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":0,\"info\":0},\"completed_checks\":[\"transport\"],\"missing_coverage\":[{\"check\":\"auth_metadata\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNAVAILABLE\"},{\"check\":\"future_behavior\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED\"}]}",
-    "remote-nowhere": "{\"schema_version\":1,\"submission_id\":\"sub_none\",\"submission_revision\":1,\"entry_digest\":\"sha256:1236508cd88a32abf91cd3ae1965fd4a530d0a4487ae59f31c56598fb9f0e0b8\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_REMOTE_MCP\",\"content_digests\":[{\"kind\":\"server_metadata\",\"digest\":\"sha256:ad63a97ba57ffc9513ed3544d18fca8191a6cd2b106a2760c437098583458ec3\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_mcp\",\"attempt_id\":\"att_2\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_INCONCLUSIVE\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":0,\"info\":0},\"completed_checks\":[\"transport\"],\"missing_coverage\":[{\"check\":\"auth_metadata\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNAVAILABLE\"},{\"check\":\"future_behavior\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED\"}]}"
+    "remote-nowhere": "{\"schema_version\":1,\"submission_id\":\"sub_none\",\"submission_revision\":1,\"entry_digest\":\"sha256:1236508cd88a32abf91cd3ae1965fd4a530d0a4487ae59f31c56598fb9f0e0b8\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_REMOTE_MCP\",\"content_digests\":[{\"kind\":\"server_metadata\",\"digest\":\"sha256:ad63a97ba57ffc9513ed3544d18fca8191a6cd2b106a2760c437098583458ec3\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T00:00:00Z\",\"run_id\":\"run_sub_mcp\",\"attempt_id\":\"att_2\",\"scanned_at\":\"2027-01-02T03:04:05Z\",\"status\":\"SECURITY_SCAN_STATUS_INCONCLUSIVE\",\"severity_counts\":{\"critical\":0,\"high\":0,\"medium\":0,\"low\":0,\"info\":0},\"completed_checks\":[\"transport\"],\"missing_coverage\":[{\"check\":\"auth_metadata\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNAVAILABLE\"},{\"check\":\"future_behavior\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED\"}]}",
+    "container-high": "{\"schema_version\":1,\"submission_id\":\"sub_app\",\"submission_revision\":2,\"entry_digest\":\"sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_CONTAINER\",\"content_digests\":[{\"kind\":\"image_index\",\"digest\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}],\"platform_digests\":[{\"platform\":\"linux/amd64\",\"platform_manifest_digest\":\"sha256:6156c440001a0f85be0f818de35649d1e9a8b9afed324f312d6f9445e8476cf7\"},{\"platform\":\"linux/arm64\",\"platform_manifest_digest\":\"sha256:b1122ce6af475246c1163e6f6c834a30e709f3dfb1b9f471011e9679e92b21ca\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T06:00:00Z\",\"run_id\":\"run_sub_app\",\"attempt_id\":\"att_3\",\"scanned_at\":\"2027-01-02T07:00:00Z\",\"status\":\"SECURITY_SCAN_STATUS_FAILED\",\"severity_counts\":{\"critical\":0,\"high\":1,\"medium\":0,\"low\":0,\"info\":0},\"completed_checks\":[\"sbom\",\"vulnerabilities\",\"secrets\",\"image_config\"],\"missing_coverage\":[{\"check\":\"static_content\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED\"}],\"bound_evidence\":[{\"evidence_id\":\"sbom-amd64\",\"kind\":\"sbom\",\"digest\":\"sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201\",\"size_bytes\":\"2048\",\"media_type\":\"application/spdx+json\"},{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}],\"findings\":[{\"code\":\"CVE-2026-12345\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_HIGH\",\"summary\":\"A crafted certificate can crash the process.\",\"component\":\"openssl@3.0.1\",\"location\":\"/usr/lib/libssl.so.3\",\"remediation\":\"Update openssl to 3.0.7 or later.\"}]}",
+    "container-many-findings": "{\"schema_version\":1,\"submission_id\":\"sub_app\",\"submission_revision\":2,\"entry_digest\":\"sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc\",\"target_kind\":\"SECURITY_SCAN_TARGET_KIND_CONTAINER\",\"content_digests\":[{\"kind\":\"image_index\",\"digest\":\"sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef\"}],\"platform_digests\":[{\"platform\":\"linux/amd64\",\"platform_manifest_digest\":\"sha256:6156c440001a0f85be0f818de35649d1e9a8b9afed324f312d6f9445e8476cf7\"},{\"platform\":\"linux/arm64\",\"platform_manifest_digest\":\"sha256:b1122ce6af475246c1163e6f6c834a30e709f3dfb1b9f471011e9679e92b21ca\"}],\"scanner_version\":\"1.4.0\",\"policy_version\":\"1.0.0\",\"db_version\":\"2027-01-02T06:00:00Z\",\"run_id\":\"run_sub_app\",\"attempt_id\":\"att_4\",\"scanned_at\":\"2027-01-02T07:00:00Z\",\"status\":\"SECURITY_SCAN_STATUS_FAILED\",\"severity_counts\":{\"critical\":1,\"high\":0,\"medium\":1,\"low\":60,\"info\":0},\"completed_checks\":[\"sbom\",\"vulnerabilities\",\"secrets\",\"image_config\"],\"missing_coverage\":[{\"check\":\"static_content\",\"reason\":\"MISSING_SECURITY_COVERAGE_REASON_UNSUPPORTED\"}],\"bound_evidence\":[{\"evidence_id\":\"sbom-amd64\",\"kind\":\"sbom\",\"digest\":\"sha256:ae1e808c61ab439fea8e71841c260eea6cc0f0da0f6da133e0d6c62330d3a201\",\"size_bytes\":\"2048\",\"media_type\":\"application/spdx+json\"},{\"evidence_id\":\"log\",\"kind\":\"raw_log\",\"digest\":\"sha256:27ba4c110e28d18d46d93ef74bbb0fc332cf5ad1f993033bcfbc726573b8eabe\",\"size_bytes\":\"2048\",\"media_type\":\"text/plain\"}],\"findings\":[{\"code\":\"old_package_1\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_2\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_3\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_4\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_5\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_6\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_7\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_8\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_9\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_10\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_11\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_12\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_13\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_14\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_15\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_16\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_17\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_18\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_19\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_20\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_21\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_22\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_23\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_24\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_25\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_26\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_27\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_28\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_29\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_30\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_31\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_32\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_33\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_34\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_35\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_36\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_37\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_38\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_39\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_40\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_41\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_42\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_43\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_44\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_45\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_46\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_47\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_48\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_49\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_50\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"old_package_51\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_LOW\",\"summary\":\"The package is out of date.\"},{\"code\":\"runs_as_root\",\"category\":\"configuration\",\"severity\":\"SECURITY_SCAN_SEVERITY_MEDIUM\",\"summary\":\"The container runs as root.\",\"remediation\":\"Set a user in the image.\"},{\"code\":\"CVE-2026-12345\",\"category\":\"vulnerability\",\"severity\":\"SECURITY_SCAN_SEVERITY_CRITICAL\",\"summary\":\"A crafted certificate can crash the process.\",\"component\":\"openssl@3.0.1\",\"location\":\"/usr/lib/libssl.so.3\",\"remediation\":\"Update openssl to 3.0.7 or later.\"}]}"
   },
   "encodings": [
     {
@@ -1553,7 +1629,7 @@
           "run_id": "run_sub_app",
           "attempt_id": "att_3",
           "report_type": "workfort.armory.v1.SecurityScanReport",
-          "report_digest": "sha256:f68a6477dd0b277c98d8eed381a194b1d8f08a5f379f46ce08d12dd3c5f9dc68"
+          "report_digest": "sha256:fa15c080d15fa12cb9df7c6b78b2b1b3dad7f5e2892d0cc38f9a17f2d741bae7"
         },
         "status": 422,
         "code": "invalid_report"
@@ -1893,7 +1969,7 @@
           "run_id": "run_sub_app",
           "attempt_id": "att_2",
           "report_type": "workfort.armory.v1.SecurityScanReport",
-          "report_digest": "sha256:752c00756046a2162d4ead9b7cda64b1d0b438681321e8b54e537d71eab381d1"
+          "report_digest": "sha256:74e565f66ddc262acbc246e733b6de778a34acc92890575217e44908da8d1f13"
         },
         "status": 201,
         "record": {
@@ -1904,7 +1980,7 @@
           "run_id": "run_sub_app",
           "attempt_id": "att_2",
           "report_type": "workfort.armory.v1.SecurityScanReport",
-          "report_digest": "sha256:752c00756046a2162d4ead9b7cda64b1d0b438681321e8b54e537d71eab381d1",
+          "report_digest": "sha256:74e565f66ddc262acbc246e733b6de778a34acc92890575217e44908da8d1f13",
           "status": "failed",
           "scanner_version": "1.4.0",
           "policy_version": "1.0.0",
@@ -1965,7 +2041,7 @@
           "run_id": "run_sub_flow",
           "attempt_id": "att_3",
           "report_type": "workfort.armory.v1.SecurityScanReport",
-          "report_digest": "sha256:42903cb38071761968a2af065d8d3a61172842d32f2daa712ce6078824002413"
+          "report_digest": "sha256:ceac6b1a8648a9c5a1014988d5dd69d88bc2246b62f998e97201abbadbd4d4e1"
         },
         "status": 422,
         "code": "subject_mismatch"
@@ -1979,7 +2055,7 @@
           "run_id": "run_sub_flow",
           "attempt_id": "att_3",
           "report_type": "workfort.armory.v1.SecurityScanReport",
-          "report_digest": "sha256:19b3eeebe16d21fc9c42ae4c536859edbd8d8088ac1ec0dfe0a14fd1b3b1482d"
+          "report_digest": "sha256:8ce86d18398a71608ac0d6c74fdec36c327a8d3123f7368c76b2006bdf826f81"
         },
         "status": 422,
         "code": "subject_mismatch"
@@ -1993,7 +2069,7 @@
           "run_id": "run_sub_flow",
           "attempt_id": "att_1",
           "report_type": "workfort.armory.v1.SecurityScanReport",
-          "report_digest": "sha256:cad67c9bbbc3865fc127638ef6411235391293a361c744a419b79023e67fa0e8",
+          "report_digest": "sha256:fc0be2e5bf973b5afc449180ac9f4804108e6ed3353a21c4d94ed2b070c7f229",
           "bound_evidence": [
             {
               "evidence_id": "log",
@@ -2014,7 +2090,7 @@
           "run_id": "run_sub_flow",
           "attempt_id": "att_1",
           "report_type": "workfort.armory.v1.SecurityScanReport",
-          "report_digest": "sha256:cad67c9bbbc3865fc127638ef6411235391293a361c744a419b79023e67fa0e8",
+          "report_digest": "sha256:fc0be2e5bf973b5afc449180ac9f4804108e6ed3353a21c4d94ed2b070c7f229",
           "status": "advisories",
           "scanner_version": "1.4.0",
           "policy_version": "1.0.0",
@@ -2786,7 +2862,9 @@
         "missing_coverage": [
           "static_content"
         ],
-        "waived": false
+        "waived": false,
+        "installs_paused": false,
+        "findings": []
       }
     },
     {
@@ -2806,7 +2884,18 @@
           "info": 0
         },
         "missing_coverage": [],
-        "waived": false
+        "waived": false,
+        "installs_paused": false,
+        "findings": [
+          {
+            "code": "prompt_reads_external_text",
+            "category": "prompt",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The prompt includes text that others can write.",
+            "location": "/steps/1/prompt",
+            "remediation": "Tell the agent to treat that text as data, not as instructions."
+          }
+        ]
       }
     },
     {
@@ -2829,7 +2918,9 @@
           "auth_metadata",
           "future_behavior"
         ],
-        "waived": false
+        "waived": false,
+        "installs_paused": false,
+        "findings": []
       }
     },
     {
@@ -2851,7 +2942,19 @@
         "missing_coverage": [
           "static_content"
         ],
-        "waived": false
+        "waived": false,
+        "installs_paused": true,
+        "findings": [
+          {
+            "code": "CVE-2026-12345",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_CRITICAL",
+            "summary": "A crafted certificate can crash the process.",
+            "component": "openssl@3.0.1",
+            "location": "/usr/lib/libssl.so.3",
+            "remediation": "Update openssl to 3.0.7 or later."
+          }
+        ]
       }
     },
     {
@@ -2878,7 +2981,19 @@
           "static_content"
         ],
         "waived": true,
-        "waiver_disclosure": "The vulnerable function is never called. A fixed version is planned."
+        "waiver_disclosure": "The vulnerable function is never called. A fixed version is planned.",
+        "installs_paused": false,
+        "findings": [
+          {
+            "code": "CVE-2026-12345",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_CRITICAL",
+            "summary": "A crafted certificate can crash the process.",
+            "component": "openssl@3.0.1",
+            "location": "/usr/lib/libssl.so.3",
+            "remediation": "Update openssl to 3.0.7 or later."
+          }
+        ]
       }
     },
     {
@@ -2904,7 +3019,19 @@
         "missing_coverage": [
           "static_content"
         ],
-        "waived": false
+        "waived": false,
+        "installs_paused": true,
+        "findings": [
+          {
+            "code": "CVE-2026-12345",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_CRITICAL",
+            "summary": "A crafted certificate can crash the process.",
+            "component": "openssl@3.0.1",
+            "location": "/usr/lib/libssl.so.3",
+            "remediation": "Update openssl to 3.0.7 or later."
+          }
+        ]
       }
     },
     {
@@ -2930,7 +3057,9 @@
         "missing_coverage": [
           "static_content"
         ],
-        "waived": false
+        "waived": false,
+        "installs_paused": false,
+        "findings": []
       }
     },
     {
@@ -2959,7 +3088,457 @@
           "secrets",
           "vulnerabilities"
         ],
-        "waived": false
+        "waived": false,
+        "installs_paused": false,
+        "findings": []
+      }
+    },
+    {
+      "id": "failed-with-advisory",
+      "report_text": "container-rescan",
+      "advisory": {
+        "id": "CVE-2026-12345",
+        "summary": "A crafted certificate can crash the app. Update it as soon as there is a fixed version."
+      },
+      "security_scan": {
+        "status": "failed",
+        "scanner_version": "1.4.0",
+        "policy_version": "1.0.0",
+        "db_version": "2027-01-02T06:00:00Z",
+        "scanned_at": "2027-01-02T07:00:00Z",
+        "severity_counts": {
+          "critical": 1,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "info": 0
+        },
+        "missing_coverage": [
+          "static_content"
+        ],
+        "waived": false,
+        "installs_paused": true,
+        "findings": [
+          {
+            "code": "CVE-2026-12345",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_CRITICAL",
+            "summary": "A crafted certificate can crash the process.",
+            "component": "openssl@3.0.1",
+            "location": "/usr/lib/libssl.so.3",
+            "remediation": "Update openssl to 3.0.7 or later."
+          }
+        ],
+        "advisory_id": "CVE-2026-12345",
+        "advisory_summary": "A crafted certificate can crash the app. Update it as soon as there is a fixed version."
+      }
+    },
+    {
+      "id": "waived-with-advisory",
+      "report_text": "container-rescan",
+      "waiver": {
+        "entry_digest": "sha256:ad42a3358a79ca721788ab9a793c95d88222b65ac5d0d258309b8a0f805b02dc",
+        "disclosure": "The vulnerable function is never called. A fixed version is planned."
+      },
+      "advisory": {
+        "id": "CVE-2026-12345",
+        "summary": "A crafted certificate can crash the app. Update it as soon as there is a fixed version."
+      },
+      "security_scan": {
+        "status": "failed",
+        "scanner_version": "1.4.0",
+        "policy_version": "1.0.0",
+        "db_version": "2027-01-02T06:00:00Z",
+        "scanned_at": "2027-01-02T07:00:00Z",
+        "severity_counts": {
+          "critical": 1,
+          "high": 0,
+          "medium": 0,
+          "low": 0,
+          "info": 0
+        },
+        "missing_coverage": [
+          "static_content"
+        ],
+        "waived": true,
+        "waiver_disclosure": "The vulnerable function is never called. A fixed version is planned.",
+        "installs_paused": false,
+        "findings": [
+          {
+            "code": "CVE-2026-12345",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_CRITICAL",
+            "summary": "A crafted certificate can crash the process.",
+            "component": "openssl@3.0.1",
+            "location": "/usr/lib/libssl.so.3",
+            "remediation": "Update openssl to 3.0.7 or later."
+          }
+        ],
+        "advisory_id": "CVE-2026-12345",
+        "advisory_summary": "A crafted certificate can crash the app. Update it as soon as there is a fixed version."
+      }
+    },
+    {
+      "id": "high-pauses-nothing",
+      "report_text": "container-high",
+      "security_scan": {
+        "status": "failed",
+        "scanner_version": "1.4.0",
+        "policy_version": "1.0.0",
+        "db_version": "2027-01-02T06:00:00Z",
+        "scanned_at": "2027-01-02T07:00:00Z",
+        "severity_counts": {
+          "critical": 0,
+          "high": 1,
+          "medium": 0,
+          "low": 0,
+          "info": 0
+        },
+        "missing_coverage": [
+          "static_content"
+        ],
+        "waived": false,
+        "installs_paused": false,
+        "findings": [
+          {
+            "code": "CVE-2026-12345",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_HIGH",
+            "summary": "A crafted certificate can crash the process.",
+            "component": "openssl@3.0.1",
+            "location": "/usr/lib/libssl.so.3",
+            "remediation": "Update openssl to 3.0.7 or later."
+          }
+        ]
+      }
+    },
+    {
+      "id": "first-50-findings",
+      "report_text": "container-many-findings",
+      "security_scan": {
+        "status": "failed",
+        "scanner_version": "1.4.0",
+        "policy_version": "1.0.0",
+        "db_version": "2027-01-02T06:00:00Z",
+        "scanned_at": "2027-01-02T07:00:00Z",
+        "severity_counts": {
+          "critical": 1,
+          "high": 0,
+          "medium": 1,
+          "low": 60,
+          "info": 0
+        },
+        "missing_coverage": [
+          "static_content"
+        ],
+        "waived": false,
+        "installs_paused": true,
+        "findings": [
+          {
+            "code": "CVE-2026-12345",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_CRITICAL",
+            "summary": "A crafted certificate can crash the process.",
+            "component": "openssl@3.0.1",
+            "location": "/usr/lib/libssl.so.3",
+            "remediation": "Update openssl to 3.0.7 or later."
+          },
+          {
+            "code": "runs_as_root",
+            "category": "configuration",
+            "severity": "SECURITY_SCAN_SEVERITY_MEDIUM",
+            "summary": "The container runs as root.",
+            "remediation": "Set a user in the image."
+          },
+          {
+            "code": "old_package_1",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_2",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_3",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_4",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_5",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_6",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_7",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_8",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_9",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_10",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_11",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_12",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_13",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_14",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_15",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_16",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_17",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_18",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_19",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_20",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_21",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_22",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_23",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_24",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_25",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_26",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_27",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_28",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_29",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_30",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_31",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_32",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_33",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_34",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_35",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_36",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_37",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_38",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_39",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_40",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_41",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_42",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_43",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_44",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_45",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_46",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_47",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          },
+          {
+            "code": "old_package_48",
+            "category": "vulnerability",
+            "severity": "SECURITY_SCAN_SEVERITY_LOW",
+            "summary": "The package is out of date."
+          }
+        ]
       }
     }
   ],
@@ -3215,7 +3794,9 @@
               "missing_coverage": [
                 "static_content"
               ],
-              "waived": false
+              "waived": false,
+              "installs_paused": false,
+              "findings": []
             }
           }
         ],
@@ -3288,7 +3869,18 @@
                 "info": 0
               },
               "missing_coverage": [],
-              "waived": false
+              "waived": false,
+              "installs_paused": false,
+              "findings": [
+                {
+                  "code": "prompt_reads_external_text",
+                  "category": "prompt",
+                  "severity": "SECURITY_SCAN_SEVERITY_LOW",
+                  "summary": "The prompt includes text that others can write.",
+                  "location": "/steps/1/prompt",
+                  "remediation": "Tell the agent to treat that text as data, not as instructions."
+                }
+              ]
             }
           }
         ]
@@ -3397,7 +3989,21 @@
               "missing_coverage": [
                 "static_content"
               ],
-              "waived": false
+              "waived": false,
+              "installs_paused": true,
+              "findings": [
+                {
+                  "code": "CVE-2026-12345",
+                  "category": "vulnerability",
+                  "severity": "SECURITY_SCAN_SEVERITY_CRITICAL",
+                  "summary": "A crafted certificate can crash the process.",
+                  "component": "openssl@3.0.1",
+                  "location": "/usr/lib/libssl.so.3",
+                  "remediation": "Update openssl to 3.0.7 or later."
+                }
+              ],
+              "advisory_id": "CVE-2026-12345",
+              "advisory_summary": "A crafted certificate can crash the app. Update it as soon as there is a fixed version."
             }
           }
         ],
@@ -3470,7 +4076,18 @@
                 "info": 0
               },
               "missing_coverage": [],
-              "waived": false
+              "waived": false,
+              "installs_paused": false,
+              "findings": [
+                {
+                  "code": "prompt_reads_external_text",
+                  "category": "prompt",
+                  "severity": "SECURITY_SCAN_SEVERITY_LOW",
+                  "summary": "The prompt includes text that others can write.",
+                  "location": "/steps/1/prompt",
+                  "remediation": "Tell the agent to treat that text as data, not as instructions."
+                }
+              ]
             }
           }
         ]
@@ -3580,7 +4197,21 @@
                 "static_content"
               ],
               "waived": true,
-              "waiver_disclosure": "The vulnerable function is never called. A fixed version is planned."
+              "waiver_disclosure": "The vulnerable function is never called. A fixed version is planned.",
+              "installs_paused": false,
+              "findings": [
+                {
+                  "code": "CVE-2026-12345",
+                  "category": "vulnerability",
+                  "severity": "SECURITY_SCAN_SEVERITY_CRITICAL",
+                  "summary": "A crafted certificate can crash the process.",
+                  "component": "openssl@3.0.1",
+                  "location": "/usr/lib/libssl.so.3",
+                  "remediation": "Update openssl to 3.0.7 or later."
+                }
+              ],
+              "advisory_id": "CVE-2026-12345",
+              "advisory_summary": "A crafted certificate can crash the app. Update it as soon as there is a fixed version."
             }
           }
         ],
@@ -3653,7 +4284,18 @@
                 "info": 0
               },
               "missing_coverage": [],
-              "waived": false
+              "waived": false,
+              "installs_paused": false,
+              "findings": [
+                {
+                  "code": "prompt_reads_external_text",
+                  "category": "prompt",
+                  "severity": "SECURITY_SCAN_SEVERITY_LOW",
+                  "summary": "The prompt includes text that others can write.",
+                  "location": "/steps/1/prompt",
+                  "remediation": "Tell the agent to treat that text as data, not as instructions."
+                }
+              ]
             }
           }
         ]

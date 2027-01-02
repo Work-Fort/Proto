@@ -136,7 +136,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armory
 // Who may see what
 // ----------------
 // Reports, records and evidence are only for the owner of the submission and admins.
-// Everyone sees CatalogSecurityScan in catalog.proto, and nothing else.
+// Everyone sees CatalogSecurityScan in catalog.proto, and nothing else. It has the findings
+// of the current report, so a scanner writes every finding for the public.
 //
 // Cases: contract-tests/armory_security_scan_v1.json.
 
@@ -264,10 +265,11 @@ message ScannedPlatformDigest {
   string platform_manifest_digest = 2 [json_name = "platform_manifest_digest"];
 }
 
-// SecurityScanFinding is one thing that the scanner found. It is safe to show to those who
-// may read the report: it never has a secret that was found, nor part of one, a credential,
-// a signed URL or a piece of the content. It says what kind of secret is where. Its text is
-// untrusted all the same: show it as plain text.
+// SecurityScanFinding is one thing that the scanner found. It is public, see
+// CatalogSecurityScan.findings: it never has a secret that was found, nor part of one, a
+// credential, a signed URL, a storage key, a line of a raw log or a piece of the content. It
+// says what kind of secret is where. Its text is untrusted all the same: show it as plain
+// text.
 message SecurityScanFinding {
   // Required. Name of the finding for programs, such as "CVE-2026-12345" or
   // "private_key": ^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$.
@@ -284,6 +286,10 @@ message SecurityScanFinding {
   // Where it is in the target, such as a path in the image or a JSON Pointer in the bundle,
   // in at most 500 characters. Never a URL with a user, query or fragment.
   optional string location = 6;
+  // What the publisher or the user can do to resolve or mitigate it, such as "Update openssl
+  // to 3.0.7 or later.", in at most 500 characters. Plain text. Absent if the scanner knows
+  // of nothing.
+  optional string remediation = 7;
 }
 
 // MissingSecurityCoverageReason is why something wasn't checked.
