@@ -267,6 +267,11 @@ export * from "./gen/workfort/sentinel/v1/inventory_pb.js";
 export * from "./gen/workfort/sentinel/v1/rollout_pb.js";
 export * from "./gen/workfort/sentinel/v1/device_protocol_pb.js";
 export * from "./gen/workfort/sentinel/v1/connected_client_pb.js";
+export * from "./gen/workfort/comsat/v1/connection_pb.js";
+export * from "./gen/workfort/comsat/v1/phone_number_pb.js";
+export * from "./gen/workfort/comsat/v1/route_pb.js";
+export * from "./gen/workfort/comsat/v1/call_pb.js";
+export * from "./gen/workfort/comsat/v1/preferences_pb.js";
 
 // Nexus and Factory both have a ListImagesResponse. The plain name stays
 // Nexus's; Factory's has a prefix here.

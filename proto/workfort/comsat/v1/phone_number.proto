@@ -1,0 +1,55 @@
+syntax = "proto3";
+
+package workfort.comsat.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/comsat/v1;comsatv1";
+
+// The phone numbers of a Fort. connection.proto has the rules for requests,
+// permissions and refusals.
+//
+// REST, snake_case ProtoJSON, Cache-Control: private, no-store:
+//   GET    /v1/phone-numbers                    -> ListPhoneNumbersResponse
+//   POST   /v1/phone-numbers                    CreatePhoneNumberRequest
+//                                               -> 201 PhoneNumber
+//   GET    /v1/phone-numbers/{phone_number_id}  -> PhoneNumber
+//   PATCH  /v1/phone-numbers/{phone_number_id}  UpdatePhoneNumberRequest
+//                                               -> PhoneNumber
+//   DELETE /v1/phone-numbers/{phone_number_id}  -> 204
+
+// PhoneNumber is a number that the provider account of a connection already has.
+// Comsat doesn't buy or release numbers.
+message PhoneNumber {
+  string id = 1;
+  string connection_id = 2;
+  string e164 = 3;
+  string label = 4;
+  // The VoiceRoute that answers its calls. Empty: none, and calls are refused.
+  string route_id = 5;
+  // When false (or left out), calls are refused.
+  bool enabled = 6;
+  string created_at = 7;
+  string updated_at = 8;
+}
+
+message ListPhoneNumbersResponse {
+  repeated PhoneNumber phone_numbers = 1;
+}
+
+message CreatePhoneNumberRequest {
+  // Required. Can't change later.
+  string connection_id = 1;
+  // Required. Can't change later. A number that the Fort already has is refused with
+  // 409.
+  string e164 = 2;
+  string label = 3;
+  string route_id = 4;
+  bool enabled = 5;
+}
+
+// UpdatePhoneNumberRequest is a PATCH.
+message UpdatePhoneNumberRequest {
+  optional string label = 1;
+  // Empty: no route any more.
+  optional string route_id = 2;
+  optional bool enabled = 3;
+}

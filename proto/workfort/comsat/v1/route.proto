@@ -1,0 +1,233 @@
+syntax = "proto3";
+
+package workfort.comsat.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/comsat/v1;comsatv1";
+
+// What a caller hears, and where each key leads. connection.proto has the rules for
+// requests, permissions and refusals.
+//
+// REST, snake_case ProtoJSON, Cache-Control: private, no-store:
+//   GET    /v1/routes             -> ListVoiceRoutesResponse
+//   POST   /v1/routes             CreateVoiceRouteRequest -> 201 VoiceRoute
+//   GET    /v1/routes/{route_id}  -> VoiceRoute
+//   PUT    /v1/routes/{route_id}  UpdateVoiceRouteRequest -> VoiceRoute
+//   DELETE /v1/routes/{route_id}  -> 204; 409 while a phone number uses it
+//
+// A caller never chooses a number to dial. Comsat dials only a destination_e164 that is
+// stored in a route, and shows the Fort's own number as the caller. Nothing that the
+// caller types, says or sends becomes a destination.
+//
+// A number that is 0 or left out means Comsat's default, here and in the messages
+// inside a route. Negative numbers are refused. Texts are spoken as plain text, never
+// read as markup.
+
+// IvrBranchAction is where a key, or a call outside the business hours, leads.
+enum IvrBranchAction {
+  // Refused where an action is required.
+  IVR_BRANCH_ACTION_UNSPECIFIED = 0;
+  // Record a message and create a ticket.
+  IVR_BRANCH_ACTION_VOICEMAIL = 1;
+  // Create a ticket that asks to call back. Nothing is recorded.
+  IVR_BRANCH_ACTION_CALLBACK = 2;
+  // Forward the call, as IvrBranch.forwarding says.
+  IVR_BRANCH_ACTION_FORWARD = 3;
+  // Go on with IvrBranch.submenu.
+  IVR_BRANCH_ACTION_SUBMENU = 4;
+  IVR_BRANCH_ACTION_HANGUP = 5;
+}
+
+enum Weekday {
+  // Refused in a request.
+  WEEKDAY_UNSPECIFIED = 0;
+  WEEKDAY_MONDAY = 1;
+  WEEKDAY_TUESDAY = 2;
+  WEEKDAY_WEDNESDAY = 3;
+  WEEKDAY_THURSDAY = 4;
+  WEEKDAY_FRIDAY = 5;
+  WEEKDAY_SATURDAY = 6;
+  WEEKDAY_SUNDAY = 7;
+}
+
+// BusinessHoursWindow is a time of one day at which the route is open.
+message BusinessHoursWindow {
+  // Required.
+  Weekday weekday = 1;
+  // Required. Local time as "HH:MM", from "00:00" to "23:59". Included.
+  string start_time = 2;
+  // Required. Later than start_time, up to "24:00". Not included. A window that goes
+  // past midnight is two windows.
+  string end_time = 3;
+}
+
+message BusinessHoursSchedule {
+  // Required. IANA name, such as "Europe/Berlin". Comsat follows its clock changes.
+  string time_zone = 1;
+  // A day can have several. None: always closed.
+  repeated BusinessHoursWindow windows = 2;
+  // Required. What happens when the route is closed: VOICEMAIL, CALLBACK or HANGUP.
+  IvrBranchAction after_hours_action = 3;
+  // Spoken instead of the greeting when the route is closed. Empty: the greeting.
+  string closed_greeting_text = 4;
+}
+
+// CallForwardingConfig forwards a call to one number that an admin has entered.
+//
+// Which countries are allowed:
+//   allow_international false: only the country of the number that was called. A
+//     destination or an allowed_country_codes entry of another one is refused.
+//   allow_international true: the countries in allowed_country_codes and the country of
+//     the number that was called, or any country when the list is empty.
+// Comsat checks this when the route is stored, and again before it dials.
+message CallForwardingConfig {
+  // Required.
+  string destination_e164 = 1;
+  bool allow_international = 2;
+  // ISO 3166-1 alpha-2, uppercase, such as "CA". Not calling codes: "+1" belongs to
+  // many countries.
+  repeated string allowed_country_codes = 3;
+  int32 dial_timeout_seconds = 4;
+  // What happens when the destination is busy, doesn't answer or can't be reached:
+  // VOICEMAIL, CALLBACK or HANGUP. UNSPECIFIED (left out) means VOICEMAIL.
+  IvrBranchAction fallback_action = 5;
+}
+
+// FlowTicketTarget is where tickets are created in Flow. Only an admin sets it;
+// nothing from a caller changes it.
+message FlowTicketTarget {
+  // Flow's ID of the project.
+  string project_id = 1;
+  // Required. Flow's ID of the workflow instance, its board.
+  string instance_id = 2;
+  // A priority of Flow, such as "high". Empty: Flow's default.
+  string priority = 3;
+  repeated string tags = 4;
+}
+
+// IvrBranch is what one key of a menu does.
+message IvrBranch {
+  // Required. One of "0" to "9", "*" and "#", once in a menu.
+  string digit = 1;
+  string label = 2;
+  // Required.
+  IvrBranchAction action = 3;
+  // Required for FORWARD, and refused for any other action.
+  CallForwardingConfig forwarding = 4;
+  // Added to the tags of the ticket target.
+  repeated string flow_tags = 5;
+  // Spoken after the key is pressed, before the action. For SUBMENU it is what the
+  // caller hears as the submenu's choices.
+  string prompt_text = 6;
+  // Required for SUBMENU, and refused for any other action.
+  IvrMenu submenu = 7;
+  // Where the tickets of this key go. Absent: as its parent branch says, and in the
+  // end the route.
+  FlowTicketTarget flow_target = 8;
+}
+
+// IvrMenu is a menu of keys. A submenu is inside its branch and not named by an ID, so
+// menus can't form a cycle. The menu of the route is level 1, and level 3 is the last:
+// a SUBMENU branch in it is refused with 400.
+message IvrMenu {
+  // How often the choices are repeated after no key or a wrong one. Then the call ends.
+  int32 max_retries = 1;
+  // How long Comsat waits for a key.
+  int32 timeout_seconds = 2;
+  // Required, at least one.
+  repeated IvrBranch branches = 3;
+}
+
+message VoicemailConfig {
+  int32 max_duration_seconds = 1;
+  bool transcription_enabled = 2;
+  // After this many days the recording and the transcript expire. There is always a
+  // limit.
+  int32 retention_days = 3;
+}
+
+// VoiceRateLimit is how many calls are taken in an hour. Calls over it end as
+// VOICE_CALL_OUTCOME_RATE_LIMITED, without a ticket.
+message VoiceRateLimit {
+  // For each calling number. Calls without a number count together.
+  int32 per_caller_per_hour = 1;
+  // For the whole connection.
+  int32 per_connection_per_hour = 2;
+}
+
+// VoiceRoute is what answers the calls of a phone number.
+message VoiceRoute {
+  string id = 1;
+  string name = 2;
+  // Spoken first.
+  string greeting_text = 3;
+  // https URL of an audio file that is played instead of greeting_text. Set by an
+  // admin, never by a caller. Empty: none.
+  string greeting_audio_url = 4;
+  // The notice that the call may be recorded. Absent, also in an answer: Comsat's own
+  // notice, which names callback_option_digit when there is one. Empty: no notice.
+  optional string consent_announcement_text = 5;
+  // The request not to say card numbers or passwords. Absent, also in an answer:
+  // Comsat's own text. Empty: none.
+  optional string pci_warning_text = 6;
+  // The key that asks to be called back instead of being recorded, which works from
+  // the notice on. Always sent in an answer; empty means that there is none. A branch
+  // of the first menu with the same key must be CALLBACK.
+  optional string callback_option_digit = 7;
+  // Absent: always open.
+  BusinessHoursSchedule business_hours = 8;
+  // Absent: every call goes to voicemail.
+  IvrMenu ivr_menu = 9;
+  // Absent: Comsat's defaults, without a transcript.
+  VoicemailConfig voicemail_config = 10;
+  FlowTicketTarget flow_target = 11;
+  // Absent: Comsat's defaults.
+  VoiceRateLimit rate_limit = 12;
+  // When false (or left out), calls are refused.
+  bool enabled = 13;
+  string created_at = 14;
+  string updated_at = 15;
+}
+
+message ListVoiceRoutesResponse {
+  repeated VoiceRoute routes = 1;
+}
+
+// CreateVoiceRouteRequest has the fields of VoiceRoute, with the same meaning.
+message CreateVoiceRouteRequest {
+  // Required.
+  string name = 1;
+  string greeting_text = 2;
+  string greeting_audio_url = 3;
+  optional string consent_announcement_text = 4;
+  optional string pci_warning_text = 5;
+  // Absent: "9". Empty: none.
+  optional string callback_option_digit = 6;
+  BusinessHoursSchedule business_hours = 7;
+  IvrMenu ivr_menu = 8;
+  VoicemailConfig voicemail_config = 9;
+  // Required.
+  FlowTicketTarget flow_target = 10;
+  VoiceRateLimit rate_limit = 11;
+  bool enabled = 12;
+}
+
+// UpdateVoiceRouteRequest is a PUT: it replaces the whole route, and what is left out
+// is as in CreateVoiceRouteRequest. So a client sends back everything that it has read.
+// Calls that are already running keep the old route.
+message UpdateVoiceRouteRequest {
+  // Required.
+  string name = 1;
+  string greeting_text = 2;
+  string greeting_audio_url = 3;
+  optional string consent_announcement_text = 4;
+  optional string pci_warning_text = 5;
+  // Absent: "9". Empty: none.
+  optional string callback_option_digit = 6;
+  BusinessHoursSchedule business_hours = 7;
+  IvrMenu ivr_menu = 8;
+  VoicemailConfig voicemail_config = 9;
+  // Required.
+  FlowTicketTarget flow_target = 10;
+  VoiceRateLimit rate_limit = 11;
+  bool enabled = 12;
+}

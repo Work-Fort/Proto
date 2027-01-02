@@ -1,0 +1,996 @@
+{
+  "version": 1,
+  "description": "Contract vectors for workfort.comsat.v1; the rules are in proto/workfort/comsat/v1. All IDs, numbers and tokens are synthetic. `messages` are bodies that don't change on the wire. `refused_bodies` have a field or enum name that the message doesn't have: a strict reader refuses them. `enums` has every value with its number. `redacted_fields` are all the fields with debug_redact, and `request_only_fields` are in no answer.",
+  "messages": [
+    {
+      "id": "a BYO connection in a rotation",
+      "type": "workfort.comsat.v1.TelephonyConnection",
+      "body": {
+        "id": "con_1",
+        "provider": "twilio",
+        "display_name": "Main line",
+        "account_sid": "AC_synthetic",
+        "canonical_webhook_base_url": "https://phone.example.com",
+        "has_primary_auth_token": true,
+        "has_secondary_auth_token": true,
+        "api_origin_allowlist": [
+          "https://api.twilio.com"
+        ],
+        "enabled": true,
+        "created_at": "2027-01-02T09:00:00Z",
+        "updated_at": "2027-01-02T09:00:00Z",
+        "mode": "CONNECTION_MODE_BYO"
+      }
+    },
+    {
+      "id": "a managed connection has no credentials",
+      "type": "workfort.comsat.v1.TelephonyConnection",
+      "body": {
+        "id": "con_2",
+        "provider": "twilio",
+        "display_name": "Support",
+        "enabled": true,
+        "created_at": "2027-01-02T09:00:00Z",
+        "updated_at": "2027-01-02T09:00:00Z",
+        "mode": "CONNECTION_MODE_MANAGED"
+      }
+    },
+    {
+      "id": "connections",
+      "type": "workfort.comsat.v1.ListTelephonyConnectionsResponse",
+      "body": {
+        "connections": [
+          {
+            "id": "con_1",
+            "provider": "twilio",
+            "display_name": "Main line",
+            "account_sid": "AC_synthetic",
+            "canonical_webhook_base_url": "https://phone.example.com",
+            "has_primary_auth_token": true,
+            "has_secondary_auth_token": true,
+            "api_origin_allowlist": [
+              "https://api.twilio.com"
+            ],
+            "enabled": true,
+            "created_at": "2027-01-02T09:00:00Z",
+            "updated_at": "2027-01-02T09:00:00Z",
+            "mode": "CONNECTION_MODE_BYO"
+          },
+          {
+            "id": "con_2",
+            "provider": "twilio",
+            "display_name": "Support",
+            "enabled": true,
+            "created_at": "2027-01-02T09:00:00Z",
+            "updated_at": "2027-01-02T09:00:00Z",
+            "mode": "CONNECTION_MODE_MANAGED"
+          }
+        ]
+      }
+    },
+    {
+      "id": "create with tokens",
+      "type": "workfort.comsat.v1.CreateTelephonyConnectionRequest",
+      "body": {
+        "provider": "twilio",
+        "display_name": "Main line",
+        "account_sid": "AC_synthetic",
+        "canonical_webhook_base_url": "https://phone.example.com",
+        "auth_token": "synthetic-token-1",
+        "secondary_auth_token": "synthetic-token-2",
+        "api_origin_allowlist": [
+          "https://api.twilio.com"
+        ],
+        "enabled": true
+      }
+    },
+    {
+      "id": "create with a secret file",
+      "type": "workfort.comsat.v1.CreateTelephonyConnectionRequest",
+      "body": {
+        "provider": "twilio",
+        "display_name": "Main line",
+        "account_sid": "AC_synthetic",
+        "canonical_webhook_base_url": "https://phone.example.com",
+        "credential_ref": "phone-main"
+      }
+    },
+    {
+      "id": "switch a connection off",
+      "type": "workfort.comsat.v1.UpdateTelephonyConnectionRequest",
+      "body": {
+        "enabled": false
+      }
+    },
+    {
+      "id": "new secondary token",
+      "type": "workfort.comsat.v1.RotateTelephonyConnectionTokenRequest",
+      "body": {
+        "secondary_auth_token": "synthetic-token-3"
+      }
+    },
+    {
+      "id": "new secondary secret file",
+      "type": "workfort.comsat.v1.RotateTelephonyConnectionTokenRequest",
+      "body": {
+        "credential_ref": "phone-next"
+      }
+    },
+    {
+      "id": "promote",
+      "type": "workfort.comsat.v1.RotateTelephonyConnectionTokenRequest",
+      "body": {
+        "promote_secondary": true
+      }
+    },
+    {
+      "id": "forget the old token",
+      "type": "workfort.comsat.v1.RotateTelephonyConnectionTokenRequest",
+      "body": {
+        "clear_secondary": true
+      }
+    },
+    {
+      "id": "a phone number",
+      "type": "workfort.comsat.v1.PhoneNumber",
+      "body": {
+        "id": "num_1",
+        "connection_id": "con_1",
+        "e164": "+15550100001",
+        "label": "Support",
+        "route_id": "vrt_1",
+        "enabled": true,
+        "created_at": "2027-01-02T09:00:00Z",
+        "updated_at": "2027-01-02T09:00:00Z"
+      }
+    },
+    {
+      "id": "phone numbers",
+      "type": "workfort.comsat.v1.ListPhoneNumbersResponse",
+      "body": {
+        "phone_numbers": [
+          {
+            "id": "num_1",
+            "connection_id": "con_1",
+            "e164": "+15550100001",
+            "label": "Support",
+            "route_id": "vrt_1",
+            "enabled": true,
+            "created_at": "2027-01-02T09:00:00Z",
+            "updated_at": "2027-01-02T09:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "add a number",
+      "type": "workfort.comsat.v1.CreatePhoneNumberRequest",
+      "body": {
+        "connection_id": "con_1",
+        "e164": "+15550100001",
+        "label": "Support",
+        "route_id": "vrt_1",
+        "enabled": true
+      }
+    },
+    {
+      "id": "take the route away and switch off",
+      "type": "workfort.comsat.v1.UpdatePhoneNumberRequest",
+      "body": {
+        "route_id": "",
+        "enabled": false
+      }
+    },
+    {
+      "id": "a full route",
+      "type": "workfort.comsat.v1.VoiceRoute",
+      "body": {
+        "id": "vrt_1",
+        "name": "Support",
+        "greeting_text": "Welcome.",
+        "greeting_audio_url": "https://media.example.com/hello.mp3",
+        "consent_announcement_text": "This call may be recorded.",
+        "pci_warning_text": "",
+        "callback_option_digit": "9",
+        "business_hours": {
+          "time_zone": "Europe/Berlin",
+          "windows": [
+            {
+              "weekday": "WEEKDAY_MONDAY",
+              "start_time": "09:00",
+              "end_time": "12:30"
+            },
+            {
+              "weekday": "WEEKDAY_SUNDAY",
+              "start_time": "13:00",
+              "end_time": "24:00"
+            }
+          ],
+          "after_hours_action": "IVR_BRANCH_ACTION_CALLBACK",
+          "closed_greeting_text": "We are closed."
+        },
+        "ivr_menu": {
+          "max_retries": 2,
+          "timeout_seconds": 6,
+          "branches": [
+            {
+              "digit": "1",
+              "label": "Billing",
+              "action": "IVR_BRANCH_ACTION_VOICEMAIL",
+              "flow_tags": [
+                "billing"
+              ],
+              "flow_target": {
+                "project_id": "prj_1",
+                "instance_id": "ins_2"
+              }
+            },
+            {
+              "digit": "2",
+              "label": "A person",
+              "action": "IVR_BRANCH_ACTION_FORWARD",
+              "forwarding": {
+                "destination_e164": "+15550100002",
+                "allow_international": true,
+                "allowed_country_codes": [
+                  "US",
+                  "CA"
+                ],
+                "dial_timeout_seconds": 20,
+                "fallback_action": "IVR_BRANCH_ACTION_VOICEMAIL"
+              },
+              "prompt_text": "Please hold."
+            },
+            {
+              "digit": "3",
+              "label": "More",
+              "action": "IVR_BRANCH_ACTION_SUBMENU",
+              "prompt_text": "Press 1 for hardware.",
+              "submenu": {
+                "max_retries": 1,
+                "timeout_seconds": 5,
+                "branches": [
+                  {
+                    "digit": "1",
+                    "label": "Hardware",
+                    "action": "IVR_BRANCH_ACTION_SUBMENU",
+                    "submenu": {
+                      "branches": [
+                        {
+                          "digit": "#",
+                          "action": "IVR_BRANCH_ACTION_HANGUP"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "digit": "9",
+              "label": "Call me back",
+              "action": "IVR_BRANCH_ACTION_CALLBACK"
+            }
+          ]
+        },
+        "voicemail_config": {
+          "max_duration_seconds": 120,
+          "transcription_enabled": true,
+          "retention_days": 30
+        },
+        "flow_target": {
+          "project_id": "prj_1",
+          "instance_id": "ins_1",
+          "priority": "high",
+          "tags": [
+            "phone"
+          ]
+        },
+        "rate_limit": {
+          "per_caller_per_hour": 5,
+          "per_connection_per_hour": 100
+        },
+        "enabled": true,
+        "created_at": "2027-01-02T09:00:00Z",
+        "updated_at": "2027-01-02T09:00:00Z"
+      }
+    },
+    {
+      "id": "routes",
+      "type": "workfort.comsat.v1.ListVoiceRoutesResponse",
+      "body": {
+        "routes": [
+          {
+            "id": "vrt_1",
+            "name": "Support",
+            "greeting_text": "Welcome.",
+            "greeting_audio_url": "https://media.example.com/hello.mp3",
+            "consent_announcement_text": "This call may be recorded.",
+            "pci_warning_text": "",
+            "callback_option_digit": "9",
+            "business_hours": {
+              "time_zone": "Europe/Berlin",
+              "windows": [
+                {
+                  "weekday": "WEEKDAY_MONDAY",
+                  "start_time": "09:00",
+                  "end_time": "12:30"
+                },
+                {
+                  "weekday": "WEEKDAY_SUNDAY",
+                  "start_time": "13:00",
+                  "end_time": "24:00"
+                }
+              ],
+              "after_hours_action": "IVR_BRANCH_ACTION_CALLBACK",
+              "closed_greeting_text": "We are closed."
+            },
+            "ivr_menu": {
+              "max_retries": 2,
+              "timeout_seconds": 6,
+              "branches": [
+                {
+                  "digit": "1",
+                  "label": "Billing",
+                  "action": "IVR_BRANCH_ACTION_VOICEMAIL",
+                  "flow_tags": [
+                    "billing"
+                  ],
+                  "flow_target": {
+                    "project_id": "prj_1",
+                    "instance_id": "ins_2"
+                  }
+                },
+                {
+                  "digit": "2",
+                  "label": "A person",
+                  "action": "IVR_BRANCH_ACTION_FORWARD",
+                  "forwarding": {
+                    "destination_e164": "+15550100002",
+                    "allow_international": true,
+                    "allowed_country_codes": [
+                      "US",
+                      "CA"
+                    ],
+                    "dial_timeout_seconds": 20,
+                    "fallback_action": "IVR_BRANCH_ACTION_VOICEMAIL"
+                  },
+                  "prompt_text": "Please hold."
+                },
+                {
+                  "digit": "3",
+                  "label": "More",
+                  "action": "IVR_BRANCH_ACTION_SUBMENU",
+                  "prompt_text": "Press 1 for hardware.",
+                  "submenu": {
+                    "max_retries": 1,
+                    "timeout_seconds": 5,
+                    "branches": [
+                      {
+                        "digit": "1",
+                        "label": "Hardware",
+                        "action": "IVR_BRANCH_ACTION_SUBMENU",
+                        "submenu": {
+                          "branches": [
+                            {
+                              "digit": "#",
+                              "action": "IVR_BRANCH_ACTION_HANGUP"
+                            }
+                          ]
+                        }
+                      }
+                    ]
+                  }
+                },
+                {
+                  "digit": "9",
+                  "label": "Call me back",
+                  "action": "IVR_BRANCH_ACTION_CALLBACK"
+                }
+              ]
+            },
+            "voicemail_config": {
+              "max_duration_seconds": 120,
+              "transcription_enabled": true,
+              "retention_days": 30
+            },
+            "flow_target": {
+              "project_id": "prj_1",
+              "instance_id": "ins_1",
+              "priority": "high",
+              "tags": [
+                "phone"
+              ]
+            },
+            "rate_limit": {
+              "per_caller_per_hour": 5,
+              "per_connection_per_hour": 100
+            },
+            "enabled": true,
+            "created_at": "2027-01-02T09:00:00Z",
+            "updated_at": "2027-01-02T09:00:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "create a full route",
+      "type": "workfort.comsat.v1.CreateVoiceRouteRequest",
+      "body": {
+        "name": "Support",
+        "greeting_text": "Welcome.",
+        "greeting_audio_url": "https://media.example.com/hello.mp3",
+        "consent_announcement_text": "This call may be recorded.",
+        "pci_warning_text": "",
+        "callback_option_digit": "9",
+        "business_hours": {
+          "time_zone": "Europe/Berlin",
+          "windows": [
+            {
+              "weekday": "WEEKDAY_MONDAY",
+              "start_time": "09:00",
+              "end_time": "12:30"
+            },
+            {
+              "weekday": "WEEKDAY_SUNDAY",
+              "start_time": "13:00",
+              "end_time": "24:00"
+            }
+          ],
+          "after_hours_action": "IVR_BRANCH_ACTION_CALLBACK",
+          "closed_greeting_text": "We are closed."
+        },
+        "ivr_menu": {
+          "max_retries": 2,
+          "timeout_seconds": 6,
+          "branches": [
+            {
+              "digit": "1",
+              "label": "Billing",
+              "action": "IVR_BRANCH_ACTION_VOICEMAIL",
+              "flow_tags": [
+                "billing"
+              ],
+              "flow_target": {
+                "project_id": "prj_1",
+                "instance_id": "ins_2"
+              }
+            },
+            {
+              "digit": "2",
+              "label": "A person",
+              "action": "IVR_BRANCH_ACTION_FORWARD",
+              "forwarding": {
+                "destination_e164": "+15550100002",
+                "allow_international": true,
+                "allowed_country_codes": [
+                  "US",
+                  "CA"
+                ],
+                "dial_timeout_seconds": 20,
+                "fallback_action": "IVR_BRANCH_ACTION_VOICEMAIL"
+              },
+              "prompt_text": "Please hold."
+            },
+            {
+              "digit": "3",
+              "label": "More",
+              "action": "IVR_BRANCH_ACTION_SUBMENU",
+              "prompt_text": "Press 1 for hardware.",
+              "submenu": {
+                "max_retries": 1,
+                "timeout_seconds": 5,
+                "branches": [
+                  {
+                    "digit": "1",
+                    "label": "Hardware",
+                    "action": "IVR_BRANCH_ACTION_SUBMENU",
+                    "submenu": {
+                      "branches": [
+                        {
+                          "digit": "#",
+                          "action": "IVR_BRANCH_ACTION_HANGUP"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "digit": "9",
+              "label": "Call me back",
+              "action": "IVR_BRANCH_ACTION_CALLBACK"
+            }
+          ]
+        },
+        "voicemail_config": {
+          "max_duration_seconds": 120,
+          "transcription_enabled": true,
+          "retention_days": 30
+        },
+        "flow_target": {
+          "project_id": "prj_1",
+          "instance_id": "ins_1",
+          "priority": "high",
+          "tags": [
+            "phone"
+          ]
+        },
+        "rate_limit": {
+          "per_caller_per_hour": 5,
+          "per_connection_per_hour": 100
+        },
+        "enabled": true
+      }
+    },
+    {
+      "id": "replace a route",
+      "type": "workfort.comsat.v1.UpdateVoiceRouteRequest",
+      "body": {
+        "name": "Support",
+        "greeting_text": "Welcome.",
+        "greeting_audio_url": "https://media.example.com/hello.mp3",
+        "consent_announcement_text": "This call may be recorded.",
+        "pci_warning_text": "",
+        "callback_option_digit": "9",
+        "business_hours": {
+          "time_zone": "Europe/Berlin",
+          "windows": [
+            {
+              "weekday": "WEEKDAY_MONDAY",
+              "start_time": "09:00",
+              "end_time": "12:30"
+            },
+            {
+              "weekday": "WEEKDAY_SUNDAY",
+              "start_time": "13:00",
+              "end_time": "24:00"
+            }
+          ],
+          "after_hours_action": "IVR_BRANCH_ACTION_CALLBACK",
+          "closed_greeting_text": "We are closed."
+        },
+        "ivr_menu": {
+          "max_retries": 2,
+          "timeout_seconds": 6,
+          "branches": [
+            {
+              "digit": "1",
+              "label": "Billing",
+              "action": "IVR_BRANCH_ACTION_VOICEMAIL",
+              "flow_tags": [
+                "billing"
+              ],
+              "flow_target": {
+                "project_id": "prj_1",
+                "instance_id": "ins_2"
+              }
+            },
+            {
+              "digit": "2",
+              "label": "A person",
+              "action": "IVR_BRANCH_ACTION_FORWARD",
+              "forwarding": {
+                "destination_e164": "+15550100002",
+                "allow_international": true,
+                "allowed_country_codes": [
+                  "US",
+                  "CA"
+                ],
+                "dial_timeout_seconds": 20,
+                "fallback_action": "IVR_BRANCH_ACTION_VOICEMAIL"
+              },
+              "prompt_text": "Please hold."
+            },
+            {
+              "digit": "3",
+              "label": "More",
+              "action": "IVR_BRANCH_ACTION_SUBMENU",
+              "prompt_text": "Press 1 for hardware.",
+              "submenu": {
+                "max_retries": 1,
+                "timeout_seconds": 5,
+                "branches": [
+                  {
+                    "digit": "1",
+                    "label": "Hardware",
+                    "action": "IVR_BRANCH_ACTION_SUBMENU",
+                    "submenu": {
+                      "branches": [
+                        {
+                          "digit": "#",
+                          "action": "IVR_BRANCH_ACTION_HANGUP"
+                        }
+                      ]
+                    }
+                  }
+                ]
+              }
+            },
+            {
+              "digit": "9",
+              "label": "Call me back",
+              "action": "IVR_BRANCH_ACTION_CALLBACK"
+            }
+          ]
+        },
+        "voicemail_config": {
+          "max_duration_seconds": 120,
+          "transcription_enabled": true,
+          "retention_days": 30
+        },
+        "flow_target": {
+          "project_id": "prj_1",
+          "instance_id": "ins_1",
+          "priority": "high",
+          "tags": [
+            "phone"
+          ]
+        },
+        "rate_limit": {
+          "per_caller_per_hour": 5,
+          "per_connection_per_hour": 100
+        },
+        "enabled": true
+      }
+    },
+    {
+      "id": "default notices are absent",
+      "type": "workfort.comsat.v1.CreateVoiceRouteRequest",
+      "body": {
+        "name": "Plain",
+        "flow_target": {
+          "instance_id": "ins_1"
+        }
+      }
+    },
+    {
+      "id": "notices and callback key switched off",
+      "type": "workfort.comsat.v1.UpdateVoiceRouteRequest",
+      "body": {
+        "name": "Plain",
+        "flow_target": {
+          "instance_id": "ins_1"
+        },
+        "consent_announcement_text": "",
+        "pci_warning_text": "",
+        "callback_option_digit": ""
+      }
+    },
+    {
+      "id": "a voicemail",
+      "type": "workfort.comsat.v1.VoiceCall",
+      "body": {
+        "id": "call_1",
+        "connection_id": "con_1",
+        "phone_number_id": "num_1",
+        "route_id": "vrt_1",
+        "provider_call_sid": "CA_synthetic",
+        "called_e164": "+15550100001",
+        "unverified_caller_e164": "+15550100003",
+        "ivr_path": [
+          "3",
+          "1"
+        ],
+        "outcome": "VOICE_CALL_OUTCOME_VOICEMAIL",
+        "recording_consent": "RECORDING_CONSENT_GRANTED",
+        "flow_work_item_id": "wi_1",
+        "delivery_status": "TICKET_DELIVERY_STATUS_ENRICHED",
+        "voicemail": {
+          "provider_recording_sid": "RE_synthetic",
+          "duration_seconds": 42,
+          "flow_attachment_id": "att_1",
+          "provider_deleted_at": "2027-01-02T09:00:00Z",
+          "expires_at": "2027-02-01T09:00:00Z",
+          "untrusted_transcript": {
+            "text": "Please call me.",
+            "language": "en-US",
+            "status": "TRANSCRIPT_STATUS_COMPLETED"
+          }
+        },
+        "started_at": "2027-01-02T09:00:00Z",
+        "ended_at": "2027-01-02T09:01:00Z",
+        "created_at": "2027-01-02T09:00:00Z",
+        "updated_at": "2027-01-02T09:00:00Z"
+      }
+    },
+    {
+      "id": "a callback without a recording",
+      "type": "workfort.comsat.v1.VoiceCall",
+      "body": {
+        "id": "call_2",
+        "provider_call_sid": "CA_other",
+        "outcome": "VOICE_CALL_OUTCOME_CALLBACK",
+        "recording_consent": "RECORDING_CONSENT_DECLINED",
+        "delivery_status": "TICKET_DELIVERY_STATUS_PENDING",
+        "started_at": "2027-01-02T09:00:00Z"
+      }
+    },
+    {
+      "id": "first page",
+      "type": "workfort.comsat.v1.ListVoiceCallsRequest",
+      "body": {
+        "page_size": 50
+      }
+    },
+    {
+      "id": "next page",
+      "type": "workfort.comsat.v1.ListVoiceCallsRequest",
+      "body": {
+        "page_size": 50,
+        "cursor": "opaque-1"
+      }
+    },
+    {
+      "id": "calls",
+      "type": "workfort.comsat.v1.ListVoiceCallsResponse",
+      "body": {
+        "calls": [
+          {
+            "id": "call_1",
+            "connection_id": "con_1",
+            "phone_number_id": "num_1",
+            "route_id": "vrt_1",
+            "provider_call_sid": "CA_synthetic",
+            "called_e164": "+15550100001",
+            "unverified_caller_e164": "+15550100003",
+            "ivr_path": [
+              "3",
+              "1"
+            ],
+            "outcome": "VOICE_CALL_OUTCOME_VOICEMAIL",
+            "recording_consent": "RECORDING_CONSENT_GRANTED",
+            "flow_work_item_id": "wi_1",
+            "delivery_status": "TICKET_DELIVERY_STATUS_ENRICHED",
+            "voicemail": {
+              "provider_recording_sid": "RE_synthetic",
+              "duration_seconds": 42,
+              "flow_attachment_id": "att_1",
+              "provider_deleted_at": "2027-01-02T09:00:00Z",
+              "expires_at": "2027-02-01T09:00:00Z",
+              "untrusted_transcript": {
+                "text": "Please call me.",
+                "language": "en-US",
+                "status": "TRANSCRIPT_STATUS_COMPLETED"
+              }
+            },
+            "started_at": "2027-01-02T09:00:00Z",
+            "ended_at": "2027-01-02T09:01:00Z",
+            "created_at": "2027-01-02T09:00:00Z",
+            "updated_at": "2027-01-02T09:00:00Z"
+          },
+          {
+            "id": "call_2",
+            "provider_call_sid": "CA_other",
+            "outcome": "VOICE_CALL_OUTCOME_CALLBACK",
+            "recording_consent": "RECORDING_CONSENT_DECLINED",
+            "delivery_status": "TICKET_DELIVERY_STATUS_PENDING",
+            "started_at": "2027-01-02T09:00:00Z"
+          }
+        ],
+        "next_cursor": "opaque-1"
+      }
+    },
+    {
+      "id": "one call",
+      "type": "workfort.comsat.v1.GetVoiceCallResponse",
+      "body": {
+        "call": {
+          "id": "call_1",
+          "connection_id": "con_1",
+          "phone_number_id": "num_1",
+          "route_id": "vrt_1",
+          "provider_call_sid": "CA_synthetic",
+          "called_e164": "+15550100001",
+          "unverified_caller_e164": "+15550100003",
+          "ivr_path": [
+            "3",
+            "1"
+          ],
+          "outcome": "VOICE_CALL_OUTCOME_VOICEMAIL",
+          "recording_consent": "RECORDING_CONSENT_GRANTED",
+          "flow_work_item_id": "wi_1",
+          "delivery_status": "TICKET_DELIVERY_STATUS_ENRICHED",
+          "voicemail": {
+            "provider_recording_sid": "RE_synthetic",
+            "duration_seconds": 42,
+            "flow_attachment_id": "att_1",
+            "provider_deleted_at": "2027-01-02T09:00:00Z",
+            "expires_at": "2027-02-01T09:00:00Z",
+            "untrusted_transcript": {
+              "text": "Please call me.",
+              "language": "en-US",
+              "status": "TRANSCRIPT_STATUS_COMPLETED"
+            }
+          },
+          "started_at": "2027-01-02T09:00:00Z",
+          "ended_at": "2027-01-02T09:01:00Z",
+          "created_at": "2027-01-02T09:00:00Z",
+          "updated_at": "2027-01-02T09:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "preferences",
+      "type": "workfort.comsat.v1.GetComsatUserPreferencesResponse",
+      "body": {
+        "preferences": {
+          "call_outcome_filter": [
+            "VOICE_CALL_OUTCOME_VOICEMAIL",
+            "VOICE_CALL_OUTCOME_CALLBACK"
+          ],
+          "phone_number_id_filter": "num_1",
+          "updated_at": "2027-01-02T09:00:00Z"
+        }
+      }
+    },
+    {
+      "id": "preferences never stored",
+      "type": "workfort.comsat.v1.GetComsatUserPreferencesResponse",
+      "body": {
+        "preferences": {}
+      }
+    },
+    {
+      "id": "replace preferences",
+      "type": "workfort.comsat.v1.UpdateComsatUserPreferencesRequest",
+      "body": {
+        "call_outcome_filter": [
+          "VOICE_CALL_OUTCOME_VOICEMAIL",
+          "VOICE_CALL_OUTCOME_CALLBACK"
+        ],
+        "phone_number_id_filter": "num_1"
+      }
+    },
+    {
+      "id": "clear preferences",
+      "type": "workfort.comsat.v1.UpdateComsatUserPreferencesRequest",
+      "body": {}
+    },
+    {
+      "id": "stored preferences",
+      "type": "workfort.comsat.v1.UpdateComsatUserPreferencesResponse",
+      "body": {
+        "preferences": {
+          "call_outcome_filter": [
+            "VOICE_CALL_OUTCOME_VOICEMAIL",
+            "VOICE_CALL_OUTCOME_CALLBACK"
+          ],
+          "phone_number_id_filter": "num_1",
+          "updated_at": "2027-01-02T09:00:00Z"
+        }
+      }
+    }
+  ],
+  "refused_bodies": [
+    {
+      "id": "an answer with a token",
+      "type": "workfort.comsat.v1.TelephonyConnection",
+      "body": {
+        "auth_token": "synthetic"
+      }
+    },
+    {
+      "id": "an answer with a secondary token",
+      "type": "workfort.comsat.v1.TelephonyConnection",
+      "body": {
+        "secondary_auth_token": "synthetic"
+      }
+    },
+    {
+      "id": "an answer with a secret's name",
+      "type": "workfort.comsat.v1.TelephonyConnection",
+      "body": {
+        "credential_ref": "phone-main"
+      }
+    },
+    {
+      "id": "a token in an update",
+      "type": "workfort.comsat.v1.UpdateTelephonyConnectionRequest",
+      "body": {
+        "auth_token": "synthetic"
+      }
+    },
+    {
+      "id": "a mode in a create",
+      "type": "workfort.comsat.v1.CreateTelephonyConnectionRequest",
+      "body": {
+        "mode": "CONNECTION_MODE_MANAGED"
+      }
+    },
+    {
+      "id": "a URL of a recording",
+      "type": "workfort.comsat.v1.VoicemailRecord",
+      "body": {
+        "recording_url": "https://api.twilio.com/r"
+      }
+    },
+    {
+      "id": "a caller number without the warning in its name",
+      "type": "workfort.comsat.v1.VoiceCall",
+      "body": {
+        "caller_e164": "+15550100003"
+      }
+    },
+    {
+      "id": "an unknown action",
+      "type": "workfort.comsat.v1.IvrBranch",
+      "body": {
+        "digit": "1",
+        "action": "IVR_BRANCH_ACTION_DIAL_CALLER"
+      }
+    },
+    {
+      "id": "another user's preferences",
+      "type": "workfort.comsat.v1.UpdateComsatUserPreferencesRequest",
+      "body": {
+        "user_id": "u_2"
+      }
+    }
+  ],
+  "enums": {
+    "ConnectionMode": {
+      "CONNECTION_MODE_UNSPECIFIED": 0,
+      "CONNECTION_MODE_BYO": 1,
+      "CONNECTION_MODE_MANAGED": 2
+    },
+    "IvrBranchAction": {
+      "IVR_BRANCH_ACTION_UNSPECIFIED": 0,
+      "IVR_BRANCH_ACTION_VOICEMAIL": 1,
+      "IVR_BRANCH_ACTION_CALLBACK": 2,
+      "IVR_BRANCH_ACTION_FORWARD": 3,
+      "IVR_BRANCH_ACTION_SUBMENU": 4,
+      "IVR_BRANCH_ACTION_HANGUP": 5
+    },
+    "Weekday": {
+      "WEEKDAY_UNSPECIFIED": 0,
+      "WEEKDAY_MONDAY": 1,
+      "WEEKDAY_TUESDAY": 2,
+      "WEEKDAY_WEDNESDAY": 3,
+      "WEEKDAY_THURSDAY": 4,
+      "WEEKDAY_FRIDAY": 5,
+      "WEEKDAY_SATURDAY": 6,
+      "WEEKDAY_SUNDAY": 7
+    },
+    "VoiceCallOutcome": {
+      "VOICE_CALL_OUTCOME_UNSPECIFIED": 0,
+      "VOICE_CALL_OUTCOME_VOICEMAIL": 1,
+      "VOICE_CALL_OUTCOME_CALLBACK": 2,
+      "VOICE_CALL_OUTCOME_FORWARDED": 3,
+      "VOICE_CALL_OUTCOME_NO_INPUT": 4,
+      "VOICE_CALL_OUTCOME_RATE_LIMITED": 5,
+      "VOICE_CALL_OUTCOME_FAILED": 6
+    },
+    "RecordingConsent": {
+      "RECORDING_CONSENT_UNSPECIFIED": 0,
+      "RECORDING_CONSENT_GRANTED": 1,
+      "RECORDING_CONSENT_DECLINED": 2
+    },
+    "TicketDeliveryStatus": {
+      "TICKET_DELIVERY_STATUS_UNSPECIFIED": 0,
+      "TICKET_DELIVERY_STATUS_PENDING": 1,
+      "TICKET_DELIVERY_STATUS_CREATED": 2,
+      "TICKET_DELIVERY_STATUS_ENRICHED": 3,
+      "TICKET_DELIVERY_STATUS_FAILED": 4
+    },
+    "TranscriptStatus": {
+      "TRANSCRIPT_STATUS_UNSPECIFIED": 0,
+      "TRANSCRIPT_STATUS_PENDING": 1,
+      "TRANSCRIPT_STATUS_COMPLETED": 2,
+      "TRANSCRIPT_STATUS_FAILED": 3,
+      "TRANSCRIPT_STATUS_DECLINED": 4
+    }
+  },
+  "redacted_fields": [
+    "CreateTelephonyConnectionRequest.auth_token",
+    "CreateTelephonyConnectionRequest.secondary_auth_token",
+    "RotateTelephonyConnectionTokenRequest.secondary_auth_token",
+    "UntrustedCallerTranscript.text"
+  ],
+  "request_only_fields": [
+    "auth_token",
+    "secondary_auth_token",
+    "credential_ref"
+  ]
+}

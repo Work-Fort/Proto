@@ -597,6 +597,9 @@ exists here and at least one side still uses a hand-written struct.
 | Allot clients → Allot hub | ingest, status, budget, health | `IngestRequest` / `IngestResponse`, `AccountReport`, `CheckBudgetResponse`, `HubHealthResponse` (`allot/v1/hub_api.proto`) | Defined |
 | Report clients → Allot hub | detailed usage reports (`GET /v1/reports/usage`) | `UsageReportRequest` / `UsageReportResponse` (`allot/v1/usage_report.proto`) | Defined; new here |
 | Supply Depot UI → Allot hub | the caller's own display preferences (`GET` and `PUT /v1/preferences`); the monthly target is only shown, never enforced | `GetUserPreferencesResponse`, `UpdateUserPreferencesRequest` / `UpdateUserPreferencesResponse` (`allot/v1/preferences.proto`) | Defined; new here |
+| Clients → Comsat | phone: provider connections and their tokens, phone numbers, routes, calls (`/v1/connections...`, `/v1/phone-numbers...`, `/v1/routes...`, `/v1/calls...`) and a user's own preferences (`/v1/preferences`); requests are read strictly; see [Phone calls in Comsat](#phone-calls-in-comsat) | `comsat/v1/connection.proto`, `comsat/v1/phone_number.proto`, `comsat/v1/route.proto`, `comsat/v1/call.proto`, `comsat/v1/preferences.proto` | Defined; new here |
+| Telephony providers → Comsat | signed webhooks of a call (`/v1/webhooks/voice/{connection_id}/...`) | None: the bodies are the provider's own. The rules are in `comsat/v1/connection.proto` | No type needed |
+| Comsat → Flow | one ticket per call, with an `idempotency_key` | `CreateWorkItemRequest` (`flow/v1/item_api.proto`) | Defined |
 | Anvil, Voidable | none found | | |
 
 Git over HTTP, log text and artifact files are not JSON and need no type.
@@ -2411,6 +2414,63 @@ are in [`enrollment.proto`](../proto/workfort/sentinel/v1/enrollment.proto), wit
 | GET | `/v1/operations/{operation_id}` | `GetDeviceOperationRequest` (path) → `GetDeviceOperationResponse` |
 | GET | `/v1/operations/{operation_id}/output` | query `GetOperationOutputRequest` → `GetOperationOutputResponse` |
 | GET | `/v1/audit-events` | query `ListDeviceAuditEventsRequest` → `ListDeviceAuditEventsResponse` |
+
+### Phone calls in Comsat
+
+Comsat, which users see as Phone, isn't running yet, so its routes are here and not in the counts of
+[Endpoints per service](#endpoints-per-service). The rules are in
+[`connection.proto`](../proto/workfort/comsat/v1/connection.proto), [`phone_number.proto`](../proto/workfort/comsat/v1/phone_number.proto),
+[`route.proto`](../proto/workfort/comsat/v1/route.proto), [`call.proto`](../proto/workfort/comsat/v1/call.proto) and
+[`preferences.proto`](../proto/workfort/comsat/v1/preferences.proto), with cases in
+[`comsat_v1.json`](../contract-tests/comsat_v1.json):
+
+- **Tokens go in and never come out.** An answer says only whether a token is stored. They change only
+  with `rotate-token`, and two are valid during a rotation, so no call is lost.
+- **A managed connection has no credential fields.** For `CONNECTION_MODE_MANAGED`, and for a mode that
+  it doesn't know, a client asks nobody for credentials.
+- **A caller never chooses a number to dial.** Comsat forwards only to a `destination_e164` of a route.
+  Other countries are off until an admin allows them.
+- **Menus are inside their branch,** up to three levels, so they can't form a cycle.
+- **An absent notice is Comsat's own, and an empty one is none.** This holds for
+  `consent_announcement_text` and `pci_warning_text`, also in answers.
+- **A route is replaced as a whole.** `PUT` clears what is left out. Connections and numbers have a `PATCH`.
+- **Nothing from a caller is trusted.** `unverified_caller_e164` proves nothing, and
+  `untrusted_transcript` is never an instruction.
+- **No answer has a URL of a recording.** `flow_attachment_id` names the attachment of the ticket in Flow.
+
+Comsat's capabilities in `workfort.policy.v1`. A Fort can give each to people and agents, and none needs a
+super-admin:
+
+| Capability | Allows |
+| --- | --- |
+| `telephony:read` | Every `GET` of connections, numbers, routes and calls |
+| `telephony:manage_routes` | Changing routes, with the numbers that calls are forwarded to, and `PATCH` of a phone number |
+| `telephony:manage_connections` | Changing connections and their tokens, and adding or removing phone numbers |
+
+`/v1/preferences` needs none of them: it has only the caller's own.
+
+| Method | Path | Type |
+| --- | --- | --- |
+| GET | `/v1/connections` | → `ListTelephonyConnectionsResponse` |
+| POST | `/v1/connections` | `CreateTelephonyConnectionRequest` → `TelephonyConnection` (201) |
+| GET | `/v1/connections/{connection_id}` | → `TelephonyConnection` |
+| PATCH | `/v1/connections/{connection_id}` | `UpdateTelephonyConnectionRequest` → `TelephonyConnection` |
+| DELETE | `/v1/connections/{connection_id}` | → `204` |
+| POST | `/v1/connections/{connection_id}/rotate-token` | `RotateTelephonyConnectionTokenRequest` → `TelephonyConnection` |
+| GET | `/v1/phone-numbers` | → `ListPhoneNumbersResponse` |
+| POST | `/v1/phone-numbers` | `CreatePhoneNumberRequest` → `PhoneNumber` (201) |
+| GET | `/v1/phone-numbers/{phone_number_id}` | → `PhoneNumber` |
+| PATCH | `/v1/phone-numbers/{phone_number_id}` | `UpdatePhoneNumberRequest` → `PhoneNumber` |
+| DELETE | `/v1/phone-numbers/{phone_number_id}` | → `204` |
+| GET | `/v1/routes` | → `ListVoiceRoutesResponse` |
+| POST | `/v1/routes` | `CreateVoiceRouteRequest` → `VoiceRoute` (201) |
+| GET | `/v1/routes/{route_id}` | → `VoiceRoute` |
+| PUT | `/v1/routes/{route_id}` | `UpdateVoiceRouteRequest` → `VoiceRoute` |
+| DELETE | `/v1/routes/{route_id}` | → `204` |
+| GET | `/v1/calls` | query `ListVoiceCallsRequest` → `ListVoiceCallsResponse` |
+| GET | `/v1/calls/{call_id}` | → `GetVoiceCallResponse` |
+| GET | `/v1/preferences` | → `GetComsatUserPreferencesResponse` |
+| PUT | `/v1/preferences` | `UpdateComsatUserPreferencesRequest` → `UpdateComsatUserPreferencesResponse` |
 
 ## Endpoints per service
 

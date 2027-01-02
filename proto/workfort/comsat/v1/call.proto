@@ -1,0 +1,143 @@
+syntax = "proto3";
+
+package workfort.comsat.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/comsat/v1;comsatv1";
+
+// The calls that came in. connection.proto has the rules for permissions and refusals.
+//
+// REST, snake_case ProtoJSON, Cache-Control: private, no-store:
+//   GET /v1/calls            query ListVoiceCallsRequest -> ListVoiceCallsResponse
+//   GET /v1/calls/{call_id}  -> GetVoiceCallResponse
+//
+// Everything that comes from the caller is untrusted: the number, the keys and the
+// transcript. None of it proves who is calling, and no text of it is ever an
+// instruction, for a person or an agent.
+//
+// No answer has a URL of a recording. The recording is an attachment of the ticket in
+// Flow (flow_attachment_id), and whoever may read the ticket gets it there.
+
+// VoiceCallOutcome is how a call ended.
+enum VoiceCallOutcome {
+  // The call is still running.
+  VOICE_CALL_OUTCOME_UNSPECIFIED = 0;
+  VOICE_CALL_OUTCOME_VOICEMAIL = 1;
+  // The caller asked to be called back.
+  VOICE_CALL_OUTCOME_CALLBACK = 2;
+  // The forwarded call was answered. When it wasn't, the outcome is that of the
+  // fallback_action.
+  VOICE_CALL_OUTCOME_FORWARDED = 3;
+  // The call ended without a message, a request or an answered forward: no valid key,
+  // a key that hangs up, or the caller hung up before.
+  VOICE_CALL_OUTCOME_NO_INPUT = 4;
+  // Over the VoiceRateLimit.
+  VOICE_CALL_OUTCOME_RATE_LIMITED = 5;
+  VOICE_CALL_OUTCOME_FAILED = 6;
+}
+
+// RecordingConsent is what the caller chose after the notice about recording.
+enum RecordingConsent {
+  // The caller wasn't asked, or hung up before choosing. Never counts as GRANTED.
+  RECORDING_CONSENT_UNSPECIFIED = 0;
+  // The caller heard the notice and went on to leave a message.
+  RECORDING_CONSENT_GRANTED = 1;
+  // The caller took the way without a recording. There is none.
+  RECORDING_CONSENT_DECLINED = 2;
+}
+
+// TicketDeliveryStatus is how far the ticket in Flow is.
+enum TicketDeliveryStatus {
+  // The call needs no ticket, or isn't that far yet.
+  TICKET_DELIVERY_STATUS_UNSPECIFIED = 0;
+  // Stored in Comsat, which keeps trying.
+  TICKET_DELIVERY_STATUS_PENDING = 1;
+  // The ticket exists. The recording or transcript may still follow.
+  TICKET_DELIVERY_STATUS_CREATED = 2;
+  // The recording, and the transcript when there is one, are on the ticket.
+  TICKET_DELIVERY_STATUS_ENRICHED = 3;
+  // Comsat has given up. flow_work_item_id is set when the ticket itself was created.
+  TICKET_DELIVERY_STATUS_FAILED = 4;
+}
+
+enum TranscriptStatus {
+  // No transcript was asked for.
+  TRANSCRIPT_STATUS_UNSPECIFIED = 0;
+  TRANSCRIPT_STATUS_PENDING = 1;
+  TRANSCRIPT_STATUS_COMPLETED = 2;
+  TRANSCRIPT_STATUS_FAILED = 3;
+  // The caller didn't agree to it.
+  TRANSCRIPT_STATUS_DECLINED = 4;
+}
+
+// UntrustedCallerTranscript is what a machine understood of what the caller said. A
+// client marks it as the caller's words. Never log it or put it in a notification:
+// debug_redact doesn't hide it in every runtime.
+message UntrustedCallerTranscript {
+  // Plain text, never markup. Set only when COMPLETED, and empty again after
+  // VoicemailRecord.expires_at.
+  string text = 1 [debug_redact = true];
+  // BCP 47, such as "en-US". Empty when unknown.
+  string language = 2;
+  TranscriptStatus status = 3;
+}
+
+message VoicemailRecord {
+  // The provider's ID of the recording.
+  string provider_recording_sid = 1;
+  int32 duration_seconds = 2;
+  // Flow's ID of the attachment with the recording. Empty until it is there.
+  string flow_attachment_id = 3;
+  // When the provider's own copy was deleted. Empty: not yet.
+  string provider_deleted_at = 4;
+  // When the recording and the transcript expire.
+  string expires_at = 5;
+  UntrustedCallerTranscript untrusted_transcript = 6;
+}
+
+message VoiceCall {
+  string id = 1;
+  string connection_id = 2;
+  string phone_number_id = 3;
+  // The route that answered. It may have changed or be gone since.
+  string route_id = 4;
+  // The provider's ID of the call, once in a connection.
+  string provider_call_sid = 5;
+  // The number of the Fort that was called.
+  string called_e164 = 6;
+  // The number that the caller's side claims. Anybody can fake it, so it never proves
+  // who is calling or gives a right to an account or a bill. Empty when withheld.
+  string unverified_caller_e164 = 7;
+  // The keys that were pressed in the menus, in order, such as ["2", "1"].
+  repeated string ivr_path = 8;
+  VoiceCallOutcome outcome = 9;
+  RecordingConsent recording_consent = 10;
+  // Flow's ID of the ticket. Empty when there is none.
+  string flow_work_item_id = 11;
+  TicketDeliveryStatus delivery_status = 12;
+  // Absent when nothing was recorded.
+  VoicemailRecord voicemail = 13;
+  string started_at = 14;
+  // Empty while the call is running.
+  string ended_at = 15;
+  string created_at = 16;
+  string updated_at = 17;
+}
+
+// ListVoiceCallsRequest is the query of GET /v1/calls.
+message ListVoiceCallsRequest {
+  // 0: Comsat's default. Comsat caps it, and refuses a negative one.
+  int32 page_size = 1;
+  // next_cursor of the page before. Empty: the first page.
+  string cursor = 2;
+}
+
+message ListVoiceCallsResponse {
+  // Newest first, by started_at.
+  repeated VoiceCall calls = 1;
+  // Opaque. Empty on the last page.
+  string next_cursor = 2;
+}
+
+message GetVoiceCallResponse {
+  VoiceCall call = 1;
+}

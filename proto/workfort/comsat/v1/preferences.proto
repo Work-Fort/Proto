@@ -1,0 +1,47 @@
+syntax = "proto3";
+
+package workfort.comsat.v1;
+
+import "workfort/comsat/v1/call.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/comsat/v1;comsatv1";
+
+// What a user has set for their own view of the calls. Comsat stores it in its
+// database, so every device of that user shows the same and nothing is kept in the
+// browser. connection.proto has the rules for requests and refusals.
+//
+// REST, snake_case ProtoJSON, Cache-Control: private, no-store:
+//   GET /v1/preferences  -> GetComsatUserPreferencesResponse
+//   PUT /v1/preferences  UpdateComsatUserPreferencesRequest
+//                        -> UpdateComsatUserPreferencesResponse
+//
+// The user is always the authenticated caller: no request names one. Neither route
+// needs a permission, and the preferences give no right to any call.
+
+// ComsatUserPreferences are the preferences of the calling user.
+message ComsatUserPreferences {
+  // The list of calls shows only these outcomes. Empty: all.
+  repeated VoiceCallOutcome call_outcome_filter = 1;
+  // The list of calls shows only this phone number. Empty: all. A reader ignores a
+  // number that is gone.
+  string phone_number_id_filter = 2;
+  // When the user last saved them. Empty when they never did.
+  string updated_at = 3;
+}
+
+message GetComsatUserPreferencesResponse {
+  // Always set, also when the user has never saved any.
+  ComsatUserPreferences preferences = 1;
+}
+
+// UpdateComsatUserPreferencesRequest replaces everything: what is left out is cleared.
+// The last PUT wins.
+message UpdateComsatUserPreferencesRequest {
+  // Each at most once. UNSPECIFIED is refused.
+  repeated VoiceCallOutcome call_outcome_filter = 1;
+  string phone_number_id_filter = 2;
+}
+
+message UpdateComsatUserPreferencesResponse {
+  ComsatUserPreferences preferences = 1;
+}
