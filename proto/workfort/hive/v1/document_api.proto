@@ -57,6 +57,32 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/hive/v1;hivev1";
 // Agents of a team with org_memory "none" can't read organization memory on any of
 // these routes, and by ID it looks to them like a document that doesn't exist: see
 // "Organization memory" in team_api.proto.
+//
+// Conditional writes. They stop a caller from overwriting a change it hasn't seen.
+// The revision of a document is the number of its latest version
+// (DocumentRecord.revision, DocumentRevision.number).
+//
+//   - Answers. A GET of one document, POST, PUT, PATCH /v1/memory/{id}/marks
+//     (memory_api.proto) and POST .../revisions/{number}/restore send the revision
+//     of the document in the body as ETag: "<revision>" and as
+//     X-Document-Revision: <revision>. Body and headers are from the same version.
+//   - Condition. PUT and DELETE on all four paths (/v1/documents/{id} and the team,
+//     project and organization memory paths), PATCH .../marks, and a restore of a
+//     document that isn't deleted accept If-Match: "<revision>". PUT also accepts
+//     WriteDocumentRequest.base_revision, with the same meaning. Without either,
+//     the write is unconditional, as before.
+//   - 400. If-Match or base_revision is malformed or negative, the two disagree, or
+//     a POST that creates a document has one of them.
+//   - 403 and 404 come first. Hive checks permissions and the owner before the
+//     condition, and these answers show no revision, actor or time.
+//   - 409 Conflict. The condition isn't the current revision. Nothing is changed.
+//     This also holds for a write that would change nothing. The ETag and
+//     X-Document-Revision headers hold the current revision, and the body has
+//     current_revision, the readable actor of that revision (DocumentRevision.actor,
+//     not DocumentRecord.updated_by, which only shared memory has) and its time,
+//     updated_at, in RFC 3339.
+//   - PUT on a deleted document is 404, with or without a condition. It never brings
+//     the document back; only a restore does.
 
 // DocumentRecord is a role document or a memory document.
 message DocumentRecord {
@@ -85,6 +111,9 @@ message DocumentRecord {
   repeated MemorySource promoted_from = 13 [json_name = "PromotedFrom"];
   google.protobuf.Timestamp created_at = 14 [json_name = "CreatedAt"];
   google.protobuf.Timestamp updated_at = 15 [json_name = "UpdatedAt"];
+  // Number of the latest version, from 1: see "Conditional writes" above. Missing
+  // or 0: an older Hive that doesn't send it, so don't use it as a condition.
+  int32 revision = 16 [json_name = "Revision"];
 }
 
 // MemorySource is a memory document that a promoted rule was made from. Its
@@ -116,6 +145,10 @@ message WriteDocumentRequest {
   // frontier models, at start for the others). Empty in an update keeps it.
   // Only for memory: leave it out for role documents.
   string load = 3;
+  // Only for updates: the revision that the caller's change is based on, with the
+  // same meaning as If-Match. Unset means no condition; an explicit 0 is not unset.
+  // See "Conditional writes" above for the refusals (400, 409).
+  optional int32 base_revision = 4;
 }
 
 // SearchDocumentsResponse is the answer of GET /v1/documents: the documents

@@ -12,7 +12,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/hive/v1/base_prompt_api.proto.
  */
 export const file_workfort_hive_v1_base_prompt_api: GenFile = /*@__PURE__*/
-  fileDesc("CiZ3b3JrZm9ydC9oaXZlL3YxL2Jhc2VfcHJvbXB0X2FwaS5wcm90bxIQd29ya2ZvcnQuaGl2ZS52MSKVAgoKQmFzZVByb21wdBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhgKEHByb3ZpZGVyX3BhdHRlcm4YAyABKAkSFwoPcnVudGltZV9wYXR0ZXJuGAQgASgJEhUKDW1vZGVsX3BhdHRlcm4YBSABKAkSEAoIcHJpb3JpdHkYBiABKAUSDwoHZW5hYmxlZBgHIAEoCBIPCgdjb250ZW50GAggASgJEg8KB3RlYW1faWQYCSABKAkSLgoKY3JlYXRlZF9hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgLIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiTQoXTGlzdEJhc2VQcm9tcHRzUmVzcG9uc2USMgoMYmFzZV9wcm9tcHRzGAEgAygLMhwud29ya2ZvcnQuaGl2ZS52MS5CYXNlUHJvbXB0ItkBChdDcmVhdGVCYXNlUHJvbXB0UmVxdWVzdBIMCgRuYW1lGAEgASgJEhgKEHByb3ZpZGVyX3BhdHRlcm4YAiABKAkSFwoPcnVudGltZV9wYXR0ZXJuGAMgASgJEhUKDW1vZGVsX3BhdHRlcm4YBCABKAkSFQoIcHJpb3JpdHkYBSABKAVIAIgBARIUCgdlbmFibGVkGAYgASgISAGIAQESDwoHY29udGVudBgHIAEoCRIPCgd0ZWFtX2lkGAggASgJQgsKCV9wcmlvcml0eUIKCghfZW5hYmxlZCLTAgoXVXBkYXRlQmFzZVByb21wdFJlcXVlc3QSEQoEbmFtZRgBIAEoCUgAiAEBEh0KEHByb3ZpZGVyX3BhdHRlcm4YAiABKAlIAYgBARIcCg9ydW50aW1lX3BhdHRlcm4YAyABKAlIAogBARIaCg1tb2RlbF9wYXR0ZXJuGAQgASgJSAOIAQESFQoIcHJpb3JpdHkYBSABKAVIBIgBARIUCgdlbmFibGVkGAYgASgISAWIAQESFAoHY29udGVudBgHIAEoCUgGiAEBEhQKB3RlYW1faWQYCCABKAlIB4gBAUIHCgVfbmFtZUITChFfcHJvdmlkZXJfcGF0dGVybkISChBfcnVudGltZV9wYXR0ZXJuQhAKDl9tb2RlbF9wYXR0ZXJuQgsKCV9wcmlvcml0eUIKCghfZW5hYmxlZEIKCghfY29udGVudEIKCghfdGVhbV9pZEI7WjlnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvaGl2ZS92MTtoaXZldjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
+  fileDesc("CiZ3b3JrZm9ydC9oaXZlL3YxL2Jhc2VfcHJvbXB0X2FwaS5wcm90bxIQd29ya2ZvcnQuaGl2ZS52MSK7AgoKQmFzZVByb21wdBIKCgJpZBgBIAEoCRIMCgRuYW1lGAIgASgJEhgKEHByb3ZpZGVyX3BhdHRlcm4YAyABKAkSFwoPcnVudGltZV9wYXR0ZXJuGAQgASgJEhUKDW1vZGVsX3BhdHRlcm4YBSABKAkSEAoIcHJpb3JpdHkYBiABKAUSDwoHZW5hYmxlZBgHIAEoCBIPCgdjb250ZW50GAggASgJEg8KB3RlYW1faWQYCSABKAkSLgoKY3JlYXRlZF9hdBgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKdXBkYXRlZF9hdBgLIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASEAoIcmV2aXNpb24YDCABKAUSEgoKdXBkYXRlZF9ieRgNIAEoCSJNChdMaXN0QmFzZVByb21wdHNSZXNwb25zZRIyCgxiYXNlX3Byb21wdHMYASADKAsyHC53b3JrZm9ydC5oaXZlLnYxLkJhc2VQcm9tcHQi2QEKF0NyZWF0ZUJhc2VQcm9tcHRSZXF1ZXN0EgwKBG5hbWUYASABKAkSGAoQcHJvdmlkZXJfcGF0dGVybhgCIAEoCRIXCg9ydW50aW1lX3BhdHRlcm4YAyABKAkSFQoNbW9kZWxfcGF0dGVybhgEIAEoCRIVCghwcmlvcml0eRgFIAEoBUgAiAEBEhQKB2VuYWJsZWQYBiABKAhIAYgBARIPCgdjb250ZW50GAcgASgJEg8KB3RlYW1faWQYCCABKAlCCwoJX3ByaW9yaXR5QgoKCF9lbmFibGVkIoEDChdVcGRhdGVCYXNlUHJvbXB0UmVxdWVzdBIRCgRuYW1lGAEgASgJSACIAQESHQoQcHJvdmlkZXJfcGF0dGVybhgCIAEoCUgBiAEBEhwKD3J1bnRpbWVfcGF0dGVybhgDIAEoCUgCiAEBEhoKDW1vZGVsX3BhdHRlcm4YBCABKAlIA4gBARIVCghwcmlvcml0eRgFIAEoBUgEiAEBEhQKB2VuYWJsZWQYBiABKAhIBYgBARIUCgdjb250ZW50GAcgASgJSAaIAQESFAoHdGVhbV9pZBgIIAEoCUgHiAEBEhoKDWJhc2VfcmV2aXNpb24YCSABKAVICIgBAUIHCgVfbmFtZUITChFfcHJvdmlkZXJfcGF0dGVybkISChBfcnVudGltZV9wYXR0ZXJuQhAKDl9tb2RlbF9wYXR0ZXJuQgsKCV9wcmlvcml0eUIKCghfZW5hYmxlZEIKCghfY29udGVudEIKCghfdGVhbV9pZEIQCg5fYmFzZV9yZXZpc2lvbkI7WjlnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvaGl2ZS92MTtoaXZldjFiBnByb3RvMw", [file_google_protobuf_timestamp]);
 
 /**
  * BasePrompt is a base prompt and the agents it is for.
@@ -84,6 +84,21 @@ export type BasePrompt = Message<"workfort.hive.v1.BasePrompt"> & {
    * @generated from field: google.protobuf.Timestamp updated_at = 11;
    */
   updatedAt?: Timestamp | undefined;
+
+  /**
+   * Starts at 1 and goes up with every change. Missing or 0: an older Hive that
+   * doesn't send it, so don't use it as a condition.
+   *
+   * @generated from field: int32 revision = 12;
+   */
+  revision: number;
+
+  /**
+   * Who created it or last changed it.
+   *
+   * @generated from field: string updated_by = 13;
+   */
+  updatedBy: string;
 };
 
 /**
@@ -227,6 +242,15 @@ export type UpdateBasePromptRequest = Message<"workfort.hive.v1.UpdateBasePrompt
    * @generated from field: optional string team_id = 8;
    */
   teamId?: string | undefined;
+
+  /**
+   * The revision that the caller's change is based on, with the same meaning as
+   * If-Match. Unset means no condition; an explicit 0 is not unset. See
+   * "Conditional writes" above for the refusals (400, 409).
+   *
+   * @generated from field: optional int32 base_revision = 9;
+   */
+  baseRevision?: number | undefined;
 };
 
 /**

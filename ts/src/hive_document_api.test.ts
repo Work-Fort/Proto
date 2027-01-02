@@ -1,8 +1,9 @@
-import { fromJsonString } from "@bufbuild/protobuf";
+import { create, fromBinary, fromJsonString, toBinary } from "@bufbuild/protobuf";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import {
+  BasePromptSchema,
   DocumentRecordSchema,
   ListDocumentAttachmentsResponseSchema,
   ListDocumentRevisionsResponseSchema,
@@ -54,5 +55,39 @@ describe("Hive's document, memory, role and base prompt endpoints", () => {
   it("sends an empty parent role", () => {
     const body = { name: "dev", parent_id: "" };
     expect(toWireJson(UpdateRoleRequestSchema, fromWireJson(UpdateRoleRequestSchema, body))).toEqual(body);
+  });
+
+  it("round-trips the revision of a document", () => {
+    const doc = fromWireJson(DocumentRecordSchema, { ID: "doc_1", Revision: 7 });
+    expect(doc.revision).toBe(7);
+    expect(toWireJson(DocumentRecordSchema, doc)).toEqual({ id: "doc_1", revision: 7 });
+    expect(fromBinary(DocumentRecordSchema, toBinary(DocumentRecordSchema, doc))).toEqual(doc);
+  });
+
+  it("round-trips the revision and last editor of a base prompt", () => {
+    const body = { id: "bp_1", revision: 3, updated_by: "alice" };
+    const prompt = fromWireJson(BasePromptSchema, body);
+    expect(prompt.revision).toBe(3);
+    expect(prompt.updatedBy).toBe("alice");
+    expect(toWireJson(BasePromptSchema, prompt)).toEqual(body);
+    expect(fromBinary(BasePromptSchema, toBinary(BasePromptSchema, prompt))).toEqual(prompt);
+  });
+
+  it.each([undefined, 0, 7])("keeps base_revision %s in JSON and binary", (baseRevision) => {
+    const json: Record<string, number> = baseRevision === undefined ? {} : { base_revision: baseRevision };
+
+    const write = create(WriteDocumentRequestSchema, { baseRevision });
+    expect(toWireJson(WriteDocumentRequestSchema, write)).toEqual(json);
+    expect(fromWireJson(WriteDocumentRequestSchema, json).baseRevision).toBe(baseRevision);
+    expect(
+      fromBinary(WriteDocumentRequestSchema, toBinary(WriteDocumentRequestSchema, write)).baseRevision,
+    ).toBe(baseRevision);
+
+    const update = create(UpdateBasePromptRequestSchema, { baseRevision });
+    expect(toWireJson(UpdateBasePromptRequestSchema, update)).toEqual(json);
+    expect(fromWireJson(UpdateBasePromptRequestSchema, json).baseRevision).toBe(baseRevision);
+    expect(
+      fromBinary(UpdateBasePromptRequestSchema, toBinary(UpdateBasePromptRequestSchema, update)).baseRevision,
+    ).toBe(baseRevision);
   });
 });
