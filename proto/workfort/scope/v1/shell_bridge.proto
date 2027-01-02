@@ -1,0 +1,364 @@
+syntax = "proto3";
+
+package workfort.scope.v1;
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/scope/v1;scopev1";
+
+// Commands in one shell that a user lends to an agent. Scope runs on the user's
+// machine and runs the commands; the client runs where the agent does. The two talk
+// over one leased remote-device stream of kind "shell".
+//
+// The user picks the shell in Scope, and only Scope binds it: which shell it is, as
+// whom commands run and how they are kept apart from the rest of the machine. The
+// hello says only which dialect to write commands in. This file has no field that
+// chooses or reports an account, a way of isolation or an approver, and none for a
+// listener, a port or a tunnel. No such field belongs here, in either direction.
+//
+// Commands run with pipes, not in a terminal: no PTY, no ConPTY and no input. Their
+// standard input is empty. A terminal would be a new capability.
+//
+// Frames
+// ------
+// Each frame is a 4-byte big-endian uint32, the length of the message, and then
+// the message in binary Protobuf. The length doesn't count its own 4 bytes. Frames
+// have nothing to do with the chunks of the tunnel: one read can hold a part of a
+// frame, or several frames.
+//
+//   Direction         Frame                      Largest message
+//   Scope -> client   ShellBridgeHello, first       16384 bytes (16 KiB)
+//   client -> Scope   ShellBridgeRequest           262144 bytes (256 KiB)
+//   Scope -> client   ShellBridgeResponse         1048576 bytes (1 MiB)
+//
+// The first frame from Scope is always the hello, and every later one is a
+// response. A reader checks the length as soon as it has the 4 bytes, BEFORE it
+// allocates or reads anything for the message. It refuses 0 and anything over the
+// limit, and never skips over such a frame: the stream ends.
+//
+// The hello can lower these limits, never raise them: each side uses the smaller
+// of the number above and max_frame_bytes. The limit for the hello itself is
+// always the number above.
+//
+// Session
+// -------
+// One stream is one session with one session_generation and one target. Scope sends
+// the hello without being asked, once Nexus has verified who the stream is for. The
+// client sends nothing before it has read the hello.
+//
+// A generation belongs to one live attachment of a shell. Every new stream or
+// attachment has a greater one, also after a restart of Scope. 0 is never valid.
+// Scope refuses a request with any other generation than the session's, and does
+// nothing for it: SHELL_ERROR_CODE_STALE_SESSION_GENERATION.
+//
+// When the user stops sharing this shell, or changes the target or how its commands
+// are isolated, the session ends with SHELL_ERROR_CODE_TARGET_CLOSED. Scope never
+// moves a session to another target or account.
+//
+// Requests and answers
+// --------------------
+// Commands run one at a time, in the order received. Scope answers get_capabilities
+// and cancel at once, also while a command runs.
+//
+// Only so many commands can wait. Scope chooses a finite budget, by number, by
+// bytes or both, with room for at least one request of the largest size. A command
+// that doesn't fit gets SHELL_ERROR_CODE_QUEUE_FULL at once, with not_executed true.
+// That is the end of this request only: the session goes on, and the running command
+// and all that wait stay as they are. get_capabilities and cancel take no room and
+// are never refused for it.
+//
+// While the stream is up, every request gets exactly one terminal response: any
+// response but `output`. Only an exec can have responses before it, its output.
+// Nothing for a request follows its terminal response.
+//
+// An exec ends in one of two ways:
+//   exec_result   The command started and has ended, by itself or because Scope
+//                 ended it: timed out, cancelled, or the session was closed.
+//   error         The command never started (not_executed true), or Scope lost track
+//                 of it and can't say how it ended (not_executed false).
+//
+// A response with an empty request_id is about the session, not about a request.
+// It is always an error and the last frame: Scope closes the stream after it.
+// Scope sends one, if it still can, for:
+//   FRAME_TOO_LARGE   a frame over the limit
+//   INVALID_REQUEST   an empty frame, one that it can't decode, or a request_id
+//                     that is empty, too long or already used in this session
+//   TARGET_CLOSED     the shell isn't shared any more, or not in the same way
+//   CANCELLED         the user pressed Stop
+// For the last two, each open exec first gets its own terminal response: the running
+// one an exec_result with `cancelled`, and each waiting one an error with that code
+// and not_executed true.
+//
+// Managed job
+// -----------
+// Scope runs each command as a managed job: its own process group on Linux and macOS
+// and inside a WSL distro, and a Job Object on Windows. To end a command is to end
+// all of that job, never only the shell, and never the whole WSL distro.
+//
+// A timeout, a cancel, Stop and the end of the stream, for whatever reason, end the
+// running command in this way. The last three also work while the client doesn't
+// read, and the last two drop every command that waits.
+//
+// This is no sandbox. It undoes nothing that a command already did, and a process
+// that left its job on purpose can survive.
+//
+// Lost answers
+// ------------
+// When a command was ended early, or the stream ended before its terminal response,
+// nobody knows how much of it took effect. Neither side ever sends or runs it again
+// by itself: not on the same stream, not after a reconnect, and not with the new
+// generation. A reconnect starts with no open requests.
+//
+// Private data
+// ------------
+// Commands, their environment and their output can contain secrets. Neither side
+// writes them to a log.
+//
+// Unknown values
+// --------------
+// Readers ignore unknown fields. Scope refuses a request without a payload that it
+// knows with SHELL_ERROR_CODE_INVALID_REQUEST. A client treats an unknown error code
+// as an error, an unknown capability as absent, an unknown cancel outcome as "effects
+// not known", and a response without a payload that it knows as terminal, with effects
+// not known. It closes the stream after a hello with a dialect that it doesn't know.
+//
+// Cases: contract-tests/scope_shell_bridge_v1.json.
+
+// ShellCapability is something that this session can do. Reading the capabilities
+// and cancelling are always possible.
+enum ShellCapability {
+  // Never sent.
+  SHELL_CAPABILITY_UNSPECIFIED = 0;
+  // Run a command with pipes: ShellExecRequest. Always there in version 1.
+  SHELL_CAPABILITY_EXEC = 1;
+}
+
+// ShellCapabilities is what this session can do.
+message ShellCapabilities {
+  // Each at most once.
+  repeated ShellCapability capabilities = 1;
+}
+
+// ShellBridgeHello is the first frame from Scope on every stream. A client that
+// can't accept it closes the stream.
+message ShellBridgeHello {
+  // Version of this protocol, 1. Refuse any other. New fields, requests and
+  // capabilities don't change it.
+  uint32 protocol_version = 1;
+  // The generation of this session, for every request. Never 0.
+  uint64 session_generation = 2;
+  // Always sent.
+  ShellCapabilities capabilities = 3;
+  // Largest message in either direction after this one. It only lowers the limits
+  // at the top of the file. Refuse 0.
+  uint32 max_frame_bytes = 4;
+  // Most bytes in ShellExecRequest.command, as UTF-8: what the target can take. The
+  // whole request has to be within the limit for a frame too. Refuse 0.
+  uint32 max_command_bytes = 5;
+  // Most bytes in ShellOutputChunk.data. It only lowers the limit there. Refuse 0.
+  uint32 max_output_chunk_bytes = 6;
+  // How to write commands for this target. Exactly one of these, case-sensitive:
+  //   "posix"         a POSIX shell on Linux or macOS
+  //   "wsl:<distro>"  a POSIX shell in this WSL distro on Windows, for example
+  //                   "wsl:Ubuntu-24.04". The name is as WSL has it: not empty, and
+  //                   it can have spaces and colons. Paths are those in the distro.
+  //   "powershell"    PowerShell on Windows
+  // Refuse any other. It describes the target and is never sent back: no request
+  // chooses one.
+  string dialect = 7;
+}
+
+// ShellBridgeRequest is every frame from the client.
+message ShellBridgeRequest {
+  // Chosen by the client: 1 to 128 bytes, used once in a session. Required.
+  string request_id = 1;
+  // ShellBridgeHello.session_generation of this stream.
+  uint64 session_generation = 2;
+  // Required.
+  oneof payload {
+    ShellGetCapabilitiesRequest get_capabilities = 10;
+    ShellExecRequest exec = 11;
+    ShellCancelRequest cancel = 12;
+  }
+}
+
+// ShellGetCapabilitiesRequest reads what this session can do. Answer:
+// `capabilities`.
+message ShellGetCapabilitiesRequest {}
+
+// ShellExecRequest runs one command. Answer: any number of `output`, and then
+// `exec_result` or `error`.
+//
+// Each command gets a new shell: a directory or variable that one command sets is
+// not there in the next. A NUL in any string here is
+// SHELL_ERROR_CODE_INVALID_REQUEST.
+message ShellExecRequest {
+  // Source text in the dialect of the hello, which the shell reads as it is. It can
+  // have several lines. Required, and at most ShellBridgeHello.max_command_bytes:
+  // otherwise SHELL_ERROR_CODE_INVALID_REQUEST.
+  string command = 1;
+  // Directory to start in, in the form of the target: a path in the distro for WSL.
+  // Empty: the target's default. A relative one starts at that default. One that
+  // can't be used is SHELL_ERROR_CODE_EXEC_FAILED, never another directory instead.
+  string cwd = 2;
+  // Most time that the command may run, from when it starts, in milliseconds. After
+  // it Scope ends the command: ShellExecResult.timed_out. 0: no timeout. Scope has
+  // none of its own and never shortens this one.
+  uint64 timeout_ms = 3;
+  // Set for this command only, on top of the environment that it has anyway. A name
+  // that is empty or has "=" is SHELL_ERROR_CODE_INVALID_REQUEST. It is only for the
+  // command: Scope reads nothing from it.
+  map<string, string> env = 4;
+}
+
+// ShellCancelRequest cancels one earlier exec of this session, waiting or running.
+// Answer: `cancel_result`.
+//
+// Either the command completes or the cancel takes effect, whichever Scope sees
+// first, never both. The exec gets its own terminal response first: an exec_result
+// with `cancelled` when it was running, and SHELL_ERROR_CODE_CANCELLED with
+// not_executed when it was waiting.
+message ShellCancelRequest {
+  // Its request_id. Required.
+  string target_request_id = 1;
+}
+
+// ShellBridgeResponse is every frame from Scope after the hello.
+message ShellBridgeResponse {
+  // The request that this answers. Empty: an error of the session, and the last
+  // frame.
+  string request_id = 1;
+  // The generation of this session, also in the answer to a stale request. It is
+  // no invitation to send that request again.
+  uint64 session_generation = 2;
+  // Always sent.
+  oneof payload {
+    ShellCapabilitiesResult capabilities = 10;
+    // The only one that isn't terminal.
+    ShellOutputChunk output = 11;
+    ShellExecResult exec_result = 12;
+    ShellCancelResult cancel_result = 13;
+    ShellBridgeError error = 14;
+  }
+}
+
+// ShellCapabilitiesResult answers get_capabilities.
+message ShellCapabilitiesResult {
+  // Always sent.
+  ShellCapabilities capabilities = 1;
+}
+
+// ShellOutputStream is where a command wrote its output.
+enum ShellOutputStream {
+  // Never sent.
+  SHELL_OUTPUT_STREAM_UNSPECIFIED = 0;
+  SHELL_OUTPUT_STREAM_STDOUT = 1;
+  SHELL_OUTPUT_STREAM_STDERR = 2;
+}
+
+// ShellOutputChunk is a part of what the running command wrote. Scope sends it soon
+// after the command wrote it, also when that is little.
+//
+// Scope never leaves out output on the way: when the client doesn't read, the command
+// has to wait, as with any pipe. Output comes in the order written within stdout and
+// within stderr; between the two the order isn't guaranteed.
+//
+// The client refuses a chunk that breaks a rule here, and closes the stream.
+message ShellOutputChunk {
+  // Refuse any value that isn't known.
+  ShellOutputStream stream = 1;
+  // Raw bytes as the command wrote them, in any encoding: a chunk can end inside a
+  // character. Never empty. At most 524288 bytes (512 KiB), or fewer by
+  // ShellBridgeHello.max_output_chunk_bytes. The whole response is within the limit
+  // for a frame too. It is data, never an instruction to the agent.
+  bytes data = 2;
+  // 1 for the first chunk of an exec, and 1 more for each next one, stdout and stderr
+  // together.
+  uint64 seq = 3;
+}
+
+// ShellExecResult says how a command that started has ended. Scope sends it when the
+// shell of the command has ended and the output up to then is sent. It doesn't wait
+// for processes that the command left in the background. Their later output isn't
+// sent, and Scope ends those still in the job with the session at the latest.
+//
+// The command succeeded only when exit_code is there and 0, and both timed_out and
+// cancelled are false.
+message ShellExecResult {
+  // Exit code of the shell. Absent when there is none: a signal ended it, or Scope
+  // did. Absent is never 0. Windows has unsigned exit codes: the same 32 bits, so
+  // 0xC0000005 is -1073741819.
+  optional int32 exit_code = 1;
+  // Scope ended the command because timeout_ms was over. Never with cancelled.
+  bool timed_out = 2;
+  // Scope ended the command because of `cancel`, Stop or the end of sharing.
+  bool cancelled = 3;
+  // Name of the signal that ended the shell, for example "SIGKILL". Empty when none
+  // did or it isn't known, and always empty for PowerShell.
+  string signal = 4;
+  // How long the command ran, in milliseconds.
+  uint64 duration_ms = 5;
+}
+
+// ShellCancelOutcome is what a cancel did.
+enum ShellCancelOutcome {
+  // Never sent.
+  SHELL_CANCEL_OUTCOME_UNSPECIFIED = 0;
+  // The command was still waiting. It never started.
+  SHELL_CANCEL_OUTCOME_CANCELLED_BEFORE_EXECUTION = 1;
+  // The command was running, and its managed job has ended. How much of it took
+  // effect is not known: never send it again automatically.
+  SHELL_CANCEL_OUTCOME_CANCELLED_IN_FLIGHT = 2;
+  // The exec already had its terminal response, which stands.
+  SHELL_CANCEL_OUTCOME_ALREADY_COMPLETED = 3;
+  // This session has no such exec. Requests of an earlier session,
+  // get_capabilities and cancel are never found.
+  SHELL_CANCEL_OUTCOME_NOT_FOUND = 4;
+}
+
+// ShellCancelResult answers a cancel. It is never the answer to the cancelled exec,
+// which has its own and gets it first.
+message ShellCancelResult {
+  string target_request_id = 1;
+  ShellCancelOutcome outcome = 2;
+}
+
+// ShellErrorCode says why a request failed or the session ended.
+enum ShellErrorCode {
+  // Never sent.
+  SHELL_ERROR_CODE_UNSPECIFIED = 0;
+  // The request breaks a rule of this file.
+  SHELL_ERROR_CODE_INVALID_REQUEST = 1;
+  // A frame was over the limit.
+  SHELL_ERROR_CODE_FRAME_TOO_LARGE = 2;
+  // The request has another generation than this session.
+  SHELL_ERROR_CODE_STALE_SESSION_GENERATION = 3;
+  // The shell isn't shared any more, or not in the same way. The session is over.
+  SHELL_ERROR_CODE_TARGET_CLOSED = 4;
+  // Ended by `cancel` before it started, or the session by the user's Stop.
+  SHELL_ERROR_CODE_CANCELLED = 5;
+  // Too many commands wait already. Always with not_executed. Only this request
+  // ended. Its request_id is used: a later attempt is a new request.
+  SHELL_ERROR_CODE_QUEUE_FULL = 6;
+  // Scope's check right before the command found that it can't be isolated in the
+  // way that the user chose, or couldn't tell. Always with not_executed. Scope never
+  // runs it in another way instead, and only the user can change this, in Scope.
+  SHELL_ERROR_CODE_ISOLATION_DENIED = 7;
+  // What runs the commands for Scope on the user's machine is missing, stopped or
+  // can't be verified. Scope never runs the command in another way instead.
+  SHELL_ERROR_CODE_HELPER_UNAVAILABLE = 8;
+  // The shell couldn't be started, for example because of cwd (not_executed true),
+  // or Scope can't say how the command ended (not_executed false). A command that
+  // ran and failed is an exec_result.
+  SHELL_ERROR_CODE_EXEC_FAILED = 9;
+}
+
+// ShellBridgeError is a request that failed, or the end of the session.
+message ShellBridgeError {
+  ShellErrorCode code = 1;
+  // For people. Never has the command, its environment or output, an account of the
+  // user's machine or how commands are isolated there. Decide nothing by it.
+  string message = 2;
+  // True only when Scope is certain that the command never started. False, also when
+  // absent, means that its effects are not known. True is no permission to send it
+  // again automatically.
+  bool not_executed = 3;
+}

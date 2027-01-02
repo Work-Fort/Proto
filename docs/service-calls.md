@@ -547,6 +547,7 @@ exists here and at least one side still uses a hand-written struct.
 | Scope → Armory | `GET /catalog.json` | `Catalog` (`armory/v1/catalog.proto`) | Defined; new here |
 | Clients → Armory | public read API (`/api/v1/apps`, `/api/v1/categories`), session (`/api/v1/me`), submissions (`/api/v1/submissions`), icon upload (`/api/v1/icons`), administration (`/api/v1/admin/...`), `/health` | `armory/v1/api.proto` | Defined; new here |
 | Agent's browser client ↔ Scope | control of one browser tab over a leased remote-device stream of kind `browser`: binary Protobuf frames with a 4-byte big-endian length; see [Browser control](#browser-control) | `BrowserBridgeHello`, `BrowserBridgeRequest`, `BrowserBridgeResponse` (`scope/v1/browser_bridge.proto`) | Defined; new here |
+| Agent's shell client ↔ Scope | commands in one shell over a leased remote-device stream of kind `shell`: binary Protobuf frames with a 4-byte big-endian length; see [Shell commands](#shell-commands) | `ShellBridgeHello`, `ShellBridgeRequest`, `ShellBridgeResponse` (`scope/v1/shell_bridge.proto`) | Defined; new here |
 | Flow → Scope's verifier, and back | one attempt to verify a microfrontend: the request goes into an offline job without credentials, the report comes out as a file | `MicrofrontendVerificationRequest`, `MicrofrontendVerificationReport` (`scope/v1/microfrontend_verification.proto`) | Defined; new here |
 | Clients → Armory | verification results, for the owner and admins: `GET /api/v1/submissions/{id}/verifications`, `GET /api/v1/admin/submissions/{id}/verifications`, `GET /api/v1/verifications/{id}`, `POST /api/v1/verifications/{id}/evidence/{evidence_id}/url`; for admins `GET /api/v1/admin/verifications/regressions`; see [Reading verification results](#reading-verification-results) | `ListVerificationsRequest`, `ListVerificationsResponse`, `GetVerificationRequest`, `GetVerificationResponse`, `CreateEvidenceDownloadUrlRequest`, `EvidenceDownloadUrlResponse` (`armory/v1/verification.proto`), `ListCandidateRegressionsRequest`, `ListCandidateRegressionsResponse` (`armory/v1/api.proto`) | Defined; new here |
 | Flow → Armory | `POST /api/v1/verifications`: the report for one submission revision | `IngestVerificationRequest`, `IngestVerificationResponse` (`armory/v1/verification.proto`) | Defined; new here |
@@ -1417,6 +1418,30 @@ A user lends one browser tab to an agent. The rules are in
   both. Scope checks the approval and origin of all of them before it attaches any.
 - **Orders.** Placing orders unattended is a separate authorization. Guidance to stop at
   the cart doesn't block a payment.
+
+### Shell commands
+
+A user lends one shell of their machine to an agent. The rules are in
+[`shell_bridge.proto`](../proto/workfort/scope/v1/shell_bridge.proto), with cases in
+[`scope_shell_bridge_v1.json`](../contract-tests/scope_shell_bridge_v1.json):
+
+- **Frames and sessions** are as in [Browser control](#browser-control), with the same
+  limits: 16 KiB for the hello, 256 KiB for a request and 1 MiB for a response.
+- **Only Scope binds the shell.** The hello says which dialect to write commands in:
+  `posix`, `wsl:<distro>` or `powershell`. No message chooses or reports an account, a way
+  of isolation or an approver, and none opens a port or a tunnel. When the user changes
+  the target or the isolation, the session ends.
+- **Pipes, no terminal.** Each command gets a new shell with empty standard input. Output
+  comes as raw bytes while the command runs, and none is left out: a client that doesn't
+  read makes the command wait.
+- **How a command ends.** One that started ends with `exec_result`, also when it timed out
+  or was cancelled. An error says that it never started, or that Scope can't say how it
+  ended. It succeeded only with an `exit_code` of 0 that is there.
+- **No timeout unless the client sets one.** `cancel`, Stop and the end of the stream end
+  the whole managed job. This is no sandbox and undoes nothing.
+- **No other way instead.** When the isolation that the user chose isn't possible, the
+  command is refused and never runs in another way.
+- **Bounded queue, nothing replayed,** as for the browser.
 
 ### Mobile push from Flow
 
