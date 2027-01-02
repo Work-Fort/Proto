@@ -111,6 +111,23 @@ func armorySamples() map[string]proto.Message {
 			Authenticated: true, User: &armoryv1.UserProfile{GithubUserId: 583231, GithubLogin: "example-user", IsAdmin: true},
 		},
 		"armory/v1/me_response_signed_out.json": &armoryv1.MeResponse{},
+		"armory/v1/me_response_account.json": &armoryv1.MeResponse{
+			Authenticated: true, User: &armoryv1.UserProfile{EmailVerified: true, Account: &armoryv1.AccountIdentity{
+				Key:    &armoryv1.AccountKey{Issuer: "https://id.example.org", Subject: "5f0c8a7e-user"},
+				Handle: proto.String("example-user"), DisplayName: proto.String("Example User"),
+			}},
+		},
+		"armory/v1/advisories.json": &armoryv1.AdvisoryFeed{SchemaVersion: 1, GeneratedAt: updated, Advisories: []*armoryv1.SecurityAdvisory{{
+			AdvisoryId: "CVE-2026-12345", AdvisoryVersion: 2, Status: armoryv1.AdvisoryStatus_ADVISORY_STATUS_RESOLVED,
+			EntryKind: armoryv1.CatalogEntryKind_CATALOG_ENTRY_KIND_CONTAINER_APP, EntryId: "example-app",
+			AffectedEntryDigests: []string{"sha256:" + icon}, AffectedContentDigests: []string{"sha256:" + strings.Repeat("0123456789abcdef", 4)},
+			Severity: armoryv1.SecurityScanSeverity_SECURITY_SCAN_SEVERITY_CRITICAL, Summary: "openssl 3.0.1 lets a remote caller run code",
+			PublishedAt: created, UpdatedAt: updated, FixedVersion: proto.String("0.2.0"),
+		}}},
+		"armory/v1/list_watchlist_response.json": &armoryv1.ListWatchlistResponse{
+			Items: []*armoryv1.WatchlistEntry{{EntryKind: armoryv1.CatalogEntryKind_CATALOG_ENTRY_KIND_CONTAINER_APP, EntryId: "example-app", CreatedAt: created}},
+			Total: 1, Page: 1, Limit: 20,
+		},
 		"armory/v1/list_my_submissions_response.json": &armoryv1.ListMySubmissionsResponse{
 			Items: []*armoryv1.Submission{review.Submission}, Total: 1, Page: 1, Limit: 20,
 		},

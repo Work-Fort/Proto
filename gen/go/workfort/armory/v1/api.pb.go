@@ -22,25 +22,152 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// AccountKey identifies a user: both fields together, compared byte for byte. Both are
+// required. The same subject at another issuer is another user.
+type AccountKey struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The "iss" claim, such as "https://id.example.org". In a request it must be the issuer
+	// that the Armory is configured with.
+	Issuer string `protobuf:"bytes,1,opt,name=issuer,proto3" json:"issuer,omitempty"`
+	// The "sub" claim. Opaque: don't show it as a name.
+	Subject       string `protobuf:"bytes,2,opt,name=subject,proto3" json:"subject,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AccountKey) Reset() {
+	*x = AccountKey{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AccountKey) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AccountKey) ProtoMessage() {}
+
+func (x *AccountKey) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AccountKey.ProtoReflect.Descriptor instead.
+func (*AccountKey) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *AccountKey) GetIssuer() string {
+	if x != nil {
+		return x.Issuer
+	}
+	return ""
+}
+
+func (x *AccountKey) GetSubject() string {
+	if x != nil {
+		return x.Subject
+	}
+	return ""
+}
+
+// AccountIdentity is a user with names to show. Only the user and admins see it: public
+// responses have at most owner_handle and owner_display_name.
+type AccountIdentity struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Always set.
+	Key *AccountKey `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	// Short name at the issuer. For display only, like display_name. Both are as Armory last
+	// saw them, and absent if it knows none, such as for a user who never signed in.
+	Handle        *string `protobuf:"bytes,2,opt,name=handle,proto3,oneof" json:"handle,omitempty"`
+	DisplayName   *string `protobuf:"bytes,3,opt,name=display_name,proto3,oneof" json:"display_name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *AccountIdentity) Reset() {
+	*x = AccountIdentity{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[1]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *AccountIdentity) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*AccountIdentity) ProtoMessage() {}
+
+func (x *AccountIdentity) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[1]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use AccountIdentity.ProtoReflect.Descriptor instead.
+func (*AccountIdentity) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{1}
+}
+
+func (x *AccountIdentity) GetKey() *AccountKey {
+	if x != nil {
+		return x.Key
+	}
+	return nil
+}
+
+func (x *AccountIdentity) GetHandle() string {
+	if x != nil && x.Handle != nil {
+		return *x.Handle
+	}
+	return ""
+}
+
+func (x *AccountIdentity) GetDisplayName() string {
+	if x != nil && x.DisplayName != nil {
+		return *x.DisplayName
+	}
+	return ""
+}
+
 // AppSummary is an app in a list.
 type AppSummary struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The app as in catalog.json.
 	App *CatalogApp `protobuf:"bytes,1,opt,name=app,proto3" json:"app,omitempty"`
 	// GitHub login of the publisher who owns the app. For display only: a login
-	// can change.
+	// can change. Absent if the owner has no verified GitHub identity.
 	OwnerLogin string `protobuf:"bytes,2,opt,name=owner_login,proto3" json:"owner_login,omitempty"`
 	// When the app was first published.
 	CreatedAt string `protobuf:"bytes,3,opt,name=created_at,proto3" json:"created_at,omitempty"`
 	// When the published app last changed.
-	UpdatedAt     string `protobuf:"bytes,4,opt,name=updated_at,proto3" json:"updated_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	UpdatedAt string `protobuf:"bytes,4,opt,name=updated_at,proto3" json:"updated_at,omitempty"`
+	// Handle and display name of the owner's account. For display only: they can change and
+	// identify nobody. Absent if unknown. Never an email address. The issuer and subject aren't
+	// public.
+	OwnerHandle      *string `protobuf:"bytes,5,opt,name=owner_handle,proto3,oneof" json:"owner_handle,omitempty"`
+	OwnerDisplayName *string `protobuf:"bytes,6,opt,name=owner_display_name,proto3,oneof" json:"owner_display_name,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *AppSummary) Reset() {
 	*x = AppSummary{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[0]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -52,7 +179,7 @@ func (x *AppSummary) String() string {
 func (*AppSummary) ProtoMessage() {}
 
 func (x *AppSummary) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[0]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -65,7 +192,7 @@ func (x *AppSummary) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AppSummary.ProtoReflect.Descriptor instead.
 func (*AppSummary) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{0}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *AppSummary) GetApp() *CatalogApp {
@@ -96,25 +223,42 @@ func (x *AppSummary) GetUpdatedAt() string {
 	return ""
 }
 
+func (x *AppSummary) GetOwnerHandle() string {
+	if x != nil && x.OwnerHandle != nil {
+		return *x.OwnerHandle
+	}
+	return ""
+}
+
+func (x *AppSummary) GetOwnerDisplayName() string {
+	if x != nil && x.OwnerDisplayName != nil {
+		return *x.OwnerDisplayName
+	}
+	return ""
+}
+
 // AppDetail is one app on its own page.
 type AppDetail struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// The app as in catalog.json.
 	App *CatalogApp `protobuf:"bytes,1,opt,name=app,proto3" json:"app,omitempty"`
 	// GitHub login of the publisher who owns the app. For display only: a login
-	// can change.
+	// can change. Absent if the owner has no verified GitHub identity.
 	OwnerLogin string `protobuf:"bytes,2,opt,name=owner_login,proto3" json:"owner_login,omitempty"`
 	// When the app was first published.
 	CreatedAt string `protobuf:"bytes,3,opt,name=created_at,proto3" json:"created_at,omitempty"`
 	// When the published app last changed.
-	UpdatedAt     string `protobuf:"bytes,4,opt,name=updated_at,proto3" json:"updated_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	UpdatedAt string `protobuf:"bytes,4,opt,name=updated_at,proto3" json:"updated_at,omitempty"`
+	// As AppSummary.owner_handle and AppSummary.owner_display_name.
+	OwnerHandle      *string `protobuf:"bytes,5,opt,name=owner_handle,proto3,oneof" json:"owner_handle,omitempty"`
+	OwnerDisplayName *string `protobuf:"bytes,6,opt,name=owner_display_name,proto3,oneof" json:"owner_display_name,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *AppDetail) Reset() {
 	*x = AppDetail{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[1]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -126,7 +270,7 @@ func (x *AppDetail) String() string {
 func (*AppDetail) ProtoMessage() {}
 
 func (x *AppDetail) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[1]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -139,7 +283,7 @@ func (x *AppDetail) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AppDetail.ProtoReflect.Descriptor instead.
 func (*AppDetail) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{1}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *AppDetail) GetApp() *CatalogApp {
@@ -170,6 +314,20 @@ func (x *AppDetail) GetUpdatedAt() string {
 	return ""
 }
 
+func (x *AppDetail) GetOwnerHandle() string {
+	if x != nil && x.OwnerHandle != nil {
+		return *x.OwnerHandle
+	}
+	return ""
+}
+
+func (x *AppDetail) GetOwnerDisplayName() string {
+	if x != nil && x.OwnerDisplayName != nil {
+		return *x.OwnerDisplayName
+	}
+	return ""
+}
+
 // ListAppsResponse is one page of GET /api/v1/apps.
 type ListAppsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -186,7 +344,7 @@ type ListAppsResponse struct {
 
 func (x *ListAppsResponse) Reset() {
 	*x = ListAppsResponse{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[2]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -198,7 +356,7 @@ func (x *ListAppsResponse) String() string {
 func (*ListAppsResponse) ProtoMessage() {}
 
 func (x *ListAppsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[2]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -211,7 +369,7 @@ func (x *ListAppsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAppsResponse.ProtoReflect.Descriptor instead.
 func (*ListAppsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{2}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *ListAppsResponse) GetItems() []*AppSummary {
@@ -252,7 +410,7 @@ type GetAppResponse struct {
 
 func (x *GetAppResponse) Reset() {
 	*x = GetAppResponse{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[3]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -264,7 +422,7 @@ func (x *GetAppResponse) String() string {
 func (*GetAppResponse) ProtoMessage() {}
 
 func (x *GetAppResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[3]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -277,7 +435,7 @@ func (x *GetAppResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAppResponse.ProtoReflect.Descriptor instead.
 func (*GetAppResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{3}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *GetAppResponse) GetApp() *AppDetail {
@@ -297,14 +455,17 @@ type CatalogWorkflowSummary struct {
 	// When the workflow was first published.
 	CreatedAt string `protobuf:"bytes,3,opt,name=created_at,proto3" json:"created_at,omitempty"`
 	// When the published workflow last changed.
-	UpdatedAt     string `protobuf:"bytes,4,opt,name=updated_at,proto3" json:"updated_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	UpdatedAt string `protobuf:"bytes,4,opt,name=updated_at,proto3" json:"updated_at,omitempty"`
+	// As AppSummary.owner_handle and AppSummary.owner_display_name.
+	OwnerHandle      *string `protobuf:"bytes,5,opt,name=owner_handle,proto3,oneof" json:"owner_handle,omitempty"`
+	OwnerDisplayName *string `protobuf:"bytes,6,opt,name=owner_display_name,proto3,oneof" json:"owner_display_name,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *CatalogWorkflowSummary) Reset() {
 	*x = CatalogWorkflowSummary{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[4]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -316,7 +477,7 @@ func (x *CatalogWorkflowSummary) String() string {
 func (*CatalogWorkflowSummary) ProtoMessage() {}
 
 func (x *CatalogWorkflowSummary) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[4]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -329,7 +490,7 @@ func (x *CatalogWorkflowSummary) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CatalogWorkflowSummary.ProtoReflect.Descriptor instead.
 func (*CatalogWorkflowSummary) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{4}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *CatalogWorkflowSummary) GetWorkflow() *CatalogWorkflow {
@@ -360,6 +521,20 @@ func (x *CatalogWorkflowSummary) GetUpdatedAt() string {
 	return ""
 }
 
+func (x *CatalogWorkflowSummary) GetOwnerHandle() string {
+	if x != nil && x.OwnerHandle != nil {
+		return *x.OwnerHandle
+	}
+	return ""
+}
+
+func (x *CatalogWorkflowSummary) GetOwnerDisplayName() string {
+	if x != nil && x.OwnerDisplayName != nil {
+		return *x.OwnerDisplayName
+	}
+	return ""
+}
+
 // CatalogWorkflowDetail is one workflow on its own page.
 type CatalogWorkflowDetail struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -370,14 +545,17 @@ type CatalogWorkflowDetail struct {
 	// When the workflow was first published.
 	CreatedAt string `protobuf:"bytes,3,opt,name=created_at,proto3" json:"created_at,omitempty"`
 	// When the published workflow last changed.
-	UpdatedAt     string `protobuf:"bytes,4,opt,name=updated_at,proto3" json:"updated_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	UpdatedAt string `protobuf:"bytes,4,opt,name=updated_at,proto3" json:"updated_at,omitempty"`
+	// As AppSummary.owner_handle and AppSummary.owner_display_name.
+	OwnerHandle      *string `protobuf:"bytes,5,opt,name=owner_handle,proto3,oneof" json:"owner_handle,omitempty"`
+	OwnerDisplayName *string `protobuf:"bytes,6,opt,name=owner_display_name,proto3,oneof" json:"owner_display_name,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *CatalogWorkflowDetail) Reset() {
 	*x = CatalogWorkflowDetail{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[5]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -389,7 +567,7 @@ func (x *CatalogWorkflowDetail) String() string {
 func (*CatalogWorkflowDetail) ProtoMessage() {}
 
 func (x *CatalogWorkflowDetail) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[5]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -402,7 +580,7 @@ func (x *CatalogWorkflowDetail) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CatalogWorkflowDetail.ProtoReflect.Descriptor instead.
 func (*CatalogWorkflowDetail) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{5}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *CatalogWorkflowDetail) GetWorkflow() *CatalogWorkflow {
@@ -433,6 +611,20 @@ func (x *CatalogWorkflowDetail) GetUpdatedAt() string {
 	return ""
 }
 
+func (x *CatalogWorkflowDetail) GetOwnerHandle() string {
+	if x != nil && x.OwnerHandle != nil {
+		return *x.OwnerHandle
+	}
+	return ""
+}
+
+func (x *CatalogWorkflowDetail) GetOwnerDisplayName() string {
+	if x != nil && x.OwnerDisplayName != nil {
+		return *x.OwnerDisplayName
+	}
+	return ""
+}
+
 // ListCatalogWorkflowsResponse is one page of GET /api/v1/workflows.
 type ListCatalogWorkflowsResponse struct {
 	state protoimpl.MessageState    `protogen:"open.v1"`
@@ -449,7 +641,7 @@ type ListCatalogWorkflowsResponse struct {
 
 func (x *ListCatalogWorkflowsResponse) Reset() {
 	*x = ListCatalogWorkflowsResponse{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[6]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -461,7 +653,7 @@ func (x *ListCatalogWorkflowsResponse) String() string {
 func (*ListCatalogWorkflowsResponse) ProtoMessage() {}
 
 func (x *ListCatalogWorkflowsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[6]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -474,7 +666,7 @@ func (x *ListCatalogWorkflowsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCatalogWorkflowsResponse.ProtoReflect.Descriptor instead.
 func (*ListCatalogWorkflowsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{6}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *ListCatalogWorkflowsResponse) GetItems() []*CatalogWorkflowSummary {
@@ -515,7 +707,7 @@ type GetCatalogWorkflowResponse struct {
 
 func (x *GetCatalogWorkflowResponse) Reset() {
 	*x = GetCatalogWorkflowResponse{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[7]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -527,7 +719,7 @@ func (x *GetCatalogWorkflowResponse) String() string {
 func (*GetCatalogWorkflowResponse) ProtoMessage() {}
 
 func (x *GetCatalogWorkflowResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[7]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -540,7 +732,7 @@ func (x *GetCatalogWorkflowResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetCatalogWorkflowResponse.ProtoReflect.Descriptor instead.
 func (*GetCatalogWorkflowResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{7}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *GetCatalogWorkflowResponse) GetWorkflow() *CatalogWorkflowDetail {
@@ -563,7 +755,7 @@ type CategorySummary struct {
 
 func (x *CategorySummary) Reset() {
 	*x = CategorySummary{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[8]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -575,7 +767,7 @@ func (x *CategorySummary) String() string {
 func (*CategorySummary) ProtoMessage() {}
 
 func (x *CategorySummary) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[8]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -588,7 +780,7 @@ func (x *CategorySummary) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CategorySummary.ProtoReflect.Descriptor instead.
 func (*CategorySummary) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{8}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *CategorySummary) GetName() string {
@@ -615,7 +807,7 @@ type ListCategoriesResponse struct {
 
 func (x *ListCategoriesResponse) Reset() {
 	*x = ListCategoriesResponse{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[9]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -627,7 +819,7 @@ func (x *ListCategoriesResponse) String() string {
 func (*ListCategoriesResponse) ProtoMessage() {}
 
 func (x *ListCategoriesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[9]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -640,7 +832,7 @@ func (x *ListCategoriesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCategoriesResponse.ProtoReflect.Descriptor instead.
 func (*ListCategoriesResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{9}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *ListCategoriesResponse) GetCategories() []*CategorySummary {
@@ -663,7 +855,7 @@ type HealthResponse struct {
 
 func (x *HealthResponse) Reset() {
 	*x = HealthResponse{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[10]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -675,7 +867,7 @@ func (x *HealthResponse) String() string {
 func (*HealthResponse) ProtoMessage() {}
 
 func (x *HealthResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[10]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -688,7 +880,7 @@ func (x *HealthResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use HealthResponse.ProtoReflect.Descriptor instead.
 func (*HealthResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{10}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *HealthResponse) GetStatus() string {
@@ -726,7 +918,7 @@ type CreateSubmissionRequest struct {
 
 func (x *CreateSubmissionRequest) Reset() {
 	*x = CreateSubmissionRequest{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[11]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -738,7 +930,7 @@ func (x *CreateSubmissionRequest) String() string {
 func (*CreateSubmissionRequest) ProtoMessage() {}
 
 func (x *CreateSubmissionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[11]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -751,7 +943,7 @@ func (x *CreateSubmissionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateSubmissionRequest.ProtoReflect.Descriptor instead.
 func (*CreateSubmissionRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{11}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *CreateSubmissionRequest) GetApp() *CatalogApp {
@@ -795,7 +987,7 @@ type UpdateSubmissionRequest struct {
 
 func (x *UpdateSubmissionRequest) Reset() {
 	*x = UpdateSubmissionRequest{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[12]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -807,7 +999,7 @@ func (x *UpdateSubmissionRequest) String() string {
 func (*UpdateSubmissionRequest) ProtoMessage() {}
 
 func (x *UpdateSubmissionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[12]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -820,7 +1012,7 @@ func (x *UpdateSubmissionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateSubmissionRequest.ProtoReflect.Descriptor instead.
 func (*UpdateSubmissionRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{12}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *UpdateSubmissionRequest) GetApp() *CatalogApp {
@@ -865,7 +1057,7 @@ type ApproveSubmissionRequest struct {
 
 func (x *ApproveSubmissionRequest) Reset() {
 	*x = ApproveSubmissionRequest{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[13]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -877,7 +1069,7 @@ func (x *ApproveSubmissionRequest) String() string {
 func (*ApproveSubmissionRequest) ProtoMessage() {}
 
 func (x *ApproveSubmissionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[13]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -890,7 +1082,7 @@ func (x *ApproveSubmissionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ApproveSubmissionRequest.ProtoReflect.Descriptor instead.
 func (*ApproveSubmissionRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{13}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{15}
 }
 
 func (x *ApproveSubmissionRequest) GetRevision() uint32 {
@@ -920,7 +1112,7 @@ type RejectSubmissionRequest struct {
 
 func (x *RejectSubmissionRequest) Reset() {
 	*x = RejectSubmissionRequest{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[14]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -932,7 +1124,7 @@ func (x *RejectSubmissionRequest) String() string {
 func (*RejectSubmissionRequest) ProtoMessage() {}
 
 func (x *RejectSubmissionRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[14]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -945,7 +1137,7 @@ func (x *RejectSubmissionRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RejectSubmissionRequest.ProtoReflect.Descriptor instead.
 func (*RejectSubmissionRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{14}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{16}
 }
 
 func (x *RejectSubmissionRequest) GetRevision() uint32 {
@@ -973,7 +1165,7 @@ type DelistAppRequest struct {
 
 func (x *DelistAppRequest) Reset() {
 	*x = DelistAppRequest{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[15]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -985,7 +1177,7 @@ func (x *DelistAppRequest) String() string {
 func (*DelistAppRequest) ProtoMessage() {}
 
 func (x *DelistAppRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[15]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -998,7 +1190,7 @@ func (x *DelistAppRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DelistAppRequest.ProtoReflect.Descriptor instead.
 func (*DelistAppRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{15}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *DelistAppRequest) GetReason() string {
@@ -1011,16 +1203,17 @@ func (x *DelistAppRequest) GetReason() string {
 // TransferAppOwnerRequest gives an app to another publisher.
 type TransferAppOwnerRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The new owner.
-	GithubUserId  uint64 `protobuf:"varint,1,opt,name=github_user_id,proto3" json:"github_user_id,omitempty"`
-	GithubLogin   string `protobuf:"bytes,2,opt,name=github_login,proto3" json:"github_login,omitempty"`
+	// The new owner. Either account, or both GitHub fields, as in AddAdminRequest.
+	GithubUserId  uint64      `protobuf:"varint,1,opt,name=github_user_id,proto3" json:"github_user_id,omitempty"`
+	GithubLogin   string      `protobuf:"bytes,2,opt,name=github_login,proto3" json:"github_login,omitempty"`
+	Account       *AccountKey `protobuf:"bytes,3,opt,name=account,proto3,oneof" json:"account,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *TransferAppOwnerRequest) Reset() {
 	*x = TransferAppOwnerRequest{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[16]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1032,7 +1225,7 @@ func (x *TransferAppOwnerRequest) String() string {
 func (*TransferAppOwnerRequest) ProtoMessage() {}
 
 func (x *TransferAppOwnerRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[16]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1045,7 +1238,7 @@ func (x *TransferAppOwnerRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use TransferAppOwnerRequest.ProtoReflect.Descriptor instead.
 func (*TransferAppOwnerRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{16}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *TransferAppOwnerRequest) GetGithubUserId() uint64 {
@@ -1062,19 +1255,29 @@ func (x *TransferAppOwnerRequest) GetGithubLogin() string {
 	return ""
 }
 
+func (x *TransferAppOwnerRequest) GetAccount() *AccountKey {
+	if x != nil {
+		return x.Account
+	}
+	return nil
+}
+
 // AddAdminRequest makes a user an admin.
 type AddAdminRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The new admin.
-	GithubUserId  uint64 `protobuf:"varint,1,opt,name=github_user_id,proto3" json:"github_user_id,omitempty"`
-	GithubLogin   string `protobuf:"bytes,2,opt,name=github_login,proto3" json:"github_login,omitempty"`
+	// The new admin. Either account, or both GitHub fields. Armory refuses a
+	// request with neither or with a mix (422 "invalid_request"), and a GitHub ID that isn't
+	// the verified one of any user it knows.
+	GithubUserId  uint64      `protobuf:"varint,1,opt,name=github_user_id,proto3" json:"github_user_id,omitempty"`
+	GithubLogin   string      `protobuf:"bytes,2,opt,name=github_login,proto3" json:"github_login,omitempty"`
+	Account       *AccountKey `protobuf:"bytes,3,opt,name=account,proto3,oneof" json:"account,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *AddAdminRequest) Reset() {
 	*x = AddAdminRequest{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[17]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1086,7 +1289,7 @@ func (x *AddAdminRequest) String() string {
 func (*AddAdminRequest) ProtoMessage() {}
 
 func (x *AddAdminRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[17]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1099,7 +1302,7 @@ func (x *AddAdminRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AddAdminRequest.ProtoReflect.Descriptor instead.
 func (*AddAdminRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{17}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *AddAdminRequest) GetGithubUserId() uint64 {
@@ -1116,20 +1319,83 @@ func (x *AddAdminRequest) GetGithubLogin() string {
 	return ""
 }
 
+func (x *AddAdminRequest) GetAccount() *AccountKey {
+	if x != nil {
+		return x.Account
+	}
+	return nil
+}
+
+// RemoveAdminRequest removes an admin by account. All fields are in the query. An admin from
+// Armory's configuration can't be removed.
+type RemoveAdminRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// As AccountKey.issuer and AccountKey.subject. Both are required.
+	Issuer        string `protobuf:"bytes,1,opt,name=issuer,proto3" json:"issuer,omitempty"`
+	Subject       string `protobuf:"bytes,2,opt,name=subject,proto3" json:"subject,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RemoveAdminRequest) Reset() {
+	*x = RemoveAdminRequest{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RemoveAdminRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RemoveAdminRequest) ProtoMessage() {}
+
+func (x *RemoveAdminRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RemoveAdminRequest.ProtoReflect.Descriptor instead.
+func (*RemoveAdminRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *RemoveAdminRequest) GetIssuer() string {
+	if x != nil {
+		return x.Issuer
+	}
+	return ""
+}
+
+func (x *RemoveAdminRequest) GetSubject() string {
+	if x != nil {
+		return x.Subject
+	}
+	return ""
+}
+
 // BlockPublisherRequest stops a user from submitting and editing apps.
 type BlockPublisherRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The publisher to block.
-	GithubUserId  uint64 `protobuf:"varint,1,opt,name=github_user_id,proto3" json:"github_user_id,omitempty"`
-	GithubLogin   string `protobuf:"bytes,2,opt,name=github_login,proto3" json:"github_login,omitempty"`
-	Reason        string `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
+	// The publisher to block. Either account, or both GitHub fields, as in AddAdminRequest.
+	GithubUserId  uint64      `protobuf:"varint,1,opt,name=github_user_id,proto3" json:"github_user_id,omitempty"`
+	GithubLogin   string      `protobuf:"bytes,2,opt,name=github_login,proto3" json:"github_login,omitempty"`
+	Reason        string      `protobuf:"bytes,3,opt,name=reason,proto3" json:"reason,omitempty"`
+	Account       *AccountKey `protobuf:"bytes,4,opt,name=account,proto3,oneof" json:"account,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *BlockPublisherRequest) Reset() {
 	*x = BlockPublisherRequest{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[18]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1141,7 +1407,7 @@ func (x *BlockPublisherRequest) String() string {
 func (*BlockPublisherRequest) ProtoMessage() {}
 
 func (x *BlockPublisherRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[18]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1154,7 +1420,7 @@ func (x *BlockPublisherRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BlockPublisherRequest.ProtoReflect.Descriptor instead.
 func (*BlockPublisherRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{18}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *BlockPublisherRequest) GetGithubUserId() uint64 {
@@ -1174,6 +1440,68 @@ func (x *BlockPublisherRequest) GetGithubLogin() string {
 func (x *BlockPublisherRequest) GetReason() string {
 	if x != nil {
 		return x.Reason
+	}
+	return ""
+}
+
+func (x *BlockPublisherRequest) GetAccount() *AccountKey {
+	if x != nil {
+		return x.Account
+	}
+	return nil
+}
+
+// UnblockPublisherRequest lets a blocked user submit and edit again. All fields are in the
+// query.
+type UnblockPublisherRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// As AccountKey.issuer and AccountKey.subject. Both are required.
+	Issuer        string `protobuf:"bytes,1,opt,name=issuer,proto3" json:"issuer,omitempty"`
+	Subject       string `protobuf:"bytes,2,opt,name=subject,proto3" json:"subject,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UnblockPublisherRequest) Reset() {
+	*x = UnblockPublisherRequest{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UnblockPublisherRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UnblockPublisherRequest) ProtoMessage() {}
+
+func (x *UnblockPublisherRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UnblockPublisherRequest.ProtoReflect.Descriptor instead.
+func (*UnblockPublisherRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *UnblockPublisherRequest) GetIssuer() string {
+	if x != nil {
+		return x.Issuer
+	}
+	return ""
+}
+
+func (x *UnblockPublisherRequest) GetSubject() string {
+	if x != nil {
+		return x.Subject
 	}
 	return ""
 }
@@ -1212,13 +1540,16 @@ type Submission struct {
 	// someone who submitted an app and no longer owns it gets none. Empty says that
 	// nothing is known, never that it passed.
 	Verifications []*VerificationSummary `protobuf:"bytes,12,rep,name=verifications,proto3" json:"verifications,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// The account that submitted it. Absent if an Armory from before accounts stored it and the
+	// submitter linked none.
+	SubmitterAccount *AccountIdentity `protobuf:"bytes,13,opt,name=submitter_account,proto3,oneof" json:"submitter_account,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *Submission) Reset() {
 	*x = Submission{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[19]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1230,7 +1561,7 @@ func (x *Submission) String() string {
 func (*Submission) ProtoMessage() {}
 
 func (x *Submission) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[19]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1243,7 +1574,7 @@ func (x *Submission) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Submission.ProtoReflect.Descriptor instead.
 func (*Submission) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{19}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *Submission) GetId() string {
@@ -1330,6 +1661,13 @@ func (x *Submission) GetVerifications() []*VerificationSummary {
 	return nil
 }
 
+func (x *Submission) GetSubmitterAccount() *AccountIdentity {
+	if x != nil {
+		return x.SubmitterAccount
+	}
+	return nil
+}
+
 // VerificationSummary is a stored result in short. It is private, like the report
 // that it comes from.
 type VerificationSummary struct {
@@ -1366,7 +1704,7 @@ type VerificationSummary struct {
 
 func (x *VerificationSummary) Reset() {
 	*x = VerificationSummary{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[20]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1378,7 +1716,7 @@ func (x *VerificationSummary) String() string {
 func (*VerificationSummary) ProtoMessage() {}
 
 func (x *VerificationSummary) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[20]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1391,7 +1729,7 @@ func (x *VerificationSummary) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerificationSummary.ProtoReflect.Descriptor instead.
 func (*VerificationSummary) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{20}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *VerificationSummary) GetId() string {
@@ -1530,7 +1868,7 @@ type VerificationComparison struct {
 
 func (x *VerificationComparison) Reset() {
 	*x = VerificationComparison{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[21]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1542,7 +1880,7 @@ func (x *VerificationComparison) String() string {
 func (*VerificationComparison) ProtoMessage() {}
 
 func (x *VerificationComparison) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[21]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1555,7 +1893,7 @@ func (x *VerificationComparison) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use VerificationComparison.ProtoReflect.Descriptor instead.
 func (*VerificationComparison) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{21}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *VerificationComparison) GetCandidate() *VerificationSummary {
@@ -1589,7 +1927,7 @@ type SubmissionResponse struct {
 
 func (x *SubmissionResponse) Reset() {
 	*x = SubmissionResponse{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[22]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1601,7 +1939,7 @@ func (x *SubmissionResponse) String() string {
 func (*SubmissionResponse) ProtoMessage() {}
 
 func (x *SubmissionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[22]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1614,7 +1952,7 @@ func (x *SubmissionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SubmissionResponse.ProtoReflect.Descriptor instead.
 func (*SubmissionResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{22}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *SubmissionResponse) GetSubmission() *Submission {
@@ -1633,14 +1971,20 @@ type UserProfile struct {
 	// it again on every request.
 	IsAdmin bool `protobuf:"varint,3,opt,name=is_admin,proto3" json:"is_admin,omitempty"`
 	// Whether the user is blocked from submitting and editing apps.
-	IsBlocked     bool `protobuf:"varint,4,opt,name=is_blocked,proto3" json:"is_blocked,omitempty"`
+	IsBlocked bool `protobuf:"varint,4,opt,name=is_blocked,proto3" json:"is_blocked,omitempty"`
+	// The account that the user signed in with.
+	Account *AccountIdentity `protobuf:"bytes,5,opt,name=account,proto3,oneof" json:"account,omitempty"`
+	// Whether the issuer says that the user's email address is verified. Publishing needs it,
+	// and mail about advisories goes only to a verified address. The address itself is in no
+	// response. An Armory from before accounts never sets it.
+	EmailVerified bool `protobuf:"varint,6,opt,name=email_verified,proto3" json:"email_verified,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *UserProfile) Reset() {
 	*x = UserProfile{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[23]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1652,7 +1996,7 @@ func (x *UserProfile) String() string {
 func (*UserProfile) ProtoMessage() {}
 
 func (x *UserProfile) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[23]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1665,7 +2009,7 @@ func (x *UserProfile) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UserProfile.ProtoReflect.Descriptor instead.
 func (*UserProfile) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{23}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *UserProfile) GetGithubUserId() uint64 {
@@ -1696,6 +2040,20 @@ func (x *UserProfile) GetIsBlocked() bool {
 	return false
 }
 
+func (x *UserProfile) GetAccount() *AccountIdentity {
+	if x != nil {
+		return x.Account
+	}
+	return nil
+}
+
+func (x *UserProfile) GetEmailVerified() bool {
+	if x != nil {
+		return x.EmailVerified
+	}
+	return false
+}
+
 // MeResponse is the response of GET /api/v1/me.
 type MeResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -1709,7 +2067,7 @@ type MeResponse struct {
 
 func (x *MeResponse) Reset() {
 	*x = MeResponse{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[24]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1721,7 +2079,7 @@ func (x *MeResponse) String() string {
 func (*MeResponse) ProtoMessage() {}
 
 func (x *MeResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[24]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1734,7 +2092,7 @@ func (x *MeResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MeResponse.ProtoReflect.Descriptor instead.
 func (*MeResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{24}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *MeResponse) GetAuthenticated() bool {
@@ -1768,7 +2126,7 @@ type ListMySubmissionsResponse struct {
 
 func (x *ListMySubmissionsResponse) Reset() {
 	*x = ListMySubmissionsResponse{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[25]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1780,7 +2138,7 @@ func (x *ListMySubmissionsResponse) String() string {
 func (*ListMySubmissionsResponse) ProtoMessage() {}
 
 func (x *ListMySubmissionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[25]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1793,7 +2151,7 @@ func (x *ListMySubmissionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListMySubmissionsResponse.ProtoReflect.Descriptor instead.
 func (*ListMySubmissionsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{25}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *ListMySubmissionsResponse) GetItems() []*Submission {
@@ -1840,7 +2198,7 @@ type UploadIconResponse struct {
 
 func (x *UploadIconResponse) Reset() {
 	*x = UploadIconResponse{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[26]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1852,7 +2210,7 @@ func (x *UploadIconResponse) String() string {
 func (*UploadIconResponse) ProtoMessage() {}
 
 func (x *UploadIconResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[26]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1865,7 +2223,7 @@ func (x *UploadIconResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UploadIconResponse.ProtoReflect.Descriptor instead.
 func (*UploadIconResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{26}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *UploadIconResponse) GetSha256() string {
@@ -1916,7 +2274,7 @@ type ReviewWarning struct {
 
 func (x *ReviewWarning) Reset() {
 	*x = ReviewWarning{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[27]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1928,7 +2286,7 @@ func (x *ReviewWarning) String() string {
 func (*ReviewWarning) ProtoMessage() {}
 
 func (x *ReviewWarning) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[27]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1941,7 +2299,7 @@ func (x *ReviewWarning) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ReviewWarning.ProtoReflect.Descriptor instead.
 func (*ReviewWarning) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{27}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *ReviewWarning) GetCode() string {
@@ -1979,7 +2337,7 @@ type AdminSubmissionReview struct {
 
 func (x *AdminSubmissionReview) Reset() {
 	*x = AdminSubmissionReview{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[28]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1991,7 +2349,7 @@ func (x *AdminSubmissionReview) String() string {
 func (*AdminSubmissionReview) ProtoMessage() {}
 
 func (x *AdminSubmissionReview) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[28]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2004,7 +2362,7 @@ func (x *AdminSubmissionReview) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdminSubmissionReview.ProtoReflect.Descriptor instead.
 func (*AdminSubmissionReview) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{28}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *AdminSubmissionReview) GetSubmission() *Submission {
@@ -2052,7 +2410,7 @@ type ListCandidateRegressionsRequest struct {
 
 func (x *ListCandidateRegressionsRequest) Reset() {
 	*x = ListCandidateRegressionsRequest{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[29]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2064,7 +2422,7 @@ func (x *ListCandidateRegressionsRequest) String() string {
 func (*ListCandidateRegressionsRequest) ProtoMessage() {}
 
 func (x *ListCandidateRegressionsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[29]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2077,7 +2435,7 @@ func (x *ListCandidateRegressionsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCandidateRegressionsRequest.ProtoReflect.Descriptor instead.
 func (*ListCandidateRegressionsRequest) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{29}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *ListCandidateRegressionsRequest) GetShellVersion() string {
@@ -2118,7 +2476,7 @@ type CandidateRegression struct {
 
 func (x *CandidateRegression) Reset() {
 	*x = CandidateRegression{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[30]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2130,7 +2488,7 @@ func (x *CandidateRegression) String() string {
 func (*CandidateRegression) ProtoMessage() {}
 
 func (x *CandidateRegression) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[30]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2143,7 +2501,7 @@ func (x *CandidateRegression) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CandidateRegression.ProtoReflect.Descriptor instead.
 func (*CandidateRegression) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{30}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *CandidateRegression) GetAppId() string {
@@ -2197,7 +2555,7 @@ type ListCandidateRegressionsResponse struct {
 
 func (x *ListCandidateRegressionsResponse) Reset() {
 	*x = ListCandidateRegressionsResponse{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[31]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2209,7 +2567,7 @@ func (x *ListCandidateRegressionsResponse) String() string {
 func (*ListCandidateRegressionsResponse) ProtoMessage() {}
 
 func (x *ListCandidateRegressionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[31]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2222,7 +2580,7 @@ func (x *ListCandidateRegressionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListCandidateRegressionsResponse.ProtoReflect.Descriptor instead.
 func (*ListCandidateRegressionsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{31}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *ListCandidateRegressionsResponse) GetItems() []*CandidateRegression {
@@ -2276,7 +2634,7 @@ type ListAdminSubmissionsResponse struct {
 
 func (x *ListAdminSubmissionsResponse) Reset() {
 	*x = ListAdminSubmissionsResponse{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[32]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2288,7 +2646,7 @@ func (x *ListAdminSubmissionsResponse) String() string {
 func (*ListAdminSubmissionsResponse) ProtoMessage() {}
 
 func (x *ListAdminSubmissionsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[32]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2301,7 +2659,7 @@ func (x *ListAdminSubmissionsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAdminSubmissionsResponse.ProtoReflect.Descriptor instead.
 func (*ListAdminSubmissionsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{32}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *ListAdminSubmissionsResponse) GetItems() []*AdminSubmissionReview {
@@ -2343,7 +2701,7 @@ type GetAdminSubmissionResponse struct {
 
 func (x *GetAdminSubmissionResponse) Reset() {
 	*x = GetAdminSubmissionResponse{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[33]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2355,7 +2713,7 @@ func (x *GetAdminSubmissionResponse) String() string {
 func (*GetAdminSubmissionResponse) ProtoMessage() {}
 
 func (x *GetAdminSubmissionResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[33]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2368,7 +2726,7 @@ func (x *GetAdminSubmissionResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetAdminSubmissionResponse.ProtoReflect.Descriptor instead.
 func (*GetAdminSubmissionResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{33}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *GetAdminSubmissionResponse) GetReview() *AdminSubmissionReview {
@@ -2390,14 +2748,18 @@ type AdminEntry struct {
 	// The admin who added this one. Absent for an admin from the configuration.
 	AddedByGithubId *uint64 `protobuf:"varint,4,opt,name=added_by_github_id,proto3,oneof" json:"added_by_github_id,omitempty"`
 	// When the admin was added. Absent for an admin from the configuration.
-	CreatedAt     *string `protobuf:"bytes,5,opt,name=created_at,proto3,oneof" json:"created_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	CreatedAt *string `protobuf:"bytes,5,opt,name=created_at,proto3,oneof" json:"created_at,omitempty"`
+	// The admin's account. Absent for one who is known only by GitHub ID.
+	Account *AccountIdentity `protobuf:"bytes,6,opt,name=account,proto3,oneof" json:"account,omitempty"`
+	// The account of the admin who added this one. Absent for an admin from the configuration.
+	AddedByAccount *AccountIdentity `protobuf:"bytes,7,opt,name=added_by_account,proto3,oneof" json:"added_by_account,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *AdminEntry) Reset() {
 	*x = AdminEntry{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[34]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2409,7 +2771,7 @@ func (x *AdminEntry) String() string {
 func (*AdminEntry) ProtoMessage() {}
 
 func (x *AdminEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[34]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2422,7 +2784,7 @@ func (x *AdminEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AdminEntry.ProtoReflect.Descriptor instead.
 func (*AdminEntry) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{34}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *AdminEntry) GetGithubUserId() uint64 {
@@ -2460,6 +2822,20 @@ func (x *AdminEntry) GetCreatedAt() string {
 	return ""
 }
 
+func (x *AdminEntry) GetAccount() *AccountIdentity {
+	if x != nil {
+		return x.Account
+	}
+	return nil
+}
+
+func (x *AdminEntry) GetAddedByAccount() *AccountIdentity {
+	if x != nil {
+		return x.AddedByAccount
+	}
+	return nil
+}
+
 // ListAdminsResponse is one page of GET /api/v1/admin/admins.
 type ListAdminsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -2476,7 +2852,7 @@ type ListAdminsResponse struct {
 
 func (x *ListAdminsResponse) Reset() {
 	*x = ListAdminsResponse{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[35]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2488,7 +2864,7 @@ func (x *ListAdminsResponse) String() string {
 func (*ListAdminsResponse) ProtoMessage() {}
 
 func (x *ListAdminsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[35]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2501,7 +2877,7 @@ func (x *ListAdminsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAdminsResponse.ProtoReflect.Descriptor instead.
 func (*ListAdminsResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{35}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *ListAdminsResponse) GetItems() []*AdminEntry {
@@ -2541,14 +2917,19 @@ type BlockedPublisher struct {
 	// The admin who blocked the user.
 	BlockedByGithubId uint64 `protobuf:"varint,4,opt,name=blocked_by_github_id,proto3" json:"blocked_by_github_id,omitempty"`
 	// When the user was blocked.
-	CreatedAt     string `protobuf:"bytes,5,opt,name=created_at,proto3" json:"created_at,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	CreatedAt string `protobuf:"bytes,5,opt,name=created_at,proto3" json:"created_at,omitempty"`
+	// The blocked account. Absent for a user who is known only by GitHub ID: the block counts all
+	// the same, also for an account that links that GitHub identity later.
+	Account *AccountIdentity `protobuf:"bytes,6,opt,name=account,proto3,oneof" json:"account,omitempty"`
+	// The account of the admin who blocked the user.
+	BlockedByAccount *AccountIdentity `protobuf:"bytes,7,opt,name=blocked_by_account,proto3,oneof" json:"blocked_by_account,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *BlockedPublisher) Reset() {
 	*x = BlockedPublisher{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[36]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2560,7 +2941,7 @@ func (x *BlockedPublisher) String() string {
 func (*BlockedPublisher) ProtoMessage() {}
 
 func (x *BlockedPublisher) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[36]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2573,7 +2954,7 @@ func (x *BlockedPublisher) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BlockedPublisher.ProtoReflect.Descriptor instead.
 func (*BlockedPublisher) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{36}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *BlockedPublisher) GetGithubUserId() uint64 {
@@ -2611,6 +2992,20 @@ func (x *BlockedPublisher) GetCreatedAt() string {
 	return ""
 }
 
+func (x *BlockedPublisher) GetAccount() *AccountIdentity {
+	if x != nil {
+		return x.Account
+	}
+	return nil
+}
+
+func (x *BlockedPublisher) GetBlockedByAccount() *AccountIdentity {
+	if x != nil {
+		return x.BlockedByAccount
+	}
+	return nil
+}
+
 // ListBlockedPublishersResponse is one page of
 // GET /api/v1/admin/blocked-publishers.
 type ListBlockedPublishersResponse struct {
@@ -2628,7 +3023,7 @@ type ListBlockedPublishersResponse struct {
 
 func (x *ListBlockedPublishersResponse) Reset() {
 	*x = ListBlockedPublishersResponse{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[37]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2640,7 +3035,7 @@ func (x *ListBlockedPublishersResponse) String() string {
 func (*ListBlockedPublishersResponse) ProtoMessage() {}
 
 func (x *ListBlockedPublishersResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[37]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2653,7 +3048,7 @@ func (x *ListBlockedPublishersResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListBlockedPublishersResponse.ProtoReflect.Descriptor instead.
 func (*ListBlockedPublishersResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{37}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *ListBlockedPublishersResponse) GetItems() []*BlockedPublisher {
@@ -2697,20 +3092,26 @@ type AuditLogEntry struct {
 	// Open lowercase value: what target_id names, such as "submission", "app" or
 	// "user".
 	TargetType string `protobuf:"bytes,5,opt,name=target_type,proto3" json:"target_type,omitempty"`
-	// The submission or app ID, or the GitHub user ID in decimal.
+	// The submission or app ID, or the GitHub user ID in decimal. For a user with an account it
+	// is the subject, and target_account has the issuer too.
 	TargetId string `protobuf:"bytes,6,opt,name=target_id,proto3" json:"target_id,omitempty"`
 	// More about the action, such as the reason. The keys depend on the action.
 	// GitHub user IDs in it are strings.
 	Details *structpb.Struct `protobuf:"bytes,7,opt,name=details,proto3" json:"details,omitempty"`
 	// When it happened.
-	CreatedAt     string `protobuf:"bytes,8,opt,name=created_at,proto3" json:"created_at,omitempty"`
+	CreatedAt string `protobuf:"bytes,8,opt,name=created_at,proto3" json:"created_at,omitempty"`
+	// The admin's account, with the names at that time. Absent in an entry from before accounts.
+	ActorAccount *AccountIdentity `protobuf:"bytes,9,opt,name=actor_account,proto3,oneof" json:"actor_account,omitempty"`
+	// The user that the action was about, if target_type is "user" and the user has an account.
+	// details never has an email address.
+	TargetAccount *AccountKey `protobuf:"bytes,10,opt,name=target_account,proto3,oneof" json:"target_account,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *AuditLogEntry) Reset() {
 	*x = AuditLogEntry{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[38]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[42]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2722,7 +3123,7 @@ func (x *AuditLogEntry) String() string {
 func (*AuditLogEntry) ProtoMessage() {}
 
 func (x *AuditLogEntry) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[38]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[42]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2735,7 +3136,7 @@ func (x *AuditLogEntry) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use AuditLogEntry.ProtoReflect.Descriptor instead.
 func (*AuditLogEntry) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{38}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{42}
 }
 
 func (x *AuditLogEntry) GetId() string {
@@ -2794,6 +3195,20 @@ func (x *AuditLogEntry) GetCreatedAt() string {
 	return ""
 }
 
+func (x *AuditLogEntry) GetActorAccount() *AccountIdentity {
+	if x != nil {
+		return x.ActorAccount
+	}
+	return nil
+}
+
+func (x *AuditLogEntry) GetTargetAccount() *AccountKey {
+	if x != nil {
+		return x.TargetAccount
+	}
+	return nil
+}
+
 // ListAuditLogResponse is one page of GET /api/v1/admin/audit-log, newest
 // first.
 type ListAuditLogResponse struct {
@@ -2811,7 +3226,7 @@ type ListAuditLogResponse struct {
 
 func (x *ListAuditLogResponse) Reset() {
 	*x = ListAuditLogResponse{}
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[39]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[43]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2823,7 +3238,7 @@ func (x *ListAuditLogResponse) String() string {
 func (*ListAuditLogResponse) ProtoMessage() {}
 
 func (x *ListAuditLogResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_armory_v1_api_proto_msgTypes[39]
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[43]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2836,7 +3251,7 @@ func (x *ListAuditLogResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListAuditLogResponse.ProtoReflect.Descriptor instead.
 func (*ListAuditLogResponse) Descriptor() ([]byte, []int) {
-	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{39}
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{43}
 }
 
 func (x *ListAuditLogResponse) GetItems() []*AuditLogEntry {
@@ -2867,11 +3282,273 @@ func (x *ListAuditLogResponse) GetLimit() uint32 {
 	return 0
 }
 
+// WatchlistEntry is an entry of the catalog that a user wants mail about: a user who watches
+// it gets a mail when a critical advisory about it is published.
+//
+// It is voluntary. Armory adds nothing to a watchlist itself, not even what somebody installs
+// or publishes, and a watchlist says nothing about what is installed. It belongs to the
+// account of the session, so no request names a user. Nobody else can read it, admins
+// included, and nothing public says who watches an entry or how many do.
+type WatchlistEntry struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	EntryKind CatalogEntryKind       `protobuf:"varint,1,opt,name=entry_kind,proto3,enum=workfort.armory.v1.CatalogEntryKind" json:"entry_kind,omitempty"`
+	// As SecurityAdvisory.entry_id.
+	EntryId string `protobuf:"bytes,2,opt,name=entry_id,proto3" json:"entry_id,omitempty"`
+	// When the user began to watch it.
+	CreatedAt     string `protobuf:"bytes,3,opt,name=created_at,proto3" json:"created_at,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WatchlistEntry) Reset() {
+	*x = WatchlistEntry{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[44]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WatchlistEntry) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WatchlistEntry) ProtoMessage() {}
+
+func (x *WatchlistEntry) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[44]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WatchlistEntry.ProtoReflect.Descriptor instead.
+func (*WatchlistEntry) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{44}
+}
+
+func (x *WatchlistEntry) GetEntryKind() CatalogEntryKind {
+	if x != nil {
+		return x.EntryKind
+	}
+	return CatalogEntryKind_CATALOG_ENTRY_KIND_UNSPECIFIED
+}
+
+func (x *WatchlistEntry) GetEntryId() string {
+	if x != nil {
+		return x.EntryId
+	}
+	return ""
+}
+
+func (x *WatchlistEntry) GetCreatedAt() string {
+	if x != nil {
+		return x.CreatedAt
+	}
+	return ""
+}
+
+// ListWatchlistResponse is one page of GET /api/v1/watchlist: the caller's entries, newest
+// first. An entry stays when it is delisted, because advisories about it can still come.
+type ListWatchlistResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Items []*WatchlistEntry      `protobuf:"bytes,1,rep,name=items,proto3" json:"items,omitempty"`
+	// The caller's entries, on all pages.
+	Total uint32 `protobuf:"varint,2,opt,name=total,proto3" json:"total,omitempty"`
+	// This page, from 1.
+	Page uint32 `protobuf:"varint,3,opt,name=page,proto3" json:"page,omitempty"`
+	// Most items on a page, as applied by the server.
+	Limit         uint32 `protobuf:"varint,4,opt,name=limit,proto3" json:"limit,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListWatchlistResponse) Reset() {
+	*x = ListWatchlistResponse{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[45]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListWatchlistResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListWatchlistResponse) ProtoMessage() {}
+
+func (x *ListWatchlistResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[45]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListWatchlistResponse.ProtoReflect.Descriptor instead.
+func (*ListWatchlistResponse) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{45}
+}
+
+func (x *ListWatchlistResponse) GetItems() []*WatchlistEntry {
+	if x != nil {
+		return x.Items
+	}
+	return nil
+}
+
+func (x *ListWatchlistResponse) GetTotal() uint32 {
+	if x != nil {
+		return x.Total
+	}
+	return 0
+}
+
+func (x *ListWatchlistResponse) GetPage() uint32 {
+	if x != nil {
+		return x.Page
+	}
+	return 0
+}
+
+func (x *ListWatchlistResponse) GetLimit() uint32 {
+	if x != nil {
+		return x.Limit
+	}
+	return 0
+}
+
+// WatchEntryRequest adds an entry to the caller's watchlist. Both fields are required. If it
+// is there already, nothing changes and the answer is the same. An entry that was never
+// published is a 404. No mail is sent while the user's address isn't verified.
+type WatchEntryRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EntryKind     CatalogEntryKind       `protobuf:"varint,1,opt,name=entry_kind,proto3,enum=workfort.armory.v1.CatalogEntryKind" json:"entry_kind,omitempty"`
+	EntryId       string                 `protobuf:"bytes,2,opt,name=entry_id,proto3" json:"entry_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *WatchEntryRequest) Reset() {
+	*x = WatchEntryRequest{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[46]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *WatchEntryRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*WatchEntryRequest) ProtoMessage() {}
+
+func (x *WatchEntryRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[46]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use WatchEntryRequest.ProtoReflect.Descriptor instead.
+func (*WatchEntryRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{46}
+}
+
+func (x *WatchEntryRequest) GetEntryKind() CatalogEntryKind {
+	if x != nil {
+		return x.EntryKind
+	}
+	return CatalogEntryKind_CATALOG_ENTRY_KIND_UNSPECIFIED
+}
+
+func (x *WatchEntryRequest) GetEntryId() string {
+	if x != nil {
+		return x.EntryId
+	}
+	return ""
+}
+
+// UnwatchEntryRequest removes an entry from the caller's watchlist, and no more mail about it
+// is sent. Both fields are required and in the query, entry_kind by its name. If the entry isn't
+// there, the answer is the same.
+type UnwatchEntryRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	EntryKind     CatalogEntryKind       `protobuf:"varint,1,opt,name=entry_kind,proto3,enum=workfort.armory.v1.CatalogEntryKind" json:"entry_kind,omitempty"`
+	EntryId       string                 `protobuf:"bytes,2,opt,name=entry_id,proto3" json:"entry_id,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UnwatchEntryRequest) Reset() {
+	*x = UnwatchEntryRequest{}
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[47]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UnwatchEntryRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UnwatchEntryRequest) ProtoMessage() {}
+
+func (x *UnwatchEntryRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_armory_v1_api_proto_msgTypes[47]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UnwatchEntryRequest.ProtoReflect.Descriptor instead.
+func (*UnwatchEntryRequest) Descriptor() ([]byte, []int) {
+	return file_workfort_armory_v1_api_proto_rawDescGZIP(), []int{47}
+}
+
+func (x *UnwatchEntryRequest) GetEntryKind() CatalogEntryKind {
+	if x != nil {
+		return x.EntryKind
+	}
+	return CatalogEntryKind_CATALOG_ENTRY_KIND_UNSPECIFIED
+}
+
+func (x *UnwatchEntryRequest) GetEntryId() string {
+	if x != nil {
+		return x.EntryId
+	}
+	return ""
+}
+
 var File_workfort_armory_v1_api_proto protoreflect.FileDescriptor
 
 const file_workfort_armory_v1_api_proto_rawDesc = "" +
 	"\n" +
-	"\x1cworkfort/armory/v1/api.proto\x12\x12workfort.armory.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a workfort/armory/v1/catalog.proto\"\xa0\x01\n" +
+	"\x1cworkfort/armory/v1/api.proto\x12\x12workfort.armory.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a!workfort/armory/v1/advisory.proto\x1a workfort/armory/v1/catalog.proto\">\n" +
+	"\n" +
+	"AccountKey\x12\x16\n" +
+	"\x06issuer\x18\x01 \x01(\tR\x06issuer\x12\x18\n" +
+	"\asubject\x18\x02 \x01(\tR\asubject\"\xa5\x01\n" +
+	"\x0fAccountIdentity\x120\n" +
+	"\x03key\x18\x01 \x01(\v2\x1e.workfort.armory.v1.AccountKeyR\x03key\x12\x1b\n" +
+	"\x06handle\x18\x02 \x01(\tH\x00R\x06handle\x88\x01\x01\x12'\n" +
+	"\fdisplay_name\x18\x03 \x01(\tH\x01R\fdisplay_name\x88\x01\x01B\t\n" +
+	"\a_handleB\x0f\n" +
+	"\r_display_name\"\xa6\x02\n" +
 	"\n" +
 	"AppSummary\x120\n" +
 	"\x03app\x18\x01 \x01(\v2\x1e.workfort.armory.v1.CatalogAppR\x03app\x12 \n" +
@@ -2881,7 +3558,11 @@ const file_workfort_armory_v1_api_proto_rawDesc = "" +
 	"created_at\x12\x1e\n" +
 	"\n" +
 	"updated_at\x18\x04 \x01(\tR\n" +
-	"updated_at\"\x9f\x01\n" +
+	"updated_at\x12'\n" +
+	"\fowner_handle\x18\x05 \x01(\tH\x00R\fowner_handle\x88\x01\x01\x123\n" +
+	"\x12owner_display_name\x18\x06 \x01(\tH\x01R\x12owner_display_name\x88\x01\x01B\x0f\n" +
+	"\r_owner_handleB\x15\n" +
+	"\x13_owner_display_name\"\xa5\x02\n" +
 	"\tAppDetail\x120\n" +
 	"\x03app\x18\x01 \x01(\v2\x1e.workfort.armory.v1.CatalogAppR\x03app\x12 \n" +
 	"\vowner_login\x18\x02 \x01(\tR\vowner_login\x12\x1e\n" +
@@ -2890,14 +3571,18 @@ const file_workfort_armory_v1_api_proto_rawDesc = "" +
 	"created_at\x12\x1e\n" +
 	"\n" +
 	"updated_at\x18\x04 \x01(\tR\n" +
-	"updated_at\"\x88\x01\n" +
+	"updated_at\x12'\n" +
+	"\fowner_handle\x18\x05 \x01(\tH\x00R\fowner_handle\x88\x01\x01\x123\n" +
+	"\x12owner_display_name\x18\x06 \x01(\tH\x01R\x12owner_display_name\x88\x01\x01B\x0f\n" +
+	"\r_owner_handleB\x15\n" +
+	"\x13_owner_display_name\"\x88\x01\n" +
 	"\x10ListAppsResponse\x124\n" +
 	"\x05items\x18\x01 \x03(\v2\x1e.workfort.armory.v1.AppSummaryR\x05items\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\rR\x05total\x12\x12\n" +
 	"\x04page\x18\x03 \x01(\rR\x04page\x12\x14\n" +
 	"\x05limit\x18\x04 \x01(\rR\x05limit\"A\n" +
 	"\x0eGetAppResponse\x12/\n" +
-	"\x03app\x18\x01 \x01(\v2\x1d.workfort.armory.v1.AppDetailR\x03app\"\xbb\x01\n" +
+	"\x03app\x18\x01 \x01(\v2\x1d.workfort.armory.v1.AppDetailR\x03app\"\xc1\x02\n" +
 	"\x16CatalogWorkflowSummary\x12?\n" +
 	"\bworkflow\x18\x01 \x01(\v2#.workfort.armory.v1.CatalogWorkflowR\bworkflow\x12 \n" +
 	"\vowner_login\x18\x02 \x01(\tR\vowner_login\x12\x1e\n" +
@@ -2906,7 +3591,11 @@ const file_workfort_armory_v1_api_proto_rawDesc = "" +
 	"created_at\x12\x1e\n" +
 	"\n" +
 	"updated_at\x18\x04 \x01(\tR\n" +
-	"updated_at\"\xba\x01\n" +
+	"updated_at\x12'\n" +
+	"\fowner_handle\x18\x05 \x01(\tH\x00R\fowner_handle\x88\x01\x01\x123\n" +
+	"\x12owner_display_name\x18\x06 \x01(\tH\x01R\x12owner_display_name\x88\x01\x01B\x0f\n" +
+	"\r_owner_handleB\x15\n" +
+	"\x13_owner_display_name\"\xc0\x02\n" +
 	"\x15CatalogWorkflowDetail\x12?\n" +
 	"\bworkflow\x18\x01 \x01(\v2#.workfort.armory.v1.CatalogWorkflowR\bworkflow\x12 \n" +
 	"\vowner_login\x18\x02 \x01(\tR\vowner_login\x12\x1e\n" +
@@ -2915,7 +3604,11 @@ const file_workfort_armory_v1_api_proto_rawDesc = "" +
 	"created_at\x12\x1e\n" +
 	"\n" +
 	"updated_at\x18\x04 \x01(\tR\n" +
-	"updated_at\"\xa0\x01\n" +
+	"updated_at\x12'\n" +
+	"\fowner_handle\x18\x05 \x01(\tH\x00R\fowner_handle\x88\x01\x01\x123\n" +
+	"\x12owner_display_name\x18\x06 \x01(\tH\x01R\x12owner_display_name\x88\x01\x01B\x0f\n" +
+	"\r_owner_handleB\x15\n" +
+	"\x13_owner_display_name\"\xa0\x01\n" +
 	"\x1cListCatalogWorkflowsResponse\x12@\n" +
 	"\x05items\x18\x01 \x03(\v2*.workfort.armory.v1.CatalogWorkflowSummaryR\x05items\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\rR\x05total\x12\x12\n" +
@@ -2957,17 +3650,32 @@ const file_workfort_armory_v1_api_proto_rawDesc = "" +
 	"\brevision\x18\x01 \x01(\rR\brevision\x12\x16\n" +
 	"\x06reason\x18\x02 \x01(\tR\x06reason\"*\n" +
 	"\x10DelistAppRequest\x12\x16\n" +
-	"\x06reason\x18\x01 \x01(\tR\x06reason\"e\n" +
+	"\x06reason\x18\x01 \x01(\tR\x06reason\"\xb0\x01\n" +
 	"\x17TransferAppOwnerRequest\x12&\n" +
 	"\x0egithub_user_id\x18\x01 \x01(\x04R\x0egithub_user_id\x12\"\n" +
-	"\fgithub_login\x18\x02 \x01(\tR\fgithub_login\"]\n" +
+	"\fgithub_login\x18\x02 \x01(\tR\fgithub_login\x12=\n" +
+	"\aaccount\x18\x03 \x01(\v2\x1e.workfort.armory.v1.AccountKeyH\x00R\aaccount\x88\x01\x01B\n" +
+	"\n" +
+	"\b_account\"\xa8\x01\n" +
 	"\x0fAddAdminRequest\x12&\n" +
 	"\x0egithub_user_id\x18\x01 \x01(\x04R\x0egithub_user_id\x12\"\n" +
-	"\fgithub_login\x18\x02 \x01(\tR\fgithub_login\"{\n" +
+	"\fgithub_login\x18\x02 \x01(\tR\fgithub_login\x12=\n" +
+	"\aaccount\x18\x03 \x01(\v2\x1e.workfort.armory.v1.AccountKeyH\x00R\aaccount\x88\x01\x01B\n" +
+	"\n" +
+	"\b_account\"F\n" +
+	"\x12RemoveAdminRequest\x12\x16\n" +
+	"\x06issuer\x18\x01 \x01(\tR\x06issuer\x12\x18\n" +
+	"\asubject\x18\x02 \x01(\tR\asubject\"\xc6\x01\n" +
 	"\x15BlockPublisherRequest\x12&\n" +
 	"\x0egithub_user_id\x18\x01 \x01(\x04R\x0egithub_user_id\x12\"\n" +
 	"\fgithub_login\x18\x02 \x01(\tR\fgithub_login\x12\x16\n" +
-	"\x06reason\x18\x03 \x01(\tR\x06reason\"\x8b\x04\n" +
+	"\x06reason\x18\x03 \x01(\tR\x06reason\x12=\n" +
+	"\aaccount\x18\x04 \x01(\v2\x1e.workfort.armory.v1.AccountKeyH\x00R\aaccount\x88\x01\x01B\n" +
+	"\n" +
+	"\b_account\"K\n" +
+	"\x17UnblockPublisherRequest\x12\x16\n" +
+	"\x06issuer\x18\x01 \x01(\tR\x06issuer\x12\x18\n" +
+	"\asubject\x18\x02 \x01(\tR\asubject\"\xf9\x04\n" +
 	"\n" +
 	"Submission\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n" +
@@ -2986,10 +3694,12 @@ const file_workfort_armory_v1_api_proto_rawDesc = "" +
 	"\x16submitter_github_login\x18\n" +
 	" \x01(\tR\x16submitter_github_login\x12%\n" +
 	"\vicon_sha256\x18\v \x01(\tH\x02R\vicon_sha256\x88\x01\x01\x12M\n" +
-	"\rverifications\x18\f \x03(\v2'.workfort.armory.v1.VerificationSummaryR\rverificationsB\a\n" +
+	"\rverifications\x18\f \x03(\v2'.workfort.armory.v1.VerificationSummaryR\rverifications\x12V\n" +
+	"\x11submitter_account\x18\r \x01(\v2#.workfort.armory.v1.AccountIdentityH\x03R\x11submitter_account\x88\x01\x01B\a\n" +
 	"\x05_noteB\x0e\n" +
 	"\f_review_noteB\x0e\n" +
-	"\f_icon_sha256\"\xa9\x04\n" +
+	"\f_icon_sha256B\x14\n" +
+	"\x12_submitter_account\"\xa9\x04\n" +
 	"\x13VerificationSummary\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1a\n" +
 	"\brevision\x18\x02 \x01(\rR\brevision\x12\x18\n" +
@@ -3016,14 +3726,18 @@ const file_workfort_armory_v1_api_proto_rawDesc = "" +
 	"\x12SubmissionResponse\x12>\n" +
 	"\n" +
 	"submission\x18\x01 \x01(\v2\x1e.workfort.armory.v1.SubmissionR\n" +
-	"submission\"\x95\x01\n" +
+	"submission\"\x8d\x02\n" +
 	"\vUserProfile\x12&\n" +
 	"\x0egithub_user_id\x18\x01 \x01(\x04R\x0egithub_user_id\x12\"\n" +
 	"\fgithub_login\x18\x02 \x01(\tR\fgithub_login\x12\x1a\n" +
 	"\bis_admin\x18\x03 \x01(\bR\bis_admin\x12\x1e\n" +
 	"\n" +
 	"is_blocked\x18\x04 \x01(\bR\n" +
-	"is_blocked\"g\n" +
+	"is_blocked\x12B\n" +
+	"\aaccount\x18\x05 \x01(\v2#.workfort.armory.v1.AccountIdentityH\x00R\aaccount\x88\x01\x01\x12&\n" +
+	"\x0eemail_verified\x18\x06 \x01(\bR\x0eemail_verifiedB\n" +
+	"\n" +
+	"\b_account\"g\n" +
 	"\n" +
 	"MeResponse\x12$\n" +
 	"\rauthenticated\x18\x01 \x01(\bR\rauthenticated\x123\n" +
@@ -3073,7 +3787,7 @@ const file_workfort_armory_v1_api_proto_rawDesc = "" +
 	"\x04page\x18\x03 \x01(\rR\x04page\x12\x14\n" +
 	"\x05limit\x18\x04 \x01(\rR\x05limit\"_\n" +
 	"\x1aGetAdminSubmissionResponse\x12A\n" +
-	"\x06review\x18\x01 \x01(\v2).workfort.armory.v1.AdminSubmissionReviewR\x06review\"\x92\x02\n" +
+	"\x06review\x18\x01 \x01(\v2).workfort.armory.v1.AdminSubmissionReviewR\x06review\"\xcd\x03\n" +
 	"\n" +
 	"AdminEntry\x12&\n" +
 	"\x0egithub_user_id\x18\x01 \x01(\x04R\x0egithub_user_id\x12'\n" +
@@ -3082,15 +3796,20 @@ const file_workfort_armory_v1_api_proto_rawDesc = "" +
 	"\x12added_by_github_id\x18\x04 \x01(\x04H\x01R\x12added_by_github_id\x88\x01\x01\x12#\n" +
 	"\n" +
 	"created_at\x18\x05 \x01(\tH\x02R\n" +
-	"created_at\x88\x01\x01B\x0f\n" +
+	"created_at\x88\x01\x01\x12B\n" +
+	"\aaccount\x18\x06 \x01(\v2#.workfort.armory.v1.AccountIdentityH\x03R\aaccount\x88\x01\x01\x12T\n" +
+	"\x10added_by_account\x18\a \x01(\v2#.workfort.armory.v1.AccountIdentityH\x04R\x10added_by_account\x88\x01\x01B\x0f\n" +
 	"\r_github_loginB\x15\n" +
 	"\x13_added_by_github_idB\r\n" +
-	"\v_created_at\"\x8a\x01\n" +
+	"\v_created_atB\n" +
+	"\n" +
+	"\b_accountB\x13\n" +
+	"\x11_added_by_account\"\x8a\x01\n" +
 	"\x12ListAdminsResponse\x124\n" +
 	"\x05items\x18\x01 \x03(\v2\x1e.workfort.armory.v1.AdminEntryR\x05items\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\rR\x05total\x12\x12\n" +
 	"\x04page\x18\x03 \x01(\rR\x04page\x12\x14\n" +
-	"\x05limit\x18\x04 \x01(\rR\x05limit\"\xca\x01\n" +
+	"\x05limit\x18\x04 \x01(\rR\x05limit\"\x8b\x03\n" +
 	"\x10BlockedPublisher\x12&\n" +
 	"\x0egithub_user_id\x18\x01 \x01(\x04R\x0egithub_user_id\x12\"\n" +
 	"\fgithub_login\x18\x02 \x01(\tR\fgithub_login\x12\x16\n" +
@@ -3098,12 +3817,17 @@ const file_workfort_armory_v1_api_proto_rawDesc = "" +
 	"\x14blocked_by_github_id\x18\x04 \x01(\x04R\x14blocked_by_github_id\x12\x1e\n" +
 	"\n" +
 	"created_at\x18\x05 \x01(\tR\n" +
-	"created_at\"\x9b\x01\n" +
+	"created_at\x12B\n" +
+	"\aaccount\x18\x06 \x01(\v2#.workfort.armory.v1.AccountIdentityH\x00R\aaccount\x88\x01\x01\x12X\n" +
+	"\x12blocked_by_account\x18\a \x01(\v2#.workfort.armory.v1.AccountIdentityH\x01R\x12blocked_by_account\x88\x01\x01B\n" +
+	"\n" +
+	"\b_accountB\x15\n" +
+	"\x13_blocked_by_account\"\x9b\x01\n" +
 	"\x1dListBlockedPublishersResponse\x12:\n" +
 	"\x05items\x18\x01 \x03(\v2$.workfort.armory.v1.BlockedPublisherR\x05items\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\rR\x05total\x12\x12\n" +
 	"\x04page\x18\x03 \x01(\rR\x04page\x12\x14\n" +
-	"\x05limit\x18\x04 \x01(\rR\x05limit\"\xa4\x02\n" +
+	"\x05limit\x18\x04 \x01(\rR\x05limit\"\xe6\x03\n" +
 	"\rAuditLogEntry\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12(\n" +
 	"\x0factor_github_id\x18\x02 \x01(\x04R\x0factor_github_id\x12.\n" +
@@ -3114,12 +3838,40 @@ const file_workfort_armory_v1_api_proto_rawDesc = "" +
 	"\adetails\x18\a \x01(\v2\x17.google.protobuf.StructR\adetails\x12\x1e\n" +
 	"\n" +
 	"created_at\x18\b \x01(\tR\n" +
-	"created_at\"\x8f\x01\n" +
+	"created_at\x12N\n" +
+	"\ractor_account\x18\t \x01(\v2#.workfort.armory.v1.AccountIdentityH\x00R\ractor_account\x88\x01\x01\x12K\n" +
+	"\x0etarget_account\x18\n" +
+	" \x01(\v2\x1e.workfort.armory.v1.AccountKeyH\x01R\x0etarget_account\x88\x01\x01B\x10\n" +
+	"\x0e_actor_accountB\x11\n" +
+	"\x0f_target_account\"\x8f\x01\n" +
 	"\x14ListAuditLogResponse\x127\n" +
 	"\x05items\x18\x01 \x03(\v2!.workfort.armory.v1.AuditLogEntryR\x05items\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\rR\x05total\x12\x12\n" +
 	"\x04page\x18\x03 \x01(\rR\x04page\x12\x14\n" +
-	"\x05limit\x18\x04 \x01(\rR\x05limitB?Z=github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armoryv1b\x06proto3"
+	"\x05limit\x18\x04 \x01(\rR\x05limit\"\x92\x01\n" +
+	"\x0eWatchlistEntry\x12D\n" +
+	"\n" +
+	"entry_kind\x18\x01 \x01(\x0e2$.workfort.armory.v1.CatalogEntryKindR\n" +
+	"entry_kind\x12\x1a\n" +
+	"\bentry_id\x18\x02 \x01(\tR\bentry_id\x12\x1e\n" +
+	"\n" +
+	"created_at\x18\x03 \x01(\tR\n" +
+	"created_at\"\x91\x01\n" +
+	"\x15ListWatchlistResponse\x128\n" +
+	"\x05items\x18\x01 \x03(\v2\".workfort.armory.v1.WatchlistEntryR\x05items\x12\x14\n" +
+	"\x05total\x18\x02 \x01(\rR\x05total\x12\x12\n" +
+	"\x04page\x18\x03 \x01(\rR\x04page\x12\x14\n" +
+	"\x05limit\x18\x04 \x01(\rR\x05limit\"u\n" +
+	"\x11WatchEntryRequest\x12D\n" +
+	"\n" +
+	"entry_kind\x18\x01 \x01(\x0e2$.workfort.armory.v1.CatalogEntryKindR\n" +
+	"entry_kind\x12\x1a\n" +
+	"\bentry_id\x18\x02 \x01(\tR\bentry_id\"w\n" +
+	"\x13UnwatchEntryRequest\x12D\n" +
+	"\n" +
+	"entry_kind\x18\x01 \x01(\x0e2$.workfort.armory.v1.CatalogEntryKindR\n" +
+	"entry_kind\x12\x1a\n" +
+	"\bentry_id\x18\x02 \x01(\tR\bentry_idB?Z=github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armoryv1b\x06proto3"
 
 var (
 	file_workfort_armory_v1_api_proto_rawDescOnce sync.Once
@@ -3133,88 +3885,113 @@ func file_workfort_armory_v1_api_proto_rawDescGZIP() []byte {
 	return file_workfort_armory_v1_api_proto_rawDescData
 }
 
-var file_workfort_armory_v1_api_proto_msgTypes = make([]protoimpl.MessageInfo, 40)
+var file_workfort_armory_v1_api_proto_msgTypes = make([]protoimpl.MessageInfo, 48)
 var file_workfort_armory_v1_api_proto_goTypes = []any{
-	(*AppSummary)(nil),                       // 0: workfort.armory.v1.AppSummary
-	(*AppDetail)(nil),                        // 1: workfort.armory.v1.AppDetail
-	(*ListAppsResponse)(nil),                 // 2: workfort.armory.v1.ListAppsResponse
-	(*GetAppResponse)(nil),                   // 3: workfort.armory.v1.GetAppResponse
-	(*CatalogWorkflowSummary)(nil),           // 4: workfort.armory.v1.CatalogWorkflowSummary
-	(*CatalogWorkflowDetail)(nil),            // 5: workfort.armory.v1.CatalogWorkflowDetail
-	(*ListCatalogWorkflowsResponse)(nil),     // 6: workfort.armory.v1.ListCatalogWorkflowsResponse
-	(*GetCatalogWorkflowResponse)(nil),       // 7: workfort.armory.v1.GetCatalogWorkflowResponse
-	(*CategorySummary)(nil),                  // 8: workfort.armory.v1.CategorySummary
-	(*ListCategoriesResponse)(nil),           // 9: workfort.armory.v1.ListCategoriesResponse
-	(*HealthResponse)(nil),                   // 10: workfort.armory.v1.HealthResponse
-	(*CreateSubmissionRequest)(nil),          // 11: workfort.armory.v1.CreateSubmissionRequest
-	(*UpdateSubmissionRequest)(nil),          // 12: workfort.armory.v1.UpdateSubmissionRequest
-	(*ApproveSubmissionRequest)(nil),         // 13: workfort.armory.v1.ApproveSubmissionRequest
-	(*RejectSubmissionRequest)(nil),          // 14: workfort.armory.v1.RejectSubmissionRequest
-	(*DelistAppRequest)(nil),                 // 15: workfort.armory.v1.DelistAppRequest
-	(*TransferAppOwnerRequest)(nil),          // 16: workfort.armory.v1.TransferAppOwnerRequest
-	(*AddAdminRequest)(nil),                  // 17: workfort.armory.v1.AddAdminRequest
-	(*BlockPublisherRequest)(nil),            // 18: workfort.armory.v1.BlockPublisherRequest
-	(*Submission)(nil),                       // 19: workfort.armory.v1.Submission
-	(*VerificationSummary)(nil),              // 20: workfort.armory.v1.VerificationSummary
-	(*VerificationComparison)(nil),           // 21: workfort.armory.v1.VerificationComparison
-	(*SubmissionResponse)(nil),               // 22: workfort.armory.v1.SubmissionResponse
-	(*UserProfile)(nil),                      // 23: workfort.armory.v1.UserProfile
-	(*MeResponse)(nil),                       // 24: workfort.armory.v1.MeResponse
-	(*ListMySubmissionsResponse)(nil),        // 25: workfort.armory.v1.ListMySubmissionsResponse
-	(*UploadIconResponse)(nil),               // 26: workfort.armory.v1.UploadIconResponse
-	(*ReviewWarning)(nil),                    // 27: workfort.armory.v1.ReviewWarning
-	(*AdminSubmissionReview)(nil),            // 28: workfort.armory.v1.AdminSubmissionReview
-	(*ListCandidateRegressionsRequest)(nil),  // 29: workfort.armory.v1.ListCandidateRegressionsRequest
-	(*CandidateRegression)(nil),              // 30: workfort.armory.v1.CandidateRegression
-	(*ListCandidateRegressionsResponse)(nil), // 31: workfort.armory.v1.ListCandidateRegressionsResponse
-	(*ListAdminSubmissionsResponse)(nil),     // 32: workfort.armory.v1.ListAdminSubmissionsResponse
-	(*GetAdminSubmissionResponse)(nil),       // 33: workfort.armory.v1.GetAdminSubmissionResponse
-	(*AdminEntry)(nil),                       // 34: workfort.armory.v1.AdminEntry
-	(*ListAdminsResponse)(nil),               // 35: workfort.armory.v1.ListAdminsResponse
-	(*BlockedPublisher)(nil),                 // 36: workfort.armory.v1.BlockedPublisher
-	(*ListBlockedPublishersResponse)(nil),    // 37: workfort.armory.v1.ListBlockedPublishersResponse
-	(*AuditLogEntry)(nil),                    // 38: workfort.armory.v1.AuditLogEntry
-	(*ListAuditLogResponse)(nil),             // 39: workfort.armory.v1.ListAuditLogResponse
-	(*CatalogApp)(nil),                       // 40: workfort.armory.v1.CatalogApp
-	(*CatalogWorkflow)(nil),                  // 41: workfort.armory.v1.CatalogWorkflow
-	(*structpb.Struct)(nil),                  // 42: google.protobuf.Struct
+	(*AccountKey)(nil),                       // 0: workfort.armory.v1.AccountKey
+	(*AccountIdentity)(nil),                  // 1: workfort.armory.v1.AccountIdentity
+	(*AppSummary)(nil),                       // 2: workfort.armory.v1.AppSummary
+	(*AppDetail)(nil),                        // 3: workfort.armory.v1.AppDetail
+	(*ListAppsResponse)(nil),                 // 4: workfort.armory.v1.ListAppsResponse
+	(*GetAppResponse)(nil),                   // 5: workfort.armory.v1.GetAppResponse
+	(*CatalogWorkflowSummary)(nil),           // 6: workfort.armory.v1.CatalogWorkflowSummary
+	(*CatalogWorkflowDetail)(nil),            // 7: workfort.armory.v1.CatalogWorkflowDetail
+	(*ListCatalogWorkflowsResponse)(nil),     // 8: workfort.armory.v1.ListCatalogWorkflowsResponse
+	(*GetCatalogWorkflowResponse)(nil),       // 9: workfort.armory.v1.GetCatalogWorkflowResponse
+	(*CategorySummary)(nil),                  // 10: workfort.armory.v1.CategorySummary
+	(*ListCategoriesResponse)(nil),           // 11: workfort.armory.v1.ListCategoriesResponse
+	(*HealthResponse)(nil),                   // 12: workfort.armory.v1.HealthResponse
+	(*CreateSubmissionRequest)(nil),          // 13: workfort.armory.v1.CreateSubmissionRequest
+	(*UpdateSubmissionRequest)(nil),          // 14: workfort.armory.v1.UpdateSubmissionRequest
+	(*ApproveSubmissionRequest)(nil),         // 15: workfort.armory.v1.ApproveSubmissionRequest
+	(*RejectSubmissionRequest)(nil),          // 16: workfort.armory.v1.RejectSubmissionRequest
+	(*DelistAppRequest)(nil),                 // 17: workfort.armory.v1.DelistAppRequest
+	(*TransferAppOwnerRequest)(nil),          // 18: workfort.armory.v1.TransferAppOwnerRequest
+	(*AddAdminRequest)(nil),                  // 19: workfort.armory.v1.AddAdminRequest
+	(*RemoveAdminRequest)(nil),               // 20: workfort.armory.v1.RemoveAdminRequest
+	(*BlockPublisherRequest)(nil),            // 21: workfort.armory.v1.BlockPublisherRequest
+	(*UnblockPublisherRequest)(nil),          // 22: workfort.armory.v1.UnblockPublisherRequest
+	(*Submission)(nil),                       // 23: workfort.armory.v1.Submission
+	(*VerificationSummary)(nil),              // 24: workfort.armory.v1.VerificationSummary
+	(*VerificationComparison)(nil),           // 25: workfort.armory.v1.VerificationComparison
+	(*SubmissionResponse)(nil),               // 26: workfort.armory.v1.SubmissionResponse
+	(*UserProfile)(nil),                      // 27: workfort.armory.v1.UserProfile
+	(*MeResponse)(nil),                       // 28: workfort.armory.v1.MeResponse
+	(*ListMySubmissionsResponse)(nil),        // 29: workfort.armory.v1.ListMySubmissionsResponse
+	(*UploadIconResponse)(nil),               // 30: workfort.armory.v1.UploadIconResponse
+	(*ReviewWarning)(nil),                    // 31: workfort.armory.v1.ReviewWarning
+	(*AdminSubmissionReview)(nil),            // 32: workfort.armory.v1.AdminSubmissionReview
+	(*ListCandidateRegressionsRequest)(nil),  // 33: workfort.armory.v1.ListCandidateRegressionsRequest
+	(*CandidateRegression)(nil),              // 34: workfort.armory.v1.CandidateRegression
+	(*ListCandidateRegressionsResponse)(nil), // 35: workfort.armory.v1.ListCandidateRegressionsResponse
+	(*ListAdminSubmissionsResponse)(nil),     // 36: workfort.armory.v1.ListAdminSubmissionsResponse
+	(*GetAdminSubmissionResponse)(nil),       // 37: workfort.armory.v1.GetAdminSubmissionResponse
+	(*AdminEntry)(nil),                       // 38: workfort.armory.v1.AdminEntry
+	(*ListAdminsResponse)(nil),               // 39: workfort.armory.v1.ListAdminsResponse
+	(*BlockedPublisher)(nil),                 // 40: workfort.armory.v1.BlockedPublisher
+	(*ListBlockedPublishersResponse)(nil),    // 41: workfort.armory.v1.ListBlockedPublishersResponse
+	(*AuditLogEntry)(nil),                    // 42: workfort.armory.v1.AuditLogEntry
+	(*ListAuditLogResponse)(nil),             // 43: workfort.armory.v1.ListAuditLogResponse
+	(*WatchlistEntry)(nil),                   // 44: workfort.armory.v1.WatchlistEntry
+	(*ListWatchlistResponse)(nil),            // 45: workfort.armory.v1.ListWatchlistResponse
+	(*WatchEntryRequest)(nil),                // 46: workfort.armory.v1.WatchEntryRequest
+	(*UnwatchEntryRequest)(nil),              // 47: workfort.armory.v1.UnwatchEntryRequest
+	(*CatalogApp)(nil),                       // 48: workfort.armory.v1.CatalogApp
+	(*CatalogWorkflow)(nil),                  // 49: workfort.armory.v1.CatalogWorkflow
+	(*structpb.Struct)(nil),                  // 50: google.protobuf.Struct
+	(CatalogEntryKind)(0),                    // 51: workfort.armory.v1.CatalogEntryKind
 }
 var file_workfort_armory_v1_api_proto_depIdxs = []int32{
-	40, // 0: workfort.armory.v1.AppSummary.app:type_name -> workfort.armory.v1.CatalogApp
-	40, // 1: workfort.armory.v1.AppDetail.app:type_name -> workfort.armory.v1.CatalogApp
-	0,  // 2: workfort.armory.v1.ListAppsResponse.items:type_name -> workfort.armory.v1.AppSummary
-	1,  // 3: workfort.armory.v1.GetAppResponse.app:type_name -> workfort.armory.v1.AppDetail
-	41, // 4: workfort.armory.v1.CatalogWorkflowSummary.workflow:type_name -> workfort.armory.v1.CatalogWorkflow
-	41, // 5: workfort.armory.v1.CatalogWorkflowDetail.workflow:type_name -> workfort.armory.v1.CatalogWorkflow
-	4,  // 6: workfort.armory.v1.ListCatalogWorkflowsResponse.items:type_name -> workfort.armory.v1.CatalogWorkflowSummary
-	5,  // 7: workfort.armory.v1.GetCatalogWorkflowResponse.workflow:type_name -> workfort.armory.v1.CatalogWorkflowDetail
-	8,  // 8: workfort.armory.v1.ListCategoriesResponse.categories:type_name -> workfort.armory.v1.CategorySummary
-	40, // 9: workfort.armory.v1.CreateSubmissionRequest.app:type_name -> workfort.armory.v1.CatalogApp
-	40, // 10: workfort.armory.v1.UpdateSubmissionRequest.app:type_name -> workfort.armory.v1.CatalogApp
-	40, // 11: workfort.armory.v1.Submission.app:type_name -> workfort.armory.v1.CatalogApp
-	20, // 12: workfort.armory.v1.Submission.verifications:type_name -> workfort.armory.v1.VerificationSummary
-	20, // 13: workfort.armory.v1.VerificationComparison.candidate:type_name -> workfort.armory.v1.VerificationSummary
-	20, // 14: workfort.armory.v1.VerificationComparison.baseline:type_name -> workfort.armory.v1.VerificationSummary
-	19, // 15: workfort.armory.v1.SubmissionResponse.submission:type_name -> workfort.armory.v1.Submission
-	23, // 16: workfort.armory.v1.MeResponse.user:type_name -> workfort.armory.v1.UserProfile
-	19, // 17: workfort.armory.v1.ListMySubmissionsResponse.items:type_name -> workfort.armory.v1.Submission
-	19, // 18: workfort.armory.v1.AdminSubmissionReview.submission:type_name -> workfort.armory.v1.Submission
-	40, // 19: workfort.armory.v1.AdminSubmissionReview.published_app:type_name -> workfort.armory.v1.CatalogApp
-	27, // 20: workfort.armory.v1.AdminSubmissionReview.warnings:type_name -> workfort.armory.v1.ReviewWarning
-	21, // 21: workfort.armory.v1.AdminSubmissionReview.verification_comparisons:type_name -> workfort.armory.v1.VerificationComparison
-	21, // 22: workfort.armory.v1.CandidateRegression.comparison:type_name -> workfort.armory.v1.VerificationComparison
-	30, // 23: workfort.armory.v1.ListCandidateRegressionsResponse.items:type_name -> workfort.armory.v1.CandidateRegression
-	28, // 24: workfort.armory.v1.ListAdminSubmissionsResponse.items:type_name -> workfort.armory.v1.AdminSubmissionReview
-	28, // 25: workfort.armory.v1.GetAdminSubmissionResponse.review:type_name -> workfort.armory.v1.AdminSubmissionReview
-	34, // 26: workfort.armory.v1.ListAdminsResponse.items:type_name -> workfort.armory.v1.AdminEntry
-	36, // 27: workfort.armory.v1.ListBlockedPublishersResponse.items:type_name -> workfort.armory.v1.BlockedPublisher
-	42, // 28: workfort.armory.v1.AuditLogEntry.details:type_name -> google.protobuf.Struct
-	38, // 29: workfort.armory.v1.ListAuditLogResponse.items:type_name -> workfort.armory.v1.AuditLogEntry
-	30, // [30:30] is the sub-list for method output_type
-	30, // [30:30] is the sub-list for method input_type
-	30, // [30:30] is the sub-list for extension type_name
-	30, // [30:30] is the sub-list for extension extendee
-	0,  // [0:30] is the sub-list for field type_name
+	0,  // 0: workfort.armory.v1.AccountIdentity.key:type_name -> workfort.armory.v1.AccountKey
+	48, // 1: workfort.armory.v1.AppSummary.app:type_name -> workfort.armory.v1.CatalogApp
+	48, // 2: workfort.armory.v1.AppDetail.app:type_name -> workfort.armory.v1.CatalogApp
+	2,  // 3: workfort.armory.v1.ListAppsResponse.items:type_name -> workfort.armory.v1.AppSummary
+	3,  // 4: workfort.armory.v1.GetAppResponse.app:type_name -> workfort.armory.v1.AppDetail
+	49, // 5: workfort.armory.v1.CatalogWorkflowSummary.workflow:type_name -> workfort.armory.v1.CatalogWorkflow
+	49, // 6: workfort.armory.v1.CatalogWorkflowDetail.workflow:type_name -> workfort.armory.v1.CatalogWorkflow
+	6,  // 7: workfort.armory.v1.ListCatalogWorkflowsResponse.items:type_name -> workfort.armory.v1.CatalogWorkflowSummary
+	7,  // 8: workfort.armory.v1.GetCatalogWorkflowResponse.workflow:type_name -> workfort.armory.v1.CatalogWorkflowDetail
+	10, // 9: workfort.armory.v1.ListCategoriesResponse.categories:type_name -> workfort.armory.v1.CategorySummary
+	48, // 10: workfort.armory.v1.CreateSubmissionRequest.app:type_name -> workfort.armory.v1.CatalogApp
+	48, // 11: workfort.armory.v1.UpdateSubmissionRequest.app:type_name -> workfort.armory.v1.CatalogApp
+	0,  // 12: workfort.armory.v1.TransferAppOwnerRequest.account:type_name -> workfort.armory.v1.AccountKey
+	0,  // 13: workfort.armory.v1.AddAdminRequest.account:type_name -> workfort.armory.v1.AccountKey
+	0,  // 14: workfort.armory.v1.BlockPublisherRequest.account:type_name -> workfort.armory.v1.AccountKey
+	48, // 15: workfort.armory.v1.Submission.app:type_name -> workfort.armory.v1.CatalogApp
+	24, // 16: workfort.armory.v1.Submission.verifications:type_name -> workfort.armory.v1.VerificationSummary
+	1,  // 17: workfort.armory.v1.Submission.submitter_account:type_name -> workfort.armory.v1.AccountIdentity
+	24, // 18: workfort.armory.v1.VerificationComparison.candidate:type_name -> workfort.armory.v1.VerificationSummary
+	24, // 19: workfort.armory.v1.VerificationComparison.baseline:type_name -> workfort.armory.v1.VerificationSummary
+	23, // 20: workfort.armory.v1.SubmissionResponse.submission:type_name -> workfort.armory.v1.Submission
+	1,  // 21: workfort.armory.v1.UserProfile.account:type_name -> workfort.armory.v1.AccountIdentity
+	27, // 22: workfort.armory.v1.MeResponse.user:type_name -> workfort.armory.v1.UserProfile
+	23, // 23: workfort.armory.v1.ListMySubmissionsResponse.items:type_name -> workfort.armory.v1.Submission
+	23, // 24: workfort.armory.v1.AdminSubmissionReview.submission:type_name -> workfort.armory.v1.Submission
+	48, // 25: workfort.armory.v1.AdminSubmissionReview.published_app:type_name -> workfort.armory.v1.CatalogApp
+	31, // 26: workfort.armory.v1.AdminSubmissionReview.warnings:type_name -> workfort.armory.v1.ReviewWarning
+	25, // 27: workfort.armory.v1.AdminSubmissionReview.verification_comparisons:type_name -> workfort.armory.v1.VerificationComparison
+	25, // 28: workfort.armory.v1.CandidateRegression.comparison:type_name -> workfort.armory.v1.VerificationComparison
+	34, // 29: workfort.armory.v1.ListCandidateRegressionsResponse.items:type_name -> workfort.armory.v1.CandidateRegression
+	32, // 30: workfort.armory.v1.ListAdminSubmissionsResponse.items:type_name -> workfort.armory.v1.AdminSubmissionReview
+	32, // 31: workfort.armory.v1.GetAdminSubmissionResponse.review:type_name -> workfort.armory.v1.AdminSubmissionReview
+	1,  // 32: workfort.armory.v1.AdminEntry.account:type_name -> workfort.armory.v1.AccountIdentity
+	1,  // 33: workfort.armory.v1.AdminEntry.added_by_account:type_name -> workfort.armory.v1.AccountIdentity
+	38, // 34: workfort.armory.v1.ListAdminsResponse.items:type_name -> workfort.armory.v1.AdminEntry
+	1,  // 35: workfort.armory.v1.BlockedPublisher.account:type_name -> workfort.armory.v1.AccountIdentity
+	1,  // 36: workfort.armory.v1.BlockedPublisher.blocked_by_account:type_name -> workfort.armory.v1.AccountIdentity
+	40, // 37: workfort.armory.v1.ListBlockedPublishersResponse.items:type_name -> workfort.armory.v1.BlockedPublisher
+	50, // 38: workfort.armory.v1.AuditLogEntry.details:type_name -> google.protobuf.Struct
+	1,  // 39: workfort.armory.v1.AuditLogEntry.actor_account:type_name -> workfort.armory.v1.AccountIdentity
+	0,  // 40: workfort.armory.v1.AuditLogEntry.target_account:type_name -> workfort.armory.v1.AccountKey
+	42, // 41: workfort.armory.v1.ListAuditLogResponse.items:type_name -> workfort.armory.v1.AuditLogEntry
+	51, // 42: workfort.armory.v1.WatchlistEntry.entry_kind:type_name -> workfort.armory.v1.CatalogEntryKind
+	44, // 43: workfort.armory.v1.ListWatchlistResponse.items:type_name -> workfort.armory.v1.WatchlistEntry
+	51, // 44: workfort.armory.v1.WatchEntryRequest.entry_kind:type_name -> workfort.armory.v1.CatalogEntryKind
+	51, // 45: workfort.armory.v1.UnwatchEntryRequest.entry_kind:type_name -> workfort.armory.v1.CatalogEntryKind
+	46, // [46:46] is the sub-list for method output_type
+	46, // [46:46] is the sub-list for method input_type
+	46, // [46:46] is the sub-list for extension type_name
+	46, // [46:46] is the sub-list for extension extendee
+	0,  // [0:46] is the sub-list for field type_name
 }
 
 func init() { file_workfort_armory_v1_api_proto_init() }
@@ -3222,21 +3999,33 @@ func file_workfort_armory_v1_api_proto_init() {
 	if File_workfort_armory_v1_api_proto != nil {
 		return
 	}
+	file_workfort_armory_v1_advisory_proto_init()
 	file_workfort_armory_v1_catalog_proto_init()
-	file_workfort_armory_v1_api_proto_msgTypes[11].OneofWrappers = []any{}
-	file_workfort_armory_v1_api_proto_msgTypes[12].OneofWrappers = []any{}
+	file_workfort_armory_v1_api_proto_msgTypes[1].OneofWrappers = []any{}
+	file_workfort_armory_v1_api_proto_msgTypes[2].OneofWrappers = []any{}
+	file_workfort_armory_v1_api_proto_msgTypes[3].OneofWrappers = []any{}
+	file_workfort_armory_v1_api_proto_msgTypes[6].OneofWrappers = []any{}
+	file_workfort_armory_v1_api_proto_msgTypes[7].OneofWrappers = []any{}
 	file_workfort_armory_v1_api_proto_msgTypes[13].OneofWrappers = []any{}
+	file_workfort_armory_v1_api_proto_msgTypes[14].OneofWrappers = []any{}
+	file_workfort_armory_v1_api_proto_msgTypes[15].OneofWrappers = []any{}
+	file_workfort_armory_v1_api_proto_msgTypes[18].OneofWrappers = []any{}
 	file_workfort_armory_v1_api_proto_msgTypes[19].OneofWrappers = []any{}
 	file_workfort_armory_v1_api_proto_msgTypes[21].OneofWrappers = []any{}
-	file_workfort_armory_v1_api_proto_msgTypes[29].OneofWrappers = []any{}
-	file_workfort_armory_v1_api_proto_msgTypes[34].OneofWrappers = []any{}
+	file_workfort_armory_v1_api_proto_msgTypes[23].OneofWrappers = []any{}
+	file_workfort_armory_v1_api_proto_msgTypes[25].OneofWrappers = []any{}
+	file_workfort_armory_v1_api_proto_msgTypes[27].OneofWrappers = []any{}
+	file_workfort_armory_v1_api_proto_msgTypes[33].OneofWrappers = []any{}
+	file_workfort_armory_v1_api_proto_msgTypes[38].OneofWrappers = []any{}
+	file_workfort_armory_v1_api_proto_msgTypes[40].OneofWrappers = []any{}
+	file_workfort_armory_v1_api_proto_msgTypes[42].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_armory_v1_api_proto_rawDesc), len(file_workfort_armory_v1_api_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   40,
+			NumMessages:   48,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

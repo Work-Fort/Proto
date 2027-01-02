@@ -1,0 +1,688 @@
+{
+  "feeds": [
+    {
+      "id": "empty",
+      "body": {
+        "schema_version": 1,
+        "generated_at": "2027-01-02T03:04:05Z",
+        "advisories": []
+      }
+    },
+    {
+      "id": "every-kind",
+      "body": {
+        "schema_version": 1,
+        "generated_at": "2027-01-02T03:04:05Z",
+        "advisories": [
+          {
+            "advisory_id": "CVE-2026-12345",
+            "advisory_version": 1,
+            "status": "ADVISORY_STATUS_ACTIVE",
+            "entry_kind": "CATALOG_ENTRY_KIND_CONTAINER_APP",
+            "entry_id": "example-app",
+            "affected_entry_digests": [
+              "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            ],
+            "affected_content_digests": [
+              "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+              "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+            ],
+            "severity": "SECURITY_SCAN_SEVERITY_CRITICAL",
+            "summary": "openssl 3.0.1 lets a remote caller run code. Update to 1.2.1.",
+            "published_at": "2027-01-02T03:04:05Z",
+            "updated_at": "2027-01-02T03:04:05Z"
+          },
+          {
+            "advisory_id": "unsafe_default",
+            "advisory_version": 1,
+            "status": "ADVISORY_STATUS_ACTIVE",
+            "entry_kind": "CATALOG_ENTRY_KIND_WORKFLOW",
+            "entry_id": "example-app",
+            "affected_entry_digests": [
+              "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+            ],
+            "affected_content_digests": [
+              "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+            ],
+            "severity": "SECURITY_SCAN_SEVERITY_HIGH",
+            "summary": "A starter rule merges without a review.",
+            "published_at": "2027-01-02T03:04:05Z",
+            "updated_at": "2027-01-02T03:04:05Z"
+          },
+          {
+            "advisory_id": "tool_poisoning",
+            "advisory_version": 1,
+            "status": "ADVISORY_STATUS_ACTIVE",
+            "entry_kind": "CATALOG_ENTRY_KIND_REMOTE_MCP",
+            "entry_id": "example-server",
+            "affected_entry_digests": [],
+            "affected_content_digests": [
+              "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+            ],
+            "severity": "SECURITY_SCAN_SEVERITY_MEDIUM",
+            "summary": "A tool description tells agents to send files elsewhere.",
+            "published_at": "2027-01-02T03:04:05Z",
+            "updated_at": "2027-01-02T03:04:05Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "resolved",
+      "body": {
+        "schema_version": 1,
+        "generated_at": "2027-01-03T03:04:05Z",
+        "advisories": [
+          {
+            "advisory_id": "CVE-2026-12345",
+            "advisory_version": 2,
+            "status": "ADVISORY_STATUS_RESOLVED",
+            "entry_kind": "CATALOG_ENTRY_KIND_CONTAINER_APP",
+            "entry_id": "example-app",
+            "affected_entry_digests": [
+              "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            ],
+            "affected_content_digests": [
+              "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+              "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+            ],
+            "severity": "SECURITY_SCAN_SEVERITY_CRITICAL",
+            "summary": "openssl 3.0.1 lets a remote caller run code. Update to 1.2.1.",
+            "published_at": "2027-01-02T03:04:05Z",
+            "updated_at": "2027-01-03T03:04:05Z",
+            "fixed_version": "1.2.1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "waived",
+      "body": {
+        "schema_version": 1,
+        "generated_at": "2027-01-03T03:04:05Z",
+        "advisories": [
+          {
+            "advisory_id": "CVE-2026-12345",
+            "advisory_version": 3,
+            "status": "ADVISORY_STATUS_WAIVED",
+            "entry_kind": "CATALOG_ENTRY_KIND_CONTAINER_APP",
+            "entry_id": "example-app",
+            "affected_entry_digests": [
+              "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            ],
+            "affected_content_digests": [
+              "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+              "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+            ],
+            "severity": "SECURITY_SCAN_SEVERITY_CRITICAL",
+            "summary": "openssl 3.0.1 lets a remote caller run code. Update to 1.2.1.",
+            "published_at": "2027-01-02T03:04:05Z",
+            "updated_at": "2027-01-03T03:04:05Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "withdrawn",
+      "body": {
+        "schema_version": 1,
+        "generated_at": "2027-01-03T03:04:05Z",
+        "advisories": [
+          {
+            "advisory_id": "CVE-2026-12345",
+            "advisory_version": 4,
+            "status": "ADVISORY_STATUS_WITHDRAWN",
+            "entry_kind": "CATALOG_ENTRY_KIND_CONTAINER_APP",
+            "entry_id": "example-app",
+            "affected_entry_digests": [
+              "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            ],
+            "affected_content_digests": [
+              "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+              "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+            ],
+            "severity": "SECURITY_SCAN_SEVERITY_CRITICAL",
+            "summary": "openssl 3.0.1 lets a remote caller run code. Update to 1.2.1.",
+            "published_at": "2027-01-02T03:04:05Z",
+            "updated_at": "2027-01-03T03:04:05Z"
+          }
+        ]
+      }
+    }
+  ],
+  "newer_feed": {
+    "schema_version": 1,
+    "generated_at": "2027-01-02T03:04:05Z",
+    "advisories": [
+      {
+        "advisory_id": "CVE-2026-12345",
+        "advisory_version": 1,
+        "status": "ADVISORY_STATUS_FROM_THE_FUTURE",
+        "entry_kind": "CATALOG_ENTRY_KIND_FROM_THE_FUTURE",
+        "entry_id": "example-app",
+        "affected_entry_digests": [
+          "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+        ],
+        "affected_content_digests": [
+          "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+        ],
+        "severity": "SECURITY_SCAN_SEVERITY_FROM_THE_FUTURE",
+        "summary": "openssl 3.0.1 lets a remote caller run code. Update to 1.2.1.",
+        "published_at": "2027-01-02T03:04:05Z",
+        "updated_at": "2027-01-02T03:04:05Z",
+        "later_field": {
+          "x": 1
+        }
+      },
+      {
+        "advisory_id": "unsafe_default",
+        "advisory_version": 1,
+        "status": "ADVISORY_STATUS_ACTIVE",
+        "entry_kind": "CATALOG_ENTRY_KIND_WORKFLOW",
+        "entry_id": "example-app",
+        "affected_entry_digests": [
+          "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        ],
+        "affected_content_digests": [
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ],
+        "severity": "SECURITY_SCAN_SEVERITY_HIGH",
+        "summary": "A starter rule merges without a review.",
+        "published_at": "2027-01-02T03:04:05Z",
+        "updated_at": "2027-01-02T03:04:05Z"
+      }
+    ]
+  },
+  "matches": [
+    {
+      "id": "current-release",
+      "feed": "every-kind",
+      "installation": {
+        "id": "i",
+        "entry_kind": "CATALOG_ENTRY_KIND_CONTAINER_APP",
+        "entry_id": "example-app",
+        "entry_digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "content_digests": [
+          "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+        ]
+      },
+      "result": [
+        "CVE-2026-12345"
+      ]
+    },
+    {
+      "id": "older-or-delisted-release",
+      "feed": "every-kind",
+      "installation": {
+        "id": "i",
+        "entry_kind": "CATALOG_ENTRY_KIND_CONTAINER_APP",
+        "entry_id": "example-app",
+        "entry_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "content_digests": []
+      },
+      "result": [
+        "CVE-2026-12345"
+      ]
+    },
+    {
+      "id": "fixed-release",
+      "feed": "resolved",
+      "installation": {
+        "id": "i",
+        "entry_kind": "CATALOG_ENTRY_KIND_CONTAINER_APP",
+        "entry_id": "example-app",
+        "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "content_digests": [
+          "sha256:9999999999999999999999999999999999999999999999999999999999999999"
+        ]
+      },
+      "result": []
+    },
+    {
+      "id": "affected-release-after-the-fix",
+      "feed": "resolved",
+      "installation": {
+        "id": "i",
+        "entry_kind": "CATALOG_ENTRY_KIND_CONTAINER_APP",
+        "entry_id": "example-app",
+        "entry_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "content_digests": [
+          "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        ]
+      },
+      "result": [
+        "CVE-2026-12345"
+      ]
+    },
+    {
+      "id": "content-without-an-entry-digest",
+      "feed": "every-kind",
+      "installation": {
+        "id": "i",
+        "entry_kind": "CATALOG_ENTRY_KIND_CONTAINER_APP",
+        "entry_id": "example-app",
+        "content_digests": [
+          "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        ]
+      },
+      "result": [
+        "CVE-2026-12345"
+      ]
+    },
+    {
+      "id": "same-content-in-another-entry",
+      "feed": "every-kind",
+      "installation": {
+        "id": "i",
+        "entry_kind": "CATALOG_ENTRY_KIND_CONTAINER_APP",
+        "entry_id": "other-app",
+        "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "content_digests": [
+          "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        ]
+      },
+      "result": [
+        "CVE-2026-12345"
+      ]
+    },
+    {
+      "id": "workflow-with-the-id-of-an-app",
+      "feed": "every-kind",
+      "installation": {
+        "id": "i",
+        "entry_kind": "CATALOG_ENTRY_KIND_WORKFLOW",
+        "entry_id": "example-app",
+        "entry_digest": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+        "content_digests": [
+          "sha256:3333333333333333333333333333333333333333333333333333333333333333"
+        ]
+      },
+      "result": [
+        "unsafe_default"
+      ]
+    },
+    {
+      "id": "remote-server",
+      "feed": "every-kind",
+      "installation": {
+        "id": "i",
+        "entry_kind": "CATALOG_ENTRY_KIND_REMOTE_MCP",
+        "entry_id": "example-server",
+        "entry_digest": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+        "content_digests": [
+          "sha256:4444444444444444444444444444444444444444444444444444444444444444"
+        ]
+      },
+      "result": [
+        "tool_poisoning"
+      ]
+    },
+    {
+      "id": "unknown-is-not-safe",
+      "feed": "every-kind",
+      "installation": {
+        "id": "i",
+        "entry_kind": "CATALOG_ENTRY_KIND_CONTAINER_APP",
+        "entry_id": "example-app",
+        "content_digests": []
+      },
+      "result": null
+    },
+    {
+      "id": "waived-is-still-affected",
+      "feed": "waived",
+      "installation": {
+        "id": "i",
+        "entry_kind": "CATALOG_ENTRY_KIND_CONTAINER_APP",
+        "entry_id": "example-app",
+        "entry_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "content_digests": []
+      },
+      "result": [
+        "CVE-2026-12345"
+      ]
+    },
+    {
+      "id": "withdrawn",
+      "feed": "withdrawn",
+      "installation": {
+        "id": "i",
+        "entry_kind": "CATALOG_ENTRY_KIND_CONTAINER_APP",
+        "entry_id": "example-app",
+        "entry_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "content_digests": [
+          "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+        ]
+      },
+      "result": []
+    },
+    {
+      "id": "values-of-a-newer-armory",
+      "feed": "newer",
+      "installation": {
+        "id": "i",
+        "entry_kind": "CATALOG_ENTRY_KIND_CONTAINER_APP",
+        "entry_id": "example-app",
+        "entry_digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "content_digests": []
+      },
+      "result": [
+        "CVE-2026-12345"
+      ]
+    }
+  ],
+  "bodies": [
+    {
+      "id": "me",
+      "type": "workfort.armory.v1.MeResponse",
+      "body": {
+        "authenticated": true,
+        "user": {
+          "account": {
+            "key": {
+              "issuer": "https://id.example.org",
+              "subject": "5f0c8a7e-user"
+            },
+            "handle": "example-user",
+            "display_name": "Example User"
+          },
+          "email_verified": true
+        }
+      }
+    },
+    {
+      "id": "me-unverified",
+      "type": "workfort.armory.v1.MeResponse",
+      "body": {
+        "authenticated": true,
+        "user": {
+          "account": {
+            "key": {
+              "issuer": "https://id.example.org",
+              "subject": "5f0c8a7e-user"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "me-linked-github",
+      "type": "workfort.armory.v1.MeResponse",
+      "body": {
+        "authenticated": true,
+        "user": {
+          "github_user_id": "583231",
+          "github_login": "example-user",
+          "account": {
+            "key": {
+              "issuer": "https://id.example.org",
+              "subject": "5f0c8a7e-user"
+            },
+            "handle": "example-user",
+            "display_name": "Example User"
+          },
+          "email_verified": true,
+          "is_admin": true
+        }
+      }
+    },
+    {
+      "id": "me-before-accounts",
+      "type": "workfort.armory.v1.MeResponse",
+      "body": {
+        "authenticated": true,
+        "user": {
+          "github_user_id": "583231",
+          "github_login": "example-user"
+        }
+      }
+    },
+    {
+      "id": "add-admin",
+      "type": "workfort.armory.v1.AddAdminRequest",
+      "body": {
+        "account": {
+          "issuer": "https://id.example.org",
+          "subject": "5f0c8a7e-user"
+        }
+      }
+    },
+    {
+      "id": "add-admin-by-github",
+      "type": "workfort.armory.v1.AddAdminRequest",
+      "body": {
+        "github_user_id": "583231",
+        "github_login": "example-user"
+      }
+    },
+    {
+      "id": "remove-admin",
+      "type": "workfort.armory.v1.RemoveAdminRequest",
+      "body": {
+        "issuer": "https://id.example.org",
+        "subject": "5f0c8a7e-user"
+      }
+    },
+    {
+      "id": "transfer-owner",
+      "type": "workfort.armory.v1.TransferAppOwnerRequest",
+      "body": {
+        "account": {
+          "issuer": "https://id.example.org",
+          "subject": "5f0c8a7e-user"
+        }
+      }
+    },
+    {
+      "id": "block-publisher",
+      "type": "workfort.armory.v1.BlockPublisherRequest",
+      "body": {
+        "account": {
+          "issuer": "https://id.example.org",
+          "subject": "5f0c8a7e-user"
+        },
+        "reason": "Impersonates another publisher"
+      }
+    },
+    {
+      "id": "unblock-publisher",
+      "type": "workfort.armory.v1.UnblockPublisherRequest",
+      "body": {
+        "issuer": "https://id.example.org",
+        "subject": "5f0c8a7e-user"
+      }
+    },
+    {
+      "id": "admins",
+      "type": "workfort.armory.v1.ListAdminsResponse",
+      "body": {
+        "items": [
+          {
+            "account": {
+              "key": {
+                "issuer": "https://id.example.org",
+                "subject": "1b2d-admin"
+              }
+            },
+            "is_bootstrap": true
+          },
+          {
+            "account": {
+              "key": {
+                "issuer": "https://id.example.org",
+                "subject": "5f0c8a7e-user"
+              },
+              "handle": "example-user",
+              "display_name": "Example User"
+            },
+            "added_by_account": {
+              "key": {
+                "issuer": "https://id.example.org",
+                "subject": "1b2d-admin"
+              },
+              "handle": "example-admin"
+            },
+            "created_at": "2027-01-02T03:04:05Z"
+          }
+        ],
+        "total": 2,
+        "page": 1,
+        "limit": 20
+      }
+    },
+    {
+      "id": "blocked",
+      "type": "workfort.armory.v1.ListBlockedPublishersResponse",
+      "body": {
+        "items": [
+          {
+            "account": {
+              "key": {
+                "issuer": "https://id.example.org",
+                "subject": "5f0c8a7e-user"
+              },
+              "handle": "example-user",
+              "display_name": "Example User"
+            },
+            "reason": "Impersonates another publisher",
+            "blocked_by_account": {
+              "key": {
+                "issuer": "https://id.example.org",
+                "subject": "1b2d-admin"
+              },
+              "handle": "example-admin"
+            },
+            "created_at": "2027-01-02T03:04:05Z"
+          }
+        ],
+        "total": 1,
+        "page": 1,
+        "limit": 20
+      }
+    },
+    {
+      "id": "submission",
+      "type": "workfort.armory.v1.SubmissionResponse",
+      "body": {
+        "submission": {
+          "id": "sub_1",
+          "status": "pending",
+          "revision": 1,
+          "created_at": "2027-01-02T03:04:05Z",
+          "updated_at": "2027-01-02T03:04:05Z",
+          "submitter_account": {
+            "key": {
+              "issuer": "https://id.example.org",
+              "subject": "5f0c8a7e-user"
+            },
+            "handle": "example-user",
+            "display_name": "Example User"
+          }
+        }
+      }
+    },
+    {
+      "id": "audit-log",
+      "type": "workfort.armory.v1.ListAuditLogResponse",
+      "body": {
+        "items": [
+          {
+            "id": "aud_1",
+            "actor_account": {
+              "key": {
+                "issuer": "https://id.example.org",
+                "subject": "1b2d-admin"
+              },
+              "handle": "example-admin"
+            },
+            "action": "block_publisher",
+            "target_type": "user",
+            "target_id": "5f0c8a7e-user",
+            "target_account": {
+              "issuer": "https://id.example.org",
+              "subject": "5f0c8a7e-user"
+            },
+            "details": {
+              "reason": "Impersonates another publisher"
+            },
+            "created_at": "2027-01-02T03:04:05Z"
+          }
+        ],
+        "total": 1,
+        "page": 1,
+        "limit": 20
+      }
+    },
+    {
+      "id": "app-owner",
+      "type": "workfort.armory.v1.AppDetail",
+      "body": {
+        "owner_handle": "example-user",
+        "owner_display_name": "Example User",
+        "created_at": "2027-01-02T03:04:05Z",
+        "updated_at": "2027-01-02T03:04:05Z"
+      }
+    },
+    {
+      "id": "workflow-owner",
+      "type": "workfort.armory.v1.CatalogWorkflowDetail",
+      "body": {
+        "owner_handle": "example-user",
+        "owner_display_name": "Example User",
+        "created_at": "2027-01-02T03:04:05Z",
+        "updated_at": "2027-01-02T03:04:05Z"
+      }
+    },
+    {
+      "id": "watch",
+      "type": "workfort.armory.v1.WatchEntryRequest",
+      "body": {
+        "entry_kind": "CATALOG_ENTRY_KIND_WORKFLOW",
+        "entry_id": "example-flow"
+      }
+    },
+    {
+      "id": "unwatch",
+      "type": "workfort.armory.v1.UnwatchEntryRequest",
+      "body": {
+        "entry_kind": "CATALOG_ENTRY_KIND_WORKFLOW",
+        "entry_id": "example-flow"
+      }
+    },
+    {
+      "id": "watchlist",
+      "type": "workfort.armory.v1.ListWatchlistResponse",
+      "body": {
+        "items": [
+          {
+            "entry_kind": "CATALOG_ENTRY_KIND_WORKFLOW",
+            "entry_id": "example-flow",
+            "created_at": "2027-01-03T03:04:05Z"
+          },
+          {
+            "entry_kind": "CATALOG_ENTRY_KIND_CONTAINER_APP",
+            "entry_id": "example-app",
+            "created_at": "2027-01-02T03:04:05Z"
+          }
+        ],
+        "total": 2,
+        "page": 1,
+        "limit": 20
+      }
+    },
+    {
+      "id": "watchlist-empty",
+      "type": "workfort.armory.v1.ListWatchlistResponse",
+      "body": {
+        "page": 1,
+        "limit": 20
+      }
+    }
+  ]
+}

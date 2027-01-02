@@ -924,8 +924,9 @@ export const CatalogVerifiedPackageSchema: GenMessage<CatalogVerifiedPackage> = 
  * never a secret, a credential, a raw log or a storage key. It has no ID of a record, run
  * or attempt, and no evidence.
  *
- * To warn about what is installed, a client compares the entry_digest of its installation
- * with that of the entry, and tells nobody what it has installed.
+ * It is only about the release that is published now. To warn about what is installed, which
+ * can be older or delisted, a client compares its installations with AdvisoryFeed in
+ * advisory.proto, and tells nobody what it has installed.
  *
  * catalog_meta.version, which the ETag of catalog.json comes from, and
  * catalog_meta.updated_at change in the same transaction as the record, waiver or advisory,
@@ -1003,8 +1004,10 @@ export type CatalogSecurityScan = Message<"workfort.armory.v1.CatalogSecuritySca
    * something critical. True exactly if severity_counts.critical isn't 0 and waived is false;
    * nothing else pauses them, such as a finding of another severity or the status
    * "inconclusive". It ends with a waiver or with a current scan without a critical finding.
-   * While it is true, don't start a new install, and show a warning. What is installed stays
-   * and keeps running.
+   * While it is true, don't start a new install, and show a warning. Ask Armory right before an
+   * install (GET /api/v1/apps/{id} or GET /api/v1/workflows/{id}), because a cached catalog can
+   * be older. What is installed stays and keeps running. Like all of this message, it is not in
+   * entry_digest.
    *
    * @generated from field: bool installs_paused = 10 [json_name = "installs_paused"];
    */
@@ -1013,7 +1016,7 @@ export type CatalogSecurityScan = Message<"workfort.armory.v1.CatalogSecuritySca
   /**
    * Public name of the advisory that the warning is about, such as "CVE-2026-12345", in the
    * form of SecurityScanFinding.code. Absent if there is none, also while installs_paused is
-   * true: only that field says whether they are.
+   * true: only that field says whether they are. SecurityAdvisory.advisory_id is the same.
    *
    * @generated from field: optional string advisory_id = 11 [json_name = "advisory_id"];
    */

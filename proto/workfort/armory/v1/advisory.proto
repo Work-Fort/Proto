@@ -1,0 +1,142 @@
+syntax = "proto3";
+
+package workfort.armory.v1;
+
+import "workfort/armory/v1/security_scan.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armoryv1";
+
+// Security advisories about everything that an Armory published, also about older versions
+// and delisted entries, which catalog.json no longer has:
+//
+//   GET /advisories.json  -> AdvisoryFeed
+//
+// No telemetry
+// ------------
+// The feed is one public file, the same for everyone. A GET needs no credentials and is
+// never answered with a redirect. A reader fetches the whole feed and compares it with what
+// it has installed by itself. It never sends an ID, a digest or a number of what is
+// installed: a digest names a public entry just as well as its ID does. The route has no
+// query for the same reason.
+//
+// It has an ETag of its own, and a request with a matching If-None-Match is answered with
+// 304. The ETag and generated_at change exactly if an advisory does.
+//
+// What is affected
+// ----------------
+// An advisory counts only for what was installed from the source that serves the feed. An
+// installation is affected if at least one of these is true:
+//
+//   - affected_entry_digests has the entry_digest that it was installed with.
+//   - affected_content_digests has the digest of content that it runs or imported.
+//
+// Versions are never compared: fixed_version is only for display. An installation whose
+// digests aren't known can't be matched. It is unknown, never safe. A reader can then warn
+// if entry_kind and entry_id are those of the installation, and say that it isn't sure.
+//
+// An installation that no advisory matches has no known problem, which is no promise that it
+// is safe. The same goes if the feed can't be read: a failure, or the 404 of an Armory from
+// before this file, is never an empty feed. Keep what the last feed said.
+//
+// Updates
+// -------
+// (entry_kind, entry_id, advisory_id) identifies an advisory in a source. Armory never
+// removes one from the feed: one that was wrong becomes WITHDRAWN. Any change to one makes
+// its advisory_version larger. A reader ignores a version smaller than one that it has seen,
+// such as from an old cache, and warns once for each advisory and installation.
+//
+// An advisory never stops, changes or uninstalls anything. Whether new installs are paused is
+// only in CatalogSecurityScan.installs_paused, which Armory also checks itself.
+//
+// Format
+// ------
+// Snake_case ProtoJSON. Write it as catalog.json, with empty lists kept (see
+// catalog.proto). Enums are written by name. Read it with the wire helpers of this repo or
+// another reader that ignores unknown fields and enum values: a strict one would lose the
+// whole feed when a value is added. An unknown value then reads as UNSPECIFIED.
+//
+// Every digest is "sha256:" and 64 lowercase hex digits. A time is RFC 3339 in UTC with whole
+// seconds: "2027-01-02T03:04:05Z".
+//
+// Cases: contract-tests/armory_advisories_v1.json.
+
+// CatalogEntryKind is what kind of thing an entry of the catalog is. IDs are unique only
+// within a kind.
+enum CatalogEntryKind {
+  // Never written. In a request it is refused. In an advisory it is a kind that the reader
+  // doesn't know: its digests still count.
+  CATALOG_ENTRY_KIND_UNSPECIFIED = 0;
+  // A CatalogApp.
+  CATALOG_ENTRY_KIND_CONTAINER_APP = 1;
+  // A CatalogWorkflow.
+  CATALOG_ENTRY_KIND_WORKFLOW = 2;
+  // A server that somebody else runs.
+  CATALOG_ENTRY_KIND_REMOTE_MCP = 3;
+}
+
+// AdvisoryStatus is where an advisory stands. Only WITHDRAWN ends the warning about what is
+// affected.
+enum AdvisoryStatus {
+  // Never written. A status that the reader doesn't know: treat it as ACTIVE.
+  ADVISORY_STATUS_UNSPECIFIED = 0;
+  // The problem is there, and the entry has no fix.
+  ADVISORY_STATUS_ACTIVE = 1;
+  // The entry has a fixed release. What is affected stays so until it is updated.
+  ADVISORY_STATUS_RESOLVED = 2;
+  // An admin of the Armory accepted the problem for every digest in affected_entry_digests.
+  // The problem is still there. If some of the digests have no waiver, it is ACTIVE.
+  ADVISORY_STATUS_WAIVED = 3;
+  // The advisory was wrong. Nothing is affected.
+  ADVISORY_STATUS_WITHDRAWN = 4;
+}
+
+// SecurityAdvisory is a known problem in one entry. All fields are required, except that one
+// of the two lists can be empty and that fixed_version is optional.
+//
+// It is public. Like a SecurityScanFinding, it never has a secret, a credential, a signed URL,
+// a storage key or a line of a raw log. It also never names an account or an email address,
+// nor who watches or installed the entry.
+message SecurityAdvisory {
+  // Public name of the problem, such as "CVE-2026-12345", in the form of
+  // SecurityScanFinding.code. The same as CatalogSecurityScan.advisory_id in the entry. Two
+  // entries can have the same problem, each with an advisory of its own.
+  string advisory_id = 1 [json_name = "advisory_id"];
+  // From 1, and larger with every change. A JSON number.
+  uint32 advisory_version = 2 [json_name = "advisory_version"];
+  AdvisoryStatus status = 3;
+  CatalogEntryKind entry_kind = 4 [json_name = "entry_kind"];
+  // CatalogApp.id or CatalogWorkflow.id. The entry can be delisted.
+  string entry_id = 5 [json_name = "entry_id"];
+  // The entry_digest of every published release that is affected, also of older and delisted
+  // ones. Unique and sorted by their bytes.
+  repeated string affected_entry_digests = 6 [json_name = "affected_entry_digests"];
+  // Digests of the affected content itself, unique and sorted by their bytes: the index and
+  // the platform manifests of an image, the bundle of a workflow, or the metadata of a
+  // server, as in SecurityScanReport. Never a picture. They also match an installation whose
+  // entry_digest isn't known. At least one of the two lists isn't empty.
+  repeated string affected_content_digests = 7 [json_name = "affected_content_digests"];
+  // How bad it is. Show one that you don't know as unknown, never as harmless.
+  SecurityScanSeverity severity = 8;
+  // What is wrong and what can be done, in at most 500 characters. Untrusted: show it as
+  // plain text.
+  string summary = 9;
+  // When the advisory was first published. It never changes.
+  string published_at = 10 [json_name = "published_at"];
+  // When advisory_version last changed.
+  string updated_at = 11 [json_name = "updated_at"];
+  // The version of the entry that has the fix, such as "1.2.1". Absent if there is none.
+  // Always set if the status is RESOLVED.
+  optional string fixed_version = 12 [json_name = "fixed_version"];
+}
+
+// AdvisoryFeed is the body of GET /advisories.json: every advisory of the source, without
+// pages.
+message AdvisoryFeed {
+  // Always 1. A reader refuses any other, as it does a feed that can't be read.
+  uint32 schema_version = 1 [json_name = "schema_version"];
+  // When this content of the feed was made, not when it was served.
+  string generated_at = 2 [json_name = "generated_at"];
+  // Sorted by entry_kind as a number, then by the bytes of entry_id, then of advisory_id.
+  // Always written, also when empty.
+  repeated SecurityAdvisory advisories = 3;
+}

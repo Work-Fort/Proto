@@ -550,7 +550,8 @@ exists here and at least one side still uses a hand-written struct.
 | Scope's root service → Flow | `GET /v1/instances/{id}/events` (server-sent events); `GET /v1/items/{id}/approvals` with signatures | `InstanceItemEvent` (`flow/v1/instance_event.proto`), `WorkItemApproval` with `ApprovalSignature` | Defined; new here |
 | Scope → Sharkfin | `/api/v1/auth/session` | `CreateSessionResponse`, `GetSessionResponse` | Defined |
 | Scope → Armory | `GET /catalog.json` | `Catalog` (`armory/v1/catalog.proto`) | Defined; new here |
-| Clients → Armory | public read API (`/api/v1/apps`, `/api/v1/categories`), session (`/api/v1/me`), submissions (`/api/v1/submissions`), icon upload (`/api/v1/icons`), administration (`/api/v1/admin/...`), `/health` | `armory/v1/api.proto` | Defined; new here |
+| Scope, Starport, Flow → Armory | `GET /advisories.json`, without credentials: known problems in everything that was published, to match locally; see [Security advisories](#security-advisories) | `AdvisoryFeed` (`armory/v1/advisory.proto`) | Defined; new here |
+| Clients → Armory | public read API (`/api/v1/apps`, `/api/v1/categories`), session (`/api/v1/me`), submissions (`/api/v1/submissions`), icon upload (`/api/v1/icons`), the caller's watchlist (`/api/v1/watchlist`), administration (`/api/v1/admin/...`), `/health` | `armory/v1/api.proto` | Defined; new here |
 | Agent's browser client ↔ Scope | control of one browser tab over a leased remote-device stream of kind `browser`: binary Protobuf frames with a 4-byte big-endian length; see [Browser control](#browser-control) | `BrowserBridgeHello`, `BrowserBridgeRequest`, `BrowserBridgeResponse` (`scope/v1/browser_bridge.proto`) | Defined; new here |
 | Agent's shell client ↔ Scope | commands in one shell over a leased remote-device stream of kind `shell`: binary Protobuf frames with a 4-byte big-endian length; see [Shell commands](#shell-commands) | `ShellBridgeHello`, `ShellBridgeRequest`, `ShellBridgeResponse` (`scope/v1/shell_bridge.proto`) | Defined; new here |
 | Flow → Scope's verifier, and back | one attempt to verify a microfrontend: the request goes into an offline job without credentials, the report comes out as a file | `MicrofrontendVerificationRequest`, `MicrofrontendVerificationReport` (`scope/v1/microfrontend_verification.proto`) | Defined; new here |
@@ -1397,6 +1398,31 @@ cases in [`armory_security_scan_v1.json`](../contract-tests/armory_security_scan
 - **Paused installs.** `installs_paused` is true while a published entry has a critical
   finding without a waiver. Then installers start no new install and show a warning, with
   `advisory_id` and `advisory_summary` if they are set. What is installed keeps running.
+
+### Security advisories
+
+`security_scan` is only about the release that is published now. Advisories are about all
+releases, also older and delisted ones. The rules are in
+[`advisory.proto`](../proto/workfort/armory/v1/advisory.proto), with cases in
+[`armory_advisories_v1.json`](../contract-tests/armory_advisories_v1.json):
+
+- **No telemetry.** `GET /advisories.json` is one public file for everyone, with its own
+  `ETag`. A Fort fetches all of it and compares it with its installations itself. It sends no
+  ID, digest or number of what is installed.
+- **Matched by digest.** An installation is affected if an advisory has its `entry_digest` or
+  the digest of its content. Versions are never compared. Without a known digest the
+  installation is unknown, never safe, so installers store the source, `entry_id`,
+  `entry_digest` and content digests.
+- **Only "withdrawn" ends a warning.** "Resolved" says that there is a fixed release, and
+  "waived" that an admin of the Armory accepted the problem. What is affected stays so.
+- **Newer versions win.** `advisory_version` only grows, and an advisory is never removed. A
+  reader ignores a smaller version, and a failed request changes nothing.
+- **Readers ignore unknown values.** With the `wire` helpers, an enum value that is added
+  later reads as unspecified. A strict reader would lose the whole feed.
+- **It stops nothing.** Installs are paused only by `installs_paused`, which is asked for
+  right before an install. What is installed keeps running.
+- **Watchlists are voluntary.** A signed-in user chooses the entries to get mail about.
+  Armory adds none itself, and only that user can read the list.
 
 ### Release artifact delivery
 
