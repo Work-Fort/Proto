@@ -121,6 +121,12 @@ message DeviceFacts {
   // once.
   repeated string local_active_sessions = 15;
   ScopeClientInfo scope_client = 16;
+  // Always sent. An empty local_active_sessions doesn't say whether the check worked; this
+  // does.
+  LocalSignInState local_sign_in_state = 17;
+  // IANA name of the time zone that the device is set to, for example "America/Edmonton".
+  // Empty: not known. Sentinel needs it for a RestartNotice at a local time.
+  string time_zone = 18;
 }
 
 // OperationStatus is an operation as the device has it on its own disk.
@@ -175,8 +181,8 @@ message CheckInResponse {
   // If it is there, all other fields are empty.
   ReleaseDirective release = 1;
   repeated PendingAction pending_actions = 2;
-  // Rollouts of this device that are paused. It starts nothing of them, also if it took it
-  // already, and lets finish what runs.
+  // Rollouts of this device that are paused, as a whole or for its class. It starts
+  // nothing of them, also if it took it already, and lets finish what runs.
   repeated string paused_rollout_ids = 3;
   // All current notices. One that isn't here any more no longer counts.
   repeated RestartNotice restart_notices = 4;
@@ -192,7 +198,8 @@ message CheckInResponse {
 }
 
 // ClaimActionRequest takes one action, right before the device starts it. Sentinel checks
-// again that the rollout isn't paused and that the policy still allows it.
+// again that the rollout isn't paused, also not for the class of the device, and that the
+// policy still allows it.
 message ClaimActionRequest {
   // All three must be those of the operation. The generation is also that of the proof.
   int64 enrollment_generation = 1;

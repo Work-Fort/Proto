@@ -239,7 +239,7 @@ enum RolloutState {
   // Devices may start.
   ROLLOUT_STATE_ACTIVE = 1;
   // Nothing new starts, also no retry and no device that comes back online. What runs
-  // finishes.
+  // finishes. Only for the whole rollout: see Rollout.paused_class_ids for single classes.
   ROLLOUT_STATE_PAUSED = 2;
   // Final. Every operation ended, and none FAILED.
   ROLLOUT_STATE_COMPLETED = 3;
@@ -323,6 +323,9 @@ message Rollout {
   // One for each pair of class and group that has a device in it. A device in several
   // groups is in several, so these don't add up. Empty in a ListRolloutsResponse.
   repeated RolloutClassGroupCounts class_group_counts = 13;
+  // Classes that are paused by themselves, each once. For their devices it is as if the
+  // rollout were PAUSED, whatever state says; state doesn't change because of them.
+  repeated string paused_class_ids = 14;
 }
 
 // DeviceOperationState is the state of one action on one device.
@@ -472,6 +475,12 @@ message CreateRolloutRequest {
   RolloutAction action = 4;
   // Required, except for a DiagnosticAction, which may not have one.
   RestartPolicy restart_policy = 5;
+  // Only with a RestartAction, otherwise refused: the caller saw the warning that work and
+  // connections on the devices stop, and confirmed it.
+  bool warning_confirmed = 6;
+  // Only with a RestartAction, otherwise refused: restart also a device on which an
+  // installation is running. Never implied by warning_confirmed.
+  bool override_running_install = 7;
 }
 
 message CreateRolloutResponse {
@@ -510,6 +519,9 @@ message PauseRolloutRequest {
   string rollout_id = 1;
   // For the audit.
   string reason = 2;
+  // Only the devices of this class. Absent: the whole rollout. Empty is refused, and never
+  // means the devices without a class.
+  optional string class_id = 3;
 }
 
 message PauseRolloutResponse {
@@ -520,6 +532,9 @@ message PauseRolloutResponse {
 message ResumeRolloutRequest {
   // From the path. Optional in the body, where it must match.
   string rollout_id = 1;
+  // Only the devices of this class, which still wait while the whole rollout is PAUSED.
+  // Absent: the whole rollout, with all of its paused_class_ids. Empty is refused.
+  optional string class_id = 2;
 }
 
 message ResumeRolloutResponse {
@@ -536,6 +551,9 @@ message RetryFailedOperationsRequest {
   // Only these devices. One whose latest operation isn't FAILED refuses the whole
   // request. Empty: all that failed.
   repeated string device_ids = 3;
+  // Only the devices of this class. With device_ids, both must match. Absent: the whole
+  // rollout. Empty is refused.
+  optional string class_id = 4;
 }
 
 message RetryFailedOperationsResponse {

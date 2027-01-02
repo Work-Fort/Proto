@@ -17,6 +17,7 @@ const {
   DeviceKeyAlgorithm,
   DeviceOperationState: State,
   DiagnosticKind,
+  LocalSignInState,
   OsFamily,
   PostureCheck,
   PostureCheckResult,
@@ -371,6 +372,22 @@ describe("workfort.sentinel.v1", () => {
     expect(connected.versionCurrency).toBe(UpdateCurrency.UNSPECIFIED);
     expect(connected.installChannel).toBeUndefined();
     expect(connected.versionCheckedAt).toBeUndefined();
+  });
+
+  it("never takes a device that doesn't say who is signed in as one with nobody there", () => {
+    expect(LocalSignInState).toMatchObject({ UNSPECIFIED: 0, SIGNED_IN: 1, NOBODY: 2, UNKNOWN: 3 });
+    const facts = read(proto.DeviceFactsSchema, { hostname: "web-1" });
+    expect(facts.localSignInState).toBe(LocalSignInState.UNSPECIFIED);
+    expect(read(proto.DeviceSchema, { device_id: "dev_1" }).localSignInState).toBe(LocalSignInState.UNSPECIFIED);
+  });
+
+  it.each([
+    proto.PauseRolloutRequestSchema,
+    proto.ResumeRolloutRequestSchema,
+    proto.RetryFailedOperationsRequestSchema,
+  ])("$typeName without a class is about the whole rollout", (schema) => {
+    expect(read(schema, { rollout_id: "rol_1" }).classId).toBeUndefined();
+    expect(read(schema, { rollout_id: "rol_1", class_id: "dcl_server" }).classId).toBe("dcl_server");
   });
 
   it("adds only the user and the time to the report of a connected client", () => {

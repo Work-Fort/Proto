@@ -2284,6 +2284,10 @@ are in [`enrollment.proto`](../proto/workfort/sentinel/v1/enrollment.proto), wit
   With `customized: false`, `class_ids` has the first three classes of the Fort.
 - **An operation ID belongs to one generation and one action.** The same ID with another digest is a
   `409`. An `UNCERTAIN` operation is reconciled and never retried.
+- **A rollout can be paused, resumed and retried for one class.** An absent `class_id` means the whole
+  rollout. `paused_class_ids` has the classes that are paused by themselves; `state` stays as it is.
+- **Only `LOCAL_SIGN_IN_STATE_NOBODY` means that nobody is signed in.** A failed check is `UNKNOWN`, and
+  `UNSPECIFIED` counts as that. An empty `local_active_sessions` says neither.
 - **A restart is proven by `boot_id`.** An update that needs one is `SUCCEEDED` only with a
   `post_boot_id` that differs from `pre_boot_id`.
 - **`enrollment_generation`, `sequence`, `policy_revision` and sizes in bytes are JSON strings.**

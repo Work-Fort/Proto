@@ -200,7 +200,9 @@
             "used_bytes": "240000000000",
             "total_bytes": "500000000000",
             "free_bytes": "235000000000"
-          }
+          },
+          "local_sign_in_state": "LOCAL_SIGN_IN_STATE_SIGNED_IN",
+          "time_zone": "America/Edmonton"
         }
       }
     },
@@ -242,7 +244,9 @@
             "pending_security_update_count": 0,
             "last_check_result": "PACKAGE_CHECK_RESULT_SUCCEEDED",
             "last_update_check_at": "2027-01-02T07:50:00Z"
-          }
+          },
+          "local_sign_in_state": "LOCAL_SIGN_IN_STATE_SIGNED_IN",
+          "time_zone": "America/Edmonton"
         },
         "reported_posture": {
           "secure_boot_state": "SECURE_BOOT_STATE_ENABLED",
@@ -282,6 +286,32 @@
             "delivery_channel": "NOTICE_DELIVERY_CHANNEL_TERMINAL_BEST_EFFORT"
           }
         ]
+      }
+    },
+    {
+      "id": "CheckInRequest_ssh_only",
+      "type": "workfort.sentinel.v1.CheckInRequest",
+      "body": {
+        "facts": {
+          "hostname": "web-1",
+          "os_family": "OS_FAMILY_FEDORA",
+          "local_active_sessions": [
+            "alex"
+          ],
+          "local_sign_in_state": "LOCAL_SIGN_IN_STATE_NOBODY",
+          "time_zone": "Europe/Berlin"
+        }
+      }
+    },
+    {
+      "id": "CheckInRequest_sign_in_unknown",
+      "type": "workfort.sentinel.v1.CheckInRequest",
+      "body": {
+        "facts": {
+          "hostname": "web-1",
+          "os_family": "OS_FAMILY_FEDORA",
+          "local_sign_in_state": "LOCAL_SIGN_IN_STATE_UNKNOWN"
+        }
       }
     },
     {
@@ -742,6 +772,27 @@
           "state": "DEVICE_STATE_ENROLLED",
           "key_protection": "KEY_PROTECTION_SOFTWARE_ROOT_ONLY",
           "enrolled_at": "2027-01-02T00:10:00Z"
+        }
+      }
+    },
+    {
+      "id": "GetDeviceResponse_nobody_signed_in",
+      "type": "workfort.sentinel.v1.GetDeviceResponse",
+      "body": {
+        "device": {
+          "update_check_state": "UPDATE_CHECK_STATE_NOT_CHECKED_YET",
+          "device_id": "dev_2",
+          "enrollment_generation": "1",
+          "hostname": "web-1",
+          "os_family": "OS_FAMILY_FEDORA",
+          "os_pretty_name": "Fedora Linux 43",
+          "os_version": "43",
+          "reported_form_factor": "REPORTED_FORM_FACTOR_SERVER",
+          "state": "DEVICE_STATE_ENROLLED",
+          "key_protection": "KEY_PROTECTION_SOFTWARE_ROOT_ONLY",
+          "enrolled_at": "2027-01-02T00:10:00Z",
+          "local_sign_in_state": "LOCAL_SIGN_IN_STATE_NOBODY",
+          "time_zone": "America/Edmonton"
         }
       }
     },
@@ -1253,6 +1304,34 @@
       }
     },
     {
+      "id": "CreateRolloutRequest_restart_override",
+      "type": "workfort.sentinel.v1.CreateRolloutRequest",
+      "body": {
+        "idempotency_key": "key-1",
+        "name": "OpenSSL fix",
+        "target": {
+          "class_ids": [
+            "dcl_server"
+          ],
+          "group_ids": [
+            "dgr_web"
+          ],
+          "device_ids": [
+            "dev_1"
+          ]
+        },
+        "action": {
+          "restart": {}
+        },
+        "restart_policy": {
+          "reason": "New kernel",
+          "mode": "RESTART_MODE_URGENT"
+        },
+        "warning_confirmed": true,
+        "override_running_install": true
+      }
+    },
+    {
       "id": "CreateRolloutResponse",
       "type": "workfort.sentinel.v1.CreateRolloutResponse",
       "body": {
@@ -1562,6 +1641,112 @@
       }
     },
     {
+      "id": "PauseRolloutResponse_class",
+      "type": "workfort.sentinel.v1.PauseRolloutResponse",
+      "body": {
+        "rollout": {
+          "rollout_id": "rol_1",
+          "name": "OpenSSL fix",
+          "target": {
+            "class_ids": [
+              "dcl_server"
+            ],
+            "group_ids": [
+              "dgr_web"
+            ],
+            "device_ids": [
+              "dev_1"
+            ]
+          },
+          "action": {
+            "update": {
+              "selection": "UPDATE_SELECTION_NAMED",
+              "package_names": [
+                "openssl"
+              ],
+              "advisory_ids": [
+                "CVE-2026-0001"
+              ]
+            }
+          },
+          "restart_policy": {
+            "reason": "New kernel",
+            "mode": "RESTART_MODE_DEFERRABLE",
+            "defer_window_seconds": 3600
+          },
+          "state": "ROLLOUT_STATE_ACTIVE",
+          "counts": {
+            "succeeded": 1,
+            "offline": 1,
+            "waiting_for_restart": 1,
+            "device_count": 3,
+            "still_exposed": 2
+          },
+          "class_counts": [
+            {
+              "class_id": "dcl_server",
+              "counts": {
+                "succeeded": 1,
+                "waiting_for_restart": 1,
+                "device_count": 2,
+                "still_exposed": 1
+              }
+            },
+            {
+              "counts": {
+                "offline": 1,
+                "device_count": 1,
+                "still_exposed": 1
+              }
+            }
+          ],
+          "class_group_counts": [
+            {
+              "class_id": "dcl_server",
+              "group_id": "dgr_web",
+              "counts": {
+                "succeeded": 1,
+                "waiting_for_restart": 1,
+                "device_count": 2,
+                "still_exposed": 1
+              }
+            },
+            {
+              "counts": {
+                "offline": 1,
+                "device_count": 1,
+                "still_exposed": 1
+              }
+            }
+          ],
+          "initiator": {
+            "id": "agt_7",
+            "username": "fleet-security",
+            "kind": "agent"
+          },
+          "governing_policy": {
+            "capability": "devices:admin_autonomous",
+            "policy_revision": "14",
+            "source": {
+              "kind": "rule",
+              "rule": "fleet-security",
+              "matched_principal": "fleet-security",
+              "grant": {
+                "permission": "devices:admin_autonomous",
+                "scope": {
+                  "class": "dcl_server"
+                }
+              }
+            }
+          },
+          "created_at": "2027-01-02T08:00:00Z",
+          "paused_class_ids": [
+            "dcl_server"
+          ]
+        }
+      }
+    },
+    {
       "id": "ResumeRolloutResponse",
       "type": "workfort.sentinel.v1.ResumeRolloutResponse",
       "body": {
@@ -1796,10 +1981,27 @@
       }
     },
     {
+      "id": "PauseRolloutRequest_class",
+      "type": "workfort.sentinel.v1.PauseRolloutRequest",
+      "body": {
+        "rollout_id": "rol_1",
+        "reason": "Two failures",
+        "class_id": "dcl_server"
+      }
+    },
+    {
       "id": "ResumeRolloutRequest",
       "type": "workfort.sentinel.v1.ResumeRolloutRequest",
       "body": {
         "rollout_id": "rol_1"
+      }
+    },
+    {
+      "id": "ResumeRolloutRequest_class",
+      "type": "workfort.sentinel.v1.ResumeRolloutRequest",
+      "body": {
+        "rollout_id": "rol_1",
+        "class_id": "dcl_server"
       }
     },
     {
@@ -1811,6 +2013,15 @@
         "device_ids": [
           "dev_1"
         ]
+      }
+    },
+    {
+      "id": "RetryFailedOperationsRequest_class",
+      "type": "workfort.sentinel.v1.RetryFailedOperationsRequest",
+      "body": {
+        "rollout_id": "rol_1",
+        "idempotency_key": "key-3",
+        "class_id": "dcl_server"
       }
     },
     {
@@ -2659,6 +2870,22 @@
           "dcl_server"
         ],
         "user_id": "usr_2"
+      }
+    },
+    {
+      "id": "sign_in_state_bool",
+      "type": "workfort.sentinel.v1.DeviceFacts",
+      "body": {
+        "local_sign_in_state": false
+      }
+    },
+    {
+      "id": "pause_class_list",
+      "type": "workfort.sentinel.v1.PauseRolloutRequest",
+      "body": {
+        "class_id": [
+          "dcl_server"
+        ]
       }
     }
   ],
