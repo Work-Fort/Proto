@@ -217,7 +217,7 @@ const (
 	// Devices may start.
 	RolloutState_ROLLOUT_STATE_ACTIVE RolloutState = 1
 	// Nothing new starts, also no retry and no device that comes back online. What runs
-	// finishes.
+	// finishes. Only for the whole rollout: see Rollout.paused_class_ids for single classes.
 	RolloutState_ROLLOUT_STATE_PAUSED RolloutState = 2
 	// Final. Every operation ended, and none FAILED.
 	RolloutState_ROLLOUT_STATE_COMPLETED RolloutState = 3
@@ -1768,8 +1768,11 @@ type Rollout struct {
 	// One for each pair of class and group that has a device in it. A device in several
 	// groups is in several, so these don't add up. Empty in a ListRolloutsResponse.
 	ClassGroupCounts []*RolloutClassGroupCounts `protobuf:"bytes,13,rep,name=class_group_counts,json=classGroupCounts,proto3" json:"class_group_counts,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Classes that are paused by themselves, each once. For their devices it is as if the
+	// rollout were PAUSED, whatever state says; state doesn't change because of them.
+	PausedClassIds []string `protobuf:"bytes,14,rep,name=paused_class_ids,json=pausedClassIds,proto3" json:"paused_class_ids,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *Rollout) Reset() {
@@ -1889,6 +1892,13 @@ func (x *Rollout) GetFinishedAt() *timestamppb.Timestamp {
 func (x *Rollout) GetClassGroupCounts() []*RolloutClassGroupCounts {
 	if x != nil {
 		return x.ClassGroupCounts
+	}
+	return nil
+}
+
+func (x *Rollout) GetPausedClassIds() []string {
+	if x != nil {
+		return x.PausedClassIds
 	}
 	return nil
 }
@@ -2341,8 +2351,14 @@ type CreateRolloutRequest struct {
 	Action *RolloutAction `protobuf:"bytes,4,opt,name=action,proto3" json:"action,omitempty"`
 	// Required, except for a DiagnosticAction, which may not have one.
 	RestartPolicy *RestartPolicy `protobuf:"bytes,5,opt,name=restart_policy,json=restartPolicy,proto3" json:"restart_policy,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// Only with a RestartAction, otherwise refused: the caller saw the warning that work and
+	// connections on the devices stop, and confirmed it.
+	WarningConfirmed bool `protobuf:"varint,6,opt,name=warning_confirmed,json=warningConfirmed,proto3" json:"warning_confirmed,omitempty"`
+	// Only with a RestartAction, otherwise refused: restart also a device on which an
+	// installation is running. Never implied by warning_confirmed.
+	OverrideRunningInstall bool `protobuf:"varint,7,opt,name=override_running_install,json=overrideRunningInstall,proto3" json:"override_running_install,omitempty"`
+	unknownFields          protoimpl.UnknownFields
+	sizeCache              protoimpl.SizeCache
 }
 
 func (x *CreateRolloutRequest) Reset() {
@@ -2408,6 +2424,20 @@ func (x *CreateRolloutRequest) GetRestartPolicy() *RestartPolicy {
 		return x.RestartPolicy
 	}
 	return nil
+}
+
+func (x *CreateRolloutRequest) GetWarningConfirmed() bool {
+	if x != nil {
+		return x.WarningConfirmed
+	}
+	return false
+}
+
+func (x *CreateRolloutRequest) GetOverrideRunningInstall() bool {
+	if x != nil {
+		return x.OverrideRunningInstall
+	}
+	return false
 }
 
 type CreateRolloutResponse struct {
@@ -2667,7 +2697,10 @@ type PauseRolloutRequest struct {
 	// From the path. Optional in the body, where it must match.
 	RolloutId string `protobuf:"bytes,1,opt,name=rollout_id,json=rolloutId,proto3" json:"rollout_id,omitempty"`
 	// For the audit.
-	Reason        string `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	Reason string `protobuf:"bytes,2,opt,name=reason,proto3" json:"reason,omitempty"`
+	// Only the devices of this class. Absent: the whole rollout. Empty is refused, and never
+	// means the devices without a class.
+	ClassId       *string `protobuf:"bytes,3,opt,name=class_id,json=classId,proto3,oneof" json:"class_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2712,6 +2745,13 @@ func (x *PauseRolloutRequest) GetRolloutId() string {
 func (x *PauseRolloutRequest) GetReason() string {
 	if x != nil {
 		return x.Reason
+	}
+	return ""
+}
+
+func (x *PauseRolloutRequest) GetClassId() string {
+	if x != nil && x.ClassId != nil {
+		return *x.ClassId
 	}
 	return ""
 }
@@ -2764,7 +2804,10 @@ func (x *PauseRolloutResponse) GetRollout() *Rollout {
 type ResumeRolloutRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// From the path. Optional in the body, where it must match.
-	RolloutId     string `protobuf:"bytes,1,opt,name=rollout_id,json=rolloutId,proto3" json:"rollout_id,omitempty"`
+	RolloutId string `protobuf:"bytes,1,opt,name=rollout_id,json=rolloutId,proto3" json:"rollout_id,omitempty"`
+	// Only the devices of this class, which still wait while the whole rollout is PAUSED.
+	// Absent: the whole rollout, with all of its paused_class_ids. Empty is refused.
+	ClassId       *string `protobuf:"bytes,2,opt,name=class_id,json=classId,proto3,oneof" json:"class_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2802,6 +2845,13 @@ func (*ResumeRolloutRequest) Descriptor() ([]byte, []int) {
 func (x *ResumeRolloutRequest) GetRolloutId() string {
 	if x != nil {
 		return x.RolloutId
+	}
+	return ""
+}
+
+func (x *ResumeRolloutRequest) GetClassId() string {
+	if x != nil && x.ClassId != nil {
+		return *x.ClassId
 	}
 	return ""
 }
@@ -2860,7 +2910,10 @@ type RetryFailedOperationsRequest struct {
 	IdempotencyKey string `protobuf:"bytes,2,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
 	// Only these devices. One whose latest operation isn't FAILED refuses the whole
 	// request. Empty: all that failed.
-	DeviceIds     []string `protobuf:"bytes,3,rep,name=device_ids,json=deviceIds,proto3" json:"device_ids,omitempty"`
+	DeviceIds []string `protobuf:"bytes,3,rep,name=device_ids,json=deviceIds,proto3" json:"device_ids,omitempty"`
+	// Only the devices of this class. With device_ids, both must match. Absent: the whole
+	// rollout. Empty is refused.
+	ClassId       *string `protobuf:"bytes,4,opt,name=class_id,json=classId,proto3,oneof" json:"class_id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -2914,6 +2967,13 @@ func (x *RetryFailedOperationsRequest) GetDeviceIds() []string {
 		return x.DeviceIds
 	}
 	return nil
+}
+
+func (x *RetryFailedOperationsRequest) GetClassId() string {
+	if x != nil && x.ClassId != nil {
+		return *x.ClassId
+	}
+	return ""
 }
 
 type RetryFailedOperationsResponse struct {
@@ -3715,7 +3775,7 @@ const file_workfort_sentinel_v1_rollout_proto_rawDesc = "" +
 	"capability\x18\x01 \x01(\tR\n" +
 	"capability\x12'\n" +
 	"\x0fpolicy_revision\x18\x02 \x01(\x03R\x0epolicyRevision\x127\n" +
-	"\x06source\x18\x03 \x01(\v2\x1f.workfort.policy.v1.GrantSourceR\x06source\"\xa9\x06\n" +
+	"\x06source\x18\x03 \x01(\v2\x1f.workfort.policy.v1.GrantSourceR\x06source\"\xd3\x06\n" +
 	"\aRollout\x12\x1d\n" +
 	"\n" +
 	"rollout_id\x18\x01 \x01(\tR\trolloutId\x12\x12\n" +
@@ -3733,7 +3793,8 @@ const file_workfort_sentinel_v1_rollout_proto_rawDesc = "" +
 	"created_at\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12;\n" +
 	"\vfinished_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"finishedAt\x12[\n" +
-	"\x12class_group_counts\x18\r \x03(\v2-.workfort.sentinel.v1.RolloutClassGroupCountsR\x10classGroupCounts\"\xb5\x01\n" +
+	"\x12class_group_counts\x18\r \x03(\v2-.workfort.sentinel.v1.RolloutClassGroupCountsR\x10classGroupCounts\x12(\n" +
+	"\x10paused_class_ids\x18\x0e \x03(\tR\x0epausedClassIds\"\xb5\x01\n" +
 	"\x12VerificationResult\x12L\n" +
 	"\aoutcome\x18\x01 \x01(\x0e22.workfort.sentinel.v1.OperationVerificationOutcomeR\aoutcome\x129\n" +
 	"\n" +
@@ -3783,13 +3844,15 @@ const file_workfort_sentinel_v1_rollout_proto_rawDesc = "" +
 	"\vdefer_until\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"deferUntil\x12,\n" +
 	"\x12urgent_no_deferral\x18\x06 \x01(\bR\x10urgentNoDeferral\x12V\n" +
-	"\x10delivery_channel\x18\a \x01(\x0e2+.workfort.sentinel.v1.NoticeDeliveryChannelR\x0fdeliveryChannel\"\x99\x02\n" +
+	"\x10delivery_channel\x18\a \x01(\x0e2+.workfort.sentinel.v1.NoticeDeliveryChannelR\x0fdeliveryChannel\"\x80\x03\n" +
 	"\x14CreateRolloutRequest\x12'\n" +
 	"\x0fidempotency_key\x18\x01 \x01(\tR\x0eidempotencyKey\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12;\n" +
 	"\x06target\x18\x03 \x01(\v2#.workfort.sentinel.v1.RolloutTargetR\x06target\x12;\n" +
 	"\x06action\x18\x04 \x01(\v2#.workfort.sentinel.v1.RolloutActionR\x06action\x12J\n" +
-	"\x0erestart_policy\x18\x05 \x01(\v2#.workfort.sentinel.v1.RestartPolicyR\rrestartPolicy\"P\n" +
+	"\x0erestart_policy\x18\x05 \x01(\v2#.workfort.sentinel.v1.RestartPolicyR\rrestartPolicy\x12+\n" +
+	"\x11warning_confirmed\x18\x06 \x01(\bR\x10warningConfirmed\x128\n" +
+	"\x18override_running_install\x18\a \x01(\bR\x16overrideRunningInstall\"P\n" +
 	"\x15CreateRolloutResponse\x127\n" +
 	"\arollout\x18\x01 \x01(\v2\x1d.workfort.sentinel.v1.RolloutR\arollout\"2\n" +
 	"\x11GetRolloutRequest\x12\x1d\n" +
@@ -3804,24 +3867,30 @@ const file_workfort_sentinel_v1_rollout_proto_rawDesc = "" +
 	"page_token\x18\x03 \x01(\tR\tpageToken\"y\n" +
 	"\x14ListRolloutsResponse\x129\n" +
 	"\brollouts\x18\x01 \x03(\v2\x1d.workfort.sentinel.v1.RolloutR\brollouts\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"L\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"y\n" +
 	"\x13PauseRolloutRequest\x12\x1d\n" +
 	"\n" +
 	"rollout_id\x18\x01 \x01(\tR\trolloutId\x12\x16\n" +
-	"\x06reason\x18\x02 \x01(\tR\x06reason\"O\n" +
+	"\x06reason\x18\x02 \x01(\tR\x06reason\x12\x1e\n" +
+	"\bclass_id\x18\x03 \x01(\tH\x00R\aclassId\x88\x01\x01B\v\n" +
+	"\t_class_id\"O\n" +
 	"\x14PauseRolloutResponse\x127\n" +
-	"\arollout\x18\x01 \x01(\v2\x1d.workfort.sentinel.v1.RolloutR\arollout\"5\n" +
+	"\arollout\x18\x01 \x01(\v2\x1d.workfort.sentinel.v1.RolloutR\arollout\"b\n" +
 	"\x14ResumeRolloutRequest\x12\x1d\n" +
 	"\n" +
-	"rollout_id\x18\x01 \x01(\tR\trolloutId\"P\n" +
+	"rollout_id\x18\x01 \x01(\tR\trolloutId\x12\x1e\n" +
+	"\bclass_id\x18\x02 \x01(\tH\x00R\aclassId\x88\x01\x01B\v\n" +
+	"\t_class_id\"P\n" +
 	"\x15ResumeRolloutResponse\x127\n" +
-	"\arollout\x18\x01 \x01(\v2\x1d.workfort.sentinel.v1.RolloutR\arollout\"\x85\x01\n" +
+	"\arollout\x18\x01 \x01(\v2\x1d.workfort.sentinel.v1.RolloutR\arollout\"\xb2\x01\n" +
 	"\x1cRetryFailedOperationsRequest\x12\x1d\n" +
 	"\n" +
 	"rollout_id\x18\x01 \x01(\tR\trolloutId\x12'\n" +
 	"\x0fidempotency_key\x18\x02 \x01(\tR\x0eidempotencyKey\x12\x1d\n" +
 	"\n" +
-	"device_ids\x18\x03 \x03(\tR\tdeviceIds\"\xa6\x01\n" +
+	"device_ids\x18\x03 \x03(\tR\tdeviceIds\x12\x1e\n" +
+	"\bclass_id\x18\x04 \x01(\tH\x00R\aclassId\x88\x01\x01B\v\n" +
+	"\t_class_id\"\xa6\x01\n" +
 	"\x1dRetryFailedOperationsResponse\x127\n" +
 	"\arollout\x18\x01 \x01(\v2\x1d.workfort.sentinel.v1.RolloutR\arollout\x12#\n" +
 	"\rretried_count\x18\x02 \x01(\x05R\fretriedCount\x12'\n" +
@@ -4109,6 +4178,9 @@ func file_workfort_sentinel_v1_rollout_proto_init() {
 	file_workfort_sentinel_v1_rollout_proto_msgTypes[12].OneofWrappers = []any{}
 	file_workfort_sentinel_v1_rollout_proto_msgTypes[13].OneofWrappers = []any{}
 	file_workfort_sentinel_v1_rollout_proto_msgTypes[17].OneofWrappers = []any{}
+	file_workfort_sentinel_v1_rollout_proto_msgTypes[26].OneofWrappers = []any{}
+	file_workfort_sentinel_v1_rollout_proto_msgTypes[28].OneofWrappers = []any{}
+	file_workfort_sentinel_v1_rollout_proto_msgTypes[30].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

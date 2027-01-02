@@ -102,6 +102,20 @@ enum DeviceState {
   DEVICE_STATE_RELEASED = 6;
 }
 
+// LocalSignInState is whether somebody is signed in at the desktop of a device, as the
+// device reports it. Only NOBODY means that nobody is there: a reader takes UNSPECIFIED,
+// and a value that it doesn't know, as UNKNOWN.
+enum LocalSignInState {
+  // Not said, for example by an older daemon.
+  LOCAL_SIGN_IN_STATE_UNSPECIFIED = 0;
+  // Somebody has a desktop session at the device itself, also if it is locked.
+  LOCAL_SIGN_IN_STATE_SIGNED_IN = 1;
+  // The device checked, and nobody has one. Somebody may still be connected over SSH.
+  LOCAL_SIGN_IN_STATE_NOBODY = 2;
+  // The check failed.
+  LOCAL_SIGN_IN_STATE_UNKNOWN = 3;
+}
+
 // DiskUsage is the space of the filesystem at "/", and of no other disk. int64, so JSON
 // strings.
 message DiskUsage {
@@ -244,6 +258,10 @@ message Device {
   repeated string local_active_sessions = 31;
   // Reported. Absent: not known, or the app isn't installed.
   ScopeClientInfo scope_client = 32;
+  // Reported. Not worked out from local_active_sessions, which has terminals too.
+  LocalSignInState local_sign_in_state = 33;
+  // Reported, as in DeviceFacts. Empty: not known.
+  string time_zone = 34;
 }
 
 // ListDevicesRequest has the query parameters. All that are set must match.

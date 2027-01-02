@@ -217,6 +217,7 @@ func TestSentinelDeviceClassIsDynamic(t *testing.T) {
 	for _, m := range []proto.Message{
 		&sentinelv1.Device{}, &sentinelv1.AssignDeviceClassRequest{}, &sentinelv1.BulkAssignDeviceClassRequest{},
 		&sentinelv1.BeginEnrollmentRequest{}, &sentinelv1.DeviceClassCount{}, &sentinelv1.RolloutClassCounts{},
+		&sentinelv1.PauseRolloutRequest{}, &sentinelv1.ResumeRolloutRequest{}, &sentinelv1.RetryFailedOperationsRequest{},
 	} {
 		f := m.ProtoReflect().Descriptor().Fields().ByName("class_id")
 		if f.Kind() != protoreflect.StringKind || !f.HasPresence() {
@@ -577,6 +578,34 @@ func TestSentinelResults(t *testing.T) {
 		if got := sentinelResultValid(sentinelRead[*sentinelv1.ReportResultRequest](t, v.Body)); got != v.Valid {
 			t.Errorf("%s: valid is %v, want %v", v.ID, got, v.Valid)
 		}
+	}
+}
+
+// TestSentinelLocalSignInState checks that a device that doesn't say who is signed in never
+// reads as one with nobody there, also if it lists no sessions.
+func TestSentinelLocalSignInState(t *testing.T) {
+	values := sentinelv1.LocalSignInState(0).Descriptor().Values()
+	var names []string
+	for i := range values.Len() {
+		if n := values.Get(i).Number(); int(n) != i {
+			t.Errorf("%s is %d, want %d", values.Get(i).Name(), n, i)
+		}
+		names = append(names, string(values.Get(i).Name()))
+	}
+	want := []string{
+		"LOCAL_SIGN_IN_STATE_UNSPECIFIED", "LOCAL_SIGN_IN_STATE_SIGNED_IN", "LOCAL_SIGN_IN_STATE_NOBODY",
+		"LOCAL_SIGN_IN_STATE_UNKNOWN",
+	}
+	if !slices.Equal(names, want) {
+		t.Errorf("LocalSignInState has %v, want %v", names, want)
+	}
+	facts := sentinelRead[*sentinelv1.DeviceFacts](t, json.RawMessage(`{"hostname":"web-1"}`))
+	if s := facts.GetLocalSignInState(); s != sentinelv1.LocalSignInState_LOCAL_SIGN_IN_STATE_UNSPECIFIED {
+		t.Errorf("facts: %v", s)
+	}
+	device := sentinelRead[*sentinelv1.Device](t, json.RawMessage(`{"device_id":"dev_1"}`))
+	if s := device.GetLocalSignInState(); s != sentinelv1.LocalSignInState_LOCAL_SIGN_IN_STATE_UNSPECIFIED {
+		t.Errorf("device: %v", s)
 	}
 }
 
