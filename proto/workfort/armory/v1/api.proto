@@ -3,6 +3,7 @@ syntax = "proto3";
 package workfort.armory.v1;
 
 import "google/protobuf/struct.proto";
+import "workfort/armory/v1/advisory.proto";
 import "workfort/armory/v1/catalog.proto";
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armoryv1";
@@ -17,10 +18,16 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armory
 //   GET /api/v1/categories                           -> ListCategoriesResponse
 //   GET /health                                      -> HealthResponse
 //
+// catalog.json is in catalog.proto, and advisories.json in advisory.proto. Publishing needs
+// an account; reading and installing never do.
+//
 // GET /api/v1/workflows/{id} says whether a workflow is published NOW. Flow asks it before
 // every import, so Armory answers from its database with "Cache-Control: no-store", and
 // 404 from the moment that the workflow is delisted. A cached catalog.json or list can be
-// older. The routes of apps never return a workflow, nor the other way around, and
+// older. GET /api/v1/apps/{id} is answered in the same way, for installers: both routes also
+// say whether new installs are paused now (CatalogSecurityScan.installs_paused).
+//
+// The routes of apps never return a workflow, nor the other way around, and
 // /api/v1/categories still counts only apps.
 //
 // The caller's own session, also when signed out:
@@ -37,6 +44,11 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armory
 // Withdrawing takes no body and sets the status to "withdrawn". If the
 // submission is no longer pending, Armory answers 409.
 //
+// Signed-in users, for their own watchlist only (see WatchlistEntry):
+//   GET    /api/v1/watchlist?page=&limit=            -> ListWatchlistResponse
+//   POST   /api/v1/watchlist                         WatchEntryRequest (204)
+//   DELETE /api/v1/watchlist?entry_kind=&entry_id=   UnwatchEntryRequest (204)
+//
 // Admins:
 //   GET  /api/v1/admin/submissions?status=&page=&limit=  -> ListAdminSubmissionsResponse
 //   GET  /api/v1/admin/submissions/{id}            -> GetAdminSubmissionResponse
@@ -48,13 +60,15 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armory
 //   POST /api/v1/admin/apps/{id}/transfer-owner    TransferAppOwnerRequest
 //   GET  /api/v1/admin/admins?page=&limit=         -> ListAdminsResponse
 //   POST /api/v1/admin/admins                      AddAdminRequest
-//   DELETE /api/v1/admin/admins/{github_user_id}   removes an admin
+//   DELETE /api/v1/admin/admins?issuer=&subject=   RemoveAdminRequest
+//   DELETE /api/v1/admin/admins/{github_user_id}   removes an admin known by GitHub ID
 //   GET  /api/v1/admin/blocked-publishers?page=&limit=  -> ListBlockedPublishersResponse
 //   POST /api/v1/admin/blocked-publishers          BlockPublisherRequest
-//   DELETE /api/v1/admin/blocked-publishers/{github_user_id}  unblocks a publisher
+//   DELETE /api/v1/admin/blocked-publishers?issuer=&subject=  UnblockPublisherRequest
+//   DELETE /api/v1/admin/blocked-publishers/{github_user_id}  unblocks one known by GitHub ID
 //   GET  /api/v1/admin/audit-log?page=&limit=      -> ListAuditLogResponse
 //
-// The DELETE routes take no body.
+// The DELETE routes take no body. The fields of a request for one are in its query.
 //
 // The results of verifications, for the owner of a submission and admins, are in
 // verification.proto.
@@ -70,8 +84,22 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armory
 // request body repeats them. Request fields that are not optional are required:
 // Armory refuses a missing, empty or 0 value.
 //
+// Users sign in with an account at the OpenID Connect issuer that the Armory is configured
+// with. The pair of issuer and subject identifies a user, see AccountKey. Nothing else does:
+// a handle, a display name and an email address can change hands, so Armory never finds,
+// links or gives rights to a user by one of them.
+//
+// No response has an email address, not even one for the user or an admin. Armory takes no
+// handle, display name or login from a claim with an "@" in it, so that none gets out that way.
+//
+// An Armory from before accounts knows users by their GitHub ID, and ignores or refuses the
+// account fields. A newer one sets the account fields, and the GitHub fields only for a user
+// whose GitHub identity it verified: otherwise they are 0 or empty, and so absent in JSON.
+// 0 is no user: never compare two users by it. A request that names a user has either an
+// account or a github_user_id, as AddAdminRequest says.
+//
 // A github_user_id, or a field ending in _github_id, is GitHub's numeric user
-// ID, which never changes. Only it identifies a user. As a uint64 it is written as a JSON string
+// ID, which never changes. A login doesn't identify a user. As a uint64 it is written as a JSON string
 // ("583231"); readers also accept a number. A login is only for display and the
 // audit log: it can change hands.
 //
@@ -82,17 +110,43 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armory
 // Labels, notes, reasons and warnings can hold text a publisher wrote: show
 // them as plain text.
 
+// AccountKey identifies a user: both fields together, compared byte for byte. Both are
+// required. The same subject at another issuer is another user.
+message AccountKey {
+  // The "iss" claim, such as "https://id.example.org". In a request it must be the issuer
+  // that the Armory is configured with.
+  string issuer = 1;
+  // The "sub" claim. Opaque: don't show it as a name.
+  string subject = 2;
+}
+
+// AccountIdentity is a user with names to show. Only the user and admins see it: public
+// responses have at most owner_handle and owner_display_name.
+message AccountIdentity {
+  // Always set.
+  AccountKey key = 1;
+  // Short name at the issuer. For display only, like display_name. Both are as Armory last
+  // saw them, and absent if it knows none, such as for a user who never signed in.
+  optional string handle = 2;
+  optional string display_name = 3 [json_name = "display_name"];
+}
+
 // AppSummary is an app in a list.
 message AppSummary {
   // The app as in catalog.json.
   CatalogApp app = 1;
   // GitHub login of the publisher who owns the app. For display only: a login
-  // can change.
+  // can change. Absent if the owner has no verified GitHub identity.
   string owner_login = 2 [json_name = "owner_login"];
   // When the app was first published.
   string created_at = 3 [json_name = "created_at"];
   // When the published app last changed.
   string updated_at = 4 [json_name = "updated_at"];
+  // Handle and display name of the owner's account. For display only: they can change and
+  // identify nobody. Absent if unknown. Never an email address. The issuer and subject aren't
+  // public.
+  optional string owner_handle = 5 [json_name = "owner_handle"];
+  optional string owner_display_name = 6 [json_name = "owner_display_name"];
 }
 
 // AppDetail is one app on its own page.
@@ -100,12 +154,15 @@ message AppDetail {
   // The app as in catalog.json.
   CatalogApp app = 1;
   // GitHub login of the publisher who owns the app. For display only: a login
-  // can change.
+  // can change. Absent if the owner has no verified GitHub identity.
   string owner_login = 2 [json_name = "owner_login"];
   // When the app was first published.
   string created_at = 3 [json_name = "created_at"];
   // When the published app last changed.
   string updated_at = 4 [json_name = "updated_at"];
+  // As AppSummary.owner_handle and AppSummary.owner_display_name.
+  optional string owner_handle = 5 [json_name = "owner_handle"];
+  optional string owner_display_name = 6 [json_name = "owner_display_name"];
 }
 
 // ListAppsResponse is one page of GET /api/v1/apps.
@@ -134,6 +191,9 @@ message CatalogWorkflowSummary {
   string created_at = 3 [json_name = "created_at"];
   // When the published workflow last changed.
   string updated_at = 4 [json_name = "updated_at"];
+  // As AppSummary.owner_handle and AppSummary.owner_display_name.
+  optional string owner_handle = 5 [json_name = "owner_handle"];
+  optional string owner_display_name = 6 [json_name = "owner_display_name"];
 }
 
 // CatalogWorkflowDetail is one workflow on its own page.
@@ -146,6 +206,9 @@ message CatalogWorkflowDetail {
   string created_at = 3 [json_name = "created_at"];
   // When the published workflow last changed.
   string updated_at = 4 [json_name = "updated_at"];
+  // As AppSummary.owner_handle and AppSummary.owner_display_name.
+  optional string owner_handle = 5 [json_name = "owner_handle"];
+  optional string owner_display_name = 6 [json_name = "owner_display_name"];
 }
 
 // ListCatalogWorkflowsResponse is one page of GET /api/v1/workflows.
@@ -241,24 +304,45 @@ message DelistAppRequest {
 
 // TransferAppOwnerRequest gives an app to another publisher.
 message TransferAppOwnerRequest {
-  // The new owner.
+  // The new owner. Either account, or both GitHub fields, as in AddAdminRequest.
   uint64 github_user_id = 1 [json_name = "github_user_id"];
   string github_login = 2 [json_name = "github_login"];
+  optional AccountKey account = 3;
 }
 
 // AddAdminRequest makes a user an admin.
 message AddAdminRequest {
-  // The new admin.
+  // The new admin. Either account, or both GitHub fields. Armory refuses a
+  // request with neither or with a mix (422 "invalid_request"), and a GitHub ID that isn't
+  // the verified one of any user it knows.
   uint64 github_user_id = 1 [json_name = "github_user_id"];
   string github_login = 2 [json_name = "github_login"];
+  optional AccountKey account = 3;
+}
+
+// RemoveAdminRequest removes an admin by account. All fields are in the query. An admin from
+// Armory's configuration can't be removed.
+message RemoveAdminRequest {
+  // As AccountKey.issuer and AccountKey.subject. Both are required.
+  string issuer = 1;
+  string subject = 2;
 }
 
 // BlockPublisherRequest stops a user from submitting and editing apps.
 message BlockPublisherRequest {
-  // The publisher to block.
+  // The publisher to block. Either account, or both GitHub fields, as in AddAdminRequest.
   uint64 github_user_id = 1 [json_name = "github_user_id"];
   string github_login = 2 [json_name = "github_login"];
   string reason = 3;
+  optional AccountKey account = 4;
+}
+
+// UnblockPublisherRequest lets a blocked user submit and edit again. All fields are in the
+// query.
+message UnblockPublisherRequest {
+  // As AccountKey.issuer and AccountKey.subject. Both are required.
+  string issuer = 1;
+  string subject = 2;
 }
 
 // Submission is an app waiting for review, or the result of the review.
@@ -294,6 +378,9 @@ message Submission {
   // someone who submitted an app and no longer owns it gets none. Empty says that
   // nothing is known, never that it passed.
   repeated VerificationSummary verifications = 12;
+  // The account that submitted it. Absent if an Armory from before accounts stored it and the
+  // submitter linked none.
+  optional AccountIdentity submitter_account = 13 [json_name = "submitter_account"];
 }
 
 // VerificationSummary is a stored result in short. It is private, like the report
@@ -374,6 +461,12 @@ message UserProfile {
   bool is_admin = 3 [json_name = "is_admin"];
   // Whether the user is blocked from submitting and editing apps.
   bool is_blocked = 4 [json_name = "is_blocked"];
+  // The account that the user signed in with.
+  optional AccountIdentity account = 5;
+  // Whether the issuer says that the user's email address is verified. Publishing needs it,
+  // and mail about advisories goes only to a verified address. The address itself is in no
+  // response. An Armory from before accounts never sets it.
+  bool email_verified = 6 [json_name = "email_verified"];
 }
 
 // MeResponse is the response of GET /api/v1/me.
@@ -516,6 +609,10 @@ message AdminEntry {
   optional uint64 added_by_github_id = 4 [json_name = "added_by_github_id"];
   // When the admin was added. Absent for an admin from the configuration.
   optional string created_at = 5 [json_name = "created_at"];
+  // The admin's account. Absent for one who is known only by GitHub ID.
+  optional AccountIdentity account = 6;
+  // The account of the admin who added this one. Absent for an admin from the configuration.
+  optional AccountIdentity added_by_account = 7 [json_name = "added_by_account"];
 }
 
 // ListAdminsResponse is one page of GET /api/v1/admin/admins.
@@ -538,6 +635,11 @@ message BlockedPublisher {
   uint64 blocked_by_github_id = 4 [json_name = "blocked_by_github_id"];
   // When the user was blocked.
   string created_at = 5 [json_name = "created_at"];
+  // The blocked account. Absent for a user who is known only by GitHub ID: the block counts all
+  // the same, also for an account that links that GitHub identity later.
+  optional AccountIdentity account = 6;
+  // The account of the admin who blocked the user.
+  optional AccountIdentity blocked_by_account = 7 [json_name = "blocked_by_account"];
 }
 
 // ListBlockedPublishersResponse is one page of
@@ -564,13 +666,19 @@ message AuditLogEntry {
   // Open lowercase value: what target_id names, such as "submission", "app" or
   // "user".
   string target_type = 5 [json_name = "target_type"];
-  // The submission or app ID, or the GitHub user ID in decimal.
+  // The submission or app ID, or the GitHub user ID in decimal. For a user with an account it
+  // is the subject, and target_account has the issuer too.
   string target_id = 6 [json_name = "target_id"];
   // More about the action, such as the reason. The keys depend on the action.
   // GitHub user IDs in it are strings.
   google.protobuf.Struct details = 7;
   // When it happened.
   string created_at = 8 [json_name = "created_at"];
+  // The admin's account, with the names at that time. Absent in an entry from before accounts.
+  optional AccountIdentity actor_account = 9 [json_name = "actor_account"];
+  // The user that the action was about, if target_type is "user" and the user has an account.
+  // details never has an email address.
+  optional AccountKey target_account = 10 [json_name = "target_account"];
 }
 
 // ListAuditLogResponse is one page of GET /api/v1/admin/audit-log, newest
@@ -583,4 +691,47 @@ message ListAuditLogResponse {
   uint32 page = 3;
   // Most items on a page, as applied by the server.
   uint32 limit = 4;
+}
+
+// WatchlistEntry is an entry of the catalog that a user wants mail about: a user who watches
+// it gets a mail when a critical advisory about it is published.
+//
+// It is voluntary. Armory adds nothing to a watchlist itself, not even what somebody installs
+// or publishes, and a watchlist says nothing about what is installed. It belongs to the
+// account of the session, so no request names a user. Nobody else can read it, admins
+// included, and nothing public says who watches an entry or how many do.
+message WatchlistEntry {
+  CatalogEntryKind entry_kind = 1 [json_name = "entry_kind"];
+  // As SecurityAdvisory.entry_id.
+  string entry_id = 2 [json_name = "entry_id"];
+  // When the user began to watch it.
+  string created_at = 3 [json_name = "created_at"];
+}
+
+// ListWatchlistResponse is one page of GET /api/v1/watchlist: the caller's entries, newest
+// first. An entry stays when it is delisted, because advisories about it can still come.
+message ListWatchlistResponse {
+  repeated WatchlistEntry items = 1;
+  // The caller's entries, on all pages.
+  uint32 total = 2;
+  // This page, from 1.
+  uint32 page = 3;
+  // Most items on a page, as applied by the server.
+  uint32 limit = 4;
+}
+
+// WatchEntryRequest adds an entry to the caller's watchlist. Both fields are required. If it
+// is there already, nothing changes and the answer is the same. An entry that was never
+// published is a 404. No mail is sent while the user's address isn't verified.
+message WatchEntryRequest {
+  CatalogEntryKind entry_kind = 1 [json_name = "entry_kind"];
+  string entry_id = 2 [json_name = "entry_id"];
+}
+
+// UnwatchEntryRequest removes an entry from the caller's watchlist, and no more mail about it
+// is sent. Both fields are required and in the query, entry_kind by its name. If the entry isn't
+// there, the answer is the same.
+message UnwatchEntryRequest {
+  CatalogEntryKind entry_kind = 1 [json_name = "entry_kind"];
+  string entry_id = 2 [json_name = "entry_id"];
 }
