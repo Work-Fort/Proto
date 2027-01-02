@@ -8,6 +8,7 @@ import * as proto from "./index.js";
 import { file_workfort_uplink_v1_admin } from "./gen/workfort/uplink/v1/admin_pb.js";
 import { file_workfort_uplink_v1_events } from "./gen/workfort/uplink/v1/events_pb.js";
 import { file_workfort_uplink_v1_mail } from "./gen/workfort/uplink/v1/mail_pb.js";
+import { file_workfort_uplink_v1_preferences } from "./gen/workfort/uplink/v1/preferences_pb.js";
 
 const {
   AgentAccessState,
@@ -19,6 +20,7 @@ const {
   MailDirection,
   MailboxClass,
   MailboxEventKind,
+  PriorityInboxSection,
   SubmissionFailureReason,
   SubmissionRecipientState: Recipient,
   SubmissionState,
@@ -160,9 +162,12 @@ const imports = JSON.parse(
 };
 
 const schemas = new Map<string, DescMessage>(
-  [file_workfort_uplink_v1_admin, file_workfort_uplink_v1_mail, file_workfort_uplink_v1_events].flatMap((file) =>
-    file.messages.map((m) => [m.typeName, m] as const),
-  ),
+  [
+    file_workfort_uplink_v1_admin,
+    file_workfort_uplink_v1_mail,
+    file_workfort_uplink_v1_events,
+    file_workfort_uplink_v1_preferences,
+  ].flatMap((file) => file.messages.map((m) => [m.typeName, m] as const)),
 );
 
 function schemaOf(type: string): DescMessage {
@@ -249,6 +254,20 @@ describe("uplink bodies", () => {
     expect(read(proto.UpdateDeliveryRequestSchema, body("delivery-patch")).isImportant).toBe(want);
   });
 
+  it("preferences: never saved, none folded, and folded sections", () => {
+    const body = (id: string) => vectors.messages.find((m) => m.id === id)!.body;
+    const get = (id: string) => read(proto.UplinkUserPreferencesSchema, body(id));
+    const { IMPORTANT, STARRED, REST } = PriorityInboxSection;
+    expect(get("preferences-never-saved").foldedPrioritySections).toEqual([]);
+    expect(get("preferences-never-saved").updatedAt).toBeUndefined();
+    expect(get("preferences-none-folded").foldedPrioritySections).toEqual([]);
+    expect(get("preferences-none-folded").updatedAt).toBeDefined();
+    expect(get("preferences").foldedPrioritySections).toEqual([IMPORTANT, REST]);
+    const put = (id: string) => read(proto.UpdateUserPreferencesRequestSchema, body(id)).foldedPrioritySections;
+    expect(put("preferences-put")).toEqual([IMPORTANT, STARRED, REST]);
+    expect(put("preferences-put-none")).toEqual([]);
+  });
+
   it.each(vectors.refused_bodies)("refuses $id", ({ type, body }) => {
     expect(() => fromJson(schemaOf(type), body)).toThrow();
   });
@@ -257,8 +276,11 @@ describe("uplink bodies", () => {
     const schema = schemaOf(type);
     const msg = reflect(schema, fromJson(schema, body));
     // The check that a server makes after decoding: an enum without presence is
-    // required, and every sent one is a known value.
+    // required, and every sent one is a known value, also in a list.
     const ok = schema.fields.every((f) => {
+      if (f.fieldKind === "list" && f.listKind === "enum") {
+        return [...msg.get(f)].every((n) => n !== 0 && f.enum.values.some((v) => v.number === n));
+      }
       if (f.fieldKind !== "enum" || (f.presence !== FeatureSet_FieldPresence.IMPLICIT && !msg.isSet(f))) return true;
       const n = msg.get(f) as number;
       return n !== 0 && f.enum.values.some((v) => v.number === n);

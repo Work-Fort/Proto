@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+package workfort.uplink.v1;
+
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/uplink/v1;uplinkv1";
+
+// What a user has set for their own view of Uplink. Uplink stores it in its
+// database, so every client of that user shows the same. admin.proto has the rules
+// for requests and refusals.
+//
+// REST, snake_case ProtoJSON, Cache-Control: private, no-store:
+//   GET /v1/preferences  -> UserPreferences
+//   PUT /v1/preferences  UpdateUserPreferencesRequest -> UserPreferences
+//
+// Both are for signed-in users, and need no permission of the shared policy. An
+// agent is refused with 403 (permission_denied). The user is always the
+// authenticated caller: no request names one, and nobody can read or change the
+// preferences of somebody else. They give no right to any mail.
+//
+// There is no revision: a PUT replaces everything, and the last one wins.
+//
+// Cases: contract-tests/uplink_v1.json.
+
+// PriorityInboxSection is a section of the Priority Inbox, the view that groups the
+// deliveries of an inbox.
+enum PriorityInboxSection {
+  // Never stored or answered. Refused with 400 in a request. Readers ignore it, and
+  // a value that they don't know.
+  PRIORITY_INBOX_SECTION_UNSPECIFIED = 0;
+  // Important mail (Delivery.is_important).
+  PRIORITY_INBOX_SECTION_IMPORTANT = 1;
+  // Starred mail (Delivery.is_starred).
+  PRIORITY_INBOX_SECTION_STARRED = 2;
+  // Everything else.
+  PRIORITY_INBOX_SECTION_REST = 3;
+}
+
+// UserPreferences are the preferences of the calling user.
+message UserPreferences {
+  // The sections that are folded now, each at most once; the order means nothing.
+  // A section that isn't here is open. Empty when the user has folded none, or has
+  // never saved preferences.
+  repeated PriorityInboxSection folded_priority_sections = 1;
+  // When the user last saved them. Unset when they never did.
+  google.protobuf.Timestamp updated_at = 2;
+}
+
+// GetUserPreferencesRequest is for GET /v1/preferences, which has no parameters.
+message GetUserPreferencesRequest {}
+
+// UpdateUserPreferencesRequest is the body of PUT /v1/preferences.
+message UpdateUserPreferencesRequest {
+  // All sections that are folded now. It replaces the stored list, and an empty or
+  // absent one opens every section. Uplink stores a section that is sent more than
+  // once only once. UNSPECIFIED, or a value that Uplink doesn't know, is refused
+  // with 400 (invalid_request), and nothing changes.
+  repeated PriorityInboxSection folded_priority_sections = 1;
+}

@@ -1238,6 +1238,50 @@
         "daily_used": "40",
         "retry_after": "2026-12-30T11:00:00Z"
       }
+    },
+    {
+      "id": "preferences-get",
+      "type": "workfort.uplink.v1.GetUserPreferencesRequest",
+      "body": {}
+    },
+    {
+      "id": "preferences-never-saved",
+      "type": "workfort.uplink.v1.UserPreferences",
+      "body": {}
+    },
+    {
+      "id": "preferences",
+      "type": "workfort.uplink.v1.UserPreferences",
+      "body": {
+        "folded_priority_sections": [
+          "PRIORITY_INBOX_SECTION_IMPORTANT",
+          "PRIORITY_INBOX_SECTION_REST"
+        ],
+        "updated_at": "2026-12-30T10:00:00Z"
+      }
+    },
+    {
+      "id": "preferences-none-folded",
+      "type": "workfort.uplink.v1.UserPreferences",
+      "body": {
+        "updated_at": "2026-12-30T10:00:00Z"
+      }
+    },
+    {
+      "id": "preferences-put",
+      "type": "workfort.uplink.v1.UpdateUserPreferencesRequest",
+      "body": {
+        "folded_priority_sections": [
+          "PRIORITY_INBOX_SECTION_IMPORTANT",
+          "PRIORITY_INBOX_SECTION_STARRED",
+          "PRIORITY_INBOX_SECTION_REST"
+        ]
+      }
+    },
+    {
+      "id": "preferences-put-none",
+      "type": "workfort.uplink.v1.UpdateUserPreferencesRequest",
+      "body": {}
     }
   ],
   "refused_bodies": [
@@ -1576,6 +1620,35 @@
           "mode": "AGENT_SEND_LIMIT_MODE_UNLIMITED"
         }
       }
+    },
+    {
+      "id": "preferences-section-name",
+      "type": "workfort.uplink.v1.UpdateUserPreferencesRequest",
+      "body": {
+        "folded_priority_sections": [
+          "PRIORITY_INBOX_SECTION_SPAM"
+        ]
+      }
+    },
+    {
+      "id": "preferences-user",
+      "type": "workfort.uplink.v1.UpdateUserPreferencesRequest",
+      "body": {
+        "folded_priority_sections": [
+          "PRIORITY_INBOX_SECTION_REST"
+        ],
+        "user_id": "sub_ann"
+      }
+    },
+    {
+      "id": "preferences-updated-at",
+      "type": "workfort.uplink.v1.UpdateUserPreferencesRequest",
+      "body": {
+        "folded_priority_sections": [
+          "PRIORITY_INBOX_SECTION_REST"
+        ],
+        "updated_at": "2026-12-30T10:00:00Z"
+      }
     }
   ],
   "enum_requests": [
@@ -1733,6 +1806,57 @@
       "body": {
         "state": "AGENT_SEND_AUTHORIZATION_STATE_UNSPECIFIED"
       }
+    },
+    {
+      "id": "preferences-sections",
+      "type": "workfort.uplink.v1.UpdateUserPreferencesRequest",
+      "valid": true,
+      "body": {
+        "folded_priority_sections": [
+          "PRIORITY_INBOX_SECTION_IMPORTANT",
+          "PRIORITY_INBOX_SECTION_STARRED",
+          "PRIORITY_INBOX_SECTION_REST"
+        ]
+      }
+    },
+    {
+      "id": "preferences-sections-none",
+      "type": "workfort.uplink.v1.UpdateUserPreferencesRequest",
+      "valid": true,
+      "body": {}
+    },
+    {
+      "id": "preferences-sections-repeated",
+      "type": "workfort.uplink.v1.UpdateUserPreferencesRequest",
+      "valid": true,
+      "body": {
+        "folded_priority_sections": [
+          "PRIORITY_INBOX_SECTION_REST",
+          "PRIORITY_INBOX_SECTION_REST"
+        ]
+      }
+    },
+    {
+      "id": "preferences-sections-unspecified",
+      "type": "workfort.uplink.v1.UpdateUserPreferencesRequest",
+      "valid": false,
+      "body": {
+        "folded_priority_sections": [
+          "PRIORITY_INBOX_SECTION_REST",
+          "PRIORITY_INBOX_SECTION_UNSPECIFIED"
+        ]
+      }
+    },
+    {
+      "id": "preferences-sections-unknown",
+      "type": "workfort.uplink.v1.UpdateUserPreferencesRequest",
+      "valid": false,
+      "body": {
+        "folded_priority_sections": [
+          "PRIORITY_INBOX_SECTION_REST",
+          99
+        ]
+      }
     }
   ],
   "absent_fields": {
@@ -1817,6 +1941,19 @@
       "raw",
       "envelope_recipients",
       "mailbox_id"
+    ],
+    "workfort.uplink.v1.UserPreferences": [
+      "user_id",
+      "subject",
+      "issuer",
+      "actor"
+    ],
+    "workfort.uplink.v1.UpdateUserPreferencesRequest": [
+      "user_id",
+      "subject",
+      "issuer",
+      "actor",
+      "updated_at"
     ]
   },
   "domain_proofs": [
