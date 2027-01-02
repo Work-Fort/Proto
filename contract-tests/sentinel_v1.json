@@ -202,7 +202,11 @@
             "free_bytes": "235000000000"
           },
           "local_sign_in_state": "LOCAL_SIGN_IN_STATE_SIGNED_IN",
-          "time_zone": "America/Edmonton"
+          "time_zone": "America/Edmonton",
+          "enrollment_bindings": [
+            "Vt7cR2mXq9LsKe4WzHn0Ug",
+            "pD3yN8bFj6TaQx1MvGk5Cw"
+          ]
         }
       }
     },
@@ -2351,7 +2355,9 @@
         "os_version": "16",
         "install_channel": "play-store",
         "version_currency": "UPDATE_CURRENCY_UP_TO_DATE",
-        "version_checked_at": "2027-01-02T09:55:00Z"
+        "version_checked_at": "2027-01-02T09:55:00Z",
+        "client_name": "Pixel 10",
+        "latest_known_version": "0.82.0"
       }
     },
     {
@@ -2361,6 +2367,34 @@
         "client_id": "Zq6nH1dF5gUe0XoVi8MtSw",
         "client_platform": "linux",
         "client_version": "0.81.0"
+      }
+    },
+    {
+      "id": "ReportConnectedClientRequest_binding",
+      "type": "workfort.sentinel.v1.ReportConnectedClientRequest",
+      "body": {
+        "client_id": "Hc5wP0rYd7JuSb2NxVf9Eg",
+        "client_platform": "linux",
+        "client_version": "0.81.0",
+        "install_channel": "aur",
+        "version_currency": "UPDATE_CURRENCY_UPDATE_AVAILABLE",
+        "version_checked_at": "2027-01-02T09:50:00Z",
+        "client_name": "kitchen-laptop",
+        "latest_known_version": "0.82.0",
+        "enrollment_binding": "Vt7cR2mXq9LsKe4WzHn0Ug"
+      }
+    },
+    {
+      "id": "ReportConnectedClientRequest_update_without_version",
+      "type": "workfort.sentinel.v1.ReportConnectedClientRequest",
+      "body": {
+        "client_id": "Jm3vK8sQ2xT7pLw9RbYc4A",
+        "client_platform": "android",
+        "client_version": "0.81.0",
+        "install_channel": "play-store",
+        "version_currency": "UPDATE_CURRENCY_UPDATE_AVAILABLE",
+        "version_checked_at": "2027-01-02T09:55:00Z",
+        "client_name": "Pixel 10"
       }
     },
     {
@@ -2376,7 +2410,9 @@
           "version_currency": "UPDATE_CURRENCY_UP_TO_DATE",
           "version_checked_at": "2027-01-02T09:55:00Z",
           "user_id": "usr_1",
-          "last_seen_at": "2027-01-02T10:00:00Z"
+          "last_seen_at": "2027-01-02T10:00:00Z",
+          "client_name": "Pixel 10",
+          "latest_known_version": "0.82.0"
         }
       }
     },
@@ -2400,6 +2436,16 @@
       "body": {
         "clients": [
           {
+            "client_id": "Zq6nH1dF5gUe0XoVi8MtSw",
+            "client_platform": "linux",
+            "client_version": "0.81.0",
+            "version_currency": "UPDATE_CURRENCY_UPDATE_AVAILABLE",
+            "version_checked_at": "2026-12-20T08:00:00Z",
+            "user_id": "usr_1",
+            "last_seen_at": "2026-12-20T08:01:00Z",
+            "client_name": "office-desktop"
+          },
+          {
             "client_id": "Jm3vK8sQ2xT7pLw9RbYc4A",
             "client_platform": "android",
             "client_version": "0.82.0",
@@ -2408,19 +2454,26 @@
             "version_currency": "UPDATE_CURRENCY_UP_TO_DATE",
             "version_checked_at": "2027-01-02T09:55:00Z",
             "user_id": "usr_1",
-            "last_seen_at": "2027-01-02T10:00:00Z"
-          },
-          {
-            "client_id": "Zq6nH1dF5gUe0XoVi8MtSw",
-            "client_platform": "linux",
-            "client_version": "0.81.0",
-            "version_currency": "UPDATE_CURRENCY_UPDATE_AVAILABLE",
-            "version_checked_at": "2026-12-20T08:00:00Z",
-            "user_id": "usr_1",
-            "last_seen_at": "2026-12-20T08:01:00Z"
+            "last_seen_at": "2027-01-02T10:00:00Z",
+            "client_name": "Pixel 10",
+            "latest_known_version": "0.82.0"
           }
         ],
-        "next_page_token": "p2"
+        "next_page_token": "p2",
+        "summary": {
+          "phones": 1,
+          "computers": 2,
+          "updates_available": 1,
+          "unknown": 1,
+          "newest_known_version": "0.82.0"
+        }
+      }
+    },
+    {
+      "id": "ListConnectedClientsResponse_empty",
+      "type": "workfort.sentinel.v1.ListConnectedClientsResponse",
+      "body": {
+        "summary": {}
       }
     },
     {
@@ -2887,6 +2940,44 @@
           "dcl_server"
         ]
       }
+    },
+    {
+      "id": "client_binding",
+      "type": "workfort.sentinel.v1.ConnectedClient",
+      "body": {
+        "client_id": "Hc5wP0rYd7JuSb2NxVf9Eg",
+        "enrollment_binding": "Vt7cR2mXq9LsKe4WzHn0Ug"
+      }
+    },
+    {
+      "id": "list_clients_binding",
+      "type": "workfort.sentinel.v1.ListConnectedClientsResponse",
+      "body": {
+        "clients": [],
+        "enrollment_bindings": [
+          "Vt7cR2mXq9LsKe4WzHn0Ug"
+        ]
+      }
+    },
+    {
+      "id": "device_bindings",
+      "type": "workfort.sentinel.v1.Device",
+      "body": {
+        "device_id": "dev_1",
+        "enrollment_bindings": [
+          "Vt7cR2mXq9LsKe4WzHn0Ug"
+        ]
+      }
+    },
+    {
+      "id": "report_client_binding_list",
+      "type": "workfort.sentinel.v1.ReportConnectedClientRequest",
+      "body": {
+        "client_id": "Hc5wP0rYd7JuSb2NxVf9Eg",
+        "enrollment_binding": [
+          "Vt7cR2mXq9LsKe4WzHn0Ug"
+        ]
+      }
     }
   ],
   "absent_fields": {
@@ -2919,7 +3010,8 @@
       "class_id",
       "group_ids",
       "assigned_to",
-      "verified_posture"
+      "verified_posture",
+      "enrollment_binding"
     ],
     "workfort.sentinel.v1.HardwarePosture": [
       "verified",
@@ -2936,13 +3028,17 @@
     "workfort.sentinel.v1.DeviceAuditEvent": [
       "recovery_key",
       "credential",
-      "enrollment_code"
+      "enrollment_code",
+      "enrollment_binding",
+      "enrollment_bindings"
     ],
     "workfort.sentinel.v1.LocalDeviceStatus": [
       "credential",
       "enrollment_code",
       "release",
-      "unenroll"
+      "unenroll",
+      "enrollment_binding",
+      "enrollment_bindings"
     ],
     "workfort.sentinel.v1.RestartDecision": [
       "release",
@@ -2966,7 +3062,8 @@
       "operations",
       "pending_actions",
       "credential",
-      "capabilities"
+      "capabilities",
+      "enrollment_bindings"
     ],
     "workfort.sentinel.v1.ReportConnectedClientResponse": [
       "device_id",
@@ -2976,7 +3073,9 @@
       "operations",
       "pending_actions",
       "credential",
-      "capabilities"
+      "capabilities",
+      "enrollment_binding",
+      "enrollment_bindings"
     ],
     "workfort.sentinel.v1.ConnectedClient": [
       "device_id",
@@ -2988,7 +3087,9 @@
       "credential",
       "capabilities",
       "update_available",
-      "up_to_date"
+      "up_to_date",
+      "enrollment_binding",
+      "enrollment_bindings"
     ],
     "workfort.sentinel.v1.ScopeClientInfo": [
       "update_available",
@@ -3025,6 +3126,30 @@
       "username",
       "owner",
       "principal"
+    ],
+    "workfort.sentinel.v1.ListConnectedClientsResponse": [
+      "enrollment_binding",
+      "enrollment_bindings"
+    ],
+    "workfort.sentinel.v1.ConnectedClientSummary": [
+      "enrollment_binding",
+      "enrollment_bindings"
+    ],
+    "workfort.sentinel.v1.Device": [
+      "enrollment_binding",
+      "enrollment_bindings"
+    ],
+    "workfort.sentinel.v1.GetDeviceResponse": [
+      "enrollment_binding",
+      "enrollment_bindings"
+    ],
+    "workfort.sentinel.v1.ListDevicesResponse": [
+      "enrollment_binding",
+      "enrollment_bindings"
+    ],
+    "workfort.sentinel.v1.CheckInResponse": [
+      "enrollment_binding",
+      "enrollment_bindings"
     ]
   },
   "capabilities": [
@@ -5376,6 +5501,545 @@
           "dcl_server",
           "dcl_server"
         ]
+      }
+    }
+  ],
+  "client_reports": [
+    {
+      "id": "minimal",
+      "valid": true,
+      "body": {
+        "client_id": "Hc5wP0rYd7JuSb2NxVf9Eg",
+        "client_platform": "linux",
+        "client_version": "0.81.0"
+      }
+    },
+    {
+      "id": "latest_version",
+      "valid": true,
+      "body": {
+        "client_id": "Hc5wP0rYd7JuSb2NxVf9Eg",
+        "client_platform": "linux",
+        "client_version": "0.81.0",
+        "version_currency": "UPDATE_CURRENCY_UPDATE_AVAILABLE",
+        "version_checked_at": "2027-01-02T09:50:00Z",
+        "latest_known_version": "0.82.0"
+      }
+    },
+    {
+      "id": "update_without_version",
+      "valid": true,
+      "body": {
+        "client_id": "Hc5wP0rYd7JuSb2NxVf9Eg",
+        "client_platform": "linux",
+        "client_version": "0.81.0",
+        "version_currency": "UPDATE_CURRENCY_UPDATE_AVAILABLE",
+        "version_checked_at": "2027-01-02T09:50:00Z"
+      }
+    },
+    {
+      "id": "latest_version_never_checked",
+      "valid": false,
+      "body": {
+        "client_id": "Hc5wP0rYd7JuSb2NxVf9Eg",
+        "client_platform": "linux",
+        "client_version": "0.81.0",
+        "latest_known_version": "0.82.0"
+      }
+    },
+    {
+      "id": "latest_version_empty",
+      "valid": false,
+      "body": {
+        "client_id": "Hc5wP0rYd7JuSb2NxVf9Eg",
+        "client_platform": "linux",
+        "client_version": "0.81.0",
+        "version_checked_at": "2027-01-02T09:50:00Z",
+        "latest_known_version": ""
+      }
+    },
+    {
+      "id": "name_longest",
+      "valid": true,
+      "body": {
+        "client_id": "Hc5wP0rYd7JuSb2NxVf9Eg",
+        "client_platform": "linux",
+        "client_version": "0.81.0",
+        "client_name": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+      }
+    },
+    {
+      "id": "name_too_long",
+      "valid": false,
+      "body": {
+        "client_id": "Hc5wP0rYd7JuSb2NxVf9Eg",
+        "client_platform": "linux",
+        "client_version": "0.81.0",
+        "client_name": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+      }
+    },
+    {
+      "id": "name_two_lines",
+      "valid": false,
+      "body": {
+        "client_id": "Hc5wP0rYd7JuSb2NxVf9Eg",
+        "client_platform": "linux",
+        "client_version": "0.81.0",
+        "client_name": "kitchen\nlaptop"
+      }
+    },
+    {
+      "id": "binding",
+      "valid": true,
+      "body": {
+        "client_id": "Hc5wP0rYd7JuSb2NxVf9Eg",
+        "client_platform": "linux",
+        "client_version": "0.81.0",
+        "enrollment_binding": "Vt7cR2mXq9LsKe4WzHn0Ug"
+      }
+    },
+    {
+      "id": "binding_longest",
+      "valid": true,
+      "body": {
+        "client_id": "Hc5wP0rYd7JuSb2NxVf9Eg",
+        "client_platform": "linux",
+        "client_version": "0.81.0",
+        "enrollment_binding": "Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-"
+      }
+    },
+    {
+      "id": "binding_empty",
+      "valid": false,
+      "body": {
+        "client_id": "Hc5wP0rYd7JuSb2NxVf9Eg",
+        "client_platform": "linux",
+        "client_version": "0.81.0",
+        "enrollment_binding": ""
+      }
+    },
+    {
+      "id": "binding_too_short",
+      "valid": false,
+      "body": {
+        "client_id": "Hc5wP0rYd7JuSb2NxVf9Eg",
+        "client_platform": "linux",
+        "client_version": "0.81.0",
+        "enrollment_binding": "Vt7cR2mXq9LsKe4WzHn0U"
+      }
+    },
+    {
+      "id": "binding_too_long",
+      "valid": false,
+      "body": {
+        "client_id": "Hc5wP0rYd7JuSb2NxVf9Eg",
+        "client_platform": "linux",
+        "client_version": "0.81.0",
+        "enrollment_binding": "Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-Ab_-A"
+      }
+    },
+    {
+      "id": "binding_not_base64url",
+      "valid": false,
+      "body": {
+        "client_id": "Hc5wP0rYd7JuSb2NxVf9Eg",
+        "client_platform": "linux",
+        "client_version": "0.81.0",
+        "enrollment_binding": "Vt7cR2mXq9LsKe4WzHn0U="
+      }
+    },
+    {
+      "id": "binding_is_client_id",
+      "valid": false,
+      "body": {
+        "client_id": "Hc5wP0rYd7JuSb2NxVf9Eg",
+        "client_platform": "linux",
+        "client_version": "0.81.0",
+        "enrollment_binding": "Hc5wP0rYd7JuSb2NxVf9Eg"
+      }
+    }
+  ],
+  "connected_clients": [
+    {
+      "user_id": "usr_2",
+      "report": {
+        "client_id": "c1",
+        "client_platform": "macos",
+        "client_version": "0.9.0",
+        "version_currency": "UPDATE_CURRENCY_UP_TO_DATE",
+        "version_checked_at": "2027-01-02T09:50:00Z",
+        "latest_known_version": "0.10.0"
+      }
+    },
+    {
+      "user_id": "usr_1",
+      "report": {
+        "client_id": "c4",
+        "client_platform": "linux",
+        "client_version": "0.9.0",
+        "version_currency": "UPDATE_CURRENCY_UP_TO_DATE",
+        "version_checked_at": "2027-01-02T09:50:00Z",
+        "latest_known_version": "0.9.0",
+        "enrollment_binding": "Vt7cR2mXq9LsKe4WzHn0Ug"
+      }
+    },
+    {
+      "user_id": "usr_1",
+      "report": {
+        "client_id": "c3",
+        "client_platform": "android",
+        "client_version": "0.9.0",
+        "version_currency": "UPDATE_CURRENCY_UPDATE_AVAILABLE",
+        "version_checked_at": "2027-01-02T09:50:00Z",
+        "enrollment_binding": "pD3yN8bFj6TaQx1MvGk5Cw"
+      }
+    },
+    {
+      "user_id": "usr_1",
+      "report": {
+        "client_id": "c2",
+        "client_platform": "windows",
+        "client_version": "0.9.0"
+      }
+    },
+    {
+      "user_id": "usr_2",
+      "report": {
+        "client_id": "c0",
+        "client_platform": "linux",
+        "client_version": "0.9.0",
+        "version_currency": "UPDATE_CURRENCY_UPDATE_AVAILABLE",
+        "version_checked_at": "2027-01-02T09:50:00Z",
+        "latest_known_version": "0.9.1",
+        "enrollment_binding": "pD3yN8bFj6TaQx1MvGk5Cw"
+      }
+    },
+    {
+      "user_id": "usr_1",
+      "report": {
+        "client_id": "c1",
+        "client_platform": "linux",
+        "client_version": "0.9.0",
+        "version_currency": "UPDATE_CURRENCY_UPDATE_AVAILABLE",
+        "version_checked_at": "2027-01-02T09:50:00Z",
+        "latest_known_version": "0.9.0"
+      }
+    },
+    {
+      "user_id": "usr_3",
+      "report": {
+        "client_id": "c5",
+        "client_platform": "android",
+        "client_version": "0.9.0",
+        "version_currency": "UPDATE_CURRENCY_UPDATE_AVAILABLE",
+        "version_checked_at": "2027-01-02T09:50:00Z"
+      }
+    }
+  ],
+  "client_lists": [
+    {
+      "id": "no_device",
+      "devices": [],
+      "reads_all": true,
+      "clients": [
+        "usr_1/c1",
+        "usr_1/c3",
+        "usr_2/c0",
+        "usr_3/c5",
+        "usr_1/c2",
+        "usr_1/c4",
+        "usr_2/c1"
+      ],
+      "summary": {
+        "phones": 2,
+        "computers": 5,
+        "updates_available": 4,
+        "unknown": 1,
+        "newest_known_version": "0.10.0"
+      }
+    },
+    {
+      "id": "enrolled",
+      "devices": [
+        {
+          "state": "DEVICE_STATE_ONLINE",
+          "enrollment_generation": 2,
+          "facts_generation": 2,
+          "facts": {
+            "enrollment_bindings": [
+              "Vt7cR2mXq9LsKe4WzHn0Ug"
+            ]
+          }
+        }
+      ],
+      "reads_all": true,
+      "clients": [
+        "usr_1/c1",
+        "usr_1/c3",
+        "usr_2/c0",
+        "usr_3/c5",
+        "usr_1/c2",
+        "usr_2/c1"
+      ],
+      "summary": {
+        "phones": 2,
+        "computers": 4,
+        "updates_available": 4,
+        "unknown": 1,
+        "newest_known_version": "0.10.0"
+      }
+    },
+    {
+      "id": "never_android",
+      "devices": [
+        {
+          "state": "DEVICE_STATE_ONLINE",
+          "enrollment_generation": 1,
+          "facts_generation": 1,
+          "facts": {
+            "enrollment_bindings": [
+              "pD3yN8bFj6TaQx1MvGk5Cw"
+            ]
+          }
+        }
+      ],
+      "reads_all": true,
+      "clients": [
+        "usr_1/c1",
+        "usr_1/c3",
+        "usr_3/c5",
+        "usr_1/c2",
+        "usr_1/c4",
+        "usr_2/c1"
+      ],
+      "summary": {
+        "phones": 2,
+        "computers": 4,
+        "updates_available": 3,
+        "unknown": 1,
+        "newest_known_version": "0.10.0"
+      }
+    },
+    {
+      "id": "release_pending",
+      "devices": [
+        {
+          "state": "DEVICE_STATE_RELEASE_PENDING",
+          "enrollment_generation": 2,
+          "facts_generation": 2,
+          "facts": {
+            "enrollment_bindings": [
+              "Vt7cR2mXq9LsKe4WzHn0Ug"
+            ]
+          }
+        }
+      ],
+      "reads_all": true,
+      "clients": [
+        "usr_1/c1",
+        "usr_1/c3",
+        "usr_2/c0",
+        "usr_3/c5",
+        "usr_1/c2",
+        "usr_1/c4",
+        "usr_2/c1"
+      ],
+      "summary": {
+        "phones": 2,
+        "computers": 5,
+        "updates_available": 4,
+        "unknown": 1,
+        "newest_known_version": "0.10.0"
+      }
+    },
+    {
+      "id": "released",
+      "devices": [
+        {
+          "state": "DEVICE_STATE_RELEASED",
+          "enrollment_generation": 2,
+          "facts_generation": 2,
+          "facts": {
+            "enrollment_bindings": [
+              "Vt7cR2mXq9LsKe4WzHn0Ug"
+            ]
+          }
+        }
+      ],
+      "reads_all": true,
+      "clients": [
+        "usr_1/c1",
+        "usr_1/c3",
+        "usr_2/c0",
+        "usr_3/c5",
+        "usr_1/c2",
+        "usr_1/c4",
+        "usr_2/c1"
+      ],
+      "summary": {
+        "phones": 2,
+        "computers": 5,
+        "updates_available": 4,
+        "unknown": 1,
+        "newest_known_version": "0.10.0"
+      }
+    },
+    {
+      "id": "older_generation",
+      "devices": [
+        {
+          "state": "DEVICE_STATE_ONLINE",
+          "enrollment_generation": 3,
+          "facts_generation": 2,
+          "facts": {
+            "enrollment_bindings": [
+              "Vt7cR2mXq9LsKe4WzHn0Ug"
+            ]
+          }
+        }
+      ],
+      "reads_all": true,
+      "clients": [
+        "usr_1/c1",
+        "usr_1/c3",
+        "usr_2/c0",
+        "usr_3/c5",
+        "usr_1/c2",
+        "usr_1/c4",
+        "usr_2/c1"
+      ],
+      "summary": {
+        "phones": 2,
+        "computers": 5,
+        "updates_available": 4,
+        "unknown": 1,
+        "newest_known_version": "0.10.0"
+      }
+    },
+    {
+      "id": "bindings_cleared",
+      "devices": [
+        {
+          "state": "DEVICE_STATE_ONLINE",
+          "enrollment_generation": 2,
+          "facts_generation": 2,
+          "facts": {}
+        }
+      ],
+      "reads_all": true,
+      "clients": [
+        "usr_1/c1",
+        "usr_1/c3",
+        "usr_2/c0",
+        "usr_3/c5",
+        "usr_1/c2",
+        "usr_1/c4",
+        "usr_2/c1"
+      ],
+      "summary": {
+        "phones": 2,
+        "computers": 5,
+        "updates_available": 4,
+        "unknown": 1,
+        "newest_known_version": "0.10.0"
+      }
+    },
+    {
+      "id": "other_binding",
+      "devices": [
+        {
+          "state": "DEVICE_STATE_ONLINE",
+          "enrollment_generation": 2,
+          "facts_generation": 2,
+          "facts": {
+            "enrollment_bindings": [
+              "vt7cr2mxq9lske4wzhn0ug"
+            ]
+          }
+        }
+      ],
+      "reads_all": true,
+      "clients": [
+        "usr_1/c1",
+        "usr_1/c3",
+        "usr_2/c0",
+        "usr_3/c5",
+        "usr_1/c2",
+        "usr_1/c4",
+        "usr_2/c1"
+      ],
+      "summary": {
+        "phones": 2,
+        "computers": 5,
+        "updates_available": 4,
+        "unknown": 1,
+        "newest_known_version": "0.10.0"
+      }
+    },
+    {
+      "id": "own_only",
+      "devices": [],
+      "reads_all": false,
+      "clients": [
+        "usr_1/c1",
+        "usr_1/c3",
+        "usr_1/c2",
+        "usr_1/c4"
+      ],
+      "summary": {
+        "phones": 1,
+        "computers": 3,
+        "updates_available": 2,
+        "unknown": 1,
+        "newest_known_version": "0.9.0"
+      }
+    },
+    {
+      "id": "one_user",
+      "devices": [
+        {
+          "state": "DEVICE_STATE_ONLINE",
+          "enrollment_generation": 1,
+          "facts_generation": 1,
+          "facts": {
+            "enrollment_bindings": [
+              "pD3yN8bFj6TaQx1MvGk5Cw"
+            ]
+          }
+        }
+      ],
+      "reads_all": true,
+      "user_id": "usr_2",
+      "clients": [
+        "usr_2/c1"
+      ],
+      "summary": {
+        "computers": 1,
+        "newest_known_version": "0.10.0"
+      }
+    },
+    {
+      "id": "no_known_version",
+      "devices": [
+        {
+          "state": "DEVICE_STATE_ONLINE",
+          "enrollment_generation": 2,
+          "facts_generation": 2,
+          "facts": {
+            "enrollment_bindings": [
+              "Vt7cR2mXq9LsKe4WzHn0Ug"
+            ]
+          }
+        }
+      ],
+      "reads_all": true,
+      "user_id": "usr_3",
+      "clients": [
+        "usr_3/c5"
+      ],
+      "summary": {
+        "phones": 1,
+        "updates_available": 1
       }
     }
   ]

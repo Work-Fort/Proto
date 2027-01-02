@@ -23,7 +23,8 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sentinel/v1;sent
 // Fort no right over the machine: nothing can be started, changed or released with a
 // client_id, and no permission, group, class or rollout names one. An enrolled device
 // reports its app in CheckInRequest instead (ScopeClientInfo). The same machine can be in
-// both lists, and nothing here links them.
+// both lists, unless an enrollment binding leaves it out of this one: see below. No answer
+// links them.
 //
 // Both routes are part of the normal API of the Fort, with the login of the user. They are
 // not under /v1/device/, and take no DeviceCredential or DeviceRequestProof.
@@ -32,6 +33,32 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sentinel/v1;sent
 // others needs devices:read without a scope, because a client is in no group or class.
 //
 // An app signs in and works the same in a Fort without Sentinel. It then reports nothing.
+//
+// Enrollment binding
+// ------------------
+// So that an enrolled computer isn't shown a second time as a connected client, the app and
+// the daemon of the device can send the same random value: the app in
+// ReportConnectedClientRequest.enrollment_binding, and the daemon in
+// DeviceFacts.enrollment_bindings (device_protocol.proto). The app makes it, one for each
+// Fort, and registers it with the daemon through the local socket of the device. It is not
+// an EnrollmentBinding (binding.proto), which says what a credential is for.
+//
+// Sentinel leaves a client out of ListConnectedClientsResponse, and out of its summary, only
+// if all of this is true:
+//   - its client_platform is one of a computer, and never "android"
+//   - its last report, made with the login of its user, has a binding
+//   - a device that is enrolled in the same Fort now has exactly the same binding in the
+//     last facts that it sent for its current enrollment_generation
+// Nothing else is compared, such as a name, a version or an address.
+//
+// It only filters what is shown. It is no proof of who or what the client or the device is,
+// and gives no right over either. Releasing a device clears the bindings of its generation,
+// right when the Fort releases it, and so does a check-in without them. The client is then in
+// the list again by itself, without a new report.
+//
+// A binding is write-only. No answer, list, event, audit entry, error or log has it, also not
+// for the one who sent it, and no answer says that there is one. It is marked debug_redact,
+// but not every logger honors that: never log these requests whole.
 //
 // What it says
 // ------------
@@ -43,10 +70,14 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/sentinel/v1;sent
 // This contract sets no limit to how many clients a user has or how long they are kept.
 //
 // Refusals, as a workfort.common.v1.Problem, are as in enrollment.proto:
-//   400 invalid_request     also a user_id or last_seen_at in a report
+//   400 invalid_request     also a user_id or last_seen_at in a report, a
+//                           latest_known_version without version_checked_at, and a
+//                           client_name or enrollment_binding that isn't as described. The
+//                           Problem never repeats the binding
 //   403 permission_denied   user_id is somebody else, and the caller may not read them
 
-// ConnectedClient is one installed app of one user, as it last reported. Read-only.
+// ConnectedClient is one installed app of one user, as it last reported. Read-only. It never
+// has the enrollment_binding of the report, and doesn't say whether there was one.
 message ConnectedClient {
   // See ReportConnectedClientRequest. Unique only together with user_id.
   string client_id = 1;
@@ -64,6 +95,11 @@ message ConnectedClient {
   google.protobuf.Timestamp version_checked_at = 8;
   // When Sentinel got the last report, by its own clock. Always there.
   google.protobuf.Timestamp last_seen_at = 9;
+  // Reported, as in ReportConnectedClientRequest. Only to show. Empty: not known.
+  string client_name = 10;
+  // Reported, as in ReportConnectedClientRequest. Absent: not known, also when
+  // version_currency is UPDATE_AVAILABLE.
+  optional string latest_known_version = 11;
 }
 
 // ReportConnectedClientRequest says which version an app runs, when it connects to the Fort
@@ -92,6 +128,24 @@ message ReportConnectedClientRequest {
   // When the app last looked for a newer version, by its own clock. Absent: never, and then
   // the currency is UNSPECIFIED.
   google.protobuf.Timestamp version_checked_at = 7;
+  // Name of the computer or phone for people, for example its hostname, or Build.MODEL on
+  // Android. One line of plain text without control characters, at most 200 characters. Only
+  // to show: it identifies nothing, and two clients can have the same. Empty: not known.
+  string client_name = 8;
+  // The newest version that the last successful check found, in the channel that the app was
+  // installed from. Only together with the version_checked_at of that check: without it, this
+  // is refused. Never guessed, and never from another channel whose versions can't be compared
+  // with client_version.
+  //
+  // Absent: not known. That is also fine with UPDATE_AVAILABLE, because some channels only say
+  // that there is an update: Google Play gives an availableVersionCode, and no version name.
+  // Never sent empty.
+  optional string latest_known_version = 9;
+  // See "Enrollment binding". Random, made by the app for this Fort only: 22 to 64 characters
+  // of base64url, from at least 16 bytes. Never the client_id, and never an ID of the
+  // hardware. Write-only: no answer has it. Absent: the app registered none with a daemon, and
+  // the client is always listed. Never sent empty, and ignored on "android".
+  optional string enrollment_binding = 10 [debug_redact = true];
 }
 
 message ReportConnectedClientResponse {
@@ -111,9 +165,39 @@ message ListConnectedClientsRequest {
   string page_token = 3;
 }
 
-// ListConnectedClientsResponse is one page, by user_id and then client_id.
+// ConnectedClientSummary counts clients for the top of the list.
+//
+// It is about exactly the clients that the same request lists on all its pages together: only
+// those that the caller may read, without those that an enrollment binding leaves out, and
+// only those of user_id if that is set. Sentinel works it out before it cuts the pages, and
+// never from more. So a caller without devices:read learns no number or version from the
+// clients of others.
+message ConnectedClientSummary {
+  // Clients on a phone: client_platform is "android".
+  int32 phones = 1;
+  // All others. phones and computers add up to all clients.
+  int32 computers = 2;
+  // version_currency is UPDATE_AVAILABLE.
+  int32 updates_available = 3;
+  // version_currency is UNSPECIFIED. The clients that are in neither this nor
+  // updates_available are UP_TO_DATE.
+  int32 unknown = 4;
+  // The newest latest_known_version of these clients. Absent when none has one, and when they
+  // are from channels whose versions can't be compared. Never worked out from client_version.
+  optional string newest_known_version = 5;
+}
+
+// ListConnectedClientsResponse is one page. The order is always by version_currency, then
+// user_id, then client_id, and page_token continues in it. The currencies are in this order,
+// which isn't the one of their numbers:
+//   1. UPDATE_AVAILABLE
+//   2. UNSPECIFIED, which is not known
+//   3. UP_TO_DATE
 message ListConnectedClientsResponse {
   repeated ConnectedClient clients = 1;
   // Empty on the last page.
   string next_page_token = 2;
+  // Always there, on every page, and never only about the page. The same on all pages, unless
+  // a client or device changed in between.
+  ConnectedClientSummary summary = 3;
 }
