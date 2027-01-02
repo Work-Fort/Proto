@@ -490,6 +490,7 @@ exists here and at least one side still uses a hand-written struct.
 | Adjutant → Flow | schedules | `Schedule`, `ListSchedulesResponse` | Items typed; list wrapper defined |
 | Adjutant → Flow | wake stream, traces, holds, `/ui/health` | existing Flow and common types | Typed |
 | Adjutant → Flow | `GET /v1/items/{id}/attachments` | `ListWorkItemAttachmentsResponse` (`flow/v1/item_attachments.proto`) | Defined |
+| Clients → Flow | upload a file of a work item straight to the object storage (`/v1/items/{id}/attachments/uploads...`); see [Direct uploads in Flow](#direct-uploads-in-flow) | `InitWorkItemAttachmentUploadRequest`, `InitWorkItemAttachmentUploadResponse`, `CommitWorkItemAttachmentUploadRequest` (`flow/v1/item_attachments.proto`) | Defined; new here |
 | Workers → Flow | jobs: run, list, get (`/v1/items/{id}/jobs`) | `RunWorkerJobRequest`, `WorkerJob`, `ListWorkerJobsResponse` (`flow/v1/worker_job.proto`) | Defined; new here |
 | Workers → Flow | the attempt's own tool VM, with an exec token for it (`POST /v1/items/{id}/worker/tool-vm`) | `CreateWorkerToolVmRequest`, `CreateWorkerToolVmResponse` (`flow/v1/worker_tool_vm.proto`) | Defined; new here |
 | Adjutant → Hive | own record, provisioning, applied profile, handoff | `agent_api.proto`, `provisioning.proto` | Defined |
@@ -1585,6 +1586,29 @@ in [`flow_resource_share_events.json`](../contract-tests/flow_resource_share_eve
   directly: never teams, never agents that were in the list, and nobody if it adds more than 5.
   An older Nexus ignores the field and stays quiet.
 
+### Direct uploads in Flow
+
+When Flow keeps its files in an object storage, clients send the bytes of a work item's file
+straight there. The rules are in
+[`item_attachments.proto`](../proto/workfort/flow/v1/item_attachments.proto), with cases in
+[`flow_attachment_uploads.json`](../contract-tests/flow_attachment_uploads.json):
+
+- **Init, `PUT`, commit.** Init gives an `upload_id` and a presigned `upload_url`. The client
+  sends the bytes there, then commits the upload and gets the `WorkItemAttachment`. Flow checks
+  the caller's rights at init and again at commit.
+- **Send `headers` exactly as they are**, without Flow's credentials (`credentials: 'omit'`).
+  Scripts in a browser can't set `Content-Length`; the browser sets it from the body, so the
+  body must have exactly `size_bytes`.
+- **The declared type and hash are claims.** `content_type` never makes a file show inline;
+  only a check of the stored bytes does. `sha256` doesn't prove what is stored.
+- **Commit is idempotent.** After a lost answer, send it again: it is the same attachment.
+- **`upload_url`, `url` and `download_url` are secrets while they work.** `debug_redact` marks
+  them, but not every logger honors it: never log these messages whole.
+- **`url` and `download_url` have two forms.** Relative to Flow's base URL, which can redirect
+  to the storage, or an absolute `https://` URL of the storage. Readers accept both.
+- **The old upload stays.** Without an object storage, and on an older Flow, clients use
+  `POST /v1/items/{id}/attachments`.
+
 ### Runtime settings of Flow
 
 Flow keeps its operational toggles in its database: auto switch, the wake controller and
@@ -2219,7 +2243,7 @@ are in [`enrollment.proto`](../proto/workfort/sentinel/v1/enrollment.proto), wit
 Every registered route, read from the source on 2026-12-24: combine b8279bf, flow
 b448145, hive 315d49a, nexus 267bcbc, pylon 76b6938, sharkfin d7fc007. Other
 services' calls and the calls of web UIs and CLIs are listed together. Flow's
-`/v1/items/{id}/jobs` routes, its `/v1/items/{id}/worker/tool-vm` route, its rule-run retry route, `/v1/instances/{id}/events`,
+`/v1/items/{id}/jobs` routes, its `/v1/items/{id}/attachments/uploads...` routes, its `/v1/items/{id}/worker/tool-vm` route, its rule-run retry route, `/v1/instances/{id}/events`,
 `/v1/instances/{id}/peer-intake...` and `/v1/instances/{id}/peer-intakes...`, `/v1/settings/runtime`,
 `/v1/settings/nexus-origins` its `/v1/resource-share-events` route and its mobile push routes (`/v1/push/sender-info`, `/v1/me/push-registrations...`, `/v1/me/notifications`),
 Sharkfin's `/api/v1/custom-media`, `/api/v1/admin/custom-media`, `/api/v1/admin/external-identities/deactivate` and `.../reactions/custom/{custom_emoji_id}` routes and its `/api/v1/attachments/{id}/check-access` route,
@@ -2242,13 +2266,13 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 
 | Service | Routes | Typed | No type needed | Missing |
 | --- | --- | --- | --- | --- |
-| Flow | 217 | 186 | 31 | 0 |
+| Flow | 219 | 188 | 31 | 0 |
 | Hive | 252 | 218 | 34 | 0 |
 | Nexus | 294 | 237 | 57 | 0 |
 | Combine | 178 | 165 | 13 | 0 |
 | Sharkfin | 184 | 152 | 32 | 0 |
 | Pylon | 74 | 55 | 19 | 0 |
-| **All** | 1199 | 1013 | 186 | 0 |
+| **All** | 1201 | 1015 | 186 | 0 |
 
 ### Flow
 
@@ -2316,6 +2340,8 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | POST | `/v1/items/{id}/approve` | `ApproveWorkItemRequest` → `WorkItem` |
 | GET | `/v1/items/{id}/attachments` | `ListWorkItemAttachmentsResponse` |
 | POST | `/v1/items/{id}/attachments` | file bytes → `WorkItemAttachment` |
+| POST | `/v1/items/{id}/attachments/uploads` | `InitWorkItemAttachmentUploadRequest` → `InitWorkItemAttachmentUploadResponse` |
+| POST | `/v1/items/{id}/attachments/uploads/{upload_id}/commit` | `CommitWorkItemAttachmentUploadRequest` → `WorkItemAttachment` |
 | POST | `/v1/items/{id}/attachments/urls` | `MintAttachmentUrlsRequest` → `MintAttachmentUrlsResponse` |
 | GET | `/v1/items/{id}/attachments/{att_id}` | `WorkItemAttachment` |
 | DELETE | `/v1/items/{id}/attachments/{att_id}` | None: no JSON body |

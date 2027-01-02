@@ -439,7 +439,7 @@ func (x *UpdateWorkItemCommentRequest) GetAttachmentIds() *structpb.ListValue {
 // the file until it expires: don't log it or put it in prompts.
 type WorkItemAttachmentUrl struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// Relative to Flow's base URL.
+	// Relative to Flow's base URL or absolute, like WorkItemAttachment.url.
 	Url           string                 `protobuf:"bytes,1,opt,name=url,proto3" json:"url,omitempty"`
 	UrlExpiresAt  *timestamppb.Timestamp `protobuf:"bytes,2,opt,name=url_expires_at,json=urlExpiresAt,proto3" json:"url_expires_at,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -1064,9 +1064,9 @@ const file_workfort_flow_v1_item_comments_proto_rawDesc = "" +
 	"\x1cUpdateWorkItemCommentRequest\x12\x17\n" +
 	"\x04body\x18\x01 \x01(\tH\x00R\x04body\x88\x01\x01\x12A\n" +
 	"\x0eattachment_ids\x18\x02 \x01(\v2\x1a.google.protobuf.ListValueR\rattachmentIdsB\a\n" +
-	"\x05_body\"k\n" +
-	"\x15WorkItemAttachmentUrl\x12\x10\n" +
-	"\x03url\x18\x01 \x01(\tR\x03url\x12@\n" +
+	"\x05_body\"p\n" +
+	"\x15WorkItemAttachmentUrl\x12\x15\n" +
+	"\x03url\x18\x01 \x01(\tB\x03\x80\x01\x01R\x03url\x12@\n" +
 	"\x0eurl_expires_at\x18\x02 \x01(\v2\x1a.google.protobuf.TimestampR\furlExpiresAt\"p\n" +
 	"\x19MintAttachmentUrlsRequest\x12\x10\n" +
 	"\x03ids\x18\x01 \x03(\tR\x03ids\x12 \n" +
