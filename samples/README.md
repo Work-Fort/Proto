@@ -558,6 +558,7 @@ that have no generated bindings (Scope's Android parser tests,
 | `armory/v1/create_submission_request.json` | `workfort.armory.v1.CreateSubmissionRequest` (`POST /api/v1/submissions`) |
 | `armory/v1/update_submission_request.json` | `workfort.armory.v1.UpdateSubmissionRequest` (`PUT /api/v1/submissions/{id}`, based on revision 1) |
 | `armory/v1/approve_submission_request.json` | `workfort.armory.v1.ApproveSubmissionRequest` (`POST /api/v1/admin/submissions/{id}/approve`) |
+| `armory/v1/approve_submission_request_waiver.json` | `workfort.armory.v1.ApproveSubmissionRequest` (the same, with a waiver of the failed security scan) |
 | `armory/v1/reject_submission_request.json` | `workfort.armory.v1.RejectSubmissionRequest` (`POST /api/v1/admin/submissions/{id}/reject`) |
 | `armory/v1/delist_app_request.json` | `workfort.armory.v1.DelistAppRequest` (`POST /api/v1/admin/apps/{id}/delist`) |
 | `armory/v1/transfer_app_owner_request.json` | `workfort.armory.v1.TransferAppOwnerRequest` (`POST /api/v1/admin/apps/{id}/transfer-owner`) |
@@ -570,7 +571,7 @@ that have no generated bindings (Scope's Android parser tests,
 | `armory/v1/list_my_submissions_response.json` | `workfort.armory.v1.ListMySubmissionsResponse` (`GET /api/v1/submissions/mine`) |
 | `armory/v1/upload_icon_response.json` | `workfort.armory.v1.UploadIconResponse` (`POST /api/v1/icons`) |
 | `armory/v1/list_admin_submissions_response.json` | `workfort.armory.v1.ListAdminSubmissionsResponse` (`GET /api/v1/admin/submissions`: an update with a warning, and a new app without `published_app`) |
-| `armory/v1/get_admin_submission_response.json` | `workfort.armory.v1.GetAdminSubmissionResponse` (`GET /api/v1/admin/submissions/{id}`: an update, with the published app to compare with) |
+| `armory/v1/get_admin_submission_response.json` | `workfort.armory.v1.GetAdminSubmissionResponse` (`GET /api/v1/admin/submissions/{id}`: an update, with the published app to compare with and a failed security scan) |
 | `armory/v1/list_admins_response.json` | `workfort.armory.v1.ListAdminsResponse` (`GET /api/v1/admin/admins`: an admin from the configuration and one added later) |
 | `armory/v1/list_blocked_publishers_response.json` | `workfort.armory.v1.ListBlockedPublishersResponse` (`GET /api/v1/admin/blocked-publishers`) |
 | `armory/v1/list_audit_log_response.json` | `workfort.armory.v1.ListAuditLogResponse` (`GET /api/v1/admin/audit-log`) |

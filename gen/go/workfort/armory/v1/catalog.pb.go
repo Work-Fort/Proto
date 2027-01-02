@@ -1333,6 +1333,10 @@ func (x *CatalogVerifiedPackage) GetLoadedVersion() string {
 // can be older or delisted, a client compares its installations with AdvisoryFeed in
 // advisory.proto, and tells nobody what it has installed.
 //
+// In a submission or its review (api.proto) it is about the latest revision instead, which may
+// not be published, and only the owner and admins see it there. Then installs_paused pauses
+// nothing by itself.
+//
 // catalog_meta.version, which the ETag of catalog.json comes from, and
 // catalog_meta.updated_at change in the same transaction as the record, waiver or advisory,
 // and only if this message changes for an entry that is published. The first release that

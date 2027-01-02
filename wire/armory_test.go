@@ -70,6 +70,15 @@ func armorySamples() map[string]proto.Message {
 	}
 	review.Submission.App.Version = "0.2.0"
 	review.Submission.App.Container.Image = "ghcr.io/example-org/example-app:0.2.0@sha256:" + strings.Repeat("fedcba9876543210", 4)
+	review.SecurityScan = &armoryv1.CatalogSecurityScan{
+		Status: "failed", ScannerVersion: "1.4.0", PolicyVersion: "1.0.0", DbVersion: created, ScannedAt: updated,
+		SeverityCounts: &armoryv1.SecurityScanSeverityCounts{High: 1}, MissingCoverage: []string{"static_content"},
+		Findings: []*armoryv1.SecurityScanFinding{{
+			Code: "CVE-2026-12345", Category: "vulnerability", Severity: armoryv1.SecurityScanSeverity_SECURITY_SCAN_SEVERITY_HIGH,
+			Summary: "A crafted certificate can crash the process.",
+		}},
+	}
+	review.Submission.SecurityScan = review.SecurityScan
 	newApp := &armoryv1.AdminSubmissionReview{Submission: &armoryv1.Submission{
 		Id: "sub_1", Status: "pending", Revision: 2, App: submitted, CreatedAt: created, UpdatedAt: updated,
 		SubmitterGithubId: 583231, SubmitterGithubLogin: "example-user",
@@ -94,6 +103,9 @@ func armorySamples() map[string]proto.Message {
 			App: submitted, IconSha256: proto.String(icon), Note: proto.String("Pinned the image"), ExpectedRevision: proto.Uint32(1),
 		},
 		"armory/v1/approve_submission_request.json": &armoryv1.ApproveSubmissionRequest{Revision: 2, Note: proto.String("Welcome")},
+		"armory/v1/approve_submission_request_waiver.json": &armoryv1.ApproveSubmissionRequest{
+			Revision: 1, Note: proto.String("Welcome"), SecurityWaiverReason: proto.String("The vulnerable function is never called."),
+		},
 		"armory/v1/reject_submission_request.json":  &armoryv1.RejectSubmissionRequest{Revision: 2, Reason: "The image is not public"},
 		"armory/v1/delist_app_request.json":         &armoryv1.DelistAppRequest{Reason: "No longer maintained"},
 		"armory/v1/transfer_app_owner_request.json": &armoryv1.TransferAppOwnerRequest{GithubUserId: 583231, GithubLogin: "example-user"},

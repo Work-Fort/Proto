@@ -302,8 +302,14 @@ message ApproveSubmissionRequest {
   // The revision the admin reviewed, from 1. If it is not the latest, or the
   // submission is no longer pending, Armory answers 409 and publishes nothing.
   uint32 revision = 1;
-  // Message to the publisher.
+  // Message to the publisher. It never waives anything.
   optional string note = 2;
+  // Why the admin publishes the revision although its current security scan is "failed".
+  // Setting it is the waiver: it counts only for the exact entry_digest of this revision, and
+  // the audit log keeps it. Absent gives none. Not empty, at most 500 characters, and written
+  // for the public: it becomes CatalogSecurityScan.waiver_disclosure. Armory never takes a
+  // waiver from note.
+  optional string security_waiver_reason = 3 [json_name = "security_waiver_reason"];
 }
 
 // RejectSubmissionRequest refuses one exact revision.
@@ -399,6 +405,11 @@ message Submission {
   // The account that submitted it. Absent if an Armory from before accounts stored it and the
   // submitter linked none.
   optional AccountIdentity submitter_account = 13 [json_name = "submitter_account"];
+  // What the current security scan of the latest revision found ("Which scan is current" in
+  // security_scan.proto), never one of an older revision. Absent means that there is none or
+  // that the caller may not read it: never "passed". Only for those who may read
+  // verifications, in every response. app.security_scan stays absent.
+  optional CatalogSecurityScan security_scan = 14 [json_name = "security_scan"];
 }
 
 // VerificationSummary is a stored result in short. It is private, like the report
@@ -554,6 +565,9 @@ message AdminSubmissionReview {
   // candidate shell, in the order of submission.verifications. A platform without one
   // wasn't tested there. The results themselves are in submission.verifications.
   repeated VerificationComparison verification_comparisons = 4 [json_name = "verification_comparisons"];
+  // The same as submission.security_scan: about the latest revision, not published_app.
+  // Absent means that there is none, never "passed".
+  optional CatalogSecurityScan security_scan = 5 [json_name = "security_scan"];
 }
 
 // ListCandidateRegressionsRequest asks which published apps got worse in a candidate
@@ -789,6 +803,8 @@ message WorkflowSubmission {
   reserved 12;
   // As Submission.submitter_account.
   optional AccountIdentity submitter_account = 13 [json_name = "submitter_account"];
+  // As Submission.security_scan. workflow.security_scan stays absent.
+  optional CatalogSecurityScan security_scan = 14 [json_name = "security_scan"];
 }
 
 // SubmitWorkflowRequest submits a new workflow or a new version of one that the caller owns
@@ -848,6 +864,11 @@ message WorkflowReview {
   // About the latest revision, such as "previously_delisted" or "icon_changed". Never one
   // about verifications.
   repeated ReviewWarning warnings = 3;
+  // 4 is AdminSubmissionReview.verification_comparisons. Workflows have none.
+  reserved 4;
+  // The same as submission.security_scan: about the latest revision, not published_workflow.
+  // Absent means that there is none, never "passed".
+  optional CatalogSecurityScan security_scan = 5 [json_name = "security_scan"];
 }
 
 // WorkflowReviewResponse is the response of GET /api/v1/admin/workflow-submissions/{id}.

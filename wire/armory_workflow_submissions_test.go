@@ -51,6 +51,9 @@ func TestArmoryWorkflowSubmissionBodies(t *testing.T) {
 	checkReview := func(t *testing.T, r *armoryv1.WorkflowReview) {
 		t.Helper()
 		checkWorkflow(t, r.GetSubmission().GetWorkflow())
+		if !proto.Equal(r.SecurityScan, r.GetSubmission().SecurityScan) {
+			t.Error("the review has another security_scan than its submission")
+		}
 		if r.PublishedWorkflow != nil {
 			checkWorkflow(t, r.PublishedWorkflow)
 		}

@@ -56,6 +56,20 @@ describe("submitting and reviewing workflows", () => {
     expect(first.review?.warnings).toEqual([]);
   });
 
+  it("has the security scan of the latest revision beside the workflow", () => {
+    const { review } = fromJson(proto.WorkflowReviewResponseSchema, bodyOf("review-update"));
+    expect(review?.securityScan?.status).toBe("failed");
+    expect(review?.submission?.securityScan).toEqual(review?.securityScan);
+    expect([review?.submission?.workflow?.securityScan, review?.publishedWorkflow?.securityScan]).toEqual([undefined, undefined]);
+    const approved = fromJson(proto.WorkflowSubmissionResponseSchema, bodyOf("approved")).submission?.securityScan;
+    expect([approved?.status, approved?.waived, approved?.waiverDisclosure]).toEqual([
+      "failed",
+      true,
+      "The step only reads text that the same person wrote.",
+    ]);
+    expect(fromJson(proto.WorkflowReviewResponseSchema, bodyOf("review-new")).review?.securityScan).toBeUndefined();
+  });
+
   it("reads who submitted it by account or by GitHub ID", () => {
     const [byAccount, byGithub] = fromJson(proto.ListMyWorkflowSubmissionsResponseSchema, bodyOf("mine")).items;
     expect([byAccount?.submitterAccount?.key?.subject, byAccount?.submitterGithubId]).toEqual(["5f0c8a7e-user", 0n]);
