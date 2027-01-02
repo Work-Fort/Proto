@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Contract vectors for submitting and reviewing workflows. See WorkflowSubmission in proto/workfort/armory/v1/api.proto. `bodies` are requests and responses as the wire helpers write them, without what is unset or empty. `armory_written` are the members that a request must not have. A `bundle` or `published_bundle` is the exact text whose SHA-256 and size in UTF-8 the workflow beside it has. The workflows are those of armory_workflows_v1.json, and the bundles those of flow_template_import_v1.json.",
+  "description": "Contract vectors for submitting and reviewing workflows. See WorkflowSubmission in proto/workfort/armory/v1/api.proto. `bodies` are requests and responses as the wire helpers write them, without what is unset or empty. `armory_written` are the members that a request must not have. A `bundle` or `published_bundle` is the exact text whose SHA-256 and size in UTF-8 the workflow beside it has. The workflows are those of armory_workflows_v1.json, and the bundles those of flow_template_import_v1.json. A security_scan is an example; \"approved\" has one with a waiver.",
   "armory_written": {
     "workflow": [
       "bundle_digest",
@@ -269,7 +269,26 @@
             "handle": "example-user",
             "display_name": "Example User"
           },
-          "icon_sha256": "89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567"
+          "icon_sha256": "89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567",
+          "security_scan": {
+            "status": "failed",
+            "scanner_version": "1.4.0",
+            "policy_version": "1.0.0",
+            "db_version": "2027-01-02T00:00:00Z",
+            "scanned_at": "2027-01-02T03:30:00Z",
+            "severity_counts": {
+              "high": 1
+            },
+            "findings": [
+              {
+                "code": "prompt_injection",
+                "category": "prompt_injection",
+                "severity": "SECURITY_SCAN_SEVERITY_HIGH",
+                "summary": "A step follows instructions from text that it reads.",
+                "location": "/steps/1/prompt"
+              }
+            ]
+          }
         },
         "bundle": "{\"description\":\"Plan a change, review it and release it.\\nA person approves every release.\",\"hooks\":[{\"action\":\"require_commits\",\"adapter_type\":\"git-forge\",\"transition\":\"submit\"},{\"action\":\"submit_job\",\"adapter_type\":\"nexus\",\"job_slot\":\"checks\",\"transition\":\"submit\"},{\"action\":\"merge_pr\",\"adapter_type\":\"git-forge\",\"transition\":\"release\"},{\"action\":\"post_message\",\"adapter_type\":\"chat\",\"channel_slot\":\"news\",\"mention_field\":\"requester\",\"text\":\"Released: {{item.title}} ({{item.fields.risk | default('no')}} risk)\",\"transition\":\"release\"},{\"action\":\"close_without_publishing\",\"adapter_type\":\"flow\",\"transition\":\"drop\"}],\"key\":\"release-approval\",\"name\":\"Release approval\",\"preview_screens\":[{\"items\":[{\"fields\":[{\"key\":\"risk\",\"text\":\"low\"},{\"key\":\"checks\",\"text_list\":{\"items\":[\"Tests pass\",\"Notes written\"]}},{\"key\":\"progress\",\"number\":\"87.5\"},{\"boolean\":false,\"key\":\"announce\"}],\"priority\":\"high\",\"step\":\"approval\",\"tags\":[\"search\"],\"title\":\"Faster search — Größe 😀\"},{\"step\":\"planned\",\"title\":\"New sign-in page\"}],\"kind\":\"board\",\"name\":\"All releases\"},{\"items\":[{\"step\":\"approval\",\"title\":\"Shorter start page\"}],\"kind\":\"list\",\"name\":\"Waiting for approval\"},{\"items\":[{\"fields\":[{\"key\":\"notes\",\"text\":\"Works with **large** files.\\nNeeds a guide.\"}],\"step\":\"in_progress\",\"title\":\"Export as a table\"}],\"kind\":\"item\",\"name\":\"One release\"},{\"items\":[{\"fields\":[{\"key\":\"risk\",\"text\":\"high\"}],\"step\":\"planned\",\"title\":\"Dark colors\"}],\"kind\":\"form\",\"name\":\"New release\"}],\"schema_version\":1,\"slots\":[{\"key\":\"approvers\",\"kind\":\"role\",\"label\":\"Who approves a release\"},{\"key\":\"reviewer\",\"kind\":\"agent\",\"label\":\"Agent that reviews changes\"},{\"description\":\"Gets a message for every release.\",\"key\":\"news\",\"kind\":\"channel\",\"label\":\"Channel for updates\"},{\"key\":\"checks\",\"kind\":\"job\",\"label\":\"Job that runs the checks\",\"optional\":true}],\"starter_rules\":[{\"actions\":[{\"wake\":{\"agent_slot\":\"reviewer\",\"prompt\":\"This item has not moved for a day. Find out why.\"}}],\"after\":\"24h\",\"cooldown\":\"24h\",\"key\":\"nudge\",\"on\":\"item.stale\",\"when\":\"item.step == \\\"in_progress\\\"\"},{\"actions\":[{\"gate_card\":{\"allow_other\":true,\"channel_slot\":\"news\",\"options\":[{\"action\":\"approve\",\"label\":\"Release it\",\"transition\":\"release\"}],\"question\":\"{{team}}: release {{item.title}}?\"}},{\"optional\":true,\"update_fields\":{\"fields\":{\"asked\":\"yes\"}}}],\"failure_notice\":\"Could not ask about {{item.title}}: {{error}}\",\"key\":\"ask\",\"on\":\"item.entered_step\",\"vars\":{\"team\":\"Release\"},\"when\":\"step == \\\"approval\\\"\"}],\"steps\":[{\"key\":\"planned\",\"name\":\"Planned\",\"timed_wake\":{\"at_field\":\"due_on\",\"default_time_utc\":\"08:00\",\"only_in_step\":false,\"prompt\":\"{{item.title}} ({{work_item_id}}) is due today. Start it or say why not.\"},\"type\":\"task\"},{\"key\":\"in_progress\",\"name\":\"In progress\",\"timed_wake\":{\"agent_slot\":\"reviewer\",\"at_field\":\"remind_at\",\"prompt\":\"Ask how {{item.title}} is going.\"},\"type\":\"task\"},{\"approval\":{\"approver_role_slot\":\"approvers\",\"human_only\":true,\"mode\":\"any\",\"no_self_approval\":true,\"rejection_step\":\"in_progress\",\"required_approvers\":1,\"subject_kind\":\"work_item_content\"},\"key\":\"approval\",\"name\":\"Approval\",\"type\":\"gate\"},{\"key\":\"released\",\"name\":\"Released\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"planned\",\"key\":\"start\",\"name\":\"Start\",\"to_step\":\"in_progress\"},{\"from_step\":\"in_progress\",\"guard\":\"item.fields.risk != \\\"high\\\" || size(item.fields.checks) > 0\",\"key\":\"submit\",\"name\":\"Submit for approval\",\"to_step\":\"approval\"},{\"from_step\":\"approval\",\"key\":\"release\",\"name\":\"Release\",\"required_role_slot\":\"approvers\",\"to_step\":\"released\"},{\"from_step\":\"planned\",\"key\":\"drop\",\"name\":\"Close\",\"to_step\":\"released\"}],\"ui_config\":{\"card_fields\":[\"priority\",\"risk\"],\"collapsed_steps\":[\"released\"],\"content_blocks\":[{\"fields\":[\"risk\",\"announce\"],\"type\":\"facts\"},{\"label\":\"What to do\",\"text\":\"Fill in the **checks** before you submit.\",\"type\":\"text\"},{\"field\":\"checks\",\"label\":\"Checks\",\"type\":\"checklist\"},{\"field\":\"progress\",\"type\":\"progress\"},{\"type\":\"images\"},{\"links\":[{\"label\":\"Release guide\",\"url\":\"https://example.org/releases\"}],\"type\":\"links\"},{\"field\":\"notes\",\"label\":\"Notes\",\"type\":\"response\"}],\"default_view\":\"kanban\",\"field_hints\":[{\"key\":\"risk\",\"label\":\"Risk\",\"options\":[\"low\",\"high\"],\"required\":true,\"type\":\"enum\"},{\"key\":\"checks\",\"label\":\"Checks\",\"type\":\"string_list\"},{\"key\":\"progress\",\"label\":\"Progress\",\"type\":\"number\"},{\"key\":\"announce\",\"label\":\"Announce it\",\"type\":\"boolean\"},{\"key\":\"notes\",\"label\":\"Notes\",\"type\":\"markdown\"}],\"table_columns\":[\"title\",\"step\",\"risk\"],\"views\":[\"kanban\",\"list\"]}}"
       }
@@ -344,7 +363,28 @@
           "updated_at": "2027-01-03T03:04:05Z",
           "submitter_github_id": "583231",
           "submitter_github_login": "example-user",
-          "review_note": "Welcome"
+          "review_note": "Welcome",
+          "security_scan": {
+            "status": "failed",
+            "scanner_version": "1.4.0",
+            "policy_version": "1.0.0",
+            "db_version": "2027-01-02T00:00:00Z",
+            "scanned_at": "2027-01-02T03:30:00Z",
+            "severity_counts": {
+              "high": 1
+            },
+            "waived": true,
+            "waiver_disclosure": "The step only reads text that the same person wrote.",
+            "findings": [
+              {
+                "code": "prompt_injection",
+                "category": "prompt_injection",
+                "severity": "SECURITY_SCAN_SEVERITY_HIGH",
+                "summary": "A step follows instructions from text that it reads.",
+                "location": "/steps/1/prompt"
+              }
+            ]
+          }
         }
       }
     },
@@ -617,7 +657,26 @@
               "handle": "example-user",
               "display_name": "Example User"
             },
-            "icon_sha256": "89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567"
+            "icon_sha256": "89abcdef0123456789abcdef0123456789abcdef0123456789abcdef01234567",
+            "security_scan": {
+              "status": "failed",
+              "scanner_version": "1.4.0",
+              "policy_version": "1.0.0",
+              "db_version": "2027-01-02T00:00:00Z",
+              "scanned_at": "2027-01-02T03:30:00Z",
+              "severity_counts": {
+                "high": 1
+              },
+              "findings": [
+                {
+                  "code": "prompt_injection",
+                  "category": "prompt_injection",
+                  "severity": "SECURITY_SCAN_SEVERITY_HIGH",
+                  "summary": "A step follows instructions from text that it reads.",
+                  "location": "/steps/1/prompt"
+                }
+              ]
+            }
           },
           "published_workflow": {
             "id": "release-approval",
@@ -678,7 +737,26 @@
               "code": "icon_changed",
               "message": "icon: added"
             }
-          ]
+          ],
+          "security_scan": {
+            "status": "failed",
+            "scanner_version": "1.4.0",
+            "policy_version": "1.0.0",
+            "db_version": "2027-01-02T00:00:00Z",
+            "scanned_at": "2027-01-02T03:30:00Z",
+            "severity_counts": {
+              "high": 1
+            },
+            "findings": [
+              {
+                "code": "prompt_injection",
+                "category": "prompt_injection",
+                "severity": "SECURITY_SCAN_SEVERITY_HIGH",
+                "summary": "A step follows instructions from text that it reads.",
+                "location": "/steps/1/prompt"
+              }
+            ]
+          }
         },
         "bundle": "{\"description\":\"Plan a change, review it and release it.\\nA person approves every release.\",\"hooks\":[{\"action\":\"require_commits\",\"adapter_type\":\"git-forge\",\"transition\":\"submit\"},{\"action\":\"submit_job\",\"adapter_type\":\"nexus\",\"job_slot\":\"checks\",\"transition\":\"submit\"},{\"action\":\"merge_pr\",\"adapter_type\":\"git-forge\",\"transition\":\"release\"},{\"action\":\"post_message\",\"adapter_type\":\"chat\",\"channel_slot\":\"news\",\"mention_field\":\"requester\",\"text\":\"Released: {{item.title}} ({{item.fields.risk | default('no')}} risk)\",\"transition\":\"release\"},{\"action\":\"close_without_publishing\",\"adapter_type\":\"flow\",\"transition\":\"drop\"}],\"key\":\"release-approval\",\"name\":\"Release approval\",\"preview_screens\":[{\"items\":[{\"fields\":[{\"key\":\"risk\",\"text\":\"low\"},{\"key\":\"checks\",\"text_list\":{\"items\":[\"Tests pass\",\"Notes written\"]}},{\"key\":\"progress\",\"number\":\"87.5\"},{\"boolean\":false,\"key\":\"announce\"}],\"priority\":\"high\",\"step\":\"approval\",\"tags\":[\"search\"],\"title\":\"Faster search — Größe 😀\"},{\"step\":\"planned\",\"title\":\"New sign-in page\"}],\"kind\":\"board\",\"name\":\"All releases\"},{\"items\":[{\"step\":\"approval\",\"title\":\"Shorter start page\"}],\"kind\":\"list\",\"name\":\"Waiting for approval\"},{\"items\":[{\"fields\":[{\"key\":\"notes\",\"text\":\"Works with **large** files.\\nNeeds a guide.\"}],\"step\":\"in_progress\",\"title\":\"Export as a table\"}],\"kind\":\"item\",\"name\":\"One release\"},{\"items\":[{\"fields\":[{\"key\":\"risk\",\"text\":\"high\"}],\"step\":\"planned\",\"title\":\"Dark colors\"}],\"kind\":\"form\",\"name\":\"New release\"}],\"schema_version\":1,\"slots\":[{\"key\":\"approvers\",\"kind\":\"role\",\"label\":\"Who approves a release\"},{\"key\":\"reviewer\",\"kind\":\"agent\",\"label\":\"Agent that reviews changes\"},{\"description\":\"Gets a message for every release.\",\"key\":\"news\",\"kind\":\"channel\",\"label\":\"Channel for updates\"},{\"key\":\"checks\",\"kind\":\"job\",\"label\":\"Job that runs the checks\",\"optional\":true}],\"starter_rules\":[{\"actions\":[{\"wake\":{\"agent_slot\":\"reviewer\",\"prompt\":\"This item has not moved for a day. Find out why.\"}}],\"after\":\"24h\",\"cooldown\":\"24h\",\"key\":\"nudge\",\"on\":\"item.stale\",\"when\":\"item.step == \\\"in_progress\\\"\"},{\"actions\":[{\"gate_card\":{\"allow_other\":true,\"channel_slot\":\"news\",\"options\":[{\"action\":\"approve\",\"label\":\"Release it\",\"transition\":\"release\"}],\"question\":\"{{team}}: release {{item.title}}?\"}},{\"optional\":true,\"update_fields\":{\"fields\":{\"asked\":\"yes\"}}}],\"failure_notice\":\"Could not ask about {{item.title}}: {{error}}\",\"key\":\"ask\",\"on\":\"item.entered_step\",\"vars\":{\"team\":\"Release\"},\"when\":\"step == \\\"approval\\\"\"}],\"steps\":[{\"key\":\"planned\",\"name\":\"Planned\",\"timed_wake\":{\"at_field\":\"due_on\",\"default_time_utc\":\"08:00\",\"only_in_step\":false,\"prompt\":\"{{item.title}} ({{work_item_id}}) is due today. Start it or say why not.\"},\"type\":\"task\"},{\"key\":\"in_progress\",\"name\":\"In progress\",\"timed_wake\":{\"agent_slot\":\"reviewer\",\"at_field\":\"remind_at\",\"prompt\":\"Ask how {{item.title}} is going.\"},\"type\":\"task\"},{\"approval\":{\"approver_role_slot\":\"approvers\",\"human_only\":true,\"mode\":\"any\",\"no_self_approval\":true,\"rejection_step\":\"in_progress\",\"required_approvers\":1,\"subject_kind\":\"work_item_content\"},\"key\":\"approval\",\"name\":\"Approval\",\"type\":\"gate\"},{\"key\":\"released\",\"name\":\"Released\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"planned\",\"key\":\"start\",\"name\":\"Start\",\"to_step\":\"in_progress\"},{\"from_step\":\"in_progress\",\"guard\":\"item.fields.risk != \\\"high\\\" || size(item.fields.checks) > 0\",\"key\":\"submit\",\"name\":\"Submit for approval\",\"to_step\":\"approval\"},{\"from_step\":\"approval\",\"key\":\"release\",\"name\":\"Release\",\"required_role_slot\":\"approvers\",\"to_step\":\"released\"},{\"from_step\":\"planned\",\"key\":\"drop\",\"name\":\"Close\",\"to_step\":\"released\"}],\"ui_config\":{\"card_fields\":[\"priority\",\"risk\"],\"collapsed_steps\":[\"released\"],\"content_blocks\":[{\"fields\":[\"risk\",\"announce\"],\"type\":\"facts\"},{\"label\":\"What to do\",\"text\":\"Fill in the **checks** before you submit.\",\"type\":\"text\"},{\"field\":\"checks\",\"label\":\"Checks\",\"type\":\"checklist\"},{\"field\":\"progress\",\"type\":\"progress\"},{\"type\":\"images\"},{\"links\":[{\"label\":\"Release guide\",\"url\":\"https://example.org/releases\"}],\"type\":\"links\"},{\"field\":\"notes\",\"label\":\"Notes\",\"type\":\"response\"}],\"default_view\":\"kanban\",\"field_hints\":[{\"key\":\"risk\",\"label\":\"Risk\",\"options\":[\"low\",\"high\"],\"required\":true,\"type\":\"enum\"},{\"key\":\"checks\",\"label\":\"Checks\",\"type\":\"string_list\"},{\"key\":\"progress\",\"label\":\"Progress\",\"type\":\"number\"},{\"key\":\"announce\",\"label\":\"Announce it\",\"type\":\"boolean\"},{\"key\":\"notes\",\"label\":\"Notes\",\"type\":\"markdown\"}],\"table_columns\":[\"title\",\"step\",\"risk\"],\"views\":[\"kanban\",\"list\"]}}",
         "published_bundle": "{\"description\":\"Plan a change, review it and release it.\\nA person approves every release.\",\"hooks\":[{\"action\":\"require_commits\",\"adapter_type\":\"git-forge\",\"transition\":\"submit\"},{\"action\":\"submit_job\",\"adapter_type\":\"nexus\",\"job_slot\":\"checks\",\"transition\":\"submit\"},{\"action\":\"merge_pr\",\"adapter_type\":\"git-forge\",\"transition\":\"release\"},{\"action\":\"post_message\",\"adapter_type\":\"chat\",\"channel_slot\":\"news\",\"mention_field\":\"requester\",\"text\":\"Released: {{item.title}} ({{item.fields.risk | default('no')}} risk)\",\"transition\":\"release\"},{\"action\":\"close_without_publishing\",\"adapter_type\":\"flow\",\"transition\":\"drop\"}],\"key\":\"release-approval\",\"name\":\"Release approval\",\"preview_screens\":[{\"items\":[{\"fields\":[{\"key\":\"risk\",\"text\":\"low\"},{\"key\":\"checks\",\"text_list\":{\"items\":[\"Tests pass\",\"Notes written\"]}},{\"key\":\"progress\",\"number\":\"87.5\"},{\"boolean\":false,\"key\":\"announce\"}],\"priority\":\"high\",\"step\":\"approval\",\"tags\":[\"search\"],\"title\":\"Faster search — Größe 😀\"},{\"step\":\"planned\",\"title\":\"New sign-in page\"}],\"kind\":\"board\",\"name\":\"All releases\"},{\"items\":[{\"step\":\"approval\",\"title\":\"Shorter start page\"}],\"kind\":\"list\",\"name\":\"Waiting for approval\"},{\"items\":[{\"fields\":[{\"key\":\"notes\",\"text\":\"Works with **large** files.\\nNeeds a guide.\"}],\"step\":\"in_progress\",\"title\":\"Export as a table\"}],\"kind\":\"item\",\"name\":\"One release\"},{\"items\":[{\"fields\":[{\"key\":\"risk\",\"text\":\"high\"}],\"step\":\"planned\",\"title\":\"Dark colors\"}],\"kind\":\"form\",\"name\":\"New release\"}],\"schema_version\":1,\"slots\":[{\"key\":\"approvers\",\"kind\":\"role\",\"label\":\"Who approves a release\"},{\"key\":\"reviewer\",\"kind\":\"agent\",\"label\":\"Agent that reviews changes\"},{\"description\":\"Gets a message for every release.\",\"key\":\"news\",\"kind\":\"channel\",\"label\":\"Channel for updates\"},{\"key\":\"checks\",\"kind\":\"job\",\"label\":\"Job that runs the checks\",\"optional\":true}],\"starter_rules\":[{\"actions\":[{\"wake\":{\"agent_slot\":\"reviewer\",\"prompt\":\"This item has not moved for a day. Find out why.\"}}],\"after\":\"24h\",\"cooldown\":\"24h\",\"key\":\"nudge\",\"on\":\"item.stale\",\"when\":\"item.step == \\\"in_progress\\\"\"},{\"actions\":[{\"gate_card\":{\"allow_other\":true,\"channel_slot\":\"news\",\"options\":[{\"action\":\"approve\",\"label\":\"Release it\",\"transition\":\"release\"}],\"question\":\"{{team}}: release {{item.title}}?\"}},{\"optional\":true,\"update_fields\":{\"fields\":{\"asked\":\"yes\"}}}],\"failure_notice\":\"Could not ask about {{item.title}}: {{error}}\",\"key\":\"ask\",\"on\":\"item.entered_step\",\"vars\":{\"team\":\"Release\"},\"when\":\"step == \\\"approval\\\"\"}],\"steps\":[{\"key\":\"planned\",\"name\":\"Planned\",\"timed_wake\":{\"at_field\":\"due_on\",\"default_time_utc\":\"08:00\",\"only_in_step\":false,\"prompt\":\"{{item.title}} ({{work_item_id}}) is due today. Start it or say why not.\"},\"type\":\"task\"},{\"key\":\"in_progress\",\"name\":\"In progress\",\"timed_wake\":{\"agent_slot\":\"reviewer\",\"at_field\":\"remind_at\",\"prompt\":\"Ask how {{item.title}} is going.\"},\"type\":\"task\"},{\"approval\":{\"approver_role_slot\":\"approvers\",\"human_only\":true,\"mode\":\"any\",\"no_self_approval\":true,\"rejection_step\":\"in_progress\",\"required_approvers\":1,\"subject_kind\":\"work_item_content\"},\"key\":\"approval\",\"name\":\"Approval\",\"type\":\"gate\"},{\"key\":\"released\",\"name\":\"Released\",\"type\":\"task\"}],\"transitions\":[{\"from_step\":\"planned\",\"key\":\"start\",\"name\":\"Start\",\"to_step\":\"in_progress\"},{\"from_step\":\"in_progress\",\"guard\":\"item.fields.risk != \\\"high\\\" || size(item.fields.checks) > 0\",\"key\":\"submit\",\"name\":\"Submit for approval\",\"to_step\":\"approval\"},{\"from_step\":\"approval\",\"key\":\"release\",\"name\":\"Release\",\"required_role_slot\":\"approvers\",\"to_step\":\"released\"},{\"from_step\":\"planned\",\"key\":\"drop\",\"name\":\"Close\",\"to_step\":\"released\"}],\"ui_config\":{\"card_fields\":[\"priority\",\"risk\"],\"collapsed_steps\":[\"released\"],\"content_blocks\":[{\"fields\":[\"risk\",\"announce\"],\"type\":\"facts\"},{\"label\":\"What to do\",\"text\":\"Fill in the **checks** before you submit.\",\"type\":\"text\"},{\"field\":\"checks\",\"label\":\"Checks\",\"type\":\"checklist\"},{\"field\":\"progress\",\"type\":\"progress\"},{\"type\":\"images\"},{\"links\":[{\"label\":\"Release guide\",\"url\":\"https://example.org/releases\"}],\"type\":\"links\"},{\"field\":\"notes\",\"label\":\"Notes\",\"type\":\"response\"}],\"default_view\":\"kanban\",\"field_hints\":[{\"key\":\"risk\",\"label\":\"Risk\",\"options\":[\"low\",\"high\"],\"required\":true,\"type\":\"enum\"},{\"key\":\"checks\",\"label\":\"Checks\",\"type\":\"string_list\"},{\"key\":\"progress\",\"label\":\"Progress\",\"type\":\"number\"},{\"key\":\"announce\",\"label\":\"Announce it\",\"type\":\"boolean\"},{\"key\":\"notes\",\"label\":\"Notes\",\"type\":\"markdown\"}],\"table_columns\":[\"title\",\"step\",\"risk\"],\"views\":[\"kanban\",\"list\"]}}"

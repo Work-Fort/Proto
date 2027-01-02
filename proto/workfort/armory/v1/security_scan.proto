@@ -137,7 +137,9 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/armory/v1;armory
 // ----------------
 // Reports, records and evidence are only for the owner of the submission and admins.
 // Everyone sees CatalogSecurityScan in catalog.proto, and nothing else. It has the findings
-// of the current report, so a scanner writes every finding for the public.
+// of the current report, so a scanner writes every finding for the public. Before a revision
+// is published, only the owner of the submission and admins see it, in Submission,
+// WorkflowSubmission and their reviews in api.proto.
 //
 // Cases: contract-tests/armory_security_scan_v1.json.
 

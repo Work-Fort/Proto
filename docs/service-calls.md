@@ -1418,6 +1418,10 @@ cases in [`armory_security_scan_v1.json`](../contract-tests/armory_security_scan
   passed. A waiver is shown with its reason and leaves the status "failed". It is in no
   `entry_digest`, so a new scan changes the `ETag` but not what an installation is pinned
   to. It uninstalls nothing.
+- **Review.** `security_scan` of a submission and of its review is the same summary for the
+  latest revision, for the owner and admins. An admin who publishes a revision with the
+  status "failed" gives `security_waiver_reason` in `ApproveSubmissionRequest`, apart from
+  `note`. It is public, is in the audit log and counts only for that `entry_digest`.
 - **Paused installs.** `installs_paused` is true while a published entry has a critical
   finding without a waiver. Then installers start no new install and show a warning, with
   `advisory_id` and `advisory_summary` if they are set. What is installed keeps running.

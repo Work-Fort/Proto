@@ -1049,10 +1049,16 @@ type ApproveSubmissionRequest struct {
 	// The revision the admin reviewed, from 1. If it is not the latest, or the
 	// submission is no longer pending, Armory answers 409 and publishes nothing.
 	Revision uint32 `protobuf:"varint,1,opt,name=revision,proto3" json:"revision,omitempty"`
-	// Message to the publisher.
-	Note          *string `protobuf:"bytes,2,opt,name=note,proto3,oneof" json:"note,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// Message to the publisher. It never waives anything.
+	Note *string `protobuf:"bytes,2,opt,name=note,proto3,oneof" json:"note,omitempty"`
+	// Why the admin publishes the revision although its current security scan is "failed".
+	// Setting it is the waiver: it counts only for the exact entry_digest of this revision, and
+	// the audit log keeps it. Absent gives none. Not empty, at most 500 characters, and written
+	// for the public: it becomes CatalogSecurityScan.waiver_disclosure. Armory never takes a
+	// waiver from note.
+	SecurityWaiverReason *string `protobuf:"bytes,3,opt,name=security_waiver_reason,proto3,oneof" json:"security_waiver_reason,omitempty"`
+	unknownFields        protoimpl.UnknownFields
+	sizeCache            protoimpl.SizeCache
 }
 
 func (x *ApproveSubmissionRequest) Reset() {
@@ -1095,6 +1101,13 @@ func (x *ApproveSubmissionRequest) GetRevision() uint32 {
 func (x *ApproveSubmissionRequest) GetNote() string {
 	if x != nil && x.Note != nil {
 		return *x.Note
+	}
+	return ""
+}
+
+func (x *ApproveSubmissionRequest) GetSecurityWaiverReason() string {
+	if x != nil && x.SecurityWaiverReason != nil {
+		return *x.SecurityWaiverReason
 	}
 	return ""
 }
@@ -1543,8 +1556,13 @@ type Submission struct {
 	// The account that submitted it. Absent if an Armory from before accounts stored it and the
 	// submitter linked none.
 	SubmitterAccount *AccountIdentity `protobuf:"bytes,13,opt,name=submitter_account,proto3,oneof" json:"submitter_account,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// What the current security scan of the latest revision found ("Which scan is current" in
+	// security_scan.proto), never one of an older revision. Absent means that there is none or
+	// that the caller may not read it: never "passed". Only for those who may read
+	// verifications, in every response. app.security_scan stays absent.
+	SecurityScan  *CatalogSecurityScan `protobuf:"bytes,14,opt,name=security_scan,proto3,oneof" json:"security_scan,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Submission) Reset() {
@@ -1664,6 +1682,13 @@ func (x *Submission) GetVerifications() []*VerificationSummary {
 func (x *Submission) GetSubmitterAccount() *AccountIdentity {
 	if x != nil {
 		return x.SubmitterAccount
+	}
+	return nil
+}
+
+func (x *Submission) GetSecurityScan() *CatalogSecurityScan {
+	if x != nil {
+		return x.SecurityScan
 	}
 	return nil
 }
@@ -2331,8 +2356,11 @@ type AdminSubmissionReview struct {
 	// candidate shell, in the order of submission.verifications. A platform without one
 	// wasn't tested there. The results themselves are in submission.verifications.
 	VerificationComparisons []*VerificationComparison `protobuf:"bytes,4,rep,name=verification_comparisons,proto3" json:"verification_comparisons,omitempty"`
-	unknownFields           protoimpl.UnknownFields
-	sizeCache               protoimpl.SizeCache
+	// The same as submission.security_scan: about the latest revision, not published_app.
+	// Absent means that there is none, never "passed".
+	SecurityScan  *CatalogSecurityScan `protobuf:"bytes,5,opt,name=security_scan,proto3,oneof" json:"security_scan,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *AdminSubmissionReview) Reset() {
@@ -2389,6 +2417,13 @@ func (x *AdminSubmissionReview) GetWarnings() []*ReviewWarning {
 func (x *AdminSubmissionReview) GetVerificationComparisons() []*VerificationComparison {
 	if x != nil {
 		return x.VerificationComparisons
+	}
+	return nil
+}
+
+func (x *AdminSubmissionReview) GetSecurityScan() *CatalogSecurityScan {
+	if x != nil {
+		return x.SecurityScan
 	}
 	return nil
 }
@@ -3568,8 +3603,10 @@ type WorkflowSubmission struct {
 	IconSha256 *string `protobuf:"bytes,11,opt,name=icon_sha256,proto3,oneof" json:"icon_sha256,omitempty"`
 	// As Submission.submitter_account.
 	SubmitterAccount *AccountIdentity `protobuf:"bytes,13,opt,name=submitter_account,proto3,oneof" json:"submitter_account,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// As Submission.security_scan. workflow.security_scan stays absent.
+	SecurityScan  *CatalogSecurityScan `protobuf:"bytes,14,opt,name=security_scan,proto3,oneof" json:"security_scan,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *WorkflowSubmission) Reset() {
@@ -3682,6 +3719,13 @@ func (x *WorkflowSubmission) GetIconSha256() string {
 func (x *WorkflowSubmission) GetSubmitterAccount() *AccountIdentity {
 	if x != nil {
 		return x.SubmitterAccount
+	}
+	return nil
+}
+
+func (x *WorkflowSubmission) GetSecurityScan() *CatalogSecurityScan {
+	if x != nil {
+		return x.SecurityScan
 	}
 	return nil
 }
@@ -3919,7 +3963,10 @@ type WorkflowReview struct {
 	PublishedWorkflow *CatalogWorkflow `protobuf:"bytes,2,opt,name=published_workflow,proto3,oneof" json:"published_workflow,omitempty"`
 	// About the latest revision, such as "previously_delisted" or "icon_changed". Never one
 	// about verifications.
-	Warnings      []*ReviewWarning `protobuf:"bytes,3,rep,name=warnings,proto3" json:"warnings,omitempty"`
+	Warnings []*ReviewWarning `protobuf:"bytes,3,rep,name=warnings,proto3" json:"warnings,omitempty"`
+	// The same as submission.security_scan: about the latest revision, not published_workflow.
+	// Absent means that there is none, never "passed".
+	SecurityScan  *CatalogSecurityScan `protobuf:"bytes,5,opt,name=security_scan,proto3,oneof" json:"security_scan,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3971,6 +4018,13 @@ func (x *WorkflowReview) GetPublishedWorkflow() *CatalogWorkflow {
 func (x *WorkflowReview) GetWarnings() []*ReviewWarning {
 	if x != nil {
 		return x.Warnings
+	}
+	return nil
+}
+
+func (x *WorkflowReview) GetSecurityScan() *CatalogSecurityScan {
+	if x != nil {
+		return x.SecurityScan
 	}
 	return nil
 }
@@ -4567,11 +4621,13 @@ const file_workfort_armory_v1_api_proto_rawDesc = "" +
 	"\x11expected_revision\x18\x04 \x01(\rH\x02R\x11expected_revision\x88\x01\x01B\x0e\n" +
 	"\f_icon_sha256B\a\n" +
 	"\x05_noteB\x14\n" +
-	"\x12_expected_revision\"X\n" +
+	"\x12_expected_revision\"\xb0\x01\n" +
 	"\x18ApproveSubmissionRequest\x12\x1a\n" +
 	"\brevision\x18\x01 \x01(\rR\brevision\x12\x17\n" +
-	"\x04note\x18\x02 \x01(\tH\x00R\x04note\x88\x01\x01B\a\n" +
-	"\x05_note\"M\n" +
+	"\x04note\x18\x02 \x01(\tH\x00R\x04note\x88\x01\x01\x12;\n" +
+	"\x16security_waiver_reason\x18\x03 \x01(\tH\x01R\x16security_waiver_reason\x88\x01\x01B\a\n" +
+	"\x05_noteB\x19\n" +
+	"\x17_security_waiver_reason\"M\n" +
 	"\x17RejectSubmissionRequest\x12\x1a\n" +
 	"\brevision\x18\x01 \x01(\rR\brevision\x12\x16\n" +
 	"\x06reason\x18\x02 \x01(\tR\x06reason\"*\n" +
@@ -4601,7 +4657,7 @@ const file_workfort_armory_v1_api_proto_rawDesc = "" +
 	"\b_account\"K\n" +
 	"\x17UnblockPublisherRequest\x12\x16\n" +
 	"\x06issuer\x18\x01 \x01(\tR\x06issuer\x12\x18\n" +
-	"\asubject\x18\x02 \x01(\tR\asubject\"\xf9\x04\n" +
+	"\asubject\x18\x02 \x01(\tR\asubject\"\xdf\x05\n" +
 	"\n" +
 	"Submission\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n" +
@@ -4621,11 +4677,13 @@ const file_workfort_armory_v1_api_proto_rawDesc = "" +
 	" \x01(\tR\x16submitter_github_login\x12%\n" +
 	"\vicon_sha256\x18\v \x01(\tH\x02R\vicon_sha256\x88\x01\x01\x12M\n" +
 	"\rverifications\x18\f \x03(\v2'.workfort.armory.v1.VerificationSummaryR\rverifications\x12V\n" +
-	"\x11submitter_account\x18\r \x01(\v2#.workfort.armory.v1.AccountIdentityH\x03R\x11submitter_account\x88\x01\x01B\a\n" +
+	"\x11submitter_account\x18\r \x01(\v2#.workfort.armory.v1.AccountIdentityH\x03R\x11submitter_account\x88\x01\x01\x12R\n" +
+	"\rsecurity_scan\x18\x0e \x01(\v2'.workfort.armory.v1.CatalogSecurityScanH\x04R\rsecurity_scan\x88\x01\x01B\a\n" +
 	"\x05_noteB\x0e\n" +
 	"\f_review_noteB\x0e\n" +
 	"\f_icon_sha256B\x14\n" +
-	"\x12_submitter_account\"\xa9\x04\n" +
+	"\x12_submitter_accountB\x10\n" +
+	"\x0e_security_scan\"\xa9\x04\n" +
 	"\x13VerificationSummary\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x1a\n" +
 	"\brevision\x18\x02 \x01(\rR\brevision\x12\x18\n" +
@@ -4679,14 +4737,16 @@ const file_workfort_armory_v1_api_proto_rawDesc = "" +
 	"\x03url\x18\x03 \x01(\tR\x03url\"=\n" +
 	"\rReviewWarning\x12\x12\n" +
 	"\x04code\x18\x01 \x01(\tR\x04code\x12\x18\n" +
-	"\amessage\x18\x02 \x01(\tR\amessage\"\xc4\x02\n" +
+	"\amessage\x18\x02 \x01(\tR\amessage\"\xaa\x03\n" +
 	"\x15AdminSubmissionReview\x12>\n" +
 	"\n" +
 	"submission\x18\x01 \x01(\v2\x1e.workfort.armory.v1.SubmissionR\n" +
 	"submission\x12D\n" +
 	"\rpublished_app\x18\x02 \x01(\v2\x1e.workfort.armory.v1.CatalogAppR\rpublished_app\x12=\n" +
 	"\bwarnings\x18\x03 \x03(\v2!.workfort.armory.v1.ReviewWarningR\bwarnings\x12f\n" +
-	"\x18verification_comparisons\x18\x04 \x03(\v2*.workfort.armory.v1.VerificationComparisonR\x18verification_comparisons\"\xa5\x01\n" +
+	"\x18verification_comparisons\x18\x04 \x03(\v2*.workfort.armory.v1.VerificationComparisonR\x18verification_comparisons\x12R\n" +
+	"\rsecurity_scan\x18\x05 \x01(\v2'.workfort.armory.v1.CatalogSecurityScanH\x00R\rsecurity_scan\x88\x01\x01B\x10\n" +
+	"\x0e_security_scan\"\xa5\x01\n" +
 	"\x1fListCandidateRegressionsRequest\x12)\n" +
 	"\rshell_version\x18\x01 \x01(\tH\x00R\rshell_version\x88\x01\x01\x12\x17\n" +
 	"\x04page\x18\x02 \x01(\rH\x01R\x04page\x88\x01\x01\x12\x19\n" +
@@ -4797,7 +4857,7 @@ const file_workfort_armory_v1_api_proto_rawDesc = "" +
 	"\n" +
 	"entry_kind\x18\x01 \x01(\x0e2$.workfort.armory.v1.CatalogEntryKindR\n" +
 	"entry_kind\x12\x1a\n" +
-	"\bentry_id\x18\x02 \x01(\tR\bentry_id\"\xc7\x04\n" +
+	"\bentry_id\x18\x02 \x01(\tR\bentry_id\"\xad\x05\n" +
 	"\x12WorkflowSubmission\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x16\n" +
 	"\x06status\x18\x02 \x01(\tR\x06status\x12\x1a\n" +
@@ -4815,11 +4875,13 @@ const file_workfort_armory_v1_api_proto_rawDesc = "" +
 	"\x16submitter_github_login\x18\n" +
 	" \x01(\tR\x16submitter_github_login\x12%\n" +
 	"\vicon_sha256\x18\v \x01(\tH\x02R\vicon_sha256\x88\x01\x01\x12V\n" +
-	"\x11submitter_account\x18\r \x01(\v2#.workfort.armory.v1.AccountIdentityH\x03R\x11submitter_account\x88\x01\x01B\a\n" +
+	"\x11submitter_account\x18\r \x01(\v2#.workfort.armory.v1.AccountIdentityH\x03R\x11submitter_account\x88\x01\x01\x12R\n" +
+	"\rsecurity_scan\x18\x0e \x01(\v2'.workfort.armory.v1.CatalogSecurityScanH\x04R\rsecurity_scan\x88\x01\x01B\a\n" +
 	"\x05_noteB\x0e\n" +
 	"\f_review_noteB\x0e\n" +
 	"\f_icon_sha256B\x14\n" +
-	"\x12_submitter_accountJ\x04\b\f\x10\r\"\x92\x02\n" +
+	"\x12_submitter_accountB\x10\n" +
+	"\x0e_security_scanJ\x04\b\f\x10\r\"\x92\x02\n" +
 	"\x15SubmitWorkflowRequest\x12?\n" +
 	"\bworkflow\x18\x01 \x01(\v2#.workfort.armory.v1.CatalogWorkflowR\bworkflow\x12\x16\n" +
 	"\x06bundle\x18\x02 \x01(\tR\x06bundle\x12%\n" +
@@ -4839,14 +4901,16 @@ const file_workfort_armory_v1_api_proto_rawDesc = "" +
 	"\x05items\x18\x01 \x03(\v2&.workfort.armory.v1.WorkflowSubmissionR\x05items\x12\x14\n" +
 	"\x05total\x18\x02 \x01(\rR\x05total\x12\x12\n" +
 	"\x04page\x18\x03 \x01(\rR\x04page\x12\x14\n" +
-	"\x05limit\x18\x04 \x01(\rR\x05limit\"\x88\x02\n" +
+	"\x05limit\x18\x04 \x01(\rR\x05limit\"\xf4\x02\n" +
 	"\x0eWorkflowReview\x12F\n" +
 	"\n" +
 	"submission\x18\x01 \x01(\v2&.workfort.armory.v1.WorkflowSubmissionR\n" +
 	"submission\x12X\n" +
 	"\x12published_workflow\x18\x02 \x01(\v2#.workfort.armory.v1.CatalogWorkflowH\x00R\x12published_workflow\x88\x01\x01\x12=\n" +
-	"\bwarnings\x18\x03 \x03(\v2!.workfort.armory.v1.ReviewWarningR\bwarningsB\x15\n" +
-	"\x13_published_workflow\"\xc2\x01\n" +
+	"\bwarnings\x18\x03 \x03(\v2!.workfort.armory.v1.ReviewWarningR\bwarnings\x12R\n" +
+	"\rsecurity_scan\x18\x05 \x01(\v2'.workfort.armory.v1.CatalogSecurityScanH\x01R\rsecurity_scan\x88\x01\x01B\x15\n" +
+	"\x13_published_workflowB\x10\n" +
+	"\x0e_security_scanJ\x04\b\x04\x10\x05\"\xc2\x01\n" +
 	"\x16WorkflowReviewResponse\x12:\n" +
 	"\x06review\x18\x01 \x01(\v2\".workfort.armory.v1.WorkflowReviewR\x06review\x12\x1b\n" +
 	"\x06bundle\x18\x02 \x01(\tH\x00R\x06bundle\x88\x01\x01\x12/\n" +
@@ -4968,8 +5032,9 @@ var file_workfort_armory_v1_api_proto_goTypes = []any{
 	(*ClaimWorkflowHandoffResponse)(nil),      // 59: workfort.armory.v1.ClaimWorkflowHandoffResponse
 	(*CatalogApp)(nil),                        // 60: workfort.armory.v1.CatalogApp
 	(*CatalogWorkflow)(nil),                   // 61: workfort.armory.v1.CatalogWorkflow
-	(*structpb.Struct)(nil),                   // 62: google.protobuf.Struct
-	(CatalogEntryKind)(0),                     // 63: workfort.armory.v1.CatalogEntryKind
+	(*CatalogSecurityScan)(nil),               // 62: workfort.armory.v1.CatalogSecurityScan
+	(*structpb.Struct)(nil),                   // 63: google.protobuf.Struct
+	(CatalogEntryKind)(0),                     // 64: workfort.armory.v1.CatalogEntryKind
 }
 var file_workfort_armory_v1_api_proto_depIdxs = []int32{
 	0,  // 0: workfort.armory.v1.AccountIdentity.key:type_name -> workfort.armory.v1.AccountKey
@@ -4990,51 +5055,55 @@ var file_workfort_armory_v1_api_proto_depIdxs = []int32{
 	60, // 15: workfort.armory.v1.Submission.app:type_name -> workfort.armory.v1.CatalogApp
 	24, // 16: workfort.armory.v1.Submission.verifications:type_name -> workfort.armory.v1.VerificationSummary
 	1,  // 17: workfort.armory.v1.Submission.submitter_account:type_name -> workfort.armory.v1.AccountIdentity
-	24, // 18: workfort.armory.v1.VerificationComparison.candidate:type_name -> workfort.armory.v1.VerificationSummary
-	24, // 19: workfort.armory.v1.VerificationComparison.baseline:type_name -> workfort.armory.v1.VerificationSummary
-	23, // 20: workfort.armory.v1.SubmissionResponse.submission:type_name -> workfort.armory.v1.Submission
-	1,  // 21: workfort.armory.v1.UserProfile.account:type_name -> workfort.armory.v1.AccountIdentity
-	27, // 22: workfort.armory.v1.MeResponse.user:type_name -> workfort.armory.v1.UserProfile
-	23, // 23: workfort.armory.v1.ListMySubmissionsResponse.items:type_name -> workfort.armory.v1.Submission
-	23, // 24: workfort.armory.v1.AdminSubmissionReview.submission:type_name -> workfort.armory.v1.Submission
-	60, // 25: workfort.armory.v1.AdminSubmissionReview.published_app:type_name -> workfort.armory.v1.CatalogApp
-	31, // 26: workfort.armory.v1.AdminSubmissionReview.warnings:type_name -> workfort.armory.v1.ReviewWarning
-	25, // 27: workfort.armory.v1.AdminSubmissionReview.verification_comparisons:type_name -> workfort.armory.v1.VerificationComparison
-	25, // 28: workfort.armory.v1.CandidateRegression.comparison:type_name -> workfort.armory.v1.VerificationComparison
-	34, // 29: workfort.armory.v1.ListCandidateRegressionsResponse.items:type_name -> workfort.armory.v1.CandidateRegression
-	32, // 30: workfort.armory.v1.ListAdminSubmissionsResponse.items:type_name -> workfort.armory.v1.AdminSubmissionReview
-	32, // 31: workfort.armory.v1.GetAdminSubmissionResponse.review:type_name -> workfort.armory.v1.AdminSubmissionReview
-	1,  // 32: workfort.armory.v1.AdminEntry.account:type_name -> workfort.armory.v1.AccountIdentity
-	1,  // 33: workfort.armory.v1.AdminEntry.added_by_account:type_name -> workfort.armory.v1.AccountIdentity
-	38, // 34: workfort.armory.v1.ListAdminsResponse.items:type_name -> workfort.armory.v1.AdminEntry
-	1,  // 35: workfort.armory.v1.BlockedPublisher.account:type_name -> workfort.armory.v1.AccountIdentity
-	1,  // 36: workfort.armory.v1.BlockedPublisher.blocked_by_account:type_name -> workfort.armory.v1.AccountIdentity
-	40, // 37: workfort.armory.v1.ListBlockedPublishersResponse.items:type_name -> workfort.armory.v1.BlockedPublisher
-	62, // 38: workfort.armory.v1.AuditLogEntry.details:type_name -> google.protobuf.Struct
-	1,  // 39: workfort.armory.v1.AuditLogEntry.actor_account:type_name -> workfort.armory.v1.AccountIdentity
-	0,  // 40: workfort.armory.v1.AuditLogEntry.target_account:type_name -> workfort.armory.v1.AccountKey
-	42, // 41: workfort.armory.v1.ListAuditLogResponse.items:type_name -> workfort.armory.v1.AuditLogEntry
-	63, // 42: workfort.armory.v1.WatchlistEntry.entry_kind:type_name -> workfort.armory.v1.CatalogEntryKind
-	44, // 43: workfort.armory.v1.ListWatchlistResponse.items:type_name -> workfort.armory.v1.WatchlistEntry
-	63, // 44: workfort.armory.v1.WatchEntryRequest.entry_kind:type_name -> workfort.armory.v1.CatalogEntryKind
-	63, // 45: workfort.armory.v1.UnwatchEntryRequest.entry_kind:type_name -> workfort.armory.v1.CatalogEntryKind
-	61, // 46: workfort.armory.v1.WorkflowSubmission.workflow:type_name -> workfort.armory.v1.CatalogWorkflow
-	1,  // 47: workfort.armory.v1.WorkflowSubmission.submitter_account:type_name -> workfort.armory.v1.AccountIdentity
-	61, // 48: workfort.armory.v1.SubmitWorkflowRequest.workflow:type_name -> workfort.armory.v1.CatalogWorkflow
-	48, // 49: workfort.armory.v1.WorkflowSubmissionResponse.submission:type_name -> workfort.armory.v1.WorkflowSubmission
-	48, // 50: workfort.armory.v1.ListMyWorkflowSubmissionsResponse.items:type_name -> workfort.armory.v1.WorkflowSubmission
-	48, // 51: workfort.armory.v1.WorkflowReview.submission:type_name -> workfort.armory.v1.WorkflowSubmission
-	61, // 52: workfort.armory.v1.WorkflowReview.published_workflow:type_name -> workfort.armory.v1.CatalogWorkflow
-	31, // 53: workfort.armory.v1.WorkflowReview.warnings:type_name -> workfort.armory.v1.ReviewWarning
-	52, // 54: workfort.armory.v1.WorkflowReviewResponse.review:type_name -> workfort.armory.v1.WorkflowReview
-	52, // 55: workfort.armory.v1.ListWorkflowReviewsResponse.items:type_name -> workfort.armory.v1.WorkflowReview
-	55, // 56: workfort.armory.v1.CreateWorkflowHandoffRequest.metadata:type_name -> workfort.armory.v1.WorkflowHandoffMetadata
-	55, // 57: workfort.armory.v1.ClaimWorkflowHandoffResponse.metadata:type_name -> workfort.armory.v1.WorkflowHandoffMetadata
-	58, // [58:58] is the sub-list for method output_type
-	58, // [58:58] is the sub-list for method input_type
-	58, // [58:58] is the sub-list for extension type_name
-	58, // [58:58] is the sub-list for extension extendee
-	0,  // [0:58] is the sub-list for field type_name
+	62, // 18: workfort.armory.v1.Submission.security_scan:type_name -> workfort.armory.v1.CatalogSecurityScan
+	24, // 19: workfort.armory.v1.VerificationComparison.candidate:type_name -> workfort.armory.v1.VerificationSummary
+	24, // 20: workfort.armory.v1.VerificationComparison.baseline:type_name -> workfort.armory.v1.VerificationSummary
+	23, // 21: workfort.armory.v1.SubmissionResponse.submission:type_name -> workfort.armory.v1.Submission
+	1,  // 22: workfort.armory.v1.UserProfile.account:type_name -> workfort.armory.v1.AccountIdentity
+	27, // 23: workfort.armory.v1.MeResponse.user:type_name -> workfort.armory.v1.UserProfile
+	23, // 24: workfort.armory.v1.ListMySubmissionsResponse.items:type_name -> workfort.armory.v1.Submission
+	23, // 25: workfort.armory.v1.AdminSubmissionReview.submission:type_name -> workfort.armory.v1.Submission
+	60, // 26: workfort.armory.v1.AdminSubmissionReview.published_app:type_name -> workfort.armory.v1.CatalogApp
+	31, // 27: workfort.armory.v1.AdminSubmissionReview.warnings:type_name -> workfort.armory.v1.ReviewWarning
+	25, // 28: workfort.armory.v1.AdminSubmissionReview.verification_comparisons:type_name -> workfort.armory.v1.VerificationComparison
+	62, // 29: workfort.armory.v1.AdminSubmissionReview.security_scan:type_name -> workfort.armory.v1.CatalogSecurityScan
+	25, // 30: workfort.armory.v1.CandidateRegression.comparison:type_name -> workfort.armory.v1.VerificationComparison
+	34, // 31: workfort.armory.v1.ListCandidateRegressionsResponse.items:type_name -> workfort.armory.v1.CandidateRegression
+	32, // 32: workfort.armory.v1.ListAdminSubmissionsResponse.items:type_name -> workfort.armory.v1.AdminSubmissionReview
+	32, // 33: workfort.armory.v1.GetAdminSubmissionResponse.review:type_name -> workfort.armory.v1.AdminSubmissionReview
+	1,  // 34: workfort.armory.v1.AdminEntry.account:type_name -> workfort.armory.v1.AccountIdentity
+	1,  // 35: workfort.armory.v1.AdminEntry.added_by_account:type_name -> workfort.armory.v1.AccountIdentity
+	38, // 36: workfort.armory.v1.ListAdminsResponse.items:type_name -> workfort.armory.v1.AdminEntry
+	1,  // 37: workfort.armory.v1.BlockedPublisher.account:type_name -> workfort.armory.v1.AccountIdentity
+	1,  // 38: workfort.armory.v1.BlockedPublisher.blocked_by_account:type_name -> workfort.armory.v1.AccountIdentity
+	40, // 39: workfort.armory.v1.ListBlockedPublishersResponse.items:type_name -> workfort.armory.v1.BlockedPublisher
+	63, // 40: workfort.armory.v1.AuditLogEntry.details:type_name -> google.protobuf.Struct
+	1,  // 41: workfort.armory.v1.AuditLogEntry.actor_account:type_name -> workfort.armory.v1.AccountIdentity
+	0,  // 42: workfort.armory.v1.AuditLogEntry.target_account:type_name -> workfort.armory.v1.AccountKey
+	42, // 43: workfort.armory.v1.ListAuditLogResponse.items:type_name -> workfort.armory.v1.AuditLogEntry
+	64, // 44: workfort.armory.v1.WatchlistEntry.entry_kind:type_name -> workfort.armory.v1.CatalogEntryKind
+	44, // 45: workfort.armory.v1.ListWatchlistResponse.items:type_name -> workfort.armory.v1.WatchlistEntry
+	64, // 46: workfort.armory.v1.WatchEntryRequest.entry_kind:type_name -> workfort.armory.v1.CatalogEntryKind
+	64, // 47: workfort.armory.v1.UnwatchEntryRequest.entry_kind:type_name -> workfort.armory.v1.CatalogEntryKind
+	61, // 48: workfort.armory.v1.WorkflowSubmission.workflow:type_name -> workfort.armory.v1.CatalogWorkflow
+	1,  // 49: workfort.armory.v1.WorkflowSubmission.submitter_account:type_name -> workfort.armory.v1.AccountIdentity
+	62, // 50: workfort.armory.v1.WorkflowSubmission.security_scan:type_name -> workfort.armory.v1.CatalogSecurityScan
+	61, // 51: workfort.armory.v1.SubmitWorkflowRequest.workflow:type_name -> workfort.armory.v1.CatalogWorkflow
+	48, // 52: workfort.armory.v1.WorkflowSubmissionResponse.submission:type_name -> workfort.armory.v1.WorkflowSubmission
+	48, // 53: workfort.armory.v1.ListMyWorkflowSubmissionsResponse.items:type_name -> workfort.armory.v1.WorkflowSubmission
+	48, // 54: workfort.armory.v1.WorkflowReview.submission:type_name -> workfort.armory.v1.WorkflowSubmission
+	61, // 55: workfort.armory.v1.WorkflowReview.published_workflow:type_name -> workfort.armory.v1.CatalogWorkflow
+	31, // 56: workfort.armory.v1.WorkflowReview.warnings:type_name -> workfort.armory.v1.ReviewWarning
+	62, // 57: workfort.armory.v1.WorkflowReview.security_scan:type_name -> workfort.armory.v1.CatalogSecurityScan
+	52, // 58: workfort.armory.v1.WorkflowReviewResponse.review:type_name -> workfort.armory.v1.WorkflowReview
+	52, // 59: workfort.armory.v1.ListWorkflowReviewsResponse.items:type_name -> workfort.armory.v1.WorkflowReview
+	55, // 60: workfort.armory.v1.CreateWorkflowHandoffRequest.metadata:type_name -> workfort.armory.v1.WorkflowHandoffMetadata
+	55, // 61: workfort.armory.v1.ClaimWorkflowHandoffResponse.metadata:type_name -> workfort.armory.v1.WorkflowHandoffMetadata
+	62, // [62:62] is the sub-list for method output_type
+	62, // [62:62] is the sub-list for method input_type
+	62, // [62:62] is the sub-list for extension type_name
+	62, // [62:62] is the sub-list for extension extendee
+	0,  // [0:62] is the sub-list for field type_name
 }
 
 func init() { file_workfort_armory_v1_api_proto_init() }
@@ -5058,6 +5127,7 @@ func file_workfort_armory_v1_api_proto_init() {
 	file_workfort_armory_v1_api_proto_msgTypes[23].OneofWrappers = []any{}
 	file_workfort_armory_v1_api_proto_msgTypes[25].OneofWrappers = []any{}
 	file_workfort_armory_v1_api_proto_msgTypes[27].OneofWrappers = []any{}
+	file_workfort_armory_v1_api_proto_msgTypes[32].OneofWrappers = []any{}
 	file_workfort_armory_v1_api_proto_msgTypes[33].OneofWrappers = []any{}
 	file_workfort_armory_v1_api_proto_msgTypes[38].OneofWrappers = []any{}
 	file_workfort_armory_v1_api_proto_msgTypes[40].OneofWrappers = []any{}

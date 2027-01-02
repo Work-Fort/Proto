@@ -79,7 +79,10 @@ describe("submissions", () => {
     expect(created.iconSha256).toMatch(/^[0-9a-f]{64}$/);
     expect(created.app?.iconUrl).toBeUndefined();
     expect(read(UpdateSubmissionRequestSchema, "samples/armory/v1/update_submission_request.json").expectedRevision).toBe(1);
+    expect(read(ApproveSubmissionRequestSchema, "samples/armory/v1/approve_submission_request.json").securityWaiverReason).toBeUndefined();
     expect(read(ApproveSubmissionRequestSchema, "samples/armory/v1/approve_submission_request.json").revision).toBe(2);
+    const waiver = read(ApproveSubmissionRequestSchema, "samples/armory/v1/approve_submission_request_waiver.json");
+    expect([waiver.revision, waiver.note, waiver.securityWaiverReason]).toEqual([1, "Welcome", "The vulnerable function is never called."]);
     const rejected = read(RejectSubmissionRequestSchema, "samples/armory/v1/reject_submission_request.json");
     expect([rejected.revision, rejected.reason]).toEqual([2, "The image is not public"]);
     for (const status of ["pending", "rejected"]) {
@@ -110,6 +113,10 @@ describe("review queue", () => {
     const { review } = read(GetAdminSubmissionResponseSchema, "samples/armory/v1/get_admin_submission_response.json");
     expect(review?.submission?.app?.version).toBe("0.2.0");
     expect(review?.warnings[0]?.code).toBe("registry_owner_mismatch");
+    expect([review?.securityScan?.status, review?.securityScan?.severityCounts?.high]).toEqual(["failed", 1]);
+    expect(review?.submission?.securityScan).toEqual(review?.securityScan);
+    expect(review?.submission?.app?.securityScan).toBeUndefined();
+    expect(list.items[1]?.securityScan).toBeUndefined();
   });
 });
 
