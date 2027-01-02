@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "description": "Contract vectors for idempotency_key of POST /v1/instances/{id}/items. See CreateWorkItemRequest in proto/workfort/flow/v1/item_api.proto. `calls` run in this order against one Flow that has no items yet. `item` names the work item in the answer: a name seen before is the item that the earlier call created. A 409 has no item and creates none. `keys` says which keys are allowed.",
+  "max_key_bytes": 128,
+  "calls": [
+    {
+      "id": "first",
+      "caller": "alice",
+      "instance_id": "ins_app",
+      "body": {
+        "title": "Add a type",
+        "priority": "high",
+        "fields": { "base_branch": "main", "size": 2 },
+        "tags": ["api"],
+        "idempotency_key": "create-7f3a"
+      },
+      "status": 200,
+      "item": "a"
+    },
+    {
+      "id": "retry",
+      "caller": "alice",
+      "instance_id": "ins_app",
+      "body": {
+        "title": "Add a type",
+        "priority": "high",
+        "fields": { "base_branch": "main", "size": 2 },
+        "tags": ["api"],
+        "idempotency_key": "create-7f3a"
+      },
+      "status": 200,
+      "item": "a"
+    },
+    {
+      "id": "retry with the JSON keys in another order",
+      "caller": "alice",
+      "instance_id": "ins_app",
+      "body": {
+        "idempotency_key": "create-7f3a",
+        "tags": ["api"],
+        "fields": { "size": 2, "base_branch": "main" },
+        "priority": "high",
+        "title": "Add a type"
+      },
+      "status": 200,
+      "item": "a"
+    },
+    {
+      "id": "same key with another title",
+      "caller": "alice",
+      "instance_id": "ins_app",
+      "body": {
+        "title": "Add another type",
+        "priority": "high",
+        "fields": { "base_branch": "main", "size": 2 },
+        "tags": ["api"],
+        "idempotency_key": "create-7f3a"
+      },
+      "status": 409
+    },
+    {
+      "id": "same key with another field value",
+      "caller": "alice",
+      "instance_id": "ins_app",
+      "body": {
+        "title": "Add a type",
+        "priority": "high",
+        "fields": { "base_branch": "main", "size": 3 },
+        "tags": ["api"],
+        "idempotency_key": "create-7f3a"
+      },
+      "status": 409
+    },
+    {
+      "id": "retry after a conflict",
+      "caller": "alice",
+      "instance_id": "ins_app",
+      "body": {
+        "title": "Add a type",
+        "priority": "high",
+        "fields": { "base_branch": "main", "size": 2 },
+        "tags": ["api"],
+        "idempotency_key": "create-7f3a"
+      },
+      "status": 200,
+      "item": "a"
+    },
+    {
+      "id": "same key of another caller",
+      "caller": "bob",
+      "instance_id": "ins_app",
+      "body": { "title": "Fix the build", "idempotency_key": "create-7f3a" },
+      "status": 200,
+      "item": "b"
+    },
+    {
+      "id": "same key in another instance",
+      "caller": "alice",
+      "instance_id": "ins_docs",
+      "body": { "title": "Describe the type", "idempotency_key": "create-7f3a" },
+      "status": 200,
+      "item": "c"
+    },
+    {
+      "id": "same request with another key",
+      "caller": "bob",
+      "instance_id": "ins_app",
+      "body": { "title": "Fix the build", "idempotency_key": "create-90bc" },
+      "status": 200,
+      "item": "d"
+    },
+    {
+      "id": "without a key",
+      "caller": "alice",
+      "instance_id": "ins_app",
+      "body": { "title": "Update the docs" },
+      "status": 200,
+      "item": "e"
+    },
+    {
+      "id": "without a key again",
+      "caller": "alice",
+      "instance_id": "ins_app",
+      "body": { "title": "Update the docs" },
+      "status": 200,
+      "item": "f"
+    }
+  ],
+  "keys": [
+    { "id": "UUID", "text": "0b9f6a52-3c1e-4d7a-9e55-7d1f0c2a8b64", "valid": true },
+    { "id": "longest", "text": "k", "repeat": 128, "valid": true },
+    { "id": "too long", "text": "k", "repeat": 129, "valid": false },
+    { "id": "longest in bytes", "text": "é", "repeat": 64, "valid": true },
+    { "id": "too long in bytes only", "text": "é", "repeat": 65, "valid": false },
+    { "id": "line break", "text": "create\n7f3a", "valid": false },
+    { "id": "null character", "text": "create\u00007f3a", "valid": false },
+    { "id": "delete character", "text": "create\u007f7f3a", "valid": false }
+  ]
+}

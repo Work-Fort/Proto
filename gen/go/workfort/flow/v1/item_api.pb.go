@@ -96,9 +96,15 @@ type CreateWorkItemRequest struct {
 	Tags []string `protobuf:"bytes,11,rep,name=tags,proto3" json:"tags,omitempty"`
 	// IDs of the work items this one waits for. Each becomes a "blocked_by"
 	// link.
-	DependsOn     []string `protobuf:"bytes,12,rep,name=depends_on,json=dependsOn,proto3" json:"depends_on,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	DependsOn []string `protobuf:"bytes,12,rep,name=depends_on,json=dependsOn,proto3" json:"depends_on,omitempty"`
+	// Optional key that the caller makes up, so that it can safely retry when the
+	// answer was lost. At most 128 bytes, printable, without control characters.
+	// It counts per authenticated caller and instance: the same key with the same
+	// request returns the WorkItem created first, and with another request is 409;
+	// neither creates an item. Empty means no check: every call creates an item.
+	IdempotencyKey string `protobuf:"bytes,13,opt,name=idempotency_key,json=idempotencyKey,proto3" json:"idempotency_key,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *CreateWorkItemRequest) Reset() {
@@ -213,6 +219,13 @@ func (x *CreateWorkItemRequest) GetDependsOn() []string {
 		return x.DependsOn
 	}
 	return nil
+}
+
+func (x *CreateWorkItemRequest) GetIdempotencyKey() string {
+	if x != nil {
+		return x.IdempotencyKey
+	}
+	return ""
 }
 
 // UpdateWorkItemRequest is the body of PATCH /v1/items/{id}. Missing fields
@@ -2004,7 +2017,7 @@ const file_workfort_flow_v1_item_api_proto_rawDesc = "" +
 	"\n" +
 	"\x1fworkfort/flow/v1/item_api.proto\x12\x10workfort.flow.v1\x1a\x1cgoogle/protobuf/struct.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a$workfort/flow/v1/item_decision.proto\"I\n" +
 	"\x15ListWorkItemsResponse\x120\n" +
-	"\x05items\x18\x01 \x03(\v2\x1a.workfort.flow.v1.WorkItemR\x05items\"\xa2\x03\n" +
+	"\x05items\x18\x01 \x03(\v2\x1a.workfort.flow.v1.WorkItemR\x05items\"\xcb\x03\n" +
 	"\x15CreateWorkItemRequest\x12\x14\n" +
 	"\x05title\x18\x01 \x01(\tR\x05title\x12 \n" +
 	"\vdescription\x18\x02 \x01(\tR\vdescription\x12*\n" +
@@ -2019,7 +2032,8 @@ const file_workfort_flow_v1_item_api_proto_rawDesc = "" +
 	" \x01(\tR\vafterItemId\x12\x12\n" +
 	"\x04tags\x18\v \x03(\tR\x04tags\x12\x1d\n" +
 	"\n" +
-	"depends_on\x18\f \x03(\tR\tdependsOnB\a\n" +
+	"depends_on\x18\f \x03(\tR\tdependsOn\x12'\n" +
+	"\x0fidempotency_key\x18\r \x01(\tR\x0eidempotencyKeyB\a\n" +
 	"\x05_rank\"\xa5\x06\n" +
 	"\x15UpdateWorkItemRequest\x12\x19\n" +
 	"\x05title\x18\x01 \x01(\tH\x00R\x05title\x88\x01\x01\x12%\n" +

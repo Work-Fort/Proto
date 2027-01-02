@@ -71,6 +71,12 @@ message CreateWorkItemRequest {
   // IDs of the work items this one waits for. Each becomes a "blocked_by"
   // link.
   repeated string depends_on = 12;
+  // Optional key that the caller makes up, so that it can safely retry when the
+  // answer was lost. At most 128 bytes, printable, without control characters.
+  // It counts per authenticated caller and instance: the same key with the same
+  // request returns the WorkItem created first, and with another request is 409;
+  // neither creates an item. Empty means no check: every call creates an item.
+  string idempotency_key = 13;
 }
 
 // UpdateWorkItemRequest is the body of PATCH /v1/items/{id}. Missing fields
