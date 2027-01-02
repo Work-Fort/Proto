@@ -16,7 +16,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file workfort/combine/v1/review.proto.
  */
 export const file_workfort_combine_v1_review: GenFile = /*@__PURE__*/
-  fileDesc("CiB3b3JrZm9ydC9jb21iaW5lL3YxL3Jldmlldy5wcm90bxITd29ya2ZvcnQuY29tYmluZS52MSJAChJMaXN0SXNzdWVzUmVzcG9uc2USKgoGaXNzdWVzGAEgAygLMhoud29ya2ZvcnQuY29tYmluZS52MS5Jc3N1ZSJQChlMaXN0SXNzdWVDb21tZW50c1Jlc3BvbnNlEjMKCGNvbW1lbnRzGAEgAygLMiEud29ya2ZvcnQuY29tYmluZS52MS5Jc3N1ZUNvbW1lbnQiUwoYTGlzdFB1bGxSZXF1ZXN0c1Jlc3BvbnNlEjcKDXB1bGxfcmVxdWVzdHMYASADKAsyIC53b3JrZm9ydC5jb21iaW5lLnYxLlB1bGxSZXF1ZXN0IlIKHkxpc3RQdWxsUmVxdWVzdENvbW1pdHNSZXNwb25zZRIwCgdjb21taXRzGAEgAygLMh8ud29ya2ZvcnQuY29tYmluZS52MS5SZXBvQ29tbWl0IpQBCg9QdWxsUmVxdWVzdEZpbGUSEAoIZmlsZW5hbWUYASABKAkSEAoIb2xkX3BhdGgYAiABKAkSEQoJYWRkaXRpb25zGAMgASgFEhEKCWRlbGV0aW9ucxgEIAEoBRIOCgZzdGF0dXMYBSABKAkSEQoJaXNfYmluYXJ5GAYgASgIEhQKDGlzX3RydW5jYXRlZBgHIAEoCCJTChxMaXN0UHVsbFJlcXVlc3RGaWxlc1Jlc3BvbnNlEjMKBWZpbGVzGAEgAygLMiQud29ya2ZvcnQuY29tYmluZS52MS5QdWxsUmVxdWVzdEZpbGUidgoXTWVyZ2VQdWxsUmVxdWVzdFJlcXVlc3QSFAoMbWVyZ2VfbWV0aG9kGAEgASgJEg8KB21lc3NhZ2UYAiABKAkSHgoRZXhwZWN0ZWRfaGVhZF9zaGEYAyABKAlIAIgBAUIUChJfZXhwZWN0ZWRfaGVhZF9zaGEidgoeU3VibWl0UHVsbFJlcXVlc3RSZXZpZXdSZXF1ZXN0Eg0KBXN0YXRlGAEgASgJEgwKBGJvZHkYAiABKAkSNwoIY29tbWVudHMYAyADKAsyJS53b3JrZm9ydC5jb21iaW5lLnYxLk5ld1Jldmlld0NvbW1lbnQiSgoQTmV3UmV2aWV3Q29tbWVudBIMCgRwYXRoGAEgASgJEgwKBGxpbmUYAiABKAUSDAoEc2lkZRgDIAEoCRIMCgRib2R5GAQgASgJItABChFQdWxsUmVxdWVzdFJldmlldxIKCgJpZBgBIAEoAxIsCgZhdXRob3IYAiABKAsyHC53b3JrZm9ydC5jb21iaW5lLnYxLlVzZXJSZWYSDQoFc3RhdGUYAyABKAkSDAoEYm9keRgEIAEoCRI0Cghjb21tZW50cxgFIAMoCzIiLndvcmtmb3J0LmNvbWJpbmUudjEuUmV2aWV3Q29tbWVudBIuCgpjcmVhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCKDAQoNUmV2aWV3Q29tbWVudBIKCgJpZBgBIAEoAxIMCgRwYXRoGAIgASgJEgwKBGxpbmUYAyABKAUSDAoEc2lkZRgEIAEoCRIMCgRib2R5GAUgASgJEi4KCmNyZWF0ZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIlkKHkxpc3RQdWxsUmVxdWVzdFJldmlld3NSZXNwb25zZRI3CgdyZXZpZXdzGAEgAygLMiYud29ya2ZvcnQuY29tYmluZS52MS5QdWxsUmVxdWVzdFJldmlld0JBWj9naXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvY29tYmluZS92MTtjb21iaW5ldjFiBnByb3RvMw", [file_google_protobuf_timestamp, file_workfort_combine_v1_browse, file_workfort_combine_v1_repo_api]);
+  fileDesc("CiB3b3JrZm9ydC9jb21iaW5lL3YxL3Jldmlldy5wcm90bxITd29ya2ZvcnQuY29tYmluZS52MSJAChJMaXN0SXNzdWVzUmVzcG9uc2USKgoGaXNzdWVzGAEgAygLMhoud29ya2ZvcnQuY29tYmluZS52MS5Jc3N1ZSJQChlMaXN0SXNzdWVDb21tZW50c1Jlc3BvbnNlEjMKCGNvbW1lbnRzGAEgAygLMiEud29ya2ZvcnQuY29tYmluZS52MS5Jc3N1ZUNvbW1lbnQiUwoYTGlzdFB1bGxSZXF1ZXN0c1Jlc3BvbnNlEjcKDXB1bGxfcmVxdWVzdHMYASADKAsyIC53b3JrZm9ydC5jb21iaW5lLnYxLlB1bGxSZXF1ZXN0IlIKHkxpc3RQdWxsUmVxdWVzdENvbW1pdHNSZXNwb25zZRIwCgdjb21taXRzGAEgAygLMh8ud29ya2ZvcnQuY29tYmluZS52MS5SZXBvQ29tbWl0IpQBCg9QdWxsUmVxdWVzdEZpbGUSEAoIZmlsZW5hbWUYASABKAkSEAoIb2xkX3BhdGgYAiABKAkSEQoJYWRkaXRpb25zGAMgASgFEhEKCWRlbGV0aW9ucxgEIAEoBRIOCgZzdGF0dXMYBSABKAkSEQoJaXNfYmluYXJ5GAYgASgIEhQKDGlzX3RydW5jYXRlZBgHIAEoCCJTChxMaXN0UHVsbFJlcXVlc3RGaWxlc1Jlc3BvbnNlEjMKBWZpbGVzGAEgAygLMiQud29ya2ZvcnQuY29tYmluZS52MS5QdWxsUmVxdWVzdEZpbGUidgoXTWVyZ2VQdWxsUmVxdWVzdFJlcXVlc3QSFAoMbWVyZ2VfbWV0aG9kGAEgASgJEg8KB21lc3NhZ2UYAiABKAkSHgoRZXhwZWN0ZWRfaGVhZF9zaGEYAyABKAlIAIgBAUIUChJfZXhwZWN0ZWRfaGVhZF9zaGEidgoeU3VibWl0UHVsbFJlcXVlc3RSZXZpZXdSZXF1ZXN0Eg0KBXN0YXRlGAEgASgJEgwKBGJvZHkYAiABKAkSNwoIY29tbWVudHMYAyADKAsyJS53b3JrZm9ydC5jb21iaW5lLnYxLk5ld1Jldmlld0NvbW1lbnQiSgoQTmV3UmV2aWV3Q29tbWVudBIMCgRwYXRoGAEgASgJEgwKBGxpbmUYAiABKAUSDAoEc2lkZRgDIAEoCRIMCgRib2R5GAQgASgJItABChFQdWxsUmVxdWVzdFJldmlldxIKCgJpZBgBIAEoAxIsCgZhdXRob3IYAiABKAsyHC53b3JrZm9ydC5jb21iaW5lLnYxLlVzZXJSZWYSDQoFc3RhdGUYAyABKAkSDAoEYm9keRgEIAEoCRI0Cghjb21tZW50cxgFIAMoCzIiLndvcmtmb3J0LmNvbWJpbmUudjEuUmV2aWV3Q29tbWVudBIuCgpjcmVhdGVkX2F0GAYgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcCKDAQoNUmV2aWV3Q29tbWVudBIKCgJpZBgBIAEoAxIMCgRwYXRoGAIgASgJEgwKBGxpbmUYAyABKAUSDAoEc2lkZRgEIAEoCRIMCgRib2R5GAUgASgJEi4KCmNyZWF0ZWRfYXQYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIlkKHkxpc3RQdWxsUmVxdWVzdFJldmlld3NSZXNwb25zZRI3CgdyZXZpZXdzGAEgAygLMiYud29ya2ZvcnQuY29tYmluZS52MS5QdWxsUmVxdWVzdFJldmlldyJYChJSZXZpZXdEcmFmdENvbW1lbnQSCgoCaWQYASABKAkSDAoEcGF0aBgCIAEoCRIMCgRsaW5lGAMgASgFEgwKBHNpZGUYBCABKAkSDAoEYm9keRgFIAEoCSJ5ChZQdWxsUmVxdWVzdFJldmlld1N0YXRlEhAKCGhlYWRfc2hhGAEgASgJEhQKDHZpZXdlZF9maWxlcxgCIAMoCRI3CgZkcmFmdHMYAyADKAsyJy53b3JrZm9ydC5jb21iaW5lLnYxLlJldmlld0RyYWZ0Q29tbWVudEJBWj9naXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvY29tYmluZS92MTtjb21iaW5ldjFiBnByb3RvMw", [file_google_protobuf_timestamp, file_workfort_combine_v1_browse, file_workfort_combine_v1_repo_api]);
 
 /**
  * ListIssuesResponse wraps the answer of GET .../issues.
@@ -384,4 +384,84 @@ export type ListPullRequestReviewsResponse = Message<"workfort.combine.v1.ListPu
  */
 export const ListPullRequestReviewsResponseSchema: GenMessage<ListPullRequestReviewsResponse> = /*@__PURE__*/
   messageDesc(file_workfort_combine_v1_review, 11);
+
+/**
+ * ReviewDraftComment is a comment on a line that its author has not sent yet.
+ * NewReviewComment is the same comment when it is sent.
+ *
+ * @generated from message workfort.combine.v1.ReviewDraftComment
+ */
+export type ReviewDraftComment = Message<"workfort.combine.v1.ReviewDraftComment"> & {
+  /**
+   * Identifies the draft in its list. Chosen by the client, and not the ID of a
+   * ReviewComment.
+   *
+   * @generated from field: string id = 1;
+   */
+  id: string;
+
+  /**
+   * @generated from field: string path = 2;
+   */
+  path: string;
+
+  /**
+   * @generated from field: int32 line = 3;
+   */
+  line: number;
+
+  /**
+   * As in NewReviewComment.
+   *
+   * @generated from field: string side = 4;
+   */
+  side: string;
+
+  /**
+   * @generated from field: string body = 5;
+   */
+  body: string;
+};
+
+/**
+ * Describes the message workfort.combine.v1.ReviewDraftComment.
+ * Use `create(ReviewDraftCommentSchema)` to create a new message.
+ */
+export const ReviewDraftCommentSchema: GenMessage<ReviewDraftComment> = /*@__PURE__*/
+  messageDesc(file_workfort_combine_v1_review, 12);
+
+/**
+ * PullRequestReviewState is the caller's unfinished review of a pull request:
+ * the answer of GET and the body and answer of PUT
+ * .../pulls/{number}/review-state.
+ *
+ * @generated from message workfort.combine.v1.PullRequestReviewState
+ */
+export type PullRequestReviewState = Message<"workfort.combine.v1.PullRequestReviewState"> & {
+  /**
+   * Full SHA of the head at which the files were viewed.
+   *
+   * @generated from field: string head_sha = 1;
+   */
+  headSha: string;
+
+  /**
+   * Paths, as in PullRequestFile.filename.
+   *
+   * @generated from field: repeated string viewed_files = 2;
+   */
+  viewedFiles: string[];
+
+  /**
+   * @generated from field: repeated workfort.combine.v1.ReviewDraftComment drafts = 3;
+   */
+  drafts: ReviewDraftComment[];
+};
+
+/**
+ * Describes the message workfort.combine.v1.PullRequestReviewState.
+ * Use `create(PullRequestReviewStateSchema)` to create a new message.
+ */
+export const PullRequestReviewStateSchema: GenMessage<PullRequestReviewState> = /*@__PURE__*/
+  messageDesc(file_workfort_combine_v1_review, 13);
 

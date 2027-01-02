@@ -762,6 +762,152 @@ func (x *ListPullRequestReviewsResponse) GetReviews() []*PullRequestReview {
 	return nil
 }
 
+// ReviewDraftComment is a comment on a line that its author has not sent yet.
+// NewReviewComment is the same comment when it is sent.
+type ReviewDraftComment struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Identifies the draft in its list. Chosen by the client, and not the ID of a
+	// ReviewComment.
+	Id   string `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
+	Path string `protobuf:"bytes,2,opt,name=path,proto3" json:"path,omitempty"`
+	Line int32  `protobuf:"varint,3,opt,name=line,proto3" json:"line,omitempty"`
+	// As in NewReviewComment.
+	Side          string `protobuf:"bytes,4,opt,name=side,proto3" json:"side,omitempty"`
+	Body          string `protobuf:"bytes,5,opt,name=body,proto3" json:"body,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ReviewDraftComment) Reset() {
+	*x = ReviewDraftComment{}
+	mi := &file_workfort_combine_v1_review_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ReviewDraftComment) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ReviewDraftComment) ProtoMessage() {}
+
+func (x *ReviewDraftComment) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_combine_v1_review_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ReviewDraftComment.ProtoReflect.Descriptor instead.
+func (*ReviewDraftComment) Descriptor() ([]byte, []int) {
+	return file_workfort_combine_v1_review_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *ReviewDraftComment) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
+}
+
+func (x *ReviewDraftComment) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *ReviewDraftComment) GetLine() int32 {
+	if x != nil {
+		return x.Line
+	}
+	return 0
+}
+
+func (x *ReviewDraftComment) GetSide() string {
+	if x != nil {
+		return x.Side
+	}
+	return ""
+}
+
+func (x *ReviewDraftComment) GetBody() string {
+	if x != nil {
+		return x.Body
+	}
+	return ""
+}
+
+// PullRequestReviewState is the caller's unfinished review of a pull request:
+// the answer of GET and the body and answer of PUT
+// .../pulls/{number}/review-state.
+type PullRequestReviewState struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Full SHA of the head at which the files were viewed.
+	HeadSha string `protobuf:"bytes,1,opt,name=head_sha,json=headSha,proto3" json:"head_sha,omitempty"`
+	// Paths, as in PullRequestFile.filename.
+	ViewedFiles   []string              `protobuf:"bytes,2,rep,name=viewed_files,json=viewedFiles,proto3" json:"viewed_files,omitempty"`
+	Drafts        []*ReviewDraftComment `protobuf:"bytes,3,rep,name=drafts,proto3" json:"drafts,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *PullRequestReviewState) Reset() {
+	*x = PullRequestReviewState{}
+	mi := &file_workfort_combine_v1_review_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *PullRequestReviewState) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*PullRequestReviewState) ProtoMessage() {}
+
+func (x *PullRequestReviewState) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_combine_v1_review_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use PullRequestReviewState.ProtoReflect.Descriptor instead.
+func (*PullRequestReviewState) Descriptor() ([]byte, []int) {
+	return file_workfort_combine_v1_review_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *PullRequestReviewState) GetHeadSha() string {
+	if x != nil {
+		return x.HeadSha
+	}
+	return ""
+}
+
+func (x *PullRequestReviewState) GetViewedFiles() []string {
+	if x != nil {
+		return x.ViewedFiles
+	}
+	return nil
+}
+
+func (x *PullRequestReviewState) GetDrafts() []*ReviewDraftComment {
+	if x != nil {
+		return x.Drafts
+	}
+	return nil
+}
+
 var File_workfort_combine_v1_review_proto protoreflect.FileDescriptor
 
 const file_workfort_combine_v1_review_proto_rawDesc = "" +
@@ -816,7 +962,17 @@ const file_workfort_combine_v1_review_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\"b\n" +
 	"\x1eListPullRequestReviewsResponse\x12@\n" +
-	"\areviews\x18\x01 \x03(\v2&.workfort.combine.v1.PullRequestReviewR\areviewsBAZ?github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1b\x06proto3"
+	"\areviews\x18\x01 \x03(\v2&.workfort.combine.v1.PullRequestReviewR\areviews\"t\n" +
+	"\x12ReviewDraftComment\x12\x0e\n" +
+	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
+	"\x04path\x18\x02 \x01(\tR\x04path\x12\x12\n" +
+	"\x04line\x18\x03 \x01(\x05R\x04line\x12\x12\n" +
+	"\x04side\x18\x04 \x01(\tR\x04side\x12\x12\n" +
+	"\x04body\x18\x05 \x01(\tR\x04body\"\x97\x01\n" +
+	"\x16PullRequestReviewState\x12\x19\n" +
+	"\bhead_sha\x18\x01 \x01(\tR\aheadSha\x12!\n" +
+	"\fviewed_files\x18\x02 \x03(\tR\vviewedFiles\x12?\n" +
+	"\x06drafts\x18\x03 \x03(\v2'.workfort.combine.v1.ReviewDraftCommentR\x06draftsBAZ?github.com/Work-Fort/Proto/gen/go/workfort/combine/v1;combinev1b\x06proto3"
 
 var (
 	file_workfort_combine_v1_review_proto_rawDescOnce sync.Once
@@ -830,7 +986,7 @@ func file_workfort_combine_v1_review_proto_rawDescGZIP() []byte {
 	return file_workfort_combine_v1_review_proto_rawDescData
 }
 
-var file_workfort_combine_v1_review_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_workfort_combine_v1_review_proto_msgTypes = make([]protoimpl.MessageInfo, 14)
 var file_workfort_combine_v1_review_proto_goTypes = []any{
 	(*ListIssuesResponse)(nil),             // 0: workfort.combine.v1.ListIssuesResponse
 	(*ListIssueCommentsResponse)(nil),      // 1: workfort.combine.v1.ListIssueCommentsResponse
@@ -844,30 +1000,33 @@ var file_workfort_combine_v1_review_proto_goTypes = []any{
 	(*PullRequestReview)(nil),              // 9: workfort.combine.v1.PullRequestReview
 	(*ReviewComment)(nil),                  // 10: workfort.combine.v1.ReviewComment
 	(*ListPullRequestReviewsResponse)(nil), // 11: workfort.combine.v1.ListPullRequestReviewsResponse
-	(*Issue)(nil),                          // 12: workfort.combine.v1.Issue
-	(*IssueComment)(nil),                   // 13: workfort.combine.v1.IssueComment
-	(*PullRequest)(nil),                    // 14: workfort.combine.v1.PullRequest
-	(*RepoCommit)(nil),                     // 15: workfort.combine.v1.RepoCommit
-	(*UserRef)(nil),                        // 16: workfort.combine.v1.UserRef
-	(*timestamppb.Timestamp)(nil),          // 17: google.protobuf.Timestamp
+	(*ReviewDraftComment)(nil),             // 12: workfort.combine.v1.ReviewDraftComment
+	(*PullRequestReviewState)(nil),         // 13: workfort.combine.v1.PullRequestReviewState
+	(*Issue)(nil),                          // 14: workfort.combine.v1.Issue
+	(*IssueComment)(nil),                   // 15: workfort.combine.v1.IssueComment
+	(*PullRequest)(nil),                    // 16: workfort.combine.v1.PullRequest
+	(*RepoCommit)(nil),                     // 17: workfort.combine.v1.RepoCommit
+	(*UserRef)(nil),                        // 18: workfort.combine.v1.UserRef
+	(*timestamppb.Timestamp)(nil),          // 19: google.protobuf.Timestamp
 }
 var file_workfort_combine_v1_review_proto_depIdxs = []int32{
-	12, // 0: workfort.combine.v1.ListIssuesResponse.issues:type_name -> workfort.combine.v1.Issue
-	13, // 1: workfort.combine.v1.ListIssueCommentsResponse.comments:type_name -> workfort.combine.v1.IssueComment
-	14, // 2: workfort.combine.v1.ListPullRequestsResponse.pull_requests:type_name -> workfort.combine.v1.PullRequest
-	15, // 3: workfort.combine.v1.ListPullRequestCommitsResponse.commits:type_name -> workfort.combine.v1.RepoCommit
+	14, // 0: workfort.combine.v1.ListIssuesResponse.issues:type_name -> workfort.combine.v1.Issue
+	15, // 1: workfort.combine.v1.ListIssueCommentsResponse.comments:type_name -> workfort.combine.v1.IssueComment
+	16, // 2: workfort.combine.v1.ListPullRequestsResponse.pull_requests:type_name -> workfort.combine.v1.PullRequest
+	17, // 3: workfort.combine.v1.ListPullRequestCommitsResponse.commits:type_name -> workfort.combine.v1.RepoCommit
 	4,  // 4: workfort.combine.v1.ListPullRequestFilesResponse.files:type_name -> workfort.combine.v1.PullRequestFile
 	8,  // 5: workfort.combine.v1.SubmitPullRequestReviewRequest.comments:type_name -> workfort.combine.v1.NewReviewComment
-	16, // 6: workfort.combine.v1.PullRequestReview.author:type_name -> workfort.combine.v1.UserRef
+	18, // 6: workfort.combine.v1.PullRequestReview.author:type_name -> workfort.combine.v1.UserRef
 	10, // 7: workfort.combine.v1.PullRequestReview.comments:type_name -> workfort.combine.v1.ReviewComment
-	17, // 8: workfort.combine.v1.PullRequestReview.created_at:type_name -> google.protobuf.Timestamp
-	17, // 9: workfort.combine.v1.ReviewComment.created_at:type_name -> google.protobuf.Timestamp
+	19, // 8: workfort.combine.v1.PullRequestReview.created_at:type_name -> google.protobuf.Timestamp
+	19, // 9: workfort.combine.v1.ReviewComment.created_at:type_name -> google.protobuf.Timestamp
 	9,  // 10: workfort.combine.v1.ListPullRequestReviewsResponse.reviews:type_name -> workfort.combine.v1.PullRequestReview
-	11, // [11:11] is the sub-list for method output_type
-	11, // [11:11] is the sub-list for method input_type
-	11, // [11:11] is the sub-list for extension type_name
-	11, // [11:11] is the sub-list for extension extendee
-	0,  // [0:11] is the sub-list for field type_name
+	12, // 11: workfort.combine.v1.PullRequestReviewState.drafts:type_name -> workfort.combine.v1.ReviewDraftComment
+	12, // [12:12] is the sub-list for method output_type
+	12, // [12:12] is the sub-list for method input_type
+	12, // [12:12] is the sub-list for extension type_name
+	12, // [12:12] is the sub-list for extension extendee
+	0,  // [0:12] is the sub-list for field type_name
 }
 
 func init() { file_workfort_combine_v1_review_proto_init() }
@@ -884,7 +1043,7 @@ func file_workfort_combine_v1_review_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_combine_v1_review_proto_rawDesc), len(file_workfort_combine_v1_review_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   12,
+			NumMessages:   14,
 			NumExtensions: 0,
 			NumServices:   0,
 		},
