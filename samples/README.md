@@ -78,6 +78,9 @@ that have no generated bindings (Scope's Android parser tests,
 | `combine/v1/compare_refs_response.json` | `workfort.combine.v1.CompareRefsResponse` (`GET /api/v1/repos/{repo}/compare`: a renamed file and a truncated one) |
 | `combine/v1/list_repo_paths_response.json` | `workfort.combine.v1.ListRepoPathsResponse` (`GET /api/v1/repos/{repo}/paths`: more paths match than the limit) |
 | `combine/v1/list_repo_paths_response_empty.json` | `workfort.combine.v1.ListRepoPathsResponse` (no path matches: `paths` and `truncated` are left out) |
+| `combine/v1/search_revision_response.json` | `workfort.combine.v1.SearchRevisionResponse` (`GET /api/v1/repos/{repo}/revisions/{commit_sha}/search`: a page with more after it, and a path that isn't valid UTF-8) |
+| `combine/v1/search_revision_response_empty.json` | `workfort.combine.v1.SearchRevisionResponse` (everything was searched and nothing matches) |
+| `combine/v1/search_revision_response_truncated.json` | `workfort.combine.v1.SearchRevisionResponse` (nothing found before a limit on work: there can be matches) |
 | `combine/v1/list_pull_requests_response.json` | `workfort.combine.v1.ListPullRequestsResponse` (the wrapper for `GET /api/v1/pulls`: one open pull request with its review and CI state) |
 | `combine/v1/submit_pull_request_review_request.json` | `workfort.combine.v1.SubmitPullRequestReviewRequest` (`POST /api/v1/repos/{repo}/pulls/{number}/reviews`: with a line comment) |
 | `combine/v1/dispatch_ci_workflow_request.json` | `workfort.combine.v1.DispatchCiWorkflowRequest` (`POST /api/v1/repos/{repo}/ci/workflows/{workflow}/dispatch`: a text and a boolean input) |

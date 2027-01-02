@@ -150,6 +150,65 @@ func (DeviceState) EnumDescriptor() ([]byte, []int) {
 	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{1}
 }
 
+// LocalSignInState is whether somebody is signed in at the desktop of a device, as the
+// device reports it. Only NOBODY means that nobody is there: a reader takes UNSPECIFIED,
+// and a value that it doesn't know, as UNKNOWN.
+type LocalSignInState int32
+
+const (
+	// Not said, for example by an older daemon.
+	LocalSignInState_LOCAL_SIGN_IN_STATE_UNSPECIFIED LocalSignInState = 0
+	// Somebody has a desktop session at the device itself, also if it is locked.
+	LocalSignInState_LOCAL_SIGN_IN_STATE_SIGNED_IN LocalSignInState = 1
+	// The device checked, and nobody has one. Somebody may still be connected over SSH.
+	LocalSignInState_LOCAL_SIGN_IN_STATE_NOBODY LocalSignInState = 2
+	// The check failed.
+	LocalSignInState_LOCAL_SIGN_IN_STATE_UNKNOWN LocalSignInState = 3
+)
+
+// Enum value maps for LocalSignInState.
+var (
+	LocalSignInState_name = map[int32]string{
+		0: "LOCAL_SIGN_IN_STATE_UNSPECIFIED",
+		1: "LOCAL_SIGN_IN_STATE_SIGNED_IN",
+		2: "LOCAL_SIGN_IN_STATE_NOBODY",
+		3: "LOCAL_SIGN_IN_STATE_UNKNOWN",
+	}
+	LocalSignInState_value = map[string]int32{
+		"LOCAL_SIGN_IN_STATE_UNSPECIFIED": 0,
+		"LOCAL_SIGN_IN_STATE_SIGNED_IN":   1,
+		"LOCAL_SIGN_IN_STATE_NOBODY":      2,
+		"LOCAL_SIGN_IN_STATE_UNKNOWN":     3,
+	}
+)
+
+func (x LocalSignInState) Enum() *LocalSignInState {
+	p := new(LocalSignInState)
+	*p = x
+	return p
+}
+
+func (x LocalSignInState) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (LocalSignInState) Descriptor() protoreflect.EnumDescriptor {
+	return file_workfort_sentinel_v1_inventory_proto_enumTypes[2].Descriptor()
+}
+
+func (LocalSignInState) Type() protoreflect.EnumType {
+	return &file_workfort_sentinel_v1_inventory_proto_enumTypes[2]
+}
+
+func (x LocalSignInState) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use LocalSignInState.Descriptor instead.
+func (LocalSignInState) EnumDescriptor() ([]byte, []int) {
+	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{2}
+}
+
 // PackageManager is what installs packages on a device.
 type PackageManager int32
 
@@ -184,11 +243,11 @@ func (x PackageManager) String() string {
 }
 
 func (PackageManager) Descriptor() protoreflect.EnumDescriptor {
-	return file_workfort_sentinel_v1_inventory_proto_enumTypes[2].Descriptor()
+	return file_workfort_sentinel_v1_inventory_proto_enumTypes[3].Descriptor()
 }
 
 func (PackageManager) Type() protoreflect.EnumType {
-	return &file_workfort_sentinel_v1_inventory_proto_enumTypes[2]
+	return &file_workfort_sentinel_v1_inventory_proto_enumTypes[3]
 }
 
 func (x PackageManager) Number() protoreflect.EnumNumber {
@@ -197,7 +256,7 @@ func (x PackageManager) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use PackageManager.Descriptor instead.
 func (PackageManager) EnumDescriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{2}
+	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{3}
 }
 
 // PackageCheckResult is how the last look of a device for updates ended.
@@ -235,11 +294,11 @@ func (x PackageCheckResult) String() string {
 }
 
 func (PackageCheckResult) Descriptor() protoreflect.EnumDescriptor {
-	return file_workfort_sentinel_v1_inventory_proto_enumTypes[3].Descriptor()
+	return file_workfort_sentinel_v1_inventory_proto_enumTypes[4].Descriptor()
 }
 
 func (PackageCheckResult) Type() protoreflect.EnumType {
-	return &file_workfort_sentinel_v1_inventory_proto_enumTypes[3]
+	return &file_workfort_sentinel_v1_inventory_proto_enumTypes[4]
 }
 
 func (x PackageCheckResult) Number() protoreflect.EnumNumber {
@@ -248,7 +307,7 @@ func (x PackageCheckResult) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use PackageCheckResult.Descriptor instead.
 func (PackageCheckResult) EnumDescriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{3}
+	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{4}
 }
 
 // UpdateCheckState says whether a device has all updates. Sentinel works it out from the
@@ -303,11 +362,11 @@ func (x UpdateCheckState) String() string {
 }
 
 func (UpdateCheckState) Descriptor() protoreflect.EnumDescriptor {
-	return file_workfort_sentinel_v1_inventory_proto_enumTypes[4].Descriptor()
+	return file_workfort_sentinel_v1_inventory_proto_enumTypes[5].Descriptor()
 }
 
 func (UpdateCheckState) Type() protoreflect.EnumType {
-	return &file_workfort_sentinel_v1_inventory_proto_enumTypes[4]
+	return &file_workfort_sentinel_v1_inventory_proto_enumTypes[5]
 }
 
 func (x UpdateCheckState) Number() protoreflect.EnumNumber {
@@ -316,7 +375,7 @@ func (x UpdateCheckState) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use UpdateCheckState.Descriptor instead.
 func (UpdateCheckState) EnumDescriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{4}
+	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{5}
 }
 
 // UpdateCurrency says whether an app is the newest version.
@@ -354,11 +413,11 @@ func (x UpdateCurrency) String() string {
 }
 
 func (UpdateCurrency) Descriptor() protoreflect.EnumDescriptor {
-	return file_workfort_sentinel_v1_inventory_proto_enumTypes[5].Descriptor()
+	return file_workfort_sentinel_v1_inventory_proto_enumTypes[6].Descriptor()
 }
 
 func (UpdateCurrency) Type() protoreflect.EnumType {
-	return &file_workfort_sentinel_v1_inventory_proto_enumTypes[5]
+	return &file_workfort_sentinel_v1_inventory_proto_enumTypes[6]
 }
 
 func (x UpdateCurrency) Number() protoreflect.EnumNumber {
@@ -367,7 +426,7 @@ func (x UpdateCurrency) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use UpdateCurrency.Descriptor instead.
 func (UpdateCurrency) EnumDescriptor() ([]byte, []int) {
-	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{5}
+	return file_workfort_sentinel_v1_inventory_proto_rawDescGZIP(), []int{6}
 }
 
 // DiskUsage is the space of the filesystem at "/", and of no other disk. int64, so JSON
@@ -662,7 +721,11 @@ type Device struct {
 	// Only to show. Apart from assigned_to, and never a user of the Fort.
 	LocalActiveSessions []string `protobuf:"bytes,31,rep,name=local_active_sessions,json=localActiveSessions,proto3" json:"local_active_sessions,omitempty"`
 	// Reported. Absent: not known, or the app isn't installed.
-	ScopeClient   *ScopeClientInfo `protobuf:"bytes,32,opt,name=scope_client,json=scopeClient,proto3" json:"scope_client,omitempty"`
+	ScopeClient *ScopeClientInfo `protobuf:"bytes,32,opt,name=scope_client,json=scopeClient,proto3" json:"scope_client,omitempty"`
+	// Reported. Not worked out from local_active_sessions, which has terminals too.
+	LocalSignInState LocalSignInState `protobuf:"varint,33,opt,name=local_sign_in_state,json=localSignInState,proto3,enum=workfort.sentinel.v1.LocalSignInState" json:"local_sign_in_state,omitempty"`
+	// Reported, as in DeviceFacts. Empty: not known.
+	TimeZone      string `protobuf:"bytes,34,opt,name=time_zone,json=timeZone,proto3" json:"time_zone,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -919,6 +982,20 @@ func (x *Device) GetScopeClient() *ScopeClientInfo {
 		return x.ScopeClient
 	}
 	return nil
+}
+
+func (x *Device) GetLocalSignInState() LocalSignInState {
+	if x != nil {
+		return x.LocalSignInState
+	}
+	return LocalSignInState_LOCAL_SIGN_IN_STATE_UNSPECIFIED
+}
+
+func (x *Device) GetTimeZone() string {
+	if x != nil {
+		return x.TimeZone
+	}
+	return ""
 }
 
 // ListDevicesRequest has the query parameters. All that are set must match.
@@ -3215,7 +3292,7 @@ const file_workfort_sentinel_v1_inventory_proto_rawDesc = "" +
 	"\x14last_update_check_at\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\x11lastUpdateCheckAtB\x12\n" +
 	"\x10_installed_countB\x17\n" +
 	"\x15_pending_update_countB \n" +
-	"\x1e_pending_security_update_count\"\x97\x0f\n" +
+	"\x1e_pending_security_update_count\"\x8b\x10\n" +
 	"\x06Device\x12\x1b\n" +
 	"\tdevice_id\x18\x01 \x01(\tR\bdeviceId\x123\n" +
 	"\x15enrollment_generation\x18\x02 \x01(\x03R\x14enrollmentGeneration\x12\x1a\n" +
@@ -3255,7 +3332,9 @@ const file_workfort_sentinel_v1_inventory_proto_rawDesc = "" +
 	"\x0edaemon_version\x18\x1d \x01(\tR\rdaemonVersion\x12N\n" +
 	"!supports_partial_security_updates\x18\x1e \x01(\bH\x03R\x1esupportsPartialSecurityUpdates\x88\x01\x01\x122\n" +
 	"\x15local_active_sessions\x18\x1f \x03(\tR\x13localActiveSessions\x12H\n" +
-	"\fscope_client\x18  \x01(\v2%.workfort.sentinel.v1.ScopeClientInfoR\vscopeClientB\v\n" +
+	"\fscope_client\x18  \x01(\v2%.workfort.sentinel.v1.ScopeClientInfoR\vscopeClient\x12U\n" +
+	"\x13local_sign_in_state\x18! \x01(\x0e2&.workfort.sentinel.v1.LocalSignInStateR\x10localSignInState\x12\x1b\n" +
+	"\ttime_zone\x18\" \x01(\tR\btimeZoneB\v\n" +
 	"\t_class_idB\x16\n" +
 	"\x14_latest_operation_idB\x19\n" +
 	"\x17_latest_operation_stateB$\n" +
@@ -3427,7 +3506,12 @@ const file_workfort_sentinel_v1_inventory_proto_rawDesc = "" +
 	"\x14DEVICE_STATE_OFFLINE\x10\x03\x12$\n" +
 	" DEVICE_STATE_WAITING_FOR_RESTART\x10\x04\x12 \n" +
 	"\x1cDEVICE_STATE_RELEASE_PENDING\x10\x05\x12\x19\n" +
-	"\x15DEVICE_STATE_RELEASED\x10\x06*f\n" +
+	"\x15DEVICE_STATE_RELEASED\x10\x06*\x9b\x01\n" +
+	"\x10LocalSignInState\x12#\n" +
+	"\x1fLOCAL_SIGN_IN_STATE_UNSPECIFIED\x10\x00\x12!\n" +
+	"\x1dLOCAL_SIGN_IN_STATE_SIGNED_IN\x10\x01\x12\x1e\n" +
+	"\x1aLOCAL_SIGN_IN_STATE_NOBODY\x10\x02\x12\x1f\n" +
+	"\x1bLOCAL_SIGN_IN_STATE_UNKNOWN\x10\x03*f\n" +
 	"\x0ePackageManager\x12\x1f\n" +
 	"\x1bPACKAGE_MANAGER_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13PACKAGE_MANAGER_DNF\x10\x01\x12\x1a\n" +
@@ -3461,121 +3545,123 @@ func file_workfort_sentinel_v1_inventory_proto_rawDescGZIP() []byte {
 	return file_workfort_sentinel_v1_inventory_proto_rawDescData
 }
 
-var file_workfort_sentinel_v1_inventory_proto_enumTypes = make([]protoimpl.EnumInfo, 6)
+var file_workfort_sentinel_v1_inventory_proto_enumTypes = make([]protoimpl.EnumInfo, 7)
 var file_workfort_sentinel_v1_inventory_proto_msgTypes = make([]protoimpl.MessageInfo, 45)
 var file_workfort_sentinel_v1_inventory_proto_goTypes = []any{
 	(ReportedFormFactor)(0),                  // 0: workfort.sentinel.v1.ReportedFormFactor
 	(DeviceState)(0),                         // 1: workfort.sentinel.v1.DeviceState
-	(PackageManager)(0),                      // 2: workfort.sentinel.v1.PackageManager
-	(PackageCheckResult)(0),                  // 3: workfort.sentinel.v1.PackageCheckResult
-	(UpdateCheckState)(0),                    // 4: workfort.sentinel.v1.UpdateCheckState
-	(UpdateCurrency)(0),                      // 5: workfort.sentinel.v1.UpdateCurrency
-	(*DiskUsage)(nil),                        // 6: workfort.sentinel.v1.DiskUsage
-	(*ScopeClientInfo)(nil),                  // 7: workfort.sentinel.v1.ScopeClientInfo
-	(*PackageInventorySummary)(nil),          // 8: workfort.sentinel.v1.PackageInventorySummary
-	(*Device)(nil),                           // 9: workfort.sentinel.v1.Device
-	(*ListDevicesRequest)(nil),               // 10: workfort.sentinel.v1.ListDevicesRequest
-	(*ListDevicesResponse)(nil),              // 11: workfort.sentinel.v1.ListDevicesResponse
-	(*DeviceClassGroupCount)(nil),            // 12: workfort.sentinel.v1.DeviceClassGroupCount
-	(*DeviceStateCount)(nil),                 // 13: workfort.sentinel.v1.DeviceStateCount
-	(*DeviceClassCount)(nil),                 // 14: workfort.sentinel.v1.DeviceClassCount
-	(*GetDeviceRequest)(nil),                 // 15: workfort.sentinel.v1.GetDeviceRequest
-	(*GetDeviceResponse)(nil),                // 16: workfort.sentinel.v1.GetDeviceResponse
-	(*UpdateDeviceRequest)(nil),              // 17: workfort.sentinel.v1.UpdateDeviceRequest
-	(*UpdateDeviceResponse)(nil),             // 18: workfort.sentinel.v1.UpdateDeviceResponse
-	(*DeviceClass)(nil),                      // 19: workfort.sentinel.v1.DeviceClass
-	(*ListDeviceClassesResponse)(nil),        // 20: workfort.sentinel.v1.ListDeviceClassesResponse
-	(*CreateDeviceClassRequest)(nil),         // 21: workfort.sentinel.v1.CreateDeviceClassRequest
-	(*CreateDeviceClassResponse)(nil),        // 22: workfort.sentinel.v1.CreateDeviceClassResponse
-	(*GetDeviceClassRequest)(nil),            // 23: workfort.sentinel.v1.GetDeviceClassRequest
-	(*GetDeviceClassResponse)(nil),           // 24: workfort.sentinel.v1.GetDeviceClassResponse
-	(*UpdateDeviceClassRequest)(nil),         // 25: workfort.sentinel.v1.UpdateDeviceClassRequest
-	(*UpdateDeviceClassResponse)(nil),        // 26: workfort.sentinel.v1.UpdateDeviceClassResponse
-	(*DeleteDeviceClassRequest)(nil),         // 27: workfort.sentinel.v1.DeleteDeviceClassRequest
-	(*DeleteDeviceClassResponse)(nil),        // 28: workfort.sentinel.v1.DeleteDeviceClassResponse
-	(*DeviceClassPins)(nil),                  // 29: workfort.sentinel.v1.DeviceClassPins
-	(*GetDeviceClassPinsRequest)(nil),        // 30: workfort.sentinel.v1.GetDeviceClassPinsRequest
-	(*GetDeviceClassPinsResponse)(nil),       // 31: workfort.sentinel.v1.GetDeviceClassPinsResponse
-	(*SetDeviceClassPinsRequest)(nil),        // 32: workfort.sentinel.v1.SetDeviceClassPinsRequest
-	(*SetDeviceClassPinsResponse)(nil),       // 33: workfort.sentinel.v1.SetDeviceClassPinsResponse
-	(*AssignDeviceClassRequest)(nil),         // 34: workfort.sentinel.v1.AssignDeviceClassRequest
-	(*AssignDeviceClassResponse)(nil),        // 35: workfort.sentinel.v1.AssignDeviceClassResponse
-	(*BulkAssignDeviceClassRequest)(nil),     // 36: workfort.sentinel.v1.BulkAssignDeviceClassRequest
-	(*BulkAssignDeviceClassResponse)(nil),    // 37: workfort.sentinel.v1.BulkAssignDeviceClassResponse
-	(*DeviceGroup)(nil),                      // 38: workfort.sentinel.v1.DeviceGroup
-	(*ListDeviceGroupsRequest)(nil),          // 39: workfort.sentinel.v1.ListDeviceGroupsRequest
-	(*ListDeviceGroupsResponse)(nil),         // 40: workfort.sentinel.v1.ListDeviceGroupsResponse
-	(*CreateDeviceGroupRequest)(nil),         // 41: workfort.sentinel.v1.CreateDeviceGroupRequest
-	(*CreateDeviceGroupResponse)(nil),        // 42: workfort.sentinel.v1.CreateDeviceGroupResponse
-	(*GetDeviceGroupRequest)(nil),            // 43: workfort.sentinel.v1.GetDeviceGroupRequest
-	(*GetDeviceGroupResponse)(nil),           // 44: workfort.sentinel.v1.GetDeviceGroupResponse
-	(*UpdateDeviceGroupRequest)(nil),         // 45: workfort.sentinel.v1.UpdateDeviceGroupRequest
-	(*UpdateDeviceGroupResponse)(nil),        // 46: workfort.sentinel.v1.UpdateDeviceGroupResponse
-	(*DeleteDeviceGroupRequest)(nil),         // 47: workfort.sentinel.v1.DeleteDeviceGroupRequest
-	(*DeleteDeviceGroupResponse)(nil),        // 48: workfort.sentinel.v1.DeleteDeviceGroupResponse
-	(*ChangeDeviceGroupMembersRequest)(nil),  // 49: workfort.sentinel.v1.ChangeDeviceGroupMembersRequest
-	(*ChangeDeviceGroupMembersResponse)(nil), // 50: workfort.sentinel.v1.ChangeDeviceGroupMembersResponse
-	(*timestamppb.Timestamp)(nil),            // 51: google.protobuf.Timestamp
-	(OsFamily)(0),                            // 52: workfort.sentinel.v1.OsFamily
-	(KeyProtection)(0),                       // 53: workfort.sentinel.v1.KeyProtection
-	(*HardwarePosture)(nil),                  // 54: workfort.sentinel.v1.HardwarePosture
-	(*VerifiedPosture)(nil),                  // 55: workfort.sentinel.v1.VerifiedPosture
-	(DeviceOperationState)(0),                // 56: workfort.sentinel.v1.DeviceOperationState
+	(LocalSignInState)(0),                    // 2: workfort.sentinel.v1.LocalSignInState
+	(PackageManager)(0),                      // 3: workfort.sentinel.v1.PackageManager
+	(PackageCheckResult)(0),                  // 4: workfort.sentinel.v1.PackageCheckResult
+	(UpdateCheckState)(0),                    // 5: workfort.sentinel.v1.UpdateCheckState
+	(UpdateCurrency)(0),                      // 6: workfort.sentinel.v1.UpdateCurrency
+	(*DiskUsage)(nil),                        // 7: workfort.sentinel.v1.DiskUsage
+	(*ScopeClientInfo)(nil),                  // 8: workfort.sentinel.v1.ScopeClientInfo
+	(*PackageInventorySummary)(nil),          // 9: workfort.sentinel.v1.PackageInventorySummary
+	(*Device)(nil),                           // 10: workfort.sentinel.v1.Device
+	(*ListDevicesRequest)(nil),               // 11: workfort.sentinel.v1.ListDevicesRequest
+	(*ListDevicesResponse)(nil),              // 12: workfort.sentinel.v1.ListDevicesResponse
+	(*DeviceClassGroupCount)(nil),            // 13: workfort.sentinel.v1.DeviceClassGroupCount
+	(*DeviceStateCount)(nil),                 // 14: workfort.sentinel.v1.DeviceStateCount
+	(*DeviceClassCount)(nil),                 // 15: workfort.sentinel.v1.DeviceClassCount
+	(*GetDeviceRequest)(nil),                 // 16: workfort.sentinel.v1.GetDeviceRequest
+	(*GetDeviceResponse)(nil),                // 17: workfort.sentinel.v1.GetDeviceResponse
+	(*UpdateDeviceRequest)(nil),              // 18: workfort.sentinel.v1.UpdateDeviceRequest
+	(*UpdateDeviceResponse)(nil),             // 19: workfort.sentinel.v1.UpdateDeviceResponse
+	(*DeviceClass)(nil),                      // 20: workfort.sentinel.v1.DeviceClass
+	(*ListDeviceClassesResponse)(nil),        // 21: workfort.sentinel.v1.ListDeviceClassesResponse
+	(*CreateDeviceClassRequest)(nil),         // 22: workfort.sentinel.v1.CreateDeviceClassRequest
+	(*CreateDeviceClassResponse)(nil),        // 23: workfort.sentinel.v1.CreateDeviceClassResponse
+	(*GetDeviceClassRequest)(nil),            // 24: workfort.sentinel.v1.GetDeviceClassRequest
+	(*GetDeviceClassResponse)(nil),           // 25: workfort.sentinel.v1.GetDeviceClassResponse
+	(*UpdateDeviceClassRequest)(nil),         // 26: workfort.sentinel.v1.UpdateDeviceClassRequest
+	(*UpdateDeviceClassResponse)(nil),        // 27: workfort.sentinel.v1.UpdateDeviceClassResponse
+	(*DeleteDeviceClassRequest)(nil),         // 28: workfort.sentinel.v1.DeleteDeviceClassRequest
+	(*DeleteDeviceClassResponse)(nil),        // 29: workfort.sentinel.v1.DeleteDeviceClassResponse
+	(*DeviceClassPins)(nil),                  // 30: workfort.sentinel.v1.DeviceClassPins
+	(*GetDeviceClassPinsRequest)(nil),        // 31: workfort.sentinel.v1.GetDeviceClassPinsRequest
+	(*GetDeviceClassPinsResponse)(nil),       // 32: workfort.sentinel.v1.GetDeviceClassPinsResponse
+	(*SetDeviceClassPinsRequest)(nil),        // 33: workfort.sentinel.v1.SetDeviceClassPinsRequest
+	(*SetDeviceClassPinsResponse)(nil),       // 34: workfort.sentinel.v1.SetDeviceClassPinsResponse
+	(*AssignDeviceClassRequest)(nil),         // 35: workfort.sentinel.v1.AssignDeviceClassRequest
+	(*AssignDeviceClassResponse)(nil),        // 36: workfort.sentinel.v1.AssignDeviceClassResponse
+	(*BulkAssignDeviceClassRequest)(nil),     // 37: workfort.sentinel.v1.BulkAssignDeviceClassRequest
+	(*BulkAssignDeviceClassResponse)(nil),    // 38: workfort.sentinel.v1.BulkAssignDeviceClassResponse
+	(*DeviceGroup)(nil),                      // 39: workfort.sentinel.v1.DeviceGroup
+	(*ListDeviceGroupsRequest)(nil),          // 40: workfort.sentinel.v1.ListDeviceGroupsRequest
+	(*ListDeviceGroupsResponse)(nil),         // 41: workfort.sentinel.v1.ListDeviceGroupsResponse
+	(*CreateDeviceGroupRequest)(nil),         // 42: workfort.sentinel.v1.CreateDeviceGroupRequest
+	(*CreateDeviceGroupResponse)(nil),        // 43: workfort.sentinel.v1.CreateDeviceGroupResponse
+	(*GetDeviceGroupRequest)(nil),            // 44: workfort.sentinel.v1.GetDeviceGroupRequest
+	(*GetDeviceGroupResponse)(nil),           // 45: workfort.sentinel.v1.GetDeviceGroupResponse
+	(*UpdateDeviceGroupRequest)(nil),         // 46: workfort.sentinel.v1.UpdateDeviceGroupRequest
+	(*UpdateDeviceGroupResponse)(nil),        // 47: workfort.sentinel.v1.UpdateDeviceGroupResponse
+	(*DeleteDeviceGroupRequest)(nil),         // 48: workfort.sentinel.v1.DeleteDeviceGroupRequest
+	(*DeleteDeviceGroupResponse)(nil),        // 49: workfort.sentinel.v1.DeleteDeviceGroupResponse
+	(*ChangeDeviceGroupMembersRequest)(nil),  // 50: workfort.sentinel.v1.ChangeDeviceGroupMembersRequest
+	(*ChangeDeviceGroupMembersResponse)(nil), // 51: workfort.sentinel.v1.ChangeDeviceGroupMembersResponse
+	(*timestamppb.Timestamp)(nil),            // 52: google.protobuf.Timestamp
+	(OsFamily)(0),                            // 53: workfort.sentinel.v1.OsFamily
+	(KeyProtection)(0),                       // 54: workfort.sentinel.v1.KeyProtection
+	(*HardwarePosture)(nil),                  // 55: workfort.sentinel.v1.HardwarePosture
+	(*VerifiedPosture)(nil),                  // 56: workfort.sentinel.v1.VerifiedPosture
+	(DeviceOperationState)(0),                // 57: workfort.sentinel.v1.DeviceOperationState
 }
 var file_workfort_sentinel_v1_inventory_proto_depIdxs = []int32{
-	5,  // 0: workfort.sentinel.v1.ScopeClientInfo.scope_version_currency:type_name -> workfort.sentinel.v1.UpdateCurrency
-	51, // 1: workfort.sentinel.v1.ScopeClientInfo.scope_version_checked_at:type_name -> google.protobuf.Timestamp
-	2,  // 2: workfort.sentinel.v1.PackageInventorySummary.package_manager:type_name -> workfort.sentinel.v1.PackageManager
-	3,  // 3: workfort.sentinel.v1.PackageInventorySummary.last_check_result:type_name -> workfort.sentinel.v1.PackageCheckResult
-	51, // 4: workfort.sentinel.v1.PackageInventorySummary.last_update_check_at:type_name -> google.protobuf.Timestamp
-	52, // 5: workfort.sentinel.v1.Device.os_family:type_name -> workfort.sentinel.v1.OsFamily
+	6,  // 0: workfort.sentinel.v1.ScopeClientInfo.scope_version_currency:type_name -> workfort.sentinel.v1.UpdateCurrency
+	52, // 1: workfort.sentinel.v1.ScopeClientInfo.scope_version_checked_at:type_name -> google.protobuf.Timestamp
+	3,  // 2: workfort.sentinel.v1.PackageInventorySummary.package_manager:type_name -> workfort.sentinel.v1.PackageManager
+	4,  // 3: workfort.sentinel.v1.PackageInventorySummary.last_check_result:type_name -> workfort.sentinel.v1.PackageCheckResult
+	52, // 4: workfort.sentinel.v1.PackageInventorySummary.last_update_check_at:type_name -> google.protobuf.Timestamp
+	53, // 5: workfort.sentinel.v1.Device.os_family:type_name -> workfort.sentinel.v1.OsFamily
 	0,  // 6: workfort.sentinel.v1.Device.reported_form_factor:type_name -> workfort.sentinel.v1.ReportedFormFactor
-	51, // 7: workfort.sentinel.v1.Device.boot_time:type_name -> google.protobuf.Timestamp
-	6,  // 8: workfort.sentinel.v1.Device.disk_usage:type_name -> workfort.sentinel.v1.DiskUsage
+	52, // 7: workfort.sentinel.v1.Device.boot_time:type_name -> google.protobuf.Timestamp
+	7,  // 8: workfort.sentinel.v1.Device.disk_usage:type_name -> workfort.sentinel.v1.DiskUsage
 	1,  // 9: workfort.sentinel.v1.Device.state:type_name -> workfort.sentinel.v1.DeviceState
-	53, // 10: workfort.sentinel.v1.Device.key_protection:type_name -> workfort.sentinel.v1.KeyProtection
-	54, // 11: workfort.sentinel.v1.Device.reported_posture:type_name -> workfort.sentinel.v1.HardwarePosture
-	55, // 12: workfort.sentinel.v1.Device.verified_posture:type_name -> workfort.sentinel.v1.VerifiedPosture
-	8,  // 13: workfort.sentinel.v1.Device.packages:type_name -> workfort.sentinel.v1.PackageInventorySummary
-	51, // 14: workfort.sentinel.v1.Device.enrolled_at:type_name -> google.protobuf.Timestamp
-	51, // 15: workfort.sentinel.v1.Device.last_seen_at:type_name -> google.protobuf.Timestamp
-	51, // 16: workfort.sentinel.v1.Device.release_requested_at:type_name -> google.protobuf.Timestamp
-	51, // 17: workfort.sentinel.v1.Device.released_at:type_name -> google.protobuf.Timestamp
-	56, // 18: workfort.sentinel.v1.Device.latest_operation_state:type_name -> workfort.sentinel.v1.DeviceOperationState
-	51, // 19: workfort.sentinel.v1.Device.disk_usage_reported_at:type_name -> google.protobuf.Timestamp
-	4,  // 20: workfort.sentinel.v1.Device.update_check_state:type_name -> workfort.sentinel.v1.UpdateCheckState
-	7,  // 21: workfort.sentinel.v1.Device.scope_client:type_name -> workfort.sentinel.v1.ScopeClientInfo
-	1,  // 22: workfort.sentinel.v1.ListDevicesRequest.state:type_name -> workfort.sentinel.v1.DeviceState
-	9,  // 23: workfort.sentinel.v1.ListDevicesResponse.devices:type_name -> workfort.sentinel.v1.Device
-	14, // 24: workfort.sentinel.v1.ListDevicesResponse.class_counts:type_name -> workfort.sentinel.v1.DeviceClassCount
-	13, // 25: workfort.sentinel.v1.ListDevicesResponse.state_counts:type_name -> workfort.sentinel.v1.DeviceStateCount
-	12, // 26: workfort.sentinel.v1.ListDevicesResponse.class_group_counts:type_name -> workfort.sentinel.v1.DeviceClassGroupCount
-	13, // 27: workfort.sentinel.v1.DeviceClassGroupCount.state_counts:type_name -> workfort.sentinel.v1.DeviceStateCount
-	1,  // 28: workfort.sentinel.v1.DeviceStateCount.state:type_name -> workfort.sentinel.v1.DeviceState
-	13, // 29: workfort.sentinel.v1.DeviceClassCount.state_counts:type_name -> workfort.sentinel.v1.DeviceStateCount
-	9,  // 30: workfort.sentinel.v1.GetDeviceResponse.device:type_name -> workfort.sentinel.v1.Device
-	9,  // 31: workfort.sentinel.v1.UpdateDeviceResponse.device:type_name -> workfort.sentinel.v1.Device
-	51, // 32: workfort.sentinel.v1.DeviceClass.created_at:type_name -> google.protobuf.Timestamp
-	51, // 33: workfort.sentinel.v1.DeviceClass.updated_at:type_name -> google.protobuf.Timestamp
-	19, // 34: workfort.sentinel.v1.ListDeviceClassesResponse.classes:type_name -> workfort.sentinel.v1.DeviceClass
-	19, // 35: workfort.sentinel.v1.CreateDeviceClassResponse.device_class:type_name -> workfort.sentinel.v1.DeviceClass
-	19, // 36: workfort.sentinel.v1.GetDeviceClassResponse.device_class:type_name -> workfort.sentinel.v1.DeviceClass
-	19, // 37: workfort.sentinel.v1.UpdateDeviceClassResponse.device_class:type_name -> workfort.sentinel.v1.DeviceClass
-	29, // 38: workfort.sentinel.v1.GetDeviceClassPinsResponse.pins:type_name -> workfort.sentinel.v1.DeviceClassPins
-	29, // 39: workfort.sentinel.v1.SetDeviceClassPinsResponse.pins:type_name -> workfort.sentinel.v1.DeviceClassPins
-	9,  // 40: workfort.sentinel.v1.AssignDeviceClassResponse.device:type_name -> workfort.sentinel.v1.Device
-	51, // 41: workfort.sentinel.v1.DeviceGroup.created_at:type_name -> google.protobuf.Timestamp
-	51, // 42: workfort.sentinel.v1.DeviceGroup.updated_at:type_name -> google.protobuf.Timestamp
-	38, // 43: workfort.sentinel.v1.ListDeviceGroupsResponse.groups:type_name -> workfort.sentinel.v1.DeviceGroup
-	38, // 44: workfort.sentinel.v1.CreateDeviceGroupResponse.group:type_name -> workfort.sentinel.v1.DeviceGroup
-	38, // 45: workfort.sentinel.v1.GetDeviceGroupResponse.group:type_name -> workfort.sentinel.v1.DeviceGroup
-	38, // 46: workfort.sentinel.v1.UpdateDeviceGroupResponse.group:type_name -> workfort.sentinel.v1.DeviceGroup
-	38, // 47: workfort.sentinel.v1.ChangeDeviceGroupMembersResponse.group:type_name -> workfort.sentinel.v1.DeviceGroup
-	48, // [48:48] is the sub-list for method output_type
-	48, // [48:48] is the sub-list for method input_type
-	48, // [48:48] is the sub-list for extension type_name
-	48, // [48:48] is the sub-list for extension extendee
-	0,  // [0:48] is the sub-list for field type_name
+	54, // 10: workfort.sentinel.v1.Device.key_protection:type_name -> workfort.sentinel.v1.KeyProtection
+	55, // 11: workfort.sentinel.v1.Device.reported_posture:type_name -> workfort.sentinel.v1.HardwarePosture
+	56, // 12: workfort.sentinel.v1.Device.verified_posture:type_name -> workfort.sentinel.v1.VerifiedPosture
+	9,  // 13: workfort.sentinel.v1.Device.packages:type_name -> workfort.sentinel.v1.PackageInventorySummary
+	52, // 14: workfort.sentinel.v1.Device.enrolled_at:type_name -> google.protobuf.Timestamp
+	52, // 15: workfort.sentinel.v1.Device.last_seen_at:type_name -> google.protobuf.Timestamp
+	52, // 16: workfort.sentinel.v1.Device.release_requested_at:type_name -> google.protobuf.Timestamp
+	52, // 17: workfort.sentinel.v1.Device.released_at:type_name -> google.protobuf.Timestamp
+	57, // 18: workfort.sentinel.v1.Device.latest_operation_state:type_name -> workfort.sentinel.v1.DeviceOperationState
+	52, // 19: workfort.sentinel.v1.Device.disk_usage_reported_at:type_name -> google.protobuf.Timestamp
+	5,  // 20: workfort.sentinel.v1.Device.update_check_state:type_name -> workfort.sentinel.v1.UpdateCheckState
+	8,  // 21: workfort.sentinel.v1.Device.scope_client:type_name -> workfort.sentinel.v1.ScopeClientInfo
+	2,  // 22: workfort.sentinel.v1.Device.local_sign_in_state:type_name -> workfort.sentinel.v1.LocalSignInState
+	1,  // 23: workfort.sentinel.v1.ListDevicesRequest.state:type_name -> workfort.sentinel.v1.DeviceState
+	10, // 24: workfort.sentinel.v1.ListDevicesResponse.devices:type_name -> workfort.sentinel.v1.Device
+	15, // 25: workfort.sentinel.v1.ListDevicesResponse.class_counts:type_name -> workfort.sentinel.v1.DeviceClassCount
+	14, // 26: workfort.sentinel.v1.ListDevicesResponse.state_counts:type_name -> workfort.sentinel.v1.DeviceStateCount
+	13, // 27: workfort.sentinel.v1.ListDevicesResponse.class_group_counts:type_name -> workfort.sentinel.v1.DeviceClassGroupCount
+	14, // 28: workfort.sentinel.v1.DeviceClassGroupCount.state_counts:type_name -> workfort.sentinel.v1.DeviceStateCount
+	1,  // 29: workfort.sentinel.v1.DeviceStateCount.state:type_name -> workfort.sentinel.v1.DeviceState
+	14, // 30: workfort.sentinel.v1.DeviceClassCount.state_counts:type_name -> workfort.sentinel.v1.DeviceStateCount
+	10, // 31: workfort.sentinel.v1.GetDeviceResponse.device:type_name -> workfort.sentinel.v1.Device
+	10, // 32: workfort.sentinel.v1.UpdateDeviceResponse.device:type_name -> workfort.sentinel.v1.Device
+	52, // 33: workfort.sentinel.v1.DeviceClass.created_at:type_name -> google.protobuf.Timestamp
+	52, // 34: workfort.sentinel.v1.DeviceClass.updated_at:type_name -> google.protobuf.Timestamp
+	20, // 35: workfort.sentinel.v1.ListDeviceClassesResponse.classes:type_name -> workfort.sentinel.v1.DeviceClass
+	20, // 36: workfort.sentinel.v1.CreateDeviceClassResponse.device_class:type_name -> workfort.sentinel.v1.DeviceClass
+	20, // 37: workfort.sentinel.v1.GetDeviceClassResponse.device_class:type_name -> workfort.sentinel.v1.DeviceClass
+	20, // 38: workfort.sentinel.v1.UpdateDeviceClassResponse.device_class:type_name -> workfort.sentinel.v1.DeviceClass
+	30, // 39: workfort.sentinel.v1.GetDeviceClassPinsResponse.pins:type_name -> workfort.sentinel.v1.DeviceClassPins
+	30, // 40: workfort.sentinel.v1.SetDeviceClassPinsResponse.pins:type_name -> workfort.sentinel.v1.DeviceClassPins
+	10, // 41: workfort.sentinel.v1.AssignDeviceClassResponse.device:type_name -> workfort.sentinel.v1.Device
+	52, // 42: workfort.sentinel.v1.DeviceGroup.created_at:type_name -> google.protobuf.Timestamp
+	52, // 43: workfort.sentinel.v1.DeviceGroup.updated_at:type_name -> google.protobuf.Timestamp
+	39, // 44: workfort.sentinel.v1.ListDeviceGroupsResponse.groups:type_name -> workfort.sentinel.v1.DeviceGroup
+	39, // 45: workfort.sentinel.v1.CreateDeviceGroupResponse.group:type_name -> workfort.sentinel.v1.DeviceGroup
+	39, // 46: workfort.sentinel.v1.GetDeviceGroupResponse.group:type_name -> workfort.sentinel.v1.DeviceGroup
+	39, // 47: workfort.sentinel.v1.UpdateDeviceGroupResponse.group:type_name -> workfort.sentinel.v1.DeviceGroup
+	39, // 48: workfort.sentinel.v1.ChangeDeviceGroupMembersResponse.group:type_name -> workfort.sentinel.v1.DeviceGroup
+	49, // [49:49] is the sub-list for method output_type
+	49, // [49:49] is the sub-list for method input_type
+	49, // [49:49] is the sub-list for extension type_name
+	49, // [49:49] is the sub-list for extension extendee
+	0,  // [0:49] is the sub-list for field type_name
 }
 
 func init() { file_workfort_sentinel_v1_inventory_proto_init() }
@@ -3601,7 +3687,7 @@ func file_workfort_sentinel_v1_inventory_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_sentinel_v1_inventory_proto_rawDesc), len(file_workfort_sentinel_v1_inventory_proto_rawDesc)),
-			NumEnums:      6,
+			NumEnums:      7,
 			NumMessages:   45,
 			NumExtensions: 0,
 			NumServices:   0,

@@ -588,7 +588,7 @@ exists here and at least one side still uses a hand-written struct.
 | Clients → Combine | verified build receipts of a repository: verify, list, get (`/api/v1/repos/{repo}/build-receipts...`) | `combine/v1/build_receipt.proto` | Defined; new here |
 | Clients → Combine | exact-revision transfer between Forts: offer and revoke (`/api/v1/repos/{repo}/revision-offers`, `/api/v1/revision-offers/{offer_id}...`), import, read and promote (`/api/v1/repos/{repo}/revision-imports...`); requests are read strictly | `combine/v1/revision_transfer.proto`; the bundle is not JSON | Defined; new here |
 | Combine → Combine (of another Fort) | confirmation of an offer by the target, as its own configured identity (`GET /api/v1/revision-offers/{offer_id}`) | `RevisionOffer` (`combine/v1/revision_transfer.proto`) | Defined; new here |
-| Clients → Combine | reading one exact revision: resolve a ref, list a directory, read a window of a file (`/api/v1/repos/{repo}/revisions/...`); requests are read strictly; see [Reading a revision from Combine](#reading-a-revision-from-combine) | `combine/v1/revision_read.proto`; refusals are `ApiError` | Defined; new here |
+| Clients → Combine | reading one exact revision: resolve a ref, list a directory, read a window of a file, search for text (`/api/v1/repos/{repo}/revisions/...`); requests are read strictly; see [Reading a revision from Combine](#reading-a-revision-from-combine) | `combine/v1/revision_read.proto`; refusals are `ApiError` | Defined; new here |
 | Clients → Combine | finding a file by its path in the whole repository (`GET /api/v1/repos/{repo}/paths`, with `ref`, `q` and `limit`) | `ListRepoPathsResponse` (`combine/v1/browse.proto`) | Defined; new here |
 | Clients → Combine | the caller's own unfinished review of a pull request: viewed files and unsent comments (`GET` and `PUT /api/v1/repos/{repo}/pulls/{number}/review-state`); see [Review state in Combine](#review-state-in-combine) | `PullRequestReviewState`, `ReviewDraftComment` (`combine/v1/review.proto`) | Defined; new here |
 | Allot clients → Allot hub | ingest, status, budget, health | `IngestRequest` / `IngestResponse`, `AccountReport`, `CheckBudgetResponse`, `HubHealthResponse` (`allot/v1/hub_api.proto`) | Defined |
@@ -908,8 +908,8 @@ UTF-8. The rules are in
 [`revision_read.proto`](../proto/workfort/combine/v1/revision_read.proto), with cases in
 [`combine_revision_read.json`](../contract-tests/combine_revision_read.json).
 
-- **Pin first.** Resolve a ref once and keep `repo_id` and `commit_sha`. Listing and
-  reading take only these. A branch that moves changes nothing. A repository that was
+- **Pin first.** Resolve a ref once and keep `repo_id` and `commit_sha`. Listing,
+  reading and searching take only these. A branch that moves changes nothing. A repository that was
   made again with the same name is `404 not_found`, and a commit that is no longer
   reachable is `404 revision_not_found`, the same as one that never existed.
 - **Access on every call.** Neither a commit ID, a `page_token` nor an answer in a cache
@@ -923,6 +923,10 @@ UTF-8. The rules are in
 - **Limits on work** also count what is skipped. A far offset in a huge file is
   `413 limit_exceeded`, also for one byte. A huge directory ends with `truncated`: the
   entries that are missing are on no page, so never take that listing as complete.
+- **Search for literal text** (`GET .../revisions/{commit_sha}/search`, with `repo_id`, `query`,
+  `path_prefix`, `case_sensitive`, `limit` and `page_token`). A page with `truncated` stopped at a
+  limit on work. No matches mean that there are none only if no page was `truncated` and the
+  last one has no `next_page_token`. A token only works with the same revision, query and options.
 - **Routes.** Combine registers these before its greedy `/repos/{repo}` routes, also for
   names with slashes.
 
@@ -2316,6 +2320,10 @@ are in [`enrollment.proto`](../proto/workfort/sentinel/v1/enrollment.proto), wit
   With `customized: false`, `class_ids` has the first three classes of the Fort.
 - **An operation ID belongs to one generation and one action.** The same ID with another digest is a
   `409`. An `UNCERTAIN` operation is reconciled and never retried.
+- **A rollout can be paused, resumed and retried for one class.** An absent `class_id` means the whole
+  rollout. `paused_class_ids` has the classes that are paused by themselves; `state` stays as it is.
+- **Only `LOCAL_SIGN_IN_STATE_NOBODY` means that nobody is signed in.** A failed check is `UNKNOWN`, and
+  `UNSPECIFIED` counts as that. An empty `local_active_sessions` says neither.
 - **A restart is proven by `boot_id`.** An update that needs one is `SUCCEEDED` only with a
   `post_boot_id` that differs from `pre_boot_id`.
 - **`enrollment_generation`, `sequence`, `policy_revision` and sizes in bytes are JSON strings.**
@@ -2394,10 +2402,10 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | Flow | 219 | 188 | 31 | 0 |
 | Hive | 254 | 220 | 34 | 0 |
 | Nexus | 294 | 237 | 57 | 0 |
-| Combine | 178 | 165 | 13 | 0 |
+| Combine | 179 | 166 | 13 | 0 |
 | Sharkfin | 184 | 152 | 32 | 0 |
 | Pylon | 74 | 55 | 19 | 0 |
-| **All** | 1203 | 1017 | 186 | 0 |
+| **All** | 1204 | 1018 | 186 | 0 |
 
 ### Flow
 
@@ -3283,6 +3291,7 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | POST | `/api/v1/repos/{repo}/pulls/{number}/reviews` | `SubmitPullRequestReviewRequest` → `PullRequestReview` |
 | GET | `/api/v1/repos/{repo}/revisions/resolve` | `ResolveRevisionRequest` (query) → `ResolveRevisionResponse` |
 | GET | `/api/v1/repos/{repo}/revisions/{commit_sha}/file` | `ReadRevisionFileRequest` (query) → `ReadRevisionFileResponse` |
+| GET | `/api/v1/repos/{repo}/revisions/{commit_sha}/search` | `SearchRevisionResponse` |
 | GET | `/api/v1/repos/{repo}/revisions/{commit_sha}/tree` | `ListRevisionTreeRequest` (query) → `ListRevisionTreeResponse` |
 | POST | `/api/v1/repos/{repo}/sync` | `SyncUpstreamRequest` → `SyncUpstreamResponse`, or `SyncUpstreamConflict` (`409`) |
 | GET | `/api/v1/repos/{repo}/tags` | bare array of `RepoTag` |
