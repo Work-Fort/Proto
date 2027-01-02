@@ -1,4 +1,4 @@
-import type { DescMessage } from "@bufbuild/protobuf";
+import type { DescMessage, JsonValue } from "@bufbuild/protobuf";
 import { createHash, createPublicKey, verify } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
@@ -19,6 +19,7 @@ import {
   TemplateStepSchema,
   fromWireJsonString,
   toWireJson,
+  type RemoteApprovalRequest,
 } from "./index.js";
 
 /** Reads a sample and checks that it is written back unchanged. */
@@ -64,8 +65,63 @@ describe("remote approvals", () => {
     expect(read(RemoteApprovalRequestSchema, "scope/v1/remote_approval_request.json").details).toBeUndefined();
   });
 
+  it("shows the agent of a Fort that asks", () => {
+    const remote = read(RemoteApprovalRequestSchema, "scope/v1/remote_approval_request_fort.json");
+    const local = read(SudoApprovalRequestFrameSchema, "scope/v1/sudo_approval_request_fort.json");
+    expect(remote.version).toBe(2);
+    expect([remote.fortRequester?.fortName, remote.fortRequester?.principal]).toEqual(["Home Fort", "demo-lead"]);
+    expect(remote.fortRequester?.leaseGeneration).toBe(7n);
+    expect(local.fortRequester).toEqual(remote.fortRequester);
+    expect([remote.reason, local.reason]).toEqual(["Install the <b>update</b>", "Install the <b>update</b>"]);
+    expect([remote.inlineApprove, local.inlineApprove]).toEqual([false, false]);
+  });
+
   it("reads an error without a request ID", () => {
     expect(read(SudoApprovalErrorFrameSchema, "scope/v1/sudo_approval_error_unparsed.json").id).toBe("");
+  });
+});
+
+/** Why an approver that knows versions up to `known` doesn't show or sign a request. Empty: it does. */
+function problem(r: RemoteApprovalRequest, known: number): string {
+  if (r.version < 1 || r.version > known) return "version";
+  if (known === 1) return ""; // It doesn't know the later fields.
+  const f = r.fortRequester;
+  if (r.version === 1 && (f || r.reason !== undefined)) return "attribution in version 1";
+  if (!f) return "";
+  if (!f.fortId || !f.fortName || !f.principal || !f.leaseId || !f.leaseGeneration) return "incomplete fort_requester";
+  return r.inlineApprove ? "inline_approve" : "";
+}
+
+describe("remote approval versions", () => {
+  const vectors = JSON.parse(
+    readFileSync(new URL("../../contract-tests/scope_remote_approval_v2.json", import.meta.url), "utf8"),
+  ) as {
+    requests: {
+      id: string;
+      request: string;
+      request_sha256: string;
+      v1_approver: string;
+      v2_approver: string;
+      statement?: string;
+    }[];
+    frames: { id: string; body: JsonValue; inline_approve: boolean }[];
+  };
+
+  it.each(vectors.requests)("$id", ({ request, request_sha256, v1_approver, v2_approver, statement }) => {
+    const r = fromWireJsonString(RemoteApprovalRequestSchema, request);
+    expect(toWireJson(RemoteApprovalRequestSchema, r)).toEqual(JSON.parse(request));
+    expect([problem(r, 1), problem(r, 2)]).toEqual([v1_approver, v2_approver]);
+    expect(sha256Hex(new TextEncoder().encode(request))).toBe(request_sha256);
+    expect(statement !== undefined).toBe(v2_approver === "");
+    if (statement === undefined) return;
+    const signed = fromWireJsonString(RemoteApprovalStatementSchema, statement);
+    expect([signed.version, signed.requestSha256, signed.requestId]).toEqual([1, request_sha256, r.id]);
+  });
+
+  it.each(vectors.frames)("frame: $id", ({ body, inline_approve }) => {
+    const frame = fromWireJsonString(SudoApprovalRequestFrameSchema, JSON.stringify(body));
+    expect(toWireJson(SudoApprovalRequestFrameSchema, frame)).toEqual(body);
+    expect(frame.inlineApprove && !frame.fortRequester).toBe(inline_approve);
   });
 });
 

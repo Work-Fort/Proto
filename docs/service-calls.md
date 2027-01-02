@@ -553,7 +553,7 @@ exists here and at least one side still uses a hand-written struct.
 | Scope, Starport, Flow → Armory | `GET /advisories.json`, without credentials: known problems in everything that was published, to match locally; see [Security advisories](#security-advisories) | `AdvisoryFeed` (`armory/v1/advisory.proto`) | Defined; new here |
 | Clients → Armory | public read API (`/api/v1/apps`, `/api/v1/categories`), session (`/api/v1/me`), submissions (`/api/v1/submissions`), icon upload (`/api/v1/icons`), the caller's watchlist (`/api/v1/watchlist`), administration (`/api/v1/admin/...`), `/health` | `armory/v1/api.proto` | Defined; new here |
 | Agent's browser client ↔ Scope | control of one browser tab over a leased remote-device stream of kind `browser`: binary Protobuf frames with a 4-byte big-endian length; see [Browser control](#browser-control) | `BrowserBridgeHello`, `BrowserBridgeRequest`, `BrowserBridgeResponse` (`scope/v1/browser_bridge.proto`) | Defined; new here |
-| Agent's shell client ↔ Scope | commands in one shell over a leased remote-device stream of kind `shell`: binary Protobuf frames with a 4-byte big-endian length; see [Shell commands](#shell-commands) | `ShellBridgeHello`, `ShellBridgeRequest`, `ShellBridgeResponse` (`scope/v1/shell_bridge.proto`) | Defined; new here |
+| Agent's shell client ↔ Scope | commands in one shell, and requests for commands as root, over a leased remote-device stream of kind `shell`: binary Protobuf frames with a 4-byte big-endian length; see [Shell commands](#shell-commands) | `ShellBridgeHello`, `ShellBridgeRequest`, `ShellBridgeResponse` (`scope/v1/shell_bridge.proto`) | Defined; new here |
 | Flow → Scope's verifier, and back | one attempt to verify a microfrontend: the request goes into an offline job without credentials, the report comes out as a file | `MicrofrontendVerificationRequest`, `MicrofrontendVerificationReport` (`scope/v1/microfrontend_verification.proto`) | Defined; new here |
 | Clients → Armory | verification results, for the owner and admins: `GET /api/v1/submissions/{id}/verifications`, `GET /api/v1/admin/submissions/{id}/verifications`, `GET /api/v1/verifications/{id}`, `POST /api/v1/verifications/{id}/evidence/{evidence_id}/url`; for admins `GET /api/v1/admin/verifications/regressions`; see [Reading verification results](#reading-verification-results) | `ListVerificationsRequest`, `ListVerificationsResponse`, `GetVerificationRequest`, `GetVerificationResponse`, `CreateEvidenceDownloadUrlRequest`, `EvidenceDownloadUrlResponse` (`armory/v1/verification.proto`), `ListCandidateRegressionsRequest`, `ListCandidateRegressionsResponse` (`armory/v1/api.proto`) | Defined; new here |
 | Flow → Armory | `POST /api/v1/verifications`: the report for one submission revision | `IngestVerificationRequest`, `IngestVerificationResponse` (`armory/v1/verification.proto`) | Defined; new here |
@@ -1506,6 +1506,30 @@ A user lends one shell of their machine to an agent. The rules are in
 - **No other way instead.** When the isolation that the user chose isn't possible, the
   command is refused and never runs in another way.
 - **Bounded queue, nothing replayed,** as for the browser.
+
+Version 2 adds requests for commands that run as root, with cases in
+[`scope_shell_bridge_v2.json`](../contract-tests/scope_shell_bridge_v2.json):
+
+- **Two rights, `EXEC` and `SUDO`,** each on its own or both. The hello has only what the
+  agent may do, and Scope checks it again for every request (`CAPABILITY_DENIED`). With only
+  `SUDO` there is no shell: `dialect` is empty and `max_command_bytes` is 0. Version 1 never
+  has `SUDO`.
+- **Short requests.** `sudo_submit` returns an ID at once; `sudo_status`, `sudo_output` and
+  `sudo_cancel` use it, also in later sessions. No stream waits for people, and the end of a
+  stream cancels nothing.
+- **Nobody says who asks.** There is no field for a requester, a Fort, an agent to wake or
+  another account. Scope takes them from its connection and from Nexus's `stream_open`, and
+  another agent's request looks like none (`SUDO_NOT_FOUND`).
+- **Typed, never a shell line.** `argv` and an optional `script`; `reason` is only for the
+  admin to read. Scope never looks for `sudo` in the text of an `exec`.
+- **No approval here.** Admins decide with [`sudo_approval.proto`](../proto/workfort/scope/v1/sudo_approval.proto)
+  or [`remote_approval.proto`](../proto/workfort/scope/v1/remote_approval.proto), which show
+  the verified Fort and agent in `fort_requester` and always require Review for them. A
+  `RemoteApprovalRequest` with it has `version` 2, so older approvers refuse it
+  ([cases](../contract-tests/scope_remote_approval_v2.json)).
+- **Taking the right back** cancels what hasn't started, also when it was approved. A command
+  that has started runs to its end.
+- **Larger requests:** 1.25 MiB instead of 256 KiB, for a script of up to 1 MiB.
 
 ### Mobile push from Flow
 

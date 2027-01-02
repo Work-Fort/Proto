@@ -22,6 +22,94 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
+// FortRequester is the agent of a Fort that asks for a command, when the request came over
+// the shell bridge (shell_bridge.proto) and not from an account of the machine. All fields
+// are verified and always set: WorkFort on the user's machine takes the Fort from its own
+// connection and the rest from Nexus's RemoteDeviceStreamOpenFrame, and nothing from what
+// the agent sent. Refuse a request where one is missing.
+type FortRequester struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Identifies the Fort.
+	FortId string `protobuf:"bytes,1,opt,name=fort_id,json=fortId,proto3" json:"fort_id,omitempty"`
+	// The Fort's name for people, as the user's WorkFort has it. Decide nothing by it.
+	FortName string `protobuf:"bytes,2,opt,name=fort_name,json=fortName,proto3" json:"fort_name,omitempty"`
+	// The agent: the principal that its VM or job runs as
+	// (RemoteDeviceStreamOpenFrame.recipient). Unique only within the Fort.
+	Principal string `protobuf:"bytes,3,opt,name=principal,proto3" json:"principal,omitempty"`
+	// The lease that the request came over (RemoteDeviceStreamOpenFrame.lease_id).
+	LeaseId string `protobuf:"bytes,4,opt,name=lease_id,json=leaseId,proto3" json:"lease_id,omitempty"`
+	// Generation of that lease (RemoteDeviceStreamOpenFrame.lease_generation). Never 0. A
+	// JSON string in ProtoJSON ("7").
+	LeaseGeneration uint64 `protobuf:"varint,5,opt,name=lease_generation,json=leaseGeneration,proto3" json:"lease_generation,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
+}
+
+func (x *FortRequester) Reset() {
+	*x = FortRequester{}
+	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[0]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *FortRequester) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*FortRequester) ProtoMessage() {}
+
+func (x *FortRequester) ProtoReflect() protoreflect.Message {
+	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[0]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use FortRequester.ProtoReflect.Descriptor instead.
+func (*FortRequester) Descriptor() ([]byte, []int) {
+	return file_workfort_scope_v1_sudo_approval_proto_rawDescGZIP(), []int{0}
+}
+
+func (x *FortRequester) GetFortId() string {
+	if x != nil {
+		return x.FortId
+	}
+	return ""
+}
+
+func (x *FortRequester) GetFortName() string {
+	if x != nil {
+		return x.FortName
+	}
+	return ""
+}
+
+func (x *FortRequester) GetPrincipal() string {
+	if x != nil {
+		return x.Principal
+	}
+	return ""
+}
+
+func (x *FortRequester) GetLeaseId() string {
+	if x != nil {
+		return x.LeaseId
+	}
+	return ""
+}
+
+func (x *FortRequester) GetLeaseGeneration() uint64 {
+	if x != nil {
+		return x.LeaseGeneration
+	}
+	return 0
+}
+
 // SudoApprovalRequestFrame asks the machine's admins to approve one command.
 type SudoApprovalRequestFrame struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
@@ -31,7 +119,8 @@ type SudoApprovalRequestFrame struct {
 	Id string `protobuf:"bytes,2,opt,name=id,proto3" json:"id,omitempty"`
 	// The machine that would run the command.
 	Host string `protobuf:"bytes,3,opt,name=host,proto3" json:"host,omitempty"`
-	// The Linux account that ran the wrapper.
+	// The Linux account that ran the wrapper. With fort_requester it is only the local
+	// account that passed the request on, not who asks.
 	Requester string `protobuf:"bytes,4,opt,name=requester,proto3" json:"requester,omitempty"`
 	// The directory the command would run in.
 	Cwd string `protobuf:"bytes,5,opt,name=cwd,proto3" json:"cwd,omitempty"`
@@ -61,7 +150,8 @@ type SudoApprovalRequestFrame struct {
 	// When the request was made, to show how long ago that was.
 	CreatedAt *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=created_at,json=createdAt,proto3" json:"created_at,omitempty"`
 	// The Hive agent to wake when the request is finished. Only a claim by the
-	// requester. Absent means that no SudoApprovalFinishedFrame is sent.
+	// requester; with fort_requester, WorkFort sets it for the verified principal, never
+	// from what the agent sent. Absent means that no SudoApprovalFinishedFrame is sent.
 	NotifyAgentId *string `protobuf:"bytes,13,opt,name=notify_agent_id,json=notifyAgentId,proto3,oneof" json:"notify_agent_id,omitempty"`
 	// The output of a preparation step that the root service ran before asking
 	// (for example a preview of the changes), for people to read. Show it as plain
@@ -70,14 +160,24 @@ type SudoApprovalRequestFrame struct {
 	// the request when the output is too large, and never cuts it off. When it is
 	// set, inline_approve is false. Absent when there was no preparation step; an
 	// empty output is present and "".
-	Details       *string `protobuf:"bytes,14,opt,name=details,proto3,oneof" json:"details,omitempty"`
+	Details *string `protobuf:"bytes,14,opt,name=details,proto3,oneof" json:"details,omitempty"`
+	// The agent of a Fort that asks. WorkFort shows the Fort and the agent wherever it shows
+	// the request and its history, and never requester in their place. When it is set,
+	// inline_approve is false: approving always requires Review, and a reader treats true as
+	// false. Absent when an account of the machine asks.
+	FortRequester *FortRequester `protobuf:"bytes,15,opt,name=fort_requester,json=fortRequester,proto3" json:"fort_requester,omitempty"`
+	// Why the requester asks, in its own words. Nobody verified it: show it as plain text,
+	// never as Markdown or HTML, marked as the requester's words, with hidden characters made
+	// visible, and never as who asks. At most 1024 bytes as UTF-8. Absent when none was
+	// given.
+	Reason        *string `protobuf:"bytes,16,opt,name=reason,proto3,oneof" json:"reason,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *SudoApprovalRequestFrame) Reset() {
 	*x = SudoApprovalRequestFrame{}
-	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[0]
+	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -89,7 +189,7 @@ func (x *SudoApprovalRequestFrame) String() string {
 func (*SudoApprovalRequestFrame) ProtoMessage() {}
 
 func (x *SudoApprovalRequestFrame) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[0]
+	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -102,7 +202,7 @@ func (x *SudoApprovalRequestFrame) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SudoApprovalRequestFrame.ProtoReflect.Descriptor instead.
 func (*SudoApprovalRequestFrame) Descriptor() ([]byte, []int) {
-	return file_workfort_scope_v1_sudo_approval_proto_rawDescGZIP(), []int{0}
+	return file_workfort_scope_v1_sudo_approval_proto_rawDescGZIP(), []int{1}
 }
 
 func (x *SudoApprovalRequestFrame) GetType() string {
@@ -203,6 +303,20 @@ func (x *SudoApprovalRequestFrame) GetDetails() string {
 	return ""
 }
 
+func (x *SudoApprovalRequestFrame) GetFortRequester() *FortRequester {
+	if x != nil {
+		return x.FortRequester
+	}
+	return nil
+}
+
+func (x *SudoApprovalRequestFrame) GetReason() string {
+	if x != nil && x.Reason != nil {
+		return *x.Reason
+	}
+	return ""
+}
+
 // SudoApprovalAnswerFrame is an admin's answer to a request. It names no user:
 // the root service takes the Linux user from the socket's peer credentials.
 type SudoApprovalAnswerFrame struct {
@@ -220,7 +334,7 @@ type SudoApprovalAnswerFrame struct {
 
 func (x *SudoApprovalAnswerFrame) Reset() {
 	*x = SudoApprovalAnswerFrame{}
-	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[1]
+	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[2]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -232,7 +346,7 @@ func (x *SudoApprovalAnswerFrame) String() string {
 func (*SudoApprovalAnswerFrame) ProtoMessage() {}
 
 func (x *SudoApprovalAnswerFrame) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[1]
+	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[2]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -245,7 +359,7 @@ func (x *SudoApprovalAnswerFrame) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SudoApprovalAnswerFrame.ProtoReflect.Descriptor instead.
 func (*SudoApprovalAnswerFrame) Descriptor() ([]byte, []int) {
-	return file_workfort_scope_v1_sudo_approval_proto_rawDescGZIP(), []int{1}
+	return file_workfort_scope_v1_sudo_approval_proto_rawDescGZIP(), []int{2}
 }
 
 func (x *SudoApprovalAnswerFrame) GetType() string {
@@ -288,7 +402,7 @@ type SudoApprovalResolvedFrame struct {
 
 func (x *SudoApprovalResolvedFrame) Reset() {
 	*x = SudoApprovalResolvedFrame{}
-	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[2]
+	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -300,7 +414,7 @@ func (x *SudoApprovalResolvedFrame) String() string {
 func (*SudoApprovalResolvedFrame) ProtoMessage() {}
 
 func (x *SudoApprovalResolvedFrame) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[2]
+	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -313,7 +427,7 @@ func (x *SudoApprovalResolvedFrame) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SudoApprovalResolvedFrame.ProtoReflect.Descriptor instead.
 func (*SudoApprovalResolvedFrame) Descriptor() ([]byte, []int) {
-	return file_workfort_scope_v1_sudo_approval_proto_rawDescGZIP(), []int{2}
+	return file_workfort_scope_v1_sudo_approval_proto_rawDescGZIP(), []int{3}
 }
 
 func (x *SudoApprovalResolvedFrame) GetType() string {
@@ -370,7 +484,7 @@ type SudoApprovalFinishedFrame struct {
 
 func (x *SudoApprovalFinishedFrame) Reset() {
 	*x = SudoApprovalFinishedFrame{}
-	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[3]
+	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -382,7 +496,7 @@ func (x *SudoApprovalFinishedFrame) String() string {
 func (*SudoApprovalFinishedFrame) ProtoMessage() {}
 
 func (x *SudoApprovalFinishedFrame) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[3]
+	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -395,7 +509,7 @@ func (x *SudoApprovalFinishedFrame) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SudoApprovalFinishedFrame.ProtoReflect.Descriptor instead.
 func (*SudoApprovalFinishedFrame) Descriptor() ([]byte, []int) {
-	return file_workfort_scope_v1_sudo_approval_proto_rawDescGZIP(), []int{3}
+	return file_workfort_scope_v1_sudo_approval_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *SudoApprovalFinishedFrame) GetType() string {
@@ -448,7 +562,7 @@ type SudoApprovalFinishedAckFrame struct {
 
 func (x *SudoApprovalFinishedAckFrame) Reset() {
 	*x = SudoApprovalFinishedAckFrame{}
-	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[4]
+	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -460,7 +574,7 @@ func (x *SudoApprovalFinishedAckFrame) String() string {
 func (*SudoApprovalFinishedAckFrame) ProtoMessage() {}
 
 func (x *SudoApprovalFinishedAckFrame) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[4]
+	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -473,7 +587,7 @@ func (x *SudoApprovalFinishedAckFrame) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SudoApprovalFinishedAckFrame.ProtoReflect.Descriptor instead.
 func (*SudoApprovalFinishedAckFrame) Descriptor() ([]byte, []int) {
-	return file_workfort_scope_v1_sudo_approval_proto_rawDescGZIP(), []int{4}
+	return file_workfort_scope_v1_sudo_approval_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *SudoApprovalFinishedAckFrame) GetType() string {
@@ -509,7 +623,7 @@ type SudoApprovalDeviceKeyFrame struct {
 
 func (x *SudoApprovalDeviceKeyFrame) Reset() {
 	*x = SudoApprovalDeviceKeyFrame{}
-	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[5]
+	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[6]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -521,7 +635,7 @@ func (x *SudoApprovalDeviceKeyFrame) String() string {
 func (*SudoApprovalDeviceKeyFrame) ProtoMessage() {}
 
 func (x *SudoApprovalDeviceKeyFrame) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[5]
+	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[6]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -534,7 +648,7 @@ func (x *SudoApprovalDeviceKeyFrame) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SudoApprovalDeviceKeyFrame.ProtoReflect.Descriptor instead.
 func (*SudoApprovalDeviceKeyFrame) Descriptor() ([]byte, []int) {
-	return file_workfort_scope_v1_sudo_approval_proto_rawDescGZIP(), []int{5}
+	return file_workfort_scope_v1_sudo_approval_proto_rawDescGZIP(), []int{6}
 }
 
 func (x *SudoApprovalDeviceKeyFrame) GetType() string {
@@ -585,7 +699,7 @@ type SudoApprovalSignFrame struct {
 
 func (x *SudoApprovalSignFrame) Reset() {
 	*x = SudoApprovalSignFrame{}
-	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[6]
+	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[7]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -597,7 +711,7 @@ func (x *SudoApprovalSignFrame) String() string {
 func (*SudoApprovalSignFrame) ProtoMessage() {}
 
 func (x *SudoApprovalSignFrame) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[6]
+	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[7]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -610,7 +724,7 @@ func (x *SudoApprovalSignFrame) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SudoApprovalSignFrame.ProtoReflect.Descriptor instead.
 func (*SudoApprovalSignFrame) Descriptor() ([]byte, []int) {
-	return file_workfort_scope_v1_sudo_approval_proto_rawDescGZIP(), []int{6}
+	return file_workfort_scope_v1_sudo_approval_proto_rawDescGZIP(), []int{7}
 }
 
 func (x *SudoApprovalSignFrame) GetType() string {
@@ -655,7 +769,7 @@ type SudoApprovalSignJobOffFrame struct {
 
 func (x *SudoApprovalSignJobOffFrame) Reset() {
 	*x = SudoApprovalSignJobOffFrame{}
-	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[7]
+	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -667,7 +781,7 @@ func (x *SudoApprovalSignJobOffFrame) String() string {
 func (*SudoApprovalSignJobOffFrame) ProtoMessage() {}
 
 func (x *SudoApprovalSignJobOffFrame) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[7]
+	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -680,7 +794,7 @@ func (x *SudoApprovalSignJobOffFrame) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SudoApprovalSignJobOffFrame.ProtoReflect.Descriptor instead.
 func (*SudoApprovalSignJobOffFrame) Descriptor() ([]byte, []int) {
-	return file_workfort_scope_v1_sudo_approval_proto_rawDescGZIP(), []int{7}
+	return file_workfort_scope_v1_sudo_approval_proto_rawDescGZIP(), []int{8}
 }
 
 func (x *SudoApprovalSignJobOffFrame) GetType() string {
@@ -736,7 +850,7 @@ type SudoApprovalSignedFrame struct {
 
 func (x *SudoApprovalSignedFrame) Reset() {
 	*x = SudoApprovalSignedFrame{}
-	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[8]
+	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -748,7 +862,7 @@ func (x *SudoApprovalSignedFrame) String() string {
 func (*SudoApprovalSignedFrame) ProtoMessage() {}
 
 func (x *SudoApprovalSignedFrame) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[8]
+	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -761,7 +875,7 @@ func (x *SudoApprovalSignedFrame) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SudoApprovalSignedFrame.ProtoReflect.Descriptor instead.
 func (*SudoApprovalSignedFrame) Descriptor() ([]byte, []int) {
-	return file_workfort_scope_v1_sudo_approval_proto_rawDescGZIP(), []int{8}
+	return file_workfort_scope_v1_sudo_approval_proto_rawDescGZIP(), []int{9}
 }
 
 func (x *SudoApprovalSignedFrame) GetType() string {
@@ -827,7 +941,7 @@ type SudoApprovalErrorFrame struct {
 
 func (x *SudoApprovalErrorFrame) Reset() {
 	*x = SudoApprovalErrorFrame{}
-	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[9]
+	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[10]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -839,7 +953,7 @@ func (x *SudoApprovalErrorFrame) String() string {
 func (*SudoApprovalErrorFrame) ProtoMessage() {}
 
 func (x *SudoApprovalErrorFrame) ProtoReflect() protoreflect.Message {
-	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[9]
+	mi := &file_workfort_scope_v1_sudo_approval_proto_msgTypes[10]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -852,7 +966,7 @@ func (x *SudoApprovalErrorFrame) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SudoApprovalErrorFrame.ProtoReflect.Descriptor instead.
 func (*SudoApprovalErrorFrame) Descriptor() ([]byte, []int) {
-	return file_workfort_scope_v1_sudo_approval_proto_rawDescGZIP(), []int{9}
+	return file_workfort_scope_v1_sudo_approval_proto_rawDescGZIP(), []int{10}
 }
 
 func (x *SudoApprovalErrorFrame) GetType() string {
@@ -887,7 +1001,13 @@ var File_workfort_scope_v1_sudo_approval_proto protoreflect.FileDescriptor
 
 const file_workfort_scope_v1_sudo_approval_proto_rawDesc = "" +
 	"\n" +
-	"%workfort/scope/v1/sudo_approval.proto\x12\x11workfort.scope.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\x83\x04\n" +
+	"%workfort/scope/v1/sudo_approval.proto\x12\x11workfort.scope.v1\x1a\x1fgoogle/protobuf/timestamp.proto\"\xa9\x01\n" +
+	"\rFortRequester\x12\x17\n" +
+	"\afort_id\x18\x01 \x01(\tR\x06fortId\x12\x1b\n" +
+	"\tfort_name\x18\x02 \x01(\tR\bfortName\x12\x1c\n" +
+	"\tprincipal\x18\x03 \x01(\tR\tprincipal\x12\x19\n" +
+	"\blease_id\x18\x04 \x01(\tR\aleaseId\x12)\n" +
+	"\x10lease_generation\x18\x05 \x01(\x04R\x0fleaseGeneration\"\xf4\x04\n" +
 	"\x18SudoApprovalRequestFrame\x12\x12\n" +
 	"\x04type\x18\x01 \x01(\tR\x04type\x12\x0e\n" +
 	"\x02id\x18\x02 \x01(\tR\x02id\x12\x12\n" +
@@ -907,11 +1027,14 @@ const file_workfort_scope_v1_sudo_approval_proto_rawDesc = "" +
 	"\n" +
 	"created_at\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\tcreatedAt\x12+\n" +
 	"\x0fnotify_agent_id\x18\r \x01(\tH\x01R\rnotifyAgentId\x88\x01\x01\x12\x1d\n" +
-	"\adetails\x18\x0e \x01(\tH\x02R\adetails\x88\x01\x01B\t\n" +
+	"\adetails\x18\x0e \x01(\tH\x02R\adetails\x88\x01\x01\x12G\n" +
+	"\x0efort_requester\x18\x0f \x01(\v2 .workfort.scope.v1.FortRequesterR\rfortRequester\x12\x1b\n" +
+	"\x06reason\x18\x10 \x01(\tH\x03R\x06reason\x88\x01\x01B\t\n" +
 	"\a_scriptB\x12\n" +
 	"\x10_notify_agent_idB\n" +
 	"\n" +
-	"\b_details\"Y\n" +
+	"\b_detailsB\t\n" +
+	"\a_reason\"Y\n" +
 	"\x17SudoApprovalAnswerFrame\x12\x12\n" +
 	"\x04type\x18\x01 \x01(\tR\x04type\x12\x0e\n" +
 	"\x02id\x18\x02 \x01(\tR\x02id\x12\x1a\n" +
@@ -974,28 +1097,30 @@ func file_workfort_scope_v1_sudo_approval_proto_rawDescGZIP() []byte {
 	return file_workfort_scope_v1_sudo_approval_proto_rawDescData
 }
 
-var file_workfort_scope_v1_sudo_approval_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_workfort_scope_v1_sudo_approval_proto_msgTypes = make([]protoimpl.MessageInfo, 11)
 var file_workfort_scope_v1_sudo_approval_proto_goTypes = []any{
-	(*SudoApprovalRequestFrame)(nil),     // 0: workfort.scope.v1.SudoApprovalRequestFrame
-	(*SudoApprovalAnswerFrame)(nil),      // 1: workfort.scope.v1.SudoApprovalAnswerFrame
-	(*SudoApprovalResolvedFrame)(nil),    // 2: workfort.scope.v1.SudoApprovalResolvedFrame
-	(*SudoApprovalFinishedFrame)(nil),    // 3: workfort.scope.v1.SudoApprovalFinishedFrame
-	(*SudoApprovalFinishedAckFrame)(nil), // 4: workfort.scope.v1.SudoApprovalFinishedAckFrame
-	(*SudoApprovalDeviceKeyFrame)(nil),   // 5: workfort.scope.v1.SudoApprovalDeviceKeyFrame
-	(*SudoApprovalSignFrame)(nil),        // 6: workfort.scope.v1.SudoApprovalSignFrame
-	(*SudoApprovalSignJobOffFrame)(nil),  // 7: workfort.scope.v1.SudoApprovalSignJobOffFrame
-	(*SudoApprovalSignedFrame)(nil),      // 8: workfort.scope.v1.SudoApprovalSignedFrame
-	(*SudoApprovalErrorFrame)(nil),       // 9: workfort.scope.v1.SudoApprovalErrorFrame
-	(*timestamppb.Timestamp)(nil),        // 10: google.protobuf.Timestamp
+	(*FortRequester)(nil),                // 0: workfort.scope.v1.FortRequester
+	(*SudoApprovalRequestFrame)(nil),     // 1: workfort.scope.v1.SudoApprovalRequestFrame
+	(*SudoApprovalAnswerFrame)(nil),      // 2: workfort.scope.v1.SudoApprovalAnswerFrame
+	(*SudoApprovalResolvedFrame)(nil),    // 3: workfort.scope.v1.SudoApprovalResolvedFrame
+	(*SudoApprovalFinishedFrame)(nil),    // 4: workfort.scope.v1.SudoApprovalFinishedFrame
+	(*SudoApprovalFinishedAckFrame)(nil), // 5: workfort.scope.v1.SudoApprovalFinishedAckFrame
+	(*SudoApprovalDeviceKeyFrame)(nil),   // 6: workfort.scope.v1.SudoApprovalDeviceKeyFrame
+	(*SudoApprovalSignFrame)(nil),        // 7: workfort.scope.v1.SudoApprovalSignFrame
+	(*SudoApprovalSignJobOffFrame)(nil),  // 8: workfort.scope.v1.SudoApprovalSignJobOffFrame
+	(*SudoApprovalSignedFrame)(nil),      // 9: workfort.scope.v1.SudoApprovalSignedFrame
+	(*SudoApprovalErrorFrame)(nil),       // 10: workfort.scope.v1.SudoApprovalErrorFrame
+	(*timestamppb.Timestamp)(nil),        // 11: google.protobuf.Timestamp
 }
 var file_workfort_scope_v1_sudo_approval_proto_depIdxs = []int32{
-	10, // 0: workfort.scope.v1.SudoApprovalRequestFrame.expires_at:type_name -> google.protobuf.Timestamp
-	10, // 1: workfort.scope.v1.SudoApprovalRequestFrame.created_at:type_name -> google.protobuf.Timestamp
-	2,  // [2:2] is the sub-list for method output_type
-	2,  // [2:2] is the sub-list for method input_type
-	2,  // [2:2] is the sub-list for extension type_name
-	2,  // [2:2] is the sub-list for extension extendee
-	0,  // [0:2] is the sub-list for field type_name
+	11, // 0: workfort.scope.v1.SudoApprovalRequestFrame.expires_at:type_name -> google.protobuf.Timestamp
+	11, // 1: workfort.scope.v1.SudoApprovalRequestFrame.created_at:type_name -> google.protobuf.Timestamp
+	0,  // 2: workfort.scope.v1.SudoApprovalRequestFrame.fort_requester:type_name -> workfort.scope.v1.FortRequester
+	3,  // [3:3] is the sub-list for method output_type
+	3,  // [3:3] is the sub-list for method input_type
+	3,  // [3:3] is the sub-list for extension type_name
+	3,  // [3:3] is the sub-list for extension extendee
+	0,  // [0:3] is the sub-list for field type_name
 }
 
 func init() { file_workfort_scope_v1_sudo_approval_proto_init() }
@@ -1003,15 +1128,15 @@ func file_workfort_scope_v1_sudo_approval_proto_init() {
 	if File_workfort_scope_v1_sudo_approval_proto != nil {
 		return
 	}
-	file_workfort_scope_v1_sudo_approval_proto_msgTypes[0].OneofWrappers = []any{}
-	file_workfort_scope_v1_sudo_approval_proto_msgTypes[3].OneofWrappers = []any{}
+	file_workfort_scope_v1_sudo_approval_proto_msgTypes[1].OneofWrappers = []any{}
+	file_workfort_scope_v1_sudo_approval_proto_msgTypes[4].OneofWrappers = []any{}
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_workfort_scope_v1_sudo_approval_proto_rawDesc), len(file_workfort_scope_v1_sudo_approval_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   10,
+			NumMessages:   11,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

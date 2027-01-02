@@ -6,13 +6,15 @@ import type { GenFile, GenMessage } from "@bufbuild/protobuf/codegenv2";
 import { fileDesc, messageDesc } from "@bufbuild/protobuf/codegenv2";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
+import type { FortRequester } from "./sudo_approval_pb.js";
+import { file_workfort_scope_v1_sudo_approval } from "./sudo_approval_pb.js";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file workfort/scope/v1/remote_approval.proto.
  */
 export const file_workfort_scope_v1_remote_approval: GenFile = /*@__PURE__*/
-  fileDesc("Cid3b3JrZm9ydC9zY29wZS92MS9yZW1vdGVfYXBwcm92YWwucHJvdG8SEXdvcmtmb3J0LnNjb3BlLnYxIpYDChVSZW1vdGVBcHByb3ZhbFJlcXVlc3QSDwoHdmVyc2lvbhgBIAEoBRISCgptYWNoaW5lX2lkGAIgASgJEgoKAmlkGAMgASgJEgwKBGhvc3QYBCABKAkSEQoJcmVxdWVzdGVyGAUgASgJEgsKA2N3ZBgGIAEoCRISCgpleGVjdXRhYmxlGAcgASgJEgwKBGFyZ3YYCCADKAkSEwoGc2NyaXB0GAkgASgJSACIAQESEAoId2FybmluZ3MYCiADKAkSFgoOaW5saW5lX2FwcHJvdmUYCyABKAgSLgoKZXhwaXJlc19hdBgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKY3JlYXRlZF9hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASHAoPbm90aWZ5X2FnZW50X2lkGA4gASgJSAGIAQESFAoHZGV0YWlscxgPIAEoCUgCiAEBQgkKB19zY3JpcHRCEgoQX25vdGlmeV9hZ2VudF9pZEIKCghfZGV0YWlscyKNAQoXUmVtb3RlQXBwcm92YWxTdGF0ZW1lbnQSDwoHdmVyc2lvbhgBIAEoBRIPCgdwdXJwb3NlGAIgASgJEhIKCm1hY2hpbmVfaWQYAyABKAkSEgoKcmVxdWVzdF9pZBgEIAEoCRIWCg5yZXF1ZXN0X3NoYTI1NhgFIAEoCRIQCghkZWNpc2lvbhgGIAEoCUI9WjtnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvc2NvcGUvdjE7c2NvcGV2MWIGcHJvdG8z", [file_google_protobuf_timestamp]);
+  fileDesc("Cid3b3JrZm9ydC9zY29wZS92MS9yZW1vdGVfYXBwcm92YWwucHJvdG8SEXdvcmtmb3J0LnNjb3BlLnYxIvADChVSZW1vdGVBcHByb3ZhbFJlcXVlc3QSDwoHdmVyc2lvbhgBIAEoBRISCgptYWNoaW5lX2lkGAIgASgJEgoKAmlkGAMgASgJEgwKBGhvc3QYBCABKAkSEQoJcmVxdWVzdGVyGAUgASgJEgsKA2N3ZBgGIAEoCRISCgpleGVjdXRhYmxlGAcgASgJEgwKBGFyZ3YYCCADKAkSEwoGc2NyaXB0GAkgASgJSACIAQESEAoId2FybmluZ3MYCiADKAkSFgoOaW5saW5lX2FwcHJvdmUYCyABKAgSLgoKZXhwaXJlc19hdBgMIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLgoKY3JlYXRlZF9hdBgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASHAoPbm90aWZ5X2FnZW50X2lkGA4gASgJSAGIAQESFAoHZGV0YWlscxgPIAEoCUgCiAEBEjgKDmZvcnRfcmVxdWVzdGVyGBAgASgLMiAud29ya2ZvcnQuc2NvcGUudjEuRm9ydFJlcXVlc3RlchITCgZyZWFzb24YESABKAlIA4gBAUIJCgdfc2NyaXB0QhIKEF9ub3RpZnlfYWdlbnRfaWRCCgoIX2RldGFpbHNCCQoHX3JlYXNvbiKNAQoXUmVtb3RlQXBwcm92YWxTdGF0ZW1lbnQSDwoHdmVyc2lvbhgBIAEoBRIPCgdwdXJwb3NlGAIgASgJEhIKCm1hY2hpbmVfaWQYAyABKAkSEgoKcmVxdWVzdF9pZBgEIAEoCRIWCg5yZXF1ZXN0X3NoYTI1NhgFIAEoCRIQCghkZWNpc2lvbhgGIAEoCUI9WjtnaXRodWIuY29tL1dvcmstRm9ydC9Qcm90by9nZW4vZ28vd29ya2ZvcnQvc2NvcGUvdjE7c2NvcGV2MWIGcHJvdG8z", [file_google_protobuf_timestamp, file_workfort_scope_v1_sudo_approval]);
 
 /**
  * RemoteApprovalRequest asks an approver to decide on one command of a machine.
@@ -24,9 +26,13 @@ export const file_workfort_scope_v1_remote_approval: GenFile = /*@__PURE__*/
  */
 export type RemoteApprovalRequest = Message<"workfort.scope.v1.RemoteApprovalRequest"> & {
   /**
-   * Version of this format, 1. Don't show or sign a request with another one.
-   * Readers ignore unknown fields, so any field that an approver must see comes
-   * with a new version.
+   * Version of this format. Don't show or sign a request with one that you don't
+   * know. Readers ignore unknown fields, so any field that an approver must see
+   * comes with a new version.
+   *   1   Without fort_requester and reason.
+   *   2   With fort_requester, reason or both.
+   * The root service sends 1 whenever neither is there, so older approvers still
+   * work. Refuse 1 with either of them: an older approver wouldn't have seen it.
    *
    * @generated from field: int32 version = 1;
    */
@@ -55,7 +61,8 @@ export type RemoteApprovalRequest = Message<"workfort.scope.v1.RemoteApprovalReq
   host: string;
 
   /**
-   * The Linux account that ran the wrapper.
+   * The Linux account that ran the wrapper. With fort_requester it is only the local
+   * account that passed the request on, not who asks.
    *
    * @generated from field: string requester = 5;
    */
@@ -126,7 +133,7 @@ export type RemoteApprovalRequest = Message<"workfort.scope.v1.RemoteApprovalReq
 
   /**
    * The Hive agent to wake when the request is finished. Only a claim by the
-   * requester. Absent means none.
+   * requester; with fort_requester, set for the verified principal. Absent means none.
    *
    * @generated from field: optional string notify_agent_id = 14;
    */
@@ -144,6 +151,24 @@ export type RemoteApprovalRequest = Message<"workfort.scope.v1.RemoteApprovalReq
    * @generated from field: optional string details = 15;
    */
   details?: string | undefined;
+
+  /**
+   * The agent of a Fort that asks. Show the Fort and the agent, and never requester in
+   * their place. Only in version 2. When it is set, inline_approve is false: don't show or
+   * sign a request where it is true, or where a field of fort_requester is missing. Absent
+   * when an account of the machine asks.
+   *
+   * @generated from field: workfort.scope.v1.FortRequester fort_requester = 16;
+   */
+  fortRequester?: FortRequester | undefined;
+
+  /**
+   * Why the requester asks, as in SudoApprovalRequestFrame.reason: nobody verified it. Only
+   * in version 2.
+   *
+   * @generated from field: optional string reason = 17;
+   */
+  reason?: string | undefined;
 };
 
 /**
@@ -162,7 +187,8 @@ export const RemoteApprovalRequestSchema: GenMessage<RemoteApprovalRequest> = /*
  */
 export type RemoteApprovalStatement = Message<"workfort.scope.v1.RemoteApprovalStatement"> & {
   /**
-   * Version of this format, 1. Refuse any other.
+   * Version of this format, 1. Refuse any other. It is 1 for every version of the
+   * request: request_sha256 covers all that the request says.
    *
    * @generated from field: int32 version = 1;
    */

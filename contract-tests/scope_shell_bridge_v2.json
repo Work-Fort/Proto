@@ -1,0 +1,4757 @@
+{
+  "version": 2,
+  "description": "Contract vectors for protocol_version 2 of proto/workfort/scope/v1/shell_bridge.proto, which has the rules; scope_shell_bridge_v1.json has those for version 1, and its description explains the sections that both have. All IDs, names and paths are synthetic. In `hellos`, `accepted` and `limits` are for a client that knows versions 1 and 2, and `v1_client` says whether one that knows only version 1 accepts the hello; there is no `command` limit without EXEC and no sudo limit without SUDO. `request_checks` are in session 7 with `capabilities` (both when absent) and limits of 16 bytes for a command, argv and a reason, and 32 for a script. `sessions` have these steps too: `open` names the `agent` that Scope verified and its `capabilities`, `revoke` is the user taking back `capabilities`, and `sudo` is the root service changing the request `id` to a `state`, with `data` that the command then wrote to stdout and its `result`. The sudo requests of a session's agents get the IDs s-1, s-2 and so on, and outlive sessions; each agent can have one open. `fields` and `enums` are everything in the file, and include all of version 1 unchanged.",
+  "limits": {
+    "hello_frame": 16384,
+    "request_frame": 1310720,
+    "response_frame": 1048576,
+    "output_chunk": 524288,
+    "request_id": 128,
+    "sudo_argv": 65536,
+    "sudo_script": 1048576,
+    "sudo_reason": 1024,
+    "sudo_cwd": 4096,
+    "sudo_error_reason": 1024
+  },
+  "hellos": [
+    {
+      "id": "exec and sudo",
+      "body": {
+        "protocol_version": 2,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC",
+            "SHELL_CAPABILITY_SUDO"
+          ]
+        },
+        "max_frame_bytes": 1310720,
+        "max_command_bytes": 131072,
+        "max_output_chunk_bytes": 524288,
+        "dialect": "posix",
+        "max_sudo_argv_bytes": 65536,
+        "max_sudo_script_bytes": 1048576,
+        "max_sudo_reason_bytes": 1024
+      },
+      "accepted": true,
+      "v1_client": false,
+      "limits": {
+        "request": 1310720,
+        "response": 1048576,
+        "output_chunk": 524288,
+        "command": 131072,
+        "sudo_argv": 65536,
+        "sudo_script": 1048576,
+        "sudo_reason": 1024
+      },
+      "binary_hex": "080210071a040a0201022080805028808008308080203a05706f7369784080800448808040508008"
+    },
+    {
+      "id": "sudo and exec, in the other order",
+      "body": {
+        "protocol_version": 2,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO",
+            "SHELL_CAPABILITY_EXEC"
+          ]
+        },
+        "max_frame_bytes": 1310720,
+        "max_command_bytes": 131072,
+        "max_output_chunk_bytes": 524288,
+        "dialect": "posix",
+        "max_sudo_argv_bytes": 65536,
+        "max_sudo_script_bytes": 1048576,
+        "max_sudo_reason_bytes": 1024
+      },
+      "accepted": true,
+      "v1_client": false,
+      "limits": {
+        "request": 1310720,
+        "response": 1048576,
+        "output_chunk": 524288,
+        "command": 131072,
+        "sudo_argv": 65536,
+        "sudo_script": 1048576,
+        "sudo_reason": 1024
+      },
+      "binary_hex": "080210071a040a0202012080805028808008308080203a05706f7369784080800448808040508008"
+    },
+    {
+      "id": "only sudo: no dialect and no command limit",
+      "body": {
+        "protocol_version": 2,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ]
+        },
+        "max_frame_bytes": 1310720,
+        "max_output_chunk_bytes": 524288,
+        "max_sudo_argv_bytes": 65536,
+        "max_sudo_script_bytes": 1048576,
+        "max_sudo_reason_bytes": 1024
+      },
+      "accepted": true,
+      "v1_client": false,
+      "limits": {
+        "request": 1310720,
+        "response": 1048576,
+        "output_chunk": 524288,
+        "sudo_argv": 65536,
+        "sudo_script": 1048576,
+        "sudo_reason": 1024
+      },
+      "binary_hex": "080210071a030a010220808050308080204080800448808040508008"
+    },
+    {
+      "id": "only exec",
+      "body": {
+        "protocol_version": 2,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC"
+          ]
+        },
+        "max_frame_bytes": 1310720,
+        "max_command_bytes": 131072,
+        "max_output_chunk_bytes": 524288,
+        "dialect": "posix"
+      },
+      "accepted": true,
+      "v1_client": false,
+      "limits": {
+        "request": 1310720,
+        "response": 1048576,
+        "output_chunk": 524288,
+        "command": 131072
+      },
+      "binary_hex": "080210071a030a01012080805028808008308080203a05706f736978"
+    },
+    {
+      "id": "version 1, only exec",
+      "body": {
+        "protocol_version": 1,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC"
+          ]
+        },
+        "max_frame_bytes": 1310720,
+        "max_command_bytes": 131072,
+        "max_output_chunk_bytes": 524288,
+        "dialect": "posix"
+      },
+      "accepted": true,
+      "v1_client": true,
+      "limits": {
+        "request": 262144,
+        "response": 1048576,
+        "output_chunk": 524288,
+        "command": 131072
+      },
+      "binary_hex": "080110071a030a01012080805028808008308080203a05706f736978"
+    },
+    {
+      "id": "version 1 never has sudo, also when it is in the hello",
+      "body": {
+        "protocol_version": 1,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC",
+            "SHELL_CAPABILITY_SUDO"
+          ]
+        },
+        "max_frame_bytes": 1310720,
+        "max_command_bytes": 131072,
+        "max_output_chunk_bytes": 524288,
+        "dialect": "posix",
+        "max_sudo_argv_bytes": 65536,
+        "max_sudo_script_bytes": 1048576,
+        "max_sudo_reason_bytes": 1024
+      },
+      "accepted": true,
+      "v1_client": true,
+      "limits": {
+        "request": 262144,
+        "response": 1048576,
+        "output_chunk": 524288,
+        "command": 131072
+      },
+      "binary_hex": "080110071a040a0201022080805028808008308080203a05706f7369784080800448808040508008"
+    },
+    {
+      "id": "version 1 without exec",
+      "body": {
+        "protocol_version": 1,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ]
+        },
+        "max_frame_bytes": 1310720,
+        "max_output_chunk_bytes": 524288,
+        "max_sudo_argv_bytes": 65536,
+        "max_sudo_script_bytes": 1048576,
+        "max_sudo_reason_bytes": 1024
+      },
+      "accepted": false,
+      "v1_client": false,
+      "binary_hex": "080110071a030a010220808050308080204080800448808040508008"
+    },
+    {
+      "id": "version 1 without exec, with a dialect and a command limit",
+      "body": {
+        "protocol_version": 1,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ]
+        },
+        "max_frame_bytes": 1310720,
+        "max_output_chunk_bytes": 524288,
+        "max_sudo_argv_bytes": 65536,
+        "max_sudo_script_bytes": 1048576,
+        "max_sudo_reason_bytes": 1024,
+        "max_command_bytes": 131072,
+        "dialect": "posix"
+      },
+      "accepted": false,
+      "v1_client": false,
+      "binary_hex": "080110071a030a01022080805028808008308080203a05706f7369784080800448808040508008"
+    },
+    {
+      "id": "lower limits",
+      "body": {
+        "protocol_version": 2,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC",
+            "SHELL_CAPABILITY_SUDO"
+          ]
+        },
+        "max_frame_bytes": 65536,
+        "max_command_bytes": 131072,
+        "max_output_chunk_bytes": 524288,
+        "dialect": "posix",
+        "max_sudo_argv_bytes": 4096,
+        "max_sudo_script_bytes": 32768,
+        "max_sudo_reason_bytes": 256
+      },
+      "accepted": true,
+      "v1_client": false,
+      "limits": {
+        "request": 65536,
+        "response": 65536,
+        "output_chunk": 524288,
+        "command": 65536,
+        "sudo_argv": 4096,
+        "sudo_script": 32768,
+        "sudo_reason": 256
+      },
+      "binary_hex": "080210071a040a0201022080800428808008308080203a05706f73697840802048808002508002"
+    },
+    {
+      "id": "higher limits raise nothing",
+      "body": {
+        "protocol_version": 2,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ]
+        },
+        "max_frame_bytes": 4294967295,
+        "max_output_chunk_bytes": 4294967295,
+        "max_sudo_argv_bytes": 4294967295,
+        "max_sudo_script_bytes": 4294967295,
+        "max_sudo_reason_bytes": 4294967295
+      },
+      "accepted": true,
+      "v1_client": false,
+      "limits": {
+        "request": 1310720,
+        "response": 1048576,
+        "output_chunk": 524288,
+        "sudo_argv": 65536,
+        "sudo_script": 1048576,
+        "sudo_reason": 1024
+      },
+      "binary_hex": "080210071a030a010220ffffffff0f30ffffffff0f40ffffffff0f48ffffffff0f50ffffffff0f"
+    },
+    {
+      "id": "unknown capability beside sudo",
+      "body": {
+        "protocol_version": 2,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO",
+            99
+          ]
+        },
+        "max_frame_bytes": 1310720,
+        "max_output_chunk_bytes": 524288,
+        "max_sudo_argv_bytes": 65536,
+        "max_sudo_script_bytes": 1048576,
+        "max_sudo_reason_bytes": 1024
+      },
+      "accepted": true,
+      "v1_client": false,
+      "limits": {
+        "request": 1310720,
+        "response": 1048576,
+        "output_chunk": 524288,
+        "sudo_argv": 65536,
+        "sudo_script": 1048576,
+        "sudo_reason": 1024
+      },
+      "binary_hex": "080210071a040a02026320808050308080204080800448808040508008"
+    },
+    {
+      "id": "only sudo, with a dialect",
+      "body": {
+        "protocol_version": 2,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ]
+        },
+        "max_frame_bytes": 1310720,
+        "max_output_chunk_bytes": 524288,
+        "max_sudo_argv_bytes": 65536,
+        "max_sudo_script_bytes": 1048576,
+        "max_sudo_reason_bytes": 1024,
+        "dialect": "posix"
+      },
+      "accepted": false,
+      "v1_client": false,
+      "binary_hex": "080210071a030a010220808050308080203a05706f7369784080800448808040508008"
+    },
+    {
+      "id": "only sudo, with a command limit",
+      "body": {
+        "protocol_version": 2,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ]
+        },
+        "max_frame_bytes": 1310720,
+        "max_output_chunk_bytes": 524288,
+        "max_sudo_argv_bytes": 65536,
+        "max_sudo_script_bytes": 1048576,
+        "max_sudo_reason_bytes": 1024,
+        "max_command_bytes": 131072
+      },
+      "accepted": false,
+      "v1_client": false,
+      "binary_hex": "080210071a030a01022080805028808008308080204080800448808040508008"
+    },
+    {
+      "id": "exec without a dialect",
+      "body": {
+        "protocol_version": 2,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC",
+            "SHELL_CAPABILITY_SUDO"
+          ]
+        },
+        "max_frame_bytes": 1310720,
+        "max_command_bytes": 131072,
+        "max_output_chunk_bytes": 524288,
+        "max_sudo_argv_bytes": 65536,
+        "max_sudo_script_bytes": 1048576,
+        "max_sudo_reason_bytes": 1024
+      },
+      "accepted": false,
+      "v1_client": false,
+      "binary_hex": "080210071a040a0201022080805028808008308080204080800448808040508008"
+    },
+    {
+      "id": "exec with an unknown dialect",
+      "body": {
+        "protocol_version": 2,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC",
+            "SHELL_CAPABILITY_SUDO"
+          ]
+        },
+        "max_frame_bytes": 1310720,
+        "max_command_bytes": 131072,
+        "max_output_chunk_bytes": 524288,
+        "dialect": "cmd",
+        "max_sudo_argv_bytes": 65536,
+        "max_sudo_script_bytes": 1048576,
+        "max_sudo_reason_bytes": 1024
+      },
+      "accepted": false,
+      "v1_client": false,
+      "binary_hex": "080210071a040a0201022080805028808008308080203a03636d644080800448808040508008"
+    },
+    {
+      "id": "exec without a command limit",
+      "body": {
+        "protocol_version": 2,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC",
+            "SHELL_CAPABILITY_SUDO"
+          ]
+        },
+        "max_frame_bytes": 1310720,
+        "max_output_chunk_bytes": 524288,
+        "dialect": "posix",
+        "max_sudo_argv_bytes": 65536,
+        "max_sudo_script_bytes": 1048576,
+        "max_sudo_reason_bytes": 1024
+      },
+      "accepted": false,
+      "v1_client": false,
+      "binary_hex": "080210071a040a02010220808050308080203a05706f7369784080800448808040508008"
+    },
+    {
+      "id": "no capability",
+      "body": {
+        "protocol_version": 2,
+        "session_generation": "7",
+        "capabilities": {},
+        "max_frame_bytes": 1310720,
+        "max_output_chunk_bytes": 524288
+      },
+      "accepted": false,
+      "v1_client": false,
+      "binary_hex": "080210071a002080805030808020"
+    },
+    {
+      "id": "no capabilities message",
+      "body": {
+        "protocol_version": 2,
+        "session_generation": "7",
+        "max_frame_bytes": 1310720,
+        "max_output_chunk_bytes": 524288
+      },
+      "accepted": false,
+      "v1_client": false,
+      "binary_hex": "080210072080805030808020"
+    },
+    {
+      "id": "only an unknown capability",
+      "body": {
+        "protocol_version": 2,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            99
+          ]
+        },
+        "max_frame_bytes": 1310720,
+        "max_output_chunk_bytes": 524288
+      },
+      "accepted": false,
+      "v1_client": false,
+      "binary_hex": "080210071a030a01632080805030808020"
+    },
+    {
+      "id": "sudo without a limit for argv",
+      "body": {
+        "protocol_version": 2,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ]
+        },
+        "max_frame_bytes": 1310720,
+        "max_output_chunk_bytes": 524288,
+        "max_sudo_script_bytes": 1048576,
+        "max_sudo_reason_bytes": 1024
+      },
+      "accepted": false,
+      "v1_client": false,
+      "binary_hex": "080210071a030a0102208080503080802048808040508008"
+    },
+    {
+      "id": "sudo without a limit for the script",
+      "body": {
+        "protocol_version": 2,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ]
+        },
+        "max_frame_bytes": 1310720,
+        "max_output_chunk_bytes": 524288,
+        "max_sudo_argv_bytes": 65536,
+        "max_sudo_reason_bytes": 1024
+      },
+      "accepted": false,
+      "v1_client": false,
+      "binary_hex": "080210071a030a0102208080503080802040808004508008"
+    },
+    {
+      "id": "sudo without a limit for the reason",
+      "body": {
+        "protocol_version": 2,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ]
+        },
+        "max_frame_bytes": 1310720,
+        "max_output_chunk_bytes": 524288,
+        "max_sudo_argv_bytes": 65536,
+        "max_sudo_script_bytes": 1048576
+      },
+      "accepted": false,
+      "v1_client": false,
+      "binary_hex": "080210071a030a010220808050308080204080800448808040"
+    },
+    {
+      "id": "only exec, with a sudo limit",
+      "body": {
+        "protocol_version": 2,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC"
+          ]
+        },
+        "max_frame_bytes": 1310720,
+        "max_command_bytes": 131072,
+        "max_output_chunk_bytes": 524288,
+        "dialect": "posix",
+        "max_sudo_argv_bytes": 65536
+      },
+      "accepted": false,
+      "v1_client": false,
+      "binary_hex": "080210071a030a01012080805028808008308080203a05706f73697840808004"
+    },
+    {
+      "id": "no generation",
+      "body": {
+        "protocol_version": 2,
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC",
+            "SHELL_CAPABILITY_SUDO"
+          ]
+        },
+        "max_frame_bytes": 1310720,
+        "max_command_bytes": 131072,
+        "max_output_chunk_bytes": 524288,
+        "dialect": "posix",
+        "max_sudo_argv_bytes": 65536,
+        "max_sudo_script_bytes": 1048576,
+        "max_sudo_reason_bytes": 1024
+      },
+      "accepted": false,
+      "v1_client": false,
+      "binary_hex": "08021a040a0201022080805028808008308080203a05706f7369784080800448808040508008"
+    },
+    {
+      "id": "no frame limit",
+      "body": {
+        "protocol_version": 2,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ]
+        },
+        "max_output_chunk_bytes": 524288,
+        "max_sudo_argv_bytes": 65536,
+        "max_sudo_script_bytes": 1048576,
+        "max_sudo_reason_bytes": 1024
+      },
+      "accepted": false,
+      "v1_client": false,
+      "binary_hex": "080210071a030a0102308080204080800448808040508008"
+    },
+    {
+      "id": "no chunk limit",
+      "body": {
+        "protocol_version": 2,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ]
+        },
+        "max_frame_bytes": 1310720,
+        "max_sudo_argv_bytes": 65536,
+        "max_sudo_script_bytes": 1048576,
+        "max_sudo_reason_bytes": 1024
+      },
+      "accepted": false,
+      "v1_client": false,
+      "binary_hex": "080210071a030a0102208080504080800448808040508008"
+    },
+    {
+      "id": "later version",
+      "body": {
+        "protocol_version": 3,
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC",
+            "SHELL_CAPABILITY_SUDO"
+          ]
+        },
+        "max_frame_bytes": 1310720,
+        "max_command_bytes": 131072,
+        "max_output_chunk_bytes": 524288,
+        "dialect": "posix",
+        "max_sudo_argv_bytes": 65536,
+        "max_sudo_script_bytes": 1048576,
+        "max_sudo_reason_bytes": 1024
+      },
+      "accepted": false,
+      "v1_client": false,
+      "binary_hex": "080310071a040a0201022080805028808008308080203a05706f7369784080800448808040508008"
+    }
+  ],
+  "requests": [
+    {
+      "id": "get_capabilities",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "get_capabilities": {}
+      },
+      "binary_hex": "0a03722d3110075200"
+    },
+    {
+      "id": "exec",
+      "body": {
+        "request_id": "r-2",
+        "session_generation": "7",
+        "exec": {
+          "command": "git status --short"
+        }
+      },
+      "binary_hex": "0a03722d3210075a140a1267697420737461747573202d2d73686f7274"
+    },
+    {
+      "id": "cancel",
+      "body": {
+        "request_id": "r-3",
+        "session_generation": "7",
+        "cancel": {
+          "target_request_id": "r-2"
+        }
+      },
+      "binary_hex": "0a03722d33100762050a03722d32"
+    },
+    {
+      "id": "sudo_submit",
+      "body": {
+        "request_id": "r-4",
+        "session_generation": "7",
+        "sudo_submit": {
+          "argv": [
+            "systemctl",
+            "restart",
+            "nginx"
+          ]
+        }
+      },
+      "binary_hex": "0a03722d3410076a1b0a0973797374656d63746c0a07726573746172740a056e67696e78"
+    },
+    {
+      "id": "sudo_submit with everything, and an empty argument",
+      "body": {
+        "request_id": "r-5",
+        "session_generation": "7",
+        "sudo_submit": {
+          "argv": [
+            "--verbose",
+            ""
+          ],
+          "cwd": "/srv/demo",
+          "script": "#!/bin/bash\nset -eu\necho \"grüezi 🦈\"\n",
+          "reason": "Install the <b>update</b>"
+        }
+      },
+      "binary_hex": "0a03722d3510076a5d0a092d2d766572626f73650a0012092f7372762f64656d6f1a2823212f62696e2f626173680a736574202d65750a6563686f20226772c3bc657a6920f09fa688220a2219496e7374616c6c20746865203c623e7570646174653c2f623e"
+    },
+    {
+      "id": "sudo_submit of a script without arguments",
+      "body": {
+        "request_id": "r-6",
+        "session_generation": "7",
+        "sudo_submit": {
+          "script": "#!/bin/sh\ntrue\n"
+        }
+      },
+      "binary_hex": "0a03722d3610076a111a0f23212f62696e2f73680a747275650a"
+    },
+    {
+      "id": "sudo_status",
+      "body": {
+        "request_id": "r-7",
+        "session_generation": "7",
+        "sudo_status": {
+          "request_id": "s-1"
+        }
+      },
+      "binary_hex": "0a03722d37100772050a03732d31"
+    },
+    {
+      "id": "sudo_status with a wait",
+      "body": {
+        "request_id": "r-8",
+        "session_generation": "7",
+        "sudo_status": {
+          "request_id": "s-1",
+          "wait_ms": 5000
+        }
+      },
+      "binary_hex": "0a03722d38100772080a03732d31108827"
+    },
+    {
+      "id": "sudo_output",
+      "body": {
+        "request_id": "r-9",
+        "session_generation": "7",
+        "sudo_output": {
+          "request_id": "s-1",
+          "stream": "SHELL_OUTPUT_STREAM_STDOUT"
+        }
+      },
+      "binary_hex": "0a03722d3910077a070a03732d311001"
+    },
+    {
+      "id": "sudo_output of a part",
+      "body": {
+        "request_id": "r-10",
+        "session_generation": "7",
+        "sudo_output": {
+          "request_id": "s-1",
+          "stream": "SHELL_OUTPUT_STREAM_STDERR",
+          "offset": "4294967296",
+          "max_bytes": 65536
+        }
+      },
+      "binary_hex": "0a04722d313010077a110a03732d31100218808080801020808004"
+    },
+    {
+      "id": "sudo_cancel",
+      "body": {
+        "request_id": "r-11",
+        "session_generation": "7",
+        "sudo_cancel": {
+          "request_id": "s-1"
+        }
+      },
+      "binary_hex": "0a04722d313110078201050a03732d31"
+    }
+  ],
+  "responses": [
+    {
+      "id": "capabilities: both",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": {
+            "capabilities": [
+              "SHELL_CAPABILITY_EXEC",
+              "SHELL_CAPABILITY_SUDO"
+            ]
+          }
+        }
+      },
+      "terminal": true,
+      "effects": "answered",
+      "binary_hex": "0a03722d31100752060a040a020102"
+    },
+    {
+      "id": "capabilities: only sudo",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "capabilities": {
+          "capabilities": {
+            "capabilities": [
+              "SHELL_CAPABILITY_SUDO"
+            ]
+          }
+        }
+      },
+      "terminal": true,
+      "effects": "answered",
+      "binary_hex": "0a03722d31100752050a030a0102"
+    },
+    {
+      "id": "output",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "output": {
+          "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+          "data": "b2sK",
+          "seq": "1"
+        }
+      },
+      "terminal": false,
+      "effects": "pending",
+      "binary_hex": "0a03722d3110075a09080112036f6b0a1801"
+    },
+    {
+      "id": "exec_result",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec_result": {
+          "exit_code": 0
+        }
+      },
+      "terminal": true,
+      "effects": "succeeded",
+      "binary_hex": "0a03722d31100762020800"
+    },
+    {
+      "id": "cancel_result",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "cancel_result": {
+          "target_request_id": "r-0",
+          "outcome": "SHELL_CANCEL_OUTCOME_NOT_FOUND"
+        }
+      },
+      "terminal": true,
+      "effects": "answered",
+      "binary_hex": "0a03722d3110076a070a03722d301004"
+    },
+    {
+      "id": "sudo_submit_result",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_submit_result": {
+          "request_id": "s-1",
+          "state": "SUDO_REQUEST_STATE_PENDING"
+        }
+      },
+      "terminal": true,
+      "effects": "answered",
+      "binary_hex": "0a03722d3110077a070a03732d311001"
+    },
+    {
+      "id": "sudo_status_result: pending",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_status_result": {
+          "request_id": "s-1",
+          "state": "SUDO_REQUEST_STATE_PENDING"
+        }
+      },
+      "terminal": true,
+      "effects": "answered",
+      "binary_hex": "0a03722d3110078201070a03732d311001"
+    },
+    {
+      "id": "sudo_status_result: approved",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_status_result": {
+          "request_id": "s-1",
+          "state": "SUDO_REQUEST_STATE_APPROVED"
+        }
+      },
+      "terminal": true,
+      "effects": "answered",
+      "binary_hex": "0a03722d3110078201070a03732d311002"
+    },
+    {
+      "id": "sudo_status_result: denied",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_status_result": {
+          "request_id": "s-1",
+          "state": "SUDO_REQUEST_STATE_DENIED"
+        }
+      },
+      "terminal": true,
+      "effects": "answered",
+      "binary_hex": "0a03722d3110078201070a03732d311005"
+    },
+    {
+      "id": "sudo_status_result: cancelled",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_status_result": {
+          "request_id": "s-1",
+          "state": "SUDO_REQUEST_STATE_CANCELLED"
+        }
+      },
+      "terminal": true,
+      "effects": "answered",
+      "binary_hex": "0a03722d3110078201070a03732d311006"
+    },
+    {
+      "id": "sudo_status_result: expired",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_status_result": {
+          "request_id": "s-1",
+          "state": "SUDO_REQUEST_STATE_EXPIRED"
+        }
+      },
+      "terminal": true,
+      "effects": "answered",
+      "binary_hex": "0a03722d3110078201070a03732d311007"
+    },
+    {
+      "id": "sudo_status_result: running",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_status_result": {
+          "request_id": "s-1",
+          "state": "SUDO_REQUEST_STATE_RUNNING",
+          "stdout_bytes": "12"
+        }
+      },
+      "terminal": true,
+      "effects": "answered",
+      "binary_hex": "0a03722d3110078201090a03732d311003280c"
+    },
+    {
+      "id": "sudo_status_result: exited with 0",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_status_result": {
+          "request_id": "s-1",
+          "state": "SUDO_REQUEST_STATE_EXITED",
+          "exit_code": 0,
+          "stdout_bytes": "12",
+          "stderr_bytes": "4294967296"
+        }
+      },
+      "terminal": true,
+      "effects": "answered",
+      "binary_hex": "0a03722d3110078201110a03732d3110041800280c308080808010"
+    },
+    {
+      "id": "sudo_status_result: exited with 1",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_status_result": {
+          "request_id": "s-1",
+          "state": "SUDO_REQUEST_STATE_EXITED",
+          "exit_code": 1
+        }
+      },
+      "terminal": true,
+      "effects": "answered",
+      "binary_hex": "0a03722d3110078201090a03732d3110041801"
+    },
+    {
+      "id": "sudo_status_result: ended by a signal, without an exit code",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_status_result": {
+          "request_id": "s-1",
+          "state": "SUDO_REQUEST_STATE_EXITED",
+          "signal": "SIGKILL"
+        }
+      },
+      "terminal": true,
+      "effects": "answered",
+      "binary_hex": "0a03722d3110078201100a03732d31100422075349474b494c4c"
+    },
+    {
+      "id": "sudo_status_result: failed",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_status_result": {
+          "request_id": "s-1",
+          "state": "SUDO_REQUEST_STATE_FAILED",
+          "error_reason": "the program changed after the request"
+        }
+      },
+      "terminal": true,
+      "effects": "answered",
+      "binary_hex": "0a03722d31100782012e0a03732d3110083a257468652070726f6772616d206368616e676564206166746572207468652072657175657374"
+    },
+    {
+      "id": "sudo_output_result",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_output_result": {
+          "request_id": "s-1",
+          "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+          "data": "AP/+",
+          "next_offset": "3"
+        }
+      },
+      "terminal": true,
+      "effects": "answered",
+      "binary_hex": "0a03722d3110078a010e0a03732d3110011a0300fffe2003"
+    },
+    {
+      "id": "sudo_output_result: nothing more so far",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_output_result": {
+          "request_id": "s-1",
+          "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+          "next_offset": "3"
+        }
+      },
+      "terminal": true,
+      "effects": "answered",
+      "binary_hex": "0a03722d3110078a01090a03732d3110012003"
+    },
+    {
+      "id": "sudo_output_result: the end",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_output_result": {
+          "request_id": "s-1",
+          "stream": "SHELL_OUTPUT_STREAM_STDERR",
+          "next_offset": "3",
+          "eof": true
+        }
+      },
+      "terminal": true,
+      "effects": "answered",
+      "binary_hex": "0a03722d3110078a010b0a03732d31100220032801"
+    },
+    {
+      "id": "sudo_cancel_result: withdrawn",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_cancel_result": {
+          "request_id": "s-1",
+          "state": "SUDO_REQUEST_STATE_CANCELLED",
+          "cancelled": true
+        }
+      },
+      "terminal": true,
+      "effects": "answered",
+      "binary_hex": "0a03722d3110079201090a03732d3110061801"
+    },
+    {
+      "id": "sudo_cancel_result: already running",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_cancel_result": {
+          "request_id": "s-1",
+          "state": "SUDO_REQUEST_STATE_RUNNING"
+        }
+      },
+      "terminal": true,
+      "effects": "answered",
+      "binary_hex": "0a03722d3110079201070a03732d311003"
+    },
+    {
+      "id": "invalid_request, nothing done",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "error": {
+          "code": "SHELL_ERROR_CODE_INVALID_REQUEST",
+          "message": "Not done.",
+          "not_executed": true
+        }
+      },
+      "terminal": true,
+      "effects": "none",
+      "binary_hex": "0a03722d311007720f080112094e6f7420646f6e652e1801"
+    },
+    {
+      "id": "stale_session_generation, nothing done",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "error": {
+          "code": "SHELL_ERROR_CODE_STALE_SESSION_GENERATION",
+          "message": "Not done.",
+          "not_executed": true
+        }
+      },
+      "terminal": true,
+      "effects": "none",
+      "binary_hex": "0a03722d311007720f080312094e6f7420646f6e652e1801"
+    },
+    {
+      "id": "queue_full, nothing done",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "error": {
+          "code": "SHELL_ERROR_CODE_QUEUE_FULL",
+          "message": "Not done.",
+          "not_executed": true
+        }
+      },
+      "terminal": true,
+      "effects": "none",
+      "binary_hex": "0a03722d311007720f080612094e6f7420646f6e652e1801"
+    },
+    {
+      "id": "isolation_denied, nothing done",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "error": {
+          "code": "SHELL_ERROR_CODE_ISOLATION_DENIED",
+          "message": "Not done.",
+          "not_executed": true
+        }
+      },
+      "terminal": true,
+      "effects": "none",
+      "binary_hex": "0a03722d311007720f080712094e6f7420646f6e652e1801"
+    },
+    {
+      "id": "helper_unavailable, nothing done",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "error": {
+          "code": "SHELL_ERROR_CODE_HELPER_UNAVAILABLE",
+          "message": "Not done.",
+          "not_executed": true
+        }
+      },
+      "terminal": true,
+      "effects": "none",
+      "binary_hex": "0a03722d311007720f080812094e6f7420646f6e652e1801"
+    },
+    {
+      "id": "exec_failed, nothing done",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "error": {
+          "code": "SHELL_ERROR_CODE_EXEC_FAILED",
+          "message": "Not done.",
+          "not_executed": true
+        }
+      },
+      "terminal": true,
+      "effects": "none",
+      "binary_hex": "0a03722d311007720f080912094e6f7420646f6e652e1801"
+    },
+    {
+      "id": "capability_denied, nothing done",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "error": {
+          "code": "SHELL_ERROR_CODE_CAPABILITY_DENIED",
+          "message": "Not done.",
+          "not_executed": true
+        }
+      },
+      "terminal": true,
+      "effects": "none",
+      "binary_hex": "0a03722d311007720f080a12094e6f7420646f6e652e1801"
+    },
+    {
+      "id": "sudo_unavailable, nothing done",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "error": {
+          "code": "SHELL_ERROR_CODE_SUDO_UNAVAILABLE",
+          "message": "Not done.",
+          "not_executed": true
+        }
+      },
+      "terminal": true,
+      "effects": "none",
+      "binary_hex": "0a03722d311007720f080b12094e6f7420646f6e652e1801"
+    },
+    {
+      "id": "sudo_rate_limited, nothing done",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "error": {
+          "code": "SHELL_ERROR_CODE_SUDO_RATE_LIMITED",
+          "message": "Not done.",
+          "not_executed": true
+        }
+      },
+      "terminal": true,
+      "effects": "none",
+      "binary_hex": "0a03722d311007720f080c12094e6f7420646f6e652e1801"
+    },
+    {
+      "id": "sudo_not_found, nothing done",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "error": {
+          "code": "SHELL_ERROR_CODE_SUDO_NOT_FOUND",
+          "message": "Not done.",
+          "not_executed": true
+        }
+      },
+      "terminal": true,
+      "effects": "none",
+      "binary_hex": "0a03722d311007720f080d12094e6f7420646f6e652e1801"
+    },
+    {
+      "id": "sudo_unavailable, the request may have been made",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "error": {
+          "code": "SHELL_ERROR_CODE_SUDO_UNAVAILABLE",
+          "message": "No answer."
+        }
+      },
+      "terminal": true,
+      "effects": "unknown",
+      "binary_hex": "0a03722d311007720e080b120a4e6f20616e737765722e"
+    },
+    {
+      "id": "session: frame_too_large",
+      "body": {
+        "session_generation": "7",
+        "error": {
+          "code": "SHELL_ERROR_CODE_FRAME_TOO_LARGE",
+          "message": "The session ended."
+        }
+      },
+      "terminal": true,
+      "effects": "unknown",
+      "binary_hex": "10077216080212125468652073657373696f6e20656e6465642e"
+    },
+    {
+      "id": "session: target_closed",
+      "body": {
+        "session_generation": "7",
+        "error": {
+          "code": "SHELL_ERROR_CODE_TARGET_CLOSED",
+          "message": "The session ended."
+        }
+      },
+      "terminal": true,
+      "effects": "unknown",
+      "binary_hex": "10077216080412125468652073657373696f6e20656e6465642e"
+    },
+    {
+      "id": "session: cancelled",
+      "body": {
+        "session_generation": "7",
+        "error": {
+          "code": "SHELL_ERROR_CODE_CANCELLED",
+          "message": "The session ended."
+        }
+      },
+      "terminal": true,
+      "effects": "unknown",
+      "binary_hex": "10077216080512125468652073657373696f6e20656e6465642e"
+    }
+  ],
+  "request_checks": [
+    {
+      "id": "exec with both",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec": {
+          "command": "true"
+        }
+      },
+      "code": null
+    },
+    {
+      "id": "exec with only sudo",
+      "capabilities": [
+        "SHELL_CAPABILITY_SUDO"
+      ],
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec": {
+          "command": "true"
+        }
+      },
+      "code": "SHELL_ERROR_CODE_CAPABILITY_DENIED"
+    },
+    {
+      "id": "an invalid exec with only sudo",
+      "capabilities": [
+        "SHELL_CAPABILITY_SUDO"
+      ],
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec": {}
+      },
+      "code": "SHELL_ERROR_CODE_CAPABILITY_DENIED"
+    },
+    {
+      "id": "exec that names sudo is an exec",
+      "capabilities": [
+        "SHELL_CAPABILITY_SUDO"
+      ],
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec": {
+          "command": "sudo -n true"
+        }
+      },
+      "code": "SHELL_ERROR_CODE_CAPABILITY_DENIED"
+    },
+    {
+      "id": "exec that names sudo needs no sudo",
+      "capabilities": [
+        "SHELL_CAPABILITY_EXEC"
+      ],
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "exec": {
+          "command": "sudo -n true"
+        }
+      },
+      "code": null
+    },
+    {
+      "id": "sudo_submit with only sudo",
+      "capabilities": [
+        "SHELL_CAPABILITY_SUDO"
+      ],
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_submit": {
+          "argv": [
+            "true"
+          ]
+        }
+      },
+      "code": null
+    },
+    {
+      "id": "sudo_submit with only exec",
+      "capabilities": [
+        "SHELL_CAPABILITY_EXEC"
+      ],
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_submit": {
+          "argv": [
+            "true"
+          ]
+        }
+      },
+      "code": "SHELL_ERROR_CODE_CAPABILITY_DENIED"
+    },
+    {
+      "id": "sudo_status with only exec",
+      "capabilities": [
+        "SHELL_CAPABILITY_EXEC"
+      ],
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_status": {
+          "request_id": "s-1"
+        }
+      },
+      "code": "SHELL_ERROR_CODE_CAPABILITY_DENIED"
+    },
+    {
+      "id": "sudo_status with only sudo",
+      "capabilities": [
+        "SHELL_CAPABILITY_SUDO"
+      ],
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_status": {
+          "request_id": "s-1"
+        }
+      },
+      "code": null
+    },
+    {
+      "id": "sudo_status without an ID",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_status": {}
+      },
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "sudo_output with only exec",
+      "capabilities": [
+        "SHELL_CAPABILITY_EXEC"
+      ],
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_output": {
+          "request_id": "s-1",
+          "stream": "SHELL_OUTPUT_STREAM_STDOUT"
+        }
+      },
+      "code": "SHELL_ERROR_CODE_CAPABILITY_DENIED"
+    },
+    {
+      "id": "sudo_output with only sudo",
+      "capabilities": [
+        "SHELL_CAPABILITY_SUDO"
+      ],
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_output": {
+          "request_id": "s-1",
+          "stream": "SHELL_OUTPUT_STREAM_STDOUT"
+        }
+      },
+      "code": null
+    },
+    {
+      "id": "sudo_output without an ID",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_output": {
+          "stream": "SHELL_OUTPUT_STREAM_STDOUT"
+        }
+      },
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "sudo_cancel with only exec",
+      "capabilities": [
+        "SHELL_CAPABILITY_EXEC"
+      ],
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_cancel": {
+          "request_id": "s-1"
+        }
+      },
+      "code": "SHELL_ERROR_CODE_CAPABILITY_DENIED"
+    },
+    {
+      "id": "sudo_cancel with only sudo",
+      "capabilities": [
+        "SHELL_CAPABILITY_SUDO"
+      ],
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_cancel": {
+          "request_id": "s-1"
+        }
+      },
+      "code": null
+    },
+    {
+      "id": "sudo_cancel without an ID",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_cancel": {}
+      },
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "get_capabilities needs no right",
+      "capabilities": [
+        "SHELL_CAPABILITY_SUDO"
+      ],
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "get_capabilities": {}
+      },
+      "code": null
+    },
+    {
+      "id": "cancel needs no right",
+      "capabilities": [
+        "SHELL_CAPABILITY_SUDO"
+      ],
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "cancel": {
+          "target_request_id": "r-0"
+        }
+      },
+      "code": null
+    },
+    {
+      "id": "a stale sudo_submit without the right",
+      "capabilities": [
+        "SHELL_CAPABILITY_EXEC"
+      ],
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "6",
+        "sudo_submit": {
+          "argv": [
+            "true"
+          ]
+        }
+      },
+      "code": "SHELL_ERROR_CODE_STALE_SESSION_GENERATION"
+    },
+    {
+      "id": "no program",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_submit": {}
+      },
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "empty program",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_submit": {
+          "argv": [
+            "",
+            "a"
+          ]
+        }
+      },
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "empty argument",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_submit": {
+          "argv": [
+            "true",
+            ""
+          ]
+        }
+      },
+      "code": null
+    },
+    {
+      "id": "argument with a NUL",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_submit": {
+          "argv": [
+            "a\u0000b"
+          ]
+        }
+      },
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "argv at the limit, 16 bytes",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_submit": {
+          "argv": [
+            "echo",
+            "1234567890"
+          ]
+        }
+      },
+      "code": null
+    },
+    {
+      "id": "argv over the limit",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_submit": {
+          "argv": [
+            "echo",
+            "12345678901"
+          ]
+        }
+      },
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "argv over the limit in bytes, not in characters",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_submit": {
+          "argv": [
+            "echo",
+            "üüüüüü"
+          ]
+        }
+      },
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "argv over the limit with empty arguments",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_submit": {
+          "argv": [
+            "a",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            ""
+          ]
+        }
+      },
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "no directory",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_submit": {
+          "argv": [
+            "true"
+          ]
+        }
+      },
+      "code": null
+    },
+    {
+      "id": "absolute directory",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_submit": {
+          "argv": [
+            "true"
+          ],
+          "cwd": "/srv"
+        }
+      },
+      "code": null
+    },
+    {
+      "id": "relative directory",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_submit": {
+          "argv": [
+            "true"
+          ],
+          "cwd": "srv"
+        }
+      },
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "directory with a NUL",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_submit": {
+          "argv": [
+            "true"
+          ],
+          "cwd": "/a\u0000"
+        }
+      },
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "directory at the limit",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_submit": {
+          "argv": [
+            "true"
+          ],
+          "cwd": "/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "code": null
+    },
+    {
+      "id": "directory over the limit",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_submit": {
+          "argv": [
+            "true"
+          ],
+          "cwd": "/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "script without arguments",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_submit": {
+          "script": "#!/bin/sh\ntrue\n"
+        }
+      },
+      "code": null
+    },
+    {
+      "id": "script with an empty first argument",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_submit": {
+          "argv": [
+            ""
+          ],
+          "script": "#!/bin/sh\ntrue\n"
+        }
+      },
+      "code": null
+    },
+    {
+      "id": "empty script",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_submit": {
+          "argv": [
+            "true"
+          ],
+          "script": ""
+        }
+      },
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "script without #!",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_submit": {
+          "script": "true\n"
+        }
+      },
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "script with a NUL",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_submit": {
+          "script": "#!/bin/sh\n\u0000"
+        }
+      },
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "script at the limit, 32 bytes",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_submit": {
+          "script": "#!/bin/sh\naaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "code": null
+    },
+    {
+      "id": "script over the limit",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_submit": {
+          "script": "#!/bin/sh\naaaaaaaaaaaaaaaaaaaaaaa"
+        }
+      },
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "script over the limit in bytes, not in characters",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_submit": {
+          "script": "#!/bin/sh\nüüüüüüüüüüüü"
+        }
+      },
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "empty reason",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_submit": {
+          "argv": [
+            "true"
+          ],
+          "reason": ""
+        }
+      },
+      "code": null
+    },
+    {
+      "id": "reason at the limit, 16 bytes",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_submit": {
+          "argv": [
+            "true"
+          ],
+          "reason": "aaaaaaaaaaaaaaaa"
+        }
+      },
+      "code": null
+    },
+    {
+      "id": "reason over the limit",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_submit": {
+          "argv": [
+            "true"
+          ],
+          "reason": "aaaaaaaaaaaaaaaaa"
+        }
+      },
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "reason with a NUL",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_submit": {
+          "argv": [
+            "true"
+          ],
+          "reason": "\u0000"
+        }
+      },
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "a long wait is no error",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_status": {
+          "request_id": "s-1",
+          "wait_ms": 4294967295
+        }
+      },
+      "code": null
+    },
+    {
+      "id": "no stream",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_output": {
+          "request_id": "s-1"
+        }
+      },
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+    },
+    {
+      "id": "unknown stream",
+      "body": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_output": {
+          "request_id": "s-1",
+          "stream": 99
+        }
+      },
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST"
+    }
+  ],
+  "framing": [
+    {
+      "id": "a request frame",
+      "frame": "request",
+      "reads": [
+        "00000009",
+        "0a03722d3110075200"
+      ],
+      "messages": [
+        "0a03722d3110075200"
+      ],
+      "error": null,
+      "incomplete": false
+    },
+    {
+      "id": "a request over the limit of version 1",
+      "frame": "request",
+      "reads": [
+        "00040001"
+      ],
+      "messages": [],
+      "error": null,
+      "incomplete": true
+    },
+    {
+      "id": "a request at the limit of version 2",
+      "frame": "request",
+      "reads": [
+        "00140000"
+      ],
+      "messages": [],
+      "error": null,
+      "incomplete": true
+    },
+    {
+      "id": "a request over the limit of version 2",
+      "frame": "request",
+      "reads": [
+        "00140001"
+      ],
+      "messages": [],
+      "error": "SHELL_ERROR_CODE_FRAME_TOO_LARGE",
+      "incomplete": false
+    },
+    {
+      "id": "a response over the limit, which is that of version 1",
+      "frame": "response",
+      "reads": [
+        "00100001"
+      ],
+      "messages": [],
+      "error": "SHELL_ERROR_CODE_FRAME_TOO_LARGE",
+      "incomplete": false
+    },
+    {
+      "id": "a hello over the limit, which is that of version 1",
+      "frame": "hello",
+      "reads": [
+        "00004001"
+      ],
+      "messages": [],
+      "error": "SHELL_ERROR_CODE_FRAME_TOO_LARGE",
+      "incomplete": false
+    }
+  ],
+  "sessions": [
+    {
+      "id": "ask, approve, read the output",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "agent": "a",
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "get_capabilities": {}
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "capabilities": {
+                "capabilities": {
+                  "capabilities": [
+                    "SHELL_CAPABILITY_SUDO"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "sudo_submit": {
+              "argv": [
+                "true"
+              ]
+            }
+          },
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "sudo_submit_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_PENDING"
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "c",
+            "session_generation": "7",
+            "sudo_status": {
+              "request_id": "s-1"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "c",
+              "session_generation": "7",
+              "sudo_status_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_PENDING"
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "d",
+            "session_generation": "7",
+            "sudo_output": {
+              "request_id": "s-1",
+              "stream": "SHELL_OUTPUT_STREAM_STDOUT"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "d",
+              "session_generation": "7",
+              "sudo_output_result": {
+                "request_id": "s-1",
+                "stream": "SHELL_OUTPUT_STREAM_STDOUT"
+              }
+            }
+          ]
+        },
+        {
+          "op": "sudo",
+          "id": "s-1",
+          "state": "SUDO_REQUEST_STATE_APPROVED",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "e",
+            "session_generation": "7",
+            "sudo_status": {
+              "request_id": "s-1"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "e",
+              "session_generation": "7",
+              "sudo_status_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_APPROVED"
+              }
+            }
+          ]
+        },
+        {
+          "op": "sudo",
+          "id": "s-1",
+          "state": "SUDO_REQUEST_STATE_RUNNING",
+          "data": "MTIzNDU=",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "f",
+            "session_generation": "7",
+            "sudo_status": {
+              "request_id": "s-1"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "f",
+              "session_generation": "7",
+              "sudo_status_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_RUNNING",
+                "stdout_bytes": "5"
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "g",
+            "session_generation": "7",
+            "sudo_output": {
+              "request_id": "s-1",
+              "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+              "max_bytes": 3
+            }
+          },
+          "sends": [
+            {
+              "request_id": "g",
+              "session_generation": "7",
+              "sudo_output_result": {
+                "request_id": "s-1",
+                "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+                "data": "MTIz",
+                "next_offset": "3"
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "h",
+            "session_generation": "7",
+            "sudo_output": {
+              "request_id": "s-1",
+              "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+              "offset": "3"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "h",
+              "session_generation": "7",
+              "sudo_output_result": {
+                "request_id": "s-1",
+                "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+                "data": "NDU=",
+                "next_offset": "5"
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "i",
+            "session_generation": "7",
+            "sudo_output": {
+              "request_id": "s-1",
+              "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+              "offset": "5"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "i",
+              "session_generation": "7",
+              "sudo_output_result": {
+                "request_id": "s-1",
+                "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+                "next_offset": "5"
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "j",
+            "session_generation": "7",
+            "sudo_output": {
+              "request_id": "s-1",
+              "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+              "offset": "6"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "j",
+              "session_generation": "7",
+              "error": {
+                "code": "SHELL_ERROR_CODE_INVALID_REQUEST",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "sudo",
+          "id": "s-1",
+          "state": "SUDO_REQUEST_STATE_EXITED",
+          "result": {
+            "exit_code": 0
+          },
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "k",
+            "session_generation": "7",
+            "sudo_status": {
+              "request_id": "s-1"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "k",
+              "session_generation": "7",
+              "sudo_status_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_EXITED",
+                "exit_code": 0,
+                "stdout_bytes": "5"
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "l",
+            "session_generation": "7",
+            "sudo_output": {
+              "request_id": "s-1",
+              "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+              "offset": "5"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "l",
+              "session_generation": "7",
+              "sudo_output_result": {
+                "request_id": "s-1",
+                "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+                "next_offset": "5",
+                "eof": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "m",
+            "session_generation": "7",
+            "sudo_output": {
+              "request_id": "s-1",
+              "stream": "SHELL_OUTPUT_STREAM_STDOUT"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "m",
+              "session_generation": "7",
+              "sudo_output_result": {
+                "request_id": "s-1",
+                "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+                "data": "MTIzNDU=",
+                "next_offset": "5",
+                "eof": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "n",
+            "session_generation": "7",
+            "sudo_output": {
+              "request_id": "s-1",
+              "stream": "SHELL_OUTPUT_STREAM_STDERR"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "n",
+              "session_generation": "7",
+              "sudo_output_result": {
+                "request_id": "s-1",
+                "stream": "SHELL_OUTPUT_STREAM_STDERR",
+                "eof": true
+              }
+            }
+          ]
+        }
+      ],
+      "started": [],
+      "open": true
+    },
+    {
+      "id": "denied, and then another request",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "agent": "a",
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "sudo_submit": {
+              "argv": [
+                "true"
+              ]
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "sudo_submit_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_PENDING"
+              }
+            }
+          ]
+        },
+        {
+          "op": "sudo",
+          "id": "s-1",
+          "state": "SUDO_REQUEST_STATE_DENIED",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "sudo_status": {
+              "request_id": "s-1"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "sudo_status_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_DENIED"
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "c",
+            "session_generation": "7",
+            "sudo_output": {
+              "request_id": "s-1",
+              "stream": "SHELL_OUTPUT_STREAM_STDOUT"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "c",
+              "session_generation": "7",
+              "sudo_output_result": {
+                "request_id": "s-1",
+                "stream": "SHELL_OUTPUT_STREAM_STDOUT",
+                "eof": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "d",
+            "session_generation": "7",
+            "sudo_submit": {
+              "argv": [
+                "true"
+              ]
+            }
+          },
+          "sends": [
+            {
+              "request_id": "d",
+              "session_generation": "7",
+              "sudo_submit_result": {
+                "request_id": "s-2",
+                "state": "SUDO_REQUEST_STATE_PENDING"
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "e",
+            "session_generation": "7",
+            "sudo_status": {
+              "request_id": "s-1"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "e",
+              "session_generation": "7",
+              "sudo_status_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_DENIED"
+              }
+            }
+          ]
+        }
+      ],
+      "started": [],
+      "open": true
+    },
+    {
+      "id": "the end of a stream cancels nothing",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "agent": "a",
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "sudo_submit": {
+              "argv": [
+                "true"
+              ]
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "sudo_submit_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_PENDING"
+              }
+            }
+          ]
+        },
+        {
+          "op": "disconnect",
+          "sends": []
+        },
+        {
+          "op": "open",
+          "session_generation": "8",
+          "agent": "a",
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "8",
+            "sudo_status": {
+              "request_id": "s-1"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "8",
+              "sudo_status_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_PENDING"
+              }
+            }
+          ]
+        },
+        {
+          "op": "sudo",
+          "id": "s-1",
+          "state": "SUDO_REQUEST_STATE_APPROVED",
+          "sends": []
+        },
+        {
+          "op": "disconnect",
+          "sends": []
+        },
+        {
+          "op": "sudo",
+          "id": "s-1",
+          "state": "SUDO_REQUEST_STATE_RUNNING",
+          "sends": []
+        },
+        {
+          "op": "sudo",
+          "id": "s-1",
+          "state": "SUDO_REQUEST_STATE_EXITED",
+          "result": {
+            "exit_code": 3
+          },
+          "sends": []
+        },
+        {
+          "op": "open",
+          "session_generation": "9",
+          "agent": "a",
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "9",
+            "sudo_status": {
+              "request_id": "s-1"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "9",
+              "sudo_status_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_EXITED",
+                "exit_code": 3
+              }
+            }
+          ]
+        }
+      ],
+      "started": [],
+      "open": true
+    },
+    {
+      "id": "one open request for each agent",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "agent": "a",
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "sudo_submit": {
+              "argv": [
+                "true"
+              ]
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "sudo_submit_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_PENDING"
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "sudo_submit": {
+              "argv": [
+                "true"
+              ]
+            }
+          },
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "error": {
+                "code": "SHELL_ERROR_CODE_SUDO_RATE_LIMITED",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "disconnect",
+          "sends": []
+        },
+        {
+          "op": "open",
+          "session_generation": "8",
+          "agent": "b",
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "8",
+            "sudo_submit": {
+              "argv": [
+                "true"
+              ]
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "8",
+              "sudo_submit_result": {
+                "request_id": "s-2",
+                "state": "SUDO_REQUEST_STATE_PENDING"
+              }
+            }
+          ]
+        },
+        {
+          "op": "disconnect",
+          "sends": []
+        },
+        {
+          "op": "open",
+          "session_generation": "9",
+          "agent": "a",
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "9",
+            "sudo_submit": {
+              "argv": [
+                "true"
+              ]
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "9",
+              "error": {
+                "code": "SHELL_ERROR_CODE_SUDO_RATE_LIMITED",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "sudo",
+          "id": "s-1",
+          "state": "SUDO_REQUEST_STATE_EXPIRED",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "9",
+            "sudo_submit": {
+              "argv": [
+                "true"
+              ]
+            }
+          },
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "9",
+              "sudo_submit_result": {
+                "request_id": "s-3",
+                "state": "SUDO_REQUEST_STATE_PENDING"
+              }
+            }
+          ]
+        }
+      ],
+      "started": [],
+      "open": true
+    },
+    {
+      "id": "another agent's request is like none",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "agent": "a",
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "sudo_submit": {
+              "argv": [
+                "true"
+              ]
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "sudo_submit_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_PENDING"
+              }
+            }
+          ]
+        },
+        {
+          "op": "disconnect",
+          "sends": []
+        },
+        {
+          "op": "open",
+          "session_generation": "8",
+          "agent": "b",
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a0",
+            "session_generation": "8",
+            "sudo_status": {
+              "request_id": "s-1"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a0",
+              "session_generation": "8",
+              "error": {
+                "code": "SHELL_ERROR_CODE_SUDO_NOT_FOUND",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a1",
+            "session_generation": "8",
+            "sudo_output": {
+              "request_id": "s-1",
+              "stream": "SHELL_OUTPUT_STREAM_STDOUT"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a1",
+              "session_generation": "8",
+              "error": {
+                "code": "SHELL_ERROR_CODE_SUDO_NOT_FOUND",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a2",
+            "session_generation": "8",
+            "sudo_cancel": {
+              "request_id": "s-1"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a2",
+              "session_generation": "8",
+              "error": {
+                "code": "SHELL_ERROR_CODE_SUDO_NOT_FOUND",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b0",
+            "session_generation": "8",
+            "sudo_status": {
+              "request_id": "s-9"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "b0",
+              "session_generation": "8",
+              "error": {
+                "code": "SHELL_ERROR_CODE_SUDO_NOT_FOUND",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b1",
+            "session_generation": "8",
+            "sudo_output": {
+              "request_id": "s-9",
+              "stream": "SHELL_OUTPUT_STREAM_STDOUT"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "b1",
+              "session_generation": "8",
+              "error": {
+                "code": "SHELL_ERROR_CODE_SUDO_NOT_FOUND",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b2",
+            "session_generation": "8",
+            "sudo_cancel": {
+              "request_id": "s-9"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "b2",
+              "session_generation": "8",
+              "error": {
+                "code": "SHELL_ERROR_CODE_SUDO_NOT_FOUND",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "disconnect",
+          "sends": []
+        },
+        {
+          "op": "open",
+          "session_generation": "9",
+          "agent": "a",
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "9",
+            "sudo_status": {
+              "request_id": "s-1"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "9",
+              "sudo_status_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_PENDING"
+              }
+            }
+          ]
+        }
+      ],
+      "started": [],
+      "open": true
+    },
+    {
+      "id": "cancel before the decision, and again",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "agent": "a",
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "sudo_submit": {
+              "argv": [
+                "true"
+              ]
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "sudo_submit_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_PENDING"
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "sudo_cancel": {
+              "request_id": "s-1"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "sudo_cancel_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_CANCELLED",
+                "cancelled": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "c",
+            "session_generation": "7",
+            "sudo_cancel": {
+              "request_id": "s-1"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "c",
+              "session_generation": "7",
+              "sudo_cancel_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_CANCELLED"
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "d",
+            "session_generation": "7",
+            "sudo_status": {
+              "request_id": "s-1"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "d",
+              "session_generation": "7",
+              "sudo_status_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_CANCELLED"
+              }
+            }
+          ]
+        }
+      ],
+      "started": [],
+      "open": true
+    },
+    {
+      "id": "cancel after the approval, before the start",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "agent": "a",
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "sudo_submit": {
+              "argv": [
+                "true"
+              ]
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "sudo_submit_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_PENDING"
+              }
+            }
+          ]
+        },
+        {
+          "op": "sudo",
+          "id": "s-1",
+          "state": "SUDO_REQUEST_STATE_APPROVED",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "sudo_cancel": {
+              "request_id": "s-1"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "sudo_cancel_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_CANCELLED",
+                "cancelled": true
+              }
+            }
+          ]
+        }
+      ],
+      "started": [],
+      "open": true
+    },
+    {
+      "id": "cancel doesn't end a command that has started",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "agent": "a",
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "sudo_submit": {
+              "argv": [
+                "true"
+              ]
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "sudo_submit_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_PENDING"
+              }
+            }
+          ]
+        },
+        {
+          "op": "sudo",
+          "id": "s-1",
+          "state": "SUDO_REQUEST_STATE_RUNNING",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "sudo_cancel": {
+              "request_id": "s-1"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "sudo_cancel_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_RUNNING"
+              }
+            }
+          ]
+        },
+        {
+          "op": "sudo",
+          "id": "s-1",
+          "state": "SUDO_REQUEST_STATE_EXITED",
+          "result": {
+            "exit_code": 0
+          },
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "c",
+            "session_generation": "7",
+            "sudo_cancel": {
+              "request_id": "s-1"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "c",
+              "session_generation": "7",
+              "sudo_cancel_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_EXITED"
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "d",
+            "session_generation": "7",
+            "sudo_status": {
+              "request_id": "s-1"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "d",
+              "session_generation": "7",
+              "sudo_status_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_EXITED",
+                "exit_code": 0
+              }
+            }
+          ]
+        }
+      ],
+      "started": [],
+      "open": true
+    },
+    {
+      "id": "cancel is for an exec only",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "agent": "a",
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC",
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "exec": {
+              "command": "make a"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "sudo_submit": {
+              "argv": [
+                "true"
+              ]
+            }
+          },
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "sudo_submit_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_PENDING"
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "c",
+            "session_generation": "7",
+            "cancel": {
+              "target_request_id": "b"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "c",
+              "session_generation": "7",
+              "cancel_result": {
+                "target_request_id": "b",
+                "outcome": "SHELL_CANCEL_OUTCOME_NOT_FOUND"
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "d",
+            "session_generation": "7",
+            "cancel": {
+              "target_request_id": "s-1"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "d",
+              "session_generation": "7",
+              "cancel_result": {
+                "target_request_id": "s-1",
+                "outcome": "SHELL_CANCEL_OUTCOME_NOT_FOUND"
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "e",
+            "session_generation": "7",
+            "sudo_cancel": {
+              "request_id": "a"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "e",
+              "session_generation": "7",
+              "error": {
+                "code": "SHELL_ERROR_CODE_SUDO_NOT_FOUND",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "f",
+            "session_generation": "7",
+            "sudo_status": {
+              "request_id": "s-1"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "f",
+              "session_generation": "7",
+              "sudo_status_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_PENDING"
+              }
+            }
+          ]
+        },
+        {
+          "op": "complete",
+          "result": {
+            "exit_code": 0
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "exec_result": {
+                "exit_code": 0
+              }
+            }
+          ]
+        }
+      ],
+      "started": [
+        "a"
+      ],
+      "open": true
+    },
+    {
+      "id": "only sudo: an exec never runs",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "agent": "a",
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "exec": {
+              "command": "true"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "error": {
+                "code": "SHELL_ERROR_CODE_CAPABILITY_DENIED",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "sudo_submit": {
+              "argv": [
+                "true"
+              ]
+            }
+          },
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "sudo_submit_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_PENDING"
+              }
+            }
+          ]
+        }
+      ],
+      "started": [],
+      "open": true
+    },
+    {
+      "id": "only exec: no sudo, and version 1 is the same",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "agent": "a",
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "sudo_submit": {
+              "argv": [
+                "true"
+              ]
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "error": {
+                "code": "SHELL_ERROR_CODE_CAPABILITY_DENIED",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b0",
+            "session_generation": "7",
+            "sudo_status": {
+              "request_id": "s-1"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "b0",
+              "session_generation": "7",
+              "error": {
+                "code": "SHELL_ERROR_CODE_CAPABILITY_DENIED",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b1",
+            "session_generation": "7",
+            "sudo_output": {
+              "request_id": "s-1",
+              "stream": "SHELL_OUTPUT_STREAM_STDOUT"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "b1",
+              "session_generation": "7",
+              "error": {
+                "code": "SHELL_ERROR_CODE_CAPABILITY_DENIED",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b2",
+            "session_generation": "7",
+            "sudo_cancel": {
+              "request_id": "s-1"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "b2",
+              "session_generation": "7",
+              "error": {
+                "code": "SHELL_ERROR_CODE_CAPABILITY_DENIED",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "f",
+            "session_generation": "7",
+            "exec": {
+              "command": "make f"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "complete",
+          "result": {
+            "exit_code": 0
+          },
+          "sends": [
+            {
+              "request_id": "f",
+              "session_generation": "7",
+              "exec_result": {
+                "exit_code": 0
+              }
+            }
+          ]
+        }
+      ],
+      "started": [
+        "f"
+      ],
+      "open": true
+    },
+    {
+      "id": "sudo is taken back: what hasn't started is cancelled, exec goes on",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "agent": "a",
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC",
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "exec": {
+              "command": "make a"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "sudo_submit": {
+              "argv": [
+                "true"
+              ]
+            }
+          },
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "sudo_submit_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_PENDING"
+              }
+            }
+          ]
+        },
+        {
+          "op": "sudo",
+          "id": "s-1",
+          "state": "SUDO_REQUEST_STATE_APPROVED",
+          "sends": []
+        },
+        {
+          "op": "revoke",
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "c",
+            "session_generation": "7",
+            "get_capabilities": {}
+          },
+          "sends": [
+            {
+              "request_id": "c",
+              "session_generation": "7",
+              "capabilities": {
+                "capabilities": {
+                  "capabilities": [
+                    "SHELL_CAPABILITY_EXEC"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "d",
+            "session_generation": "7",
+            "sudo_status": {
+              "request_id": "s-1"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "d",
+              "session_generation": "7",
+              "error": {
+                "code": "SHELL_ERROR_CODE_CAPABILITY_DENIED",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "d2",
+            "session_generation": "7",
+            "sudo_submit": {
+              "argv": [
+                "true"
+              ]
+            }
+          },
+          "sends": [
+            {
+              "request_id": "d2",
+              "session_generation": "7",
+              "error": {
+                "code": "SHELL_ERROR_CODE_CAPABILITY_DENIED",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "complete",
+          "result": {
+            "exit_code": 0
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "exec_result": {
+                "exit_code": 0
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "e",
+            "session_generation": "7",
+            "exec": {
+              "command": "make e"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "complete",
+          "result": {
+            "exit_code": 0
+          },
+          "sends": [
+            {
+              "request_id": "e",
+              "session_generation": "7",
+              "exec_result": {
+                "exit_code": 0
+              }
+            }
+          ]
+        },
+        {
+          "op": "disconnect",
+          "sends": []
+        },
+        {
+          "op": "open",
+          "session_generation": "8",
+          "agent": "a",
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "8",
+            "sudo_status": {
+              "request_id": "s-1"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "8",
+              "sudo_status_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_CANCELLED"
+              }
+            }
+          ]
+        }
+      ],
+      "started": [
+        "a",
+        "e"
+      ],
+      "open": true
+    },
+    {
+      "id": "sudo is taken back: a command that has started runs to its end",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "agent": "a",
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC",
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "sudo_submit": {
+              "argv": [
+                "true"
+              ]
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "sudo_submit_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_PENDING"
+              }
+            }
+          ]
+        },
+        {
+          "op": "sudo",
+          "id": "s-1",
+          "state": "SUDO_REQUEST_STATE_RUNNING",
+          "data": "MQo=",
+          "sends": []
+        },
+        {
+          "op": "revoke",
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "sudo_output": {
+              "request_id": "s-1",
+              "stream": "SHELL_OUTPUT_STREAM_STDOUT"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "error": {
+                "code": "SHELL_ERROR_CODE_CAPABILITY_DENIED",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "sudo",
+          "id": "s-1",
+          "state": "SUDO_REQUEST_STATE_EXITED",
+          "result": {
+            "exit_code": 0
+          },
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "c",
+            "session_generation": "7",
+            "sudo_status": {
+              "request_id": "s-1"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "c",
+              "session_generation": "7",
+              "error": {
+                "code": "SHELL_ERROR_CODE_CAPABILITY_DENIED",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "disconnect",
+          "sends": []
+        },
+        {
+          "op": "open",
+          "session_generation": "8",
+          "agent": "a",
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "8",
+            "sudo_status": {
+              "request_id": "s-1"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "8",
+              "sudo_status_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_EXITED",
+                "exit_code": 0,
+                "stdout_bytes": "2"
+              }
+            }
+          ]
+        }
+      ],
+      "started": [],
+      "open": true
+    },
+    {
+      "id": "exec is taken back: commands end, sudo goes on",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "agent": "a",
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC",
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "exec": {
+              "command": "make a"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "7",
+            "exec": {
+              "command": "make b"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "c",
+            "session_generation": "7",
+            "sudo_submit": {
+              "argv": [
+                "true"
+              ]
+            }
+          },
+          "sends": [
+            {
+              "request_id": "c",
+              "session_generation": "7",
+              "sudo_submit_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_PENDING"
+              }
+            }
+          ]
+        },
+        {
+          "op": "revoke",
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC"
+          ],
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "exec_result": {
+                "cancelled": true
+              }
+            },
+            {
+              "request_id": "b",
+              "session_generation": "7",
+              "error": {
+                "code": "SHELL_ERROR_CODE_CAPABILITY_DENIED",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "d",
+            "session_generation": "7",
+            "get_capabilities": {}
+          },
+          "sends": [
+            {
+              "request_id": "d",
+              "session_generation": "7",
+              "capabilities": {
+                "capabilities": {
+                  "capabilities": [
+                    "SHELL_CAPABILITY_SUDO"
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "e",
+            "session_generation": "7",
+            "exec": {
+              "command": "true"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "e",
+              "session_generation": "7",
+              "error": {
+                "code": "SHELL_ERROR_CODE_CAPABILITY_DENIED",
+                "not_executed": true
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "f",
+            "session_generation": "7",
+            "sudo_status": {
+              "request_id": "s-1"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "f",
+              "session_generation": "7",
+              "sudo_status_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_PENDING"
+              }
+            }
+          ]
+        }
+      ],
+      "started": [
+        "a"
+      ],
+      "open": true
+    },
+    {
+      "id": "the last right is taken back",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "agent": "a",
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "sudo_submit": {
+              "argv": [
+                "true"
+              ]
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "sudo_submit_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_PENDING"
+              }
+            }
+          ]
+        },
+        {
+          "op": "revoke",
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": [
+            {
+              "session_generation": "7",
+              "error": {
+                "code": "SHELL_ERROR_CODE_TARGET_CLOSED"
+              }
+            }
+          ]
+        },
+        {
+          "op": "open",
+          "session_generation": "8",
+          "agent": "a",
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "8",
+            "sudo_status": {
+              "request_id": "s-1"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "8",
+              "sudo_status_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_CANCELLED"
+              }
+            }
+          ]
+        },
+        {
+          "op": "disconnect",
+          "sends": []
+        }
+      ],
+      "started": [],
+      "open": false
+    },
+    {
+      "id": "stop cancels the agent's open request, not another's",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "agent": "b",
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "sudo_submit": {
+              "argv": [
+                "true"
+              ]
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "sudo_submit_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_PENDING"
+              }
+            }
+          ]
+        },
+        {
+          "op": "disconnect",
+          "sends": []
+        },
+        {
+          "op": "open",
+          "session_generation": "8",
+          "agent": "a",
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC",
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "8",
+            "sudo_submit": {
+              "argv": [
+                "true"
+              ]
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "8",
+              "sudo_submit_result": {
+                "request_id": "s-2",
+                "state": "SUDO_REQUEST_STATE_PENDING"
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "8",
+            "exec": {
+              "command": "make b"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "stop",
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "8",
+              "exec_result": {
+                "cancelled": true
+              }
+            },
+            {
+              "session_generation": "8",
+              "error": {
+                "code": "SHELL_ERROR_CODE_CANCELLED"
+              }
+            }
+          ]
+        },
+        {
+          "op": "open",
+          "session_generation": "9",
+          "agent": "a",
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "9",
+            "sudo_status": {
+              "request_id": "s-2"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "9",
+              "sudo_status_result": {
+                "request_id": "s-2",
+                "state": "SUDO_REQUEST_STATE_CANCELLED"
+              }
+            }
+          ]
+        },
+        {
+          "op": "disconnect",
+          "sends": []
+        },
+        {
+          "op": "open",
+          "session_generation": "10",
+          "agent": "b",
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "10",
+            "sudo_status": {
+              "request_id": "s-1"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "10",
+              "sudo_status_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_PENDING"
+              }
+            }
+          ]
+        }
+      ],
+      "started": [
+        "b"
+      ],
+      "open": true
+    },
+    {
+      "id": "close_target cancels the agent's open request, not another's",
+      "max_waiting": 8,
+      "steps": [
+        {
+          "op": "open",
+          "session_generation": "7",
+          "agent": "b",
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "7",
+            "sudo_submit": {
+              "argv": [
+                "true"
+              ]
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "7",
+              "sudo_submit_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_PENDING"
+              }
+            }
+          ]
+        },
+        {
+          "op": "disconnect",
+          "sends": []
+        },
+        {
+          "op": "open",
+          "session_generation": "8",
+          "agent": "a",
+          "capabilities": [
+            "SHELL_CAPABILITY_EXEC",
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "8",
+            "sudo_submit": {
+              "argv": [
+                "true"
+              ]
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "8",
+              "sudo_submit_result": {
+                "request_id": "s-2",
+                "state": "SUDO_REQUEST_STATE_PENDING"
+              }
+            }
+          ]
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "b",
+            "session_generation": "8",
+            "exec": {
+              "command": "make b"
+            }
+          },
+          "sends": []
+        },
+        {
+          "op": "start",
+          "sends": []
+        },
+        {
+          "op": "close_target",
+          "sends": [
+            {
+              "request_id": "b",
+              "session_generation": "8",
+              "exec_result": {
+                "cancelled": true
+              }
+            },
+            {
+              "session_generation": "8",
+              "error": {
+                "code": "SHELL_ERROR_CODE_TARGET_CLOSED"
+              }
+            }
+          ]
+        },
+        {
+          "op": "open",
+          "session_generation": "9",
+          "agent": "a",
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "9",
+            "sudo_status": {
+              "request_id": "s-2"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "9",
+              "sudo_status_result": {
+                "request_id": "s-2",
+                "state": "SUDO_REQUEST_STATE_CANCELLED"
+              }
+            }
+          ]
+        },
+        {
+          "op": "disconnect",
+          "sends": []
+        },
+        {
+          "op": "open",
+          "session_generation": "10",
+          "agent": "b",
+          "capabilities": [
+            "SHELL_CAPABILITY_SUDO"
+          ],
+          "sends": []
+        },
+        {
+          "op": "request",
+          "request": {
+            "request_id": "a",
+            "session_generation": "10",
+            "sudo_status": {
+              "request_id": "s-1"
+            }
+          },
+          "sends": [
+            {
+              "request_id": "a",
+              "session_generation": "10",
+              "sudo_status_result": {
+                "request_id": "s-1",
+                "state": "SUDO_REQUEST_STATE_PENDING"
+              }
+            }
+          ]
+        }
+      ],
+      "started": [
+        "b"
+      ],
+      "open": true
+    }
+  ],
+  "unknown_values": [
+    {
+      "id": "state of a sudo request",
+      "type": "workfort.scope.v1.ShellBridgeResponse",
+      "json": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_status_result": {
+          "request_id": "s-1",
+          "state": 99
+        }
+      },
+      "effects": "unknown",
+      "binary_hex": "0a03722d3110078201070a03732d311063"
+    },
+    {
+      "id": "state after a cancel",
+      "type": "workfort.scope.v1.ShellBridgeResponse",
+      "json": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_cancel_result": {
+          "request_id": "s-1",
+          "state": 99
+        }
+      },
+      "effects": "unknown",
+      "binary_hex": "0a03722d3110079201070a03732d311063"
+    },
+    {
+      "id": "stream of a sudo_output",
+      "type": "workfort.scope.v1.ShellBridgeRequest",
+      "json": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_output": {
+          "request_id": "s-1",
+          "stream": 99
+        }
+      },
+      "code": "SHELL_ERROR_CODE_INVALID_REQUEST",
+      "binary_hex": "0a03722d3110077a070a03732d311063"
+    },
+    {
+      "id": "field of a request, such as who asks",
+      "type": "workfort.scope.v1.ShellBridgeRequest",
+      "json": {
+        "request_id": "r-1",
+        "session_generation": "7",
+        "sudo_submit": {
+          "argv": [
+            "true"
+          ]
+        }
+      },
+      "code": null,
+      "binary_hex": "0a03722d3110076a060a0474727565a20604726f6f74"
+    }
+  ],
+  "fields": {
+    "ShellCapabilities": [
+      "capabilities=1"
+    ],
+    "ShellBridgeHello": [
+      "protocol_version=1",
+      "session_generation=2",
+      "capabilities=3",
+      "max_frame_bytes=4",
+      "max_command_bytes=5",
+      "max_output_chunk_bytes=6",
+      "dialect=7",
+      "max_sudo_argv_bytes=8",
+      "max_sudo_script_bytes=9",
+      "max_sudo_reason_bytes=10"
+    ],
+    "ShellBridgeRequest": [
+      "request_id=1",
+      "session_generation=2",
+      "get_capabilities=10",
+      "exec=11",
+      "cancel=12",
+      "sudo_submit=13",
+      "sudo_status=14",
+      "sudo_output=15",
+      "sudo_cancel=16"
+    ],
+    "ShellGetCapabilitiesRequest": [],
+    "ShellExecRequest": [
+      "command=1",
+      "cwd=2",
+      "timeout_ms=3",
+      "env=4"
+    ],
+    "ShellCancelRequest": [
+      "target_request_id=1"
+    ],
+    "ShellBridgeResponse": [
+      "request_id=1",
+      "session_generation=2",
+      "capabilities=10",
+      "output=11",
+      "exec_result=12",
+      "cancel_result=13",
+      "error=14",
+      "sudo_submit_result=15",
+      "sudo_status_result=16",
+      "sudo_output_result=17",
+      "sudo_cancel_result=18"
+    ],
+    "ShellCapabilitiesResult": [
+      "capabilities=1"
+    ],
+    "ShellOutputChunk": [
+      "stream=1",
+      "data=2",
+      "seq=3"
+    ],
+    "ShellExecResult": [
+      "exit_code=1",
+      "timed_out=2",
+      "cancelled=3",
+      "signal=4",
+      "duration_ms=5"
+    ],
+    "ShellCancelResult": [
+      "target_request_id=1",
+      "outcome=2"
+    ],
+    "ShellBridgeError": [
+      "code=1",
+      "message=2",
+      "not_executed=3"
+    ],
+    "SudoSubmitRequest": [
+      "argv=1",
+      "cwd=2",
+      "script=3",
+      "reason=4"
+    ],
+    "SudoSubmitResult": [
+      "request_id=1",
+      "state=2"
+    ],
+    "SudoStatusRequest": [
+      "request_id=1",
+      "wait_ms=2"
+    ],
+    "SudoStatusResult": [
+      "request_id=1",
+      "state=2",
+      "exit_code=3",
+      "signal=4",
+      "stdout_bytes=5",
+      "stderr_bytes=6",
+      "error_reason=7"
+    ],
+    "SudoOutputRequest": [
+      "request_id=1",
+      "stream=2",
+      "offset=3",
+      "max_bytes=4"
+    ],
+    "SudoOutputResult": [
+      "request_id=1",
+      "stream=2",
+      "data=3",
+      "next_offset=4",
+      "eof=5"
+    ],
+    "SudoCancelRequest": [
+      "request_id=1"
+    ],
+    "SudoCancelResult": [
+      "request_id=1",
+      "state=2",
+      "cancelled=3"
+    ]
+  },
+  "enums": {
+    "ShellCapability": [
+      "SHELL_CAPABILITY_UNSPECIFIED=0",
+      "SHELL_CAPABILITY_EXEC=1",
+      "SHELL_CAPABILITY_SUDO=2"
+    ],
+    "ShellOutputStream": [
+      "SHELL_OUTPUT_STREAM_UNSPECIFIED=0",
+      "SHELL_OUTPUT_STREAM_STDOUT=1",
+      "SHELL_OUTPUT_STREAM_STDERR=2"
+    ],
+    "ShellCancelOutcome": [
+      "SHELL_CANCEL_OUTCOME_UNSPECIFIED=0",
+      "SHELL_CANCEL_OUTCOME_CANCELLED_BEFORE_EXECUTION=1",
+      "SHELL_CANCEL_OUTCOME_CANCELLED_IN_FLIGHT=2",
+      "SHELL_CANCEL_OUTCOME_ALREADY_COMPLETED=3",
+      "SHELL_CANCEL_OUTCOME_NOT_FOUND=4"
+    ],
+    "ShellErrorCode": [
+      "SHELL_ERROR_CODE_UNSPECIFIED=0",
+      "SHELL_ERROR_CODE_INVALID_REQUEST=1",
+      "SHELL_ERROR_CODE_FRAME_TOO_LARGE=2",
+      "SHELL_ERROR_CODE_STALE_SESSION_GENERATION=3",
+      "SHELL_ERROR_CODE_TARGET_CLOSED=4",
+      "SHELL_ERROR_CODE_CANCELLED=5",
+      "SHELL_ERROR_CODE_QUEUE_FULL=6",
+      "SHELL_ERROR_CODE_ISOLATION_DENIED=7",
+      "SHELL_ERROR_CODE_HELPER_UNAVAILABLE=8",
+      "SHELL_ERROR_CODE_EXEC_FAILED=9",
+      "SHELL_ERROR_CODE_CAPABILITY_DENIED=10",
+      "SHELL_ERROR_CODE_SUDO_UNAVAILABLE=11",
+      "SHELL_ERROR_CODE_SUDO_RATE_LIMITED=12",
+      "SHELL_ERROR_CODE_SUDO_NOT_FOUND=13"
+    ],
+    "SudoRequestState": [
+      "SUDO_REQUEST_STATE_UNSPECIFIED=0",
+      "SUDO_REQUEST_STATE_PENDING=1",
+      "SUDO_REQUEST_STATE_APPROVED=2",
+      "SUDO_REQUEST_STATE_RUNNING=3",
+      "SUDO_REQUEST_STATE_EXITED=4",
+      "SUDO_REQUEST_STATE_DENIED=5",
+      "SUDO_REQUEST_STATE_CANCELLED=6",
+      "SUDO_REQUEST_STATE_EXPIRED=7",
+      "SUDO_REQUEST_STATE_FAILED=8"
+    ]
+  },
+  "forbidden_names": "(^|_)(mode|isolation|isolate|sandbox|account|user|username|owner|uid|gid|sid|principal|identity|admin|root|elevated|approver|approval|approve|answer|deny|decision|sign|signature|requester|recipient|fort|agent|notify|lease|job|switch|target_user|host|hostname|address|port|listen|listener|tunnel|forward|socket|pipe|pty|tty|terminal|conpty|stdin|columns|rows)($|_)",
+  "forbidden_exceptions": [
+    "SHELL_ERROR_CODE_ISOLATION_DENIED"
+  ]
+}

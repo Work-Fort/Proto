@@ -4,15 +4,33 @@ package workfort.scope.v1;
 
 option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/scope/v1;scopev1";
 
-// Commands in one shell that a user lends to an agent. Scope runs on the user's
-// machine and runs the commands; the client runs where the agent does. The two talk
-// over one leased remote-device stream of kind "shell".
+// What a user lets an agent do on their machine. There are two rights, each on its own
+// or both together:
+//   EXEC   Run commands in one shell that the user lends.
+//   SUDO   Ask for one command to run as root. An admin of the machine decides on each
+//          request, and the machine's root service runs what was approved.
+// Scope runs on the user's machine and answers; the client runs where the agent does.
+// The two talk over one leased remote-device stream of kind "shell".
 //
 // The user picks the shell in Scope, and only Scope binds it: which shell it is, as
 // whom commands run and how they are kept apart from the rest of the machine. The
 // hello says only which dialect to write commands in. This file has no field that
 // chooses or reports an account, a way of isolation or an approver, and none for a
 // listener, a port or a tunnel. No such field belongs here, in either direction.
+//
+// Nor is there a field for who asks or whom to tell. Scope takes the Fort from its own
+// connection, and the agent and the lease only from Nexus's RemoteDeviceStreamOpenFrame
+// (recipient and lease_generation). It refuses a stream without that binding.
+//
+// Versions
+// --------
+// ShellBridgeHello.protocol_version says which rules the session has:
+//   1   Only EXEC, which is always there. No SUDO, whatever the user allowed.
+//   2   EXEC, SUDO or both, and never anything that isn't in the capabilities: EXEC
+//       isn't implied. Larger requests, see "Frames".
+// Scope sends 2 when the agent has SUDO. With only EXEC it can send either; 1 also
+// works with a client that doesn't know 2. Scope checks the right again for every
+// request, whatever it said in the hello.
 //
 // Commands run with pipes, not in a terminal: no PTY, no ConPTY and no input. Their
 // standard input is empty. A terminal would be a new capability.
@@ -26,8 +44,11 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/scope/v1;scopev1
 //
 //   Direction         Frame                      Largest message
 //   Scope -> client   ShellBridgeHello, first       16384 bytes (16 KiB)
-//   client -> Scope   ShellBridgeRequest           262144 bytes (256 KiB)
+//   client -> Scope   ShellBridgeRequest           262144 bytes (256 KiB) in version 1
+//                                                 1310720 bytes (1.25 MiB) in version 2
 //   Scope -> client   ShellBridgeResponse         1048576 bytes (1 MiB)
+//
+// A sudo_submit with everything at its largest fits in a request of version 2.
 //
 // The first frame from Scope is always the hello, and every later one is a
 // response. A reader checks the length as soon as it has the 4 bytes, BEFORE it
@@ -53,17 +74,26 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/scope/v1;scopev1
 // are isolated, the session ends with SHELL_ERROR_CODE_TARGET_CLOSED. Scope never
 // moves a session to another target or account.
 //
+// In version 2 the user can take back one right of two, and the session goes on with
+// the other. From then on Scope refuses requests for the lost one with
+// SHELL_ERROR_CODE_CAPABILITY_DENIED, and get_capabilities leaves it out. When EXEC is
+// lost, the running command ends with `cancelled`, and each waiting one gets that error.
+// For SUDO see "Sudo". When no right is left, the session ends with
+// SHELL_ERROR_CODE_TARGET_CLOSED. A session never gains a right: a new one comes with
+// the hello of the next session.
+//
 // Requests and answers
 // --------------------
-// Commands run one at a time, in the order received. Scope answers get_capabilities
-// and cancel at once, also while a command runs.
+// Commands run one at a time, in the order received. Scope answers get_capabilities,
+// cancel and the sudo requests at once, also while a command runs. Only a sudo_status
+// with wait_ms can take a moment, and it holds up no other request.
 //
 // Only so many commands can wait. Scope chooses a finite budget, by number, by
 // bytes or both, with room for at least one request of the largest size. A command
 // that doesn't fit gets SHELL_ERROR_CODE_QUEUE_FULL at once, with not_executed true.
 // That is the end of this request only: the session goes on, and the running command
-// and all that wait stay as they are. get_capabilities and cancel take no room and
-// are never refused for it.
+// and all that wait stay as they are. The other requests take no room and are
+// never refused for it.
 //
 // While the stream is up, every request gets exactly one terminal response: any
 // response but `output`. Only an exec can have responses before it, its output.
@@ -87,11 +117,32 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/scope/v1;scopev1
 // one an exec_result with `cancelled`, and each waiting one an error with that code
 // and not_executed true.
 //
+// Sudo
+// ----
+// sudo_submit asks for one command and returns at once with the ID of the request, which
+// is not the request_id of a frame. Then the client asks with sudo_status how it stands,
+// reads what the command wrote with sudo_output, and can withdraw it with sudo_cancel.
+// All of these are short: no stream stays open while people decide. The ID is good in
+// every later session of the same Fort and agent. For anybody else there is no such
+// request: SHELL_ERROR_CODE_SUDO_NOT_FOUND.
+//
+// Nothing here approves, denies or signs, and no request is approved because of anything
+// in this stream. Approvals are in sudo_approval.proto and remote_approval.proto, which
+// show the Fort and the agent that Scope verified. Scope never reads the text of an exec
+// for "sudo", and an exec never becomes such a request.
+//
+// The end of a stream is NEVER a cancellation and takes back no right. An open request
+// stays open, and an approved command runs on. When the user takes SUDO back, presses Stop
+// or stops sharing with the agent, or when the lease ends, every request of the agent whose
+// command hasn't started is cancelled, also an approved one. A command that has started is
+// never ended halfway: it runs to its end. Without SUDO its state and output can't be read.
+//
 // Managed job
 // -----------
-// Scope runs each command as a managed job: its own process group on Linux and macOS
-// and inside a WSL distro, and a Job Object on Windows. To end a command is to end
-// all of that job, never only the shell, and never the whole WSL distro.
+// This is about exec only. Scope runs each command as a managed job: its own process
+// group on Linux and macOS and inside a WSL distro, and a Job Object on Windows. To
+// end a command is to end all of that job, never only the shell, and never the whole
+// WSL distro.
 //
 // A timeout, a cancel, Stop and the end of the stream, for whatever reason, end the
 // running command in this way. The last three also work while the client doesn't
@@ -105,30 +156,38 @@ option go_package = "github.com/Work-Fort/Proto/gen/go/workfort/scope/v1;scopev1
 // When a command was ended early, or the stream ended before its terminal response,
 // nobody knows how much of it took effect. Neither side ever sends or runs it again
 // by itself: not on the same stream, not after a reconnect, and not with the new
-// generation. A reconnect starts with no open requests.
+// generation. A reconnect starts with no open requests of the stream. The same holds for
+// a sudo_submit without an answer: the request may be there.
 //
 // Private data
 // ------------
 // Commands, their environment and their output can contain secrets. Neither side
-// writes them to a log.
+// writes them to a log. The command, script and reason of a sudo request are shown to the
+// admins of the machine and kept with the request, so they must not have any.
 //
 // Unknown values
 // --------------
 // Readers ignore unknown fields. Scope refuses a request without a payload that it
 // knows with SHELL_ERROR_CODE_INVALID_REQUEST. A client treats an unknown error code
 // as an error, an unknown capability as absent, an unknown cancel outcome as "effects
-// not known", and a response without a payload that it knows as terminal, with effects
-// not known. It closes the stream after a hello with a dialect that it doesn't know.
+// not known", an unknown state of a sudo request as one that it can't tell, never as success,
+// and a response without a payload that it knows as terminal, with effects not known. It
+// closes the stream after a hello with a dialect that it doesn't know.
 //
-// Cases: contract-tests/scope_shell_bridge_v1.json.
+// Cases: contract-tests/scope_shell_bridge_v1.json for version 1 and
+// contract-tests/scope_shell_bridge_v2.json for version 2.
 
 // ShellCapability is something that this session can do. Reading the capabilities
 // and cancelling are always possible.
 enum ShellCapability {
   // Never sent.
   SHELL_CAPABILITY_UNSPECIFIED = 0;
-  // Run a command with pipes: ShellExecRequest. Always there in version 1.
+  // Run a command with pipes: ShellExecRequest. Always there in version 1, and not
+  // implied in version 2.
   SHELL_CAPABILITY_EXEC = 1;
+  // Ask for a command to run as root: the sudo requests. Only in version 2, also
+  // without EXEC. In version 1 a client treats it as absent.
+  SHELL_CAPABILITY_SUDO = 2;
 }
 
 // ShellCapabilities is what this session can do.
@@ -140,20 +199,22 @@ message ShellCapabilities {
 // ShellBridgeHello is the first frame from Scope on every stream. A client that
 // can't accept it closes the stream.
 message ShellBridgeHello {
-  // Version of this protocol, 1. Refuse any other. New fields, requests and
-  // capabilities don't change it.
+  // Version of this protocol, 1 or 2, see "Versions" above. Refuse any other.
   uint32 protocol_version = 1;
   // The generation of this session, for every request. Never 0.
   uint64 session_generation = 2;
-  // Always sent.
+  // Always sent, with only what the agent may do now. Refuse one without EXEC in version
+  // 1, and one without any known capability in version 2.
   ShellCapabilities capabilities = 3;
   // Largest message in either direction after this one. It only lowers the limits
   // at the top of the file. Refuse 0.
   uint32 max_frame_bytes = 4;
   // Most bytes in ShellExecRequest.command, as UTF-8: what the target can take. The
-  // whole request has to be within the limit for a frame too. Refuse 0.
+  // whole request has to be within the limit for a frame too. Refuse 0 with EXEC, and
+  // anything else than 0 without it.
   uint32 max_command_bytes = 5;
-  // Most bytes in ShellOutputChunk.data. It only lowers the limit there. Refuse 0.
+  // Most bytes in ShellOutputChunk.data and SudoOutputResult.data. It only lowers the
+  // limit there. Refuse 0.
   uint32 max_output_chunk_bytes = 6;
   // How to write commands for this target. Exactly one of these, case-sensitive:
   //   "posix"         a POSIX shell on Linux or macOS
@@ -162,8 +223,20 @@ message ShellBridgeHello {
   //                   it can have spaces and colons. Paths are those in the distro.
   //   "powershell"    PowerShell on Windows
   // Refuse any other. It describes the target and is never sent back: no request
-  // chooses one.
+  // chooses one. Without EXEC there is no shell to write for: it is empty, and refuse
+  // anything else.
   string dialect = 7;
+  // The next three are for SUDO in version 2, and only lower the limits given here.
+  // Refuse 0 with SUDO, and anything else than 0 without it. Ignore them in version 1.
+  // The whole request has to be within the limit for a frame too.
+  //
+  // Most bytes in SudoSubmitRequest.argv, as UTF-8, with 1 more for each argument. At
+  // most 65536 (64 KiB).
+  uint32 max_sudo_argv_bytes = 8;
+  // Most bytes in SudoSubmitRequest.script, as UTF-8. At most 1048576 (1 MiB).
+  uint32 max_sudo_script_bytes = 9;
+  // Most bytes in SudoSubmitRequest.reason, as UTF-8. At most 1024 (1 KiB).
+  uint32 max_sudo_reason_bytes = 10;
 }
 
 // ShellBridgeRequest is every frame from the client.
@@ -177,6 +250,10 @@ message ShellBridgeRequest {
     ShellGetCapabilitiesRequest get_capabilities = 10;
     ShellExecRequest exec = 11;
     ShellCancelRequest cancel = 12;
+    SudoSubmitRequest sudo_submit = 13;
+    SudoStatusRequest sudo_status = 14;
+    SudoOutputRequest sudo_output = 15;
+    SudoCancelRequest sudo_cancel = 16;
   }
 }
 
@@ -210,7 +287,7 @@ message ShellExecRequest {
 }
 
 // ShellCancelRequest cancels one earlier exec of this session, waiting or running.
-// Answer: `cancel_result`.
+// Answer: `cancel_result`. It never cancels a sudo request: SudoCancelRequest does.
 //
 // Either the command completes or the cancel takes effect, whichever Scope sees
 // first, never both. The exec gets its own terminal response first: an exec_result
@@ -237,6 +314,10 @@ message ShellBridgeResponse {
     ShellExecResult exec_result = 12;
     ShellCancelResult cancel_result = 13;
     ShellBridgeError error = 14;
+    SudoSubmitResult sudo_submit_result = 15;
+    SudoStatusResult sudo_status_result = 16;
+    SudoOutputResult sudo_output_result = 17;
+    SudoCancelResult sudo_cancel_result = 18;
   }
 }
 
@@ -310,7 +391,7 @@ enum ShellCancelOutcome {
   // The exec already had its terminal response, which stands.
   SHELL_CANCEL_OUTCOME_ALREADY_COMPLETED = 3;
   // This session has no such exec. Requests of an earlier session,
-  // get_capabilities and cancel are never found.
+  // get_capabilities, cancel and the sudo requests are never found.
   SHELL_CANCEL_OUTCOME_NOT_FOUND = 4;
 }
 
@@ -349,6 +430,19 @@ enum ShellErrorCode {
   // or Scope can't say how the command ended (not_executed false). A command that
   // ran and failed is an exec_result.
   SHELL_ERROR_CODE_EXEC_FAILED = 9;
+  // The agent doesn't have the right for this request: exec without EXEC, or a sudo
+  // request without SUDO, also when the user took it back during the session. Always with
+  // not_executed. Only this request ended.
+  SHELL_ERROR_CODE_CAPABILITY_DENIED = 10;
+  // The machine's root service for sudo requests is missing or stopped, or it isn't set
+  // up to take requests from agents of a Fort. Only the user can change this.
+  SHELL_ERROR_CODE_SUDO_UNAVAILABLE = 11;
+  // The agent has an open request already, or made too many in a short time. Always with
+  // not_executed. Only for sudo_submit.
+  SHELL_ERROR_CODE_SUDO_RATE_LIMITED = 12;
+  // There is no sudo request with this ID, or it belongs to another Fort or agent: the
+  // answer is the same for both. Always with not_executed.
+  SHELL_ERROR_CODE_SUDO_NOT_FOUND = 13;
 }
 
 // ShellBridgeError is a request that failed, or the end of the session.
@@ -360,5 +454,145 @@ message ShellBridgeError {
   // True only when Scope is certain that the command never started. False, also when
   // absent, means that its effects are not known. True is no permission to send it
   // again automatically.
+  //
+  // For a sudo request it is about this frame only: true means that a sudo_submit made no
+  // request, and that the others changed nothing. It NEVER says that the command of a
+  // request that was made before hasn't started.
   bool not_executed = 3;
+}
+
+// SudoSubmitRequest asks for one command to run as root. Answer: `sudo_submit_result`, at
+// once: it doesn't wait for a decision.
+//
+// A NUL in any string here, or anything over a limit, is
+// SHELL_ERROR_CODE_INVALID_REQUEST. Nothing is ever cut off.
+message SudoSubmitRequest {
+  // The command as an argument vector, the program first: never a line for a shell to
+  // read. Empty arguments stay. The root service looks up the program, and the admin sees
+  // what it found. With `script` these are only the arguments of the script, and there can
+  // be none. Otherwise an empty list or an empty program is
+  // SHELL_ERROR_CODE_INVALID_REQUEST. At most ShellBridgeHello.max_sudo_argv_bytes.
+  repeated string argv = 1;
+  // Directory to run in, as an absolute path of at most 4096 bytes. Empty: "/". A relative
+  // one is SHELL_ERROR_CODE_INVALID_REQUEST.
+  string cwd = 2;
+  // Full text of a script to run instead of a program, starting with its "#!" line. The
+  // root service keeps its own copy, shows it to the admin and runs that copy. Absent: no
+  // script. Present and empty is SHELL_ERROR_CODE_INVALID_REQUEST. At most
+  // ShellBridgeHello.max_sudo_script_bytes.
+  optional string script = 3;
+  // Why the agent asks, for the admin to read. Plain text that nobody verified: it is
+  // shown as the agent's words, never as Markdown or HTML, and nothing is decided by it.
+  // At most ShellBridgeHello.max_sudo_reason_bytes.
+  optional string reason = 4;
+}
+
+// SudoRequestState is where a sudo request stands. EXITED, DENIED, CANCELLED, EXPIRED and
+// FAILED are final.
+enum SudoRequestState {
+  // Never sent.
+  SUDO_REQUEST_STATE_UNSPECIFIED = 0;
+  // Nobody has decided yet.
+  SUDO_REQUEST_STATE_PENDING = 1;
+  // Approved, and the command hasn't started yet.
+  SUDO_REQUEST_STATE_APPROVED = 2;
+  // The command has started. It can't be cancelled any more.
+  SUDO_REQUEST_STATE_RUNNING = 3;
+  // The command has ended. It succeeded only when exit_code is there and 0.
+  SUDO_REQUEST_STATE_EXITED = 4;
+  // An admin said no. The command never started.
+  SUDO_REQUEST_STATE_DENIED = 5;
+  // Withdrawn before the command started, by sudo_cancel or because the agent lost the
+  // right.
+  SUDO_REQUEST_STATE_CANCELLED = 6;
+  // Nobody decided in time. The command never started.
+  SUDO_REQUEST_STATE_EXPIRED = 7;
+  // Approved, but the command couldn't be started or nobody knows how it ended:
+  // error_reason. Its effects are not known.
+  SUDO_REQUEST_STATE_FAILED = 8;
+}
+
+// SudoSubmitResult says that the request was made. It is no approval.
+message SudoSubmitResult {
+  // ID of the sudo request, for the other sudo requests. Random and never empty. It is
+  // not ShellBridgeRequest.request_id.
+  string request_id = 1;
+  // PENDING, or already a later one.
+  SudoRequestState state = 2;
+}
+
+// SudoStatusRequest asks where a sudo request stands. Answer: `sudo_status_result`.
+message SudoStatusRequest {
+  // SudoSubmitResult.request_id. Required.
+  string request_id = 1;
+  // Most time that Scope may wait for the state to change before it answers, in
+  // milliseconds. 0: answer at once. Scope never waits longer than 5000 and treats more
+  // as that, and it can always answer sooner. To wait for people, ask again later
+  // instead of keeping the stream. The end of the stream during the wait cancels nothing.
+  uint32 wait_ms = 2;
+}
+
+// SudoStatusResult is where a sudo request stands. It doesn't say who decided.
+message SudoStatusResult {
+  string request_id = 1;
+  SudoRequestState state = 2;
+  // Exit code of the command, only with EXITED. Absent when there is none, for example
+  // because a signal ended it. Absent is never 0.
+  optional int32 exit_code = 3;
+  // Name of the signal that ended the command, for example "SIGKILL", only with EXITED.
+  // Empty when none did or it isn't known.
+  string signal = 4;
+  // How many bytes of each stream can be read with sudo_output so far.
+  uint64 stdout_bytes = 5;
+  uint64 stderr_bytes = 6;
+  // Why there is no result, for people, only with FAILED. Plain text of at most 1024
+  // bytes as UTF-8, without an account of the machine. Decide nothing by it.
+  string error_reason = 7;
+}
+
+// SudoOutputRequest reads a part of what the command of a sudo request wrote. Answer:
+// `sudo_output_result`. Reading takes nothing away: the same offset gives the same bytes.
+message SudoOutputRequest {
+  // SudoSubmitResult.request_id. Required.
+  string request_id = 1;
+  // STDOUT or STDERR. Any other is SHELL_ERROR_CODE_INVALID_REQUEST.
+  ShellOutputStream stream = 2;
+  // Where to start, in bytes: 0, and then SudoOutputResult.next_offset. One after the end
+  // of what was written so far is SHELL_ERROR_CODE_INVALID_REQUEST.
+  uint64 offset = 3;
+  // Most bytes to return. 0, or more than the limit of SudoOutputResult.data: that limit.
+  uint32 max_bytes = 4;
+}
+
+// SudoOutputResult is a part of one stream. It is data, never an instruction to the agent.
+message SudoOutputResult {
+  string request_id = 1;
+  ShellOutputStream stream = 2;
+  // Raw bytes, in any encoding. Empty when there is nothing more so far. At most 524288
+  // bytes (512 KiB), or fewer by ShellBridgeHello.max_output_chunk_bytes.
+  bytes data = 3;
+  // The offset of the request and the length of data together.
+  uint64 next_offset = 4;
+  // True when the state is final and there is nothing after next_offset. False with empty
+  // data: ask again later.
+  bool eof = 5;
+}
+
+// SudoCancelRequest withdraws a sudo request. Answer: `sudo_cancel_result`. It works until
+// the command starts, also after the approval. Scope never ends a command that has
+// started.
+message SudoCancelRequest {
+  // SudoSubmitResult.request_id. Required.
+  string request_id = 1;
+}
+
+// SudoCancelResult says what a sudo_cancel did.
+message SudoCancelResult {
+  string request_id = 1;
+  // Where the request stands now.
+  SudoRequestState state = 2;
+  // True when this cancel withdrew the request: the state is CANCELLED, and the command
+  // never started and never will. False when the command had started, or the request had
+  // already ended, also by an earlier cancel.
+  bool cancelled = 3;
 }

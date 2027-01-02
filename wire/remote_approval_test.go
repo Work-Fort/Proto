@@ -5,6 +5,8 @@ import (
 	"crypto/sha256"
 	"crypto/x509"
 	"encoding/base64"
+	"encoding/json"
+	"os"
 	"testing"
 	"time"
 
@@ -59,6 +61,15 @@ func remoteApprovalRequest() *scopev1.RemoteApprovalRequest {
 	}
 }
 
+func fortRequester() *scopev1.FortRequester {
+	return &scopev1.FortRequester{
+		FortId: "fort-1", FortName: "Home Fort", Principal: "demo-lead", LeaseId: "lease-1", LeaseGeneration: 7,
+	}
+}
+
+// requestReason is what an agent wrote. The markup in it is shown as it is.
+const requestReason = "Install the <b>update</b>"
+
 func remoteApprovalStatement() *scopev1.RemoteApprovalStatement {
 	return &scopev1.RemoteApprovalStatement{
 		Version: 1, Purpose: "workfort-remote-approval", MachineId: "machine-1", RequestId: "req-3",
@@ -78,6 +89,12 @@ func remoteApprovalSamples() map[string]proto.Message {
 			Cwd: "/home/agent", Executable: "/usr/bin/deploy", Argv: []string{"deploy", "web"},
 			CreatedAt: timestamppb.New(time.Date(2026, 12, 25, 4, 0, 0, 0, time.UTC)),
 			Details:   proto.String(preparationOutput),
+		},
+		"scope/v1/remote_approval_request_fort.json": &scopev1.RemoteApprovalRequest{
+			Version: 2, MachineId: "machine-1", Id: "req-5", Host: "server", Requester: "helper",
+			Cwd: "/", Executable: "/usr/bin/pacman", Argv: []string{"pacman", "-Syu"},
+			CreatedAt:     timestamppb.New(time.Date(2026, 12, 25, 4, 0, 0, 0, time.UTC)),
+			NotifyAgentId: proto.String("demo-lead"), FortRequester: fortRequester(), Reason: proto.String(requestReason),
 		},
 		"scope/v1/remote_approval_statement.json": remoteApprovalStatement(),
 		"scope/v1/sudo_approval_device_key.json": &scopev1.SudoApprovalDeviceKeyFrame{
@@ -206,6 +223,95 @@ func TestRemoteApprovalRequestHasLocalFields(t *testing.T) {
 	}
 	if got, want := remote.Len(), local.Len()-1+2; got != want {
 		t.Errorf("got %d fields, want %d: those of the local request, version and machine_id", got, want)
+	}
+}
+
+// remoteApprovalProblem is why an approver that knows the versions up to the given one
+// doesn't show or sign a request. Empty: it does.
+func remoteApprovalProblem(r *scopev1.RemoteApprovalRequest, known int32) string {
+	if r.GetVersion() < 1 || r.GetVersion() > known {
+		return "version"
+	}
+	if known == 1 {
+		return "" // It doesn't know the later fields.
+	}
+	f := r.GetFortRequester()
+	switch {
+	case r.GetVersion() == 1 && (f != nil || r.Reason != nil):
+		return "attribution in version 1"
+	case f == nil:
+		return ""
+	case f.GetFortId() == "" || f.GetFortName() == "" || f.GetPrincipal() == "" || f.GetLeaseId() == "" || f.GetLeaseGeneration() == 0:
+		return "incomplete fort_requester"
+	case r.GetInlineApprove():
+		return "inline_approve"
+	}
+	return ""
+}
+
+func TestRemoteApprovalVersions(t *testing.T) {
+	raw, err := os.ReadFile("../contract-tests/scope_remote_approval_v2.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var v struct {
+		Requests []struct {
+			ID            string `json:"id"`
+			Request       string `json:"request"`
+			RequestSHA256 string `json:"request_sha256"`
+			V1Approver    string `json:"v1_approver"`
+			V2Approver    string `json:"v2_approver"`
+			Statement     string `json:"statement"`
+		} `json:"requests"`
+		Frames []struct {
+			ID            string          `json:"id"`
+			Body          json.RawMessage `json:"body"`
+			InlineApprove bool            `json:"inline_approve"`
+		} `json:"frames"`
+	}
+	if err := json.Unmarshal(raw, &v); err != nil {
+		t.Fatal(err)
+	}
+	if len(v.Requests) == 0 || len(v.Frames) == 0 {
+		t.Fatal("no vectors")
+	}
+	for _, c := range v.Requests {
+		t.Run(c.ID, func(t *testing.T) {
+			r := decodeStrict(t, "workfort.scope.v1.RemoteApprovalRequest", json.RawMessage(c.Request)).(*scopev1.RemoteApprovalRequest)
+			if got := string(mustMarshal(r)); got != c.Request {
+				t.Errorf("written as %s, want %s", got, c.Request)
+			}
+			if got := remoteApprovalProblem(r, 1); got != c.V1Approver {
+				t.Errorf("an approver of version 1: %q, want %q", got, c.V1Approver)
+			}
+			if got := remoteApprovalProblem(r, 2); got != c.V2Approver {
+				t.Errorf("an approver of version 2: %q, want %q", got, c.V2Approver)
+			}
+			if got := sha256Hex(c.Request); got != c.RequestSHA256 {
+				t.Errorf("SHA-256 %s, want %s", got, c.RequestSHA256)
+			}
+			if (c.Statement != "") != (c.V2Approver == "") {
+				t.Fatal("a statement is for the requests that an approver of version 2 signs")
+			}
+			if c.Statement == "" {
+				return
+			}
+			want := &scopev1.RemoteApprovalStatement{
+				Version: 1, Purpose: "workfort-remote-approval", MachineId: r.GetMachineId(), RequestId: r.GetId(),
+				RequestSha256: c.RequestSHA256, Decision: "approve",
+			}
+			if got := string(mustMarshal(want)); got != c.Statement {
+				t.Errorf("statement %s, want %s", got, c.Statement)
+			}
+		})
+	}
+	for _, c := range v.Frames {
+		t.Run("frame: "+c.ID, func(t *testing.T) {
+			f := decodeStrict(t, "workfort.scope.v1.SudoApprovalRequestFrame", c.Body).(*scopev1.SudoApprovalRequestFrame)
+			if got := f.GetInlineApprove() && f.GetFortRequester() == nil; got != c.InlineApprove {
+				t.Errorf("approving on the notification: %v, want %v", got, c.InlineApprove)
+			}
+		})
 	}
 }
 
