@@ -591,6 +591,7 @@ exists here and at least one side still uses a hand-written struct.
 | Clients → Combine | the caller's own unfinished review of a pull request: viewed files and unsent comments (`GET` and `PUT /api/v1/repos/{repo}/pulls/{number}/review-state`); see [Review state in Combine](#review-state-in-combine) | `PullRequestReviewState`, `ReviewDraftComment` (`combine/v1/review.proto`) | Defined; new here |
 | Allot clients → Allot hub | ingest, status, budget, health | `IngestRequest` / `IngestResponse`, `AccountReport`, `CheckBudgetResponse`, `HubHealthResponse` (`allot/v1/hub_api.proto`) | Defined |
 | Report clients → Allot hub | detailed usage reports (`GET /v1/reports/usage`) | `UsageReportRequest` / `UsageReportResponse` (`allot/v1/usage_report.proto`) | Defined; new here |
+| Supply Depot UI → Allot hub | the caller's own display preferences (`GET` and `PUT /v1/preferences`); the monthly target is only shown, never enforced | `GetUserPreferencesResponse`, `UpdateUserPreferencesRequest` / `UpdateUserPreferencesResponse` (`allot/v1/preferences.proto`) | Defined; new here |
 | Anvil, Voidable | none found | | |
 
 Git over HTTP, log text and artifact files are not JSON and need no type.
