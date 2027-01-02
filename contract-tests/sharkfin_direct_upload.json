@@ -1,0 +1,50 @@
+{
+  "version": 1,
+  "description": "Contract vectors for direct attachment uploads; the rules are in proto/workfort/sharkfin/v1/media.proto. All names, URLs and signatures are synthetic. Every `body` comes back exactly as it is. `message` is the type in workfort.sharkfin.v1.",
+  "messages": [
+    { "id": "config with direct uploads", "message": "MediaConfig", "body": { "enabled": true, "max_upload_bytes": "104857600", "direct_upload": true } },
+    { "id": "config without direct uploads", "message": "MediaConfig", "body": { "enabled": true, "max_upload_bytes": "104857600" } },
+    {
+      "id": "init a video",
+      "message": "InitDirectUploadRequest",
+      "body": {
+        "filename": "demo.mp4",
+        "declared_content_type": "video/mp4",
+        "size_bytes": "9007199254740993",
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "width": 1920,
+        "height": 1080,
+        "duration_ms": "12500"
+      }
+    },
+    { "id": "init without digest and dimensions", "message": "InitDirectUploadRequest", "body": { "filename": "notes.txt", "declared_content_type": "text/plain", "size_bytes": "12" } },
+    {
+      "id": "init answer",
+      "message": "InitDirectUploadResponse",
+      "body": {
+        "upload_id": "upl_1",
+        "upload_url": "https://storage.example/staging/upl_1?X-Amz-Signature=synthetic",
+        "method": "PUT",
+        "headers": { "Content-Type": "text/plain", "Content-Length": "12", "If-None-Match": "*" },
+        "expires_at": "2027-01-02T06:30:00Z"
+      }
+    },
+    { "id": "commit a video", "message": "CommitDirectUploadRequest", "body": { "width": 1920, "height": 1080, "duration_ms": "12500" } },
+    { "id": "commit with zero kept apart from absent", "message": "CommitDirectUploadRequest", "body": { "duration_ms": "0" } },
+    { "id": "commit without metadata", "message": "CommitDirectUploadRequest", "body": {} },
+    {
+      "id": "commit answer",
+      "message": "UploadAttachmentResponse",
+      "body": {
+        "attachment": {
+          "id": "att_1",
+          "filename": "notes.txt",
+          "content_type": "text/plain",
+          "size_bytes": "12",
+          "url": "https://storage.example/att_1?X-Amz-Signature=synthetic",
+          "url_expires_at": "2027-01-02T06:30:00Z"
+        }
+      }
+    }
+  ]
+}

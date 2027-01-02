@@ -516,6 +516,7 @@ exists here and at least one side still uses a hand-written struct.
 | Clients → Sharkfin | the caller's own order of sub-channels in the sidebar (`GET /api/v1/me/sidebar-order`, `PUT /api/v1/me/sidebar-order/{parent_channel_id}`); see [Sidebar order in Sharkfin](#sidebar-order-in-sharkfin) | `sharkfin/v1/sidebar_order_api.proto` | Defined; new here |
 | Clients, agents → Sharkfin | the later messages that link to a message with `#channel#N` (`GET /api/v1/channels/{channel}/messages/{seq}/references`); see [Message references in Sharkfin](#message-references-in-sharkfin) | `sharkfin/v1/message_references_api.proto` | Defined; new here |
 | Clients, agents → Sharkfin | the reactions to up to 100 messages at once, only those that the caller can read (`POST /api/v1/messages/reactions/batch`); see [Batch reactions in Sharkfin](#batch-reactions-in-sharkfin) | `BatchListReactionsRequest`, `BatchListReactionsResponse` (`sharkfin/v1/message_api.proto`) | Defined; new here |
+| Clients, agents → Sharkfin | attachment uploads straight to the object store (`POST /api/v1/channels/{channel}/attachments/direct-uploads`, `POST .../direct-uploads/{upload_id}/commit`); see [Direct uploads in Sharkfin](#direct-uploads-in-sharkfin) | `sharkfin/v1/media.proto`; `MediaConfig`, `UploadAttachmentResponse` (`sharkfin/v1/rest_api.proto`) | Defined; new here |
 | Clients, agents → Sharkfin | Live Design sessions: start, read, publish, end, report an error (`/api/v1/live-designs...`, `GET /api/v1/channels/{channel}/live-designs`), and their `/ws` events; see [Live Design in Sharkfin](#live-design-in-sharkfin) | `sharkfin/v1/live_design.proto` | Defined; new here |
 | Clients → Sharkfin | link previews of messages, in the history and `message.new`, and the `message.link_previews` event of `/ws`; see [Link previews in Sharkfin](#link-previews-in-sharkfin) | `LinkPreview` (`sharkfin/v1/message_api.proto`), `MessageLinkPreviewsUpdated` (`sharkfin/v1/socket.proto`) | Defined; new here |
 | Any service → Sharkfin → clients | read-only card of a service's message, sent with `POST /api/v1/channels/{channel}/messages` and read in the history and `message.new`; see [Service cards in Sharkfin](#service-cards-in-sharkfin) | `ServiceCard` (`sharkfin/v1/service_card.proto`) | Defined; new here |
@@ -695,6 +696,23 @@ with cases in
   channel to `INHERIT` also needs `expected_fort_revision`, since it puts the Fort's policy
   in force; reading a channel's policy returns the Fort's too. The Fort's policy reaches
   every channel that inherits it, including DMs that the admin can't read.
+
+### Direct uploads in Sharkfin
+
+A client can send an attachment straight to the object store, so that the file never goes
+through Sharkfin. The steps are in
+[`media.proto`](../proto/workfort/sharkfin/v1/media.proto), with cases in
+[`sharkfin_direct_upload.json`](../contract-tests/sharkfin_direct_upload.json):
+
+- **`MediaConfig.direct_upload` decides.** When it is false or missing, the client sends the
+  file to Sharkfin, as before.
+- **Init, upload, commit.** Init gives a signed, short-lived `upload_url` for a staging key.
+  Only the commit makes the file an attachment, and its answer is the same
+  `UploadAttachmentResponse`.
+- **The upload has exactly the signed `headers`,** and no credentials (`credentials: "omit"`).
+  Browsers set `Content-Length` themselves, from the body.
+- **`sha256` is the client's claim.** Sharkfin never calls it verified unless the object store
+  proved it.
 
 ### Attachment access checks in Sharkfin
 
@@ -3306,6 +3324,8 @@ per route, nor are the pages that the web frameworks add (`/docs`, `/openapi.jso
 | POST | `/api/v1/channels/{channel}/archive` | `ArchiveChannelResponse` |
 | POST | `/api/v1/channels/{channel}/ask` | `AskQuestionRequest` |
 | POST | `/api/v1/channels/{channel}/attachments` | `UploadAttachmentResponse` |
+| POST | `/api/v1/channels/{channel}/attachments/direct-uploads` | `InitDirectUploadRequest` → `InitDirectUploadResponse` |
+| POST | `/api/v1/channels/{channel}/attachments/direct-uploads/{upload_id}/commit` | `CommitDirectUploadRequest` → `UploadAttachmentResponse` |
 | DELETE | `/api/v1/channels/{channel}/attachments/{id}` | None: no JSON body |
 | POST | `/api/v1/channels/{channel}/join` | None: no JSON body |
 | GET | `/api/v1/channels/{channel}/live-designs` | `ListLiveDesignsResponse` |
